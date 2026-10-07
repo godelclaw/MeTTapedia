@@ -991,6 +991,15 @@ theorem fluctuation_wilson_density (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
 def conditionalCovariance (n : ℕ) (β : ℝ) (F G : C(FineConfig n, ℝ)) : C(CoarseConfig n, ℝ) :=
   projected n β (F*G) - projected n β F * projected n β G
 
+/-- Identification of the probability covariance with the existing discarded term. -/
+theorem covariance_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F G : C(FineConfig n, ℝ)) :
+    ProbabilityTheory.covariance (fun f => F (chart n (c,f))) (fun f => G (chart n (c,f)))
+      (conditionalLaw n β c) = conditionalCovariance n β F G c := by
+  exact covariance_normalizedLaw volume (fiberWeight n β c) (fiberWeight_pos n β c)
+    ((F.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+    ((G.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+
 theorem conditionalCovariance_spatial_le {η β : ℝ} (hη : 0 ≤ η)
     (hβ : |β| ≤ conditionalCovarianceBeta η) (n : ℕ)
     (S T : Finset (Link 4 (doubleIndex n))) (hS : S.Nonempty) (hT : T.Nonempty)

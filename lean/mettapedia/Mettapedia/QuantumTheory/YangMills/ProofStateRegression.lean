@@ -347,6 +347,11 @@ theorem maxwell_fiber_node_checked_regression :
     yangMillsWilsonMaxwellFiberNode.status = .checked := rfl
 
 #check currentYangMillsMaxwellFiber_packet
+#check WilsonMaxwellBlock.Gaussian.energyMarkWithBackground_covariance
+#check WilsonMaxwellBlock.Gaussian.energyMark_covariance_eq
+#check WilsonMaxwellBlock.Gaussian.energyMark_covariance_weighted_sum
+#check WilsonMaxwellBlock.LocalRemainder.potential_quadratic_remainder
+#check SU2WilsonAssembly.ScaleTwo.covariance_conditionalLaw
 
 end ProofStateRegression
 end YangMills

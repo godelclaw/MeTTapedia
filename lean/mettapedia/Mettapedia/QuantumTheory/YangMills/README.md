@@ -675,20 +675,81 @@ and `Gaussian.variance_le` proves `Var(<u,A>) <=4096 ||u||^2/beta` for
 every `beta>0`, uniformly in volume. `curvature_covariance_eq` identifies
 local field-strength tests through their exact spectral covariance.
 
-The remaining discarded-covariance estimate concerns the actual normalized
-conditional density
+`Spatial.curvature_covariance_eq_projection` identifies the curvature covariance
+as `K(p,q)/beta`, where `K=D(D*D)^(-1)D*` is the orthogonal projection onto
+the physical curl image. Its diagonal is at most one. The local pair
+projection onto `ker Q` gives the finite-range plaquette operator `C P C*`;
+`physicalCurl_adjoint_val` identifies it with the physical operator. No
+locality is assumed for the gauge-orthogonal projection.
+`Spatial.curvature_covariance_decay` proves
+
+```
+|Cov(curl(A,p),curl(A,q))| <= exp(1)/beta * exp(-m dist(p,q)),
+m = 1/6291456 > 0.
+```
+
+These constants precede all volumes, positive couplings and plaquettes.
+Distance is the existing circle-sup distance between fine plaquette base
+points; contacts and periodic seams are included. Finite propagation and a
+geometric approximation to the spectral projection prove the estimate.
+
+`Gaussian.energyMark` is `(beta/2)` times the centered sum of the three
+squared curvature colors, under three independent copies of the normalized
+law. The Gaussian fourth and mixed moments are independently proved in
+`ProbabilityTheory/Moments/Gaussian.lean`, including degenerate laws.
+`energyMark_covariance_eq` gives exactly `(3/2) K(p,q)^2`: the beta factors
+cancel. The spatial rate is `2m`, with coefficient `C_E=(3/2)exp(2)`.
+`energyMark_covariance_weighted_sum` bounds the row weighted by
+`exp(m dist)` by `16 C_E exponentialVolumeBound 4 m`; this last volume bound
+is `64 (1-exp(-m/4))^(-4)`. The unweighted row sum has the sharper bound
+`3/2`, and `exists_energyMark_variance_pos` proves nonzero variance at every
+volume and positive beta. This row norm is not identified with v14's
+proposed fluctuation factor `1.65`.
+
+`energyMarkWithBackground_covariance` keeps the extra term
+`beta K(p,q) sum_a h_p(a) h_q(a)` for an explicitly supplied retained
+curvature. If both `beta sum_a h_p(a)^2` and `beta sum_a h_q(a)^2` are at
+most `B`, `energyMarkWithBackground_covariance_error` bounds the extra term
+by `B exp(1) exp(-m dist)`. Thus even backgrounds of order `beta^(-1/2)`
+can change normalized energy covariance by order one. The assignment of
+these backgrounds to the nonlinear Wilson fiber is still an obligation.
+
+`ScaleTwo.conditionalLaw` is the actual probability measure with density
 `fineDensity n beta (chart n (c,f)) / coarseDensity n beta c`
-against fluctuation Haar measure, averaged under the generated coarse law.
-The quadratic gap alone does not discharge this estimate. Spatial decay
-of the quadratic inverse still needs a local-gauge argument. The nonlinear
-step additionally needs uniform Wilson and Haar-Jacobian remainder bounds
-on admissible coarse backgrounds, and a bound for the complementary
-large-field region under that same generated law. Wilson-energy marks are
-quadratic at leading order; their covariance requires fourth moments,
-and multiplying each mark by beta multiplies its covariance by beta squared.
-At later scales the full generated interaction and transported marks must
-be controlled again. None of these estimates, weak-to-strong entrance,
-or continuum construction is inferred from the fluctuation gap.
+relative to fluctuation Haar. `integral_conditionalLaw` identifies its
+expectation with the existing projection, and `covariance_conditionalLaw`
+identifies its covariance with the discarded term. The generic
+`WilsonBlockElimination.normalizedLaw` supplies the same identification for
+any positive continuous weight on a compact probability space.
+
+`LocalRemainder.potential_quadratic_remainder` proves a local nonlinear
+estimate. For four actual SU(2) matrices with Frobenius increments
+`delta_i=v_i-I` of size at most `0<=r<=1`, set
+`L=delta_0+delta_1-delta_2-delta_3`. Then
+
+```
+|V(v0 v1 v2^-1 v3^-1) - (1/4)||L||_F^2| <= (273/4)r^3.
+```
+
+The ordered products and inverse corrections remain explicit.
+`ScaleTwo.conditionalPlaquette_quadratic_remainder` specializes this to
+four links in the exact nonlinear block fiber. At local fluctuation size
+`R/sqrt(beta)`, `conditionalPlaquette_remainder_scaled` gives the normalized
+error `(273/4)R^3/sqrt(beta)` when `R^2<=beta`. For `delta>0`,
+`conditionalPlaquette_remainder_le` gives error at most `delta` once
+`beta >= max(R^2,((273/4)R^3/delta)^2)` and `beta>0`. This is a local
+pointwise estimate, not a probability bound for an entire small-field volume.
+
+The remaining comparison concerns beta-normalized Wilson energies under
+`conditionalLaw`, averaged under the generated coarse law. It must retain
+the background-linear term, identify logarithmic and gauge-fixed coordinates
+and their Haar factors, and bound local large-field contributions. The
+paired chart preserves product Haar exactly; it does not identify that Haar
+law with a Euclidean Gaussian. Summing the cubic error over all plaquettes
+introduces volume and does not discharge the uniform comparison. Later
+scales also require estimates for generated interactions and transported
+marks. Neither weak-to-strong entrance nor continuum construction follows
+from these quadratic and local action results.
 
 The [Maxwell block diagnostic](../../../../../tools/yang-mills/maxwell_block_gap_diagnostic.py)
 removes precisely the fiber-preserving gauge modes in a 16-site Bloch cell.
@@ -696,8 +757,13 @@ Refining the coarse momentum grid from side 4 to 6, with additional low
 momenta down to `2*pi/10^8` and seeded samples, gives a minimum sampled
 eigenvalue about `0.7084974` and eigenpair residuals below `4e-14`.
 It also checks ordered quaternion products and the Wilson quadratic
-normalization. These are floating-point diagnostics, separate from the
-proved conservative constant. [Dimock's axial-gauge analysis](https://arxiv.org/html/1410.2798v3),
+normalization. The `--spatial` mode compares the local pair-projection
+formula with the gauge-orthogonal covariance and transforms complete finite
+Fourier grids back to position space. Refinement from grid side four to six
+gives energy variance `0.2292544` then `0.2292317`; the side-six representation,
+idempotence and imaginary residuals are below `8.76e-13`, `6.68e-15` and
+`1.70e-17`. These are floating-point diagnostics, separate from the proved
+uniform bounds. [Dimock's axial-gauge analysis](https://arxiv.org/html/1410.2798v3),
 Proposition 6, provides a related local-coercivity strategy for real Abelian
 fields with an averaged block map, principally in dimension three and with
 odd block side. Those hypotheses differ from the anchored scale-two map

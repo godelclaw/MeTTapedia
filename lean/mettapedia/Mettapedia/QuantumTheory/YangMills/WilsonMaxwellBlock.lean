@@ -1702,6 +1702,88 @@ theorem energyMark_covariance_row_sum {β : ℝ} (hβ : 0 < β)
   have h := Spatial.norm_projection_sq_le_one (n := n) p
   nlinarith
 
+/-- The same quadratic energy with an explicitly supplied retained curvature.
+No identification with a nonlinear conditional mean is built into this definition. -/
+def energyMarkWithBackground (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) (h : Fin 3 → ℝ)
+    (A : Fin 3 → physicalSubspace n) : ℝ :=
+  (β/2) * ((∑ i, (curvatureTest n p (A i)+h i)^2) -
+    ∫ B, ∑ i, (curvatureTest n p (B i)+h i)^2 ∂colorLaw n β)
+
+@[simp] theorem energyMarkWithBackground_zero (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    energyMarkWithBackground n β p 0 = energyMark n β p := by
+  ext A
+  simp [energyMarkWithBackground, energyMark, squareEnergy]
+
+/-- A retained background contributes a linear-fluctuation covariance.
+This term is not suppressed when the background is of order beta^(-1/2). -/
+theorem energyMarkWithBackground_covariance {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) (a b : Fin 3 → ℝ) :
+    covariance (energyMarkWithBackground n β p a) (energyMarkWithBackground n β q b) (colorLaw n β) =
+      (3/2:ℝ) * (Spatial.curvatureProjection n q p)^2 +
+        β * Spatial.curvatureProjection n q p * ∑ i, a i*b i := by
+  have hmem (s : Plaquette 4 (doubleIndex n)) (c : Fin 3 → ℝ) :
+      MemLp (fun A : Fin 3 → physicalSubspace n => ∑ i, (curvatureTest n s (A i)+c i)^2) 2
+        (colorLaw n β) := by
+    apply memLp_finsetSum
+    intro i _
+    exact (GaussianMoments.memLp_shift_sq (curvatureTest n s) (c i)).comp_measurePreserving
+      (measurePreserving_eval (fun _ : Fin 3 => law n β) i)
+  unfold energyMarkWithBackground
+  rw [covariance_const_mul_left, covariance_const_mul_right,
+    covariance_sub_const_left ((hmem p a).integrable (by norm_num)),
+    covariance_sub_const_right ((hmem q b).integrable (by norm_num))]
+  have hc := GaussianMoments.covariance_sum_shift_sq_pi (curvatureTest n p) (curvatureTest n q)
+    a b (integral_curvatureTest β p) (integral_curvatureTest β q)
+  rw [colorLaw, hc]
+  have hk : covariance (curvatureTest n p) (curvatureTest n q) (law n β) =
+      Spatial.curvatureProjection n q p / β := by
+    simpa only [← curvatureTest_apply] using Spatial.curvature_covariance_eq_projection hβ p q
+  simp_rw [hk, Finset.sum_add_distrib]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hs : (∑ i : Fin 3, 4*a i*b i*(Spatial.curvatureProjection n q p/β)) =
+      (4*Spatial.curvatureProjection n q p/β)*∑ i, a i*b i := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  rw [hs]
+  field_simp [ne_of_gt hβ]
+  ring
+
+/-- The precise extra background budget needed in addition to the centered
+projection-square covariance. Both beta-weighted curvature squares must be controlled. -/
+theorem energyMarkWithBackground_covariance_error {β B : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) (a b : Fin 3 → ℝ)
+    (ha : β * ∑ i, (a i)^2 ≤ B) (hb : β * ∑ i, (b i)^2 ≤ B) :
+    |covariance (energyMarkWithBackground n β p a) (energyMarkWithBackground n β q b) (colorLaw n β) -
+      covariance (energyMark n β p) (energyMark n β q) (colorLaw n β)| ≤
+      B * Spatial.decayConstant * Real.exp (-Spatial.decayRate * Spatial.separation p q) := by
+  have hB : 0 ≤ B := le_trans (by positivity) ha
+  have hsum : |∑ i : Fin 3, a i*b i| ≤ ((∑ i, (a i)^2)+(∑ i, (b i)^2))/2 := by
+    apply (Finset.abs_sum_le_sum_abs _ _).trans
+    calc
+      _ ≤ ∑ i : Fin 3, ((a i)^2+(b i)^2)/2 := by
+        apply Finset.sum_le_sum
+        intro i _
+        have h := sq_nonneg (|a i|-|b i|)
+        rw [abs_mul]
+        nlinarith [sq_abs (a i), sq_abs (b i)]
+      _ = _ := by rw [← Finset.sum_div, Finset.sum_add_distrib]
+  have hscaled : |β*(∑ i : Fin 3, a i*b i)| ≤ B := by
+    rw [abs_mul, abs_of_pos hβ]
+    have h := mul_le_mul_of_nonneg_left hsum hβ.le
+    linarith
+  rw [energyMarkWithBackground_covariance hβ, energyMark_covariance_eq hβ, add_sub_cancel_left]
+  calc
+    _ = |β*(∑ i : Fin 3, a i*b i)| * |Spatial.curvatureProjection n q p| := by
+      rw [← abs_mul]
+      congr 1
+      ring
+    _ ≤ B * (Spatial.decayConstant * Real.exp (-Spatial.decayRate * Spatial.separation p q)) :=
+      mul_le_mul hscaled (Spatial.abs_curvatureProjection_decay p q) (abs_nonneg _ ) hB
+    _ = _ := by ring
+
+
 end Gaussian
 
 namespace LocalRemainder

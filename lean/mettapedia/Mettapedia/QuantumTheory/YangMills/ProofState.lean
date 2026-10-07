@@ -1003,8 +1003,8 @@ def yangMillsWilsonMaxwellFiberNode : YangMillsProofNode where
   id := "yang-mills.rg.wilson-maxwell-fiber"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "WilsonMaxwellBlock.hasDerivAt_blockField differentiates the actual ordered two-link SU(2) product at the trivial connection: Q A(x,mu)=A(2x,mu)+A(2x+e_mu,mu). linearBlock_gradient identifies the fiber-preserving gauge directions. A finite Stokes identity and an explicit coordinate-path gauge prove uniform_fluctuation_gap with gamma=1/4096, before all torus indices n and real fine-link fields A with QA=0, in the unnormalized fine-link L2 norm on side 2(n+3), dimension four. The same constant controls every finite color sum. transverseField_eliminated and transverseField_not_gauge exhibit a nonzero physical eliminated fluctuation. The actual Haar chart realizes every such derivative already supplied by differentiable SU(2) paths while holding the coarse field exactly at the identity. tendsto_wilsonPlaquette_quadratic proves the leading potential is one half the sum of the three squared curvature colors in Pauli normalization; it is not a linear field-strength observable. Gaussian.law is an explicit normalized centered law on the gauge-orthogonal fiber. For every beta>0, its covariance is inverse to beta times curl-adjoint-curl and Gaussian.variance_le gives Var(<u,A>) <=4096||u||^2/beta uniformly in volume. Gaussian.curvature_covariance_eq identifies the actual plaquette-curvature tests. These are trivial-background quadratic statements, with no spatial covariance decay or nonlinear weak-coupling estimate inferred."
-  nextObligation := "Establish spatial decay for the quadratic fluctuation covariance in local gauge coordinates. Control the nonlinear Wilson and Haar-Jacobian remainders on admissible coarse backgrounds, uniformly in volume, and bound the complement under the actual generated coarse law. The discarded Wilson-energy marks are quadratic at leading order and retain their beta-dependent normalization. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate."
+  evidence := "WilsonMaxwellBlock.hasDerivAt_blockField differentiates the actual ordered two-link SU(2) product at the trivial connection: Q A(x,mu)=A(2x,mu)+A(2x+e_mu,mu). linearBlock_gradient identifies the fiber-preserving gauge directions. A finite Stokes identity and an explicit coordinate-path gauge prove uniform_fluctuation_gap with gamma=1/4096, before all torus indices n and real fine-link fields A with QA=0, in the unnormalized fine-link L2 norm on side 2(n+3), dimension four. The same constant controls every finite color sum. transverseField_eliminated and transverseField_not_gauge exhibit a nonzero physical eliminated fluctuation. The actual Haar chart realizes every such derivative already supplied by differentiable SU(2) paths while holding the coarse field exactly at the identity. tendsto_wilsonPlaquette_quadratic proves the leading potential is one half the sum of the three squared curvature colors in Pauli normalization; it is not a linear field-strength observable. Gaussian.law is an explicit normalized centered law on the gauge-orthogonal fiber. For every beta>0, its covariance is inverse to beta times curl-adjoint-curl and Gaussian.variance_le gives Var(<u,A>) <=4096||u||^2/beta uniformly in volume. Gaussian.curvature_covariance_eq identifies the actual plaquette-curvature tests. Spatial.curvature_covariance_decay proves |Cov(curl_p,curl_q)| <= exp(1)/beta times exp(-m dist(p,q)), m=1/6291456, with constants before volume, beta>0 and plaquettes. A finite-range plaquette operator represents the same physical covariance; locality is proved for the disjoint-pair projection, not assumed for the orthogonal gauge projection. Gaussian.energyMark uses beta/2 times the centered three-color curvature square. Its covariance is exactly (3/2)K_pq^2, independent of positive beta, with exponential rate 2m, a volume-uniform row weighted by exp(m dist), an unweighted row sum at most 3/2, and a nonzero variance at every volume. Gaussian fourth moments and independent-color pairings are proved, including degenerate cases. energyMarkWithBackground_covariance retains the extra beta K_pq sum_a h_p^a h_q^a term for a supplied retained curvature; energyMarkWithBackground_covariance_error bounds it by B exp(1-m dist) when both beta-weighted squared background curvatures are at most B. No nonlinear background assignment is inferred. LocalRemainder.potential_quadratic_remainder bounds the ordered SU(2) plaquette error by (273/4)r^3 when all four matrix increments have Frobenius norm at most r<=1. ScaleTwo.conditionalPlaquette_remainder_scaled gives the normalized local error (273/4)R^3/sqrt(beta) on four actual links of size at most R/sqrt(beta), for beta>0, R>=0 and R^2<=beta; conditionalPlaquette_remainder_le records its explicit positive-beta threshold. ScaleTwo.conditionalLaw is the actual normalized Wilson measure on the exact Haar fiber, and covariance_conditionalLaw identifies its covariance with the existing discarded term. These spatial and energy estimates concern the trivial-background quadratic law; the local action bound alone does not supply a nonlinear covariance comparison."
+  nextObligation := "Compare the actual conditional covariance of beta-normalized Wilson energies to the proved Gaussian energy covariance including its retained-curvature linear term, with a volume-independent spatial error. Control logarithmic-coordinate and gauge-quotient Jacobians, admissible background dependence and locally weighted large-field contributions under the generated coarse law. The exact paired Haar chart itself is measure preserving, but does not identify Euclidean Gaussian coordinates. A whole-volume sum of the proved local cubic error is not uniform. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate; the quadratic row sum 3/2 is not identified with the v14 fluctuation factor 1.65."
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -2013,10 +2013,31 @@ theorem currentYangMillsMaxwellFiber_packet :
       ProbabilityTheory.variance (fun A => inner ℝ u A) (Gaussian.law n β) ≤
         (4096/β) * ‖u‖^2) ∧
     (∀ n : ℕ, ∃ A : Link 4 (doubleIndex n) → ℝ, linearBlock A = 0 ∧
-      WithLp.toLp 2 A ∉ gaugeSubspace n) :=
+      WithLp.toLp 2 A ∉ gaugeSubspace n) ∧
+    (0 < Spatial.decayRate ∧ 0 < Spatial.decayConstant) ∧
+    (∀ (n : ℕ) (β : ℝ), 0 < β → ∀ p q : Plaquette 4 (doubleIndex n),
+      |ProbabilityTheory.covariance (fun A : physicalSubspace n => curl (A : LinkSpace n) p)
+        (fun A : physicalSubspace n => curl (A : LinkSpace n) q) (Gaussian.law n β)| ≤
+        (Spatial.decayConstant/β) * Real.exp (-Spatial.decayRate * Spatial.separation p q)) ∧
+    (∀ (n : ℕ) (β : ℝ), 0 < β → ∀ p : Plaquette 4 (doubleIndex n),
+      ∑ q : Plaquette 4 (doubleIndex n),
+        |ProbabilityTheory.covariance (Gaussian.energyMark n β p) (Gaussian.energyMark n β q)
+          (Gaussian.colorLaw n β)| ≤ (3/2:ℝ)) ∧
+    (∀ (n : ℕ) (β : ℝ), 0 < β → ∀ p : Plaquette 4 (doubleIndex n),
+      ∑ q : Plaquette 4 (doubleIndex n), Real.exp (Spatial.decayRate * Spatial.separation p q) *
+        |ProbabilityTheory.covariance (Gaussian.energyMark n β p) (Gaussian.energyMark n β q)
+          (Gaussian.colorLaw n β)| ≤
+        16 * Gaussian.energyDecayConstant * exponentialVolumeBound 4 Spatial.decayRate) ∧
+    (∀ (n : ℕ) (β : ℝ), 0 < β → ∃ p : Plaquette 4 (doubleIndex n),
+      0 < ProbabilityTheory.variance (Gaussian.energyMark n β p) (Gaussian.colorLaw n β)) :=
   ⟨fun _ A hQ => uniform_fluctuation_gap A hQ,
     fun _ _ hβ u => Gaussian.variance_le hβ u,
-    fun n => ⟨transverseField n, transverseField_eliminated n, transverseField_not_gauge n⟩⟩
+    fun n => ⟨transverseField n, transverseField_eliminated n, transverseField_not_gauge n⟩,
+    ⟨Spatial.decayRate_pos, Spatial.decayConstant_pos⟩,
+    fun _ _ hβ p q => Spatial.curvature_covariance_decay hβ p q,
+    fun _ _ hβ p => Gaussian.energyMark_covariance_row_sum hβ p,
+    fun _ _ hβ p => Gaussian.energyMark_covariance_weighted_sum hβ p,
+    fun n _ hβ => Gaussian.exists_energyMark_variance_pos n hβ⟩
 
 #print axioms currentYangMillsMaxwellFiber_packet
 end MaxwellFiber

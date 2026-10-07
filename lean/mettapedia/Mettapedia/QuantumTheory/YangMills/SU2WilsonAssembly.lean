@@ -591,6 +591,93 @@ def projected (n : ℕ) (β : ℝ) (F : C(FineConfig n, ℝ)) : C(CoarseConfig n
   PairedLinks.blockedProject (volume : Measure SU2) (blockIndexEquiv 4 n)
     (fineDensity n β) (fineDensity_pos n β) F
 
+/-- The actual Wilson weight at fixed retained field, in the product Haar chart. -/
+def fiberWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(Fluctuation n, ℝ) :=
+  ((fineDensity n β).comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c
+
+@[simp] theorem fiberWeight_apply (n : ℕ) (β : ℝ) (c : CoarseConfig n) (f : Fluctuation n) :
+    fiberWeight n β c f = fineDensity n β (chart n (c,f)) := rfl
+
+theorem fiberWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) : ∀ f, 0 < fiberWeight n β c f :=
+  fun f => fineDensity_pos n β (chart n (c,f))
+
+theorem integral_fiberWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    (∫ f, fiberWeight n β c f) = coarseDensity n β c := rfl
+
+/-- The normalized conditional Wilson law, relative to fluctuation Haar. -/
+def conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) : Measure (Fluctuation n) :=
+  normalizedLaw volume (fiberWeight n β c)
+
+instance (n : ℕ) (β : ℝ) (c : CoarseConfig n) : IsProbabilityMeasure (conditionalLaw n β c) :=
+  isProbabilityMeasure_normalizedLaw volume (fiberWeight n β c) (fiberWeight_pos n β c)
+
+theorem conditionalLaw_eq (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    conditionalLaw n β c = volume.withDensity
+      (fun f => ENNReal.ofReal (fineDensity n β (chart n (c,f)) / coarseDensity n β c)) := rfl
+
+/-- The existing projected mark is its integral under the actual conditional law. -/
+theorem integral_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (F : C(FineConfig n, ℝ)) :
+    (∫ f, F (chart n (c,f)) ∂conditionalLaw n β c) = projected n β F c := by
+  exact integral_normalizedLaw volume (fiberWeight n β c) (fiberWeight_pos n β c)
+    ((F.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+
+section LocalConditionalRemainder
+open WilsonMaxwellBlock.LocalRemainder
+open scoped Matrix.Norms.Frobenius
+
+/-- Local action comparison on the exact nonlinear fiber. The hypothesis is
+on the four actual fine links of this plaquette, not on every link in the volume. -/
+theorem conditionalPlaquette_quadratic_remainder (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (f : Fluctuation n) (p : Plaquette 4 (doubleIndex n)) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+    (hsmall : ∀ i, ‖increment (chart n (c,f) (linkAt p i))‖ ≤ r) :
+    |β * SU2WilsonBlockIntegration.potential (holonomy (fun i => chart n (c,f) (linkAt p i))) -
+      (β/4)*WilsonMaxwellBlock.matrixSquare (linearPlaquette (fun i => chart n (c,f) (linkAt p i)))| ≤
+      |β| * (273/4:ℝ) * r^3 := by
+  have h := potential_quadratic_remainder (fun i => chart n (c,f) (linkAt p i)) hr0 hr1 hsmall
+  calc
+    _ = |β| * |SU2WilsonBlockIntegration.potential (holonomy (fun i => chart n (c,f) (linkAt p i))) -
+        (1/4:ℝ)*WilsonMaxwellBlock.matrixSquare (linearPlaquette (fun i => chart n (c,f) (linkAt p i)))| := by
+      rw [← abs_mul]
+      congr 1
+      ring
+    _ ≤ _ := by nlinarith [mul_le_mul_of_nonneg_left h (abs_nonneg β)]
+
+/-- In fluctuation-sized local coordinates the beta-normalized action error
+is of order beta^(-1/2), with an explicit coefficient. -/
+theorem conditionalPlaquette_remainder_scaled {β R : ℝ} (hβ : 0 < β) (hR : 0 ≤ R)
+    (hRβ : R^2 ≤ β) (n : ℕ) (c : CoarseConfig n) (f : Fluctuation n)
+    (p : Plaquette 4 (doubleIndex n))
+    (hsmall : ∀ i, ‖increment (chart n (c,f) (linkAt p i))‖ ≤ R / Real.sqrt β) :
+    |β * SU2WilsonBlockIntegration.potential (holonomy (fun i => chart n (c,f) (linkAt p i))) -
+      (β/4)*WilsonMaxwellBlock.matrixSquare (linearPlaquette (fun i => chart n (c,f) (linkAt p i)))| ≤
+      (273/4:ℝ) * R^3 / Real.sqrt β := by
+  have hs : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hsq : (Real.sqrt β)^2 = β := Real.sq_sqrt hβ.le
+  have hr : R / Real.sqrt β ≤ 1 := (div_le_one hs).mpr (by nlinarith)
+  apply (conditionalPlaquette_quadratic_remainder n β c f p (div_nonneg hR hs.le) hr hsmall).trans
+  rw [abs_of_pos hβ]
+  apply le_of_eq
+  field_simp
+  rw [hsq]
+  ring
+
+/-- Explicit local threshold; no probability estimate for this small-field
+event or its complement is assumed or concluded. -/
+theorem conditionalPlaquette_remainder_le {β R δ : ℝ} (hβ : 0 < β) (hR : 0 ≤ R)
+    (hδ : 0 < δ) (hRβ : R^2 ≤ β) (hthreshold : ((273/4:ℝ)*R^3/δ)^2 ≤ β)
+    (n : ℕ) (c : CoarseConfig n) (f : Fluctuation n) (p : Plaquette 4 (doubleIndex n))
+    (hsmall : ∀ i, ‖increment (chart n (c,f) (linkAt p i))‖ ≤ R / Real.sqrt β) :
+    |β * SU2WilsonBlockIntegration.potential (holonomy (fun i => chart n (c,f) (linkAt p i))) -
+      (β/4)*WilsonMaxwellBlock.matrixSquare (linearPlaquette (fun i => chart n (c,f) (linkAt p i)))| ≤ δ := by
+  apply (conditionalPlaquette_remainder_scaled hβ hR hRβ n c f p hsmall).trans
+  have hs : 0 < Real.sqrt β := Real.sqrt_pos.mpr hβ
+  have hsq : (Real.sqrt β)^2 = β := Real.sq_sqrt hβ.le
+  have ha : 0 ≤ (273/4:ℝ)*R^3/δ := by positivity
+  have hb : (273/4:ℝ)*R^3/δ ≤ Real.sqrt β := by nlinarith
+  exact (div_le_iff₀ hs).mpr (by have h := (div_le_iff₀ hδ).mp hb; nlinarith)
+
+end LocalConditionalRemainder
+
 theorem partition_preserved (n : ℕ) (β : ℝ) :
     (∫ c, coarseDensity n β c) = ∫ U, fineDensity n β U :=
   PairedLinks.integral_blockedDensity (volume : Measure SU2) (blockIndexEquiv 4 n)

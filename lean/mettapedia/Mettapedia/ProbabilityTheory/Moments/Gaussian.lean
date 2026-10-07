@@ -150,34 +150,136 @@ theorem covariance_sq_dual (L M : E →L[ℝ] ℝ)
   ring
 
 
+theorem integral_cube_gaussianReal (v : ℝ≥0) : (∫ x : ℝ, x^3 ∂gaussianReal 0 v) = 0 := by
+  have h : (∫ x : ℝ, x^3 ∂(gaussianReal 0 v).map (fun x => -x)) =
+      ∫ x : ℝ, (-x)^3 ∂gaussianReal 0 v := integral_map (by fun_prop) (by fun_prop)
+  rw [gaussianReal_map_neg, neg_zero] at h
+  have hn : (fun x : ℝ => (-x)^3) = fun x => -(x^3) := by funext x; ring
+  rw [hn, integral_neg] at h
+  linarith
+
+theorem integral_cube_dual (L : E →L[ℝ] ℝ) (hL : ∫ x, L x ∂μ = 0) :
+    (∫ x, (L x)^3 ∂μ) = 0 := by
+  calc
+    _ = ∫ y : ℝ, y^3 ∂μ.map L := (integral_map (by fun_prop) (by fun_prop)).symm
+    _ = 0 := by rw [IsGaussian.map_eq_gaussianReal L, hL, integral_cube_gaussianReal]
+
+theorem integrable_cube_dual (L : E →L[ℝ] ℝ) : Integrable (fun x => (L x)^3) μ := by
+  have h := (memLp_sq_dual (μ := μ) L).integrable_mul (IsGaussian.memLp_dual μ L 2 (by norm_num))
+  convert h using 1
+  funext x
+  change (L x)^3 = (L x)^2*(L x)
+  ring
+
+theorem integral_mul_sq_dual (L M : E →L[ℝ] ℝ)
+    (hL : ∫ x, L x ∂μ = 0) (hM : ∫ x, M x ∂μ = 0) :
+    (∫ x, L x*(M x)^2 ∂μ) = 0 := by
+  have iL := IsGaussian.integrable_dual μ L
+  have iM := IsGaussian.integrable_dual μ M
+  have hplus : ∫ x, (L+M) x ∂μ = 0 := by
+    simp only [add_apply, integral_add iL iM, hL, hM, add_zero]
+  have hminus : ∫ x, (L-M) x ∂μ = 0 := by
+    simp only [sub_apply, integral_sub iL iM, hL, hM, sub_self]
+  have iLM : Integrable (fun x => L x*(M x)^2) μ :=
+    (IsGaussian.memLp_dual μ L 2 (by norm_num)).integrable_mul (memLp_sq_dual (μ := μ) M)
+  have he : (∫ x, ((L+M) x)^3 ∂μ) + (∫ x, ((L-M) x)^3 ∂μ) =
+      2*(∫ x, (L x)^3 ∂μ) + 6*(∫ x, L x*(M x)^2 ∂μ) := by
+    rw [← integral_add (integrable_cube_dual (L+M)) (integrable_cube_dual (L-M))]
+    calc
+      _ = ∫ x, 2*(L x)^3 + 6*(L x*(M x)^2) ∂μ := by
+        apply integral_congr_ae
+        filter_upwards with x
+        simp only [add_apply, sub_apply]
+        ring
+      _ = _ := by
+        rw [integral_add ((integrable_cube_dual L).const_mul 2) (iLM.const_mul 6),
+          integral_const_mul, integral_const_mul]
+  rw [integral_cube_dual (L+M) hplus, integral_cube_dual (L-M) hminus,
+    integral_cube_dual L hL] at he
+  linarith
+
+theorem covariance_dual_sq (L M : E →L[ℝ] ℝ)
+    (hL : ∫ x, L x ∂μ = 0) (hM : ∫ x, M x ∂μ = 0) :
+    covariance L (fun x => (M x)^2) μ = 0 := by
+  rw [covariance_eq_sub (IsGaussian.memLp_dual μ L 2 (by norm_num)) (memLp_sq_dual M)]
+  change (∫ x, L x*(M x)^2 ∂μ) - (∫ x, L x ∂μ)*(∫ x, (M x)^2 ∂μ) = 0
+  rw [integral_mul_sq_dual L M hL hM, hL]
+  ring
+
+theorem memLp_shift_sq (L : E →L[ℝ] ℝ) (a : ℝ) :
+    MemLp (fun x => (L x+a)^2) 2 μ := by
+  have he : (fun x => (L x+a)^2) = (fun x => (L x)^2 + (2*a)*(L x)) + (fun _ => a^2) := by
+    funext x
+    simp only [Pi.add_apply]
+    ring
+  rw [he]
+  exact ((memLp_sq_dual L).add ((IsGaussian.memLp_dual μ L 2 (by norm_num)).const_mul (2*a))).add
+    (memLp_const _)
+
+/-- Retained curvature adds a linear fluctuation term to the square covariance. -/
+theorem covariance_shift_sq (L M : E →L[ℝ] ℝ) (a b : ℝ)
+    (hL : ∫ x, L x ∂μ = 0) (hM : ∫ x, M x ∂μ = 0) :
+    covariance (fun x => (L x+a)^2) (fun x => (M x+b)^2) μ =
+      2*(covariance L M μ)^2 + 4*a*b*covariance L M μ := by
+  have hmem (T : E →L[ℝ] ℝ) := IsGaussian.memLp_dual μ T 2 (by norm_num)
+  have hexpand (T : E →L[ℝ] ℝ) (c : ℝ) :
+      (fun x => (T x+c)^2) = fun x => ((T x)^2 + (2*c)*T x) + c^2 := by
+    funext x
+    ring
+  rw [hexpand L a, hexpand M b,
+    covariance_add_const_left (X := fun x => (L x)^2+(2*a)*L x) (((memLp_sq_dual L).add ((hmem L).const_mul (2*a))).integrable (by norm_num)),
+    covariance_add_const_right (Y := fun x => (M x)^2+(2*b)*M x) (((memLp_sq_dual M).add ((hmem M).const_mul (2*b))).integrable (by norm_num))]
+  change covariance ((fun x => (L x)^2)+(fun x => (2*a)*L x))
+    ((fun x => (M x)^2)+(fun x => (2*b)*M x)) μ = _
+  rw [covariance_add_left (memLp_sq_dual L) ((hmem L).const_mul (2*a))
+      ((memLp_sq_dual M).add ((hmem M).const_mul (2*b))),
+    covariance_add_right (memLp_sq_dual L) (memLp_sq_dual M) ((hmem M).const_mul (2*b)),
+    covariance_add_right ((hmem L).const_mul (2*a)) (memLp_sq_dual M) ((hmem M).const_mul (2*b))]
+  rw [covariance_const_mul_right, covariance_const_mul_left, covariance_const_mul_left,
+    covariance_const_mul_right, covariance_sq_dual L M hL hM, covariance_dual_sq L M hL hM,
+    covariance_comm (fun x => (L x)^2) M, covariance_dual_sq M L hM hL]
+  ring
+
 /-- Independent copies contribute only the diagonal color pairings. -/
+theorem covariance_sum_shift_sq_pi {ι : Type*} [Fintype ι] (L M : E →L[ℝ] ℝ) (a b : ι → ℝ)
+    (hL : ∫ x, L x ∂μ = 0) (hM : ∫ x, M x ∂μ = 0) :
+    covariance (fun x : ι → E => ∑ i, (L (x i)+a i)^2)
+      (fun x : ι → E => ∑ i, (M (x i)+b i)^2) (Measure.pi fun _ : ι => μ) =
+      ∑ i, (2*(covariance L M μ)^2 + 4*a i*b i*covariance L M μ) := by
+  classical
+  have hmem (T : E →L[ℝ] ℝ) (c : ι → ℝ) (i : ι) :
+      MemLp (fun x : ι → E => (T (x i)+c i)^2) 2 (Measure.pi fun _ : ι => μ) :=
+    (memLp_shift_sq T (c i)).comp_measurePreserving (measurePreserving_eval (fun _ : ι => μ) i)
+  rw [covariance_fun_sum_fun_sum (hmem L a) (hmem M b)]
+  have hcov (i j : ι) : covariance (fun x : ι → E => (L (x i)+a i)^2)
+      (fun x : ι → E => (M (x j)+b j)^2) (Measure.pi fun _ : ι => μ) =
+      if i=j then 2*(covariance L M μ)^2 + 4*a i*b i*covariance L M μ else 0 := by
+    by_cases hij : i=j
+    · subst j
+      simp only [ite_true]
+      rw [← covariance_map_fun (μ := Measure.pi fun _ : ι => μ) (Z := fun x : ι → E => x i)
+        (X := fun y => (L y+a i)^2) (Y := fun y => (M y+b i)^2) (by fun_prop) (by fun_prop)
+          (measurable_pi_apply i).aemeasurable,
+        (measurePreserving_eval (fun _ : ι => μ) i).map_eq, covariance_shift_sq L M (a i) (b i) hL hM]
+    · rw [ite_eq_right (by exact hij)]
+      have hi := iIndepFun_pi (μ := fun _ : ι => μ) (X := fun _ : ι => id)
+        (fun _ => measurable_id.aemeasurable)
+      exact ((hi.indepFun hij).comp (show Measurable (fun y => (L y+a i)^2) by fun_prop)
+        (show Measurable (fun y => (M y+b j)^2) by fun_prop)).covariance_eq_zero (hmem L a i) (hmem M b j)
+  simp_rw [hcov]
+  simp
+
+
+
+/-- The centered case of the independent-copy square covariance. -/
 theorem covariance_sum_sq_pi {ι : Type*} [Fintype ι] (L M : E →L[ℝ] ℝ)
     (hL : ∫ x, L x ∂μ = 0) (hM : ∫ x, M x ∂μ = 0) :
     covariance (fun x : ι → E => ∑ i, (L (x i))^2)
       (fun x : ι → E => ∑ i, (M (x i))^2) (Measure.pi fun _ : ι => μ) =
       2 * (Fintype.card ι : ℝ) * (covariance L M μ)^2 := by
-  classical
-  have hmem (T : E →L[ℝ] ℝ) (i : ι) :
-      MemLp (fun x : ι → E => (T (x i))^2) 2 (Measure.pi fun _ : ι => μ) :=
-    (memLp_sq_dual T).comp_measurePreserving (measurePreserving_eval (fun _ : ι => μ) i)
-  rw [covariance_fun_sum_fun_sum (hmem L) (hmem M)]
-  have hcov (i j : ι) : covariance (fun x : ι → E => (L (x i))^2)
-      (fun x : ι → E => (M (x j))^2) (Measure.pi fun _ : ι => μ) =
-      if i=j then 2*(covariance L M μ)^2 else 0 := by
-    by_cases hij : i=j
-    · subst j
-      simp only [ite_true]
-      rw [← covariance_map_fun (μ := Measure.pi fun _ : ι => μ) (Z := fun x : ι → E => x i)
-        (X := fun y => (L y)^2) (Y := fun y => (M y)^2) (by fun_prop) (by fun_prop)
-          (measurable_pi_apply i).aemeasurable,
-        (measurePreserving_eval (fun _ : ι => μ) i).map_eq, covariance_sq_dual L M hL hM]
-    · rw [ite_eq_right (by exact hij)]
-      have hi := iIndepFun_pi (μ := fun _ : ι => μ) (X := fun _ : ι => id)
-        (fun _ => measurable_id.aemeasurable)
-      exact ((hi.indepFun hij).comp (show Measurable (fun y => (L y)^2) by fun_prop)
-        (show Measurable (fun y => (M y)^2) by fun_prop)).covariance_eq_zero (hmem L i) (hmem M j)
-  simp_rw [hcov]
-  simp
+  have h := covariance_sum_shift_sq_pi L M (fun _ : ι => 0) (fun _ : ι => 0) hL hM
+  simp only [add_zero, mul_zero, zero_mul, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at h
+  convert h using 1
   ring
 
 end ProbabilityTheory.GaussianMoments
