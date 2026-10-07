@@ -15,6 +15,10 @@ The linear block map is the derivative of the existing ordered two-link
 product at the identity. Gauge directions preserving this block must be
 removed before asking for a fluctuation gap. A local coordinate-path gauge
 expresses the remaining fine links through nearby plaquette curls.
+The normalized physical Gaussian has exponentially decaying curvature
+covariance, with explicit constants independent of volume. Its local
+plaquette operator uses the projection onto disjoint eliminated link pairs;
+no locality is assigned to the orthogonal gauge projection.
 
 The quadratic theory here is at the trivial background. Its estimates do
 not assert nonlinear weak-coupling entrance or a continuum mass gap.
@@ -875,5 +879,616 @@ theorem curvature_variance_le {β : ℝ} (hβ : 0 < β) (p : Plaquette 4 (double
 
 end Gaussian
 
+
+/-! ## Spatial decay of the actual Gaussian curvature covariance
+
+The finite-range operator `curl P curl*`, with `P` the local projection onto
+`ker Q`, agrees with `physicalCurl physicalCurl*`. On its nonzero spectral
+subspace the eigenvalues lie in `[1/4096, 256]`. Powers of `1 - T/256`
+have finite propagation and a geometric error bound. This gives decay in
+the periodic circle sup metric, including seams and contact terms.
+-/
+
+namespace Spatial
+
+def pairProject (n : ℕ) (A : LinkSpace n) : LinkSpace n :=
+  WithLp.toLp 2 (fun l => match (blockIndexEquiv 4 n).symm l with
+    | .inl (.inl i) => (A (blockEdge i 0) - A (blockEdge i 1))/2
+    | .inl (.inr i) => (A (blockEdge i 1) - A (blockEdge i 0))/2
+    | .inr i => A i.val)
+
+@[simp] theorem pairProject_first (A : LinkSpace n) (i : Link 4 n) :
+    pairProject n A (blockEdge i 0) = (A (blockEdge i 0)-A (blockEdge i 1))/2 := by
+  change pairProject n A (blockIndexEquiv 4 n (.inl (.inl i))) = _
+  simp only [pairProject, Equiv.symm_apply_apply]
+
+@[simp] theorem pairProject_second (A : LinkSpace n) (i : Link 4 n) :
+    pairProject n A (blockEdge i 1) = (A (blockEdge i 1)-A (blockEdge i 0))/2 := by
+  change pairProject n A (blockIndexEquiv 4 n (.inl (.inr i))) = _
+  simp only [pairProject, Equiv.symm_apply_apply]
+
+@[simp] theorem pairProject_unused (A : LinkSpace n) (i : UnusedLink 4 n) :
+    pairProject n A i.val = A i.val := by
+  change pairProject n A (blockIndexEquiv 4 n (.inr i)) = _
+  simp only [pairProject, Equiv.symm_apply_apply]
+
+def pairProjection (n : ℕ) : LinkSpace n →L[ℝ] LinkSpace n :=
+  LinearMap.toContinuousLinearMap {
+    toFun := pairProject n
+    map_add' := by
+      intro A B
+      ext l
+      obtain ⟨i, rfl⟩ := (blockIndexEquiv 4 n).surjective l
+      rcases i with ((i | i) | i) <;>
+        simp only [blockIndexEquiv_first, blockIndexEquiv_second, blockIndexEquiv_unused,
+          pairProject_first, pairProject_second, pairProject_unused, PiLp.add_apply] <;> ring
+    map_smul' := by
+      intro r A
+      ext l
+      obtain ⟨i, rfl⟩ := (blockIndexEquiv 4 n).surjective l
+      rcases i with ((i | i) | i) <;>
+        simp only [blockIndexEquiv_first, blockIndexEquiv_second, blockIndexEquiv_unused,
+          pairProject_first, pairProject_second, pairProject_unused, PiLp.smul_apply, smul_eq_mul, RingHom.id_apply] <;> ring }
+
+@[simp] theorem pairProjection_apply (A : LinkSpace n) : pairProjection n A = pairProject n A := rfl
+
+theorem pairProject_ker (A : LinkSpace n) : linearBlock (pairProject n A) = 0 := by
+  funext i
+  simp only [linearBlock, pairProject_first, pairProject_second, Pi.zero_apply]
+  ring
+
+theorem pairProject_fixed (A : LinkSpace n) (hQ : linearBlock A = 0) : pairProject n A = A := by
+  ext l
+  obtain ⟨i, rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases i with ((i | i) | i)
+  · have hi := congrFun hQ i
+    change A (blockEdge i 0)+A (blockEdge i 1)=0 at hi
+    simp only [blockIndexEquiv_first, pairProject_first]
+    linarith
+  · have hi := congrFun hQ i
+    change A (blockEdge i 0)+A (blockEdge i 1)=0 at hi
+    simp only [blockIndexEquiv_second, pairProject_second]
+    linarith
+  · exact pairProject_unused A i
+
+theorem pairProject_symmetric (A B : LinkSpace n) :
+    inner ℝ (pairProject n A) B = inner ℝ A (pairProject n B) := by
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+  rw [← (blockIndexEquiv 4 n).sum_comp, ← (blockIndexEquiv 4 n).sum_comp]
+  simp only [Fintype.sum_sum_type, blockIndexEquiv_first, blockIndexEquiv_second,
+    blockIndexEquiv_unused, pairProject_first, pairProject_second, pairProject_unused]
+  rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+
+def fullCurl (n : ℕ) : LinkSpace n →L[ℝ] CurlSpace n :=
+  (curlLinearMap n).toContinuousLinearMap
+
+@[simp] theorem fullCurl_apply (A : LinkSpace n) :
+    fullCurl n A = curlLinearMap n A := rfl
+
+theorem projected_adjoint_mem (y : CurlSpace n) :
+    pairProject n ((fullCurl n).adjoint y) ∈ physicalSubspace n := by
+  constructor
+  · change WithLp.toLp 2 (linearBlock (pairProject n ((fullCurl n).adjoint y))) = 0
+    rw [pairProject_ker]
+    rfl
+  · apply (Submodule.mem_orthogonal (gaugeSubspace n) _).2
+    intro u hu
+    rw [← pairProject_symmetric, pairProject_fixed u (congrArg WithLp.ofLp hu.2),
+      ContinuousLinearMap.adjoint_inner_right]
+    obtain ⟨φ, _, rfl⟩ := (mem_gaugeSubspace_iff u).1 hu
+    have hc : fullCurl n (WithLp.toLp 2 (gradient φ)) = 0 := by
+      ext p
+      exact congrFun (curl_gradient φ) p
+    rw [hc, inner_zero_left]
+
+theorem physicalCurl_adjoint_val (y : CurlSpace n) :
+    ((Gaussian.physicalCurl n).adjoint y : LinkSpace n) =
+      pairProject n ((fullCurl n).adjoint y) := by
+  let v : physicalSubspace n := ⟨_, projected_adjoint_mem y⟩
+  have he : v = (Gaussian.physicalCurl n).adjoint y := by
+    apply ext_inner_right ℝ
+    intro A
+    rw [ContinuousLinearMap.adjoint_inner_left]
+    change inner ℝ (pairProject n ((fullCurl n).adjoint y)) (A : LinkSpace n) = _
+    rw [pairProject_symmetric, pairProject_fixed _ (congrArg WithLp.ofLp A.property.1),
+      ContinuousLinearMap.adjoint_inner_left]
+    rfl
+  exact (congrArg Subtype.val he).symm
+
+/-- A local plaquette operator, despite the nonlocal physical gauge projection. -/
+def plaquetteOperator (n : ℕ) : CurlSpace n →L[ℝ] CurlSpace n :=
+  (fullCurl n).comp ((pairProjection n).comp (fullCurl n).adjoint)
+
+theorem plaquetteOperator_eq (y : CurlSpace n) :
+    plaquetteOperator n y = Gaussian.physicalCurl n ((Gaussian.physicalCurl n).adjoint y) := by
+  change fullCurl n (pairProject n ((fullCurl n).adjoint y)) = _
+  rw [← physicalCurl_adjoint_val]
+  rfl
+
+
+theorem sum_linkAt_sq_le (A : LinkSpace n) (i : Fin 4) :
+    ∑ p : Plaquette 4 (doubleIndex n), (A (linkAt p i))^2 ≤ 16 * ‖A‖^2 := by
+  rw [EuclideanSpace.real_norm_sq_eq, Finset.mul_sum]
+  rw [← Finset.sum_fiberwise (univ : Finset (Plaquette 4 (doubleIndex n)))
+    (fun p => linkAt p i) (fun p => (A (linkAt p i))^2)]
+  apply Finset.sum_le_sum
+  intro l _
+  have he : (∑ p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l),
+      (A (linkAt p i))^2) =
+      ((univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l)).card : ℝ) * (A l)^2 := by
+    calc
+      _ = ∑ _p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l), (A l)^2 := by
+        apply Finset.sum_congr rfl
+        intro p hp
+        rw [(Finset.mem_filter.mp hp).2]
+      _ = _ := by simp
+  rw [he]
+  apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)
+  exact_mod_cast card_linkAt_fiber_le l i
+
+theorem curl_sq_le (A : LinkSpace n) (p : Plaquette 4 (doubleIndex n)) :
+    (curl A p)^2 ≤ 4 * ∑ i : Fin 4, (A (linkAt p i))^2 := by
+  simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, add_zero]
+  change (A (linkAt p 0) + A (linkAt p 1) - A (linkAt p 2) - A (linkAt p 3))^2 ≤
+    4 * ((A (linkAt p 0))^2 + ((A (linkAt p 1))^2 + ((A (linkAt p 2))^2 + (A (linkAt p 3))^2)))
+  nlinarith [sq_nonneg (A (linkAt p 0)-A (linkAt p 1)),
+    sq_nonneg (A (linkAt p 0)+A (linkAt p 2)),
+    sq_nonneg (A (linkAt p 0)+A (linkAt p 3)),
+    sq_nonneg (A (linkAt p 1)+A (linkAt p 2)),
+    sq_nonneg (A (linkAt p 1)+A (linkAt p 3)),
+    sq_nonneg (A (linkAt p 2)-A (linkAt p 3))]
+
+theorem curlEnergy_le (A : LinkSpace n) : curlEnergy A ≤ 256 * ‖A‖^2 := by
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n), 4 * ∑ i : Fin 4, (A (linkAt p i))^2 :=
+      Finset.sum_le_sum fun p _ => curl_sq_le A p
+    _ = 4 * ∑ i : Fin 4, ∑ p : Plaquette 4 (doubleIndex n), (A (linkAt p i))^2 := by
+      rw [← Finset.mul_sum, Finset.sum_comm]
+    _ ≤ 4 * ∑ i : Fin 4, 16 * ‖A‖^2 :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun i _ => sum_linkAt_sq_le A i) (by norm_num)
+    _ = _ := by simp; ring
+
+theorem eigenvalue_upper (i : Gaussian.Mode n) : Gaussian.eigenvalue n i ≤ 256 := by
+  have he := curlEnergy_le (Gaussian.eigenbasis n i : LinkSpace n)
+  rw [← Gaussian.inner_precision, show Gaussian.precision n (Gaussian.eigenbasis n i) =
+      Gaussian.eigenvalue n i • Gaussian.eigenbasis n i from
+      (Gaussian.precision_symmetric n).apply_eigenvectorBasis rfl i,
+    real_inner_smul_right (Gaussian.eigenbasis n i) (Gaussian.eigenbasis n i) (Gaussian.eigenvalue n i),
+    real_inner_self_eq_norm_sq, (Gaussian.eigenbasis n).norm_eq_one] at he
+  have hb : ‖(Gaussian.eigenbasis n i : LinkSpace n)‖ = 1 := (Gaussian.eigenbasis n).norm_eq_one i
+  simpa [hb] using he
+
+
+/-- Base-point separation in the existing periodic circle sup metric. -/
+def separation (p q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  dist (linkAt p 0) (linkAt q 0)
+
+theorem dist_boundary_le (p : Plaquette 4 (doubleIndex n)) (i j : Fin 4) :
+    dist (linkAt p i) (linkAt p j) ≤ 1 := by
+  apply le_trans _ (diam_support_le p)
+  apply Metric.dist_le_diam_of_mem (support p : Set (Link 4 (doubleIndex n))).toFinite.isBounded
+  · exact Finset.mem_image_of_mem _ (mem_univ i)
+  · exact Finset.mem_image_of_mem _ (mem_univ j)
+
+theorem pairProject_zero_of_far (A : LinkSpace n) (origin : Link 4 (doubleIndex n)) (r : ℝ)
+    (hA : ∀ l, r < dist origin l → A l = 0) (l : Link 4 (doubleIndex n))
+    (hl : r + 1 < dist origin l) : pairProject n A l = 0 := by
+  obtain ⟨i, rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases i with ((i | i) | i)
+  · change r+1 < dist origin (blockEdge i 0) at hl
+    have hd := dist_triangle origin (blockEdge i 1) (blockEdge i 0)
+    have hp := dist_blockEdge_halves_le i
+    rw [dist_comm (blockEdge i 0) (blockEdge i 1)] at hp
+    simp only [blockIndexEquiv_first, pairProject_first, hA _ (by linarith : r < dist origin (blockEdge i 0)),
+      hA _ (by linarith : r < dist origin (blockEdge i 1)), sub_self, zero_div]
+  · change r+1 < dist origin (blockEdge i 1) at hl
+    have hd := dist_triangle origin (blockEdge i 0) (blockEdge i 1)
+    have hp := dist_blockEdge_halves_le i
+    simp only [blockIndexEquiv_second, pairProject_second, hA _ (by linarith : r < dist origin (blockEdge i 0)),
+      hA _ (by linarith : r < dist origin (blockEdge i 1)), sub_self, zero_div]
+  · exact (pairProject_unused A i).trans (hA i.val (by change r+1 < dist origin i.val at hl; linarith))
+
+theorem fullCurl_zero_of_far (A : LinkSpace n) (origin : Link 4 (doubleIndex n)) (r : ℝ)
+    (hA : ∀ l, r < dist origin l → A l = 0) (p : Plaquette 4 (doubleIndex n))
+    (hp : r+1 < dist origin (linkAt p 0)) : fullCurl n A p = 0 := by
+  have h (i : Fin 4) : A (linkAt p i) = 0 := by
+    apply hA
+    have hd := dist_triangle origin (linkAt p i) (linkAt p 0)
+    have hb := dist_boundary_le p i 0
+    linarith
+  change A (linkAt p 0)+A (linkAt p 1)-A (linkAt p 2)-A (linkAt p 3)=0
+  rw [h 0,h 1,h 2,h 3]
+  ring
+
+theorem fullCurl_adjoint_zero_of_far (p : Plaquette 4 (doubleIndex n))
+    (l : Link 4 (doubleIndex n)) (hl : 1 < dist (linkAt p 0) l) :
+    (fullCurl n).adjoint (EuclideanSpace.basisFun _ ℝ p) l = 0 := by
+  have he : (fullCurl n).adjoint (EuclideanSpace.basisFun _ ℝ p) l =
+      curl (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) p := by
+    rw [← EuclideanSpace.basisFun_inner, ContinuousLinearMap.adjoint_inner_right,
+      real_inner_comm, EuclideanSpace.basisFun_inner]
+    rfl
+  rw [he]
+  have h (i : Fin 4) : (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) (linkAt p i) = 0 := by
+    have hn : linkAt p i ≠ l := by
+      intro hh
+      have hd := dist_boundary_le p 0 i
+      rw [hh] at hd
+      linarith
+    simp [EuclideanSpace.basisFun_apply, hn]
+  change (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) (linkAt p 0) +
+    (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) (linkAt p 1) -
+    (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) (linkAt p 2) -
+    (EuclideanSpace.basisFun _ ℝ l : LinkSpace n) (linkAt p 3) = 0
+  rw [h 0,h 1,h 2,h 3]
+  ring
+
+theorem plaquetteOperator_local (p q : Plaquette 4 (doubleIndex n))
+    (hpq : 3 < separation p q) :
+    plaquetteOperator n (EuclideanSpace.basisFun _ ℝ q) p = 0 := by
+  apply fullCurl_zero_of_far _ (linkAt q 0) 2
+  · intro l hl
+    exact pairProject_zero_of_far _ (linkAt q 0) 1 (fullCurl_adjoint_zero_of_far q) l (by norm_num at *; exact hl)
+  · rw [show (2:ℝ)+1=3 by norm_num]
+    simpa only [separation, dist_comm] using hpq
+
+
+theorem clm_apply_eq_sum_basis (T : CurlSpace n →L[ℝ] CurlSpace n) (y : CurlSpace n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    T y p = ∑ q, y q * T (EuclideanSpace.basisFun _ ℝ q) p := by
+  have he := (EuclideanSpace.basisFun _ ℝ).sum_repr y
+  simp only [EuclideanSpace.basisFun_repr] at he
+  conv_lhs => rw [← he]
+  simp only [map_sum, map_smul, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul]
+
+def stepOperator (n : ℕ) : CurlSpace n →L[ℝ] CurlSpace n :=
+  ContinuousLinearMap.id ℝ _ - (1/256:ℝ) • plaquetteOperator n
+
+theorem stepOperator_local (p q : Plaquette 4 (doubleIndex n)) (hpq : 3 < separation p q) :
+    stepOperator n (EuclideanSpace.basisFun _ ℝ q) p = 0 := by
+  have hn : p ≠ q := by intro he; subst q; norm_num [separation] at hpq
+  change (EuclideanSpace.basisFun _ ℝ q : CurlSpace n) p -
+    (1/256:ℝ) * plaquetteOperator n (EuclideanSpace.basisFun _ ℝ q) p = 0
+  rw [plaquetteOperator_local p q hpq]
+  simp [EuclideanSpace.basisFun_apply, hn]
+
+theorem stepOperator_finitePropagation (k : ℕ) (p q : Plaquette 4 (doubleIndex n))
+    (hpq : 3 * (k:ℝ) < separation p q) :
+    (stepOperator n ^ k) (EuclideanSpace.basisFun _ ℝ q) p = 0 := by
+  induction k generalizing p with
+  | zero =>
+    have hn : p ≠ q := by intro he; subst q; norm_num [separation] at hpq
+    simp [EuclideanSpace.basisFun_apply, hn]
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, clm_apply_eq_sum_basis]
+    apply Finset.sum_eq_zero
+    intro s _
+    by_cases hps : 3 < separation p s
+    · rw [stepOperator_local p s hps, mul_zero]
+    · have ht : separation p q ≤ separation p s + separation s q :=
+        dist_triangle _ _ _
+      have hsq : 3*(k:ℝ) < separation s q := by push Not at hps; norm_num at hpq; linarith
+      rw [ih s hsq, zero_mul]
+
+open Gaussian
+
+def modeCurl (n : ℕ) (i : Mode n) : CurlSpace n := physicalCurl n (eigenbasis n i)
+
+theorem modeCurl_apply (i : Mode n) (p : Plaquette 4 (doubleIndex n)) :
+    modeCurl n i p = (eigenbasis n).repr (curvatureVector n p) i := by
+  rw [OrthonormalBasis.repr_apply_apply, real_inner_comm, curvatureVector_inner]
+  rfl
+
+theorem plaquetteOperator_mode (i : Mode n) :
+    plaquetteOperator n (modeCurl n i) = eigenvalue n i • modeCurl n i := by
+  rw [plaquetteOperator_eq]
+  change physicalCurl n (precision n (eigenbasis n i)) = _
+  rw [show precision n (eigenbasis n i) = eigenvalue n i • eigenbasis n i from
+    (precision_symmetric n).apply_eigenvectorBasis rfl i, map_smul]
+  rfl
+
+theorem plaquetteOperator_basis (q : Plaquette 4 (doubleIndex n)) :
+    plaquetteOperator n (EuclideanSpace.basisFun _ ℝ q) =
+      ∑ i : Mode n, (eigenbasis n).repr (curvatureVector n q) i • modeCurl n i := by
+  rw [plaquetteOperator_eq]
+  change physicalCurl n (curvatureVector n q) = _
+  conv_lhs => rw [← (eigenbasis n).sum_repr (curvatureVector n q)]
+  simp only [map_sum, map_smul, modeCurl]
+
+def spectralRatio (n : ℕ) (i : Mode n) : ℝ := 1 - eigenvalue n i / 256
+
+theorem spectralRatio_nonneg (i : Mode n) : 0 ≤ spectralRatio n i := by
+  have h := eigenvalue_upper i
+  unfold spectralRatio
+  linarith
+
+theorem spectralRatio_le (i : Mode n) : spectralRatio n i ≤ 1-(1/1048576:ℝ) := by
+  have h := eigenvalue_lower n i
+  unfold spectralRatio
+  linarith
+
+theorem stepOperator_mode (i : Mode n) :
+    stepOperator n (modeCurl n i) = spectralRatio n i • modeCurl n i := by
+  change modeCurl n i - (1/256:ℝ) • plaquetteOperator n (modeCurl n i) = _
+  rw [plaquetteOperator_mode, smul_smul]
+  unfold spectralRatio
+  module
+
+theorem stepOperator_pow_mode (k : ℕ) (i : Mode n) :
+    (stepOperator n ^ k) (modeCurl n i) = spectralRatio n i ^ k • modeCurl n i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [pow_succ', mul_apply_eq_comp, ih, map_smul, stepOperator_mode, smul_smul, pow_succ]
+
+def curvatureProjection (n : ℕ) (q : Plaquette 4 (doubleIndex n)) : CurlSpace n :=
+  ∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i) • modeCurl n i
+
+theorem plaquetteOperator_projection (q : Plaquette 4 (doubleIndex n)) :
+    plaquetteOperator n (curvatureProjection n q) =
+      plaquetteOperator n (EuclideanSpace.basisFun _ ℝ q) := by
+  rw [curvatureProjection, map_sum, plaquetteOperator_basis]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_smul, plaquetteOperator_mode, smul_smul, div_mul_cancel₀ _ (ne_of_gt (eigenvalue_pos n i))]
+
+theorem stepOperator_complement (q : Plaquette 4 (doubleIndex n)) :
+    stepOperator n (EuclideanSpace.basisFun _ ℝ q - curvatureProjection n q) =
+      EuclideanSpace.basisFun _ ℝ q - curvatureProjection n q := by
+  change _ - (1/256:ℝ) • plaquetteOperator n (_ - _) = _
+  simp only [map_sub, plaquetteOperator_projection, sub_self, smul_zero, sub_zero]
+  rfl
+
+theorem stepOperator_pow_complement (k : ℕ) (q : Plaquette 4 (doubleIndex n)) :
+    (stepOperator n ^ k) (EuclideanSpace.basisFun _ ℝ q - curvatureProjection n q) =
+      EuclideanSpace.basisFun _ ℝ q - curvatureProjection n q := by
+  induction k with
+  | zero => simp
+  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, stepOperator_complement]
+
+
+theorem curvatureProjection_apply (p q : Plaquette 4 (doubleIndex n)) :
+    curvatureProjection n q p = ∑ i : Mode n,
+      (eigenbasis n).repr (curvatureVector n p) i *
+        (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i := by
+  simp only [curvatureProjection, WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply,
+    smul_eq_mul, modeCurl_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem stepOperator_pow_projection_apply (k : ℕ) (p q : Plaquette 4 (doubleIndex n)) :
+    (stepOperator n ^ k) (curvatureProjection n q) p = ∑ i : Mode n,
+      ((eigenbasis n).repr (curvatureVector n p) i *
+        (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i) * spectralRatio n i ^ k := by
+  simp only [curvatureProjection, map_sum, map_smul, stepOperator_pow_mode,
+    WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, modeCurl_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+theorem curvatureProjection_eq_remainder (k : ℕ) (p q : Plaquette 4 (doubleIndex n))
+    (hpq : 3*(k:ℝ) < separation p q) :
+    curvatureProjection n q p = (stepOperator n ^ k) (curvatureProjection n q) p := by
+  have hh := congrArg (fun y : CurlSpace n => y p) (stepOperator_pow_complement k q)
+  rw [map_sub, PiLp.sub_apply, stepOperator_finitePropagation k p q hpq, PiLp.sub_apply] at hh
+  have hn : p ≠ q := by
+    intro he
+    subst q
+    have hk : (0:ℝ) ≤ 3*(k:ℝ) := by positivity
+    simp only [separation, dist_self] at hpq
+    linarith
+  have hz : (EuclideanSpace.basisFun _ ℝ q : CurlSpace n) p = 0 := by
+    simp [EuclideanSpace.basisFun_apply, hn]
+  rw [hz] at hh
+  linarith
+
+theorem sum_mode_squares_le (p : Plaquette 4 (doubleIndex n)) :
+    ∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i ≤ 65536 := by
+  have h := curvature_variance_le (n := n) (β := 1) (by norm_num) p
+  rw [← ProbabilityTheory.covariance_self (by
+    simpa only [curvatureVector_inner] using
+      (show AEMeasurable (fun A => inner ℝ (curvatureVector n p) A) (law n 1) by fun_prop)),
+    curvature_covariance_eq (by norm_num)] at h
+  simpa [pow_two] using h
+
+theorem sum_abs_mode_weights_le (p q : Plaquette 4 (doubleIndex n)) :
+    ∑ i : Mode n, |(eigenbasis n).repr (curvatureVector n p) i *
+      (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| ≤ 65536 := by
+  have hterm (i : Mode n) :
+      |(eigenbasis n).repr (curvatureVector n p) i *
+        (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| ≤
+      (((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i +
+        ((eigenbasis n).repr (curvatureVector n q) i)^2 / eigenvalue n i)/2 := by
+    let a := (eigenbasis n).repr (curvatureVector n p) i
+    let b := (eigenbasis n).repr (curvatureVector n q) i
+    have hab : |a*b| ≤ (a^2+b^2)/2 := by
+      rw [abs_mul]
+      nlinarith [sq_nonneg (|a|-|b|), sq_abs a, sq_abs b]
+    have hd := div_le_div_of_nonneg_right hab (eigenvalue_pos n i).le
+    rw [abs_div, abs_of_pos (eigenvalue_pos n i)]
+    calc
+      _ ≤ (a^2+b^2)/2/eigenvalue n i := hd
+      _ = _ := by dsimp [a,b]; ring
+  calc
+    _ ≤ ∑ i : Mode n, (((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i +
+        ((eigenbasis n).repr (curvatureVector n q) i)^2 / eigenvalue n i)/2 :=
+      Finset.sum_le_sum fun i _ => hterm i
+    _ = ((∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i) +
+        (∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n q) i)^2 / eigenvalue n i))/2 := by
+      rw [← Finset.sum_div, Finset.sum_add_distrib]
+    _ ≤ 65536 := by linarith [sum_mode_squares_le p, sum_mode_squares_le q]
+
+theorem abs_projection_le (p q : Plaquette 4 (doubleIndex n)) :
+    |curvatureProjection n q p| ≤ 65536 := by
+  rw [curvatureProjection_apply]
+  exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_abs_mode_weights_le p q)
+
+theorem abs_remainder_le (k : ℕ) (p q : Plaquette 4 (doubleIndex n)) :
+    |(stepOperator n ^ k) (curvatureProjection n q) p| ≤
+      65536 * (1-(1/1048576:ℝ))^k := by
+  rw [stepOperator_pow_projection_apply]
+  calc
+    _ ≤ ∑ i : Mode n, |(eigenbasis n).repr (curvatureVector n p) i *
+        (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| * (1-(1/1048576:ℝ))^k := by
+      apply (Finset.abs_sum_le_sum_abs _ _).trans
+      apply Finset.sum_le_sum
+      intro i _
+      rw [abs_mul, abs_of_nonneg (pow_nonneg (spectralRatio_nonneg i) k)]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (spectralRatio_nonneg i) (spectralRatio_le i) k)
+        (abs_nonneg _)
+    _ = (∑ i : Mode n, |(eigenbasis n).repr (curvatureVector n p) i *
+        (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i|) * (1-(1/1048576:ℝ))^k :=
+      (Finset.sum_mul _ _ _).symm
+    _ ≤ _ := mul_le_mul_of_nonneg_right (sum_abs_mode_weights_le p q) (by positivity)
+
+
+/-- An explicit conservative rate, in fine-link circle sup distance. -/
+def decayRate : ℝ := 1/6291456
+
+/-- A volume-independent envelope for one scalar curvature component. -/
+def decayConstant : ℝ := 65536 * Real.exp 1
+
+theorem decayRate_pos : 0 < decayRate := by norm_num [decayRate]
+theorem decayConstant_pos : 0 < decayConstant := by unfold decayConstant; positivity
+
+theorem ratio_pow_le_exp (k : ℕ) :
+    (1-(1/1048576:ℝ))^k ≤ Real.exp (-(1/1048576:ℝ)*(k:ℝ)) := by
+  have h : 1-(1/1048576:ℝ) ≤ Real.exp (-(1/1048576:ℝ)) := by
+    have hh := Real.add_one_le_exp (-(1/1048576:ℝ))
+    linarith
+  have hh := pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 1-(1/1048576:ℝ)) h k
+  simpa [← Real.exp_nat_mul, mul_comm] using hh
+
+theorem abs_curvatureProjection_decay (p q : Plaquette 4 (doubleIndex n)) :
+    |curvatureProjection n q p| ≤ decayConstant * Real.exp (-decayRate * separation p q) := by
+  have hd : 0 ≤ separation p q := dist_nonneg
+  by_cases hz : separation p q = 0
+  · rw [hz]
+    simp only [mul_zero, Real.exp_zero, mul_one]
+    apply (abs_projection_le p q).trans
+    have he : 1 ≤ Real.exp 1 := (Real.one_le_exp_iff).2 (by norm_num)
+    unfold decayConstant
+    linarith
+  · have hp : 0 < separation p q := lt_of_le_of_ne hd (Ne.symm hz)
+    let k : ℕ := ⌊separation p q / 6⌋₊
+    have hk : (k:ℝ) ≤ separation p q / 6 := Nat.floor_le (by positivity)
+    have hk' : separation p q / 6 < (k:ℝ)+1 := Nat.lt_floor_add_one _
+    have hdist : 3*(k:ℝ) < separation p q := by linarith
+    rw [curvatureProjection_eq_remainder k p q hdist]
+    calc
+      _ ≤ 65536 * (1-(1/1048576:ℝ))^k := abs_remainder_le k p q
+      _ ≤ 65536 * Real.exp (-(1/1048576:ℝ)*(k:ℝ)) :=
+        mul_le_mul_of_nonneg_left (ratio_pow_le_exp k) (by norm_num)
+      _ ≤ decayConstant * Real.exp (-decayRate * separation p q) := by
+        rw [decayConstant, mul_assoc, ← Real.exp_add]
+        apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by norm_num)
+        unfold decayRate
+        linarith
+
+open MeasureTheory ProbabilityTheory
+
+theorem curvature_covariance_eq_projection {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (fun A : physicalSubspace n => curl (A : LinkSpace n) p)
+      (fun A : physicalSubspace n => curl (A : LinkSpace n) q) (law n β) =
+      curvatureProjection n q p / β := by
+  rw [curvature_covariance_eq hβ, curvatureProjection_apply, Finset.sum_div]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+/-- Spatial decay for the normalized physical-fiber Gaussian, uniformly in volume.
+No locality of the orthogonal gauge projection is assumed: the proof uses the
+local pair projection and the finite-range plaquette operator. -/
+theorem curvature_covariance_decay {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    |covariance (fun A : physicalSubspace n => curl (A : LinkSpace n) p)
+      (fun A : physicalSubspace n => curl (A : LinkSpace n) q) (law n β)| ≤
+      (decayConstant/β) * Real.exp (-decayRate * separation p q) := by
+  rw [curvature_covariance_eq_projection hβ, abs_div, abs_of_pos hβ]
+  calc
+    _ ≤ (decayConstant * Real.exp (-decayRate * separation p q))/β :=
+      div_le_div_of_nonneg_right (abs_curvatureProjection_decay p q) hβ.le
+    _ = _ := by ring
+
+
+theorem sum_exp_separation_le {a : ℝ} (ha : 0 < a) (p : Plaquette 4 (doubleIndex n)) :
+    ∑ q : Plaquette 4 (doubleIndex n), Real.exp (-a * separation p q) ≤
+      16 * exponentialVolumeBound 4 a := by
+  have he : (∑ q : Plaquette 4 (doubleIndex n), Real.exp (-a * separation p q)) =
+      ∑ l : Link 4 (doubleIndex n),
+        ((univ.filter (fun q : Plaquette 4 (doubleIndex n) => linkAt q 0 = l)).card : ℝ) *
+          Real.exp (-a * dist (linkAt p 0) l) := by
+    rw [← Finset.sum_fiberwise (univ : Finset (Plaquette 4 (doubleIndex n)))
+      (fun q => linkAt q 0) (fun q => Real.exp (-a * separation p q))]
+    apply Finset.sum_congr rfl
+    intro l _
+    calc
+      _ = ∑ _q ∈ univ.filter (fun q : Plaquette 4 (doubleIndex n) => linkAt q 0 = l),
+          Real.exp (-a * dist (linkAt p 0) l) := by
+        apply Finset.sum_congr rfl
+        intro q hq
+        rw [separation, (Finset.mem_filter.mp hq).2]
+      _ = _ := by simp
+  rw [he]
+  calc
+    _ ≤ ∑ l : Link 4 (doubleIndex n), 16 * Real.exp (-a * dist (linkAt p 0) l) := by
+      apply Finset.sum_le_sum
+      intro l _
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      exact_mod_cast card_linkAt_fiber_le l 0
+    _ ≤ 16 * exponentialVolumeBound 4 a := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left (sum_exp_dist_le (by norm_num) ha (linkAt p 0)) (by norm_num)
+
+theorem curvature_covariance_weighted_sum {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    ∑ q : Plaquette 4 (doubleIndex n), Real.exp ((decayRate/2)*separation p q) *
+      |covariance (fun A : physicalSubspace n => curl (A : LinkSpace n) p)
+        (fun A : physicalSubspace n => curl (A : LinkSpace n) q) (law n β)| ≤
+      (16*decayConstant/β) * exponentialVolumeBound 4 (decayRate/2) := by
+  calc
+    _ ≤ ∑ q : Plaquette 4 (doubleIndex n), (decayConstant/β) *
+        Real.exp (-(decayRate/2)*separation p q) := by
+      apply Finset.sum_le_sum
+      intro q _
+      calc
+        _ ≤ Real.exp ((decayRate/2)*separation p q) *
+            ((decayConstant/β)*Real.exp (-decayRate*separation p q)) :=
+          mul_le_mul_of_nonneg_left (curvature_covariance_decay hβ p q) (Real.exp_pos _).le
+        _ = _ := by
+          rw [mul_left_comm, ← Real.exp_add]
+          congr 2
+          ring
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      have h := mul_le_mul_of_nonneg_left (sum_exp_separation_le
+        (show 0 < decayRate/2 from div_pos decayRate_pos (by norm_num)) p) (div_pos decayConstant_pos hβ).le
+      calc
+        _ ≤ (decayConstant/β) * (16 * exponentialVolumeBound 4 (decayRate/2)) := h
+        _ = _ := by ring
+
+/-- Curvature is a nonzero physical observable at every volume. -/
+theorem exists_curvatureVector_ne_zero (n : ℕ) :
+    ∃ p : Plaquette 4 (doubleIndex n), curvatureVector n p ≠ 0 := by
+  by_contra h
+  push Not at h
+  let : Nontrivial (physicalSubspace n) := physicalSubspace_nontrivial n
+  obtain ⟨A, hA⟩ := exists_ne (0 : physicalSubspace n)
+  have hc (p : Plaquette 4 (doubleIndex n)) : curl (A : LinkSpace n) p = 0 := by
+    rw [← curvatureVector_inner, h p, inner_zero_left]
+  have he := physical_energy_bound A
+  have hz : curlEnergy (A : LinkSpace n) = 0 := by simp [curlEnergy, hc]
+  rw [hz, mul_zero] at he
+  have hn : ‖A‖ = 0 := by nlinarith [norm_nonneg A]
+  exact hA (norm_eq_zero.mp hn)
+
+end Spatial
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock

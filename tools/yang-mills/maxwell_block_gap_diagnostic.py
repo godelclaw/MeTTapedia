@@ -136,14 +136,80 @@ def run(grid, random):
             'linearization': linearization_checks(), 'momenta': rows}
 
 
+
+def spatial_diagnostic(grid):
+    """Curvature covariance of the same physical Gaussian, by a full Bloch grid.
+
+    This checks the local-operator spectral-projection identity independently of
+    a gauge choice.  The discrete Fourier transform includes every
+    momentum of the specified finite torus; roundoff and finite-volume effects
+    remain numerical diagnostics, not a proof of decay at arbitrary volume.
+    """
+    kernels = np.empty((grid,)*D + (len(PAIRS)*SITES,), complex)
+    residuals = {name: 0. for name in [
+        'projection_identity', 'projection_idempotence', 'hermiticity',
+        'local_pair_projection', 'negative_spectrum', 'rank_error']}
+    smallest_positive = math.inf
+    largest = 0.
+    for mode in itertools.product(range(grid), repeat=D):
+        q, grad, curl = symbols(2*np.pi*np.asarray(mode)/grid)
+        p = np.eye(D*SITES)-q.conj().T @ q/2
+        t = curl @ p @ curl.conj().T
+        values, vectors = eigh(t)
+        nonzero = values > 1.e-10
+        if np.count_nonzero(nonzero) != 45:
+            raise ArithmeticError('Unexpected curvature rank')
+        projection = vectors[:, nonzero] @ vectors[:, nonzero].conj().T
+        physical = null_space(np.vstack([q, grad[:, 1:].conj().T]), rcond=1.e-12)
+        c = curl @ physical
+        k = c @ np.linalg.solve(c.conj().T @ c, c.conj().T)
+        kernels[mode] = k[0]
+        checks = {
+            'projection_identity': np.linalg.norm(k-projection),
+            'projection_idempotence': np.linalg.norm(k @ k-k),
+            'hermiticity': np.linalg.norm(k-k.conj().T),
+            'local_pair_projection': np.linalg.norm(p @ p-p),
+            'negative_spectrum': max(0., -values[0]),
+            'rank_error': abs(np.trace(k).real-45)}
+        for name, value in checks.items():
+            residuals[name] = max(residuals[name], float(value))
+        smallest_positive = min(smallest_positive, float(values[nonzero][0]))
+        largest = max(largest, float(values[-1]))
+    # Row at the origin, column in cell x: coefficient of exp(+i*k*x).
+    position = np.fft.fftn(kernels, axes=tuple(range(D)))/grid**D
+    shells = {}
+    for cell in itertools.product(range(grid), repeat=D):
+        for parity in range(SITES):
+            coords = 2*np.asarray(cell)+np.array([(parity >> mu) & 1 for mu in range(D)])
+            distance = int(np.max(np.minimum(coords, 2*grid-coords)))
+            vals = np.abs(position[cell][len(PAIRS)*parity:len(PAIRS)*(parity+1)])
+            row = shells.setdefault(distance, {'count': 0, 'max_abs_curvature': 0.,
+                                                'sum_abs_curvature': 0., 'sum_energy_covariance': 0.})
+            row['count'] += len(PAIRS)
+            row['max_abs_curvature'] = max(row['max_abs_curvature'], float(vals.max()))
+            row['sum_abs_curvature'] += float(vals.sum())
+            row['sum_energy_covariance'] += float(1.5*(vals**2).sum())
+    return {'coarse_side': grid, 'fine_side': 2*grid,
+            'normalization': 'beta=1 curvature covariance; beta/2 centered three-color square has covariance (3/2)*K_1^2',
+            'scope': 'full finite Fourier grid, floating point only; no nonlinear Wilson comparison',
+            'versions': {'python': platform.python_version(), 'numpy': np.__version__, 'scipy': scipy.__version__},
+            'local_operator_nonzero_spectrum': [smallest_positive, largest],
+            'worst_residuals': residuals,
+            'position_imaginary_residual': float(np.max(np.abs(position.imag))),
+            'curvature_variance_origin': float(position[(0,)*D][0].real),
+            'normalized_energy_variance_origin': float(1.5*position[(0,)*D][0].real**2),
+            'shells_sup_circle_distance': shells}
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--grid', type=int, default=4)
     parser.add_argument('--random', type=int, default=64)
+    parser.add_argument('--spatial', action='store_true', help='check the local spectral projector and Fourier decay')
     args = parser.parse_args()
     if args.grid < 2 or args.random < 0:
         parser.error('grid must be at least 2 and random must be nonnegative')
-    print(json.dumps(run(args.grid, args.random), indent=2))
+    result = spatial_diagnostic(args.grid) if args.spatial else run(args.grid, args.random)
+    print(json.dumps(result, indent=2))
 
 
 if __name__ == '__main__':
