@@ -1,6 +1,7 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonBlockPilot
 import Mettapedia.QuantumTheory.YangMills.WilsonSeparator
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingCrossing
+import Mettapedia.Analysis.CompactMeanContinuousRate
 
 /-!
 # Exact integration of the four-dimensional SU(2) Wilson block
@@ -86,6 +87,292 @@ theorem integral_traceScore_zero : (∫ U : SU2, traceScore U) = 0 := by
   linarith
 
 
+
+/-! ## One-link Haar Ward identities and coupling comparison -/
+
+namespace Thermal
+
+def scalar (U : SU2) : ℝ := -traceScore U
+
+@[fun_prop] theorem continuous_scalar : Continuous scalar := continuous_traceScore.neg
+
+theorem scalar_bounds (U : SU2) : -1 ≤ scalar U ∧ scalar U ≤ 1 := by
+  have h := abs_le.mp (abs_traceScore_le U)
+  constructor <;> dsimp [scalar] <;> linarith
+
+theorem potential_eq (U : SU2) : potential U = 1-scalar U := by
+  rw [scalar, traceScore_eq_potential_sub_one]
+  ring
+
+theorem matrix_entries (U : SU2) :
+    U.val 1 1 = star (U.val 0 0) ∧ U.val 1 0 = -star (U.val 0 1) := by
+  have hd := (Matrix.mem_specialUnitaryGroup_iff.mp U.property).2
+  have h := su2_matrix_inv U
+  rw [Matrix.inv_def, hd] at h
+  simp only [Ring.inverse_one, one_smul, Matrix.adjugate_fin_two] at h
+  constructor
+  · simpa [Matrix.star_eq_conjTranspose] using congrArg (fun A => A 0 0) h
+  · have hh := congrArg (fun A => A 1 0) h
+    simpa [Matrix.star_eq_conjTranspose] using congrArg Neg.neg hh
+
+theorem scalar_entry (U : SU2) : scalar U = (U.val 0 0).re := by
+  simp only [scalar, traceScore, neg_div, neg_neg, Matrix.trace, Fin.sum_univ_two,
+    Matrix.diag_apply, Complex.add_re, (matrix_entries U).1, Complex.star_def, Complex.conj_re]
+  ring
+
+theorem coordinates_sq (U : SU2) :
+    (U.val 0 0).re^2+(U.val 0 0).im^2+(U.val 0 1).re^2+(U.val 0 1).im^2=1 := by
+  have h := Matrix.mem_unitaryGroup_iff.mp
+    (Matrix.specialUnitaryGroup_le_unitaryGroup U.property)
+  have hh := congrArg (fun A => (A 0 0).re) h
+  simpa [Matrix.mul_apply, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply,
+    Fin.sum_univ_two, Complex.mul_re, pow_two, add_assoc] using hh
+
+def axisMatrix (i : Fin 3) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
+  match i with
+  | 0 => !![Real.cos t, Complex.I*Real.sin t; Complex.I*Real.sin t, Real.cos t]
+  | 1 => su2CartanMatrix t
+  | 2 => !![(Real.cos t:ℂ)+Complex.I*Real.sin t, 0; 0, (Real.cos t:ℂ)-Complex.I*Real.sin t]
+
+theorem axisMatrix_mem (i : Fin 3) (t : ℝ) :
+    axisMatrix i t ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+  fin_cases i
+  · rw [Matrix.mem_specialUnitaryGroup_iff]
+    constructor
+    · rw [Matrix.mem_unitaryGroup_iff]
+      ext i j
+      fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+        simp [axisMatrix, Matrix.mul_apply, Fin.sum_univ_two, star,
+          Matrix.conjTranspose_apply, -Complex.ofReal_cos, -Complex.ofReal_sin] <;>
+        nlinarith [Real.sin_sq_add_cos_sq t]
+    · apply Complex.ext <;> simp [axisMatrix, Matrix.det_fin_two,
+        -Complex.ofReal_cos, -Complex.ofReal_sin] <;> nlinarith [Real.sin_sq_add_cos_sq t]
+  · exact su2CartanMatrix_mem t
+  · rw [Matrix.mem_specialUnitaryGroup_iff]
+    constructor
+    · rw [Matrix.mem_unitaryGroup_iff]
+      ext i j
+      fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+        simp [axisMatrix, Matrix.mul_apply, Fin.sum_univ_two, star,
+          Matrix.conjTranspose_apply, -Complex.ofReal_cos, -Complex.ofReal_sin] <;>
+        nlinarith [Real.sin_sq_add_cos_sq t]
+    · apply Complex.ext <;> simp [axisMatrix, Matrix.det_fin_two,
+        -Complex.ofReal_cos, -Complex.ofReal_sin] <;> nlinarith [Real.sin_sq_add_cos_sq t]
+
+def axis (i : Fin 3) (t : ℝ) : SU2 := ⟨axisMatrix i t,axisMatrix_mem i t⟩
+
+def component (i : Fin 3) (U : SU2) : ℝ :=
+  match i with
+  | 0 => -(U.val 0 1).im
+  | 1 => -(U.val 0 1).re
+  | 2 => -(U.val 0 0).im
+
+@[fun_prop] theorem continuous_component (i : Fin 3) : Continuous (component i) := by
+  fin_cases i
+  · change Continuous (fun U : SU2 => -(U.val 0 1).im)
+    exact (Complex.continuous_im.comp ((continuous_apply 1).comp ((continuous_apply 0).comp (continuous_subtype_val : Continuous (fun U : SU2 => U.val))))).neg
+  · change Continuous (fun U : SU2 => -(U.val 0 1).re)
+    exact (Complex.continuous_re.comp ((continuous_apply 1).comp ((continuous_apply 0).comp (continuous_subtype_val : Continuous (fun U : SU2 => U.val))))).neg
+  · change Continuous (fun U : SU2 => -(U.val 0 0).im)
+    exact (Complex.continuous_im.comp ((continuous_apply 0).comp ((continuous_apply 0).comp (continuous_subtype_val : Continuous (fun U : SU2 => U.val))))).neg
+
+theorem sum_component_sq (U : SU2) :
+    (∑ i : Fin 3, component i U ^2) = 1-scalar U^2 := by
+  simp only [Fin.sum_univ_three, component, neg_sq, scalar_entry]
+  nlinarith [coordinates_sq U]
+
+theorem scalar_axis (i : Fin 3) (t : ℝ) (U : SU2) :
+    scalar (axis i t * U) = Real.cos t*scalar U+Real.sin t*component i U := by
+  rw [scalar_entry, scalar_entry]
+  have h := matrix_entries U
+  fin_cases i <;>
+    simp [axis, axisMatrix, component, su2CartanMatrix, Matrix.mul_apply,
+      Fin.sum_univ_two, h.1, h.2, -Complex.ofReal_cos, -Complex.ofReal_sin] <;> ring
+
+theorem component_axis (i : Fin 3) (t : ℝ) (U : SU2) :
+    component i (axis i t * U) = -Real.sin t*scalar U+Real.cos t*component i U := by
+  rw [scalar_entry]
+  have h := matrix_entries U
+  fin_cases i <;>
+    simp [axis, axisMatrix, component, su2CartanMatrix, Matrix.mul_apply,
+      Fin.sum_univ_two, h.1, h.2, -Complex.ofReal_cos, -Complex.ofReal_sin] <;> ring
+
+
+
+theorem ward_axis (i : Fin 3) (κ : ℝ) :
+    (∫ U : SU2, (-scalar U+κ*(component i U)^2)*Real.exp (κ*scalar U)) = 0 := by
+  let a (t : ℝ) (U : SU2) := Real.cos t*scalar U+Real.sin t*component i U
+  let b (t : ℝ) (U : SU2) := -Real.sin t*scalar U+Real.cos t*component i U
+  let f (t : ℝ) (U : SU2) := b t U*Real.exp (κ*a t U)
+  let rate (t : ℝ) (U : SU2) := (-a t U+κ*(b t U)^2)*Real.exp (κ*a t U)
+  have hf : Continuous f.uncurry := by dsimp [f,b,a,Function.uncurry]; fun_prop
+  have hr : Continuous rate.uncurry := by dsimp [rate,b,a,Function.uncurry]; fun_prop
+  have hd (t : ℝ) (U : SU2) : HasDerivAt (fun s => f s U) (rate t U) t := by
+    have ha : HasDerivAt (fun s => a s U) (b t U) t := by
+      convert ((Real.hasDerivAt_cos t).mul_const (scalar U)).add
+        ((Real.hasDerivAt_sin t).mul_const (component i U)) using 1 <;> try rfl
+    have hb : HasDerivAt (fun s => b s U) (-a t U) t := by
+      convert ((Real.hasDerivAt_sin t).neg.mul_const (scalar U)).add
+        ((Real.hasDerivAt_cos t).mul_const (component i U)) using 1 <;> try rfl
+      all_goals simp only [a]; ring
+    convert hb.mul ((ha.const_mul κ).exp) using 1 <;> try rfl
+    all_goals simp only [rate]; ring
+  have hi := Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous
+    (volume : Measure SU2) f rate hf hr hd 0
+  have he (t : ℝ) : (∫ U : SU2, f t U) =
+      ∫ U : SU2, component i U*Real.exp (κ*scalar U) := by
+    have h := integral_mul_left_eq_self (μ := (volume : Measure SU2))
+      (fun U => component i U*Real.exp (κ*scalar U)) (axis i t)
+    simpa only [component_axis,scalar_axis,f,a,b] using h
+  simp_rw [he] at hi
+  have hz := hi.unique (hasDerivAt_const 0 (∫ U : SU2, component i U*Real.exp (κ*scalar U)))
+  simpa only [rate,a,b,Real.cos_zero,Real.sin_zero,zero_mul,one_mul,add_zero,
+    zero_add,neg_zero] using hz
+
+theorem ward (κ : ℝ) :
+    (∫ U : SU2, (κ*(1-scalar U^2)-3*scalar U)*Real.exp (κ*scalar U)) = 0 := by
+  have hi (i : Fin 3) : Integrable
+      (fun U : SU2 => (-scalar U+κ*(component i U)^2)*Real.exp (κ*scalar U)) volume :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have he (U : SU2) :
+      (κ*(1-scalar U^2)-3*scalar U)*Real.exp (κ*scalar U) =
+      ∑ i : Fin 3, (-scalar U+κ*(component i U)^2)*Real.exp (κ*scalar U) := by
+    rw [← Finset.sum_mul, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum, sum_component_sq]
+    ring
+  simp_rw [he]
+  rw [integral_finsetSum _ (fun i _ => hi i)]
+  simp only [ward_axis,Finset.sum_const_zero]
+
+
+
+private theorem scalar_defect_le (κ a : ℝ) (hκ : 0 ≤ κ)
+    (ha : -1 ≤ a ∧ a ≤ 1) :
+    (1-a)*Real.exp (κ*a) ≤ 2*(1-a^2)*Real.exp (κ*a) +
+      2*Real.exp (-κ)*Real.exp (-κ*a) := by
+  by_cases h : -(1/2:ℝ) ≤ a
+  · have hp : 1-a ≤ 2*(1-a^2) := by
+      nlinarith [mul_nonneg (show 0 ≤ 2*a+1 by linarith) (show 0 ≤ 1-a by linarith)]
+    exact (mul_le_mul_of_nonneg_right hp (Real.exp_pos _).le).trans
+      (le_add_of_nonneg_right (by positivity))
+  · have hex : Real.exp (κ*a) ≤ Real.exp (-κ)*Real.exp (-κ*a) := by
+      rw [← Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      nlinarith [mul_nonneg hκ (show 0 ≤ -1-2*a by linarith)]
+    have hs : 0 ≤ 1-a^2 := by nlinarith [sq_nonneg (a+1), sq_nonneg (a-1)]
+    calc
+      _ ≤ 2*Real.exp (κ*a) := mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le
+      _ ≤ 2*Real.exp (-κ)*Real.exp (-κ*a) := by nlinarith
+      _ ≤ _ := le_add_of_nonneg_left (by positivity)
+
+private theorem scalar_flip (U : SU2) :
+    scalar (su2CartanElement Real.pi * U) = -scalar U := by
+  simp only [scalar,traceScore_flip,neg_neg]
+
+/-- The one-link Ward identity bounds the normalized Wilson energy at every
+nonnegative coupling. The denominator is retained in unnormalized form. -/
+theorem integral_scaled_potential_le (κ : ℝ) (hκ : 0 ≤ κ) :
+    κ*(∫ U : SU2, potential U*Real.exp (-κ*potential U)) ≤
+      8*(∫ U : SU2, Real.exp (-κ*potential U)) := by
+  let Z := ∫ U : SU2, Real.exp (κ*scalar U)
+  let A := ∫ U : SU2, scalar U*Real.exp (κ*scalar U)
+  let B := ∫ U : SU2, (1-scalar U^2)*Real.exp (κ*scalar U)
+  let D := ∫ U : SU2, (1-scalar U)*Real.exp (κ*scalar U)
+  have int {f : SU2 → ℝ} (hf : Continuous f) : Integrable f volume :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hf
+  have hZ : 0 ≤ Z := integral_nonneg (fun _ => (Real.exp_pos _).le)
+  have hA : A ≤ Z := integral_mono (int (by fun_prop)) (int (by fun_prop))
+    (fun U => mul_le_of_le_one_left (Real.exp_pos _).le (scalar_bounds U).2)
+  have hw : κ*B-3*A=0 := by
+    have h := ward κ
+    have he (U : SU2) : (κ*(1-scalar U^2)-3*scalar U)*Real.exp (κ*scalar U) =
+        κ*((1-scalar U^2)*Real.exp (κ*scalar U)) - 3*(scalar U*Real.exp (κ*scalar U)) := by ring
+    simp_rw [he] at h
+    rw [integral_sub (int (by fun_prop)) (int (by fun_prop)),
+      integral_const_mul, integral_const_mul] at h
+    exact h
+  have hf : (∫ U : SU2, Real.exp (-κ*scalar U)) = Z := by
+    have h := integral_mul_left_eq_self (μ := (volume : Measure SU2))
+      (fun U => Real.exp (κ*scalar U)) (su2CartanElement Real.pi)
+    simpa only [scalar_flip,mul_neg,neg_mul] using h
+  have hD : D ≤ 2*B+2*Real.exp (-κ)*Z := by
+    have h := integral_mono (int (by fun_prop)) (int (by fun_prop))
+      (fun U => scalar_defect_le κ (scalar U) hκ (scalar_bounds U))
+    rw [integral_add (int (by fun_prop)) (int (by fun_prop))] at h
+    have he (U : SU2) : 2*(1-scalar U^2)*Real.exp (κ*scalar U) =
+        2*((1-scalar U^2)*Real.exp (κ*scalar U)) := by ring
+    simp_rw [he] at h
+    rw [integral_const_mul,integral_const_mul,hf] at h
+    exact h
+  have hex : κ*Real.exp (-κ) ≤ 1 :=
+    (Real.mul_exp_neg_le_exp_neg_one κ).trans (Real.exp_le_one_iff.mpr (by norm_num))
+  have hD' : κ*D ≤ 8*Z := by
+    have h := mul_le_mul_of_nonneg_left hD hκ
+    have hh := mul_le_mul_of_nonneg_right hex hZ
+    nlinarith
+  have he (U : SU2) : Real.exp (-κ*potential U) = Real.exp (-κ)*Real.exp (κ*scalar U) := by
+    rw [potential_eq,← Real.exp_add]
+    congr 1
+    ring
+  have he' (U : SU2) : potential U*Real.exp (-κ*potential U) =
+      Real.exp (-κ)*((1-scalar U)*Real.exp (κ*scalar U)) := by
+    rw [he,potential_eq]
+    ring
+  simp_rw [he']
+  rw [integral_const_mul]
+  simp_rw [he]
+  rw [integral_const_mul]
+  calc
+    _ = Real.exp (-κ)*(κ*D) := by dsimp [D]; ring
+    _ ≤ Real.exp (-κ)*(8*Z) := mul_le_mul_of_nonneg_left hD' (Real.exp_pos _).le
+    _ = _ := by dsimp [Z]; ring
+
+
+
+/-- The exact normalized-Haar one-link Wilson partition function. -/
+def laplace (κ : ℝ) : ℝ := ∫ U : SU2, Real.exp (-κ*potential U)
+
+theorem laplace_pos (κ : ℝ) : 0 < laplace κ :=
+  WilsonBlockElimination.partition_pos (volume : Measure SU2)
+    ⟨fun U => Real.exp (-κ*potential U), by fun_prop⟩ (fun _ => Real.exp_pos _)
+
+theorem hasDerivAt_laplace (κ : ℝ) :
+    HasDerivAt laplace (-(∫ U : SU2, potential U*Real.exp (-κ*potential U))) κ := by
+  have hd (t : ℝ) (U : SU2) :
+      HasDerivAt (fun s : ℝ => Real.exp (-s*potential U))
+        (-potential U*Real.exp (-t*potential U)) t := by
+    convert (((hasDerivAt_id t).neg.mul_const (potential U)).exp) using 1 <;> try rfl
+    all_goals simp; ring
+  have h := Mettapedia.Analysis.CompactMeanContinuousRate.hasDerivAt_integral_of_continuous
+    (volume : Measure SU2) (fun t U => Real.exp (-t*potential U))
+    (fun t U => -potential U*Real.exp (-t*potential U))
+    (by fun_prop) (by fun_prop) hd κ
+  change HasDerivAt (fun t : ℝ => ∫ U : SU2, Real.exp (-t*potential U)) _ κ
+  convert h using 1 <;> try rfl
+  simp only [neg_mul,integral_neg]
+
+/-- Haar integration has a uniform polynomial coupling-ratio bound. No
+large-coupling asymptotic expansion or choice of coordinates is assumed. -/
+theorem laplace_pow_monotone : MonotoneOn (fun κ : ℝ => κ^8*laplace κ) (Set.Ioi 0) := by
+  have hd (κ : ℝ) : HasDerivAt (fun t : ℝ => t^8*laplace t)
+      (κ^7*(8*laplace κ-κ*(∫ U : SU2, potential U*Real.exp (-κ*potential U)))) κ := by
+    convert ((hasDerivAt_id κ).pow 8).mul (hasDerivAt_laplace κ) using 1 <;> try rfl
+    all_goals norm_num; ring
+  apply monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ioi (0:ℝ))
+    (fun κ _ => (hd κ).continuousAt.continuousWithinAt)
+    (fun κ _ => (hd κ).hasDerivWithinAt)
+  intro κ hκ
+  have hk : 0 ≤ κ := (Set.mem_Ioi.mp (interior_subset hκ)).le
+  exact mul_nonneg (pow_nonneg hk _) (sub_nonneg.mpr (integral_scaled_potential_le κ hk))
+
+theorem laplace_le_ratio_pow_mul {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    laplace a ≤ (b/a)^8*laplace b := by
+  have h := laplace_pow_monotone ha (ha.trans_le hab) hab
+  rw [div_pow, div_mul_eq_mul_div]
+  apply (le_div_iff₀ (pow_pos ha 8)).mpr
+  simpa only [mul_comm] using h
+
+end Thermal
 
 /-- Insert one ambient link derivative in the correctly oriented plaquette.
 For a reversed link the ambient derivative is its adjoint. -/

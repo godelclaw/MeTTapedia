@@ -586,6 +586,43 @@ theorem boltzmann_mean_action_le_log_partition (W S : C(X, ℝ)) (hW : ∀ x, 0 
   rw [neg_div, mul_div_assoc] at hi
   linarith
 
+/-- Comparing two actual Boltzmann laws cancels their common normalization
+scale. Both partition functions remain explicit. -/
+theorem boltzmann_mean_action_le_log_partition_ratio
+    (W V S : C(X, ℝ)) (hW : ∀ x, 0 < W x) (hV : ∀ x, 0 < V x)
+    (β γ : ℝ) (hw : ∀ x, Real.log (W x) = -β*S x)
+    (hv : ∀ x, Real.log (V x) = -γ*S x) :
+    (β-γ)*expectation μ W S ≤
+      Real.log (∫ x, V x ∂μ) - Real.log (∫ x, W x ∂μ) := by
+  let R : C(X, ℝ) := ⟨fun x => W x / V x, W.continuous.div V.continuous (fun x => (hV x).ne')⟩
+  have hR : ∀ x, 0 < R x := fun x => div_pos (hW x) (hV x)
+  let := isProbabilityMeasure_normalizedLaw μ V hV
+  have hlog (x : X) : Real.log (R x) = -(β-γ)*S x := by
+    rw [show R x = W x/V x from rfl, Real.log_div (hW x).ne' (hV x).ne',hw,hv]
+    ring
+  have h := boltzmann_mean_action_le_log_partition (normalizedLaw μ V) R S hR (β-γ) hlog
+  have hVR : V*R=W := by
+    ext x
+    change V x*(W x/V x)=W x
+    exact mul_div_cancel₀ _ (hV x).ne'
+  have hVRS : V*(R*S)=W*S := by rw [← mul_assoc,hVR]
+  have hZw := partition_pos μ W hW
+  have hZv := partition_pos μ V hV
+  have hZR : (∫ x, R x ∂normalizedLaw μ V) = (∫ x, W x ∂μ)/(∫ x, V x ∂μ) := by
+    rw [integral_normalizedLaw μ V hV R]
+    change (∫ x, (V*R) x ∂μ)/(∫ x, V x ∂μ)=_
+    rw [hVR]
+  have hER : expectation (normalizedLaw μ V) R S = expectation μ W S := by
+    unfold expectation
+    change (∫ x, (R*S) x ∂normalizedLaw μ V)/(∫ x, R x ∂normalizedLaw μ V) = _
+    rw [integral_normalizedLaw μ V hV (R*S),hZR]
+    change ((∫ x, (V*(R*S)) x ∂μ)/(∫ x, V x ∂μ))/_=_
+    rw [hVRS]
+    change ((∫ x, W x*S x ∂μ)/(∫ x, V x ∂μ))/_=_
+    field_simp
+  rw [hER,hZR,Real.log_div hZw.ne' hZv.ne'] at h
+  linarith
+
 /-- A lower partition bound on any measurable small-action event. The event
 may depend on volume; its logarithmic cost must be tracked explicitly. -/
 theorem boltzmann_partition_lower (W S : C(X, ℝ)) (hW : ∀ x, 0 < W x)
