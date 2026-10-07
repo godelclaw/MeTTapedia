@@ -944,6 +944,16 @@ theorem measurePreserving_shift (n : ℕ) :
     (continuous_cotreeShift n).measurable
     (ae_of_all _ fun t => (measurePreserving_cotreeShift n t).map_eq)
 
+/-- The rooted representative stores each retained coarse product in its
+second link, exactly and for every retained field. -/
+theorem gaugeFix_chart_second (n : ℕ) (c : CoarseConfig n) (f : Fluctuation n)
+    (l : Link 4 n) : gaugeFix (chart n (c,f)) (blockEdge l 1) = c l := by
+  have h := congrFun (block_gaugeFix (chart n (c,f))) l
+  rw [block_chart] at h
+  change gaugeFix (chart n (c,f)) (blockEdge l 0) *
+    gaugeFix (chart n (c,f)) (blockEdge l 1) = c l at h
+  simpa only [gaugeFix_tree _ _ (isTree_first l),one_mul] using h
+
 theorem gaugeFix_chart (n : ℕ) (c : CoarseConfig n) (t : Coordinates n) (v : Field n) :
     gaugeFix (chart n (c,rawJoin n (t,v))) = sectionField n c (cotreeShift n t v) := by
   funext l
@@ -952,10 +962,7 @@ theorem gaugeFix_chart (n : ℕ) (c : CoarseConfig n) (t : Coordinates n) (v : F
   · rw [blockIndexEquiv_first, gaugeFix_tree _ _ (isTree_first i)]
     simp only [sectionField, chart_first, rawJoin_first, Pi.one_apply]
   · rw [blockIndexEquiv_second]
-    have hb := congrFun (block_gaugeFix (chart n (c,rawJoin n (t,v)))) i
-    rw [block_chart] at hb
-    change gaugeFix _ (blockEdge i 0) * gaugeFix _ (blockEdge i 1) = c i at hb
-    rw [gaugeFix_tree _ _ (isTree_first i), one_mul] at hb
+    have hb := gaugeFix_chart_second n c (rawJoin n (t,v)) i
     simpa only [sectionField, chart_second, rawJoin_first, Pi.one_apply, inv_one, one_mul] using hb
   · rw [blockIndexEquiv_unused]
     by_cases hj : IsTree j.val
@@ -2446,6 +2453,178 @@ theorem reduced_scaled_link_mean_square_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
   rw [← he]
   exact conditional_scaled_gaugeFix_mean_square_le n hβ l
 
+/-- An identity-centered retained link has a deterministic background cost. -/
+theorem conditional_scaled_retained_link (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (l : Link 4 n) :
+    (∫ f, β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2 ∂conditionalLaw n β c) =
+      β*‖(c l).val-1‖^2 := by
+  simp only [gaugeFix_chart_second]
+  simp
+
+/-- No coupling threshold makes identity-centered thermal bounds uniform
+over arbitrary retained fields. Relative centering or a controlled background
+is necessary. -/
+theorem not_uniform_identity_centered_background (n : ℕ) (β₀ C : ℝ) :
+    ∃ (β : ℝ) (c : CoarseConfig n) (l : Link 4 n), 0 < β ∧ β₀ ≤ β ∧
+      C < (∫ f, β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2
+        ∂conditionalLaw n β c) := by
+  refine ⟨|β₀|+|C|+1, fun _ => su2CartanElement Real.pi, (0,0),
+    by positivity, by linarith [le_abs_self β₀,abs_nonneg C], ?_⟩
+  rw [conditional_scaled_retained_link]
+  have hlength : length (su2CartanElement Real.pi)^2=8 := by
+    rw [length_sq_potential]
+    have h := SU2WilsonBlockIntegration.traceScore_flip (1 : SU2)
+    rw [mul_one,SU2WilsonBlockIntegration.traceScore_one,
+      SU2WilsonBlockIntegration.traceScore_eq_potential_sub_one] at h
+    linarith
+  change C < (|β₀|+|C|+1)*length (su2CartanElement Real.pi)^2
+  rw [hlength]
+  linarith [le_abs_self C,abs_nonneg C,abs_nonneg β₀]
+
+
+open WilsonMaxwellBlock WilsonMaxwellBlock.LocalRemainder
+
+/-- The genuine quadratic plaquette evaluated on the rooted group increments,
+under the nonlinear measure. It is not a change to Gaussian coordinates. -/
+def quadraticPlaquetteAction (n : ℕ) (p : Plaquette 4 (doubleIndex n)) : C(FineConfig n, ℝ) :=
+  ⟨fun U => (1/4:ℝ)*matrixSquare (linearPlaquette (fun i => gaugeFix U (linkAt p i))), by
+    have hc (i : Fin 4) : Continuous (fun U : FineConfig n => increment (gaugeFix U (linkAt p i))) := by
+      unfold increment
+      exact (continuous_subtype_val.comp ((continuous_apply _).comp continuous_gaugeFix)).sub continuous_const
+    have hl : Continuous (fun U : FineConfig n => linearPlaquette (fun i => gaugeFix U (linkAt p i))) :=
+      ((hc 0).add (hc 1)).sub (hc 2) |>.sub (hc 3)
+    simp_rw [← norm_sq_eq_matrixSquare]
+    convert (continuous_const.mul (hl.norm.pow 2)) using 1 <;> rfl⟩
+
+/-- A vanishing integrated error for bounded Lipschitz tests of normalized
+local energies. Both energies are evaluated under the actual Wilson law.
+The bound includes all large-field configurations and all lattice volumes. -/
+private theorem bounded_energy_test_error_cube (n : ℕ) {s : ℝ} (hs : 0 < s)
+    (p : Plaquette 4 (doubleIndex n)) (Φ : ℝ → ℝ) (hΦ : LipschitzWith 1 Φ)
+    (hbound : ∀ x, |Φ x| ≤ 1) :
+    (∫ f, |Φ (s^3*plaquetteAction p (chart n (1,f))) -
+      Φ (s^3*quadraticPlaquetteAction n p (chart n (1,f)))| ∂conditionalLaw n (s^3) 1) ≤
+        1092*thermalLinkBudget/s := by
+  let v (f : Fluctuation n) (i : Fin 4) := gaugeFix (chart n (1,f)) (linkAt p i)
+  let r (f : Fluctuation n) := ∑ i : Fin 4, length (v f i)
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hv (i : Fin 4) : Continuous (fun f : Fluctuation n => v f i) :=
+    (continuous_apply _).comp (continuous_gaugeFix.comp hc)
+  have hr (f : Fluctuation n) : 0 ≤ r f := Finset.sum_nonneg (fun i _ => apply_nonneg length _)
+  have hincr (f : Fluctuation n) (i : Fin 4) : ‖increment (v f i)‖ ≤ r f :=
+    Finset.single_le_sum (fun j _ => apply_nonneg length _) (Finset.mem_univ i)
+  have hquad (f : Fluctuation n) :
+      (s^3/4)*matrixSquare (linearPlaquette (v f)) = s^3*quadraticPlaquetteAction n p (chart n (1,f)) := by
+    change (s^3/4)*matrixSquare (linearPlaquette (v f)) = s^3*((1/4:ℝ)*matrixSquare (linearPlaquette (v f)))
+    ring
+  have hg (f : Fluctuation n) : SU2WilsonBlockIntegration.potential (holonomy (v f)) =
+      plaquetteAction p (chart n (1,f)) := by
+    change SU2WilsonBlockIntegration.potential (holonomy (fun i => gaugeFix (chart n (1,f)) (linkAt p i))) = _
+    rw [← plaquetteAction_apply]
+    exact plaquetteAction_gauge p _ _
+  have hp (f : Fluctuation n) :
+      |Φ (s^3*plaquetteAction p (chart n (1,f))) - Φ (s^3*quadraticPlaquetteAction n p (chart n (1,f)))| ≤
+        273*s^2*∑ i : Fin 4, length (v f i)^2 := by
+    have h := bounded_test_quadratic_error_le (v f) (hr f) hs.le (hincr f) Φ hΦ hbound
+    rw [hg,hquad] at h
+    have hcauchy := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : Fin 4 => length (v f i))
+    simp only [Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] at hcauchy
+    have hmul := mul_le_mul_of_nonneg_left hcauchy (show 0 ≤ (273/4:ℝ)*s^2 by positivity)
+    exact h.trans (by dsimp only [r]; nlinarith)
+  have hφc := hΦ.continuous
+  have hi (i : Fin 4) : Integrable (fun f => length (v f i)^2) (conditionalLaw n (s^3) 1) :=
+    IntegralKernel.integrable_continuous_fun _ ((continuous_length.comp (hv i)).pow 2)
+  have hleft : Integrable (fun f => |Φ (s^3*plaquetteAction p (chart n (1,f))) -
+      Φ (s^3*quadraticPlaquetteAction n p (chart n (1,f)))|) (conditionalLaw n (s^3) 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hright : Integrable (fun f => 273*s^2*∑ i : Fin 4, length (v f i)^2) (conditionalLaw n (s^3) 1) :=
+    (integrable_finsetSum _ (fun i _ => hi i)).const_mul _
+  have h := integral_mono hleft hright hp
+  rw [integral_const_mul,integral_finsetSum _ (fun i _ => hi i)] at h
+  apply h.trans
+  have hi' (i : Fin 4) : (∫ f, length (v f i)^2 ∂conditionalLaw n (s^3) 1) ≤ thermalLinkBudget/s^3 := by
+    apply (le_div_iff₀ (pow_pos hs 3)).mpr
+    have hh := conditional_scaled_gaugeFix_mean_square_le n (pow_pos hs 3) (linkAt p i)
+    rw [integral_const_mul] at hh
+    change (∫ f, ‖(gaugeFix (chart n (1,f)) (linkAt p i)).val-1‖^2 ∂conditionalLaw n (s^3) 1)*s^3 ≤ thermalLinkBudget
+    simpa only [mul_comm] using hh
+  calc
+    _ ≤ 273*s^2*∑ _i : Fin 4, thermalLinkBudget/s^3 := by gcongr with i _; exact hi' i
+    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; field_simp; ring
+
+
+/-- A normalized covariance comparison for bounded local energy tests, uniform
+in volume and positions. Both covariances use the same nonlinear Wilson law;
+no spatial decay or Gaussian-measure comparison is inferred. -/
+private theorem bounded_energy_covariance_error_cube (n : ℕ) {s : ℝ} (hs : 0 < s)
+    (p q : Plaquette 4 (doubleIndex n)) (Φ Ψ : ℝ → ℝ)
+    (hΦ : LipschitzWith 1 Φ) (hΨ : LipschitzWith 1 Ψ)
+    (hΦbound : ∀ x, |Φ x| ≤ 1) (hΨbound : ∀ x, |Ψ x| ≤ 1) :
+    |ProbabilityTheory.covariance
+        (fun f => Φ (s^3*plaquetteAction p (chart n (1,f))))
+        (fun f => Ψ (s^3*plaquetteAction q (chart n (1,f)))) (conditionalLaw n (s^3) 1) -
+      ProbabilityTheory.covariance
+        (fun f => Φ (s^3*quadraticPlaquetteAction n p (chart n (1,f))))
+        (fun f => Ψ (s^3*quadraticPlaquetteAction n q (chart n (1,f)))) (conditionalLaw n (s^3) 1)| ≤
+      4368*thermalLinkBudget/s := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hΦc := hΦ.continuous
+  have hΨc := hΨ.continuous
+  let F : C(Fluctuation n, ℝ) := ⟨fun f => Φ (s^3*plaquetteAction p (chart n (1,f))), by fun_prop⟩
+  let G : C(Fluctuation n, ℝ) := ⟨fun f => Ψ (s^3*plaquetteAction q (chart n (1,f))), by fun_prop⟩
+  let f : C(Fluctuation n, ℝ) := ⟨fun f => Φ (s^3*quadraticPlaquetteAction n p (chart n (1,f))), by fun_prop⟩
+  let g : C(Fluctuation n, ℝ) := ⟨fun f => Ψ (s^3*quadraticPlaquetteAction n q (chart n (1,f))), by fun_prop⟩
+  let H : C(Fluctuation n, ℝ) := ⟨fun x => |F x-f x|, by fun_prop⟩
+  let J : C(Fluctuation n, ℝ) := ⟨fun x => |G x-g x|, by fun_prop⟩
+  let W := fiberWeight n (s^3) 1
+  have hW := fiberWeight_pos n (s^3) 1
+  have h := abs_covariance_sub_le_mean_envelopes volume W F G f g H J hW
+    (fun x => hΦbound _) (fun x => hΨbound _) (fun _ => le_rfl) (fun _ => le_rfl)
+  have hH : expectation volume W H ≤ 1092*thermalLinkBudget/s := by
+    rw [← integral_normalizedLaw volume W hW H]
+    exact bounded_energy_test_error_cube n hs p Φ hΦ hΦbound
+  have hJ : expectation volume W J ≤ 1092*thermalLinkBudget/s := by
+    rw [← integral_normalizedLaw volume W hW J]
+    exact bounded_energy_test_error_cube n hs q Ψ hΨ hΨbound
+  change |ProbabilityTheory.covariance F G (normalizedLaw volume W) -
+    ProbabilityTheory.covariance f g (normalizedLaw volume W)| ≤ _
+  rw [covariance_normalizedLaw volume W hW F G,covariance_normalizedLaw volume W hW f g]
+  exact h.trans (by nlinarith [show 4368*thermalLinkBudget/s = 4*(1092*thermalLinkBudget/s) by ring])
+
+/-- Uniform integrated comparison of bounded Lipschitz energy tests at the
+physical normalization beta. Both marks use the actual nonlinear fiber law. -/
+theorem conditional_bounded_energy_test_error (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) (Φ : ℝ → ℝ) (hΦ : LipschitzWith 1 Φ)
+    (hbound : ∀ x, |Φ x| ≤ 1) :
+    (∫ f, |Φ (β*plaquetteAction p (chart n (1,f))) -
+      Φ (β*quadraticPlaquetteAction n p (chart n (1,f)))| ∂conditionalLaw n β 1) ≤
+        1092*thermalLinkBudget/β^(1/3:ℝ) := by
+  have hs : 0 < β^(1/3:ℝ) := Real.rpow_pos_of_pos hβ _
+  have he : (β^(1/3:ℝ))^3=β := by
+    rw [← Real.rpow_natCast,← Real.rpow_mul hβ.le]
+    norm_num
+  simpa only [he] using bounded_energy_test_error_cube n hs p Φ hΦ hbound
+
+/-- A beta-normalized bounded-observable covariance comparison under one
+actual Wilson law. The bound has no spatial weight and no Gaussian law. -/
+theorem conditional_bounded_energy_covariance_error (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) (Φ Ψ : ℝ → ℝ)
+    (hΦ : LipschitzWith 1 Φ) (hΨ : LipschitzWith 1 Ψ)
+    (hΦbound : ∀ x, |Φ x| ≤ 1) (hΨbound : ∀ x, |Ψ x| ≤ 1) :
+    |ProbabilityTheory.covariance
+        (fun f => Φ (β*plaquetteAction p (chart n (1,f))))
+        (fun f => Ψ (β*plaquetteAction q (chart n (1,f)))) (conditionalLaw n β 1) -
+      ProbabilityTheory.covariance
+        (fun f => Φ (β*quadraticPlaquetteAction n p (chart n (1,f))))
+        (fun f => Ψ (β*quadraticPlaquetteAction n q (chart n (1,f)))) (conditionalLaw n β 1)| ≤
+      4368*thermalLinkBudget/β^(1/3:ℝ) := by
+  have hs : 0 < β^(1/3:ℝ) := Real.rpow_pos_of_pos hβ _
+  have he : (β^(1/3:ℝ))^3=β := by
+    rw [← Real.rpow_natCast,← Real.rpow_mul hβ.le]
+    norm_num
+  simpa only [he] using bounded_energy_covariance_error_cube n hs p q Φ Ψ hΦ hΨ hΦbound hΨbound
 
 /-- A local tail estimate, with no whole-volume small-field restriction. -/
 theorem conditional_gaugeFix_tail_le (n : ℕ) {β r s : ℝ} (hβ : 0 < β) (hr : 0 < r)

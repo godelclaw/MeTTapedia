@@ -340,6 +340,41 @@ theorem abs_expectation_le_of_pointwise (W F H : C(X, ℝ)) (hW : ∀ x, 0 < W x
   rw [he] at hn
   exact abs_le.mpr ⟨by linarith, hp⟩
 
+/-- A covariance costs the mean error envelope, rather than its supremum. -/
+theorem abs_covariance_le_mean_envelope (W F G H : C(X, ℝ)) (hW : ∀ x, 0 < W x)
+    {C : ℝ} (hF : ∀ x, |F x| ≤ H x) (hG : ∀ x, |G x| ≤ C) :
+    |covariance μ W F G| ≤ 2*C*expectation μ W H := by
+  have hH : ∀ x, 0 ≤ H x := fun x => (abs_nonneg _).trans (hF x)
+  have hmean := expectation_nonneg μ W H hW hH
+  have hFG : |expectation μ W (F*G)| ≤ C*expectation μ W H := by
+    have h := abs_expectation_le_of_pointwise μ W (F*G) (ContinuousMap.const X C * H) hW
+      (fun x => by
+        simp only [ContinuousMap.mul_apply,ContinuousMap.const_apply,abs_mul]
+        simpa only [mul_comm] using mul_le_mul (hF x) (hG x) (abs_nonneg _) (hH x))
+    rwa [expectation_const_mul] at h
+  have hp : |expectation μ W F * expectation μ W G| ≤ expectation μ W H*C := by
+    rw [abs_mul]
+    exact mul_le_mul (abs_expectation_le_of_pointwise μ W F H hW hF)
+      (abs_expectation_le μ W G hW hG) (abs_nonneg _) hmean
+  unfold covariance
+  exact (abs_sub _ _).trans (by nlinarith)
+
+/-- Same-measure covariance comparison with integrated local error budgets. -/
+theorem abs_covariance_sub_le_mean_envelopes (W F G f g H J : C(X, ℝ))
+    (hW : ∀ x, 0 < W x) {B C : ℝ}
+    (hf : ∀ x, |f x| ≤ B) (hG : ∀ x, |G x| ≤ C)
+    (hFf : ∀ x, |F x-f x| ≤ H x) (hGg : ∀ x, |G x-g x| ≤ J x) :
+    |covariance μ W F G-covariance μ W f g| ≤
+      2*C*expectation μ W H+2*B*expectation μ W J := by
+  have he : covariance μ W F G - covariance μ W f g =
+      covariance μ W (F-f) G + covariance μ W (G-g) f := by
+    simp only [covariance,sub_mul,mul_sub,expectation_sub,mul_comm G f,mul_comm g f]
+    ring
+  rw [he]
+  exact (abs_add_le _ _).trans (add_le_add
+    (abs_covariance_le_mean_envelope μ W (F-f) G H hW hFf hG)
+    (abs_covariance_le_mean_envelope μ W (G-g) f J hW hGg hf))
+
 theorem covariance_self_nonneg (W F : C(X, ℝ)) (hW : ∀ x, 0 < W x) :
     0 ≤ covariance μ W F F := by
   rw [← covariance_centered μ W F F hW, covariance, expectation_centered μ W F hW]

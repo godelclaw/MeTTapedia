@@ -1915,6 +1915,55 @@ theorem potential_quadratic_remainder (v : Fin 4 → SU2) {r : ℝ} (hr0 : 0 ≤
         (add_nonneg (norm_nonneg _) (norm_nonneg _)) (by positivity)) (by norm_num)
     _ = _ := by ring
 
+/-- The local cubic bound extends globally by boundedness of the group
+potential. This does not assert that the cubic error is integrably small. -/
+theorem potential_quadratic_remainder_global (v : Fin 4 → SU2) {r : ℝ} (hr : 0 ≤ r)
+    (hv : ∀ i, ‖increment (v i)‖ ≤ r) :
+    |SU2WilsonBlockIntegration.potential (holonomy v) - (1/4:ℝ)*matrixSquare (linearPlaquette v)| ≤
+      (273/4:ℝ)*r^3 := by
+  by_cases h : r ≤ 1
+  · exact potential_quadratic_remainder v hr h hv
+  · have h1 : 1 ≤ r := le_of_not_ge h
+    have hl := norm_linearPlaquette_le v hv
+    have hs := (sq_le_sq₀ (norm_nonneg _) (by positivity : 0 ≤ 4*r)).mpr hl
+    have hp := SU2WilsonBlockIntegration.potential_bounds (holonomy v)
+    rw [← norm_sq_eq_matrixSquare]
+    have hsq : 1 ≤ r^2 := by nlinarith
+    have hc : r^2 ≤ r^3 := by nlinarith [mul_nonneg (sq_nonneg r) (show 0 ≤ r-1 by linarith)]
+    apply abs_le.mpr
+    constructor <;> nlinarith [sq_nonneg ‖linearPlaquette v‖]
+
+/-- Bounded Lipschitz tests pay for large increments without discarding any
+configuration. Coupling is written s^3 to expose the resulting inverse-s rate. -/
+theorem bounded_test_quadratic_error_le (v : Fin 4 → SU2) {r s : ℝ}
+    (hr : 0 ≤ r) (hs : 0 ≤ s) (hv : ∀ i, ‖increment (v i)‖ ≤ r)
+    (Φ : ℝ → ℝ) (hΦ : LipschitzWith 1 Φ) (hbound : ∀ x, |Φ x| ≤ 1) :
+    |Φ (s^3*SU2WilsonBlockIntegration.potential (holonomy v)) -
+      Φ ((s^3/4)*matrixSquare (linearPlaquette v))| ≤ (273/4:ℝ)*s^2*r^2 := by
+  have hL : |Φ (s^3*SU2WilsonBlockIntegration.potential (holonomy v)) -
+      Φ ((s^3/4)*matrixSquare (linearPlaquette v))| ≤
+      s^3*|SU2WilsonBlockIntegration.potential (holonomy v) - (1/4:ℝ)*matrixSquare (linearPlaquette v)| := by
+    have h := hΦ.dist_le_mul (s^3*SU2WilsonBlockIntegration.potential (holonomy v))
+      ((s^3/4)*matrixSquare (linearPlaquette v))
+    simp only [Real.dist_eq,NNReal.coe_one,one_mul] at h
+    calc
+      _ ≤ |s^3*SU2WilsonBlockIntegration.potential (holonomy v) -
+          (s^3/4)*matrixSquare (linearPlaquette v)| := h
+      _ = |s^3*(SU2WilsonBlockIntegration.potential (holonomy v) -
+          (1/4:ℝ)*matrixSquare (linearPlaquette v))| := by congr 1; ring
+      _ = _ := by rw [abs_mul,abs_of_nonneg (pow_nonneg hs 3)]
+  have hsmall := mul_le_mul_of_nonneg_left (potential_quadratic_remainder_global v hr hv)
+    (pow_nonneg hs 3)
+  by_cases h : s*r ≤ 1
+  · have hh := mul_le_mul_of_nonneg_left h (show 0 ≤ (273/4:ℝ)*s^2*r^2 by positivity)
+    exact hL.trans (hsmall.trans (by nlinarith))
+  · have hh : 1 ≤ s^2*r^2 := by nlinarith [sq_nonneg (s*r-1)]
+    have hb := abs_sub (Φ (s^3*SU2WilsonBlockIntegration.potential (holonomy v)))
+      (Φ ((s^3/4)*matrixSquare (linearPlaquette v)))
+    nlinarith [hbound (s^3*SU2WilsonBlockIntegration.potential (holonomy v)),
+      hbound ((s^3/4)*matrixSquare (linearPlaquette v))]
+
+
 end LocalRemainder
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
