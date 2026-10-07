@@ -28,7 +28,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and control of complete histories; originally a heat lift to `SDiff(T³)` with an identity-energy bound | The H1 adjoint bound fails in the audited shear model. Actual local evolution and conditional continuation are checked on both domains. Compatible whole-space histories and distinction observers are Lean-certified. Analytic coupled-parent calculations pay the leading return and show a depleting next correction; the full arbitrary-data history payment remains open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Actual SU(2) scale-two Haar blocking, finite-depth composition and spatial contraction are checked on an explicit strong-coupling interval. Eliminated Maxwell fluctuations have a volume-independent gap `1/4096` modulo gauge, with the Wilson normalization, spatial Gaussian curvature decay and a normalized quadratic-energy covariance row sum at most `3/2`. Nonlinear identity-fiber coercivity, exact rooted Haar reduction and local concentration with thresholds independent of volume are also checked; the cubic remainder has a local curvature criterion. Exact transport retains discarded covariances: their spatial control along the weak-coupling trajectory, entrance, and the nontrivial continuum construction remain open. Detailed extraction audits and numerical diagnostics are retained in appendices. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Actual SU(2) scale-two Haar blocking, finite-depth composition and spatial contraction are checked on an explicit strong-coupling interval. Eliminated Maxwell fluctuations have a volume-independent gap `1/4096` modulo gauge, with the Wilson normalization, spatial Gaussian curvature decay and a normalized quadratic-energy covariance row sum at most `3/2`. The actual nonlinear identity fiber has exact Haar reduction, uniform physical moments of every positive integer order, an integrated cubic remainder and same-law energy-covariance error of order beta^(-1/2), and exponential costs for specified reflected families of bad cells. Spatial summability, Gaussian replacement and retained-background control remain open. Exact transport retains discarded covariances: their spatial control along the weak-coupling trajectory, entrance, and the nontrivial continuum construction remain open. Detailed extraction audits and numerical diagnostics are retained in appendices. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -162,17 +162,24 @@ For the actual SU(2) ordered-product block map, the formalization proves:
   error at most `(273/4)r^3` on four matrix increments of size `r<=1`.
 - Nonlinear local curvature control on the exact identity fiber, with global
   constant `4096`; exact normalized Haar gauge reduction for every retained
-  field; and identity-fiber local energy and fluctuation-tail bounds with
-  positive coupling thresholds chosen before volume.
+  field; and identity-fiber physical moments of every positive integer order, with
+  constants before volume, coupling and position. The integrated cubic
+  remainder and same-law energy-covariance error are `O(beta^(-1/2))`.
+- Explicit exponential costs for specified reflected families of bad cells,
+  from exact pinned reflection and chessboard estimates. A flat retained
+  background formally refutes uniform identity-centered bounds in the fixed
+  anchor gauge.
 - A conditional stopping-scale bridge giving physical decay rate
   `m = η / rMax`, with entrance and observable transport as separate inputs.
 
 The current crux is spatial control of discarded covariances and transported
 means under the actual generated measures at weak coupling. The quadratic
-spatial estimate, nonlinear local concentration and exact Haar reduction do
-not establish the normalized covariance comparison, logarithmic-coordinate
-Jacobian or spatial large-field budget. Nontrivial backgrounds also require
-control of the quadratic operator. Entrance
+spatial estimate and actual physical moments do not establish spatial
+summability of the covariance error or replacement by a Gaussian law. The
+logarithmic-coordinate Jacobian and averaged retained-background estimates
+remain obligations. Local reflected-family tail bounds are proved at the
+identity fiber; they do not yet give the required spatial covariance budget.
+Nontrivial backgrounds also require control of the quadratic operator. Entrance
 from a weak-coupling cutoff sequence and a nontrivial continuum/OS
 construction remain open. Compact-group strong-coupling transfer gaps and
 site reflection positivity are proved lattice inputs, not a continuum gap.
