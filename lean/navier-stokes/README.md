@@ -27,6 +27,11 @@ unforced history. A global small-data comparison gives positive ordinary
 and weighted total residual work, and an explicit reserve pays the entire
 leading renewal. The higher nonlinear defect remains open at arbitrary
 amplitude.
+Retaining the entire actual first generated band now supplies an analytic
+payment for its complete joint interaction at every amplitude. Its three
+compatible shapes generate nonzero coupled output, which the payment
+retains. The higher tail's complete leading coefficient is depleting over
+all time; its full nonlinear history remains open.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -52,6 +57,17 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [complete actual generated band](labs/README.md#the-entire-actual-generated-band-has-a-paid-joint-interaction)
+retains all three symmetry-compatible shapes and their joint source,
+including the internally generated band-six output. One original-data
+reserve pays its entire interaction with the higher fluid at every finite
+amplitude and on every available smooth prefix. Exact projection preserves
+strict continuation dissipation. The higher tail's complete leading
+coefficient is depleting for all time; the complete higher nonlinear
+defect, scale-uniform prices and arbitrary-data payment remain open.
+The physical estimates are analytic with exact checks, not new Lean PDE
+theorems. Separate cancellation of each shape is insufficient.
 
 The [later residual renewal](labs/README.md#a-depleting-residual-later-renews-stretching-in-actual-unforced-flows)
 retains the same actual parents and child. Competing interactions with

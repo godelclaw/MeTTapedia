@@ -60769,3 +60769,308 @@ branches, rational later sign, global analytic comparison constants and
 the scalar reserve/continuation identities. Python checks the exact
 identities and constants; the contraction argument and analytic remainder
 are the PDE proof supplied here. No Lean declarations or axioms change.
+
+## The entire actual generated band has a paid joint interaction
+
+The previous aligned response q is a linear source history, not the entire
+band-two projection. Retaining the actual whole band produces a stronger
+physical payment: its complete interaction with the remaining fluid has
+one finite original-data price at EVERY finite amplitude. The calculation
+also isolates a higher leading coefficient that is depleting for all time.
+The full higher nonlinear history is still open. The results below are
+analytic PDE estimates with exact rational checks, not new Lean theorems.
+
+### Complete geometry rather than separate cancellations
+
+Use the SAME normalized period-2pi torus and actual smooth mean-zero
+unforced evolution, with
+
+    u0=(Acosy+Bcosz,0,Ccosx), nu>0,
+    v=P1u, z=P2u, rho=P_(>2)u, w=z+rho.
+
+Pj selects the Laplacian eigenvalue |k|^2=j. More generally the estimates
+apply to smooth mean-zero initial data with the same three Euclidean
+symmetries (CPT2). Uniqueness preserves those symmetries along every
+available smooth prefix. Their COMPLETE real solenoidal band-two space
+has dimension24; the stacked symmetry constraints have rank21. Its
+three-dimensional fixed space has the genuine orthogonal basis
+
+```text
+psi1=(0,-sin y cos z,cos y sin z),
+psi2=(-cos x sin z,0,sin x cos z),
+phi =(0,0,sin x cos y),
+z=alpha(t)psi1+beta(t)psi2+delta(t)phi,
+Ez=||z||2^2=(alpha^2+beta^2)/2+delta^2/4.              (AGB1)
+```
+
+The checker constructs all24 independent real solenoidal Fourier fields,
+solves the entire216-by24 rational constraint matrix, and reconstructs
+every fixed witness in this basis. It does not assume the retained span.
+Full actual NS derivatives activate all three shapes. For unit A=B=C=nu=1,
+the derivatives of (alpha,beta,delta) at time0 are
+
+    order0: (0,0,0), order1: (0,0,1),
+    order2: (0,0,-4), order3: (-1/6,1/6,133/12).
+
+Each basis shape individually has N(shape)=0, where N(f)=-P(f.grad f).
+Their joint source is NONZERO. Exact quadratic polarization retains
+
+```text
+P2N(z)=(beta delta/2)psi1-(alpha delta/2)psi2,
+P_(>2)N(z) lies entirely in band6,
+||P_(>2)N(z)||2^2
+  =alpha^2 beta^2/6+(alpha^2+beta^2)delta^2/96.        (AGB2)
+```
+
+The three exterior pair sources have disjoint Fourier supports, with
+squared norms1/6,1/96,1/96. All output is retained. The internal rotation
+in (AGB2) is not a closed NS amplitude ODE: actual outside inputs and
+the entire band-six output remain in the surrounding evolution.
+
+The exact nonnegative identity
+
+```text
+Ez^2/6-||P_(>2)N(z)||2^2
+ =(alpha^2-beta^2)^2/24
+   +(alpha^2+beta^2)delta^2/32+delta^4/96 >=0          (AGB3)
+```
+
+gives the joint source bound `||P_(>2)N(z)||2<=Ez/sqrt(6)` at every
+amplitude, including evolving mixtures. It is the joint geometry, rather
+than separate zero nonlinearities, that justifies this bound.
+
+### The full interaction and its physical payment
+
+Let Yrho=||grad rho||2^2, Drho=||Delta rho||2^2. Since -Delta z=2z,
+kinetic polarization gives the COMPLETE identity
+
+```text
+Cz=g(w)-g(rho)
+  =<-Delta rho,DN(z)rho>+2<z,N(rho)>
+    +<(-Delta-2)rho,N(z)>.                          (AGB4)
+```
+
+The last term does not vanish. It is the joint source missed by treating
+z as the earlier aligned q. Also g(z)=2<z,N(z)>=0 by the exact kinetic
+cancellation; no sign is assumed for Cz. Exact full-state identity
+fixtures have nonzero Cz of both signs and nonzero joint-source work.
+They check identities, not reachability of those polynomial states.
+
+For the genuine shapes in (AGB1),
+
+    ||grad psi1||op, ||grad psi2||op, ||grad phi||op <=1,
+    ||grad^2 psi1||F, ||grad^2 psi2||F <=2,
+    ||grad^2 phi||F <=sqrt(2).
+
+For psi1, its nonzero2-by2 gradient block is
+`[[-C,S],[-S,C]]`, C=cos y cos z,S=sin y sin z. Its operator norm is
+|C|+|S|<=1 by Cauchy-Schwarz on the two unit trigonometric vectors.
+The psi2 block has the same bound. The exact squared Hessian norms
+are4(sin^2 y cos^2 z+cos^2 y sin^2 z) and its x,z counterpart;
+each is at most4. Phi has squared gradient
+cos^2 x cos^2 y+sin^2 x sin^2 y<=1 and squared Hessian
+2(sin^2 x cos^2 y+cos^2 x sin^2 y)<=2. The checker verifies these
+pointwise Fourier identities independently of the scalar inequalities.
+Weighted Cauchy-Schwarz using (AGB1) therefore gives
+
+    ||grad z||op,infinity<=2sqrt(2Ez),
+    ||grad^2 z||F,infinity<=2sqrt(6Ez).
+
+Integration by parts and incompressibility imply
+
+    |<-Delta rho,DN(z)rho>|
+      <=2||grad z||op,infinity Yrho
+          +||grad^2 z||F,infinity ||rho||2 sqrt(Yrho),
+    |2<z,N(rho)>|<=2||grad z||op,infinity ||rho||2^2.
+
+The exact higher gap gives ||rho||2^2<=Yrho/3. These two terms cost at
+most `(22sqrt(2)/3)sqrt(Ez)Yrho<11sqrt(Ez)Yrho`. For the source term,
+only band6 couples. Thus
+
+    <(-Delta-2)rho,N(z)>=4<P6rho,P_(>2)N(z)>,
+    ||P6rho||2<=sqrt(Drho)/6.
+
+With E(t)=||u(t)||2^2 and Ez<=E, the ENTIRE interaction obeys
+
+```text
+|Cz|<=11sqrt(E(t))Yrho+sqrt(2/27)E(t)sqrt(Drho).     (AGB5)
+```
+
+For actual smooth unforced mean-zero NS,
+E'=-2nu Ztotal, Ztotal=||grad u||2^2, and
+E(t)<=E0 exp(-2nu t), E0=||u0||2^2. Retain the original weight
+chi=exp[(4sqrt(2E0)/nu)exp(-nu t)],chi0=chi(0). Define
+
+```text
+RM(t)=11chi0 sqrt(E0) E(t)/nu,
+RS(t)=2chi0 E0^2 exp(-4nu t)/(27nu^2),
+RM'=-22chi0 sqrt(E0) Ztotal,
+RS'=-8chi0 E0^2 exp(-4nu t)/(27nu).                 (AGB6)
+```
+
+Both are nonnegative. The first derivative pays the mixed term because
+Yrho<=Ztotal, chi<=chi0 and sqrt(E)<=sqrt(E0). Young's inequality pays
+the complete joint source:
+
+    2sqrt(2/27) E sqrt(Drho)
+      <=nu Drho/4+8E^2/(27nu).
+
+Combining it with (AGB5)--(AGB6) gives the all-prefix physical estimate
+
+```text
+(RM+RS)'+2chi|g(w)-g(rho)|<=nu chi Drho/4.            (AGB7)
+```
+
+This is a COMPLETE payment for this interaction, including all later
+rotations and internally driven returns, at every finite initial
+amplitude. Its one finite original price is
+`chi0[11E0^(3/2)/nu+2E0^2/(27nu^2)]`. No forecast of the future flow,
+fresh allowance at a seam, or favorable sign of Cz is used.
+E0=0 gives the identically zero flow separately.
+
+### Exact transfer to the remaining continuation contract
+
+The original-parent estimate (GPP4) remains valid with the same symmetries
+even if the initial high tail is nonempty. Indeed v remains the three
+unit-band parents, N(v)=a(t)c(t)phi, and
+||grad v||op,infinity,||grad^2 v||F,infinity<=sqrt(2E0)exp(-nu t).
+The source costs at most E(t)sqrt(Dw)/2. The mixed Hessian term costs
+at most E(t)sqrt(Dw), using ||w||2<=sqrt(E(t)) and Yw<=Dw/2;
+the two gradient terms cost at most2sqrt(2E0)exp(-nu t)Yw.
+This reproduces the complete GPP input bound without assuming w(0)=0.
+Its reserve now has initial high energy retained:
+
+    J=chi Yw+9E0^2 chi0 exp(-4nu t)/(8nu^2),
+    J'+(3nu/2)chi Dw<=2chi g(w).
+
+Orthogonal ACTUAL projections give Yw=Yz+Yrho and Dw=Dz+Drho EXACTLY.
+There is no nonorthogonal dissipation transfer price. Let Q=J+RM+RS.
+One finite original-data K_rho before EVERY same-datum prefix with
+
+```text
+2 integral_0^t chi g(rho)
+   <=nu integral_0^t chi Drho+K_rho(u0,nu,H)         (AGB8, OPEN)
+```
+
+would imply
+
+```text
+Q(t)+(nu/4) integral_0^t chi Dw<=Q(0)+K_rho,
+Q(0)=chi0[Yw(0)+259E0^2/(216nu^2)+11E0^(3/2)/nu],
+||grad u(t)||2^2<=E0+Q(0)+K_rho.                    (AGB9)
+```
+
+In fact the retained dissipation is (3nu/2)Dz+(nu/4)Drho. The bound
+comes from original resources before the available prefixes are chosen,
+matching the quantifiers of the periodic order-one consumer
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne` after
+normalization. For the original three-mode family Yw(0)=0. For general
+smooth symmetric data it is the finite original high-gradient energy.
+(AGB8), symmetry-free data, scale-uniform summation and the whole-space
+consumer remain open. This price covers a FIXED band interaction; it
+does not contradict the earlier concentration obstruction or pay the
+entire fluid from energy alone.
+
+### Actual sources and complete pressure remain at the boundary
+
+Let p=v+z=P_(<=2)u and F=P_(<=2)N(u). Then
+
+    p_t=nu Delta p+F,
+    rho_t=nu Delta rho+N(rho)+DN(p)rho+N(p)-F.
+
+The exact actual source F is internally generated. With
+B=grad rho,V=grad p,G=grad u,xi=curl rho,zeta=curl p, and the FULL
+pressure Hessian P, the material equations are
+
+```text
+D_t B=nu Delta B-B^2-P+RB,
+RB=-BV-VB-V^2-u.grad V-grad F,
+D_t xi=nu Delta xi+Bxi+Rxi,
+Rxi=Vxi+Gzeta-u.grad zeta-curl F.                    (AGB10)
+```
+
+Here u.grad V is the entire derivative of the moving parent tensor.
+The full stretching rate is the earlier GPP5 formula with these B,xi,
+RB,Rxi and full P. It retains own geometry, pressure, inherited work
+and ALL three signed mixed diffusion contractions. The exact checker
+independently verifies these field and integrated identities. None of
+those remaining terms is declared paid by (AGB7).
+
+The actual band equation has the exact compatible seam
+
+    z(t2)=exp[-2nu(t2-t1)]z(t1)
+           +integral_t1^t2 exp[-2nu(t2-s)]P2N(u(s))ds.
+
+It retains all three inherited amplitudes and the FULL actual source.
+The band heat semigroup can equivalently be expressed by Brownian
+translation with variance2nu. This is an identified linear Duhamel
+representation inside the actual nonlinear history, not a reconstruction
+of arbitrary NS from an auxiliary optimizer. All original clocks,
+parents, joint phases and spent stock persist through composition.
+
+### The complete higher leading coefficient depletes over all time
+
+Return here to the original three-mode datum, with an empty initial high tail.
+The full NS solution-map derivatives, without deleting any convolution
+output or pressure, give at nu=1
+
+    g(rho_lambda)=lambda^10 A^4B^2C^4 G_rho(t)+higher terms,
+
+where rho_lambda=P_(>2)u_lambda. Its amplitude degrees1 and2 vanish;
+the ninth-degree cubic cancels. Degrees3,3,4 contain the whole tenth
+degree. Independent pi translations make every parent power even,
+and the three zero-parent invariant limits make the scalar work vanish.
+Thus the entire degree-ten parameter space has dimension6. All six
+unisolvent fixtures and an independent A-parent calculation retain only
+the factor A^4B^2C^4, with
+
+```text
+G_rho(t)=t^2 exp(-10t) h(t)[h(t)-2t^2]/8192,
+h(t)=2t-1+exp(-2t),
+integral_0^infinity G_rho=-341429/45519667200000.      (AGB11)
+```
+
+The exact factorization contains every exponential-polynomial term.
+Strict convexity gives exp(-2t)>1-2t for t>0. Also
+1-2t+2t^2-exp(-2t) has value and first derivative zero at0 and
+second derivative4(1-exp(-2t))>0 for t>0. Hence
+0<h(t)<2t^2 and G_rho(t)<0 for all t>0. This is the entire leading
+coefficient law, not a sign theorem for the full actual rho.
+
+Independent full actual time jets, including nu=2/7 and different
+parent amplitudes, agree in literal-vorticity and gradient contractions.
+The initial actual law is
+
+    g(rho(t))=-A^4B^2C^4 t^7/3072+O_(A,B,C,nu)(t^8).
+
+The O(t^8) follows from the complete order-three local NS Taylor
+expansion in H2 and the fact that rho begins at order two. No later
+sign of the full nonlinear flow follows from this local statement.
+At physical viscosity nu>0 define EXACTLY
+
+```text
+L_rho(t)=A^4B^2C^4 nu^(-7)G_rho(nu t)<=0,
+eta_rho(t)=ACTUAL g(rho(t))-L_rho(t).                (AGB12)
+```
+
+Eta retains the complete higher nonlinear history at every finite
+amplitude; it is not assumed small. A finite original-data allowance
+for `2 integral chi eta_rho<=nu integral chi Drho+K_eta` gives (AGB8)
+and (AGB9) without an extra leading price, since L_rho<=0. The old
+aligned-response residual r=w-q, with later positive work, differs from
+this actual higher projection. Its band-two contribution has been
+retained in z and its COMPLETE interaction paid in (AGB7), not erased.
+
+This advances the stochastic/geometric history mechanism by paying one
+entire class of mutually interacting generated parents. Closing the
+complete nonlinear eta contract at arbitrary amplitude, then proving a
+controlled price across scales and both domains, remains the next task.
+
+Run `python3 -O labs/actual_generated_band.py`. The archive
+`actual_generated_band_results.json` records the complete fixed-space
+reconstruction, genuine derivative identities, joint-source norms and
+positive polynomial, full material and cubic checks, original scalar
+prices, all six complete coefficient fixtures and independent actual
+viscosity/parent jets. The analytic inequalities, stochastic representation
+and continuation transfer above are not certified by executing Python.
+No Lean declarations or axioms change.
