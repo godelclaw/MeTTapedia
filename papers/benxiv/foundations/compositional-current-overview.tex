@@ -311,10 +311,8 @@ source vertices using two explicit core-colouring formulas:
 \]
 This is a universal Lean theorem for each of the three retained base
 forms; its caller supplies neither a matching reading nor an exit.
-The thirty-two-root audit passes, and the six routing modules replay in
-27.264 frontend seconds with dependencies already built. No repair
-strategy table is added. The earlier program test of 33 original
-matchings remains a separate exploratory check.
+The thirty-two-root audit passes; no repair strategy table is added.
+The earlier matching census remains a separate exploratory check.
 
 Two shared cap laws now repair six further original inputs. A variable
 cap retaining its far boundary colour uses the same two anchor components
@@ -324,10 +322,8 @@ component does not reach a continuation, both original anchor components
 do so together. Actual graph consumers reconstruct source and exterior
 colourings agreeing at all eleven ordered ports, including repeated
 exterior ports. Planar disk geometry supplies the exterior closure.
-The fourteen-root audit passes. These four modules contain 20,478 source
-bytes and replay in 253.623 frontend seconds with dependencies built;
-finite colour-and-partner checks remain, but no matching or full-colouring
-table is added. This cost is not credited as a kernel saving.
+The fourteen-root audit passes. Finite colour-and-partner checks remain;
+no matching or full-colouring table is added, and no kernel saving is credited.
 
 One further shared selector repairs all three alternating R0 inputs. It
 retains up to four anchor partners from the same matching and selects one
@@ -335,21 +331,26 @@ or two whole components jointly. Two continuation forms use the same
 argument, then reconstruct through the source ear relations. Their
 sixteen-entry Boolean tables retain the common witnesses; a uniform
 interpretation theorem connects the tables to actual source colourings.
-The five new modules and eighteen-root audit replay in 141.160 frontend
-seconds with dependencies built and contain 24,398 source bytes. No
-matching, strategy or colouring-witness table is stored.
+The eighteen-root audit passes; no matching, strategy or colouring-witness
+table is stored.
 
-Twelve of the fifteen displayed inputs are repaired; three R3 inputs remain.
-Given an exact occurrence, complete interior stars, an exterior embedding
-covering the complement and an admitted initial colouring, the new
-consumer reconstructs the whole ambient graph and proves that its
-exterior is strictly smaller. Boundary labels may repeat; interior
-vertices remain distinct and uncaptured.
-The smaller replacement must also supply the admitted boundary contract,
-either directly or through justified compatible choices. Repair of
-selected inputs alone does not prove this. Preservation of the intended
-embedded-map class and independent geometric supply remain open.
-A shared progress invariant is still needed for the residual forms.
+Twelve displayed inputs are repaired without additional strip hypotheses.
+For the three R3 inputs, a ten-vertex triangle strip and local degree bounds
+force a corner colour and isolate one boundary edge as a complete Kempe
+component. One switch admits a common eight-vertex core colouring. This
+law holds for arbitrary exteriors with those observations. The existing
+39-vertex sphere supplies the geometry and reconstructs every exterior
+colouring of the three fixed inputs. The nine-root audit passes, with no
+per-exterior colouring or repair-history table.
+
+Whole-map reconstruction needs an exact occurrence, complete interior stars,
+an induced exterior covering the complement, and an admitted input colouring.
+Its distinct uncaptured interior makes the exterior strictly smaller.
+Alternating-cap reconstruction permits repeated boundary labels; the geometric
+edge repair requires distinct ports. The replacement must still supply an
+admitted colouring, directly or by justified compatible choices. Class
+preservation and independent geometric supply remain open, as do the three
+R3 forms without the additional geometry.
 
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
@@ -375,7 +376,7 @@ Finite diamond chromogram-cover obligations & 100 replaced by shared laws;
 classification checks remain \\
 New distinction-interface colouring table & None \\
 New coverage gain from the distinction interface & None \\
-Adjacent-cap reconstruction & Two explicit core-colouring formulas;
+Base cap selector & Two explicit core-colouring formulas;
 three base forms and nine further inputs have shared repairs \\
 \bottomrule
 \end{tabular}
@@ -417,6 +418,8 @@ retain compatible actual graph witnesses.
 \item \texttt{StripAlternatingEntry}, \texttt{StripSourceDecision} and
 \texttt{StripAlternatingReconstruction}: three R0 inputs, exact shared
 ear evaluation and conditional ambient reconstruction with size descent.
+\item \texttt{StripCapEdgeRelease} and \texttt{StripCapEdgeReconstruction}:
+geometric component isolation, one switch and whole-map reconstruction.
 \end{itemize}
 \endgroup
 
@@ -424,8 +427,9 @@ The \href{../../tools/fourcolor/classical/compression-ledger.json}{compression l
 and replay receipts for the
 \href{../../tools/fourcolor/near-linear/boundary-distinction-measurements.json}{distinction interface},
 \href{../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json}{base cap selector},
-\href{../../tools/fourcolor/near-linear/variable-cap-repair-measurements.json}{variable caps}
-and \href{../../tools/fourcolor/near-linear/alternating-cap-measurements.json}{alternating caps}
+\href{../../tools/fourcolor/near-linear/variable-cap-repair-measurements.json}{variable caps},
+\href{../../tools/fourcolor/near-linear/alternating-cap-measurements.json}{alternating caps}
+and \href{../../tools/fourcolor/near-linear/cap-edge-measurements.json}{geometric edge repair}
 record costs and remaining obligations. The
 \href{fourcolor-compositional/README.md}{integration guide} links the detailed theorem map.
 

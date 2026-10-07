@@ -1901,3 +1901,31 @@ target kernelAlternatingWitnesses pkg : Unit := do
         "StripAlternatingAudit"]
       cwd := pkg.dir
       env := env }
+
+/-- Check the triangle-strip guard and physical cap-edge reconstruction. -/
+target kernelCapEdgeRelease pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/cap-edge-release",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripCapEdgeRelease"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Check the actual sphere consumer and cap-edge dependency audit. -/
+target kernelCapEdgeWitnesses pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/cap-edge-witnesses",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripCapEdgeReconstruction",
+        "StripCapEdgeExample",
+        "StripCapEdgeAudit"]
+      cwd := pkg.dir
+      env := env }

@@ -1,0 +1,167 @@
+{
+  "updated": "2026-10-07T17:57:51.713897+00:00",
+  "classification": "KERNEL_CHECKED_GEOMETRIC_GUARD_AND_CONDITIONAL_ACTUAL_RECONSTRUCTION",
+  "source": {
+    "configuration": "D0099.conf",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "vertices": 19,
+    "ordered_boundary_vertices": 11,
+    "core_vertices": 8,
+    "attribution": "Yuta Inoue catalogue (MIT); source and Kempe semantics reuse Gonthier and Chris Emery."
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "checked_targets": [
+    "kernelCapEdgeRelease",
+    "kernelCapEdgeWitnesses"
+  ],
+  "modules": [
+    {
+      "module": "MettapediaFourColor.StripCapEdgeRelease",
+      "source_sha256": "3d22989e5756db3080ac0073dd46c146b3d4f178f657cf121bcf44cd9ac0efee",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.647,
+      "olean_bytes": 768168,
+      "olean_sha256": "15eeabc307cccfa21209176ef3a8191dce213dcd5b51c838ad37f4522cfd36a5",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeRelease.lean",
+      "source_bytes": 13585
+    },
+    {
+      "module": "MettapediaFourColor.StripCapEdgeReconstruction",
+      "source_sha256": "79bd7892d007529b9cea33f7d8f279c91fff9befa060bc76eb62d4ba6bc93332",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.264,
+      "olean_bytes": 142192,
+      "olean_sha256": "d3b744bafed808b80d37afafbbf12abd534ee31de621472f2bbe1fa967a66cdf",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeReconstruction.lean",
+      "source_bytes": 3678
+    },
+    {
+      "module": "MettapediaFourColor.StripCapEdgeExample",
+      "source_sha256": "ad7a410b91ba787a133174ff5c7f3ac488903991058292d04b4a10dddf8cd7b9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.551,
+      "olean_bytes": 180032,
+      "olean_sha256": "ffd75de6354008afcc397b8ce8c15eb588c4443b58f86bb85e870f6f05f67284",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeExample.lean",
+      "source_bytes": 3036
+    },
+    {
+      "module": "MettapediaFourColor.StripCapEdgeAudit",
+      "source_sha256": "e496f83c6c4876f5722aa346949f6e856f0c7da22a61970ed1609c3da38eb879",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.322,
+      "olean_bytes": 3632,
+      "olean_sha256": "9aa820b7c50ffe1ba65c87e8237c2b6654d61fcd89c1f959b78afee9afa70a84",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeAudit.lean",
+      "source_bytes": 2961
+    }
+  ],
+  "replay_totals": {
+    "frontend_wall_seconds": 15.784,
+    "source_bytes": 23260,
+    "olean_bytes": 1094024,
+    "dependencies_prebuilt": true
+  },
+  "audit": {
+    "roots": 9,
+    "transitive_declarations": 11723,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "FourColor.Bulk",
+      "FourColor.fourColorTheorem",
+      "FourColor.CompositionalComplete",
+      "FourColor.WheelRepairData",
+      "FourColor.ExceptionalRepairData",
+      "FourColor.ResidualSeedRepairData",
+      "FourColor.DiamondProfileData",
+      "FourColor.StripSixJointRepair"
+    ]
+  },
+  "structural_laws": [
+    "StripCapEdgeRelease.excludes_one",
+    "StripCapEdgeRelease.isolated_edge",
+    "StripCapEdgeRelease.repair"
+  ],
+  "actual_map_consumer": "FourColor.StripCapEdgeReconstruction.whole_repair",
+  "checked_sphere_consumer": "FourColor.StripCapEdgeExample.whole_repair",
+  "geometry": {
+    "strip_positions": 10,
+    "internal_edges": 16,
+    "boundary_attachments": 13,
+    "exterior_endpoint_degree_upper_bounds": [
+      4,
+      3
+    ],
+    "ambient_fixture_vertices": 39,
+    "exterior_fixture_vertices": 31,
+    "ambient_fixture_degree_range": [
+      5,
+      8
+    ]
+  },
+  "repair": {
+    "canonical_input_classes": [
+      3047,
+      3114,
+      3533
+    ],
+    "physical_switches": 1,
+    "shared_core_assignment": [
+      1,
+      0,
+      3,
+      2,
+      1,
+      1,
+      0,
+      3
+    ],
+    "per_exterior_colouring_tables": false,
+    "matching_tables": false,
+    "strategy_tables": false,
+    "recolouring_history_tables": false
+  },
+  "independent_program_check": {
+    "receipt": "cap-edge-program-replay.json",
+    "verifier": "audit_cap_edge_release.py",
+    "exterior_colourings_exhaustively_checked": 24
+  },
+  "unrestricted_displayed_input_account": {
+    "repaired": 12,
+    "remaining": 3,
+    "new_repairs_under_additional_geometry": 3
+  },
+  "strict_descent": "The exact source occurrence has eight distinct uncaptured interior vertices; its induced exterior has strictly fewer vertices than the ambient graph.",
+  "scope": "Uniform one-switch repair over arbitrary finite exteriors with the supplied strip, degree and initial-boundary hypotheses. Whole-map reconstruction retains actual colouring witnesses. The concrete sphere supplies the geometry and works for every exterior colouring of the three fixed inputs.",
+  "remaining": [
+    "Automatic induction input supply from a specified smaller replacement.",
+    "The representation and class-preservation laws needed by that induction.",
+    "Independent geometric supply in the named coverage branch.",
+    "Repair of the three R3 forms without the additional surrounding geometry; global compact coverage."
+  ],
+  "compression_credit": {
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "complete_assembly_checks_removed": 0,
+    "credited_kernel_seconds_saved": 0
+  },
+  "regression_checks": {
+    "kernelComplete": "passed",
+    "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  }
+}

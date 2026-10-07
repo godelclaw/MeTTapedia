@@ -5909,3 +5909,55 @@ R3 inputs, automatic supply of an admitted smaller-map colouring, preservation
 of the intended embedded-map class and independent geometric supply remain
 open. This conditional reconstruction removes no catalogue entry or classical
 certificate dependency and is not credited as a kernel saving.
+
+## Geometric cap-edge release
+
+A surrounding triangle strip and local degree bounds repair the three R3
+inputs through one physical component switch. The
+[general law](../../../lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeRelease.lean)
+propagates forced colours through ten strip positions, sixteen internal edges
+and thirteen boundary attachments. The last corner's forced colour, together
+with the two endpoint stars, isolates the boundary edge as a complete Kempe
+component. One common eight-vertex core colouring works after the switch.
+
+```text
+specified surrounding strip + proper initial boundary
+                         |
+               forced corner colour
+                         |
+       complete endpoint stars isolate one edge
+                         |
+                switch both endpoints
+                         |
+      common core witness + whole-map reconstruction
+```
+
+The [whole-map consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeReconstruction.lean)
+retains an actual one-switch recolouring history, glues the whole ambient
+colouring and proves that the induced exterior has fewer vertices.
+The [sphere consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeExample.lean)
+supplies the geometry in the existing 39-vertex triangulated sphere. It
+quantifies over every exterior colouring with any of the three fixed inputs.
+The shell and degree hypotheses are geometric; the boundary-colouring
+hypothesis remains explicit.
+
+Replay the independent program check with:
+
+```sh
+python3 tools/fourcolor/near-linear/audit_cap_edge_release.py
+```
+
+The [program receipt](cap-edge-program-replay.json) exhaustively checks eight
+exterior colourings for each input, verifies the source embedding and minimum
+ambient degree five, and reconstructs all 39 vertices. The
+[kernel receipt](cap-edge-measurements.json) records the four small proof
+modules: 23,260 source bytes and 15.784 frontend seconds with dependencies
+already built. Its nine-root dependency audit allows only the three standard
+axioms. Neither replay uses a per-exterior
+colouring, matching, strategy or recolouring-history table.
+
+This establishes three repairs under additional surrounding geometry. The
+unrestricted displayed-input account remains twelve repaired and three open.
+Automatic supply of an admitted smaller-map colouring, the representation
+properties required by induction, and independent geometric occurrence supply
+remain open. No coverage entry or classical certificate dependency is removed.

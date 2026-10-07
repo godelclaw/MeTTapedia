@@ -7011,5 +7011,28 @@
     "original_certificate_dependencies_removed": 0,
     "complete_assembly_checks_removed": 0,
     "credited_kernel_seconds_saved": 0
+  },
+  "geometric_cap_edge_repair": {
+    "receipt": "../near-linear/cap-edge-measurements.json",
+    "status": "A surrounding triangle strip and degree bounds derive an isolated physical component. One switch and one common core witness reconstruct the whole map for three canonical inputs; input and geometric-supply hypotheses remain explicit.",
+    "theorem": "FourColor.StripCapEdgeRelease.repair",
+    "actual_map_consumer": "FourColor.StripCapEdgeReconstruction.whole_repair",
+    "new_repairs_under_additional_geometry": 3,
+    "unrestricted_displayed_inputs_repaired": 12,
+    "unrestricted_displayed_inputs_remaining": 3,
+    "physical_switches": 1,
+    "common_core_assignment_count": 1,
+    "proof_source_bytes": 23260,
+    "frontend_wall_seconds": 15.784,
+    "dependency_audit_roots": 9,
+    "dependency_audit_declarations": 11723,
+    "new_per_exterior_colouring_table_bytes": 0,
+    "new_matching_table_bytes": 0,
+    "new_strategy_table_bytes": 0,
+    "new_recolouring_history_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "complete_assembly_checks_removed": 0,
+    "credited_kernel_seconds_saved": 0
   }
 }

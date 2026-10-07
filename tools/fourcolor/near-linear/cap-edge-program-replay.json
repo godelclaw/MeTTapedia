@@ -1,0 +1,50 @@
+{
+  "classification": "INDEPENDENT_PROGRAM_REPLAY",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "fixture": "lean/fourcolor-classical/MettapediaFourColor/StripSixPhaseExample.lean",
+  "fixture_sha256": "65ad025f7b840cb51d9cd7fb295d0a2ce4442deda6ee78aa6ac23a7e399fa2be",
+  "verifier_sha256": "40ca16db5f42b094aadfe628f89a69941f2c707447d0336045c6e7dc42efeb5e",
+  "ambient_vertices": 39,
+  "exterior_vertices": 31,
+  "ambient_degree_range": [
+    5,
+    8
+  ],
+  "strip_internal_vertices": 10,
+  "strip_internal_edges": 16,
+  "strip_boundary_attachments": 13,
+  "shared_core_assignment": [
+    1,
+    0,
+    3,
+    2,
+    1,
+    1,
+    0,
+    3
+  ],
+  "records": [
+    {
+      "input_index": 0,
+      "boundary_class": 3047,
+      "exterior_colourings_exhaustively_checked": 8,
+      "physical_switches": 1,
+      "whole_source_and_ambient_reconstruction": true
+    },
+    {
+      "input_index": 1,
+      "boundary_class": 3114,
+      "exterior_colourings_exhaustively_checked": 8,
+      "physical_switches": 1,
+      "whole_source_and_ambient_reconstruction": true
+    },
+    {
+      "input_index": 2,
+      "boundary_class": 3533,
+      "exterior_colourings_exhaustively_checked": 8,
+      "physical_switches": 1,
+      "whole_source_and_ambient_reconstruction": true
+    }
+  ],
+  "scope": "All fixed-input colourings of one existing sphere. The Lean law is uniform over arbitrary exteriors with the explicit strip, degree and input hypotheses. No automatic replacement input, independent coverage supply or catalogue reduction is established."
+}
