@@ -1,0 +1,74 @@
+{
+  "classification": "Reusable structural preparation and physical repair consumer kernel checked; full family and coverage goal remains open",
+  "mathematics": "Relative formalization of the standard Las Vergnas\u2013Meyniel low-degree Kempe argument, recalled in Lemma 1.1 of Kempe changes in degenerate graphs (Bonamy, Delecroix and Legrand\u2013Duchesne).",
+  "primary_source": "https://arxiv.org/abs/2112.02313",
+  "theorems": [
+    "SimpleGraph.Coloring.bridge_colours_of_card",
+    "SimpleGraph.Coloring.kempeClosure_lifts_vertex_palette",
+    "SimpleGraph.KempeRelativePalette.extension",
+    "SimpleGraph.KempeRelativePalette.lifts",
+    "FourColor.StripSpinePreparation.initial",
+    "FourColor.StripSpinePreparation.lift"
+  ],
+  "actual_consumers": [
+    "FourColor.StripSpinePreparationExample.initial",
+    "FourColor.StripSpinePreparationExample.lift_actual",
+    "FourColor.StripSpinePreparationExample.prepared_cap_repair"
+  ],
+  "scope": "Any finite ambient graph with an injective D0099 reading and complete core stars. Every exterior colouring supplies a five-vertex witness. Every exterior history lifts through that witness to any compatible partial-map target. The actual cap consumer retains its three selected input forms and supplied geometry.",
+  "source_core_peel_order": [
+    1,
+    3,
+    4,
+    6,
+    7
+  ],
+  "relative_degree_bound": 3,
+  "omitted_core_vertices": [
+    0,
+    2,
+    5
+  ],
+  "proof_source_bytes": 33454,
+  "proof_sources": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/LowDegreePalette.lean": 8254,
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/RelativePaletteElimination.lean": 9038,
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparation.lean": 6663,
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparationAudit.lean": 3242,
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparationExample.lean": 6257
+  },
+  "frontend_build_seconds_with_prebuilt_dependencies": {
+    "LowDegreePalette": 1.8,
+    "RelativePaletteElimination": 1.8,
+    "StripSpinePreparation": 4.3,
+    "StripSpinePreparationExample": 4.8,
+    "StripSpinePreparationAudit": 4.5
+  },
+  "dependency_audit_roots": 11,
+  "dependency_audit_declarations": 12014,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "new_strategy_certificate_bytes": 0,
+  "bounded_test_receipt": "three-hole-preparation-measurements.json",
+  "bounded_test_partial_states": 240990,
+  "bounded_test_greedy_exterior_inputs": 54988,
+  "bounded_test_maximum_physical_distance": 4,
+  "bounded_test_seconds": 34.44701078813523,
+  "new_compression_credit": false,
+  "remaining": [
+    "Uniform useful repair restoring the three interacting holes from arbitrary inputs.",
+    "Replacement in the induction class and strict descent.",
+    "Independent occurrence and guard supply in a named coverage branch.",
+    "Global compact coverage and scheduling cost bounds."
+  ],
+  "proof_source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/LowDegreePalette.lean": "a1dcd21c5e200a865a0d3907cc247f9cd9cdb18b1e5aa9239b31ceb38843514c",
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/RelativePaletteElimination.lean": "2b4e2c991c85766ba0a1bd0f16badd2dfafb38f49c2755f03f9b58bd46483431",
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparation.lean": "bee7fb733114a4f5ec0c03ee55f52dfaeaa16af8463618b6f338dc17320d1ef4",
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparationExample.lean": "f80ba43c674ceef56ebede404ff7bc16408e968e9c8670d349faf378fabfd0dc",
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparationAudit.lean": "15372cb508bebe6433c351721bca27472d6a49f8a897b3dfa98124a1ac59e020"
+  }
+}

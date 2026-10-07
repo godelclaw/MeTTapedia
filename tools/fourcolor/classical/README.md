@@ -2907,3 +2907,40 @@ The new theorem is a conditional six-vertex restoration. General protected
 preparation, restoration of the two bridge vertices, strict reduction and
 geometric supply remain open. No coverage configuration or original
 certificate dependency is removed; the counts remain 633 and 629.
+
+## Structural preparation from arbitrary exterior colourings
+
+`StripSpinePreparation` proves a relative elimination law for the five
+vertices left after omitting D0099 core vertices 0, 2 and 5. Their order is
+core 1, 3, 4, 6, 7; each has at most three neighbours remaining, including
+its exterior attachments. Complete core stars transport the order to any
+finite ambient graph, independently of its exterior size or shape.
+
+Every exterior colouring supplies an initial compatible path colouring.
+Every exterior Kempe history lifts through those five vertices and reaches
+any compatible proper endpoint witness. Previously chosen hidden colours
+can therefore be prepared; they need not be held fixed while the boundary
+changes. `LowDegreePalette` and `RelativePaletteElimination` formalize the
+standard Las Vergnas–Meyniel low-degree argument for any finite palette,
+using cardinality and actual component decomposition. The mathematics is
+recalled in [Lemma 1.1 of *Kempe changes in degenerate graphs*](https://arxiv.org/abs/2112.02313).
+
+`StripSpinePreparationExample` supplies a genuine 36-vertex partial-map
+colouring for every colouring of the existing 31-vertex exterior. Every
+physical exterior history lifts to any compatible partial-map endpoint.
+`prepared_cap_repair` consumes the law in the existing geometric cap repair
+and reaches the restriction of its reconstructed whole colouring. Isolated
+bookkeeping vertices are removed when interpreting the actual history.
+
+```sh
+cd lean/fourcolor-classical
+lake build MettapediaFourColor.StripSpinePreparationAudit
+```
+
+The eleven-root audit checks the structural palette argument, exact source
+order, physical lifting and repair consumer. It excludes complete Four
+Colour endpoints and large repair tables. No strategy certificate is added.
+The cap consumer retains its three initial boundary forms. Useful full
+repair for arbitrary exterior inputs, preservation of the induction class,
+and independently supplied occurrences remain open. No coverage entry,
+original certificate dependency or complete-assembly check is removed.

@@ -90,6 +90,17 @@ laws and their scope are recorded in the
   history. The [sphere consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripJointPrefixExample.lean)
   supplies the actual readings; the six-root audit passes. Selecting a
   useful update from independent geometry remains the missing theorem.
+- [Structural preparation](../../../lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparation.lean)
+  removes a favourable-hidden-colouring assumption. The path left after
+  omitting core vertices 0, 2 and 5 has a relative degree-three order,
+  including its exterior attachments. The relative Las Vergnas–Meyniel
+  argument supplies an initial witness for every exterior colouring and
+  lifts every exterior Kempe history to any compatible path witness.
+  Exact core stars suffice in arbitrary finite exteriors. The
+  [physical consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripSpinePreparationExample.lean)
+  uses this law in the existing geometric cap repair; the eleven-root audit
+  passes. Useful arbitrary-input hole restoration, replacement-class
+  preservation and independent occurrence supply remain open.
 
 ## Detailed development
 

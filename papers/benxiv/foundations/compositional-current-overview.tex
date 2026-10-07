@@ -353,21 +353,25 @@ preservation and independent geometric supply remain open, as do the three
 R3 forms without the additional geometry.
 
 Independent \href{../../tools/fourcolor/near-linear/joint-prefix-supply-measurements.json}{program tests}
-now cover eight spheres preserving the source stars, triangle strip and
-degree guards. All 462,694 normalized exterior colourings reach extension
-without decreasing the nonempty ear prefix. However, 5,801 admit no
-strictly progressing component-union query: neutral preparation matters.
-Deleting the final core vertex gives 210,750 joint-prefix colourings;
-every tested one can be recoloured to admit that vertex. These are bounded
-tests, not a uniform repair bound or geometric supply law.
+cover eight spheres with the source stars, triangle strip and degree guards.
+All 462,694 normalized exterior colourings reach extension without decreasing
+their ear prefix; 5,801 have no strictly progressing component-union query.
+All 210,750 joint colourings omitting the last core vertex admit its restoration
+after recolouring. These finite tests establish no uniform repair or supply law.
 
-Lean proves the accompanying transport law: for any omitted core set and
-any actual joint recolouring history, restriction to a finite exterior supplies a physical
-exterior history and preserves common source witnesses at its endpoint.
-One joint component may project to several exterior components; intermediate
-projected switches need not retain that witness. The sphere consumer and
-six-root audit pass. Choosing an update that unlocks the next vertex remains
-the geometric crux.
+Lean proves that joint histories preserve common source witnesses and project
+to physical exterior histories. A projected component may split; intermediate
+projected switches need not retain the witness.
+
+Preparation now has a structural starting point. Deleting core vertices
+0, 2 and 5 leaves five vertices with a relative degree-three elimination
+order, including their exterior attachments. A relative formalization of the
+\href{https://arxiv.org/abs/2112.02313}{Las Vergnas--Meyniel argument}
+supplies a joint initial witness for every exterior colouring. Every exterior
+Kempe history lifts through those five vertices to any compatible endpoint
+witness. The law works in arbitrary finite exteriors with exact core stars;
+the sphere consumes it in the existing geometric cap repair. Its eleven-root
+audit passes. Selecting a useful repair that restores all three holes remains open.
 
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
@@ -415,9 +419,9 @@ The concise source map is:
 \item Classical endpoint and coverage:
 \texttt{Complete}, \texttt{CompleteAudit}, \texttt{FlatNeighborhoodCoverage}.
 \item Shared witnesses and histories:
-\texttt{StripSourceExtension}, \texttt{CapJointTransport}, \texttt{StripJointPrefixTransport}.
+\texttt{StripSourceExtension}, \texttt{StripJointPrefixTransport}, \texttt{StripSpinePreparation}.
 \item Component selection and actual reconstruction:
-\texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripJointPrefixExample}.
+\texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripSpinePreparationExample}.
 \end{itemize}
 \endgroup
 
@@ -430,8 +434,3 @@ and replay receipts for the
 and \href{../../tools/fourcolor/near-linear/cap-edge-measurements.json}{geometric edge repair}
 record costs and remaining obligations. The
 \href{fourcolor-compositional/README.md}{integration guide} links the detailed theorem map.
-
-The pinned code sources are recorded in
-Appendix~\ref{sec:complete-compositional-plan}. The 2026 paper and its
-programs supply mathematics to verify; they are not Lean axioms or
-automatically imported coverage theorems.
