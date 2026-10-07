@@ -1,0 +1,500 @@
+import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Cell
+
+/-!
+# Nonlinear control of the scale-two Wilson fiber
+
+The coordinate-path gauge fixes every even anchor and preserves the actual
+ordered coarse links. On the identity fiber, the remaining fine links are
+controlled by local plaquette holonomies, with constants independent of volume.
+-/
+
+set_option autoImplicit false
+noncomputable section
+open Finset
+open scoped Classical BigOperators Matrix.Norms.Frobenius
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot WilsonMaxwellBlock
+
+variable {n : ℕ} {E : Type*} [Group E]
+
+def pathFactor (U : Link 4 (doubleIndex n) → E) (x : Site 4 (doubleIndex n)) (μ : Fin 4) : E :=
+  if parity x μ = 1 then U (pathSite x μ, μ) else 1
+
+/-- Ordered parallel transport from each even anchor to its parity corner. -/
+def coordinateGauge (U : Link 4 (doubleIndex n) → E) (x : Site 4 (doubleIndex n)) : E :=
+  pathFactor U x 0 * pathFactor U x 1 * pathFactor U x 2 * pathFactor U x 3
+
+def gaugeFix (U : Link 4 (doubleIndex n) → E) : Link 4 (doubleIndex n) → E :=
+  WilsonDyadicGeometry.gaugeAct (coordinateGauge U) U
+
+def cellField (U : Link 4 (doubleIndex n) → E) (y : Site 4 n) : Cell.Field E :=
+  fun v μ => U (embed y v, μ)
+
+theorem coordinateGauge_embed (U : Link 4 (doubleIndex n) → E)
+    (y : Site 4 n) (v : BlockVertex) :
+    coordinateGauge U (embed y v) = Cell.transport (cellField U y) v := by
+  simp only [coordinateGauge, pathFactor, parity_embed_eq_one, pathSite_embed,
+    Cell.transport, cellField]
+
+@[simp] theorem coordinateGauge_doubleSite (U : Link 4 (doubleIndex n) → E) (y : Site 4 n) :
+    coordinateGauge U (doubleSite y) = 1 := by
+  have he : embed y WilsonMaxwellBlock.Cell.zero = doubleSite y := by
+    ext i; fin_cases i <;> simp [embed, WilsonMaxwellBlock.Cell.zero, doubleSite]
+  rw [← he, coordinateGauge_embed]
+  simp [Cell.transport, WilsonMaxwellBlock.Cell.zero]
+
+/-- The nonlinear gauge fixes the coarse configuration exactly. -/
+@[simp] theorem block_gaugeFix (U : Link 4 (doubleIndex n) → E) :
+    blockField (gaugeFix U) = blockField U := by
+  rw [gaugeFix, blockField_gaugeAct]
+  funext l
+  simp only [coordinateGauge_doubleSite, WilsonDyadicGeometry.gaugeAct, one_mul,
+    inv_one, mul_one]
+
+theorem cellField_face (U : Link 4 (doubleIndex n) → E) (y : Site 4 n)
+    (v : BlockVertex) (μ ν : Fin 4) (hμ : (v μ).val < 2) (hν : (v ν).val < 2) :
+    Cell.face (cellField U y) v μ ν =
+      U (embed y v, μ) * U (embed y v + step μ, ν) *
+        (U (embed y v + step ν, μ))⁻¹ * (U (embed y v, ν))⁻¹ := by
+  simp only [Cell.face, cellField, embed_next y v μ hμ, embed_next y v ν hν]
+
+theorem cellField_block (U : Link 4 (doubleIndex n) → E) (y : Site 4 n) (μ : Fin 4) :
+    Cell.block (cellField U y) μ = blockField U (y, μ) := by
+  have he : embed y WilsonMaxwellBlock.Cell.zero = doubleSite y := by
+    ext i; fin_cases i <;> simp [embed, WilsonMaxwellBlock.Cell.zero, doubleSite]
+  have hz : (WilsonMaxwellBlock.Cell.zero μ).val < 2 := by
+    fin_cases μ <;> decide
+  simp only [Cell.block, cellField, embed_next y WilsonMaxwellBlock.Cell.zero μ hz,
+    he, blockField, blockEdge_zero, blockEdge_one]
+
+theorem gaugeFix_cell (U : Link 4 (doubleIndex n) → E) (y : Site 4 n)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) =
+      Cell.transport (cellField U y) (WilsonMaxwellBlock.Cell.corner b) *
+        cellField U y (WilsonMaxwellBlock.Cell.corner b) μ *
+        (Cell.transport (cellField U y)
+          (WilsonMaxwellBlock.Cell.next (WilsonMaxwellBlock.Cell.corner b) μ))⁻¹ := by
+  have hlt : (WilsonMaxwellBlock.Cell.corner b μ).val < 2 := by
+    rw [WilsonMaxwellBlock.Cell.corner_apply]; exact (b μ).isLt
+  simp only [gaugeFix, WilsonDyadicGeometry.gaugeAct, ← embed_next y _ μ hlt,
+    coordinateGauge_embed, cellField]
+
+/-- Local nonlinear estimate with the same eight face slots as the linear gauge. -/
+theorem gaugeFix_length_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (hB : blockField U = 1) (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ)) ≤
+      ∑ ν : Fin 4, ∑ j : Fin 2, δ (Cell.faceTerm (cellField U y) b μ ν j) := by
+  rw [gaugeFix_cell]
+  exact Cell.transport_length_le δ hc (cellField U y)
+    (fun ν => (cellField_block U y ν).trans (congrFun hB (y, ν))) b μ
+
+def curvatureEnergy (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E) : ℝ :=
+  ∑ p : Plaquette 4 (doubleIndex n), δ (holonomy (fun i => U (linkAt p i))) ^ 2
+
+theorem curvatureEnergy_nonneg (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E) :
+    0 ≤ curvatureEnergy δ U := Finset.sum_nonneg fun _ _ => sq_nonneg _
+
+theorem sum_cellFace_sq_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (v : BlockVertex) (μ ν : Fin 4) (hμν : μ < ν)
+    (hμ : (v μ).val < 2) (hν : (v ν).val < 2) :
+    (∑ y : Site 4 n, δ (Cell.face (cellField U y) v μ ν)^2) ≤ curvatureEnergy δ U := by
+  simp_rw [cellField_face U _ v μ ν hμ hν]
+  let e : Site 4 n → Plaquette 4 (doubleIndex n) := fun y => (embed y v, ⟨(μ, ν), hμν⟩)
+  apply Finset.sum_le_sum_of_injOn e
+  · intro x _ y _ h
+    exact embed_injective v (congrArg Prod.fst h)
+  · exact Finset.subset_univ _
+  · intro y _
+    exact le_rfl
+  · intro p _ _
+    exact sq_nonneg _
+
+theorem sum_faceTerm_sq_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ ν : Fin 4) (j : Fin 2) :
+    (∑ y : Site 4 n, δ (Cell.faceTerm (cellField U y) b μ ν j)^2) ≤ curvatureEnergy δ U := by
+  unfold Cell.faceTerm
+  split_ifs with hb hμν hj hνμ
+  · simpa using curvatureEnergy_nonneg δ U
+  · exact sum_cellFace_sq_le δ U _ μ ν hμν
+      (pathPrefix_lt_two b ν μ) (pathPrefix_lt_two b ν ν)
+  · simpa using curvatureEnergy_nonneg δ U
+  · exact sum_cellFace_sq_le δ U _ ν μ hνμ.1
+      (shiftedPrefix_lt_two b ν μ ν j) (shiftedPrefix_lt_two b ν μ μ j)
+  · simpa using curvatureEnergy_nonneg δ U
+
+theorem gaugeFix_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (hB : blockField U = 1) (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ))^2 ≤
+      8 * ∑ ν : Fin 4, ∑ j : Fin 2, (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 := by
+  have h := gaugeFix_length_le δ hc U hB y b μ
+  have hs := sq_sum_le_card_mul_sum_sq (s := Finset.univ)
+    (f := fun p : Fin 4 × Fin 2 => δ (Cell.faceTerm (cellField U y) b μ p.1 p.2))
+  simp only [Fintype.sum_prod_type, Finset.card_univ, Fintype.card_prod,
+    Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat, show (4:ℝ)*2=8 by norm_num] at hs
+  have hnonneg := apply_nonneg δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ))
+  exact ((sq_le_sq₀ hnonneg (hnonneg.trans h)).mpr h).trans hs
+
+theorem sum_gaugeFix_cell_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (hB : blockField U = 1) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    (∑ y : Site 4 n, δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ))^2) ≤
+      64 * curvatureEnergy δ U := by
+  calc
+    _ ≤ ∑ y : Site 4 n, 8 * ∑ ν : Fin 4, ∑ j : Fin 2,
+        (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 :=
+      Finset.sum_le_sum fun y _ => gaugeFix_sq_le δ hc U hB y b μ
+    _ = 8 * ∑ ν : Fin 4, ∑ j : Fin 2, ∑ y : Site 4 n,
+        (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 := by
+      rw [← Finset.mul_sum, Finset.sum_comm]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro ν _
+      rw [Finset.sum_comm]
+    _ ≤ 8 * ∑ _ν : Fin 4, ∑ _j : Fin 2, curvatureEnergy δ U := by
+      gcongr with ν _ j _
+      exact sum_faceTerm_sq_le δ U b μ ν j
+    _ = 64 * curvatureEnergy δ U := by simp; ring
+
+/-- An actual group-valued coercive estimate, uniform over the fine torus.
+No small-field or coupling hypothesis is used. -/
+theorem gaugeFix_energy_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (hB : blockField U = 1) :
+    (∑ l : Link 4 (doubleIndex n), δ (gaugeFix U l)^2) ≤ 4096 * curvatureEnergy δ U := by
+  rw [Fintype.sum_prod_type]
+  rw [← Equiv.sum_comp (siteEquiv n)]
+  simp only [Fintype.sum_prod_type, siteEquiv, Equiv.coe_fn_mk]
+  rw [Finset.sum_comm]
+  calc
+    _ = ∑ b : WilsonMaxwellBlock.Cell.Corner, ∑ μ : Fin 4, ∑ y : Site 4 n,
+        δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ))^2 := by
+      apply Finset.sum_congr rfl
+      intro b _
+      rw [Finset.sum_comm]
+    _ ≤ ∑ _b : WilsonMaxwellBlock.Cell.Corner, ∑ _μ : Fin 4, 64 * curvatureEnergy δ U := by
+      gcongr with b _ μ _
+      exact sum_gaugeFix_cell_sq_le δ hc U hB b μ
+    _ = 4096 * curvatureEnergy δ U := by norm_num [Fintype.card_fun]; ring
+
+/-- Frobenius control for SU(2), with the same constant as the linear estimate. -/
+theorem su2_gaugeFix_energy_le (U : Link 4 (doubleIndex n) → SU2) (hB : blockField U = 1) :
+    (∑ l, ‖(gaugeFix U l).val - 1‖^2) ≤
+      4096 * ∑ p : Plaquette 4 (doubleIndex n), ‖(holonomy (fun i => U (linkAt p i))).val - 1‖^2 :=
+  gaugeFix_energy_le length length_conjugate U hB
+
+/-- The actual positive plaquette in a path-exchange slot. -/
+def faceSlot (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner)
+    (μ ν : Fin 4) (j : Fin 2) : Option (Plaquette 4 (doubleIndex n)) :=
+  if b ν = 0 then none else
+  if hμν : μ < ν then
+    if j = 0 then some (embed y (WilsonMaxwellBlock.Cell.pathPrefix b ν), ⟨(μ,ν), hμν⟩)
+    else none else
+  if hνμ : ν < μ ∧ b μ = 1 then
+    some (embed y (WilsonMaxwellBlock.Cell.shiftedPrefix b ν μ j), ⟨(ν,μ), hνμ.1⟩)
+  else none
+
+def neighborhood (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    Finset (Plaquette 4 (doubleIndex n)) :=
+  Finset.univ.biUnion (fun i : Fin 4 × Fin 2 => (faceSlot y b μ i.1 i.2).toFinset)
+
+theorem card_neighborhood_le (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    (neighborhood y b μ).card ≤ 8 := by
+  apply (Finset.card_biUnion_le_card_mul _ _ 1 (fun i _ => ?_)).trans (by norm_num)
+  cases faceSlot y b μ i.1 i.2 <;> simp
+
+theorem faceTerm_eq_slot (U : Link 4 (doubleIndex n) → E) (y : Site 4 n)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ ν : Fin 4) (j : Fin 2) :
+    Cell.faceTerm (cellField U y) b μ ν j =
+      (faceSlot y b μ ν j).elim 1 (fun p => holonomy (fun i => U (linkAt p i))) := by
+  simp only [faceSlot, Cell.faceTerm]
+  split_ifs with hb hμν hj hνμ
+  · rfl
+  · rw [cellField_face U y _ μ ν (pathPrefix_lt_two b ν μ) (pathPrefix_lt_two b ν ν)]
+    rfl
+  · rfl
+  · rw [cellField_face U y _ ν μ (shiftedPrefix_lt_two b ν μ ν j)
+      (shiftedPrefix_lt_two b ν μ μ j)]
+    rfl
+  · rfl
+
+theorem faceTerm_sq_le_neighborhood (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ ν : Fin 4) (j : Fin 2) :
+    δ (Cell.faceTerm (cellField U y) b μ ν j)^2 ≤
+      ∑ p ∈ neighborhood y b μ, δ (holonomy (fun i => U (linkAt p i)))^2 := by
+  rw [faceTerm_eq_slot]
+  cases hs : faceSlot y b μ ν j with
+  | none => simp only [Option.elim_none, map_one_eq_zero, zero_pow (by decide : 2 ≠ 0)]
+            exact Finset.sum_nonneg fun _ _ => sq_nonneg _
+  | some p =>
+    simp only [Option.elim_some]
+    apply Finset.single_le_sum (s := neighborhood y b μ)
+      (f := fun q => δ (holonomy (fun i => U (linkAt q i)))^2)
+      (fun q _ => sq_nonneg _) ?_
+    apply Finset.mem_biUnion.mpr
+    exact ⟨(ν,j), Finset.mem_univ _, by simp [hs]⟩
+
+/-- A set-based local estimate: at most eight plaquettes, independently of
+the period. The sharper slot estimate is `gaugeFix_sq_le`. -/
+theorem gaugeFix_local_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (hB : blockField U = 1) (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ))^2 ≤
+      64 * ∑ p ∈ neighborhood y b μ, δ (holonomy (fun i => U (linkAt p i)))^2 := by
+  apply (gaugeFix_sq_le δ hc U hB y b μ).trans
+  calc
+    _ ≤ 8 * ∑ _ν : Fin 4, ∑ _j : Fin 2,
+        ∑ p ∈ neighborhood y b μ, δ (holonomy (fun i => U (linkAt p i)))^2 := by
+      gcongr with ν _ j _
+      exact faceTerm_sq_le_neighborhood δ U y b μ ν j
+    _ = _ := by simp; ring
+
+theorem dist_embed_le_two (y : Site 4 n) (v w : BlockVertex) (μ ν : Fin 4) :
+    dist (embed y v, μ) (embed y w, ν) ≤ 2 := by
+  rw [dist_link_eq]
+  apply (dist_pi_le_iff (by norm_num : (0:ℝ) ≤ 2)).mpr
+  intro i
+  change dist (coordinateCircle (doubleIndex n) (embed y v i))
+    (coordinateCircle (doubleIndex n) (embed y w i)) ≤ 2
+  simp only [embed, map_add, dist_add_left]
+  have hcast (j : Fin 3) : coordinateCircle (doubleIndex n) (j.val : ZMod (doubleIndex n + 3)) =
+      ((j.val : ℝ) : AddCircle (doubleIndex n + 3 : ℝ)) := by
+    simpa using coordinateCircle_intCast (doubleIndex n) (j.val : ℤ)
+  rw [hcast, hcast, dist_eq_norm, ← AddCircle.coe_sub]
+  apply (QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (doubleIndex n + 3 : ℝ))
+    (m := (v i).val - (w i).val)).trans
+  rw [Real.norm_eq_abs, abs_le]
+  have hv : ((v i).val : ℝ) ≤ 2 := by exact_mod_cast (show (v i).val ≤ 2 by omega)
+  have hw : ((w i).val : ℝ) ≤ 2 := by exact_mod_cast (show (w i).val ≤ 2 by omega)
+  constructor <;> linarith [Nat.cast_nonneg (α := ℝ) (v i).val, Nat.cast_nonneg (α := ℝ) (w i).val]
+
+/-- Every source plaquette is within two fine-lattice units of the controlled
+link, including when its cell crosses the periodic seam. -/
+theorem neighborhood_radius (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4)
+    (p : Plaquette 4 (doubleIndex n)) (hp : p ∈ neighborhood y b μ) :
+    dist (embed y (WilsonMaxwellBlock.Cell.corner b), μ) (linkAt p 0) ≤ 2 := by
+  obtain ⟨⟨ν,j⟩, _, h⟩ := Finset.mem_biUnion.mp hp
+  have hs : faceSlot y b μ ν j = some p := by simpa using h
+  unfold faceSlot at hs
+  split_ifs at hs <;> cases hs <;> exact dist_embed_le_two _ _ _ _ _
+
+def linkNeighborhood (l : Link 4 (doubleIndex n)) : Finset (Plaquette 4 (doubleIndex n)) :=
+  neighborhood (lowerSite l.1) (parity l.1) l.2
+
+theorem card_linkNeighborhood_le (l : Link 4 (doubleIndex n)) : (linkNeighborhood l).card ≤ 8 :=
+  card_neighborhood_le _ _ _
+
+theorem linkNeighborhood_radius (l : Link 4 (doubleIndex n)) (p : Plaquette 4 (doubleIndex n))
+    (hp : p ∈ linkNeighborhood l) : dist l (linkAt p 0) ≤ 2 := by
+  simpa only [embed_lowerSite_parity] using neighborhood_radius (lowerSite l.1) (parity l.1) l.2 p hp
+
+theorem su2_gaugeFix_local_le (U : Link 4 (doubleIndex n) → SU2) (hB : blockField U = 1)
+    (l : Link 4 (doubleIndex n)) :
+    ‖(gaugeFix U l).val - 1‖^2 ≤
+      64 * ∑ p ∈ linkNeighborhood l, ‖(holonomy (fun i => U (linkAt p i))).val - 1‖^2 := by
+  change length (gaugeFix U l)^2 ≤
+    64 * ∑ p ∈ linkNeighborhood l, length (holonomy (fun i => U (linkAt p i)))^2
+  simpa only [linkNeighborhood, embed_lowerSite_parity] using
+    gaugeFix_local_le length length_conjugate U hB (lowerSite l.1) (parity l.1) l.2
+
+/-! ## The rooted forest and its fixed coordinates -/
+
+/-- The last edge of an increasing coordinate path to a parity corner. -/
+def IsTree (l : Link 4 (doubleIndex n)) : Prop :=
+  parity l.1 l.2 = 0 ∧ ∀ ν : Fin 4, l.2 < ν → parity l.1 ν = 0
+
+namespace Cell
+open WilsonMaxwellBlock.Cell
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 3000000 in
+theorem transport_tree (U : Field E) (b : Corner) (μ : Fin 4)
+    (h0 : b μ = 0) (hh : ∀ ν : Fin 4, μ < ν → b ν = 0) :
+    transport U (next (corner b) μ) = transport U (corner b) * U (corner b) μ := by
+  have h1 := hh 1
+  have h2 := hh 2
+  have h3 := hh 3
+  have hvec : b = ![b 0, b 1, b 2, b 3] := by ext i; fin_cases i <;> rfl
+  rw [hvec] at h0 h1 h2 h3 ⊢
+  generalize b 0 = a at h0 h1 h2 h3 ⊢
+  generalize b 1 = c at h0 h1 h2 h3 ⊢
+  generalize b 2 = e at h0 h1 h2 h3 ⊢
+  generalize b 3 = f at h0 h1 h2 h3 ⊢
+  clear hh hvec b
+  fin_cases a <;> fin_cases c <;> fin_cases e <;> fin_cases f <;> fin_cases μ <;>
+    norm_num [transport, corner, next, pathOrigin, Fin.ext_iff, Fin.lt_def, Fin.le_def] at * <;>
+      group <;> rfl
+
+end Cell
+
+theorem gaugeFix_tree (U : Link 4 (doubleIndex n) → E) (l : Link 4 (doubleIndex n))
+    (hl : IsTree l) : gaugeFix U l = 1 := by
+  rcases l with ⟨x, μ⟩
+  obtain ⟨⟨y,b⟩, rfl⟩ := (siteEquiv n).surjective x
+  change parity (embed y (WilsonMaxwellBlock.Cell.corner b)) μ = 0 ∧
+    (∀ ν : Fin 4, μ < ν → parity (embed y (WilsonMaxwellBlock.Cell.corner b)) ν = 0) at hl
+  simp only [embed_corner_parity] at hl
+  change gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) = 1
+  rw [gaugeFix_cell, Cell.transport_tree _ b μ hl.1 hl.2, mul_inv_cancel]
+
+theorem pathSite_isTree (x : Site 4 (doubleIndex n)) (μ : Fin 4) : IsTree (pathSite x μ, μ) := by
+  obtain ⟨⟨y,b⟩, rfl⟩ := (siteEquiv n).surjective x
+  change IsTree (pathSite (embed y (WilsonMaxwellBlock.Cell.corner b)) μ, μ)
+  rw [pathSite_embed]
+  have hne (i : Fin 4) : WilsonMaxwellBlock.Cell.corner b i ≠ 2 := by
+    intro h
+    have hv := congrArg Fin.val h
+    rw [WilsonMaxwellBlock.Cell.corner_apply] at hv
+    have hi := (b i).isLt
+    norm_num at hv
+    omega
+  constructor
+  · apply Fin.ext
+    simp [parity_embed, WilsonMaxwellBlock.Cell.pathOrigin_apply, hne]
+  · intro ν hν
+    apply Fin.ext
+    simp [parity_embed, WilsonMaxwellBlock.Cell.pathOrigin_apply, hne,
+      not_lt.mpr (le_of_lt hν)]
+
+/-- The gauge depends only on the original tree variables. This dependency
+is what permits conditional Haar translations of all remaining variables. -/
+theorem coordinateGauge_congr (U V : Link 4 (doubleIndex n) → E)
+    (h : ∀ l, IsTree l → U l = V l) : coordinateGauge U = coordinateGauge V := by
+  funext x
+  have hf (μ : Fin 4) : pathFactor U x μ = pathFactor V x μ := by
+    unfold pathFactor
+    split_ifs
+    · exact h _ (pathSite_isTree x μ)
+    · rfl
+  simp only [coordinateGauge, hf]
+
+theorem coordinateGauge_eq_one (U : Link 4 (doubleIndex n) → E)
+    (h : ∀ l, IsTree l → U l = 1) : coordinateGauge U = 1 := by
+  funext x
+  have hf (μ : Fin 4) : pathFactor U x μ = 1 := by
+    unfold pathFactor
+    split_ifs
+    · exact h _ (pathSite_isTree x μ)
+    · rfl
+  simp only [coordinateGauge, hf, mul_one, Pi.one_apply]
+
+@[simp] theorem gaugeFix_idempotent (U : Link 4 (doubleIndex n) → E) : gaugeFix (gaugeFix U) = gaugeFix U := by
+  have hg := coordinateGauge_eq_one (gaugeFix U) (gaugeFix_tree U)
+  change WilsonDyadicGeometry.gaugeAct (coordinateGauge (gaugeFix U)) (gaugeFix U) = gaugeFix U
+  rw [hg]
+  funext l
+  simp only [WilsonDyadicGeometry.gaugeAct, Pi.one_apply, one_mul, inv_one, mul_one]
+
+@[simp] theorem parity_doubleSite (y : Site 4 n) : parity (doubleSite y) = 0 := by
+  funext i
+  apply Fin.ext
+  simp [parity, doubleSite, val_doubleCoordinate]
+
+theorem isTree_first (l : Link 4 n) : IsTree (blockEdge l 0) := by
+  rw [blockEdge_zero]
+  simp [IsTree]
+
+theorem not_isTree_second (l : Link 4 n) : ¬IsTree (blockEdge l 1) := by
+  intro h
+  have hv := congrArg Fin.val h.1
+  change ((blockEdge l 1).1 l.2).val % 2 = 0 at hv
+  rw [val_blockEdge_direction] at hv
+  norm_num at hv
+
+section Continuity
+variable [TopologicalSpace E] [IsTopologicalGroup E]
+
+@[fun_prop] theorem continuous_coordinateGauge (x : Site 4 (doubleIndex n)) :
+    Continuous (fun U : Link 4 (doubleIndex n) → E => coordinateGauge U x) := by
+  unfold coordinateGauge pathFactor
+  split_ifs <;> fun_prop
+
+@[fun_prop] theorem continuous_gaugeFix :
+    Continuous (gaugeFix : (Link 4 (doubleIndex n) → E) → Link 4 (doubleIndex n) → E) := by
+  apply continuous_pi
+  intro l
+  exact ((continuous_coordinateGauge l.1).mul (continuous_apply l)).mul
+    (continuous_coordinateGauge (l.1 + step l.2)).inv
+
+end Continuity
+
+open scoped Matrix.Norms.Elementwise in
+/-- The nonlinear coordinate gauge differentiates to the already proved
+additive coordinate-path potential. -/
+theorem hasDerivAt_coordinateGauge (U : ℝ → Link 4 (doubleIndex n) → SU2)
+    (A : Link 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hzero : ∀ l, U 0 l = 1)
+    (hderiv : ∀ l, HasDerivAt (fun t => (U t l).val) (A l) 0)
+    (x : Site 4 (doubleIndex n)) :
+    HasDerivAt (fun t => (coordinateGauge (U t) x).val) (gaugePotential A x) 0 := by
+  have hd (μ : Fin 4) : HasDerivAt (fun t => (pathFactor (U t) x μ).val)
+      (if parity x μ = 1 then A (pathSite x μ, μ) else 0) 0 := by
+    unfold pathFactor
+    split_ifs
+    · exact hderiv _
+    · exact hasDerivAt_const_matrix 1 0
+  have hz (μ : Fin 4) : (pathFactor (U 0) x μ).val = 1 := by
+    simp [pathFactor, hzero]
+  have h := hasDerivAt_matrix_mul
+    (hasDerivAt_matrix_mul (hasDerivAt_matrix_mul (hd 0) (hd 1)) (hd 2)) (hd 3)
+  simp only [hz, mul_one, one_mul] at h
+  simpa only [coordinateGauge, Submonoid.coe_mul, gaugePotential, Fin.sum_univ_four] using h
+
+open scoped Matrix.Norms.Elementwise in
+theorem hasDerivAt_gaugeFix (U : ℝ → Link 4 (doubleIndex n) → SU2)
+    (A : Link 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hzero : ∀ l, U 0 l = 1)
+    (hderiv : ∀ l, HasDerivAt (fun t => (U t l).val) (A l) 0)
+    (l : Link 4 (doubleIndex n)) :
+    HasDerivAt (fun t => (gaugeFix (U t) l).val)
+      (A l - gradient (gaugePotential A) l) 0 := by
+  exact hasDerivAt_gaugeAct_identity U (fun t => coordinateGauge (U t)) A (gaugePotential A)
+    hzero (fun x => by simp [coordinateGauge, pathFactor, hzero]) hderiv
+    (hasDerivAt_coordinateGauge U A hzero hderiv) l
+
+theorem faceSlot_injective_base (b : WilsonMaxwellBlock.Cell.Corner) (μ ν : Fin 4) (j : Fin 2)
+    (y z : Site 4 n) (p : Plaquette 4 (doubleIndex n))
+    (hy : faceSlot y b μ ν j = some p) (hz : faceSlot z b μ ν j = some p) : y = z := by
+  unfold faceSlot at hy hz
+  split_ifs at hy hz <;> simp only [Option.some.injEq, reduceCtorEq] at hy hz
+  all_goals exact embed_injective _ (congrArg Prod.fst (hy.trans hz.symm))
+
+theorem exists_faceSlot_of_mem (l : Link 4 (doubleIndex n)) (p : Plaquette 4 (doubleIndex n))
+    (hp : p ∈ linkNeighborhood l) :
+    ∃ i : Fin 4 × Fin 2, faceSlot (lowerSite l.1) (parity l.1) l.2 i.1 i.2 = some p := by
+  obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hp
+  exact ⟨i, by simpa using hi⟩
+
+/-- A plaquette enters at most 512 of the controlled link neighborhoods,
+independently of the volume. -/
+theorem neighborhood_incidence_le (p : Plaquette 4 (doubleIndex n)) :
+    Fintype.card {l : Link 4 (doubleIndex n) // p ∈ linkNeighborhood l} ≤ 512 := by
+  let X := {l : Link 4 (doubleIndex n) // p ∈ linkNeighborhood l}
+  let slot (l : X) : Fin 4 × Fin 2 := Classical.choose (exists_faceSlot_of_mem l.val p l.property)
+  have hs (l : X) : faceSlot (lowerSite l.val.1) (parity l.val.1) l.val.2
+      (slot l).1 (slot l).2 = some p := Classical.choose_spec (exists_faceSlot_of_mem l.val p l.property)
+  let f (l : X) : WilsonMaxwellBlock.Cell.Corner × Fin 4 × (Fin 4 × Fin 2) :=
+    (parity l.val.1, l.val.2, slot l)
+  have hf : Function.Injective f := by
+    intro a b h
+    have hp : parity a.val.1 = parity b.val.1 := congrArg Prod.fst h
+    have hd : a.val.2 = b.val.2 := congrArg (fun v => v.2.1) h
+    have hi : slot a = slot b := congrArg (fun v => v.2.2) h
+    have hz : faceSlot (lowerSite b.val.1) (parity a.val.1) a.val.2
+        (slot a).1 (slot a).2 = some p := by rw [hp, hd, hi]; exact hs b
+    have hb := faceSlot_injective_base (parity a.val.1) a.val.2 (slot a).1 (slot a).2
+      (lowerSite a.val.1) (lowerSite b.val.1) p (hs a) hz
+    apply Subtype.ext
+    apply Prod.ext
+    · calc
+        a.val.1 = embed (lowerSite a.val.1) (WilsonMaxwellBlock.Cell.corner (parity a.val.1)) :=
+          (embed_lowerSite_parity _).symm
+        _ = embed (lowerSite b.val.1) (WilsonMaxwellBlock.Cell.corner (parity b.val.1)) := by rw [hb, hp]
+        _ = b.val.1 := embed_lowerSite_parity _
+    · exact hd
+  simpa [X, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using
+    Fintype.card_le_of_injective f hf
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge

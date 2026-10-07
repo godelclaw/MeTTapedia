@@ -122,7 +122,7 @@ def pathOrigin (v : BlockVertex) (μ : Fin 4) : BlockVertex :=
     if 3 < μ then v 3 else if v 3 = 2 then 2 else 0]
 
 /-- Integrate the coordinate path from the even corner to v. -/
-def potential (F : Field) (v : BlockVertex) : ℝ :=
+def potential {V : Type*} [AddCommMonoid V] (F : BlockVertex → Fin 4 → V) (v : BlockVertex) : V :=
   ∑ μ : Fin 4, if v μ = 1 then F (pathOrigin v μ) μ else 0
 
 def block (F : Field) (μ : Fin 4) : ℝ := F zero μ + F (next zero μ) μ
@@ -245,46 +245,44 @@ theorem embed_next (y : Site 4 n) (v : BlockVertex) (μ : Fin 4) (h : (v μ).val
     ring
   · simp [hi, Ne.symm hi]
 
-/-- Coordinate-path gauge potential, based at the even corner of each cell. -/
-def gaugePotential (A : Link 4 (doubleIndex n) → ℝ) (x : Site 4 (doubleIndex n)) : ℝ :=
-  ∑ μ : Fin 4, if parity x μ = 1 then
-    A ((fun i => x i - (parity x i).val +
-      if i < μ then ((parity x i).val : ZMod (doubleIndex n + 3)) else 0), μ) else 0
+/-- Origin of the direction-μ edge along the ordered path from the even anchor.
+The same path is used by additive and group-valued gauge fixing. -/
+def pathSite (x : Site 4 (doubleIndex n)) (μ : Fin 4) : Site 4 (doubleIndex n) :=
+  fun i => x i - (parity x i).val +
+    if i < μ then ((parity x i).val : ZMod (doubleIndex n + 3)) else 0
 
-/-- The global gauge agrees on cell faces with the local coordinate path. -/
-theorem gaugePotential_embed (A : Link 4 (doubleIndex n) → ℝ)
-    (y : Site 4 n) (v : BlockVertex) :
-    gaugePotential A (embed y v) = Cell.potential (fun w μ => A (embed y w, μ)) v := by
-  unfold gaugePotential Cell.potential
-  apply Finset.sum_congr rfl
-  intro μ _
+theorem parity_embed_eq_one (y : Site 4 n) (v : BlockVertex) (μ : Fin 4) :
+    parity (embed y v) μ = 1 ↔ v μ = 1 := by
+  have hv := (v μ).isLt
+  rw [Fin.ext_iff, Fin.ext_iff, parity_embed]
+  norm_num
+  omega
+
+theorem pathSite_embed (y : Site 4 n) (v : BlockVertex) (μ : Fin 4) :
+    pathSite (embed y v) μ = embed y (Cell.pathOrigin v μ) := by
+  funext i
   have hbit (i : Fin 4) : parity (embed y v) i =
       ⟨(v i).val % 2, Nat.mod_lt _ (by decide)⟩ := Fin.ext (parity_embed y v i)
-  have hone : parity (embed y v) μ = 1 ↔ v μ = 1 := by
-    rw [hbit]
-    have hv := (v μ).isLt
-    rw [Fin.ext_iff, Fin.ext_iff]
-    norm_num
-    omega
-  simp only [hone]
-  split_ifs with h
-  · congr 1
-    apply Prod.ext
-    · change (fun i => embed y v i - (parity (embed y v) i).val +
-        if i < μ then ((parity (embed y v) i).val : ZMod (doubleIndex n + 3)) else 0) =
-        embed y (Cell.pathOrigin v μ)
-      funext i
-      rw [hbit]
-      simp only [embed, Cell.pathOrigin_apply]
-      by_cases hi : i < μ
-      · simp [hi]
-      · simp only [hi, ↓reduceIte, add_zero]
-        generalize v i = a
-        fin_cases a <;> norm_num [Fin.ext_iff]
-    · rfl
-  · rfl
+  simp only [pathSite, hbit, embed, Cell.pathOrigin_apply]
+  by_cases hi : i < μ
+  · simp [hi]
+  · simp only [hi, ↓reduceIte, add_zero]
+    generalize v i = a
+    fin_cases a <;> norm_num [Fin.ext_iff]
 
-@[simp] theorem gaugePotential_doubleSite (A : Link 4 (doubleIndex n) → ℝ) (y : Site 4 n) :
+/-- Coordinate-path gauge potential, based at the even corner of each cell. -/
+def gaugePotential {V : Type*} [AddCommMonoid V]
+    (A : Link 4 (doubleIndex n) → V) (x : Site 4 (doubleIndex n)) : V :=
+  ∑ μ : Fin 4, if parity x μ = 1 then A (pathSite x μ, μ) else 0
+
+/-- The global gauge agrees on cell faces with the local coordinate path. -/
+theorem gaugePotential_embed {V : Type*} [AddCommMonoid V] (A : Link 4 (doubleIndex n) → V)
+    (y : Site 4 n) (v : BlockVertex) :
+    gaugePotential A (embed y v) = Cell.potential (fun w μ => A (embed y w, μ)) v := by
+  simp only [gaugePotential, Cell.potential, parity_embed_eq_one, pathSite_embed]
+
+@[simp] theorem gaugePotential_doubleSite {V : Type*} [AddCommMonoid V]
+    (A : Link 4 (doubleIndex n) → V) (y : Site 4 n) :
     gaugePotential A (doubleSite y) = 0 := by
   have he : embed y Cell.zero = doubleSite y := by ext i; fin_cases i <;> simp [embed, Cell.zero, doubleSite]
   rw [← he, gaugePotential_embed]
