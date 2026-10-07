@@ -2944,3 +2944,53 @@ The cap consumer retains its three initial boundary forms. Useful full
 repair for arbitrary exterior inputs, preservation of the induction class,
 and independently supplied occurrences remain open. No coverage entry,
 original certificate dependency or complete-assembly check is removed.
+
+## A high-port obstruction and a sequential repair
+
+The earlier eight strip fixtures have degree six at boundary port eight.
+The existing `StripDiamondAlternative.surviving_degree` excludes that case
+in a minimal counterexample. The new `StripHighPortExample` changes three
+exterior edges, retaining the complete source stars and facial reading,
+and gives that port degree seven. Corners one and four remain relatively
+degree-three. Port eight is not freely preparable.
+
+`StripQueryObstruction.no_static_repair` proves that one specified proper
+input cannot be repaired by any one-pair union, or by two complementary
+unions selected in the same prepared input. Arbitrary compatible changes
+of the two corners before and after are included. `ChainReadback` gives
+the common swap decision along each connected active chain; at most six
+root choices and the interpreted source joins suffice for the negative check.
+
+The revised literal history switches an actual zero/one component,
+rereads and switches a new zero/two component, then recolours corner four.
+The second support was not an original component; a stale application
+makes edge three--two monochromatic. The endpoint reconstructs every
+vertex through the common-boundary gluing theorem.
+
+```sh
+cd lean/fourcolor-classical
+lake build MettapediaFourColor.StripQueryObstructionAudit
+```
+
+The [proof receipt](../near-linear/high-port-obstruction-measurements.json)
+records the fourteen-root audit, which excludes complete Four Colour endpoints and large
+repair tables. The five new Lean modules contain 38,664 bytes. The finite
+root-choice module takes about sixty frontend seconds with dependencies
+built; later consumers use its checked theorem. This is verification cost,
+not a whole-proof saving. Graph, colouring and component observations
+remain explicit; no repair strategy table is added.
+
+The independent `audit_high_port_selector.py` verifies the pinned source,
+legal flips, exact induced exterior and short-cycle census. Among 49,354
+normalized exterior colourings there are 27,982 corner-preparation classes.
+One-round repair misses 2,521; a static complementary batch misses 939.
+All inputs admit the tested sequential revision, which rereads components
+and permits corner preparation between rounds. Literal histories and whole
+endpoints for representative failures are independently checked.
+
+This fixture is not a minimal counterexample or a flat-neighbourhood
+classification. The obstruction excludes the stated policies over these
+weaker geometric guards; stronger independently supplied guards may admit
+other arguments or alternative reductions. Uniform useful selection,
+induction-class preservation and scoped occurrence supply remain open.
+Coverage and original certificate counts remain 633 and 629.

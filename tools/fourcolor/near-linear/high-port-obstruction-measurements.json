@@ -1,0 +1,205 @@
+{
+  "classification": "Kernel-checked scoped obstruction and adaptive reconstruction; uniform family repair and independent supply remain open",
+  "source": "Pinned D0099 source and exterior reconstructed from StripSixPhaseExample; pins and legal flips in high-port-selector-measurements.json",
+  "kernel_geometry": {
+    "vertices": 39,
+    "darts": 222,
+    "triangular": true,
+    "connected": true,
+    "spherical_balance": true,
+    "minimum_degree": 5,
+    "ambient_boundary_port_8_degree": 7,
+    "relative_degree_three_corners": [
+      1,
+      4
+    ],
+    "complete_source_stars": true,
+    "source_faces_and_cyclic_turns": true
+  },
+  "candidate_refuted": {
+    "assertion": "Every input on this exact occurrence can be repaired by preparing corners 1 and 4, one component-union transposition or static complementary-pair batch, then preparing those corners again.",
+    "theorem": "FourColor.StripQueryObstruction.no_static_repair",
+    "scope": "One literal proper exterior input on the certified sphere. Any proper prepared input P agreeing away from corners 1 and 4; any proper D pointwise equal to P or to one of nine admitted involutions applied to P; any proper endpoint E agreeing with D away from those corners. No whole-source colouring agrees with E at all eleven ports.",
+    "schemes": "Six individual colour-pair transpositions and three complementary-pair involutions, all interpreted in the prepared input.",
+    "does_not_refute": [
+      "A theorem under stronger independently supplied minimality or flatness guards",
+      "Existence of a more favourable input supplied by induction",
+      "Sequential repairs interpreting each component in its current colouring",
+      "Ben Goertzel and Fable\u2019s whole compositional programme"
+    ]
+  },
+  "tested_revision": {
+    "kernel_theorem": "FourColor.StripQueryObstruction.adaptive_repair",
+    "physical_history": "Three actual component switches in the exterior, followed by generic whole-map boundary gluing.",
+    "switch_supports": [
+      [
+        0,
+        1,
+        2,
+        14,
+        20,
+        29
+      ],
+      [
+        3,
+        22,
+        29
+      ],
+      [
+        4
+      ]
+    ],
+    "colour_pairs": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        1,
+        2
+      ]
+    ],
+    "readback": "The second support is a closed component only after the first switch. Using it in the initial colouring makes an edge monochromatic.",
+    "initial_component_support_vertices": 14,
+    "updated_component_support_vertices": 3,
+    "reconstruction": "All 39 ambient vertices coloured properly, agreeing with the repaired exterior on all 31 exterior vertices; no caller-supplied interior colouring or complete Four Colour theorem.",
+    "component_size_evidence": "Independent component census for this literal input. Closure of the updated component and failure of the stale support are kernel checked."
+  },
+  "program_evidence": {
+    "record": "high-port-selector-measurements.json",
+    "normalised_exterior_colourings": 49354,
+    "preparation_classes": 27982,
+    "direct_extension_classes": 8714,
+    "additional_one_query_classes": 16747,
+    "one_query_failures": 2521,
+    "static_complementary_batch_failures": 939,
+    "revised_single_then_fresh_union_repaired": 2521,
+    "revised_unresolved": 0,
+    "seconds": 5.107033419189975,
+    "not_kernel_checked": "The exhaustive input census, universal two-round result on this fixture and short-cycle census are independent program checks."
+  },
+  "finite_kernel_obligations_retained": {
+    "observed_exterior_vertices": [
+      0,
+      2,
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      15,
+      24
+    ],
+    "component_root_bits_by_scheme": [
+      4,
+      1,
+      3,
+      3,
+      2,
+      1,
+      5,
+      3,
+      6
+    ],
+    "initial_corner_preparations": 2,
+    "source_decision": "Existing exact sixteen-entry joint joins, interpreted by actual source-colouring reconstruction.",
+    "checks": "Literal rotation data, source-star and facial correspondences, chain saturation, three physical endpoints, root-chain observations, proper corner palettes and nine finite source-rejection checks.",
+    "new_strategy_table_bytes": 0
+  },
+  "audit": {
+    "roots": [
+      "SimpleGraph.Coloring.read_on_active_chain",
+      "FourColor.StripHighPortExample.planar",
+      "FourColor.StripHighPortExample.port_seven",
+      "FourColor.StripHighPortExample.source_covers",
+      "FourColor.StripHighPortExample.source_faces",
+      "FourColor.StripHighPortExample.not_original_component",
+      "FourColor.StripHighPortExample.stale_invalid",
+      "FourColor.StripHighPortExample.repair",
+      "FourColor.StripHighPortExample.reconstructed",
+      "FourColor.StripQueryObstruction.readback",
+      "FourColor.StripQueryObstruction.compact_readback",
+      "FourColor.StripQueryObstruction.preparation_options",
+      "FourColor.StripQueryObstruction.no_static_repair",
+      "FourColor.StripQueryObstruction.adaptive_repair"
+    ],
+    "root_count": 14,
+    "declarations": 11778,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excludes": [
+      "complete Four Colour theorem",
+      "WheelRepairData",
+      "ExceptionalRepairData",
+      "ResidualSeedRepairData",
+      "DiamondProfileData",
+      "StripSixJointRepair"
+    ]
+  },
+  "files": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/Kempe/ChainReadback.lean",
+      "bytes": 2542,
+      "sha256": "282c382ce5f4af497d1d9c2ecad3c2a701ff60be8a5847b4f21fce5468886837",
+      "olean_bytes": 93104
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/StripHighPortExample.lean",
+      "bytes": 13211,
+      "sha256": "deeef60beff868e270b4db6dacc8d43f03d5925a56fc019ff50a87290464c1eb",
+      "olean_bytes": 1539592
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/StripQueryChoices.lean",
+      "bytes": 14605,
+      "sha256": "f47773c274f2e3af66710c382e0af062fc32eada21a1758c3ee465ed9c3b46f5",
+      "olean_bytes": 1616992
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/StripQueryObstruction.lean",
+      "bytes": 4836,
+      "sha256": "e8e301e157b54c1d255ab2923deaf210444cfecc4545afdbd0c53e08bde79a4d",
+      "olean_bytes": 102760
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/StripQueryObstructionAudit.lean",
+      "bytes": 3470,
+      "sha256": "eaca654eaa86680b6b63320406569feaced0aef3f8bfee1fcbc509869a07a74e",
+      "olean_bytes": 3704
+    }
+  ],
+  "cost": {
+    "new_lean_source_bytes": 38664,
+    "new_olean_bytes": 3356152,
+    "observed_frontend_seconds": {
+      "StripQueryChoices": 60,
+      "StripQueryObstruction": 2.9,
+      "StripQueryObstructionAudit": 3.9
+    },
+    "timing_scope": "Rounded Lake frontend labels from an incremental build with dependencies prepared. Finite choice verification is retained proof cost; subsequent theorem applications reuse the checked result. These are not colouring-algorithm runtimes or whole-proof savings.",
+    "whole_proof_kernel_seconds_saved": 0
+  },
+  "validation": [
+    "lake build MettapediaFourColor.StripQueryObstructionAudit in lean/fourcolor-classical",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint in lean/mettapedia",
+    "python3 tools/fourcolor/near-linear/audit_high_port_selector.py --output tools/fourcolor/near-linear/high-port-selector-measurements.json"
+  ],
+  "compression": {
+    "credited": false,
+    "coverage_entries_retained": 633,
+    "original_configuration_certificate_dependencies_retained": 629,
+    "discharging_rule_labels_retained": 32,
+    "discharging_computations_replaced": 336,
+    "catalogue_entries_removed_by_this_result": 0
+  },
+  "remaining": "Derive a useful adaptive joint choice uniformly in an independently justified geometric domain. Prove the actual smaller replacement preserves the induction class and strictly descends. Supply every occurrence and guard in a named coverage branch. No uniform round bound, flatness, minimality or occurrence supply is inferred from this fixture."
+}

@@ -101,6 +101,24 @@ laws and their scope are recorded in the
   uses this law in the existing geometric cap repair; the eleven-root audit
   passes. Useful arbitrary-input hole restoration, replacement-class
   preservation and independent occurrence supply remain open.
+- The earlier eight fixtures all have degree six at boundary port eight,
+  where the existing diamond alternative applies in a minimal counterexample.
+  A [new degree-seven fixture](../../../lean/fourcolor-classical/MettapediaFourColor/StripHighPortExample.lean)
+  retains the exact source stars and facial reading. Lean proves that one
+  input defeats every one-pair component union and every static complementary
+  pair batch, even with preparation of the two degree-three corners before
+  and after. The [obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/StripQueryObstruction.lean)
+  uses connected-chain root choices and the interpreted source relations.
+  Two sequential component switches, followed by a corner switch, reconstruct
+  the whole sphere. The second support is not an original component; applying
+  it before the first switch makes a literal edge monochromatic.
+  The [bounded replay](../../../tools/fourcolor/near-linear/high-port-selector-measurements.json)
+  repairs all 49,354 normalized exterior colourings with a sequential revision.
+  One-round repair misses 2,521 preparation classes; a static complementary
+  batch still misses 939. The [proof receipt](../../../tools/fourcolor/near-linear/high-port-obstruction-measurements.json)
+  records the fourteen-root audit and retained verification costs. These results
+  determine a tested change of repair policy, not a uniform two-round bound,
+  flatness classification, independent supply theorem or catalogue saving.
 
 ## Detailed development
 
