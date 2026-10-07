@@ -1,6 +1,7 @@
 import Mettapedia.QuantumTheory.YangMills.CompactTransferGap
 import Mettapedia.GSLT.Core.Ultrainfinite
 import Mathlib.MeasureTheory.Group.Prod
+import Mathlib.Probability.Moments.Covariance
 
 /-!
 # Exact weighted block elimination
@@ -508,6 +509,42 @@ theorem abs_fourthCumulant_le_pair_cut (W F G H K : C(X, ℝ)) (hW : ∀ x, 0 < 
   apply (ht _ _ _).trans
   nlinarith [hpair _ _ hFH (hb G K hG hK), hpair _ _ hFK (hb G H hG hH),
     mul_nonneg (pow_nonneg hB 4) hC]
+
+/-- The probability law represented by the existing normalized weighted expectation. -/
+def normalizedLaw (W : C(X, ℝ)) : Measure X :=
+  μ.withDensity (fun x => ENNReal.ofReal (W x / ∫ y, W y ∂μ))
+
+theorem isProbabilityMeasure_normalizedLaw (W : C(X, ℝ)) (hW : ∀ x, 0 < W x) :
+    IsProbabilityMeasure (normalizedLaw μ W) := by
+  constructor
+  rw [normalizedLaw, withDensity_apply _ MeasurableSet.univ]
+  simp only [Measure.restrict_univ]
+  rw [← ofReal_integral_eq_lintegral_ofReal
+      ((IntegralKernel.integrable_continuous_fun μ W.continuous).div_const _)
+      (Filter.Eventually.of_forall fun x => div_nonneg (hW x).le (partition_pos μ W hW).le),
+    integral_div, div_self (partition_pos μ W hW).ne', ENNReal.ofReal_one]
+
+theorem integral_normalizedLaw (W : C(X, ℝ)) (hW : ∀ x, 0 < W x) (F : C(X, ℝ)) :
+    (∫ x, F x ∂normalizedLaw μ W) = expectation μ W F := by
+  rw [normalizedLaw, integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+    (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp only [ENNReal.toReal_ofReal (div_nonneg (hW _).le (partition_pos μ W hW).le), smul_eq_mul]
+  simp_rw [div_mul_eq_mul_div]
+  rw [integral_div]
+  rfl
+
+theorem covariance_normalizedLaw (W : C(X, ℝ)) (hW : ∀ x, 0 < W x) (F G : C(X, ℝ)) :
+    ProbabilityTheory.covariance F G (normalizedLaw μ W) = covariance μ W F G := by
+  unfold ProbabilityTheory.covariance
+  rw [integral_normalizedLaw μ W hW F, integral_normalizedLaw μ W hW G]
+  have he : (fun x => (F x - expectation μ W F) * (G x - expectation μ W G)) =
+      fun x => (centered μ W F * centered μ W G) x := by
+    funext x
+    simp [centered]
+  rw [he, integral_normalizedLaw μ W hW]
+  have h := covariance_centered μ W F G hW
+  simpa only [covariance, expectation_centered μ W _ hW, zero_mul, sub_zero] using h
+
 
 end Weighted
 

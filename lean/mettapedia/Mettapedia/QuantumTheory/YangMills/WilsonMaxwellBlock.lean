@@ -1,3 +1,4 @@
+import Mettapedia.ProbabilityTheory.Moments.Gaussian
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonBlockIntegration
 import Mathlib.Algebra.Order.Chebyshev
@@ -7,6 +8,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Probability.Distributions.Gaussian.Multivariate
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.Matrix.Normed
 
 /-!
 # Maxwell fluctuations inside the scale-two Wilson integration fiber
@@ -1288,18 +1290,64 @@ theorem curvatureProjection_eq_remainder (k : ℕ) (p q : Plaquette 4 (doubleInd
   rw [hz] at hh
   linarith
 
+def inverseTest (n : ℕ) (q : Plaquette 4 (doubleIndex n)) : physicalSubspace n :=
+  ∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i) • eigenbasis n i
+
+theorem physicalCurl_inverseTest (q : Plaquette 4 (doubleIndex n)) :
+    physicalCurl n (inverseTest n q) = curvatureProjection n q := by
+  simp only [inverseTest, curvatureProjection, map_sum, map_smul, modeCurl]
+
+theorem precision_inverseTest (q : Plaquette 4 (doubleIndex n)) :
+    precision n (inverseTest n q) = curvatureVector n q := by
+  rw [inverseTest, map_sum]
+  conv_rhs => rw [← (eigenbasis n).sum_repr (curvatureVector n q)]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [map_smul, show precision n (eigenbasis n i) = eigenvalue n i • eigenbasis n i from
+    (precision_symmetric n).apply_eigenvectorBasis rfl i, smul_smul,
+    div_mul_cancel₀ _ (ne_of_gt (eigenvalue_pos n i))]
+
+theorem projection_complement_orthogonal (q : Plaquette 4 (doubleIndex n)) :
+    inner ℝ (curvatureProjection n q) (EuclideanSpace.basisFun _ ℝ q-curvatureProjection n q) = 0 := by
+  have hz : (physicalCurl n).adjoint
+      (EuclideanSpace.basisFun _ ℝ q-curvatureProjection n q) = 0 := by
+    rw [map_sub, ← physicalCurl_inverseTest q]
+    change curvatureVector n q - precision n (inverseTest n q) = 0
+    rw [precision_inverseTest, sub_self]
+  rw [← physicalCurl_inverseTest q, ← ContinuousLinearMap.adjoint_inner_right,
+    physicalCurl_inverseTest q, hz, inner_zero_right]
+
+theorem projection_diagonal_eq_norm_sq (q : Plaquette 4 (doubleIndex n)) :
+    curvatureProjection n q q = ‖curvatureProjection n q‖^2 := by
+  have h := projection_complement_orthogonal q
+  rw [inner_sub_right, real_inner_self_eq_norm_sq, real_inner_comm,
+    EuclideanSpace.basisFun_inner] at h
+  linarith
+
+theorem norm_projection_sq_le_one (q : Plaquette 4 (doubleIndex n)) :
+    ‖curvatureProjection n q‖^2 ≤ 1 := by
+  have h := sq_nonneg ‖EuclideanSpace.basisFun _ ℝ q-curvatureProjection n q‖
+  rw [norm_sub_sq_real, (EuclideanSpace.basisFun _ ℝ).norm_eq_one,
+    EuclideanSpace.basisFun_inner, projection_diagonal_eq_norm_sq] at h
+  nlinarith
+
 theorem sum_mode_squares_le (p : Plaquette 4 (doubleIndex n)) :
-    ∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i ≤ 65536 := by
-  have h := curvature_variance_le (n := n) (β := 1) (by norm_num) p
-  rw [← ProbabilityTheory.covariance_self (by
-    simpa only [curvatureVector_inner] using
-      (show AEMeasurable (fun A => inner ℝ (curvatureVector n p) A) (law n 1) by fun_prop)),
-    curvature_covariance_eq (by norm_num)] at h
-  simpa [pow_two] using h
+    ∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i ≤ 1 := by
+  have h := norm_projection_sq_le_one p
+  rw [← projection_diagonal_eq_norm_sq, curvatureProjection_apply] at h
+  simpa only [pow_two] using h
+
+theorem projection_symmetric (p q : Plaquette 4 (doubleIndex n)) :
+    curvatureProjection n q p = curvatureProjection n p q := by
+  simp only [curvatureProjection_apply]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
 
 theorem sum_abs_mode_weights_le (p q : Plaquette 4 (doubleIndex n)) :
     ∑ i : Mode n, |(eigenbasis n).repr (curvatureVector n p) i *
-      (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| ≤ 65536 := by
+      (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| ≤ 1 := by
   have hterm (i : Mode n) :
       |(eigenbasis n).repr (curvatureVector n p) i *
         (eigenbasis n).repr (curvatureVector n q) i / eigenvalue n i| ≤
@@ -1322,16 +1370,16 @@ theorem sum_abs_mode_weights_le (p q : Plaquette 4 (doubleIndex n)) :
     _ = ((∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n p) i)^2 / eigenvalue n i) +
         (∑ i : Mode n, ((eigenbasis n).repr (curvatureVector n q) i)^2 / eigenvalue n i))/2 := by
       rw [← Finset.sum_div, Finset.sum_add_distrib]
-    _ ≤ 65536 := by linarith [sum_mode_squares_le p, sum_mode_squares_le q]
+    _ ≤ 1 := by linarith [sum_mode_squares_le p, sum_mode_squares_le q]
 
 theorem abs_projection_le (p q : Plaquette 4 (doubleIndex n)) :
-    |curvatureProjection n q p| ≤ 65536 := by
+    |curvatureProjection n q p| ≤ 1 := by
   rw [curvatureProjection_apply]
   exact (Finset.abs_sum_le_sum_abs _ _).trans (sum_abs_mode_weights_le p q)
 
 theorem abs_remainder_le (k : ℕ) (p q : Plaquette 4 (doubleIndex n)) :
     |(stepOperator n ^ k) (curvatureProjection n q) p| ≤
-      65536 * (1-(1/1048576:ℝ))^k := by
+      1 * (1-(1/1048576:ℝ))^k := by
   rw [stepOperator_pow_projection_apply]
   calc
     _ ≤ ∑ i : Mode n, |(eigenbasis n).repr (curvatureVector n p) i *
@@ -1352,7 +1400,7 @@ theorem abs_remainder_le (k : ℕ) (p q : Plaquette 4 (doubleIndex n)) :
 def decayRate : ℝ := 1/6291456
 
 /-- A volume-independent envelope for one scalar curvature component. -/
-def decayConstant : ℝ := 65536 * Real.exp 1
+def decayConstant : ℝ := Real.exp 1
 
 theorem decayRate_pos : 0 < decayRate := by norm_num [decayRate]
 theorem decayConstant_pos : 0 < decayConstant := by unfold decayConstant; positivity
@@ -1382,12 +1430,13 @@ theorem abs_curvatureProjection_decay (p q : Plaquette 4 (doubleIndex n)) :
     have hdist : 3*(k:ℝ) < separation p q := by linarith
     rw [curvatureProjection_eq_remainder k p q hdist]
     calc
-      _ ≤ 65536 * (1-(1/1048576:ℝ))^k := abs_remainder_le k p q
-      _ ≤ 65536 * Real.exp (-(1/1048576:ℝ)*(k:ℝ)) :=
+      _ ≤ 1 * (1-(1/1048576:ℝ))^k := abs_remainder_le k p q
+      _ ≤ 1 * Real.exp (-(1/1048576:ℝ)*(k:ℝ)) :=
         mul_le_mul_of_nonneg_left (ratio_pow_le_exp k) (by norm_num)
       _ ≤ decayConstant * Real.exp (-decayRate * separation p q) := by
-        rw [decayConstant, mul_assoc, ← Real.exp_add]
-        apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by norm_num)
+        rw [decayConstant, ← Real.exp_add]
+        simp only [one_mul]
+        apply Real.exp_le_exp.mpr
         unfold decayRate
         linarith
 
@@ -1490,5 +1539,302 @@ theorem exists_curvatureVector_ne_zero (n : ℕ) :
   exact hA (norm_eq_zero.mp hn)
 
 end Spatial
+
+
+/-! ## Physically normalized quadratic Wilson energy -/
+
+namespace Gaussian
+open MeasureTheory ProbabilityTheory
+
+@[simp] theorem integral_id_law (n : ℕ) (β : ℝ) :
+    (∫ A : physicalSubspace n, A ∂law n β) = 0 := by
+  change (∫ A : physicalSubspace n, A ∂(multivariateGaussian 0 (covarianceMatrix n β)).map
+    ((eigenbasis n).repr.symm : EuclideanSpace ℝ (Mode n) →L[ℝ] physicalSubspace n)) = 0
+  rw [ContinuousLinearMap.integral_id_map IsGaussian.integrable_id, integral_id_multivariateGaussian, map_zero]
+
+def curvatureTest (n : ℕ) (p : Plaquette 4 (doubleIndex n)) : physicalSubspace n →L[ℝ] ℝ :=
+  innerSL ℝ (curvatureVector n p)
+
+@[simp] theorem curvatureTest_apply (p : Plaquette 4 (doubleIndex n)) (A : physicalSubspace n) :
+    curvatureTest n p A = curl (A : LinkSpace n) p := curvatureVector_inner p A
+
+@[simp] theorem integral_curvatureTest (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ A, curvatureTest n p A ∂law n β) = 0 := by
+  rw [IsGaussian.integral_dual, integral_id_law, map_zero]
+
+/-- Three independent Lie-algebra colors with the actual normalized physical law. -/
+def colorLaw (n : ℕ) (β : ℝ) : Measure (Fin 3 → physicalSubspace n) :=
+  Measure.pi fun _ : Fin 3 => law n β
+
+instance (n : ℕ) (β : ℝ) : IsProbabilityMeasure (colorLaw n β) := by
+  unfold colorLaw
+  infer_instance
+
+def squareEnergy (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (A : Fin 3 → physicalSubspace n) : ℝ := ∑ i : Fin 3, (curvatureTest n p (A i))^2
+
+/-- The centered beta-normalized leading term of the genuine Wilson potential. -/
+def energyMark (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n))
+    (A : Fin 3 → physicalSubspace n) : ℝ :=
+  (β/2) * (squareEnergy n p A - ∫ B, squareEnergy n p B ∂colorLaw n β)
+
+theorem memLp_squareEnergy (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    MemLp (squareEnergy n p) 2 (colorLaw n β) := by
+  apply memLp_finsetSum
+  intro i _
+  exact (ProbabilityTheory.GaussianMoments.memLp_sq_dual (curvatureTest n p)).comp_measurePreserving
+    (measurePreserving_eval (fun _ : Fin 3 => law n β) i)
+
+theorem energyMark_covariance_eq {β : ℝ} (hβ : 0 < β) (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (energyMark n β p) (energyMark n β q) (colorLaw n β) =
+      (3/2:ℝ) * (Spatial.curvatureProjection n q p)^2 := by
+  unfold energyMark
+  rw [covariance_const_mul_left, covariance_const_mul_right,
+    covariance_sub_const_left ((memLp_squareEnergy β p).integrable (by norm_num)),
+    covariance_sub_const_right ((memLp_squareEnergy β q).integrable (by norm_num))]
+  have hc := ProbabilityTheory.GaussianMoments.covariance_sum_sq_pi (ι := Fin 3)
+    (curvatureTest n p) (curvatureTest n q) (integral_curvatureTest β p) (integral_curvatureTest β q)
+  change covariance (squareEnergy n p) (squareEnergy n q) (colorLaw n β) = _ at hc
+  rw [hc]
+  simp only [Fintype.card_fin, Nat.cast_ofNat]
+  have hk : covariance (curvatureTest n p) (curvatureTest n q) (law n β) =
+      Spatial.curvatureProjection n q p / β := by
+    simpa only [← curvatureTest_apply] using Spatial.curvature_covariance_eq_projection hβ p q
+  rw [hk]
+  field_simp [ne_of_gt hβ]
+
+/-- The normalization removes every beta factor from this quadratic covariance. -/
+theorem energyMark_covariance_independent_beta {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    covariance (energyMark n β p) (energyMark n β q) (colorLaw n β) =
+      covariance (energyMark n γ p) (energyMark n γ q) (colorLaw n γ) := by
+  rw [energyMark_covariance_eq hβ, energyMark_covariance_eq hγ]
+
+
+/-- The universal envelope for physically normalized quadratic Wilson marks. -/
+def energyDecayConstant : ℝ := (3/2:ℝ) * Spatial.decayConstant^2
+
+theorem energyDecayConstant_pos : 0 < energyDecayConstant := by
+  unfold energyDecayConstant
+  exact mul_pos (by norm_num) (sq_pos_of_pos Spatial.decayConstant_pos)
+
+theorem energyMark_covariance_nonneg {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    0 ≤ covariance (energyMark n β p) (energyMark n β q) (colorLaw n β) := by
+  rw [energyMark_covariance_eq hβ]
+  positivity
+
+/-- Spatial decay survives the physical beta normalization, without a beta gain. -/
+theorem energyMark_covariance_decay {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    |covariance (energyMark n β p) (energyMark n β q) (colorLaw n β)| ≤
+      energyDecayConstant * Real.exp (-(2*Spatial.decayRate)*Spatial.separation p q) := by
+  rw [energyMark_covariance_eq hβ, abs_of_nonneg (by positivity)]
+  have hs := pow_le_pow_left₀ (abs_nonneg (Spatial.curvatureProjection n q p))
+    (Spatial.abs_curvatureProjection_decay p q) 2
+  rw [sq_abs] at hs
+  calc
+    _ ≤ (3/2:ℝ) * (Spatial.decayConstant * Real.exp (-Spatial.decayRate*Spatial.separation p q))^2 :=
+      mul_le_mul_of_nonneg_left hs (by norm_num)
+    _ = _ := by
+      rw [mul_pow, ← Real.exp_nat_mul]
+      norm_num only [Nat.cast_ofNat]
+      rw [show (2:ℝ) * (-Spatial.decayRate*Spatial.separation p q) =
+        -(2*Spatial.decayRate)*Spatial.separation p q by ring]
+      unfold energyDecayConstant
+      ring
+
+theorem energyMark_covariance_weighted_sum {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    ∑ q : Plaquette 4 (doubleIndex n), Real.exp (Spatial.decayRate*Spatial.separation p q) *
+      |covariance (energyMark n β p) (energyMark n β q) (colorLaw n β)| ≤
+      16*energyDecayConstant * exponentialVolumeBound 4 Spatial.decayRate := by
+  calc
+    _ ≤ ∑ q : Plaquette 4 (doubleIndex n), energyDecayConstant *
+        Real.exp (-Spatial.decayRate*Spatial.separation p q) := by
+      apply Finset.sum_le_sum
+      intro q _
+      calc
+        _ ≤ Real.exp (Spatial.decayRate*Spatial.separation p q) *
+            (energyDecayConstant*Real.exp (-(2*Spatial.decayRate)*Spatial.separation p q)) :=
+          mul_le_mul_of_nonneg_left (energyMark_covariance_decay hβ p q) (Real.exp_pos _).le
+        _ = _ := by
+          rw [mul_left_comm, ← Real.exp_add]
+          congr 2
+          ring
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      calc
+        _ ≤ energyDecayConstant * (16*exponentialVolumeBound 4 Spatial.decayRate) :=
+          mul_le_mul_of_nonneg_left (Spatial.sum_exp_separation_le Spatial.decayRate_pos p)
+            energyDecayConstant_pos.le
+        _ = _ := by ring
+
+theorem memLp_energyMark (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    MemLp (energyMark n β p) 2 (colorLaw n β) :=
+  ((memLp_squareEnergy β p).sub (memLp_const _)).const_mul (β/2)
+
+/-- The normalized energy covariance is nonzero at every volume and beta>0. -/
+theorem exists_energyMark_variance_pos (n : ℕ) {β : ℝ} (hβ : 0 < β) :
+    ∃ p : Plaquette 4 (doubleIndex n), 0 < variance (energyMark n β p) (colorLaw n β) := by
+  obtain ⟨p, hp⟩ := Spatial.exists_curvatureVector_ne_zero n
+  have hv := variance_pos (β := (1:ℝ)) (by norm_num) hp
+  have hk : 0 < Spatial.curvatureProjection n p p := by
+    rw [← covariance_self (by fun_prop)] at hv
+    simp only [curvatureVector_inner] at hv
+    rw [Spatial.curvature_covariance_eq_projection (by norm_num)] at hv
+    simpa using hv
+  refine ⟨p, ?_⟩
+  rw [← covariance_self (memLp_energyMark β p).aemeasurable, energyMark_covariance_eq hβ]
+  exact mul_pos (by norm_num) (sq_pos_of_pos hk)
+
+
+/-- The unweighted total energy influence is bounded by three halves. -/
+theorem energyMark_covariance_row_sum {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    ∑ q : Plaquette 4 (doubleIndex n),
+      |covariance (energyMark n β p) (energyMark n β q) (colorLaw n β)| ≤ (3/2:ℝ) := by
+  simp_rw [energyMark_covariance_eq hβ,
+    abs_of_nonneg (mul_nonneg (by norm_num : (0:ℝ) ≤ 3/2) (sq_nonneg _))]
+  rw [← Finset.mul_sum]
+  simp_rw [Spatial.projection_symmetric p]
+  rw [← EuclideanSpace.real_norm_sq_eq]
+  have h := Spatial.norm_projection_sq_le_one (n := n) p
+  nlinarith
+
+end Gaussian
+
+namespace LocalRemainder
+open scoped Matrix.Norms.Frobenius
+
+section NormedRing
+variable {R : Type*} [NormedRing R]
+
+/-- Ordered four-factor expansion, preserving every noncommutative product. -/
+theorem ordered_four_remainder (a b c d : R) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+    (ha : ‖a‖ ≤ r) (hb : ‖b‖ ≤ r) (hc : ‖c‖ ≤ r) (hd : ‖d‖ ≤ r) :
+    ‖(1+a)*(1+b)*(1+c)*(1+d)-1-(a+b+c+d)‖ ≤ 11*r^2 := by
+  have hab : ‖a*b‖ ≤ r^2 := (norm_mul_le _ _).trans (by nlinarith [norm_nonneg a, norm_nonneg b])
+  have hfirst : ‖a+b+a*b‖ ≤ 3*r := by
+    have h := norm_add_le (a+b) (a*b)
+    have h' := norm_add_le a b
+    nlinarith [sq_nonneg r]
+  have hsecond : ‖a*b+(a+b+a*b)*c‖ ≤ 4*r^2 := by
+    calc
+      _ ≤ ‖a*b‖ + ‖(a+b+a*b)*c‖ := norm_add_le _ _
+      _ ≤ r^2 + (3*r)*r := add_le_add hab ((norm_mul_le _ _).trans
+        (mul_le_mul hfirst hc (norm_nonneg _) (by positivity)))
+      _ = _ := by ring
+  have hwhole : ‖a+b+c+(a*b+(a+b+a*b)*c)‖ ≤ 7*r := by
+    have h := norm_add_le (a+b+c) (a*b+(a+b+a*b)*c)
+    have h' := norm_add_le (a+b) c
+    have h'' := norm_add_le a b
+    nlinarith
+  have he : (1+a)*(1+b)*(1+c)*(1+d)-1-(a+b+c+d) =
+      (a*b+(a+b+a*b)*c) + (a+b+c+(a*b+(a+b+a*b)*c))*d := by noncomm_ring
+  rw [he]
+  calc
+    _ ≤ ‖a*b+(a+b+a*b)*c‖ + ‖(a+b+c+(a*b+(a+b+a*b)*c))*d‖ := norm_add_le _ _
+    _ ≤ 4*r^2 + (7*r)*r := add_le_add hsecond ((norm_mul_le _ _).trans
+      (mul_le_mul hwhole hd (norm_nonneg _) (by positivity)))
+    _ = _ := by ring
+
+end NormedRing
+
+
+open SU2WilsonBlockPilot StrongCouplingCrossing
+
+/-- The increment in the original matrix realization of SU(2). -/
+def increment (U : SU2) : Matrix (Fin 2) (Fin 2) ℂ := U.val-1
+
+def linearPlaquette (v : Fin 4 → SU2) : Matrix (Fin 2) (Fin 2) ℂ :=
+  increment (v 0)+increment (v 1)-increment (v 2)-increment (v 3)
+
+theorem norm_sq_eq_matrixSquare (A : Matrix (Fin 2) (Fin 2) ℂ) : ‖A‖^2 = matrixSquare A := by
+  rw [Matrix.frobenius_norm_def]
+  simp only [Real.rpow_two, ← Real.sqrt_eq_rpow]
+  rw [Real.sq_sqrt (by positivity)]
+  rfl
+
+theorem increment_star_relation (U : SU2) :
+    star (increment U)+increment U = -(increment U * star (increment U)) := by
+  have hu := Matrix.mem_unitaryGroup_iff.mp (Matrix.specialUnitaryGroup_le_unitaryGroup U.property)
+  change U.val * star U.val = 1 at hu
+  calc
+    _ = U.val*star U.val-1-(increment U * star (increment U)) := by
+      simp only [increment, star_sub, star_one]
+      noncomm_ring
+    _ = _ := by rw [hu]; noncomm_ring
+
+theorem norm_increment_star_correction (U : SU2) {r : ℝ} (hr0 : 0 ≤ r)
+    (hU : ‖increment U‖ ≤ r) : ‖star (increment U)+increment U‖ ≤ r^2 := by
+  rw [increment_star_relation, norm_neg]
+  calc
+    _ ≤ ‖increment U‖ * ‖star (increment U)‖ := norm_mul_le _ _
+    _ ≤ r^2 := by rw [norm_star]; nlinarith [norm_nonneg (increment U)]
+
+/-- Noncommutative plaquette remainder on a local Frobenius ball around identity. -/
+theorem norm_holonomy_sub_linear (v : Fin 4 → SU2) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+    (hv : ∀ i, ‖increment (v i)‖ ≤ r) :
+    ‖(holonomy v).val-1-linearPlaquette v‖ ≤ 13*r^2 := by
+  have h := ordered_four_remainder (increment (v 0)) (increment (v 1))
+    (star (increment (v 2))) (star (increment (v 3))) hr0 hr1
+    (hv 0) (hv 1) (by simpa only [norm_star] using hv 2) (by simpa only [norm_star] using hv 3)
+  have hprod : (1+increment (v 0))*(1+increment (v 1))*(1+star (increment (v 2)))*
+      (1+star (increment (v 3))) = (holonomy v).val := by
+    simp only [increment, star_sub, star_one, holonomy, Submonoid.coe_mul,
+      ← Matrix.star_eq_inv, Matrix.specialUnitaryGroup.coe_star]
+    noncomm_ring
+  rw [hprod] at h
+  have he : (holonomy v).val-1-linearPlaquette v =
+      ((holonomy v).val-1-(increment (v 0)+increment (v 1)+star (increment (v 2))+star (increment (v 3)))) +
+      ((star (increment (v 2))+increment (v 2))+(star (increment (v 3))+increment (v 3))) := by
+    unfold linearPlaquette
+    abel
+  rw [he]
+  have h2 := norm_increment_star_correction (v 2) hr0 (hv 2)
+  have h3 := norm_increment_star_correction (v 3) hr0 (hv 3)
+  have hh := norm_add_le (star (increment (v 2))+increment (v 2)) (star (increment (v 3))+increment (v 3))
+  exact (norm_add_le _ _).trans (by linarith)
+
+theorem norm_linearPlaquette_le (v : Fin 4 → SU2) {r : ℝ} (hv : ∀ i, ‖increment (v i)‖ ≤ r) :
+    ‖linearPlaquette v‖ ≤ 4*r := by
+  unfold linearPlaquette
+  have h1 := norm_add_le (increment (v 0)) (increment (v 1))
+  have h2 := norm_sub_le (increment (v 0)+increment (v 1)) (increment (v 2))
+  have h3 := norm_sub_le (increment (v 0)+increment (v 1)-increment (v 2)) (increment (v 3))
+  linarith [hv 0,hv 1,hv 2,hv 3]
+
+/-- A cubic action error for the actual ordered SU(2) plaquette, with the
+Wilson coefficient one quarter of the Hilbert--Schmidt square. -/
+theorem potential_quadratic_remainder (v : Fin 4 → SU2) {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+    (hv : ∀ i, ‖increment (v i)‖ ≤ r) :
+    |SU2WilsonBlockIntegration.potential (holonomy v) - (1/4:ℝ)*matrixSquare (linearPlaquette v)| ≤
+      (273/4:ℝ)*r^3 := by
+  have hr := norm_holonomy_sub_linear v hr0 hr1 hv
+  have hl := norm_linearPlaquette_le v hv
+  have hh : ‖(holonomy v).val-1‖ ≤ 17*r := by
+    calc
+      _ = ‖((holonomy v).val-1-linearPlaquette v)+linearPlaquette v‖ := by congr 1; abel
+      _ ≤ ‖(holonomy v).val-1-linearPlaquette v‖+‖linearPlaquette v‖ := norm_add_le _ _
+      _ ≤ 17*r := by nlinarith [mul_nonneg hr0 (sub_nonneg.mpr hr1)]
+  have hdiff := abs_norm_sub_norm_le ((holonomy v).val-1) (linearPlaquette v)
+  have hsum : ‖(holonomy v).val-1‖+‖linearPlaquette v‖ ≤ 21*r := by linarith
+  rw [potential_eq_matrixSquare, ← norm_sq_eq_matrixSquare, ← norm_sq_eq_matrixSquare]
+  calc
+    _ = (1/4:ℝ) * (|‖(holonomy v).val-1‖-‖linearPlaquette v‖| *
+        (‖(holonomy v).val-1‖+‖linearPlaquette v‖)) := by
+      have he : (1/4:ℝ)*‖(holonomy v).val-1‖^2-(1/4:ℝ)*‖linearPlaquette v‖^2 =
+          (1/4:ℝ)*(‖(holonomy v).val-1‖-‖linearPlaquette v‖)*
+            (‖(holonomy v).val-1‖+‖linearPlaquette v‖) := by ring
+      rw [he, abs_mul, abs_mul, abs_of_pos (by norm_num : (0:ℝ)<1/4),
+        abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]
+      ring
+    _ ≤ (1/4:ℝ) * ((13*r^2)*(21*r)) :=
+      mul_le_mul_of_nonneg_left (mul_le_mul (hdiff.trans hr) hsum
+        (add_nonneg (norm_nonneg _) (norm_nonneg _)) (by positivity)) (by norm_num)
+    _ = _ := by ring
+
+end LocalRemainder
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
