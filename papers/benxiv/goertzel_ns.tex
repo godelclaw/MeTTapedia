@@ -74,7 +74,9 @@ complete pressure-history payment from an enclosed prefix and a viscous
 Bellman tail. A different coupled family generates positive
 self-stretching, has a paid leading return, and has a strictly depleting next
 amplitude coefficient. Its complete defect equation retains pressure,
-parent work and mixed diffusion; its higher return remains uncontrolled.
+parent work and mixed diffusion. An enclosed unit-amplitude member now has
+a complete higher-return payment and a persistent parent-phase reversal;
+the all-amplitude family estimate remains open.
 Distinction observers connect a uniform margin below saturation to
 continuation, and expose directional information lost by coarse summaries.
 The arbitrary-data finite-horizon history estimate remains open. Earlier
@@ -362,7 +364,156 @@ actual comparison below the leading forecast for
 $0<|\lambda|<\lambda_*(A,B,C,\nu,t_0,t_1)$ when $ABC\ne0$.
 No numerical value of $\lambda_*$ is supplied. There is no conclusion uniform
 as $t_0\downarrow0$, $t_1\uparrow\infty$, or amplitudes become large.
-The complete higher remainder in \eqref{eq:current-defect} is still unpaid.
+The all-amplitude higher remainder in \eqref{eq:current-defect} is still
+unpaid. The next subsection gives a complete payment for one finite member.
+
+\subsection{Surviving parents and their accumulated change}
+
+The original heat amplitudes need not describe the parents left after
+their full interaction. For the three-parent datum, spatial reflections
+and translations preserve an exact three-dimensional fixed space in the
+unit Fourier band. Write its eventual amplitude as
+\[
+ V_1=(A_\infty\cos y+B_\infty\cos z,0,C_\infty\cos x),
+ \qquad N(v)=-\mathbb P[(v\cdot\nabla)v].
+\]
+This is a statement about the unit-band projection; the nonlinear
+evolution retains every generated mode. The
+\href{https://www.numdam.org/item/AIHPC_1987__4_1_1_0/}{Foias--Saut normal form}
+and the \href{https://arxiv.org/abs/1511.03523}{Hoang--Martinez Gevrey expansion}
+give, on a regular periodic branch,
+\[
+ u(t)=e^{-\nu t}V_1+e^{-2\nu t}[tN(V_1)+V_2]
+       +O_{H^m}(e^{-(2+\epsilon)\nu t}),\qquad \epsilon>0.
+\]
+Unit-band solenoidal fields generate only the band $|k|^2=2$, which
+explains this resonance. For $L=V_1-u_0$ and any solenoidal $W$ in that
+second band, complete cubic polarization gives
+\[
+ [\tau]g(L+\tau W)=\langle W,N(L)\rangle.
+\]
+Kinetic cancellation and the different gradient weights leave this
+pairing after all three cubic legs are summed. Thus the full late return is
+\begin{equation}\label{eq:current-surviving-tail}
+ \lim_{t\to\infty}\frac{e^{4\nu t}g(b(t))}{t}
+ =\langle N(V_1),N(V_1-u_0)\rangle
+ =\frac{A_\infty C_\infty(A_\infty-A)(C_\infty-C)}4.
+\end{equation}
+At unit viscosity and common small amplitude $\lambda$, the exact
+complete recurrence reconstructs
+\[
+ \frac{\lambda^{10}}{49152}
+ -\frac{15427\lambda^{12}}{3057647616}+O(\lambda^{14}).
+\]
+These are precisely the leading and next depleting tail coefficients
+computed above, obtained independently from the surviving original modes.
+
+Equation \eqref{eq:current-surviving-tail} identifies what a late summary
+must retain: surviving parents and their joint change over the original
+history. It is conditional on the regular branch. Eventual expansions
+of weak solutions do not exclude an earlier singularity. The amplitudes
+observed in an unknown future cannot themselves be assumed to provide
+an initial reserve. The finite-amplitude payment still requires an actual
+prefix and a controlled continuation, or a direct bound on its full defect.
+
+For the evolving original-parent observation
+$v(t)=e^{\nu t}\mathbb P_1u(t)$, kinetic dissipation and Poincar\'e give
+$\|v(t)\|_2^2\le E_0$ on every available smooth prefix. If its amplitudes
+are $a(t),b(t),c(t)$, the joint readout satisfies
+\[
+ \left|\frac{a(t)c(t)[a(t)-A][c(t)-C]}4\right|\le E_0^2.
+\]
+Thus this fixed-parent observation has an original-data upper contract
+even when its sign changes. The full high-band stretching and time of
+entry into the viscous regime remain separate obligations.
+
+There is also a complete payment for its motion at every finite initial
+amplitude. Testing NS against the three solenoidal cosine modes gives
+\[
+ a_j'(t)=-2e^{\nu t}\int u_j(t)u_{\rm axis}(t)
+                 \sin(x_{\rm axis}),\qquad
+ |a_j'(t)|\le E_0e^{-\nu t}.
+\]
+Every generated mode is retained inside this internal flux. With
+$Q=ac(a-A)(c-C)/4$, nonnegative Bellman reserves satisfy
+\[
+ \begin{aligned}
+ R_p(t)&=\frac{3E_0}{\nu}e^{-\nu t},
+ &R_p'+|a'|+|b'|+|c'|&\le0,\\
+ R_Q(t)&=\frac{6\sqrt2E_0^{5/2}}{\nu}e^{-\nu t},
+ &R_Q'+|Q'|&\le0.
+ \end{aligned}
+\]
+Their finite initial prices pay all subsequent original-parent changes
+and the total variation of the joint phase readout on every available
+prefix. The original amplitudes and heat clock persist at every seam.
+This controls repeated renewal of the original unit band, including
+reversals. The created parents at finer scales and the complete stretching
+mass $g(b)$ still require their own payment.
+
+There is a finite-amplitude actual phase reversal. For
+$u_0=(\cos y+\cos z,0,\cos x)$ and $\nu=1/4$, a continuous Fourier
+residual certificate encloses 96 consecutive intervals through time six.
+It gives
+\[
+ -\frac{23}{10000}<2\int u_z(6)\cos x<-\frac{21}{10000},
+ \qquad 2\int u_z(0)\cos x=1.
+\]
+The complete L2 error and reconstruction roundoff are included in the
+cosine readout. This is a change along the actual unforced solution,
+with full pressure and every generated mode retained in the residual.
+The original heat mode stays positive. An interface that substitutes
+its sign for the surviving parent's sign would therefore lose physical
+history. This finite-prefix result does not establish the all-amplitude
+stretching payment. Its arithmetic/PDE certificate is separate from Lean.
+
+The same original enclosure now covers 288 consecutive intervals through
+time 18. Its actual endpoint obeys
+\[
+ \|\nabla u(18)\|_2<0.011<\frac1{64}.
+\]
+The invariant viscous region discussed above supplies all later times.
+The complete original-data certificate gives
+\[
+ \sup_{t\ge0}\|\nabla u(t)\|_2^2\le1.500000002892814,
+ \qquad
+ \int_0^\infty\|\Delta u(t)\|_2^2\,dt\le242.28665862586118.
+\]
+These are continuous enclosures, not sampled maxima. Since $g(u_0)=0$,
+one allowance $K=63$ supplies \eqref{eq:current-renewal} on every prefix,
+for every horizon. For the original heat remainder, put
+$M_b=2(M+E_0)$, $I_b=2E_0/\nu$ and $L_b=2L+E_0/\nu$, where the
+certificate bounds the full gradient and dissipation by $M,L$.
+The Agmon--Young estimate
+\[
+ |g(b)|\le10Y_b^{3/4}D_b(t)^{3/4}
+       \le\frac{10}4[Y_b^3+3D_b(t)],
+ \quad Y_b=\|\nabla b\|_2^2,\quad D_b(t)=\|\Delta b\|_2^2,
+\]
+gives $2\int_0^t\chi\eta\le5\chi_0(M_b^2I_b+3L_b)$ because
+$G_{\rm lead}\ge0$. Exact rational rounding yields
+\[
+ 2\int_0^t\chi(s)\eta(s)\,ds\le9519e^{60},\qquad t\ge0.
+\]
+This pays the complete higher return in \eqref{eq:current-defect} for
+the stated datum and viscosity, including every later interaction.
+The large weighted price is a conservative finite contract; it is not
+an efficient all-amplitude law. The unknown future has not been assumed:
+the continuous residual comparison and analytic tail establish its bounds.
+
+The original-parent reserve also proves that the reversal persists.
+The actual cosine coefficient at time 18 is less than $-9/10000$.
+Its remaining renormalized variation is at most $6e^{-9/2}$, so
+\[
+ 2\int u_z(t)\cos x
+ \le e^{-(t-18)/4}\left[2\int u_z(18)\cos x+6e^{-9}\right]
+ <-\frac3{20000}e^{-(t-18)/4},\qquad t\ge18.
+\]
+The finite Taylor sum through degree 25 proves $e^9>8000$.
+This uses the remaining original stock and clock; it creates no new
+allowance at time 18. Other parent changes still determine the sign
+of the complete late stretching. The all-amplitude family and the
+arbitrary-data estimate remain open.
 
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
@@ -446,6 +597,10 @@ with the full diffusion. A successful estimate must survive concentration,
 changing geometry and repeated parent renewal outside a controlled
 neighborhood of a known regular flow. Extending the benchmark payment to
 arbitrary data and both domains is unproved.
+The original unit-band parents now have a complete finite-variation
+payment at every amplitude. The next estimate must control the finer
+parents they create, retaining their coupled pressure, phases and cost.
+Successful enclosures of individual data do not establish that uniform law.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -475,6 +630,12 @@ Original heat and coupled returns
 Complete reciprocal pressure history
  & Enclosed physical prefix and analytic Bellman tail; $K=168$
  & Stated datum and viscosity; not Lean-certified \\
+Original-parent motion and joint phase
+ & Analytic finite-variation payment at every finite amplitude
+ & Complete stretching from created finer parents \\
+Complete coupled higher return
+ & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
+ & Unit datum and viscosity $1/4$; not Lean-certified \\
 Distinction observer and summary obstruction
  & Lean observer/continuation and rational non-factorization;
    analytic PDE identification
@@ -495,7 +656,8 @@ The current source entry points are:
  \item \path{lean/navier-stokes/labs/README.md}: complete analytic derivations,
        especially the original-heat payment (254)--(257), coupled return
        CCR1--CCR10, distinction application DCH1--DCH10, pressure reserve
-       PHB1--PHB5 and complete defect CHD1--CHD3.
+       PHB1--PHB5, complete defect CHD1--CHD3 and surviving-parent
+       identification and complete history CPT1--CPT9.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -503,6 +665,14 @@ The current source entry points are:
        \path{coupled_heat_defect.py}: complete-history scalar replay,
        physical reserve and full defect checks. The original Fourier
        certificate supplies the spatial residual premises.
+ \item \path{coupled_parent_tail.py}: exact spatial symmetries, complete
+       late-return polarization, actual parent-history reserves and an
+       original-data payment consumer. \path{coupled_parent_certificate.py}
+       and its \path{coupled_parent_certificate_result.json} retain all
+       288 residual/control receipts and both complete prices.
+       \path{coupled_parent_phase_certificate_result.json} records the
+       earlier reversal. Asymptotic identification remains analytic;
+       its regular-branch premise is supplied for this precise member.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

@@ -1,0 +1,194 @@
+{
+  "actual_parent_history": {
+    "equation": "a_j(t)=exp(nu*t)*2<u_j(t),cos(x_axis)>; a_jprime=-2 exp(nu*t)<u_j u_axis,sin(x_axis)>",
+    "forced_diagnostic": "u=(cos y,0,0), f=nu*u stationary; Rpprime+|aprime|=exp(1)/4-3/(2exp(1))>0 at nu=1/4,t=4",
+    "internal_flux_checks": [
+      {
+        "internal_source": "8/35",
+        "parent": "A"
+      },
+      {
+        "internal_source": "82/15",
+        "parent": "B"
+      },
+      {
+        "internal_source": "-104/21",
+        "parent": "C"
+      }
+    ],
+    "joint_observation_reserve": "RQ(t)=6 sqrt(2) E0^(5/2) exp(-nu*t)/nu; RQprime+|Qprime|<=0",
+    "original_prices": "Rp(0)=3E0/nu; RQ(0)=6sqrt(2)E0^(5/2)/nu; Q(0)=0",
+    "parent_variation_reserve": "Rp(t)=3 E0 exp(-nu*t)/nu; Rpprime+|aprime|+|bprime|+|cprime|<=0",
+    "scope": "Complete actual original-parent and joint-observation histories, all amplitudes; full created high-band stretching still unpaid",
+    "uniform_actual_rate": "|a_jprime|<=E0 exp(-nu*t) on every smooth unforced prefix"
+  },
+  "benchmark_tail": "Ainf*Cinf*(Ainf-A)*(Cinf-C)/4",
+  "complete_polarization": [
+    {
+      "complete_tail_coefficient": "455/2",
+      "original_parent_change": [
+        7,
+        11,
+        13
+      ],
+      "surviving_parents": [
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "complete_tail_coefficient": "-5/2",
+      "original_parent_change": [
+        2,
+        3,
+        -5
+      ],
+      "surviving_parents": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "complete_tail_coefficient": "15/2",
+      "original_parent_change": [
+        -1,
+        4,
+        5
+      ],
+      "surviving_parents": [
+        2,
+        1,
+        -3
+      ]
+    }
+  ],
+  "identified_tail": "lim exp(4nu t)g(u-exp(-nu t)u0)/t=<N(V1),N(V1-u0)>",
+  "original_parent_tail": {
+    "correction_tail_coefficient": "-15427/3057647616",
+    "interpretation": "Derivatives at zero of the regular small-data normalization; no large-amplitude truncation bound",
+    "leading_tail_coefficient": "1/49152",
+    "unit_viscosity_common_amplitude": {
+      "1": {
+        "A": "1",
+        "B": "1",
+        "C": "1"
+      },
+      "2": {
+        "A": "0",
+        "B": "0",
+        "C": "0"
+      },
+      "3": {
+        "A": "0",
+        "B": "0",
+        "C": "-1/8"
+      },
+      "4": {
+        "A": "0",
+        "B": "0",
+        "C": "0"
+      },
+      "5": {
+        "A": "-1/1536",
+        "B": "1/3072",
+        "C": "7/1536"
+      },
+      "6": {
+        "A": "0",
+        "B": "0",
+        "C": "0"
+      },
+      "7": {
+        "A": "5383/95551488",
+        "B": "-74053/2388787200",
+        "C": "-3467/71663616"
+      },
+      "8": {
+        "A": "0",
+        "B": "0",
+        "C": "0"
+      }
+    }
+  },
+  "parent_observation": {
+    "actual_observation": "v(t)=exp(nu*t)P_1 u(t); full kinetic dissipation gives ||v(t)||_2^2<=E0",
+    "identified_limit": "Q(v(t)) tends to the complete tail coefficient on a regular branch",
+    "joint_cost": "Q(v)=a*c*(a-A)*(c-C)/4",
+    "scope": "The fixed original-parent observation is paid; high-band remainder and time of entry remain separate obligations",
+    "upper_bound": "|Q(v(t))|<=E0^2 on every available smooth prefix"
+  },
+  "payment": {
+    "allowance": "K=5*chi0*((2(M+E))^2*(2E/nu)+3*(2L+E/nu))",
+    "complete_remainder_bounds": "sup Y_b<=2(M+E), integral Y_b<=2E/nu, integral D_b<=2L+E/nu",
+    "consumer": "2 integral chi*eta<=K on every prefix; Glead>=0, so this supplies CCR10",
+    "heat": "u0 in the unit band; E=||u0||_2^2",
+    "hypotheses": "Actual all-prefix sup ||grad u||_2^2<=M and integral_0^infinity ||Delta u||_2^2<=L, obtained from original-data evidence",
+    "scope": "A payment consumer, not an a priori proof of M or L for arbitrary data"
+  },
+  "references": [
+    "https://www.numdam.org/item/AIHPC_1987__4_1_1_0/",
+    "https://arxiv.org/abs/1511.03523"
+  ],
+  "scope": "Exact algebra and conditional analytic tail identification; no arbitrary-data regularity or new Lean theorem",
+  "source_sha256": "d273c933d4bc7b9731ef2d68f2bc702de131450d7288360b1e2e46a863482305",
+  "symmetries": {
+    "physical_step": "Uniqueness preserves these Euclidean symmetries on each actual smooth prefix",
+    "retained_unit_band": [
+      [
+        0,
+        2,
+        "cos"
+      ],
+      [
+        1,
+        0,
+        "cos"
+      ],
+      [
+        2,
+        0,
+        "cos"
+      ]
+    ],
+    "symmetries": [
+      [
+        [
+          1,
+          -1,
+          1
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          -1,
+          1,
+          1
+        ],
+        [
+          0,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          -1
+        ],
+        [
+          1,
+          0,
+          0
+        ]
+      ]
+    ]
+  }
+}

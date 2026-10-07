@@ -20,6 +20,8 @@ trajectory: actual compatible histories, signed continuation contracts,
 original-parent payment, the coupled depleting correction and the open
 arbitrary-data history estimate. A separate reciprocal benchmark now has
 a complete original-data pressure payment and signed stretching allowance.
+The unit-amplitude coupled benchmark also has a complete stretching payment,
+including a persistent reversal of its original vertical parent.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -56,10 +58,23 @@ work. This is an analytic/computational result under the stated arithmetic
 model, not a new Lean theorem or an arbitrary-data bound.
 
 The [complete heat-remainder equation](labs/README.md#the-complete-heat-remainder-retains-pressure-parents-and-mixed-diffusion)
-identifies the higher return still unpaid in the three-parent benchmark
-below. It retains the full pressure Hessian, inherited-parent work and
+identifies the higher return requiring an all-amplitude payment in the
+three-parent family below. It retains the full pressure Hessian, inherited-parent work and
 mixed diffusion contractions. Exact Fourier fixtures check the equation;
 they do not establish a sign or a complete history estimate.
+
+The [surviving-parent history](labs/README.md#surviving-original-parents-determine-the-complete-viscous-return)
+identifies the complete late coefficient from the joint change and
+surviving phases of the original modes. Actual unforced projected balances
+give a finite original-data payment for their total variation at every
+finite amplitude. A continuous Fourier residual certificate also encloses
+a phase reversal of the original vertical mode in a fully coupled datum.
+For its unit-amplitude member at viscosity 1/4, 288 enclosed intervals
+reach a viscous tail and pay the entire higher stretching return, with
+one ordinary signed allowance of 63. The original-parent reserve proves
+that the vertical reversal persists thereafter. The all-amplitude family
+and generated-parent payment at arbitrary scales remain open. These are
+analytic/computational results, not new Lean PDE theorems.
 
 The [distinction-history application](labs/README.md#distinction-observers-separate-exact-history-cost-from-a-paid-upper-comparison)
 connects a real-valued d-calculus observer to actual gradient energy and the

@@ -59352,7 +59352,7 @@ horizon, but no uniform large-amplitude or all-time remainder bound is
 asserted. The original cooling term and the excess payment
 `-2(chi0-chi)G_lead` are favorable and may be retained.
 
-The still-open sufficient estimate is
+The sufficient estimate, still open on the all-amplitude family, is
 
 ```text
 2int_0^t chi(s)eta(s)ds
@@ -59365,6 +59365,8 @@ physical gradient using `||grad u||2^2<=2||grad u0||2^2+2Y` and feeds the
 existing order-one continuation theorem. Positivity and payment of G10
 alone do not prove (CCR10). The new physical family is periodic; the
 general parent reserve and the full research target still include R3.
+The later complete coupled enclosure verifies (CCR10) for the precise
+unit-amplitude member at viscosity1/4; it does not prove the family estimate.
 
 Run `python3 -O labs/coupled_caloric_return.py`. The complete amplitude
 recurrence, independent literal vorticity contraction, 28-step positive
@@ -59734,3 +59736,318 @@ is a signed estimate for (CHD3), or a correcting reserve with controlled
 evolution, paying (CCR10) at finite amplitudes through all later returns.
 The original heat age and resources already spent must be carried across
 every seam, with no new initial allowance.
+
+## Surviving original parents determine the complete viscous return
+
+`coupled_parent_tail.py` follows the original parents after their full
+nonlinear interaction, rather than replacing them with their initial
+amplitudes. The normalized period-2pi torus, mean-zero condition and
+unforced positive-viscosity equation are retained. Write
+
+```text
+u0=(A cos y+B cos z,0,C cos x), N(v)=-P(v.grad v),
+h=exp(-nu t)u0, b=u-h, g(v)=<(-Delta)v,N(v)>.
+```
+
+The actual solution preserves three spatial symmetries: reflection in y;
+reflection in x with simultaneous pi-translations in y and z; and reflection
+in z with a pi-translation in x. Vectors transform by the corresponding
+orthogonal reflection. Uniqueness preserves these symmetries on every
+available smooth prefix. Among all twelve real solenoidal unit-band basis
+vectors, their joint fixed space is exactly
+
+```text
+V1=(Ainf cos y+Binf cos z,0,Cinf cos x).                (CPT1)
+```
+
+The checker enumerates the entire basis and checks equivariance of both
+the full Leray nonlinearity and viscosity. This statement concerns the
+unit-band projection, not a closed three-mode evolution: all other modes
+remain in the full equation.
+
+### The late coefficient retains both the surviving state and its change
+
+The classical [Foias--Saut asymptotic expansion](https://www.numdam.org/item/AIHPC_1987__4_1_1_0/)
+and its [Gevrey extension by Hoang--Martinez](https://arxiv.org/abs/1511.03523)
+give, on a globally regular periodic branch,
+
+```text
+u(t)=exp(-nu t)V1
+       +exp(-2nu t)[t N(V1)+V2]
+       +O_H^m(exp(-(2+epsilon)nu t)), epsilon>0,       (CPT2)
+```
+
+with enough derivatives to evaluate g. Indeed every unit-band solenoidal
+field generates only the band |k|^2=2. The second normal-form equation
+therefore has a resonant t N(V1) term, and its remaining constant V2 is
+also in that band. The convention N=-P(v.grad v) fixes the displayed sign.
+The same literature gives eventual expansions for Leray--Hopf weak
+solutions; such a late expansion does not exclude an earlier singularity
+or uniquely identify the coefficients from the original datum.
+
+Set L=V1-u0. Unit modes have no cubic self triad, so g(L)=0. For any
+solenoidal W in the second band, the complete coefficient linear in W is
+
+```text
+[tau]g(L+tau W)=<W,N(L)>.                            (CPT3)
+```
+
+To derive this, expand both the order-one and kinetic nonlinear balances.
+Kinetic cancellation gives <L,DN(L)W>=-<W,N(L)>; the second band has
+twice the first band's gradient weight. Their difference leaves precisely
+<W,N(L)>. All three cubic legs are retained. Consequently (CPT2) yields
+the full finite-amplitude tail identification
+
+```text
+lim_(t->infinity) exp(4nu t)g(b(t))/t
+ =<N(V1),N(V1-u0)>
+ =Ainf Cinf(Ainf-A)(Cinf-C)/4.                        (CPT4)
+```
+
+This is conditional on the actual regular branch, not a large-amplitude
+truncation of the solution. Both changes and surviving amplitudes matter.
+In particular, a loss of an original mode need not leave that mode's sign
+unchanged. The asymptotic amplitudes are observations of the complete
+history; defining them from an unknown future does not supply an initial
+reserve or an arbitrary-data payment.
+
+There is nevertheless an original-data bound for this particular joint
+observation on every available prefix. Put v(t)=exp(nu t)P_1u(t), where
+P_1 retains the complete unit band. Kinetic dissipation and Poincare give
+||v(t)||_2^2<=E0, independently of the unknown future. For its amplitudes
+a(t),b(t),c(t), write Q(v)=a c(a-A)(c-C)/4. Since
+a^2+c^2<=2E0, A^2+C^2<=2E0 and the squared change is at most8E0,
+
+```text
+|Q(v(t))|<=E0^2 on every available smooth prefix.     (CPT4a)
+```
+
+This bounds the observation that tends to (CPT4), including phase changes.
+It does not bound the full high-band stretching or establish how soon a
+regular asymptotic regime begins. Predicting Q requires joint phase
+information, while this upper cost bound does not require its sign.
+
+The complete motion of these parents has a stronger finite payment,
+without first assuming entry into a regular tail. Testing the actual NS
+equation against its three solenoidal cosine modes eliminates pressure
+directly from each projected balance. Pressure still acts through the
+complete evolving u. With (j,axis)=(x,y),(x,z),(z,x), the corresponding
+renormalized amplitude obeys
+
+```text
+a_j'= -2 exp(nu t) integral u_j u_axis sin(x_axis).
+```
+
+Thus |a_j'|<=exp(nu t)||u(t)||_2^2<=E0 exp(-nu t), by the full unforced
+kinetic balance and Poincare. No generated mode has been deleted from
+the product. The nonnegative history reserves are
+
+```text
+Rp(t)=3E0 exp(-nu t)/nu,
+Rp'+|a'|+|b'|+|c'|<=0;
+
+RQ(t)=6 sqrt(2) E0^(5/2) exp(-nu t)/nu,
+RQ'+|Q'(v(t))|<=0.                                  (CPT4b)
+```
+
+For the second inequality, the two derivatives of Q are
+c(2a-A)(c-C)/4 and a(a-A)(2c-C)/4. Every original and current amplitude
+has absolute value at most sqrt(2E0). Each derivative is therefore at
+most3E0 sqrt(2E0), giving the displayed complete payment. The initial
+prices3E0/nu and6sqrt(2)E0^(5/2)/nu cover every future parent return and
+the total variation of this joint observation on every available prefix.
+At every seam retain the original A,C and physical heat clock. Testing a
+forced equation adds its projected forcing flux; the unforced rate
+estimate cannot be carried over without that extra cost.
+
+These are analytic actual-flow bounds at all finite initial amplitudes.
+The exact checker retains nonzero internal transfers and both derivative
+legs. Bounded parent variation allows infinitely many shrinking changes;
+it does not control the high-band remainder or establish global
+regularity. Its concrete consumer is the phase information and the joint
+readout in (CPT4), rather than the full stretching mass g(b).
+
+An exact diagnostic identifies the forcing defect: the stationary shear
+u=(cos y,0,0) with solenoidal force f=nu u has a(t)=exp(nu t), while its
+proposed unforced parent reserve decreases. At nu=1/4,t=4,
+Rp'+|a'|=exp(1)/4-3/(2exp(1))>0. External work maintains the shear and
+invalidates the unforced kinetic-decay premise. This is a smooth forced
+control, not the imported forced singular construction. An unforced
+exterior contributes the full quadratic flux already bounded above;
+these fixed-band estimates do not control a singular renewal at finer scales.
+
+At unit viscosity and common small amplitude lambda, the full NS amplitude
+recurrence identifies the following coefficients of the surviving parents:
+
+```text
+Ainf=lambda-lambda^5/1536+5383 lambda^7/95551488+O(lambda^9),
+Binf=lambda+lambda^5/3072-74053 lambda^7/2388787200+O(lambda^9),
+Cinf=lambda-lambda^3/8+7 lambda^5/1536
+                    -3467 lambda^7/71663616+O(lambda^9).
+```
+
+On the regular small-data normalization, (CPT4) independently reconstructs
+both complete earlier coefficients:
+
+```text
+late coefficient=lambda^10/49152
+                   -15427 lambda^12/3057647616+O(lambda^14).
+```
+
+The second number equals the sum of the t exp(-4t) coefficients in all
+three previously certified depleting channels. This is an exact check
+of the same complete return using different physical information. It
+does not bound the higher finite-amplitude remainder.
+
+### A complete original-data enclosure supplies a payment consumer
+
+Suppose original-data evidence supplies, along every same-datum prefix,
+
+```text
+sup_t ||grad u(t)||_2^2<=M,
+integral_0^infinity ||Delta u(t)||_2^2 dt<=L.          (CPT5)
+```
+
+These premises must be obtained independently of the unknown future.
+For a unit-band original datum with E=||u0||_2^2, kinetic dissipation and
+the complete heat remainder give
+
+```text
+sup_t Y_b<=Mb=2(M+E), integral Y_b<=Ib=2E/nu,
+integral D_b<=Db=2L+E/nu.                            (CPT6)
+```
+
+The existing periodic Agmon constant is less than10. Thus
+|g(b)|<=10 Y_b^(3/4)D_b^(3/4). Weighted Young gives
+Y_b^(3/4)D_b^(3/4)<=(Y_b^3+3D_b)/4, so the entire higher return, through
+every subsequent interaction, has the original-data allowance
+
+```text
+2 integral_0^t chi eta
+ <=K=5 chi0[Mb^2 Ib+3Db], for all t>=0.               (CPT7)
+```
+
+Here eta=g(b)-Glead, Glead>=0 and 1<=chi<=chi0. This supplies (CCR10)
+because its displayed dissipation term is nonnegative. No heat age or
+reserve is restarted at a late seam. The scalar identity and Young
+factorization are exact; the PDE inequalities are analytic. A definition
+of M or L as an uncontrolled future supremum would not verify (CPT5).
+
+Run `python3 -O labs/coupled_parent_tail.py`. The archive
+`coupled_parent_tail_results.json` retains the exact symmetry, polarization,
+amplitude and payment checks. The conditional asymptotic identification
+and physical payment consumer are analytic, not new Lean theorems. The
+all-amplitude benchmark estimate and arbitrary-data continuation remain
+open until (CPT5), or a sharper direct correction, is paid from the original
+datum on that full domain.
+
+### An actual coupled parent reverses its phase
+
+For the precise datum u0=(cos y+cos z,0,cos x), nu=1/4, the continuous
+residual verifier encloses96 consecutive physical intervals of length1/16
+through time6. The finite reference uses grid32 and integration step1/512;
+each complete Fourier residual retains all convolution outputs outside
+the reference support. The original error is zero and both velocity
+controls are carried through every seam.
+
+For the actual unforced solution, the original vertical cosine readout
+changes from1 at time0 to
+
+```text
+-23/10000 < 2 integral u_z(6)cos x < -21/10000.        (CPT8)
+```
+
+The final tight interval is
+[-.0022050728533539645,-.002204944714512179]. Its enclosure uses the
+complete L2 velocity error and the exact cosine-functional norm sqrt(2),
+including reconstruction roundoff. Thus this is an actual phase reversal,
+not merely a sampled reference value. No phase or state reset is used.
+The heat parent exp(-nu t)cos x remains positive, so its sign cannot
+substitute for the sign of the actual surviving parent.
+
+`coupled_parent_phase_certificate_result.json` retains all96 full residual
+and scalar receipts, source provenance and reproduction with
+`python3 labs/coupled_parent_certificate.py --final 6`. The complete
+physics/control loop is identical to the generating implementation.
+Independent replay verifies all carried scalar controls; saved scalar
+replay alone does not regenerate the spatial residual premises, which
+come from the original continuous Fourier run. The result is analytic/
+computational under the explicit binary64 enclosure model, not a new
+Lean theorem. The longer complete enclosure below pays the all-time
+continuation; (CPT8) records this finite prefix and phase change.
+
+### The complete coupled history pays every subsequent return
+
+The same original coupled run encloses 288 consecutive intervals through
+time 18, with no restart of its datum or carried controls. Its accepted
+actual endpoint satisfies
+
+```text
+||grad u(18)||_2 < 11/1000 < 1/64.
+```
+
+The tight upper bound is 0.010910626139493005. The existing invariant
+viscous region (733)--(734) therefore pays every later time. The complete
+physical prefix and analytic tail provide, from this original datum,
+
+```text
+sup_t ||grad u(t)||_2^2 <=1.500000002892814,
+integral_0^infinity ||Delta u(t)||_2^2 dt <=242.28665862586118.
+```
+
+The displayed bounds are stored binary64 upper enclosures, not sampled
+maxima or integrals. Since g(u0)=0, the actual gradient-energy balance
+gives one allowance for every horizon and every same-datum prefix:
+
+```text
+2 integral_0^t g(u(s)) ds
+ <=nu integral_0^t ||grad omega(s)||_2^2 ds+63.        (CPT9a)
+```
+
+Substituting the complete original-data bounds into (CPT5)--(CPT7) also
+pays the full heat-remainder return, retaining original chi0=exp(60):
+
+```text
+2 integral_0^t chi(s)eta(s)ds <=9519 exp(60), t>=0.   (CPT9b)
+```
+
+Thus (CCR10) is established for this precise finite-amplitude datum and
+viscosity, through all subsequent returns. The large weighted price is a
+conservative finite upper contract, not an efficient uniform estimate.
+It follows from an independently enclosed physical history and its tail;
+it is not obtained by assuming (CPT5) for an unknown future.
+
+The original-parent reserve has an additional physical consumer. At time 18,
+the actual vertical cosine upper endpoint is less than -9/10000. From
+(CPT4b), the total remaining variation of its renormalized amplitude is
+at most 6exp(-9/2). Returning to the physical coefficient gives, for t>=18,
+
+```text
+2 integral u_z(t)cos x
+ <=exp(-(t-18)/4)[2 integral u_z(18)cos x+6exp(-9)]
+ <-3/20000 exp(-(t-18)/4).                           (CPT9c)
+```
+
+The exact positive Taylor sum through degree 25 proves exp(9)>8000,
+so the remaining original stock cannot undo this reversal. The initial
+parent was positive and its heat forecast stays positive; the actual
+parent becomes and remains negative. This statement does not determine
+the sign of the complete late stretching, which also depends on the
+other parent's retained change.
+
+`coupled_parent_certificate_result.json` retains all 288 residual and
+carried scalar receipts, the full reference-curve digest, the original
+producer/canonical source provenance and both continuation prices.
+Reproduce with `python3 labs/coupled_parent_certificate.py --final 18`.
+Independent replay passes every scalar control. As above, scalar replay
+alone does not regenerate the continuous spatial residual premises; the
+original complete Fourier run supplies them. This is an analytic/
+computational certificate under the stated binary64 enclosure model,
+not a new Lean PDE theorem.
+
+The all-amplitude family estimate, arbitrary-data continuation and
+whole-space extension remain open. The original-parent variation payment
+is already analytic at every finite amplitude; the next physical estimate
+must pay the created parents at finer scales and their complete signed
+return. Repeating successful certificates for more individual data does
+not establish that estimate.
