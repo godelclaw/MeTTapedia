@@ -1,5 +1,22 @@
 # Classical Four Colour and compositional reconstruction
 
+The [adjacent-cap splicing law](MettapediaFourColor/KempeCupSplice.lean)
+preserves noncrossing at every boundary width and retains the erased
+original edge's component choice. A parity argument proves that any
+guarded sequence of cap closings cannot manufacture the corner pair to
+its right. The [source consumer](MettapediaFourColor/AdjacentCapSourceRepair.lean)
+then preserves the original accepted exterior chromogram and reconstructs
+all nineteen D0099 vertices in that corner branch. Its side colouring
+formula retains both hidden cap choices; selecting a compatible side
+route, handling the twelve residual forms, ambient strict reduction and
+geometric supply remain open. These laws remove no coverage entry or
+classical certificate dependency.
+
+Replay `lake build kernelCapCupRouting`; the
+[receipt](../../tools/fourcolor/near-linear/cap-cup-routing-measurements.json)
+records the fifteen-root dependency audit, compact proof sources and
+measured replay cost. No new table of colouring witnesses is used.
+
 The [constructive sector recognizer](MettapediaFourColor/SevenPairSectorRecognition.lean)
 now builds the shared seven-pair chart from one actual directed edge.
 Twenty-two triangle attachments and a uniform degree-closing law construct

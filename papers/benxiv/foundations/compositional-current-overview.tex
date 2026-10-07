@@ -272,22 +272,40 @@ composition. Recurrent states need not have a self-loop. None of these
 counterexamples rules out a sound restricted family theorem or a different
 coverage mechanism.
 
-The next local obligation is concrete. Adjacent cap triangles route a
-chosen component of the original noncrossing exterior matching. Removing
-their adjacent pairs can join the partners of two different exterior
-chords; this is more than deleting an already matched pair. The routing
-law must preserve the original exterior and the relation between the
-residual exit and hidden boundary updates. It must then reconstruct the
-\emph{whole} source with compatible cap choices.
+Adjacent cap triangles route a chosen component of the original
+noncrossing exterior matching. Closing neighbouring ports $a,b$ pairs
+them and joins their former partners. A checked law now preserves
+noncrossing at every boundary width and gives exact readback of a joint
+component choice $\chi$. Writing $m'$ for the closed matching,
+\[
+ (\chi\circ m=\chi\ \land\ \chi(a)=\chi(b))
+ \quad\Longleftrightarrow\quad
+ (\chi\circ m'=\chi\ \land\ \chi(a)=\chi(m(a))).
+\]
+The retained erased-edge equality is essential: a choice on the shortened
+interface alone need not lift to the original exterior.
 
-The bounded program test has three successful base forms, covering 33
-original noncrossing matchings. Twelve related forms still need
-intermediate states outside the tested family. These are discovery
-results, not a Lean routing theorem or a proof that the family is
-repair-closed. A useful next theorem explains the successful routes
-structurally and identifies the extra invariant needed by the residual
-forms. If that invariant grows into a per-state strategy table, the
-decomposition or the operation domain needs revision.
+Every noncrossing perfect matching pairs opposite-parity positions.
+This yields a second uniform law: closing any finite sequence of
+even-start adjacent caps cannot create an odd-start adjacent corner pair
+strictly to their right. A displayed corner pair therefore belongs to
+the original exterior. The D0099 consumer uses this law for the three
+retained boundary forms, preserves the same accepted exterior chromogram,
+and reconstructs all nineteen source vertices from one explicit corner
+colouring. A second explicit formula reconstructs the side exit, retaining
+its two hidden cap choices; selection of that compatible side route
+remains open.
+
+The bounded program test succeeds on 33 original noncrossing matchings
+of these three forms. The universal selector over those matchings has
+not yet been proved in Lean. Twelve related forms still require
+intermediate states outside the tested family. The checked corner
+consumer is conditional on a faithful reading of the original matching
+and its guarded exit. It establishes neither repair closure of the
+whole family nor an ambient strict reduction or geometric supply.
+A concise progress invariant for the residual forms remains necessary.
+If it grows into a per-state strategy table, the decomposition or the
+operation domain needs revision.
 
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
@@ -313,6 +331,8 @@ Finite diamond chromogram-cover obligations & 100 replaced by shared laws;
 classification checks remain \\
 New distinction-interface colouring table & None \\
 New coverage gain from the distinction interface & None \\
+Adjacent-cap reconstruction & Two explicit core-colouring formulas;
+guarded corner repair retains the original exterior \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -344,12 +364,16 @@ and the need to revise hidden witnesses.
 \item \texttt{PartitionedBoundary}, \texttt{BoundaryDistinction} and
 \texttt{BoundaryDistinctionAudit}: exact region transport, the two
 interface failures and their actual source application.
+\item \texttt{KempeCupSplice}, \texttt{AdjacentCapSourceRepair} and
+\texttt{CapCupRoutingAudit}: uniform cap splicing, retained component
+choices, parity and guarded full-source corner repair.
 \end{itemize}
 
 Exact metrics and replay receipts are in
 \path{tools/fourcolor/classical/compression-ledger.json} and
 \path{tools/fourcolor/near-linear/boundary-distinction-measurements.json}.
-The latest checked mathematical milestone is commit \texttt{9e84df4c8}.
+The adjacent-cap replay and its remaining obligations are recorded in
+\path{tools/fourcolor/near-linear/cap-cup-routing-measurements.json}.
 The \href{fourcolor-compositional/README.md}{integration guide} gives the
 longer theorem map and links to the retained source files.
 

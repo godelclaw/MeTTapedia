@@ -6937,5 +6937,17 @@
     "original_certificate_dependencies_removed": 0,
     "complete_assembly_checks_removed": 0,
     "scope": "Exact update and reconstruction contract for fixed partitions, including a common refinement for two actual source updates. No universal Kempe selector, interface-width bound, strict ambient reduction or geometric supply. The common refinement retains almost all boundary distinctions in the measured cohort. The census is not credited as a bit or kernel saving."
+  },
+  "adjacent_cap_cup_routing": {
+    "receipt": "../near-linear/cap-cup-routing-measurements.json",
+    "status": "Uniform splicing, exact original-component readback and guarded corner reconstruction are kernel checked. Universal side selection, residual phases, strict reduction and supply remain open.",
+    "source_proof_bytes": 31910,
+    "frontend_wall_seconds": 16.18,
+    "explicit_core_colouring_formulas": 2,
+    "new_colouring_witness_table_bytes": 0,
+    "dependency_audit_roots": 15,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "credited_kernel_seconds_saved": 0
   }
 }

@@ -1,0 +1,151 @@
+{
+  "updated": "2026-10-07T13:12:56.819798+00:00",
+  "classification": "KERNEL_CHECKED_STRUCTURAL_LAWS_AND_GUARDED_SOURCE_CONSUMER",
+  "source": {
+    "configuration": "D0099.conf",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "vertices": 19,
+    "ordered_boundary_vertices": 11,
+    "core_vertices": 8,
+    "attribution": "Yuta Inoue catalogue (MIT); source and Kempe semantics reuse Gonthier and Chris Emery."
+  },
+  "replay_target": "kernelCapCupRouting",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.KempeCupSplice",
+      "source_sha256": "e9d8241cb25d43771d7305cb2b640221ca028498c170636e2aa436feac043771",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.742,
+      "olean_bytes": 3827328,
+      "olean_sha256": "c6a15c969570777865e2e9e88a7364f59940f357b8819891613f09d48bfab43c",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/KempeCupSplice.lean",
+      "source_bytes": 18680
+    },
+    {
+      "module": "MettapediaFourColor.AdjacentCapSourceRepair",
+      "source_sha256": "ead79e340eedd798de27ae8763f6d36d19a298024b8a2d5ca991f6f265cc4fe3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.046,
+      "olean_bytes": 412112,
+      "olean_sha256": "227f6190825407ef642f9031b88e8a1816b2451a7590496431d8fb91613af750",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSourceRepair.lean",
+      "source_bytes": 9876
+    },
+    {
+      "module": "MettapediaFourColor.CapCupRoutingAudit",
+      "source_sha256": "9da6061874e97a39d0c06b6815e4e133f0fce956a7b3347b0f7661fbf359f2f7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.392,
+      "olean_bytes": 2600,
+      "olean_sha256": "5954874ba72a59940cbb2011bc2d3fdb7aa7052664e4e7576cd64208c437b779",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/CapCupRoutingAudit.lean",
+      "source_bytes": 3354
+    }
+  ],
+  "replay_totals": {
+    "frontend_wall_seconds": 16.18,
+    "source_bytes": 31910,
+    "olean_bytes": 4242040,
+    "dependencies_prebuilt": true
+  },
+  "audit": {
+    "roots": 15,
+    "transitive_declarations": 5842,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "FourColor.Bulk",
+      "FourColor.fourColorTheorem",
+      "FourColor.CompositionalComplete",
+      "FourColor.WheelRepairData",
+      "FourColor.ExceptionalRepairData",
+      "FourColor.ResidualSeedRepairData",
+      "FourColor.DiamondProfileData"
+    ]
+  },
+  "checked_laws": [
+    "Adjacent-cap closing and deletion preserve free involutive noncrossing matchings at arbitrary boundary width.",
+    "Joint component observations read back exactly when the erased original edge choice is retained.",
+    "The full component relation is unchanged by splicing with the retained erased edge.",
+    "Every noncrossing perfect matching pairs positions of opposite parity.",
+    "A finite history of even-start adjacent caps cannot manufacture an odd-start adjacent corner strictly to their right.",
+    "The guarded D0099 corner consumer preserves the same accepted exterior chromogram and reconstructs a complete source colouring.",
+    "One middle and two outer boundary forms consume the same corner law with one or two caps.",
+    "Two explicit core-colouring formulas reconstruct the side and corner outputs; side readback remains conditional on coherent component choices."
+  ],
+  "explicit_core_colouring_formulas": 2,
+  "new_colouring_witness_table_bytes": 0,
+  "exploratory_test": {
+    "classification": "PROGRAM_CHECK_ONLY",
+    "original_matchings": 33,
+    "side_exits": 21,
+    "corner_exits": 12,
+    "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "verifier_sha256": "743028cb63b4175af9cda8ba4a9361d2cbc5a9b8e3fe14c7e6d04586f6e6b863",
+    "credited_as_universal_Lean_selector": false
+  },
+  "regression_checks": {
+    "kernelComplete": "passed",
+    "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  },
+  "accounting": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "discharging_computations_removed": 0,
+    "coverage_configurations_retained": 633,
+    "original_certificate_dependencies_retained": 629,
+    "published_discharging_rule_labels_retained": 32,
+    "kernel_seconds_saved": 0
+  },
+  "limits": [
+    "The source repair assumes an accepted exterior and a faithful reading of its original partner matching.",
+    "The guarded corner branch is supplied; a universal exit selector is not established.",
+    "The side selector and twelve residual boundary forms remain open.",
+    "No ambient strict reduction, geometric occurrence supply, family closure or colouring-algorithm cost bound is established.",
+    "The measured replay cost is for these three modules with dependencies prebuilt; it is not a whole-proof saving."
+  ],
+  "documentation": {
+    "classification": "DOCUMENTATION_UPDATE_CHECKED",
+    "pdf": "papers/benxiv/goertzel_4cp.pdf",
+    "pdf_sha256": "1695d199d2bf5edbb73aa090d0b10934a82ef1ee54d7180cbbca98aa9de71186",
+    "pages": 433,
+    "overview_pages": [
+      3,
+      8
+    ],
+    "bookmarks": 24,
+    "internal_links": 499,
+    "uri_links": 15,
+    "invalid_internal_links": 0,
+    "changed_pages_visually_reviewed": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "critical_log_findings": 0,
+    "readme_links_checked": 385,
+    "status_marker_payloads_preserved": true,
+    "historical_appendix_font_and_layout_warnings_retained": true,
+    "named_destinations": 1375,
+    "file_links": 3
+  }
+}

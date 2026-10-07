@@ -1790,3 +1790,17 @@ target kernelBoundaryDistinction pkg : Unit := do
         "BoundaryDistinctionAudit"]
       cwd := pkg.dir
       env := env }
+
+/-- Replay adjacent-cap splicing and exact original-component readback. -/
+target kernelCapCupRouting pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/cap-cup-routing",
+        "--library-output", ".lake/build/lib/lean", "--modules", "KempeCupSplice",
+        "AdjacentCapSourceRepair", "CapCupRoutingAudit"]
+      cwd := pkg.dir
+      env := env }

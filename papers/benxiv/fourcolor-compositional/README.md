@@ -1,9 +1,11 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 6 October 2026. Original complete assembly: `b99eaf006`.
+Updated 7 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
-The latest checked mathematical milestone is `9e84df4c8`.
+The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
+laws and their scope are recorded in the
+[replay receipt](../../../tools/fourcolor/near-linear/cap-cup-routing-measurements.json).
 
 ## Current account
 
@@ -24,10 +26,20 @@ The latest checked mathematical milestone is `9e84df4c8`.
   has 44,040 common-refinement profiles among 44,286 labelled proper
   boundaries. It is evidence of information growth, not a minimum-interface
   lower bound or a compression saving.
+- The [adjacent-cap law](../../../lean/fourcolor-classical/MettapediaFourColor/KempeCupSplice.lean)
+  preserves noncrossing at arbitrary boundary width and retains the exact
+  original-component choices through closing and readback. Its parity law
+  proves that guarded cap histories cannot manufacture the selected corner
+  pair. The [D0099 consumer](../../../lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSourceRepair.lean)
+  preserves the same accepted exterior and reconstructs all nineteen source
+  vertices in that corner branch. Two explicit core-colouring formulas handle
+  the corner and side outputs; the compatible side selector remains open.
 - Geometric supply, a progress-making compatible component selector and
-  termination for the complete intended class remain open. The next local
-  routing law must retain the correlation between a component's residual
-  exit and its hidden boundary updates.
+  termination for the complete intended class remain open. The corner result
+  assumes a faithful reading and a guarded exit. An independent program checks
+  all 33 matchings of three retained base forms, but the universal selector and
+  the twelve residual forms are not yet Lean-certified. No ambient strict
+  reduction or coverage saving is established by the new routing laws.
 
 ## Detailed development
 
