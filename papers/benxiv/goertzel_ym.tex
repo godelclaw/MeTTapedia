@@ -44,7 +44,7 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{7 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ad6146614300cb4de9f8a60a93e1c5d707360cff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -62,10 +62,12 @@ strong-coupling interval. It also verifies a gap $1/4096$ for the eliminated
 Maxwell fluctuations modulo gauge, with the Wilson quadratic normalization and
 exponential spatial decay of its curvature covariance. Three-color,
 physically normalized quadratic energy marks have total covariance row sum
-at most $3/2$, a spatially weighted bound, and nonzero variance. A local cubic
-error is also proved for the ordered nonlinear plaquette action. These
-results concern the discarded sector; they do not assert a mass for the full
-Maxwell field or a nonlinear weak-coupling comparison.
+at most $3/2$, a spatially weighted bound, and nonzero variance. For the nonlinear
+identity fiber, a local curvature estimate, exact rooted Haar reduction and a partition-function bound now yield local concentration
+with thresholds independent of volume. The ordered plaquette also has a
+proved cubic action remainder. These results concern the discarded sector;
+they do not assert a mass for the full Maxwell field or a normalized nonlinear
+covariance comparison.
 
 The missing connection is quantitative control of the actual weak-coupling
 trajectory and its transported observables. Exact covariance transport retains
@@ -129,8 +131,8 @@ The current dependency chain is
 The quadratic fluctuation results support the second line: eliminated
 physical modes have a uniform gap, their curvature covariance decays
 spatially, and correctly normalized quadratic energy marks have a uniform
-covariance budget. The nonlinear comparison and its iteration remain the
-missing analytic step.
+covariance budget. Nonlinear local control and exact Haar gauge reduction are
+now proved; the normalized spatial covariance comparison and its iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -473,6 +475,63 @@ is exactly the discarded term in the transport ledger. The paired chart
 preserves product Haar measure. This does not identify Haar with Lebesgue
 measure on gauge-fixed logarithmic coordinates.
 
+\paragraph{Nonlinear control and exact gauge reduction.}
+The coordinate paths used in the linear estimate also define a group-valued
+transport $g_U$, based at every even lattice site. Set
+$\widehat U=g_U\cdot U$. Lean proves
+\[
+ g_U(2x)=I,\qquad B(\widehat U)=B(U),
+\]
+and differentiates this actual gauge transformation to the additive
+coordinate-path gauge. No linearized constraint replaces $B(U)=I$ in the
+following result.
+
+\begin{theorem}[Nonlinear Wilson-fiber coercivity; Lean]\label{thm:nonlinear-fiber}
+For every four-dimensional torus of fine side $2(n+3)$ and every
+$\mathrm{SU}(2)$ field with $B(U)=I$, there are explicitly defined
+plaquette neighborhoods $N(\ell)$ such that
+\begin{align*}
+ \|\widehat U_\ell-I\|_{\mathrm{HS}}^2
+   &\leq64\sum_{p\in N(\ell)}\|U_p-I\|_{\mathrm{HS}}^2,\\
+ \sum_\ell\|\widehat U_\ell-I\|_{\mathrm{HS}}^2
+   &\leq4096\sum_p\|U_p-I\|_{\mathrm{HS}}^2.
+\end{align*}
+Each $N(\ell)$ contains at most eight plaquettes, whose base points are
+within distance two of the link base point in the existing torus metric.
+Each plaquette belongs to at most $512$ such neighborhoods. The global
+constant follows from the sharper ordered face-slot estimate. These
+constants precede volume, and no small-field or coupling premise is used.
+\end{theorem}
+
+For arbitrary $c=B(U)$, the ordered path comparison instead retains the
+cellwise reference link $R_c(\ell)$: it is the corresponding coarse link
+when the directional parity is one, and $I$ otherwise. The proved bound
+controls $\|\widehat U_\ell R_c(\ell)^{-1}-I\|_{\mathrm{HS}}^2$
+by $64$ times the curvature energy in $N(\ell)$. This reference lift
+is not yet a logarithmic Gaussian background.
+
+The measure reduction is exact. Split the original Haar-fiber coordinates
+into tree coordinates $T$ and remaining coordinates $v$. The gauge depends
+only on $T$; conditional on $T$, its action on $v$ is a product of left and
+right Haar translations. A proved skew-product change of variables then
+integrates out $T$. Writing $s_c(v)$ for the representative with tree
+links equal to $I$, the reduced law is
+\[
+ d\nu^{\mathrm{red}}_{n,\beta,c}(v)=
+ \frac{W_\beta(s_c(v))}{W_{\mathrm{coarse},\beta}(c)}\,dH(v),\qquad
+ \int W_\beta(s_c(v))\,dH(v)=W_{\mathrm{coarse},\beta}(c).
+\]
+For every continuous $F$, all real $\beta$ and all $c$,
+\[
+ \int F\bigl(\widehat{\operatorname{chart}(c,f)}\bigr)
+       d\nu_{n,\beta,c}(f)
+   =\int F(s_c(v))\,d\nu^{\mathrm{red}}_{n,\beta,c}(v).
+\]
+Gauge-invariant marks, including the original Wilson plaquette marks, have
+exactly the same conditional covariance on this section. The proof does
+not assume that a configuration-dependent gauge transformation preserves
+the original product measure.
+
 For the four actual fine links $v_i$ of a plaquette, let
 $\delta_i=v_i-I$ and $L_p=\delta_0+\delta_1-\delta_2-\delta_3$.
 On the local event $\|\delta_i\|_{\mathrm{HS}}\leq r\leq1$, Lean proves
@@ -489,11 +548,74 @@ $273R^3/(4\sqrt\beta)$. For error at most $\delta>0$, the explicit threshold is
  \beta\geq\max\left\{R^2,\left(\frac{273R^3}{4\delta}\right)^2\right\},
  \qquad\beta>0.
 \]
-These are local pointwise bounds, not probabilities of small-field events.
-$L_p$ uses matrix increments; identifying logarithmic tangent coordinates,
-their Haar and gauge-quotient factors, and the nonlinear background remains
-part of the comparison. Summing the local error over the whole volume does
-not give a volume-independent error estimate.
+Equation~\eqref{eq:local-cubic} is a pointwise bound. The nonlinear gauge
+estimate supplies a gauge-invariant sufficient hypothesis on $B(U)=I$:
+if $\|U_q-I\|_{\mathrm{HS}}^2\leq r^2/512$ on the union of the four
+link neighborhoods of $p$, then the same cubic bound holds for $L_p$
+formed from $\widehat U$. This union contains at most $32$ plaquettes,
+all within distance three of the base of $p$. For arbitrary retained $c$,
+if also $\|R_c(\ell)-I\|_{\mathrm{HS}}\leq s$ on the four links of $p$,
+where $r,s\geq0$ and $r+s\leq1$, the proved remainder is at most
+$273(r+s)^3/4$. Reference smallness is an additional hypothesis in the
+chosen coarse-anchor frame, not a consequence of curvature smallness.
+Logarithmic tangent coordinates and their Haar Jacobian still require a
+separate comparison; summing the local error over the entire volume does
+not give a uniform error estimate.
+
+\paragraph{Local concentration under the normalized identity-fiber law.}
+Let $p_r$ be the normalized Haar mass of
+$\{V\in\mathrm{SU}(2):\|V-I\|_{\mathrm{HS}}<r\}$, for $r>0$.
+Lean proves $0<p_r\leq1$. Write $N=(n+3)^4$ and let $M_n$ be the number
+of remaining co-tree coordinates; the proved counting bound is $M_n\leq64N$.
+The actual conditional partition function satisfies
+\begin{equation}\label{eq:fiber-partition-lower}
+ W_{\mathrm{coarse},\beta}(I)
+   \geq p_r^{M_n}\exp(-384\beta N r^2),\qquad \beta\geq0.
+\end{equation}
+The whole-volume product ball is used only for this logarithmic denominator
+estimate. Its probability is not claimed to stay positive uniformly in volume.
+
+\begin{theorem}[Local identity-fiber concentration; Lean]\label{thm:fiber-concentration}
+For every $\beta,r>0$, put
+\[
+ H_\beta(r)=384r^2-\frac{64\log p_r}{\beta}.
+\]
+For every volume, every fine plaquette $p$ and every fine link $\ell$,
+\begin{align*}
+ \mathbb E_{\nu_{n,\beta,I}}V(U_p)&\leq H_\beta(r),\\
+ \mathbb E_{\nu_{n,\beta,I}}\|\widehat U_\ell-I\|_{\mathrm{HS}}^2
+       &\leq2048H_\beta(r),\\
+ \nu_{n,\beta,I}\{\|\widehat U_\ell-I\|_{\mathrm{HS}}\geq s\}
+       &\leq\frac{2048H_\beta(r)}{s^2}\quad(s>0).
+\end{align*}
+Define the positive threshold
+\[
+ \beta_E(\varepsilon)=\max\left\{1,
+       -\frac{128}{\varepsilon}\log p_{\sqrt{\varepsilon/768}}\right\}.
+\]
+For $\varepsilon>0$, all $\beta\geq\beta_E(\varepsilon)$ give
+$\mathbb E V(U_p)\leq\varepsilon$ simultaneously for every volume and
+plaquette. For $\delta,s>0$, the threshold
+$\beta_E(\delta s^2/2048)$ gives the link-tail probability at most $\delta$
+simultaneously for every volume and link.
+\end{theorem}
+
+Nonnegative relative entropy gives
+$\beta\mathbb E\sum_pV(U_p)\leq-\log W_{\mathrm{coarse},\beta}(I)$.
+Together with \eqref{eq:fiber-partition-lower}, this bounds the mean action
+per coarse cell. Translation by an even lattice vector preserves the exact
+identity-fiber law; summing the translates of one plaquette and using
+nonnegativity gives the local bound. The nonlinear local estimate and
+Markov's inequality give the link bounds. The thresholds are explicit in
+Haar-ball mass; an elementary numerical formula for that mass is not used
+in the formal proof.
+
+These estimates control unscaled local deviations at $c=I$. They do not
+bound the covariance of $\beta V(U_p)$, supply exponential spatial
+summability of large-field errors, or establish concentration uniformly over
+retained backgrounds. In particular the required fluctuation scale
+$\beta^{-1/2}$ and the moments entering normalized covariance need stronger
+bounds than arbitrarily small deviations at a fixed local radius.
 
 \paragraph{Numerical diagnostics, separate from the proof.}
 The constrained physical Fourier diagnostic removes gauge zero modes. The
@@ -583,9 +705,13 @@ Four distinct obligations remain.
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial and normalized energy bounds are proved. The remaining
 comparison must retain the background term in
-\eqref{eq:gaussian-background}, control the Haar and gauge-coordinate
-factors, and bound local large-field contributions under the actual
-conditional and coarse measures. A precise first-step sufficient target is
+\eqref{eq:gaussian-background}, identify logarithmic Haar coordinates and
+bound spatially weighted local large-field contributions under the actual
+conditional and coarse measures. Rooted Haar reduction and unscaled local
+concentration at identity retained field are now proved. A nontrivial
+retained background can also change the quadratic operator; comparing that
+operator with the trivial-background $K_n$ needs proof, beyond adding a
+mean shift. A precise first-step sufficient target is
 \[
  \int\!\left|\operatorname{Cov}_{\nu_{n,\beta,c}}
     (\beta V_p,\beta V_q)-\mathcal B_{n,\beta,c}(p,q)\right|
@@ -598,7 +724,8 @@ assignment and coordinate identification. One also needs its background energy b
 $\beta\int\sum_a|h_p^a(c)|^2d\mu_{\mathrm{coarse},\beta}(c)\leq B$
 uniformly in $p$. The desired $\beta_{\mathrm w}>0$, $\eta>0$, $B<\infty$
 and $\varepsilon<\infty$ must precede $n$ and $\beta\geq\beta_{\mathrm w}$.
-Neither the assignment nor these bounds are supplied. Any admissible
+Neither that background assignment nor these normalized spatial bounds
+is supplied by Theorem~\ref{thm:fiber-concentration}. Any admissible
 background restriction must charge its complement in the same averaged
 estimate; a whole-volume small-field restriction is insufficient.
 The local threshold after \eqref{eq:local-cubic} controls one action
@@ -660,9 +787,9 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b9595a44f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/ad6146614300cb4de9f8a60a93e1c5d707360cff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ad6146614}}
 and its dependencies. The full semantic index is the
-\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
+\href{https://github.com/godelclaw/MeTTapedia/blob/ad6146614300cb4de9f8a60a93e1c5d707360cff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
 
 \begin{description}
@@ -692,8 +819,21 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/ad6146614300cb4de9f8a60a93e1c5d707360cff/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
+
+\item[Nonlinear Wilson fibers.]
+\ymlean{WilsonBlockGauge} proves the local and global nonlinear bounds,
+finite neighborhood geometry and curvature-based cubic remainder, including
+the explicit retained-reference hypothesis in
+\path{gaugeFix_potential_quadratic_remainder_of_reference}.
+\ymlean{SU2WilsonAssembly}, namespace \path{ScaleTwo.TreeGauge}, proves
+exact Haar gauge reduction, \path{identity_partition_lower},
+\path{conditional_plaquette_mean_le_epsilon} and
+\path{conditional_gaugeFix_tail_le_epsilon}.
+\ymlean{WilsonBlockElimination} supplies the relative-entropy estimate;
+\ymlean{WilsonDyadicObservableFlow} identifies the original marks' reduced
+conditional covariance with the existing transport ledger.
 
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
@@ -709,7 +849,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $2241$ declarations in the ten-module affected slice
+An exhaustive audit of $2898$ declarations in the twelve-module affected slice
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
 historical certificate. The snapshot uses Lean~4.34.0-rc2 and
@@ -725,11 +865,21 @@ does not discharge its remainder or large-field hypotheses here. Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
 families with bounded spectra, controlled sparsity and a stable gap; our
 finite-propagation and approximation estimates are independently proved.
+Chatterjee's finite-box axial gauge \cite{chatterjee-free-energy} conditions
+on the original tree variables before translating the remaining Haar links.
+Its nonlinear Poincar\'e bound depends on distance to the box anchor. Our
+periodic constrained fiber uses one fixed anchor per scale-two cell and has
+its own independently proved constants; no free-energy or covariance
+conclusion is imported from that source.
 Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
 nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
 
 \begin{thebibliography}{9}
+\bibitem{chatterjee-free-energy} S.~Chatterjee,
+\emph{The leading term of the Yang--Mills free energy},
+Journal of Functional Analysis \textbf{271} (2016), 2944--3005,
+Sections~9--10. \url{https://arxiv.org/abs/1602.01222v6}.
 \bibitem{clay} A.~Jaffe and E.~Witten,
 \emph{Quantum Yang--Mills Theory}, Clay Mathematics Institute problem description.
 \url{https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf}.
