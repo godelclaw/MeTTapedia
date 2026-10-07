@@ -42,9 +42,9 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{6 October 2026}
+\date{7 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1e8812ebd72b3b7a72bf4c12f7234fbbdfa2f9de/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -60,8 +60,12 @@ integration, generated interaction functions, finite-depth composition and a
 volume-uniform contraction in a spatially weighted norm on an explicit
 strong-coupling interval. It also verifies a gap $1/4096$ for the eliminated
 Maxwell fluctuations modulo gauge, with the Wilson quadratic normalization and
-the associated Gaussian covariance bound. The gap is on the discarded sector;
-it does not assert a mass for the full Maxwell field.
+exponential spatial decay of its curvature covariance. Three-color,
+physically normalized quadratic energy marks have total covariance row sum
+at most $3/2$, a spatially weighted bound, and nonzero variance. A local cubic
+error is also proved for the ordered nonlinear plaquette action. These
+results concern the discarded sector; they do not assert a mass for the full
+Maxwell field or a nonlinear weak-coupling comparison.
 
 The missing connection is quantitative control of the actual weak-coupling
 trajectory and its transported observables. Exact covariance transport retains
@@ -122,9 +126,21 @@ The current dependency chain is
  \text{nontrivial continuum limit and OS reconstruction}\quad\text{(open).}
 \end{gathered}
 \]
-The new quadratic fluctuation gap supports the second line by ruling out
-arbitrarily soft physical modes in the eliminated linear sector. It is not
-the missing nonlinear estimate itself.
+The quadratic fluctuation results support the second line: eliminated
+physical modes have a uniform gap, their curvature covariance decays
+spatially, and correctly normalized quadratic energy marks have a uniform
+covariance budget. The nonlinear comparison and its iteration remain the
+missing analytic step.
+
+In the v14 factor ledger, the new estimates address fluctuation control
+and a specific second cumulant of physically normalized local energies.
+They do not yet provide its full cumulant or recombination factors.
+For observable back-propagation, the relevant quantity is the covariance
+left inside an integration fiber; the exact ledger retains it at every
+scale. The Gaussian result supplies a model estimate for that term, while
+the nonlinear comparison determines whether it applies to the actual
+Wilson trajectory. The ordered two-link block and its norms below are
+concrete implementing choices, not identities already fixed by v14.
 
 Goertzel's v14 proposes extended extraction through canonical dimension $16$
 to make irrelevant interactions contract despite recombination losses. That
@@ -303,7 +319,7 @@ complex observables depending on links in the closed half torus. These are latti
 the strong-coupling gap nor site reflection positivity constructs a
 nontrivial continuum theory.
 
-\section{The eliminated quadratic modes have a uniform gap}\label{sec:maxwell}
+\section{Spatial control of the eliminated quadratic modes}\label{sec:maxwell}
 
 At the trivial background, the derivative of the actual ordered product
 \eqref{eq:block} is
@@ -354,30 +370,145 @@ identity fiber. This is an action expansion relative to Haar, not a proof
 that the nonlinear conditional measure converges to a Euclidean Gaussian;
 the coordinate Jacobian and the error estimates still matter.
 
-For $\beta>0$, the formalized one-color centered Gaussian on $\mathcal H_n$
-has precision $\beta D_n^*D_n$, where $D_n$ is curl restricted to
-$\mathcal H_n$. Its covariance is the inverse precision, and
+For $\beta>0$, the formalized one-color centered Gaussian $\gamma_{n,\beta}$
+on $\mathcal H_n$ has precision $\beta D_n^*D_n$, where $D_n$ is curl
+restricted to $\mathcal H_n$. Its covariance is the inverse precision, and
+$\operatorname{Var}\langle u,A\rangle\leq4096\|u\|_2^2/\beta$.
+The curvature covariance has additional structure:
 \[
- \operatorname{Var}\langle u,A\rangle
-    \leq\frac{4096}{\beta}\|u\|_2^2,
- \qquad
- \operatorname{Var}(\operatorname{curl}A(p))\leq\frac{65536}{\beta}.
+ K_n=D_n(D_n^*D_n)^{-1}D_n^*,\qquad
+ \operatorname{Cov}_{\gamma_{n,\beta}}
+   (\operatorname{curl}A(p),\operatorname{curl}A(q))
+     =\frac{K_n(p,q)}{\beta}.
 \]
-These are volume-independent size bounds. An off-diagonal spatial decay
-estimate for the constrained Gaussian curvature covariance is not yet
-proved. The full Maxwell field still has slow modes; the theorem concerns
-only fluctuations removed by this specific block map.
+Here $K_n$ is the orthogonal projection onto the physical curl image.
+In particular $K_n(p,p)=\sum_q K_n(p,q)^2\leq1$; the curvature variance is
+at most $1/\beta$.
 
-\paragraph{Numerical diagnostic, separate from the proof.}
-The reproducible Fourier diagnostic checks the constrained physical sector
-after removing gauge zero modes. Across the refined set of $1460$ sampled
-momenta, including momenta of order $2\pi/10^8$, the smallest computed
-physical eigenvalue was approximately $0.7084973779$. Eigen-equation, gauge
-and covariance-inverse residuals were at most $3.72\cdot10^{-14}$,
-$4.25\cdot10^{-15}$ and $1.81\cdot10^{-14}$, respectively. These are
-floating-point diagnostics, not certified error intervals or a proof of the
-uniform minimum. The independent Lean cell argument proves the smaller
-constant $1/4096$.
+\begin{theorem}[Spatial Gaussian curvature bound; Lean]\label{thm:maxwell-spatial}
+Let $d(p,q)$ be the circle-sup distance between the plaquette base points
+on the fine torus, in fine-lattice units. The constants
+\[
+ C=e,\qquad m=\frac1{6291456}>0
+\]
+are independent of $n$, $\beta>0$ and the plaquettes. For all such data,
+\[
+ \left|\operatorname{Cov}_{\gamma_{n,\beta}}
+  (\operatorname{curl}A(p),\operatorname{curl}A(q))\right|
+ \leq\frac{e}{\beta}e^{-m d(p,q)}.
+\]
+The estimate includes coincident plaquettes and periodic seams.
+\end{theorem}
+
+Locality is a separate part of the proof. Let $P$ be the orthogonal
+projection onto $\ker Q$: on each disjoint retained pair it sends
+$(a,b)$ to $((a-b)/2,(b-a)/2)$ and leaves unused links unchanged.
+Writing $C$ for the full curl operator, Lean proves
+$CPC^*=D_nD_n^*$. The former has propagation radius at most three.
+The physical eigenvalues lie in $[1/4096,256]$, so the polynomials
+$I-(I-CPC^*/256)^k$ approximate the range projection with a geometric error.
+Their finite propagation gives the displayed spatial estimate, a direct
+instance of the polynomial-approximation strategy for gapped spectral
+projectors \cite{benzi}. No locality is attributed to the orthogonal
+projection that removes gauge directions. The constants are conservative;
+the full Maxwell field still retains its slow physical modes.
+
+\paragraph{Physically normalized quadratic energy.}
+Take three independent copies of $\gamma_{n,\beta}$ and put
+\[
+ M_p=\frac\beta2\left[\sum_{a=1}^3(\operatorname{curl}A^a(p))^2
+       -\mathbb E\sum_{a=1}^3(\operatorname{curl}A^a(p))^2\right].
+\]
+The fourth Gaussian moment is proved from the moment-generating function;
+polarization gives the mixed fourth moment and independent copies give the
+color sum. These are the fourth-order pairings of Isserlis \cite{isserlis},
+including zero-variance cases, with no independence assumption on different
+plaquettes of the same color.
+
+\begin{theorem}[Normalized energy budget; Lean]\label{thm:maxwell-energy}
+For every volume, $\beta>0$ and positive plaquettes $p,q$,
+\begin{align*}
+ \operatorname{Cov}(M_p,M_q)&=\frac32K_n(p,q)^2,\\
+ \sum_q|\operatorname{Cov}(M_p,M_q)|&\leq\frac32,\\
+ |\operatorname{Cov}(M_p,M_q)|&\leq C_E e^{-2m d(p,q)},
+ \qquad C_E=\frac32e^2,\\
+ \sum_q e^{m d(p,q)}|\operatorname{Cov}(M_p,M_q)|
+     &\leq16C_E\mathcal V_4(m),
+ \qquad \mathcal V_4(t)=64(1-e^{-t/4})^{-4}.
+\end{align*}
+At every volume and every $\beta>0$, at least one such mark has positive
+variance. All constants precede the volume and coupling quantifiers.
+\end{theorem}
+
+The two factors of $\beta$ cancel the $\beta^{-2}$ from the square
+covariance, leaving no weak-coupling small factor. The row bound $3/2$
+applies to these Gaussian marks in the plaquette counting norm. Comparing
+it with v14's proposed fluctuation factor $1.65$ requires a separate
+nonlinear norm comparison.
+
+For an explicitly supplied retained curvature $h_p\in\mathbb R^3$, the
+shifted Gaussian energy uses $(\operatorname{curl}A^a(p)+h_p^a)^2$ instead.
+Its centered, $\beta/2$-normalized covariance is
+\begin{equation}\label{eq:gaussian-background}
+ \frac32K_n(p,q)^2+
+    \beta K_n(p,q)\sum_{a=1}^3h_p^a h_q^a.
+\end{equation}
+This identity is also proved in Lean. If both
+$\beta\sum_a(h_p^a)^2$ and $\beta\sum_a(h_q^a)^2$ are at most $B$, the
+absolute extra term is at most $Be\,e^{-m d(p,q)}$.
+Even a background of size $\beta^{-1/2}$ can therefore contribute order one.
+The supplied $h$ has not yet been identified with a background or conditional
+mean of the nonlinear Wilson fiber.
+
+\paragraph{The exact nonlinear law and a local action remainder.}
+At every real coupling and retained field $c$, Lean now identifies the
+normalized probability law
+\begin{equation}\label{eq:conditional-law}
+ d\nu_{n,\beta,c}(f)=
+ \frac{W_\beta(\operatorname{chart}(c,f))}
+      {W_{\mathrm{coarse},\beta}(c)}\,dH(f).
+\end{equation}
+Its expectation is the existing projected observable, and its covariance
+is exactly the discarded term in the transport ledger. The paired chart
+preserves product Haar measure. This does not identify Haar with Lebesgue
+measure on gauge-fixed logarithmic coordinates.
+
+For the four actual fine links $v_i$ of a plaquette, let
+$\delta_i=v_i-I$ and $L_p=\delta_0+\delta_1-\delta_2-\delta_3$.
+On the local event $\|\delta_i\|_{\mathrm{HS}}\leq r\leq1$, Lean proves
+\begin{equation}\label{eq:local-cubic}
+ \left|V(v_0v_1v_2^{-1}v_3^{-1})-\frac14\|L_p\|_{\mathrm{HS}}^2\right|
+     \leq\frac{273}{4}r^3.
+\end{equation}
+Matrix-product order and the inverse corrections are retained. The bound is
+instantiated on the exact nonlinear block fiber, without replacing its
+product constraint by $QA=0$. For $R\geq0$, $r=R/\sqrt\beta$ and $\beta\geq R^2$,
+the $\beta$-normalized action error is at most
+$273R^3/(4\sqrt\beta)$. For error at most $\delta>0$, the explicit threshold is
+\[
+ \beta\geq\max\left\{R^2,\left(\frac{273R^3}{4\delta}\right)^2\right\},
+ \qquad\beta>0.
+\]
+These are local pointwise bounds, not probabilities of small-field events.
+$L_p$ uses matrix increments; identifying logarithmic tangent coordinates,
+their Haar and gauge-quotient factors, and the nonlinear background remains
+part of the comparison. Summing the local error over the whole volume does
+not give a volume-independent error estimate.
+
+\paragraph{Numerical diagnostics, separate from the proof.}
+The constrained physical Fourier diagnostic removes gauge zero modes. The
+refined $1460$-momentum sample, including momenta of order $2\pi/10^8$,
+had minimum physical eigenvalue approximately $0.7084973779$;
+eigen-equation, gauge and covariance-inverse residuals were at most
+$3.72\cdot10^{-14}$, $4.25\cdot10^{-15}$ and $1.81\cdot10^{-14}$.
+A further complete Fourier-grid comparison, refined from side four to six,
+checks the local projection representation and transforms its covariance
+back to position space. On the side-six grid, the two covariance
+representations differ by at most $8.76\cdot10^{-13}$, projection
+idempotence has residual $6.68\cdot10^{-15}$, and the imaginary residual is
+$1.70\cdot10^{-17}$. The sampled normalized energy variance changes from
+$0.2292544$ to $0.2292317$. These are floating-point diagnostics with grid
+refinement, not certified error intervals or uniform spectral bounds.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -450,12 +581,28 @@ false uniform quadratic approximation at every retained configuration.
 Four distinct obligations remain.
 \begin{enumerate}
 \item \textbf{Spatial weak-coupling fluctuation control.}
-First obtain off-diagonal decay for the constrained Gaussian curvature
-covariance. Then control the non-Abelian action remainder, the Haar
-coordinate factor, background dependence and large fields under the actual
-generated conditional measures. A positive quadratic gap at the identity
-does not imply these bounds. Plaquette energy marks are quadratic to leading
-order, so fourth-moment control and their normalization also enter.
+The Gaussian spatial and normalized energy bounds are proved. The remaining
+comparison must retain the background term in
+\eqref{eq:gaussian-background}, control the Haar and gauge-coordinate
+factors, and bound local large-field contributions under the actual
+conditional and coarse measures. A precise first-step sufficient target is
+\[
+ \int\!\left|\operatorname{Cov}_{\nu_{n,\beta,c}}
+    (\beta V_p,\beta V_q)-\mathcal B_{n,\beta,c}(p,q)\right|
+       d\mu_{\mathrm{coarse},\beta}(c)
+       \leq\varepsilon e^{-\eta d(p,q)},
+\]
+where $\mathcal B$ is the right side of
+\eqref{eq:gaussian-background} for a specified gauge-fixed background
+assignment and coordinate identification. One also needs its background energy budget, for example
+$\beta\int\sum_a|h_p^a(c)|^2d\mu_{\mathrm{coarse},\beta}(c)\leq B$
+uniformly in $p$. The desired $\beta_{\mathrm w}>0$, $\eta>0$, $B<\infty$
+and $\varepsilon<\infty$ must precede $n$ and $\beta\geq\beta_{\mathrm w}$.
+Neither the assignment nor these bounds are supplied. Any admissible
+background restriction must charge its complement in the same averaged
+estimate; a whole-volume small-field restriction is insufficient.
+The local threshold after \eqref{eq:local-cubic} controls one action
+remainder, not this normalized covariance comparison.
 
 \item \textbf{A weak-to-strong entrance trajectory.}
 Prove that a weak-coupling Wilson sequence reaches the spatial interaction
@@ -513,9 +660,9 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/1e8812ebd72b3b7a72bf4c12f7234fbbdfa2f9de/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1e8812ebd}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b9595a44f}}
 and its dependencies. The full semantic index is the
-\href{https://github.com/godelclaw/MeTTapedia/blob/1e8812ebd72b3b7a72bf4c12f7234fbbdfa2f9de/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
+\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
 
 \begin{description}
@@ -537,12 +684,16 @@ The following short map identifies the principal current claims.
 \ymlean{MarginalBlindness} contains the discarded-covariance obstruction.
 
 \item[Eliminated Maxwell modes.]
-\ymlean{WilsonMaxwellBlock}, especially
-\path{hasDerivAt_blockField}, \path{uniform_fluctuation_gap},
-\path{Gaussian.covariance_precision} and \path{Gaussian.variance_le};
-the identity-fiber action and conditional normalization are integrated in
-\ymlean{SU2WilsonAssembly}. The diagnostic is
-\href{https://github.com/godelclaw/MeTTapedia/blob/1e8812ebd72b3b7a72bf4c12f7234fbbdfa2f9de/tools/yang-mills/maxwell_block_gap_diagnostic.py}{\path{maxwell_block_gap_diagnostic.py}}.
+\ymlean{WilsonMaxwellBlock}: \path{Spatial.curvature_covariance_decay},
+\path{Gaussian.energyMark_covariance_eq} and
+\path{Gaussian.energyMark_covariance_weighted_sum}. The same module proves
+the row bound, background correction and local cubic remainder.
+\ymlean{SU2WilsonAssembly} supplies the exact conditional law and scaled
+remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
+the ledger. Gaussian moment identities are in
+\path{ProbabilityTheory/Moments/Gaussian.lean}. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/b9595a44f5d91709ecbaa8b437bc7b9a73360305/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+is separate from the proofs.
 
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
@@ -557,27 +708,26 @@ the identity-fiber action and conditional normalization are integrated in
 trace-order and quotient certificates.
 \end{description}
 
-The latest Maxwell integration was checked together with its affected
-consumers; an exhaustive declaration audit of the nine-module change covered
-$2038$ declarations and found only \path{propext},
-\path{Classical.choice} and \path{Quot.sound}. This is the scope of that
-audit, not a claim that every source named in the historical appendices was
-rebuilt in the present documentation revision. The source snapshot uses
-Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}. Exact finite certificates are
-distinguished below from analytic comparisons and floating-point experiments.
+The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
+An exhaustive audit of $2241$ declarations in the ten-module affected slice
+finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
+This states the audit scope; it is not an independent re-audit of every
+historical certificate. The snapshot uses Lean~4.34.0-rc2 and
+Mathlib~\texttt{85e3a25}. Analytic comparisons and floating-point experiments
+remain distinguished from checked formal statements.
 
 \paragraph{Primary literature and applicability.}
-Dimock's covariant axial-gauge construction provides a relevant comparison
-for constrained Abelian fluctuation estimates \cite{dimock}. Its translated
-path averages, axial constraints and odd blocking convention differ from
-the anchored scale-two product used here. The present bound is proved for
-our own map; no constant is imported across that difference. Balaban's
-four-dimensional small-field effective-action programme is a primary source
-for the broader analytic strategy \cite{balaban}. It does not, by citation
-alone, discharge the nonlinear remainder, large-field or transport
-hypotheses of this formalization. Goertzel's v14 is the proposal audited in
-the appendices; the exact integration and local gap statements above are
-separate proved results within the same Wilson/RG programme.
+Dimock's constrained Abelian fluctuation estimates \cite{dimock} use
+translated path averages, axial constraints and odd blocking; no constants
+are imported into our anchored scale-two map. Balaban's four-dimensional
+small-field programme \cite{balaban} motivates the nonlinear analysis but
+does not discharge its remainder or large-field hypotheses here. Benzi,
+Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
+families with bounded spectra, controlled sparsity and a stable gap; our
+finite-propagation and approximation estimates are independently proved.
+Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
+nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
+the appendices, with these new estimates located inside its Wilson/RG route.
 
 \begin{thebibliography}{9}
 \bibitem{clay} A.~Jaffe and E.~Witten,
@@ -591,6 +741,14 @@ gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
 Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 \url{https://doi.org/10.1007/BF01215223}.
+\bibitem{benzi} M.~Benzi, P.~Boito and N.~Razouk,
+\emph{Decay Properties of Spectral Projectors with Applications to Electronic Structure},
+SIAM Review \textbf{55} (2013), 3--64.
+\url{https://arxiv.org/abs/1203.3953}.
+\bibitem{isserlis} L.~Isserlis,
+\emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
+Biometrika \textbf{12} (1918), 134--139.
+\url{https://doi.org/10.1093/biomet/12.1-2.134}.
 \end{thebibliography}
 
 \clearpage
