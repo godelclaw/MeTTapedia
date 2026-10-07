@@ -1,0 +1,70 @@
+{
+  "OPEN": "a signed upper estimate for the complete higher return, valid on all available same-datum prefixes",
+  "fixtures": [
+    {
+      "complete_pressure_modes": 82,
+      "complete_velocity_modes": 22,
+      "curl_parent_work": "-43/1687296",
+      "full_pressure_work": "-28159/57578976000",
+      "gradient_parent_work": "15/1124864",
+      "gradient_square_production": "1109/65804544",
+      "literal_stretching_rate": "53923/12795328000",
+      "mixed_diffusion_work": "0",
+      "name": "complete coupled state identity; reachability not assumed"
+    },
+    {
+      "complete_pressure_modes": 82,
+      "complete_velocity_modes": 22,
+      "curl_parent_work": "-43/839808",
+      "full_pressure_work": "1159/462944160",
+      "gradient_parent_work": "5/186624",
+      "gradient_square_production": "16805/740710656",
+      "literal_stretching_rate": "241/308629440",
+      "mixed_diffusion_work": "0",
+      "name": "complete coupled state identity; reachability not assumed"
+    },
+    {
+      "complete_pressure_modes": 850,
+      "complete_velocity_modes": 130,
+      "curl_parent_work": "-444833238105663784284203922464389/51308184918440765938368448578768076800",
+      "full_pressure_work": "-90444822845166336577996034496802832071014993283/28379810176932184490617281626854975119256923301478400",
+      "gradient_parent_work": "41847327592473162252164424169/31095869647539858144465726411374592",
+      "gradient_square_production": "3298257789008753743349471767786532362291/40871801287160949147483481080002127233600716800",
+      "literal_stretching_rate": "-352822188524228465872139757012863994828374858037001/37546488864081280081086663592329132082776909527855923200",
+      "mixed_diffusion_work": "17433738690480521514088163/16870589001486468177336006082560",
+      "name": "complete polynomial state identity; reachability not assumed"
+    },
+    {
+      "complete_pressure_modes": 4,
+      "complete_velocity_modes": 6,
+      "curl_parent_work": "0",
+      "full_pressure_work": "0",
+      "gradient_parent_work": "0",
+      "gradient_square_production": "0",
+      "literal_stretching_rate": "0",
+      "mixed_diffusion_work": "0",
+      "name": "actual original time: b=0"
+    },
+    {
+      "complete_pressure_modes": 0,
+      "complete_velocity_modes": 8,
+      "curl_parent_work": "0",
+      "full_pressure_work": "0",
+      "gradient_parent_work": "0",
+      "gradient_square_production": "0",
+      "literal_stretching_rate": "0",
+      "mixed_diffusion_work": "0",
+      "name": "invariant triangular structural control"
+    }
+  ],
+  "forecast_defect": "eta_prime is this complete rate minus G_lead_prime; no pressure, parent or mixed diffusion sign is discarded",
+  "full_work_rate": "g(b)_prime=integral xi^T(B^T B-P)xi+R_xi^T B xi+xi^T B R_xi+xi^T R_B xi-2nu sum_k[(partial_k xi)^T B partial_k xi+(partial_k xi)^T partial_k B xi+xi^T partial_k B partial_k xi]",
+  "heat": "h_t=nu Delta h, with the same original datum and heat age across every physical seam",
+  "material_curl": "D_u xi=nu Delta xi+B xi+R_xi",
+  "material_gradient": "D_u B=nu Delta B-B^2-P+R_B",
+  "notation": "u=h+b, H=grad h, B=grad b, G=H+B, xi=curl b, zeta=curl h, P=Hess p(u)",
+  "retained_curl_source": "R_xi=H xi+G zeta-u.grad zeta",
+  "retained_gradient_source": "R_B=-BH-HB-H^2-u.grad H",
+  "scope": "general PDE identities analytic on smooth periodic flows or whole-space flows with the required integrability; exact full finite-Fourier checks; no remainder payment or new Lean theorem",
+  "source_sha256": "dbb9ce41dc8b2255e96375622411f0604afda5dfa1a9ce85df55d421f48e6e41"
+}

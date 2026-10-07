@@ -49,7 +49,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 5, 2026}
+\date{October 7, 2026}
 
 \begin{document}
 \maketitle
@@ -69,9 +69,12 @@ continuation are checked in Lean in the stated periodic and whole-space
 classes. Compatible whole-space solution segments have additive signed costs;
 one nonnegative reserve would bound all their continuations. Analytic
 calculations provide finite payments for original heat parents and several
-controlled interaction classes. A coupled periodic family generates positive
+controlled interaction classes. A reciprocal periodic benchmark now has a
+complete pressure-history payment from an enclosed prefix and a viscous
+Bellman tail. A different coupled family generates positive
 self-stretching, has a paid leading return, and has a strictly depleting next
-amplitude coefficient. Its complete higher return remains uncontrolled.
+amplitude coefficient. Its complete defect equation retains pressure,
+parent work and mixed diffusion; its higher return remains uncontrolled.
 Distinction observers connect a uniform margin below saturation to
 continuation, and expose directional information lost by coarse summaries.
 The arbitrary-data finite-horizon history estimate remains open. Earlier
@@ -207,6 +210,41 @@ pressure and the evolution of hidden parents remain part of the physical
 defect. The earlier scale-local pancake budgets are possible sufficient
 routes to the payment, not already discharged hypotheses.
 
+\subsection{A complete physical payment, with its remaining defect visible}
+
+For a smooth mean-zero solenoidal flow on the normalized period-$2\pi$ torus,
+write
+$Z=\|\nabla u\|_2^2$, $D=\|\Delta u\|_2^2$ and
+$R_\delta=120Z/(\delta\nu)$, $\delta>0$. The analytic pressure estimate
+$\|\nabla p\|_4\le120D$ and the exact gradient balance give
+\[
+ R_\delta'+\|\nabla p\|_4
+ \le\frac{240}{\delta\nu}
+ \bigl[g-(1-\delta/2)\nu D+\langle\nabla u,\nabla f\rangle\bigr].
+\]
+The solenoidal force $f$ is displayed to identify its work; the pressure
+is the canonical velocity pressure and the target has $f=0$.
+For $\nu=1/4$ and $\|\nabla u\|_2\le1/64$, the unforced gradient
+estimate preserves this region and makes the right side nonpositive
+with $\delta=7/10$. For the original stochastic pressure impulse
+$P_t=\int_0^t\nabla p(s,X_s)\,ds$ and $\Phi(t)=\mathbb E|P_t|^4$,
+uniform spatial marginals and Minkowski imply
+\[
+ \Phi(t)^{1/4}+R_\delta(u(t))
+ \le\Phi(s)^{1/4}+R_\delta(u(s)).
+\]
+This pays the actual future while retaining the past impulse.
+
+For the reciprocal datum $u_0=(\sin y+\sin z,\sin x,\sin x)$,
+$\nu=1/4$, a complete residual certificate accepts 266 physical intervals
+through $T=133/8$, where the actual gradient norm is below $1/64$.
+The prefix and this tail give $\sup_{t\ge0}\Phi(t)<3.27$ and the
+ordinary signed renewal allowance $K=168$ on every prefix.
+This is analytic/computational under the stated binary64 model,
+not a new Lean theorem. It covers this datum and its scaling family.
+For arbitrary flows, the signed stretching defect in the first inequality
+is still unpaid. The next benchmark below is a different family.
+
 \section{A coupled-parent benchmark: growth, payment and depletion}
 \label{sec:current-benchmark}
 
@@ -290,6 +328,10 @@ estimate for this benchmark is
 with one original-data allowance for all same-datum prefixes. It would bound
 $\|\nabla b\|_2^2$ and hence the complete gradient energy. This estimate is
 open; its arbitrary-data analogue remains the larger objective.
+The complete evolution of $\eta$ is now derived: it retains the canonical
+pressure of $u$, all original-parent terms, and the signed mixed diffusion
+contractions. Exact Fourier fixtures check that equation independently of
+the coefficient expansion. They supply no upper estimate for its full work.
 
 \subsection{The next complete correction is depleting}
 
@@ -430,6 +472,9 @@ Compatible signed histories
 Original heat and coupled returns
  & Analytic PDE estimates and exact coefficient/sign checks
  & Complete higher nonlinear history \\
+Complete reciprocal pressure history
+ & Enclosed physical prefix and analytic Bellman tail; $K=168$
+ & Stated datum and viscosity; not Lean-certified \\
 Distinction observer and summary obstruction
  & Lean observer/continuation and rational non-factorization;
    analytic PDE identification
@@ -449,10 +494,15 @@ The current source entry points are:
        the formal contracts used above.
  \item \path{lean/navier-stokes/labs/README.md}: complete analytic derivations,
        especially the original-heat payment (254)--(257), coupled return
-       CCR1--CCR10 and distinction application DCH1--DCH10.
+       CCR1--CCR10, distinction application DCH1--DCH10, pressure reserve
+       PHB1--PHB5 and complete defect CHD1--CHD3.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
+ \item \path{pressure_history_bellman.py} and
+       \path{coupled_heat_defect.py}: complete-history scalar replay,
+       physical reserve and full defect checks. The original Fourier
+       certificate supplies the spatial residual premises.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

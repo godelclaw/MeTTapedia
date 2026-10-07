@@ -1,0 +1,46 @@
+{
+  "OPEN": "arbitrary-history depletion/payment, and the separate full coupled-caloric higher return",
+  "certification": "analytic physical estimates and exact algebra; no new Lean declarations or axioms",
+  "complete_benchmark": {
+    "budget": "2 integral_0^t [g(u(s))-g(u0)] ds <= nu integral_0^t D(u(s)) ds+168 on every available same-datum smooth prefix",
+    "complete_record_sha256": "7475302ee6c09a3cc8dca5a4cddbfde59ce05f7fcbd6074791cc812fb91015d6",
+    "gradient_energy_ceiling": "3",
+    "intervals": 266,
+    "ordinary_signed_renewal_allowance": "168",
+    "original_datum": "(sin y+sin z,sin x,sin x)",
+    "price_derivation": "Original finite reference comparison plus R_delta at the certified seam; no reset or unknown-future norm",
+    "scope": "this periodic datum; NS scaling gives a fixed-ratio family, not all initial amplitudes or arbitrary data",
+    "seam_time": "133/8",
+    "total_dissipation_ceiling": "66417/100",
+    "trust": "analytic/computational with the complete Fourier premises from the original certificate; scalar replay alone does not regenerate them",
+    "velocity_L4_ceiling": "3",
+    "viscosity": "1/4",
+    "whole_lifetime_pressure_fourth_moment_ceiling": "327/100"
+  },
+  "physical_controls": {
+    "amplitude": "1/128",
+    "conclusion": "The explicit forcing leg is necessary even inside the small-gradient region",
+    "forced": "u(t)=u0, force=2 nu u0: R_prime=0 while ||grad p||_4>0, so the force-free decrease fails",
+    "gradient_energy": "1/16384",
+    "gradient_force_work": "1/32768",
+    "pressure_L4_fourth_power": "5/4611686018427387904",
+    "reciprocal_original": {
+      "L4_fourth_power": "23/4",
+      "gradient_energy": "2",
+      "stretching": "0"
+    },
+    "unforced": "u(t)=exp(-2 nu t)u0, p(t)=exp(-4 nu t)p0; the physical reserve pays the full pressure cost",
+    "viscosity": "1/4"
+  },
+  "reserve": {
+    "domain": "normalized period-2pi torus, mean-zero smooth solenoidal flow; any displayed force is solenoidal, with canonical velocity pressure",
+    "invariant_tail": "nu=1/4, ||grad u||_2<=1/64, delta=7/10",
+    "physical_defect": "R_delta_prime+||grad p||_4 <= 240/(delta nu) [g-(1-delta/2)nu D+<grad u,grad force>]",
+    "pressure_bound": "||grad p||_4 <= 12 C_A ||grad u||_2^(1/2) ||Delta u||_2^(3/2) <= 120 D",
+    "same_history": "Phi(t)^(1/4)+R_delta(u(t)) <= Phi(s)^(1/4)+R_delta(u(s)) in the invariant unforced region",
+    "scope": "analytic physical inequalities; exact coefficient algebra, not a proof of arbitrary-flow depletion",
+    "storage": "R_delta=120 Z/(delta nu), Z=||grad u||_2^2, D=||Delta u||_2^2",
+    "tail_price": "75/448"
+  },
+  "source_sha256": "ce6573f80e369dcf7e1c3cde93ed2863b9595397bb1cbc55f4e7e5401f97c5d7"
+}

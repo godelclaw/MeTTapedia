@@ -38641,7 +38641,7 @@ would discard a nonzero history. These tests supplement the analytic
 inequalities and exact outward implementation; high precision alone is
 not the justification for the error bounds.
 
-### First complete physical intervals and the remaining decision
+### Complete reciprocal prefix and its future payment
 
 For the actual unforced normalized-period-2pi datum
 
@@ -38660,8 +38660,9 @@ using reference integration step 1/128. The resulting upper bounds are:
 The displayed decimals are rounded upward. The bounds retain all spatial
 outputs, the complete time polynomials and their arithmetic errors. The
 shared endpoint comparison passes, and the second interval inherits both
-nonzero path error and moment error. These are short physical prefixes;
-they do not establish the all-time pressure allowance.
+nonzero path error and moment error. These initial two intervals are short
+physical prefixes. The complete grid-40 run below supplies the remaining
+intervals and the tail handoff.
 
 Run the checks and two-interval example from this package with:
 
@@ -38671,13 +38672,34 @@ python3 -O labs/pressure_history_certificate.py
 python3 -O labs/pressure_history_certificate.py --prefix --n 12 --final .125
 ```
 
-The stronger grid-40 run is testing the complete prefix to time 18.
-At viscosity 1/4 the fixed tail consumer requires actual H1<=1/64 and
-an inherited pressure fourth-moment bound at most 4. If accepted, its
-remaining fourth-root cost is at most 75/448, including mixed costs with
-the past. Formula (796) then gives a full bound below 63/10<757/120,
-the original heat stock for this particular datum. Until every required
-interval and that seam pass, this stronger payment is unproved.
+The completed grid-40 run accepts 266 consecutive intervals through
+T=133/8=16.625. It stops at the first accepted tail handoff, before the
+prescribed upper endpoint 18. The complete record is
+[pressure_history_certificate_result.json](pressure_history_certificate_result.json).
+Throughout the prefix its actual pressure fourth-moment upper bound is
+1.928696079723475, rounded upward. At the seam the actual gradient norm
+is at most 0.01552751163608959<1/64. All sixteen reconstructed fields
+have matching endpoints, and the cumulative comparison retains their
+original history. The largest gradient-error control is below 0.000801.
+
+Formula (796) now pays the complete future, giving the original
+all-time bound 63/10<757/120. The sharper gradient Bellman reserve
+[below](#a-physical-bellman-reserve-pays-a-complete-reciprocal-history)
+improves that bound to 3.27 and supplies the ordinary signed stretching
+allowance 168. These are bounds for the full nonlinear evolution,
+including all its later returns, at this datum and viscosity.
+
+Reproduce the full spatial/time certificate with:
+
+```text
+python3 -O labs/pressure_history_certificate.py --prefix --n 40 --nu .25 --dt .0078125 --h .0625 --final 18
+```
+
+The new `pressure_history_bellman.py` replays all 266 saved scalar
+controls and computes the final prices. Scalar replay alone does not
+regenerate the Fourier residual premises; the original complete run
+supplies them. The analytic/computational certificate uses the explicit
+binary64 model of the preceding enclosure sections and is not Lean-certified.
 
 The universal obligation is different: establish a finite initial-data
 reserve for arbitrary concentration and mutually renewing parents.
@@ -59544,3 +59566,171 @@ summary may preserve a valid upper cost bound without predicting every cost
 exactly. Any proposed upper bound still needs an original-data price and
 control as scales and nonlinear returns increase. Another finite coefficient
 alone cannot establish that history payment.
+
+## A physical Bellman reserve pays a complete reciprocal history
+
+`pressure_history_bellman.py` identifies the viscous reserve behind the
+completed reciprocal certificate. Its physical inequality is analytic.
+The checker verifies exact algebra, forced/unforced controls, and all
+266 saved scalar comparisons. The original complete run supplies the
+Fourier residual premises; scalar replay does not regenerate them.
+These are analytic/computational results under the explicit binary64
+model of the enclosure sections, not new Lean certificates.
+
+### The pressure cost has an explicit signed defect
+
+Use normalized period-2pi norms, canonical pressure and a smooth mean-zero
+solenoidal flow. Retain a solenoidal external force f only to identify its
+work leg; the pressure here is the canonical velocity pressure:
+
+```text
+Z=||grad u||2^2, D=||Delta u||2^2=||grad omega||2^2,
+g=integral omega^T grad u omega, W=integral grad u:grad f,
+R_delta=120 Z/(delta nu), delta>0.                    (PHB1)
+```
+
+Taking the zero reference in (787), with C_A=sqrt(26pi)<10 and
+mean-zero Poincare, gives
+
+```text
+||grad p||4<=12 C_A ||grad u||2^(1/2)||Delta u||2^(3/2)<=120 D,
+Z'=2g-2nu D+2W,
+R_delta'+||grad p||4
+ <=[240/(delta nu)] [g-(1-delta/2)nu D+W].             (PHB2)
+```
+
+No favorable sign of the remaining stretching is assumed. For the
+unforced invariant region nu=1/4, ||grad u||2<=1/64, (788) with zero
+reference gives Z'+(7/10)nu D<=0: theta=2kappa||grad u||2^4/nu<3/10
+at the boundary, and the same inequality preserves that boundary.
+Thus delta=7/10 gives R_delta'+||grad p||4<=0, with entry price at
+most 75/448, the earlier tail allowance (795).
+
+Let X be the actual forward stochastic flow with Brownian variance 2nu
+and uniform original position. Incompressibility preserves its uniform
+spatial marginals. Keep the original P_t=integral_0^t grad p(s,X_s)ds
+and Phi(t)=E|P_t|^4. Minkowski then proves, throughout that region,
+
+```text
+Phi(t)^(1/4)+R_delta(u(t))
+ <=Phi(s)^(1/4)+R_delta(u(s)), t>=s.                 (PHB3)
+```
+
+The original P_s remains on the right, including all past/future mixed
+costs. This is a physical Bellman upper contract without a seam reset.
+Its arbitrary-data depletion hypothesis is not proved by (PHB2).
+
+### An explicit force replaces the resource
+
+For epsilon=1/128 set u0=epsilon(sin x cos y,-cos x sin y,0).
+Canonical pressure cancels its Euler nonlinearity and Delta u0=-2u0.
+The actual unforced solution u(t)=exp(-2nu t)u0,
+p(t)=exp(-4nu t)p0 satisfies the complete payment above.
+
+The forced stationary solution u=u0, f=2nu u0 instead has R_delta'=0
+and ||grad p||4>0. Exactly Z=epsilon^2, D=2epsilon^2,
+W=2nu Z and ||grad p||4^4=5epsilon^8/64. Hence 2W=2nu D replaces
+the lost gradient resource. Dropping W would make the claimed decrease
+false even in the small-gradient region. This stationary diagnostic is
+distinct from the imported forced singularity and changes none of its
+hypotheses. An unforced exterior would have to supply any such work
+from its own evolving state.
+
+### One original datum pays every later return
+
+For u0=(sin y+sin z,sin x,sin x), nu=1/4, the complete prefix through
+T=133/8 has actual endpoint gradient bound Y_T=0.015527511636089586
+and maximum whole-prefix Phi bound 1.9286960797234742. Therefore
+
+```text
+sup_(t>=0) Phi(t)
+ <=[root4(1.9286960797234742)+120 Y_T^2/((7/10)nu)]^4
+ <327/100=3.27<757/120.                              (PHB4)
+```
+
+Roots are bounded by exact rational squaring. This original-certificate
+lifetime price does not assert an early-time comparison with the sharper
+heat curve. The existing conditional transport representation gives
+||u(t)||4<=||u0||4+Phi(t)^(1/4)<8/5+7/5=3.
+
+The original resources are Z(0)=2, g(0)=0 and ||u0||4^4=23/4.
+The saved controls give Z(t)<3; the viscous tail preserves that bound.
+With the reference Hessian majorants V2 and the cumulative error-energy
+account from (810),
+
+```text
+integral_0^infinity D_u
+ <=2 sum_intervals (1/16)V2^2
+       +2(final error-energy account)/nu+5/3584
+ <66417/100,
+2 integral_0^t [g(u(s))-g(u0)] ds
+ <=nu integral_0^t D_u(s) ds+168.                     (PHB5)
+```
+
+The last step uses the exact balance
+2 integral g-nu integral D=Z(t)-Z(0)+nu integral D
+<1+(1/4)(66417/100)<168. Thus one original-data allowance pays every
+available same-datum prefix on every horizon and supplies the existing
+periodic continuation consumers. All nonlinear outputs and later returns
+are retained. NS scaling gives a fixed-ratio family, not every amplitude
+or arbitrary data.
+
+Run `python3 -O labs/pressure_history_bellman.py`; the archive is
+`pressure_history_bellman_results.json`. This reciprocal benchmark is
+paid. The different three-parent higher return in (CCR10) remains open.
+
+## The complete heat remainder retains pressure, parents and mixed diffusion
+
+`coupled_heat_defect.py` identifies the physical evolution that (CCR10)
+must control. Subtract the original full heat flow h_t=nu Delta h
+from an actual smooth unforced solution u=h+b. On a periodic domain,
+or on the whole space with the integrability and decay required below,
+write
+
+```text
+H=grad h, B=grad b, G=H+B, xi=curl b, zeta=curl h,
+P=Hess p(u), D_u=partial_t+u.grad,
+R_B=-BH-HB-H^2-u.grad H,
+R_xi=H xi+G zeta-u.grad zeta.                        (CHD1)
+```
+
+The full NS and heat equations give
+
+```text
+D_u B=nu Delta B-B^2-P+R_B,
+D_u xi=nu Delta xi+B xi+R_xi.                        (CHD2)
+```
+
+P is the canonical pressure of the entire u, including every generated
+parent. Incompressibility cancels integrated transport. Differentiation
+and integration by parts give
+
+```text
+g(b)'=integral [xi^T(B^T B-P)xi
+                +R_xi^T B xi+xi^T B R_xi+xi^T R_B xi]
+ -2nu sum_k integral [(partial_k xi)^T B(partial_k xi)
+       +(partial_k xi)^T(partial_k B)xi
+       +xi^T(partial_k B)(partial_k xi)].              (CHD3)
+```
+
+The B^2 terms cancel exactly; B^T B, full pressure and signed mixed
+diffusion remain. For the three-parent benchmark eta' is this complete
+rate minus G_lead'. Neither the identity nor the negative degree-twelve
+coefficient bounds the full eta.
+
+The checker compares (CHD2) with literal NS derivatives and (CHD3) with
+an independently differentiated cubic. Fixtures retain the transverse
+parent, opposite pressure-work signs and a nonzero mixed diffusion
+contraction. Nontrivial polynomial states test an identity; they are not
+asserted to be reached from the special three-parent datum. The actual
+original-time fixture has b=0, and the invariant triangular control
+cancels every displayed work term.
+
+Run `python3 -O labs/coupled_heat_defect.py`; exact values are archived in
+`coupled_heat_defect_results.json`. The PDE differentiation and integration
+are analytic, not newly Lean-certified. The pure square/pressure algebra
+reuses `JointCubicRenewal.physical_cubic_rate`. The next required result
+is a signed estimate for (CHD3), or a correcting reserve with controlled
+evolution, paying (CCR10) at finite amplitudes through all later returns.
+The original heat age and resources already spent must be carried across
+every seam, with no new initial allowance.

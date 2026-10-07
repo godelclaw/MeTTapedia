@@ -18,7 +18,9 @@ The [stochastic-geometry overview](../../papers/benxiv/goertzel_ns.pdf)
 ([source](../../papers/benxiv/goertzel_ns.tex)) gives the current mathematical
 trajectory: actual compatible histories, signed continuation contracts,
 original-parent payment, the coupled depleting correction and the open
-arbitrary-data history estimate. Its appendices retain the earlier SG and
+arbitrary-data history estimate. A separate reciprocal benchmark now has
+a complete original-data pressure payment and signed stretching allowance.
+Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
 
@@ -43,6 +45,21 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [complete reciprocal history](labs/README.md#a-physical-bellman-reserve-pays-a-complete-reciprocal-history)
+combines 266 enclosed physical intervals with an analytic viscous tail.
+For its stated periodic datum and viscosity, the original stochastic
+pressure fourth moment stays below 3.27 for all time, and one allowance
+of 168 pays the ordinary signed stretching budget on every prefix.
+The gradient reserve's exact defect retains both stretching and forcing
+work. This is an analytic/computational result under the stated arithmetic
+model, not a new Lean theorem or an arbitrary-data bound.
+
+The [complete heat-remainder equation](labs/README.md#the-complete-heat-remainder-retains-pressure-parents-and-mixed-diffusion)
+identifies the higher return still unpaid in the three-parent benchmark
+below. It retains the full pressure Hessian, inherited-parent work and
+mixed diffusion contractions. Exact Fourier fixtures check the equation;
+they do not establish a sign or a complete history estimate.
 
 The [distinction-history application](labs/README.md#distinction-observers-separate-exact-history-cost-from-a-paid-upper-comparison)
 connects a real-valued d-calculus observer to actual gradient energy and the
