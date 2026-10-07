@@ -77,6 +77,11 @@ amplitude coefficient. Its complete defect equation retains pressure,
 parent work and mixed diffusion. An enclosed unit-amplitude member now has
 a complete higher-return payment and a persistent parent-phase reversal;
 the all-amplitude family estimate remains open.
+For the actual unit-band decomposition, original-parent inputs now have
+a finite analytic payment at every amplitude. Its generated modes have
+positive self-stretching, and a finite smooth burst can exceed any fixed
+viscous fraction. This requires a nonzero history allowance; it does not
+refute a finite full-datum reserve.
 Distinction observers connect a uniform margin below saturation to
 continuation, and expose directional information lost by coarse summaries.
 The arbitrary-data finite-horizon history estimate remains open. Earlier
@@ -515,6 +520,161 @@ allowance at time 18. Other parent changes still determine the sign
 of the complete late stretching. The all-amplitude family and the
 arbitrary-data estimate remain open.
 
+\subsection{Created parents have paid inputs and an unpaid self return}
+\label{sec:current-created-parents}
+
+In this subsection let $v=\mathbb P_1u$ denote the \emph{physical},
+unrenormalized unit-band projection, and $w=u-v$. Spatial symmetries
+retain $v=(a(t)\cos y+b(t)\cos z,0,c(t)\cos x)$ while the full $w$
+contains every generated output. Define $F=\mathbb P_1N(u)$ and
+$\mathcal B(r,s)=-\mathbb P[(r\cdot\nabla)s]$. Then
+\[
+ \partial_t v=\nu\Delta v+F,\qquad
+ \partial_t w=\nu\Delta w+N(w)+N(v)
+       +\mathcal B(v,w)+\mathcal B(w,v)-F.
+\]
+The field $w$ is a component of actual unforced NS, not an independent
+unforced evolution. Pressure and hidden parents remain in its equation.
+For $Y=\|\nabla w\|_2^2$ and $D=\|\Delta w\|_2^2$, orthogonality and
+incompressibility give the exact spatial balance
+\[
+ \frac{Y'}2+\nu D=g(w)+\langle-\Delta w,N(v)\rangle
+       +\langle-\Delta w,\mathcal B(v,w)+\mathcal B(w,v)\rangle.
+\]
+
+All the original-parent inputs in this balance have a finite price.
+Set $E_0=(A^2+B^2+C^2)/2$ and
+$\ell(t)=\sqrt{2E_0}e^{-\nu t}$. Actual kinetic decay bounds
+$\|\nabla v\|_\infty$ and $\|\nabla^2v\|_\infty$ by $\ell$;
+the high-band gap gives $Y\le D/2$.
+The complete source is $N(v)=ac\sin x\cos y\,e_z$.
+Integration by parts in the mixed input and a viscous Young inequality
+give
+\[
+ Y'+\frac{3\nu}2D
+ \le2g(w)+4\ell Y+\frac{9E_0^2}{2\nu}e^{-4\nu t}.
+\]
+Use a new weight, distinct from the original heat-remainder weight above,
+\[
+ \vartheta(t)=\exp\!\left[\frac{4\sqrt{2E_0}}\nu e^{-\nu t}\right],
+ \quad \vartheta_0=\vartheta(0),\qquad
+ J(t)=\vartheta(t)Y(t)+\frac{9E_0^2\vartheta_0}{8\nu^2}e^{-4\nu t}.
+\]
+The nonnegative reserve satisfies
+\begin{equation}\label{eq:current-created-defect}
+ J'+\frac{3\nu}2\vartheta D
+ \le2\vartheta g(w)
+   -\frac{9E_0^2}{2\nu}e^{-4\nu t}(\vartheta_0-\vartheta).
+\end{equation}
+Its coefficients and initial price use only the original datum and
+viscosity. The explicit unpaid term is $g(w)$, after all original-parent
+inputs have been absorbed. A finite original-data allowance satisfying
+\begin{equation}\label{eq:current-created-payment}
+ 2\int_0^t\vartheta(s)g(w(s))\,ds
+ \le\nu\int_0^t\vartheta(s)D(s)\,ds+K(u_0,\nu,H)
+\end{equation}
+before \emph{every} available same-datum prefix through horizon $H$
+would imply
+\[
+ \|\nabla u(t)\|_2^2\le E_0+\frac{9E_0^2\vartheta_0}{8\nu^2}+K.
+\]
+This feeds the established order-one continuation criterion. The new
+projection argument is analytic, not an added Lean theorem. The
+all-amplitude allowance in \eqref{eq:current-created-payment} is open.
+
+The complete stretching rate names the remaining geometric work.
+Write $B=\nabla w$, $V=\nabla v$, $G=\nabla u$, $\xi=\nabla\times w$,
+$\zeta=\nabla\times v$ and $P=\nabla^2p(u)$. The inherited sources are
+\[
+ \begin{aligned}
+ R_B&=-BV-VB-V^2-u\cdot\nabla V-\nabla F,\\
+ R_\xi&=V\xi+G\zeta-u\cdot\nabla\zeta-\nabla\times F.
+ \end{aligned}
+\]
+They give $D_uB=\nu\Delta B-B^2-P+R_B$ and
+$D_u\xi=\nu\Delta\xi+B\xi+R_\xi$, hence
+\[
+ \begin{aligned}
+ g(w)'={}&\int\bigl[\xi^{\mathsf T}(B^{\mathsf T}B-P)\xi
+   +R_\xi^{\mathsf T}B\xi+\xi^{\mathsf T}BR_\xi
+   +\xi^{\mathsf T}R_B\xi\bigr]\\
+ &-2\nu\sum_k\int\bigl[(\partial_k\xi)^{\mathsf T}B\partial_k\xi
+   +(\partial_k\xi)^{\mathsf T}(\partial_kB)\xi
+   +\xi^{\mathsf T}(\partial_kB)\partial_k\xi\bigr].
+ \end{aligned}
+\]
+Pressure is that of the full fluid. The mixed diffusion contractions
+need not have a favorable sum. Exact Fourier fixtures check this
+identity; they do not assert reachability of those fixture states.
+
+The moving-original-parent part has a second finite payment.
+Its complete contribution is
+\[
+ T_F=-\int\bigl[(\nabla\times F)^{\mathsf T}B\xi
+       +\xi^{\mathsf T}B(\nabla\times F)
+       +\xi^{\mathsf T}(\nabla F)\xi\bigr].
+\]
+The actual internal flux bounds its magnitude by
+$7E_0e^{-2\nu t}Y$. With $E(t)=\|u(t)\|_2^2$,
+\[
+ R_F=\frac{7E_0}{2\nu}e^{-2\nu t}E(t)\ge0,
+ \qquad R_F'+|T_F|\le0,
+ \qquad R_F(0)=\frac{7E_0^2}{2\nu}.
+\]
+This uses $E'=-2\nu\|\nabla u\|_2^2$ and pays the $F$ work. It leaves
+the other pressure, fine-parent and signed diffusion terms present.
+
+The generated self-stretching is positive across the entire amplitude
+family. Complete NS jets, with literal vorticity and gradient contractions
+checked independently, give
+\begin{equation}\label{eq:current-created-onset}
+ g(w(t))=\frac{13223}{2903040}A^4B^2C^4t^7
+             +O_{A,B,C,\nu}(t^8).
+\end{equation}
+All lower coefficients vanish. Homogeneity, independent sign translations
+and the three invariant zero-parent limits put the coefficients in a
+complete ten-dimensional polynomial space. Exact unisolvent evaluations
+determine it, including the absence of viscosity terms. Local smooth
+NS and its Taylor remainder supply the actual-flow interpretation.
+Thus $g(w)\le0$ is false whenever $ABC\ne0$ on a sufficiently short
+positive interval; no all-time sign is inferred.
+
+There is a stronger, quantitative limit on payment by dissipation alone.
+For the fixed unit datum $U_0=(\cos y+\cos z,0,\cos x)$, local high-Sobolev
+estimates give a common interval and six bounded time derivatives for
+viscosities $0\le\mu\le1$. See the constant-density case of
+\href{https://afst.centre-mersenne.org/articles/10.5802/afst.1133/}{Danchin's
+viscosity-independent local theory}.
+The cubic remainder is uniformly $O(\tau^8)$ because the generated
+component starts at zero. There are fixed seed constants
+$\tau_*,C_D>0$, with $\kappa=13223/2903040$, such that
+\[
+ g(\mathbb Q_1U_\mu(\tau))\ge\frac\kappa2\tau^7,
+ \qquad \|\Delta\mathbb Q_1U_\mu(\tau)\|_2^2\le C_D\tau^2
+ \quad(0\le\tau\le\tau_*).
+\]
+Fix physical $\nu>0$, choose $L\ge\nu$ and use the actual rescaling
+$u_L(t)=L U_{\nu/L}(Lt)$. This solves unforced NS at viscosity $\nu$.
+At $T=\tau_*/L$,
+\[
+ \int_0^Tg(\mathbb Q_1u_L)\,dt\ge\frac{\kappa L^2\tau_*^8}{16},
+ \qquad
+ \nu\int_0^T\|\Delta\mathbb Q_1u_L\|_2^2\,dt
+       \le\frac{\nu L C_D\tau_*^3}{3}.
+\]
+For any fixed viscous fraction these powers force a positive excess at
+large $L$. The actual weight is also retained:
+\[
+ \vartheta_L(0)e^{-4\sqrt3\tau_*}
+ \le\vartheta_L(t)\le\vartheta_L(0),\qquad
+ \vartheta_L(0)=e^{4\sqrt3L/\nu}\quad(0\le t\le T).
+\]
+Consequently \eqref{eq:current-created-payment} with $K=0$ fails for
+sufficiently large $L$. The initial energy is $3L^2/2$; a full-datum
+allowance can still pay such a finite burst. This does not construct
+infinite renewal, refute global regularity, or exclude a datum-selected
+cutoff. The next estimate must control the entire subsequent history.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -589,8 +749,9 @@ The calculations give positive mechanisms and precise restrictions:
        realization has been established.
 \end{itemize}
 
-The next physical estimate concerns the complete defect in
-\eqref{eq:current-defect}, not another isolated favorable coefficient.
+The next physical estimate concerns the complete defects in
+\eqref{eq:current-defect} and \eqref{eq:current-created-defect}, with
+\eqref{eq:current-created-payment} giving a direct generated-parent consumer.
 It must retain directional parent information, pressure and joint memory,
 derive their evolution along actual solutions, and compare their signed cost
 with the full diffusion. A successful estimate must survive concentration,
@@ -601,6 +762,9 @@ The original unit-band parents now have a complete finite-variation
 payment at every amplitude. The next estimate must control the finer
 parents they create, retaining their coupled pressure, phases and cost.
 Successful enclosures of individual data do not establish that uniform law.
+The original-parent inputs and their motion now have analytic payments
+at all amplitudes. Positive generated self-stretching and the fixed-fraction
+obstruction require a finite allowance; they do not rule out that allowance.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -633,6 +797,12 @@ Complete reciprocal pressure history
 Original-parent motion and joint phase
  & Analytic finite-variation payment at every finite amplitude
  & Complete stretching from created finer parents \\
+Original inputs to generated gradient energy
+ & Analytic reserve and motion payment at every finite amplitude; exact checks
+ & Complete signed generated-parent history \\
+Positive generated self-stretching
+ & Complete exact jets and analytic local amplitude comparison
+ & Full-datum allowance remains open; no blowup construction \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -657,7 +827,8 @@ The current source entry points are:
        especially the original-heat payment (254)--(257), coupled return
        CCR1--CCR10, distinction application DCH1--DCH10, pressure reserve
        PHB1--PHB5, complete defect CHD1--CHD3 and surviving-parent
-       identification and complete history CPT1--CPT9.
+       identification and complete history CPT1--CPT9, and generated-parent
+       inputs, full rate and actual burst GPP1--GPP12.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -673,6 +844,10 @@ The current source entry points are:
        \path{coupled_parent_phase_certificate_result.json} records the
        earlier reversal. Asymptotic identification remains analytic;
        its regular-branch premise is supplied for this precise member.
+ \item \path{generated_parent_payment.py} and its result archive:
+       complete projected and material equations, paid original inputs and
+       motion, exact family onset, and actual local amplitude/weight comparison.
+       The PDE estimates and continuation consumer remain analytic.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

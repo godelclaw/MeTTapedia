@@ -1,0 +1,484 @@
+{
+  "actual_aligned_source": {
+    "actual_source": "N(v(t))=a(t)c(t) sin(x)cos(y) e_z; a,c are physical evolving amplitudes",
+    "aligned_history": "q=d(t)sin(x)cos(y)e_z; dprime+2nu*d=a(t)c(t), d(0)=0",
+    "original_upper_price": "|d(t)|<=E0*t*exp(-2nu*t)",
+    "remaining": "The full generated w includes further parents; it cannot be replaced by q",
+    "self_nonlinearity": "N(q(t))=0 for every signed scalar d(t)"
+  },
+  "actual_amplitude_burst": {
+    "actual_flow": "u_L(t)=L U_mu(Lt), mu=nu/L, U_mu(0)=(cos y+cos z,0,cos x)",
+    "actual_weight": "chi_L(0)*exp(-4sqrt(3)*tau_star)<=chi_L(t)<=chi_L(0), chi_L(0)=exp(4sqrt(3)L/nu)",
+    "analytic_premise": "Common local H20 bounds for 0<=mu<=1 and six time derivatives; actual unforced full NS, not a finite-mode model",
+    "common_onset": "g(Q1 U_mu(tau))=kappa*tau^7+O(tau^8), kappa=13223/2903040; uniform in mu",
+    "common_receivers": "g(Q1 U_mu(tau))>=kappa*tau^7/2 and ||Delta Q1 U_mu(tau)||_2^2<=C_D*tau^2 on one fixed small interval",
+    "integrated_dissipation_upper": "nu*integral D(Q1u_L)<=nu*L*C_D*tau_star^3/3",
+    "integrated_stretching_lower": "integral g(Q1u_L)>=kappa*L^2*tau_star^8/16",
+    "original_energy": "E0(L)=3L^2/2; the generated component initially vanishes",
+    "physical_interval": "0<=t<=tau_star/L; choose L>=nu, and L>=tau_star/H for a prescribed positive horizon",
+    "pointwise_ratio_lower": "g(Q1u_L(t_star))/(nu*D(Q1u_L(t_star)))>=L*kappa*tau_star^5/(2nu*C_D)",
+    "refuted": "Any fixed-fraction zero-allowance payment for all amplitudes at this prescribed unit-band interface",
+    "retained": "A finite full-datum allowance, a datum-selected cutoff, and arbitrary-data regularity remain possible; no blowup or infinite renewal is constructed",
+    "scope": "Analytic actual-flow local counterexample, with exact coefficient and scalar scaling checks; no new Lean PDE theorem",
+    "unweighted_threshold": "L>8gamma*nu*C_D/(3kappa*tau_star^5) makes 2integral g-gamma*nu*integral D positive",
+    "weighted_threshold": "L>8gamma*nu*C_D*exp(4sqrt(3)*tau_star)/(3kappa*tau_star^5) makes 2integral chi_L*g-gamma*nu*integral chi_L*D positive"
+  },
+  "certification": "Exact Fourier/symbolic identities and full interpolation; PDE inequalities and actual local remainders analytic, not new Lean theorems",
+  "complete_family_onset": {
+    "actual_short_time": "g(Q1u(t))=(13223/2903040)*A^4*B^2*C^4*t^7+O_{A,B,C,nu}(t^8)",
+    "complete_parameter_powers": [
+      [
+        2,
+        2,
+        2,
+        4
+      ],
+      [
+        2,
+        2,
+        4,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        0
+      ],
+      [
+        2,
+        4,
+        2,
+        2
+      ],
+      [
+        2,
+        4,
+        4,
+        0
+      ],
+      [
+        2,
+        6,
+        2,
+        0
+      ],
+      [
+        4,
+        2,
+        2,
+        2
+      ],
+      [
+        4,
+        2,
+        4,
+        0
+      ],
+      [
+        4,
+        4,
+        2,
+        0
+      ],
+      [
+        6,
+        2,
+        2,
+        0
+      ]
+    ],
+    "family_derivative_coefficients": {
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": [],
+      "7": [
+        [
+          4,
+          2,
+          4,
+          0,
+          "13223/576"
+        ]
+      ]
+    },
+    "fixtures": [
+      {
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/576"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          1,
+          1,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/36"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          1,
+          1,
+          3
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "119007/64"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          1,
+          2,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/144"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          1,
+          2,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/9"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          1,
+          3,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/64"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          2,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/36"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          2,
+          1,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "52892/9"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          2,
+          2,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "13223/9"
+        ],
+        "nu": "1"
+      },
+      {
+        "amplitudes": [
+          3,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58,
+          130,
+          246
+        ],
+        "generated_stretching_derivatives3_to7": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "119007/64"
+        ],
+        "nu": "1"
+      }
+    ],
+    "heat_subtraction_comparison": "g(u-exp(-nu*t)u0)=(8393/2903040)*A^4*B^2*C^4*t^7+O(t^8)",
+    "interpolation_determinant": "240734712102912000",
+    "jet_order": 5,
+    "refuted": "g(Q1u(t))<=0 for every actual generated-parent history",
+    "scope": "Complete actual-flow short-time sign when ABC!=0, every fixed finite amplitude and nu>0; no quantitative common time window or all-time payment"
+  },
+  "full_generated_stretching_rate": {
+    "complete_rate": "g(w)prime=integral xi^T(B^TB-P)xi+Rxi^TBxi+xi^TBRxi+xi^TRBxi-2nu sum_k[(dkxi)^TBdkxi+(dkxi)^T(dkB)xi+xi^T(dkB)dkxi]",
+    "fixtures": [
+      {
+        "complete_parent_work": "18724347594823/7387029288794456064",
+        "complete_rate": "90234530647297583/6322225951961179194654720",
+        "full_pressure": "-1788643688292656023/702469550217908799406080",
+        "mixed_diffusion": "1643891/150289495621632",
+        "nu": "1",
+        "original_parent_motion_work": "1954015271/307792887033102336",
+        "scope": "Exact complete identity fixture; the polynomial state is not claimed to be reached",
+        "self_geometry": "983728655987/66483263599150104576"
+      },
+      {
+        "complete_parent_work": "1927604953351/474373168346071296",
+        "complete_rate": "192397106535983641/2735121839123044035624960",
+        "full_pressure": "-38702948334567943/9496950830288347345920",
+        "mixed_diffusion": "-1764043/759170594060928",
+        "nu": "2/7",
+        "original_parent_motion_work": "301699097/13177032454057536",
+        "scope": "Exact complete identity fixture; the polynomial state is not claimed to be reached",
+        "self_geometry": "46172656025245/546477889934674132992"
+      }
+    ],
+    "gradient_source": "RB=-BV-VB-V^2-u.grad V-grad F, F=P1N(u)",
+    "vorticity_source": "Rxi=Vxi+Gzeta-u.grad zeta-curl F"
+  },
+  "full_projected_balance": [
+    {
+      "full_gradient_rate": "1525/128",
+      "mixed_work": "225/128",
+      "nu": "1",
+      "original_parent_force_squared": "103025/32768",
+      "scope": "Full identity fixture; no reachability assertion",
+      "self_work": "0",
+      "source_work": "375/32"
+    },
+    {
+      "full_gradient_rate": "-9738/361",
+      "mixed_work": "-45/19",
+      "nu": "2/7",
+      "original_parent_force_squared": "1469/722",
+      "scope": "Full identity fixture; no reachability assertion",
+      "self_work": "0",
+      "source_work": "-170/19"
+    }
+  ],
+  "original_parent_input_payment": {
+    "OPEN": "The signed self-history allowance K for every finite amplitude, then arbitrary-data and both-domain transfer",
+    "complete_defect": "Jprime+(3nu/2)*chi*D<=2chi*g(w)-(9E0^2/(2nu))*exp(-4nu*t)*(chi0-chi)",
+    "continuation_consumer": "If 2integral chi*g(w)<=nu*integral chi*D+K before all same-datum prefixes, then ||grad u||_2^2<=E0+J(0)+K",
+    "full_balance": "Yprime/2+nu*D=g(w)+source+mixed",
+    "high_band_gap": "Y=||grad w||_2^2<=D/2; D=||Delta w||_2^2",
+    "original_price": "J(0)=9E0^2*chi0/(8nu^2); w(0)=0",
+    "paid_inputs": "source+mixed<=2ell*Y+(3E0/2)*exp(-2nu*t)*sqrt(D)",
+    "parent_bound": "ell(t)=sqrt(2E0)*exp(-nu*t); ||grad v||infinity,||grad^2 v||infinity<=ell",
+    "physical_scope": "Actual smooth mean-zero unforced periodic family, all finite amplitudes and positive viscosity; analytic inequalities",
+    "reserve": "J=chi*Y+R, R=9E0^2*chi0*exp(-4nu*t)/(8nu^2)",
+    "weight": "chi(t)=exp(4sqrt(2E0)*exp(-nu*t)/nu), chi0=chi(0)"
+  },
+  "original_parent_motion_payment": {
+    "actual_force": "F=P1N(u); each of its three physical cosine amplitudes has absolute value<=E0 exp(-2nu*t)",
+    "complete_payment": "RFprime+|TF|<=0 on every actual smooth same-datum prefix",
+    "kinetic_reserve": "RF=7E0*exp(-2nu*t)*||u(t)||_2^2/(2nu)",
+    "original_price": "RF(0)=7E0^2/(2nu)",
+    "remaining": "Fine-parent self geometry, full pressure and other signed mixed terms are retained, not assumed paid",
+    "retained_work": "TF=-integral [(curl F)^T Bxi+xi^TB(curl F)+xi^T(grad F)xi]",
+    "work_bound": "|TF|<=(2sqrt(6)+sqrt(3))*E0*exp(-2nu*t)*Y<=7E0*exp(-2nu*t)*Y"
+  },
+  "source_sha256": "c0ab294d2c2e23ada51efe7b06374bb1de0f87f2a3d3668819434ba23665039a"
+}

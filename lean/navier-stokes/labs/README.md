@@ -60051,3 +60051,246 @@ is already analytic at every finite amplitude; the next physical estimate
 must pay the created parents at finer scales and their complete signed
 return. Repeating successful certificates for more individual data does
 not establish that estimate.
+
+## Actual generated parents have paid inputs and positive self-stretching
+
+`generated_parent_payment.py` follows the actual mean-zero periodic family
+
+    u0=(A cos y+B cos z,0,C cos x), nu>0,
+
+on the period-2pi torus with normalized spatial measure. All original-parent
+inputs to the generated gradient energy have a finite payment at every
+amplitude. The generated modes nevertheless stretch themselves. A common
+local NS interval makes that stretching exceed any fixed multiple of its
+viscous bill at sufficiently large amplitude. These are analytic results
+with exact checks, not new Lean PDE theorems or a blowup example.
+
+### The actual split retains every generated output
+
+Let P1 retain the COMPLETE band |k|^2=1, Q1=I-P1, v=P1u and w=Q1u.
+The symmetries in (CPT1) give `v=(a cos y+b cos z,0,c cos x)`, where
+a,b,c are PHYSICAL amplitudes, without (CPT4a)'s exp(nu t) factor.
+Set N(u)=-P[(u.grad)u] and F=P1N(u). The full equations are
+
+```text
+v_t=nu Delta v+F,
+w_t=nu Delta w+N(w)+N(v)+B(v,w)+B(w,v)-F,
+B(r,s)=-P[(r.grad)s], w(0)=0.                        (GPP1)
+```
+
+w is a component of actual unforced NS, not an independent unforced
+solution. Pressure and all Fourier outputs remain present. Orthogonality
+removes F only from the GLOBAL gradient pairing; incompressibility removes
+pressure from that pairing, not from the evolution. With
+`Y=||grad w||2^2`, `D=||Delta w||2^2` and
+`g(w)=integral (curl w)^T grad(w) (curl w)`, integration by parts gives
+
+```text
+Y'/2+nu D=g(w)+S+M,
+S=<-Delta w,N(v)>, M=<-Delta w,B(v,w)+B(w,v)>.         (GPP2)
+```
+
+The entire source is N(v)=a c phi, phi=sin(x)cos(y)e_z. Canonical pressure
+cancels the apparent b*c source. Here `||phi||2^2=1/4`,
+`||grad phi||2^2=1/2`, Delta phi=-2phi and N(phi)=0.
+The aligned history q=d(t)phi solves d'+2nu d=a(t)c(t), d(0)=0.
+Kinetic decay gives `|d(t)|<=E0 t exp(-2nu t)`, E0=(A^2+B^2+C^2)/2.
+This pays that source history; the complete w contains further parents.
+
+### A nonnegative reserve pays all original-parent inputs
+
+Unforced kinetic dissipation and mean-zero Poincare give
+`||u(t)||2^2<=E0 exp(-2nu t)`. Set ell=sqrt(2E0)exp(-nu t).
+For the three actual cosine parents,
+`||grad v||op,infinity, ||grad^2 v||F,infinity<=ell`. Also Y<=D/2.
+Integrating the mixed transport term by parts leaves two strain terms
+and a Hessian term. The latter is bounded by
+`ell ||w||2 sqrt(Y)<=E0 exp(-2nu t)sqrt(D)`; the source costs half that.
+Consequently
+
+```text
+S+M<=2ell Y+(3E0/2)exp(-2nu t)sqrt(D),
+Y'+(3nu/2)D<=2g(w)+4ell Y+(9E0^2/(2nu))exp(-4nu t).   (GPP3)
+```
+
+The doubled Young bound is the exact square (x-3z)^2/4>=0, with
+x=sqrt(nu D), z=E0 exp(-2nu t)/sqrt(nu). Define
+
+```text
+chi(t)=exp[(4sqrt(2E0)/nu)exp(-nu t)], chi0=chi(0),
+R(t)=9E0^2 chi0 exp(-4nu t)/(8nu^2), J(t)=chi(t)Y(t)+R(t)>=0,
+J'+(3nu/2)chi D
+ <=2chi g(w)-(9E0^2/(2nu))exp(-4nu t)(chi0-chi).        (GPP4)
+```
+
+All original-parent inputs in (GPP2) have been paid. The unpaid term is
+the generated component's own signed stretching. One finite original-data
+allowance K satisfying
+
+```text
+2 integral_0^t chi g(w)<=nu integral_0^t chi D+K        (GPP5)
+```
+
+on EVERY available same-datum prefix would give
+`||grad u(t)||2^2<=E0+9E0^2 chi0/(8nu^2)+K`. Integrating (GPP4) retains
+a favorable nu integral chi D/2, J>=Y and `||grad v||2^2=||v||2^2<=E0`.
+This is an order-one continuation bound. The existing theorem
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne` has the
+required horizon/prefix quantifiers, after conversion of period and energy
+conventions. This new projection consumer is analytic, not an added Lean
+theorem. K at all amplitudes and through every later return remains open.
+
+### The full rate retains moving parents and pressure
+
+Write B=grad w, V=grad v, G=grad u, xi=curl w, zeta=curl v and P=Hess p(u).
+The matrix B here is separate from the bilinear operator in (GPP1).
+For D_u=partial_t+u.grad, the complete material equations are
+
+```text
+R_B=-BV-VB-V^2-u.grad V-grad F,
+R_xi=Vxi+Gzeta-u.grad zeta-curl F,
+D_u B=nu Delta B-B^2-P+R_B,
+D_u xi=nu Delta xi+Bxi+R_xi.                          (GPP6)
+```
+
+Transport cancels in the integral, giving
+
+```text
+g(w)'=integral [xi^T(B^TB-P)xi
+                +R_xi^TBxi+xi^TBR_xi+xi^TR_Bxi]
+      -2nu sum_k integral [(d_k xi)^TB(d_k xi)
+                 +(d_k xi)^T(d_k B)xi+xi^T(d_k B)(d_k xi)]. (GPP7)
+```
+
+Pressure is that of the FULL u. The mixed diffusion contractions need
+not sum to a negative value. Two complete Fourier fixtures compare these
+equations with direct differentiation, including nonzero F work. They
+verify identities; their polynomial states are not asserted reachable.
+
+The original-parent-motion contribution has another finite payment.
+The internal flux in (CPT4b) bounds each physical coefficient of F by
+E0 exp(-2nu t). Hence `||grad F||infinity<=sqrt(3)E0 exp(-2nu t)` and
+`||curl F||infinity<=sqrt(6)E0 exp(-2nu t)`. Its retained work is
+
+    T_F=-integral [(curl F)^TBxi+xi^TB(curl F)+xi^T(grad F)xi].
+
+It has magnitude at most 7E0 exp(-2nu t)Y. For E=||u(t)||2^2 and
+Z=||grad u(t)||2^2, the nonnegative reserve
+
+```text
+R_F=7E0 exp(-2nu t)E(t)/(2nu),
+R_F'=-7E0 exp(-2nu t)[E(t)+Z(t)],
+R_F'+|T_F|<=0, R_F(0)=7E0^2/(2nu)                    (GPP8)
+```
+
+uses ACTUAL kinetic dissipation E'=-2nu Z and Z>=Y. It pays only the
+F terms in (GPP7), retaining the other fine-parent, pressure and signed
+diffusion terms. External forcing can defeat the kinetic-decay premises;
+internal effective forcing is already retained in the complete flux.
+
+### Positive self-stretching holds across the whole amplitude family
+
+Full NS time jets give
+
+```text
+g(Q1u(t))=(13223/2903040)A^4B^2C^4 t^7+O_(A,B,C,nu)(t^8). (GPP9)
+```
+
+All lower coefficients vanish. The original HEAT subtraction instead
+has seventh-order coefficient 8393/2903040. Here the ACTUAL unit band
+is removed in every jet, including its nonlinear motion. At fixed
+positive nu and finite amplitudes with ABC nonzero, generated modes
+therefore stretch themselves on some actual short smooth interval.
+This refutes g(Q1u)<=0, not a finite history allowance.
+
+The parameter space is complete. The nth velocity derivative at zero
+is homogeneous of degree n+1 in A,B,C,nu, and its nth cubic derivative
+has degree n+3. Translations by pi in x,y,z reverse C,A,B respectively
+without changing the integral, so all amplitude exponents are even.
+If A or C vanishes, the full flow is the heat evolution of a steady
+Euler field and Q1u=0. If B vanishes, the invariant two-and-a-half-
+dimensional system has an independent horizontal shear and a vertical
+transported component; Q1u is purely vertical and g(Q1u)=0.
+Thus the coefficients are divisible by A^2B^2C^2.
+
+For n=3,...,7, multiplication by nu^(7-n) puts these derivatives in
+the same ten-dimensional degree-ten space: positive even amplitude
+exponents with sum at most10, and the remaining degree in nu. Ten
+rational triples at nu=1 have evaluation determinant
+240734712102912000. Exact inversion gives only
+`(4,2,4,0):13223/576` at derivative order7; orders3,...,6 vanish.
+An independent jet at nu=2/7 reconstructs the coefficient. Literal
+vorticity and nonlinear gradient contractions agree at every triple.
+All pressure and velocity outputs through time-derivative order5 remain;
+w(0)=0 makes these jets sufficient for its cubic through order7.
+Local smooth NS and its Taylor remainder identify (GPP9) with actual
+flows. That connection is analytic, not certified in Lean by these checks.
+
+### An actual unforced burst exceeds any fixed viscous fraction
+
+Use the ONE seed U0=(cos y+cos z,0,cos x), with mu in[0,1]. At m=20,
+the classical local Sobolev estimate gives a common interval and
+`||U_mu||H20<=2||U0||H20`: viscosity is dissipative and the nonlinear
+estimate is independent of mu. The equation then bounds six time
+derivatives uniformly in H^(20-2j), j<=6. A recursive envelope is
+`B_(j+1)<=C[B_j+sum_(r=0)^j binom(j,r)B_r B_(j-r)]`, from the Laplacian
+and projected product. Constants are functions of the original fixed
+datum and Sobolev constants, not assumed future norms. For classical
+viscosity-independent local existence on the torus, see the constant-
+density case of [Danchin's inviscid-limit theorem](https://afst.centre-mersenne.org/articles/10.5802/afst.1133/).
+
+Q1U_mu has a uniform order-five Taylor polynomial and O(tau^6) H2
+remainder. The cubic is continuous trilinearly on H2, and Q1U_mu=O(tau),
+so its remainder is O(tau^8), uniformly in mu. Equation (GPP9) gives
+one fixed tau_star>0 and seed constants kappa=13223/2903040,C_D>0 with
+
+```text
+g(Q1U_mu(tau))>=kappa tau^7/2,
+D(Q1U_mu(tau))<=C_D tau^2, 0<=tau<=tau_star.           (GPP10)
+```
+
+The second bound integrates the uniform H2 estimate on partial_tau U_mu
+from Q1U_mu(0)=0. No global Euler hypothesis enters.
+
+Fix PHYSICAL nu>0 and L>=nu. The actual rescaling
+`u_L(t)=L U_(nu/L)(Lt)` solves unforced NS with viscosity nu and datum
+L U0. Its generated component starts empty. At T=tau_star/L,
+
+```text
+integral_0^T g(Q1u_L)>=kappa L^2 tau_star^8/16,
+nu integral_0^T D(Q1u_L)<=nu L C_D tau_star^3/3.         (GPP11)
+```
+
+For any prescribed gamma>0, `2 integral g-gamma nu integral D>0` if
+`L>8gamma nu C_D/(3kappa tau_star^5)`. Pointwise at T the ratio to
+nu D is at least L kappa tau_star^5/(2nu C_D), hence arbitrarily large.
+For a prescribed horizon H>0, also require L>=tau_star/H.
+
+The actual (GPP4) weight is retained: chi_L(0)=exp(4sqrt(3)L/nu).
+Using 1-exp(-x)<=x gives
+
+```text
+chi_L(0)exp(-4sqrt(3)tau_star)<=chi_L(t)<=chi_L(0)
+                 for 0<=t<=tau_star/L.                (GPP12)
+```
+
+Thus `2 integral chi_L g-gamma nu integral chi_L D>0` once
+`L>8gamma nu C_D exp(4sqrt(3)tau_star)/(3kappa tau_star^5)`.
+Even the WEIGHTED contract (GPP5) requires a nonzero allowance. This
+weighted conclusion does not follow merely from an unweighted sign.
+
+These finite smooth bursts have initial energy 3L^2/2. They refute a
+fixed-fraction ZERO-allowance payment at the prescribed interface, not
+a finite allowance depending on the full original datum. Existing
+initial stocks grow with L and can still pay a burst. Datum-selected
+cutoffs, later signed compensation and global regularity remain possible.
+No infinite renewal, singularity or forced-construction embedding is shown.
+
+Run `python3 -O labs/generated_parent_payment.py`. Its archive
+`generated_parent_payment_results.json` retains the full projected/material
+identities, source polarization, reserve derivatives, ten unisolvent jet
+evaluations, independent viscosity/vorticity checks and amplitude/weight
+receipts. PDE inequalities, uniform local remainders and continuation
+are analytic. No Lean declarations or axioms change. The remaining
+target is one finite original-data allowance for the generated parents'
+COMPLETE history at all amplitudes, then across scales and both domains.

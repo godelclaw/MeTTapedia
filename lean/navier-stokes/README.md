@@ -48,6 +48,17 @@ desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
 
+The [actual generated-parent estimate](labs/README.md#actual-generated-parents-have-paid-inputs-and-positive-self-stretching)
+pays all original-parent inputs to the generated gradient energy at every
+finite amplitude in the coupled family. It also pays the original-parent
+motion in the full stretching-rate equation, retaining pressure and signed
+mixed diffusion. Complete actual NS jets give positive generated
+self-stretching across the amplitude family. Uniform local theory then
+shows that a fixed viscous fraction alone cannot pay its burst, including
+the actual history weight. A finite full-datum allowance for all later
+generated-parent returns remains open. These are analytic results with
+exact checks, not new Lean PDE theorems or an unforced blowup construction.
+
 The [complete reciprocal history](labs/README.md#a-physical-bellman-reserve-pays-a-complete-reciprocal-history)
 combines 266 enclosed physical intervals with an analytic viscous tail.
 For its stated periodic datum and viscosity, the original stochastic
