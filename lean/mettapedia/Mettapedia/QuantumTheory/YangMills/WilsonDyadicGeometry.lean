@@ -430,6 +430,46 @@ theorem dist_halfLink_le {d n : ℕ} (l k : Link d (doubleIndex n)) :
   · rfl
 
 
+/-- The retained two-link skeleton is characterized by even transverse coordinates. -/
+theorem mem_range_blockPair_iff_transverse_even {d n : ℕ} (l : Link d (doubleIndex n)) :
+    l ∈ Set.range (blockPair (d := d) (n := n)) ↔
+      ∀ i : Fin d, i ≠ l.2 → (l.1 i).val % 2 = 0 := by
+  constructor
+  · rintro ⟨k,rfl⟩ i hi
+    rcases k with k | k
+    · change i ≠ k.2 at hi
+      simp [blockPair,blockEdge,step,hi,Ne.symm hi,doubleSite,val_doubleCoordinate]
+    · change i ≠ k.2 at hi
+      simp [blockPair,blockEdge,step,hi,Ne.symm hi,doubleSite,val_doubleCoordinate]
+  · intro h
+    let b : Fin 2 := ⟨(l.1 l.2).val % 2,Nat.mod_lt _ (by decide)⟩
+    have he : blockEdge (halfLink l) b = l := by
+      apply Prod.ext
+      · funext i
+        apply ZMod.val_injective
+        by_cases hi : i=l.2
+        · subst i
+          change ((blockEdge (halfLink l) b).1 (halfLink l).2).val = (l.1 l.2).val
+          rw [val_blockEdge_direction]
+          change 2*(halfCoordinate n (l.1 l.2)).val+b.val=(l.1 l.2).val
+          rw [val_halfCoordinate]
+          dsimp [b]
+          omega
+        · simp only [blockEdge,halfLink,step,hi,Pi.add_apply,Pi.smul_apply,
+            ite_false,smul_zero,add_zero,doubleSite,val_doubleCoordinate,val_halfCoordinate]
+          have hh := h i hi
+          omega
+      · rfl
+    by_cases hb : b=0
+    · refine ⟨.inl (halfLink l), ?_⟩
+      change blockEdge (halfLink l) 0=l
+      simpa only [hb] using he
+    · have hb' : b=1 := by apply Fin.ext; have := b.isLt; simp only [Fin.ext_iff] at hb; omega
+      refine ⟨.inr (halfLink l), ?_⟩
+      change blockEdge (halfLink l) 1=l
+      simpa only [hb'] using he
+
+
 end Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
 
 /-! ## Physical spacing of a finite scale change -/

@@ -1076,6 +1076,110 @@ theorem covariance_conditional_invariant (n : ℕ) (β : ℝ) (c : CoarseConfig 
 
 end TreeGauge
 
+namespace SkeletonGauge
+open WilsonBlockGauge
+
+abbrev Field (n : ℕ) := UnusedLink 4 n → SU2
+
+def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
+  chart n (c,(1,v))
+
+@[fun_prop] theorem continuous_sectionField (n : ℕ) (c : CoarseConfig n) :
+    Continuous (sectionField n c) := by
+  exact (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+    (continuous_const.prodMk (continuous_const.prodMk continuous_id))
+
+theorem integral_section_gaugeFix (n : ℕ) (c : CoarseConfig n) (F : C(FineConfig n,ℝ)) :
+    (∫ v : Field n, F (gaugeFix (sectionField n c v))) =
+      ∫ v : TreeGauge.Field n, F (TreeGauge.sectionField n c v) := by
+  rw [← (volume_preserving_piEquivPiSubtypeProd (fun _ : UnusedLink 4 n => SU2)
+    (fun l => IsTree l.val)).symm.integral_comp' (fun v => F (gaugeFix (sectionField n c v)))]
+  change (∫ p : (TreeGauge.TreeUnusedLink n → SU2) × TreeGauge.Field n,
+    F (gaugeFix (chart n (c,TreeGauge.rawJoin n ((1,p.1),p.2)))) ∂volume.prod volume) = _
+  simp_rw [TreeGauge.gaugeFix_chart]
+  have harg : Continuous (fun p : (TreeGauge.TreeUnusedLink n → SU2) × TreeGauge.Field n =>
+      (((1:CoarseConfig n),p.1),p.2)) := by fun_prop
+  have hs := (TreeGauge.continuous_cotreeShift n).comp harg
+  have hc : Continuous (fun p : (TreeGauge.TreeUnusedLink n → SU2) × TreeGauge.Field n =>
+      F (TreeGauge.sectionField n c (TreeGauge.cotreeShift n (1,p.1) p.2))) :=
+    F.continuous.comp ((TreeGauge.continuous_sectionField n c).comp hs)
+  rw [integral_prod _ (IntegralKernel.integrable_continuous_fun _ hc)]
+  have he (t : TreeGauge.TreeUnusedLink n → SU2) :
+      (∫ v, F (TreeGauge.sectionField n c (TreeGauge.cotreeShift n (1,t) v))) =
+        ∫ v, F (TreeGauge.sectionField n c v) := by
+    have hm := TreeGauge.measurePreserving_cotreeShift n (1,t)
+    have h := integral_map_of_stronglyMeasurable (μ := (volume : Measure (TreeGauge.Field n)))
+      hm.measurable (F.continuous.comp (TreeGauge.continuous_sectionField n c)).stronglyMeasurable
+    rw [hm.map_eq] at h
+    exact h.symm
+  simp_rw [he]
+  simp
+
+/-- Gauge-invariant marks can pin all coarse skeleton links without changing
+any Haar normalization or deleting the unused-link interactions. -/
+theorem integral_section_invariant (n : ℕ) (c : CoarseConfig n) (F : C(FineConfig n,ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U, F (WilsonDyadicGeometry.gaugeAct g U)=F U) :
+    (∫ f : Fluctuation n, F (chart n (c,f))) = ∫ v : Field n, F (sectionField n c v) := by
+  rw [TreeGauge.integral_invariant n c F hF]
+  have h := integral_section_gaugeFix n c F
+  simpa only [gaugeFix,hF] using h.symm
+
+/-- Pin both links of every retained pair, leaving every unused link explicit. -/
+def pin (n : ℕ) (U : FineConfig n) : FineConfig n := sectionField n 1 (fun l => U l.val)
+
+@[fun_prop] theorem continuous_pin (n : ℕ) : Continuous (pin n) := by
+  apply (continuous_sectionField n 1).comp
+  fun_prop
+
+theorem pin_apply (n : ℕ) (U : FineConfig n) (l : Link 4 (doubleIndex n)) :
+    pin n U l = if l ∈ Set.range (blockPair (d := 4) (n := n)) then 1 else U l := by
+  obtain ⟨j,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases j with (j | j) | j
+  · have h : blockEdge j 0 ∈ Set.range (blockPair (d := 4) (n := n)) := ⟨.inl j,rfl⟩
+    simp only [blockIndexEquiv_first,pin,sectionField,chart_first,Pi.one_apply,h,ite_true]
+  · have h : blockEdge j 1 ∈ Set.range (blockPair (d := 4) (n := n)) := ⟨.inr j,rfl⟩
+    simp only [blockIndexEquiv_second,pin,sectionField,chart_second,Pi.one_apply,inv_one,one_mul,h,ite_true]
+  · simp only [blockIndexEquiv_unused,pin,sectionField,chart_unused,j.property,ite_false]
+
+theorem integral_pin (n : ℕ) (F : C(FineConfig n,ℝ)) :
+    (∫ U : FineConfig n, F (pin n U)) = ∫ v : Field n, F (sectionField n 1 v) := by
+  rw [← (measurePreserving_chart n).integral_comp' (fun U => F (pin n U))]
+  change (∫ p : CoarseConfig n × Fluctuation n,
+    F (sectionField n 1 (fun l : UnusedLink 4 n => chart n p l.val)) ∂volume.prod volume) = _
+  simp_rw [chart_unused]
+  change (∫ p : CoarseConfig n × Fluctuation n, F (sectionField n 1 p.2.2) ∂volume.prod volume) = _
+  rw [integral_fun_snd (fun f : Fluctuation n => F (sectionField n 1 f.2))]
+  simp only [probReal_univ,one_smul]
+  change (∫ p : CoarseConfig n × Field n, F (sectionField n 1 p.2) ∂volume.prod volume) = _
+  rw [integral_fun_snd (fun v : Field n => F (sectionField n 1 v))]
+  simp
+
+/-- Exact equality between the constrained fiber and the pinned full product
+integral for gauge-invariant observables. -/
+theorem integral_pin_invariant (n : ℕ) (F : C(FineConfig n,ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U, F (WilsonDyadicGeometry.gaugeAct g U)=F U) :
+    (∫ f : Fluctuation n, F (chart n (1,f))) = ∫ U : FineConfig n, F (pin n U) := by
+  rw [integral_pin,integral_section_invariant n 1 F hF]
+
+theorem integral_pin_density (n : ℕ) (β : ℝ) :
+    (∫ U : FineConfig n, fineDensity n β (pin n U)) = coarseDensity n β 1 := by
+  exact (integral_pin_invariant n (fineDensity n β) (fineDensity_gauge n β)).symm
+
+/-- Pinned Wilson expectations retain the exact conditional normalizer. -/
+theorem integral_conditional_pin (n : ℕ) (β : ℝ) (F : C(FineConfig n,ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U, F (WilsonDyadicGeometry.gaugeAct g U)=F U) :
+    (∫ f, F (chart n (1,f)) ∂conditionalLaw n β 1) =
+      (∫ U : FineConfig n, fineDensity n β (pin n U) * F (pin n U)) /
+        (∫ U : FineConfig n, fineDensity n β (pin n U)) := by
+  rw [integral_conditionalLaw,integral_pin_density]
+  change (∫ f : Fluctuation n, fineDensity n β (chart n (1,f)) * F (chart n (1,f))) /
+    coarseDensity n β 1 = _
+  congr 1
+  exact integral_pin_invariant n (fineDensity n β * F)
+    (fun g U => by simp only [ContinuousMap.mul_apply,fineDensity_gauge,hF])
+
+end SkeletonGauge
+
 
 
 variable {n : ℕ}

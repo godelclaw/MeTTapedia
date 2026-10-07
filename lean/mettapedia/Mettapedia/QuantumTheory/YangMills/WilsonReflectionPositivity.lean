@@ -1,5 +1,8 @@
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingTwist
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Data.Finset.Max
+import Mathlib.Algebra.QuadraticDiscriminant
+import Mathlib.MeasureTheory.Function.LocallyIntegrable
 
 /-!
 # Site reflection positivity of the Wilson density
@@ -22,7 +25,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Finset MeasureTheory
-open scoped ComplexConjugate
+open scoped ComplexConjugate Classical
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 
@@ -790,7 +793,1102 @@ theorem bounded_wilson_reflection_positive (ν₀ : Measure E) [IsProbabilityMea
 
 end Action
 
+section Pinning
+
+variable {E : Type*} [Group E] {d n : ℕ}
+
+/-- Pin a specified set of links to the identity. -/
+def pin (S : Finset (Link d n)) (ω : Link d n → E) (l : Link d n) : E :=
+  if l ∈ S then 1 else ω l
+
+theorem pin_theta (S : Finset (Link d n))
+    (hS : ∀ l, reflectLink l ∈ S ↔ l ∈ S) (ω : Link d n → E) :
+    pin S (theta ω) = theta (pin S ω) := by
+  funext l
+  by_cases hl : l ∈ S
+  · have hr := (hS l).mpr hl
+    simp [pin,theta,hl,hr]
+  · have hr : reflectLink l ∉ S := by simpa only [hS] using hl
+    simp [pin,theta,hl,hr]
+
+theorem HalfLocal.comp_pin {A : Type*} (S : Finset (Link d n))
+    {F : (Link d n → E) → A} (hF : HalfLocal F) : HalfLocal (fun ω => F (pin S ω)) := by
+  intro ω ω' h
+  apply hF
+  intro l hl
+  by_cases hS : l ∈ S
+  · simp [pin,hS]
+  · simp only [pin,hS,ite_false]
+    exact h l hl
+
+variable [MeasurableSpace E] [MeasurableInv E] [MeasurableMul₂ E]
+
+theorem measurable_pin (S : Finset (Link d n)) : Measurable (pin (E := E) S) := by
+  apply measurable_pi_lambda
+  intro l
+  by_cases h : l ∈ S
+  · simpa only [pin,h,ite_true] using (measurable_const : Measurable (fun _ : Link d n → E => (1:E)))
+  · simpa only [pin,h,ite_false] using (measurable_pi_apply l : Measurable (fun ω : Link d n → E => ω l))
+
+/-- Reflection-invariant coordinate pinning preserves the conditional-square
+factorization. The pinned links are not integrated as Wilson variables. -/
+theorem pinned_wilson_reflection_positive (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (hν : ν₀.map Inv.inv = ν₀) (S : Finset (Link d n))
+    (hS : ∀ l, reflectLink l ∈ S ↔ l ∈ S) (ψ : E → ℝ) (β : ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (F : (Link d n → E) → ℂ) (hF : HalfLocal F) :
+    ∃ r : ℝ, 0 ≤ r ∧
+      (∫ ω, conj (F (theta (pin S ω))) * F (pin S ω) * (density ψ β (pin S ω) : ℂ)
+        ∂Measure.pi (fun _ : Link d n => ν₀)) = (r:ℂ) := by
+  have h := reflection_positive_factorized ν₀ hν (fun ω => F (pin S ω)) (hF.comp_pin S)
+    (fun ω => halfWeight ψ β (pin S ω)) ((halfWeight_local ψ β).comp_pin S)
+  simpa only [pin_theta S hS,← density_factorization ψ β hclass hinv] using h
+
+/-- The pinned reflection form is integrable for bounded measurable data. -/
+theorem integrable_pinned_reflection_form (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (S : Finset (Link d n)) {ψ : E → ℝ} (hψ : Measurable ψ) {C : ℝ}
+    (hbound : ∀ g, |ψ g| ≤ C) (β : ℝ)
+    {F : (Link d n → E) → ℂ} (hF : Measurable F) {M : ℝ} (hFb : ∀ ω, ‖F ω‖ ≤ M) :
+    Integrable (fun ω => conj (F (theta (pin S ω))) * F (pin S ω) * (density ψ β (pin S ω) : ℂ))
+      (Measure.pi fun _ : Link d n => ν₀) := by
+  have hM : 0 ≤ M := (norm_nonneg (F fun _ => 1)).trans (hFb _)
+  have hm : Measurable (fun ω => conj (F (theta (pin S ω))) * F (pin S ω) * (density ψ β (pin S ω) : ℂ)) := by
+    exact ((Complex.continuous_conj.measurable.comp (hF.comp (measurable_theta.comp (measurable_pin S)))).mul
+      (hF.comp (measurable_pin S))).mul
+      (Complex.measurable_ofReal.comp ((measurable_density hψ β).comp (measurable_pin S)))
+  apply (integrable_const (M*M*densityBound d n β C)).mono' hm.aestronglyMeasurable
+  apply Filter.Eventually.of_forall
+  intro ω
+  simp only [norm_mul,Complex.norm_conj,Complex.norm_real,Real.norm_eq_abs,
+    abs_of_pos (density_pos ψ β (pin S ω))]
+  exact mul_le_mul (mul_le_mul (hFb _) (hFb _) (norm_nonneg _) hM)
+    (density_le hbound β (pin S ω)) (density_pos ψ β (pin S ω)).le (mul_nonneg hM hM)
+/-- The even coarse skeleton on an even fine torus. -/
+def skeleton (d n : ℕ) : Finset (Link d n) :=
+  Finset.univ.filter (fun l => ∀ i : Fin (d+1), i ≠ l.2 → (l.1 i).val % 2=0)
+
+theorem mem_skeleton_reflect (l : Link d n) : reflectLink l ∈ skeleton d n ↔ l ∈ skeleton d n := by
+  have he (z : ZMod (2*n+1+3)) : (-z).val % 2=0 ↔ z.val % 2=0 := by
+    rw [neg_val]
+    split_ifs <;> have hz := z.val_lt <;> omega
+  have hf (k : Link d n) (hk : k ∈ skeleton d n) : reflectLink k ∈ skeleton d n := by
+    simp only [skeleton,Finset.mem_filter,Finset.mem_univ,true_and] at hk ⊢
+    intro i hi
+    change i ≠ k.2 at hi
+    have hh := hk i hi
+    by_cases hμ : k.2=0
+    · have hi0 : i ≠ 0 := by simpa only [hμ] using hi
+      simpa [reflectLink,hμ,reflectSite,hi0,StrongCouplingCrossing.step,Pi.sub_apply] using hh
+    · by_cases hi0 : i=0
+      · subst i
+        simpa [reflectLink,hμ,reflectSite] using (he (k.1 0)).mpr hh
+      · simpa [reflectLink,hμ,reflectSite,hi0] using hh
+  exact ⟨fun h => by simpa only [reflectLink_involutive] using hf (reflectLink l) h, hf l⟩
+
+
+end Pinning
+
+section RealReflection
+variable {E : Type*} [Group E] {d n : ℕ}
+
+/-- The real reflection form with a specified set of pinned links. -/
+def pinnedForm [MeasurableSpace E] (ν : Measure E) (S : Finset (Link d n))
+    (ψ : E → ℝ) (β : ℝ) (F G : (Link d n → E) → ℝ) : ℝ :=
+  ∫ U, F (theta (pin S U))*G (pin S U)*density ψ β (pin S U)
+    ∂Measure.pi (fun _ : Link d n => ν)
+
+theorem density_theta (ψ : E → ℝ) (β : ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (U : Link d n → E) :
+    density ψ β (theta U) = density ψ β U := by
+  rw [density_factorization ψ β hclass hinv,density_factorization ψ β hclass hinv]
+  simp only [theta_involutive,mul_comm]
+
+variable [TopologicalSpace E] [IsTopologicalGroup E]
+
+@[fun_prop] theorem continuous_theta : Continuous (theta (E := E) (d := d) (n := n)) := by
+  apply continuous_pi
+  intro l
+  dsimp [theta]
+  split_ifs <;> fun_prop
+
+@[fun_prop] theorem continuous_pin (S : Finset (Link d n)) : Continuous (pin (E := E) S) := by
+  apply continuous_pi
+  intro l
+  dsimp [pin]
+  split_ifs <;> fun_prop
+
+@[fun_prop] theorem continuous_density {ψ : E → ℝ} (hψ : Continuous ψ) (β : ℝ) :
+    Continuous (density (d := d) (n := n) ψ β) := by
+  unfold density plaquetteValue StrongCouplingTwist.holonomy
+  fun_prop
+
+variable [MeasurableSpace E] [BorelSpace E] [CompactSpace E] [SecondCountableTopology E]
+variable (ν : Measure E) [IsProbabilityMeasure ν]
+
+theorem integrable_pinnedForm (S : Finset (Link d n)) {ψ : E → ℝ} (hψ : Continuous ψ) (β : ℝ)
+    (F G : C(Link d n → E,ℝ)) :
+    Integrable (fun U => F (theta (pin S U))*G (pin S U)*density ψ β (pin S U))
+      (Measure.pi fun _ : Link d n => ν) := by
+  have hc : Continuous (fun U : Link d n → E =>
+      F (theta (pin S U))*G (pin S U)*density ψ β (pin S U)) := by fun_prop
+  exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
+theorem pinnedForm_comm (hν : ν.map Inv.inv=ν) (S : Finset (Link d n))
+    (hS : ∀ l, reflectLink l∈S ↔ l∈S) {ψ : E → ℝ} (hψ : Continuous ψ) (β : ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (F G : C(Link d n → E,ℝ)) :
+    pinnedForm ν S ψ β F G = pinnedForm ν S ψ β G F := by
+  have hm := measurePreserving_theta (d := d) (n := n) ν hν
+  have hi := integrable_pinnedForm ν S hψ β F G
+  have he := integral_map hm.aemeasurable (hm.map_eq.symm ▸ hi.aestronglyMeasurable)
+  rw [hm.map_eq] at he
+  unfold pinnedForm
+  rw [he]
+  apply integral_congr_ae
+  filter_upwards [] with U
+  simp only [pin_theta S hS,theta_involutive,density_theta ψ β hclass hinv]
+  ring
+
+theorem pinnedForm_self_nonneg (hν : ν.map Inv.inv=ν) (S : Finset (Link d n))
+    (hS : ∀ l, reflectLink l∈S ↔ l∈S) (ψ : E → ℝ) (β : ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (F : (Link d n → E) → ℝ) (hF : HalfLocal F) : 0 ≤ pinnedForm ν S ψ β F F := by
+  obtain ⟨r,hr,he⟩ := pinned_wilson_reflection_positive ν hν S hS ψ β hclass hinv
+    (fun U => (F U : ℂ)) (fun U V h => congrArg Complex.ofReal (hF U V h))
+  simp only [Complex.conj_ofReal,← Complex.ofReal_mul,integral_complex_ofReal] at he
+  have hh := Complex.ofReal_injective he
+  unfold pinnedForm
+  rw [hh]
+  exact hr
+
+theorem pinnedForm_add_smul (S : Finset (Link d n)) {ψ : E → ℝ} (hψ : Continuous ψ) (β : ℝ)
+    (F G : C(Link d n → E,ℝ)) (t : ℝ) :
+    pinnedForm ν S ψ β (t • F+G) (t • F+G) =
+      t^2*pinnedForm ν S ψ β F F + t*pinnedForm ν S ψ β F G +
+      t*pinnedForm ν S ψ β G F + pinnedForm ν S ψ β G G := by
+  let H (A B : C(Link d n → E,ℝ)) := fun U => A (theta (pin S U))*B (pin S U)*density ψ β (pin S U)
+  have hi (A B : C(Link d n → E,ℝ)) : Integrable (H A B) (Measure.pi fun _ : Link d n => ν) :=
+    integrable_pinnedForm ν S hψ β A B
+  have he : H (t • F+G) (t • F+G) = fun U => t^2*H F F U+t*H F G U+t*H G F U+H G G U := by
+    funext U
+    simp only [H,ContinuousMap.add_apply,ContinuousMap.smul_apply,smul_eq_mul]
+    ring
+  change (∫ U,H (t • F+G) (t • F+G) U ∂Measure.pi fun _ : Link d n => ν) = _
+  rw [he]
+  have h1 := integral_add (((hi F F).const_mul (t^2)).add ((hi F G).const_mul t) |>.add ((hi G F).const_mul t)) (hi G G)
+  have h2 := integral_add ((hi F F).const_mul (t^2) |>.add ((hi F G).const_mul t)) ((hi G F).const_mul t)
+  have h3 := integral_add ((hi F F).const_mul (t^2)) ((hi F G).const_mul t)
+  simp only [Pi.add_apply] at h1 h2 h3
+  rw [h1,h2,h3]
+  simp only [integral_const_mul]
+  rfl
+
+/-- Reflection Cauchy--Schwarz for continuous half-local marks, with all
+integrability obligations discharged on the compact link space. -/
+theorem pinnedForm_sq_le (hν : ν.map Inv.inv=ν) (S : Finset (Link d n))
+    (hS : ∀ l, reflectLink l∈S ↔ l∈S) {ψ : E → ℝ} (hψ : Continuous ψ) (β : ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (F G : C(Link d n → E,ℝ)) (hF : HalfLocal F) (hG : HalfLocal G) :
+    pinnedForm ν S ψ β F G ^ 2 ≤ pinnedForm ν S ψ β F F * pinnedForm ν S ψ β G G := by
+  have hp (t : ℝ) : 0 ≤ pinnedForm ν S ψ β F F*(t*t)+
+      (2*pinnedForm ν S ψ β F G)*t+pinnedForm ν S ψ β G G := by
+    have hl : HalfLocal (t • F+G) := by
+      intro U V h
+      simp only [ContinuousMap.add_apply,ContinuousMap.smul_apply,smul_eq_mul,hF U V h,hG U V h]
+    have h := pinnedForm_self_nonneg ν hν S hS ψ β hclass hinv (t • F+G) hl
+    rw [pinnedForm_add_smul ν S hψ β,pinnedForm_comm ν hν S hS hψ β hclass hinv G F] at h
+    nlinarith
+  have h := discrim_le_zero hp
+  dsimp [discrim] at h
+  nlinarith
+
+end RealReflection
+
+namespace Frame
+open StrongCouplingCrossing (step linkAt holonomy Plane)
+variable {d n : ℕ}
+
+def planeMap (e : Equiv.Perm (Fin (d+1))) (p : Plane (d+1)) : Plane (d+1) :=
+  if h : e p.val.1 < e p.val.2 then ⟨(e p.val.1,e p.val.2),h⟩
+  else ⟨(e p.val.2,e p.val.1),lt_of_le_of_ne (le_of_not_gt h)
+    (Ne.symm (e.injective.ne (ne_of_lt p.property)))⟩
+
+theorem planeMap_inv (e : Equiv.Perm (Fin (d+1))) (p : Plane (d+1)) :
+    planeMap e.symm (planeMap e p) = p := by
+  have hp := p.property
+  by_cases h : e p.val.1 < e p.val.2
+  · simp only [planeMap,h,↓reduceDIte,Equiv.symm_apply_apply,hp]
+  · have h' : ¬ p.val.2 < p.val.1 := not_lt_of_ge hp.le
+    simp only [planeMap,h,↓reduceDIte,Equiv.symm_apply_apply,h']
+
+def planeEquiv (e : Equiv.Perm (Fin (d+1))) : Plane (d+1) ≃ Plane (d+1) :=
+  ⟨planeMap e,planeMap e.symm,planeMap_inv e,by intro p; exact planeMap_inv e.symm p⟩
+
+def site (e : Equiv.Perm (Fin (d+1))) (a : Site d n) : Site d n ≃ Site d n where
+  toFun x := a + fun i => x (e.symm i)
+  invFun y := fun i => (y-a) (e i)
+  left_inv x := by funext i; simp
+  right_inv y := by funext i; simp
+
+@[simp] theorem site_apply (e : Equiv.Perm (Fin (d+1))) (a x : Site d n) (i : Fin (d+1)) :
+    site e a x i = a i + x (e.symm i) := rfl
+
+theorem site_add_step (e : Equiv.Perm (Fin (d+1))) (a x : Site d n) (μ : Fin (d+1)) :
+    site e a (x+step μ) = site e a x + step (e μ) := by
+  funext i
+  have he : e.symm i = μ ↔ i = e μ := by rw [Equiv.symm_apply_eq]
+  simp [site_apply,step,he,add_assoc]
+
+def link (e : Equiv.Perm (Fin (d+1))) (a : Site d n) : Link d n ≃ Link d n :=
+  (site e a).prodCongr e
+
+def plaquette (e : Equiv.Perm (Fin (d+1))) (a : Site d n) : Plaquette d n ≃ Plaquette d n :=
+  (site e a).prodCongr (planeEquiv e)
+
+def field {E : Type*} (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) : Link d n → E := fun l => U (link e a l)
+
+theorem plaquetteValue_field {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1)))
+    (a : Site d n) (ψ : E → ℝ) (hinv : ∀ g, ψ g⁻¹ = ψ g)
+    (p : Plaquette d n) (U : Link d n → E) :
+    plaquetteValue ψ p (field e a U) = plaquetteValue ψ (plaquette e a p) U := by
+  by_cases h : e p.2.val.1 < e p.2.val.2
+  · simp [plaquetteValue,StrongCouplingTwist.holonomy,field,link,plaquette,planeEquiv,planeMap,
+      h,linkAt,site_add_step]
+  · have hprod :
+      U (site e a p.1,e p.2.val.1) * U (site e a p.1+step (e p.2.val.1),e p.2.val.2) *
+        (U (site e a p.1+step (e p.2.val.2),e p.2.val.1))⁻¹ * (U (site e a p.1,e p.2.val.2))⁻¹ =
+        (U (site e a p.1,e p.2.val.2) * U (site e a p.1+step (e p.2.val.2),e p.2.val.1) *
+          (U (site e a p.1+step (e p.2.val.1),e p.2.val.2))⁻¹ * (U (site e a p.1,e p.2.val.1))⁻¹)⁻¹ := by group
+    simpa [plaquetteValue,StrongCouplingTwist.holonomy,field,link,plaquette,planeEquiv,planeMap,
+      h,linkAt,site_add_step] using (congrArg ψ hprod).trans (hinv _)
+
+theorem density_field {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1)))
+    (a : Site d n) (ψ : E → ℝ) (hinv : ∀ g, ψ g⁻¹ = ψ g) (β : ℝ) (U : Link d n → E) :
+    density ψ β (field e a U) = density ψ β U := by
+  simp only [density,plaquetteValue_field e a ψ hinv]
+  exact (plaquette e a).prod_comp (fun p => Real.exp (-β*plaquetteValue ψ p U))
+
+theorem measurePreserving_field {E : Type*} [MeasurableSpace E] (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) :
+    MeasurePreserving (field (E := E) e a) (Measure.pi fun _ : Link d n => ν)
+      (Measure.pi fun _ : Link d n => ν) := by
+  have hm := measurePreserving_piCongrLeft (fun _ : Link d n => ν) (link e a).symm
+  convert hm using 1
+  funext U l
+  have hh := MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : Link d n => E)
+    (link e a).symm U ((link e a) l)
+  simpa [field] using hh.symm
+
+
+end Frame
+
+section ShiftedSkeleton
+variable {d n : ℕ}
+
+theorem val_neg_mod_two (z : ZMod (2*n+1+3)) : (-z).val%2=z.val%2 := by
+  rw [neg_val]
+  split_ifs <;> have hz := z.val_lt <;> omega
+
+theorem val_add_mod_two (a z : ZMod (2*n+1+3)) :
+    (a+z).val%2=(a.val+z.val)%2 := by
+  rw [ZMod.val_add,Nat.mod_mod_of_dvd _ (show 2 ∣ 2*n+1+3 by omega)]
+
+theorem val_sub_mod_two (a z : ZMod (2*n+1+3)) :
+    (a-z).val%2=(a+z).val%2 := by
+  rw [sub_eq_add_neg,val_add_mod_two,val_add_mod_two]
+  have h := val_neg_mod_two z
+  omega
+
+/-- The same pinned skeleton in translated lattice coordinates. -/
+def shiftedSkeleton (b : Site d n) : Finset (Link d n) :=
+  univ.filter (fun l => ∀ i : Fin (d+1), i ≠ l.2 → (b i+l.1 i).val%2=0)
+
+theorem mem_shiftedSkeleton_reflect (b : Site d n) (l : Link d n) :
+    reflectLink l ∈ shiftedSkeleton b ↔ l∈shiftedSkeleton b := by
+  have hf (k : Link d n) (hk : k ∈ shiftedSkeleton b) : reflectLink k∈shiftedSkeleton b := by
+    simp only [shiftedSkeleton,mem_filter,mem_univ,true_and] at hk ⊢
+    intro i hi
+    change i ≠ k.2 at hi
+    have hh := hk i hi
+    by_cases hμ : k.2=0
+    · have hi0 : i ≠ 0 := by simpa only [hμ] using hi
+      simpa [reflectLink,hμ,reflectSite,hi0,StrongCouplingCrossing.step,Pi.sub_apply] using hh
+    · by_cases hi0 : i=0
+      · subst i
+        simpa only [reflectLink,hμ,ite_false,reflectSite,ite_true,← sub_eq_add_neg,val_sub_mod_two] using hh
+      · simpa [reflectLink,hμ,reflectSite,hi0] using hh
+  exact ⟨fun h => by simpa only [reflectLink_involutive] using hf (reflectLink l) h,hf l⟩
+
+theorem mem_skeleton_frame (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (l : Link d n) :
+    Frame.link e a l ∈ skeleton d n ↔ l∈shiftedSkeleton (fun i => a (e i)) := by
+  simp only [skeleton,shiftedSkeleton,mem_filter,mem_univ,true_and]
+  constructor
+  · intro h i hi
+    have he : e i ≠ e l.2 := e.injective.ne hi
+    have hh := h (e i) he
+    simpa [Frame.link,Frame.site_apply] using hh
+  · intro h i hi
+    have he : e.symm i ≠ l.2 := by intro he;apply hi;change i=e l.2;exact (Equiv.symm_apply_eq e).mp he
+    have hh := h (e.symm i) he
+    simpa [Frame.link,Frame.site_apply] using hh
+
+theorem pin_field {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) :
+    pin (shiftedSkeleton (fun i => a (e i))) (Frame.field e a U) =
+      Frame.field e a (pin (skeleton d n) U) := by
+  funext l
+  simp only [pin,Frame.field,mem_skeleton_frame]
+
+end ShiftedSkeleton
+
+namespace Frame
+section AffineReflection
+variable {d n : ℕ}
+
+def inverseField {E : Type*} (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) : Link d n → E := fun l => U ((link e a).symm l)
+
+@[simp] theorem field_inverseField {E : Type*} (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) : field e a (inverseField e a U)=U := by
+  funext l
+  simp only [field,inverseField,Equiv.symm_apply_apply]
+
+@[simp] theorem inverseField_field {E : Type*} (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) : inverseField e a (field e a U)=U := by
+  funext l
+  simp only [field,inverseField,Equiv.apply_symm_apply]
+
+@[fun_prop] theorem continuous_field {E : Type*} [TopologicalSpace E]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) : Continuous (field (E := E) e a) := by
+  unfold field
+  fun_prop
+
+@[fun_prop] theorem continuous_inverseField {E : Type*} [TopologicalSpace E]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) : Continuous (inverseField (E := E) e a) := by
+  unfold inverseField
+  fun_prop
+
+theorem measurePreserving_inverseField {E : Type*} [MeasurableSpace E] (ν : Measure E)
+    [IsProbabilityMeasure ν] (e : Equiv.Perm (Fin (d+1))) (a : Site d n) :
+    MeasurePreserving (inverseField (E := E) e a) (Measure.pi fun _ : Link d n => ν)
+      (Measure.pi fun _ : Link d n => ν) := by
+  have hm := measurePreserving_piCongrLeft (fun _ : Link d n => ν) (link e a)
+  convert hm using 1
+  funext U l
+  have hh := MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : Link d n => E)
+    (link e a) U ((link e a).symm l)
+  simpa [inverseField] using hh.symm
+
+theorem density_inverseField {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (ψ : E → ℝ) (hinv : ∀ g, ψ g⁻¹=ψ g) (β : ℝ) (U : Link d n → E) :
+    density ψ β (inverseField e a U)=density ψ β U := by
+  have h := density_field e a ψ hinv β (inverseField e a U)
+  simpa only [field_inverseField] using h.symm
+
+theorem pin_inverseField {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) :
+    pin (skeleton d n) (inverseField e a U) =
+      inverseField e a (pin (shiftedSkeleton (fun i => a (e i))) U) := by
+  have h := pin_field e a (inverseField e a U)
+  have hh := congrArg (inverseField e a) h
+  simpa only [field_inverseField,inverseField_field] using hh.symm
+
+/-- Reflection about the coordinate plane selected by a lattice frame. -/
+def affineTheta {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (U : Link d n → E) : Link d n → E := inverseField e a (theta (field e a U))
+
+@[simp] theorem affineTheta_inverseField {E : Type*} [Group E]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (U : Link d n → E) :
+    affineTheta e a (inverseField e a U)=inverseField e a (theta U) := by
+  simp only [affineTheta,field_inverseField]
+
+@[simp] theorem affineTheta_involutive {E : Type*} [Group E]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (U : Link d n → E) :
+    affineTheta e a (affineTheta e a U)=U := by
+  simp only [affineTheta,field_inverseField,theta_involutive,inverseField_field]
+
+variable {E : Type*} [Group E] [TopologicalSpace E] [IsTopologicalGroup E]
+  [MeasurableSpace E] [BorelSpace E] [CompactSpace E] [SecondCountableTopology E]
+
+@[fun_prop] theorem continuous_affineTheta (e : Equiv.Perm (Fin (d+1))) (a : Site d n) :
+    Continuous (affineTheta (E := E) e a) := by
+  unfold affineTheta
+  fun_prop
+
+def pullMark (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (F : C(Link d n → E,ℝ)) :
+    C(Link d n → E,ℝ) := ⟨fun U => F (inverseField e a U),F.continuous.comp (continuous_inverseField e a)⟩
+
+def affineForm (ν : Measure E) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (ψ : E → ℝ) (β : ℝ) (F G : C(Link d n → E,ℝ)) : ℝ :=
+  ∫ U, F (affineTheta e a (pin (skeleton d n) U))*G (pin (skeleton d n) U)*
+    density ψ β (pin (skeleton d n) U) ∂Measure.pi (fun _ : Link d n => ν)
+
+theorem affineForm_eq (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hinv : ∀ g, ψ g⁻¹=ψ g) (β : ℝ) (F G : C(Link d n → E,ℝ)) :
+    affineForm ν e a ψ β F G = pinnedForm ν (shiftedSkeleton (fun i => a (e i))) ψ β
+      (pullMark e a F) (pullMark e a G) := by
+  have hc : Continuous (fun U : Link d n → E =>
+      F (affineTheta e a (pin (skeleton d n) U))*G (pin (skeleton d n) U)*
+        density ψ β (pin (skeleton d n) U)) := by fun_prop
+  have hm := measurePreserving_inverseField (d := d) (n := n) ν e a
+  have he := integral_map_of_stronglyMeasurable (μ := Measure.pi fun _ : Link d n => ν)
+    hm.measurable hc.stronglyMeasurable
+  rw [hm.map_eq] at he
+  unfold affineForm
+  rw [he]
+  simp only [pin_inverseField,affineTheta_inverseField,density_inverseField e a ψ hinv β]
+  rfl
+
+/-- Reflection Cauchy--Schwarz at every translated coordinate plane of the
+skeleton-pinned Wilson model. -/
+theorem affineForm_sq_le (ν : Measure E) [IsProbabilityMeasure ν] (hν : ν.map Inv.inv=ν)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (β : ℝ)
+    (F G : C(Link d n → E,ℝ))
+    (hF : HalfLocal (pullMark e a F)) (hG : HalfLocal (pullMark e a G)) :
+    affineForm ν e a ψ β F G ^ 2 ≤ affineForm ν e a ψ β F F * affineForm ν e a ψ β G G := by
+  simp only [affineForm_eq ν e a hψ hinv β]
+  exact pinnedForm_sq_le ν hν _ (mem_shiftedSkeleton_reflect _) hψ β hclass hinv
+    (pullMark e a F) (pullMark e a G) hF hG
+
+end AffineReflection
+
+section AffineGeometry
+open StrongCouplingCrossing (step linkAt)
+variable {d n : ℕ}
+
+def reflectedSite (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) : Site d n :=
+  fun i => if i=axis then 2*a-x i else x i
+
+def reflectedLink (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (l : Link d n) : Link d n :=
+  (if l.2=axis then reflectedSite axis a l.1-step axis else reflectedSite axis a l.1,l.2)
+
+def reflectedPlaquette (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (p : Plaquette d n) : Plaquette d n :=
+  (if axis=p.2.val.1 ∨ axis=p.2.val.2 then reflectedSite axis a p.1-step axis else reflectedSite axis a p.1,p.2)
+
+theorem link_conjugate_reflection (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (l : Link d n) :
+    link e a (reflectLink ((link e a).symm l)) = reflectedLink (e 0) (a (e 0)) l := by
+  apply Prod.ext
+  · funext i
+    have he : e.symm l.2=0 ↔ l.2=e 0 := by rw [Equiv.symm_apply_eq]
+    have hi : e.symm i=0 ↔ i=e 0 := by rw [Equiv.symm_apply_eq]
+    by_cases hl : l.2=e 0 <;> by_cases hι : i=e 0 <;>
+      simp [link,site,reflectLink,reflectSite,reflectedLink,reflectedSite,he,hi,hl,hι,step]
+    all_goals ring
+  · simp [link,reflectedLink]
+
+theorem affineTheta_apply {E : Type*} [Group E] (e : Equiv.Perm (Fin (d+1)))
+    (a : Site d n) (U : Link d n → E) (l : Link d n) :
+    affineTheta e a U l = if l.2=e 0 then (U (reflectedLink (e 0) (a (e 0)) l))⁻¹
+      else U (reflectedLink (e 0) (a (e 0)) l) := by
+  have he : ((link e a).symm l).2=0 ↔ l.2=e 0 := by change e.symm l.2=0 ↔ _;rw [Equiv.symm_apply_eq]
+  simp only [affineTheta,inverseField,theta,field,he,link_conjugate_reflection]
+
+theorem reflectedSite_add_step (axis μ : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) :
+    reflectedSite axis a (x+step μ) = if μ=axis then reflectedSite axis a x-step μ
+      else reflectedSite axis a x+step μ := by
+  funext i
+  by_cases hμ : μ=axis <;> by_cases hi : i=axis <;> by_cases hj : i=μ <;>
+    simp_all [reflectedSite,step,Pi.sub_apply,Pi.add_apply]
+  all_goals ring
+
+theorem reflectedLink_linkAt_first (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (p : Plaquette d n) (hμ : axis=p.2.val.1) :
+    (reflectedLink axis a (linkAt p 0)=linkAt (reflectedPlaquette axis a p) 0) ∧
+    (reflectedLink axis a (linkAt p 1)=linkAt (reflectedPlaquette axis a p) 3) ∧
+    (reflectedLink axis a (linkAt p 2)=linkAt (reflectedPlaquette axis a p) 2) ∧
+    (reflectedLink axis a (linkAt p 3)=linkAt (reflectedPlaquette axis a p) 1) := by
+  have hn : p.2.val.2 ≠ p.2.val.1 := ne_of_gt p.2.property
+  subst axis
+  simp [reflectedLink,reflectedPlaquette,linkAt,reflectedSite_add_step,hn,Ne.symm hn]
+  abel
+
+theorem reflectedLink_linkAt_second (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (p : Plaquette d n) (hν : axis=p.2.val.2) :
+    (reflectedLink axis a (linkAt p 0)=linkAt (reflectedPlaquette axis a p) 2) ∧
+    (reflectedLink axis a (linkAt p 1)=linkAt (reflectedPlaquette axis a p) 1) ∧
+    (reflectedLink axis a (linkAt p 2)=linkAt (reflectedPlaquette axis a p) 0) ∧
+    (reflectedLink axis a (linkAt p 3)=linkAt (reflectedPlaquette axis a p) 3) := by
+  have hn : p.2.val.1 ≠ p.2.val.2 := ne_of_lt p.2.property
+  subst axis
+  simp [reflectedLink,reflectedPlaquette,linkAt,reflectedSite_add_step,hn,Ne.symm hn]
+  abel
+
+theorem reflectedLink_linkAt_other (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (p : Plaquette d n) (hμ : axis≠p.2.val.1) (hν : axis≠p.2.val.2) (i : Fin 4) :
+    reflectedLink axis a (linkAt p i)=linkAt (reflectedPlaquette axis a p) i := by
+  fin_cases i <;>
+    simp [reflectedLink,reflectedPlaquette,linkAt,reflectedSite_add_step,hμ,hν,Ne.symm hμ,Ne.symm hν]
+
+theorem plaquetteValue_affineTheta {E : Type*} [Group E]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (ψ : E → ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (p : Plaquette d n) (U : Link d n → E) :
+    plaquetteValue ψ p (affineTheta e a U) =
+      plaquetteValue ψ (reflectedPlaquette (e 0) (a (e 0)) p) U := by
+  by_cases hμ : e 0=p.2.val.1
+  · have hν : p.2.val.2 ≠ e 0 := by rw [hμ];exact ne_of_gt p.2.property
+    obtain ⟨h0,h1,h2,h3⟩ := reflectedLink_linkAt_first (e 0) (a (e 0)) p hμ
+    let q := reflectedPlaquette (e 0) (a (e 0)) p
+    have he : StrongCouplingTwist.holonomy (fun i => affineTheta e a U (linkAt p i)) =
+        (U (linkAt q 0))⁻¹ * (StrongCouplingTwist.holonomy (fun i => U (linkAt q i)))⁻¹ *
+          ((U (linkAt q 0))⁻¹)⁻¹ := by
+      simp only [StrongCouplingTwist.holonomy,affineTheta_apply,
+        show (linkAt p 0).2=p.2.val.1 from rfl,show (linkAt p 1).2=p.2.val.2 from rfl,
+        show (linkAt p 2).2=p.2.val.1 from rfl,show (linkAt p 3).2=p.2.val.2 from rfl,
+        ← hμ,hν,ite_true,ite_false,h0,h1,h2,h3]
+      dsimp [q]
+      group
+    exact (congrArg ψ he).trans ((hclass _ _).trans (hinv _))
+  · by_cases hν : e 0=p.2.val.2
+    · obtain ⟨h0,h1,h2,h3⟩ := reflectedLink_linkAt_second (e 0) (a (e 0)) p hν
+      let q := reflectedPlaquette (e 0) (a (e 0)) p
+      have he : StrongCouplingTwist.holonomy (fun i => affineTheta e a U (linkAt p i)) =
+          (U (linkAt q 3))⁻¹ * (StrongCouplingTwist.holonomy (fun i => U (linkAt q i)))⁻¹ *
+            ((U (linkAt q 3))⁻¹)⁻¹ := by
+        simp only [StrongCouplingTwist.holonomy,affineTheta_apply,
+          show (linkAt p 0).2=p.2.val.1 from rfl,show (linkAt p 1).2=p.2.val.2 from rfl,
+          show (linkAt p 2).2=p.2.val.1 from rfl,show (linkAt p 3).2=p.2.val.2 from rfl,
+          Ne.symm hμ,← hν,ite_true,ite_false,h0,h1,h2,h3]
+        dsimp [q]
+        group
+      exact (congrArg ψ he).trans ((hclass _ _).trans (hinv _))
+    · unfold plaquetteValue StrongCouplingTwist.holonomy
+      simp only [affineTheta_apply,
+        show (linkAt p 0).2=p.2.val.1 from rfl,show (linkAt p 1).2=p.2.val.2 from rfl,
+        show (linkAt p 2).2=p.2.val.1 from rfl,show (linkAt p 3).2=p.2.val.2 from rfl,
+        Ne.symm hμ,Ne.symm hν,ite_false,reflectedLink_linkAt_other (e 0) (a (e 0)) p hμ hν]
+
+end AffineGeometry
+end Frame
+
+namespace Cell
+open StrongCouplingCrossing (step)
+variable {d n : ℕ}
+
+/-- Reflection of unit cubes: the base point is shifted by one relative to the
+site reflection plane. -/
+def reflect (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) : Site d n :=
+  fun i => if i=axis then 2*a-1-x i else x i
+
+@[simp] theorem reflect_involutive (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (x : Site d n) : reflect axis a (reflect axis a x) = x := by
+  funext i
+  by_cases hi : i=axis <;> simp [reflect,hi]
+
+def reflection (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) : Site d n ≃ Site d n :=
+  ⟨reflect axis a,reflect axis a,reflect_involutive axis a,reflect_involutive axis a⟩
+
+def half (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) : Bool :=
+  decide ((x axis-a).val < n+2)
+
+theorem half_reflect (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) :
+    half axis a (reflect axis a x) = !half axis a x := by
+  have he : (reflect axis a x) axis-a = -(x axis-a)-1 := by simp [reflect];ring
+  simp only [half,he,neg_sub_one_val]
+  rw [← decide_not]
+  congr 1
+  apply propext
+  have hx := (x axis-a).val_lt
+  omega
+
+theorem reflect_add_step (axis μ : Fin (d+1)) (a : ZMod (2*n+1+3)) (x : Site d n) :
+    reflect axis a (x+step μ) = if μ=axis then reflect axis a x-step μ else reflect axis a x+step μ := by
+  funext i
+  by_cases hμ : μ=axis <;> by_cases hi : i=axis <;> by_cases hj : i=μ <;>
+    simp_all [reflect,step,Pi.sub_apply,Pi.add_apply]
+  all_goals ring
+
+def Adjacent (x y : Site d n) : Prop := ∃ μ : Fin (d+1), y=x+step μ ∨ x=y+step μ
+
+theorem adjacent_reflect (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (x y : Site d n) :
+    Adjacent (reflect axis a x) (reflect axis a y) ↔ Adjacent x y := by
+  have hf (x y : Site d n) (h : Adjacent x y) : Adjacent (reflect axis a x) (reflect axis a y) := by
+    obtain ⟨μ,h|h⟩ := h
+    · subst y
+      refine ⟨μ,?_⟩
+      by_cases he : μ=axis
+      · right
+        rw [reflect_add_step,if_pos he]
+        abel
+      · left
+        simp [reflect_add_step,he]
+    · subst x
+      refine ⟨μ,?_⟩
+      by_cases he : μ=axis
+      · left
+        rw [reflect_add_step,if_pos he]
+        abel
+      · right
+        simp [reflect_add_step,he]
+  exact ⟨fun h => by simpa only [reflect_involutive] using hf _ _ h,hf x y⟩
+
+theorem crossed_coordinate (z : ZMod (2*n+1+3))
+    (h : decide (z.val<n+2) ≠ decide ((z+1).val<n+2)) : z+1 = -z-1 := by
+  apply ZMod.val_injective
+  rw [neg_sub_one_val]
+  have hz := z.val_lt
+  haveI : Fact (1 < 2*n+1+3) := ⟨by omega⟩
+  have h1 : (1 : ZMod (2*n+1+3)).val=1 := ZMod.val_one _
+  by_cases hb : z.val+1 < 2*n+1+3
+  · have he := ZMod.val_add_of_lt (a := z) (b := (1 : ZMod (2*n+1+3))) (by omega)
+    rw [h1] at he
+    rw [he] at h ⊢
+    have hc : ¬ (z.val<n+2 ↔ z.val+1<n+2) := fun hh => h (decide_eq_decide.mpr hh)
+    omega
+  · have he := ZMod.val_add_of_le (a := z) (b := (1 : ZMod (2*n+1+3))) (by omega)
+    rw [h1] at he
+    rw [he]
+    omega
+
+theorem crossed_neighbors (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (x y : Site d n) (hxy : Adjacent x y) (h : half axis a x ≠ half axis a y) :
+    y=reflect axis a x := by
+  have hf (x : Site d n) (μ : Fin (d+1))
+      (h : half axis a x ≠ half axis a (x+step μ)) : x+step μ=reflect axis a x := by
+    have hμ : μ=axis := by
+      by_contra hn
+      apply h
+      simp [half,step,Ne.symm hn]
+    subst μ
+    have hc : decide ((x axis-a).val<n+2) ≠ decide (((x axis-a)+1).val<n+2) := by
+      simpa [half,step,add_sub_assoc,sub_add_eq_add_sub] using h
+    have hv := crossed_coordinate (x axis-a) hc
+    funext i
+    by_cases hi : i=axis
+    · subst i
+      simp only [Pi.add_apply,step,ite_true,reflect]
+      linear_combination hv
+    · simp [reflect,step,hi]
+  obtain ⟨μ,hxy|hxy⟩ := hxy
+  · subst y
+    exact hf x μ h
+  · subst x
+    have he := hf y μ h.symm
+    simpa only [reflect_involutive] using (congrArg (reflect axis a) he).symm
+
+/-- Unit coordinate translations connect the finite torus. -/
+theorem constant_of_step {A : Type*} (f : Site d n → A)
+    (hf : ∀ x μ, f (x+step μ) = f x) : ∃ b, f=fun _ => b := by
+  have hnat (x : Site d n) (μ : Fin (d+1)) (k : ℕ) : f (x+k • step μ)=f x := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [succ_nsmul,← add_assoc,hf,ih]
+  have hsingle (x : Site d n) (μ : Fin (d+1)) (z : ZMod (2*n+1+3)) :
+      f (x+Pi.single μ z) = f x := by
+    have he : (Pi.single μ z : Site d n) = z.val • step μ := by
+      funext i
+      by_cases hi : i=μ
+      · subst i
+        simp [step,Pi.single_apply,nsmul_eq_mul]
+      · simp [step,Pi.single_apply,hi,Ne.symm hi]
+    rw [he,hnat]
+  have hsum (z : Site d n) (s : Finset (Fin (d+1))) (x : Site d n) :
+      f (x+∑ i∈s,Pi.single i (z i))=f x := by
+    induction s using Finset.induction_on generalizing x with
+    | empty => simp
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi,← add_assoc,ih,hsingle]
+  refine ⟨f 0,?_⟩
+  funext x
+  have he := hsum x Finset.univ 0
+  simpa only [Finset.univ_sum_single,zero_add] using he
+
+/-- Every nonconstant binary source pattern has a neighboring disagreement. -/
+theorem exists_step_disagreement (σ : Site d n → Bool)
+    (hσ : ¬∃ b, σ=fun _ => b) : ∃ x μ, σ x ≠ σ (x+step μ) := by
+  by_contra! h
+  apply hσ
+  exact constant_of_step σ (fun x μ => (h x μ).symm)
+
+/-- The cut just after a cell separates it from its forward neighbor. -/
+theorem step_crosses (x : Site d n) (μ : Fin (d+1)) :
+    half μ (x μ+1) x ≠ half μ (x μ+1) (x+step μ) := by
+  have he : x μ-(x μ+1) = (-1 : ZMod (2*n+1+3)) := by ring
+  have h0 : (x+(step μ : Site d n)) μ-(x μ+1)=0 := by simp [step]
+  have hv : (-1 : ZMod (2*n+1+3)).val=2*n+3 := by
+    simpa using (neg_sub_one_val (0 : ZMod (2*n+1+3)))
+  simp only [half,he,h0,ZMod.val_zero,hv]
+  have h₁ : ¬2*n+3<n+2 := by omega
+  have h₂ : 0<n+2 := by omega
+  simp [h₁,h₂]
+
+
+end Cell
+
+namespace Dissemination
+open StrongCouplingCrossing (step linkAt)
+variable {d n : ℕ}
+
+/-- Parity records the orientation of a reflected unit cube. -/
+def parity (z : ZMod (2*n+1+3)) : Fin 2 := ⟨z.val%2,Nat.mod_lt _ (by decide)⟩
+
+theorem parity_reflection (a z : ZMod (2*n+1+3)) :
+    (2*a-1-z).val%2 = 1-z.val%2 := by
+  have he : 2*a-1-z = (a+a)+((-1)+(-z)) := by ring
+  rw [he]
+  have h1 := val_add_mod_two (a+a) ((-1)+(-z))
+  have h2 := val_add_mod_two a a
+  have h3 := val_add_mod_two (-1 : ZMod (2*n+1+3)) (-z)
+  have h4 := val_neg_mod_two z
+  have h5 : (-1 : ZMod (2*n+1+3)).val%2=1 := by
+    rw [val_neg_mod_two,ZMod.val_one_eq_one_mod,Nat.mod_eq_of_lt (show 1<2*n+1+3 by omega)]
+  have hz := Nat.mod_lt z.val (by decide : 0<2)
+  omega
+
+/-- The reflected copy of one original plaquette in a specified unit cube.
+Transverse corners alternate, while the two plaquette directions span the cube. -/
+def mark (p : Plaquette d n) (x : Site d n) : Plaquette d n :=
+  (fun i => if i=p.2.val.1 ∨ i=p.2.val.2 then x i else
+    x i + ((parity (x i-p.1 i)).val : ZMod (2*n+1+3)),p.2)
+
+@[simp] theorem mark_base (p : Plaquette d n) : mark p p.1=p := by
+  apply Prod.ext
+  · funext i
+    simp [mark,parity]
+  · rfl
+
+theorem mark_reflect (p : Plaquette d n) (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
+    (x : Site d n) :
+    Frame.reflectedPlaquette axis a (mark p x)=mark p (Cell.reflect axis a x) := by
+  apply Prod.ext
+  · funext i
+    by_cases hi : i=axis
+    · subst i
+      by_cases hp : axis=p.2.val.1 ∨ axis=p.2.val.2
+      · simp [Frame.reflectedPlaquette,Frame.reflectedSite,mark,Cell.reflect,step,hp]
+        ring
+      · have he : (2*a-1-x axis)-p.1 axis=2*(a-p.1 axis)-1-(x axis-p.1 axis) := by ring
+        have hh := parity_reflection (a-p.1 axis) (x axis-p.1 axis)
+        rw [← he] at hh
+        simp only [Frame.reflectedPlaquette,mark,hp,ite_false,Frame.reflectedSite,Cell.reflect,
+          ite_true,parity,hh]
+        have hb : (x axis-p.1 axis).val%2=0 ∨ (x axis-p.1 axis).val%2=1 := by omega
+        rcases hb with hb | hb <;> rw [hb] <;> norm_num <;> ring
+    · by_cases hp : axis=p.2.val.1 ∨ axis=p.2.val.2 <;>
+        simp [Frame.reflectedPlaquette,Frame.reflectedSite,mark,Cell.reflect,step,hi,hp]
+  · rfl
+
+theorem value_reflect {E : Type*} [Group E] (p : Plaquette d n)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (ψ : E → ℝ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (x : Site d n) (U : Link d n → E) :
+    plaquetteValue ψ (mark p x) (Frame.affineTheta e a U) =
+      plaquetteValue ψ (mark p (Cell.reflect (e 0) (a (e 0)) x)) U := by
+  rw [Frame.plaquetteValue_affineTheta e a ψ hclass hinv,mark_reflect]
+
+theorem links_in_cube (p : Plaquette d n) (x : Site d n) (j : Fin 4) (i : Fin (d+1)) :
+    ((linkAt (mark p x) j).1 i=x i ∨ (linkAt (mark p x) j).1 i=x i+1) ∧
+    (((linkAt (mark p x) j).1+(step (linkAt (mark p x) j).2 : Site d n)) i=x i ∨
+      ((linkAt (mark p x) j).1+(step (linkAt (mark p x) j).2 : Site d n)) i=x i+1) := by
+  have hm : p.2.val.1 ≠ p.2.val.2 := ne_of_lt p.2.property
+  have hb : (x i-p.1 i).val%2=0 ∨ (x i-p.1 i).val%2=1 := by omega
+  fin_cases j <;> by_cases hi : i=p.2.val.1 <;> by_cases hj : i=p.2.val.2 <;>
+    rcases hb with hb | hb <;> simp_all [linkAt,mark,parity,step]
+
+theorem symm_link_origin_zero (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (l : Link d n) :
+    ((Frame.link e a).symm l).1 0=l.1 (e 0)-a (e 0) := rfl
+
+theorem symm_link_endpoint_zero (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (l : Link d n) :
+    (((Frame.link e a).symm l).1+(step ((Frame.link e a).symm l).2 : Site d n)) 0=
+      (l.1+(step l.2 : Site d n)) (e 0)-a (e 0) := by
+  have he : (0 : Fin (d+1))=e.symm l.2 ↔ e 0=l.2 := by rw [Equiv.eq_symm_apply]
+  change (l.1 (e 0)-a (e 0))+(if (0 : Fin (d+1))=e.symm l.2 then 1 else 0) =
+    (l.1 (e 0)+(if e 0=l.2 then 1 else 0))-a (e 0)
+  simp only [he]
+  ring
+
+theorem closedHalf_mark_link (p : Plaquette d n) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (x : Site d n) (hx : Cell.half (e 0) (a (e 0)) x=true) (j : Fin 4) :
+    closedHalf ((Frame.link e a).symm (linkAt (mark p x) j)) := by
+  have hx' : (x (e 0)-a (e 0)).val<n+2 := by simpa only [Cell.half,decide_eq_true_eq] using hx
+  have hb (z : ZMod (2*n+1+3)) (hz : z=x (e 0) ∨ z=x (e 0)+1) : (z-a (e 0)).val≤n+2 := by
+    rcases hz with rfl | rfl
+    · exact hx'.le
+    · have he : x (e 0)+1-a (e 0)=(x (e 0)-a (e 0))+1 := by ring
+      rw [he,val_add_one_of_lt_half _ hx']
+      omega
+  rcases links_in_cube p x j (e 0) with ⟨ho,he⟩
+  unfold closedHalf
+  rw [symm_link_origin_zero,symm_link_endpoint_zero]
+  exact ⟨hb _ ho,hb _ he⟩
+
+theorem halfLocal_value {E : Type*} [Group E] (p : Plaquette d n)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (ψ : E → ℝ)
+    (x : Site d n) (hx : Cell.half (e 0) (a (e 0)) x=true) :
+    HalfLocal (fun U : Link d n → E => plaquetteValue ψ (mark p x) (Frame.inverseField e a U)) := by
+  intro U V h
+  have hv : (fun j : Fin 4 => Frame.inverseField e a U (linkAt (mark p x) j)) =
+      fun j : Fin 4 => Frame.inverseField e a V (linkAt (mark p x) j) := by
+    funext j
+    exact h _ (closedHalf_mark_link p e a x hx j)
+  exact congrArg (fun v : Fin 4 → E => ψ (StrongCouplingTwist.holonomy v)) hv
+
+/-- A source location together with its orientation bits determines its cell. -/
+theorem encoding_injective (p : Plaquette d n) :
+    Function.Injective (fun x : Site d n => ((fun i => parity (x i-p.1 i)),mark p x)) := by
+  intro x y h
+  have hp := congrArg Prod.fst h
+  have hm := congrArg (fun z : (Fin (d+1) → Fin 2) × Plaquette d n => z.2.1) h
+  funext i
+  have hi := congrFun hm i
+  by_cases hc : i=p.2.val.1 ∨ i=p.2.val.2
+  · simpa only [mark,hc,ite_true] using hi
+  · have hb := congrArg (fun f : Fin (d+1) → Fin 2 => (f i).val) hp
+    simp only [mark,hc,ite_false] at hi
+    rw [hb] at hi
+    exact add_right_cancel hi
+
+theorem sum_mark_le {E : Type*} [Group E] (p : Plaquette d n) (ψ : E → ℝ)
+    (hψ : ∀ g, 0≤ψ g) (U : Link d n → E) :
+    (∑ x : Site d n,plaquetteValue ψ (mark p x) U) ≤
+      (2:ℝ)^(d+1) * ∑ q : Plaquette d n,plaquetteValue ψ q U := by
+  have h : (∑ x : Site d n,plaquetteValue ψ (mark p x) U) ≤
+      ∑ z : (Fin (d+1) → Fin 2) × Plaquette d n,plaquetteValue ψ z.2 U := by
+    apply Finset.sum_le_sum_of_injOn (fun x : Site d n => ((fun i => parity (x i-p.1 i)),mark p x))
+    · exact fun x _ y _ h => encoding_injective p h
+    · exact Finset.subset_univ _
+    · exact fun _ _ => le_rfl
+    · exact fun z _ _ => hψ _
+  simpa only [Fintype.sum_prod_type,sum_const,nsmul_eq_mul,Finset.card_univ,Fintype.card_fun,Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat] using h
+
+end Dissemination
+
 end Lattice
+
+namespace Chessboard
+variable {I : Type*} [Fintype I]
+
+def edgeDefect (R : I → I → Prop) (σ : I → Bool) (e : I × I) : ℕ :=
+  if R e.1 e.2 ∧ σ e.1 ≠ σ e.2 then 1 else 0
+
+def disagreement (R : I → I → Prop) (σ : I → Bool) : ℕ := ∑ e, edgeDefect R σ e
+
+def fold (θ : I ≃ I) (h : I → Bool) (side : Bool) (σ : I → Bool) (x : I) : Bool :=
+  if h x = side then σ x else σ (θ x)
+
+theorem fold_edge_le (R : I → I → Prop) (θ : I ≃ I)
+    (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x)
+    (hR : ∀ x y, R (θ x) (θ y) ↔ R x y)
+    (hcross : ∀ x y, R x y → h x ≠ h y → y = θ x)
+    (σ : I → Bool) (x y : I) :
+    edgeDefect R (fold θ h true σ) (x,y) + edgeDefect R (fold θ h false σ) (x,y) ≤
+      edgeDefect R σ (x,y) + edgeDefect R σ (θ x,θ y) := by
+  by_cases hr : R x y
+  · by_cases hc : h x = h y
+    · cases hx : h x <;> have hy : h y = h x := hc.symm <;>
+        simp [edgeDefect,fold,hr,hR,hx,hy,Nat.add_comm]
+    · have he := hcross x y hr hc
+      subst y
+      cases hx : h x <;> simp [edgeDefect,fold,hr,hh,hθ x,hx]
+  · simp [edgeDefect,hr,hR]
+
+theorem fold_edge_lt (R : I → I → Prop) (θ : I ≃ I)
+    (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x)
+    (hR : ∀ x y, R (θ x) (θ y) ↔ R x y)
+    (hcross : ∀ x y, R x y → h x ≠ h y → y = θ x)
+    (σ : I → Bool) (x y : I) (hr : R x y) (hc : h x ≠ h y) (hs : σ x ≠ σ y) :
+    edgeDefect R (fold θ h true σ) (x,y) + edgeDefect R (fold θ h false σ) (x,y) <
+      edgeDefect R σ (x,y) + edgeDefect R σ (θ x,θ y) := by
+  have he := hcross x y hr hc
+  subst y
+  cases hx : h x <;> simp [edgeDefect,fold,hr,hh,hθ x,hx,hs]
+
+/-- Folding either half removes every disagreement crossing the two reflection
+planes. An actual crossed disagreement makes the sum of defects decrease. -/
+theorem disagreement_fold_descent (R : I → I → Prop) (θ : I ≃ I)
+    (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x)
+    (hR : ∀ x y, R (θ x) (θ y) ↔ R x y)
+    (hcross : ∀ x y, R x y → h x ≠ h y → y = θ x)
+    (σ : I → Bool) (hw : ∃ x y, R x y ∧ h x ≠ h y ∧ σ x ≠ σ y) :
+    disagreement R (fold θ h true σ) + disagreement R (fold θ h false σ) <
+      2 * disagreement R σ := by
+  have hsum : (∑ e : I×I, (edgeDefect R (fold θ h true σ) e +
+      edgeDefect R (fold θ h false σ) e)) <
+      ∑ e : I×I, (edgeDefect R σ e + edgeDefect R σ (θ e.1,θ e.2)) := by
+    apply Finset.sum_lt_sum
+    · intro e _
+      exact fold_edge_le R θ hθ h hh hR hcross σ e.1 e.2
+    · obtain ⟨x,y,hr,hc,hs⟩ := hw
+      exact ⟨(x,y),Finset.mem_univ _,fold_edge_lt R θ hθ h hh hR hcross σ x y hr hc hs⟩
+  have he : (∑ e : I×I, edgeDefect R σ (θ e.1,θ e.2)) = disagreement R σ :=
+    (θ.prodCongr θ).sum_comp (edgeDefect R σ)
+  simpa only [sum_add_distrib,he,disagreement,two_mul] using hsum
+
+
+/-- A finite reflection argument: a maximizing pattern of least defect must
+be constant. This is the logarithmic form of binary-source dissemination. -/
+theorem bound_of_reflection_descent {I : Type*} [Fintype I] [Nonempty I]
+    (score : (I → Bool) → ℝ) (defect : (I → Bool) → ℕ)
+    (hconst : ∀ b : Bool, score (fun _ => b) ≤ 0)
+    (hdescent : ∀ σ : I → Bool, (¬ ∃ b : Bool, σ = fun _ => b) →
+      ∃ σ₁ σ₂ : I → Bool, 2*score σ ≤ score σ₁+score σ₂ ∧
+        defect σ₁+defect σ₂ < 2*defect σ) :
+    ∀ σ, score σ ≤ 0 := by
+  classical
+  obtain ⟨σmax,_,hmax⟩ := Finset.exists_max_image Finset.univ score (Finset.univ_nonempty)
+  let tops := Finset.univ.filter (fun σ => score σ=score σmax)
+  have ht : tops.Nonempty := ⟨σmax,by simp [tops]⟩
+  obtain ⟨τ,hτ,hmin⟩ := Finset.exists_min_image tops defect ht
+  have htmax : score τ=score σmax := (Finset.mem_filter.mp hτ).2
+  have hτmax (σ : I → Bool) : score σ ≤ score τ := by
+    rw [htmax]
+    exact hmax σ (Finset.mem_univ _)
+  have hc : ∃ b : Bool, τ=fun _ => b := by
+    by_contra hn
+    obtain ⟨σ₁,σ₂,hS,hD⟩ := hdescent τ hn
+    have h₁ : score σ₁=score τ := by linarith [hτmax σ₁,hτmax σ₂]
+    have h₂ : score σ₂=score τ := by linarith [hτmax σ₁,hτmax σ₂]
+    have h₁t : σ₁∈tops := by simp only [tops,Finset.mem_filter,Finset.mem_univ,true_and,h₁,htmax]
+    have h₂t : σ₂∈tops := by simp only [tops,Finset.mem_filter,Finset.mem_univ,true_and,h₂,htmax]
+    have h₁d := hmin σ₁ h₁t
+    have h₂d := hmin σ₂ h₂t
+    omega
+  obtain ⟨b,rfl⟩ := hc
+  intro σ
+  exact (hτmax σ).trans (hconst b)
+
+def weighted (σ : I → Bool) (v : I → ℝ) : ℝ := ∑ x, if σ x then v x else 0
+
+def halfWeighted (h σ : I → Bool) (v : I → ℝ) : ℝ :=
+  ∑ x, if h x then (if σ x then v x else 0) else 0
+
+theorem reflected_half (θ : I ≃ I) (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x) (σ : I → Bool) (v : I → ℝ) :
+    halfWeighted h σ (fun x => v (θ x)) = halfWeighted (fun x => !h x) (fun x => σ (θ x)) v := by
+  have he := θ.sum_comp (fun x => if h x then (if σ x then v (θ x) else (0:ℝ)) else 0)
+  change (∑ x, if h x then (if σ x then v (θ x) else (0:ℝ)) else 0) = _
+  rw [← he]
+  unfold halfWeighted
+  apply Finset.sum_congr rfl
+  intro x _
+  rw [hh,hθ x]
+
+theorem weighted_decomp (θ : I ≃ I) (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x) (σ : I → Bool) (v : I → ℝ) :
+    weighted σ v = halfWeighted h σ v + halfWeighted h (fun x => σ (θ x)) (fun x => v (θ x)) := by
+  rw [reflected_half θ hθ h hh]
+  have he : (fun x => σ (θ (θ x)))=σ := funext (fun x => congrArg σ (hθ x))
+  rw [he]
+  unfold weighted halfWeighted
+  rw [← sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x _
+  cases hx : h x <;> simp [hx]
+
+theorem weighted_fold_true (θ : I ≃ I) (hθ : Function.Involutive θ) (h : I → Bool)
+    (hh : ∀ x, h (θ x) = !h x) (σ : I → Bool) (v : I → ℝ) :
+    weighted (fold θ h true σ) v = halfWeighted h σ v + halfWeighted h σ (fun x => v (θ x)) := by
+  rw [reflected_half θ hθ h hh]
+  unfold weighted halfWeighted
+  rw [← sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro x _
+  cases hx : h x <;> simp [fold,hx]
+
+theorem fold_false_eq_true_reflected (θ : I ≃ I) (hθ : Function.Involutive θ)
+    (h : I → Bool) (σ : I → Bool) :
+    fold θ h false σ = fold θ h true (fun x => σ (θ x)) := by
+  funext x
+  cases hx : h x <;> simp [fold,hx,hθ x]
+
+@[simp] theorem weighted_false (v : I → ℝ) : weighted (fun _ => false) v=0 := by simp [weighted]
+@[simp] theorem weighted_true (v : I → ℝ) : weighted (fun _ => true) v=∑ x,v x := by simp [weighted]
+
+@[simp] theorem weighted_single (v : I → ℝ) (x : I) : weighted (fun y => decide (y=x)) v=v x := by
+  simp [weighted]
+
+section Torus
+open Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity.Lattice
+variable {d n : ℕ}
+
+/-- On the even torus, reflection Cauchy--Schwarz forces the maximum binary
+pattern score to occur at a constant pattern. -/
+theorem torus_bound (score : (Site d n → Bool) → ℝ)
+    (hconst : ∀ b, score (fun _ => b) ≤ 0)
+    (hfold : ∀ (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (σ : Site d n → Bool),
+      2*score σ ≤ score (fold (Cell.reflection axis a) (Cell.half axis a) true σ) +
+        score (fold (Cell.reflection axis a) (Cell.half axis a) false σ)) :
+    ∀ σ, score σ ≤ 0 := by
+  apply bound_of_reflection_descent score (disagreement Cell.Adjacent) hconst
+  intro σ hσ
+  obtain ⟨x,axis,hs⟩ := Cell.exists_step_disagreement σ hσ
+  let a := x axis+1
+  refine ⟨fold (Cell.reflection axis a) (Cell.half axis a) true σ,
+    fold (Cell.reflection axis a) (Cell.half axis a) false σ,hfold axis a σ,?_⟩
+  exact disagreement_fold_descent Cell.Adjacent (Cell.reflection axis a)
+    (Cell.reflect_involutive axis a) (Cell.half axis a) (Cell.half_reflect axis a)
+    (Cell.adjacent_reflect axis a) (Cell.crossed_neighbors axis a) σ
+    ⟨x,x+StrongCouplingCrossing.step axis,⟨axis,Or.inl rfl⟩,Cell.step_crosses x axis,hs⟩
+
+/-- Number of occupied source cells, expressed as a real sum. -/
+def mass {I : Type*} [Fintype I] (σ : I → Bool) : ℝ := ∑ x, if σ x then 1 else 0
+
+@[simp] theorem mass_const {I : Type*} [Fintype I] (b : Bool) :
+    mass (fun _ : I => b) = if b then Fintype.card I else 0 := by cases b <;> simp [mass]
+
+theorem mass_fold {I : Type*} [Fintype I] (θ : I ≃ I) (h : I → Bool) (σ : I → Bool) :
+    mass (fold θ h true σ) + mass (fold θ h false σ) = 2*mass σ := by
+  have hp (x : I) : (if fold θ h true σ x then (1:ℝ) else 0) +
+      (if fold θ h false σ x then (1:ℝ) else 0) =
+      (if σ x then (1:ℝ) else 0) + (if σ (θ x) then (1:ℝ) else 0) := by
+    cases hx : h x <;> simp [fold,hx,add_comm]
+  simp only [mass,← sum_add_distrib,hp]
+  rw [sum_add_distrib,θ.sum_comp (fun x => if σ x then (1:ℝ) else 0)]
+  ring
+
+/-- The finite-volume chessboard inequality for a positive binary-source
+partition function. The reflection inequalities are unnormalized. -/
+theorem log_source_le (Z : (Site d n → Bool) → ℝ) (hZ : ∀ σ, 0 < Z σ)
+    (hfold : ∀ (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (σ : Site d n → Bool),
+      Z σ ^ 2 ≤ Z (fold (Cell.reflection axis a) (Cell.half axis a) true σ) *
+        Z (fold (Cell.reflection axis a) (Cell.half axis a) false σ))
+    (σ : Site d n → Bool) :
+    Real.log (Z σ)-Real.log (Z fun _ => false) ≤
+      mass σ / Fintype.card (Site d n) *
+        (Real.log (Z fun _ => true)-Real.log (Z fun _ => false)) := by
+  have hc : (Fintype.card (Site d n) : ℝ) ≠ 0 := by positivity
+  let score := fun τ => Real.log (Z τ)-Real.log (Z fun _ => false) -
+    mass τ / Fintype.card (Site d n) *
+      (Real.log (Z fun _ => true)-Real.log (Z fun _ => false))
+  have hconst (b : Bool) : score (fun _ => b) ≤ 0 := by
+    cases b <;> simp only [score,mass_const,Bool.false_eq_true,ite_false,ite_true,Nat.cast_zero,zero_div,div_self hc,zero_mul,one_mul,sub_self,le_refl]
+  have hs (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (τ : Site d n → Bool) :
+      2*score τ ≤ score (fold (Cell.reflection axis a) (Cell.half axis a) true τ) +
+        score (fold (Cell.reflection axis a) (Cell.half axis a) false τ) := by
+    have hl := Real.log_le_log (sq_pos_of_pos (hZ τ)) (hfold axis a τ)
+    rw [Real.log_pow,Real.log_mul (ne_of_gt (hZ _)) (ne_of_gt (hZ _))] at hl
+    norm_num at hl
+    have hm := mass_fold (Cell.reflection axis a) (Cell.half axis a) τ
+    dsimp [score]
+    have hm' := congrArg (fun u : ℝ => u / Fintype.card (Site d n) *
+      (Real.log (Z fun _ => true)-Real.log (Z fun _ => false))) hm
+    rw [add_div,add_mul,mul_div_assoc,mul_assoc] at hm'
+    linarith
+  have hh := torus_bound score hconst hs σ
+  dsimp [score] at hh
+  linarith
+
+/-- A single insertion costs only a reciprocal-volume share of the
+disseminated logarithmic partition ratio. -/
+theorem log_single_source_le (Z : (Site d n → Bool) → ℝ) (hZ : ∀ σ, 0 < Z σ)
+    (hfold : ∀ (axis : Fin (d+1)) (a : ZMod (2*n+1+3)) (σ : Site d n → Bool),
+      Z σ ^ 2 ≤ Z (fold (Cell.reflection axis a) (Cell.half axis a) true σ) *
+        Z (fold (Cell.reflection axis a) (Cell.half axis a) false σ)) (x : Site d n) :
+    Real.log (Z (fun y => decide (y=x)))-Real.log (Z fun _ => false) ≤
+      (Real.log (Z fun _ => true)-Real.log (Z fun _ => false)) / Fintype.card (Site d n) := by
+  have h := log_source_le Z hZ hfold (fun y => decide (y=x))
+  simpa [mass,div_eq_mul_inv,mul_comm] using h
+
+end Torus
+
+end Chessboard
 
 #print axioms integral_conditional_square
 #print axioms Lattice.closedHalf_iff
