@@ -2994,3 +2994,75 @@ weaker geometric guards; stronger independently supplied guards may admit
 other arguments or alternative reductions. Uniform useful selection,
 induction-class preservation and scoped occurrence supply remain open.
 Coverage and original certificate counts remain 633 and 629.
+
+
+## Exact induction input for the strip path fold
+
+`StripFoldAmbient` folds core path 0--1--4 in any finite surrounding graph
+with an injective D0099 reading and complete core stars. It identifies the
+three path vertices and removes two ambient vertex identifiers. A colouring
+of that quotient reads back to a proper colouring of the whole original
+map minus the middle vertex, with the split ends equal. Conversely, every
+proper partial colouring with equal split ends descends to the quotient,
+and reading it back preserves the entire joint witness.
+
+```text
+smaller quotient colouring
+          |
+whole partial map; equal split ends
+          |
+preparation using current shared components     [uniform choice open]
+          |
+spare colour at the omitted middle vertex
+          |
+whole-map reconstruction
+```
+
+`StripFoldInput.restore` supplies the direct finite-source restoration when
+boundary port eight repeats a neighbouring core colour. The generic ambient
+restoration uses a spare colour at all actual neighbours. Neither law assumes
+that every induction input already has such a spare colour.
+
+`StripFoldExample` verifies complete quotient adjacency and the correspondence
+to a literal 37-vertex sphere with 210 darts and 70 triangular faces. The
+smaller sphere is connected and planar. `StripFoldRepairExample` consumes
+this same quotient in two different colouring histories. Every switch is a
+complete connected component in its current colouring; the final spare
+colour reconstructs the whole 39-vertex graph.
+
+`ObservedPair.palette_remains_observed` is uniform in graph, palette and
+observation width. A connected active chain joining observed representatives
+of both selected colours keeps both colours represented under any proper
+partial transposition. The two consumers use this law to rule out every
+one-pair repair, including unions of components, without enumerating those
+unions. Three fresh switches succeed for each displayed input.
+
+A further observation test stays within inputs from the same smaller sphere.
+Two readbacks have identical colours at all five neighbours of the hole;
+one admits no one-pair restoration, while the other admits an actual
+one-component repair. The middle physical preparation preserves those five
+colours while changing the available next repair. Consequently, those five
+colour observations cannot determine next-query repair availability. This
+statement does not cover every eleven-port boundary observation or richer
+connectivity information.
+
+```sh
+cd lean/fourcolor-classical
+lake build MettapediaFourColor.StripFoldAudit
+```
+
+The [receipt](../near-linear/fold-input-measurements.json) records sixteen
+roots, 11,850 dependency declarations and 46,346 bytes of new Lean source.
+Only the three standard axioms occur; complete Four Colour endpoints and
+large repair tables are excluded. The literal smaller-map check takes about
+eight frontend seconds, the repair consumers twelve, and the audit five, with
+dependencies built. The independent `audit_fold_input.py` checks the pinned
+source, full quotient, twenty-four connected obstruction paths, six fresh
+switches and both reconstructed colourings. No strategy table is stored.
+These are local verification costs, not whole-proof savings.
+
+General ambient class preservation, uniform useful preparation and
+independent occurrence supply remain open. The fixed patch in arbitrary
+surroundings is not yet a varying internal construction family. No universal
+three-switch bound, coverage gain or certificate replacement is claimed;
+the counts remain 633 and 629.

@@ -1,0 +1,190 @@
+{
+  "classification": "Independent deterministic replay of two literal induction inputs; generic laws and policy obstructions are separate Lean proofs",
+  "pins": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripHighPortExample.lean": "deeef60beff868e270b4db6dacc8d43f03d5925a56fc019ff50a87290464c1eb",
+    "D0099.conf": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82"
+  },
+  "ambient_vertices": 39,
+  "quotient_vertices": 37,
+  "partial_vertices": 38,
+  "quotient_darts": 210,
+  "quotient_faces": 70,
+  "checked_induction_inputs": 2,
+  "connected_pair_obstruction_paths": 24,
+  "physical_histories": [
+    [
+      {
+        "pair": [
+          0,
+          2
+        ],
+        "ambient_support": [
+          0,
+          2,
+          6,
+          7,
+          13,
+          15,
+          20,
+          21,
+          22,
+          24,
+          26,
+          29,
+          33,
+          34,
+          38
+        ]
+      },
+      {
+        "pair": [
+          0,
+          1
+        ],
+        "ambient_support": [
+          1,
+          3,
+          12,
+          15,
+          18,
+          19,
+          20,
+          26,
+          29,
+          37,
+          38
+        ]
+      },
+      {
+        "pair": [
+          1,
+          2
+        ],
+        "ambient_support": [
+          8,
+          9
+        ]
+      }
+    ],
+    [
+      {
+        "pair": [
+          0,
+          2
+        ],
+        "ambient_support": [
+          0,
+          6,
+          7,
+          13,
+          15,
+          20,
+          21,
+          22,
+          24,
+          26,
+          29,
+          33,
+          34,
+          36,
+          38
+        ]
+      },
+      {
+        "pair": [
+          0,
+          3
+        ],
+        "ambient_support": [
+          4,
+          9,
+          10,
+          14,
+          17,
+          22,
+          24,
+          28,
+          33,
+          35,
+          38
+        ]
+      },
+      {
+        "pair": [
+          0,
+          2
+        ],
+        "ambient_support": [
+          4,
+          6,
+          7,
+          13,
+          14,
+          20,
+          21,
+          26,
+          27,
+          28,
+          29,
+          34
+        ]
+      }
+    ]
+  ],
+  "same_hole_observation_different_next_repair": true,
+  "prepared_states_are_quotient_readbacks": true,
+  "new_strategy_certificate_bytes": 0,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "seconds": 0.004297139123082161,
+  "scope": "Generic graph-map readback, exact shared-end contract and strict decrease do not establish ambient planarity in general, uniform useful repair, a three-switch bound or independent occurrence supply.",
+  "lean_verification": {
+    "status": "Kernel checked; no complete Four Colour theorem or bulk repair table in the audited dependency closures",
+    "target": "MettapediaFourColor.StripFoldAudit",
+    "audited_roots": 16,
+    "dependency_declarations": 11850,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "generic_contract": [
+      "Every quotient colouring gives a proper whole partial-map colouring with equal split ends",
+      "Every proper partial-map colouring with equal split ends descends to the quotient; readback preserves the whole witness",
+      "Two fewer ambient vertices, independently of exterior size",
+      "Connected representatives of a chosen pair keep both colours represented under every proper partial transposition"
+    ],
+    "literal_consumers": [
+      "A connected spherical triangular rotation on the full 37-vertex quotient",
+      "Two quotient inputs with proper fresh-component histories reconstruct the original 39-vertex graph",
+      "Identical five-neighbour colour observations can have different next-query repair availability even among colourings of the same smaller sphere"
+    ],
+    "frontend_seconds": {
+      "StripFoldExample": 7.7,
+      "StripFoldRepairExample": 12.0,
+      "StripFoldAudit": 4.6
+    },
+    "timing_scope": "Local frontend checking with built dependencies; no whole-proof saving or colouring-algorithm bound claimed",
+    "regression_gates": {
+      "FourColorLane and ResearchCheckpoint": "passed",
+      "kernelComplete": "passed using pinned prepared reference artifacts; all seven replay modules and complete endpoint audit passed"
+    },
+    "source_sha256": {
+      "lean/fourcolor-classical/MettapediaFourColor/StripFoldInput.lean": "65b9e66e9a56beacc9b18c62cdda92bf1a9f60e8c490d05f5aa047774bcd110c",
+      "lean/fourcolor-classical/MettapediaFourColor/StripFoldAmbient.lean": "e635b1dcb77a0ab35a38ecefd3f6abf13e6a94a072f7a3e2e699c3c3145f777d",
+      "lean/fourcolor-classical/MettapediaFourColor/StripFoldExample.lean": "58053292495f2965ae55ea26bf3fb1ca18686ff488e1aecb28782f0257fd176c",
+      "lean/fourcolor-classical/MettapediaFourColor/StripFoldRepairExample.lean": "b9978da20e155c36da4158b4f8c355a67fd4131f6b67784a99f923829b4daaf3",
+      "lean/fourcolor-classical/MettapediaFourColor/StripFoldAudit.lean": "df52acc31efaa4a212140e2179d25206708be6fdc3b3f3eaa915dd08fad2b18c",
+      "lean/mettapedia/Mettapedia/GraphTheory/Kempe/ObservedPair.lean": "71e331ab8c5b5669498ee3b2e45401dc05e219c6ada9aedde13ae050523c2cc1"
+    }
+  },
+  "new_lean_source_bytes": 46346,
+  "lean_source_files": [
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldInput.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldAmbient.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldExample.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldRepairExample.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldAudit.lean",
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/ObservedPair.lean"
+  ]
+}

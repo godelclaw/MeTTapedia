@@ -371,6 +371,28 @@ repairs all 49,354 exterior inputs on this sphere; 2,521 preparation classes
 need more than one round, and a static complementary batch still misses 939.
 This tests an adaptive revision, not a uniform round bound or occurrence supply.
 
+The induction input now has an exact graph contract. Folding core path
+0--1--4 removes two ambient vertices. Every quotient colouring reads back
+to the whole original map minus the middle vertex, keeping the split ends
+equal. Conversely, every proper partial colouring with equal ends descends
+to that quotient and retains the same joint witness. Lean proves these laws
+for arbitrary finite surroundings with exact source stars. A literal
+37-vertex spherical quotient supplies the checked geometric consumer;
+general ambient class preservation remains open.
+
+Two actual colourings of that smaller sphere need preparation before the
+hole can be restored. A uniform connected-pair argument excludes every
+one-pair repair; three fresh physical switches reconstruct each whole
+39-vertex map. One middle switch leaves all five hole-neighbour colours
+unchanged while making the next repair possible. Both states are readbacks
+of colourings of the same smaller sphere. Those five colours therefore
+cannot determine next-query repair availability: relevant connectivity must
+also be retained. This is a scoped observation obstruction and two repair
+consumers, not a uniform three-switch law. Uniform useful preparation and
+independent occurrence supply remain open. The
+\href{../../tools/fourcolor/near-linear/fold-input-measurements.json}{sixteen-root audit}
+excludes the complete Four Colour theorem and bulk repair tables.
+
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
 reconstruction. The completed classical theorem provides a reliable
@@ -412,6 +434,7 @@ whole-proof savings.
 The concise source map is:
 \begingroup
 \small
+\raggedright
 \begin{itemize}
 \setlength{\itemsep}{2pt}
 \item Classical endpoint and coverage:
@@ -419,7 +442,7 @@ The concise source map is:
 \item Shared witnesses and histories:
 \texttt{StripSourceExtension}, \texttt{StripJointPrefixTransport}, \texttt{StripSpinePreparation}.
 \item Component selection and actual reconstruction:
-\texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripSpinePreparationExample}.
+\texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripFoldAmbient}, \texttt{StripFoldRepairExample}.
 \end{itemize}
 \endgroup
 
