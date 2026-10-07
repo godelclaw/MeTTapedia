@@ -1,0 +1,218 @@
+{
+  "certification": "Exact complete Fourier/operator fixtures and scalar constants; general PDE and stochastic history estimates are analytic, not new Lean results",
+  "complete_parent_geometry": {
+    "complete_Wiener_bound": "W1(p)^2<=30 E_p",
+    "complete_gradient_bound": "||grad p||_op,infinity^2<=10 E_p",
+    "premise": "The already checked complete fixed space and pointwise operator bounds of AGB1--AGB5",
+    "shapes": [
+      {
+        "gradient_Wiener_norm": "1",
+        "kinetic_norm_squared": "1/2",
+        "shape": 1
+      },
+      {
+        "gradient_Wiener_norm": "1",
+        "kinetic_norm_squared": "1/2",
+        "shape": 2
+      },
+      {
+        "gradient_Wiener_norm": "1",
+        "kinetic_norm_squared": "1/2",
+        "shape": 3
+      },
+      {
+        "gradient_Wiener_norm": "2",
+        "kinetic_norm_squared": "1/2",
+        "shape": 4
+      },
+      {
+        "gradient_Wiener_norm": "2",
+        "kinetic_norm_squared": "1/2",
+        "shape": 5
+      },
+      {
+        "gradient_Wiener_norm": "sqrt(2)",
+        "kinetic_norm_squared": "1/4",
+        "shape": 6
+      }
+    ]
+  },
+  "independent_actual_pressure_jets": {
+    "complete_pressure_time_jets": [
+      {
+        "actual_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "initial_fourth_moment": "29/8",
+        "nu": "1",
+        "pressure_derivatives_checked": 3,
+        "scope": "Complete actual initial PDE jets, not a closed finite-mode evolution"
+      },
+      {
+        "actual_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "amplitudes": [
+          2,
+          1,
+          1
+        ],
+        "initial_fourth_moment": "61/4",
+        "nu": "2/7",
+        "pressure_derivatives_checked": 3,
+        "scope": "Complete actual initial PDE jets, not a closed finite-mode evolution"
+      }
+    ],
+    "generated_self_pressure": {
+      "accumulated_coefficient_t9": "605/3483648",
+      "physical_law": "C_rho(t)=lambda^12*(605/3483648)*t^9+O(t^10), for u0=lambda*(cos y+cos z,0,cos x)",
+      "rate_coefficient_t8": "605/387072",
+      "scope": "Actual short-time PDE consequence is analytic; the complete coefficients are exact. No full-horizon price or singularity is claimed",
+      "velocity_seed_modes": 12
+    }
+  },
+  "oscillatory_mixed_pressure": [
+    {
+      "complete_parent_pressure_cost": "19162394503942/2981955178125",
+      "complete_pressure_modes": 158,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 1, phase -1",
+      "mixed_pressure_cost": "724140698611571/143133848550000",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "104240950799/25930800",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "153283378490911/23855641425000",
+      "complete_pressure_modes": 158,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 1, phase 1",
+      "mixed_pressure_cost": "724140698611571/143133848550000",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "104240950799/25930800",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "373315881187694575926366780563629229272522267876039/57470515042112427486690669761993261835147627495000",
+      "complete_pressure_modes": 162,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 4, phase -1",
+      "mixed_pressure_cost": "442164900053904480498633257606500612948741361554589/86205772563168641230036004642989892752721441242500",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "5682956239943/103723200",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "373315881187694575926366780563629229272522267876039/57470515042112427486690669761993261835147627495000",
+      "complete_pressure_modes": 162,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 4, phase 1",
+      "mixed_pressure_cost": "442164900053904480498633257606500612948741361554589/86205772563168641230036004642989892752721441242500",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "5682956239943/103723200",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "17248374591402973054365311106235749623331024170516925362774932325454622571312533587900347/2653804100537419102825756948225273525511697897948133169773935373149138857359746374325000",
+      "complete_pressure_modes": 162,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 16, phase -1",
+      "mixed_pressure_cost": "11918972126877636027300140954088119203377480105682615907802731065694955460357710024324268/2322078587970241714972537329697114334822735660704616523552193451505496500189778077534375",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "17987767045579/20744640",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "17248374591402973054365311106235749623331024170516925362774932325454622571312533587900347/2653804100537419102825756948225273525511697897948133169773935373149138857359746374325000",
+      "complete_pressure_modes": 162,
+      "higher_energy": "4949/3600",
+      "label": "higher frequency 16, phase 1",
+      "mixed_pressure_cost": "11918972126877636027300140954088119203377480105682615907802731065694955460357710024324268/2322078587970241714972537329697114334822735660704616523552193451505496500189778077534375",
+      "original_rate_bound": "846883989169/2333772000",
+      "parent_Hessian_rate_bound": "17987767045579/20744640",
+      "parent_Hessian_work": "0",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "137102371694929/28626769710000",
+      "complete_pressure_modes": 108,
+      "higher_energy": "253/288",
+      "label": "nearby higher waves, phase -1",
+      "mixed_pressure_cost": "3919239628151/1145070788400",
+      "original_rate_bound": "2773720371601/9335088000",
+      "parent_Hessian_rate_bound": "2632387038563/1037232000",
+      "parent_Hessian_work": "-335/168",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    },
+    {
+      "complete_parent_pressure_cost": "1780041162554077/372148006230000",
+      "complete_pressure_modes": 108,
+      "higher_energy": "253/288",
+      "label": "nearby higher waves, phase 1",
+      "mixed_pressure_cost": "50858528386763/14885920249200",
+      "original_rate_bound": "2773720371601/9335088000",
+      "parent_Hessian_rate_bound": "2632387038563/1037232000",
+      "parent_Hessian_work": "335/168",
+      "parent_energy": "338881/88200",
+      "scope": "Complete polynomial-field identity fixture, not a new reachability assertion"
+    }
+  ],
+  "payment_and_consumer": {
+    "L4_consumer": "(1+||u(t)||_4^4)^(2/5)<=W_H: W_H=(1+F0)^(2/5)+(32/5)S^(6/5)nu^(-3/5)H^(1/5)C_u^(4/5)+(8/5)E0^(3/4)sqrt(H*C_u)",
+    "OPEN": "Finite original K_rho^P before every same-datum prefix with C_rho(T)<=K_rho^P",
+    "complete_parent_reserve": "R_P=10 E(t)^2/(3nu); R_Pprime+||b(u)-b(rho)||_2^2<=0",
+    "complete_pressure_cost": "C_u(T)^(1/2)<=C_rho(T)^(1/2)+sqrt(10 E0^2/(3nu))",
+    "general_fixed_interfaces": [
+      {
+        "eigenvalue_cutoff": 1,
+        "gradient_price": 6
+      },
+      {
+        "eigenvalue_cutoff": 2,
+        "gradient_price": 30
+      },
+      {
+        "eigenvalue_cutoff": 6,
+        "gradient_price": 342
+      },
+      {
+        "eigenvalue_cutoff": 25,
+        "gradient_price": 7650
+      }
+    ],
+    "general_original_price": "L_N E0^2/(3nu), L_N=sum_(0<|k|^2<=N)|k|^2",
+    "order_one_consumer": "Z(t)<=Z0 exp[32 S^6 nu^(-7)(W_H^(5/2)-1)^2 H]",
+    "original_price": "10 E0^2/(3nu)",
+    "parent_Hessian_reserve": "15 E(t)^2/(2nu)",
+    "refinement_envelope": "L_N(t)<=L0(E0/E(t))^p, 0<=p<2; original price 2L0E0^2/[3nu(2-p)]",
+    "scope": "Analytic all-prefix physical consumers; pressure-gradient payment does not automatically pay pressure-Hessian vorticity work or the manuscript frame energy",
+    "stochastic_observer": "A common-noise actual u-driven flow preserves volume pathwise; its spatial mean square history equals this complete spatial cost",
+    "whole_space_gradient_price": "L_K=K^5/(10pi^2), unitary Fourier transform and ball |xi|<=K",
+    "whole_space_original_reserve": "R_K^H(t)=(4/3)L_K(H-t)E(t)^2; Rprime+||b(u)-b(rho)||_2^2<=0",
+    "whole_space_parent_Hessian_reserve": "L_K E(t)^2/(4nu)"
+  },
+  "source_sha256": "0f97b256b9e4beff8a2c29a646fc7b7f6e22f9eb1e300d0e114d4b0d1deddb87"
+}

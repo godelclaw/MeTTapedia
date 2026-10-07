@@ -61307,3 +61307,235 @@ Its `--generate` option regenerates the complete spatial-residual prefix
 and later work enclosure. The result archives record both evidence layers.
 The analytic PDE arguments above are not proved by Python execution.
 This step changes no Lean declarations or axioms.
+
+## The complete moving-parent pressure has an original history payment
+
+[`actual_parent_pressure.py`](actual_parent_pressure.py) and its
+[`result archive`](actual_parent_pressure_results.json) retain the same
+actual coupled family and its entire internally generated parent. The
+complete parent-containing pressure gradient has a finite original-data
+payment at every finite amplitude. This pays a full nonlinear history,
+rather than another solution-map coefficient. The higher fluid's own
+pressure history remains open. All PDE estimates and stochastic
+identifications in this section are analytic, not new Lean theorems.
+
+### Incompressibility puts the mixed derivative on the actual parent
+
+On the normalized period-2pi torus set
+
+    p=P_(0<|k|^2<=2)u, rho=P_(|k|^2>2)u,
+    E=||u||2^2, Ep=||p||2^2, Er=||rho||2^2,
+    Z=||grad u||2^2, E=Ep+Er, Eprime=-2nu Z, Z>=E.
+
+Here p is a velocity, while pi[a] is the canonical zero-mean pressure of
+a solenoidal field a; b(a)=grad pi[a]. Neither projected component is
+treated as an independent NS solution. Let Q be the orthogonal gradient
+projection. The solenoidal Lie bracket has zero divergence, so
+
+```text
+Q[(p.grad)rho]=Q[(rho.grad)p],
+b(u)-b(rho)=-Q[(p.grad)p+2(rho.grad)p]
+           =-Q[((2u-p).grad)p].                         (APP1)
+```
+
+This reuses the canonical-pressure cancellation in the earlier
+heat-remainder argument (HR1) and `SelectedPressureCotangent.lean`.
+It keeps both mixed directions, their common phases and every pressure
+output. No derivative of rho appears on the right.
+
+For the complete symmetry-fixed parent in (AGB1), the unit band obeys
+||grad v||op,infinity<=sqrt(2Ev). The three genuine band-two shapes each
+have gradient operator norm at most one; their orthogonal kinetic norms
+are 1/2,1/2,1/4. Hence ||grad z||op,infinity<=sqrt(8Ez). Joint Cauchy gives
+
+```text
+||grad p||op,infinity^2<=10Ep,
+||2u-p||2^2=Ep+4Er=4E-3Ep,
+||b(u)-b(rho)||2^2<=10Ep(4E-3Ep)<=40E^2/3.            (APP2)
+```
+
+The last gap is exactly30(Ep-2E/3)^2. Unlike an independently decaying
+heat parent, p includes all actual low-frequency feedback from the higher
+fluid. Uniqueness preserves the previously established symmetries on
+every available smooth prefix, with no amplitude restriction.
+
+### One original stock pays the complete pressure coupling
+
+The actual kinetic identity and Poincare inequality imply
+
+```text
+R_P(t)=10E(t)^2/(3nu)>=0,
+R_Pprime+||b(u)-b(rho)||2^2<=-(40/3)E(Z-E)<=0,
+integral_0^T ||b(u)-b(rho)||2^2<=10E0^2/(3nu).         (APP3)
+```
+
+The price is fixed by the original datum and nu before ALL same-datum
+prefixes. Its all-time form does not assume that a solution already
+exists globally. Composing available segments cancels the intermediate
+stock R_P; a newly generated parent receives no fresh allowance.
+
+Pressure Hessian work requires a separate estimate. Define the gradient
+Wiener norm W1(p)=sum_k |k||p_hat(k)|. The complete parent has
+W1(p)^2<=30Ep: the unit-band constant is6, and the joint band-two
+constant is24. The canonical Hessian multiplier has Frobenius norm one.
+For xi=curl rho this gives
+
+```text
+T_pp=-integral xi^T Hess(pi[p]) xi,
+|T_pp|<=30Ep||xi||2^2<=30E Z,
+R_H(t)=15E(t)^2/(2nu), R_Hprime+|T_pp|<=0.             (APP4)
+```
+
+This pays the parent-only Hessian contribution to the full stretching-rate
+equation. With the original decreasing weight chi, chi R_H pays
+chi|T_pp|. It does not pay the mixed Hessian or higher self-Hessian
+terms. An L2 pressure-gradient payment alone cannot replace that estimate.
+
+### The same payment has general fixed-interface versions
+
+For arbitrary mean-zero periodic data and a fixed eigenvalue cutoff N,
+Fourier Cauchy gives ||grad p||infinity^2<=L_N Ep, where
+
+```text
+L_N=sum_(0<|k|^2<=N)|k|^2,
+||b(u)-b(rho)||2^2<=(4/3)L_N E^2,
+R_N=L_N E^2/(3nu), R_Nprime+||b(u)-b(rho)||2^2<=0.    (APP5)
+```
+
+For N=1,2,6,25 the exact constants are6,30,342,7650. The coupled
+parent's joint geometry improves L_2=30 to10. The general price grows
+with the retained interface; this is not a payment uniform over scales.
+
+There is also a whole-space finite-horizon version. Use the unitary
+Fourier transform and retain the ball |xi|<=K. Fourier Cauchy gives
+
+```text
+L_K=(2pi)^(-3)integral_(|xi|<=K)|xi|^2 dxi=K^5/(10pi^2),
+||b(u)-b(rho)||2^2<=(4/3)L_K E^2,
+R_K^H(t)=(4/3)L_K(H-t)E(t)^2>=0,
+(R_K^H)prime+||b(u)-b(rho)||2^2
+ <=-(16/3)nu L_K(H-t)E Z<=0, 0<=t<=T<=H.             (APP6)
+```
+
+Its original price is(4/3)L_K H E0^2; no whole-space Poincare inequality
+or future norm is assumed. The separate parent-only Hessian stock is
+L_K E^2/(4nu). Both statements concern every available unforced smooth
+prefix under the usual finite-energy pressure identities.
+
+A controlled periodic refinement is possible for the gradient cost if
+L_N(t)<=L0(E0/E(t))^a with original L0 and0<=a<2. The stock
+2L0 E0^a E^(2-a)/[3nu(2-a)] pays (APP5) with this envelope and has
+original price2L0 E0^2/[3nu(2-a)]. This follows from the same kinetic
+identity. It does not eliminate the higher self-pressure bill or pay
+the projection-change terms of a differentiated stretching equation.
+
+### Actual stochastic histories observe exactly this spatial cost
+
+On an available smooth prefix use the actual u-driven common-noise flow
+dX_t=u(t,X_t)dt+sqrt(2nu)dB_t. Additive noise has zero spatial derivative.
+For every noise path the Jacobian satisfies Jprime=grad u(X_t)J and
+det J=1, because div u=0. The smooth spatial flow is therefore volume
+preserving. Change of variables and Tonelli give, for b_paid=b(u)-b(rho),
+
+```text
+integral dx E_B[integral_0^T |b_paid(s,X_s(x))|^2 ds]
+ =integral_0^T ||b_paid(s)||2^2 ds.                   (APP7)
+```
+
+The statement applies to normalized periodic volume and whole-space
+Lebesgue volume under the stated smooth-flow hypotheses. All pressure
+pieces are observed on the SAME paths, with actual inherited parents.
+This identifies a quadratic observer of stochastic viscosity histories;
+it does not identify an unrestricted stochastic optimizer with NS or
+the manuscript's identity frame energy. The reserve must still control
+the remaining observed self-pressure along actual solutions.
+The payment comes from actual kinetic dissipation. This observer identity
+does not itself establish geometric depletion.
+
+### A paid higher self-pressure history gives a continuation bound
+
+Define C_a(t)=integral_0^t||b(a(s))||2^2 ds. Minkowski and (APP3) give
+
+```text
+sqrt(C_u(t))<=sqrt(C_rho(t))+sqrt(10E0^2/(3nu)).        (APP8)
+OPEN: C_rho(t)<=K_rho^P(u0,nu,H)<infinity
+       BEFORE every same-datum prefix, 0<=t<=T<=H.
+```
+
+One such allowance would bound C_u by C_*=2K_rho^P+20E0^2/(3nu).
+It is a sufficient alternative to the signed higher contract (HTR9),
+not a claimed bound on that defect. It measures the complete pressure
+made by rho, including every later return.
+
+Here is an explicit periodic consumer, reusing the pressure-gradient
+argument of (HR7) with the periodic mean retained. Fix a Sobolev constant
+S for both scalar fields and solenoidal vorticity. Write F=||u||4^4,
+f=|u|^2, D_f=||grad f||2^2, and G=||b(u)||2. The actual quartic NS balance,
+||f||6<=S sqrt(D_f)+E, interpolation and Young give
+
+```text
+Fprime+3nu D_f<=4G||u||6^3,
+Fprime<=16 S^(6/5)nu^(-3/5)G^(8/5)F^(3/5)
+         +4G E0^(3/4)F^(3/8).                        (APP9)
+```
+
+The positive regularization W=(1+F)^(2/5) handles zeros. Time Holder,
+with t<=H and C_u<=C_*, gives the ORIGINAL finite bound
+
+```text
+W(t)<=W_H=(1+F0)^(2/5)
+ +(32/5)S^(6/5)nu^(-3/5)H^(1/5)C_*^(4/5)
+ +(8/5)E0^(3/4)sqrt(H C_*),
+F(t)<=F_*:=W_H^(5/2)-1.                              (APP10)
+```
+
+For Z=||grad u||2^2 and D=||Delta u||2^2, the actual cubic has
+|g(u)|<=S^(3/4)||u||4 Z^(1/8)D^(7/8). Thus
+
+```text
+Zprime+nu D<=32S^6 nu^(-7)||u||4^8 Z,
+Z(t)<=Z0 exp[32S^6 nu^(-7)F_*^2 H].                  (APP11)
+```
+
+The mean-zero periodic order-one consumer is
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne`.
+The whole-space Sobolev inequality has no mean term, so (APP10) holds
+with that term omitted; the same order-one argument applies with its
+whole-space Sobolev constant and the original pressure price from (APP6).
+Its formal consumer is
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound`.
+These names certify the final continuation implications under their
+stated datum classes, not this analytic pressure transfer. The allowance
+K_rho^P must be fixed before every prefix for either consumer to apply.
+
+### The unpaid self-pressure is genuinely generated by the actual fluid
+
+For u0=lambda(cos y+cos z,0,cos x), fixed nu>0, initially rho=rho'=0.
+The complete actual second time derivative generates twelve higher modes.
+If s=(1/2)P_(>2)u''(0) for unit parents, then
+||b(s)||2^2=605/387072>0. Exact independent viscosity/amplitude jets and
+the actual local smooth PDE expansion give
+
+```text
+||b(rho(t))||2^2=lambda^12(605/387072)t^8+O(t^9),
+C_rho(t)=lambda^12(605/3483648)t^9+O(t^10).            (APP12)
+```
+
+The coefficient is independent of viscosity; the higher seed scales
+cubically with lambda. This positive self-pressure history is born during
+the depleting onset g(rho)=-lambda^10 t^7/3072+O(t^8).
+An initially empty higher pressure does not supply a zero allowance.
+The result does not bound the complete history or construct a singularity.
+
+The checker retains all canonical pressure outputs, eight nonzero mixed
+fixtures with unchanged original price under increasing higher frequency,
+and an informative pair with opposite parent-Hessian work at equal
+parent and higher energies. Those field identities are not reachability
+claims. Complete actual coupled jets at two viscosities independently
+check the evolving split, kinetic identity and original fourth moment.
+Run `python3 -O labs/actual_parent_pressure.py` for these exact receipts
+and the reserve/consumer constants. Its archive records the source hash.
+The all-prefix PDE and stochastic arguments remain analytic. This step
+changes no Lean declarations or axioms. The remaining physical task is
+the complete higher self-history payment, or the signed alternative,
+with a finite combined price through changing scales and general geometry.

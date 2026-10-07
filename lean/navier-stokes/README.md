@@ -35,6 +35,10 @@ all time. Its next complete correction has three amplifying parent channels
 with finite original-data prices. A continuous-prefix enclosure also gives
 a later positive higher-tail return on the same actual coupled family,
 including the original history weight. The full nonlinear history remains open.
+The complete moving-parent pressure coupling also has an original-data
+payment at every finite amplitude, with general fixed-interface versions
+in both domains. The higher fluid's own pressure history remains unpaid;
+one uniform payment would supply a sufficient continuation bound.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -60,6 +64,18 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [moving-parent pressure payment](labs/README.md#the-complete-moving-parent-pressure-has-an-original-history-payment)
+retains the entire actual parent, both mixed pressure directions and every
+output. Incompressibility puts the mixed derivative on the parent; original
+kinetic dissipation pays its full pressure-gradient history at every finite
+amplitude. A common-noise stochastic flow observes exactly this spatial
+cost. General fixed-frequency interfaces have explicit periodic and
+whole-space prices that grow with resolution. The remaining higher
+self-pressure is generated even during initial depletion. Its uniform
+original-data payment, or the signed higher-stretching alternative, remains
+open. The new estimates and continuation transfer are analytic with exact
+checks, not new Lean PDE theorems or an identification with frame energy.
 
 The [higher-tail renewal](labs/README.md#a-depleting-higher-tail-also-renews-stretching)
 retains the entire actual first generated band. The next complete nonlinear

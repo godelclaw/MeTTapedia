@@ -76,8 +76,12 @@ comparisons identify positive correction work in actual histories; a
 continuous-prefix enclosure also establishes a later positive higher-tail
 return after initial depletion in a finite-amplitude unforced flow.
 Permanent depletion fails, while finite complete-history payment remains
-possible. The arbitrary-amplitude nonlinear remainder, combined prices
-through changing scales, and general geometry remain uncontrolled.
+possible. A complete original-data payment also covers the moving parent's
+pressure coupling, including its internally generated feedback. Its
+quadratic stochastic observer is identified on the actual common-noise
+flow. The higher fluid's own pressure history, the signed nonlinear
+remainder, combined prices through changing scales, and general geometry
+remain uncontrolled.
 
 The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
 shear model. The repair uses conditional stochastic-Lagrangian covector
@@ -1245,6 +1249,109 @@ a permanent sign shortcut, while finite signed-history payment remains
 the physical target. The next estimate must control the complete evolving
 remainder and a finite combined price through changing scales.
 
+\subsection{The complete moving-parent pressure is paid}
+\label{sec:current-parent-pressure}
+
+There is a complete nonlinear payment for another physical part of the
+same histories. Write $a=\mathbb P_{\le2}u$, $\rho=\mathbb P_{>2}u$,
+$E=\|u\|_2^2$ and $E_a=\|a\|_2^2$. Here $a$ is the entire actual
+moving parent, including its feedback from the higher fluid. Define
+$b[f]=\nabla\pi[f]$ using the canonical pressure of a solenoidal field;
+neither projected field is treated as an independent NS solution.
+The orthogonal gradient projection $Q$ kills the solenoidal Lie bracket,
+so the complete parent-containing pressure is
+\[
+ b[u]-b[\rho]=-Q\bigl[((2u-a)\cdot\nabla)a\bigr].
+\]
+Incompressibility moves the mixed derivative onto the retained parent.
+The joint six-shape geometry above gives
+$\|\nabla a\|_{\mathrm{op},\infty}^2\le10E_a$, while orthogonality gives
+$\|2u-a\|_2^2=4E-3E_a$. Consequently
+\[
+ \|b[u]-b[\rho]\|_2^2\le10E_a(4E-3E_a)\le\frac{40}{3}E^2.
+\]
+Using the actual unforced identity $E'=-2\nu Z$, $Z=\|\nabla u\|_2^2$,
+and the mean-zero periodic inequality $Z\ge E$, set
+\begin{equation}\label{eq:current-parent-pressure-payment}
+ R_P=\frac{10E^2}{3\nu}\ge0,\qquad
+ R_P'+\|b[u]-b[\rho]\|_2^2\le0,\qquad
+ \int_0^T\|b[u]-b[\rho]\|_2^2\le\frac{10E_0^2}{3\nu}.
+\end{equation}
+This holds on every available smooth prefix at every finite amplitude.
+All generated low parents and both mixed pressure directions are retained;
+no future parent norm or fresh allowance at a seam is used.
+The parent-only pressure-Hessian contribution to the stretching rate has
+a separate original stock $15E^2/(2\nu)$. That estimate does not pay the
+mixed or higher self-Hessian terms.
+
+\paragraph{The stochastic observer and the remaining cost.}
+For the actual common-noise flow
+$dX_t=u(t,X_t)\,dt+\sqrt{2\nu}\,dB_t$, additive noise has zero spatial
+derivative. Its Jacobian has determinant one pathwise by incompressibility.
+Change of variables therefore identifies the mean-square history observer
+\[
+ \int dx\,\mathbb E\int_0^T
+       |(b[u]-b[\rho])(s,X_s(x))|^2\,ds
+ =\int_0^T\|b[u]-b[\rho]\|_2^2\,ds.
+\]
+The pieces use the same paths and inherited fluid. This identifies an
+observer of stochastic viscosity histories, not an unrestricted control
+with NS or this stock with the manuscript's identity frame energy.
+The payment comes from actual kinetic dissipation; the observer identity
+does not itself establish geometric depletion.
+
+Let $C_f(t)=\int_0^t\|b[f(s)]\|_2^2\,ds$. Minkowski gives
+\[
+ \sqrt{C_u(t)}\le\sqrt{C_\rho(t)}
+                       +\sqrt{\frac{10E_0^2}{3\nu}}.
+\]
+The remaining sufficient pressure contract is
+\begin{equation}\label{eq:current-self-pressure-payment}
+ C_\rho(t)\le K_\rho^P(u_0,\nu,H)<\infty
+ \quad\text{before all same-datum prefixes},\quad 0\le t\le T\le H.
+\end{equation}
+It remains open. It is an alternative to the signed contract
+\eqref{eq:current-higher-fourteen-payment}, not a claimed estimate of that
+defect. A uniform $C_u\le C_*=2K_\rho^P+20E_0^2/(3\nu)$ would give an
+explicit continuation bound. With a fixed periodic Sobolev constant $S$
+and $F_0=\|u_0\|_4^4$, the actual quartic balance and diffusion imply
+\[
+ \begin{aligned}
+ W_H&=(1+F_0)^{2/5}
+       +\frac{32}{5}S^{6/5}\nu^{-3/5}H^{1/5}C_*^{4/5}
+       +\frac85E_0^{3/4}\sqrt{HC_*},\\
+ \|u(t)\|_4^4&\le F_*:=W_H^{5/2}-1,\\
+ Z(t)&\le Z(0)\exp\bigl[32S^6\nu^{-7}F_*^2H\bigr].
+ \end{aligned}
+\]
+The lab derives this pressure-gradient consumer, retaining the periodic
+mean and regularizing the fourth-moment zero set. The final order-one
+quantifiers match the existing continuation theorem.
+
+The unpaid bill is physically nonzero even during depletion. For
+$u_0=\lambda(\cos y+\cos z,0,\cos x)$, complete actual time jets and
+local smooth evolution give
+\[
+ C_\rho(t)=\lambda^{12}\frac{605}{3483648}t^9+O(t^{10}),
+ \qquad g(\rho(t))=-\lambda^{10}\frac{t^7}{3072}+O(t^8).
+\]
+Thus an initially empty higher field generates its own pressure history.
+Neither this onset nor the parent payment supplies its complete allowance.
+
+\paragraph{General interfaces and the scale obligation.}
+For arbitrary mean-zero periodic data at a fixed eigenvalue cutoff $N$,
+the same argument gives the stock $L_NE^2/(3\nu)$, with
+$L_N=\sum_{0<|k|^2\le N}|k|^2$. The joint geometry improves the general
+$L_2=30$ to $10$. On $\mathbb R^3$, a fixed Fourier ball $|\xi|\le K$
+with the unitary convention has $L_K=K^5/(10\pi^2)$. The nonnegative
+stock $\tfrac43 L_K(H-t)E(t)^2$ pays the complete parent-containing
+pressure on every prefix through $H$ without a Poincar\'e assumption.
+The whole-space pressure-gradient consumer omits the periodic mean term.
+These prices grow with the interface; a finite payment for the higher
+self history and a controlled price through changing scales are still
+required. The PDE estimates and stochastic identification here are
+analytic with exact checks, not new Lean-certified theorems.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -1319,7 +1426,12 @@ The calculations give positive mechanisms and precise restrictions:
        realization has been established.
 \end{itemize}
 
-The next physical estimate is the complete higher contract
+The next physical estimate is a finite original payment for the complete
+higher history. The moving-parent pressure coupling is now paid by
+\eqref{eq:current-parent-pressure-payment}; the higher self-pressure
+contract \eqref{eq:current-self-pressure-payment} has an explicit
+continuation consumer but remains open. The signed alternative is
+the complete higher contract
 \eqref{eq:current-band-higher-payment}, after the entire actual first
 generated band's joint interaction has been paid. Its complete leading
 coefficient is depleting for all time, while the next full correction has
@@ -1363,6 +1475,10 @@ not refuted. A useful next bound must control the complete defect along
 actual evolving solutions, retaining inherited pressure and all generated
 parents, and explain how its original price survives refinement of the
 frequency interface.
+The pressure payment makes this separation concrete: incompressibility and
+original kinetic dissipation pay the complete parent coupling; evolving
+geometry must still control the self history it generates. A favorable
+initial sign alone does not control that bill.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -1414,6 +1530,10 @@ Higher-tail nonlinear renewal
  & Analytic paid complete correction; actual small-data correction;
    enclosed later positive return with the original weight
  & Full nonlinear remainder and finite combined price across scales \\
+Complete moving-parent pressure
+ & Analytic all-prefix payment, exact stochastic observer and fixed-interface
+   versions in both domains; exact complete jets
+ & Higher self-pressure payment or signed alternative; changing scales \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -1443,7 +1563,8 @@ The current source entry points are:
        payment and residual consumer ACH1--ACH11, and actual later renewal,
        global remainder and leading price RLR1--RLR13, and the complete
        generated-band joint payment and higher consumer AGB1--AGB12,
-       and complete higher renewal and correction payment HTR1--HTR10.
+       and complete higher renewal and correction payment HTR1--HTR10,
+       and complete moving-parent pressure and continuation APP1--APP12.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -1483,6 +1604,12 @@ The current source entry points are:
        all 48 continuous residual/control intervals and the later ordinary
        and weighted higher-work enclosures. Scalar replay alone does not
        regenerate their spatial premises; the full generating loop is retained.
+ \item \path{actual_parent_pressure.py} and its result archive:
+       complete canonical-pressure identities, joint parent bounds,
+       oscillatory mixed fixtures and independent actual time jets,
+       energy-square and horizon payments, and continuation constants.
+       The full PDE and stochastic transfers remain analytic; the higher
+       self-pressure history remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.
