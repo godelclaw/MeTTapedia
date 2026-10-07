@@ -2626,6 +2626,178 @@ theorem conditional_bounded_energy_covariance_error (n : ℕ) {β : ℝ} (hβ : 
     norm_num
   simpa only [he] using bounded_energy_covariance_error_cube n hs p q Φ Ψ hΦ hΨ hΦbound hΨbound
 
+/-- Every positive local plaquette moment controls the same rooted link moment. -/
+theorem conditional_scaled_link_moment_of_plaquette (n : ℕ) {β C : ℝ}
+    (hβ : 0 ≤ β) (hC : 0 ≤ C) (k : ℕ)
+    (hmean : ∀ p : Plaquette 4 (doubleIndex n),
+      (∫ f, (β*plaquetteAction p (chart n (1,f)))^(k+1) ∂conditionalLaw n β 1) ≤ C)
+    (l : Link 4 (doubleIndex n)) :
+    (∫ f, (β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2)^(k+1) ∂conditionalLaw n β 1) ≤
+      2048^(k+1)*C := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hg : Continuous (fun f : Fluctuation n => gaugeFix (chart n (1,f)) l) :=
+    (continuous_apply l).comp (continuous_gaugeFix.comp hc)
+  have hp (f : Fluctuation n) : β*length (gaugeFix (chart n (1,f)) l)^2 ≤
+      256*∑ p ∈ linkNeighborhood l, β*plaquetteAction p (chart n (1,f)) := by
+    have h := su2_gaugeFix_local_le (chart n (1,f)) (block_chart n _) l
+    change length (gaugeFix (chart n (1,f)) l)^2 ≤
+      64*∑ p ∈ linkNeighborhood l, length (holonomy (fun i => chart n (1,f) (linkAt p i)))^2 at h
+    simp only [length_sq_potential,← plaquetteAction_apply,← Finset.mul_sum] at h
+    have hh := mul_le_mul_of_nonneg_left h hβ
+    change β*length (gaugeFix (chart n (1,f)) l)^2 ≤ _
+    rw [length_sq_potential,← Finset.mul_sum]
+    convert hh using 1 <;> try rfl
+    all_goals ring
+  have hpot (p : Plaquette 4 (doubleIndex n)) (f : Fluctuation n) :
+      0 ≤ β*plaquetteAction p (chart n (1,f)) :=
+    by rw [plaquetteAction_apply]; exact mul_nonneg hβ (SU2WilsonBlockIntegration.potential_bounds _).1
+  have hpoint (f : Fluctuation n) :
+      (β*length (gaugeFix (chart n (1,f)) l)^2)^(k+1) ≤
+      256^(k+1)*8^k*∑ p ∈ linkNeighborhood l, (β*plaquetteAction p (chart n (1,f)))^(k+1) := by
+    have hpow := pow_le_pow_left₀ (show 0 ≤ β*length (gaugeFix (chart n (1,f)) l)^2 by positivity) (hp f) (k+1)
+    have hj := pow_sum_le_card_mul_sum_pow (s := linkNeighborhood l)
+      (f := fun p => β*plaquetteAction p (chart n (1,f))) (fun p _ => hpot p f) k
+    have hcard : ((linkNeighborhood l).card : ℝ) ≤ 8 := by exact_mod_cast card_linkNeighborhood_le l
+    calc
+      _ ≤ (256*∑ p ∈ linkNeighborhood l, β*plaquetteAction p (chart n (1,f)))^(k+1) := hpow
+      _ = 256^(k+1)*(∑ p ∈ linkNeighborhood l, β*plaquetteAction p (chart n (1,f)))^(k+1) := mul_pow _ _ _
+      _ ≤ 256^(k+1)*(((linkNeighborhood l).card : ℝ)^k*
+          ∑ p ∈ linkNeighborhood l, (β*plaquetteAction p (chart n (1,f)))^(k+1)) :=
+        mul_le_mul_of_nonneg_left hj (by positivity)
+      _ ≤ 256^(k+1)*(8^k*∑ p ∈ linkNeighborhood l, (β*plaquetteAction p (chart n (1,f)))^(k+1)) := by
+        gcongr
+        exact Finset.sum_nonneg (fun p _ => pow_nonneg (hpot p f) _)
+      _ = _ := by ring
+  have hi (p : Plaquette 4 (doubleIndex n)) : Integrable
+      (fun f => (β*plaquetteAction p (chart n (1,f)))^(k+1)) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hf : Integrable (fun f : Fluctuation n => (β*length (gaugeFix (chart n (1,f)) l)^2)^(k+1))
+      (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hh := integral_mono hf
+    ((integrable_finsetSum _ (fun p _ => hi p)).const_mul (256^(k+1)*8^k)) hpoint
+  rw [integral_const_mul,integral_finsetSum _ (fun p _ => hi p)] at hh
+  apply hh.trans
+  calc
+    _ ≤ 256^(k+1)*8^k*∑ _p ∈ linkNeighborhood l, C := by gcongr with p _; exact hmean p
+    _ ≤ 256^(k+1)*8^k*(8*C) := by
+      simp only [Finset.sum_const,nsmul_eq_mul]
+      gcongr
+      exact_mod_cast card_linkNeighborhood_le l
+    _ = _ := by rw [show (2048:ℝ)=256*8 by norm_num,mul_pow,pow_succ (8:ℝ)]; ring
+
+/-- A single local source insertion retains the complete Wilson action and
+its exact normalization denominator. -/
+theorem plaquette_source_eq_partition_ratio (n : ℕ) (β t : ℝ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, Real.exp (t*β*plaquetteAction p (chart n (c,f))) ∂conditionalLaw n β c) =
+      (∫ f : Fluctuation n, fineDensity n β (chart n (c,f))*
+        Real.exp (t*β*plaquetteAction p (chart n (c,f))))/coarseDensity n β c := by
+  let F : C(FineConfig n,ℝ) := ⟨fun U => Real.exp (t*β*plaquetteAction p U), by fun_prop⟩
+  exact integral_conditionalLaw n β c F
+
+/-- Every positive link moment follows from one local exponential source bound.
+The source bound is an explicit additional hypothesis on the actual law. -/
+theorem conditional_scaled_link_moment_of_source (n : ℕ) {β t M : ℝ}
+    (hβ : 0 ≤ β) (ht : 0 < t) (hM : 0 ≤ M)
+    (hsource : ∀ p : Plaquette 4 (doubleIndex n),
+      (∫ f, Real.exp (t*β*plaquetteAction p (chart n (1,f))) ∂conditionalLaw n β 1) ≤ M)
+    (k : ℕ) (l : Link 4 (doubleIndex n)) :
+    (∫ f, (β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2)^(k+1) ∂conditionalLaw n β 1) ≤
+      2048^(k+1)*((k+1).factorial : ℝ)*M/t^(k+1) := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hp (p : Plaquette 4 (doubleIndex n)) :
+      (∫ f, (β*plaquetteAction p (chart n (1,f)))^(k+1) ∂conditionalLaw n β 1) ≤
+        ((k+1).factorial : ℝ)*M/t^(k+1) := by
+    let H : C(Fluctuation n,ℝ) := ⟨fun f => β*plaquetteAction p (chart n (1,f)), by fun_prop⟩
+    have hH (f : Fluctuation n) : 0 ≤ H f := by
+      change 0 ≤ β*plaquetteAction p (chart n (1,f))
+      rw [plaquetteAction_apply]
+      exact mul_nonneg hβ (SU2WilsonBlockIntegration.potential_bounds _).1
+    have hs : expectation volume (fiberWeight n β 1) ⟨fun f => Real.exp (t*H f), by fun_prop⟩ ≤ M := by
+      rw [← integral_normalizedLaw volume _ (fiberWeight_pos n β 1)]
+      change (∫ f, Real.exp (t*(β*plaquetteAction p (chart n (1,f)))) ∂conditionalLaw n β 1) ≤ M
+      simpa only [mul_assoc] using hsource p
+    have h := expectation_pow_le_of_exp volume (fiberWeight n β 1) H (fiberWeight_pos n β 1) hH ht hs (k+1)
+    rw [← integral_normalizedLaw volume _ (fiberWeight_pos n β 1)] at h
+    exact h
+  have h := conditional_scaled_link_moment_of_plaquette n hβ (by positivity) k hp l
+  convert h using 1 <;> try rfl
+  all_goals ring
+
+/-- Sixth rooted-link moments pay the full normalized cubic remainder in L2.
+No small-field event is omitted and the measure remains the nonlinear law. -/
+theorem conditional_remainder_sq_le_of_sixth (n : ℕ) {β C : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n))
+    (hmean : ∀ i : Fin 4,
+      (∫ f, (β*‖(gaugeFix (chart n (1,f)) (linkAt p i)).val-1‖^2)^3
+        ∂conditionalLaw n β 1) ≤ C) :
+    (∫ f, (β*plaquetteAction p (chart n (1,f)) -
+      β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤ 298116*C/β := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let v (f : Fluctuation n) (i : Fin 4) := gaugeFix (chart n (1,f)) (linkAt p i)
+  have hv (i : Fin 4) : Continuous (fun f : Fluctuation n => v f i) :=
+    (continuous_apply _).comp (continuous_gaugeFix.comp hc)
+  have hi (i : Fin 4) : Integrable (fun f => (β*length (v f i)^2)^3) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hp (f : Fluctuation n) :
+      (β*plaquetteAction p (chart n (1,f))-β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ≤
+        (74529/β)*∑ i : Fin 4, (β*length (v f i)^2)^3 := by
+    have h := scaled_remainder_sq_le_sixth (v f) hβ
+    have hg : SU2WilsonBlockIntegration.potential (holonomy (v f)) = plaquetteAction p (chart n (1,f)) := by
+      change SU2WilsonBlockIntegration.potential (holonomy (fun i => gaugeFix (chart n (1,f)) (linkAt p i))) = _
+      rw [← plaquetteAction_apply]
+      exact plaquetteAction_gauge p _ _
+    rw [hg] at h
+    convert h using 1 <;> try rfl
+    change (_ - β*((1/4:ℝ)*_))^2=(_-(β/4)*_)^2
+    ring
+  have h := integral_mono (IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+    ((integrable_finsetSum _ (fun i _ => hi i)).const_mul (74529/β)) hp
+  rw [integral_const_mul,integral_finsetSum _ (fun i _ => hi i)] at h
+  apply h.trans
+  calc
+    _ ≤ (74529/β)*∑ _i : Fin 4, C := by gcongr with i _; exact hmean i
+    _ = _ := by simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]; ring
+
+/-- The square-root form is the real L2 norm of the normalized remainder. -/
+theorem conditional_remainder_l2_le_of_sixth (n : ℕ) {β C : ℝ} (hβ : 0 < β)
+    (hC : 0 ≤ C) (p : Plaquette 4 (doubleIndex n))
+    (hmean : ∀ i : Fin 4,
+      (∫ f, (β*‖(gaugeFix (chart n (1,f)) (linkAt p i)).val-1‖^2)^3
+        ∂conditionalLaw n β 1) ≤ C) :
+    Real.sqrt (∫ f, (β*plaquetteAction p (chart n (1,f)) -
+      β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+        546*Real.sqrt C/Real.sqrt β := by
+  have he : (546*Real.sqrt C/Real.sqrt β)^2 = 298116*C/β := by
+    rw [div_pow,mul_pow,Real.sq_sqrt hC,Real.sq_sqrt hβ.le]
+    norm_num
+  apply (Real.sqrt_le_iff).mpr
+  refine ⟨by positivity, ?_⟩
+  rw [he]
+  exact conditional_remainder_sq_le_of_sixth n hβ p hmean
+
+/-- A single exponential source estimate suffices for the desired integrated
+cubic comparison, under the actual nonlinear measure. -/
+theorem conditional_remainder_l2_le_of_source (n : ℕ) {β t M : ℝ}
+    (hβ : 0 < β) (ht : 0 < t) (hM : 0 ≤ M)
+    (hsource : ∀ p : Plaquette 4 (doubleIndex n),
+      (∫ f, Real.exp (t*β*plaquetteAction p (chart n (1,f))) ∂conditionalLaw n β 1) ≤ M)
+    (p : Plaquette 4 (doubleIndex n)) :
+    Real.sqrt (∫ f, (β*plaquetteAction p (chart n (1,f)) -
+      β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+        546*Real.sqrt (6*2048^3*M/t^3)/Real.sqrt β := by
+  apply conditional_remainder_l2_le_of_sixth n hβ (by positivity) p
+  intro i
+  have h := conditional_scaled_link_moment_of_source n hβ.le ht hM hsource 2 (linkAt p i)
+  norm_num only [Nat.reduceAdd,Nat.factorial, Nat.cast_mul,Nat.cast_one,Nat.cast_ofNat] at h
+  convert h using 1 <;> try rfl
+  all_goals ring
+
+
 /-- A local tail estimate, with no whole-volume small-field restriction. -/
 theorem conditional_gaugeFix_tail_le (n : ℕ) {β r s : ℝ} (hβ : 0 < β) (hr : 0 < r)
     (hs : 0 < s) (l : Link 4 (doubleIndex n)) :

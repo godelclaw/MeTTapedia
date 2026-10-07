@@ -1964,6 +1964,43 @@ theorem bounded_test_quadratic_error_le (v : Fin 4 → SU2) {r s : ℝ}
       hbound ((s^3/4)*matrixSquare (linearPlaquette v))]
 
 
+/-- The global cubic action error squared is paid by four sixth moments,
+with the physical beta normalization retained. -/
+theorem scaled_remainder_sq_le_sixth (v : Fin 4 → SU2) {β : ℝ} (hβ : 0 < β) :
+    (β*SU2WilsonBlockIntegration.potential (holonomy v) -
+      (β/4)*matrixSquare (linearPlaquette v))^2 ≤
+      (74529/β)*∑ i : Fin 4, (β*‖increment (v i)‖^2)^3 := by
+  let a (i:Fin 4) := ‖increment (v i)‖^2
+  let r := Real.sqrt (∑ i, a i)
+  have ha (i:Fin 4) : 0 ≤ a i := sq_nonneg _
+  have hs : 0 ≤ ∑ i, a i := Finset.sum_nonneg (fun i _ => ha i)
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hr2 : r^2 = ∑ i, a i := Real.sq_sqrt hs
+  have hv (i:Fin 4) : ‖increment (v i)‖ ≤ r := by
+    apply (sq_le_sq₀ (norm_nonneg _) hr).mp
+    rw [hr2]
+    exact Finset.single_le_sum (fun j _ => ha j) (Finset.mem_univ i)
+  have h := potential_quadratic_remainder_global v hr hv
+  have hsq := (sq_le_sq₀ (abs_nonneg _) (show 0 ≤ (273/4:ℝ)*r^3 by positivity)).mpr h
+  rw [sq_abs] at hsq
+  have hj := pow_sum_le_card_mul_sum_pow (s := Finset.univ) (f := a) (fun i _ => ha i) 2
+  norm_num only [Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat,Nat.reduceAdd] at hj
+  have hr6 : r^6 = (∑ i, a i)^3 := by rw [← hr2]; ring
+  have hu : (SU2WilsonBlockIntegration.potential (holonomy v) -
+      (1/4:ℝ)*matrixSquare (linearPlaquette v))^2 ≤ 74529*∑ i, a i^3 := by
+    nlinarith [show ((273/4:ℝ)*r^3)^2=(74529/16:ℝ)*r^6 by ring]
+  have he : (β*SU2WilsonBlockIntegration.potential (holonomy v) -
+      (β/4)*matrixSquare (linearPlaquette v))^2 =
+      β^2*(SU2WilsonBlockIntegration.potential (holonomy v) -
+        (1/4:ℝ)*matrixSquare (linearPlaquette v))^2 := by ring
+  rw [he]
+  calc
+    _ ≤ β^2*(74529*∑ i, a i^3) := mul_le_mul_of_nonneg_left hu (sq_nonneg β)
+    _ = _ := by
+      simp only [mul_pow,← Finset.mul_sum]
+      dsimp [a]
+      field_simp
+
 end LocalRemainder
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock

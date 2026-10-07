@@ -332,6 +332,30 @@ theorem expectation_mono (W F G : C(X, ℝ)) (hW : ∀ x, 0 < W x)
   rw [expectation_sub] at h
   linarith
 
+/-- A local exponential moment bounds every positive integer moment. -/
+theorem expectation_pow_le_of_exp (W H : C(X,ℝ)) (hW : ∀ x, 0 < W x)
+    (hH : ∀ x, 0 ≤ H x) {t M : ℝ} (ht : 0 < t)
+    (hsource : expectation μ W ⟨fun x => Real.exp (t*H x), by fun_prop⟩ ≤ M) (k : ℕ) :
+    expectation μ W (H^k) ≤ (k.factorial : ℝ)*M/t^k := by
+  have hk : (0:ℝ) < k.factorial := by positivity
+  have hp (x : X) : H x^k ≤ ((k.factorial : ℝ)/t^k)*Real.exp (t*H x) := by
+    have h := Real.pow_div_factorial_le_exp (t*H x) (mul_nonneg ht.le (hH x)) k
+    rw [div_le_iff₀ hk,mul_pow] at h
+    calc
+      _ ≤ (Real.exp (t*H x)*(k.factorial:ℝ))/t^k := by
+        apply (le_div_iff₀ (pow_pos ht k)).mpr
+        simpa only [mul_comm] using h
+      _ = _ := by ring
+  have h := expectation_mono μ W (H^k)
+    (((k.factorial : ℝ)/t^k) • ⟨fun x => Real.exp (t*H x), by fun_prop⟩) hW hp
+  have he : expectation μ W
+      (((k.factorial : ℝ)/t^k) • ⟨fun x => Real.exp (t*H x), by fun_prop⟩) =
+      ((k.factorial : ℝ)/t^k)*expectation μ W ⟨fun x => Real.exp (t*H x), by fun_prop⟩ :=
+    map_smul (expectationLinear μ W) _ _
+  rw [he] at h
+  exact h.trans (by nlinarith [mul_le_mul_of_nonneg_left hsource (show 0 ≤ (k.factorial : ℝ)/t^k by positivity),
+    show ((k.factorial : ℝ)/t^k)*M = (k.factorial : ℝ)*M/t^k by ring])
+
 theorem abs_expectation_le_of_pointwise (W F H : C(X, ℝ)) (hW : ∀ x, 0 < W x)
     (hFH : ∀ x, |F x| ≤ H x) : |expectation μ W F| ≤ expectation μ W H := by
   have hp := expectation_mono μ W F H hW (fun x => (le_abs_self _).trans (hFH x))
@@ -410,6 +434,34 @@ theorem covariance_smul (W F G : C(X, ℝ)) (a b : ℝ) :
   simp only [smul_eq_mul]
   ring
 
+/-- Cauchy--Schwarz for the exact normalized covariance. -/
+theorem covariance_sq_le (W F G : C(X,ℝ)) (hW : ∀ x, 0 < W x) :
+    covariance μ W F G ^ 2 ≤ covariance μ W F F * covariance μ W G G := by
+  have hp (t:ℝ) : 0 ≤ covariance μ W F F*(t*t)+(2*covariance μ W F G)*t+covariance μ W G G := by
+    have h := covariance_self_nonneg μ W (t • F + G) hW
+    rw [covariance_add_self,covariance_smul] at h
+    have he : covariance μ W (t • F) G = t*covariance μ W F G := by
+      simpa using covariance_smul μ W F G t 1
+    rw [he] at h
+    nlinarith
+  have h := discrim_le_zero hp
+  dsimp [discrim] at h
+  nlinarith
+
+/-- Integrated second moments, rather than suprema, control covariance. -/
+theorem abs_covariance_le_second_moments (W F G : C(X,ℝ)) (hW : ∀ x, 0 < W x)
+    {A B : ℝ} (hA : 0 ≤ A) (hB : 0 ≤ B)
+    (hF : expectation μ W (F*F) ≤ A^2) (hG : expectation μ W (G*G) ≤ B^2) :
+    |covariance μ W F G| ≤ A*B := by
+  have hff : covariance μ W F F ≤ A^2 := by
+    unfold covariance
+    nlinarith [sq_nonneg (expectation μ W F)]
+  have hgg : covariance μ W G G ≤ B^2 := by
+    unfold covariance
+    nlinarith [sq_nonneg (expectation μ W G)]
+  have h := (covariance_sq_le μ W F G hW).trans
+    (mul_le_mul hff hgg (covariance_self_nonneg μ W G hW) (sq_nonneg A))
+  exact (sq_le_sq₀ (abs_nonneg _) (mul_nonneg hA hB)).mp (by simpa only [sq_abs,mul_pow] using h)
 theorem covariance_self_le_sq (W F : C(X, ℝ)) (hW : ∀ x, 0 < W x)
     {B : ℝ} (hB : 0 ≤ B) (hF : ∀ x, |F x| ≤ B) : covariance μ W F F ≤ B^2 := by
   have h := abs_expectation_le μ W (F*F) hW (C := B^2) (fun x => by
