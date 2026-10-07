@@ -1,0 +1,164 @@
+{
+  "updated": "2026-10-07T14:02:57.849668+00:00",
+  "classification": "KERNEL_CHECKED_STRUCTURAL_BASE_FORM_SELECTOR",
+  "previous_guarded_result": "cap-cup-routing-measurements.json",
+  "source": {
+    "configuration": "D0099.conf",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "vertices": 19,
+    "ordered_boundary_vertices": 11,
+    "core_vertices": 8,
+    "attribution": "Yuta Inoue catalogue (MIT); source and Kempe semantics reuse Gonthier and Chris Emery."
+  },
+  "replay_target": "kernelCapCupRouting",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.KempeCupSplice",
+      "source_sha256": "e9d8241cb25d43771d7305cb2b640221ca028498c170636e2aa436feac043771",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.751,
+      "olean_bytes": 3827328,
+      "olean_sha256": "c6a15c969570777865e2e9e88a7364f59940f357b8819891613f09d48bfab43c",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/KempeCupSplice.lean",
+      "source_bytes": 18680
+    },
+    {
+      "module": "MettapediaFourColor.KempeCupLift",
+      "source_sha256": "feae707b0f79f29c6b660544d25f148ab53076f2292a0889e6707b06d1bae917",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.986,
+      "olean_bytes": 213544,
+      "olean_sha256": "ba203db5176a489efb63067fae4c67c6eb4a5f010a72e4c09cd56c26a7f2bff6",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/KempeCupLift.lean",
+      "source_bytes": 5668
+    },
+    {
+      "module": "MettapediaFourColor.KempeComponentSwitch",
+      "source_sha256": "fbc1a1d944b3100c155fb0999438e4b17b4f3497450d5870590e0cb065bcf758",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.162,
+      "olean_bytes": 114040,
+      "olean_sha256": "66eb62a271a648bb9a5d65c750839a865630fca1f529ad4321f83954a3a77fbd",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/KempeComponentSwitch.lean",
+      "source_bytes": 4247
+    },
+    {
+      "module": "MettapediaFourColor.AdjacentCapSourceRepair",
+      "source_sha256": "ead79e340eedd798de27ae8763f6d36d19a298024b8a2d5ca991f6f265cc4fe3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.052,
+      "olean_bytes": 412112,
+      "olean_sha256": "227f6190825407ef642f9031b88e8a1816b2451a7590496431d8fb91613af750",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSourceRepair.lean",
+      "source_bytes": 9876
+    },
+    {
+      "module": "MettapediaFourColor.AdjacentCapSelection",
+      "source_sha256": "8b1e678b215c351eea2c8ebc8e7d0aeeda0ab8493c2ca9abe3a7dd9cd8d8e242",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.757,
+      "olean_bytes": 878864,
+      "olean_sha256": "47d7214a91a4fe3fee536bf1c927d2dd9507975f5f75d04cfdb050b94854f003",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSelection.lean",
+      "source_bytes": 15386
+    },
+    {
+      "module": "MettapediaFourColor.CapCupRoutingAudit",
+      "source_sha256": "747e21f1f2d9fa1085814f4cdb2e34a65a153498e049a7877be1d796fe5bcab6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.556,
+      "olean_bytes": 2600,
+      "olean_sha256": "4b809c8e01f2fd2688555cf0bf8b93edbee2e4f5ee13578b4dfa9bcf9e70367b",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/CapCupRoutingAudit.lean",
+      "source_bytes": 5365
+    }
+  ],
+  "replay_totals": {
+    "frontend_wall_seconds": 27.264,
+    "source_bytes": 59222,
+    "olean_bytes": 5448488,
+    "dependencies_prebuilt": true
+  },
+  "audit": {
+    "roots": 32,
+    "transitive_declarations": 6349,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "FourColor.Bulk",
+      "FourColor.fourColorTheorem",
+      "FourColor.CompositionalComplete",
+      "FourColor.WheelRepairData",
+      "FourColor.ExceptionalRepairData",
+      "FourColor.ResidualSeedRepairData",
+      "FourColor.DiamondProfileData"
+    ]
+  },
+  "checked_laws": [
+    "A coherent choice on a closed matching lifts to the original matching; reverse lifting composes through every finite history of distinct cap endpoints.",
+    "Any coherent Boolean selection of active original components can be switched while retaining the same accepted exterior chromogram.",
+    "A complete order-preserving active matching is derived from each accepted original exterior of the three D0099 base forms.",
+    "Parity and retained cap pairs force the selected component to the side or corner exit.",
+    "Reverse lifting determines the correlated hidden cap choices in the side branch; the corner reads back its original pair.",
+    "For every accepted original exterior of each base form, the selected trace reconstructs an actual colouring of all nineteen source vertices.",
+    "Each base input is in the Kempe coclosure of the full source graph trace relation."
+  ],
+  "base_input_forms": 3,
+  "residual_input_forms": 12,
+  "selector_theorem": "FourColor.AdjacentCapSelection.base_repair",
+  "graph_trace_consumer": "FourColor.AdjacentCapSelection.base_graph_repair",
+  "kempe_coclosure_consumer": "FourColor.AdjacentCapSelection.base_coclosure",
+  "caller_supplied_matching_or_exit": false,
+  "explicit_core_colouring_formulas": 2,
+  "new_colouring_witness_table_bytes": 0,
+  "exploratory_test": {
+    "classification": "PROGRAM_CHECK_ONLY",
+    "original_matchings_checked": 33,
+    "side_cases": 21,
+    "corner_cases": 12,
+    "generic_single_cap_cases": 4740,
+    "tested_even_widths": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "verifier_sha256": "c5833e7caf05910bd0dbd62635ae5f390375ab3a7dbc5d52a738b858cca6658c",
+    "used_as_a_Lean_strategy_table": false
+  },
+  "regression_checks": {
+    "kernelComplete": "passed",
+    "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  },
+  "accounting": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "discharging_computations_removed": 0,
+    "coverage_configurations_retained": 633,
+    "original_certificate_dependencies_retained": 629,
+    "published_discharging_rule_labels_retained": 32,
+    "kernel_seconds_saved": 0
+  },
+  "remaining": [
+    "The twelve residual boundary forms have no structural repair selector in this result.",
+    "Accepted exterior chromograms and source colourings are preserved. No new theorem of ambient strict reduction, embedded-class preservation or geometric occurrence supply is established.",
+    "A history lift over arbitrary cap endpoints is not a geometric theorem supplying such a cap history in every map.",
+    "No family closure, whole-proof kernel saving or colouring-algorithm cost bound is claimed."
+  ]
+}

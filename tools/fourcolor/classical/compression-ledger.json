@@ -6949,5 +6949,25 @@
     "coverage_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "credited_kernel_seconds_saved": 0
+  },
+  "adjacent_cap_base_selection": {
+    "receipt": "../near-linear/cap-lift-selection-measurements.json",
+    "status": "Structural selector and full-source repair for all accepted exteriors of three base forms are kernel checked. Twelve residual forms, ambient strict reduction and geometric supply remain open.",
+    "theorem": "FourColor.AdjacentCapSelection.base_repair",
+    "general_laws": [
+      "KempeCupLift.coherent_liftMany",
+      "KempeComponentSwitch.mask_switch"
+    ],
+    "proof_source_bytes": 59222,
+    "frontend_wall_seconds": 27.264,
+    "dependency_audit_roots": 32,
+    "dependency_audit_declarations": 6349,
+    "base_input_forms": 3,
+    "explicit_core_colouring_formulas": 2,
+    "new_colouring_witness_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "complete_assembly_checks_removed": 0,
+    "credited_kernel_seconds_saved": 0
   }
 }

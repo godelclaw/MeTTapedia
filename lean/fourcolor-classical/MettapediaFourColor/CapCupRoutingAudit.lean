@@ -1,4 +1,4 @@
-import MettapediaFourColor.AdjacentCapSourceRepair
+import MettapediaFourColor.AdjacentCapSelection
 import Lean.Util.CollectAxioms
 
 open Lean Elab Command FourColor
@@ -34,7 +34,40 @@ run_cmd do
     (``AdjacentCapSourceRepair.middle_corner_repair,
       [``AdjacentCapSourceRepair.corner_matched_repair, ``AdjacentCapSourceRepair.middlePorts]),
     (``AdjacentCapSourceRepair.outer_corner_repair,
-      [``AdjacentCapSourceRepair.corner_matched_repair, ``AdjacentCapSourceRepair.outerPorts])]
+      [``AdjacentCapSourceRepair.corner_matched_repair, ``AdjacentCapSourceRepair.outerPorts]),
+    (``KempeCupLift.coherent_lift,
+      [``KempeCupSplice.coherent_iff, ``KempeCupLift.closed_lift]),
+    (``KempeCupLift.coherent_liftMany, [``KempeCupLift.coherent_lift]),
+    (``KempeCupLift.liftMany_outside, [``KempeCupLift.lift_outside]),
+    (``KempeComponentSwitch.set_switch, [``KempeComponentSwitch.flipSet]),
+    (``KempeComponentSwitch.mask_switch, [``KempeComponentSwitch.set_switch]),
+    (``AdjacentCapSelection.middle_exit,
+      [``KempeCupSplice.endpoint_parity, ``KempeCupLift.pair_excludes]),
+    (``AdjacentCapSelection.outer_exit,
+      [``KempeCupSplice.endpoint_parity, ``KempeCupLift.close_retains]),
+    (``AdjacentCapSelection.middle_side_choice,
+      [``KempeCupLift.coherent_liftMany, ``KempeCupLift.pairChoice_coherent]),
+    (``AdjacentCapSelection.outer_side_choice,
+      [``KempeCupLift.coherent_liftMany, ``KempeCupLift.pairChoice_coherent]),
+    (``AdjacentCapSelection.crossing_embed, []),
+    (``AdjacentCapSelection.middle_matching,
+      [``KempeMajorityRepair.active_mate, ``AdjacentCapSelection.crossing_embed,
+        ``AdjacentCapSourceRepair.exteriorPartner_spec]),
+    (``AdjacentCapSelection.outer_matching,
+      [``KempeMajorityRepair.active_mate, ``AdjacentCapSelection.crossing_embed,
+        ``AdjacentCapSourceRepair.exteriorPartner_spec]),
+    (``AdjacentCapSelection.coherent_transport, []),
+    (``AdjacentCapSelection.side_matched_repair,
+      [``AdjacentCapSelection.coherent_transport, ``KempeComponentSwitch.mask_switch,
+        ``StripSourceExtension.colouring]),
+    (``AdjacentCapSelection.base_repair,
+      [``AdjacentCapSelection.middle_repair, ``AdjacentCapSelection.outer_repair,
+        ``AdjacentCapSelection.side_matched_repair,
+        ``AdjacentCapSourceRepair.corner_matched_repair]),
+    (``AdjacentCapSelection.base_graph_repair,
+      [``AdjacentCapSelection.base_repair, ``KempeBoundarySplit.GraphTrace]),
+    (``AdjacentCapSelection.base_coclosure,
+      [``AdjacentCapSelection.base_graph_repair, ``KempeClosed, ``KempeCoclosure])]
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden := [`sorryAx, `Lean.ofReduceBool, `FourColor.Bulk,
     `FourColor.fourColorTheorem, `FourColor.CompositionalComplete,

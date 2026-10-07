@@ -5,7 +5,7 @@ The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
-[replay receipt](../../../tools/fourcolor/near-linear/cap-cup-routing-measurements.json).
+[replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
 
 ## Current account
 
@@ -30,16 +30,20 @@ laws and their scope are recorded in the
   preserves noncrossing at arbitrary boundary width and retains the exact
   original-component choices through closing and readback. Its parity law
   proves that guarded cap histories cannot manufacture the selected corner
-  pair. The [D0099 consumer](../../../lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSourceRepair.lean)
-  preserves the same accepted exterior and reconstructs all nineteen source
-  vertices in that corner branch. Two explicit core-colouring formulas handle
-  the corner and side outputs; the compatible side selector remains open.
-- Geometric supply, a progress-making compatible component selector and
-  termination for the complete intended class remain open. The corner result
-  assumes a faithful reading and a guarded exit. An independent program checks
-  all 33 matchings of three retained base forms, but the universal selector and
-  the twelve residual forms are not yet Lean-certified. No ambient strict
-  reduction or coverage saving is established by the new routing laws.
+  pair. [Reverse lifting](../../../lean/fourcolor-classical/MettapediaFourColor/KempeCupLift.lean)
+  transports coherent choices through any finite cap history, determining
+  the hidden updates jointly. The [D0099 selector](../../../lean/fourcolor-classical/MettapediaFourColor/AdjacentCapSelection.lean)
+  derives the matching and exit from each accepted original exterior of the
+  three base forms. Both exits reconstruct all nineteen source vertices
+  using two explicit core-colouring formulas and retain the same exterior
+  chromogram. No caller-supplied route or new strategy table is required.
+- The selector's thirty-two-root audit passes. The six routing modules replay
+  in 27.264 frontend seconds with dependencies already built. This local cost
+  is not a whole-proof saving or a colouring-algorithm runtime bound.
+- The twelve residual forms, an ambient strict reduction, geometric supply
+  and termination for the complete intended class remain open. The three
+  repaired forms close a local routing obligation; they establish no
+  coverage saving or repair closure of the entire family.
 
 ## Detailed development
 

@@ -1801,6 +1801,7 @@ target kernelCapCupRouting pkg : Unit := do
         "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
         "--package", ".", "--output", ".lake/cap-cup-routing",
         "--library-output", ".lake/build/lib/lean", "--modules", "KempeCupSplice",
-        "AdjacentCapSourceRepair", "CapCupRoutingAudit"]
+        "KempeCupLift", "KempeComponentSwitch", "AdjacentCapSourceRepair",
+        "AdjacentCapSelection", "CapCupRoutingAudit"]
       cwd := pkg.dir
       env := env }

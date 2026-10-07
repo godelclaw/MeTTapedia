@@ -289,20 +289,36 @@ Every noncrossing perfect matching pairs opposite-parity positions.
 This yields a second uniform law: closing any finite sequence of
 even-start adjacent caps cannot create an odd-start adjacent corner pair
 strictly to their right. A displayed corner pair therefore belongs to
-the original exterior. The D0099 consumer uses this law for the three
-retained boundary forms, preserves the same accepted exterior chromogram,
-and reconstructs all nineteen source vertices from one explicit corner
-colouring. A second explicit formula reconstructs the side exit, retaining
-its two hidden cap choices; selection of that compatible side route
-remains open.
+the original exterior. For the other exit, a coherent choice $f$ on the
+closed matching lifts by assigning both cap endpoints the value $f(m(a))$
+and leaving every other port unchanged. The proof composes these lifts
+in reverse attachment order through any finite cap history. Hidden cap
+choices are determined jointly by the original components.
 
-The bounded program test succeeds on 33 original noncrossing matchings
-of these three forms. The universal selector over those matchings has
-not yet been proved in Lean. Twelve related forms still require
-intermediate states outside the tested family. The checked corner
-consumer is conditional on a faithful reading of the original matching
-and its guarded exit. It establishes neither repair closure of the
-whole family nor an ambient strict reduction or geometric supply.
+The D0099 selector now derives the complete active matching from the
+accepted exterior itself. After one middle cap or two outer caps, parity
+forces the seed to one of two exits. The corner uses the original pair;
+the side lifts its choice through the caps. Both branches preserve the
+\emph{same} accepted exterior chromogram and reconstruct all nineteen
+source vertices using two explicit core-colouring formulas:
+\[
+\begin{gathered}
+\text{accepted original exterior}
+\ \longrightarrow\ \text{close the caps and select an exit}\\
+\longrightarrow\ \text{lift the joint component choice}
+\ \longrightarrow\ \text{full-source colouring}.
+\end{gathered}
+\]
+This is a universal Lean theorem for each of the three retained base
+forms; its caller supplies neither a matching reading nor an exit.
+The thirty-two-root audit passes, and the six routing modules replay in
+27.264 frontend seconds with dependencies already built. No repair
+strategy table is added. The earlier program test of 33 original
+matchings remains a separate exploratory check.
+
+Twelve related forms still require intermediate states outside the
+tested family. The selector does not establish repair closure of all
+fifteen forms, an ambient strict reduction or geometric supply.
 A concise progress invariant for the residual forms remains necessary.
 If it grows into a per-state strategy table, the decomposition or the
 operation domain needs revision.
@@ -332,7 +348,7 @@ classification checks remain \\
 New distinction-interface colouring table & None \\
 New coverage gain from the distinction interface & None \\
 Adjacent-cap reconstruction & Two explicit core-colouring formulas;
-guarded corner repair retains the original exterior \\
+all accepted exteriors of three base forms retain the original matching \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -364,16 +380,19 @@ and the need to revise hidden witnesses.
 \item \texttt{PartitionedBoundary}, \texttt{BoundaryDistinction} and
 \texttt{BoundaryDistinctionAudit}: exact region transport, the two
 interface failures and their actual source application.
-\item \texttt{KempeCupSplice}, \texttt{AdjacentCapSourceRepair} and
-\texttt{CapCupRoutingAudit}: uniform cap splicing, retained component
-choices, parity and guarded full-source corner repair.
+\item \texttt{KempeCupSplice}, \texttt{KempeCupLift} and
+\texttt{KempeComponentSwitch}: uniform cap splicing, reverse lifting and
+switching unions of original components.
+\item \texttt{AdjacentCapSourceRepair}, \texttt{AdjacentCapSelection} and
+\texttt{CapCupRoutingAudit}: explicit source witnesses and the selector
+for all accepted exteriors of the three base forms.
 \end{itemize}
 
 Exact metrics and replay receipts are in
 \path{tools/fourcolor/classical/compression-ledger.json} and
 \path{tools/fourcolor/near-linear/boundary-distinction-measurements.json}.
 The adjacent-cap replay and its remaining obligations are recorded in
-\path{tools/fourcolor/near-linear/cap-cup-routing-measurements.json}.
+\path{tools/fourcolor/near-linear/cap-lift-selection-measurements.json}.
 The \href{fourcolor-compositional/README.md}{integration guide} gives the
 longer theorem map and links to the retained source files.
 
