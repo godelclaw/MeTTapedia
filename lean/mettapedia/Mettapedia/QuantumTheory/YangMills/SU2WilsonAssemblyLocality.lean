@@ -1000,6 +1000,20 @@ theorem covariance_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n)
     ((F.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
     ((G.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
 
+/-- The discarded covariance can be evaluated on the rooted Haar section,
+with its full Wilson density and the same conditional partition function. -/
+theorem conditionalCovariance_eq_reduced (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F G : C(FineConfig n, ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      F (WilsonDyadicGeometry.gaugeAct g U) = F U)
+    (hG : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      G (WilsonDyadicGeometry.gaugeAct g U) = G U) :
+    conditionalCovariance n β F G c =
+      ProbabilityTheory.covariance (TreeGauge.restrictMark n c F) (TreeGauge.restrictMark n c G)
+        (TreeGauge.reducedLaw n β c) := by
+  rw [← covariance_conditionalLaw]
+  exact TreeGauge.covariance_conditional_invariant n β c F G hF hG
+
 theorem conditionalCovariance_spatial_le {η β : ℝ} (hη : 0 ≤ η)
     (hβ : |β| ≤ conditionalCovarianceBeta η) (n : ℕ)
     (S T : Finset (Link 4 (doubleIndex n))) (hS : S.Nonempty) (hT : T.Nonempty)

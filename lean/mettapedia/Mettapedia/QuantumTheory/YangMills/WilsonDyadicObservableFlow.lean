@@ -362,6 +362,19 @@ theorem wilsonPlaquetteMark_gauge (n : ℕ) (β z : ℝ) (p : Plaquette 4 n)
     ContinuousMap.sub_apply, ContinuousMap.one_apply, smul_eq_mul, mul_one]
   rw [plaquetteTrace_gauge]
 
+/-- Exact gauge-coordinate reduction of the original normalized plaquette
+marks in the one-step discarded-covariance ledger. -/
+theorem conditionalCovariance_wilsonPlaquette_eq_reduced (n : ℕ) (β z w : ℝ)
+    (p q : Plaquette 4 (doubleIndex n)) (c : CoarseConfig n) :
+    conditionalCovariance n β (wilsonPlaquetteMark (doubleIndex n) β z p)
+      (wilsonPlaquetteMark (doubleIndex n) β w q) c =
+    ProbabilityTheory.covariance
+      (TreeGauge.restrictMark n c (wilsonPlaquetteMark (doubleIndex n) β z p))
+      (TreeGauge.restrictMark n c (wilsonPlaquetteMark (doubleIndex n) β w q))
+      (TreeGauge.reducedLaw n β c) :=
+  conditionalCovariance_eq_reduced n β c _ _
+    (wilsonPlaquetteMark_gauge _ β z p) (wilsonPlaquetteMark_gauge _ β w q)
+
 theorem expectation_wilsonPlaquetteMark (n : ℕ) (β z : ℝ) (p : Plaquette 4 n) :
     expectation volume (realDensity (model n univ) (model_continuous n univ) β)
       (wilsonPlaquetteMark n β z p) = 0 := by

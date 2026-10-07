@@ -1,7 +1,7 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalProjection
 import Mettapedia.QuantumTheory.YangMills.SU2BoundaryResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
-import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
+import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.QuantumTheory.YangMills.WilsonEliminationRoutes
 import Mettapedia.QuantumTheory.YangMills.WilsonProjectionComposition
 
@@ -815,6 +815,241 @@ theorem coarseDensity_gauge (n : ℕ) (β : ℝ)
     (g : Site 4 n → SU2) (c : CoarseConfig n) :
     coarseDensity n β (WilsonDyadicGeometry.gaugeAct g c) = coarseDensity n β c := by
   exact blockedDensity_gauge n (fineDensity n β) (fineDensity_gauge n β) g c
+
+
+namespace TreeGauge
+open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap
+
+abbrev TreeUnusedLink (n : ℕ) := {l : UnusedLink 4 n // IsTree l.val}
+abbrev CoTreeLink (n : ℕ) := {l : UnusedLink 4 n // ¬IsTree l.val}
+abbrev Coordinates (n : ℕ) := CoarseConfig n × (TreeUnusedLink n → SU2)
+abbrev Field (n : ℕ) := CoTreeLink n → SU2
+
+/-- The original independent tree variables and the remaining free links. -/
+def rawJoin (n : ℕ) : (Coordinates n × Field n) ≃ᵐ Fluctuation n :=
+  MeasurableEquiv.prodAssoc.trans ((MeasurableEquiv.refl _).prodCongr
+    (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : UnusedLink 4 n => SU2)
+      (fun l => IsTree l.val)).symm)
+
+@[simp] theorem rawJoin_first (n : ℕ) (t : Coordinates n) (v : Field n) :
+    (rawJoin n (t,v)).1 = t.1 := rfl
+
+@[simp] theorem rawJoin_tree (n : ℕ) (t : Coordinates n) (v : Field n)
+    (l : UnusedLink 4 n) (hl : IsTree l.val) :
+    (rawJoin n (t,v)).2 l = t.2 ⟨l,hl⟩ := by
+  change (if h : IsTree l.val then t.2 ⟨l,h⟩ else v ⟨l,h⟩) = _
+  simp only [dite_eq_left hl]
+
+@[simp] theorem rawJoin_cotree (n : ℕ) (t : Coordinates n) (v : Field n)
+    (l : UnusedLink 4 n) (hl : ¬IsTree l.val) :
+    (rawJoin n (t,v)).2 l = v ⟨l,hl⟩ := by
+  change (if h : IsTree l.val then t.2 ⟨l,h⟩ else v ⟨l,h⟩) = _
+  simp only [dite_eq_right hl]
+
+@[fun_prop] theorem continuous_rawJoin (n : ℕ) : Continuous (rawJoin n) := by
+  apply Continuous.prodMk
+  · exact continuous_fst.fst
+  · apply continuous_pi
+    intro l
+    change Continuous (fun p : Coordinates n × Field n =>
+      if h : IsTree l.val then p.1.2 ⟨l,h⟩ else p.2 ⟨l,h⟩)
+    split_ifs <;> fun_prop
+
+theorem measurePreserving_rawJoin (n : ℕ) :
+    MeasurePreserving (rawJoin n) ((volume : Measure (Coordinates n)).prod (volume : Measure (Field n)))
+      (volume : Measure (Fluctuation n)) := by
+  exact ((MeasurePreserving.id (volume : Measure (CoarseConfig n))).prod
+    (volume_preserving_piEquivPiSubtypeProd (fun _ : UnusedLink 4 n => SU2)
+      (fun l => IsTree l.val)).symm).comp volume_preserving_prodAssoc
+
+/-- The representative with every rooted tree link equal to the identity. -/
+def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
+  chart n (c, rawJoin n ((1,1),v))
+
+@[fun_prop] theorem continuous_sectionField (n : ℕ) (c : CoarseConfig n) :
+    Continuous (sectionField n c) := by
+  exact (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+    (continuous_const.prodMk ((continuous_rawJoin n).comp
+      (continuous_const.prodMk continuous_id)))
+
+@[simp] theorem block_sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    blockField (sectionField n c v) = c := block_chart n _
+
+def treeGauge (n : ℕ) (t : Coordinates n) : Site 4 (doubleIndex n) → SU2 :=
+  coordinateGauge (chart n (1,rawJoin n (t,1)))
+
+theorem coordinateGauge_chart (n : ℕ) (c : CoarseConfig n) (t : Coordinates n) (v : Field n) :
+    coordinateGauge (chart n (c,rawJoin n (t,v))) = treeGauge n t := by
+  apply coordinateGauge_congr
+  intro l hl
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first, chart_first, rawJoin_first]
+  · exact False.elim (not_isTree_second i (by simpa only [blockIndexEquiv_second] using hl))
+  · simp only [blockIndexEquiv_unused] at hl ⊢
+    simp only [chart_unused, rawJoin_tree n t v j hl, rawJoin_tree n t 1 j hl]
+
+@[fun_prop] theorem continuous_treeGauge (n : ℕ) (x : Site 4 (doubleIndex n)) :
+    Continuous (fun t => treeGauge n t x) := by
+  exact (continuous_coordinateGauge x).comp
+    ((PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+      (continuous_const.prodMk ((continuous_rawJoin n).comp
+        (continuous_id.prodMk continuous_const))))
+
+/-- For fixed tree coordinates this is a product of left and right Haar translations. -/
+def cotreeShift (n : ℕ) (t : Coordinates n) (v : Field n) : Field n :=
+  fun l => treeGauge n t l.val.val.1 * v l *
+    (treeGauge n t (l.val.val.1 + step l.val.val.2))⁻¹
+
+@[fun_prop] theorem continuous_cotreeShift (n : ℕ) :
+    Continuous (Function.uncurry (cotreeShift n)) := by
+  apply continuous_pi
+  intro l
+  exact (((continuous_treeGauge n _).comp continuous_fst).mul
+    ((continuous_apply l).comp continuous_snd)).mul
+      ((continuous_treeGauge n _).comp continuous_fst).inv
+
+theorem measurePreserving_cotreeShift (n : ℕ) (t : Coordinates n) :
+    MeasurePreserving (cotreeShift n t) (volume : Measure (Field n)) volume := by
+  exact measurePreserving_pi (fun _ => (volume : Measure SU2)) (fun _ => volume)
+    (fun l => (measurePreserving_mul_right volume _).comp (measurePreserving_mul_left volume _))
+
+/-- Only the co-tree variables are translated; the original tree coordinates
+are retained. Their dependence therefore does not change product Haar. -/
+theorem measurePreserving_shift (n : ℕ) :
+    MeasurePreserving (fun p : Coordinates n × Field n => (p.1,cotreeShift n p.1 p.2))
+      ((volume : Measure (Coordinates n)).prod (volume : Measure (Field n)))
+      ((volume : Measure (Coordinates n)).prod (volume : Measure (Field n))) := by
+  exact (MeasurePreserving.id (volume : Measure (Coordinates n))).skew_product
+    (continuous_cotreeShift n).measurable
+    (ae_of_all _ fun t => (measurePreserving_cotreeShift n t).map_eq)
+
+theorem gaugeFix_chart (n : ℕ) (c : CoarseConfig n) (t : Coordinates n) (v : Field n) :
+    gaugeFix (chart n (c,rawJoin n (t,v))) = sectionField n c (cotreeShift n t v) := by
+  funext l
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · rw [blockIndexEquiv_first, gaugeFix_tree _ _ (isTree_first i)]
+    simp only [sectionField, chart_first, rawJoin_first, Pi.one_apply]
+  · rw [blockIndexEquiv_second]
+    have hb := congrFun (block_gaugeFix (chart n (c,rawJoin n (t,v)))) i
+    rw [block_chart] at hb
+    change gaugeFix _ (blockEdge i 0) * gaugeFix _ (blockEdge i 1) = c i at hb
+    rw [gaugeFix_tree _ _ (isTree_first i), one_mul] at hb
+    simpa only [sectionField, chart_second, rawJoin_first, Pi.one_apply, inv_one, one_mul] using hb
+  · rw [blockIndexEquiv_unused]
+    by_cases hj : IsTree j.val
+    · rw [gaugeFix_tree _ _ hj]
+      simp [sectionField, rawJoin_tree n (1,1) _ j hj]
+    · change WilsonDyadicGeometry.gaugeAct _ _ j.val = _
+      rw [coordinateGauge_chart]
+      simp only [WilsonDyadicGeometry.gaugeAct, chart_unused, rawJoin_cotree n t v j hj,
+        sectionField, rawJoin_cotree n (1,1) _ j hj, cotreeShift]
+
+/-- Exact Haar reduction of the field-dependent gauge fixing. The tree
+coordinates are integrated out only after the measure-preserving skew product. -/
+theorem integral_gaugeFix (n : ℕ) (c : CoarseConfig n) (F : C(FineConfig n, ℝ)) :
+    (∫ f : Fluctuation n, F (gaugeFix (chart n (c,f)))) =
+      ∫ v : Field n, F (sectionField n c v) := by
+  rw [← (measurePreserving_rawJoin n).integral_comp'
+    (fun f => F (gaugeFix (chart n (c,f))))]
+  change (∫ p : Coordinates n × Field n, F (gaugeFix
+    (chart n (c,rawJoin n (p.1,p.2)))) ∂volume.prod volume) = _
+  simp_rw [gaugeFix_chart]
+  let H : C(Coordinates n × Field n, ℝ) :=
+    ⟨fun p => F (sectionField n c p.2), F.continuous.comp
+      ((continuous_sectionField n c).comp continuous_snd)⟩
+  have hm := measurePreserving_shift n
+  have hi := integral_map_of_stronglyMeasurable
+    (μ := (volume : Measure (Coordinates n)).prod (volume : Measure (Field n))) hm.measurable H.continuous.stronglyMeasurable
+  rw [hm.map_eq] at hi
+  change (∫ p, H (p.1,cotreeShift n p.1 p.2) ∂volume.prod volume) = _
+  rw [← hi]
+  change (∫ p : Coordinates n × Field n, (fun v => F (sectionField n c v)) p.2
+    ∂volume.prod volume) = _
+  simpa using (integral_fun_snd (μ := (volume : Measure (Coordinates n)))
+    (ν := (volume : Measure (Field n))) (fun v => F (sectionField n c v)))
+
+/-- Gauge-invariant observables have the same integral on the rooted section.
+The retained field is arbitrary and the full group-valued density can be included. -/
+theorem integral_invariant (n : ℕ) (c : CoarseConfig n) (F : C(FineConfig n, ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      F (WilsonDyadicGeometry.gaugeAct g U) = F U) :
+    (∫ f : Fluctuation n, F (chart n (c,f))) = ∫ v : Field n, F (sectionField n c v) := by
+  have h := integral_gaugeFix n c F
+  simpa only [gaugeFix, hF] using h
+
+/-- The exact generated Wilson weight on the co-tree section. -/
+def reducedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(Field n, ℝ) :=
+  ⟨fun v => fineDensity n β (sectionField n c v),
+    (fineDensity n β).continuous.comp (continuous_sectionField n c)⟩
+
+theorem reducedWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    ∀ v, 0 < reducedWeight n β c v := fun v => fineDensity_pos n β (sectionField n c v)
+
+theorem integral_reducedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    (∫ v, reducedWeight n β c v) = coarseDensity n β c :=
+  (integral_invariant n c (fineDensity n β) (fineDensity_gauge n β)).symm
+
+/-- Haar gauge reduction keeps the original conditional normalizer exactly. -/
+def reducedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) : Measure (Field n) :=
+  normalizedLaw volume (reducedWeight n β c)
+
+instance (n : ℕ) (β : ℝ) (c : CoarseConfig n) : IsProbabilityMeasure (reducedLaw n β c) :=
+  isProbabilityMeasure_normalizedLaw volume (reducedWeight n β c) (reducedWeight_pos n β c)
+
+theorem reducedLaw_eq (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    reducedLaw n β c = volume.withDensity
+      (fun v => ENNReal.ofReal (fineDensity n β (sectionField n c v) / coarseDensity n β c)) := by
+  unfold reducedLaw normalizedLaw
+  rw [integral_reducedWeight]
+  rfl
+
+def restrictMark (n : ℕ) (c : CoarseConfig n) (F : C(FineConfig n, ℝ)) : C(Field n, ℝ) :=
+  ⟨fun v => F (sectionField n c v), F.continuous.comp (continuous_sectionField n c)⟩
+
+/-- Normalized conditional Wilson expectations agree with the rooted Haar law. -/
+theorem integral_conditional_invariant (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F : C(FineConfig n, ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      F (WilsonDyadicGeometry.gaugeAct g U) = F U) :
+    (∫ f, F (chart n (c,f)) ∂conditionalLaw n β c) =
+      ∫ v, F (sectionField n c v) ∂reducedLaw n β c := by
+  rw [integral_conditionalLaw]
+  rw [show (∫ v, F (sectionField n c v) ∂reducedLaw n β c) =
+      expectation volume (reducedWeight n β c) (restrictMark n c F) from
+    integral_normalizedLaw volume (reducedWeight n β c) (reducedWeight_pos n β c) (restrictMark n c F)]
+  change (∫ f : Fluctuation n, fineDensity n β (chart n (c,f)) * F (chart n (c,f))) /
+      coarseDensity n β c = _
+  unfold WilsonBlockElimination.expectation
+  rw [integral_reducedWeight]
+  congr 1
+  exact integral_invariant n c (fineDensity n β * F)
+    (fun g U => by simp only [ContinuousMap.mul_apply, fineDensity_gauge, hF])
+
+/-- The actual conditional covariance is unchanged by removal of the redundant
+coordinates. Both sides use the full normalized Wilson weight. -/
+theorem covariance_conditional_invariant (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F G : C(FineConfig n, ℝ))
+    (hF : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      F (WilsonDyadicGeometry.gaugeAct g U) = F U)
+    (hG : ∀ (g : Site 4 (doubleIndex n) → SU2) U,
+      G (WilsonDyadicGeometry.gaugeAct g U) = G U) :
+    ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+      (fun f => G (chart n (c,f))) (conditionalLaw n β c) =
+    ProbabilityTheory.covariance (restrictMark n c F) (restrictMark n c G) (reducedLaw n β c) := by
+  unfold ProbabilityTheory.covariance
+  rw [integral_conditional_invariant n β c F hF, integral_conditional_invariant n β c G hG]
+  let a := ∫ v, F (sectionField n c v) ∂reducedLaw n β c
+  let b := ∫ v, G (sectionField n c v) ∂reducedLaw n β c
+  let H : C(FineConfig n, ℝ) := (F - ContinuousMap.const _ a) * (G - ContinuousMap.const _ b)
+  exact integral_conditional_invariant n β c H
+    (fun g U => by simp only [H, ContinuousMap.mul_apply, ContinuousMap.sub_apply,
+      ContinuousMap.const_apply, hF, hG])
+
+end TreeGauge
+
 
 
 variable {n : ℕ}

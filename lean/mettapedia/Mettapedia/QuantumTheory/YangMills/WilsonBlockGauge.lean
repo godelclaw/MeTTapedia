@@ -497,4 +497,97 @@ theorem neighborhood_incidence_le (p : Plaquette 4 (doubleIndex n)) :
   simpa [X, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using
     Fintype.card_le_of_injective f hf
 
+/-- A cellwise reference lift of the retained coarse links. It records the
+coarse contribution left by the ordered path comparison. -/
+def referenceLift (c : Link 4 n → E) (l : Link 4 (doubleIndex n)) : E :=
+  if parity l.1 l.2 = 1 then c (lowerSite l.1,l.2) else 1
+
+@[simp] theorem referenceLift_embed (c : Link 4 n → E) (y : Site 4 n)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    referenceLift c (embed y (WilsonMaxwellBlock.Cell.corner b),μ) =
+      if b μ = 1 then c (y,μ) else 1 := by
+  simp only [referenceLift, embed_corner_lowerSite, embed_corner_parity]
+
+/-- Arbitrary retained fields are compared with their coarse reference;
+identity-fiber coercivity is not asserted uniformly around the identity. -/
+theorem gaugeFix_relative_length_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b),μ) *
+      (referenceLift (blockField U) (embed y (WilsonMaxwellBlock.Cell.corner b),μ))⁻¹) ≤
+    ∑ ν : Fin 4, ∑ j : Fin 2, δ (Cell.faceTerm (cellField U y) b μ ν j) := by
+  rw [gaugeFix_cell, referenceLift_embed, ← cellField_block]
+  exact Cell.transport_relative_length_le δ hc (cellField U y) b μ
+
+/-- The finite curvature neighborhood needed to linearize one plaquette. -/
+def plaquetteNeighborhood (p : Plaquette 4 (doubleIndex n)) : Finset (Plaquette 4 (doubleIndex n)) :=
+  Finset.univ.biUnion (fun i : Fin 4 => linkNeighborhood (linkAt p i))
+
+theorem card_plaquetteNeighborhood_le (p : Plaquette 4 (doubleIndex n)) :
+    (plaquetteNeighborhood p).card ≤ 32 := by
+  exact (Finset.card_biUnion_le_card_mul _ _ 8 (fun i _ => card_linkNeighborhood_le _)).trans
+    (by norm_num)
+
+theorem mem_plaquetteNeighborhood (p : Plaquette 4 (doubleIndex n)) (i : Fin 4)
+    {q : Plaquette 4 (doubleIndex n)} (hq : q ∈ linkNeighborhood (linkAt p i)) :
+    q ∈ plaquetteNeighborhood p := Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hq⟩
+
+theorem plaquetteNeighborhood_radius (p : Plaquette 4 (doubleIndex n))
+    {q : Plaquette 4 (doubleIndex n)} (hq : q ∈ plaquetteNeighborhood p) :
+    dist (linkAt p 0) (linkAt q 0) ≤ 3 := by
+  obtain ⟨i,_,hi⟩ := Finset.mem_biUnion.mp hq
+  have hnear := linkNeighborhood_radius (linkAt p i) q hi
+  have hp : dist (linkAt p 0) (linkAt p i) ≤ 1 :=
+    (Mettapedia.Combinatorics.PolymerGas.dist_le_polymerDiam
+      (Finset.mem_image.mpr ⟨0,Finset.mem_univ _,rfl⟩)
+      (Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)).trans (diam_support_le p)
+  linarith [dist_triangle (linkAt p 0) (linkAt p i) (linkAt q 0)]
+
+theorem length_holonomy_gaugeFix (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 (doubleIndex n)) :
+    length (holonomy (fun i => gaugeFix U (linkAt p i))) =
+      length (holonomy (fun i => U (linkAt p i))) := by
+  rw [gaugeFix, holonomy_gaugeAct, length_conjugate]
+
+theorem potential_holonomy_gaugeFix (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 (doubleIndex n)) :
+    SU2WilsonBlockIntegration.potential (holonomy (fun i => gaugeFix U (linkAt p i))) =
+      SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) := by
+  have h := congrArg (fun r : ℝ => r^2) (length_holonomy_gaugeFix U p)
+  simp only [length_sq_potential] at h
+  linarith
+
+/-- Local gauge-invariant curvature smallness controls a gauge-fixed link. -/
+theorem norm_gaugeFix_le_of_curvature (U : Link 4 (doubleIndex n) → SU2)
+    (hB : blockField U = 1) (l : Link 4 (doubleIndex n)) {r : ℝ} (hr : 0 ≤ r)
+    (hsmall : ∀ p ∈ linkNeighborhood l,
+      ‖(holonomy (fun i => U (linkAt p i))).val-1‖^2 ≤ r^2/512) :
+    ‖(gaugeFix U l).val-1‖ ≤ r := by
+  have h := su2_gaugeFix_local_le U hB l
+  have hs : (∑ p ∈ linkNeighborhood l, ‖(holonomy (fun i => U (linkAt p i))).val-1‖^2) ≤
+      8*(r^2/512) := by
+    calc
+      _ ≤ ∑ _p ∈ linkNeighborhood l, r^2/512 := Finset.sum_le_sum hsmall
+      _ = ((linkNeighborhood l).card : ℝ)*(r^2/512) := by simp
+      _ ≤ 8*(r^2/512) := mul_le_mul_of_nonneg_right
+        (by exact_mod_cast card_linkNeighborhood_le l) (by positivity)
+  nlinarith [norm_nonneg ((gaugeFix U l).val-1)]
+
+open LocalRemainder in
+/-- The cubic Wilson remainder now requires only local curvature smallness,
+not a gauge-dependent small-link hypothesis on the original configuration. -/
+theorem gaugeFix_potential_quadratic_remainder (U : Link 4 (doubleIndex n) → SU2)
+    (hB : blockField U = 1) (p : Plaquette 4 (doubleIndex n)) {r : ℝ}
+    (hr0 : 0 ≤ r) (hr1 : r ≤ 1)
+    (hsmall : ∀ q ∈ plaquetteNeighborhood p,
+      ‖(holonomy (fun i => U (linkAt q i))).val-1‖^2 ≤ r^2/512) :
+    |SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) -
+      (1/4:ℝ)*matrixSquare (linearPlaquette (fun i => gaugeFix U (linkAt p i)))| ≤
+      (273/4:ℝ)*r^3 := by
+  rw [← potential_holonomy_gaugeFix U p]
+  apply potential_quadratic_remainder _ hr0 hr1
+  intro i
+  exact norm_gaugeFix_le_of_curvature U hB (linkAt p i) hr0
+    (fun q hq => hsmall q (mem_plaquetteNeighborhood p i hq))
+
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
