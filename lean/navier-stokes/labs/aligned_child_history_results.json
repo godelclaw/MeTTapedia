@@ -1,0 +1,462 @@
+{
+  "all_prefix_payment_and_consumer": {
+    "actual_history_bound": "|d(t)|<=E0*t*exp(-2nu*t)<=M=E0/(2nu)",
+    "aligned_initial_price": "chi0[4E0^2/nu^2+E0^3/(8nu^4)]",
+    "aligned_reserve": "Rq=8chi0*M*E(t)/nu+8chi0*M*E0^2*I2(t)>=0",
+    "compatible_seam": "d(t2)=exp[-2nu(t2-t1)]d(t1)+integral_t1^t2 exp[-2nu(t2-s)]a(s)c(s)ds; keep original clock, parents and spent stock",
+    "complete_geometric_bound": "|g(w)-g(r)|<=4|d|Yr, Yr=||grad r||_2^2",
+    "complete_payment": "Rqprime+2chi|g(w)-g(r)|<=0 on every available smooth prefix",
+    "consumer": "(J+Rq+RD)(t)+(nu/4)integral chi*Dw<=(J+Rq+RD)(0)+Kr",
+    "dissipation_reserve": "RD=5nu*chi0*E0^2*I2(t)>=0, RDprime+5nu*chi*Dq<=0",
+    "dissipation_transfer": "Dr<=5Dw/4+5Dq, Dq=d^2",
+    "full_initial_price": "chi0[169E0^2/(32nu^2)+E0^3/(8nu^4)]",
+    "order_one_bound": "||grad u(t)||_2^2<=E0+full_initial_price+Kr",
+    "residual_contract": "OPEN: 2integral chi*g(r)<=nu*integral chi*Dr+Kr(u0,nu,H), before EVERY same-datum prefix",
+    "residual_energy_bound": "Yr<=2Ztotal+d^2, Ztotal=||grad u||_2^2",
+    "scope": "Analytic all-prefix physical payment for this aligned interaction; scalar checker is not a PDE or Brownian formalization",
+    "stochastic_role": "q(t,x)=integral_0^t a(s)c(s) E[phi(x+sqrt(2nu)W_(t-s))]ds; linear identified child only, not the full NS reconstruction",
+    "tail": "I2=exp(-4nu*t)[t^2/(4nu)+t/(8nu^2)+1/(32nu^3)]"
+  },
+  "certification": "Exact full Fourier/scalar identities and justified interpolation; physical inequalities, local intervals and stochastic interpretation analytic; no new Lean declarations",
+  "complete_actual_family_onset": {
+    "actual_local_sign": "Strictly negative on some actual short interval for every fixed ABC!=0 and nu>0",
+    "actual_short_time": "g(r(t))=-A^4*B^2*C^4*t^7/27648+O_(A,B,C,nu)(t^8)",
+    "complete_parameter_powers": [
+      [
+        2,
+        2,
+        2,
+        4
+      ],
+      [
+        2,
+        2,
+        4,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        0
+      ],
+      [
+        2,
+        4,
+        2,
+        2
+      ],
+      [
+        2,
+        4,
+        4,
+        0
+      ],
+      [
+        2,
+        6,
+        2,
+        0
+      ],
+      [
+        4,
+        2,
+        2,
+        2
+      ],
+      [
+        4,
+        2,
+        4,
+        0
+      ],
+      [
+        4,
+        4,
+        2,
+        0
+      ],
+      [
+        6,
+        2,
+        2,
+        0
+      ]
+    ],
+    "family_derivative_coefficients": {
+      "6": [],
+      "7": [
+        [
+          4,
+          2,
+          4,
+          0,
+          "-35/192"
+        ]
+      ]
+    },
+    "fixtures": [
+      {
+        "actual_child_derivatives": [
+          "0",
+          "1",
+          "-4",
+          "23/2"
+        ],
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/192"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "2",
+          "-8",
+          "23"
+        ],
+        "amplitudes": [
+          1,
+          1,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/12"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "3",
+          "-12",
+          "69/2"
+        ],
+        "amplitudes": [
+          1,
+          1,
+          3
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-945/64"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "1",
+          "-4",
+          "23/2"
+        ],
+        "amplitudes": [
+          1,
+          2,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/48"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "2",
+          "-8",
+          "23"
+        ],
+        "amplitudes": [
+          1,
+          2,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/3"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "1",
+          "-4",
+          "23/2"
+        ],
+        "amplitudes": [
+          1,
+          3,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-105/64"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "2",
+          "-8",
+          "20"
+        ],
+        "amplitudes": [
+          2,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/12"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "4",
+          "-16",
+          "40"
+        ],
+        "amplitudes": [
+          2,
+          1,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-140/3"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "2",
+          "-8",
+          "20"
+        ],
+        "amplitudes": [
+          2,
+          2,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-35/3"
+        ]
+      },
+      {
+        "actual_child_derivatives": [
+          "0",
+          "3",
+          "-12",
+          "45/2"
+        ],
+        "amplitudes": [
+          3,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          12,
+          40
+        ],
+        "complete_velocity_modes": [
+          6,
+          10,
+          22,
+          58
+        ],
+        "nu": "1",
+        "residual_stretching_derivatives_6_7": [
+          "0",
+          "-945/64"
+        ]
+      }
+    ],
+    "full_velocity_jet_order": 3,
+    "independent_viscosity_fixture": {
+      "actual_child_derivatives": [
+        "0",
+        "1",
+        "-8/7",
+        "47/98"
+      ],
+      "amplitudes": [
+        1,
+        1,
+        1
+      ],
+      "complete_pressure_modes": [
+        4,
+        12,
+        40
+      ],
+      "complete_velocity_modes": [
+        6,
+        10,
+        22,
+        58
+      ],
+      "nu": "2/7",
+      "residual_stretching_derivatives_6_7": [
+        "0",
+        "-35/192"
+      ]
+    },
+    "interpolation_determinant": "240734712102912000",
+    "original_generated_sign": "g(w(t))=13223*A^4*B^2*C^4*t^7/2903040+O(t^8)>0 initially",
+    "remaining": "Later residual self-history and arbitrary scales are OPEN; the short-time sign is not a complete payment"
+  },
+  "complete_physical_identities": {
+    "cubic_transfer": "g(w)-g(r)=<-Delta r,DN(q)r>+2<q,N(r)>",
+    "fixtures": [
+      {
+        "aligned_amplitude": "2/3",
+        "cancelled_linear_work": "0",
+        "complete_cubic_difference": "-2875/98304",
+        "complete_residual_rate": "25739084244407125/18746933099102208",
+        "full_pressure": "-12003533884010225/14060199824326656",
+        "inherited_work": "21929452775/21743271936",
+        "kinetic_work": "625/65536",
+        "mixed_gradient_work": "-7625/196608",
+        "nu": "1",
+        "own_geometry": "61379800225/173946175488",
+        "scope": "Complete identity fixture; no family reachability assertion",
+        "signed_mixed_diffusion": "10887625/12582912"
+      },
+      {
+        "aligned_amplitude": "-3/7",
+        "cancelled_linear_work": "0",
+        "complete_cubic_difference": "345/10108",
+        "complete_residual_rate": "115107763000201/196028597983680",
+        "full_pressure": "67520090175353/98014298991840",
+        "inherited_work": "-1377763097/3678179904",
+        "kinetic_work": "-225/20216",
+        "mixed_gradient_work": "915/20216",
+        "nu": "2/7",
+        "own_geometry": "1146514249/1839089952",
+        "scope": "Complete identity fixture; no family reachability assertion",
+        "signed_mixed_diffusion": "-706835/2016546"
+      }
+    ],
+    "material_curl_source": "Rxi=Vxi+Gzeta-u.grad zeta-curl S, zeta=curl(v+q)",
+    "material_gradient_source": "RB=-BV-VB-V^2-u.grad V-grad S, V=grad(v+q)",
+    "residual_equation": "r_t=nu Delta r+N(r)+DN(v+q)r+DN(v)q-F; F=P1N(u)",
+    "retained_parent_equation": "(v+q)_t=nu Delta(v+q)+S, S=F+N(v)"
+  },
+  "source_sha256": "d693279bd65ee9395120ec6792816132d2b3c1fef21f1c6b62b822797b944e8b"
+}

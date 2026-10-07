@@ -60294,3 +60294,224 @@ receipts. PDE inequalities, uniform local remainders and continuation
 are analytic. No Lean declarations or axioms change. The remaining
 target is one finite original-data allowance for the generated parents'
 COMPLETE history at all amplitudes, then across scales and both domains.
+
+## An aligned child has a complete geometric payment and a depleting residual return
+
+`aligned_child_history.py` retains the actual first-source history in the
+same full unforced family as (GPP1), at every finite amplitude and positive
+viscosity. A nonnegative original-data reserve pays its COMPLETE interaction
+with the remaining descendants on every available smooth prefix. After that
+transfer, the residual's first self-stretching return is strictly depleting.
+Its later history remains open. These are analytic results with exact
+checks, not new Lean PDE theorems or an arbitrary-data payment.
+
+### The aligned history keeps its physical source and inherited state
+
+Continue to use the complete physical unit band v=P1u, w=Q1u,
+E0=(A^2+B^2+C^2)/2 and the actual weight chi from (GPP4). Set
+
+```text
+phi=sin(x)cos(y)e_z,
+d'+2nu d=a(t)c(t), d(0)=0,
+q=d phi, r=u-v-q=w-q.                               (ACH1)
+```
+
+a,c are the PHYSICAL evolving parent amplitudes. Thus
+
+```text
+d(t)=integral_0^t exp[-2nu(t-s)]a(s)c(s)ds,
+|d(t)|<=E0 t exp(-2nu t)<=M=E0/(2nu).                 (ACH2)
+```
+
+The first bound uses actual kinetic decay and |ac|<=E(t), not a heat
+substitution for the parents. The second uses x exp(-x)<=1 for x>=0.
+Here N(q)=0, -Delta q=2q, ||q||2^2=d^2/4,
+||grad q||2^2=d^2/2 and ||Delta q||2^2=d^2.
+q is the identified linear response to the actual source N(v). It is
+not the whole generated fluid, nor the exact projection of w onto phi.
+Every further interaction, including any additional phi component,
+remains in r.
+
+The heat semigroup identifies this linear response stochastically:
+
+    q(t,x)=integral_0^t a(s)c(s) E[phi(x+sqrt(2nu)W_(t-s))]ds.
+
+Each Fourier mode of phi has square frequency two, so the Brownian
+characteristic function gives exactly exp[-2nu(t-s)]. This is a
+linear stochastic identification, not a new identification of the whole
+fluid with an unrestricted Schrödinger bridge. The expectation samples
+diffusion; it does not apply a control force to the fluid.
+
+For F=P1N(u), S=F+N(v), the COMPLETE equations are
+
+```text
+(v+q)_t=nu Delta(v+q)+S,
+r_t=nu Delta r+N(r)+DN(v+q)r+DN(v)q-F,
+DN(h)k=B(h,k)+B(k,h).                               (ACH3)
+```
+
+The cancellation N(q)=0 and N(v+q)-N(v)=DN(v)q is exact. S is inherited
+from actual u, not an independently chosen forcing. r remains solenoidal,
+has frequencies |k|^2>=2, and is not an independent unforced NS solution.
+For B=grad r, V=grad(v+q), G=grad u, xi=curl r, zeta=curl(v+q), the material
+sources become
+
+```text
+R_B=-BV-VB-V^2-u.grad V-grad S,
+R_xi=Vxi+Gzeta-u.grad zeta-curl S.                    (ACH3a)
+```
+
+The full material equations and stretching-rate formula (GPP6)--(GPP7)
+then hold with these symbols and the FULL pressure Hessian Hess p(u).
+All inherited terms and all three signed mixed diffusion contractions
+remain. Two nontrivial complete Fourier fixtures verify direct
+differentiation. They are identity fixtures, not reachability claims.
+
+### Geometry cancels the entire term linear in the residual
+
+Write Cq=g(w)-g(r). Complete cubic polarization gives
+
+```text
+Cq=<-Delta r,DN(q)r>+2<q,N(r)>,
+<q,DN(q)r>=-<r,N(q)>=0.                             (ACH4)
+```
+
+The second equality is the kinetic cancellation polarized about q;
+-Delta q=2q then cancels the entire q^2*r term. There is no discarded
+pressure leg: global solenoidal pairings remove gradients, while the
+full pressure remains in (ACH3a). The two retained terms need not have
+the same sign, and their sum need not be negative.
+
+For this explicit shear, ||grad phi||op,infinity<=1 and
+||grad^2 phi||F,infinity<=sqrt(2). Indeed, with X=sin^2x,Y=sin^2y,
+the squared gradient norm is (1-X)(1-Y)+XY<=1. The Hessian square is
+2[X(1-Y)+Y(1-X)]<=2. Integration by parts in the mixed term leaves two
+strain contractions and one Hessian contraction. For Yr=||grad r||2^2,
+the high-band gap gives ||r||2<=sqrt(Yr/2), hence
+
+```text
+|<-Delta r,DN(q)r>|<=2|d|Yr+sqrt(2)|d|||r||2 sqrt(Yr)
+                    <=3|d|Yr,
+|2<q,N(r)>|<=2|d|||r||2^2<=|d|Yr,
+|Cq|<=4|d|Yr.                                       (ACH5)
+```
+
+This bounds the COMPLETE interaction, not a coefficient or a truncated
+set of outputs. With Z=||grad u||2^2, orthogonality of v and w and
+the Hilbert-space square inequality give Yr<=2||grad w||2^2+d^2<=2Z+d^2.
+
+### Actual kinetic dissipation pays every aligned interaction
+
+Define the explicit nonnegative squared-history tail
+
+```text
+I2(t)=integral_t^infinity s^2 exp(-4nu s)ds
+     =exp(-4nu t)[t^2/(4nu)+t/(8nu^2)+1/(32nu^3)],
+Rq(t)=8chi0 M E(t)/nu+8chi0 M E0^2 I2(t)>=0,
+E(t)=||u(t)||2^2.                                   (ACH6)
+```
+
+E(t) is the actual kinetic energy, with E'=-2nu Z. Therefore
+
+```text
+Rq'=-16chi0 M Z-8chi0 M E0^2 t^2 exp(-4nu t),
+2chi|Cq|<=8chi0 M(2Z+d^2),
+Rq'+2chi|Cq|<=0,
+Rq(0)=chi0[4E0^2/nu^2+E0^3/(8nu^4)].                 (ACH7)
+```
+
+The price is finite BEFORE any available same-datum prefix is considered.
+Actual dissipation pays the observed residual gradient; the explicit tail
+pays the extra q contribution. This consumes one original stock through
+all subsequent changes of a,c and all descendants r. No unknown future
+supremum or newly replenished initial allowance occurs.
+
+### The residual contract retains enough viscosity for continuation
+
+Let Dw=||Delta w||2^2, Dr=||Delta r||2^2 and Dq=d^2. The exact square
+`||Delta w/2+2Delta q||2^2>=0` gives
+
+```text
+Dr<=5Dw/4+5Dq,
+RD(t)=5nu chi0 E0^2 I2(t)>=0,
+RD'+5nu chi Dq<=0.                                  (ACH8)
+```
+
+Combine (ACH7)--(ACH8) with the established J in (GPP4), dropping only
+its favorable slack. If one finite original-data Kr satisfies
+
+```text
+2 integral_0^t chi g(r)<=nu integral_0^t chi Dr+Kr     (ACH9, OPEN)
+```
+
+for EVERY available same-datum prefix through a prescribed horizon H,
+then
+
+```text
+(J+Rq+RD)(t)+(nu/4)integral_0^t chi Dw
+    <=(J+Rq+RD)(0)+Kr,
+||grad u(t)||2^2
+    <=E0+chi0[169E0^2/(32nu^2)+E0^3/(8nu^4)]+Kr.      (ACH10)
+```
+
+The remaining nu/4 is strictly positive. J>=||grad w||2^2 and the unit
+band costs at most E0, giving the full order-one bound. After normalization
+conversion it feeds `FourierTameContinuation.exists_tameSolutionOn_of_orderOne`.
+This physical consumer remains analytic. (ACH9) is not proved for all
+amplitudes, and the prices above concern this FIXED interface; they are
+not estimates uniform over arbitrary concentration and scale growth.
+
+### The first actual residual return is depleting across the family
+
+The complete full-NS time recurrence now gives
+
+```text
+r(0)=r_t(0)=0,
+g(r(t))=-A^4 B^2 C^4 t^7/27648+O_(A,B,C,nu)(t^8).     (ACH11)
+```
+
+Thus every fixed finite ABC!=0 and nu>0 has some actual short interval
+with negative residual self-stretching. The generated w had a positive
+coefficient in (GPP9). Its amplifying interaction with q is now paid by
+(ACH7), rather than assumed to have a favorable sign. This reveals a
+depleting first residual return without excluding the original burst.
+Neither the residual nor its changing parents may be restarted afterward.
+An initial favorable sign is not the arbitrary-horizon estimate (ACH9).
+
+The parameter space is justified completely. Each nth residual derivative
+is homogeneous of degree n+1 in A,B,C,nu: the scalar recurrence is
+`d_(n+1)=sum_j binom(n,j)a_j c_(n-j)-2nu d_n`, with a_j,c_j extracted
+from the ACTUAL NS jets. Independent pi translations reverse A,B,C
+without changing the integral. If A or C vanishes, the flow is pure heat
+and q=r=0. If B vanishes, the triangular evolution and q are vertical
+in the generated band, hence g(r)=0. All amplitude powers are therefore
+even and the cubic coefficients are divisible by A^2B^2C^2.
+
+Since r starts at order two, coefficients below order six vanish.
+The sixth and seventh derivatives, with the sixth multiplied by nu,
+lie in the same complete ten-dimensional degree-ten space as (GPP9).
+Ten exact triples have determinant240734712102912000. Inversion gives
+zero sixth derivative and only `(4,2,4,0):-35/192` at the seventh.
+An independent nu=2/7 jet and literal-vorticity/gradient contractions
+agree. Full velocity derivatives through order THREE suffice: three
+residual legs start at order two, so no derivative above three can enter
+through order seven. A local order-three Taylor polynomial with O(t^4)
+H2 remainder gives the cubic O(t^8) remainder. This actual-flow
+interpretation is analytic, not a Lean consequence of interpolation.
+
+At a compatible seam the exact formula is
+
+    d(t2)=exp[-2nu(t2-t1)]d(t1)
+           +integral_t1^t2 exp[-2nu(t2-s)]a(s)c(s)ds.
+
+The inherited d(t1), physical parents, original clock, chi and spent
+reserves must all persist. Resetting d to zero changes the reconstruction.
+
+Run `python3 -O labs/aligned_child_history.py`. The archive
+`aligned_child_history_results.json` retains complete cubic, residual and
+material identities, scalar payment and continuation checks, ten exact
+family evaluations and independent viscosity reconstruction. The identity
+fixtures include the next complete return and nonzero work of both signs.
+No Lean declarations or axioms change.
+The next physical estimate is (ACH9), retaining later pressure, mixed
+diffusion and newly generated parents at all amplitudes and then scales.

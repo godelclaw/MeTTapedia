@@ -48,6 +48,16 @@ desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
 
+The [aligned-child payment](labs/README.md#an-aligned-child-has-a-complete-geometric-payment-and-a-depleting-residual-return)
+retains the actual first-source history and pays its entire interaction
+with remaining descendants from original kinetic dissipation at every
+finite amplitude in the coupled family. The residual's first nonzero
+self-stretching return is depleting. A separate dissipation transfer
+preserves strict viscosity slack for the continuation consumer. Later
+residual histories, changing scales and arbitrary-data payment remain
+open. These are analytic estimates with exact checks, not new Lean PDE
+theorems; the aligned linear response is not the whole generated fluid.
+
 The [actual generated-parent estimate](labs/README.md#actual-generated-parents-have-paid-inputs-and-positive-self-stretching)
 pays all original-parent inputs to the generated gradient energy at every
 finite amplitude in the coupled family. It also pays the original-parent

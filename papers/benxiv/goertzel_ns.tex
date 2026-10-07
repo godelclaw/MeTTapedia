@@ -82,6 +82,10 @@ a finite analytic payment at every amplitude. Its generated modes have
 positive self-stretching, and a finite smooth burst can exceed any fixed
 viscous fraction. This requires a nonzero history allowance; it does not
 refute a finite full-datum reserve.
+Retaining the actual aligned first-source history now gives a complete
+original-data payment for its interaction with the remaining descendants,
+at every amplitude. The residual's first return is depleting; its later
+history and the estimate across scales remain open.
 Distinction observers connect a uniform margin below saturation to
 continuation, and expose directional information lost by coarse summaries.
 The arbitrary-data finite-horizon history estimate remains open. Earlier
@@ -675,6 +679,137 @@ allowance can still pay such a finite burst. This does not construct
 infinite renewal, refute global regularity, or exclude a datum-selected
 cutoff. The next estimate must control the entire subsequent history.
 
+\subsection{An aligned history pays its interactions and exposes a depleting return}
+\label{sec:current-aligned-child}
+
+The first-source geometry permits a complete signed cost transfer.
+Keep the physical $v,w$ and weight $\vartheta$ of the preceding subsection,
+and define
+\[
+ \varphi=\sin x\cos y\,e_z,\qquad
+ d'+2\nu d=a(t)c(t),\quad d(0)=0,\qquad
+ q=d\varphi,\quad r=u-v-q=w-q.
+\]
+The source uses the actual evolving parent amplitudes. Kinetic decay gives
+$|ac|\le E(t)\le E_0e^{-2\nu t}$ and consequently
+\[
+ d(t)=\int_0^t e^{-2\nu(t-s)}a(s)c(s)\,ds,\qquad
+ |d(t)|\le E_0te^{-2\nu t}\le M:=\frac{E_0}{2\nu}.
+\]
+The field $q$ is the identified linear response to $N(v)$, with $N(q)=0$
+and $-\Delta q=2q$. It is not the whole generated flow or an exact
+projection of $w$ onto $\varphi$. All additional interactions remain in $r$.
+Its stochastic representation is precisely
+\[
+ q(t,x)=\int_0^t a(s)c(s)
+       \mathbb E[\varphi(x+\sqrt{2\nu}\,W_{t-s})]\,ds.
+\]
+The Fourier modes have square frequency two, giving the exact heat factor
+$e^{-2\nu(t-s)}$. This linear identification does not identify the whole
+fluid with an unrestricted auxiliary bridge or introduce an external force.
+
+For $S=F+N(v)$, the full equations are
+\[
+ \partial_t(v+q)=\nu\Delta(v+q)+S,\qquad
+ \partial_t r=\nu\Delta r+N(r)+DN(v+q)r+DN(v)q-F.
+\]
+Here $DN(h)k=\mathcal B(h,k)+\mathcal B(k,h)$, and $F$ and $S$ are
+inherited from actual $u$. The residual is not an independent unforced
+NS solution. Its full material rate has the preceding formula with
+$B=\nabla r$, $V=\nabla(v+q)$, $\xi=\nabla\times r$,
+$\zeta=\nabla\times(v+q)$, and inherited sources
+\[
+ R_B=-BV-VB-V^2-u\cdot\nabla V-\nabla S,\qquad
+ R_\xi=V\xi+(\nabla u)\zeta-u\cdot\nabla\zeta-\nabla\times S.
+\]
+Canonical pressure and all signed mixed diffusion contractions persist.
+
+Kinetic polarization cancels the complete term linear in $r$:
+\[
+ C_q:=g(w)-g(r)
+   =\langle-\Delta r,DN(q)r\rangle+2\langle q,N(r)\rangle,
+ \qquad \langle q,DN(q)r\rangle=-\langle r,N(q)\rangle=0.
+\]
+The explicit geometry gives $\|\nabla\varphi\|_\infty\le1$ and
+$\|\nabla^2\varphi\|_\infty\le\sqrt2$. Integrating mixed transport
+by parts and using the high-band gap yields
+\[
+ |C_q|\le4|d|Y_r,\qquad
+ Y_r=\|\nabla r\|_2^2\le2Z+d^2,\qquad Z=\|\nabla u\|_2^2.
+\]
+This bounds the entire interaction, allowing either sign. Define
+\[
+ I_2(t)=e^{-4\nu t}\left(\frac{t^2}{4\nu}
+                  +\frac{t}{8\nu^2}+\frac1{32\nu^3}\right),\qquad
+ R_q(t)=\frac{8\vartheta_0M}{\nu}E(t)
+                  +8\vartheta_0ME_0^2I_2(t)\ge0.
+\]
+Actual $E'=-2\nu Z$, $I_2'=-t^2e^{-4\nu t}$ and
+$\vartheta\le\vartheta_0$ give the complete payment
+\begin{equation}\label{eq:current-aligned-payment}
+ R_q'+2\vartheta|C_q|\le0,\qquad
+ R_q(0)=\vartheta_0\left(\frac{4E_0^2}{\nu^2}
+                              +\frac{E_0^3}{8\nu^4}\right).
+\end{equation}
+The finite original stock pays every aligned interaction on every available
+smooth prefix, including all changes of its parents and descendants.
+
+The dissipation transfer retains strict viscosity slack. Set
+$D_r=\|\Delta r\|_2^2$, $D_q=d^2$ and
+$R_D=5\nu\vartheta_0E_0^2I_2\ge0$. The Hilbert-space square inequality gives
+\[
+ D_r\le\tfrac54D+5D_q,\qquad R_D'+5\nu\vartheta D_q\le0.
+\]
+The next sufficient contract is
+\begin{equation}\label{eq:current-residual-payment}
+ 2\int_0^t\vartheta g(r)\,ds
+       \le\nu\int_0^t\vartheta D_r\,ds+K_r(u_0,\nu,H),
+ \qquad t\le T\le H,
+\end{equation}
+with one finite original-data price before every same-datum prefix.
+Combining it with \eqref{eq:current-created-defect} and
+\eqref{eq:current-aligned-payment} gives
+\[
+ (J+R_q+R_D)(t)+\frac\nu4\int_0^t\vartheta D\,ds
+        \le(J+R_q+R_D)(0)+K_r,
+\]
+and hence the full continuation bound
+\[
+ \|\nabla u(t)\|_2^2
+ \le E_0+\vartheta_0\left(\frac{169E_0^2}{32\nu^2}
+                             +\frac{E_0^3}{8\nu^4}\right)+K_r.
+\]
+Equation~\eqref{eq:current-residual-payment} remains open. The transfer and
+its consumer are analytic, with exact scalar checks; they are not added
+Lean PDE theorems. Their fixed-interface price is not uniform over arbitrary
+concentration or changing scales.
+
+The geometry also changes the first residual sign. Complete actual NS jets
+give, for every fixed finite $ABC\ne0$ and $\nu>0$,
+\[
+ g(r(t))=-\frac{A^4B^2C^4}{27648}t^7
+                      +O_{A,B,C,\nu}(t^8)<0
+\]
+on some sufficiently short positive interval. The positive first return in
+$g(w)$ is retained and paid by the aligned interaction reserve, while the
+first residual return depletes. This is not an all-time residual sign.
+Translations, homogeneity and the invariant zero-parent classes justify
+the full degree-ten parameter space. Ten exact evaluations give only
+the seventh-derivative coefficient $-35/192$ at powers $(4,2,4,0)$;
+all earlier coefficients vanish. Independent viscosity and literal-vorticity
+checks agree. Because $r(0)=r_t(0)=0$, full velocity jets through order
+three suffice, and the local $O(t^4)$ remainder gives the cubic $O(t^8)$
+remainder. The local PDE interpretation is analytic.
+
+Composition keeps the actual inherited state:
+\[
+ d(t_2)=e^{-2\nu(t_2-t_1)}d(t_1)
+              +\int_{t_1}^{t_2}e^{-2\nu(t_2-s)}a(s)c(s)\,ds.
+\]
+The original clock, parent histories and spent reserves persist at each
+seam. Resetting the child changes reconstruction. The next task is the
+complete residual payment, with later pressure and renewed geometry retained.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -749,9 +884,10 @@ The calculations give positive mechanisms and precise restrictions:
        realization has been established.
 \end{itemize}
 
-The next physical estimate concerns the complete defects in
-\eqref{eq:current-defect} and \eqref{eq:current-created-defect}, with
-\eqref{eq:current-created-payment} giving a direct generated-parent consumer.
+The next physical estimate concerns the complete residual contract
+\eqref{eq:current-residual-payment}, after the aligned interaction payment.
+The complete defects in \eqref{eq:current-defect} and
+\eqref{eq:current-created-defect} retain alternative consumers.
 It must retain directional parent information, pressure and joint memory,
 derive their evolution along actual solutions, and compare their signed cost
 with the full diffusion. A successful estimate must survive concentration,
@@ -765,6 +901,10 @@ Successful enclosures of individual data do not establish that uniform law.
 The original-parent inputs and their motion now have analytic payments
 at all amplitudes. Positive generated self-stretching and the fixed-fraction
 obstruction require a finite allowance; they do not rule out that allowance.
+The aligned first-source interaction also has a complete original-data
+payment. Its first residual return depletes, but later residual histories
+are unpaid. This is a geometric correction with a continuation consumer,
+not the arbitrary-data estimate.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -803,6 +943,9 @@ Original inputs to generated gradient energy
 Positive generated self-stretching
  & Complete exact jets and analytic local amplitude comparison
  & Full-datum allowance remains open; no blowup construction \\
+Aligned-child interaction and residual return
+ & Analytic all-prefix payment and complete exact depleting onset
+ & Later residual payment and estimate across scales \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -828,7 +971,8 @@ The current source entry points are:
        CCR1--CCR10, distinction application DCH1--DCH10, pressure reserve
        PHB1--PHB5, complete defect CHD1--CHD3 and surviving-parent
        identification and complete history CPT1--CPT9, and generated-parent
-       inputs, full rate and actual burst GPP1--GPP12.
+       inputs, full rate and actual burst GPP1--GPP12, and aligned-child
+       payment and residual consumer ACH1--ACH11.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -848,6 +992,10 @@ The current source entry points are:
        complete projected and material equations, paid original inputs and
        motion, exact family onset, and actual local amplitude/weight comparison.
        The PDE estimates and continuation consumer remain analytic.
+ \item \path{aligned_child_history.py} and its result archive:
+       complete cubic cost transfer, residual material equations, original-data
+       payment, continuation consumer and depleting actual family onset.
+       Physical inequalities and stochastic identification remain analytic.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.
