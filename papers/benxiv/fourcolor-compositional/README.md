@@ -49,11 +49,24 @@ laws and their scope are recorded in the
   [receipt](../../../tools/fourcolor/near-linear/variable-cap-repair-measurements.json)
   records the fourteen-root audit, finite colour-and-partner checks and
   replay cost. No matching or full-colouring table is added.
-- Nine of the fifteen displayed inputs are now repaired. Six residual
-  inputs, the smaller replacement's colouring contract, an ambient strict
-  reduction, geometric supply and termination for the complete intended
-  class remain open. This local advance removes no coverage entry or
-  classical certificate dependency.
+- A further [shared selector](../../../lean/fourcolor-classical/MettapediaFourColor/StripAlternatingEntry.lean)
+  repairs all three alternating R0 inputs. It selects one or two whole
+  components from up to four jointly retained anchor partners. Two
+  continuation forms reuse that argument and reconstruct through exact
+  source ear relations. [Materialized relation evaluation](../../../lean/fourcolor-classical/MettapediaFourColor/StripSourceDecision.lean)
+  retains the same shared witnesses for arbitrary boundary colours.
+- The [actual-map consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripAlternatingReconstruction.lean)
+  reconstructs the entire graph and proves that its retained exterior is
+  strictly smaller, under explicit occurrence, complete-star and admitted
+  initial-colouring hypotheses. Its [receipt](../../../tools/fourcolor/near-linear/alternating-cap-measurements.json)
+  records the eighteen-root audit and 141.160-second replay. The five new
+  modules contain 24,398 bytes; no strategy, matching or colouring table
+  is added.
+- Twelve of the fifteen displayed inputs are now repaired. The three R3
+  inputs, automatic supply of an admitted smaller-map colouring, preservation
+  of the intended embedded-map class, independent geometric supply and
+  global termination remain open. This local advance removes no coverage
+  entry or classical certificate dependency.
 
 ## Detailed development
 

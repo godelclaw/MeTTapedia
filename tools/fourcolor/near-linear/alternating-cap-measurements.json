@@ -1,0 +1,159 @@
+{
+  "updated": "2026-10-07T16:40:10.751231+00:00",
+  "classification": "KERNEL_CHECKED_SHARED_ENTRY_AND_CONDITIONAL_AMBIENT_RECONSTRUCTION",
+  "source": {
+    "configuration": "D0099.conf",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "vertices": 19,
+    "ordered_boundary_vertices": 11,
+    "core_vertices": 8,
+    "attribution": "Yuta Inoue catalogue (MIT); source and Kempe semantics reuse Gonthier and Chris Emery."
+  },
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "checked_targets": [
+    "kernelAlternatingEntry",
+    "kernelAlternatingWitnesses"
+  ],
+  "modules": [
+    {
+      "module": "MettapediaFourColor.StripSourceDecision",
+      "source_sha256": "77890835b7185359ae2744a0f40dc5267b5824579fd00ce15e487eafdb9ccd6c",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.365,
+      "olean_bytes": 272640,
+      "olean_sha256": "7957944a75e7873b8246a2eff0b600fd33ee7d807154ae2dbe878f8b34db041d",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripSourceDecision.lean",
+      "source_bytes": 4157
+    },
+    {
+      "module": "MettapediaFourColor.StripAlternatingGate",
+      "source_sha256": "c18448d45de6168c32eb79f4f9f62da2bcee15ce2962bbd26a4075dd4654f581",
+      "exit_code": 0,
+      "frontend_wall_seconds": 40.709,
+      "olean_bytes": 278360,
+      "olean_sha256": "e52070b5b9da1e74d868724e6cd74c1b11d7b592472b23c4f2a2af3197cf3705",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripAlternatingGate.lean",
+      "source_bytes": 4656
+    },
+    {
+      "module": "MettapediaFourColor.StripAlternatingEntry",
+      "source_sha256": "f77394238b0384bf7196e1aa1ea0dd0a835b39dbc9e0f45cdd2e828bb01fc9be",
+      "exit_code": 0,
+      "frontend_wall_seconds": 88.068,
+      "olean_bytes": 388248,
+      "olean_sha256": "beef4390f93273afc996d91116c30ab2f9061504d39ae4ed69f4db3c089abb28",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripAlternatingEntry.lean",
+      "source_bytes": 6794
+    },
+    {
+      "module": "MettapediaFourColor.StripAlternatingReconstruction",
+      "source_sha256": "248d72571cfdb2665e5fd56291bb3495b7ee86fe6285d25d83ea92d35772eb12",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.259,
+      "olean_bytes": 138320,
+      "olean_sha256": "95e21d616b45fedd3774b92e5f05e712a721cb6cb3faaf6e4df9ca8d92c24ddf",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripAlternatingReconstruction.lean",
+      "source_bytes": 4922
+    },
+    {
+      "module": "MettapediaFourColor.StripAlternatingAudit",
+      "source_sha256": "6aecf927e027eab8836ebf889505ce36e691eff7e56a7a0767c11636380c3cd8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.759,
+      "olean_bytes": 2608,
+      "olean_sha256": "684a61a8284efaf50268bc3b3219a5ce99d288c117e30221d7590a3596f42284",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripAlternatingAudit.lean",
+      "source_bytes": 3869
+    }
+  ],
+  "replay_totals": {
+    "frontend_wall_seconds": 141.16,
+    "source_bytes": 24398,
+    "olean_bytes": 1080176,
+    "dependencies_prebuilt": true
+  },
+  "audit": {
+    "roots": 18,
+    "transitive_declarations": 12407,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "FourColor.Bulk",
+      "FourColor.fourColorTheorem",
+      "FourColor.CompositionalComplete",
+      "FourColor.WheelRepairData",
+      "FourColor.ExceptionalRepairData",
+      "FourColor.ResidualSeedRepairData",
+      "FourColor.DiamondProfileData",
+      "FourColor.StripSixJointRepair",
+      "FourColor.StripCrossCapRepair"
+    ]
+  },
+  "checked_laws": [
+    "Materializing each sixteen-entry ear relation preserves the same common-witness source joins, uniformly over boundary colours.",
+    "Two alternating continuation forms use three retained anchors from one original matching. A single component or a pair selected from those anchors reconstructs the complete source.",
+    "The same anchor-selection law repairs all three original R0 inputs, using direct source joins, seven existing symbolic forms or the two alternating continuations.",
+    "Each stage retains the same exterior predicate; a subsequent stage may read a fresh matching after the earlier compatible update.",
+    "Actual source and exterior graph colourings agree at all eleven ports, including repeated boundary labels.",
+    "Under exact occurrence, full interior-star and exterior-embedding hypotheses, the admitted colouring reconstructs the entire ambient graph; the exterior has strictly fewer vertices.",
+    "Actual planar triangulated disk geometry supplies the required exterior closure. The initial boundary contract remains explicit."
+  ],
+  "new_original_input_forms": 3,
+  "previous_displayed_original_inputs_repaired": 9,
+  "displayed_original_inputs_repaired_total": 12,
+  "displayed_original_inputs_remaining": 3,
+  "retained_anchor_bound": 4,
+  "computed_relation_entries_per_join": 16,
+  "computed_source_relation_stages": 6,
+  "new_matching_table_bytes": 0,
+  "new_colouring_witness_table_bytes": 0,
+  "new_strategy_table_bytes": 0,
+  "actual_map_consumer": "FourColor.StripAlternatingReconstruction.whole_repair",
+  "actual_map_contract": "A supplied exact D0099 occurrence with distinct uncaptured interior vertices, complete interior stars, an induced exterior embedding covering the complement, exterior Kempe closure and an initial R0 boundary colouring.",
+  "program_replay": {
+    "script": "tools/fourcolor/near-linear/audit_alternating_cap.py",
+    "receipt": "tools/fourcolor/near-linear/alternating-cap-program-replay.json",
+    "receipt_sha256": "5289664bf0cef4cc68bc821f828e0f293c948787a531f0514b7faeb2e13c8cba",
+    "verifier_sha256": "0dd6c4c8ccc6fbd07a6810e088fadd02f9e5c70ff742fef7c2bea67f1eaa5cd5",
+    "matching_layouts_independently_checked": 182,
+    "source_relation_cross_checks": {
+      "checked": 273,
+      "extended": 77
+    },
+    "scope": "Independent program checks; Lean uses joint partner constraints and interval exclusion, not the enumerated matching layouts."
+  },
+  "accounting": {
+    "coverage_configurations_retained": 633,
+    "original_certificate_dependencies_retained": 629,
+    "published_discharging_rule_labels_retained": 32,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "complete_assembly_checks_removed": 0,
+    "credited_kernel_seconds_saved": 0
+  },
+  "remaining": [
+    "The three displayed R3 inputs need a shared repair or revised decomposition.",
+    "The smaller replacement must supply an admitted colouring, directly or through proved compatible normalization; selected input repairs alone do not establish this.",
+    "Preservation of the intended embedded-map class by the reduction and independent occurrence supply remain open.",
+    "Geometric supply in the named degree-seven coverage branch and global compact coverage remain open.",
+    "Finite source and partner checks remain. This milestone is not a net kernel-cost saving or a new colouring-algorithm runtime bound."
+  ],
+  "regression_checks": {
+    "kernelComplete": "passed",
+    "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  }
+}

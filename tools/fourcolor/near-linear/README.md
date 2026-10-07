@@ -5858,3 +5858,54 @@ no bit or runtime saving. Exact transport applies to the stated fixed
 partitions; arbitrary Kempe selections require their own region and
 compatibility theorem. No catalogue entry, original certificate, strict
 reduction or coverage obligation is removed.
+
+## Shared alternating-cap repairs
+
+The checked [entry law](../../../lean/fourcolor-classical/MettapediaFourColor/StripAlternatingEntry.lean)
+repairs all three R0 inputs. It retains up to four anchor partners from one
+exterior matching and selects a single whole component or a pair jointly.
+Two continuation forms reuse this selector before direct source reconstruction.
+Every later stage retains the same exterior predicate.
+
+```text
+joint original anchor partners
+              |
+    select one or two whole components
+              |
+ direct source join / symbolic repair / alternating gate
+              |
+ compatible source and exterior colouring witnesses
+              |
+ whole ambient colouring + smaller exterior
+       [explicit occurrence and input hypotheses]
+```
+
+[StripSourceDecision](../../../lean/fourcolor-classical/MettapediaFourColor/StripSourceDecision.lean)
+materializes the sixteen Boolean entries of each ear relation. Its uniform
+interpretation theorem preserves the common witnesses in the original joins;
+the relations are recomputed at the updated boundary. This stores no strategy,
+matching layout or complete colouring answer. The
+[actual-map consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripAlternatingReconstruction.lean)
+glues the compatible witnesses through complete source stars and an induced
+exterior embedding. Boundary labels may repeat while the eight interior
+vertices remain distinct and uncaptured.
+
+Replay the independent program check with:
+
+```sh
+python3 tools/fourcolor/near-linear/audit_alternating_cap.py
+```
+
+The [program receipt](alternating-cap-program-replay.json) cross-checks 273
+source relations by symbolic elimination and independent colouring search.
+It enumerates 182 matching layouts as a separate check. Lean uses joint partner
+constraints and interval exclusion. The
+[kernel receipt](alternating-cap-measurements.json) records five modules,
+an eighteen-root audit over 12,407 declarations, 24,398 source bytes and
+141.160 frontend seconds with dependencies built.
+
+Twelve of the fifteen displayed original inputs are now repaired. The three
+R3 inputs, automatic supply of an admitted smaller-map colouring, preservation
+of the intended embedded-map class and independent geometric supply remain
+open. This conditional reconstruction removes no catalogue entry or classical
+certificate dependency and is not credited as a kernel saving.

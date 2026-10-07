@@ -1846,3 +1846,58 @@ target kernelCapWitnesses pkg : Unit := do
         "StripCapRepairAudit"]
       cwd := pkg.dir
       env := env }
+
+/-- Check the shared interpretation of materialized source relations. -/
+target kernelStripSourceDecision pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/strip-source-decision",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripSourceDecision"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay three-anchor choices for the two alternating-cap continuations. -/
+target kernelAlternatingGate pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/alternating-gate",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripSourceDecision",
+        "StripAlternatingGate"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay the shared entry and its already checked gate continuations. -/
+target kernelAlternatingEntry pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/alternating-entry",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripSourceDecision",
+        "StripAlternatingGate", "StripAlternatingEntry"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Check actual reconstruction and dependencies against the checked entry law. -/
+target kernelAlternatingWitnesses pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/alternating-witnesses",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripAlternatingReconstruction",
+        "StripAlternatingAudit"]
+      cwd := pkg.dir
+      env := env }

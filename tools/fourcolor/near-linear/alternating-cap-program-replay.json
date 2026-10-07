@@ -1,0 +1,237 @@
+{
+  "classification": "INDEPENDENT_PROGRAM_REPLAY",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "verifier_sha256": "0dd6c4c8ccc6fbd07a6810e088fadd02f9e5c70ff742fef7c2bea67f1eaa5cd5",
+  "proof_source_sha256": {
+    "StripSourceDecision": "77890835b7185359ae2744a0f40dc5267b5824579fd00ce15e487eafdb9ccd6c",
+    "StripAlternatingGate": "c18448d45de6168c32eb79f4f9f62da2bcee15ce2962bbd26a4075dd4654f581",
+    "StripAlternatingEntry": "f77394238b0384bf7196e1aa1ea0dd0a835b39dbc9e0f45cdd2e828bb01fc9be",
+    "StripAlternatingReconstruction": "248d72571cfdb2665e5fd56291bb3495b7ee86fe6285d25d83ea92d35772eb12"
+  },
+  "gate_selectors": [
+    {
+      "boundary": [
+        0,
+        1,
+        0,
+        1,
+        3,
+        2,
+        3,
+        2,
+        3,
+        2,
+        3
+      ],
+      "word": [
+        1,
+        1,
+        1,
+        2,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "fixed_colour": 3,
+      "anchors": [
+        0,
+        4,
+        6
+      ],
+      "matching_layouts_checked": 42,
+      "distinct_retained_partner_tuples": 32,
+      "matchings_requiring_two_components": 8,
+      "successful_continuations": {
+        "direct": 60
+      }
+    },
+    {
+      "boundary": [
+        0,
+        1,
+        0,
+        1,
+        3,
+        0,
+        2,
+        3,
+        1,
+        0,
+        1
+      ],
+      "word": [
+        1,
+        1,
+        1,
+        2,
+        3,
+        2,
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "fixed_colour": 3,
+      "anchors": [
+        0,
+        2,
+        7
+      ],
+      "matching_layouts_checked": 42,
+      "distinct_retained_partner_tuples": 32,
+      "matchings_requiring_two_components": 7,
+      "successful_continuations": {
+        "direct": 65
+      }
+    }
+  ],
+  "entry_selectors": [
+    {
+      "boundary": [
+        0,
+        1,
+        0,
+        1,
+        2,
+        3,
+        2,
+        3,
+        1,
+        3,
+        1
+      ],
+      "word": [
+        1,
+        1,
+        1,
+        3,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "fixed_colour": 3,
+      "anchors": [
+        0,
+        2,
+        7,
+        9
+      ],
+      "matching_layouts_checked": 42,
+      "distinct_retained_partner_tuples": 42,
+      "matchings_requiring_two_components": 10,
+      "successful_continuations": {
+        "direct": 57,
+        "alternating_gate": 3,
+        "symbolic": 6
+      }
+    },
+    {
+      "boundary": [
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        3,
+        2,
+        1,
+        3,
+        1
+      ],
+      "word": [
+        1,
+        1,
+        1,
+        3,
+        2,
+        3,
+        1,
+        3,
+        2,
+        2,
+        1
+      ],
+      "fixed_colour": 3,
+      "anchors": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "matching_layouts_checked": 14,
+      "distinct_retained_partner_tuples": 9,
+      "matchings_requiring_two_components": 1,
+      "successful_continuations": {
+        "direct": 19,
+        "alternating_gate": 5,
+        "symbolic": 1
+      }
+    },
+    {
+      "boundary": [
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        1
+      ],
+      "word": [
+        1,
+        1,
+        1,
+        3,
+        2,
+        2,
+        1,
+        2,
+        2,
+        2,
+        1
+      ],
+      "fixed_colour": 3,
+      "anchors": [
+        0,
+        2,
+        6,
+        7
+      ],
+      "matching_layouts_checked": 42,
+      "distinct_retained_partner_tuples": 37,
+      "matchings_requiring_two_components": 5,
+      "successful_continuations": {
+        "direct": 63,
+        "symbolic": 6
+      }
+    }
+  ],
+  "source_relation_cross_checks": {
+    "checked": 273,
+    "extended": 77
+  },
+  "new_original_input_forms": 3,
+  "new_matching_or_colouring_table_bytes": 0,
+  "wall_seconds": 0.042168250074610114,
+  "limits": [
+    "Matching enumeration here is an independent check, not a Lean proof.",
+    "Later stages may read a fresh matching in the same exterior.",
+    "The three R3 inputs remain outside this entry law.",
+    "Automatic input supply by a smaller replacement remains unproved.",
+    "No independent occurrence supply or catalogue reduction is established."
+  ]
+}

@@ -1930,3 +1930,32 @@ The complete thirteen-port certification is now supplied by
 `WheelRepairChecked`. `WheelFamilyChecked` connects it to the existing disk
 geometry, actual exterior closure and strict-reduction consumer.
 Coverage and original certificate counts remain 633 /629.
+
+## Alternating-cap entry and actual reconstruction
+
+[StripAlternatingEntry](MettapediaFourColor/StripAlternatingEntry.lean)
+repairs the three R0 inputs by the same joint-anchor selector.
+[StripAlternatingGate](MettapediaFourColor/StripAlternatingGate.lean) supplies
+two shared continuations. The computed sixteen-entry source relations in
+[StripSourceDecision](MettapediaFourColor/StripSourceDecision.lean) have a
+uniform interpretation theorem preserving the common colouring witnesses.
+
+[StripAlternatingReconstruction](MettapediaFourColor/StripAlternatingReconstruction.lean)
+reconstructs the whole ambient graph under exact occurrence, full-star,
+exterior-embedding and admitted initial-colouring hypotheses. It proves that
+the exterior is strictly smaller. Automatic input supply, preservation of
+the intended embedded-map class and independent geometric supply remain open.
+Together with the earlier cap repairs, twelve of the fifteen displayed
+inputs are repaired; three R3 inputs remain.
+
+Replay the entry and its eighteen-root audit with:
+
+```sh
+lake build kernelAlternatingEntry
+lake build kernelAlternatingWitnesses
+```
+
+The [receipt](../../tools/fourcolor/near-linear/alternating-cap-measurements.json)
+records 141.160 frontend seconds with prebuilt dependencies and 24,398 source
+bytes. No matching, strategy or colouring-witness table is added. Coverage
+and original-certificate counts remain 633 and 629.
