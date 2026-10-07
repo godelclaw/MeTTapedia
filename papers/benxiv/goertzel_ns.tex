@@ -85,7 +85,11 @@ refute a finite full-datum reserve.
 Retaining the actual aligned first-source history now gives a complete
 original-data payment for its interaction with the remaining descendants,
 at every amplitude. The residual's first return is depleting; its later
-history and the estimate across scales remain open.
+work can nevertheless become positive. A global analytic small-data
+construction now gives one actual unforced history with early depletion,
+later positive stretching and positive accumulated weighted residual work.
+An explicit initial reserve pays the complete leading renewal. The higher
+nonlinear remainder and the estimate across scales remain open.
 Distinction observers connect a uniform margin below saturation to
 continuation, and expose directional information lost by coarse summaries.
 The arbitrary-data finite-horizon history estimate remains open. Earlier
@@ -810,6 +814,164 @@ The original clock, parent histories and spent reserves persist at each
 seam. Resetting the child changes reconstruction. The next task is the
 complete residual payment, with later pressure and renewed geometry retained.
 
+\subsection{A depleting residual renews stretching and has a finite leading price}
+\label{sec:current-residual-renewal}
+
+The favorable onset does not persist automatically. Follow the same actual
+$v,q,r$ through the complete solution-map recurrence, including the actual
+parent feedback in $d$. At viscosity one and initial datum
+$\lambda(A\cos y+B\cos z,0,C\cos x)$, the full degree-ten work is
+$\lambda^{10}A^4B^2C^4G(t)$, where
+\begin{equation}\label{eq:current-residual-leading}
+\begin{split}
+ G(t)={}&\left(-\frac{t^2}{9216}+\frac{t^3}{4608}\right)e^{-8t}\\
+ &+\left(\frac{25t^2}{73728}-\frac{t^3}{2048}
+              +\frac{19t^4}{36864}-\frac{17t^5}{18432}\right)e^{-10t}\\
+ &+\left(-\frac{13t^2}{36864}+\frac{5t^3}{18432}
+                         -\frac{17t^4}{36864}\right)e^{-12t}
+              +\frac{t^2}{8192}e^{-14t}.
+\end{split}
+\end{equation}
+The residual begins at amplitude degree three. Every ordered permutation
+of degrees $(3,3,4)$ enters the displayed coefficient; full velocity
+derivatives through degree four suffice. These are derivatives of the full
+NS solution map, with pressure and every convolution output retained, not
+an exact finite-mode evolution. Translations and the invariant zero-parent
+classes justify the six-dimensional even degree-ten amplitude space.
+Exact interpolation, an independent parent datum, literal vorticity
+contractions and a positive-viscosity time jet agree.
+
+Although $G^{(7)}(0)=-35/192$, the later value and total are positive:
+\begin{equation}\label{eq:current-residual-later-sign}
+ G(1)>\gamma:=\frac{65}{14797504512}>0,
+ \qquad I:=\int_0^\infty G(t)\,dt
+             =\frac{5805427}{819354009600000}>0.
+\end{equation}
+For the first inequality set $z=e^{-2}$ and write
+$G(1)=e^{-8}(8-41z-40z^2+9z^3)/73728$.
+The Taylor sum for $e^2$ through degree four is seven; the remaining
+positive terms are bounded by $(4/15)/(1-1/3)$, so
+$7<e^2<8$. Thus $1/8<z<1/7$, and the bracket exceeds
+$8-41/7-40/49=65/49$.
+
+The signed interactions also identify the mechanism. Grouping all ordered
+terms by square-frequency bands leaves exactly $(2,3,5)$ and $(3,5,6)$.
+Their seventh derivatives are respectively $35/24$ and $-105/64$;
+their complete integrals are respectively
+$34843/2388787200000$ and $-341429/45519667200000$.
+The early sum depletes. The positive branch includes decay rate eight,
+whereas the negative branch starts at ten, and their accumulated sum is
+positive. A generated return to band two remains in $r$. Its work is not
+removed by resetting the child or replacing its actual parents by heat.
+
+\paragraph{An actual unforced history, with a uniform remainder.}
+For $A=B=C=1$, use the mean-zero solenoidal weighted Wiener space
+\[
+ \|f\|_{\mathcal W_4}=\sum_k(1+|k|)^4|\widehat f(k)|,
+ \qquad \|u\|_{\mathcal X}
+             =\sup_{t\ge0}e^{t/4}\|u(t)\|_{\mathcal W_4}.
+\]
+The unit datum has norm $48$. Submultiplicativity of the spatial weight,
+the norm-one Leray projection and the heat multiplier bound
+$|k|e^{-\tau|k|^2}\le\tau^{-1/2}e^{-\tau/2}$ give
+\[
+ \|B(u,v)\|_{\mathcal X}\le2\sqrt\pi\|u\|_{\mathcal X}
+                                  \|v\|_{\mathcal X}
+                            <4\|u\|_{\mathcal X}\|v\|_{\mathcal X},
+ \quad B(u,v)=-\int_0^te^{(t-s)\Delta}
+                         \mathbb P\operatorname{div}(u\otimes v)(s)\,ds.
+\]
+Consequently the full mild map is a contraction on
+$\|u\|_{\mathcal X}\le M=1/16$ for complex
+$|\lambda|\le\rho=1/1536$: its Lipschitz constant is at most $1/2$,
+and $48\rho+4M^2=3/64<M$. Uniform Picard convergence yields an analytic
+solution map and this global bound. Real data give actual unforced NS
+solutions; smooth initial data and parabolic regularization give smoothness.
+No unknown future norm is assumed.
+
+The actual parent amplitudes obey
+$|a|,|c|\le\|u\|_{\mathcal W_4}/16$. Their scalar child response yields
+$\|q\|_{\mathcal X}\le2M^2/3$, and hence
+$\|r\|_{\mathcal X}\le M_r=25/384$.
+Extend the cubic Fourier contraction complex analytically, without
+conjugating its arguments. Its modulus is at most
+$\|r\|_{\mathcal W_4}^3$. Translation by $(\pi,\pi,\pi)$ takes
+the $\lambda$ datum into the $-\lambda$ datum and carries the entire child
+history along, so the integrated cubic is even in $\lambda$.
+Its ninth and eleventh coefficients vanish. Cauchy bounds therefore give,
+for $|\lambda|\le\rho/2$,
+\begin{equation}\label{eq:current-residual-global-remainder}
+\begin{split}
+ |g(r_\lambda(t))-\lambda^{10}G(t)|
+       &\le2M_r^3e^{-3t/4}(|\lambda|/\rho)^{12},\\
+ \left|\int_0^\infty g(r_\lambda(t))\,dt-\lambda^{10}I\right|
+       &\le\tfrac83M_r^3(|\lambda|/\rho)^{12}.
+\end{split}
+\end{equation}
+This controls the entire time interval, not just a local Taylor remainder.
+
+Let $H_G$ be the nonnegative exponential polynomial obtained by taking the
+absolute values of all coefficients of $G$, and
+$I_{\mathrm{abs}}=\int_0^\infty H_G$. An explicit sufficient condition is
+\[
+ 0<\lambda^2\le\min\left\{
+ \frac{\rho^2}{4},\frac{\gamma\rho^{12}}{8M_r^3},
+ \frac{3I\rho^{12}}{32M_r^3},
+ \left(\frac{I}{64(I_{\mathrm{abs}}+I/4)}\right)^2,
+ \frac1{256}\right\}.
+\]
+It gives $g(r_\lambda(1))>0$ and a positive complete ordinary integral.
+It also preserves the actual weight
+$\vartheta_\lambda=e^{4\sqrt3|\lambda|e^{-t}}$:
+$0\le\vartheta_\lambda-1\le16|\lambda|$ on the stated range. Thus
+\[
+ \int_0^\infty\vartheta_\lambda(t)g(r_\lambda(t))\,dt
+                     \ge\tfrac12\lambda^{10}I>0.
+\]
+Together with the earlier negative onset, this proves reversal and positive
+accumulated work on one actual global unforced history. The amplitude
+condition is conservative and can be extremely small. For any fixed
+$\nu>0$, $u_\nu(t)=\nu u_1(\nu t)$ gives the corresponding example with
+original amplitudes $\nu\lambda$ and later positive work at $t=1/\nu$.
+These are analytic PDE conclusions with exact constants, not new Lean
+theorems. Kinetic energy decreases. Residual dissipation starts at amplitude
+degree six, while this work starts at ten; the example does not refute
+\eqref{eq:current-residual-payment} with $K_r=0$ or construct a singularity.
+
+\paragraph{The leading renewal has a finite original price.}
+At every finite $A,B,C$ and $\nu>0$, define
+\[
+ L(t)=A^4B^2C^4\nu^{-7}G(\nu t),\qquad
+ R_L(t)=2\vartheta_0A^4B^2C^4\nu^{-8}
+                                  \int_{\nu t}^\infty H_G(s)\,ds\ge0.
+\]
+Its deterministic tail is known independently of the future fluid. Since
+$|G|\le H_G$ and $\vartheta\le\vartheta_0$,
+\begin{equation}\label{eq:current-residual-leading-payment}
+ R_L'+2\vartheta|L|\le0,\qquad
+ R_L(0)=\vartheta_0A^4B^2C^4\nu^{-8}
+                              \frac{2103575591}{409677004800000}.
+\end{equation}
+This pays all later sign changes of the complete leading history, without
+assuming that the expansion is accurate at large amplitude. For the actual
+full residual define $\eta_r=g(r)-L$ exactly. A finite original-data price
+before every same-datum prefix satisfying
+\begin{equation}\label{eq:current-residual-higher-payment}
+ 2\int_0^t\vartheta\eta_r\,ds
+       \le\nu\int_0^t\vartheta D_r\,ds+K_\eta(u_0,\nu,H)
+\end{equation}
+would give
+\[
+ \|\nabla u(t)\|_2^2\le E_0+
+ \vartheta_0\left(\frac{169E_0^2}{32\nu^2}
+                           +\frac{E_0^3}{8\nu^4}\right)+R_L(0)+K_\eta.
+\]
+The transfer retains $\nu/4$ of the generated-fluid dissipation and feeds
+the existing periodic continuation consumer. The higher nonlinear estimate
+\eqref{eq:current-residual-higher-payment} remains open at arbitrary amplitude.
+The all-scale summation, general data and whole-space transfer remain open
+as well. A finite leading price is not a convergent price for the hierarchy.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -886,6 +1048,10 @@ The calculations give positive mechanisms and precise restrictions:
 
 The next physical estimate concerns the complete residual contract
 \eqref{eq:current-residual-payment}, after the aligned interaction payment.
+Its first depleting sign can reverse on an actual unforced history. The
+leading renewal is paid in \eqref{eq:current-residual-leading-payment};
+the full higher defect is the open contract
+\eqref{eq:current-residual-higher-payment}.
 The complete defects in \eqref{eq:current-defect} and
 \eqref{eq:current-created-defect} retain alternative consumers.
 It must retain directional parent information, pressure and joint memory,
@@ -903,7 +1069,9 @@ at all amplitudes. Positive generated self-stretching and the fixed-fraction
 obstruction require a finite allowance; they do not rule out that allowance.
 The aligned first-source interaction also has a complete original-data
 payment. Its first residual return depletes, but later residual histories
-are unpaid. This is a geometric correction with a continuation consumer,
+can amplify and have positive accumulated work. Their complete leading
+coefficient has a finite price; the higher nonlinear histories are unpaid.
+This is a geometric correction with a continuation consumer,
 not the arbitrary-data estimate.
 
 \section{Evidence and source map}
@@ -946,6 +1114,9 @@ Positive generated self-stretching
 Aligned-child interaction and residual return
  & Analytic all-prefix payment and complete exact depleting onset
  & Later residual payment and estimate across scales \\
+Later residual renewal and its leading price
+ & Analytic actual global sign reversal and weighted total; exact full coefficient
+ & Higher nonlinear payment and all-scale summation \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -972,7 +1143,8 @@ The current source entry points are:
        PHB1--PHB5, complete defect CHD1--CHD3 and surviving-parent
        identification and complete history CPT1--CPT9, and generated-parent
        inputs, full rate and actual burst GPP1--GPP12, and aligned-child
-       payment and residual consumer ACH1--ACH11.
+       payment and residual consumer ACH1--ACH11, and actual later renewal,
+       global remainder and leading price RLR1--RLR13.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -996,6 +1168,10 @@ The current source entry points are:
        complete cubic cost transfer, residual material equations, original-data
        payment, continuation consumer and depleting actual family onset.
        Physical inequalities and stochastic identification remain analytic.
+ \item \path{residual_later_return.py} and its result archive:
+       complete later coefficient and signed branches, rational sign,
+       global analytic comparison constants, leading price and higher-defect
+       continuation consumer. The full PDE comparison remains analytic.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

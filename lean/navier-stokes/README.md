@@ -22,6 +22,11 @@ arbitrary-data history estimate. A separate reciprocal benchmark now has
 a complete original-data pressure payment and signed stretching allowance.
 The unit-amplitude coupled benchmark also has a complete stretching payment,
 including a persistent reversal of its original vertical parent.
+The aligned residual can also deplete first and amplify later on one actual
+unforced history. A global small-data comparison gives positive ordinary
+and weighted total residual work, and an explicit reserve pays the entire
+leading renewal. The higher nonlinear defect remains open at arbitrary
+amplitude.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -47,6 +52,16 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [later residual renewal](labs/README.md#a-depleting-residual-later-renews-stretching-in-actual-unforced-flows)
+retains the same actual parents and child. Competing interactions with
+different viscous lifetimes reverse the initial depleting sign; a global
+analytic comparison establishes positive later and accumulated weighted
+work in actual small-data unforced flows. An original-data reserve pays
+the complete leading return at every finite amplitude, leaving the exact
+higher nonlinear defect and its continuation contract open. These results
+are analytic with exact checks, not new Lean PDE theorems or a refutation
+of a finite history payment.
 
 The [aligned-child payment](labs/README.md#an-aligned-child-has-a-complete-geometric-payment-and-a-depleting-residual-return)
 retains the actual first-source history and pays its entire interaction

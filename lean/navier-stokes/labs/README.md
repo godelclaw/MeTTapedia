@@ -60515,3 +60515,257 @@ fixtures include the next complete return and nonzero work of both signs.
 No Lean declarations or axioms change.
 The next physical estimate is (ACH9), retaining later pressure, mixed
 diffusion and newly generated parents at all amplitudes and then scales.
+
+## A depleting residual later renews stretching in actual unforced flows
+
+`residual_later_return.py` follows the SAME actual aligned history (ACH1)
+and every residual output. It establishes an analytic actual-flow
+counterexample to permanent residual depletion: sufficiently small members
+of the full unforced three-parent family have negative residual work at
+first, positive work later, and positive total residual work over all time.
+The actual datum-dependent weighted total is positive as well. These flows
+are globally regular. The result does not refute a viscous payment with a
+finite original-data allowance, or even a zero-allowance payment using the
+full residual dissipation. No external force or infinite renewal is used.
+
+The exact checker covers complete solution-map derivatives, their signs
+and scalar reserve constants. The global PDE identification and uniform
+remainder argument below are analytic, not new Lean-certified theorems.
+
+### The complete coefficient retains the actual parents and pressure
+
+At viscosity one, expand the full solution from lambda times (GPP1),
+including its actual unit-band parents and the scalar history d. Since
+the first nonlinear source is exactly the aligned child, r starts at
+amplitude degree three. Its degree-ten cubic work therefore uses every
+ordered permutation of the residual degrees (3,3,4). Full velocity
+coefficients through degree four suffice; every convolution output and
+the Leray pressure are retained. This is a derivative of the FULL solution
+map, not an exact finite-mode NS system.
+
+The complete result is
+
+```text
+g(r_lambda(t)) = lambda^10 A^4 B^2 C^4 G(t) + higher terms,
+
+G(t) = (-t^2/9216+t^3/4608) exp(-8t)
+     + (25t^2/73728-t^3/2048+19t^4/36864-17t^5/18432) exp(-10t)
+     + (-13t^2/36864+5t^3/18432-17t^4/36864) exp(-12t)
+     + t^2 exp(-14t)/8192.                           (RLR1)
+```
+
+Independent pi translations reverse A,B,C without changing the integrated
+work, with q transformed along with its actual source. The three invariant
+zero-parent classes have g(r)=0. Homogeneity then places the whole
+degree-ten coefficient in the SIX-dimensional space of even positive
+powers with total ten. Six evaluations have determinant2687385600; full
+function interpolation retains only A^4 B^2 C^4. An independent (2,1,1)
+datum, literal vorticity contractions and a full nu=2/7 time jet agree.
+All time derivatives below seven vanish, and G^(7)(0)=-35/192, consistent
+with (ACH11). The complete degree-nine contraction also vanishes directly.
+
+At time one, with z=exp(-2),
+
+```text
+G(1)=exp(-8)[8-41z-40z^2+9z^3]/73728,
+1/8<z<1/7,
+8-41z-40z^2+9z^3 >= 8-41/7-40/49 =65/49,
+G(1)>gamma:=65/14797504512>0.                         (RLR2)
+```
+
+The exponential interval needs no floating-point evaluation. The positive
+Taylor sum for exp(2) through degree four is exactly seven. Starting with
+the fifth term, the successive ratio is at most one third, so the total
+is at most 7+(4/15)/(1-1/3)=37/5<8, and strictly greater than seven.
+The complete leading time integral is also exact:
+
+```text
+I:=integral_0^infinity G(t)dt
+  =5805427/819354009600000>0.                         (RLR3)
+```
+
+### Different viscous lifetimes reverse the signed balance
+
+Grouping every ordered interaction by its THREE square-frequency bands
+leaves exactly two nonzero branches:
+
+| Bands | Seventh derivative at zero | Complete time integral |
+| --- | ---: | ---: |
+| (2,3,5) | 35/24 | 34843/2388787200000 |
+| (3,5,6) | -105/64 | -341429/45519667200000 |
+
+Their initial sum is negative; their complete integrated sum is (RLR3).
+The positive branch has a rate-eight contribution, whereas the negative
+branch starts at rate ten. Diffusion changes their relative strength and
+the early depleting balance reverses. A generated return to band two is
+retained in r; it is not removed by redefining the aligned child or
+resetting its history. This identifies a finite physical renewal mechanism,
+not a claim that it can amplify indefinitely.
+
+### A global analytic bound converts the coefficient into an actual history
+
+Here is a quantitative argument on the SAME unit-profile datum, A=B=C=1,
+at nu=1. For complex solenoidal mean-zero Fourier fields use the weighted
+Wiener norm and time norm
+
+```text
+||f||_W4 = sum_k (1+|k|)^4 |f_hat(k)|,
+||u||_X  = sup_(t>=0) exp(t/4)||u(t)||_W4,
+||u0||_W4=48.                                       (RLR4)
+```
+
+The spatial weight is submultiplicative. The Leray projection has norm
+at most one. In divergence form, the heat-bilinear kernel has multiplier
+bounded by t^(-1/2)exp(-t/2) at every nonzero integer frequency: split
+exp(-t|k|^2) into two factors and maximize |k|exp(-t|k|^2/2).
+Thus the FULL mild bilinear map satisfies
+
+```text
+||B(u,v)||_X <= 2sqrt(pi)||u||_X||v||_X <4||u||_X||v||_X,
+B(u,v)(t)=-integral_0^t exp((t-s)Delta) P div(u tensor v)(s)ds.
+                                                               (RLR5)
+```
+
+The bound integrates tau^(-1/2)exp(-tau/4) after the time weight is
+applied; the remaining factor exp(-s/4) is at most one. Mean zero,
+solenoidality and the initial symmetries are preserved by this map.
+On |lambda|<=rho:=1/1536, the map
+u=lambda exp(t Delta)u0+B(u,u) is a contraction in the ball
+||u||_X<=M:=1/16. Its Lipschitz constant is at most 8M=1/2, and
+48rho+4M^2=3/64<M. Uniform Picard convergence yields an analytic solution
+map in the complex lambda disk, with the displayed bound on its closure.
+For real lambda it is the actual unforced NS solution. The smooth datum
+and parabolic regularization give smoothness on every finite interval.
+This is an a priori construction; it assumes no future solution bound.
+
+Each actual unit-band amplitude is at most ||u(t)||_W4/16 in modulus.
+Consequently the scalar child response gives
+
+```text
+||q||_X <= (2/3)M^2,
+||r||_X <= Mr:=M+(2/3)M^2=25/384.                    (RLR6)
+```
+
+Indeed, |ac|<=M^2 exp(-t/2)/256, the scalar response to that envelope is
+(2/3)(M^2/256)[exp(-t/2)-exp(-2t)], and
+||phi||_W4=(1+sqrt(2))^4<=256. The bound uses the actual amplitudes,
+including their full nonlinear feedback.
+
+Extend g to complex fields using its trilinear Fourier contraction, without
+complex conjugation. The absolute value is at most ||r||_W4^3, since
+g(r)=<-Delta r,N(r)> and two derivatives suffice for this estimate.
+Translation by (pi,pi,pi) takes the lambda datum into the -lambda datum
+and carries q and r into their translated histories. Thus g(r_lambda(t))
+is even analytic in lambda. Since r starts at degree three, (RLR1) is
+its first nonzero coefficient; degree eleven also vanishes. Cauchy's
+coefficient bounds and a geometric tail give, for |lambda|<=rho/2,
+
+```text
+|g(r_lambda(t))-lambda^10 G(t)|
+  <=2 Mr^3 exp(-3t/4)(|lambda|/rho)^12,
+|integral_0^infinity g(r_lambda)-lambda^10 I|
+  <=(8/3)Mr^3(|lambda|/rho)^12.                       (RLR7)
+```
+
+The second estimate is uniform on the ENTIRE time interval. A local Taylor
+remainder alone would not justify the infinite-time assertion.
+
+Set Iabs=integral_0^infinity H, where H is formed by taking the absolute
+value of every coefficient of G. All its terms are nonnegative. One
+explicit original-data condition is
+
+```text
+0<lambda^2<=min{
+  rho^2/4,
+  gamma rho^12/(8 Mr^3),
+  3I rho^12/(32 Mr^3),
+  [I/(64(Iabs+I/4))]^2,
+  1/256}.                                            (RLR8)
+```
+
+These exact constants give g(r_lambda(1))>0 and a positive complete
+ordinary integral. They also retain the ACTUAL weight of (GPP4):
+chi_lambda(t)=exp[4sqrt(3)|lambda|exp(-t)]. For |lambda|<=1/16,
+0<=chi_lambda-1<=16|lambda|, using exp(x)-1<=2x for 0<=x<=1/2.
+Equations (RLR7)--(RLR8) therefore give
+
+```text
+integral_0^infinity chi_lambda(t) g(r_lambda(t))dt
+  >=lambda^10 I/2>0.                                (RLR9)
+```
+
+For the SAME fixed nonzero lambda, (ACH11) gives negative work on an
+initial interval. The later positive value and positive accumulated
+ordinary and weighted work are thus properties of one actual global
+unforced history, not a concatenation of unrelated jets. Condition
+(RLR8) is deliberately conservative and can require an extremely small
+amplitude; it is an existence bound, not a large-amplitude certificate.
+For every fixed nu>0, u_nu(t)=nu u_1(nu t) gives the corresponding actual
+example, with positive later work at t=1/nu and the same signs of the
+complete integrals. Its original amplitudes are nu lambda.
+
+Kinetic energy decreases throughout. At small amplitude the complete
+residual dissipation starts at degree six while its signed work starts
+at degree ten. The positive history does not contradict viscosity
+dominating it, and does not refute (ACH9) with Kr=0.
+
+### An initial reserve pays the entire leading return and exposes the defect
+
+The positive return has a finite explicit initial price. At ANY finite
+A,B,C and positive nu, define the physical leading function, without
+assuming that the Taylor approximation is accurate,
+
+```text
+L(t)=A^4 B^2 C^4 nu^(-7) G(nu t),
+H(t)=sum_(i,j) |G_(i,j)| t^j exp(-i t),
+T_H(t)=integral_t^infinity H(s)ds>=0,
+RL(t)=2chi0 A^4 B^2 C^4 nu^(-8) T_H(nu t)>=0.
+                                                               (RLR10)
+```
+
+Every term of T_H is a nonnegative exponential polynomial. Its derivative
+is exactly -H. Since chi<=chi0 and |G|<=H,
+
+```text
+RL'+2chi|L|<=0,
+RL(0)=chi0 A^4 B^2 C^4 nu^(-8) *2103575591/409677004800000.
+                                                               (RLR11)
+```
+
+This reserve uses the original datum and viscosity, and pays every later
+sign change of the leading history. Its tail is a KNOWN deterministic
+envelope, not an integral of an unknown future solution. Preserve the
+original clock, actual child, surviving parents and spent reserve at seams.
+
+For the full actual residual, set eta_r(t)=g(r(t))-L(t) EXACTLY. It retains
+every higher return and is not assumed small at large amplitude. The next
+physical contract is
+
+```text
+2 integral_0^t chi eta_r
+  <=nu integral_0^t chi Dr+K_eta(u0,nu,H),              (RLR12, OPEN)
+```
+
+with one finite price BEFORE every available same-datum prefix. Adding
+(RLR11) to (ACH7)--(ACH10) gives
+
+```text
+||grad u(t)||_2^2
+  <=E0+chi0[169E0^2/(32nu^2)+E0^3/(8nu^4)]+RL(0)+K_eta.
+                                                               (RLR13)
+```
+
+The dissipation transfer still leaves nu/4 of the generated-fluid
+dissipation. After normalization this feeds the existing periodic
+order-one continuation theorem. (RLR12) at arbitrary amplitude, a
+summable payment through changing scales, general initial data and the
+whole-space estimate remain OPEN. Paying a finite leading coefficient
+does not prove convergence of the full hierarchy.
+
+Run `python3 -O labs/residual_later_return.py`. Its archive
+`residual_later_return_results.json` records the complete coefficient,
+all six parameter evaluations, independent reconstruction, signed spectral
+branches, rational later sign, global analytic comparison constants and
+the scalar reserve/continuation identities. Python checks the exact
+identities and constants; the contraction argument and analytic remainder
+are the PDE proof supplied here. No Lean declarations or axioms change.

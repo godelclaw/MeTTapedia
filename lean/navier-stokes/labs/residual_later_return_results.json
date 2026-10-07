@@ -1,0 +1,753 @@
+{
+  "actual_scope": "Analytic small-data full NS: first negative residual return, positive g(r(1)) and positive complete ordinary and actual-weighted integrals under an explicit original-data amplitude condition at nu=1; scale t=1/nu for any fixed nu>0",
+  "analytic_actual_comparison": {
+    "all_squared_radius_conditions": {
+      "actual_weight": "33702982652329/18149943094287078318336",
+      "analytic_radius": "1/9437184",
+      "complete_positive": "5805427/415930959727398770844163753299063236198400000000000",
+      "exponential_weight": "1/256",
+      "later_positive": "13/1126754769208614659641332495709631623987200000"
+    },
+    "analytic_amplitude_radius": "1/1536",
+    "comparison": "For 0<lambda^2<=the stated squared radius, the full actual flow has g(r(1))>0 and both complete ordinary and actual-weighted residual integrals are positive",
+    "global_residual_bound": "25/384",
+    "global_velocity_bound": "1/16",
+    "original_weighted_wiener_norm": "48",
+    "remainder": "|g(r_lambda(t))-lambda^10 G(t)|<=2(25/384)^3 exp(-3t/4)(|lambda|/(1/1536))^12",
+    "scope": "Analytic global weighted mild contraction and Cauchy remainder, with exact scalar checks; not a Lean-certified PDE theorem or a useful large-amplitude threshold",
+    "sufficient_positive_amplitude_squared_radius": "13/1126754769208614659641332495709631623987200000"
+  },
+  "certification": "Exact full solution-map derivatives and rational identities; actual global small-data analytic comparison and remainder are explained in the catalogue, not new Lean-certified PDE theorems",
+  "complete_family": {
+    "complete_parameter_powers": [
+      [
+        2,
+        2,
+        6
+      ],
+      [
+        2,
+        4,
+        4
+      ],
+      [
+        2,
+        6,
+        2
+      ],
+      [
+        4,
+        2,
+        4
+      ],
+      [
+        4,
+        4,
+        2
+      ],
+      [
+        6,
+        2,
+        2
+      ]
+    ],
+    "exact_fixtures": [
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "1/8"
+          ],
+          [
+            2,
+            1,
+            "-1/8"
+          ],
+          [
+            4,
+            0,
+            "-1/8"
+          ],
+          [
+            4,
+            1,
+            "-1/8"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "1"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      },
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "1/4"
+          ],
+          [
+            2,
+            1,
+            "-1/4"
+          ],
+          [
+            4,
+            0,
+            "-1/4"
+          ],
+          [
+            4,
+            1,
+            "-1/4"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "2"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          1,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      },
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "3/8"
+          ],
+          [
+            2,
+            1,
+            "-3/8"
+          ],
+          [
+            4,
+            0,
+            "-3/8"
+          ],
+          [
+            4,
+            1,
+            "-3/8"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "3"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          1,
+          3
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      },
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "1/8"
+          ],
+          [
+            2,
+            1,
+            "-1/8"
+          ],
+          [
+            4,
+            0,
+            "-1/8"
+          ],
+          [
+            4,
+            1,
+            "-1/8"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "1"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          2,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      },
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "1/4"
+          ],
+          [
+            2,
+            1,
+            "-1/4"
+          ],
+          [
+            4,
+            0,
+            "-1/4"
+          ],
+          [
+            4,
+            1,
+            "-1/4"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "2"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          2,
+          2
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      },
+      {
+        "actual_child_degree_four": [
+          [
+            2,
+            0,
+            "1/8"
+          ],
+          [
+            2,
+            1,
+            "-1/8"
+          ],
+          [
+            4,
+            0,
+            "-1/8"
+          ],
+          [
+            4,
+            1,
+            "-1/8"
+          ]
+        ],
+        "actual_child_degree_two": [
+          [
+            2,
+            1,
+            "1"
+          ]
+        ],
+        "amplitudes": [
+          1,
+          3,
+          1
+        ],
+        "complete_pressure_modes": [
+          4,
+          8,
+          32
+        ],
+        "complete_velocity_modes": [
+          6,
+          4,
+          14,
+          40
+        ]
+      }
+    ],
+    "full_function": [
+      [
+        8,
+        2,
+        "-1/9216"
+      ],
+      [
+        8,
+        3,
+        "1/4608"
+      ],
+      [
+        10,
+        2,
+        "25/73728"
+      ],
+      [
+        10,
+        3,
+        "-1/2048"
+      ],
+      [
+        10,
+        4,
+        "19/36864"
+      ],
+      [
+        10,
+        5,
+        "-17/18432"
+      ],
+      [
+        12,
+        2,
+        "-13/36864"
+      ],
+      [
+        12,
+        3,
+        "5/18432"
+      ],
+      [
+        12,
+        4,
+        "-17/36864"
+      ],
+      [
+        14,
+        2,
+        "1/8192"
+      ]
+    ],
+    "independent_actual_time_jet": {
+      "actual_child_derivatives": [
+        "0",
+        "1",
+        "-8/7",
+        "47/98"
+      ],
+      "amplitudes": [
+        1,
+        1,
+        1
+      ],
+      "complete_pressure_modes": [
+        4,
+        12,
+        40
+      ],
+      "complete_velocity_modes": [
+        6,
+        10,
+        22,
+        58
+      ],
+      "nu": "2/7",
+      "residual_stretching_derivatives_6_7": [
+        "0",
+        "-35/192"
+      ]
+    },
+    "independent_parent_fixture": {
+      "actual_child_degree_four": [
+        [
+          2,
+          0,
+          "1"
+        ],
+        [
+          2,
+          1,
+          "-1"
+        ],
+        [
+          4,
+          0,
+          "-1"
+        ],
+        [
+          4,
+          1,
+          "-1"
+        ]
+      ],
+      "actual_child_degree_two": [
+        [
+          2,
+          1,
+          "2"
+        ]
+      ],
+      "amplitudes": [
+        2,
+        1,
+        1
+      ],
+      "complete_pressure_modes": [
+        4,
+        8,
+        32
+      ],
+      "complete_velocity_modes": [
+        6,
+        4,
+        14,
+        40
+      ]
+    },
+    "initial_time_derivatives_0_to_7": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-35/192"
+    ],
+    "interpolation_determinant": "2687385600"
+  },
+  "later_sign_and_original_payment": {
+    "complete_leading_payment": "RLprime+2chi|L|<=0 on every prefix, at every finite amplitude",
+    "complete_net_integral": "5805427/819354009600000",
+    "consumer": "||grad u||_2^2<=E0+chi0[169E0^2/(32nu^2)+E0^3/(8nu^4)]+RL(0)+K_eta",
+    "exact_later_polynomial": "G(1)=exp(-8)/73728 * [8-41exp(-2)-40exp(-4)+9exp(-6)]",
+    "exponential_receipt": "7<exp(2)<=37/5<8, hence 1/8<exp(-2)<1/7",
+    "higher_defect": "eta_r(t)=g(r(t))-L(t), with the COMPLETE r and its actual child history",
+    "leading_majorant": [
+      [
+        8,
+        2,
+        "1/9216"
+      ],
+      [
+        8,
+        3,
+        "1/4608"
+      ],
+      [
+        10,
+        2,
+        "25/73728"
+      ],
+      [
+        10,
+        3,
+        "1/2048"
+      ],
+      [
+        10,
+        4,
+        "19/36864"
+      ],
+      [
+        10,
+        5,
+        "17/18432"
+      ],
+      [
+        12,
+        2,
+        "13/36864"
+      ],
+      [
+        12,
+        3,
+        "5/18432"
+      ],
+      [
+        12,
+        4,
+        "17/36864"
+      ],
+      [
+        14,
+        2,
+        "1/8192"
+      ]
+    ],
+    "leading_price_without_amplitude_and_weight": "2103575591/409677004800000",
+    "leading_tail": [
+      [
+        8,
+        0,
+        "7/9437184"
+      ],
+      [
+        8,
+        1,
+        "7/1179648"
+      ],
+      [
+        8,
+        2,
+        "7/294912"
+      ],
+      [
+        8,
+        3,
+        "1/36864"
+      ],
+      [
+        10,
+        0,
+        "1111/921600000"
+      ],
+      [
+        10,
+        1,
+        "1111/92160000"
+      ],
+      [
+        10,
+        2,
+        "1111/18432000"
+      ],
+      [
+        10,
+        3,
+        "9/102400"
+      ],
+      [
+        10,
+        4,
+        "1/10240"
+      ],
+      [
+        10,
+        5,
+        "17/184320"
+      ],
+      [
+        12,
+        0,
+        "203/382205952"
+      ],
+      [
+        12,
+        1,
+        "203/31850496"
+      ],
+      [
+        12,
+        2,
+        "203/5308416"
+      ],
+      [
+        12,
+        3,
+        "47/1327104"
+      ],
+      [
+        12,
+        4,
+        "17/442368"
+      ],
+      [
+        14,
+        0,
+        "1/11239424"
+      ],
+      [
+        14,
+        1,
+        "1/802816"
+      ],
+      [
+        14,
+        2,
+        "1/114688"
+      ]
+    ],
+    "physical_leading_history": "L(t)=A^4B^2C^4*nu^(-7)*G(nu*t)",
+    "physical_leading_reserve": "RL(t)=2chi0*A^4B^2C^4*nu^(-8)*tail_majorant(nu*t)>=0",
+    "rational_later_lower": "65/14797504512",
+    "remaining_contract": "OPEN: 2integral chi*eta_r<=nu integral chi*Dr+K_eta(original datum,nu,H), before every same-datum prefix"
+  },
+  "refuted": "Permanent residual non-amplification and nonpositive complete ordinary or actual-weighted residual stretching integral",
+  "retained": "A finite full-datum history payment, dissipation dominance and arbitrary-data regularity remain possible; no singularity or infinite renewal constructed",
+  "retained_spectral_interactions": {
+    "residual_degree_four_bands": [
+      2,
+      6,
+      10
+    ],
+    "residual_degree_three_bands": [
+      3,
+      5
+    ],
+    "signed_interactions": [
+      {
+        "coefficients": [
+          [
+            8,
+            2,
+            "-1/9216"
+          ],
+          [
+            8,
+            3,
+            "1/4608"
+          ],
+          [
+            10,
+            2,
+            "1/4608"
+          ],
+          [
+            10,
+            4,
+            "-1/4608"
+          ],
+          [
+            10,
+            5,
+            "-1/2304"
+          ],
+          [
+            12,
+            2,
+            "-1/9216"
+          ],
+          [
+            12,
+            3,
+            "-1/4608"
+          ],
+          [
+            12,
+            4,
+            "-1/4608"
+          ]
+        ],
+        "integral": "34843/2388787200000",
+        "seventh_derivative": "35/24",
+        "square_frequency_bands": [
+          2,
+          3,
+          5
+        ]
+      },
+      {
+        "coefficients": [
+          [
+            10,
+            2,
+            "1/8192"
+          ],
+          [
+            10,
+            3,
+            "-1/2048"
+          ],
+          [
+            10,
+            4,
+            "3/4096"
+          ],
+          [
+            10,
+            5,
+            "-1/2048"
+          ],
+          [
+            12,
+            2,
+            "-1/4096"
+          ],
+          [
+            12,
+            3,
+            "1/2048"
+          ],
+          [
+            12,
+            4,
+            "-1/4096"
+          ],
+          [
+            14,
+            2,
+            "1/8192"
+          ]
+        ],
+        "integral": "-341429/45519667200000",
+        "seventh_derivative": "-105/64",
+        "square_frequency_bands": [
+          3,
+          5,
+          6
+        ]
+      }
+    ]
+  },
+  "source_sha256": "d5adbee6cb533f03a1be841bbcc4ba173dec3bf5c0978978cdfb8e60957d8c5e"
+}
