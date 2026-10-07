@@ -4,6 +4,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.QuantumTheory.YangMills.WilsonEliminationRoutes
 import Mettapedia.QuantumTheory.YangMills.WilsonProjectionComposition
+import Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 import Mathlib.Algebra.Order.Chebyshev
 
 /-!
@@ -2900,6 +2901,143 @@ theorem conditional_remainder_l2_le_of_source (n : ℕ) {β t M : ℝ}
   norm_num only [Nat.reduceAdd,Nat.factorial, Nat.cast_mul,Nat.cast_one,Nat.cast_ofNat] at h
   convert h using 1 <;> try rfl
   all_goals ring
+
+
+open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap
+namespace ReflectionSource
+open SU2WilsonBlockIntegration
+
+
+theorem pin_eq (n : ℕ) (U : FineConfig n) :
+    SkeletonGauge.pin n U = WilsonReflectionPositivity.Lattice.pin
+      (WilsonReflectionPositivity.Lattice.skeleton 3 (n+1)) U := by
+  funext l
+  rw [SkeletonGauge.pin_apply]
+  unfold WilsonReflectionPositivity.Lattice.pin WilsonReflectionPositivity.Lattice.skeleton
+  simp only [Finset.mem_filter,Finset.mem_univ,true_and,
+    mem_range_blockPair_iff_transverse_even]
+
+theorem density_eq (n : ℕ) (β : ℝ) (U : FineConfig n) :
+    fineDensity n β U = WilsonReflectionPositivity.Lattice.density (d:=3) (n:=n+1) potential β U := by
+  rw [← Real.exp_log (fineDensity_pos n β U),log_fineDensity_totalAction]
+  simp only [totalAction_apply,WilsonReflectionPositivity.Lattice.density,← Real.exp_sum,
+    ← Finset.mul_sum,WilsonReflectionPositivity.Lattice.plaquetteValue]
+  rfl
+
+theorem integral_density (n : ℕ) (β : ℝ) :
+    (∫ U : FineConfig n, WilsonReflectionPositivity.Lattice.density potential β
+      (WilsonReflectionPositivity.Lattice.pin (WilsonReflectionPositivity.Lattice.skeleton 3 (n+1)) U)
+        ∂Measure.pi (fun _ : Link 4 (doubleIndex n) => (volume : Measure SU2))) = coarseDensity n β 1 := by
+  simpa only [← pin_eq,← density_eq,← MeasureTheory.volume_pi] using SkeletonGauge.integral_pin_density n β
+
+theorem potential_inv (U : SU2) : potential U⁻¹=potential U := by
+  change 1-(Matrix.trace U.val.conjTranspose).re/2 = 1-(Matrix.trace U.val).re/2
+  simp [Matrix.trace_conjTranspose]
+
+theorem haar_map_inv : (volume : Measure SU2).map Inv.inv = volume := by
+  have h := Measure.isMulInvariant_eq_smul_of_compactSpace (volume : Measure SU2).inv volume
+  have hmass := congrArg (fun μ : Measure SU2 => μ Set.univ) h
+  have hm : (volume : Measure SU2).inv Set.univ = 1 := by rw [Measure.inv_apply]; simp
+  rw [hm,Measure.smul_apply,measure_univ,ENNReal.smul_def,smul_eq_mul,mul_one] at hmass
+  norm_cast at hmass
+  change (volume : Measure SU2).inv = volume
+  rw [h,← hmass]
+  simp
+
+theorem source_false (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1)
+      volume potential β t p (fun _ => false) = coarseDensity n β 1 := by
+  rw [WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_false]
+  convert integral_density n β using 1 <;> try rfl
+
+theorem source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, Real.exp (t*β*plaquetteAction p (chart n (1,f))) ∂conditionalLaw n β 1) =
+      WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1) volume potential β t p
+        (fun x => decide (x=p.1)) /
+      WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1) volume potential β t p (fun _ => false) := by
+  let F : C(FineConfig n,ℝ) := ⟨fun U => Real.exp (t*β*plaquetteAction p U),by fun_prop⟩
+  have h := SkeletonGauge.integral_conditional_pin n β F
+    (fun g U => by simp only [F,ContinuousMap.coe_mk,plaquetteAction_gauge])
+  rw [WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_single,
+    WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_false]
+  simp only [F,ContinuousMap.coe_mk,pin_eq,density_eq,plaquetteAction_apply,
+    WilsonReflectionPositivity.Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm] at h ⊢
+  convert h using 1 <;> try rfl
+
+end ReflectionSource
+/-- The exponential source scale pays the dissemination multiplicity sixteen. -/
+def thermalSourceScale : ℝ := 1/32
+
+/-- Explicit volume-independent source budget for the actual identity fiber. -/
+def thermalSourceBudget : ℝ := Real.exp (32*Real.log 2097152)
+
+theorem thermalSourceScale_pos : 0 < thermalSourceScale := by norm_num [thermalSourceScale]
+theorem thermalSourceBudget_pos : 0 < thermalSourceBudget := Real.exp_pos _
+
+/-- Physically normalized local exponential moments in the actual nonlinear
+Wilson law. The constants are fixed before the volume, coupling and plaquette. -/
+theorem conditional_plaquette_source_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, Real.exp (thermalSourceScale*β*plaquetteAction p (chart n (1,f)))
+      ∂conditionalLaw n β 1) ≤ thermalSourceBudget := by
+  rw [ReflectionSource.source_eq]
+  have h := WilsonReflectionPositivity.Lattice.Dissemination.single_source_ratio_le
+    (d:=3) (n:=n+1) (volume : Measure SU2) ReflectionSource.haar_map_inv
+    SU2WilsonBlockIntegration.potential.continuous
+    (specialUnitaryWilsonPotential (Fin 2)).conjugation_invariant
+    ReflectionSource.potential_inv (fun U => (SU2WilsonBlockIntegration.potential_bounds U).1)
+    hβ.le thermalSourceScale_pos.le (by norm_num [thermalSourceScale]) p
+  apply h.trans
+  apply Real.exp_le_exp.mpr
+  rw [ReflectionSource.source_false,ReflectionSource.source_false]
+  change (Real.log (coarseDensity n (β/2) 1)-Real.log (coarseDensity n β 1)) /
+    Fintype.card (Site 4 (doubleIndex n)) ≤ 32*Real.log 2097152
+  have hN : (0:ℝ)<Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  have hcnt : (Fintype.card (TreeGauge.CoTreeLink n):ℝ) ≤64*Fintype.card (Site 4 n) := by
+    exact_mod_cast TreeGauge.card_coTree_le n
+  have hlog : 0≤Real.log (2097152:ℝ) := Real.log_nonneg (by norm_num)
+  rw [TreeGauge.card_fineSite,Nat.cast_mul,Nat.cast_ofNat]
+  apply (div_le_iff₀ (by positivity)).mpr
+  have hb := TreeGauge.log_identity_partition_ratio_le n hβ
+  nlinarith [mul_le_mul_of_nonneg_right hcnt hlog]
+
+/-- Uniform constants for all positive rooted-link moments. -/
+def thermalLinkMoment (k : ℕ) : ℝ := 2048^k*(k.factorial:ℝ)*thermalSourceBudget/thermalSourceScale^k
+
+theorem thermalLinkMoment_pos (k : ℕ) : 0 < thermalLinkMoment k := by
+  unfold thermalLinkMoment
+  have := thermalSourceBudget_pos
+  have := thermalSourceScale_pos
+  have : (0:ℝ)<k.factorial := by exact_mod_cast Nat.factorial_pos k
+  positivity
+
+/-- In particular, k=1,2,3 give second, fourth and sixth physical moments.
+The statement is global on the compact group; no local tail is discarded. -/
+theorem conditional_scaled_link_moment_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (k : ℕ) (l : Link 4 (doubleIndex n)) :
+    (∫ f, (β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2)^(k+1)
+      ∂conditionalLaw n β 1) ≤ thermalLinkMoment (k+1) :=
+  TreeGauge.conditional_scaled_link_moment_of_source n hβ.le thermalSourceScale_pos
+    thermalSourceBudget_pos.le (conditional_plaquette_source_le n hβ) k l
+
+/-- A volume-uniform, fully normalized cubic comparison. Both terms and all
+configurations are evaluated under the same nonlinear Wilson probability law. -/
+theorem conditional_remainder_sq_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, (β*plaquetteAction p (chart n (1,f)) -
+      β*TreeGauge.quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+      298116*thermalLinkMoment 3/β := by
+  exact TreeGauge.conditional_remainder_sq_le_of_sixth n hβ p
+    (fun i => conditional_scaled_link_moment_le n hβ 2 (linkAt p i))
+
+theorem conditional_remainder_l2_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    Real.sqrt (∫ f, (β*plaquetteAction p (chart n (1,f)) -
+      β*TreeGauge.quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+      546*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β := by
+  exact TreeGauge.conditional_remainder_l2_le_of_sixth n hβ (thermalLinkMoment_pos 3).le p
+    (fun i => conditional_scaled_link_moment_le n hβ 2 (linkAt p i))
 
 
 /-- A local tail estimate, with no whole-volume small-field restriction. -/

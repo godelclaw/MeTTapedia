@@ -2001,6 +2001,30 @@ theorem scaled_remainder_sq_le_sixth (v : Fin 4 → SU2) {β : ℝ} (hβ : 0 < �
       dsimp [a]
       field_simp
 
+section MomentComparison
+open SU2WilsonBlockPilot
+
+theorem quadratic_le_link_squares (v : Fin 4 → SU2) :
+    (1/4:ℝ)*matrixSquare (linearPlaquette v)≤∑ i,‖increment (v i)‖^2 := by
+  have hn : ‖linearPlaquette v‖≤‖increment (v 0)‖+‖increment (v 1)‖+
+      ‖increment (v 2)‖+‖increment (v 3)‖ := by
+    unfold linearPlaquette
+    linarith [norm_add_le (increment (v 0)) (increment (v 1)),
+      norm_sub_le (increment (v 0)+increment (v 1)) (increment (v 2)),
+      norm_sub_le (increment (v 0)+increment (v 1)-increment (v 2)) (increment (v 3))]
+  have hs := pow_le_pow_left₀ (norm_nonneg (linearPlaquette v)) hn 2
+  rw [← norm_sq_eq_matrixSquare]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero] at ⊢
+  change (1/4:ℝ)*‖linearPlaquette v‖^2 ≤ ‖increment (v 0)‖^2+
+    (‖increment (v 1)‖^2+(‖increment (v 2)‖^2+(‖increment (v 3)‖^2+0)))
+  nlinarith [sq_nonneg (‖increment (v 0)‖-‖increment (v 1)‖),
+    sq_nonneg (‖increment (v 0)‖-‖increment (v 2)‖),
+    sq_nonneg (‖increment (v 0)‖-‖increment (v 3)‖),
+    sq_nonneg (‖increment (v 1)‖-‖increment (v 2)‖),
+    sq_nonneg (‖increment (v 1)‖-‖increment (v 3)‖),
+    sq_nonneg (‖increment (v 2)‖-‖increment (v 3)‖)]
+end MomentComparison
+
 end LocalRemainder
 
 end Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock

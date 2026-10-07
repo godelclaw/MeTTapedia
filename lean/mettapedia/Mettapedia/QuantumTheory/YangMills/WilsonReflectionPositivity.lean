@@ -1890,6 +1890,221 @@ end Torus
 
 end Chessboard
 
+namespace Lattice.Dissemination
+open Chessboard
+variable {d n : ℕ} {E : Type*} [Group E]
+  [TopologicalSpace E] [IsTopologicalGroup E] [MeasurableSpace E] [BorelSpace E]
+  [CompactSpace E] [SecondCountableTopology E]
+variable (ν : Measure E) [IsProbabilityMeasure ν]
+
+/-- Exact pinned Wilson partition with a binary family of reflected plaquette
+sources. No other Wilson interaction is removed. -/
+def sourcePartition (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) (σ : Site d n → Bool) : ℝ :=
+  ∫ U : Link d n → E, Real.exp (t*β*weighted σ (fun x =>
+    plaquetteValue ψ (mark p x) (pin (skeleton d n) U))) * density ψ β (pin (skeleton d n) U)
+      ∂Measure.pi (fun _ : Link d n => ν)
+
+theorem integrable_sourcePartition {ψ : E → ℝ} (hψ : Continuous ψ) (β t : ℝ)
+    (p : Plaquette d n) (σ : Site d n → Bool) :
+    Integrable (fun U : Link d n → E => Real.exp (t*β*weighted σ (fun x =>
+      plaquetteValue ψ (mark p x) (pin (skeleton d n) U))) * density ψ β (pin (skeleton d n) U))
+        (Measure.pi fun _ : Link d n => ν) := by
+  have hc : Continuous (fun U : Link d n → E => Real.exp (t*β*weighted σ (fun x =>
+      plaquetteValue ψ (mark p x) (pin (skeleton d n) U))) * density ψ β (pin (skeleton d n) U)) := by
+    have hs : Continuous (fun U : Link d n → E => weighted σ (fun x =>
+        plaquetteValue ψ (mark p x) (pin (skeleton d n) U))) := by
+      unfold weighted
+      apply continuous_finsetSum
+      intro x _
+      split_ifs <;> first | exact continuous_const | (unfold plaquetteValue StrongCouplingTwist.holonomy; fun_prop)
+    fun_prop
+  exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
+theorem sourcePartition_pos {ψ : E → ℝ} (hψ : Continuous ψ) (β t : ℝ)
+    (p : Plaquette d n) (σ : Site d n → Bool) : 0 < sourcePartition ν ψ β t p σ := by
+  have hi := integrable_sourcePartition ν hψ β t p σ
+  unfold sourcePartition
+  simp only [density,← Real.exp_sum,← Real.exp_add] at hi ⊢
+  exact integral_exp_pos hi
+
+def halfMark (ψ : E → ℝ) (hψ : Continuous ψ) (β t : ℝ) (p : Plaquette d n)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (σ : Site d n → Bool) : C(Link d n → E,ℝ) :=
+  ⟨fun U => Real.exp (t*β*halfWeighted (Cell.half (e 0) (a (e 0))) σ
+    (fun x => plaquetteValue ψ (mark p x) U)),by
+      apply Real.continuous_exp.comp
+      apply Continuous.mul continuous_const
+      unfold halfWeighted
+      apply continuous_finsetSum
+      intro x _
+      split_ifs <;> first | exact continuous_const | (unfold plaquetteValue StrongCouplingTwist.holonomy; fun_prop)⟩
+
+theorem halfMark_local (ψ : E → ℝ) (hψ : Continuous ψ) (β t : ℝ) (p : Plaquette d n)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) (σ : Site d n → Bool) :
+    HalfLocal (Frame.pullMark e a (halfMark ψ hψ β t p e a σ)) := by
+  intro U V hUV
+  have he : halfWeighted (Cell.half (e 0) (a (e 0))) σ
+      (fun x => plaquetteValue ψ (mark p x) (Frame.inverseField e a U)) =
+      halfWeighted (Cell.half (e 0) (a (e 0))) σ
+      (fun x => plaquetteValue ψ (mark p x) (Frame.inverseField e a V)) := by
+    unfold halfWeighted
+    apply Finset.sum_congr rfl
+    intro x _
+    cases hx : Cell.half (e 0) (a (e 0)) x
+    · simp [hx]
+    · simp only [hx,ite_true]
+      cases hs : σ x
+      · simp
+      · simp only [ite_true]
+        exact halfLocal_value p e a ψ x hx U V hUV
+  change Real.exp (t*β*_) = Real.exp (t*β*_)
+  rw [he]
+
+theorem sourcePartition_eq_form {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p σ = Frame.affineForm ν e a ψ β
+      (halfMark ψ hψ β t p e a (fun x => σ (Cell.reflect (e 0) (a (e 0)) x)))
+      (halfMark ψ hψ β t p e a σ) := by
+  unfold sourcePartition Frame.affineForm
+  apply integral_congr_ae
+  filter_upwards [] with U
+  simp only [halfMark,ContinuousMap.coe_mk,value_reflect p e a ψ hclass hinv]
+  have h := weighted_decomp (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0)))
+    (Cell.half_reflect (e 0) (a (e 0))) σ
+    (fun x => plaquetteValue ψ (mark p x) (pin (skeleton d n) U))
+  rw [h,← Real.exp_add]
+  dsimp only [Cell.reflection,Equiv.coe_fn_mk]
+  congr 1
+  congr 1
+  ring
+
+theorem sourcePartition_fold_true {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p
+      (fold (Cell.reflection (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0))) true σ) =
+      Frame.affineForm ν e a ψ β (halfMark ψ hψ β t p e a σ) (halfMark ψ hψ β t p e a σ) := by
+  unfold sourcePartition Frame.affineForm
+  apply integral_congr_ae
+  filter_upwards [] with U
+  simp only [halfMark,ContinuousMap.coe_mk,value_reflect p e a ψ hclass hinv]
+  have h := weighted_fold_true (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0)))
+    (Cell.half_reflect (e 0) (a (e 0))) σ
+    (fun x => plaquetteValue ψ (mark p x) (pin (skeleton d n) U))
+  rw [h,← Real.exp_add]
+  dsimp only [Cell.reflection,Equiv.coe_fn_mk]
+  congr 1
+  congr 1
+  ring
+
+/-- The full pinned Wilson source satisfies the reflection inequalities used
+in binary chessboard dissemination. -/
+theorem sourcePartition_fold (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (axis : Fin (d+1)) (z : ZMod (2*n+1+3))
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p σ ^ 2 ≤
+      sourcePartition ν ψ β t p (fold (Cell.reflection axis z) (Cell.half axis z) true σ) *
+      sourcePartition ν ψ β t p (fold (Cell.reflection axis z) (Cell.half axis z) false σ) := by
+  let e : Equiv.Perm (Fin (d+1)) := Equiv.swap 0 axis
+  let a : Site d n := Pi.single axis z
+  let σ' := fun x => σ (Cell.reflect (e 0) (a (e 0)) x)
+  have h := Frame.affineForm_sq_le ν hν e a hψ hclass hinv β
+    (halfMark ψ hψ β t p e a σ') (halfMark ψ hψ β t p e a σ)
+    (halfMark_local ψ hψ β t p e a σ') (halfMark_local ψ hψ β t p e a σ)
+  rw [← sourcePartition_eq_form ν hψ hclass hinv β t p e a σ,
+    ← sourcePartition_fold_true ν hψ hclass hinv β t p e a σ',
+    ← sourcePartition_fold_true ν hψ hclass hinv β t p e a σ] at h
+  have he := fold_false_eq_true_reflected (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0))) σ
+  change fold _ _ false σ=fold _ _ true σ' at he
+  rw [← he] at h
+  simpa [e,a,mul_comm] using h
+
+@[simp] theorem sourcePartition_false (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun _ => false) =
+      ∫ U : Link d n → E,density ψ β (pin (skeleton d n) U) ∂Measure.pi (fun _ : Link d n => ν) := by
+  simp only [sourcePartition,weighted_false,mul_zero,Real.exp_zero,one_mul]
+
+@[simp] theorem sourcePartition_single (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun x => decide (x=p.1)) =
+      ∫ U : Link d n → E,Real.exp (t*β*plaquetteValue ψ p (pin (skeleton d n) U))*
+        density ψ β (pin (skeleton d n) U) ∂Measure.pi (fun _ : Link d n => ν) := by
+  simp [sourcePartition,Chessboard.weighted,mark_base]
+
+/-- The dissemination multiplicity is paid before the action is weakened. -/
+theorem sourcePartition_true_le_half {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hn : ∀ g, 0≤ψ g) {β t : ℝ} (hβ : 0≤β) (ht : 0≤t)
+    (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun _ => true) ≤
+      sourcePartition ν ψ (β/2) t p (fun _ => false) := by
+  have hi := integrable_sourcePartition ν hψ β t p (fun _ => true)
+  have hj := integrable_sourcePartition ν hψ (β/2) t p (fun _ => false)
+  unfold sourcePartition at *
+  simp only [weighted_true,weighted_false,mul_zero,Real.exp_zero,one_mul] at hi hj ⊢
+  apply integral_mono hi hj
+  intro U
+  have hs := sum_mark_le p ψ hn (pin (skeleton d n) U)
+  have hS : 0≤∑ q : Plaquette d n,plaquetteValue ψ q (pin (skeleton d n) U) :=
+    Finset.sum_nonneg (fun q _ => hn _)
+  have hp := mul_le_mul_of_nonneg_left hs (mul_nonneg ht hβ)
+  have hq := mul_le_mul_of_nonneg_right hsmall (mul_nonneg hβ hS)
+  simp only [density,← Real.exp_sum,← Real.exp_add,← Finset.mul_sum]
+  apply Real.exp_le_exp.mpr
+  nlinarith
+
+/-- Arbitrary finite binary source patterns retain a cost per selected cell. -/
+theorem log_pattern_source_le_half (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2)
+    (p : Plaquette d n) (σ : Site d n → Bool) :
+    Real.log (sourcePartition ν ψ β t p σ) -
+      Real.log (sourcePartition ν ψ β t p (fun _ => false)) ≤
+      mass σ / Fintype.card (Site d n) *
+        (Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+          Real.log (sourcePartition ν ψ β t p (fun _ => false))) := by
+  have h := Chessboard.log_source_le (sourcePartition ν ψ β t p)
+    (sourcePartition_pos ν hψ β t p) (sourcePartition_fold ν hν hψ hclass hinv β t p) σ
+  have hh := Real.log_le_log (sourcePartition_pos ν hψ β t p (fun _ => true))
+    (sourcePartition_true_le_half ν hψ hn hβ ht hsmall p)
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left (sub_le_sub_right hh _)
+  exact div_nonneg (by unfold mass; positivity) (by positivity)
+
+/-- A single local source is controlled by a reciprocal-volume share of an
+explicit global partition ratio, in the actual pinned Wilson measure. -/
+theorem log_single_source_le_half (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    Real.log (sourcePartition ν ψ β t p (fun x => decide (x=p.1))) -
+      Real.log (sourcePartition ν ψ β t p (fun _ => false)) ≤
+      (Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+        Real.log (sourcePartition ν ψ β t p (fun _ => false))) / Fintype.card (Site d n) := by
+  have h := Chessboard.log_single_source_le (sourcePartition ν ψ β t p)
+    (sourcePartition_pos ν hψ β t p) (sourcePartition_fold ν hν hψ hclass hinv β t p) p.1
+  have hh := Real.log_le_log (sourcePartition_pos ν hψ β t p (fun _ => true))
+    (sourcePartition_true_le_half ν hψ hn hβ ht hsmall p)
+  exact h.trans (div_le_div_of_nonneg_right (sub_le_sub_right hh _) (by positivity))
+
+theorem single_source_ratio_le (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun x => decide (x=p.1)) /
+      sourcePartition ν ψ β t p (fun _ => false) ≤
+      Real.exp ((Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+        Real.log (sourcePartition ν ψ β t p (fun _ => false))) / Fintype.card (Site d n)) := by
+  apply (Real.log_le_iff_le_exp (div_pos
+    (sourcePartition_pos ν hψ β t p _) (sourcePartition_pos ν hψ β t p _))).mp
+  rw [Real.log_div (ne_of_gt (sourcePartition_pos ν hψ β t p _))
+    (ne_of_gt (sourcePartition_pos ν hψ β t p _))]
+  exact log_single_source_le_half ν hν hψ hclass hinv hn hβ ht hsmall p
+
+end Lattice.Dissemination
+
 #print axioms integral_conditional_square
 #print axioms Lattice.closedHalf_iff
 #print axioms Lattice.measurePreserving_theta
