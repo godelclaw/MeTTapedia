@@ -61074,3 +61074,236 @@ prices, all six complete coefficient fixtures and independent actual
 viscosity/parent jets. The analytic inequalities, stochastic representation
 and continuation transfer above are not certified by executing Python.
 No Lean declarations or axioms change.
+
+## A depleting higher tail also renews stretching
+
+The actual generated-band payment (AGB1)--(AGB12) retains all three
+compatible shapes in z=P2u and pays their entire joint interaction.
+The remaining rho=P_(>2)u has a depleting complete leading coefficient.
+Its next full nonlinear correction is amplifying, and an actual unforced
+member of the SAME coupled family also develops positive higher-tail work
+after its initial depletion. The complete higher-history payment remains open.
+
+Here the torus has period 2pi and normalized volume. The original datum is
+u0=(A cos y+B cos z,0,C cos x), with real A,B,C and nu>0. Every projection
+acts on the actual full solution. No parent is replaced by an independent
+force, no output is deleted from the physical equation, and no reserve is
+reset when a generated component becomes a parent.
+
+### The next complete correction has three amplifying channels
+
+At viscosity one and common amplitude lambda, the full NS solution-map
+recurrence gives
+
+```text
+g(rho_lambda(t))=lambda^10 A^4 B^2 C^4 G10(t)
+ +lambda^12 [A^4 B^2 C^6 F426(t)+A^4 B^4 C^4 F444(t)
+             +A^6 B^2 C^4 F624(t)] +complete higher remainder.
+G10=G_rho from (AGB10), strictly negative for every t>0.       (HTR1)
+```
+
+The actual velocity recurrence is retained through degree six. Its mode
+counts are 6,4,14,40,90,156; pressure counts through degrees two to six
+are 4,8,32,68,146. All ordered cubic partitions (3,3,6), (3,4,5),
+(4,4,4) and their permutations enter the next observation. Independent
+literal vorticity and gradient-energy contractions agree.
+
+Translation parity makes each parent power even. With A=0 the full
+solution is planar; with B=0 the higher projection is a vertical component
+with zero self-nonlinearity; with C=0 it is an ungenerated shear. These
+invariant cases give factors A^2 B^2 C^2. Thus the ENTIRE degree-twelve
+parameter space has dimension ten, not merely the three surviving terms.
+Ten exact points have interpolation determinant 20383489543177764864000000.
+Exact inversion yields precisely the three functions in (HTR1); an
+independent A parent and all three zero-parent fixtures agree.
+
+Each complete function has a positive time integral. Their first nonzero
+time derivative is also positive:
+
+| Complete channel | Ninth derivative at zero | Integral over all time |
+| --- | ---: | --- |
+| F426 | 4627/1056 | positive |
+| F444 | 8015/144 | positive |
+| F624 | 3008051/10560 | positive |
+
+For unit parents, G12=F426+F444+F624 and
+
+```text
+I12=integral_0^infinity G12
+ =3223590835793494022092219
+  /1114620334542398815526191104000000 >0.                    (HTR2)
+```
+
+The archive retains every exponential-polynomial coefficient, exact
+integral and original majorant price. Independent full actual time jets
+at nu=1 and nu=2/7 recover the complete ninth derivative, including the
+viscous contribution from G10. This is a complete coefficient calculation,
+not a finite-mode NS model or an arbitrary-amplitude truncation.
+
+### Actual global histories exceed their depleting leading forecast
+
+Reuse the full weighted Wiener construction (RLR4)--(RLR5), with datum
+norm 48, complex amplitude radius r*=1/1536 and solution bound M=1/16.
+The actual projection P_(>2) is a contraction in that norm. Its cubic
+extends analytically without conjugating amplitude variables and is
+bounded by M^3 exp(-3t/4). Translation by (pi,pi,pi) makes its total
+amplitude expansion even. Cauchy's inequality and the geometric tail
+therefore give, on the ENTIRE time interval and |lambda|<=r*/2,
+
+```text
+eta_rho(t)=ACTUAL g(rho_lambda(t))-lambda^10 G10(t),
+|eta_rho(t)-lambda^12 G12(t)|
+ <=2 M^3 exp(-3t/4)(|lambda|/r*)^14,
+|integral[eta_rho-lambda^12 G12]|
+ <=(8/3) M^3(|lambda|/r*)^14.                            (HTR3)
+```
+
+Let Iabs12 integrate the majorant formed from absolute values of every
+coefficient of G12. One sufficient ORIGINAL condition is
+
+```text
+0<lambda^2<=min{
+ r*^2/4, 3I12 r*^14/(32M^3),
+ [I12/(64(Iabs12+I12/4))]^2, 1/256}.                    (HTR4)
+```
+
+The remainder costs at most lambda^12 I12/4. The actual original weight
+chi_lambda=exp[4sqrt(3)|lambda|exp(-t)] has
+0<=chi_lambda-1<=16|lambda| for |lambda|<=1/16, so its cost is at most
+another quarter. Consequently
+
+```text
+integral_0^infinity chi_lambda eta_rho
+ >=lambda^12 I12/2 >0.                                (HTR5)
+```
+
+The exact scalar receipts check this nonempty parameter range. The
+global mild construction and analytic remainder argument are PDE
+arguments, not claims certified by executing Python. This refutes the
+upper comparison ACTUAL g(rho)<=its depleting complete leading forecast.
+It does not assert that g(rho) itself is positive in this small-data range.
+
+### A later positive return is enclosed in the actual finite-amplitude flow
+
+Take u0=(2cos y+cos z,0,cos x), nu=1/4 and E0=3. The already-derived
+analytic local law gives g(rho(t))=-t^7/192+O(t^8), strictly negative
+initially. A new full continuous-prefix certificate supplies
+
+```text
+integral_(47/32)^(3/2) g(rho(t))dt >1/50000,
+integral_(47/32)^(3/2) chi(t)g(rho(t))dt
+ >chi(3/2)/50000.                                     (HTR6)
+```
+
+It carries forty-eight consecutive intervals of length 1/32 from the
+original datum, with a 32^3 Fourier reference, time step1/512, doubled
+64^3 residual transforms and every output retained in the full spatial
+NS residual. Each interval has an exact Hermitian/Leray reconstruction
+of a quintic Bernstein curve. The previous interval's L2 and gradient
+errors persist. All carried scalar controls independently replay.
+The canonical complete physics/control loop matches the generating
+implementation exactly after removing output statements; its source
+and curve hashes are recorded. Scalar replay alone does not regenerate
+the spatial residual premises.
+
+Here is the additional physical comparison needed for (HTR6). Write
+r=Q_(>2)v for the enclosed reference and e=Q_(>2)(u-v) for the actual
+error. Let M_r bound ||grad r||infinity, H_r bound ||grad r||2,
+y bound ||grad e||2 and Z_e=||Delta e||2. Complete cubic polarization,
+||curl e||2=||grad e||2, and the existing mean-zero Agmon inequality
+sqrt(26pi)<10 give
+
+```text
+|g(r+e)-g(r)|
+ <=4 M_r H_r y+4 M_r y^2+10 y^(3/2) Z_e^(3/2).        (HTR7)
+```
+
+The linear coefficient 2+sqrt(2) and quadratic coefficient1+2sqrt(2)
+are both below4. The retained derivative-error balance (735) bounds
+integral Z_e^2 from the inherited initial gradient error and the full
+reference strain, Hessian and residual costs. Holder pays the last
+integral in (HTR7) by
+10 y^(3/2) h^(1/4)(integral Z_e^2)^(3/4). No unknown future norm is used.
+Projection is a contraction for these error norms.
+
+On the final interval, the enclosed reference gradient bounds are
+M_r<3.004, H_r<0.457; the carried final gradient error is below 5.46e-6.
+The actual error's integrated second-derivative cost is below 1.235e-10.
+The reference cubic is a time polynomial of degree15. Its complete
+sixteen Bernstein coefficients all exceed 9/10000, with explicit Fourier
+and contraction error radii. An independent exact degree15 closed
+Newton-Cotes rule agrees with its Bernstein integral. The reference
+integral exceeds2.9549e-5, while the complete physical comparison radius
+is below 9.445e-7 and the quadrature arithmetic radius below 1.155e-9.
+The actual integral lower bound is 2.8604e-5>1/50000.
+
+The history weight is still the ORIGINAL chi from (AGB7)--(AGB9).
+On this interval,
+log[chi(47/32)/chi(3/2)]<=4sqrt(6)h=sqrt(6)/8<1/3.
+The exponential Taylor series is below its geometric majorant3/2.
+Combining the reference's all-time positive lower bound with 3/2 times
+the physical error integral yields the normalized weighted lower bound
+2.8037e-5>1/50000. Thus ordinary and original-weighted work are positive.
+The certificate implies some actual positive stretching in the interval;
+it does not claim pointwise positivity everywhere from the integral alone.
+
+This is actual finite-amplitude unforced renewal in the SAME family,
+not an independent forcing experiment. Local existence and the bounded
+full-gradient prefix allow continuation through 3/2. The physical comparison
+and arithmetic model are analytic/computational, not Lean-certified.
+No singularity or violation of a finite original-data allowance is asserted.
+
+### One original reserve pays all three complete correction channels
+
+For arbitrary finite A,B,C and nu>0, define the deterministic correction
+and its nonnegative original stock by
+
+```text
+L12(t)=nu^-9 sum_(i,j,k) A^i B^j C^k F_ijk(nu*t),
+R12(t)=2chi0 nu^-10 sum_(i,j,k) |A|^i |B|^j |C|^k
+                       integral_(nu*t)^infinity H_ijk(s)ds>=0,
+R12prime+2chi|L12|<=0.                                (HTR8)
+```
+
+The sum has precisely the three channels in (HTR1); H_ijk takes absolute
+values of every coefficient of F_ijk. All decay rates are positive.
+Exact tail differentiation checks the payment over the entire time
+interval. R12(0) is finite from the original parents and viscosity.
+Its physical scaling follows u_nu(t;A,B,C)=nu u_1(nu*t;A/nu,B/nu,C/nu).
+Every later seam inherits this stock; no child receives another allowance.
+
+Retain the complete actual defect at ALL finite amplitudes:
+
+```text
+eta14=ACTUAL g(rho)-L_rho-L12,
+OPEN: 2integral_0^t chi eta14<=nu integral_0^t chi Drho+K14,
+K14 finite from the original datum,nu,H BEFORE every same-datum prefix.
+                                                            (HTR9)
+```
+
+Only in the small-amplitude expansion does eta14 start at degree14.
+Its definition at arbitrary amplitude discards nothing. Since L_rho<=0
+and (HTR8) pays the complete next correction, (HTR9) would imply
+
+```text
+||grad u(t)||2^2<=E0+Q0+R12(0)+K14,
+Q0=chi0[259E0^2/(216nu^2)+11E0^(3/2)/nu],
+with nu/4 generated-fluid dissipation still retained.        (HTR10)
+```
+
+This uses the actual order-one consumer (AGB8)--(AGB9). The remaining
+task is a physical bound on the complete evolving defect, including
+every later return, and a finite combined price through changing scales
+and general geometry. Independent prices for successive coefficients
+alone do not establish that bound. Permanent higher-tail depletion and
+its leading upper forecast fail; finite signed-history payment remains open.
+
+Run `python3 -O labs/higher_tail_renewal.py` for the full exact coefficient,
+actual-jet and original-price receipts. Run
+`python3 -O labs/higher_tail_renewal_prefix.py` for exact time quadrature,
+an independent nonzero physical cubic fixture at the actual transform size,
+original-weight receipts and all forty-eight carried scalar controls.
+Its `--generate` option regenerates the complete spatial-residual prefix
+and later work enclosure. The result archives record both evidence layers.
+The analytic PDE arguments above are not proved by Python execution.
+This step changes no Lean declarations or axioms.

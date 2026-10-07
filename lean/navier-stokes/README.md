@@ -31,7 +31,10 @@ Retaining the entire actual first generated band now supplies an analytic
 payment for its complete joint interaction at every amplitude. Its three
 compatible shapes generate nonzero coupled output, which the payment
 retains. The higher tail's complete leading coefficient is depleting over
-all time; its full nonlinear history remains open.
+all time. Its next complete correction has three amplifying parent channels
+with finite original-data prices. A continuous-prefix enclosure also gives
+a later positive higher-tail return on the same actual coupled family,
+including the original history weight. The full nonlinear history remains open.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -57,6 +60,18 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [higher-tail renewal](labs/README.md#a-depleting-higher-tail-also-renews-stretching)
+retains the entire actual first generated band. The next complete nonlinear
+correction has positive accumulated work in each of its three parent
+channels, with an explicit original-data payment. An analytic global
+small-data comparison establishes positive correction work in actual
+histories. For `(2cos y+cos z,0,cos x)` at viscosity `1/4`, forty-eight
+continuous residual intervals and a derivative-error balance also enclose
+a positive later higher-tail return after initial depletion, including
+the original history weight. This rules out permanent higher-tail depletion;
+the complete higher remainder and a scale-summable payment remain open.
+The physical results are analytic/computational, not new Lean PDE theorems.
 
 The [complete actual generated band](labs/README.md#the-entire-actual-generated-band-has-a-paid-joint-interaction)
 retains all three symmetry-compatible shapes and their joint source,

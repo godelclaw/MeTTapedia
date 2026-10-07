@@ -58,47 +58,35 @@ Formal Results, Analytic Mechanisms and the Open Budget}
 \begin{abstract}
 Ben Goertzel's Navier--Stokes programme connects stochastic viscosity,
 geometric depletion of vorticity stretching, and control of complete
-histories. This note records the current mathematical implementation of that
-programme. The original SG--Cole--Hopf adjoint hypothesis fails in the audited
-Fourier shear model. The repaired approach retains stochastic-Lagrangian
-transport and geometric feedback, while making the remaining payment estimate
-an obligation about actual unforced solutions.
+histories. This note records its current mathematical implementation and
+the remaining arbitrary-data regularity estimate.
 
 Local solutions, uniqueness, pressure reconstruction and conditional
 continuation are checked in Lean in the stated periodic and whole-space
-classes. Compatible whole-space solution segments have additive signed costs;
-one nonnegative reserve would bound all their continuations. Analytic
-calculations provide finite payments for original heat parents and several
-controlled interaction classes. A reciprocal periodic benchmark now has a
-complete pressure-history payment from an enclosed prefix and a viscous
-Bellman tail. A different coupled family generates positive
-self-stretching, has a paid leading return, and has a strictly depleting next
-amplitude coefficient. Its complete defect equation retains pressure,
-parent work and mixed diffusion. An enclosed unit-amplitude member now has
-a complete higher-return payment and a persistent parent-phase reversal;
-the all-amplitude family estimate remains open.
-For the actual unit-band decomposition, original-parent inputs now have
-a finite analytic payment at every amplitude. Its generated modes have
-positive self-stretching, and a finite smooth burst can exceed any fixed
-viscous fraction. This requires a nonzero history allowance; it does not
-refute a finite full-datum reserve.
-Retaining the actual aligned first-source history now gives a complete
-original-data payment for its interaction with the remaining descendants,
-at every amplitude. The residual's first return is depleting; its later
-work can nevertheless become positive. A global analytic small-data
-construction now gives one actual unforced history with early depletion,
-later positive stretching and positive accumulated weighted residual work.
-An explicit initial reserve pays the complete leading renewal. The higher
-nonlinear remainder remains open. Retaining the entire actual first generated
-band now pays its complete joint interaction at every amplitude, including
-the nonzero output of its three separately non-self-interacting shapes.
-The higher tail's complete leading coefficient is depleting for all time;
-its full nonlinear history and the estimate across scales remain open.
+classes. Actual compatible solution segments have additive signed costs.
+A nonnegative reserve, finite from the original datum, viscosity and horizon,
+would bound all their continuations. Constructing that reserve is open.
+
+Analytic estimates pay original-parent inputs and the complete joint
+interaction of the first generated frequency band in a coupled family at
+every finite amplitude. Its higher fluid has a depleting leading return,
+but the next complete nonlinear correction has three amplifying parent
+channels, each with a finite original-data price. Global small-data
+comparisons identify positive correction work in actual histories; a
+continuous-prefix enclosure also establishes a later positive higher-tail
+return after initial depletion in a finite-amplitude unforced flow.
+Permanent depletion fails, while finite complete-history payment remains
+possible. The arbitrary-amplitude nonlinear remainder, combined prices
+through changing scales, and general geometry remain uncontrolled.
+
+The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
+shear model. The repair uses conditional stochastic-Lagrangian covector
+reconstruction and retains pressure, covariance and hidden parents.
 Distinction observers connect a uniform margin below saturation to
-continuation, and expose directional information lost by coarse summaries.
-The arbitrary-data finite-horizon history estimate remains open. Earlier
-formal derivations are retained as appendices, with their original hypotheses
-and model boundaries.
+continuation, without supplying that margin. The physical estimates and
+continuum enclosures are analytic or computational, separate from the
+Lean-certified implications. Earlier derivations are retained as appendices
+with their hypotheses and model boundaries.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -1146,6 +1134,117 @@ interpretation and continuation transfer are analytic with exact checks;
 no new Lean declaration is claimed. Complete higher payment, prices across
 scales, general unsymmetric data and whole-space transfer remain open.
 
+\subsection{The higher fluid also renews stretching}
+\label{sec:current-higher-renewal}
+
+Removing the entire first generated band does not give permanent depletion
+of the remaining fluid. The next complete solution-map coefficient uses
+every ordered partition of degrees $(3,3,6)$, $(3,4,5)$ and $(4,4,4)$.
+All pressure and velocity outputs remain. At viscosity one,
+\[
+ \begin{aligned}
+ g(\rho_\lambda)&=\lambda^{10}A^4B^2C^4G_\rho(t)
+       +\lambda^{12}\sum_{(i,j,k)\in\mathcal I}
+                    A^iB^jC^kF_{ijk}(t)+\mathcal R_{14}(t),\\
+ \mathcal I&=\{(4,2,6),(4,4,4),(6,2,4)\}.
+ \end{aligned}
+\]
+Translation parity and the invariant zero-parent cases justify the entire
+ten-dimensional degree-twelve parameter space. Ten exact fixtures, an
+independent parent, actual time jets at a different viscosity and literal
+vorticity contractions reconstruct the three surviving channels. Each has
+positive total time integral and positive ninth derivative at zero:
+\[
+ F_{426}^{(9)}(0)=\frac{4627}{1056},\qquad
+ F_{444}^{(9)}(0)=\frac{8015}{144},\qquad
+ F_{624}^{(9)}(0)=\frac{3008051}{10560}.
+\]
+For unit parents, write $G_{12}=F_{426}+F_{444}+F_{624}$. Its complete net is
+\[
+ I_{12}=\int_0^\infty G_{12}(t)\,dt
+ =\frac{3223590835793494022092219}
+        {1114620334542398815526191104000000}>0.
+\]
+These are complete coefficients, not a large-amplitude truncation.
+
+\paragraph{The correction occurs in actual histories.}
+The global weighted Wiener contraction used above has radius
+$r_*=1/1536$ and bound $M=1/16$ for the full solution. The exact higher
+projection is a contraction in that norm. Even analyticity and Cauchy's
+inequality give, on the entire time interval and $|\lambda|\le r_*/2$,
+\[
+ \begin{aligned}
+ \eta_{\rho,\lambda}(t)&=g(\rho_\lambda(t))-\lambda^{10}G_\rho(t),\\
+ |\eta_{\rho,\lambda}(t)-\lambda^{12}G_{12}(t)|
+       &\le2M^3e^{-3t/4}(|\lambda|/r_*)^{14}.
+ \end{aligned}
+\]
+Let $I_{12}^{\rm abs}$ be the integral obtained by taking absolute values
+of all exponential-polynomial coefficients of $G_{12}$. The original-data
+condition
+\[
+ 0<\lambda^2\le\min\left\{\frac{r_*^2}{4},\,
+ \frac{3I_{12}r_*^{14}}{32M^3},\,
+ \left[\frac{I_{12}}{64(I_{12}^{\rm abs}+I_{12}/4)}\right]^2,\,
+ \frac1{256}\right\}
+\]
+pays the integrated full remainder and the actual weight variation. Thus
+\[
+ \int_0^\infty\vartheta_\lambda(t)
+             \eta_{\rho,\lambda}(t)\,dt\ge\frac{\lambda^{12}I_{12}}2>0.
+\]
+The actual work cannot always lie below its depleting leading forecast.
+This small-data assertion concerns the correction; it does not claim that
+the higher tail itself stretches positively in this regime.
+
+\paragraph{A finite-amplitude unforced return.}
+For $u_0=(2\cos y+\cos z,0,\cos x)$ and $\nu=1/4$, the analytic local law is
+$g(\rho(t))=-t^7/192+O(t^8)$. Forty-eight complete continuous residual
+intervals carry the full NS velocity and gradient errors from time zero
+through $3/2$. A cubic Bernstein enclosure and independent exact time
+quadrature, together with the full derivative-error diffusion balance, give
+\begin{equation}\label{eq:current-higher-positive-return}
+ \int_{47/32}^{3/2}g(\rho(t))\,dt>\frac1{50000},\qquad
+ \int_{47/32}^{3/2}\vartheta(t)g(\rho(t))\,dt
+          >\frac{\vartheta(3/2)}{50000}.
+\end{equation}
+The comparison retains every output outside the finite reference; it uses
+the complete physical residual rather than identifying a Galerkin flow with
+the fluid. The mean-zero Agmon inequality controls the error's own cubic
+work from its gradient bound and integrated second-derivative cost.
+The original clock gives $\vartheta(47/32)/\vartheta(3/2)<3/2$.
+Consequently the same actual unforced history depletes initially and
+renews positive higher-tail work later. This is analytic/computational under
+the stated binary64 enclosure model, not a Lean theorem or a blowup.
+
+\paragraph{An original reserve pays the complete correction.}
+For arbitrary finite parents and positive viscosity, set
+\[
+ L_{12}(t)=\nu^{-9}\sum_{\mathcal I}A^iB^jC^kF_{ijk}(\nu t).
+\]
+Let $H_{ijk}$ take absolute values of every coefficient in $F_{ijk}$. Then
+\[
+ R_{12}(t)=2\vartheta_0\nu^{-10}\sum_{\mathcal I}|A|^i|B|^j|C|^k
+                      \int_{\nu t}^\infty H_{ijk}(s)\,ds\ge0,
+ \qquad R_{12}'+2\vartheta|L_{12}|\le0.
+\]
+The stock is finite from the original datum; it pays the entire correction
+at all finite amplitudes, without reading the future solution. Retain
+$\eta_{14}=g(\rho)-L_\rho-L_{12}$ exactly. One finite original allowance
+\begin{equation}\label{eq:current-higher-fourteen-payment}
+ 2\int_0^t\vartheta\eta_{14}
+       \le\nu\int_0^t\vartheta D_\rho+K_{14}
+\end{equation}
+before every same-datum prefix would imply
+\[
+ \|\nabla u(t)\|_2^2\le E_0+Q(0)+R_{12}(0)+K_{14},
+\]
+with the same $\nu/4$ generated-fluid dissipation left over.
+The complete higher payment remains open. Positive renewal invalidates
+a permanent sign shortcut, while finite signed-history payment remains
+the physical target. The next estimate must control the complete evolving
+remainder and a finite combined price through changing scales.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -1223,8 +1322,11 @@ The calculations give positive mechanisms and precise restrictions:
 The next physical estimate is the complete higher contract
 \eqref{eq:current-band-higher-payment}, after the entire actual first
 generated band's joint interaction has been paid. Its complete leading
-coefficient is depleting for all time, while its exact higher nonlinear
-defect remains unpaid. The aligned-response alternative
+coefficient is depleting for all time, while the next full correction has
+amplifying parent channels and a finite original price. The actual higher
+tail also renews positive work later on a finite-amplitude unforced history.
+The complete remainder in \eqref{eq:current-higher-fourteen-payment}
+remains unpaid. The aligned-response alternative
 \eqref{eq:current-residual-payment} retains an actual later sign reversal,
 with a paid leading renewal and open higher contract
 \eqref{eq:current-residual-higher-payment}.
@@ -1254,6 +1356,13 @@ shapes and their nonzero joint source. It applies throughout every available
 prefix at every finite amplitude, and to initial high tails with the same
 symmetries. Closing the full higher history, rather than assuming that its
 leading sign persists, remains the next physical obligation.
+
+Permanent depletion of the actual higher tail is ruled out by
+\eqref{eq:current-higher-positive-return}. The finite history payment is
+not refuted. A useful next bound must control the complete defect along
+actual evolving solutions, retaining inherited pressure and all generated
+parents, and explain how its original price survives refinement of the
+frequency interface.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -1301,6 +1410,10 @@ Later residual renewal and its leading price
 Entire actual generated-band interaction
  & Analytic all-prefix payment; complete joint source and depleting leading tail
  & Full higher nonlinear history, changing scales and unsymmetric data \\
+Higher-tail nonlinear renewal
+ & Analytic paid complete correction; actual small-data correction;
+   enclosed later positive return with the original weight
+ & Full nonlinear remainder and finite combined price across scales \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -1329,7 +1442,8 @@ The current source entry points are:
        inputs, full rate and actual burst GPP1--GPP12, and aligned-child
        payment and residual consumer ACH1--ACH11, and actual later renewal,
        global remainder and leading price RLR1--RLR13, and the complete
-       generated-band joint payment and higher consumer AGB1--AGB12.
+       generated-band joint payment and higher consumer AGB1--AGB12,
+       and complete higher renewal and correction payment HTR1--HTR10.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -1362,6 +1476,13 @@ The current source entry points are:
        identities, joint-source geometry, full material equations and
        all-prefix original payment constants. The complete leading higher
        coefficient is depleting; the full nonlinear history remains open.
+ \item \path{higher_tail_renewal.py} and its result archive:
+       complete degree-twelve parent channels, independent actual time jets,
+       analytic global correction comparison and finite original prices.
+       \path{higher_tail_renewal_prefix.py} and its result archive retain
+       all 48 continuous residual/control intervals and the later ordinary
+       and weighted higher-work enclosures. Scalar replay alone does not
+       regenerate their spatial premises; the full generating loop is retained.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.
