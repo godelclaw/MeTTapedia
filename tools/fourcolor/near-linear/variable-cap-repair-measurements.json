@@ -1,0 +1,133 @@
+{
+  "updated": "2026-10-07T15:27:08.232879+00:00",
+  "classification": "KERNEL_CHECKED_PARAMETERIZED_CAP_REPAIR_AND_GRAPH_WITNESSES",
+  "source": {
+    "configuration": "D0099.conf",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "vertices": 19,
+    "ordered_boundary_vertices": 11,
+    "core_vertices": 8,
+    "attribution": "Yuta Inoue catalogue (MIT); source and Kempe semantics reuse Gonthier and Chris Emery."
+  },
+  "replay_target": "kernelPinchedStrip",
+  "checked_stages": [
+    "kernelPinchedStrip (pinched law)",
+    "kernelCrossCap",
+    "kernelCapWitnesses"
+  ],
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.StripPinchedRepair",
+      "source_sha256": "a144610c96c903c2d87b1746590c73f0f28e59c0abd8dbfe24918483facaece9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 125.795,
+      "olean_bytes": 263488,
+      "olean_sha256": "96c02530e887aee2f4b1a1636d184bdeaabc6dd4611a51c700dcf288f275b6f3",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripPinchedRepair.lean",
+      "source_bytes": 6911
+    },
+    {
+      "module": "MettapediaFourColor.StripCrossCapRepair",
+      "source_sha256": "3fc8e90ecc12d0c94f9928144bfbac430d62128c7958a3e8a16c5589d0c8918d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 119.131,
+      "olean_bytes": 396048,
+      "olean_sha256": "be3e69db997ae0e0a12d54fff3432de4f1e8fb84ba2cfd760a452da08e935175",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCrossCapRepair.lean",
+      "source_bytes": 6135
+    },
+    {
+      "module": "MettapediaFourColor.StripCapReconstruction",
+      "source_sha256": "2dbbad1b6cc11697280a0d0e0644378258bcf74ed2feee72a074d3526deafe87",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.347,
+      "olean_bytes": 131768,
+      "olean_sha256": "a7a6b8d926eccdb56b6d6d170641d1d90de430a74db3892dda471809fa340d1e",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapReconstruction.lean",
+      "source_bytes": 4274
+    },
+    {
+      "module": "MettapediaFourColor.StripCapRepairAudit",
+      "source_sha256": "e04a6454ea53b29753460cbfb371d9cb2a95850bfa3dec94a26508dbe9112847",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.35,
+      "olean_bytes": 2600,
+      "olean_sha256": "d3bcc2f23e785d167ece1479a81f7c36b73d1be5bc43576924f76b9010aa667b",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripCapRepairAudit.lean",
+      "source_bytes": 3158
+    }
+  ],
+  "replay_totals": {
+    "frontend_wall_seconds": 253.623,
+    "source_bytes": 20478,
+    "olean_bytes": 793904,
+    "dependencies_prebuilt": true,
+    "combined_target_replayed": false
+  },
+  "audit": {
+    "roots": 14,
+    "transitive_declarations": 12340,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "excluded_dependencies": [
+      "sorryAx",
+      "Lean.ofReduceBool",
+      "FourColor.Bulk",
+      "FourColor.fourColorTheorem",
+      "FourColor.CompositionalComplete",
+      "FourColor.WheelRepairData",
+      "FourColor.ExceptionalRepairData",
+      "FourColor.ResidualSeedRepairData",
+      "FourColor.DiamondProfileData"
+    ]
+  },
+  "checked_laws": [
+    "One parameterized pinched-cap repair admits every boundary satisfying its explicit four-colour guard, with the same two original-component anchors at positions 0 and 10.",
+    "One parameterized cross-cap repair uses positions 0 and 3 for all six related original input forms. It composes the pinched law or an existing symbolic source repair in the same exterior.",
+    "Each selector kernel-checks colour and partner constraints through the interval recurrence. No table of exterior matchings or full source colourings is stored.",
+    "Compatible actual graph colourings align all eleven ordered source and exterior ports by one global translation, including repeated exterior ports.",
+    "An actual planar triangulated disk rotation supplies the required exterior Kempe closure. Its initial boundary class remains explicit."
+  ],
+  "pinched_normalized_guard_forms": 11,
+  "original_inputs_repaired_here": 6,
+  "previous_base_input_forms": 3,
+  "displayed_original_input_forms_repaired_total": 9,
+  "displayed_original_input_forms_remaining": 6,
+  "new_colouring_witness_table_bytes": 0,
+  "new_matching_table_bytes": 0,
+  "actual_graph_consumer": "FourColor.StripCapReconstruction.cross_compatible",
+  "planar_disk_consumer": "FourColor.StripCapReconstruction.cross_disk_compatible",
+  "accounting": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "discharging_computations_removed": 0,
+    "coverage_configurations_retained": 633,
+    "original_certificate_dependencies_retained": 629,
+    "published_discharging_rule_labels_retained": 32,
+    "kernel_seconds_saved": 0
+  },
+  "remaining": [
+    "The six remaining displayed original inputs need a shared repair or a justified revised decomposition.",
+    "The smaller replacement must actually supply the admitted colouring contract. Selected input repairs alone do not establish this.",
+    "A strict ambient reduction preserving the intended embedded-map class and independently stated geometric supply remain open.",
+    "Finite colour-and-partner checks remain. The new source is compact, but the selector replay cost is not credited as a kernel saving.",
+    "No coverage entry, classical configuration certificate dependency, or complete-assembly check is removed by this milestone."
+  ],
+  "regression_checks": {
+    "kernelComplete": "passed",
+    "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  }
+}

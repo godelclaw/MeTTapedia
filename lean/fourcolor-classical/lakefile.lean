@@ -1805,3 +1805,44 @@ target kernelCapCupRouting pkg : Unit := do
         "AdjacentCapSelection", "CapCupRoutingAudit"]
       cwd := pkg.dir
       env := env }
+
+/-- Replay the shared two-anchor repair for a variable triangle-strip cap. -/
+target kernelPinchedStrip pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/pinched-strip",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripPinchedRepair",
+        "StripCrossCapRepair", "StripCapReconstruction", "StripCapRepairAudit"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay the cross-cap repair against the checked pinched-cap library. -/
+target kernelCrossCap pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/cross-cap",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripCrossCapRepair"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Check actual compatible graph witnesses against the checked cap laws. -/
+target kernelCapWitnesses pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/cap-witnesses",
+        "--library-output", ".lake/build/lib/lean", "--modules", "StripCapReconstruction",
+        "StripCapRepairAudit"]
+      cwd := pkg.dir
+      env := env }

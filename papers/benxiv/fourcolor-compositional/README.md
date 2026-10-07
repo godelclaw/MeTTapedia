@@ -40,10 +40,20 @@ laws and their scope are recorded in the
 - The selector's thirty-two-root audit passes. The six routing modules replay
   in 27.264 frontend seconds with dependencies already built. This local cost
   is not a whole-proof saving or a colouring-algorithm runtime bound.
-- The twelve residual forms, an ambient strict reduction, geometric supply
-  and termination for the complete intended class remain open. The three
-  repaired forms close a local routing obligation; they establish no
-  coverage saving or repair closure of the entire family.
+- Two [parameterized cap laws](../../../lean/fourcolor-classical/MettapediaFourColor/StripCrossCapRepair.lean)
+  repair six further original inputs by shared component anchors and
+  existing symbolic continuations. Their
+  [actual graph consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripCapReconstruction.lean)
+  reconstructs source and exterior colourings agreeing at all eleven ports;
+  planar disk geometry supplies exterior closure. The
+  [receipt](../../../tools/fourcolor/near-linear/variable-cap-repair-measurements.json)
+  records the fourteen-root audit, finite colour-and-partner checks and
+  replay cost. No matching or full-colouring table is added.
+- Nine of the fifteen displayed inputs are now repaired. Six residual
+  inputs, the smaller replacement's colouring contract, an ambient strict
+  reduction, geometric supply and termination for the complete intended
+  class remain open. This local advance removes no coverage entry or
+  classical certificate dependency.
 
 ## Detailed development
 

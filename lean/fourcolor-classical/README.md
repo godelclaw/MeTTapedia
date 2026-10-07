@@ -12,14 +12,29 @@ for each of three D0099 base forms. Both exits retain that exterior
 chromogram and reconstruct all nineteen source vertices with two explicit
 core-colouring formulas. The hidden cap choices remain correlated.
 
-The twelve residual forms, ambient strict reduction and geometric supply
-remain open. These laws remove no coverage entry or classical certificate
-dependency.
+Two further [shared cap laws](MettapediaFourColor/StripCrossCapRepair.lean)
+now repair six related original inputs. The
+[pinched-cap law](MettapediaFourColor/StripPinchedRepair.lean) uses the same
+two component anchors for every boundary satisfying its explicit guard;
+the cross-cap law composes it with existing symbolic repairs. The
+[graph consumer](MettapediaFourColor/StripCapReconstruction.lean) reconstructs
+compatible source and exterior colourings agreeing at all eleven ports.
+Planar disk geometry supplies the required Kempe closure.
+
+Nine of the fifteen displayed inputs are repaired. Six residual inputs,
+the smaller replacement's colouring contract, ambient strict reduction and
+geometric supply remain open. These laws remove no coverage entry or
+classical certificate dependency.
 
 Replay `lake build kernelCapCupRouting`; the
 [receipt](../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json)
 records the thirty-two-root dependency audit, compact proof sources and
 measured replay cost. No new table of colouring witnesses is used.
+Replay `lake build kernelPinchedStrip` for the new laws and graph consumers;
+their [receipt](../../tools/fourcolor/near-linear/variable-cap-repair-measurements.json)
+records the fourteen-root audit and retained finite colour-and-partner
+checks. The compact proof sources add no matching or full-colouring table;
+their measured replay cost is not credited as a kernel saving.
 
 The [constructive sector recognizer](MettapediaFourColor/SevenPairSectorRecognition.lean)
 now builds the shared seven-pair chart from one actual directed edge.

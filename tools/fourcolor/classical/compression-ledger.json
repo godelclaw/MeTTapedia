@@ -6969,5 +6969,24 @@
     "original_certificate_dependencies_removed": 0,
     "complete_assembly_checks_removed": 0,
     "credited_kernel_seconds_saved": 0
+  },
+  "variable_cap_repair": {
+    "receipt": "../near-linear/variable-cap-repair-measurements.json",
+    "status": "Two parameterized laws and compatible actual graph witnesses are kernel checked for six additional original inputs. Together with the prior three base forms, nine of the fifteen displayed inputs are repaired. The six residual inputs, smaller-replacement input contract, strict ambient reduction and geometric supply remain open.",
+    "structural_anchor_laws": 2,
+    "new_original_inputs_repaired": 6,
+    "displayed_original_inputs_repaired_total": 9,
+    "displayed_original_inputs_remaining": 6,
+    "proof_source_bytes": 20478,
+    "frontend_wall_seconds": 253.623,
+    "olean_bytes": 793904,
+    "dependency_audit_roots": 14,
+    "dependency_audit_declarations": 12340,
+    "new_colouring_witness_table_bytes": 0,
+    "new_matching_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "complete_assembly_checks_removed": 0,
+    "credited_kernel_seconds_saved": 0
   }
 }
