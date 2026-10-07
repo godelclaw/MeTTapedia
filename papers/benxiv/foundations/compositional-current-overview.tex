@@ -352,6 +352,17 @@ admitted colouring, directly or by justified compatible choices. Class
 preservation and independent geometric supply remain open, as do the three
 R3 forms without the additional geometry.
 
+A separate \href{../../tools/fourcolor/near-linear/actual-fibre-supply-measurements.json}{program replay}
+now checks compatible input supply on that same
+sphere without assuming an initial boundary form. All 54,988 exterior
+colourings, up to global palette renaming, reach direct full-source
+extension in at most three actual component switches. The verifier
+independently reconstructs every input, including the 287 requiring three switches.
+Among them, 280 admit a useful corner switch first; seven need a different
+first component choice for a shortest repair. This supports investigating
+geometric preparation of compatible choices. It is evidence on one fixed
+exterior, not a uniform Lean theorem or geometric coverage.
+
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
 reconstruction. The completed classical theorem provides a reliable
@@ -395,31 +406,19 @@ The concise source map is:
 \small
 \begin{itemize}
 \setlength{\itemsep}{2pt}
-\item \texttt{Complete}, \texttt{CompleteAudit} and
-\texttt{DiamondFamilyReducibility}: the classical endpoint, audit and
-shared diamond replacements.
-\item \texttt{LocalCoverageAssembly} and \texttt{FlatNeighborhoodCoverage}:
-conditional supply assembly and its actual-map consumers.
-\item \texttt{StripSourceExtension}, \texttt{CapJointTransport} and
-\texttt{CapRechoice}: full-source reconstruction, compatible cap updates
-and the need to revise hidden witnesses.
-\item \texttt{PartitionedBoundary}, \texttt{BoundaryDistinction} and
-\texttt{BoundaryDistinctionAudit}: exact region transport, the two
-interface failures and their actual source application.
-\item \texttt{KempeCupSplice}, \texttt{KempeCupLift} and
-\texttt{KempeComponentSwitch}: uniform cap splicing, reverse lifting and
-switching unions of original components.
-\item \texttt{AdjacentCapSourceRepair}, \texttt{AdjacentCapSelection} and
-\texttt{CapCupRoutingAudit}: explicit source witnesses and the selector
-for all accepted exteriors of the three base forms.
-\item \texttt{StripPinchedRepair} and \texttt{StripCrossCapRepair}:
-six further inputs; \texttt{StripCapReconstruction} and its audit
-retain compatible actual graph witnesses.
-\item \texttt{StripAlternatingEntry}, \texttt{StripSourceDecision} and
-\texttt{StripAlternatingReconstruction}: three R0 inputs, exact shared
-ear evaluation and conditional ambient reconstruction with size descent.
-\item \texttt{StripCapEdgeRelease} and \texttt{StripCapEdgeReconstruction}:
-geometric component isolation, one switch and whole-map reconstruction.
+\item Classical endpoint and residual coverage:
+\texttt{Complete}, \texttt{CompleteAudit}, \texttt{DiamondFamilyReducibility},
+\texttt{LocalCoverageAssembly}, \texttt{FlatNeighborhoodCoverage}.
+\item Shared witnesses and exact boundary histories:
+\texttt{StripSourceExtension}, \texttt{CapJointTransport}, \texttt{CapRechoice},
+\texttt{PartitionedBoundary}, \texttt{BoundaryDistinction}, \texttt{BoundaryDistinctionAudit}.
+\item Cap splicing, lifting and original-component selection:
+\texttt{KempeCupSplice}, \texttt{KempeCupLift}, \texttt{KempeComponentSwitch},
+\texttt{AdjacentCapSourceRepair}, \texttt{AdjacentCapSelection}, \texttt{CapCupRoutingAudit}.
+\item Further repairs and actual-map reconstruction:
+\texttt{StripPinchedRepair}, \texttt{StripCrossCapRepair}, \texttt{StripCapReconstruction},
+\texttt{StripAlternatingEntry}, \texttt{StripSourceDecision}, \texttt{StripAlternatingReconstruction},
+\texttt{StripCapEdgeRelease}, \texttt{StripCapEdgeReconstruction}.
 \end{itemize}
 \endgroup
 

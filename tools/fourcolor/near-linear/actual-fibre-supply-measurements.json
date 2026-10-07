@@ -1,0 +1,395 @@
+{
+  "classification": "Independent program check; no new Lean theorem",
+  "contract": "Every colouring of the fixed induced exterior reaches direct full-source extension by actual component switches.",
+  "fixture": "lean/fourcolor-classical/MettapediaFourColor/StripSixPhaseExample.lean",
+  "fixture_sha256": "65ad025f7b840cb51d9cd7fb295d0a2ce4442deda6ee78aa6ac23a7e399fa2be",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "verifier_sha256": "f4c303b80e76f29c01a2d9745e55ca149fc06559e73e01cab4aa384c279b53bd",
+  "geometry": {
+    "vertices": 39,
+    "faces": 74,
+    "minimum_degree": 5,
+    "cycles_by_length": {
+      "3": 74,
+      "4": 111,
+      "5": 241
+    },
+    "shore_counts": [
+      {
+        "length": 3,
+        "side_vertices": [
+          0,
+          36
+        ],
+        "cycles": 74
+      },
+      {
+        "length": 4,
+        "side_vertices": [
+          0,
+          35
+        ],
+        "cycles": 111
+      },
+      {
+        "length": 5,
+        "side_vertices": [
+          0,
+          34
+        ],
+        "cycles": 222
+      },
+      {
+        "length": 5,
+        "side_vertices": [
+          1,
+          33
+        ],
+        "cycles": 19
+      }
+    ],
+    "obstructing_cycles": 0,
+    "first_obstruction": null
+  },
+  "palette_normalization_triangle": [
+    0,
+    1,
+    15
+  ],
+  "palette_normalization_role": "Observation only; reconstructed histories contain actual switches on the original palette.",
+  "normalised_exterior_colourings": 54988,
+  "labelled_exterior_colourings": 1319712,
+  "enumeration_nodes": 182436,
+  "direct_extension_seeds": 9884,
+  "all_fibres_reach_extension": true,
+  "single_component_distance_counts": {
+    "0": 9884,
+    "1": 31312,
+    "2": 13505,
+    "3": 287
+  },
+  "directed_physical_queries": 889092,
+  "hardest_colourings_independently_reconstructed": 287,
+  "exterior_colourings_independently_reconstructed": 54988,
+  "hardest_colourings_with_descending_corner_singleton": 280,
+  "hardest_preparation_pattern_counts": {
+    "one_component_then_corner_then_one_component": 168,
+    "two_corner_preparations_then_one_component": 116,
+    "corner_then_two_components": 1,
+    "neither_preparation_pattern": 2
+  },
+  "sample_histories": [
+    {
+      "initial": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        0,
+        2,
+        1,
+        1,
+        2,
+        1,
+        2,
+        2,
+        3,
+        1,
+        3,
+        0,
+        0,
+        2,
+        3,
+        3,
+        3,
+        0,
+        0,
+        2,
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "support": [
+            0,
+            1,
+            2,
+            12,
+            14,
+            18,
+            20,
+            26
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "support": [
+            9
+          ]
+        },
+        {
+          "pair": [
+            1,
+            3
+          ],
+          "support": [
+            0
+          ]
+        }
+      ],
+      "final_boundary": [
+        3,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        1,
+        2
+      ],
+      "core_witness": [
+        1,
+        0,
+        1,
+        3,
+        3,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "initial": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        0,
+        2,
+        2,
+        1,
+        2,
+        1,
+        2,
+        1,
+        3,
+        1,
+        3,
+        0,
+        0,
+        2,
+        3,
+        3,
+        3,
+        0,
+        0,
+        2,
+        3,
+        3
+      ],
+      "steps": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "support": [
+            0,
+            1,
+            2,
+            12,
+            14,
+            18,
+            20,
+            26
+          ]
+        },
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "support": [
+            9,
+            16,
+            27
+          ]
+        },
+        {
+          "pair": [
+            1,
+            3
+          ],
+          "support": [
+            0
+          ]
+        }
+      ],
+      "final_boundary": [
+        3,
+        0,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        1,
+        2
+      ],
+      "core_witness": [
+        1,
+        0,
+        1,
+        3,
+        3,
+        3,
+        0,
+        1
+      ]
+    },
+    {
+      "initial": [
+        0,
+        1,
+        0,
+        2,
+        0,
+        1,
+        2,
+        0,
+        2,
+        0,
+        2,
+        2,
+        3,
+        2,
+        0,
+        2,
+        3,
+        1,
+        3,
+        3,
+        1,
+        0,
+        2,
+        1,
+        3,
+        0,
+        1,
+        0,
+        2,
+        1,
+        1
+      ],
+      "steps": [
+        {
+          "pair": [
+            0,
+            1
+          ],
+          "support": [
+            0,
+            1,
+            2,
+            14,
+            20,
+            29
+          ]
+        },
+        {
+          "pair": [
+            0,
+            2
+          ],
+          "support": [
+            1,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            13,
+            15,
+            20,
+            21,
+            25,
+            27,
+            28
+          ]
+        },
+        {
+          "pair": [
+            0,
+            3
+          ],
+          "support": [
+            4,
+            10,
+            12,
+            13,
+            15,
+            18,
+            19,
+            24,
+            28,
+            29
+          ]
+        }
+      ],
+      "final_boundary": [
+        1,
+        2,
+        1,
+        2,
+        3,
+        1,
+        0,
+        2,
+        0,
+        2,
+        3
+      ],
+      "core_witness": [
+        3,
+        1,
+        0,
+        2,
+        3,
+        3,
+        1,
+        0
+      ]
+    }
+  ],
+  "seconds": 15.002717622090131,
+  "limits": [
+    "One fixed planar exterior; no uniform three-switch theorem.",
+    "Zero-charge flat-neighbourhood and minimal-counterexample hypotheses are not supplied.",
+    "No independent occurrence supply or general replacement-class preservation theorem.",
+    "No source reducibility certificate or stored strategy table is exported.",
+    "No catalogue entry or classical certificate dependency is removed."
+  ]
+}

@@ -5961,3 +5961,47 @@ unrestricted displayed-input account remains twelve repaired and three open.
 Automatic supply of an admitted smaller-map colouring, the representation
 properties required by induction, and independent geometric occurrence supply
 remain open. No coverage entry or classical certificate dependency is removed.
+
+## Actual exterior fibre test
+
+The [independent replay](audit_actual_fibre_supply.py) tests compatible input
+supply on the same 39-vertex sphere, with its 31-vertex induced exterior.
+It enumerates every proper exterior colouring up to global colour renaming
+and recomputes complete physical components after each switch. Its target
+is direct extension into all nineteen source vertices. No selected repair
+domain or abstract replacement of the exterior matching is used.
+
+```sh
+python3 tools/fourcolor/near-linear/audit_actual_fibre_supply.py
+```
+
+All 54,988 normalized exterior colourings reach direct extension. The
+[receipt](actual-fibre-supply-measurements.json) records their exact distances
+in single-component switches:
+
+| Distance | Colourings |
+|---|---:|
+| 0 | 9,884 |
+| 1 | 31,312 |
+| 2 | 13,505 |
+| 3 | 287 |
+
+The normalization observes colours on an actual triangle; it is not a
+physical recolouring command. The verifier reconstructs actual histories
+and whole-sphere colourings for all 54,988 inputs, checking their components
+with a separate enumerator. Independent colouring search and symbolic ear
+elimination agree on every inspected source boundary. Complete source stars
+supply the ambient reconstruction. The geometric check also excludes the
+stated short-cycle obstructions.
+
+Among the hardest colourings, 280 have a corner singleton switch that begins
+a shortest repair. Seven need a different first component choice for a
+shortest repair. This motivates a geometric preparation argument retaining
+the changing joint component choices; it supplies no such invariant yet.
+
+This is a complete program test on one fixed exterior. It removes the
+initial-input restriction from that experiment, while the general Lean
+reduction still needs compatible input supply, class preservation and
+independent geometric occurrence supply. The three-switch bound is not
+asserted for arbitrary exteriors. No strategy certificate is exported and
+no compression credit is added.

@@ -67,6 +67,14 @@ laws and their scope are recorded in the
   of the intended embedded-map class, independent geometric supply and
   global termination remain open. This local advance removes no coverage
   entry or classical certificate dependency.
+- A separate [actual-exterior fibre replay](../../../tools/fourcolor/near-linear/audit_actual_fibre_supply.py)
+  now checks every colouring of the existing sphere's induced exterior.
+  All 54,988 colourings, up to palette renaming, reach direct full-source
+  extension in at most three actual component switches. The
+  [receipt](../../../tools/fourcolor/near-linear/actual-fibre-supply-measurements.json)
+  includes independent reconstruction of every input, including the 287
+  colourings requiring three switches. This is program evidence on one
+  fixture, not a uniform Lean input-supply theorem or geometric coverage.
 
 ## Detailed development
 

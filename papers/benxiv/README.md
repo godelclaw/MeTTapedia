@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-07. Four Colour entry updated: 2026-10-06.
+Yang–Mills entry updated: 2026-10-07. Four Colour entry updated: 2026-10-07.
 Navier–Stokes entry updated: 2026-10-05. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
@@ -47,6 +47,12 @@ reconstruction. The independent census finds 44,040 such reports among 44,286
 labelled proper boundaries, so this interface is not credited as compression.
 The next repair obligation is component routing with its hidden update choices
 retained. These local results remove no further coverage entry.
+
+The latest independent fibre replay checks all 54,988 colourings of one
+actual exterior, up to palette renaming: each reaches full-source extension
+in at most three physical component switches. This removes the input-form
+restriction from that experiment, while the uniform Lean input-supply and
+geometric coverage theorems remain open.
 
 The earlier v23 stage remains useful background:
 
