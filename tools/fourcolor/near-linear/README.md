@@ -6005,3 +6005,61 @@ reduction still needs compatible input supply, class preservation and
 independent geometric occurrence supply. The three-switch bound is not
 asserted for arbitrary exteriors. No strategy certificate is exported and
 no compression credit is added.
+
+## Neutral preparation and retained joint colourings
+
+The [bounded replay](audit_joint_prefix_supply.py) tests the same sphere and
+seven one-edge flips. The flips preserve the complete source core stars,
+the triangle strip, the local degree guards and the normalization triangle.
+Each ambient sphere has minimum degree five and passes the independent
+short-cycle census. Zero-charge flatness and minimal-counterexample
+hypotheses are not supplied.
+
+```sh
+python3 tools/fourcolor/near-linear/audit_joint_prefix_supply.py
+# In lean/fourcolor-classical:
+lake build MettapediaFourColor.StripJointPrefixAudit
+```
+
+The candidate assertion was that every nonextending exterior colouring
+admits a component-union query strictly increasing the length of the
+nonempty prefix of the six source ear relations. It fails on actual
+exteriors. The [receipt](joint-prefix-supply-measurements.json) separates
+this failure from two successful revisions:
+
+| Bounded test across eight exteriors | Result |
+|---|---:|
+| Normalized exterior colourings | 462,694 |
+| Colourings with no strictly progressing component-union query | 5,801 |
+| Colourings reaching extension with a nondecreasing ear prefix | 462,694 |
+| Normalized joint colourings after retaining seven core vertices | 210,750 |
+| Joint colourings reaching an extension at the last vertex | 210,750 |
+
+On the original sphere, the first strict-progress failure has prefix length
+five. None of its 44 boundary-visible component-union queries increases
+that length. Two actual switches instead give lengths five, five and six.
+The replay enumerates all proper states and their fresh physical components;
+sample literal histories and whole-map extensions are independently
+reconstructed. Silent components cannot alter this boundary-dependent score.
+Global palette normalization is an observation, not a physical command.
+
+The [shared Lean law](../../../lean/fourcolor-classical/MettapediaFourColor/StripJointPrefixTransport.lean)
+applies to every set of omitted core vertices and every finite history in
+an actual coloured joint map, with a finite observing exterior. Its ordered
+source and exterior readings agree at all ports. Projection gives a physical exterior history; the
+endpoint retains a proper boundary and an inhabited exact punctured-source
+relation with common witnesses. A joint component may split into several
+exterior components, so this relation is guaranteed at joint-update
+endpoints. No inverse lifting of arbitrary exterior moves is assumed.
+The [sphere consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripJointPrefixExample.lean)
+deletes the final core vertex and supplies both readings. Its theorem
+handles every colouring and every physical component of that partial map.
+The six-root audit traverses 3,879 declarations and admits only the three
+standard axioms; it excludes the complete Four Colour theorem and repair
+data tables.
+
+Choosing a joint update that unlocks the next vertex remains open, as do
+uniform input supply, replacement-class preservation and independently
+derived occurrence supply. The tested three-switch bound is not a general
+theorem. No source strategy certificate, catalogue deletion or compression
+credit is added.

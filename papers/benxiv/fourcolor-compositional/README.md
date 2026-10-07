@@ -62,11 +62,13 @@ laws and their scope are recorded in the
   records the eighteen-root audit and 141.160-second replay. The five new
   modules contain 24,398 bytes; no strategy, matching or colouring table
   is added.
-- Twelve of the fifteen displayed inputs are now repaired. The three R3
-  inputs, automatic supply of an admitted smaller-map colouring, preservation
-  of the intended embedded-map class, independent geometric supply and
-  global termination remain open. This local advance removes no coverage
-  entry or classical certificate dependency.
+- Twelve of the fifteen displayed inputs are repaired without additional
+  strip geometry. The [geometric edge law](../../../lean/fourcolor-classical/MettapediaFourColor/StripCapEdgeRelease.lean)
+  repairs the three R3 inputs under a ten-vertex triangle strip and local
+  degree bounds. It isolates one actual component and uses one shared core
+  colouring. Automatic input supply, replacement-class preservation,
+  independent geometric supply and global termination remain open. No
+  coverage entry or classical certificate dependency is removed.
 - A separate [actual-exterior fibre replay](../../../tools/fourcolor/near-linear/audit_actual_fibre_supply.py)
   now checks every colouring of the existing sphere's induced exterior.
   All 54,988 colourings, up to palette renaming, reach direct full-source
@@ -75,6 +77,19 @@ laws and their scope are recorded in the
   includes independent reconstruction of every input, including the 287
   colourings requiring three switches. This is program evidence on one
   fixture, not a uniform Lean input-supply theorem or geometric coverage.
+- The [next bounded test](../../../tools/fourcolor/near-linear/joint-prefix-supply-measurements.json)
+  covers eight actual exteriors retaining the source stars, triangle strip
+  and degree guards. All 462,694 normalized exterior colourings reach
+  extension without decreasing their ear prefix, but 5,801 have no strictly
+  progressing component-union query. Neutral preparation is therefore
+  needed for that policy. All 210,750 joint colourings retaining seven core
+  vertices can be repaired to admit the last vertex. These are finite tests.
+- The [joint transport law](../../../lean/fourcolor-classical/MettapediaFourColor/StripJointPrefixTransport.lean)
+  is uniform over omitted core sets and actual joint histories. It preserves
+  common source witnesses at the endpoint and supplies a physical exterior
+  history. The [sphere consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripJointPrefixExample.lean)
+  supplies the actual readings; the six-root audit passes. Selecting a
+  useful update from independent geometry remains the missing theorem.
 
 ## Detailed development
 

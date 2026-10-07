@@ -48,11 +48,13 @@ labelled proper boundaries, so this interface is not credited as compression.
 The next repair obligation is component routing with its hidden update choices
 retained. These local results remove no further coverage entry.
 
-The latest independent fibre replay checks all 54,988 colourings of one
-actual exterior, up to palette renaming: each reaches full-source extension
-in at most three physical component switches. This removes the input-form
-restriction from that experiment, while the uniform Lean input-supply and
-geometric coverage theorems remain open.
+The latest independent replay tests eight actual exteriors. All 462,694
+normalized exterior colourings reach extension with a nondecreasing ear
+prefix, while 5,801 admit no strictly progressing component-union query.
+All 210,750 joint colourings retaining seven core vertices can be repaired
+to admit the final vertex. Lean proves that joint updates transport common
+source witnesses and project to physical exterior histories. The uniform
+choice of a useful update and independent geometric supply remain open.
 
 The earlier v23 stage remains useful background:
 

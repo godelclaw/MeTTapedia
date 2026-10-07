@@ -352,16 +352,22 @@ admitted colouring, directly or by justified compatible choices. Class
 preservation and independent geometric supply remain open, as do the three
 R3 forms without the additional geometry.
 
-A separate \href{../../tools/fourcolor/near-linear/actual-fibre-supply-measurements.json}{program replay}
-now checks compatible input supply on that same
-sphere without assuming an initial boundary form. All 54,988 exterior
-colourings, up to global palette renaming, reach direct full-source
-extension in at most three actual component switches. The verifier
-independently reconstructs every input, including the 287 requiring three switches.
-Among them, 280 admit a useful corner switch first; seven need a different
-first component choice for a shortest repair. This supports investigating
-geometric preparation of compatible choices. It is evidence on one fixed
-exterior, not a uniform Lean theorem or geometric coverage.
+Independent \href{../../tools/fourcolor/near-linear/joint-prefix-supply-measurements.json}{program tests}
+now cover eight spheres preserving the source stars, triangle strip and
+degree guards. All 462,694 normalized exterior colourings reach extension
+without decreasing the nonempty ear prefix. However, 5,801 admit no
+strictly progressing component-union query: neutral preparation matters.
+Deleting the final core vertex gives 210,750 joint-prefix colourings;
+every tested one can be recoloured to admit that vertex. These are bounded
+tests, not a uniform repair bound or geometric supply law.
+
+Lean proves the accompanying transport law: for any omitted core set and
+any actual joint recolouring history, restriction to a finite exterior supplies a physical
+exterior history and preserves common source witnesses at its endpoint.
+One joint component may project to several exterior components; intermediate
+projected switches need not retain that witness. The sphere consumer and
+six-root audit pass. Choosing an update that unlocks the next vertex remains
+the geometric crux.
 
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
@@ -406,19 +412,12 @@ The concise source map is:
 \small
 \begin{itemize}
 \setlength{\itemsep}{2pt}
-\item Classical endpoint and residual coverage:
-\texttt{Complete}, \texttt{CompleteAudit}, \texttt{DiamondFamilyReducibility},
-\texttt{LocalCoverageAssembly}, \texttt{FlatNeighborhoodCoverage}.
-\item Shared witnesses and exact boundary histories:
-\texttt{StripSourceExtension}, \texttt{CapJointTransport}, \texttt{CapRechoice},
-\texttt{PartitionedBoundary}, \texttt{BoundaryDistinction}, \texttt{BoundaryDistinctionAudit}.
-\item Cap splicing, lifting and original-component selection:
-\texttt{KempeCupSplice}, \texttt{KempeCupLift}, \texttt{KempeComponentSwitch},
-\texttt{AdjacentCapSourceRepair}, \texttt{AdjacentCapSelection}, \texttt{CapCupRoutingAudit}.
-\item Further repairs and actual-map reconstruction:
-\texttt{StripPinchedRepair}, \texttt{StripCrossCapRepair}, \texttt{StripCapReconstruction},
-\texttt{StripAlternatingEntry}, \texttt{StripSourceDecision}, \texttt{StripAlternatingReconstruction},
-\texttt{StripCapEdgeRelease}, \texttt{StripCapEdgeReconstruction}.
+\item Classical endpoint and coverage:
+\texttt{Complete}, \texttt{CompleteAudit}, \texttt{FlatNeighborhoodCoverage}.
+\item Shared witnesses and histories:
+\texttt{StripSourceExtension}, \texttt{CapJointTransport}, \texttt{StripJointPrefixTransport}.
+\item Component selection and actual reconstruction:
+\texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripJointPrefixExample}.
 \end{itemize}
 \endgroup
 
