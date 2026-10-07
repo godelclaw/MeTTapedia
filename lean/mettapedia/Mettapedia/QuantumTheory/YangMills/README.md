@@ -759,19 +759,46 @@ continuous gauge-fixed mark with its integral on the rooted section.
 `conditionalCovariance_wilsonPlaquette_eq_reduced` applies this to the original
 Wilson marks in the discarded-covariance ledger.
 
-There is also actual local concentration at identity retained field. With
-`p_r>0` the normalized SU(2) Haar mass of the chordal r-ball, define
-`H(beta,r)=384r^2-64 log(p_r)/beta`. For all beta,r>0, every volume and
-plaquette have conditional mean action at most `H(beta,r)`. Every gauge-fixed
-link has mean-square deviation at most `2048 H(beta,r)` and tail above s>0
-at most `2048 H(beta,r)/s^2`. `identity_partition_lower` pays the extensive
-product-ball cost; nonnegative relative entropy and coarse translation
-symmetry yield the volume-independent local estimate. Explicit positive
-thresholds `localEnergyThreshold epsilon` and
-`localFluctuationThreshold delta s`, expressed in Haar-ball mass, give
-arbitrarily small unscaled local energy and link-tail probability before any
-volume is chosen. The whole-volume product ball is not assigned a uniform
-probability.
+The actual identity fiber now has physically normalized moments, uniformly in
+volume and at every beta>0. The Haar Ward identity and the two-sided action
+comparison give `log_identity_partition_ratio_le`. Exact partial gauge
+reduction identifies this constrained fiber with the complete Wilson measure
+whose retained skeleton links are pinned to the identity. Site-reflection
+Cauchy–Schwarz and unit-cell chessboard dissemination in
+`WilsonReflectionPositivity` then prove `conditional_plaquette_source_le`:
+
+`E exp(beta Vp/32) <= M0 = exp(32 log 2097152)`.
+
+The fine period is even for every coarse period n+3, including odd periods.
+Reflected plaquette multiplicity is at most 16; the source leaves half the
+original Wilson action. All normalization denominators are preserved.
+`conditional_scaled_link_moment_le` gives
+`E[(beta ||gfix U_l-I||_HS^2)^k] <= Ck = 65536^k k! M0` for every integer k>=1.
+The constants precede volume, coupling and position. The sharper first-moment
+link bound is `2048*1024 log 2097152`. Earlier Haar-ball concentration estimates
+remain available, but physical-scale moments no longer depend on choosing a
+fixed-radius event.
+
+`conditional_remainder_l2_le` gives `546 sqrt(C3)/sqrt(beta)` for the
+normalized cubic remainder on the whole compact group. Both terms are actual
+rooted group increments under the same nonlinear law, with quadratic mark
+`Qp=(1/4)||delta0+delta1-delta2-delta3||_HS^2`.
+`conditional_energy_covariance_error` gives
+`4368 sqrt(C2) sqrt(C3)/sqrt(beta)` for replacing the two beta-normalized
+plaquette energies by those quadratic marks in the covariance. This is a
+pointwise estimate for two plaquettes, without a spatial weight or Gaussian
+measure substitution.
+
+For a specified family A of reflected unit-cell plaquettes,
+`conditional_bad_pattern_le_exp` gives probability at most
+`exp(-beta s |A|/64)` that every selected action is at least s>0, when
+`beta >= max(1,2048 log(2097152)/s)`. The threshold precedes volume and family.
+These are marks in one reflection orbit, counted with their actual cell
+multiplicities; no whole-volume union bound or connected covariance decay is
+claimed. `not_uniform_identity_centered_flat_background` proves that even flat
+retained fields obstruct an identity-centered bound in the fixed anchor gauge:
+the second retained link equals c_l exactly, so its scaled mean square is
+`beta ||c_l-I||_HS^2`. A relative lift or background minimizer is needed.
 
 `gaugeFix_potential_quadratic_remainder` on `B(U)=I` requires only local
 gauge-invariant curvature smallness: squared plaquette deviations at most
@@ -781,8 +808,8 @@ For arbitrary retained fields,
 `gaugeFix_potential_quadratic_remainder_of_reference` additionally assumes
 reference-link increments at most `s`, with `r,s>=0` and `r+s<=1`, and gives
 `(273/4)(r+s)^3`. Reference smallness is not inferred from curvature alone.
-This pointwise estimate and the local tail bound do not establish moments at
-the physical fluctuation scale `beta^(-1/2)`.
+The global physical moments and integrated remainder above now pay all local
+configurations under the identity-fiber law.
 
 The remaining comparison concerns beta-normalized Wilson energies under
 `conditionalLaw`, averaged under the generated coarse law. It must retain
@@ -790,10 +817,19 @@ the background-linear term, identify logarithmic coordinates and their Haar
 Jacobian, and bound spatially weighted local large-field contributions. A
 nontrivial background can change the quadratic operator as well as its mean.
 The exact rooted Haar reduction does not identify a Euclidean Gaussian law.
-Summing the cubic error over all plaquettes introduces volume and does not
-discharge the uniform comparison. Later scales also require estimates for generated interactions and transported
+The proved energy-covariance error has no spatial decay; summing its envelope
+over partners introduces volume. A weighted row bound on the error, and the
+change from the nonlinear law to a specified Gaussian law, remain open.
+Later scales also require estimates for generated interactions and transported
 marks. Neither weak-to-strong entrance nor continuum construction follows
-from these quadratic and local action results.
+from these quadratic and normalized nonlinear results.
+
+For v14 Appendix F.3, the new estimates supply actual physical moments and
+local large-field costs. They do not yet supply analytic cumulants with radius
+loss, background-uniform Hessian control, or Appendix O.6's fluctuation
+normalization factor 1.65. The Gaussian covariance row bound 3/2 is a different
+quantity. Appendix E.1's positive-time heat-kernel block also remains distinct
+from the deterministic ordered-product map proved here.
 
 The [Maxwell block diagnostic](../../../../../tools/yang-mills/maxwell_block_gap_diagnostic.py)
 removes precisely the fiber-preserving gauge modes in a 16-site Bloch cell.

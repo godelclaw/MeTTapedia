@@ -1012,8 +1012,9 @@ def yangMillsWilsonNonlinearFiberNode : YangMillsProofNode where
   id := "yang-mills.rg.wilson-nonlinear-fiber"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "WilsonBlockGauge fixes the coordinate-path forest at every even anchor and preserves the actual ordered coarse product for every fine configuration. On B(U)=1, su2_gaugeFix_local_le controls each squared Frobenius link deviation by 64 times curvature energy in at most eight plaquettes, of radius at most two and incidence at most 512; su2_gaugeFix_energy_le gives the global constant 4096, before volume and without a small-field hypothesis. The nonlinear gauge differentiates to the proved additive path gauge. Its local relative estimate retains referenceLift(BU) for arbitrary backgrounds. If local curvature contributes r and the four retained reference increments have Frobenius norm at most s with r+s<=1, gaugeFix_potential_quadratic_remainder_of_reference gives the cubic error 273(r+s)^3/4; reference smallness is an explicit hypothesis. ScaleTwo.TreeGauge removes the redundant coordinates by a proved Haar skew-product transformation. integral_conditional_gaugeFix preserves the full normalized Wilson law on the rooted section for arbitrary real beta and retained field c; integral_reducedWeight identifies its partition function exactly. The original Wilson marks' discarded covariance is identified with this reduced law. Gauge-invariant curvature smallness on at most 32 plaquettes of radius three gives the local cubic action error 273 r^3/4. On the identity fiber, the exact Haar-ball partition lower bound and relative entropy give a local plaquette mean at most H(beta,r)=384r^2-64 log(p_r)/beta, where p_r>0 is the normalized SU(2) Haar mass of the chordal r-ball. Coarse translation symmetry makes this bound uniform at every plaquette and volume. The gauge-fixed link tail is at most 2048 H(beta,r)/s^2. localEnergyThreshold and localFluctuationThreshold are explicit positive expressions in Haar-ball mass, chosen before volume; they give arbitrarily small unscaled local energy and link-tail probability at sufficiently large beta. No beta-normalized covariance error, spatial tail summability or uniformity over arbitrary retained backgrounds is concluded."
-  nextObligation := "Identify logarithmic Haar coordinates and a retained Gaussian background; prove normalized local moment and spatial covariance comparison with local large-field errors charged under the actual conditional and coarse measures. Match any resulting row or interaction norm to v14's fluctuation and cumulant factors explicitly. Iteration with generated interactions, weak-to-strong entrance and continuum construction remain separate."
+  evidence := "WilsonBlockGauge fixes the coordinate-path forest at every even anchor and preserves the actual ordered coarse product. On B(U)=1, su2_gaugeFix_local_le bounds each squared Hilbert-Schmidt link increment by 64 times curvature energy on at most eight plaquettes, of radius at most two and incidence at most 512; su2_gaugeFix_energy_le gives global constant 4096 without coupling or small-field premises. The gauge differentiates to the additive path gauge. Relative bounds keep referenceLift(BU) explicit. ScaleTwo.TreeGauge removes redundant coordinates by a proved Haar skew-product transformation; integral_conditional_gaugeFix preserves the full normalized law for every real beta and retained c, and the original Wilson marks retain their exact discarded covariance. On the identity fiber, product-Haar action comparisons and a Haar Ward identity give the logarithmic partition cost, while an exact skeleton pinning and site-reflection chessboard proof yield conditional_plaquette_source_le: E exp(beta Vp/32) <= M0=exp(32 log 2097152), for every beta>0 and volume. Thus conditional_scaled_link_moment_le gives all positive physical moments E[(beta ||gfix U_l-I||_HS^2)^k] <= Ck=65536^k k! M0, with constants before volume, coupling and position. The sharper first-moment link budget is 2048*1024 log 2097152. conditional_remainder_l2_le bounds the normalized cubic remainder by 546 sqrt(C3)/sqrt(beta), with all configurations included under one actual nonlinear law. conditional_energy_covariance_error bounds the corresponding energy-covariance error by 4368 sqrt(C2) sqrt(C3)/sqrt(beta); it is pointwise in the two plaquettes, without a spatial weight or Gaussian-law substitution. conditional_bad_pattern_le_exp gives exp(-beta s |A|/64) for specified bad cells in one reflected plaquette family, at beta>=max(1,2048 log(2097152)/s), s>0. This is not a whole-volume small-field probability. not_uniform_identity_centered_flat_background proves that even flat retained fields preclude a uniform identity-centered thermal estimate in the fixed anchor gauge."
+  nextObligation := "Prove spatial summability of the nonlinear covariance error and compare logarithmic Haar coordinates with a specified background Gaussian law, including the Jacobian and any change of quadratic operator. Charge bad retained backgrounds under the actual generated coarse measure. Real moments and reflected-family large-field costs do not yet yield connected analytic cumulants, analytic radius control or v14's fluctuation normalization factor 1.65. Match the deterministic ordered-product block to any intended positive-time heat-kernel implementation explicitly. Generated-interaction iteration, weak-to-strong entrance and continuum construction remain separate."
+
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -2087,6 +2088,52 @@ theorem currentYangMillsNonlinearFiber_packet :
       fun _ hβ n l => TreeGauge.conditional_gaugeFix_tail_le_epsilon hδ hs hβ n l⟩⟩
 
 #print axioms currentYangMillsNonlinearFiber_packet
+
+open TreeGauge
+
+/-- Actual normalized thermal moments, integrated remainders and local
+large-field costs. Every numerical constant is fixed before the volume. -/
+theorem currentYangMillsThermalFiber_packet :
+    (0 < thermalSourceScale ∧ 0 < thermalSourceBudget ∧ ∀ k,0<thermalLinkMoment k) ∧
+    (∀ β : ℝ,0<β → ∀ (n : ℕ) (p : Plaquette 4 (doubleIndex n)),
+      (∫ f,Real.exp (thermalSourceScale*β*plaquetteAction p (chart n (1,f)))
+        ∂conditionalLaw n β 1) ≤ thermalSourceBudget) ∧
+    (∀ (k : ℕ) (β : ℝ),0<β → ∀ (n : ℕ) (l : Link 4 (doubleIndex n)),
+      (∫ f,(β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2)^(k+1)
+        ∂conditionalLaw n β 1) ≤ thermalLinkMoment (k+1)) ∧
+    (∀ β : ℝ,0<β → ∀ (n : ℕ) (p : Plaquette 4 (doubleIndex n)),
+      Real.sqrt (∫ f,(β*plaquetteAction p (chart n (1,f))-
+        β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+          546*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β) ∧
+    (∀ β : ℝ,0<β → ∀ (n : ℕ) (p q : Plaquette 4 (doubleIndex n)),
+      |ProbabilityTheory.covariance
+        (fun f => β*plaquetteAction p (chart n (1,f)))
+        (fun f => β*plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1) -
+        ProbabilityTheory.covariance
+        (fun f => β*quadraticPlaquetteAction n p (chart n (1,f)))
+        (fun f => β*quadraticPlaquetteAction n q (chart n (1,f))) (conditionalLaw n β 1)| ≤
+          4368*Real.sqrt (thermalLinkMoment 2)*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β) ∧
+    (∀ s : ℝ,0<s → 0<plaquetteLargeFieldThreshold s ∧
+      ∀ β : ℝ,plaquetteLargeFieldThreshold s≤β → ∀ (n : ℕ)
+        (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool),
+      (conditionalLaw n β 1).real {f | ∀ x,σ x=true → s ≤ plaquetteAction
+        (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x)
+          (chart n (1,f))} ≤
+        Real.exp (-β*s*WilsonReflectionPositivity.Chessboard.mass σ/64)) ∧
+    (∀ (n : ℕ) (β₀ C : ℝ),∃ (β : ℝ) (c : CoarseConfig n) (l : Link 4 n),
+      0<β ∧ β₀≤β ∧ (∀ p : Plaquette 4 n,plaquetteAction p c=0) ∧
+      C < (∫ f,β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2 ∂conditionalLaw n β c)) :=
+  ⟨⟨thermalSourceScale_pos,thermalSourceBudget_pos,thermalLinkMoment_pos⟩,
+    fun _ hβ n p => conditional_plaquette_source_le n hβ p,
+    fun k _ hβ n l => conditional_scaled_link_moment_le n hβ k l,
+    fun _ hβ n p => conditional_remainder_l2_le n hβ p,
+    fun _ hβ n p q => conditional_energy_covariance_error n hβ p q,
+    fun s hs => ⟨plaquetteLargeFieldThreshold_pos s,
+      fun _ hβ n p σ => conditional_bad_pattern_le_exp hs hβ n p σ⟩,
+    not_uniform_identity_centered_flat_background⟩
+
+#print axioms currentYangMillsThermalFiber_packet
+
 end NonlinearFiber
 
 

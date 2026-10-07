@@ -357,6 +357,13 @@ theorem nonlinear_fiber_node_checked_regression :
     yangMillsWilsonNonlinearFiberNode.status = .checked := rfl
 
 #check currentYangMillsNonlinearFiber_packet
+#check currentYangMillsThermalFiber_packet
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_plaquette_source_le
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_scaled_link_moment_le
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_remainder_l2_le
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_energy_covariance_error
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_bad_pattern_le_exp
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.not_uniform_identity_centered_flat_background
 #check WilsonBlockGauge.gaugeFix_potential_quadratic_remainder
 #check WilsonBlockGauge.gaugeFix_relative_local_le
 #check WilsonBlockGauge.norm_gaugeFix_le_of_reference
