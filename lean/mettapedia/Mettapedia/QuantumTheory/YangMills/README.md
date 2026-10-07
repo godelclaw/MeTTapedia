@@ -740,14 +740,58 @@ error `(273/4)R^3/sqrt(beta)` when `R^2<=beta`. For `delta>0`,
 `beta >= max(R^2,((273/4)R^3/delta)^2)` and `beta>0`. This is a local
 pointwise estimate, not a probability bound for an entire small-field volume.
 
+`WilsonBlockGauge` proves the nonlinear counterpart on the exact identity
+fiber `B(U)=I`. Its coordinate-path gauge fixes all even anchors and preserves
+`B(U)` for every retained field. Each squared Frobenius link deviation after
+gauge fixing is at most `64` times the curvature energy in at most eight
+plaquettes, of radius at most two and incidence at most `512`. The sharper
+slot count gives the global constant `4096`. These constants precede volume;
+there is no coupling or small-field premise. The actual gauge derivative is
+`A-gradient(gaugePotential A)`. For arbitrary retained fields the relative
+local estimate keeps `referenceLift(B(U))` explicitly, with the same constant `64`.
+
+`ScaleTwo.TreeGauge` proves the exact Haar reduction. The gauge depends only
+on the original tree coordinates; conditional left/right translations of the
+remaining coordinates form a measure-preserving skew product. For every real
+beta and retained field c, `integral_conditional_gaugeFix` identifies every
+continuous gauge-fixed mark with its integral on the rooted section.
+`integral_reducedWeight` preserves the exact normalizer `coarseDensity n beta c`.
+`conditionalCovariance_wilsonPlaquette_eq_reduced` applies this to the original
+Wilson marks in the discarded-covariance ledger.
+
+There is also actual local concentration at identity retained field. With
+`p_r>0` the normalized SU(2) Haar mass of the chordal r-ball, define
+`H(beta,r)=384r^2-64 log(p_r)/beta`. For all beta,r>0, every volume and
+plaquette have conditional mean action at most `H(beta,r)`. Every gauge-fixed
+link has mean-square deviation at most `2048 H(beta,r)` and tail above s>0
+at most `2048 H(beta,r)/s^2`. `identity_partition_lower` pays the extensive
+product-ball cost; nonnegative relative entropy and coarse translation
+symmetry yield the volume-independent local estimate. Explicit positive
+thresholds `localEnergyThreshold epsilon` and
+`localFluctuationThreshold delta s`, expressed in Haar-ball mass, give
+arbitrarily small unscaled local energy and link-tail probability before any
+volume is chosen. The whole-volume product ball is not assigned a uniform
+probability.
+
+`gaugeFix_potential_quadratic_remainder` on `B(U)=I` requires only local
+gauge-invariant curvature smallness: squared plaquette deviations at most
+`r^2/512` in a neighborhood of at most 32 plaquettes, radius three, give the
+same cubic remainder `(273/4)r^3` for the gauge-fixed links when `0<=r<=1`.
+For arbitrary retained fields,
+`gaugeFix_potential_quadratic_remainder_of_reference` additionally assumes
+reference-link increments at most `s`, with `r,s>=0` and `r+s<=1`, and gives
+`(273/4)(r+s)^3`. Reference smallness is not inferred from curvature alone.
+This pointwise estimate and the local tail bound do not establish moments at
+the physical fluctuation scale `beta^(-1/2)`.
+
 The remaining comparison concerns beta-normalized Wilson energies under
 `conditionalLaw`, averaged under the generated coarse law. It must retain
-the background-linear term, identify logarithmic and gauge-fixed coordinates
-and their Haar factors, and bound local large-field contributions. The
-paired chart preserves product Haar exactly; it does not identify that Haar
-law with a Euclidean Gaussian. Summing the cubic error over all plaquettes
-introduces volume and does not discharge the uniform comparison. Later
-scales also require estimates for generated interactions and transported
+the background-linear term, identify logarithmic coordinates and their Haar
+Jacobian, and bound spatially weighted local large-field contributions. A
+nontrivial background can change the quadratic operator as well as its mean.
+The exact rooted Haar reduction does not identify a Euclidean Gaussian law.
+Summing the cubic error over all plaquettes introduces volume and does not
+discharge the uniform comparison. Later scales also require estimates for generated interactions and transported
 marks. Neither weak-to-strong entrance nor continuum construction follows
 from these quadratic and local action results.
 

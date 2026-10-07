@@ -353,6 +353,19 @@ theorem maxwell_fiber_node_checked_regression :
 #check WilsonMaxwellBlock.LocalRemainder.potential_quadratic_remainder
 #check SU2WilsonAssembly.ScaleTwo.covariance_conditionalLaw
 
+theorem nonlinear_fiber_node_checked_regression :
+    yangMillsWilsonNonlinearFiberNode.status = .checked := rfl
+
+#check currentYangMillsNonlinearFiber_packet
+#check WilsonBlockGauge.gaugeFix_potential_quadratic_remainder
+#check WilsonBlockGauge.gaugeFix_relative_local_le
+#check WilsonBlockGauge.norm_gaugeFix_le_of_reference
+#check WilsonBlockGauge.gaugeFix_potential_quadratic_remainder_of_reference
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.identity_partition_lower
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_plaquette_mean_le_epsilon
+#check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_gaugeFix_tail_le_epsilon
+#check SU2WilsonAssembly.ScaleTwo.conditionalCovariance_wilsonPlaquette_eq_reduced
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

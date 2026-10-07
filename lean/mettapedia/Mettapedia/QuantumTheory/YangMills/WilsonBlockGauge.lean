@@ -590,4 +590,71 @@ theorem gaugeFix_potential_quadratic_remainder (U : Link 4 (doubleIndex n) → S
   exact norm_gaugeFix_le_of_curvature U hB (linkAt p i) hr0
     (fun q hq => hsmall q (mem_plaquetteNeighborhood p i hq))
 
+/-- The same local curvature bound controls deviation from the actual retained
+reference on every nonlinear fiber. -/
+theorem gaugeFix_relative_local_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (l : Link 4 (doubleIndex n)) :
+    δ (gaugeFix U l * (referenceLift (blockField U) l)⁻¹)^2 ≤
+      64 * ∑ p ∈ linkNeighborhood l, δ (holonomy (fun i => U (linkAt p i)))^2 := by
+  let y := lowerSite l.1
+  let b := parity l.1
+  have h : δ (gaugeFix U l * (referenceLift (blockField U) l)⁻¹) ≤
+      ∑ ν : Fin 4, ∑ j : Fin 2, δ (Cell.faceTerm (cellField U y) b l.2 ν j) := by
+    simpa only [y,b,embed_lowerSite_parity] using gaugeFix_relative_length_le δ hc U y b l.2
+  have hsq := sq_sum_le_card_mul_sum_sq (s := Finset.univ)
+    (f := fun p : Fin 4 × Fin 2 => δ (Cell.faceTerm (cellField U y) b l.2 p.1 p.2))
+  simp only [Fintype.sum_prod_type, Finset.card_univ, Fintype.card_prod,
+    Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat, show (4:ℝ)*2=8 by norm_num] at hsq
+  have hnonneg := apply_nonneg δ (gaugeFix U l * (referenceLift (blockField U) l)⁻¹)
+  apply (((sq_le_sq₀ hnonneg (hnonneg.trans h)).mpr h).trans hsq).trans
+  calc
+    _ ≤ 8 * ∑ _ν : Fin 4, ∑ _j : Fin 2,
+        ∑ p ∈ linkNeighborhood l, δ (holonomy (fun i => U (linkAt p i)))^2 := by
+      gcongr with ν _ j _
+      exact faceTerm_sq_le_neighborhood δ U y b l.2 ν j
+    _ = _ := by simp; ring
+
+/-- Curvature controls the fluctuation; the retained reference is paid
+separately in the chosen coarse-anchor frame. -/
+theorem norm_gaugeFix_le_of_reference (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 (doubleIndex n)) {r s : ℝ} (hr : 0 ≤ r)
+    (hsmall : ∀ p ∈ linkNeighborhood l,
+      ‖(holonomy (fun i => U (linkAt p i))).val-1‖^2 ≤ r^2/512)
+    (href : ‖(referenceLift (blockField U) l).val-1‖ ≤ s) :
+    ‖(gaugeFix U l).val-1‖ ≤ r+s := by
+  have h := gaugeFix_relative_local_le length length_conjugate U l
+  have hsum : (∑ p ∈ linkNeighborhood l,
+      length (holonomy (fun i => U (linkAt p i)))^2) ≤ 8*(r^2/512) := by
+    calc
+      _ ≤ ∑ _p ∈ linkNeighborhood l, r^2/512 := Finset.sum_le_sum hsmall
+      _ = ((linkNeighborhood l).card : ℝ)*(r^2/512) := by simp
+      _ ≤ 8*(r^2/512) := mul_le_mul_of_nonneg_right
+        (by exact_mod_cast card_linkNeighborhood_le l) (by positivity)
+  have hres : length (gaugeFix U l * (referenceLift (blockField U) l)⁻¹) ≤ r := by
+    nlinarith [apply_nonneg length (gaugeFix U l * (referenceLift (blockField U) l)⁻¹)]
+  have ht := seminorm_triangle length (gaugeFix U l) (referenceLift (blockField U) l) 1
+  simp only [inv_one,mul_one] at ht
+  change length (gaugeFix U l) ≤ r+s
+  change length (referenceLift (blockField U) l) ≤ s at href
+  linarith
+
+open LocalRemainder in
+/-- A precise local background condition for the nonlinear Taylor estimate.
+No smallness of the reference field is inferred from curvature alone. -/
+theorem gaugeFix_potential_quadratic_remainder_of_reference
+    (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 (doubleIndex n)) {r s : ℝ}
+    (hr : 0 ≤ r) (hs : 0 ≤ s) (hrs : r+s ≤ 1)
+    (hsmall : ∀ q ∈ plaquetteNeighborhood p,
+      ‖(holonomy (fun i => U (linkAt q i))).val-1‖^2 ≤ r^2/512)
+    (href : ∀ i, ‖(referenceLift (blockField U) (linkAt p i)).val-1‖ ≤ s) :
+    |SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) -
+      (1/4:ℝ)*matrixSquare (linearPlaquette (fun i => gaugeFix U (linkAt p i)))| ≤
+      (273/4:ℝ)*(r+s)^3 := by
+  rw [← potential_holonomy_gaugeFix U p]
+  apply potential_quadratic_remainder _ (add_nonneg hr hs) hrs
+  intro i
+  exact norm_gaugeFix_le_of_reference U (linkAt p i) hr
+    (fun q hq => hsmall q (mem_plaquetteNeighborhood p i hq)) (href i)
+
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge

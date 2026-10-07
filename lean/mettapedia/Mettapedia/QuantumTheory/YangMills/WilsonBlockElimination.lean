@@ -2,6 +2,7 @@ import Mettapedia.QuantumTheory.YangMills.CompactTransferGap
 import Mettapedia.GSLT.Core.Ultrainfinite
 import Mathlib.MeasureTheory.Group.Prod
 import Mathlib.Probability.Moments.Covariance
+import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Exact weighted block elimination
@@ -544,6 +545,81 @@ theorem covariance_normalizedLaw (W : C(X, ℝ)) (hW : ∀ x, 0 < W x) (F G : C(
   rw [he, integral_normalizedLaw μ W hW]
   have h := covariance_centered μ W F G hW
   simpa only [covariance, expectation_centered μ W _ hW, zero_mul, sub_zero] using h
+
+
+/-- Nonnegative relative entropy pays for the true normalization denominator.
+The equality for log W keeps the action and coupling explicit. -/
+theorem boltzmann_mean_action_le_log_partition (W S : C(X, ℝ)) (hW : ∀ x, 0 < W x)
+    (β : ℝ) (hlog : ∀ x, Real.log (W x) = -β*S x) :
+    β * expectation μ W S ≤ -Real.log (∫ x, W x ∂μ) := by
+  let Z := ∫ x, W x ∂μ
+  have hZ : 0 < Z := partition_pos μ W hW
+  let ρ : X → ℝ := fun x => W x / Z
+  have hρ (x : X) : 0 < ρ x := div_pos (hW x) hZ
+  have hcρ : Continuous ρ := W.continuous.div_const Z
+  have hclog : Continuous (fun x => Real.log (ρ x)) := hcρ.log (fun x => (hρ x).ne')
+  have hi := integral_mono (IntegralKernel.integrable_continuous_fun μ (hcρ.sub continuous_const))
+    (IntegralKernel.integrable_continuous_fun μ (hcρ.mul hclog))
+    (fun x => Real.self_sub_one_le_mul_log (hρ x).le)
+  have hmean : (∫ x, ρ x ∂μ) = 1 := by
+    dsimp [ρ]
+    rw [integral_div]
+    exact div_self hZ.ne'
+  simp only [Pi.sub_apply, Pi.mul_apply] at hi
+  rw [integral_sub (IntegralKernel.integrable_continuous_fun μ hcρ) (integrable_const 1),
+    hmean] at hi
+  have he (x : X) : ρ x * Real.log (ρ x) =
+      (-β)*(W x*S x)/Z - Real.log Z * ρ x := by
+    dsimp only [ρ]
+    rw [Real.log_div (hW x).ne' hZ.ne', hlog]
+    ring
+  simp_rw [he] at hi
+  have hi1 : Integrable (fun x => (-β)*(W x*S x)/Z) μ :=
+    IntegralKernel.integrable_continuous_fun μ (by fun_prop)
+  have hi2 : Integrable (fun x => Real.log Z * ρ x) μ :=
+    IntegralKernel.integrable_continuous_fun μ (by fun_prop)
+  rw [integral_sub hi1 hi2,
+    integral_div, integral_const_mul, integral_const_mul, hmean] at hi
+  simp only [integral_const] at hi
+  simp at hi
+  change β*((∫ x, W x*S x ∂μ)/Z) ≤ -Real.log Z
+  rw [neg_div, mul_div_assoc] at hi
+  linarith
+
+/-- A lower partition bound on any measurable small-action event. The event
+may depend on volume; its logarithmic cost must be tracked explicitly. -/
+theorem boltzmann_partition_lower (W S : C(X, ℝ)) (hW : ∀ x, 0 < W x)
+    {β a : ℝ} (hβ : 0 ≤ β) (hlog : ∀ x, Real.log (W x) = -β*S x)
+    (A : Set X) (hA : MeasurableSet A) (hS : ∀ x ∈ A, S x ≤ a) :
+    μ.real A * Real.exp (-β*a) ≤ ∫ x, W x ∂μ := by
+  calc
+    _ = ∫ _x in A, Real.exp (-β*a) ∂μ := (setIntegral_const _).symm
+    _ ≤ ∫ x in A, W x ∂μ := by
+      apply setIntegral_mono_on (integrableOn_const (measure_ne_top μ A))
+        (IntegralKernel.integrable_continuous_fun μ W.continuous).integrableOn hA
+      intro x hx
+      rw [← Real.exp_log (hW x), hlog]
+      exact Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left (hS x hx) (neg_nonpos.mpr hβ))
+    _ ≤ ∫ x, W x ∂μ := setIntegral_le_integral
+      (IntegralKernel.integrable_continuous_fun μ W.continuous)
+      (Filter.Eventually.of_forall fun x => (hW x).le)
+
+/-- The extensive entropy cost becomes explicit rather than being hidden in
+a small-field hypothesis. -/
+theorem boltzmann_mean_action_le (W S : C(X, ℝ)) (hW : ∀ x, 0 < W x)
+    {β a : ℝ} (hβ : 0 < β) (hlog : ∀ x, Real.log (W x) = -β*S x)
+    (A : Set X) (hA : MeasurableSet A) (hApos : 0 < μ.real A)
+    (hS : ∀ x ∈ A, S x ≤ a) :
+    expectation μ W S ≤ a - Real.log (μ.real A)/β := by
+  have hbound := boltzmann_partition_lower μ W S hW hβ.le hlog A hA hS
+  have hlogbound := Real.log_le_log (mul_pos hApos (Real.exp_pos _)) hbound
+  rw [Real.log_mul hApos.ne' (Real.exp_pos _).ne', Real.log_exp] at hlogbound
+  have hmean := boltzmann_mean_action_le_log_partition μ W S hW β hlog
+  apply (mul_le_mul_iff_right₀ hβ).mp
+  have he : β*(a - Real.log (μ.real A)/β) = a*β - Real.log (μ.real A) := by field_simp
+  rw [he]
+  nlinarith
+
 
 
 end Weighted

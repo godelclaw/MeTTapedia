@@ -1726,3 +1726,529 @@ end ScaleTwo
 #print axioms expectation_route
 #print axioms covariance_route
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
+
+/-! ## Local weak-coupling concentration on the identity fiber -/
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap
+open scoped Classical Matrix.Norms.Frobenius
+
+/-- One nonnegative local action, including its Wilson vacuum term. -/
+def plaquetteAction {n : ℕ} (p : Plaquette 4 n) : C(Link 4 n → SU2, ℝ) :=
+  SU2BoundaryResponse.plaquetteTrace p + 1
+
+@[simp] theorem plaquetteAction_apply {n : ℕ} (p : Plaquette 4 n) (U : Link 4 n → SU2) :
+    plaquetteAction p U = SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) := by
+  simp only [plaquetteAction, ContinuousMap.add_apply, ContinuousMap.one_apply,
+    SU2BoundaryResponse.plaquetteTrace, ContinuousMap.coe_mk,
+    SU2WilsonBlockIntegration.traceScore_eq_potential_sub_one, sub_add_cancel]
+
+theorem plaquetteAction_gauge {n : ℕ} (p : Plaquette 4 n) (g : Site 4 n → SU2) (U : Link 4 n → SU2) :
+    plaquetteAction p (WilsonDyadicGeometry.gaugeAct g U) = plaquetteAction p U := by
+  simp only [plaquetteAction, ContinuousMap.add_apply, ContinuousMap.one_apply,
+    plaquetteTrace_gauge]
+
+/-- The complete Wilson action, with each positive plaquette counted once. -/
+def totalAction (n : ℕ) : C(Link 4 n → SU2, ℝ) :=
+  ∑ p : Plaquette 4 n, plaquetteAction p
+
+theorem totalAction_apply (n : ℕ) (U : Link 4 n → SU2) :
+    totalAction n U = ∑ p : Plaquette 4 n,
+      SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))) := by
+  simp only [totalAction, plaquetteAction, ContinuousMap.sum_apply, ContinuousMap.add_apply,
+    ContinuousMap.one_apply, SU2BoundaryResponse.plaquetteTrace, ContinuousMap.coe_mk,
+    SU2WilsonBlockIntegration.traceScore_eq_potential_sub_one, sub_add_cancel]
+
+theorem totalAction_nonneg (n : ℕ) (U : Link 4 n → SU2) : 0 ≤ totalAction n U := by
+  rw [totalAction_apply]
+  exact Finset.sum_nonneg fun p _ => (SU2WilsonBlockIntegration.potential_bounds _).1
+
+theorem log_fineDensity_totalAction (n : ℕ) (β : ℝ) (U : FineConfig n) :
+    Real.log (fineDensity n β U) = -β * totalAction (doubleIndex n) U := by
+  rw [totalAction_apply]
+  linarith [neg_log_fineDensity n β U]
+theorem totalAction_gauge (n : ℕ) (g : Site 4 n → SU2) (U : Link 4 n → SU2) :
+    totalAction n (WilsonDyadicGeometry.gaugeAct g U) = totalAction n U := by
+  simp only [totalAction, plaquetteAction, ContinuousMap.sum_apply, ContinuousMap.add_apply,
+    ContinuousMap.one_apply, plaquetteTrace_gauge]
+
+namespace Translation
+variable {n : ℕ}
+
+def linkEquiv {k : ℕ} (y : Site 4 k) : Link 4 k ≃ Link 4 k :=
+  (Equiv.addLeft y).prodCongr (Equiv.refl _)
+
+def plaquetteEquiv {k : ℕ} (y : Site 4 k) : Plaquette 4 k ≃ Plaquette 4 k :=
+  (Equiv.addLeft y).prodCongr (Equiv.refl _)
+
+@[simp] theorem linkEquiv_apply {k : ℕ} (y : Site 4 k) (l : Link 4 k) :
+    linkEquiv y l = (y+l.1,l.2) := rfl
+
+@[simp] theorem plaquetteEquiv_apply {k : ℕ} (y : Site 4 k) (p : Plaquette 4 k) :
+    plaquetteEquiv y p = (y+p.1,p.2) := rfl
+
+theorem linkEquiv_blockEdge (y : Site 4 n) (l : Link 4 n) (b : Fin 2) :
+    linkEquiv (doubleSite y) (blockEdge l b) = blockEdge (linkEquiv y l) b := by
+  simp only [linkEquiv_apply, blockEdge, doubleSite_add, add_assoc]
+
+theorem mem_range_blockPair (y : Site 4 n) (l : Link 4 (doubleIndex n))
+    (hl : l ∈ Set.range (blockPair (d := 4) (n := n))) :
+    linkEquiv (doubleSite y) l ∈ Set.range (blockPair (d := 4) (n := n)) := by
+  obtain ⟨k,rfl⟩ := hl
+  rcases k with k|k
+  · exact ⟨.inl (linkEquiv y k), (linkEquiv_blockEdge y k 0).symm⟩
+  · exact ⟨.inr (linkEquiv y k), (linkEquiv_blockEdge y k 1).symm⟩
+
+theorem mem_range_blockPair_iff (y : Site 4 n) (l : Link 4 (doubleIndex n)) :
+    l ∈ Set.range (blockPair (d := 4) (n := n)) ↔
+      linkEquiv (doubleSite y) l ∈ Set.range (blockPair (d := 4) (n := n)) := by
+  constructor
+  · exact mem_range_blockPair y l
+  · intro h
+    have hh := mem_range_blockPair (-y) _ h
+    have he : linkEquiv (doubleSite (-y)) (linkEquiv (doubleSite y) l) = l := by
+      ext i <;> simp [linkEquiv, doubleSite, map_neg]
+    rwa [he] at hh
+
+def unusedEquiv (y : Site 4 n) : UnusedLink 4 n ≃ UnusedLink 4 n :=
+  Equiv.subtypeEquiv (linkEquiv (doubleSite y)) (fun l => not_congr (mem_range_blockPair_iff y l))
+
+@[simp] theorem unusedEquiv_val (y : Site 4 n) (l : UnusedLink 4 n) :
+    (unusedEquiv y l).val = linkEquiv (doubleSite y) l.val := rfl
+
+def fineMap (y : Site 4 n) (U : FineConfig n) : FineConfig n :=
+  fun l => U (linkEquiv (doubleSite y) l)
+
+def fluctuationMap (y : Site 4 n) (f : Fluctuation n) : Fluctuation n :=
+  (fun l => f.1 (linkEquiv y l), fun l => f.2 (unusedEquiv y l))
+
+@[fun_prop] theorem continuous_fineMap (y : Site 4 n) : Continuous (fineMap y) := by
+  apply continuous_pi
+  intro l
+  exact continuous_apply _
+
+theorem measurePreserving_fluctuationMap (y : Site 4 n) :
+    MeasurePreserving (fluctuationMap y) (volume : Measure (Fluctuation n)) volume := by
+  exact ((volume_measurePreserving_piCongrLeft (fun _ : Link 4 n => SU2) (linkEquiv y)).symm).prod
+    ((volume_measurePreserving_piCongrLeft (fun _ : UnusedLink 4 n => SU2) (unusedEquiv y)).symm)
+
+theorem chart_translation (y : Site 4 n) (c : CoarseConfig n) (f : Fluctuation n) :
+    fineMap y (chart n (c,f)) = chart n ((fun l => c (linkEquiv y l)), fluctuationMap y f) := by
+  funext l
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [fineMap, blockIndexEquiv_first, linkEquiv_blockEdge, chart_first, fluctuationMap]
+  · simp only [fineMap, blockIndexEquiv_second, linkEquiv_blockEdge, chart_second, fluctuationMap]
+  · simp only [fineMap, blockIndexEquiv_unused, ← unusedEquiv_val, chart_unused, fluctuationMap]
+
+theorem linkAt_translation {k : ℕ} (y : Site 4 k) (p : Plaquette 4 k) (i : Fin 4) :
+    linkEquiv y (linkAt p i) = linkAt (plaquetteEquiv y p) i := by
+  fin_cases i <;> simp [linkAt, add_assoc]
+
+theorem holonomy_translation (y : Site 4 n) (U : FineConfig n) (p : Plaquette 4 (doubleIndex n)) :
+    holonomy (fun i => fineMap y U (linkAt p i)) =
+      holonomy (fun i => U (linkAt (plaquetteEquiv (doubleSite y) p) i)) := by
+  simp only [fineMap, linkAt_translation]
+
+theorem fineDensity_translation (y : Site 4 n) (β : ℝ) (U : FineConfig n) :
+    fineDensity n β (fineMap y U) = fineDensity n β U := by
+  apply Real.log_injOn_pos (fineDensity_pos n β _) (fineDensity_pos n β _)
+  have hs := Equiv.sum_comp (plaquetteEquiv (doubleSite y))
+    (fun p => SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i))))
+  have h1 := neg_log_fineDensity n β (fineMap y U)
+  simp_rw [holonomy_translation] at h1
+  rw [hs] at h1
+  linarith [neg_log_fineDensity n β U]
+
+/-- Coarse translations preserve the exact conditional law at identity retained
+field. No unrestricted single-site translation of the block chart is assumed. -/
+theorem projected_translation (y : Site 4 n) (β : ℝ) (F : C(FineConfig n, ℝ)) :
+    projected n β (F.comp ⟨fineMap y, continuous_fineMap y⟩) 1 = projected n β F 1 := by
+  let H : C(Fluctuation n, ℝ) :=
+    ⟨fun f => fineDensity n β (chart n (1,f)) * F (chart n (1,f)), by
+      apply Continuous.mul
+      · exact (fineDensity n β).continuous.comp
+          ((PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+            (continuous_const.prodMk continuous_id))
+      · exact F.continuous.comp
+          ((PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+            (continuous_const.prodMk continuous_id))⟩
+  have hm := measurePreserving_fluctuationMap y
+  have hi := integral_map_of_stronglyMeasurable (μ := (volume : Measure (Fluctuation n)))
+    hm.measurable H.continuous.stronglyMeasurable
+  rw [hm.map_eq] at hi
+  change (∫ f, fineDensity n β (chart n (1,f)) * F (fineMap y (chart n (1,f)))) /
+      coarseDensity n β 1 = (∫ f, fineDensity n β (chart n (1,f)) * F (chart n (1,f))) /
+      coarseDensity n β 1
+  congr 1
+  have hchart (f : Fluctuation n) : chart n (1,fluctuationMap y f) = fineMap y (chart n (1,f)) :=
+    (chart_translation y 1 f).symm
+  change (∫ f, H f) = ∫ f, fineDensity n β (chart n (1,fluctuationMap y f)) *
+    F (chart n (1,fluctuationMap y f)) at hi
+  simp_rw [hchart, fineDensity_translation] at hi
+  exact hi.symm
+
+theorem plaquetteAction_translation (y : Site 4 n) (p : Plaquette 4 (doubleIndex n)) :
+    (plaquetteAction p).comp ⟨fineMap y, continuous_fineMap y⟩ =
+      plaquetteAction (plaquetteEquiv (doubleSite y) p) := by
+  ext U
+  simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, plaquetteAction_apply, holonomy_translation]
+
+theorem integral_plaquetteAction_translation (y : Site 4 n) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, plaquetteAction (plaquetteEquiv (doubleSite y) p) (chart n (1,f)) ∂conditionalLaw n β 1) =
+      ∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1 := by
+  rw [integral_conditionalLaw, integral_conditionalLaw]
+  rw [← plaquetteAction_translation]
+  exact projected_translation y β _
+
+theorem translated_plaquette_injective (p : Plaquette 4 (doubleIndex n)) :
+    Function.Injective (fun y : Site 4 n => plaquetteEquiv (doubleSite y) p) := by
+  intro y z h
+  apply doubleSite_injective
+  exact add_right_cancel (congrArg Prod.fst h)
+
+theorem sum_translated_plaquette_le (p : Plaquette 4 (doubleIndex n)) (U : FineConfig n) :
+    (∑ y : Site 4 n, plaquetteAction (plaquetteEquiv (doubleSite y) p) U) ≤
+      totalAction (doubleIndex n) U := by
+  rw [totalAction_apply]
+  simp only [plaquetteAction_apply]
+  apply Finset.sum_le_sum_of_injOn (fun y : Site 4 n => plaquetteEquiv (doubleSite y) p)
+  · exact fun x _ y _ h => translated_plaquette_injective p h
+  · exact Finset.subset_univ _
+  · exact fun _ _ => le_rfl
+  · intro q _ _
+    exact (SU2WilsonBlockIntegration.potential_bounds _).1
+
+theorem integral_plaquetteAction_le_mean (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤
+      (∫ f, totalAction (doubleIndex n) (chart n (1,f)) ∂conditionalLaw n β 1) /
+        Fintype.card (Site 4 n) := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+      (continuous_const.prodMk continuous_id)
+  have hi (y : Site 4 n) : Integrable
+      (fun f => plaquetteAction (plaquetteEquiv (doubleSite y) p) (chart n (1,f)))
+        (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ ((plaquetteAction _).continuous.comp hc)
+  have ht := IntegralKernel.integrable_continuous_fun (conditionalLaw n β 1)
+    ((totalAction (doubleIndex n)).continuous.comp hc)
+  have hs := integral_mono (integrable_finsetSum Finset.univ (fun y _ => hi y)) ht
+    (fun f => sum_translated_plaquette_le p (chart n (1,f)))
+  rw [integral_finsetSum Finset.univ (fun y _ => hi y)] at hs
+  simp only [integral_plaquetteAction_translation, Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hs
+  have hN : (0:ℝ) < Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  exact (le_div_iff₀ hN).mpr (by simpa only [mul_comm, Function.comp_apply] using hs)
+
+end Translation
+
+namespace TreeGauge
+
+/-- Chordal Haar-ball mass, independent of lattice volume. -/
+def smallBall (r : ℝ) : Set SU2 := {U | length U < r}
+def smallBallMass (r : ℝ) : ℝ := (volume : Measure SU2).real (smallBall r)
+
+@[fun_prop] theorem continuous_length : Continuous (fun U : SU2 => length U) := by
+  change Continuous (fun U : SU2 => ‖U.val - 1‖)
+  fun_prop
+
+theorem isOpen_smallBall (r : ℝ) : IsOpen (smallBall r) :=
+  isOpen_lt continuous_length continuous_const
+
+theorem smallBallMass_pos {r : ℝ} (hr : 0 < r) : 0 < smallBallMass r := by
+  apply ENNReal.toReal_pos
+  · exact ((isOpen_smallBall r).measure_pos volume ⟨1,by simpa [smallBall] using hr⟩).ne'
+  · exact measure_ne_top _ _
+
+theorem smallBallMass_le_one (r : ℝ) : smallBallMass r ≤ 1 := measureReal_le_one
+
+def smallFields (n : ℕ) (r : ℝ) : Set (Field n) := Set.pi Set.univ (fun _ => smallBall r)
+
+theorem mem_smallFields (n : ℕ) (r : ℝ) (v : Field n) :
+    v ∈ smallFields n r ↔ ∀ l, length (v l) < r := by
+  simp [smallFields, smallBall, Set.mem_pi]
+
+theorem measurableSet_smallFields (n : ℕ) (r : ℝ) : MeasurableSet (smallFields n r) :=
+  MeasurableSet.pi Set.countable_univ (fun _ _ => (isOpen_smallBall r).measurableSet)
+
+theorem measure_smallFields (n : ℕ) (r : ℝ) :
+    (volume : Measure (Field n)).real (smallFields n r) =
+      (smallBallMass r) ^ Fintype.card (CoTreeLink n) := by
+  simp only [smallFields, measureReal_def, volume_pi_pi, Finset.prod_const,
+    Finset.card_univ, ENNReal.toReal_pow, smallBallMass]
+
+theorem sectionField_length_le (n : ℕ) (v : Field n) {r : ℝ} (hr : 0 ≤ r)
+    (hv : ∀ l, length (v l) ≤ r) (l : Link 4 (doubleIndex n)) :
+    length (sectionField n 1 v l) ≤ r := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simpa only [blockIndexEquiv_first, sectionField, chart_first, rawJoin_first,
+      Pi.one_apply, map_one_eq_zero] using hr
+  · simpa only [blockIndexEquiv_second, sectionField, chart_second, rawJoin_first,
+      Pi.one_apply, inv_one, one_mul, map_one_eq_zero] using hr
+  · rw [blockIndexEquiv_unused]
+    by_cases hj : IsTree j.val
+    · simpa only [sectionField, chart_unused, rawJoin_tree n (1,1) v j hj,
+        Pi.one_apply, map_one_eq_zero] using hr
+    · simpa only [sectionField, chart_unused, rawJoin_cotree n (1,1) v j hj] using hv ⟨j,hj⟩
+
+theorem length_holonomy_le (v : Fin 4 → SU2) {r : ℝ} (hv : ∀ i, length (v i) ≤ r) :
+    length (holonomy v) ≤ 4*r := by
+  have h0 := map_mul_le_add length (v 0) (v 1)
+  have h1 := map_mul_le_add length (v 0*v 1) ((v 2)⁻¹)
+  have h2 := map_mul_le_add length (v 0*v 1*(v 2)⁻¹) ((v 3)⁻¹)
+  simp only [map_inv_eq_map] at h1 h2
+  change length (v 0*v 1*(v 2)⁻¹*(v 3)⁻¹) ≤ _
+  linarith [hv 0,hv 1,hv 2,hv 3]
+
+theorem section_potential_le (n : ℕ) (v : Field n) {r : ℝ} (hr : 0 ≤ r)
+    (hv : ∀ l, length (v l) ≤ r) (p : Plaquette 4 (doubleIndex n)) :
+    SU2WilsonBlockIntegration.potential (holonomy (fun i => sectionField n 1 v (linkAt p i))) ≤
+      4*r^2 := by
+  have h := length_holonomy_le _ (fun i => sectionField_length_le n v hr hv (linkAt p i))
+  have hsq := sq_le_sq₀ (apply_nonneg length (holonomy (fun i => sectionField n 1 v (linkAt p i)))) (by positivity : 0 ≤ 4*r)
+  have he := hsq.mpr h
+  rw [length_sq_potential] at he
+  nlinarith
+
+theorem card_fineSite (n : ℕ) :
+    Fintype.card (Site 4 (doubleIndex n)) = 16 * Fintype.card (Site 4 n) := by
+  have h := Fintype.card_congr (WilsonMaxwellBlock.siteEquiv n)
+  simpa [Fintype.card_fun, Nat.mul_comm] using h.symm
+
+theorem card_fineLink (n : ℕ) :
+    Fintype.card (Link 4 (doubleIndex n)) = 64 * Fintype.card (Site 4 n) := by
+  rw [Fintype.card_prod, card_fineSite]
+  norm_num
+  ring
+
+theorem card_finePlaquette (n : ℕ) :
+    Fintype.card (Plaquette 4 (doubleIndex n)) = 96 * Fintype.card (Site 4 n) := by
+  rw [Fintype.card_prod, card_fineSite, show Fintype.card (Plane 4) = 6 by decide]
+  ring
+
+theorem card_coTree_le (n : ℕ) : Fintype.card (CoTreeLink n) ≤ 64 * Fintype.card (Site 4 n) := by
+  have h := Fintype.card_le_of_injective (fun l : CoTreeLink n => l.val.val)
+    (Subtype.val_injective.comp Subtype.val_injective)
+  simpa only [card_fineLink] using h
+
+theorem totalAction_section_le (n : ℕ) (v : Field n) {r : ℝ} (hr : 0 ≤ r)
+    (hv : ∀ l, length (v l) ≤ r) :
+    totalAction (doubleIndex n) (sectionField n 1 v) ≤
+      (Fintype.card (Site 4 n) : ℝ)*(384*r^2) := by
+  rw [totalAction_apply]
+  calc
+    _ ≤ ∑ _p : Plaquette 4 (doubleIndex n), 4*r^2 :=
+      Finset.sum_le_sum fun p _ => section_potential_le n v hr hv p
+    _ = _ := by simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+                card_finePlaquette, Nat.cast_mul, Nat.cast_ofNat]; ring
+
+/-- A genuine mean-action bound under the normalized identity-fiber law.
+The extensive event is used only to bound log partition per cell. -/
+theorem mean_action_per_cell_le (n : ℕ) {β r : ℝ} (hβ : 0 < β) (hr : 0 < r) :
+    (∫ v, totalAction (doubleIndex n) (sectionField n 1 v) ∂reducedLaw n β 1) /
+      Fintype.card (Site 4 n) ≤ 384*r^2 - 64*Real.log (smallBallMass r)/β := by
+  let W := reducedWeight n β 1
+  let S := restrictMark n 1 (totalAction (doubleIndex n))
+  have hS : ∀ v ∈ smallFields n r, S v ≤
+      (Fintype.card (Site 4 n) : ℝ)*(384*r^2) := by
+    intro v hv
+    exact totalAction_section_le n v hr.le (fun l => ((mem_smallFields n r v).mp hv l).le)
+  have hlog : ∀ v, Real.log (W v) = -β*S v := fun v => log_fineDensity_totalAction n β _
+  have hmean := boltzmann_mean_action_le volume W S (reducedWeight_pos n β 1)
+    hβ hlog (smallFields n r) (measurableSet_smallFields n r)
+    (by rw [measure_smallFields]; exact pow_pos (smallBallMass_pos hr) _) hS
+  rw [measure_smallFields, Real.log_pow] at hmean
+  have hcnt : (Fintype.card (CoTreeLink n) : ℝ) ≤
+      64*(Fintype.card (Site 4 n) : ℝ) := by exact_mod_cast card_coTree_le n
+  have hl : Real.log (smallBallMass r) ≤ 0 :=
+    Real.log_nonpos (smallBallMass_pos hr).le (smallBallMass_le_one r)
+  have hN : (0:ℝ) < Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  have he : (∫ v, totalAction (doubleIndex n) (sectionField n 1 v) ∂reducedLaw n β 1) =
+      expectation volume W S := integral_normalizedLaw volume W (reducedWeight_pos n β 1) S
+  rw [he]
+  apply (div_le_iff₀ hN).mpr
+  have hcost := div_le_div_of_nonneg_right (mul_le_mul_of_nonpos_right hcnt hl) hβ.le
+  calc
+    _ ≤ (Fintype.card (Site 4 n) : ℝ)*(384*r^2) -
+        (Fintype.card (CoTreeLink n) : ℝ)*Real.log (smallBallMass r)/β := hmean
+    _ ≤ (Fintype.card (Site 4 n) : ℝ)*(384*r^2) -
+        64*(Fintype.card (Site 4 n) : ℝ)*Real.log (smallBallMass r)/β :=
+      sub_le_sub_left hcost _
+    _ = _ := by ring
+
+/-- A local entropy budget with all constants chosen independently of volume. -/
+def entropyBudget (β r : ℝ) : ℝ := 384*r^2 - 64*Real.log (smallBallMass r)/β
+
+theorem entropyBudget_nonneg {β r : ℝ} (hβ : 0 ≤ β) (hr : 0 < r) :
+    0 ≤ entropyBudget β r := by
+  have hlog := Real.log_nonpos (smallBallMass_pos hr).le (smallBallMass_le_one r)
+  exact sub_nonneg.mpr ((div_nonpos_of_nonpos_of_nonneg
+    (mul_nonpos_of_nonneg_of_nonpos (by norm_num) hlog) hβ).trans (by positivity))
+
+/-- A volume-uniform bound for each actual Wilson plaquette on the identity
+fiber. The extensive partition lower bound has been paid per cell. -/
+theorem conditional_plaquette_mean_le (n : ℕ) {β r : ℝ} (hβ : 0 < β) (hr : 0 < r)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ entropyBudget β r := by
+  apply (Translation.integral_plaquetteAction_le_mean n β p).trans
+  rw [integral_conditional_invariant n β 1 (totalAction (doubleIndex n)) (totalAction_gauge _)]
+  exact mean_action_per_cell_le n hβ hr
+
+/-- An explicit weak-coupling threshold for unscaled local energy. No rate
+for beta-normalized energy covariance follows from this concentration bound. -/
+def localEnergyThreshold (ε : ℝ) : ℝ :=
+  max 1 (-128 * Real.log (smallBallMass (Real.sqrt (ε/768))) / ε)
+
+theorem localEnergyThreshold_pos (ε : ℝ) : 0 < localEnergyThreshold ε :=
+  lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+
+theorem entropyBudget_le_epsilon {ε : ℝ} (hε : 0 < ε) {β : ℝ}
+    (hβ : localEnergyThreshold ε ≤ β) :
+    entropyBudget β (Real.sqrt (ε/768)) ≤ ε := by
+  have hβpos := (localEnergyThreshold_pos ε).trans_le hβ
+  have hr : 0 < Real.sqrt (ε/768) := Real.sqrt_pos.mpr (by positivity)
+  unfold entropyBudget
+  rw [Real.sq_sqrt (by positivity : 0 ≤ ε/768)]
+  have hthr : -128*Real.log (smallBallMass (Real.sqrt (ε/768)))/ε ≤ β :=
+    (le_max_right _ _).trans hβ
+  have ht := (div_le_iff₀ hε).mp hthr
+  have hcost : -64*Real.log (smallBallMass (Real.sqrt (ε/768)))/β ≤ ε/2 := by
+    apply (div_le_iff₀ hβpos).mpr
+    nlinarith
+  calc
+    _ = ε/2 + (-64*Real.log (smallBallMass (Real.sqrt (ε/768)))/β) := by ring
+    _ ≤ ε/2 + ε/2 := add_le_add le_rfl hcost
+    _ = ε := by ring
+
+
+theorem conditional_plaquette_mean_le_epsilon {ε : ℝ} (hε : 0 < ε) (n : ℕ)
+    {β : ℝ} (hβ : localEnergyThreshold ε ≤ β) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ ε :=
+  (conditional_plaquette_mean_le n ((localEnergyThreshold_pos ε).trans_le hβ)
+    (Real.sqrt_pos.mpr (by positivity : 0 < ε/768)) p).trans
+      (entropyBudget_le_epsilon hε hβ)
+
+/-- The entire gauge-fixed law, tested against arbitrary continuous marks,
+is the exact rooted conditional Haar law. -/
+theorem integral_conditional_gaugeFix (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F : C(FineConfig n, ℝ)) :
+    (∫ f, F (gaugeFix (chart n (c,f))) ∂conditionalLaw n β c) =
+      ∫ v, F (sectionField n c v) ∂reducedLaw n β c := by
+  let FG : C(FineConfig n, ℝ) := F.comp ⟨gaugeFix, continuous_gaugeFix⟩
+  change (∫ f, FG (chart n (c,f)) ∂conditionalLaw n β c) = _
+  rw [integral_conditionalLaw]
+  rw [show (∫ v, F (sectionField n c v) ∂reducedLaw n β c) =
+      expectation volume (reducedWeight n β c) (restrictMark n c F) from
+    integral_normalizedLaw volume (reducedWeight n β c) (reducedWeight_pos n β c) (restrictMark n c F)]
+  change (∫ f : Fluctuation n, fineDensity n β (chart n (c,f)) *
+      F (gaugeFix (chart n (c,f)))) / coarseDensity n β c = _
+  unfold WilsonBlockElimination.expectation
+  rw [integral_reducedWeight]
+  congr 1
+  have h := integral_gaugeFix n c (fineDensity n β * F)
+  simpa only [ContinuousMap.mul_apply, gaugeFix, fineDensity_gauge, reducedWeight, restrictMark,
+    ContinuousMap.coe_mk] using h
+
+/-- Local mean-square fluctuation control under the actual normalized law. -/
+theorem conditional_gaugeFix_mean_square_le (n : ℕ) {β r : ℝ} (hβ : 0 < β) (hr : 0 < r)
+    (l : Link 4 (doubleIndex n)) :
+    (∫ f, ‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) ≤
+      2048 * entropyBudget β r := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+      (continuous_const.prodMk continuous_id)
+  have hf : Continuous (fun f : Fluctuation n => ‖(gaugeFix (chart n (1,f)) l).val-1‖^2) := by
+    have hg : Continuous (fun f : Fluctuation n => gaugeFix (chart n (1,f)) l) :=
+      (continuous_apply l).comp (continuous_gaugeFix.comp hc)
+    exact (continuous_length.comp hg).pow 2
+  have hp (f : Fluctuation n) : ‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ≤
+      256 * ∑ p ∈ linkNeighborhood l, plaquetteAction p (chart n (1,f)) := by
+    have h := su2_gaugeFix_local_le (chart n (1,f)) (block_chart n _) l
+    change length (gaugeFix (chart n (1,f)) l)^2 ≤
+      64*∑ p ∈ linkNeighborhood l, length (holonomy (fun i => chart n (1,f) (linkAt p i)))^2 at h
+    simp only [length_sq_potential, ← plaquetteAction_apply, ← Finset.mul_sum] at h
+    change length (gaugeFix (chart n (1,f)) l)^2 ≤ _
+    rw [length_sq_potential]
+    convert h using 1 <;> ring
+  have hi (p : Plaquette 4 (doubleIndex n)) : Integrable
+      (fun f => plaquetteAction p (chart n (1,f))) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ ((plaquetteAction p).continuous.comp hc)
+  have hs : Integrable (fun f : Fluctuation n =>
+      256 * ∑ p ∈ linkNeighborhood l, plaquetteAction p (chart n (1,f))) (conditionalLaw n β 1) :=
+    (integrable_finsetSum (linkNeighborhood l) (fun p _ => hi p)).const_mul 256
+  have h := integral_mono (IntegralKernel.integrable_continuous_fun _ hf) hs hp
+  rw [integral_const_mul, integral_finsetSum _ (fun p _ => hi p)] at h
+  apply h.trans
+  have hb := entropyBudget_nonneg hβ.le hr
+  calc
+    _ ≤ 256 * ∑ _p ∈ linkNeighborhood l, entropyBudget β r := by
+      gcongr with p _
+      exact conditional_plaquette_mean_le n hβ hr p
+    _ = 256 * ((linkNeighborhood l).card : ℝ) * entropyBudget β r := by simp; ring
+    _ ≤ 256 * 8 * entropyBudget β r := by
+      gcongr
+      exact_mod_cast card_linkNeighborhood_le l
+    _ = _ := by ring
+
+/-- A local tail estimate, with no whole-volume small-field restriction. -/
+theorem conditional_gaugeFix_tail_le (n : ℕ) {β r s : ℝ} (hβ : 0 < β) (hr : 0 < r)
+    (hs : 0 < s) (l : Link 4 (doubleIndex n)) :
+    (conditionalLaw n β 1).real {f | s ≤ ‖(gaugeFix (chart n (1,f)) l).val-1‖} ≤
+      2048 * entropyBudget β r / s^2 := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+      (continuous_const.prodMk continuous_id)
+  have hf : Continuous (fun f : Fluctuation n => ‖(gaugeFix (chart n (1,f)) l).val-1‖^2) := by
+    have hg : Continuous (fun f : Fluctuation n => gaugeFix (chart n (1,f)) l) :=
+      (continuous_apply l).comp (continuous_gaugeFix.comp hc)
+    exact (continuous_length.comp hg).pow 2
+  have h := mul_meas_ge_le_integral_of_nonneg
+    (μ := conditionalLaw n β 1) (f := fun f => ‖(gaugeFix (chart n (1,f)) l).val-1‖^2)
+    (Filter.Eventually.of_forall fun f => sq_nonneg _)
+    (IntegralKernel.integrable_continuous_fun _ hf) (s^2)
+  have he : {f : Fluctuation n | s^2 ≤ ‖(gaugeFix (chart n (1,f)) l).val-1‖^2} =
+      {f : Fluctuation n | s ≤ ‖(gaugeFix (chart n (1,f)) l).val-1‖} := by
+    ext f
+    exact sq_le_sq₀ hs.le (norm_nonneg _)
+  rw [he] at h
+  apply (le_div_iff₀ (sq_pos_of_pos hs)).mpr
+  simpa only [mul_comm] using h.trans (conditional_gaugeFix_mean_square_le n hβ hr l)
+
+/-- Quantifier order: a positive threshold is fixed from the requested local
+radius and tail probability, before the torus or the link is chosen. -/
+def localFluctuationThreshold (δ s : ℝ) : ℝ := localEnergyThreshold (δ*s^2/2048)
+
+theorem localFluctuationThreshold_pos (δ s : ℝ) : 0 < localFluctuationThreshold δ s :=
+  localEnergyThreshold_pos _
+
+theorem conditional_gaugeFix_tail_le_epsilon {δ s : ℝ} (hδ : 0 < δ) (hs : 0 < s)
+    {β : ℝ} (hβ : localFluctuationThreshold δ s ≤ β) (n : ℕ)
+    (l : Link 4 (doubleIndex n)) :
+    (conditionalLaw n β 1).real {f | s ≤ ‖(gaugeFix (chart n (1,f)) l).val-1‖} ≤ δ := by
+  let ε := δ*s^2/2048
+  have hε : 0 < ε := by dsimp [ε]; positivity
+  have hβpos : 0 < β := (localFluctuationThreshold_pos δ s).trans_le hβ
+  have hr : 0 < Real.sqrt (ε/768) := Real.sqrt_pos.mpr (by positivity)
+  apply (conditional_gaugeFix_tail_le n hβpos hr hs l).trans
+  calc
+    _ ≤ 2048*ε/s^2 := by
+      gcongr
+      exact entropyBudget_le_epsilon hε hβ
+    _ = δ := by dsimp [ε]; field_simp
+
+/-- The original conditional partition function is bounded below by an exact
+Haar-ball mass and action cost, including its extensive dependence. -/
+theorem identity_partition_lower (n : ℕ) {β r : ℝ} (hβ : 0 ≤ β) (hr : 0 < r) :
+    (smallBallMass r)^Fintype.card (CoTreeLink n) *
+      Real.exp (-β*((Fintype.card (Site 4 n) : ℝ)*(384*r^2))) ≤ coarseDensity n β 1 := by
+  have h := boltzmann_partition_lower volume (reducedWeight n β 1)
+    (restrictMark n 1 (totalAction (doubleIndex n))) (reducedWeight_pos n β 1)
+    hβ (fun v => log_fineDensity_totalAction n β (sectionField n 1 v))
+    (smallFields n r) (measurableSet_smallFields n r)
+    (fun v hv => totalAction_section_le n v hr.le
+      (fun l => ((mem_smallFields n r v).mp hv l).le))
+  simpa only [measure_smallFields, integral_reducedWeight] using h
+
+end TreeGauge
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo

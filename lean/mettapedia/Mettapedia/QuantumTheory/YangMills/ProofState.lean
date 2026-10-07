@@ -1004,7 +1004,16 @@ def yangMillsWilsonMaxwellFiberNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "WilsonMaxwellBlock.hasDerivAt_blockField differentiates the actual ordered two-link SU(2) product at the trivial connection: Q A(x,mu)=A(2x,mu)+A(2x+e_mu,mu). linearBlock_gradient identifies the fiber-preserving gauge directions. A finite Stokes identity and an explicit coordinate-path gauge prove uniform_fluctuation_gap with gamma=1/4096, before all torus indices n and real fine-link fields A with QA=0, in the unnormalized fine-link L2 norm on side 2(n+3), dimension four. The same constant controls every finite color sum. transverseField_eliminated and transverseField_not_gauge exhibit a nonzero physical eliminated fluctuation. The actual Haar chart realizes every such derivative already supplied by differentiable SU(2) paths while holding the coarse field exactly at the identity. tendsto_wilsonPlaquette_quadratic proves the leading potential is one half the sum of the three squared curvature colors in Pauli normalization; it is not a linear field-strength observable. Gaussian.law is an explicit normalized centered law on the gauge-orthogonal fiber. For every beta>0, its covariance is inverse to beta times curl-adjoint-curl and Gaussian.variance_le gives Var(<u,A>) <=4096||u||^2/beta uniformly in volume. Gaussian.curvature_covariance_eq identifies the actual plaquette-curvature tests. Spatial.curvature_covariance_decay proves |Cov(curl_p,curl_q)| <= exp(1)/beta times exp(-m dist(p,q)), m=1/6291456, with constants before volume, beta>0 and plaquettes. A finite-range plaquette operator represents the same physical covariance; locality is proved for the disjoint-pair projection, not assumed for the orthogonal gauge projection. Gaussian.energyMark uses beta/2 times the centered three-color curvature square. Its covariance is exactly (3/2)K_pq^2, independent of positive beta, with exponential rate 2m, a volume-uniform row weighted by exp(m dist), an unweighted row sum at most 3/2, and a nonzero variance at every volume. Gaussian fourth moments and independent-color pairings are proved, including degenerate cases. energyMarkWithBackground_covariance retains the extra beta K_pq sum_a h_p^a h_q^a term for a supplied retained curvature; energyMarkWithBackground_covariance_error bounds it by B exp(1-m dist) when both beta-weighted squared background curvatures are at most B. No nonlinear background assignment is inferred. LocalRemainder.potential_quadratic_remainder bounds the ordered SU(2) plaquette error by (273/4)r^3 when all four matrix increments have Frobenius norm at most r<=1. ScaleTwo.conditionalPlaquette_remainder_scaled gives the normalized local error (273/4)R^3/sqrt(beta) on four actual links of size at most R/sqrt(beta), for beta>0, R>=0 and R^2<=beta; conditionalPlaquette_remainder_le records its explicit positive-beta threshold. ScaleTwo.conditionalLaw is the actual normalized Wilson measure on the exact Haar fiber, and covariance_conditionalLaw identifies its covariance with the existing discarded term. These spatial and energy estimates concern the trivial-background quadratic law; the local action bound alone does not supply a nonlinear covariance comparison."
-  nextObligation := "Compare the actual conditional covariance of beta-normalized Wilson energies to the proved Gaussian energy covariance including its retained-curvature linear term, with a volume-independent spatial error. Control logarithmic-coordinate and gauge-quotient Jacobians, admissible background dependence and locally weighted large-field contributions under the generated coarse law. The exact paired Haar chart itself is measure preserving, but does not identify Euclidean Gaussian coordinates. A whole-volume sum of the proved local cubic error is not uniform. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate; the quadratic row sum 3/2 is not identified with the v14 fluctuation factor 1.65."
+  nextObligation := "Compare the actual conditional covariance of beta-normalized Wilson energies to the proved Gaussian energy covariance including its retained-curvature linear term, with a volume-independent spatial error. The rooted Haar gauge reduction is now exact. Control the logarithmic-coordinate Jacobian, admissible background dependence and spatially weighted local large-field contributions under the generated coarse law. Identity-fiber local concentration and the paired Haar chart do not identify Euclidean Gaussian coordinates. A whole-volume sum of the proved local cubic error is not uniform. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate; the quadratic row sum 3/2 is not identified with the v14 fluctuation factor 1.65."
+
+/-- Nonlinear geometry and local concentration for the actual Wilson fiber;
+spatial covariance comparison is a further obligation. -/
+def yangMillsWilsonNonlinearFiberNode : YangMillsProofNode where
+  id := "yang-mills.rg.wilson-nonlinear-fiber"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "WilsonBlockGauge fixes the coordinate-path forest at every even anchor and preserves the actual ordered coarse product for every fine configuration. On B(U)=1, su2_gaugeFix_local_le controls each squared Frobenius link deviation by 64 times curvature energy in at most eight plaquettes, of radius at most two and incidence at most 512; su2_gaugeFix_energy_le gives the global constant 4096, before volume and without a small-field hypothesis. The nonlinear gauge differentiates to the proved additive path gauge. Its local relative estimate retains referenceLift(BU) for arbitrary backgrounds. If local curvature contributes r and the four retained reference increments have Frobenius norm at most s with r+s<=1, gaugeFix_potential_quadratic_remainder_of_reference gives the cubic error 273(r+s)^3/4; reference smallness is an explicit hypothesis. ScaleTwo.TreeGauge removes the redundant coordinates by a proved Haar skew-product transformation. integral_conditional_gaugeFix preserves the full normalized Wilson law on the rooted section for arbitrary real beta and retained field c; integral_reducedWeight identifies its partition function exactly. The original Wilson marks' discarded covariance is identified with this reduced law. Gauge-invariant curvature smallness on at most 32 plaquettes of radius three gives the local cubic action error 273 r^3/4. On the identity fiber, the exact Haar-ball partition lower bound and relative entropy give a local plaquette mean at most H(beta,r)=384r^2-64 log(p_r)/beta, where p_r>0 is the normalized SU(2) Haar mass of the chordal r-ball. Coarse translation symmetry makes this bound uniform at every plaquette and volume. The gauge-fixed link tail is at most 2048 H(beta,r)/s^2. localEnergyThreshold and localFluctuationThreshold are explicit positive expressions in Haar-ball mass, chosen before volume; they give arbitrarily small unscaled local energy and link-tail probability at sufficiently large beta. No beta-normalized covariance error, spatial tail summability or uniformity over arbitrary retained backgrounds is concluded."
+  nextObligation := "Identify logarithmic Haar coordinates and a retained Gaussian background; prove normalized local moment and spatial covariance comparison with local large-field errors charged under the actual conditional and coarse measures. Match any resulting row or interaction norm to v14's fluctuation and cumulant factors explicitly. Iteration with generated interactions, weak-to-strong entrance and continuum construction remain separate."
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -1121,6 +1130,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsCrossingInputStrongCouplingNode
   , yangMillsWilsonSpatialIterationNode
   , yangMillsWilsonMaxwellFiberNode
+  , yangMillsWilsonNonlinearFiberNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
   , yangMillsStrongCouplingTransferGapNode
@@ -2041,6 +2051,44 @@ theorem currentYangMillsMaxwellFiber_packet :
 
 #print axioms currentYangMillsMaxwellFiber_packet
 end MaxwellFiber
+
+section NonlinearFiber
+open WilsonBlockGauge StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo MeasureTheory
+open scoped Topology Matrix.Norms.Frobenius
+
+/-- Geometry, exact measure transport and local weak-coupling concentration,
+with constants and thresholds preceding all volume quantifiers. -/
+theorem currentYangMillsNonlinearFiber_packet :
+    (∀ (n : ℕ) (U : Link 4 (doubleIndex n) → SU2), blockField U = 1 →
+      ∀ l, ‖(gaugeFix U l).val-1‖^2 ≤
+        64 * ∑ p ∈ linkNeighborhood l, ‖(holonomy (fun i => U (linkAt p i))).val-1‖^2) ∧
+    (∀ (n : ℕ) (l : Link 4 (doubleIndex n)), (linkNeighborhood l).card ≤ 8 ∧
+      ∀ p ∈ linkNeighborhood l, dist l (linkAt p 0) ≤ 2) ∧
+    (∀ (n : ℕ) (U : Link 4 (doubleIndex n) → SU2), blockField U = 1 →
+      (∑ l, ‖(gaugeFix U l).val-1‖^2) ≤
+        4096 * ∑ p : Plaquette 4 (doubleIndex n), ‖(holonomy (fun i => U (linkAt p i))).val-1‖^2) ∧
+    (∀ (n : ℕ) (β : ℝ) (c : CoarseConfig n) (F : C(FineConfig n, ℝ)),
+      (∫ f, F (gaugeFix (chart n (c,f))) ∂conditionalLaw n β c) =
+        ∫ v, F (TreeGauge.sectionField n c v) ∂TreeGauge.reducedLaw n β c) ∧
+    (∀ ε : ℝ, 0 < ε → 0 < TreeGauge.localEnergyThreshold ε ∧
+      ∀ β : ℝ, TreeGauge.localEnergyThreshold ε ≤ β → ∀ (n : ℕ) (p : Plaquette 4 (doubleIndex n)),
+        (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ ε) ∧
+    (∀ δ s : ℝ, 0 < δ → 0 < s → 0 < TreeGauge.localFluctuationThreshold δ s ∧
+      ∀ β : ℝ, TreeGauge.localFluctuationThreshold δ s ≤ β → ∀ (n : ℕ) (l : Link 4 (doubleIndex n)),
+        (conditionalLaw n β 1).real {f | s ≤ ‖(gaugeFix (chart n (1,f)) l).val-1‖} ≤ δ) :=
+  ⟨fun _ U hU l => su2_gaugeFix_local_le U hU l,
+    fun _ l => ⟨card_linkNeighborhood_le l, linkNeighborhood_radius l⟩,
+    fun _ U hU => su2_gaugeFix_energy_le U hU,
+    TreeGauge.integral_conditional_gaugeFix,
+    fun ε hε => ⟨TreeGauge.localEnergyThreshold_pos ε,
+      fun _ hβ n p => TreeGauge.conditional_plaquette_mean_le_epsilon hε n hβ p⟩,
+    fun δ s hδ hs => ⟨TreeGauge.localFluctuationThreshold_pos δ s,
+      fun _ hβ n l => TreeGauge.conditional_gaugeFix_tail_le_epsilon hδ hs hβ n l⟩⟩
+
+#print axioms currentYangMillsNonlinearFiber_packet
+end NonlinearFiber
+
 
 end YangMills
 end QuantumTheory
