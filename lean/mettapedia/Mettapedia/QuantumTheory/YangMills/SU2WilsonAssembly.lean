@@ -4,6 +4,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
 import Mettapedia.QuantumTheory.YangMills.WilsonEliminationRoutes
 import Mettapedia.QuantumTheory.YangMills.WilsonProjectionComposition
+import Mathlib.Algebra.Order.Chebyshev
 
 /-!
 # Exact SU(2) Wilson assembly and Haar rescaling
@@ -875,6 +876,24 @@ def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
 
 @[simp] theorem block_sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) :
     blockField (sectionField n c v) = c := block_chart n _
+
+@[simp] theorem sectionField_tree (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (l : Link 4 (doubleIndex n)) (hl : IsTree l) : sectionField n c v l = 1 := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first, sectionField, chart_first, rawJoin_first, Pi.one_apply]
+  · exact False.elim (not_isTree_second i (by simpa only [blockIndexEquiv_second] using hl))
+  · simp only [blockIndexEquiv_unused] at hl ⊢
+    simp only [sectionField, chart_unused,rawJoin_tree n (1,1) v j hl,Pi.one_apply]
+
+@[simp] theorem gaugeFix_sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    gaugeFix (sectionField n c v) = sectionField n c v := by
+  have h := coordinateGauge_eq_one (sectionField n c v) (sectionField_tree n c v)
+  change WilsonDyadicGeometry.gaugeAct _ _ = _
+  rw [h]
+  funext l
+  simp only [WilsonDyadicGeometry.gaugeAct, Pi.one_apply,one_mul,inv_one,mul_one]
+
 
 def treeGauge (n : ℕ) (t : Coordinates n) : Site 4 (doubleIndex n) → SU2 :=
   coordinateGauge (chart n (1,rawJoin n (t,1)))
@@ -2032,6 +2051,180 @@ theorem card_coTree_le (n : ℕ) : Fintype.card (CoTreeLink n) ≤ 64 * Fintype.
     (Subtype.val_injective.comp Subtype.val_injective)
   simpa only [card_fineLink] using h
 
+/-! ### Thermal action comparison on the rooted section -/
+
+open SU2WilsonBlockIntegration
+
+
+private theorem potential_one : potential (1 : SU2) = 0 := by
+  have h := traceScore_eq_potential_sub_one (1 : SU2)
+  rw [traceScore_one] at h
+  linarith
+
+/-- The independent co-tree energy has no redundant gauge coordinates. -/
+def coordinateAction (n : ℕ) : C(Field n, ℝ) :=
+  ⟨fun v => ∑ l, potential (v l), by fun_prop⟩
+
+theorem sum_section_potential (n : ℕ) (v : Field n) :
+    (∑ l : Link 4 (doubleIndex n), potential (sectionField n 1 v l)) = coordinateAction n v := by
+  rw [← (blockIndexEquiv 4 n).sum_comp (fun l => potential (sectionField n 1 v l))]
+  simp only [Fintype.sum_sum_type, blockIndexEquiv_first,blockIndexEquiv_second,
+    blockIndexEquiv_unused,sectionField,chart_first,chart_second,chart_unused,rawJoin_first,
+    Pi.one_apply,inv_one,one_mul,potential_one,Finset.sum_const_zero,zero_add]
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun j : UnusedLink 4 n => IsTree j.val)
+    (fun j => potential ((rawJoin n ((1,1),v)).2 j))]
+  have ht (j : TreeUnusedLink n) : (rawJoin n ((1,1),v)).2 j.val = 1 := by
+    rw [rawJoin_tree n (1,1) v j.val j.property]
+    rfl
+  have hc (j : CoTreeLink n) : (rawJoin n ((1,1),v)).2 j.val = v j :=
+    rawJoin_cotree n (1,1) v j.val j.property
+  change (∑ j : TreeUnusedLink n, potential ((rawJoin n ((1,1),v)).2 j.val)) +
+    (∑ j : CoTreeLink n, potential ((rawJoin n ((1,1),v)).2 j.val)) = _
+  simp only [ht,hc,potential_one,Finset.sum_const_zero,zero_add]
+  rfl
+
+theorem coordinateAction_le_totalAction (n : ℕ) (v : Field n) :
+    coordinateAction n v ≤ 4096*totalAction (doubleIndex n) (sectionField n 1 v) := by
+  have h := gaugeFix_energy_le length length_conjugate (sectionField n 1 v) (block_sectionField n 1 v)
+  rw [gaugeFix_sectionField] at h
+  simp only [curvatureEnergy,length_sq_potential,← Finset.mul_sum] at h
+  rw [sum_section_potential] at h
+  rw [totalAction_apply]
+  nlinarith
+
+private theorem potential_holonomy_le (v : Fin 4 → SU2) :
+    potential (holonomy v) ≤ 4 * ∑ i : Fin 4, potential (v i) := by
+  have h0 := map_mul_le_add length (v 0) (v 1)
+  have h1 := map_mul_le_add length (v 0*v 1) ((v 2)⁻¹)
+  have h2 := map_mul_le_add length (v 0*v 1*(v 2)⁻¹) ((v 3)⁻¹)
+  simp only [map_inv_eq_map] at h1 h2
+  have h : length (holonomy v) ≤ ∑ i : Fin 4, length (v i) := by
+    change length (v 0*v 1*(v 2)⁻¹*(v 3)⁻¹) ≤ _
+    simp only [Fin.sum_univ_four]
+    linarith
+  have hs := (sq_le_sq₀ (apply_nonneg length _) (Finset.sum_nonneg (fun i _ => apply_nonneg length _))).mpr h
+  have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : Fin 4 => length (v i))
+  simp only [length_sq_potential,← Finset.mul_sum,Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] at hs hcs
+  nlinarith
+
+private theorem sum_linkAt_potential_le (n : ℕ) (U : FineConfig n) (i : Fin 4) :
+    (∑ p : Plaquette 4 (doubleIndex n), potential (U (linkAt p i))) ≤
+      16 * ∑ l : Link 4 (doubleIndex n), potential (U l) := by
+  rw [Finset.mul_sum]
+  rw [← Finset.sum_fiberwise (univ : Finset (Plaquette 4 (doubleIndex n)))
+    (fun p => linkAt p i) (fun p => potential (U (linkAt p i)))]
+  apply Finset.sum_le_sum
+  intro l _
+  have he : (∑ p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l),
+      potential (U (linkAt p i))) =
+      ((univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l)).card : ℝ) * potential (U l) := by
+    calc
+      _ = ∑ _p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l), potential (U l) := by
+        apply Finset.sum_congr rfl
+        intro p hp
+        rw [(Finset.mem_filter.mp hp).2]
+      _ = _ := by simp
+  rw [he]
+  apply mul_le_mul_of_nonneg_right _ (potential_bounds _).1
+  exact_mod_cast card_linkAt_fiber_le l i
+
+theorem totalAction_le_coordinateAction (n : ℕ) (v : Field n) :
+    totalAction (doubleIndex n) (sectionField n 1 v) ≤ 256*coordinateAction n v := by
+  rw [totalAction_apply]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n), 4*∑ i : Fin 4, potential (sectionField n 1 v (linkAt p i)) :=
+      Finset.sum_le_sum (fun p _ => potential_holonomy_le _)
+    _ = 4*∑ i : Fin 4, ∑ p : Plaquette 4 (doubleIndex n), potential (sectionField n 1 v (linkAt p i)) := by
+      rw [← Finset.mul_sum, Finset.sum_comm]
+    _ ≤ 4*∑ _i : Fin 4, 16*∑ l, potential (sectionField n 1 v l) := by
+      gcongr with i _
+      exact sum_linkAt_potential_le n _ i
+    _ = _ := by rw [sum_section_potential]; simp; ring
+
+
+
+
+theorem integral_exp_coordinateAction (n : ℕ) (t : ℝ) :
+    (∫ v : Field n, Real.exp (-t*coordinateAction n v)) =
+      (Thermal.laplace t)^Fintype.card (CoTreeLink n) := by
+  change (∫ v : Field n, Real.exp (-t*∑ l, potential (v l))) = _
+  simp_rw [Finset.mul_sum,Real.exp_sum]
+  change (∫ v : Field n, ∏ l, Real.exp (-t*potential (v l))
+    ∂Measure.pi (fun _ : CoTreeLink n => (volume : Measure SU2))) = _
+  simpa only [Thermal.laplace,Finset.prod_const,Finset.card_univ] using
+    (integral_fintype_prod_eq_prod (μ := fun _ : CoTreeLink n => (volume : Measure SU2))
+      (fun _ : CoTreeLink n => fun U : SU2 => Real.exp (-t*potential U)))
+
+theorem reducedWeight_eq_exp_action (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) :
+    reducedWeight n β c v = Real.exp (-β*totalAction (doubleIndex n) (sectionField n c v)) := by
+  rw [← log_fineDensity_totalAction n β,Real.exp_log (fineDensity_pos n β _)]
+  rfl
+
+/-- The exact fiber partition function is sandwiched between product-Haar
+one-link integrals, with coupling changes independent of volume. -/
+theorem identity_partition_comparison (n : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
+    (Thermal.laplace (256*β))^Fintype.card (CoTreeLink n) ≤ coarseDensity n β 1 ∧
+      coarseDensity n β 1 ≤ (Thermal.laplace (β/4096))^Fintype.card (CoTreeLink n) := by
+  rw [← integral_reducedWeight, ← integral_exp_coordinateAction, ← integral_exp_coordinateAction]
+  have int {f : Field n → ℝ} (hf : Continuous f) : Integrable f volume :=
+    IntegralKernel.integrable_continuous_fun _ hf
+  constructor
+  · apply integral_mono (int (by fun_prop)) (int (reducedWeight n β 1).continuous)
+    intro v
+    rw [reducedWeight_eq_exp_action]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_le_mul_of_nonneg_left (totalAction_le_coordinateAction n v) hβ]
+  · apply integral_mono (int (reducedWeight n β 1).continuous) (int (by fun_prop))
+    intro v
+    rw [reducedWeight_eq_exp_action]
+    apply Real.exp_le_exp.mpr
+    nlinarith [mul_le_mul_of_nonneg_left (coordinateAction_le_totalAction n v) hβ]
+
+/-- A beta-independent logarithmic partition-ratio cost per independent link. -/
+theorem log_identity_partition_ratio_le (n : ℕ) {β : ℝ} (hβ : 0 < β) :
+    Real.log (coarseDensity n (β/2) 1) - Real.log (coarseDensity n β 1) ≤
+      (Fintype.card (CoTreeLink n) : ℝ)*(8*Real.log 2097152) := by
+  have h1 := (identity_partition_comparison n (show 0 ≤ β/2 by positivity)).2
+  have h2 := (identity_partition_comparison n hβ.le).1
+  have h3 := Thermal.laplace_le_ratio_pow_mul (a := (β/2)/4096) (b := 256*β)
+    (by positivity) (by linarith)
+  have he : (256*β)/((β/2)/4096) = 2097152 := by field_simp; ring
+  rw [he] at h3
+  have hpow := pow_le_pow_left₀ (Thermal.laplace_pos _).le h3 (Fintype.card (CoTreeLink n))
+  rw [mul_pow] at hpow
+  have hZ : coarseDensity n (β/2) 1 ≤ (2097152^8:ℝ)^Fintype.card (CoTreeLink n) *
+      coarseDensity n β 1 := h1.trans (hpow.trans (mul_le_mul_of_nonneg_left h2 (by positivity)))
+  have hlog := Real.log_le_log (coarseDensity_pos n (β/2) 1) hZ
+  rw [Real.log_mul (by positivity) (coarseDensity_pos n β 1).ne',Real.log_pow,Real.log_pow] at hlog
+  norm_num only [Nat.cast_ofNat] at hlog
+  linarith
+
+/-- Uniform thermal action per coarse cell under the actual nonlinear law. -/
+theorem scaled_mean_action_per_cell_le (n : ℕ) {β : ℝ} (hβ : 0 < β) :
+    β*(∫ v, totalAction (doubleIndex n) (sectionField n 1 v) ∂reducedLaw n β 1) /
+      Fintype.card (Site 4 n) ≤ 1024*Real.log 2097152 := by
+  let W := reducedWeight n β 1
+  let V := reducedWeight n (β/2) 1
+  let S := restrictMark n 1 (totalAction (doubleIndex n))
+  have h := boltzmann_mean_action_le_log_partition_ratio volume W V S
+    (reducedWeight_pos n β 1) (reducedWeight_pos n (β/2) 1) β (β/2)
+    (fun v => log_fineDensity_totalAction n β _) (fun v => log_fineDensity_totalAction n (β/2) _)
+  change (β-β/2)*expectation volume W S ≤
+    Real.log (∫ v, reducedWeight n (β/2) 1 v) - Real.log (∫ v, reducedWeight n β 1 v) at h
+  rw [integral_reducedWeight, integral_reducedWeight] at h
+  have hb := h.trans (log_identity_partition_ratio_le n hβ)
+  have hcnt : (Fintype.card (CoTreeLink n) : ℝ) ≤ 64*(Fintype.card (Site 4 n):ℝ) :=
+    by exact_mod_cast card_coTree_le n
+  have hlog : 0 ≤ Real.log (2097152:ℝ) := Real.log_nonneg (by norm_num)
+  have hN : (0:ℝ) < Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  have he : (∫ v, totalAction (doubleIndex n) (sectionField n 1 v) ∂reducedLaw n β 1) =
+      expectation volume W S := integral_normalizedLaw volume W (reducedWeight_pos n β 1) S
+  rw [he]
+  apply (div_le_iff₀ hN).mpr
+  nlinarith [mul_le_mul_of_nonneg_right hcnt hlog]
+
+
+
 theorem totalAction_section_le (n : ℕ) (v : Field n) {r : ℝ} (hr : 0 ≤ r)
     (hv : ∀ l, length (v l) ≤ r) :
     totalAction (doubleIndex n) (sectionField n 1 v) ≤
@@ -2150,11 +2343,13 @@ theorem integral_conditional_gaugeFix (n : ℕ) (β : ℝ) (c : CoarseConfig n)
   simpa only [ContinuousMap.mul_apply, gaugeFix, fineDensity_gauge, reducedWeight, restrictMark,
     ContinuousMap.coe_mk] using h
 
-/-- Local mean-square fluctuation control under the actual normalized law. -/
-theorem conditional_gaugeFix_mean_square_le (n : ℕ) {β r : ℝ} (hβ : 0 < β) (hr : 0 < r)
+/-- A local plaquette mean budget controls the rooted link mean square. -/
+theorem conditional_gaugeFix_mean_square_le_of_plaquette (n : ℕ) (β : ℝ)
+    {C : ℝ} (hC : 0 ≤ C) (hmean : ∀ p : Plaquette 4 (doubleIndex n),
+      (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ C)
     (l : Link 4 (doubleIndex n)) :
     (∫ f, ‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) ≤
-      2048 * entropyBudget β r := by
+      2048 * C := by
   have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
     (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
       (continuous_const.prodMk continuous_id)
@@ -2180,16 +2375,77 @@ theorem conditional_gaugeFix_mean_square_le (n : ℕ) {β r : ℝ} (hβ : 0 < β
   have h := integral_mono (IntegralKernel.integrable_continuous_fun _ hf) hs hp
   rw [integral_const_mul, integral_finsetSum _ (fun p _ => hi p)] at h
   apply h.trans
-  have hb := entropyBudget_nonneg hβ.le hr
   calc
-    _ ≤ 256 * ∑ _p ∈ linkNeighborhood l, entropyBudget β r := by
+    _ ≤ 256 * ∑ _p ∈ linkNeighborhood l, C := by
       gcongr with p _
-      exact conditional_plaquette_mean_le n hβ hr p
-    _ = 256 * ((linkNeighborhood l).card : ℝ) * entropyBudget β r := by simp; ring
-    _ ≤ 256 * 8 * entropyBudget β r := by
+      exact hmean p
+    _ = 256 * ((linkNeighborhood l).card : ℝ) * C := by simp; ring
+    _ ≤ 256 * 8 * C := by
       gcongr
       exact_mod_cast card_linkNeighborhood_le l
     _ = _ := by ring
+
+
+/-- Local mean-square fluctuation control under the actual normalized law. -/
+theorem conditional_gaugeFix_mean_square_le (n : ℕ) {β r : ℝ} (hβ : 0 < β) (hr : 0 < r)
+    (l : Link 4 (doubleIndex n)) :
+    (∫ f, ‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) ≤
+      2048 * entropyBudget β r :=
+  conditional_gaugeFix_mean_square_le_of_plaquette n β (entropyBudget_nonneg hβ.le hr)
+    (fun p => conditional_plaquette_mean_le n hβ hr p) l
+
+/-- A volume- and coupling-independent plaquette energy budget. -/
+def thermalPlaquetteBudget : ℝ := 1024*Real.log 2097152
+
+/-- Rooted link budget in squared Hilbert--Schmidt normalization. -/
+def thermalLinkBudget : ℝ := 2048*thermalPlaquetteBudget
+
+theorem thermalPlaquetteBudget_pos : 0 < thermalPlaquetteBudget :=
+  mul_pos (by norm_num) (Real.log_pos (by norm_num))
+
+theorem thermalLinkBudget_pos : 0 < thermalLinkBudget :=
+  mul_pos (by norm_num) thermalPlaquetteBudget_pos
+
+/-- Actual beta-normalized local Wilson energy, with its constant fixed
+before positive coupling, volume and plaquette position. -/
+theorem conditional_scaled_plaquette_mean_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, β*plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ thermalPlaquetteBudget := by
+  rw [integral_const_mul]
+  have h := mul_le_mul_of_nonneg_left (Translation.integral_plaquetteAction_le_mean n β p) hβ.le
+  rw [integral_conditional_invariant n β 1 (totalAction (doubleIndex n)) (totalAction_gauge _),
+    ← mul_div_assoc] at h
+  exact h.trans (scaled_mean_action_per_cell_le n hβ)
+
+/-- The first thermal-scale moment of the actual rooted Wilson fluctuation.
+No small-field event, Gaussian replacement or volume-dependent constant is used. -/
+theorem conditional_scaled_gaugeFix_mean_square_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (l : Link 4 (doubleIndex n)) :
+    (∫ f, β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) ≤ thermalLinkBudget := by
+  have hm (p : Plaquette 4 (doubleIndex n)) :
+      (∫ f, plaquetteAction p (chart n (1,f)) ∂conditionalLaw n β 1) ≤ thermalPlaquetteBudget/β := by
+    have h := conditional_scaled_plaquette_mean_le n hβ p
+    rw [integral_const_mul] at h
+    apply (le_div_iff₀ hβ).mpr
+    simpa only [mul_comm] using h
+  have h := conditional_gaugeFix_mean_square_le_of_plaquette n β
+    (div_nonneg thermalPlaquetteBudget_pos.le hβ.le) hm l
+  rw [integral_const_mul]
+  calc
+    _ ≤ β*(2048*(thermalPlaquetteBudget/β)) := mul_le_mul_of_nonneg_left h hβ.le
+    _ = thermalLinkBudget := by unfold thermalLinkBudget; field_simp
+
+/-- The same physical moment under the exact co-tree Haar law. -/
+theorem reduced_scaled_link_mean_square_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (l : Link 4 (doubleIndex n)) :
+    (∫ v, β*‖(sectionField n 1 v l).val-1‖^2 ∂reducedLaw n β 1) ≤ thermalLinkBudget := by
+  let F : C(FineConfig n, ℝ) := ⟨fun U => β*length (U l)^2, by fun_prop⟩
+  have he := integral_conditional_gaugeFix n β 1 F
+  change (∫ f, β*‖(gaugeFix (chart n (1,f)) l).val-1‖^2 ∂conditionalLaw n β 1) = _ at he
+  change (∫ v, F (sectionField n 1 v) ∂reducedLaw n β 1) ≤ thermalLinkBudget
+  rw [← he]
+  exact conditional_scaled_gaugeFix_mean_square_le n hβ l
+
 
 /-- A local tail estimate, with no whole-volume small-field restriction. -/
 theorem conditional_gaugeFix_tail_le (n : ℕ) {β r s : ℝ} (hβ : 0 < β) (hr : 0 < r)
