@@ -2311,6 +2311,19 @@ theorem log_identity_partition_ratio_le (n : ℕ) {β : ℝ} (hβ : 0 < β) :
   norm_num only [Nat.cast_ofNat] at hlog
   linarith
 
+/-- The logarithmic partition cost per fine unit cell is uniform in volume. -/
+theorem log_identity_partition_ratio_per_fineSite_le (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    (Real.log (coarseDensity n (β/2) 1)-Real.log (coarseDensity n β 1)) /
+      Fintype.card (Site 4 (doubleIndex n)) ≤ 32*Real.log 2097152 := by
+  have hN : (0:ℝ)<Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  have hcnt : (Fintype.card (CoTreeLink n):ℝ) ≤64*Fintype.card (Site 4 n) := by
+    exact_mod_cast card_coTree_le n
+  have hlog : 0≤Real.log (2097152:ℝ) := Real.log_nonneg (by norm_num)
+  rw [card_fineSite,Nat.cast_mul,Nat.cast_ofNat]
+  apply (div_le_iff₀ (by positivity)).mpr
+  have hb := log_identity_partition_ratio_le n hβ
+  nlinarith [mul_le_mul_of_nonneg_right hcnt hlog]
+
 /-- Uniform thermal action per coarse cell under the actual nonlinear law. -/
 theorem scaled_mean_action_per_cell_le (n : ℕ) {β : ℝ} (hβ : 0 < β) :
     β*(∫ v, totalAction (doubleIndex n) (sectionField n 1 v) ∂reducedLaw n β 1) /
@@ -2566,15 +2579,24 @@ theorem conditional_scaled_retained_link (n : ℕ) (β : ℝ) (c : CoarseConfig 
   simp only [gaugeFix_chart_second]
   simp
 
-/-- No coupling threshold makes identity-centered thermal bounds uniform
-over arbitrary retained fields. Relative centering or a controlled background
-is necessary. -/
-theorem not_uniform_identity_centered_background (n : ℕ) (β₀ C : ℝ) :
-    ∃ (β : ℝ) (c : CoarseConfig n) (l : Link 4 n), 0 < β ∧ β₀ ≤ β ∧
-      C < (∫ f, β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2
-        ∂conditionalLaw n β c) := by
-  refine ⟨|β₀|+|C|+1, fun _ => su2CartanElement Real.pi, (0,0),
-    by positivity, by linarith [le_abs_self β₀,abs_nonneg C], ?_⟩
+theorem plaquetteAction_const {n : ℕ} (p : Plaquette 4 n) (g : SU2) :
+    plaquetteAction p (fun _=>g)=0 := by
+  rw [plaquetteAction_apply]
+  have hh : holonomy (fun _ : Fin 4 => g)=1 := by unfold holonomy;group
+  rw [hh]
+  have h := SU2WilsonBlockIntegration.traceScore_eq_potential_sub_one (1:SU2)
+  rw [SU2WilsonBlockIntegration.traceScore_one] at h
+  linarith
+
+/-- Even a flat retained field obstructs identity-centered estimates in the
+fixed coarse-anchor gauge. A relative background is indispensable. -/
+theorem not_uniform_identity_centered_flat_background (n : ℕ) (β₀ C : ℝ) :
+    ∃ (β : ℝ) (c : CoarseConfig n) (l : Link 4 n), 0<β ∧ β₀≤β ∧
+      (∀ p : Plaquette 4 n,plaquetteAction p c=0) ∧
+      C < (∫ f,β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2 ∂conditionalLaw n β c) := by
+  refine ⟨|β₀|+|C|+1,fun _=>su2CartanElement Real.pi,(0,0),
+    by positivity,by linarith [le_abs_self β₀,abs_nonneg C],
+    fun p=>plaquetteAction_const p _,?_⟩
   rw [conditional_scaled_retained_link]
   have hlength : length (su2CartanElement Real.pi)^2=8 := by
     rw [length_sq_potential]
@@ -2585,6 +2607,17 @@ theorem not_uniform_identity_centered_background (n : ℕ) (β₀ C : ℝ) :
   change C < (|β₀|+|C|+1)*length (su2CartanElement Real.pi)^2
   rw [hlength]
   linarith [le_abs_self C,abs_nonneg C,abs_nonneg β₀]
+
+
+/-- No coupling threshold makes identity-centered thermal bounds uniform
+over arbitrary retained fields. Relative centering or a controlled background
+is necessary. -/
+theorem not_uniform_identity_centered_background (n : ℕ) (β₀ C : ℝ) :
+    ∃ (β : ℝ) (c : CoarseConfig n) (l : Link 4 n), 0 < β ∧ β₀ ≤ β ∧
+      C < (∫ f, β*‖(gaugeFix (chart n (c,f)) (blockEdge l 1)).val-1‖^2
+        ∂conditionalLaw n β c) := by
+  obtain ⟨β,c,l,hβ,hβ₀,_,h⟩ := not_uniform_identity_centered_flat_background n β₀ C
+  exact ⟨β,c,l,hβ,hβ₀,h⟩
 
 
 open WilsonMaxwellBlock WilsonMaxwellBlock.LocalRemainder
@@ -2903,8 +2936,6 @@ theorem conditional_remainder_l2_le_of_source (n : ℕ) {β t M : ℝ}
   all_goals ring
 
 
-open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
-open WilsonBlockElimination CompactTransferGap
 namespace ReflectionSource
 open SU2WilsonBlockIntegration
 
@@ -2993,14 +3024,7 @@ theorem conditional_plaquette_source_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
   rw [ReflectionSource.source_false,ReflectionSource.source_false]
   change (Real.log (coarseDensity n (β/2) 1)-Real.log (coarseDensity n β 1)) /
     Fintype.card (Site 4 (doubleIndex n)) ≤ 32*Real.log 2097152
-  have hN : (0:ℝ)<Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
-  have hcnt : (Fintype.card (TreeGauge.CoTreeLink n):ℝ) ≤64*Fintype.card (Site 4 n) := by
-    exact_mod_cast TreeGauge.card_coTree_le n
-  have hlog : 0≤Real.log (2097152:ℝ) := Real.log_nonneg (by norm_num)
-  rw [TreeGauge.card_fineSite,Nat.cast_mul,Nat.cast_ofNat]
-  apply (div_le_iff₀ (by positivity)).mpr
-  have hb := TreeGauge.log_identity_partition_ratio_le n hβ
-  nlinarith [mul_le_mul_of_nonneg_right hcnt hlog]
+  exact log_identity_partition_ratio_per_fineSite_le n hβ
 
 /-- Uniform constants for all positive rooted-link moments. -/
 def thermalLinkMoment (k : ℕ) : ℝ := 2048^k*(k.factorial:ℝ)*thermalSourceBudget/thermalSourceScale^k
@@ -3012,7 +3036,7 @@ theorem thermalLinkMoment_pos (k : ℕ) : 0 < thermalLinkMoment k := by
   have : (0:ℝ)<k.factorial := by exact_mod_cast Nat.factorial_pos k
   positivity
 
-/-- In particular, k=1,2,3 give second, fourth and sixth physical moments.
+/-- Exponents one, two and three give second, fourth and sixth physical moments.
 The statement is global on the compact group; no local tail is discarded. -/
 theorem conditional_scaled_link_moment_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
     (k : ℕ) (l : Link 4 (doubleIndex n)) :
@@ -3038,6 +3062,261 @@ theorem conditional_remainder_l2_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
       546*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β := by
   exact TreeGauge.conditional_remainder_l2_le_of_sixth n hβ (thermalLinkMoment_pos 3).le p
     (fun i => conditional_scaled_link_moment_le n hβ 2 (linkAt p i))
+
+
+/-- Positive plaquette moments with explicit factorial order dependence. -/
+theorem conditional_scaled_plaquette_moment_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (k : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, (β*plaquetteAction p (chart n (1,f)))^k ∂conditionalLaw n β 1) ≤
+      (k.factorial:ℝ)*thermalSourceBudget/thermalSourceScale^k := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let H : C(Fluctuation n,ℝ) := ⟨fun f => β*plaquetteAction p (chart n (1,f)),by fun_prop⟩
+  have hH (f : Fluctuation n) : 0≤H f := by
+    change 0≤β*plaquetteAction p (chart n (1,f))
+    rw [plaquetteAction_apply]
+    exact mul_nonneg hβ.le (SU2WilsonBlockIntegration.potential_bounds _).1
+  have hs : expectation volume (fiberWeight n β 1)
+      ⟨fun f => Real.exp (thermalSourceScale*H f),by fun_prop⟩ ≤ thermalSourceBudget := by
+    rw [← integral_normalizedLaw volume _ (fiberWeight_pos n β 1)]
+    change (∫ f,Real.exp (thermalSourceScale*(β*plaquetteAction p (chart n (1,f))))
+      ∂conditionalLaw n β 1) ≤ _
+    simpa only [mul_assoc] using conditional_plaquette_source_le n hβ p
+  have h := expectation_pow_le_of_exp volume (fiberWeight n β 1) H
+    (fiberWeight_pos n β 1) hH thermalSourceScale_pos hs k
+  rw [← integral_normalizedLaw volume _ (fiberWeight_pos n β 1)] at h
+  exact h
+
+/-- The normalized quadratic mark has a uniform second moment under the
+nonlinear law, without replacing that law by a Gaussian. -/
+theorem conditional_quadratic_second_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, (β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+      16*thermalLinkMoment 2 := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let v (f : Fluctuation n) (i : Fin 4) := gaugeFix (chart n (1,f)) (linkAt p i)
+  have hv (i : Fin 4) : Continuous (fun f : Fluctuation n => v f i) :=
+    (continuous_apply _).comp (continuous_gaugeFix.comp hc)
+  have hi (i : Fin 4) : Integrable (fun f => (β*length (v f i)^2)^2) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hp (f : Fluctuation n) :
+      (β*quadraticPlaquetteAction n p (chart n (1,f)))^2 ≤
+        4*∑ i : Fin 4,(β*length (v f i)^2)^2 := by
+    have hq := WilsonMaxwellBlock.LocalRemainder.quadratic_le_link_squares (v f)
+    have hn : 0≤β*quadraticPlaquetteAction n p (chart n (1,f)) := by
+      change 0≤β*((1/4:ℝ)*matrixSquare (linearPlaquette (v f)))
+      rw [← norm_sq_eq_matrixSquare]
+      positivity
+    have hb : β*quadraticPlaquetteAction n p (chart n (1,f)) ≤ ∑ i : Fin 4,β*length (v f i)^2 := by
+      rw [← Finset.mul_sum]
+      exact mul_le_mul_of_nonneg_left hq hβ.le
+    have hs := pow_sum_le_card_mul_sum_pow (s:=Finset.univ)
+      (f:=fun i : Fin 4 => β*length (v f i)^2) (fun _ _ => by positivity) 1
+    exact (pow_le_pow_left₀ hn hb 2).trans (by simpa using hs)
+  have h := integral_mono (IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+    ((integrable_finsetSum _ (fun i _ => hi i)).const_mul 4) hp
+  rw [integral_const_mul,integral_finsetSum _ (fun i _ => hi i)] at h
+  apply h.trans
+  calc
+    _ ≤ 4*∑ _i : Fin 4,thermalLinkMoment 2 := by
+      gcongr with i _
+      exact conditional_scaled_link_moment_le n hβ 1 (linkAt p i)
+    _ = _ := by simp;ring
+
+/-- A common second-moment envelope for both normalized local energy marks. -/
+theorem conditional_plaquette_second_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫ f, (β*plaquetteAction p (chart n (1,f)))^2 ∂conditionalLaw n β 1) ≤
+      16*thermalLinkMoment 2 := by
+  apply (conditional_scaled_plaquette_moment_le n hβ 2 p).trans
+  have hM := thermalSourceBudget_pos.le
+  dsimp [thermalLinkMoment,thermalSourceScale]
+  norm_num
+  nlinarith
+
+/-- Covariance error for the actual beta-normalized, unbounded-in-beta
+energies. All terms use one nonlinear Wilson law; this has no spatial weight. -/
+theorem conditional_energy_covariance_error (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    |ProbabilityTheory.covariance
+      (fun f => β*plaquetteAction p (chart n (1,f)))
+      (fun f => β*plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1) -
+      ProbabilityTheory.covariance
+      (fun f => β*quadraticPlaquetteAction n p (chart n (1,f)))
+      (fun f => β*quadraticPlaquetteAction n q (chart n (1,f))) (conditionalLaw n β 1)| ≤
+      4368*Real.sqrt (thermalLinkMoment 2)*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let F : C(Fluctuation n,ℝ) := ⟨fun f => β*plaquetteAction p (chart n (1,f)),by fun_prop⟩
+  let G : C(Fluctuation n,ℝ) := ⟨fun f => β*plaquetteAction q (chart n (1,f)),by fun_prop⟩
+  let f : C(Fluctuation n,ℝ) := ⟨fun f => β*quadraticPlaquetteAction n p (chart n (1,f)),by fun_prop⟩
+  let g : C(Fluctuation n,ℝ) := ⟨fun f => β*quadraticPlaquetteAction n q (chart n (1,f)),by fun_prop⟩
+  let W := fiberWeight n β 1
+  have hW := fiberWeight_pos n β 1
+  let R := 546*Real.sqrt (thermalLinkMoment 3)/Real.sqrt β
+  let B := 4*Real.sqrt (thermalLinkMoment 2)
+  have hR : 0≤R := by dsimp [R];positivity
+  have hB : 0≤B := by dsimp [B];positivity
+  have hRsq : R^2=298116*thermalLinkMoment 3/β := by
+    dsimp [R]
+    rw [div_pow,mul_pow,Real.sq_sqrt (thermalLinkMoment_pos 3).le,Real.sq_sqrt hβ.le]
+    norm_num
+  have hBsq : B^2=16*thermalLinkMoment 2 := by
+    dsimp [B]
+    rw [mul_pow,Real.sq_sqrt (thermalLinkMoment_pos 2).le]
+    norm_num
+  have hF : expectation volume W ((F-f)*(F-f))≤R^2 := by
+    rw [← integral_normalizedLaw volume W hW,hRsq]
+    simpa only [W,conditionalLaw,F,f,ContinuousMap.mul_apply,ContinuousMap.sub_apply,ContinuousMap.coe_mk,pow_two]
+      using conditional_remainder_sq_le n hβ p
+  have hG : expectation volume W ((G-g)*(G-g))≤R^2 := by
+    rw [← integral_normalizedLaw volume W hW,hRsq]
+    simpa only [W,conditionalLaw,G,g,ContinuousMap.mul_apply,ContinuousMap.sub_apply,ContinuousMap.coe_mk,pow_two]
+      using conditional_remainder_sq_le n hβ q
+  have hf : expectation volume W (f*f)≤B^2 := by
+    rw [← integral_normalizedLaw volume W hW,hBsq]
+    simpa only [W,conditionalLaw,f,ContinuousMap.mul_apply,ContinuousMap.coe_mk,pow_two]
+      using conditional_quadratic_second_le n hβ p
+  have hG' : expectation volume W (G*G)≤B^2 := by
+    rw [← integral_normalizedLaw volume W hW,hBsq]
+    simpa only [W,conditionalLaw,G,ContinuousMap.mul_apply,ContinuousMap.coe_mk,pow_two]
+      using conditional_plaquette_second_le n hβ q
+  have h := abs_covariance_sub_le_second_moments volume W F G f g hW hR hR hB hB hF hG hf hG'
+  change |ProbabilityTheory.covariance F G (normalizedLaw volume W)-
+    ProbabilityTheory.covariance f g (normalizedLaw volume W)|≤_
+  rw [covariance_normalizedLaw volume W hW F G,covariance_normalizedLaw volume W hW f g]
+  convert h using 1 <;> try rfl
+  dsimp [R,B]
+  ring
+
+
+open WilsonReflectionPositivity
+
+/-- A selected family of reflected plaquettes in one unit-cell orbit. -/
+def disseminatedAction {n : ℕ} (p : Plaquette 4 (doubleIndex n))
+    (σ : Site 4 (doubleIndex n) → Bool) : C(FineConfig n,ℝ) :=
+  ⟨fun U => Chessboard.weighted σ (fun x => plaquetteAction
+    (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x) U),by
+      unfold Chessboard.weighted
+      apply continuous_finsetSum
+      intro x _
+      split_ifs <;> fun_prop⟩
+
+theorem disseminatedAction_gauge {n : ℕ} (p : Plaquette 4 (doubleIndex n))
+    (σ : Site 4 (doubleIndex n) → Bool) (g : Site 4 (doubleIndex n) → SU2) (U : FineConfig n) :
+    disseminatedAction p σ (WilsonDyadicGeometry.gaugeAct g U)=disseminatedAction p σ U := by
+  simp only [disseminatedAction,ContinuousMap.coe_mk,plaquetteAction_gauge]
+
+/-- Exact pattern-source normalization in the actual identity fiber. -/
+theorem pattern_source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n))
+    (σ : Site 4 (doubleIndex n) → Bool) :
+    (∫ f,Real.exp (t*β*disseminatedAction p σ (chart n (1,f))) ∂conditionalLaw n β 1) =
+      WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1)
+        volume SU2WilsonBlockIntegration.potential β t p σ /
+      WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1)
+        volume SU2WilsonBlockIntegration.potential β t p (fun _ => false) := by
+  let F : C(FineConfig n,ℝ) := ⟨fun U => Real.exp (t*β*disseminatedAction p σ U),by fun_prop⟩
+  have h := SkeletonGauge.integral_conditional_pin n β F
+    (fun g U => by simp only [F,ContinuousMap.coe_mk,disseminatedAction_gauge])
+  rw [WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_false]
+  unfold WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition
+  simp only [F,ContinuousMap.coe_mk,ReflectionSource.pin_eq,ReflectionSource.density_eq,
+    disseminatedAction,ContinuousMap.coe_mk,plaquetteAction_apply,
+    WilsonReflectionPositivity.Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm] at h ⊢
+  convert h using 1 <;> try rfl
+
+/-- The logarithmic source budget grows only with the selected cells, before
+any volume is chosen. This includes repeated marks according to their actual
+cell multiplicity. -/
+theorem conditional_pattern_source_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool) :
+    (∫ f,Real.exp (thermalSourceScale*β*disseminatedAction p σ (chart n (1,f)))
+      ∂conditionalLaw n β 1) ≤ Real.exp (Chessboard.mass σ*(32*Real.log 2097152)) := by
+  rw [pattern_source_eq]
+  let Z := WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition (d:=3) (n:=n+1)
+    volume SU2WilsonBlockIntegration.potential β thermalSourceScale p
+  have hZ : ∀ τ,0<Z τ := WilsonReflectionPositivity.Lattice.Dissemination.sourcePartition_pos
+    (d:=3) (n:=n+1) volume SU2WilsonBlockIntegration.potential.continuous β thermalSourceScale p
+  apply (Real.log_le_iff_le_exp (div_pos (hZ σ) (hZ (fun _=>false)))).mp
+  rw [Real.log_div (ne_of_gt (hZ σ)) (ne_of_gt (hZ (fun _=>false)))]
+  have h := WilsonReflectionPositivity.Lattice.Dissemination.log_pattern_source_le_half
+    (d:=3) (n:=n+1) (volume : Measure SU2) ReflectionSource.haar_map_inv
+    SU2WilsonBlockIntegration.potential.continuous
+    (specialUnitaryWilsonPotential (Fin 2)).conjugation_invariant
+    ReflectionSource.potential_inv (fun U => (SU2WilsonBlockIntegration.potential_bounds U).1)
+    hβ.le thermalSourceScale_pos.le (by norm_num [thermalSourceScale]) p σ
+  apply h.trans
+  rw [ReflectionSource.source_false,ReflectionSource.source_false]
+  have hb := log_identity_partition_ratio_per_fineSite_le n hβ
+  have hh := mul_le_mul_of_nonneg_left hb (show 0≤Chessboard.mass σ by unfold Chessboard.mass;positivity)
+  change Chessboard.mass σ / (Fintype.card (Site 4 (doubleIndex n)) : ℝ) *
+    (Real.log (coarseDensity n (β/2) 1)-Real.log (coarseDensity n β 1)) ≤ _
+  simpa only [div_mul_eq_mul_div,mul_div_assoc] using hh
+
+/-- Exponential large-action suppression for a selected reflected family.
+The normalizer and full Wilson density remain those of the actual fiber. -/
+theorem conditional_pattern_tail_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool) (s : ℝ) :
+    (conditionalLaw n β 1).real {f | Chessboard.mass σ*s ≤ disseminatedAction p σ (chart n (1,f))} ≤
+      Real.exp (Chessboard.mass σ*(32*Real.log 2097152-thermalSourceScale*β*s)) := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hi : Integrable (fun f : Fluctuation n => Real.exp
+      ((thermalSourceScale*β)*disseminatedAction p σ (chart n (1,f)))) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have h := ProbabilityTheory.measure_ge_le_exp_mul_mgf (Chessboard.mass σ*s)
+    (mul_nonneg thermalSourceScale_pos.le hβ.le) hi
+  apply h.trans
+  unfold ProbabilityTheory.mgf
+  calc
+    _ ≤ Real.exp (-(thermalSourceScale*β)*(Chessboard.mass σ*s))*
+      Real.exp (Chessboard.mass σ*(32*Real.log 2097152)) := by
+      exact mul_le_mul_of_nonneg_left (conditional_pattern_source_le n hβ p σ) (Real.exp_pos _).le
+    _ = _ := by rw [← Real.exp_add];congr 1;ring
+
+/-- Specified bad plaquettes in one reflection orbit have a cost per selected
+cell. No assertion about the whole-volume union of bad events is made. -/
+theorem conditional_bad_pattern_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool) (s : ℝ) :
+    (conditionalLaw n β 1).real {f | ∀ x,σ x=true → s ≤
+      plaquetteAction (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x)
+        (chart n (1,f))} ≤
+      Real.exp (Chessboard.mass σ*(32*Real.log 2097152-thermalSourceScale*β*s)) := by
+  apply (measureReal_mono (μ:=conditionalLaw n β 1) ?_).trans (conditional_pattern_tail_le n hβ p σ s)
+  intro f hf
+  change Chessboard.mass σ*s ≤ disseminatedAction p σ (chart n (1,f))
+  unfold Chessboard.mass disseminatedAction Chessboard.weighted
+  simp only [ContinuousMap.coe_mk,Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro x _
+  cases hx : σ x
+  · simp
+  · simpa using hf x hx
+
+
+/-- A coupling threshold fixed before any selected family or volume. -/
+def plaquetteLargeFieldThreshold (s : ℝ) : ℝ := max 1 (2048*Real.log 2097152/s)
+
+theorem plaquetteLargeFieldThreshold_pos (s : ℝ) : 0<plaquetteLargeFieldThreshold s :=
+  lt_of_lt_of_le (by norm_num) (le_max_left _ _)
+
+/-- Exponential suppression per selected bad cell at an explicit coupling. -/
+theorem conditional_bad_pattern_le_exp {s β : ℝ} (hs : 0<s)
+    (hβ : plaquetteLargeFieldThreshold s≤β) (n : ℕ)
+    (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool) :
+    (conditionalLaw n β 1).real {f | ∀ x,σ x=true → s ≤
+      plaquetteAction (WilsonReflectionPositivity.Lattice.Dissemination.mark (d:=3) (n:=n+1) p x)
+        (chart n (1,f))} ≤ Real.exp (-β*s*Chessboard.mass σ/64) := by
+  have hb : 0<β := (plaquetteLargeFieldThreshold_pos s).trans_le hβ
+  apply (conditional_bad_pattern_le n hb p σ s).trans
+  apply Real.exp_le_exp.mpr
+  have hsmall : 2048*Real.log 2097152≤β*s :=
+    (div_le_iff₀ hs).mp ((le_max_right _ _).trans hβ)
+  have hm : 0≤Chessboard.mass σ := by unfold Chessboard.mass;positivity
+  have h := mul_le_mul_of_nonneg_left hsmall hm
+  dsimp [thermalSourceScale]
+  nlinarith
 
 
 /-- A local tail estimate, with no whole-volume small-field restriction. -/

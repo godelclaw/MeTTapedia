@@ -462,6 +462,24 @@ theorem abs_covariance_le_second_moments (W F G : C(X,ℝ)) (hW : ∀ x, 0 < W x
   have h := (covariance_sq_le μ W F G hW).trans
     (mul_le_mul hff hgg (covariance_self_nonneg μ W G hW) (sq_nonneg A))
   exact (sq_le_sq₀ (abs_nonneg _) (mul_nonneg hA hB)).mp (by simpa only [sq_abs,mul_pow] using h)
+
+/-- Two L2 remainders give a covariance comparison under the same exact weight. -/
+theorem abs_covariance_sub_le_second_moments (W F G f g : C(X,ℝ))
+    (hW : ∀ x,0<W x) {A B C D : ℝ}
+    (hA : 0≤A) (hB : 0≤B) (hC : 0≤C) (hD : 0≤D)
+    (hF : expectation μ W ((F-f)*(F-f))≤A^2)
+    (hG : expectation μ W ((G-g)*(G-g))≤B^2)
+    (hf : expectation μ W (f*f)≤C^2) (hG' : expectation μ W (G*G)≤D^2) :
+    |covariance μ W F G-covariance μ W f g|≤A*D+B*C := by
+  have he : covariance μ W F G-covariance μ W f g =
+      covariance μ W (F-f) G+covariance μ W (G-g) f := by
+    simp only [covariance,sub_mul,mul_sub,expectation_sub,mul_comm G f,mul_comm g f]
+    ring
+  rw [he]
+  exact (abs_add_le _ _).trans (add_le_add
+    (abs_covariance_le_second_moments μ W (F-f) G hW hA hD hF hG')
+    (abs_covariance_le_second_moments μ W (G-g) f hW hB hC hG hf))
+
 theorem covariance_self_le_sq (W F : C(X, ℝ)) (hW : ∀ x, 0 < W x)
     {B : ℝ} (hB : 0 ≤ B) (hF : ∀ x, |F x| ≤ B) : covariance μ W F F ≤ B^2 := by
   have h := abs_expectation_le μ W (F*F) hW (C := B^2) (fun x => by
@@ -1842,26 +1860,5 @@ end PairedLinks
 #print axioms Rectangle.boundary_expectation
 #print axioms Rectangle.correlation
 
-section MomentComparison
-variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
-  [MeasurableSpace X] [BorelSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
-
-/-- Two L2 remainders give a covariance comparison under the same exact weight. -/
-theorem abs_covariance_sub_le_second_moments (W F G f g : C(X,ℝ))
-    (hW : ∀ x,0<W x) {A B C D : ℝ}
-    (hA : 0≤A) (hB : 0≤B) (hC : 0≤C) (hD : 0≤D)
-    (hF : expectation μ W ((F-f)*(F-f))≤A^2)
-    (hG : expectation μ W ((G-g)*(G-g))≤B^2)
-    (hf : expectation μ W (f*f)≤C^2) (hG' : expectation μ W (G*G)≤D^2) :
-    |covariance μ W F G-covariance μ W f g|≤A*D+B*C := by
-  have he : covariance μ W F G-covariance μ W f g =
-      covariance μ W (F-f) G+covariance μ W (G-g) f := by
-    simp only [covariance,sub_mul,mul_sub,expectation_sub,mul_comm G f,mul_comm g f]
-    ring
-  rw [he]
-  exact (abs_add_le _ _).trans (add_le_add
-    (abs_covariance_le_second_moments μ W (F-f) G hW hA hD hF hG')
-    (abs_covariance_le_second_moments μ W (G-g) f hW hB hC hG hf))
-end MomentComparison
 
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
