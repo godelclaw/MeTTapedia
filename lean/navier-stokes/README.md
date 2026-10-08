@@ -167,6 +167,19 @@ All cross-scale pressure and hidden feedback remain in its signed defect;
 the complete continuation estimate is still open. The physical payment is
 analytic with exact full-field checks, not a new Lean PDE theorem.
 
+The [generated-energy correction and paid returns](labs/README.md#generated-energy-repairs-the-first-hidden-return-later-returns-can-be-paid)
+adds the complete orthogonal remainder's kinetic energy to the parent
+compensator. One original kinetic-square stock pays its expanded source
+on every smooth periodic history. The corrected first hidden-pressure
+return depletes at every nondegenerate original parent ratio and every
+positive viscosity. An explicit stochastic shear history later returns
+stock while staying within its original allowance over all time; a small
+three-parent perturbation retains the return on a fixed interval. Equal
+visible parents and hidden energy can still conceal opposite signed
+pressure bills. These are analytic physical results with exact checks,
+not new Lean PDE theorems. The uniform complete coupled-family history
+payment remains open.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

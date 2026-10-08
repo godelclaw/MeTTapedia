@@ -112,6 +112,11 @@ bill, so that remainder needs a finite full-datum allowance.
 One shared reserve pays the selected compensated parents at any finite
 number of frequencies, including smoothly changing observation weights.
 Cross-scale pressure remains in the complete signed-history obligation.
+Retaining generated kinetic energy repairs the first hidden return at
+every original parent ratio and every positive viscosity. An explicit
+stochastic viscous history later returns stock while its whole history
+stays within the original allowance. The complete coupled-family payment
+remains open.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -3923,6 +3928,232 @@ observation weights. It retains canonical pressure and all generated
 outputs. The uniform finite-set payment is analytic, not a new Lean PDE
 theorem.
 
+\subsection{Generated energy repairs the first hidden return; later returns can be paid}
+\label{sec:current-hidden-energy}
+
+The created geometry can contribute to the compensator rather than
+remain entirely in its unsigned defect. Retain the four-field projection
+$q$ from Section~\ref{sec:current-parent-primitive} and the entire
+orthogonal remainder $r=u-q$. Put
+\[
+ E_r=\langle|r|^2\rangle,\quad Z_r=\langle|\nabla r|^2\rangle,
+ \quad T=\langle r,N(u)\rangle.
+\]
+Orthogonality, solenoidality and the Laplacian eigenfields give the actual
+identities
+\[
+ E_r'=-2\nu Z_r+2T,\qquad
+ \langle r,\nabla p\rangle=0,\qquad T=-\langle q,N(u)\rangle.
+\]
+This is equal and opposite internal kinetic exchange. Pressure cancels
+here, but remains in the full quartic bill. No mean-zero assumption is used.
+
+Fix original $\beta\geq0$, $\alpha=\beta+1/3$, $\kappa\geq0$ and
+$\gamma=\alpha+\kappa$. Define
+\[
+ W_{\rm extra}=\kappa(b^2+c^2)E_r,\qquad
+ W_{\rm ext}=\alpha b^2c^2+W_{\rm extra},\qquad
+ J_{\rm ext}=\gamma E^2-W_{\rm ext}.
+\]
+The full source, using the actual feedback $f_b,f_c$, is
+\[
+ \begin{split}
+ c_{\rm core}&=-\alpha ab^2cd+2\alpha(bc^2f_b+b^2cf_c),\\
+ c_{\rm extra}&=\kappa\bigl[2(bf_b+cf_c)E_r-acdE_r+2(b^2+c^2)T\bigr],\\
+ c_{\rm ext}&=c_{\rm core}+c_{\rm extra}.
+ \end{split}
+\]
+
+\begin{proposition}[Generated-energy payment and first-return repair; analytic]
+\label{prop:current-hidden-energy-payment}
+On every actual smooth unforced periodic history, $J_{\rm ext}\geq0$ and
+\begin{equation}\label{eq:current-hidden-energy-payment}
+ \begin{split}
+ S_{\rm ext}&=\gamma EZ-\alpha b^2c^2
+                   -\tfrac\kappa2(b^2+c^2)(E_r+Z_r)\geq0,\\
+ J_{\rm ext}'+c_{\rm ext}&=-4\nu S_{\rm ext}\leq0.
+ \end{split}
+\end{equation}
+The signed expanded source receives one original allowance. For an empty
+original remainder it is $\gamma E_0^2-\alpha B^2C^2$.
+For original $(A\cos y+B\cos z,0,C\cos x)$, choose
+$\kappa=1+4\beta/3$ and put
+$\mathcal H_{\rm ext}=4(P+\beta P_{\rm mix})-c_{\rm ext}$.
+For every finite $A,B,C$, every $\nu>0$ and $\beta\geq0$, the complete
+first return is
+\begin{equation}\label{eq:current-hidden-energy-first-return}
+ \begin{split}
+ \int_0^t\mathcal H_{\rm ext}
+ &=-\frac{A^2C^2t^4}{25920}
+ \bigl[(265+30\beta)A^2B^2+(405+540\beta)A^2C^2\\
+ &\hspace{30mm}+(298+1164\beta)B^4+(148+894\beta)B^2C^2\bigr]
+   +O(t^5).
+ \end{split}
+\end{equation}
+In particular it is negative in a full-datum-dependent first window when
+$A,C\ne0$. This does not assert a later-time or all-horizon payment.
+\end{proposition}
+
+\begin{proof}
+Put $x=(b^2+c^2)/2$. The full orthogonal decomposition gives
+$E\geq x+E_r$ and $Z\geq x+Z_r$. The useful nonnegative decompositions are
+\[
+ \begin{aligned}
+ E^2-2xE_r&=(E-x-E_r)(E+x+E_r)+x^2+E_r^2,\\
+ EZ-x(E_r+Z_r)&=(E-x-E_r)Z+(x+E_r)(Z-x-Z_r)+x^2+E_rZ_r.
+ \end{aligned}
+\]
+Also $E^2,EZ\geq b^2c^2$. Differentiating $W_{\rm ext}$ with the actual
+parent and remainder equations gives
+\[
+ W_{\rm ext}'=c_{\rm ext}-4\nu\alpha b^2c^2
+                        -2\nu\kappa(b^2+c^2)(E_r+Z_r).
+\]
+Use $E'=-2\nu Z$ to obtain the payment law.
+
+The first generated remainder has
+$E_r=A^2C^2(3A^2+4B^2)t^4/192+O(t^5)$.
+Complete Fourier coefficients of the NS equation retain viscosity
+symbolically, all generated fields and canonical pressure. They give
+\eqref{eq:current-hidden-energy-first-return}, with all earlier
+coefficients zero and no viscosity in the displayed leading coefficient.
+Smooth local evolution justifies its Taylor remainder for each original
+datum and viscosity. This is an analytic local PDE argument supported by
+exact symbolic calculations, not a newly Lean-certified PDE theorem.
+\end{proof}
+
+The sharp nonpositive fourth-coefficient price over all original ratios
+is $\max(28/81+34\beta/27,98/135-29\beta/90)$; its two branches meet at
+$\beta=308/1281$. This is a local coefficient threshold, not a globally
+optimal reserve. The complete Euler sixth coefficients at four tested
+ratios are positive, including $24317291/360855000$ at unit parents and
+$\beta=1$. A positive sixth coefficient following a negative fourth one
+does not establish an actual later return. The next example does so by
+using the full physical evolution instead of extrapolating these jets.
+
+The repair preserves any original-history bound for the earlier
+correction. Let $C_{\rm ext},C_{\rm core}$ be their corrected-stock changes
+from zero plus the same $\nu\int_0^tD$. For an empty original remainder,
+\[
+ C_{\rm ext}(t)-C_{\rm core}(t)
+ =\kappa(E(t)^2-E_0^2)-\kappa(b(t)^2+c(t)^2)E_r(t)\leq0.
+\]
+This is an all-history comparison, using kinetic dissipation. It does not
+require a decreasing added stock between later seams, nor does it supply
+a bound if the earlier complete bill is unbounded.
+
+\begin{proposition}[A paid actual viscous stock return; analytic]
+\label{prop:current-hidden-energy-paid-return}
+At $\beta=1,\kappa=7/3$, there are original unforced coupled-family data
+at every physical viscosity $\nu>0$ whose corrected stock
+$\widehat R=R+J_{\rm ext}$ increases between two positive times.
+For the explicit triangular subfamily $B=0$, its entire history
+nevertheless satisfies
+\begin{equation}\label{eq:current-hidden-energy-paid-return}
+ \widehat R(t)+\nu\int_0^tD\leq\widehat R(0)\qquad(t\geq0).
+\end{equation}
+A sufficiently small nonzero third parent preserves the strict return
+on a fixed interval; no all-horizon payment is asserted for that
+perturbation or for arbitrary independent parent amplitudes.
+\end{proposition}
+
+\begin{proof}
+The exact global smooth triangular flow is
+\[
+ u=(Ae^{-\nu t}\cos y,0,\theta(t,x,y)),\quad p=0,\quad
+ \theta_t+Ae^{-\nu t}\cos y\,\theta_x=\nu\Delta\theta,\quad
+ \theta(0)=C\cos x.
+\]
+For $A=C=1$ and effective viscosity $\eta$, write
+$\theta=\operatorname{Re}(e^{ix}h)$. The scalar equation gives
+\[
+ h(t,y)=e^{-\eta t}\mathbb E_y\exp\left(
+ -i\int_0^t e^{-\eta(t-s)}\cos(Y_s)\,ds\right),
+ \qquad Y_s=y+\sqrt{2\eta}\,W_s.
+\]
+Thus the Brownian motion represents literal fluid viscosity, without
+applying a force. The inviscid reference is
+$u_E=(\cos y,0,\cos(x-t\cos y))$. Its projected coefficients are
+$c=J_0(t)$, $d=2J_1(t)$ and
+$E_r=(1-J_0(t)^2-2J_1(t)^2)/2$. Integrating the sine and cosine coefficients
+gives the alternating Bessel series. Exact infinite-tail bounds yield
+\[
+ J_0(1)>\tfrac34,\quad E_r(1)>\tfrac1{100},\quad
+ |J_0(12/5)|<\tfrac1{100}.
+\]
+Consequently $W_{\rm extra}(1)>21/1600$ and
+$W_{\rm extra}(12/5)<7/60000$. Both $R$ and $E$ of the inviscid reference
+are constant, so its corrected stock increases by more than
+$1561/120000>1/80$ between those fixed seams.
+
+The actual stochastic formula bounds the full velocity error by
+\[
+ \epsilon(t)\leq\eta(2t+t^2/2)
+                   +(2\sqrt2/3)\sqrt\eta\,t^{3/2}.
+\]
+Indeed $|\cos(Y_s)-\cos y|\leq|Y_s-y|$ and
+$\mathbb E|Y_s-y|\leq\sqrt{2\eta s}$; the other terms are the original
+shear decay, scalar damping and time-dependent drift. For $t\leq3$,
+$\epsilon\leq(21/2)\eta+5\sqrt\eta$. Both fields have $E\leq1$ and
+$|u_1|,|u_3|\leq1$. On this component box, the two derivatives of the
+full joint quartic are at most $24$, so its Euclidean Lipschitz constant
+is below $64$. Orthogonal projection gives
+$|\Delta E^2|\leq4\epsilon$ and
+$|\Delta(c^2E_r)|\leq8\epsilon$. Thus the full corrected stock error
+is at most $(64+4\gamma+8\kappa)\epsilon=(292/3)\epsilon$.
+For $0<\eta\leq10^{-12}$ both endpoint errors together are below
+$1/1000$, proving
+\[
+ \widehat R_\eta(12/5)-\widehat R_\eta(1)>\tfrac1{100}.
+\]
+For prescribed $\nu>0$, set $\lambda=\nu/\eta$ and
+$U(t)=\lambda u_\eta(\lambda t)$. This solves unforced NS at viscosity
+$\nu$ from finite parents $A=C=\lambda,B=0$; its return exceeds
+$\lambda^4/100$ between $1/\lambda$ and $12/(5\lambda)$.
+
+On this fixed interval the reference is globally smooth. Subtracting it
+from NS and applying the Sobolev energy estimate, for $s\geq4$, gives
+\[
+ \frac d{dt}\|w\|_{H^s}
+ \leq C_s(\|u_{\rm ref}\|_{H^{s+1}}+\|w\|_{H^s})\|w\|_{H^s}.
+\]
+A small original $B\cos z$ bootstrap therefore preserves existence and
+the strict stock-return margin on the fixed reference interval. It
+retains full pressure and generated modes. The permitted radius depends
+on that reference and interval, not on a presumed future arbitrary flow.
+No numerical radius is certified here.
+
+For the complete triangular history, $p=0$ gives $R'+\nu D\leq0$.
+Since $E$ decreases and $W_{\rm extra}\geq0=W_{\rm extra}(0)$,
+\eqref{eq:current-hidden-energy-paid-return} follows for all time.
+Earlier depletion pays the later return; the pressure-free example does
+not establish growing physical pressure work or a singularity.
+\end{proof}
+
+\paragraph{The complete signed-history obligation.}
+With all full-field diffusion retained, the exact physical identity is
+\begin{equation}\label{eq:current-hidden-energy-complete-bill}
+ \widehat R'+\nu D=\mathcal H_{\rm ext}-\nu\Xi_{\rm ext},\qquad
+ \Xi_{\rm ext}=2D+4G+3\beta D_{\rm mix}+4S_{\rm ext}\geq0.
+\end{equation}
+Since $\widehat R\geq F$, a finite original bound on the integral of the
+right side before \emph{every} same-datum smooth prefix feeds the
+established continuation criterion. The triangular class has the full
+original cumulative payment even though a later segment returns stock.
+For arbitrary independent $A,B,C$ and $\nu>0$ that bound remains open,
+followed by the prepaid tail, changing scales, general geometry and
+whole-space transfer. It must preserve credit already spent.
+
+Five complete physical field/tangent fixtures check the source and
+quartic identities with full pressure and positive viscosity. Opposite
+hidden phases can have equal visible parents, $E_r,E,J_{\rm ext}$ and
+opposite net bills in \eqref{eq:current-hidden-energy-complete-bill}.
+These are separately specified smooth data, not asserted to be reached
+from the original three-parent seed. Hidden energy alone is insufficient
+as an exact boundary summary for this signed pressure history. All these
+physical payments, stochastic identifications and PDE transfers remain
+analytic with exact checks, not newly Lean-certified PDE theorems.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -4059,6 +4290,15 @@ One reserve for selected parents at many scales
    analytic Bessel payment with explicit observation-weight work
  & Complete cross-scale and hidden-pressure estimate; infinite sums
    and discontinuous frame changes need additional accounting \\
+Generated-energy correction and first hidden return
+ & Exact symbolic viscosity and full-pressure coefficients; analytic
+   all-history expanded-source payment and uniform local depletion
+ & Complete independent-parameter coupled-family history bound \\
+Paid actual viscous stock return
+ & Exact infinite-series and stochastic error margins; analytic global
+   triangular payment and fixed-window three-parent perturbation
+ & Segment monotonicity fails; original family payment remains open
+   beyond the fully paid triangular class \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -4167,6 +4407,14 @@ The current source entry points are:
        field. MSP1--MSP4 give one analytic original reserve for every finite
        set with changing observation weights; the cross-scale and hidden
        signed-history estimate remains open.
+ \item \path{hidden_energy_pressure.py} and its result archive:
+       full generated-energy exchange, uniform first-return repair with
+       symbolic viscosity, representative sixth coefficients, independent
+       pressure recurrence and complete physical phase fixtures.
+       HEP1--HEP8 include exact infinite-series and stochastic-transfer
+       margins for an actual paid viscous stock return. The PDE payments
+       and perturbative transfer are analytic; complete family history
+       payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

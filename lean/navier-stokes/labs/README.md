@@ -64811,3 +64811,203 @@ canonical pressure differs from the weighted selected pressure.
 Run `python3 lean/navier-stokes/labs/multiscale_parent_pressure.py --out RESULT.json`
 from the repository root. The all-history finite-set payment is analytic
 with exact full-field checks, not a new Lean-certified PDE result.
+
+## Generated energy repairs the first hidden return; later returns can be paid
+
+Retain the four observed parents from PPP1 and the **entire** orthogonal
+remainder `r=u-q`. Use normalized spatial means on the period-`2pi` torus:
+
+```text
+Er=mean|r|², Zr=mean|grad r|², T=mean r·N(u),
+Er'=-2nu Zr+2T, mean r·grad p=0,
+T=-mean q·N(u).                                         (HEP1)
+```
+
+These are actual NS identities: both components are solenoidal, the
+projection is orthogonal, and viscosity preserves its finite span.
+Pressure cancels in this kinetic account; it remains in the quartic bill.
+`T` is internal exchange, paid with the opposite sign by the retained
+parents. It is not a force on the fluid. No mean-zero assumption is needed.
+
+Fix original `beta>=0`, `alpha=beta+1/3`, `kappa>=0`, and
+`gamma=alpha+kappa`. Add a compensator for the created geometry:
+
+```text
+W_extra=kappa(b²+c²)Er,
+W_ext=alpha b²c²+W_extra,
+J_ext=gamma E²-W_ext>=0.                                (HEP2)
+```
+
+Its complete source, including changing parents and their feedback, is
+
+```text
+c_core=-alpha a b² c d+2alpha(b c² f_b+b² c f_c),
+c_extra=kappa[2(b f_b+c f_c)Er-a c d Er+2(b²+c²)T],
+c_ext=c_core+c_extra,
+slack=gamma E Z-alpha b²c²-kappa(b²+c²)(Er+Zr)/2>=0,
+J_ext'+c_ext=-4nu slack<=0.                             (HEP3)
+```
+
+This pays the **signed expanded source** on every actual smooth periodic
+history, at every finite amplitude. It does not bound every positive part
+or automatically pay the remaining full pressure. To see both nonnegative
+stocks without a Poincaré assumption, put `x=(b²+c²)/2`. Orthogonality gives
+`E>=x+Er`, `Z>=x+Zr`, and
+
+```text
+E²-2x Er=(E-x-Er)(E+x+Er)+x²+Er²>=0,
+E Z-x(Er+Zr)=(E-x-Er)Z+(x+Er)(Z-x-Zr)+x²+Er Zr>=0.
+```
+
+Also `E²>=b²c²` and `E Z>=b²c²`. Integrating HEP3 grants one original
+allowance `gamma E0²-alpha B²C²` when the original remainder is empty.
+Later segments receive the current stock, not another copy of that price.
+
+The repair also preserves any original-history bound for the earlier
+correction. Let `C_ext`, `C_core` be their corrected-stock changes from
+time zero plus the same `nu integral D`. For an empty original remainder,
+
+```text
+C_ext(t)-C_core(t)
+ =kappa(E(t)²-E0²)-kappa(b(t)²+c(t)²)Er(t)<=0.
+```
+
+This comparison holds along the entire actual history, since kinetic
+energy decreases. It does not require that the added stock decrease
+between arbitrary later seams, and it does not pay an unbounded earlier
+bill by itself.
+
+### The complete first hidden return now depletes uniformly
+
+For original `(A cos y+B cos z,0,C cos x)`, the complete first generated
+hidden energy is `A²C²(3A²+4B²)t⁴/192+O(t⁵)`. Set `kappa=1+4beta/3`.
+Writing `P_beta=P+beta P_mix`, the full corrected defect is
+`H_ext=4P_beta(u)-c_ext`. Full NS coefficients, with viscosity still
+symbolic, give
+
+```text
+integral_0^t H_ext
+ =-A²C²[(265+30beta)A²B²+(405+540beta)A²C²
+          +(298+1164beta)B⁴+(148+894beta)B²C²]t⁴/25920
+   +O(t⁵).                                             (HEP4)
+```
+
+All earlier coefficients vanish and the leading coefficient is independent
+of viscosity. It is strictly negative when `A,C` are nonzero, for every
+finite parent ratio, every `beta>=0` and every `nu>0`. Smooth local NS
+evolution therefore gives an actual first window of negative integrated
+defect, with size depending on the original datum and viscosity. This
+repairs PPP5's positive fourth return; that earlier obstruction concerns
+the earlier correction. It supplies no uniform later-time bound.
+
+The sharp nonpositive fourth-order price over all parent ratios is
+`max(28/81+34beta/27,98/135-29beta/90)`, with branch switch `308/1281`.
+This is a coefficient threshold, not a globally optimal reserve. Full
+Euler sixth coefficients are positive at all four tested ratios,
+including `24317291/360855000` at unit parents and `beta=1`. A positive
+sixth coefficient while the fourth is negative does **not** establish an
+actual later rebound; the following physical example supplies one separately.
+
+### A stochastic unforced history has a paid stock return
+
+For original `B=0`, the actual globally smooth triangular system is
+
+```text
+u=(A exp(-nu t)cos y,0,theta(t,x,y)), p=0,
+theta_t+A exp(-nu t)cos y theta_x=nu Delta theta,
+theta(0)=C cos x.                                      (HEP5)
+```
+
+It retains genuine advection, stretching and changing geometry. At
+`A=C=1` and effective viscosity `eta`, write `theta=Re[e^(ix)h]`. The
+literal scalar PDE has the Brownian representation
+
+```text
+h(t,y)=exp(-eta t) E_y exp[-i integral_0^t
+                           exp[-eta(t-s)]cos(Y_s) ds],
+Y_s=y+sqrt(2eta)W_s.
+```
+
+This is stochastic viscosity in the actual fluid, with no auxiliary
+force. The inviscid reference is `theta_E=cos(x-t cos y)`. Its projected
+parents are `c=J0(t)`, `d=2J1(t)`, with
+`Er=(1-J0(t)²-2J1(t)²)/2`. The Bessel series follow directly by integrating
+the cosine and sine coefficients in `y`. Exact alternating-series bounds
+give `J0(1)>3/4`, `Er(1)>1/100` and `|J0(12/5)|<1/100`.
+At `beta=1,kappa=7/3`, this makes `W_extra(1)>21/1600` and
+`W_extra(12/5)<7/60000`. The inviscid full corrected stock therefore
+returns by more than `1561/120000>1/80` between those two fixed seams.
+
+The Brownian formula and the Lipschitz bound for cosine control the actual
+full-velocity difference from that reference by
+`epsilon(t)<=eta(2t+t²/2)+(2sqrt2/3)sqrt(eta)t^(3/2)`.
+For `t<=3` and `eta<=10^-12`, it is below
+`(21/2)eta+5sqrt(eta)`. Both flows have `E<=1` and component bounds
+`|u1|,|u3|<=1`; on this box the full joint quartic is `64`-Lipschitz.
+The complete corrected stock error is at most `(292/3)epsilon`.
+Both endpoint errors together are less than `1/1000`, giving the actual
+**positive-viscosity** stock return
+
+```text
+R_corrected(12/5)-R_corrected(1)>1/100.                 (HEP6)
+```
+
+For any physical `nu>0`, choose `lambda=nu/eta` and scale
+`U(t)=lambda u_eta(lambda t)`. The finite original parents are
+`A=C=lambda,B=0`; the return is greater than `lambda⁴/100` between
+`1/lambda` and `12/(5lambda)`. Standard finite-horizon Sobolev stability
+about this explicit smooth reference supplies a sufficiently small
+original `B>0` with the same strict return. That perturbation retains the
+complete pressure and every generated mode. Its permitted size depends
+on the fixed reference and interval; no numerical perturbation radius
+or all-horizon nonperturbative family bound is claimed.
+
+Crucially, this refutes a decreasing corrected stock on **every segment**,
+not its original cumulative payment. For the entire triangular family,
+`p=0` gives `R'+nu D<=0`, while `E` decreases, `W_extra>=0` and
+`W_extra(0)=0`. Thus
+
+```text
+R_corrected(t)+nu integral_0^t D<=R_corrected(0)
+                                         for all t>=0. (HEP7)
+```
+
+The original history remains paid even across the positive return.
+Its carried credit is `R_corrected(0)-R_corrected(t)-nu integral_0^t D`.
+Matching visible parents without this history would incorrectly grant
+fresh credit. Since pressure is zero in HEP5, the positive compensated
+segment bill represents rearranged stock, not pressure-driven singularity.
+
+### The full coupled-family continuation bill is still open
+
+The complete physical identity, with all diffusion retained, is
+
+```text
+R_corrected=R+J_ext>=F,
+Xi_ext=2D+4G+3beta D_mix+4slack>=0,
+R_corrected'+nu D=H_ext-nu Xi_ext.                     (HEP8)
+```
+
+A finite original bound `K_H` on the integral of its right side, before
+**every** same-datum smooth prefix through the original transient,
+would bound `F` and feed the established continuation consumer. HEP7
+pays that bill for the triangular class; complete independent `A,B,C`
+and `nu>0` remain open, followed by the prepaid tail, changing scales,
+general geometry and whole-space transfer.
+
+Five complete field/tangent fixtures check HEP1--HEP3 and HEP8 with full
+canonical pressure, transport and positive viscosity. They also expose
+what this kinetic measurement forgets: opposite hidden phases can have
+the same visible parents, `Er`, `E` and `J_ext`, but opposite **net**
+pressure/diffusion bills. These are separately declared smooth NS data;
+reachability from the original three-parent seed is not asserted. Hidden
+energy alone is not an exact boundary summary for pressure history.
+
+`hidden_energy_pressure.py` and its result archive retain the full generic
+fourth and representative sixth returns, an independent pressure
+recurrence, symbolic viscosity, the full physical fixtures and exact
+infinite-series/stochastic-transfer margins. Run
+`python3 lean/navier-stokes/labs/hidden_energy_pressure.py --out RESULT.json`
+from the repository root. Physical source payment, Brownian identification,
+local and perturbative PDE transfer are analytic with exact checks, not
+new Lean-certified PDE results. Complete arbitrary-data payment remains open.

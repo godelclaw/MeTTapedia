@@ -237,6 +237,17 @@ and hidden work remains a separate signed-history obligation. This is an
 analytic uniform payment of the specified parent part, not a complete
 all-scale regularity estimate.
 
+A generated-energy correction pays an expanded compensated source and
+makes the first complete hidden-pressure return depleting at every
+original parent ratio and every positive viscosity. A full stochastic
+shear history provides an actual later stock return, yet its entire
+history is paid from the original reserve. A small three-parent
+perturbation preserves that return on a fixed interval. Thus payment
+must retain earlier credit rather than require a decreasing stock on
+each segment. The full coupled-family history payment remains open;
+these physical transfers are analytic with exact checks, not new Lean
+PDE theorems.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical
