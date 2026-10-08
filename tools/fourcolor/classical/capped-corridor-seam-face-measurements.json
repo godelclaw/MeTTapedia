@@ -1,0 +1,70 @@
+{
+  "classification": "KERNEL-CHECKED EXACT INTERNAL SIX-DART SEAM FACES; ALL-FACE CLASSIFICATION AND FACIAL CURSOR GUARDS OPEN",
+  "prior_receipt": "capped-corridor-raw-cut-measurements.json",
+  "formal_scope": {
+    "seam": "Two independently established three-step boundary arcs close into six explicit interior coordinates under literal serial gluing.",
+    "exact_length": "All six coordinates are distinct. The actual face orbit cardinality is six, not just a divisor of a return period.",
+    "phase": "Any boundary reindexing fixes the interior-cycle coordinates and preserves its exact facial steps.",
+    "cap_sewing": "The cycle contains no boundary port, so sewing the caps preserves every step and exact length.",
+    "actual_family": "Every positive additional height in the capped corridor has an independently supplied actual hexagonal face; all positive widths are admitted for the open seam law, and cap sewing requires width at least two.",
+    "remaining_guard": "This does not yet classify every dart or supply the facial recognition cursor depth."
+  },
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ExactFacialCycle.lean",
+      "source_bytes": 2212,
+      "source_sha256": "61a5d1fd33b963bc36d60f19e7c3b8bca4efa9940302562f91f30a58dc531432",
+      "olean_bytes": 113048,
+      "module_frontend_seconds": 3.1
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SerialThreeStepSeamFaces.lean",
+      "source_bytes": 4083,
+      "source_sha256": "29a17830691eaaee9b9daccc71b83c5c2643c0ae1cfc71b8a6541d8545e03752",
+      "olean_bytes": 949576,
+      "module_frontend_seconds": 4.7
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorSeamFaces.lean",
+      "source_bytes": 5879,
+      "source_sha256": "210799e2dd9490ae0736a12b76a22df46cde0b65d69753c9af358d926f4db162",
+      "olean_bytes": 316856,
+      "module_frontend_seconds": 3.6
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorSeamFacesAudit.lean",
+      "source_bytes": 3131,
+      "source_sha256": "50db3a20a468dac36fecd8452cb21738a979426cc90b2d7badb06a5a7d69bc0d",
+      "olean_bytes": 3464,
+      "module_frontend_seconds": 4.1
+    }
+  ],
+  "validation": {
+    "audit_roots": 12,
+    "audit_dependency_declarations": 6915,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 15305,
+    "timing_scope": "Observed module frontend times with dependencies available, including kernel checks; no savings or complete replay benchmark claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.CappedCorridorSeamFacesAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true
+  },
+  "remaining": [
+    "Classify all faces of every capped member as pentagons or hexagons.",
+    "Derive internal hexagonal cursor depth and consume the actual facial recognizer.",
+    "General constructor supply and reducing pentagonal stopping or collision alternative."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0
+  }
+}

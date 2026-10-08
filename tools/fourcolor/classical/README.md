@@ -1,5 +1,13 @@
 # Classical Four Colour sources and compression baseline
 
+The [seam-face receipt](capped-corridor-seam-face-measurements.json) records
+a uniform geometric law: sewing two three-step boundary arcs creates an
+internal six-dart face. Distinctness and exact orbit length are proved;
+attachment phase changes and cap sewing preserve its actual facial steps.
+Every appended ring supplies a hexagonal face in the literal capped family.
+A 12-root audit excludes complete colouring endpoints and finite tube
+stabilization. All-face classification and facial cursor depth remain open.
+
 The [raw-cut receipt](capped-corridor-raw-cut-measurements.json)
 records structural three-step boundary arcs at every literal height and
 attachment phase. The left cap independently supplies a complete simple

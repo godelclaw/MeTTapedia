@@ -223,7 +223,15 @@ ambient cubic rotation guard are outputs. The
 [13-root audit](CappedCorridorRawCutAudit.lean) and
 [raw-cut receipt](../../../../../tools/fourcolor/classical/capped-corridor-raw-cut-measurements.json)
 record this independent supply, without a later cut or successful colouring
-as input. Five/six face lengths and internal hexagonal cursor depth for the
+as input. The [seam law](SerialThreeStepSeamFaces.lean) now proves that sewing
+two three-step arcs creates an internal six-dart cycle with distinct darts.
+The [closed-map consumer](CappedCorridorSeamFaces.lean) proves its actual face
+has length six; boundary phase changes and cap sewing preserve every step.
+Every appended literal ring supplies such a face in the actual capped family.
+The [12-root audit](CappedCorridorSeamFacesAudit.lean) and
+[seam-face receipt](../../../../../tools/fourcolor/classical/capped-corridor-seam-face-measurements.json)
+record this uniform law, with no new certificate data. Classification of all
+faces as five or six and internal hexagonal cursor depth for the
 facial-recognition branch, universal constructor supply and the pentagonal
 stopping case remain open.
 The classical coverage catalogue and certificate dependencies are unchanged.
