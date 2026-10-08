@@ -1,0 +1,172 @@
+{
+  "classification": "KERNEL_CHECKED_INDUCTION_INPUT_AND_LITERAL_REPAIR; TWO_QUERY_FAILURE_INDEPENDENT_PROGRAM_CHECK",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "generic_input": {
+    "theorem": "FourColor.StripTriangleInput.prefix_nonempty",
+    "domain": "Any graph homomorphism from the source with its final vertex omitted, and any actual colouring of the receiving graph.",
+    "conclusion": "The same colouring supplies both the ordered boundary and a compatible seven-vertex witness. Empty earlier joint relations cannot obstruct this input."
+  },
+  "literal_operation": {
+    "ambient_vertices": 39,
+    "smaller_vertices": 38,
+    "ambient_darts": 222,
+    "smaller_darts": 216,
+    "deleted_vertex": 38,
+    "added_diagonals": [
+      [
+        0,
+        36
+      ],
+      [
+        0,
+        37
+      ]
+    ],
+    "class_preservation": "Both literal connected rotations are vertexwise cyclic, triangular and planar. Core cyclic orders and old facial steps away from the deleted vertex are retained.",
+    "strict_measure": "Vertex and dart cardinalities both decrease."
+  },
+  "literal_repair": {
+    "actual_single_component_switches": 3,
+    "fresh_pairs": [
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "component_sizes": [
+      18,
+      14,
+      9
+    ],
+    "joint_final_core_colours": [
+      1,
+      2,
+      0,
+      3,
+      1,
+      2,
+      3,
+      1
+    ],
+    "whole_map_reconstruction": "The selected shared source witness glues to the actual final exterior, preserving it pointwise."
+  },
+  "audit": {
+    "roots": 22,
+    "dependency_declarations": 11769,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints_in_closure": false,
+    "bulk_repair_tables_in_closure": false
+  },
+  "source_sha256_by_module": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripTriangleInput.lean": "a18da747d31ab7ef5d0d527076e6556b4deb07f2b308537c26eaa722650d21a0",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHoleSurgeryExample.lean": "847506124b2afb8101a3fb727742ff92cb1aca084d82291f0804f79db9364b43",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHoleInputAudit.lean": "133593718a753c8d8da5b514e768e2d162b4be1451f62e1a83cecec7f83d4174"
+  },
+  "new_lean_source_bytes": 21740,
+  "new_strategy_table_bytes": 0,
+  "literal_connected_component_certificates": 3,
+  "independent_replay": {
+    "classification": "INDEPENDENT_PROGRAM_REPLAY",
+    "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "example": "lean/fourcolor-classical/MettapediaFourColor/StripHoleSurgeryExample.lean",
+    "example_sha256": "847506124b2afb8101a3fb727742ff92cb1aca084d82291f0804f79db9364b43",
+    "ambient_vertices": 39,
+    "smaller_vertices": 38,
+    "ambient_darts": 222,
+    "smaller_darts": 216,
+    "geometry": {
+      "vertices": 39,
+      "faces": 74,
+      "minimum_degree": 5,
+      "cycles_by_length": {
+        "3": 74,
+        "4": 111,
+        "5": 243
+      },
+      "shore_counts": [
+        {
+          "length": 3,
+          "side_vertices": [
+            0,
+            36
+          ],
+          "cycles": 74
+        },
+        {
+          "length": 4,
+          "side_vertices": [
+            0,
+            35
+          ],
+          "cycles": 111
+        },
+        {
+          "length": 5,
+          "side_vertices": [
+            0,
+            34
+          ],
+          "cycles": 222
+        },
+        {
+          "length": 5,
+          "side_vertices": [
+            1,
+            33
+          ],
+          "cycles": 21
+        }
+      ],
+      "obstructing_cycles": 0,
+      "first_obstruction": null
+    },
+    "initial_seven_vertex_witnesses": 1,
+    "first_component_union_queries_exhausted": 16,
+    "intermediate_seven_vertex_witness_counts": [
+      1
+    ],
+    "repair_with_at_most_two_queries": false,
+    "actual_single_component_switches": 3,
+    "component_sizes": [
+      18,
+      14,
+      9
+    ],
+    "whole_colouring_checked": true,
+    "scope": "One literal source-preserving sphere and genuine smaller-map colouring. The two-query policy fails even with compatible internal reselection. The displayed three-switch repair is not a universal three-query theorem, a varying internal family or geometric occurrence supply."
+  },
+  "regression_gates": {
+    "kernelComplete": "passed",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed",
+    "MettapediaFourColor.StripHoleInputAudit": "passed; 22 roots and 11,769 declarations"
+  },
+  "catalogue_coverage_entries": 633,
+  "original_certificate_dependencies": 629,
+  "member_checks_replaced": 336,
+  "additional_catalogue_entries_removed": 0,
+  "additional_original_certificate_dependencies_removed": 0,
+  "whole_proof_kernel_savings_claimed": false,
+  "scope": "The source-reading input law is uniform; the surgery geometry and three-switch history are one literal consumer. No successful selector for arbitrary induction colourings, varying internal family, independent occurrence supply or universal three-query bound is established.",
+  "remaining": [
+    "Derive successful repair choices from arbitrary genuine smaller-map colourings.",
+    "Prove termination of any iterative selector, allowing neutral preparation and fresh components.",
+    "Vary a meaningful internal construction parameter under a shared argument.",
+    "Derive occurrence and all guards independently in a named geometric coverage branch."
+  ],
+  "frontend_module_seconds_with_dependencies_prebuilt": {
+    "MettapediaFourColor.StripHoleSurgeryExample": 17.0,
+    "MettapediaFourColor.StripHoleInputAudit": 5.5
+  }
+}

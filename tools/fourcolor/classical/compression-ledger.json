@@ -7157,5 +7157,21 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "scope": "Necessary obstruction for failed final closure, and conditional reconstruction. Empty earlier relations, uniform successful selection, an internal varying family and independent supply remain open."
+  },
+  "hole_triangulation_induction_input": {
+    "record": "../near-linear/strip-hole-input-measurements.json",
+    "status": "Kernel checked: every receiving-graph colouring supplies the full retained seven-vertex relation; one strictly smaller planar hole surgery and a literal three-switch reconstruction are checked.",
+    "uniform_scheme": "Source-colouring pullback retains one common boundary and interior witness, excluding empty earlier relations for this induction input.",
+    "failed_policy": "An independent exhaustive program replay rejects every at-most-two current component-union query repair on one genuine input, even with compatible intermediate internal reselection.",
+    "audit_roots": 22,
+    "dependency_declarations": 11769,
+    "new_lean_source_bytes": 21740,
+    "new_strategy_table_bytes": 0,
+    "literal_component_certificates": 3,
+    "actual_planar_consumers": 1,
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "scope": "The source-reading input law is uniform; the surgery geometry and three-switch history are one literal consumer. No successful selector for arbitrary induction colourings, varying internal family, independent occurrence supply or universal three-query bound is established."
   }
 }

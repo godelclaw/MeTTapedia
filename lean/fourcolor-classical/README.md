@@ -1,5 +1,40 @@
 # Classical Four Colour and compositional reconstruction
 
+## Hole triangulation supplies the retained joint witness
+
+[StripTriangleInput](MettapediaFourColor/StripTriangleInput.lean) proves that
+any colouring of a graph receiving the source with seven interior vertices
+retained supplies one common boundary and interior witness. Earlier joint relations are
+therefore nonempty for this induction input.
+
+[StripHoleSurgeryExample](MettapediaFourColor/StripHoleSurgeryExample.lean)
+checks a literal operation: delete the final degree-five source vertex and
+triangulate its hole with two diagonals. The connected planar triangulation
+has 38 vertices and 216 darts, compared with 39 vertices and 222 darts before
+surgery. Prescribed core cyclic orders and old facial steps away from the
+removed vertex are retained. Every smaller-map colouring supplies the
+retained joint witness; successful final closure remains a further obligation.
+
+One genuine induction input is repaired by three switches of actual current
+components, followed by joint source reconstruction. The independent program
+exhausts every two-query component-union repair on this input, including
+compatible intermediate internal reselection, and finds none. That negative
+result is a program check. The positive geometry, induction input and
+three-switch history are kernel checked. This establishes neither a uniform
+three-query bound nor a repair selector for arbitrary induction colourings.
+
+The 22-root audit excludes the complete Four Colour theorem and bulk repair
+tables. One literal history uses three compact connected-component
+certificates; no strategy table is added. A varying internal family and
+independent geometric supply remain open. Counts remain 633 / 629 / 336.
+
+```sh
+lake build MettapediaFourColor.StripHoleInputAudit
+```
+
+The [receipt](../../tools/fourcolor/near-linear/strip-hole-input-measurements.json)
+records the literal operation, audit and independent policy replay.
+
 The [adjacent-cap splicing law](MettapediaFourColor/KempeCupSplice.lean)
 preserves noncrossing at every boundary width and retains the erased
 original edge's component choice. A parity argument proves that any
