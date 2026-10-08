@@ -64261,3 +64261,167 @@ accepted endpoint receipt, original-data coefficients and dependency hashes.
 The raw archive is supplied separately as in FSC6. Omitting `--out` leaves
 archived evidence unchanged. This is analytic/computational evidence under
 the inherited arithmetic model, not a newly Lean-certified PDE result.
+
+## Direct joint velocity stock pays the complete enclosed prefix
+
+`direct_joint_pressure_payment.py` tests the actual quartic pressure bill
+without charging a horizontal-gradient surrogate. It uses the same full
+original 3:1:1 history as CJR6. Changing geometry, all generated parents,
+the common pressure and inherited hidden-mode errors remain present.
+The complete coupled-family payment is still open.
+
+### The physical stock and its complete pressure equation
+
+For the full actual mean-zero periodic fluid, retain `F,D,G,P` and the
+shared receivers `F_mix,D_mix,P_mix` from CJR1. For an original fixed
+`beta>=0`, define
+
+```text
+R=F+beta F_mix>=F,
+Rprime=4(P+beta P_mix)-nu(3D+4G+3beta D_mix),
+J=(1+R)^(2/5)-(1+F)^(2/5)+(2/5)R>=0,
+Jprime+a_dir^u=(2/5)[(1+theta)Rprime+nu wD],
+theta=(1+R)^(-3/5), w=(1+F)^(-3/5).                 (DJP1)
+```
+
+The named sufficient pressure law is
+`4(P+beta P_mix)<=nu(2D+4G+3beta D_mix)`. An additional finite original
+correction may pay violations. The receiver stochastic representation
+uses the same actual backward diffusion and signed pressure integral
+as CJR1. Auxiliary controls are not forces applied to the fluid.
+
+This direct stock is not an unrestricted monotone invariant. At exact
+`nu=1/5000`, `beta=1`, the separately specified smooth solenoidal datum
+
+```text
+u_star=(-cos y-cos z,0,-cos x-(sin x cos y)/5)
+P(u_star)=1/60, P_mix(u_star)=1/20,
+Rprime(0)=9716623/37500000>0,
+kinetic_energy_prime(0)=-19/31250<0.
+```
+
+These are full exact NS tangents with canonical pressure and viscosity.
+The signs persist on an actual local unforced interval by smooth local
+existence and continuity. Since `Rprime>0`, DJP1 gives a positive payment
+defect there. This refutes the universal segment law with `J` alone,
+not a finite original correction or regularity. It does not establish
+reachability of this datum from the original three-parent seed. Six full
+fixtures, including opposite phases, and two independent cosine-polynomial
+fixtures are checked by `direct_joint_pressure_checks.py`.
+
+### Viscosity pays hidden second derivatives over the whole history
+
+The inherited full NS residual enclosure supplies continuous bounds on
+`X=||u-V||2` and `Y=||grad(u-V)||2`. H1 error alone does not transfer
+pointwise whole-fluid quartic pressure work. Instead retain the gradient
+error's diffusion from (735). With `Z=||Delta(u-V)||2`, it gives
+
+```text
+nu integral_0^t Z² <= Y(0)²
+ +integral_0^t [4S Y²+2D_ref X Y+2kappa_nu Y^6+2epsilon1 Y],
+kappa_nu=27(26pi)²/(32nu³).                         (DJP2)
+```
+
+Here `D_ref` is the reference Hessian/Wiener bound, distinct from the
+radial quartic diffusion `D`; `epsilon1` prices its full residual.
+Both actual fluid and exact reference are mean zero. The approximation
+residual is not a force on the actual fluid.
+
+Write `e=u-V`, let `A` bound `integral Z²` from DJP2, and let `y` be the
+largest inherited H1 error bound. Reference Wiener bounds `V0,V1` give
+
+```text
+grad(|u|²-|V|²)=2(grad e)^T V+2(grad V)^T e+2(grad e)^T e,
+L²=sum_slabs h[2(V0 Ybar+V1 Xbar)]²,
+delta=sqrt(L²)+sqrt(4*26pi*y³*sqrt(t*A)),
+||grad(|u|²-|V|²)||_(L2time L2space)<=delta,
+integral D(u)-integral D(V)<=2sqrt(I)*delta+delta²,
+I=integral D(V).                                    (DJP3)
+```
+
+The nonlinear term uses `||e||infinity<=sqrt(26pi)sqrt(YZ)` and time
+Cauchy--Schwarz. Thus hidden concentrated errors are paid by integrated
+viscosity. No pointwise actual pressure sign is asserted.
+
+For reference L4 caps 4, mean-zero Sobolev with constant 17 gives the
+uniform endpoint stock error
+
+```text
+dR=fourth_error(4,17y)+beta fourth_error(4,34y),
+fourth_error(b,d)=4b³d+6b²d²+4bd³+d⁴.
+```
+
+If the exact reference satisfies `R(V)prime+nu D(V)<=0` continuously,
+then `R(V)prime<=0`. Integrate its potential and use the Lipschitz
+constant `2/5` of `(1+R)^(2/5)`, the actual identity DJP1, and `w<=1`:
+
+```text
+integral_0^t (Jprime+a_dir^u)
+ <=(4/5)dR+(2nu/5)[2sqrt(I)*delta+delta²].             (DJP4)
+```
+
+All right-hand quantities come from the original reference certificate
+and its full PDE error enclosure. They do not require a future solution
+supremum. A uniform original upper bound `K_error` makes
+`Q(t)=K_error-integral_0^t(Jprime+a_dir^u)` nonnegative. The reserve
+`J+Q` then pays every compatible subsegment, carrying the same remaining
+credit across all seams. Nonnegativity follows from DJP4, not from ledger
+syntax. This is an analytic Bellman segment inequality for actual fluid
+histories; no optimal stochastic-control identification is claimed.
+The same actual identity gives the original upper bound
+`J(t)+Q(t)<=(1+R(0))^(2/5)+(2/5)R(0)+K_error-1`.
+Favorable signed work can return existing credit; it does not create an
+unlimited allowance or a fresh stock at a seam.
+
+### One complete original coupled history, with one original correction
+
+The consumer retains all forty-five original continuous slabs through
+`T=45/64`, from `(3cos y+cos z,0,cos x)`, with exact viscosity `1/5000`
+and `beta=1`. Each raw hash, complete seam and clock must match the
+existing full-velocity enclosure. The small viscosity conversion is
+priced in both residual norms before the inherited controls are replayed.
+
+For the reference, the full quartic and both receiver quartics have
+verified L4 caps 4 on every slab. The degree-20 quartic and diffusion
+polynomials retain signed mixed coefficient products. Explicit Fourier
+balls, exact rational clock differentiation and subdivided Bernstein
+bounds establish `R(V)prime+nu D(V)<0` on each whole interval. Quartic
+zero modes have no spatial aliasing. This is not time sampling.
+
+The accepted finite-prefix allowance is `K_error=1/1000`, granted once
+at the original datum. The initial moments are `F(0)=397/8` and
+`R(0)=437/4`. For every available actual prefix through this specified
+time, DJP4 yields
+
+```text
+integral_0^t a_dir^u <= J(0)+1/1000-J(t)-Q(t),
+J(t)>=0, Q(t)>=0.                                  (DJP5)
+```
+
+The same complete residual comparison validates existence through this
+finite time. It does not establish survival through the original safe-entry
+horizon `TT`. The result pays the interval where the earlier gradient
+stock fails; that earlier failure was a failure of its specified proxy,
+not proof that this complete physical bill was unpayable.
+
+Exact amplitude/time scaling transports this payment to
+`u_lambda(t)=lambda u(lambda t)` from
+`lambda(3cos y+cos z,0,cos x)` at `nu_lambda=lambda/5000`, with
+`K_error,lambda=lambda^4/1000` on `0<=t<=45/(64lambda)`. This covers
+every positive finite amplitude at one fixed amplitude/viscosity ratio.
+It does not cover independent amplitude and viscosity or arbitrary
+prescribed horizons. It supplies no whole-space transfer.
+
+From the repository root, replay with
+`python3 -O lean/navier-stokes/labs/direct_joint_pressure_payment.py
+--directory SLAB_ARCHIVE --out RESULT.json`. The raw archive is supplied
+separately as in FSC6. `--slabs N` is a partial diagnostic; only all 45
+slabs certify the stated complete prefix. The paired result receipt retains
+the continuous polynomial bounds, integrated error prices and original
+allowance. Run `python3 -O labs/direct_joint_pressure_checks.py` from the
+package directory for independent complete-field and polynomial checks.
+Exact scalar identities, independent cosine-polynomial fixtures,
+Python compilation and the complete inherited-history consumer are the
+checks. Physical stochastic identification and PDE transfer are analytic,
+not new Lean-certified theorems. Full coupled-family payment, longer
+original histories, changing scales and arbitrary-data R3/T3 remain open.

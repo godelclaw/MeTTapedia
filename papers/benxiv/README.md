@@ -192,6 +192,20 @@ an additional paid correction remain possible. The complete transient
 history payment is still open. The physical local transfer and later PDE
 enclosure are analytic/computational, not new Lean-certified PDE results.
 
+A direct joint velocity stock pays the same entire enclosed original prefix
+with one original correction of `1/1000`. Continuous quartic/diffusion
+polynomials retain shared phases, and viscosity prices integrated hidden
+second derivatives. The result does not infer a pointwise actual pressure
+sign from H1 error. Remaining credit composes across every seam. Exact
+amplitude/time scaling gives the corresponding payment at one fixed
+amplitude/viscosity ratio; independent parameters, longer original histories
+and the complete transient remain open. This physical payment is
+analytic/computational, not a new Lean PDE certificate.
+A separately specified exact local unforced burst refutes universal
+monotonicity of this direct stock while retaining decreasing kinetic energy.
+It does not refute a finite original payment or prove original-seed
+reachability.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical

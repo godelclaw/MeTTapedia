@@ -96,6 +96,10 @@ A convex shared-phase receiver pays an analytic common first window at
 every finite coupled-family amplitude. An inherited whole-velocity
 enclosure then refutes its specified fixed-price payment: later horizontal
 feedback renews the stock despite depletion of both receiver quartics.
+A direct joint velocity stock pays that complete enclosed prefix using
+one original correction of $1/1000$. Viscosity prices integrated hidden
+second derivatives; no pointwise actual pressure sign is inferred from
+H1 error. The full original transient remains unpaid.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -3306,6 +3310,169 @@ CJR1--CJR6 separate exact coefficients, analytic local transfer and the
 inherited computational/analytic PDE enclosure. No new Lean PDE theorem
 is claimed. Payment throughout the original transient remains open.
 
+\subsection{A direct joint velocity stock pays the enclosed original history}
+\label{sec:current-direct-joint-payment}
+
+The same original history admits a paid stock that measures its full
+quartic bill directly. Retain the whole-fluid $F,D,G,P$ and shared
+$F_{\rm mix},D_{\rm mix},P_{\rm mix}$ from
+\eqref{eq:current-convex-receivers}. For an original fixed $\beta\geq0$, put
+\begin{equation}\label{eq:current-direct-joint-stock}
+\begin{split}
+ R&=F+\beta F_{\rm mix}\geq F,\\
+ R'&=4(P+\beta P_{\rm mix})-\nu(3D+4G+3\beta D_{\rm mix}),\\
+ J&=(1+R)^{2/5}-(1+F)^{2/5}+\tfrac25R\geq0,\\
+ J'+a_{\rm dir}^u&=\tfrac25[(1+\theta)R'+\nu wD],
+ \qquad \theta=(1+R)^{-3/5}.
+\end{split}
+\end{equation}
+Its sufficient physical pressure law is
+$4(P+\beta P_{\rm mix})\leq\nu(2D+4G+3\beta D_{\rm mix})$.
+The actual receiver equations keep their common backward stochastic
+paths and full signed pressure. This law is a target, not a consequence
+of convexity. An original correction may pay its violations.
+
+The stock is not an unrestricted monotone invariant. At $\nu=1/5000$,
+$\beta=1$, the separately specified smooth solenoidal datum
+\[
+ u_*=(-\cos y-\cos z,0,-\cos x-\tfrac15\sin x\cos y)
+\]
+has complete initial NS balances
+\[
+ P(u_*)=\tfrac1{60},\quad P_{\rm mix}(u_*)=\tfrac1{20},\quad
+ R'(0)=\tfrac{9716623}{37500000}>0,\quad
+ E'(0)=-\tfrac{19}{31250}<0.
+\]
+Full canonical pressure and viscosity are retained. These signs persist
+on an actual local unforced interval by smooth local existence and
+continuity. Equation~\eqref{eq:current-direct-joint-stock} then gives a
+positive payment defect. This refutes universal segment payment by $J$
+alone, not a finite original correction or regularity. Reachability from
+the original three-parent seed is not established by this datum.
+
+\paragraph{Hidden derivatives are paid over time.}
+Let $V$ be the exact shared solenoidal reference, $e=u-V$,
+$X=\|e\|_2$, $Y=\|\nabla e\|_2$ and $Z=\|\Delta e\|_2$.
+The existing complete residual comparison bounds $X,Y$ continuously.
+Retaining its viscous error term gives the analytic estimate
+\[
+ \nu\int_0^t Z^2\leq Y(0)^2+
+ \int_0^t\left(4S Y^2+2D_{\rm ref}XY
+                         +2\kappa_\nu Y^6+2\epsilon_1Y\right),
+ \qquad \kappa_\nu=\frac{27(26\pi)^2}{32\nu^3}.
+\]
+Here $D_{\rm ref}$ is the reference Hessian/Wiener bound, not the radial
+quartic diffusion $D$, and $\epsilon_1$ prices the full residual.
+Approximation error is not an external force on $u$.
+An H1 error bound alone cannot transfer full pointwise quartic pressure
+work. The retained diffusion instead prices integrated H2 error, including
+hidden concentrated modes.
+
+Let $A$ bound $\int_0^t Z^2$ from this inequality, let $y$ be the maximum
+certified H1 error on that prefix, and let $V_0,V_1$ be reference Wiener
+bounds. The exact identity
+\[
+ \nabla(|u|^2-|V|^2)
+ =2(\nabla e)^\mathsf T V+2(\nabla V)^\mathsf T e
+                                      +2(\nabla e)^\mathsf T e
+\]
+and the periodic Agmon estimate
+$\|e\|_\infty\leq\sqrt{26\pi}\sqrt{YZ}$ imply
+\begin{align*}
+ L^2&=\sum_{\text{slabs}}h\,[2(V_0\overline Y+V_1\overline X)]^2,\\
+ \delta&=\sqrt{L^2}+\sqrt{4\cdot26\pi\,y^3\sqrt{tA}},\\
+ \|\nabla(|u|^2-|V|^2)\|_{L^2_tL^2_x}&\leq\delta,\\
+ \int_0^t D(u)-\int_0^t D(V)&\leq2\sqrt I\,\delta+\delta^2,
+ \qquad I=\int_0^t D(V).
+\end{align*}
+Use complete-slab upper controls also for a partial last slab; the bounds
+remain uniform before every enclosed prefix. With reference L4 caps $4$,
+mean-zero Sobolev constant $17$ gives
+\[
+ dR=\mathcal E(4,17y)+\beta\mathcal E(4,34y),\qquad
+ \mathcal E(b,d)=4b^3d+6b^2d^2+4bd^3+d^4
+\]
+as a uniform endpoint error for $R$.
+
+\begin{proposition}[Enclosed original-prefix payment; analytic/computational]
+\label{prop:current-direct-joint-payment}
+For the original datum $(3\cos y+\cos z,0,\cos x)$, exact viscosity
+$\nu=1/5000$ and $\beta=1$, the complete forty-five-slab enclosure
+through $T=45/64$ supplies one original correction $K_{\rm err}=1/1000$.
+On every actual smooth prefix through this time, define
+\[
+ Q(t)=K_{\rm err}-\int_0^t(J'+a_{\rm dir}^u).
+\]
+Then $Q\geq0$ and $J+Q$ pays every compatible subsegment. In particular,
+\[
+ \int_0^t a_{\rm dir}^u
+ \leq J(0)+\tfrac1{1000}-J(t)-Q(t),\qquad
+ F(0)=\tfrac{397}8,\quad R(0)=\tfrac{437}4.
+\]
+The inherited residual comparison also validates actual existence through
+this finite time. This is a specified periodic history, not survival
+through the original safe-entry horizon or complete coupled-family closure.
+\end{proposition}
+
+\begin{proof}
+The exact reconstructed reference satisfies
+$R(V)'+\nu D(V)<0$ on every whole slab. The consumer verifies all raw
+hashes, compatible seams and physical clocks from the same velocity
+enclosure. It prices the exact-viscosity change before replaying inherited
+errors. Quartic and diffusion zero modes have no spatial aliasing.
+Degree-20 moment polynomials retain signed mixed coefficient pairings;
+Fourier balls and exact rational differentiation followed by subdivided
+Bernstein bounds establish the continuous inequality. Samples do not
+supply its premises.
+
+In particular, $R(V)'\leq0$. Thus
+\[
+ (1+R(V(t)))^{2/5}-(1+R(0))^{2/5}
+ +\tfrac25(R(V(t))-R(0))+\tfrac{2\nu}5\int_0^t D(V)\leq0.
+\]
+Integrate \eqref{eq:current-direct-joint-stock}, use $w\leq1$ and the
+Lipschitz constant $2/5$ of $(1+x)^{2/5}$. The full endpoint and diffusion
+comparisons give, uniformly before every original prefix,
+\[
+ \int_0^t(J'+a_{\rm dir}^u)
+ \leq\tfrac45dR+\tfrac{2\nu}5(2\sqrt I\,\delta+\delta^2)
+ <\tfrac1{1000}.
+\]
+Every bound on the right is supplied by the finite original certificate;
+no unknown future solution supremum is used. This establishes $Q\geq0$.
+Its derivative cancels the complete defect, so the remaining credit
+composes without a reset at any seam. Nonnegativity follows from the
+physical comparison, not from the definition of a ledger.
+\end{proof}
+
+The same actual cost identity also bounds the total remaining reserve
+from above by original data:
+\[
+ 0\leq J(t)+Q(t)\leq(1+R(0))^{2/5}+\tfrac25R(0)+K_{\rm err}-1.
+\]
+Favorable signed work may return existing credit; it cannot generate an
+unlimited allowance or a fresh stock at a seam.
+
+The full cost identity $a_{\rm dir}^u=W'+(2\nu/5)wD$ bounds $F$ by this
+original allowance on the enclosed interval. The analytic order-one
+comparison and its periodic Lean continuation receiver are the same as in
+Section~\ref{sec:current-component-reserve}; no new PDE Lean theorem is
+claimed here. The previous gradient stock's failure does not refute payment
+of the complete physical bill on this very same history.
+
+Exact amplitude/time scaling transports the result to
+$u_\lambda(t)=\lambda u(\lambda t)$ from
+$\lambda(3\cos y+\cos z,0,\cos x)$ at
+$\nu_\lambda=\lambda/5000$. The new stock and radial diffusion scale as
+$\lambda^4$; the reference rate scales as $\lambda^5$.
+The same proof with the new potential weights gives
+$K_{{\rm err},\lambda}=\lambda^4/1000$ through $45/(64\lambda)$.
+This covers every positive finite amplitude at one fixed
+amplitude/viscosity ratio. Independent amplitude and viscosity,
+arbitrary prescribed horizons and whole-space transfer remain separate
+open obligations. DJP1--DJP5 retain the complete physical equation,
+integrated hidden-mode payment, continuous arithmetic and original reserve.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -3423,6 +3590,11 @@ Convex joint receiver history
    later fixed-price defect transferred through a full-velocity enclosure
  & The specified original reserve fails after initially paying;
    finite original allowance and the complete transient remain open \\
+Direct joint velocity history
+ & Complete continuous same-curve payment with original correction $1/1000$;
+   integrated hidden H2 error paid by viscosity
+ & One original periodic prefix and its fixed-ratio scaling;
+   complete transient and independent family parameters remain open \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -3505,6 +3677,14 @@ The current source entry points are:
        complete family coefficients and the inherited actual-history
        endpoint test. CJR1--CJR6 distinguish the analytic common first
        window from the actual later fixed-price payment defect.
+ \item \path{direct_joint_pressure_payment.py} and its result receipt:
+       whole-slab quartic/diffusion polynomials, integrated hidden H2 error
+       and one original correction for the complete same-curve prefix.
+       DJP1--DJP5 separate analytic physical transfer and computational
+       enclosures from the open complete-transient payment.
+       \path{direct_joint_pressure_checks.py} independently checks six
+       complete NS field fixtures and two exact cosine polynomials,
+       including the separately specified positive local renewal.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

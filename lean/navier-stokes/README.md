@@ -115,6 +115,23 @@ allowance or an evolving correction remains open. Exact coefficients and
 the inherited full-velocity enclosure are computational/analytic evidence;
 no new Lean PDE theorem is claimed.
 
+The [direct joint velocity payment](labs/README.md#direct-joint-velocity-stock-pays-the-complete-enclosed-prefix)
+uses the same complete original history while measuring the quartic bill
+directly. Continuous moment/diffusion polynomials and inherited full NS
+errors give one original correction of `1/1000` through time `45/64` at
+viscosity `1/5000`. Viscosity pays the integrated hidden second-derivative
+error; H1 error alone is not used to assert a pointwise pressure sign.
+The reserve carries its spent credit through every seam. Exact scaling
+transports the payment to every finite positive amplitude at one fixed
+amplitude/viscosity ratio. This is a paid finite periodic prefix, not
+complete independent-parameter family closure or whole-space transfer.
+The physical transfer remains analytic/computational, not newly
+Lean-certified. Payment through the original transient is still open.
+A separately specified smooth datum has exact positive joint-stock renewal
+while kinetic energy decreases. Its actual local unforced transfer refutes
+universal monotonicity of the direct stock, not a finite original payment
+or reachability from the original seed.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
