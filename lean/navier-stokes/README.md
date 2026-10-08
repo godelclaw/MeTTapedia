@@ -234,6 +234,18 @@ common-prefix bound on that bill would control the established continuation
 premise; complete later history payment remains open. These are analytic
 physical results with exact full-field checks, not new Lean PDE theorems.
 
+The [later signed Bernoulli return](labs/README.md#viscosity-pays-a-later-signed-bernoulli-pressure-return)
+occurs on the same original unforced coupled history. Its integrated
+intrinsic pressure contribution becomes positive near time `2`, while
+the complete viscous contribution covers it on the checked window.
+One credit fixed in the original datum pays every positive weighted
+cost there. The transfer retains the complete stochastic reference,
+all pressure outputs and viscosity-paid hidden derivative errors.
+Exact scaling transports this window to every finite amplitude at one
+fixed amplitude/viscosity ratio. The entire intervening history and all
+independent ratios remain open. This is analytic/computational evidence,
+not a new Lean PDE theorem or a full-family continuation result.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

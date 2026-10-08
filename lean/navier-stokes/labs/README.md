@@ -65911,3 +65911,196 @@ complete seventh returns and scalar prices. Source fingerprints are
 recorded. The stochastic identification, uniform factored remainder
 and physical first-window payment are analytic, not new Lean PDE
 certificates or arbitrary-horizon family closure.
+
+
+## Viscosity pays a later signed Bernoulli pressure return
+
+The positive first-window stock SPB1 has a later intrinsic return on the
+**same actual unforced coupled history**. Full viscous work pays the
+checked later visit. This is a finite-window result, with an original
+positive-cost allowance; payment of the entire intervening history and
+of every independent amplitude ratio remains open.
+
+Keep the complete triangular NS reference `U` from RPP1 and literal
+`w=u-U`. The reference is not the actual moving-parent projection.
+Every changed parent and generated mode stays in `w`; its equation still
+contains the literal reference coupling `L_Uw`. The intrinsic source
+below is one term of that equation, not an autonomous unforced equation
+for `w`. SPB4--SPB5 retain the entire original price for the other terms.
+The observer remains the relative quartic/pressure stock, not an
+identification with the original frame energy or cubic vorticity budget.
+
+### Moving the leading error onto the complete reference
+
+Let `T` be RPS1's canonical tensor-pressure multiplier and `T*` its
+Hilbert adjoint into symmetric matrices. Both have normalized L2 norm
+at most one. For a solenoidal field `v`, put
+
+```text
+s=|v|², p=T(v tensor v), B=T*(s+2p),
+a(v)=(4s+6p)v+6Bv,                 DJ(v)[e]=<a(v),e>,
+R(v)=DJ(v)[N(v)]=<a(v),N(v)>,       N(v)=-Pi[(v.grad)v].    (BRW1)
+```
+
+Canonical pressure is mean zero at every time. Differentiating and
+integrating the one transport derivative by parts gives
+
+```text
+G_N(v)=Da(v)[N(v)]+(v.grad)Pi a(v)-(grad v)^T Pi a(v),
+DR(v)[e]=<G_N(v),e>,
+G_H(v)=Da(v)[Delta v]+Delta a(v)-4v Delta(|v|²),
+D{DJ(v)[nu Delta v]+nu D(v)}[e]=nu<G_H(v),e>.               (BRW2)
+```
+
+Here `D(v)=||grad(|v|²)||2²`. Thus the **first** error is paid from
+`||e||2`, rather than a pointwise bound on an unknown pressure derivative.
+Both pressure legs, the derivative of the pressure and every signed heat
+term are retained. The heat formula is not replaced by a favorable sign.
+
+Write `a(v+e)=a0+a1+a2+a3`, ordered by error degree, and use reference
+bounds `U=||v||infinity`, `G=||grad v||infinity`,
+`P=||p(v)||infinity`, `T0=||B(v)||infinity`, with Frobenius matrix norms.
+For `X=||e||2`, `Y=||grad e||2`, `z=||e||infinity`,
+
+```text
+C=60U²+6P+6T0,
+||a1||2<=C X, ||a2||2<=84U z X, ||a3||2<=28z² X,
+||N1||2<=U Y+G X, ||N2||2<=z Y,
+||G_N(v)||2<=C||N(v)||2+U||grad Pi a(v)||2+G||a(v)||2.     (BRW3)
+```
+
+These follow by expanding BRW1 and using only L2 multiplier contraction
+and reference multiplication bounds. For example, the four differentiated
+terms with two reference velocities cost `60U²X`; the two terms with
+an already formed reference pressure or tensor cost `(6P+6T0)X`.
+With `A0=||a(v)||2`, `N0=||N(v)||2`, `b0=UY+GX`, the complete higher
+intrinsic remainder has the bound
+
+```text
+A0 z Y+C X b0
+ +(84U X N0+C X Y+84U X b0)z
+ +(28X N0+28X b0+84U X Y)z²+28X Y z³.                    (BRW4)
+```
+
+Its first term can instead use `||grad Pi a(v)||infinity X²`, by
+incompressibility of the error. This alternative is important for a
+small actual velocity error with a less sharp derivative error.
+No quintic error power is omitted.
+
+### Viscosity pays the remaining derivative errors
+
+Suppose an original full-NS comparison bounds `||e||2<=X`,
+`||grad e||2<=Y` and `integral_I ||Delta e||2²<=A` on a window of
+length `L`. The explicit mean-zero periodic Agmon inequality (730)
+gives, with `cA=26pi<26(22/7)`,
+
+```text
+integral z   <=sqrt(cA Y) L^(3/4) A^(1/4),
+integral z²  <=cA Y sqrt(L A),
+integral z³  <=(cA Y)^(3/2) L^(1/4) A^(3/4),
+integral Z   <=sqrt(L A),
+integral z Z <=sqrt(cA Y) L^(1/4) A^(3/4),
+integral z²Z <=cA Y A,               Z=||Delta e||2.       (BRW5)
+```
+
+These are Hölder prices of the same inherited error, not a refreshed
+reserve. BRW4 and BRW5 bound the full absolute intrinsic error `E_N`.
+For the heat derivative, expand `<a(v+e),Delta(v+e)>` in the same
+receiver powers. Its linear error is BRW2. The remaining terms cost
+
+```text
+C X Z+84U X ||Delta v||2 z+84U X z Z
+       +28X ||Delta v||2 z²+28X z² Z.                    (BRW6)
+```
+
+The extra radial-diffusion remainder costs
+`2||Delta s||infinity X²+4(GX+UY)²+8(GX+UY)zY+4z²Y²`.
+Multiplying these complete terms by viscosity and using BRW5 gives `E_H`.
+This keeps the entire signed pressure-gradient heat defect. It does not
+infer a pointwise pressure sign from H1 error alone.
+
+### An actual later return with its complete bill paid
+
+Use the original datum `(cos y+cos z,0,cos x)`, viscosity `1/500`, and
+
+```text
+I=[2047/1024,2], L=1/1024, original window credit=1/1000000. (BRW7)
+```
+
+The credit was fixed before the new transfer. The window lies inside
+an already accepted continuous full-velocity slab. Its normalized raw
+slab hash is recorded in the result archive; the comparison binds the
+original seed, viscosity, full reference curve and all preceding seams.
+No new NS simulation or closed-mode evolution supplies the claim.
+
+The numerical triangular comparison is independently controlled. Its
+vertical x-mode has Fourier coefficients solving
+`f'_j=-nu(j²+1)f_j-(i/2)exp(-nu t)(f_(j-1)+f_(j+1))`.
+The finite linear propagator is an L2 contraction. Explicit fourth-order
+Taylor steps and their arithmetic/local errors give the retained-state
+bound. All omitted reference modes are paid: the Dyson term of order n
+has Fourier mass at most `2^n/n!`, with y-frequencies at most n, so the
+entire order-two tail beyond21 is bounded by
+`(23² 2^22/22!)(8/7)`. Its forcing of the retained modes is also paid.
+The complete comparison errors are at most `4e-8`, `1e-6`, `1e-4` in
+L2, H1 and H2. This approximation is used to measure the **complete**
+stochastic reference, not to change that reference or the fluid equation.
+
+Exact dyadic quintic time coefficients, explicit FFT butterflies and
+second-order spatial maximum bounds enclose the full reference window.
+Every pressure output is retained: quadratic support is42, cubic support
+is63, and each degree-five zero mode is alias-free on the128 grid.
+The inherited actual NS error plus the complete reference error gives
+`X<1e-5`, `Y<0.000413` and `A<0.000108`. The transfer verifies
+
+```text
+integral_I R(w) >9e-8,
+integral_I {DJ(w)[nu Delta w+N(w)]+nu D(w)} <-5e-6,
+E_N<1e-6, E_H<3e-8,
+integral_[t0,t] (rho i)_+ <4.1e-7<1e-6, t0<=t<=2.        (BRW8)
+```
+
+The first line proves a later **integrated intrinsic pressure return**;
+it does not assert an instantaneous actual sign. The second retains
+its complete viscous bill. For the last line, the reference numerator
+is uniformly negative on the window and
+`0<rho<=1`, `(2/5)(1+J)^(-3/5)<=2/5`. Therefore its entire positive
+weighted cost is at most `(2/5)(E_N+E_H)` before every window prefix.
+This argument does not require a numerical value for the fixed periodic
+multiplier constant in the original reference discount.
+
+Set aside this credit at the original time. Its remaining value is
+`Q_I(t)=1e-6-integral_[t0,t](rho i)_+>=0`; it can be carried through any
+compatible subdivision of this visit. Nothing is minted at entry and
+no parent, pressure gauge or reference clock is reset. The earlier
+initial depletion and all spending remain part of the full history.
+This does **not** pay the intervening gap between the analytic first
+window and BRW7, or all later visits.
+
+Amplitude/time scaling transports the statement to every finite positive
+lambda with `A=B=C=lambda`, `nu=lambda/500` and window `I/lambda`.
+The two ordinary integrals scale by `lambda^4`; original credit
+`lambda^4/1000000` pays the weighted cost, since its receiver factor
+remains at most `2/5`. This is a fixed amplitude/viscosity ray, not the
+all-independent-parameter family estimate.
+
+### Evidence and next boundary
+
+`bernoulli_history_transfer.py` checks three complete field fixtures,
+all cubic receiver and quintic return powers, heat/intrinsic first
+variations, scalar prices and the matching window transfer.
+`bernoulli_window_enclosure.py` regenerates the complete arithmetic field
+receipt from the matching supplied Bernstein slab. Source and input
+fingerprints are archived. The optional comparison receipt supplies the
+already established full-NS error premises; the scalar consumer does not
+create or certify those premises by itself.
+
+The physical interpretation is concrete: organized pressure geometry
+can return positive stock later, while stochastic viscosity pays this
+particular renewed bill. Permanent intrinsic depletion fails on the
+reached family, but a finite original payment survives this test.
+The PDE transfer, complete reference-tail control and scaling are analytic,
+with exact/enclosed arithmetic. No Lean declaration or axiom changed.
+The all-prefix original-data bound through the complete transient,
+every independent parent ratio, later renewals, changing scales,
+arbitrary geometry and R³ transfer remain open.
