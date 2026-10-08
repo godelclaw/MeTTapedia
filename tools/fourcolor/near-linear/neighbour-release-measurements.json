@@ -1,0 +1,193 @@
+{
+  "classification": "KERNEL_CHECKED_COLOUR_LIST_REPAIR_AND_WHOLE_MAP_CONSUMERS; UNIFORM_SELECTION_AND_SUPPLY_OPEN",
+  "pins": {
+    "reference_fourcolor_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "near_linear_catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "source_D0099_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "base_fixture_sha256": "deeef60beff868e270b4db6dacc8d43f03d5925a56fc019ff50a87290464c1eb"
+  },
+  "uniform_domain": {
+    "ambient": "Arbitrary finite graph with an injective source reading and complete D0099 core stars.",
+    "initial_boundary": "Eleven explicit colour lists. Input ports 1, 3 and 6 have colour one, port 2 colour three and port 8 colour one; the remaining permitted choices are retained jointly.",
+    "actual_component": "One one/zero component includes ports 1, 3, 6 and the third colour-one neighbour of port 2; it excludes port 8.",
+    "release_star": "Every exterior neighbour of port 2 is one of five named vertices: ports 1 and 3, one more colour-one vertex, and two colour-two vertices.",
+    "operation": "Switch the actual one/zero component, then the freshly released singleton one/three component at port 2.",
+    "reconstruction": "One common eight-vertex core formula is valid throughout the final colour-list domain; the actual source and whole ambient colourings are reconstructed by boundary agreement.",
+    "joint_path": "Any old five-vertex witness agreeing with the exterior lifts to the reconstructed compatible endpoint. The exterior history has length two; no length-two bound for the lifted joint history is asserted."
+  },
+  "invariant_revision": {
+    "proved": "The displayed intermediate proper exterior cannot extend to any colouring of the auxiliary path fold.",
+    "argument": "Actual source edges force core vertex 3 to colour one, vertex 2 to colour two, vertex 6 to colour one and vertex 5 to colour two; the last two colour-two values collide on an edge.",
+    "scope": "Compatibility with the folded map is an induction entrance condition, not a necessary invariant of this repair. Proper exterior colourings and compatible five-vertex witnesses remain available."
+  },
+  "actual_consumers": [
+    {
+      "second_flip": false,
+      "ambient_vertices": 39,
+      "ambient_darts": 222,
+      "quotient_vertices": 37,
+      "quotient_edges": 105,
+      "first_component_vertices": 14,
+      "second_component_vertices": 1,
+      "actual_switches": 2,
+      "middle_fold_compatible": false,
+      "whole_colouring_checked": true,
+      "geometry_program_check": {
+        "vertices": 39,
+        "faces": 74,
+        "minimum_degree": 5,
+        "cycles_by_length": {
+          "3": 74,
+          "4": 111,
+          "5": 242
+        },
+        "shore_counts": [
+          {
+            "length": 3,
+            "side_vertices": [
+              0,
+              36
+            ],
+            "cycles": 74
+          },
+          {
+            "length": 4,
+            "side_vertices": [
+              0,
+              35
+            ],
+            "cycles": 111
+          },
+          {
+            "length": 5,
+            "side_vertices": [
+              0,
+              34
+            ],
+            "cycles": 222
+          },
+          {
+            "length": 5,
+            "side_vertices": [
+              1,
+              33
+            ],
+            "cycles": 20
+          }
+        ],
+        "obstructing_cycles": 0,
+        "first_obstruction": null
+      }
+    },
+    {
+      "second_flip": true,
+      "ambient_vertices": 39,
+      "ambient_darts": 222,
+      "quotient_vertices": 37,
+      "quotient_edges": 105,
+      "first_component_vertices": 14,
+      "second_component_vertices": 1,
+      "actual_switches": 2,
+      "middle_fold_compatible": false,
+      "whole_colouring_checked": true,
+      "geometry_program_check": {
+        "vertices": 39,
+        "faces": 74,
+        "minimum_degree": 5,
+        "cycles_by_length": {
+          "3": 74,
+          "4": 111,
+          "5": 242
+        },
+        "shore_counts": [
+          {
+            "length": 3,
+            "side_vertices": [
+              0,
+              36
+            ],
+            "cycles": 74
+          },
+          {
+            "length": 4,
+            "side_vertices": [
+              0,
+              35
+            ],
+            "cycles": 111
+          },
+          {
+            "length": 5,
+            "side_vertices": [
+              0,
+              34
+            ],
+            "cycles": 222
+          },
+          {
+            "length": 5,
+            "side_vertices": [
+              1,
+              33
+            ],
+            "cycles": 20
+          }
+        ],
+        "obstructing_cycles": 0,
+        "first_obstruction": null
+      }
+    }
+  ],
+  "audit": {
+    "target": "MettapediaFourColor.StripNeighbourAudit",
+    "roots": 23,
+    "dependency_declarations": 12083,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints_in_audited_closures": false,
+    "bulk_repair_tables_in_audited_closures": false
+  },
+  "local_checking_seconds": {
+    "StripNeighbourRepair": 4.5,
+    "StripNeighbourReconstruction": 3.2,
+    "StripFoldRepairInvariant": 21.0,
+    "StripNeighbourExample": 14.0,
+    "StripNeighbourAudit": 5.8
+  },
+  "timing_scope": "Frontend module checking with built dependencies; no whole-proof saving or colouring-algorithm runtime bound claimed.",
+  "new_strategy_table_bytes": 0,
+  "finite_fixture_inputs": "Two row modifications of an existing sphere, one literal quotient colouring, one exterior colouring and a 27-entry connected traversal of the actual 14-vertex first component. These finite model checks are retained.",
+  "new_lean_source_bytes": 33922,
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripNeighbourRepair.lean": "d8735d1f4606f1648f8eb063203808e5769541c8130909a309a100217456ca41",
+    "lean/fourcolor-classical/MettapediaFourColor/StripNeighbourReconstruction.lean": "a21aa9dad7676daf09e9eff1becd9351452dc79cf4d365224d5f197492d1aadf",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldRepairInvariant.lean": "c8c800bae707013c8e91dbc248bed6c6f9b2c79c9121de861c7372a550f69bab",
+    "lean/fourcolor-classical/MettapediaFourColor/StripNeighbourExample.lean": "673e4f84c565f2ecb219934f05873f480573e7f8d45b8d0b1823a01f023aca5d",
+    "lean/fourcolor-classical/MettapediaFourColor/StripNeighbourAudit.lean": "a06e0eff37cbf8654668329b7bed2f778d55acba769a18969d5ef906ca34708e"
+  },
+  "independent_replay": {
+    "command": "python3 tools/fourcolor/near-linear/audit_neighbour_release.py",
+    "result": "passed",
+    "consumers": 2,
+    "recoloured_actual_components": 4,
+    "middle_boundaries_not_fold_compatible": 2,
+    "whole_map_colourings": 2
+  },
+  "remaining": [
+    "Select a successful repair for the arbitrary colouring supplied by smaller-map induction.",
+    "Derive the occurrence and all repair guards independently in a named coverage branch.",
+    "Vary an internal construction parameter; the two present consumers establish contextual reuse of a fixed patch.",
+    "Prove a suitable progress invariant and termination for any iterative selection mechanism."
+  ],
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "whole_proof_kernel_savings_claimed": false,
+  "regression_gates": {
+    "MettapediaFourColor.StripNeighbourAudit": "passed; 23 roots and 12,083 declarations",
+    "kernelComplete": "passed; audited complete classical assembly replay",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed; 11,255 build jobs"
+  }
+}

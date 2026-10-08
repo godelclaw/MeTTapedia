@@ -1,11 +1,14 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 7 October 2026. Original complete assembly: `b99eaf006`.
+Updated 8 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
+The [path-fold geometry](../../../tools/fourcolor/near-linear/fold-geometry-measurements.json)
+and [neighbour-controlled reconstruction](../../../tools/fourcolor/near-linear/neighbour-release-measurements.json)
+record the latest induction and repair laws and their remaining selection obligations.
 
 ## Current account
 
@@ -121,6 +124,28 @@ laws and their scope are recorded in the
   flatness classification, independent supply theorem or catalogue saving.
 
 ## Detailed development
+
+The path fold now has uniform planar contraction geometry and exact colour
+transport. Its raw smaller dual remains planar, bridgeless, plain and
+precubic, with four fewer darts. An induction colouring supplies a proper
+quotient colouring and a compatible five-vertex preparation. The
+[neighbour-release law](../../../lean/fourcolor-classical/MettapediaFourColor/StripNeighbourRepair.lean)
+then reconstructs the source over explicit initial colour lists and actual
+component connections: one switch changes three neighbours, a fresh
+singleton switch releases a boundary vertex, and one core formula colours
+all eight internal vertices. Its
+[whole-map consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripNeighbourReconstruction.lean)
+glues this colouring to the repaired exterior and lifts any compatible
+old five-vertex witness to the common endpoint.
+
+Two actual planar spheres supply smaller-map inputs and consume that law.
+A [palette obstruction](../../../lean/fourcolor-classical/MettapediaFourColor/StripFoldRepairInvariant.lean)
+shows that their proper intermediate exterior leaves the auxiliary folded
+input class. Quotient compatibility is an induction entrance condition,
+not an invariant needed by this repair. The twenty-three-root audit excludes
+complete Four Colour endpoints and bulk repair tables. Uniform selection
+from arbitrary induction colourings, a varying internal construction
+parameter and independently justified geometric supply remain open.
 
 The records below retain their specific theorem scopes and historical
 milestones. The current overview above separates the integrated endpoint,

@@ -3136,3 +3136,66 @@ colouring-algorithm runtime bound is claimed.
 The useful repair, a varying internal construction family and independent
 occurrence supply remain open. No coverage entry or original certificate
 dependency is removed; the counts remain 633 and 629.
+
+## Neighbour-controlled reconstruction after the path fold
+
+`StripNeighbourRepair` proves one two-switch law over an explicit boundary
+colour-list domain. An actual one/zero component contains the three
+colour-one neighbours of port two. Its other two exterior neighbours have
+colour two. Switching the first component makes port two a singleton
+one/three component. The second switch and one common eight-vertex core
+formula reconstruct the entire decoded source. Component sizes and exterior
+sizes are unrestricted; the component connections remain hypotheses.
+
+`StripNeighbourReconstruction.whole_repair` derives the neighbour-release
+conditions from the five named neighbours, then glues the source and
+exterior colourings into a genuine ambient colouring. Every old five-vertex
+witness agreeing with the exterior can lift to this common endpoint through
+the existing relative preparation theorem. The exterior history has two
+switches; the lifted joint history need not have length two.
+
+```text
+actual smaller-map colouring
+              |
+proper exterior and a compatible five-vertex witness
+              |
+one actual component switches all three colour-one neighbours
+              |
+port two becomes a singleton in the updated colouring
+              |
+second switch -> common core witness -> whole original colouring
+```
+
+`StripFoldRepairInvariant.no_middle_quotient` identifies an unnecessary
+restriction on this repair: its proper intermediate exterior cannot extend
+to the auxiliary folded map. A short palette argument forces two adjacent
+core vertices to the same colour. Compatibility with the quotient supplies
+the induction entrance; it is not an invariant of the displayed repair.
+Proper exterior colourings and compatible five-vertex witnesses are retained.
+
+`StripNeighbourExample` supplies two different connected planar spheres.
+The first flips exterior edge 18--28 to 17--20 in the high-port model; the
+second also flips 3--14 to 29--24. Both preserve complete source stars and
+minimum degree five, supply genuine quotient colourings, and consume the
+same repair and whole-map reconstruction laws. The raw smaller maps have
+218 darts, compared with 222 initially. These are two contextual consumers
+of a fixed patch, not a varying internal construction family.
+
+```sh
+cd lean/fourcolor-classical
+lake build MettapediaFourColor.StripNeighbourAudit
+```
+
+The [receipt](../near-linear/neighbour-release-measurements.json) records
+23 audited roots, 12,083 dependency declarations and 33,922 bytes of new Lean
+source. Only the three standard axioms occur; complete Four Colour endpoints
+and bulk repair tables are excluded. The local module checks take between
+3.2 and 21 seconds with dependencies built. Literal finite sphere and chain
+checks remain; no strategy table or whole-proof kernel saving is claimed.
+`audit_neighbour_release.py` independently replays both exact rotations,
+source stars, quotient inputs, fresh component switches and whole colourings.
+
+Uniform selection from arbitrary induction colourings, a varying internal
+parameter and independent occurrence/guard supply remain open. No coverage
+entry or original certificate dependency is removed; the counts remain 633
+and 629.

@@ -7125,5 +7125,22 @@
       "kernelComplete": "passed; seven complete replay modules, using the pinned prepared reference artifacts",
       "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
     }
+  },
+  "neighbour_controlled_strip_repair": {
+    "record": "../near-linear/neighbour-release-measurements.json",
+    "status": "Kernel checked: shared colour-list repair, whole-map reconstruction and transport of arbitrary compatible five-vertex witnesses; two actual planar consumers are supplied by genuine quotient inputs.",
+    "uniform_scheme": "One actual component releases port 2 for a singleton second switch; one common core colouring reconstructs the source.",
+    "invariant_obstruction": "A short palette argument excludes folded-source compatibility at the displayed proper intermediate boundary.",
+    "audit_roots": 23,
+    "dependency_declarations": 12083,
+    "new_lean_source_bytes": 33922,
+    "new_strategy_table_bytes": 0,
+    "actual_consumers": 2,
+    "exterior_switches_per_consumer": 2,
+    "independent_replay": "audit_neighbour_release.py; passed",
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "scope": "Explicit colour lists, actual component memberships and five-neighbour observations. This is contextual reuse of a fixed patch; uniform selection, a varying internal family and independent occurrence/guard supply remain open."
   }
 }
