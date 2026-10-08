@@ -104,6 +104,17 @@ evolutions; it does not assume or prove arbitrary-data survival to entry.
 The seven new audit reports use only the permitted standard axioms.
 Complete physical tail transfer and periodic entry remain analytic.
 
+The [convex joint receiver test](labs/README.md#convex-joint-receivers-deplete-first-but-the-complete-history-renews-the-stock)
+retains the shared phases of `u1+u3` and `u1-u3`, with their full actual
+pressure and nonnegative scalar diffusion. Its analytic original reserve
+pays a common first window at every finite family amplitude. The same
+fixed-price reserve subsequently fails on the enclosed original 3:1:1
+history: its stock increases by more than `0.9` at time `45/64` and
+viscosity `1/5000`. This refutes that payment law, while a finite original
+allowance or an evolving correction remains open. Exact coefficients and
+the inherited full-velocity enclosure are computational/analytic evidence;
+no new Lean PDE theorem is claimed.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

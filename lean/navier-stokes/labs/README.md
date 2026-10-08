@@ -64071,3 +64071,193 @@ Run `python3 -O labs/diffusive_tail_reserve.py`. The source/result archive
 records exact scalar, scaling and full-field checks with dependency hashes.
 The seven audited Lean ingredients include the native actual-entry theorem;
 the full physical tail transfer and periodic entry remain analytic.
+
+## Convex joint receivers deplete first, but the complete history renews the stock
+
+The original coupled family has a joint receiver with a strictly favorable
+first nonlinear response, without an inverse original-parent amplitude.
+Its complete pressure and diffusion give an analytic first-window payment.
+The previously enclosed original history then refutes the specified
+fixed-price extension. The additional resource for all later returns is
+still open; neither the initial depletion nor this counterexample replaces
+the original transient obligation in DTR9.
+
+### Shared receiver geometry and complete physical equations
+
+For the full actual smooth mean-zero periodic NS velocity, put `p=u1`,
+`q=u3` and use normalized spatial integrals. Define
+
+```text
+F_mix=(||p+q||4^4+||p-q||4^4)/2
+     =||p||4^4+||q||4^4+6 integral p²q²,
+P_mix=-( <(p+q)³,(partial_x+partial_z)pi>
+        +<(p-q)³,(partial_x-partial_z)pi> )/2,
+D_mix=(||grad(p+q)²||2²+||grad(p-q)²||2²)/2,
+F_mixprime=4P_mix-3nu D_mix.                           (CJR1)
+```
+
+Both receivers share the actual fluid's transport, pressure and viscosity.
+Transport cancels by full incompressibility; neither receiver is treated
+as an independent fluid. The convex quartic has a positive-semidefinite
+Hessian and `0<=F_mix<=2F`. The mixed monomial `p²q²` alone has an
+indefinite Hessian, so its diffusion cannot simply be called favorable.
+The sum and difference retain the cross-gradient terms that repair this.
+
+On each actual smooth prefix, the common backward diffusion
+`dX_s=-u(t-s,X_s)ds+sqrt(2nu)dB_s` gives
+
+```text
+(p±q)(t,x)=E[(p0±q0)(X_t)
+             -integral_0^t (partial_x±partial_z)pi(t-s,X_s) ds].
+```
+
+This identifies the same-path signed pressure histories. It supplies no
+bound on them by itself. Pressure is the actual NS pressure, not an applied
+control force or an independently chosen external input.
+
+### Exact complete family coefficients and a common original window
+
+For `u0=(A cos y+B cos z,0,C cos x)`, the complete Euler coefficients are
+
+```text
+F_mix(0)=3[A⁴+B⁴+C⁴+4A²B²+4A²C²+4B²C²]/8,
+[F_mix]_1=[F_mix]_3=0,
+[F_mix]_2=-A²B²C²/2,
+[F_mix]_4=A²B²C²(490A²-74B²-59C²)/4320.              (CJR2)
+```
+
+Every NS Fourier output and the canonical pressure are retained. Independent
+coefficient and derivative recurrences agree at four parent ratios. The
+positive fourth coefficient for 3:1:1 already warns against extrapolating
+the favorable second coefficient throughout the history.
+
+Keep PJR2's full evolving components and a domain-fixed admissible price
+`a=S4^4`. With a fixed original `beta>0`, set
+
+```text
+R_joint=2a Z_h²+2F_q+beta F_mix >= F,
+J_joint=(1+R_joint)^(2/5)-W+(2/5)R_joint >= 0,
+theta=(1+R_joint)^(-3/5),
+R_jointprime=8a Z_h G_h+8P_q+4beta P_mix
+             -8nu a Z_h L_h-6nu D_q-3beta nu D_mix,
+J_jointprime+a_dir^u
+ =(2/5)[(1+theta)R_jointprime+nu*w*D].                 (CJR3)
+```
+
+This keeps changing geometry, full pressure and every generated parent.
+The original gap is strictly positive for nonzero data:
+
+```text
+4F0-D0=A⁴+B⁴+C⁴+4A²B²+2A²C²+2B²C²,
+R_jointprime(0)=-4nu R_joint(0),
+[R_joint]_2=-beta A²B²C²/2.                           (CJR4)
+```
+
+Here is the actual local transfer, not a finite-jet claim. Fix the shape,
+`a` and `beta`; write `u0=lambda v0`, `rho=lambda+nu`, `sigma=rho t`,
+`eta=lambda/rho`, `epsilon=nu/rho`. The full scaled NS equation is
+`U_sigma=epsilon Delta U+eta N(U)`, with `eta+epsilon=1`. Uniform local
+high-Sobolev solution estimates hold for this compact coefficient interval,
+including the Euler endpoint. Comparing to the Euler history at the same
+`eta`, its difference is `O(epsilon sigma)` in the required higher norms.
+For example, a common local H20 bound by twice an original norm controls
+the H16 difference. All constants here are finite functions of that
+original norm, `a`, `beta` and the domain, with no unknown future cap.
+The full quartic/gradient functionals and pressure source are locally
+Lipschitz there. Consequently, for a shape-dependent finite `C0`,
+
+```text
+R_joint_sigma+epsilon D
+ <=-epsilon m0-kappa eta²sigma
+       +C0 epsilon sigma+C0 eta³sigma²,
+m0=4R_joint(v0)-D(v0)>0, kappa=beta A²B²C²>0.
+```
+
+Choose an original `delta>0` within the common local interval and below
+`m0/(2C0)` and `kappa/(2C0)`. Then `R_joint_sigma+epsilon D<=0` throughout
+`0<=sigma<=delta`, uniformly at every finite amplitude and positive
+viscosity. Undo scaling gives a complete actual first-window payment on
+`0<=t<=delta/(lambda+nu)`. Since `R_jointprime<=-nu D` and `0<w<=1`,
+CJR3 yields `J_jointprime+a_dir^u<=0`. Every compatible subsegment consumes
+the same remaining stock. It receives no new original allowance at a seam.
+The local transfer and stochastic identification are analytic, not Lean.
+
+The zero-parent cases have physical global calibrations. When `A=0` or
+`C=0`, the datum is an Euler equilibrium with Laplacian eigenvalue one,
+so `u=e^(-nu t)u0` is the exact unforced NS history. When `B=0`, the actual
+horizontal shear and transported vertical component are z-independent;
+both receivers have zero pressure source and
+`R_jointprime+nu D<=-4nu D_q-3beta nu D_mix<=0`. These cases do not supply
+the complete history of the three nonzero interacting parents.
+
+The isometry `x -> (-x,y+pi,z+pi)` sends `p -> -p`, `q -> q`, while
+preserving the original vector field. The full NS operators commute with
+it, and uniqueness preserves it on every smooth same-datum prefix. Thus
+the odd mixed fourth moments vanish and the two receiver fourth moments
+remain equal throughout the actual family history. This is an exact shared
+phase constraint, not a claim that the evolving pressure work is negative.
+(CJR5)
+
+### A complete actual later-history test
+
+Reuse the full 45-slab velocity enclosure for original data
+`(3cos y+cos z,0,cos x)`, viscosity `1/5000` and `T=45/64`. The consumer
+checks every raw curve hash, inherited seam and clock, then replays the
+whole-velocity error recursion at the exact physical viscosity. No new
+Galerkin trajectory or projected-field truncation is substituted.
+
+At the endpoint, the reference gives approximately
+
+```text
+Z_h=5.06096556, F_q=0.36334840, F_mix=58.71153777,
+original values: Z_h=5, F_q=3/8, F_mix=477/8.
+```
+
+Full reconstruction and Fourier-product arithmetic are enclosed. For
+actual-minus-reference H1 error `y`, mean-zero Sobolev gives a receiver
+L4 error at most `34y`, and a q-component error at most `17y`. Verified
+reference L4 caps are 4 and 1 respectively. The exact polynomial estimate
+`4b³d+6b²d²+4bd³+d⁴` prices each fourth-moment difference. The horizontal
+gradient norm is separately enclosed, including all hidden error modes.
+Inherited endpoint errors are less than `3.861e-10` in L2 and `2.438e-8`
+in H1. They give, with `beta=1`,
+
+```text
+R_joint(T)-R_joint(0)>9/10, for every a>=3/2.           (CJR6)
+```
+
+Every admissible Sobolev price satisfies `a>=3/2`, already by a single
+cosine. The exact history identity therefore gives
+
+```text
+integral_0^T (J_jointprime+a_dir^u)
+ =(1+R_joint(T))^(2/5)-(1+R_joint(0))^(2/5)
+    +(2/5)(R_joint(T)-R_joint(0))+(2nu/5)integral_0^T wD
+ >9/25.
+```
+
+The original fixed-price reserve's payment fails on the actual unforced
+history after it initially pays. The horizontal gradient-square growth
+outweighs depletion of both receiver quartics. This refutes the stated
+payment law, not every original price, a finite signed allowance, or
+unforced regularity. Increasing `beta`, adding a paid evolving correction,
+and the full transient history remain separate obligations.
+Precisely, the segment bound `integral a_dir^u<=J_joint(0)-J_joint(T)`
+fails. This comparison does not establish `integral a_dir^u>J_joint(0)`;
+the weaker standalone initial allowance is not refuted by this test.
+
+The same endpoint also covers the natural joint-price range
+`0<beta<=a`: for every `a>=3/2`, its actual stock increases by more than
+`11/25`, and the integrated payment defect exceeds `22/125`. This includes
+`beta=a`. The receiver decrease is retained, not bounded away by absolute
+work. Prices larger than this range remain possible; no universal failure
+over all original-data choices is inferred.
+
+Run `python3 -O labs/convex_joint_receiver.py` for exact scalar, symmetry
+and five full-field checks. To replay the actual-history endpoint, add
+`--directory SLAB_ARCHIVE --out RESULT.json`; the default velocity receipt
+is `finer_pressure_prefix_results.json`. The committed result archives the
+accepted endpoint receipt, original-data coefficients and dependency hashes.
+The raw archive is supplied separately as in FSC6. Omitting `--out` leaves
+archived evidence unchanged. This is analytic/computational evidence under
+the inherited arithmetic model, not a newly Lean-certified PDE result.

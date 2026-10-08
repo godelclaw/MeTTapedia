@@ -181,6 +181,17 @@ and conditional entry for literal whole-space NS evolutions. Survival and
 signed payment before the original horizon remain the decisive open
 obligation; a bounded observed prefix does not discharge it.
 
+A convex shared-phase quartic retains both sum/difference receiver
+equations with full pressure and favorable scalar diffusion. Its analytic
+original reserve pays a common first window at every finite coupled-family
+amplitude. The inherited original 3:1:1 velocity enclosure then refutes the
+specified payment: later horizontal gradients renew the stock despite
+depletion of the receiver quartics. The failure covers `0<beta<=a`,
+including equal horizontal and receiver prices; larger original prices or
+an additional paid correction remain possible. The complete transient
+history payment is still open. The physical local transfer and later PDE
+enclosure are analytic/computational, not new Lean-certified PDE results.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical
