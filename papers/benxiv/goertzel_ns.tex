@@ -123,6 +123,12 @@ An original analytic remainder supplies a complete carried reserve for
 the stated small coupled flows. Actual coupled pressure returns preserve
 the need for signed history; all higher returns at large amplitudes remain
 the open family estimate.
+A complete stochastic triangular reference also gives an untruncated
+original price for all relative strain and mixed pressure at arbitrary
+independent amplitudes. Its full deviation retains nonlinear self-pressure;
+an actual reached return exceeds even all quartic diffusion on a short
+positive-viscosity prefix. Finite original payment of that remaining
+self-history is open, with a precise common-prefix continuation consumer.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -4353,6 +4359,207 @@ higher return at arbitrary amplitudes; finite coefficient prices do not
 establish convergence of their full series, changing-scale control or
 whole-space transfer.
 
+\subsection{Complete reference-pressure payment and reached self renewal}
+\label{sec:current-reference-pressure}
+
+For the original family $u_0=(A\cos y+B\cos z,0,C\cos x)$, work on the
+mean-zero period-$2\pi$ torus with normalized spatial mean. Set only the
+original $B$ to zero and retain its \emph{complete} global triangular NS
+reference:
+\[
+ U=(Ae^{-\nu t}\cos y,0,\theta(t,x,y)),\quad p_U=0,\qquad
+ \theta_t+Ae^{-\nu t}\cos y\,\theta_x=\nu\Delta\theta,
+ \quad\theta(0)=C\cos x.
+\]
+On every actual coupled smooth prefix let $w=u-U$ exactly. The reference
+is not the moving projection of the fluid onto its original parents.
+Every parent change, generated mode and shared phase remains in $w$,
+including its complete nonlinear source.
+
+\paragraph{Stochastic viscosity prices the entire reference action.}
+The backward Brownian representation is
+\[
+ \theta=Ce^{-\nu t}\operatorname{Re}\left[e^{ix}
+  \mathbb E\exp\left(-i\int_0^tAe^{-\nu(t-s)}\cos Y_s\,ds\right)\right],
+ \qquad Y_s=y+\sqrt{2\nu}\,W_s.
+\]
+Independent diffusion in $x$ gives $e^{-\nu t}$. Differentiating in $y$
+costs at most $|A|(1-e^{-\nu t})/\nu$. Thus
+\begin{align*}
+ \|U\|_\infty&\leq(|A|+|C|)e^{-\nu t},\\
+ \|\nabla U\|_{\mathrm{op},\infty}&\leq g(t)
+   =e^{-\nu t}\left[|A|+|C|+
+                  \frac{|AC|}{\nu}(1-e^{-\nu t})\right],\\
+ G(t)=\int_0^t g&=\frac{(|A|+|C|)(1-e^{-\nu t})}{\nu}
+                 +\frac{|AC|(1-e^{-\nu t})^2}{2\nu^2},\\
+ G_0=G(\infty)&=\frac{|A|+|C|}{\nu}+\frac{|AC|}{2\nu^2}<\infty.
+\end{align*}
+No future norm of the unknown coupled fluid enters this price.
+
+\paragraph{Full pressure compatibility and relative energy.}
+Let $Q=I-\Pi$, with $\Pi$ the Leray projection, and
+$\pi_m=p(u)-p(U)-p(w)$. The divergence of the incompressible Lie bracket
+$(U\cdot\nabla)w-(w\cdot\nabla)U$ is zero. Reusing GPD5 therefore gives
+\begin{equation}\label{eq:current-reference-mixed-pressure}
+ \nabla\pi_m=-2Q[(w\cdot\nabla)U],\qquad
+ \|\nabla\pi_m\|_2\leq2g\sqrt{E_w},\qquad E_w=\langle|w|^2\rangle.
+\end{equation}
+Both mixed pressure legs remain in the factor two. The exact difference
+equation is
+\[
+ w_t+(U+w)\cdot\nabla w+(w\cdot\nabla)U+
+                         \nabla[p(w)+\pi_m]=\nu\Delta w.
+\]
+A proposed independently forced relative history reconstructs unforced
+$U+w$ precisely when its solenoidal force is
+$-\Pi[(U\cdot\nabla)w+(w\cdot\nabla)U]$. An independent solenoidal
+defect cannot be absorbed into pressure. This does not exclude every
+internally realized forced construction; its literal force and domain
+must satisfy this equation. The present periodic reference is not
+finite-energy whole-space data.
+
+The full relative energy law and mean-zero Poincar\'e inequality imply
+\[
+ E_w'+2\nu\|\nabla w\|_2^2=-2\langle w,(w\cdot\nabla)U\rangle,
+ \quad E_w(t)\leq\bar E e^{-2\nu t},\quad
+ \bar E=\min\left\{\frac{B^2}{2}e^{2G_0},\,2A^2+B^2+2C^2\right\}.
+\]
+The second cap uses both full unforced energy laws and
+$\|u-U\|_2^2\leq2(\|u\|_2^2+\|U\|_2^2)$.
+These bounds hold before every coupled smooth endpoint without smallness.
+
+Keep the complete relative quartic and regular direction diffusion:
+\[
+ F=\langle|w|^4\rangle,\quad D=\|\nabla|w|^2\|_2^2,\quad
+ D_{\rm dir}=\langle|w|^2|\nabla w|^2\rangle-D/4\geq0.
+\]
+With $P_s=-\langle|w|^2w,\nabla p(w)\rangle$,
+$P_m=-\langle|w|^2w,\nabla\pi_m\rangle$ and
+$S_4=\langle|w|^2w,(w\cdot\nabla)U\rangle$, actual NS gives
+\begin{equation}\label{eq:current-reference-quartic}
+                    F'+\nu(3D+4D_{\rm dir})=4P_s+4P_m-4S_4.
+\end{equation}
+
+\begin{proposition}[Complete original reference-pressure price; analytic]
+\label{prop:current-reference-price}
+Fix a periodic Sobolev constant $S_6$ satisfying
+$\|f-\langle f\rangle\|_6\leq S_6\|\nabla f\|_2$.
+For every independent finite $A,B,C$ and $\nu>0$, put
+\begin{align*}
+ g_0&=|A|+|C|+|AC|/\nu,\quad
+ W=(1+F)^{2/5},\quad\rho=e^{-8G(t)/5}\geq\rho_*=e^{-8G_0/5}>0,\\
+ K_1&=\frac54S_6^{6/5}\nu^{-8/5}g_0^{8/5}\bar E^{4/5},\qquad
+ K_2=\frac{32}{35\nu}g_0\bar E^{5/4},\\
+ V_p(t)&=K_1e^{-16\nu t/5}+K_2e^{-7\nu t/2},\\
+ a_s&=(1+F)^{-3/5}
+            \left(\frac85P_s-\frac45\nu D-\frac85\nu D_{\rm dir}\right).
+\end{align*}
+Then, before every same-datum smooth endpoint,
+\begin{equation}\label{eq:current-reference-price}
+                            (\rho W+V_p)'\leq\rho a_s.
+\end{equation}
+All reference strain and mixed-pressure work is priced from original
+quantities. The full intrinsic self-pressure history remains.
+\end{proposition}
+
+\begin{proof}
+For $f=|w|^2$, interpolation and Sobolev give
+$\|w\|_6^3\leq F^{3/8}(S_6\sqrt D+E_w)^{3/4}$. Equation
+\eqref{eq:current-reference-mixed-pressure} and Young's inequality yield
+\[
+ 4|P_m|\leq\nu D+
+ 10S_6^{6/5}\nu^{-3/5}g^{8/5}E_w^{4/5}F^{3/5}
+                          +8gE_w^{5/4}F^{3/8}.
+\]
+The sharp coefficient $5\cdot3^{3/5}<10$ follows from $27<32$;
+the checker retains the nonnegative normalized Young gap. Also
+$|S_4|\leq gF$. Differentiate the FGH3 observer, use
+$(1+F)^{-3/5}F^{3/5}\leq1$ and
+$(1+F)^{-3/5}F^{3/8}\leq1$, and bound $g\leq g_0e^{-\nu t}$ and
+$E_w\leq\bar E e^{-2\nu t}$. The two mixed sources are paid by $-V_p'$.
+Since $0<\rho\leq1$ and $\rho'+(8/5)g\rho=0$, discounting pays reference
+strain and proves \eqref{eq:current-reference-price}. No amplitude
+truncation or smallness assumption occurs.
+\end{proof}
+
+\paragraph{The continuation obligation has exact prefix quantifiers.}
+For each original datum, viscosity and finite horizon $H$, it suffices to
+prove one finite $K_s(A,B,C,\nu,H)$ with
+$\int_0^t\rho a_s\leq K_s$ before \emph{every} same-datum smooth prefix
+whose endpoint is at most $H$. Then
+$W\leq[W(0)+V_p(0)+\max(K_s,0)]/\rho_*$, where
+$W(0)=(1+3B^4/8)^{2/5}$, and
+$\langle|u|^4\rangle\leq8[(|A|+|C|)^4+F]$.
+The full NS estimate $Z'\leq C\nu^{-7}\|u\|_4^8Z$ gives an original
+order-one cap on each finite horizon. This matches the common-prefix
+premise of \path{FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at}:
+its constant precedes every prefix, time and finite Fourier sum.
+The physical L4 transfer is analytic, not a new Lean PDE theorem.
+Compatible segments carry the same complete reference, deviation,
+original clock and spent resources. This companion criterion is not
+identified with the HPA6 hidden-pressure remainder and does not pay it.
+
+\paragraph{A reached return identifies the unpaid self-history.}
+Full NS time derivatives after reference subtraction give
+\begin{equation}\label{eq:current-reference-self-return}
+              P_s(w(t))=\frac7{85536}A^2B^6C^2t^5+O(t^6).
+\end{equation}
+Earlier coefficients vanish; the first is independent of viscosity.
+This entire parameter law follows from degree and translations:
+$w=0$ at $B=0$, so its quintic pressure work is divisible by $B^5$;
+half-period translations make it even in every original parent.
+At $A=0$ or $C=0$ the actual difference is a heat shear, with zero
+self-pressure work. The coefficient of $t^n$ has weighted degree $5+n$,
+assigning viscosity weight one. Thus $n<5$ vanishes and the fifth permits
+only $A^2B^6C^2$. Independent full-pressure and projected-advection
+recurrences determine $7/85536$. Formal viscosity, unused signed rational
+parents and degenerate branches check the law.
+
+\begin{proposition}[Actual self renewal exceeds all quartic loss; analytic]
+\label{prop:current-reference-self-burst}
+For every fixed $\nu>0$, sufficiently large finite original
+$A=B=C=\lambda$ yield an actual unforced coupled prefix with
+\begin{equation}\label{eq:current-reference-self-burst}
+ \int_0^t\rho(1+F)^{-3/5}
+          \left(\frac85P_s-\frac65\nu D-\frac85\nu D_{\rm dir}\right)>0.
+\end{equation}
+This grants all quartic diffusion and still refutes a zero intrinsic
+allowance in \eqref{eq:current-reference-price}.
+\end{proposition}
+
+\begin{proof}
+Set $\mu=\nu/\lambda$, $\tau=\lambda t$ and rescale to unit original
+parents. Standard high-Sobolev local NS/Euler estimates give one interval
+and uniform six-time-derivative bounds for $0\leq\mu\leq1$.
+Consequently $P_s=(7/85536)\tau^5+O(\tau^6)$ uniformly,
+$F=3/8+O(\tau)$, $D=1/2+O(\tau)$ and $D_{\rm dir}=O(\tau)$.
+The complete short-clock reference has $g_\mu\leq2+\tau$, giving
+$\rho=1+O(\tau)$ without a $\mu^{-1}$ bound.
+At $\tau=8\mu^{1/5}$ the physical left side of
+\eqref{eq:current-reference-self-burst} is
+\[
+ \lambda^{8/5}(3/8)^{-3/5}\mu^{6/5}
+       \left[\frac{7384}{8019}+O(\mu^{1/5})+O(\lambda^{-4})\right].
+\]
+The exact leading bracket is
+$\frac4{15}\frac7{85536}8^6-\frac35\,8=7384/8019>0$.
+For sufficiently large finite $\lambda$ the complete remainder is below
+this margin and $t=8\nu^{1/5}\lambda^{-6/5}$ is inside the common local
+interval. The physical flow has positive viscosity; every generated mode,
+pressure response and changing parent is retained by the local PDE bound.
+\end{proof}
+
+The fully diffusion-paid integrand is no greater than $\rho a_s$.
+This refutes its zero cumulative allowance, not finite original $K_s$.
+It does not prove growth of $\rho W+V_p$ itself, since the reference
+price may overpay interactions. It constructs no indefinite renewal
+and does not refute regularity. RPP1--RPP8 and
+\path{reference_pressure_payment.py} retain the equations and exact gaps.
+Stochastic identification and uniform local transfer are analytic, not
+newly Lean-certified. Complete self-history payment at arbitrary
+independent amplitudes, general data, changing scales and whole-space
+transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -4503,6 +4710,16 @@ Whole viscous-age hidden-pressure repair
    analytic actual small coupled-history reserve and pressure returns
  & All higher nonlinear returns at arbitrary amplitudes, changing scales
    and whole-space transfer; not a new Lean PDE theorem \\
+Complete triangular-reference pressure payment
+ & Exact full pressure compatibility and quartic balances; analytic
+   stochastic action and untruncated original mixed-pressure price
+ & Intrinsic self-pressure history before every same-datum prefix;
+   complete all-amplitude coupled-family payment remains open \\
+Reached self renewal after reference subtraction
+ & Exact fifth parameter law and formal viscosity; analytic uniform
+   local positive-viscosity transfer against all quartic loss
+ & Zero intrinsic allowance fails; finite original payment and
+   indefinite renewal are separate obligations \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -4625,6 +4842,14 @@ The current source entry points are:
        nonnegative comparison cascades and original analytic margins.
        The complete actual small-data reserve is analytic; the
        arbitrary-amplitude higher history remains open.
+ \item \path{reference_pressure_payment.py} and its result archive:
+       RPP1--RPP8 retain the full reference and nonlinear deviation,
+       both mixed pressure legs, physical force compatibility and
+       the complete quartic/direction balance. Independent full
+       derivatives and formal viscosity check the reached fifth
+       self-pressure law. The untruncated original reference price
+       and uniform local actual-flow transfer are analytic;
+       intrinsic history payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

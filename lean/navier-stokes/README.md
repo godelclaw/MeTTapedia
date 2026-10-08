@@ -193,6 +193,21 @@ physical transfers with exact checks, not new Lean PDE certificates.
 At large amplitudes the untruncated higher returns remain unpaid; finite
 coefficient prices do not establish their convergence or family closure.
 
+The [complete reference-pressure payment and reached self renewal](labs/README.md#complete-triangular-reference-pressure-payment-and-reached-self-renewal)
+uses an independently known stochastic triangular NS reference and retains
+the full nonlinear deviation from it. At every independent finite parent
+amplitude, one original price pays all reference strain and mixed pressure;
+the unknown deviation's own signed pressure history stays explicit.
+On an actual original coupled history, its first self-pressure return is
+positive. An analytic uniform local transfer at fixed positive viscosity
+gives positive accumulated intrinsic work even against all quartic
+diffusion. This refutes a zero intrinsic allowance, not finite original
+payment or regularity. A common original bound on that self-history would
+control the actual full quartic and the established continuation premise.
+These physical results are analytic with exact checks, not new Lean PDE
+theorems or complete family closure. Compatible segments retain the same
+reference clock, complete deviation and spent resources.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

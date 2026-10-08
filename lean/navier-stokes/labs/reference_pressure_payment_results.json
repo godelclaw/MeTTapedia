@@ -1,0 +1,327 @@
+{
+  "physical": [
+    {
+      "nu": "1/5000",
+      "full_energy": "11/2",
+      "relative_energy": "1/2",
+      "relative_F": "3/8",
+      "relative_D": "1/2",
+      "relative_G": "0",
+      "self_pressure_work": "0",
+      "mixed_pressure_work": "0",
+      "reference_strain_work": "0",
+      "mixed_pressure_modes": 4,
+      "mixed_gradient_squared": "1/2",
+      "complete_velocity_tangent_modes": 10
+    },
+    {
+      "nu": "2/7",
+      "full_energy": "24649181/2134440",
+      "relative_energy": "907234/88935",
+      "relative_F": "1610090545894/7909434225",
+      "relative_D": "4655474052464/7909434225",
+      "relative_G": "10702352/266805",
+      "self_pressure_work": "0",
+      "mixed_pressure_work": "0",
+      "reference_strain_work": "0",
+      "mixed_pressure_modes": 18,
+      "mixed_gradient_squared": "66576302/8804565",
+      "complete_velocity_tangent_modes": 50
+    },
+    {
+      "nu": "1/5",
+      "full_energy": "9903869/762300",
+      "relative_energy": "8058287/711480",
+      "relative_F": "244953037731587/1012407580800",
+      "relative_D": "160871436067393/253101895200",
+      "relative_G": "70783217/1067220",
+      "self_pressure_work": "11/10",
+      "mixed_pressure_work": "33717863/4527600",
+      "reference_strain_work": "457006108759/13148150400",
+      "mixed_pressure_modes": 42,
+      "mixed_gradient_squared": "14459917691/1540798875",
+      "complete_velocity_tangent_modes": 76
+    },
+    {
+      "nu": "3/7",
+      "full_energy": "17395603/1524600",
+      "relative_energy": "907234/88935",
+      "relative_F": "1610090545894/7909434225",
+      "relative_D": "4655474052464/7909434225",
+      "relative_G": "10702352/266805",
+      "self_pressure_work": "0",
+      "mixed_pressure_work": "0",
+      "reference_strain_work": "0",
+      "mixed_pressure_modes": 34,
+      "mixed_gradient_squared": "14155950566/1540798875",
+      "complete_velocity_tangent_modes": 66
+    }
+  ],
+  "scalar_payment": {
+    "reference_gradient": "g=e^-nu t[|A|+|C|+(|AC|/nu)(1-e^-nu t)]",
+    "original_action": "G0=(|A|+|C|)/nu+|AC|/(2nu\u00b2)",
+    "relative_energy_cap": "Ebar=min((B\u00b2/2)exp(2G0),2A\u00b2+B\u00b2+2C\u00b2); Ew(t)<=Ebar exp(-2nu t)",
+    "discount": "rho=exp[-(8/5) integral_0^t g], rho>=exp[-8G0/5]>0",
+    "original_parent_price": "V0=(5/4)S6^(6/5)nu^(-8/5)g0^(8/5)Ebar^(4/5)+(32/(35nu))g0 Ebar^(5/4), g0=|A|+|C|+|AC|/nu",
+    "exact_observer": "W=(1+||w||4^4)^(2/5)",
+    "paid_comparison": "(rho W+V_parent)prime<=rho (1+F)^(-3/5)[8P_self/5-4nu D/5-8nu Gdir/5]",
+    "scope": "Analytic original reference payment at all finite A,B,C,nu>0; the full self-pressure history remains open"
+  },
+  "reached_self_return": {
+    "c5": "7/85536",
+    "full_parameter_law": "P_self=(7/85536)A\u00b2B^6C\u00b2 t^5+O(t^6)",
+    "formal_viscosity_coefficients": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "7/85536"
+    ],
+    "fixtures": [
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "0",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "7/85536"
+        ],
+        "full_deviation_modes": [
+          2,
+          0,
+          8,
+          36,
+          84,
+          152
+        ],
+        "full_pressure_modes": [
+          4,
+          8,
+          32,
+          68,
+          146
+        ]
+      },
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "2/7",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "7/85536"
+        ],
+        "full_deviation_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ],
+        "full_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "-1"
+        ],
+        "nu": "1/5",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "21/88"
+        ],
+        "full_deviation_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ],
+        "full_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ]
+      },
+      {
+        "amplitudes": [
+          "-1/4",
+          "3/5",
+          "2"
+        ],
+        "nu": "3/7",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "21/22000000"
+        ],
+        "full_deviation_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ],
+        "full_pressure_modes": [
+          4,
+          12,
+          40,
+          100,
+          214
+        ]
+      },
+      {
+        "amplitudes": [
+          "0",
+          "2",
+          "3"
+        ],
+        "nu": "2/7",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_deviation_modes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "full_pressure_modes": [
+          4,
+          4,
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "0",
+          "3"
+        ],
+        "nu": "2/7",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_deviation_modes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "0"
+        ],
+        "nu": "2/7",
+        "self_pressure_coefficients": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_deviation_modes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "original_quartic": "3/8",
+    "original_radial_diffusion": "1/2",
+    "original_direction_diffusion": "0",
+    "scaled_clock": "tau=8mu^(1/5), mu=nu/lambda",
+    "full_loss_cumulative_gap": "7384/8019",
+    "retained_loss_cumulative_gap": "101072/40095",
+    "scope": "Exact coefficients and gaps support an analytic uniform local PDE transfer at positive viscosity; no indefinitely renewed cascade or zero full-parent-stock claim"
+  },
+  "scope": "Exact complete Fourier and scalar checks; reference stochastic/PDE payment and actual reached return are analytic, not new Lean PDE theorems or complete family closure",
+  "source_sha256": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+  "dependencies_sha256": {
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

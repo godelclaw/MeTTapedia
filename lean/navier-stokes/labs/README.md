@@ -65218,3 +65218,233 @@ needs a bound for **all higher nonlinear returns** through the original
 transient; changing scales, general geometry and R³ remain subsequent
 obligations. Finite coefficient prices do not prove convergence of an
 arbitrary-amplitude series.
+
+## Complete triangular-reference pressure payment and reached self renewal
+
+`reference_pressure_payment.py` uses the existing projected-advection,
+complete pressure and time-derivative operators. It extends the
+incompressible Lie-bracket pressure payment in GPD5 and the differentiable
+quartic observer in FGH3 to an independently known **complete** stochastic
+reference. This pays all reference strain and mixed pressure at arbitrary
+original amplitudes. The remaining intrinsic pressure history is retained;
+it is not closed by this result.
+
+Use normalized spatial means on the period-`2pi`, mean-zero torus. The
+original coupled datum is
+
+```text
+u0=(A cos y+B cos z,0,C cos x), A,B,C real, nu>0.
+```
+
+### The reference evolves; the deviation retains every generated parent
+
+Let `U` be the actual global triangular NS solution obtained by setting
+only the original `B` to zero:
+
+```text
+U=(A exp(-nu t) cos y,0,theta(t,x,y)), p_U=0,
+theta_t+A exp(-nu t) cos y theta_x=nu Delta theta,
+theta(0)=C cos x,
+w=u-U EXACTLY, w0=(B cos z,0,0).                          (RPP1)
+```
+
+`U` is a comparison solution, not the evolving orthogonal projection of
+the actual fluid onto its original parents. All changes of those parents,
+shared phases and generated modes are in `w`. Its nonlinear self-source
+is retained. The standard backward Brownian representation is
+
+```text
+theta=C exp(-nu t) Re[exp(ix) E exp(-i I_t)],
+I_t=integral_0^t A exp[-nu(t-s)] cos(Y_s) ds,
+Y_s=y+sqrt(2nu) W_s.
+```
+
+The independent `x` Brownian motion gives `exp(-nu t)`. Differentiating
+the bounded path integral with respect to `y` gives, at every amplitude,
+
+```text
+||U||infty<=(|A|+|C|) exp(-nu t),
+||grad U||op,infty<=g(t),
+g=exp(-nu t)[|A|+|C|+(|AC|/nu)(1-exp(-nu t))],
+G(t)=integral_0^t g
+ =(|A|+|C|)(1-exp(-nu t))/nu
+                  +|AC|(1-exp(-nu t))²/(2nu²),
+G0=G(infty)=(|A|+|C|)/nu+|AC|/(2nu²)<infty.              (RPP2)
+```
+
+This prices the reference's complete changing geometry, including all
+Fourier outputs of `theta`, from its original data. It does not prescribe
+the unknown coupled solution's future strain.
+
+### Full pressure compatibility and an original energy cap
+
+For `Q=Id-Pi`, with `Pi` the Leray projection, incompressibility gives
+
+```text
+pi_m=p(u)-p(U)-p(w),
+grad pi_m=-2 Q[(w.grad)U],
+||grad pi_m||2<=2g sqrt(Ew), Ew=mean|w|².                 (RPP3)
+```
+
+The divergence of `(U.grad)w-(w.grad)U` is zero. Thus both mixed
+pressure legs are retained in the factor two; no derivative of the
+unknown `w` is substituted into this bound. The full difference equation
+and relative energy are
+
+```text
+w_t+(U+w).grad w+(w.grad)U+grad[p(w)+pi_m]=nu Delta w,
+Ewprime+2nu ||grad w||2²=-2 mean[w.(w.grad)U],
+Ew(t)<=Ebar exp(-2nu t),
+Ebar=min((B²/2)exp(2G0),2A²+B²+2C²).                    (RPP4)
+```
+
+The first cap uses RPP2 and the mean-zero Poincare inequality. The second
+uses the full unforced energy laws of `u` and `U` before their common
+smooth endpoint. Neither assumes smallness or later regularity. When
+`B=0`, the relative field and its price vanish by uniqueness.
+
+For a proposed forced relative history, the exact physical compatibility
+condition is also explicit:
+
+```text
+w_t-nu Delta w+Pi[(w.grad)w]
+       =-Pi[(U.grad)w+(w.grad)U].                         (RPP5)
+```
+
+Adding this `w` to the stated reference is unforced precisely when this
+solenoidal equation holds. An independent solenoidal force cannot be
+absorbed into pressure. This does not exclude every possible internally
+realized forced construction: its literal force must satisfy the coupling
+equation, with the proper domain and evolving reference. The present
+periodic reference is not finite-energy whole-space data.
+
+### All mixed-pressure work has one finite original price
+
+Retain the complete relative quartic and regular direction diffusion:
+
+```text
+F=mean|w|4, D=||grad |w|²||2²,
+Gdir=mean[|w|²|grad w|²]-D/4>=0,
+Ps=-mean[|w|² w.grad p(w)],
+Pm=-mean[|w|² w.grad pi_m], S4=mean[|w|² w.(w.grad)U],
+Fprime+nu(3D+4Gdir)=4Ps+4Pm-4S4.                        (RPP6)
+```
+
+Fix a periodic mean-zero Sobolev constant `S6` satisfying
+`||f-mean f||6<=S6||grad f||2`. Apply it to `f=|w|²` and interpolate:
+
+```text
+||w||6³<=F^(3/8)(S6 sqrt(D)+Ew)^(3/4),
+4|Pm|<=nu D
+ +10 S6^(6/5)nu^(-3/5)g^(8/5)Ew^(4/5)F^(3/5)
+ +8g Ew^(5/4)F^(3/8), |S4|<=gF.
+```
+
+Young's sharp coefficient `5*3^(3/5)` is below `10` because `27<32`.
+The checker verifies its nonnegative normalized polynomial gap. No
+pressure leg or direction diffusion is deleted from the physical balance.
+
+Use the existing observer `W=(1+F)^(2/5)` and the same original clock
+`rho=exp[-8G(t)/5]>=rho_*=exp[-8G0/5]>0`. Set
+
+```text
+g0=|A|+|C|+|AC|/nu,
+K1=(5/4)S6^(6/5)nu^(-8/5)g0^(8/5)Ebar^(4/5),
+K2=32g0 Ebar^(5/4)/(35nu),
+V_parent(t)=K1 exp(-16nu t/5)+K2 exp(-7nu t/2),
+a_self=(1+F)^(-3/5)[8Ps/5-4nu D/5-8nu Gdir/5],
+(rho W+V_parent)prime<=rho a_self.                      (RPP7)
+```
+
+Indeed `g<=g0 exp(-nu t)` and RPP4 bound every mixed source after
+the observer weight by `-V_parentprime`; `rho<=1`. Discounting pays the
+reference strain. Both `V_parent(0)` and `rho_*` are finite original
+quantities for **every independent finite** `A,B,C` and `nu>0`. This is
+an untruncated reference/cross-pressure payment, not a small-amplitude
+expansion. It is a companion sufficient criterion; it is not identified
+with the HPA6 hidden-pressure remainder.
+
+The remaining theorem must supply one original `K_s(A,B,C,nu,H)` such that
+`integral_0^t rho a_self<=K_s` before **every** same-datum smooth prefix
+with endpoint at most `H`. Then
+
+```text
+W(t)<=[W(0)+V_parent(0)+max(K_s,0)]/rho_*,
+W(0)=(1+3B^4/8)^(2/5),
+mean|u|4<=8[mean|U|4+F]<=8[(|A|+|C|)^4+F].
+```
+
+The standard full NS enstrophy estimate
+`Zprime<=C nu^(-7)||u||4^8 Z` gives an original order-one cap on every
+finite horizon. This matches the literal common-prefix premise in
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at`; its
+`K` precedes all solution prefixes, times and finite Fourier sums.
+The physical pressure payment, L4 transfer and stochastic identification
+remain analytic, not new Lean PDE declarations. Compatible segments
+carry the same complete `U`, `w`, original clock and remaining price;
+there is no restart or fresh seam allowance.
+
+### The remaining self-pressure is positive on an actual coupled history
+
+Full physical NS derivatives after reference subtraction give
+
+```text
+Ps(w(t))=(7/85536)A² B^6 C² t^5+O(t^6).                 (RPP8)
+```
+
+All preceding coefficients vanish, and this entire first law is
+independent of viscosity. The full parameter law follows from polynomial
+degree and translations, not a finite sample claim: `w` vanishes at
+`B=0`, so its quintic pressure work is divisible by `B^5`. Half-period
+translations make the scalar observation even in each parent. At `A=0`
+or `C=0`, the actual difference is an exact heat shear, so its pressure
+work is zero. A coefficient of order `n` has weighted degree `5+n`,
+assigning viscosity weight one. Hence orders below five vanish, and
+the fifth has only `A²B^6C²`. Independent full tensor-pressure and
+projected-advection recurrences determine `7/85536`. Formal viscosity,
+unused signed rational parents and all three degenerate branches check it.
+
+This also defeats a zero intrinsic allowance **even when all quartic
+diffusion is granted**. Fix `nu>0`, take original `A=B=C=lambda`, and set
+`mu=nu/lambda`, `tau=lambda t`. The actual unit-amplitude NS solutions
+at viscosities `0<=mu<=1` have a common local high-Sobolev interval and
+uniform time-derivative bounds. Thus RPP8 has a uniform `O(tau^6)`
+remainder; `F=3/8+O(tau)`, `D=1/2+O(tau)`, `Gdir=O(tau)` there.
+The complete short-clock reference satisfies `g_mu<=2+tau`, giving
+`rho=1+O(tau)` uniformly. On the physical history define
+
+```text
+a_all=rho(1+F_phys)^(-3/5)
+                [8Ps_phys/5-6nu D_phys/5-8nu Gdir_phys/5].
+```
+
+At `tau=8mu^(1/5)`, the actual positive-viscosity cumulative cost is
+
+```text
+integral_0^t a_all
+ =lambda^(8/5)(3/8)^(-3/5)mu^(6/5)
+          [7384/8019+O(mu^(1/5))+O(lambda^(-4))]>0
+```
+
+for sufficiently large **finite** `lambda`, at physical time
+`t=8nu^(1/5)lambda^(-6/5)`. The exact positive bracket is
+`(4/15)(7/85536)8^6-(3/5)8=7384/8019`.
+All physical nonlinear remainders, viscosity, parent changes and modes
+are controlled by that uniform local PDE argument. This is an actual
+original-history transfer, not an Euler surrogate or independent snapshot.
+Since `a_all<=rho a_self`, a zero allowance in RPP7 cannot pay it either.
+
+This refutes only zero **intrinsic self-history** allowance after the
+specified complete reference subtraction. It does not prove growth of
+`rho W+V_parent` itself, refute a finite original `K_s`, construct an
+indefinite cascade or refute regularity. The reference price may overpay
+some interactions. The next correction must pay positive intrinsic
+renewal while retaining its subsequent geometry and parents.
+
+Run `python3 lean/navier-stokes/labs/reference_pressure_payment.py --out RESULT.json`.
+Four full physical fixtures check both pressure legs, force compatibility,
+relative energy and complete quartic diffusion. Seven original histories,
+independent derivative recurrences, formal viscosity and exact scaled
+gaps check RPP8. The stochastic and local PDE arguments remain analytic.
+The complete self-history allowance, full independent-parameter family,
+general data, changing scales and whole-space transfer remain open.
