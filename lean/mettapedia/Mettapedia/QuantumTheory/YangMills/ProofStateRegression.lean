@@ -386,6 +386,9 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonSmallField.hamiltonian_background_hessian_coercive
 #check SU2WilsonSmallField.hamiltonian_background_minimum_unique
 #check SU2WilsonSmallField.exists_analytic_minimum
+#check SU2WilsonCoordinates.norm_haarPotential_third_le
+#check SU2WilsonSmallField.hamiltonian_background_cubic_remainder
+#check SU2WilsonSmallField.hamiltonian_background_quadratic_sandwich
 
 end ProofStateRegression
 end YangMills

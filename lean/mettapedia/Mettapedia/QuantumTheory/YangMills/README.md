@@ -911,6 +911,15 @@ in B. Its analytic neighborhood is not yet quantitatively uniform.
 The hypothesis is on link logarithms in the fixed gauge, not merely
 plaquette curvature.
 
+`norm_haarPotential_third_le` bounds the one-link Haar third derivative by
+`2048 exp(3)` on the unit chart. The full centered exponent satisfies
+`|R(h)|<=1024 beta exp(4) ||h||_infty sum_l ||h_l||^2`.
+`hamiltonian_background_quadratic_sandwich` gives
+`Q(h)/2<=H(A*+h)-H(A*)<=3Q(h)/2` on the centering chart, where Q is half
+the full Hessian form at A*. Both the center and Hessian include the Haar
+contribution. This pointwise comparison does not bound a partition ratio or
+nonlinear covariance uniformly in volume.
+
 These theorems establish nonlinear coordinates, stiffness and an interior
 center for a concrete version of v14 Appendix F.3 B2. The next task is a
 functional inequality and a spatial covariance bound for the normalized

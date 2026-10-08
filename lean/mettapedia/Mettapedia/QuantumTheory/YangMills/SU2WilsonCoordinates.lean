@@ -4,6 +4,8 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonBlockIntegration
+import Mathlib.Analysis.Calculus.Deriv.ZPow
+import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 import Mathlib.Analysis.Normed.Algebra.QuaternionExponential
 import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
@@ -1425,6 +1427,104 @@ theorem norm_haarPotential_hessian_le {a : Vector} (ha : ‖a‖≤1) :
     _ ≤ 2*‖iteratedFDeriv ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a‖ := hsm
     _ ≤ 2*(20*(Real.exp 1)^2) := mul_le_mul_of_nonneg_left hlb (by norm_num)
     _ ≤ _ := by nlinarith only [sq_nonneg (Real.exp 1)]
+
+private theorem real_log_iterated_succ (k : ℕ) (x : ℝ) :
+    iteratedDeriv (k+1) Real.log x=(-1:ℝ)^k*(k.factorial:ℝ)*x^(-(k:ℤ)-1) := by
+  rw [iteratedDeriv_succ',Real.deriv_log',iteratedDeriv_eq_iterate,iter_deriv_inv]
+  congr 2; omega
+
+private theorem norm_log_derivatives_le {x : ℝ} (hx : (1:ℝ)/2≤x) (hx1 : x≤1) (k : ℕ) (hk : k≤3) :
+    ‖iteratedFDeriv ℝ k Real.log x‖≤16 := by
+  have hp : 0<x := lt_of_lt_of_le (by norm_num) hx
+  have hi : x⁻¹≤2 := (inv_le_comm₀ hp (by norm_num)).mpr (by simpa using hx)
+  have hi0 : 0≤x⁻¹ := (inv_pos.mpr hp).le
+  rw [norm_iteratedFDeriv_eq_norm_iteratedDeriv]
+  interval_cases k
+  · rw [iteratedDeriv_zero,Real.norm_eq_abs,abs_of_nonpos (Real.log_nonpos hp.le hx1)]
+    have hlog := Real.log_le_sub_one_of_pos (inv_pos.mpr hp)
+    rw [Real.log_inv] at hlog
+    linarith
+  · rw [real_log_iterated_succ 0]
+    norm_num only [pow_zero,Nat.factorial_zero,Nat.cast_one,one_mul,Int.natCast_zero,neg_zero,zero_sub,zpow_neg_one]
+    rw [Real.norm_eq_abs,abs_of_nonneg hi0]
+    linarith
+  · have he2 : iteratedDeriv 2 Real.log x=-(x⁻¹)^2 := by
+      rw [show (2:ℕ)=1+1 by rfl,real_log_iterated_succ 1]
+      norm_num [zpow_neg,inv_pow]
+    rw [he2,norm_neg,norm_pow,Real.norm_eq_abs,abs_of_nonneg hi0]
+    have hh := pow_le_pow_left₀ hi0 hi 2
+    norm_num at hh
+    have hh' : x⁻¹^2≤4 := by simpa using hh
+    linarith only [hh']
+  · have he3 : iteratedDeriv 3 Real.log x=2*(x⁻¹)^3 := by
+      rw [show (3:ℕ)=2+1 by rfl,real_log_iterated_succ 2]
+      norm_num [zpow_neg,inv_pow]
+    rw [he3,Real.norm_eq_abs,abs_of_nonneg (by positivity)]
+    have hh := pow_le_pow_left₀ hi0 hi 3
+    norm_num at hh
+    have hh' : x⁻¹^3≤8 := by simpa using hh
+    linarith only [hh']
+
+private theorem norm_log_sinc_third_le {a : Vector} (ha : ‖a‖≤1) :
+    ‖iteratedFDeriv ℝ 3 (fun a : Vector => Real.log (Real.sinc ‖a‖)) a‖≤768*Real.exp 3 := by
+  let s := Metric.ball (0:Vector) 2
+  let t := Ioi (0:ℝ)
+  let f := fun a : Vector => Real.sinc ‖a‖
+  have ha' : a∈s := by change dist a 0<2;rw [dist_zero_right];linarith
+  have hmap : MapsTo f s t := by
+    intro b hb
+    change 0<Real.sinc ‖b‖
+    have hb' : ‖b‖<2 := by simpa only [s,Metric.mem_ball,dist_zero_right] using hb
+    exact sinc_pos (norm_nonneg b) (hb'.trans_le Real.two_le_pi)
+  have hg : ContDiffOn ℝ ω Real.log t := by
+    intro x hx
+    exact (Real.contDiffAt_log.mpr (ne_of_gt hx)).contDiffWithinAt
+  have hC : ∀ i,i≤3 → ‖iteratedFDerivWithin ℝ i Real.log t (f a)‖≤16 := by
+    intro i hi
+    rw [iteratedFDerivWithin_of_isOpen i isOpen_Ioi (hmap ha')]
+    exact norm_log_derivatives_le (by linarith [sinc_norm_lower ha]) (Real.sinc_le_one _) i hi
+  have he : 1≤Real.exp 1 := Real.one_le_exp (by norm_num)
+  have hD : ∀ i,1 ≤ i → i≤3 → ‖iteratedFDerivWithin ℝ i f s a‖≤(2*Real.exp 1)^i := by
+    intro i hi hi3
+    rw [iteratedFDerivWithin_of_isOpen i Metric.isOpen_ball ha']
+    have hb : ‖iteratedFDeriv ℝ i f a‖≤2*Real.exp 1 := (norm_iteratedFDeriv_sinc_norm_le a i).trans (by gcongr)
+    refine hb.trans ?_
+    exact le_self_pow₀ (by linarith : 1≤2*Real.exp 1) (by omega)
+  have hh := norm_iteratedFDerivWithin_comp_le hg contDiff_sinc_norm.contDiffOn
+    (by simp : (3:ℕ∞ω)≤ω) isOpen_Ioi.uniqueDiffOn Metric.isOpen_ball.uniqueDiffOn hmap ha' hC hD
+  rw [iteratedFDerivWithin_of_isOpen 3 Metric.isOpen_ball ha'] at hh
+  have hexp : (Real.exp 1)^3=Real.exp 3 := by rw [←Real.exp_nat_mul];norm_num
+  change ‖iteratedFDeriv ℝ 3 (fun a : Vector => Real.log (Real.sinc ‖a‖)) a‖≤_ at hh
+  convert! hh using 1; norm_num; nlinarith only [hexp]
+
+/-- Explicit third-order curvature of the normalized Haar contribution, including the center. -/
+theorem norm_haarPotential_third_le {a : Vector} (ha : ‖a‖≤1) :
+    ‖iteratedFDeriv ℝ 3 haarPotential a‖≤2048*Real.exp 3 := by
+  have hpi : ‖a‖<Real.pi := ha.trans_lt (by linarith [Real.two_le_pi])
+  have hsp := sinc_pos (norm_nonneg a) hpi
+  have he : haarPotential =ᶠ[𝓝 a]
+      (fun b : Vector => Real.log (2*Real.pi^2)-2*Real.log (Real.sinc ‖b‖)) := by
+    filter_upwards [isOpen_lt continuous_norm continuous_const |>.mem_nhds hpi] with b hb
+    exact haarPotential_eq hb
+  have hlog : ContDiffAt ℝ 3 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a :=
+    (contDiff_sinc_norm.contDiffAt.log hsp.ne').of_le (by simp)
+  rw [(he.iteratedFDeriv (𝕜 := ℝ) 3).eq_of_nhds]
+  change ‖iteratedFDeriv ℝ 3 ((fun _ : Vector => Real.log (2*Real.pi^2))-
+    (fun b : Vector => 2*Real.log (Real.sinc ‖b‖))) a‖≤_
+  rw [iteratedFDeriv_sub_apply (g := fun b : Vector => 2*Real.log (Real.sinc ‖b‖))
+    contDiffAt_const (contDiffAt_const.mul hlog),
+    iteratedFDeriv_const_of_ne (by decide : 3≠0),Pi.zero_apply,zero_sub,norm_neg]
+  have hc : iteratedFDeriv ℝ 3 (fun b : Vector => 2*Real.log (Real.sinc ‖b‖)) a=
+      (2:ℝ) • iteratedFDeriv ℝ 3 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a :=
+    by simpa only [smul_eq_mul] using (iteratedFDeriv_const_smul_apply' (a := (2:ℝ)) hlog)
+  rw [hc]
+  have hsm := (iteratedFDeriv ℝ 3 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a).opNorm_smul_le (2:ℝ)
+  norm_num only [Real.norm_eq_abs,abs_of_pos (by norm_num : (0:ℝ)<2)] at hsm
+  have hh := norm_log_sinc_third_le ha
+  calc
+    _ ≤ 2*‖iteratedFDeriv ℝ 3 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a‖ := hsm
+    _ ≤ 2*(768*Real.exp 3) := mul_le_mul_of_nonneg_left hh (by norm_num)
+    _ ≤ _ := by nlinarith only [Real.exp_pos 3]
 
 theorem haarPotential_minimum {a : Vector} (ha : ‖a‖<Real.pi) : haarPotential 0≤haarPotential a := by
   rw [haarPotential_eq (by simpa using Real.pi_pos),haarPotential_eq ha]

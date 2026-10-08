@@ -42,7 +42,9 @@ preconditioner constructs an interior center with explicit, volume-independent
 chart and background radii. Taylor integration proves that this center is the
 unique minimum on the chart; the implicit function theorem gives a local real
 analytic branch. This does not assert a uniform complex analytic radius or a
-covariance inequality for the nonlinear probability law.
+covariance inequality for the nonlinear probability law. A local third-order
+Haar bound and plaquette incidence also give an explicit centered cubic
+remainder and quadratic domination for this same Hamiltonian.
 -/
 
 set_option autoImplicit false
@@ -2454,5 +2456,208 @@ theorem exists_analytic_minimum (n : ℕ) {β : ℝ} (hβ : centeringThreshold�
     linarith only [hBr,hr,hp]
   exact ⟨A,hA,hcrit,hsize,hamiltonian_background_minimum n hb B hr hA.le hcrit,
     fun X hX => hamiltonian_background_minimum_unique n hb B hr hA.le hX hcrit,hbranch⟩
+
+/-! ## Centered nonlinear remainder including Haar volume -/
+
+private theorem cubic_remainder_of_third_bound {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (f : V → ℝ) (a h : V) (K : ℝ)
+    (hf : ∀ t∈Icc (0:ℝ) 1,ContDiffAt ℝ ω f (a+t • h))
+    (hh : ∀ t∈Icc (0:ℝ) 1,|iteratedFDeriv ℝ 3 f (a+t • h) (fun _ => h)|≤K) :
+    |f (a+h)-f a-fderiv ℝ f a h-iteratedFDeriv ℝ 2 f a (fun _ => h)/2|≤K/6 := by
+  have ht := map_add_eq_sum_add_integral_iteratedFDeriv (n := 2) (f := f) (x := a) (y := h)
+    (fun t ht => (hf t ht).of_le (by simp))
+  simp only [Finset.sum_range_succ,Finset.sum_range_zero,zero_add,Nat.factorial_zero,Nat.cast_one,
+    inv_one,iteratedFDeriv_zero_apply,Nat.factorial_one,iteratedFDeriv_one_apply,smul_eq_mul] at ht
+  norm_num only [Nat.factorial] at ht
+  have hc : ContinuousOn (fun t : ℝ => (1-t)^2*iteratedFDeriv ℝ 3 f (a+t • h) (fun _ => h)) (Icc 0 1) := by
+    intro t ht
+    have hp : DifferentiableAt ℝ (fun x : V => iteratedFDeriv ℝ 3 f x (fun _ => h)) (a+t • h) :=
+      ((hf t ht).differentiableAt_iteratedFDeriv (by decide : (3:ℕ∞ω)<ω)).continuousMultilinear_apply_const (fun _ : Fin 3 => h)
+    exact (((continuousAt_const.sub continuousAt_id).pow 2).mul
+      (ContinuousAt.comp (f := fun t : ℝ => a+t • h) hp.continuousAt (by fun_prop))).continuousWithinAt
+  have hi : IntervalIntegrable (fun t : ℝ => (1-t)^2*iteratedFDeriv ℝ 3 f (a+t • h) (fun _ => h)) volume 0 1 :=
+    hc.intervalIntegrable_of_Icc zero_le_one
+  have he (c : ℝ) : (∫ t : ℝ in 0..1,(1-t)^2*c)=c/3 := by
+    rw [intervalIntegral.integral_mul_const,intervalIntegral.integral_comp_sub_left (fun t : ℝ => t^2) 1]
+    norm_num
+    ring
+  have hk : Continuous (fun t : ℝ => (1-t)^2*K) := by fun_prop
+  have hn : Continuous (fun t : ℝ => (1-t)^2*(-K)) := by fun_prop
+  have hupper := intervalIntegral.integral_mono_on (μ := volume) (a := (0:ℝ)) (b := 1) zero_le_one
+    hi (hk.intervalIntegrable 0 1)
+    (fun t ht => mul_le_mul_of_nonneg_left (abs_le.mp (hh t ht)).2 (sq_nonneg (1-t)))
+  have hlower := intervalIntegral.integral_mono_on (μ := volume) (a := (0:ℝ)) (b := 1) zero_le_one
+    (hn.intervalIntegrable 0 1) hi
+    (fun t ht => mul_le_mul_of_nonneg_left (abs_le.mp (hh t ht)).1 (sq_nonneg (1-t)))
+  rw [he] at hupper hlower
+  rw [abs_le]
+  constructor <;> linarith only [ht,hupper,hlower]
+
+/-- The third action variation pays local plaquette incidence, with no volume factor. -/
+theorem action_background_third_bound (n : ℕ) (B : Background n) {A : LogField n}
+    (hAB : ‖A‖+‖B‖≤1) (h : LogField n) :
+    |iteratedFDeriv ℝ 3 (action n (backgroundConfig n B)) A (fun _ => h)|≤
+      4096*Real.exp 4*‖h‖*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hp (p : Plaquette 4 (doubleIndex n)) :
+      |iteratedFDeriv ℝ 3 logarithmicPlaquette
+        (backgroundPlaquette n B p+plaquetteField n p A) (fun _ => plaquetteField n p h)|≤
+        64*Real.exp 4*‖h‖*‖plaquetteField n p h‖^2 := by
+    have hn := (norm_backgroundPlaquette_add_le n B A p).trans hAB
+    have hb : ‖iteratedFDeriv ℝ 3 logarithmicPlaquette
+        (backgroundPlaquette n B p+plaquetteField n p A)‖≤64*Real.exp 4 := by
+      refine (norm_iteratedFDeriv_logarithmicPlaquette (by decide : 3≠0) _).trans ?_
+      norm_num only
+      gcongr
+      linarith only [hn]
+    have hh := (iteratedFDeriv ℝ 3 logarithmicPlaquette
+      (backgroundPlaquette n B p+plaquetteField n p A)).le_of_opNorm_le hb
+      (fun _ : Fin 3 => plaquetteField n p h)
+    simp only [Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hh
+    refine hh.trans ?_
+    calc
+      _ = (64*Real.exp 4)*‖plaquetteField n p h‖*‖plaquetteField n p h‖^2 := by ring
+      _ ≤ _ := by gcongr;exact norm_plaquetteField_apply_le n p h
+  rw [iteratedFDeriv_action_background]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n),|iteratedFDeriv ℝ 3 logarithmicPlaquette
+        (backgroundPlaquette n B p+plaquetteField n p A) (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (64*Real.exp 4*‖h‖)*(∑ p : Plaquette 4 (doubleIndex n),‖plaquetteField n p h‖^2) := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun p _ => hp p)
+    _ ≤ (64*Real.exp 4*‖h‖)*(64*∑ l : CoTreeLink n,‖h l‖^2) := by
+      gcongr
+      exact sum_plaquetteField_square_le n h
+    _ = _ := by ring
+
+theorem haar_third_form_bound (n : ℕ) {A : LogField n} (hA : ‖A‖≤1) (h : LogField n) :
+    |∑ l : CoTreeLink n,iteratedFDeriv ℝ 3 haarPotential (A l) (fun _ => h l)|≤
+      2048*Real.exp 3*‖h‖*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  calc
+    _ ≤ ∑ l : CoTreeLink n,|iteratedFDeriv ℝ 3 haarPotential (A l) (fun _ => h l)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ l : CoTreeLink n,2048*Real.exp 3*‖h‖*‖h l‖^2 := by
+      apply Finset.sum_le_sum
+      intro l _
+      have hh := (iteratedFDeriv ℝ 3 haarPotential (A l)).le_of_opNorm_le
+        (norm_haarPotential_third_le ((norm_le_pi_norm A l).trans hA)) (fun _ : Fin 3 => h l)
+      simp only [Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hh
+      refine hh.trans ?_
+      calc
+        _ = 2048*Real.exp 3*‖h l‖*‖h l‖^2 := by ring
+        _ ≤ _ := by gcongr;exact norm_le_pi_norm h l
+    _ = _ := (Finset.mul_sum _ _ _).symm
+
+theorem hamiltonian_background_third_bound (n : ℕ) (B : Background n) {β : ℝ} (hβ : 0≤β)
+    {A : LogField n} (hAB : ‖A‖+‖B‖≤1) (h : LogField n) :
+    |iteratedFDeriv ℝ 3 (hamiltonian n β (backgroundConfig n B)) A (fun _ => h)|≤
+      (4096*β*Real.exp 4+2048*Real.exp 3)*‖h‖*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hA : ‖A‖≤1 := (le_add_of_nonneg_right (norm_nonneg B)).trans hAB
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans hA).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian_background n β B A 3 hd]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply]
+  calc
+    _ ≤ |β*iteratedFDeriv ℝ 3 (action n (backgroundConfig n B)) A (fun _ => h)|+
+        |∑ l : CoTreeLink n,iteratedFDeriv ℝ 3 haarPotential (A l) (fun _ => h l)| := abs_add_le _ _
+    _ ≤ β*(4096*Real.exp 4*‖h‖*(∑ l : CoTreeLink n,‖h l‖^2))+
+        2048*Real.exp 3*‖h‖*(∑ l : CoTreeLink n,‖h l‖^2) := by
+      rw [abs_mul,abs_of_nonneg hβ]
+      exact add_le_add (mul_le_mul_of_nonneg_left (action_background_third_bound n B hAB h) hβ)
+        (haar_third_form_bound n hA h)
+    _ = _ := by ring
+
+/-- Taylor comparison for the full normalized-Haar Hamiltonian, including its linear term. -/
+theorem hamiltonian_background_cubic_remainder (n : ℕ) {β : ℝ} (hβ : 1≤β)
+    (B : Background n) {r : ℝ} (hr : r+‖B‖≤1)
+    {A X : LogField n} (hA : ‖A‖≤r) (hX : ‖X‖≤r) :
+    |hamiltonian n β (backgroundConfig n B) X-hamiltonian n β (backgroundConfig n B) A-
+      fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A (X-A)-
+      iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/2|≤
+      1024*β*Real.exp 4*‖X-A‖*(∑ l : CoTreeLink n,‖(X-A) l‖^2) := by
+  have hβ0 : 0≤β := (by norm_num : (0:ℝ)≤1).trans hβ
+  have hnorm (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : ‖A+t • (X-A)‖+‖B‖≤1 := by
+    have hn : ‖A+t • (X-A)‖≤r := norm_line_le (n := n) (A := A) (X := X) (r := r) (t := t) hA hX ht
+    linarith only [hn,hr]
+  have hd (t : ℝ) (ht : t∈Icc (0:ℝ) 1) :
+      ContDiffAt ℝ ω (hamiltonian n β (backgroundConfig n B)) (A+t • (X-A)) := by
+    apply contDiffAt_hamiltonian_background n β B
+    intro l
+    have hl := norm_le_pi_norm (A+t • (X-A)) l
+    have hn := hnorm t ht
+    have hb := norm_nonneg B
+    linarith [Real.two_le_pi]
+  have he34 : Real.exp 3≤Real.exp 4 := Real.exp_le_exp.mpr (by norm_num)
+  have hβexp : Real.exp 4≤β*Real.exp 4 := by simpa using mul_le_mul_of_nonneg_right hβ (Real.exp_pos 4).le
+  have hcoef : 4096*β*Real.exp 4+2048*Real.exp 3≤6144*β*Real.exp 4 := by
+    nlinarith only [he34,hβexp]
+  have hh := cubic_remainder_of_third_bound (hamiltonian n β (backgroundConfig n B)) A (X-A)
+    (6144*β*Real.exp 4*‖X-A‖*(∑ l : CoTreeLink n,‖(X-A) l‖^2)) hd (fun t ht =>
+      (hamiltonian_background_third_bound n B hβ0 (hnorm t ht) (X-A)).trans
+        (by gcongr))
+  have he : A+(X-A)=X := by module
+  rw [he] at hh
+  convert! hh using 1;ring
+
+/-- At a true stationary center, the remaining action comparison is cubic in the displacement. -/
+theorem hamiltonian_background_centered_cubic_remainder (n : ℕ) {β : ℝ} (hβ : 1≤β)
+    (B : Background n) {r : ℝ} (hr : r+‖B‖≤1)
+    {A X : LogField n} (hA : ‖A‖≤r) (hX : ‖X‖≤r)
+    (hcrit : fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0) :
+    |hamiltonian n β (backgroundConfig n B) X-hamiltonian n β (backgroundConfig n B) A-
+      iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/2|≤
+      1024*β*Real.exp 4*‖X-A‖*(∑ l : CoTreeLink n,‖(X-A) l‖^2) := by
+  simpa only [hcrit,zero_apply,sub_zero] using hamiltonian_background_cubic_remainder n hβ B hr hA hX
+
+theorem centered_remainder_le_half_quadratic (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius)
+    {A X : LogField n} (hA : ‖A‖≤centeringRadius) (hX : ‖X‖≤centeringRadius)
+    (hcrit : fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0) :
+    |hamiltonian n β (backgroundConfig n B) X-hamiltonian n β (backgroundConfig n B) A-
+      iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/2|≤
+      iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/4 := by
+  have hb : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hβ0 := couplingThreshold_pos.trans_le hb
+  have hβ1 : 1≤β := by
+    have he : 1≤Real.exp 2 := Real.one_le_exp (by norm_num)
+    dsimp [couplingThreshold] at hb
+    nlinarith only [hb,he]
+  have hBr := hB.trans backgroundRadius_le
+  have hrc := centeringRadius_le
+  have hr1 := actionRadius_le_one
+  have hrpos := actionRadius_pos
+  have hr : centeringRadius+‖B‖≤1 := by linarith only [hBr,hrc,hr1]
+  have hAB : ‖A‖+‖B‖≤actionRadius := by linarith only [hBr,hrc,hA,hrpos]
+  have hd : 2*‖X-A‖≤actionRadius := by
+    have hn := norm_sub_le X A
+    linarith only [hn,hA,hX,hrc]
+  have hd' : (1024*Real.exp 4)*‖X-A‖≤(1:ℝ)/65536 := by
+    rw [actionRadius] at hd
+    have hh := (le_div_iff₀ (by positivity : 0<33554432*Real.exp 4)).mp hd
+    nlinarith only [hh]
+  have hs : 0≤∑ l : CoTreeLink n,‖(X-A) l‖^2 := Finset.sum_nonneg (fun l _ => sq_nonneg _)
+  have hc := hamiltonian_background_hessian_coercive n B hb hAB (X-A)
+  calc
+    _ ≤ 1024*β*Real.exp 4*‖X-A‖*(∑ l : CoTreeLink n,‖(X-A) l‖^2) :=
+      hamiltonian_background_centered_cubic_remainder n hβ1 B hr hA hX hcrit
+    _ = β*((1024*Real.exp 4)*‖X-A‖)*(∑ l : CoTreeLink n,‖(X-A) l‖^2) := by ring
+    _ ≤ β*((1:ℝ)/65536)*(∑ l : CoTreeLink n,‖(X-A) l‖^2) := by gcongr
+    _ ≤ _ := by linarith only [hc]
+
+/-- Pointwise quadratic domination on the centering chart. The bounds do not compare normalizers. -/
+theorem hamiltonian_background_quadratic_sandwich (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius)
+    {A X : LogField n} (hA : ‖A‖≤centeringRadius) (hX : ‖X‖≤centeringRadius)
+    (hcrit : fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0) :
+    hamiltonian n β (backgroundConfig n B) A+
+        iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/4 ≤
+      hamiltonian n β (backgroundConfig n B) X ∧
+    hamiltonian n β (backgroundConfig n B) X ≤ hamiltonian n β (backgroundConfig n B) A+
+        3*iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => X-A)/4 := by
+  have hh := abs_le.mp (centered_remainder_le_half_quadratic n hβ B hB hA hX hcrit)
+  constructor <;> linarith only [hh.1,hh.2]
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
