@@ -100,6 +100,11 @@ A direct joint velocity stock pays that complete enclosed prefix using
 one original correction of $1/1000$. Viscosity prices integrated hidden
 second derivatives; no pointwise actual pressure sign is inferred from
 H1 error. The full original transient remains unpaid.
+A complete symbolic family calculation gives initial depletion of this
+joint velocity stock relative to heat at every nondegenerate amplitude
+ratio and every positive viscosity. A cumulative pressure balance permits
+later positive rates paid from earlier depletion; bounding that balance
+uniformly from the original datum is the remaining history estimate.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -149,6 +154,12 @@ history reserve must pay for its renewal from the full original datum.
 The last implication is available. The uniform physical payment is the open
 step. A formal ledger, an initial-time sign, or a bounded comparison score
 alone does not supply it.
+For the current direct joint velocity stock, the proposed payment allows
+renewal: it bounds the stock change plus accumulated radial diffusion from
+one original constant. Section~\ref{sec:current-cumulative-joint-payment}
+states that conditional reserve and its physically identified stochastic
+bill. The initial family depletion there is a proved local mechanism;
+its repetition throughout the original transient is not yet controlled.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -3473,6 +3484,152 @@ arbitrary prescribed horizons and whole-space transfer remain separate
 open obligations. DJP1--DJP5 retain the complete physical equation,
 integrated hidden-mode payment, continuous arithmetic and original reserve.
 
+\subsection{Initial family depletion and cumulative pressure payment}
+\label{sec:current-cumulative-joint-payment}
+
+The direct stock has a uniformly favorable first nonlinear exchange on
+the original coupled family. For real finite $A,B,C$, $\nu>0$ and an
+original fixed $\beta\geq0$, let $u$ be the actual local unforced solution
+from $(A\cos y+B\cos z,0,C\cos x)$ and keep
+$R=F+\beta F_{\rm mix}$ from
+\eqref{eq:current-direct-joint-stock}. The complete time coefficients give
+\begin{equation}\label{eq:current-joint-family-depletion}
+ R(t)-e^{-4\nu t}R(0)
+ =-\frac{1+3\beta}{6}A^2B^2C^2t^2+O(t^3).
+\end{equation}
+Thus $R$ initially lies strictly below the heat forecast whenever
+$ABC\ne0$, at every amplitude ratio and positive viscosity. The local
+interval may depend on all these original parameters; this is not a
+uniform all-horizon payment.
+
+The exact symbolic recurrence retains every velocity output and canonical
+pressure. Its viscous coefficients are
+$R_1=-4\nu R_0$ and
+$R_2=8\nu^2R_0-(1+3\beta)A^2B^2C^2/6$.
+Five independent complete derivative recurrences check this law at
+different signed ratios, including a degenerate member. Smooth local
+NS evolution identifies these derivatives with the actual solution and
+supplies the Taylor remainder analytically. The finite coefficient
+polynomial is not substituted for the evolving fluid.
+
+Geometry changes at the next exchange. The complete inviscid fourth
+coefficient is
+\[
+ R_4=\frac{A^2B^2C^2}{12960}
+ \big[(475+1470\beta)A^2+(121-222\beta)B^2
+                           +(166-177\beta)C^2\big].
+\]
+For $A=B=C=1$ it equals $(762+1071\beta)/12960>0$ for every
+$\beta\geq0$. This coefficient alone proves neither a later increase
+of the actual viscous solution nor failure of a finite reserve. It
+identifies a changing exchange that a complete payment must retain.
+
+\paragraph{Earlier depletion can pay later renewal.}
+Write $\phi(r)=(1+r)^{2/5}$, $\theta_0=(1+R_0)^{-3/5}$, and
+$\mathcal B=J'+a_{\rm dir}^u$. Define the complete original cumulative balance
+\begin{equation}\label{eq:current-cumulative-joint-balance}
+ \begin{split}
+ C(t)&=R(t)-R_0+\nu\int_0^tD,\\
+ C'(t)&=4(P+\beta P_{\rm mix})
+                    -\nu(2D+4G+3\beta D_{\rm mix}).
+ \end{split}
+\end{equation}
+No permanent pressure sign is imposed. Concavity of $\phi$ and $w\leq1$
+give the analytic identity and estimate
+\begin{align*}
+ \int_0^t \mathcal B
+ &=\phi(R(t))-\phi(R_0)+\tfrac25(R(t)-R_0)
+                          +\tfrac{2\nu}5\int_0^t wD\\
+ &\leq\tfrac25\left[(1+\theta_0)C(t)
+                             -\theta_0\nu\int_0^tD\right].
+\end{align*}
+
+\begin{proposition}[Conditional cumulative payment; analytic]
+\label{prop:current-cumulative-joint-payment}
+Fix the original datum, $\nu>0$, $\beta\geq0$ and a prescribed finite
+horizon $H$. Suppose a finite original constant $\kappa$ bounds
+$C(t)\leq\kappa$ before every smooth prefix from that datum through $H$.
+Set
+\[
+ K=\tfrac25(1+\theta_0)\max\{\kappa,0\},\qquad
+ Q(t)=K-\int_0^t\mathcal B,\qquad L=J+Q.
+\]
+Then $Q,L\geq0$ and every compatible segment satisfies
+\[
+ \int_s^t a_{\rm dir}^u=L(s)-L(t).
+\]
+The same original reserve supplies
+\[
+ 0\leq L(t)\leq\phi(R_0)+\tfrac25R_0+K-1,\qquad
+ \phi(F(t))\leq\phi(R_0)+\tfrac25R_0+K.
+\]
+In particular the full quartic is bounded independently of the unknown
+future prefix. The established analytic order-one transfer can then feed
+the periodic Lean continuation receiver. The assumed uniform cumulative
+bound and its physical transfer are not new Lean-certified results.
+\end{proposition}
+
+\begin{proof}
+The preceding inequality proves $\int_0^t\mathcal B\leq K$, hence $Q\geq0$.
+Since $R\geq F$, the original $J$ is nonnegative. Integration of
+\eqref{eq:current-direct-joint-stock} gives
+\[
+ L(t)=\phi(R_0)-\phi(F(t))+\tfrac25R_0+K
+                             -\tfrac{2\nu}5\int_0^t wD.
+\]
+The bounds follow from $L\geq0$, $\phi(F)\geq1$ and $D\geq0$.
+Finally $L'=-a_{\rm dir}^u$, so the complete segment cost is paid from
+the remaining stock. There is no fresh $K$ or $J(0)$ at an intermediate
+seam, and the same complete fluid state must reconstruct on both sides.
+\end{proof}
+
+For an enclosed reference, this condition needs only a cumulative bound,
+not a pointwise negative rate. If $C(V)\leq\kappa_{\rm ref}$,
+$|R(u)-R(V)|\leq dR$ and
+$\int D(u)-\int D(V)\leq dI$ uniformly before every original prefix,
+the direct identity and the Lipschitz constant $2/5$ imply
+\[
+ \int_0^t\mathcal B(u)
+ \leq\tfrac45\max\{\kappa_{\rm ref},0\}
+                       +\tfrac45dR+\tfrac{2\nu}5dI.
+\]
+The integrated hidden-derivative payment in DJP2--DJP3 supplies $dI$;
+an H1 endpoint norm alone does not. This is a physical transfer criterion,
+not an accepted later-return certificate.
+
+\paragraph{The stochastic bill is the actual fluid's pressure.}
+On a smooth actual history use the common backward paths $Y_s$, drift
+$-u(t-s,Y_s)$, diffusion $\sqrt{2\nu}$, and a uniform terminal position.
+Incompressibility preserves the uniform spatial law. It\^o's formula gives
+\[
+ d u(t-s,Y_s)=\nabla p(t-s,Y_s)\,ds
+                  +\sqrt{2\nu}\,\nabla u(t-s,Y_s)\,dW_s.
+\]
+For the joint convex observer
+\[
+ \Psi_\beta(v)=|v|^4+
+                 \frac\beta2\big[(v_1+v_3)^4+(v_1-v_3)^4\big],
+\]
+the expected pressure drift is $-4(P+\beta P_{\rm mix})$ and the
+It\^o diffusion is $\nu(3D+4G+3\beta D_{\rm mix})$.
+Reversing the physical clock recovers the complete $R'$ equation.
+This analytically identifies the bill for the Bellman comparison;
+positivity of stochastic diffusion does not bound its signed pressure
+drift. The drift comes from the actual unforced fluid, and the shared
+paths retain its hidden parents. No independently selectable fluid force
+is introduced.
+
+The exact lab checks include the complete family coefficients, symbolic
+positive-viscosity identity, independent derivative recurrences and a
+two-interval scalar clock calibration. In that calibration a carried
+original clock pays a later stock increase, whereas resetting it discards
+the earlier depletion credit. It is explicitly not an NS solution.
+The remaining decisive estimate is a datum-fixed bound on
+\eqref{eq:current-cumulative-joint-balance} throughout the original
+transient, for all independent family parameters. Its combination with
+the prepaid diffusion tail would give the complete family payment;
+general data, changing scales and whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -3595,6 +3752,11 @@ Direct joint velocity history
    integrated hidden H2 error paid by viscosity
  & One original periodic prefix and its fixed-ratio scaling;
    complete transient and independent family parameters remain open \\
+Initial joint-family depletion and cumulative payment
+ & Complete symbolic viscosity identity and independent exact derivatives;
+   analytic conditional cumulative reserve and stochastic identification
+ & Initial depletion is local; the uniform original cumulative bound
+   throughout the transient remains open \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -3685,6 +3847,13 @@ The current source entry points are:
        \path{direct_joint_pressure_checks.py} independently checks six
        complete NS field fixtures and two exact cosine polynomials,
        including the separately specified positive local renewal.
+ \item \path{direct_joint_family_exchange.py} and its result archive:
+       complete whole-quartic and shared-receiver coefficients, full
+       canonical pressure, symbolic viscosity and independent derivative
+       checks. JCP1--JCP5 distinguish the analytic initial family
+       depletion and conditional cumulative reserve from the open
+       original-transient payment. The scalar carried-clock fixture
+       is not a fluid construction.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

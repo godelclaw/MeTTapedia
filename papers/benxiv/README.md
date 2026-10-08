@@ -206,6 +206,18 @@ monotonicity of this direct stock while retaining decreasing kinetic energy.
 It does not refute a finite original payment or prove original-seed
 reachability.
 
+The complete direct joint velocity quartic initially lies below its heat
+forecast at every nondegenerate original amplitude ratio and every
+positive viscosity. Complete symbolic viscosity and independent derivative
+checks retain changing geometry and canonical pressure. A cumulative
+conditional reserve permits later positive rates paid from earlier
+depletion, carrying the same remaining credit across all compatible seams.
+Its stochastic pressure bill is identified along the actual fluid's common
+backward viscous paths. Bounding the cumulative balance from original data
+throughout the transient remains open; the initial family sign is not
+that estimate. These are analytic physical implications with exact checks,
+not new Lean-certified PDE results.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical

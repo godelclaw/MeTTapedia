@@ -64425,3 +64425,138 @@ Python compilation and the complete inherited-history consumer are the
 checks. Physical stochastic identification and PDE transfer are analytic,
 not new Lean-certified theorems. Full coupled-family payment, longer
 original histories, changing scales and arbitrary-data R3/T3 remain open.
+
+## Initial joint-family depletion and cumulative pressure payment
+
+The direct whole-velocity stock in DJP1 has a uniformly depleting first
+nonlinear exchange on the original family. A cumulative pressure criterion
+allows subsequent positive rates to use earlier depletion without restarting
+the fluid or its reserve. The uniform original-transient bound is still open.
+
+### The complete first exchange at arbitrary amplitude and viscosity
+
+Use normalized period-2pi averages, real finite `A,B,C`, positive viscosity
+`nu`, an original fixed `beta>=0`, and the actual local unforced solution from
+
+`u0=(A cos y+B cos z,0,C cos x)`.
+
+Retain `F=mean |u|^4`, both shared sum/difference receivers and
+`R=F+beta F_mix`. The complete exact family calculation gives
+
+`R(t)-exp(-4nu t)R0=-(1+3beta)A²B²C² t²/6+O(t³)`.      (JCP1)
+
+Whenever `ABC!=0`, the joint quartic initially lies strictly below the
+original heat forecast. This holds at every finite amplitude ratio and
+every positive viscosity. The local interval may depend on these data;
+it does not establish the complete family payment.
+
+The symbolic positive-viscosity recurrence checks the full identities
+`R1=-4nu R0` and `R2=8nu²R0-(1+3beta)A²B²C²/6`. All generated velocity
+components and canonical pressure are retained. Five independent complete
+time-derivative recurrences check different signed parent ratios and one
+degenerate member. Actual local NS evolution supplies the Taylor
+identification and remainder analytically.
+
+The complete next inviscid coefficient is
+
+```text
+R4=A²B²C²[(475+1470beta)A²+(121-222beta)B²+(166-177beta)C²]/12960.
+```
+
+At equal unit parents it is `(762+1071beta)/12960>0` for every `beta>=0`.
+This coefficient identifies an evolving exchange; it does not by itself
+prove a later increase of the actual viscous flow, failure of a finite
+reserve or a singularity. The finite time polynomial is not substituted
+for the complete solution.
+
+### A cumulative bound pays compatible segments
+
+Keep the full pressure/diffusion equation DJP1. With
+`phi(r)=(1+r)^(2/5)`, `theta0=(1+R0)^(-3/5)` and
+`B=Jprime+a_dir^u`, define the complete original cumulative balance
+
+```text
+C(t)=R(t)-R0+nu integral_0^t D,
+Cprime=4(P+beta P_mix)-nu(2D+4G+3beta D_mix).           (JCP2)
+```
+
+The physical stock contains shared phases and generated parents.
+Concavity of `phi` and `w<=1` give
+
+```text
+integral_0^t B
+ =phi(Rt)-phi(R0)+(2/5)(Rt-R0)+(2nu/5)integral_0^t wD
+ <=(2/5)[(1+theta0)C(t)-theta0 nu integral_0^t D].
+```
+
+Thus one original uniform bound `C(t)<=kappa` supplies
+
+`K=(2/5)(1+theta0)max(kappa,0)<=4max(kappa,0)/5`.
+
+The required quantifiers are: fix the original datum, viscosity, weight and
+prescribed horizon; choose finite `kappa` from them before considering
+**every** same-datum smooth prefix through that horizon. A constant read
+from an unknown future solution does not satisfy this contract.
+
+Then `Q(t)=K-integral_0^t B>=0` and `L=J+Q>=0` obey
+
+```text
+integral_s^t a_dir^u=L(s)-L(t),
+L(t)=phi(R0)-phi(Ft)+(2/5)R0+K-(2nu/5)integral_0^t wD,
+0<=L(t)<=phi(R0)+(2/5)R0+K-1,
+phi(Ft)<=phi(R0)+(2/5)R0+K.                          (JCP3)
+```
+
+This is an analytic conditional reserve for the actual full fluid.
+Remaining credit and the original diffusion clock cross every compatible
+seam; neither `J(0)` nor `K` is granted again. Positive local `B` or `Cprime`
+is allowed. The resulting original quartic bound can feed the established
+analytic order-one comparison and its periodic Lean continuation receiver.
+The missing uniform cumulative estimate is not assumed proved.
+
+For a full reference enclosure, `C(V)<=kappa_ref`, uniform endpoint error
+`|R(u)-R(V)|<=dR` and integrated diffusion error `dI` give
+
+```text
+integral_0^t B(u)
+ <=(4/5)max(kappa_ref,0)+(4/5)dR+(2nu/5)dI.            (JCP4)
+```
+
+The integrated hidden-derivative comparison DJP2--DJP3 pays `dI`; an H1
+endpoint bound alone cannot certify the actual pressure-work sign.
+A continuous cumulative reference bound suffices even if its local
+rate becomes positive. No new longer-history receipt is asserted here.
+
+### Stochastic viscosity identifies the bill without supplying its payment
+
+Use the actual fluid's common backward paths with drift `-u(t-s,Ys)`,
+diffusion `sqrt(2nu)` and a uniform terminal position. Incompressibility
+preserves the uniform spatial law. Ito's formula gives
+
+`d u(t-s,Ys)=grad p ds+sqrt(2nu)grad u dWs`.
+
+For the joint observer
+`Psi_beta(v)=|v|^4+beta[(v1+v3)^4+(v1-v3)^4]/2`,
+the expected pressure drift is `-4(P+beta P_mix)` and its Ito diffusion is
+`nu(3D+4G+3beta D_mix)`. Reversing the clock gives the full `Rprime`
+equation. This analytically identifies the pressure history for a Bellman
+bound, retaining the common paths and all hidden parents. Positivity of
+stochastic diffusion alone does not bound the signed pressure drift.
+The drift is determined by the unforced fluid; auxiliary comparison
+errors or controls are not forces applied to it.                 (JCP5)
+
+`direct_joint_family_exchange.py` and its result archive check the complete
+quartic and canonical-pressure coefficients, symbolic viscosity, independent
+full derivative recurrences and one exact carried-clock calibration.
+The scalar calibration retains earlier depletion through a later increase;
+resetting the original clock discards that credit. It is explicitly not
+a constructed NS solution.
+
+From the repository root, run
+`python3 lean/navier-stokes/labs/direct_joint_family_exchange.py --out RESULT.json`.
+Exact symbolic checks and Python compilation pass. The local PDE transfer,
+stochastic identification and conditional reserve are analytic, not new
+Lean-certified PDE results. A datum-fixed cumulative bound through the
+original transient, combined with the prepaid diffusion tail, remains the
+complete coupled-family obligation. General data, changing scales and
+whole-space transfer remain open.

@@ -132,6 +132,21 @@ while kinetic energy decreases. Its actual local unforced transfer refutes
 universal monotonicity of the direct stock, not a finite original payment
 or reachability from the original seed.
 
+The [initial family depletion and cumulative pressure payment](labs/README.md#initial-joint-family-depletion-and-cumulative-pressure-payment)
+separates a positive local mechanism from the remaining whole-history
+estimate. The complete joint velocity quartic initially lies below its
+heat forecast at every nondegenerate original amplitude ratio and every
+positive viscosity. A symbolic viscosity identity and independent full
+derivative recurrences retain all generated geometry and pressure.
+The conditional reserve pays later positive rates from earlier depletion
+if one original constant bounds the stock change plus accumulated radial
+diffusion before every same-datum smooth prefix. Its stochastic bill is
+identified on the actual fluid's common backward viscous paths.
+The uniform cumulative bound through the original transient remains open;
+an initial sign or a finite numerical prefix does not supply it.
+These physical implications remain analytic with exact checks, not new
+Lean-certified PDE results.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
