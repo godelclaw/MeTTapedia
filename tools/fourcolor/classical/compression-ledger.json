@@ -7284,5 +7284,25 @@
       "Independent occurrence and guard supply in a named geometric coverage branch.",
       "Compatible reconstruction through two successive applications."
     ]
+  },
+  "capped_constructor_family": {
+    "status": "KERNEL-CHECKED COMPLETE NATIVE INDUCTION FOR THE STATED UNBOUNDED CAPPED FAMILY",
+    "record": "capped-corridor-cursor-depth-measurements.json",
+    "named_branch": "CappedCorridor.recognized_family_coverage",
+    "parameters": "Width five, arbitrary attachment phase, unbounded internal height; native induction covers every even additional height.",
+    "literal_local_reduction": "Delete two original rings and advance the right matching by one port; preserve all retained stars and old pairings whose endpoints survive.",
+    "vertices_removed_per_step": 20,
+    "native_base_vertices": 20,
+    "independent_geometric_guards": "Complete simple ordered cut, cubic rotation, all five/six faces, exact internal hexagonal cursor depth and its pentagonal endpoint are constructor outputs. Both smaller maps independently supply fresh guards.",
+    "witness_composition": "Every proper smaller colouring lifts; two actual reconstructions share the same intermediate colouring. Exterior cap colours remain fixed.",
+    "termination": "Well-founded by actual vertex count.",
+    "new_certificate_data_bytes": 0,
+    "new_module_lean_source_bytes": 21492,
+    "audit_roots": 18,
+    "audit_dependency_declarations": 12676,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "checking_time_savings_claimed_seconds": 0,
+    "remaining": "General planar constructor supply and a reducing collision/stopping alternative; this family is not universal coverage."
   }
 }

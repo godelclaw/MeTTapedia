@@ -1,5 +1,15 @@
 # Classical Four Colour sources and compression baseline
 
+The [cursor-depth receipt](capped-corridor-cursor-depth-measurements.json)
+closes the whole-tube facial guard for the literal capped family. An actual
+dart traversal reaches every row output; all internal outputs have six-dart
+faces and the final right output has a five-dart cap face. Whole-tube
+recognition, both smaller class inputs and compatible two-step reconstruction
+now consume only constructor-derived observations. The 18-root audit also
+checks the literal local deletion and well-founded family descent. The native
+base closes every even additional height. No new certificate table is used;
+general constructor supply and catalogue compression remain open.
+
 The [complete face-classification receipt](capped-corridor-face-classification-measurements.json)
 records a structural proof at every height and attachment phase. Every
 open-tube dart lies on a three-step boundary arc or an internal hexagon;
@@ -7,8 +17,8 @@ cap sewing closes the arcs into pentagons and retains the two pentagonal
 cap cycles. Hence every actual face has length five or six. The complete
 cut and these derived guards feed the actual row recognizer, including fresh
 rows in both smaller maps after literal deletion. Its 23-root audit excludes
-complete colouring endpoints and finite stabilization tables. Internal
-hexagonal cursor depth and wider constructor supply remain open.
+complete colouring endpoints and finite stabilization tables. The current
+cursor consumer above supplies internal depth; wider supply remains open.
 
 The [seam-face receipt](capped-corridor-seam-face-measurements.json) records
 a uniform geometric law: sewing two three-step boundary arcs creates an
@@ -16,8 +26,7 @@ internal six-dart face. Distinctness and exact orbit length are proved;
 attachment phase changes and cap sewing preserve its actual facial steps.
 Every appended ring supplies a hexagonal face in the literal capped family.
 A 12-root audit excludes complete colouring endpoints and finite tube
-stabilization. The complete classification above extends this seam law;
-facial cursor depth remains separate.
+stabilization. Complete classification and cursor tracing extend this seam law.
 
 The [raw-cut receipt](capped-corridor-raw-cut-measurements.json)
 records structural three-step boundary arcs at every literal height and
@@ -25,7 +34,7 @@ attachment phase. The left cap independently supplies a complete simple
 ordered cut with the actual facial return; both smaller maps have fresh cuts.
 The ambient cubic rotation guard is derived. A 13-root audit excludes complete
 colouring endpoints and finite stabilization. The current face-classification
-consumer supplies the short-face guard; internal hexagonal depth remains open.
+consumer supplies the short-face guard, and cursor tracing supplies depth.
 
 The [literal two-row deletion receipt](capped-corridor-local-deletion-measurements.json)
 identifies the corridor shortening with its original surviving vertices,
@@ -35,7 +44,7 @@ family consumer uses these same maps for class preservation, strict descent
 and universal reconstruction. Two local readings compose through the same
 intermediate map as the colouring witnesses. The 20-root audit excludes
 complete Four Colour endpoints and finite stabilization certificates.
-Internal facial cursor depth and wider constructor supply remain open;
+Wider constructor supply remains open;
 no classical coverage entry or certificate dependency is removed.
 
 The [closed capped-corridor receipt](capped-corridor-measurements.json)

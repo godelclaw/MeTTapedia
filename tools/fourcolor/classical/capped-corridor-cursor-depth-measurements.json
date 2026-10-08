@@ -1,0 +1,98 @@
+{
+  "classification": "KERNEL-CHECKED UNBOUNDED CAPPED CONSTRUCTOR FAMILY WITH LITERAL LOCAL DESCENT AND INDEPENDENT FACIAL RECOGNITION",
+  "prior_receipts": [
+    "capped-corridor-measurements.json",
+    "capped-corridor-local-deletion-measurements.json",
+    "capped-corridor-raw-cut-measurements.json",
+    "capped-corridor-face-classification-measurements.json"
+  ],
+  "formal_scope": {
+    "family": "C(p,n): a width-five zigzag tube of n+1 literal rings sewn to two oppositely oriented pentagonal caps; p is an ordered right attachment phase modulo five.",
+    "domain": "All attachment phases and arbitrary internal heights have proved geometry and facial recognition. Native colouring induction closes the subfamily n=2r.",
+    "actual_vertex_count": "20 + 10n; the native even-height member has 20 + 20r vertices.",
+    "literal_operation": "C(p,n+2) -> C(p+1,n), deleting the last two original rings and advancing the ordered right matching by one coordinate.",
+    "retained_geometry": "Injective retained vertices and darts, complete surviving stars, incidence and cyclic orders are preserved. Original edge pairing is preserved whenever both old endpoints survive. The exposed right ports receive their proved shifted partners.",
+    "class": "Connected, bridgeless, spherical cubic rotation systems, independently proved for every phase and height.",
+    "cursor": "The actual facial cursor equals the constructor row output. Each preterminal output has an exact six-dart face and the next terminal output has an exact five-dart cap face.",
+    "independent_recognition": "The constructor supplies the complete simple ordered cut, actual three-step return, cubic guard, all five/six faces and every internal depth guard. Whole-tube facial recognition takes no supplied occurrence or successful colouring.",
+    "next_inputs": "Both actual smaller family members independently supply fresh cuts, facial rows and whole-tube depth.",
+    "universal_reconstruction": "Every proper smaller Tait edge colouring admits a proper original colouring retaining cap dart colours. Two actual lifts share one intermediate colouring, rather than independent projected possibilities.",
+    "local_vs_recognizer_maps": "Literal local descent names the next capped family map. The general facial recognizer also supplies geometric shortening and reconstruction consumers. No equality between their differently represented smaller maps is inferred.",
+    "termination": "Each permitted local step removes exactly twenty actual vertices; the Step relation is well-founded by actual vertex count.",
+    "native_base": "Twenty vertices, sixty darts and twelve pentagonal faces, with an explicit proper colouring at every attachment phase.",
+    "coverage": "The named recognized_family_coverage branch proves class membership, native colourability and complete facial recognition for every C(p,2r).",
+    "limits": "This is a closed internally varying family, not constructor supply in arbitrary planar maps or a reducing alternative at an arbitrary pentagonal stop."
+  },
+  "load_bearing_declarations": [
+    "ZigzagRing.tube_trace",
+    "ZigzagRing.phasedTube_trace",
+    "CappedCorridor.literal_cursor_output",
+    "CappedCorridor.map_cursor_depth",
+    "CappedCorridor.map_cursor_stop",
+    "CappedCorridor.map_recognized_tube",
+    "CappedCorridor.local_reduction",
+    "CappedCorridor.local_deletion_twice",
+    "CappedCorridor.successive_reconstruction",
+    "CappedCorridor.map_facial_reconstruction",
+    "CappedCorridor.step_wellFounded",
+    "CappedCorridor.recognized_family_coverage"
+  ],
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagTubeCursorTrace.lean",
+      "source_bytes": 8337,
+      "source_sha256": "523049115fa98c38d5dbfd1630d2e30d68e35808de2a82aee32bf050eda385fa",
+      "olean_bytes": 493336,
+      "olean_sha256": "621e3166a45699ecccc33c9514c3b2e1d607ecbe758c5e8d2298f1229c3aa2d2",
+      "module_frontend_seconds": 3.7
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorCursorDepth.lean",
+      "source_bytes": 9117,
+      "source_sha256": "a92d8b857416825af402556ff54ba401ea0ff49db9977e44d19f7ba4834b86bc",
+      "olean_bytes": 704264,
+      "olean_sha256": "ab7e6eb96dd4978eaa51fd503f8d275e2e85281e6e3d5127528d34fc248f644f",
+      "module_frontend_seconds": 9.5
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorCursorDepthAudit.lean",
+      "source_bytes": 4038,
+      "source_sha256": "ab7809cc76a67d8ad3593dbcbd164937110a73e88cb9cbfd92fc4ed20faca320",
+      "olean_bytes": 3456,
+      "olean_sha256": "ba9f1c08327f01753c1a305d49ffeeaa981b29fa3a7b35318dc0c909636de2e5",
+      "module_frontend_seconds": 6.9
+    }
+  ],
+  "validation": {
+    "audit_roots": 18,
+    "audit_dependency_declarations": 12676,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 21492,
+    "timing_scope": "Observed module frontend times with imports available, including kernel checks. No full replay benchmark or checking-time savings claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.CappedCorridorCursorDepthAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_gate": "lake build kernelComplete",
+    "classical_gate_passed": true,
+    "observed_frontend_seconds_total_for_new_modules": 20.1
+  },
+  "remaining": [
+    "Geometric supply of a permitted constructor, or a certified strictly smaller stopping/collision alternative, beyond this family.",
+    "Coverage and termination for the full intended planar graph class.",
+    "Unrestricted D0099 repair remains a separate open problem."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "new_checking_time_savings_claimed_seconds": 0
+  }
+}

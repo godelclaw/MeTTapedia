@@ -241,9 +241,19 @@ an actual recognized row, its rotation law and the complete original ordered
 input. Both smaller maps independently supply the same recognition inputs.
 The [23-root audit](CappedCorridorFaceClassificationAudit.lean) and
 [all-face receipt](../../../../../tools/fourcolor/classical/capped-corridor-face-classification-measurements.json)
-record this structural proof, with no new certificate data. Internal
-hexagonal cursor depth for whole-tube facial recognition, universal
-constructor supply and the pentagonal stopping case remain open.
+record this structural proof, with no new certificate data. The
+[literal cursor trace](ZigzagTubeCursorTrace.lean) now follows every row's
+input, middle edge and output. Serial extension preserves the old paths and
+mates the last output to the new ring input. The
+[actual cursor consumer](CappedCorridorCursorDepth.lean) proves exact internal
+hexagonal depth and a final pentagonal face at every height and phase.
+Whole-tube recognition and two-step reconstruction consume these derived
+guards; both smaller family maps supply fresh depth. The
+[18-root audit](CappedCorridorCursorDepthAudit.lean) and
+[cursor receipt](../../../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
+also check literal local deletion, the common intermediate colouring and
+well-founded descent. Universal constructor supply and a reducing pentagonal
+stopping alternative outside this family remain open.
 The classical coverage catalogue and certificate dependencies are unchanged.
 
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).

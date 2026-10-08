@@ -10,9 +10,11 @@ Geometry and both successive occurrences are outputs of the construction;
 every final colouring lifts through the same intermediate witness, with
 all cap dart colours retained. The native base closes every even height.
 
-This branch concerns the stated capped family. Identifying the replacement
-with a local deletion that retains the original interior rows, and supplying
-such a corridor in a general ambient map, are separate geometry obligations.
+This branch concerns the stated capped family. `CappedCorridorLocalDeletion`
+proves the retained original stars for its literal local surgery;
+`CappedCorridorCursorDepth` derives the facial guards for whole-tube
+recognition. Supplying such a corridor in a general ambient map remains a
+separate geometry obligation.
 -/
 
 namespace Mettapedia.GraphTheory.FourColor.CappedCorridor

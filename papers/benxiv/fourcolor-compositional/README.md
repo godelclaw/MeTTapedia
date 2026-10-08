@@ -3,6 +3,15 @@
 Updated 8 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
+The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
+now closes an unbounded constructor family: literal two-row deletion,
+independent whole-tube facial recognition, strict class-preserving descent,
+compatible reconstruction and a native twenty-vertex base. Its face and
+cursor guards are derived at every height and attachment phase, including
+both smaller maps. The
+[worked account](tube-example/README.md#an-unbounded-capped-constructor-family)
+explains descent, construction and shared colouring witnesses. General
+geometric supply remains open, and the classical counts are unchanged.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
@@ -41,6 +50,11 @@ remain open.
   prism and diamond laws have literal reconstruction consumers under their
   stated hypotheses. Some retain finite repair certificates; these costs are
   distinct from structural compression.
+- Two opposite pentagonal caps and a width-five corridor now give a complete
+  native family induction at every even additional height. Deleting two rows
+  retains the original cap and prefix stars, advances the right attachment
+  by one port and loses exactly twenty vertices. Every smaller colouring
+  reconstructs; the actual cursor independently supplies the facial guards.
 - The new [general distinction law](../../../lean/mettapedia/Mettapedia/Cybernetics/DistinctionCalculus/PartitionedBoundary.lean)
   supports exact region-labelled updates, coarsening and common refinement.
   Its [D0099 consumer](../../../lean/fourcolor-classical/MettapediaFourColor/BoundaryDistinction.lean)

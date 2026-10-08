@@ -1604,6 +1604,64 @@ history equivalence is inferred.
 [diamond-supply-measurements]: ../../../../tools/fourcolor/classical/diamond-supply-measurements.json
 
 
+## An unbounded capped constructor family
+
+Two opposite pentagonal caps close a width-five zigzag corridor. Write
+`C(p,n)` for attachment phase `p` and `n+1` actual rings. This is an internal
+graph parameter: `C(p,n)` has `20+10n` vertices, rather than a fixed core with
+only different boundary words.
+
+```text
+left pentagon -- n+3 rings -- right pentagon
+                    |
+              delete last two rings
+              advance right port matching
+                    |
+left pentagon -- n+1 rings -- right pentagon
+```
+
+The [literal deletion](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorLocalDeletion.lean)
+implements `C(p,n+2) -> C(p+1,n)`. It retains all original cap and prefix
+vertices, their complete dart stars and cyclic orders, and every old edge
+whose two endpoints survive. The exposed right ports receive their exact
+new partners. Exactly twenty vertices disappear. The smaller map remains
+connected, bridgeless, spherical and cubic.
+
+Every proper smaller Tait edge colouring reconstructs a proper original colouring.
+The ring's complementary and shifted witnesses retain the same ordered seam
+assignments; cap dart colours stay fixed. Surviving corridor colours may
+change. Two reconstructions use one actual intermediate map and colouring,
+so their shared choices agree.
+
+Recognition is independently supplied. The left cap gives a complete simple
+ordered three-step cut. [Structural face classification](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorFaceClassification.lean)
+accounts for every actual dart: cap and cap-interface faces have length five,
+and internal seam faces have length six. The
+[cursor theorem](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorCursorDepth.lean)
+follows literal edge mates and vertex rotations to every successive row
+output. It proves all required internal six-face guards and the final
+five-face endpoint. The existing facial recognizer then constructs the
+whole embedded tube. Fresh cuts, face guards and depths are derived again
+in both smaller maps; no later occurrence or successful colouring is an input.
+
+The [native base and induction](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorInduction.lean)
+colour every `C(p,2r)`. The twenty-vertex base has twelve pentagonal faces and
+an explicit colouring at every phase. Actual vertex count proves termination.
+This realizes three levels in the compositional plan:
+
+| Level | What this family proves |
+| --- | --- |
+| Descent | Remove twenty vertices, preserve the induction class, and terminate at the native base. |
+| Literal construction | Build height by serial ring gluing; deletion retains original stars and changes the specified seam partners. |
+| Witness composition | Every smaller colouring lifts through compatible ring choices; successive lifts share one actual middle witness. |
+
+The [receipt](../../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
+and 18-root audit exclude complete Four Colour endpoints and finite tube
+stabilization certificates. No new colouring table is used. This is a complete
+family reduction and induction. It does not prove that every planar map
+supplies such a corridor or a reducing alternative at a pentagonal stop.
+Coverage remains 633 configurations and 629 original certificate dependencies.
+
 ## Two-row deletion with a cyclic seam shift
 
 The [new reduction][twist-reduction] uses a freedom that the exact-support

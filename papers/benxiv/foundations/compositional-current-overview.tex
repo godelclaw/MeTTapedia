@@ -81,6 +81,10 @@ Literal zigzag tubes &
 Uniform support and physical shortening results retain exterior witnesses.
 A supplied tube can be shortened; these laws do not assert that every map
 contains a suitable tube. \\
+Capped width-five corridors &
+An unbounded internal-height family has a native base, literal local
+shortening, independently derived facial recognition, compatible
+reconstruction and well-founded descent. \\
 Even-width padded caps &
 One cyclic-choice argument reconstructs smaller cycle colourings while
 fixing the exterior. The even-width domain is explicit; odd widths require
@@ -109,6 +113,66 @@ The complete source-construction theorem is existential. It guarantees
 successful compatible choices along a valid complete sweep. It does not
 say that every arbitrary partial colouring extends at every next step,
 nor does it supply a new executable colouring algorithm.
+
+\subsection{One complete constructor-family induction}
+\label{sec:current-capped-family}
+
+Close a width-five zigzag corridor with two oppositely oriented pentagonal
+caps. Write $C_{p,n}$ for right attachment phase $p\in\mathbb Z/5\mathbb Z$
+and $n+1$ literal rings. Its internal graph varies with $n$; the vertex count
+is $20+10n$. The local operation is
+\[
+                         C_{p,n+2}\ \longrightarrow\ C_{p+1,n}.
+\]
+Delete the last two original rings and advance the ordered right matching
+by one port. All cap and prefix vertices retain their original complete
+dart stars and cyclic orders. Every old edge with both endpoints surviving
+retains its pairing. The exposed right ports receive the computed new
+partners. Exactly twenty vertices disappear. The smaller map is again
+connected, bridgeless, spherical and cubic.
+
+Every proper smaller Tait colouring reconstructs a proper original
+colouring. One ring witness, its complementary witness and its shifted
+witness agree at their actual intermediate words. Their composition
+recreates three rings from one, with the shifted output required by the
+smaller matching. Cap dart colours stay fixed; surviving corridor colours
+may change. Two successive operations use the same intermediate map and
+one common colouring witness.
+
+The occurrence and its facial guards are independently derived. The left
+cap supplies a complete simple ordered cut with an actual three-step
+return. Every open-tube dart belongs to a boundary arc or an internal
+six-cycle. Sewing the caps closes boundary arcs into pentagons, so every
+actual face has length five or six. The dart cursor follows original edge
+mates and vertex rotations to each successive row output. Every internal
+output has a six-dart face; the final right output has a five-dart cap face.
+These observations feed the whole-tube recognizer. Both smaller maps
+supply fresh cuts, short faces and cursor depths without assumed later
+occurrences or successful colourings.
+
+The twenty-vertex base has twelve pentagonal faces and an explicit colouring
+at every phase. Induction colours every $C_{p,2r}$. The actual vertex count
+gives well-founded descent. This realizes the programme's three levels on
+the stated family:
+\begin{enumerate}
+\item \emph{Descent:} strict size decrease, class preservation and a native base.
+\item \emph{Construction:} serial ring gluing and literal deletion of original rows.
+\item \emph{Composition:} compatible ring choices and a shared intermediate witness.
+\end{enumerate}
+
+The kernel declarations are \path{CappedCorridor.local_reduction},
+\path{map_cursor_depth}, \path{map_recognized_tube},
+\path{map_facial_reconstruction} and \path{recognized_family_coverage},
+in the Four Colour namespace. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json}{replay receipt}
+records the 18-root audit and source costs. Complete Four Colour endpoints
+and finite tube stabilization certificates are absent; no new colouring
+table is introduced.
+
+This is a complete family induction. It does not supply such a constructor
+in every planar map, nor a reducing alternative at an arbitrary pentagonal
+stop. Classical coverage retains all 633 configurations and 629 original
+certificate dependencies.
 
 \section{Geometric coverage is the decisive missing theorem}
 \label{sec:current-coverage}
