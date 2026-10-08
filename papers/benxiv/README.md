@@ -1,7 +1,7 @@
 # Ben Goertzel proof-attempt formalization index
 
 Yang–Mills entry updated: 2026-10-07. Four Colour entry updated: 2026-10-08.
-Navier–Stokes entry updated: 2026-10-05. The P-versus-NP entry retains its earlier status.
+Navier–Stokes entry updated: 2026-10-08. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
 mechanism, checked family reductions, the open geometric coverage theorem
@@ -27,7 +27,7 @@ structure fields or passed as named premises.
 |---|---|---|---|
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
-| Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and control of complete histories; originally a heat lift to `SDiff(T³)` with an identity-energy bound | The H1 adjoint bound fails in the audited shear model. Actual local evolution and conditional continuation are checked on both domains. Compatible whole-space histories and distinction observers are Lean-certified. Analytic coupled-parent calculations pay the leading return and show a depleting next correction; the full arbitrary-data history payment remains open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
+| Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and control of complete histories; originally a heat lift to `SDiff(T³)` with an identity-energy bound | The H1 adjoint bound fails in the audited shear model. Actual local evolution and conditional continuation are checked on both domains. Compatible whole-space histories and distinction observers are Lean-certified. Analytic original-energy reserves pay complete retained-parent histories at every finite amplitude. An enclosed original unforced prefix has positive accumulated finer signed cost, so zero allowance fails. A finite full-datum finer payment, changing scales and arbitrary-data closure remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Actual SU(2) scale-two Haar blocking, finite-depth composition and spatial contraction are checked on an explicit strong-coupling interval. Eliminated Maxwell fluctuations have a volume-independent gap `1/4096` modulo gauge, with the Wilson normalization, spatial Gaussian curvature decay and a normalized quadratic-energy covariance row sum at most `3/2`. The actual nonlinear identity fiber has exact Haar reduction, uniform physical moments of every positive integer order, an integrated cubic remainder and same-law energy-covariance error of order beta^(-1/2), and exponential costs for specified reflected families of bad cells. Spatial summability, Gaussian replacement and retained-background control remain open. Exact transport retains discarded covariances: their spatial control along the weak-coupling trajectory, entrance, and the nontrivial continuum construction remain open. Detailed extraction audits and numerical diagnostics are retained in appendices. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
@@ -120,21 +120,30 @@ Lagrangian transport, geometric feedback and history control without relying
 on that bound. Actual local solutions, pressure, uniqueness and conditional
 continuation are now available separately on the torus and whole space.
 
-The recent coupled-parent benchmark retains every generated output and the
-canonical pressure. Its original heat source has zero self-nonlinearity, yet
-actual parent interactions generate positive stretching. The complete leading
-return has a finite original-data payment; the next amplitude correction is
-strictly depleting in every parent channel. An actual-flow comparison follows
-in a precisely stated small-amplitude finite-interval regime. These physical
-results are analytic with exact arithmetic checks, not newly Lean-certified
-PDE estimates.
+The coupled-parent benchmark retains every generated output and canonical
+pressure. Original kinetic dissipation pays the complete moving-parent source,
+its stochastic memory and the retained joint component's mixed-pressure
+influence at every finite amplitude. A finer field generated from an empty
+tail has negative early pressure work and positive later work on one actual
+global small-data history. Permanent favorable geometry is therefore
+insufficient, although a finite original-data payment remains possible.
+
+A separate complete enclosure starts from `(3cos y+cos z,0,cos x)` at exact
+viscosity `1/5000`. It retains forty-five continuous velocity intervals,
+the complete continuum residual, rational time quadrature and inherited
+`L2/H1` error. On the actual unforced prefix through time `45/64`, accumulated
+finer signed cost exceeds `3.44e-7`. This refutes zero allowance against the
+selected diffusion share, not a finite allowance or global regularity.
+These physical estimates and enclosures are analytic/computational, not
+newly Lean-certified PDE results.
 
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical
 identification shows why directional parent information matters. A summary
 preserving a valid upper cost bound can still suffice. The complete evolving
-higher return, concentration and arbitrary-data history payment remain open.
+finer payment, concentration, controlled changing scales and arbitrary-data
+history bound in both domains remain open.
 Detailed derivations and checks are in the
 [NS integration guide](../../lean/navier-stokes/README.md) and
 [lab catalogue](../../lean/navier-stokes/labs/README.md).

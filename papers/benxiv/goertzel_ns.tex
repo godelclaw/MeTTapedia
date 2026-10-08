@@ -85,6 +85,10 @@ a finite Bellman payment. A finer field generated from an empty tail
 initially depletes and later has positive own-pressure work along one actual
 globally regular unforced history. Its explicit amplitude is very small;
 the example rules out permanent depletion, not complete history payment.
+A separate complete finite-prefix enclosure from the original datum
+$(3\cos y+\cos z,0,\cos x)$ at $\nu=1/5000$ gives accumulated finer signed
+cost greater than $3.44\times10^{-7}$ by time $45/64$. Thus the proposed
+reserve must pay positive bursts; zero allowance is insufficient.
 A finite finer contract before all same-datum prefixes supplies an order-one
 continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
@@ -2114,6 +2118,108 @@ Closing the family history, extending its geometric mechanism to arbitrary
 data, and transferring all necessary estimates in both domains remain
 unproved. Individual enclosed histories do not establish that uniform law.
 
+\subsection{A complete original history can exceed the finer diffusion allowance}
+\label{sec:current-finer-cost}
+
+The signed contract \eqref{eq:current-finer-signed-cost} permits a finite
+allowance. Its zero-allowance version is a concrete stronger assertion:
+\(\int_0^t a_r\le0\) on every original prefix. A complete finite-prefix
+enclosure tests that assertion at
+\[
+ u_0=(3\cos y+\cos z,0,\cos x),\qquad
+ \nu=\frac1{5000},\qquad T=\frac{45}{64}.
+\]
+The finer field starts empty. All velocity components, canonical pressure
+and generated outputs are retained. The complete actual-flow comparison gives
+\begin{equation}\label{eq:current-finer-positive-cost}
+ \int_0^{45/64}a_r(t)\,dt>\frac{43}{125000000}
+                              =3.44\times10^{-7}.
+\end{equation}
+Thus neither zero allowance nor permanent absorption of own pressure
+by the selected diffusion share can hold throughout this family.
+
+\paragraph{A joint source comparison spends the smaller error.}
+Let $U$ be the actual unforced flow and $V$ the exact continuous solenoidal
+reference, with the same original datum. Write
+\[
+ x=\|U-V\|_2,\quad y=\|\nabla(U-V)\|_2,\quad
+ r_V=(I-\mathbb P_v)V,\quad c_V=|r_V|^2r_V.
+\]
+The complete quadratic parent map already obeys
+$\|h_v(z)\|_2\le2\sqrt{198}\|z\|_2^2$.
+Polarization and the parallelogram identity give
+\[
+ \|h_v(U)-h_v(V)\|_2\le D_Hx,\qquad
+ D_H=2\sqrt{198}(\sqrt{E_0}+\|V\|_2).
+\]
+Both material legs and the projected nonlinear source remain joint.
+The parent projection is orthogonal and commutes with $\Delta$, so
+$\|r_U-r_V\|_2\le x$ and $\|r_U-r_V\|_6\le17y$.
+Set $A=\|r_V\|_\infty$, $H_v=\|h_v(V)\|_2$ and
+$J_V=\langle c_V,h_v(V)\rangle$. Polynomial differences give
+\[
+ \begin{aligned}
+ d_c&=3A^2x+3A\sqrt{x}(17y)^{3/2}+(17y)^3,\\
+ d_F&=4A^3x+6A^2x^2+4Ax^{3/2}(17y)^{3/2}+x(17y)^3,\\
+ d_g&=d_c(H_v+D_Hx)+\|c_V\|_2D_Hx+\frac35d_F|J_V|.
+ \end{aligned}
+\]
+These bound the cubic field, fourth moment and weighted parent-work
+differences respectively. Only the nonlinear cubic remainder spends the
+larger derivative error; the leading differences spend $x$.
+
+\paragraph{The complete quartic identity supplies a lower bound.}
+For $M_r=\int|r|^2|\nabla r|^2\ge0$, the actual material equation gives
+\[
+ \int_0^T a_r
+ =W_r(T)-W_r(0)+\frac85\int_0^T w_r\langle|r|^2r,h_v(U)\rangle
+                   +\frac{8\nu}{5}\int_0^T w_rM_r.
+\]
+Since $r(0)=0$, $W_r(0)=1$. Dropping only the last nonnegative term yields
+\[
+ \int_0^T a_r\ge W_V(T)-1+\frac85\int_0^T w_VJ_V
+                  -\frac25d_F(T)-\frac85\int_0^T d_g.
+\]
+This is a lower bound; it does not give an upper bound on the actual cost.
+It avoids requiring an unpriced pointwise second-derivative error.
+
+\paragraph{Every interval and the full continuum error are retained.}
+The reference has forty-five quintic Bernstein intervals of length $1/64$,
+with exact inherited endpoints. Stored normalized coefficients are dyadic
+rationals; exact Hermitian and Leray reconstruction defines the reference.
+The existing explicit Fourier enclosure retains the complete quadratic NS
+residual, including outputs beyond the numerical Galerkin band, and prices
+roundoff on every interval. The inherited $L^2/H^1$ comparison constructs
+the actual smooth unforced prefix through $T$. The reference defect is
+not a force on that fluid.
+
+The physical viscosity is exactly $1/5000$. The dyadic proposal viscosity's
+difference is included in the full residual price. Complete parent work
+is enclosed by rational Gauss root and weight brackets and an analytic
+Cauchy remainder over every time interval. Spatial products retain the
+necessary zero modes; the finite parent observation excludes the specified
+high aliases. The endpoint, quadrature and actual-flow transfer are priced
+together. The raw-curve hash, initial datum, consecutive intervals and
+original clock agree across both consumers.
+
+The enclosed endpoint/parent reference lower bound exceeds
+$3.455\times10^{-7}$. The complete actual-flow transfer price is below
+$7.692\times10^{-10}$; the reference interval already includes spatial
+roundoff and the full quadrature remainder. The final errors satisfy
+$\|U-V\|_2<3.861\times10^{-10}$ and
+$\|\nabla(U-V)\|_2<2.438\times10^{-8}$.
+The archived exact rational lower bound is larger than the conservative
+value in \eqref{eq:current-finer-positive-cost}.
+
+This refutes zero allowance and consequently permanent absorption
+$P(r)\le\nu D_f/2$ on all prefixes of this family. The existing initial
+jets retain negative early pressure work. A finite later positive burst
+is compatible with a finite full-datum allowance; it does not establish
+a singularity or price all later returns. The three replay scripts and
+paired receipts retain the full generating and consuming computations.
+The physical comparison and certificate are analytic/computational under
+the stated arithmetic model, not new Lean PDE theorems.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2189,6 +2295,11 @@ Reachable finer pressure reversal
  & Entire exact fourth coefficient and exponential enclosure;
    analytic original remainder and actual global small-amplitude history
  & Complete finer signed cost or resultant at arbitrary amplitude \\
+Positive accumulated finer signed cost
+ & Complete forty-five-interval velocity enclosure, rational parent-work
+   quadrature and inherited actual-flow error; cost $>3.44\times10^{-7}$
+ & Zero allowance refuted; finite original-data payment remains open;
+   not Lean-certified \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2230,6 +2341,8 @@ The current source entry points are:
        signed-resultant consumer are PPM1--PPM13.
        Joint geometric reversal, complete mixed-pressure payment and its
        finer consumer are GPD1--GPD13.
+       The finer projection and Bellman consumer are FPR1--FPR13;
+       the complete positive signed-cost enclosure is FSC1--FSC8.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -2298,6 +2411,15 @@ The current source entry points are:
        original analytic remainder constants and complete material fixtures.
        Actual global sign transfer and the combined-parent Bellman consumer
        remain analytic; complete finer history payment is open.
+ \item \path{finer_pressure_prefix.py},
+       \path{finer_pressure_cost_enclosure.py} and
+       \path{finer_pressure_cost_certificate.py}, with
+       \path{finer_pressure_prefix_results.json} and
+       \path{finer_pressure_cost_results.json}: full continuum residual,
+       exact inherited reference, rational quadrature and complete
+       $L^2/H^1$ cost transfer on the original prefix of length $45/64$.
+       The positive lower bound refutes zero allowance, not finite
+       full-datum payment. The PDE comparison remains analytic.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

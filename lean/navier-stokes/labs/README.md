@@ -62623,3 +62623,183 @@ the particular epsilon*U datum is not asserted.
 PDE identification, analytic remainder transfer and full-prefix estimates remain analytic;
 no Lean declarations or axioms change. The next physical target is the
 complete signed finer cost FPR12 or the finer resultant GPD8.
+
+## A complete original history exceeds the finer diffusion allowance
+
+The zero-allowance version of FPR12 is false on one actual unforced
+history. On the normalized torus of period `2π`, take
+
+```text
+u0=(3cos y+cos z,0,cos x), nu=1/5000, T=45/64,
+v=P_vu, r=u-v, r(0)=0,
+F=||r||4^4, Df=||grad|r|²||2², P(r)=-<|r|²r,b(r)>,
+W=(1+F)^(2/5), w=(1+F)^(-3/5),
+a_r=w[(8/5)P(r)-(4nu/5)Df].                          (FSC1)
+```
+
+`P_v` is exactly the joint parent projection in FPR11: the entire low
+band, both interacting band-three shapes and the named band-five shear.
+It is orthogonal and commutes with `Delta`; it need not commute with
+individual coordinate derivatives. Its receiver `r` is the actual
+projection remainder, not an independently prescribed NS solution.
+The complete finite-prefix enclosure gives
+
+```text
+integral_0^(45/64) a_r > 43/125000000 = 3.44e-7.       (FSC2)
+```
+
+Consequently both `a_r<=0` at all times and the weaker prefix law
+`integral_0^t a_r<=0` fail. The reserve in FPR12 is allowed to pay positive
+bursts. FSC2 neither refutes a finite full-datum allowance nor constructs
+an unforced singularity. The small-amplitude global sign-change example
+FPR10 is a separate result.
+
+### The exact quartic identity avoids an unpaid derivative observation
+
+The actual material equation is FPR11, including the whole coupled source
+`h_v`. Put `M=integral |r|²|grad r|²>=0`. Transport cancels, while pressure,
+both parent legs and viscosity remain:
+
+```text
+Fprime=4P(r)-4<|r|²r,h_v>-4nu M-2nu Df,
+integral_0^T a_r=W(T)-1+(8/5)integral_0^T w<|r|²r,h_v>
+                           +(8nu/5)integral_0^T w M. (FSC3)
+```
+
+Dropping only the last nonnegative term gives a lower bound. It does not
+give an upper bound on the actual signed cost. The named consumer therefore
+needs an endpoint fourth moment and complete weighted parent work, rather
+than a pointwise second-derivative pressure-error estimate.
+
+### Complete joint-source work transfers through L2 and H1 error
+
+Let `V` be the exact continuous solenoidal reference, `U` the actual
+same-datum unforced flow, `x=||U-V||2`, `y=||grad(U-V)||2` and
+`E0=||u0||2²=11/2`. FPR11 supplies the diagonal quadratic bound
+`||h_v(z)||2<=2sqrt(198)||z||2²`. Polarize the entire source, use the
+parallelogram identity and rescale the two inputs. Then
+
+```text
+||h_v(U)-h_v(V)||2<=DH x,
+DH=2sqrt(198)(sqrt(E0)+||V||2).                       (FSC4)
+```
+
+All source components and their shared choices remain in this comparison.
+It does not replace the surrounding fluid with an external force.
+
+The conservative mean-zero torus Sobolev constant is 17. To obtain it,
+coordinate fundamental-theorem bounds and the product integral inequality
+give `||g||_(3/2)<=||g||1+(2π/sqrt(3))||grad g||1`. Apply this to `g=f^4`,
+use `||f||4^4<=||f||2||f||6^3`, and divide by `||f||6^3`. Thus
+`||f||6<=||f||2+(8π/sqrt(3))||grad f||2`. Mean-zero Poincaré and
+`1+8π/sqrt(3)<17` give the claim. Componentwise application and Minkowski
+give the same vector bound. Orthogonality and commutation with `Delta`
+therefore imply `||r_U-r_V||2<=x` and `||r_U-r_V||6<=17y`.
+
+Write `A=||r_V||infinity`, `H_v=||h_v(V)||2`, `c_V=|r_V|²r_V` and
+`J_V=<c_V,h_v(V)>`. Polynomial differences and interpolation give
+
+```text
+dc=3A²x+3A sqrt(x)(17y)^(3/2)+(17y)^3,
+dF=4A³x+6A²x²+4A x^(3/2)(17y)^(3/2)+x(17y)^3,
+dg=dc(H_v+DHx)+||c_V||2 DHx+(3/5)dF |J_V|.            (FSC5)
+```
+
+These control the cubic-field, fourth-moment and weighted parent-work
+differences. The leading terms spend the smaller L2 error; the nonlinear
+remainder still retains H1 control. Since `|W_U-W_V|<=(2/5)dF`, FSC3 yields
+
+```text
+integral_0^T a_r >= W_V(T)-1+(8/5)integral_0^T w_V J_V
+                         -(2/5)dF(T)-(8/5)integral_0^T dg. (FSC6)
+```
+
+### Every original interval and continuum output is enclosed
+
+`finer_pressure_prefix.py` proposes forty-five quintic Bernstein intervals
+of length `1/64` on a 64-mode-per-coordinate grid, with proposal time step
+`1/1024`. The reference is the exact Hermitian/Leray reconstruction of its
+stored dyadic coefficients. Every consecutive endpoint is identical and
+the initial datum is exact. Reused `pressure_prefix_certificate.py` checks
+the full time-polynomial NS residual, including every nonlinear output
+outside the Galerkin band, roundoff and inherited L2/H1 error. Its PDE
+comparison constructs the actual smooth unforced prefix through `45/64`.
+The reference defect is not a force on that flow.
+
+`finer_pressure_cost_enclosure.py` retains the entire orthogonal source
+and fourth moment. Spatial products retain their zero modes; explicit
+support checks exclude aliases from the finite parent observation.
+Numerical Gauss roots are proposals only: rational sign brackets isolate
+every root, interval derivatives enclose the weights and exact moments
+check the quadrature. On the complete complex time disc, the fourth
+moment stays below `1/2` in absolute value, making the weight holomorphic.
+Cauchy's derivative bound prices the whole quadrature remainder. Fifth
+roots are bounded by exact rational fifth-power comparisons.
+
+The proposal viscosity is the binary64 number `.0002`; the physical
+viscosity is exactly `1/5000`. The consumer pays their difference in both
+the L2 and H1 residuals before propagating physical error. It verifies all
+forty-five reference hashes, endpoints, clocks and the complete curve hash:
+
+```text
+560963adf30017746f08f76ccce1d2c4051bdf8b0d0bc3c3a6dc8e5a679f0a2f.
+```
+
+The reference lower interval for the endpoint-plus-parent expression is
+approximately `[3.4557347748787653e-7,3.4943863929840666e-7]`; its spatial
+roundoff and complete quadrature remainder are already included. The
+additional actual-flow transfer price is below `7.692e-10`. The final
+physical errors and conservative reported lower bound are
+
+```text
+||U(T)-V(T)||2<3.861e-10,
+||grad(U(T)-V(T))||2<2.438e-8,
+actual signed-cost lower > 43/125000000.              (FSC7)
+```
+
+The exact fractions and all interval receipts are archived in
+`finer_pressure_prefix_results.json` and `finer_pressure_cost_results.json`.
+Their generating-source fingerprints are retained; a separate
+`replay_sources_sha256` map identifies the portable supplied versions.
+Source relocation is not credited as a new numerical enclosure.
+
+### Replay and mathematical scope
+
+From this package directory, the independent checks are
+
+```sh
+python3 -O labs/finer_pressure_cost_enclosure.py
+python3 -O labs/finer_pressure_cost_enclosure.py --field-check
+python3 -O labs/finer_pressure_cost_enclosure.py --source-check
+```
+
+The field fixtures independently verify both signs of complete parent
+work. The source fixtures retain both material legs at finer frequencies
+1, 4 and 16 and check the joint polarization and source prices. These
+fixtures are identities, not claims of benchmark reachability. To regenerate
+the full reference and its separate signed-cost enclosure:
+
+```sh
+python3 -O labs/finer_pressure_prefix.py \
+  --directory finer-prefix-slabs --out finer-prefix-replay.json
+python3 -O labs/finer_pressure_cost_certificate.py \
+  --directory finer-prefix-slabs --velocity-result finer-prefix-replay.json \
+  --out finer-cost-replay.json
+```
+
+The raw intervals are regenerated; the committed receipts alone do not
+reconstruct their spatial residuals. The certificate uses the stated
+IEEE binary64 model, explicit Fourier enclosures, rational quadrature
+and an analytic PDE comparison. It is not a Lean kernel theorem.
+No Lean declarations or axioms change.
+
+```text
+Original datum -> complete unforced prefix -> positive finer burst
+                                            -> finite payment still needed. (FSC8)
+```
+
+The next physical target remains one finite original-data allowance for
+FPR12 on every same-datum prefix and at every finite parent amplitude.
+It must retain changing geometry, all generated parents and spent stocks.
+FSC2 removes the zero-allowance shortcut; it does not settle that history
+estimate, supply a scale-uniform price or establish the whole-space transfer.

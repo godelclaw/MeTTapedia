@@ -39,6 +39,11 @@ sufficient contract: an explicit Bellman comparison already pays its complete
 combined parent. A reached finer field starts with favorable pressure work
 and later reverses on one actual globally regular unforced history.
 This permits finite bursts and rules out permanent depletion as its payment.
+A separate complete original-prefix enclosure at viscosity `1/5000`
+gives accumulated finer signed cost greater than `3.44e-7` by time `45/64`.
+It refutes zero allowance against the selected diffusion share while retaining
+the full continuum residual and inherited error. A finite original-data
+allowance may still pay this burst and all later returns.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
@@ -65,6 +70,18 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [positive accumulated finer cost](labs/README.md#a-complete-original-history-exceeds-the-finer-diffusion-allowance)
+starts from `(3cos y+cos z,0,cos x)` with an empty finer field and exact
+physical viscosity `1/5000`. Forty-five continuous reference intervals,
+complete continuum residuals, rational time quadrature and a joint-source
+`L2/H1` comparison enclose an actual unforced smooth prefix through `45/64`.
+Its integrated signed cost is greater than `3.44e-7`. This refutes zero
+allowance and permanent absorption by the selected diffusion share.
+The lower-bound identity drops only nonnegative diffusion; it supplies no
+upper bound on the actual cost. Finite full-datum payment remains open.
+The enclosure and PDE comparison are analytic/computational under the
+stated arithmetic model, not new Lean PDE theorems.
 
 The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
 follows the same coupled-parent datum with an initially empty finer field.
