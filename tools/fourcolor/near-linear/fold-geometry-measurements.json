@@ -1,0 +1,74 @@
+{
+  "classification": "KERNEL_CHECKED_UNIFORM_CONTRACTION_GEOMETRY_AND_EXACT_INDUCTION_COLOURING_INPUT; USEFUL_REPAIR_AND_SUPPLY_OPEN",
+  "pins": {
+    "reference_fourcolor_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "near_linear_catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53"
+  },
+  "geometric_domain": {
+    "ambient": "Finite simple graph with a planar triangular dart rotation; vertexwise cyclicity is used for the exact colouring interpretation.",
+    "reading": "Injective D0099 graph reading with complete core stars. A cyclic source reading derives those stars.",
+    "operation": "Contract core edges 0--1 and 1--4; retain surviving parallel darts.",
+    "smaller_dual_class": "PlanarBridgelessPlainPrecubic",
+    "decrease": "Four fewer darts in the raw contracted map; the literal simple quotient has two fewer ambient vertices."
+  },
+  "proved": [
+    "Only the selected tree edges have equal folded endpoints; the raw contracted map is loopless.",
+    "Planarity and plainness are preserved; the smaller dual is precubic because facial cycles only lose darts.",
+    "Node cycles are exactly the literal quotient vertex labels.",
+    "Every genuine quotient edge lifts to an actual surviving dart.",
+    "Supplied dart colourings and actual quotient colourings transport without changing colours on surviving darts.",
+    "In a connected ambient graph, the entire quotient colouring is retained after the round trip.",
+    "Smaller-map induction supplies an actual quotient colouring.",
+    "The cyclic reading, induction input and existing relative elimination law supply a compatible five-vertex preparation without fixed old core colours."
+  ],
+  "actual_consumers": {
+    "models": 2,
+    "original_vertices_each": 39,
+    "literal_quotient_vertices_each": 37,
+    "original_darts_each": 222,
+    "raw_contracted_darts_each": 218,
+    "previous_simple_quotient_darts": 210,
+    "scope": "The base sphere and the sphere with a degree-seven boundary port consume the same laws. These are supplied occurrences, not occurrence coverage."
+  },
+  "audit": {
+    "target": "MettapediaFourColor.StripFoldGeometryAudit",
+    "roots": 24,
+    "dependency_declarations": 11848,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints_in_audited_closures": false,
+    "bulk_repair_tables_in_audited_closures": false
+  },
+  "local_checking_seconds": {
+    "StripFoldColouring": 4.8,
+    "StripFoldSurgeryExample": 2.0,
+    "StripFoldGeometryAudit": 8.2
+  },
+  "timing_scope": "Frontend module checking with built dependencies; no whole-proof saving or colouring-algorithm runtime bound claimed.",
+  "new_strategy_certificate_bytes": 0,
+  "new_lean_source_bytes": 48811,
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldSurgery.lean": "f81fa697db193c12877c1c0ca11f17c4492865cc21f5157eddd3d91d9eb6d085",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldCycles.lean": "18d361a8b7d9cf089d4f5817182febf47624709c5fed6fdb33bf13dc6981ec05",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldColouring.lean": "86a57301ab82729c053a1b80f00362a2411a031951984390011922ab9cc1a346",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldSurgeryExample.lean": "a565af6386eb9ddff5873476037c741dc307ad68bf5c699604f4818be3b13f5f",
+    "lean/fourcolor-classical/MettapediaFourColor/StripFoldGeometryAudit.lean": "69690ca3efd949846037e3ec4912d10462c23f3bea22fcde980cc7664601cbba"
+  },
+  "remaining": [
+    "Uniform useful adaptive preparation and restoration of all three holes.",
+    "A varying internal construction family rather than only a fixed patch in arbitrary surroundings.",
+    "Independent occurrence and guard supply consumed in a named coverage branch.",
+    "A generic triangular rotation on the simple quotient after parallel-edge cleanup, if that representation is required."
+  ],
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "whole_proof_kernel_savings_claimed": false,
+  "regression_gates": {
+    "MettapediaFourColor.StripFoldGeometryAudit": "passed; 24 roots and 11,848 declarations",
+    "kernelComplete": "passed; seven complete replay modules, using the pinned prepared reference artifacts",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  }
+}

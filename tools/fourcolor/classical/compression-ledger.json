@@ -3609,7 +3609,7 @@
       "record": "../near-linear/fold-input-measurements.json",
       "status": "Generic quotient/readback contract, ambient strict decrease, literal smaller-sphere geometry and two adaptive reconstruction consumers kernel checked.",
       "evidence": "An injective D0099 reading with complete core stars folds core path 0-1-4. Equal split-end colours are the exact partial-map contract, and the quotient removes two ambient vertices. The 37-vertex spherical consumer supplies two actual smaller-map colourings whose three fresh switches restore the 39-vertex graph. Connected-pair representatives prove the initial one-query obstruction without enumerating switch subsets. Two inputs from the same smaller sphere have identical five-hole-neighbour colours but different next-query repair availability. Sixteen audit roots cover 11,850 declarations.",
-      "scope": "Ambient planarity is certified for the literal fixture only. General induction-class preservation, uniform useful preparation, variable internal family construction and independent occurrence supply remain open. The five-neighbour observation obstruction makes no claim about all eleven boundary ports or every richer interface. No uniform three-switch bound is inferred.",
+      "scope": "The graph-map laws in this earlier step alone certify ambient planarity only for the literal fixture. The subsequent path_fold_geometry_induction entry supplies a uniform raw contracted induction map and exact colouring interpretation. Uniform useful preparation, variable internal family construction and independent occurrence supply remain open. The five-neighbour observation obstruction makes no claim about all eleven boundary ports or every richer interface. No uniform three-switch bound is inferred.",
       "new_strategy_certificate_bytes": 0,
       "new_lean_source_bytes": 46346,
       "credited_compression": false,
@@ -7085,5 +7085,45 @@
     "original_certificate_dependencies_removed": 0,
     "complete_assembly_checks_removed": 0,
     "credited_kernel_seconds_saved": 0
+  },
+  "path_fold_geometry_induction": {
+    "status": "KERNEL_CHECKED_UNIFORM_CONTRACTION_GEOMETRY_AND_EXACT_INDUCTION_COLOURING_INPUT; USEFUL_REPAIR_AND_SUPPLY_OPEN",
+    "record": "../near-linear/fold-geometry-measurements.json",
+    "contribution": "Two actual planar contractions supply a strict smaller dual in the induction class. Exact node-cycle and colouring bridges supply the literal quotient input and compatible five-vertex preparation from cyclic source readings.",
+    "domain": {
+      "ambient": "Finite simple graph with a planar triangular dart rotation; vertexwise cyclicity is used for the exact colouring interpretation.",
+      "reading": "Injective D0099 graph reading with complete core stars. A cyclic source reading derives those stars.",
+      "operation": "Contract core edges 0--1 and 1--4; retain surviving parallel darts.",
+      "smaller_dual_class": "PlanarBridgelessPlainPrecubic",
+      "decrease": "Four fewer darts in the raw contracted map; the literal simple quotient has two fewer ambient vertices."
+    },
+    "audit": {
+      "target": "MettapediaFourColor.StripFoldGeometryAudit",
+      "roots": 24,
+      "dependency_declarations": 11848,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_endpoints_in_audited_closures": false,
+      "bulk_repair_tables_in_audited_closures": false
+    },
+    "new_strategy_certificate_bytes": 0,
+    "new_lean_source_bytes": 48811,
+    "remaining": [
+      "Uniform useful adaptive preparation and restoration of all three holes.",
+      "A varying internal construction family rather than only a fixed patch in arbitrary surroundings.",
+      "Independent occurrence and guard supply consumed in a named coverage branch.",
+      "A generic triangular rotation on the simple quotient after parallel-edge cleanup, if that representation is required."
+    ],
+    "additional_catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "whole_proof_kernel_savings_claimed": false,
+    "regression_gates": {
+      "MettapediaFourColor.StripFoldGeometryAudit": "passed; 24 roots and 11,848 declarations",
+      "kernelComplete": "passed; seven complete replay modules, using the pinned prepared reference artifacts",
+      "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+    }
   }
 }

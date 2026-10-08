@@ -377,8 +377,32 @@ to the whole original map minus the middle vertex, keeping the split ends
 equal. Conversely, every proper partial colouring with equal ends descends
 to that quotient and retains the same joint witness. Lean proves these laws
 for arbitrary finite surroundings with exact source stars. A literal
-37-vertex spherical quotient supplies the checked geometric consumer;
-general ambient class preservation remains open.
+37-vertex spherical quotient supplies one checked geometric consumer.
+
+The geometric induction input is now uniform. Two actual edge contractions
+join that path in the ambient rotation while retaining parallel edges as
+distinct darts. Complete source stars exclude any extra collapsed edge;
+the smaller map is planar and loopless. Its dual is planar, bridgeless,
+plain and precubic, with four fewer darts: it belongs to the explicit
+smaller-map induction class. Its node cycles are exactly the literal
+quotient vertices. A supplied dart colouring therefore transports to a
+proper quotient colouring, preserving every surviving dart colour. In a
+connected surrounding graph, transporting a quotient colouring in both
+directions retains the entire witness.
+
+The original 39-vertex spheres have 222 darts; their raw contracted maps
+have 218. The earlier simple quotient has 210, since it removes four
+parallel edges as well. These representations have an exact colouring
+bridge; a generic triangular rotation on the simple quotient after that
+cleanup remains a separate geometric construction. The induction consumer
+uses the raw contracted dual and needs no complete Four Colour theorem.
+An injective cyclic source reading derives the complete core stars, and
+the resulting induction colouring supplies the existing five-vertex
+preparation. The
+\href{../../tools/fourcolor/near-linear/fold-geometry-measurements.json}{twenty-four-root audit}
+checks this chain in arbitrary surroundings and its two spherical consumers,
+without adding a strategy table. A uniform useful repair of the three holes
+and independent occurrence supply remain open.
 
 Two actual colourings of that smaller sphere need preparation before the
 hole can be restored. A uniform connected-pair argument excludes every
@@ -443,6 +467,8 @@ The concise source map is:
 \texttt{StripSourceExtension}, \texttt{StripJointPrefixTransport}, \texttt{StripSpinePreparation}.
 \item Component selection and actual reconstruction:
 \texttt{AdjacentCapSelection}, \texttt{StripCapEdgeReconstruction}, \texttt{StripFoldAmbient}, \texttt{StripFoldRepairExample}.
+\item Geometric induction input and exact colour transport:
+\texttt{StripFoldSurgery}, \texttt{StripFoldCycles}, \texttt{StripFoldColouring}.
 \end{itemize}
 \endgroup
 

@@ -3061,8 +3061,78 @@ source, full quotient, twenty-four connected obstruction paths, six fresh
 switches and both reconstructed colourings. No strategy table is stored.
 These are local verification costs, not whole-proof savings.
 
-General ambient class preservation, uniform useful preparation and
-independent occurrence supply remain open. The fixed patch in arbitrary
+The graph-map laws above alone do not supply ambient class preservation.
+The contraction geometry below supplies the induction input; uniform useful
+preparation and independent occurrence supply remain open. The fixed patch in arbitrary
 surroundings is not yet a varying internal construction family. No universal
 three-switch bound, coverage gain or certificate replacement is claimed;
 the counts remain 633 and 629.
+
+## Planar contraction and the actual induction colouring
+
+`StripFoldSurgery` realizes the same core path fold by two reference edge
+contractions. Each removes an edge's two darts and joins its vertex rotations.
+The resulting map retains its parallel edges as distinct darts. Complete
+source stars show that only the two selected tree edges have equal folded
+endpoints, so no loop remains. Planarity is preserved by the Gonthier–Emery
+contraction law. Facial cycles only lose darts; the smaller dual is planar,
+bridgeless, plain and precubic, with four fewer darts. This is the explicit
+induction class used by `colour_of_induction`.
+
+`StripFoldCycles` proves that node cycles are exactly the literal quotient
+vertices. `StripFoldColouring` lifts every genuine quotient edge and transports
+actual colouring witnesses in both directions. Every surviving dart retains
+its colour. In connected surrounding graphs, the entire quotient colouring
+is unchanged after the round trip. Isolated vertices in the more general
+dart-to-vertex construction receive zero; no counting equivalence for those
+unobserved choices is asserted.
+
+```text
+supplied injective cyclic source reading
+                  |
+derive complete source stars
+                  |
+two planar edge contractions; retain parallel darts
+                  |
+strictly smaller dual in the induction class
+                  |
+induction colouring -> exact simple-quotient colouring
+                  |
+retain the whole exterior; prepare five core vertices
+                  |
+useful adaptive repair of three holes                 [OPEN]
+                  |
+whole original colouring
+```
+
+`preparation_of_reading` joins that geometry and colouring bridge to the
+existing relative degree-three preparation theorem. It derives complete
+core stars from the source's preserved cyclic turns and vertexwise cyclicity.
+It uses the smaller-map induction hypothesis, and chooses a compatible
+five-vertex witness without fixing the old core colours. Finding the reading
+in an independently justified coverage branch remains a separate obligation.
+
+The base sphere and the sphere with a degree-seven boundary port consume
+the same geometry. Both raw folded maps have 218 darts, compared with 222
+originally. These raw maps differ from the previously checked simple
+37-vertex quotient with 210 darts: the eight additional darts represent four
+parallel edges. Exact colour transport relates the two representations.
+A generic triangular rotation on the simple quotient after parallel-edge
+cleanup has not been supplied by these theorems.
+
+```sh
+cd lean/fourcolor-classical
+lake build MettapediaFourColor.StripFoldGeometryAudit
+```
+
+The [geometry receipt](../near-linear/fold-geometry-measurements.json) records
+24 audited roots, 11,848 dependency declarations and 48,811 bytes of new Lean
+source. Only the three standard axioms occur; the audited closures exclude
+complete Four Colour endpoints and bulk repair tables. Local checking of
+the colouring module took 4.8 seconds, the two geometry consumers 2.0 seconds,
+and the audit 8.2 seconds with dependencies built. No whole-proof saving or
+colouring-algorithm runtime bound is claimed.
+
+The useful repair, a varying internal construction family and independent
+occurrence supply remain open. No coverage entry or original certificate
+dependency is removed; the counts remain 633 and 629.
