@@ -1,5 +1,13 @@
 # Classical Four Colour sources and compression baseline
 
+The [raw-cut receipt](capped-corridor-raw-cut-measurements.json)
+records structural three-step boundary arcs at every literal height and
+attachment phase. The left cap independently supplies a complete simple
+ordered cut with the actual facial return; both smaller maps have fresh cuts.
+The ambient cubic rotation guard is derived. A 13-root audit excludes complete
+colouring endpoints and finite stabilization. Exact five/six face lengths and
+internal hexagonal depth remain open for the facial-recognition consumer.
+
 The [literal two-row deletion receipt](capped-corridor-local-deletion-measurements.json)
 identifies the corridor shortening with its original surviving vertices,
 complete stars, rotations and retained edge pairings. Only the last two rows

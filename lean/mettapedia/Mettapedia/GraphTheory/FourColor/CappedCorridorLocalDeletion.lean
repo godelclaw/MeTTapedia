@@ -24,9 +24,7 @@ attribute [local instance] Classical.propDecidable Classical.decEq
   tubeVertexFintype tubeInteriorFintype appendRingVertexFintype appendRingInteriorFintype
 set_option backward.isDefEq.respectTransparency false
 
-variable (k : ℕ) [NeZero k] (hk : 2 ≤ k)
-
-private theorem hidden_stars_congr
+private theorem hidden_stars_congr (k : ℕ) [NeZero k] (hk : 2 ≤ k)
     (T U : HiddenTangle (Fin k) (Fin k))
     [Fintype T.V] [DecidableEq T.V] [Fintype T.I] [DecidableEq T.I]
     [Fintype U.V] [DecidableEq U.V] [Fintype U.I] [DecidableEq U.I]
@@ -44,7 +42,7 @@ private theorem hidden_stars_congr
 
 /-- The actual smaller family member retains every original surviving star.
 The deleted vertices are the two last literal appended rings. -/
-theorem local_deletion_stars (phase : Fin k) (n : ℕ) :
+theorem local_deletion_stars (k : ℕ) [NeZero k] (hk : 2 ≤ k) (phase : Fin k) (n : ℕ) :
     Nonempty (RetainedStars (map k hk phase (n + 2)) (map k hk (phase + 1) n)) := by
   apply (hidden_stars_congr k hk (tube k (n + 2))
     (HiddenTangle.appendRing k (HiddenTangle.appendRing k (tube k n)))
@@ -55,7 +53,6 @@ theorem local_deletion_stars (phase : Fin k) (n : ℕ) :
       ⟨retainedStars k (caps k hk) (tube k n).data phase⟩) using 1
   congr!
 
-omit [NeZero k] in
 /-- The same smaller map is used by the local surgery and the universal lift. -/
 theorem local_reduction (phase : Fin 5) (n : ℕ) :
     Nonempty (RetainedStars (map 5 (by omega) phase (n + 2))
@@ -75,14 +72,13 @@ theorem local_reduction (phase : Fin 5) (n : ℕ) :
   exact ⟨local_deletion_stars 5 (by omega) phase n, hclass, by omega, hlift⟩
 
 /-- Both local operations retain the original stars through the same middle map. -/
-theorem local_deletion_twice (phase : Fin k) (n : ℕ) :
+theorem local_deletion_twice (k : ℕ) [NeZero k] (hk : 2 ≤ k) (phase : Fin k) (n : ℕ) :
     Nonempty (RetainedStars (map k hk phase ((n + 2) + 2))
       (map k hk ((phase + 1) + 1) n)) := by
   obtain ⟨first⟩ := local_deletion_stars k hk phase (n + 2)
   obtain ⟨second⟩ := local_deletion_stars k hk (phase + 1) n
   exact ⟨first.comp second⟩
 
-omit [NeZero k] in
 /-- The named even-height branch now includes literal local descent.
 All occurrence guards and the second occurrence come from cap sewing. -/
 theorem local_family_coverage (phase : Fin 5) (r : ℕ) :

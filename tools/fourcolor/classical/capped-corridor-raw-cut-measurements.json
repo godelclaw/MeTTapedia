@@ -1,0 +1,72 @@
+{
+  "classification": "KERNEL-CHECKED RAW CUT SUPPLY AT EVERY HEIGHT AND AFTER LOCAL DELETION; SHORT-FACE AND INTERNAL HEXAGONAL GUARDS OPEN",
+  "prior_receipt": "capped-corridor-local-deletion-measurements.json",
+  "formal_scope": {
+    "boundary_induction": "The external three-step arcs of a literal serial composite come from its two constituent tangles; only the consumed seam changes.",
+    "actual_tube": "Every positive width and every nonnegative additional height. Each oriented boundary arc visits exactly two interior darts before its next boundary port.",
+    "phase": "Every cyclic right attachment phase, including wraparound, retains the same oriented boundary law.",
+    "raw_cut": "The complete left-cap boundary is an ordered three-step cut. All ports are actual original darts; distinct cap vertices supply vertex separation.",
+    "ambient_rotation_guard": "CappedCorridor.raw_cut_cubic_guard derives Cubic3 from the independently proved spherical cubic connected bridgeless map class.",
+    "successive_supply": "CappedCorridor.successive_raw_cuts supplies cuts in the original, intermediate and final actual maps, with no supplied second cut.",
+    "local_consumer": "CappedCorridor.raw_cut_after_deletion combines the literal retained-star operation, smaller-map class, strict decrease and the fresh actual cut.",
+    "scope_limit": "A raw cut is not yet the complete facial-recognition branch: global five/six face lengths and internal hexagonal cursor depth remain unproved for this family."
+  },
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagTubeBoundaryArcs.lean",
+      "source_bytes": 5920,
+      "source_sha256": "aff07b7ff21055b5abe49cd0b78958d8654204ccfefe27139ba496f4d43b67e2",
+      "olean_bytes": 230816,
+      "module_frontend_seconds": 2.9
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorRawCut.lean",
+      "source_bytes": 4950,
+      "source_sha256": "7feaf89b3b7efbc74fec41bc59ab3ff2643320c8f374c77fb0cc5431740fd91a",
+      "olean_bytes": 493408,
+      "module_frontend_seconds": 4.4
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorRawCutAudit.lean",
+      "source_bytes": 3204,
+      "source_sha256": "3b9ec4243361535ce9359b2492400dbb6feba6d8c3b7ecd91be06298f444f4e4",
+      "olean_bytes": 3520,
+      "module_frontend_seconds": 4.4
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorLocalDeletion.lean",
+      "source_bytes": 4848,
+      "source_sha256": "c4a1eef463bd183ade356693c22ec44b8b9f71b701fc8dfeb9c6bf313b5534ce",
+      "olean_bytes": 1113208,
+      "module_frontend_seconds": 4.1
+    }
+  ],
+  "validation": {
+    "audit_roots": 13,
+    "audit_dependency_declarations": 12037,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 14074,
+    "timing_scope": "Observed module frontend times with dependencies available, including kernel checks; not a measured saving or complete replay benchmark.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.CappedCorridorRawCutAudit Mettapedia.GraphTheory.FourColor.SerialTwoRowDeletionAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true
+  },
+  "remaining": [
+    "Derive exact five/six face lengths for every admitted capped corridor member.",
+    "Derive hexagonal cursor depth up to the intended stopping boundary, then consume the facial recognition theorem.",
+    "General constructor supply and a reducing pentagonal stopping or collision alternative remain open."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0
+  }
+}

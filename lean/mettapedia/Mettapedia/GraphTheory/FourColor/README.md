@@ -214,8 +214,18 @@ Colouring reconstruction retains the caps and may recolour the surviving
 corridor. The [20-root audit](SerialTwoRowDeletionAudit.lean) and
 [local-deletion receipt](../../../../../tools/fourcolor/classical/capped-corridor-local-deletion-measurements.json)
 record this structural correspondence, with no new certificate data.
-Five/six face guards throughout the family and a fresh raw cut for facial recognition,
-universal constructor supply and the pentagonal stopping case remain open.
+The [boundary arc induction](ZigzagTubeBoundaryArcs.lean) now proves that both
+oriented interfaces pass through exactly two interior darts before the next
+port, at every height and phase. The [raw-cut consumer](CappedCorridorRawCut.lean)
+derives the complete ordered cut at the left cap, vertex separation and its
+actual three-step facial return. Fresh cuts in both smaller maps and the
+ambient cubic rotation guard are outputs. The
+[13-root audit](CappedCorridorRawCutAudit.lean) and
+[raw-cut receipt](../../../../../tools/fourcolor/classical/capped-corridor-raw-cut-measurements.json)
+record this independent supply, without a later cut or successful colouring
+as input. Five/six face lengths and internal hexagonal cursor depth for the
+facial-recognition branch, universal constructor supply and the pentagonal
+stopping case remain open.
 The classical coverage catalogue and certificate dependencies are unchanged.
 
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).
