@@ -18,6 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
 # Logarithmic coordinates for the SU(2) Wilson field
@@ -972,5 +973,57 @@ theorem haarJacobian_pos {a : Vector} (ha : ‖a‖<Real.pi) : 0<haarJacobian a 
 @[fun_prop] theorem continuous_haarJacobian : Continuous haarJacobian := by
   unfold haarJacobian
   fun_prop
+
+/-! ## Finite products of logarithmic coordinates -/
+
+def productJacobian {ι : Type*} [Fintype ι] (A : ι → Vector) : ℝ := ∏ i,haarJacobian (A i)
+
+def logDomain (ι : Type*) : Set (ι → Vector) := Set.univ.pi (fun _ => Metric.ball 0 Real.pi)
+
+theorem integrable_haarJacobian_restrict (s : Set Vector) :
+    Integrable haarJacobian (volume.restrict (s∩Metric.ball 0 Real.pi)) := by
+  exact (continuous_haarJacobian.continuousOn.integrableOn_compact
+    (isCompact_closedBall (0:Vector) Real.pi)).mono_set
+      (Set.inter_subset_right.trans Metric.ball_subset_closedBall)
+
+theorem pi_logHaar_eq (ι : Type*) [Fintype ι] :
+    Measure.pi (fun _ : ι => logHaar)=
+      (volume.restrict (logDomain ι)).withDensity (fun A => ENNReal.ofReal (productJacobian A)) := by
+  apply Measure.pi_eq
+  intro s hs
+  rw [withDensity_apply _ (MeasurableSet.univ_pi hs),
+    Measure.restrict_restrict (MeasurableSet.univ_pi hs)]
+  change (∫⁻ A in Set.univ.pi s ∩ Set.univ.pi (fun _ : ι => Metric.ball (0:Vector) Real.pi),
+    ENNReal.ofReal (∏ i,haarJacobian (A i)))=_
+  rw [←Set.pi_inter_distrib,volume_pi,Measure.restrict_pi_pi]
+  rw [←ofReal_integral_eq_lintegral_ofReal
+    (Integrable.fintype_prod (fun i => integrable_haarJacobian_restrict (s i)))
+    (ae_of_all _ (fun A => Finset.prod_nonneg (fun i _ => haarJacobian_nonneg (A i))))]
+  rw [integral_fintype_prod_eq_prod,ENNReal.ofReal_prod_of_nonneg
+    (fun i _ => integral_nonneg (fun a => haarJacobian_nonneg a))]
+  apply Finset.prod_congr rfl
+  intro i hi
+  rw [logHaar,withDensity_apply _ (hs i),Measure.restrict_restrict (hs i)]
+  exact ofReal_integral_eq_lintegral_ofReal (integrable_haarJacobian_restrict (s i))
+    (ae_of_all _ haarJacobian_nonneg)
+
+theorem measurePreserving_expChart : MeasurePreserving expChart logHaar su2Haar :=
+  ⟨continuous_expChart.measurable,map_expChart_logHaar⟩
+
+theorem measurePreserving_pi_expChart (ι : Type*) [Fintype ι] :
+    MeasurePreserving (fun A : ι → Vector => fun i => expChart (A i))
+      (Measure.pi (fun _ => logHaar)) (volume : Measure (ι → SU2)) :=
+  measurePreserving_pi (fun _ => logHaar) (fun _ => su2Haar) (fun _ => measurePreserving_expChart)
+
+theorem productJacobian_pos {ι : Type*} [Fintype ι] {A : ι → Vector}
+    (hA : A∈logDomain ι) : 0<productJacobian A := by
+  apply Finset.prod_pos
+  intro i hi
+  exact haarJacobian_pos (by simpa using hA i (Set.mem_univ i))
+
+theorem log_productJacobian {ι : Type*} [Fintype ι] {A : ι → Vector}
+    (hA : A∈logDomain ι) : Real.log (productJacobian A)=∑ i,Real.log (haarJacobian (A i)) := by
+  unfold productJacobian
+  exact Real.log_prod (fun i hi => (haarJacobian_pos (by simpa using hA i (Set.mem_univ i))).ne')
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
