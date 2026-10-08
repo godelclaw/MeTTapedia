@@ -1,0 +1,93 @@
+{
+  "classification": "KERNEL-CHECKED SCOPED CORRIDOR RECONSTRUCTION; COMPLETE CONSTRUCTOR-FAMILY MILESTONE OPEN",
+  "source_modules": [
+    {
+      "module": "ZigzagTubePhaseReduction",
+      "source_bytes": 10911,
+      "source_sha256": "a8552f93a5e8eb699a2863662cbf46900ce1146638706d9838f410d47560d860",
+      "olean_bytes": 788672
+    },
+    {
+      "module": "HexagonalTubePhaseReduction",
+      "source_bytes": 4651,
+      "source_sha256": "c5735efd0c5b886434e92b02f22b990593bfddf5a15c29a955c9e8fa249677ad",
+      "olean_bytes": 618728
+    },
+    {
+      "module": "ThreeStepCutTube",
+      "source_bytes": 8187,
+      "source_sha256": "83d1e105aacea057f6284ccb8c4386a18c6d8246af87a0e04456c75615321228",
+      "olean_bytes": 1158344
+    },
+    {
+      "module": "ZigzagTubePhaseGSLT",
+      "source_bytes": 3680,
+      "source_sha256": "1e2fce6115cba645ea54f440bdc5a7842e4fc8f3203bc70895d3516bca2b1efc",
+      "olean_bytes": 70616
+    },
+    {
+      "module": "ThreeStepCutTubeAudit",
+      "source_bytes": 4489,
+      "source_sha256": "810149c84f520f3f70c89bd67b7362a5447bc101fffa53290385eff4c9988fd7",
+      "olean_bytes": 3648
+    }
+  ],
+  "formal_scope": {
+    "phases": "Every cyclic attachment phase, including wraparound.",
+    "heights": "Every admitted literal tube height and every finite number of shortenings.",
+    "width": "Positive width for the joint colouring laws; width at least two for the bridgeless spherical cubic consumers.",
+    "operation": "Delete two literal tube rows and advance the right attachment phase by one port.",
+    "colouring_contract": "Every proper final colouring reconstructs. A common intermediate witness is retained in the two-step theorem, and every actual exterior dart colour is unchanged.",
+    "geometry": "The closed consumers preserve cubic rotation, spherical Euler characteristic, connectedness and bridgelessness.",
+    "raw_supply": "An entire ordered vertex-side cut with distinct boundary vertices and the three-step facial law, in an all-five/six-face cubic map, supplies the long tube from sufficiently many hexagonal cursor observations.",
+    "two_step_loss": "Exactly 8k original vertices; both stages strictly decrease.",
+    "gslt": "Witness cells compose through the same intermediate colouring and retain arbitrary joint exterior predicates."
+  },
+  "load_bearing_roots": [
+    "ZigzagRing.phasedTube_reconstruct_many",
+    "ZigzagRing.phaseClosed_reconstruct_twice",
+    "ZigzagRing.phaseClosed_reduce_twice",
+    "ThreeStepCutRow.Cut.two_step_reconstruction_of_depth",
+    "ZigzagTubePhaseGSLT.boundary_predicate_twice"
+  ],
+  "validation": {
+    "audit_roots": 17,
+    "audit_dependency_declarations": 12275,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 31918,
+    "module_frontend_seconds": {
+      "ZigzagTubePhaseReduction": 4.0,
+      "HexagonalTubePhaseReduction": 4.2,
+      "ThreeStepCutTube": 4.0,
+      "ZigzagTubePhaseGSLT": 3.1,
+      "ThreeStepCutTubeAudit": 6.4
+    },
+    "timing_scope": "Observed module build times with imports available; not a complete proof-replay benchmark or a kernel-time saving.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_regression": "lake build kernelComplete",
+    "classical_regression_passed": true
+  },
+  "remaining": [
+    "Prove nonvacuity of the closed unbounded corridor constructor family.",
+    "Derive all geometric guards at every nonbase family member, including the next actual cut when using local free-wire deletion.",
+    "Prove preservation of the geometric family needed for repeated local recognition; five/six face-length preservation is not established by the induction-class theorem.",
+    "Supply an explicit small family base and integrate its independently supplied coverage branch.",
+    "Global compact coverage and the pentagonal stopping case remain open."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved_claimed": 0
+  }
+}

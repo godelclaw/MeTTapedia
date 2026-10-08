@@ -160,8 +160,29 @@ width `k ≥ 3`, preserve the bridgeless spherical cubic induction class and
 lift every smaller colouring with all exterior dart colours fixed. Its
 [audit](ThreeStepCutAudit.lean) checks this geometric branch independently
 of complete Four Colour endpoints and finite stabilization certificates.
-Universal cut supply, repeatable shortening and the pentagonal stopping
-case remain open; the classical coverage catalogue is unchanged.
+Universal cut supply and the pentagonal stopping case remain open; the
+classical coverage catalogue is unchanged.
+
+The [phase law](ZigzagTubePhaseReduction.lean) now composes shortening at
+every height and cyclic attachment phase, including wraparound. Removing
+two rows advances the right attachment by one port. Every final colouring
+lifts through any finite number of such steps with the entire exterior
+colouring fixed. Both actual smaller maps in the
+[two-step embedded consumer](HexagonalTubePhaseReduction.lean) inherit the
+bridgeless spherical cubic class, and exactly `8k` vertices disappear.
+The [facial cursor](ThreeStepCutTube.lean) constructs the required long
+embedding from the original complete cut and hexagonal face observations;
+no second occurrence or successful colouring is supplied. The
+[GSLT cells](ZigzagTubePhaseGSLT.lean) compose through the same intermediate
+colouring and retain arbitrary joint exterior predicates. The
+[audit](ThreeStepCutTubeAudit.lean) excludes complete Four Colour endpoints
+and finite stabilization certificates. This is a scoped reduction branch:
+nonvacuity of an unbounded closed constructor family, its small base, and
+independent supply throughout that family remain open. Preservation of
+five/six face lengths after a local deletion is also separate from the
+proved induction-class preservation. No catalogue dependency is removed.
+The [measurements](../../../../../tools/fourcolor/classical/corridor-phase-measurements.json)
+record source size, module build times and the remaining family obligations.
 
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).
 
