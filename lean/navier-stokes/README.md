@@ -159,6 +159,14 @@ available diffusion. A finite full-datum signed allowance remains open.
 The exact full-field checks support the analytic physical arguments;
 no new Lean PDE result or complete family payment is claimed.
 
+The [shared reserve across observed scales](labs/README.md#one-original-reserve-pays-compensated-parents-at-many-scales)
+extends this payment to any finite set of the scaled parent frames, with
+one original allowance independent of the number of scales. Smoothly
+changing observation weights have an explicit cost in the same balance.
+All cross-scale pressure and hidden feedback remain in its signed defect;
+the complete continuation estimate is still open. The physical payment is
+analytic with exact full-field checks, not a new Lean PDE theorem.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

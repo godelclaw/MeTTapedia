@@ -229,6 +229,14 @@ finite allowance from the full datum. This is an analytic all-history
 payment of a specified part, with exact full-field checks, rather than
 the complete arbitrary-amplitude family bound or a new Lean PDE theorem.
 
+The same original reserve pays compensated selected parents at any finite
+number of frequencies. Bessel's inequality makes the price independent
+of that number; smoothly changing observation weights are charged in the
+exact evolution balance. Full pressure is nonlinear, so its cross-scale
+and hidden work remains a separate signed-history obligation. This is an
+analytic uniform payment of the specified parent part, not a complete
+all-scale regularity estimate.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical

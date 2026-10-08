@@ -64705,3 +64705,109 @@ The all-history core payment and actual local defect are analytic with
 exact checks, not new Lean PDE results. The full signed `H` allowance
 through the original transient remains open, followed by independent
 parameters, changing scales, general geometry and whole-space transfer.
+
+## One original reserve pays compensated parents at many scales
+
+For any finite set `K` of positive integer frequencies, project the
+actual smooth periodic velocity onto the four orthogonal fields at each
+frequency. Retain the whole remainder and every inter-scale interaction:
+
+```text
+q_k=(a_k cos(k y)+b_k cos(k z),0,
+              c_k cos(k x)+d_k sin(k x)cos(k y)),
+u=sum_k q_k+r.
+```
+
+Fourier injection `m -> k m` preserves every convolution and spatial mean,
+commutes with canonical pressure, and multiplies a derivative by `k`.
+Thus the exact actual `b_k,c_k` equations are
+
+```text
+b_k'=-nu k² b_k+f_b,k,
+c_k'=-nu k² c_k-k a_k d_k/2+f_c,k,
+f_j,k=coefficient_j,k[N(u)-N(q_k)].                  (MSP1)
+```
+
+Feedback includes the other selected scales and all unobserved modes.
+The complete pressure of `q_k` is `P(q_k)=-k a_k b_k² c_k d_k/12`,
+`P_mix(q_k)=-k a_k b_k² c_k d_k/4`. These projections are not closed
+NS manifolds. Full pressure is not the sum of their pressures.
+
+Let the observation weights `chi_k(t)` be C1 and lie in `[0,1]`, in the
+same original clock. Fix the original `alpha=beta+1/3` and put
+
+```text
+W_chi=alpha sum_k chi_k b_k² c_k²,
+c_chi=sum_k chi_k [4(P(q_k)+beta P_mix(q_k))
+                 +2alpha(b_k c_k² f_b,k+b_k² c_k f_c,k)]
+                      +alpha sum_k chi_k' b_k² c_k².             (MSP2)
+```
+
+The last term pays for changing what the observer retains. It is not an
+external fluid force. Omitting it would alter the exact balance.
+
+### One shared kinetic price, independent of the number of scales
+
+Set `e_k=(b_k²+c_k²)/2`. Orthogonality and the Laplacian eigenvalues give
+`sum e_k<=E`, `sum k² e_k<=Z`. Since `b_k² c_k²<=e_k²`,
+
+```text
+sum chi_k b_k² c_k²<=sum e_k²<=(sum e_k)²<=E²,
+sum k² chi_k b_k² c_k²<=sum k² e_k²
+                     <=(sum e_k)(sum k² e_k)<=E Z.
+```
+
+Consequently the actual stock and payment are
+
+```text
+J_chi=alpha E²-W_chi>=0,
+J_chi'+c_chi=-4nu alpha(E Z-sum k² chi_k b_k² c_k²)<=0,
+integral_s^t c_chi<=J_chi(s)-J_chi(t).               (MSP3)
+```
+
+The finite original allowance is `alpha E0²-W_chi(0)<=alpha E0²`.
+No separate initial reserve is granted to each scale. This applies at
+every finite amplitude and to arbitrarily large finite sets of these
+parent frames. Positive signed rates, actual feedback and smoothly
+changing weights are permitted; the full current state and spent stock
+remain at every seam. Infinite sums and discontinuous frame changes
+require their own convergence and jump accounting.
+
+### The complete hidden pressure and continuation bill remain
+
+Write `P_beta=P+beta P_mix`. The full retained defect is
+
+```text
+H_chi=4[P_beta(u)-sum chi_k P_beta(q_k)]
+       -2alpha sum chi_k(b_k c_k² f_b,k+b_k² c_k f_c,k)
+       -alpha sum chi_k' b_k² c_k².
+```
+
+This includes cross-scale pressure and observation work. The complete
+actual equation gives
+
+```text
+R_corrected=R+J_chi>=F,
+Xi_chi=2D+4G+3beta D_mix
+                      +4alpha(E Z-sum k² chi_k b_k² c_k²)>=0,
+R_corrected'+nu D=H_chi-nu Xi_chi.                  (MSP4)
+```
+
+A finite original bound on `integral(H_chi-nu Xi_chi)` before **every**
+same-datum smooth prefix feeds the existing JCP continuation criterion.
+That bound remains open. Summing the paid projections does not bound the
+other interactions or establish the complete arbitrary-data estimate.
+Interactions between different input frequencies and other frame
+orientations remain in `H_chi`; the paired fields within each `q_k`
+have the same input frequency.
+
+`multiscale_parent_pressure.py` and its result archive check complete
+symbolic scales1,2,3, the pressure/derivative representation transport,
+the exact nonnegative Bessel decompositions, and one complete two-scale
+physical field with its actual NS tangent and moving observation weights.
+Its full nonlinear source generates further modes, all retained. Full
+canonical pressure differs from the weighted selected pressure.
+
+Run `python3 lean/navier-stokes/labs/multiscale_parent_pressure.py --out RESULT.json`
+from the repository root. The all-history finite-set payment is analytic
+with exact full-field checks, not a new Lean-certified PDE result.

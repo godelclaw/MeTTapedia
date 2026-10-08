@@ -109,6 +109,9 @@ A kinetic-square correction pays compensated observed-parent pressure
 throughout every smooth periodic history, retaining internal feedback.
 Its complete hidden-pressure defect can have a positive actual viscous
 bill, so that remainder needs a finite full-datum allowance.
+One shared reserve pays the selected compensated parents at any finite
+number of frequencies, including smoothly changing observation weights.
+Cross-scale pressure remains in the complete signed-history obligation.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -3811,6 +3814,115 @@ original transient is the next family obligation; changing scales,
 general geometry and whole-space transfer remain separate.
 
 
+\subsection{One original reserve pays compensated parents at many scales}
+\label{sec:current-multiscale-parents}
+
+The paid parent part admits a uniform extension without granting fresh
+initial resources at each scale. For a finite set $K$ of positive integers,
+project the actual periodic velocity onto the four fields at each frequency:
+\[
+ q_k=(a_k\cos(ky)+b_k\cos(kz),0,
+                     c_k\cos(kx)+d_k\sin(kx)\cos(ky)),\qquad
+ u=\sum_{k\in K}q_k+r.
+\]
+Fourier injection $m\mapsto km$ preserves convolution and spatial means,
+commutes with canonical pressure, and multiplies a derivative by $k$.
+Consequently $P(q_k)=-ka_kb_k^2c_kd_k/12$,
+$P_{\rm mix}(q_k)=-ka_kb_k^2c_kd_k/4$, and the exact observed equations are
+\[
+ b_k'=-\nu k^2b_k+f_{b,k},\qquad
+ c_k'=-\nu k^2c_k-ka_kd_k/2+f_{c,k},\qquad
+ f_{j,k}=\operatorname{coefficient}_{j,k}[N(u)-N(q_k)].
+\]
+All other scales and hidden modes remain in this feedback. The projected
+manifolds are not invariant, and full pressure is not their sum.
+
+Let $\chi_k(t)\in[0,1]$ be $C^1$ observation weights on the same original
+clock, with the original fixed $\alpha=\beta+1/3$. Define
+\[
+ \begin{split}
+ W_\chi&=\alpha\sum_k\chi_k b_k^2c_k^2,\\
+ c_\chi&=4\sum_k\chi_k(P(q_k)+\beta P_{\rm mix}(q_k))\\
+ &\quad+2\alpha\sum_k\chi_k(b_kc_k^2f_{b,k}+b_k^2c_kf_{c,k})
+                +\alpha\sum_k\chi_k' b_k^2c_k^2.
+ \end{split}
+\]
+The last term charges a change in what the observer retains. It is not
+an externally applied fluid force.
+
+\begin{proposition}[A single original reserve for all selected scales; analytic]
+\label{prop:current-multiscale-payment}
+On every smooth unforced periodic history, for every such finite $K$ and
+weights, the stock $J_\chi=\alpha E^2-W_\chi\geq0$ pays $c_\chi$:
+\begin{equation}\label{eq:current-multiscale-payment}
+ J_\chi'+c_\chi
+ =-4\nu\alpha\left(EZ-\sum_k k^2\chi_kb_k^2c_k^2\right)\leq0,
+ \qquad \int_s^t c_\chi\leq J_\chi(s)-J_\chi(t).
+\end{equation}
+The original allowance is $\alpha E_0^2-W_\chi(0)\leq\alpha E_0^2$,
+independent of the number of selected scales. It holds at every finite
+amplitude, retaining feedback and smoothly changing weights.
+\end{proposition}
+
+\begin{proof}
+Put $e_k=(b_k^2+c_k^2)/2$. Bessel's inequality for the orthogonal
+parent fields and their gradients gives $\sum_ke_k\leq E$ and
+$\sum_kk^2e_k\leq Z$. Since $b_k^2c_k^2\leq e_k^2$, the bounds are
+\[
+ \begin{aligned}
+ \sum_k\chi_kb_k^2c_k^2
+    &\leq\sum_ke_k^2\leq(\sum_ke_k)^2\leq E^2,\\
+ \sum_kk^2\chi_kb_k^2c_k^2
+    &\leq\sum_kk^2e_k^2
+      \leq(\sum_ke_k)(\sum_kk^2e_k)\leq EZ.
+ \end{aligned}
+\]
+The actual coefficient equations give
+$c_\chi=W_\chi'+4\nu\alpha\sum_k k^2\chi_kb_k^2c_k^2$.
+Differentiate $J_\chi$ using $E'=-2\nu Z$ and integrate.
+\end{proof}
+
+This is a family of laws uniform over arbitrarily large finite sets.
+No scale receives a new initial account. Positive signed rates are allowed,
+and the state at each seam retains the whole current fluid, weights and
+spent stock. Infinite sums and discontinuous frame changes require
+additional convergence and jump accounting.
+
+\paragraph{The full remaining pressure estimate.}
+Write $P_\beta=P+\beta P_{\rm mix}$. The complete defect is
+\[
+ \begin{split}
+ \mathcal H_\chi
+  &=4\left(P_\beta(u)-\sum_k\chi_kP_\beta(q_k)\right)\\
+  &\quad-2\alpha\sum_k\chi_k(b_kc_k^2f_{b,k}+b_k^2c_kf_{c,k})
+                    -\alpha\sum_k\chi_k'b_k^2c_k^2.
+ \end{split}
+\]
+Thus all cross-scale pressure and weight-motion work remain explicit.
+For $\widehat R_\chi=R+J_\chi\geq F$ the full physical balance is
+\begin{equation}\label{eq:current-multiscale-hidden-bill}
+ \begin{split}
+ \widehat R_\chi'+\nu D&=\mathcal H_\chi-\nu\Xi_\chi,\\
+ \Xi_\chi&=2D+4G+3\beta D_{\rm mix}
+       +4\alpha\left(EZ-\sum_k k^2\chi_kb_k^2c_k^2\right)\geq0.
+ \end{split}
+\end{equation}
+A finite original bound on the integral of the right side before
+\emph{every} same-datum smooth prefix feeds the existing cumulative
+continuation criterion. That bound remains open. The sum of the paid
+projections does not estimate the other interactions or prove the complete
+arbitrary-data contract.
+Pairs with different input frequencies and other frame orientations remain
+in $\mathcal H_\chi$; the paired fields within each $q_k$ have the same
+input frequency.
+
+The exact checker verifies complete scales $1,2,3$, the pressure and
+derivative representation transport, the nonnegative Bessel decompositions,
+and a full two-scale physical field with its actual NS tangent and changing
+observation weights. It retains canonical pressure and all generated
+outputs. The uniform finite-set payment is analytic, not a new Lean PDE
+theorem.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -3942,6 +4054,11 @@ Compensated parent pressure and its hidden bill
  & Exact complete projection and physical field checks; analytic
    all-history kinetic-square payment and actual positive viscous defect
  & Full signed hidden-history allowance; not a new Lean PDE theorem \\
+One reserve for selected parents at many scales
+ & Exact pressure/derivative transport and full two-scale NS tangent;
+   analytic Bessel payment with explicit observation-weight work
+ & Complete cross-scale and hidden-pressure estimate; infinite sums
+   and discontinuous frame changes need additional accounting \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -4044,6 +4161,12 @@ The current source entry points are:
        quartic evolution and full hidden feedback. PPP1--PPP5 distinguish
        the analytic all-history core payment and actual zero-allowance
        obstruction from the open complete hidden-history estimate.
+ \item \path{multiscale_parent_pressure.py} and its result archive:
+       complete scaled projections, pressure/derivative transport,
+       nonnegative Bessel decompositions and full interacting two-scale
+       field. MSP1--MSP4 give one analytic original reserve for every finite
+       set with changing observation weights; the cross-scale and hidden
+       signed-history estimate remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
