@@ -63291,3 +63291,183 @@ have distinct evidence: the latter two are analytic, not new Lean PDE
 certificates. No Lean declarations or axioms change. The remaining target
 is a correction paying the complete signed history from one original stock,
 including the geometry responsible for this later return.
+
+## The reached finer reaction changes sign with the parent ratio
+
+`reached_finer_joint_reaction.py` tests a correction on the actually generated
+FINER fluid. The original parents, shared phases and all Fourier outputs
+remain present. A complete parent price gives the correction a sufficient
+continuation consumer; its intrinsic signed-history payment is open.
+
+### Complete parent input and a continuation contract
+
+Use normalized mean-zero period-`2pi` `T³`, actual smooth unforced `u`,
+the FPR1 orthogonal projection `v=P_vu`, and `r=u-v`. The projection commutes
+with `Delta`, has range in `0<|k|²<=5`, and need not commute with coordinate
+derivatives. Put `N(z)=-Pi[(z.grad)z]`. The actual equations are
+
+```text
+r_t=nu Delta r+N(r)+DN(r)[v]+f_v, f_v=N(v)-P_vN(u),
+(partial_t+u.grad-nu Delta)r=-b(r)-h_v.                (RFJ1)
+```
+
+These derived sources are not independently prescribed fluid forces.
+MSP and FPR give `||h_v||2<=sqrt(792)E0 exp(-2nu t)`. The complete lattice
+sums for `1,|k|²,|k|⁴` are `56,198,822`. They bound the parent's velocity,
+gradient and Hessian by `sqrt(56E)`, `sqrt(198E)` and `sqrt(822E)`.
+Its `L2` gradient and Hessian are bounded by `sqrt(5E)` and `5sqrt(E)`.
+Incompressibility gives `|N(u)_k|<=|k|E`; orthogonal contraction on each
+Laplace eigenspace gives `||grad P_vN(u)||2<=sqrt(822)E`. The product rule,
+mean-zero Poincare and actual decay `E<=E0 exp(-2nu t)` yield
+
+```text
+||grad f_v||2<=C_f E0 exp(-2nu t),
+C_f=sqrt(990)+5sqrt(56)+sqrt(822),
+|p_m|:=|<-Delta r,DN(r)[v]>|<=c(t)Z_r,
+c(t)=(2sqrt(198)+sqrt(822))sqrt(E0)exp(-nu t),
+|p_f|:=|<-Delta r,f_v>|<=sqrt(Z_r)||grad f_v||2.        (RFJ2)
+```
+
+Integration by parts cancels advection by `v`. Two gradient contractions
+cost `2||grad v||inf Z_r`; the remaining Hessian contraction costs
+`||Hess v||inf ||r||2 sqrt(Z_r)`. This does not assume that `P_v` commutes
+with coordinate derivatives. These complete all-amplitude bounds concern
+this fixed interface, not a scale-uniform limit.
+
+For any `beta>0` fixed from the original datum, let
+
+```text
+R=F_r+beta Z_r², F_r=||r||4^4, Z_r=||grad r||2²,
+C_beta=P(r)+beta Z_r g(r), g(r)=<-Delta r,N(r)>,
+P(r)=-<|r|²r,b(r)>, M_r=integral|r|²|grad r|²,
+D_r=||grad|r|²||2², L_r=||Delta r||2²,
+Rprime=4C_beta-nu(4M_r+2D_r+4beta Z_r L_r)
+       -4<|r|²r,h_v>+4beta Z_r(p_m+p_f).              (RFJ3)
+```
+
+Full polynomial fixtures verify the projected and material equations and
+this identity at two positive viscosities. Their later reachability from
+the original datum is not asserted. Pressure remains in the actual
+equation, the material source and the signed work.
+
+Let `||r||6<=S6 sqrt(Z_r)` be the periodic Sobolev bound. Set
+`Q0=(S6³sqrt(792)+beta C_f)E0` and `q(t)=Q0 exp(-2nu t)`.
+The two complete source terms cost at most `4Z_r^(3/2)q`. The exact bound
+
+```text
+4Z_r^(3/2)q<=2nu beta Z_r²+27q⁴/(8nu³beta³)            (RFJ4)
+```
+
+has nonnegative remainder
+`(2ax-3q)²(4a²x²+4aqx+3q²)/(8a³)`, where `a=nu beta`, `x=sqrt(Z_r)`.
+Using `L_r>=Z_r`, retain half the vorticity diffusion. Before every
+same-datum prefix of the ORIGINAL prescribed horizon `H`, define
+
+```text
+Phi0=27Q0⁴/(8nu³beta³),
+mu(t)=exp[-4(2sqrt(198)+sqrt(822))sqrt(E0)*(1-exp(-nu t))/nu],
+V_Q(t)=Phi0*(exp(-8nu t)-exp(-8nu H))/(8nu),
+(mu R+V_Q)prime<=a_beta,
+a_beta=mu[4(P+beta Z_r g)-nu(4M_r+2D_r+2beta Z_r L_r)]. (RFJ5)
+```
+
+Here `0<mu<=1` and `V_Q>=0`. Their derivatives pay the entire parent
+response. Composition keeps the original clock and the remaining stock.
+If one finite ORIGINAL `K_beta(u0,nu,H)` bounds `integral_0^t a_beta`
+on EVERY available prefix, then
+
+```text
+R(t)<=B_H:=mu(H)^(-1)[R(0)+V_Q(0)+max(K_beta,0)],
+||grad u(t)||2²=Z_v+Z_r<=5E0+sqrt(B_H/beta).           (RFJ6)
+```
+
+This supplies the periodic order-one criterion after analytic Fourier
+identification. The exact Lean receiver is
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne`; its common
+constant precedes all same-datum tame prefixes and all truncations.
+For the period conversion, use `U(t,y)=u(t,2pi y)/(2pi)` and
+`nu_Lean=nu/(2pi)²`. Its order-one energy in the existing `(1+|k|)²`
+weight is at most `2(E0+||grad u||2²)/(2pi)²`.
+RFJ5 does not prove a finite `K_beta`, equivalence with `a_dir`, or the
+whole-space transfer. Periodic energy decay and Poincare have not been
+transferred to `R³`. This physical consumer is analytic, not a new Lean
+PDE theorem.
+
+### Calibrating the actually generated seed
+
+Start the whole fluid at `u0=(alpha cos y+cos z,0,cos x)`. Complete Euler
+coefficients of the actual finer component give
+
+```text
+r(tau)=tau³s+tau⁴d+tau⁵e+O(tau⁶),
+beta_s=-P(s)/(Z_s g(s))>0 for alpha!=0,
+C_beta_s(r)=K17(alpha)tau^17+O(tau^18).               (RFJ7)
+```
+
+The powers fifteen and sixteen cancel exactly. The full original PDE
+recurrence precedes the joint projection; `r` is never restarted as an
+independent fluid. Component support counts of `s,d,e` are `(24,24,28)`,
+`(68,52,60)` and `(120,120,140)`. With `x=alpha²`,
+
+```text
+Q(x)=277308603x³+1511745486x²+1457364046x+3524708772,
+beta_s=Q(x)/[1216215000x(x+2)(9x+10)],
+K17(alpha)=alpha⁴H(alpha²)/
+ [7301690842172045133847147315200000(alpha²+2)(9alpha²+10)]. (RFJ8)
+```
+
+The archive contains every coefficient of degree-seven `H`. Descending
+signs are `++++----`, its constant is negative and its leading coefficient
+positive. Descartes and continuity give exactly one positive root. Exact
+rational evaluation brackets the parent-ratio threshold
+`1.09<alpha_*<1.10`: the complete next reaction is negative for
+`0<|alpha|<alpha_*` and positive for `|alpha|>alpha_*`.
+Equal parents give `K17=-260235795345325777953043/
+6993956745375522158857420800000<0`; `3:1:1` gives
+`K17=1586503411727162520664252296863/
+32552119666747800665299353600000>0`.
+This joint pressure/vorticity reaction need not share the sign of pure
+pressure work or the existing `a_dir` cost.
+
+### An unfavorable return reached at positive viscosity
+
+At ratio `3:1:1`, the seed's complete loss is
+`Dstock_s=4M_s+2D_s+4beta_s Z_s L_s
+=236550874150979/5380145971200`.
+Formal-viscosity entire fields give `r0=r1=r2=0`, `r3=s` and
+`r4=d+epsilon h4`; two positive viscosities also identify the full same
+heat correction. For common finite amplitude `a`, set `epsilon=nu/a`,
+`tau=a t`. A uniform local `H^20` bound and six PDE derivatives supply
+an `O(tau^6)` remainder in `H^8` on a common smooth interval. Thus
+
+```text
+C_beta_s(r)=K17 tau^17+O(epsilon tau^16)+O(tau^18),
+Dstock(r)=Dstock_s tau^12+O(tau^13),
+at tau=k epsilon^(1/5):
+4C_beta_s(r)-epsilon Dstock(r)
+ =epsilon^(17/5)k^12[4K17 k^5-Dstock_s]+O(epsilon^(18/5)). (RFJ9)
+```
+
+For `k=4`, the bracket is exactly
+`2474163501461710844539210315351/
+15894589681029199543603200000>0`.
+For each prescribed `nu>0`, sufficiently large FINITE `a` therefore
+gives an actual smooth original-family prefix with positive intrinsic
+reaction even against ALL joint viscous loss, at `t=4nu^(1/5)a^(-6/5)`.
+The RFJ5 intrinsic term retaining half the loss is positive there as well.
+No parent was omitted, reset or externally forced.
+
+The failed assertion is pointwise intrinsic damping of this particular
+fixed correction on reached finer fluid. It does not establish positive
+accumulated RFJ5 cost, monotonicity failure of the full priced stock,
+failure of a finite original allowance or blowup. Favorable equal-parent
+coefficients likewise prove no permanent sign. The next payment must
+track or pay the geometry that changes this balance.
+
+Run `python3 -O labs/reached_finer_joint_reaction.py`. The archive contains
+the exact ratio law and bracket, independent full coefficient/derivative
+recurrences, literal curl identifications, quintic finite-difference checks,
+positive-viscosity full PDE decompositions, formal-viscosity seed fields
+and scalar parent-price identities, with source/dependency fingerprints.
+The complete parent comparison, uniform local remainder and reached-finer
+PDE transfer are analytic; no Lean declarations or axioms change.     (RFJ10)

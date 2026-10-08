@@ -102,6 +102,12 @@ the original coupled family. Its complete next return is positive, and
 actual local histories at positive viscosity can take this fixed stock
 above its starting value. The finite-history estimate must allow and pay
 that changing geometry rather than infer monotonicity from the first return.
+A correction calibrated on the actually generated finer field has a more
+selective next return: its sign changes with the original parent ratio.
+The complete parent input has an explicit joint-stock price, leaving a
+precise signed intrinsic history to pay. A fixed correction's pointwise
+damping fails on an actual positive-viscosity reached-finer prefix; finite
+original-history payment remains possible.
 A finite finer contract before all same-datum prefixes supplies an order-one
 continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
@@ -2531,6 +2537,137 @@ complete derivative-jet checks. The local PDE argument and uniform remainder
 are analytic, not new Lean PDE certificates. The next reserve must retain
 and price the geometry created by the first exchange.
 
+\subsection{The reached finer reaction depends on the parent ratio}
+\label{sec:current-reached-finer-joint}
+
+The preceding test concerned the whole fluid. To test the remaining finer
+renewal directly, retain the same actual joint parent $v=P_vu$ and
+$r=u-v$. The mean-zero torus has period $2\pi$ and normalized volume.
+For a fixed original-data coefficient $\beta>0$, put
+$R=F_r+\beta Z_r^2$, where $F_r=\|r\|_4^4$,
+$Z_r=\|\nabla r\|_2^2$, $L_r=\|\Delta r\|_2^2$ and
+$C_\beta(r)=P(r)+\beta Z_rg(r)$.
+Here $P(r)=-\langle |r|^2r,b(r)\rangle$ and
+$g(r)=\langle-\Delta r,N(r)\rangle$ are distinct signed observations.
+The complete actual equation is
+\[
+ r_t=\nu\Delta r+N(r)+DN(r)[v]+f_v,
+ \qquad f_v=N(v)-P_vN(u).
+\]
+The parent and $f_v$ are observations of the whole evolving fluid, not
+independent prescribed flows or external forces.
+
+\paragraph{The complete parent input has an original price.}
+The fixed projection commutes with $\Delta$ and has range in
+$0<|k|^2\leq5$. It need not commute with coordinate derivatives.
+Its complete lattice sums are $56,198,822$ for $1,|k|^2,|k|^4$.
+Using original kinetic decay $E(t)\leq E_0e^{-2\nu t}$, the full source
+and mixed response satisfy
+\begin{align*}
+ \|\nabla f_v\|_2&\leq C_fE_0e^{-2\nu t},
+ & C_f&=\sqrt{990}+5\sqrt{56}+\sqrt{822},\\
+ |\langle-\Delta r,DN(r)[v]\rangle|&\leq c(t)Z_r,
+ & c(t)&=(2\sqrt{198}+\sqrt{822})\sqrt{E_0}e^{-\nu t}.
+\end{align*}
+These follow from the full Fourier source, product rule and integration
+by parts, with mean-zero Poincar\'e for the parent Hessian contraction.
+The already paid material source satisfies
+$\|h_v\|_2\leq\sqrt{792}E_0e^{-2\nu t}$.
+Let $\|r\|_6\leq S_6\sqrt{Z_r}$ be the periodic Sobolev inequality.
+With $Q_0=(S_6^3\sqrt{792}+\beta C_f)E_0$ and
+$\Phi_0=27Q_0^4/(8\nu^3\beta^3)$, the complete source costs are paid by
+$4Z_r^{3/2}Q_0e^{-2\nu t}\leq2\nu\beta Z_r^2+\Phi_0e^{-8\nu t}$.
+Before all same-datum prefixes of the prescribed horizon $H$, define
+\begin{align*}
+ \mu(t)&=\exp\!\left[-\frac{4(2\sqrt{198}+\sqrt{822})\sqrt{E_0}}
+                              {\nu}(1-e^{-\nu t})\right],\\
+ V_Q(t)&=\frac{\Phi_0}{8\nu}(e^{-8\nu t}-e^{-8\nu H}).
+\end{align*}
+The actual joint comparison retains half the vorticity diffusion:
+\begin{equation}
+ (\mu R+V_Q)'\leq a_\beta,
+ \qquad a_\beta=\mu\{4(P+\beta Z_rg)
+                   -\nu(4M_r+2D_r+2\beta Z_rL_r)\}.
+ \label{eq:current-reached-finer-parent-price}
+\end{equation}
+All quantities come from the original datum and clock; $V_Q\geq0$ on
+$[0,H]$. No composition replenishes the stock. A finite original
+$K_\beta(u_0,\nu,H)$ bounding $\int_0^t a_\beta$ on every available
+prefix would imply
+\[
+ \|\nabla u(t)\|_2^2\leq5E_0+\sqrt{B_H/\beta},\qquad
+ B_H=\mu(H)^{-1}\{R(0)+V_Q(0)+\max(K_\beta,0)\}.
+\]
+This is a sufficient periodic continuation contract after the analytic
+Fourier identification. RFJ6 records the period and velocity normalization
+needed by the exact Lean order-one receiver. The signed bound itself is
+open; neither equivalence with $a_{\rm dir}$ nor the whole-space transfer
+is asserted. The interface constants are not uniform over changing scales.
+
+\paragraph{The next reached reaction changes sign.}
+For the original family $u_0=(\alpha\cos y+\cos z,0,\cos x)$,
+the finer field starts empty. Complete Euler coefficients, formed from the
+whole PDE before the joint projection, give
+$r(\tau)=\tau^3s+\tau^4d+\tau^5e+O(\tau^6)$.
+Fix $\beta_s=-P(s)/(Z_sg(s))>0$ from that original seed.
+The complete fifteenth and sixteenth reaction coefficients cancel, but
+\begin{equation}
+ \begin{aligned}
+ C_{\beta_s}(r(\tau))&=K_{17}(\alpha)\tau^{17}+O(\tau^{18}),\\
+ K_{17}(\alpha)&=\frac{\alpha^4H(\alpha^2)}
+                   {c_*(\alpha^2+2)(9\alpha^2+10)}.
+ \end{aligned}
+ \label{eq:current-reached-finer-ratio}
+\end{equation}
+Here $c_*=7301690842172045133847147315200000>0$.
+The exact degree-seven polynomial $H$ is archived with all coefficients.
+Their descending signs are $++++----$, the constant is negative and the
+leading coefficient positive. Descartes and continuity give one positive
+root, with exact ratio bracket $1.09<\alpha_*<1.10$.
+Thus $K_{17}<0$ for $0<|\alpha|<\alpha_*$, but $K_{17}>0$ for
+$|\alpha|>\alpha_*$. Equal parents deplete this next joint reaction;
+the original $3:1:1$ ratio amplifies it. The complete $s,d,e$ supports
+are $(24,24,28)$, $(68,52,60)$ and $(120,120,140)$.
+Neither a permanently preserved geometry nor an independently evolved
+finer field is used.
+
+\begin{proposition}[Reached intrinsic return at positive viscosity]
+For every prescribed $\nu>0$, all sufficiently large finite common
+amplitudes $a$ of the original $3:1:1$ datum have an actual smooth prefix
+where
+\[
+ 4C_{\beta_s}(r)-\nu(4M_r+2D_r+4\beta_sZ_rL_r)>0.
+\]
+\end{proposition}
+\begin{proof}
+Write $u=a w$, $\tau=at$, $\varepsilon=\nu/a$.
+A uniform local $H^{20}$ estimate for $0<\varepsilon\leq1$ supplies a
+common smooth interval. Six derivatives of the actual PDE leave $H^8$
+regularity, giving a uniform sixth-order finer-field remainder.
+Formal-viscosity exact fields give $r_0=r_1=r_2=0$, $r_3=s$ and
+$r_4=d+\varepsilon h_4$. Therefore the normalized intrinsic work is
+$K_{17}\tau^{17}+O(\varepsilon\tau^{16})+O(\tau^{18})$, and its
+complete viscous loss is $D_{\rm stock,s}\tau^{12}+O(\tau^{13})$.
+At $\tau=k\varepsilon^{1/5}$ the full intrinsic excess is
+\[
+ \varepsilon^{17/5}k^{12}
+       (4K_{17}k^5-D_{\rm stock,s})+O(\varepsilon^{18/5}).
+\]
+For $3:1:1$, $k=4$ has a strictly positive exact bracket, recorded in
+RFJ9. Physical time is $t=4\nu^{1/5}a^{-6/5}$; physical intrinsic work
+scales by $a^5$. The time lies within the supplied local interval for
+all sufficiently large finite $a$.
+\end{proof}
+
+This refutes pointwise intrinsic damping of the specified fixed
+correction even on reached finer fluid. It does not prove positive
+accumulated cost, an increase of the full priced stock, failure of finite
+history payment or blowup. Pure quartic pressure work and $a_{\rm dir}$
+are different costs. The comparison, uniform remainder and actual-flow
+transfer are analytic, supported by exact full-field and scalar checks,
+not new Lean PDE certificates. The missing physical law must pay the
+changing signed geometry through subsequent returns.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2625,6 +2762,11 @@ Joint quartic--vorticity return
    analytic actual positive-viscosity rebound in the original family
  & Monotonicity of the specified fixed stock refuted;
    signed evolving correction and complete family payment remain open \\
+Reached finer joint reaction
+ & Exact complete ratio law and formal-viscosity seed;
+   analytic actual reached-finer return and all-amplitude parent price
+ & Pointwise damping of the calibrated correction fails;
+   finite intrinsic history payment and whole-space transfer remain open \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2674,6 +2816,8 @@ The current source entry points are:
        complete cellular observer-source payment are FPF1--FPF6.
        The joint quartic--vorticity stock and actual local rebound
        in the original coupled family are JQV1--JQV8.
+       The reached-finer ratio law, complete joint parent price and
+       sufficient continuation consumer are RFJ1--RFJ10.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -2765,6 +2909,11 @@ The current source entry points are:
        independent complete derivative recurrence and kinetic dissipation.
        The positive-viscosity rebound uses an analytic uniform local
        remainder; complete original-history payment remains open.
+ \item \path{reached_finer_joint_reaction.py} and its result archive:
+       complete original-family finer coefficients, joint reaction and
+       ratio threshold, formal-viscosity seed and full parent decomposition.
+       The original parent price, uniform local transfer and continuation
+       identification are analytic; finite intrinsic history remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

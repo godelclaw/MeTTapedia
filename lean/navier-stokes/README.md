@@ -130,6 +130,19 @@ kinetic energy decreases. This refutes monotonicity of the specified stock,
 not a finite original allowance or regularity. The field identities are
 exact; the local PDE transfer is analytic, not newly Lean-certified.
 
+The [reached finer joint reaction](labs/README.md#the-reached-finer-reaction-changes-sign-with-the-parent-ratio)
+tests the remaining finer fluid directly. A correction fixed from its
+actually generated seed balances the first pressure/vorticity exchange;
+the next complete return changes sign at a parent-ratio threshold between
+`1.09` and `1.10` in the `alpha:1:1` family. Actual positive-viscosity
+prefixes at large finite amplitudes refute pointwise damping of this
+correction even against its complete viscous loss. A complete all-amplitude
+parent price gives a precise joint signed-history continuation contract.
+It does not establish positive accumulated cost, failure of a finite
+allowance or equivalence with the pure-pressure contract. The local PDE
+transfer, parent comparison and continuation identification are analytic
+with exact checks, not new Lean PDE certificates.
+
 The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
 follows the same coupled-parent datum with an initially empty finer field.
 Its complete fourth coefficient changes geometry as its viscous lifetimes
