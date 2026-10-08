@@ -711,12 +711,17 @@ theorem hamiltonian_locally_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) {A 
   filter_upwards [Filter.eventually_all.mpr h] with B hB
   exact hamiltonian_eq_sum n β c hB
 
-theorem contDiffAt_hamiltonian_identity (n : ℕ) (β : ℝ) {A : LogField n}
-    (hA : ∀ l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (hamiltonian n β 1) A := by
-  have hc : ContDiffAt ℝ ω (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A :=
+theorem contDiffAt_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) {A : LogField n}
+    (hc : ContDiffAt ℝ ω (action n c) A)
+    (hA : ∀ l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (hamiltonian n β c) A := by
+  have hj : ContDiffAt ℝ ω (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A :=
     ContDiffAt.sum (fun l _ => ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A (contDiffAt_haarPotential (hA l)) ((ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector).contDiff.contDiffAt))
-  exact ((contDiffAt_const.mul (contDiff_action_identity n).contDiffAt).add hc).congr_of_eventuallyEq
-    (hamiltonian_locally_eq_sum n β 1 hA)
+  exact ((contDiffAt_const.mul hc).add hj).congr_of_eventuallyEq
+    (hamiltonian_locally_eq_sum n β c hA)
+
+theorem contDiffAt_hamiltonian_identity (n : ℕ) (β : ℝ) {A : LogField n}
+    (hA : ∀ l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (hamiltonian n β 1) A :=
+  contDiffAt_hamiltonian n β 1 (contDiff_action_identity n).contDiffAt hA
 
 theorem iteratedFDeriv_haarPotential_proj (n : ℕ) (A : LogField n) (l : CoTreeLink n) (k : ℕ)
     (hA : ‖A l‖<Real.pi) :
@@ -735,20 +740,21 @@ theorem iteratedFDeriv_haarPotential_proj (n : ℕ) (A : LogField n) (l : CoTree
   rw [iteratedFDerivWithin_of_isOpen k hp hm,iteratedFDerivWithin_of_isOpen k hs hm] at h
   exact h
 
-theorem iteratedFDeriv_hamiltonian_identity (n : ℕ) (β : ℝ) (A : LogField n) (k : ℕ)
+theorem iteratedFDeriv_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : LogField n) (k : ℕ)
+    (hc : ContDiffAt ℝ ω (action n c) A)
     (hA : ∀ l,‖A l‖<Real.pi) :
-    iteratedFDeriv ℝ k (hamiltonian n β 1) A=
-      β • iteratedFDeriv ℝ k (action n 1) A +
+    iteratedFDeriv ℝ k (hamiltonian n β c) A=
+      β • iteratedFDeriv ℝ k (action n c) A +
       ∑ l : CoTreeLink n,(iteratedFDeriv ℝ k haarPotential (A l)).compContinuousLinearMap
         (fun _ => (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector)) := by
   have hs : ContDiffAt ℝ k (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A :=
     ContDiffAt.sum (fun l _ => (ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A (contDiffAt_haarPotential (hA l)) ((ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector).contDiff.contDiffAt)).of_le (by simp))
-  rw [((hamiltonian_locally_eq_sum n β 1 hA).iteratedFDeriv ℝ k).eq_of_nhds]
-  change iteratedFDeriv ℝ k ((fun B : LogField n => β • action n 1 B)+
+  rw [((hamiltonian_locally_eq_sum n β c hA).iteratedFDeriv ℝ k).eq_of_nhds]
+  change iteratedFDeriv ℝ k ((fun B : LogField n => β • action n c B)+
     (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l))) A=_
-  rw [iteratedFDeriv_add_apply (f := fun B : LogField n => β • action n 1 B)
-    ((contDiff_action_identity n).contDiffAt.const_smul β |>.of_le (by simp)) hs]
-  rw [iteratedFDeriv_const_smul_apply' (a := β) ((contDiff_action_identity n).of_le (by simp)).contDiffAt]
+  rw [iteratedFDeriv_add_apply (f := fun B : LogField n => β • action n c B)
+    (hc.const_smul β |>.of_le (by simp)) hs]
+  rw [iteratedFDeriv_const_smul_apply' (a := β) (hc.of_le (by simp))]
   have hd (l : CoTreeLink n) : ContDiffAt ℝ k (fun B : LogField n => haarPotential (B l)) A :=
     (ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A
       (contDiffAt_haarPotential (hA l))
@@ -760,6 +766,15 @@ theorem iteratedFDeriv_hamiltonian_identity (n : ℕ) (β : ℝ) (A : LogField n
   rw [he]
   congr 1
   exact Finset.sum_congr rfl (fun l _ => iteratedFDeriv_haarPotential_proj n A l k (hA l))
+
+
+theorem iteratedFDeriv_hamiltonian_identity (n : ℕ) (β : ℝ) (A : LogField n) (k : ℕ)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    iteratedFDeriv ℝ k (hamiltonian n β 1) A=
+      β • iteratedFDeriv ℝ k (action n 1) A +
+      ∑ l : CoTreeLink n,(iteratedFDeriv ℝ k haarPotential (A l)).compContinuousLinearMap
+        (fun _ => (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector)) :=
+  iteratedFDeriv_hamiltonian n β 1 A k (contDiff_action_identity n).contDiffAt hA
 
 theorem haar_hessian_form_bound (n : ℕ) {A : LogField n} (hA : ‖A‖≤1) (h : LogField n) :
     |∑ l : CoTreeLink n,iteratedFDeriv ℝ 2 haarPotential (A l) (fun _ => h l)|≤
@@ -1369,6 +1384,271 @@ theorem smallFieldLaw_eq_hamiltonian (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (
     ←ENNReal.ofReal_mul (inv_nonneg.mpr (div_nonneg (smallNormalizer_pos n β hr hrπ).le (coarseDensity_pos n β 1).le))]
   congr 1
   field_simp [(coarseDensity_pos n β 1).ne',(smallNormalizer_pos n β hr hrπ).ne']
+
+
+/-! ## Small retained logarithmic backgrounds
+
+The retained configuration is the exponential of each coarse link logarithm.
+The hypothesis on these logarithms is a fixed-gauge link condition; it is
+stronger than a condition only on the coarse plaquette holonomies.
+-/
+
+abbrev Background (n : ℕ) := Link 4 n → Vector
+
+def backgroundConfig (n : ℕ) (B : Background n) : CoarseConfig n := fun l => expChart (B l)
+
+def backgroundField (n : ℕ) : Background n →L[ℝ] (Link 4 (doubleIndex n) → Vector) :=
+  ContinuousLinearMap.pi (fun l => match (blockIndexEquiv 4 n).symm l with
+    | Sum.inl (Sum.inr j) => ContinuousLinearMap.proj j
+    | _ => 0)
+
+@[simp] theorem backgroundField_first (n : ℕ) (B : Background n) (l : Link 4 n) :
+    backgroundField n B (blockEdge l 0)=0 := by
+  simp only [backgroundField,ContinuousLinearMap.pi_apply]
+  rw [←blockIndexEquiv_first,Equiv.symm_apply_apply]
+  rfl
+
+@[simp] theorem backgroundField_second (n : ℕ) (B : Background n) (l : Link 4 n) :
+    backgroundField n B (blockEdge l 1)=B l := by
+  simp only [backgroundField,ContinuousLinearMap.pi_apply]
+  rw [←blockIndexEquiv_second,Equiv.symm_apply_apply]
+  rfl
+
+@[simp] theorem backgroundField_unused (n : ℕ) (B : Background n) (j : UnusedLink 4 n) :
+    backgroundField n B j.val=0 := by
+  have hj : (blockIndexEquiv 4 n).symm j.val=Sum.inr j := by
+    simpa only [blockIndexEquiv_unused] using (blockIndexEquiv 4 n).symm_apply_apply (Sum.inr j)
+  simp only [backgroundField,ContinuousLinearMap.pi_apply,hj]
+  rfl
+
+theorem sectionConfig_background (n : ℕ) (B : Background n) (A : LogField n) (l : Link 4 (doubleIndex n)) :
+    sectionConfig n (backgroundConfig n B) A l=expChart (backgroundField n B l+extendField n A l) := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first,backgroundField_first,extendField_first,zero_add,expChart_zero,sectionConfig,
+      sectionField,chart_first,rawJoin_first,Pi.one_apply]
+  · simp only [blockIndexEquiv_second,backgroundField_second,extendField_second,add_zero,sectionConfig,
+      sectionField,chart_second,rawJoin_first,Pi.one_apply,inv_one,one_mul,backgroundConfig]
+  · simp only [blockIndexEquiv_unused,backgroundField_unused,zero_add,extendField_unused,sectionConfig,sectionField,chart_unused]
+    split_ifs with h
+    · rw [rawJoin_tree n (1,1) _ j h]
+      simp
+    · rw [rawJoin_cotree n (1,1) _ j h]
+      rfl
+
+theorem norm_backgroundField_apply_le (n : ℕ) (B : Background n) (l : Link 4 (doubleIndex n)) :
+    ‖backgroundField n B l‖≤‖B‖ := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · rw [blockIndexEquiv_first,backgroundField_first,norm_zero];exact norm_nonneg _
+  · rw [blockIndexEquiv_second,backgroundField_second];exact norm_le_pi_norm B i
+  · rw [blockIndexEquiv_unused,backgroundField_unused,norm_zero];exact norm_nonneg _
+
+def backgroundPlaquette (n : ℕ) (B : Background n) (p : Plaquette 4 (doubleIndex n)) : PlaquetteVector :=
+  fun i => backgroundField n B (linkAt p i)
+
+theorem norm_backgroundPlaquette_le (n : ℕ) (B : Background n) (p : Plaquette 4 (doubleIndex n)) :
+    ‖backgroundPlaquette n B p‖≤‖B‖ :=
+  (pi_norm_le_iff_of_nonneg (norm_nonneg B)).mpr (fun _ => norm_backgroundField_apply_le n B _)
+
+theorem action_background_eq_sum (n : ℕ) (B : Background n) (A : LogField n) :
+    action n (backgroundConfig n B) A=
+      ∑ p : Plaquette 4 (doubleIndex n),logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A) := by
+  rw [action,totalAction_apply]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [logarithmicPlaquette_eq]
+  congr 2
+  funext i
+  exact sectionConfig_background n B A _
+
+theorem contDiff_action_background (n : ℕ) (B : Background n) :
+    ContDiff ℝ ω (action n (backgroundConfig n B)) := by
+  rw [show action n (backgroundConfig n B)=(fun A => ∑ p : Plaquette 4 (doubleIndex n),
+    logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)) from funext (action_background_eq_sum n B)]
+  exact ContDiff.sum (fun p _ => contDiff_logarithmicPlaquette.comp (contDiff_const.add (plaquetteField n p).contDiff))
+
+theorem iteratedFDeriv_action_background (n : ℕ) (B : Background n) (A : LogField n) (k : ℕ) :
+    iteratedFDeriv ℝ k (action n (backgroundConfig n B)) A=
+      ∑ p : Plaquette 4 (doubleIndex n),
+        (iteratedFDeriv ℝ k logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)).compContinuousLinearMap
+          (fun _ => plaquetteField n p) := by
+  rw [show action n (backgroundConfig n B)=(fun A => ∑ p : Plaquette 4 (doubleIndex n),
+    logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)) from funext (action_background_eq_sum n B)]
+  have he : iteratedFDeriv ℝ k (fun A : LogField n => ∑ p : Plaquette 4 (doubleIndex n),
+      logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)) A=
+      ∑ p : Plaquette 4 (doubleIndex n),iteratedFDeriv ℝ k
+        (fun A : LogField n => logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)) A :=
+    iteratedFDeriv_fun_sum_apply (f := fun p A => logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A))
+      (fun p _ => ((contDiff_logarithmicPlaquette.comp (contDiff_const.add (plaquetteField n p).contDiff)).of_le (by simp)).contDiffAt)
+  rw [he]
+  apply Finset.sum_congr rfl
+  intro p _
+  have hc : ContDiff ℝ ω (fun a : PlaquetteVector => logarithmicPlaquette (backgroundPlaquette n B p+a)) :=
+    contDiff_logarithmicPlaquette.comp (contDiff_const.add contDiff_id)
+  change iteratedFDeriv ℝ k ((fun a : PlaquetteVector => logarithmicPlaquette (backgroundPlaquette n B p+a)) ∘ plaquetteField n p) A=_
+  rw [(plaquetteField n p).iteratedFDeriv_comp_right hc A (by simp),iteratedFDeriv_comp_add_left]
+
+theorem action_background_hessian_variation (n : ℕ) (B : Background n) {A : LogField n}
+    (hAB : ‖A‖+‖B‖≤1) (h : LogField n) :
+    |iteratedFDeriv ℝ 2 (action n (backgroundConfig n B)) A (fun _ => h)-
+      iteratedFDeriv ℝ 2 (action n 1) 0 (fun _ => h)|≤
+      4096*Real.exp 4*(‖A‖+‖B‖)*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hp (p : Plaquette 4 (doubleIndex n)) :
+      |iteratedFDeriv ℝ 2 logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 logarithmicPlaquette 0 (fun _ => plaquetteField n p h)|≤
+       (64*Real.exp 4*(‖A‖+‖B‖))*‖plaquetteField n p h‖^2 := by
+    have hb : ‖backgroundPlaquette n B p+plaquetteField n p A‖≤‖A‖+‖B‖ := by
+      have h := (norm_add_le (backgroundPlaquette n B p) (plaquetteField n p A)).trans
+        (add_le_add (norm_backgroundPlaquette_le n B p) (norm_plaquetteField_apply_le n p A))
+      simpa only [add_comm] using h
+    have hn := logarithmicPlaquette_hessian_variation (hb.trans hAB)
+    have hv := (iteratedFDeriv ℝ 2 logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)-
+      iteratedFDeriv ℝ 2 logarithmicPlaquette 0).le_opNorm (fun _ : Fin 2 => plaquetteField n p h)
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hv
+    refine hv.trans ?_
+    gcongr
+    exact hn.trans (by gcongr)
+  rw [iteratedFDeriv_action_background,iteratedFDeriv_action_identity]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 2 logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 logarithmicPlaquette 0 (fun _ => plaquetteField n p h)| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (64*Real.exp 4*(‖A‖+‖B‖))*∑ p : Plaquette 4 (doubleIndex n),‖plaquetteField n p h‖^2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun p _ => hp p)
+    _ ≤ (64*Real.exp 4*(‖A‖+‖B‖))*(64*∑ l : CoTreeLink n,‖h l‖^2) := by
+      gcongr
+      exact sum_plaquetteField_square_le n h
+    _ = _ := by ring
+
+theorem action_background_hessian_coercive (n : ℕ) (B : Background n) {A : LogField n}
+    (hAB : ‖A‖+‖B‖≤actionRadius) (h : LogField n) :
+    (∑ l : CoTreeLink n,‖h l‖^2)/8192≤ iteratedFDeriv ℝ 2 (action n (backgroundConfig n B)) A (fun _ => h) := by
+  have hv := action_background_hessian_variation n B (hAB.trans actionRadius_le_one) h
+  have hz := action_hessian_zero_coercive n h
+  have hr : 4096*Real.exp 4*actionRadius=(1:ℝ)/8192 := by unfold actionRadius;field_simp;ring
+  have hp : 4096*Real.exp 4*(‖A‖+‖B‖)*(∑ l : CoTreeLink n,‖h l‖^2)≤
+      (∑ l : CoTreeLink n,‖h l‖^2)/8192 := by
+    calc
+      _ ≤ 4096*Real.exp 4*actionRadius*(∑ l : CoTreeLink n,‖h l‖^2) := by gcongr
+      _ = _ := by rw [hr];ring
+  have hl := (abs_le.mp (hv.trans hp)).1
+  linarith
+
+theorem action_background_hessian_upper (n : ℕ) (B : Background n) {A : LogField n} (hA : ‖A‖+‖B‖≤actionRadius) (h : LogField n) :
+    iteratedFDeriv ℝ 2 (action n (backgroundConfig n B)) A (fun _ => h)≤257*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hv := action_background_hessian_variation n B (hA.trans actionRadius_le_one) h
+  have hz := action_hessian_zero_upper n h
+  have hr : 4096*Real.exp 4*actionRadius=(1:ℝ)/8192 := by
+    unfold actionRadius
+    field_simp
+    ring
+  have hp : 4096*Real.exp 4*(‖A‖+‖B‖)*(∑ l : CoTreeLink n,‖h l‖^2)≤
+      (∑ l : CoTreeLink n,‖h l‖^2)/8192 := by
+    calc
+      _ ≤ 4096*Real.exp 4*actionRadius*(∑ l : CoTreeLink n,‖h l‖^2) := by gcongr
+      _ = _ := by rw [hr];ring
+  have hright := (abs_le.mp (hv.trans hp)).2
+  have hs : 0≤∑ l : CoTreeLink n,‖h l‖^2 := Finset.sum_nonneg (fun l _ => sq_nonneg _)
+  linarith
+
+
+theorem action_background_hessian_local (n : ℕ) (B : Background n) (A : LogField n) (j k : CoTreeLink n) (v w : Vector)
+    (hjk : 1<dist j.val.val k.val.val) :
+    iteratedFDeriv ℝ 2 (action n (backgroundConfig n B)) A ![Pi.single j v,Pi.single k w]=0 := by
+  rw [iteratedFDeriv_action_background]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  apply Finset.sum_eq_zero
+  intro p _
+  by_cases hj : j.val.val∈support p
+  · have hk : k.val.val∉support p := by
+      intro hk
+      obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hj
+      obtain ⟨i',_,hi'⟩ := Finset.mem_image.mp hk
+      have hd := WilsonMaxwellBlock.Spatial.dist_boundary_le p i i'
+      rw [hi,hi'] at hd
+      exact (not_le_of_gt hjk) hd
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    simpa using plaquetteField_single_zero n p k w hk
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    simpa using plaquetteField_single_zero n p j v hj
+
+theorem contDiffAt_hamiltonian_background (n : ℕ) (β : ℝ) (B : Background n) {A : LogField n}
+    (hA : ∀ l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (hamiltonian n β (backgroundConfig n B)) A :=
+  contDiffAt_hamiltonian n β (backgroundConfig n B) (contDiff_action_background n B).contDiffAt hA
+
+theorem iteratedFDeriv_hamiltonian_background (n : ℕ) (β : ℝ) (B : Background n) (A : LogField n) (k : ℕ)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    iteratedFDeriv ℝ k (hamiltonian n β (backgroundConfig n B)) A=
+      β • iteratedFDeriv ℝ k (action n (backgroundConfig n B)) A +
+      ∑ l : CoTreeLink n,(iteratedFDeriv ℝ k haarPotential (A l)).compContinuousLinearMap
+        (fun _ => (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector)) :=
+  iteratedFDeriv_hamiltonian n β (backgroundConfig n B) A k (contDiff_action_background n B).contDiffAt hA
+
+theorem hamiltonian_background_hessian_coercive (n : ℕ) (B : Background n) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hAB : ‖A‖+‖B‖≤actionRadius) (h : LogField n) :
+    (β/16384)*(∑ l : CoTreeLink n,‖h l‖^2)≤
+      iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => h) := by
+  have hA : ‖A‖≤actionRadius := (le_add_of_nonneg_right (norm_nonneg B)).trans hAB
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hc := action_background_hessian_coercive n B hAB h
+  have hj := haar_hessian_form_bound n (hA.trans actionRadius_le_one) h
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans actionRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian_background n β B A 2 hd]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply]
+  have hs : 0≤∑ l : CoTreeLink n,‖h l‖^2 := Finset.sum_nonneg (fun l _ => sq_nonneg _)
+  have ha := mul_le_mul_of_nonneg_left hc hβ0.le
+  have hjl := (abs_le.mp hj).1
+  have he : 64*Real.exp 2≤β/16384 := by unfold couplingThreshold at hβ;linarith
+  have hem := mul_le_mul_of_nonneg_right he hs
+  linarith
+
+theorem hamiltonian_background_hessian_upper (n : ℕ) (B : Background n) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hAB : ‖A‖+‖B‖≤actionRadius) (h : LogField n) :
+    iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A (fun _ => h)≤
+      (512*β)*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hA : ‖A‖≤actionRadius := (le_add_of_nonneg_right (norm_nonneg B)).trans hAB
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hc := action_background_hessian_upper n B hAB h
+  have hj := haar_hessian_form_bound n (hA.trans actionRadius_le_one) h
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans actionRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian_background n β B A 2 hd]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply]
+  have hs : 0≤∑ l : CoTreeLink n,‖h l‖^2 := Finset.sum_nonneg (fun l _ => sq_nonneg _)
+  have ha := mul_le_mul_of_nonneg_left hc hβ0.le
+  have hjr := (abs_le.mp hj).2
+  have he : 64*Real.exp 2≤β/16384 := by unfold couplingThreshold at hβ;linarith
+  have hem := mul_le_mul_of_nonneg_right he hs
+  nlinarith only [ha,hjr,hem,mul_nonneg hβ0.le hs]
+
+theorem hamiltonian_background_hessian_local (n : ℕ) (B : Background n) (β : ℝ) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) (j k : CoTreeLink n) (v w : Vector)
+    (hjk : 1<dist j.val.val k.val.val) :
+    iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A ![Pi.single j v,Pi.single k w]=0 := by
+  have hn : j≠k := by intro h;subst k;norm_num at hjk
+  rw [iteratedFDeriv_hamiltonian_background n β B A 2 hA]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply,
+    action_background_hessian_local n B A j k v w hjk,mul_zero,zero_add]
+  apply Finset.sum_eq_zero
+  intro l _
+  by_cases hl : l=j
+  · subst l
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    change (Pi.single k w : LogField n) j=0
+    simp [hn]
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    change (Pi.single j v : LogField n) l=0
+    simp [hl]
+
+
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
