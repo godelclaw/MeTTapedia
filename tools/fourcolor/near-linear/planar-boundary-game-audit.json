@@ -1,0 +1,86 @@
+{
+  "classification": "INDEPENDENT_FINITE_GAME_CHECK; REPAIR RECURRENCE NOT KERNEL CERTIFIED",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "candidate": "The D0099 proper boundary relation is attracted to genuine whole-source extension by actual same-pair component unions, using joint noncrossing constraints for complementary pairs.",
+  "scope": "All palette-normalized proper source boundary words. Current same-pair component unions and joint complementary noncrossing are modelled. Separate Lean results prove these operations and constraints for ordered spherical collars and an actual D0099 exterior. Formal profile-enumeration completeness and the finite recurrence remain open. No elementary-switch cost, internally varying family or coverage supply is asserted.",
+  "boundaries": 7381,
+  "pair_partition_profiles": 611534,
+  "rank_histogram": {
+    "0": 1587,
+    "1": 909,
+    "2": 871,
+    "3": 816,
+    "4": 975,
+    "5": 969,
+    "6": 774,
+    "7": 342,
+    "8": 103,
+    "9": 35
+  },
+  "rounds": [
+    {
+      "stage": 1,
+      "new": 909,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 909
+    },
+    {
+      "stage": 2,
+      "new": 871,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 871
+    },
+    {
+      "stage": 3,
+      "new": 816,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 816
+    },
+    {
+      "stage": 4,
+      "new": 975,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 975
+    },
+    {
+      "stage": 5,
+      "new": 969,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 969
+    },
+    {
+      "stage": 6,
+      "new": 774,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 774
+    },
+    {
+      "stage": 7,
+      "new": 342,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 342
+    },
+    {
+      "stage": 8,
+      "new": 103,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 103
+    },
+    {
+      "stage": 9,
+      "new": 35,
+      "one_pair_forces": 0,
+      "complementary_geometry_forces": 35
+    }
+  ],
+  "unresolved": 0,
+  "unresolved_examples": [],
+  "new_strategy_table_bytes": 0,
+  "seconds": 22.204542812891304,
+  "cache": {
+    "hits": 57565375,
+    "misses": 41328,
+    "maxsize": null,
+    "currsize": 41328
+  }
+}

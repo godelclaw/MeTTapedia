@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-07. Four Colour entry updated: 2026-10-07.
+Yang–Mills entry updated: 2026-10-07. Four Colour entry updated: 2026-10-08.
 Navier–Stokes entry updated: 2026-10-05. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
@@ -39,7 +39,7 @@ Gonthier–Werner and Emery. The complete theorem consumes actual colouring
 reconstruction and the shared discharging proofs; it does not prove the
 manuscript's distinct bounded-width or generating-base assertions.
 
-The latest source application proves that equal evaluated relation snapshots
+The distinction application proves that equal evaluated relation snapshots
 can have different extension answers after the same update. Its common
 region-labelled interface transports both admitted repairs and every finite
 composition exactly, retaining one shared interior colouring for full-source
@@ -55,6 +55,13 @@ All 210,750 joint colourings retaining seven core vertices can be repaired
 to admit the final vertex. Lean proves that joint updates transport common
 source witnesses and project to physical exterior histories. The uniform
 choice of a useful update and independent geometric supply remain open.
+
+The latest [boundary geometry and physical-choice bridge](../../tools/fourcolor/near-linear/component-boundary-measurements.json)
+proves joint noncrossing of actual complementary Kempe components around
+ordered spherical collars. Every exterior colouring and shared component
+choice supplies a physical joint history and compatible retained strip
+witness. The independent nine-layer boundary game is program evidence;
+its useful-update recurrence, full restoration and family supply remain open.
 
 The earlier v23 stage remains useful background:
 

@@ -12,6 +12,12 @@ record the induction and repair laws and their remaining selection obligations.
 The [geometric preparation law](../../../tools/fourcolor/near-linear/hole-preparation-measurements.json)
 now consumes every fan induction input without assumed component guards.
 Successful continuation of its prepared ends remains open.
+The [joint boundary geometry](../../../tools/fourcolor/near-linear/component-boundary-measurements.json)
+now supplies complementary connection alternatives for every exterior
+colouring, and interprets shared component choices as physical joint histories.
+The [nine-layer boundary game](../../../tools/fourcolor/near-linear/planar-boundary-game-audit.json)
+remains program evidence; useful-update selection and full restoration are
+not yet kernel checked.
 
 ## Current account
 

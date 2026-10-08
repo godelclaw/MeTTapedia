@@ -1,0 +1,133 @@
+{
+  "classification": "KERNEL_CHECKED_JOINT_BOUNDARY_GEOMETRY_AND_PHYSICAL_CHOICES; FULL_FAMILY_GOAL_OPEN",
+  "claim": "Actual Kempe components around an ordered spherical collar obey same-pair and joint complementary-pair noncrossing. A whole-current-component choice produces a proper physical recolouring phase and a compatible joint five-vertex endpoint on the actual three-hole D0099 map.",
+  "uniform_domain": {
+    "geometry": "Any finite connected spherical simple graph rotation with cyclic vertex rotations and an injective exterior collar of arbitrary boundary width. Component paths retain the same actual component identities.",
+    "colouring": "All exterior proper colourings; arbitrary palettes for noncrossing and component-choice laws.",
+    "shared_choices": "One Boolean per actual current component. No favourable component connection or boundary word is assumed by the phase interpretation.",
+    "joint_lift": "Any finite ambient graph with an injective D0099 reading, complete core stars and an exact exterior realization. Every exterior input supplies compatible five-vertex witnesses on the actual induced three-hole graph.",
+    "internal_family_parameter": false
+  },
+  "actual_consumer": {
+    "source": "D0099",
+    "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "ambient_vertices": 39,
+    "exterior_vertices": 31,
+    "source_core_vertices": 8,
+    "geometric_collapse_vertices": 32,
+    "geometric_collapse_darts": 180,
+    "boundary_ports": 11,
+    "partial_map_omitted_core_vertices": [
+      0,
+      2,
+      5
+    ],
+    "input_restriction": "None beyond proper exterior colouring.",
+    "geometry": "Every collapsed edge is accounted for; every new edge has specified original endpoints. Cyclic order, triangular faces, connectedness, spherical Euler balance and exterior equality are checked.",
+    "colouring_transfer_through_collapse": false,
+    "operations": "Every shared current component choice has a physical joint history and an inhabited exact punctured-source relation at its common endpoint.",
+    "remaining_holes": 3
+  },
+  "audit": {
+    "target": "MettapediaFourColor.StripBoundaryAudit",
+    "roots": 24,
+    "dependency_declarations": 20702,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false,
+    "bulk_repair_tables": false
+  },
+  "kernel_replay": [
+    {
+      "module": "MettapediaFourColor.FacialArcSeparation",
+      "source_sha256": "1f9a9c78b75262b01e103d84585997a83657225810804d09114784c64549e0e8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.88,
+      "olean_bytes": 440352,
+      "olean_sha256": "60dee710ab014cc8da14db68030f91139fa723cc9cdc4d82cc10d66966cbe4a7"
+    },
+    {
+      "module": "MettapediaFourColor.FacialComponentBoundary",
+      "source_sha256": "bad3e2b72a72c5473f8e3561a695739831d968253ce54735edf7600582cb307f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.681,
+      "olean_bytes": 380312,
+      "olean_sha256": "bc2a4e42832c5b8acd0e65ffcf039aefb37bb5b00fa8059175ccff3935530a16"
+    },
+    {
+      "module": "MettapediaFourColor.StripBoundaryCollar",
+      "source_sha256": "af5867f41659b322c7cc642f14ffa87670e9c0905ab51888c1f6a4e5ee36d397",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.78,
+      "olean_bytes": 678688,
+      "olean_sha256": "15a905037d193f55f59f23a3e943ce1dc4c78ae02812724300b66e26807bb28f"
+    },
+    {
+      "module": "MettapediaFourColor.StripSpineActual",
+      "source_sha256": "0a1cb7e5843f012e28522c45f9e0c289d6629c2f6d73c5fd25806512df63afa0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.955,
+      "olean_bytes": 333784,
+      "olean_sha256": "509c395ef29891bd462d4423b199e85863d254fbeb265f17d8cc8fed33cf06a2"
+    },
+    {
+      "module": "MettapediaFourColor.StripBoundaryOperations",
+      "source_sha256": "53fb91e9f4acf240fdfba0b3b6eaf3498450864018012174dac4d1407001d0f5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.985,
+      "olean_bytes": 133784,
+      "olean_sha256": "d8e8317db857a0585941da6b473669913e5f6482b6638c751b812ffe0e1324a8"
+    },
+    {
+      "module": "MettapediaFourColor.StripBoundaryAudit",
+      "source_sha256": "a460e889238d3c2bef473a5458e7b29e84269223f9f8bcc0fcfadddb97ddb390",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.966,
+      "olean_bytes": 3064,
+      "olean_sha256": "014bc05b4e2bf83bbb2f92790470859635525fab010886f5a06fcebe1444467b"
+    }
+  ],
+  "classical_reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "generic_lake_target": "Mettapedia.GraphTheory.Kempe.ComponentChoices",
+  "generic_olean_bytes": 111808,
+  "new_lean_source_bytes": 44347,
+  "new_strategy_table_bytes": 0,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/ComponentChoices.lean": "00032aaa74fc4e4324bff6e9161f3c21a67e5db0f053d6a981047505e6dae7b6",
+    "lean/fourcolor-classical/MettapediaFourColor/FacialArcSeparation.lean": "1f9a9c78b75262b01e103d84585997a83657225810804d09114784c64549e0e8",
+    "lean/fourcolor-classical/MettapediaFourColor/FacialComponentBoundary.lean": "bad3e2b72a72c5473f8e3561a695739831d968253ce54735edf7600582cb307f",
+    "lean/fourcolor-classical/MettapediaFourColor/StripBoundaryCollar.lean": "af5867f41659b322c7cc642f14ffa87670e9c0905ab51888c1f6a4e5ee36d397",
+    "lean/fourcolor-classical/MettapediaFourColor/StripSpineActual.lean": "0a1cb7e5843f012e28522c45f9e0c289d6629c2f6d73c5fd25806512df63afa0",
+    "lean/fourcolor-classical/MettapediaFourColor/StripBoundaryOperations.lean": "53fb91e9f4acf240fdfba0b3b6eaf3498450864018012174dac4d1407001d0f5",
+    "lean/fourcolor-classical/MettapediaFourColor/StripBoundaryAudit.lean": "a460e889238d3c2bef473a5458e7b29e84269223f9f8bcc0fcfadddb97ddb390"
+  },
+  "finite_game": {
+    "receipt": "planar-boundary-game-audit.json",
+    "script": "audit_planar_boundary_game.py",
+    "classification": "INDEPENDENT_PROGRAM_CHECK; FORMAL_ENUMERATION_AND_RECURRENCE_OPEN",
+    "boundaries": 7381,
+    "pair_partition_profiles": 611534,
+    "attractor_layers": 9,
+    "remaining": 0,
+    "elementary_switch_bound_claimed": false,
+    "script_sha256": "700baa639c1f5a5379e71408aedde5fb372755378b5245f71b947f3e57926098"
+  },
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "remaining": [
+    "Formal profile-enumeration completeness and a useful-update recurrence or a structural selector.",
+    "Full restoration from every permitted induction colouring.",
+    "A meaningfully varying internal constructor and valid smaller-map replacement.",
+    "Independent occurrence and guard supply consumed by a coverage branch."
+  ],
+  "gates": {
+    "Mettapedia.GraphTheory.Kempe.ComponentChoices": "passed",
+    "MettapediaFourColor.StripBoundaryAudit": "passed",
+    "kernelComplete": "passed",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  }
+}

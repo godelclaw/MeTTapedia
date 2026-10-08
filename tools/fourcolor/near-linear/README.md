@@ -1,5 +1,62 @@
 # Near-linear Four Colour catalogue bridges
 
+## Joint boundary geometry and physical component choices
+
+[FacialArcSeparation](../../../lean/fourcolor-classical/MettapediaFourColor/FacialArcSeparation.lean)
+proves an arbitrary-width law: vertex-disjoint paths outside a spherical
+facial star cannot join alternating ports. It uses face potentials and has
+no degree, width or path-length bound.
+[FacialComponentBoundary](../../../lean/fourcolor-classical/MettapediaFourColor/FacialComponentBoundary.lean)
+constructs paths within the specified actual Kempe components. Different
+components of one pair are noncrossing; complementary pairs are jointly
+noncrossing in the same colouring. Reading two alternating anchor components
+therefore supplies an actual alternative: at least one connection is absent.
+
+The [D0099 collar](../../../lean/fourcolor-classical/MettapediaFourColor/StripBoundaryCollar.lean)
+collapses the eight-vertex source core of the high-port sphere to one centre.
+The resulting 32-vertex triangular sphere retains the exact 31-vertex
+exterior and the eleven ports in order. Every new edge has specified original
+endpoints. This is a geometric collapse; colouring transfer through it is
+not asserted. Its separation laws accept every proper exterior colouring.
+
+[ComponentChoices](../../../lean/mettapedia/Mettapedia/GraphTheory/Kempe/ComponentChoices.lean)
+assigns one Boolean to each whole current component. Every vertex of that
+component reads the same choice. The endpoint is proper, and a finite graph
+supplies a physical history of ordinary switches. One phase may require
+several elementary switches.
+[StripSpineActual](../../../lean/fourcolor-classical/MettapediaFourColor/StripSpineActual.lean)
+coordinates these histories with the five retained source vertices on the
+actual induced three-hole map. Every exterior input supplies an initial
+joint witness; every compatible endpoint can be reached.
+
+The [actual consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripBoundaryOperations.lean)
+accepts every exterior colouring and every shared component choice. It
+combines the physical joint history with one common punctured-source
+witness at the same endpoint. The
+[24-root audit](../../../lean/fourcolor-classical/MettapediaFourColor/StripBoundaryAudit.lean)
+admits only the three standard axioms and excludes complete Four Colour
+endpoints and bulk repair tables. The
+[receipt](component-boundary-measurements.json) records replay costs.
+
+Separately, the [finite game replay](audit_planar_boundary_game.py) exhausts
+7,381 palette-normalized proper boundary words and 611,534 pair-partition
+profiles. All boundaries reach source extension in nine layers of shared
+component-union choices in this abstract game. Every newly won state uses
+the joint complementary-pair constraint. The
+[program receipt](planar-boundary-game-audit.json) is not a Lean recurrence
+proof. Profile-enumeration completeness and useful choice selection remain
+formal obligations; a layer is not an elementary-switch cost bound.
+No repair strategy table is exported.
+
+This proves the geometry and physical interpretation needed by a repair
+selector. It does not yet restore all three holes from every induction
+input, give a varying internal family, or supply a coverage occurrence.
+Counts remain 633 / 629 / 336; no compression is credited.
+
+```sh
+python3 tools/fourcolor/near-linear/audit_planar_boundary_game.py
+```
+
 ## Overlapping components finish a three-hole branch
 
 [AdjacentRelease](../../../lean/mettapedia/Mettapedia/GraphTheory/Kempe/AdjacentRelease.lean)

@@ -1,5 +1,28 @@
 # Classical Four Colour and compositional reconstruction
 
+## Joint boundary geometry and actual retained colourings
+
+[FacialArcSeparation](MettapediaFourColor/FacialArcSeparation.lean) and
+[FacialComponentBoundary](MettapediaFourColor/FacialComponentBoundary.lean)
+prove noncrossing for actual Kempe components around an arbitrary-width
+spherical collar, including the joint constraint for complementary pairs.
+The [D0099 collar](MettapediaFourColor/StripBoundaryCollar.lean) supplies this
+geometry for every colouring of an actual source-preserving exterior.
+
+[StripSpineActual](MettapediaFourColor/StripSpineActual.lean) lifts exterior
+histories to any compatible five-vertex endpoint on the actual induced
+three-hole map. Its [component-choice consumer](MettapediaFourColor/StripBoundaryOperations.lean)
+supplies both endpoints and the common punctured-source witness for every
+exterior input and shared whole-component choice. The
+[24-root audit](MettapediaFourColor/StripBoundaryAudit.lean) excludes complete
+Four Colour endpoints and bulk repair data. See the
+[measurement receipt](../../tools/fourcolor/near-linear/component-boundary-measurements.json).
+
+The independently replayed nine-layer boundary game remains program evidence.
+Formal useful-choice selection, full restoration, internal family variation
+and independently proved occurrence supply remain open. No catalogue count
+or certificate dependency is removed.
+
 ## Hole triangulation supplies the retained joint witness
 
 [StripTriangleInput](MettapediaFourColor/StripTriangleInput.lean) proves that
