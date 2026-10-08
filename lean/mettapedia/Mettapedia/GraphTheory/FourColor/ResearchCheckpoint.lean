@@ -14,6 +14,7 @@ import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowWiringRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowGrowthReductionAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
+import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateColoringAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateResidualAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateStructuralAudit

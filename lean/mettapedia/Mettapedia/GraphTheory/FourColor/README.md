@@ -176,13 +176,37 @@ no second occurrence or successful colouring is supplied. The
 [GSLT cells](ZigzagTubePhaseGSLT.lean) compose through the same intermediate
 colouring and retain arbitrary joint exterior predicates. The
 [audit](ThreeStepCutTubeAudit.lean) excludes complete Four Colour endpoints
-and finite stabilization certificates. This is a scoped reduction branch:
-nonvacuity of an unbounded closed constructor family, its small base, and
-independent supply throughout that family remain open. Preservation of
-five/six face lengths after a local deletion is also separate from the
-proved induction-class preservation. No catalogue dependency is removed.
+and finite stabilization certificates. This is a scoped corridor replacement
+branch. Preservation of five/six face lengths and the exact retained-row
+correspondence after a local deletion remain separate from the proved
+induction-class preservation. No catalogue dependency is removed.
 The [measurements](../../../../../tools/fourcolor/classical/corridor-phase-measurements.json)
 record source size, module build times and the remaining family obligations.
+
+The [closed capped family](CappedCorridorCoverage.lean) now supplies a native
+base and an unbounded geometric consumer. Two oppositely oriented pentagonal
+caps close a width-five corridor of any height and cyclic attachment phase.
+The twenty-vertex base has twelve pentagonal facial cycles and an explicit
+colouring. Connectedness, bridgelessness, cubic rotation and spherical Euler
+characteristic are proved at every height; the literal sewing independently
+supplies the entire corridor occurrence and all its occurrence guards.
+Shortening the complete corridor by two rows loses exactly twenty vertices,
+advances the right attachment by one port and lifts every smaller colouring
+while retaining all cap dart colours. Both successive occurrences and class
+inputs are outputs, and the two reconstructions share one intermediate
+colouring. The actual vertex count proves well-founded descent; the native
+base colours every even additional height.
+
+This gives descent, literal serial construction and compatible colouring
+witness composition for the stated family. The
+[audit](CappedCorridorAudit.lean) checks thirty roots without a complete
+Four Colour theorem or finite stabilization certificate. The
+[receipt](../../../../../tools/fourcolor/classical/capped-corridor-measurements.json)
+records the small base checks and zero new certificate data. A local
+two-row deletion retaining the other original interior vertices still needs
+its exact correspondence theorem. Five/six face guards throughout the family,
+universal constructor supply and the pentagonal stopping case remain open.
+The classical coverage catalogue and certificate dependencies are unchanged.
 
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).
 

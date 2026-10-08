@@ -1,5 +1,14 @@
 # Classical Four Colour sources and compression baseline
 
+The [closed capped-corridor receipt](capped-corridor-measurements.json)
+records a twenty-vertex native base and an unbounded spherical cubic family.
+The constructor independently supplies each complete corridor occurrence;
+successive replacements preserve the geometric class, strictly decrease
+vertices and reconstruct through a common colouring witness. The 30-root
+audit excludes complete Four Colour endpoints and finite tube stabilization.
+This is a family theorem; it removes no classical coverage entry or
+configuration-certificate dependency.
+
 The [actual-occurrence receipt](two-diamond-occurrence-measurements.json)
 connects the shared-tip reduction to a supplied exact vertex shore of an
 actual source graph. It proves a twelve-vertex decrease, preservation of

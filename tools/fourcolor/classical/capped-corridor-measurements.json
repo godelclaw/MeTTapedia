@@ -1,0 +1,109 @@
+{
+  "classification": "KERNEL-CHECKED CLOSED CAPPED FAMILY; EXACT LOCAL RETAINED-ROW BRIDGE AND GENERAL SUPPLY OPEN",
+  "source_modules": [
+    {
+      "module": "CappedCorridorConstruction",
+      "source_bytes": 3511,
+      "source_sha256": "8d412b8c4153c3e1263e7ef8b0899225c4eba7c4f2ef216115014637e24899d8",
+      "olean_bytes": 294656
+    },
+    {
+      "module": "CappedCorridorBaseColour",
+      "source_bytes": 3831,
+      "source_sha256": "6f1a4f9fe3c9cebbfb6095065ef54160c74299ac5c073a7d9d1b649f588e8aa7",
+      "olean_bytes": 244512
+    },
+    {
+      "module": "CappedCorridorGeometry",
+      "source_bytes": 6377,
+      "source_sha256": "baa865f47e5a46e3a97f9cdfe1a87429a6453c52b6fd435acfee42269c78cd8c",
+      "olean_bytes": 560424
+    },
+    {
+      "module": "CappedCorridorBaseFaces",
+      "source_bytes": 4656,
+      "source_sha256": "b5c9a23f02f06e2f498c98c3b4270700a4cb18c4151a22e690f11efe0ed0d18d",
+      "olean_bytes": 171008
+    },
+    {
+      "module": "CappedCorridorOccurrence",
+      "source_bytes": 3715,
+      "source_sha256": "fed26f2e4f428717f5425e61132a1f85298c31abc55749f02e3549853f6f2f24",
+      "olean_bytes": 433040
+    },
+    {
+      "module": "CappedCorridorInduction",
+      "source_bytes": 4407,
+      "source_sha256": "7f4e16e2e8d5ca062769916df6d3e99465f69880f1256dcc18073d8ab6af0c21",
+      "olean_bytes": 156048
+    },
+    {
+      "module": "CappedCorridorCoverage",
+      "source_bytes": 6818,
+      "source_sha256": "bebc658c69cceb9ba5c0bbed6892d8ccc6062cbf999427e78f02f43142946a33",
+      "olean_bytes": 379968
+    },
+    {
+      "module": "CappedCorridorAudit",
+      "source_bytes": 4878,
+      "source_sha256": "88a8754aecfb242ab7898d9243feeaf24e7691322dadb6bc82ecdbab2dca26d9",
+      "olean_bytes": 3528
+    }
+  ],
+  "formal_scope": {
+    "family": "Two oppositely oriented pentagonal cycle caps sewn to a width-five literal corridor.",
+    "heights": "Geometric class and complete occurrence at every nonnegative additional height; native-base colouring at every even additional height.",
+    "phases": "Every cyclic right attachment phase, including wraparound.",
+    "ordered_ports": "Left coordinate i is retained; right coordinate i names corridor coordinate i + phase.",
+    "native_base": "Twenty vertices, sixty darts, twelve facial cycles of exact length five; explicit proper Tait colouring at every phase.",
+    "geometry": "Cubic rotation, spherical Euler characteristic, connectedness and bridgelessness are proved for the actual sewn maps at every height and phase.",
+    "supply": "Literal cap sewing derives the entire corridor SlabOf occurrence, all its guard fields and rotation compatibility. The second occurrence is also derived.",
+    "operation": "Replace the complete height-(n+2) corridor by the height-n corridor, with right attachment phase increased by one. Literal height growth is serial gluing of two rings.",
+    "one_step_loss": "Exactly twenty vertices; strictly decreasing.",
+    "termination": "The family step relation is well-founded by the actual vertex count 20 + 20r.",
+    "reconstruction": "Every proper final edge colouring reconstructs through a common actual intermediate colouring. All cap dart colours are fixed.",
+    "joint_semantics": "The previously audited phase-aware GSLT witness cells retain a common intermediate colouring and the full joint boundary relation.",
+    "coverage_branch": "CappedCorridor.closed_family_coverage is an integrated scoped consumer for every even-height member; it does not supply constructors for general planar maps."
+  },
+  "validation": {
+    "audit_roots": 30,
+    "audit_dependency_declarations": 11974,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 38193,
+    "module_frontend_seconds": {
+      "CappedCorridorBaseColour": 4.3,
+      "CappedCorridorGeometry": 5.1,
+      "CappedCorridorBaseFaces": 3.5,
+      "CappedCorridorOccurrence": 3.5,
+      "CappedCorridorInduction": 2.0,
+      "CappedCorridorCoverage": 3.8,
+      "CappedCorridorAudit": 8.3
+    },
+    "timing_scope": "Observed module frontend times with imports available, including kernel checks. This is not a complete proof replay benchmark or a measured saving.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.CappedCorridorAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_regression": "lake build kernelComplete",
+    "classical_regression_passed": true
+  },
+  "remaining": [
+    "Identify complete-corridor replacement with literal local deletion of two rows, including correspondence of all retained original interior vertices, darts and rewired ports.",
+    "Derive five/six facial guards throughout the family and the next actual cut if the local recognition consumer is used.",
+    "Supply a suitable constructor or certified stopping alternative in a wider ambient geometric class.",
+    "Global compact coverage, the pentagonal stopping case and the unrestricted D0099 repair problem remain separate open obligations."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved_claimed": 0
+  }
+}
