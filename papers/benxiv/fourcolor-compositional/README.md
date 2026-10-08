@@ -23,6 +23,13 @@ now proves that component labels preserve equality, connected boundary runs
 share a choice, and label decisions realize actual joint colouring histories.
 This supplies the physical interpretation of finite choices; completeness
 of the enumeration and selection of a successful choice remain open.
+The [crossing selector](../../../tools/fourcolor/near-linear/crossing-repair-measurements.json)
+now supplies a successful one-component repair for one explicit boundary
+pattern from complementary planar connection alternatives. Its whole-map
+consumer restores all three holes and coordinates every compatible initial
+five-vertex witness with the same reconstructed colouring. All-input
+selection, varying internal constructors and independent coverage supply
+remain open.
 
 ## Current account
 

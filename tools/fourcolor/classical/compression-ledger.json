@@ -7248,5 +7248,41 @@
       "Full restoration and a valid smaller-map implication.",
       "A meaningfully varying repair-bearing internal constructor and independent scoped occurrence supply."
     ]
+  },
+  "strip_crossing_geometric_selection": {
+    "record": "../near-linear/crossing-repair-measurements.json",
+    "classification": "KERNEL_CHECKED_SCOPED_CROSSING_SELECTOR_AND_THREE_HOLE_RECONSTRUCTION; FULL_FAMILY_OPEN",
+    "scheme": "For the explicit four-colour boundary pattern, complementary noncrossing selects a successful whole-component switch. The common source witness reconstructs the entire ambient map and is reachable from every compatible initial five-vertex witness.",
+    "boundary_pattern": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a",
+      "c",
+      "b",
+      "a",
+      "b",
+      "d",
+      "b"
+    ],
+    "audit_roots": 16,
+    "audit_declarations": 20798,
+    "new_lean_source_bytes": 24662,
+    "frontend_replay_seconds_with_dependencies_built": 20.674,
+    "retained_finite_core_formulas": 2,
+    "new_literal_exterior_colour_inputs": 1,
+    "new_strategy_table_bytes": 0,
+    "new_rank_certificate_bytes": 0,
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "remaining": [
+      "A successful compatible repair for every permitted induction input, with a proved progress or termination argument.",
+      "Preservation of the intended planar induction class by the selected smaller replacement.",
+      "A meaningfully varying repair-bearing internal constructor, related explicitly to the source proof plan.",
+      "Independent occurrence and guard supply in a named geometric coverage branch.",
+      "Compatible reconstruction through two successive applications."
+    ]
   }
 }

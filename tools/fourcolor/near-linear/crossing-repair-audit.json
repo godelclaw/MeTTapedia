@@ -1,0 +1,31 @@
+{
+  "classification": "INDEPENDENT_LITERAL_CONSUMER_CHECK; SCOPED_SELECTOR_PROVED_SEPARATELY_IN_LEAN",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "source_sha256_by_path": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripHighPortExample.lean": "deeef60beff868e270b4db6dacc8d43f03d5925a56fc019ff50a87290464c1eb",
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingExample.lean": "eb6d82b41d67bc6b1a488d038667e3f8d515aa226c2f5aa5f5b36f9ab9115229",
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingRepair.lean": "13f6beba1ccb5b855a78d72534a7e5c329335cb79531453169ce33220a638ca2",
+    "tools/fourcolor/near-linear/audit_crossing_repair.py": "7a4f944daf9c88b2b68a8b5a20bd71890ad0376d260221aad8028163131b820d"
+  },
+  "ambient_vertices": 39,
+  "exterior_vertices": 31,
+  "partial_vertices": 36,
+  "holes": 3,
+  "faces": 74,
+  "base_exterior_inputs": 1,
+  "palette_renamings_checked": 24,
+  "branches": {
+    "complementary_port": 24
+  },
+  "initial_source_extension": false,
+  "whole_colouring_reconstructed": true,
+  "new_graph_fixture_bytes": 0,
+  "new_rank_certificate_bytes": 0,
+  "new_strategy_table_bytes": 0,
+  "limits": [
+    "One base exterior input and its palette renamings are checked here.",
+    "The universal Lean theorem assumes the explicit boundary pattern and an independently specified spherical collar.",
+    "The exterior repair is one elementary switch; the lifted joint history has no asserted one-switch bound.",
+    "Universal induction-input selection, internally varying families and independent coverage supply remain open."
+  ]
+}

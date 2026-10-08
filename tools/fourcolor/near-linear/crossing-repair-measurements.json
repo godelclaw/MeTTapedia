@@ -1,0 +1,121 @@
+{
+  "classification": "KERNEL_CHECKED_SCOPED_CROSSING_SELECTOR_AND_THREE_HOLE_RECONSTRUCTION; FULL_FAMILY_OPEN",
+  "source": "D0099",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "claim": "For the explicit four-colour boundary pattern, complementary noncrossing selects a successful whole-component switch. The common source witness reconstructs the entire ambient map and is reachable from every compatible initial five-vertex witness.",
+  "scope": {
+    "boundary_pattern": [
+      "a",
+      "b",
+      "a",
+      "b",
+      "a",
+      "c",
+      "b",
+      "a",
+      "b",
+      "d",
+      "b"
+    ],
+    "colours": "Any ordering of four distinct colours.",
+    "exterior": "Arbitrary surrounding graph with an independently specified ordered spherical collar and the source ring edges.",
+    "ambient": "Arbitrary finite ambient graph with an injective source reading, complete core stars and an exact exterior realization.",
+    "component_size_bound": null,
+    "favourable_component_connection_assumed": false,
+    "successful_core_witness_assumed": false,
+    "universal_induction_input_selection": false,
+    "internally_varying_family": false,
+    "independent_coverage_supply": false
+  },
+  "actual_consumer": {
+    "ambient_vertices": 39,
+    "exterior_vertices": 31,
+    "partial_vertices": 36,
+    "holes": 3,
+    "initial_input_directly_extends": false,
+    "new_graph_fixture_bytes": 0,
+    "full_source_restoration": true,
+    "entire_repaired_exterior_retained": true,
+    "every_compatible_initial_five_vertex_witness_reaches_common_endpoint": true
+  },
+  "history_cost": {
+    "exterior_elementary_switches": 1,
+    "lifted_joint_history": "Finite existence proved; no one-switch or uniform length bound asserted."
+  },
+  "retained_finite_base": {
+    "fixed_core_witness_formulas": 2,
+    "colours_per_formula": 8,
+    "literal_exterior_example_inputs": 1,
+    "colours_in_example": 31,
+    "scope": "Two fixed local formulas are kernel checked once. Palette covariance is proved by injective recolouring. The literal example is a nonvacuity consumer, not a source strategy certificate."
+  },
+  "audit": {
+    "module": "MettapediaFourColor.StripCrossingAudit",
+    "roots": 16,
+    "dependency_declarations": 20798,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false,
+    "bulk_repair_data": false
+  },
+  "kernel_replay": [
+    {
+      "module": "MettapediaFourColor.StripCrossingRepair",
+      "source_sha256": "13f6beba1ccb5b855a78d72534a7e5c329335cb79531453169ce33220a638ca2",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.55,
+      "olean_bytes": 422392,
+      "olean_sha256": "98afca6ac73449a29cd5301749a8ac43cda1a95e6ba39d8d75b644c585afe50d"
+    },
+    {
+      "module": "MettapediaFourColor.StripCrossingReconstruction",
+      "source_sha256": "24ca2089e015c8e857518073fdef87db0ce1789ca9ea9abd6ebffa78e8cff596",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.501,
+      "olean_bytes": 229736,
+      "olean_sha256": "cd1726b48c49bab915fae8c0757812ad5bd028cd63977c6022b4731470314a57"
+    },
+    {
+      "module": "MettapediaFourColor.StripCrossingExample",
+      "source_sha256": "eb6d82b41d67bc6b1a488d038667e3f8d515aa226c2f5aa5f5b36f9ab9115229",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.915,
+      "olean_bytes": 122032,
+      "olean_sha256": "8a8f1cf0cb2eb4873873566ca7b0fae771e0bd25da34b8c63432b9958bd48a50"
+    },
+    {
+      "module": "MettapediaFourColor.StripCrossingAudit",
+      "source_sha256": "f163f93e9c07184f3a66f9b46824aeb264230468e3a83e17c6a8a2bf2d9fe78d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.708,
+      "olean_bytes": 4272,
+      "olean_sha256": "de59e4a4d72a091d3173938a329392d05dc2ad3f494f562e30e3bdb3f86f9553"
+    }
+  ],
+  "frontend_replay_seconds_with_dependencies_built": 20.674,
+  "olean_bytes": 778432,
+  "classical_reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "new_lean_source_bytes": 24662,
+  "source_sha256_by_path": {
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingRepair.lean": "13f6beba1ccb5b855a78d72534a7e5c329335cb79531453169ce33220a638ca2",
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingReconstruction.lean": "24ca2089e015c8e857518073fdef87db0ce1789ca9ea9abd6ebffa78e8cff596",
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingExample.lean": "eb6d82b41d67bc6b1a488d038667e3f8d515aa226c2f5aa5f5b36f9ab9115229",
+    "lean/fourcolor-classical/MettapediaFourColor/StripCrossingAudit.lean": "f163f93e9c07184f3a66f9b46824aeb264230468e3a83e17c6a8a2bf2d9fe78d"
+  },
+  "new_rank_certificate_bytes": 0,
+  "new_strategy_table_bytes": 0,
+  "independent_program_check": "crossing-repair-audit.json",
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "remaining": [
+    "A successful compatible repair for every permitted induction input, with a proved progress or termination argument.",
+    "Preservation of the intended planar induction class by the selected smaller replacement.",
+    "A meaningfully varying repair-bearing internal constructor, related explicitly to the source proof plan.",
+    "Independent occurrence and guard supply in a named geometric coverage branch.",
+    "Compatible reconstruction through two successive applications."
+  ]
+}

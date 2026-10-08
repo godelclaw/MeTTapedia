@@ -1,5 +1,42 @@
 # Near-linear Four Colour catalogue bridges
 
+## Complementary connections select a successful three-hole repair
+
+The [crossing selector](../../../lean/fourcolor-classical/MettapediaFourColor/StripCrossingRepair.lean)
+handles the ordered boundary `a b a b a c b a b d b`, where the four colours
+are distinct. The two binary runs can connect through the exterior, or the
+two complementary ports can connect, but spherical geometry prevents both
+connections at once. Whichever connection is absent supplies a successful
+switch of one whole actual component. Two fixed eight-colour core formulas
+are checked once; injective palette transport proves their covariance.
+No favourable component connection or successful core witness is assumed.
+
+The [whole-map consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripCrossingReconstruction.lean)
+glues the selected core to the entire repaired exterior. Every compatible
+initial five-vertex colouring reaches the restriction of that same whole
+colouring on the actual three-hole map. Its vertex count is exactly three
+smaller. The exterior history has one switch; the lifted joint history may
+be longer. Preservation of the intended planar induction class remains a
+separate obligation.
+
+The [literal consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripCrossingExample.lean)
+uses a nonextendable input on the existing 39-vertex triangulated sphere.
+Its geometry and smaller input are supplied independently. The
+[sixteen-root audit](../../../lean/fourcolor-classical/MettapediaFourColor/StripCrossingAudit.lean)
+excludes complete Four Colour endpoints and bulk repair tables. The
+[receipt](crossing-repair-measurements.json) records the finite base and
+kernel cost; the [independent check](crossing-repair-audit.json) checks this
+input and its 24 palette renamings. Those renamings are one geometric example.
+
+This is a structural finishing branch for an explicit boundary pattern.
+All-input selection, a varying repair-bearing interior and independent
+coverage supply remain open. No rank or strategy table is added, and no
+catalogue entry or certificate dependency is removed.
+
+```sh
+python3 tools/fourcolor/near-linear/audit_crossing_repair.py
+```
+
 ## Joint boundary geometry and physical component choices
 
 [FacialArcSeparation](../../../lean/fourcolor-classical/MettapediaFourColor/FacialArcSeparation.lean)
