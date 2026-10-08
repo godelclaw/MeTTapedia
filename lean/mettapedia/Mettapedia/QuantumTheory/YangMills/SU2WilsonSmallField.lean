@@ -6,6 +6,10 @@ Authors: Oruzi
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Analysis.Calculus.TaylorIntegral
+import Mathlib.Analysis.Calculus.ImplicitContDiff
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Topology.MetricSpace.Contracting
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
@@ -30,12 +34,22 @@ quadratic form. A local third-derivative estimate and plaquette incidence
 counting give a volume-independent perturbation bound. Including the Haar
 curvature yields explicit lower and upper Hessian bounds on a fixed small
 chart for sufficiently large beta. The full Hessian has interaction range
-one in the fine-lattice circle sup metric.
+one in the fine-lattice circle sup metric. Its inverse has an exponentially
+weighted row bound independent of volume.
+
+Small retained-link logarithms preserve these Hessian bounds. A fixed
+preconditioner constructs an interior center with explicit, volume-independent
+chart and background radii. Taylor integration proves that this center is the
+unique minimum on the chart; the implicit function theorem gives a local real
+analytic branch. This does not assert a uniform complex analytic radius or a
+covariance inequality for the nonlinear probability law.
 -/
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1800000
+set_option maxRecDepth 3000
+set_option synthInstance.maxSize 512
 noncomputable section
 open scoped BigOperators ENNReal Classical Quaternion ContDiff
 open MeasureTheory Set
@@ -1648,7 +1662,797 @@ theorem hamiltonian_background_hessian_local (n : ℕ) (B : Background n) (β : 
     change (Pi.single j v : LogField n) l=0
     simp [hl]
 
+/-! ## Quantitative relative centering -/
 
+/-- The inverse coordinate identification between the sup chart and the Euclidean tangent. -/
+def fieldTangent (n : ℕ) : LogField n →L[ℝ] Tangent n :=
+  LinearMap.toContinuousLinearMap {
+    toFun := fun A => WithLp.toLp 2 (fun i => A i.1 i.2)
+    map_add' := by intro x y;ext i;rfl
+    map_smul' := by intro r x;ext i;rfl }
 
+@[simp] theorem tangentField_fieldTangent (n : ℕ) (A : LogField n) :
+    tangentField n (fieldTangent n A)=A := by ext l i;rfl
+
+@[simp] theorem fieldTangent_tangentField (n : ℕ) (x : Tangent n) :
+    fieldTangent n (tangentField n x)=x := by ext i;rfl
+
+/-- Linkwise Riesz representation of the differential, with the chart sup norm. -/
+def gradientMap (n : ℕ) : (LogField n →L[ℝ] ℝ) →L[ℝ] LogField n :=
+  LinearMap.toContinuousLinearMap {
+    toFun := fun L j => (InnerProductSpace.toDual ℝ Vector).symm
+      (L.comp (ContinuousLinearMap.single ℝ (fun _ : CoTreeLink n => Vector) j))
+    map_add' := by intro x y;ext j;simp only [ContinuousLinearMap.add_comp,map_add,Pi.add_apply]
+    map_smul' := by intro r x;ext j;simp only [ContinuousLinearMap.smul_comp,map_smul,RingHom.id_apply,Pi.smul_apply] }
+
+theorem gradientMap_inner (n : ℕ) (L : LogField n →L[ℝ] ℝ) (j : CoTreeLink n) (v : Vector) :
+    inner ℝ (gradientMap n L j) v=L (Pi.single j v) := by
+  change inner ℝ ((InnerProductSpace.toDual ℝ Vector).symm _) v=_
+  rw [InnerProductSpace.toDual_symm_apply]
+  rfl
+
+theorem norm_gradientMap_le (n : ℕ) (L : LogField n →L[ℝ] ℝ) {C : ℝ} (hC : 0≤C)
+    (hL : ∀ j v,|L (Pi.single j v)|≤C*‖v‖) : ‖gradientMap n L‖≤C := by
+  apply (pi_norm_le_iff_of_nonneg hC).mpr
+  intro j
+  change ‖(InnerProductSpace.toDual ℝ Vector).symm
+    (L.comp (ContinuousLinearMap.single ℝ (fun _ : CoTreeLink n => Vector) j))‖≤C
+  rw [LinearIsometryEquiv.norm_map]
+  apply ContinuousLinearMap.opNorm_le_bound _ hC
+  intro v
+  exact hL j v
+
+def logGradient (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : LogField n) : LogField n :=
+  gradientMap n (fderiv ℝ (hamiltonian n β c) A)
+
+theorem logGradient_identity_zero (n : ℕ) {β : ℝ} (hβ : 0≤β) : logGradient n β 1 0=0 := by
+  rw [logGradient,hamiltonian_fderiv_zero n hβ,map_zero]
+
+theorem hasFDerivAt_logGradient (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : LogField n)
+    (hc : ContDiffAt ℝ ω (hamiltonian n β c) A) :
+    HasFDerivAt (logGradient n β c)
+      ((gradientMap n).comp (fderiv ℝ (fderiv ℝ (hamiltonian n β c)) A)) A := by
+  exact (gradientMap n).hasFDerivAt.comp A
+    ((hc.fderiv_right (by simp : (1:ℕ∞ω)+1≤ω)).differentiableAt one_ne_zero).hasFDerivAt
+
+/-- The exact identity Hessian inverse, transported to logarithmic coordinates. -/
+def preconditioner (n : ℕ) (β : ℝ) : LogField n →L[ℝ] LogField n :=
+  (tangentField n).comp ((inverseHessian n β 0).comp (fieldTangent n))
+
+theorem inverseHessian_row (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (i : CoTreeLink n × Fin 3) :
+    ∑ j : CoTreeLink n × Fin 3,|inverseHessian n β 0 (EuclideanSpace.basisFun _ ℝ j) i| ≤ inverseRowConstant/β := by
+  refine (Finset.sum_le_sum (fun j _ => ?_)).trans
+    (inverseHessian_weighted_row n hβ (A := (0:LogField n)) (by simpa only [norm_zero] using actionRadius_pos.le) i)
+  have h : 1≤Real.exp (inverseWeightRate*dist (tangentPosition n i) (tangentPosition n j)) :=
+    Real.one_le_exp (mul_nonneg inverseWeightRate_pos.le dist_nonneg)
+  simpa only [one_mul] using mul_le_mul_of_nonneg_right h (abs_nonneg _)
+
+theorem norm_preconditioner_apply (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β) (A : LogField n) :
+    ‖preconditioner n β A‖≤(3*inverseRowConstant/β)*‖A‖ := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hC := inverseRowConstant_pos
+  have hcoord (i : CoTreeLink n × Fin 3) :
+      |inverseHessian n β 0 (fieldTangent n A) i|≤(inverseRowConstant/β)*‖A‖ := by
+    rw [LocalInverse.apply_eq_sum]
+    calc
+      _ ≤ ∑ j : CoTreeLink n × Fin 3,|fieldTangent n A j*inverseHessian n β 0 (EuclideanSpace.basisFun _ ℝ j) i| := Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ j : CoTreeLink n × Fin 3,‖A‖*|inverseHessian n β 0 (EuclideanSpace.basisFun _ ℝ j) i| := by
+        apply Finset.sum_le_sum
+        intro j _
+        rw [abs_mul]
+        apply mul_le_mul_of_nonneg_right _ (abs_nonneg _)
+        exact (PiLp.norm_apply_le (A j.1) j.2).trans (norm_le_pi_norm A j.1)
+      _ = ‖A‖*∑ j : CoTreeLink n × Fin 3,|inverseHessian n β 0 (EuclideanSpace.basisFun _ ℝ j) i| := (Finset.mul_sum _ _ _).symm
+      _ ≤ ‖A‖*(inverseRowConstant/β) := mul_le_mul_of_nonneg_left (inverseHessian_row n hβ i) (norm_nonneg _)
+      _ = _ := mul_comm _ _
+  apply (pi_norm_le_iff_of_nonneg (by positivity)).mpr
+  intro j
+  calc
+    ‖preconditioner n β A j‖ ≤ ∑ i : Fin 3,|preconditioner n β A j i| := by
+      let v : Vector := preconditioner n β A j
+      have he := (EuclideanSpace.basisFun (Fin 3) ℝ).sum_repr v
+      simp only [EuclideanSpace.basisFun_repr] at he
+      calc
+        ‖v‖ = ‖∑ i : Fin 3,v i • EuclideanSpace.basisFun _ ℝ i‖ := congrArg norm he.symm
+        _ ≤ ∑ i : Fin 3,‖v i • EuclideanSpace.basisFun _ ℝ i‖ := norm_sum_le _ _
+        _ = _ := by simp [norm_smul,v]
+    _ ≤ ∑ i : Fin 3,(inverseRowConstant/β)*‖A‖ := Finset.sum_le_sum (fun i _ => hcoord (j,i))
+    _ = _ := by simp;ring
+
+theorem gradientMap_hessian (n : ℕ) (β : ℝ) (A h : LogField n) :
+    gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) A h)=
+      tangentField n (hessianOperator n β A (fieldTangent n h)) := by
+  ext j i
+  have hl := gradientMap_inner n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) A h) j
+    (EuclideanSpace.basisFun _ ℝ i)
+  have hr := hessianOperator_inner n β A (fieldTangent n h)
+    (EuclideanSpace.basisFun _ ℝ (j,i))
+  rw [tangentField_fieldTangent,tangentField_basis,iteratedFDeriv_two_apply] at hr
+  simp only [EuclideanSpace.inner_basisFun_real] at hl hr
+  exact hl.trans hr.symm
+
+theorem preconditioner_hessian_zero (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β) (h : LogField n) :
+    preconditioner n β (gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) 0 h))=h := by
+  rw [gradientMap_hessian]
+  change tangentField n (inverseHessian n β 0 (fieldTangent n
+    (tangentField n (hessianOperator n β 0 (fieldTangent n h)))))=h
+  rw [fieldTangent_tangentField]
+  have hi := congrArg (fun T : Tangent n →L[ℝ] Tangent n => T (fieldTangent n h))
+    (inverse_mul_hessian n hβ (A := 0) (by simpa only [norm_zero] using actionRadius_pos.le))
+  simp only [mul_apply_eq_comp,one_apply_eq_self] at hi
+  rw [hi,tangentField_fieldTangent]
+
+theorem preconditioner_injective (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β) :
+    Function.Injective (preconditioner n β) := by
+  have hi (h : LogField n) :
+      tangentField n (hessianOperator n β 0 (fieldTangent n (preconditioner n β h)))=h := by
+    change tangentField n (hessianOperator n β 0 (fieldTangent n
+      (tangentField n (inverseHessian n β 0 (fieldTangent n h)))))=h
+    rw [fieldTangent_tangentField]
+    have he := congrArg (fun T : Tangent n →L[ℝ] Tangent n => T (fieldTangent n h))
+      (hessian_mul_inverse n hβ (A := 0) (by simpa only [norm_zero] using actionRadius_pos.le))
+    simp only [mul_apply_eq_comp,one_apply_eq_self] at he
+    rw [he,tangentField_fieldTangent]
+  intro h k he
+  rw [←hi h,he,hi]
+
+/-- A fixed preconditioned gradient step for the actual background Hamiltonian. -/
+def centeringStep (n : ℕ) (β : ℝ) (B : Background n) (A : LogField n) : LogField n :=
+  A-preconditioner n β (logGradient n β (backgroundConfig n B) A)
+
+theorem centeringStep_fixed_iff (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) (A : LogField n) :
+    centeringStep n β B A=A ↔ logGradient n β (backgroundConfig n B) A=0 := by
+  rw [centeringStep,sub_eq_self]
+  exact (preconditioner_injective n hβ).eq_iff' (map_zero _)
+
+theorem hasFDerivAt_centeringStep (n : ℕ) (β : ℝ) (B : Background n) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    HasFDerivAt (centeringStep n β B)
+      ((1 : LogField n →L[ℝ] LogField n)-
+        (preconditioner n β).comp ((gradientMap n).comp
+          (fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A))) A := by
+  exact (hasFDerivAt_id A).sub ((preconditioner n β).hasFDerivAt.comp A
+    (hasFDerivAt_logGradient n β (backgroundConfig n B) A (contDiffAt_hamiltonian_background n β B hA)))
+
+/-! ### Local mixed responses without a volume factor -/
+
+theorem abs_sum_plaquette_le (n : ℕ) (j : CoTreeLink n)
+    (f : Plaquette 4 (doubleIndex n) → ℝ) {M : ℝ} (hM : 0≤M)
+    (hzero : ∀ p,j.val.val∉support p→f p=0) (hb : ∀ p,|f p|≤M) : |∑ p,f p|≤64*M := by
+  let s := Finset.univ.filter (fun p : Plaquette 4 (doubleIndex n) => j.val.val∈support p)
+  have he : (∑ p,f p)=∑ p∈s,f p := by
+    rw [Finset.sum_filter]
+    apply Finset.sum_congr rfl
+    intro p _
+    split_ifs with h
+    · rfl
+    · exact hzero p h
+  rw [he]
+  calc
+    _ ≤ ∑ p∈s,|f p| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _p∈s,M := Finset.sum_le_sum (fun p _ => hb p)
+    _ = (s.card:ℝ)*M := by simp
+    _ ≤ 64*M := by
+      apply mul_le_mul_of_nonneg_right _ hM
+      exact_mod_cast card_incident_le 4 (doubleIndex n) j.val.val
+
+theorem norm_backgroundPlaquette_add_le (n : ℕ) (B : Background n) (A : LogField n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    ‖backgroundPlaquette n B p+plaquetteField n p A‖≤‖A‖+‖B‖ := by
+  have h := (norm_add_le (backgroundPlaquette n B p) (plaquetteField n p A)).trans
+    (add_le_add (norm_backgroundPlaquette_le n B p) (norm_plaquetteField_apply_le n p A))
+  simpa only [add_comm] using h
+
+theorem action_background_hessian_mixed_variation (n : ℕ) (B : Background n) {A : LogField n}
+    (hAB : ‖A‖+‖B‖≤1) (h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    |iteratedFDeriv ℝ 2 (action n (backgroundConfig n B)) A ![h,Pi.single j v]-
+      iteratedFDeriv ℝ 2 (action n 1) 0 ![h,Pi.single j v]|≤
+      (4096*Real.exp 4*(‖A‖+‖B‖))*‖h‖*‖v‖ := by
+  rw [iteratedFDeriv_action_background,iteratedFDeriv_action_identity]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  have hn p := norm_backgroundPlaquette_add_le n B A p
+  let f (p : Plaquette 4 (doubleIndex n)) :=
+    iteratedFDeriv ℝ 2 logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)
+      (fun i => plaquetteField n p (![h,Pi.single j v] i))-
+    iteratedFDeriv ℝ 2 logarithmicPlaquette 0 (fun i => plaquetteField n p (![h,Pi.single j v] i))
+  have hz (p : Plaquette 4 (doubleIndex n)) (hp : j.val.val∉support p) : f p=0 := by
+    have hv : ∀ x : PlaquetteVector,iteratedFDeriv ℝ 2 logarithmicPlaquette x
+        (fun i => plaquetteField n p (![h,Pi.single j v] i))=0 := by
+      intro x
+      apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+      exact plaquetteField_single_zero n p j v hp
+    simp only [f,hv,sub_self]
+  have hb (p : Plaquette 4 (doubleIndex n)) :
+      |f p|≤(64*Real.exp 4*(‖A‖+‖B‖))*‖h‖*‖v‖ := by
+    have hc := (logarithmicPlaquette_hessian_variation ((hn p).trans hAB)).trans
+      (mul_le_mul_of_nonneg_left (hn p) (by positivity : 0≤64*Real.exp 4))
+    have hh := (iteratedFDeriv ℝ 2 logarithmicPlaquette (backgroundPlaquette n B p+plaquetteField n p A)-
+      iteratedFDeriv ℝ 2 logarithmicPlaquette 0).le_of_opNorm_le hc
+      (fun i : Fin 2 => plaquetteField n p (![h,Pi.single j v] i))
+    simp only [sub_apply,Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+    have hv : ‖plaquetteField n p (Pi.single j v)‖≤‖v‖ := by
+      simpa only [Pi.norm_single] using norm_plaquetteField_apply_le n p (Pi.single j v)
+    exact hh.trans (by
+      calc
+        _ ≤ (64*Real.exp 4*(‖A‖+‖B‖))*(‖h‖*‖v‖) := by gcongr;exact norm_plaquetteField_apply_le n p h
+        _ = _ := by ring)
+  have hs := abs_sum_plaquette_le n j f (by positivity) hz hb
+  convert! hs using 1; ring
+
+theorem logarithmicPlaquette_gradient_variation {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖iteratedFDeriv ℝ 1 logarithmicPlaquette A-iteratedFDeriv ℝ 1 logarithmicPlaquette 0‖≤
+      16*Real.exp 4*‖A‖ := by
+  have hd : Differentiable ℝ (iteratedFDeriv ℝ 1 logarithmicPlaquette) :=
+    contDiff_logarithmicPlaquette.differentiable_iteratedFDeriv (by decide)
+  have hb : ∀ B∈Metric.closedBall (0:PlaquetteVector) 1,
+      ‖fderiv ℝ (iteratedFDeriv ℝ 1 logarithmicPlaquette) B‖≤16*Real.exp 4 := by
+    intro B hB
+    rw [norm_fderiv_iteratedFDeriv]
+    refine (norm_iteratedFDeriv_logarithmicPlaquette (by decide : 2≠0) B).trans ?_
+    have hn : ‖B‖≤1 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hB
+    norm_num only
+    gcongr
+    linarith
+  have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun x hx => hd x) hb
+    (convex_closedBall (0:PlaquetteVector) 1)
+    (Metric.mem_closedBall_self (by norm_num : (0:ℝ)≤1))
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA)
+  simpa only [sub_zero] using h
+
+theorem action_background_gradient_at_zero (n : ℕ) (B : Background n) (hB : ‖B‖≤1)
+    (j : CoTreeLink n) (v : Vector) :
+    |fderiv ℝ (action n (backgroundConfig n B)) 0 (Pi.single j v)-
+      fderiv ℝ (action n 1) 0 (Pi.single j v)|≤1024*Real.exp 4*‖B‖*‖v‖ := by
+  have ha : ∀ c : CoarseConfig n,fderiv ℝ (action n c) 0 (Pi.single j v)=
+      iteratedFDeriv ℝ 1 (action n c) 0 (fun _ => Pi.single j v) := by intro c;rw [iteratedFDeriv_one_apply]
+  rw [ha,ha,iteratedFDeriv_action_background,iteratedFDeriv_action_identity]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,map_zero,add_zero,←Finset.sum_sub_distrib]
+  let f (p : Plaquette 4 (doubleIndex n)) :=
+    iteratedFDeriv ℝ 1 logarithmicPlaquette (backgroundPlaquette n B p) (fun _ => plaquetteField n p (Pi.single j v))-
+    iteratedFDeriv ℝ 1 logarithmicPlaquette 0 (fun _ => plaquetteField n p (Pi.single j v))
+  have hz (p : Plaquette 4 (doubleIndex n)) (hp : j.val.val∉support p) : f p=0 := by
+    simp only [f,plaquetteField_single_zero n p j v hp,iteratedFDeriv_one_apply,map_zero,sub_self]
+  have hb (p : Plaquette 4 (doubleIndex n)) : |f p|≤16*Real.exp 4*‖B‖*‖v‖ := by
+    have hc := (logarithmicPlaquette_gradient_variation ((norm_backgroundPlaquette_le n B p).trans hB)).trans
+      (mul_le_mul_of_nonneg_left (norm_backgroundPlaquette_le n B p) (by positivity : 0≤16*Real.exp 4))
+    have hh := (iteratedFDeriv ℝ 1 logarithmicPlaquette (backgroundPlaquette n B p)-iteratedFDeriv ℝ 1 logarithmicPlaquette 0).le_of_opNorm_le hc
+      (fun _ : Fin 1 => plaquetteField n p (Pi.single j v))
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin,pow_one] at hh
+    refine hh.trans ?_
+    gcongr
+    simpa only [Pi.norm_single] using norm_plaquetteField_apply_le n p (Pi.single j v)
+  have hs := abs_sum_plaquette_le n j f (by positivity) hz hb
+  convert! hs using 1; ring
+
+theorem haar_hessian_mixed_sum (n : ℕ) (A h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    (∑ l : CoTreeLink n,iteratedFDeriv ℝ 2 haarPotential (A l) ![h l,(Pi.single j v : LogField n) l])=
+      iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,v] := by
+  rw [Finset.sum_eq_single j]
+  · simp only [Pi.single_eq_same]
+  · intro k _ hkj
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    change (Pi.single j v : LogField n) k=0
+    simp [hkj]
+  · simp
+
+theorem haar_hessian_mixed_bound (n : ℕ) {A : LogField n} (hA : ‖A‖≤1)
+    (h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    |iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,v]|≤64*Real.exp 2*‖h‖*‖v‖ := by
+  have hb := (iteratedFDeriv ℝ 2 haarPotential (A j)).le_of_opNorm_le
+    (norm_haarPotential_hessian_le ((norm_le_pi_norm A j).trans hA)) ![h j,v]
+  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hb
+  refine hb.trans ?_
+  calc
+    _ ≤ (64*Real.exp 2)*(‖h‖*‖v‖) := by gcongr;exact norm_le_pi_norm h j
+    _ = _ := by ring
+
+theorem hamiltonian_background_hessian_mixed_variation (n : ℕ) (B : Background n) {β : ℝ} (hβ : 0≤β)
+    {A : LogField n} (hAB : ‖A‖+‖B‖≤1) (h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    |iteratedFDeriv ℝ 2 (hamiltonian n β (backgroundConfig n B)) A ![h,Pi.single j v]-
+      iteratedFDeriv ℝ 2 (hamiltonian n β 1) 0 ![h,Pi.single j v]|≤
+      (β*(4096*Real.exp 4*(‖A‖+‖B‖))+128*Real.exp 2)*‖h‖*‖v‖ := by
+  have hA : ‖A‖≤1 := (le_add_of_nonneg_right (norm_nonneg B)).trans hAB
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans hA).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian_background n β B A 2 hd,
+    iteratedFDeriv_hamiltonian_identity n β 0 2 (by intro l;simpa using Real.pi_pos)]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    ContinuousLinearMap.proj_apply]
+  have hjA := haar_hessian_mixed_bound n hA h j v
+  have hj0 := haar_hessian_mixed_bound n (A := 0) (by simp) h j v
+  have hc := action_background_hessian_mixed_variation n B hAB h j v
+  have he (X : LogField n) :
+      (∑ l : CoTreeLink n,iteratedFDeriv ℝ 2 haarPotential (X l) (fun i => (![h,Pi.single j v] i) l))=
+      iteratedFDeriv ℝ 2 haarPotential (X j) ![h j,v] := by
+    calc
+      _ = ∑ l : CoTreeLink n,iteratedFDeriv ℝ 2 haarPotential (X l) ![h l,(Pi.single j v : LogField n) l] := by
+        apply Finset.sum_congr rfl
+        intro l _
+        apply congrArg (iteratedFDeriv ℝ 2 haarPotential (X l))
+        funext i
+        fin_cases i <;> rfl
+      _ = _ := haar_hessian_mixed_sum n X h j v
+  rw [he,he]
+  have hp := mul_le_mul_of_nonneg_left hc hβ
+  have hcL := (abs_le.mp hc).1
+  have hcR := (abs_le.mp hc).2
+  have hjAL := (abs_le.mp hjA).1
+  have hjAR := (abs_le.mp hjA).2
+  have hj0L := (abs_le.mp hj0).1
+  have hj0R := (abs_le.mp hj0).2
+  have hpL := mul_le_mul_of_nonneg_left hcL hβ
+  have hpR := mul_le_mul_of_nonneg_left hcR hβ
+  rw [abs_le]
+  constructor <;> nlinarith only [hpL,hpR,hjAL,hjAR,hj0L,hj0R]
+
+theorem hamiltonian_gradient_background_difference (n : ℕ) (β : ℝ) (B : Background n) (h : LogField n) :
+    fderiv ℝ (hamiltonian n β (backgroundConfig n B)) 0 h-fderiv ℝ (hamiltonian n β 1) 0 h=
+      β*(fderiv ℝ (action n (backgroundConfig n B)) 0 h-fderiv ℝ (action n 1) 0 h) := by
+  have hc := congrArg (fun T => T (fun _ : Fin 1 => h))
+    (iteratedFDeriv_hamiltonian_background n β B 0 1 (by intro l;simpa using Real.pi_pos))
+  have hi := congrArg (fun T => T (fun _ : Fin 1 => h))
+    (iteratedFDeriv_hamiltonian_identity n β 0 1 (by intro l;simpa using Real.pi_pos))
+  simp only [iteratedFDeriv_one_apply,add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply] at hc hi
+  linarith
+
+theorem norm_logGradient_background_zero (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    (B : Background n) (hB : ‖B‖≤1) :
+    ‖logGradient n β (backgroundConfig n B) 0‖≤1024*β*Real.exp 4*‖B‖ := by
+  have he : logGradient n β (backgroundConfig n B) 0=
+      gradientMap n (fderiv ℝ (hamiltonian n β (backgroundConfig n B)) 0-fderiv ℝ (hamiltonian n β 1) 0) := by
+    rw [map_sub]
+    change logGradient n β (backgroundConfig n B) 0=
+      logGradient n β (backgroundConfig n B) 0-logGradient n β 1 0
+    rw [logGradient_identity_zero n hβ,sub_zero]
+  rw [he]
+  apply norm_gradientMap_le n _ (by positivity)
+  intro j v
+  rw [sub_apply,hamiltonian_gradient_background_difference,abs_mul,abs_of_nonneg hβ]
+  have hb := mul_le_mul_of_nonneg_left (action_background_gradient_at_zero n B hB j v) hβ
+  convert! hb using 1; ring
+
+theorem norm_centeringStep_zero (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤1) :
+    ‖centeringStep n β B 0‖≤(3072*inverseRowConstant*Real.exp 4)*‖B‖ := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hC := inverseRowConstant_pos
+  rw [centeringStep,zero_sub,norm_neg]
+  calc
+    _ ≤ (3*inverseRowConstant/β)*‖logGradient n β (backgroundConfig n B) 0‖ := norm_preconditioner_apply n hβ _
+    _ ≤ (3*inverseRowConstant/β)*(1024*β*Real.exp 4*‖B‖) := by
+      gcongr
+      exact norm_logGradient_background_zero n hβ0.le B hB
+    _ = _ := by field_simp;ring
+
+theorem norm_fderiv_centeringStep_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) {A : LogField n} (hAB : ‖A‖+‖B‖≤1) :
+    ‖fderiv ℝ (centeringStep n β B) A‖≤
+      (3*inverseRowConstant/β)*(β*(4096*Real.exp 4*(‖A‖+‖B‖))+128*Real.exp 2) := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hC := inverseRowConstant_pos
+  have hA : ‖A‖≤1 := (le_add_of_nonneg_right (norm_nonneg B)).trans hAB
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans hA).trans_lt (by linarith [Real.two_le_pi])
+  rw [(hasFDerivAt_centeringStep n β B A hd).fderiv]
+  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
+  intro h
+  have hg : ‖gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) 0 h-
+      fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h)‖≤
+      (β*(4096*Real.exp 4*(‖A‖+‖B‖))+128*Real.exp 2)*‖h‖ := by
+    apply norm_gradientMap_le n _ (by positivity)
+    intro j v
+    have hh := hamiltonian_background_hessian_mixed_variation n B hβ0.le hAB h j v
+    simp only [iteratedFDeriv_two_apply,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+    change |fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) 0 h (Pi.single j v)-
+      fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h (Pi.single j v)|≤_
+    rw [abs_sub_comm]
+    exact hh
+  have he : h-preconditioner n β (gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h))=
+      preconditioner n β (gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) 0 h-
+        fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h)) := by
+    rw [map_sub,map_sub,preconditioner_hessian_zero n hβ h]
+  change ‖h-preconditioner n β (gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h))‖≤_
+  rw [he]
+  calc
+    _ ≤ (3*inverseRowConstant/β)*‖gradientMap n (fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) 0 h-
+      fderiv ℝ (fderiv ℝ (hamiltonian n β (backgroundConfig n B))) A h)‖ := norm_preconditioner_apply n hβ _
+    _ ≤ (3*inverseRowConstant/β)*((β*(4096*Real.exp 4*(‖A‖+‖B‖))+128*Real.exp 2)*‖h‖) := by gcongr
+    _ = _ := by ring
+
+/-! ### Uniform interior center -/
+
+/-- A fixed chart radius for the preconditioned contraction. -/
+def centeringRadius : ℝ := min (actionRadius/4) (1/(196608*inverseRowConstant*Real.exp 4))
+/-- Coupling threshold for the same contraction, independent of volume. -/
+def centeringThreshold : ℝ := max couplingThreshold (3072*inverseRowConstant*Real.exp 2)
+/-- Retained-link logarithm radius in the fixed rooted gauge. -/
+def backgroundRadius : ℝ := min centeringRadius (centeringRadius/(12288*inverseRowConstant*Real.exp 4))
+
+theorem centeringRadius_pos : 0<centeringRadius := by
+  have hC := inverseRowConstant_pos
+  have hr := actionRadius_pos
+  unfold centeringRadius
+  positivity
+
+theorem backgroundRadius_pos : 0<backgroundRadius := by
+  have hC := inverseRowConstant_pos
+  have hr := centeringRadius_pos
+  unfold backgroundRadius
+  positivity
+
+theorem centeringRadius_le : centeringRadius≤actionRadius/4 := min_le_left _ _
+theorem backgroundRadius_le : backgroundRadius≤centeringRadius := min_le_left _ _
+
+theorem norm_fderiv_centeringStep_small (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) {A : LogField n} (hA : ‖A‖≤centeringRadius) :
+    ‖fderiv ℝ (centeringStep n β B) A‖≤(1:ℝ)/2 := by
+  have hb : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hβ0 := couplingThreshold_pos.trans_le hb
+  have hC := inverseRowConstant_pos
+  have hr := centeringRadius_le
+  have hs : ‖A‖+‖B‖≤2*centeringRadius := by have := hB.trans backgroundRadius_le;linarith
+  have hAB : ‖A‖+‖B‖≤1 := by have := actionRadius_le_one;linarith
+  have ha : (3*inverseRowConstant/β)*(β*(4096*Real.exp 4*(‖A‖+‖B‖)))≤(1:ℝ)/8 := by
+    have hc : centeringRadius*(196608*inverseRowConstant*Real.exp 4)≤1 :=
+      (le_div_iff₀ (by positivity)).mp (min_le_right (actionRadius/4) (1/(196608*inverseRowConstant*Real.exp 4)))
+    calc
+      _ = 12288*inverseRowConstant*Real.exp 4*(‖A‖+‖B‖) := by field_simp;ring
+      _ ≤ 12288*inverseRowConstant*Real.exp 4*(2*centeringRadius) := by gcongr
+      _ ≤ _ := by nlinarith only [hc]
+  have hj : (3*inverseRowConstant/β)*(128*Real.exp 2)≤(1:ℝ)/8 := by
+    have hb' : 3072*inverseRowConstant*Real.exp 2≤β := (le_max_right _ _).trans hβ
+    calc
+      _ = (384*inverseRowConstant*Real.exp 2)/β := by ring
+      _ ≤ _ := (div_le_iff₀ hβ0).mpr (by linarith)
+  exact (norm_fderiv_centeringStep_le n hb B hAB).trans (by rw [mul_add];linarith)
+
+theorem centeringStep_lipschitz (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) :
+    LipschitzOnWith (1/2:NNReal) (centeringStep n β B) (Metric.closedBall 0 centeringRadius) := by
+  have hr := centeringRadius_le
+  have hr1 := actionRadius_le_one
+  apply Convex.lipschitzOnWith_of_nnnorm_fderiv_le (𝕜 := ℝ) _ _ (convex_closedBall _ _)
+  · intro A hA
+    have hAn : ‖A‖≤centeringRadius := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+    apply (hasFDerivAt_centeringStep n β B A _).differentiableAt
+    intro l
+    have hl := norm_le_pi_norm A l
+    linarith [Real.two_le_pi]
+  · intro A hA
+    have hAn : ‖A‖≤centeringRadius := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+    exact_mod_cast norm_fderiv_centeringStep_small n hβ B hB hAn
+
+theorem backgroundRadius_gradient_bound :
+    (3072*inverseRowConstant*Real.exp 4)*backgroundRadius≤centeringRadius/4 := by
+  have hC := inverseRowConstant_pos
+  have hr : backgroundRadius≤centeringRadius/(12288*inverseRowConstant*Real.exp 4) := min_le_right _ _
+  have hp := (le_div_iff₀ (by positivity : 0<12288*inverseRowConstant*Real.exp 4)).mp hr
+  nlinarith only [hp]
+
+theorem centeringStep_mapsTo (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) :
+    MapsTo (centeringStep n β B) (Metric.closedBall 0 centeringRadius) (Metric.closedBall 0 centeringRadius) := by
+  have hb : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hr := centeringRadius_pos
+  have hC := inverseRowConstant_pos
+  have hrA := centeringRadius_le
+  have hr1 := actionRadius_le_one
+  have hBr := hB.trans backgroundRadius_le
+  have hB1 : ‖B‖≤1 := by linarith
+  have hz : (0:LogField n)∈Metric.closedBall 0 centeringRadius := Metric.mem_closedBall_self hr.le
+  have hl := centeringStep_lipschitz n hβ B hB
+  have hzero := norm_centeringStep_zero n hb B hB1
+  have hbg := mul_le_mul_of_nonneg_left hB (by positivity : 0≤3072*inverseRowConstant*Real.exp 4)
+  have hzero' : ‖centeringStep n β B 0‖≤centeringRadius/4 := hzero.trans (hbg.trans backgroundRadius_gradient_bound)
+  intro A hA
+  have hAn : ‖A‖≤centeringRadius := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+  have hd := hl.dist_le_mul A hA 0 hz
+  simp only [dist_eq_norm,sub_zero,NNReal.coe_div,NNReal.coe_one,NNReal.coe_ofNat] at hd
+  have hh := norm_le_norm_sub_add (centeringStep n β B A) (centeringStep n β B 0)
+  change dist (centeringStep n β B A) 0≤centeringRadius
+  rw [dist_zero_right]
+  linarith
+
+/-- The stationary center exists in the open chart, with a uniform displacement bound. -/
+theorem exists_center (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) :
+    ∃ A : LogField n,‖A‖<centeringRadius ∧ logGradient n β (backgroundConfig n B) A=0 ∧
+      ‖A‖≤(6144*inverseRowConstant*Real.exp 4)*‖B‖ ∧
+      ∀ X : LogField n,‖X‖≤centeringRadius→logGradient n β (backgroundConfig n B) X=0→X=A := by
+  have hr := centeringRadius_pos
+  have hm := centeringStep_mapsTo n hβ B hB
+  have hl := centeringStep_lipschitz n hβ B hB
+  have hf : ContractingWith (1/2:NNReal) (hm.restrict (centeringStep n β B) _ _) := by
+    constructor
+    · norm_num
+    · apply LipschitzWith.of_dist_le_mul
+      intro x y
+      exact hl.dist_le_mul x x.2 y y.2
+  obtain ⟨A,hA,hfix,_,_⟩ := ContractingWith.exists_fixedPoint'
+    Metric.isClosed_closedBall.isComplete hm hf (Metric.mem_closedBall_self hr.le)
+    (edist_ne_top (0:LogField n) _)
+  have hAn : ‖A‖≤centeringRadius := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+  have hb : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hC := inverseRowConstant_pos
+  have hB1 : ‖B‖≤1 := by
+    have := hB.trans backgroundRadius_le
+    have := centeringRadius_le
+    have := actionRadius_le_one
+    linarith
+  have hd := hl.dist_le_mul A hA 0 (Metric.mem_closedBall_self hr.le)
+  have hz := norm_centeringStep_zero n hb B hB1
+  have hn := norm_le_norm_sub_add (centeringStep n β B A) (centeringStep n β B 0)
+  rw [hfix] at hd hn
+  simp only [dist_eq_norm,sub_zero,NNReal.coe_div,NNReal.coe_one,NNReal.coe_ofNat] at hd
+  have hsize : ‖A‖≤(6144*inverseRowConstant*Real.exp 4)*‖B‖ := by linarith
+  have hquarter := (mul_le_mul_of_nonneg_left hB (by positivity : 0≤3072*inverseRowConstant*Real.exp 4)).trans backgroundRadius_gradient_bound
+  have hinterior : ‖A‖<centeringRadius := by nlinarith only [hsize,hquarter,hr]
+  refine ⟨A,hinterior,(centeringStep_fixed_iff n hb B A).mp hfix,hsize,?_⟩
+  intro X hX hXzero
+  have hfx := (centeringStep_fixed_iff n hb B X).mpr hXzero
+  have hd' := hl.dist_le_mul X (by simpa only [Metric.mem_closedBall,dist_zero_right] using hX) A hA
+  rw [hfx,hfix] at hd'
+  have he : dist X A=0 := by
+    simp only [NNReal.coe_div,NNReal.coe_one,NNReal.coe_ofNat] at hd'
+    nlinarith [dist_nonneg (x := X) (y := A)]
+  exact dist_eq_zero.mp he
+
+theorem gradientMap_eq_zero_iff (n : ℕ) (L : LogField n →L[ℝ] ℝ) : gradientMap n L=0 ↔ L=0 := by
+  constructor
+  · intro hz
+    apply ContinuousLinearMap.ext
+    intro A
+    rw [←ContinuousLinearMap.sum_comp_single ℝ (fun _ : CoTreeLink n => Vector) L A]
+    apply Finset.sum_eq_zero
+    intro j _
+    have hh := gradientMap_inner n L j (A j)
+    rw [hz] at hh
+    simpa only [ContinuousLinearMap.comp_apply,ContinuousLinearMap.single_apply,Pi.zero_apply,inner_zero_left] using hh.symm
+  · rintro rfl
+    exact map_zero _
+
+theorem logGradient_eq_zero_iff (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : LogField n) :
+    logGradient n β c A=0 ↔ fderiv ℝ (hamiltonian n β c) A=0 := gradientMap_eq_zero_iff n _
+
+/-! ### Actual local analytic dependence on retained fields -/
+
+theorem contDiff_jointAction (n : ℕ) :
+    ContDiff ℝ ω (fun BA : Background n × LogField n => action n (backgroundConfig n BA.1) BA.2) := by
+  have he : (fun BA : Background n × LogField n => action n (backgroundConfig n BA.1) BA.2)=
+      fun BA => ∑ p : Plaquette 4 (doubleIndex n),logarithmicPlaquette
+        (backgroundPlaquette n BA.1 p+plaquetteField n p BA.2) := by
+    funext BA
+    exact action_background_eq_sum n BA.1 BA.2
+  rw [he]
+  apply ContDiff.sum
+  intro p _
+  apply contDiff_logarithmicPlaquette.comp
+  apply ContDiff.add
+  · apply contDiff_pi.mpr
+    intro i
+    change ContDiff ℝ ω (fun BA : Background n × LogField n => backgroundField n BA.1 (linkAt p i))
+    fun_prop
+  · exact (plaquetteField n p).contDiff.comp contDiff_snd
+
+theorem contDiffAt_jointHamiltonian (n : ℕ) (β : ℝ) (B : Background n) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    ContDiffAt ℝ ω (fun BA : Background n × LogField n => hamiltonian n β (backgroundConfig n BA.1) BA.2) (B,A) := by
+  have he : (fun BA : Background n × LogField n => hamiltonian n β (backgroundConfig n BA.1) BA.2)=ᶠ[𝓝 (B,A)]
+      (fun BA => β*action n (backgroundConfig n BA.1) BA.2+∑ l : CoTreeLink n,haarPotential (BA.2 l)) := by
+    have hs : ∀ l : CoTreeLink n,∀ᶠ BA : Background n × LogField n in 𝓝 (B,A),‖BA.2 l‖<Real.pi :=
+      fun l => (isOpen_lt (by fun_prop) continuous_const).mem_nhds (hA l)
+    filter_upwards [Filter.eventually_all.mpr hs] with BA hBA
+    exact hamiltonian_eq_sum n β _ hBA
+  have hj : ContDiffAt ℝ ω (fun BA : Background n × LogField n => ∑ l : CoTreeLink n,haarPotential (BA.2 l)) (B,A) := by
+    apply ContDiffAt.sum
+    intro l _
+    exact ContDiffAt.comp (g := haarPotential) (f := fun BA : Background n × LogField n => BA.2 l)
+      (B,A) (contDiffAt_haarPotential (hA l)) (by fun_prop)
+  exact ((contDiffAt_const.mul (contDiff_jointAction n).contDiffAt).add hj).congr_of_eventuallyEq he
+
+theorem contDiffAt_jointGradient (n : ℕ) (β : ℝ) (B : Background n) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    ContDiffAt ℝ ω (fun BA : Background n × LogField n => logGradient n β (backgroundConfig n BA.1) BA.2) (B,A) := by
+  classical
+  have hj := contDiffAt_jointHamiltonian n β B A hA
+  have hf : ContDiffAt ℝ ω
+      (fun P : (Background n × LogField n) × LogField n => hamiltonian n β (backgroundConfig n P.1.1) P.2) ((B,A),A) :=
+    ContDiffAt.comp (𝕜 := ℝ)
+      (g := fun BA : Background n × LogField n => hamiltonian n β (backgroundConfig n BA.1) BA.2)
+      (f := fun P : (Background n × LogField n) × LogField n => (P.1.1,P.2))
+      ((B,A),A) hj (by fun_prop)
+  have hd := ContDiffAt.fderiv (f := fun BA : Background n × LogField n => hamiltonian n β (backgroundConfig n BA.1))
+    (g := fun BA => BA.2) hf contDiffAt_snd (by simp : (ω:ℕ∞ω)+1≤ω)
+  exact (gradientMap n).contDiff.contDiffAt.comp (B,A) hd
+
+theorem logGradient_fderiv_invertible (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) {A : LogField n} (hA : ‖A‖≤centeringRadius) :
+    (fderiv ℝ (logGradient n β (backgroundConfig n B)) A).IsInvertible := by
+  have hd : ∀ l,‖A l‖<Real.pi := by
+    intro l
+    have hl := norm_le_pi_norm A l
+    have hr := centeringRadius_le
+    have hr1 := actionRadius_le_one
+    linarith [Real.two_le_pi]
+  have hg := hasFDerivAt_logGradient n β (backgroundConfig n B) A (contDiffAt_hamiltonian_background n β B hd)
+  have hs := hasFDerivAt_centeringStep n β B A hd
+  have hn := norm_fderiv_centeringStep_small n hβ B hB hA
+  let D := fderiv ℝ (logGradient n β (backgroundConfig n B)) A
+  have he : fderiv ℝ (centeringStep n β B) A=1-(preconditioner n β).comp D := by
+    dsimp [D]
+    rw [hg.fderiv,hs.fderiv]
+  have hi : Function.Injective D := by
+    intro x y hxy
+    have hz : D (x-y)=0 := by rw [map_sub,hxy,sub_self]
+    have hstep : fderiv ℝ (centeringStep n β B) A (x-y)=x-y := by
+      rw [he]
+      simp only [sub_apply,one_apply_eq_self,ContinuousLinearMap.comp_apply,hz,map_zero,sub_zero]
+    have hnorm := (fderiv ℝ (centeringStep n β B) A).le_opNorm (x-y)
+    rw [hstep] at hnorm
+    have hb := mul_le_mul_of_nonneg_right hn (norm_nonneg (x-y))
+    have hzero : ‖x-y‖=0 := by nlinarith [norm_nonneg (x-y)]
+    exact sub_eq_zero.mp (norm_eq_zero.mp hzero)
+  have hker : D.ker=⊥ := LinearMap.ker_eq_bot.mpr hi
+  have hsurj : D.range=⊤ := LinearMap.range_eq_top.mpr
+    ((LinearMap.injective_iff_surjective (f := D.toLinearMap)).mp hi)
+  exact ⟨ContinuousLinearEquiv.ofBijective D hker hsurj,ContinuousLinearEquiv.coe_ofBijective D hker hsurj⟩
+
+/-- Local real analyticity; no volume-independent neighborhood size is asserted here. -/
+theorem exists_analytic_center (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) :
+    ∃ A : LogField n,‖A‖<centeringRadius ∧
+      fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0 ∧
+      ‖A‖≤(6144*inverseRowConstant*Real.exp 4)*‖B‖ ∧
+      ∃ ψ : Background n → LogField n,ψ B=A ∧ ContDiffAt ℝ ω ψ B ∧
+        ∀ᶠ B' in 𝓝 B,fderiv ℝ (hamiltonian n β (backgroundConfig n B')) (ψ B')=0 := by
+  obtain ⟨A,hA,hzero,hsize,_⟩ := exists_center n hβ B hB
+  have hd : ∀ l,‖A l‖<Real.pi := by
+    intro l
+    have hl := norm_le_pi_norm A l
+    have hr := centeringRadius_le
+    have hr1 := actionRadius_le_one
+    linarith [Real.two_le_pi]
+  let F := fun BA : Background n × LogField n => logGradient n β (backgroundConfig n BA.1) BA.2
+  have hj : ContDiffAt ℝ ω F (B,A) := contDiffAt_jointGradient n β B A hd
+  have hinc : HasFDerivAt (fun X : LogField n => (B,X))
+      (ContinuousLinearMap.inr ℝ (Background n) (LogField n)) A := by
+    convert! (hasFDerivAt_const B A).prodMk (hasFDerivAt_id A) using 1
+  have hc := hj.differentiableAt (by simp) |>.hasFDerivAt.comp A hinc
+  have he : fderiv ℝ (logGradient n β (backgroundConfig n B)) A=
+      (fderiv ℝ F (B,A)).comp (ContinuousLinearMap.inr ℝ (Background n) (LogField n)) := hc.fderiv
+  have hinv : ((fderiv ℝ F (B,A)).comp (ContinuousLinearMap.inr ℝ (Background n) (LogField n))).IsInvertible := by
+    rw [←he]
+    exact logGradient_fderiv_invertible n hβ B hB hA.le
+  let ψ := hj.implicitFunction (by simp) hinv
+  have hψ : ψ B=A := hj.implicitFunction_apply_self (by simp) hinv
+  have hψc : ContDiffAt ℝ ω ψ B := hj.contDiffAt_implicitFunction (by simp) hinv
+  have hψeq := hj.eventually_apply_implicitFunction (by simp) hinv
+  refine ⟨A,hA,(logGradient_eq_zero_iff n β _ A).mp hzero,hsize,ψ,hψ,hψc,?_⟩
+  filter_upwards [hψeq] with B' hB'
+  apply (logGradient_eq_zero_iff n β _ (ψ B')).mp
+  exact hB'.trans hzero
+
+/-! ### Quadratic growth about the background center -/
+
+private theorem norm_line_le {n : ℕ} {A X : LogField n} {r t : ℝ} (hA : ‖A‖≤r) (hX : ‖X‖≤r)
+    (ht : t∈Icc (0:ℝ) 1) : ‖A+t • (X-A)‖≤r := by
+  have hc := (convex_closedBall (0:LogField n) r)
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA)
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hX)
+    (sub_nonneg.mpr ht.2) ht.1 (by ring : (1-t)+t=1)
+  have he : (1-t) • A+t • X=A+t • (X-A) := by module
+  rw [he] at hc
+  simpa only [Metric.mem_closedBall,dist_zero_right] using hc
+
+private theorem quadratic_lower_of_hessian {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (f : V → ℝ) (a h : V) (K : ℝ)
+    (hf : ∀ t∈Icc (0:ℝ) 1,ContDiffAt ℝ ω f (a+t • h))
+    (hh : ∀ t∈Icc (0:ℝ) 1,K ≤ iteratedFDeriv ℝ 2 f (a+t • h) (fun _ => h)) :
+    f a+fderiv ℝ f a h+K/2≤f (a+h) := by
+  have ht := map_add_eq_sum_add_integral_iteratedFDeriv (n := 1) (f := f) (x := a) (y := h)
+    (fun t ht => (hf t ht).of_le (by simp))
+  simp only [Finset.sum_range_succ,Finset.sum_range_zero,zero_add,Nat.factorial_zero,Nat.cast_one,
+    inv_one,iteratedFDeriv_zero_apply,Nat.factorial_one,iteratedFDeriv_one_apply,pow_one,smul_eq_mul] at ht
+  have hc : ContinuousOn (fun t : ℝ => (1-t)*iteratedFDeriv ℝ 2 f (a+t • h) (fun _ => h)) (Icc 0 1) := by
+    intro t ht
+    have hp : DifferentiableAt ℝ (fun x : V => iteratedFDeriv ℝ 2 f x (fun _ => h)) (a+t • h) :=
+      ((hf t ht).differentiableAt_iteratedFDeriv (by decide : (2:ℕ∞ω)<ω)).continuousMultilinear_apply_const (fun _ : Fin 2 => h)
+    exact ((continuousAt_const.sub continuousAt_id).mul
+      (ContinuousAt.comp (f := fun t : ℝ => a+t • h) hp.continuousAt (by fun_prop))).continuousWithinAt
+  have hi : IntervalIntegrable (fun t : ℝ => (1-t)*iteratedFDeriv ℝ 2 f (a+t • h) (fun _ => h)) volume 0 1 :=
+    hc.intervalIntegrable_of_Icc zero_le_one
+  have hk : Continuous (fun t : ℝ => (1-t)*K) := by fun_prop
+  have hb := intervalIntegral.integral_mono_on (μ := volume) (a := (0:ℝ)) (b := 1) zero_le_one
+    (hk.intervalIntegrable 0 1) hi (fun t ht => mul_le_mul_of_nonneg_left (hh t ht) (sub_nonneg.mpr ht.2))
+  have heint : (∫ t : ℝ in 0..1,(1-t)*K)=K/2 := by
+    rw [intervalIntegral.integral_mul_const,intervalIntegral.integral_sub (f := fun _ : ℝ => (1:ℝ)) (g := fun t : ℝ => t) (continuous_const.intervalIntegrable 0 1) (continuous_id.intervalIntegrable 0 1)]
+    norm_num
+    ring
+  rw [heint] at hb
+  linarith only [ht,hb]
+
+theorem hamiltonian_background_taylor_lower (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) {r : ℝ} (hr : r+‖B‖≤actionRadius)
+    {A X : LogField n} (hA : ‖A‖≤r) (hX : ‖X‖≤r) :
+    hamiltonian n β (backgroundConfig n B) A+
+      fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A (X-A)+
+      (β/32768)*(∑ l : CoTreeLink n,‖(X-A) l‖^2)≤hamiltonian n β (backgroundConfig n B) X := by
+  have hnorm (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : ‖A+t • (X-A)‖+‖B‖≤actionRadius :=
+    by
+      have hline : ‖A+t • (X-A)‖≤r := norm_line_le (n := n) (A := A) (X := X) (r := r) (t := t) hA hX ht
+      linarith only [hline,hr]
+  have hd (t : ℝ) (ht : t∈Icc (0:ℝ) 1) : ContDiffAt ℝ ω (hamiltonian n β (backgroundConfig n B)) (A+t • (X-A)) := by
+    apply contDiffAt_hamiltonian_background n β B
+    intro l
+    have hl := norm_le_pi_norm (A+t • (X-A)) l
+    have hh := hnorm t ht
+    have hb := norm_nonneg B
+    have hr1 := actionRadius_le_one
+    linarith [Real.two_le_pi]
+  have hh := quadratic_lower_of_hessian (hamiltonian n β (backgroundConfig n B)) A (X-A)
+    ((β/16384)*(∑ l : CoTreeLink n,‖(X-A) l‖^2)) hd
+    (fun t ht => hamiltonian_background_hessian_coercive n B hβ (hnorm t ht) (X-A))
+  have he : A+(X-A)=X := by module
+  rw [he] at hh
+  convert! hh using 1; ring
+
+theorem hamiltonian_background_minimum (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) {r : ℝ} (hr : r+‖B‖≤actionRadius)
+    {A : LogField n} (hA : ‖A‖≤r) (hcrit : fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0) :
+    IsMinOn (hamiltonian n β (backgroundConfig n B)) (Metric.closedBall 0 r) A := by
+  intro X hX
+  have hXn : ‖X‖≤r := by simpa only [Metric.mem_closedBall,dist_zero_right] using hX
+  have hl := hamiltonian_background_taylor_lower n hβ B hr hA hXn
+  rw [hcrit,zero_apply,add_zero] at hl
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hp : 0≤(β/32768)*(∑ l : CoTreeLink n,‖(X-A) l‖^2) := by positivity
+  exact (le_add_of_nonneg_right hp).trans hl
+
+/-- Strict quadratic growth identifies the only minimum on the closed chart. -/
+theorem hamiltonian_background_minimum_unique (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (B : Background n) {r : ℝ} (hr : r+‖B‖≤actionRadius)
+    {A X : LogField n} (hA : ‖A‖≤r) (hX : ‖X‖≤r)
+    (hcrit : fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0) :
+    hamiltonian n β (backgroundConfig n B) X=hamiltonian n β (backgroundConfig n B) A ↔ X=A := by
+  constructor
+  · intro he
+    have hh := hamiltonian_background_taylor_lower n hβ B hr hA hX
+    rw [hcrit,zero_apply,add_zero,he] at hh
+    have hb := couplingThreshold_pos.trans_le hβ
+    have hs : (∑ l : CoTreeLink n,‖(X-A) l‖^2)≤0 := by nlinarith only [hh,hb]
+    funext l
+    have hl : ‖(X-A) l‖^2≤∑ k : CoTreeLink n,‖(X-A) k‖^2 :=
+      Finset.single_le_sum (fun k _ => sq_nonneg ‖(X-A) k‖) (Finset.mem_univ l)
+    have hz : ‖(X-A) l‖=0 := by nlinarith [norm_nonneg ((X-A) l)]
+    exact sub_eq_zero.mp (norm_eq_zero.mp hz)
+  · rintro rfl
+    rfl
+
+/-- An actual interior minimum and its local analytic continuation, with constants
+fixed before the volume and retained background. The background condition is on
+link logarithms in the chosen gauge, not only on plaquette holonomies. -/
+theorem exists_analytic_minimum (n : ℕ) {β : ℝ} (hβ : centeringThreshold≤β)
+    (B : Background n) (hB : ‖B‖≤backgroundRadius) :
+    ∃ A : LogField n,‖A‖<centeringRadius ∧
+      fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0 ∧
+      ‖A‖≤(6144*inverseRowConstant*Real.exp 4)*‖B‖ ∧
+      IsMinOn (hamiltonian n β (backgroundConfig n B)) (Metric.closedBall 0 centeringRadius) A ∧
+      (∀ X : LogField n,‖X‖≤centeringRadius→
+        (hamiltonian n β (backgroundConfig n B) X=hamiltonian n β (backgroundConfig n B) A ↔ X=A)) ∧
+      ∃ ψ : Background n → LogField n,ψ B=A ∧ ContDiffAt ℝ ω ψ B ∧
+        ∀ᶠ B' in 𝓝 B,fderiv ℝ (hamiltonian n β (backgroundConfig n B')) (ψ B')=0 := by
+  obtain ⟨A,hA,hcrit,hsize,hbranch⟩ := exists_analytic_center n hβ B hB
+  have hb : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hr : centeringRadius+‖B‖≤actionRadius := by
+    have hBr := hB.trans backgroundRadius_le
+    have hr := centeringRadius_le
+    have hp := actionRadius_pos
+    linarith only [hBr,hr,hp]
+  exact ⟨A,hA,hcrit,hsize,hamiltonian_background_minimum n hb B hr hA.le hcrit,
+    fun X hX => hamiltonian_background_minimum_unique n hb B hr hA.le hX hcrit,hbranch⟩
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
