@@ -230,10 +230,20 @@ has length six; boundary phase changes and cap sewing preserve every step.
 Every appended literal ring supplies such a face in the actual capped family.
 The [12-root audit](CappedCorridorSeamFacesAudit.lean) and
 [seam-face receipt](../../../../../tools/fourcolor/classical/capped-corridor-seam-face-measurements.json)
-record this uniform law, with no new certificate data. Classification of all
-faces as five or six and internal hexagonal cursor depth for the
-facial-recognition branch, universal constructor supply and the pentagonal
-stopping case remain open.
+record this uniform law, with no new certificate data. The
+[open-face classification](ZigzagTubeFaceClassification.lean) now accounts for
+every dart by a boundary arc or an internal hexagon. The
+[closed-face classification](CappedCorridorFaceClassification.lean) closes
+each boundary arc into a pentagon and retains the two cap cycles, proving
+five-or-six facial orbit cardinality for every actual dart at every height
+and phase. The [facial consumer](CappedCorridorFacialRecognition.lean) supplies
+an actual recognized row, its rotation law and the complete original ordered
+input. Both smaller maps independently supply the same recognition inputs.
+The [23-root audit](CappedCorridorFaceClassificationAudit.lean) and
+[all-face receipt](../../../../../tools/fourcolor/classical/capped-corridor-face-classification-measurements.json)
+record this structural proof, with no new certificate data. Internal
+hexagonal cursor depth for whole-tube facial recognition, universal
+constructor supply and the pentagonal stopping case remain open.
 The classical coverage catalogue and certificate dependencies are unchanged.
 
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).

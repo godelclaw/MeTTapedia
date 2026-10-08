@@ -28,7 +28,7 @@ def BoundaryThree (T : TwoSidedOpenTangleData V I (Fin k) (Fin k)) : Prop :=
       openPhi (asOpen T) (.inl c) = .inr (boundaryNext k b)
 
 omit [NeZero k] in
-private theorem serial_face_left
+theorem serial_face_left
     (T : TwoSidedOpenTangleData V I (Fin k) (Fin k))
     (U : TwoSidedOpenTangleData W J (Fin k) (Fin k))
     (d : I ⊕ (Fin k ⊕ Fin k)) (h : ∀ i, d ≠ .inr (.inr i)) :
@@ -42,7 +42,7 @@ private theorem serial_face_left
   · exact (h i rfl).elim
 
 omit [NeZero k] in
-private theorem serial_face_right
+theorem serial_face_right
     (T : TwoSidedOpenTangleData V I (Fin k) (Fin k))
     (U : TwoSidedOpenTangleData W J (Fin k) (Fin k))
     (d : J ⊕ (Fin k ⊕ Fin k)) (h : ∀ i, d ≠ .inr (.inl i)) :

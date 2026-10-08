@@ -54,4 +54,13 @@ theorem card_of_cycle (RS : RotationSystem V E) {m : ℕ} [NeZero m]
     apply distinct
     simpa only [pow_cycle RS.phi c step, Fin.cast_val_eq_self] using eq
 
+/-- Every position of the same literal cycle has the same exact length. -/
+theorem card_of_cycle_at (RS : RotationSystem V E) {m : ℕ} [NeZero m]
+    (c : Fin m → RS.D) (distinct : Function.Injective c)
+    (step : ∀ i, RS.phi (c i) = c (i + 1)) (p : Fin m) :
+    (RS.faceOrbit (c p)).card = m := by
+  simpa using card_of_cycle RS (fun i => c (i + p))
+    (distinct.comp (Equiv.addRight p).injective)
+    (fun i => by simpa [add_assoc, add_comm, add_left_comm] using step (i + p))
+
 end Mettapedia.GraphTheory.FourColor.ExactFacialCycle

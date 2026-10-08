@@ -1,0 +1,75 @@
+{
+  "classification": "KERNEL-CHECKED ALL-FACE CONSTRUCTOR CLASSIFICATION AND ACTUAL FACIAL ROW RECOGNITION; INTERNAL CURSOR DEPTH OPEN",
+  "prior_receipt": "capped-corridor-seam-face-measurements.json",
+  "formal_scope": {
+    "open_dart_coverage": "Every actual open-tube dart lies on a three-step external boundary arc or an explicit internal six-cycle. Serial gluing preserves old cycles and closes consumed arcs into new ones.",
+    "cap_closure": "Every boundary arc closes with two cap steps into a five-dart face. Cap interiors have their exact cycle length.",
+    "actual_family": "At width five, every actual dart of every height and attachment phase has face-orbit cardinality five or six.",
+    "recognition": "The constructor-derived raw cut, cubic rotation and all-face guard supply an actual geometric row, its complete ordered input and its rotation law.",
+    "repeatability": "Both smaller maps have fresh derived facial rows; the same smaller map has strict local deletion and class preservation.",
+    "limits": "Recognizing an entire tube from the raw facial cursor still requires its internal hexagonal depth. General planar constructor supply is not proved."
+  },
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagTubeFaceClassification.lean",
+      "source_bytes": 11841,
+      "source_sha256": "4bbf6f17ae2505e75363721eb621d79b3597dacb685389c278a7369bbace546b",
+      "olean_bytes": 951792,
+      "module_frontend_seconds": 4.2
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorFaceClassification.lean",
+      "source_bytes": 11039,
+      "source_sha256": "0b0e65cc5f7caf80abc02ae24d112f232b90146b56261053afd35561a518c8ad",
+      "olean_bytes": 1365592,
+      "module_frontend_seconds": 4.8
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorFacialRecognition.lean",
+      "source_bytes": 4022,
+      "source_sha256": "93c4814c3a27b4472ca84cd6693a4961c8d826e8b23ba450097e5fc5a0bcf4a2",
+      "olean_bytes": 384312,
+      "module_frontend_seconds": 3.7
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorFaceClassificationAudit.lean",
+      "source_bytes": 4226,
+      "source_sha256": "03a01e820ee26c8ca084966e4483b2287aac0b5627da44be849ec5869f516aef",
+      "olean_bytes": 3464,
+      "module_frontend_seconds": 7.6
+    }
+  ],
+  "supporting_changes": [
+    "ExactFacialCycle.card_of_cycle_at proves exact length at every position of a literal cycle.",
+    "Existing serial facial-step preservation laws are exposed for structural reuse."
+  ],
+  "validation": {
+    "audit_roots": 23,
+    "audit_dependency_declarations": 12273,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 31128,
+    "timing_scope": "Observed module frontend times with imports available, including kernel checks. No full replay benchmark or savings claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.CappedCorridorFaceClassificationAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_regression": "Passed at the preceding literal-local-deletion checkpoint; classical source unchanged."
+  },
+  "remaining": [
+    "Derive exact internal hexagonal cursor depth and its pentagonal endpoint.",
+    "Consume whole-tube facial recognition with all guards independently derived.",
+    "General constructor supply or a strictly reducing collision/stopping alternative."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0
+  }
+}
