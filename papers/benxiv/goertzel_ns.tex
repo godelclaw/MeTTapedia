@@ -88,7 +88,10 @@ the example rules out permanent depletion, not complete history payment.
 A separate complete finite-prefix enclosure from the original datum
 $(3\cos y+\cos z,0,\cos x)$ at $\nu=1/5000$ gives accumulated finer signed
 cost greater than $3.44\times10^{-7}$ by time $45/64$. Thus the proposed
-reserve must pay positive bursts; zero allowance is insufficient.
+reserve must pay positive bursts; zero allowance is insufficient even
+against the full quartic diffusion. Retaining direction-change diffusion
+sharpens the continuation contract. A joint pressure/direction estimate
+identifies its remaining geometric bill, whose original-data payment is open.
 A finite finer contract before all same-datum prefixes supplies an order-one
 continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
@@ -2220,6 +2223,129 @@ paired receipts retain the full generating and consuming computations.
 The physical comparison and certificate are analytic/computational under
 the stated arithmetic model, not new Lean PDE theorems.
 
+\subsection{Direction diffusion and the complete pressure correlation}
+\label{sec:current-direction-pressure}
+
+There is a useful geometric dissipation hidden by the earlier parent
+estimate. Write $f=|r|^2$ and define the division-free density and its integral
+\[
+ g_{\rm dir}=\sum_j|r\times\partial_jr|^2,\qquad
+ G_r=\int g_{\rm dir}=M_r-\frac14D_f\ge0.
+\]
+Where $r\ne0$, this density is $|r|^4|\nabla(r/|r|)|^2$; its polynomial
+form remains regular at zeros. It measures the direction of the finer
+velocity. Identification with vorticity-direction coherence is a separate
+obligation, rather than an assumed equivalence.
+The complete quartic balance is
+\[
+ F_r'+3\nu D_f+4\nu G_r=4P(r)-4\langle|r|^2r,h_v\rangle.
+\]
+The parent Young inequality spends only $\nu D_f$. Retaining $G_r$ gives
+the same original Bellman potential $V_r$ in
+\eqref{eq:current-finer-signed-cost} a sharper consumer:
+\begin{equation}\label{eq:current-direction-signed-cost}
+ a_{\rm dir}=w_r\left[\frac85P(r)-\frac{4\nu}5D_f
+                                      -\frac{8\nu}5G_r\right],
+ \qquad (W_r+V_r)'\le a_{\rm dir}.
+\end{equation}
+One finite original-data allowance for $\int a_{\rm dir}$ before all
+same-datum prefixes therefore gives the established $L^4$ and periodic
+order-one continuation bounds. Its complete payment remains open.
+
+\paragraph{All quartic diffusion still needs a positive allowance.}
+Define
+\[
+ a_{\rm full}=w_r\left[\frac85P(r)-\frac{8\nu}5M_r
+                                     -\frac{4\nu}5D_f\right].
+\]
+The exact identity and comparison are
+\[
+ \int_0^T a_{\rm full}=W_r(T)-W_r(0)
+             +\frac85\int_0^T w_r\langle|r|^2r,h_v\rangle,
+ \qquad a_{\rm dir}=a_{\rm full}+\frac{2\nu}5w_rD_f.
+\]
+The inherited receipt in Section~\ref{sec:current-finer-cost} encloses
+precisely this endpoint-plus-parent expression. Its absolute transfer
+price applies to both ends of the reference interval. Thus the same
+original unforced flow at $\nu=1/5000$ satisfies
+\begin{equation}\label{eq:current-full-diffusion-cost}
+ 3.44\times10^{-7}<\int_0^{45/64}a_{\rm full}
+                  <3.503\times10^{-7},\qquad
+ \int_0^{45/64}a_{\rm dir}>3.44\times10^{-7}.
+\end{equation}
+This refutes a zero allowance even before diffusion is spent on parent
+feeding. The upper bound concerns $a_{\rm full}$ only, not $a_r$ or
+$a_{\rm dir}$. It is a stronger consequence of the accepted receipt,
+not a new velocity computation or a singularity construction.
+
+\paragraph{The pressure bill retains its joint geometry.}
+Reuse Vasseur's incompressibility identity linking streamline amplitude
+change to the direction of velocity\footnote{Alexis Vasseur,
+\emph{Regularity criterion for 3D Navier--Stokes equations in terms of
+the direction of the velocity} (2007),
+\url{https://web.ma.utexas.edu/users/vasseur/documents/preprints/NSdirection2.pdf}.}.
+His whole-space regularity theorem is not applied to $r$ as an independent
+NS solution. Let $\pi=\mathcal T(r\otimes r)$ be its canonical scalar
+pressure. On an interval with $E_r=\int f>0$, set
+\[
+ \mu=\frac{\int f\pi}{E_r},\qquad q=\pi-\mu,\qquad
+ z=qr,\qquad B_r=\|z\|_2^2,\qquad \langle z,r\rangle=0.
+\]
+Integration by parts and a sharp trace-free matrix inequality give
+\[
+ P(r)=\int q\,r\cdot\nabla f,\qquad
+ |r\cdot\nabla f|^2\le8f g_{\rm dir},\qquad P(r)^2\le8B_rG_r.
+\]
+For $r=(a,0,0)$ and $A=\nabla r$, $\operatorname{tr}A=0$, the pointwise
+gap is $4a^4[(A_{22}-A_{33})^2+2(A_{21}^2+A_{23}^2+A_{31}^2+A_{32}^2)]$.
+Completing the square yields
+\begin{equation}\label{eq:current-pressure-direction-bill}
+ a_{\rm dir}\le w_r\left[\frac{16}{5\nu}B_r-\frac{4\nu}5D_f\right].
+\end{equation}
+A finite original price for $\int w_rB_r$ would suffice. It is a stronger
+unsigned bill than the signed contract; pressure variance can be positive
+without doing any quartic work.
+
+\paragraph{The joint field evolves with all inherited parents.}
+Set $L=\partial_t+u\cdot\nabla-\nu\Delta$ and $s=b(r)+h_v$. Then
+\[
+ \begin{aligned}
+ C_\pi&=u\cdot\nabla\pi-\mathcal T[(u\cdot\nabla)(r\otimes r)],\\
+ L\pi&=C_\pi-\mathcal T\left[s\otimes r+r\otimes s
+                     +2\nu\sum_j\partial_jr\otimes\partial_jr\right],\\
+ Lz&=-qs+rL\pi-2\nu\sum_j\partial_j\pi\,\partial_jr-\mu'r.
+ \end{aligned}
+\]
+Since $\langle z,r\rangle=0$, its complete scalar balance is
+\begin{equation}\label{eq:current-joint-pressure-evolution}
+ B_r'+2\nu\|\nabla z\|_2^2
+   =2\left\langle z,-qs+rL\pi
+                         -2\nu\sum_j\partial_j\pi\,\partial_jr\right\rangle.
+\end{equation}
+The local self-pressure pairing cancels by incompressibility, but its
+nonlocal response in $L\pi$ remains. The transport commutator, both parent
+legs and mixed diffusion are retained. This source is a derived observation
+of the actual fluid, not a force applied to it. Its original-data price,
+or a more efficient signed geometric correction, is the next missing
+physical estimate. At $r=0$ set $B_r=0$ without claiming an unchecked
+differentiable extension of this positive-$E_r$ derivation.
+
+\paragraph{A complete calibration keeps the sign visible.}
+The actual unforced cellular flow
+\[
+ u=Ae^{-8\nu t}(\sin(2x)\cos(2y),-\cos(2x)\sin(2y),0)
+\]
+lies entirely in the finer field. Its parent source vanishes and
+$P(r)=0$ throughout its history, whereas
+$B_r=A^6e^{-48\nu t}/64>0$ for $A\ne0$.
+The explicit nonnegative stock $R_B=B_r/(15\nu^2)$ pays
+$(16/(5\nu))w_rB_r$ for all time, with initial price $A^6/(960\nu^2)$.
+This shows how an unsigned pressure bill can overcharge harmless motion;
+it does not pay the mutually interacting three-parent family.
+The sharp matrix law, complete field identities and this calibration have
+independent exact checks. The physical arguments and inherited continuum
+certificate are analytic/computational, not new Lean PDE theorems.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2298,8 +2424,12 @@ Reachable finer pressure reversal
 Positive accumulated finer signed cost
  & Complete forty-five-interval velocity enclosure, rational parent-work
    quadrature and inherited actual-flow error; cost $>3.44\times10^{-7}$
- & Zero allowance refuted; finite original-data payment remains open;
-   not Lean-certified \\
+ & Zero allowance refuted even against full quartic diffusion;
+   finite original-data payment remains open; not Lean-certified \\
+Direction diffusion and joint pressure correlation
+ & Sharp exact geometric bound, complete analytic covariance evolution
+   and actual all-time cellular calibration
+ & Signed original-history payment and general changing geometry \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2343,6 +2473,8 @@ The current source entry points are:
        finer consumer are GPD1--GPD13.
        The finer projection and Bellman consumer are FPR1--FPR13;
        the complete positive signed-cost enclosure is FSC1--FSC8.
+       Direction diffusion, the complete pressure-covariance evolution
+       and the stronger inherited full-diffusion test are FGH1--FGH10.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -2420,6 +2552,10 @@ The current source entry points are:
        $L^2/H^1$ cost transfer on the original prefix of length $45/64$.
        The positive lower bound refutes zero allowance, not finite
        full-datum payment. The PDE comparison remains analytic.
+ \item \path{finer_pressure_geometry.py} and its result archive:
+       sharp direction/pressure law, independent complete covariance-source
+       identities, actual cellular calibration and inherited two-sided
+       full-diffusion cost. Original-history payment remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

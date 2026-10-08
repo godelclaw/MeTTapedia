@@ -41,9 +41,12 @@ and later reverses on one actual globally regular unforced history.
 This permits finite bursts and rules out permanent depletion as its payment.
 A separate complete original-prefix enclosure at viscosity `1/5000`
 gives accumulated finer signed cost greater than `3.44e-7` by time `45/64`.
-It refutes zero allowance against the selected diffusion share while retaining
-the full continuum residual and inherited error. A finite original-data
-allowance may still pay this burst and all later returns.
+The same receipt also gives a positive excess against the full quartic
+diffusion. Keeping direction-change diffusion sharpens the continuation
+contract; a joint pressure/direction bound identifies its remaining bill.
+The complete covariance evolution retains the nonlocal pressure response,
+parents and mixed diffusion. A finite original-data allowance may still pay
+this burst and all later returns.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
@@ -78,10 +81,23 @@ complete continuum residuals, rational time quadrature and a joint-source
 `L2/H1` comparison enclose an actual unforced smooth prefix through `45/64`.
 Its integrated signed cost is greater than `3.44e-7`. This refutes zero
 allowance and permanent absorption by the selected diffusion share.
-The lower-bound identity drops only nonnegative diffusion; it supplies no
-upper bound on the actual cost. Finite full-datum payment remains open.
+The older cost's lower-bound identity drops nonnegative diffusion; it
+supplies no upper bound on that cost. The exact endpoint-plus-parent
+expression also encloses the full-diffusion cost between `3.44e-7` and
+`3.503e-7`. Finite full-datum payment remains open.
 The enclosure and PDE comparison are analytic/computational under the
 stated arithmetic model, not new Lean PDE theorems.
+
+The [direction-diffusion and joint pressure history](labs/README.md#direction-diffusion-and-the-complete-joint-pressure-history)
+keeps the finer velocity's regular direction-change dissipation after the
+complete parent price. An exact geometric inequality links signed pressure
+work to that dissipation and the joint pressure correlation. Its complete
+evolution retains both parent legs, the transport commutator and mixed
+diffusion. An actual all-time cellular calibration has nonzero pressure
+variance but zero pressure work, so preserving signs can avoid unnecessary
+cost. The signed original-history payment is open. These are analytic
+physical derivations with exact checks, not new Lean PDE theorems or an
+identification with vorticity-direction coherence.
 
 The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
 follows the same coupled-parent datum with an initially empty finer field.

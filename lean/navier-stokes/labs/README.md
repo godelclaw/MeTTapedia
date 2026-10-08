@@ -62803,3 +62803,171 @@ FPR12 on every same-datum prefix and at every finite parent amplitude.
 It must retain changing geometry, all generated parents and spent stocks.
 FSC2 removes the zero-allowance shortcut; it does not settle that history
 estimate, supply a scale-uniform price or establish the whole-space transfer.
+
+## Direction diffusion and the complete joint pressure history
+
+The finer fluid's changing direction has an explicit viscous price. Retain
+the entire actual remainder and material source from FPR11, and define
+
+```text
+f=|r|², F=integral f², Df=||grad f||2²,
+M=integral f|grad r|², g_dir=sum_j |r cross partial_j r|²,
+G=integral g_dir=M-Df/4>=0.                           (FGH1)
+```
+
+The polynomial density `g_dir` is regular at zeros. Where `r!=0` it equals
+`|r|⁴|grad(r/|r|)|²`. Thus it measures direction changes of the finer
+**velocity**, not vorticity-direction coherence. Connecting these observations
+to a vorticity depletion estimate is a separate obligation.
+
+### Keep direction diffusion after paying the complete parent
+
+Write `J=<fr,h_v>`. The full balance FSC3 becomes
+
+```text
+Fprime+3nu Df+4nu G=4P(r)-4J.                        (FGH2)
+```
+
+The existing parent Young inequality in MSP4 spends only `nu Df`.
+Keeping `G` therefore sharpens the same Bellman consumer, with the SAME
+original parent potential `V_r` from FPR12:
+
+```text
+a_dir=w[(8/5)P(r)-(4nu/5)Df-(8nu/5)G],
+(W+V_r)prime<=a_dir, w=(1+F)^(-3/5).                 (FGH3)
+```
+
+One finite original-data allowance for `integral a_dir` before ALL same-datum
+prefixes gives exactly the L4 and periodic order-one bounds in FPR13.
+It is a weaker sufficient contract than FPR12; its complete physical
+payment is still OPEN. No comparison with the separately unpaid stochastic
+resultant is asserted.
+
+Even keeping ALL quartic diffusion does not permit zero allowance. Define
+
+```text
+a_full=w[(8/5)P(r)-(8nu/5)M-(4nu/5)Df],
+integral_0^T a_full=W(T)-W(0)+(8/5)integral_0^T wJ,
+a_dir=a_full+(2nu/5)w Df.                            (FGH4)
+```
+
+The accepted FSC receipt encloses precisely the expression in FGH4.
+The endpoint and weighted-parent error bounds FSC4--FSC5 are absolute,
+so they transfer both sides of its reference interval. On the SAME original
+unforced prefix, with `nu=1/5000`, `T=45/64` and `r(0)=0`,
+
+```text
+3.44e-7 < integral_0^T a_full < 3.503e-7,
+integral_0^T a_dir > 3.44e-7.                         (FGH5)
+```
+
+Here the exact outer bounds are `43/125000000` and `3503/10000000000`.
+The inherited actual-flow interval is approximately
+`[3.4480433750727043e-7,3.5020777927901276e-7]`.
+This refutes absorption of own pressure by the full quartic diffusion over
+that interval, and zero allowance for FGH3. It does not refute a finite
+original-data reserve or construct a singularity. The older cost `a_r`
+still has only the LOWER bound FSC2: adding its nonnegative `M` term
+does not transfer the upper bound in FGH5 to `a_r`.
+No new velocity reference or raw PDE calculation is credited here.
+
+### Pressure work requires a joint geometric correlation
+
+Reuse the incompressibility identity in Alexis Vasseur's
+[velocity-direction regularity paper](https://web.ma.utexas.edu/users/vasseur/documents/preprints/NSdirection2.pdf)
+(2007): away from zeros,
+`r.grad f=-2|r|³ div(r/|r|)`. The identity applies to a solenoidal field;
+his whole-space regularity theorem is not being applied to `r` as an
+independent NS evolution.
+
+Let `pi=T(r tensor r)` be the canonical scalar pressure, so `b(r)=grad pi`.
+For `E_r=integral f>0`, remove the optimal scalar pressure gauge:
+
+```text
+mu=integral(f pi)/E_r, q=pi-mu, z=q r,
+B=||z||2²=integral f q², <z,r>=0,
+P(r)=integral q r.grad f,
+|r.grad f|²<=8 f g_dir, P(r)²<=8 B G.                (FGH6)
+```
+
+For the pointwise inequality rotate `r=(a,0,0)` and write `A=grad r`.
+Since `trace A=0`, the gap is the nonnegative polynomial
+
+    8f g_dir-(r.grad f)²
+      =4a⁴[(A22-A33)²+2(A21²+A23²+A31²+A32²)].
+
+The coefficient eight is attained by `A=diag(-2,1,1)`. Integration and
+Cauchy--Schwarz give FGH6. Completing the square in `sqrt(G)` yields
+
+```text
+a_dir<=w[(16/(5nu))B-(4nu/5)Df].                     (FGH7)
+```
+
+A finite original price for `integral wB` would suffice, but this is a
+stronger unsigned bill than the signed contract FGH3. Pressure variance
+can be positive without doing any quartic work. Preserve the signed
+correlation and do not presume that the already paid `h_v` controls `B`.
+The division-free inequality in FGH6 also includes zeros of `r`.
+
+### Evolve the joint field along the actual fluid
+
+Set `L=partial_t+u.grad-nu Delta`, `s=b(r)+h_v`, and
+
+```text
+C_pi=u.grad pi-T[(u.grad)(r tensor r)],
+Lpi=C_pi-T[s tensor r+r tensor s
+                  +2nu sum_j partial_j r tensor partial_j r],
+Lz=-q s+r Lpi-2nu sum_j partial_j pi partial_j r-muprime r,
+Bprime+2nu||grad z||2²
+    =2<z,-q s+r Lpi-2nu sum_j partial_j pi partial_j r>. (FGH8)
+```
+
+This retains the full nonlocal transport commutator, pressure feedback,
+both parent legs and mixed diffusion. The mean's derivative cancels in
+the scalar pairing because `<z,r>=0`, but remains in the field equation.
+The local self-pressure part additionally cancels by
+`integral q² r.grad pi=integral r.grad(q³)/3=0`; its nonlocal response
+in `Lpi` remains. The source is a derived observation of the actual unforced
+fluid, not an applied force. FGH8 is derived on intervals with `E_r>0`;
+when `r=0` set `B=0`, without asserting an unchecked differentiable extension.
+
+The next estimate must pay this complete evolving source or a more efficient
+signed correction on the actual stochastic histories. No monotonicity,
+finite Bellman value or original-data bound for this source is assumed.
+
+### A full physical calibration exposes the cost of discarding the sign
+
+For every finite real amplitude `A` and `nu>0`, the actual unforced flow
+
+```text
+u=A exp(-8nu t)(sin(2x)cos(2y),-cos(2x)sin(2y),0),
+pi=A² exp(-16nu t)(cos(4x)+cos(4y))/4                (FGH9)
+```
+
+lies entirely in the finer field and has `h_v=0`. Its projected nonlinearity
+vanishes. At unit amplitude and time zero,
+
+```text
+F=5/16, Df=2, M=3/2, G=1, mu=0, B=1/64,
+P(r)=0 throughout the actual history,
+B(t)=A^6 exp(-48nu t)/64,
+R_B=B(t)/(15nu²),
+R_Bprime+(16/(5nu))wB<=0,
+R_B(0)=A^6/(960nu²).                                 (FGH10)
+```
+
+This supplies an all-time original price for the variance bill in this
+calibration. The signed pressure bill is zero. It illustrates why a
+pressure norm can overcharge harmless motion; it is not a payment theorem
+for the mutually interacting three-parent family.
+
+Run `python3 -O labs/finer_pressure_geometry.py`. The companion
+`finer_pressure_geometry_results.json` records the sharp matrix identity,
+two complete Fourier fixtures with nonzero signed pressure work, independent
+actual tangents and all covariance-source terms, the cellular calibration,
+and the inherited receipt consequence. Fixtures are exact identities;
+reachability from the special three-parent datum is not asserted.
+The original continuum certificate and the new PDE derivations remain
+analytic/computational, not Lean-certified. No Lean declarations or axioms
+change. Complete signed-history payment, controlled scales, general data
+and the whole-space transfer remain OPEN.
