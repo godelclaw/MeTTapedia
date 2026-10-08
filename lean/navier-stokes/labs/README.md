@@ -63682,3 +63682,195 @@ source and dependency fingerprints. Physical family payments, stochastic
 identification and local PDE transfers remain analytic. Complete
 coupled-family, changing-scale and arbitrary-data R³/T³ payment are open;
 no Lean declarations or axioms change.                              (PJR12)
+
+## Joint component transfer changes sign; original diffusion pays its first renewal
+
+`weighted_component_return.py` and its paired archive test the complete
+original family `u0=(A cos y+B cos z,0,C cos x)`. The first joint component
+exchange cancels at every ratio. Its complete next return depletes at equal
+parents but renews when the first parent is weaker. An explicitly priced
+kinetic-square correction pays a whole first-renewal interval along actual
+positive-viscosity flows, including pressure and every generated mode.
+This is an analytic local history payment, not a complete all-horizon
+coupled-family bound or a new Lean PDE theorem.
+
+### Price the interacting components together
+
+Use PJR1–PJR8's normalized periodic objects and domain-fixed `a=S^4`.
+For actual full 3D fluid `h=(u1,u2,0)` and `q=u3`, retain
+`Z_hprime=2G_h-2nu L_h` and `F_qprime=4P_q-3nu D_q` with the FULL
+nonlinearity and pressure. For a fixed original weight `c>=2`, define
+
+```text
+R_c=2a Z_h²+cF_q>=F,
+S_c=(1+R_c)^(2/5)-W+(2/5)R_c>=0,
+R_cprime=8a Z_hG_h+4cP_q-8nu a Z_hL_h-3nu cD_q,
+S_cprime+a_dir^u=(2/5)[(1+(1+R_c)^(-3/5))R_cprime+nu wD]. (WCR1)
+```
+
+Both opposite component transfers enter the same stock. The weight is
+fixed by the original datum; it is never recalibrated from a later state.
+For `C!=0`, the choice
+
+```text
+c_*=(52/3)a(A²+B²)/C², c=max(2,c_*),
+K4=A²B²C²[52a(A²+B²)-3cC²]/576<=0                     (WCR2)
+```
+
+gives a sufficient cap and nonpositive first Euler exchange. When `c=c_*`,
+the whole first exchange cancels. The complete Euler stock has
+`R_c(tau)=R_c(0)+K4 tau^4+K6 tau^6+O(tau^7)`; coefficients one, two,
+three and five vanish. The full sixth component coefficients are
+
+```text
+[tau^6]Z_h²=-A²B²C²(A²+B²)(2780A²-498B²-87C²)/518400,
+[tau^6]F_q =-A²B²C^4(259325A²-1870B²-25433C²)/85536000,
+K6=2a[tau^6]Z_h²+c[tau^6]F_q.                         (WCR3)
+```
+
+All velocity coefficients are constructed first, without support
+projection. Independent full tensor-pressure and binomial recurrences
+check the resulting sources and observations. In particular, at `c=c_*`,
+
+```text
+K6=-a A²B²C²(A²+B²)(8118550A²-295130B²-704323C²)/128304000. (WCR4)
+```
+
+For `alpha:1:1`, it changes sign at
+`alpha²=999453/8118550`, with `.35<alpha_*<.36`. Equal parents deplete;
+`1/4:1:1` renews. A favorable first transfer therefore does not enforce a
+permanent sign even when the opposing component's credit is retained.
+
+### An actual positive-viscosity renewal of the weighted stock
+
+Fix the weak-parent shape `v0=((1/4)cos y+cos z,0,cos x)`, an admissible
+`a` and any physical `nu>0`. Its original prices are
+
+```text
+c=221a/12>=2,
+kappa=K6=66917933a/262766592000>0,
+L0=4R_c(0)=3825a/128,
+E0=Z_full(0)=33/32, D0=577/512.                       (WCR5)
+```
+
+For the actual datum `u0=lambda v0`, write `tau=lambda t` and
+`epsilon=nu/lambda`. Common local `H^20` bounds for
+`U_tau=epsilon Delta U+N(U)` are uniform in `0<=epsilon<=1`. Complete
+Euler Taylor coefficients and local `O(epsilon tau)` comparison with that
+Euler solution give
+
+```text
+R_cprime=6kappa tau^5-epsilon L0+O(tau^6+epsilon tau),
+R_c-R_c(0)=kappa tau^6-epsilon L0 tau+O(tau^7+epsilon tau²).
+```
+
+At `tau=12epsilon^(1/5)` the rate and departure respectively have leading
+positive coefficients `30829279a/88000` and `35361683a/88000`, times
+`epsilon` and `epsilon^(6/5)`. Their errors are smaller by
+`epsilon^(1/5)`. Thus sufficiently large FINITE amplitude at every
+prescribed positive viscosity gives an actual smooth original-family
+renewal at `t=12nu^(1/5)lambda^(-6/5)`. Physical stock and rate differences
+gain `lambda^4` and `lambda^5`. No generated parent is removed or restarted.
+
+WCR1 now gives both a positive pointwise defect and a positive accumulated
+payment defect. The latter follows directly from
+
+```text
+S_c(t)-S_c(0)+integral_0^t a_dir^u
+ =(1+R_c(t))^(2/5)-(1+R_c(0))^(2/5)
+   +(2/5)(R_c(t)-R_c(0))+(2nu/5)integral_0^t wD>0.   (WCR6)
+```
+
+This refutes the named monotone reserve/debit law. It does not establish
+positive accumulated fluid cost itself, failure of a finite original
+allowance, or blowup. The uniform local PDE transfer is analytic.
+The actual whole-fluid vorticity also grows at this return: its Euler
+expansion is `Z_full=Z0+(A²C²/4)tau²+O(tau³)`, independently checked
+against literal curl energy. The viscous comparison gives
+`Z_fullprime=(A²C²/2)tau-2epsilon Z0+O(tau²+epsilon tau)>0` at the stated
+weak-parent return for sufficiently small positive `epsilon`. The payment
+therefore retains genuine internal stretching and enstrophy growth.
+
+### One original resource buys the first renewal
+
+For any fixed original shape with `C!=0`, choose WCR2's `c` and let `K6`
+be the complete WCR3 coefficient. Write `K6_+=max(K6,0)`, and set
+
+```text
+E0=Z0=(A²+B²+C²)/2,
+D0=(A^4+B^4+C^4)/2+2A²B²,
+L0=4R_c(0), k=12,
+d=[6K6_+ k^5+D0+1]/(4E0Z0),
+R_tot=R_c+d E²>=F, E=||u||2²,
+S_tot=(1+R_tot)^(2/5)-W+(2/5)R_tot>=0.                (WCR7)
+```
+
+These prices depend only on the original shape and domain. In the weak
+shape, `d=(267671732a+1497375)/2994750`. The actual unforced equation gives
+`(E²)prime=-4epsilon E Z_full` in scaled time. Together with `K4<=0`, the
+complete local rates give, uniformly over the WHOLE interval
+`0<=tau<=k epsilon^(1/5)`,
+
+```text
+R_totprime+epsilon D
+ <=6K6_+ tau^5-epsilon L0-4d epsilon E0Z0+epsilon D0
+      +O(tau^6+epsilon tau)
+ <=-epsilon(L0+1)+O(epsilon^(6/5))<0.                (WCR8)
+```
+
+The threshold for positive `epsilon` depends only on the fixed original
+shape and prices. Local existence contains this interval. For every fixed
+`nu>0` and sufficiently large finite `lambda`, its physical counterpart is
+`R_totprime+nu D<=0` through `T_k=k nu^(1/5)lambda^(-6/5)`. WCR1 applies
+also to `R_tot`; since its rate is negative and `0<w<=1`,
+
+```text
+S_totprime+a_dir^u<=0,
+integral_s^t a_dir^u<=S_tot(s)-S_tot(t),
+integral_0^t a_dir^u<=S_tot(0), 0<=t<=T_k.             (WCR9)
+```
+
+This is an explicit Bellman upper comparison on actual compatible history
+segments in that interval. Composition telescopes with the same original
+`c,d` and spent stock. Viscosity genuinely consumes the kinetic-square
+resource; surrounding fluid is not granted an independent force or reserve.
+The sufficient whole-fluid `L4` consumer remains PJR7/APP11/RFJ6. This
+stock is not identified with the projected finer contract or manuscript
+frame energy. For `C=0` the original horizontal shear solves its exact heat
+equation, so no singular weight is needed.
+
+The paid interval shrinks at large amplitude. A price for later renewals
+without resetting `E²` remains open, as do the complete all-amplitude
+coupled-family history, general geometry, changing scales and R³/T³
+continuation. No arbitrary auxiliary control is identified with a physical
+fluid by this local comparison.
+
+The kinetic price has a necessary scale dependence if it is to stay
+monotone later. In the weak shape, fix a sufficiently small `tau_*>0`
+with the Euler rate `R_cprime(tau_*)>0`; WCR3–WCR5 guarantee such a time.
+The uniform local comparison preserves a positive lower rate at that
+same scaled time for small `epsilon`, while `E Z_full` has an original
+upper bound there. Since the exact corrected rate is
+`R_totprime=R_cprime-4d epsilon E Z_full`, any nonnegative kinetic-square
+price satisfying the WCR1 monotone payment must obey
+
+```text
+d(lambda,nu)>=c_a/epsilon=c_a lambda/nu               (WCR10)
+```
+
+for sufficiently large amplitude, with `c_a>0` fixed by the original
+shape, admissible price and that local time. A fixed finite `d` therefore
+cannot extend this specified correction monotonically across the whole
+ray. A finite original-data price may have this amplitude/viscosity dependence;
+this refutes neither such a price nor a finite signed-history allowance.
+The later fixed scaled time corresponds to `t=tau_*/lambda`, inside a
+common actual local NS interval, not an Euler-only or forced trajectory.
+
+Run `python3 -O labs/weighted_component_return.py`. Exact checks retain
+all sixth family coefficients, full pressure sources, six independent
+complete field fixtures (including `nu=1/7` and `1/5000`), the actual
+initial energy equation, literal full vorticity, reserve/cost identity
+and strict local margins.
+The archive contains source and dependency fingerprints. Actual-history
+transfer, first-window payment and continuation identification remain
+analytic; no Lean declarations or axioms change.

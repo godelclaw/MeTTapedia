@@ -1,0 +1,338 @@
+{
+  "complete_moments": {
+    "Z_h": [
+      "(A**2 + B**2)/2",
+      "0",
+      "0",
+      "0",
+      "13*A**2*B**2*C**2/288",
+      "0",
+      "-A**2*B**2*C**2*(2780*A**2 - 498*B**2 - 87*C**2)/518400"
+    ],
+    "Z_h_squared": [
+      "(A**2 + B**2)**2/4",
+      "0",
+      "0",
+      "0",
+      "13*A**2*B**2*C**2*(A**2 + B**2)/288",
+      "0",
+      "-A**2*B**2*C**2*(A**2 + B**2)*(2780*A**2 - 498*B**2 - 87*C**2)/518400"
+    ],
+    "Z_full": [
+      "(A**2 + B**2 + C**2)/2",
+      "0",
+      "A**2*C**2/4",
+      "0",
+      "A**2*B**2*C**2/36",
+      "0",
+      "-A**2*B**2*C**2*(386*A**2 - 223*B**2 - 127*C**2)/155520"
+    ],
+    "F_q": [
+      "3*C**4/8",
+      "0",
+      "0",
+      "0",
+      "-A**2*B**2*C**4/192",
+      "0",
+      "-A**2*B**2*C**4*(259325*A**2 - 1870*B**2 - 25433*C**2)/85536000"
+    ],
+    "E": [
+      "(A**2 + B**2 + C**2)/2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "complete_sources": {
+    "G_h": [
+      "0",
+      "0",
+      "0",
+      "13*A**2*B**2*C**2/144",
+      "0",
+      "-A**2*B**2*C**2*(2780*A**2 - 498*B**2 - 87*C**2)/172800"
+    ],
+    "P_q": [
+      "0",
+      "0",
+      "0",
+      "-A**2*B**2*C**4/192",
+      "0",
+      "-A**2*B**2*C**4*(259325*A**2 - 1870*B**2 - 25433*C**2)/57024000"
+    ],
+    "pressure_supports": [
+      4,
+      8,
+      32,
+      68,
+      146,
+      212
+    ]
+  },
+  "independent_complete_fields": [
+    {
+      "amplitudes": [
+        "1",
+        "1",
+        "1"
+      ],
+      "nu": "0",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        8,
+        32,
+        68,
+        146,
+        212
+      ]
+    },
+    {
+      "amplitudes": [
+        "1/4",
+        "1",
+        "1"
+      ],
+      "nu": "0",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        8,
+        32,
+        68,
+        146,
+        212
+      ]
+    },
+    {
+      "amplitudes": [
+        "3",
+        "1",
+        "1"
+      ],
+      "nu": "0",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        8,
+        32,
+        68,
+        146,
+        212
+      ]
+    },
+    {
+      "amplitudes": [
+        "-1",
+        "2",
+        "-3"
+      ],
+      "nu": "0",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        8,
+        32,
+        68,
+        146,
+        212
+      ]
+    },
+    {
+      "amplitudes": [
+        "1/4",
+        "1",
+        "1"
+      ],
+      "nu": "1/7",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        12,
+        40,
+        100,
+        214,
+        358
+      ]
+    },
+    {
+      "amplitudes": [
+        "1/4",
+        "1",
+        "1"
+      ],
+      "nu": "1/5000",
+      "orders_checked": 7,
+      "pressure_supports": [
+        4,
+        12,
+        40,
+        100,
+        214,
+        358
+      ]
+    }
+  ],
+  "joint_history": {
+    "cstar": "52*a*(A**2 + B**2)/(3*C**2)",
+    "R_c": [
+      "a*(A**2 + B**2)*(A**2 + B**2 + 13*C**2)/2",
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-A**2*B**2*C**2*a*(A**2 + B**2)*(8118550*A**2 - 295130*B**2 - 704323*C**2)/128304000"
+    ],
+    "next_return_sign_polynomial": "8118550*A**2 - 295130*B**2 - 704323*C**2",
+    "alpha_threshold_squared": "999453/8118550",
+    "general_first_window": {
+      "K4": "A**2*B**2*C**2*(52*A**2*a + 52*B**2*a - 3*C**2*c)/576",
+      "K6": "-A**2*B**2*C**2*(917400*A**4*a + 753060*A**2*B**2*a - 28710*A**2*C**2*a + 259325*A**2*C**2*c - 164340*B**4*a - 28710*B**2*C**2*a - 1870*B**2*C**2*c - 25433*C**4*c)/85536000",
+      "original_heat_loss": "(4*A**4*a + 8*A**2*B**2*a + 4*B**4*a + 3*C**4*c)/2",
+      "E0": "(A**2 + B**2 + C**2)/2",
+      "Z0": "(A**2 + B**2 + C**2)/2",
+      "D0": "A**2*(A**2 + 2*B**2)/2 + B**2*(2*A**2 + B**2)/2 + C**4/2",
+      "kinetic_square_price": "(A**2*(A**2 + 2*B**2)/2 + B**2*(2*A**2 + B**2)/2 + C**4/2 + 1492992*Max(0, -A**2*B**2*C**2*(917400*A**4*a + 753060*A**2*B**2*a - 28710*A**2*C**2*a + 259325*A**2*C**2*c - 164340*B**4*a - 28710*B**2*C**2*a - 1870*B**2*C**2*c - 25433*C**4*c)/85536000) + 1)/(A**2 + B**2 + C**2)**2",
+      "conditions": "C nonzero, a admissible, c=max(2,cstar), fixed original shape, k=12. Uniform actual local transfer is analytic, with threshold depending only on this original shape and prices."
+    },
+    "weak_shape": {
+      "c": "221*a/12",
+      "kappa": "66917933*a/262766592000",
+      "heat_loss": "3825*a/128",
+      "E0": "33/32",
+      "Z0": "33/32",
+      "D0": "577/512",
+      "k": 12,
+      "rate_margin": "30829279*a/88000",
+      "departure_margin": "35361683*a/88000",
+      "kinetic_square_price": "(267671732*a + 1497375)/2994750",
+      "repaired_margin": "-(3825*a + 128)/128"
+    },
+    "scope": "Exact full-family coefficients and scalar identities. Uniform local positive-viscosity transfer, first-window payment and continuation interpretation remain analytic."
+  },
+  "physical_initial_fixture": {
+    "nu": "1/7",
+    "G_h": "0",
+    "P_q": "0",
+    "E0": "33/32",
+    "D0": "577/512"
+  },
+  "complete_supports": [
+    [
+      4,
+      0,
+      2
+    ],
+    [
+      0,
+      0,
+      4
+    ],
+    [
+      8,
+      8,
+      14
+    ],
+    [
+      28,
+      28,
+      40
+    ],
+    [
+      80,
+      60,
+      74
+    ],
+    [
+      124,
+      124,
+      152
+    ],
+    [
+      244,
+      188,
+      220
+    ]
+  ],
+  "scope": "The datum-fixed first-exchange weight fails on an actual large-amplitude weak-parent local history, by an analytic transfer. An original kinetic-square correction pays its whole first-renewal interval analytically. Later repeated payment, complete all-amplitude coupled-family and arbitrary-data R3/T3 continuation remain open. No new Lean PDE theorem.",
+  "source_sha256": "f8118b0d2bd213f6318dcc1e0933539f002bd880a61d8b7bee13620e536ea4e4",
+  "dependencies_sha256": {
+    "actual_generated_band.py": "94d828a313f68d060334d26a3a5fb7621d3502abddacba2da485aeda146a504e",
+    "actual_parent_pressure.py": "0f97b256b9e4beff8a2c29a646fc7b7f6e22f9eb1e300d0e114d4b0d1deddb87",
+    "aged_joint_memory_payment.py": "73f612911c47cacaa1472ba418c0b2b5bdcd294e4de72dabe1d349bb097d3f02",
+    "aligned_child_history.py": "d693279bd65ee9395120ec6792816132d2b3c1fef21f1c6b62b822797b944e8b",
+    "bernoulli_pressure_return.py": "a1c70d17e180d30576934b26d1dafb51bcb6f7a08e39696cd0fbc193c4b94395",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "coarse_receiver_history.py": "970c063716a3f66b88eb983df0c100cd4e16860497be5059fada4438a9cb2f93",
+    "convex_parent_return.py": "794fed6395c3faaed53d0abaa2723ee0c8d5e2ae01a485dd290bc1661e4ae140",
+    "coupled_caloric_return.py": "a7f562e5107ec5690151a34c745863e37d682755c2747ce03a0dfa366d2c8e2e",
+    "coupled_parent_tail.py": "d273c933d4bc7b9731ef2d68f2bc702de131450d7288360b1e2e46a863482305",
+    "covariance_poisson_corrector.py": "1a74c1325855c84149270ba30ed918f915e406cb4282b622e343c0c061d91178",
+    "covariance_velocity_defect.py": "c1ae0469b69f0e2ff795c2b9a2ceabbdb354b65c27e1c99de8e393e4023b1788",
+    "covector_fluid_bridge.py": "30b34cdbb4db250404b48b19fd7a6e43da316c841302300b72df74d6d8f08db9",
+    "covector_receiver_geometry.py": "53d833bebebbd61ff7575f16be0826a9f52dcd9aa27c63425040d167c9c77751",
+    "cyclic_entropy_depletion.py": "8edf1748e17c45a340449e2e08c0c5681d3d982c4b993cc445b0c9ccdec917bf",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "finer_pressure_feedback.py": "74cfce94a52a0ddb5ffe92c91ae920ebd0d4d5ca5dd4a519418e3da13e9cecbe",
+    "finer_pressure_geometry.py": "c56bc31da0cbb68a5a3b0cad7d2db4bad63b5437b9226e0fbfec58040b1bbfc4",
+    "finer_pressure_reversal.py": "0abf9c31fcd60595a35d84ae869a49d3acda4e12ffeaf0ab1f71ebd55774e90c",
+    "finite_band_renewal.py": "971ef0b98d97e2f91d1d974983ab802b14b38304f4430c6240a94b35d303c583",
+    "generated_mean_enstrophy.py": "fe28dbcbc37cdea01fef4caa7976415033d85c0bd5f643524970bbbf962c8955",
+    "generated_parent_payment.py": "c0ab294d2c2e23ada51efe7b06374bb1de0f87f2a3d3668819434ba23665039a",
+    "geometric_pressure_departure.py": "f7f9a5026baa817a68b4f77bd75b7247ec53d6a5d83e0152739154d651ccd61f",
+    "heat_remainder_payment.py": "9538de4a33b98772a08a3d2187f1d7de2ef2e21016b9475c5065bd8687b3c15a",
+    "heat_remainder_pressure.py": "f6fe6bd9b8c4aec904f8f294251914196477faa9c26ec8e72143c24c09ac3222",
+    "helical_parent_response.py": "5b87c1740e83508235915c360a25df87450bba761ef8f321128f005a84d7f3d8",
+    "helicity_renewal.py": "6d0a75d9da6daf751e6a0c8561ce3348a4dce298512f203016ab9b9c1462c60f",
+    "joint_coframe_pressure.py": "2efb3d20e2ccf24fb7ba0a51c670ceb600837fb1a95c5ae8d901a69e54127bd6",
+    "joint_parent_boundary.py": "0d1494e1d469eb0456e7ba272bec36f2f07be034cb36085178368ba9a5729fd5",
+    "joint_receiver_tensor.py": "6590b2ff39b832073998bc065a04486b4c9320e4616e3039ea51871dee4baa75",
+    "joint_source_history.py": "90735dd208f42914367f623acbc3dd27271a4e6298051b331b65b1edb4cabdbd",
+    "kinetic_pressure_entropy.py": "f3225d854ff6ca63b322c655111d1fce5230dec717023596acf6e930d8f6876e",
+    "material_parent_pressure.py": "bc74c8fb8e2de3bd82e5f8ab54e6d7a9e2a48bf7dcefe6d12845262d72ef039b",
+    "metric_loss_bellman.py": "1fb8cfff7cdf00f059a009c95d30ce70a8bc74ab4f741df08ebc80193965e5ec",
+    "normalized_receiver.py": "17fb47e486b6b5dbc304f2a08a69587dfa9f38f9c62f3be806dca220cb76e604",
+    "optimal_cubic_gauge.py": "a3990ad9d57ff2bd494266466745a519fb0533e32275482a745c7e6f8b15689b",
+    "oscillatory_parent_release.py": "058a06209d48401fcca67ecac4fdd1ecbf2d00a7a00b66812c5bda9e4baf959d",
+    "paired_stretching_history.py": "5c4375eda70db811d404a6a710445d2334117f9e8f24d1159dc774340fd4f8c0",
+    "parent_return_history.py": "e8b87d021f288f8c35a8afe4174c5629efd833592a5325195aa7f47a389d51cb",
+    "passive_parent_bellman.py": "98d2add62e6e2ac9e870874ff41621c97eadb4f2ad476f3f05749fbd637c1ed3",
+    "pressure_adaptive_storage.py": "14ce251375dad3a5f2924d3dcb0942f911b3b71ee1f6e73aab24a18f0e2badd9",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_gradient_stock.py": "2a90dec6eb65d67191d3131bd38a5537f26d5a6777bf03ddad3a57e338e29883",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_impulse_history.py": "b1c2762553a0ca74c818728a5e2989fa7f575a30f27667b984bb8200e610690a",
+    "pressure_impulse_payment.py": "17f4407905329aa29d93edb485ed93d01c7935e3ab6704a29a86ecd6432f939f",
+    "pressure_impulse_return.py": "48f7e008ee23cf7570e04259ee50f59ad8952cde65e09bc21793237a4cc0af7b",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_oblique_return.py": "e96b250cd78d8f2de1c77e8e086dba019d0415e8cfc957849315d1efd25415ef",
+    "pressure_parent_bellman.py": "f68d59c970608515f1d015f2aa39186fd34fe47753884c3a4d0aad5504d3e13f",
+    "pressure_parent_memory.py": "08c1ad7f196cec7db395ac5872cd81f0b892c8dc094b3deb6d82f3af56dd2d12",
+    "reached_finer_joint_reaction.py": "f36e4554c9a5065ea023ce504ddad654bc9f036dfcf772f8e06bd95b3c61d28f",
+    "receiver_concentration.py": "90d638178f06b1b4be3fa1703556ef43d1181d0d95e0b6e929450afc544393ac",
+    "receiver_heat_corrector.py": "22c3f341b8ca5de75bfecb7ec98af117f905a023474ba3e26f45a779faddc959",
+    "receiver_source_square.py": "1ecf56e9d6b3e19aec34d243a2733f5c4cf77255df44e0096bdc983bc9ad3e6b",
+    "receiver_transport_covariance.py": "2b3c758d5a35f3fd26de8d51fe6604a030e0abdcefb3fe3a61947ce6d7eafdb5",
+    "recent_pressure_reconstruction.py": "c52be4b8fbe9523698448756fc66aa22898eab7df3837229dd532690e4906c70",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "rotational_curl_reserve.py": "01e7f7df7dd04b965a3b98899385ca6be93563a5d6ced5460bc6ecc4382aba37",
+    "signed_impulse_geometry.py": "2b7b9cd828dbd1cb811cbbd090affdf84916faae719a5859cf5bc94ba73d5ac7",
+    "signed_reaction_renewal.py": "1789fdb962f7906eb248b31e527e1465353dc5bd59b7d56b41a1bf216f116a19",
+    "signed_viscous_pressure.py": "8c7d821934e3f616ef0fe7d9a49fb7ac3a13b1310fad01ba3d9cd589f4e3e6ca",
+    "solenoidal_geometric_cost.py": "eca9f035f8747369046afdeac7d320690d399032b1bff15f3be424fe2a5d0757",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97",
+    "viscous_pressure_regeneration.py": "146ce0bfcdbd3f62e7620df1c9233c20c5766db114c1801ece9bf75bdc4609cd"
+  }
+}

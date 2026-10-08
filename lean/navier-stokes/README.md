@@ -62,6 +62,11 @@ and vertical pressure transfer. Actual original three-parent prefixes
 refute the direct monotone-payment extension of that reserve: generated
 horizontal gradients grow while the vertical fourth moment depletes.
 An additional finite original renewal price remains open.
+An original-ratio joint component weight cancels the first exchange, but
+its complete next return changes sign. A kinetic-square correction with
+original prices pays the whole first-renewal interval along actual
+large-amplitude coupled-family flows. Later renewals must use its remaining
+stock; the complete all-horizon family payment is open.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
@@ -78,6 +83,14 @@ the division-free reserve remains finite and pays the whole invariant
 family. These are analytic physical payments and local PDE arguments
 with exact checks, not new Lean PDE theorems. The complete original
 coupled-family and arbitrary-data R3/T3 payments remain open.
+
+The [joint transfer and original first-renewal price](labs/README.md#joint-component-transfer-changes-sign-original-diffusion-pays-its-first-renewal)
+retains the full sixth family coefficients and canonical pressure. Equal
+parents deplete the joint stock; a weak first parent renews it. The original
+kinetic-square correction pays every compatible segment in the identified
+first window, with no parent restart or fresh reserve. The actual local
+transfer and payment are analytic with exact checks, not new Lean PDE
+theorems or complete arbitrary-horizon continuation.
 
 ## Pinned dependencies
 
