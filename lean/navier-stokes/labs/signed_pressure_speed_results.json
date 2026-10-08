@@ -1,0 +1,518 @@
+{
+  "physical_fixtures": [
+    {
+      "nu": "2/7",
+      "F": "1610090545894/7909434225",
+      "M": "-81352/800415",
+      "V": "2220836/480249",
+      "J": "5152220013662/23728302675",
+      "heat_variation": [
+        "-30471014115104/55366039575",
+        "865792/5602905",
+        "-36551744/3361743"
+      ],
+      "intrinsic_variation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "complete_parent_variation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "full_joint_variation": "-96753925388192/166098118725",
+      "signed_heat_defect": "7143347732102/71184908025",
+      "commutator_squared": "9395835243999059696949250267/1490950501748717399661521250",
+      "full_tangent_modes": 62
+    },
+    {
+      "nu": "1/5",
+      "F": "244953037731587/1012407580800",
+      "M": "-1750978/800415",
+      "V": "89912681/12006225",
+      "J": "783162352518793/3037222742400",
+      "heat_variation": [
+        "-549762099177059/1265509476000",
+        "2200204/800415",
+        "-672970654/60031125"
+      ],
+      "intrinsic_variation": [
+        "22/5",
+        "-5/4",
+        "607/180"
+      ],
+      "complete_parent_variation": [
+        "-359089434607/3287037600",
+        "80106950611/6163195500",
+        "-1409391973408/208007848125"
+      ],
+      "full_joint_variation": "-46094993721034691/85421889630000",
+      "signed_heat_defect": "428742827009173/3644667290880",
+      "commutator_squared": "2726208521012154512318774133709/238552080279794783945843400000",
+      "full_tangent_modes": 74
+    },
+    {
+      "nu": "3/7",
+      "F": "1610090545894/7909434225",
+      "M": "-81352/800415",
+      "V": "2220836/480249",
+      "J": "5152220013662/23728302675",
+      "heat_variation": [
+        "-15235507057552/18455346525",
+        "432896/1867635",
+        "-18275872/1120581"
+      ],
+      "intrinsic_variation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "complete_parent_variation": [
+        "0",
+        "0",
+        "0"
+      ],
+      "full_joint_variation": "-48376962694096/55366039575",
+      "signed_heat_defect": "7143347732102/71184908025",
+      "commutator_squared": "364089212811866987183426/15920853844968433486125",
+      "full_tangent_modes": 50
+    }
+  ],
+  "scalar_price": {
+    "coercivity": "J=F/4+3mean(p+|w|\u00b2/2)\u00b2>=F/4",
+    "complete_parent_correlation_price": "|DM[L_Uw]|<=(8+8C4)gW F",
+    "discount_rate": "32*g/5 + 8*gW*(48*C4 + 60)/5",
+    "original_tail": "4^(3/5)K1e^-16nu t/5+4^(3/8)K2e^-7nu t/2",
+    "intrinsic_cost": "i=(2/5)(1+J)^(-3/5){DJ[nuDelta w+N(w)]+nu D}",
+    "first_window": "0<=t<=tau0/max(|A|,|B|,|C|,nu); uniform analytic local tau0>0",
+    "complete_first_window_margin": "DJ[nuDelta w+N]+nu D<=-nu B^4/2-607 A\u00b2B^6C\u00b2t^5/11290752",
+    "paid_comparison": "(rho(1+J)^(2/5)+V_parent)prime<=rho i",
+    "scope": "One original reserve pays the complete first window at each independent finite amplitude; later common-prefix allowance remains open"
+  },
+  "original_histories": {
+    "fixtures": [
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "0",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5/3456",
+          "0",
+          "52421/369515520",
+          "0"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-35/114048",
+          "0",
+          "64301197/711317376000"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/5645376",
+          "0",
+          "4385979227033/22182432370560000"
+        ],
+        "full_relative_modes": [
+          2,
+          0,
+          8,
+          36,
+          84,
+          152,
+          260,
+          380
+        ]
+      },
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "2/7",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "-5/3456",
+          "5/1512"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-35/114048"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/5645376"
+        ],
+        "full_relative_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "-1"
+        ],
+        "nu": "1/5",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "-15/32",
+          "3/4"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-315/352"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/1936"
+        ],
+        "full_relative_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ]
+      },
+      {
+        "amplitudes": [
+          "-1/4",
+          "3/5",
+          "2"
+        ],
+        "nu": "3/7",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "-3/64000",
+          "9/56000"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-63/17600000"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/484000000"
+        ],
+        "full_relative_modes": [
+          2,
+          2,
+          10,
+          46,
+          120,
+          236
+        ]
+      },
+      {
+        "amplitudes": [
+          "0",
+          "2",
+          "3"
+        ],
+        "nu": "2/7",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_relative_modes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "0",
+          "3"
+        ],
+        "nu": "2/7",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_relative_modes": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "0"
+        ],
+        "nu": "2/7",
+        "signed_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_correlation": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "intrinsic_joint_stock": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+        ],
+        "full_relative_modes": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "formal_viscosity_correlation": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "-5/3456",
+      "5*nu/432",
+      "52421/369515520 - 5*nu**2/108",
+      "10*nu**3/81 - 66151*nu/92378880"
+    ],
+    "formal_viscosity_intrinsic": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "0",
+      "-607/5645376",
+      "125*nu/58806",
+      "4385979227033/22182432370560000 - 49873*nu**2/3136320"
+    ],
+    "first_law": "DJ[N]=-607 A\u00b2B^6C\u00b2 t^5/5645376+O(t^6)",
+    "next_inviscid_coefficients": [
+      "102688876189/1008292380480000",
+      "908873/89422755840",
+      "2765624207/32265356175360"
+    ],
+    "next_history_fixtures": [
+      {
+        "amplitudes": [
+          2,
+          1,
+          1
+        ],
+        "intrinsic_joint": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/1411344",
+          "0",
+          "11163445055507/5545608092640000"
+        ],
+        "full_relative_modes": [
+          2,
+          0,
+          8,
+          36,
+          84,
+          152,
+          260,
+          380
+        ]
+      },
+      {
+        "amplitudes": [
+          1,
+          2,
+          1
+        ],
+        "intrinsic_joint": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/88209",
+          "0",
+          "10124702305441/693201011580000"
+        ],
+        "full_relative_modes": [
+          2,
+          0,
+          8,
+          36,
+          84,
+          152,
+          260,
+          380
+        ]
+      },
+      {
+        "amplitudes": [
+          1,
+          1,
+          2
+        ],
+        "intrinsic_joint": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "-607/1411344",
+          "0",
+          "20180158307941/11091216185280000"
+        ],
+        "full_relative_modes": [
+          2,
+          0,
+          8,
+          36,
+          84,
+          152,
+          260,
+          380
+        ]
+      }
+    ],
+    "next_law": "A\u00b2B^6C\u00b2[-607t^5/5645376+125nu t^6/58806+(dA A\u00b2+dB B\u00b2+dC C\u00b2-49873nu\u00b2/3136320)t^7]+O(t^8)",
+    "next_scope": "Positive coefficients alone do not prove an actual later sign reversal or unpaid renewal",
+    "scope": "Complete coefficients; the uniform actual first-window argument is analytic, not a finite-jet global theorem"
+  },
+  "scope": "Exact complete Fourier/scalar checks support analytic PDE and stochastic statements; no new Lean PDE certificate or arbitrary-horizon family payment",
+  "source_sha256": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+  "dependencies_sha256": {
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

@@ -136,6 +136,12 @@ coupled history, with the full viscous term retained. Cancelling that
 first burst needs a weight that makes the stock negative on some smooth
 planar fields. This limits that scalar correction; finite signed payment
 and more informative evolving corrections remain open.
+A signed pressure--speed correlation repairs this first intrinsic return
+with a universally positive relative Bernoulli square. Its complete
+reference coupling has an original price, and uniform factored local
+remainders give a paid initial window at every independent finite parent
+amplitude. The next generated coefficients compete with depletion;
+complete later history payment remains open.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -4799,6 +4805,207 @@ are analytic, not newly Lean-certified. Finite intrinsic payment at every
 independent amplitude, general geometry, changing scales and whole-space
 transfer remain open.
 
+\subsection{A signed Bernoulli stock pays the first coupled return}
+\label{sec:current-signed-pressure-speed}
+
+Retain the complete reference $U$ and literal $w=u-U$ in
+Section~\ref{sec:current-reference-pressure}. Every changed actual parent
+and generated mode stays in $w$; its reference force is exactly $L_Uw$.
+Use canonical mean-zero $p=p(w)$, $s=|w|^2$, $F=\langle s^2\rangle$,
+$M=\langle ps\rangle$, $V=\langle p^2\rangle$, and $b=p+s/2$.
+The signed correlation supplies a universally positive stock:
+\begin{equation}\label{eq:current-signed-stock}
+ J=F+3M+3V=\frac14F+3\langle b^2\rangle\geq\frac14F.
+\end{equation}
+The equality is pointwise before integration. It uses the signed
+pressure--speed relation instead of increasing a pressure-variance
+subtraction. It does not identify the full fluid with two scalar labels.
+
+\paragraph{The complete physical generator.}
+For a solenoidal tangent $v$, let
+$p_v=\mathcal T(w\otimes v+v\otimes w)$.
+Then $DM[v]=\langle s,p_v\rangle+2\langle p,w\cdot v\rangle$.
+Put $G=|\nabla w|^2$ and
+$T_\nabla=\mathcal T(\sum_j\partial_jw\otimes\partial_jw)$.
+Integration by parts and the complete tensor-pressure derivative give
+\begin{equation}\label{eq:current-signed-stock-heat}
+ \begin{aligned}
+ DM[\nu\Delta w]&=-2\nu\bigl(
+  \langle\nabla p,\nabla s\rangle+\langle s,T_\nabla\rangle
+                                      +\langle p,G\rangle\bigr),\\
+ DJ[\nu\Delta w]&=-\nu\left(
+    \frac34D+D_{\rm dir}+6\|\nabla b\|_2^2
+                              +6\langle b,G+2T_\nabla\rangle\right).
+ \end{aligned}
+\end{equation}
+The last term is signed and retained. Positivity of $J$ does not make
+the complete viscous derivative favorable. For $N=-\Pi[(w\cdot\nabla)w]$,
+\[
+ Db[N]+(w\cdot\nabla)b=p_N,\qquad
+ DJ[N]=P_s+6\langle b,p_N\rangle.
+\]
+Here $p_N=Dp(w)[N(w)]$ is the complete intrinsic pressure variation,
+not the full time derivative along the relative equation.
+
+With the previously priced $h_U,\mathcal C_U$, set
+$R_U=\mathcal C_U-\mathcal T(h_U\otimes w+w\otimes h_U)$.
+The whole coupling has
+\[
+ DM[L_Uw]=\langle s,R_U\rangle-2\langle p,w\cdot h_U\rangle,
+ \qquad |DM[L_Uw]|\leq C_Mg_WF,\quad C_M=8+8C_4.
+\]
+Indeed the commutator costs $4g_WF$, and each remaining pairing
+at most $2(1+2C_4)gF$. Both pressure legs remain; no unknown
+relative-field gradient enters the complete reference price.
+
+\begin{proposition}[Original price for the signed stock; analytic]
+\label{prop:current-signed-stock-price}
+At every independent finite $A,B,C$ and $\nu>0$, use $\delta=1/4$,
+$C_P=12+8C_4$ and the original $G_0,G_{W0},K_1,K_2$ above. Set
+\begin{align*}
+ W&=(1+J)^{2/5},\qquad
+ q=\frac{2[4g+3(C_M+C_P)g_W]}{5\delta},\\
+ \rho&=e^{-\int_0^tq}\geq
+ \rho_*=e^{-2[4G_0+3(C_M+C_P)G_{W0}]/(5\delta)}>0,\\
+ V_p&=\delta^{-3/5}K_1e^{-16\nu t/5}
+                         +\delta^{-3/8}K_2e^{-7\nu t/2},\\
+ i&=\frac25(1+J)^{-3/5}\{DJ[\nu\Delta w+N(w)]+\nu D\}.
+\end{align*}
+Before every same-datum smooth endpoint,
+\begin{equation}\label{eq:current-signed-stock-price}
+                           (\rho W+V_p)'\leq\rho i.
+\end{equation}
+Every reference interaction has one finite original-data price.
+\end{proposition}
+\begin{proof}
+The literal relative equation gives
+$J'=DJ[\nu\Delta w+N]+4P_m-4S_4+3DM[L_Uw]+3DV[L_Uw]$.
+Use the complete mixed-pressure estimate in
+Proposition~\ref{prop:current-reference-price}, spending $\nu D$.
+Coercivity gives $F\leq J/\delta$, so the two receiver powers cost
+$\delta^{-3/5}$ and $\delta^{-3/8}$. The rate $qW$ pays reference
+strain and both pressure variations, and $-V_p'$ pays the two remaining
+sources. Discount with $0<\rho\leq1$. No amplitude expansion occurs.
+\end{proof}
+
+\paragraph{The actual reached first return.}
+Complete NS derivatives, after complete reference subtraction, give
+\begin{equation}\label{eq:current-signed-stock-first}
+ \begin{aligned}
+ M(w(t))&=A^2B^4C^2\left(-\frac{5t^4}{3456}
+                                  +\frac{5\nu t^5}{432}\right)+O(t^6),\\
+ DM[N]&=-\frac{35}{114048}A^2B^6C^2t^5+O(t^6),\\
+ DJ[N]&=-\frac{607}{5645376}A^2B^6C^2t^5+O(t^6).
+ \end{aligned}
+\end{equation}
+The last coefficient combines the unchanged full $F,V$ laws with
+the signed correlation. Half-period translations give even original
+amplitude powers. The actual $w$ vanishes when $B=0$; for $A=0$ or
+$C=0$ it is a decaying pressure-free shear. Homogeneity gives a
+$B^5$ factor in the intrinsic functional, and parity raises it to
+$B^6$. Degeneracy and parity also give $A^2C^2$. Weighted degree
+therefore forces the unique fifth monomial and the vanishing lower
+coefficients. Independent complete recurrences and formal viscosity
+determine the constants, rather than a finite-ratio extrapolation.
+
+\begin{proposition}[Complete original first-window payment; analytic]
+\label{prop:current-signed-stock-first-window}
+There is a universal $\tau_0>0$ such that, for every independent
+finite real $A,B,C$ and $\nu>0$, the actual unforced coupled solution
+and its complete reference difference satisfy, with
+$\Lambda=\max\{|A|,|B|,|C|,\nu\}>0$,
+\begin{equation}\label{eq:current-signed-stock-window}
+ DJ[\nu\Delta w+N(w)]+\nu D
+ \leq-\frac12\nu B^4-\frac{607}{11290752}A^2B^6C^2t^5\leq0,
+ \qquad 0\leq t\leq\tau_0/\Lambda.
+\end{equation}
+Consequently the nonnegative stock $\rho W+V_p$ is nonincreasing
+throughout this original window. Its finite initial value pays the
+whole interaction there, with no resetting at compatible seams.
+\end{proposition}
+\begin{proof}
+Normalize amplitudes by $\Lambda$, let $\mu=\nu/\Lambda\in(0,1]$
+and $\tau=\Lambda t$, and include $\mu=0$ for uniform local estimates.
+The normalized trigonometric data form a compact set. High Sobolev
+NS/Euler energy estimates give a common local interval and bounds,
+independent of $\mu$. Choose sufficient spatial regularity for six
+time and ten parameter derivatives. Differentiating the finite-parameter
+PDE and applying lower Sobolev energy estimates bounds these derivatives
+with derivative loss; no same-norm differentiability of the full Euler
+solution map is assumed.
+
+An even smooth function vanishing at zero divides smoothly by its
+parameter squared, by integrating its second derivative. The actual
+$w$ divides smoothly by its initial $B$. The exact degenerate flows,
+homogeneity and translation parity therefore give uniform \emph{factored}
+remainders on the full normalized parameter set, including its faces:
+\[
+ DJ[N]=a^2b_0^6c^2\left[-\frac{607}{5645376}\tau^5+O(\tau^6)\right],
+ \qquad DJ[\Delta w]+D=b_0^4[-1+O(\tau)].
+\]
+The latter value follows from the complete original shear:
+$J_0=3b_0^4/8$, $DJ[\Delta w]_0=-3b_0^4/2$, $D_0=b_0^4/2$.
+Reduce the common clock until both errors are at most half their
+displayed margins. Restoring physical scaling proves the inequality,
+including arbitrarily small amplitude ratios. A generic unfactored
+Taylor remainder would not suffice. Proposition~\ref{prop:current-signed-stock-price}
+then gives the carried payment for the full PDE.
+\end{proof}
+
+For large equal amplitudes, the earlier adverse window
+$\tau=10(\nu/\Lambda)^{1/5}$ lies inside this paid interval.
+The new correlation thus repairs that specific first-return obstruction.
+The local clock is obtained analytically; no numerical value is asserted.
+
+\paragraph{The next generated geometry and the physical stochastic bill.}
+The complete next intrinsic coefficients are
+\begin{align*}
+ DJ[N]=A^2B^6C^2\biggl[&-\frac{607t^5}{5645376}
+       +\frac{125\nu t^6}{58806}\\
+       &+\left(d_AA^2+d_BB^2+d_CC^2
+                       -\frac{49873\nu^2}{3136320}\right)t^7\biggr]+O(t^8),\\
+ d_A&=\frac{102688876189}{1008292380480000},\quad
+ d_B=\frac{908873}{89422755840},\quad
+ d_C=\frac{2765624207}{32265356175360}.
+\end{align*}
+All three inviscid seventh coefficients are positive. Weighted degree,
+the same factored parity, complete ratio fixtures, an independent seventh
+recurrence and formal viscosity retain these contributions. Positive
+coefficients alone do not prove an actual later reversal or unpaid
+renewal; a complete interval argument is still required.
+
+The scalar has the literal actual-fluid generator
+\begin{equation}\label{eq:current-signed-stock-stochastic}
+ (\partial_t+(U+w)\cdot\nabla-\nu\Delta)b
+       =p_N-\nu G-2\nu T_\nabla+R_U-w\cdot h_U.
+\end{equation}
+On each smooth prefix, the common backward Brownian path has drift
+$-u(t-s)$ and noise $\sqrt{2\nu}\,dW_s$. It\^o supplies the exact
+Duhamel formula with the whole signed source above. These auxiliary
+trajectories represent the existing unforced fluid; they do not apply a
+control as a force. The material pressure and signed tensor-gradient
+history remain to be paid from the original datum.
+
+One finite original $K(A,B,C,\nu,H)$ bounding $\int_0^t\rho i$
+before \emph{every} same-datum smooth prefix gives
+$W\leq[W(0)+V_p(0)+\max\{K,0\}]/\rho_*$, then $F\leq4J$.
+The previous full-quartic reconstruction and analytic enstrophy transfer
+give the exact premise of
+\path{FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at}.
+This is a companion consumer, not an identification with HPA6.
+
+The earlier complete quadratic-observer test already refutes universal
+monotonicity of this stock: its full-fluid $(|u|^2/2,p)$ matrix is
+$\left(\begin{smallmatrix}4&3\\3&3\end{smallmatrix}\right)>0$.
+That separately specified datum is not claimed reached from the original
+coupled seed. It refutes a universal permanent-sign shortcut, not finite
+signed payment. SPB1--SPB9 and \path{signed_pressure_speed.py} retain
+the complete variations, independent actual-history coefficients and
+original scalar prices. Stochastic identification, uniform factored
+remainders and first-window payment are analytic, not new Lean PDE
+certificates. Complete later coupled-family payment, changing scales,
+general geometry and whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -4964,6 +5171,11 @@ Canonical relative-pressure stock
    original all-amplitude reference price and actual intrinsic burst
  & Every fixed coercive scalar subtraction retains intrinsic renewal;
    finite original payment or an evolving geometric correction remains open \\
+Signed relative Bernoulli stock
+ & Exact full physical variations and fifth/seventh coefficients;
+   analytic original coupling price and uniform paid initial window
+ & Complete later history before every original prefix; positive higher
+   coefficients alone do not prove a later reversal \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -5094,6 +5306,16 @@ The current source entry points are:
        self-pressure law. The untruncated original reference price
        and uniform local actual-flow transfer are analytic;
        intrinsic history payment remains open.
+ \item \path{relative_pressure_stock.py} and its result archive:
+       RPS1--RPS8 retain full pressure diffusion, both reference legs,
+       the original commutator price and reached viscous burst.
+       The scalar subtraction fails its zero allowance; finite original
+       payment remains open.
+ \item \path{signed_pressure_speed.py} and its result archive:
+       SPB1--SPB9 retain signed pressure--speed correlation, complete
+       intrinsic/heat/reference variations, formal viscosity and seventh
+       returns. The positive first-window payment and stochastic
+       identification are analytic, not new Lean PDE certificates.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

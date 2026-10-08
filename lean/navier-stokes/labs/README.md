@@ -65677,3 +65677,237 @@ universal multiplier estimate, stochastic reference envelope and uniform
 actual local transfer are analytic, not new Lean PDE certificates.
 The finite intrinsic allowance at every independent amplitude remains
 the family crux; general geometry, changing scales and R³ remain open.
+
+## Signed pressure-speed stock pays the complete first coupled return
+
+`signed_pressure_speed.py` retains the complete triangular reference `U`
+and the literal deviation `w=u-U` of RPP1. The reference is an actual
+independently known NS solution, not the evolving orthogonal parent
+projection. Every changed parent and generated mode stays in `w`. The
+relative field obeys its full forced difference equation; its force is
+exactly `L_Uw`, not an independently prescribed input.
+
+The pressure-variance subtraction in RPS6 cannot reverse the first
+intrinsic return while staying universally coercive. A **signed**
+pressure-speed correlation supplies a positive repair. This reuses the
+Bernoulli equations and quadratic-observer tests developed in
+[Cubic velocity, pressure work and a Bernoulli reserve](#cubic-velocity-pressure-work-and-a-bernoulli-reserve)
+and [Pressure and speed grow in every positive quadratic observation](#pressure-and-speed-grow-in-every-positive-quadratic-observation).
+The new observation concerns the complete reached relative field,
+including its literal reference coupling. No generic Bernoulli
+monotonicity or compression of the full fluid into two scalars is assumed.
+
+### A positive joint stock retains the signed correlation
+
+Use normalized means, `s=|w|²`, canonical mean-zero `p=p(w)`,
+`F=mean s²`, `M=mean(ps)`, `V=mean p²`, and `b=p+s/2`. Then
+
+```text
+J=F+3M+3V=F/4+3 mean b²>=F/4.                         (SPB1)
+```
+
+This is a pointwise completed square before integration. It preserves
+positivity at every smooth field, independently of a reached-family
+pressure margin. The signed term `M` distinguishes how pressure and
+speed vary together; replacing it by their separate magnitudes loses
+the successful first-return sign. Canonical pressure is fixed throughout.
+
+For a solenoidal tangent `v`, write
+`p_v=T[w tensor v+v tensor w]`, with RPS1's complete tensor multiplier.
+Then `DM[v]=mean(s p_v+2p w.v)`. With
+`G=|grad w|²` and `Tgrad=T[sum_j partial_j w tensor partial_j w]`,
+
+```text
+DM[nu Delta w]=-2nu{<grad p,grad s>+<s,Tgrad>+<p,G>},
+DJ[nu Delta w]
+ =-nu{3D/4+Gdir+6||grad b||2²+6<b,G+2Tgrad>}.         (SPB2)
+```
+
+The last heat term is signed and retained. Positivity of `J` does not
+make its whole viscous derivative negative. For `N=-Pi[(w.grad)w]`,
+the intrinsic Bernoulli identity gives
+
+```text
+Db[N]+w.grad b=p_N,
+DJ[N]=P_self+6<b,p_N>.                               (SPB3)
+```
+
+Here `p_N=Dp(w)[N(w)]` is the **complete instantaneous variation** of
+canonical pressure, not the full time derivative of pressure along the
+relative equation. `P_self` is RPP6's signed quartic pressure work.
+
+### Every reference-coupling term has an original price
+
+Keep RPS3's `h_U`, complete pressure commutator `C_U`, and
+`R_U=C_U-T[h_U tensor w+w tensor h_U]`. Full transport cancellation gives
+
+```text
+DM[L_Uw]=<s,R_U>-2<p,w.h_U>,
+|DM[L_Uw]|<=[4gW+4(1+2C4)g]F<=CM gW F,
+CM=8+8C4, CP=12+8C4.                                (SPB4)
+```
+
+Both mixed-pressure legs remain. The first term costs
+`||s||2 ||C_U||2<=4gW F`. Each of the other two pairings costs at most
+`2(1+2C4)gF`, by tensor-pressure L2 contraction and Hölder. Thus no
+unknown gradient of the relative field enters this price. The complete
+original Wiener envelope `gW`, `G0,GW0,K1,K2` and periodic multiplier
+constant `C4` are exactly those of RPP7 and RPS4; all generated reference
+frequencies remain.
+
+Set `delta=1/4` and carry the following original comparison:
+
+```text
+W=(1+J)^(2/5),
+q=2[4g+3(CM+CP)gW]/(5delta), rho=exp(-integral_0^t q),
+rho>=rho_*=exp{-2[4G0+3(CM+CP)GW0]/(5delta)}>0,
+V_parent=delta^(-3/5)K1 exp(-16nu t/5)
+         +delta^(-3/8)K2 exp(-7nu t/2),
+i=(2/5)(1+J)^(-3/5){DJ[nu Delta w+N(w)]+nu D},
+(rho W+V_parent)prime<=rho i.                         (SPB5)
+```
+
+Indeed `Jprime=DJ[nu Delta w+N]+4P_m-4S4+3DM[L_Uw]+3DV[L_Uw]`.
+The old complete mixed-pressure estimate spends `nu D` and retains
+both receiver powers. Coercivity bounds `F<=J/delta`; the two powers
+cost `delta^(-3/5)` and `delta^(-3/8)`. Discounting pays the complete
+reference strain and both new pressure variations. Every quantity
+on the left has one finite original price at every independently
+specified finite `A,B,C,nu>0`, with no smallness assumption.
+
+### The actual first intrinsic return depletes
+
+Complete NS time derivatives, after complete reference subtraction, give
+
+```text
+M=A²B^4C²[-5t^4/3456+5nu t^5/432]+O(t^6),
+DM[N]=-35 A²B^6C² t^5/114048+O(t^6),
+DJ[N]=-607 A²B^6C² t^5/5645376+O(t^6).                (SPB6)
+```
+
+The constants combine the unchanged complete intrinsic `F,V` laws in
+RPS6 with the new signed correlation. Half-period translations force
+even powers of each original amplitude. At `B=0`, the full fluid equals
+the reference; at `A=0` or `C=0`, the degenerate actual difference is a
+decaying pressure-free shear. The quintic intrinsic functional is
+divisible by `B^5` and even in `B`, hence by `B^6`, and vanishes to
+second order at `A=0,C=0`. Weighted degree therefore makes
+`A²B^6C²` the only possible fifth coefficient; lower coefficients vanish.
+Independent complete recurrences and a formal viscosity determine the
+constant. This is a parameter-family law, not extrapolation from ratios.
+
+### A uniform paid initial window at every finite independent amplitude
+
+There is a universal local clock `tau0>0` such that the **actual complete
+unforced coupled histories**, with every independent finite real `A,B,C`
+and every `nu>0`, satisfy
+
+```text
+Lambda=max(|A|,|B|,|C|,nu)>0,
+0<=t<=tau0/Lambda:
+DJ[nu Delta w+N]+nu D
+ <=-nu B^4/2-607 A²B^6C² t^5/11290752<=0.             (SPB7)
+```
+
+Here is the analytic remainder argument, including arbitrarily small
+amplitude ratios. Normalize the amplitudes by `Lambda`, put
+`mu=nu/Lambda` and `tau=Lambda t`. The normalized initial data range
+over a compact trigonometric family with `0<=mu<=1`. High Sobolev
+energy estimates give a common local NS/Euler interval and bounds,
+without dividing by viscosity. Take sufficiently many spatial
+derivatives for six time derivatives and ten parameter derivatives.
+Differentiating the finite-parameter PDE and using lower Sobolev
+energy estimates supplies these bounds, allowing derivative loss;
+same-norm differentiability of the full Euler solution map is not used.
+
+For completeness, an even smooth function vanishing at zero has a
+uniform smooth division by the square of its parameter, by integrating
+its second derivative. The actual `w` divides smoothly by `B`.
+Homogeneity, translation parity and the degenerate exact flows therefore
+give, with normalized parameters denoted `a,b0,c`,
+
+```text
+DJ[N]=a²b0^6c²[-607 tau^5/5645376+O(tau^6)],
+DJ[Delta w]+D=b0^4[-1+O(tau)].
+```
+
+These are **factored uniform remainders** on the whole normalized
+parameter set, including its degenerate faces. A generic unfactored
+Taylor error would not justify SPB7 when one amplitude is tiny.
+The heat value at the original shear is exactly `-b0^4`; all later
+signed heat terms remain in the uniformly controlled remainder.
+Reduce the common clock until each remainder is at most half its
+displayed margin, then restore physical scaling. This proves SPB7
+for the full PDE, rather than a finite polynomial evolution.
+
+Consequently SPB5's nonnegative stock `rho W+V_parent` is nonincreasing
+throughout this original window. Its finite initial value pays the
+complete interaction there. Every compatible subdivision carries the
+same `U,w`, original discount clock and spent credit. No geometry is
+frozen and no allowance is restarted. At large equal amplitudes the
+earlier adverse RPS7 window lies within SPB7, so this repair pays that
+specific first-return obstruction. The universal local clock is
+obtained analytically; no numerical value for it is asserted.
+
+### The generated next return stays in the history bill
+
+The complete next intrinsic coefficients are
+
+```text
+DJ[N]=A²B^6C²{-607t^5/5645376+125nu t^6/58806
+             +(dA A²+dB B²+dC C²-49873nu²/3136320)t^7}
+       +O(t^8),
+dA=102688876189/1008292380480000,
+dB=908873/89422755840,
+dC=2765624207/32265356175360.                          (SPB8)
+```
+
+All three inviscid seventh coefficients are positive. Weighted degree
+and the same factored parity law permit exactly these four seventh
+monomials. Complete ratio fixtures, an independent seventh recurrence
+and formal viscosity retain them. Positive higher coefficients alone
+do **not** prove an actual later sign reversal or unpaid renewal: a
+full interval remainder or a continuum enclosure would be needed.
+The first-window proof does not authorize restarting its original
+shear or treating these generated contributions as new initial data.
+
+The scalar has a physical stochastic identification on every smooth
+prefix. On the actual fluid's common backward viscous paths,
+
+```text
+(partial_t+(U+w).grad-nu Delta)b
+ =p_N-nu G-2nu Tgrad+R_U-w.h_U.                       (SPB9)
+```
+
+The backward path uses drift `-u(t-s)` and noise `sqrt(2nu)dW_s`.
+Itô gives the exact Duhamel representation with the entire signed
+source above. These are auxiliary stochastic trajectories of the
+existing unforced fluid; no control is applied as a force. The remaining
+pressure material derivative and signed gradient-tensor history must
+still be paid from the original data. A stochastic identity by itself
+does not bound its complete future history.
+
+One finite original `K(A,B,C,nu,H)` bounding `integral_0^t rho i` before
+**every same-datum smooth prefix** with endpoint at most `H` gives
+`W<=[W(0)+V_parent(0)+max(K,0)]/rho_*`, hence a full quartic cap via
+`F<=4J` and RPP7 reconstruction. Its analytic enstrophy transfer yields
+the exact common-prefix premise of
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at`.
+This remains a companion criterion, not an identification with HPA6
+or a newly Lean-certified PDE estimate.
+
+The earlier complete quadratic-observer counterexample already refutes
+universal monotonicity of SPB1: in full-fluid `(e,p)` coordinates its
+matrix is `[[4,3],[3,3]]`, which is positive definite. That separately
+specified datum is not claimed reached from the original coupled seed.
+It refutes a universal permanent-sign shortcut, not finite signed
+payment. Complete coupled-family payment beyond SPB7, changing scales,
+arbitrary geometry and whole-space transfer remain open.
+
+Run `python3 lean/navier-stokes/labs/signed_pressure_speed.py --out RESULT.json`.
+The checker retains three complete field fixtures, seven original
+history fixtures with independent recurrences, formal viscosity,
+complete seventh returns and scalar prices. Source fingerprints are
+recorded. The stochastic identification, uniform factored remainder
+and physical first-window payment are analytic, not new Lean PDE
+certificates or arbitrary-horizon family closure.

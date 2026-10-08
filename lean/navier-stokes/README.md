@@ -221,6 +221,19 @@ the reached family, or regularity. The estimates and actual local transfer
 are analytic with exact checks, not new Lean PDE theorems. Complete
 signed intrinsic payment remains the family obligation.
 
+The [signed relative Bernoulli stock](labs/README.md#signed-pressure-speed-stock-pays-the-complete-first-coupled-return)
+retains pressure-speed correlation in a universally positive square.
+Its complete reference interaction has one original price. The first
+intrinsic return depletes across the original parameter family; uniform
+factored local remainders pay a complete initial window at every independent
+finite amplitude, including arbitrarily small parent ratios. The next
+generated coefficients compete with depletion, without by themselves
+proving a later reversal. The actual-fluid stochastic generator retains
+the signed material-pressure and gradient-tensor bill. A finite original
+common-prefix bound on that bill would control the established continuation
+premise; complete later history payment remains open. These are analytic
+physical results with exact full-field checks, not new Lean PDE theorems.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
