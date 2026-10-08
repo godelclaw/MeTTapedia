@@ -10,9 +10,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.MeasureTheory.Constructions.HaarToSphere
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Normed.Algebra.MatrixExponential
+import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.MeasureTheory.Function.Jacobian
+import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 /-!
 # Logarithmic coordinates for the SU(2) Wilson field
@@ -23,16 +28,19 @@ coordinates on the ball of radius pi, with the antipode excluded from the
 image. The differential at zero fixes the normalization of the Pauli tangent.
 
 These coordinates apply to each independent link of the rooted Wilson
-integration section. Coordinate identities alone do not identify a Haar
-Jacobian or give a nonlinear fluctuation estimate.
+integration section. Quaternion surface area agrees with Haar measure up to
+the explicit normalization 2 pi squared. The radial determinant gives the
+normalized logarithmic Haar density sinc squared divided by 2 pi squared.
+The excluded antipode has zero Haar measure. Nonlinear fluctuation estimates
+require further results.
 -/
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1200000
 noncomputable section
-open scoped Quaternion BigOperators Matrix.Norms.Elementwise ContDiff
-open MeasureTheory
+open scoped Quaternion BigOperators Matrix.Norms.Elementwise ContDiff Pointwise ENNReal
+open MeasureTheory Set Module intervalIntegral
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 open SU2WilsonBlockPilot
 abbrev Vector := EuclideanSpace ℝ (Fin 3)
@@ -381,5 +389,588 @@ theorem hasFDerivAt_expChart_zero :
     simpa using (hasFDerivAt_exp_zero (𝕂:=ℝ) (𝔸:=ℍ))
   have h := he.comp 0 imaginaryL.hasFDerivAt
   convert! matrixAlgHom.toLinearMap.toContinuousLinearMap.hasFDerivAt.comp 0 h using 1
+
+/-! ## Haar measure and quaternion surface area -/
+
+section GeneralSphere
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+def isometrySphere (e : E ≃ₗᵢ[ℝ] E) : Metric.sphere (0:E) 1 ≃ₜ Metric.sphere (0:E) 1 where
+  toFun x := ⟨e x, by simpa only [mem_sphere_zero_iff_norm,Function.comp_apply,e.norm_map] using x.property⟩
+  invFun x := ⟨e.symm x, by simpa only [mem_sphere_zero_iff_norm,Function.comp_apply,e.symm.norm_map] using x.property⟩
+  left_inv x := by apply Subtype.ext;exact e.symm_apply_apply x
+  right_inv x := by apply Subtype.ext;exact e.apply_symm_apply x
+  continuous_toFun := (e.continuous.comp continuous_subtype_val).subtype_mk
+    (fun x => by simpa only [mem_sphere_zero_iff_norm,Function.comp_apply,e.norm_map] using x.property)
+  continuous_invFun := (e.symm.continuous.comp continuous_subtype_val).subtype_mk
+    (fun x => by simpa only [mem_sphere_zero_iff_norm,Function.comp_apply,e.symm.norm_map] using x.property)
+
+theorem sphere_cone_preimage (e : E ≃ₗᵢ[ℝ] E) (s : Set (Metric.sphere (0:E) 1)) :
+    Ioo (0:ℝ) 1 • (Subtype.val '' ((isometrySphere e) ⁻¹' s)) =
+      e ⁻¹' (Ioo (0:ℝ) 1 • (Subtype.val '' s)) := by
+  ext x
+  constructor
+  · rintro ⟨r,hr,y,⟨z,hz,rfl⟩,rfl⟩
+    exact ⟨r,hr,e z,⟨isometrySphere e z,hz,rfl⟩,by simp⟩
+  · rintro ⟨r,hr,y,⟨z,hz,rfl⟩,he⟩
+    refine ⟨r,hr,e.symm z,⟨(isometrySphere e).symm z,?_,rfl⟩,?_⟩
+    · simpa using hz
+    · apply e.injective
+      simpa using he
+
+variable [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+
+theorem measurePreserving_isometrySphere (e : E ≃ₗᵢ[ℝ] E) :
+    MeasurePreserving (isometrySphere e) (volume : Measure E).toSphere
+      (volume : Measure E).toSphere := by
+  refine ⟨(isometrySphere e).measurable,?_⟩
+  apply Measure.ext
+  intro s hs
+  rw [Measure.map_apply (isometrySphere e).measurable hs,
+    Measure.toSphere_apply' _ ((isometrySphere e).measurable hs),
+    Measure.toSphere_apply' _ hs,sphere_cone_preimage]
+  congr 1
+  change volume (e.toHomeomorph ⁻¹' (Ioo (0:ℝ) 1 • (Subtype.val '' s))) = _
+  rw [←e.toHomeomorph.measurableEmbedding.map_apply]
+  exact congrArg (fun μ : Measure E => μ (Ioo (0:ℝ) 1 • (Subtype.val '' s))) e.measurePreserving.map_eq
+
+end GeneralSphere
+
+
+open SU2WilsonBlockPilot
+
+instance quaternionMeasurableSpace : MeasurableSpace ℍ := borel ℍ
+instance quaternionBorelSpace : BorelSpace ℍ where measurable_eq := rfl
+
+@[simp] theorem quaternion_mul (U V : SU2) : quaternion (U*V)=quaternion U*quaternion V := by
+  apply matrix_injective
+  rw [matrix_mul,matrix_quaternion,matrix_quaternion,matrix_quaternion]
+  rfl
+
+@[simp] theorem normSq_quaternion (U : SU2) : Quaternion.normSq (quaternion U)=1 := by
+  rw [Quaternion.normSq_eq_norm_mul_self,norm_quaternion,one_mul]
+
+def quaternionLeft (U : SU2) : ℍ ≃ₗᵢ[ℝ] ℍ where
+  toFun q := quaternion U*q
+  invFun q := star (quaternion U)*q
+  left_inv q := by dsimp only;rw [←mul_assoc,Quaternion.star_mul_self,normSq_quaternion];simp
+  right_inv q := by dsimp only;rw [←mul_assoc,Quaternion.self_mul_star,normSq_quaternion];simp
+  map_add' x y := mul_add _ _ _
+  map_smul' r x := mul_smul_comm _ _ _
+  norm_map' q := by change ‖quaternion U*q‖=‖q‖;rw [norm_mul,norm_quaternion,one_mul]
+
+@[simp] theorem quaternionLeft_apply (U : SU2) (q : ℍ) : quaternionLeft U q=quaternion U*q := rfl
+
+/-- The sphere action is exactly multiplication in the matrix group. -/
+theorem sphere_left_action (U : SU2) (q : Metric.sphere (0:ℍ) 1) :
+    sphereHomeomorph.symm (isometrySphere (quaternionLeft U) q)=U*sphereHomeomorph.symm q := by
+  apply sphereHomeomorph.injective
+  apply Subtype.ext
+  simp only [Homeomorph.apply_symm_apply]
+  change quaternion U*q.val=quaternion (U*sphereHomeomorph.symm q)
+  rw [quaternion_mul]
+  congr 1
+  exact (congrArg Subtype.val (sphereHomeomorph.apply_symm_apply q)).symm
+
+def spherePush : Measure SU2 := (volume : Measure ℍ).toSphere.map sphereHomeomorph.symm
+
+instance spherePush_finite : IsFiniteMeasure spherePush := by unfold spherePush;infer_instance
+
+instance spherePush_leftInvariant : Measure.IsMulLeftInvariant spherePush where
+  map_mul_left_eq_self U := by
+    unfold spherePush
+    have hm : Measurable (fun x : SU2 => U*x) := (continuous_const.mul continuous_id).measurable
+    rw [Measure.map_map hm sphereHomeomorph.symm.measurable]
+    have he : (fun x : SU2 => U*x) ∘ sphereHomeomorph.symm =
+        sphereHomeomorph.symm ∘ isometrySphere (quaternionLeft U) := by
+      funext q
+      exact (sphere_left_action U q).symm
+    rw [he,←Measure.map_map sphereHomeomorph.symm.measurable (isometrySphere (quaternionLeft U)).measurable,
+      (measurePreserving_isometrySphere (quaternionLeft U)).map_eq]
+
+theorem sphere_mass : (volume : Measure ℍ).toSphere Set.univ=ENNReal.ofReal (2*Real.pi^2) := by
+  rw [Measure.toSphere_apply_univ,
+    InnerProductSpace.volume_ball_of_dim_even (k:=2) (by simp [Quaternion.finrank_eq_four])]
+  simp only [Quaternion.finrank_eq_four,ENNReal.ofReal_one,one_pow,one_mul]
+  change (4:ℝ≥0∞)*ENNReal.ofReal (Real.pi^2/2)=ENNReal.ofReal (2*Real.pi^2)
+  calc
+    _ = ENNReal.ofReal (4*(Real.pi^2/2)) := by
+      rw [ENNReal.ofReal_mul (by norm_num : (0:ℝ)≤4)]
+      norm_num
+    _ = _ := by congr 1;ring
+
+theorem spherePush_mass : spherePush Set.univ=ENNReal.ofReal (2*Real.pi^2) := by
+  rw [spherePush,Measure.map_apply sphereHomeomorph.symm.measurable MeasurableSet.univ,
+    Set.preimage_univ,sphere_mass]
+
+/-- Surface area on unit quaternions corresponds to Haar measure with total mass 2 pi^2. -/
+theorem spherePush_eq_haar : spherePush=ENNReal.ofReal (2*Real.pi^2) • su2Haar := by
+  have h := Measure.isMulInvariant_eq_smul_of_compactSpace spherePush su2Haar
+  have hu := congrArg (fun μ : Measure SU2 => μ Set.univ) h
+  simp only [spherePush_mass,Measure.smul_apply,measure_univ,ENNReal.smul_def,smul_eq_mul,mul_one] at hu
+  rw [h]
+  ext s hs
+  simp only [Measure.smul_apply,ENNReal.smul_def,smul_eq_mul]
+  rw [hu]
+
+
+/-! ## The exact radial Jacobian -/
+
+def realCLM : ℍ →L[ℝ] ℝ :=
+  (show ℍ →ₗ[ℝ] ℝ from QuaternionAlgebra.reₗ _ _ _).toContinuousLinearMap
+
+@[simp] theorem realCLM_apply (q : ℍ) : realCLM q=q.re := rfl
+
+@[simp] theorem vectorCLM_apply (q : ℍ) : vectorCLM q=vectorL q := rfl
+
+def realVector : ℍ ≃ₗᵢ[ℝ] WithLp 2 (ℝ × Vector) where
+  toFun q := WithLp.toLp 2 (q.re,vectorL q)
+  invFun x := (WithLp.ofLp x).1 + imaginary (WithLp.ofLp x).2
+  map_add' q r := by apply (WithLp.ofLp_injective 2);apply Prod.ext <;> simp
+  map_smul' r q := by apply (WithLp.ofLp_injective 2);apply Prod.ext <;> simp
+  left_inv q := by apply Quaternion.ext <;> simp [imaginary,vectorL]
+  right_inv x := by apply (WithLp.ofLp_injective 2);apply Prod.ext <;> simp
+  norm_map' q := by
+    apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
+    rw [WithLp.prod_norm_sq_eq_of_L2]
+    change ‖q.re‖^2 + ‖vectorL q‖^2=‖q‖^2
+    conv_rhs => rw [pow_two, ←Quaternion.normSq_eq_norm_mul_self,Quaternion.normSq_def']
+    rw [EuclideanSpace.real_norm_sq_eq, Real.norm_eq_abs, sq_abs]
+    simp [vectorL,Fin.sum_univ_three]
+    ring
+
+def realVectorEquiv : ℍ ≃ᵐ ℝ × Vector :=
+  realVector.toMeasurableEquiv.trans (MeasurableEquiv.toLp 2 (ℝ × Vector)).symm
+
+theorem measurePreserving_realVector : MeasurePreserving realVectorEquiv :=
+  realVector.measurePreserving.trans (WithLp.volume_preserving_ofLp ℝ Vector)
+
+@[simp] theorem realVectorEquiv_apply (q : ℍ) : realVectorEquiv q=(q.re,vectorL q) := rfl
+
+@[simp] theorem realVectorEquiv_symm_apply (x : ℝ × Vector) :
+    realVectorEquiv.symm x=(x.1 : ℍ)+imaginary x.2 := rfl
+
+/-- Radial extension of the logarithmic coordinate map. -/
+def polarExp (q : ℍ) : ℍ := q.re • NormedSpace.exp (imaginary (vectorL q))
+
+def radialLinear (t c s w : ℝ) (a : Vector) : ℍ →L[ℝ] ℍ :=
+  (algebraMapCLM ℝ ℍ).comp
+      (c • realCLM - (t*s) • ((innerSL ℝ a).comp vectorCLM)) +
+    imaginaryL.comp (realCLM.smulRight (s • a) + (t*s) • vectorCLM +
+      (t*w) • ((innerSL ℝ a).comp vectorCLM).smulRight a)
+
+theorem radialLinear_apply (t c s w : ℝ) (a : Vector) (q : ℍ) :
+    radialLinear t c s w a q =
+      ((c*q.re-t*s*inner ℝ a (vectorL q) : ℝ) : ℍ)+
+      imaginary ((s*q.re) • a + (t*s) • vectorL q +
+        (t*w*inner ℝ a (vectorL q)) • a) := by
+  simp only [radialLinear, add_apply,ContinuousLinearMap.comp_apply,
+    sub_apply, smul_apply, realCLM_apply,
+    imaginaryL_apply, vectorCLM,
+    ContinuousLinearMap.smulRight_apply,innerSL_apply_apply,algebraMapCLM_apply,
+     smul_eq_mul, smul_smul]
+  congr 2
+  rw [mul_comm q.re s]
+  rfl
+
+
+theorem polarExp_eq (q : ℍ) : polarExp q =
+    ((q.re*Real.cos ‖vectorL q‖ : ℝ) : ℍ) +
+      imaginary ((q.re*(Real.sin ‖vectorL q‖/‖vectorL q‖)) • vectorL q) := by
+  rw [polarExp,Quaternion.exp_of_re_eq_zero _ (imaginary_re _),norm_imaginary,smul_add,
+    smul_smul,←map_smul]
+  congr 1
+  simp [Quaternion.coe_mul_eq_smul]
+
+theorem hasFDerivAt_vectorNorm (q : ℍ) (hq : vectorL q≠0) :
+    HasFDerivAt (fun q => ‖vectorL q‖)
+      (‖vectorL q‖⁻¹ • ((innerSL ℝ (vectorL q)).comp vectorCLM)) q := by
+  have hn : ‖vectorL q‖≠0 := norm_ne_zero_iff.mpr hq
+  have h := (vectorCLM.hasFDerivAt (x:=q)).norm_sq.sqrt (by simpa using pow_ne_zero 2 hn)
+  simp only [vectorCLM_apply,Real.sqrt_sq (norm_nonneg _)] at h
+  convert! h using 1
+  ext v
+  simp only [smul_apply, smul_eq_mul,ContinuousLinearMap.comp_apply,vectorCLM_apply,
+    innerSL_apply_apply, nsmul_eq_mul]
+  field_simp
+  ring
+
+/-- The full differential, including radial and mixed terms. -/
+theorem hasFDerivAt_polarExp_of_ne_zero (q : ℍ) (hq : vectorL q≠0) :
+    HasFDerivAt polarExp
+      (radialLinear q.re (Real.cos ‖vectorL q‖) (Real.sin ‖vectorL q‖/‖vectorL q‖)
+        ((‖vectorL q‖*Real.cos ‖vectorL q‖-Real.sin ‖vectorL q‖)/‖vectorL q‖^3)
+        (vectorL q)) q := by
+  have hn : ‖vectorL q‖≠0 := norm_ne_zero_iff.mpr hq
+  have hr := realCLM.hasFDerivAt (x:=q)
+  have hv := vectorCLM.hasFDerivAt (x:=q)
+  have hd := hasFDerivAt_vectorNorm q hq
+  have hc := (Real.hasDerivAt_cos _).comp_hasFDerivAt q hd
+  have hs := ((Real.hasDerivAt_sin _).div (hasDerivAt_id _) hn).comp_hasFDerivAt q hd
+  have hz := (algebraMapCLM ℝ ℍ).hasFDerivAt.comp q (hr.mul hc)
+  have hi := imaginaryL.hasFDerivAt.comp q ((hr.mul hs).smul hv)
+  have h := hz.add hi
+  convert! h using 1
+  · funext x
+    exact polarExp_eq x
+  · apply ContinuousLinearMap.ext
+    intro v
+    rw [radialLinear_apply]
+    apply Quaternion.ext <;>
+      simp [realCLM, vectorCLM, imaginaryL, imaginary, ContinuousLinearMap.smulRight_apply,
+        ContinuousLinearMap.comp_apply, innerSL_apply_apply,QuaternionAlgebra.reₗ,-Quaternion.coe_div,-Quaternion.coe_inv] <;>
+      field_simp <;> ring
+
+
+/-- The radial derivative extends through the center of the logarithmic chart. -/
+def polarDerivative (q : ℍ) : ℍ →L[ℝ] ℍ :=
+  radialLinear q.re (Real.cos ‖vectorL q‖) (Real.sinc ‖vectorL q‖)
+    ((‖vectorL q‖*Real.cos ‖vectorL q‖-Real.sin ‖vectorL q‖)/‖vectorL q‖^3) (vectorL q)
+
+theorem hasFDerivAt_polarExp (q : ℍ) : HasFDerivAt polarExp (polarDerivative q) q := by
+  by_cases hq : vectorL q=0
+  · have hv : (imaginaryL.comp vectorCLM) q=0 := by simp [hq]
+    have he : HasFDerivAt NormedSpace.exp (1 : ℍ →L[ℝ] ℍ) ((imaginaryL.comp vectorCLM) q) := by
+      rw [hv]
+      exact hasFDerivAt_exp_zero
+    have hi := he.comp q (imaginaryL.comp vectorCLM).hasFDerivAt
+    have h := (realCLM.hasFDerivAt (x:=q)).smul hi
+    have hz : (⟨0,0,0,0⟩:ℍ)=(0:ℍ) := rfl
+    convert! h using 1
+    · apply ContinuousLinearMap.ext
+      intro v
+      simp only [polarDerivative,hq,norm_zero,Real.cos_zero,Real.sinc_zero,Real.sin_zero,
+        zero_mul,sub_zero,zero_pow (by decide : 3≠0),div_zero]
+      rw [radialLinear_apply]
+      apply Quaternion.ext <;>
+        simp [realCLM, vectorCLM, imaginaryL, imaginary, ContinuousLinearMap.comp_apply,
+          QuaternionAlgebra.reₗ, hq, hz]
+  · simpa only [polarDerivative,Real.sinc_of_ne_zero (norm_ne_zero_iff.mpr hq)] using
+      hasFDerivAt_polarExp_of_ne_zero q hq
+
+@[simp] theorem norm_polarExp (q : ℍ) : ‖polarExp q‖=|q.re| := by
+  simp [polarExp,norm_smul,Quaternion.norm_exp]
+
+theorem polarExp_injOn : Set.InjOn polarExp {q : ℍ | 0<q.re ∧ ‖vectorL q‖<Real.pi} := by
+  intro q hq r hr h
+  have ht : q.re=r.re := by
+    have hn := congrArg norm h
+    simpa only [norm_polarExp,abs_of_pos hq.1,abs_of_pos hr.1] using hn
+  have he : NormedSpace.exp (imaginary (vectorL q))=NormedSpace.exp (imaginary (vectorL r)) := by
+    unfold polarExp at h
+    rw [←ht] at h
+    exact (smul_right_injective ℍ hq.1.ne') h
+  have hc : expChart (vectorL q)=expChart (vectorL r) := by
+    apply Subtype.ext
+    exact congrArg matrix he
+  have ha : vectorL q=vectorL r := by
+    have hl := congrArg logChart hc
+    simpa only [logChart_expChart hq.2,logChart_expChart hr.2] using hl
+  apply realVectorEquiv.injective
+  simp [ht,ha]
+
+def quaternionBasis : Basis (Fin 4) ℝ ℍ := QuaternionAlgebra.basisOneIJK _ _ _
+
+
+@[simp] theorem quaternionBasis_repr (q : ℍ) (i : Fin 4) :
+    quaternionBasis.repr q i=![q.re,q.imI,q.imJ,q.imK] i := rfl
+
+@[simp] theorem quaternionBasis_apply (j : Fin 4) : quaternionBasis j =
+    ⟨if j=0 then 1 else 0,if j=1 then 1 else 0,if j=2 then 1 else 0,if j=3 then 1 else 0⟩ := by
+  change (QuaternionAlgebra.basisOneIJK (-1) 0 (-1)) j=_
+  rw [QuaternionAlgebra.basisOneIJK,Basis.coe_ofEquivFun]
+  fin_cases j <;> rfl
+
+def radialMatrix (t c s w : ℝ) (a : Vector) : Matrix (Fin 4) (Fin 4) ℝ :=
+  !![c, -t*s*a 2, -t*s*a 1, -t*s*a 0;
+    s*a 2,t*s+t*w*a 2*a 2,t*w*a 2*a 1,t*w*a 2*a 0;
+    s*a 1,t*w*a 1*a 2,t*s+t*w*a 1*a 1,t*w*a 1*a 0;
+    s*a 0,t*w*a 0*a 2,t*w*a 0*a 1,t*s+t*w*a 0*a 0]
+
+theorem radialLinear_toMatrix (t c s w : ℝ) (a : Vector) :
+    LinearMap.toMatrix quaternionBasis quaternionBasis (radialLinear t c s w a).toLinearMap =
+      radialMatrix t c s w a := by
+  ext i j
+  rw [LinearMap.toMatrix_apply]
+  change quaternionBasis.repr (radialLinear t c s w a (quaternionBasis j)) i=_
+  rw [quaternionBasis_apply,quaternionBasis_repr,radialLinear_apply]
+  fin_cases i <;> fin_cases j <;>
+    simp [radialMatrix, imaginary, vectorL, PiLp.inner_apply,Fin.sum_univ_three] <;> ring
+
+theorem det_radialMatrix (t c s w : ℝ) (a : Vector) :
+    (radialMatrix t c s w a).det =
+      t^3*s^2*(c*(s+w*‖a‖^2)+s^2*‖a‖^2) := by
+  have hs : ∀ (i : Fin 4) (j : Fin 3), i.succAbove j =
+      (!![1,2,3;0,2,3;0,1,3;0,1,2] : Matrix (Fin 4) (Fin 3) (Fin 4)) i j := by decide
+  rw [Matrix.det_succ_row_zero]
+  norm_num [Fin.sum_univ_four,Matrix.det_fin_three,Matrix.submatrix_apply,hs,
+    radialMatrix,EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_three]
+  ring
+
+theorem det_radialLinear (t c s w : ℝ) (a : Vector) :
+    (radialLinear t c s w a).det =
+      t^3*s^2*(c*(s+w*‖a‖^2)+s^2*‖a‖^2) := by
+  change (radialLinear t c s w a).toLinearMap.det = _
+  rw [←LinearMap.det_toMatrix quaternionBasis,radialLinear_toMatrix,det_radialMatrix]
+
+
+theorem det_polarDerivative (q : ℍ) :
+    (polarDerivative q).det = q.re^3*Real.sinc ‖vectorL q‖^2 := by
+  rw [polarDerivative,det_radialLinear]
+  by_cases hq : vectorL q=0
+  · simp [hq]
+  · have hr := norm_ne_zero_iff.mpr hq
+    rw [Real.sinc_of_ne_zero hr]
+    have he : Real.sin ‖vectorL q‖/‖vectorL q‖ +
+        ((‖vectorL q‖*Real.cos ‖vectorL q‖-Real.sin ‖vectorL q‖)/‖vectorL q‖^3)*‖vectorL q‖^2=
+        Real.cos ‖vectorL q‖ := by field_simp;ring
+    have hs : (Real.sin ‖vectorL q‖/‖vectorL q‖)^2*‖vectorL q‖^2=Real.sin ‖vectorL q‖^2 := by field_simp
+    rw [he,hs]
+    have ht : Real.cos ‖vectorL q‖*Real.cos ‖vectorL q‖+Real.sin ‖vectorL q‖^2=1 := by
+      nlinarith [Real.sin_sq_add_cos_sq ‖vectorL q‖]
+    rw [ht,mul_one]
+
+theorem det_fderiv_polarExp (q : ℍ) :
+    (fderiv ℝ polarExp q).det=q.re^3*Real.sinc ‖vectorL q‖^2 := by
+  rw [(hasFDerivAt_polarExp q).fderiv,det_polarDerivative]
+
+
+/-! ## Normalized Haar measure in the logarithmic chart -/
+
+def expSphere (a : Vector) : Metric.sphere (0:ℍ) 1 := sphereHomeomorph (expChart a)
+
+@[simp] theorem expSphere_val (a : Vector) :
+    (expSphere a).val=NormedSpace.exp (imaginary a) := by
+  apply matrix_injective
+  change matrix (quaternion (expChart a))=_
+  rw [matrix_quaternion]
+  rfl
+
+@[fun_prop] theorem continuous_expSphere : Continuous expSphere :=
+  sphereHomeomorph.continuous.comp continuous_expChart
+
+theorem expSphere_injOn : Set.InjOn expSphere (Metric.ball 0 Real.pi) := by
+  intro a ha b hb hab
+  have h := sphereHomeomorph.injective hab
+  have h' := congrArg logChart h
+  simpa only [logChart_expChart (by simpa using ha),
+    logChart_expChart (by simpa using hb)] using h'
+
+def logCylinder (s : Set Vector) : Set ℍ := realVectorEquiv ⁻¹' (Ioo (0:ℝ) 1 ×ˢ s)
+
+theorem polarExp_cylinder_image (s : Set Vector) :
+    polarExp '' logCylinder s = Ioo (0:ℝ) 1 • (Subtype.val '' (expSphere '' s)) := by
+  ext q
+  constructor
+  · rintro ⟨x,hx,rfl⟩
+    exact ⟨x.re,hx.1,NormedSpace.exp (imaginary (vectorL x)),
+      ⟨expSphere (vectorL x),⟨vectorL x,hx.2,rfl⟩,expSphere_val _⟩,rfl⟩
+  · rintro ⟨t,ht,y,⟨z,⟨a,ha,rfl⟩,rfl⟩,rfl⟩
+    refine ⟨realVectorEquiv.symm (t,a),?_,?_⟩
+    · change realVectorEquiv (realVectorEquiv.symm (t,a))∈Ioo (0:ℝ) 1 ×ˢ s
+      simpa using And.intro ht ha
+    · simp [polarExp]
+
+theorem lintegral_cube_unitInterval :
+    (∫⁻ t in Ioo (0:ℝ) 1, ENNReal.ofReal (t^3))=ENNReal.ofReal (1/4:ℝ) := by
+  rw [Measure.restrict_congr_set Ioo_ae_eq_Ioc,
+    ←ofReal_integral_eq_lintegral_ofReal (intervalIntegrable_pow 3).1,
+    ←intervalIntegral.integral_of_le (by norm_num : (0:ℝ)≤1)]
+  · norm_num [integral_pow]
+  · filter_upwards [ae_restrict_mem measurableSet_Ioc] with t ht
+    exact pow_nonneg ht.1.le _
+
+theorem volume_polarExp_cylinder {s : Set Vector} (hs : MeasurableSet s)
+    (hball : s⊆Metric.ball 0 Real.pi) :
+    volume (polarExp '' logCylinder s)=
+      ENNReal.ofReal (1/4:ℝ)*(∫⁻ a in s,ENNReal.ofReal (Real.sinc ‖a‖^2)) := by
+  have hc : MeasurableSet (logCylinder s) := realVectorEquiv.measurable (measurableSet_Ioo.prod hs)
+  have hsub : logCylinder s⊆{q : ℍ | 0<q.re ∧ ‖vectorL q‖<Real.pi} := by
+    intro q hq
+    exact ⟨hq.1.1,by simpa using hball hq.2⟩
+  rw [←lintegral_abs_det_fderiv_eq_addHaar_image volume hc
+    (fun q _ => (hasFDerivAt_polarExp q).hasFDerivWithinAt) (polarExp_injOn.mono hsub)]
+  simp_rw [det_polarDerivative]
+  have habs : (∫⁻ q in logCylinder s,ENNReal.ofReal |q.re^3*Real.sinc ‖vectorL q‖^2|)=
+      ∫⁻ q in logCylinder s,ENNReal.ofReal (q.re^3*Real.sinc ‖vectorL q‖^2) := by
+    apply setLIntegral_congr_fun hc
+    intro q hq
+    change q.re∈Ioo (0:ℝ) 1 ∧ vectorL q∈s at hq
+    simp only [abs_of_nonneg (mul_nonneg (pow_nonneg hq.1.1.le 3) (sq_nonneg (Real.sinc ‖vectorL q‖)))]
+  rw [habs]
+  change (∫⁻ q in realVectorEquiv ⁻¹' (Ioo (0:ℝ) 1 ×ˢ s),
+    (fun x : ℝ×Vector => ENNReal.ofReal (x.1^3*Real.sinc ‖x.2‖^2)) (realVectorEquiv q))=_
+  have hm := measurePreserving_realVector.setLIntegral_comp_preimage_emb
+    realVectorEquiv.measurableEmbedding
+    (fun x : ℝ×Vector => ENNReal.ofReal (x.1^3*Real.sinc ‖x.2‖^2)) (Ioo (0:ℝ) 1 ×ˢ s)
+  rw [hm]
+  change (∫⁻ b in Ioo (0:ℝ) 1 ×ˢ s, ENNReal.ofReal (b.1^3*Real.sinc ‖b.2‖^2)
+    ∂((volume : Measure ℝ).prod (volume : Measure Vector)))=_
+  rw [setLIntegral_prod _ (by fun_prop)]
+  calc
+    _ = ∫⁻ t in Ioo (0:ℝ) 1, ENNReal.ofReal (t^3)*
+        (∫⁻ a in s, ENNReal.ofReal (Real.sinc ‖a‖^2)) := by
+      apply setLIntegral_congr_fun measurableSet_Ioo
+      intro t ht
+      simp_rw [ENNReal.ofReal_mul (pow_nonneg ht.1.le 3)]
+      rw [lintegral_const_mul _ (by fun_prop)]
+    _ = _ := by rw [lintegral_mul_const _ (by fun_prop),lintegral_cube_unitInterval]
+
+theorem sphere_expSphere_image {s : Set Vector} (hs : MeasurableSet s)
+    (hball : s⊆Metric.ball 0 Real.pi) :
+    (volume : Measure ℍ).toSphere (expSphere '' s)=
+      ∫⁻ a in s,ENNReal.ofReal (Real.sinc ‖a‖^2) := by
+  rw [Measure.toSphere_apply' _
+    (hs.image_of_continuousOn_injOn continuous_expSphere.continuousOn (expSphere_injOn.mono hball)),
+    ←polarExp_cylinder_image,volume_polarExp_cylinder hs hball,Quaternion.finrank_eq_four]
+  rw [←mul_assoc]
+  have hn : (4:ℝ≥0∞)*ENNReal.ofReal (1/4:ℝ)=1 := by
+    rw [ENNReal.ofReal_div_of_pos (by norm_num)]
+    norm_num
+    exact ENNReal.mul_inv_cancel (by norm_num) (by finiteness)
+  change (4:ℝ≥0∞)*ENNReal.ofReal (1/4:ℝ)*_=_
+  rw [hn,one_mul]
+
+instance sphere_nullSingleton : NullSingletonClass (volume : Measure ℍ).toSphere where
+  measure_singleton q := by
+    have hq : (q : ℍ)≠0 := by
+      have h := q.property
+      rw [mem_sphere_zero_iff_norm] at h
+      intro hz
+      simp [hz] at h
+    have hp : (ℝ ∙ (q : ℍ))≠⊤ := by
+      intro h
+      have hh := finrank_span_singleton (K:=ℝ) hq
+      rw [h,finrank_top,Quaternion.finrank_eq_four] at hh
+      norm_num at hh
+    have hs : Ioo (0:ℝ) 1 • (Subtype.val '' ({q} : Set (Metric.sphere (0:ℍ) 1))) ⊆
+        (ℝ ∙ (q : ℍ)) := by
+      rintro x ⟨r,hr,y,⟨z,hz,rfl⟩,rfl⟩
+      simp only [mem_singleton_iff] at hz
+      subst z
+      exact Submodule.smul_mem _ r (Submodule.mem_span_singleton_self _)
+    rw [Measure.toSphere_apply' _ (measurableSet_singleton q),
+      measure_mono_null hs (MeasureTheory.Measure.addHaar_submodule volume _ hp),mul_zero]
+
+instance haar_nullSingleton : NullSingletonClass su2Haar where
+  measure_singleton U := by
+    have hp : sphereHomeomorph.symm ⁻¹' ({U} : Set SU2)={sphereHomeomorph U} := by
+      ext q
+      exact sphereHomeomorph.symm_apply_eq
+    have h0 : spherePush {U}=0 := by
+      rw [spherePush,Measure.map_apply sphereHomeomorph.symm.measurable (measurableSet_singleton U),hp]
+      exact measure_singleton _
+    rw [spherePush_eq_haar,Measure.smul_apply,smul_eq_mul] at h0
+    exact (mul_eq_zero.mp h0).resolve_left (by positivity)
+
+theorem scalar_compl_chart_singleton :
+    {U : SU2 | ¬ -1<SU2WilsonBlockIntegration.Thermal.scalar U}=
+      {expChart (WithLp.toLp 2 ![Real.pi,0,0])} := by
+  let a : Vector := WithLp.toLp 2 ![Real.pi,0,0]
+  have ha : ‖a‖=Real.pi := by
+    apply (sq_eq_sq₀ (norm_nonneg _) Real.pi_pos.le).mp
+    simp [a,EuclideanSpace.real_norm_sq_eq,Fin.sum_univ_three]
+  have hs : SU2WilsonBlockIntegration.Thermal.scalar (expChart a)= -1 := by
+    rw [scalar_expChart,ha,Real.cos_pi]
+  ext U
+  simp only [mem_ofPred_eq,mem_singleton_iff]
+  constructor
+  · intro hU
+    have he : SU2WilsonBlockIntegration.Thermal.scalar U= -1 :=
+      le_antisymm (le_of_not_gt hU) (SU2WilsonBlockIntegration.Thermal.scalar_bounds U).1
+    change U=expChart a
+    apply scalar_vector_injective
+    · exact he.trans hs.symm
+    · have h0 : vector U=0 := by
+        have h := norm_vector_sq U
+        rw [he] at h
+        have : ‖vector U‖=0 := by nlinarith [norm_nonneg (vector U)]
+        exact norm_eq_zero.mp this
+      rw [h0,vector_expChart,ha]
+      rw [Real.sinc_of_ne_zero Real.pi_ne_zero,Real.sin_pi,zero_div,zero_smul]
+  · intro h
+    subst U
+    rw [hs]
+    simp
+
+theorem ae_mem_log_chart : ∀ᵐ U ∂su2Haar,-1<SU2WilsonBlockIntegration.Thermal.scalar U := by
+  rw [ae_iff,scalar_compl_chart_singleton]
+  exact measure_singleton _
+
+
+/-- The normalized Haar density in the Pauli-normalized logarithmic coordinates. -/
+def haarJacobian (a : Vector) : ℝ := Real.sinc ‖a‖^2/(2*Real.pi^2)
+
+/-- Logarithmic Haar measure is supported on the open ball of radius pi. -/
+def logHaar : Measure Vector := (volume.restrict (Metric.ball 0 Real.pi)).withDensity
+  (fun a => ENNReal.ofReal (haarJacobian a))
+
+theorem haar_expChart_image {s : Set Vector} (hs : MeasurableSet s)
+    (hball : s⊆Metric.ball 0 Real.pi) :
+    su2Haar (expChart '' s)=∫⁻ a in s,ENNReal.ofReal (haarJacobian a) := by
+  have hm : MeasurableSet (expChart '' s) := hs.image_of_continuousOn_injOn
+    continuous_expChart.continuousOn (by
+      intro a ha b hb h
+      have he := congrArg logChart h
+      simpa only [logChart_expChart (by simpa using hball ha),
+        logChart_expChart (by simpa using hball hb)] using he)
+  have hp : sphereHomeomorph.symm ⁻¹' (expChart '' s)=expSphere '' s := by
+    ext q
+    constructor
+    · rintro ⟨a,ha,he⟩
+      refine ⟨a,ha,?_⟩
+      exact (congrArg sphereHomeomorph he).trans (sphereHomeomorph.apply_symm_apply q)
+    · rintro ⟨a,ha,rfl⟩
+      exact ⟨a,ha,(sphereHomeomorph.symm_apply_apply (expChart a)).symm⟩
+  have he := congrArg (fun μ : Measure SU2 => μ (expChart '' s)) spherePush_eq_haar
+  rw [spherePush,Measure.map_apply sphereHomeomorph.symm.measurable hm,hp,
+    sphere_expSphere_image hs hball,Measure.smul_apply,smul_eq_mul] at he
+  simp_rw [haarJacobian,ENNReal.ofReal_div_of_pos (by positivity : 0<2*Real.pi^2),div_eq_mul_inv]
+  rw [lintegral_mul_const _ (by fun_prop),he,mul_comm,ENNReal.inv_mul_cancel_left
+    (by positivity) ENNReal.ofReal_ne_top]
+
+/-- Exact change of variables, including the normalization and excluded antipode. -/
+theorem map_expChart_logHaar : logHaar.map expChart=su2Haar := by
+  apply Measure.ext
+  intro t ht
+  let s := expChart ⁻¹' t ∩ Metric.ball (0:Vector) Real.pi
+  have hs : MeasurableSet s := (continuous_expChart.measurable ht).inter measurableSet_ball
+  have hb : s⊆Metric.ball 0 Real.pi := Set.inter_subset_right
+  have hμ : su2Haar (expChart '' s)=su2Haar t := by
+    apply measure_congr
+    filter_upwards [ae_mem_log_chart] with U hU
+    apply propext
+    constructor
+    · rintro ⟨a,ha,rfl⟩
+      exact ha.1
+    · intro hUt
+      refine ⟨logChart U,⟨?_,?_⟩,expChart_logChart U hU⟩
+      · change expChart (logChart U)∈t
+        rw [expChart_logChart U hU]
+        exact hUt
+      · simpa only [Metric.mem_ball,dist_zero_right,norm_logChart U hU] using
+          Real.arccos_lt_pi.mpr hU
+  rw [Measure.map_apply continuous_expChart.measurable ht,logHaar,
+    withDensity_apply _ (continuous_expChart.measurable ht),
+    Measure.restrict_restrict (continuous_expChart.measurable ht)]
+  exact (haar_expChart_image hs hb).symm.trans hμ
+
+instance logHaar_probability : IsProbabilityMeasure logHaar where
+  measure_univ := by
+    have h := congrArg (fun μ : Measure SU2 => μ Set.univ) map_expChart_logHaar
+    simpa only [Measure.map_apply continuous_expChart.measurable MeasurableSet.univ,
+      Set.preimage_univ,measure_univ] using h
+
+@[simp] theorem haarJacobian_nonneg (a : Vector) : 0≤haarJacobian a := by
+  unfold haarJacobian
+  positivity
+
+theorem haarJacobian_pos {a : Vector} (ha : ‖a‖<Real.pi) : 0<haarJacobian a := by
+  unfold haarJacobian
+  exact div_pos (sq_pos_of_pos (sinc_pos (norm_nonneg a) ha)) (by positivity)
+
+@[fun_prop] theorem continuous_haarJacobian : Continuous haarJacobian := by
+  unfold haarJacobian
+  fun_prop
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
