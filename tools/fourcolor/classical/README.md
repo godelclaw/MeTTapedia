@@ -3199,3 +3199,42 @@ Uniform selection from arbitrary induction colourings, a varying internal
 parameter and independent occurrence/guard supply remain open. No coverage
 entry or original certificate dependency is removed; the counts remain 633
 and 629.
+
+
+## Common obstruction at the final strip triangle
+
+`JointTriangleBlocking` proves a law for an arbitrary palette and any joint
+relation supplied by an earlier piece. If no available colour can close the
+triangle, every available colour occurs in every retained pair. A nonempty
+relation then has either one available colour common to all its pairs, or
+two available colours and one rigid unordered pair. Enlarging the joint
+relation can only remove common blockers.
+
+`StripTriangleBlocking.prefix_iff` identifies those pairs with actual joint
+colouring witnesses for the seven-vertex D0099 piece. Its final closing is
+exactly the generic triangle operation. `source_selected` reconstructs all
+eight core vertices from an unblocked available colour; `reconstruct` glues
+the result to the whole current exterior, preserving it pointwise. In a
+counterexample, `counterexample_blockers` derives the common obstruction.
+
+Two proper boundary words exhibit the singleton and rigid-pair cases, each
+with a genuine seven-vertex witness and no full source extension. Both
+previous neighbour-release spheres consume the new selection and ambient
+reconstruction contracts. These are reused contextual consumers of a fixed
+patch, not a new varying family or a uniform selector.
+
+The [receipt](../near-linear/triangle-blocking-measurements.json) records
+28 audited roots, 12,084 dependency declarations, 24,448 bytes of new proof
+source and zero strategy-table bytes. Local frontend checks take 1.9--5.4
+seconds with dependencies built. Only the three standard axioms occur;
+complete Four Colour endpoints and bulk repair tables are excluded.
+`audit_triangle_blocking.py` checks the pinned source independently by
+colouring search: among 7,381 normalized proper boundaries, 1,587 extend,
+4,626 have an empty earlier relation, 924 have a common closing colour and
+244 have a rigid closing pair. This census is a program check, not a repair
+policy or geometric supply theorem.
+
+The next geometric obligation is to make a compatible closing choice from
+induction, including failures earlier in the strip. Uniform selection,
+a meaningful internal family parameter and independent occurrence supply
+remain open. Coverage and original certificate counts remain 633 and 629.

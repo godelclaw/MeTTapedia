@@ -1,0 +1,137 @@
+{
+  "classification": "KERNEL_CHECKED_SHARED_OBSTRUCTION_LAW_AND_AMBIENT_RECONSTRUCTION",
+  "scope": "Arbitrary-palette joint triangle law; exact D0099 seven-vertex witness relation; conditional ambient reconstruction with whole exterior preserved. Uniform repair selection and independent geometric supply remain open.",
+  "theorems": [
+    "SimpleGraph.BinaryConstraints.JointTriangle.failure_cases",
+    "FourColor.StripTriangleBlocking.prefix_iff",
+    "FourColor.StripTriangleBlocking.reconstruct",
+    "FourColor.StripTriangleBlocking.counterexample_blockers"
+  ],
+  "audit": {
+    "roots": 28,
+    "dependency_declarations": 12084,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints_in_closure": false,
+    "bulk_repair_tables_in_closure": false
+  },
+  "modules": [
+    {
+      "module": "Mettapedia.GraphTheory.Kempe.JointTriangleBlocking",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/Kempe/JointTriangleBlocking.lean",
+      "source_bytes": 4937,
+      "source_sha256": "06929227ff5a64d28c00f5952ec3db83ebe43376b6bdf173fa7826a54bf4c9da",
+      "olean_bytes": 107304,
+      "olean_sha256": "da59212623cb800c7a06a8a55f32d6f122403e9138ca344d74e6047a651d2187",
+      "frontend_wall_seconds_with_prebuilt_dependencies": 1.9
+    },
+    {
+      "module": "MettapediaFourColor.StripTriangleBlocking",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripTriangleBlocking.lean",
+      "source_bytes": 9557,
+      "source_sha256": "dd581af8305940cb4dc00c2a1e270cf3807d92c1d58642b018049a338db1db47",
+      "olean_bytes": 401584,
+      "olean_sha256": "033b4d30d525824597c29e0ad7b2382c1157d7a8d0fac7a100b04e6151aae3f7",
+      "frontend_wall_seconds_with_prebuilt_dependencies": 4.9
+    },
+    {
+      "module": "MettapediaFourColor.StripTriangleBlockingExample",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripTriangleBlockingExample.lean",
+      "source_bytes": 5250,
+      "source_sha256": "60060c7aa66ce158a715c8bb7079adf960a16c26955719e06efc1236f7b0cdc5",
+      "olean_bytes": 142320,
+      "olean_sha256": "2a09d1152691519a3713b4e495e1068bcb457a5c4b7527f86b983c90f37febb5",
+      "frontend_wall_seconds_with_prebuilt_dependencies": 3.3
+    },
+    {
+      "module": "MettapediaFourColor.StripTriangleBlockingAudit",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/StripTriangleBlockingAudit.lean",
+      "source_bytes": 4704,
+      "source_sha256": "9201831d2b85c2b32775b3e16913c330eb5b3a883e111484fa4de2ef749739e5",
+      "olean_bytes": 3128,
+      "olean_sha256": "bc4ca60f585f47159845f181f94d6ec1856c26326825d53eab682b56cfb11c7a",
+      "frontend_wall_seconds_with_prebuilt_dependencies": 5.4
+    }
+  ],
+  "new_lean_source_bytes": 24448,
+  "new_strategy_table_bytes": 0,
+  "new_boundary_examples": 2,
+  "actual_planar_consumers_reused": 2,
+  "independent_source_replay": {
+    "classification": "INDEPENDENT_PROGRAM_CHECK",
+    "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+    "normalized_proper_boundaries": 7381,
+    "counts": {
+      "extends": 1587,
+      "empty_retained_relation": 4626,
+      "common_colour": 924,
+      "rigid_pair": 244
+    },
+    "examples": {
+      "common_colour": {
+        "boundary": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          2,
+          0,
+          1,
+          3
+        ],
+        "retained_pairs": [
+          [
+            2,
+            0
+          ]
+        ],
+        "available": [
+          2
+        ]
+      },
+      "rigid_pair": {
+        "boundary": [
+          0,
+          1,
+          0,
+          1,
+          2,
+          0,
+          1,
+          0,
+          3,
+          0,
+          1
+        ],
+        "retained_pairs": [
+          [
+            2,
+            3
+          ]
+        ],
+        "available": [
+          2,
+          3
+        ]
+      }
+    },
+    "scope": "Source boundary census only; no exterior repair policy or geometric supply."
+  },
+  "accounting": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "whole_proof_kernel_saving_claimed": false,
+    "new_internal_family_claimed": false
+  },
+  "remaining": [
+    "A structural selector that succeeds from smaller-map induction, including the branch where the retained relation is empty.",
+    "A meaningful varying internal construction parameter.",
+    "Independent geometric occurrence and guard supply, consumed in a named coverage branch."
+  ]
+}

@@ -147,6 +147,17 @@ complete Four Colour endpoints and bulk repair tables. Uniform selection
 from arbitrary induction colourings, a varying internal construction
 parameter and independently justified geometric supply remain open.
 
+The [joint triangle law](../../../lean/fourcolor-classical/MettapediaFourColor/StripTriangleBlocking.lean)
+now isolates the final selection obstruction. A failed closing with a
+nonempty seven-vertex witness relation has one available colour common to
+every pair, or two available colours forcing one unordered pair. An unblocked
+choice reconstructs the whole source and ambient graph while fixing the
+current exterior. Both neighbour-release spheres consume this contract.
+The [28-root receipt](../../../tools/fourcolor/near-linear/triangle-blocking-measurements.json)
+records a short shared proof with no strategy table. Earlier empty relations
+remain a separate branch; this classification does not supply a successful
+repair or geometric coverage.
+
 The records below retain their specific theorem scopes and historical
 milestones. The current overview above separates the integrated endpoint,
 local family results, conditional coverage and finite experiments.

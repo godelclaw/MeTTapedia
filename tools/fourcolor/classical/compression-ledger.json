@@ -7142,5 +7142,20 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "scope": "Explicit colour lists, actual component memberships and five-neighbour observations. This is contextual reuse of a fixed patch; uniform selection, a varying internal family and independent occurrence/guard supply remain open."
+  },
+  "joint_triangle_selection_obstruction": {
+    "record": "../near-linear/triangle-blocking-measurements.json",
+    "status": "Kernel checked: uniform joint triangle failure classification, exact seven-vertex source semantics and whole-map reconstruction from an unblocked choice.",
+    "uniform_scheme": "Every available colour blocks every compatible retained pair; two distinct blockers force one unordered edge of colours.",
+    "audit_roots": 28,
+    "dependency_declarations": 12084,
+    "new_lean_source_bytes": 24448,
+    "new_strategy_table_bytes": 0,
+    "actual_planar_consumers_reused": 2,
+    "independent_replay": "audit_triangle_blocking.py; passed",
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "scope": "Necessary obstruction for failed final closure, and conditional reconstruction. Empty earlier relations, uniform successful selection, an internal varying family and independent supply remain open."
   }
 }
