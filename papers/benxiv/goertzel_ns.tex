@@ -49,7 +49,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 7, 2026}
+\date{October 8, 2026}
 
 \begin{document}
 \maketitle
@@ -76,12 +76,15 @@ comparisons identify positive correction work in actual histories; a
 continuous-prefix enclosure also establishes a later positive higher-tail
 return after initial depletion in a finite-amplitude unforced flow.
 Permanent depletion fails, while finite complete-history payment remains
-possible. A complete original-data payment also covers the moving parent's
-pressure coupling, including its internally generated feedback. Its
-quadratic stochastic observer is identified on the actual common-noise
-flow. The higher fluid's own pressure history, the signed nonlinear
-remainder, combined prices through changing scales, and general geometry
-remain uncontrolled.
+possible. Original kinetic dissipation also pays the moving parent's
+complete pressure coupling and its entire source in the higher fluid's
+material equation. A physical Bellman supersolution pays the source's
+fourth-moment work, isolating signed higher self-pressure against diffusion.
+Actual local flows have positive self-pressure concentration during
+vorticity depletion; a permanent favorable sign and zero allowance fail.
+A finite complete-history allowance, combined prices through changing
+scales, and general geometry remain uncontrolled. The common-noise
+stochastic observer retains the same actual sources and pressure.
 
 The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
 shear model. The repair uses conditional stochastic-Lagrangian covector
@@ -1352,6 +1355,146 @@ self history and a controlled price through changing scales are still
 required. The PDE estimates and stochastic identification here are
 analytic with exact checks, not new Lean-certified theorems.
 
+\subsection{Bellman pays the parent; geometry must pay its own renewal}
+\label{sec:current-material-pressure}
+
+The parent payment can be strengthened to cover the \emph{entire} source
+acting on the higher fluid. Keep $a=\mathbb P_{\le2}u$,
+$\rho=\mathbb P_{>2}u$ and the actual low source
+$F_a=\mathbb P_{\le2}N(u)$, $N(u)=-\Pi[(u\cdot\nabla)u]$.
+The material equation and its complete source are
+\[
+ \begin{aligned}
+ \partial_t\rho+(u\cdot\nabla)\rho
+   &=\nu\Delta\rho-b[\rho]-h_a,\\
+ h_a&=F_a+(u\cdot\nabla)a+b[u]-b[\rho]\\
+    &=F_a+\Pi[(u\cdot\nabla)a]-Q[(\rho\cdot\nabla)a].
+ \end{aligned}
+\]
+The last two groups are orthogonal solenoidal and gradient fields.
+The complete six-shape geometry gives $\|F_a\|_2^2\le(13/2)E^2$:
+the source duality is
+$\langle N(u),\phi\rangle=\int u^\top\operatorname{sym}(\nabla\phi)u$,
+and the genuine strain bounds retain both velocity legs.
+Together with $\|\nabla a\|_{\mathrm{op},\infty}^2\le10E_a$ this yields
+\[
+ \|h_a\|_2^2
+ \le\bigl[\sqrt{13/2}\,E+\sqrt{10EE_a}\bigr]^2
+       +10E_a(E-E_a)\le33E^2.
+\]
+Consequently original kinetic dissipation pays this entire nonlinear source:
+\begin{equation}\label{eq:current-material-parent-payment}
+ R_M=\frac{33E^2}{4\nu}\ge0,\qquad
+ R_M'+\|h_a\|_2^2\le0,\qquad
+ \int_0^T\|h_a\|_2^2\le\frac{33E_0^2}{4\nu}.
+\end{equation}
+The parent need not decay independently or keep its original geometry.
+The estimate holds before every available prefix at every finite amplitude;
+all low feedback remains. It pays internally generated motion rather than
+replacing that motion with an independently chosen force.
+
+\paragraph{The remaining signed pressure cost.}
+Set $F=\|\rho\|_4^4$, $D_f=\|\nabla|\rho|^2\|_2^2$ and
+$P_\rho=-\int|\rho|^2\rho\cdot b[\rho]$.
+The actual fourth-moment balance retains signed pressure and parent work:
+\[
+ F'+4\nu\int|\rho|^2|\nabla\rho|^2+2\nu D_f
+   =4P_\rho-4\int|\rho|^2\rho\cdot h_a.
+\]
+Transport by the actual incompressible $u$ cancels. Sobolev,
+interpolation and Young pay the parent term using
+$A=\|h_a\|_2$, retaining two shares of $\nu D_f$.
+With $W=(1+F)^{2/5}$, define
+\[
+ \begin{aligned}
+ a_\rho&=(1+F)^{-3/5}
+       \left(\frac85P_\rho-\frac{4\nu}{5}D_f\right),\\
+ W'&\le a_\rho+\alpha A^{8/5}+\beta E_0^{3/4}A,\qquad
+ \alpha=\frac85S^{6/5}\nu^{-3/5},\quad\beta=\frac85.
+ \end{aligned}
+\]
+Here $S$ is a fixed periodic Sobolev constant; the positive regularization
+handles an initially empty higher fluid. The open geometric contract is
+\begin{equation}\label{eq:current-signed-pressure-payment}
+ \int_0^t a_\rho(s)\,ds\le K_G(u_0,\nu,H)<\infty
+ \quad\text{before every same-datum prefix},\quad 0\le t\le T\le H.
+\end{equation}
+This preserves signed concentration against diffusion. It is a sufficient
+alternative to the absolute pressure and signed-stretching contracts above,
+not a claimed estimate of either cost.
+
+\paragraph{An explicit physical Bellman supersolution.}
+Retain the original remaining horizon $\tau=H-t$ and $r=R_M(t)$.
+The nonnegative comparison
+\begin{equation}\label{eq:current-material-bellman}
+ V=\alpha\tau^{1/5}r^{4/5}
+       +\beta E_0^{3/4}\sqrt{\tau r},\qquad
+ V'+\alpha A^{8/5}+\beta E_0^{3/4}A\le0,
+ \qquad (W+V)'\le a_\rho
+\end{equation}
+follows from $r'\le-A^2$ and weighted arithmetic--geometric means.
+The lab gives the exact nonnegative gaps and the endpoint argument.
+This is Bellman control of \emph{actual} source costs, not reconstruction
+from an unrestricted stochastic optimizer. At a compatible seam the
+intermediate stocks cancel; neither the reserve nor $H$ is restarted.
+If a nonnegative geometric reserve obeys $R_G'+a_\rho\le0$, then
+$W+V+R_G$ is nonincreasing. Constructing $R_G$, or proving
+\eqref{eq:current-signed-pressure-payment}, remains the physical gap.
+
+For the original three-mode datum $\rho(0)=0$ and
+$\|a\|_4^4\le12E_0^2$. If the open contract holds, set
+\[
+ \begin{aligned}
+ B&=1+V(0)+\max\{0,K_G\},\qquad
+ F_*=8\bigl[12E_0^2+B^{5/2}-1\bigr],\\
+ \|u(t)\|_4^4&\le F_*,\qquad
+ Z(t)\le Z(0)\exp\bigl[32S^6\nu^{-7}F_*^2H\bigr].
+ \end{aligned}
+\]
+Thus this signed geometry contract has the same established order-one
+continuation consumer. All constants precede every same-datum prefix.
+
+\paragraph{A pressure sign cannot replace the history payment.}
+For actual local positive-viscosity flow from
+$u_0=\lambda(\cos y+\cos z,0,\cos x)$, complete NS time derivatives give
+\[
+ \begin{aligned}
+ P_\rho(t)&=\lambda^{16}\frac{5958179}{1620314357760}t^{11}
+                      +O(t^{12})>0,\\
+ D_f(t)&=\lambda^{12}\frac{343}{36864}t^8+O(t^9),\qquad
+ g(\rho(t))=-\lambda^{10}\frac{t^7}{3072}+O(t^8)<0.
+ \end{aligned}
+\]
+Self-pressure increases the fourth moment while vorticity stretching
+depletes; its unweighted kinetic work is still zero. This is redistribution,
+not energy injection. A common local Sobolev interval for viscosity
+$\mu\in[0,1]$ and the actual scaling
+$u_\lambda(t)=\lambda v^{\nu/\lambda}(\lambda t)$ give
+\[
+ \int_0^{s_*/\lambda}a_\rho
+   \ge c_+\lambda^{8/5}-\nu C_-\lambda^{3/5}>0
+\]
+for sufficiently large finite $\lambda$. The lab derives the uniform
+remainders and positive original constants. A permanent $P_\rho\le0$ law
+and the choice $K_G=0$ fail on actual unforced viscous flows. A finite
+full-datum allowance remains possible; no singularity is constructed.
+
+The complete pressure evolution retains a nonlocal material commutator,
+higher self-production, mixed diffusion and $h_a$. Its exact equation is
+recorded in MSP10. Forward stochastic sampling retains $2\nu\Delta\rho$
+in its drift; its noise second variation and that drift recover the exact
+quartic viscous payment above. It cannot be substituted for a backward
+formula. Common-noise volume preservation observes the same costs but does
+not prove depletion. The source norm does not permit replacing the remaining
+unforced evolution with arbitrary forcing.
+For general fixed interfaces the material-source prices are $L_NE_0^2/\nu$
+on the mean-zero torus and $4L_KHE_0^2$ on $\mathbb R^3$.
+They grow with resolution. A finite complete signed self-history and
+controlled changing-interface prices remain open.
+These physical estimates, Bellman comparison and local PDE counterexamples
+are analytic with exact checks, not new Lean theorems or an identification
+with the original identity frame energy.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -1427,58 +1570,35 @@ The calculations give positive mechanisms and precise restrictions:
 \end{itemize}
 
 The next physical estimate is a finite original payment for the complete
-higher history. The moving-parent pressure coupling is now paid by
-\eqref{eq:current-parent-pressure-payment}; the higher self-pressure
-contract \eqref{eq:current-self-pressure-payment} has an explicit
-continuation consumer but remains open. The signed alternative is
-the complete higher contract
-\eqref{eq:current-band-higher-payment}, after the entire actual first
-generated band's joint interaction has been paid. Its complete leading
-coefficient is depleting for all time, while the next full correction has
-amplifying parent channels and a finite original price. The actual higher
-tail also renews positive work later on a finite-amplitude unforced history.
-The complete remainder in \eqref{eq:current-higher-fourteen-payment}
-remains unpaid. The aligned-response alternative
-\eqref{eq:current-residual-payment} retains an actual later sign reversal,
-with a paid leading renewal and open higher contract
-\eqref{eq:current-residual-higher-payment}.
-The complete defects in \eqref{eq:current-defect} and
-\eqref{eq:current-created-defect} retain alternative consumers.
-It must retain directional parent information, pressure and joint memory,
-derive their evolution along actual solutions, and compare their signed cost
-with the full diffusion. A successful estimate must survive concentration,
-changing geometry and repeated parent renewal outside a controlled
-neighborhood of a known regular flow. Extending the benchmark payment to
-arbitrary data and both domains is unproved.
-The original unit-band parents now have a complete finite-variation
-payment at every amplitude. The next estimate must control the finer
-parents they create, retaining their coupled pressure, phases and cost.
-Successful enclosures of individual data do not establish that uniform law.
-The original-parent inputs and their motion now have analytic payments
-at all amplitudes. Positive generated self-stretching and the fixed-fraction
-obstruction require a finite allowance; they do not rule out that allowance.
-The aligned first-source interaction also has a complete original-data
-payment. Its first residual return depletes, but later residual histories
-can amplify and have positive accumulated work. Their complete leading
-coefficient has a finite price; the higher nonlinear histories are unpaid.
-This is a geometric correction with a continuation consumer,
-not the arbitrary-data estimate.
-The stronger actual-band interaction payment retains all three compatible
-shapes and their nonzero joint source. It applies throughout every available
-prefix at every finite amplitude, and to initial high tails with the same
-symmetries. Closing the full higher history, rather than assuming that its
-leading sign persists, remains the next physical obligation.
+higher history. The paid material source
+\eqref{eq:current-material-parent-payment} and its explicit Bellman
+comparison \eqref{eq:current-material-bellman} isolate the signed pressure
+contract \eqref{eq:current-signed-pressure-payment}. An actual burst rules
+out zero allowance. A nonnegative reserve must follow the pressure geometry
+through the full nonlocal commutator, self-production and diffusion,
+retaining every inherited parent and the original clock.
 
-Permanent depletion of the actual higher tail is ruled out by
-\eqref{eq:current-higher-positive-return}. The finite history payment is
-not refuted. A useful next bound must control the complete defect along
-actual evolving solutions, retaining inherited pressure and all generated
-parents, and explain how its original price survives refinement of the
-frequency interface.
-The pressure payment makes this separation concrete: incompressibility and
-original kinetic dissipation pay the complete parent coupling; evolving
-geometry must still control the self history it generates. A favorable
-initial sign alone does not control that bill.
+Two established alternative consumers remain available: the absolute
+self-pressure contract \eqref{eq:current-self-pressure-payment} and the
+signed nonlinear remainder \eqref{eq:current-higher-fourteen-payment}.
+The latter retains the already paid leading correction without truncating
+the actual higher flow. The aligned-response contracts
+\eqref{eq:current-residual-payment} and
+\eqref{eq:current-residual-higher-payment} retain the same complete-history
+obligation under a different decomposition. These are sufficient
+alternatives, not proved comparisons between their unpaid costs.
+
+Permanent higher-tail depletion fails by
+\eqref{eq:current-higher-positive-return}. Signed own-pressure concentration
+can also be positive while vorticity stretching depletes. Neither result
+refutes a finite full-datum history allowance or constructs blowup.
+A successful bound must survive concentration, changing geometry and
+repeated renewal outside a controlled neighborhood of a known regular flow.
+Fixed-interface prices are finite but grow with resolution; an infinite
+interface limit or a changing cutoff needs a separate payment.
+Closing the family history, extending its geometric mechanism to arbitrary
+data, and transferring all necessary estimates in both domains remain
+unproved. Individual enclosed histories do not establish that uniform law.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -1534,6 +1654,10 @@ Complete moving-parent pressure
  & Analytic all-prefix payment, exact stochastic observer and fixed-interface
    versions in both domains; exact complete jets
  & Higher self-pressure payment or signed alternative; changing scales \\
+Complete material parent and Bellman comparison
+ & Analytic all-prefix source payment and explicit physical supersolution;
+   actual positive-pressure/zero-allowance obstruction; exact checks
+ & Signed self-pressure history, nonlocal geometric evolution and scales \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -1564,7 +1688,9 @@ The current source entry points are:
        global remainder and leading price RLR1--RLR13, and the complete
        generated-band joint payment and higher consumer AGB1--AGB12,
        and complete higher renewal and correction payment HTR1--HTR10,
-       and complete moving-parent pressure and continuation APP1--APP12.
+       and complete moving-parent pressure and continuation APP1--APP12,
+       and material-source payment, physical Bellman and signed geometry
+       MSP1--MSP10.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -1610,6 +1736,12 @@ The current source entry points are:
        energy-square and horizon payments, and continuation constants.
        The full PDE and stochastic transfers remain analytic; the higher
        self-pressure history remains open.
+ \item \path{material_parent_pressure.py} and its result archive:
+       complete material source, orthogonal dual geometry, pressure evolution
+       and commutator, physical Bellman constants and continuation consumer;
+       actual complete pressure-sign and amplitude-scaling checks.
+       All-prefix estimates and local PDE transfers remain analytic; the
+       signed higher geometric history remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

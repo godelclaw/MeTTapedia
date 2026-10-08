@@ -1,0 +1,206 @@
+{
+  "actual_material_time_jets": [
+    {
+      "amplitudes": [
+        1,
+        1,
+        1
+      ],
+      "material_derivatives_checked": 3,
+      "material_source_derivative_costs": [
+        "0",
+        "7/48",
+        "3083/576"
+      ],
+      "nu": "1",
+      "scope": "Complete actual NS jets, not a closed finite-mode trajectory"
+    },
+    {
+      "amplitudes": [
+        2,
+        1,
+        1
+      ],
+      "material_derivatives_checked": 3,
+      "material_source_derivative_costs": [
+        "0",
+        "4/3",
+        "10097/1764"
+      ],
+      "nu": "2/7",
+      "scope": "Complete actual NS jets, not a closed finite-mode trajectory"
+    }
+  ],
+  "actual_signed_pressure_onset": {
+    "actual_local_law": "P_rho(t)=lambda^16*(5958179/1620314357760)*t^11+O(t^12)",
+    "actual_viscosity_jets": [
+      {
+        "nu": "1",
+        "pressure_work_t11": "5958179/1620314357760"
+      },
+      {
+        "nu": "2/7",
+        "pressure_work_t11": "5958179/1620314357760"
+      }
+    ],
+    "equal_energy_phases": [
+      {
+        "higher_energy": "12386393/339738624",
+        "pressure_work": "-4801832311452367196099/167149538608330440019959349248",
+        "sign": -1
+      },
+      {
+        "higher_energy": "12386393/339738624",
+        "pressure_work": "4801832311452367196099/167149538608330440019959349248",
+        "sign": 1
+      }
+    ],
+    "pressure_work_t11": "5958179/1620314357760",
+    "quartic_diffusion_t8": "343/36864",
+    "quartic_moment_t8": "377/147456",
+    "scope": "Exact full coefficients and field fixtures; actual PDE intervals and uniform viscous comparison are analytic"
+  },
+  "certification": "Exact full Fourier identities, actual jets and scalar certificates; general PDE and stochastic consequences are analytic, not new Lean results",
+  "complete_material_fixtures": [
+    {
+      "actual_low_source_cost": "15665801/5644800",
+      "complete_pressure_commutator_cost": "5945347937070571803477465465355468708759131318829037/2115385523586867734499799560192811815408683212800000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 1, phase -1",
+      "material_source_cost": "104028101/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/36864",
+      "quartic_parent_work": "-358672901/48538828800",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "15665801/5644800",
+      "complete_pressure_commutator_cost": "5945347937070571803477465465355468708759131318829037/2115385523586867734499799560192811815408683212800000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 1, phase 1",
+      "material_source_cost": "104181701/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/36864",
+      "quartic_parent_work": "-358672901/48538828800",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "3397/1225",
+      "complete_pressure_commutator_cost": "15923284898846035911445955530308117902076975374382577768753848532061237375633307874488004711743335157050687040630207131101000572892242368529992602364936198163873261392805198656228750562928049178923/26078724230281130577423807238391462221614021622514248580304526322070934000244242215920695857662144911805357873322087436955198874387456294908828720621598727563088524240497846733141453167040000000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 4, phase -1",
+      "material_source_cost": "105076151/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/2304",
+      "quartic_parent_work": "0",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "3397/1225",
+      "complete_pressure_commutator_cost": "15923284898846035911445955530308117902076975374382577768753848532061237375633307874488004711743335157050687040630207131101000572892242368529992602364936198163873261392805198656228750562928049178923/26078724230281130577423807238391462221614021622514248580304526322070934000244242215920695857662144911805357873322087436955198874387456294908828720621598727563088524240497846733141453167040000000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 4, phase 1",
+      "material_source_cost": "105076151/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/2304",
+      "quartic_parent_work": "0",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "3397/1225",
+      "complete_pressure_commutator_cost": "137873862340333566430575770881329977189484917271561001367803026211256009619455734325307472655309112853812441416791383137838047735751933765809632594919834049934656634611673066277149749786235299066441453309172895672658950674105912195990310836975137192410111025625204293831962158538832137159857068581106441860489529519238047154970003972714125906388860656343320747667048173270872639745880962897916110784873/890513611903453382996436186517208194549256784315824662048099128552323347453400147207200307643130645353365049726090633773400295176882004459609235057031506183139919178388328356438831541881486749074676040089817924768703145635656971011824634486791820805346048819582671984923821663060482752785947237381255858992473997841879032529872069366325809989886782068301203492900399814320114834352513588544800000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 16, phase -1",
+      "material_source_cost": "105076151/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/144",
+      "quartic_parent_work": "0",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "3397/1225",
+      "complete_pressure_commutator_cost": "137873862340333566430575770881329977189484917271561001367803026211256009619455734325307472655309112853812441416791383137838047735751933765809632594919834049934656634611673066277149749786235299066441453309172895672658950674105912195990310836975137192410111025625204293831962158538832137159857068581106441860489529519238047154970003972714125906388860656343320747667048173270872639745880962897916110784873/890513611903453382996436186517208194549256784315824662048099128552323347453400147207200307643130645353365049726090633773400295176882004459609235057031506183139919178388328356438831541881486749074676040089817924768703145635656971011824634486791820805346048819582671984923821663060482752785947237381255858992473997841879032529872069366325809989886782068301203492900399814320114834352513588544800000",
+      "energy": "5732021/1411200",
+      "label": "actual symmetry, higher frequency 16, phase 1",
+      "material_source_cost": "105076151/169344000",
+      "nu": "2/7",
+      "paid_rate": "361416712188851/663828480000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "67627/144",
+      "quartic_parent_work": "0",
+      "quartic_pressure_work": "0",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "363209223416045854577/141392357480831385600",
+      "complete_pressure_commutator_cost": "236465568251399847934932741286458085766962815979639141/64332405502981818038159682758030300260334465754071040000",
+      "energy": "1614214506977/416179814400",
+      "label": "quartic hidden phase -1",
+      "material_source_cost": "206955156003345364277/706961787404156928000",
+      "nu": "1",
+      "paid_rate": "28662573219884990998463819/57735212638006149120000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "14498462289603805/1558201490605080576",
+      "quartic_parent_work": "3483548007157164863573117/1548049496253490355031244800",
+      "quartic_pressure_work": "-4801832311452367196099/167149538608330440019959349248",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    },
+    {
+      "actual_low_source_cost": "24214916346369828991/9426157165388759040",
+      "complete_pressure_commutator_cost": "236728017230985648044968932121124008859938528355938661/64332405502981818038159682758030300260334465754071040000",
+      "energy": "1614214506977/416179814400",
+      "label": "quartic hidden phase 1",
+      "material_source_cost": "206818484969910043957/706961787404156928000",
+      "nu": "1",
+      "paid_rate": "28662573219884990998463819/57735212638006149120000",
+      "parent_energy": "338881/88200",
+      "quartic_diffusion": "14498462289603805/1558201490605080576",
+      "quartic_parent_work": "315724233718389222276457/140731772386680941366476800",
+      "quartic_pressure_work": "4801832311452367196099/167149538608330440019959349248",
+      "scope": "Complete polynomial-state PDE identities; no claimed reachability from the original three-mode datum"
+    }
+  ],
+  "parent_dual_geometry": {
+    "full_low_source_bound": "||P_(<=2)N(u)||_2^2<=(13/2)E^2",
+    "parent_pointwise_bound": "||p||_infinity^2<=12 E_p",
+    "scope": "Exact genuine strain structure; continuum trigonometric bounds are analytic",
+    "strain_operator_bounds": [
+      "1/2",
+      "1/2",
+      "1/2",
+      "1",
+      "1",
+      "1/2"
+    ]
+  },
+  "payment_and_consumer": {
+    "L4_consumer": "B=1+V(0)+K_G; F_u<=8[12 E0^2+B^(5/2)-1] for the original three-mode datum",
+    "OPEN": "Finite original K_G BEFORE ALL same-datum prefixes with integral_0^t a_rho<=K_G",
+    "complete_comparison": "(W_rho+V)prime<=a_rho; W_rho=(1+||rho||_4^4)^(2/5)",
+    "generic_periodic_price": "L_N E0^2/nu, L_N=sum_(0<|k|^2<=N)|k|^2",
+    "generic_whole_space_price": "4 L_K H E0^2, L_K=K^5/(10pi^2)",
+    "material_payment": "R_M=33 E(t)^2/(4nu); R_Mprime+||h_p||_2^2<=0",
+    "order_one_consumer": "Z(t)<=Z0 exp[32 S^6 nu^(-7)(8[12 E0^2+B^(5/2)-1])^2 H]",
+    "original_material_price": "33 E0^2/(4nu)",
+    "physical_Bellman": "V=(8/5)[S^(6/5)nu^(-3/5)(H-t)^(1/5)R_M^(4/5)+E0^(3/4)sqrt((H-t)R_M)]",
+    "scope": "Analytic complete physical estimates and consumers; no arbitrary higher-history payment or new Lean PDE theorem",
+    "signed_geometry_cost": "a_rho=(1+F_rho)^(-3/5)[(8/5)P_rho-(4nu/5)||grad |rho|^2||_2^2]",
+    "stochastic_meaning": "Actual common-noise sampling retains joint pressure and h_p; forward Ito has 2nu Delta rho and no independent control reconstruction"
+  },
+  "source_sha256": "bc74c8fb8e2de3bd82e5f8ab54e6d7a9e2a48bf7dcefe6d12845262d72ef039b"
+}

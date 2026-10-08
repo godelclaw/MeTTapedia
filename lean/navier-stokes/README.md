@@ -35,10 +35,14 @@ all time. Its next complete correction has three amplifying parent channels
 with finite original-data prices. A continuous-prefix enclosure also gives
 a later positive higher-tail return on the same actual coupled family,
 including the original history weight. The full nonlinear history remains open.
-The complete moving-parent pressure coupling also has an original-data
-payment at every finite amplitude, with general fixed-interface versions
-in both domains. The higher fluid's own pressure history remains unpaid;
-one uniform payment would supply a sufficient continuation bound.
+The complete moving-parent pressure coupling and the entire parent source
+in the higher fluid's material equation also have original-data payments
+at every finite amplitude, with general fixed-interface versions in both
+domains. A physical Bellman supersolution pays the source's full quartic
+work. The remaining signed self-pressure history has an explicit
+continuation consumer. Own-pressure concentration can be positive during
+vorticity depletion, so a permanent favorable sign or zero allowance fails;
+one finite original-data allowance for the complete history remains open.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -64,6 +68,20 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [complete material-parent payment](labs/README.md#the-complete-material-parent-is-paid-signed-pressure-renewal-remains)
+retains the internally generated low source and both orthogonal parts of
+the actual higher fluid's material equation. Original kinetic dissipation
+pays their entire squared norm at every finite amplitude. An explicit
+Bellman supersolution pays the resulting fourth-moment work without
+resetting the original reserve or horizon at a seam. The unpaid cost is
+signed higher self-pressure concentration against diffusion; one finite
+allowance before all same-datum prefixes gives an order-one continuation
+bound. Actual local positive-viscosity histories refute permanent favorable
+pressure sign and zero allowance, even during vorticity depletion. They
+do not refute a finite full-datum payment or construct blowup. The physical
+estimates, stochastic identification and PDE transfers are analytic with
+exact checks, not new Lean theorems or identification with frame energy.
 
 The [moving-parent pressure payment](labs/README.md#the-complete-moving-parent-pressure-has-an-original-history-payment)
 retains the entire actual parent, both mixed pressure directions and every

@@ -61539,3 +61539,309 @@ The all-prefix PDE and stochastic arguments remain analytic. This step
 changes no Lean declarations or axioms. The remaining physical task is
 the complete higher self-history payment, or the signed alternative,
 with a finite combined price through changing scales and general geometry.
+
+## The complete material parent is paid; signed pressure renewal remains
+
+[`material_parent_pressure.py`](material_parent_pressure.py) and its
+[`result archive`](material_parent_pressure_results.json) strengthen
+(APP3): original kinetic dissipation pays the ENTIRE parent source in
+the higher fluid's actual material equation, including its internally
+generated motion. An explicit Bellman supersolution converts that payment
+into a fourth-moment bound, conditional on one remaining signed geometric
+history. Complete actual NS derivatives also refute a permanent favorable
+self-pressure sign and a zero-allowance version of that history contract.
+The all-prefix estimates and local PDE comparisons below are analytic,
+supported by exact checks; they are not new Lean-certified PDE theorems.
+
+### The actual material source has orthogonal pieces
+
+Keep the actual split, normalized torus and canonical pressure of (APP1).
+Let Pi=I-Q be the orthogonal solenoidal projection and N(u)=-Pi[(u.grad)u].
+Set Fp=P_(<=2)N(u), Frho=P_(>2)N(u). The full low-parent motion obeys
+p_t=nu Delta p+Fp. Define its material source by
+
+```text
+h_p=Fp+(u.grad)p+b(u)-b(rho),
+rho_t+(u.grad)rho=nu Delta rho-b(rho)-h_p,
+h_p=Fp+Pi[(u.grad)p]-Q[(rho.grad)p].                 (MSP1)
+```
+
+The last identity uses the complete Lie-bracket cancellation (APP1).
+The first two terms in its final expression are solenoidal, and the last
+is a gradient. Their squared L2 norms ADD. Neither p nor rho is an
+independent NS solution, and Fp is not an independently imposed force.
+The split includes every low mode actually created by the higher fluid.
+
+For each of the six orthogonal shapes phi_i in (AGB1), integration by
+parts and incompressibility give
+
+    <N(u),phi_i>=integral u^T sym(grad phi_i)u.
+
+Their squared L2 norms are 1/2,1/2,1/2,1/2,1/2,1/4. Their symmetric-gradient
+operator bounds are respectively 1/2,1/2,1/2,1,1,1/2. For the two genuine
+swirl shapes the symmetric gradients are diagonal; their entries have
+absolute value at most one. For the last shear shape, the squared
+off-diagonal vector is
+[cos^2(x)cos^2(y)+sin^2(x)sin^2(y)]/4<=1/4.
+The complete joint fixed space therefore gives
+
+```text
+||Fp||2^2<=sum_i ||sym grad phi_i||op,infinity^2/||phi_i||2^2 * E^2
+         =(13/2)E^2,
+||h_p||2^2<=[sqrt(13/2)E+sqrt(10E Ep)]^2+10Ep(E-Ep)
+          <=[33/2+2sqrt(65)]E^2<=33E^2.               (MSP2)
+```
+
+The source reconstruction uses the actual six-shape fixed space, not a
+selected subset. With x=sqrt(Ep), y=sqrt(E), the gap in the second
+inequality is 10(y^2-x^2)^2+2sqrt(65)y^3(y-x)>=0. The gradient estimate
+is the previously established ||grad p||op,infinity^2<=10Ep.
+
+### One original reserve pays all parent feeding
+
+The actual kinetic identity Eprime=-2nu Z and Z>=E imply
+
+```text
+R_M(t)=33E(t)^2/(4nu)>=0,
+R_Mprime+||h_p||2^2<=-33E(Z-E)<=0,
+integral_0^T ||h_p||2^2<=33E0^2/(4nu).               (MSP3)
+```
+
+This holds on every available same-datum smooth prefix at every finite
+amplitude. It also applies to initial higher tails with the same spatial
+symmetries. The parent may receive energy and change its geometry; no
+independent decay hypothesis is used. The finite initial stock is issued
+once. Composing compatible segments cancels their intermediate R_M values.
+No stock is replenished when a generated child becomes a parent.
+
+### The remaining signed geometric cost has a continuation consumer
+
+Let F=||rho||4^4, f=|rho|^2, D_f=||grad f||2^2 and
+M=integral |rho|^2|grad rho|^2. Define the SIGNED own-pressure work
+P_rho=-integral |rho|^2 rho.b(rho). The complete actual balance is
+
+```text
+Fprime+4nu M+2nu D_f
+ =4P_rho-4integral |rho|^2 rho.h_p,
+4M>=D_f,
+Fprime+3nu D_f<=4P_rho+4||h_p||2 ||rho||6^3.         (MSP4)
+```
+
+Transport by the actual divergence-free u cancels. Unweighted kinetic
+pressure work also cancels, but its quartic counterpart P_rho need not.
+Fix a periodic Sobolev constant S so ||f||6<=S sqrt(D_f)+||f||1.
+Interpolation gives
+||rho||6^3<=F^(3/8)[S sqrt(D_f)+E0]^(3/4).
+Writing A=||h_p||2, Young pays only nu D_f:
+
+    4 A S^(3/4)F^(3/8) D_f^(3/8)
+       <=nu D_f+4 S^(6/5)nu^(-3/5)A^(8/5)F^(3/5).
+
+The exact optimum's fifth power is
+(5/8)^5*4^8*(3/8)^3<4^5. The positive regularization
+W=(1+F)^(2/5), w=(1+F)^(-3/5) handles F=0. Consequently
+
+```text
+a_rho=w[(8/5)P_rho-(4nu/5)D_f],
+Wprime<=a_rho+alpha A^(8/5)+beta E0^(3/4)A,
+alpha=(8/5)S^(6/5)nu^(-3/5), beta=8/5.               (MSP5)
+```
+
+The remaining sufficient contract is ONE original finite allowance
+
+    OPEN: integral_0^t a_rho<=K_G(u0,nu,H)<infinity
+          BEFORE ALL same-datum prefixes, 0<=t<=T<=H.
+
+It retains signed geometric renewal against a definite share of diffusion.
+It is an alternative to the absolute pressure contract (APP8) and the
+signed stretching contract (HTR9), not a claimed bound on either cost.
+
+### Bellman control bounds the actual parent work
+
+Retain the ORIGINAL remaining horizon tau=H-t and r=R_M(t). Define
+
+```text
+V(t)=alpha tau^(1/5)r^(4/5)+beta E0^(3/4)sqrt(tau r)>=0,
+Vprime+alpha A^(8/5)+beta E0^(3/4)A<=0,
+(W+V)prime<=a_rho.                                   (MSP6)
+```
+
+This is a physical supersolution: rprime<=-A^2 follows from the ACTUAL
+unforced kinetic identity. The auxiliary scalar control bounds the rate
+of an actual internally generated source; it does not reconstruct a fluid
+from an unrestricted stochastic optimizer or apply a force to the fluid.
+Weighted arithmetic-geometric means prove the derivative inequality.
+For the first term set A^2 tau/r=z^5; the exact nonnegative gap is
+
+    1+4z^5-5z^4=(z-1)^2(4z^3+3z^2+2z+1).
+
+For the square root set A^2 tau/r=z^2; the gap is (z-1)^2/2.
+Use r+epsilon and a limit, or the integrated Holder inequality, at r=0
+and at the horizon endpoint. No division-by-zero premise is introduced.
+Intermediate V values cancel across compatible seams, and tau is never
+reset to a fresh horizon. If a nonnegative geometric reserve satisfies
+R_Gprime+a_rho<=0, then W+V+R_G is nonincreasing. Constructing that
+geometric reserve, or proving the displayed K_G contract, remains OPEN.
+
+The complete parent satisfies ||p||infinity^2<=12Ep and
+||p||4^4<=12E0^2. For the original three-mode datum rho0=0. If the open
+contract holds, replacing K_G by max(0,K_G) if necessary gives
+
+```text
+B=1+V(0)+K_G,
+F(t)<=B^(5/2)-1,
+||u(t)||4^4<=F_*:=8[12E0^2+B^(5/2)-1],
+Z(t)<=Z0 exp[32S^6 nu^(-7)F_*^2 H].                 (MSP7)
+```
+
+For initial higher tails replace 1 by W(0). The last inequality reuses
+(APP11). All its constants come from the original datum, nu and H, before
+ALL prefixes. Its final formal consumers are
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne` and, after
+the separate whole-space transfer,
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound`.
+They certify continuation from the stated order-one hypotheses, not
+the analytic estimates above or the open signed geometric allowance.
+
+### Pressure geometry can amplify during vorticity depletion
+
+For the original U=(cos y+cos z,0,cos x) set
+W0=N(U), V0=DN(U)W0 and T0=DN(U)V0+2N(W0). Complete actual NS jets give
+
+    u'= -nu U+W0,
+    u''=nu^2 U-4nu W0+V0,
+    u'''=-nu^3 U+12nu^2 W0+nu(Delta V0-6V0)+T0.
+
+For s=(1/2)P>2 V0, q_E=(1/6)P>2 T0 and
+q_nu=(1/6)P>2(Delta V0-6V0), the complete pressure functional obeys
+P(s)=0, DP(s)q_nu=0 and
+DP(s)q_E=5958179/1620314357760>0. For the ACTUAL local smooth
+unforced positive-viscosity solution with u0=lambda U,
+
+```text
+P_rho(t)=lambda^16 (5958179/1620314357760)t^11+O(t^12)>0,
+D_f(t)=lambda^12 (343/36864)t^8+O(t^9),
+g(rho(t))=-lambda^10 t^7/3072+O(t^8)<0               (MSP8)
+```
+
+for sufficiently small positive t. The higher fluid's own pressure
+increases its fourth moment while its vorticity stretching depletes.
+Kinetic pressure work is still exactly zero. This is redistribution of
+amplitude, not energy injection or a singularity. A permanent P_rho<=0
+law is refuted; a finite complete-history allowance is not.
+
+A stronger local comparison refutes a zero-allowance version of (MSP5).
+It uses the viscosity-uniform local construction already used in (613)
+and (GPP11). Let v^mu have the ONE original datum U, mu in[0,1].
+Choose m>=40. The local transport H^m estimate gives a common interval
+and original Sobolev bounds; viscosity is favorable. Differentiating the
+actual PDE gives uniform remainders for the full jets above. Hence one
+original small s_*>0 and positive c_F,C_F,C_D, independent of mu, give
+for 0<tau<=s_*:
+
+    P_rho^mu(tau)>=c_P tau^11/2,
+    c_F tau^8/2<=F_rho^mu(tau)<=C_F tau^8,
+    D_f^mu(tau)<=C_D tau^8,
+    g(rho^mu(tau))<0,
+
+where c_P is the exact positive coefficient in (MSP8), and
+c_F=377/147456 is the exact positive fourth moment of s. These constants
+are derived from U and its local Sobolev envelope, not an unknown future
+solution.
+For fixed physical nu>0, the ACTUAL unforced scaling is
+u_lambda(t)=lambda v^(nu/lambda)(lambda t), lambda>=max(1,nu).
+On the original interval [0,s_*/lambda], its weighted signed cost is
+
+```text
+integral a_rho
+ =(8/5)lambda^4 integral_0^s_* (1+lambda^4 F^mu)^(-3/5)P^mu
+ -(4nu/5)lambda^3 integral_0^s_* (1+lambda^4 F^mu)^(-3/5)D_f^mu
+ >=c_+ lambda^(8/5)-nu C_- lambda^(3/5)>0             (MSP9)
+```
+
+for sufficiently large finite lambda. For the positive term restrict to
+[s_*/2,s_*] and use
+(1+lambda^4 F^mu)^(-3/5)>=lambda^(-12/5)(1+C_F s_*^8)^(-3/5).
+For the negative term use
+(1+lambda^4 F^mu)^(-3/5)<=(lambda^4 c_F tau^8/2)^(-3/5)
+and integral_0^s_* tau^(16/5)d tau=(5/21)s_*^(21/5).
+Thus c_+ and C_- are positive ORIGINAL constants independent of lambda.
+Choose lambda also large enough that s_*/lambda<=the prescribed H.
+The same scaling makes P_rho exceed any prescribed multiple of nu D_f
+on a nonzero local interval. Permanent pressure depletion and K_G=0 fail
+on actual viscous unforced flows. Finite K_G depending on the full
+original datum remains possible; these arguments do not construct blowup.
+
+### Complete pressure evolution and general interfaces
+
+The missing signed reserve must survive the actual pressure evolution.
+For B(T)=grad(-Delta)^(-1)div div(T), b(rho)=B(rho tensor rho), set
+C(u,T)=(u.grad)B(T)-B((u.grad)T). The complete equations are
+
+```text
+(partial_t-nu Delta)b(rho)
+ =B[Frho tensor rho+rho tensor Frho
+       -2nu sum_j partial_j rho tensor partial_j rho],
+(partial_t+u.grad-nu Delta)b(rho)
+ =C(u,rho tensor rho)
+   -B[b(rho) tensor rho+rho tensor b(rho)
+      +h_p tensor rho+rho tensor h_p
+      +2nu sum_j partial_j rho tensor partial_j rho].  (MSP10)
+```
+
+The nonlocal material commutator is nonzero in the checked full fixtures.
+The pressure, mixed diffusion, higher self-production and inherited parent
+are all retained. A favorable initial sign is insufficient to pay them.
+On the actual forward common-noise flow dX=u dt+sqrt(2nu)dB, Ito gives
+d rho(t,X)=[-b(rho)-h_p+2nu Delta rho]dt+sqrt(2nu)grad rho dB.
+The second viscosity term cannot be erased by confusing forward sampling
+with a backward representation. Pathwise volume preservation identifies
+the same spatial parent and quartic-pressure costs, using common paths;
+it does not prove their geometric depletion or a Gaussian closure.
+
+The stochastic fourth-moment balance is also physically identified.
+For q(rho)=|rho|^4 the forward noise contributes
+nu sum_j (partial_j rho)^T Hess(q)(rho)(partial_j rho), whose spatial
+integral is 4nu M+2nu D_f. The 2nu Delta rho drift contributes
+-8nu M-4nu D_f. Their sum is -4nu M-2nu D_f, exactly (MSP4).
+Thus the stochastic second variation retains the actual viscous payment;
+it does not erase it or pay the signed pressure by itself.
+The actual source bound (MSP3) cannot be replaced by permitting an
+arbitrary forcing with the same norm. The remaining pressure evolution
+must retain Frho=P_(>2)N(u) from the same unforced fluid.
+
+The complete material-source payment has general fixed-interface forms.
+For arbitrary mean-zero periodic data define
+L_N=sum_(0<|k|^2<=N)|k|^2 and M_N=#{k:0<|k|^2<=N}.
+Fourier duality gives ||Fp||2^2<=L_N E^2,
+||grad p||infinity^2<=L_N Ep and ||p||infinity^2<=M_N Ep.
+The orthogonal split (MSP1) gives ||h_p||2^2<=4L_N E^2, with stock
+R_M,N=L_N E^2/nu and original price L_N E0^2/nu.
+For x=Ep/E in[0,1], its exact gap is
+4-[1+2sqrt(x)+2x-x^2]=(1-x)^2+2(1-sqrt(x))>=0.
+
+On R3 use the unitary Fourier ball |xi|<=K. The corresponding constants
+are L_K=K^5/(10pi^2), M_K=K^3/(6pi^2). Indeed
+||Fourier(u tensor u)(xi)||F<=(2pi)^(-3/2)E, giving the same
+||Fp||2^2<=L_K E^2. The stock R_M,K^H=4L_K(H-t)E^2 has
+(R_M,K^H)prime+||h_p||2^2<=-16nu L_K(H-t)E Z<=0.
+Its original price is 4L_K H E0^2, without Poincare. The same quartic
+consumer omits the periodic mean term and uses
+||p||4^4<=M_K E0^2. Fixed-interface costs grow like K^5; no scale-uniform
+payment, free infinite-cutoff limit or cost-free adaptive projection is
+claimed. Higher self-geometry and changing-interface costs remain open.
+
+The exact checker retains eight informative full symmetry-compatible
+fixtures, including increasingly oscillatory higher fields with the same
+original price. Equal parent and equal higher energy can have opposite
+signed pressure work: s+q_E/128 and s-q_E/128 retain different hidden
+phases. These are valid full field identities, not claimed reachable
+states from the original three-mode datum. Independent actual jets at
+positive viscosities check all material derivatives through order two,
+pressure onset and degree-sixteen amplitude scaling. Run
+`python3 -O labs/material_parent_pressure.py` for these receipts,
+original-stock and Bellman constants, and the complete pressure commutator.
+Its archive records the source hash. The uniform local transfer and the
+all-prefix estimates remain analytic. No Lean declarations or axioms
+change. The next physical task is to pay the complete signed self-geometry
+history while retaining its nonlocal evolution and all inherited parents.
