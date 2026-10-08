@@ -63471,3 +63471,214 @@ positive-viscosity full PDE decompositions, formal-viscosity seed fields
 and scalar parent-price identities, with source/dependency fingerprints.
 The complete parent comparison, uniform local remainder and reached-finer
 PDE transfer are analytic; no Lean declarations or axioms change.     (RFJ10)
+
+## An evolving component family has a complete reserve; 3D feedback renews it
+
+`component_history_reserve.py` and its paired result archive retain full
+actual NS fields and canonical pressure. An invariant periodic family has
+a finite original reserve paying its entire signed direction/pressure
+history at every amplitude. The complete three-dimensional defect of the
+same construction is explicit. Actual original coupled-family prefixes
+refute its direct monotone-payment extension; an additional finite renewal
+price remains possible and unproved. The physical arguments below are
+analytic, supported by exact checks, not new Lean PDE certificates.
+
+### Actual evolving components and their original resources
+
+Use normalized mean-zero period-`2pi` `T³` and `nu>0`. First let actual
+unforced `u` be independent of `z`, with `h=(u1,u2,0)` and `q=u3`.
+Translation symmetry and uniqueness preserve this class. The horizontal
+fluid solves nonlinear 2D NS with its full pressure, and both
+`Omega=partial_x h2-partial_y h1` and `q` satisfy
+
+```text
+(partial_t+u.grad-nu Delta)Omega=0,
+(partial_t+u.grad-nu Delta)q=0.                       (PJR1)
+```
+
+Neither horizontal parent nor its future is prescribed. The full vorticity
+also contains `partial_y q` and `-partial_x q`; vertical gradients can be
+stretched by the evolving horizontal fluid. This is a complete nonlinear
+component family with one invariant spatial direction, not the original
+fully three-dimensional coupled-parent family.
+
+Let `S` be one fixed periodic mean-zero `H1 -> L4` constant for horizontal
+vectors and their gradient tensors. Set `a=S^4`, and define
+
+```text
+Z_h=||grad h||2²=||Omega||2², L_h=||Delta h||2²,
+F_q=||q||4^4, D_q=||grad(q²)||2²,
+Z_hprime=-2nu L_h, F_qprime=-3nu D_q.                 (PJR2)
+```
+
+The tensor Sobolev estimate uses `||Hess h||2²=||Delta h||2²`, by Fourier
+orthogonality. All constants depend on the domain, not the unknown future.
+Write `F=||u||4^4`, `D=||grad|u|²||2²`,
+`M=integral |u|²|grad u|²`, `G=M-D/4>=0` and
+`P=-<|u|²u,grad pi(u)>`. With `W=(1+F)^(2/5)` and
+`w=(1+F)^(-3/5)`, the exact whole-fluid cost is
+
+```text
+Fprime=4P-3nu D-4nu G,
+a_dir^u=w[8P/5-4nu D/5-8nu G/5]=Wprime+(2nu/5)wD.     (PJR3)
+```
+
+Hölder and Sobolev give `D_h=||grad|h|²||2²<=4a Z_h L_h` and
+`D<=2D_h+2D_q`. Consequently the nonnegative stock
+
+```text
+R_D=2a Z_h²+(2/3)F_q,
+R_Dprime+nu D<=0,
+F<=2a Z_h²+2F_q<=C0:=2a Z_h(0)²+2F_q(0).            (PJR4)
+```
+
+Thus a complete original geometric reserve is
+
+```text
+R_G=(1+C0)^(2/5)-W+(2/5)R_D>=0,
+R_Gprime+a_dir^u
+ =-(2nu/5)[8a Z_h L_h+2D_q-wD]<=0,
+integral_0^t a_dir^u<=K_G:=R_G(0)<infinity.           (PJR5)
+```
+
+This holds before every same-datum smooth prefix, for all finite amplitudes
+and any positive viscosity. It allows changing geometry and signed bursts.
+For any segment `[s,t]`, its cost is at most `R_G(s)-R_G(t)`; composition
+telescopes with the inherited original cap `C0` and spent stock. The reserve
+is an explicit Bellman upper comparison on actual admissible histories,
+without assuming that an unrestricted control value is finite.
+
+### Stochastic identification and continuation
+
+For the actual backward diffusion
+`dX_s=-u(t-s,X_s)ds+sqrt(2nu)dB_s`, starting at `x`, Itô's identity gives
+
+```text
+q(t,x)=E[q(0,X_t)], Omega(t,x)=E[Omega(0,X_t)].        (PJR6)
+```
+
+Use the same noise and actual drift for both scalars. Incompressibility
+preserves spatial volume for that common-noise flow. Jensen gives the
+original scalar norm bounds, and the exact diffusive balances above pay
+their accumulated dissipation. This stochastic representation is analytic;
+no new Brownian/Itô Lean theorem is asserted. Auxiliary controls are not
+forces applied to the fluid.
+
+The uniform whole-fluid `L4` bound `F<=C0` supplies APP11:
+`Z_full(t)<=Z_full(0)exp[32S6^6 nu^(-7)C0² H]` before every prefix of `H`.
+Its exact periodic formal receiver is
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne`, after the
+RFJ6 period conversion `U(t,y)=u(t,2pi y)/(2pi)` and
+`nu_Lean=nu/(2pi)²`. This continuation identification remains analytic.
+For data on `nZ² x {0}`, `n>=3`, every retained `P_v` mode is absent
+throughout the actual history, so `r=u` and PJR5 pays the current finer
+cost exactly. On other data this is a whole-fluid consumer, with no
+asserted equivalence to the projected finer contract. Nonzero
+z-independent periodic flows are not finite-energy whole-space data. (PJR7)
+
+### The full three-dimensional defect is retained
+
+Now let `u` be an arbitrary actual mean-zero 3D flow with the same component
+definitions. The horizontal component need not be divergence-free. Put
+
+```text
+G_h=<-Delta h,N(u)_horizontal>, P_q=-<q³,partial_z pi(u)>,
+Z_hprime=2G_h-2nu L_h, F_qprime=4P_q-3nu D_q.
+```
+
+Use full `N(u)` and its pressure, not an autonomous substitute `N(h)`.
+The current cap `C=2a Z_h²+2F_q` still bounds `F` on every state. Define
+`theta=(1+C)^(-3/5)` and the nonnegative evolving reserve
+`R_3=(1+C)^(2/5)-W+(2/5)R_D`. Its complete defect is
+
+```text
+R_3prime+a_dir^u=(2/5)[theta Cprime+R_Dprime+nu wD]<=B_3,
+B_3=(16/5)a Z_h(1+theta)G_h+(16/15)(1+3theta)P_q
+    -(16nu/5)theta a Z_h L_h-(12nu/5)theta D_q.        (PJR8)
+```
+
+The exact slack is `(2nu/5)(8a Z_h L_h+2D_q-wD)>=0`. A finite original
+`K_B(u0,nu,H)` bounding `integral B_3` BEFORE all same-datum prefixes would
+pay `integral a_dir^u<=R_3(0)+K_B` and give the whole-fluid continuation
+bound. This signed history payment is open. A changing component axis
+would introduce further derivatives that must also be paid; this stock
+is not identified with the manuscript's frame energy.
+
+### An actual coupled-family return requires an additional price
+
+For the full original `u0=(A cos y+B cos z,0,C cos x)`, complete Euler
+coefficients give
+
+```text
+Z_h=(A²+B²)/2+(13A²B²C²/288)tau^4+O(tau^5),
+F_q=3C^4/8-(A²B²C^4/192)tau^4+O(tau^5),
+G_h=(13A²B²C²/144)tau³+O(tau^4),
+P_q=-(A²B²C^4/192)tau³+O(tau^4).                     (PJR9)
+```
+
+Both equations retain the same full NS pressure. Horizontal gradients grow
+while the vertical fourth moment decreases. The complete leading rates are
+`R_Dprime=A²B²C²[26a(A²+B²)-C²]tau³/72` and
+`Cprime=A²B²C²[26a(A²+B²)-3C²]tau³/72`.
+This specifies the joint exchange without inferring stretching sign from
+energy-transfer direction.
+
+The scalar `cos x` Sobolev test forces `a>=3/2`. Fix any admissible `a`
+and physical `nu>0`; take one original datum
+`u0=lambda(cos y+cos z,0,cos x)`. Set `tau=lambda t`,
+`epsilon=nu/lambda` and use the actual scaled equation
+`U_tau=epsilon Delta U+N(U)`. Common local `H^20` bounds uniform in
+`0<=epsilon<=1` give the complete rate remainders
+
+```text
+R_Dprime=(52a-1)tau³/72-epsilon(8a+1)
+          +O(tau^4+epsilon tau),
+Cprime=(52a-3)tau³/72-epsilon(8a+3)
+        +O(tau^4+epsilon tau).
+```
+
+At `tau=3epsilon^(1/3)` these are respectively
+`epsilon(92a-11)/8+O(epsilon^(4/3))` and
+`epsilon(92a-33)/8+O(epsilon^(4/3))`, both strictly positive for sufficiently
+small positive `epsilon`. Physical rates gain the positive factor `lambda^5`.
+The exact PJR8 identity therefore gives an ACTUAL positive payment defect
+at `t=3nu^(1/3)lambda^(-4/3)` for sufficiently large FINITE amplitude.
+The fluid is locally smooth and kinetic energy decreases. No parent or
+generated output was removed or restarted. This refutes
+`R_3prime+a_dir^u<=0` as a universal original-family law, not a finite
+additional renewal price, the finer allowance or NS regularity. The
+uniform PDE remainder and actual-history transfer are analytic.      (PJR10)
+
+### A geometric quotient can become singular on a paid history
+
+Take higher-frequency invariant data
+
+```text
+h=(-sin3y+cos3(x+y), sin3x-cos3(x+y),0),
+q=[cos3x+(-1+delta)cos3(x+y)+(1/4)sin3(2x+y)]/10.
+P=3(46delta-45)/8000, g=27delta/400,
+gprime(0)=81(32delta²-260delta-101)/6400, at nu=1.
+```
+
+For sufficiently small positive `delta`, common local smooth dependence
+and forward monotonicity give a simple actual crossing
+`t_delta=(16/303)delta+O(delta²)` with `g=0` and `P<0`. The flow remains
+smooth, dissipates energy, has no retained parents, and obeys the entire
+PJR5 payment. The adaptive quotient `beta=-P/(Zg)` and its
+`F+beta Z²=F-ZP/g` stock diverge as that crossing approaches.
+The omitted evolving-coefficient charge `Z² beta_prime` has order
+`(t_delta-t)^(-2)`; the fixed-chart viscous loss has only order
+`(t_delta-t)^(-1)`. This refutes a global finite payment for that quotient
+observer, not a fluid bound. The division-free component reserve stays
+finite. The forward crossing argument is analytic; no backward viscous
+solution or original coupled-family reachability is asserted.        (PJR11)
+
+Run `python3 -O labs/component_history_reserve.py`. Exact checks retain
+both component balances, literal passive-scalar equations, full pressure
+coefficients at every parent ratio, five independent complete derivative
+fixtures including positive viscosity, chart-crossing rational fixtures,
+reserve/slack identities and local positive margins. The archive retains
+source and dependency fingerprints. Physical family payments, stochastic
+identification and local PDE transfers remain analytic. Complete
+coupled-family, changing-scale and arbitrary-data R³/T³ payment are open;
+no Lean declarations or axioms change.                              (PJR12)

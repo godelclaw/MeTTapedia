@@ -55,10 +55,29 @@ original coupled family, but its complete next return is positive. Analytic
 local histories at positive viscosity refute monotonicity of that fixed
 stock even after an initially favorable viscous comparison. The original
 signed-history allowance remains open.
+An evolving z-independent component family has a complete analytic
+original-data reserve for its signed direction/pressure history at every
+amplitude. Its full three-dimensional defect retains horizontal feedback
+and vertical pressure transfer. Actual original three-parent prefixes
+refute the direct monotone-payment extension of that reserve: generated
+horizontal gradients grow while the vertical fourth moment depletes.
+An additional finite original renewal price remains open.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
 [lab catalogue](labs/README.md).
+
+The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
+connects actual passive-scalar stochastic viscosity, one original reserve,
+compatible history composition and the periodic continuation consumer.
+The horizontal fluid itself evolves nonlinearly with full pressure.
+Both complete component sources remain in its arbitrary-3D defect;
+neither is replaced by an autonomous prescribed parent. An actual smooth
+history also crosses a singular pressure/stretching quotient chart while
+the division-free reserve remains finite and pays the whole invariant
+family. These are analytic physical payments and local PDE arguments
+with exact checks, not new Lean PDE theorems. The complete original
+coupled-family and arbitrary-data R3/T3 payments remain open.
 
 ## Pinned dependencies
 

@@ -58,70 +58,46 @@ Formal Results, Analytic Mechanisms and the Open Budget}
 
 \begin{abstract}
 Ben Goertzel's Navier--Stokes programme connects stochastic viscosity,
-geometric depletion of vorticity stretching, and control of complete
-histories. This note records its current mathematical implementation and
-the remaining arbitrary-data regularity estimate.
+geometric depletion and control of complete histories. The intended
+arbitrary-data global regularity theorem on both the torus and whole space
+remains open. This note records the physical mechanisms, their precise
+continuation contracts and the mathematical estimate still required.
 
-Local solutions, uniqueness, pressure reconstruction and conditional
-continuation are checked in Lean in the stated periodic and whole-space
-classes. Actual compatible solution segments have additive signed costs.
-A nonnegative reserve, finite from the original datum, viscosity and horizon,
-would bound all their continuations. Constructing that reserve is open.
+Local evolution, uniqueness, pressure reconstruction and conditional
+continuation are checked in Lean in the stated domain-specific classes.
+Actual compatible segments retain joint hidden state, signed costs and
+resources already spent. One finite original-data reserve paying every
+compatible continuation would provide the missing regularity bound.
 
-Original kinetic dissipation pays the complete moving-parent source,
-its derivative and its stochastic impulse at every finite amplitude.
-A physically identified logarithmic/HJB potential has a nonnegative
-periodic action reserve. A joint higher component also has a complete
-mixed-pressure history payment, retaining both orientations and all later
-feedback. Its entire leading geometry depletes uniformly over parent ratios
-and viscous ages, but the full symmetry-compatible band permits opposite
-higher-fluid pressure returns at equal energy. Permanent depletion therefore
-cannot replace complete-history control.
+Analytic kinetic-energy reserves pay the complete retained-parent source,
+its stochastic memory and specified mixed-pressure influence at every
+finite amplitude. An explicit Bellman comparison leaves a signed finer
+pressure/direction history to pay. A complete original unforced prefix
+exceeds even the full quartic diffusion allowance, so the reserve must
+allow positive bursts. Exact fields and analytic local histories also
+refute several permanent-sign and fixed-stock shortcuts while retaining
+all generated geometry and pressure.
 
-The remaining sufficient contract bounds the finer fluid's own signed
-pressure resultant along the same actual stochastic paths, or its signed
-pressure cost against diffusion. The complete combined parent already has
-a finite Bellman payment. A finer field generated from an empty tail
-initially depletes and later has positive own-pressure work along one actual
-globally regular unforced history. Its explicit amplitude is very small;
-the example rules out permanent depletion, not complete history payment.
-A separate complete finite-prefix enclosure from the original datum
-$(3\cos y+\cos z,0,\cos x)$ at $\nu=1/5000$ gives accumulated finer signed
-cost greater than $3.44\times10^{-7}$ by time $45/64$. Thus the proposed
-reserve must pay positive bursts; zero allowance is insufficient even
-against the full quartic diffusion. Retaining direction-change diffusion
-sharpens the continuation contract. A joint pressure/direction estimate
-identifies its remaining geometric bill, whose original-data payment is open.
-An exact unforced local example with no retained parent refutes permanent
-intrinsic covariance damping. Opposite velocity phases retain the same
-initial pressure variance and unsigned direction measurements, yet reverse
-their signed quartic and vorticity work. The reserve must retain these
-different geometric observations and their complete evolution.
-A joint quartic--vorticity stock cancels the first exchange uniformly on
-the original coupled family. Its complete next return is positive, and
-actual local histories at positive viscosity can take this fixed stock
-above its starting value. The finite-history estimate must allow and pay
-that changing geometry rather than infer monotonicity from the first return.
-A correction calibrated on the actually generated finer field has a more
-selective next return: its sign changes with the original parent ratio.
-The complete parent input has an explicit joint-stock price, leaving a
-precise signed intrinsic history to pay. A fixed correction's pointwise
-damping fails on an actual positive-viscosity reached-finer prefix; finite
-original-history payment remains possible.
-A finite finer contract before all same-datum prefixes supplies an order-one
-continuation bound. Complete individual benchmark histories
-and small-data pressure payments are established under their stated
-hypotheses. Arbitrary-amplitude finer payment, combined prices through
-changing scales and general geometry remain open.
+A complete evolving z-independent component family has an analytic
+original reserve paying its entire signed history at every amplitude.
+Its horizontal fluid evolves nonlinearly; its vorticity and vertical
+velocity share actual stochastic advection and diffusion. The full
+three-dimensional defect retains horizontal feedback and vertical pressure
+transfer. Actual original coupled-family prefixes refute its direct
+monotone-payment extension: horizontal gradients gain stock while the
+vertical fourth moment depletes. An additional finite renewal price
+remains open. A regular paid history also crosses a singular quotient
+chart, separating a defective observer from a fluid singularity.
 
 The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
-shear model. The repair uses conditional stochastic-Lagrangian covector
-reconstruction and retains pressure, covariance and hidden parents.
-Distinction observers connect a uniform margin below saturation to
-continuation, without supplying that margin. The physical estimates and
-continuum enclosures are analytic or computational, separate from the
-Lean-certified implications. Earlier derivations are retained as appendices
-with their hypotheses and model boundaries.
+shear model. The faithful repair uses conditional stochastic-Lagrangian
+covector reconstruction and retains pressure, covariance and hidden parents.
+Physical payments, stochastic identification and local history transfers
+are analytic, supported by exact or enclosed computations; they are
+separate from Lean-certified implications. General geometry, controlled
+scale summation and complete signed-history payment in both domains remain
+the main obligations. Earlier derivations and manuscript audits are retained
+as appendices with their hypotheses and model boundaries.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -2668,6 +2644,227 @@ transfer are analytic, supported by exact full-field and scalar checks,
 not new Lean PDE certificates. The missing physical law must pay the
 changing signed geometry through subsequent returns.
 
+\subsection{An evolving component family has a complete original reserve}
+\label{sec:current-component-reserve}
+
+An invariant physical family supplies a constructive calibration of the
+history mechanism. On the normalized mean-zero period-$2\pi$ torus, take
+actual smooth unforced evolution independent of $z$, and write
+$h=(u_1,u_2,0)$, $q=u_3$ and
+$\Omega=\partial_xh_2-\partial_yh_1$. Translation symmetry and uniqueness
+preserve this class. The horizontal fluid evolves by nonlinear two-dimensional
+NS with its full pressure, while
+\[
+ (\partial_t+u\cdot\nabla-\nu\Delta)q=0,
+ \qquad (\partial_t+u\cdot\nabla-\nu\Delta)\Omega=0.
+\]
+The full vorticity also contains $\partial_yq$ and $-\partial_xq$, whose
+gradients can be stretched. The horizontal parent is neither a prescribed
+heat flow nor an independently controlled drift.
+
+Choose one domain-fixed mean-zero Sobolev constant $S$ for horizontal
+vectors and their gradient tensors, and put $a=S^4$. Define
+\begin{align*}
+ Z_h&=\|\nabla h\|_2^2=\|\Omega\|_2^2,& L_h&=\|\Delta h\|_2^2,\\
+ F_q&=\|q\|_4^4,& D_q&=\|\nabla(q^2)\|_2^2.
+\end{align*}
+The actual equations give $Z_h'=-2\nu L_h$ and $F_q'=-3\nu D_q$.
+For the whole fluid use $F=\|u\|_4^4$, $D=\|\nabla|u|^2\|_2^2$,
+$G=\int\sum_j|u\times\partial_ju|^2$ and
+$P=-\langle|u|^2u,\nabla\pi(u)\rangle$.
+Let $W=(1+F)^{2/5}$ and $w=(1+F)^{-3/5}$. Its exact signed cost is
+\begin{equation}\label{eq:current-component-cost}
+ a_{\rm dir}^{u}
+ =w\left[\frac85P-\frac{4\nu}5D-\frac{8\nu}5G\right]
+ =W'+\frac{2\nu}5wD.
+\end{equation}
+
+\begin{proposition}[Complete invariant-family payment; analytic]
+\label{prop:current-component-payment}
+For every such datum, every $\nu>0$ and every available smooth prefix,
+define the original cap and nonnegative diffusion stock
+\[
+ C_0=2aZ_h(0)^2+2F_q(0),\qquad
+ R_D=2aZ_h^2+\frac23F_q.
+\]
+Then $F\leq C_0$, and the finite original geometric reserve
+\[
+ R_G=(1+C_0)^{2/5}-W+\frac25R_D\geq0
+\]
+satisfies $R_G'+a_{\rm dir}^u\leq0$. In particular,
+$\int_0^t a_{\rm dir}^u\leq R_G(0)$ before all same-datum prefixes,
+at every finite amplitude.
+\end{proposition}
+
+\begin{proof}
+H\"older and the two fixed Sobolev bounds give
+\[
+ D_h:=\|\nabla|h|^2\|_2^2
+ \leq4\|h\|_4^2\|\nabla h\|_4^2\leq4aZ_hL_h,
+ \qquad D\leq2D_h+2D_q.
+\]
+Here $\|\nabla^2h\|_2^2=\|\Delta h\|_2^2$ by Fourier orthogonality.
+The exact scalar balances imply
+$R_D'=-8\nu aZ_hL_h-2\nu D_q$, hence $R_D'+\nu D\leq0$.
+Also $F\leq2\|h\|_4^4+2F_q\leq2aZ_h^2+2F_q\leq C_0$.
+Equation~\eqref{eq:current-component-cost} gives
+\[
+ R_G'+a_{\rm dir}^u
+ =-\frac{2\nu}5(8aZ_hL_h+2D_q-wD)\leq0.
+\]
+Integrate and use $R_G\geq0$. Each segment spends
+$R_G(s)-R_G(t)$ with the inherited original cap; composition telescopes.
+\end{proof}
+
+This is an explicit Bellman upper comparison on actual compatible histories,
+allowing signed bursts and evolving geometry. Its stochastic identification
+uses the same actual backward diffusion for both scalars:
+\[
+ dX_s=-u(t-s,X_s)\,ds+\sqrt{2\nu}\,dB_s,\qquad
+ q(t,x)=\mathbb E[q(0,X_t)],\quad
+ \Omega(t,x)=\mathbb E[\Omega(0,X_t)] .
+\]
+It\^o's identity supplies the formulas; incompressibility preserves volume
+for the common-noise flow, and Jensen gives the original scalar norm bounds.
+The exact diffusion balances pay the complete history. This representation
+is analytic, not a new Brownian/It\^o Lean theorem, and introduces no force
+on the fluid or unrestricted optimizer assumed to reconstruct NS.
+
+The bound $F\leq C_0$ gives the existing analytic order-one estimate
+\[
+ Z_{\rm full}(t)\leq Z_{\rm full}(0)
+       \exp[32S_6^6\nu^{-7}C_0^2H]
+\]
+before every prefix of $H$. APP11 and RFJ6 identify its exact periodic Lean
+receiver and period normalization. On the preserved subgroup
+$n\mathbb Z^2\times\{0\}$, $n\geq3$, every retained $P_v$ mode is absent,
+so $r=u$ and this pays the current finer cost as well. Otherwise the
+whole-fluid bound is a sufficient alternative, with no asserted equality
+of contracts. This benchmark does not complete the original fully coupled
+family; nonzero $z$-independent periodic data are not finite-energy
+whole-space data. PJR1--PJR7 retain the proof and checks.
+
+\subsection{The complete three-dimensional feedback requires a renewal price}
+\label{sec:current-component-feedback}
+
+The same construction has an explicit defect on arbitrary actual
+mean-zero three-dimensional evolution. The horizontal component need not
+be divergence-free. Keep the full NS pressure and nonlinearity, and define
+\[
+ G_h=\langle-\Delta h,N(u)_{\rm horizontal}\rangle,
+ \qquad P_q=-\langle q^3,\partial_z\pi(u)\rangle.
+\]
+The complete component equations are
+$Z_h'=2G_h-2\nu L_h$ and $F_q'=4P_q-3\nu D_q$.
+Do not replace $N(u)_{\rm horizontal}$ with autonomous $N(h)$.
+The current cap $C=2aZ_h^2+2F_q$ bounds $F$ on every state.
+With $\theta=(1+C)^{-3/5}$, the evolving reserve
+$R_3=(1+C)^{2/5}-W+(2/5)R_D$ is nonnegative, and
+\begin{align}
+ R_3'+a_{\rm dir}^u
+   &=\frac25\{\theta C'+R_D'+\nu wD\}\leq\mathcal B_3,
+       \label{eq:current-component-defect}\\
+ \mathcal B_3
+   &=\frac{16}5aZ_h(1+\theta)G_h+\frac{16}{15}(1+3\theta)P_q
+       \notag\\
+   &\hspace{1em}-\frac{16\nu}5\theta aZ_hL_h
+                       -\frac{12\nu}5\theta D_q .\notag
+\end{align}
+The exact favorable slack is $(2\nu/5)(8aZ_hL_h+2D_q-wD)$.
+One finite original $K_B(u_0,\nu,H)$ bounding $\int\mathcal B_3$ before
+all same-datum prefixes would pay the whole-fluid cost and supply its
+continuation bound. This complete signed history estimate is open.
+A rotating component axis would produce further derivatives to be paid;
+this reserve is not identified with manuscript frame energy.
+
+\paragraph{The first full exchange has opposite component signs.}
+For actual original data $u_0=(A\cos y+B\cos z,0,C\cos x)$, complete
+Euler coefficients, formed before any component observation, give
+\begin{align*}
+ Z_h&=\frac{A^2+B^2}{2}+\frac{13A^2B^2C^2}{288}\tau^4+O(\tau^5),\\
+ F_q&=\frac{3C^4}{8}-\frac{A^2B^2C^4}{192}\tau^4+O(\tau^5),\\
+ G_h&=\frac{13A^2B^2C^2}{144}\tau^3+O(\tau^4),\qquad
+ P_q=-\frac{A^2B^2C^4}{192}\tau^3+O(\tau^4).
+\end{align*}
+Horizontal gradients gain stock while the vertical fourth moment depletes.
+The common pressure is retained in both rates. The leading coefficients
+of $R_D'$ and $C'$ are respectively
+\[
+ \frac{A^2B^2C^2}{72}\{26a(A^2+B^2)-C^2\},\qquad
+ \frac{A^2B^2C^2}{72}\{26a(A^2+B^2)-3C^2\}.
+\]
+
+\begin{proposition}[Actual coupled-family payment defect; analytic]
+\label{prop:current-component-feedback}
+Fix an admissible Sobolev price $a$ and any physical $\nu>0$.
+For all sufficiently large finite $\lambda$, the actual local unforced
+flow from $u_0=\lambda(\cos y+\cos z,0,\cos x)$ has
+$R_3'+a_{\rm dir}^u>0$ at
+$t=3\nu^{1/3}\lambda^{-4/3}$.
+\end{proposition}
+
+\begin{proof}
+Testing the scalar $\cos x$ in the Sobolev inequality forces
+$a\geq(3/8)/(1/2)^2=3/2$. Write $u=\lambda U(\tau)$,
+$\tau=\lambda t$ and $\epsilon=\nu/\lambda$. The actual scaled equation
+is $U_\tau=\epsilon\Delta U+N(U)$ from one fixed unit datum.
+Standard local $H^{20}$ energy bounds are uniform for
+$0\leq\epsilon\leq1$; repeated differentiation gives uniform time
+Taylor bounds in a lower Sobolev space for the two rate functionals.
+The complete coefficient recurrences retain every generated Fourier
+mode and pressure term. The first nonlinear rates vanish below order
+three, and the initial heat rates give
+\begin{align*}
+ R_D'&=\frac{52a-1}{72}\tau^3-\epsilon(8a+1)
+                              +O(\tau^4+\epsilon\tau),\\
+ C'&=\frac{52a-3}{72}\tau^3-\epsilon(8a+3)
+                              +O(\tau^4+\epsilon\tau).
+\end{align*}
+At $\tau=3\epsilon^{1/3}$ these are
+$\epsilon(92a-11)/8+O(\epsilon^{4/3})$ and
+$\epsilon(92a-33)/8+O(\epsilon^{4/3})$. Both are strictly positive
+for sufficiently small positive $\epsilon$. Physical component rates
+gain the positive factor $\lambda^5$.
+Equation~\eqref{eq:current-component-defect} has $\theta>0$,
+$wD\geq0$, so its exact payment defect is positive.
+The common local existence interval contains this time as
+$\lambda\to\infty$. No future bound, global existence, external force
+or parent restart is used.
+\end{proof}
+
+This refutes the direct monotone-payment extension of the component
+reserve on the complete original family. It does not refute a finite
+additional renewal allowance, the finer history contract or regularity.
+The next correction must pay the generated horizontal feedback together
+with its signed vertical pressure transfer. PJR8--PJR10 record the exact
+coefficients, independent full derivative fixtures and analytic transfer.
+
+\paragraph{A singular chart is a different failure.}
+An actual regular history inside the paid invariant class also tests the
+adaptive quotient $\beta=-P/(Zg)$, $Z=\|\nabla u\|_2^2$,
+$g=\langle-\Delta u,N(u)\rangle$. Take
+\begin{align*}
+ h&=(-\sin3y+\cos3(x+y),\ \sin3x-\cos3(x+y),\ 0),\\
+ q&=\tfrac1{10}[\cos3x+(-1+\delta)\cos3(x+y)
+                                  +\tfrac14\sin3(2x+y)] .
+\end{align*}
+At $\nu=1$ the full initial identities are
+\[
+ P=\frac{3(46\delta-45)}{8000},\quad g=\frac{27\delta}{400},\quad
+ g'(0)=\frac{81(32\delta^2-260\delta-101)}{6400}.
+\]
+For sufficiently small positive $\delta$, uniform local continuity and
+forward monotonicity give an actual simple crossing
+$t_\delta=(16/303)\delta+O(\delta^2)$ with $g=0$ and $P<0$.
+The flow stays smooth, its energy decreases, and all retained parent
+modes remain absent. Yet $F+\beta Z^2=F-ZP/g$ diverges as the crossing
+approaches. Its omitted charge $Z^2\beta'$ has a second-order pole;
+the fixed-chart viscous loss has only a first-order pole. The observer
+is singular, while the division-free component reserve pays the entire
+history. No backward viscous solution or reachability from the original
+three-parent datum is asserted. PJR11--PJR12 separate the exact checks
+from this analytic forward-crossing argument.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2762,6 +2959,17 @@ Joint quartic--vorticity return
    analytic actual positive-viscosity rebound in the original family
  & Monotonicity of the specified fixed stock refuted;
    signed evolving correction and complete family payment remain open \\
+Complete evolving component history
+ & Analytic original reserve and stochastic identification at every amplitude;
+   exact component and scalar checks
+ & Invariant periodic 2.5D family; not the full 3D coupled-family payment \\
+Three-dimensional component feedback
+ & Exact full parent-ratio exchange and analytic actual positive-viscosity
+   payment defect
+ & Finite original allowance for the complete evolving defect \\
+Regular quotient-chart crossing
+ & Exact full initial derivatives and analytic forward crossing on a paid history
+ & Singular observer; no fluid blowup or original-family reachability claim \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -2818,6 +3026,14 @@ The current source entry points are:
        in the original coupled family are JQV1--JQV8.
        The reached-finer ratio law, complete joint parent price and
        sufficient continuation consumer are RFJ1--RFJ10.
+ \item \path{component_history_reserve.py} and
+       \path{component_history_reserve_results.json}: complete component
+       identities, original-family pressure and gradient coefficients,
+       independent derivative fixtures, reserve/slack identities and
+       actual chart-crossing initial data. PJR1--PJR12 separate these checks
+       from the analytic all-amplitude invariant-family reserve,
+       stochastic identification and actual positive-viscosity payment
+       defect of its direct three-dimensional extension.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
