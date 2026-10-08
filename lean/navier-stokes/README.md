@@ -208,6 +208,19 @@ These physical results are analytic with exact checks, not new Lean PDE
 theorems or complete family closure. Compatible segments retain the same
 reference clock, complete deviation and spent resources.
 
+The [canonical relative-pressure stock](labs/README.md#canonical-pressure-stock-has-a-complete-parent-price-but-retains-intrinsic-renewal)
+adds the full canonical pressure variance to this evolving comparison.
+Its nonlocal pressure-transport commutator and both parent coupling legs
+have one finite original price at every independent amplitude. The
+uniformly coercive scalar subtraction still has a positive intrinsic
+burst on actual coupled histories, with its complete viscous term kept.
+Cancelling the first burst requires a coefficient that makes the stock
+negative on some smooth planar data. This limits that scalar correction;
+it does not refute finite original payment, a stronger positivity law on
+the reached family, or regularity. The estimates and actual local transfer
+are analytic with exact checks, not new Lean PDE theorems. Complete
+signed intrinsic payment remains the family obligation.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

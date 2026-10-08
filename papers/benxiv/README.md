@@ -270,6 +270,16 @@ self-history would control the full fluid quartic and continuation;
 the complete family theorem remains open. These physical estimates are
 analytic with exact checks, not new Lean PDE certificates.
 
+The canonical relative-pressure variance has a complete original price
+for its nonlocal reference commutator and both coupling legs. Every fixed
+universally coercive subtraction still permits a positive intrinsic
+burst on the actual coupled history, including its full viscous term.
+Cancelling that first return requires a weight that makes the stock
+negative on some admissible smooth planar fields. A larger weight
+restricted to the reached family would need a new evolving positivity
+law. These analytic results with exact checks narrow this scalar
+correction; finite signed original payment remains open.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical

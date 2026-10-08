@@ -129,6 +129,13 @@ independent amplitudes. Its full deviation retains nonlinear self-pressure;
 an actual reached return exceeds even all quartic diffusion on a short
 positive-viscosity prefix. Finite original payment of that remaining
 self-history is open, with a precise common-prefix continuation consumer.
+A canonical pressure-variance correction also has a complete original
+price for its nonlocal reference interaction. Every fixed universally
+coercive subtraction retains a positive intrinsic burst on the actual
+coupled history, with the full viscous term retained. Cancelling that
+first burst needs a weight that makes the stock negative on some smooth
+planar fields. This limits that scalar correction; finite signed payment
+and more informative evolving corrections remain open.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -4560,6 +4567,238 @@ newly Lean-certified. Complete self-history payment at arbitrary
 independent amplitudes, general data, changing scales and whole-space
 transfer remain open.
 
+\subsection{Canonical pressure stock: complete parent price and intrinsic renewal}
+\label{sec:current-relative-pressure-stock}
+
+Retain the exact $w=u-U$ and full reference equation from
+Section~\ref{sec:current-reference-pressure}. Let $\mathcal T$ denote the
+canonical tensor-pressure multiplier
+$m(n)=-n\otimes n/|n|^2$ for $n\ne0$, with $m(0)=0$.
+The pressure $p=\mathcal T(w\otimes w)$ has mean zero. Its unweighted
+variance differs from the weighted covariance in FGH8:
+\begin{equation}\label{eq:current-pressure-stock}
+ V=\langle p^2\rangle\leq F=\langle|w|^4\rangle,\qquad
+ J_k=F-kV\geq\delta F,\quad\delta=1-k,\quad0\leq k<1.
+\end{equation}
+Indeed the Frobenius norm of $m(n)$ is one, so Parseval gives
+$\|p\|_2\leq\|w\otimes w\|_2=\sqrt F$.
+This stock is nonnegative and controls the complete relative quartic.
+
+\paragraph{The full pressure diffusion and reference coupling remain.}
+For a solenoidal tangent $v$,
+$Dp(w)[v]=\mathcal T(w\otimes v+v\otimes w)$. Thus
+\begin{equation}\label{eq:current-pressure-stock-heat}
+ DV(w)[\nu\Delta w]=-2\nu\|\nabla p\|_2^2
+  -4\nu\left\langle p,\mathcal T\left(
+                       \sum_j\partial_jw\otimes\partial_jw\right)\right\rangle.
+\end{equation}
+The gradient-tensor defect retains its sign; no favorable pressure-heat
+law is assumed. Also $DF[\nu\Delta w]=-\nu(3D+4D_{\rm dir})$.
+
+With $Q=I-\Pi$, put $S=(w\cdot\nabla)U$ and $h_U=S-2QS$.
+Both mixed-pressure legs give the literal coupling
+$L_Uw=-\Pi[(U\cdot\nabla)w+(w\cdot\nabla)U]
+       =-(U\cdot\nabla)w-h_U$.
+Define the complete nonlocal pressure commutator
+$\mathcal C_U=(U\cdot\nabla)p-
+                   \mathcal T[(U\cdot\nabla)(w\otimes w)]$. Then
+\begin{equation}\label{eq:current-pressure-stock-coupling}
+ DV(w)[L_Uw]=2\left\langle p,\mathcal C_U-
+                        \mathcal T(h_U\otimes w+w\otimes h_U)\right\rangle.
+\end{equation}
+Only $\langle p,(U\cdot\nabla)p\rangle$ cancels by incompressibility.
+The relative field is not treated as an autonomous unforced NS solution.
+
+\paragraph{A complete original price for the nonlocal commutator.}
+For a transverse reference coefficient $U_k$, $k\cdot U_k=0$ implies
+$U_k\cdot q=U_k\cdot(q+k)$. Hence
+\[
+ |U_k\cdot q|\,\|m(q+k)-m(q)\|_F\leq4|k|\,|U_k|.
+\]
+To see this, the unit-vector difference costs at most
+$2|k|/\max\{|q+k|,|q|\}$, the rank-one projector difference at most
+twice that, and the transverse scalar product at most
+$|U_k|\min\{|q+k|,|q|\}$. Zero endpoints vanish. Fourier convolution
+therefore gives $\|\mathcal C_U\|_2\leq4g_W\sqrt F$, where the
+complete original envelope below bounds $\sum_k|k||\widehat U_k|$:
+\begin{align*}
+ h(t)&=|A|(1-e^{-\nu t})/\nu,\\
+ g_W(t)&=e^{-\nu t}[|A|+|C|e^{h(t)}(1+h(t))],\\
+ g&\leq g_W\leq g_{W0}e^{-\nu t},\quad
+ g_{W0}=|A|+|C|e^{|A|/\nu}(1+|A|/\nu),\quad G_{W0}=g_{W0}/\nu.
+\end{align*}
+The complete scalar reference has $x$-frequencies $\pm1$.
+Its absolute Fourier mass $f_0$ and first $y$-moment $f_1$ satisfy
+\[
+ f_0'\leq(-\nu+|A|e^{-\nu t})f_0,\qquad
+ f_1'\leq(-\nu+|A|e^{-\nu t})f_1+|A|e^{-\nu t}f_0.
+\]
+The original envelopes $|C|e^{-\nu t+h}$ and
+$|C|e^{-\nu t+h}h$ prove the displayed $g_W$ bound. Every created
+reference frequency is retained.
+
+Fix a periodic domain constant $C_4$ for
+$\|Qv\|_4\leq C_4\|v\|_4$; the zero-order torus symbol satisfies,
+for example, \href{https://arxiv.org/abs/1303.4968}{Ruzhansky--Wirth,
+\emph{On multipliers on compact Lie groups}, Theorem~1}.
+H\"older and tensor-pressure L2 contraction imply
+\[
+ \|h_U\|_4\leq(1+2C_4)g\|w\|_4,\qquad
+ |DV(w)[L_Uw]|\leq[8g_W+4(1+2C_4)g]F
+                       \leq C_Pg_WF,\quad C_P=12+8C_4.
+\]
+This prices the full coupling without an unknown derivative of $w$.
+
+\begin{proposition}[Complete corrected reference price; analytic]
+\label{prop:current-pressure-stock-price}
+At every independent finite $A,B,C$ and $\nu>0$, fix $0\leq k<1$.
+Reuse the original $G_0,K_1,K_2$ in
+Proposition~\ref{prop:current-reference-price}, and set
+\begin{align*}
+ W_k&=(1+J_k)^{2/5},\quad
+ q_k=\frac{2(4g+kC_Pg_W)}{5\delta},\quad
+ \rho_k=e^{-\int_0^tq_k}\geq
+ \rho_{*,k}=e^{-2(4G_0+kC_PG_{W0})/(5\delta)}>0,\\
+ V_{p,k}&=\delta^{-3/5}K_1e^{-16\nu t/5}
+                       +\delta^{-3/8}K_2e^{-7\nu t/2},\\
+ N(w)&=-\Pi[(w\cdot\nabla)w],\qquad
+ i_k=\frac25(1+J_k)^{-3/5}
+                   \{DJ_k[\nu\Delta w+N(w)]+\nu D\}.
+\end{align*}
+Before every same-datum smooth endpoint,
+\begin{equation}\label{eq:current-pressure-stock-price}
+                         (\rho_kW_k+V_{p,k})'\leq\rho_ki_k.
+\end{equation}
+The entire reference interaction is paid from original resources;
+the full intrinsic signed history remains in $i_k$.
+\end{proposition}
+
+\begin{proof}
+The exact relative equation gives
+$J_k'=DJ_k[\nu\Delta w+N(w)]+4P_m-4S_4-kDV[L_Uw]$.
+Use the RPP7 mixed-pressure estimate, spending $\nu D$ and retaining
+both receiver powers. Since $F\leq J_k/\delta$,
+$(1+J_k)^{-3/5}F\leq W_k/\delta$,
+$(1+J_k)^{-3/5}F^{3/5}\leq\delta^{-3/5}$ and
+$(1+J_k)^{-3/5}F^{3/8}\leq\delta^{-3/8}$.
+The coupling bound above is paid by $q_kW_k$, and the complete two
+mixed sources by $-V_{p,k}'$. Discounting, with $0<\rho_k\leq1$,
+proves the comparison. No amplitude expansion or smallness occurs.
+\end{proof}
+
+One finite original $K_k(A,B,C,\nu,H)$ bounding
+$\int_0^t\rho_ki_k$ before \emph{every} same-datum smooth prefix with
+endpoint at most $H$ would bound $W_k$, then $F\leq J_k/\delta$,
+and the full quartic through reconstruction. The analytic enstrophy
+transfer in Section~\ref{sec:current-reference-pressure} gives the
+established order-one continuation premise. Every seam retains the same
+$U,w,k$, original clock and spent credit. This companion consumer is
+not identified with HPA6 and is not a new Lean PDE theorem.
+
+\paragraph{The reached intrinsic return survives coercive subtraction.}
+Complete actual NS derivatives, after full reference subtraction, yield
+\begin{align}\label{eq:current-pressure-stock-return}
+ V(w(t))&=A^2B^4C^2\left(\frac{t^4}{10368}
+                                      -\frac{\nu t^5}{1296}\right)+O(t^6),\notag\\
+ DV(w(t))[N(w(t))]&=\frac{5485}{33872256}A^2B^6C^2t^5+O(t^6),\notag\\
+ DJ_k(w(t))[N(w(t))]&=c_kA^2B^6C^2t^5+O(t^6),\quad
+ c_k=\frac{11088-5485k}{33872256}
+                       \geq\frac{5603}{33872256}>0.
+\end{align}
+As in RPP8, translations force even original parent powers and degenerate
+actual flows have zero relative pressure. The quartic variance is
+divisible by $B^4$; its first possible monomial is $A^2B^4C^2$.
+The quintic intrinsic variation is divisible by $B^5$ and even in $B$,
+giving $A^2B^6C^2$ at its first order. Weighted degree forces the
+displayed viscosity dependence. Independent complete recurrences and
+formal viscosity determine and check the coefficients, rather than
+extrapolating them from finitely many parent ratios.
+
+\begin{proposition}[Actual corrected intrinsic burst; analytic]
+\label{prop:current-pressure-stock-burst}
+For each fixed $\nu>0$ and $0\leq k<1$, sufficiently large finite original
+$A=B=C=\lambda$ give an actual unforced coupled prefix for which
+\begin{equation}\label{eq:current-pressure-stock-burst}
+ \int_0^t\frac25\rho_k(1+J_k)^{-3/5}
+                          DJ_k[\nu\Delta w+N(w)]>0.
+\end{equation}
+The complete intrinsic viscous term is retained. The integrand is no
+greater than $\rho_ki_k$, so zero allowance in
+\eqref{eq:current-pressure-stock-price} also fails.
+\end{proposition}
+
+\begin{proof}
+Set $\mu=\nu/\lambda$, $\tau=\lambda t$ and use the common local
+high-Sobolev NS/Euler interval of Proposition~\ref{prop:current-reference-self-burst}.
+The full intrinsic generator on unit original data is
+\[
+ DJ_k[\mu\Delta w+N(w)]
+                =c_k\tau^5-\tfrac32\mu+O(\tau^6)+O(\mu\tau).
+\]
+At time zero $J_k=F=3/8$, $D=1/2$ and the pressure heat term vanishes.
+Its complete later defect remains controlled by the uniform local
+derivative bounds. On this clock $h_\mu\leq\tau$, so the full $g_W$
+bound is uniform as $\mu$ tends to zero and $\rho_k=1+O(\tau)$
+for this fixed $k$. At $\tau=10\mu^{1/5}$, the left side of
+\eqref{eq:current-pressure-stock-burst} equals
+\[
+ \lambda^{8/5}(3/8)^{-3/5}\mu^{6/5}
+       \left[\frac{c_k10^6}{15}-6
+                          +O(\mu^{1/5})+O(\lambda^{-4})\right].
+\]
+The leading bracket is at least $7982803/1587762>0$.
+For sufficiently large finite $\lambda$, the complete remainder is
+smaller than this margin and physical time
+$t=10\nu^{1/5}\lambda^{-6/5}$ lies in the common local interval.
+The threshold may depend on fixed $k$; no uniform assertion is made for
+datum-dependent weights approaching one.
+\end{proof}
+
+For every fixed positive horizon, the same burst forces any common-prefix
+allowance $K_k(\lambda,\lambda,\lambda,\nu,H)$ to be at least a positive
+constant times $\nu^{6/5}\lambda^{2/5}$ for sufficiently large $\lambda$.
+This is finite at every finite original datum; it quantifies required
+payment without paying indefinite renewal.
+
+This does not prove growth of the fully priced stock itself, whose
+reference price may overpay. It does not refute a finite original
+allowance, construct indefinite renewal, or refute regularity.
+
+\paragraph{A larger subtraction needs an independent positivity law.}
+Cancelling the first intrinsic return requires $k=11088/5485>2$.
+An exact smooth mean-zero planar datum tests its universal positivity:
+\begin{gather*}
+ a(x)=((1+\cos x)/2)^8,\qquad K=64,\\
+ w=(a(x)\cos Ky,-a'(x)\sin Ky/K,0),\\
+ \frac VF>\frac12,\quad\frac{F-(11088/5485)V}{F}<0.
+\end{gather*}
+This is a separately specified admissible NS datum, not a field asserted
+to be reached from the original three-parent family.
+The universal contraction $V\leq F$ is sharp even for smooth planar
+fields. For a mean-zero trigonometric $g$ with mean-zero periodic
+primitive $G$, use $w_K=(a(x)g(Ky),-a'(x)G(Ky)/K,0)$.
+Its exact slow pressure is $-\langle g^2\rangle(a^2-\langle a^2\rangle)$;
+the remaining pressure is $O(K^{-2})$ in L2. Thus
+\[
+ \frac VF\longrightarrow
+ \frac{\langle g^2\rangle^2}{\langle g^4\rangle}
+       \left(1-\frac{\langle a^2\rangle^2}{\langle a^4\rangle}\right).
+\]
+Smooth trigonometric approximations to equal positive/negative square-wave
+values make the first factor approach one; concentration of smooth $a$
+makes the second approach one. Every $k>1$ therefore gives negative stock
+somewhere in the admissible class. A larger weight restricted to reached
+three-parent fields remains possible only with a separately proved
+evolving coercivity margin; this planar datum does not refute it.
+
+RPS1--RPS8 and \path{relative_pressure_stock.py} retain the full physical
+variation checks, independent original-history recurrences, formal
+viscosity, original scalar prices and exact planar field. The universal
+multiplier estimate, complete reference envelope and actual local transfer
+are analytic, not newly Lean-certified. Finite intrinsic payment at every
+independent amplitude, general geometry, changing scales and whole-space
+transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -4719,7 +4958,12 @@ Reached self renewal after reference subtraction
  & Exact fifth parameter law and formal viscosity; analytic uniform
    local positive-viscosity transfer against all quartic loss
  & Zero intrinsic allowance fails; finite original payment and
-   indefinite renewal are separate obligations \\
+indefinite renewal are separate obligations \\
+Canonical relative-pressure stock
+ & Exact complete diffusion and pressure-commutator checks; analytic
+   original all-amplitude reference price and actual intrinsic burst
+ & Every fixed coercive scalar subtraction retains intrinsic renewal;
+   finite original payment or an evolving geometric correction remains open \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\

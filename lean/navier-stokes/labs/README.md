@@ -65448,3 +65448,232 @@ independent derivative recurrences, formal viscosity and exact scaled
 gaps check RPP8. The stochastic and local PDE arguments remain analytic.
 The complete self-history allowance, full independent-parameter family,
 general data, changing scales and whole-space transfer remain open.
+
+## Canonical pressure stock has a complete parent price but retains intrinsic renewal
+
+`relative_pressure_stock.py` reuses the complete reference and relative
+equation in RPP1–RPP8. It tests a pressure correction on **actual reached
+relative fields**, retaining their full pressure, viscosity and both
+reference coupling legs. The correction has an original price for its
+entire parent interaction at every independent finite amplitude. Its
+intrinsic history still needs a finite allowance.
+
+### A nonnegative pressure correction and its full evolution
+
+Use the canonical mean-zero pressure `p=p(w)` and tensor-pressure operator
+`T`, with Fourier multiplier `-n tensor n/|n|²` at `n!=0` and zero at the
+origin. Normalized means and the complete tensor multiplier give
+
+```text
+V=mean p², F=mean|w|4, 0<=V<=F,
+J_k=F-kV>=(1-k)F, 0<=k<1, delta=1-k.                  (RPS1)
+```
+
+`V` is the unweighted pressure variance. It differs from the weighted
+joint covariance in FGH8 and FPF1. No scalar pressure gauge is chosen
+afresh along the history. For any solenoidal tangent `v`,
+`Dp(w)[v]=T[w tensor v+v tensor w]`. In particular,
+
+```text
+DV(w)[nu Delta w]
+ =-2nu||grad p||2²
+  -4nu mean[p T(sum_j partial_j w tensor partial_j w)]. (RPS2)
+```
+
+The second term is retained with its sign; pressure diffusion is not
+assumed to damp this corrected stock. The quartic contribution remains
+`DF[nu Delta w]=-nu(3D+4Gdir)` with RPP6's full direction diffusion.
+
+Let `S=(w.grad)U`, `Qgrad=Id-Pi` and `h_U=S-2Qgrad S`. The **literal**
+coupling is `L_Uw=-U.grad w-h_U`. Its pressure derivative retains the
+nonlocal transport commutator:
+
+```text
+C_U=U.grad p-T[U.grad(w tensor w)],
+DV(w)[L_Uw]
+ =2 mean[p {C_U-T[h_U tensor w+w tensor h_U]}].         (RPS3)
+```
+
+Only the mean of `p U.grad p` cancels by incompressibility. Neither
+coupling leg nor the pressure commutator is omitted.
+
+### The complete pressure commutator has an original reference price
+
+For each reference mode `U_k`, `k.U_k=0`, so
+`U_k.q=U_k.(q+k)`. The two canonical pressure multipliers satisfy
+
+```text
+|U_k.q| ||m(q+k)-m(q)||_F <=4 |k| |U_k|.
+```
+
+Indeed the unit-vector difference is at most
+`2|k|/max(|q+k|,|q|)`, the rank-one projector difference costs at most
+twice that, and the transverse scalar product is bounded by
+`|U_k|min(|q+k|,|q|)`. Zero endpoints vanish by incompressibility.
+Young's Fourier convolution inequality therefore gives
+`||C_U||2<=4gW sqrt(F)`, where `gW=sum_k |k||U_hat(k)|` may be replaced
+by the following complete original envelope:
+
+```text
+h(t)=|A|(1-exp(-nu t))/nu,
+gW(t)=exp(-nu t)[|A|+|C| exp(h)(1+h)],
+g<=gW<=gW0 exp(-nu t),
+gW0=|A|+|C| exp(|A|/nu)(1+|A|/nu),
+GW0=gW0/nu, integral_0^infty gW<=GW0.                 (RPS4)
+```
+
+The complete scalar reference has only `x`-frequencies `+1,-1`, but
+every generated `y`-frequency remains. Its absolute Fourier mass and
+first `y`-moment obey the comparison equations
+`f0prime<=(-nu+|A|exp(-nu t))f0` and
+`f1prime<=(-nu+|A|exp(-nu t))f1+|A|exp(-nu t)f0`.
+Their original envelopes are `|C|exp(-nu t+h)` and
+`|C|exp(-nu t+h)h`. These bound the complete gradient sum in RPS4;
+there is no finite-mode reference truncation.
+
+Fix a periodic domain constant `C4` for `||Qgrad v||4<=C4||v||4`.
+This standard multiplier input follows, for example, from Theorem 1 in
+Ruzhansky–Wirth, [On multipliers on compact Lie groups](https://arxiv.org/abs/1303.4968),
+applied to the torus's zero-order gradient-projection symbol.
+It is independent of the fluid and its future. Hölder, tensor-pressure
+L2 contraction and RPS3–RPS4 yield
+
+```text
+||h_U||4<=(1+2C4)g||w||4,
+|DV(w)[L_Uw]|<=[8gW+4(1+2C4)g]F
+             <=CP gW F, CP=12+8C4.
+```
+
+Thus the full reference interaction costs no unknown relative derivative.
+Reuse RPP7's original `G0,Ebar,K1,K2`; for each fixed `0<=k<1`, set
+
+```text
+W_k=(1+J_k)^(2/5),
+q_k=2[4g+k CP gW]/(5delta),
+rho_k=exp(-integral_0^t q_k)
+      >=rho_*,k=exp{-2[4G0+k CP GW0]/(5delta)}>0,
+V_parent,k=delta^(-3/5)K1 exp(-16nu t/5)
+           +delta^(-3/8)K2 exp(-7nu t/2),
+N(w)=-Pi[(w.grad)w],
+i_k=(2/5)(1+J_k)^(-3/5){DJ_k[nu Delta w+N(w)]+nu D},
+(rho_k W_k+V_parent,k)prime<=rho_k i_k.                (RPS5)
+```
+
+The mixed-pressure estimate spends `nu D` before the intrinsic consumer;
+its two receiver powers cost `delta^(-3/5)` and `delta^(-3/8)`.
+Discounting pays the reference strain and the complete variance
+commutator. Both the tail and positive discount floor are finite original
+quantities at **every independent finite** `A,B,C,nu>0`.
+
+One finite original `K_k(A,B,C,nu,H)` bounding `integral rho_k i_k`
+before **every same-datum smooth prefix** would imply
+`W_k<=[W_k(0)+V_parent,k(0)+max(K_k,0)]/rho_*,k` and
+`F<=J_k/delta`. RPP7 then reconstructs the full quartic and the
+established order-one continuation premise. The physical transfer remains
+analytic. Every compatible seam carries the same `U,w,k`, original clock
+and spent stock. This companion criterion is not identified with HPA6.
+
+### Actual intrinsic renewal survives every fixed coercive subtraction
+
+Full NS derivatives on the original histories, after **complete**
+reference subtraction, give
+
+```text
+V(w(t))=A²B^4C²[t^4/10368-nu t^5/1296]+O(t^6),
+DV(w(t))[N(w(t))]=(5485/33872256)A²B^6C² t^5+O(t^6),
+DJ_k(w(t))[N(w(t))]=c_k A²B^6C² t^5+O(t^6),
+c_k=(11088-5485k)/33872256
+   >=5603/33872256>0 for 0<=k<1.                     (RPS6)
+```
+
+The coefficient laws hold throughout the parameter family. As in RPP8,
+half-period translations give even powers of every original parent,
+and the degenerate actual flows have zero relative pressure. The
+quartic variance is divisible by `B^4`; its first possible monomial is
+`A²B^4C²`. The quintic intrinsic variation is divisible by `B^5` and
+even in `B`, giving the first monomial `A²B^6C²`. Weighted degree
+forces the displayed viscosity dependence. Independent full-pressure and
+projected-advection recurrences and formal viscosity check the constants.
+
+This is also an actual positive-viscosity history obstruction to **zero**
+intrinsic allowance. Fix `nu>0` and `0<=k<1`, take original
+`A=B=C=lambda`, and set `mu=nu/lambda`, `tau=lambda t`. The same uniform
+high-Sobolev local NS/Euler interval used in RPP8 gives
+
+```text
+DJ_k[mu Delta w+N(w)]
+ =c_k tau^5-(3/2)mu+O(tau^6)+O(mu tau).
+```
+
+The complete pressure heat defect stays in this expression. On that
+short clock `h_mu<=tau`, so RPS4 bounds the complete reference uniformly
+as `mu` tends to zero and `rho_k=1+O(tau)` for this fixed `k`.
+Integrating **with the entire intrinsic viscous contribution retained**
+at `tau=10mu^(1/5)` gives
+
+```text
+integral_0^t (2/5)rho_k(1+J_k,phys)^(-3/5)
+                    DJ_k,phys[nu Delta w_phys+N(w_phys)]
+ =lambda^(8/5)(3/8)^(-3/5)mu^(6/5)
+   [c_k 10^6/15-6+O(mu^(1/5))+O(lambda^(-4))]>0,       (RPS7)
+c_k 10^6/15-6 >=7982803/1587762>0.
+```
+
+For sufficiently large **finite** `lambda`, the complete remainder is
+smaller than this margin and physical time
+`t=10nu^(1/5)lambda^(-6/5)` lies in the common actual local interval.
+This integrand is no greater than `rho_k i_k`; zero allowance in RPS5
+therefore fails too. The threshold in `lambda` may depend on fixed `k`.
+No uniform assertion is made for datum-dependent `k` approaching one.
+For every fixed positive horizon, RPS7 also forces any common-prefix
+allowance `K_k(lambda,lambda,lambda,nu,H)` to be at least a positive
+constant times `nu^(6/5)lambda^(2/5)` for sufficiently large `lambda`.
+This is finite for each finite original datum; it quantifies a required
+payment without showing that the same resource can pay repeated returns.
+This does not establish growth of the fully priced stock itself,
+refute a finite original allowance, construct indefinite renewal, or
+refute regularity. The reference price can overpay some interactions.
+
+### Increasing the subtraction needs a new positivity theorem
+
+Cancelling the first intrinsic coefficient requires
+`k=11088/5485>2`, outside the universal coercivity range. An exact smooth,
+mean-zero incompressible planar datum tests that proposed repair:
+
+```text
+a(x)=((1+cos x)/2)^8, K=64,
+w=(a(x)cos(Ky),-a'(x)sin(Ky)/K,0),
+V/F>1/2, (F-(11088/5485)V)/F<0.                      (RPS8)
+```
+
+All pressure frequencies are retained. This is a separately specified
+admissible planar NS datum, **not** a field asserted to be reached from
+the original three-parent family.
+
+In fact `V<=F` is sharp even within smooth planar fields. For a smooth
+mean-zero trigonometric `g` with periodic mean-zero primitive `G`, take
+`w_K=(a(x)g(Ky),-a'(x)G(Ky)/K,0)`. As integer `K` tends to infinity,
+
+```text
+V/F -> (mean g²)^2/(mean g^4)
+              *[1-(mean a²)^2/(mean a^4)].
+```
+
+The exact slow pressure is `-(mean g²)(a²-mean a²)`; the remaining
+pressure is `O(K^(-2))` in L2. Smooth trigonometric approximations to
+equal positive/negative square-wave values make the first factor tend
+to one; smooth concentrated `a` makes the second tend to one.
+Consequently every `k>1` makes this scalar stock negative somewhere in
+the admissible class. A larger subtraction restricted to actually
+reachable three-parent fields remains a separate possibility, requiring
+a proved evolving `V/F` margin; the planar datum does not refute it.
+
+Run `python3 lean/navier-stokes/labs/relative_pressure_stock.py --out RESULT.json`.
+The checker retains three complete physical fixtures, five multiplier
+fixtures including zero-frequency endpoints, seven original-history
+fixtures with independent recurrences, formal viscosity, the exact
+planar datum, original scalar prices and source fingerprints. The
+universal multiplier estimate, stochastic reference envelope and uniform
+actual local transfer are analytic, not new Lean PDE certificates.
+The finite intrinsic allowance at every independent amplitude remains
+the family crux; general geometry, changing scales and R³ remain open.
