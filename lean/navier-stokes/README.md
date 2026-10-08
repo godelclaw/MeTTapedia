@@ -147,6 +147,18 @@ an initial sign or a finite numerical prefix does not supply it.
 These physical implications remain analytic with exact checks, not new
 Lean-certified PDE results.
 
+The [compensated parent pressure payment](labs/README.md#an-original-kinetic-square-reserve-pays-compensated-parent-pressure)
+retains the first generated parent's phase and every higher mode. An
+original kinetic-square reserve pays the observed parents' compensated
+pressure exchange on every actual smooth periodic prefix, at every finite
+amplitude. Adding it to the complete quartic gives an exact evolution
+identity with nonnegative diffusion and one explicit hidden-pressure defect.
+An analytic positive-viscosity history from the original coupled family
+refutes a zero allowance for that remaining defect, including the full
+available diffusion. A finite full-datum signed allowance remains open.
+The exact full-field checks support the analytic physical arguments;
+no new Lean PDE result or complete family payment is claimed.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

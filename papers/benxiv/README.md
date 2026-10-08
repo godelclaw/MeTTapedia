@@ -218,6 +218,17 @@ throughout the transient remains open; the initial family sign is not
 that estimate. These are analytic physical implications with exact checks,
 not new Lean-certified PDE results.
 
+An original kinetic-square reserve pays the compensated pressure exchange
+of the three original parents and their first generated parent on every
+smooth periodic history. The complete higher modes and feedback remain in
+one explicit signed defect. Adding this reserve to the full quartic gives
+an exact physical evolution identity and a nonnegative complete diffusion
+price. An analytic actual original-family history at positive viscosity
+refutes a zero allowance for the remaining defect; it does not refute a
+finite allowance from the full datum. This is an analytic all-history
+payment of a specified part, with exact full-field checks, rather than
+the complete arbitrary-amplitude family bound or a new Lean PDE theorem.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical
