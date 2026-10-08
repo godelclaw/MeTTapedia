@@ -62093,3 +62093,281 @@ the age kernel, Markov moment induction, logarithmic/HJB transform and
 strict continuation dissipation. The archive records the source hash.
 The next physical estimate is the COMPLETE higher signed history,
 through its actual nonlocal evolving rate, with no new child reserve.
+
+## Joint geometry reverses while its complete pressure influence is paid
+
+The complete two-shape coefficient of the coupled benchmark has a uniform
+depleting pressure law for all parent ratios and all viscous ages. The
+entire symmetry-compatible band, however, contains a second joint
+direction. Equal-energy data in that same symmetry class have opposite
+higher-fluid pressure returns. The favorable sign is not an invariant
+law for the class.
+
+There is nevertheless a complete positive payment: original kinetic
+dissipation pays the full pressure influence of this joint component on
+all the remaining fluid, at every finite amplitude and on every available
+smooth prefix. Actual stochastic smoothing turns it into a finite
+absolute impulse price. The finer fluid's own signed pressure resultant
+is the remaining sufficient continuation contract.
+
+These are analytic physical estimates and local PDE transfers, supported
+by complete rational Fourier calculations. They are not new Lean PDE
+theorems. The arbitrary-data R3 and T3 objective remains open.
+
+### The complete leading geometry depletes uniformly
+
+Use normalized period-2pi T3 volume, mean-zero unforced smooth flow,
+nu>0, N(v)=-Pi[(v.grad)v], and canonical b(v)=-Q[(v.grad)v].
+Here Pi is the solenoidal Helmholtz projection and Q=Id-Pi.
+Define P(v)=-integral |v|^2 v.b(v). A common pi/2 translation converts
+the original cosine benchmark to its sine phase. In that phase put
+
+    G=(cos x sin y cos z,-2 sin x cos y cos z,-sin x sin y sin z),
+    S=(0,0,sin x cos(2y)), v=XG+YS.
+
+Both fields are incompressible; -Delta G=3G, -Delta S=5S,
+E(G)=3/4 and E(S)=1/4. The common half translation makes v negative,
+so P(v)=DP(v)[Delta v]=0. The COMPLETE homogeneous degree-six law is
+
+    DP(v)[P_(>2)N(v)]
+      =-243X^6/1408
+       -36823055471X^4Y^2/355816581120
+       -723797X^2Y^4/14446080,
+    DP(v)[P_(<=2)N(v)]
+      =-41X^4Y^2/2240-601X^2Y^4/39424.                 (GPD1)
+
+The first rate is strictly negative for X!=0, without smallness.
+The checker uses the functional's homogeneous degree, seven exact
+unisolvent points, and independent unused rational fields. All nonlinear
+convolution outputs and canonical pressure are retained.
+
+For u0=(A sin y+B sin z,0,C sin x), the ENTIRE third solution-map
+coefficient of P_(>2)u is XG+YS, where tau=nu t and
+
+    X=ABC tau^2 exp(-3tau)/(6nu^2),
+    Y=A^2C exp(-3tau)(2tau-1+exp(-2tau))/(8nu^2).       (GPD2)
+
+The full polarized forcing legs and exact heat convolutions reconstruct
+every mode and clock term. Thus (GPD1) applies at every age and parent
+ratio to this complete coefficient. It is not an exact finite-amplitude
+solution or a closed invariant shape class. Later nonlinear output
+changes the geometry.
+
+### The entire compatible band has an additional shared direction
+
+Let a=cos x sin y cos z, d=sin x sin y sin z and
+c=sin x cos y cos z. Define
+
+    R1=(a,-c,0), R2=(a,0,d), G=2R1-R2,
+    E(alpha R1+beta R2+YS)
+       =(alpha^2+alpha beta+beta^2+Y^2)/4.              (GPD3)
+
+After the common pi/2 translation back to cosine phase, R1 and R2
+span the ENTIRE solenoidal band-three space fixed by the benchmark's
+three spatial symmetries. Its full real dimension is 16; the exact
+constraint matrix has rank 14, and the two named columns are independent.
+S has those same symmetries. Uniqueness preserves the symmetries of
+actual available solutions. The joint alpha beta term cannot be dropped.
+
+The compatible data
+
+    v_plus =R1+(1/2)R2+8S,
+    v_minus=R1-(3/2)R2+8S
+
+both have energy 263/16, P=0 and DP[Delta v]=0. Their higher rates are
+
+    DP(v_plus )[P_(>2)N(v_plus )]
+       =33879997439341/40325879193600 >0,
+    DP(v_minus)[P_(>2)N(v_minus)]
+       =-703353935444513/4839105503232 <0.             (GPD4)
+
+For actual unforced positive-viscosity local flows from these data,
+rho(0)=v and rho_t(0)=nu Delta v+P_(>2)N(v). Hence
+P_rho(t)=t times the respective coefficient+O(t^2).
+Independent full viscous time jets check the projected and unprojected
+rates separately. With shear 3 the plus field has positive FULL pressure
+production but negative HIGHER production. Those are distinct observations;
+the shear-8 example has the higher-fluid reversal in (GPD4).
+
+These are genuine symmetry-compatible initial data with NONEMPTY higher
+fluid. Reachability of these orientations from the original three-mode
+datum is not proved. They refute permanent depletion from symmetry alone,
+not its finite full-datum history allowance or global regularity.
+
+### One original reserve pays the complete mixed pressure at all amplitudes
+
+For the SAME actual unforced fluid let p=P_(<=2)u, rho=P_(>2)u,
+E=||u||2^2 and Z=||grad u||2^2. Let q be the exact L2 projection of
+rho onto the joint R1,R2 band-three space and the S direction in band
+five, in the original cosine phase. Set r=rho-q. This retains the
+entire compatible band three and one named band-five direction, not
+the whole band five. Projection commutes with Delta and preserves
+energy and gradient orthogonality. q and r receive the actual full
+feedback; neither is an independently prescribed flow or force.
+
+The complete pressure difference is
+
+    B_q=b(rho)-b(r)=-Q[((2rho-q).grad)q].              (GPD5)
+
+The divergence-free Lie bracket removes the other mixed derivative
+under Q, placing both mixed directions on q. No pressure output is
+truncated. Its eight band-three modes and four band-five modes give
+
+    ||grad q||op,infinity^2<=44 E_q,
+    ||Hess q||F,infinity^2<=172 E_q,
+    44=8*3+4*5, 172=8*9+4*25.
+
+Differentiate the FULL product in (GPD5). Projection contraction,
+||2rho-q||2<=2sqrt(E), ||grad(2rho-q)||2<=2sqrt(Z), and
+E_q<=E<=Z yield
+
+    ||grad B_q||2
+       <=2sqrt(44 E_q Z)+2sqrt(172 E_q E),
+    ||grad B_q||2^2<=1560 E Z,
+    R_mix=390E^2/nu>=0,
+    R_mix_prime+||grad B_q||2^2<=0.                   (GPD6)
+
+Indeed Eprime=-2nu Z and 4(sqrt44+sqrt172)^2<1560; the strict
+radical certificate is 44*172<87^2. On EVERY inherited interval [a,t],
+
+    integral ||grad B_q||2^2<=390E(a)^2/nu,
+    integral ||grad B_q||2<=sqrt1560 E(a)/(2nu).
+
+The latter uses sqrt(EZ)<=Z, not a future derivative bound.
+The same finite original kinetic reserve covers every later change,
+including receiving energy from the remaining fluid.
+
+B_q has zero mean. Reuse the fixed domain Sobolev constant S_6 and
+the actual drift-independent passive Nash bound from (PPM4).
+Young and old ages, split at 1/nu, give
+
+    E_backward integral_a^t |B_q(s,Y_(t-s))| ds
+       <=C_Nash S_6(sqrt3120+sqrt1560)E(a)/nu
+       <=M_mix=96 C_Nash S_6 E0/nu.                  (GPD7)
+
+This is expected TOTAL ABSOLUTE impulse on the SAME backward
+trajectories, at all endpoints and available prefixes. It is not a
+deterministic bound on every path. The ordered Markov moment and
+logarithmic/HJB argument of (PPM6)--(PPM7) applies to B_q as well.
+For smooth logarithmic equations at source zeros, use
+sqrt(|B_q|^2+epsilon^2)-epsilon<=|B_q| and pass to the limit;
+no differentiability of the unregularized norm is presumed.
+Compatible composition carries inherited memory, clock and E0.
+It does not reissue M_mix or sum fresh subinterval prices.
+
+### The actual remaining continuation consumer
+
+The passive propagator is linear along the FULL same fluid. Thus
+
+    I_rho=I_r+I_mix,
+    I_r=int_0^t P^u_(s,t)b(r(s))ds,
+    ||I_mix||infinity<=M_mix.                         (GPD8)
+
+The missing theorem is one K_r(u0,nu,H)<infinity fixed BEFORE
+ALL same-datum prefixes, with ||I_r||infinity<=K_r.
+If proved, (PPM9)--(PPM10) apply with K_I=K_r+M_mix:
+
+    U_*=sqrt(12E0)+||rho0||infinity+M_p+M_mix+K_r,
+    Z(t)<=Z0 exp(U_*^2 H/nu).                         (GPD9)
+
+Here M_p is the already paid complete parent price. There is no
+independent NS equation for r and no equivalence asserted between
+this resultant and the signed quartic K_G contract.
+The exact receiving Lean statements remain
+FourierTameContinuation.exists_tameSolutionOn_of_orderOne and
+WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound.
+The new payment and transfer are analytic, not new Lean declarations.
+This trigonometric payment is periodic; it supplies no finite-energy
+whole-space construction or scale-uniform price.
+
+### A zero visible parent still leaves internally generated pressure
+
+A separate generic near-shear example clarifies why the parent HJB
+action alone cannot dominate arbitrary higher histories. Set
+
+    T_plus=(-1,0,1)cos(x+y+z), T_minus=(0,1,-1)cos(x+y+z),
+    V_delta_plus/minus=S+delta T_plus/minus.
+
+Both have E0=1/4+delta^2 and zero initial P and heat variation. The
+complete full-field pressure derivatives are
+
+    d_plus =delta^2(48095021-507319032delta^2)/8778369600,
+    d_minus=-delta^2(28085993+66410168delta^2)/479278800.
+                                                               (GPD10)
+
+For every 0<|delta|<=1/4, d_plus>0>d_minus. Both actual ordinary
+stretching derivatives are positive: 61delta^2/56 and 11delta^2/20.
+The fields approach the SAME organized shear in each fixed Sobolev
+norm; uniform vorticity-direction coherence at zeros is not asserted.
+These transverse waves are OUTSIDE the benchmark's fixed symmetries.
+They are not claimed reachable from its original three-mode datum.
+
+For u0=lambda V_delta(Kx), integer K>=2, translation uniqueness
+preserves KZ3 on all prefixes. Thus p=h_p=0 throughout, although
+the canonical higher pressure is nonzero and the actual pressure
+resultant starts changing. Its initial source squared norm is
+lambda^4 K^2 delta^2 times 11/105 or 44/105.
+A finite multiplier of the ZERO parent HJB action alone cannot
+bound that resultant, even if the multiplier depends on the datum.
+An additional higher-data stock remains allowed and necessary.
+
+For fixed positive-branch delta and K, uniform smooth local theory
+at mu=nu K/lambda in [0,1] also gives positive original constants
+c,Fmin,Fmax,C_D,tau0 with P>=c tau and D_f<=C_D. Actual scaling gives
+
+    integral a_rho
+       >=(4/5)c(1+Fmax)^(-3/5)tau0^2 lambda^(8/5)
+         -(4nu K/5)C_D Fmin^(-3/5)tau0 lambda^(3/5)>0
+                                                               (GPD11)
+
+for sufficiently large finite lambda. This refutes payment of that
+signed burst from zero parent action ALONE. It does not refute a
+finite full-datum allowance or construct an unforced singularity.
+
+### A complete pressure price in the established small-data regime
+
+There is a positive full-history payment for these examples after
+choosing their original amplitudes sufficiently small. Use actual
+J=||(-Delta)^(3/2)u||2^2 and D3=||(-Delta)^2u||2^2.
+The complete Fourier lattice sums satisfy
+L3=sum |k|^-6<=L2=sum |k|^-4<42. Max-norm shells contain 24n^2+2
+points, so L2<=4pi^2+pi^4/45<42. Complete product convolution and
+J<=D3 give |B3|<=C3sqrt(J)D3, where
+B3=<(-Delta)^3u,N(u)> and C3=16sqrt42 is conservative.
+
+If J0<=nu^2/172032=nu^2/(16C3^2), continuity and absorption give
+Jprime<=-nu D3<=-nu J on all prefixes. This is classical small-data
+control. The differentiated full pressure product then gives, for
+b(u) or b(P_(>2)u),
+
+    ||grad b||2^2<=168J^2,
+    R_b=84J^2/nu>=0,
+    R_bprime+||grad b||2^2<=-168J(D3-J)<=0,
+    M_b=52 C_Nash S_6 J0/nu.                          (GPD12)
+
+The same actual stochastic argument pays total absolute pressure
+impulse, all finite moments and the logarithmic action. It therefore
+pays the actual remaining pressure source, not only parent input.
+For the lattice data J0=lambda^2 K^6(125/4+27delta^2); any finite
+K admits a positive small lambda satisfying this condition. These
+are actual global regular examples with positive geometric bursts
+and one complete payment. They do not leave the small-data region.
+
+At arbitrary amplitude the exact SAME candidate has the unpaid defect
+
+    R_bprime+||grad b||2^2
+       <=(336/nu)J B3-168J D3.                        (GPD13)
+
+Treating J0 as a bound on future J would assume the missing estimate.
+No such absorption, domination or complete finer payment is proved
+at arbitrary amplitude.
+
+Run python3 -O labs/geometric_pressure_departure.py.
+The archive records its source hash, full shape-law fixtures,
+solution-map reconstruction, exact symmetry rank and both actual
+viscous projected rates. Three full mixed-pressure fixtures have equal
+energy and finer frequencies 1,4,16; every pressure mode and product
+derivative is retained. Scalar checks verify the all-amplitude reserve,
+stochastic price, small-data price and full unpaid defect.
+The next estimate is (GPD8)'s COMPLETE finer resultant on actual histories,
+with controlled evolving geometry and no fresh parent reserve.

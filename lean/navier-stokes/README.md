@@ -17,40 +17,27 @@ history interface uses the existing `GSLT.Core.LooseRelationEquipment`.
 The [stochastic-geometry overview](../../papers/benxiv/goertzel_ns.pdf)
 ([source](../../papers/benxiv/goertzel_ns.tex)) gives the current mathematical
 trajectory: actual compatible histories, signed continuation contracts,
-original-parent payment, the coupled depleting correction and the open
-arbitrary-data history estimate. A separate reciprocal benchmark now has
-a complete original-data pressure payment and signed stretching allowance.
-The unit-amplitude coupled benchmark also has a complete stretching payment,
-including a persistent reversal of its original vertical parent.
-The aligned residual can also deplete first and amplify later on one actual
-unforced history. A global small-data comparison gives positive ordinary
-and weighted total residual work, and an explicit reserve pays the entire
-leading renewal. The higher nonlinear defect remains open at arbitrary
-amplitude.
-Retaining the entire actual first generated band now supplies an analytic
-payment for its complete joint interaction at every amplitude. Its three
-compatible shapes generate nonzero coupled output, which the payment
-retains. The higher tail's complete leading coefficient is depleting over
-all time. Its next complete correction has three amplifying parent channels
-with finite original-data prices. A continuous-prefix enclosure also gives
-a later positive higher-tail return on the same actual coupled family,
-including the original history weight. The full nonlinear history remains open.
-The complete moving-parent pressure coupling and the entire parent source
-in the higher fluid's material equation also have original-data payments
-at every finite amplitude, with general fixed-interface versions in both
-domains. A physical Bellman supersolution pays the source's full quartic
-work. The remaining signed self-pressure history has an explicit
-continuation consumer. Own-pressure concentration can be positive during
-vorticity depletion, so a permanent favorable sign or zero allowance fails;
-one finite original-data allowance for the complete history remains open.
-The complete parent source's derivative also has an original-data payment.
-Incompressible Nash smoothing bounds its total absolute impulse along the
-actual backward stochastic paths, including all finite moments. A physically
-identified logarithmic/HJB potential has a nonnegative periodic gradient-action
-reserve. The higher fluid's signed pressure resultant remains open; a finite
-original bound gives an explicit velocity and order-one continuation bound.
-Its appendices retain the earlier SG and
-microlocal derivations. Detailed derivations and exact checks remain in the
+stochastic viscosity and a finite original reserve paying renewed geometry.
+The intended arbitrary-data global regularity proof on both R3 and T3
+remains open. The document separates Lean-certified continuation implications
+from analytic physical payments, exact calculations and enclosed individual
+histories; its appendices retain the earlier SG and microlocal derivations.
+
+Original kinetic dissipation pays the complete moving-parent source,
+its derivative and its stochastic impulse at every finite amplitude.
+A physically identified logarithmic/HJB potential has a nonnegative
+periodic action reserve. The entire retained joint higher component also
+has a complete mixed-pressure history payment, including all later feedback.
+Its leading geometry depletes uniformly, while an additional compatible
+orientation permits actual positive pressure returns. The payment therefore
+follows the full history without requiring a permanent favorable sign.
+
+The remaining sufficient contract bounds the finer fluid's own signed
+pressure resultant on the same stochastic paths, before all same-datum
+smooth prefixes. It gives an explicit velocity and order-one continuation
+bound if proved. Arbitrary-amplitude finer payment, controlled changing
+scales and general geometry are unresolved. Detailed derivations, prior
+complete benchmark payments and exact checks are in the
 [lab catalogue](labs/README.md).
 
 ## Pinned dependencies
@@ -75,6 +62,21 @@ desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
 
+The [joint geometric pressure payment](labs/README.md#joint-geometry-reverses-while-its-complete-pressure-influence-is-paid)
+retains the entire two-direction symmetry-compatible band three and a named
+band-five shear. One original kinetic reserve pays its complete canonical
+pressure influence on all remaining fluid at every amplitude, even when
+that fluid changes its motion. Actual stochastic smoothing bounds the
+total absolute impulse. Equal-energy data with the same benchmark symmetries
+have opposite higher-fluid pressure returns; reachability from the original
+three-mode datum is not asserted. The complete leading coefficient still
+has a uniform depleting law at all parent ratios and viscous ages.
+A separate near-shear construction shows that a zero visible-parent action
+cannot price arbitrary higher pressure without an additional initial stock.
+The remaining finer resultant and the arbitrary-data goal stay open.
+The physical history payments and local PDE transfers are analytic with
+exact checks, not new Lean theorems.
+
 The [complete stochastic parent memory](labs/README.md#stochastic-viscosity-pays-the-complete-parent-memory)
 uses actual kinetic dissipation to pay the entire source gradient, then
 viscous smoothing to bound its complete expected absolute impulse on the
@@ -84,9 +86,10 @@ logarithmic/HJB potential and a nonnegative action reserve on the torus.
 General fixed-interface payments apply in both domains, with prices growing
 with resolution. The remaining signed higher-pressure resultant has a precise
 continuation consumer; neither it nor domination by the HJB reserve is proved.
-The first autonomous higher pressure return depletes in the tested actual
-local flows, while changing parents drive the earliest positive pressure
-concentration. A permanent favorable sign does not follow. The physical
+The first autonomous higher pressure return depletes uniformly in the
+complete leading two-shape class, while changing parents drive the earliest
+positive pressure concentration. The entire compatible band permits both
+signs; a permanent favorable sign does not follow. The physical
 history estimates and reconstruction remain analytic with exact checks.
 
 The [complete material-parent payment](labs/README.md#the-complete-material-parent-is-paid-signed-pressure-renewal-remains)

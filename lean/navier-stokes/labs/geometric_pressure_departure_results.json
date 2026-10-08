@@ -1,0 +1,238 @@
+{
+  "actual_transverse_departures": {
+    "actual_local_transfer": "P(t)=d_delta*t+O(t^2), g(t)=c_delta*t+O(t^2); every fixed nu>0",
+    "orientations": [
+      {
+        "fixtures": [
+          {
+            "actual_pressure_rate": "1075545767/21945924000000",
+            "actual_stretching_rate": "61/5600",
+            "delta": "1/10",
+            "initial_pressure_gradient_cost": "11/10500",
+            "original_energy": "13/50"
+          },
+          {
+            "actual_pressure_rate": "60055361371/109729620000000000",
+            "actual_stretching_rate": "61/560000",
+            "delta": "1/100",
+            "initial_pressure_gradient_cost": "11/1050000",
+            "original_energy": "2501/10000"
+          },
+          {
+            "actual_pressure_rate": "327379901/5269216352400",
+            "actual_stretching_rate": "61/686",
+            "delta": "-2/7",
+            "initial_pressure_gradient_cost": "44/5145",
+            "original_energy": "65/196"
+          }
+        ],
+        "polarization": [
+          -1,
+          0,
+          1
+        ],
+        "pressure_coefficients": [
+          "127573/23284800",
+          "-1921663/33251400"
+        ],
+        "stretching_coefficient": "61/56"
+      },
+      {
+        "fixtures": [
+          {
+            "actual_pressure_rate": "-718752367/1198197000000",
+            "actual_stretching_rate": "11/2000",
+            "delta": "1/10",
+            "initial_pressure_gradient_cost": "11/2625",
+            "original_energy": "13/50"
+          },
+          {
+            "actual_pressure_rate": "-35115792521/5990985000000000",
+            "actual_stretching_rate": "11/200000",
+            "delta": "1/100",
+            "initial_pressure_gradient_cost": "11/262500",
+            "original_energy": "2501/10000"
+          },
+          {
+            "actual_pressure_rate": "-1641854329/287687099700",
+            "actual_stretching_rate": "11/245",
+            "delta": "-2/7",
+            "initial_pressure_gradient_cost": "176/5145",
+            "original_energy": "65/196"
+          }
+        ],
+        "polarization": [
+          0,
+          1,
+          -1
+        ],
+        "pressure_coefficients": [
+          "-2160461/36867600",
+          "-39719/286650"
+        ],
+        "stretching_coefficient": "11/20"
+      }
+    ],
+    "parent_history": "Translation uniqueness preserves KZ^3 for K>=2, so p=h_p=0 on ALL available prefixes",
+    "scope": "Actual PDE initial derivatives and analytic local-flow transfer; initial higher fluid is nonempty"
+  },
+  "complete_joint_pressure_payment": {
+    "actual_stock": "R_mix=390E(t)^2/nu; R_mixprime+||grad(b(rho)-b(r))||2^2<=0",
+    "complete_fixtures": [
+      {
+        "complete_mixed_pressure_gradient_cost": "77601/128",
+        "frequency": 1,
+        "gradient_energy": "1723/16",
+        "original_energy": "347/16",
+        "paid_rate": "116586795/32"
+      },
+      {
+        "complete_mixed_pressure_gradient_cost": "733523/128",
+        "frequency": 4,
+        "gradient_energy": "7183/16",
+        "original_energy": "347/16",
+        "paid_rate": "486037695/32"
+      },
+      {
+        "complete_mixed_pressure_gradient_cost": "11590163/128",
+        "frequency": 16,
+        "gradient_energy": "94543/16",
+        "original_energy": "347/16",
+        "paid_rate": "6397252095/32"
+      }
+    ],
+    "consumer": "I_rho=I_r+I_mix on the SAME actual paths; if ||I_r||infinity<=K_r(original,nu,H), then K_I<=K_r+M_mix",
+    "full_stochastic_price": "M_mix=96 C_Nash S E0/nu, all amplitudes and ALL available prefixes",
+    "geometry_constants": [
+      44,
+      172,
+      1560
+    ],
+    "scope": "Analytic complete physical payment; full finer resultant I_r remains open"
+  },
+  "complete_viscous_profile": {
+    "fixtures": [
+      {
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "complete_higher_modes": 12
+      },
+      {
+        "amplitudes": [
+          2,
+          3,
+          5
+        ],
+        "complete_higher_modes": 12
+      },
+      {
+        "amplitudes": [
+          -2,
+          1,
+          -3
+        ],
+        "complete_higher_modes": 12
+      }
+    ],
+    "meaning": "The complete third solution-map coefficient, not a closed finite-amplitude NS trajectory",
+    "physical_clock": "tau=nu*t; X=ABC*tau^2*exp(-3tau)/(6nu^2); Y=A^2C*exp(-3tau)*(2tau-1+exp(-2tau))/(8nu^2)"
+  },
+  "joint_shape_law": {
+    "all_real_law": "DP(XG+YS)[P>2N(XG+YS)]=-aX^6-bX^4Y^2-cX^2Y^4, a,b,c>0",
+    "fixtures": [
+      {
+        "X": "1",
+        "Y": "-3",
+        "higher_self_rate": "-18554060593/3594106880",
+        "low_feedback_rate": "-39411/28160"
+      },
+      {
+        "X": "1",
+        "Y": "-2",
+        "higher_self_rate": "-370456912249/266862435840",
+        "low_feedback_rate": "-3907/12320"
+      },
+      {
+        "X": "1",
+        "Y": "-1",
+        "higher_self_rate": "-348178030897/1067449743360",
+        "low_feedback_rate": "-6613/197120"
+      },
+      {
+        "X": "1",
+        "Y": "0",
+        "higher_self_rate": "-243/1408",
+        "low_feedback_rate": "0"
+      },
+      {
+        "X": "1",
+        "Y": "1",
+        "higher_self_rate": "-348178030897/1067449743360",
+        "low_feedback_rate": "-6613/197120"
+      },
+      {
+        "X": "1",
+        "Y": "2",
+        "higher_self_rate": "-370456912249/266862435840",
+        "low_feedback_rate": "-3907/12320"
+      },
+      {
+        "X": "1",
+        "Y": "3",
+        "higher_self_rate": "-18554060593/3594106880",
+        "low_feedback_rate": "-39411/28160"
+      }
+    ],
+    "higher_negative_coefficients": [
+      "243/1408",
+      "36823055471/355816581120",
+      "723797/14446080"
+    ],
+    "low_negative_coefficients": [
+      "0",
+      "41/2240",
+      "601/39424"
+    ],
+    "scope": "Exact complete joint field law; its evolving shape class is not NS invariant"
+  },
+  "physical_pressure_payment": {
+    "actual_logarithm": "V_b=2nu log E_backward exp(theta integral |b|); the actual higher pressure source and full drift are retained",
+    "actual_source_bound": "||grad b(P>2u)||2^2<=168J^2, including every pressure output",
+    "boundary": "No arbitrary-data defect payment or whole-space transfer is proved; no zero-parent-action domination without a higher-data reserve",
+    "certification": "Scalar certificates; full PDE, stochastic histories and uniform local comparisons are analytic",
+    "complete_pressure_reserve": "R_b=84J^2/nu>=0; R_bprime+||grad b||2^2<=0 in the established small-data regime",
+    "continuation": "||I_rho||infinity<=M_b; combine with PPM10, or ||u||infinity<=||u0||infinity+M_b in the lattice example",
+    "smallness": "J0<=nu^2/172032; J=||(-Delta)^(3/2)u||2^2",
+    "stochastic_absolute_price": "M_b=52 C_Nash S J0/nu, before ALL available same-datum prefixes",
+    "unpaid_full_defect": "R_bprime+||grad b||2^2<=(336/nu)J B3-168J D3, B3=<(-Delta)^3u,N(u)>"
+  },
+  "recognized_compatible_geometry": {
+    "constraint_rank": 14,
+    "full_real_dimension": 16,
+    "joint_fixed_dimension": 2,
+    "opposite_sign_data": [
+      {
+        "alpha": "1",
+        "beta": "1/2",
+        "complete_actual_pressure_rate": "1472579930305901/40325879193600",
+        "higher_self_rate": "33879997439341/40325879193600",
+        "original_energy": "263/16",
+        "shear": "8"
+      },
+      {
+        "alpha": "1",
+        "beta": "-3/2",
+        "complete_actual_pressure_rate": "-3179768399652517/24195527516160",
+        "higher_self_rate": "-703353935444513/4839105503232",
+        "original_energy": "263/16",
+        "shear": "8"
+      }
+    ],
+    "scope": "Actual symmetry-compatible initial data. Reachability from the original three-mode datum is not asserted."
+  },
+  "source_sha256": "f7f9a5026baa817a68b4f77bd75b7247ec53d6a5d83e0152739154d651ccd61f",
+  "status": "Exact complete identities and scalar certificates. Analytic actual-flow and stochastic results, not newly Lean-certified. Arbitrary-data R3/T3 goal open."
+}
