@@ -417,31 +417,23 @@ independent occurrence supply remain open. The
 \href{../../tools/fourcolor/near-linear/fold-input-measurements.json}{sixteen-root audit}
 excludes the complete Four Colour theorem and bulk repair tables.
 
-A further repair law controls the actual neighbours of a boundary vertex.
-One exterior component changes its three colour-one neighbours; its other
-two neighbours have colour two. The vertex then becomes a singleton in a
-fresh colour pair. A second switch and one shared core formula reconstruct
-the whole ambient colouring. Any compatible five-vertex witness lifts to
-that common endpoint. Two different planar spheres supply genuine
-smaller-map inputs and consume the same law. A short palette argument
-shows that their proper intermediate exterior cannot extend to the auxiliary
-fold: folded-map compatibility supplies the induction entrance, but need
-not persist during repair. The
+A neighbour-controlled law reconstructs the whole map through a component
+switch followed by a fresh singleton switch. Any compatible five-vertex
+witness lifts to the same endpoint. Two planar spheres consume the law;
+their proper intermediate exterior cannot extend to the auxiliary fold.
+Fold compatibility supplies the entrance, but need not persist during
+repair. The
 \href{../../tools/fourcolor/near-linear/neighbour-release-measurements.json}{twenty-three-root audit}
-checks this chain without a strategy table. The component connections and
-initial colour lists remain hypotheses; deriving useful choices from
-arbitrary induction colourings and independent geometry remains open.
+checks this chain without a strategy table. Initial colour lists and
+component connections remain hypotheses.
 
-A shared triangle-closing law now isolates a necessary obstruction. If the
-retained seven-vertex relation is nonempty but the last triangle cannot
-close, every available colour occurs in every compatible pair. There is
-one common closing colour, or two closing colours force one unordered pair.
-An unblocked choice reconstructs the whole source and ambient colouring,
-fixing the current exterior. Both neighbour-release spheres consume this
-contract. The
+A shared triangle law characterizes failed closure when the retained
+seven-vertex relation is nonempty: every available closing colour occurs
+in every compatible pair. Two closing colours force one unordered pair.
+An unblocked choice reconstructs the whole source and ambient colouring.
+The
 \href{../../tools/fourcolor/near-linear/triangle-blocking-measurements.json}{twenty-eight-root audit}
-passes without a strategy table. Empty earlier relations remain a separate
-branch; the classification does not supply a successful repair or coverage.
+checks this contract. It classifies failure, rather than selecting a repair.
 
 A revised induction input retains seven interior source vertices and one
 joint witness. One literal planar hole surgery removes the final degree-five
@@ -460,6 +452,15 @@ checks the general law and all-input literal consumer, including its shared
 seven-vertex witness. Independently, 100,515 inputs in seven fixed spheres
 pass: 81,078 close and 19,437 reach preparation. Prepared-end finishing,
 a varying internal family and independent occurrence coverage remain open.
+
+One prepared-end branch now finishes on the intended three-hole piece.
+A retained source vertex moves twice through overlapping actual components.
+Complete local stars derive the release conditions; one common source
+witness restores all three holes in the ambient map. The
+\href{../../tools/fourcolor/near-linear/adjacent-release-measurements.json}{nineteen-root audit}
+checks the uniform conditional law and two actual inputs. Ordered-boundary
+and connection guards remain hypotheses. This supplies a finishing branch;
+the general prepared-end selector and occurrence supply remain open.
 
 Full closure requires all three global ingredients: geometric supply of
 the admitted families, a valid well-founded reduction, and compatible
@@ -492,10 +493,9 @@ three base forms and nine further inputs have shared repairs \\
 \end{center}
 
 Dependency audits admit only \texttt{propext}, \texttt{Classical.choice} and
-\texttt{Quot.sound}. The distinction and alternating-cap consumers exclude
-the complete theorem and bulk repair tables. Program tests and local replay
-timings establish neither algorithmic bounds nor whole-proof savings.
-The \href{fourcolor-compositional/README.md}{integration guide} maps theorems
-to sources; the
-\href{../../tools/fourcolor/classical/compression-ledger.json}{compression ledger}
-and replay receipts record scope, costs and remaining obligations.
+\texttt{Quot.sound}. These repair audits exclude complete Four Colour
+endpoints and bulk tables. The
+\href{fourcolor-compositional/README.md}{integration guide},
+\href{../../tools/fourcolor/classical/compression-ledger.json}{ledger} and
+receipts record scope and costs; local tests and timings establish neither
+algorithmic bounds nor whole-proof savings.

@@ -1,0 +1,95 @@
+{
+  "classification": "KERNEL_CHECKED_CONDITIONAL_FINISHING_BRANCH; COMPLETE_FAMILY_GOAL_OPEN",
+  "claim": "A physical component switch releases an adjacent pair for a fresh overlapping component switch. One joint D0099 source witness then reconstructs the whole ambient colouring and restores all three omitted vertices.",
+  "uniform_domain": {
+    "release_law": "Arbitrary graph, palette and first-component size, with explicit local exit, entry and sole-neighbour conditions.",
+    "source_consumer": "Any finite receiving graph with an injective D0099 reading and complete source core stars; the specified ordered boundary and local colour/star reading remain hypotheses.",
+    "connections": "After rooting the first component at the source vertex, port zero is in it and port nine is outside it. These connection guards remain explicit.",
+    "internal_family_parameter": false
+  },
+  "audit": {
+    "target": "MettapediaFourColor.StripAdjacentAudit",
+    "roots": 19,
+    "dependency_declarations": 11923,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false,
+    "bulk_repair_tables": false
+  },
+  "actual_consumers": {
+    "planar_spheres": 1,
+    "prepared_inputs": 2,
+    "partial_graph": "The actual induced graph omitting source core vertices 0,2,5.",
+    "shared_vertex_colours": [
+      0,
+      1,
+      2
+    ],
+    "open_piece_commands": 2,
+    "five_vertex_coordination_cost": "Additional finite physical history; no two-switch bound for that history is claimed."
+  },
+  "new_lean_source_bytes": 35686,
+  "new_strategy_table_bytes": 0,
+  "lean_sources": [
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/AdjacentRelease.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentReconstruction.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentExample.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentAudit.lean"
+  ],
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/AdjacentRelease.lean": "62c5580be155f8da28f3c9fefa0eb3d8a421f5de52298c0c8cdb00abb11dc391",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentReconstruction.lean": "aa120e63ab286dffc3c3729b15cba3e8c8800b12d2b1bf03236adf4f6f3cab3e",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentExample.lean": "9a0d20b9f072a2f4b72a4eafd4cff4391fc27915c155cab7ea5f9d16f36ba997",
+    "lean/fourcolor-classical/MettapediaFourColor/StripAdjacentAudit.lean": "b0634683358d9d1e2a9e58460884477e5edd347d7a2c90e010e183cb87fa15e1"
+  },
+  "kernel_replay": [
+    {
+      "module": "MettapediaFourColor.StripAdjacentReconstruction",
+      "source_sha256": "aa120e63ab286dffc3c3729b15cba3e8c8800b12d2b1bf03236adf4f6f3cab3e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.159,
+      "olean_bytes": 728832,
+      "olean_sha256": "37003078380d27cd334a9ab6419e17fe24b147398e5b4fdf8bce219d37e396be"
+    },
+    {
+      "module": "MettapediaFourColor.StripAdjacentExample",
+      "source_sha256": "9a0d20b9f072a2f4b72a4eafd4cff4391fc27915c155cab7ea5f9d16f36ba997",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.5,
+      "olean_bytes": 548840,
+      "olean_sha256": "465deb1fd35f35f0d02996450efd574bba6d14fdc06634fb7d9a9c488812737b"
+    },
+    {
+      "module": "MettapediaFourColor.StripAdjacentAudit",
+      "source_sha256": "b0634683358d9d1e2a9e58460884477e5edd347d7a2c90e010e183cb87fa15e1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.623,
+      "olean_bytes": 4280,
+      "olean_sha256": "1ee20c23df537c5372b5d0b18d70e13b21ba4543c40b9712fbbe7d0355a3e3bc"
+    }
+  ],
+  "generic_olean_bytes": 193360,
+  "independent_replay": {
+    "script": "audit_adjacent_release.py",
+    "inputs": "adjacent-release-inputs.json",
+    "receipt": "adjacent-release-audit.json",
+    "selected_inputs": 12,
+    "classification": "Program check; selected cases only. No intermediate internal reselection in the failed seven-retained-vertex two-query attempt. Compatible five-vertex choices in the successful open-piece attempt can require additional physical switches."
+  },
+  "gates": {
+    "kernelComplete": "passed",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed",
+    "MettapediaFourColor.StripAdjacentAudit": "passed"
+  },
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "remaining": [
+    "A selector and successful continuation for every geometrically admissible prepared end.",
+    "A valid replacement over an internally varying construction family.",
+    "Independent occurrence and guard supply consumed in a named coverage branch."
+  ]
+}

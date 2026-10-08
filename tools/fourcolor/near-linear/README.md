@@ -1,5 +1,50 @@
 # Near-linear Four Colour catalogue bridges
 
+## Overlapping components finish a three-hole branch
+
+[AdjacentRelease](../../../lean/mettapedia/Mettapedia/GraphTheory/Kempe/AdjacentRelease.lean)
+proves a law for arbitrary graphs, palettes and first-component sizes. A first
+switch moves a neighbour into a new colour pair. Complete neighbour conditions
+then make that neighbour and its adjacent vertex one actual component. The
+second switch moves the shared vertex again; disjoint repair supports are not
+required.
+
+[StripAdjacentReconstruction](../../../lean/fourcolor-classical/MettapediaFourColor/StripAdjacentReconstruction.lean)
+consumes this law in the actual three-hole strip. Properness and the ordered
+boundary force its five retained source colours. Exact local stars derive the
+release guards. The two switches supply one common eight-vertex source witness,
+which reconstructs the whole ambient colouring. The exterior history lifts
+from every compatible old five-vertex witness. Its length can exceed the two
+open-piece commands.
+
+[Two checked inputs](../../../lean/fourcolor-classical/MettapediaFourColor/StripAdjacentExample.lean)
+on one source-preserving planar sphere consume the same law. The shared source
+vertex moves `0 → 1 → 2`; the second component contains one boundary vertex
+and that source vertex. The actual induced partial-map history restores all
+three omitted vertices through the same reconstructed witness.
+The [audit](../../../lean/fourcolor-classical/MettapediaFourColor/StripAdjacentAudit.lean)
+checks nineteen roots and excludes complete Four Colour endpoints and bulk
+repair tables. The [receipt](adjacent-release-measurements.json) records costs.
+
+The independent [replay](adjacent-release-audit.json) checks twelve selected
+inputs. Two fresh component queries fail when seven vertices stay present and
+only final internal reselection is allowed. With the intended three-hole piece
+and compatible five-vertex choices, at most two recorded queries close each
+input. Two inputs need intermediate five-vertex reselection, with additional
+physical-history cost. This is finite program evidence, not a uniform query
+bound. Replay `python3 tools/fourcolor/near-linear/audit_adjacent_release.py`
+from the repository root.
+
+The mathematical branch retains its ordered-boundary and local-star
+hypotheses, plus two connection guards after the first component is rooted at
+the shared source vertex. A selector for every prepared end, a varying internal
+family and independently proved occurrence supply remain open. Counts remain
+633 / 629 / 336; no compression is credited.
+
+```sh
+lake build MettapediaFourColor.StripAdjacentAudit
+```
+
 ## Geometry supplies preparation from every fan input
 
 [FiveHolePreparation](../../../lean/fourcolor-classical/MettapediaFourColor/FiveHolePreparation.lean)

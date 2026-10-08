@@ -7188,5 +7188,21 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "scope": "Preparation only. The prepared end still requires a successful continuation; a varying internal family and independent occurrence coverage remain open. The two-switch preparation bound is not a two-switch full repair bound."
+  },
+  "overlapping_three_hole_finishing": {
+    "record": "../near-linear/adjacent-release-measurements.json",
+    "status": "KERNEL_CHECKED_CONDITIONAL_FINISHING_BRANCH; COMPLETE_FAMILY_GOAL_OPEN",
+    "uniform_scheme": "A first component changes one neighbour, removing all other active exits. A fresh adjacent-pair component overlaps it at that neighbour. Shared source reconstruction restores all three holes.",
+    "audit_roots": 19,
+    "dependency_declarations": 11923,
+    "new_lean_source_bytes": 35686,
+    "new_strategy_table_bytes": 0,
+    "actual_planar_spheres": 1,
+    "actual_prepared_inputs": 2,
+    "independent_selected_inputs_checked": 12,
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "scope": "One conditional ordered-boundary branch, not every prepared input. Connection guards, a varying internal family and independently supplied occurrence coverage remain open. Two open-piece commands do not bound the complete five-vertex coordination history."
   }
 }
