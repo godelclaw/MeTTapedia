@@ -45,8 +45,11 @@ The same receipt also gives a positive excess against the full quartic
 diffusion. Keeping direction-change diffusion sharpens the continuation
 contract; a joint pressure/direction bound identifies its remaining bill.
 The complete covariance evolution retains the nonlocal pressure response,
-parents and mixed diffusion. A finite original-data allowance may still pay
-this burst and all later returns.
+parents and mixed diffusion. An exact actual unforced datum with no retained
+parent refutes permanent intrinsic covariance damping. Opposite velocity
+phases have the same initial pressure variance and unsigned direction
+measurements but opposite quartic pressure and vorticity work. A finite
+original-data allowance may still pay the burst and all later returns.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
@@ -98,6 +101,18 @@ variance but zero pressure work, so preserving signs can avoid unnecessary
 cost. The signed original-history payment is open. These are analytic
 physical derivations with exact checks, not new Lean PDE theorems or an
 identification with vorticity-direction coherence.
+
+The [intrinsic covariance feedback test](labs/README.md#intrinsic-pressure-covariance-can-grow-without-retained-parents)
+constructs an actual smooth local unforced flow on a higher periodic
+sublattice, so all retained parents remain absent. At positive viscosity,
+pressure covariance and enstrophy initially grow while signed quartic
+pressure work and the fourth moment decrease. The opposite phase reverses
+those signs despite equal initial unsigned measurements. A complete
+cellular calibration also prices its positive derived observer source from
+one original reserve. Permanent covariance damping fails; a finite signed
+history payment remains open. These are exact calculations and analytic
+local PDE arguments, not new Lean PDE theorems or reachability from the
+initially empty-tail three-parent family.
 
 The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
 follows the same coupled-parent datum with an initially empty finer field.

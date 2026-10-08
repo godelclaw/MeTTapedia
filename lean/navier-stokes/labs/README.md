@@ -62971,3 +62971,172 @@ The original continuum certificate and the new PDE derivations remain
 analytic/computational, not Lean-certified. No Lean declarations or axioms
 change. Complete signed-history payment, controlled scales, general data
 and the whole-space transfer remain OPEN.
+
+## Intrinsic pressure covariance can grow without retained parents
+
+The joint law FGH8 retains the complete pressure response. A possible
+next payer would let intrinsic covariance keep half its diffusion after
+the retained parent is separately priced:
+
+```text
+DB(r)[nu Delta r+N(r)]+nu||grad[(pi(r)-mu)r]||2²<=0,
+N(r)=-Pi[(r.grad)r].                                  (FPF1)
+```
+
+FPF1 is FALSE on actual smooth local unforced periodic histories at
+positive viscosity. Its failure is not a blowup construction or a failure
+of a finite original-data allowance. The sharper signed contract FGH3,
+rather than permanent intrinsic damping, remains the sufficient target.
+
+### Full functional derivatives and an explicit physical datum
+
+All integrals below use normalized mean on the period-`2pi` torus.
+For `E=||r||2²>0`, the notation `pi,mu,q,z,B` is exactly FGH6. At an
+arbitrary solenoidal tangent `a`,
+
+```text
+pi_a=T(a tensor r+r tensor a),
+mu_a=[integral(2(r.a)pi+|r|²pi_a)-2mu<r,a>]/E,
+z_a=q a+(pi_a-mu_a)r,
+DB(r)[a]=2<z,z_a>
+        =2 integral [q²(r.a)+|r|²q pi_a].               (FPF2)
+```
+
+The optimized mean term cancels in the final pairing; neither the
+mean's derivative nor either pressure leg is dropped from the field.
+`finer_pressure_feedback.py` checks both derivatives independently.
+
+Take the five complete polarized legs `L1,...,L5` in the order returned
+by `finer_pressure_reversal.geometry()`, retaining every Fourier output.
+Let `sigma` be the full spatial symmetry projection in
+`material_parent_pressure.symmetrize`. The explicit unit datum is
+
+```text
+psi=L1/6+L2/6+L3/2+3L4/4+9L5/4
+       +sigma[(2,-3,0)sin(3x+2y+z)],
+u0=7 psi(3x,3y,3z), nu=1/5000.                       (FPF3)
+```
+
+The result archive supplies every Gaussian-rational Fourier coefficient
+of `psi`. Its nonzero modes have squared lengths `6,10,14`; the checker
+verifies exact reality, mean zero and incompressibility, not just selected
+interactions. The dilated datum is invariant under translations by
+`2pi/3` in each coordinate. Translation invariance and uniqueness of the
+smooth local NS solution preserve this property, and its mean stays zero.
+Thus every later nonzero mode is in `3 Z³`, which excludes ALL retained
+parent modes of squared lengths at most `2`, `3` and `5`. Consequently
+`v=P_vu=0`, `h_v=0` and `r=u` on its actual local evolution. No external
+force or independently prescribed component is used.
+
+For the unit field the complete derivative checks give
+
+```text
+I=DB(psi)[N(psi)] > .02415,
+H=DB(psi)[Delta psi] approximately -227.569565,
+B(psi) approximately 2.99537915,
+||grad[(pi(psi)-mu)psi]||2² approximately 120.394091.
+```
+
+The amplitude and frequency laws are exact:
+
+```text
+Bprime(A psi(nx))=A^6[nu n² H+A n I],
+half-diffusion gap=A^6[nu n²(H+Dz(psi))+A n I].        (FPF4)
+```
+
+At `A=7,n=3,nu=1/5000`, `Bprime>11475` and the half-diffusion
+gap is greater than `36971`. Positive production persists on some actual
+short interval by smoothness. It refutes FPF1 for actual unforced flows.
+The same scaling gives a finite-amplitude failure at every prescribed
+positive viscosity. It does not prove reachability from the initially
+empty-tail three-parent family.
+
+This is also a structural obstruction to this particular stock: `B` is
+even and homogeneous of degree six, whereas its Euler derivative is odd
+and of degree seven. Reversing the velocity changes the nonlinear rate's
+sign. Uniform intrinsic damping at every amplitude would therefore require
+that rate to vanish identically; the complete field has `I>0`.
+
+### Covariance, quartic pressure and vorticity measure different work
+
+The SAME datum in FPF3 has the following complete initial balances
+(decimal values are approximate; displayed fractions are exact).
+Here `F=||u||4^4`, `Z=||curl u||2²`, and `E=||u||2²`.
+
+```text
+E=104.77010995,  B=352403.36163,
+Bprime approximately 11475.82087 >0,
+P(u) approximately -775.72790 <0,
+Fprime approximately -5034.98426 <0,
+g=integral omega.(omega.grad)u=754257/1024,
+nu||Delta u||2²=90740601/320000,
+Zprime=2(g-nu||Delta u||2²)=289929423/320000 >0,
+Eprime=-1529437/320000 <0.                            (FPF5)
+```
+
+The checker independently identifies the curl and gradient energies,
+calculates the full vorticity stretching and checks the actual viscous
+tangent. Thus decreasing quartic pressure work does not imply vorticity
+depletion, and covariance growth alone does not identify dangerous
+quartic renewal. Even `((1+F)^(-3/5)B)prime` is positive at this datum.
+
+The complete FGH8 scalar balance has, approximately,
+
+```text
+local self-pressure and local parent pairings     0,
+transport commutator                   -1408116.88346,
+nonlocal pressure response              1456770.63768,
+mixed diffusion                          13813.34652,
+complete joint diffusion                -50991.27987.
+```
+
+Their exact sum is `Bprime`; all nonlocal and mixed terms remain in the
+archive. These are derived observer terms in an unforced evolution.
+
+The opposite initial velocity `-u0` has the same canonical pressure,
+weighted pressure mean, `B`, joint diffusion, fourth moment, and unsigned
+velocity/vorticity direction measurements. Its complete covariance
+derivative is negative, its quartic pressure work and fourth-moment
+derivative are positive, and its enstrophy derivative is negative.
+These phases distinguish signed geometry even with no retained parent.
+Each sign persists for some smooth local interval. The flows' total
+kinetic energies decrease in both cases. A signed reserve must preserve
+the relation between pressure, strain and its receiver; unsigned initial
+observations do not determine the corresponding work.
+
+### A positive observer source can have a complete original payment
+
+For every integer `n>=2`, finite real `A`, and `nu>0`, the actual cellular
+flow `u=A exp(-2nu n²t)(sin(nx)cos(ny),-cos(nx)sin(ny),0)` has no
+retained parent and zero projected nonlinearity. Its complete history is
+
+```text
+pi=A² exp(-4nu n²t)(cos(2nx)+cos(2ny))/4,
+P(u)=0, B=A^6 exp(-12nu n²t)/64,
+Dz=||grad z||2²=10n²B,
+Bprime+2nu Dz=8nu n²B>0 when A!=0,
+Bprime+nu Dz=-2nu n²B<=0,
+R_S=2B/3, R_Sprime+8nu n²B=0,
+R_B=4B/(15nu²n²),
+R_Bprime+(16/(5nu))(1+F)^(-3/5)B<=0,
+R_B(0)=A^6/(240nu²n²).                               (FPF6)
+```
+
+`R_S` pays the complete net scalar observer source from the original
+datum. `R_B` pays the stronger unsigned variance bill for all time, while
+the actual signed pressure bill vanishes. Positive derived source is
+therefore neither external forcing nor proof of unpaid renewal. This
+calibration satisfies the half-diffusion comparison; the nonlinear
+physical example FPF3 is needed to refute it.
+
+Run `python3 -O labs/finer_pressure_feedback.py`. Its paired
+`finer_pressure_feedback_results.json` retains the complete unit field,
+independent directional derivatives, all material-source terms, both
+physical phases, curl balances, calibration and source fingerprints.
+The exact arithmetic verifies the listed algebra; local PDE transfer,
+sublattice invariance and all-time calibration are analytic arguments,
+not newly Lean-certified results. No Lean declarations or axioms change.
+The next estimate must allow intrinsic and parent-driven bursts, pay their
+complete signed history from the original datum, and feed the established
+continuation consumer. Complete coupled-family payment, changing scales,
+general data and the whole-space transfer remain OPEN.

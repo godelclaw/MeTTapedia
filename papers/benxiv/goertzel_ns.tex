@@ -92,6 +92,11 @@ reserve must pay positive bursts; zero allowance is insufficient even
 against the full quartic diffusion. Retaining direction-change diffusion
 sharpens the continuation contract. A joint pressure/direction estimate
 identifies its remaining geometric bill, whose original-data payment is open.
+An exact unforced local example with no retained parent refutes permanent
+intrinsic covariance damping. Opposite velocity phases retain the same
+initial pressure variance and unsigned direction measurements, yet reverse
+their signed quartic and vorticity work. The reserve must retain these
+different geometric observations and their complete evolution.
 A finite finer contract before all same-datum prefixes supplies an order-one
 continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
@@ -2346,6 +2351,93 @@ The sharp matrix law, complete field identities and this calibration have
 independent exact checks. The physical arguments and inherited continuum
 certificate are analytic/computational, not new Lean PDE theorems.
 
+\subsection{Intrinsic covariance can grow without retained parents}
+\label{sec:current-intrinsic-covariance}
+
+The complete covariance law does not supply automatic intrinsic damping.
+A proposed payer would retain half its joint diffusion after the parent
+input is separately priced:
+\begin{equation}\label{eq:current-intrinsic-covariance-test}
+ DB_r[\nu\Delta r+\mathcal N(r)]+\nu\|\nabla[(\pi-\mu)r]\|_2^2\le0,
+ \qquad \mathcal N(r)=-\Pi[(r\cdot\nabla)r].
+\end{equation}
+This inequality fails on actual smooth local unforced flows at positive
+viscosity. It is an additional damping requirement; the required finite
+original-history payment remains open.
+
+\paragraph{A complete higher-periodic datum.}
+The exact checker supplies a real, mean-zero solenoidal trigonometric
+polynomial $\psi$, with nonzero squared frequencies $6,10,14$. Its full
+Gaussian-rational coefficients and construction from the five polarized
+legs are recorded in FPF3 of the lab catalogue and the accompanying archive.
+Let $u_0=7\psi(3x,3y,3z)$ and $\nu=1/5000$ on the normalized period-$2\pi$
+torus. Translation invariance and local uniqueness preserve its period
+$2\pi/3$ in every coordinate. Every later nonzero mode is therefore in
+$3\mathbb Z^3$, disjoint from all retained parent modes. Hence $v=0$,
+$h_v=0$ and $r=u$ along the actual local evolution. No component is
+independently prescribed and no force is applied.
+
+For a tangent $a$, put $\pi_a=\mathcal T(a\otimes r+r\otimes a)$. The full
+covariance derivative is
+\[
+ DB_r[a]=2\int\left[q^2r\cdot a+|r|^2q\pi_a\right].
+\]
+The optimized mean cancels only in the scalar pairing; the checker also
+retains its derivative in the joint field. At the unit datum,
+$I=DB_\psi[\mathcal N(\psi)]>0.02415$ and
+$H=DB_\psi[\Delta\psi]\simeq-227.569565$. The exact scaling law is
+\begin{equation}\label{eq:current-covariance-scaling}
+ B'(A\psi(nx))=A^6[\nu n^2H+AnI].
+\end{equation}
+At $A=7,n=3$, the complete derivative is greater than $11475$, and
+$B'+\nu\|\nabla z\|_2^2>36971$. Smoothness preserves strict positivity on
+some actual short interval. Scaling gives a finite-amplitude failure at
+every prescribed positive viscosity. Reachability from the initially
+empty-tail three-parent datum is not asserted.
+
+\paragraph{The geometric observations must stay distinct.}
+At the same datum, the complete signed quartic pressure work is
+$P(u)\simeq-775.72790$ and $F'\simeq-5034.98426$, whereas $B'>0$.
+With $\omega=\nabla\times u$, $Z=\|\omega\|_2^2$ and $E=\|u\|_2^2$,
+independent exact curl calculations give
+\[
+ \begin{aligned}
+ g&=\int\omega\cdot(\omega\cdot\nabla)u=\frac{754257}{1024},\qquad
+ \nu\|\Delta u\|_2^2=\frac{90740601}{320000},\\
+ Z'&=\frac{289929423}{320000}>0,\qquad
+ E'=-\frac{1529437}{320000}<0.
+ \end{aligned}
+\]
+Thus pressure covariance grows while quartic pressure work depletes;
+enstrophy grows while total kinetic energy decreases. The opposite velocity
+$-u_0$ has the same initial pressure, covariance and unsigned direction
+measurements, but $B'<0$, $P(u)>0$, $F'>0$ and $Z'<0$. Both total energies
+decrease. Pressure covariance, velocity direction and vorticity stretching
+cannot be identified merely because they describe the same fluid.
+
+\paragraph{Positive observer production can still have an original price.}
+For the actual cellular flow
+$u=Ae^{-2\nu n^2t}(\sin(nx)\cos(ny),-\cos(nx)\sin(ny),0)$,
+$n\in\mathbb N$, $n\ge2$,
+the full history has $P(u)=0$, $B=A^6e^{-12\nu n^2t}/64$ and
+$\|\nabla z\|_2^2=10n^2B$. Its complete scalar observer source is positive:
+\[
+ B'+2\nu\|\nabla z\|_2^2=8\nu n^2B,
+ \qquad \left(\frac23B\right)'+8\nu n^2B=0.
+\]
+One original nonnegative stock pays this net source for all time.
+The stronger variance bill has stock $4B/(15\nu^2n^2)$, with original
+price $A^6/(240\nu^2n^2)$. Positive production of a derived observation is
+neither an external force nor proof of unpaid renewal.
+
+The next physical estimate must allow intrinsic and parent-driven bursts
+and pay their complete signed history from the original datum. The checker
+retains both pressure legs, the evolving mean, transport commutator, mixed
+diffusion and independent vorticity work. The exact algebra and analytic
+local PDE construction refute \eqref{eq:current-intrinsic-covariance-test};
+they do not prove a singularity, a complete coupled-family payment or a
+new Lean PDE theorem.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2430,6 +2522,11 @@ Direction diffusion and joint pressure correlation
  & Sharp exact geometric bound, complete analytic covariance evolution
    and actual all-time cellular calibration
  & Signed original-history payment and general changing geometry \\
+Intrinsic pressure-covariance feedback
+ & Exact complete positive-viscosity datum and opposite phase;
+   analytic parent-free local PDE histories and paid cellular source
+ & Permanent intrinsic damping refuted; signed finite-history payment
+   and original three-parent reachability remain open \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2475,6 +2572,8 @@ The current source entry points are:
        the complete positive signed-cost enclosure is FSC1--FSC8.
        Direction diffusion, the complete pressure-covariance evolution
        and the stronger inherited full-diffusion test are FGH1--FGH10.
+       Intrinsic covariance feedback, the distinct vorticity balance and
+       complete cellular observer-source payment are FPF1--FPF6.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -2556,6 +2655,11 @@ The current source entry points are:
        sharp direction/pressure law, independent complete covariance-source
        identities, actual cellular calibration and inherited two-sided
        full-diffusion cost. Original-history payment remains open.
+ \item \path{finer_pressure_feedback.py} and its result archive:
+       independent complete intrinsic covariance derivatives, exact
+       positive-viscosity phases and curl balances, and paid cellular
+       observer source. Actual local PDE transfer and invariance are
+       analytic; complete coupled-family payment remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.
