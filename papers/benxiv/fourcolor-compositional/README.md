@@ -8,7 +8,10 @@ laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
 The [path-fold geometry](../../../tools/fourcolor/near-linear/fold-geometry-measurements.json)
 and [neighbour-controlled reconstruction](../../../tools/fourcolor/near-linear/neighbour-release-measurements.json)
-record the latest induction and repair laws and their remaining selection obligations.
+record the induction and repair laws and their remaining selection obligations.
+The [geometric preparation law](../../../tools/fourcolor/near-linear/hole-preparation-measurements.json)
+now consumes every fan induction input without assumed component guards.
+Successful continuation of its prepared ends remains open.
 
 ## Current account
 

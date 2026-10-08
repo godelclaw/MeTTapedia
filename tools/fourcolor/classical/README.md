@@ -3238,3 +3238,21 @@ The next geometric obligation is to make a compatible closing choice from
 induction, including failures earlier in the strip. Uniform selection,
 a meaningful internal family parameter and independent occurrence supply
 remain open. Coverage and original certificate counts remain 633 and 629.
+
+## Geometry supplies every fan input's preparation
+
+The [five-hole preparation receipt](../near-linear/hole-preparation-measurements.json)
+records a uniform planar law: every proper fan input either closes the hole
+or reaches a prepared end in at most two actual component switches. A failed
+connection forces complementary separation through two facial sides, so no
+component guard or favourable boundary word is assumed. The literal smaller
+map consumes this theorem for every one of its colourings and supplies the
+shared seven-vertex witness at the same physical endpoint.
+
+Replay `lake build MettapediaFourColor.StripHolePreparationAudit`. Its fifteen
+roots exclude the complete theorem and bulk repair tables. Independently,
+`python3 tools/fourcolor/near-linear/audit_hole_preparation.py` checks all
+100,515 normalized inputs in seven fixed spheres: 81,078 close and 19,437
+reach preparation. The prepared-end finishing law, a varying internal family
+and independent occurrence coverage remain open. No catalogue entry or
+original certificate dependency is removed; counts remain 633 / 629 / 336.

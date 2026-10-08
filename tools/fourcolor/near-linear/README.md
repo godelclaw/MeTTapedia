@@ -1,5 +1,45 @@
 # Near-linear Four Colour catalogue bridges
 
+## Geometry supplies preparation from every fan input
+
+[FiveHolePreparation](../../../lean/fourcolor-classical/MettapediaFourColor/FiveHolePreparation.lean)
+proves a law for any complete cyclic degree-five star in a connected planar
+triangulation. A colouring of its fan-filled hole has four possible end forms,
+derived from the actual graph edges. In at most two switches of fresh actual
+Kempe components, it either colours the original graph or reaches a prepared
+end where port zero agrees with one middle neighbour.
+
+The component guards are consequences of geometry. A two-colour connection
+closes through the removed centre; its two facial sides separate the flanks.
+A complementary two-colour path cannot cross that closed walk. The
+[separation theorem](../../../lean/fourcolor-classical/MettapediaFourColor/FacialStarSeparation.lean)
+allows arbitrary path lengths and does not require the walks to be simple.
+Both reflected end forms use the same law. The outer-tip repeat may take a
+neutral switch before querying a fresh component.
+
+[StripHolePreparation](../../../lean/fourcolor-classical/MettapediaFourColor/StripHolePreparation.lean)
+consumes every colouring of the literal 38-vertex smaller map, then supplies
+one compatible witness for all seven retained source vertices at the endpoint.
+There is no assumed favourable colour word, selected core colouring or
+component-membership guard. The artificial fan edges need not remain properly
+coloured during repair; every physical stage colours the actual deleted graph.
+
+The prepared-end continuation remains open. Preparation is not a completed
+family reduction, a uniform two-switch repair, or occurrence coverage.
+The [receipt](hole-preparation-measurements.json) records the fifteen-root
+kernel audit, which excludes complete Four Colour endpoints and bulk repair
+tables. The independent [census](hole-preparation-audit.json) checks 100,515
+normalized genuine induction inputs in seven specified spheres: 81,078 close
+and 19,437 reach preparation. These finite counts are program evidence.
+Coverage and original certificate counts remain 633 and 629.
+
+```sh
+lake build MettapediaFourColor.StripHolePreparationAudit
+```
+
+Replay `python3 tools/fourcolor/near-linear/audit_hole_preparation.py` from the
+repository root. No strategy table is added.
+
 ## Hole triangulation supplies the retained joint witness
 
 [StripTriangleInput](../../../lean/fourcolor-classical/MettapediaFourColor/StripTriangleInput.lean) proves that

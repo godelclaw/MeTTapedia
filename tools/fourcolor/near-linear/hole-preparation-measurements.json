@@ -1,0 +1,86 @@
+{
+  "classification": "KERNEL_CHECKED_GEOMETRIC_PREPARATION; PREPARED_END_FINISHING_OPEN",
+  "claim": "Every proper colouring of a fan-filled degree-five hole supplies at most two actual current-component switches ending in a whole colouring or a prepared end whose zero port equals a middle neighbour.",
+  "uniform_domain": {
+    "ambient": "Finite connected simple graph with a planar triangular rotation and cyclic vertex rotations.",
+    "star": "Complete actual cyclic five-neighbour star.",
+    "input": "Colouring pulled back from any receiving graph containing the two fan edges.",
+    "guards": "Derived from actual complementary paths through the same facial star, not supplied component memberships."
+  },
+  "theorems": {
+    "separation": "FourColor.FacialStarSeparation.no_crossing",
+    "all_inputs": "FourColor.FiveHolePreparation.Star.induction_input",
+    "actual_source_consumer": "FourColor.StripHolePreparation.supplied_preparation"
+  },
+  "actual_consumer": {
+    "ambient_vertices": 39,
+    "smaller_vertices": 38,
+    "retained_source_vertices": 7,
+    "input": "Every colouring of the literal smaller map, without selected colour lists.",
+    "endpoint": "One compatible seven-vertex source witness at the boundary of the same physical endpoint."
+  },
+  "audit": {
+    "target": "MettapediaFourColor.StripHolePreparationAudit",
+    "roots": 15,
+    "dependency_declarations": 20771,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false,
+    "bulk_repair_tables": false
+  },
+  "new_lean_source_bytes": 31130,
+  "lean_sources": [
+    "lean/fourcolor-classical/MettapediaFourColor/FacialStarSeparation.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/FiveHolePreparation.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHolePreparation.lean",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHolePreparationAudit.lean"
+  ],
+  "new_strategy_table_bytes": 0,
+  "independent_replay": {
+    "script": "audit_hole_preparation.py",
+    "receipt": "hole-preparation-audit.json",
+    "fixed_spheres": 7,
+    "induction_inputs": 100515,
+    "closed": 81078,
+    "prepared": 19437,
+    "scope": "All normalized genuine smaller-map colourings in these fixed maps; not family coverage."
+  },
+  "verification": "With dependencies built, the generic preparation module replays in 6.9 frontend seconds, its literal consumer in 3.2 and the dependency audit in 10. The independent census takes approximately ten seconds. These are local verification costs, not whole-proof savings or colouring-algorithm runtime.",
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "remaining": [
+    "A successful continuation for every prepared end, with compatible joint choices.",
+    "A valid replacement over a varying internal construction family.",
+    "Independent occurrence and guard supply consumed in a named coverage branch."
+  ],
+  "gates": {
+    "MettapediaFourColor.StripHolePreparationAudit": "passed",
+    "kernelComplete": "passed",
+    "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint": "passed"
+  },
+  "document": {
+    "pdf": "papers/benxiv/goertzel_4cp.pdf",
+    "overview_pages": [
+      3,
+      9
+    ],
+    "technical_appendix_start": 10,
+    "appendix_text_preserved_except_pagination": true
+  },
+  "source_sha256": {
+    "lean/fourcolor-classical/MettapediaFourColor/FacialStarSeparation.lean": "39df94ffd45f07bdea6e906b198c57316286d4722d07c50129a8ced77b48f1e6",
+    "lean/fourcolor-classical/MettapediaFourColor/FiveHolePreparation.lean": "435d7e8e7767a5dbece4f8ef15313597076e46326522d83b743b8977135e55fe",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHolePreparation.lean": "b670c9820c15d0cf2148a92903593a6ffdb60868f2317f75c59a8e6bef16b19c",
+    "lean/fourcolor-classical/MettapediaFourColor/StripHolePreparationAudit.lean": "093cb16588b5942c7818d358f031ddabaaaab8f1a88efc21733c136ca7fa1c73"
+  },
+  "olean_bytes": {
+    "FacialStarSeparation": 214112,
+    "FiveHolePreparation": 1880600,
+    "StripHolePreparation": 250560,
+    "StripHolePreparationAudit": 3120
+  }
+}

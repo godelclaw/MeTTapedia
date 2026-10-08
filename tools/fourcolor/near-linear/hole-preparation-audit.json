@@ -1,0 +1,138 @@
+{
+  "classification": "INDEPENDENT_BOUNDED_PROGRAM_CHECK",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "fixture_sha256": {
+    "StripHighPortExample.lean": "deeef60beff868e270b4db6dacc8d43f03d5925a56fc019ff50a87290464c1eb",
+    "StripHoleSurgeryExample.lean": "847506124b2afb8101a3fb727742ff92cb1aca084d82291f0804f79db9364b43"
+  },
+  "models": [
+    {
+      "label": "high-port",
+      "faces_sha256": "20f0da333ec2dedcf86d2f956762b38cf7953fcc572be92af6e8409e9efa27bd",
+      "inputs": 13634,
+      "search_nodes": 162233,
+      "counts": {
+        "checked": 13634,
+        "closing_after_connection_test": 5875,
+        "direct_closing": 4273,
+        "geometrically_forced_preparation": 2687,
+        "left_case": 3735,
+        "outer_repeat": 2333,
+        "outer_repeat_forced_conversion": 1534,
+        "outer_repeat_one_switch_closes": 799,
+        "right_case": 4827
+      }
+    },
+    {
+      "label": "flip-(3, 14)",
+      "faces_sha256": "f3a168dc56325d3b6b502b4ceaca51be357deca689b3efa754030b4b4f15708c",
+      "inputs": 18316,
+      "search_nodes": 225790,
+      "counts": {
+        "checked": 18316,
+        "closing_after_connection_test": 8060,
+        "direct_closing": 5480,
+        "geometrically_forced_preparation": 3805,
+        "left_case": 4835,
+        "outer_repeat": 3465,
+        "outer_repeat_forced_conversion": 2494,
+        "outer_repeat_one_switch_closes": 971,
+        "right_case": 7030
+      }
+    },
+    {
+      "label": "flip-(12, 15)",
+      "faces_sha256": "5b4ece5058b03a3162928ccc5c15bcb43c677de54ee6419484708098ba750855",
+      "inputs": 15153,
+      "search_nodes": 186134,
+      "counts": {
+        "checked": 15153,
+        "closing_after_connection_test": 6271,
+        "direct_closing": 5208,
+        "geometrically_forced_preparation": 2300,
+        "left_case": 4630,
+        "outer_repeat": 2656,
+        "outer_repeat_forced_conversion": 1282,
+        "outer_repeat_one_switch_closes": 1374,
+        "right_case": 3941
+      }
+    },
+    {
+      "label": "flip-(14, 20)",
+      "faces_sha256": "6df9a236dbffa46d986541e81d89bbc784ab4a80de87683f08a6fda33af138cc",
+      "inputs": 16593,
+      "search_nodes": 171882,
+      "counts": {
+        "checked": 16593,
+        "closing_after_connection_test": 7655,
+        "direct_closing": 5404,
+        "geometrically_forced_preparation": 2993,
+        "left_case": 4464,
+        "outer_repeat": 2387,
+        "outer_repeat_forced_conversion": 1846,
+        "outer_repeat_one_switch_closes": 541,
+        "right_case": 6184
+      }
+    },
+    {
+      "label": "flip-(18, 20)",
+      "faces_sha256": "2248d87a66a1504456cf996cdfcd1fc97b6007481400725a3e46259f214fdb7b",
+      "inputs": 10522,
+      "search_nodes": 134378,
+      "counts": {
+        "checked": 10522,
+        "closing_after_connection_test": 4757,
+        "direct_closing": 3396,
+        "geometrically_forced_preparation": 1952,
+        "left_case": 2872,
+        "outer_repeat": 1532,
+        "outer_repeat_forced_conversion": 1115,
+        "outer_repeat_one_switch_closes": 417,
+        "right_case": 3837
+      }
+    },
+    {
+      "label": "flip-(18, 28)",
+      "faces_sha256": "6c40035d63002f61a9d74d8d8fbb10988b9737dec316d0623df49dcd71d37744",
+      "inputs": 12807,
+      "search_nodes": 188876,
+      "counts": {
+        "checked": 12807,
+        "closing_after_connection_test": 5239,
+        "direct_closing": 3937,
+        "geometrically_forced_preparation": 2758,
+        "left_case": 3349,
+        "outer_repeat": 2278,
+        "outer_repeat_forced_conversion": 1405,
+        "outer_repeat_one_switch_closes": 873,
+        "right_case": 4648
+      }
+    },
+    {
+      "label": "three-switch-stress",
+      "faces_sha256": "bdbd353b6dfe1eb6c1325438dcb00185d46ccfde27a40fff6367c89d87837e9f",
+      "inputs": 13490,
+      "search_nodes": 159104,
+      "counts": {
+        "checked": 13490,
+        "closing_after_connection_test": 5819,
+        "direct_closing": 3052,
+        "geometrically_forced_preparation": 2942,
+        "left_case": 3610,
+        "outer_repeat": 3723,
+        "outer_repeat_forced_conversion": 2046,
+        "outer_repeat_one_switch_closes": 1677,
+        "right_case": 5151
+      }
+    }
+  ],
+  "totals": {
+    "induction_inputs": 100515,
+    "closed": 81078,
+    "prepared": 19437
+  },
+  "seconds": 9.870783524820581,
+  "scope": "All smaller-map colourings up to palette renaming on seven fixed spheres. At most two fresh actual component switches give closing or preparation. Prepared-end finishing, a varying internal family and occurrence coverage remain open.",
+  "kernel_audit": "MettapediaFourColor.StripHolePreparationAudit",
+  "new_strategy_table_bytes": 0
+}
