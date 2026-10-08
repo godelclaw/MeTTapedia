@@ -6,6 +6,7 @@
 \usepackage{amssymb}
 \usepackage{amsthm}
 \usepackage{booktabs}
+\usepackage{longtable}
 \usepackage{array}
 \usepackage{xurl}
 \usepackage{hyperref}
@@ -80,6 +81,12 @@ possible. Original kinetic dissipation also pays the moving parent's
 complete pressure coupling and its entire source in the higher fluid's
 material equation. A physical Bellman supersolution pays the source's
 fourth-moment work, isolating signed higher self-pressure against diffusion.
+The complete source derivative also has a finite original payment.
+Viscous smoothing bounds its absolute impulse along the actual backward
+stochastic paths and identifies a logarithmic/HJB potential with a
+nonnegative periodic action reserve. Its connection to the remaining
+higher-pressure resultant has an explicit continuation contract, not a
+proved arbitrary-data bound.
 Actual local flows have positive self-pressure concentration during
 vorticity depletion; a permanent favorable sign and zero allowance fail.
 A finite complete-history allowance, combined prices through changing
@@ -1393,6 +1400,112 @@ The estimate holds before every available prefix at every finite amplitude;
 all low feedback remains. It pays internally generated motion rather than
 replacing that motion with an independently chosen force.
 
+\paragraph{Stochastic viscosity pays the entire parent history.}
+The same complete source admits a stronger derivative payment.
+Its six joint shapes have Fourier Hessian norms
+$1,1,1,2\sqrt2,2\sqrt2,2$ and squared kinetic norms
+$1/2,1/2,1/2,1/2,1/2,1/4$.
+Thus $\|\operatorname{Hess}a\|_{\mathrm F,\infty}^2\le54E_a$.
+Differentiate both orthogonal parts of $h_a$, retaining
+$\nabla a\,\nabla u$ and $\operatorname{Hess}a\,u$.
+The actual low support gives $\|\nabla F_a\|_2^2\le13E^2$; consequently
+\[
+ \begin{aligned}
+ \|\nabla h_a\|_2^2&\le310EZ,&
+ R_J&=\frac{310E^2}{4\nu},&R_J'+\|\nabla h_a\|_2^2&\le0,\\
+ \int_s^t\|\nabla h_a\|_2^2&\le\frac{310E(s)^2}{4\nu},&
+ \int_s^t\|\nabla h_a\|_2&\le\frac{\sqrt{310}E(s)}{2\nu}.
+ \end{aligned}
+\]
+The lab proves the exact constant from the full derivative product rule,
+Helmholtz orthogonality and $E'=-2\nu Z$, $Z\ge E$.
+The source has zero mean, so $\|h_a\|_6\le S\|\nabla h_a\|_2$.
+
+Let $P^u_{s,t}$ be the passive propagator for the \emph{actual} drift,
+$\partial_t f+(u\cdot\nabla)f=\nu\Delta f$.
+Incompressibility, Nash smoothing and the adjoint argument give
+\[
+ \|P^u_{s,t}f\|_\infty
+ \le C_{\mathrm N}\bigl[1+(\nu(t-s))^{-1/4}\bigr]\|f\|_6.
+\]
+Here $C_{\mathrm N}$ is a fixed domain constant, independent of the
+size or derivatives of the unknown drift. The torus mean is retained.
+This reuses the classical incompressible Nash argument, as in
+\href{https://arxiv.org/abs/1010.6025}{Seregin--Silvestre--\v Sver\'ak--Zlato\v s},
+Section~1, with the compact-domain mean term included.
+
+For an endpoint $(t,x)$, the actual backward process is
+$dY_\tau=-u(t-\tau,Y_\tau)\,d\tau+\sqrt{2\nu}\,dB_\tau$, $Y_0=x$.
+Define $A_{s,t}=\int_s^t|h_a(r,Y_{t-r})|\,dr$.
+Splitting ages at $1/\nu$, the preceding $L^2$ and $L^1$ time bills give
+\begin{equation}\label{eq:current-parent-stochastic-price}
+ \mathbb E_{t,x}A_{s,t}
+ \le C_{\mathrm N}S(\sqrt{620}+\sqrt{310})\frac{E(s)}{\nu}
+ \le M_a:=43C_{\mathrm N}S\frac{E_0}{\nu}.
+\end{equation}
+This bounds total \emph{absolute} impulse at every endpoint and on every
+available prefix, not just a signed mean or a prescribed parent motion.
+It is not a deterministic bound on every Brownian sample path.
+Conditioning the same Markov history and ordering the time integrals gives
+\[
+ \mathbb E A_{0,t}^{\,m}\le m!M_a^m,\qquad
+ \Psi_\theta=\mathbb E e^{\theta A_{0,t}}
+      \le\frac1{1-\theta M_a},\qquad \theta M_a<1.
+\]
+The original allowance is not reissued at intermediate states.
+
+\paragraph{A physically identified HJB action reserve.}
+With $\mathcal L=\partial_t+u\cdot\nabla-\nu\Delta$, Feynman--Kac gives
+$\mathcal L\Psi_\theta=\theta|h_a|\Psi_\theta$, $\Psi_\theta(0)=1$.
+The logarithmic observation $\mathcal V_a=2\nu\log\Psi_\theta$ satisfies
+\[
+ \mathcal L\mathcal V_a=2\nu\theta|h_a|+
+                  \tfrac12|\nabla\mathcal V_a|^2,\qquad
+ 0\le\mathcal V_a\le C_\theta:=-2\nu\log(1-\theta M_a).
+\]
+On normalized periodic volume, its \emph{complete} evolution supplies
+\begin{equation}\label{eq:current-parent-hjb-reserve}
+ R_A=C_\theta-\int\mathcal V_a\ge0,\qquad
+ R_A'+\tfrac12\|\nabla\mathcal V_a\|_2^2
+     =-2\nu\theta\int|h_a|\le0.
+\end{equation}
+For $E_0>0$ choose $\theta=1/(2M_a)$ before all prefixes; then
+$\int_0^T\|\nabla\mathcal V_a\|_2^2\le4\nu\log2$.
+The zero-energy case is trivial. This prices an actual HJB gradient action.
+It neither bounds its pointwise gradient nor identifies the original
+identity frame energy. Domination of the higher fluid's dangerous cost
+by this reserve is not established. Finite volume is used in this action
+reserve; no corresponding whole-space assertion is inferred.
+
+\paragraph{The remaining signed pressure resultant.}
+The same trajectories give exact reconstruction from the full material
+equation:
+\[
+ \begin{aligned}
+ c_a(t)&=-\int_0^tP^u_{s,t}h_a(s)\,ds,&\|c_a(t)\|_\infty&\le M_a,\\
+ I_\rho(t)&=\int_0^tP^u_{s,t}b[\rho(s)]\,ds,&
+ \rho(t)&=P^u_{0,t}\rho(0)+c_a(t)-I_\rho(t).
+ \end{aligned}
+\]
+Pressure and parent input share the same paths. Neither separate term is
+an independent NS solution. Compatible seams retain $c_a$, $I_\rho$,
+the full inherited fluid, original clock and spent resources.
+An alternative sufficient geometric contract is \emph{open}:
+\begin{equation}\label{eq:current-pressure-resultant}
+ \sup_{0\le t\le T\le H}\|I_\rho(t)\|_\infty
+       \le K_I(u_0,\nu,H)<\infty
+       \quad\text{before all same-datum prefixes}.
+\end{equation}
+If it holds, let
+$U_* =\sqrt{12E_0}+\|\rho(0)\|_\infty+M_a+K_I$.
+Then $\|u(t)\|_\infty\le U_*$ and
+$Z'+\nu\|\Delta u\|_2^2\le U_*^2Z/\nu$, hence
+$Z(t)\le Z(0)\exp(U_*^2H/\nu)$.
+Adding $E_0$ gives the existing order-one continuation bound.
+This observes the signed vector pressure resultant; it demands neither
+an absolute pressure bill nor independently averaged parents.
+No comparison with the signed fourth-moment contract below is asserted.
+
 \paragraph{The remaining signed pressure cost.}
 Set $F=\|\rho\|_4^4$, $D_f=\|\nabla|\rho|^2\|_2^2$ and
 $P_\rho=-\int|\rho|^2\rho\cdot b[\rho]$.
@@ -1481,7 +1594,14 @@ full-datum allowance remains possible; no singularity is constructed.
 
 The complete pressure evolution retains a nonlocal material commutator,
 higher self-production, mixed diffusion and $h_a$. Its exact equation is
-recorded in MSP10. Forward stochastic sampling retains $2\nu\Delta\rho$
+recorded in MSP10. The genuine first higher seed has
+$DP(s)[\mathbb P_{>2}N(s)]=-4737632297/335373301186560<0$;
+its first autonomous pressure production depletes, while changing parents
+drive the earliest positive pressure burst. Three other tested parent
+ratios have the same seed signs. No permanent sign or general ratio law
+follows. The complete pressure-test rate retains both commutators and
+mixed diffusion, checked on nonzero work in PPM13.
+Forward stochastic sampling retains $2\nu\Delta\rho$
 in its drift; its noise second variation and that drift recover the exact
 quartic viscous payment above. It cannot be substituted for a backward
 formula. Common-noise volume preservation observes the same costs but does
@@ -1491,6 +1611,15 @@ For general fixed interfaces the material-source prices are $L_NE_0^2/\nu$
 on the mean-zero torus and $4L_KHE_0^2$ on $\mathbb R^3$.
 They grow with resolution. A finite complete signed self-history and
 controlled changing-interface prices remain open.
+The derivative and stochastic payments also have general fixed-interface
+versions at arbitrary amplitude: the periodic derivative stock is
+$(5+8N)L_NE^2/(4\nu)$, and the whole-space stock is
+$[5L_K/(4\nu)+8K^2L_K(H-t)]E^2$.
+Homogeneous Nash smoothing gives the finite-horizon whole-space parent
+impulse price $C_{\mathrm N}S\sqrt{2R_J(0)}\nu^{-1/4}H^{1/4}$.
+The same signed-resultant contract gives continuation there, with its
+own parent bound. These prices grow with resolution; they supply neither
+a free infinite-interface limit nor complete higher-history payment.
 These physical estimates, Bellman comparison and local PDE counterexamples
 are analytic with exact checks, not new Lean theorems or an identification
 with the original identity frame energy.
@@ -1577,6 +1706,12 @@ contract \eqref{eq:current-signed-pressure-payment}. An actual burst rules
 out zero allowance. A nonnegative reserve must follow the pressure geometry
 through the full nonlocal commutator, self-production and diffusion,
 retaining every inherited parent and the original clock.
+The genuine stochastic parent history now also has the finite price
+\eqref{eq:current-parent-stochastic-price} and the nonnegative HJB action
+reserve \eqref{eq:current-parent-hjb-reserve}. Its exact passive
+reconstruction isolates \eqref{eq:current-pressure-resultant} as another
+sufficient higher-geometry target. Neither that resultant nor its
+domination by the action reserve is controlled.
 
 Two established alternative consumers remain available: the absolute
 self-pressure contract \eqref{eq:current-self-pressure-payment} and the
@@ -1603,13 +1738,18 @@ unproved. Individual enclosed histories do not establish that uniform law.
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
-\begin{center}
+\begingroup
 \small
 \renewcommand{\arraystretch}{1.12}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.29\linewidth}>{\raggedright\arraybackslash}p{0.35\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}}
 \toprule
 Result & Evidence & Remaining boundary \\
 \midrule
+\endfirsthead
+\toprule
+Result & Evidence & Remaining boundary \\
+\midrule
+\endhead
 Local actual evolution; pressure; uniqueness
  & Lean, separately on $\mathbb T^3$ and $\mathbb R^3$
  & No arbitrary-data global bound \\
@@ -1658,6 +1798,10 @@ Complete material parent and Bellman comparison
  & Analytic all-prefix source payment and explicit physical supersolution;
    actual positive-pressure/zero-allowance obstruction; exact checks
  & Signed self-pressure history, nonlocal geometric evolution and scales \\
+Complete stochastic parent memory and HJB action
+ & Analytic derivative payment, absolute path moments and nonnegative
+   periodic action reserve; exact complete pressure-rate checks
+ & Signed higher pressure resultant, domination and changing scales \\
 Complete coupled higher return
  & Enclosed prefix and viscous tail; ordinary $K=63$; persistent reversal
  & Unit datum and viscosity $1/4$; not Lean-certified \\
@@ -1666,8 +1810,8 @@ Distinction observer and summary obstruction
    analytic PDE identification
  & Uniform nonsaturation and sufficient evolving summary \\
 \bottomrule
-\end{tabular}
-\end{center}
+\end{longtable}
+\endgroup
 
 The current source entry points are:
 \begingroup
@@ -1691,6 +1835,8 @@ The current source entry points are:
        and complete moving-parent pressure and continuation APP1--APP12,
        and material-source payment, physical Bellman and signed geometry
        MSP1--MSP10.
+       The derivative, stochastic memory, identified HJB action and
+       signed-resultant consumer are PPM1--PPM13.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -1742,6 +1888,11 @@ The current source entry points are:
        actual complete pressure-sign and amplitude-scaling checks.
        All-prefix estimates and local PDE transfers remain analytic; the
        signed higher geometric history remains open.
+ \item \path{pressure_parent_memory.py} and its result archive:
+       entire parent derivative geometry and rates, full pressure-test
+       evolution, actual self-feedback jets, both-domain stocks, stochastic
+       moment and HJB action constants. The complete physical history and
+       continuation transfers remain analytic; higher self-history is open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

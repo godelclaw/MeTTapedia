@@ -43,6 +43,12 @@ work. The remaining signed self-pressure history has an explicit
 continuation consumer. Own-pressure concentration can be positive during
 vorticity depletion, so a permanent favorable sign or zero allowance fails;
 one finite original-data allowance for the complete history remains open.
+The complete parent source's derivative also has an original-data payment.
+Incompressible Nash smoothing bounds its total absolute impulse along the
+actual backward stochastic paths, including all finite moments. A physically
+identified logarithmic/HJB potential has a nonnegative periodic gradient-action
+reserve. The higher fluid's signed pressure resultant remains open; a finite
+original bound gives an explicit velocity and order-one continuation bound.
 Its appendices retain the earlier SG and
 microlocal derivations. Detailed derivations and exact checks remain in the
 [lab catalogue](labs/README.md).
@@ -68,6 +74,20 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [complete stochastic parent memory](labs/README.md#stochastic-viscosity-pays-the-complete-parent-memory)
+uses actual kinetic dissipation to pay the entire source gradient, then
+viscous smoothing to bound its complete expected absolute impulse on the
+same fluid's backward trajectories. It retains generated parents and their
+feedback at every finite amplitude. Its exponential moment identifies a
+logarithmic/HJB potential and a nonnegative action reserve on the torus.
+General fixed-interface payments apply in both domains, with prices growing
+with resolution. The remaining signed higher-pressure resultant has a precise
+continuation consumer; neither it nor domination by the HJB reserve is proved.
+The first autonomous higher pressure return depletes in the tested actual
+local flows, while changing parents drive the earliest positive pressure
+concentration. A permanent favorable sign does not follow. The physical
+history estimates and reconstruction remain analytic with exact checks.
 
 The [complete material-parent payment](labs/README.md#the-complete-material-parent-is-paid-signed-pressure-renewal-remains)
 retains the internally generated low source and both orthogonal parts of

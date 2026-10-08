@@ -61845,3 +61845,251 @@ Its archive records the source hash. The uniform local transfer and the
 all-prefix estimates remain analytic. No Lean declarations or axioms
 change. The next physical task is to pay the complete signed self-geometry
 history while retaining its nonlocal evolution and all inherited parents.
+
+## Stochastic viscosity pays the complete parent memory
+
+The complete material source in (MSP1) has an original-data derivative
+payment. Nash smoothing converts that payment into a bound on its entire
+absolute impulse along the ACTUAL backward stochastic trajectories, at
+every finite amplitude. This gives a physically identified logarithmic/HJB
+observation and an alternative signed-pressure continuation contract.
+The complete higher self-history remains open. These are analytic PDE and
+stochastic arguments with exact algebraic checks, not new Lean theorems.
+
+### One stock pays every derivative of the entire parent source
+
+Keep normalized period-2pi volume, actual mean-zero unforced u, nu>0,
+p=P_(0<|k|^2<=2)u, rho=P_(>2)u, E=||u||2^2, Ep=||p||2^2 and
+Z=||grad u||2^2. The six-shape parent has Fourier Hessian norms
+W2=sum |k|^2 |p_hat(k)| equal to1,1,1,2sqrt2,2sqrt2,2 and squared
+kinetic norms1/2,1/2,1/2,1/2,1/2,1/4. Joint Cauchy gives
+
+```text
+||Hess p||F,infinity^2 <=W2(p)^2<=54Ep,
+||grad Fp||2^2<=2||Fp||2^2<=13E^2.                 (PPM1)
+```
+
+The exact Helmholtz orthogonality in (MSP1) survives differentiation.
+The product derivative retains both grad p*grad u and Hess p*u.
+Together with ||grad p||op,infinity^2<=10Ep, E'=-2nu Z and Z>=E,
+
+```text
+||grad h_p||2^2
+ <=[sqrt13 E+sqrt(10Ep Z)+sqrt(54Ep E)]^2
+    +[sqrt(10Ep Zrho)+sqrt(54Ep Erho)]^2
+ <=C E Z, C=(sqrt13+sqrt10+sqrt54)^2+(sqrt10+sqrt54)^2<310,
+R_J=310E^2/(4nu)>=0, R_Jprime+||grad h_p||2^2<=0.   (PPM2)
+```
+
+The radical constant is141+2sqrt130+2sqrt702+4sqrt540.
+Strict rational upper bounds23/2,53/2,93/4 for the three square roots
+prove C<310. On EVERY inherited interval [a,t] of any available prefix,
+
+```text
+int_a^t ||grad h_p||2^2<=310E(a)^2/(4nu),
+int_a^t ||grad h_p||2<=sqrt310 E(a)/(2nu).           (PPM3)
+```
+
+For the second bound use space/time Cauchy, int E<=E(a)/(2nu) and
+int Z<=E(a)/(2nu). The complete source has componentwise zero mean:
+the low source, incompressible advection and pressure gradients each
+integrate to zero. A fixed vector Sobolev constant S gives
+||h_p||6<=S||grad h_p||2. The parent need not evolve independently.
+
+### Actual stochastic paths retain the full input and its moments
+
+Let P^u_(s,t) be the actual passive advection-diffusion propagator,
+f_t+u.grad f=nu Delta f. The Nash argument already used in (SM4)/(CJ4),
+its adjoint and interpolation give a fixed domain constant C_Nash with
+
+```text
+||P^u_(s,t)f||infinity
+ <=C_Nash[1+(nu(t-s))^(-1/4)]||f||6.                (PPM4)
+```
+
+This applies to general inputs, including |h_p|, whose mean is not zero.
+The constant term on the torus is retained. Incompressibility cancels
+the drift in the energy identity; no norm or derivative of the actual
+unknown drift enters C_Nash. The full-space Nash bound is classical;
+see Seregin, Silvestre, Sverak and Zlatos,
+[On Divergence-free Drifts](https://arxiv.org/abs/1010.6025), section1,
+equation1.9. The compact-domain version follows by retaining the mean.
+
+For an endpoint (t,x), backward sampling is
+dY_tau=-u(t-tau,Y_tau)d tau+sqrt(2nu)dB_tau, Y0=x.
+It represents P^u on each available smooth prefix. This is distinct
+from the forward sampling in (MSP10) with its2nu Delta rho drift.
+Positivity of the passive kernel gives, for A_(a,t)=int_a^t
+|h_p(s,Y_(t-s))|ds,
+
+```text
+E_backward A_(a,t)
+ <=C_Nash S(sqrt620+sqrt310)E(a)/nu
+ <=M_p:=43 C_Nash S E0/nu.                         (PPM5)
+```
+
+To verify (PPM5), split ages at1/nu. For young ages the kernel in
+(PPM4) is at most2C_Nash(nu age)^(-1/4); its squared integral is
+at most2/nu. The L2-time bill in (PPM3) pays this part by
+C_Nash S sqrt620 E(a)/nu. Older ages cost at most2C_Nash;
+the L1-time bill pays C_Nash S sqrt310 E(a)/nu. Since sqrt620<25
+and sqrt310<18,43 suffices. The bound concerns expected TOTAL ABSOLUTE
+impulse, not only the signed vector mean. It is not a deterministic
+bound on each Brownian path. It holds on all available prefixes without
+assuming the global existence that remains to be proved.
+
+Conditional continuation of the SAME backward Markov process obeys the
+same original M_p on every subinterval. Ordered time integration gives
+
+```text
+E_backward A_(0,t)^m<=m! M_p^m, m=1,2,...,
+E_backward exp(theta A_(0,t))<=(1-theta M_p)^(-1),
+theta>=0, theta M_p<1.                             (PPM6)
+```
+
+The induction uses A^m=m int v(s)(remaining integral)^(m-1)ds and
+conditional expectation, followed by (PPM5). The exponential series
+has the geometric majorant in (PPM6). Conditioning does not issue
+a new initial reserve. Zero energy is the trivial zero solution.
+
+This identifies a genuine logarithmic/HJB observation of the physical
+parent cost. With scriptL=d_t+u.grad-nu Delta, Feynman--Kac and
+the chain rule give
+
+```text
+Psi=E_backward exp(theta A_(0,t)), Psi(0)=1,
+scriptL Psi=theta |h_p|Psi,
+V=2nu log Psi, scriptL V=2nu theta |h_p|+|grad V|^2/2,
+0<=V<=-2nu log(1-theta M_p).                        (PPM7)
+```
+
+The drift and source are those of the SAME actual unforced fluid.
+An auxiliary control representation of V would price this observation;
+it would not apply a control force to the fluid or reconstruct an
+unrestricted optimizer as an NS solution. The scalar bound does not
+give a pointwise grad V bound or identify the original identity frame energy.
+On the normalized torus, however, integrating its COMPLETE evolution gives
+a nonnegative actual parent-action reserve:
+
+```text
+R_A=-2nu log(1-theta M_p)-integral V>=0,
+R_Aprime+||grad V||2^2/2=-2nu theta integral |h_p|<=0.
+```
+
+For theta=1/(2M_p), V<=2nu log2 and
+int_0^T ||grad V||2^2<=4nu log2 on EVERY available prefix.
+The chosen theta is fixed from the original datum. This prices a genuine
+HJB gradient action, but supplies no domination of the higher fluid's
+pressure resultant, vorticity or identity frame energy. Finite volume is
+used in this last reserve; no whole-space action reserve is inferred.
+
+### Reconstruction preserves signed higher pressure and inherited memory
+
+The full material equation (MSP1) has the exact passive representation
+
+```text
+c_p(t)=-int_0^t P^u_(s,t)h_p(s)ds, ||c_p(t)||infinity<=M_p,
+I_rho(t)=int_0^t P^u_(s,t)b(rho(s))ds,
+rho(t)=P^u_(0,t)rho0+c_p(t)-I_rho(t).               (PPM8)
+```
+
+Use the same paths and preserve the correlations of pressure and source.
+Neither c_p nor I_rho is an independent solenoidal NS flow; their actual
+sum reconstructs rho. At a seam a,
+c_p(t)=P^u_(a,t)c_p(a)-int_a^t P h_p, and I_rho has the corresponding
+plus-source law. Carry their inherited states, the full u, original
+E0 and clock. Do not sum fresh square-root stocks across segments.
+
+One sufficient alternative geometric contract is still OPEN:
+
+```text
+K_I(u0,nu,H)<infinity BEFORE ALL same-datum prefixes,
+sup_(0<=t<=T<=H)||I_rho(t)||infinity<=K_I.           (PPM9)
+```
+
+This observes the signed vector pressure resultant on actual paths.
+It does not demand an absolute pressure bill or independently average
+correlated parents. No bound between (PPM9) and (MSP5) is asserted.
+If (PPM9) holds, contraction in (PPM8) and ||p||infinity^2<=12E0 give
+
+```text
+V_*=sqrt(12E0)+||rho0||infinity+M_p+K_I,
+||u(t)||infinity<=V_*,
+Zprime+nu D<=V_*^2 Z/nu,
+Z(t)<=Z0 exp(V_*^2 H/nu), D=||Delta u||2^2.          (PPM10)
+```
+
+The convection term costs at most V_*sqrt(ZD); Young retains nu D.
+Adding E0 supplies an order-one bound with the exact before-all-prefix
+quantifiers of `FourierTameContinuation.exists_tameSolutionOn_of_orderOne`
+and `WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound`.
+The analytic transfer does not supply K_I or a new Lean PDE theorem.
+
+### General fixed interfaces and the initial self-feedback diagnosis
+
+For arbitrary mean-zero periodic smooth data define L_N=sum|k|^2 over
+0<|k|^2<=N and D_N=sum|k|^4<=N L_N. The same full product derivatives
+and orthogonality give
+
+```text
+||grad h_p||2^2<=5L_N E Z+8N L_N E^2<=C_N E Z,
+C_N=(5+8N)L_N, R_J,N=C_N E^2/(4nu),
+M_p,N=C_Nash S(sqrt(2C_N)+sqrt(C_N))E0/nu.          (PPM11)
+```
+
+These require no family symmetry or small amplitude. Use
+||p||infinity^2<=M_N E0 in (PPM10), where M_N counts retained modes.
+On R3 a fixed unitary Fourier ball K has L_K=K^5/(10pi^2),
+D_K=K^7/(14pi^2)<=K^2 L_K and the complete derivative stock
+
+```text
+R_J,K^H=[5L_K/(4nu)+8K^2 L_K(H-t)]E^2,
+(R_J,K^H)prime+||grad h_p||2^2
+ <=-32nu K^2 L_K(H-t)E Z<=0,
+M_p,K^H=C_Nash S sqrt(2R_J,K^H(0))nu^(-1/4)H^(1/4). (PPM12)
+```
+
+Whole-space homogeneous Sobolev and Nash omit the torus constant term;
+the squared age kernel integrates to2sqrt(H/nu). No Poincare or
+all-time whole-space claim is used. With parent bound
+sqrt(M_K E0), M_K=K^3/(6pi^2), the SAME signed-resultant contract gives
+(PPM10). Fixed-interface prices grow with resolution. Adaptive changes,
+an infinite-interface limit and the complete higher history remain unpaid.
+
+The earliest positive pressure burst in (MSP8) can also be diagnosed
+more precisely. For its genuine generated unit seed s,
+
+```text
+DP(s)[P_(>2)N(s)]=-4737632297/335373301186560<0,
+P(s)=DP(s)[Delta s]=0,
+DP(rho(t))[P_(>2)N(rho(t))]
+ =lambda^18*(-4737632297/335373301186560)t^12+O(t^13),
+P_rho_prime=11lambda^16*(5958179/1620314357760)t^10+O(t^11)>0.
+                                                               (PPM13)
+```
+
+Thus this FIRST actual higher self-production depletes pressure;
+changing parents drive its earliest increase. Three other parent ratios
+have the same exact seed signs. No law for all ratios or permanent
+depletion is inferred. Local PDE transfer uses the existing smooth
+solution-map Taylor remainder; it is analytic, not a finite-mode solution.
+
+The COMPLETE pressure rate still retains every later contribution:
+Pprime=nu DP[Delta rho]+DP[P_(>2)N(rho)]+DP[Frho-P_(>2)N(rho)].
+For g=|rho|^2rho, v=Q g, b=b(rho),
+Pprime=-<scriptL v,b>-<v,scriptL b>+2nu<grad v,grad b>.
+Both commutators and mixed diffusion remain. The displayed PLUS sign
+follows from P=-<v,b>; the off-diagonal gradient pairing has no
+independent favorable sign. The checker verifies it on nonzero work,
+and checks the complete D_f rate with actual strain, pressure and h_p.
+
+Run `python3 -O labs/pressure_parent_memory.py`. It retains all Fourier
+outputs and uses an independent exact Parseval pairing for complete
+norms. Its fixtures check the full derivative product and orthogonal
+costs at increasing frequencies, a resonant nonzero mixed-diffusion
+pressure rate, the four full self-feedback seeds and an independent
+actual positive-viscosity jet. Scalar receipts check both-domain stocks,
+the age kernel, Markov moment induction, logarithmic/HJB transform and
+strict continuation dissipation. The archive records the source hash.
+The next physical estimate is the COMPLETE higher signed history,
+through its actual nonlocal evolving rate, with no new child reserve.

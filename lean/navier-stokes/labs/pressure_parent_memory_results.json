@@ -1,0 +1,118 @@
+{
+  "actual_self_feedback": {
+    "actual_unit_full_rate": "P_rho_prime=lambda^16*(11*5958179/1620314357760)*t^10+O(t^11)",
+    "actual_unit_self_rate": "DP(rho)[P_(>2)N(rho)]=lambda^18*(-4737632297/335373301186560)*t^12+O(t^13)",
+    "scope": "Exact actual jets; local PDE transfer is analytic. No permanent sign or general-amplitude-ratio law",
+    "tested_parent_ratios": [
+      {
+        "amplitudes": [
+          1,
+          1,
+          1
+        ],
+        "full_rate": "-122945194847/7378212626104320",
+        "low_feedback_rate": "-41477/16349921280",
+        "self_pressure_rate": "-4737632297/335373301186560"
+      },
+      {
+        "amplitudes": [
+          2,
+          1,
+          1
+        ],
+        "full_rate": "-259425661151/28821143070720",
+        "low_feedback_rate": "-4379/2280960",
+        "self_pressure_rate": "-18554060593/2620103915520"
+      },
+      {
+        "amplitudes": [
+          1,
+          1,
+          2
+        ],
+        "full_rate": "-122945194847/115284572282880",
+        "low_feedback_rate": "-41477/255467520",
+        "self_pressure_rate": "-4737632297/5240207831040"
+      },
+      {
+        "amplitudes": [
+          2,
+          3,
+          5
+        ],
+        "full_rate": "-1199965417690625/213489948672",
+        "low_feedback_rate": "-20665625/39424",
+        "self_pressure_rate": "-1088056346553125/213489948672"
+      }
+    ]
+  },
+  "certification": "Exact complete field and scalar checks; analytic PDE/stochastic conclusions, not new Lean certificates",
+  "complete_gradient_fixtures": [
+    {
+      "complete_parent_gradient_cost": "55843/7168",
+      "complete_parent_paid_rate": "235860162612199/24893568000",
+      "energy": "5732021/1411200",
+      "gradient_energy": "1327349/176400",
+      "label": "joint full geometry at frequency 1"
+    },
+    {
+      "complete_parent_gradient_cost": "764671/7168",
+      "complete_parent_paid_rate": "932573145606287/12446784000",
+      "energy": "5732021/1411200",
+      "gradient_energy": "5248237/88200",
+      "label": "joint full geometry at frequency 4"
+    },
+    {
+      "complete_parent_gradient_cost": "1269749783/752640",
+      "complete_parent_paid_rate": "13966862174409287/12446784000",
+      "energy": "5732021/1411200",
+      "gradient_energy": "78601237/88200",
+      "label": "joint full geometry at frequency 16"
+    }
+  ],
+  "complete_rate_fixtures": [
+    {
+      "complete_parent_gradient_cost": "448460233/56448000",
+      "complete_parent_paid_rate": "48412282091387/4978713600",
+      "energy": "1152049/282240",
+      "gradient_energy": "1355573/176400",
+      "label": "complete resonant pressure and parent geometry",
+      "material_mixed_diffusion": "7117/576000",
+      "pressure_heat_rate": "2435691737/139426560000",
+      "pressure_parent_rate": "34985435534381402732341/19037293309215653472000000",
+      "pressure_rate": "-11596594773879089074541393858844554090389/5523395289843504431345054020214317056000000",
+      "pressure_self_rate": "-423789436055860731437725442017513068083/19797115734206109072921340574244864000000",
+      "pressure_test_commutator_cost": "23974659203384792208303712324025265464649693915985523610234646682781023074031094379159984450690552196880506347889089/62827241544354116683276358559194353713493508979092147841968916228784361344908410155268738001995289545932800000000000",
+      "scope": "Complete valid field identity; no reachability claim for this fixture"
+    }
+  ],
+  "parent_geometry": {
+    "full_gradient_constant": 310,
+    "hessian_constant": 54,
+    "scope": "Exact Fourier geometry; pointwise and complete-history bounds are analytic",
+    "shape_W2": [
+      "1",
+      "1",
+      "1",
+      "2*sqrt(2)",
+      "2*sqrt(2)",
+      "2"
+    ]
+  },
+  "physical_history": {
+    "OPEN": "One original K_I BEFORE ALL prefixes bounding sup_t ||integral_0^t P^u_(s,t)b(rho(s))ds||infinity",
+    "actual_HJB": "V=2nu log E exp(theta integral |h_p|); (d_t+u.grad-nu Delta)V=2nu theta |h_p|+|grad V|^2/2",
+    "all_prefix_L1_gradient": "integral_a^t ||grad h_p||2 <=sqrt(310)E(a)/(2nu)",
+    "all_prefix_L2_gradient": "integral_a^t ||grad h_p||2^2 <=310 E(a)^2/(4nu)",
+    "consumer": "V_*=sqrt(12E0)+||rho0||infinity+M_p+K_I; Z(t)<=Z0 exp(V_*^2 H/nu)",
+    "generic_periodic_stock": "(5+8N)L_N E0^2/(4nu)",
+    "generic_whole_stock": "[5L_K/(4nu)+8K^2 L_K H]E0^2",
+    "moment_bound": "E[A_p^m]<=m! M_p^m; E exp(theta A_p)<=(1-theta M_p)^(-1)",
+    "original_derivative_stock": "310 E0^2/(4nu)",
+    "periodic_HJB_reserve": "R_A=-2nu log(1-theta M_p)-integral V>=0; R_Aprime+||grad V||2^2/2<=0",
+    "scope": "Exact scalar certificates; Nash, stochastic identification, full-history payment and continuation transfer are analytic",
+    "stochastic_absolute_parent_price": "M_p=43 C_Nash S E0/nu",
+    "whole_parent_price": "C_Nash S sqrt(2 R_J,K^H(0)) nu^(-1/4) H^(1/4)"
+  },
+  "source_sha256": "08c1ad7f196cec7db395ac5872cd81f0b892c8dc094b3deb6d82f3af56dd2d12"
+}
