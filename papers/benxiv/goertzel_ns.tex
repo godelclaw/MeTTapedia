@@ -79,9 +79,14 @@ higher-fluid pressure returns at equal energy. Permanent depletion therefore
 cannot replace complete-history control.
 
 The remaining sufficient contract bounds the finer fluid's own signed
-pressure resultant along the same actual stochastic paths. If proved
-before all same-datum prefixes, it supplies an explicit velocity and
-order-one continuation bound. Complete individual benchmark histories
+pressure resultant along the same actual stochastic paths, or its signed
+pressure cost against diffusion. The complete combined parent already has
+a finite Bellman payment. A finer field generated from an empty tail
+initially depletes and later has positive own-pressure work along one actual
+globally regular unforced history. Its explicit amplitude is very small;
+the example rules out permanent depletion, not complete history payment.
+A finite finer contract before all same-datum prefixes supplies an order-one
+continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
 hypotheses. Arbitrary-amplitude finer payment, combined prices through
 changing scales and general geometry remain open.
@@ -1802,6 +1807,191 @@ No arbitrary-amplitude absorption is presumed.
 All new physical estimates and local PDE transfers are analytic with
 exact checks; no new Lean declarations or axioms are introduced.
 
+\subsection{Generated finer pressure reverses along one actual history}
+\label{sec:current-finer-reversal}
+
+The next finer component starts empty in the original coupled datum.
+Its first pressure geometry depletes, but its differing viscous lifetimes
+change that geometry. The calculation below reaches positive own-pressure
+work on the \emph{same actual} unforced history. It therefore tests the
+permanent-sign shortcut without planting a separate higher datum.
+The example is globally regular and uses a very small explicit amplitude.
+A finite original allowance remains possible.
+
+Let $r=u-a-q$ be the projection remainder in
+\eqref{eq:current-finer-pressure-resultant}. In the original cosine phase,
+write
+\[
+ \begin{aligned}
+ \bar G&=(\sin x\cos y\sin z,-2\cos x\sin y\sin z,
+                    -\cos x\cos y\cos z),\\
+ \bar S&=(0,0,-\cos x\cos2y),\qquad
+ U_A=(\cos y,0,0),\quad U_B=(\cos z,0,0),\quad U_C=(0,0,\cos x),\\
+ L_j(T)&=\mathbb P_{>2}DN(U_j)[T].
+ \end{aligned}
+\]
+These are the earlier $G,S$ after the common $\pi/2$ shift.
+The five complete legs
+\[
+ L_C\bar G,\quad L_B\bar G,\quad L_A\bar G,\quad
+ L_B\bar S,\quad L_A\bar S
+\]
+retain all outputs and their shared choices. The first four
+have band six and the last band ten. Actual positive-viscosity jets give
+\[
+ \begin{aligned}
+ r(0)&=r'(0)=r''(0)=0,\qquad r(t)=t^3R+O(t^4),\\
+ R&=\frac{ABC^2}{18}L_C\bar G+\frac{AB^2C}{18}L_B\bar G
+      +A^2BC\left(\frac{L_A\bar G}{18}+\frac{L_B\bar S}{12}\right)
+      +\frac{A^3C}{12}L_A\bar S,\\
+ g(R)&=\frac{25}{746496}A^6B^2C^4>0\qquad(ABC\ne0).
+ \end{aligned}
+\]
+The complete $P(R)$ has six negative even monomials, so $P(R)<0$ at
+every nonzero parent ratio. At unit ratios the pressure gradient is
+nonzero; FPR2 records both exact rational values.
+Positive vorticity stretching, favorable quartic pressure work and a
+nonzero pressure gradient are different observations.
+
+\paragraph{The whole viscous coefficient changes shape.}
+Put $\tau=\nu t$, $x_\tau=e^{-2\tau}$ and
+\[
+ \begin{aligned}
+ \alpha_\tau&=(2\tau^2-2\tau+1-x_\tau)/24,\\
+ \beta_\tau&=(\tau-1+(\tau+1)x_\tau)/8,\\
+ \gamma_\tau&=(12\tau-8+9x_\tau-x_\tau^3)/288.
+ \end{aligned}
+\]
+The \emph{entire fourth solution-map coefficient} is
+\begin{equation}\label{eq:current-finer-fourth}
+ \begin{aligned}
+ r_4(t)=\nu^{-3}e^{-4\tau}\bigl[&ABC^2\alpha_\tau L_C\bar G
+                  +AB^2C\alpha_\tau L_B\bar G\\
+             &+A^2BC(\alpha_\tau L_A\bar G+\beta_\tau L_B\bar S)
+                  +A^3C\gamma_\tau L_A\bar S\bigr].
+ \end{aligned}
+\end{equation}
+The second coefficient is vertical and independent of $z$, so its
+self-advection vanishes. The low third coefficient feeds only the retained
+low parent. The full third higher coefficient is the earlier $G/S$
+profile. Its five polarized legs yield all twenty-eight finer fourth modes,
+with heat rates $4,6,10$. Full recurrences at four independent parent
+triples verify the reconstruction, including every pressure output.
+The three functions above are positive heat convolutions. Their initial
+onsets $\tau^3/18,\tau^3/12,\tau^3/12$ recover $R$, and
+\[
+ g(r_4)=\nu^{-9}e^{-12\tau}\frac{25}{192}A^6B^2C^4
+                            \alpha_\tau^2\gamma_\tau>0.
+\]
+
+The complete pressure polynomial has twenty terms, retained in FPR3--FPR6.
+Since $\beta_\tau/\alpha_\tau$ and $\gamma_\tau/\alpha_\tau$ tend to zero,
+its leading part, after dividing by $\alpha_\tau^5$, is
+\[
+ A^6B^6C^6\left[-\frac{212983C^2}{17031168}
+               -\frac{59009B^2}{21288960}
+               +\frac{4793A^2}{1216512}\right].
+\]
+It is positive at $A:B:C=3:1:1$, although the initial pressure law is
+negative. At $\tau=8$, $x_\tau=e^{-16}<1/65536$ because $e^2>4$.
+The entire pressure polynomial in $x_\tau$ has degree eleven. Its
+constant is $488094735214825477/15546439434240$; all other terms together
+have absolute value below $1/2$. Exact rational bounds give, at $\nu=1$,
+\begin{equation}\label{eq:current-finer-age-sign}
+ P(r_4(8))>30000e^{-160},\qquad g(r_4(8))>600e^{-96}.
+\end{equation}
+This uses the complete viscous history, not a sampled sign or a frozen
+initial geometry.
+
+\paragraph{An original remainder reaches the sign in a genuine fluid.}
+Use the one datum $U=(3\cos y+\cos z,0,\cos x)$ at $\nu=1$.
+The full weighted Wiener construction RLR4--RLR5 has $\|U\|_{W_4}=80$.
+With $\rho_*=1/2560$ and $M=1/16$, the mild map contracts on the closed
+complex-amplitude disk: $80\rho_*+4M^2=3/64<M$, with Lipschitz
+constant $8M=1/2$. Uniform Picard convergence constructs the complete
+global solution analytic in $\epsilon$, without assuming any future bound.
+For real $\epsilon$ it is the actual smooth unforced NS solution.
+
+The fixed finer projection has $W_4$ norm at most three, by orthogonality
+on its eight band-three and four band-five support modes. Set
+$M_r=3/16$. Then $\|r_\epsilon(t)\|_{W_4}\le M_re^{-t/4}$.
+The holomorphic quintic extension of $P$ has bound $\|r\|_{W_4}^5$;
+half translation makes it even in $\epsilon$. The first finer coefficient
+has degree four. Consequently Cauchy's estimate gives
+\[
+ |P(r_\epsilon(t))-\epsilon^{20}P(r_4(t))|
+   \le2M_r^5e^{-5t/4}(|\epsilon|/\rho_*)^{22},
+       \qquad |\epsilon|\le\rho_*/2.
+\]
+The entirely original, nonempty condition
+\begin{equation}\label{eq:current-finer-original-range}
+ 0<\epsilon^2\le
+ \min\left\{\frac{\rho_*^2}{4},
+             \frac{7500\rho_*^{22}}{M_r^5\,3^{150}}\right\}
+\end{equation}
+pays the complete remainder at age eight, since $e<3$. It also pays the
+stretching remainder after degree twelve. Therefore
+\begin{equation}\label{eq:current-finer-actual-reversal}
+ P(r_\epsilon(8))>15000\epsilon^{20}e^{-160}>0,\qquad
+ g(r_\epsilon(8))>300\epsilon^{12}e^{-96}>0.
+\end{equation}
+The exact initial Taylor law gives $P(r_\epsilon(t))<0$ at sufficiently
+small positive $t$. This is one reached history from an empty finer datum,
+with decreasing total kinetic energy. Unweighted pressure work remains
+zero; its positive quartic work redistributes amplitude. For any $\nu>0$,
+$\nu u_\epsilon(\nu t)$ retains the signs at age $8/\nu$.
+The explicit seed is extremely small. The example refutes permanent finer
+depletion, and does not leave the perturbative regime, construct singularity
+or refute a finite full-datum allowance.
+No positive pressure excess over diffusion is claimed in this example.
+
+\paragraph{A signed finer consumer keeps the complete paid parent.}
+Let $v=a+q=\mathbb P_vu$ and $r=(I-\mathbb P_v)u$. The fixed orthogonal
+projection commutes with $\Delta$ and is contained in $0<|k|^2\le5$.
+The full support has $L_5=\sum|k|^2=198$. The exact material equation is
+\[
+ \begin{aligned}
+ \mathcal Lr&=-b[r]-h_v,\\
+ h_v&=\mathbb P_vN(u)+\Pi[(u\cdot\nabla)v]-Q[(r\cdot\nabla)v],\\
+ \|h_v\|_2^2&\le792E^2,\qquad
+ R_v=198E^2/\nu\ge0,\qquad R_v'+\|h_v\|_2^2\le0.
+ \end{aligned}
+\]
+This is the established fixed-interface physical payment, consumed by the
+actual combined parent at every finite amplitude. All feedback is retained;
+$r$ is not an independent NS solution. Reuse the complete quartic balance
+and physical Bellman comparison with $F=\|r\|_4^4$,
+$D_f=\|\nabla|r|^2\|_2^2$, $W_r=(1+F)^{2/5}$ and
+\[
+ \begin{aligned}
+ a_r&=(1+F)^{-3/5}\left[\frac85P(r)-\frac{4\nu}{5}D_f\right],\\
+ V_r&=\frac85S^{6/5}\nu^{-3/5}(H-t)^{1/5}R_v^{4/5}
+          +\frac85E_0^{3/4}\sqrt{(H-t)R_v},\qquad
+ (W_r+V_r)'\le a_r.
+ \end{aligned}
+\]
+The additional sufficient \emph{open} contract is
+\begin{equation}\label{eq:current-finer-signed-cost}
+ \int_0^t a_r\le K_{G,r}(u_0,\nu,H)<\infty
+ \quad\text{before all same-datum prefixes, }0\le t\le T\le H.
+\end{equation}
+It need not bound the absolute pressure impulse. On this benchmark
+$\|v\|_\infty^2\le24E_v$. With $B=W_r(0)+V_r(0)+\max\{0,K_{G,r}\}$,
+\[
+ F_*=8[24E_0^2+B^{5/2}-1],\qquad
+ \|u(t)\|_4^4\le F_*,\qquad
+ Z(t)\le Z(0)e^{32S^6\nu^{-7}F_*^2H}.
+\]
+Thus this signed cost has the established periodic order-one consumer.
+It and the finer resultant \eqref{eq:current-finer-pressure-resultant}
+are sufficient alternatives, without a claimed comparison of their unpaid
+costs. The full finer pressure evolution retains the material commutator,
+self-production, both parent legs and mixed diffusion. Its nonnegative
+geometric reserve or arbitrary-amplitude payment remains open, together
+with controlled changing scales and whole-space transfer.
+The physical PDE identification, analytic remainder and continuation
+estimates here are analytic with exact checks, not new Lean theorems.
+
 \section{Distinction observers: what the interface must remember}
 \label{sec:current-observers}
 
@@ -1896,6 +2086,11 @@ orientations. Reconstruction
 \eqref{eq:current-finer-pressure-resultant} leaves the full finer
 resultant as the exact unpaid consumer, rather than requiring every
 component to retain a favorable pressure sign.
+The reached sign change \eqref{eq:current-finer-actual-reversal} now rules
+out permanent finer depletion on one actual history with an empty initial
+finer field. The combined-parent payment also isolates the signed cost
+\eqref{eq:current-finer-signed-cost} as a sufficient alternative. Neither
+complete finer contract is proved at arbitrary amplitude.
 
 Two established alternative consumers remain available: the absolute
 self-pressure contract \eqref{eq:current-self-pressure-payment} and the
@@ -1990,6 +2185,10 @@ Joint geometry and complete pressure influence
  & Exact uniform leading law and symmetry-compatible opposite returns;
    analytic all-amplitude derivative and stochastic payment
  & Complete finer resultant, general geometry and changing scales \\
+Reachable finer pressure reversal
+ & Entire exact fourth coefficient and exponential enclosure;
+   analytic original remainder and actual global small-amplitude history
+ & Complete finer signed cost or resultant at arbitrary amplitude \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2093,6 +2292,12 @@ The current source entry points are:
        and full mixed-pressure product at increasing finer frequencies.
        All-amplitude stochastic payment and the separate small-data
        full-pressure reserve are analytic; the finer resultant remains open.
+ \item \path{finer_pressure_reversal.py} and its result archive:
+       complete finer projection, actual empty-tail jets, five full viscous
+       legs, entire pressure polynomial, exact later-age sign enclosure,
+       original analytic remainder constants and complete material fixtures.
+       Actual global sign transfer and the combined-parent Bellman consumer
+       remain analytic; complete finer history payment is open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

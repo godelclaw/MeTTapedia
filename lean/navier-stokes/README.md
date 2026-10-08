@@ -34,9 +34,13 @@ follows the full history without requiring a permanent favorable sign.
 
 The remaining sufficient contract bounds the finer fluid's own signed
 pressure resultant on the same stochastic paths, before all same-datum
-smooth prefixes. It gives an explicit velocity and order-one continuation
-bound if proved. Arbitrary-amplitude finer payment, controlled changing
-scales and general geometry are unresolved. Detailed derivations, prior
+smooth prefixes. A signed finer pressure cost against diffusion is another
+sufficient contract: an explicit Bellman comparison already pays its complete
+combined parent. A reached finer field starts with favorable pressure work
+and later reverses on one actual globally regular unforced history.
+This permits finite bursts and rules out permanent depletion as its payment.
+Arbitrary-amplitude finer payment, controlled changing scales and general
+geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
 [lab catalogue](labs/README.md).
 
@@ -61,6 +65,19 @@ It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
 
 ## Boundary reduction and hidden histories
+
+The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
+follows the same coupled-parent datum with an initially empty finer field.
+Its complete fourth coefficient changes geometry as its viscous lifetimes
+evolve. Exact exponential bounds and an original analytic remainder give
+negative early own-pressure work and a later positive value in one actual
+global smooth unforced flow. The explicit seed is extremely small; this
+does not leave the perturbative region or refute a full-datum allowance.
+The actual combined parent has a complete all-amplitude source payment.
+Its Bellman consumer isolates a signed finer pressure cost as an alternative
+to the stronger resultant bound. Both complete finer contracts remain open.
+The physical PDE construction and history estimates are analytic with exact
+checks, not newly Lean-certified.
 
 The [joint geometric pressure payment](labs/README.md#joint-geometry-reverses-while-its-complete-pressure-influence-is-paid)
 retains the entire two-direction symmetry-compatible band three and a named
