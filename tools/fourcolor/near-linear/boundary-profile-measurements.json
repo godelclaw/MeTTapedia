@@ -1,0 +1,187 @@
+{
+  "classification": "KERNEL_CHECKED_FINITE_PROFILE_INTERPRETATION; USEFUL_SELECTION_AND_FULL_FAMILY_OPEN",
+  "source": "D0099",
+  "source_sha256": "932265e50ca2493734dc03f20b4259d6506e968b6cbd8bc16b48f9f53083ae82",
+  "claim": "Finite labels preserve actual current component identities. Connected active boundary runs share a label, same-pair and complementary labels retain spherical noncrossing, and every label choice has exact physical readback with one retained internal witness.",
+  "uniform_domain": {
+    "boundary_width": "Arbitrary finite width for component labeling, physical realization and spherical profile laws.",
+    "palette": "Arbitrary palettes; physical realization uses decidable equality.",
+    "graph": "Arbitrary graphs for labeling; finite graphs for physical histories; independently specified spherical collars for noncrossing.",
+    "input": "Every proper exterior colouring. No favourable boundary word, current connection or successful repair is assumed."
+  },
+  "actual_consumer": {
+    "source": "D0099",
+    "ambient_vertices": 39,
+    "exterior_vertices": 31,
+    "ports": 11,
+    "retained_source_vertices": 5,
+    "omitted_source_vertices": 3,
+    "active_labels_less_than": 11,
+    "ring_edges_supplied": true,
+    "common_internal_witness": true,
+    "full_source_restoration": false,
+    "varying_internal_family": false
+  },
+  "audit": {
+    "module": "MettapediaFourColor.StripBoundaryProfileAudit",
+    "roots": 16,
+    "dependency_declarations": 20726,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false,
+    "bulk_repair_data": false
+  },
+  "kernel_replay": [
+    {
+      "module": "MettapediaFourColor.FacialBoundaryProfile",
+      "source_sha256": "e2f38fb32254e0ef5f2adc5da602dd2de805058f8d57472dbd3bdc50d36d7ae4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.509,
+      "olean_bytes": 59320,
+      "olean_sha256": "9fa9e68cddc3c0184a2f0810aaba8b12bd317ce08a31f3df6ba511d52f873194"
+    },
+    {
+      "module": "MettapediaFourColor.StripBoundaryProfile",
+      "source_sha256": "962d65a378ffce98ced3781ec758afab1d136ca56e1a7840291e8ca0469b5a6f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.651,
+      "olean_bytes": 79544,
+      "olean_sha256": "f40ced579eca5da7f32b60b42da4a5e5507104e823cabc2ac88249de61eb3ddb"
+    },
+    {
+      "module": "MettapediaFourColor.StripBoundaryProfileAudit",
+      "source_sha256": "084bd3ff87c42708636b3e7298d2b6c36a49ec65ccf45b780ff358796b5edac4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.076,
+      "olean_bytes": 3072,
+      "olean_sha256": "8e704943ece60bb175312f0aa19916fa1fd20ae70d4ac7fce42cfad64f965359"
+    }
+  ],
+  "classical_reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "generic_library_target": "Mettapedia.GraphTheory.Kempe.BoundaryProfile",
+  "generic_library_seconds": 3.0,
+  "new_lean_source_bytes": 18649,
+  "source_sha256_by_path": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/BoundaryProfile.lean": "00c6d55f30d6f51a6007f5e384e8622db6efcc9ee225d3832d78e8a48bbf0988",
+    "lean/fourcolor-classical/MettapediaFourColor/FacialBoundaryProfile.lean": "e2f38fb32254e0ef5f2adc5da602dd2de805058f8d57472dbd3bdc50d36d7ae4",
+    "lean/fourcolor-classical/MettapediaFourColor/StripBoundaryProfile.lean": "962d65a378ffce98ced3781ec758afab1d136ca56e1a7840291e8ca0469b5a6f",
+    "lean/fourcolor-classical/MettapediaFourColor/StripBoundaryProfileAudit.lean": "084bd3ff87c42708636b3e7298d2b6c36a49ec65ccf45b780ff358796b5edac4"
+  },
+  "new_strategy_table_bytes": 0,
+  "new_rank_certificate_bytes": 0,
+  "bounded_cost_experiment": {
+    "classification": "PROTOTYPE_COST_CHECK; ENUMERATION_COMPLETENESS_AND_RECURRENCE_NOT_PROVED",
+    "rank_values": 7381,
+    "definition_import_seconds": 3.473,
+    "one_hard_boundary_seconds": 8.488,
+    "four_hard_boundary_seconds": 29.702,
+    "four_check_seconds_above_definition_import_baseline": 26.229,
+    "maximum_joint_profile_product_in_tested_forms": 1764,
+    "maximum_resident_kib_in_four_check": 4737400,
+    "scope": "Four nonterminal boundary forms with the largest joint-profile product. The closed checker propositions pass; their enumerator interpretation and the all-state recurrence remain open.",
+    "rollout": "No full rank-certificate replay was started and no rank or strategy data is consumed by these proofs.",
+    "independent_index_check": "The completion-count index agrees with the order of all 7381 canonical words in an independent program; this is not a Lean enumeration-completeness proof.",
+    "logical_four_bit_rank_bytes": 3691,
+    "prototype_source_sha256": "a110d0392baa0ba6df304312b9d2872578fe96db5993dd0a61fb42dcdf47a31d",
+    "tested_boundaries": [
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        2
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        0,
+        3
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        0,
+        1,
+        2,
+        1,
+        2
+      ]
+    ],
+    "sample_profile_counts_and_ranks_cross_checked": true,
+    "sample_cross_check_seconds": 9.492
+  },
+  "remaining": [
+    "Formal completeness of the permitted boundary and run-partition enumerations and their palette normalization.",
+    "A useful choice decreasing a well-founded measure, or another structural selector, for every permitted induction input.",
+    "Full restoration and a valid smaller-map implication.",
+    "A meaningfully varying repair-bearing internal constructor and independent scoped occurrence supply."
+  ],
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "unchanged_counts": {
+    "coverage_configurations": 633,
+    "original_configuration_certificate_dependencies": 629,
+    "discharging_computations_replaced": 336
+  },
+  "gates": {
+    "generic_library": "passed",
+    "sixteen_root_audit": "passed",
+    "kernelComplete": "passed",
+    "FourColorLane and ResearchCheckpoint": "passed"
+  },
+  "document_update": {
+    "classification": "DOCUMENT_UPDATE_CHECKED",
+    "old_pages": 435,
+    "pages": 435,
+    "old_appendix_start": 11,
+    "appendix_start": 11,
+    "appendix_text_preserved_except_pagination": true,
+    "bookmarks": 24,
+    "bad_internal_links": [],
+    "missing_relative_files": [],
+    "link_counts_by_kind": {
+      "4": 498,
+      "2": 16,
+      "3": 16
+    },
+    "readme_links_checked": 725,
+    "pdf_sha256": "8fc2c17b558b28f1ac93b812fc90388af7db268994301dcd405815483f42a308",
+    "changed_pages_visually_reviewed": [
+      9
+    ]
+  }
+}

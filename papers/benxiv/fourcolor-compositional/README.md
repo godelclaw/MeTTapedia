@@ -18,6 +18,11 @@ colouring, and interprets shared component choices as physical joint histories.
 The [nine-layer boundary game](../../../tools/fourcolor/near-linear/planar-boundary-game-audit.json)
 remains program evidence; useful-update selection and full restoration are
 not yet kernel checked.
+The [finite-profile interpretation](../../../tools/fourcolor/near-linear/boundary-profile-measurements.json)
+now proves that component labels preserve equality, connected boundary runs
+share a choice, and label decisions realize actual joint colouring histories.
+This supplies the physical interpretation of finite choices; completeness
+of the enumeration and selection of a successful choice remain open.
 
 ## Current account
 

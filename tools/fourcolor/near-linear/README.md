@@ -48,6 +48,27 @@ proof. Profile-enumeration completeness and useful choice selection remain
 formal obligations; a layer is not an elementary-switch cost bound.
 No repair strategy table is exported.
 
+The [finite boundary observation](../../../lean/mettapedia/Mettapedia/GraphTheory/Kempe/BoundaryProfile.lean)
+now labels actual current components exactly, uniformly in boundary width.
+An active label is below the number of observed components. Connected
+boundary runs share a label, and every Boolean choice on the labels has
+the stated boundary readback in a proper physical whole-graph colouring.
+The [spherical interpretation](../../../lean/fourcolor-classical/MettapediaFourColor/FacialBoundaryProfile.lean)
+derives same-pair and joint complementary noncrossing for these labels.
+The [strip consumer](../../../lean/fourcolor-classical/MettapediaFourColor/StripBoundaryProfile.lean)
+supplies the ring edges and a common retained five-vertex witness for every
+input and every label choice. Its
+[sixteen-root audit](../../../lean/fourcolor-classical/MettapediaFourColor/StripBoundaryProfileAudit.lean)
+and [receipt](boundary-profile-measurements.json) record the trust and scope.
+
+A bounded prototype tested a scalar ranking check before scaling.
+The cheapest tested encoding checked four hard boundary forms in about
+30 seconds, including a 3.5-second definition/import baseline. This is a
+cost experiment, not a complete checked recurrence or a repair theorem.
+No rank or strategy data from this experiment is added to the proof.
+Enumeration completeness, useful choice selection and full restoration
+remain open.
+
 This proves the geometry and physical interpretation needed by a repair
 selector. It does not yet restore all three holes from every induction
 input, give a varying internal family, or supply a coverage occurrence.

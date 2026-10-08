@@ -7229,5 +7229,24 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "new_strategy_table_bytes": 0
+  },
+  "finite_component_profile_interpretation": {
+    "record": "../near-linear/boundary-profile-measurements.json",
+    "classification": "KERNEL_CHECKED_FINITE_PROFILE_INTERPRETATION; USEFUL_SELECTION_AND_FULL_FAMILY_OPEN",
+    "scheme": "Finite labels preserve actual current component identities. Connected active boundary runs share a label, same-pair and complementary labels retain spherical noncrossing, and every label choice has exact physical readback with one retained internal witness.",
+    "audit_roots": 16,
+    "audit_declarations": 20726,
+    "new_lean_source_bytes": 18649,
+    "new_strategy_table_bytes": 0,
+    "new_rank_certificate_bytes": 0,
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "remaining": [
+      "Formal completeness of the permitted boundary and run-partition enumerations and their palette normalization.",
+      "A useful choice decreasing a well-founded measure, or another structural selector, for every permitted induction input.",
+      "Full restoration and a valid smaller-map implication.",
+      "A meaningfully varying repair-bearing internal constructor and independent scoped occurrence supply."
+    ]
   }
 }
