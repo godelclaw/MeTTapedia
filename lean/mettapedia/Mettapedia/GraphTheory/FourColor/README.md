@@ -202,9 +202,19 @@ witness composition for the stated family. The
 [audit](CappedCorridorAudit.lean) checks thirty roots without a complete
 Four Colour theorem or finite stabilization certificate. The
 [receipt](../../../../../tools/fourcolor/classical/capped-corridor-measurements.json)
-records the small base checks and zero new certificate data. A local
-two-row deletion retaining the other original interior vertices still needs
-its exact correspondence theorem. Five/six face guards throughout the family,
+records the small base checks and zero new certificate data. The
+[literal local deletion](SerialTwoRowDeletion.lean) now retains every original
+exterior and prefix vertex, its complete dart star and cyclic order, and every
+old edge with both endpoints surviving. Only the two final rows are removed;
+the exposed right ports are paired with the computed one-coordinate advance.
+The [actual-family consumer](CappedCorridorLocalDeletion.lean) identifies this
+operation with the same smaller capped maps used by universal reconstruction.
+Both surviving-star readings compose through the same intermediate map.
+Colouring reconstruction retains the caps and may recolour the surviving
+corridor. The [20-root audit](SerialTwoRowDeletionAudit.lean) and
+[local-deletion receipt](../../../../../tools/fourcolor/classical/capped-corridor-local-deletion-measurements.json)
+record this structural correspondence, with no new certificate data.
+Five/six face guards throughout the family and a fresh raw cut for facial recognition,
 universal constructor supply and the pentagonal stopping case remain open.
 The classical coverage catalogue and certificate dependencies are unchanged.
 

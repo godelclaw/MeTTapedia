@@ -1,0 +1,72 @@
+{
+  "classification": "KERNEL-CHECKED LITERAL TWO-ROW DELETION AND CAPPED-FAMILY CONSUMERS; FACIAL RECOGNITION GUARDS AND GENERAL SUPPLY OPEN",
+  "prior_receipt": "capped-corridor-measurements.json",
+  "formal_scope": {
+    "generic_source": "Any finite retained prefix tangle with Fin k ports, any actual exterior with those same ports, and two appended zigzag rings; k is positive.",
+    "surviving_vertices": "All original exterior and prefix vertices; only the two appended rows are removed.",
+    "retained_stars": "Injective vertex and dart readings retain incidence, full cyclic order, and every dart at every surviving vertex.",
+    "retained_edges": "Every old edge whose two endpoints survive has the same original dart pairing.",
+    "ordered_seam": "Exactly the old prefix right ports and exterior right ports change mates; exterior right coordinate i is paired with prefix right coordinate i + phase + 1.",
+    "deleted_vertices": "Exactly 4k; twenty in the width-five capped family.",
+    "actual_family_consumer": "CappedCorridor.local_deletion_stars uses literal_two_ring_extension to identify the surviving-star surgery with the actual height-n and height-(n+2) maps.",
+    "induction_consumer": "CappedCorridor.local_reduction combines this local correspondence with class preservation, strict decrease and reconstruction for every smaller proper colouring.",
+    "successive_operations": "CappedCorridor.local_deletion_twice composes both original-star readings through the same actual intermediate map.",
+    "coverage_branch": "CappedCorridor.local_family_coverage supplies the native-base even-height branch and its complete occurrence from cap sewing.",
+    "colour_retention": "The reconstruction retains all cap colours; it may recolour surviving corridor vertices.",
+    "geometry_scope": "The constructor branch uses the full SlabOf occurrence. Deriving the five/six facial guards and raw next cut for the facial recognition consumer is separate."
+  },
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SerialTwoRowDeletion.lean",
+      "source_bytes": 19146,
+      "source_sha256": "d461aab81c55926a8639d66fb20fafe01d093a6f89aa49e886f06a82dd9f8b4e",
+      "olean_bytes": 1648064,
+      "module_frontend_seconds": 5.1
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CappedCorridorLocalDeletion.lean",
+      "source_bytes": 4824,
+      "source_sha256": "6ef34138a2973dd831667554335bdfa2bc783c1b845ee2d0e8c2ddd0fe88e122",
+      "olean_bytes": 1122856,
+      "module_frontend_seconds": 3.7
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SerialTwoRowDeletionAudit.lean",
+      "source_bytes": 4135,
+      "source_sha256": "cca175a29fe6ffac9f73b21a838bda51af16b911e1613baddc18b4960babaf5e",
+      "olean_bytes": 3520,
+      "module_frontend_seconds": 4.0
+    }
+  ],
+  "validation": {
+    "audit_roots": 20,
+    "audit_dependency_declarations": 12015,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 28105,
+    "timing_scope": "Observed module frontend times with dependencies available, including kernel checks; not a measured saving or complete replay benchmark.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.SerialTwoRowDeletionAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_regression": "lake build kernelComplete",
+    "classical_regression_passed": true
+  },
+  "remaining": [
+    "Derive the five/six facial guards and a fresh raw cut after local deletion for the facial recognition consumer.",
+    "Supply such a constructor or certified reducing alternative in a wider geometric class.",
+    "Global compact coverage and the pentagonal stopping case remain open."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved_claimed": 0
+  }
+}

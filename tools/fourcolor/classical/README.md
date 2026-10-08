@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [literal two-row deletion receipt](capped-corridor-local-deletion-measurements.json)
+identifies the corridor shortening with its original surviving vertices,
+complete stars, rotations and retained edge pairings. Only the last two rows
+are deleted and the exposed right seam changes mates. The actual capped
+family consumer uses these same maps for class preservation, strict descent
+and universal reconstruction. Two local readings compose through the same
+intermediate map as the colouring witnesses. The 20-root audit excludes
+complete Four Colour endpoints and finite stabilization certificates.
+Facial recognition guards and wider constructor supply remain open;
+no classical coverage entry or certificate dependency is removed.
+
 The [closed capped-corridor receipt](capped-corridor-measurements.json)
 records a twenty-vertex native base and an unbounded spherical cubic family.
 The constructor independently supplies each complete corridor occurrence;
