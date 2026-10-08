@@ -1161,4 +1161,268 @@ theorem norm_iteratedFDeriv_mul_envelope {E : Type*} [NormedAddCommGroup E] [Nor
       ring
     _ = _ := by rw [←add_pow]
 
+/-! ## Curvature of the normalized logarithmic Haar density
+
+The radial sinc factor is recovered from a trace of the derivative of the
+quaternion exponential. This proves smoothness and derivative bounds at
+the center without differentiating the norm there.
+-/
+
+open scoped Topology
+
+theorem norm_imaginaryL_le : ‖imaginaryL‖≤1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro a
+  simp only [imaginaryL_apply,norm_imaginary,one_mul]
+  exact le_rfl
+
+theorem norm_realCLM_le : ‖realCLM‖≤1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro q
+  rw [realCLM_apply,one_mul,Real.norm_eq_abs]
+  have hq : q.re^2+q.imI^2+q.imJ^2+q.imK^2=‖q‖^2 := by
+    rw [pow_two (‖q‖),←Quaternion.normSq_eq_norm_mul_self,Quaternion.normSq_def']
+  have : q.re^2≤‖q‖^2 := by nlinarith [sq_nonneg q.imI,sq_nonneg q.imJ,sq_nonneg q.imK]
+  nlinarith [sq_abs q.re,abs_nonneg q.re,norm_nonneg q]
+
+/-- Trace of a real three-dimensional tangent endomorphism. -/
+def vectorTrace : (Vector →L[ℝ] Vector) →L[ℝ] ℝ :=
+  (show (Vector →L[ℝ] Vector) →ₗ[ℝ] ℝ from
+    {toFun := fun L => ∑ i : Fin 3,(L (EuclideanSpace.basisFun _ ℝ i)) i
+     map_add' := by intro L M;simp [Finset.sum_add_distrib]
+     map_smul' := by intro c L;simp [Finset.mul_sum]}).toContinuousLinearMap
+
+@[simp] theorem vectorTrace_apply (L : Vector →L[ℝ] Vector) :
+    vectorTrace L=∑ i : Fin 3,(L (EuclideanSpace.basisFun _ ℝ i)) i := rfl
+
+theorem norm_vectorTrace_le : ‖vectorTrace‖≤3 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ (by norm_num)
+  intro L
+  rw [Real.norm_eq_abs,vectorTrace_apply]
+  calc
+    _ ≤ ∑ i : Fin 3,|(L (EuclideanSpace.basisFun _ ℝ i)) i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : Fin 3,‖L‖ := by
+      apply Finset.sum_le_sum
+      intro i _
+      calc
+        _ ≤ ‖L (EuclideanSpace.basisFun _ ℝ i)‖ := by
+          rw [←Real.norm_eq_abs]
+          exact PiLp.norm_apply_le (L (EuclideanSpace.basisFun _ ℝ i)) i
+        _ ≤ ‖L‖*‖EuclideanSpace.basisFun _ ℝ i‖ := L.le_opNorm _
+        _ = _ := by rw [(EuclideanSpace.basisFun _ ℝ).norm_eq_one,mul_one]
+    _ = _ := by simp
+
+theorem norm_vectorCLM_le : ‖vectorCLM‖≤1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro q
+  rw [one_mul,vectorCLM_apply]
+  have he := realVector.norm_map q
+  have hsq := congrArg (fun x : ℝ => x^2) he
+  rw [WithLp.prod_norm_sq_eq_of_L2] at hsq
+  change ‖q.re‖^2+‖vectorL q‖^2=‖q‖^2 at hsq
+  nlinarith [sq_nonneg ‖q.re‖,norm_nonneg (vectorL q),norm_nonneg q]
+
+def expVector (a : Vector) : Vector := vectorCLM (NormedSpace.exp (imaginary a))
+
+theorem contDiff_expVector : ContDiff ℝ ω expVector :=
+  vectorCLM.contDiff.comp (contDiff_quaternion_exp.comp imaginaryL.contDiff)
+
+theorem hasFDerivAt_expVector (a : Vector) :
+    HasFDerivAt expVector (vectorCLM.comp ((polarDerivative ((1:ℍ)+imaginary a)).comp imaginaryL)) a := by
+  have hi : HasFDerivAt (fun b : Vector => (1:ℍ)+imaginary b) imaginaryL a := by
+    convert! (imaginaryL.hasFDerivAt (x := a)).const_add (1:ℍ) using 1
+  have he := (hasFDerivAt_polarExp ((1:ℍ)+imaginary a)).comp a hi
+  have hv := vectorCLM.hasFDerivAt.comp a he
+  convert! hv using 1
+  funext b
+  simp [expVector,polarExp]
+
+theorem trace_expVector (a : Vector) :
+    vectorTrace (fderiv ℝ expVector a)=Real.cos ‖a‖+2*Real.sinc ‖a‖ := by
+  rw [(hasFDerivAt_expVector a).fderiv,vectorTrace_apply]
+  have he (i : Fin 3) :
+      ((vectorCLM.comp ((polarDerivative ((1:ℍ)+imaginary a)).comp imaginaryL))
+        (EuclideanSpace.basisFun _ ℝ i)) i=
+        Real.sinc ‖a‖ + ((‖a‖*Real.cos ‖a‖-Real.sin ‖a‖)/‖a‖^3)*(a i)^2 := by
+    simp only [ContinuousLinearMap.comp_apply,vectorCLM_apply,imaginaryL_apply,
+      polarDerivative,map_add,show vectorL (1:ℍ)=0 from vectorL_real 1,vectorL_imaginary,zero_add,
+      Quaternion.re_add,Quaternion.re_one,imaginary_re,add_zero]
+    rw [radialLinear_apply]
+    simp only [imaginary_re,vectorL_imaginary,map_add,vectorL_real,zero_add,mul_zero,zero_smul,
+      one_mul,map_smul,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
+    rw [real_inner_comm,EuclideanSpace.basisFun_inner]
+    simp only [EuclideanSpace.basisFun_apply,EuclideanSpace.single,PiLp.single_apply,ite_true]
+    ring
+  simp only [he,Finset.sum_add_distrib,Finset.sum_const,Finset.card_univ,Fintype.card_fin,
+    nsmul_eq_mul,←Finset.mul_sum,←EuclideanSpace.real_norm_sq_eq]
+  by_cases ha : ‖a‖=0
+  · norm_num [ha]
+  · rw [Real.sinc_of_ne_zero ha]
+    field_simp
+    ring
+
+/-- The smooth radial factor is recovered from a derivative of the actual exponential map. -/
+theorem sinc_norm_eq_trace (a : Vector) :
+    Real.sinc ‖a‖=(vectorTrace (fderiv ℝ expVector a)-realCLM (NormedSpace.exp (imaginary a)))/2 := by
+  rw [trace_expVector]
+  have he : realCLM (NormedSpace.exp (imaginary a))=Real.cos ‖a‖ := by
+    rw [realCLM_apply,←quaternion_expChart,←scalar_eq_quaternion_re,scalar_expChart]
+  rw [he]
+  ring
+
+@[fun_prop] theorem contDiff_sinc_norm : ContDiff ℝ ω (fun a : Vector => Real.sinc ‖a‖) := by
+  have he : (fun a : Vector => Real.sinc ‖a‖)=
+      (fun a => (vectorTrace (fderiv ℝ expVector a)-realCLM (NormedSpace.exp (imaginary a)))/2) :=
+    funext sinc_norm_eq_trace
+  rw [he]
+  exact ((vectorTrace.contDiff.comp (contDiff_expVector.fderiv_right (by simp))).sub
+    (realCLM.contDiff.comp (contDiff_quaternion_exp.comp imaginaryL.contDiff))).div_const 2
+
+theorem norm_iteratedFDeriv_expVector_le (a : Vector) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k expVector a‖≤Real.exp ‖a‖ := by
+  have h := vectorCLM.norm_iteratedFDeriv_comp_left (x := a)
+    (contDiff_quaternion_exp.comp imaginaryL.contDiff).contDiffAt (by simp : (k:ℕ∞ω)≤ω)
+  refine h.trans ?_
+  have hd := norm_iteratedFDeriv_exp_comp_le imaginaryL norm_imaginaryL_le a k
+  rw [imaginaryL_apply,norm_imaginary] at hd
+  exact (mul_le_mul norm_vectorCLM_le hd (norm_nonneg _) zero_le_one).trans_eq (one_mul _)
+
+/-- Uniform all-order radial-factor bounds obtained without differentiating the norm at zero. -/
+theorem norm_iteratedFDeriv_sinc_norm_le (a : Vector) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (fun a : Vector => Real.sinc ‖a‖) a‖≤2*Real.exp ‖a‖ := by
+  let f := fun a => vectorTrace (fderiv ℝ expVector a)
+  let g := fun a => realCLM (NormedSpace.exp (imaginary a))
+  have hf : ContDiff ℝ ω f := vectorTrace.contDiff.comp (contDiff_expVector.fderiv_right (by simp))
+  have hg : ContDiff ℝ ω g := realCLM.contDiff.comp (contDiff_quaternion_exp.comp imaginaryL.contDiff)
+  have hfb : ‖iteratedFDeriv ℝ k f a‖≤3*Real.exp ‖a‖ := by
+    have h := vectorTrace.norm_iteratedFDeriv_comp_left (x := a)
+      (contDiff_expVector.fderiv_right (by simp : ω+1≤ω)).contDiffAt (by simp : (k:ℕ∞ω)≤ω)
+    rw [norm_iteratedFDeriv_fderiv] at h
+    exact h.trans (mul_le_mul norm_vectorTrace_le (norm_iteratedFDeriv_expVector_le a (k+1))
+      (norm_nonneg _) (by norm_num))
+  have hgb : ‖iteratedFDeriv ℝ k g a‖≤Real.exp ‖a‖ := by
+    have h := realCLM.norm_iteratedFDeriv_comp_left (x := a)
+      (contDiff_quaternion_exp.comp imaginaryL.contDiff).contDiffAt (by simp : (k:ℕ∞ω)≤ω)
+    have hd := norm_iteratedFDeriv_exp_comp_le imaginaryL norm_imaginaryL_le a k
+    rw [imaginaryL_apply,norm_imaginary] at hd
+    exact h.trans ((mul_le_mul norm_realCLM_le hd (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+  have he : (fun a : Vector => Real.sinc ‖a‖)=(1/2:ℝ) • (f-g) := by
+    funext a
+    rw [sinc_norm_eq_trace]
+    change (f a-g a)/2=(1/2)*(f a-g a)
+    ring
+  rw [he,iteratedFDeriv_const_smul_apply (f := f-g) ((hf.sub hg).of_le (by simp)).contDiffAt,
+    iteratedFDeriv_sub_apply (hf.of_le (by simp)).contDiffAt (hg.of_le (by simp)).contDiffAt,norm_smul]
+  have hh := norm_sub_le (iteratedFDeriv ℝ k f a) (iteratedFDeriv ℝ k g a)
+  norm_num only [Real.norm_eq_abs,abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  nlinarith
+
+theorem sinc_norm_lower {a : Vector} (ha : ‖a‖≤1) : (5:ℝ)/6≤Real.sinc ‖a‖ := by
+  by_cases hz : ‖a‖=0
+  · simp [hz]
+    norm_num
+  have hn : 0<‖a‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hz)
+  rw [Real.sinc_of_ne_zero hz]
+  apply (le_div_iff₀ hn).mpr
+  have hs := Real.sin_ge_sub_cube (norm_nonneg a)
+  have hsq : ‖a‖^2≤1 := by nlinarith [norm_nonneg a]
+  have hc : ‖a‖^3≤‖a‖ := by nlinarith [mul_le_mul_of_nonneg_right hsq (norm_nonneg a)]
+  linarith
+
+/-- A general logarithmic Hessian estimate; all derivatives are actual Frechet derivatives. -/
+theorem norm_hessian_log_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} (hf : ContDiff ℝ 2 f) {x : E} (hx : f x≠0) :
+    ‖iteratedFDeriv ℝ 2 (fun y => Real.log (f y)) x‖≤
+      |f x|⁻¹*‖iteratedFDeriv ℝ 2 f x‖+|f x|⁻¹^2*‖fderiv ℝ f x‖^2 := by
+  have hd : Differentiable ℝ f := hf.differentiable (by decide)
+  have hd' : Differentiable ℝ (fderiv ℝ f) :=
+    (hf.fderiv_right (by decide : (1:ℕ∞ω)+1≤2)).differentiable (by decide)
+  have hi := (hasDerivAt_inv hx).comp_hasFDerivAt x (hd x).hasFDerivAt
+  have hp := hi.smul (hd' x).hasFDerivAt
+  have he : fderiv ℝ (fun y => Real.log (f y)) =ᶠ[𝓝 x]
+      (fun y => (f y)⁻¹ • fderiv ℝ f y) := by
+    filter_upwards [hf.continuous.continuousAt.eventually_ne hx] with y hy
+    exact fderiv.log (hd y) hy
+  change HasFDerivAt (fun y => (f y)⁻¹ • fderiv ℝ f y)
+    ((f x)⁻¹ • fderiv ℝ (fderiv ℝ f) x +
+      (-(f x^2)⁻¹ • fderiv ℝ f x).smulRight (fderiv ℝ f x)) x at hp
+  rw [←norm_iteratedFDeriv_fderiv (n := 1),norm_iteratedFDeriv_one,he.fderiv_eq,hp.fderiv]
+  calc
+    _ ≤ ‖(f x)⁻¹ • fderiv ℝ (fderiv ℝ f) x‖+
+      ‖(-(f x^2)⁻¹ • fderiv ℝ f x).smulRight (fderiv ℝ f x)‖ := norm_add_le _ _
+    _ ≤ ‖(f x)⁻¹‖*‖fderiv ℝ (fderiv ℝ f) x‖+
+      ‖(-(f x^2)⁻¹ • fderiv ℝ f x).smulRight (fderiv ℝ f x)‖ := by
+      exact add_le_add (ContinuousLinearMap.opNorm_smul_le ((f x)⁻¹) (fderiv ℝ (fderiv ℝ f) x)) le_rfl
+    _ = _ := by
+      simp only [ContinuousLinearMap.norm_smulRight_apply,norm_smul,norm_inv,norm_neg,norm_pow,Real.norm_eq_abs]
+      have hn : ‖fderiv ℝ (fderiv ℝ f) x‖=‖iteratedFDeriv ℝ 2 f x‖ := by
+        rw [←norm_iteratedFDeriv_one (fderiv ℝ f),norm_iteratedFDeriv_fderiv]
+      rw [hn]
+      ring
+
+/-- The one-link contribution of normalized Haar volume to the negative log density. -/
+def haarPotential (a : Vector) : ℝ := -Real.log (haarJacobian a)
+
+theorem haarPotential_eq {a : Vector} (ha : ‖a‖<Real.pi) :
+    haarPotential a=Real.log (2*Real.pi^2)-2*Real.log (Real.sinc ‖a‖) := by
+  have hs := sinc_pos (norm_nonneg a) ha
+  rw [haarPotential,haarJacobian,Real.log_div (sq_pos_of_pos hs).ne' (by positivity),Real.log_pow]
+  ring
+
+theorem contDiffAt_haarPotential {a : Vector} (ha : ‖a‖<Real.pi) : ContDiffAt ℝ ω haarPotential a := by
+  have hc : ContDiff ℝ ω haarJacobian := (contDiff_sinc_norm.pow 2).div_const _
+  exact (hc.contDiffAt.log (haarJacobian_pos ha).ne').neg
+
+theorem norm_haarPotential_hessian_le {a : Vector} (ha : ‖a‖≤1) :
+    ‖iteratedFDeriv ℝ 2 haarPotential a‖≤64*Real.exp 2 := by
+  have hpi : ‖a‖<Real.pi := ha.trans_lt (by linarith [Real.two_le_pi])
+  have hs : (1:ℝ)/2≤Real.sinc ‖a‖ := by linarith [sinc_norm_lower ha]
+  have hsp : 0<Real.sinc ‖a‖ := lt_of_lt_of_le (by norm_num) hs
+  have hi : |Real.sinc ‖a‖|⁻¹≤2 := by
+    rw [abs_of_pos hsp,←one_div]
+    exact (one_div_le hsp (by norm_num : (0:ℝ)<2)).mpr hs
+  have he1 : 1≤Real.exp 1 := Real.one_le_exp (by norm_num)
+  have hd1 : ‖fderiv ℝ (fun a : Vector => Real.sinc ‖a‖) a‖≤2*Real.exp 1 := by
+    rw [←norm_iteratedFDeriv_one]
+    exact (norm_iteratedFDeriv_sinc_norm_le a 1).trans (by gcongr)
+  have hd2 : ‖iteratedFDeriv ℝ 2 (fun a : Vector => Real.sinc ‖a‖) a‖≤2*Real.exp 1 :=
+    (norm_iteratedFDeriv_sinc_norm_le a 2).trans (by gcongr)
+  have hl := norm_hessian_log_le (contDiff_sinc_norm.of_le (by simp : (2:ℕ∞ω)≤ω)) hsp.ne'
+  have hlb : ‖iteratedFDeriv ℝ 2 (fun a : Vector => Real.log (Real.sinc ‖a‖)) a‖≤20*(Real.exp 1)^2 := by
+    have hprod := mul_le_mul hi hd2 (norm_nonneg _) (by norm_num : (0:ℝ)≤2)
+    have hip : |Real.sinc ‖a‖|⁻¹^2≤4 := by
+      nlinarith [inv_nonneg.mpr (abs_nonneg (Real.sinc ‖a‖))]
+    have hdp : ‖fderiv ℝ (fun a : Vector => Real.sinc ‖a‖) a‖^2≤(2*Real.exp 1)^2 := by
+      nlinarith [norm_nonneg (fderiv ℝ (fun a : Vector => Real.sinc ‖a‖) a)]
+    have hp := mul_le_mul hip hdp (sq_nonneg _) (by norm_num : (0:ℝ)≤4)
+    calc
+      _ ≤ |Real.sinc ‖a‖|⁻¹*‖iteratedFDeriv ℝ 2 (fun a : Vector => Real.sinc ‖a‖) a‖+
+          |Real.sinc ‖a‖|⁻¹^2*‖fderiv ℝ (fun a : Vector => Real.sinc ‖a‖) a‖^2 := hl
+      _ ≤ 2*(2*Real.exp 1)+4*(2*Real.exp 1)^2 := add_le_add hprod hp
+      _ ≤ _ := by nlinarith only [he1]
+
+  have he : haarPotential =ᶠ[𝓝 a]
+      (fun b : Vector => Real.log (2*Real.pi^2)-2*Real.log (Real.sinc ‖b‖)) := by
+    filter_upwards [isOpen_lt continuous_norm continuous_const |>.mem_nhds hpi] with b hb
+    exact haarPotential_eq hb
+  have hlog : ContDiffAt ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a :=
+    (contDiff_sinc_norm.contDiffAt.log hsp.ne').of_le (by simp)
+  rw [(he.iteratedFDeriv (𝕜 := ℝ) 2).eq_of_nhds]
+  change ‖iteratedFDeriv ℝ 2 ((fun _ : Vector => Real.log (2*Real.pi^2))-
+    (fun b : Vector => 2*Real.log (Real.sinc ‖b‖))) a‖≤_
+  rw [iteratedFDeriv_sub_apply (g := fun b : Vector => 2*Real.log (Real.sinc ‖b‖))
+    contDiffAt_const (contDiffAt_const.mul hlog),
+    iteratedFDeriv_const_of_ne (by decide : 2≠0),Pi.zero_apply,zero_sub,norm_neg]
+  have hc : iteratedFDeriv ℝ 2 (fun b : Vector => 2*Real.log (Real.sinc ‖b‖)) a=
+      (2:ℝ) • iteratedFDeriv ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a :=
+    by simpa only [smul_eq_mul] using (iteratedFDeriv_const_smul_apply' (a := (2:ℝ)) hlog)
+  rw [hc]
+  have hsm := (iteratedFDeriv ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a).opNorm_smul_le (2:ℝ)
+  norm_num only [Real.norm_eq_abs,abs_of_pos (by norm_num : (0:ℝ)<2)] at hsm
+  have hexp : (Real.exp 1)^2=Real.exp 2 := by rw [pow_two,←Real.exp_add];norm_num
+  rw [←hexp]
+  calc
+    _ ≤ 2*‖iteratedFDeriv ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a‖ := hsm
+    _ ≤ 2*(20*(Real.exp 1)^2) := mul_le_mul_of_nonneg_left hlb (by norm_num)
+    _ ≤ _ := by nlinarith only [sq_nonneg (Real.exp 1)]
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
