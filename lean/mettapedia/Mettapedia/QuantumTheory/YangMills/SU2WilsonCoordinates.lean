@@ -19,6 +19,9 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.MeasureTheory.Function.Jacobian
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Analysis.Analytic.IteratedFDeriv
+import Mathlib.Analysis.Calculus.ContDiff.Bounds
+import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Logarithmic coordinates for the SU(2) Wilson field
@@ -1025,5 +1028,137 @@ theorem log_productJacobian {ι : Type*} [Fintype ι] {A : ι → Vector}
     (hA : A∈logDomain ι) : Real.log (productJacobian A)=∑ i,Real.log (haarJacobian (A i)) := by
   unfold productJacobian
   exact Real.log_prod (fun i hi => (haarJacobian_pos (by simpa using hA i (Set.mem_univ i))).ne')
+
+@[simp] theorem quaternion_one : quaternion (1:SU2WilsonBlockPilot.SU2)=1 := by
+  apply Quaternion.ext <;> simp [quaternion]
+
+@[simp] theorem quaternion_inv (U : SU2WilsonBlockPilot.SU2) : quaternion U⁻¹=(quaternion U)⁻¹ := by
+  apply eq_inv_of_mul_eq_one_right
+  rw [←quaternion_mul,mul_inv_cancel,quaternion_one]
+
+theorem scalar_eq_quaternion_re (U : SU2WilsonBlockPilot.SU2) :
+    SU2WilsonBlockIntegration.Thermal.scalar U=(quaternion U).re := by
+  rw [SU2WilsonBlockIntegration.Thermal.scalar_entry]
+  rfl
+
+/-! ## Quantitative derivatives of the noncommutative exponential -/
+
+theorem norm_expSeries (n : ℕ) : ‖NormedSpace.expSeries ℝ ℍ n‖=(n.factorial:ℝ)⁻¹ := by
+  apply le_antisymm
+  · have h := (ContinuousMultilinearMap.mkPiAlgebraFin ℝ n ℍ).opNorm_smul_le
+      ((n.factorial:ℝ)⁻¹)
+    have he : ‖(n.factorial:ℝ)⁻¹‖*‖ContinuousMultilinearMap.mkPiAlgebraFin ℝ n ℍ‖=(n.factorial:ℝ)⁻¹ := by
+      rw [ContinuousMultilinearMap.norm_mkPiAlgebraFin,mul_one,norm_inv,Real.norm_natCast]
+    exact h.trans_eq he
+  · have h := (NormedSpace.expSeries ℝ ℍ n).le_opNorm (fun _ => (1:ℍ))
+    simpa [NormedSpace.expSeries,smul_apply,
+      ContinuousMultilinearMap.mkPiAlgebraFin_apply] using h
+
+theorem norm_exp_changeOrigin (x : ℍ) (k : ℕ) :
+    ‖(NormedSpace.expSeries ℝ ℍ).changeOrigin x k‖ ≤ Real.exp ‖x‖/(k.factorial:ℝ) := by
+  let p := NormedSpace.expSeries ℝ ℍ
+  have hr : (‖x‖₊:ℝ≥0∞)<p.radius := by
+    rw [NormedSpace.expSeries_radius_eq_top]
+    exact ENNReal.coe_lt_top
+  have hs := p.changeOriginSeries_summable_aux₂ hr k
+  have h := p.nnnorm_changeOrigin_le k hr
+  have h' := NNReal.coe_le_coe.mpr h
+  simp only [NNReal.coe_tsum,NNReal.coe_mul,NNReal.coe_pow,coe_nnnorm] at h'
+  have hs' := NNReal.summable_coe.mpr hs
+  simp only [NNReal.coe_mul,NNReal.coe_pow,coe_nnnorm] at hs'
+  rw [hs'.tsum_sigma' (fun _ => (hasSum_fintype _).summable)] at h'
+  have hsum (l : ℕ) : (∑' c : {s : Finset (Fin (k+l)) // s.card=l}, ‖p (k+l)‖*‖x‖^l)=
+      ((k+l).choose l:ℝ)*(‖p (k+l)‖*‖x‖^l) := by
+    rw [tsum_fintype]
+    simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_finset_len,Fintype.card_fin]
+  simp_rw [hsum] at h'
+  have he (l : ℕ) : ((k+l).choose l:ℝ)*‖p (k+l)‖*‖x‖^l=
+      (k.factorial:ℝ)⁻¹*((l.factorial:ℝ)⁻¹*‖x‖^l) := by
+    rw [norm_expSeries]
+    have hf := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_left l k)
+    simp only [Nat.add_sub_cancel_right] at hf
+    have hf' : ((k+l).choose l:ℝ)*(l.factorial:ℝ)*(k.factorial:ℝ)=((k+l).factorial:ℝ) := by
+      exact_mod_cast hf
+    have hk : (k.factorial:ℝ)≠0 := by positivity
+    have hl : (l.factorial:ℝ)≠0 := by positivity
+    have hkl : ((k+l).factorial:ℝ)≠0 := by positivity
+    field_simp
+    calc
+      _ = (((k+l).choose l:ℝ)*(l.factorial:ℝ)*(k.factorial:ℝ))*‖x‖^l := by ring
+      _ = _ := by rw [hf']
+  simp only [mul_assoc] at he
+  simp_rw [he] at h'
+  rw [tsum_mul_left] at h'
+  have ht : (∑' l : ℕ, (l.factorial:ℝ)⁻¹*‖x‖^l)=Real.exp ‖x‖ := by
+    simpa only [smul_eq_mul,←Real.exp_eq_exp_ℝ] using
+      (NormedSpace.exp_series_hasSum_exp' (𝕂:=ℝ) ‖x‖).tsum_eq
+  rw [ht] at h'
+  simpa only [div_eq_mul_inv,mul_comm] using h'
+
+theorem norm_iteratedFDeriv_exp_le (x : ℍ) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (NormedSpace.exp : ℍ → ℍ) x‖ ≤ Real.exp ‖x‖ := by
+  have hp := (NormedSpace.exp_hasFPowerSeriesOnBall (𝕂:=ℝ) (𝔸:=ℍ)).changeOrigin
+    (y:=x) (by exact ENNReal.coe_lt_top)
+  simp only [zero_add] at hp
+  apply ContinuousMultilinearMap.opNorm_le_bound (Real.exp_pos _).le
+  intro v
+  rw [hp.iteratedFDeriv_eq_sum_of_completeSpace]
+  calc
+    ‖∑ σ : Equiv.Perm (Fin n), (NormedSpace.expSeries ℝ ℍ).changeOrigin x n (fun i => v (σ i))‖ ≤
+        ∑ σ : Equiv.Perm (Fin n), ‖(NormedSpace.expSeries ℝ ℍ).changeOrigin x n (fun i => v (σ i))‖ :=
+      norm_sum_le _ _
+    _ ≤ ∑ _σ : Equiv.Perm (Fin n), (Real.exp ‖x‖/(n.factorial:ℝ))*(∏ i,‖v i‖) := by
+      apply Finset.sum_le_sum
+      intro σ hσ
+      calc
+        _ ≤ ‖(NormedSpace.expSeries ℝ ℍ).changeOrigin x n‖*(∏ i,‖v (σ i)‖) :=
+          ((NormedSpace.expSeries ℝ ℍ).changeOrigin x n).le_opNorm _
+        _ = ‖(NormedSpace.expSeries ℝ ℍ).changeOrigin x n‖*(∏ i,‖v i‖) := by
+          rw [Equiv.prod_comp σ (fun i => ‖v i‖)]
+        _ ≤ _ := mul_le_mul_of_nonneg_right (norm_exp_changeOrigin x n)
+          (Finset.prod_nonneg (fun _ _ => norm_nonneg _))
+    _ = _ := by
+      simp only [Finset.sum_const,Finset.card_univ,Fintype.card_perm,Fintype.card_fin,nsmul_eq_mul]
+      field_simp
+
+open scoped ContDiff
+
+theorem contDiff_quaternion_exp : ContDiff ℝ ω (NormedSpace.exp : ℍ → ℍ) :=
+  contDiff_iff_contDiffAt.mpr (fun x => (NormedSpace.exp_analytic (𝕂:=ℝ) x).contDiffAt)
+
+theorem norm_iteratedFDeriv_exp_comp_le {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] ℍ) (hL : ‖L‖≤1) (x : E) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (fun y => NormedSpace.exp (L y)) x‖ ≤ Real.exp ‖L x‖ := by
+  change ‖iteratedFDeriv ℝ n ((NormedSpace.exp : ℍ → ℍ) ∘ L) x‖≤_
+  rw [L.iteratedFDeriv_comp_right contDiff_quaternion_exp x (by simp)]
+  calc
+    _ ≤ ‖iteratedFDeriv ℝ n (NormedSpace.exp : ℍ → ℍ) (L x)‖*(∏ _i : Fin n,‖L‖) :=
+      ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _
+    _ ≤ Real.exp ‖L x‖*1 := by
+      apply mul_le_mul (norm_iteratedFDeriv_exp_le (L x) n)
+      · exact Finset.prod_le_one (fun _ _ => norm_nonneg L) (fun _ _ => hL)
+      · exact Finset.prod_nonneg (fun _ _ => norm_nonneg L)
+      · exact (Real.exp_pos _).le
+    _ = _ := mul_one _
+
+theorem norm_iteratedFDeriv_mul_envelope {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f g : E → ℍ} (hf : ContDiff ℝ ω f) (hg : ContDiff ℝ ω g)
+    {a b C D : ℝ} (ha : 0≤a) (_hb : 0≤b) (hC : 0≤C) (_hD : 0≤D) (x : E)
+    (hfb : ∀ n,‖iteratedFDeriv ℝ n f x‖≤a^n*C)
+    (hgb : ∀ n,‖iteratedFDeriv ℝ n g x‖≤b^n*D) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (fun y => f y*g y) x‖≤(a+b)^n*(C*D) := by
+  apply (norm_iteratedFDeriv_mul_le hf hg x (by simp : (n:ℕ∞ω)≤ω)).trans
+  calc
+    _ ≤ ∑ i∈Finset.range (n+1), (n.choose i:ℝ)*(a^i*C)*(b^(n-i)*D) := by
+      apply Finset.sum_le_sum
+      intro i hi
+      exact mul_le_mul (mul_le_mul_of_nonneg_left (hfb i) (by positivity)) (hgb (n-i))
+        (norm_nonneg _) (by positivity)
+    _ = (∑ i∈Finset.range (n+1), a^i*b^(n-i)*(n.choose i:ℝ))*(C*D) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i hi
+      ring
+    _ = _ := by rw [←add_pow]
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

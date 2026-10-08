@@ -321,6 +321,26 @@ theorem card_linkAt_fiber_le {d n : ℕ} (l : Link d n) (i : Fin 4) :
         ((mem_filter.mp hp).2.trans (mem_filter.mp hq).2.symm))
   simpa using h
 
+/-- A nonnegative link weight pays only the plaquette incidence at a fixed boundary position. -/
+theorem sum_linkAt_weight_le {d n : ℕ} (f : Link d n → ℝ) (hf : ∀ l,0≤f l)
+    (i : Fin 4) : (∑ p : Plaquette d n,f (linkAt p i))≤(d*d:ℝ)*∑ l,f l := by
+  rw [Finset.mul_sum]
+  rw [←Finset.sum_fiberwise (Finset.univ : Finset (Plaquette d n))
+    (fun p => linkAt p i) (fun p => f (linkAt p i))]
+  apply Finset.sum_le_sum
+  intro l _
+  have he : (∑ p ∈ Finset.univ.filter (fun p : Plaquette d n => linkAt p i=l),f (linkAt p i))=
+      ((Finset.univ.filter (fun p : Plaquette d n => linkAt p i=l)).card:ℝ)*f l := by
+    calc
+      _ = ∑ _p ∈ Finset.univ.filter (fun p : Plaquette d n => linkAt p i=l),f l := by
+        apply Finset.sum_congr rfl
+        intro p hp
+        rw [(Finset.mem_filter.mp hp).2]
+      _ = _ := by simp
+  rw [he]
+  apply mul_le_mul_of_nonneg_right _ (hf l)
+  exact_mod_cast card_linkAt_fiber_le l i
+
 /-- A volume-independent incidence bound. -/
 theorem card_incident_le (d n : ℕ) (l : Link d n) :
     ((univ : Finset (Plaquette d n)).filter (fun p => l ∈ support p)).card ≤ 4 * (d * d) := by

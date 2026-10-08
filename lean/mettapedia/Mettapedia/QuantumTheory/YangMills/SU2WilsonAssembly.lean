@@ -2222,23 +2222,8 @@ private theorem potential_holonomy_le (v : Fin 4 → SU2) :
 private theorem sum_linkAt_potential_le (n : ℕ) (U : FineConfig n) (i : Fin 4) :
     (∑ p : Plaquette 4 (doubleIndex n), potential (U (linkAt p i))) ≤
       16 * ∑ l : Link 4 (doubleIndex n), potential (U l) := by
-  rw [Finset.mul_sum]
-  rw [← Finset.sum_fiberwise (univ : Finset (Plaquette 4 (doubleIndex n)))
-    (fun p => linkAt p i) (fun p => potential (U (linkAt p i)))]
-  apply Finset.sum_le_sum
-  intro l _
-  have he : (∑ p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l),
-      potential (U (linkAt p i))) =
-      ((univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l)).card : ℝ) * potential (U l) := by
-    calc
-      _ = ∑ _p ∈ univ.filter (fun p : Plaquette 4 (doubleIndex n) => linkAt p i = l), potential (U l) := by
-        apply Finset.sum_congr rfl
-        intro p hp
-        rw [(Finset.mem_filter.mp hp).2]
-      _ = _ := by simp
-  rw [he]
-  apply mul_le_mul_of_nonneg_right _ (potential_bounds _).1
-  exact_mod_cast card_linkAt_fiber_le l i
+  convert! sum_linkAt_weight_le (fun l => potential (U l))
+    (fun l => (potential_bounds (U l)).1) i using 1 <;> norm_num
 
 theorem totalAction_le_coordinateAction (n : ℕ) (v : Field n) :
     totalAction (doubleIndex n) (sectionField n 1 v) ≤ 256*coordinateAction n v := by
