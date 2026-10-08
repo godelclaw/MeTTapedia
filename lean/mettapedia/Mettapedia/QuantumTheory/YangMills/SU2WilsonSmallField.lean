@@ -10,6 +10,7 @@ import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Rayleigh
 import Mathlib.Analysis.Normed.Ring.Units
+import Mathlib.Probability.ConditionalProbability
 
 /-!
 # Logarithmic Wilson fluctuations on the rooted integration fiber
@@ -1216,6 +1217,158 @@ theorem inverseHessian_weighted_row (n : ℕ) {β : ℝ} (hβ : couplingThreshol
     _ ≤ (16384*Real.exp 1/β)*(3*exponentialVolumeBound 4 inverseWeightRate) := by
       apply mul_le_mul_of_nonneg_left (sum_exp_tangent_dist_le n inverseWeightRate_pos i) (by positivity)
     _ = _ := by unfold inverseRowConstant;ring
+
+
+/-! ## The identity center and exact small-field conditioning -/
+
+theorem action_ge_coordinate_square (n : ℕ) {A : LogField n} (hA : ∀ l,‖A l‖<Real.pi) :
+    (∑ l : CoTreeLink n,‖A l‖^2)/32768≤action n 1 A := by
+  have hp (l : CoTreeLink n) : ‖A l‖^2≤8*SU2WilsonBlockIntegration.potential (expChart (A l)) := by
+    have h := norm_logChart_sq_le_potential (expChart (A l))
+    rwa [logChart_expChart (hA l)] at h
+  have hs := Finset.sum_le_sum (fun l (_ : l∈(Finset.univ : Finset (CoTreeLink n))) => hp l)
+  have hc := coordinateAction_le_totalAction n (expField n A)
+  change coordinateAction n (expField n A)≤4096*action n 1 A at hc
+  have he : (∑ l : CoTreeLink n,8*SU2WilsonBlockIntegration.potential (expChart (A l)))=
+      8*coordinateAction n (expField n A) := by rw [← Finset.mul_sum];rfl
+  rw [he] at hs
+  linarith
+
+/-- The identity fiber has its center at zero for the actual normalized Haar Hamiltonian. -/
+theorem hamiltonian_quadratic_growth (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    {A : LogField n} (hA : ∀ l,‖A l‖<Real.pi) :
+    hamiltonian n β 1 0+(β/32768)*(∑ l : CoTreeLink n,‖A l‖^2)≤hamiltonian n β 1 A := by
+  rw [hamiltonian_eq_sum n β 1 (by intro l;simpa using Real.pi_pos),hamiltonian_eq_sum n β 1 hA]
+  simp only [action_identity_zero,mul_zero,zero_add,Pi.zero_apply]
+  have hs := Finset.sum_le_sum (fun l (_ : l∈(Finset.univ : Finset (CoTreeLink n))) => haarPotential_minimum (hA l))
+  have hc := mul_le_mul_of_nonneg_left (action_ge_coordinate_square n hA) hβ
+  linarith
+
+theorem hamiltonian_minimum_unique (n : ℕ) {β : ℝ} (hβ : 0<β)
+    {A : LogField n} (hA : ∀ l,‖A l‖<Real.pi) :
+    hamiltonian n β 1 A=hamiltonian n β 1 0 ↔ A=0 := by
+  constructor
+  · intro he
+    have h := hamiltonian_quadratic_growth n hβ.le hA
+    rw [he] at h
+    have hs : (∑ l : CoTreeLink n,‖A l‖^2)≤0 := by nlinarith
+    funext l
+    have hl : ‖A l‖^2≤∑ k : CoTreeLink n,‖A k‖^2 :=
+      Finset.single_le_sum (fun k _ => sq_nonneg ‖A k‖) (Finset.mem_univ l)
+    have hz : ‖A l‖=0 := by nlinarith [norm_nonneg (A l)]
+    exact norm_eq_zero.mp hz
+  · rintro rfl;rfl
+
+theorem hamiltonian_isLocalMin_zero (n : ℕ) {β : ℝ} (hβ : 0≤β) :
+    IsLocalMin (hamiltonian n β 1) 0 := by
+  have hd : ∀ l : CoTreeLink n,∀ᶠ A : LogField n in 𝓝 0,‖A l‖<Real.pi := fun l =>
+    (isOpen_lt (continuous_apply l).norm continuous_const).mem_nhds (by simpa using Real.pi_pos)
+  filter_upwards [Filter.eventually_all.mpr hd] with A hA
+  have h := hamiltonian_quadratic_growth n hβ hA
+  have hs : 0≤(β/32768)*(∑ l : CoTreeLink n,‖A l‖^2) := by positivity
+  linarith
+
+theorem hamiltonian_fderiv_zero (n : ℕ) {β : ℝ} (hβ : 0≤β) :
+    fderiv ℝ (hamiltonian n β 1) 0=0 := (hamiltonian_isLocalMin_zero n hβ).fderiv_eq_zero
+
+@[fun_prop] theorem continuous_action (n : ℕ) (c : CoarseConfig n) : Continuous (action n c) :=
+  (totalAction (doubleIndex n)).continuous.comp (continuous_sectionConfig n c)
+
+@[fun_prop] theorem measurable_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    Measurable (hamiltonian n β c) := by
+  have hj : Continuous (fun A : LogField n => productJacobian A) := by
+    unfold productJacobian
+    fun_prop
+  exact ((continuous_const.mul (continuous_action n c)).measurable.sub (Real.measurable_log.comp hj.measurable))
+
+theorem ball_subset_logDomain (n : ℕ) {r : ℝ} (hr : r≤Real.pi) :
+    Metric.ball (0 : LogField n) r⊆logDomain (CoTreeLink n) := by
+  intro A hA l _
+  simp only [Metric.mem_ball,dist_zero_right] at hA ⊢
+  exact ((norm_le_pi_norm A l).trans_lt hA).trans_le hr
+
+theorem law_ball_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    0<law n β c (Metric.ball 0 r) := by
+  have hac : (volume.restrict (logDomain (CoTreeLink n)))≪law n β c := by
+    rw [law_eq_hamiltonian]
+    apply withDensity_absolutelyContinuous'
+    · exact (Measurable.ennreal_ofReal (((measurable_hamiltonian n β c).neg.exp).div_const _)).aemeasurable
+    · apply ae_of_all
+      intro A
+      exact ENNReal.ofReal_ne_zero_iff.mpr (div_pos (Real.exp_pos _) (coarseDensity_pos n β c))
+  have hv : (volume.restrict (logDomain (CoTreeLink n))) (Metric.ball (0:LogField n) r)≠0 := by
+    rw [Measure.restrict_apply Metric.isOpen_ball.measurableSet,Set.inter_eq_left.mpr (ball_subset_logDomain n hrπ)]
+    exact (Metric.measure_ball_pos volume 0 hr).ne'
+  exact pos_iff_ne_zero.mpr (fun hz => hv (hac hz))
+
+/-- Exact conditioning of the original logarithmic Wilson probability law. -/
+def smallFieldLaw (n : ℕ) (β : ℝ) (r : ℝ) : Measure (LogField n) :=
+  ProbabilityTheory.cond (law n β 1) (Metric.ball 0 r)
+
+theorem smallFieldLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    IsProbabilityMeasure (smallFieldLaw n β r) :=
+  ProbabilityTheory.cond_isProbabilityMeasure (law_ball_pos n β 1 hr hrπ).ne'
+
+theorem smallFieldLaw_ae_ball (n : ℕ) (β r : ℝ) :
+    ∀ᵐ A ∂smallFieldLaw n β r,‖A‖<r := by
+  exact ProbabilityTheory.ae_cond_of_forall_mem Metric.isOpen_ball.measurableSet
+    (fun A hA => by simpa only [Metric.mem_ball,dist_zero_right] using hA)
+
+
+/-- The chart-restricted partition function with respect to Euclidean volume. -/
+def smallNormalizer (n : ℕ) (β r : ℝ) : ℝ :=
+  ∫ A in Metric.ball (0 : LogField n) r,Real.exp (-hamiltonian n β 1 A)
+
+theorem exp_neg_hamiltonian_integrableOn (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤Real.pi) :
+    IntegrableOn (fun A : LogField n => Real.exp (-hamiltonian n β 1 A)) (Metric.ball 0 r) := by
+  have hw : Continuous (fun A : LogField n => fineDensity n β (sectionConfig n 1 A)*productJacobian A) := by
+    unfold productJacobian
+    fun_prop
+  have hi : IntegrableOn (fun A : LogField n => fineDensity n β (sectionConfig n 1 A)*productJacobian A)
+      (Metric.closedBall 0 r) (volume : Measure (LogField n)) :=
+    hw.continuousOn.integrableOn_compact (isCompact_closedBall (0 : LogField n) r)
+  apply (hi.mono_set Metric.ball_subset_closedBall).congr
+  filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
+  exact (exp_neg_hamiltonian β 1 (ball_subset_logDomain n hrπ hA)).symm
+
+theorem smallNormalizer_pos (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    0<smallNormalizer n β r := by
+  unfold smallNormalizer
+  rw [setIntegral_pos_iff_support_of_nonneg_ae (ae_of_all _ (fun A => (Real.exp_pos _).le))
+    (exp_neg_hamiltonian_integrableOn n β hrπ)]
+  have hs : Function.support (fun A : LogField n => Real.exp (-hamiltonian n β 1 A))=Set.univ := by
+    ext A
+    simp only [Function.mem_support,Set.mem_univ]
+    exact iff_true_intro (Real.exp_pos _).ne'
+  rw [hs,Set.univ_inter]
+  exact Metric.measure_ball_pos volume 0 hr
+
+theorem law_ball_eq_normalizer (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤Real.pi) :
+    law n β 1 (Metric.ball 0 r)=ENNReal.ofReal (smallNormalizer n β r/coarseDensity n β 1) := by
+  rw [law_eq_hamiltonian,withDensity_apply _ Metric.isOpen_ball.measurableSet,
+    Measure.restrict_restrict Metric.isOpen_ball.measurableSet,
+    Set.inter_eq_left.mpr (ball_subset_logDomain n hrπ)]
+  rw [←ofReal_integral_eq_lintegral_ofReal ((exp_neg_hamiltonian_integrableOn n β hrπ).div_const _)
+    (ae_of_all _ (fun A => (div_pos (Real.exp_pos _) (coarseDensity_pos n β 1)).le))]
+  rw [integral_div]
+  rfl
+
+theorem smallFieldLaw_eq_hamiltonian (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    smallFieldLaw n β r=(volume.restrict (Metric.ball (0 : LogField n) r)).withDensity
+      (fun A => ENNReal.ofReal (Real.exp (-hamiltonian n β 1 A)/smallNormalizer n β r)) := by
+  rw [smallFieldLaw,ProbabilityTheory.cond,law_ball_eq_normalizer n β hrπ,law_eq_hamiltonian,
+    restrict_withDensity Metric.isOpen_ball.measurableSet,
+    Measure.restrict_restrict Metric.isOpen_ball.measurableSet,
+    Set.inter_eq_left.mpr (ball_subset_logDomain n hrπ)]
+  rw [← withDensity_smul _ (by fun_prop)]
+  apply withDensity_congr_ae
+  apply ae_of_all
+  intro A
+  simp only [Pi.smul_apply,smul_eq_mul]
+  rw [←ENNReal.ofReal_inv_of_pos (div_pos (smallNormalizer_pos n β hr hrπ) (coarseDensity_pos n β 1)),
+    ←ENNReal.ofReal_mul (inv_nonneg.mpr (div_nonneg (smallNormalizer_pos n β hr hrπ).le (coarseDensity_pos n β 1).le))]
+  congr 1
+  field_simp [(coarseDensity_pos n β 1).ne',(smallNormalizer_pos n β hr hrπ).ne']
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

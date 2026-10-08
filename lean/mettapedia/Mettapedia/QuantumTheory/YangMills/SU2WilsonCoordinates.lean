@@ -1425,4 +1425,11 @@ theorem norm_haarPotential_hessian_le {a : Vector} (ha : ‖a‖≤1) :
     _ ≤ 2*‖iteratedFDeriv ℝ 2 (fun b : Vector => Real.log (Real.sinc ‖b‖)) a‖ := hsm
     _ ≤ 2*(20*(Real.exp 1)^2) := mul_le_mul_of_nonneg_left hlb (by norm_num)
     _ ≤ _ := by nlinarith only [sq_nonneg (Real.exp 1)]
+
+theorem haarPotential_minimum {a : Vector} (ha : ‖a‖<Real.pi) : haarPotential 0≤haarPotential a := by
+  rw [haarPotential_eq (by simpa using Real.pi_pos),haarPotential_eq ha]
+  simp only [norm_zero,Real.sinc_zero,Real.log_one,mul_zero,sub_zero]
+  have hl := Real.log_nonpos (sinc_pos (norm_nonneg a) ha).le (Real.sinc_le_one ‖a‖)
+  linarith
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
