@@ -97,6 +97,11 @@ intrinsic covariance damping. Opposite velocity phases retain the same
 initial pressure variance and unsigned direction measurements, yet reverse
 their signed quartic and vorticity work. The reserve must retain these
 different geometric observations and their complete evolution.
+A joint quartic--vorticity stock cancels the first exchange uniformly on
+the original coupled family. Its complete next return is positive, and
+actual local histories at positive viscosity can take this fixed stock
+above its starting value. The finite-history estimate must allow and pay
+that changing geometry rather than infer monotonicity from the first return.
 A finite finer contract before all same-datum prefixes supplies an order-one
 continuation bound. Complete individual benchmark histories
 and small-data pressure payments are established under their stated
@@ -2438,6 +2443,94 @@ local PDE construction refute \eqref{eq:current-intrinsic-covariance-test};
 they do not prove a singularity, a complete coupled-family payment or a
 new Lean PDE theorem.
 
+\subsection{A joint quartic--vorticity stock cancels once and then rebounds}
+\label{sec:current-joint-quartic-vorticity}
+
+The two signed observations suggest a joint physical stock on the whole
+fluid. Put $F=\|u\|_4^4$, $Z=\|\nabla\times u\|_2^2=\|\nabla u\|_2^2$,
+$L=\|\Delta u\|_2^2$, $M=\int|u|^2|\nabla u|^2$,
+$D=\|\nabla|u|^2\|_2^2$, and
+$g=\langle-\Delta u,\mathcal N(u)\rangle$.
+For a coefficient $\beta\ge0$ fixed from the original datum,
+\begin{equation}\label{eq:current-joint-stock}
+ \begin{aligned}
+ R_\beta&=F+\beta Z^2\ge0,\\
+ R_\beta'&=4\bigl(P(u)+\beta Zg\bigr)
+              -\nu\bigl(4M+2D+4\beta ZL\bigr).
+ \end{aligned}
+\end{equation}
+Both terms have amplitude degree four, and every viscous loss is retained.
+A complete original-data bound on this stock would bound $F$ and, for
+$\beta>0$, $Z$. It is a candidate payer, not an identification with the
+manuscript's frame energy.
+
+For $u_0=(A\cos y+B\cos z,0,C\cos x)$, put $S=A^2+B^2+C^2>0$ and
+$\beta_0=2B^2/(3S)$. The complete inviscid time coefficients satisfy
+\[
+ F(t)=F_0-\frac{A^2B^2C^2}{6}t^2+O(t^4),\qquad
+ Z(t)=\frac S2+\frac{A^2C^2}{4}t^2+O(t^4).
+\]
+Thus the joint second coefficient cancels at every ratio. The first and
+third coefficients vanish, but
+\begin{equation}\label{eq:current-joint-fourth-return}
+ \begin{aligned}
+ R_{\beta_0}(t)&=R_0+K_4t^4+O(t^5),\\
+ K_4&=\frac{A^2B^2C^2}{12960S}
+       \left(475A^4+836A^2B^2+1181A^2C^2
+            +361B^4+527B^2C^2+166C^4\right)>0
+ \end{aligned}
+\end{equation}
+when $ABC\ne0$. These are complete time jets, including every generated
+mode and canonical pressure response, rather than a closed subsystem.
+
+\paragraph{Viscosity first helps, but does not make this stock monotone.}
+The original heat forecast is $R_{\mathrm{heat}}(t)=R_0e^{-4\nu t}$.
+The complete viscous coefficients give
+\[
+ R_{\beta_0}(t)-R_{\mathrm{heat}}(t)
+ =-\nu K_3t^3+(K_4+\nu^2K_{42})t^4+O(t^5),\qquad
+ K_3=\frac{A^2C^2(3A^2+10B^2+9C^2)}{36},
+\]
+where $K_{42}\ge0$ is recorded exactly in JQV5 of the lab catalogue.
+For $\nu>0$ and $AC\ne0$, the actual local solution initially lies below
+its heat forecast. Nevertheless the same original family gives an actual
+positive-viscosity rebound.
+
+\begin{proposition}[Local rebound of the initially balanced stock]
+Fix $\nu>0$ and a real ratio $(A,B,C)$ with $ABC\ne0$.
+For all sufficiently large finite common amplitudes $a$, an actual smooth
+local unforced evolution from $a(A\cos y+B\cos z,0,C\cos x)$ has a time
+at which $R_{\beta_0}(u(t))>R_{\beta_0}(u(0))$.
+The coefficient $\beta_0$ remains fixed and kinetic energy decreases.
+\end{proposition}
+\begin{proof}
+Write $u=a w$, $\tau=at$ and $\varepsilon=\nu/a$. The normalized equation
+is $\partial_\tau w=\mathcal N(w)+\varepsilon\Delta w$ with the fixed
+ratio as original datum. For $0<\varepsilon\le1$, the local $H^{16}$
+energy estimate supplies a common smooth interval and norm bound independent
+of $\varepsilon$. Five time derivatives lose at most ten spatial
+derivatives, giving a uniform fifth-order remainder for the joint moment.
+Consequently, at $\tau=k\varepsilon^{1/3}$,
+\[
+ R_{\beta_0}(w(\tau))-R_0
+ =\varepsilon^{4/3}(K_4k^4-4R_0k)+O(\varepsilon^{5/3}).
+\]
+Choose $k$ with $K_4k^3>4R_0$. For sufficiently large $a$, the displayed
+time lies within the common local interval and its difference is positive.
+The physical time is $t=k\nu^{1/3}a^{-4/3}$, and the physical stock is
+$a^4R_{\beta_0}(w)$. Total kinetic dissipation remains $E'=-2\nu Z<0$.
+\end{proof}
+
+For ratio $3:1:1$, $\beta_0=2/33$, $R_0=1235/24$ and $K_4=28841/7920$.
+The choice $k=5$ gives $K_4k^4-4R_0k=1974925/1584>0$ exactly.
+The result refutes monotonicity of this specified fixed stock, including
+after a favorable first comparison. It does not refute other coefficients,
+a signed evolving correction or a finite original allowance; it constructs
+no singularity. JQV1--JQV8 record the physical identities and five independent
+complete derivative-jet checks. The local PDE argument and uniform remainder
+are analytic, not new Lean PDE certificates. The next reserve must retain
+and price the geometry created by the first exchange.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -2527,6 +2620,11 @@ Intrinsic pressure-covariance feedback
    analytic parent-free local PDE histories and paid cellular source
  & Permanent intrinsic damping refuted; signed finite-history payment
    and original three-parent reachability remain open \\
+Joint quartic--vorticity return
+ & Exact uniform first cancellation and positive complete next return;
+   analytic actual positive-viscosity rebound in the original family
+ & Monotonicity of the specified fixed stock refuted;
+   signed evolving correction and complete family payment remain open \\
 Actual higher pressure in small data
  & Analytic full-source reserve and stochastic price; exact transverse
    local jets and explicit original high-order resource
@@ -2574,6 +2672,8 @@ The current source entry points are:
        and the stronger inherited full-diffusion test are FGH1--FGH10.
        Intrinsic covariance feedback, the distinct vorticity balance and
        complete cellular observer-source payment are FPF1--FPF6.
+       The joint quartic--vorticity stock and actual local rebound
+       in the original coupled family are JQV1--JQV8.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -2660,6 +2760,11 @@ The current source entry points are:
        positive-viscosity phases and curl balances, and paid cellular
        observer source. Actual local PDE transfer and invariance are
        analytic; complete coupled-family payment remains open.
+ \item \path{joint_quartic_vorticity.py} and its result archive:
+       entire parameter-uniform quartic and literal curl coefficients,
+       independent complete derivative recurrence and kinetic dissipation.
+       The positive-viscosity rebound uses an analytic uniform local
+       remainder; complete original-history payment remains open.
  \item The companion \href{../ns_forced_tail_budget.pdf}{tail-budget paper}:
        forced obstructions, unforced concentration and separated-sector
        payments, with their distinct hypotheses.

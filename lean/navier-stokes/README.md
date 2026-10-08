@@ -50,6 +50,11 @@ parent refutes permanent intrinsic covariance damping. Opposite velocity
 phases have the same initial pressure variance and unsigned direction
 measurements but opposite quartic pressure and vorticity work. A finite
 original-data allowance may still pay the burst and all later returns.
+A joint quartic-vorticity stock cancels the first exchange uniformly on the
+original coupled family, but its complete next return is positive. Analytic
+local histories at positive viscosity refute monotonicity of that fixed
+stock even after an initially favorable viscous comparison. The original
+signed-history allowance remains open.
 Arbitrary-amplitude finer payment, controlled changing scales and general
 geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
@@ -113,6 +118,17 @@ one original reserve. Permanent covariance damping fails; a finite signed
 history payment remains open. These are exact calculations and analytic
 local PDE arguments, not new Lean PDE theorems or reachability from the
 initially empty-tail three-parent family.
+
+The [joint quartic-vorticity return](labs/README.md#a-joint-quartic-vorticity-stock-cancels-once-and-then-rebounds)
+tests the entire original three-parent family. A coefficient fixed by the
+original geometry cancels the first pressure/vorticity exchange at every
+ratio. Complete exact fourth coefficients are strictly positive when all
+three parents are present. A uniform local solution expansion retains
+positive viscosity: sufficiently large finite amplitudes first improve the
+heat forecast, then take this joint stock above its original value while
+kinetic energy decreases. This refutes monotonicity of the specified stock,
+not a finite original allowance or regularity. The field identities are
+exact; the local PDE transfer is analytic, not newly Lean-certified.
 
 The [reachable finer pressure reversal](labs/README.md#generated-finer-pressure-reverses-along-one-actual-history)
 follows the same coupled-parent datum with an initially empty finer field.

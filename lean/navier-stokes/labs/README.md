@@ -63140,3 +63140,154 @@ The next estimate must allow intrinsic and parent-driven bursts, pay their
 complete signed history from the original datum, and feed the established
 continuation consumer. Complete coupled-family payment, changing scales,
 general data and the whole-space transfer remain OPEN.
+
+## A joint quartic-vorticity stock cancels once and then rebounds
+
+The preceding phase test distinguishes quartic pressure work from vorticity
+stretching. A natural repair retains both on the WHOLE actual fluid. On the
+normalized period-`2pi` torus, write
+
+```text
+F=||u||4^4, Z=||curl u||2²=||grad u||2², L=||Delta u||2²,
+P=-<|u|²u,grad pi>, g=<-Delta u,N(u)>,
+M=integral |u|²|grad u|², D=||grad|u|²||2²,
+N(u)=-Pi[(u.grad)u].
+Fprime=4P-4nu M-2nu D, Zprime=2g-2nu L,
+R_beta=F+beta Z²,
+R_betaprime=4(P+beta Zg)-nu(4M+2D+4beta ZL).          (JQV1)
+```
+
+The original coefficient `beta>=0` is fixed, including as geometry changes.
+The stock is nonnegative, has amplitude degree four in both terms, and
+retains every viscous loss. A complete original-data history bound on this
+stock would control `F`; when `beta>0`, it also controls `Z`. This is a
+candidate physical payer, not an identification with the manuscript's
+frame energy. Monotonicity would be sufficient, but the intended finite
+allowance can also pay positive bursts.
+
+### A uniform first exchange on the original coupled family
+
+Reuse the complete initial identification and time-jet machinery of CCR1
+and `cyclic_pressure_history.py` for
+
+```text
+u0=(A cos y+B cos z,0,C cos x), S=A²+B²+C²>0,
+beta0=2B²/(3S), Z0=S/2,
+pi0=BC sin x sin z,
+N(u0)=(0,0,AC sin x cos y).                           (JQV2)
+```
+
+All moments below concern the whole evolving NS solution. Neither its
+parents nor newly generated components evolve independently. With `nu=0`
+in the complete local coefficient calculation,
+
+```text
+F(t)=F0-A²B²C² t²/6+O(t⁴),
+Z(t)=Z0+A²C² t²/4+O(t⁴),
+R_beta0(t)=R0+K4 t⁴+O(t⁵),
+F0=(3A⁴+12A²B²+4A²C²+3B⁴+4B²C²+3C⁴)/8,
+R0=(9A⁴+40A²B²+12A²C²+13B⁴+16B²C²+9C⁴)/24.          (JQV3)
+```
+
+The quartic pressure depletion and vorticity growth cancel exactly in the
+second coefficient of `R_beta0` at EVERY parent ratio. Its first and third
+inviscid coefficients vanish as well. The next complete coefficient is
+
+```text
+K4=A²B²C²/(12960S) *
+   [475A⁴+836A²B²+1181A²C²+361B⁴+527B²C²+166C⁴].     (JQV4)
+```
+
+Every displayed monomial is nonnegative, and `K4>0` whenever `ABC!=0`.
+Balancing the first exchange does not control the feedback into the changed
+geometry. The checker retains all outputs: the successive three-component
+support counts are `(4,0,2)`, `(4,0,6)`, `(12,8,18)`, `(40,36,54)` and
+`(108,88,114)` with formal positive viscosity. There is no closed-mode
+evolution or resetting of parents.
+
+### Viscosity initially improves the forecast
+
+The entire initial field is in squared frequency one, so its heat evolution
+has joint stock `R_heat(t)=R0 exp(-4nu t)`. Complete positive-viscosity
+coefficients give
+
+```text
+R_beta0(t)-R_heat(t)=-nu K3 t³+(K4+nu² K42)t⁴+O(t⁵),
+K3=A²C²(3A²+10B²+9C²)/36,
+K42=A²C²/(12960S) *
+    [4860A⁴+24660A²B²+22680A²C²+
+     19800B⁴+37620B²C²+17820C⁴].                      (JQV5)
+```
+
+For every `nu>0` and `AC!=0`, the actual local solution therefore initially
+lies strictly below its original heat forecast. This is a favorable
+complete physical comparison. The next return has a different sign.
+
+### An actual positive-viscosity rebound at finite amplitude
+
+Fix a real ratio `(A,B,C)` with `ABC!=0` and a prescribed `nu>0`. Increase
+only the common finite original amplitude `a>0`. Put
+
+```text
+u(t,x)=a w(tau,x), tau=a t, epsilon=nu/a,
+partial_tau w=N(w)+epsilon Delta w,
+w(0)=(A cos y+B cos z,0,C cos x).                      (JQV6)
+```
+
+The original coefficient `beta0` stays unchanged. No force is inserted.
+There is a common smooth local interval and a uniform fifth-order moment
+remainder for `0<epsilon<=1`. One analytic justification uses the complete
+`H^16` energy estimate
+
+```text
+d/dtau ||w||H16²+2epsilon||grad w||H16²<=C||w||H16³.
+```
+
+Its local bound depends only on the original ratio and supplies a common
+interval. Differentiating the actual PDE five times loses at most ten
+spatial derivatives; the remaining regularity bounds the fifth derivative
+of `F+beta0 Z²` uniformly on a smaller common interval. Thus its fourth
+Taylor polynomial has remainder `O(tau^5)` independent of `epsilon`.
+This uses only local existence and dissipative viscosity, not global
+regularity or a bound on an unknown future history.
+
+Choose a finite datum-fixed `k>0` with `K4 k³>4R0`. At
+`tau=k epsilon^(1/3)`, JQV3--JQV5 give
+
+```text
+R_beta0(w(tau))-R0
+ =epsilon^(4/3)[K4 k⁴-4R0 k]+O(epsilon^(5/3)) >0,
+t=k nu^(1/3) a^(-4/3),
+R_beta0(u(t))=a⁴ R_beta0(w(tau)).                      (JQV7)
+```
+
+The strict inequality holds for all sufficiently large FINITE `a`; its
+time lies inside the supplied actual smooth interval. The negative cubic
+departure has order `epsilon²` here, so it does not remove the leading
+positive term. For the original `3:1:1` ratio,
+
+```text
+beta0=2/33, R0=1235/24, K4=28841/7920,
+k=5, K4 k⁴-4R0 k=1974925/1584>0.                      (JQV8)
+```
+
+Hence this initially balanced stock can exceed its ORIGINAL value along
+an actual unforced, positive-viscosity history in the original coupled
+family. Meanwhile `Eprime=-2nu Z<0`: kinetic dissipation and generated
+feedback are both retained. The failure concerns monotonicity of this
+specified fixed stock. It does not refute other coefficients, evolving
+signed corrections, a finite initial allowance, or regularity. It is not
+a constructed singularity or an all-horizon theorem. The degenerate cases
+are checked algebraically; JQV7 requires `ABC!=0`.
+
+Run `python3 -O labs/joint_quartic_vorticity.py`. The paired result archive
+records all complete moment coefficients, exact parameter laws, independent
+literal curl energies and kinetic dissipation checks. Five rational fixtures,
+including opposite phase and a zero middle parent, compare every Fourier
+field through order four with the existing independent binomial DERIVATIVE
+recurrence. Source and dependency fingerprints fix the computation.
+The exact algebra, uniform local PDE transfer and positive-viscosity rebound
+have distinct evidence: the latter two are analytic, not new Lean PDE
+certificates. No Lean declarations or axioms change. The remaining target
+is a correction paying the complete signed history from one original stock,
+including the geometry responsible for this later return.
