@@ -7,6 +7,9 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.InnerProductSpace.Rayleigh
+import Mathlib.Analysis.Normed.Ring.Units
 
 /-!
 # Logarithmic Wilson fluctuations on the rooted integration fiber
@@ -835,6 +838,384 @@ theorem hamiltonian_hessian_local (n : ℕ) (β : ℝ) (A : LogField n)
   · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
     change (Pi.single j v : LogField n) l=0
     simp [hl]
+
+
+/-! ## The Hessian on the Euclidean tangent space
+
+The logarithmic chart uses a sup norm to state its radius. The quadratic
+form and inverse estimates use the sum-of-squares tangent norm instead.
+The coordinate map below makes this distinction explicit.
+-/
+
+abbrev Tangent (n : ℕ) := EuclideanSpace ℝ (CoTreeLink n × Fin 3)
+
+def tangentField (n : ℕ) : Tangent n →L[ℝ] LogField n :=
+  LinearMap.toContinuousLinearMap {
+    toFun := fun x l => WithLp.toLp 2 (fun i => x (l,i))
+    map_add' := by intro x y;ext l i;rfl
+    map_smul' := by intro r x;ext l i;rfl }
+
+@[simp] theorem tangentField_apply (n : ℕ) (x : Tangent n) (l : CoTreeLink n) (i : Fin 3) :
+    tangentField n x l i=x (l,i) := rfl
+
+theorem tangentField_norm_square (n : ℕ) (x : Tangent n) :
+    (∑ l : CoTreeLink n,‖tangentField n x l‖^2)=‖x‖^2 := by
+  simp only [EuclideanSpace.real_norm_sq_eq,Fintype.sum_prod_type,tangentField_apply]
+
+theorem tangentField_basis (n : ℕ) (l : CoTreeLink n) (i : Fin 3) :
+    tangentField n (EuclideanSpace.basisFun _ ℝ (l,i))=
+      Pi.single l (EuclideanSpace.basisFun _ ℝ i) := by
+  ext k a
+  by_cases hk : k=l
+  · subst k
+    simp [EuclideanSpace.basisFun_apply,EuclideanSpace.single,PiLp.single_apply]
+  · simp [EuclideanSpace.basisFun_apply,EuclideanSpace.single,hk]
+
+def hessianOperator (n : ℕ) (β : ℝ) (A : LogField n) : Tangent n →L[ℝ] Tangent n :=
+  LinearMap.toContinuousLinearMap {
+    toFun := fun x => (InnerProductSpace.toDual ℝ (Tangent n)).symm
+      ((fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) A (tangentField n x)).comp (tangentField n))
+    map_add' := by intro x y;simp only [map_add,ContinuousLinearMap.add_comp]
+    map_smul' := by intro r x;simp only [map_smul,ContinuousLinearMap.smul_comp,RingHom.id_apply] }
+
+theorem hessianOperator_inner (n : ℕ) (β : ℝ) (A : LogField n) (x y : Tangent n) :
+    inner ℝ (hessianOperator n β A x) y=
+      iteratedFDeriv ℝ 2 (hamiltonian n β 1) A ![tangentField n x,tangentField n y] := by
+  change inner ℝ ((InnerProductSpace.toDual ℝ (Tangent n)).symm _) y=_
+  rw [InnerProductSpace.toDual_symm_apply,iteratedFDeriv_two_apply]
+  rfl
+
+theorem hessianOperator_symmetric (n : ℕ) (β : ℝ) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) : (hessianOperator n β A).IsSymmetric := by
+  intro x y
+  change inner ℝ (hessianOperator n β A x) y=inner ℝ x (hessianOperator n β A y)
+  rw [← real_inner_comm x (hessianOperator n β A y),hessianOperator_inner,hessianOperator_inner]
+  exact (contDiffAt_hamiltonian_identity n β hA).isSymmSndFDerivAt_of_omega.iteratedFDeriv_cons
+
+theorem hessianOperator_lower (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤actionRadius) (x : Tangent n) :
+    (β/16384)*‖x‖^2≤ inner ℝ (hessianOperator n β A x) x := by
+  rw [hessianOperator_inner]
+  have he : ![tangentField n x,tangentField n x]=(fun _ : Fin 2 => tangentField n x) := by ext i;fin_cases i <;> rfl
+  rw [he,← tangentField_norm_square]
+  exact hamiltonian_hessian_coercive n hβ hA _
+
+theorem hessianOperator_upper (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤actionRadius) (x : Tangent n) :
+    inner ℝ (hessianOperator n β A x) x≤(512*β)*‖x‖^2 := by
+  rw [hessianOperator_inner]
+  have he : ![tangentField n x,tangentField n x]=(fun _ : Fin 2 => tangentField n x) := by ext i;fin_cases i <;> rfl
+  rw [he,← tangentField_norm_square]
+  exact hamiltonian_hessian_upper n hβ hA _
+
+theorem hessianOperator_local (n : ℕ) (β : ℝ) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) (i j : CoTreeLink n × Fin 3)
+    (hij : 1<dist i.1.val.val j.1.val.val) :
+    hessianOperator n β A (EuclideanSpace.basisFun _ ℝ j) i=0 := by
+  rw [← EuclideanSpace.inner_basisFun_real,hessianOperator_inner,tangentField_basis,tangentField_basis]
+  exact hamiltonian_hessian_local n β A hA j.1 i.1 _ _ (by simpa only [dist_comm] using hij)
+
+def hessianStep (n : ℕ) (β : ℝ) (A : LogField n) : Tangent n →L[ℝ] Tangent n :=
+  1-(1/(512*β):ℝ) • hessianOperator n β A
+
+theorem hessianStep_symmetric (n : ℕ) (β : ℝ) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) : (hessianStep n β A).IsSymmetric :=
+  LinearMap.IsSymmetric.one.sub ((hessianOperator_symmetric n β A hA).smul rfl)
+
+theorem norm_hessianStep_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤actionRadius) :
+    ‖hessianStep n β A‖≤1-(1/8388608:ℝ) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans actionRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient _ (hessianStep_symmetric n β A hd)]
+  apply ciSup_le
+  intro x
+  by_cases hx : x=0
+  · subst x;simp;norm_num
+  have hxp : 0<‖x‖^2 := sq_pos_of_pos (norm_pos_iff.mpr hx)
+  have hl := hessianOperator_lower n hβ hA x
+  have hu := hessianOperator_upper n hβ hA x
+  have hp : 0<512*β := by positivity
+  have hQ : inner ℝ (hessianStep n β A x) x=
+      ‖x‖^2-inner ℝ (hessianOperator n β A x) x/(512*β) := by
+    change inner ℝ (x-(1/(512*β):ℝ) • hessianOperator n β A x) x=_
+    simp only [inner_sub_left,inner_smul_left,conj_trivial,real_inner_self_eq_norm_sq,div_eq_mul_inv]
+    ring
+  have hnn : 0≤ inner ℝ (hessianStep n β A x) x := by
+    rw [hQ]
+    exact sub_nonneg.mpr ((div_le_iff₀ hp).mpr (by nlinarith only [hu]))
+  have hub : inner ℝ (hessianStep n β A x) x≤(1-(1/8388608:ℝ))*‖x‖^2 := by
+    rw [hQ]
+    have hdiv := div_le_div_of_nonneg_right hl hp.le
+    have he : (β/16384)*‖x‖^2/(512*β)=‖x‖^2/8388608 := by field_simp;ring
+    rw [he] at hdiv
+    linarith
+  change |inner ℝ (hessianStep n β A x) x/‖x‖^2|≤_
+  rw [abs_of_nonneg (div_nonneg hnn hxp.le)]
+  exact (div_le_iff₀ hxp).mpr hub
+
+theorem hessianStep_local (n : ℕ) (β : ℝ) (A : LogField n)
+    (hA : ∀ l,‖A l‖<Real.pi) (i j : CoTreeLink n × Fin 3)
+    (hij : 1<dist i.1.val.val j.1.val.val) :
+    hessianStep n β A (EuclideanSpace.basisFun _ ℝ j) i=0 := by
+  have hn : i≠j := by intro h;subst j;norm_num at hij
+  change (EuclideanSpace.basisFun _ ℝ j : Tangent n) i-
+    (1/(512*β))*hessianOperator n β A (EuclideanSpace.basisFun _ ℝ j) i=0
+  rw [hessianOperator_local n β A hA i j hij]
+  simp [EuclideanSpace.basisFun_apply,hn]
+
+
+/-! ## Decay from finite propagation
+
+The Neumann series gives an actual two-sided inverse. Powers of a range-one
+operator cannot connect coordinates farther apart than the power, while
+the operator norm decreases geometrically.
+-/
+
+namespace LocalInverse
+open Finset
+variable {ι X : Type*} [Fintype ι] [PseudoMetricSpace X]
+abbrev Space := EuclideanSpace ℝ ι
+
+def green (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) := ∑' k : ℕ,T^k
+
+def ratio : ℝ := 1-1/8388608
+
+def rate : ℝ := 1/16777216
+
+theorem ratio_nonneg : 0≤ratio := by norm_num [ratio]
+theorem ratio_lt_one : ratio<1 := by norm_num [ratio]
+theorem rate_pos : 0<rate := by norm_num [rate]
+
+theorem green_mul (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (hT : ‖T‖≤ratio) :
+    green T*(1-T)=1 := geom_series_mul_neg T (hT.trans_lt ratio_lt_one)
+
+theorem mul_green (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (hT : ‖T‖≤ratio) :
+    (1-T)*green T=1 := mul_neg_geom_series T (hT.trans_lt ratio_lt_one)
+
+theorem norm_green_le (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (hT : ‖T‖≤ratio) :
+    ‖green T‖≤8388608 := by
+  have h := tsum_geometric_le_of_norm_lt_one T (hT.trans_lt ratio_lt_one)
+  have h1 : ‖(1 : Space (ι := ι) →L[ℝ] Space (ι := ι))‖≤1 := ContinuousLinearMap.norm_id_le
+  have hp : 0<1-‖T‖ := sub_pos.mpr (hT.trans_lt ratio_lt_one)
+  have hi : (1-‖T‖)⁻¹≤(8388608:ℝ) := by
+    rw [← one_div]
+    apply (div_le_iff₀ hp).mpr
+    unfold ratio at hT
+    linarith
+  exact h.trans (by linarith)
+
+theorem green_eq_remainder (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (hT : ‖T‖≤ratio) (k : ℕ) :
+    green T=(∑ j∈range k,T^j)+T^k*green T := by
+  have h := summable_geometric_of_norm_lt_one (hT.trans_lt ratio_lt_one)
+  calc
+    _ = (∑ j∈range k,T^j)+∑' j : ℕ,T^(j+k) := (h.sum_add_tsum_nat_add k).symm
+    _ = _ := by simp only [add_comm _ k,pow_add,h.tsum_mul_left];rfl
+
+theorem apply_eq_sum (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (x : Space (ι := ι)) (i : ι) :
+    T x i=∑ j,x j*T (EuclideanSpace.basisFun ι ℝ j) i := by
+  have h := (EuclideanSpace.basisFun ι ℝ).sum_repr x
+  simp only [EuclideanSpace.basisFun_repr] at h
+  conv_lhs => rw [← h]
+  simp only [map_sum,map_smul,WithLp.ofLp_sum,Finset.sum_apply,PiLp.smul_apply,smul_eq_mul]
+
+theorem finitePropagation (point : ι→X) (T : Space (ι := ι) →L[ℝ] Space (ι := ι))
+    (hloc : ∀ i j,1<dist (point i) (point j)→T (EuclideanSpace.basisFun ι ℝ j) i=0)
+    (k : ℕ) (i j : ι) (hij : (k:ℝ)<dist (point i) (point j)) :
+    (T^k) (EuclideanSpace.basisFun ι ℝ j) i=0 := by
+  classical
+  induction k generalizing i with
+  | zero =>
+    have hn : i≠j := by intro h;subst j;simp at hij
+    simp [EuclideanSpace.basisFun_apply,hn]
+  | succ k ih =>
+    rw [pow_succ',mul_apply_eq_comp,apply_eq_sum]
+    apply Finset.sum_eq_zero
+    intro s _
+    by_cases hs : 1<dist (point i) (point s)
+    · rw [hloc i s hs,mul_zero]
+    · have ht := dist_triangle (point i) (point s) (point j)
+      have hsj : (k:ℝ)<dist (point s) (point j) := by push Not at hs;norm_num at hij;linarith
+      rw [ih s hsj,zero_mul]
+
+theorem green_entry_eq_remainder (point : ι→X) (T : Space (ι := ι) →L[ℝ] Space (ι := ι))
+    (hT : ‖T‖≤ratio)
+    (hloc : ∀ i j,1<dist (point i) (point j)→T (EuclideanSpace.basisFun ι ℝ j) i=0)
+    (k : ℕ) (i j : ι) (hij : (k:ℝ)<dist (point i) (point j)) :
+    green T (EuclideanSpace.basisFun ι ℝ j) i=(T^k*green T) (EuclideanSpace.basisFun ι ℝ j) i := by
+  conv_lhs => rw [green_eq_remainder T hT k]
+  simp only [add_apply,_root_.sum_apply,
+    PiLp.add_apply,WithLp.ofLp_sum,Finset.sum_apply]
+  have hz : (∑ s∈range k,(T^s) (EuclideanSpace.basisFun ι ℝ j) i)=0 := by
+    apply Finset.sum_eq_zero
+    intro s hs
+    exact finitePropagation point T hloc s i j
+      ((by exact_mod_cast (mem_range.mp hs).le : (s:ℝ)≤k).trans_lt hij)
+  rw [hz,zero_add]
+
+theorem remainder_entry_le (T : Space (ι := ι) →L[ℝ] Space (ι := ι)) (hT : ‖T‖≤ratio)
+    (k : ℕ) (i j : ι) :
+    |(T^k*green T) (EuclideanSpace.basisFun ι ℝ j) i|≤8388608*ratio^k := by
+  let : Nonempty ι := ⟨i⟩
+  calc
+    _ ≤ ‖(T^k*green T) (EuclideanSpace.basisFun ι ℝ j)‖ := PiLp.norm_apply_le _ _
+    _ ≤ ‖T^k*green T‖*‖EuclideanSpace.basisFun ι ℝ j‖ := ContinuousLinearMap.le_opNorm _ _
+    _ ≤ (‖T‖^k*8388608)*1 := by
+      apply mul_le_mul ( (norm_mul_le _ _).trans (mul_le_mul (norm_pow_le _ _) (norm_green_le T hT)
+        (norm_nonneg _) (by positivity))) (by simp) (norm_nonneg _) (by positivity)
+    _ ≤ 8388608*ratio^k := by
+      have hp := pow_le_pow_left₀ (norm_nonneg T) hT k
+      nlinarith
+
+theorem ratio_pow_le_exp (k : ℕ) : ratio^k≤Real.exp (-(1/8388608:ℝ)*(k:ℝ)) := by
+  have h : ratio≤Real.exp (-(1/8388608:ℝ)) := by
+    have hh := Real.add_one_le_exp (-(1/8388608:ℝ))
+    unfold ratio
+    linarith
+  have hh := pow_le_pow_left₀ ratio_nonneg h k
+  simpa [← Real.exp_nat_mul,mul_comm] using hh
+
+theorem green_entry_decay (point : ι→X) (T : Space (ι := ι) →L[ℝ] Space (ι := ι))
+    (hT : ‖T‖≤ratio)
+    (hloc : ∀ i j,1<dist (point i) (point j)→T (EuclideanSpace.basisFun ι ℝ j) i=0)
+    (i j : ι) :
+    |green T (EuclideanSpace.basisFun ι ℝ j) i|≤
+      (8388608*Real.exp 1)*Real.exp (-rate*dist (point i) (point j)) := by
+  have hd : 0≤dist (point i) (point j) := dist_nonneg
+  by_cases hz : dist (point i) (point j)=0
+  · rw [hz]
+    simp only [mul_zero,Real.exp_zero,mul_one]
+    have h := remainder_entry_le T hT 0 i j
+    simp only [pow_zero,one_mul,mul_one] at h
+    exact h.trans (by have he : 1≤Real.exp 1 := Real.one_le_exp_iff.mpr (by norm_num);linarith)
+  · have hp : 0<dist (point i) (point j) := lt_of_le_of_ne hd (Ne.symm hz)
+    let k : ℕ := ⌊dist (point i) (point j)/2⌋₊
+    have hk : (k:ℝ)≤dist (point i) (point j)/2 := Nat.floor_le (by positivity)
+    have hk' : dist (point i) (point j)/2<(k:ℝ)+1 := Nat.lt_floor_add_one _
+    have hdist : (k:ℝ)<dist (point i) (point j) := by linarith
+    rw [green_entry_eq_remainder point T hT hloc k i j hdist]
+    calc
+      _ ≤ 8388608*ratio^k := remainder_entry_le T hT k i j
+      _ ≤ 8388608*Real.exp (-(1/8388608:ℝ)*(k:ℝ)) := by gcongr;exact ratio_pow_le_exp k
+      _ ≤ _ := by
+        rw [mul_assoc,← Real.exp_add]
+        gcongr
+        unfold rate
+        linarith
+end LocalInverse
+
+/-! ## The actual spatial inverse-Hessian bound -/
+
+def inverseHessian (n : ℕ) (β : ℝ) (A : LogField n) : Tangent n →L[ℝ] Tangent n :=
+  (1/(512*β):ℝ) • LocalInverse.green (hessianStep n β A)
+
+theorem hessian_mul_inverse (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤ actionRadius) :
+    hessianOperator n β A*inverseHessian n β A=1 := by
+  have h := LocalInverse.mul_green (hessianStep n β A) (norm_hessianStep_le n hβ hA)
+  change (1-(1-(1/(512*β):ℝ) • hessianOperator n β A))*LocalInverse.green (hessianStep n β A)=1 at h
+  rw [sub_sub_cancel] at h
+  apply ContinuousLinearMap.ext
+  intro x
+  have hx := congrArg (fun T : Tangent n →L[ℝ] Tangent n => T x) h
+  change (1/(512*β):ℝ) • hessianOperator n β A (LocalInverse.green (hessianStep n β A) x)=x at hx
+  change hessianOperator n β A ((1/(512*β):ℝ) • LocalInverse.green (hessianStep n β A) x)=x
+  rwa [map_smul]
+
+theorem inverse_mul_hessian (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤ actionRadius) :
+    inverseHessian n β A*hessianOperator n β A=1 := by
+  have h := LocalInverse.green_mul (hessianStep n β A) (norm_hessianStep_le n hβ hA)
+  change LocalInverse.green (hessianStep n β A)*(1-(1-(1/(512*β):ℝ) • hessianOperator n β A))=1 at h
+  rw [sub_sub_cancel] at h
+  apply ContinuousLinearMap.ext
+  intro x
+  have hx := congrArg (fun T : Tangent n →L[ℝ] Tangent n => T x) h
+  change LocalInverse.green (hessianStep n β A) ((1/(512*β):ℝ) • hessianOperator n β A x)=x at hx
+  change (1/(512*β):ℝ) • LocalInverse.green (hessianStep n β A) (hessianOperator n β A x)=x
+  simpa only [map_smul] using hx
+
+theorem norm_inverseHessian_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤ actionRadius) : ‖inverseHessian n β A‖≤16384/β := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have h := LocalInverse.norm_green_le (hessianStep n β A) (norm_hessianStep_le n hβ hA)
+  calc
+    _ ≤ |1/(512*β)| *‖LocalInverse.green (hessianStep n β A)‖ :=
+      ContinuousLinearMap.opNorm_smul_le _ _
+    _ ≤ (1/(512*β))*8388608 := by rw [abs_of_pos (by positivity)];gcongr
+    _ = _ := by field_simp;ring
+
+/-- Fine-link positions retain link-direction and color multiplicities in row sums. -/
+def tangentPosition (n : ℕ) (i : CoTreeLink n × Fin 3) : Link 4 (doubleIndex n) := i.1.val.val
+
+theorem inverseHessian_entry_decay (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤ actionRadius) (i j : CoTreeLink n × Fin 3) :
+    |inverseHessian n β A (EuclideanSpace.basisFun _ ℝ j) i|≤
+      (16384*Real.exp 1/β)*Real.exp (-LocalInverse.rate*dist (tangentPosition n i) (tangentPosition n j)) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hd : ∀ l,‖A l‖< Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans actionRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  have h := LocalInverse.green_entry_decay (tangentPosition n) (hessianStep n β A)
+    (norm_hessianStep_le n hβ hA) (fun i j hij => hessianStep_local n β A hd i j hij) i j
+  change |(1/(512*β))*LocalInverse.green (hessianStep n β A) (EuclideanSpace.basisFun _ ℝ j) i|≤_
+  rw [abs_mul,abs_of_pos (by positivity : 0<1/(512*β))]
+  calc
+    _ ≤ (1/(512*β))*((8388608*Real.exp 1)*
+        Real.exp (-LocalInverse.rate*dist (tangentPosition n i) (tangentPosition n j))) := by gcongr
+    _ = _ := by field_simp;ring
+
+theorem sum_exp_tangent_dist_le (n : ℕ) {a : ℝ} (ha : 0< a) (i : CoTreeLink n × Fin 3) :
+    (∑ j : CoTreeLink n × Fin 3,Real.exp (-a*dist (tangentPosition n i) (tangentPosition n j)))≤
+      3*exponentialVolumeBound 4 a := by
+  classical
+  rw [Fintype.sum_prod_type]
+  simp only [tangentPosition,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,←Finset.mul_sum]
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  apply le_trans _ (sum_exp_dist_le (by norm_num : 0<4) ha i.1.val.val)
+  exact Finset.sum_le_sum_of_injOn (fun j : CoTreeLink n => j.val.val)
+    (fun j _ k _ h => Subtype.ext (Subtype.ext h)) (Finset.subset_univ _)
+    (fun _ _ => le_rfl) (fun _ _ _ => (Real.exp_pos _).le)
+
+/-- The positive spatial rate is fixed before volume and coupling. -/
+def inverseWeightRate : ℝ := LocalInverse.rate/2
+
+def inverseRowConstant : ℝ := 49152*Real.exp 1*exponentialVolumeBound 4 inverseWeightRate
+
+theorem inverseWeightRate_pos : 0< inverseWeightRate := by
+  unfold inverseWeightRate
+  exact div_pos LocalInverse.rate_pos (by norm_num)
+
+theorem inverseRowConstant_pos : 0< inverseRowConstant := by
+  have he : Real.exp (-(inverseWeightRate/4))<1 := Real.exp_lt_one_iff.mpr (by have := inverseWeightRate_pos;linarith)
+  unfold inverseRowConstant exponentialVolumeBound
+  positivity
+
+/-- A spatially weighted inverse-Hessian row bound for the actual nonlinear Wilson law. -/
+theorem inverseHessian_weighted_row (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤ actionRadius) (i : CoTreeLink n × Fin 3) :
+    (∑ j : CoTreeLink n × Fin 3,
+      Real.exp (inverseWeightRate*dist (tangentPosition n i) (tangentPosition n j))*
+      |inverseHessian n β A (EuclideanSpace.basisFun _ ℝ j) i|)≤ inverseRowConstant/β := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  calc
+    _ ≤ ∑ j : CoTreeLink n × Fin 3,
+        Real.exp (inverseWeightRate*dist (tangentPosition n i) (tangentPosition n j))*
+        ((16384*Real.exp 1/β)*Real.exp (-LocalInverse.rate*dist (tangentPosition n i) (tangentPosition n j))) := by
+      exact Finset.sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left
+        (inverseHessian_entry_decay n hβ hA i j) (Real.exp_pos _).le)
+    _ = (16384*Real.exp 1/β)*∑ j : CoTreeLink n × Fin 3,
+        Real.exp (-inverseWeightRate*dist (tangentPosition n i) (tangentPosition n j)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro j _
+      rw [mul_left_comm,←Real.exp_add]
+      congr 2
+      unfold inverseWeightRate
+      ring
+    _ ≤ (16384*Real.exp 1/β)*(3*exponentialVolumeBound 4 inverseWeightRate) := by
+      apply mul_le_mul_of_nonneg_left (sum_exp_tangent_dist_le n inverseWeightRate_pos i) (by positivity)
+    _ = _ := by unfold inverseRowConstant;ring
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
