@@ -88,7 +88,11 @@ monotone-payment extension: horizontal gradients gain stock while the
 vertical fourth moment depletes. A joint component weight cancels that
 first exchange but its next return changes sign. An original kinetic-square
 correction pays a complete first-renewal interval; later payment remains
-open. A regular paid history also crosses a singular quotient
+open. An analytic reserve pays the entire diffusion-controlled tail
+after small critical-product entry. Literal whole-space entry is
+Lean-certified conditional on existence to an original horizon;
+the geometric payment before that horizon remains open.
+A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
 The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
@@ -3013,6 +3017,143 @@ This necessary original amplitude/viscosity dependence is allowed by the
 original-data contract; it is not a failure of a finite signed-history allowance.
 WCR10 records this analytic scope restriction.
 
+\subsection{One original transient and a complete diffusion-paid tail}
+\label{sec:current-diffusive-tail}
+
+The classical energy/Sobolev smallness argument supplies a complete
+tail price, leaving one finite original transient for the geometric
+history estimate. Existence through that transient is an obligation,
+not an assumed input to an arbitrary-data proof.
+
+Use the full unforced smooth velocity on $\mathbb R^3$ with the stated
+finite norms, or mean-zero velocity on the normalized period-$2\pi$ torus.
+Write $E=\|u\|_2^2$, $Z=\|\nabla u\|_2^2$, $L=\|\Delta u\|_2^2$ and
+$\Gamma$ for full nonlinear enstrophy production. Let $S_6>0$ be a
+fixed homogeneous Sobolev constant for velocity and its gradient tensor,
+with Euclidean/Frobenius norms. Actual energy, integration by parts and
+interpolation give
+\[
+ E'=-2\nu Z,\quad Z'=2\Gamma-2\nu L,\quad Z^2\leq EL,\qquad
+ |\Gamma|\leq S_6^{3/2}Z^{3/4}L^{3/4}
+                \leq S_6^{3/2}(EZ)^{1/4}L.
+\]
+For $m=\nu^4/(16S_6^6)$, $EZ\leq m$ absorbs half the viscous production,
+so $Z'\leq-\nu L$. After an entry with $EZ\leq m/2$, the product
+decreases and cannot reach $m$. Bounded-gradient continuation extends
+the actual flow. Pressure, shared phases and all generated modes remain
+present; no parent or geometry is frozen.
+
+\begin{proposition}[Complete original price after critical entry; analytic]
+\label{prop:current-diffusive-tail}
+Suppose an actual smooth unforced history reaches $EZ\leq m/2$ at $s$.
+Let $\overline C$ be an original-data cap for
+$C(s)=S_6^3\sqrt{E(s)}Z(s)^{3/2}$. The complete later whole-fluid signed
+cost has the nonnegative reserve
+\begin{equation}
+\begin{split}
+ R_D&=2S_6^3\sqrt E\,Z^{3/2},\quad
+ J_{\rm tail}=(1+\overline C)^{2/5}-W+\frac25R_D,\\
+ J_{\rm tail}'+a_{\rm dir}^u&\leq0,\qquad
+ \int_s^t a_{\rm dir}^u\leq J_{\rm tail}(s)-J_{\rm tail}(t)
+                          \leq K_{\rm tail}(\overline C),\\
+ K_{\rm tail}(\overline C)&=(1+\overline C)^{2/5}-1+
+                                      \frac45\overline C .
+\end{split}
+\label{eq:current-diffusive-tail}
+\end{equation}
+The price is fixed before entry; later compatible segments consume its
+remaining stock. The physical estimates and bootstrap are analytic.
+\end{proposition}
+
+\begin{proof}
+Sobolev and H\"older give $F\leq C=S_6^3\sqrt E Z^{3/2}$ and
+$D\leq4\|u\|_6^2\|\nabla u\|_3^2\leq4S_6^3Z^{3/2}\sqrt L$.
+The complete derivative at positive $E,Z$ satisfies
+\[
+ R_D'+\nu D\leq-\nu S_6^3\frac{\sqrt Z}{\sqrt E}
+                  [2(Z-\sqrt E\sqrt L)^2+EL]\leq0.
+\]
+Both $E,Z$ decrease after entry, so $F\leq C\leq\overline C$ and
+$J_{\rm tail}\geq0$. The actual full-pressure identity
+$a_{\rm dir}^u=W'+(2\nu/5)wD$, with $0<w\leq1$, gives
+$J_{\rm tail}'+a_{\rm dir}^u=(2/5)(R_D'+\nu wD)\leq0$.
+At entry, $R_D\leq2\overline C$ and $W\geq1$, giving the original
+allowance. Zero-field passage uses continuity and forward uniqueness.
+Pressure work and stretching need not have permanent favorable signs.
+\end{proof}
+
+\paragraph{Original horizons, conditional on reaching them.}
+For $E_0>0$, set
+\[
+ T_R=\frac{E_0^2}{\nu m},\qquad
+ \overline C_R=S_6^3\sqrt{E_0}
+                         \left(\frac{m}{2E_0}\right)^{3/2}.
+\]
+An actual smooth evolution that exists to $T_R$ has an interior time
+$s<T_R$ with $Z(s)\leq m/(2E_0)$, hence $EZ\leq m/2$ and
+$C\leq\overline C_R$. The exact energy law gives
+$\int_0^{T_R}Z\leq E_0/(2\nu)$; alternatively apply the mean-value
+theorem directly to kinetic energy. This latter argument is Lean-certified
+for literal whole-space \texttt{NSEvolution} in
+\texttt{DiffusiveTailReserve.actual\_original\_entry}.
+Its premise explicitly supplies existence to $T_R$. It does not certify
+the physical bootstrap or establish that premise from arbitrary data.
+The zero datum has zero cost and needs no division by $E_0$.
+
+On the mean-zero period-$2\pi$ torus, Poincar\'e gives
+$E(t)\leq E_0e^{-2\nu t}$. The sharper original clock and cap are
+\[
+ t_0=\frac{\log_+(E_0/\sqrt m)}{2\nu},\quad T_T=t_0+\nu^{-1},\quad
+ \overline E=\min(E_0,\sqrt m),\quad
+ \overline C_T=\frac{S_6^3\overline E^2}{2\sqrt2}.
+\]
+Conditional on reaching $T_T$, averaging energy loss on $[t_0,T_T]$
+gives an $s$ with $Z(s)\leq\overline E/2$ and $E(s)\leq\overline E$.
+Thus $EZ\leq m/2$ and $C\leq\overline C_T$.
+This periodic identification is analytic. Poincar\'e is not transferred
+to $\mathbb R^3$. General periodic means require a Galilean reduction;
+its relative-velocity cost is not asserted equal to the original cost.
+Whole-space spatial NS scaling preserves $EZ$ and scales $T_R$ by
+the inverse squared spatial factor.
+
+\paragraph{The remaining theorem is before entry.}
+For the complete original coupled family it suffices to find a finite
+original $K_{\rm pre}$ with
+\[
+ \int_0^t a_{\rm dir}^u\leq K_{\rm pre}(u_0,\nu,T_T)
+ \quad\hbox{before every same-datum smooth prefix }
+                             0\leq t\leq T\leq T_T .
+\]
+Payment of the complete $B_{\rm tot}$ defect gives this with
+$S_{\rm tot}(0)$ included. The positive diffusion term in the identity
+for $a_{\rm dir}^u$ bounds $F$ on all transient prefixes.
+The standard inequality $Z'\leq-\nu L+32S_6^6\nu^{-7}F^2Z$ then bounds
+gradient energy. The certified domain-specific continuation consumer
+ensures existence through the original horizon; the tail supplies the
+complete original allowance $K_{\rm pre}+K_{\rm tail}$.
+The latter is set aside at time zero, with no fresh stock at entry.
+The physical $L^4$ transfer and one-horizon specialization are analytic.
+
+For $u_0=\lambda(A\cos y+B\cos z,0,C\cos x)$, the periodic original
+clock grows logarithmically in $\lambda$ at fixed positive viscosity.
+The WCR9 early window shrinks. The interval between them remains unpaid;
+complete all-amplitude family and arbitrary-data closure are open.
+This is a whole-fluid sufficient route, not an identification with the
+finer or manuscript frame-energy contracts.
+
+\paragraph{Adversarial checks retain the hypotheses.}
+An actual unforced generated-parent datum has increasing $R_D$ at
+$\nu=1/5000$, refuting its unrestricted monotone extension.
+The exact periodic helix $u=a(t)(\cos z,\sin z,0)$ spends stock for
+unforced $a=a_0e^{-\nu t}$. Forced $a=a_0e^{kt}$ with $f=(k+\nu)u$
+increases it even at small instantaneous product. Omitted work would be
+$S_6^3\sqrt Z/\sqrt E\,[2Z\langle u,f\rangle+
+6E\langle-\Delta u,f\rangle]$.
+DTR1--DTR12 retain the exact squares, full Fourier fixtures, scaling,
+analytic tail proof and explicit transient obligation. Seven Lean
+ingredients certify stock calculus, scalar payment and literal conditional
+whole-space entry. Complete physical tail transfer remains analytic.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -3120,6 +3261,11 @@ Joint component transfer and first-renewal payment
    analytic original kinetic-square reserve on the whole first window
  & Later renewal without resetting stock; complete all-horizon family
    payment remains open \\
+Original transient and complete diffusive tail
+ & Lean scalar payment and literal conditional whole-space entry;
+   analytic full-pressure tail reserve in both stated domains
+ & Existence and signed payment before the original transient horizon;
+   complete family and arbitrary-data closure remain open \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -3192,6 +3338,11 @@ The current source entry points are:
        field recurrences and original resource prices. WCR1--WCR10 separate
        exact checks from the analytic actual weighted return and
        kinetic-square payment of the whole first-renewal interval.
+ \item \path{diffusive_tail_reserve.py} and its result archive:
+       exact negative square, original clocks, NS scaling and four complete
+       field fixtures. DTR1--DTR12 separate the analytic full-pressure tail
+       from the open transient. \texttt{DiffusiveTailReserve.lean}
+       certifies scalar payment and actual conditional whole-space entry.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
@@ -3295,13 +3446,13 @@ The current source entry points are:
 
 \endgroup
 
-At the 5 October 2026 checkpoint, the combined NS and live-source gate
-completed 11,927 jobs. Its 1,458 axiom reports, including the seven new
-distinction application reports, use only \texttt{propext},
-\texttt{Classical.choice} and \texttt{Quot.sound}. The exact coupled-return
-and distinction checkers passed. These checks certify the stated formal
-implications and computational identities; they do not convert the analytic
-PDE arguments or the open payment into Lean theorems.
+At the 8 October 2026 checkpoint, the combined NS and live-source gate
+completed 11,928 jobs. Its 1,466 axiom reports, including the seven new
+diffusive-tail stock and actual-entry reports, use only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}. The exact tail-reserve
+checker and four complete field fixtures passed. These checks certify the
+stated formal implications and computational identities; they do not convert
+the analytic PDE tail transfer or the open transient payment into Lean theorems.
 
 \appendix
 \clearpage

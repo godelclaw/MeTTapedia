@@ -1,4 +1,5 @@
 import MettapediaNS.DistinctionHistory
+import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
 import MettapediaNS.ShearFluctuationReserve
@@ -1613,3 +1614,10 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DistinctionHistory.hasNSEvolution_of_distinction_bound
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DistinctionHistory.CoupledParents.ninthJet_not_factors
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DistinctionHistory.CoupledParents.cost_difference
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.stock_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.stock_derivative
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.stock_payment
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.signed_tail_payment
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.entryHorizon_pos
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.exists_low_enstrophy
+#print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.actual_original_entry

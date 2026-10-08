@@ -63874,3 +63874,200 @@ and strict local margins.
 The archive contains source and dependency fingerprints. Actual-history
 transfer, first-window payment and continuation identification remain
 analytic; no Lean declarations or axioms change.
+
+## An original transient horizon and a complete diffusion-paid tail
+
+`diffusive_tail_reserve.py` checks the scalar identities and four complete
+Fourier NS fixtures. `MettapediaNS.DiffusiveTailReserve` certifies the scalar
+stock calculus and a literal whole-space NS entry theorem conditional on
+existence to its original horizon. The small-product bootstrap, physical
+diffusion estimate, complete tail payment and periodic entry are analytic.
+This reuses the classical energy/Sobolev smallness mechanism; it does not
+prove arbitrary-data existence through the strongly interacting interval.
+
+### The actual fluid and its critical entry condition
+
+Use a smooth unforced divergence-free flow on R³ with all relevant finite
+norms, or a mean-zero flow on the normalized period-2pi torus. All parents,
+pressure, phases and modes remain in the full velocity. Set
+
+```text
+E=||u||2², Z=||grad u||2², L=||Delta u||2²,
+Gamma=<-Delta u, -P_div((u.grad)u)>,
+Eprime=-2nu Z, Zprime=2Gamma-2nu L.                   (DTR1)
+```
+
+Let `S6>0` be a fixed homogeneous Sobolev constant valid for the velocity
+and gradient tensor: `||u||6<=S6 sqrt Z` and
+`||grad u||6<=S6 sqrt L`. Tensor norms are Euclidean/Frobenius.
+The gradient tensor has zero mean on the torus, and
+`||Hess u||2²=L` in both domains. Integration by parts, Hölder and
+interpolation give
+
+```text
+Z²<=E L,
+|Gamma|<=S6^(3/2) Z^(3/4)L^(3/4)
+       <=S6^(3/2)(E Z)^(1/4)L,
+m=nu^4/(16S6^6), E Z<=m ==> |Gamma|<=nu L/2.         (DTR2)
+```
+
+If a smooth history reaches `E(s)Z(s)<=m/2`, then on the maximal interval
+where `EZ<m`, both `E` and `Z` decrease and `Zprime<=-nu L`. The product
+cannot reach `m`. The bounded gradient energy supplies continuation through
+the existing domain-specific criterion. Thus the complete later history
+stays in this regime; no parent is maintained by an external force.
+Zero energy or gradient energy gives the zero flow in the stated classes.
+General periodic means can first be removed by the conserved mean and a
+Galilean translation; this does not identify their original whole-fluid
+cost with the mean-zero cost.
+
+### Diffusion prices every later geometric return
+
+Keep the whole-fluid cost `a_dir^u`, and the definitions of `F,D,G,P,W,w`
+from PJR5/WCR1. Sobolev and Hölder give
+
+```text
+F<=C=S6³ sqrt E Z^(3/2),
+D<=4S6³ Z^(3/2)sqrt L, R_D=2C.                       (DTR3)
+```
+
+The second estimate follows from
+`D<=4||u||6²||grad u||3²` and
+`||grad u||3²<=S6 sqrt Z sqrt L`. At positive `E,Z`, the complete derivative is
+
+```text
+R_Dprime=S6³ sqrt Z/sqrt E * (Z Eprime+3E Zprime),
+R_Dprime+nu D
+ <=-nu S6³ sqrt Z/sqrt E
+       *[2(Z-sqrt E sqrt L)²+E L] <=0.               (DTR4)
+```
+
+This pays actual diffusion along the entire later evolving flow, not only
+an initial coefficient or a decoupled shear. For any original cap `Cbar`
+with `C(s)<=Cbar`, `C` subsequently decreases. The nonnegative reserve
+
+```text
+J_tail=(1+Cbar)^(2/5)-W+(2/5)R_D,
+J_tailprime+a_dir^u=(2/5)(R_Dprime+nu wD)<=0,
+integral_s^t a_dir^u<=J_tail(s)-J_tail(t).             (DTR5)
+```
+
+The equality retains the actual signed pressure and direction diffusion:
+`a_dir^u=Wprime+(2nu/5)wD`. The inequality uses `0<w<=1` and `D>=0`.
+There is no assertion that pressure work or stretching has a permanent
+favorable sign. Every compatible later segment consumes the same remaining
+stock. The zero-field passage follows by continuity and forward uniqueness.
+
+### One original horizon, with the survival obligation explicit
+
+If `E0=E(0)>0`, define
+
+```text
+T_R=E0²/(nu m), Cbar_R=S6³ sqrt(E0)[m/(2E0)]^(3/2).   (DTR6)
+```
+
+An ACTUAL smooth evolution that exists to `T_R` has some interior `s<T_R`
+with `Z(s)<=m/(2E0)`, hence `E(s)Z(s)<=m/2` and `C(s)<=Cbar_R`.
+Indeed the kinetic energy law gives `integral_0^T_R Z<=E0/(2nu)`.
+Equivalently the energy mean-value theorem supplies such a time.
+`actual_original_entry` proves this latter argument in Lean for literal
+whole-space `NSEvolution`, with `T_R` and the actual initial energy in its
+statement. Existence to `T_R` is an explicit premise, not a conclusion.
+The native order-zero and order-one energies are used directly.
+
+The complete tail allowance is fixed before choosing the entry time:
+
+```text
+K_tail(Cbar)=(1+Cbar)^(2/5)-1+(4/5)Cbar,
+J_tail(s)<=K_tail(Cbar),
+integral_s^t a_dir^u<=K_tail(Cbar).                    (DTR7)
+```
+
+This horizon/cap applies in both stated domains with their own Sobolev
+constant. For the mean-zero period-2pi torus, the original entry horizon
+is sharper. Poincaré gives `Z>=E` and `E(t)<=E0 exp(-2nu t)`. Set
+
+```text
+t0=log_+(E0/sqrt m)/(2nu), T_T=t0+1/nu,
+Ebar=min(E0,sqrt m), Cbar_T=S6³ Ebar²/(2sqrt 2).        (DTR8)
+```
+
+Conditional on smooth existence to `T_T`, averaging the exact energy loss
+on `[t0,T_T]` gives an `s` there with `Z(s)<=Ebar/2`. Also
+`E(s)<=Ebar`, so `E(s)Z(s)<=m/2`, and `C(s)<=Cbar_T`.
+The one-viscous-time averaging window and energy decay are analytic.
+Poincaré is not transferred to R³. For the original coupled family,
+`E0=(A²+B²+C²)/2`; its large-amplitude periodic entry clock grows
+logarithmically in the original amplitude at fixed positive viscosity.
+The WCR9 first window still shrinks; the interval between them is unpaid.
+
+### The remaining physical estimate and the continuation consumer
+
+It now suffices to pay ONE finite original transient horizon, using `T_T`
+for the mean-zero periodic coupled family and `T_R` for R³. The precise
+missing estimate is a finite original `K_pre` satisfying
+
+```text
+integral_0^t a_dir^u<=K_pre(u0,nu,T_entry)
+  before ALL smooth same-datum prefixes 0<=t<=T<=T_entry. (DTR9)
+```
+
+A finite original payment of WCR10's complete `B_tot` gives this estimate
+with the original `S_tot(0)` included. It is not necessary for every
+instantaneous return to have negative cost. Since
+`integral a_dir^u=W(t)-W(0)+(2nu/5)integral wD`, a paid transient bounds
+`F` before all its prefixes. The usual full-fluid estimate
+`Zprime<=-nu L+32S6^6 nu^(-7)F²Z` then bounds `Z` there.
+The already-certified continuation/restart argument ensures existence
+through the original horizon. Critical entry and DTR5 pay the entire tail.
+
+Thus `K_pre+K_tail` is one original complete allowance; `K_tail` is set
+aside at time zero, not granted at the seam. The tail reserve at entry
+is at most that unused amount. Use the actual periodic
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne` or whole-space
+`WholeSpaceViscousFlow.hasNSEvolution_of_orderOne_bound` consumer
+with its exact prefix quantifiers. The physical `L4` transfer, critical
+bootstrap and this one-horizon specialization are analytic. A bounded
+actual prefix or an assumption of survival to entry does not discharge
+DTR9. The complete coupled family at every finite amplitude and the
+arbitrary-data R³/T³ goal remain open.
+
+### Adversarial scope checks
+
+The exact fixtures retain full canonical pressure, nonlinear feedback,
+gradient energy, literal curl and all generated modes. They verify DTR1
+and the full quartic identity at ordinary and positive-viscosity coupled
+data, including a genuinely generated-parent shape. These are exact
+initial physical derivatives, not invented complete numerical trajectories.
+
+For the exact periodic helix `u=a(t)(cos z,sin z,0)`, advection and pressure
+vanish, `E=Z=L=a²` and `D=0`. Unforced `a=a0 exp(-nu t)` spends the stock.
+Forced `a=a0 exp(k t)` has `f=(k+nu)u` and a positive stock rate, even while
+the instantaneous product is small. Actual work terms are
+
+```text
+I_E=<u,f>, I_Z=<-Delta u,f>,
+Eprime=-2nu Z+2I_E, Zprime<=-nu L+2I_Z,
+R_Dprime+nu D<=S6³ sqrt Z/sqrt E*(2Z I_E+6E I_Z).      (DTR10)
+```
+
+For the enstrophy inequality here, the unforced nonlinear part still obeys
+the small-product estimate. This test explains why neither that estimate
+nor the original entry law may be applied to maintained forced motion.
+It is not a new theorem about the imported forced singular candidate.
+
+Whole-space spatial NS scaling preserves `EZ`; `E0` changes to `E0/lambda`
+and `T_R` to `T_R/lambda²`. This checks the original horizon against the
+equation's scaling without transferring periodic Poincaré constants. (DTR11)
+
+Without the smallness hypothesis, DTR4's monotone extension is false.
+The exact weak generated-parent datum has `Z Eprime+3E Zprime>0` at
+`nu=1/5000`; its actual local unforced NS stock increases. WCR5's original
+weak-parent histories likewise gain full enstrophy at a rate dominating
+the energy loss at the first return. This stock is a tail mechanism,
+not a full replacement for the evolving geometric transient price. (DTR12)
+
+Run `python3 -O labs/diffusive_tail_reserve.py`. The source/result archive
+records exact scalar, scaling and full-field checks with dependency hashes.
+The seven audited Lean ingredients include the native actual-entry theorem;
+the full physical tail transfer and periodic entry remain analytic.

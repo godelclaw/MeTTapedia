@@ -92,6 +92,18 @@ first window, with no parent restart or fresh reserve. The actual local
 transfer and payment are analytic with exact checks, not new Lean PDE
 theorems or complete arbitrary-horizon continuation.
 
+The [original transient and complete diffusion-paid tail](labs/README.md#an-original-transient-horizon-and-a-complete-diffusion-paid-tail)
+reduces the remaining all-horizon history obligation to one original
+transient interval. After small energy-enstrophy product entry, an analytic
+reserve pays the entire later whole-fluid signed pressure/direction cost.
+The original horizon and tail cap are explicit in both stated domains,
+with a sharper mean-zero periodic clock. Existence through that horizon
+remains the decisive open obligation. `DiffusiveTailReserve.lean` certifies
+the stock calculus and conditional entry for literal whole-space NS
+evolutions; it does not assume or prove arbitrary-data survival to entry.
+The seven new audit reports use only the permitted standard axioms.
+Complete physical tail transfer and periodic entry remain analytic.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
