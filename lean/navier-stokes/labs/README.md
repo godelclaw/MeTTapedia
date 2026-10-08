@@ -65011,3 +65011,210 @@ infinite-series/stochastic-transfer margins. Run
 from the repository root. Physical source payment, Brownian identification,
 local and perturbative PDE transfer are analytic with exact checks, not
 new Lean-certified PDE results. Complete arbitrary-data payment remains open.
+
+
+## Whole viscous-age payment of the first hidden-pressure return
+
+The generated-energy repair now has a complete lifetime test, rather than
+only an initial-time test. A slightly stronger original weight pays the
+**entire amplitude-eight pressure history** at every viscous age and every
+parent ratio. Later positive rates spend earlier depletion. The complete
+finite-amplitude nonlinear remainder remains a separate obligation.
+
+### Retain the same actual histories and original stock
+
+Use HEP1--HEP8, with the complete four-parent projection, full canonical
+pressure and orthogonal remainder. Write `H_kappa=4(P+beta P_mix)-c_kappa`.
+The earlier weight was `kappa_old=1+4beta/3`. The preferred weight is
+
+```text
+kappa_new=1+7beta/3, beta>=0,
+J_new=(beta+1/3+kappa_new)E²-(beta+1/3)b²c²
+                                      -kappa_new(b²+c²)Er>=0. (HPA1)
+```
+
+HEP3 pays the expanded source for this weight on **every** actual smooth
+periodic history, at any finite amplitude. For an original empty remainder,
+let `C_kappa` be corrected-stock change from time zero plus the same
+`nu integral D`. The exact full-history comparison is
+
+```text
+C_new(t)-C_old(t)
+ =beta[E(t)²-E0²-(b(t)²+c(t)²)Er(t)]<=0.                 (HPA2)
+```
+
+Kinetic energy decreases. Thus every previous original bound on `C_old`
+still bounds `C_new`; no state or spent credit is reset. The larger initial
+stock is explicitly charged to the same original datum. This comparison
+does not establish a bound when the earlier complete bill is unbounded.
+
+### A complete clock, not a time-jet truncation
+
+At viscosity one, expand the actual solution map with the ONE datum
+`u_epsilon(0)=epsilon(A cos y+B cos z,0,C cos x)`:
+
+```text
+u_epsilon=sum_(m>=1) epsilon^m U_m(tau),
+U1=exp(-tau)U0, U_m(0)=0 for m>1,
+(d_tau-Delta)U_m=-Pi sum_(i=1)^(m-1)(U_i.grad)U_(m-i).
+```
+
+All convolution outputs and pressure gradients are retained. Coefficients
+through `m=4` determine the entire amplitude-eight coefficient `h8_kappa`
+of the quintic functional `H_kappa`. They do not define a closed physical
+four-level trajectory. Translation by `(pi,pi,pi)` makes the scalar
+observation even in `epsilon`; the complete amplitude-six term cancels
+at **every** age. Therefore
+
+```text
+H_kappa(u_epsilon(tau))=epsilon^8 h8_kappa(tau)+O(epsilon^10).
+```
+
+The full clock functions are exact sums of `tau^j exp(-r tau)`, with
+`r=6,8,10`. Coordinate translations make them even in each original
+parent. The exact planar and shear members at `A=0` or `C=0` make their
+pressure defect zero. Hence six possible homogeneous monomials suffice;
+`A^6 C²` and `A² C^6` cancel, leaving the four rows below.
+An exact invertible evaluation matrix recovers each **whole function**,
+not sampled time signs. Unused signed, rational and degenerate ratios
+reconstruct it. Independent tensor pressure and full viscous NS derivatives
+at two positive viscosities check the physical recurrence.
+
+The independent generated-energy source follows from
+
+```text
+Er6=exp(-6tau)[A²B²C² tau^4/48
+            +A^4 C²(2tau-1+exp(-2tau))²/256],
+extra8=A^4 C²(B²+C²) S8+A²B²C²(B²+C²) G8,
+S8=exp(-8tau)(tau²/16-tau/32)+exp(-10tau)tau/32,
+G8=exp(-8tau)tau³/12.                                  (HPA3)
+```
+
+The extra pressure correction is `-kappa extra8`. Both shape profiles and
+all generated parents are evolved; replacing them by frozen initial
+geometry would change this result.
+
+### One fixed weight pays the whole leading signed history
+
+For `kappa_new`, decompose each parameter coefficient as `h0+beta h1`.
+For **every** `tau>=0`, both negative cumulative functions
+`F_i(tau)=-integral_0^tau h_i` are nonnegative. Exact comparison cascades
+certify this: successively apply `d_tau+r_j`, using the rates in the
+archive. Every transformed initial value is nonnegative and the terminal
+function is zero. Solving those scalar equations backwards proves the
+sign throughout the full continuum clock. For example, the `A^4B²C²`
+row at `beta=0` has rates `10,10,8,8,8,6,0` and initial values
+`0,0,0,0,53/216,49/27,74/9`. Thus
+
+```text
+integral_0^tau h8_new<=0
+          for every tau>=0, every real A,B,C and beta>=0. (HPA4)
+```
+
+The whole lifetime integrals are strictly negative on nondegenerate rows:
+
+| Parent monomial | Integral of h0 | Integral of h1 |
+| --- | --- | --- |
+| `A^4B²C²` | `-37/1382400` | `-7/460800` |
+| `A^4C^4` | `-7/102400` | `-49/307200` |
+| `A²B^4C²` | `-97/1228800` | `-491/1228800` |
+| `A²B²C^4` | `-71/1843200` | `-49/153600` |
+
+The older weight does not have this property. Its `A^4B²C²` lifetime
+coefficient at `beta=1` is `73/2764800>0`. At original ratio `24:3:1`,
+its entire leading integral is `25821/3200>0`. The exact lifetime threshold
+for that one coefficient is `kappa=115/189+19beta/9`, distinct from the
+initial-time threshold in HEP4. HPA4 certifies the simple preferred weight
+for the entire clock and all four parameter rows; lifetime signs alone
+would not do so.
+
+Pointwise source damping is still false. At unit ratio and `beta=1`,
+`h8_new(8)=exp(-48)[11/144-(106841/288)x-(779/480)x²]`,
+`x=exp(-16)<7^-8`. The bracket is greater than `1/20`.
+This positive delayed rate is compatible with HPA4: earlier negative
+pressure builds the credit spent by the later rate.
+
+### Actual coupled histories and a finite original remainder price
+
+These coefficient conclusions have controlled actual-flow transfers in
+the stated small-amplitude regime. For `L0=|A|+|B|+|C|>0`, the existing
+weighted Wiener construction gives
+
+```text
+rho=1/(512 L0), M=1/16,
+16L0 rho+4M²=3/64<M, 8M=1/2,
+||u_z(tau)||W4<=M exp(-tau/4), |z|<=rho.                 (HPA5)
+```
+
+This constructs the complete global NS solution, analytic in the complex
+original amplitude `z`; it does not assume a future norm. Real amplitudes
+give actual unforced flows. Extend the scalar observations bilinearly,
+without conjugating `z`. Use the coordinate weighted Wiener norm
+`V(u)=sum_k(1+|k|)^4 sum_j|u_hat_j(k)|<=2||u||W4`.
+It is at most `L=2M=1/8` times the exponential and controls the unweighted
+derivative norms needed below. The parent projection contracts `V`, since
+each basis has disjoint support and equal coefficient magnitudes and
+frequencies within its support. The full remainder has norm at most `2V`.
+The complete pressure and feedback functional obeys
+
+```text
+|H_new(u_z(tau))|<=(100+220beta)L^5 exp(-5tau/4).
+```
+
+Indeed pressure costs at most `12(1+beta)`, the core costs
+`14(beta+1/3)`, and the generated-energy source costs `80kappa_new`,
+in units of the fifth power of the coordinate norm. Their sum is
+`(290+638beta)/3<100+220beta`. Fourier Leray projection, derivatives and
+all feedback legs remain in these bounds.
+Cauchy's formula, even parity, HPA4 and `|epsilon|<=rho/2` give
+
+```text
+|H_new-epsilon^8 h8_new|
+ <=2(100+220beta)L^5 exp(-5tau/4)(|epsilon|/rho)^10,
+K10=(8/5)(100+220beta)L^5(|epsilon|/rho)^10,
+Q10(tau)=K10-integral_0^tau H_new>=0,
+L_total=R_corrected,new+Q10>=||u||4^4,
+L_totalprime+ D=-Xi_new<=0.                            (HPA6)
+```
+
+`Q10(0)=K10` is fixed from the full original datum. Actual prefixes agree
+with the constructed solution by uniqueness. The same reserve pays every
+compatible segment, carrying its pressure history and remaining credit.
+This is an analytic complete-history payment for the specified **small**
+coupled data; it does not settle independent large amplitudes.
+For physical `nu>0`, scale `U(t)=nu u_epsilon(nu t)` and multiply the
+stocks and `K10` by `nu^4`. The admitted amplitudes remain small relative
+to viscosity, explicitly.
+
+The old positive cumulative return is also realized physically.
+For ratio `24:3:1`, `rho=1/14336`; at age four the absolute tail of
+its entire leading integral is below `13636951563/6871947673600<.002`.
+For the positive original range
+`epsilon²<=min(rho²/4,5(25821/3200)rho^10/(32*300*L^5))`,
+the complete actual remainder costs at most one quarter of that integral.
+Thus one actual globally smooth viscous history from the original empty
+remainder satisfies
+
+```text
+integral_0^4 H_old > (25821/6400)epsilon^8>0.            (HPA7)
+```
+
+At unit ratio another explicit positive original amplitude range retains
+`H_new(8)>epsilon^8/(40*3^48)>0`, while its first rate is negative.
+The archive records both exact ranges. They can be extremely small.
+These are coupled histories with nonzero pressure and all generated
+motion; no outside force, finite-mode closure or geometry reset occurs.
+They refute zero **pressure-only** allowance for the older weight and
+pointwise damping for the preferred weight. They do not refute payment
+of the complete bill `H-nu Xi`, a finite original allowance, or regularity.
+
+Run `python3 lean/navier-stokes/labs/hidden_pressure_age.py --out RESULT.json`.
+The checker retains twelve ratio fixtures, independent canonical pressure,
+six complete viscous derivative checks, all comparison cascades, original
+small-data/remainder margins and source fingerprints. PDE identification,
+analyticity, comparison and reserve transfer remain analytic, not newly
+Lean-certified. The complete independent-parameter family theorem still
+needs a bound for **all higher nonlinear returns** through the original
+transient; changing scales, general geometry and R³ remain subsequent
+obligations. Finite coefficient prices do not prove convergence of an
+arbitrary-amplitude series.

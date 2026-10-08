@@ -180,6 +180,19 @@ pressure bills. These are analytic physical results with exact checks,
 not new Lean PDE theorems. The uniform complete coupled-family history
 payment remains open.
 
+The [whole viscous-age pressure repair](labs/README.md#whole-viscous-age-payment-of-the-first-hidden-pressure-return)
+extends the first-return calculation through its entire thermal lifetime.
+One stronger original weight makes the cumulative amplitude-eight pressure
+defect nonpositive at every viscous age and parent ratio. Exact comparison
+cascades establish this continuum sign; later positive rates spend earlier
+depletion. An original analytic remainder gives a complete carried reserve
+for the specified small coupled flows. Actual coupled histories also expose
+a positive original cumulative pressure defect for the earlier weight and
+a delayed positive rate for the preferred weight. These are analytic
+physical transfers with exact checks, not new Lean PDE certificates.
+At large amplitudes the untruncated higher returns remain unpaid; finite
+coefficient prices do not establish their convergence or family closure.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

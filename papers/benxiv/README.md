@@ -248,6 +248,16 @@ each segment. The full coupled-family history payment remains open;
 these physical transfers are analytic with exact checks, not new Lean
 PDE theorems.
 
+A stronger original weight now pays the entire leading hidden-pressure
+history at every viscous age and parent ratio. Exact scalar comparison
+cascades retain its early depletion and later positive rates. An explicit
+original analytic remainder supplies a complete carried reserve for the
+stated small coupled data. Two actual coupled histories distinguish a
+positive cumulative pressure defect for the earlier weight from a paid
+delayed rate for the preferred weight. The full higher nonlinear remainder
+at arbitrary amplitudes remains the family obligation; the new full-clock
+coefficient theorem is not that closure.
+
 The distinction application connects a datum-fixed margin below observer
 saturation to whole-space continuation. It also certifies an algebraic
 obstruction to exact prediction from an energy/source summary. The physical
