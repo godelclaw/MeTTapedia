@@ -147,6 +147,22 @@ supply, closing lobes and pentagonal-stop reductions remain open. The
 independently verifies those conditions in the saved 240→168 example.
 Independent replay includes an all-five/six 96→60 example and the earlier
 guarded GP(2,0) 80→50 example. No further catalogue dependency is removed.
+
+The [three-step cut theorem](ThreeStepCutRow.lean) now supplies the initial
+row from the entire actual boundary of a vertex side. Inside boundary
+vertices must be distinct, and three facial steps must reach the mate of
+the next ordered port. Cubic rotation excludes vertex collisions; short
+faces exclude chords. The resulting row retains the supplied input order
+and derives both complete interfaces. Its
+[reduction consumer](ThreeStepCutReduction.lean) uses hexagonal output
+faces to construct the second row, delete exactly `4k` vertices at every
+width `k ≥ 3`, preserve the bridgeless spherical cubic induction class and
+lift every smaller colouring with all exterior dart colours fixed. Its
+[audit](ThreeStepCutAudit.lean) checks this geometric branch independently
+of complete Four Colour endpoints and finite stabilization certificates.
+Universal cut supply, repeatable shortening and the pentagonal stopping
+case remain open; the classical coverage catalogue is unchanged.
+
 See the [worked cap explanation](../../../../../papers/benxiv/fourcolor-compositional/tube-example/README.md#a-joint-colouring-law-for-padded-cycle-caps).
 
 A simple cycle with alternating local turns now constructs that
