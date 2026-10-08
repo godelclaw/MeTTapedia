@@ -373,6 +373,20 @@ theorem nonlinear_fiber_node_checked_regression :
 #check SU2WilsonAssembly.ScaleTwo.TreeGauge.conditional_gaugeFix_tail_le_epsilon
 #check SU2WilsonAssembly.ScaleTwo.conditionalCovariance_wilsonPlaquette_eq_reduced
 
+theorem small_field_node_checked_regression :
+    yangMillsWilsonSmallFieldNode.status = .checked := rfl
+
+#check currentYangMillsSmallField_packet
+#check SU2WilsonCoordinates.measurePreserving_expChart
+#check SU2WilsonSmallField.law_eq_hamiltonian
+#check SU2WilsonSmallField.hamiltonian_hessian_local
+#check SU2WilsonSmallField.hessian_mul_inverse
+#check SU2WilsonSmallField.inverse_mul_hessian
+#check SU2WilsonSmallField.smallFieldLaw_eq_hamiltonian
+#check SU2WilsonSmallField.hamiltonian_background_hessian_coercive
+#check SU2WilsonSmallField.hamiltonian_background_minimum_unique
+#check SU2WilsonSmallField.exists_analytic_minimum
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

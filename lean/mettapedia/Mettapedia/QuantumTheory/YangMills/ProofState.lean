@@ -27,6 +27,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingTransferGap
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicObservableFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16WilsonTraceOrderRepair
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16WilsonTraceOrderCoordinateCompletion
@@ -1004,7 +1005,7 @@ def yangMillsWilsonMaxwellFiberNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "WilsonMaxwellBlock.hasDerivAt_blockField differentiates the actual ordered two-link SU(2) product at the trivial connection: Q A(x,mu)=A(2x,mu)+A(2x+e_mu,mu). linearBlock_gradient identifies the fiber-preserving gauge directions. A finite Stokes identity and an explicit coordinate-path gauge prove uniform_fluctuation_gap with gamma=1/4096, before all torus indices n and real fine-link fields A with QA=0, in the unnormalized fine-link L2 norm on side 2(n+3), dimension four. The same constant controls every finite color sum. transverseField_eliminated and transverseField_not_gauge exhibit a nonzero physical eliminated fluctuation. The actual Haar chart realizes every such derivative already supplied by differentiable SU(2) paths while holding the coarse field exactly at the identity. tendsto_wilsonPlaquette_quadratic proves the leading potential is one half the sum of the three squared curvature colors in Pauli normalization; it is not a linear field-strength observable. Gaussian.law is an explicit normalized centered law on the gauge-orthogonal fiber. For every beta>0, its covariance is inverse to beta times curl-adjoint-curl and Gaussian.variance_le gives Var(<u,A>) <=4096||u||^2/beta uniformly in volume. Gaussian.curvature_covariance_eq identifies the actual plaquette-curvature tests. Spatial.curvature_covariance_decay proves |Cov(curl_p,curl_q)| <= exp(1)/beta times exp(-m dist(p,q)), m=1/6291456, with constants before volume, beta>0 and plaquettes. A finite-range plaquette operator represents the same physical covariance; locality is proved for the disjoint-pair projection, not assumed for the orthogonal gauge projection. Gaussian.energyMark uses beta/2 times the centered three-color curvature square. Its covariance is exactly (3/2)K_pq^2, independent of positive beta, with exponential rate 2m, a volume-uniform row weighted by exp(m dist), an unweighted row sum at most 3/2, and a nonzero variance at every volume. Gaussian fourth moments and independent-color pairings are proved, including degenerate cases. energyMarkWithBackground_covariance retains the extra beta K_pq sum_a h_p^a h_q^a term for a supplied retained curvature; energyMarkWithBackground_covariance_error bounds it by B exp(1-m dist) when both beta-weighted squared background curvatures are at most B. No nonlinear background assignment is inferred. LocalRemainder.potential_quadratic_remainder bounds the ordered SU(2) plaquette error by (273/4)r^3 when all four matrix increments have Frobenius norm at most r<=1. ScaleTwo.conditionalPlaquette_remainder_scaled gives the normalized local error (273/4)R^3/sqrt(beta) on four actual links of size at most R/sqrt(beta), for beta>0, R>=0 and R^2<=beta; conditionalPlaquette_remainder_le records its explicit positive-beta threshold. ScaleTwo.conditionalLaw is the actual normalized Wilson measure on the exact Haar fiber, and covariance_conditionalLaw identifies its covariance with the existing discarded term. These spatial and energy estimates concern the trivial-background quadratic law; the local action bound alone does not supply a nonlinear covariance comparison."
-  nextObligation := "Compare the actual conditional covariance of beta-normalized Wilson energies to the proved Gaussian energy covariance including its retained-curvature linear term, with a volume-independent spatial error. The rooted Haar gauge reduction is now exact. Control the logarithmic-coordinate Jacobian, admissible background dependence and spatially weighted local large-field contributions under the generated coarse law. Identity-fiber local concentration and the paired Haar chart do not identify Euclidean Gaussian coordinates. A whole-volume sum of the proved local cubic error is not uniform. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate; the quadratic row sum 3/2 is not identified with the v14 fluctuation factor 1.65."
+  nextObligation := "Compare the actual conditional covariance of beta-normalized Wilson energies to the proved Gaussian energy covariance including its retained-curvature linear term, with a volume-independent spatial error. The rooted Haar gauge reduction is now exact. The normalized logarithmic Haar Jacobian, nonlinear small-chart Hessian and a small retained-link background center are now proved in SU2WilsonSmallField. Control spatially weighted local large-field contributions under the generated coarse law and prove the functional inequality connecting stiffness to nonlinear covariance. The exact logarithmic law is not a Gaussian law. A whole-volume sum of the proved local cubic error is not uniform. Repeated generated interactions, transported marks, weak-to-strong entrance and continuum reconstruction remain separate; the quadratic row sum 3/2 is not identified with the v14 fluctuation factor 1.65."
 
 /-- Nonlinear geometry and local concentration for the actual Wilson fiber;
 spatial covariance comparison is a further obligation. -/
@@ -1013,7 +1014,17 @@ def yangMillsWilsonNonlinearFiberNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "WilsonBlockGauge fixes the coordinate-path forest at every even anchor and preserves the actual ordered coarse product. On B(U)=1, su2_gaugeFix_local_le bounds each squared Hilbert-Schmidt link increment by 64 times curvature energy on at most eight plaquettes, of radius at most two and incidence at most 512; su2_gaugeFix_energy_le gives global constant 4096 without coupling or small-field premises. The gauge differentiates to the additive path gauge. Relative bounds keep referenceLift(BU) explicit. ScaleTwo.TreeGauge removes redundant coordinates by a proved Haar skew-product transformation; integral_conditional_gaugeFix preserves the full normalized law for every real beta and retained c, and the original Wilson marks retain their exact discarded covariance. On the identity fiber, product-Haar action comparisons and a Haar Ward identity give the logarithmic partition cost, while an exact skeleton pinning and site-reflection chessboard proof yield conditional_plaquette_source_le: E exp(beta Vp/32) <= M0=exp(32 log 2097152), for every beta>0 and volume. Thus conditional_scaled_link_moment_le gives all positive physical moments E[(beta ||gfix U_l-I||_HS^2)^k] <= Ck=65536^k k! M0, with constants before volume, coupling and position. The sharper first-moment link budget is 2048*1024 log 2097152. conditional_remainder_l2_le bounds the normalized cubic remainder by 546 sqrt(C3)/sqrt(beta), with all configurations included under one actual nonlinear law. conditional_energy_covariance_error bounds the corresponding energy-covariance error by 4368 sqrt(C2) sqrt(C3)/sqrt(beta); it is pointwise in the two plaquettes, without a spatial weight or Gaussian-law substitution. conditional_bad_pattern_le_exp gives exp(-beta s |A|/64) for specified bad cells in one reflected plaquette family, at beta>=max(1,2048 log(2097152)/s), s>0. This is not a whole-volume small-field probability. not_uniform_identity_centered_flat_background proves that even flat retained fields preclude a uniform identity-centered thermal estimate in the fixed anchor gauge."
-  nextObligation := "Prove spatial summability of the nonlinear covariance error and compare logarithmic Haar coordinates with a specified background Gaussian law, including the Jacobian and any change of quadratic operator. Charge bad retained backgrounds under the actual generated coarse measure. Real moments and reflected-family large-field costs do not yet yield connected analytic cumulants, analytic radius control or v14's fluctuation normalization factor 1.65. Match the deterministic ordered-product block to any intended positive-time heat-kernel implementation explicitly. Generated-interaction iteration, weak-to-strong entrance and continuum construction remain separate."
+  nextObligation := "Prove spatial summability of the nonlinear covariance error and compare logarithmic Haar coordinates with a specified background Gaussian law, including the Jacobian and any change of quadratic operator. SU2WilsonSmallField now proves the exact logarithmic Haar density, nonlinear coercivity, weighted inverse-Hessian decay and a local analytic center for small retained-link backgrounds. Charge bad retained backgrounds under the actual generated coarse measure. Real moments and reflected-family large-field costs do not yet yield connected analytic cumulants, analytic radius control or v14's fluctuation normalization factor 1.65. Match the deterministic ordered-product block to any intended positive-time heat-kernel implementation explicitly. Generated-interaction iteration, weak-to-strong entrance and continuum construction remain separate."
+
+
+/-- Exact logarithmic coordinates and nonlinear small-chart fluctuation control
+for the deterministic ordered-product fiber. -/
+def yangMillsWilsonSmallFieldNode : YangMillsProofNode where
+  id := "yang-mills.rg.wilson-small-field"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonCoordinates constructs the exact SU(2) logarithmic chart with normalized Haar density J(a)=sinc(||a||)^2/(2*pi^2). SU2WilsonSmallField identifies the rooted Wilson law with exp(-H)/coarseDensity on product logarithmic balls, H=beta*S-log(product J), preserving the actual ordered coarse products. With actionRadius=1/(33554432*exp(4)) and couplingThreshold=1048576*exp(2), the identity Hessian lies between beta/16384 and 512*beta in the sum-of-squares norm at every sup-chart field and volume. It has range one, a proved two-sided inverse and inverseHessian_weighted_row bounded by inverseRowConstant/beta at the fixed positive rate 1/33554432. smallFieldLaw_eq_hamiltonian identifies the normalized chart conditioning exactly; no volume-uniform chart probability is asserted. The same Hessian bounds hold for retained link logarithms B when ||A||+||B||<=actionRadius. At the explicit centeringThreshold and backgroundRadius, exists_analytic_minimum supplies a unique interior minimum on the centering chart, displacement <=6144*inverseRowConstant*exp(4)*||B||, and a local real analytic stationary branch. The radii and thresholds precede volume and background; no uniform bound on the analytic neighborhood size is asserted. These are nonlinear ingredients for v14 Appendix F.3 B2 on the specified deterministic fiber."
+  nextObligation := "Prove a functional inequality for the normalized nonlinear chart law and use it to bound spatially weighted covariances of beta-normalized Wilson energies. Pointwise inverse-Hessian decay is not covariance decay. Extend the fixed-gauge retained-link chart to the required background sectors, charge chart complements with their exact denominators, and prove analytic cumulants with uniform radius loss. The positive-time heat-kernel block of Appendix E.1, generated interactions at later scales, weak-to-strong entrance and continuum reconstruction remain separate."
 
 
 /-- A conditional physical clustering bridge with the entrance and discarded
@@ -1132,6 +1143,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsWilsonSpatialIterationNode
   , yangMillsWilsonMaxwellFiberNode
   , yangMillsWilsonNonlinearFiberNode
+  , yangMillsWilsonSmallFieldNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
   , yangMillsStrongCouplingTransferGapNode
@@ -2135,6 +2147,49 @@ theorem currentYangMillsThermalFiber_packet :
 #print axioms currentYangMillsThermalFiber_packet
 
 end NonlinearFiber
+
+
+
+section SmallFieldFiber
+open SU2WilsonSmallField SU2WilsonAssembly.ScaleTwo.TreeGauge MeasureTheory Set
+open scoped BigOperators Classical ContDiff
+
+/-- Uniform nonlinear stiffness, spatial inverse rows, exact conditioning and
+an actual retained-background minimum. Constants are fixed before the fields. -/
+theorem currentYangMillsSmallField_packet :
+    (0<actionRadius ∧ 0<couplingThreshold ∧ 0 < inverseWeightRate ∧ 0 < inverseRowConstant) ∧
+    (∀ β : ℝ,couplingThreshold≤β → ∀ (n : ℕ) (A : LogField n),‖A‖≤actionRadius →
+      ∀ h : LogField n,
+        (β/16384)*(∑ l : CoTreeLink n,‖h l‖^2) ≤
+          iteratedFDeriv ℝ 2 (hamiltonian n β 1) A (fun _ => h) ∧
+        iteratedFDeriv ℝ 2 (hamiltonian n β 1) A (fun _ => h) ≤
+          (512*β)*(∑ l : CoTreeLink n,‖h l‖^2)) ∧
+    (∀ β : ℝ,couplingThreshold≤β → ∀ (n : ℕ) (A : LogField n),‖A‖≤actionRadius →
+      ∀ i : CoTreeLink n × Fin 3,
+        ∑ j : CoTreeLink n × Fin 3,
+          Real.exp (inverseWeightRate*dist (tangentPosition n i) (tangentPosition n j))*
+            |inverseHessian n β A (EuclideanSpace.basisFun _ ℝ j) i| ≤ inverseRowConstant/β) ∧
+    (∀ (n : ℕ) (β r : ℝ),0<r → r≤Real.pi → IsProbabilityMeasure (smallFieldLaw n β r)) ∧
+    (0<centeringRadius ∧ 0<backgroundRadius) ∧
+    (∀ β : ℝ,centeringThreshold≤β → ∀ (n : ℕ) (B : Background n),‖B‖≤backgroundRadius →
+      ∃ A : LogField n,‖A‖<centeringRadius ∧
+        fderiv ℝ (hamiltonian n β (backgroundConfig n B)) A=0 ∧
+        ‖A‖≤(6144*inverseRowConstant*Real.exp 4)*‖B‖ ∧
+        IsMinOn (hamiltonian n β (backgroundConfig n B)) (Metric.closedBall 0 centeringRadius) A) := by
+  refine ⟨⟨actionRadius_pos,couplingThreshold_pos,inverseWeightRate_pos,inverseRowConstant_pos⟩,
+    ?_,?_,?_,⟨centeringRadius_pos,backgroundRadius_pos⟩,?_⟩
+  · intro β hβ n A hA h
+    exact ⟨hamiltonian_hessian_coercive n hβ hA h,hamiltonian_hessian_upper n hβ hA h⟩
+  · intro β hβ n A hA i
+    exact inverseHessian_weighted_row n hβ hA i
+  · intro n β r hr hrπ
+    exact smallFieldLaw_probability n β hr hrπ
+  · intro β hβ n B hB
+    obtain ⟨A,hA,hcrit,hsize,hmin,_,_⟩ := exists_analytic_minimum n hβ B hB
+    exact ⟨A,hA,hcrit,hsize,hmin⟩
+
+#print axioms currentYangMillsSmallField_packet
+end SmallFieldFiber
 
 
 end YangMills

@@ -813,8 +813,9 @@ configurations under the identity-fiber law.
 
 The remaining comparison concerns beta-normalized Wilson energies under
 `conditionalLaw`, averaged under the generated coarse law. It must retain
-the background-linear term, identify logarithmic coordinates and their Haar
-Jacobian, and bound spatially weighted local large-field contributions. A
+the background-linear term and bound spatially weighted local large-field
+contributions. The logarithmic coordinates and normalized Haar Jacobian are
+now exact in `SU2WilsonCoordinates` and `SU2WilsonSmallField`. A
 nontrivial background can change the quadratic operator as well as its mean.
 The exact rooted Haar reduction does not identify a Euclidean Gaussian law.
 The proved energy-covariance error has no spatial decay; summing its envelope
@@ -826,9 +827,9 @@ from these quadratic and normalized nonlinear results.
 
 For v14 Appendix F.3, the new estimates supply actual physical moments and
 local large-field costs. They do not yet supply analytic cumulants with radius
-loss, background-uniform Hessian control, or Appendix O.6's fluctuation
-normalization factor 1.65. The Gaussian covariance row bound 3/2 is a different
-quantity. Appendix E.1's positive-time heat-kernel block also remains distinct
+loss, control beyond the small retained-link chart below, or Appendix O.6's
+fluctuation normalization factor 1.65. The Gaussian covariance row bound 3/2
+is a different quantity. Appendix E.1's positive-time heat-kernel block also remains distinct
 from the deterministic ordered-product map proved here.
 
 The [Maxwell block diagnostic](../../../../../tools/yang-mills/maxwell_block_gap_diagnostic.py)
@@ -848,3 +849,73 @@ Proposition 6, provides a related local-coercivity strategy for real Abelian
 fields with an averaged block map, principally in dimension three and with
 odd block side. Those hypotheses differ from the anchored scale-two map
 proved here; its constants have not been imported.
+
+
+### Nonlinear logarithmic fluctuations and relative centering
+
+`SU2WilsonCoordinates` gives the exact SU(2) exponential chart on the
+radius-pi ball in R^3, with normalized Haar density
+`J(a)=sinc(||a||)^2/(2*pi^2)`. `SU2WilsonSmallField.sectionConfig` preserves the
+original ordered coarse-link products. `law_eq_hamiltonian` identifies the
+full logarithmic law with density `exp(-H)/coarseDensity`, where
+`H=beta*action-sum_l log J(A_l)` relative to product Euclidean volume.
+
+For the identity retained field, fix
+`r*=1/(33554432 exp(4))` and `beta*=1048576 exp(2)` before the volume.
+At `beta>=beta*` and `||A||_infty<=r*`, the actual Hessian satisfies
+
+```
+(beta/16384) sum_l ||h_l||^2 <= D^2 H(A)[h,h]
+                           <=512 beta sum_l ||h_l||^2.
+```
+
+`hamiltonian_hessian_local` gives range one in the fine circle sup metric.
+The Haar curvature is diagonal; plaquette incidence keeps the perturbation
+bound independent of volume. The exact zero action Hessian is the Maxwell
+curl form, retaining the Wilson leading coefficient beta/2.
+`hessian_mul_inverse` and `inverse_mul_hessian` prove a two-sided inverse.
+Its Hilbert operator norm is at most `16384/beta`; with
+`eta*=1/33554432` and `C*=49152 exp(1) exponentialVolumeBound 4 eta*`,
+`inverseHessian_weighted_row` gives
+
+```
+sum_j exp(eta* dist(i,j)) |(H^-1)_ij| <= C*/beta.
+```
+
+The indices include all three color coordinates. This is a pointwise
+inverse-Hessian estimate. A functional inequality relating it to nonlinear
+covariance remains to be proved.
+
+`smallFieldLaw` is exact conditioning on the sup ball of radius r.
+For `0<r<=pi`, it is a probability measure with density
+`exp(-H)/smallNormalizer` on that ball. The original chart probability is
+exactly `smallNormalizer/coarseDensity`; there is no asserted uniform lower
+bound on this probability as the volume grows.
+
+For retained fields `c_l=exp(B_l)`, the same Hessian bounds hold whenever
+`||A||_infty+||B||_infty<=r*`. Define
+
+```
+rc = min(r*/4, 1/(196608 C* exp(4))),
+beta_c = max(beta*, 3072 C* exp(2)),
+bc = min(rc, rc/(12288 C* exp(4))).
+```
+
+`exists_analytic_minimum` proves, for every volume, `beta>=beta_c` and
+`||B||_infty<=bc`, an actual unique minimum A* on the closed rc chart, with
+`||A*||_infty<rc`, `D H(A*)=0` and
+`||A*||_infty<=6144 C* exp(4) ||B||_infty`.
+`hamiltonian_background_taylor_lower` gives quadratic growth with coefficient
+`beta/32768`. The center has a local real analytic stationary continuation
+in B. Its analytic neighborhood is not yet quantitatively uniform.
+The hypothesis is on link logarithms in the fixed gauge, not merely
+plaquette curvature.
+
+These theorems establish nonlinear coordinates, stiffness and an interior
+center for a concrete version of v14 Appendix F.3 B2. The next task is a
+functional inequality and a spatial covariance bound for the normalized
+nonlinear chart law, followed by local chart-complement costs and retained
+background averaging. Analytic cumulants with common radius loss, generated
+interaction stability and the positive-time heat-kernel implementation
+remain separate. `currentYangMillsSmallField_packet` and
+`yangMillsWilsonSmallFieldNode` record this scope in `ProofState`.
