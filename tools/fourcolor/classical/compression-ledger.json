@@ -7354,9 +7354,9 @@
     },
     "cost_scope": "Observed frontend times include kernel checks. No full fresh replay benchmark or checking-time saving is claimed.",
     "remaining": [
-      "Other terminal attachment phases have positive program evidence but are not covered by this Lean theorem.",
-      "Uniform family class preservation and independent unbounded occurrence supply remain open.",
-      "Native terminal geometry, subsequent reductions and integrated unbounded coverage remain open.",
+      "Other terminal attachment phases have positive program evidence but remain outside the universal stopping-map theorem.",
+      "The exact source now supplies all-height, all-phase corridor class preservation and independent occurrence. Native coverage is proved for the phase-aligned even-height branch only.",
+      "Short-face and stopping guards for the wider family, and general residual coverage, remain open.",
       "The 228-to-192 consumer remains a supplied-history result, not universal repair."
     ],
     "compression_credit": {
@@ -7366,5 +7366,56 @@
     },
     "receipt": "stopped-row-c32-universal-measurements.json",
     "new_stored_intermediate_or_final_colouring_tables": 0
+  },
+  "stopped_six_port_corridor": {
+    "classification": "KERNEL_CHECKED_GEOMETRY_AND_PHASE_ALIGNED_UNBOUNDED_BRANCH",
+    "source_bridge": "The original twelve deleted vertices are an exact open width-six ring, retaining complete darts, cyclic orders and twelve ordered ports.",
+    "parameters": {
+      "width": 6,
+      "additional_height": "n >= 0",
+      "attachment_phase": "p in Z/6Z",
+      "vertex_count": "32 + 12n"
+    },
+    "all_height_all_phase_theorems": {
+      "class": "StoppedSixPortCorridor.map_class: connected, bridgeless, spherical and cubic.",
+      "independent_occurrence": "StoppedSixPortCorridor.occurrence and occurrence_rotation; literal cap geometry supplies complete stars and ordered attachment.",
+      "deletion": "StoppedSixPortCorridor.local_reduction: C(p,n+2) -> C(p+1,n), retaining original stars and intact surviving pairings.",
+      "vertices_removed_per_step": 24,
+      "reconstruction": "Every proper smaller-map colouring lifts, retaining cap observations.",
+      "successive_consumers": "two_deletions and two_reconstructions share their actual intermediate map and colouring."
+    },
+    "complete_branch": {
+      "condition": "n = 2r and p + r = 0 modulo six",
+      "theorem": "Mettapedia.GraphTheory.FourColor.StoppedSixPortCorridor.recognized_aligned_branch",
+      "unbounded_consumer": "Mettapedia.GraphTheory.FourColor.StoppedSixPortCorridor.unbounded_branch",
+      "native_base": "A canonical proper colouring of the literal twenty-vertex replacement supplies the thirty-two-vertex terminal source through the universal stopped-row repair.",
+      "termination": "Each two-row shortening loses 24 vertices; an r-step shared-witness reconstruction reaches the phase-zero terminal base."
+    },
+    "new_geometry_chart_bytes": 150,
+    "new_colouring_table_bytes": 0,
+    "audit": {
+      "roots": 18,
+      "dependency_declarations": 12421,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_absent": true,
+      "supplied_colouring_consumers_absent": true,
+      "finite_tube_stabilization_absent": true
+    },
+    "remaining": [
+      "Terminal reconstruction at the other phases and odd additional heights.",
+      "Formal short-face and stopping-guard supply for the wider family.",
+      "A class-preserving universal reducing-stop law on the preserved larger residual and chorded controls.",
+      "General geometric coverage independent of the classical catalogue."
+    ],
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    },
+    "receipt": "stopped-six-port-measurements.json"
   }
 }

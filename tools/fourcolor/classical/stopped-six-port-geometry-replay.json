@@ -1,0 +1,610 @@
+{
+  "scope": "Independent finite geometry replay; unbounded supply and colouring are Lean theorems.",
+  "new_geometry_chart_bytes": 150,
+  "source_faces": 18,
+  "source_vertices": 32,
+  "sewings_checked": 66,
+  "sewings": [
+    {
+      "literal_rings": 0,
+      "attachment_phase": 0,
+      "vertices": 20,
+      "face_lengths": {
+        "4": 3,
+        "5": 6,
+        "6": 3
+      }
+    },
+    {
+      "literal_rings": 0,
+      "attachment_phase": 1,
+      "vertices": 20,
+      "face_lengths": {
+        "5": 12
+      }
+    },
+    {
+      "literal_rings": 0,
+      "attachment_phase": 2,
+      "vertices": 20,
+      "face_lengths": {
+        "4": 3,
+        "5": 6,
+        "6": 3
+      }
+    },
+    {
+      "literal_rings": 0,
+      "attachment_phase": 3,
+      "vertices": 20,
+      "face_lengths": {
+        "5": 12
+      }
+    },
+    {
+      "literal_rings": 0,
+      "attachment_phase": 4,
+      "vertices": 20,
+      "face_lengths": {
+        "4": 3,
+        "5": 6,
+        "6": 3
+      }
+    },
+    {
+      "literal_rings": 0,
+      "attachment_phase": 5,
+      "vertices": 20,
+      "face_lengths": {
+        "5": 12
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 0,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 1,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 2,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 3,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 4,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 1,
+      "attachment_phase": 5,
+      "vertices": 32,
+      "face_lengths": {
+        "5": 12,
+        "6": 6
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 0,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 1,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 2,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 3,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 4,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 2,
+      "attachment_phase": 5,
+      "vertices": 44,
+      "face_lengths": {
+        "5": 12,
+        "6": 12
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 0,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 1,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 2,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 3,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 4,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 3,
+      "attachment_phase": 5,
+      "vertices": 56,
+      "face_lengths": {
+        "5": 12,
+        "6": 18
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 0,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 1,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 2,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 3,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 4,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 4,
+      "attachment_phase": 5,
+      "vertices": 68,
+      "face_lengths": {
+        "5": 12,
+        "6": 24
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 0,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 1,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 2,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 3,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 4,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 5,
+      "attachment_phase": 5,
+      "vertices": 80,
+      "face_lengths": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 0,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 1,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 2,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 3,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 4,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 6,
+      "attachment_phase": 5,
+      "vertices": 92,
+      "face_lengths": {
+        "5": 12,
+        "6": 36
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 0,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 1,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 2,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 3,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 4,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 7,
+      "attachment_phase": 5,
+      "vertices": 104,
+      "face_lengths": {
+        "5": 12,
+        "6": 42
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 0,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 1,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 2,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 3,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 4,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 8,
+      "attachment_phase": 5,
+      "vertices": 116,
+      "face_lengths": {
+        "5": 12,
+        "6": 48
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 0,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 1,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 2,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 3,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 4,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 9,
+      "attachment_phase": 5,
+      "vertices": 128,
+      "face_lengths": {
+        "5": 12,
+        "6": 54
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 0,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 1,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 2,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 3,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 4,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    },
+    {
+      "literal_rings": 10,
+      "attachment_phase": 5,
+      "vertices": 140,
+      "face_lengths": {
+        "5": 12,
+        "6": 60
+      }
+    }
+  ],
+  "zero_ring_scope": "The six zero-ring sewings are program checks; no Lean class theorem for them is claimed here.",
+  "sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "StoppedRowC32RingOccurrence.lean": "e050d8fe9c088cdb09f8f1d43e477952d4fd8e21534c96efda67ae933f321341",
+    "StoppedRowC32Geometry.lean": "0c18aaa0b71f036faeadf669922dc9b16188b866319d0b36a9ef1e305818081e",
+    "check_stopped_six_port_geometry.py": "73a326670253a85cdb7457a5a184ae14555295fe25a7b249a60f4b53e51c76c7"
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "classification": "KERNEL_CHECKED_GEOMETRY_AND_PHASE_ALIGNED_UNBOUNDED_BRANCH",
+  "source_bridge": "The original twelve deleted vertices are an exact open width-six ring, retaining complete darts, cyclic orders and twelve ordered ports.",
+  "parameters": {
+    "width": 6,
+    "additional_height": "n >= 0",
+    "attachment_phase": "p in Z/6Z",
+    "vertex_count": "32 + 12n"
+  },
+  "all_height_all_phase_theorems": {
+    "class": "StoppedSixPortCorridor.map_class: connected, bridgeless, spherical and cubic.",
+    "independent_occurrence": "StoppedSixPortCorridor.occurrence and occurrence_rotation; literal cap geometry supplies complete stars and ordered attachment.",
+    "deletion": "StoppedSixPortCorridor.local_reduction: C(p,n+2) -> C(p+1,n), retaining original stars and intact surviving pairings.",
+    "vertices_removed_per_step": 24,
+    "reconstruction": "Every proper smaller-map colouring lifts, retaining cap observations.",
+    "successive_consumers": "two_deletions and two_reconstructions share their actual intermediate map and colouring."
+  },
+  "complete_branch": {
+    "condition": "n = 2r and p + r = 0 modulo six",
+    "theorem": "Mettapedia.GraphTheory.FourColor.StoppedSixPortCorridor.recognized_aligned_branch",
+    "unbounded_consumer": "Mettapedia.GraphTheory.FourColor.StoppedSixPortCorridor.unbounded_branch",
+    "native_base": "A canonical proper colouring of the literal twenty-vertex replacement supplies the thirty-two-vertex terminal source through the universal stopped-row repair.",
+    "termination": "Each two-row shortening loses 24 vertices; an r-step shared-witness reconstruction reaches the phase-zero terminal base."
+  },
+  "source_faces": "All actual source faces have length five or six; a formal all-height family face classification is not claimed.",
+  "audit": {
+    "roots": 18,
+    "dependency_declarations": 12421,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "supplied_colouring_consumers_absent": true,
+    "finite_tube_stabilization_absent": true
+  },
+  "new_geometry_chart_bytes": 150,
+  "new_colouring_table_bytes": 0,
+  "observed_frontend_seconds_with_dependencies_available": {
+    "StoppedRowC32RingOccurrence": 4.3,
+    "StoppedRowC32Geometry": 9.9,
+    "OpenTangleLeftReindexGeometry": 3.3,
+    "StoppedSixPortCorridor": 4.0,
+    "StoppedSixPortOccurrence": 4.3,
+    "StoppedSixPortCoverage": 3.2,
+    "StoppedSixPortAudit": 6.5
+  },
+  "cost_scope": "Observed module frontend times include kernel checks. No full fresh replay benchmark or checking-time saving is claimed.",
+  "new_module_lean_source_bytes": 39708,
+  "source_sha256": {
+    "StoppedRowC32RingOccurrence.lean": "e050d8fe9c088cdb09f8f1d43e477952d4fd8e21534c96efda67ae933f321341",
+    "StoppedRowC32Geometry.lean": "0c18aaa0b71f036faeadf669922dc9b16188b866319d0b36a9ef1e305818081e",
+    "OpenTangleLeftReindexGeometry.lean": "6cc678e7a1254e5ef08558d7eb7f63132d282fc4cf45e48c3fb1db0187a67b54",
+    "StoppedSixPortCorridor.lean": "da10dd99cae562f47b8efb1814ab39620d68a448a807018f4bb409c800ae6f39",
+    "StoppedSixPortOccurrence.lean": "4d92e39113dacb0d253fa4732fc7ac2341cad7f55f1d303da5cfb5eb26eceecc",
+    "StoppedSixPortCoverage.lean": "e8adf2ab5ec78521c28bf84e09b184edb11cac659b55573a5e43e2ce2c6b7b14",
+    "StoppedSixPortAudit.lean": "046f0b82cdea7c395c4dc0f6d7557468aaae09937912c1daf83325b03ffda4e7"
+  },
+  "olean_bytes": {
+    "StoppedRowC32RingOccurrence": 250168,
+    "StoppedRowC32Geometry": 282464,
+    "OpenTangleLeftReindexGeometry": 170680,
+    "StoppedSixPortCorridor": 1083608,
+    "StoppedSixPortOccurrence": 397000,
+    "StoppedSixPortCoverage": 156560,
+    "StoppedSixPortAudit": 3528
+  },
+  "independent_replay": "stopped-six-port-geometry-replay.json",
+  "validation": {
+    "focused_audit_build_exit": 0,
+    "independent_geometry_replay_exit": 0,
+    "lane_gate": "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint passed",
+    "classical_regression": "kernelComplete passed",
+    "lane_build_exit": 0,
+    "classical_build_exit": 0
+  },
+  "remaining": [
+    "Terminal reconstruction at the other phases and odd additional heights.",
+    "Formal short-face and stopping-guard supply for the wider family.",
+    "A class-preserving universal reducing-stop law on the preserved larger residual and chorded controls.",
+    "General geometric coverage independent of the classical catalogue."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}

@@ -1,5 +1,26 @@
 # Classical Four Colour sources and compression baseline
 
+The [six-port corridor receipt](stopped-six-port-measurements.json) connects
+the actual stopping map to an unbounded constructor branch. The twelve
+source vertices form an exact open ring, with all darts, rotations and ordered
+ports retained. Its literal caps supply connected, bridgeless, spherical
+cubic geometry and a rotation-preserving corridor occurrence at every height
+and attachment phase. Two-row deletion removes 24 original vertices and
+lifts every smaller colouring; successive lifts share one actual intermediate
+colouring. For height `n = 2r` and phase `p + r = 0` modulo six, repeated
+shortening reaches the natively coloured phase-zero base. Other terminal
+phases and general residual-map coverage remain open. The 18-root audit
+excludes complete Four Colour endpoints and supplied-colouring repair
+consumers. The new geometry charts contain 150 bytes; no new colouring table
+is added. No catalogue or checking-time saving is claimed.
+
+The original cyclic adjacency and finite cap sewings can be replayed with:
+
+```sh
+python3 tools/fourcolor/classical/check_stopped_six_port_geometry.py \
+  --output stopped-six-port-geometry-replay.json
+```
+
 The [universal stopping-map receipt](stopped-row-c32-universal-measurements.json)
 now quantifies over every proper colouring of the actual twenty-vertex
 replacement. A proved ten-input classification and colour-name transport
@@ -10,9 +31,10 @@ The eleven-root audit excludes complete Four Colour endpoints, the earlier
 supplied-colouring repair consumers and finite tube stabilization. The
 classification uses 300 data bytes and the move selector 178 bytes; intermediate
 and final colourings are computed. The selector replay took 53 seconds with
-imports available, and the universal consumer 3.6 seconds. Unbounded family
-geometry, occurrence supply and the remaining attachment phases are still
-open. No catalogue or kernel-saving credit is claimed.
+imports available, and the universal consumer 3.6 seconds. Its actual source
+now supplies the corridor geometry and occurrence above. The remaining
+terminal attachment phases and larger residual supply are still open. No
+catalogue or kernel-saving credit is claimed.
 
 The component interpretation and reconstruction can be independently replayed:
 
