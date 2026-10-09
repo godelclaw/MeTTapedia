@@ -69289,3 +69289,154 @@ No new numerical evolution, Lean declaration or axiom is introduced.
 Ordinary pressure, complete pressure-parent history, full family
 payment, general data, changing scales and whole-space transfer remain
 open. No unforced singularity or internal forced-core impossibility follows.
+
+## Original resources pay material pressure and the joint boundary
+
+`parent_material_pressure.py` prices two complete pressure-parent bills
+from the original fluid, then reconstructs the remaining signed history.
+Keep the actual smooth unforced `u,U`, fixed transverse mean-zero `Pi`,
+`v=Pi(u-U)`, `r=(I-Pi)(u-U)`, `K=U+v` and all original resources above.
+The complete physical split is
+
+```text
+hT=-K.grad r, hD=-r.grad K,
+pC=T(K tensor r+r tensor K), hP=-grad pC,
+hB=N(v)+B(U,v)+B(v,U),
+raw=hT+hD+hP+hB=N(u)-N(U)-N(r), W=(I-Pi)raw.
+```
+
+Raw material tangents need not be solenoidal. Their complete cross-pressure
+reconstructs the solenoidal source; neither `r` nor `K` is an independent
+NS evolution. Born motion and its pressure are retained.
+
+### Original parent amplitude pays the material pressure
+
+For `b=|r|^2/2+p`, `B_r=||b||2^2`, `J_r=E_r+3B_r`, define the full
+commutator `C_K=K.grad p-T[K.grad(r tensor r)]`. Complete head transport
+cancels spatially, leaving
+
+```text
+DP[r][hT]=-K.grad p+C_K, DB_r[hT]=2<b,C_K>,
+||C_K||2<=4a sqrt(Z), a=||v||W0+Ubar>=||K||infinity.
+```
+
+Every derivative of the parent in `DB_r[hD]` can be moved onto the full
+head/adjoint receiver using `div r=0`. Both pressure-adjoint legs remain.
+Their L2 contractions and two Young squares give
+
+```text
+abs(3DB_r[hT])+abs(3DB_r[hD])
+ <=delta D_J+201a^2J_r/(delta nu),
+D_J=D_r+6nu||grad b||2^2,
+integral_0^T a^2<=I2H=12piM sqrt(HQ/nu)+2H Ubar^2.
+```
+
+The constant is `201=147+54`. At `delta=1/8`, the entire material growth
+price is `c_m=1608a^2/nu`, with original integral at most `1608I2H/nu`.
+No future supremum of parent derivatives or amplitude smallness is used.
+This prices transport and deformation, retaining cross-pressure and birth.
+
+### The joint head boundary uses the whole physical stress
+
+The extra receiver is `chiH=chi-|r|^2r=6br+12(T* b)r`. Combine its
+self and parent channel returns before estimating:
+
+```text
+QH=<chiH,Pi[N(u)-N(U)]>=sum_j<partial_j qH_j,Sdelta_j>,
+qH_j=P_j A_j chiH,
+Sdelta_j=P_j A_j[(u tensor u-U tensor U)e_j].
+```
+
+These full conditional profiles retain means, shared phases and generated
+parents. Write `G=||grad r||2`, `Gsum=||grad u||2+||grad U||2`. Actual
+kinetic energy gives `integral G^2, integral Gsum^2<=Q/nu`. Circle variation
+and both full adjoint derivatives yield
+
+```text
+abs QH<=6tau nu||grad b||2^2+6ell_tau(Gsum)
+        +gamma_sum(J_r+kappa),
+ell_tau(x)=27M^6/(2tau nu)+72pi^2M^4x^2/(tau nu),
+gamma_sum=18G+24sqrt(3)piG Gsum/M,
+integral gamma_sum<=GammaH=18sqrt(HQ/nu)+24sqrt(3)piQ/(Mnu).
+```
+
+The original cubic self-return `Qpsi` still has its proved price
+`epsilon D_r+ell_epsilon(G)`. The projected parent head response is already
+inside `QH`; it is neither omitted nor charged as an independent fluid.
+
+### One carried original bank and the remaining physical contract
+
+Take `epsilon=tau=1/4`, `delta=1/8`, and retain the original complete
+cubic-parent price `c,BH`. Starting at time zero, set
+
+```text
+ellJ=378M^6/nu+288pi^2M^4[G^2+6Gsum^2]/nu,
+LambdaJ=378HM^6/nu+2016pi^2M^4Q/nu^2,
+betaJ=exp(-integral_0^t(c+gamma_sum+c_m)),
+Bcap=BH+GammaH+1608I2H/nu,
+exp(-Bcap)<=betaJ<=1,
+RJ=LambdaJ-integral_0^t betaJ ellJ>=0.
+```
+
+The complete actual balance and the proved payments give
+
+```text
+[betaJ(J_r+kappa)+RJ] prime
+ +betaJ[D_r/8+(15/4)nu||grad b||2^2]
+ <=betaJ[I_r+3DB_r[hP]+3DB_r[hB]+H_r].
+```
+
+`I_r` is full intrinsic joint work and `H_r` is complete thermal release.
+**Cross-pressure, born motion, intrinsic pressure and heat remain one
+unpaid signed history.** One finite full-original `R_H` and `theta<1`
+paying that entire RHS against `theta` times the remaining diffusion on
+all same-datum prefixes would yield
+
+```text
+J_r(T)+kappa<=exp(Bcap)[J_r(0)+kappa+LambdaJ+max(R_H,0)].
+```
+
+This supplies the same periodic L4/enstrophy/order-one continuation premise.
+The physical implication is analytic and conditional; its signed-history
+payment is open. All finite independent amplitudes are allowed, and `U=0`
+permits arbitrary smooth mean-zero periodic data. Energy handles `M=0`.
+Compatible seams carry the actual full state, phases, original horizon,
+discount and spent bank; they receive no fresh credit. The simpler ordinary
+self-pressure and previous pressure-aware contracts remain valid alternatives.
+
+### Actual birth, first material depletion and exact replay
+
+For the original independent family, the complete generated-parent work is
+
+```text
+DB_r[hB]=A^4B^4C^4 t^7/384-nu A^4B^4C^4 t^8/32+O(t^9).
+```
+
+Transport, deformation and cross-pressure have zero degree-eight work and
+strictly negative degree-nine coefficients for every nonzero independent
+triple. Their exact rational coefficients are retained in the receipt.
+Thus generated parents first increase the head stock while those material
+returns initially deplete it. These are local signs on actual unforced
+histories, not invariant favorable geometry or a paid birth history.
+Separate admissible original-phase fixtures have equal energy and opposite
+nonzero material pressure work; no phase is freely changed at a later seam.
+
+PMP1--PMP4 replay every nonzero material/cross-pressure/born cost, the full
+joint channel, exact commutator, both adjoint integration-by-parts legs,
+complete physical stock balance, original prices and original parameter laws.
+Seven fixtures use an independent full NS derivative recurrence. All spatial
+outputs are retained; only the displayed time order is finite. The previous
+pressure receipt and all mathematical sources are pinned. Added forcing
+retains its full projected velocity and pressure work.
+
+```bash
+python3 lean/navier-stokes/labs/parent_material_pressure.py
+```
+
+The actual full-fluid stochastic head identification is unchanged: transport
+stays in its pathwise source even when spatial work cancels. Original kinetic
+history, multiplier bounds, the nonnegative bank and continuation transfer
+are analytic, not new Lean PDE theorems. No new numerical evolution, Lean
+declaration or axiom is introduced. Full family payment, general continuation,
+changing scales, whole-space transfer and internal forced-core exclusion
+remain open.

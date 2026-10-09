@@ -58,6 +58,20 @@ original history payment possible. Exact full operators, original prices
 and independent NS recurrences support the analytic statements;
 no new Lean PDE theorem is claimed.
 
+The [material-pressure estimate](labs/README.md#original-resources-pay-material-pressure-and-the-joint-boundary)
+pays complete parent transport and deformation, including the nonlocal
+pressure commutator, from original resources and retained diffusion.
+The boundary payment uses the whole joint stress `u tensor u-U tensor U`,
+preserving shared phases and both evolving parents. One refined original
+discount and nonnegative bank cover every same-datum smooth prefix, at all
+finite independent amplitudes and with zero reference for general mean-zero
+periodic data. Cross-pressure, generated-parent work, intrinsic pressure
+and heat remain together in the explicit unpaid history. Actual original
+NS recurrences show positive head-stock birth from generated parents and
+initial depletion in the material legs. Neither sign is assumed permanent.
+The physical payment and continuation transfer are analytic with exact
+checks; no new Lean PDE theorem or full-family closure is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative

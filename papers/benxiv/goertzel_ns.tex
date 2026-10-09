@@ -192,6 +192,12 @@ has positive first intrinsic work throughout the head-stock weight
 range supplied by the known coercivity bound; its initial pressure
 also generates fully mixed modes. The complete history must allow
 these changes of geometry.
+Section~\ref{sec:current-parent-material-pressure} pays the complete
+parent-transport pressure commutator and raw parent deformation from
+original resources. Its boundary summary retains the whole joint stress
+$u\otimes u-U\otimes U$, including shared phases and generated parents.
+Cross-pressure, parent birth, intrinsic pressure and thermal renewal remain
+in one explicit signed history contract; the new payment does not close it.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -9027,6 +9033,196 @@ bank, local transfer and conditional continuation are analytic, not
 new Lean PDE theorems. Ordinary and parent-pressure histories,
 changing scales and whole-space boundary costs remain open.
 
+\subsection{Original resources pay material pressure and the joint boundary}
+\label{sec:current-parent-material-pressure}
+
+The additional head-parent work can be decomposed without discarding
+pressure or hidden motion. Keep the actual fields, fixed projection and
+original resources of the preceding sections. Define
+\begin{equation}\label{eq:current-parent-material-split}
+ \begin{split}
+ h_T&=-K\cdot\nabla r,\qquad h_D=-r\cdot\nabla K,\\
+ p_C&=\mathcal T(K\otimes r+r\otimes K),\qquad h_P=-\nabla p_C,\\
+ h_B&=N(v)+B(U,v)+B(v,U),\\
+ \widetilde W&=h_T+h_D+h_P+h_B=N(u)-N(U)-N(r),\\
+ W&=(I-\Pi)\widetilde W.
+ \end{split}
+\end{equation}
+The raw material tangents $h_T,h_D$ need not be solenoidal. The complete
+$\widetilde W$ is; its cross-pressure reconstructs the physical equation.
+Neither $K$ nor $r$ is treated as an independent unforced fluid.
+
+\paragraph{The material pressure bill.}
+Put $a=\|v\|_{W_0}+\overline U\ge\|K\|_\infty$,
+$h=\|\nabla b\|_2$, and retain $Z=\int|r|^2|\nabla r|^2$.
+The actual pressure commutator is
+\[
+ C_K=K\cdot\nabla p-\mathcal T[K\cdot\nabla(r\otimes r)],
+ \qquad DP[r][h_T]=-K\cdot\nabla p+C_K.
+\]
+Since $\nabla\cdot K=0$, complete head transport cancels spatially:
+$DB_r[h_T]=2\langle b,C_K\rangle$.
+The $L^2$ pressure contraction and
+$\|\nabla(r\otimes r)\|_2\le2\sqrt Z$ give
+$\|C_K\|_2\le4a\sqrt Z$. Thus
+$|3DB_r[h_T]|\le8\sqrt3\,a\sqrt{J_r}\sqrt Z$.
+
+For $m=\mathcal T^*b$, integrate the parent derivative in
+$DB_r[h_D]$ by parts, using $\nabla\cdot r=0$:
+\[
+ \begin{split}
+ DB_r[h_D]={}&2\sum_{i,j}\left\langle K_i,
+ r_j[(\partial_jb)r_i+b\partial_jr_i]\right\rangle\\
+ &+4\sum_{i,j,k}\left\langle K_i,
+ r_j[(\partial_jm_{ik})r_k+m_{ik}\partial_jr_k]\right\rangle.
+ \end{split}
+\]
+Both nonlocal adjoint legs remain. Their full contractions
+$\|m\|_2\le\sqrt{B_r}$ and $\|\nabla m\|_2\le h$ imply
+\[
+ |DB_r[h_D]|\le6a(\sqrt{F_r}h+\sqrt{B_r}\sqrt Z).
+\]
+Using $F_r\le4J_r$ and $3B_r\le J_r$, two Young squares give,
+for every $\delta>0$,
+\begin{equation}\label{eq:current-parent-material-price}
+ |3DB_r[h_T]|+|3DB_r[h_D]|
+ \le\delta D_J+\frac{201a^2}{\delta\nu}J_r.
+\end{equation}
+The two growth constants are $147+54=201$.
+This avoids a future supremum of $\nabla K$; it does not pay $h_P$ or $h_B$.
+The known original amplitude history is
+\[
+ \int_0^T a^2\le I_{2,H}
+ =12\pi M\sqrt{HQ/\nu}+2H\overline U^2,
+ \qquad T\le H.
+\]
+Hence $\delta=1/8$ has finite original growth price
+$c_m=1608a^2/\nu$, $\int c_m\le1608I_{2,H}/\nu$.
+
+\paragraph{Retain the whole joint boundary.}
+The extra head receiver is
+$\chi_H=\chi-|r|^2r=6br+12(\mathcal T^*b)r$.
+Its full projection return should combine self and parent sources:
+\[
+ \begin{split}
+ Q_H&=\langle\chi_H,\Pi[N(u)-N(U)]\rangle
+      =\sum_j\langle\partial_jq_j^H,S_j^\Delta\rangle,\\
+ q_j^H&=P_jA_j\chi_H,\qquad
+ S_j^\Delta=P_jA_j[(u\otimes u-U\otimes U)e_j].
+ \end{split}
+\]
+The complete conditional means, cross-correlations and phases are retained.
+Writing $G=\|\nabla r\|_2$ and
+$G_\Sigma=\|\nabla u\|_2+\|\nabla U\|_2$, original kinetic energy gives
+$\int G^2,\int G_\Sigma^2\le Q/\nu$.
+The normalized circle variation estimate yields
+\[
+ \begin{split}
+ \|S_j^\Delta\|_\infty
+ &\le M^2+4\pi M(\|\partial_ju\|_2+\|\partial_jU\|_2),\\
+ \|\partial_jq_j^H\|_1
+ &\le18M\|\partial_jb\|_2+18\sqrt{B_r}\|\partial_jr\|_2.
+ \end{split}
+\]
+For $\tau>0$, the same full derivative prices give
+\begin{equation}\label{eq:current-parent-joint-boundary-price}
+ \begin{split}
+ |Q_H|&\le6\tau\nu h^2+6\ell_\tau(G_\Sigma)
+                     +\gamma_\Sigma(J_r+\kappa),\\
+ \ell_\tau(x)&=27M^6/(2\tau\nu)+72\pi^2M^4x^2/(\tau\nu),\\
+ \gamma_\Sigma&=18G+24\sqrt3\pi GG_\Sigma/M,\qquad
+ \int_0^T\gamma_\Sigma\le\Gamma_H.
+ \end{split}
+\end{equation}
+Here $\Gamma_H$ is the same finite original cap as before, using Cauchy
+on the two complete gradient histories. Taking separate parent means
+would not reconstruct this boundary response.
+
+\begin{proposition}[One original material and joint-boundary reserve; analytic]
+\label{prop:current-parent-material-pressure}
+Let $M>0$ and keep the original cubic-parent price $c,B_H$.
+For $\varepsilon=\tau=1/4$, $\delta=1/8$, define from time zero
+\begin{equation}\label{eq:current-parent-material-reserve}
+ \begin{split}
+ \ell_J&=378M^6/\nu+288\pi^2M^4(G^2+6G_\Sigma^2)/\nu,\\
+ \Lambda_J&=378HM^6/\nu+2016\pi^2M^4Q/\nu^2,\\
+ \beta_J&=\exp\left(-\int_0^t(c+\gamma_\Sigma+c_m)\right),\\
+ \mathfrak B_H&=B_H+\Gamma_H+1608I_{2,H}/\nu,\\
+ R_J&=\Lambda_J-\int_0^t\beta_J\ell_J.
+ \end{split}
+\end{equation}
+Every same-datum smooth prefix $T\le H$ satisfies
+$e^{-\mathfrak B_H}\le\beta_J\le1$, $R_J\ge0$, and
+\begin{equation}\label{eq:current-parent-material-balance}
+ [\beta_J(J_r+\kappa)+R_J]'
+ +\beta_J\left[D_r/8+(15/4)\nu h^2\right]
+ \le\beta_J[\mathcal I_r+3DB_r[h_P]+3DB_r[h_B]+\mathcal H_r].
+\end{equation}
+All independent finite coupled-family amplitudes are permitted.
+With $U=0$, the same statement applies to arbitrary smooth mean-zero
+periodic data. The $M=0$ case is the zero fluid by energy.
+\end{proposition}
+\begin{proof}
+The exact full balance is
+\[
+ J_r'+D_J=\mathcal I_r+W_c-Q_\psi
+ +3DB_r[h_T]+3DB_r[h_D]+3DB_r[h_P]+3DB_r[h_B]-Q_H+\mathcal H_r,
+\]
+where $Q_\psi=\langle|r|^2r,\Pi N(r)\rangle$.
+The already priced $W_c$ includes its projected parent source; the head
+return $Q_H$ retains the entire complementary projected source.
+The cubic parent spends $D_r/2$, $Q_\psi$ spends $D_r/4$,
+material pressure spends $D_J/8$, and $Q_H$ spends $3\nu h^2/2$.
+Their growth prices are absorbed by the carried $\beta_J$.
+The remaining additive price is $\ell_J$, with original integral at most
+$\Lambda_J$. This proves the nonnegative spent bank and the displayed
+remaining diffusion, retaining every other physical bill.
+\end{proof}
+
+One finite full-original $R_H$ and $0\le\theta<1$ paying the whole signed
+right-hand side of \eqref{eq:current-parent-material-balance} against
+$\theta$ times its remaining diffusion on all prefixes would give
+\[
+ J_r(T)+\kappa\le e^{\mathfrak B_H}
+ [J_r(0)+\kappa+\Lambda_J+\max\{R_H,0\}].
+\]
+The same periodic $L^4$/enstrophy comparison then supplies the existing
+order-one continuation premise. That original history payment is open.
+The earlier ordinary-$P_r$ and pressure-aware contracts remain alternatives.
+Compatible seams carry the actual full state, original horizon, phases,
+discount and spent bank; they receive no replacement credit.
+
+\paragraph{Original birth and first material return.}
+Complete original NS recurrences retain every spatial output. For the
+original independent family, the new head work has
+\[
+ DB_r[h_B](t)=\frac{A^4B^4C^4}{384}t^7
+              -\frac{\nu A^4B^4C^4}{32}t^8+O(t^9).
+\]
+The material and cross-pressure works have zero degree-eight coefficient.
+Their degree-nine coefficients are each
+$-A^4B^4C^4(d_AA^2+d_BB^2+d_CC^2)$ with explicitly checked positive
+rational $d_A,d_B,d_C$. Thus each initially depletes, while the generated
+parents initially increase the head stock. These statements concern one
+actual unforced history for each fixed nonzero finite triple and positive
+viscosity. They are local signs, not permanent depletion or a paid birth
+history. Exact admissible phase fixtures also have equal original energy
+and opposite material pressure work; the absolute price permits both.
+
+PMP1--PMP4 in \path{parent_material_pressure.py} pin the accepted pressure
+receipt and all mathematical sources. They replay nonzero raw material,
+cross-pressure, born and joint-channel costs; the complete pressure
+commutator; both adjoint integration-by-parts legs; actual full source and
+stock balance; original prices; and independent original NS recurrences.
+Added forcing retains its full projected velocity and pressure work.
+The full-fluid stochastic head identification is unchanged: parent
+transport remains in its pathwise source, even when its spatial work
+cancels. Energy and multiplier estimates, the stochastic interpretation,
+all-prefix reserve and physical continuation transfer are analytic, not
+new Lean PDE theorems. No complete family payment, internally sustained
+forced-core exclusion, singularity, changing-scale or whole-space transfer
+is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -9315,6 +9511,11 @@ Pressure-aware channel return and reached head geometry
    the fixed-weight range supplied by the known coercivity cap
  & Ordinary and additional parent-pressure history remain open;
    initial low-dimensional pressure generates fully mixed modes \\
+Material pressure and whole joint boundary
+ & Analytic original-resource transport/deformation and complete two-fluid
+   channel prices; exact nonzero physical balances and original NS birth
+ & Cross-pressure, generated parents, intrinsic pressure and heat retain
+   one open signed history; no full-family or whole-space continuation \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
