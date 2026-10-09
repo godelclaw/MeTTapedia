@@ -1,5 +1,29 @@
 # Classical Four Colour sources and compression baseline
 
+The [shared repair receipt](stopped-row-command-measurements.json) records
+two kernel-checked consumers of the one-row operation: 32 vertices become
+20, and 228 become 192. Each proof checks the literal deleted ring, every
+retained cyclic slot, all intact original edges and the new one-port
+partners. A specified proper smaller-map colouring supplies the retained
+input. Three actual region stages in the first consumer and two in the
+second use shared intermediate edge fields; full reconstruction preserves
+the final repaired exterior. The eight-root audit excludes complete Four
+Colour endpoints, imported source-colouring proofs and finite tube
+stabilization. These are two supplied histories, not universal repair or
+unbounded geometric supply. The larger finite replay took 293 seconds
+with imports available; validity and literal-deletion checks dominate the
+diagnostic, so further fixture expansion is deferred in favour of shared
+geometry and repair arguments. No catalogue or kernel-saving credit is
+claimed.
+
+The untrusted inputs can be independently replayed and the two Lean modules
+regenerated with:
+
+```sh
+python3 tools/fourcolor/classical/generate_stopped_row_commands.py \
+  --output-directory stopped-row-replay
+```
+
 The [one-port lifting receipt](stopped-row-rewiring-measurements.json)
 records an exact uniform criterion for the proposed one-row deletion. The
 new wire joins incoming position `i` to outgoing position `i+1`, so unchanged

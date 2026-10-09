@@ -1,0 +1,100 @@
+{
+  "classification": "KERNEL_CHECKED_TWO_LITERAL_STOPPED_ROW_REPAIR_CONSUMERS",
+  "formal_scope": {
+    "operation": "Delete the specified simple even ring; retain every surviving cyclic slot and every intact original edge, including retained chords; rewire exposed incidences by the literal one-port shift.",
+    "induction_input": "One specified proper colouring of each actual smaller rotation system, pulled back through checked retained-incidence correspondences.",
+    "repair": "Supplied shared vertex commands interpreted as actual saturated-region switches; stages retain exact common intermediate edge fields.",
+    "reconstruction": "A proper complete original edge colouring, agreeing with the final repaired field at every retained original incidence.",
+    "strict_decrease": "Derived from the literal deleted ring, independently of repair choices.",
+    "universal_input_repair": false,
+    "uniform_spherical_class_preservation": false,
+    "independent_unbounded_occurrence_supply": false
+  },
+  "consumers": [
+    {
+      "namespace": "StoppedRowCommandConsumers.ChordedC32",
+      "original_vertices": 32,
+      "smaller_vertices": 20,
+      "deleted_ring_vertices": 12,
+      "region_stages": 3,
+      "physical_components_selected": 8,
+      "source": "stopped-row-command-inputs.json"
+    },
+    {
+      "namespace": "StoppedRowCommandConsumers.Residual228",
+      "original_vertices": 228,
+      "smaller_vertices": 192,
+      "deleted_ring_vertices": 36,
+      "region_stages": 2,
+      "physical_components_selected": 13,
+      "source": "stopped-row-command-inputs.json"
+    }
+  ],
+  "validation": {
+    "audit_roots": 8,
+    "audit_dependency_declarations": 6223,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "imported_source_colourings_in_audited_closures": false,
+    "finite_tube_stabilization_dependencies": false,
+    "independent_generator_replay_passed": true,
+    "module_costs": {
+      "StoppedRowCommandCheck": {
+        "source_bytes": 11172,
+        "source_sha256": "414ebdbf298db2003a9785debad63bea5a0e2a5034a00127105badcd7d721c35",
+        "olean_bytes": 437416
+      },
+      "StoppedRowChordedRepair": {
+        "source_bytes": 13844,
+        "source_sha256": "9afaba5ed25ccdfe2dc1f1b470bdd044f5d03bc8ae95d674ea839f314507c8bd",
+        "olean_bytes": 1348744,
+        "literal_bytearray_payload_bytes": 1690,
+        "generator_replay_matches": true
+      },
+      "StoppedRowResidualRepair": {
+        "source_bytes": 37432,
+        "source_sha256": "da855e200df7e4f666367e81b410bc7da9237e888398bdf56b36b0e36ba18001",
+        "olean_bytes": 4772408,
+        "literal_bytearray_payload_bytes": 7698,
+        "generator_replay_matches": true
+      },
+      "StoppedRowCommandAudit": {
+        "source_bytes": 3950,
+        "source_sha256": "b61b245a4e5667b5eeba6e7dcbf4720cb62f622e656fc7f2e9bcd3b446ec6640",
+        "olean_bytes": 3656
+      }
+    },
+    "observed_frontend_seconds_with_imports_available": {
+      "StoppedRowCommandCheck": 2.9,
+      "StoppedRowChordedRepair": 23,
+      "StoppedRowResidualRepair": 293,
+      "StoppedRowCommandAudit": 5.0
+    },
+    "diagnostic_typechecking_seconds": {
+      "Residual228_smaller_code_validity": 50.4,
+      "Residual228_literal_deletion": 111
+    },
+    "cost_scope": "Single observed frontend replay and a profiler diagnostic, with imports already available; no whole-proof saving claimed. The finite geometry checks are costly enough that further consumer expansion requires a structural geometry proof or a faster checked representation.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.StoppedRowCommandAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_gate": "lake build kernelComplete",
+    "classical_gate_passed": true
+  },
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "configuration_certificates_removed": 0,
+    "coverage_configurations_retained": 633,
+    "original_configuration_certificate_dependencies_retained": 629,
+    "kernel_seconds_saved": 0
+  },
+  "remaining": [
+    "Prove a structural selector or justified alternative decomposition for every permitted smaller-map colouring.",
+    "Prove repair termination without assuming a greedy deficit decreases or that finite state implies reachability.",
+    "Prove uniform preservation of the spherical induction class.",
+    "Derive occurrence independently on a larger unbounded geometric class, with a later reduction or native terminal base."
+  ]
+}
