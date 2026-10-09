@@ -87,10 +87,12 @@ A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
 their joint intrinsic geometry initially depletes. No fixed thermal/geometric
 blend both retains that leading depletion and pays universal viscous release
-without an allowance. Evolving weights carry an explicit activation bill and
-both parent interactions; compatible switching telescopes without granting
-new credit. The arbitrary-family signed pressure and activation history
-remains the decisive physical estimate.
+without an allowance. Positive Bernoulli head retains that first depletion
+and improves the cellular payment, but nonlocal pressure still permits actual
+viscous release. A stochastic original-vorticity reserve pays its complete
+planar history. Three-dimensional deformation and mutually renewing parents
+remain the decisive physical estimate. Compatible observer changes retain
+their full bill without granting new credit.
 
 The original SG--Cole--Hopf adjoint hypothesis fails in the audited Fourier
 shear model. The faithful repair retains stochastic-Lagrangian deformation,
@@ -6990,6 +6992,264 @@ implication are analytic, not newly Lean-certified; no Lean declaration
 or axiom changes. The next obligation is an original-data payment of
 the complete evolving bill on the original coupled histories.
 
+\subsection{Positive Bernoulli head and the nonlocal thermal cost}
+\label{sec:current-positive-head}
+
+A spatial correction can retain the original first intrinsic depletion
+while removing the cellular negative-head heat channel. Its complete
+evolution also identifies a remaining nonlocal matrix cost. Both the
+successful payment and its limitation concern actual unforced flows.
+
+Retain the normalized periodic objects $s=|w|^2$, $F=\langle s^2\rangle$,
+$p=T(w\otimes w)$ and $b=p+s/2$. Pressure has its canonical zero mean.
+For a relative field, $p$ is its quadratic pressure; the full mixed
+pressure remains in both legs of $L_Uw$. Put $b_+=\max\{b,0\}$ and
+$b_-=\max\{-b,0\}$. The corrected stock is
+\begin{equation}\label{eq:current-positive-head-stock}
+ J_+=\frac F4+3\|b_+\|_2^2=J-K_-,\qquad
+ K_-=3\|b_-\|_2^2\ge0,\qquad
+                    \frac F4\le J_+\le\frac52F.
+\end{equation}
+This changes the observer, not the fluid equation. The squared positive
+part is $C^1$; its weak second derivative is $2\mathbf1_{b>0}$.
+Consequently its heat calculation retains $\|\nabla b_+\|_2^2$ without
+a singular derivative of a hard pressure selector.
+
+Define the complete sources
+\[
+ \rho=|\nabla w|^2,\quad
+ M_\nabla=\sum_j\partial_jw\otimes\partial_jw,\quad
+ d=\rho+2T(M_\nabla),\quad q=Dp(w)[N(w)].
+\]
+The exact Bernoulli variations are
+\[
+ Db[\nu\Delta w]=\nu\Delta b-\nu d,\qquad
+ Db[N]=q-w\cdot\nabla b.
+\]
+Integration of the full transport gives
+\begin{equation}\label{eq:current-positive-head-balance}
+ \begin{split}
+ J_+'+\mathcal D_+&=\mathcal I_++\mathcal H_++\mathcal P_+,\\
+ \mathcal D_+&=\nu(D_s/2+Z+6\|\nabla b_+\|_2^2),\\
+ \mathcal I_+&=Q_p+6\langle b_+,q\rangle,\qquad
+ \mathcal H_+=-6\nu\langle b_+,d\rangle,\\
+ \mathcal P_+&=DJ_+[L_Uw].
+ \end{split}
+\end{equation}
+Both parent interactions and their pressure derivatives remain. In
+particular, the full new bill differs from the full old bill by
+$-K_-'-6\nu\|\nabla b_-\|_2^2$. Its time integral retains the carried
+endpoint $K_-$ and the favorable diffusion term. It cannot create fresh
+allowance at a seam. A force adds its entire $DJ_+$ variation.
+
+\paragraph{The original coupled onset survives clipping.}
+For every fixed finite original $A,B,C$ and $\nu>0$, complete NS
+recurrences through second order give
+\[
+ b=\frac{B^2}2\cos^2z-\nu B^2\cos^2z\,t
+ +\left[\nu^2B^2\cos^2z+
+       \frac{AB^2C}{9}\sin x\sin z\cos y\cos z\right]t^2+O(t^3),
+ \qquad q=O(t^2).
+\]
+These are derivatives of the full equation after complete reference
+subtraction; no Fourier evolution is closed. Seven independent derivative
+recurrences include signed ratios and every degenerate face.
+
+If $B\ne0$, the coefficient of $\cos^2z$ stays positive on an original
+short interval. Writing $r=|\cos z|$, the negative set obeys
+$c r^2\le C t^2r+C t^3$, so $r\le C't^{3/2}$ and its volume is
+$O(t^{3/2})$. Completing the square gives
+$\|b_-\|_\infty=O(t^3)$. The actual smooth local remainder therefore yields
+\[
+ \mathcal I_+-\mathcal I_J=6\langle b_-,q\rangle=O(t^{13/2}),\qquad
+ \mathcal I_+=-\frac{607A^2B^6C^2}{5645376}t^5+O(t^6).
+\]
+Thus clipping preserves the full first favorable intrinsic return. No
+analytic time series of the clipped stock is assumed. At $B=0$, $w=0$;
+at $A=0$ or $C=0$, the relative heat shear has zero intrinsic return.
+This is a local sign statement, not payment through later renewals.
+
+\begin{proposition}[Complete positive-head cellular payment; analytic]
+\label{prop:current-positive-head-cellular}
+For every finite real $A,B$, $\nu>0$ and smooth periodic $v_0(x,y)$,
+the actual unforced class
+\[
+ u=(a\cos y,b_1\cos x,v(x,y,t)),\qquad
+ a=Ae^{-\nu t},\quad b_1=Be^{-\nu t},\qquad
+ v_t+u_H\cdot\nabla v=\nu\Delta v
+\]
+has one original allowance
+\begin{equation}\label{eq:current-positive-head-cellular-reserve}
+ R_{+,\mathrm{cell},0}
+     =\frac{|AB|(|A|+|B|)}{6\nu}\langle v_0^2\rangle
+\end{equation}
+paying $\int_0^\infty(|\mathcal I_+|+(\mathcal H_+)_+)$.
+For every $T\ge0$,
+$J_+(T)+\int_0^T\mathcal D_+\le J_+(0)+R_{+,\mathrm{cell},0}$.
+All generated scalar modes and their shared phases remain.
+\end{proposition}
+
+\begin{proof}
+Canonical pressure is $ab_1\sin x\sin y$. Its gradient cancels
+the complete horizontal nonlinear acceleration. The full vertical
+transport evolves, and $q=T(M_\nabla)=0$ throughout this class.
+Hence $d=\rho\ge0$ and $\mathcal H_+\le0$ even for the accepted
+cellular data with positive old heat work. The complete head equation is
+\[
+                   b_t+u_H\cdot\nabla b=\nu\Delta b-\nu\rho.
+\]
+For fixed final $t$, use the actual backward paths
+$dX_s=-u_H(t-s,X_s)\,ds+\sqrt{2\nu}\,dB_s$, $X_0=x$.
+It\^o's formula identifies
+\[
+ b(t,x)=\mathbb E\left[b(0,X_t)-\nu\int_0^t
+                                      \rho(t-s,X_s)\,ds\right].
+\]
+It is an identified viscous representation, not an auxiliary force.
+
+Put $E=\langle v^2\rangle$ and $G=\|\nabla v\|_2^2$. Complete
+incompressible advection gives $E'=-2\nu G$. Horizontal Bernoulli
+head is a material invariant, and
+\[
+ \mathcal I_+=Q_p=\frac12\langle v^2,u_H\cdot\nabla|u_H|^2\rangle,
+ \qquad |\mathcal I_+|\le c(a,b_1)E,
+ \quad c(a,b_1)=\frac{|ab_1|(|a|+|b_1|)}2.
+\]
+The last bound uses $|\sin x\cos x|\le1/2$ in both terms.
+The physically identified Bellman stock $V=cE/(3\nu)$ satisfies
+\[
+                       V'+cE=-\frac23cG\le0.
+\]
+It pays every compatible continuation from the same $V(0)$.
+At equal parents this removes the previous thermal allowance
+$3A^2E(0)$ and also sharpens the cubic geometric price. These horizontal
+parents decay autonomously; the proposition does not control mutually
+renewing three-dimensional parents.
+\end{proof}
+
+\paragraph{Positive scalar head does not make the pressure matrix positive.}
+The remaining heat work is exactly
+\[
+ \mathcal H_+=-6\nu\sum_j\left\langle\partial_jw,
+        [b_+I+2T^*(b_+)]\partial_jw\right\rangle.
+\]
+The nonlocal matrix may have a negative direction despite $b_+\ge0$.
+For example, at the shear $(0,g(x),0)$, $g=\cos x+\cos2x$, its
+$x$ eigenvalue is $1-g^2/2$, equal to $-1$ at $x=0$.
+
+At $\nu=1$, take the actual mean-zero planar solenoidal datum
+\[
+ \phi=\left[\frac{1+\cos x}2\right]^8,\quad n=4096,
+ \varepsilon=\frac1{64},\qquad
+ u_0=\left(\varepsilon\phi\cos(ny),
+       g-\frac{\varepsilon}{n}\phi_x\sin(ny),0\right).
+\]
+Joint inversion $(x,y)\mapsto(-x,-y)$ makes $b$ even and $q$ odd,
+so the complete clipped intrinsic bill is exactly zero. Let
+$b_0=g^2/2\ge0$ denote the background head and
+$\delta=\|b-b_0\|_{\mathcal A}$, the exact scalar Fourier norm bound.
+Since $0\le b_-\le\delta$,
+\[
+ \mathcal H_+\ge\mathcal H_J-6\delta\|d\|_2,
+                 \qquad \mathcal D_+\le\mathcal D_J.
+\]
+Complete rational fields and a checked rational square-root bound give
+\[
+ \mathcal H_+>\frac{93869}{100},\qquad
+ \mathcal D_+<\frac{22631}{25},\qquad
+                     J_+'(0)>33.
+\]
+Kinetic energy strictly decreases. The $C^1$ stock variation transfers
+this strict rate to an actual short interval. No unresolved selector
+quadrature or closed-mode dynamics is used. It refutes universal
+favorable clipped heat and a subunit instantaneous diffusion payment.
+The datum's full initial scalar vorticity is bounded by
+$67+1/65536$; its finite original history is paid by the next result.
+No original three-parent reachability or blowup is asserted.
+
+\begin{proposition}[One original reserve pays complete planar pressure history;
+analytic]
+\label{prop:current-positive-head-planar}
+For every smooth mean-zero planar datum embedded in the periodic
+three-dimensional equation, set $E=\|u\|_2^2$ and
+$M=C_{\rm BS}\|\omega_0\|_\infty$, where
+$C_{\rm BS}=\|K_{\rm BS}\|_1<\infty$ is the fixed periodic
+Biot--Savart kernel norm. An original certified upper bound for
+$\|\omega_0\|_\infty$ is also allowed. The nonnegative reserve
+\begin{equation}\label{eq:current-positive-head-planar-reserve}
+ V=\frac{21}2M^2E-J_+\ge8M^2E\ge0
+\end{equation}
+pays the complete signed bill $\mathcal I_++\mathcal H_+$ before
+every same-datum smooth prefix, and hence over the complete evolution.
+In particular,
+$J_+(T)+\int_0^T\mathcal D_+\le(21/2)M^2E(0)$.
+\end{proposition}
+
+\begin{proof}
+The actual scalar vorticity obeys
+$\omega_t+u_H\cdot\nabla\omega=\nu\Delta\omega$.
+On each existing smooth prefix, the actual backward stochastic drift
+identifies $\omega(t,x)=\mathbb E[\omega_0(X_t)]$, giving
+$\|\omega(t)\|_\infty\le\|\omega_0\|_\infty$.
+The periodic Biot--Savart kernel is locally $O(1/r)$ and smooth
+away from its pole, so it is integrable; mean-zero reconstruction gives
+$\|u(t)\|_\infty\le M$. This is an original bound, not a future cap.
+
+Writing $r=\|\nabla u\|_2^2$, complete Cauchy and trace-free estimates give
+\[
+ D_s\le4M^2r,\quad Z\le M^2r,\quad
+ \mathcal D_+\le\mathcal D_J
+       \le\nu\left(\frac{11}4D_s+10Z\right)\le21\nu M^2r.
+\]
+Also $J_+\le(5/2)F\le(5/2)M^2E$. Using $E'=-2\nu r$ in the
+actual stock balance gives the physical Bellman inequality
+\[
+ V'+\mathcal I_++\mathcal H_+
+                  =\mathcal D_+-21\nu M^2r\le0.
+\]
+Thus $\int_0^T(\mathcal I_++\mathcal H_+)\le V(0)-V(T)\le V(0)$.
+The stock and diffusion bound follows with the same spent original
+energy: $(5/2)M^2E(T)+(21/2)M^2[E(0)-E(T)]\le(21/2)M^2E(0)$.
+These inequalities hold uniformly before all same-datum prefixes.
+The planar identity $\|\nabla u\|_2=\|\omega\|_2$ supplies a common
+original order-one bound, so continuation extends them over all time.
+Complete nonlinear pressure, changing planar geometry and positive
+thermal bursts remain. A separate positive-part or absolute payment
+of each pressure term is not inferred.
+\end{proof}
+
+\paragraph{The remaining three-dimensional bridge.}
+In three dimensions, vorticity transport retains $\omega\cdot\nabla u$,
+and the stochastic representation carries deformation. The planar
+maximum principle cannot supply the original $M$ for the complete
+coupled family. A bound on that evolving deformation must come from
+the initial fluid's resources; inserting an unknown future vorticity
+maximum would assume the desired control.
+
+The unchanged complete reference bounds still give
+$|\mathcal P_+|\le C_*g_WF\le4C_*g_WJ_+$: the transport cancellation
+uses the squared positive part and $\|b_+\|_2\le\|b\|_2$.
+Therefore one finite original $R_H$ and $0\le\theta<1$ satisfying
+\begin{equation}\label{eq:current-positive-head-open-payment}
+ \int_0^T(\mathcal I_++\mathcal H_+)
+                  \le R_H+\theta\int_0^T\mathcal D_+
+\end{equation}
+before every same-datum prefix $T\le H$ would give
+$J_+(T)\le[J_+(0)+\max\{R_H,0\}]e^{4C_*G_{W0}}$
+and the existing periodic continuation premise. The original stocks are
+$J_+(0)=3B^4/8$ and $K_-(0)=0$.
+Full independent-family payment remains open. No whole-space transfer
+is obtained from a planar field constant in the third coordinate.
+
+PHR1--PHR7 in \path{positive_head_reserve.py} and its result archive
+check the full source equations, both nonzero pressure parent legs,
+forced work, original parameter recurrences, cellular Bellman generator,
+complete rational adverse fields and the planar stock/diffusion algebra.
+The accepted first coupled return and mathematical inputs are pinned.
+The weak calculus, actual local histories, stochastic identification,
+all-time PDE payments and continuation transfer are analytic, not new
+Lean PDE theorems; no Lean declaration or axiom changes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -7213,6 +7473,16 @@ Thermal/geometric switching
    complete nonzero parent and activation variations
  & Fixed instantaneous blend fails; the evolving full-history payment
    remains open, with switching work retained \\
+Positive Bernoulli head
+ & Complete exact source equations and original first-return law;
+   analytic all-time cellular reserve and actual nonlocal thermal release
+ & Positive scalar head does not make the pressure matrix positive;
+   complete mutually renewing 3D payment remains open \\
+Planar original-vorticity reserve
+ & Physically identified scalar stochastic maximum principle and
+   full signed Bellman payment before every same-datum prefix; analytic
+ & Actual 3D vorticity retains stretching and deformation;
+   no whole-space finite-energy transfer from a planar field \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -7419,6 +7689,15 @@ The current source entry points are:
        compatible switching. The fixed-blend obstruction, paid cellular
        calibration and conditional consumer are analytic; full independent
        family payment remains open.
+ \item \path{positive_head_reserve.py} and its result archive:
+       PHR1--PHR7 retain the full pressure, heat and both interacting
+       parent directions, independent original recurrences and an actual
+       adverse planar datum. Physically identified stochastic/Bellman
+       reserves pay the complete cellular and planar classes. The positive
+       head preserves the first coupled depletion while nonlocal pressure
+       still permits thermal release. All-time PDE transfer and the
+       conditional consumer are analytic; full 3D deformation-history
+       payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

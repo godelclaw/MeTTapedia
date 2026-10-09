@@ -67922,3 +67922,187 @@ and conditional continuation are analytic, not new Lean PDE theorems.
 No Lean declaration or axiom changes. The next physical obligation is a
 finite original payment for the complete evolving bill on the original
 coupled family, retaining activation and all generated-parent history.
+
+## Positive Bernoulli head pays complete classes and retains a nonlocal cost
+
+`positive_head_reserve.py` and `positive_head_reserve_results.json` test a
+spatial correction that preserves the original first coupled depletion.
+They retain complete canonical pressure, both interacting parent legs,
+viscosity and generated modes. The associated PDE estimates are analytic,
+not new Lean certificates or a complete independent-family payment.
+
+On normalized periodic volume, put
+
+```text
+s=|w|^2, F=mean(s^2), p=T(w tensor w), b=p+s/2,
+bplus=max(b,0), bminus=max(-b,0),
+Jplus=F/4+3||bplus||_2^2=J-Kminus,
+Kminus=3||bminus||_2^2>=0, F/4<=Jplus<=5F/2.
+```
+
+For relative `w=u-U`, `p` is its quadratic canonical pressure. The
+complete mixed pressure remains in the two parent directions. Define
+`rho=|grad w|^2`, `Mgrad=sum_j partial_jw tensor partial_jw`,
+`d=rho+2T(Mgrad)` and `q=Dp(w)[N(w)]`. The complete balance is
+
+```text
+Jplus'+Dplus=Iplus+Hplus+Pplus,
+Dplus=nu*(Ds/2+Z+6||grad bplus||_2^2),
+Iplus=Qp+6mean(bplus q), Hplus=-6nu mean(bplus d),
+Pplus=DJplus[L_Uw].
+```
+
+The squared positive part is `C1`; weak heat calculus retains its full
+gradient cost. No pressure-test derivative of a sharp selector is
+discarded. Relative to the full old bill, the full new bill subtracts
+`Kminus'+6nu||grad bminus||_2^2`. Compatible composition retains this
+endpoint and its nonnegative diffusion gain. Changing the observer creates
+no fresh allowance. A force adds its complete `DJplus` variation.
+
+### The first original coupled return is retained
+
+Complete formal `A,B,C,nu` recurrences give
+
+```text
+b0=B^2 cos^2 z/2,
+b1=-nu B^2 cos^2 z,
+b2=nu^2 B^2 cos^2 z+(A B^2 C/9)sin x sin z cos y cos z,
+N0=N1=q0=q1=0.
+```
+
+For fixed `B!=0`, actual smooth local remainders bound negative head by
+`O(t^3)` on a set of volume `O(t^(3/2))`. Thus
+`Iplus-I=6mean(bminus q)=O(t^(13/2))`, and
+
+```text
+Iplus=-607 A^2 B^6 C^2 t^5/5645376+O(t^6).
+```
+
+Seven independent complete derivative recurrences include signed ratios
+and all degenerate faces. No analytic time series of the clipped stock or
+finite Fourier evolution closure is assumed. This gives an actual local
+favorable sign, not a payment for later renewals.
+
+### A complete stochastic cellular payment
+
+For every finite real `A,B`, positive viscosity and smooth periodic `v0`,
+
+```text
+u=(a cos y,b1 cos x,v(x,y,t)), a=A exp(-nu t), b1=B exp(-nu t),
+v_t+uH.grad v=nu Delta v,
+p=a b1 sin x sin y, q=T(Mgrad)=0,
+b_t+uH.grad b=nu Delta b-nu rho.
+```
+
+The actual backward drift `-uH(t-s)` with diffusivity `nu` identifies
+`b(t,x)=E[b0(X_t)-nu integral rho(t-s,X_s)ds]`. Hence `Hplus<=0` for
+the complete class, including the accepted adverse cellular heat datum.
+All scalar modes, arbitrary vertical phases and full gradients remain.
+
+With `E=mean(v^2)` and `G=||grad v||_2^2`, actual scalar evolution gives
+`E'=-2nu G`. The complete intrinsic work is
+`Iplus=mean(v^2 uH.grad |uH|^2)/2`. Its price and Bellman stock are
+
+```text
+c=|a b1|(|a|+|b1|)/2, |Iplus|<=c E,
+V=c E/(3nu), V'+c E=-(2/3)c G<=0,
+Rplus_cell0=|AB|(|A|+|B|)mean(v0^2)/(6nu).
+```
+
+One original `Rplus_cell0` pays `integral(|Iplus|+positive(Hplus))` over
+all time and gives `Jplus(T)+integral Dplus<=Jplus0+Rplus_cell0`.
+The equal-parent thermal allowance disappears and the cubic price
+improves. The horizontal parents here decay autonomously; this does not
+pay the complete mutually renewing three-parent family.
+
+### A strict actual nonlocal heat release remains
+
+The complete heat source has matrix form
+
+```text
+Hplus=-6nu sum_j mean(partial_jw^T [bplus I+2T*(bplus)] partial_jw).
+```
+
+Positive scalar head does not imply a positive nonlocal matrix. At the
+background `(0,g(x),0)`, `g=cos x+cos 2x`, its x-eigenvalue is
+`1-g^2/2`, equal to `-1` at `x=0`. Use the actual mean-zero planar datum
+
+```text
+phi=[(1+cos x)/2]^8, n=4096, epsilon=1/64, nu=1,
+u0=(epsilon phi cos(ny),
+    g-(epsilon/n)phi_x sin(ny),0).
+```
+
+Joint inversion makes the full clipped intrinsic bill exactly zero.
+The background head `b0=g^2/2` is nonnegative. The full rational Fourier
+bound `delta>=||b-b0||_infty` gives `0<=bminus<=delta`, so
+`Hplus>=H_J-6delta||d||_2` and `Dplus<=D_J`. Complete source norms and
+a checked rational square-root upper bound yield
+
+```text
+Hplus>93869/100, Dplus<22631/25, actual Jplus'(0)>33.
+```
+
+Kinetic energy decreases. The `C1` stock rate transfers to a positive
+interval of actual unforced evolution. No quadrature of an unresolved
+selector or closed-mode dynamics is used. This refutes universal favorable
+clipped heat and a subunit instantaneous diffusion payment, not a finite
+original allowance, original-seed reachability or unforced regularity.
+
+### Nonlinear planar histories have an original payment
+
+The entire mean-zero planar class, not just an autonomous shear, has a
+complete signed payment for this stock. Actual scalar vorticity transport
+identifies `omega(t,x)=E[omega0(X_t)]` on every existing prefix. Thus
+`||omega(t)||_infty<=Omega0`. The integrable periodic Biot-Savart kernel
+gives one original `M=C_BS Omega0` bounding `||u(t)||_infty`.
+`C_BS` is a fixed domain constant, not a future solution parameter.
+
+The full gradient caps give
+
+```text
+Ds<=4M^2||grad u||_2^2, Z<=M^2||grad u||_2^2,
+Dplus<=D_J<=nu*((11/4)Ds+10Z)<=21nu M^2||grad u||_2^2.
+```
+
+Let `E=||u||_2^2` and retain the spent original energy:
+
+```text
+V=(21/2)M^2 E-Jplus>=8M^2 E>=0,
+V'+Iplus+Hplus=Dplus-21nu M^2||grad u||_2^2<=0,
+integral_0^T(Iplus+Hplus)<=V0-V(T)<=V0,
+Jplus(T)+integral_0^T Dplus<=(21/2)M^2 E0.
+```
+
+This pays complete nonlinear pressure feedback and positive thermal
+bursts before every same-datum prefix. Planar enstrophy supplies the
+common original order-one bound for continuation, so the payment holds
+over all time. It concerns the full signed bill; a separate positive-part
+payment for each pressure term is not inferred. The adverse datum above
+has original scalar vorticity at most `67+1/65536` and is included.
+
+### The full three-dimensional obligation remains
+
+Actual 3D vorticity transport includes `omega.grad u` and stochastic
+deformation. The planar maximum principle does not supply its original
+velocity cap. Renewed stretching must be controlled from full original
+resources; an unknown future vorticity maximum cannot be inserted as data.
+
+The complete reference price remains `|Pplus|<=C* g_W F`, with both
+parent interactions. One finite original `R_H` and `theta<1` paying
+`integral(Iplus+Hplus)<=R_H+theta integralDplus` before every same-datum
+prefix would give the unchanged periodic continuation premise. That
+history contract remains open through the entire independent-family
+transient. A nonzero planar field constant in the third coordinate gives
+no finite-energy whole-space transfer.
+
+```bash
+python3 lean/navier-stokes/labs/positive_head_reserve.py
+```
+
+PHR1--PHR7 pin the accepted full coupled law and mathematical inputs.
+They check independent complete directions, nonzero pressure parents,
+forced work, original recurrences, cellular Bellman algebra, the actual
+nonlocal datum and planar reserve/diffusion algebra. The weak calculus,
+stochastic identification, actual local intervals, complete PDE payments
+and continuation are analytic. No Lean declaration or axiom changes.

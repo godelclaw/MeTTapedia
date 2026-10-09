@@ -110,6 +110,21 @@ These are analytic implications supported by exact checks, not new Lean
 PDE theorems. Datum-dependent weights, finite original allowances and the
 full independent-family history payment remain available research targets.
 
+The [positive-head reserve](labs/README.md#positive-bernoulli-head-pays-complete-classes-and-retains-a-nonlocal-cost)
+preserves the original coupled family's first intrinsic depletion and
+removes the negative-head heat channel on the entire unequal cellular
+class. One physically identified stochastic/Bellman allowance pays every
+finite parent amplitude and every smooth vertical datum over all time.
+An exact actual planar datum nevertheless has a positive corrected-stock
+rate greater than `33` while kinetic energy decreases: nonlocal pressure
+has a negative matrix direction even when the scalar head is positive.
+A finite original-vorticity reserve pays the complete signed history of
+every mean-zero planar flow, including this burst and all nonlinear
+pressure feedback. These PDE and stochastic payments are analytic with
+exact full-field checks, not new Lean theorems. General 3D vorticity
+retains stretching and stochastic deformation; its original history
+payment through the full independent-family transient remains open.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

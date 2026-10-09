@@ -1,0 +1,314 @@
+{
+  "complete_positive_fixture": {
+    "name": "strict_positive_full_3D",
+    "canonical_pressure_modes": 44,
+    "complete_gradient_pressure_modes": 36,
+    "intrinsic_pressure_work": "-30904461686207/485351645625",
+    "intrinsic_joint": "-25773959949803333/96099625833750",
+    "complete_heat": "-607271037157774651/74744153426250",
+    "complete_diffusion": "235706932623024427/24914717808750",
+    "both_parent_variations": [
+      "-3991964436598087/45761726587500",
+      "-129184357164321209/160166043056250"
+    ],
+    "forcing_variation": "286200067765389016/37372076713125",
+    "input_modes": 15,
+    "full_tangent_modes": 60,
+    "positive_head_lower": "52734476/1334025",
+    "scope": "b>0 everywhere: clipped and full stocks agree exactly; all output modes retained."
+  },
+  "complete_stock": {
+    "stock": "Jplus=F/4+3||bplus||_2^2=J-K; K=3||bminus||_2^2>=0",
+    "complete_diffusion": "Dplus=nu*(Ds/2+Z+6||grad bplus||_2^2)",
+    "intrinsic": "Iplus=Qp+6<bplus,Dp(w)[N(w)]>",
+    "complete_heat": "Hplus=-6nu<bplus,rho+2T(sum_j partial_jw tensor partial_jw)>",
+    "pressure_receiver": "Hplus=-6nu sum_j <partial_jw,(bplus I+2T*(bplus))partial_jw>; positive scalar head does not imply a positive matrix.",
+    "full_parent": "Pplus=DJplus[L_Uw]; both interacting pressure-projected parent legs remain.",
+    "full_balance": "Jplus'+Dplus=Iplus+Hplus+Pplus",
+    "full_change": "billplus=billold-K'-6nu||grad bminus||_2^2, with full parent work in both bills.",
+    "seam": "Integrated bills differ by the carried K endpoint and nonnegative diffusion, not fresh allowance.",
+    "original_negative_stock": "K(w0)=0 for the original coupled datum.",
+    "smoothness": "The squared positive part is C1 with weak second derivative 2*1_{b>0}; the full grad bplus cost remains. No hard-selector pressure derivative is discarded."
+  },
+  "original_family_onset": {
+    "b_coefficients": [
+      "B^2*cos(z)^2/2",
+      "-nu*B^2*cos(z)^2",
+      "nu^2*B^2*cos(z)^2+A*B^2*C*sin(x)*sin(z)*cos(y)*cos(z)/9"
+    ],
+    "complete_source": "N0=N1=q0=q1=0; q=O(t^2) in the actual local C0 evolution.",
+    "analytic_negative_head": "For each fixed B!=0, ||bminus||_infty=O(t^3), support volume O(t^(3/2)), ||bminus||_1=O(t^(9/2)). Constants come from that original local datum.",
+    "analytic_intrinsic_difference": "Iplus-I=6<bminus,q>=O(t^(13/2))=o(t^5). No analytic Taylor series of the clipped stock is assumed.",
+    "retained_first_return": "Iplus=-607*A^2*B^6*C^2*t^5/5645376+O(t^6) along actual smooth original coupled histories; strict depletion for fixed nondegenerate parameters and sufficiently small t>0.",
+    "degenerate_faces": "B=0 gives w=0; A=0 or C=0 gives the exact relative heat shear and zero intrinsic return.",
+    "independent_recurrences": [
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "1/500",
+        "relative_modes": [
+          2,
+          2,
+          10
+        ]
+      },
+      {
+        "amplitudes": [
+          "3",
+          "1",
+          "1"
+        ],
+        "nu": "1/5000",
+        "relative_modes": [
+          2,
+          2,
+          10
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "-1",
+          "3"
+        ],
+        "nu": "2/7",
+        "relative_modes": [
+          2,
+          2,
+          10
+        ]
+      },
+      {
+        "amplitudes": [
+          "-1/4",
+          "3/5",
+          "2"
+        ],
+        "nu": "3/7",
+        "relative_modes": [
+          2,
+          2,
+          10
+        ]
+      },
+      {
+        "amplitudes": [
+          "0",
+          "2",
+          "3"
+        ],
+        "nu": "1/5",
+        "relative_modes": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "0",
+          "3"
+        ],
+        "nu": "2/7",
+        "relative_modes": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "0"
+        ],
+        "nu": "3/7",
+        "relative_modes": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "scope": "Actual local transfer analytic. This does not pay later original-family renewals."
+  },
+  "all_time_cellular_payment": {
+    "physical_fixtures": [
+      {
+        "name": "unequal_cellular",
+        "canonical_pressure_modes": 4,
+        "complete_gradient_pressure_modes": 0,
+        "intrinsic_pressure_work": "-19/1540",
+        "intrinsic_joint": "-19/1540",
+        "complete_heat": "-347418297/72630250",
+        "complete_diffusion": "508860981/72630250",
+        "both_parent_variations": [
+          "0",
+          "0"
+        ],
+        "forcing_variation": "8846952/50841175",
+        "input_modes": 9,
+        "full_tangent_modes": 20,
+        "one_original_allowance": "17797/296450"
+      },
+      {
+        "name": "unequal_cellular",
+        "canonical_pressure_modes": 4,
+        "complete_gradient_pressure_modes": 0,
+        "intrinsic_pressure_work": "353/9240",
+        "intrinsic_joint": "353/9240",
+        "complete_heat": "-853621881341/439267752000",
+        "complete_diffusion": "477189189181/146422584000",
+        "both_parent_variations": [
+          "0",
+          "0"
+        ],
+        "forcing_variation": "40743506/152523525",
+        "input_modes": 9,
+        "full_tangent_modes": 20,
+        "one_original_allowance": "231361/1016400"
+      },
+      {
+        "name": "unequal_cellular",
+        "canonical_pressure_modes": 0,
+        "complete_gradient_pressure_modes": 0,
+        "intrinsic_pressure_work": "0",
+        "intrinsic_joint": "0",
+        "complete_heat": "-1572402339/726302500",
+        "complete_diffusion": "2942066377/726302500",
+        "both_parent_variations": [
+          "0",
+          "0"
+        ],
+        "forcing_variation": "17093652/50841175",
+        "input_modes": 7,
+        "full_tangent_modes": 14,
+        "one_original_allowance": "0"
+      },
+      {
+        "name": "accepted_cellular_heat_release",
+        "canonical_pressure_modes": 4,
+        "complete_gradient_pressure_modes": 0,
+        "intrinsic_pressure_work": "0",
+        "intrinsic_joint": "0",
+        "complete_heat": "279956862369/17179869184",
+        "complete_diffusion": "243359801117/17179869184",
+        "both_parent_variations": [
+          "0",
+          "0"
+        ],
+        "forcing_variation": "-51/20480",
+        "input_modes": 54,
+        "full_tangent_modes": 90,
+        "positive_head_heat_upper": "0, since d=rho>=0 pointwise; no clipped Fourier truncation.",
+        "one_original_allowance": "1225/393216"
+      }
+    ],
+    "actual_class": "u=(A exp(-nu t) cos y,B exp(-nu t) cos x,v(x,y,t)); every finite real A,B, nu>0 and smooth periodic v0; v_t+uH.grad v=nu Delta v.",
+    "complete_head_equation": "b_t+uH.grad b=nu Delta b-nu|grad u|^2",
+    "stochastic_identification": "For fixed final t: dX_s=-uH(t-s,X_s)ds+sqrt(2nu)dB_s; b(t,x)=E[b0(X_t)-nu integral_0^t rho(t-s,X_s)ds]. Analytic Ito identification, not an arbitrary control or a force.",
+    "intrinsic_price": "|Iplus|<=|ab|(|a|+|b|)*E/2; E=mean(v^2), E'=-2nu||grad v||_2^2.",
+    "Bellman_stock": "V=|ab|(|a|+|b|)*E/(6nu); V'+|ab|(|a|+|b|)*E/2=-(|ab|(|a|+|b|)/3)*||grad v||_2^2<=0.",
+    "one_original_reserve": "Rplus_cell0=|AB|(|A|+|B|)*mean(v0^2)/(6nu)",
+    "full_all_time_payment": "integral_0^infty(|Iplus|+positive(Hplus))<=Rplus_cell0; Jplus(T)+integral_0^T Dplus<=Jplus0+Rplus_cell0 for all T>=0.",
+    "geometry": "All scalar modes, arbitrary vertical phases, complete gradients and canonical pressure remain. Positive bursts are allowed.",
+    "limitation": "The horizontal parents decay autonomously. This theorem does not pay mutually amplifying original three-parent or arbitrary 3D histories."
+  },
+  "actual_nonlocal_obstruction": {
+    "physical": {
+      "name": "actual_planar_nonlocal_heat",
+      "canonical_pressure_modes": 134,
+      "complete_gradient_pressure_modes": 134,
+      "intrinsic_pressure_work": "0",
+      "intrinsic_joint": "0",
+      "complete_heat": "152441355116935651287465928157649566843655706936642759982599576380234639605957602728591681818788297438305484880864507165036789349745747681983889934774784835537766395758401570033179991463222128328824933577786132153940766086415562850298757280852898139205996596493357386099482601536724753/162279312217285704463968270938739976483880119022043366833819282615519469778947170385703741277397799537626223824192607279415655199784990035429697592627138086488888982094500574744950438663583621215805152822227763191999130500633773260337089048009515104499471828176579513810189025280000",
+      "complete_diffusion": "594577656986461669950453882227431466261774500467271142094086676150259464384467091564846744801512088397896243634816826993716093584525010533509369544507209306647021/656819921951119398733567475813142694227336972965135097645691412105739114628380734980597229179562150182219018172214910521700044638467401142727419695641028198400",
+      "both_parent_variations": [
+        "0",
+        "0"
+      ],
+      "forcing_variation": "0",
+      "input_modes": 38,
+      "full_tangent_modes": 106
+    },
+    "m": 8,
+    "n": 4096,
+    "epsilon": "1/64",
+    "datum": "(epsilon*phi*cos(ny), cos(x)+cos(2x)-epsilon*phi_x*sin(ny)/n, 0); phi=[(1+cos x)/2]^8.",
+    "background_head": "b0=(cos x+cos 2x)^2/2>=0; mean b0=1/2.",
+    "negative_receiver": "b0 I+2T*(b0) has x-eigenvalue 1-b0, equal to -1 at x=0.",
+    "full_deviation_upper": "82119338170725387879642571891969925296109772827786380204889369148076803440273996552944135536595612323324068136273879026586003027050110301/569700469048930491511972363215552095222612438850675381547202142615403323348457985901384753920121328618473963642013678626650108187459872358400",
+    "complete_heat_source_squared": "50851867939063999080399600861196589523991044569488059629781306406679465576404483062401385181973652372257072105125587308381472349152331229221983104000652136084552859991701123991949021319325768218305256201918048400121769266160392055812070172756133473707450966350964273383111879558448547661/81139656108642852231984135469369988241940059511021683416909641307759734889473585192851870638698899768813111912096303639707827599892495017714848796313569043244444491047250287372475219331791810607902576411113881595999565250316886630168544524004757552249735914088289756905094512640000",
+    "complete_heat_source_norm_upper": "3481742844788093/4398046511104",
+    "clipping_error_upper": "857755254283970535348154023218558945619009110753993738508616399733407993021751583453449297405121827807922103287496289863973975801079908560543315864337979/1252784580137480542628416968942914379553483911447782702723868202411154011971246213875956018790363598217428242058210202258491601254401018414931144133836800",
+    "positive_head_heat_lower": "152330245884811569437523388650650190989476898459676275246870841974225975432790435534042874066895453195130923917688044186835582954339954311154815146860892770751028290164664063211699973735532165968721854459694649835965283934355590772850992953898598721043457428481441076443333068576366353/162279312217285704463968270938739976483880119022043366833819282615519469778947170385703741277397799537626223824192607279415655199784990035429697592627138086488888982094500574744950438663583621215805152822227763191999130500633773260337089048009515104499471828176579513810189025280000",
+    "positive_head_diffusion_upper": "594577656986461669950453882227431466261774500467271142094086676150259464384467091564846744801512088397896243634816826993716093584525010533509369544507209306647021/656819921951119398733567475813142694227336972965135097645691412105739114628380734980597229179562150182219018172214910521700044638467401142727419695641028198400",
+    "strict_actual_stock_rate_lower": "1357254423227557602570865008875762231173456355923956211689651448559810842758264970073905764858701846196693944323619979044288694805411317910560551234915575184414998303086032813169384228736911761128505571420152236383707091012466407188624668907054536324625887844314020521007441018986257/40569828054321426115992067734684994120970029755510841708454820653879867444736792596425935319349449884406555956048151819853913799946247508857424398156784521622222245523625143686237609665895905303951288205556940797999782625158443315084272262002378776124867957044144878452547256320000",
+    "actual_kinetic_energy_rate": "-83332456026088152235/144115188075855872",
+    "full_original_energy": "4611764803245960829/4611686018427387904",
+    "full_original_vorticity_upper": "4390913/65536",
+    "normalized_packet_moment": "1001/323",
+    "asymptotic_heat_diffusion_ratio": "1065/1001>1",
+    "exact_clipping_transfer": "0<=bminus<=||b-b0||_infty<=delta; Hplus>=H-6*delta*||d||_2 and Dplus<=D. All norm bounds rational, no unresolved selector quadrature.",
+    "actual_scope": "Positive viscosity 1; classical planar NS gives a globally regular 3D history. Its complete initial Jplus rate exceeds 33 while kinetic energy decreases; C1 stock evolution gives an actual positive interval. PDE transfer analytic.",
+    "failed_assertion": "Universal favorable Hplus, or any subunit instantaneous payment of this clipped stock from Dplus alone.",
+    "not_refuted": "A finite original allowance, original coupled-family reachability, Ben mechanism or unforced NS regularity."
+  },
+  "all_time_planar_history_payment": {
+    "actual_class": "Every smooth mean-zero planar u=(u1(x,y),u2(x,y),0) in periodic 3D; arbitrary amplitudes and full nonlinear pressure. Estimates hold before every same-datum smooth prefix.",
+    "actual_stochastic_vorticity": "omega_t+uH.grad omega=nu Delta omega; the actual backward drift -uH(t-s) gives omega(t,x)=E[omega0(X_t)] and ||omega(t)||_infty<=Omega0.",
+    "original_velocity_cap": "M=C_BS*Omega0; C_BS=||periodic Biot-Savart kernel||_L1<infinity is a fixed domain constant. A certified original upper bound for Omega0 is also allowed.",
+    "complete_diffusion_cap": "Ds<=4M^2||grad u||_2^2, Z<=M^2||grad u||_2^2, Dplus<=21nu M^2||grad u||_2^2; full nonlocal pressure retained.",
+    "one_original_reserve": "V=(21/2)M^2 E-Jplus>=8M^2 E>=0; Rplan0=V(0), finite from the original velocity, vorticity and canonical pressure.",
+    "physically_identified_Bellman": "V'+Iplus+Hplus=Dplus-21nu M^2||grad u||_2^2<=0; E'=-2nu||grad u||_2^2.",
+    "full_all_time_payment": "integral_0^T(Iplus+Hplus)<=V0-V(T)<=Rplan0; Jplus(T)+integral_0^T Dplus<=(21/2)M^2 E0, for every smooth original prefix and then all time by continuation.",
+    "sign_scope": "Complete signed source is paid. No separate absolute or positive-part bound for each nonlocal pressure term is inferred.",
+    "broader_obligation": "In actual 3D, vorticity transport retains omega.grad u and stochastic deformation. Its repeated amplification is not bounded by the scalar maximum principle. An unknown future vorticity cap cannot be supplied as original data.",
+    "trust": "Exact stock/generator algebra; scalar stochastic maximum principle, integrable periodic kernel, actual all-prefix inequalities and continuation analytic, not new Lean PDE theorems."
+  },
+  "conditional_consumer": "If one finite original R_H and theta in[0,1) pay integral(Iplus+Hplus)<=R_H+theta*integralDplus before every same-datum smooth prefix T<=H, Jplus>=F/4 and the unchanged full reference price give Jplus(T)<=[Jplus0+max(R_H,0)]exp(4C_*G_W0), hence the existing periodic continuation premise. The arbitrary-family history premise is OPEN.",
+  "full_parent_price": "|Pplus|<=C_*g_W*F, C_*=64+56C4; transport cancellation uses the C1 squared positive part and ||bplus||_2<=||b||_2. Both interacting parent legs remain.",
+  "original_stock": "Jplus(w0)=3B^4/8; negative-head bank K(w0)=0.",
+  "compatibility": "Carry full fluid, reference, canonical pressure, phases and spent original resources through each seam. Clipping an observer applies no force and creates no fresh allowance.",
+  "trust": "Exact complete Fourier fields, parameter recurrences and rational clipping bounds; positive-part calculus, local actual transfer, stochastic/Bellman all-time cellular and planar payments and continuation implication analytic, not newly Lean-certified.",
+  "full_independent_family_closed": false,
+  "general_data_closed": false,
+  "inherited_receipt_sha256": "7fcff9436ebf014d21e231dde815d0e670da66812b5089e2890fe9fc48583f71",
+  "source_sha256": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}
