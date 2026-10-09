@@ -190,6 +190,33 @@ variation with an unbounded-height consumer; independently supplied cap
 growth and compact coverage of arbitrary maps remain open. No catalogue
 entry, original certificate dependency or checking-cost saving is credited.
 
+The [L₀ contract](FullereneL0ColourContract.lean) isolates a different constructor
+from the fullerene generation literature. It replaces a four-vertex zigzag
+tree by an eight-vertex cycle with a chord, retaining six ordered ports. The
+[literal geometry](FullereneL0Geometry.lean) proves cubic cyclic stars, equal
+ordered boundary returns and equal Euler contribution. In a connected
+exterior, the inverse removes four vertices and preserves the bridgeless
+spherical cubic map class. This does not establish fullerene-class preservation
+or independent occurrence supply.
+
+The colouring obligation is separate. The old piece supports the word
+`red red red blue red blue`; the expanded piece does not. A conservation
+argument reduces the obstruction to sixteen pairs of shared edge colours,
+excluding a universal GSLT transfer that keeps all six local observations
+fixed. On the joint pattern `a b b a b b`, for distinct nonzero `a,b`, a
+symbolic cell does reconstruct. Its actual-map consumer transports a proper
+smaller colouring while retaining every exterior dart. The joint guard is
+explicit and is not supplied by geometry.
+
+The [fourteen-root audit](FullereneL0Audit.lean) excludes complete colouring
+endpoints and source colouring tables. An
+[independent replay](../../../../../tools/fourcolor/classical/check_fullerene_l0_contract.py)
+enumerates edge fields directly: 48 old boundary words, 75 new words and six
+common words. The 42 lost old words refute fixed-interface extension, not
+compatible exterior recolouring or compositional proofs. General repair,
+independent geometric supply and a broader stopping family remain open.
+No catalogue or original certificate dependency is removed.
+
 The [phase law](ZigzagTubePhaseReduction.lean) now composes shortening at
 every height and cyclic attachment phase, including wraparound. Removing
 two rows advances the right attachment by one port. Every final colouring

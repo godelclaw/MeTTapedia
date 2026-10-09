@@ -54,6 +54,7 @@ import Mettapedia.GraphTheory.FourColor.AnnularLayerAudit
 import Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit
 import Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit
 import Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit
+import Mettapedia.GraphTheory.FourColor.FullereneL0Audit
 import Mettapedia.GraphTheory.FourColor.EdgeShoreFaceForkChecks
 import Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives
 import Mettapedia.GraphTheory.FourColor.SphericalProtectedLinkedBand

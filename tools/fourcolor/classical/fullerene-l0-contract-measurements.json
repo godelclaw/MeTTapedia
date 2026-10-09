@@ -1,0 +1,106 @@
+{
+  "classification": "Kernel-checked literal geometry, fixed-interface obstruction and guarded symbolic reconstruction; full reducing-stop goal remains open.",
+  "operation": {
+    "old_vertices": 4,
+    "new_vertices": 8,
+    "ordered_ports": 6,
+    "new_internal_faces": [
+      5,
+      5
+    ],
+    "same_ordered_boundary_return": true,
+    "same_euler_mass": true,
+    "inverse_vertex_decrease": 4,
+    "class_preservation": "Bridgeless spherical cubic maps, with connected exterior. Fullerene-class preservation and occurrence supply are not established."
+  },
+  "colour_contract": {
+    "failed_word": [
+      "red",
+      "red",
+      "red",
+      "blue",
+      "red",
+      "blue"
+    ],
+    "old_actual_witness": true,
+    "new_fixed_word_support_empty": true,
+    "universal_identity_boundary_gslt_cell": false,
+    "negative_check": "Cubic conservation forces the rim from two shared edge choices; sixteen pairs checked in the kernel.",
+    "positive_joint_pattern": "a,b,b,a,b,b; distinct nonzero a,b",
+    "actual_smaller_colouring_reconstruction": "Every proper smaller colouring satisfying the stated joint seam guard reconstructs, retaining every exterior dart.",
+    "general_exterior_repair": "Open; fixed-boundary nonextension does not refute exterior recolouring."
+  },
+  "audit": {
+    "roots": 14,
+    "dependency_declarations": 9535,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "source_colour_tables_absent": true,
+    "complete_four_colour_endpoints_absent": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FullereneL0ColourContract",
+      "source_bytes": 11372,
+      "source_sha256": "2fd9bd6486bf0baed1e8d0b77527edb5b5d6d32fee6e2f0d569b41e19aa5552a",
+      "olean_bytes": 1636144
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FullereneL0Geometry",
+      "source_bytes": 10613,
+      "source_sha256": "561feb6cd62a2ab2d9830fc004b229d5c568ff8422fdc3c94d6799e9f6224083",
+      "olean_bytes": 602776
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FullereneL0Audit",
+      "source_bytes": 3872,
+      "source_sha256": "1275b003e7307e4181acaad6fd0894e672218185a7a5fa03d3dfe67cdb058af8",
+      "olean_bytes": 3536
+    }
+  ],
+  "costs": {
+    "new_lean_source_bytes": 25857,
+    "new_olean_bytes": 2242456,
+    "module_frontend_seconds": {
+      "FullereneL0Geometry": 3.6,
+      "FullereneL0Audit": 4.6,
+      "FullereneL0ColourContract": 3.9
+    },
+    "timing_scope": "Successful module frontends with dependencies already built; these are local checking costs, not runtime bounds or global savings.",
+    "new_bulk_colour_tables": 0
+  },
+  "program_replay": {
+    "script": "check_fullerene_l0_contract.py",
+    "receipt": "fullerene-l0-contract-replay.json",
+    "scope": "Independent nonzero edge-field enumeration, separate from the Lean two-seed proof.",
+    "old_words": 48,
+    "new_words": 75,
+    "old_words_without_fixed_port_extension": 42,
+    "common_words": 6
+  },
+  "validation": {
+    "main_lane_and_research_checkpoint_exit": 0,
+    "fourteen_root_audit_exit": 0,
+    "classical_kernel_complete_exit": 0,
+    "independent_program_replay_exit": 0
+  },
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "claimed_kernel_seconds_saved": 0
+  },
+  "counts": {
+    "coverage_entries": 633,
+    "original_configuration_certificate_dependencies": 629,
+    "discharging_rules": 32,
+    "shared_discharging_computations": 336
+  },
+  "remaining": [
+    "Universal compatible exterior repair.",
+    "Independent occurrence and guard supply on a genuinely larger unbounded geometric class.",
+    "Repeatable growth or a proved reducing/separating alternative at a stop."
+  ]
+}

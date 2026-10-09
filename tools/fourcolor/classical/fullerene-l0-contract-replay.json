@@ -1,0 +1,50 @@
+{
+  "scope": "Independent finite program replay; universal repair and occurrence supply are not proved.",
+  "old_geometry": {
+    "vertices": 4,
+    "internal_edges": 3,
+    "face_cycle_lengths": [
+      12
+    ],
+    "ordered_return": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      0
+    ]
+  },
+  "new_geometry": {
+    "vertices": 8,
+    "internal_edges": 9,
+    "face_cycle_lengths": [
+      5,
+      5,
+      14
+    ],
+    "ordered_return": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      0
+    ]
+  },
+  "old_boundary_words": 48,
+  "new_boundary_words": 75,
+  "old_words_without_fixed_port_extension": 42,
+  "common_boundary_words": 6,
+  "failed_word": [
+    1,
+    1,
+    1,
+    2,
+    1,
+    2
+  ],
+  "joint_pattern": "a,b,b,a,b,b with distinct nonzero a,b",
+  "lean_failure_check": "Two shared Tait-group seeds, sixteen pairs; no bulk boundary table.",
+  "credit": "Hasheminezhad, Fleischner and McKay (2008); Brinkmann, Goedgebeur and McKay, arXiv:1207.7010v2, Figures 1 and 2."
+}

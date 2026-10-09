@@ -7800,5 +7800,29 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0
+  },
+  "fullerene_l0_contract": {
+    "status": "Kernel-checked fixed-interface obstruction and guarded symbolic transfer; general repair and supply open.",
+    "sources": [
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneL0ColourContract.lean",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneL0Geometry.lean",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneL0Audit.lean"
+    ],
+    "receipt": "tools/fourcolor/classical/fullerene-l0-contract-measurements.json",
+    "literal_inverse_vertex_decrease": 4,
+    "geometry_requires_connected_exterior": true,
+    "failed_universal_contract": "Transport every old colouring while fixing all six local port colours.",
+    "positive_joint_pattern": "a,b,b,a,b,b with distinct nonzero a,b",
+    "actual_map_consumer": "FullereneL0Geometry.reconstruct_smaller_colouring",
+    "audit_roots": 14,
+    "audit_dependency_declarations": 9535,
+    "new_bulk_colour_tables": 0,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "checking_cost_saving_claimed": false,
+    "remaining": [
+      "Universal exterior repair.",
+      "Independent geometric occurrence supply and stopping progress."
+    ]
   }
 }
