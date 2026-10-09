@@ -1,4 +1,4 @@
-import Mettapedia.GraphTheory.FourColor.PentagonalCollarClosing
+import Mettapedia.GraphTheory.FourColor.PentagonalCollarNoncollision
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutReduction
 
 /-!
@@ -27,13 +27,30 @@ variable {V E : Type u} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
   (short : ∀ d : RS.D, (RS.faceOrbit d).card = 5 ∨ (RS.faceOrbit d).card = 6)
   (ambient : BridgelessSphericalCubicMapData RS)
 
+/-- Original facial data and the complete cut derive all vertex guards.
+No candidate distinctness or favourable colouring is assumed. -/
+theorem collar_vertex_geometry :
+    (∀ v, ¬ (C.row hC short).inner' ((C.row hC short).collarVertex v)) ∧
+    ∀ v w, (C.row hC short).collarVertex v = (C.row hC short).collarVertex w ↔
+      (C.row hC short).collarIdentified v w := by
+  let S := C.row hC short
+  have hS : S.RotationCompatible := C.row_rotation hC short
+  have faces : ∀ i : Fin k, (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 5 ∨
+      (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 6 := fun _ => short _
+  exact ⟨S.short_collarVertex_outside hC hS faces,
+    S.collarVertex_eq_iff_identified hC hS faces⟩
+
 /-- The decision retains the original pentagonal dart and its joined star,
-or the actual smaller map and a lift of every permitted colouring. -/
+the exact fresh vertex quotient, or the actual smaller map and a lift of
+every permitted colouring. -/
 theorem reduction_or_pentagonal_join (hk : 3 ≤ k) :
     (∃ i : Fin k, (RS.faceOrbit (C.dart (.inr (.inr i)))).card = 5 ∧
       RS.rho ((C.row hC short).collarMiddle i) =
         (C.row hC short).collarInput (i + 1) ∧
-      ¬ Function.Injective (C.row hC short).collarVertex) ∨
+      ¬ Function.Injective (C.row hC short).collarVertex ∧
+      (∀ v, ¬ (C.row hC short).inner' ((C.row hC short).collarVertex v)) ∧
+      ∀ v w, (C.row hC short).collarVertex v = (C.row hC short).collarVertex w ↔
+        (C.row hC short).collarIdentified v w) ∨
     ∃ hex : ∀ i : Fin k, (RS.faceOrbit (C.dart (.inr (.inr i)))).card = 6,
       Fintype.card V =
         Fintype.card {v : V // (C.twoRows hC short hex).outsideKeep v} + 4*k ∧
@@ -55,8 +72,9 @@ theorem reduction_or_pentagonal_join (hk : 3 ≤ k) :
       (short _).resolve_right hi
     let S := C.row hC short
     have hS : S.RotationCompatible := C.row_rotation hC short
+    obtain ⟨fresh, identified⟩ := C.collar_vertex_geometry hC short
     exact Or.inl ⟨i, hp, S.pentagonal_collar_join hS i hp,
-      S.pentagonal_collar_not_injective hS ⟨i, hp⟩⟩
+      S.pentagonal_collar_not_injective hS ⟨i, hp⟩, fresh, identified⟩
 
 end
 end Mettapedia.GraphTheory.FourColor.ThreeStepCutRow.Cut

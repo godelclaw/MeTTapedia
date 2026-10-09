@@ -1672,6 +1672,14 @@ proves their exact dart equation and rotation slot, at every width. It also
 proves that the unchanged equal-width candidate cannot be injective and that
 every actual proper colouring couples the two edges at the shared vertex.
 
+The [vertex-quotient theorem](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarNoncollision.lean)
+now derives the next guards from original five/six facial data and the complete
+old boundary. Every candidate is outside the whole old shore. Each of the two
+candidate types is vertex-injective; a mixed equality holds exactly at an
+adjacent pentagonal join. Thus no nonadjacent collision or return into the
+old shore needs to be assumed away. This is a structural argument at every
+width, with no new finite certificate.
+
 The [raw-cut consumer](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopCoverage.lean)
 uses only original facial data. It either constructs the existing strict
 two-row reduction, preserving the exterior and lifting every smaller
@@ -1695,8 +1703,9 @@ notch, so it is not another alternating ring. The
 [independent replay](../../../../tools/fourcolor/classical/pentagonal-stop-probe.json)
 checks 708 stopped-row observations across 44 controls; all support the
 polygon with `k` incoming and `k-p` outgoing ports, where `p` counts the
-pentagonal output faces. This is finite evidence. The corresponding uniform
-geometry, repair law and decreasing continuation are unproved. The four
+pentagonal output faces. This is finite evidence. Complete uniform incidence,
+chord exclusion and the ordered port boundary remain unproved, as do the
+repair law and decreasing continuation. The four
 residual controls without complete simple rows also need a separate supply
 or collision alternative. No coverage entry is removed by this result.
 

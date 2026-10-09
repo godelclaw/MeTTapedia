@@ -16,8 +16,11 @@ The [pentagonal-stop result](../../../tools/fourcolor/classical/pentagonal-stop-
 now proves why equal-width continuation fails: a pentagonal face joins two
 candidate names at the same original vertex. The actual reduction-or-stop
 consumer retains this exact rotation slot and the joint colour constraint.
+The vertex guards are now derived uniformly: the candidates are outside the
+entire old shore, and their only identifications are the adjacent pentagonal
+joins. The fourteen-root audit checks this quotient and its actual-cut consumer.
 Independent tests support a collar with unequal incoming and outgoing
-interfaces. Its uniform geometry and compatible reduction remain open;
+interfaces. Its complete polygon geometry and compatible reduction remain open;
 this is progress on the stop obligation, not its completion.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
