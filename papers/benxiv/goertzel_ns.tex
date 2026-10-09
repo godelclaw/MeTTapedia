@@ -166,6 +166,12 @@ A regularized signed scalar choice preserves quartic coercivity and gives
 additional initial intrinsic depletion at every independent finite amplitude.
 Its exact evolving law retains the material pressure-direction work;
 payment of that work and the changed parent contribution remains open.
+A causal joint pressure/gradient control now earns a nonnegative diffusion
+gain and carries its discount in one account on every actual smooth
+history. It improves the complete cumulative bill and permits an original
+integrable reference coefficient at every independent amplitude. The remaining
+intrinsic and heat history must still be bounded from the original datum;
+the control comparison itself is not that bound.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -5971,6 +5977,243 @@ shared account, independent all-frequency constants and thermal profiles.
 The time-interval transfer and regularity comparison are analytic,
 supported by exact algebra, not new Lean PDE theorems.
 
+\subsection{A causal pressure/gradient control earns a carried history gain}
+\label{sec:current-gradient-compatible-control}
+
+The pressure correlation alone does not price its diffusion. Retain the
+complete $b,q$ above and observe their joint gradient information:
+\begin{equation}\label{eq:current-gradient-control-observations}
+ L=\langle b,q\rangle,\quad Q=\|q\|_2^2,\quad
+ G_q=\langle\nabla b,\nabla q\rangle,\quad H_q=\|\nabla q\|_2^2.
+\end{equation}
+Fix $\eta>0$ in the original datum. For $0\le f(t)\le1$ and a
+positive original schedule $\zeta(t)$, set
+\begin{equation}\label{eq:current-gradient-control-policy}
+ \begin{split}
+ a&=\frac{L}{Q+\eta},\qquad x=LG_q,\qquad
+ y=\frac{L^2H_q}{Q+\eta},\\
+ \chi&=\frac{(x_+)^2}{(x_+)^2+y^2+\zeta^2},\qquad
+ \alpha=f a\chi,\qquad c_\alpha=b-\alpha q,\\
+ J_\alpha&=\frac14F+3\|c_\alpha\|_2^2+3\eta\alpha^2.
+ \end{split}
+\end{equation}
+The scalar is spatially constant. These controls change the observer,
+while $u$ still satisfies its original unforced NS equation. All pressure
+legs, reference changes and generated modes determine the observations.
+Matching their scalar values alone does not reconstruct a compatible fluid.
+
+Define the complete positive diffusion and the two physical gains by
+\begin{equation}\label{eq:current-gradient-control-gains}
+ \begin{split}
+ \mathcal D_\alpha&=\nu\left(\frac{3D+4D_{\rm dir}}4
+                                  +6\|\nabla c_\alpha\|_2^2\right),\\
+ \mathcal D_J&=\nu\left(\frac{3D+4D_{\rm dir}}4
+                                  +6\|\nabla b\|_2^2\right),\\
+ K_\alpha&=J-J_\alpha=6\alpha L-3\alpha^2(Q+\eta),\\
+ E_\alpha&=\mathcal D_J-\mathcal D_\alpha
+                         =12\nu\alpha G_q-6\nu\alpha^2H_q.
+ \end{split}
+\end{equation}
+When $x\le0$ the control is zero. When $x>0$,
+\[
+ \frac{\alpha H_q}{G_q}
+       =\frac{fxy}{x^2+y^2+\zeta^2}\le\frac12,
+ \quad K_\alpha=\frac{3L^2}{Q+\eta}(f\chi)(2-f\chi)\ge0,
+ \quad E_\alpha\ge9\nu\alpha G_q\ge0.
+\]
+The first inequality follows from
+$(x-y)^2+2(1-f)xy+\zeta^2\ge0$.
+Also $F/4\le J_\alpha\le J$.
+
+\begin{proposition}[Complete cumulative control comparison; analytic]
+\label{prop:current-gradient-control-history}
+Along every actual smooth relative NS history for which the original
+schedule gives a continuously differentiable control,
+\begin{equation}\label{eq:current-gradient-control-history}
+ \int_0^T(J_\alpha'+\mathcal D_\alpha)\,dt
+       +K_\alpha(T)+\int_0^TE_\alpha\,dt
+ =\int_0^T(J'+\mathcal D_J)\,dt+K_\alpha(0).
+\end{equation}
+Both added terms on the left are nonnegative. For every compatible seam
+$s$, the same account gives
+\[
+ \int_s^T\bigl[J_\alpha'+\mathcal D_\alpha-J'-\mathcal D_J\bigr]\,dt
+ =K_\alpha(s)-K_\alpha(T)-\int_s^TE_\alpha\,dt.
+\]
+The seam account telescopes; no segment receives fresh original credit.
+\end{proposition}
+
+\begin{proof}
+Differentiate the full stock, including $\alpha'$:
+\[
+ J_\alpha'=\frac14F'+6\langle c_\alpha,b'-\alpha q'\rangle
+                       +6\alpha'\bigl[\alpha(Q+\eta)-L\bigr].
+\]
+Thus $J_\alpha'+K_\alpha'=J'$. Expand the complete spatial gradient
+square in \eqref{eq:current-gradient-control-gains} and integrate.
+The full $q'$ includes heat, intrinsic motion and both parent legs.
+The $\alpha'$ term includes the original clock and both joint gradient
+observations; it is not dropped as an instantaneous optimality condition.
+\end{proof}
+
+The earned integral is monotone, so later loss of the instantaneous
+discount cannot erase it. The controlled instantaneous bill may nevertheless
+have positive bursts. The comparison bounds the control's additional
+cumulative cost; the old physical bill can still be unpaid.
+
+\paragraph{A genuinely active control on the complete original family.}
+For $u_0=(A\cos y+B\cos z,0,C\cos x)$ and its complete triangular
+reference, put $P_*=A^2B^6C^2$. Complete independent-parameter NS
+recurrences, retaining all spatial outputs, give
+\begin{equation}\label{eq:current-gradient-control-birth}
+ \begin{split}
+ L&=\ell_5t^5+O(t^6),\quad
+             \ell_5=-\frac{1069P_*}{33872256},\\
+ G_q&=g_5t^5+O(t^6),\quad g_5=-\frac{P_*}{10368},\\
+ Q&=P_*\left(\frac{1517t^4}{5645376}
+                           -\frac{7585\nu t^5}{2822688}\right)+O(t^6),\\
+ H_q&=P_*\left(\frac{139t^4}{171072}
+                           -\frac{695\nu t^5}{85536}\right)+O(t^6).
+ \end{split}
+\end{equation}
+Six independent derivative recurrences include signed ratios, positive
+viscosities and every degenerate face. These are derivatives of the full
+NS equation, not a finite-mode evolution closure.
+
+For $P_*>0$, choose the original $\Lambda=\max\{|A|,|B|,|C|,\nu\}$,
+$\eta=\Lambda^6$, $f=1$ and
+\[
+ \zeta(t)=\ell_5g_5\left(\frac{t}{1+\Lambda t}\right)^{10}.
+\]
+Factoring $L=t^5\ell$, $G_q=t^5g$, $Q=t^4q_4$ and $H_q=t^4h_4$
+cancels $t^{20}$ in the gate. The resulting denominator has a positive
+original term. Consequently the initial extension is smooth,
+$\chi(0)=1/2$, $\alpha(0)=K_\alpha(0)=0$, and
+\[
+ \begin{split}
+ \alpha&=\frac{\ell_5}{2\eta}t^5+O(t^6),\\
+ K_\alpha&=\frac{9\ell_5^2}{4\eta}t^{10}+O(t^{11}),\\
+ E_\alpha&=\frac{6\nu\ell_5g_5}{\eta}t^{10}+O(t^{11})>0
+                 \quad\hbox{for sufficiently small }t>0.
+ \end{split}
+\]
+Thus the controller retains half the useful scalar choice and earns a
+strict, carried diffusion gain on actual coupled histories. It is not
+the inactive choice $\alpha=0$. When $P_*=0$, the exact degenerate flows
+have $q=0$ and use $\alpha=0$ throughout.
+
+Uniform actual local transfer uses the same compact normalized
+NS/Euler parameter family and lower-norm differentiated estimates as
+Proposition~\ref{prop:current-signed-stock-first-window}.
+Translation parity, $w$'s divisibility by $B$, and the exact pressure-free
+faces factor $L,G_q,Q,H_q$ by $P_*$; the displayed time factors then
+give common remainders, including arbitrarily small amplitude ratios.
+The local birth result does not bound the subsequent earned integral
+or the residual pressure history over the whole transient.
+
+\paragraph{Pressure and gradient agreement is a physical condition.}
+Take the horizontal three-wave packet in
+\eqref{eq:current-selected-release-datum} at $n=4$, scaled by $1/8$,
+and replace its vertical component by $\cos(3x)+\cos(4x)$.
+With the same complete reference $U_0=(\cos y,0,\cos x)$, exact fields give
+\[
+                 L=-\frac{333}{470080},\qquad
+                 G_q=\frac{8091}{470080}.
+\]
+The datum is smooth and solenoidal and starts an actual unforced history.
+For the ungated choice $a=L/(Q+\eta)$, the running gain
+$12\nu aG_q-6\nu a^2H_q$ is strictly negative. This refutes universal
+pressure/gradient sign agreement and automatic running payment of the
+static discount. The new control switches off. In the adverse thermal
+family, its complete high-gradient information also suppresses the
+discount: the exact $m=32$ fixture has $K_\alpha<n^{-4}$.
+Neither datum refutes a full-original-data budget or asserts reachability
+from the three-cosine seed.
+
+\paragraph{Complete reference interaction has an original coefficient price.}
+Reuse the complete commutator $\|\mathcal C_U\|_2\le4g_W\sqrt F$
+and the fixed domain constant $\|(I-\Pi)v\|_4\le C_4\|v\|_4$ above.
+Let $c_4=1+2C_4$. Then
+\[
+ \|h_U\|_4\le c_4g\|w\|_4,\quad
+ \|R_U\|_2\le(4g_W+2c_4g)\sqrt F,\quad
+ \|w\cdot h_U\|_2\le c_4g\sqrt F.
+\]
+The exact whole parent variation is
+$DJ[L_Uw]=-\langle s,w\cdot h_U\rangle+
+                    6\langle b,R_U-w\cdot h_U\rangle$.
+Since $\|b\|_2\le3\sqrt F/2$ and $g\le g_W$,
+\begin{equation}\label{eq:current-gradient-control-parent}
+ |DJ[L_Uw]|\le C_*g_WF\le4C_*g_WJ_\alpha,
+ \quad C_*=64+56C_4,\quad \int_0^\infty g_W\le G_{W0}<\infty.
+\end{equation}
+All independent finite $A,B,C$ and $\nu>0$ are allowed. No future
+critical receiver cap is assumed. This is a coefficient price for the
+\emph{complete joint history} via
+\eqref{eq:current-gradient-control-history}; it does not separately
+price each changed-selector or observer-clock leg. Changes in the actual
+parents remain in $w$ and its intrinsic source; their renewal is not
+bounded by the known reference coefficient.
+
+\begin{proposition}[Residual signed payment gives continuation; analytic]
+\label{prop:current-gradient-control-continuation}
+Fix a datum, positive viscosity and prescribed horizon $H$.
+Set
+\[
+ \mathcal I_J=DJ[N],\qquad
+ \mathcal H_J=DJ[\nu\Delta w]+\mathcal D_J.
+\]
+Suppose original $R_H<\infty$ and $0\le\theta<1$ give, before every
+same-datum smooth prefix $T\le H$,
+\begin{equation}\label{eq:current-gradient-control-open-payment}
+ \int_0^T(\mathcal I_J+\mathcal H_J-E_\alpha)\,dt
+                 \le R_H+\theta\int_0^T\mathcal D_\alpha\,dt.
+\end{equation}
+Then
+\[
+ J_\alpha(t)\le
+ [J_\alpha(0)+K_\alpha(0)+\max\{R_H,0\}]e^{4C_*G_{W0}}
+\]
+on every such prefix. Quartic reconstruction and the established analytic
+enstrophy transfer supply the order-one continuation premise.
+\end{proposition}
+
+\begin{proof}
+The old complete bill is $\mathcal I_J+\mathcal H_J+DJ[L_Uw]$.
+Insert \eqref{eq:current-gradient-control-open-payment} and the full
+parent price into \eqref{eq:current-gradient-control-history}:
+\[
+ J_\alpha(T)+(1-\theta)\int_0^T\mathcal D_\alpha+K_\alpha(T)
+ \le J_\alpha(0)+K_\alpha(0)+R_H+
+                         4C_*\int_0^Tg_WJ_\alpha.
+\]
+Discard only the nonnegative left-hand terms and apply Gronwall.
+Coercivity gives $F\le4J_\alpha$, and the complete reference is already
+bounded from original data. No unknown future solution cap is substituted
+for $R_H$.
+\end{proof}
+
+Equation~\eqref{eq:current-gradient-control-open-payment} is the remaining
+physical estimate, not a proved Bellman/HJB supersolution. The controller
+guarantees a carried improvement of the old complete bill; it need not
+earn enough to pay all subsequent intrinsic renewal. The first coupled
+window is paid by the original factored viscous and intrinsic margins:
+$\mathcal H_J(0)=-3\nu B^4/8$ and
+$\mathcal I_J=-607P_*t^5/5645376+O(t^6)$, with respective
+$\nu B^4$ and $P_*$ factored remainders on the common normalized
+interval. Thus \eqref{eq:current-gradient-control-open-payment} holds
+there with $R_H=\theta=0$. This does not pay
+the full transient; changing scales, general data and whole-space
+transfer remain open. The actual stochastic generator obeys
+$M_uc_\alpha=M_ub-\alpha M_uq-\alpha' q$, with
+$M_u=\partial_t+u\cdot\nabla-\nu\Delta$; its entire observer source
+remains, with no force applied to the fluid.
+GCC1--GCC8 and \path{gradient_compatible_control.py} retain the full
+physical tangents, nonzero clock, joint adverse fixture, independent
+family coefficients and scalar parent constant. The actual interval
+transfer, cumulative comparison and continuation consumer are analytic,
+not newly Lean-certified.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -6169,6 +6412,11 @@ Selected pressure-control thermal release
    analytic positive burst on actual globally regular unforced histories
  & Prediction discount and gradient cost paid on fixed thermal windows;
    later renewal and independent-family payment remain open \\
+Joint pressure/gradient control
+ & Complete exact evolving observer and seam identities; active original
+   family birth; analytic all-amplitude original parent coefficient
+ & Earned gain improves the cumulative bill; the residual all-prefix
+   intrinsic and heat payment is still required \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -6333,6 +6581,12 @@ The current source entry points are:
        intrinsic variations, original shared discount and 38-output thermal
        profiles. The actual interval burst, regularity comparison and short
        original payment remain analytic; all-horizon family closure is open.
+ \item \path{gradient_compatible_control.py} and its result archive:
+       GCC1--GCC8 retain complete pressure/gradient observations, all
+       evolving control derivatives, adverse actual data, independent
+       original-family recurrences and the carried diffusion gain.
+       The parent coefficient and conditional continuation are analytic;
+       the original residual-history payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

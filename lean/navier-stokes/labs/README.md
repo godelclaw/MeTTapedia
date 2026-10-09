@@ -66926,3 +66926,161 @@ python3 lean/navier-stokes/labs/selected_control_release.py
 The archive pins all mathematical inputs. Regularity, the common scaled
 PDE remainder and actual interval payments are analytic with exact algebra;
 no new Lean PDE theorem is asserted.
+
+## A joint pressure/gradient control earns a carried history gain
+
+The selected pressure discount must retain its complete gradient cost.
+On the literal actual deviation `w=u-U`, keep the full `b,q` from PRC7 and
+observe
+
+```text
+L=<b,q>, Q=||q||2^2, Gq=<grad b,grad q>, Hq=||grad q||2^2.  (GCC1)
+```
+
+Fix original `eta>0` and an original positive schedule `zeta(t)`.
+For `0<=f(t)<=1`, a continuously differentiable causal observer is
+
+```text
+a=L/(Q+eta), x=L Gq, y=L^2 Hq/(Q+eta),
+chi=(x_+)^2/[(x_+)^2+y^2+zeta^2], alpha=f a chi,
+c_alpha=b-alpha q,
+J_alpha=F/4+3||c_alpha||2^2+3eta alpha^2.                  (GCC2)
+```
+
+The scalar is constant in space. It changes the observer, while the fluid
+continues to solve its original unforced NS equation. All parent legs and
+generated pressure modes determine the observations. Equal scalar labels
+alone do not establish compatible fluid histories.
+
+Set
+
+```text
+D_alpha=nu[(3D+4Gdir)/4+6||grad c_alpha||2^2],
+D_J=nu[(3D+4Gdir)/4+6||grad b||2^2],
+K_alpha=J-J_alpha=6alpha L-3alpha^2(Q+eta),
+E_alpha=D_J-D_alpha=12nu alpha Gq-6nu alpha^2 Hq.          (GCC3)
+```
+
+The gate switches off if `L Gq<=0`. Otherwise
+`alpha Hq/Gq=f x y/(x^2+y^2+zeta^2)<=1/2`, by
+`(x-y)^2+2(1-f)xy+zeta^2>=0`. Consequently
+`K_alpha>=0`, `E_alpha>=9nu alpha Gq>=0` and `F/4<=J_alpha<=J`.
+The full physical-history identity is
+
+```text
+integral_0^T(J_alpha'+D_alpha)+K_alpha(T)+integral_0^T E_alpha
+ =integral_0^T(J'+D_J)+K_alpha(0).                        (GCC4)
+```
+
+It retains **all** `alpha'` work:
+`J_alpha'=F'/4+6<c_alpha,b'-alpha q'>+6alpha'[alpha(Q+eta)-L]`.
+The control derivative includes both gradient observations, all actual
+NS source directions and the original schedules. The actual stochastic
+generator also keeps `M_u c_alpha=M_u b-alpha M_u q-alpha' q`.
+This auxiliary observer source applies no force to the fluid.
+
+Across every compatible seam `s`,
+
+```text
+integral_s^T(bill_alpha-bill_J)
+ =K_alpha(s)-K_alpha(T)-integral_s^T E_alpha.              (GCC5)
+```
+
+Carry the complete fluid, original clock, parameters, discount and earned
+integral. Seam discounts telescope, rather than becoming fresh credit.
+Later loss of the instantaneous discount cannot erase the earned integral.
+Positive instantaneous bursts remain possible. This pays the observer's
+additional cumulative cost; it does not pay an unbounded old physical bill.
+
+For the complete original family
+`u0=(Acos y+Bcos z,0,Ccos x)`, with full triangular comparison, write
+`P_*=A^2 B^6 C^2`. Independent full NS recurrences give
+
+```text
+L=ell5 t^5+O(t^6), ell5=-1069 P_*/33872256,
+Gq=g5 t^5+O(t^6),  g5=-P_*/10368,
+Q=P_*[1517 t^4/5645376-7585nu t^5/2822688]+O(t^6),
+Hq=P_*[139 t^4/171072-695nu t^5/85536]+O(t^6).             (GCC6)
+```
+
+With original `Lambda=max(|A|,|B|,|C|,nu)`, `eta=Lambda^6`, `f=1` and
+`zeta(t)=ell5 g5 [t/(1+Lambda t)]^10`, the initial extension has `chi0=1/2`.
+Factoring the actual time powers leaves a positive original denominator.
+For every nondegenerate finite ratio and positive viscosity,
+
+```text
+alpha=ell5 t^5/(2eta)+O(t^6), K_alpha(0)=0,
+K_alpha=(9ell5^2/(4eta))t^10+O(t^11),
+E_alpha=(6nu ell5 g5/eta)t^10+O(t^11)>0 initially.
+```
+
+The control retains half the useful signed choice and earns a strict
+carried gain. Degenerate exact flows have `q=0` and use `alpha=0`.
+Uniform factored actual-local transfer uses compact normalized NS/Euler
+data, lower-norm differentiated estimates and the same parity/pressure-free
+faces as SPB6. It retains arbitrarily small amplitude ratios. The full
+initial heat bill is `H_J(0)=-3nu B^4/8`; the complete intrinsic margin is
+`-607P_*t^5/5645376`. Their respective factored remainders pay a common first
+window, but do not establish all later family payment.
+
+Pressure/gradient agreement is not automatic. The three-wave horizontal
+packet from MHC2 at `n=4`, scale `1/8`, with vertical `cos3x+cos4x`, gives
+exactly `L=-333/470080`, `Gq=8091/470080`. This smooth solenoidal datum
+starts an actual unforced history. The static choice has a negative
+running gradient gain; the new gate switches off. It refutes universal
+sign agreement, not an original budget or seed reachability. At MHC2's
+adverse `m=32`, complete gradient information suppresses the discount to
+`K_alpha<n^-4`.
+
+The full old-stock reference contribution has a simpler complete price:
+
+```text
+|DJ[L_Uw]|<=(64+56C4)g_W F<=4(64+56C4)g_W J_alpha,
+integral_0^infty g_W<=G_W0<infty.                        (GCC7)
+```
+
+Here `C4` is the fixed torus constant for the gradient projection on L4;
+`g_W,G_W0` are the already proved complete original reference envelopes.
+The pressure commutator costs `4g_W sqrt(F)`;
+`||h_U||4<=(1+2C4)g||w||4` retains both mixed-pressure legs.
+`||b||2<=3sqrt(F)/2` then gives the displayed constant. This original
+integrable coefficient covers all independent finite `A,B,C,nu>0`, with
+no unknown critical receiver cap. It applies through the **joint** identity;
+it does not separately price changed-selector or observer-clock legs.
+Changes in actual parents stay in `w` and its intrinsic source; their renewal
+is not bounded by this known reference coefficient.
+
+The exact remaining physical obligation is one original `R_H<infty` and
+`0<=theta<1`, before **every** same-datum smooth prefix through horizon `H`:
+
+```text
+integral_0^T [I_J+H_J-E_alpha]<=R_H+theta integral_0^T D_alpha,
+I_J=DJ[N], H_J=DJ[nu Delta w]+D_J.                       (GCC8)
+```
+
+GCC4 and the complete parent price give
+`J_alpha(T)+(1-theta)integral D_alpha+K_alpha(T)` bounded by the original
+credit plus `4(64+56C4)integral g_W J_alpha`. Gronwall therefore yields
+
+```text
+J_alpha(t)<=[J_alpha0+K_alpha0+max(R_H,0)]exp(4(64+56C4)G_W0).
+```
+
+Coercivity, complete reference reconstruction and the existing enstrophy
+transfer then supply the order-one continuation premise. GCC8 is **open**
+beyond the first window. The controller is a carried improvement, not a
+Bellman/HJB supersolution proving that original allowance finite. It may
+earn too little, or switch off where later renewal needs payment. The full
+transient, changing scales, arbitrary data and whole-space transfer remain.
+
+Replay complete field and evolving-clock variations, adverse actual data,
+formal independent amplitudes, six independent full NS recurrences and
+scalar prices with
+
+```bash
+python3 lean/navier-stokes/labs/gradient_compatible_control.py
+```
+
+The archive pins every mathematical input. The actual interval transfer,
+general cumulative comparison, L4 parent bound and continuation argument
+are analytic with exact checks, not new Lean PDE certificates.

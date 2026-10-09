@@ -305,6 +305,18 @@ parent and generated mode. The window shrinks with the frequency; complete
 independent-amplitude, all-prefix family payment remains open. Exact checks
 support these arguments; no new Lean PDE theorem is asserted.
 
+The [joint pressure/gradient control](labs/README.md#a-joint-pressuregradient-control-earns-a-carried-history-gain)
+retains the gradient information needed to price that discount. Its earned
+diffusion gain is nonnegative, and one carried account improves the complete
+cumulative bill on every actual smooth history. The control has a nonzero
+birth on the original coupled family; an explicit actual datum refutes
+universal pressure/gradient agreement. The complete reference interaction
+has an original integrable coefficient at every independent amplitude,
+without the previous critical receiver margin. Changes in the actual
+parents stay in the remaining nonlinear history. A signed bound on the intrinsic
+and heat history would give the continuation premise. That bound is open;
+the analytic control comparison is not a full-family regularity theorem.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
