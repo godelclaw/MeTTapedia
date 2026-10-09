@@ -157,6 +157,17 @@ The complete independent-family pressure payment remains open. The value
 construction, local PDE transfer and conditional continuation are analytic
 with exact operator checks, not new Lean PDE theorems.
 
+The [fixed-scale cooling payment](labs/README.md#original-energy-pays-every-fixed-scale-cooling-recharge)
+pays the complete joint recharge beyond each prescribed positive cooling
+scale along actual unforced histories, in both domains. Original kinetic
+resources control the full nonlinear difference, including both parents,
+without a future gradient cap. One nonnegative reserve carries the same
+remaining time through compatible seams at every finite coupled-family
+amplitude. Its price diverges as the scale approaches zero. The exact
+stopping split therefore retains unpaid near-scale variations and intrinsic
+pressure work. These are analytic results with exact full operator checks;
+the complete family and general continuation payment remain open.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

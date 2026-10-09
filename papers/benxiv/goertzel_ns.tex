@@ -155,6 +155,10 @@ Section~\ref{sec:current-heat-stopping-reserve} constructs a selective
 Bellman reserve for the complete heat bill. It vanishes near the original
 shear, so it preserves the first coupled depletion. Its actual nonlinear
 and both-parent recharge remain explicit; their original payment is open.
+Section~\ref{sec:current-coarse-cooling-payment} pays the part beyond
+every prescribed positive cooling scale along actual unforced histories,
+using original kinetic resources. The remaining near-zero cooling
+variation still requires a geometric history payment.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -7779,6 +7783,213 @@ commutators and full quartic source variations. The value construction,
 weak calculus, actual local transfer and conditional consumer are
 analytic, not new Lean PDE theorems. No Lean declaration or axiom changes.
 
+\subsection{Original energy pays every fixed-scale cooling recharge}
+\label{sec:current-coarse-cooling-payment}
+
+Classical smoothing can pay a definite part of the actual joint recharge.
+The input is the complete hot fluid, not the nonlinearity of a cooled
+snapshot. Let $u,U$ be smooth unforced NS evolutions with the same
+$\nu>0$, put $w=u-U$, and retain
+\[
+ a=N(u)-N(U)=N(w)+\mathcal B(U,w)+\mathcal B(w,U).
+\]
+On the normalized period-$2\pi$ torus require $w$ to have zero mean.
+On $\mathbb R^3$ use the preceding smooth finite-energy $H^4$ class
+and canonical pressure. Put
+\[
+ M=\|u_0\|_2+\|U_0\|_2,\qquad
+ Q=\|u_0\|_2^2+\|U_0\|_2^2.
+\]
+The actual kinetic inequalities give $\|w(t)\|_2\le M$ and
+$\|u(t)\otimes u(t)-U(t)\otimes U(t)\|_{L^1}\le Q$ on
+every common smooth prefix. No future derivative cap is assumed.
+For a prescribed fixed $c>0$, define
+\begin{equation}\label{eq:current-coarse-cooling-value}
+ T_c(w)=V_{\rm heat}(E_cw)
+       =\sup_{b\ge c}\int_c^b h(E_sw)\,ds .
+\end{equation}
+
+\begin{proposition}[Actual fixed-scale history payment; analytic]
+\label{prop:current-coarse-cooling-payment}
+At every point of a common actual smooth prefix,
+\[
+             T_c^\circ(w;a)\le \Lambda(c)M^3Q,
+\]
+where the directional derivative uses the same solenoidal physical
+space and conserved periodic mean as before. The explicit prices are
+\begin{equation}\label{eq:current-coarse-cooling-prices}
+ \begin{split}
+ \Lambda_{\mathbb R^3}(c)&=\frac{432}{11}c^{-11/4},\\
+ \Lambda_{\mathbb T^3}(c)&=
+ \begin{cases}
+   \dfrac{139968}{11}c^{-11/4},&0<c\le1,\\
+   8748e^{-4(c-1)},&c>1 .
+ \end{cases}
+ \end{split}
+\end{equation}
+For each prescribed horizon $H$, the nonnegative original reserve
+\begin{equation}\label{eq:current-coarse-cooling-reserve}
+ \mathcal R_c^H(t)
+       =T_c(w(t))+(H-t)\Lambda(c)M^3Q
+\end{equation}
+satisfies $D^+\mathcal R_c^H+\nu h(E_cw)\le0$ for $0\le t<H$
+while the actual flow is smooth. Consequently, for every common interior
+time $T\le H$, uniformly across all same-datum smooth prefixes,
+\begin{equation}\label{eq:current-coarse-cooling-history}
+ T_c(w(T))+\nu\int_0^T h(E_cw(t))\,dt
+               \le T_c(w_0)+H\Lambda(c)M^3Q .
+\end{equation}
+The signed cost may have positive bursts. Changing geometry and internally
+generated parents do not require a new allowance at a compatible seam.
+\end{proposition}
+
+\begin{proof}
+For a complete cooling variation $v=E_sw$, $\xi=E_sa$, the full
+pressure multiplier is an $L^2$ contraction on matrix fields. Therefore
+\[
+ \begin{gathered}
+ \|b_+(v)\|_2\le\tfrac32\|v\|_\infty\|v\|_2,\qquad
+ \|d(v)\|_2\le3\|\nabla v\|_\infty\|\nabla v\|_2,\\
+ \|Db(v)[\xi]\|_2\le3\|v\|_\infty\|\xi\|_2,\qquad
+ \|Dd(v)[\xi]\|_2\le6\|\nabla v\|_\infty\|\nabla\xi\|_2.
+ \end{gathered}
+\]
+Clipping is $1$-Lipschitz, including at a zero head. Its complete
+one-sided and upper variations thus obey
+\[
+ |Dh(v)[\xi]|
+ \le54\|v\|_\infty\|\nabla v\|_\infty
+       \{\|\xi\|_2\|\nabla v\|_2+\|v\|_2\|\nabla\xi\|_2\}.
+\]
+No spatial derivative of a hard selector is taken.
+
+On $\mathbb R^3$, the Gaussian kernel $g_s$ has
+\[
+ \|g_s\|_2=(8\pi s)^{-3/4},\quad
+ \|\nabla g_s\|_2=\sqrt{\frac3{4s}}\|g_s\|_2,\quad
+ \|\nabla^2g_s\|_2=\sqrt{\frac{15}{16s^2}}\|g_s\|_2 .
+\]
+The Fourier symbol of $-P\operatorname{div}$ has matrix-to-vector
+norm at most $|k|$. Since its tensor input has $L^1$ norm at most $Q$,
+Gaussian smoothing bounds the complete $\xi$ and its gradient without
+any norm of the unknown hot gradient:
+\[
+ \begin{gathered}
+ \|v\|_\infty\le s^{-3/4}M,\quad
+ \|\nabla v\|_\infty\le s^{-5/4}M,\quad
+ \|v\|_2\le M,\quad \|\nabla v\|_2\le s^{-1/2}M,\\
+ \|\xi\|_2\le s^{-5/4}Q,\qquad
+ \|\nabla\xi\|_2\le s^{-7/4}Q .
+ \end{gathered}
+\]
+The omitted Gaussian constants are all at most one. The complete
+source variation is at most $108M^3Qs^{-15/4}$ in absolute value.
+Its integral from $c$ to infinity gives $\Lambda_{\mathbb R^3}$.
+
+For the torus, set
+$K_j(s)^2=\sum_{k\ne0}|k|^{2j}e^{-2s|k|^2}$.
+For $0<s\le1$, the elementary lattice estimate
+\[
+ \sum_{k\in\mathbb Z^3}e^{-s|k|^2}
+       \le(1+\sqrt{\pi/s})^3\le27s^{-3/2}
+\]
+gives $K_0,K_1,K_2\le6s^{-3/4},6s^{-5/4},12s^{-7/4}$,
+respectively. Use $K_0M,K_1M$ for the two supremum norms and
+$K_1Q,K_2Q$ for the complete source norms. The rate is at most
+$34992M^3Qs^{-15/4}$. For $s\ge1$, the nonzero Fourier gap gives
+$K_j(s)\le e^{-(s-1)}K_j(1)$ and
+$\|v\|_2,\|\nabla v\|_2\le e^{-(s-1)}M$.
+Thus the rate is at most $34992M^3Qe^{-4(s-1)}$.
+The latter integral is $8748M^3Q$ at $c=1$; combining both
+intervals gives the stated periodic price.
+
+These integrable variation bounds hold uniformly at nearby admissible
+states. Taking the supremum over every future cooling horizon therefore
+bounds the Clarke recharge of $T_c$. The actual equation
+$w'=\nu\Delta w+a$ and the Bellman heat inequality give
+$D^+T_c+\nu h(E_cw)\le T_c^\circ(w;a)$.
+Subtract the remaining-time allowance in
+\eqref{eq:current-coarse-cooling-reserve} and integrate. The same original
+clock, fields and remaining allowance are carried through every seam.
+\end{proof}
+
+For the complete original coupled family,
+\[
+ \|u_0\|_2^2=\frac{A^2+B^2+C^2}{2},\qquad
+ \|U_0\|_2^2=\frac{A^2+C^2}{2}.
+\]
+Its globally constructed triangular reference has the required energy
+inequality. Also $w_0=B\cos z\,e_1$, so $T_c(w_0)=0$ for every $c$.
+The fixed-scale allowance is therefore explicit at every finite
+independent amplitude and positive viscosity. It pays the stated
+cooled signed cost along all compatible original prefixes, not only
+a perturbative neighborhood or a particular reached visit.
+
+The tail stock is not identically zero. The accepted complete planar
+thermal datum has strictly positive $h(E_sw_0)$ throughout an explicit
+initial cooling interval. Choosing $c$ inside that interval gives
+$T_c(w_0)>0$. This concerns the known cooling observer; its actual
+nonlinear evolution still retains the entire source $a$.
+
+\paragraph{Filtering preserves the joint information.}
+For ordered tensors define
+$\tau_s(a,b)=E_s(a\otimes b)-E_sa\otimes E_sb$. The complete defect
+of $\mathcal B(a,b)$ is $-P\operatorname{div}\tau_s(b,a)$.
+Differentiating $E_{s-r}\mathcal B(E_ra,E_rb)$ identifies exactly
+\[
+ E_s\mathcal B(a,b)-\mathcal B(E_sa,E_sb)
+   =2\int_0^s E_{s-r}\sum_j
+                 \mathcal B(\partial_jE_ra,\partial_jE_rb)\,dr .
+\]
+This applies separately to the intrinsic and both parent sources.
+Self-covariance $\tau_s(w,w)$ is positive semidefinite by the
+Brownian averaging identity, and its trace integrates to
+$\|w\|_2^2-\|E_sw\|_2^2$. Projected work has no imposed sign.
+The mixed covariance retains the shared phase: replacing $w$ by $-w$
+keeps its energy and reverses $\tau_s(U,w)$. Separate parent
+summaries would lose that information.
+For an orthogonal initial pair the full original fluid energy is
+unchanged as well; the exact fixture retains this stronger constraint.
+
+\paragraph{The near-zero cost remains explicit.}
+Put $G_r(w)=\int_0^r h(E_sw)\,ds$ and
+$V_{\le c}(w)=\sup_{0\le r\le c}G_r(w)$. The exact stopping split is
+\begin{equation}\label{eq:current-coarse-cooling-split}
+ V_{\rm heat}(w)=\max\{V_{\le c}(w),\,G_c(w)+T_c(w)\}.
+\end{equation}
+Retain the active branch, including both possibilities at equality.
+On a strict first branch the actual recharge is that of $V_{\le c}$;
+on the second, it is at most the recharge of $G_c$ plus the paid
+coarse price. In particular,
+\[
+ V_{\rm heat}^\circ(w;a)
+     \le\max\{V_{\le c}^\circ(w;a),G_c^\circ(w;a)\}
+                                      +\Lambda(c)M^3Q .
+\]
+An original subunit-diffusion budget for the full intrinsic work plus
+these near-scale variations would supply
+\eqref{eq:current-heat-stopping-open-payment}, adding only the already
+fixed $H\Lambda(c)M^3Q$. That near-scale payment remains open.
+The original near-shear geometry still has zero full value; an inactive
+branch is not substituted for its actual recharge.
+
+The price diverges as $c\downarrow0$. This theorem therefore does not
+control unblurred renewal, supply a cutoff-uniform allowance, or prove
+continuation. A moving cutoff additionally retains its activation work.
+An applied force contributes its full projected variation to the source;
+that contribution is not paid by the original unforced energy estimate.
+No obstruction to internally realizing a forced fine-scale mechanism
+is established by this coarse theorem.
+
+CCP1--CCP5 in \path{coarse_cooling_payment.py} and its result archive
+pin the accepted heat theorem, verify the finite covariance sources for
+all three legs, retain mixed phase and exact variance prices, and check
+original parent cancellation and the full generated source. Independent
+mean-zero quartic fixtures check the complete cooled variation.
+The constants, tail integrals and scaling are exact checks; Gaussian
+smoothing, the all-prefix actual payment and the stopping split remain
+analytic, not new Lean certificates. No Lean declaration or axiom changes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -8030,7 +8241,13 @@ Selective heat stopping reserve
  & Actual joint recharge has an explicit upper directional cost.
    Its all-prefix original payment, complete family and general
    continuation remain open \\
-Reached finer joint reaction
+Fixed-scale actual cooling recharge
+ & Original kinetic resources pay the complete joint nonlinear recharge
+   beyond each prescribed cooling scale, retaining both parents in both
+   domains; one nonnegative original reserve carries the actual clock
+ & The price diverges at zero cooling scale. Near-scale variations,
+   intrinsic pressure payment and continuation remain open \\
+ Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
  & Pointwise damping of the calibrated correction fails;
@@ -8258,6 +8475,12 @@ The current source entry points are:
        cooling commutators and source variations identify the actual
        joint recharge. Its original all-prefix payment remains open;
        no new Lean PDE theorem is asserted.
+ \item \path{coarse_cooling_payment.py} and its result archive:
+       complete finite filtering defects, covariance and mixed phase,
+       original joint source and Gaussian price checks support an analytic
+       actual fixed-scale history payment in both domains. The exact
+       stopping split retains the unpaid near-zero variations;
+       no full-family continuation or new Lean PDE theorem is asserted.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

@@ -68447,3 +68447,148 @@ and near-shear radius, replay the positive thermal datum, and retain
 both commutators and complete source variations. The stopping value,
 weak calculus, actual local transfer and conditional consumer remain
 analytic, not newly Lean-certified. No Lean declaration or axiom changes.
+
+## Original energy pays every fixed-scale cooling recharge
+
+[`coarse_cooling_payment.py`](coarse_cooling_payment.py) and its
+[`result archive`](coarse_cooling_payment_results.json) combine classical
+Gaussian smoothing with the selective heat reserve to pay a complete
+subcost of actual unforced histories. The fixed-scale theorem retains
+changing geometry, full pressure, both parents and generated outputs.
+The near-zero cooling history and complete continuation payment remain open.
+
+Let `u,U` be actual smooth unforced NS histories with the same viscosity,
+`w=u-U`, and
+
+```text
+a=N(u)-N(U)=N(w)+B(U,w)+B(w,U),
+M=||u0||2+||U0||2,
+Q=||u0||2^2+||U0||2^2.
+```
+
+The original kinetic inequalities give `||w(t)||2<=M` and
+`||u(t) tensor u(t)-U(t) tensor U(t)||L1<=Q` on every common smooth
+prefix. These constants do not assume a future gradient bound.
+For prescribed fixed `c>0`, define
+
+```text
+T_c(w)=Vheat(E_c w)=sup_(b>=c) integral_c^b h(E_s w) ds.
+```
+
+Its complete joint nonlinear recharge satisfies
+
+```text
+T_c^circ(w;a) <= Lambda(c) M^3 Q,
+Lambda_R3(c)  = (432/11) c^(-11/4),
+Lambda_T3(c)  = (139968/11) c^(-11/4)  for 0<c<=1,
+                8748 exp(-4(c-1))      for c>1.
+```
+
+The periodic relative field has zero mean, on the normalized period-`2pi`
+torus. The whole-space theorem uses the stated smooth finite-energy class
+and canonical pressure. Clarke variations retain the solenoidal physical
+space and the conserved periodic mean.
+
+### A finite original reserve follows the actual clock
+
+For every prescribed horizon `H`, the nonnegative reserve
+
+```text
+R_c^H(t)=T_c(w(t))+(H-t)Lambda(c)M^3Q
+```
+
+has `Dini R_c^H+nu h(E_c w)<=0` at each common smooth time `t<H`.
+Thus, uniformly before all compatible same-datum smooth prefixes,
+
+```text
+T_c(w(T))+nu integral_0^T h(E_c w(t)) dt
+                      <=T_c(w0)+H Lambda(c)M^3Q.
+```
+
+Here `T` is an interior time of their common smooth existence interval.
+Positive bursts may occur; the original remaining time and stock are
+carried across seams. A new allowance is not granted when geometry changes.
+This is a finite mathematical price derived from original kinetic
+resources and the horizon, not a claim that each event spends a fixed
+amount of physical kinetic energy.
+
+For the complete original coupled family,
+`||u0||2^2=(A^2+B^2+C^2)/2` and `||U0||2^2=(A^2+C^2)/2`.
+Its known triangular reference is global, and `T_c(B cos(z)e1)=0`.
+The actual fixed-scale payment therefore holds at every independent finite
+amplitude and positive viscosity, without perturbative smallness.
+
+The tail stock is genuinely positive for the accepted planar thermal datum
+when the prescribed cutoff lies inside its explicit positive cooling interval.
+This is a statement about its cooling observer, with the actual nonlinear
+source still retained in the history theorem.
+
+### Full smoothing, pressure and mixed phase
+
+For `v=E_s w`, `xi=E_s a`, complete pressure and gradient-cross estimates give
+
+```text
+|Dh(v)[xi]| <= 54 ||v||inf ||grad v||inf
+                  (||xi||2 ||grad v||2+||v||2 ||grad xi||2).
+```
+
+Lipschitz clipping covers zero heads without differentiating a spatial
+hard selector. The full hot tensor input has its original `L1` bound `Q`.
+Gaussian or lattice estimates therefore give rates `108 M^3Q s^(-15/4)`
+on `R3`, `34992 M^3Q s^(-15/4)` for small cooling times on `T3`, and
+`34992 M^3Q exp(-4(s-1))` for large cooling times on `T3`.
+Integrating all cooling times from `c` to infinity pays the complete tail.
+
+The finite filtering identity is retained for each of the three source legs:
+
+```text
+E_s B(a,b)-B(E_s a,E_s b)
+ =2 integral_0^s E_(s-r) sum_j B(partial_j E_r a,partial_j E_r b) dr.
+```
+
+For ordered tensors `tau_s(a,b)=E_s(a tensor b)-E_s a tensor E_s b`,
+this source is `-P div tau_s(b,a)`. The self-covariance is positive
+semidefinite with trace integral `||w||2^2-||E_s w||2^2`; its projected
+work has no imposed sign. An exact orthogonal initial pair retains equal
+total original energy under a relative phase reversal, while its complete
+mixed covariance reverses with the same visible parent.
+
+The exact original joint source cancels at time zero, although each
+parent leg may be nonzero. Its full next source contains all three
+components and has squared norm `A^2 B^2 C^2/12`. The projection and shared
+parent choices are retained before any upper bound is taken.
+
+### The remaining physical obligation is near zero cooling
+
+With `G_r=integral_0^r h(E_s w) ds` and
+`Vle_c=sup_(0<=r<=c)G_r`, the exact split is
+
+```text
+Vheat=max{Vle_c,G_c+T_c}.
+```
+
+Retain the actual active branch, including both at equality. Its near-scale
+variations `Vle_c^circ` and `G_c^circ`, together with intrinsic pressure work,
+still need an original subunit-diffusion payment. Such a payment would
+combine with the proved coarse allowance and the existing continuation
+consumer. The original near-shear zero value remains valid; an inactive
+branch does not replace its actual recharge.
+
+The price diverges as `c` tends to zero. This does not establish a cutoff
+uniform allowance or unblurred regularity. An evolving cutoff retains its
+additional activation work. An applied force adds its projected source
+variation, which the unforced energy estimate does not pay. Internal
+realization of a forced fine-scale mechanism is not excluded by this theorem.
+
+```bash
+python3 lean/navier-stokes/labs/coarse_cooling_payment.py
+```
+
+CCP1--CCP5 pin the accepted heat inputs, independently verify the complete
+finite covariance sources, preserve mixed phase and exact variance prices,
+check the original coupled sources and their full projection, and retain
+independent mean-zero quartic variations. Constants, tail integrals and
+scaling checks pass. Gaussian smoothing, the actual all-prefix fixed-scale
+payment and the stopping split are analytic, not new Lean PDE certificates.
+No Lean declaration or axiom changes. The complete independent-family
+renewal, general geometry and continuation remain open.

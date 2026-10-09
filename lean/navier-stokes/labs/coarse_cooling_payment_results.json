@@ -1,0 +1,207 @@
+{
+  "full_filtering": {
+    "full_defects": [
+      {
+        "r": "1/2",
+        "leg": "intrinsic",
+        "modes": 26,
+        "squared_L2": "68794282949/243605176320"
+      },
+      {
+        "r": "1/2",
+        "leg": "first_parent",
+        "modes": 14,
+        "squared_L2": "325963959389/3846773145600"
+      },
+      {
+        "r": "1/2",
+        "leg": "second_parent",
+        "modes": 18,
+        "squared_L2": "529384185857/61548370329600"
+      },
+      {
+        "r": "1/4",
+        "leg": "intrinsic",
+        "modes": 26,
+        "squared_L2": "5023194998482069235/58258564779664736256"
+      },
+      {
+        "r": "1/4",
+        "leg": "first_parent",
+        "modes": 14,
+        "squared_L2": "19435917025453205/645381439667306496"
+      },
+      {
+        "r": "1/4",
+        "leg": "second_parent",
+        "modes": 18,
+        "squared_L2": "29712628463744489/10326103034676903936"
+      }
+    ],
+    "full_integral": "E_s B(a,b)-B(E_s a,E_s b)=2 integral_0^s E_(s-r) sum_j B(partial_j E_r a,partial_j E_r b) dr",
+    "covariance": "tau_s(a,b)=E_s(a tensor b)-E_s a tensor E_s b; B(a,b) defect=-P div tau_s(b,a)",
+    "self_covariance": "tau_s(w,w) is positive semidefinite, but its projected work has no imposed sign.",
+    "trace": "integral tr(tau_s(w,w))=||w||2^2-||E_s w||2^2",
+    "mixed_phase": "The orthogonal U,w fixture has equal total original energy for U+w and U-w, and opposite full mixed covariance with the same U."
+  },
+  "original_sources": [
+    {
+      "A": "3",
+      "B": "1",
+      "C": "1",
+      "nu": "1/5000",
+      "energy": "11/2",
+      "reference_energy": "5",
+      "both_parent_squared": [
+        "1/8",
+        "1/8"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "3/4"
+    },
+    {
+      "A": "-2",
+      "B": "3/2",
+      "C": "2/5",
+      "nu": "1/7",
+      "energy": "641/200",
+      "reference_energy": "52/25",
+      "both_parent_squared": [
+        "9/200",
+        "9/200"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "3/25"
+    },
+    {
+      "A": "1/3",
+      "B": "-2",
+      "C": "-3",
+      "nu": "2/3",
+      "energy": "59/9",
+      "reference_energy": "41/9",
+      "both_parent_squared": [
+        "9/2",
+        "9/2"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "1/3"
+    },
+    {
+      "A": "0",
+      "B": "2",
+      "C": "3",
+      "nu": "1/5",
+      "energy": "13/2",
+      "reference_energy": "9/2",
+      "both_parent_squared": [
+        "9/2",
+        "9/2"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "0"
+    },
+    {
+      "A": "2",
+      "B": "0",
+      "C": "3",
+      "nu": "1/5",
+      "energy": "13/2",
+      "reference_energy": "13/2",
+      "both_parent_squared": [
+        "0",
+        "0"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "0"
+    },
+    {
+      "A": "2",
+      "B": "3",
+      "C": "0",
+      "nu": "1/5",
+      "energy": "13/2",
+      "reference_energy": "2",
+      "both_parent_squared": [
+        "0",
+        "0"
+      ],
+      "initial_joint_source_zero": true,
+      "generated_joint_source_squared": "0"
+    }
+  ],
+  "complete_joint_variations": [
+    {
+      "r": "1/2",
+      "joint_variation": "78733226078099661089909/92005578038971214069760000",
+      "original_energy_price": "7482545899955872461165988021538933453232847789274404747091945151/221830226118014039091958972753275955802624615611000422400",
+      "complete_source_modes": 60
+    },
+    {
+      "r": "1/4",
+      "joint_variation": "2155273687759470048905371819/35081760362833556277968240640000",
+      "original_energy_price": "606086217896425669354445029744653609711860670931226784514447557231/908616606179385504120663952397418314967550425542657730150400",
+      "complete_source_modes": 60
+    }
+  ],
+  "positive_tail_stock": {
+    "datum": "(epsilon*phi*cos(ny), cos(x)+cos(2x)-epsilon*phi_x*sin(ny)/n, 0); phi=[(1+cos x)/2]^8.",
+    "cutoff": "626873439855191643775816414200206547281797936048050515419221571910394960628767224419929522909034786811238370031638041921134086231851663831912819534406966134777894198208494087290946393973383399048238084196274279160350962692821361205148119151846085271783775425849551754910835673153771/5727739807174316649879930733052906904144512752794757300001524310940175149056243984060376804025269934226528602194922837651803492581220027517976228818247795970637579393636719314078217654759594372561312236994936297578986450005941615860303509852171661848533735944230938989249995989487201178665029685312539852800000",
+    "cooling_endpoint": "626873439855191643775816414200206547281797936048050515419221571910394960628767224419929522909034786811238370031638041921134086231851663831912819534406966134777894198208494087290946393973383399048238084196274279160350962692821361205148119151846085271783775425849551754910835673153771/2863869903587158324939965366526453452072256376397378650000762155470087574528121992030188402012634967113264301097461418825901746290610013758988114409123897985318789696818359657039108827379797186280656118497468148789493225002970807930151754926085830924266867972115469494624997994743600589332514842656269926400000",
+    "tail_value_lower": "95491785231798979775293882235641148844574111373870574655464688507660134590697121492471118240762030402088524732353553087188026086931360117052446389124207259201292908056726169502531640843536413009044862024139034335439004047704785097830979287467515379454598691448037058337303311279653176879926359995009169072978752214587252346625226397465880051818963903024944392711028199963070855635924200074768236937616108470029551146176707487286409670135004489633782012101497333870640511169854203745145684669636421790935779279013433586089733204680279400656740783410730317366999467163/1858987352935633498001690441354446546353695306588279882159480841931258082459707766827481109006581137991344288371766389270949709129726264273603569532350297099419228649479196381865747314014503513133470598433654082909120123145282483140635905684093444886456402120639565209004150018074003914891898439358325610804648438228494109334649779229971990234586332041854066810543696538446049777573781259894441121758270900380631333576694846797381641072065011922970859713593035120359852400783777636219644064134224713720461368222600111433784057512645378736061906058194609483571981532294963802373357568000000000",
+    "scope": "Positive tail stock follows the accepted complete cooling interval. It is not a nonlinear NS simulation or a cutoff-uniform bound."
+  },
+  "physical_prices": {
+    "pointwise": "|Dh(v)[xi]|<=54 ||v||inf ||grad v||inf (||xi||2 ||grad v||2+||v||2 ||grad xi||2)",
+    "original_source": "a=N(u)-N(U)=N(w)+B(U,w)+B(w,U)",
+    "resources": "M=||u0||2+||U0||2, Q=||u0||2^2+||U0||2^2",
+    "periodic_near_rate": "34992 M^3 Q s^(-15/4), 0<s<=1, relative mean zero",
+    "periodic_late_rate": "34992 M^3 Q exp(-4(s-1)), s>=1, relative mean zero",
+    "periodic_tail": "Lambda_T(c)=139968 c^(-11/4)/11 for0<c<=1;8748 exp(-4(c-1)) for c>1",
+    "whole_space_rate": "108 M^3 Q s^(-15/4)",
+    "whole_space_tail": "Lambda_R(c)=432 c^(-11/4)/11",
+    "actual_history": "T_c(w(T))+nu integral_0^T h(E_c w(t))dt<=T_c(w0)+H Lambda(c) M^3 Q, all same-datum smooth prefixes T<=H",
+    "nonnegative_original_reserve": "R_c^H(t)=T_c(w(t))+(H-t)Lambda(c)M^3Q; R_c^H>=0, Dini R_c^H+nu h(E_c w)<=0, for0<=t<=H on the actual smooth prefix.",
+    "exact_split": "Vheat=max{Vle_c,G_c+T_c}, Vle_c=sup_(0<=r<=c)G_r, G_r=integral_0^r h(E_s w)ds, T_c=Vheat(E_c w)",
+    "fine_boundary": "Clarke variations of Vle_c and G_c, with the actual active branch, remain unpaid. Lambda diverges as c tends to zero. A varying cutoff retains its activation cost."
+  },
+  "input_receipt_sha256": "8fbf91734a53f7d8b54d81158b43291788ed67f2be993c7f3e977bec0d9a15cc",
+  "full_independent_family_closed": false,
+  "general_data_closed": false,
+  "trust": "Exact complete operators and constant checks. Gaussian bounds, fixed-scale actual history payment, Bellman split and physical transfer are analytic, not new Lean certificates.",
+  "source_sha256": "731141f2874ebdc2149559da6a51c90f61ee787e1d328a928428140e77baadc6",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "heat_stopping_reserve.py": "5711e2c35650f6c4dc50d2bb0b7b8877414e05e9b116e980c3d739ebac9c7716",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "positive_head_reserve.py": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}
