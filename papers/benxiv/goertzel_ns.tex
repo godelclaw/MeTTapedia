@@ -194,6 +194,13 @@ kinetic energy decreases, refuting universal instantaneous heat payment.
 The reserve pays this release without assuming a favorable sign.
 Internal parent feeding, component pressure exchange and changing pressure
 geometry remain explicit obligations beyond this invariant class.
+A complete trace-free pressure estimate now gives a nonnegative thermal
+reserve for smooth three-dimensional fields in both domains. It pays signed
+heat release while retaining every gradient. Actual original coupled
+histories recharge that reserve: their quartic pressure work is positive
+while their joint geometric work initially depletes. Small positive
+viscosity refutes a zero-allowance extension of this completion; the finite
+original bank and the full signed-history allowance remain available.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -6743,6 +6750,195 @@ archive retain six complete frequency/amplitude/viscosity fixtures,
 three independent scalar-phase fixtures, the Bellman identity and two
 physical feedback triads. No new Lean declaration or axiom is introduced.
 
+\subsection{Complete thermal payment and original coupled-parent recharge}
+\label{sec:current-tracefree-thermal-reserve}
+
+The pressure-based geometry meter can increase under viscosity. The
+velocity fourth moment nevertheless decreases in the heat direction.
+A nonnegative difference between the two pays this release. The complete
+nonlinear fluid can refill the difference, so its recharge remains in
+the actual history bill.
+
+Use the canonical zero-mean pressure on the normalized periodic domain
+and the existing complete relative objects
+\[
+ s=|w|^2,\quad F=\langle s^2\rangle,\quad
+ p=\mathcal T(w\otimes w),\quad b=p+s/2,\quad
+ J=F/4+3\|b\|_2^2.
+\]
+Set $D_s=\|\nabla s\|_2^2$, $Z=\langle s|\nabla w|^2\rangle$ and
+$\mathcal D_J=\nu(D_s/2+Z+6\|\nabla b\|_2^2)$.
+
+\begin{proposition}[Complete signed thermal payment; analytic]
+\label{prop:current-tracefree-thermal-payment}
+For every smooth solenoidal three-dimensional periodic field, define
+\begin{equation}\label{eq:current-tracefree-thermal-stock}
+ \mathcal R=\frac52F-J\ge0,\qquad
+ \mathcal C_{\rm heat}=\frac52\nu(2D_s+4Z)-\mathcal D_J
+                         \ge\frac94\nu D_s.
+\end{equation}
+With $\mathcal H_J=DJ[\nu\Delta w]+\mathcal D_J$, the full heat
+variation obeys
+\[
+           D\mathcal R[\nu\Delta w]+\mathcal H_J
+                         =-\mathcal C_{\rm heat}\le0.
+\]
+Consequently every pure-heat prefix has
+$\mathcal R(w(T))+\int_0^T\mathcal H_J\le\mathcal R(w_0)$.
+The same stock and thermal inequality hold for smooth solenoidal
+$H^4(\mathbb R^3)$ fields, with the canonical Fourier pressure.
+\end{proposition}
+
+\begin{proof}
+Let $M=w\otimes w-sI/3$. Pointwise,
+\[
+ |M|_F^2=\frac23s^2,\qquad
+ |\partial_jM|_F^2=2s|\partial_jw|^2+
+                              \frac23(w\cdot\partial_jw)^2.
+\]
+At each nonzero Fourier mode the pressure multiplier restricted to
+trace-free matrices has squared norm $2/3$: the matrix
+$kk^{\mathsf T}/|k|^2-I/3$ has precisely that Frobenius norm.
+On the torus, put $\mu=\langle s\rangle$. The zero-mode correction gives
+$b=\mathcal T(M)+s/6+\mu/3$ and $\langle b\rangle=\mu/2$. Thus
+\[
+ \|b\|_2^2\le\frac{\mu^2}{4}+
+ \left(\frac23\sqrt F+\frac16\sqrt{F-\mu^2}\right)^2
+                         \le\frac34F.
+\]
+The last gap is
+$\frac29(\sqrt{F-\mu^2}-\sqrt F/2)^2$. Hence $J\le5F/2$.
+For gradients, Parseval gives
+$\|\nabla\mathcal T(M)\|_2^2\le4Z/3+D_s/9$.
+The weighted Young inequality with coefficients $9/8$ and $9$ yields
+\[
+ \|\nabla b\|_2^2\le\frac32Z+\frac38D_s,\qquad
+ \mathcal D_J\le\nu\left(10Z+\frac{11}{4}D_s\right).
+\]
+Finally $DF[\nu\Delta w]=-\nu(2D_s+4Z)$, so the complete heat
+identity and margin follow. On $\mathbb R^3$ there is no mean term:
+$b=\mathcal T(M)+s/6$, $\|b\|_2^2\le25F/36$ and $J\le7F/3$.
+The same gradient estimate completes the proof.
+\end{proof}
+
+This signed estimate retains the full nonlocal pressure and every
+direction gradient. The heat generator is the Brownian viscous generator;
+on an actual NS history its other directions cannot be dropped.
+The complete $n=32$ cellular datum above satisfies the estimate despite
+$\mathcal H_J>\mathcal D_J$. No favorable instantaneous heat sign is
+assumed, and no positive-part bound for all nonlinear sources is asserted.
+
+\paragraph{The actual recharge is retained.}
+For the complete relative equation
+$w'=\nu\Delta w+N(w)+L_U(w)$, put
+$Q_p=\langle p\,w\cdot\nabla s\rangle$ and
+$\mathcal I_J=DJ[N]$. Both pressure legs and integration by parts give
+\begin{equation}\label{eq:current-tracefree-full-recharge}
+ \begin{split}
+ DF[N]&=4Q_p,\qquad D\mathcal R[N]=10Q_p-\mathcal I_J,\\
+ \mathcal R'+\mathcal I_J+\mathcal H_J
+       &=10Q_p-\mathcal C_{\rm heat}+D\mathcal R[L_Uw].
+ \end{split}
+\end{equation}
+A force adds its full $D\mathcal R[\text{force}]$ to this balance.
+The thermal inequality also holds in forced equations and alone cannot
+exclude the forced renewal mechanism.
+
+\begin{proposition}[Actual original coupled histories recharge; analytic]
+\label{prop:current-tracefree-original-recharge}
+Retain $u_0=(A\cos y+B\cos z,0,C\cos x)$, the full evolving
+triangular reference $U_0=(A\cos y,0,C\cos x)$, and $w=u-U$.
+For every fixed finite nondegenerate amplitude triple and $\nu>0$,
+the actual local smooth NS history has, with $P_*=A^2B^6C^2$,
+\begin{equation}\label{eq:current-tracefree-original-law}
+ \begin{split}
+ Q_p&=\frac7{85536}P_*t^5+O(t^6),\\
+ \mathcal I_J&=-\frac{607}{5645376}P_*t^5+O(t^6),\\
+ D\mathcal R[N]&=\frac{5227}{5645376}P_*t^5+O(t^6).
+ \end{split}
+\end{equation}
+Thus intrinsic joint geometry depletes while the thermal reserve
+recharges and ordinary quartic pressure work is positive.
+The original stock is $\mathcal R(w_0)=9B^4/16$.
+
+For each such fixed amplitude triple, a sufficiently short common
+NS/Euler interval $[0,\tau]$ and sufficiently small positive viscosity
+also give
+\[
+ \int_0^\tau(10Q_p-\mathcal C_{\rm heat}-E_\alpha)
+           >\theta\int_0^\tau\mathcal D_\alpha,
+                                  \qquad 0\le\theta\le1.
+\]
+This refutes a zero-allowance extension of the thermal completion,
+not a finite original-data history payment.
+\end{proposition}
+
+\begin{proof}
+The complete canonical NS coefficient recurrence and independent full
+derivative recurrences give \eqref{eq:current-tracefree-original-law}.
+They retain every generated Fourier output, all formal viscosity terms
+and both reference-parent legs. Smooth local PDE differentiability
+transfers these finite Taylor coefficients to actual histories, with
+remainders depending on the fixed full datum and viscosity.
+
+At zero viscosity choose a short local Euler interval on which $Q_p>0$
+for $0<t\le\tau$. Uniform local high-Sobolev estimates for NS/Euler,
+and the difference energy estimate with source $\nu\Delta u^{\rm Euler}$,
+give convergence of the complete NS and reference fields on this interval.
+Their displayed spatial norms are uniformly bounded. Since
+$0\le E_\alpha\le\mathcal D_J$ and
+$\mathcal D_\alpha=\mathcal D_J-E_\alpha$, for $0\le\theta\le1$,
+\[
+ E_\alpha+\theta\mathcal D_\alpha\le\mathcal D_J,\qquad
+ \mathcal C_{\rm heat}+\mathcal D_J
+                         =\frac52\nu(2D_s+4Z).
+\]
+The last expression has integral $O(\nu)$, whereas
+$10\int_0^\tau Q_p\to10\int_0^\tau Q_p^{\rm Euler}>0$.
+This proves the positive-viscosity assertion without a global inviscid
+limit or a future solution bound.
+\end{proof}
+
+The precise failure is unpaid recharge of this thermal completion.
+The original bank may pay a burst, and signed later geometry may pay
+more. The original GCC8 condition and the stochastic-geometric route
+remain open. A fourth-moment upper envelope also removes the favorable
+joint pressure cancellation at the first intrinsic return;
+its replacement cannot be credited as geometric depletion.
+
+\paragraph{A remaining sufficient pressure contract.}
+The established full reference bounds give, with $c_4=1+2C_4$,
+\[
+ |DF[L_Uw]|\le4c_4g_WF,\qquad
+ |D\mathcal R[L_Uw]|\le(74+76C_4)g_WF,
+                       \qquad \int_0^\infty g_W\le G_{W0}<\infty.
+\]
+Changed actual parents still reside in $w$. The exact combined balance is
+\begin{equation}\label{eq:current-tracefree-pressure-contract}
+ \left(\frac52F\right)'+\mathcal D_\alpha
+     =10Q_p-\mathcal C_{\rm heat}-E_\alpha+\frac52DF[L_Uw].
+\end{equation}
+If one finite original $R_H$ and $0\le\theta<1$ bound
+$\int_0^T(10Q_p-\mathcal C_{\rm heat}-E_\alpha)
+ \le R_H+\theta\int_0^T\mathcal D_\alpha$
+before every same-datum smooth prefix $T\le H$, Gronwall gives
+\[
+ F(T)\le\left[F(0)+\frac25\max\{R_H,0\}\right]e^{4c_4G_{W0}}.
+\]
+Quartic reconstruction and the established analytic enstrophy transfer
+then supply the unchanged periodic continuation premise. The signed
+pressure-history hypothesis is open through the complete independent
+coupled-parent original transient. The whole-space thermal estimate
+does not transfer this periodic family or its conditional consumer to
+finite-energy whole space.
+
+TTR1--TTR5 in \path{tracefree_thermal_reserve.py} and its result archive
+retain six complete physical fixtures, the explicit forcing defect,
+the mean correction and seven independent full NS recurrences.
+The multiplier proof, actual local transfer, small-viscosity obstruction
+and history implication are analytic, not newly Lean-certified.
+No new Lean declaration or axiom is introduced.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -6956,6 +7152,11 @@ Cellular stochastic Bellman reserve
    identified scalar Bellman inequality; analytic all-time original payment
  & Autonomous parents; internal feeding, component pressure exchange and
    general pressure geometry need payment beyond this invariant class \\
+Complete thermal reserve and original recharge
+ & Analytic trace-free multiplier and complete heat payment in both domains;
+   exact full fields and actual original-family recharge law
+ & A zero-allowance completion fails at positive viscosity;
+   finite original signed pressure payment and full-family closure remain open \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -7148,6 +7349,13 @@ The current source entry points are:
        and component pressure exchange remain in its broader defect.
        PDE construction, stochastic identification and payment are analytic;
        mutual parent renewal and the original full transient remain open.
+ \item \path{tracefree_thermal_reserve.py} and its result archive:
+       TTR1--TTR5 retain the complete trace-free pressure and mean correction,
+       every thermal gradient, the explicit forcing defect and independent
+       full NS recurrences. Analytic actual original histories recharge the
+       thermal reserve while joint geometry initially depletes. The remaining
+       original signed pressure contract gives conditional continuation;
+       its full independent-family payment is open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

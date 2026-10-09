@@ -86,6 +86,18 @@ three-dimensional renewal defect retains internal parent feeding,
 component pressure exchange and the changed pressure geometry; the full
 independent coupled-parent payment remains open.
 
+The [complete thermal reserve](labs/README.md#complete-thermal-payment-retains-original-coupled-parent-recharge)
+extends the heat payment to smooth three-dimensional fields in both domains.
+A nonnegative difference between the velocity fourth moment and the joint
+pressure stock pays complete signed heat release, retaining every gradient.
+The original coupled histories recharge this stock: their quartic pressure
+work is positive while their joint geometric work initially depletes.
+Small positive viscosity also refutes a zero-allowance extension of the new
+pressure contract. A finite original history allowance remains possible.
+The multiplier estimate, actual local transfer and conditional continuation
+are analytic with exact checks, not new Lean PDE theorems. Full independent
+family payment through the original transient remains open.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

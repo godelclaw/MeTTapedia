@@ -67587,3 +67587,191 @@ python3 lean/navier-stokes/labs/cellular_thermal_reserve.py
 
 The result archive pins the source and its mathematical dependencies.
 No new Lean declaration or axiom is introduced.
+
+## Complete thermal payment retains original coupled-parent recharge
+
+The thermal payment now applies to complete smooth three-dimensional fields.
+It keeps the full nonlocal pressure tensor and all direction gradients.
+The same original coupled histories also expose the payment's nonlinear
+recharge. These are analytic field and actual-history results supported by
+exact full Fourier checks, not new Lean PDE theorems or full family closure.
+
+### A nonnegative stock pays complete signed heat release
+
+Use normalized volume on the period-`2*pi` torus. For a smooth solenoidal
+field `w`, let
+
+```text
+s=|w|^2, F=mean(s^2), mu=mean(s),
+p=T(w tensor w), b=p+s/2, J=F/4+3||b||_2^2,
+Ds=||grad s||_2^2, Z=mean(s|grad w|^2),
+D_J=nu*(Ds/2+Z+6||grad b||_2^2).
+```
+
+Pressure uses the canonical zero-mean multiplier
+`T_ij(k)=-k_i*k_j/|k|^2` at nonzero modes and zero at the origin.
+Set `M=w tensor w-s*Id/3`. Its exact pointwise and derivative norms are
+
+```text
+|M|_F^2=2s^2/3,
+|partial_j M|_F^2=2s|partial_j w|^2+(2/3)(w.partial_j w)^2.
+```
+
+On trace-free matrices, the multiplier has norm `sqrt(2/3)`.
+The mean correction is essential:
+`b=T(M)+s/6+mu/3`, with `mean(b)=mu/2`. Parseval and the triangle
+inequality give
+
+```text
+||b||_2^2 <= mu^2/4+[(2/3)sqrt(F)+(1/6)sqrt(F-mu^2)]^2
+           <= 3F/4.                                      (TTR1)
+```
+
+The last gap is the nonnegative square
+`(2/9)[sqrt(F-mu^2)-sqrt(F)/2]^2`.
+For gradients, the full trace-free estimate gives
+`||grad T(M)||_2^2<=4Z/3+Ds/9`.
+Weighted Young with coefficients `9/8` and `9` therefore yields
+
+```text
+||grad b||_2^2<=3Z/2+3Ds/8,
+D_J<=nu*(10Z+11Ds/4).                                  (TTR2)
+```
+
+On `R3`, for smooth solenoidal `H4` fields, there is no torus mean
+term. The same multiplier proof gives the stronger
+`||b||_2^2<=25F/36`, and the identical gradient bound.
+This regularity also justifies the heat variations and integration by parts.
+It does not transfer the periodic cosine datum to finite-energy whole space.
+
+Define the state reserve and the retained thermal margin
+
+```text
+R(w)=5F/2-J>=0,
+C_heat=(5/2)*nu*(2Ds+4Z)-D_J>=9nu Ds/4.
+```
+
+The exact quartic heat variation is
+`DF[nu Delta w]=-nu*(2Ds+4Z)`.
+If `H_J=DJ[nu Delta w]+D_J`, then
+
+```text
+DR[nu Delta w]+H_J=-C_heat<=0.                          (TTR3)
+```
+
+Thus every pure-heat prefix has
+`R(w(T))+integral_0^T H_J<=R(w0)`.
+This is a signed heat payment, not a bound on the positive part of every
+full nonlinear source. The generator `nu Delta` is the Brownian viscous
+generator. On actual NS histories its nonlinear and parent directions
+must also remain in the balance; the heat segment is not a substitute fluid.
+The complete `n=32` actual cellular heat-release fixture is paid by this
+stock despite `H_J>D_J`.
+
+### Actual original histories refill the reserve
+
+Retain the complete relative equation
+
+```text
+w'=nu Delta w+N(w)+L_U(w),
+u0=(A cos y+B cos z,0,C cos x),
+U0=(A cos y,0,C cos x), w=u-U.
+```
+
+`U` is the full evolving nonlinear triangular reference. Every generated
+actual parent, pressure phase and geometry change remains in `w`.
+Define `Q_p=mean(p*w.grad s)` and `I_J=DJ[N]`. Complete integration by
+parts and both pressure legs give
+
+```text
+DF[N]=4Q_p,
+DR[N]=10Q_p-I_J,
+R'+I_J+H_J=10Q_p-C_heat+DR[L_U(w)].                     (TTR3)
+```
+
+The original stock is `R(w0)=9B^4/16`. Nothing at a later seam grants a
+new original allowance. A force adds its full `DR[force]` to this identity;
+the thermal estimate itself also holds for forced equations and cannot
+establish an unforced renewal obstruction by itself.
+
+With `P*=A^2*B^6*C^2`, complete independent parameter recurrences give
+
+```text
+Q_p= (7/85536)*P* t^5+O(t^6),
+I_J=-(607/5645376)*P* t^5+O(t^6),
+DR[N]=(5227/5645376)*P* t^5+O(t^6).                    (TTR4)
+```
+
+For every fixed finite nondegenerate amplitude triple and positive
+viscosity, smooth actual local NS solutions inherit these signs for
+sufficiently small positive time. The original joint geometric stock
+depletes in the intrinsic direction, while ordinary quartic pressure
+work is positive. Replacing the joint geometry by its fourth-moment
+upper envelope therefore loses a real favorable cancellation.
+These jets retain all Fourier outputs and both moving-parent legs;
+they are not a closed finite-mode NS construction.
+
+There is also an actual positive-viscosity obstruction to a zero-allowance
+extension of the new contract. Fix the nondegenerate amplitudes and a
+sufficiently short common NS/Euler interval `[0,tau]`. At zero viscosity,
+`Q_p>0` on `(0,tau]`. Uniform local high-Sobolev bounds and the standard
+difference energy estimate give convergence of actual NS to Euler on
+this interval as `nu` tends to zero. With the complete gated observer,
+`0<=E_alpha<=D_J` gives `E_alpha+theta*D_alpha<=D_J` for `theta<=1`.
+The complete `C_heat+D_J=(5/2)*nu*(2Ds+4Z)` is `O(nu)`. Hence,
+for all sufficiently small positive viscosities,
+
+```text
+integral_0^tau(10Q_p-C_heat-E_alpha)
+             > theta*integral_0^tau D_alpha, for every 0<=theta<=1.
+```
+
+This analytic actual-history argument refutes an unpaid instantaneous
+or zero-allowance extension of this thermal completion. The finite
+original bank and a signed additional allowance remain available.
+It does not refute Ben's mechanism, the original GCC8 contract, or NS
+regularity, and it does not claim a global inviscid limit.
+
+### The remaining sufficient pressure contract
+
+The full known-reference bounds already give, with `c4=1+2C4`,
+`|DF[L_Uw]|<=4c4*g_W*F` and
+`|DR[L_Uw]|<=(74+76C4)*g_W*F`.
+The original `integral g_W<=G_W0` is finite; changed actual parents are
+not replaced by this reference coefficient.
+With the existing `D_alpha=D_J-E_alpha>=0`, the exact combined balance is
+
+```text
+(5F/2)'+D_alpha=10Q_p-C_heat-E_alpha+(5/2)DF[L_Uw].      (TTR5)
+```
+
+If one finite original `R_H` and `0<=theta<1` give, before every same-datum
+smooth prefix `T<=H`,
+
+```text
+integral_0^T(10Q_p-C_heat-E_alpha)
+                 <=R_H+theta*integral_0^T D_alpha,
+```
+
+Gronwall gives the original bound
+`F(T)<=[F0+(2/5)max(R_H,0)]*exp(4c4*G_W0)`.
+Quartic reconstruction and the established analytic enstrophy transfer
+then supply the unchanged periodic continuation consumer.
+This is a sufficient implication. Its signed pressure-history premise
+remains open through the full independent-family original transient.
+The heat repair does not prove that premise or a whole-space family payment.
+
+TTR1--TTR5 retain six complete physical fixtures, including a nonzero mean,
+the accepted positive heat release and genuine 3D pressure work. Seven
+independent full NS derivative recurrences check the formal parameter law,
+including changed signs, independent ratios and degenerate faces:
+
+```bash
+python3 lean/navier-stokes/labs/tracefree_thermal_reserve.py
+```
+
+The result archive pins the source and its mathematical dependencies.
+The multiplier proof, actual local transfer, small-viscosity obstruction
+and conditional history implication are analytic; no Lean declarations
+or axioms change. Full arbitrary-data, changing-scale and both-domain
+continuation remain the goal.
