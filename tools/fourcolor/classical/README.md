@@ -1,5 +1,33 @@
 # Classical Four Colour sources and compression baseline
 
+The [branched-construction replay](branched-constructor-repair-replay.json)
+checks five overlapping `B_(0,0)` fullerene constructions, with vertex
+counts `20 → 26 → 32 → 38 → 44 → 50`. The starting rotation is explicit.
+Each subsequent occurrence meets the preceding inserted patch. Complete
+rotations, ordered ports and the two new internal chords determine the
+literal operation. Each inverse removes six vertices; all six maps remain
+connected, bridgeless, spherical and cubic, with twelve pentagons.
+
+Exhaustive enumeration covers every proper smaller-map Tait colouring
+for these five operations: 357 classes modulo global colour permutation,
+or 2,142 inputs including all six palettes. Actual exterior component
+switches lead each input to a proper reconstructed colouring. Closed
+components are included; palette normalization only changes the search
+representation and is explicitly lifted back to the physical field.
+A separate five-step history uses the same actual intermediate maps and
+colourings. The repairs in these five cases use at most two component
+switches, without asserting that bound in other contexts.
+
+These are independent finite program checks, with no Lean repair
+certificate or unbounded family theorem. Geometric supply outside these
+five maps, universal contextual repair and an integrated coverage branch
+remain open. No catalogue, certificate-dependency or checking-time saving
+is credited.
+
+```sh
+python3 tools/fourcolor/classical/check_branched_constructor_repair.py --check
+```
+
 The [residual joint-repair receipt](residual-joint-repair-measurements.json)
 closes the native terminal obligation of the joint stopping law. Six
 saturated-region switches and one whole-right-cap palette swap act on the

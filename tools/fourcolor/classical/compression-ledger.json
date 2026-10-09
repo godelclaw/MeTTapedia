@@ -57,6 +57,24 @@
   },
   "experiments": [
     {
+      "name": "complete actual repair spaces for overlapping branched constructions",
+      "record": "branched-constructor-repair-replay.json",
+      "checker": "check_branched_constructor_repair.py",
+      "status": "Five actual B_(0,0) constructions grow 20 to 50 vertices; every proper smaller-map colouring in each finite case is repaired and reconstructed.",
+      "evidence": "Independent finite program replay, not a Lean theorem. Exhaustive actual exterior fields and all components, including closed components; all six palettes are lifted physically. A five-step history shares the exact intermediate maps and colourings.",
+      "permitted_smaller_colourings_modulo_palette": 357,
+      "verified_smaller_colourings_including_all_six_palettes": 2142,
+      "exterior_colourings_modulo_palette": 3815,
+      "inverse_vertex_decrease_per_case": 6,
+      "maximum_switches_in_these_cases": 2,
+      "scope": "Only the five recorded spherical cubic maps with twelve pentagons. No universal contextual repair, uniform history bound, unbounded occurrence supply or complete coverage theorem is established.",
+      "credited_compression": false,
+      "configurations_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "integrated_into_complete_four_color_assembly": false,
+      "next_obligation": "A structural repair or reducing/separating alternative for literal branched or strip constructions, retaining the actual evolving field and independently justified geometric supply."
+    },
+    {
       "name": "common-boundary-support certificates",
       "record": "common-support-probe.json",
       "status": "stopped after bounded negative search",
