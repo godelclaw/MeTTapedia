@@ -3840,3 +3840,28 @@ smaller replacement, meaningful internal family variation and continuing
 descent remain to be established. In particular, arbitrary exterior size is
 not the required internal variation. This repair law removes no catalogue
 entry or independent classical certificate dependency.
+
+
+### Branched corner: reuse of facial recognition and strict reduction
+
+The [recognition receipt](branched-corner-recognition-measurements.json)
+records an exact isomorphism between the thirteen-vertex branched patch and
+`MixedDiamondPatch.Tangle.piece`. It preserves all internal edge pairs and
+cyclic stars; its explicit port correspondence is `[5,4,3,2,1,0,6]`.
+`BranchedCornerRecognition.recognized` transports the existing actual-map
+facial recognition into the literal branched representation.
+
+The joint consumer `recognized_strict_reduction` retains the recognized
+occurrence and reuses the existing five-vertex seven-port path replacement.
+Thirteen vertices are removed and five introduced, so the whole map loses
+eight vertices. The smaller map remains connected, bridgeless, spherical
+and cubic, and its colouring reconstructs an actual source colouring. The
+local central pentagon with consecutive neighbouring lengths five, six,
+five and the stated ambient normal form remain explicit hypotheses.
+
+The four-root dependency audit found only the standard axioms and excludes
+original rank certificates and complete Four Colour endpoints. No new
+colouring or strategy table is introduced. This is exact reuse of a checked
+reduction, not another catalogue entry removed. Deriving the facial pattern
+from a stopped construction, handling other stops, internally varying the
+family and supplying successive reductions remain open.

@@ -7930,5 +7930,27 @@
     "credited_compression": false,
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0
+  },
+  "branched_corner_recognition_reuse": {
+    "status": "kernel checked exact representation and conditional strict-reduction reuse",
+    "receipt": "branched-corner-recognition-measurements.json",
+    "boundary_correspondence": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      6
+    ],
+    "reused_core_vertices": 13,
+    "reused_replacement_vertices": 5,
+    "reused_whole_map_decrease": 8,
+    "scope": "The local five-six-five facial pattern and ambient normal form remain hypotheses. This identifies the literal branched patch with an already-reducible piece; it is reuse, not a newly discovered reduction.",
+    "independent_stopped_pattern_supply_proved": false,
+    "unbounded_internal_variation_proved": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "new_bulk_colour_or_strategy_data_bytes": 0
   }
 }

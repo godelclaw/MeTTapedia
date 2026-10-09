@@ -1,0 +1,104 @@
+{
+  "classification": "KERNEL_CHECKED_EXACT_REPRESENTATION_AND_CONDITIONAL_STRICT_REDUCTION_REUSE; STOPPED_PATTERN_SUPPLY_OPEN",
+  "construction": "The thirteen-vertex B00 branched patch, retaining both original chords and its absorbed shared corner.",
+  "reused_piece": "MixedDiamondPatch.Tangle.piece",
+  "boundary_correspondence": [
+    5,
+    4,
+    3,
+    2,
+    1,
+    0,
+    6
+  ],
+  "preserved": [
+    "All thirteen vertices and thirty-two internal darts.",
+    "Every internal edge pairing and complete cyclic star.",
+    "All seven outgoing ports, with explicit ordered correspondence."
+  ],
+  "actual_map_consumer": "BranchedCornerRecognition.recognized_strict_reduction",
+  "ambient_hypotheses": [
+    "A graph-backed connected bridgeless spherical cubic rotation.",
+    "Minimum orbit-face length five.",
+    "Cubic-dual internal-six connectivity.",
+    "Two-sided orbit faces."
+  ],
+  "local_pattern": "A central pentagon with consecutive neighbouring face lengths five, six, five.",
+  "reused_replacement": "The existing five-vertex seven-port path, applied to the same recognized thirteen-vertex source occurrence.",
+  "whole_map_vertices_removed": 8,
+  "scope": "Exact reuse of existing facial recognition and reduction. No new reducibility law or catalogue compression is claimed. The face pattern is not derived from arbitrary stopped constructors.",
+  "audit": {
+    "roots": 4,
+    "dependency_declarations": 24414,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_rank_and_complete_theorem_excluded": true
+  },
+  "source_files": [
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerRecognition.lean",
+      "source_bytes": 6068,
+      "source_sha256": "6da01a4ca48ec815a4dadf80215933a91b2c5fa8a9c51ef79500fd8f489f3fd2"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerRecognitionAudit.lean",
+      "source_bytes": 2652,
+      "source_sha256": "ead31e13fc8a3fd62d424bcf8dca8e965a8f31cdce7f845d593f5abbea10204b"
+    }
+  ],
+  "new_bulk_colour_or_strategy_data_bytes": 0,
+  "classical_replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BranchedCornerRecognition",
+        "source_sha256": "6da01a4ca48ec815a4dadf80215933a91b2c5fa8a9c51ef79500fd8f489f3fd2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.727,
+        "olean_bytes": 501272,
+        "olean_sha256": "7536141c350a63d1aca71f7805244d32b953979531a1801fa1f399cd80e1b059"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerRecognitionAudit",
+        "source_sha256": "ead31e13fc8a3fd62d424bcf8dca8e965a8f31cdce7f845d593f5abbea10204b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.816,
+        "olean_bytes": 3264,
+        "olean_sha256": "1c840c13a56857d316905aac69e9fd292715f63a65d42218ac1fcf20c0ce1850"
+      }
+    ]
+  },
+  "timing_scope": "Fresh module frontends with dependencies available; no runtime or kernel-time saving is claimed.",
+  "main_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11367
+  },
+  "independent_stopped_pattern_supply_proved": false,
+  "internally_varied_unbounded_branch_proved": false,
+  "successive_supply_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage": 633,
+    "original_certificates": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  },
+  "total_new_lean_source_bytes": 8720
+}
