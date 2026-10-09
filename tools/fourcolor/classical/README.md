@@ -1,5 +1,26 @@
 # Classical Four Colour sources and compression baseline
 
+The [universal stopping-map receipt](stopped-row-c32-universal-measurements.json)
+now quantifies over every proper colouring of the actual twenty-vertex
+replacement. A proved ten-input classification and colour-name transport
+supply three compatible physical region stages and a full proper colouring
+of the original thirty-two-vertex map. The literal deletion retains original
+cyclic slots and intact edges, including chords, and removes twelve vertices.
+The eleven-root audit excludes complete Four Colour endpoints, the earlier
+supplied-colouring repair consumers and finite tube stabilization. The
+classification uses 300 data bytes and the move selector 178 bytes; intermediate
+and final colourings are computed. The selector replay took 53 seconds with
+imports available, and the universal consumer 3.6 seconds. Unbounded family
+geometry, occurrence supply and the remaining attachment phases are still
+open. No catalogue or kernel-saving credit is claimed.
+
+The component interpretation and reconstruction can be independently replayed:
+
+```sh
+python3 tools/fourcolor/classical/check_stopped_row_c32_selector.py \
+  --output stopped-row-c32-selector-replay.json
+```
+
 The [shared repair receipt](stopped-row-command-measurements.json) records
 two kernel-checked consumers of the one-row operation: 32 vertices become
 20, and 228 become 192. Each proof checks the literal deleted ring, every

@@ -1,0 +1,87 @@
+{
+  "classification": "KERNEL_CHECKED_UNIVERSAL_REPAIR_FOR_ONE_LITERAL_STOPPING_MAP",
+  "operation": {
+    "source_vertices": 32,
+    "smaller_vertices": 20,
+    "deleted_vertices": 12,
+    "width": 6,
+    "attachment_shift": 1,
+    "retained_incidences_and_chords": "LiteralDeletion"
+  },
+  "theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowC32UniversalRepair.reducing_stop",
+  "quantifier": "Every proper Tait colouring of the actual twenty-vertex replacement has three compatible physical region stages and a genuine reconstructed source colouring.",
+  "classification_theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowC32Classification.complete",
+  "canonical_inputs_up_to_palette_permutation": 10,
+  "canonical_payload_bytes": 300,
+  "selector_payload_bytes": 178,
+  "independent_replay": "stopped-row-c32-selector-replay.json",
+  "audit": {
+    "roots": 11,
+    "dependency_declarations": 6589,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "earlier_supplied_colouring_repair_consumers_absent": true,
+    "finite_tube_stabilization_absent": true
+  },
+  "validation": {
+    "audit_build": "lake build Mettapedia.GraphTheory.FourColor.StoppedRowC32UniversalAudit",
+    "lane_build": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "classical_regression": "lake build kernelComplete"
+  },
+  "observed_frontend_seconds_with_imports": {
+    "classification": 26,
+    "colour_transport": 2.8,
+    "selector": 53,
+    "universal_consumer": 3.6,
+    "audit": 4.1
+  },
+  "cost_scope": "Observed frontend times include kernel checks. No full fresh replay benchmark or checking-time saving is claimed.",
+  "source_and_olean_costs": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedRowColourTransport.lean",
+      "source_bytes": 5734,
+      "source_sha256": "342bb2001a9d87f9c9d5b5603f6c2b4d030814b28807fbe60974f8a27eca8dfa",
+      "olean_bytes": 196312
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedRowC32Classification.lean",
+      "source_bytes": 55508,
+      "source_sha256": "a409cfe56a2ea7a4e97a26dee93f1a597a804f8accc7485b26df58364cda0ecf",
+      "olean_bytes": 1923576
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedRowC32Selector.lean",
+      "source_bytes": 3653,
+      "source_sha256": "9604d42e810656c2bbf89001b205dbeb4ef69c77457f4e77a5838f1588b32508",
+      "olean_bytes": 305200
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedRowC32UniversalRepair.lean",
+      "source_bytes": 5486,
+      "source_sha256": "8869181b435e5724b4c675de50ebde0cc1357c87117fe850e5237054309977fb",
+      "olean_bytes": 115280
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedRowC32UniversalAudit.lean",
+      "source_bytes": 4119,
+      "source_sha256": "c403e0c4dbe6a292925108fd014c7e240c3e652d12e2e5491cec3fdbf640e185",
+      "olean_bytes": 3536
+    }
+  ],
+  "remaining": [
+    "Other terminal attachment phases have positive program evidence but are not covered by this Lean theorem.",
+    "Uniform family class preservation and independent unbounded occurrence supply remain open.",
+    "Native terminal geometry, subsequent reductions and integrated unbounded coverage remain open.",
+    "The 228-to-192 consumer remains a supplied-history result, not universal repair."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  },
+  "new_stored_intermediate_or_final_colouring_tables": 0
+}

@@ -1,0 +1,111 @@
+{
+  "scope": "Independent exact component replay; kernel theorems establish universal input coverage and reconstruction.",
+  "canonical_inputs": 10,
+  "stages_per_input": 3,
+  "canonical_payload_bytes": 300,
+  "selector_payload_bytes": 178,
+  "closed_and_open_components_included": true,
+  "components_recomputed_each_stage": true,
+  "cases": [
+    {
+      "input": 0,
+      "stages": 3,
+      "selected_components": [
+        0,
+        6,
+        2
+      ]
+    },
+    {
+      "input": 1,
+      "stages": 3,
+      "selected_components": [
+        2,
+        3,
+        1
+      ]
+    },
+    {
+      "input": 2,
+      "stages": 3,
+      "selected_components": [
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "input": 3,
+      "stages": 3,
+      "selected_components": [
+        0,
+        2,
+        2
+      ]
+    },
+    {
+      "input": 4,
+      "stages": 3,
+      "selected_components": [
+        0,
+        4,
+        2
+      ]
+    },
+    {
+      "input": 5,
+      "stages": 3,
+      "selected_components": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": 6,
+      "stages": 3,
+      "selected_components": [
+        2,
+        2,
+        4
+      ]
+    },
+    {
+      "input": 7,
+      "stages": 3,
+      "selected_components": [
+        0,
+        2,
+        1
+      ]
+    },
+    {
+      "input": 8,
+      "stages": 3,
+      "selected_components": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "input": 9,
+      "stages": 3,
+      "selected_components": [
+        0,
+        4,
+        0
+      ]
+    }
+  ],
+  "sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "StoppedRowC32Classification.lean": "a409cfe56a2ea7a4e97a26dee93f1a597a804f8accc7485b26df58364cda0ecf",
+    "StoppedRowC32Selector.lean": "9604d42e810656c2bbf89001b205dbeb4ef69c77457f4e77a5838f1588b32508",
+    "StoppedRowChordedRepair.lean": "9afaba5ed25ccdfe2dc1f1b470bdd044f5d03bc8ae95d674ea839f314507c8bd",
+    "check_stopped_row_c32_selector.py": "ab18bb167e3d844e91bc458e027b70beace14870594a843128ecea1d92cf87a8",
+    "stopped_row_repair_probe.py": "c1dbbc44ce00cdfdbfc26be6d49e3f43c230ee3fcda9b8c4a20f934c04abaa41",
+    "alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+    "generate_dual_truncate_certificates.py": "ce54d84a199009ca37e7258293590849055ba4043a8fa9dc0727148689d1cca8"
+  }
+}

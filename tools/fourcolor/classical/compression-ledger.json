@@ -7315,5 +7315,56 @@
     "original_certificate_dependencies_removed": 0,
     "checking_time_savings_claimed_seconds": 0,
     "remaining": "General planar constructor supply and a reducing collision/stopping alternative; this family is not universal coverage."
+  },
+  "stopped_row_c32_universal_repair": {
+    "classification": "KERNEL_CHECKED_UNIVERSAL_REPAIR_FOR_ONE_LITERAL_STOPPING_MAP",
+    "operation": {
+      "source_vertices": 32,
+      "smaller_vertices": 20,
+      "deleted_vertices": 12,
+      "width": 6,
+      "attachment_shift": 1,
+      "retained_incidences_and_chords": "LiteralDeletion"
+    },
+    "theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowC32UniversalRepair.reducing_stop",
+    "quantifier": "Every proper Tait colouring of the actual twenty-vertex replacement has three compatible physical region stages and a genuine reconstructed source colouring.",
+    "classification_theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowC32Classification.complete",
+    "canonical_inputs_up_to_palette_permutation": 10,
+    "canonical_payload_bytes": 300,
+    "selector_payload_bytes": 178,
+    "independent_replay": "stopped-row-c32-selector-replay.json",
+    "audit": {
+      "roots": 11,
+      "dependency_declarations": 6589,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_absent": true,
+      "earlier_supplied_colouring_repair_consumers_absent": true,
+      "finite_tube_stabilization_absent": true
+    },
+    "observed_frontend_seconds_with_imports": {
+      "classification": 26,
+      "colour_transport": 2.8,
+      "selector": 53,
+      "universal_consumer": 3.6,
+      "audit": 4.1
+    },
+    "cost_scope": "Observed frontend times include kernel checks. No full fresh replay benchmark or checking-time saving is claimed.",
+    "remaining": [
+      "Other terminal attachment phases have positive program evidence but are not covered by this Lean theorem.",
+      "Uniform family class preservation and independent unbounded occurrence supply remain open.",
+      "Native terminal geometry, subsequent reductions and integrated unbounded coverage remain open.",
+      "The 228-to-192 consumer remains a supplied-history result, not universal repair."
+    ],
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    },
+    "receipt": "stopped-row-c32-universal-measurements.json",
+    "new_stored_intermediate_or_final_colouring_tables": 0
   }
 }
