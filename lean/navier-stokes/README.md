@@ -43,6 +43,21 @@ The operator checks are exact; the physical energy estimates, Bellman
 comparison, local transfer and continuation implication are analytic,
 not new Lean PDE theorems. Whole-space localization retains separate costs.
 
+The [pressure-aware channel estimate](labs/README.md#the-reached-pressure-receiver-retains-its-complete-history-bill)
+extends this payment to the joint Bernoulli-head receiver. Another growth
+price is finite from the same original kinetic history, retaining the
+nonlocal pressure adjoint. The head has an analytic stochastic
+representation with the actual full-fluid drift and all parent transport
+in its source. Additional pressure-parent work and ordinary pressure
+renewal remain open. On actual original-family histories, the reached
+remainder's first intrinsic work is positive throughout the fixed-weight
+range supplied by the known coercivity cap. Its initial lower-dimensional
+pressure generates fully mixed modes at the next time order. This rules
+out permanent depletion for those fixed stocks, while leaving finite
+original history payment possible. Exact full operators, original prices
+and independent NS recurrences support the analytic statements;
+no new Lean PDE theorem is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative

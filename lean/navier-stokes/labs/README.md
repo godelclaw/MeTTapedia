@@ -69141,3 +69141,151 @@ Ordinary self-pressure payment, full coupled-family and arbitrary-data
 continuation, changing scales and whole-space boundary/activation bills
 remain open. No internally sustained forced-core impossibility or
 unforced singularity is claimed.
+
+## The reached pressure receiver retains its complete history bill
+
+`remainder_pressure_receiver.py` extends the complete channel-return
+payment to the joint Bernoulli-head receiver. It tests that stock on
+the actual reached remainder of the original independent coupled family.
+Keep the preceding actual `u,U,v,r`, fixed transverse mean-zero `Pi`,
+original `M,Q,H`, cubic-parent price `c,B_H` and `kappa=M^4/4`. Put
+
+```text
+K=U+v,
+W=(I-Pi)[B(K,r)+B(r,K)+N(v)+B(U,v)+B(v,U)],
+Jsrc=W-Pi N(r), L=N(r)+Jsrc, r_t=nu Delta r+L,
+p=T(r tensor r), b=|r|^2/2+p,
+B_r=||b||2^2, J_r=E_r+3B_r.
+```
+
+`B(a,b)=-P(a.grad b)` is the bilinear NS operator. Neither `r` nor
+`K` is an independent NS solution. `H` is the prescribed horizon;
+`b` is the evolving head. Its complete physical equations are
+
+```text
+(partial_t-nu Delta)p
+  =T[r tensor L+L tensor r-2nu sum_j partial_jr tensor partial_jr],
+(partial_t+r.grad-nu Delta)b
+  =(partial_t-nu Delta)p-nu|grad r|^2+r.Jsrc=:S_b.
+```
+
+Both pressure-parent legs, viscous covariance, projection return and
+generated modes remain. The full-fluid source is `S_b^u=S_b+K.grad b`.
+Backward diffusion with the **actual full velocity**,
+`dX_s=-u(t-s,X_s)ds+sqrt(2nu)dW_s`, gives the analytic Itô identity
+
+```text
+b(t,x)=E[b(0,X_t)+integral_0^t S_b^u(t-s,X_s)ds].
+```
+
+Using remainder drift instead gives source `S_b`. Parent transport
+cancels spatial head-energy work but remains in the full-fluid pathwise
+source. These formulas retain the pressure bill and introduce no fluid force.
+
+### A complete nonlocal receiver has one original channel bank
+
+The full receiver and its conditional profiles are
+
+```text
+chi=|r|^2r+6br+12(T* b)r, D_J=D_r+6nu||grad b||2^2,
+Q_chi=<chi,Pi N(r)>=sum_j<partial_j q_j^chi,S_j>,
+q_j^chi=P_j A_j chi, S_j=P_j A_j[(r tensor r)e_j].
+```
+
+The profiles retain their means and joint correlations. Full pressure
+adjoint L2 contractions, also after differentiation, yield
+`||partial_j q_j^chi||1<=3M sqrt(Z_j)+18M||partial_jb||2+18||b||2 G_j`.
+The existing complete stress bound and two additional Young squares give
+
+```text
+abs Q_chi<=epsilon D_J+7ell_epsilon+gamma(J_r+kappa),
+gamma=18G+24sqrt(3)pi G^2/M, G=||grad r||2,
+integral_0^T gamma<=Gamma_H=18sqrt(HQ/nu)+24sqrt(3)pi Q/(Mnu),
+beta*=exp(-integral_0^t(c+gamma)),
+R_chi=7Lambda_epsilon,H-integral_0^t beta*7ell_epsilon>=0.
+```
+
+Original kinetic history supplies `integral G^2<=Q/nu` and proves
+nonnegativity before every same-datum prefix. No future gradient supremum
+or amplitude smallness occurs. All finite independent amplitudes and
+arbitrary smooth mean-zero periodic data with `U=0` are permitted;
+`M=0` is the energy-zero case.
+
+### The extra pressure-parent cost stays explicit
+
+For `DB_r[h]=2<b,r.h+T(r tensor h+h tensor r)>`, define
+`I_r=P_r+3DB_r[N(r)]` and
+`H_r=-6nu<b,|grad r|^2+2T(sum_j partial_jr tensor partial_jr)>`.
+Only `<|r|^2r,W>` is covered by the old cubic-parent estimate;
+the new `3DB_r[W]` is an additional unpaid pressure cost. The balance is
+
+```text
+[beta*(J_r+kappa)+R_chi] prime
+ +beta*[(1/2-epsilon)D_r+6(1-epsilon)nu||grad b||2^2]
+ <=beta*[I_r+3DB_r[W]+H_r].
+```
+
+At `epsilon=1/4`, the original bank starts at
+`378HM^6/nu+2016pi^2M^4Q/nu^2`, leaving
+`D_r/4+(9/2)nu||grad b||2^2`. The refined discount carries the original
+spent clock. Compatible seams retain the actual state, pressure, shared
+phases, horizon and spent bank, without a fresh allowance.
+
+One full-original finite `R_H` and `theta<1` paying the remaining signed
+right-hand side against `theta` times that diffusion on **all** prefixes
+would give an original cap for `J_r`, hence the existing periodic
+L4/enstrophy/order-one continuation premise. This analytic implication
+is conditional: the history payment is open. The simpler ordinary
+`P_r` contract remains a valid alternative. Adding the whole thermal
+complement removes the head-square part, returning a multiple of the
+quartic balance with intrinsic and parent recharge still present.
+
+### Actual first return and changing pressure geometry
+
+On the original independent family, `r0=r'_0=0` and the full coefficients
+at orders two through five retain `8,44,116,232` modes. Put
+
+```text
+c_P=1403078986747/1126086072356044800,
+c_J=706128819495773917/79844194555345059840000,
+c_B=(c_J-c_P)/3.
+P_r=c_P A^6B^6C^6 t^13+O(t^14),
+DB_r[N(r)]=c_B A^6B^6C^6 t^13+O(t^14),
+I_r=c_J A^6B^6C^6 t^13+O(t^14).
+```
+
+All lower intrinsic coefficients vanish. `c_P,c_B,c_J` and
+`10c_P-c_J` are positive. Every **fixed-weight** stock
+`E_r+lambda B_r` with `lambda>=-1/3` therefore has positive first
+intrinsic work. The universal cap `B_r<=3E_r` certifies coercivity for
+`lambda>-1/3`. This does not exclude stronger caps on narrower evolving
+classes. Evolving weights keep their activation cost and are not refuted
+by this fixed-weight calculation.
+
+At degree four pressure has only one- and two-coordinate modes; at
+degree five its fully mixed `(1,2,2)` coefficient is
+`i A^2B^2C^3/20736`. The initial lower-dimensional pressure is not
+invariant. For each fixed nonzero finite triple and positive viscosity,
+local smooth NS transfers the intrinsic signs to an actual interval.
+At fixed viscosity diffusion dominates as time approaches zero.
+A common short NS/Euler interval followed by sufficiently small positive
+viscosity refutes instantaneous zero-allowance diffusion payment of
+the intrinsic joint cost. Finite full-datum history allowances remain possible.
+
+RPR1--RPR4 check full material and full-fluid stochastic sources, every
+pressure/adjoint/parent leg, viscous covariance, conditional means,
+original prices and all independent-amplitude laws. Seven fixtures use
+an independent complete NS derivative recurrence. The accepted channel
+receipt and all 86 loaded mathematical sources are pinned. Added forcing
+retains its complete scalar source.
+
+```bash
+python3 lean/navier-stokes/labs/remainder_pressure_receiver.py
+```
+
+The stochastic representation, all-prefix bank, actual local transfer
+and conditional continuation are analytic, not new Lean PDE theorems.
+No new numerical evolution, Lean declaration or axiom is introduced.
+Ordinary pressure, complete pressure-parent history, full family
+payment, general data, changing scales and whole-space transfer remain
+open. No unforced singularity or internal forced-core impossibility follows.

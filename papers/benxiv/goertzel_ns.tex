@@ -183,6 +183,15 @@ part from original energy and weighted diffusion. One nonnegative bank
 covers its absolute history, retaining the joint averaged stress and its
 constant mode. The remaining physical payment is the remainder's ordinary
 three-dimensional self-pressure along the same carried history.
+Section~\ref{sec:current-remainder-pressure-receiver} identifies the
+remainder's evolving Bernoulli head on stochastic paths of the actual
+full fluid. Its nonlocal receiver has another complete channel payment
+from original energy and diffusion. Additional pressure-parent work
+and ordinary pressure renewal remain explicit. The reached remainder
+has positive first intrinsic work throughout the head-stock weight
+range supplied by the known coercivity bound; its initial pressure
+also generates fully mixed modes. The complete history must allow
+these changes of geometry.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -8806,6 +8815,218 @@ NS evolution, Lean declaration or axiom is introduced. Full coupled-family
 and arbitrary-data pressure payment, changing scales and both-domain
 continuation remain open.
 
+\subsection{The reached pressure receiver and its complete history bill}
+\label{sec:current-remainder-pressure-receiver}
+
+The preceding channel bank tests $|r|^2r$. A pressure-aware stock has
+a different receiver, whose new derivatives require payment. Keep the
+same actual fields, original $M,Q,H$ and fixed $\Pi$, and put
+\[
+ \begin{split}
+ K&=U+v,\\
+ W&=(I-\Pi)[B(K,r)+B(r,K)+N(v)+B(U,v)+B(v,U)],\\
+ J_{\rm src}&=W-\Pi N(r),\qquad L=N(r)+J_{\rm src},\qquad
+ \partial_t r=\nu\Delta r+L.
+ \end{split}
+\]
+Here $B(a,b)=-\mathbb P(a\cdot\nabla b)$. Neither $r$ nor $K$
+is an independent NS solution. For canonical pressure
+$p=\mathcal T(r\otimes r)$, write
+\[
+ b=|r|^2/2+p,\qquad B_r=\|b\|_2^2,\qquad J_r=E_r+3B_r.
+\]
+The letter $H$ still denotes the prescribed horizon. Complete pressure
+variation and the actual material equation give
+\begin{equation}\label{eq:current-remainder-pressure-source}
+ \begin{split}
+ (\partial_t-\nu\Delta)p
+ &=\mathcal T\left(r\otimes L+L\otimes r
+              -2\nu\sum_j\partial_jr\otimes\partial_jr\right),\\
+ (\partial_t+r\cdot\nabla-\nu\Delta)b
+ &= (\partial_t-\nu\Delta)p-\nu|\nabla r|^2
+                          +r\cdot J_{\rm src}=:S_b.
+ \end{split}
+\end{equation}
+Both parents, the full viscous covariance and every generated mode
+remain in $S_b$.
+
+\paragraph{Stochastic identification with the actual fluid.}
+Since $u=r+K$, the full-fluid scalar source is
+$S_b^u=S_b+K\cdot\nabla b$. Before a smooth prefix, the backward
+diffusion $dX_s=-u(t-s,X_s)\,ds+\sqrt{2\nu}\,dW_s$, $X_0=x$,
+gives by It\^o's formula
+\begin{equation}\label{eq:current-remainder-pressure-stochastic}
+ b(t,x)=\mathbb E\left[b(0,X_t)+\int_0^t S_b^u(t-s,X_s)\,ds\right].
+\end{equation}
+The drift is the actual fluid velocity. Using remainder drift $r$
+instead gives source $S_b$, a different equivalent representation.
+Parent transport cancels in spatial $b^2$ work because $K$ is
+solenoidal, but remains in the full-fluid pathwise source. Neither
+formula removes the pressure history or supplies a force to the fluid.
+This identification is analytic, not new Lean Brownian or It\^o theory.
+
+\begin{proposition}[Complete pressure-aware channel payment; analytic]
+\label{prop:current-remainder-pressure-receiver}
+For $M>0$, $\kappa=M^4/4$, the full receiver and diffusion are
+\[
+ \chi=|r|^2r+6br+12(\mathcal T^*b)r,
+ \qquad D_J=D_r+6\nu\|\nabla b\|_2^2.
+\]
+Retain $c,B_H$ from the proved cubic-parent price. For
+$G=\|\nabla r\|_2$ and $0<\varepsilon<1/2$, define
+\begin{equation}\label{eq:current-remainder-pressure-receiver-price}
+ \begin{split}
+ \gamma&=18G+24\sqrt3\pi G^2/M,\\
+ \Gamma_H&=18\sqrt{HQ/\nu}+24\sqrt3\pi Q/(M\nu),\\
+ \beta_*&=\exp\left(-\int_0^t(c+\gamma)\right),\\
+ R_\chi&=7\Lambda_{\varepsilon,H}-\int_0^t\beta_*\,7\ell_\varepsilon.
+ \end{split}
+\end{equation}
+Here $\ell_\varepsilon,\Lambda_{\varepsilon,H}$ are the original
+prices in \eqref{eq:current-axis-return-price}. Every same-datum
+smooth prefix $T\le H$ satisfies
+\[
+ \begin{split}
+ |\langle\chi,\Pi N(r)\rangle|
+ &\le\varepsilon D_J+7\ell_\varepsilon+\gamma(J_r+\kappa),\\
+ \int_0^T\gamma&\le\Gamma_H,\qquad
+ e^{-(B_H+\Gamma_H)}\le\beta_*\le1,\qquad R_\chi\ge0.
+ \end{split}
+\]
+All finite independent family amplitudes are allowed; $U=0$ also
+permits arbitrary smooth mean-zero periodic data. This pays the
+pressure-aware channel return, not their complete renewal history.
+For $M=0$ the actual fields vanish by energy.
+\end{proposition}
+\begin{proof}
+The pressure multiplier gives
+$\|\mathcal T^*b\|_2\le\|b\|_2$, also after differentiation.
+Use the complete conditional profiles $q_j^\chi=P_jA_j\chi$ and
+$S_j$ from \eqref{eq:current-axis-return-profiles}, retaining their
+means and joint correlations. Then
+\[
+ \langle\chi,\Pi N(r)\rangle
+   =\sum_j\langle\partial_jq_j^\chi,S_j\rangle,\qquad
+ \|\partial_jq_j^\chi\|_1
+   \le3M\sqrt{Z_j}+18M\|\partial_jb\|_2+18\sqrt{B_r}G_j.
+\]
+The bound $\|S_j\|_\infty\le M^2+4\pi MG_j$ gives three
+terms. The cubic receiver spends $\varepsilon D_r$ and
+$\ell_\varepsilon$. Two further Young squares give
+\[
+ (18\sqrt3M^3+72\pi M^2G)\|\nabla b\|_2
+ \le6\varepsilon\nu\|\nabla b\|_2^2+6\ell_\varepsilon.
+\]
+Finally $J_r\ge3B_r$ and
+$2\sqrt{\kappa J_r}\le J_r+\kappa$ imply
+\[
+ 18\sqrt{B_r}(\sqrt3M^2G+4\pi MG^2)\le\gamma(J_r+\kappa).
+\]
+Original energy gives $\int G^2\le Q/\nu$ and
+$\int G\le\sqrt{HQ/\nu}$. These prove the growth cap and the
+nonnegative original bank without a future gradient supremum.
+\end{proof}
+
+\paragraph{The additional pressure-parent cost remains explicit.}
+For a tangent $h$,
+\[
+ DB_r[h]=2\langle b,r\cdot h+DP[r][h]\rangle,
+ \qquad DP[r][h]=\mathcal T(r\otimes h+h\otimes r).
+\]
+Set
+\[
+ \begin{split}
+ \mathcal I_r&=\langle\chi,N(r)\rangle=P_r+3DB_r[N(r)],\\
+ \mathcal H_r&=-6\nu\left\langle b,|\nabla r|^2
+       +2\mathcal T\Bigl(\sum_j\partial_jr\otimes\partial_jr\Bigr)
+                                   \right\rangle.
+ \end{split}
+\]
+The full balance is
+$J_r'+D_J=\mathcal I_r+W_c+3DB_r[W]
+-\langle\chi,\Pi N(r)\rangle+\mathcal H_r$.
+Only $W_c$ already has price $D_r/2+c(E_r+\kappa)$;
+this does not pay the new pressure-parent work $3DB_r[W]$.
+The proved prices therefore leave
+\begin{equation}\label{eq:current-remainder-pressure-receiver-balance}
+ \begin{split}
+ [\beta_*(J_r+\kappa)+R_\chi]'
+  +\beta_*\left[(1/2-\varepsilon)D_r
+                      +6(1-\varepsilon)\nu\|\nabla b\|_2^2\right]
+ \le\beta_*[\mathcal I_r+3DB_r[W]+\mathcal H_r].
+ \end{split}
+\end{equation}
+For $\varepsilon=1/4$, the bank starts at
+$378HM^6/\nu+2016\pi^2M^4Q/\nu^2$ and remaining diffusion is
+$D_r/4+(9/2)\nu\|\nabla b\|_2^2$. Compatible seams retain
+the full state, phases, original horizon and spent discount and bank.
+The old clock is carried inside $\beta_*$ rather than reset.
+One finite original $R_H$ and $0\le\theta<1$ paying the remaining
+signed right-hand side against $\theta$ times that diffusion on all
+prefixes would imply
+\[
+ J_r(T)+\kappa\le e^{B_H+\Gamma_H}
+ [J_r(0)+\kappa+7\Lambda_{\varepsilon,H}+\max\{R_H,0\}].
+\]
+Since $J_r\ge E_r$, the same periodic enstrophy comparison supplies
+the existing order-one continuation premise. That physical implication
+is analytic; the signed-history payment is open. The earlier
+ordinary-$P_r$ contract remains a valid alternative. Adding the
+complete thermal complement from
+Section~\ref{sec:current-tracefree-thermal-reserve} eliminates the
+$b^2$ part and returns a multiple of the quartic balance; its
+intrinsic and parent recharge must still be paid.
+
+\paragraph{Positive first return of the reached geometry.}
+The original coefficients $r_2,\ldots,r_5$ retain $8,44,116,232$
+modes. Put
+\[
+ c_P=\frac{1403078986747}{1126086072356044800},\qquad
+ c_J=\frac{706128819495773917}{79844194555345059840000},
+ \qquad c_B=(c_J-c_P)/3.
+\]
+Complete actual NS recurrence gives
+\begin{equation}\label{eq:current-remainder-pressure-receiver-birth}
+ \begin{split}
+ P_r(t)&=c_PA^6B^6C^6t^{13}+O(t^{14}),\\
+ DB_r[N(r)](t)&=c_BA^6B^6C^6t^{13}+O(t^{14}),\\
+ \mathcal I_r(t)&=c_JA^6B^6C^6t^{13}+O(t^{14}).
+ \end{split}
+\end{equation}
+All lower coefficients vanish; $c_P,c_B,c_J$ and $10c_P-c_J$
+are positive. Every fixed-weight stock $E_r+\lambda B_r$ with
+$\lambda\ge-1/3$ therefore has positive first intrinsic work:
+$c_P+\lambda c_B\ge(10c_P-c_J)/9>0$.
+The cap $B_r\le3E_r$ certifies coercivity for
+$\lambda>-1/3$. This does not exclude a stronger cap on a narrower
+evolving class; it rules out permanent favorable intrinsic work
+throughout the range currently supplied by that universal cap.
+Evolving weights retain their separate activation cost; this fixed-weight
+calculation does not refute their possible finite history payment.
+
+For each fixed nonzero finite $A,B,C$ and $\nu>0$, local smooth
+NS transfers these signs to an actual unforced interval. At fixed
+viscosity diffusion dominates as $t\downarrow0$. A common short
+NS/Euler interval followed by sufficiently small positive viscosity
+also refutes instantaneous zero-allowance payment of the intrinsic
+joint cost from diffusion. It does not refute a finite original
+history allowance. At degree four the pressure has only one- and
+two-coordinate modes; at degree five its $(1,2,2)$ coefficient is
+$iA^2B^2C^3/20736$. The initial lower-dimensional pressure pattern
+is not an invariant subsystem.
+
+RPR1--RPR4 in \path{remainder_pressure_receiver.py} retain the
+accepted channel receipt and every mathematical dependency. They
+check complete material and full-fluid stochastic sources, the
+pressure adjoint and parent receiver, viscous covariance, conditional
+means, exact original prices, and parameter laws against an independent
+full NS derivative recurrence. Added forcing retains its full scalar
+source. No internally sustained forced-core exclusion or unforced
+singularity is claimed. The stochastic representation, all-prefix
+bank, local transfer and conditional continuation are analytic, not
+new Lean PDE theorems. Ordinary and parent-pressure histories,
+changing scales and whole-space boundary costs remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -9088,6 +9309,12 @@ Complete original channel-return payment
  & Ordinary three-dimensional self-pressure is still open, including
    its actual positive original-family return; no general continuation
    or whole-space transfer follows \\
+Pressure-aware channel return and reached head geometry
+ & Analytic original bank for the complete nonlocal receiver; exact
+   actual stochastic sources and positive first intrinsic work throughout
+   the fixed-weight range supplied by the known coercivity cap
+ & Ordinary and additional parent-pressure history remain open;
+   initial low-dimensional pressure generates fully mixed modes \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -9339,6 +9566,13 @@ The current source entry points are:
        The physical payments are analytic; ordinary self-pressure
        history, full family continuation and whole-space transfer remain
        open, with no new Lean PDE theorem.
+ \item \path{remainder_pressure_receiver.py}, with its result archive:
+       actual full-fluid stochastic pressure source, complete nonlocal
+       channel receiver and original all-prefix price. Independent NS
+       recurrences retain the reached remainder's positive first joint
+       return and newly mixed pressure modes. Additional pressure-parent
+       and ordinary pressure histories remain open; physical transfer is
+       analytic, not newly Lean-certified.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
