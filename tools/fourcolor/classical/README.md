@@ -3938,3 +3938,54 @@ The four-root dependency audit retains only standard axioms. The shared
 diamond profile certificate remains in the branched consumer; no original rank
 certificate, bulk repair table or complete Four Colour endpoint is used.
 No catalogue entry or classical certificate dependency is removed here.
+
+### Triangle continuation and internal branched variation
+
+The [normalization receipt](facial-normalization-measurements.json) records
+`FacialTriangleContraction.smaller_class` and `every_smaller_input`. The literal
+operation replaces a three-vertex cubic triangle by one vertex, retaining its
+three ordered ports. Equal ordered face return and Euler contribution,
+together with the connected bridgeless interior replacement theorem, preserve
+connected bridgeless spherical cubic maps in any fixed exterior. The exterior
+need not itself be connected. Parallel edges remain distinct. The operation
+removes exactly two vertices.
+
+Every specified smaller colouring supplies one proper shared port triple.
+Each triangle edge receives the opposite port's colour; reconstruction fixes
+every exterior dart colour. This is the usual triangle reduction, expressed
+on literal open rotations. It does not supply its own occurrence.
+
+`NormalizationNativeBases.cube_colorable` colours the existing literal
+eight-vertex cube by alternating two colours along each square rail and using
+the third on vertical edges. `tetrahedron_colorable` reuses the endpoint-xor
+proof for every simple graph on four vertices. The eleven-root audit checks
+9,844 dependency declarations and excludes the classical endpoint and bulk
+repair data. Transport from a normalized control to these native bases remains
+an explicit obligation.
+
+The [internal-variation replay](branched-internal-variation-replay.json),
+reproduced by `python3 tools/fourcolor/classical/check_branched_internal_variation.py
+--check`, tests all 264 recognized insertion sites for `B(1,0)` and `B(0,1)` on
+the twenty-vertex control and `B(1,1)` on the preserved twenty-six-vertex
+control. It checks reconstruction of 19,008 permitted smaller colourings,
+including all six palette permutations. These are sites on two finite maps,
+not 264 independent graph classes. The respective constructed interiors have
+16, 16 and 20 vertices, with 10, 10 and 12 ordered ports and all original chords
+retained. The construction geometry follows Brinkmann, Goedgebeur and McKay,
+[*The Generation of Fullerenes*](https://arxiv.org/abs/1207.7010v2), Figures 1
+and 2.
+
+Every insertion independently supplies a complete mixed-diamond reading that
+consumes at least five constructed vertices. The full rotations then admit
+strictly decreasing square/triangle continuations to a tetrahedron or cube;
+representative counts are `28 → 20 → 16 → 14 → 10 → 6 → 4` and
+`36 → 28 → 24 → 20 → 18 → 14 → 12 → 8 → 4`. This is finite program evidence,
+separate from the Lean reconstruction contracts. A simple intermediate graph
+requirement makes some paths stop at the cube, whose available smoothing would
+create parallel edges. The replay stores geometry and counts, not colour or
+repair tables.
+
+Constructor recognition and guards, square class preservation, transport of
+the controls to the Lean operations and bases, and unbounded internal family
+continuation remain open. No catalogue entry, certificate dependency or
+measured kernel-time saving is credited by this result.

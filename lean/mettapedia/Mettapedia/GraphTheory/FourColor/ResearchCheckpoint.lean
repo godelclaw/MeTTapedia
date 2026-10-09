@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.Kempe.SingletonRelease
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FacialSquareReconstruction
+import Mettapedia.GraphTheory.FourColor.FacialNormalizationAudit
 import Mettapedia.GraphTheory.FourColor.OpenTangleVertexOccurrence
 import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination
 import Mettapedia.GraphTheory.FourColor.RotationConservedFacePotential

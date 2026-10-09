@@ -7984,5 +7984,25 @@
     "internally_varied_unbounded_branch_proved": false,
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0
+  },
+  "facial_triangle_and_internal_branched_variation": {
+    "status": "Kernel checked universal class-preserving triangle contraction and native cube/four-vertex colourings; finite internal-variation program replay.",
+    "receipt": "facial-normalization-measurements.json",
+    "triangle_vertices_removed": 2,
+    "triangle_exterior_readback": true,
+    "fixed_exterior_need_not_be_connected": true,
+    "new_colour_or_strategy_data_bytes": 0,
+    "finite_constructor_variations": 3,
+    "finite_control_maps": 2,
+    "insertion_sites_checked": 264,
+    "permitted_smaller_colourings_with_all_six_palettes": 19008,
+    "native_cube_and_four_vertex_colourings_proved": true,
+    "constructor_occurrence_and_guards_proved": false,
+    "normalized_fixture_to_native_base_transport_proved": false,
+    "square_class_preservation_proved": false,
+    "internally_varied_unbounded_branch_proved": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "integrated_into_complete_four_color_assembly": false
   }
 }

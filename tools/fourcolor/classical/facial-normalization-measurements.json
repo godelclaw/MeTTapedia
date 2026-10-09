@@ -1,0 +1,129 @@
+{
+  "classification": "KERNEL_CHECKED_UNIFORM_TRIANGLE_CONTRACTION_AND_NATIVE_TERMINAL_COLOURINGS; FINITE_INTERNAL_VARIATION_PROGRAM_EVIDENCE; UNBOUNDED_SUPPLY_AND_CONTINUATION_OPEN",
+  "triangle_contract": {
+    "operation": "Replace three cubic triangle vertices by one vertex, retaining every ordered port and exterior edge.",
+    "class_theorem": "FacialTriangleContraction.smaller_class",
+    "class": "Connected bridgeless spherical cubic rotation systems; exterior connectedness is not required; parallel edges retain distinct identities.",
+    "reconstruction_theorem": "FacialTriangleContraction.every_smaller_input",
+    "inputs": "Every specified smaller proper Tait colouring, in any fixed finite exterior sewn to the ordered three ports.",
+    "joint_witness": "One proper seam triple is extracted from the actual smaller vertex; the opposite port colours each triangle edge.",
+    "retained_exterior_dart_colours_fixed": true,
+    "exterior_recolouring_required": false,
+    "vertices_removed": 2,
+    "independent_triangle_occurrence_supplied": false
+  },
+  "native_bases": {
+    "cube": "NormalizationNativeBases.cube_colorable",
+    "cube_domain": "The existing literal eight-vertex, twelve-edge cube rotation from DualTruncateCoupledExample.source.",
+    "cube_formula": "The two square rails alternate red and blue; every vertical edge has colour red + blue.",
+    "tetrahedron": "NormalizationNativeBases.tetrahedron_colorable",
+    "tetrahedron_domain": "Every simple graph on four vertices, using the existing endpoint-xor argument.",
+    "normalized_control_transport_proved": false
+  },
+  "internal_variation": {
+    "record": "branched-internal-variation-replay.json",
+    "checker": "check_branched_internal_variation.py",
+    "replay": "python3 tools/fourcolor/classical/check_branched_internal_variation.py --check",
+    "scope": "All recognized insertion sites on two finite controls; no unbounded family theorem.",
+    "domains": [
+      {
+        "parameters": [
+          1,
+          0
+        ],
+        "source_vertices": 20,
+        "sites": 120,
+        "colourings": 7200
+      },
+      {
+        "parameters": [
+          0,
+          1
+        ],
+        "source_vertices": 20,
+        "sites": 120,
+        "colourings": 7200
+      },
+      {
+        "parameters": [
+          1,
+          1
+        ],
+        "source_vertices": 26,
+        "sites": 24,
+        "colourings": 4608
+      }
+    ],
+    "total_sites": 264,
+    "total_permitted_smaller_colourings_with_six_palettes": 19008,
+    "all_sites_have_supported_geometric_continuation": true,
+    "terminal_graphs": [
+      "tetrahedron",
+      "cube"
+    ],
+    "independent_program_replay_seconds": 42.88,
+    "colour_repair_and_geometric_continuation_checked_separately": true
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.FacialNormalizationAudit",
+    "roots": 11,
+    "dependency_declarations": 9844,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_endpoint_and_bulk_repair_data_excluded": true
+  },
+  "source_files": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialTriangleContraction.lean",
+      "source_bytes": 11594,
+      "source_sha256": "627fe007490cff862a4b01afec5d00d37763ed32961aa4c03ea206caaf6508fb",
+      "olean_bytes": 684712,
+      "olean_sha256": "8b9d13809c7f6d571ea00125de4a933a51b83ea3c7332d94fb78804e5acc8c00",
+      "lake_module_build_seconds": 3.5
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/NormalizationNativeBases.lean",
+      "source_bytes": 2040,
+      "source_sha256": "3d018df22114f5b041cf37c7a5a19a0888c13ad8ec9fa0a1394959e093a8e1cf",
+      "olean_bytes": 104456,
+      "olean_sha256": "862775cd313ff5c4751f2971ba66b5811075cc4585752ec1f381675530a8f575",
+      "lake_module_build_seconds": 3.5
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialNormalizationAudit.lean",
+      "source_bytes": 2686,
+      "source_sha256": "48e40d4dc04c3caf4c2c2292ffdafd8981f5aeeef2a69eda8611a2f9c3dadc8b",
+      "olean_bytes": 3656,
+      "olean_sha256": "5e983c6be382412f6b0f2c425344e7cb54520992536de32bc652f67bd91f72d7",
+      "lake_module_build_seconds": 4.5
+    }
+  ],
+  "total_new_lean_source_bytes": 16320,
+  "new_colour_or_strategy_data_bytes": 0,
+  "timing_scope": "Fresh module checks with dependencies available; rounded Lake timings. No kernel-time saving or algorithmic runtime claim.",
+  "main_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11373
+  },
+  "retained_obligations": [
+    "Independently derive actual constructor occurrence and every geometric guard in Lean.",
+    "Prove square class preservation and fixture transport to the existing reconstruction contract.",
+    "Prove native-base transport for normalized complete rotations.",
+    "Prove continuing induction over an internally varying unbounded constructor domain and integrate its coverage branch."
+  ],
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage": 633,
+    "original_certificates": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  }
+}
