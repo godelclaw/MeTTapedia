@@ -411,6 +411,46 @@ composition. Recurrent states need not have a self-loop. None of these
 counterexamples rules out a sound restricted family theorem or a different
 coverage mechanism.
 
+\subsection{A failed whole-map repair and a successful cut-open repair}
+
+The twelve-vertex $B_{0,0}$ patch in
+\href{https://arxiv.org/abs/1207.7010}{Brinkmann, Goedgebeur and McKay's
+fullerene construction} has eight ordered ports and two retained chords.
+Consider a proposed stronger replacement: remove the twelve vertices,
+introduce two three-port stars and join the remaining port pair. This is
+a different smaller replacement from the published inverse construction.
+
+Lean certifies a literal twenty-eight-vertex smaller map with a proper
+Tait colouring in which each colour pair forms one spanning cycle.
+Every finite adaptive whole-map Kempe history therefore only permutes
+the palette. Its eight observed colours never extend through the patch.
+The proof retains the two actual chord colours and one rim seed; cubic
+conservation determines the other internal colours. Thus this particular
+universal whole-map repair assertion is false, even if arbitrarily many
+switches are allowed.
+
+Opening the replacement changes the available operations. Remove the two
+stars and cut the joined edge, retaining the same twenty-six-vertex
+exterior with eight ports. Two actual exterior component switches preserve
+properness and use one common intermediate field. Their final joint word
+extends through the twelve-vertex patch and reconstructs the actual
+thirty-eight-vertex target. Exact readings retain every exterior edge,
+vertex star and cyclic order, as well as both patch chords.
+Both whole maps have proved connected, bridgeless spherical cubic geometry.
+The smaller map has squares and an octagon; this replacement needs the
+broader induction class rather than an induction confined to fullerenes.
+
+The declarations are
+\path{BranchedCutOpenRepair.whole_history_no_extension},
+\path{actual_switch}, \path{selected_component},
+\path{reconstructed_tait}, \path{source_class} and \path{target_class}.
+The thirty-root dependency audit excludes complete Four Colour endpoints.
+This establishes one actual obstruction and a successful repair in its
+cut-open exterior. It does not prove that every input admits such repair,
+that the switch bound is uniform, or that every map supplies this piece.
+The next mathematical task is universal compatible repair in the exposed
+exterior, followed by independent geometric supply and strict descent.
+
 Adjacent cap triangles route a chosen component of the original
 noncrossing exterior matching. Closing neighbouring ports $a,b$ pairs
 them and joins their former partners. A checked law now preserves

@@ -1,5 +1,37 @@
 # Classical Four Colour sources and compression baseline
 
+The [cut-open repair receipt](branched-cut-open-repair-measurements.json)
+records a kernel-checked obstruction and its compatible reconstruction.
+For the twelve-vertex `B_(0,0)` patch, consider the proposed replacement by
+two stars and one joined port pair. One literal twenty-eight-vertex smaller
+map has a proper Tait colouring in which every colour pair forms a single
+spanning cycle. Every finite adaptive whole-map Kempe history merely
+permutes the palette. Its observed joint eight-port word never extends
+through the patch. This refutes whole-map Kempe-only repair for this
+specified replacement; it does not refute the published construction,
+colourability or compositional reconstruction.
+
+Removing the two stars and cutting the joined edge exposes the same
+twenty-six-vertex exterior. Two actual exterior component switches retain
+properness and share the same intermediate field. Their final joint word
+extends through the twelve-vertex rim, including both original chords,
+to the genuine thirty-eight-vertex target colouring. Exact dart readings
+retain every exterior star, intact edge and cyclic order. Both whole maps
+have proved connected, bridgeless spherical cubic geometry; the proposed
+inverse removes ten vertices. The smaller map has squares and an octagon,
+so induction cannot be restricted to fullerenes for this replacement.
+
+The 30-root audit found only the three standard axioms, with no complete
+Four Colour endpoint or unrelated source repair certificate. Cubic
+conservation reduces the nonextension argument to three shared edge
+choices. Short face walks and a generic orbit-count theorem establish the
+geometry. The complete consumer checked in 54 seconds and its audit in
+5.7 seconds, with dependencies available. Explicit small geometry and
+colouring witnesses remain; there is no stored repair strategy table.
+Universal contextual repair, meaningful family variation and independent
+geometric supply remain open. No catalogue, certificate-dependency or
+checking-time saving is credited.
+
 The [branched-construction replay](branched-constructor-repair-replay.json)
 checks five overlapping `B_(0,0)` fullerene constructions, with vertex
 counts `20 → 26 → 32 → 38 → 44 → 50`. The starting rotation is explicit.

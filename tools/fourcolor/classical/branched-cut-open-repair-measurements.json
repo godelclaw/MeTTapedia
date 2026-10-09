@@ -1,0 +1,86 @@
+{
+  "status": "KERNEL_CHECKED_WHOLE_MAP_REPAIR_OBSTRUCTION_AND_ACTUAL_CUT_OPEN_RECONSTRUCTION",
+  "scope": "One literal two-star replacement of the twelve-vertex B00 patch. This is not the published inverse construction or a universal family repair.",
+  "patch": {
+    "vertices": 12,
+    "internal_edges": 14,
+    "ordered_ports": 8,
+    "retained_chords": [
+      [
+        2,
+        10
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "shared_seed_colours": 3
+  },
+  "whole_maps": {
+    "smaller_vertices": 28,
+    "smaller_edges": 42,
+    "target_vertices": 38,
+    "target_edges": 57,
+    "vertex_decrease": 10,
+    "proved_class": "Connected bridgeless spherical cubic rotation maps"
+  },
+  "exterior": {
+    "vertices": 26,
+    "intact_edges": 35,
+    "ports": 8,
+    "retained_complete_stars": 26
+  },
+  "negative": {
+    "input": "BranchedCutOpenRepair.sourceColouring",
+    "assertion_refuted": "Every proper smaller input reaches an extendible patch word by a finite whole-map Kempe history.",
+    "proof": "Each colour pair is connected on its full support, so the generic palette-rigidity history theorem reduces every reachable colouring to a global permutation. The resulting patch word has no extension.",
+    "history_scope": "Every finite adaptive history of actual whole-map bichromatic components, with three Tait colours."
+  },
+  "positive": {
+    "actual_exterior_component_switches": 2,
+    "same_intermediate_field": true,
+    "complete_component_membership_checked": true,
+    "properness_at_all_stages": true,
+    "original_dart_and_rotation_readings_checked": true,
+    "whole_target_tait_colouring_checked": true
+  },
+  "geometry": {
+    "flat_source_and_target_code_bytes": 1386,
+    "source_face_orbits": 16,
+    "target_face_orbits": 21,
+    "longest_source_face_walk": 8,
+    "longest_target_face_walk": 6,
+    "method": "Complete face invariants from short actual orbit walks; generic orbit count and two-sided incidence imply spherical bridgeless geometry."
+  },
+  "lean_sources": [
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneB00ColourContract.lean",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedCutOpenRepair.lean",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedCutOpenRepairAudit.lean"
+  ],
+  "audit": {
+    "roots": 30,
+    "dependency_declarations": 9608,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "unrelated_source_repair_certificate_used": false
+  },
+  "checked_cost": {
+    "consumer_frontend_seconds": 54,
+    "audit_frontend_seconds": 5.7,
+    "dependencies_already_available": true,
+    "new_bulk_repair_strategy_table": false
+  },
+  "limits": [
+    "Universal contextual repair and a uniform cost bound are not proved.",
+    "Meaningful internal family variation, independently supplied occurrences and a named integrated coverage branch remain open.",
+    "The smaller map has short faces outside the fullerene class."
+  ],
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}

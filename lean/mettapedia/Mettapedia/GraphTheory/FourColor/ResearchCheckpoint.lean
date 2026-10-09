@@ -56,6 +56,7 @@ import Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit
 import Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit
 import Mettapedia.GraphTheory.FourColor.FullereneL0Audit
 import Mettapedia.GraphTheory.FourColor.ClosedCycleKempeMemoryAudit
+import Mettapedia.GraphTheory.FourColor.BranchedCutOpenRepairAudit
 import Mettapedia.GraphTheory.FourColor.EdgeShoreFaceForkChecks
 import Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives
 import Mettapedia.GraphTheory.FourColor.SphericalProtectedLinkedBand
@@ -138,6 +139,14 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+One proposed two-star replacement has a literal twenty-eight-vertex smaller
+map whose proper colouring cannot be repaired by any finite whole-map Kempe
+history. Two actual switches in the same cut-open exterior reconstruct the
+thirty-eight-vertex target. Both maps have proved bridgeless spherical cubic
+geometry, and every original exterior star and chord incidence is retained.
+This is a checked obstruction and successful revision on one context, not a
+universal contextual repair or geometric supply theorem.
 
 An actual four-port exchange changes two internal cap attachments while
 preserving the original corridor occurrence and all thirty-six protected

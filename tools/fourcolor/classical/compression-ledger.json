@@ -7862,5 +7862,29 @@
       "Universal terminating reconstruction retaining actual shared components.",
       "Independent geometric supply and a strict reducing or terminal alternative."
     ]
+  },
+  "branched_cut_open_repair": {
+    "status": "KERNEL_CHECKED_WHOLE_MAP_REPAIR_OBSTRUCTION_AND_ACTUAL_CUT_OPEN_RECONSTRUCTION",
+    "receipt": "tools/fourcolor/classical/branched-cut-open-repair-measurements.json",
+    "literal_vertex_counts": [
+      38,
+      28
+    ],
+    "ordered_ports": 8,
+    "retained_patch_chords": 2,
+    "actual_exterior_switches": 2,
+    "all_finite_whole_map_histories_excluded_for_one_input": true,
+    "universal_contextual_repair_proved": false,
+    "audit_roots": 30,
+    "dependency_declarations": 9608,
+    "new_bulk_repair_strategy_table": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "remaining": [
+      "Universal cut-open repair retaining actual shared components.",
+      "Meaningful internal variation and independently derived geometric supply.",
+      "Integrated strict descent and a native base on the resulting geometric branch."
+    ]
   }
 }
