@@ -7417,5 +7417,49 @@
       "kernel_seconds_saved": 0
     },
     "receipt": "stopped-six-port-measurements.json"
+  },
+  "stopped_row_residual_geometry": {
+    "classification": "KERNEL_CHECKED_LITERAL_SOURCE_AND_REPLACEMENT_GEOMETRY",
+    "source_vertices": 228,
+    "smaller_vertices": 192,
+    "deleted_original_vertices": 36,
+    "exact_operation": "The literal width-eighteen ring and existing ordered one-port rewiring; original cyclic slots and intact source edges are retained.",
+    "proved_class": "Both actual maps are connected, bridgeless, spherical and cubic, with all facial boundaries of length five or six.",
+    "faces": {
+      "source": 116,
+      "smaller": 98,
+      "pentagons_in_each": 12
+    },
+    "theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowResidualGeometry.literal_class_preservation",
+    "uniform_arguments": [
+      "Facial labels and actual orbit representatives classify quotient faces and exclude bridges.",
+      "Actual parent incidences and a strictly decreasing rank prove primal connectedness."
+    ],
+    "new_geometry_chart_bytes": 2528,
+    "new_colouring_table_bytes": 0,
+    "audit": {
+      "roots": 11,
+      "dependency_declarations": 6016,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_absent": true,
+      "supplied_colouring_consumers_absent": true
+    },
+    "observed_geometry_frontend_seconds_with_dependencies_available": 267,
+    "remaining": [
+      "Universal compatible reconstruction for every proper smaller-map colouring.",
+      "A uniform argument over an internally varying family.",
+      "Independent recognition and subsequent progress on a larger unbounded geometric class.",
+      "General geometric coverage independent of the classical catalogue."
+    ],
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    },
+    "receipt": "stopped-row-residual-geometry-measurements.json"
   }
 }

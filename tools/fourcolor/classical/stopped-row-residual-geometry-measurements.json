@@ -1,0 +1,74 @@
+{
+  "classification": "KERNEL_CHECKED_LITERAL_SOURCE_AND_REPLACEMENT_GEOMETRY",
+  "source_rotation_sha256": "e1ee4e253aec46ef4f0130cd9c6a18aeea619bcd2b4f293802b68953284dd871",
+  "source_vertices": 228,
+  "smaller_vertices": 192,
+  "source_faces": 116,
+  "smaller_faces": 98,
+  "source_face_lengths": {
+    "6": 104,
+    "5": 12
+  },
+  "smaller_face_lengths": {
+    "5": 12,
+    "6": 86
+  },
+  "deleted_vertices": 36,
+  "geometry_chart_bytes": 2528,
+  "new_colouring_table_bytes": 0,
+  "complete_adjacency_cyclic_order_and_edge_tables_matched": true,
+  "scope": "Actual finite source and replacement geometry only; no universal repair or unbounded occurrence supply.",
+  "theorem": "Mettapedia.GraphTheory.FourColor.StoppedRowResidualGeometry.literal_class_preservation",
+  "proved_scope": "The actual 228-to-192 operation retains original cyclic slots and intact edges, strictly decreases the vertex count, and preserves connected, bridgeless, spherical cubic geometry and five-or-six facial boundaries. No universal repair or unbounded occurrence supply is claimed.",
+  "uniform_arguments": [
+    "Invariant face labels and actual orbit representatives classify quotient faces and exclude bridges.",
+    "Actual parent edges with a strictly decreasing rank prove connectedness."
+  ],
+  "audit": {
+    "roots": 11,
+    "dependency_declarations": 6016,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "supplied_colouring_and_repair_consumers_absent": true
+  },
+  "observed_frontend_seconds_with_dependencies_available": {
+    "CubicRotationGeometryLabels": 3.1,
+    "StoppedRowResidualGeometry": 267,
+    "StoppedRowResidualGeometryAudit": 4.1
+  },
+  "cost_scope": "Observed frontend times include kernel checking. No fresh full replay benchmark or checking-time saving is claimed.",
+  "source_sha256": {
+    "CubicRotationGeometryLabels.lean": "512f224e0e79bb332d800b69e8e3c697b92bb70da35495ee08b29750e50b0e3b",
+    "StoppedRowResidualGeometry.lean": "8a87e89797c6a57c1c35d4e46c086cd049fcccb57ddb01bd6938e21607fe8e7b",
+    "StoppedRowResidualGeometryAudit.lean": "0a30784003d4c8f2a7e6529f7974dc5208fc9e846c1f65688cf0a912a2811e09"
+  },
+  "olean_bytes": {
+    "CubicRotationGeometryLabels": 499784,
+    "StoppedRowResidualGeometry": 2268920,
+    "StoppedRowResidualGeometryAudit": 3544
+  },
+  "independent_replay": "stopped-row-residual-geometry-replay.json",
+  "validation": {
+    "focused_audit_build_exit": 0,
+    "lane_build_exit": 0,
+    "classical_build_exit": 0,
+    "independent_replay_exit": 0,
+    "lane_gate": "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint passed",
+    "classical_regression": "kernelComplete passed"
+  },
+  "remaining": [
+    "Universal compatible repair for every proper smaller-map colouring.",
+    "A uniform law over an internally varying family.",
+    "Independent occurrence supply and subsequent progress or a native base on a larger unbounded geometric class.",
+    "General geometric coverage independent of the classical catalogue."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}

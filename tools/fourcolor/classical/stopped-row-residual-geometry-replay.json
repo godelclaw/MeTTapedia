@@ -1,0 +1,21 @@
+{
+  "classification": "INDEPENDENT_LITERAL_GEOMETRY_REPLAY",
+  "source_rotation_sha256": "e1ee4e253aec46ef4f0130cd9c6a18aeea619bcd2b4f293802b68953284dd871",
+  "source_vertices": 228,
+  "smaller_vertices": 192,
+  "source_faces": 116,
+  "smaller_faces": 98,
+  "source_face_lengths": {
+    "6": 104,
+    "5": 12
+  },
+  "smaller_face_lengths": {
+    "5": 12,
+    "6": 86
+  },
+  "deleted_vertices": 36,
+  "geometry_chart_bytes": 2528,
+  "new_colouring_table_bytes": 0,
+  "complete_adjacency_cyclic_order_and_edge_tables_matched": true,
+  "scope": "Actual finite source and replacement geometry only; no universal repair or unbounded occurrence supply."
+}

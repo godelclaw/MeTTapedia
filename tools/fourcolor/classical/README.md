@@ -1,5 +1,23 @@
 # Classical Four Colour sources and compression baseline
 
+The [large stopping-map geometry receipt](stopped-row-residual-geometry-measurements.json)
+certifies the literal 228-to-192 deletion independently of its supplied
+colouring history. Both actual cyclic orders give connected, bridgeless,
+spherical cubic maps with only five-or-six facial boundaries. The source
+has 116 faces and the replacement 98; both retain twelve pentagons. Uniform
+face-label and decreasing-parent arguments consume 2,528 geometry bytes
+and no new colouring table. The eleven-root audit excludes complete Four
+Colour endpoints and supplied-colouring repair consumers. The finite
+geometry module took 267 seconds with dependencies available; no checking
+cost saving or uniform family geometry is claimed. Universal reconstruction
+for the larger replacement and independent occurrence supply remain open.
+
+The exact cyclic orders, facial charts and parent edges can be replayed with:
+
+```sh
+python3 tools/fourcolor/classical/generate_stopped_row_geometry.py --check
+```
+
 The [six-port corridor receipt](stopped-six-port-measurements.json) connects
 the actual stopping map to an unbounded constructor branch. The twelve
 source vertices form an exact open ring, with all darts, rotations and ordered
