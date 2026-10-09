@@ -7709,5 +7709,19 @@
       "additional_original_certificate_dependencies_removed": 0,
       "kernel_seconds_saved": 0
     }
+  },
+  "annular_layer_reconstruction": {
+    "record": "annular-layer-reconstruction-measurements.json",
+    "status": "KERNEL_CHECKED_ABSTRACT_ANNULAR_RECONSTRUCTION; DIRECT_WHOLE_MAP_GUARD_FAILS_IN_DECODED_CONTROLS",
+    "scope": "All widths at least three and arbitrary retained graphs; exact complete stars are required on the added layer. The native terminal colouring is a premise.",
+    "audit_roots": 9,
+    "new_geometry_table_bytes": 0,
+    "new_colour_words": 0,
+    "symbolic_reconstruction_frontend_seconds": 2.9,
+    "direct_whole_map_guard": "Fails in both controls: each layer vertex has two additional exterior neighbours.",
+    "next_obligation": "Joint seam reconstruction or a revised literal replacement, followed by planar class preservation, independent supply and native terminal progress.",
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0
   }
 }

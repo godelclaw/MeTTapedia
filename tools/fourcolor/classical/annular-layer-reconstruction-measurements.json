@@ -1,0 +1,87 @@
+{
+  "classification": "KERNEL_CHECKED_ABSTRACT_ANNULAR_RECONSTRUCTION; DIRECT_WHOLE_MAP_GUARD_FAILS_IN_DECODED_CONTROLS",
+  "theorem_domain": {
+    "boundary_width": "Every k >= 3.",
+    "retained_graph": "Arbitrary simple graph with an injective ordered cyclic boundary; all original retained edges, chords and attachments remain.",
+    "added_layer": "A new cyclic layer with exactly two consecutive retained neighbours and two ring neighbours at each added vertex.",
+    "smaller_replacement": "The entire retained graph plus the chord between boundary positions zero and two.",
+    "colour_input": "Every proper replacement colouring with a finite palette of at least four colours.",
+    "reconstruction": "Proper colouring of the original layer and its outer zero-to-two chord; every retained value is fixed.",
+    "two_applications": "The same actual intermediate graph and colouring is consumed by the second application.",
+    "iteration": "Every finite height, supplied one proper terminal colouring.",
+    "native_terminal_witness_assumed_for_iteration": true,
+    "strict_decrease": "Each descent removes exactly k vertices; n added layers have card(V) + n*k vertices."
+  },
+  "audit": {
+    "roots": 9,
+    "dependency_declarations": 4464,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "finite_colour_tables_absent": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.AnnularLayerReduction",
+      "source_bytes": 13358,
+      "source_sha256": "ef0c1cf2ac5afd7bcb143344eacabd94e99835fe4254b26cc4b4b51036e4b1e4",
+      "frontend_wall_seconds_reported_by_lake": 2.9,
+      "olean_bytes": 667624,
+      "olean_sha256": "4af727f57f8ab0a957a7720d914f723ac2f67d368652922b3d9791f38d736314"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.AnnularLayerAudit",
+      "source_bytes": 2646,
+      "source_sha256": "63071bc85185ca15e3bf14cb9c7f4015790c64f41d8363c3caf4794f40207f4c",
+      "frontend_wall_seconds_reported_by_lake": 3.2,
+      "olean_bytes": 3504,
+      "olean_sha256": "077554d3e0607a69eb67b715b84a6500806eccb01141fdf06b94bb1b7cd1ac0f"
+    }
+  ],
+  "new_stored_colour_words": 0,
+  "new_geometry_table_bytes": 0,
+  "new_lean_source_bytes": 16004,
+  "independent_program_check": {
+    "receipt": "annular-layer-geometry-replay.json",
+    "receipt_sha256": "81b280ab7a5394b9f10212abd8b7a2d0032797dca1f536034954b307ae70b5ef",
+    "program_sha256": "486a6c8e025ec2048d3545ffd6441e74ec05c19c46c3fdd35ba162e7a0b90fd1",
+    "cap_geometry_cases": 8,
+    "native_boundary_phase_consumers": 96,
+    "interior_edge_flip_variants": 101,
+    "all_phase_native_terminal_variants": 99,
+    "failed_sufficient_terminal_orders": 2,
+    "native_shape_phase_consumers": 1782,
+    "scope": "Exact finite program checks of cap geometry and native witnesses; no Lean whole-map bridge or universal geometric supply is inferred.",
+    "ambient_guard_obstruction": {
+      "cases": "Both chorded and residual controls through four growths.",
+      "degree_inside_cap": 4,
+      "degree_in_complete_dual": 6,
+      "extra_exterior_neighbours_per_layer_vertex": 2,
+      "failed_assertion": "The isolated cap layer has complete four-neighbour stars in the whole map.",
+      "consequence": "The guarded cap law cannot be applied directly to these whole maps. Retain the seam constraints in a joint repair or revise the literal cut.",
+      "not_established": "Impossibility of joint repair or of a compact compositional proof."
+    }
+  },
+  "integration": {
+    "research_checkpoint_imports_audit": true,
+    "new_named_geometric_coverage_branch": false
+  },
+  "validation": {
+    "annular_audit_and_lane_build_exit": 0,
+    "classical_kernel_complete_exit": 0
+  },
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "remaining": [
+    "A joint stopped-seam operation respecting every original exterior incidence and actual shared colouring choice.",
+    "A faithful source representation and a literal strictly smaller replacement preserving the planar induction class.",
+    "Universal compatible reconstruction in the whole source, with terminating physical repair where required.",
+    "Meaningful internal or attachment variation with independent geometric guard and occurrence supply.",
+    "Native terminal supply and two compatible whole-map reductions in a named coverage branch.",
+    "General compact coverage and termination for the full intended planar class."
+  ]
+}

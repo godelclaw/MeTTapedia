@@ -1,0 +1,516 @@
+{
+  "classification": "EXACT_PROGRAM_GEOMETRY_AND_NATIVE_RECONSTRUCTION; LEAN_SOURCE_TRANSPORT_AND_PLANAR_CLASS_THEOREMS_OPEN",
+  "input_sha256": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+  "cases": [
+    {
+      "source": "ChordedC32",
+      "absorbed_rings": 1,
+      "primal_source_vertices": 44,
+      "cap_vertices": 15,
+      "replacement_vertices": 9,
+      "width": 6,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        7,
+        3
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 6,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 6,
+        "extra_exterior_edges": 12,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          18,
+          [
+            0,
+            2
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "ChordedC32",
+      "absorbed_rings": 2,
+      "primal_source_vertices": 56,
+      "cap_vertices": 21,
+      "replacement_vertices": 15,
+      "width": 6,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        29,
+        25
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 6,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 6,
+        "extra_exterior_edges": 12,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          18,
+          [
+            0,
+            2
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "ChordedC32",
+      "absorbed_rings": 3,
+      "primal_source_vertices": 68,
+      "cap_vertices": 27,
+      "replacement_vertices": 21,
+      "width": 6,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        29,
+        25
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 6,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 6,
+        "extra_exterior_edges": 12,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          18,
+          [
+            0,
+            2
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "ChordedC32",
+      "absorbed_rings": 4,
+      "primal_source_vertices": 80,
+      "cap_vertices": 33,
+      "replacement_vertices": 27,
+      "width": 6,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        29,
+        25
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 6,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 6,
+        "extra_exterior_edges": 12,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          18,
+          [
+            0,
+            2
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "Residual228",
+      "absorbed_rings": 1,
+      "primal_source_vertices": 264,
+      "cap_vertices": 76,
+      "replacement_vertices": 58,
+      "width": 18,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        7,
+        12
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 18,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 18,
+        "extra_exterior_edges": 36,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          116,
+          [
+            2,
+            4
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      },
+      "interior_edge_flip_test": {
+        "variants": 101,
+        "all_phase_terminal_orders": 99,
+        "failed_sufficient_conditions": [
+          {
+            "removed": [
+              8,
+              10
+            ],
+            "introduced": [
+              6,
+              74
+            ],
+            "failed_terminal_orders": [
+              {
+                "phase": 8,
+                "four_core_vertices": 42,
+                "minimum_four_core_degree": 4
+              },
+              {
+                "phase": 12,
+                "four_core_vertices": 42,
+                "minimum_four_core_degree": 4
+              }
+            ]
+          },
+          {
+            "removed": [
+              38,
+              39
+            ],
+            "introduced": [
+              36,
+              43
+            ],
+            "failed_terminal_orders": [
+              {
+                "phase": 3,
+                "four_core_vertices": 42,
+                "minimum_four_core_degree": 4
+              },
+              {
+                "phase": 17,
+                "four_core_vertices": 42,
+                "minimum_four_core_degree": 4
+              }
+            ]
+          }
+        ],
+        "failure_scope": "Only the three-neighbour terminal-order condition fails; colouring or annular reconstruction is not refuted."
+      },
+      "native_shape_phase_consumers": 1782
+    },
+    {
+      "source": "Residual228",
+      "absorbed_rings": 2,
+      "primal_source_vertices": 300,
+      "cap_vertices": 94,
+      "replacement_vertices": 76,
+      "width": 18,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        151,
+        135
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 18,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 18,
+        "extra_exterior_edges": 36,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          116,
+          [
+            2,
+            4
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "Residual228",
+      "absorbed_rings": 3,
+      "primal_source_vertices": 336,
+      "cap_vertices": 112,
+      "replacement_vertices": 94,
+      "width": 18,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        151,
+        135
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 18,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 18,
+        "extra_exterior_edges": 36,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          116,
+          [
+            2,
+            4
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    },
+    {
+      "source": "Residual228",
+      "absorbed_rings": 4,
+      "primal_source_vertices": 372,
+      "cap_vertices": 130,
+      "replacement_vertices": 112,
+      "width": 18,
+      "complete_annular_stars": true,
+      "retained_core_edges": true,
+      "replacement_chord": [
+        151,
+        135
+      ],
+      "replacement_planar": true,
+      "native_phases_checked": 18,
+      "ambient_guard": {
+        "complete_layer_stars_in_whole_map": false,
+        "layer_vertices_with_exterior_neighbours": 18,
+        "extra_exterior_edges": 36,
+        "cap_layer_degrees": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "whole_map_layer_degrees": [
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6,
+          6
+        ],
+        "first_extra_incidence": [
+          116,
+          [
+            2,
+            4
+          ]
+        ],
+        "scope": "Failure of the complete-star guard prevents direct application of the cap law to the whole map. Joint repair remains open."
+      }
+    }
+  ],
+  "new_stored_colour_words": 0,
+  "scope": "Finite decoded cap controls and interior edge flips. The universal reconstruction theorem is checked separately in Lean. The full dual exposes additional exterior incidences at every layer vertex, so direct whole-map application fails its complete-star guard. These tests do not prove a general geometric supply theorem or refute joint repair."
+}

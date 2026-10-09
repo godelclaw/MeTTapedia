@@ -1,5 +1,34 @@
 # Classical Four Colour sources and compression baseline
 
+The [annular layer receipt](annular-layer-reconstruction-measurements.json)
+records a structural colouring law for every width at least three and any
+retained graph with an injective cyclic boundary. Remove the added layer
+and introduce a chord between boundary positions zero and two. Every proper
+smaller colouring reconstructs the layer while fixing every retained value,
+including all original chords and attachments in the retained graph. The
+output satisfies the corresponding outer chord. Two applications share
+the same actual intermediate colouring, and induction extends a supplied
+terminal witness through arbitrarily many layers. Each descent removes
+exactly the boundary width. No colouring table or Four Colour theorem is
+used; the nine-root audit found only the standard three axioms.
+
+The added vertices must have precisely the four specified neighbours. The
+law does not permit additional attachments to that layer. A separate exact
+program replay checks both the chorded and residual cap controls through
+four growths, all boundary phases, and 99 genuine interior edge-flip variants.
+Two further variants fail the sufficient terminal-order test; this does not
+refute colouring or reconstruction. In the complete dual map, every tested
+layer vertex has two extra exterior neighbours: its degree is six rather
+than the cap degree of four. Direct application to the whole map therefore
+fails the complete-star guard. A joint seam repair or a different literal
+replacement is needed. Its faithful source bridge, planar class preservation,
+native terminal supply and named geometric coverage branch remain open. No
+catalogue, certificate-dependency or checking-time saving is credited.
+
+```sh
+python3 tools/fourcolor/classical/check_annular_layer_reduction.py --check
+```
+
 The [grown-cap repair receipt](grown-cap-repair-measurements.json) certifies
 a new all-input result on the first grown cap's 76-vertex, 207-edge face
 graph. Every pair of proper four-colourings is joined by a finite history
