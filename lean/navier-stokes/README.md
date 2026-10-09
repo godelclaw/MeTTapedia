@@ -268,6 +268,18 @@ finite original payment survives this particular test. Complete
 independent-parent, all-prefix payment remains open. The physical
 transfer is analytic with exact/enclosed arithmetic, not a new Lean PDE theorem.
 
+The [signed pressure-rate control](labs/README.md#signed-pressure-rate-control-and-the-cost-of-changing-its-direction)
+tests a smooth evolving correction of that stock. A present-rate forecast
+with fixed positive elapsed time can undo initial depletion on actual
+unforced histories, including viscosity. A regularized signed scalar choice
+retains quartic coercivity and gives additional initial intrinsic depletion
+at every independent finite parent amplitude. Its complete physical rate
+keeps the material pressure-direction work and all parent feedback.
+The changed stock still needs its own original cumulative price; the earlier
+parent discount cannot be inherited without an estimate. These local
+physical comparisons are analytic with exact checks, not new Lean PDE
+theorems, a dynamic HJB supersolution or complete family payment.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

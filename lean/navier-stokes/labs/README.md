@@ -66418,3 +66418,165 @@ the whole transient, at every independent finite parent amplitude and
 positive viscosity, followed by the already paid tail. A positive burst
 does not refute that reserve; a paid isolated visit does not establish it.
 Changing scales, arbitrary geometry and whole-space transfer remain open.
+
+## Signed pressure-rate control and the cost of changing its direction
+
+`pressure_rate_control.py` tests a causal correction of the relative Bernoulli
+stock. It retains the complete triangular reference `U`, literal `w=u-U`,
+canonical pressure and every generated parent. The scalar choice modifies an
+observer of actual fluid histories; it is not a force applied to the fluid.
+The complete independent-amplitude, all-prefix payment remains open.
+
+Use normalized means on the period-`2pi` torus. Write
+
+```text
+s=|w|², p=T(w tensor w), b=p+s/2, N=-Pi(w.grad w),
+q=Dp(w)[N(w)], F=mean s², J=F/4+3||b||₂²,
+w_t=nu Delta w+N(w)+L_Uw.
+```
+
+Here `q` is the intrinsic pressure variation, not the full pressure time
+derivative. Its complete differential and actual material rate are
+
+```text
+Dq(w)[h]=Dp(h)[N(w)]+Dp(w)[L_wh],
+M_u q=Dq(w)[nu Delta w+N(w)+L_Uw]+u.grad q-nu Delta q.       (PRC1)
+```
+
+In the first term of PRC1, `Dp(h)[N(w)]` means the symmetric bilinear
+pressure cross term `T(h tensor N+N tensor h)`. Both terms and both parent
+legs are necessary. Define the already identified complete source
+
+```text
+Q_b=-nu|grad w|²-2nu T(sum_j partial_j w tensor partial_j w)
+       +R_U-w.h_U,
+(partial_t+u.grad-nu Delta)b=q+Q_b.                         (PRC2)
+```
+
+### A present-rate forecast can spend earned depletion
+
+For a fixed dimensionless `kappa`, the candidate
+
+```text
+J_kappa(t,w)=F/4+3||b-kappa*t*q||₂² >= F/4
+```
+
+is nonnegative. Its positivity does not determine its payment rate. For
+`c=b-kappa*t*q`, its **complete physical law** is
+
+```text
+J_kappa' + nu[(3D+4G_dir)/4+6||grad c||₂²]
+ =P_self+P_mixed-S4+6<c,(1-kappa)q+Q_b-kappa*t*M_u q>.       (PRC3)
+```
+
+All symbols use the existing complete quartic balance. Thus choosing
+`kappa=1` cancels the displayed first pressure rate, but leaves its full
+material evolution. Dropping that new term is not a control estimate.
+
+For actual original coupled histories, let `L0=A²B^6C²`. The full intrinsic
+and explicit-clock rate has the universal leading law
+
+```text
+partial_t J_kappa+DJ_kappa[N]
+ =L0(-607+4276*kappa+9102*kappa²)t^5/5645376+O(t^6).         (PRC4)
+```
+
+At `kappa=1` this coefficient is `4257/1881792>0`; the old stock's
+coefficient is `-607/5645376<0`. The best coefficient in this particular
+first-rate polynomial instead has `kappa=-1069/4551`. A fixed positive
+forecast can undo the previously favorable pressure correlation.
+
+This adverse sign transfers to actual positive-viscosity unforced flows,
+including the full intrinsic diffusion. Set `A=B=C=lambda`, fix `nu>0`,
+`mu=nu/lambda` and `tau=lambda*t`. For `kappa=1`, the normalized bill
+
+```text
+B_1=partial_tau J_1+DJ_1[mu Delta w+N]+mu D
+   =-mu[1+O(tau)]+(4257/1881792)tau^5+O(tau^6).            (PRC5)
+```
+
+Choose `a^5=12/(4257/1881792)` and `tau=a*mu^(1/5)`. Uniform local
+NS/Euler remainders give
+`integral_0^tau B_1 ds = a*mu^(6/5)+o(mu^(6/5))>0` as `lambda` grows.
+The complete reference and generated fields remain in this comparison.
+This refutes a **zero intrinsic allowance for the specified forecast**.
+It does not refute a finite original allowance, the full physical stock's
+payment including its parent terms, or regularity. The old stock still
+has its paid initial window on these same histories. The physical transfer
+is analytic; a finite Taylor polynomial alone would not establish it.
+
+### A signed scalar control preserves coercivity without a singular chart
+
+Fix `eta>0` from the original datum, for example
+`eta=max(|A|,|B|,|C|,nu)^6`. At every actual state minimize the coercive
+scalar objective
+
+```text
+F/4+3||b-alpha*q||₂²+3eta alpha².
+```
+
+Its exact minimizing witness and value are
+
+```text
+L=<b,q>, Q=||q||₂²,
+alpha*=L/(Q+eta),
+J_eta=J-3L²/(Q+eta)=F/4+3||b-alpha* q||₂²+3eta(alpha*)²,
+F/4 <= J_eta <= J.                                        (PRC6)
+```
+
+The selector keeps the signed pressure correlation. Its denominator stays
+positive at `q=0`, where `alpha*=0`; no singular pressure quotient is used.
+This is a finite auxiliary observer choice, not yet a dynamic Bellman/HJB
+supersolution for the family.
+
+Stationarity gives `<b-alpha*q,q>=eta alpha*`. It cancels the explicit
+`alpha*'` contribution **only after** retaining the regularization stock.
+With `c=b-alpha*q`, the exact evolving law is
+
+```text
+J_eta' + nu[(3D+4G_dir)/4+6||grad c||₂²]
+ =P_self+P_mixed-S4+6<c,q+Q_b-alpha* M_u q>.                 (PRC7)
+```
+
+The material pressure-direction work remains visible. Neither it nor the
+new reference contribution is paid by PRC6. The original parent discount
+for `J` cannot silently be reused for this changed stock.
+
+There is a positive local comparison on the complete actual family:
+
+```text
+DJ_eta[N]-DJ[N]
+ =-1142761 A^4 B^12 C^4 t^9/(63740540362752 eta)+O(t^10).   (PRC8)
+```
+
+Indeed the entire original laws are
+`L=-1069 L0 t^5/33872256+O(t^6)`,
+`DL[N]=-1069 L0 t^4/11290752+O(t^5)` and
+`Q=1517 L0 t^4/5645376+O(t^5)`. The exact envelope derivative is
+`DJ_eta[h]=DJ[h]-6alpha* DL[h]+3(alpha*)² DQ[h]`.
+With the original choice `eta=Lambda^6`, normalization by
+`Lambda=max(|A|,|B|,|C|,nu)` gives a common local interval. The translation
+parities, the exact pressure-free degenerate faces, and the `B` divisibility
+give uniform **factored** remainders. Hence the negative PRC8 sign holds
+on a common short interval at every independent nondegenerate finite
+amplitude, including arbitrarily small parent ratios. It is additional
+initial intrinsic depletion, not payment of later renewals.
+
+The finite-horizon continuation consumer is still
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at`: its premise
+bounds **every** same-datum smooth prefix by one original constant. PRC6
+retains the same sufficient quartic control, but PRC7's complete cumulative
+price remains to be proved before that premise can be supplied.
+
+Replay the three complete physical fixtures, independent cubic pressure
+variations, exact scalar reconstruction, formal `A,B,C,nu` identities and
+six independent actual-NS derivative recurrences with
+
+```bash
+python3 lean/navier-stokes/labs/pressure_rate_control.py
+```
+
+The exact archive pins its mathematical sources. The physical local
+comparisons and stochastic/material interpretation are analytic, not new
+Lean PDE theorems. No arbitrary-horizon coupled-family payment or unforced
+blowup is established.
