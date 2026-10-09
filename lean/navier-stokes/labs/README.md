@@ -70375,3 +70375,174 @@ constant identities are exact. No new Lean PDE certificate, complete
 independent-family payment, arbitrary-history bound or singularity is
 claimed. Auxiliary passive controls are not applied fluid forces;
 external forcing changes the physical banks and full observer source.
+
+## Original resources absorb the complete intrinsic receiver change
+
+The [checker](mixed_intrinsic_payment.py) and
+[receipt](mixed_intrinsic_payment_results.json) retain every joint pressure
+pairing in the change from the whole-fluid intrinsic receiver to the
+remainder receiver. An analytic estimate absorbs that complete change on
+**every** same-original smooth prefix, at every independent finite coupled
+amplitude. Its costs use full-fluid diffusion and original-integrable
+growth and additive budgets. The remainder's self-work and the whole-fluid
+Bellman variation remain together in one open history payment.
+
+### Original resources at every prefix
+
+Use the fixed normalized 2*pi torus, actual unforced u, its triangular
+reference U, the complete retained projection Pi, and
+
+    K=U+Pi(u-U), r=u-K
+    F=||u||4^4, Z=integral |u|^2|gradient u|^2, G=||gradient u||2.
+
+Fix Cm>=1 bounding the complete tensor-pressure operator T, its adjoint
+T* and Leray P at exponents
+4/3,3/2,12/7,2,12/5,8/3,3,24/7,4,9/2,6. Fix CS>=1 for the scalar
+H1-to-L6 embedding. These are domain constants chosen before data; the
+smooth degree-zero periodic symbols have finite bounds. They are not
+assigned their L2 value at other exponents. The periodic multiplier
+theorem of [Ruzhansky and Wirth](https://arxiv.org/abs/1303.4968),
+Theorem 1, supplies the standard operator framework.
+
+The complete three-channel stress has its original L1 cap Q. Interpolating
+the accepted circle heat derivative bounds gives
+||g_s'||p<=3s^(-1+1/(2p)), p>=2. Duhamel therefore retains the entire
+L12 source price 216Q nu^(-23/24)H^(1/24). The reference's two scalar
+components obey maximum principles. For the original independent family,
+
+    u0=(A cos y+B cos z,0,C cos x), U0=(A cos y,0,C cos x)
+    E0=(A^2+B^2+C^2)/2, Q=(2A^2+B^2+2C^2)/2
+    V=|A|+|B|+|C|+216Q nu^(-23/24)H^(1/24)
+    ||K(t)||12<=V, Lambda=V+sqrt(E0).
+
+Every finite A,B,C, positive nu and prescribed H is allowed. For general
+smooth mean-zero periodic data take U=0 and use
+V=sum_j||A_j u0||12+216E0 nu^(-23/24)H^(1/24). This caps the retained
+parent, **not** the full fluid. The zero datum has zero bill and is
+handled without division by Lambda.
+
+Original unforced energy and the complete parent-strain bank give
+
+    integral G^2<=E0/(2nu), integral W1(K)<=XiH
+    integral G<=G1=sqrt(H E0/(2nu))
+    integral G^(4/3)<=Gp=H^(1/3)(E0/(2nu))^(2/3).
+
+All of these bounds cover every same-original prefix T<=H. No unknown
+future critical norm or new seam reserve enters them.
+
+### Complete pressure polarization around the full fluid
+
+The exact cubic receiver is
+
+    b(v)=|v|^2/2+T(v tensor v)
+    chi(v)=DJ_v=|v|^2v+6b(v)v+12(T*b(v))v.
+
+Let chi0(K)=chi(K), and let chi1(K;u), chi2(K;u) be its complete K^2u
+and Ku^2 polarizations. Each retains both scalar and adjoint pressure.
+With B(a,b)=-P[(a.gradient)b],
+
+    chi(u)-chi(u-K)=chi0-chi1+chi2
+    N(r)=N(u)-B(u,K)-B(K,u)+N(K)
+    M=(DJ_u-DJ_r)[N(r)].
+
+Their signed product contains **all twelve** pairings. Expanding around
+the full u makes every weighted-gradient charge a part of the already
+retained Dfull(u)>=nu Z. It introduces no unpaid remainder diffusion.
+
+Set Bc=4+12Cm+12Cm^2. Complete Holder estimates give
+
+    ||chi0||4<=Bc V^3
+    ||chi1||2<=3Bc V^2 F^(1/4)
+    ||chi2||2<=3Bc V||u||_(24/5)^2
+    ||u||12^2<=3CS sqrt(Z+F)
+    ||u||_(24/5)^2<=F^(3/8)||u||12^(1/2)
+    ||u||6^2<=F^(1/4)||u||12.
+
+Leray P contracts L2. The scalar Sobolev step applies to |u|^2; its gradient is bounded by
+2|u||gradient u|. Nonlocal pressure is estimated at its actual exponents.
+
+| Complete source | chi0 price | chi1 price | chi2 price |
+|---|---|---|---|
+| N(u) | Bc Cm V^3 F^(1/4)G | 3Bc V^2 F^(1/4)sqrt(Z) | a F^(3/8)(Z+F)^(1/8)sqrt(Z) |
+| B(K,u) | Bc Cm V^4G | 3Bc Cm V^3 F^(1/4)G | b G F^(1/4)(Z+F)^(1/4) |
+
+Here a=3Bc(3CS)^(1/4)V and b=3Bc Cm(3CS)^(1/2)V^2. The other six
+pairings, with B(u,K) and N(K), cost at most
+14Bc Cm W1(K)(F+V^4). This uses gradient K<=W1(K), retaining the entire
+source. Four Young allocations, totaling delta nu Z, pay the weighted
+gradients: one for chi1/N(u), two for chi2/N(u), and one for
+chi2/B(K,u).
+
+### A finite growth price and one additive bank
+
+For 0<delta<1 put epsilon=delta/4 and define
+
+    kA1=(3Bc)^2 V^4/(8epsilon nu Lambda^2)
+    kA2=(3/8)(5/(8epsilon nu))^(5/3)a^(8/3)+a^2/(4epsilon nu)
+    kG=Bc Cm V^3/Lambda^3+b/(2Lambda^2)
+    kP=(1/4)(1/(4epsilon nu))^(1/3)b^(4/3)/Lambda^(8/3)
+    k=14Bc Cm W1(K)+kG G+kP G^(4/3)+kA1+kA2
+    g=Lambda^4[(3Bc Cm V^3/Lambda^3+b/(2Lambda^2))G
+                 +2kP G^(4/3)+kA1]
+        +14Bc Cm V^4W1(K)+Bc Cm V^4G.
+
+The complete pointwise estimate is
+
+    |M|<=delta Dfull(u)+k F+g.
+
+Both k and g are nonnegative. Their entire integrals have the original caps
+
+    Kcap=14Bc Cm XiH+kG G1+kP Gp+H(kA1+kA2)
+    Rcap=Lambda^4[(3Bc Cm V^3/Lambda^3+b/(2Lambda^2))G1
+                   +2kP Gp+H kA1]
+          +V^4[14Bc Cm XiH+Bc Cm G1].
+
+These are growth and additive prices; they do not assert a standalone
+finite absolute integral of M while the full F remains uncontrolled.
+The constants can be large at small viscosity or large amplitudes.
+
+### The actual continuation consumer retains the unpaid joint history
+
+Insert DJ_u[N(r)]=I_r+M, I_r=DJ_r[N(r)], into the accepted whole-fluid
+current-budget balance. Since F<=4J_u, the nonanticipating discount and
+single bank are
+
+    gamma=exp(-4 integral k)>=exp(-4Kcap)>0
+    beta_star=gamma beta_cur, Sigma_star=gamma Sigma_cur
+    Rg(t)=Rcap-integral_0^t beta_star g>=0
+    Sdelta=Sigma_star+Rg>=0
+    Sdelta'+(1-delta)beta_star Dfull
+       <=beta_star[I_r+Dminus_xi(t)(u;N(r))].
+
+The reserve is finite originally and controls the full critical moment;
+its bank carries every already-spent cost. The Bellman variation still
+observes the **whole actual u** and the **actual remaining xi**. A
+remainder-only value derivative is not substituted.
+
+ONE additional original finite R and theta<1-delta paying that **entire
+signed sum** before ALL same-datum prefixes would give periodic
+continuation. That payment remains **open**. Neither the intrinsic
+remainder work nor the whole-fluid value variation is discarded. There
+is no asserted ordering between differently discounted signed histories.
+
+On the actual original family r=O(t^2), N(r)=O(t^4), so I_r=O(t^10).
+Its whole-fluid fifth and sixth return coefficients therefore lie
+entirely in M. The new all-prefix price allows their positive sign without
+assuming permanent depletion or restarting the flow.
+
+MIP1--MIP7 pin all 94 incoming source dependencies, reconstruct every
+complete polarization and the twelve pressure pairings with both signs,
+check Holder exponents and exact nonnegative Young remainders, and
+independently reproduce the accepted coefficients along two actual
+original NS histories. Static opposite-phase fixtures check operators;
+they are not claimed to be later states of those histories.
+
+    python3 lean/navier-stokes/labs/mixed_intrinsic_payment.py
+
+Full finite operators and scalar identities are exact. Periodic multiplier,
+Sobolev, all-prefix heat/energy absorption and physical continuation
+transfer are analytic, not new Lean PDE certificates. Complete coupled
+family payment, general-data closure, changing scales and whole space
+remain open. Forcing changes the kinetic and channel banks and adds its
+whole-fluid observer work; no unforced original price is assigned to the
+forced singularity construction.

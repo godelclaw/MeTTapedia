@@ -173,6 +173,21 @@ comparison, actual interval transfer and the signed-history consequence
 are analytic, supported by complete operator and constant checks. Full
 independent-family and general-history payment remain open.
 
+The [complete intrinsic receiver change](labs/README.md#original-resources-absorb-the-complete-intrinsic-receiver-change)
+now has an analytic all-prefix price. A full cubic polarization retains
+all twelve nonlinear pressure pairings. Expanding around the whole fluid
+charges every diffusion term to its existing full-fluid dissipation;
+original channel smoothing and kinetic history pay finite growth and
+additive budgets. Every independent finite family amplitude is permitted,
+including positive returns and changing parent geometry. The early positive
+whole-fluid return lies entirely in this mixed part. An additional original
+bank and discount carry that payment through every compatible prefix.
+The unpaid source is now the remainder's intrinsic work **together with**
+the current-budget Bellman variation evaluated at the whole fluid. Its
+complete signed history still requires one finite original allowance.
+Exact full operators, two original NS recurrences and scalar prices support
+the estimate; no new Lean PDE theorem or complete family payment is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
