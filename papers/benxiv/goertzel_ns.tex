@@ -178,6 +178,11 @@ remainder through one finite growth budget. The remainder's projected
 self-pressure history is the explicit remaining bill. Its first return
 is positive on the actual independent coupled family, so the payment
 must allow renewed geometry rather than assume permanent depletion.
+Section~\ref{sec:current-axis-return-payment} pays the entire channel-return
+part from original energy and weighted diffusion. One nonnegative bank
+covers its absolute history, retaining the joint averaged stress and its
+constant mode. The remaining physical payment is the remainder's ordinary
+three-dimensional self-pressure along the same carried history.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -8646,6 +8651,161 @@ The physical estimates, local transfer and conditional continuation
 are analytic, not new Lean PDE theorems. No new NS numerical evolution,
 Lean declaration or axiom is introduced.
 
+\subsection{Original dissipation pays the complete axis return}
+\label{sec:current-axis-return-payment}
+
+The projected self-cost in the preceding section contains two different
+physical terms. Keep its actual $u,U,v,r$, original $M,Q,H$, complete
+$D_r$, and carried $\beta$. Put $\psi=|r|^2r$ and write
+\[
+ P_r=\langle\psi,N(r)\rangle
+       =-\langle\psi,\nabla p_r\rangle,\qquad
+ Q_\Pi=\langle\psi,\Pi N(r)\rangle,\qquad T_r=P_r-Q_\Pi.
+\]
+Here $p_r$ is the canonical quadratic pressure of $r$. Its own transport
+cancels because $r$ is solenoidal; $r$ is not an independent NS solution.
+The entire coupling with its actual parents is still the previously paid
+$W_c$. The following estimate pays $Q_\Pi$ without a favorable sign or
+an unknown future critical norm of $r$.
+
+Let $A_j$ average the two coordinates other than $x_j$, with normalized
+measure, and let $P_j$ be the orthogonal projection onto $e_j^\perp$.
+Use the complete conditional profiles
+\begin{equation}\label{eq:current-axis-return-profiles}
+ \begin{split}
+ q_j&=P_jA_j\psi,\qquad
+ S_j=P_jA_j[(r\otimes r)e_j],\\
+ \Pi_jN(r)&=-\partial_j S_j,\qquad
+ Q_\Pi=\sum_{j=1}^3\langle\partial_jq_j,S_j\rangle.
+ \end{split}
+\end{equation}
+Their constant modes are retained, although differentiation removes
+them from the source and pairing. In particular $S_j$ averages the full
+joint stress; replacing it by a product of separately averaged parents
+would lose the required correlations. Transversality is essential for
+the non-solenoidal cubic receiver. The canonical pressure's longitudinal
+axis component cancels in the displayed source identity.
+
+\begin{proposition}[One original bank pays all channel returns; analytic]
+\label{prop:current-axis-return-payment}
+Fix $0<\varepsilon<1/2$ before the unknown smooth prefix. Set
+\begin{equation}\label{eq:current-axis-return-price}
+ \begin{split}
+ \ell_\varepsilon(t)&=\frac{27M^6}{2\varepsilon\nu}
+       +\frac{72\pi^2M^4}{\varepsilon\nu}\|\nabla r(t)\|_2^2,\\
+ \Lambda_{\varepsilon,H}&=\frac{27HM^6}{2\varepsilon\nu}
+                 +\frac{72\pi^2M^4Q}{\varepsilon\nu^2},\\
+ R_\Pi(t)&=\Lambda_{\varepsilon,H}
+                  -\int_0^t\beta(s)\ell_\varepsilon(s)\,ds.
+ \end{split}
+\end{equation}
+Before every common same-datum smooth prefix $T\le H$,
+\[
+ |Q_\Pi|\le\varepsilon D_r+\ell_\varepsilon,
+ \qquad\int_0^T\beta|Q_\Pi|
+     \le\varepsilon\int_0^T\beta D_r+\Lambda_{\varepsilon,H},
+ \qquad R_\Pi\ge0.
+\]
+The complete actual balance therefore satisfies
+\begin{equation}\label{eq:current-axis-return-balance}
+ [\beta(E_r+\kappa)+R_\Pi]'
+        +(1/2-\varepsilon)\beta D_r\le\beta P_r.
+\end{equation}
+This pays the entire absolute channel-return history at all independent
+finite coupled-family amplitudes. It also holds for arbitrary smooth
+mean-zero periodic data with $U=0$. It does not pay $P_r$ or establish
+continuation for those data. For $M=0$ the actual fields vanish by energy.
+\end{proposition}
+\begin{proof}
+The two actual kinetic identities and the fixed orthogonal projector give
+\[
+ \|r(t)\|_2\le M,\qquad
+ \int_0^T\|\nabla r\|_2^2\le Q/\nu.
+\]
+Write $G_j=\|\partial_jr\|_2$,
+$Z_j=\langle |r|^2|\partial_jr|^2\rangle$,
+$G^2=\sum_jG_j^2$ and $Z_r=\sum_jZ_j$.
+Conditional averaging and the full stress-column derivative yield
+\[
+ \|S_j\|_1\le M^2,\qquad
+ \|\partial_jS_j\|_1\le2MG_j.
+\]
+On the normalized period-$2\pi$ circle, the entire variation controls
+the supremum:
+\[
+ \|S_j\|_\infty\le\|S_j\|_1+2\pi\|\partial_jS_j\|_1
+                   \le M^2+4\pi MG_j.
+\]
+The first bound uses the complete stress including its mean. The cubic
+receiver's derivative satisfies
+$|D(|r|^2r)[h]|\le3|r|^2|h|$, so Cauchy gives
+\[
+ \|\partial_jq_j\|_1\le3M\sqrt{Z_j}.
+\]
+Thus the exact joint pairing in
+\eqref{eq:current-axis-return-profiles} obeys
+\[
+ |Q_\Pi|\le3\sqrt3M^3\sqrt{Z_r}
+                   +12\pi M^2G\sqrt{Z_r}
+       \le\varepsilon\nu Z_r+\ell_\varepsilon
+       \le\varepsilon D_r+\ell_\varepsilon.
+\]
+The two Young squares each spend $\varepsilon\nu Z_r/2$.
+Since $0<\beta\le1$, the original kinetic history gives
+$\int_0^T\beta\ell_\varepsilon\le\Lambda_{\varepsilon,H}$,
+proving both the weighted absolute payment and nonnegativity of $R_\Pi$.
+Finally $R_\Pi'=-\beta\ell_\varepsilon$ and
+$T_r=P_r-Q_\Pi$ in
+\eqref{eq:current-projected-remainder-bellman} give
+\eqref{eq:current-axis-return-balance}. No critical norm of the unknown
+remainder is used in this price.
+\end{proof}
+
+\paragraph{The remaining pressure history and continuation.}
+For instance $\varepsilon=1/4$ leaves a quarter of complete diffusion and
+has the explicit original allowance
+$54HM^6/\nu+288\pi^2M^4Q/\nu^2$.
+The sufficient open obligation is now one finite original $R_H$ and
+$0\le\theta<1$ such that, for all same-datum smooth prefixes $T\le H$,
+\begin{equation}\label{eq:current-axis-return-open-pressure}
+ \int_0^T\beta P_r
+     \le R_H+\theta(1/2-\varepsilon)\int_0^T\beta D_r.
+\end{equation}
+All constants must precede the unknown prefix and depend only on the
+full original datum, viscosity and prescribed horizon. If this holds,
+the nonnegative carried $R_\Pi$ and remaining diffusion give
+\[
+ E_r(T)+\kappa\le e^{B_H}
+   \bigl[E_r(0)+\kappa+\Lambda_{\varepsilon,H}+\max\{R_H,0\}\bigr].
+\]
+The original channel $L_{6,H}$ cap, actual reference and the same
+enstrophy comparison then supply the unchanged periodic order-one
+continuation premise. This conditional implication is analytic;
+\eqref{eq:current-axis-return-open-pressure} is not proved here.
+
+The ordinary $P_r$ has the positive degree-thirteen coefficient in the
+preceding section on the actual original independent family. Its first
+burst therefore survives removal of the channel-return bill. A separate
+pair of admissible smooth purely mixed data has equal energy and opposite
+nonzero $P_r$ and $Q_\Pi$: the absolute return price permits both phases.
+These are separate original data, not a late freely selected phase of
+the coupled history. Compatible seams carry the same full state,
+pressure, correlations, original horizon, $\beta$ and spent $R_\Pi$;
+they receive no fresh credit. Whole-space localization or a moving
+projector retains its boundary and activation costs. No unforced
+singularity or exclusion of internally sustained forcing is claimed.
+
+ARP1--ARP4 in \path{axis_return_payment.py} pin the accepted complete
+coupling receipt and every mathematical source, verify full conditional
+profiles including their means, and replay canonical pressure,
+integration by parts, exact positive norm remainders, both Young prices,
+and the original independent-amplitude channel birth. The circle
+variation, actual energy history, nonnegative reserve and conditional
+continuation are analytic, not new Lean PDE theorems. No new numerical
+NS evolution, Lean declaration or axiom is introduced. Full coupled-family
+and arbitrary-data pressure payment, changing scales and both-domain
+continuation remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -8921,6 +9081,13 @@ Complete coherent coupling and generated self-return
  & The weighted remainder self-history payment is open. Positive bursts
    do not refute its finite original allowance; whole-space transfer remains
    separate \\
+Complete original channel-return payment
+ & Full conditional stress and cubic receiver with retained means;
+   analytic original-energy and diffusion payment of the absolute
+   history through one nonnegative bank at every finite amplitude
+ & Ordinary three-dimensional self-pressure is still open, including
+   its actual positive original-family return; no general continuation
+   or whole-space transfer follows \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -9160,8 +9327,18 @@ The current source entry points are:
        polynomial, both nonzero parent couplings and the full memory
        derivative are checked exactly. Independent original jets preserve
        the favorable onset. The original all-prefix channel cap and
-       nonnegative stock are analytic; their complete signed-history
-       payment and whole-space transfer remain open.
+       nonnegative stock are analytic; complete mixed three-dimensional
+       renewal and whole-space transfer remain open.
+ \item \path{coherent_memory_payment.py},
+       \path{projected_remainder_payment.py} and
+       \path{axis_return_payment.py}, with their result archives:
+       complete signed linear-memory payment, coherent-coupling growth
+       and absolute channel-return payment from original kinetic
+       resources. Full pressure, conditional means, shared phases,
+       exact prices and independent original jets are retained.
+       The physical payments are analytic; ordinary self-pressure
+       history, full family continuation and whole-space transfer remain
+       open, with no new Lean PDE theorem.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

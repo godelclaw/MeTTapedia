@@ -68998,3 +68998,146 @@ remain analytic, not new Lean PDE theorems. No new NS numerical evolution,
 Lean declaration or axiom is introduced. The remainder's weighted signed
 self-history, complete family continuation, changing scales and whole-space
 boundary/activation costs remain open.
+
+## Original dissipation pays the complete axis return
+
+`axis_return_payment.py` pays the full return from the unresolved
+three-dimensional field into the retained one-coordinate channels.
+Keep the complete actual unforced `u,U`, `w=u-U`, `v=Pi w`,
+`r=(I-Pi)w`, original `M,Q,H`, quartic `E_r,D_r`, and carried
+`beta` from the preceding coherent-coupling estimate. The reference
+is the entire evolving triangular `U`, or zero for arbitrary smooth
+mean-zero periodic data. Neither `r` nor `U+v` is treated as an
+independent NS solution. All finite independent amplitudes are allowed.
+
+The complete self-cost separates as
+
+```text
+psi=|r|^2r,
+P_r=<psi,N(r)>=-<psi,grad p_r>,
+QPi=<psi,Pi N(r)>, T_r=P_r-QPi.
+```
+
+`p_r` is the canonical quadratic pressure of `r`. Its own transport
+cancels exactly. The already-paid coupling retains all actual parents;
+the remaining ordinary `P_r` is not removed by the new estimate.
+
+### Complete joint profiles retain the mean
+
+Let `A_j` conditionally average the two other coordinates and `P_j`
+project onto the plane perpendicular to `e_j`. With normalized measure,
+
+```text
+q_j=P_j A_j(|r|^2r), S_j=P_j A_j[(r tensor r)e_j],
+Pi_j N(r)=-partial_j S_j,
+QPi=sum_j<partial_j q_j,S_j>.
+```
+
+The profiles include their constant modes. Differentiation removes
+those constants from the source and work, but the analytic stress bound
+uses the complete average. The full joint `r tensor r` keeps shared
+phases and correlations. A product of separately averaged components
+would not reconstruct the source. The arbitrary cubic receiver requires
+transversality; the longitudinal axis pressure cancels in the exact
+source identity. All generated modes are retained.
+
+### Original energy and complete diffusion pay every return
+
+The actual kinetic identities and fixed orthogonal projector give
+
+```text
+||r(t)||2<=M, integral_0^T||grad r||2^2<=Q/nu, T<=H.
+G_j=||partial_jr||2, Z_j=integral |r|^2|partial_jr|^2,
+G^2=sum_j G_j^2, Z=sum_j Z_j, D_r>=nu Z.
+```
+
+Conditional averaging of the full stress and its derivative gives
+`||S_j||1<=M^2` and `||partial_j S_j||1<=2M G_j`.
+The normalized period-2pi circle variation bound therefore yields
+`||S_j||infinity<=M^2+4pi M G_j`.
+The full cubic Jacobian obeys `|D(|r|^2r)[h]|<=3|r|^2|h|`, hence
+`||partial_j q_j||1<=3M sqrt(Z_j)`. These are one-dimensional
+conditional-profile estimates, not a three-dimensional pressure
+supremum bound. The complete joint work satisfies
+
+```text
+abs QPi<=3sqrt(3)M^3sqrt(Z)+12pi M^2 G sqrt(Z).
+```
+
+Choose `0<epsilon<1/2` before the unknown prefix. Two Young squares
+each spend `epsilon nu Z/2` and give
+
+```text
+abs QPi<=epsilon D_r+ell_epsilon(t),
+ell_epsilon=27M^6/(2epsilon nu)
+           +72pi^2 M^4||grad r||2^2/(epsilon nu),
+Lambda_epsilon,H=27H M^6/(2epsilon nu)
+                +72pi^2 M^4 Q/(epsilon nu^2),
+integral_0^T beta absQPi<=epsilon integral_0^T beta D_r+Lambda_epsilon,H.
+```
+
+Thus one finite original allowance pays the **absolute** channel-return
+history before all same-datum smooth prefixes. For `epsilon=1/4`,
+`Lambda=54HM^6/nu+288pi^2 M^4 Q/nu^2`.
+The estimate needs no amplitude smallness, future critical norm, permanent
+depletion or fresh credit. `M=0` is the energy-zero case. This price
+uses original energy for this particular channel term; it is not an
+energy-only payment of the full geometric renewal.
+
+### A nonnegative bank leaves ordinary self-pressure explicit
+
+The original reserve and its complete balance are
+
+```text
+R_Pi(t)=Lambda_epsilon,H-integral_0^t beta ell_epsilon>=0,
+R_Pi prime=-beta ell_epsilon,
+[beta(E_r+kappa)+R_Pi] prime+(1/2-epsilon)beta D_r<=beta P_r.
+```
+
+Nonnegativity follows from the actual original kinetic history; it is
+proved rather than assumed as a ledger condition. Compatible seams keep
+the same complete state, pressure, shared phases, original horizon,
+discount and spent reserve. They introduce no new allowance.
+
+The sufficient **open** estimate is now one finite original `R_H` and
+`0<=theta<1` paying
+
+```text
+integral_0^T beta P_r
+  <=R_H+theta(1/2-epsilon)integral_0^T beta D_r
+```
+
+on every same-datum smooth prefix, with constants from the full original
+datum, viscosity and horizon. It would imply
+
+```text
+E_r(T)+kappa<=exp(B_H)[E_r(0)+kappa+Lambda_epsilon,H+max(R_H,0)].
+```
+
+The original channel L6 and reference bounds reconstruct the full-fluid
+L4 cap and the preceding analytic enstrophy comparison supplies the
+unchanged periodic order-one continuation premise. The positive actual
+degree-thirteen ordinary pressure return remains exactly unchanged.
+Removing the channel bill does not establish permanent self-depletion
+or pay all future pressure returns.
+
+ARP1--ARP4 retain the accepted coherent-coupling receipt and every loaded
+mathematical source. They check complete transverse profiles and their
+means, full pressure reconstruction, integration by parts, positive
+Jacobian/stress norm remainders, both Young prices, same-bank seams,
+and the independent-amplitude original channel birth. Two separate
+admissible purely mixed initial fields have equal energy and opposite
+nonzero ordinary pressure and channel-return work; the absolute estimate
+permits both. These phases are not a late restart of the original family.
+
+```bash
+python3 lean/navier-stokes/labs/axis_return_payment.py
+```
+
+The circle variation, actual kinetic history, nonnegative original bank
+and conditional continuation are analytic, not new Lean PDE theorems.
+No numerical NS evolution, Lean declaration or axiom is introduced.
+Ordinary self-pressure payment, full coupled-family and arbitrary-data
+continuation, changing scales and whole-space boundary/activation bills
+remain open. No internally sustained forced-core impossibility or
+unforced singularity is claimed.
