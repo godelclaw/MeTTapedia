@@ -1,0 +1,44 @@
+{
+  "classification": "KERNEL_CHECKED_SHARED_COMMAND_PRESERVATION_AND_PHYSICAL_INTERPRETATION",
+  "formal_scope": {
+    "ambient": "Any finite actual rotation system, with an explicitly specified retained vertex side.",
+    "stage": "One fixed colour transposition, chosen at retained vertices and checked against one shared original-edge output field.",
+    "physical_interpretation": "Every admitted stage is exactly a saturated region switch on the actual retained port tangle, including its boundary incidences.",
+    "preservation": "Local properness is preserved; successive stages use the same intermediate edge field.",
+    "reconstruction_adapter": "Complete locally proper stars give an actual Tait edge colouring."
+  },
+  "validation": {
+    "audit_roots": 8,
+    "audit_dependency_declarations": 5806,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 9667,
+    "observed_frontend_seconds": {
+      "RotationPatchCommands": 2.7,
+      "RotationPatchCommandsAudit": 3.5
+    },
+    "timing_scope": "Observed frontend times with imports available; no full replay saving claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.RotationPatchCommandsAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_gate": "lake build kernelComplete",
+    "classical_gate_passed": true
+  },
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "configuration_certificates_removed": 0,
+    "coverage_configurations_retained": 633,
+    "original_configuration_certificate_dependencies_retained": 629
+  },
+  "remaining": [
+    "Certify literal hard repair consumers using these shared command laws.",
+    "Prove existence and termination of useful choices for every permitted induction colouring.",
+    "Prove the smaller-map geometry, independent occurrence supply and continued reduction on a larger unbounded geometric class.",
+    "Integrate a positive reducing-stop coverage branch."
+  ]
+}
