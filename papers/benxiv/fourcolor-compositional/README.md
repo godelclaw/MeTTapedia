@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 8 October 2026. Original complete assembly: `b99eaf006`.
+Updated 9 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
@@ -12,6 +12,13 @@ both smaller maps. The
 [worked account](tube-example/README.md#an-unbounded-capped-constructor-family)
 explains descent, construction and shared colouring witnesses. General
 geometric supply remains open, and the classical counts are unchanged.
+The [pentagonal-stop result](../../../tools/fourcolor/classical/pentagonal-stop-measurements.json)
+now proves why equal-width continuation fails: a pentagonal face joins two
+candidate names at the same original vertex. The actual reduction-or-stop
+consumer retains this exact rotation slot and the joint colour constraint.
+Independent tests support a collar with unequal incoming and outgoing
+interfaces. Its uniform geometry and compatible reduction remain open;
+this is progress on the stop obligation, not its completion.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).

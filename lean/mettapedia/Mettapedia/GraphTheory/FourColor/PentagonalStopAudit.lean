@@ -1,0 +1,61 @@
+import Mettapedia.GraphTheory.FourColor.PentagonalStopCoverage
+import Lean.Util.CollectAxioms
+
+/-! Dependency audit of exact pentagonal closing and the actual reduction
+alternative. The pentagonal outcome is not asserted to be reducible. -/
+
+open Lean Elab Command
+open Mettapedia.GraphTheory.FourColor
+
+run_cmd do
+  let env ← getEnv
+  let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let roots : List (Name × List Name) := [
+    (``TubeSlab.ZigzagSlab.pentagonal_collar_two_steps,
+      [``TubeSlab.ZigzagSlab.output_three_steps]),
+    (``TubeSlab.ZigzagSlab.pentagonal_collar_join,
+      [``TubeSlab.ZigzagSlab.pentagonal_collar_two_steps]),
+    (``TubeSlab.ZigzagSlab.pentagonal_iff_collar_join,
+      [``TubeSlab.ZigzagSlab.pentagonal_collar_join]),
+    (``TubeSlab.ZigzagSlab.pentagonal_collar_vertex_join,
+      [``TubeSlab.ZigzagSlab.pentagonal_collar_join]),
+    (``TubeSlab.ZigzagSlab.pentagonal_collar_not_injective,
+      [``TubeSlab.ZigzagSlab.pentagonal_collar_vertex_join]),
+    (``TubeSlab.ZigzagSlab.pentagonal_collar_colours,
+      [``TubeSlab.ZigzagSlab.pentagonal_collar_join,
+       ``RotationSystem.edgeOf_injOn_dartsAt]),
+    (``ThreeStepCutRow.Cut.reduction_or_pentagonal_join,
+      [``ThreeStepCutRow.Cut.row_rotation, ``ThreeStepCutRow.Cut.reduction,
+       ``ThreeStepCutRow.Cut.reconstruct,
+       ``TubeSlab.ZigzagSlab.pentagonal_collar_not_injective])]
+  let forbidden : List Name := [
+    `FourColor, `MettapediaFourColor, `Lean.ofReduceBool,
+    `Mettapedia.GraphTheory.FourColor.GoertzelV24FiveTubeExclusion,
+    `Mettapedia.GraphTheory.FourColor.ZigzagRing.five_tube_normalize,
+    `Mettapedia.GraphTheory.FourColor.ZigzagRing.tube_support_eq]
+  let mut inspected : NameSet := {}
+  for (root, required) in roots do
+    let mut seen : NameSet := {}
+    let mut todo := [root]
+    while !todo.isEmpty do
+      let name := todo.head!
+      todo := todo.tail!
+      if !seen.contains name then
+        seen := seen.insert name
+        inspected := inspected.insert name
+        if let some info := env.find? name then
+          todo := info.getUsedConstantsAsSet.toList ++ todo
+    for name in required do
+      unless seen.contains name do
+        throwError m!"Required dependency {name} is absent from {root}"
+    for name in seen.toList do
+      if forbidden.any (·.isPrefixOf name) then
+        throwError m!"Forbidden dependency in {root}: {name}"
+    let axioms ← liftCoreM <| collectAxioms root
+    for name in axioms do
+      unless allowed.contains name do
+        throwError m!"Unexpected axiom in {root}: {name}"
+    logInfo m!"Audited {root}: {axioms.toList}"
+  logInfo m!"Pentagonal stop: {roots.length} roots; \
+    {inspected.toList.length} declarations in the combined dependency closure; \
+    complete Four Colour and finite tube stabilization absent."

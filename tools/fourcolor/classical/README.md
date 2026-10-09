@@ -1,5 +1,19 @@
 # Classical Four Colour sources and compression baseline
 
+The [pentagonal-stop receipt](pentagonal-stop-measurements.json) identifies
+the exact failure of equal-width collar continuation. A pentagonal output
+face forces the next incoming candidate and the preceding middle candidate
+to be the same original vertex, in a proved rotation slot. The seven-root
+audit checks this closing equation, its proper-colouring constraint and an
+actual reduction-or-stop branch. The hexagonal outcome retains the existing
+strict reduction and lifts every smaller colouring; the pentagonal outcome
+is an explicit unresolved reduction obligation. An
+[independent replay](pentagonal-stop-probe.json) tests 708 stopped-row
+observations in 44 controls. Removing consecutive candidate repetitions
+gives the expected unequal interfaces in all those observations. In the
+228-vertex residual, the resulting 34-cycle has 18 incoming and 16 outgoing
+ports. A uniform collar-polygon theorem, repair and further supply are open.
+
 The [cursor-depth receipt](capped-corridor-cursor-depth-measurements.json)
 closes the whole-tube facial guard for the literal capped family. An actual
 dart traversal reaches every row output; all internal outputs have six-dart

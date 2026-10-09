@@ -20,6 +20,7 @@ import Mettapedia.GraphTheory.FourColor.CappedCorridorRawCutAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorSeamFacesAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorFaceClassificationAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorCursorDepthAudit
+import Mettapedia.GraphTheory.FourColor.PentagonalStopAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateColoringAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateResidualAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateStructuralAudit

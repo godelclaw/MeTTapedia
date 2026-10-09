@@ -1662,6 +1662,44 @@ family reduction and induction. It does not prove that every planar map
 supplies such a corridor or a reducing alternative at a pentagonal stop.
 Coverage remains 633 configurations and 629 original certificate dependencies.
 
+## What a pentagonal stop changes
+
+A hexagonal face lets the next alternating row retain its width. A pentagon
+closes one step earlier: the preceding middle candidate and the next incoming
+candidate are the same original vertex. The
+[closing theorem](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarClosing.lean)
+proves their exact dart equation and rotation slot, at every width. It also
+proves that the unchanged equal-width candidate cannot be injective and that
+every actual proper colouring couples the two edges at the shared vertex.
+
+The [raw-cut consumer](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopCoverage.lean)
+uses only original facial data. It either constructs the existing strict
+two-row reduction, preserving the exterior and lifting every smaller
+colouring, or returns the original pentagonal dart and forced joining.
+The second outcome remains a reduction obligation.
+
+In the preserved 228-vertex residual, all six recognized rows stop at two
+pentagons. Its first stopped row has width eighteen:
+
+```text
+old row:       18 incoming -- 36 vertices -- 18 outgoing
+                                        |
+                            two pentagonal closings
+                                        |
+new polygon:   18 incoming -- 34 vertices -- 16 outgoing
+```
+
+Removing consecutive repeated candidate vertices gives a simple induced
+polygon in this control. It has two consecutive incoming ports at each
+notch, so it is not another alternating ring. The
+[independent replay](../../../../tools/fourcolor/classical/pentagonal-stop-probe.json)
+checks 708 stopped-row observations across 44 controls; all support the
+polygon with `k` incoming and `k-p` outgoing ports, where `p` counts the
+pentagonal output faces. This is finite evidence. The corresponding uniform
+geometry, repair law and decreasing continuation are unproved. The four
+residual controls without complete simple rows also need a separate supply
+or collision alternative. No coverage entry is removed by this result.
+
 ## Two-row deletion with a cyclic seam shift
 
 The [new reduction][twist-reduction] uses a freedom that the exact-support

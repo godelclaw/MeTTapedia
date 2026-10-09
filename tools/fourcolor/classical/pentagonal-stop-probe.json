@@ -1,0 +1,986 @@
+{
+  "evidence": "Independent finite geometry replay; no Lean occurrence certificates.",
+  "assertion_tested": "Removing consecutive candidate repetitions at a pentagonal stop gives a fresh induced collar polygon with k incoming and k-p outgoing ports, where p counts pentagonal output faces.",
+  "maps_checked": 44,
+  "stopped_rows_checked": 708,
+  "revised_polygon_successes": 708,
+  "failures": [],
+  "selected_residual": {
+    "id": "dual-truncate-IPR-C76-fullgen-0001",
+    "vertices": 228,
+    "stopped_rows": 6,
+    "polygon_contract_successes": 6,
+    "pentagonal_count_histogram": {
+      "2": 6
+    },
+    "width_histogram": {
+      "18": 6
+    },
+    "first_failure": null,
+    "first_stop": {
+      "width": 18,
+      "pentagonal_ports": [
+        0,
+        9
+      ],
+      "pentagonal_port_count": 2,
+      "candidate_vertices": [
+        13,
+        15,
+        15,
+        111,
+        113,
+        112,
+        101,
+        103,
+        102,
+        196,
+        195,
+        194,
+        80,
+        79,
+        75,
+        66,
+        65,
+        64,
+        60,
+        59,
+        59,
+        54,
+        53,
+        52,
+        43,
+        45,
+        44,
+        174,
+        173,
+        172,
+        21,
+        22,
+        18,
+        8,
+        6,
+        7
+      ],
+      "naive_candidate_injective": false,
+      "condensed_vertices": [
+        13,
+        15,
+        111,
+        113,
+        112,
+        101,
+        103,
+        102,
+        196,
+        195,
+        194,
+        80,
+        79,
+        75,
+        66,
+        65,
+        64,
+        60,
+        59,
+        54,
+        53,
+        52,
+        43,
+        45,
+        44,
+        174,
+        173,
+        172,
+        21,
+        22,
+        18,
+        8,
+        6,
+        7
+      ],
+      "condensed_length": 34,
+      "condensed_unique": true,
+      "condensed_cycle": true,
+      "condensed_induced": true,
+      "condensed_fresh": true,
+      "input_ports": [
+        [
+          13,
+          12
+        ],
+        [
+          15,
+          14
+        ],
+        [
+          113,
+          107
+        ],
+        [
+          101,
+          100
+        ],
+        [
+          102,
+          98
+        ],
+        [
+          195,
+          91
+        ],
+        [
+          80,
+          78
+        ],
+        [
+          75,
+          76
+        ],
+        [
+          65,
+          70
+        ],
+        [
+          60,
+          61
+        ],
+        [
+          59,
+          58
+        ],
+        [
+          53,
+          48
+        ],
+        [
+          43,
+          42
+        ],
+        [
+          44,
+          40
+        ],
+        [
+          173,
+          33
+        ],
+        [
+          21,
+          20
+        ],
+        [
+          18,
+          17
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "output_ports": [
+        [
+          111,
+          110
+        ],
+        [
+          112,
+          114
+        ],
+        [
+          103,
+          200
+        ],
+        [
+          196,
+          198
+        ],
+        [
+          194,
+          197
+        ],
+        [
+          79,
+          190
+        ],
+        [
+          66,
+          68
+        ],
+        [
+          64,
+          63
+        ],
+        [
+          54,
+          55
+        ],
+        [
+          52,
+          56
+        ],
+        [
+          45,
+          178
+        ],
+        [
+          174,
+          175
+        ],
+        [
+          172,
+          176
+        ],
+        [
+          22,
+          212
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          7,
+          9
+        ]
+      ],
+      "ordered_turn_word": [
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1,
+        1,
+        -1
+      ],
+      "complete_input_interface": true,
+      "expected_interface_counts": true,
+      "revised_polygon_contract": true,
+      "equal_width_ring_contract": false,
+      "starting_row": [
+        1,
+        12,
+        16,
+        14,
+        104,
+        107,
+        106,
+        100,
+        99,
+        98,
+        90,
+        91,
+        87,
+        78,
+        77,
+        76,
+        71,
+        70,
+        69,
+        61,
+        62,
+        58,
+        49,
+        48,
+        47,
+        42,
+        41,
+        40,
+        32,
+        33,
+        29,
+        20,
+        19,
+        17,
+        2,
+        0
+      ],
+      "stopped_row": [
+        1,
+        12,
+        16,
+        14,
+        104,
+        107,
+        106,
+        100,
+        99,
+        98,
+        90,
+        91,
+        87,
+        78,
+        77,
+        76,
+        71,
+        70,
+        69,
+        61,
+        62,
+        58,
+        49,
+        48,
+        47,
+        42,
+        41,
+        40,
+        32,
+        33,
+        29,
+        20,
+        19,
+        17,
+        2,
+        0
+      ],
+      "successful_hexagonal_extensions": 0
+    },
+    "originally_uncovered": true
+  },
+  "maps": [
+    {
+      "id": "Goldberg-GP(1,0)",
+      "vertices": 20,
+      "stopped_rows": 12,
+      "polygon_contract_successes": 12,
+      "pentagonal_count_histogram": {
+        "5": 12
+      },
+      "width_histogram": {
+        "5": 12
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-Goldberg-GP(1,0)",
+      "vertices": 60,
+      "stopped_rows": 20,
+      "polygon_contract_successes": 20,
+      "pentagonal_count_histogram": {
+        "3": 20
+      },
+      "width_histogram": {
+        "9": 20
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "Goldberg-GP(2,0)",
+      "vertices": 80,
+      "stopped_rows": 24,
+      "polygon_contract_successes": 24,
+      "pentagonal_count_histogram": {
+        "5": 24
+      },
+      "width_histogram": {
+        "10": 24
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-Goldberg-GP(2,0)",
+      "vertices": 240,
+      "stopped_rows": 40,
+      "polygon_contract_successes": 40,
+      "pentagonal_count_histogram": {
+        "3": 40
+      },
+      "width_histogram": {
+        "18": 40
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "Goldberg-GP(3,0)",
+      "vertices": 180,
+      "stopped_rows": 36,
+      "polygon_contract_successes": 36,
+      "pentagonal_count_histogram": {
+        "5": 36
+      },
+      "width_histogram": {
+        "15": 36
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-Goldberg-GP(3,0)",
+      "vertices": 540,
+      "stopped_rows": 60,
+      "polygon_contract_successes": 60,
+      "pentagonal_count_histogram": {
+        "3": 60
+      },
+      "width_histogram": {
+        "27": 60
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "Goldberg-GP(4,0)",
+      "vertices": 320,
+      "stopped_rows": 48,
+      "polygon_contract_successes": 48,
+      "pentagonal_count_histogram": {
+        "5": 48
+      },
+      "width_histogram": {
+        "20": 48
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-Goldberg-GP(4,0)",
+      "vertices": 960,
+      "stopped_rows": 80,
+      "polygon_contract_successes": 80,
+      "pentagonal_count_histogram": {
+        "3": 80
+      },
+      "width_histogram": {
+        "36": 80
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C60-fullgen-0000",
+      "vertices": 60,
+      "stopped_rows": 20,
+      "polygon_contract_successes": 20,
+      "pentagonal_count_histogram": {
+        "3": 20
+      },
+      "width_histogram": {
+        "9": 20
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C60-fullgen-0000",
+      "vertices": 180,
+      "stopped_rows": 36,
+      "polygon_contract_successes": 36,
+      "pentagonal_count_histogram": {
+        "5": 36
+      },
+      "width_histogram": {
+        "15": 36
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C78-fullgen-0000",
+      "vertices": 78,
+      "stopped_rows": 4,
+      "polygon_contract_successes": 4,
+      "pentagonal_count_histogram": {
+        "3": 4
+      },
+      "width_histogram": {
+        "9": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C78-fullgen-0000",
+      "vertices": 234,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": true
+    },
+    {
+      "id": "IPR-C78-fullgen-0001",
+      "vertices": 78,
+      "stopped_rows": 4,
+      "polygon_contract_successes": 4,
+      "pentagonal_count_histogram": {
+        "3": 4
+      },
+      "width_histogram": {
+        "9": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C78-fullgen-0001",
+      "vertices": 234,
+      "stopped_rows": 18,
+      "polygon_contract_successes": 18,
+      "pentagonal_count_histogram": {
+        "4": 9,
+        "6": 9
+      },
+      "width_histogram": {
+        "18": 18
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C70-fullgen-0000",
+      "vertices": 70,
+      "stopped_rows": 10,
+      "polygon_contract_successes": 10,
+      "pentagonal_count_histogram": {
+        "2": 5,
+        "4": 5
+      },
+      "width_histogram": {
+        "10": 10
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C70-fullgen-0000",
+      "vertices": 210,
+      "stopped_rows": 8,
+      "polygon_contract_successes": 8,
+      "pentagonal_count_histogram": {
+        "5": 8
+      },
+      "width_histogram": {
+        "15": 8
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C74-fullgen-0000",
+      "vertices": 74,
+      "stopped_rows": 18,
+      "polygon_contract_successes": 18,
+      "pentagonal_count_histogram": {
+        "2": 9,
+        "3": 6,
+        "4": 3
+      },
+      "width_histogram": {
+        "10": 18
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C74-fullgen-0000",
+      "vertices": 222,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": true
+    },
+    {
+      "id": "IPR-C76-fullgen-0000",
+      "vertices": 76,
+      "stopped_rows": 2,
+      "polygon_contract_successes": 2,
+      "pentagonal_count_histogram": {
+        "2": 2
+      },
+      "width_histogram": {
+        "10": 2
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C76-fullgen-0000",
+      "vertices": 228,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": true
+    },
+    {
+      "id": "IPR-C76-fullgen-0001",
+      "vertices": 76,
+      "stopped_rows": 6,
+      "polygon_contract_successes": 6,
+      "pentagonal_count_histogram": {
+        "2": 6
+      },
+      "width_histogram": {
+        "10": 6
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C76-fullgen-0001",
+      "vertices": 228,
+      "stopped_rows": 6,
+      "polygon_contract_successes": 6,
+      "pentagonal_count_histogram": {
+        "2": 6
+      },
+      "width_histogram": {
+        "18": 6
+      },
+      "first_failure": null,
+      "originally_uncovered": true
+    },
+    {
+      "id": "IPR-C78-fullgen-0002",
+      "vertices": 78,
+      "stopped_rows": 4,
+      "polygon_contract_successes": 4,
+      "pentagonal_count_histogram": {
+        "2": 2,
+        "3": 2
+      },
+      "width_histogram": {
+        "10": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C78-fullgen-0002",
+      "vertices": 234,
+      "stopped_rows": 16,
+      "polygon_contract_successes": 16,
+      "pentagonal_count_histogram": {
+        "1": 6,
+        "2": 4,
+        "4": 6
+      },
+      "width_histogram": {
+        "18": 16
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0000",
+      "vertices": 80,
+      "stopped_rows": 24,
+      "polygon_contract_successes": 24,
+      "pentagonal_count_histogram": {
+        "5": 24
+      },
+      "width_histogram": {
+        "10": 24
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0000",
+      "vertices": 240,
+      "stopped_rows": 40,
+      "polygon_contract_successes": 40,
+      "pentagonal_count_histogram": {
+        "3": 40
+      },
+      "width_histogram": {
+        "18": 40
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0001",
+      "vertices": 80,
+      "stopped_rows": 4,
+      "polygon_contract_successes": 4,
+      "pentagonal_count_histogram": {
+        "5": 4
+      },
+      "width_histogram": {
+        "10": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0001",
+      "vertices": 240,
+      "stopped_rows": 20,
+      "polygon_contract_successes": 20,
+      "pentagonal_count_histogram": {
+        "2": 10,
+        "4": 10
+      },
+      "width_histogram": {
+        "18": 20
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0002",
+      "vertices": 80,
+      "stopped_rows": 12,
+      "polygon_contract_successes": 12,
+      "pentagonal_count_histogram": {
+        "2": 6,
+        "3": 6
+      },
+      "width_histogram": {
+        "10": 6,
+        "11": 6
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0002",
+      "vertices": 240,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": true
+    },
+    {
+      "id": "IPR-C80-fullgen-0003",
+      "vertices": 80,
+      "stopped_rows": 6,
+      "polygon_contract_successes": 6,
+      "pentagonal_count_histogram": {
+        "2": 2,
+        "3": 2,
+        "4": 2
+      },
+      "width_histogram": {
+        "10": 2,
+        "11": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0003",
+      "vertices": 240,
+      "stopped_rows": 14,
+      "polygon_contract_successes": 14,
+      "pentagonal_count_histogram": {
+        "1": 2,
+        "2": 8,
+        "4": 4
+      },
+      "width_histogram": {
+        "18": 14
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0004",
+      "vertices": 80,
+      "stopped_rows": 10,
+      "polygon_contract_successes": 10,
+      "pentagonal_count_histogram": {
+        "3": 10
+      },
+      "width_histogram": {
+        "11": 10
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0004",
+      "vertices": 240,
+      "stopped_rows": 30,
+      "polygon_contract_successes": 30,
+      "pentagonal_count_histogram": {
+        "2": 20,
+        "5": 10
+      },
+      "width_histogram": {
+        "15": 10,
+        "18": 20
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0005",
+      "vertices": 80,
+      "stopped_rows": 4,
+      "polygon_contract_successes": 4,
+      "pentagonal_count_histogram": {
+        "3": 4
+      },
+      "width_histogram": {
+        "11": 4
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0005",
+      "vertices": 240,
+      "stopped_rows": 8,
+      "polygon_contract_successes": 8,
+      "pentagonal_count_histogram": {
+        "2": 8
+      },
+      "width_histogram": {
+        "18": 8
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C78-fullgen-0003",
+      "vertices": 78,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C78-fullgen-0003",
+      "vertices": 234,
+      "stopped_rows": 14,
+      "polygon_contract_successes": 14,
+      "pentagonal_count_histogram": {
+        "1": 4,
+        "4": 7,
+        "6": 3
+      },
+      "width_histogram": {
+        "18": 14
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C78-fullgen-0004",
+      "vertices": 78,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C78-fullgen-0004",
+      "vertices": 234,
+      "stopped_rows": 24,
+      "polygon_contract_successes": 24,
+      "pentagonal_count_histogram": {
+        "1": 6,
+        "2": 12,
+        "4": 6
+      },
+      "width_histogram": {
+        "18": 24
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C80-fullgen-0006",
+      "vertices": 80,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C80-fullgen-0006",
+      "vertices": 240,
+      "stopped_rows": 20,
+      "polygon_contract_successes": 20,
+      "pentagonal_count_histogram": {
+        "1": 6,
+        "2": 8,
+        "4": 6
+      },
+      "width_histogram": {
+        "18": 20
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "IPR-C72-fullgen-0000",
+      "vertices": 72,
+      "stopped_rows": 0,
+      "polygon_contract_successes": 0,
+      "pentagonal_count_histogram": {},
+      "width_histogram": {},
+      "first_failure": null,
+      "originally_uncovered": false
+    },
+    {
+      "id": "dual-truncate-IPR-C72-fullgen-0000",
+      "vertices": 216,
+      "stopped_rows": 6,
+      "polygon_contract_successes": 6,
+      "pentagonal_count_histogram": {
+        "6": 6
+      },
+      "width_histogram": {
+        "18": 6
+      },
+      "first_failure": null,
+      "originally_uncovered": false
+    }
+  ],
+  "unconditional_revised_polygon_theorem_proved": false,
+  "colouring_reconstruction_proved": false,
+  "reducing_stop_proved": false,
+  "full_geometric_coverage_proved": false,
+  "source_sha256": {
+    "pentagonal_stop_probe.py": "a273f4ac6b9bffafadc159854ff5575e15139d95144718eb993a3f5e339bd9fe",
+    "family-supply-probe.json": "2cea4a13790c91a824c5f4373c4da66072302c0ca76bea87c2362ef0455678de",
+    "alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+    "alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8"
+  }
+}
