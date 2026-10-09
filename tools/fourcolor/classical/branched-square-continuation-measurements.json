@@ -1,0 +1,137 @@
+{
+  "classification": "KERNEL_CHECKED_UNIVERSAL_SQUARE_LIFT_AND_COMMON_WITNESS_BRANCHED_CONSUMER; INDEPENDENT_SUPPLY_AND_GENERAL_CONTINUATION_OPEN",
+  "square_theorem": "GoertzelV24FacialSquareReconstruction.every_smaller_input",
+  "square_contract": [
+    "Every specified proper Tait colouring of either valid planar square smoothing lifts to the actual source rotation.",
+    "The smaller seam edges determine the joint four-port word; the existing square fibre supplies a compatible local colouring.",
+    "Every retained dart reads back exactly the specified smaller colour; no outside recolouring is used by the square lift.",
+    "The retained vertex carrier loses exactly four vertices and is strictly smaller."
+  ],
+  "branched_consumer": "BranchedCornerSquareContinuation.every_second_input",
+  "composed_contract": "One intermediate smaller-map colouring simultaneously supplies the square readback and the initial exterior restriction for the finite physical branched repair; final readback is on the same original map.",
+  "retained_hypotheses": [
+    "The existing mixed-diamond source face pattern and normal form.",
+    "A well-formed facial square in the five-vertex replacement, eight distinct local edges, retained root and distinct endpoints of each chosen seam."
+  ],
+  "class_preservation": "The square colour lift does not establish spherical, bridgeless or simple preservation, or supply its own occurrence.",
+  "finite_geometry_probe": {
+    "receipt": "branched-square-continuation-replay.json",
+    "replay": "python3 tools/fourcolor/classical/check_branched_square_continuation.py --check",
+    "scope": "Three complete program-checked geometric controls; no Lean or unbounded supply theorem.",
+    "vertex_sequences": [
+      [
+        26,
+        18,
+        14,
+        12,
+        8,
+        4
+      ],
+      [
+        38,
+        30,
+        26,
+        22,
+        20
+      ],
+      [
+        44,
+        36,
+        32,
+        30
+      ]
+    ],
+    "every_program_intermediate_simple_cubic_connected_bridgeless_spherical": true,
+    "final_classes": [
+      "tetrahedral map",
+      "five-or-six-face map",
+      "five-or-six-face map"
+    ]
+  },
+  "audit": {
+    "roots": 4,
+    "dependency_declarations": 24462,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_rank_bulk_repair_tables_and_complete_endpoint_excluded": true,
+    "shared_diamond_profile_certificate_retained": true
+  },
+  "source_files": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/GoertzelV24FacialSquareReconstruction.lean",
+      "source_bytes": 18635,
+      "source_sha256": "9aefe63a72aed76206f7bb28061207b12dfaf7e8a7197a10da783672d68f2644"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerSquareContinuation.lean",
+      "source_bytes": 4062,
+      "source_sha256": "c9469172321d62427a7202d3b789dba2232babf15eaf256c4840d4982c3f39fd"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerSquareContinuationAudit.lean",
+      "source_bytes": 2798,
+      "source_sha256": "f3c933dc4a50eb0245e85b628a509317afe9ce5d88b83f7ce71b1f7e3aa07a23"
+    }
+  ],
+  "total_new_lean_source_bytes": 25495,
+  "new_colour_or_strategy_data_bytes": 0,
+  "native_square_check": {
+    "target": "Mettapedia.GraphTheory.FourColor.GoertzelV24FacialSquareReconstruction",
+    "passed": true,
+    "lake_module_build_seconds": 19
+  },
+  "classical_replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BranchedCornerSquareContinuation",
+        "source_sha256": "c9469172321d62427a7202d3b789dba2232babf15eaf256c4840d4982c3f39fd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.652,
+        "olean_bytes": 1061352,
+        "olean_sha256": "81a69ece5b9dd35594671e22c404184c99abed73465948527071d3d9666e2b6b"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerSquareContinuationAudit",
+        "source_sha256": "f3c933dc4a50eb0245e85b628a509317afe9ce5d88b83f7ce71b1f7e3aa07a23",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.48,
+        "olean_bytes": 3208,
+        "olean_sha256": "8ea88412f04f2248913721e27462e903e777d399bd6dd47584125139a8c6ac95"
+      }
+    ]
+  },
+  "timing_scope": "Fresh module checks with dependencies available; the Lake time is rounded. No kernel-time saving or algorithmic runtime claim.",
+  "main_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11370
+  },
+  "independent_second_occurrence_supply_proved": false,
+  "triangle_continuation_integrated": false,
+  "internally_varied_unbounded_branch_proved": false,
+  "general_normalization_or_native_base_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage": 633,
+    "original_certificates": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  }
+}

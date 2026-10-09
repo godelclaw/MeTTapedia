@@ -7969,5 +7969,20 @@
     "new_bulk_colour_or_strategy_data_bytes": 0,
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0
+  },
+  "branched_corner_square_continuation": {
+    "status": "kernel checked every-input square lift and branched repair with a common intermediate witness",
+    "receipt": "branched-square-continuation-measurements.json",
+    "square_vertices_removed": 4,
+    "both_valid_planar_pairings_supported": true,
+    "retained_dart_readback": true,
+    "shared_intermediate_witness": true,
+    "new_bulk_colour_or_strategy_data_bytes": 0,
+    "program_only_complete_normalization_controls": 3,
+    "independent_second_occurrence_supply_proved": false,
+    "second_reduction_geometry_class_preservation_proved": false,
+    "internally_varied_unbounded_branch_proved": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0
   }
 }

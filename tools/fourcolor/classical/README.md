@@ -3902,3 +3902,39 @@ branch from the literal construction and prove that its smaller map has a
 subsequent reduction or a native terminal base in an explicit induction class.
 The source repair reuses an existing reduction and removes no catalogue entry
 or original certificate dependency; counts remain 633 / 629 / 336.
+
+
+### Square continuation with the same intermediate colouring
+
+The [square-continuation receipt](branched-square-continuation-measurements.json)
+records a whole-map inverse for either valid planar smoothing of a facial
+square. `GoertzelV24FacialSquareReconstruction.every_smaller_input` takes every
+specified proper smaller colouring, derives the joint seam-equal boundary word,
+uses the existing local square fibre, and reconstructs a proper colouring of
+the actual original rotation system. Every retained dart reads back the same
+specified smaller colour. The smoothing removes exactly four vertices; it
+needs no exterior recolouring or new colouring table.
+
+`BranchedCornerSquareContinuation.every_second_input` applies this inverse to
+the five-vertex mixed-diamond replacement, then feeds the resulting single
+intermediate colouring to the physical branched repair. It retains the exact
+initial restriction, finite proper Kempe history and actual source-map final
+readback. The square occurrence, distinct local edges, retained root and
+nonlooping seam endpoints remain explicit hypotheses. Spherical and bridgeless
+preservation of the second reduction is not asserted by the colour lift.
+
+The [finite geometry replay](branched-square-continuation-replay.json), checked
+by `python3 tools/fourcolor/classical/check_branched_square_continuation.py
+--check`, finds complete decreasing continuations on the three pentagonal
+controls: vertex counts `26 → 18 → 14 → 12 → 8 → 4`,
+`38 → 30 → 26 → 22 → 20`, and `44 → 36 → 32 → 30`. Every program-checked
+intermediate rotation is simple, cubic, connected, bridgeless and spherical.
+The first ends at a tetrahedral map; the others return to the five-or-six-face
+class. These are finite geometric tests, not Lean occurrence suppliers or a
+general normalization theorem. Triangle reconstruction and independent,
+unbounded continuation supply remain to be integrated.
+
+The four-root dependency audit retains only standard axioms. The shared
+diamond profile certificate remains in the branched consumer; no original rank
+certificate, bulk repair table or complete Four Colour endpoint is used.
+No catalogue entry or classical certificate dependency is removed here.
