@@ -146,6 +146,17 @@ finite payment. This is an enclosed calculation with analytic physical
 transfer, not a new Lean PDE theorem. A finite original reserve must pay
 the change of geometry as well as benefit from its initial depletion.
 
+The [selective heat Bellman reserve](labs/README.md#a-selective-heat-bellman-reserve-retains-the-original-geometry)
+pays the complete signed viscous bill for every explicit heat history,
+with a finite original bound in both stated domains. Its value vanishes
+near the original shear, preserving the coupled family's initial depletion
+at every fixed finite amplitude triple. The actual nonlinear recharge
+retains cooling memory and both pressure parents; nonzero full commutators
+prevent their replacement by the evolution of a cooled snapshot.
+The complete independent-family pressure payment remains open. The value
+construction, local PDE transfer and conditional continuation are analytic
+with exact operator checks, not new Lean PDE theorems.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.
@@ -2383,6 +2394,7 @@ formal proofs.
 | [*Exterior and vector calculus views of incompressible Navier-Stokes port-Hamiltonian models*](https://doi.org/10.1016/j.ifacol.2021.11.074) | Make energy exchange and viscous loss explicit at an interface. Equation (127) in the reciprocal-cycle lab identifies equal and opposite powers for an actual modal parent and its full remainder. | The modal split is derived directly; a spatial traction/velocity port realization or a complete port-Hamiltonian formalization is not supplied. Energy exchange alone does not control stretching. |
 | [Lohmayer and Leyendecker, *Exergetic Port-Hamiltonian Systems: Navier-Stokes-Fourier Fluid*](https://arxiv.org/abs/2204.05135) | Typed graphical interfaces and composition with energy accounting inform the organization of solution components. Existing `BoundaryBellman` composition retains the intermediate witness and spent reserve. | This thermodynamic model includes additional state variables. Its full semantics is not identified with the incompressible NS history category here. |
 | [Chorin, Hald and Kupferman, *Optimal prediction and the Mori-Zwanzig representation of irreversible processes*](https://math.huji.ac.il/~razk/Publications/PDF/CHK00.pdf) | Eliminating hidden variables leaves memory and an initial hidden-state contribution. Equation (131) retains these through an exact nonlinear Duhamel constraint. | This is not a closed Mori-Zwanzig memory kernel or an imported orthogonal-dynamics theorem; kernel construction, approximation error and any statistical assumptions remain separate. |
+| [Germano, *Turbulence: the filtering approach*](https://doi.org/10.1017/S0022112092001733) | Compare filtered representations while retaining the nonlinear discrepancy. The selective heat reserve identifies complete intrinsic and both-parent cooling commutators. | A cooled snapshot is an observer, not an autonomous NS state. Its internally generated comparison terms and their original history payment remain necessary. |
 | [Constantin and Iyer, *A stochastic Lagrangian representation of the 3-dimensional incompressible Navier-Stokes equations*](https://arxiv.org/abs/math/0511067) | Stochastic trajectories and covector reconstruction connect viscous dynamics to physical velocity. The existing `CovectorFluidBridge` treats its projected equation under explicit hypotheses. | The complete probabilistic construction and arbitrary-data stretching payment are not consequences of the reconstruction algebra alone. |
 | [Morosi and Pizzocchero, *On approximate solutions of the incompressible Euler and Navier-Stokes equations*](https://arxiv.org/abs/1104.3832) | A posteriori residual and norm estimates connect approximations to actual solutions. The transfer-reversal examples use this validation principle with an explicitly derived nonlinear L2 comparison. | Their Sobolev control inequalities include an existence conclusion under their hypotheses. The local L2 transfer certificate instead uses the separately established global stability neighborhood; it does not establish arbitrary-data regularity or import their norm constants. |
 | [Bardos, Lopes Filho, Nussenzveig Lopes, Niu and Titi, *Stability of Two-dimensional Viscous Incompressible Flows Under Three-dimensional Perturbations and Inviscid Symmetry Breaking*](https://arxiv.org/abs/1201.2742) | Relative kinetic energy compares a full flow with a known symmetry-preserving reference. The [reference-stretching reserve](labs/README.md#reference-stretching-paid-without-perturbative-smallness) couples that energy to a negative-Sobolev observation of generated feedback. | Their cylinder boundary hypotheses and constants are not imported unchanged. The new smooth comparison is derived on the stated torus/whole-space domains and leaves pure perturbation self-stretching unpaid. |

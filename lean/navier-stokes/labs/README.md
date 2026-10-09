@@ -68338,3 +68338,112 @@ observers from the retained literal velocity slab. The physical PDE
 transfer and weak calculus remain analytic, not newly Lean-certified.
 No Lean declaration or axiom changes. The original transient and one
 all-prefix reserve for every independent finite `A,B,C` and `nu>0` remain open.
+
+## A selective heat Bellman reserve retains the original geometry
+
+[`heat_stopping_reserve.py`](heat_stopping_reserve.py) and its
+[`result archive`](heat_stopping_reserve_results.json) construct a
+geometry-dependent payment of the complete viscous bill. It observes
+explicit cooling rather than identifying that cooling with nonlinear NS.
+
+With `E_a=exp(a Delta)` and `h=Hplus/nu=-6<bplus,d>`, define
+
+```text
+Vheat(w)=sup_(a>=0) integral_0^a h(E_s w) ds,
+Splus(w)=Jplus(w)+Vheat(w).
+```
+
+The nonnegative reserve satisfies
+
+```text
+0 <= Vheat <= (5/2)F-Jplus,
+F/4 <= Splus <= (5/2)F,
+Vheat(E_a w)+integral_0^a h(E_s w) ds <= Vheat(w).
+```
+
+It is the smallest nonnegative stock with this complete heat payment.
+The trace-free gradient bound proves finiteness for all smooth periodic
+fields and smooth solenoidal `H4(R3)` fields with canonical pressure.
+The value is independent of viscosity after `a=nu t` and is homogeneous
+of degree four. Compatible heat segments carry the same spent stock.
+The Bellman stopping choice changes an observer, not a fluid force.
+
+### The first coupled geometry remains intact
+
+For the original shear `B cos(z)e1`, the heat source is
+`h=-(3/8)B^4`, so `Vheat=0`. More generally, for mean-zero periodic
+fields in the explicit ball
+
+```text
+||w-B cos(z)e1||_A1 <= |B|/256,
+||v||_A1=sum_(i,k) (1+|k|_1)|vhat_i(k)|,
+```
+
+every cooling horizon has
+`h(E_s w)<=-(3/16)B^4 exp(-4s)`, hence the same zero value.
+Complete multiplier and Lipschitz clipping estimates give the margin;
+no favorable pointwise pressure matrix is assumed.
+
+For every fixed finite independent original `A,B,C` and `nu>0`, actual
+local continuity therefore gives `Splus=Jplus` on an original short
+interval. The full first intrinsic coefficient remains
+`-607 A^2 B^6 C^2 t^5/5645376+O(t^6)`. The interval depends on the
+full datum. No all-amplitude common interval or later sign is inferred.
+At `B=0`, the relative field is zero.
+
+The reserve is not identically zero: the accepted mean-zero planar
+thermal datum has `h>93869/100`. Complete Fourier norms and a rational
+cooling interval give an explicit positive lower bound for its value.
+This test concerns its viscous observer, not its full nonlinear trajectory.
+
+### Actual recharge remembers the complete source
+
+Local Lipschitz continuity permits the Clarke upper directional cost
+`Vheat^circ` within the solenoidal space, with the conserved periodic
+mean fixed. Every unforced source direction retains that mean.
+On the actual relative equation,
+
+```text
+Dini Splus+Dplus
+  <= Iplus+Pplus+Vheat^circ(w;N(w)+L_Uw).
+```
+
+For a finite cooling horizon its variation uses `v_s=E_s w` and
+`xi_s=E_s[N(w)+L_Uw]`, retaining full pressure and gradient cross tensors.
+It must not replace this source by the nonlinearity of a cooled snapshot.
+The exact defects are
+
+```text
+Delta N(w)-DN(w)[Delta w]=2 sum_j N(partial_j w),
+Delta B(a,b)-B(Delta a,b)-B(a,Delta b)
+                      =2 sum_j B(partial_j a,partial_j b).
+```
+
+The second identity applies to both parent legs separately. Complete
+three-dimensional fixtures have nonzero intrinsic and both-parent
+defects, while independent quartic polarization verifies every source
+variation. This retains the nonlinear comparison information of
+[Germano's filtering framework](https://doi.org/10.1017/S0022112092001733).
+These terms are determined by the original fluid; they are not freely
+chosen forcing controls.
+An applied force would keep its complete stock variation and its
+contribution to the value's source direction; heat payment alone does
+not exclude forced renewal.
+
+One finite original allowance paying
+`integral[Iplus+Vheat^circ(w;N(w)+L_Uw)]` against a subunit fraction
+of `integralDplus`, before every same-datum prefix, would combine with
+the known original parent price and the existing periodic continuation
+consumer. That complete nonlinear payment remains open through the
+independent-family transient. General data, changing scales and both-domain
+continuation are not established by the heat theorem.
+
+```bash
+python3 lean/navier-stokes/labs/heat_stopping_reserve.py
+```
+
+HSR1--HSR5 pin the accepted physical inputs, check the full heat margin
+and near-shear radius, replay the positive thermal datum, and retain
+both commutators and complete source variations. The stopping value,
+weak calculus, actual local transfer and conditional consumer remain
+analytic, not newly Lean-certified. No Lean declaration or axiom changes.

@@ -1,0 +1,111 @@
+{
+  "complete_stock": {
+    "nonnegative_bound": "0<=Vheat<=5F/2-Jplus; Jplus+Vheat<=5F/2",
+    "complete_heat": "Vheat(E_a w)+integral_0^a h(E_s w)ds<=Vheat(w), h=Hplus/nu",
+    "original_shear_heat": "-3*B**4/8",
+    "original_shear_stock": "3*B**4/8",
+    "near_shear_radius": "||w-B cos(z)e1||_A1<=|B|/256, mean zero",
+    "near_shear_error": "612264987/4294967296",
+    "near_shear_margin": "h(E_s w)<=-3 B^4 exp(-4s)/16",
+    "original_value": "Vheat(B cos(z)e1)=0; Vheat remains0 on a common actual original short interval for each fixed finite A,B,C,nu.",
+    "favorable_intrinsic": "On that interval the full original Iplus coefficient remains -607*A^2*B^6*C^2*t^5/5645376+O(t^6).",
+    "restriction": "The interval depends on the full original datum. This does not pay subsequent nonlinear recharge or all horizons."
+  },
+  "complete_commutators": {
+    "intrinsic_modes": 42,
+    "intrinsic_squared_L2": "3594826336/44022825",
+    "both_parent_commutators": [
+      {
+        "modes": 14,
+        "squared_L2": "305293204/26413695"
+      },
+      {
+        "modes": 18,
+        "squared_L2": "154247216/132068475"
+      }
+    ],
+    "exact_intrinsic": "Delta N(w)-DN(w)[Delta w]=2 sum_j N(partial_j w)",
+    "exact_parent": "Delta B(a,b)-B(Delta a,b)-B(a,Delta b)=2 sum_j B(partial_j a,partial_j b)",
+    "full_recharge": "For a=N(w)+L_Uw, use E_s a; do not replace it by N(E_s w)+L_(E_s U)(E_s w)."
+  },
+  "independent_full_variations": [
+    {
+      "direction": "heat",
+      "derivative": "822736050798922871/5338868101875",
+      "modes": 14
+    },
+    {
+      "direction": "intrinsic",
+      "derivative": "-1150565848257082/16016604305625",
+      "modes": 58
+    },
+    {
+      "direction": "first_parent",
+      "derivative": "-987381432757273/8898113503125",
+      "modes": 26
+    },
+    {
+      "direction": "second_parent",
+      "derivative": "8045993497412968/26694340509375",
+      "modes": 32
+    }
+  ],
+  "positive_cooling_value": {
+    "datum": "(epsilon*phi*cos(ny), cos(x)+cos(2x)-epsilon*phi_x*sin(ny)/n, 0); phi=[(1+cos x)/2]^8.",
+    "source_lower": "152330245884811569437523388650650190989476898459676275246870841974225975432790435534042874066895453195130923917688044186835582954339954311154815146860892770751028290164664063211699973735532165968721854459694649835965283934355590772850992953898598721043457428481441076443333068576366353/162279312217285704463968270938739976483880119022043366833819282615519469778947170385703741277397799537626223824192607279415655199784990035429697592627138086488888982094500574744950438663583621215805152822227763191999130500633773260337089048009515104499471828176579513810189025280000",
+    "explicit_fourier_caps": {
+      "U": "2164267299/1073741824",
+      "G": "8788261/131072",
+      "D0": "35198546745635/134217728",
+      "D1": "140845518080303/131072"
+    },
+    "complete_heat_variation_lipschitz": "42470365392651726617218265886407980480715847348243934620405/19807040628566084398385987584",
+    "cooling_horizon": "626873439855191643775816414200206547281797936048050515419221571910394960628767224419929522909034786811238370031638041921134086231851663831912819534406966134777894198208494087290946393973383399048238084196274279160350962692821361205148119151846085271783775425849551754910835673153771/2863869903587158324939965366526453452072256376397378650000762155470087574528121992030188402012634967113264301097461418825901746290610013758988114409123897985318789696818359657039108827379797186280656118497468148789493225002970807930151754926085830924266867972115469494624997994743600589332514842656269926400000",
+    "positive_value_lower": "95491785231798979775293882235641148844574111373870574655464688507660134590697121492471118240762030402088524732353553087188026086931360117052446389124207259201292908056726169502531640843536413009044862024139034335439004047704785097830979287467515379454598691448037058337303311279653176879926359995009169072978752214587252346625226397465880051818963903024944392711028199963070855635924200074768236937616108470029551146176707487286409670135004489633782012101497333870640511169854203745145684669636421790935779279013433586089733204680279400656740783410730317366999467163/929493676467816749000845220677223273176847653294139941079740420965629041229853883413740554503290568995672144185883194635474854564863132136801784766175148549709614324739598190932873657007251756566735299216827041454560061572641241570317952842046722443228201060319782604502075009037001957445949219679162805402324219114247054667324889614985995117293166020927033405271848269223024888786890629947220560879135450190315666788347423398690820536032505961485429856796517560179926200391888818109822032067112356860230684111300055716892028756322689368030953029097304741785990766147481901186678784000000000",
+    "scope": "An explicit finite original state has Vheat>0. Cooling is auxiliary viscosity, not its full nonlinear NS trajectory."
+  },
+  "original_receipts_sha256": {
+    "positive_head_reserve_results.json": "c55e868ecf94ca5c6c13fe11f8f1c95327318e847c0addbd9ce1fc0b060d4ccc",
+    "tracefree_thermal_reserve_results.json": "7fcff9436ebf014d21e231dde815d0e670da66812b5089e2890fe9fc48583f71",
+    "original_head_birth_results.json": "7594420ddd75e1d861a70a082b60f7e3045784666c4bb594d2f89a9d2ca39263",
+    "evolved_head_reversal_results.json": "1c201e63fb9564f5f6d3d08f974c7f3a3816b5a2157b7dd2355499301ec77dd4"
+  },
+  "actual_recharge": "Dini(S)+Dplus<=Iplus+Pplus+Vheat^circ(w;N(w)+L_Uw), S=Jplus+Vheat. The Clarke term is relative to the solenoidal physical space with the conserved periodic mean fixed, and retains complete joint cooling memory and both parents.",
+  "full_independent_family_closed": false,
+  "general_data_closed": false,
+  "trust": "Exact full operators and rational bounds; stopping value, weak calculus, PDE transfer and actual-source inequality analytic, not newly Lean-certified.",
+  "source_sha256": "5711e2c35650f6c4dc50d2bb0b7b8877414e05e9b116e980c3d739ebac9c7716",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "positive_head_reserve.py": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

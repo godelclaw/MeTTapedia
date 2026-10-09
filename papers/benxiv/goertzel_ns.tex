@@ -151,6 +151,10 @@ flow reverses that improvement. Sections~\ref{sec:current-original-head-birth}
 and~\ref{sec:current-evolved-head-reversal} separate the local mechanism
 from its evolving renewal bill. The open task is a finite original payment
 of that history, allowing these positive bursts.
+Section~\ref{sec:current-heat-stopping-reserve} constructs a selective
+Bellman reserve for the complete heat bill. It vanishes near the original
+shear, so it preserves the first coupled depletion. Its actual nonlinear
+and both-parent recharge remain explicit; their original payment is open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -7571,6 +7575,210 @@ clipped cosine integrals test the nonsmooth quadrature. The physical
 transfer, weak calculus and conclusion are analytic with enclosed
 arithmetic, not newly Lean-certified. No Lean declaration or axiom changes.
 
+\subsection{A selective heat Bellman reserve retains the original geometry}
+\label{sec:current-heat-stopping-reserve}
+
+The fixed thermal completion pays viscosity but loses the original
+favorable pressure cancellation. A state-dependent reserve can pay the
+same complete heat bill without changing that onset. The reserve observes
+explicit heat evolution; it does not treat that evolution as a nonlinear
+NS history or apply a force to the fluid.
+
+Let $E_a=e^{a\Delta}$ and $h(w)=\mathcal H_+(w)/\nu
+=-6\langle b_+(w),d(w)\rangle$. Define
+\begin{equation}\label{eq:current-heat-stopping-value}
+ V_{\rm heat}(w)=\sup_{a\ge0}\int_0^a h(E_s w)\,ds,
+                 \qquad S_+(w)=J_+(w)+V_{\rm heat}(w).
+\end{equation}
+This one-dimensional stopping value uses only the explicitly known
+cooling of its current state. It is independent of viscosity after the
+time change $a=\nu t$, and is homogeneous of degree four in velocity.
+The heat semigroup represents Brownian viscosity; its generator is $\Delta$.
+The stopping
+choice changes the observer, not the physically admissible fluid controls.
+
+\begin{proposition}[Finite complete heat payment; analytic]
+\label{prop:current-heat-stopping-payment}
+For every smooth solenoidal periodic field, and every smooth solenoidal
+$H^4(\mathbb R^3)$ field with canonical pressure,
+\[
+ 0\le V_{\rm heat}\le\frac52F-J_+,
+                 \qquad \frac F4\le S_+\le\frac52F.
+\]
+For every $a\ge0$,
+\begin{equation}\label{eq:current-heat-stopping-bellman}
+ V_{\rm heat}(E_a w)+\int_0^a h(E_s w)\,ds
+                                  \le V_{\rm heat}(w).
+\end{equation}
+The value is the smallest nonnegative stock satisfying this inequality.
+Consequently one original $V_{\rm heat}(w_0)$ pays the complete signed
+$\mathcal H_+$ history of pure viscosity, retaining every direction and
+the nonlocal pressure matrix.
+\end{proposition}
+
+\begin{proof}
+Put $R_+=5F/2-J_+\ge0$. The complete clipped diffusion obeys
+$\mathcal D_+\le\mathcal D_J$, so the preceding trace-free estimate gives
+\[
+ DR_+[\Delta w]+h(w)
+   =-\left[\frac52(2D_s+4Z)-\mathcal D_+/\nu\right]
+                                         \le-\frac94D_s.
+\]
+Integrating on every explicit heat prefix bounds its signed cost by
+$R_+(w)$, since its terminal stock is nonnegative. Taking the supremum
+gives finiteness; choosing $a=0$ gives nonnegativity. For every future
+cooling length $b$, the semigroup law identifies
+\[
+ \int_0^a h(E_s w)\,ds+\int_0^b h(E_sE_a w)\,ds
+                              =\int_0^{a+b}h(E_s w)\,ds.
+\]
+Taking the supremum over $b$ proves the Bellman inequality. If another
+nonnegative stock satisfies it, dropping its terminal stock and taking
+the supremum shows that it dominates $V_{\rm heat}$. The stated bound
+for $S_+$ follows. Compatible heat segments retain the same spent stock;
+they receive no new allowance at a seam.
+\end{proof}
+
+\begin{proposition}[The full original onset is unchanged; analytic]
+\label{prop:current-heat-stopping-onset}
+On the torus define
+$\|v\|_{\mathcal A^1}=\sum_{i,k}(1+|k|_1)|\widehat v_i(k)|$.
+If $B\ne0$, $w$ is mean zero and
+\[
+          \|w-B\cos z\,e_1\|_{\mathcal A^1}\le |B|/256,
+\]
+then $V_{\rm heat}(w)=0$. Thus, for every fixed finite independent
+$A,B,C$ with $B\ne0$ and $\nu>0$, an actual original short interval
+of the coupled family has $S_+=J_+$. Its full first intrinsic return
+is unchanged:
+\[
+ \mathcal I_+=-\frac{607A^2B^6C^2}{5645376}t^5+O(t^6).
+\]
+At $B=0$, the relative field is zero. No interval uniform in all
+amplitudes, later-geometry sign or arbitrary-horizon payment is asserted.
+\end{proposition}
+
+\begin{proof}
+For $v=B\cos z\,e_1$,
+$h(v)=-3B^4/8$ and $E_s v=e^{-s}v$. Put
+$r_s=E_s(w-v)$. The mean-zero Fourier gap gives both its velocity and
+gradient norms at most $\epsilon|B|e^{-s}$, where $\epsilon=1/256$.
+The complete multiplier bounds used in the preceding actual transfer give
+\[
+ \delta b\le a B^2e^{-2s},\quad
+ \delta d\le c B^2e^{-2s},\quad
+ a=3\epsilon+\tfrac32\epsilon^2,\quad
+ c=6\epsilon+3\epsilon^2=2a.
+\]
+These differences are in $L^2$. Use
+$\|b(v)\|_2\le B^2/2$ and $\|d(v)\|_2\le B^2$.
+Lipschitz clipping then bounds the complete heat-source difference by
+\[
+ 6\{a+(1/2+a)c\}B^4e^{-4s}
+                       <\frac3{16}B^4e^{-4s}.
+\]
+Hence $h(E_s w)\le-3B^4e^{-4s}/16$ at every cooling horizon, and
+the stopping value is zero. Actual original smooth evolution has
+$w(t)\to B\cos z\,e_1$ in $\mathcal A^1$. It therefore remains in
+the strict interior of this ball on a datum-dependent initial interval.
+The value is identically zero there within the mean-zero physical class,
+including its directional recharge.
+The accepted complete original recurrence gives the retained intrinsic
+coefficient. This uses local PDE continuity, not permanent geometry.
+\end{proof}
+
+The reserve is nevertheless nontrivial. The accepted planar thermal
+datum has $h(w_0)>93869/100$. Its complete Fourier norms bound the
+cooling variation by an explicit polynomial; a rational cooling interval
+retains at least half that source. Thus $V_{\rm heat}(w_0)>0$.
+This is a statement about the explicitly known viscous observer, not
+an identification of its cooling curve with the full nonlinear evolution.
+
+\paragraph{Actual recharge retains cooling memory.}
+The value is locally Lipschitz in $\mathcal A^1$ on the torus: gradient
+heat norms decay exponentially, and the complete source-difference
+bounds are integrable uniformly on each bounded neighborhood. On
+$\mathbb R^3$, local $H^4$ bounds control the initial cooling interval;
+the Gaussian estimates
+$\|E_s w\|_4\lesssim s^{-3/8}\|w\|_2$ and
+$\|\nabla E_s w\|_4\lesssim s^{-7/8}\|w\|_2$ bound the later
+source and its differences by an integrable $s^{-5/2}$ majorant.
+The supremum therefore preserves local Lipschitz continuity.
+
+Write $V_{\rm heat}^{\circ}(w;a)$ for its Clarke upper directional
+derivative within the solenoidal state space, with the conserved mean
+fixed on the torus. It permits nearby admissible base points and
+one-sided increments. Both unforced parent legs and $N(w)$ have zero
+mean, so this is the physical tangent space.
+Here $D^+$ denotes the upper right time derivative.
+For the actual relative source $a=N(w)+L_Uw$, semigroup comparison and
+the full stock equation give
+\begin{equation}\label{eq:current-heat-stopping-recharge}
+ D^+S_++\mathcal D_+
+     \le\mathcal I_++\mathcal P_+
+                       +V_{\rm heat}^{\circ}(w;N(w)+L_Uw).
+\end{equation}
+Indeed, $w(t+\delta)=E_{\nu\delta}w(t)+\delta a(t)+o(\delta)$
+in the stated smooth topology. The Bellman inequality pays its heat
+increment, and local Lipschitz continuity prices the remaining joint
+source by the upper directional derivative. Both pressure parents remain
+in $a$; this recharge is not assumed to be nonpositive.
+
+For a finite cooling horizon, the variation uses $v_s=E_s w$ and
+$\xi_s=E_s a$. Away from the zero set of its head, its integrand is
+\[
+ -6\left\langle
+ \mathbf1_{b(v_s)>0}Db(v_s)[\xi_s]d(v_s)
+                         +b_+(v_s)Dd(v_s)[\xi_s]\right\rangle.
+\]
+Here $Db[\xi]=Dp[\xi]+v\cdot\xi$, while $Dd[\xi]$ retains both
+gradient cross tensors. At a zero head the appropriate one-sided or
+upper variation is retained; no derivative of a spatial hard selector
+is discarded. In particular, $E_sN(w)$ must not be replaced by
+$N(E_s w)$. Its first complete defect is
+\[
+ \Delta N(w)-DN(w)[\Delta w]=2\sum_j N(\partial_jw).
+\]
+For $\mathcal B(a,b)=-P(a\cdot\nabla b)$, each parent similarly has
+\[
+ \Delta\mathcal B(a,b)-\mathcal B(\Delta a,b)-\mathcal B(a,\Delta b)
+                  =2\sum_j\mathcal B(\partial_ja,\partial_jb).
+\]
+Exact full three-dimensional fixtures give a nonzero intrinsic defect
+and nonzero defects for both separate parents. These are the retained
+comparison terms of a filtered description, consistent with the operator
+approach of M.~Germano, \emph{Turbulence: the filtering approach},
+\emph{J.\ Fluid Mech.}\ \textbf{238} (1992), 325--336,
+\href{https://doi.org/10.1017/S0022112092001733}{doi:10.1017/S0022112092001733}.
+They are internally determined by the full original fluid, not independent
+forces that may be chosen freely.
+An applied force would retain its complete $DJ_+$ variation and its
+contribution to the value's joint source direction. The viscous payment
+alone does not exclude forced renewal.
+
+The resulting sufficient physical target is one finite original $R_H$
+and $0\le\theta<1$ such that, before every same-datum smooth prefix,
+\begin{equation}\label{eq:current-heat-stopping-open-payment}
+ \int_0^T\left[\mathcal I_+
+       +V_{\rm heat}^{\circ}(w;N(w)+L_Uw)\right]
+                       \le R_H+\theta\int_0^T\mathcal D_+.
+\end{equation}
+The already identified original bound on $\mathcal P_+$ then controls
+$S_+\ge F/4$ by Gronwall and supplies the same periodic continuation
+premise. On the coupled original datum $V_{\rm heat}(w_0)=0$.
+The additional nonlinear history payment in
+\eqref{eq:current-heat-stopping-open-payment} remains open at independent
+finite amplitudes and through the entire original transient. The heat
+theorem alone does not close the family, changing scales or arbitrary
+data in either domain.
+
+HSR1--HSR5 in \path{heat_stopping_reserve.py} and its result archive
+pin the accepted physical inputs, check the complete heat margin and
+near-shear radius, replay the positive thermal datum and retain both
+commutators and full quartic source variations. The value construction,
+weak calculus, actual local transfer and conditional consumer are
+analytic, not new Lean PDE theorems. No Lean declaration or axiom changes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -7815,6 +8023,13 @@ Evolving original head correction
  & The initial intrinsic improvement reverses on the same history;
    complete original finite payment, independent amplitudes and both-domain
    transfer remain open \\
+Selective heat stopping reserve
+ & Finite complete heat payment in both domains; zero value near the
+   original shear preserves every fixed independent family's initial
+   depletion; full nonlinear and both-parent cooling commutators checked
+ & Actual joint recharge has an explicit upper directional cost.
+   Its all-prefix original payment, complete family and general
+   continuation remain open \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -8037,6 +8252,12 @@ The current source entry points are:
        observation-tail, continuous-time and original NS errors are paid.
        Complete all-prefix family payment remains open; no new Lean PDE
        theorem is asserted.
+ \item \path{heat_stopping_reserve.py} and its result archive:
+       the smallest nonnegative heat reserve has a finite initial-data
+       bound and retains the original first geometric depletion. Full
+       cooling commutators and source variations identify the actual
+       joint recharge. Its original all-prefix payment remains open;
+       no new Lean PDE theorem is asserted.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
