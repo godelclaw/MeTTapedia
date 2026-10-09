@@ -68592,3 +68592,135 @@ scaling checks pass. Gaussian smoothing, the actual all-prefix fixed-scale
 payment and the stopping split are analytic, not new Lean PDE certificates.
 No Lean declaration or axiom changes. The complete independent-family
 renewal, general geometry and continuation remain open.
+
+## Actual coherent-channel control and linear pressure memory
+
+[`coherent_channel_reserve.py`](coherent_channel_reserve.py) and its
+[`result archive`](coherent_channel_reserve_results.json) connect an actual
+periodic component bound to a carried pressure correction. The component
+bound holds throughout every smooth prefix at every finite amplitude.
+The correction accounts for the first adverse nonlinear escape and preserves
+the original coupled family's favorable onset. Its complete later payment
+remains open. The analytic proofs are in the
+[stochastic-geometry overview](../../../papers/benxiv/goertzel_ns.pdf).
+
+### Original energy bounds the complete observed component
+
+For actual smooth unforced `u,U` with the same viscosity, let `w=u-U` have
+zero mean on the normalized period-`2pi` torus. Let `A_j` average over the
+other two coordinates, `v_j=A_j w`, `v=sum_j v_j=Pi w`, and `r=w-v`.
+Incompressibility makes each `v_j` transverse to its coordinate normal.
+The exact averaged equation retains the complete hot stress:
+
+```text
+T=u tensor u-U tensor U, P_j=Id-e_j tensor e_j,
+partial_t v_j=nu partial_j^2 v_j-partial_j P_j A_j[T e_j],
+||P_j A_j[T e_j]||1 <= Q=||u0||2^2+||U0||2^2.
+```
+
+The normalized one-dimensional derivative heat kernel satisfies
+`||g_s prime||4<=3s^(-7/8)`. Its time singularity is integrable. The actual
+mild equation gives one original cap before **all** same-datum prefixes
+and all interior times `t<=H`:
+
+```text
+||v(t)||4 <= L_H=sum_j||A_j w0||4+72 Q nu^(-7/8) H^(1/8).
+```
+
+For the original independent coupled family,
+`L_H<=|B|+72Q nu^(-7/8)H^(1/8)` and
+`Q=(2A^2+B^2+2C^2)/2`. No future derivative cap or perturbative smallness
+is assumed. This bounds the whole retained one-coordinate component,
+including its internal feeding. It does **not** bound the mixed
+three-dimensional field or establish continuation.
+
+### A uniform thermal law does not impose the nonlinear sign
+
+Every smooth mean-zero axis-separated transverse field satisfies
+
+```text
+T(sum_j partial_j v tensor partial_j v)=0,
+<p(v),rho(v)>=0,
+h(v)=-6<bplus(v),rho(v)> <= -3<|v|^2,rho(v)> <0 for v!=0.
+```
+
+Heat preserves this geometry, so `Vheat(v)=0` at every cooling horizon
+and amplitude. Nonlinear NS generates mixed modes. The complete changing
+thermal defect retains both mixed-gradient tensors and their shared phase.
+
+An exact informative datum is
+
+```text
+v_epsilon=(sin z+cos y+epsilon(sin y-3cos(3z)/7),
+           sin x+cos z+epsilon sin(2z), cos x+sin y),
+Iplus(v_epsilon)=-27 epsilon^3/175  on its positive-head branch.
+```
+
+At `epsilon=1/64` the head has an explicit positive lower bound. Reflection
+reverses the intrinsic work while preserving energy and all complete heat
+observations. A uniform cooling margin keeps `Vheat=0` on a physical
+mean-zero `A1` neighborhood. With the same small nonzero triangular parent
+and an explicit positive viscosity, the two actual NS local histories have
+opposite stock rates and identical total original energy. Both parent
+couplings remain nonzero. This refutes a universal instantaneous favorable
+nonlinear sign, not finite original payment or regularity. It is not a
+claimed reachable reflection of the original coupled history.
+
+### Retain the pressure response linear in generated modes
+
+Define the full pressure memory and originally normalized candidate stock:
+
+```text
+Gamma=DJplus(v)[r]
+     =<|v|^2,v.r>+6<bplus(v),v.r+2T(v tensor r)>,
+|Gamma|<=28||v||4^3||r||4<=F(w)/8+112F(v),
+K_H=Splus(w)-Gamma+112L_H^4 >= F(w)/8 >=0.
+```
+
+The original `L_H` cap makes this normalization finite without a future
+solution bound. At a coherent initial pair, `r0=0`, `Pi a0=0`, and
+`Gamma prime=Iplus+Pplus`: the correction removes the entire first
+nonlinear escape, including both parents. Generated energy alone has
+zero initial derivative and misses this linear pressure response.
+The positive-viscosity example then has `K_H prime+Dplus<0` on a nonzero
+actual initial interval.
+
+Independent full `A,B,C,nu` recurrences also give `Gamma=O(t^7)` and
+`Gamma prime=O(t^6)` on the original family, with weak clipping retained.
+The accepted negative fifth-order intrinsic coefficient therefore survives
+unchanged on each fixed datum's initial interval.
+
+The complete evolving balance retains the receiver change and viscosity:
+
+```text
+a=N(w)+B(U,w)+B(w,U),
+v prime=nu Delta v+Pi a,
+r prime=nu Delta r+(Id-Pi)a,
+Dini K_H+Dplus<=Iplus+Pplus+Vheat^circ(w;a)-Gamma prime.
+```
+
+One finite original `R_H` and `theta<1` paying
+`integral[Iplus+Vheat^circ-Gamma prime]<=R_H+theta integralDplus` before
+every same-datum prefix would combine with the unchanged reference price
+and periodic continuation consumer. That signed-history estimate is **open**.
+Its complete receiver derivative, mixed diffusion and generated parents
+cannot be discarded or restarted. Compatible seams retain the actual
+`u,U,v,r`, shared phases, original clock and the same normalization.
+
+The channel cap is periodic. Whole-space localized observations retain
+boundary pressure and flux; a moving projection retains `Pi prime w`.
+Neither transfer is proved by these checks. An applied force adds its
+full source; internally sustained forced-type geometry is not excluded.
+
+```bash
+python3 lean/navier-stokes/labs/coherent_channel_reserve.py
+```
+
+CCR1--CCR6 pin all accepted mathematical inputs, check complete thermal
+matrices, generated defects and the actual averaged source, and retain the
+full phase polynomial and both parents. Independent quartic polarization
+checks the entire memory derivative; full independent-parameter jets check
+the original onset. The channel cap, weak positive-part calculus and actual
+local-history transfer are analytic, not new Lean PDE certificates.
+No Lean declaration or axiom changes. Complete family payment, general
+geometry, changing scales and both-domain continuation remain open.

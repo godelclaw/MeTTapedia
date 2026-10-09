@@ -159,6 +159,12 @@ Section~\ref{sec:current-coarse-cooling-payment} pays the part beyond
 every prescribed positive cooling scale along actual unforced histories,
 using original kinetic resources. The remaining near-zero cooling
 variation still requires a geometric history payment.
+Section~\ref{sec:current-coherent-channel-memory} bounds the entire retained
+one-coordinate field along actual periodic histories from original energy.
+That cap gives a nonnegative normalization for a linear pressure-memory
+correction. The correction removes a concrete first nonlinear escape while
+preserving the original family's favorable first return. Its full evolving
+defect, including generated geometry and both parents, remains unpaid.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -7990,6 +7996,293 @@ The constants, tail integrals and scaling are exact checks; Gaussian
 smoothing, the all-prefix actual payment and the stopping split remain
 analytic, not new Lean certificates. No Lean declaration or axiom changes.
 
+\subsection{Actual coherent-channel control and linear pressure memory}
+\label{sec:current-coherent-channel-memory}
+
+The near-scale pressure bill can be organized around a component whose
+complete amplitude is already controlled. This is a fixed observation of
+the actual fluid, not a claim that its geometry stays fixed. Work on the
+normalized period-$2\pi$ torus with smooth unforced $u,U$, the same
+$\nu>0$, and mean-zero $w=u-U$. Let $\mathsf A_j$ average over the other
+two coordinates, and put
+\[
+ v_j=\mathsf A_jw,\qquad v=\Pi w=\sum_{j=1}^3v_j(x_j),
+ \qquad r=w-v.
+\]
+Every $v_j$ has zero mean and $e_j\cdot v_j=0$ by incompressibility.
+The remainder retains all mixed-coordinate modes, including rotations,
+internal parent feeding and changing geometry.
+
+\begin{proposition}[Complete original channel cap; analytic]
+\label{prop:current-coherent-channel-cap}
+Fix $H>0$ and $Q=\|u_0\|_2^2+\|U_0\|_2^2$. Before every common
+same-datum smooth prefix, at every interior $0\le t\le H$,
+\begin{equation}\label{eq:current-coherent-channel-cap}
+ \|v(t)\|_4\le L_H
+ :=\sum_j\|\mathsf A_jw_0\|_4
+                      +72Q\nu^{-7/8}H^{1/8}.
+\end{equation}
+This is a bound on the retained one-coordinate field. It is not an
+$L^4$ bound on the complete three-dimensional fluid.
+\end{proposition}
+\begin{proof}
+Write $\mathsf T=u\otimes u-U\otimes U$ and
+$P_j=\mathrm{Id}-e_j\otimes e_j$. Averaging the actual NS difference,
+including canonical pressure, gives
+\[
+ \partial_tv_j=\nu\partial_j^2v_j
+              -\partial_jP_j\mathsf A_j(\mathsf T e_j).
+\]
+On an axis Fourier mode the Leray projection is exactly $P_j$.
+The full hot stress, rather than the stress of $v$, supplies this source.
+Conditional averaging and the original kinetic inequalities give
+$\|P_j\mathsf A_j(\mathsf T e_j)\|_1\le Q$ throughout every
+common smooth prefix.
+
+For the normalized circle heat kernel
+$g_s(x)=\sum_{n\in\mathbb Z}e^{-sn^2}e^{inx}$, elementary lattice
+bounds give, for $0<s\le1$,
+\[
+ \|g_s'\|_2\le2s^{-3/4},\qquad
+ \|g_s'\|_\infty\le3s^{-1},\qquad
+ \|g_s'\|_4\le\sqrt6s^{-7/8}\le3s^{-7/8}.
+\]
+Indeed $\sum_ne^{-sn^2}\le1+\sqrt{\pi/s}\le3s^{-1/2}$,
+$n^2e^{-sn^2}\le1/(es)$, and
+$\sum_n|n|e^{-sn^2}\le s^{-1}+\sqrt\pi s^{-1/2}$.
+The latter estimate follows by integrating
+$(x+1)e^{-sx^2}$ over each interval $[n-1,n]$.
+For $s\ge1$, the nonzero Fourier gap bounds both norms by their
+values at $1$ times $e^{-(s-1)}$; interpolation still gives
+$\|g_s'\|_4\le3s^{-7/8}$, using $\log s\le s-1$.
+Thus the actual mild equation and Young convolution yield
+\[
+ \|v_j(t)\|_4\le\|v_j(0)\|_4
+       +3Q\int_0^t(\nu(t-a))^{-7/8}\,da
+ \le\|v_j(0)\|_4+24Q\nu^{-7/8}H^{1/8}.
+\]
+Summing the three channels proves the bound. The integrable time
+singularity is the stochastic-viscosity gain used here. All constants
+are fixed before the unknown future evolution.
+\end{proof}
+
+For the original independent coupled family this gives
+\[
+ L_H\le |B|+72Q\nu^{-7/8}H^{1/8},\qquad
+ Q=\frac{2A^2+B^2+2C^2}{2}.
+\]
+The known triangular reference is global, so the bound holds on every
+original smooth prefix at every finite $A,B,C$ and positive viscosity.
+No smallness or later restart datum is used.
+
+\paragraph{A uniform thermal law, with its nonlinear escape retained.}
+For every mean-zero transverse axis-separated field $v$, not only the
+first-harmonic family,
+\[
+ \mathcal T\!\left(\sum_j\partial_jv\otimes\partial_jv\right)=0,
+ \qquad \langle p(v),\rho(v)\rangle=0,\qquad
+ \rho(v)=\sum_j|\partial_jv|^2.
+\]
+Each differentiated vector is perpendicular to its one-coordinate
+normal, so the full double divergence of its tensor is zero. Pressure
+crosses distinct coordinate channels, while $\rho$ lies in single
+channels; Fourier orthogonality proves the second identity. Consequently
+\[
+ h(v)=-6\langle b_+(v),\rho(v)\rangle
+       \le-3\langle|v|^2,\rho(v)\rangle<0\quad(v\ne0).
+\]
+For strictness, a nonzero mean-zero smooth channel has
+$\int|v_j|^2|v_j'|^2>0$; all other surviving channel integrals are
+nonnegative. Heat preserves this class, hence $V_{\rm heat}(v)=0$
+at every cooling horizon. Nonlinear NS does not preserve the class:
+$\Pi N(v)=0$, but its mixed-coordinate source is generally nonzero.
+For the complete $w=v+r$ its thermal defect is exactly
+\[
+ \mathcal T\!\left(\sum_j
+     \partial_jv\otimes\partial_jr+
+     \partial_jr\otimes\partial_jv+
+     \partial_jr\otimes\partial_jr\right).
+\]
+Both cross tensors and their shared phase remain observable.
+
+\begin{proposition}[Originally normalized pressure-memory stock; analytic]
+\label{prop:current-coherent-channel-memory}
+Retain the complete canonical pressure and define
+\begin{equation}\label{eq:current-coherent-channel-memory}
+ \begin{split}
+ \Gamma(v,r)&=DJ_+(v)[r]\\
+ &=\langle|v|^2,v\cdot r\rangle
+     +6\langle b_+(v),\,v\cdot r+2\mathcal T(v\otimes r)\rangle,\\
+ K_H(w)&=S_+(w)-\Gamma(v,r)+112L_H^4 .
+ \end{split}
+\end{equation}
+Then $K_H\ge F(w)/8\ge0$ on every prefix in
+Proposition~\ref{prop:current-coherent-channel-cap}. Its actual balance is
+\begin{equation}\label{eq:current-coherent-channel-balance}
+ D^+K_H+\mathcal D_+
+ \le\mathcal I_++\mathcal P_+
+       +V_{\rm heat}^{\circ}(w;a)-\Gamma',\qquad
+ a=N(w)+\mathcal B(U,w)+\mathcal B(w,U).
+\end{equation}
+The derivative $\Gamma'$ includes viscosity, both parents and the
+changing pressure receiver. A payment for that complete signed history
+is still required.
+\end{proposition}
+\begin{proof}
+The full pressure multiplier is an $L^2$ contraction, so
+$\|b_+(v)\|_2\le\frac32\|v\|_4^2$ and
+$\|Db(v)[r]\|_2\le3\|v\|_4\|r\|_4$. Thus
+\[
+ |\Gamma|\le28\|v\|_4^3\|r\|_4
+       \le\tfrac18F(w)+112F(v).
+\]
+Here $\|r\|_4\le\|w\|_4+\|v\|_4$ and
+$28V^3W\le(7/64)W^4+84V^4\le W^4/8+84V^4$.
+Since $S_+\ge F(w)/4$ and $F(v)\le L_H^4$, coercivity follows.
+The normalization is the same original constant at every seam.
+
+Let $d_vz=v\cdot z+2\mathcal T(v\otimes z)$. The full time derivative
+is, almost everywhere along each smooth prefix,
+\[
+ \begin{split}
+ \Gamma'={}&\langle2v\cdot v',v\cdot r\rangle
+       +\langle|v|^2,v'\cdot r+v\cdot r'\rangle\\
+ &+6\langle\mathbf1_{\{b(v)>0\}}d_vv',d_vr\rangle\\
+ &+6\langle b_+(v),v'\cdot r+v\cdot r'
+           +2\mathcal T(v'\otimes r+v\otimes r')\rangle,\\
+ v'={}&\nu\Delta v+\Pi a,\qquad
+ r'=\nu\Delta r+(\mathrm{Id}-\Pi)a.
+ \end{split}
+\]
+Weak positive-part time calculus supplies this chain rule, including
+zero heads; it introduces no spatial derivative of a hard selector.
+The function $\Gamma$ is locally absolutely continuous along the smooth
+history. Subtract its derivative from the already established $S_+$
+balance. The displayed Dini inequality is used at its almost-everywhere
+derivative points and integrated as such.
+\end{proof}
+
+\paragraph{A physical first escape, and what the correction removes.}
+The coherent field
+\[
+ v_\varepsilon=\left(
+ \sin z+\cos y+\varepsilon(\sin y-\tfrac37\cos3z),\quad
+ \sin x+\cos z+\varepsilon\sin2z,\quad
+ \cos x+\sin y\right)
+\]
+has complete intrinsic work $-27\varepsilon^3/175$ on the positive-head
+branch. At $\varepsilon=1/64$, its head is bounded below by
+$200657/143360>0$. Reflection $w=-v_\varepsilon$ gives
+$\mathcal I_+(w)=27/45875200>0$, with unchanged energy and every
+complete heat observation $b(E_sw),d(E_sw),h(E_sw)$.
+
+This is also an actual positive-viscosity local test. The first-harmonic
+base has constant head $3/2$. After factoring $e^{-s}$, its perturbation
+has Wiener norm at most $17/448$, uniformly in cooling time. Hence
+\[
+ b(E_sw)\ge\beta e^{-2s},\qquad
+ \beta=\frac32-18\frac{17}{448}
+                 -\frac32\left(\frac{17}{448}\right)^2>0.
+\]
+Orthogonality gives $\int\rho(E_sw)\ge3e^{-2s}$, so
+$h(E_sw)\le-18\beta e^{-4s}$. Both the field and its gradient have
+Wiener bounds below $7e^{-s}$. A mean-zero solenoidal $A^1$ perturbation
+of size $\delta=1/65536$ changes $b,d$ by at most
+$(21\delta+3\delta^2/2)e^{-2s}$ and
+$(42\delta+3\delta^2)e^{-2s}$ in $L^2$. The resulting heat-cost error
+is at most
+\[
+ 6\{147(21\delta+3\delta^2/2)
+  +(147/2+21\delta+3\delta^2/2)(42\delta+3\delta^2)\}e^{-4s}
+   <18\beta e^{-4s}.
+\]
+Thus $V_{\rm heat}$ vanishes on a physical neighborhood at every
+cooling horizon, and its recharge is zero there.
+
+Choose the same visible triangular reference for both phases,
+\[
+ U_0=\mu(\cos2y,0,\sin2x),\qquad
+ \mu=\frac9{126156800},\qquad
+ \nu=\frac{74088}{40305492933005}>0.
+\]
+Both complete parent couplings are nonzero. Orthogonality gives the
+same total original energy for $U_0+w$ and $U_0-w$. Exact complete
+initial rates satisfy $S_+'(w)>3\mathcal I_+(w)/4>0$, whereas the
+opposite phase has strictly negative rate. Local smooth NS existence
+and continuity transfer both inequalities to nonzero actual intervals.
+These generic initial data are not asserted to be a reached phase
+reflection of the original $A,B,C$ history.
+
+At either coherent initial pair, $r_0=0$, $\Pi a_0=0$, and
+\[
+ \Gamma'_0=DJ_+(v_0)[a_0]=\mathcal I_+(v_0)+\mathcal P_+(v_0).
+\]
+The correction therefore removes the entire first nonlinear escape,
+including both parent legs. In this robust zero-value example it gives
+$K_H'+\mathcal D_+=\nu h(v_0)<0$ initially, and on a nonzero
+actual interval by continuity. By comparison, the initial derivative
+of $\|r\|_2^2$ is zero: generated energy alone misses this linear
+pressure response. The test refutes a universal instantaneous favorable
+sign; it does not refute finite original-history payment or regularity.
+
+\paragraph{The original favorable return survives.}
+For the original independent $A,B,C,\nu$ data, complete time jets give
+$v=Be^{-\nu t}\cos z\,e_1+O(t^4)$ and $r=O(t^2)$. The mixed part
+of the full unclipped receiver $DJ(v)$ starts at degree four, and its
+pair with $r_2$ is exactly zero. Hence the unclipped $\Gamma=O(t^7)$.
+The negative-head correction is $O(t^8)$: $b_-(v)=O(t^4)$ in layers
+of width $O(t^2)$, while $d_vr=O(t^2)$. Its almost-everywhere time
+derivative is $O(t^7)$, since $b'(v)=O(t^3)$ in those layers and
+$(d_vr)'=O(t)$. Therefore $\Gamma'=O(t^6)$, and the previous
+near-shear zero-value neighborhood yields
+\begin{equation}\label{eq:current-coherent-channel-onset}
+ \mathcal I_++V_{\rm heat}^{\circ}(w;a)-\Gamma'
+ =-\frac{607A^2B^6C^2}{5645376}t^5+O(t^6).
+\end{equation}
+Every fixed finite nonzero amplitude triple and positive viscosity has
+its own favorable initial interval. The degenerate faces retain the
+cooled relative shear. No interval uniform over amplitudes and no
+permanent later sign is asserted.
+
+\paragraph{The remaining payment has a precise consumer.}
+For the original family, one finite original $R_H$ and
+$0\le\theta<1$ paying
+\begin{equation}\label{eq:current-coherent-channel-open-payment}
+ \int_0^T\bigl[\mathcal I_++V_{\rm heat}^{\circ}(w;a)-\Gamma'\bigr]
+       \le R_H+\theta\int_0^T\mathcal D_+
+\end{equation}
+before every same-datum smooth prefix would close the periodic
+continuation premise. The unchanged full reference estimate is
+$|\mathcal P_+|\le C_*g_WF(w)\le8C_*g_WK_H$, with
+$\int g_W\le G_{W0}$ fixed from original data. Gronwall then gives
+\[
+ K_H(T)\le[K_H(0)+\max\{R_H,0\}]e^{8C_*G_{W0}}.
+\]
+The sufficient $L^4$-to-order-one argument and Lean consumer
+\texttt{exists\_tameSolutionOn\_of\_orderOne\_at} are unchanged.
+Equation~\eqref{eq:current-coherent-channel-open-payment} is open:
+later pressure-receiver change, both parents and mixed diffusion must
+be paid on the entire actual history. The fixed-scale cooling allowance
+can pay its coarse part, but does not pay the remaining near-scale bill.
+
+The channel theorem is periodic. Whole-space localized observations
+retain boundary flux and pressure work; moving projections retain
+$\Pi'w$. Those transfers are not proved here. An applied fluid force
+adds its complete source to both channel evolution and $\Gamma'$;
+no obstruction to an internally sustained forced-type mechanism follows.
+Compatible seams retain the actual $u,U,v,r$, shared phases, original
+clock and the same $L_H$ normalization.
+
+CCR1--CCR6 in \path{coherent_channel_reserve.py} and its result archive
+pin the accepted physical inputs, check full thermal matrices and mixed
+defects, reconstruct the actual averaged stress, and verify the exact
+phase polynomial and both-parent positive-viscosity test. Independent
+quartic polarization checks the entire pressure-memory derivative;
+full independent-parameter jets retain the original onset through
+degree six. Channel smoothing, weak clipping and actual local-history
+transfer remain analytic. No Lean declaration or axiom changes; no
+complete family or arbitrary-data history payment is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -8247,6 +8540,11 @@ Fixed-scale actual cooling recharge
    domains; one nonnegative original reserve carries the actual clock
  & The price diverges at zero cooling scale. Near-scale variations,
    intrinsic pressure payment and continuation remain open \\
+Actual coherent-channel cap and pressure memory
+ & Original-energy all-prefix periodic component cap; coercive pressure
+   correction; exact full phase escape and independent original onset
+ & Complete corrected signed history, mixed 3D modes, changing scales
+   and whole-space transfer remain open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -8481,6 +8779,13 @@ The current source entry points are:
        actual fixed-scale history payment in both domains. The exact
        stopping split retains the unpaid near-zero variations;
        no full-family continuation or new Lean PDE theorem is asserted.
+ \item \path{coherent_channel_reserve.py} and its result archive:
+       complete thermal matrices, actual averaged stress, the phase
+       polynomial, both nonzero parent couplings and the full memory
+       derivative are checked exactly. Independent original jets preserve
+       the favorable onset. The original all-prefix channel cap and
+       nonnegative stock are analytic; their complete signed-history
+       payment and whole-space transfer remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

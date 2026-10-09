@@ -1,0 +1,222 @@
+{
+  "thermal_geometry": {
+    "fixtures": [
+      {
+        "name": "axis_first_and_higher",
+        "cooling_multiplier": "1",
+        "pressure_modes": 20,
+        "positive_trace_pair": "1450657230691/161128382464"
+      },
+      {
+        "name": "axis_first_and_higher",
+        "cooling_multiplier": "1/2",
+        "pressure_modes": 20,
+        "positive_trace_pair": "12457624798349570288345/22145316260488316715008"
+      },
+      {
+        "name": "axis_first_and_higher",
+        "cooling_multiplier": "1/4",
+        "pressure_modes": 20,
+        "positive_trace_pair": "53504923608289339909117520642777/1521814545573989396496792198053888"
+      },
+      {
+        "name": "axis_arbitrary_amplitudes",
+        "cooling_multiplier": "1",
+        "pressure_modes": 20,
+        "positive_trace_pair": "482703/500"
+      },
+      {
+        "name": "axis_arbitrary_amplitudes",
+        "cooling_multiplier": "1/2",
+        "pressure_modes": 20,
+        "positive_trace_pair": "16658538682067673/343597383680000"
+      },
+      {
+        "name": "axis_arbitrary_amplitudes",
+        "cooling_multiplier": "1/4",
+        "pressure_modes": 20,
+        "positive_trace_pair": "14270653424733417502880709/4722366482869645213696000"
+      },
+      {
+        "name": "orthogonal_integer_normals",
+        "cooling_multiplier": "1",
+        "pressure_modes": 0,
+        "positive_trace_pair": "115/4"
+      },
+      {
+        "name": "orthogonal_integer_normals",
+        "cooling_multiplier": "1/2",
+        "pressure_modes": 0,
+        "positive_trace_pair": "64126465/4294967296"
+      },
+      {
+        "name": "orthogonal_integer_normals",
+        "cooling_multiplier": "1/4",
+        "pressure_modes": 0,
+        "positive_trace_pair": "924697995116545/18446744073709551616"
+      }
+    ],
+    "uniform_law": "For mean-zero v=sum_j v_j(x_j), e_j.v_j=0: T(sum_j partial_j v tensor partial_j v)=0, <p,rho>=0, h(v)<=-3<|v|^2,rho><0 for v!=0.",
+    "heat_value": "Vheat(v)=0 at every cooling horizon; this class is not invariant under nonlinear NS.",
+    "complete_defect": "T(Mgrad(w))=T(sum_j partial_j v tensor partial_j r+partial_j r tensor partial_j v+partial_j r tensor partial_j r)."
+  },
+  "actual_channel_cap": {
+    "fixtures": [
+      {
+        "input_modes": 10,
+        "full_source_modes": 28,
+        "axis_source_modes": [
+          0,
+          0,
+          0
+        ],
+        "both_parent_squared": [
+          "181709723/602112000",
+          "545000779/1806336000"
+        ]
+      },
+      {
+        "input_modes": 14,
+        "full_source_modes": 54,
+        "axis_source_modes": [
+          2,
+          2,
+          2
+        ],
+        "both_parent_squared": [
+          "2507397947597/776562633000",
+          "612980853269/776562633000"
+        ]
+      }
+    ],
+    "kernel": "||g_s prime||4<=3 s^(-7/8), normalized period-2pi circle",
+    "original_cap": "||Pi_axis w(t)||4<=L_H=sum_j||A_j w0||4+72 Q nu^(-7/8)H^(1/8), Q=||u0||2^2+||U0||2^2.",
+    "original_family": "L_H<=|B|+72 Q nu^(-7/8)H^(1/8), Q=(2A^2+B^2+2C^2)/2.",
+    "physical_source": "partial_t v_j=nu partial_j^2 v_j-partial_j P_j A_j[(u tensor u-U tensor U)e_j].",
+    "quantifiers": "ONE original L_H before every common same-datum smooth prefix T<=H and all interior times. Only the retained one-coordinate field is capped; the mixed 3D field remains open.",
+    "domain": "Periodic fixed coordinate projection. Whole-space localization or a moving projection retains additional boundary or activation work."
+  },
+  "complete_memory": {
+    "positive_head_lower": "200657/143360",
+    "full_memory": "-1575227/8388608000",
+    "complete_memory_derivative": "-1956242944436689/7438054427983872000",
+    "axis_tangent_modes": 10,
+    "mixed_tangent_modes": 86,
+    "memory": "Gamma=DJplus(v)[r]=<|v|^2,v.r>+6<bplus(v),v.r+2T(v tensor r)>; v=Pi_axis w, r=w-v.",
+    "price": "|Gamma|<=28||v||4^3||r||4<=F(w)/8+112F(v).",
+    "stock": "K_H=Splus(w)-Gamma+112L_H^4>=F(w)/8>=0; L_H is fixed from the original datum, nu and H.",
+    "actual_balance": "Dini K_H+Dplus<=Iplus+Pplus+Vheat^circ(w;a)-Gamma prime, a=N(w)+B(U,w)+B(w,U).",
+    "full_chain": "v prime=nu Delta v+Pi_axis a; r prime=nu Delta r+(Id-Pi_axis)a. Weak positive-part time calculus retains the full evolving pressure receiver; no spatial hard-selector derivative.",
+    "open_payment": "ONE finite original R_H and theta<1 must pay integral(Iplus+Vheat^circ-Gamma prime)<=R_H+theta integralDplus before ALL compatible prefixes.",
+    "conditional_consumer": "That payment and the unchanged original parent price imply K_H(T)<=[K_H(0)+max(R_H,0)]exp(8 C_* G_W0), hence the existing periodic continuation premise. The premise is OPEN."
+  },
+  "actual_phase_burst": {
+    "datum": "v_epsilon=(sin z+cos y+epsilon(sin y-3cos(3z)/7),sin x+cos z+epsilon sin(2z),cos x+sin y)",
+    "intrinsic_polynomial": "-27*epsilon**3/175",
+    "epsilon": "1/64",
+    "positive_head_lower": "200657/143360",
+    "robust_cooling_head": "327069/401408",
+    "robust_A1_radius": "1/65536",
+    "robust_heat_margin": "12745967775312262200021/903890459611768029184",
+    "reference": "U0=mu*(cos(2y),0,sin(2x)); its actual triangular NS evolution is global.",
+    "mu": "9/126156800",
+    "nu": "74088/40305492933005",
+    "both_actual_parent_squared": [
+      "2537422929/830521165794089369600000",
+      "1902337083/103815145724261171200000"
+    ],
+    "actual_initial_rates": [
+      {
+        "phase": "positive_pressure",
+        "total_original_energy": "47750857031680081/15915538186240000",
+        "intrinsic_work": "27/45875200",
+        "both_parent_work": "-9/4037017600",
+        "actual_stock_rate": "1674629298625383/3254279686944336117760",
+        "memory_rate": "2367/4037017600",
+        "corrected_stock_plus_diffusion": "-117503235685971/2366748863232244449280",
+        "generated_energy_initial_rate": "0"
+      },
+      {
+        "phase": "negative_pressure",
+        "total_original_energy": "47750857031680081/15915538186240000",
+        "intrinsic_work": "-27/45875200",
+        "both_parent_work": "-9/4037017600",
+        "actual_stock_rate": "-10780023748637061/16271398434721680588800",
+        "memory_rate": "-477/807403520",
+        "corrected_stock_plus_diffusion": "-117503235685971/2366748863232244449280",
+        "generated_energy_initial_rate": "0"
+      }
+    ],
+    "physical_transfer": "Vheat is identically zero on the physical mean-zero solenoidal A1 neighborhood. Local smooth actual NS solutions retain the strict opposite stock rates on nonzero intervals at the stated nu>0.",
+    "precise_failure": "Heat-passive geometry does not force a favorable instantaneous nonlinear sign; quadratic generated-energy memory misses the first linear pressure escape. Finite original history payment is not refuted.",
+    "scope": "Actual local analytic histories from these generic initial data; not a claimed reached phase flip of the original A,B,C history, not a finite-time singularity."
+  },
+  "original_family_onset": {
+    "parameters": "Independent A,B,C,nu; no amplitude tying or spatial Galerkin truncation.",
+    "retained_modes": [
+      2,
+      2,
+      2,
+      2,
+      4
+    ],
+    "generated_modes": [
+      0,
+      0,
+      8,
+      44,
+      116
+    ],
+    "mixed_receiver_modes": [
+      0,
+      0,
+      0,
+      0,
+      4
+    ],
+    "full_Gamma_through_degree_six": "0",
+    "clipped_transfer": "Full Gamma=O(t^7); the negative-head correction is O(t^8), with a.e. derivative O(t^7). Hence actual Gamma prime=O(t^6). Local smooth PDE and weak clipping transfer are analytic.",
+    "retained_original_intrinsic": "Iplus+Vheat^circ-Gamma prime=-607 A^2 B^6 C^2 t^5/5645376+O(t^6) on each fixed original local interval.",
+    "quantifiers": "Each finite nonzero A,B,C and nu>0 has a datum-dependent favorable interval. Degenerate faces retain the cooled relative shear. No interval uniform over amplitudes or all-horizon sign/payment follows."
+  },
+  "input_receipt_sha256": "0c3fb31b135a22c57f9c072ad274fffb6adbb1d59f0678bf08286684f9384d9c",
+  "full_independent_family_closed": false,
+  "general_data_closed": false,
+  "trust": "Exact complete operators and symbolic checks; channel smoothing, weak calculus, actual local histories and conditional continuation are analytic. No new Lean PDE certificate or all-horizon corrected-history payment.",
+  "source_sha256": "d6656549e385ff38baa8d84daf8483132c0d53392b405bf72d9378b22b4a9c0b",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "coarse_cooling_payment.py": "731141f2874ebdc2149559da6a51c90f61ee787e1d328a928428140e77baadc6",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "heat_stopping_reserve.py": "5711e2c35650f6c4dc50d2bb0b7b8877414e05e9b116e980c3d739ebac9c7716",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "positive_head_reserve.py": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

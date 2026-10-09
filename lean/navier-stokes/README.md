@@ -168,6 +168,20 @@ stopping split therefore retains unpaid near-scale variations and intrinsic
 pressure work. These are analytic results with exact full operator checks;
 the complete family and general continuation payment remain open.
 
+The [coherent-channel cap and pressure memory](labs/README.md#actual-coherent-channel-control-and-linear-pressure-memory)
+give an original-energy bound for the entire one-coordinate part of actual
+periodic histories, with full nonlinear feeding retained at every finite
+amplitude. Stochastic smoothing makes that averaged stress cost integrable
+in time. Its original cap normalizes a coercive stock containing the full
+pressure response linear in generated modes. A complete positive-viscosity
+phase example shows why this information is needed: identical energy and
+cooling observations conceal opposite nonlinear pressure work. The correction
+removes its first escape and preserves the original coupled family's
+favorable first intrinsic return. These are analytic physical results with
+exact complete operator checks, not new Lean PDE certificates. The evolving
+corrected pressure history, mixed three-dimensional modes and whole-space
+transfer remain open; the channel cap does not bound the full fluid.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.
