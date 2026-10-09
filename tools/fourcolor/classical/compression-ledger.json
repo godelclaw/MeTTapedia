@@ -7541,5 +7541,74 @@
     "input_bytes": 1937,
     "new_colouring_table_bytes": 0,
     "credited_compression": false
+  },
+  "stopped_cap_structural_universal_repair": {
+    "classification": "KERNEL_CHECKED_STRUCTURAL_UNIVERSAL_INPUT_REPAIR_ON_FIXED_LITERAL_DELETION",
+    "operation": {
+      "source_vertices": 228,
+      "smaller_vertices": 192,
+      "deleted_original_vertices": 36,
+      "ring_width": 18
+    },
+    "theorems": {
+      "generic": "Mettapedia.GraphTheory.FourColor.StoppedCapUniversalRepair.repair_to",
+      "universal_fixed_consumer": "Mettapedia.GraphTheory.FourColor.StoppedCapUniversalRepair.every_smaller_colouring",
+      "class_and_descent": "Mettapedia.GraphTheory.FourColor.StoppedCapUniversalRepair.literal_reduction"
+    },
+    "contract": "Every proper Tait colouring of the actual smaller map has a finite physical shared-command history and a genuine source reconstruction agreeing at all original retained incidences.",
+    "mechanism": [
+      "Exact source and smaller face readings preserve each original cap incidence, including ports.",
+      "Both 58-vertex, 153-edge cap face graphs have a complete order with at most three later neighbours.",
+      "Low-degree Kempe lifting connects arbitrary proper joint face witnesses.",
+      "One common edge field translates face transpositions into physical commands."
+    ],
+    "finite_terminal_base": "The fixed consumer reuses the previously checked Residual228.reconstructed source witness. The generic consumer assumes a supplied genuine source witness; neither assumes a successful input repair.",
+    "data": {
+      "new_geometry_chart_bytes": 1736,
+      "new_colouring_table_bytes": 0,
+      "new_stored_input_repair_histories": 0,
+      "existing_terminal_colour_word_bytes_reused": 342
+    },
+    "audit": {
+      "roots": 17,
+      "dependency_declarations": 19396,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_absent": true,
+      "supplied_input_repair_histories_absent": true
+    },
+    "observed_frontend_seconds_with_dependencies_available": {
+      "geometry": 327,
+      "cap_reading": 3.5,
+      "joint_face_consumer": 9.6,
+      "universal_repair": 3.1,
+      "audit": 7.5
+    },
+    "independent_replay": "stopped-cap-duals-replay.json",
+    "source_sha256": {
+      "lean/mettapedia/Mettapedia/GraphTheory/Kempe/OrderedElimination.lean": "b2db145c6885ee727bbdffed5b1fc17d8a078914296c4c279c46ce54bed96b8c",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FaceGraphCommands.lean": "66f3a4d464c6936e8903411eacb718c3a0280f6f39c460a72b9667a9bfa9ebc6",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedCapDualData.lean": "9ad62744dc1945fbc553b422b374b851d11b724944d51b07ef53b660034e9d3b",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedCapDuals.lean": "ec6986f8cbc9ee36a4e8996c91b13cf6b9bf3b4badc715c43b3480d046704f41",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedCapDualJoin.lean": "8dbbb4f46efdd513f049235d1f0dc074924d08cf4cd36cf11039673f94b9cd73",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedCapUniversalRepair.lean": "eaa2dc032c61243600c29ef668ec732a74df957b7328e972e2a78aa736e6bf97",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedCapUniversalAudit.lean": "60c7421d1db31c35ba892aa60962d7e4281579f3463903e64cbf4e84a4b69600"
+    },
+    "new_lean_source_bytes": 56605,
+    "remaining": [
+      "Uniform internal family variation and geometric occurrence on a genuinely larger unbounded class.",
+      "Subsequent reduction or an independently proved terminal base for that larger branch.",
+      "Integration of its coverage branch.",
+      "General geometric supply independent of the classical catalogue.",
+      "No executable scheduling or runtime bound has been established."
+    ],
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    }
   }
 }

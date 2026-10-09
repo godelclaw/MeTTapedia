@@ -1,5 +1,34 @@
 # Classical Four Colour sources and compression baseline
 
+The [structural stopping-repair receipt](stopped-cap-universal-measurements.json)
+now certifies reconstruction for every proper colouring of the actual
+192-vertex replacement. Each exposed cap has 58 original face vertices and
+153 retained dual edges, including its ports. A checked order leaves at most
+three later neighbours per vertex. The standard low-degree Kempe lifting
+argument therefore connects any two proper four-colour witnesses. Exact
+face readings translate those histories into physical shared edge commands
+on the original source, retaining the same intermediate field at both ends
+of each edge. The literal 228-to-192 deletion keeps its established induction
+class and strict decrease.
+
+The fixed consumer uses one existing checked source colouring as its terminal
+target; it introduces no new colouring table and assumes no successful repair
+for the arbitrary smaller input. The generic consumer repairs toward any
+supplied genuine source witness. The 17-root audit excludes complete Four
+Colour endpoints and the earlier supplied repair histories. Geometry charts
+contain 1,736 bytes. Their kernel check took 327 seconds, and the symbolic
+universal consumer took 3.1 seconds with dependencies available. No runtime
+bound, catalogue saving or checking-cost saving is claimed. Internal family
+variation, independent occurrence on a larger unbounded class and continued
+progress or a native terminal base remain open.
+
+The original cap incidences, elimination order and smaller-face correspondence
+can be independently replayed with:
+
+```sh
+python3 tools/fourcolor/classical/generate_stopped_cap_duals.py --check
+```
+
 The [command-composition and observer receipt](joint-web-observer-measurements.json)
 separates a uniform Lean law from an independently replayed finite obstruction.
 `RotationPatchCommandComposition` merges consecutive commands using the same
@@ -28,8 +57,9 @@ python3 tools/fourcolor/classical/check_joint_web_observer.py \
   --output tools/fourcolor/classical/joint-web-observer-replay.json
 ```
 
-Universal reconstruction of the larger replacement, independent occurrence
-supply and wider geometric coverage remain open. No catalogue entry,
+The structural law above establishes universal reconstruction for this fixed
+larger replacement. Independent occurrence supply and wider geometric
+coverage remain open. No catalogue entry,
 certificate dependency or checking-time saving is credited.
 
 The [large stopping-map geometry receipt](stopped-row-residual-geometry-measurements.json)
@@ -41,8 +71,8 @@ face-label and decreasing-parent arguments consume 2,528 geometry bytes
 and no new colouring table. The eleven-root audit excludes complete Four
 Colour endpoints and supplied-colouring repair consumers. The finite
 geometry module took 267 seconds with dependencies available; no checking
-cost saving or uniform family geometry is claimed. Universal reconstruction
-for the larger replacement and independent occurrence supply remain open.
+cost saving or uniform family geometry is claimed. Its universal reconstruction
+consumer is given above; independent wider-family occurrence remains open.
 
 The exact cyclic orders, facial charts and parent edges can be replayed with:
 

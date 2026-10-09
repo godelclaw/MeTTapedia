@@ -1,0 +1,33 @@
+{
+  "classification": "INDEPENDENT_ACTUAL_CAP_GEOMETRY_REPLAY",
+  "source_rotation_sha256": "e1ee4e253aec46ef4f0130cd9c6a18aeea619bcd2b4f293802b68953284dd871",
+  "caps": [
+    {
+      "vertices": 58,
+      "edges": 153,
+      "later_neighbours": {
+        "0": 1,
+        "1": 1,
+        "2": 16,
+        "3": 40
+      }
+    },
+    {
+      "vertices": 58,
+      "edges": 153,
+      "later_neighbours": {
+        "0": 1,
+        "1": 1,
+        "2": 16,
+        "3": 40
+      }
+    }
+  ],
+  "original_incidence_coverage": true,
+  "source_face_atlas_matched": true,
+  "smaller_face_atlas_matched": true,
+  "consistent_cap_face_correspondence": true,
+  "geometry_chart_bytes": 1736,
+  "new_colouring_table_bytes": 0,
+  "scope": "Cap geometry and elimination only; no physical repair or universal stopping law is inferred."
+}

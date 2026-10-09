@@ -28,6 +28,7 @@ import Mettapedia.GraphTheory.FourColor.StoppedRowCommandAudit
 import Mettapedia.GraphTheory.FourColor.StoppedRowC32UniversalAudit
 import Mettapedia.GraphTheory.FourColor.StoppedSixPortAudit
 import Mettapedia.GraphTheory.FourColor.StoppedRowResidualGeometryAudit
+import Mettapedia.GraphTheory.FourColor.StoppedCapUniversalAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateColoringAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateResidualAudit
 import Mettapedia.GraphTheory.FourColor.DualTruncateStructuralAudit
