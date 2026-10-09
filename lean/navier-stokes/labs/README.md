@@ -70235,3 +70235,143 @@ complete independent-family payment, arbitrary-history closure, moving
 scale or whole-space transfer is claimed. External forcing changes the
 physical banks and adds its full observer defect; no unforced allowance
 is assigned to forced flows.
+
+## Uniform small-strain thermal geometry
+
+The [checker](small_strain_thermal_gap.py) and
+[receipt](small_strain_thermal_gap_results.json) support an analytic
+all-control estimate for the original independent coupled-parent geometry.
+It protects the passive thermal sign without a small-fluid-amplitude
+hypothesis. Actual nonlinear renewal still needs a finite original payment.
+
+### One uniform propagator, all histories
+
+Work on the normalized 2*pi torus with diffusion one and mean zero.
+For the complete vector observer let
+
+    star(w)=max(||w||infinity,||gradient w||infinity,Frobenius)
+    wt=Delta w-B.gradient w, div B=0
+    integral W1(B)<=xi.
+
+Remove the constant drift by an exact time-dependent translation; it
+has zero strain cost and preserves the whole pressure observer. For the
+remaining drift, both its value and gradient are bounded by W1(B).
+The mean-zero passive propagator has the original domain-fixed bound
+
+    star(T_B(t,s)f)<=384 exp(xi)exp(-(t-s))star(f).
+
+The proof retains the full equation. A Fourier split gives
+Y<=27R^3 M^2+R^(-2)D. Passive energy, L1 contraction and adjoint
+duality give L1-to-L2 and L2-to-infinity smoothing at most
+64 tau^(-3/4) for 0<tau<=1. The Bernstein function
+
+    tau exp(-2 integral ||gradient B||operator)|gradient w|^2+|w|^2/2
+
+has nonpositive transport-diffusion derivative. Two half-intervals,
+mean-zero L2 decay and the direct gradient maximum bound give the
+uniform constant 384. It is fixed before the datum, control or horizon.
+
+### An amplitude-independent strain threshold
+
+For f=(A cos y+B cos z,0,C cos x), L=|A|+|B|+|C|>0, Delta f=-f.
+For initial ambient error star(e0)<=epsilon, the exact Duhamel equation
+retains both gradient-B and Hessian-f source legs and gives
+
+    star(w_s-exp(-s)f)<=384 exp(xi)exp(-s)(epsilon+2Lxi).
+
+The complete ambient pressure tensor, rather than an isolated
+incompressible derivative-pressure identity, gives the source error
+
+    |h(w_s)-h(exp(-s)f)|
+       <=27(2L+d)d[(L+d)^2+L^2]exp(-4s)
+       <=405L^3 d exp(-4s),  d<=L.
+
+The original negative quartic satisfies a0>=L^4/24. Consequently
+
+    xi_star=1/89579520
+    epsilon_star=L/44789760
+    xi<=xi_star, epsilon<=epsilon_star
+        =>h(w_s)<=-(a0/2)exp(-4s)<0
+
+for **every** admissible passive history and every cooling time. These
+conservative constants are not asserted optimal. Zero horizon then gives
+V_xi=0 throughout the open fixed-mean star neighborhood, uniformly for
+0<=xi<=xi_star. A1 convergence implies star convergence, so Dminus_xi
+is exactly zero there. No sampled control is asserted to be an optimum.
+The zero datum has zero value and needs no radius.
+
+Every positive passive thermal episode starting in such a neighborhood
+must spend more than xi_star. Disjoint such episodes under one original
+strain bank Xi number at most Xi/xi_star. This counts the stated passive
+comparison episodes; it does **not** count arbitrary NS renewals. The
+actual nonpassive sources can change the geometry and remain fully charged.
+
+### Actual current-budget renewal survives the flat correction
+
+The accepted original NS coefficient c5 is positive on ABC!=0,
+A^2>=4B^2. If the original parent-strain bank is at most xi_star,
+the actual u(t) stays in the neighborhood on one original short interval:
+Pcur=DJ_u[N(r)]>0 there. The preceding coarse bank can meet this condition
+by choosing sufficiently large positive viscosity and then a sufficiently
+short original horizon. This refutes permanent nonpositive intrinsic work
+for the **current-budget** consumer, while leaving finite signed payment
+possible. It is an actual original interval, with no reached-state reset.
+
+A separate original short-horizon bank also tests small positive viscosity.
+On one common original H24 interval T0, uniform for 0<=nu<=1, local NS
+energy and uniqueness give bounds 2||u0||H24 and 2||U0||H24. Define
+
+    Xi_loc=E1 H,  H<=T0
+    E1=2G24(||u0||H24+2||U0||H24)
+    G24^2=sum_(k!=0)|k|^2/(1+|k|^2)^24.
+
+This covers every same-original prefix. Use this bank consistently in
+xi, the value and the discount; it is not the larger coarse XiH.
+The full diffusion satisfies Dfull<=nu C_D with
+
+    C_D=336 C24^2||u0||H24^4
+    C24^2=sum_k(1+|k|^2)^(-24).
+
+Fix the original Taylor/radius interval and take H=kappa nu^(1/10),
+where kappa uses only these original bounds and xi_star/E1. Then
+
+    integral_0^H beta_cur Pcur>=b0 c5 H^6/12
+    integral_0^H beta_cur Dfull<=nu C_D H
+    ratio>=b0 c5 kappa^5/(12 C_D)*nu^(-1/2).
+
+Here b0 is the original discount cap at xi_star. Thus a **zero-allowance**
+subunit-diffusion payment fails for this stated bank on actual original
+histories. An additional finite RH(u0,nu,H) remains possible; neither the
+coarse-bank full contract nor unforced regularity is refuted. A positive
+short burst is not evidence of a singularity or indefinitely renewed work.
+
+### Exact transport to matched invariant sectors
+
+For integer n>=1 set w_n=n w(n^2s,nx), B_n=n B(n^2s,nx).
+The full passive and NS operators scale by n^3, h by n^6, and J and
+integrated thermal cost by n^4. The entire strain integral is unchanged.
+For covered data restrict state variations and drift policies to nZ^3.
+Pressure, nonlinear convolution, viscosity and passive transport preserve
+this infinite sector; actual NS uniqueness preserves its translations.
+Thus the policy class includes every actual parent segment of that datum,
+with genuine reconstructed full histories and shared choices. It is not
+a finite-mode closure. The same strain threshold transports through the
+cover. This statement does not include unrestricted lower-frequency
+controls, arbitrary changing scales, general geometry or whole space.
+
+STG1--STG7 pin the accepted original recurrence receipt, check complete
+ambient passive gradient/diffusion identities and zero-cost translation,
+full negative heat and ambient pressure fixtures, all scalar prices,
+short-history exponents and full cover operators with both nonzero work
+signs at n=2,3,8. The phase fixtures test these operators; they are not
+later resets of the actual coupled-family history.
+
+    python3 lean/navier-stokes/labs/small_strain_thermal_gap.py
+
+Nash/Bernstein/Duhamel, the uniform all-control gap, local actual-history
+transfer, the original short bank and signed-history consequence, and
+all-integer sector identification are analytic. Finite operators and
+constant identities are exact. No new Lean PDE certificate, complete
+independent-family payment, arbitrary-history bound or singularity is
+claimed. Auxiliary passive controls are not applied fluid forces;
+external forcing changes the physical banks and full observer source.

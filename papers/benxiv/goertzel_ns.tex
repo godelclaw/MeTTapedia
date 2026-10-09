@@ -74,16 +74,16 @@ shared phases and resources already spent. An original-data bound valid
 before every same-datum smooth prefix supplies the missing continuation
 premise; a ledger alone does not provide that bound.
 
-Analytic original-energy prices pay evolving reference-parent sources and
-specified stochastic and mixed-pressure histories at every finite amplitude.
+Analytic original-energy prices pay evolving parent sources and specified
+stochastic and mixed-pressure histories at every finite amplitude.
 Identified reserves pay complete invariant component and cellular families;
 an enclosed unequal-parent history retains positive intrinsic renewal.
-Full channel smoothing bounds accumulated parent strain, which pays
-transport and explicit parent sources in a budgeted stochastic value.
-Keeping the actual remaining budget halves the quadratic growth cap.
-Whole-fluid intrinsic work changes sign with the original amplitudes.
-Its complete signed history payment and the independent-amplitude family
-remain open.
+Channel smoothing supplies an original strain budget for a stochastic
+value. Its current-budget comparison retains all diffusion and halves
+the quadratic growth cap. A uniform strain threshold protects initial
+passive thermal geometry without fluid-amplitude smallness. Actual
+original NS bursts nevertheless refute zero-allowance versions of that
+contract. Complete independent-family signed payment remains open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -240,6 +240,15 @@ global budget variation cannot cancel that return through its locally
 flat zero-budget branch. A one-sided current-budget variation retains
 the physical Bellman comparison and halves the quadratic original growth
 price; its complete intrinsic history payment remains open.
+
+Section~\ref{sec:current-small-strain-gap} gives an all-control thermal
+sign bound below a fixed total parent strain, without a fluid-amplitude
+smallness condition. The current-budget correction is flat in that
+neighborhood, while actual original NS renewal can be positive. A
+separately justified short-horizon bank refutes zero-allowance payment,
+not a finite original signed allowance. Exact invariant-sector covering
+transports the passive estimate to matched integer scales; it does not
+include unrestricted lower-frequency or changing-scale histories.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -10311,6 +10320,198 @@ current-budget intrinsic payment, complete coupled-family closure,
 general geometry, moving scales and whole-space transfer remain open;
 no new Lean PDE theorem or axiom is claimed.
 
+\subsection{Uniform small-strain thermal geometry}
+\label{sec:current-small-strain-gap}
+
+A uniform passive estimate makes the preceding geometric comparison
+quantitative. It protects the initial thermal sign at every finite
+amplitude, while leaving the actual nonlinear renewal bill explicit.
+All norms use the fixed normalized $2\pi$ torus and unit cooling diffusion.
+
+\paragraph{One propagator bound for every incompressible drift.}
+Set
+$\|f\|_*=\max\{\|f\|_\infty,\|\nabla f\|_{\infty,F}\}$.
+Let $T_B(t,s)$ solve the full passive equation
+$w_t=\Delta w-B\cdot\nabla w$, with $\operatorname{div}B=0$.
+Its mean-zero propagator has the fixed bound
+\begin{equation}\label{eq:current-small-strain-propagator}
+ \begin{split}
+ \|T_B(t,s)f\|_*&\le384e^\xi e^{-(t-s)}\|f\|_*,\\
+ \int_s^t\mathcal W_1(B)&\le\xi,\qquad \int f=0.
+ \end{split}
+\end{equation}
+A constant drift has zero strain price and is removed by an exact
+translation; the complete tensor pressure and thermal cost are translation
+invariant. The remaining drift has both value and gradient bounded by
+$\mathcal W_1(B)$.
+
+Here is a derivation with fixed constants. The Fourier split at $R\ge1$
+gives $Y\le27R^3M^2+R^{-2}D$, where
+$Y=\|g\|_2^2$, $M=\|g\|_1$ and $D=\|\nabla g\|_2^2$.
+Passive $L^1$ contraction and energy imply, above $28M_0^2$,
+\[
+ Y'\le-2Y^{5/3}/(28^{5/3}M_0^{4/3}).
+\]
+Integration and adjoint duality give both short-time smoothing norms
+$L^1\to L^2$ and $L^2\to L^\infty$ at most
+$64\tau^{-3/4}$ for $0<\tau\le1$; the positive kernel gives the same
+vector bound. Mean-zero $L^2$ decay has rate one. If
+$I(t)=\int_s^t\|\nabla B\|_{\infty,\mathrm{op}}$, the full Bernstein function
+\[
+ (t-s)e^{-2I(t)}|\nabla w|^2+|w|^2/2
+\]
+has nonpositive transport--diffusion derivative, bounded above by
+$(e^{-2I}-1)|\nabla w|^2$. Two half-intervals therefore give gradient
+smoothing with factor $128e^\xi$. Together with direct short-time maximum
+bounds and $e<3$, this proves \eqref{eq:current-small-strain-propagator}.
+No control, datum or unknown future field enters the constant.
+
+\begin{proposition}[Uniform small-strain thermal gap; analytic]
+\label{prop:current-small-strain-gap}
+Let $f=(A\cos y+B\cos z,0,C\cos x)\ne0$ and
+$L=|A|+|B|+|C|$. For an ambient mean-zero datum $f+e_0$ and every
+smooth passive history with total strain at most $\xi$, put
+\begin{equation}\label{eq:current-small-strain-gap}
+ \begin{split}
+ \xi_*&=1/89579520,\qquad \varepsilon_*=L/44789760,\\
+ 0\le\xi&\le\xi_*,\qquad \|e_0\|_*\le\varepsilon_*,\\
+ h(w_s)&\le-(a_0/2)e^{-4s}<0,\qquad
+ V_\xi(f+e_0)=0.
+ \end{split}
+\end{equation}
+The value is zero on the open fixed-mean neighborhood, uniformly over
+all such budgets and every cooling horizon. Its one-sided
+$\mathcal A^1$ variation is exactly zero there. There is no smallness
+hypothesis on the fluid amplitude; the constants are conservative.
+\end{proposition}
+\begin{proof}
+After removing constant translations, $\Delta f=-f$ gives the exact
+Duhamel source $-e^{-s}B_s\cdot\nabla f$. It has mean zero and star norm
+at most $2Le^{-s}\mathcal W_1(B_s)$, retaining both
+$\nabla B\cdot\nabla f$ and $B\cdot\nabla^2f$. Thus
+\[
+ \|w_s-e^{-s}f\|_*
+   \le384e^\xi e^{-s}(\varepsilon+2L\xi)
+   \le de^{-s},\qquad d=1152(\varepsilon+2L\xi),\quad\xi\le1.
+\]
+For the full ambient tensor observer
+$b=|w|^2/2+\mathcal T(w\otimes w)$ and
+$q=|\nabla w|^2+2\mathcal T(\sum_j\partial_jw\otimes\partial_jw)$,
+Parseval gives
+\[
+ \begin{aligned}
+ \|\delta b\|_2&\le(3/2)(2L+d)de^{-2s},&
+ \|\delta q\|_2&\le3(2L+d)de^{-2s},\\
+ \|b(e^{-s}f)\|_2&\le(3/2)L^2e^{-2s},&
+ \|q(w_s)\|_2&\le3(L+d)^2e^{-2s}.
+ \end{aligned}
+\]
+Consequently the \emph{entire} $h=-6\langle b,q\rangle$ error is at most
+\[
+ 27(2L+d)d[(L+d)^2+L^2]e^{-4s}
+       \le405L^3de^{-4s}\qquad(d\le L).
+\]
+The original quartic satisfies
+$a_0\ge(3/8)(A^2+B^2+C^2)^2\ge L^4/24$.
+The displayed radius and budget give $d\le L/19440$, so the error is at
+most $L^4e^{-4s}/48\le(a_0/2)e^{-4s}$. Every positive horizon has strictly
+negative complete cost; zero horizon gives the supremum zero. The open
+neighborhood and $\mathcal A^1\to\|\cdot\|_*$ inclusion give its stated
+variation. No individual control is asserted to be active.
+\end{proof}
+
+Every positive passive thermal episode starting in such a neighborhood
+must spend more than $\xi_*$. Disjoint such episodes under one original
+strain bank $\Xi$ number at most $\Xi/\xi_*$. This counts the specified
+\emph{passive comparison} episodes, not arbitrary NS renewals. Actual
+nonpassive sources can change geometry and remain completely charged.
+The zero datum has zero value and needs no radius.
+
+\paragraph{The actual current-budget burst survives.}
+On the original positive-amplitude region of
+\eqref{eq:current-budget-original-return}, take an original bank
+$\Xi\le\xi_*$. While the actual $u(t)$ remains in the displayed
+neighborhood, $\mathcal P_{\rm cur}=DJ_u[N(r)]>0$ on an original nonempty
+interval. This can use the preceding coarse bank: first choose positive
+$\nu$ large enough that $\pi M/\nu+5Q/\nu^2<\xi_*/2$, then an original
+$H$ small enough for the rest of that bank and the Taylor/radius interval.
+It refutes permanent nonpositive work for the \emph{current-budget}
+consumer, while leaving an original finite signed allowance possible.
+There is no later reset or external fluid force.
+
+A separate original short-horizon bank makes the small-positive-viscosity
+test precise. Full local NS energy and uniqueness give one original
+common $H^{24}$ interval $T_0$, uniformly for $0\le\nu\le1$, with
+$\|u\|_{H^{24}}\le2\|u_0\|_{H^{24}}$ and
+$\|U\|_{H^{24}}\le2\|U_0\|_{H^{24}}$. Define
+\begin{equation}\label{eq:current-small-strain-original-bank}
+ \begin{split}
+ G_{24}^2&=\sum_{k\ne0}|k|^2/(1+|k|^2)^{24},\qquad
+ C_{24}^2=\sum_k(1+|k|^2)^{-24},\\
+ E_1&=2G_{24}(\|u_0\|_{H^{24}}+2\|U_0\|_{H^{24}}),\qquad
+ \Xi_{\rm loc}=E_1H,\quad H\le T_0,\\
+ D_{\rm full}&\le\nu C_D,\qquad
+ C_D=336C_{24}^2\|u_0\|_{H^{24}}^4.
+ \end{split}
+\end{equation}
+The full axis projection contracts $H^{24}$, so this strain bank covers
+\emph{every} same-original prefix. Use it consistently in the value,
+remaining budget and discount; it is not the larger coarse $\Xi_H$.
+The complete gradient cap gives
+$D_{\rm full}\le21\nu\|u\|_\infty^2\|\nabla u\|_2^2$, yielding the stated
+original diffusion constant. No future supremum is used.
+
+For $c_5>0$, fix the original common Taylor/radius interval and take
+$H=\kappa\nu^{1/10}$, with $\kappa>0$ using only these bounds and
+$\xi_*/E_1$. Then $\mathcal P_{\rm cur}\ge c_5t^5/2$ and the original
+discount cap $b_0$ at $\xi_*$ gives
+\begin{equation}\label{eq:current-small-strain-original-burst}
+ \begin{split}
+ \int_0^H\beta_{\rm cur}\mathcal P_{\rm cur}
+     &\ge b_0c_5H^6/12,\qquad
+ \int_0^H\beta_{\rm cur}D_{\rm full}\le\nu C_DH,\\
+ \frac{\int_0^H\beta_{\rm cur}\mathcal P_{\rm cur}}
+      {\int_0^H\beta_{\rm cur}D_{\rm full}}
+     &\ge\frac{b_0c_5\kappa^5}{12C_D}\nu^{-1/2}\longrightarrow\infty.
+ \end{split}
+\end{equation}
+This refutes a \emph{zero-allowance} subunit-diffusion history law for
+this stated current-budget choice. It does not refute finite
+$R_H(u_0,\nu,H)$, the full coarse-bank contract, another evolving
+correction or unforced regularity. The allowance needed for each such
+short burst can tend to zero; no singularity or endless renewal is produced.
+
+\paragraph{Matched scales preserve actual policy compatibility.}
+For integer $n\ge1$, the exact cover
+\begin{equation}\label{eq:current-small-strain-sector-cover}
+ w_n(s,x)=nw(n^2s,nx),\qquad B_n(s,x)=nB(n^2s,nx),\qquad
+ h_n=n^6h,\quad G_n=n^4G,\quad J_n=n^4J
+\end{equation}
+commutes with the full passive and NS operators, which scale by $n^3$.
+The entire strain integral is unchanged. For covered data retain state
+variations and drift policies in the infinite sector $n\mathbb Z^3$.
+Nonlinear convolution, pressure, viscosity and passive transport preserve
+that sector, and actual NS uniqueness preserves its translations.
+This policy class therefore includes \emph{every actual parent segment}
+of the covered datum, with reconstructed complete histories and shared
+phases. It is not a finite-mode closure. The same $\xi_*$ transports
+through this cover. Unrestricted lower-frequency controls, arbitrary
+changing-scale histories, general geometry and whole space are not
+included in this statement.
+
+STG1--STG7 in \path{small_strain_thermal_gap.py} pin the accepted original
+recurrence receipt, check complete ambient passive gradient/diffusion and
+translation identities, full pressure/heat fixtures, scalar constants,
+short-history exponents and complete cover operators with both nonzero
+work signs at $n=2,3,8$. Those phase fixtures test operators, not later
+resets of the actual coupled-family history.
+The Nash/Bernstein/Duhamel comparison, uniform all-control gap, original
+local PDE transfer, short bank, signed-history consequence and all-integer
+sector identification are analytic, not newly Lean-certified. Full
+independent-family and arbitrary-history payment remain open. Passive
+controls are not applied fluid forces; actual NS retains every compensating
+source, and forcing changes the physical banks and full observer defect.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -10634,6 +10835,11 @@ Current-budget whole-fluid renewal
    analytic one-sided comparison halves the quadratic growth cap
  & The refined signed intrinsic history remains unpaid; positive bursts
    do not refute a finite original allowance \\
+Uniform small-strain thermal geometry
+ & Complete ambient operators and fixed constants; analytic all-control
+   gap, actual original burst and exact matched-sector transport
+ & Nonpassive renewal still needs a finite original signed allowance.
+   No complete independent-family closure \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -10914,6 +11120,12 @@ The current source entry points are:
        original NS recurrences. The pure-heat flat branch identifies
        an overestimate in the global budget envelope. The analytic
        sharper history contract remains open.
+ \item \path{small_strain_thermal_gap.py}, with its result archive:
+       STG1--STG7 retain all passive gradient/pressure terms and fixed
+       constants, the analytic uniform all-control negative thermal gap,
+       actual current-budget burst and original short-bank counterexample
+       to zero-allowance payment. Exact covers preserve compatible
+       invariant-sector histories. Full signed payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

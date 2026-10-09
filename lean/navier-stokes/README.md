@@ -156,6 +156,23 @@ analytic local-history, stochastic comparison and continuation arguments.
 No new Lean PDE theorem, complete coupled-family payment, general-history
 closure, moving-scale or whole-space transfer is claimed.
 
+The [small-strain thermal gap](labs/README.md#uniform-small-strain-thermal-geometry)
+now gives a uniform analytic bound over every passive control and every
+cooling horizon. Below a fixed total-strain threshold, the original
+coupled-family thermal geometry remains negative without any smallness
+assumption on fluid amplitude. The complete pressure tensor and gradient
+diffusion are retained. The current-budget value is consequently flat
+on an explicit neighborhood. Actual original NS renewal can still be
+positive there; a separately justified original short-horizon bank also
+refutes a zero-allowance diffusion payment. Finite original signed
+allowances remain possible and required. Exact invariant-sector covering
+transports the passive estimate to matched integer scales while retaining
+every actual parent segment; unrestricted lower-frequency controls and
+changing-scale histories are not included in that transport. All-control
+comparison, actual interval transfer and the signed-history consequence
+are analytic, supported by complete operator and constant checks. Full
+independent-family and general-history payment remain open.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
