@@ -150,5 +150,12 @@
     "Meaningful cap-interior or attachment variation, with independently derived source geometry and every stopping guard.",
     "A larger unbounded geometric coverage branch using that variation.",
     "General compact occurrence supply, strict progress and reconstruction for the intended planar class."
-  ]
+  ],
+  "subsequent_native_terminal": {
+    "record": "residual-joint-repair-measurements.json",
+    "residual_192_native_terminal_proved": true,
+    "aligned_odd_height_branch_proved": true,
+    "meaningful_cap_interior_variation_proved": false,
+    "note": "Earlier native-terminal flags and timings describe the original checkpoint; the follow-up closes that obligation without claiming broader coverage."
+  }
 }

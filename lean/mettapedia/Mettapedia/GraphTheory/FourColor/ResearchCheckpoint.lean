@@ -52,6 +52,7 @@ import Mettapedia.GraphTheory.FourColor.CappedLadderAudit
 import Mettapedia.GraphTheory.FourColor.PrismRungAudit
 import Mettapedia.GraphTheory.FourColor.AnnularLayerAudit
 import Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit
+import Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit
 import Mettapedia.GraphTheory.FourColor.EdgeShoreFaceForkChecks
 import Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives
 import Mettapedia.GraphTheory.FourColor.SphericalProtectedLinkedBand
@@ -134,6 +135,18 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+The residual stopped seam now has a native 192-vertex terminal colouring.
+Six saturated-region switches and one whole-cap palette swap retain a single
+original edge field and properness of every surviving star. Eighteen joint
+port equalities supply the literal shifted sewing. The universal stopping
+law reconstructs the 264-vertex map from every proper terminal input; two
+successive deletions pass through 336, 264 and 192 vertices. The same native
+base closes the independently recognized aligned odd-height corridor branch,
+with 264 + 72r vertices. These cap interiors remain fixed. One existing
+342-value source witness and seven finite commands remain explicit base costs;
+no complete Four Colour endpoint is used. Meaningful cap-interior variation
+and general geometric supply remain separate obligations.
 
 Diamond-interior elimination gives an equivalence of actual colouring
 witnesses for an arbitrary boundary graph and attachment relation. Both tips

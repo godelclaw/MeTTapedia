@@ -1,0 +1,129 @@
+{
+  "classification": "KERNEL_CHECKED_NATIVE_RESIDUAL_TERMINAL_AND_ALIGNED_ODD_HEIGHT_BRANCH; VARYING_CAP_GEOMETRIC_SUPPLY_OPEN",
+  "claim": "One original edge field is repaired on both retained residual caps. Eighteen joint seam equalities give a native colouring of the literal 192-vertex terminal; the universal shifted stopping law reconstructs the source and every aligned odd-height corridor.",
+  "actual_native_base": {
+    "source": "Residual228 retained original caps",
+    "retained_vertices": 192,
+    "ordered_ports": 36,
+    "joint_seam_equalities": 18,
+    "saturated_region_switches": 6,
+    "whole_right_cap_palette_swaps": 1,
+    "same_original_shared_edge_field": true,
+    "all_retained_stars_proper_after_every_stage": true,
+    "native_terminal_theorem": "StoppedResidualJointRepair.terminal_colorable",
+    "universal_reconstruction": "Existing JointStoppingSeam.Residual.reducing_stop, for every proper smaller input; the native base supplies existence independently.",
+    "complete_four_colour_endpoint_used": false
+  },
+  "literal_descent": {
+    "two_successive_maps": [
+      336,
+      264,
+      192
+    ],
+    "removed_vertices_per_step": 72,
+    "retained": "Every surviving cap star, original intact edge and joint colouring observation.",
+    "new_pairing": "Left port i to right port i-1.",
+    "class": [
+      "connected",
+      "bridgeless",
+      "spherical",
+      "cubic"
+    ],
+    "universal_reconstruction_reused": true
+  },
+  "recognized_branch": {
+    "theorem": "StoppedResidualJointRepair.recognized_odd_branch",
+    "maps": "StoppedResidualCorridor.map phase (1+2*r), phase+r=0 in Fin 18.",
+    "vertices": "264+72*r",
+    "unbounded_corridor_height": true,
+    "occurrence_independent_of_colouring": true,
+    "rotation_compatibility_proved": true,
+    "cap_interiors_fixed": true,
+    "meaningful_cap_interior_variation_proved": false,
+    "general_geometric_supply_proved": false
+  },
+  "finite_base_costs": {
+    "existing_source_colour_values": 342,
+    "existing_source_module": "StoppedRowResidualRepair",
+    "new_stored_colour_values": 0,
+    "new_geometry_chart_bytes": 0,
+    "stored_commands": 7,
+    "command_edge_identifiers": 232,
+    "command_selected_vertex_identifiers": 169,
+    "new_lean_source_bytes": 18630,
+    "new_olean_bytes": 935400,
+    "fresh_native_frontend_seconds": 222,
+    "cost_scope": "Dependencies already built. The finite masks are kernel checked once; later applications use the theorem without repeating discovery search. No checking-cost saving is asserted."
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit",
+    "roots": 17,
+    "dependency_declarations": 12654,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "earlier_supplied_repair_histories_absent": true,
+    "previous_terminal_colour_words_absent": true,
+    "existing_original_colour_word_retained": true,
+    "generic_retained_field_transport_fixture_free": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.RetainedCapField",
+      "source_bytes": 1834,
+      "source_sha256": "a70c3fde4de3d918016497ebdbf4881fda0972f22a8df86411b9e2291fc459d9",
+      "olean_bytes": 47576,
+      "olean_sha256": "f6712c0c014aa46a9ee98e9724879d833ccbab610f7696e4e314c0e5374afdc9",
+      "frontend_wall_seconds_reported_by_lake": 3.2,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.StoppedResidualJointRepair",
+      "source_bytes": 12267,
+      "source_sha256": "384ba9fc59ae7bb9d4f2b9a7753af7cb2f19ea498fc69dbcb6397feb00251509",
+      "olean_bytes": 884288,
+      "olean_sha256": "f1f3467a0680a2945247501893113ecfdb81a0f0ec1e10bd5054bc27073bbbc9",
+      "frontend_wall_seconds_reported_by_lake": 222,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit",
+      "source_bytes": 4529,
+      "source_sha256": "e7195bf3fac74af5c8feec09e0edfed8bb3b2f238e323f85954cac51d6e30b70",
+      "olean_bytes": 3536,
+      "olean_sha256": "1cb361afb26bb58aa1c4f6a7dbc166ab0f3c3d2d59ac0bbc3ec264d95a52bc9a",
+      "frontend_wall_seconds_reported_by_lake": 6.2,
+      "validated_by_lane_and_checkpoint_gate": true
+    }
+  ],
+  "program_replay": {
+    "program": "check_residual_joint_repair.py",
+    "program_sha256": "e90c48d034493073ffcea6dd18974708e71aa15604313682e247b1b02df30371",
+    "receipt": "residual-joint-repair-replay.json",
+    "receipt_sha256": "9ece5df367fd9c62f1b26db9546a1589a000ccd0731554b99e4650a11100e946",
+    "scope": "Exact finite command replay recomputes six actual connected components on original cap incidences after each switch and checks the literal terminal. Lean proves saturated-region admissibility; connectedness of each selected component is checked separately by this program.",
+    "discovery_search_repeated": false
+  },
+  "validation": {
+    "native_module_exit": 0,
+    "audit_exit": 0,
+    "main_lane_and_research_checkpoint_exit": 0,
+    "classical_kernel_complete_exit": 0,
+    "independent_program_replay_exit": 0
+  },
+  "new_compression_credit": 0,
+  "counts": {
+    "coverage_configurations": 633,
+    "original_configuration_certificate_dependencies": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  },
+  "remaining": [
+    "Meaningful cap-interior or attachment variation with independently derived geometry and every stopping guard.",
+    "Independent occurrence and subsequent progress on a larger unbounded geometric class using that variation.",
+    "General compact supply, termination and reconstruction for the intended planar class."
+  ]
+}

@@ -1,5 +1,35 @@
 # Classical Four Colour sources and compression baseline
 
+The [residual joint-repair receipt](residual-joint-repair-measurements.json)
+closes the native terminal obligation of the joint stopping law. Six
+saturated-region switches and one whole-right-cap palette swap act on the
+same original edge field, preserving properness at every retained star.
+All eighteen ordered seam equalities then hold together, colouring the
+literal 192-vertex terminal. Every proper terminal colouring reconstructs
+the 264-vertex stopping map through the existing universal law; two
+successive reductions pass through 336, 264 and 192 vertices.
+
+This base closes the independently recognized aligned odd-height residual
+corridors: `StoppedResidualCorridor.map phase (1 + 2r)` has `264 + 72r`
+vertices and is colourable whenever `phase + r = 0` in `Fin 18`. Recognition,
+class preservation and the shared intermediate colouring are proved. The
+caps retain their original chords and complete stars, but their interiors
+are fixed. General cap variation and geometric coverage remain open.
+
+The 17-root audit excludes complete Four Colour endpoints and the earlier
+supplied repair histories. The base reuses one existing 342-value source
+witness and stores seven command masks, with 232 edge identifiers and 169
+vertex identifiers; no new colouring word is stored. Its fresh Lean check
+took 222 seconds. Later applications reuse the theorem without repeating
+discovery search. The independent program replay recomputes the six actual
+components after each switch; Lean proves saturated-region admissibility
+and compatible reconstruction. No catalogue, certificate-dependency or
+checking-time saving is credited.
+
+```sh
+python3 tools/fourcolor/classical/check_residual_joint_repair.py --check
+```
+
 The [annular layer receipt](annular-layer-reconstruction-measurements.json)
 records a structural colouring law for every width at least three and any
 retained graph with an injective cyclic boundary. Remove the added layer
