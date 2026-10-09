@@ -68106,3 +68106,132 @@ forced work, original recurrences, cellular Bellman algebra, the actual
 nonlocal datum and planar reserve/diffusion algebra. The weak calculus,
 stochastic identification, actual local intervals, complete PDE payments
 and continuation are analytic. No Lean declaration or axiom changes.
+
+## Joint original geometry pays the first negative-head birth
+
+[`original_head_birth.py`](original_head_birth.py) and its
+[`result archive`](original_head_birth_results.json) identify the next
+complete pressure event in the original coupled family. Every independent
+finite nonzero `A,B,C` and positive viscosity is retained. The result is
+an analytic local improvement of the sufficient pressure-history bill,
+supported by exact complete NS recurrences. It does not pay the full
+original transient or an arbitrary prescribed horizon.
+
+Keep the actual full solution from `(A cos y+B cos z,0,C cos x)` and
+the full reference from `(A cos y,0,C cos x)`. Their difference `w`
+contains every generated parent. Define
+
+```text
+b=p(w)+|w|^2/2, q=Dp(w)[N(w)],
+ell=Dp(w)[L_Uw]+w.L_Uw,
+w_t=nu Delta w+N(w)+L_Uw,
+b_t=nu Delta b-nu d+q-w.grad b+ell.
+```
+
+Time coefficients below are coefficients, not derivatives. On the two
+original sheets `sin z=sheet=+/-1, cos z=0`, the complete recurrence gives
+
+```text
+delta=A B^2 C cos x cos y/2673, alpha=39B, r0=154C sin x,
+h_sheet=b3|sheet=delta*(sheet*alpha-r0),
+q_sheet=q2|sheet=117*sheet*B*delta,
+ell_sheet=ell2|sheet=-3*r0*delta,
+3*h_sheet=q_sheet+ell_sheet.
+```
+
+All lower nodal head, intrinsic and parent coefficients vanish. The
+complete heat variation `Db[nu Delta w]` vanishes on the sheets through
+order two. Both pressure-projected parent legs remain; their second
+coefficients have ratio `1:55`. The second-order normal head tilt is
+`-A B^2 C sin x cos y/9`, so the geometry is not frozen at the sheets.
+
+### Adverse regions coexist with a favorable joint correction
+
+An actual original-family patch at `A=B=1,C=2,sheet=1` has
+`sin x=3/5,cos x=4/5,cos y=1`. Its coefficients are
+`h_sheet=-24/275` and `q_sheet=104/1485>0`.
+Clipping therefore increases local intrinsic pressure work there.
+No pointwise favorable sign is asserted.
+
+The complete spatial sum has the opposite sign. Put
+`Psi(s)=s sqrt(|s|)`. Pair `y` and `y+pi`, retaining the common phase,
+then both sheets. Their four weighted intrinsic and parent contributions
+are respectively
+
+```text
+-117B |delta|^(5/2) [Psi(alpha-r0)+Psi(alpha+r0)],
+  3r0 |delta|^(5/2) [Psi(alpha-r0)-Psi(alpha+r0)].
+```
+
+`Psi` is continuous, odd and strictly increasing. The first bracket has
+the sign of `B`; the second has the opposite sign to `r0`. Both complete
+integrals are strictly negative when `ABC!=0`. Separately averaging the
+parents or discarding the adverse patch would lose this joint law.
+
+### The complete cost includes the changing stock and diffusion
+
+Let `c=B^2/2`, `a_sheet=max(-h_sheet,0)` and
+`S(f)=(2pi)^(-3) sum_sheet integral dxdy f_sheet`.
+The actual local rescaling `z-z_sheet=t^(3/2)*zeta` gives
+`b/t^3 -> c*zeta^2+h_sheet`. Exact transverse moments and analytic
+dominated convergence yield
+
+```text
+Iplus-I_J = (8/sqrt(c))*S(q_sheet*a_sheet^(3/2))*t^(13/2)
+            +o(t^(13/2)) < 0,
+Pplus-P_J = (8/sqrt(c))*S(ell_sheet*a_sheet^(3/2))*t^(13/2)
+            +o(t^(13/2)) < 0,
+Kminus = (16/(5sqrt(c)))*S(a_sheet^(5/2))*t^(15/2)
+         +o(t^(15/2)),
+Kminus' = (24/sqrt(c))*S(a_sheet^(5/2))*t^(13/2)
+          +o(t^(13/2)) > 0.
+```
+
+The two complete parent corrections have `1/56` and `55/56` of the
+combined leading coefficient. The leading `t^(9/2)` changes in both
+`Hplus-H_J` and `Dplus-D_J` are exactly
+`-16nu sqrt(c)*S(a_sheet^(3/2))`. A heat reduction comes with the
+same measured diffusion reduction; neither is free credit.
+
+The full viscous stock variation is `DKminus[nu Delta w]=o(t^(13/2))`.
+The complete difference of the sufficient pressure bills is
+
+```text
+(Iplus+Hplus-theta Dplus)-(I_J+H_J-theta D_J)
+ = (Iplus-I_J)-DKminus[nu Delta w]
+   -6nu(1-theta)||grad bminus||_2^2.
+```
+
+It is strictly negative on an actual original short interval,
+simultaneously for every `theta` in `[0,1]`. The favorable parent
+corrections remain in the full stock equation. The interval can depend
+on the full original parameters and viscosity. The clipped observer is
+not assigned an analytic time series.
+
+The exact full bill still changes by
+`-Kminus'-6nu||grad bminus||_2^2`. Its integral carries the physical
+`Kminus` endpoint across every seam, with original `Kminus(0)=0`.
+It creates no fresh reserve. A fluid force adds its complete Bernoulli
+and stock variations; it is not reduced to kinetic work alone.
+
+### Scope and the remaining history estimate
+
+At `ABC=0`, the relative field is zero or an exact heat shear with no
+such birth. The nondegenerate law covers all independent finite amplitude
+ratios and signs at every positive viscosity, locally. Later returns may
+have different geometry. One finite original `R_H` must still pay
+`integral(Iplus+Hplus)<=R_H+theta integralDplus`, with `theta<1`, before
+every same-datum smooth prefix through the prescribed horizon.
+The full coupled-family, general-data and whole-space payments remain open.
+
+```bash
+python3 lean/navier-stokes/labs/original_head_birth.py
+```
+
+OHB1--OHB6 check the complete independent-parameter fields before nodal
+restriction, both pressure-projected parent legs, eight independent NS
+derivative recurrences, exact transverse moments and twelve phase tests.
+The accepted positive-head receipt and all mathematical input sources
+are pinned. Actual local PDE transfer, clipped asymptotics and the
+integrated sign proof are analytic, not new Lean PDE certificates.
+No Lean declaration or axiom changes.

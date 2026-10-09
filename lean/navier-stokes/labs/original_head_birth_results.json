@@ -1,0 +1,348 @@
+{
+  "original_family": {
+    "b3_sheet": "A*B^2*C*cos(x)*cos(y)*(39*sheet*B-154*C*sin(x))/2673",
+    "q2_sheet": "13*sheet*A*B^3*C*cos(x)*cos(y)/297",
+    "parent2_sheet": "-14*A*B^2*C^2*sin(x)*cos(x)*cos(y)/81",
+    "parent_leg_ratio": "1:55; both pressure-projected legs retained",
+    "heat_sheet_through_order2": "0",
+    "initial_normal_curvature": "B^2/2 in b=(B^2/2)*r^2+...",
+    "retained_sheet_tilt": "normal derivative of b2 = -A*B^2*C*sin(x)*cos(y)/9",
+    "independent_fixtures": [
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "1"
+        ],
+        "nu": "1/500",
+        "relative_modes": [
+          2,
+          2,
+          10,
+          46
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          16,
+          72
+        ]
+      },
+      {
+        "amplitudes": [
+          "3",
+          "1",
+          "1"
+        ],
+        "nu": "1/5000",
+        "relative_modes": [
+          2,
+          2,
+          10,
+          46
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          16,
+          72
+        ]
+      },
+      {
+        "amplitudes": [
+          "1",
+          "1",
+          "2"
+        ],
+        "nu": "2/7",
+        "relative_modes": [
+          2,
+          2,
+          10,
+          46
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          16,
+          72
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "-1",
+          "3"
+        ],
+        "nu": "3/7",
+        "relative_modes": [
+          2,
+          2,
+          10,
+          46
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          16,
+          72
+        ]
+      },
+      {
+        "amplitudes": [
+          "-1/4",
+          "3/5",
+          "2"
+        ],
+        "nu": "1/5",
+        "relative_modes": [
+          2,
+          2,
+          10,
+          46
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          16,
+          72
+        ]
+      },
+      {
+        "amplitudes": [
+          "0",
+          "2",
+          "3"
+        ],
+        "nu": "1/5",
+        "relative_modes": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "0",
+          "3"
+        ],
+        "nu": "2/7",
+        "relative_modes": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "amplitudes": [
+          "2",
+          "3",
+          "0"
+        ],
+        "nu": "3/7",
+        "relative_modes": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "full_pressure_modes": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "full_relative_modes": [
+      2,
+      2,
+      10,
+      46
+    ],
+    "full_pressure_modes": [
+      0,
+      0,
+      16,
+      72
+    ]
+  },
+  "transverse_moments": {
+    "transverse_first": "4*a**(3/2)/(3*sqrt(c))",
+    "transverse_squared": "16*a**(5/2)/(15*sqrt(c))",
+    "transverse_gradient": "8*a**(3/2)*sqrt(c)/3",
+    "negative_head_stock": "Kminus=(16/(5 sqrt(c)))*sum_integral(a_sheet^(5/2))*t^(15/2)+o(t^(15/2))",
+    "stock_rate": "Kminus_prime=(24/sqrt(c))*sum_integral(a_sheet^(5/2))*t^(13/2)+o(t^(13/2))>0",
+    "complete_heat_change": "Hplus-H=-16nu sqrt(c)*sum_integral(a_sheet^(3/2))*t^(9/2)+o(t^(9/2))",
+    "complete_diffusion_change": "Dplus-D_J has the same t^(9/2) coefficient as the heat change.",
+    "heat_stock_variation": "DKminus[nu Delta w]=o(t^(13/2)); all three original nodal heat coefficients vanish.",
+    "complete_pressure_bill_change": "(Iplus+Hplus-theta Dplus)-(I_J+H_J-theta D_J)=(Iplus-I_J)-DKminus[nu Delta w]-6nu(1-theta)||grad bminus||_2^2. It is strictly negative on an actual short original interval, simultaneously for every theta in[0,1]. Both complete parent corrections are also favorable there.",
+    "normalization": "sum_integral=(2pi)^(-3)*sum over two sheets integral dxdy; c=B^2/2, a_sheet=max(-b3_sheet,0).",
+    "actual_transfer": "For each fixed nondegenerate finite A,B,C and nu>0, actual C4 local NS regularity and r=t^(3/2)*zeta give these asymptotics by dominated convergence. The clipped stock is not assigned an analytic time series."
+  },
+  "complete_joint_phase": {
+    "pairing_fixtures": [
+      {
+        "B": "1",
+        "delta": "2/3",
+        "r": "0",
+        "intrinsic": "-4056*sqrt(26)",
+        "parent": "0"
+      },
+      {
+        "B": "1",
+        "delta": "-2/3",
+        "r": "1",
+        "intrinsic": "-8320*sqrt(15)/3 - 3952*sqrt(57)/3",
+        "parent": "-640*sqrt(15)/9 + 304*sqrt(57)/9"
+      },
+      {
+        "B": "1",
+        "delta": "2/3",
+        "r": "-100",
+        "intrinsic": "-7228*sqrt(834)/3 + 3172*sqrt(366)/3",
+        "parent": "-55600*sqrt(834)/9 - 24400*sqrt(366)/9"
+      },
+      {
+        "B": "1",
+        "delta": "-3/7",
+        "r": "200",
+        "intrinsic": "-251667*sqrt(5019)/343 + 24219*sqrt(69)/7",
+        "parent": "-1290600*sqrt(5019)/343 - 124200*sqrt(69)/7"
+      },
+      {
+        "B": "-1",
+        "delta": "2/3",
+        "r": "0",
+        "intrinsic": "-4056*sqrt(26)",
+        "parent": "0"
+      },
+      {
+        "B": "-1",
+        "delta": "-2/3",
+        "r": "1",
+        "intrinsic": "-8320*sqrt(15)/3 - 3952*sqrt(57)/3",
+        "parent": "-640*sqrt(15)/9 + 304*sqrt(57)/9"
+      },
+      {
+        "B": "-1",
+        "delta": "2/3",
+        "r": "-100",
+        "intrinsic": "-7228*sqrt(834)/3 + 3172*sqrt(366)/3",
+        "parent": "-55600*sqrt(834)/9 - 24400*sqrt(366)/9"
+      },
+      {
+        "B": "-1",
+        "delta": "-3/7",
+        "r": "200",
+        "intrinsic": "-251667*sqrt(5019)/343 + 24219*sqrt(69)/7",
+        "parent": "-1290600*sqrt(5019)/343 - 124200*sqrt(69)/7"
+      },
+      {
+        "B": "2/3",
+        "delta": "2/3",
+        "r": "0",
+        "intrinsic": "-10816*sqrt(39)/9",
+        "parent": "0"
+      },
+      {
+        "B": "2/3",
+        "delta": "-2/3",
+        "r": "1",
+        "intrinsic": "-2808*sqrt(2) - 13000*sqrt(6)/9",
+        "parent": "-108*sqrt(2) + 500*sqrt(6)/9"
+      },
+      {
+        "B": "2/3",
+        "delta": "2/3",
+        "r": "-100",
+        "intrinsic": "-8736*sqrt(21) + 15392*sqrt(111)/9",
+        "parent": "-33600*sqrt(21) - 59200*sqrt(111)/9"
+      },
+      {
+        "B": "2/3",
+        "delta": "-3/7",
+        "r": "200",
+        "intrinsic": "-158652*sqrt(4746)/343 + 366444*sqrt(406)/343",
+        "parent": "-1220400*sqrt(4746)/343 - 2818800*sqrt(406)/343"
+      }
+    ],
+    "actual_adverse_patch": {
+      "A": "1",
+      "B": "1",
+      "C": "2",
+      "sheet": 1,
+      "sin_x": "3/5",
+      "cos_x": "4/5",
+      "cos_y": "1",
+      "b3": "-24/275",
+      "q2": "104/1485",
+      "local_intrinsic_correction": "positive"
+    },
+    "paired_sign": "Let F(x)=x sqrt(abs(x)), alpha=39B, r=154C sin(x), delta=A B^2 C cos(x)cos(y)/2673. Pair y and y+pi and both sheets. Intrinsic: -117B|delta|^(5/2)[F(alpha-r)+F(alpha+r)]<0 where delta!=0. Parent: 3r|delta|^(5/2)[F(alpha-r)-F(alpha+r)]<=0, strict where r delta!=0.",
+    "sign_proof": "F is continuous, odd and strictly increasing. The intrinsic bracket has sign B; the parent bracket has sign -r. Both complete spatial integrals are strict for ABC!=0.",
+    "intrinsic_asymptotic": "Iplus-I=(8/sqrt(c))*sum_integral(q2_sheet*a_sheet^(3/2))*t^(13/2)+o(t^(13/2))<0",
+    "parent_asymptotic": "Pplus-P_J=(8/sqrt(c))*sum_integral(parent2_sheet*a_sheet^(3/2))*t^(13/2)+o(t^(13/2))<0",
+    "parent_leg_corrections": "The two complete parent corrections have fractions 1/56 and 55/56 of the leading combined correction.",
+    "scope": "Actual sufficiently short original unforced intervals for every fixed finite nondegenerate A,B,C and positive nu. No favorable pointwise sign, arbitrary-horizon reserve, family closure or whole-space transfer inferred."
+  },
+  "inherited_receipt_sha256": "c55e868ecf94ca5c6c13fe11f8f1c95327318e847c0addbd9ce1fc0b060d4ccc",
+  "complete_balance": "billplus=billold-Kminus_prime-6nu||grad bminus||_2^2. Intrinsic, both parents and complete heat/diffusion are retained; Kminus(w0)=0.",
+  "compatibility": "Carry full fluid, pressure, shared phases, generated parents and changing Kminus through every seam. A positive initial birth is not a new original allowance.",
+  "forcing_boundary": "An external fluid force adds its complete Bernoulli variation Dp(w)[force]+w.force to the birth equation and DJplus[force] to the stock balance. The unforced joint phase law does not discard these costs.",
+  "trust": "Exact complete Fourier recurrences, independent NS derivatives and transverse/phase algebra; actual PDE intervals, clipped asymptotics and strict integrated signs analytic, not newly Lean-certified.",
+  "full_original_transient_paid": false,
+  "full_independent_family_closed": false,
+  "general_data_closed": false,
+  "whole_space_transfer": false,
+  "remaining": "One original finite R_H must pay integral(Iplus+Hplus)<=R_H+theta integralDplus, theta<1, before every same-datum smooth prefix through the prescribed horizon. Later geometric renewal remains open.",
+  "source_sha256": "b24ea73070e3df337ba25f9e73761d0b77eb29ae5fa4a6e36e281d64068dccb1",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "positive_head_reserve.py": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

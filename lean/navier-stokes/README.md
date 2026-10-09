@@ -125,6 +125,15 @@ exact full-field checks, not new Lean theorems. General 3D vorticity
 retains stretching and stochastic deformation; its original history
 payment through the full independent-family transient remains open.
 
+The [original negative-head birth](labs/README.md#joint-original-geometry-pays-the-first-negative-head-birth)
+retains the next complete three-dimensional pressure event. For every
+finite nonzero independent parent amplitude and positive viscosity,
+the two sheets and their shared phases give favorable intrinsic and
+both-parent corrections, despite adverse individual regions. The
+complete local history bill improves with heat, diffusion and the
+changing stock all retained. Exact full recurrences support the analytic
+local result; later renewal and an arbitrary-horizon reserve remain open.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.
