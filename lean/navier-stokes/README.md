@@ -23,6 +23,22 @@ remains open. The document separates Lean-certified continuation implications
 from analytic physical payments, exact calculations and enclosed individual
 histories; its appendices retain the earlier SG and microlocal derivations.
 
+The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
+keeps the full generated fluid and its stochastic value on the same state:
+`u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
+by the original datum, prices all explicit parent transport, deformation,
+mixed pressure and the heat parent's nonlinear defect. Every generated
+parent remains in q; all its diffusion is retained. The analytic prices
+allow every finite independent coupled-family amplitude and also apply
+in both domains under stated original Fourier/Sobolev premises.
+The reserve starts at exactly `||u0||4^4/4`. Its **joint generated
+self-renewal history remains open**; one original signed payment before
+all same-datum prefixes would supply the full-fluid continuation bound.
+Exact complete source identities and five independent original NS
+recurrences support this analytic reduction. Vanishing initial work
+coefficients do not establish a later sign or pay its Bellman variation.
+No new Lean PDE theorem or complete family regularity result is claimed.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

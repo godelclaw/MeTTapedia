@@ -70546,3 +70546,154 @@ family payment, general-data closure, changing scales and whole space
 remain open. Forcing changes the kinetic and channel banks and adds its
 whole-fluid observer work; no unforced original price is assigned to the
 forced singularity construction.
+
+## One original heat parent and the complete generated fluid
+
+[heat_parent_history.py](heat_parent_history.py) and its
+[exact archive](heat_parent_history_results.json) support an analytic
+reserve which observes all generated motion and its passive stochastic
+value at the same state. This is an alternative decomposition of the
+**same actual unforced flow**, retaining the original initial datum and
+full-fluid continuation endpoint.
+
+### Actual reconstruction retains every generated parent
+
+Let u be any smooth unforced prefix from the fixed datum u0, with nu>0
+and T<=H. Define
+
+    a(t)=exp(nu t Delta)u0, q=u-a, q(0)=0
+    N(v)=-P[(v.gradient)v]
+    q_t=nu Delta q-a.gradient q+N(q)+z_a
+    z_a=-q.gradient a-gradient pC+N(a)
+    pC=T(a tensor q+q tensor a)
+    -gradient pC=2(I-P)[q.gradient a].
+
+The last identity uses divergence a=divergence q=0. The full pressure is
+p(a)+p(q)+pC. Both pressure legs and every generated spatial mode remain.
+The heat parent is an auxiliary linear field, **not a second NS solution**;
+its entire nonlinear defect N(a) is retained.
+
+For M=||u0||4 and kappa=M^4/4, heat contracts L4. Its original strain
+resource is
+
+    Xi_a,H=integral_0^H W1(a)
+          =sum_(k!=0)|u0hat(k)|(1-exp(-nu |k|^2H))/(nu |k|)
+    Xi_a,infinity=sum_(k!=0)|u0hat(k)|/(nu |k|)
+    xi(t)=Xi_a,H-integral_0^t W1(a)>=0.
+
+The same Fourier integral applies on R3 with its specified normalization.
+No unknown future fluid norm enters these banks. The all-time bank can
+be chosen once and carried across all horizons. Cauchy--Schwarz proves
+its finiteness from original H^s, s>1/2; H^s, s>5/2 supplies the first
+Fourier moment for the smooth drift. These data implications are analytic,
+not newly Lean-certified.
+
+For the complete independent family
+u0=(A cos y+B cos z,0,C cos x), every initial mode has squared frequency
+one, so
+
+    Xi_a,H=(|A|+|B|+|C|)(1-exp(-nu H))/nu
+    F0=3(A^4+B^4+C^4)/8+3A^2B^2/2+C^2(A^2+B^2)/2.
+
+Every finite independent A,B,C is permitted; zero datum is handled
+separately. The result does not restrict the amplitude ratios.
+
+### A complete original parent price leaves one joint bill
+
+Use the ambient full-pressure J, passive V_xi and one-sided
+Dminus_xi from the preceding stochastic budget comparison, evaluated
+at the **same full q**. Their bounds are
+
+    F/4<=J+V_xi<=Qxi F, Qxi=5/2+c0 xi, c0=6sqrt3
+    LJ=320/3, Lxi=(128/3)Qxi
+    |DJ_q[-a.gradient q]|<=c0 W1(a)Fq.
+
+The complete passive value estimate needs no Poincare inequality or
+spectral gap. Passive F'=-4(Ds/2+Z) and
+Dfull/nu<=10(Ds/2+Z) bound every cooling history. The same pressure
+commutator transfers by triangle and Plancherel to R3 Fourier integrals.
+
+Fix Cg>=1 bounding P and I-P on L4 on the selected domain before
+choosing data. The complete known source has the price
+
+    ||z_a||4<=W1(a)[(1+2Cg)||q||4+Cg M].
+
+This retains N(a), deformation and the entire mixed pressure. The
+combined stock/value variation costs LJ+Lxi, and Young's inequality gives
+M Fq^(3/4)<=3Fq/4+kappa<=Fq+kappa.
+Consequently all explicit parent work is charged to the one stock
+S=Jq+V_xi(q)+kappa through
+
+    n=4+12Cg
+    k_a(t)=[4c0+n(640/3+(128c0/3)xi(t))]W1(a)
+    x(t)=Xi_a,H-xi(t)
+    integral_0^t k_a=(4c0+640n/3)x+(128n c0/3)(Xi_a,H x-x^2/2)
+        <=K_a=(4c0+640n/3)Xi_a,H+(64n c0/3)Xi_a,H^2.
+
+These are finite original-integrable growth prices. They do not already
+bound standalone absolute source integrals while Fq remains uncontrolled.
+They spend **none** of the generated fluid's diffusion.
+
+With beta_a=exp(-integral k_a)>=exp(-K_a)>0 and Sigma_a=beta_a S,
+the physical upper measure balance is
+
+    Sigma_a'+beta_a Dfull(q)<=beta_a P_a
+    P_a=DJ_q[N(q)]+Dminus_xi(t)(q;N(q))
+    Sigma_a(0)=kappa.
+
+The actual heat drift a/nu in cooling time nu t spends exactly the
+original strain budget. Bellman concatenation uses that actual passive
+segment; it does not select a derivative of an arbitrary maximizing
+policy. All generated parents stay in q.
+
+**Open:** one finite original RH and 0<=theta<1 must pay the **entire**
+joint P_a history before **all** actual same-datum prefixes:
+
+    integral_0^T beta_a P_a
+        <=RH+theta integral_0^T beta_a Dfull(q).
+
+If obtained, it would give
+
+    Fq(T)<=4 exp(K_a)(kappa+max(RH,0))
+    Fu(T)<=8[F0+4 exp(K_a)(kappa+max(RH,0))],
+
+and supply the existing analytic full-fluid fourth-moment-to-order-one
+continuation consumer. This conditional implication is not a payment
+of the missing bill or a new Lean domain/official-statement theorem.
+
+### Identified stochastic history and compatible composition
+
+On each actual smooth prefix,
+
+    q(t,x)=E integral_0^t [N(q)+z_a](t-s,X_s) ds
+    dX_s=-a(t-s,X_s)ds+sqrt(2nu)dW_s, X_0=x.
+
+This retains complete pressure and all actual sources, with an identified
+passive drift. Every compatible seam carries a(T), q(T), xi(T), beta_a(T),
+original kappa and already-spent growth. Continue
+a(T+s)=heat_s a(T). Resetting the parent to heat_s u(T) and q to zero
+would insert new credit and is not this reserve.
+
+External forcing adds DJ_q[P f]+Dminus_xi(q;P f); no original allowance
+has been supplied for that extra work. The auxiliary N(a) is fully retained
+and priced, not freely prescribed forcing. Internal generated self-renewal
+remains in P_a and is not proved impossible.
+
+HPH1--HPH6 pin all 95 incoming sources, check nonzero pressure-commutator
+work with both signs, reconstruct the complete mixed pressure and parent
+defect, and verify the scalar Young and spent-bank identities. Formal
+A,B,C,nu histories and five independent complete pressure-gradient NS
+recurrences reproduce the generated equation through third order, with
+all spatial outputs retained. Pure intrinsic work coefficients through
+degree seven vanish exactly; that establishes neither a later work sign
+nor payment of the Bellman variation. Static admissible operator fixtures
+are not claimed to be later seams of the original histories.
+
+    python3 lean/navier-stokes/labs/heat_parent_history.py
+
+The finite source operators, scalar identities and original coefficients
+are exact. All-prefix PDE, heat/multiplier and Fourier estimates,
+stochastic/Bellman comparison, BV integration and conditional continuation
+are analytic, **not new Lean certificates**. Complete coupled-family and
+arbitrary-history payment, unrestricted changing-scale extension and the
+global theorem remain open.

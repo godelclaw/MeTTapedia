@@ -79,13 +79,14 @@ stochastic and mixed-pressure histories at every finite amplitude.
 Identified reserves pay complete invariant component and cellular families;
 an enclosed unequal-parent history retains positive intrinsic renewal.
 Channel smoothing supplies an original strain budget for a stochastic
-value. Its current-budget comparison retains all diffusion and halves
-the quadratic growth cap. A uniform strain threshold protects initial
-passive thermal geometry without fluid-amplitude smallness. Actual
-original bursts refute zero-allowance payment. Complete intrinsic receiver
-change is now absorbed into full-fluid diffusion and original growth and
-additive banks. Remainder self-work and whole-fluid value variation remain
-one open signed history.
+value. Complete intrinsic receiver change is absorbed into full-fluid
+diffusion and original growth and additive banks. An original heat-parent
+split now observes all generated motion and its stochastic value at the
+same state. Its finite original strain bank prices every explicit parent
+direction and retains all generated-fluid diffusion. The reserve starts
+at one quarter of the original fourth moment; its joint self-renewal
+payment remains open. Actual bursts elsewhere refute zero-allowance
+payment, not a finite original signed allowance.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -258,6 +259,15 @@ retaining all twelve pressure pairings and charging full-fluid diffusion.
 One original growth price and additive bank allow positive returns and
 changing parent geometry. The remainder's self-work and the whole-fluid
 current-budget variation remain together in the unpaid signed history.
+
+Section~\ref{sec:current-heat-parent-history} instead uses the original
+heat field as an auxiliary parent and retains \emph{all} generated
+motion in one state. Both its complete intrinsic receiver and stochastic
+value observe that state. All explicit heat-parent directions have one
+finite original growth price; its nonlinear defect is retained.
+The joint generated self-renewal history, rather than an observer transfer,
+is the remaining open payment. This is another sufficient contract for
+the same full flow, not a completed family theorem.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -10758,6 +10768,219 @@ Forcing changes the energy and channel-bank premises and adds the full
 observer work $DJ_u[\mathbb P f]+D^-_\xi(u;\mathbb P f)$.
 No unforced original allowance is assigned to that forced defect.
 
+\subsection{One original heat parent and the complete generated fluid}
+\label{sec:current-heat-parent-history}
+
+The preceding absorption preserves the whole-fluid value variation.
+It does not identify that variation with a remainder-only observer.
+A different decomposition places both observers on the same full
+generated field from the start, while keeping the original fluid,
+every nonlinear output and the continuation endpoint unchanged.
+
+\paragraph{The actual generated equation retains the parent defect.}
+For any smooth unforced NS prefix from the original $u_0$, put
+\begin{equation}\label{eq:current-heat-parent-defect}
+ \begin{split}
+ a(t)&=e^{\nu t\Delta}u_0,\qquad q=u-a,\qquad q(0)=0,\\
+ q_t&=\nu\Delta q-a\cdot\nabla q+N(q)+z_a,\\
+ z_a&=-(q\cdot\nabla)a-\nabla p_C+N(a),\\
+ p_C&=\mathcal T(a\otimes q+q\otimes a),\qquad
+ -\nabla p_C=2(I-\mathbb P)[(q\cdot\nabla)a].
+ \end{split}
+\end{equation}
+Here $N(v)=-\mathbb P[(v\cdot\nabla)v]$. The heat parent is an auxiliary
+linear field, \emph{not} an autonomous NS solution; its entire $N(a)$
+is retained. The pressure identity follows from
+$\operatorname{div}(a\cdot\nabla q)=
+\operatorname{div}(q\cdot\nabla a)$ for the two solenoidal fields.
+The canonical full pressure is $p(a)+p(q)+p_C$. All born parents,
+changing geometry and shared phases remain in $q$.
+
+\paragraph{The complete parent strain is fixed by the original datum.}
+Let $M=\|u_0\|_4$, $\kappa=M^4/4$ and use the first Fourier moment
+$\mathcal W_1$ from Section~\ref{sec:current-drift-budget-reserve}.
+Heat contracts $L^4$ and
+$\|\nabla a\|_\infty\le\mathcal W_1(a)$. For a prescribed $H>0$,
+\begin{equation}\label{eq:current-heat-parent-bank}
+ \begin{split}
+ \Xi_{a,H}
+ &=\int_0^H\mathcal W_1(a(t))\,dt\\
+ &=\sum_{k\ne0}
+   \frac{|\widehat u_0(k)|}{\nu|k|}
+           (1-e^{-\nu|k|^2H}),\\
+ \Xi_{a,\infty}
+ &=\sum_{k\ne0}\frac{|\widehat u_0(k)|}{\nu|k|},\qquad
+ \xi(t)=\Xi_{a,H}-\int_0^t\mathcal W_1(a)\ge0.
+ \end{split}
+\end{equation}
+On $\mathbb R^3$ use the corresponding Fourier integral with its chosen
+normalization. These are original-data resources, without any unknown
+future critical norm. The all-time bank can instead be chosen once and
+carried through every horizon. Cauchy--Schwarz gives its finiteness for
+original $H^s$ data with $s>1/2$: the weight
+$|k|^{-2}(1+|k|^2)^{-s}$ is summable or integrable in dimension three.
+The smooth policy requires the first Fourier moment, supplied for example
+by $H^s$, $s>5/2$. Ordinary all-order square-integrable smooth derivatives
+imply these premises analytically; that Fourier/Sobolev identification
+is not newly certified in Lean here.
+
+For the complete independent family
+$u_0=(A\cos y+B\cos z,0,C\cos x)$,
+\[
+ \Xi_{a,H}
+   =\frac{(|A|+|B|+|C|)(1-e^{-\nu H})}{\nu},\qquad
+ F_0=\frac38(A^4+B^4+C^4)+\frac32A^2B^2
+                         +\frac12C^2(A^2+B^2).
+\]
+Every finite independent amplitude is allowed. Zero datum gives zero
+flow separately. No near-planar or small-amplitude condition is imposed.
+
+\paragraph{The passive thermal value uses the same generated field.}
+Keep the full-pressure $J$, nonnegative $D_{\rm full}$, thermal source
+$h=\mathcal H/\nu$ and passive $V_\xi$ from
+Section~\ref{sec:current-drift-budget-reserve}, now evaluated at $q$.
+The ambient estimates
+\[
+ F/4\le J\le5F/2,\qquad
+ D_{\rm full}/\nu\le10(D_s/2+Z),\qquad
+ |DJ_w[-B\cdot\nabla w]|\le c_0\mathcal W_1(B)F(w)
+\]
+hold with $c_0=6\sqrt3$, $D_s=\|\nabla|w|^2\|_2^2$ and
+$Z=\int|w|^2|\nabla w|^2$. Passive $F'=-4(D_s/2+Z)$ and the complete
+$J$ identity bound every signed branch by
+$(5/2+c_0\xi)F-J$ above and $-J-c_0\xi F$ below.
+Thus the same quartic polarization gives
+\[
+ 0\le V_\xi\le Q_\xi F-J,\quad
+ Q_\xi=5/2+c_0\xi,\quad
+ L_\xi=(128/3)Q_\xi,\quad L_J=320/3.
+\]
+Neither a Poincar\'e inequality nor a spectral gap is used.
+The pressure-commutator proof transfers to Fourier integrals by triangle
+and Plancherel, so this analytic comparison also applies on $\mathbb R^3$
+under the stated integrability premises.
+
+In cooling time $s=\nu t$, the actual drift is $a(s/\nu)/\nu$.
+It spends exactly the original strain in
+\eqref{eq:current-heat-parent-bank}. Bellman concatenation and the
+one-sided near-current-budget variation from
+\eqref{eq:current-budget-local-variation} give the upper measure inequality
+\[
+ d^+V_{\xi(t)}(q(t))
+       \le-\nu h(q)+D^-_{\xi(t)}(q;N(q)+z_a).
+\]
+Uniform state comparison and budget monotonicity retain locally bounded
+variation without a positive singular resource. No maximizing policy
+derivative or unrestricted identification of controls with fluid forces
+is assumed.
+
+\paragraph{All explicit parent directions have one original growth price.}
+Fix $C_g\ge1$ bounding both $\mathbb P$ and $I-\mathbb P$ on $L^4$
+for the selected domain, before choosing data. The entire mixed pressure
+and parent self-source in \eqref{eq:current-heat-parent-defect} give
+\begin{equation}\label{eq:current-heat-parent-source-price}
+ \|z_a\|_4\le\mathcal W_1(a)
+             [(1+2C_g)\|q\|_4+C_gM].
+\end{equation}
+This does not assign the $L^2$ norm-one constant to an $L^4$ multiplier.
+For $S=J_q+V_{\xi(t)}(q)+\kappa$,
+$MF_q^{3/4}\le3F_q/4+\kappa\le F_q+\kappa\le4S$.
+Combining the full $J$ transport commutator with the stock and value
+variation prices therefore costs at most $k_aS$, where
+\begin{equation}\label{eq:current-heat-parent-growth}
+ \begin{split}
+ n_g&=4+12C_g,\quad x(t)=\Xi_{a,H}-\xi(t),\\
+ k_a(t)&=[4c_0+n_g(640/3+(128c_0/3)\xi(t))]\mathcal W_1(a),\\
+ \int_0^t k_a
+   &=(4c_0+640n_g/3)x
+                   +(128n_gc_0/3)(\Xi_{a,H}x-x^2/2)\\
+   &\le K_a:=(4c_0+640n_g/3)\Xi_{a,H}
+                         +(64n_gc_0/3)\Xi_{a,H}^2.
+ \end{split}
+\end{equation}
+These are original-integrable growth coefficients, not already finite
+absolute source integrals while $F_q$ remains unknown. No generated-fluid
+diffusion is spent in pricing them.
+
+\begin{proposition}[Original heat-parent reserve; analytic]
+\label{prop:current-heat-parent-reserve}
+Set $\beta_a=e^{-\int_0^t k_a}$ and
+$\Sigma_a=\beta_a[J_q+V_{\xi(t)}(q)+\kappa]$. Every same-original
+smooth prefix obeys
+\begin{equation}\label{eq:current-heat-parent-balance}
+ \begin{split}
+ \Sigma_a'+\beta_aD_{\rm full}(q)
+       &\le\beta_a\mathcal P_a,\\
+ \mathcal P_a&=DJ_q[N(q)]+D^-_{\xi(t)}(q;N(q)),\\
+ \beta_a&\ge e^{-K_a}>0,\qquad \Sigma_a(0)=\kappa.
+ \end{split}
+\end{equation}
+The \emph{entire joint generated self-renewal payment remains open}.
+Both observers and the intrinsic source refer to the same full $q$.
+\end{proposition}
+\begin{proof}
+Add the complete actual $J_q$ balance and the passive Bellman comparison.
+Their thermal terms cancel. Sublinearity retains $N(q)$ joint and prices
+every explicit $z_a$ direction by
+$L_J+L_\xi=640/3+(128c_0/3)\xi$.
+The passive transport contribution of $J$ has its complete commutator
+price. The preceding Young estimate bounds the sum by $k_aS$.
+Multiplication by $\beta_a$ removes that growth, retaining all
+$D_{\rm full}(q)$. Since $q(0)=0$ and $V_\xi(0)=0$, the initial reserve
+is exactly the original $\kappa$.
+\end{proof}
+
+\paragraph{The missing payment has the same physical endpoint.}
+One finite $R_H$ and $0\le\theta<1$, determined before the unknown
+future from the full original datum, $\nu,H$ and fixed domain constants,
+must still satisfy
+\begin{equation}\label{eq:current-heat-parent-contract}
+ \int_0^T\beta_a\mathcal P_a
+       \le R_H+\theta\int_0^T\beta_aD_{\rm full}(q)
+ \quad\text{on every same-datum smooth prefix }T\le H.
+\end{equation}
+This estimate is \emph{not proved}. If obtained, nonnegative stock and
+diffusion, followed by $u=a+q$ and heat $L^4$ contraction, give
+\begin{equation}\label{eq:current-heat-parent-continuation}
+ F_q(T)\le4e^{K_a}(\kappa+\max\{R_H,0\}),\qquad
+ F_u(T)\le8[F_0+4e^{K_a}(\kappa+\max\{R_H,0\})].
+\end{equation}
+This supplies the existing analytic fourth-moment-to-order-one
+continuation consumer. No new domain-specific Lean continuation or
+official-statement theorem is asserted by this reduction.
+
+\paragraph{Stochastic reconstruction and compatible seams.}
+On each actual smooth prefix the componentwise backward representation is
+\[
+ q(t,x)=\mathbb E\int_0^t
+       [N(q)+z_a](t-s,X_s)\,ds,\qquad
+ dX_s=-a(t-s,X_s)\,ds+\sqrt{2\nu}\,dW_s,\quad X_0=x.
+\]
+It retains the full pressure and identified passive drift. At every
+compatible seam carry $a(T),q(T),\xi(T),\beta_a(T)$, original $\kappa$
+and the already-spent growth; continue $a(T+s)=e^{\nu s\Delta}a(T)$.
+Replacing the parent by $e^{\nu s\Delta}u(T)$ and resetting $q=0$
+would insert new credit and is not this theorem.
+An external force adds
+$DJ_q[\mathbb P f]+D^-_\xi(q;\mathbb P f)$ to the balance.
+No original payment is supplied for that extra work. Internally generated
+renewal remains in $\mathcal P_a$ and is not declared impossible.
+
+HPH1--HPH6 in \path{heat_parent_history.py} pin all incoming sources,
+check nonzero complete pressure-commutator work with both signs,
+retain the full parent defect, and verify the original bank and
+nonnegative Young formulas. Formal $A,B,C,\nu$ histories and five
+independent full pressure-gradient NS recurrences retain all spatial
+outputs and directly reconstruct the generated equation through order
+three. Pure intrinsic work coefficients through degree seven vanish;
+they imply neither a later favorable sign nor payment of the Bellman
+variation. Static admissible operator fixtures are not claimed to be
+later seams of those original histories.
+All-prefix PDE, heat/multiplier, Fourier integrability, stochastic/Bellman,
+BV and continuation estimates are analytic, not new Lean certificates.
+Complete coupled-family and arbitrary-history payment, unrestricted
+changing-scale extension and the global theorem remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -11091,6 +11314,11 @@ Complete intrinsic receiver change
    prices; analytic full-fluid diffusion and original growth/additive banks
  & Remainder self-work and whole-fluid current-budget variation remain
    one unpaid signed history; complete family continuation is open \\
+Original heat parent and complete generated fluid
+ & Exact complete source/pressure identities, bank formulas and five
+   independent original NS recurrences; analytic same-state reserve
+ & Joint generated self-renewal payment remains open. Initial zero
+   coefficients do not pay the value variation or prove a later sign \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -11384,6 +11612,13 @@ The current source entry points are:
        Analytic all-prefix absorption charges full-fluid diffusion and
        carries original growth and additive banks. Remainder self-work
        and whole-fluid Bellman variation remain an open joint history.
+ \item \path{heat_parent_history.py}, with its result archive:
+       HPH1--HPH6 retain the original heat parent, its entire NS defect,
+       both mixed-pressure legs and every generated mode. Exact bank
+       formulas and five independent original NS recurrences support
+       an analytic same-state stochastic reserve, with every explicit
+       parent direction priced and all diffusion retained. Its joint
+       generated self-renewal history is still unpaid.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
