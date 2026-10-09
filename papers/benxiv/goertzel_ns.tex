@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 8, 2026}
+\date{October 9, 2026}
 
 \begin{document}
 \maketitle
@@ -149,6 +149,10 @@ The complete return evolution initially depletes through both intrinsic
 motion and parent interaction; its next corrections distinguish their
 geometric roles. Viscosity's effect on the signed return itself is given
 by its full spatial curvature, with no automatic contraction assumption.
+A complete source-gradient enclosure establishes later intrinsic source
+reinforcement on the same original unforced history, while the paid
+complete viscous bill survives. Uniform original payment of repeated
+renewal remains the open family estimate.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -5227,13 +5231,158 @@ must be followed jointly through their changing geometry.
 
 \path{bernoulli_source_evolution.py} checks the physical chain rule,
 the curvature identity, all independent formal parameter laws and their
-sum against the separate original-return recurrence. A replay of the
-stored velocity curve suggests intrinsic reinforcement near the paid
-later visit; that source-rate sign is diagnostic, not an enclosed actual
-NS assertion. The earlier later-window payment does not certify it.
-The uniform initial source transfer is analytic, not a new Lean PDE
-theorem. An original bound controlling complete source renewal, and hence
-all intervening signed costs, remains open at independent amplitudes.
+sum against the separate original-return recurrence. The next section
+transfers intrinsic reinforcement near the paid later visit to the actual
+NS history using a complete source-gradient enclosure and the inherited
+original diffusion errors. The earlier later-window payment alone did
+not certify that stronger source assertion. Both physical transfers remain
+analytic, not new Lean PDE theorems. An original bound controlling complete
+source renewal, and hence all intervening signed costs, remains open
+at independent amplitudes.
+
+\subsection{Renewed intrinsic source on the same paid history}
+\label{sec:current-bernoulli-intrinsic-renewal}
+
+Use normalized means on the period-$2\pi$ torus. Initial source
+depletion does not persist on the original coupled flow.
+The stronger assertion concerns $S_N$, the intrinsic contribution to
+$R'$, rather than only the already enclosed integral of $R$.
+The complete relative field, original comparison clock and all generated
+parents are unchanged.
+
+Write $L_vh=B(v,h)+B(h,v)$. Its adjoint on solenoidal fields is
+\[
+ L_v^*a=(v\cdot\nabla)\Pi a-(\nabla v)^T\Pi a.
+\]
+The intrinsic source and its complete variational gradient are
+\begin{equation}\label{eq:current-intrinsic-source-gradient}
+ \begin{split}
+ S_N(w)&=\langle Da(w)[N(w)],N(w)\rangle
+                +\langle a(w),L_wN(w)\rangle,\\
+ G_S(w)&=D^2a(w)[N(w),N(w)]+Da(w)[L_wN(w)]\\
+       &\quad+L_{N(w)}^*a(w)
+                   +L_w^*\bigl(Da(w)[N(w)]+G_N(w)\bigr).
+ \end{split}
+\end{equation}
+Independent sextic interpolation checks $DS_N(w)[e]=\langle G_S(w),e\rangle$;
+independent cubic interpolation checks $D^2a[N,N]$.
+Both pressure variations and both convection legs remain.
+
+\paragraph{Comparison without a future derivative cap.}
+Let $v$ be the known mean-zero solenoidal reference and $e=w-v$ the
+complete unknown error. Put $X=\|e\|_2$, $Y=\|\nabla e\|_2$,
+$Z=\|\Delta e\|_2$, $z=\|\widehat e\|_{\ell^1}$,
+$V=\|\widehat v\|_{\ell^1}$ and
+$G=\||k|\widehat v\|_{\ell^1}$. The quadratic error has the exact
+decomposition
+\[
+ \begin{aligned}
+ Q_{\mathrm{exact}}={}&\langle H_0N_1,N_1\rangle
+       +2\langle H_0N_0,N_2\rangle
+       +2\langle H_1N_0,N_1\rangle+\langle H_2N_0,N_0\rangle\\
+ &+\langle a_0,L_vN_2+L_eN_1\rangle
+       +\langle a_1,L_vN_1+L_eN_0\rangle
+       +\langle a_2,L_vN_0\rangle,
+ \end{aligned}
+\]
+where $N_0=N(v)$, $N_1=L_ve$, $N_2=N(e)$,
+$a_0=a(v)$, $a_1=Da(v)[e]$, $a_2=D^2a(v)[e,e]/2$,
+$H_0=Da(v)$, $H_1=D^2a(v)[e,\cdot]$ and $H_2=Da(e)$.
+Integration by parts moves the derivative off $N(e)$; known reference
+receiver norms then bound this expression by the explicit quadratic
+price $Q_2(X,Y)$ in BRI2 and the arithmetic consumer.
+
+Every higher term has six field factors and two distinct differentiated
+factors. Order-zero pressure and projection multipliers have mode norm
+at most one. The Hessian, advective and transpose legs have kernel
+prices $84$, $84$ and $28$, respectively. Thus the complete higher
+error is bounded by the sum, over $k=3,\ldots,6$ and $i+j=k$,
+$0\le i\le4$, $0\le j\le2$, of
+\[
+ 196\binom4i V^{4-i}
+ \begin{cases}
+       Y^2z^i,&j=2,\\
+       2GXYz^{i-1},&j=1,\\
+       G^2X^2z^{i-2},&j=0.
+ \end{cases}
+\]
+Two unknown factors use Parseval; all others use Wiener norms.
+No arbitrary-pressure $L^\infty$ estimate is inferred from its
+$L^2$ contraction.
+
+Mean-zero Fourier interpolation gives $z^2\le156YZ$.
+Indeed, cube shell $n$ contains $24n^2+2$ modes. Split at
+$m=\lceil Z/Y\rceil$, apply Cauchy--Schwarz and use
+$Z/Y\le m\le2Z/Y$. The low and high sums are at most $26m$
+and $26/m$. When $Y=0$, the mean-zero error vanishes.
+Consequently, on a window of length $\ell$, the \emph{existing}
+original receipt $\mathcal A\ge\int Z^2$ pays
+\[
+ \begin{aligned}
+ \int z&\le\sqrt{156Y}\,\ell^{3/4}\mathcal A^{1/4},&
+ \int z^2&\le156Y\sqrt{\ell\mathcal A},\\
+ \int z^3&\le(156Y)^{3/2}\ell^{1/4}\mathcal A^{3/4},&
+ \int z^4&\le(156Y)^2\mathcal A.
+ \end{aligned}
+\]
+Here $X,Y$ may be uniform caps. No new pointwise future $H^2$ bound
+or independent allowance is introduced.
+
+\begin{proposition}[Intrinsic source renewal with a paid viscous visit]
+\label{prop:current-intrinsic-source-renewal}
+For the original datum $(\cos y+\cos z,0,\cos x)$ and $\nu=1/500$,
+the same actual smooth history satisfies
+\begin{equation}\label{eq:current-intrinsic-source-renewal}
+ \int_{2-1/4096}^{2}S_N(w(t))\,dt>
+ 5\cdot10^{-7}.
+\end{equation}
+The enclosing visit $[2047/1024,2]$ retains the complete paid bill
+and original $10^{-6}$ credit of
+\eqref{eq:current-bernoulli-later-payment}.
+\end{proposition}
+
+The reference keeps every mode through coordinate band $21$.
+The source gradient has support at most $105$; explicit enclosed
+transforms on $256^3$ retain all pressure outputs without aliasing.
+The complete tensor is evaluated by rows, including their combined
+errors. Exact rational fixtures check every source-gradient Fourier
+coefficient against an independent oracle.
+The matched original Bernstein curve and complete triangular comparison
+give the reference time variation. The quadratic and higher prices above,
+polarized on the projected mean-zero support, bound its source gradient
+uniformly. Every time-varying receiver coefficient is increased by its
+full Wiener increment.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Enclosed bound \\
+\midrule
+Reference source throughout the window & $>0.02777316$ \\
+Integrated linear actual error & $<3.419162\cdot10^{-6}$ \\
+Integrated quadratic actual error & $<8.793009\cdot10^{-8}$ \\
+Integrated higher actual error & $<2.771724\cdot10^{-6}$ \\
+Actual integrated source & $>5\cdot10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The original full-NS comparison supplies $X<10^{-5}$,
+$Y<0.000413$ and $\mathcal A<0.000108$; its identity and input
+fingerprints are retained. The field arithmetic and scalar prices
+are archived in \path{bernoulli_intrinsic_enclosure.py} and
+\path{bernoulli_intrinsic_transfer.py}. The general comparison and
+its actual PDE transfer remain analytic, not new Lean PDE theorems.
+
+Together with Proposition~\ref{prop:current-bernoulli-source-initial},
+this refutes permanent intrinsic source damping on the reached family.
+It does not refute finite original payment: the full bill on this
+particular visit remains paid. The source integral scales by
+$\lambda^5$ under $A=B=C=\lambda$, $\nu=\lambda/500$ and time
+window divided by $\lambda$; the earlier return integral scales by
+$\lambda^4$. This is one parameter ray, not independent-family closure.
+The complete intervening and later costs before every same-datum
+prefix remain the open history estimate.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -5408,8 +5557,13 @@ Signed relative Bernoulli stock
 Complete Bernoulli source evolution
  & Exact full chain rule, signed spatial curvature and formal independent
    parameter laws; analytic joint initial source depletion
- & Control through the complete original transient; later source-rate
-   diagnostics are not actual NS enclosures \\
+ & Control through the complete original transient and all independent
+   parameters remains open \\
+Renewed intrinsic pressure source
+ & Exact sextic variations and complete field enclosure; analytic
+   transfer using original diffusion-paid errors
+ & Permanent intrinsic source damping fails; the checked visit remains
+   paid, but the complete independent-family history bound is open \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\

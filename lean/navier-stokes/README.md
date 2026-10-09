@@ -257,6 +257,17 @@ signed observer cannot replace payment of the joint physical bill.
 These universal coefficient checks and analytic local transfers do not
 bound renewal over the full original transient; that remains open.
 
+The [renewed intrinsic source](labs/README.md#renewed-intrinsic-source-on-the-same-paid-unforced-history)
+is enclosed on that same original history near time `2`. The complete
+source gradient, every pressure output and higher comparison errors are
+retained; original diffusion pays their hidden derivative norms.
+The integrated intrinsic source exceeds `5e-7`, while the enclosing
+visit retains its paid complete viscous bill and original credit.
+Thus initial intrinsic depletion can renew without external forcing;
+finite original payment survives this particular test. Complete
+independent-parent, all-prefix payment remains open. The physical
+transfer is analytic with exact/enclosed arithmetic, not a new Lean PDE theorem.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

@@ -66230,11 +66230,11 @@ python3 lean/navier-stokes/labs/bernoulli_source_evolution.py
 It checks three complete physical fixtures, the full source and curvature
 identities, universal formal parameter laws, and their sum against an
 independent original-return recurrence. The finite-window PDE transfer
-remains analytic, not a new Lean theorem. A nominal replay of the stored
-history suggests intrinsic source reinforcement near the already paid
-later visit; that source-rate sign has not been transferred to the actual
-NS solution. The prior window receipt certifies its stated integrated
-return and bill, not this stronger derivative assertion.
+remains analytic, not a new Lean theorem. The next section encloses actual
+intrinsic source reinforcement on the same original history, using its
+complete variational gradient and diffusion-paid comparison errors.
+The prior window receipt alone did not certify this stronger derivative
+assertion; its integrated return and paid bill remain unchanged.
 
 The remaining physical task is an original payment for complete renewed
 pressure through the entire transient at every independent finite amplitude
@@ -66242,3 +66242,179 @@ and positive viscosity. The same reference, phases, original clock and
 spent reserves must compose across every segment. Paid local windows and
 source coefficients do not discharge that all-prefix obligation, changing
 scales, arbitrary geometry or whole-space transfer.
+
+## Renewed intrinsic source on the same paid unforced history
+
+[`bernoulli_intrinsic_transfer.py`](bernoulli_intrinsic_transfer.py) and its
+[result archive](bernoulli_intrinsic_transfer_results.json) transfer the
+complete intrinsic source `S_N` to the same actual original coupled history.
+[`bernoulli_intrinsic_enclosure.py`](bernoulli_intrinsic_enclosure.py) and its
+[field receipt](bernoulli_intrinsic_enclosure_results.json) retain every
+source-gradient output. The physical target remains one finite original
+reserve paying the complete signed cost before every same-datum prefix.
+This measurement concerns a contribution to the derivative of the signed
+pressure return; it is not the ordinary cubic vorticity-stretching integral.
+
+All norms use the normalized mean on the period-`2pi` torus, with
+integer Fourier frequencies.
+
+**BRI1 — Complete physical source and its gradient.** Let
+`L_v h=B(v,h)+B(h,v)` and use the same canonical pressure, full triangular
+comparison and literal `w=u-U`. On solenoidal fields,
+
+```text
+L_v* a=(v.grad)Pi a-(grad v)^T Pi a,
+S_N(w)=<Da(w)[N(w)],N(w)>+<a(w),L_w N(w)>,
+G_S=D²a(w)[N,N]+Da(w)[L_w N]+L_N* a
+       +L_w*(Da(w)[N]+G_N(w)),
+DS_N(w)[e]=<G_S,e>.
+```
+
+Independent sextic interpolation checks the first variation on two full
+rational fields. Independent cubic interpolation checks `D²a[N,N]`.
+Both pressure derivatives and both NS convection legs remain.
+No parent is prescribed anew, and the relative field is not asserted to
+be an autonomous unforced NS solution.
+
+**BRI2 — Complete quadratic errors.** For a known mean-zero solenoidal
+reference `v` and the complete unknown error `e`, put
+
+```text
+X=||e||2, Y=||grad e||2, V=W0(v), GW=W1(v),
+U=||v||infty, G=||grad v||infty,
+C=60 U²+6||p(v)||infty+6||T*(|v|²+2p(v))||infty,
+C1=2[120UG+6W1(p(v))+6W1(T*(|v|²+2p(v)))],
+N0=N(v), N1=L_v e, N2=N(e),
+a0=a(v), a1=Da(v)[e], a2=D²a(v)[e,e]/2,
+H0=Da(v), H1=D²a(v)[e,.], H2=Da(e).
+```
+
+The full quadratic coefficient in `S_N(v+e)` is
+
+```text
+<H0 N1,N1>+2<H0 N0,N2>+2<H1 N0,N1>+<H2 N0,N0>
+ +<a0,L_v N2+L_e N1>+<a1,L_v N1+L_e N0>+<a2,L_v N0>.
+```
+
+Its reference coefficients are
+
+```text
+n=W0(N0), a=W0(a0), a_g=W1(a0),
+h_g=W1(H0 N0), l_g=W1(L_v* a0), k=W0(L_v N0),
+b=U Y+G X.
+```
+
+All its terms are paid by
+
+```text
+Q2(X,Y)=C b²+2h_g X²+336Vn Xb+84n²X²+l_g X²
+ +(a_g X+a Y)b+[U(CY+C1X)+GCX]b
+ +n[(CY+C1X)X+CXY]+84Vk X².
+```
+
+Integrating `N(e)` by parts puts its derivative on the known receiver.
+The remaining terms use the complete cubic receiver kernels and both
+adjoint convection legs. Pressure/projection multipliers contract on
+individual Fourier modes; two unknown inputs use Parseval and known
+inputs use Wiener norms. Arbitrary pressure is not assigned an
+`L-infinity` bound from its `L2` contraction.
+
+**BRI3 — Original diffusion pays every higher error power.** The weak
+source has six field factors and two distinct differentiated factors.
+Its Hessian, advective and transpose kernels have prices `84,84,28`,
+respectively, giving `196`. In error degree `k>=3`, let `j` of the two
+differentiated factors and `i=k-j` of the four undifferentiated factors
+be errors. With `z=W0(e)`, all higher errors are bounded by the sum of
+
+```text
+196 binom(4,i) V^(4-i) Y² z^i                 (j=2),
+196 2 binom(4,i) V^(4-i) GW X Y z^(i-1)       (j=1),
+196 binom(4,i) V^(4-i) GW² X² z^(i-2)         (j=0).
+```
+
+The ranges are `k=3..6`, `i=0..4`, `j=0..2` with `i+j=k`.
+Two unknown factors remain in `l2`; the others use their full `l1` norms.
+Mean-zero Fourier interpolation gives `z²<=156 Y Z`, `Z=||Delta e||2`.
+Cube shell `n` has `24n²+2` modes. Splitting at `m=ceil(Z/Y)` bounds
+its low and high sums by `26m` and `26/m`; `Y<=Z` gives the constant156.
+When `Y=0`, the mean-zero error is zero.
+
+For a window of length `L`, uniform caps `X,Y` and the *inherited*
+original receipt `A>=integral Z²`, the complete powers are paid by
+
+```text
+integral z <= sqrt(156Y) L^(3/4) A^(1/4),
+integral z²<= 156Y sqrt(LA),
+integral z³<= (156Y)^(3/2) L^(1/4) A^(3/4),
+integral z⁴<= (156Y)² A.
+```
+
+No new pointwise future `H2` cap is assumed. The same original NS
+comparison pays the unknown high-frequency errors; its reserve is not reset.
+
+**BRI4 — Retained geometry and time variation.** The known reference
+keeps every mode through coordinate band21. The complete source gradient
+has support105; explicit enclosed `256³` transforms retain its outputs
+and all source zero modes without aliasing. Tensor rows retain all nine
+components and their combined errors. A small rational oracle checks every
+Fourier output of the complete source gradient, not just selected modes.
+The full band12 compression is rejected: its omitted `H1` tail exceeds
+the inherited error allowance.
+
+The same original Bernstein curve and triangular comparison give the
+known time variation. Endpoint `G_S` prices its linear change; BRI2--BRI3
+price the quadratic and higher terms. Polarization against a solenoidal
+mean-zero test in support105, with derivative norm at most `sqrt(3)*105`,
+bounds the projected source gradient uniformly on the entire window.
+Every receiver constant is increased by its full positive Wiener increment.
+In particular, `T*(|v|²+2p(v))` retains the factor3 in its change, and
+`L_v N(v)` retains both derivative legs.
+
+**BRI5 — Actual intrinsic source renewal.** On the original unit-parent
+history at `nu=1/500`, the predeclared window is `J=[8191/4096,2]`,
+inside the previously paid visit `I=[2047/1024,2]`.
+
+| Quantity | Enclosed bound |
+|---|---:|
+| Reference source throughout `J` | >0.02777316 |
+| Integrated linear actual error | <3.419162e-6 |
+| Integrated quadratic actual error | <8.793009e-8 |
+| Integrated higher actual error | <2.771724e-6 |
+| Actual integrated `S_N` | >5e-7 |
+
+The original comparison supplies `X<1e-5`, `Y<0.000413` and
+`A<0.000108`. Every pressure, reference-time and unknown-error contribution
+is priced from that same receipt. Together with BRE4, this refutes
+permanent intrinsic source damping on the actual reached family.
+The older complete viscous bill remains below `-5e-6` on `I`, and its
+positive weighted cost remains below the predeclared original `1e-6`
+credit. Intrinsic reinforcement therefore coexists with payment of this
+particular complete visit.
+
+Exact scaling gives every finite `lambda>0` on the ray
+`A=B=C=lambda`, `nu=lambda/500`, window `J/lambda`. The source integral
+scales by `lambda^5`; the earlier return integral scales by `lambda^4`.
+One ray does not close all independent parent parameters.
+
+**BRI6 — Evidence and remaining physical boundary.** Replay:
+
+```bash
+python3 lean/navier-stokes/labs/bernoulli_intrinsic_enclosure.py --selftest
+python3 lean/navier-stokes/labs/bernoulli_intrinsic_transfer.py \
+  --fields lean/navier-stokes/labs/bernoulli_intrinsic_enclosure_results.json
+```
+
+The optional full field regeneration takes the matching original
+Bernstein slab through `--slab`; its input and complete arithmetic source
+fingerprints are archived. The small exact oracle, two sextic fixtures,
+every complete error power and scalar transfer pass. The general
+comparison and actual PDE interpretation are analytic, supported by the
+inherited original full-NS comparison. No new Lean declaration or axiom
+is introduced.
+
+The complete intervening and subsequent costs remain unpaid. The target
+is one finite original-data bound before every compatible prefix through
+the whole transient, at every independent finite parent amplitude and
+positive viscosity, followed by the already paid tail. A positive burst
+does not refute that reserve; a paid isolated visit does not establish it.
+Changing scales, arbitrary geometry and whole-space transfer remain open.
