@@ -186,6 +186,14 @@ gradients, shared phases and generated parents are retained. Earlier
 depletion and viscosity give a strictly negative complete endpoint balance.
 Exact scaling transports one amplitude/viscosity ray; independent ratios
 and the complete original transient remain open.
+A cellular stochastic family also has a physically identified Bellman
+reserve paying the complete joint pressure/gradient bill over all time,
+at every finite parent amplitude and every smooth vertical datum.
+An actual globally regular member has increasing geometric stock while
+kinetic energy decreases, refuting universal instantaneous heat payment.
+The reserve pays this release without assuming a favorable sign.
+Internal parent feeding, component pressure exchange and changing pressure
+geometry remain explicit obligations beyond this invariant class.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -6497,6 +6505,244 @@ remain open. GOP1--GOP4 in \path{gradient_original_prefix.py} retain
 the complete fields, independent rational coefficient checks and original
 history prices. No new Lean declaration or axiom is introduced.
 
+\subsection{Actual cellular heat release and an original Bellman reserve}
+\label{sec:current-cellular-thermal-reserve}
+
+A known invariant two-dimensional, three-component class provides a
+physical calibration for the complete joint bill. On the $2\pi$ torus
+with normalized means, let
+\[
+ \begin{gathered}
+ L=(\cos y,\cos x,0),\qquad a(t)=Ae^{-\nu t},\\
+ u=(a\cos y,a\cos x,v(t,x,y)),\qquad p=a^2\sin x\sin y,\\
+ v_t+aL\cdot\nabla v=\nu\Delta v.
+ \end{gathered}
+\]
+Every finite real $A$, smooth periodic $v_0$, and $\nu>0$ are allowed.
+The horizontal nonlinear motion cancels against the full canonical
+pressure. The vertical advection remains. The known smooth drift gives
+a global smooth linear parabolic scalar solution, and substitution
+identifies the complete field with actual unforced NS. This construction
+retains all generated scalar modes; it is not a finite-mode closure.
+The parents decay autonomously, rather than mutually amplifying.
+
+For a fixed time $t$, the backward stochastic process
+\[
+ dX_s=-a(t-s)L(X_s)\,ds+\sqrt{2\nu}\,dW_s,\quad X_0=(x,y),
+ \qquad v(t,x,y)=\mathbb E[v_0(X_t)]
+\]
+has exactly this generator. It\^o's formula makes $v(t-s,X_s)$ a
+martingale. The divergence-free drift preserves uniform volume.
+Equivalently, the physical scalar identities are
+\[
+ E=\langle v^2\rangle,\quad G=\langle|\nabla v|^2\rangle,\qquad
+ E'=-2\nu G,\quad E\le E_0,\qquad
+ (\langle v^4\rangle)'=-12\nu\langle v^2|\nabla v|^2\rangle.
+\]
+The stochastic identification and global PDE construction are analytic,
+not new Lean Brownian or physical evolution theorems.
+
+The stochastic derivative flow has norm at most
+$\exp[|A|(1-e^{-\nu t})/\nu]$, since $\|\nabla L\|_{\rm op}\le1$.
+Differentiate the representation and use
+$\operatorname{curl}u=(\partial_yv,-\partial_xv,a(\sin y-\sin x))$.
+For every prescribed finite horizon $H$, this also gives the explicit
+original-data continuation bound
+\[
+ \int_0^H\|\operatorname{curl}u(t)\|_\infty\,dt
+ \le H\|\nabla v_0\|_\infty e^{|A|/\nu}+\frac{2|A|}{\nu}<\infty.
+\]
+The accumulated known-parent deformation is finite. Internal parent
+renewal is not controlled by this formula.
+
+\paragraph{Complete heat geometry.}
+Take the exact zero reference and $w=u$. Put
+\[
+ s_0=\cos^2x+\cos^2y,\quad p_0=\sin x\sin y,\quad
+ b_0=p_0+\tfrac12s_0=1-\tfrac12(\sin x-\sin y)^2,\quad
+ \rho_0=\sin^2x+\sin^2y.
+\]
+Thus $|b_0|\le1$ and $L\cdot\nabla b_0=0$. Retain
+$s=|u|^2$, $b=p(u)+s/2$, $J=\langle s^2\rangle/4+3\|b\|_2^2$
+and the complete $\mathcal D_J$ of
+\eqref{eq:current-gradient-control-gains}.
+The full tensor pressure of
+$\sum_j\partial_ju\otimes\partial_ju$ is zero in this class.
+Every vertical tensor leg has zero $z$ frequency; the two horizontal
+diagonal legs have only the opposite coordinate's frequency. Hence
+\begin{equation}\label{eq:current-cellular-complete-source}
+ \begin{split}
+ \mathcal H_J&=-6\nu\left[
+ \frac38a^4+a^2\langle b_0|\nabla v|^2\rangle
+ +\frac{a^2}{2}\langle v^2\rho_0\rangle
+ +\frac12\langle v^2|\nabla v|^2\rangle\right],\\
+ \mathcal I_J&=\frac{a^3}{2}\langle v^2L\cdot\nabla s_0\rangle.
+ \end{split}
+\end{equation}
+The intrinsic pressure rate $Dp(u)[N(u)]$ is also zero. The gated
+controller therefore has $\alpha=K_\alpha=E_\alpha=0$ throughout this
+family. Neither a pressure leg nor an observer gain is dropped.
+
+\begin{proposition}[Actual viscous stock release; analytic]
+\label{prop:current-cellular-thermal-release}
+Let
+\[
+ \chi=\frac{(1+\sin x)^2(1-\sin y)^2}{16},\qquad
+ v_0=\frac A2\chi\cos(nx),\quad n\in\mathbb N,\ n\ge32,
+ \quad A\ne0.
+\]
+Along the actual globally regular unforced flow just constructed,
+\begin{equation}\label{eq:current-cellular-release-rate}
+ J'(0)=\nu A^4\left[
+ \frac{338194341n^2}{34359738368}
+                  -\frac{34139610335}{4294967296}\right]>0.
+\end{equation}
+For $A=\nu=1$, $n=32$, the complete rates satisfy
+\[
+ \begin{gathered}
+ \mathcal H_J=\frac{279956862369}{17179869184},\qquad
+ \mathcal D_J=\frac{243359801117}{17179869184},\\
+ J'(0)=\frac{9149265313}{4294967296}>2,\qquad
+ (\|u\|_2^2)'(0)=-\frac{173359}{8192}<0.
+ \end{gathered}
+\]
+Thus universal $\mathcal H_J\le0$ and
+$\mathcal H_J\le\theta\mathcal D_J$, $\theta<1$, fail even on
+actual globally regular histories.
+\end{proposition}
+
+\begin{proof}
+All terms in \eqref{eq:current-cellular-complete-source} are complete
+trigonometric polynomials. For $n>4$, the largest slow product has
+frequency eight, while every nonconstant fast harmonic has frequency
+at least $2n$. Spatial means therefore separate exactly.
+CTR1--CTR3 evaluate their rational zero modes independently of the full
+variational heat receiver. Initial shared parity gives
+$\mathcal I_J(0)=0$. The full gradient diffusion and canonical pressure
+give \eqref{eq:current-cellular-release-rate}; its coefficient of $n^2$
+is positive and its value at 32 exceeds 2 after division by $\nu A^4$.
+The actual energy identity gives the stated negative kinetic rate.
+Smoothness gives a positive stock-rate interval, not just a formal
+initial tangent. No initial datum is asserted reachable from the
+original three-cosine family.
+\end{proof}
+
+The packet is concentrated where horizontal speed is small and pressure
+is negative. It lowers a pressure/speed cancellation term in $J$.
+Diffusion removes that cancellation, raising this observer's stock
+while kinetic energy decreases. This is not energy injection or blowup;
+it identifies why favorable heat cannot replace a history estimate.
+
+\paragraph{A physically identified Bellman potential.}
+From $|b_0|\le1$, $\rho_0\ge0$ and $|L\cdot\nabla s_0|\le4$,
+the complete actual sources satisfy
+\[
+ \mathcal H_J^+\le6\nu a^2G,\qquad
+ |\mathcal I_J|\le2|a|^3E.
+\]
+Set $r=|a|$, and define
+\begin{equation}\label{eq:current-cellular-bellman-reserve}
+ V(r,E)=3r^2E+\frac{2r^3E}{3\nu},\qquad
+ c(r,E,G)=6\nu r^2G+2r^3E.
+\end{equation}
+Along the actual $r'=-\nu r$, $E'=-2\nu G$,
+\[
+ V'+c=-6\nu r^2E-\frac43r^3G\le0,
+ \qquad
+ \sup_{G\ge0}\{-\nu rV_r-2\nu GV_E+c\}\le0.
+\]
+This relaxation ranges over dissipations observed along the already
+identified physical class. It applies no force and does not reconstruct
+arbitrary auxiliary controls as fluid evolutions.
+
+\begin{proposition}[Complete original cellular history payment; analytic]
+\label{prop:current-cellular-bellman-payment}
+For every member of the stated complete invariant family, one original
+finite allowance
+\[
+ R_0=V(|A|,E_0)=E_0\left(3A^2+\frac{2|A|^3}{3\nu}\right)
+\]
+pays every prefix of every finite horizon, indeed over all time:
+\begin{equation}\label{eq:current-cellular-history-payment}
+ \begin{split}
+ V(r(T),E(T))+\int_0^T(|\mathcal I_J|+\mathcal H_J^+)\,dt&\le R_0,\\
+ \int_0^T(\mathcal I_J+\mathcal H_J-E_\alpha)\,dt&\le R_0,\\
+ J(T)+\int_0^T\mathcal D_J\,dt&\le J(0)+R_0.
+ \end{split}
+\end{equation}
+For the positive-release datum with $A=\nu=1$,
+$E_0=1225/131072$ and $R_0=13475/393216$.
+\end{proposition}
+
+\begin{proof}
+Integrate the displayed Bellman inequality, using
+$|\mathcal I_J|+\mathcal H_J^+\le c$. The potential is nonnegative
+and finite from original data. The same inequality on $[s,T]$ uses
+incoming $V(r(s),E(s))$ rather than fresh $R_0$.
+Since $J'+\mathcal D_J=\mathcal I_J+\mathcal H_J$, integration gives
+the third inequality. The single spent account
+$R(T)=R_0-\int_0^T(\mathcal I_J+\mathcal H_J-E_\alpha)$ stays
+above $V(r(T),E(T))\ge0$.
+Compatible seams retain the full scalar, pressure and shared phases;
+equality of the coarse pair $(r,E)$ alone does not reconstruct a fluid.
+\end{proof}
+
+This pays \eqref{eq:current-gradient-control-open-payment} with diffusion
+fraction zero and zero reference on this invariant class. The quartic
+comparison is $J\le J(0)+R_0$, and the established analytic enstrophy
+transfer supplies the periodic order-one continuation premise. No
+unknown future solution cap appears in the allowance. The payment
+and transfer are analytic, not newly Lean-certified PDE inequalities.
+
+\paragraph{The exact defect when parents renew.}
+For a general actual three-dimensional history, retain the physical
+projection $a=\langle u,L\rangle$ and $E=\langle u_3^2\rangle$.
+Since $\|L\|_2^2=1$ and $\Delta L=-L$, the exact physical rates are
+\[
+ a'=-\nu a+\mathfrak f,\quad
+ \mathfrak f=\langle u\otimes u,\nabla L\rangle,\qquad
+ E'=-2\nu G+\mathfrak s,\quad
+ \mathfrak s=-2\langle u_3,\partial_zp(u)\rangle.
+\]
+For $a>0$, the same potential has the full defect
+\begin{equation}\label{eq:current-cellular-renewal-defect}
+ V'+c=-6\nu a^2E-\frac43a^3G
+          +(6a+2a^2/\nu)E\mathfrak f
+          +(3a^2+2a^3/(3\nu))\mathfrak s.
+\end{equation}
+The two sources are genuine internal transfers. For the solenoidal data
+\[
+ u_0=2L+(1,0,-1)\cos(x+z)
+                     \ \pm\ (1,1,0)\sin(-x+y-z),
+\]
+complete NS projection gives respectively
+$(\mathfrak f,\mathfrak s)=(-1/4,1)$ and $(1/4,-1)$.
+Hidden phase reverses both transfers at the same visible parent amplitude.
+These fixtures retain the defects; they do not refute every possible
+corrected reserve. The cost bound $\mathcal I_J+\mathcal H_J\le c$
+also relied on the invariant pressure geometry. Its broader replacement
+must be proved separately, not silently assumed.
+
+The coarse running bill itself has an original energy price on every
+actual smooth periodic NS prefix. If $K_0=\|u_0\|_2^2$, the full
+unforced kinetic identity gives $a^2,E\le K_0$ and
+$\int_0^TG\le K_0/(2\nu)$. Consequently
+\[
+ \int_0^Tc(|a|,E,G)\,dt\le3K_0^2+2HK_0^{5/2},\qquad T\le H.
+\]
+This prices the coarse parent/scalar bill even with internal exchange;
+it requires no autonomous-parent hypothesis. It does not price the
+actual geometric source outside the invariant class. The outstanding
+physical obligation is its pressure/geometry comparison defect, rather
+than vanishing internal feeding or a fresh kinetic reserve at each seam.
+
+The full independent coupled-parent payment through the original
+transient, general data, changing scales and whole-space transfer remain
+open. CTR1--CTR6 in \path{cellular_thermal_reserve.py} and its result
+archive retain six complete frequency/amplitude/viscosity fixtures,
+three independent scalar-phase fixtures, the Bellman identity and two
+physical feedback triads. No new Lean declaration or axiom is introduced.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -6705,6 +6951,11 @@ Complete original-prefix reserve
    analytic payment from time zero, including positive intrinsic renewal
  & One unequal-parent amplitude/viscosity ray and finite horizon;
    independent ratios and the full original transient remain open \\
+Cellular stochastic Bellman reserve
+ & Complete exact fields, positive viscous stock release and physically
+   identified scalar Bellman inequality; analytic all-time original payment
+ & Autonomous parents; internal feeding, component pressure exchange and
+   general pressure geometry need payment beyond this invariant class \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -6889,6 +7140,14 @@ The current source entry points are:
        prefix of the enclosed unequal-parent history, including positive
        intrinsic renewal. The physical transfer remains analytic;
        independent parameters and the full original transient remain open.
+ \item \path{cellular_thermal_reserve.py} and its result archive:
+       CTR1--CTR6 retain complete canonical pressure and diffusion,
+       exact actual viscous stock release, arbitrary scalar phases and
+       both parent signs. A physically identified Bellman potential pays
+       the whole invariant class over all time. Actual internal feeding
+       and component pressure exchange remain in its broader defect.
+       PDE construction, stochastic identification and payment are analytic;
+       mutual parent renewal and the original full transient remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

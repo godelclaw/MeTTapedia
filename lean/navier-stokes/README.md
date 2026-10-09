@@ -72,6 +72,20 @@ geometry are unresolved. Detailed derivations, prior
 complete benchmark payments and exact checks are in the
 [lab catalogue](labs/README.md).
 
+The [cellular stochastic Bellman reserve](labs/README.md#actual-cellular-heat-release-and-one-original-bellman-reserve)
+pays the complete joint pressure/gradient cost over all time for every
+finite cellular-parent amplitude and every smooth periodic vertical datum.
+An actual globally regular member nevertheless has a positive geometric
+stock rate while kinetic energy decreases. It refutes universal favorable
+heat and any subunit instantaneous diffusion payment. The original reserve
+pays this release and every later return without resetting at a seam.
+Exact full-field checks identify the scalar stochastic evolution and
+Bellman algebra; the PDE construction and all-time payment are analytic,
+not newly Lean-certified. These parents decay autonomously. Their
+three-dimensional renewal defect retains internal parent feeding,
+component pressure exchange and the changed pressure geometry; the full
+independent coupled-parent payment remains open.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

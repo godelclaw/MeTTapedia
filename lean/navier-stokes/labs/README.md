@@ -67359,3 +67359,231 @@ slab archive. Partial `--indices` calculations are explicitly unaccepted
 until `--receipts` combines exactly one copy of every interval and replays
 the original errors from time zero. The result archive retains all source,
 dependency, velocity-receipt and physical-history hashes.
+
+## Actual cellular heat release and one original Bellman reserve
+
+Viscosity need not decrease the joint pressure/velocity stock. A complete
+actual unforced cellular family supplies both a counterexample to that
+instantaneous shortcut and a finite original reserve paying its entire
+history. The family is an invariant two-dimensional, three-component
+class on the `2pi` torus, with normalized spatial means:
+
+```text
+L=(cos y,cos x,0), a(t)=A exp(-nu t),
+u=(a cos y,a cos x,v(t,x,y)), p=a^2 sin x sin y,
+v_t+a L.grad v=nu Delta v.
+```
+
+Every finite real `A`, every smooth periodic scalar `v0`, and every
+`nu>0` are allowed. The two horizontal nonlinear components cancel
+against the complete canonical pressure. The vertical nonlinear
+advection remains. The linear scalar parabolic equation with this known
+smooth divergence-free drift constructs a global smooth actual NS flow;
+it is not a closed-mode surrogate. All generated scalar modes and phases
+remain. These parents decay autonomously, so this does not establish
+reachability from the original three-cosine seed or payment of mutually
+amplifying parents.
+
+The actual viscous scalar has the backward stochastic representation
+
+```text
+dX_s=-a(t-s)L(X_s)ds+sqrt(2nu)dW_s, X_0=(x,y),
+v(t,x,y)=E[v0(X_t)].
+```
+
+Itô's formula applied to `v(t-s,X_s)` identifies this representation
+with the displayed physical equation. The drift has zero divergence;
+uniform volume is invariant. The equivalent PDE energy identities give
+`E=mean(v^2)`, `G=mean(|grad v|^2)` and
+
+```text
+E'=-2nu G, E<=E0,
+(mean v^4)'=-12nu mean(v^2 |grad v|^2).
+```
+
+The Brownian representation and global PDE construction remain analytic,
+not new Lean stochastic or physical evolution theorems.
+
+The stochastic derivative flow has norm at most
+`exp(|A|*(1-exp(-nu*t))/nu)`, since `||grad L||_op<=1`.
+Differentiating the representation and using
+`curl u=(partial_y v,-partial_x v,a*(sin y-sin x))` gives the direct
+original-data BKM bound
+
+```text
+integral_0^H ||curl u||_infinity
+  <= H*||grad v0||_infinity*exp(|A|/nu)+2|A|/nu < infinity.
+```
+
+It supplies another established continuation criterion on this same
+invariant class. The accumulated known-parent deformation is finite;
+controlling internally renewed parent deformation is still open.
+
+### The complete heat source can exceed diffusion
+
+Use the whole field `w=u` and the exact zero reference. Set
+
+```text
+s0=cos^2 x+cos^2 y, p0=sin x sin y,
+b0=p0+s0/2=1-(sin x-sin y)^2/2, rho0=sin^2 x+sin^2 y,
+s=|u|^2, b=p(u)+s/2, J=mean(s^2)/4+3mean(b^2).
+```
+
+Thus `-1<=b0<=1` and `L.grad b0=0`. The complete tensor pressure of
+`sum_j partial_j u tensor partial_j u` is zero in this class. With the
+same full `D_J` as GRW1/GCC8,
+
+```text
+H_J=-6nu[3a^4/8+a^2 mean(b0 |grad v|^2)
+                 +(a^2/2)mean(v^2 rho0)+(1/2)mean(v^2 |grad v|^2)],
+I_J=(a^3/2)mean(v^2 L.grad s0).
+```
+
+Nothing is removed from the heat or pressure gradients. The intrinsic
+pressure-rate `Dp(u)[N(u)]` is zero, so the gated controller has
+`alpha=K_alpha=E_alpha=0` throughout this family.
+
+Take `A=nu=1` and
+
+```text
+chi=(1+sin x)^2(1-sin y)^2/16,
+v0=(1/2)chi cos(n x), integer n>4.
+```
+
+CTR1--CTR3 evaluate every complete rational field and derivative. Fast
+and slow harmonics separate exactly, rather than through a large-grid
+approximation. The actual initial intrinsic rate is zero, and
+
+```text
+J'(0)=338194341*n^2/34359738368 - 34139610335/4294967296.
+```
+
+It is positive for every integer `n>=32`. At `n=32`,
+
+```text
+H_J=279956862369/17179869184,
+D_J=243359801117/17179869184,
+J'(0)=9149265313/4294967296 > 2,
+(mean |u|^2)'(0)=-173359/8192 < 0.
+```
+
+Continuity gives an actual positive interval on a globally regular
+unforced history. For any nonzero finite `A` and positive `nu`, setting
+`v0=(A/2)chi cos(n x)` multiplies the displayed stock rate by `nu*A^4`.
+Both signs of `A` retain the result.
+
+These fields refute universal `H_J<=0` and `H_J<=theta D_J` for any
+`theta<1`. They do not refute a finite original-data history allowance,
+produce blowup, or prove original-seed reachability. The packet is
+localized where horizontal speed is small and pressure is negative.
+Its presence reduces a pressure/speed cancellation term in `J`.
+Diffusion removes that cancellation and raises this stock while actual
+kinetic energy still falls.
+
+### A physical Bellman reserve pays the release and every later return
+
+For every actual member of the complete scalar family, `|b0|<=1` and
+`|L.grad s0|<=4` imply
+
+```text
+H_J^+<=6nu a^2 G, |I_J|<=2|a|^3 E.
+```
+
+Let `r=|a|`. The original potential and the upper running bill are
+
+```text
+V(r,E)=3r^2 E+2r^3 E/(3nu),
+c(r,E,G)=6nu r^2 G+2r^3 E,
+V'+c=-6nu r^2 E-(4/3)r^3 G<=0.                  (CTR4)
+```
+
+The identity uses the actual `r'=-nu r` and `E'=-2nu G`. Equivalently,
+`sup_(G>=0)[-nu r V_r-2nu G V_E+c]<=0`. Allowing all nonnegative scalar
+dissipation values is a relaxation of observations of these actual
+histories; it is not a force or a claim that arbitrary controls reconstruct
+NS. The comparison has a physical identification before optimization.
+
+The one original allowance is
+
+```text
+R0=V(|A|,E0)=E0*(3A^2+2|A|^3/(3nu)).
+```
+
+For every finite horizon and every actual prefix,
+
+```text
+V(r(T),E(T))+integral_0^T (|I_J|+H_J^+)<=R0,
+integral_0^T (I_J+H_J-E_alpha)<=R0,
+J(T)+integral_0^T D_J<=J(0)+R0.
+```
+
+For the positive-release datum at `A=nu=1`, `R0=13475/393216`.
+The stock can rise, but its full positive bill has a finite original price.
+The same identities hold on every compatible subsegment `[s,T]`, with
+incoming `V(r(s),E(s))`. One spent account
+`R(T)=R0-integral_0^T(I_J+H_J-E_alpha)>=V(r(T),E(T))>=0`
+passes through all seams. The full physical scalar, pressure and phases
+must also match; equality of only the coarse pair `(r,E)` does not
+reconstruct a compatible fluid.
+
+This pays GCC8 with diffusion fraction zero on the complete invariant
+class. With the zero reference, the quartic continuation comparison is
+`J<=J0+R0`. The existing analytic enstrophy transfer supplies the periodic
+order-one continuation premise. This is an analytic actual history payment
+and continuation transfer, not a newly Lean-certified PDE inequality.
+
+### The remaining internal-renewal defect
+
+Outside the invariant class, retain the actual projection
+`a=mean(u.L)` and component energy `E=mean(u3^2)`. For `a>0`,
+
+```text
+a'=-nu a+feed, feed=mean((u tensor u):grad L),
+E'=-2nu G+source, source=-2mean(u3 partial_z p(u)),
+V'+c=-slack+V_a*feed+V_E*source,
+slack=6nu a^2 E+(4/3)a^3 G.                       (CTR5)
+```
+
+The two actual internal sources need payment. They do not vanish merely
+because the fluid is unforced. Complete solenoidal triads with unchanged
+visible parent amplitude give `feed=-1/4, source=1` and opposite hidden
+phase gives `feed=1/4, source=-1`. Exact full NS projections independently
+check these identities. They demonstrate retained physical feedback, not
+a failure of every possible corrected reserve. The preceding bound
+`I_J+H_J<=c` also relies on the invariant pressure geometry; its general
+three-dimensional replacement remains a separate obligation.
+
+The coarse running bill itself already has an original energy price on
+every actual smooth periodic NS prefix. If `K0=mean(|u0|^2)`, the full
+kinetic identity and `||L||_2^2=1` give
+
+```text
+a^2<=K0, E<=K0, integral_0^T G<=K0/(2nu),
+integral_0^T c<=3K0^2+2H K0^(5/2), for every T<=H.
+```
+
+It uses the complete original energy and viscosity, including internal
+exchange, and needs no autonomous-parent hypothesis. This prices `c`,
+not the actual complete geometric source: the comparison
+`I_J+H_J<=c` is still only proved on the invariant class. The outstanding
+physical bill is that pressure/geometry comparison defect. The known
+kinetic reserve must not be confused with payment of this remaining
+supercritical cost.
+
+Thus complete independent coupled-parent histories through the original
+transient, controlled changing scales, arbitrary data and whole-space
+transfer remain open. The new all-time class supplies a working physical
+Bellman law and identifies exactly which parent and pressure terms a
+broader law must retain. It does not narrow the full objective.
+
+CTR6 checks the complete cost identities on independent vertical phases,
+including nonzero mean and both parent signs. The executable retains six
+full frequency/amplitude/viscosity fixtures, three full phase fixtures,
+the universal scalar Bellman identity and two genuine feedback triads:
+
+```bash
+python3 lean/navier-stokes/labs/cellular_thermal_reserve.py
+```
+
+The result archive pins the source and its mathematical dependencies.
+No new Lean declaration or axiom is introduced.
