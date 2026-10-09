@@ -178,6 +178,14 @@ more than pays the combined cost. One original allowance covers every
 prefix of the visit, with the control account carried across its seams.
 Exact amplitude scaling transports the result along one viscosity ratio;
 the intervening history and full independent-parameter transient remain open.
+An unequal-parent original prefix now has a complete payment from time zero.
+For $(3\cos y+\cos z,0,\cos x)$ at viscosity $1/5000$, one original
+allowance of $1/500000$ pays every prefix through $45/64$, including
+a strictly positive late intrinsic return. All pressure and direction
+gradients, shared phases and generated parents are retained. Earlier
+depletion and viscosity give a strictly negative complete endpoint balance.
+Exact scaling transports one amplitude/viscosity ray; independent ratios
+and the complete original transient remain open.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -6348,6 +6356,147 @@ open. GRW1--GRW5 in \path{gradient_renewal_window.py} check the full heat
 identities, recorded complete fields, actual visit prices and exact NS
 scaling. The interval transfer remains analytic, not newly Lean-certified.
 
+\subsection{One original reserve pays a complete unequal-parent prefix}
+\label{sec:current-gradient-original-prefix}
+
+The next test covers every time from the original datum, rather than a
+separate late visit. Keep $(3\cos y+\cos z,0,\cos x)$, $\nu=1/5000$,
+the complete triangular reference $U$, and $w=u-U$. Set $H=45/64$.
+The original causal control has $\eta=729$ and the original schedule
+\[
+ \zeta(t)=81\frac{1069}{33872256}\frac1{10368}
+                         \left(\frac{t}{1+3t}\right)^{10}.
+\]
+Every generated parent and shared pressure phase remains in $w$.
+The complete heat source is still
+\eqref{eq:current-gradient-renewal-heat}; positive intrinsic returns
+are allowed.
+
+\paragraph{Continuous fields, including the unresolved time terms.}
+On an original slab of length $h=1/64$, put
+$x=2(t-t_{\rm mid})/h$. The enclosed relative reference is a degree-five
+polynomial $V(x)=\sum_{r=0}^5v_rx^r$. Its complete intrinsic cost has
+degree 25 and its complete heat cost degree 20. Their first three
+coefficients are enclosed directly. Every higher coefficient is priced
+with positive convolutions of the complete coefficient norms.
+
+In detail, write $W_r=\|v_r\|_{W^0}$, $E_r=\|v_r\|_2$,
+$G_r=\|\nabla v_r\|_2$, and $W_{1,r}=\|v_r\|_{W^1}$. If
+$\mathfrak a,\mathfrak n,\mathfrak b,\mathfrak d$ bound coefficients
+of the variational receiver $\delta J/\delta V$, $N(V)$, $b(V)$ and
+$d(V)$ respectively, the complete convolution bounds are
+\[
+ \mathfrak a_r\le28(W*W*E)_r,\quad
+ \mathfrak n_r\le(W*G)_r,\quad
+ \mathfrak b_r\le\tfrac32(W*E)_r,\quad
+ \mathfrak d_r\le3(W_1*G)_r.
+\]
+Direct enclosed norms sharpen the first three coefficients. Hence
+$m_k=(\mathfrak a*\mathfrak n)_k+
+6\nu(\mathfrak b*\mathfrak d)_k$ bounds the absolute complete cost
+coefficient. With $[\underline c_r,\overline c_r]$, $r=0,1,2$,
+its three retained signed intervals,
+\begin{equation}\label{eq:current-gradient-original-polynomial}
+ \begin{split}
+ M_i&\ge\sup_{\substack{x\in[-1,1]\\c_r\in[\underline c_r,\overline c_r]}}
+                         (c_0+c_1x+c_2x^2)+\sum_{k\ge3}m_k,\\
+ P_i&=h\left[\overline c_0+\frac{\overline c_2}{3}
+                      +\sum_{\substack{k\ge4\\k\ {\rm even}}}
+                                      \frac{m_k}{k+1}\right]
+ \end{split}
+\end{equation}
+give a certified uniform rate upper bound and a complete slab integral
+upper bound. The rate supremum is enclosed by the recorded rational
+Bernstein subdivision.
+The odd terms integrate to zero over the whole slab. This retains signed
+time cancellation without asserting a permanent favorable pressure sign.
+
+All inputs have cube bandwidth 21. Quadratic outputs 42 and cubic outputs 63
+are retained on the 128 grid: quintic means have frequency at most 105,
+and cubic squared norms at most 126. Ordered transport cross terms are
+retained independently of the pressure tensor's symmetry.
+The full triangular scalar ODE contracts and its weighted Dyson tail
+is paid. Its uniform complete comparison errors are at most
+$2\cdot10^{-9}$ in $L^2$, $5\cdot10^{-8}$ in $H^1$, and $10^{-6}$ in $H^2$.
+
+\paragraph{Compose the original errors and costs.}
+The inherited unforced NS comparison starts with the literal original
+datum and carries its L2/H1 errors across all 45 slabs. Its original
+integrated H2 error also pays every subsequent shorter subinterval.
+The complete triangular error is added by the triangle inequality.
+The physical error prices of Sections
+\ref{sec:current-bernoulli-window} and
+\ref{sec:current-gradient-renewal-window} retain the nonlinear pressure
+powers, signed heat variation and every direction/pressure gradient.
+An H1 error alone is not substituted for a pointwise derivative bound.
+
+Let $\epsilon_i$ be the positive full error price on slab $i$ and let
+$S_{i-1}$ be the sum of all preceding $P_j$. Before every prefix ending
+inside slab $i$, the actual complete cost without its nonnegative gain
+is at most
+\begin{equation}\label{eq:current-gradient-original-prefix-price}
+ S_{i-1}+h\max\{M_i,0\}+\sum_{j\le i}\epsilon_j.
+\end{equation}
+Thus an individual positive rate bound need not consume fresh credit:
+the original preceding intervals may already have earned enough
+depletion. No incoming field error, original clock or control discount
+is reset at a seam.
+
+\begin{proposition}[Complete original-prefix payment; analytic transfer]
+\label{prop:current-gradient-original-prefix}
+Every same-datum smooth prefix $T\le45/64$ satisfies
+\begin{equation}\label{eq:current-gradient-original-payment}
+ \int_0^T(\mathcal I_J+\mathcal H_J-E_\alpha)\,dt
+                          \le\frac1{500000}.
+\end{equation}
+The complete endpoint balance is below $-1/25000$. The intrinsic
+return on the last original slab $[11/16,45/64]$ exceeds $1/1000000$.
+These assertions concern joint pressure/velocity renewal, not a new
+ordinary cubic vorticity-stretching theorem.
+
+For every $\lambda>0$, exact NS scaling transports the same payment to
+amplitudes $(3\lambda,\lambda,\lambda)$, viscosity $\lambda/5000$,
+horizon $45/(64\lambda)$ and original allowance
+$\lambda^4/500000$. Independent signs transport by coordinate
+translations. Independent magnitude and viscosity ratios remain open.
+\end{proposition}
+
+\begin{proof}
+Every complete original velocity slab, seam, physical clock and incoming
+error matches the inherited NS receipt. The complete continuous field
+calculation and positive original-error prices give
+\eqref{eq:current-gradient-original-prefix-price} on all 45 slabs.
+Their maximum is below $3.5\cdot10^{-10}$, within the stated original
+allowance. The full actual error price is below $2.341\cdot10^{-8}$;
+the sum of all complete integral upper bounds and errors is below
+$-1/25000$.
+Universal $E_\alpha\ge0$ strengthens both upper bounds. The last
+intrinsic coefficient enclosure, its even higher-coefficient prices
+and full intrinsic error give a strictly positive integral there.
+These are explicit enclosed calculations with analytic PDE transfer,
+not newly Lean-certified inequalities.
+
+The actual reserve is
+$R(T)=1/500000-\int_0^T(\mathcal I_J+\mathcal H_J-E_\alpha)\ge0$.
+It carries the same compatible-seam identity and $K_\alpha$ bank as
+Section~\ref{sec:current-gradient-compatible-control}. Returning signed
+depletion credit supplies no kinetic energy to the fluid. Finally
+$u_\lambda(t)=\lambda u(\lambda t)$ and
+$\nu_\lambda=\lambda\nu$ transport the entire physical equation,
+reference, parent phases, observer and spent account. Costs integrated
+in the transported time scale as $\lambda^4$.
+\end{proof}
+
+Combining this finite-prefix payment with the already paid complete
+reference interaction supplies the quartic comparison in
+Proposition~\ref{prop:current-gradient-control-continuation}. The established
+analytic enstrophy transfer then connects to the Lean order-one receiver
+at this horizon. The required full original transient, every independent
+family ratio, general data, changing scales and whole-space transfer
+remain open. GOP1--GOP4 in \path{gradient_original_prefix.py} retain
+the complete fields, independent rational coefficient checks and original
+history prices. No new Lean declaration or axiom is introduced.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -6549,8 +6698,13 @@ Selected pressure-control thermal release
 Joint pressure/gradient control
  & Complete exact evolving observer and seam identities; active original
    family birth; analytic all-amplitude original parent coefficient
- & Earned gain improves the cumulative bill; the residual all-prefix
+ & Earned gain improves the cumulative bill; complete independent-family
    intrinsic and heat payment is still required \\
+Complete original-prefix reserve
+ & Complete continuous field enclosure and carried actual errors;
+   analytic payment from time zero, including positive intrinsic renewal
+ & One unequal-parent amplitude/viscosity ray and finite horizon;
+   independent ratios and the full original transient remain open \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -6728,6 +6882,13 @@ The current source entry points are:
        prefix of a later actual visit with positive intrinsic renewal.
        Exact NS scaling transports one viscosity ray; the intervening
        history and complete independent-parameter family remain open.
+ \item \path{gradient_original_prefix.py} and its result archive:
+       GOP1--GOP4 retain the complete triangular reference and its tail,
+       full continuous field/time polynomials, original NS comparison
+       errors and every gradient cost. One original allowance pays every
+       prefix of the enclosed unequal-parent history, including positive
+       intrinsic renewal. The physical transfer remains analytic;
+       independent parameters and the full original transient remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

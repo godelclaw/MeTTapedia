@@ -67218,3 +67218,144 @@ Supplying `--slab` recomputes the field enclosure from the literal matched
 Bernstein input. Native reference postprocessing guided the test;
 the accepted payment uses enclosed fields and the inherited actual NS
 comparison.
+
+## One original reserve pays a complete unequal-parent prefix
+
+This test pays GCC8 from the literal original datum, throughout every
+prefix `0<=T<=45/64`, for
+
+```text
+u0=(3cos y+cos z,0,cos x), nu=1/5000,
+U=the complete triangular solution from (3cos y,0,cos x), w=u-U.
+```
+
+The two cosine terms in the first component retain their shared velocity
+and pressure phases. Every changed or generated actual parent remains in
+`w`. Keep the original joint pressure/gradient control, `eta=729` and
+
+```text
+zeta(t)=81*(1069/33872256)*(1/10368)*(t/(1+3t))^10.
+```
+
+Its universal earned gain `E_alpha>=0` strengthens an upper payment for
+`I_J+H_J`. No favorable later control sign is assumed, and the observer
+choice applies no force to the fluid. The complete stochastic heat source
+is GRW1; the pressure and direction gradients are all included.
+
+GOP1 encloses the full triangular reference. Its finite scalar ODE has
+43 modes and contracts in L2. A fourth-order Taylor step `1/4096` carries
+the original scalar through all 2,880 steps, with outward rounding,
+complete local remainder and a weighted Dyson tail. The uniform complete
+reference errors are below `2e-9` in L2, `5e-8` in H1 and `1e-6` in H2.
+The tail is paid rather than asserted absent.
+
+GOP2 retains continuous time on all 45 original slabs of length `h=1/64`.
+With `x=2(t-t_mid)/h`, the enclosed relative reference is a degree-five
+polynomial. Its intrinsic cost has degree 25; its heat cost has degree 20.
+The first three signed coefficients are computed with complete enclosed
+fields. All higher coefficients are priced by positive convolutions.
+For coefficient norms `W_r=W0(v_r)`, `E_r=L2(v_r)`, `G_r=H1(v_r)` and
+`W1_r=W1(v_r)`,
+
+```text
+a_r <= 28(W*W*E)_r,  N_r <= (W*G)_r,
+b_r <= (3/2)(W*E)_r, d_r <= 3(W1*G)_r,
+m_k = (a*N)_k + 6nu(b*d)_k.
+```
+
+Here `a` is the complete variational receiver `delta J/delta w`, and `d`
+is the full nonlocal heat source in GRW1. Direct enclosed coefficient
+norms sharpen the first three bounds. If `[c_r.lower,c_r.upper]` are
+the retained complete cost intervals, then
+
+```text
+M_i >= sup_(x in [-1,1], c_r in their intervals)(c0+c1*x+c2*x^2)
+       + sum_(k>=3) m_k,
+P_i = h[c0.upper+c2.upper/3+sum_(even k>=4) m_k/(k+1)].  (GOP2)
+```
+
+The supremum is enclosed by rational Bernstein subdivision. `M_i` bounds
+the entire rate; `P_i` bounds the entire slab integral. Every odd time
+coefficient integrates to zero over the whole slab. This retains signed
+time cancellation without imposing a permanent physical pressure sign.
+
+Inputs have cube bandwidth 21, quadratic outputs 42 and cubic outputs 63.
+The 128 grid retains quintic means of frequency at most 105 and cubic
+squared norms of frequency at most 126 without aliasing. The transport
+tensor retains both ordered cross terms; pressure symmetry is not used
+to delete one ordering of the nonlinear motion.
+
+GOP3 verifies every literal original field, physical clock, datum and
+seam against the inherited NS comparison. The original L2/H1 errors are
+carried from time zero, including the adjustment from the reference's
+dyadic viscosity to `1/5000`. The original integrated H2 error safely
+pays every shorter subinterval, and the full triangular errors are added
+by the triangle inequality. The inherited Agmon/Hölder prices retain
+all nonlinear pressure powers. GRW2 prices all three gradient changes,
+including both differentiated pressure legs. H1 error alone is not used
+to infer a pointwise actual pressure-gradient sign.
+
+Let `epsilon_i` be the complete positive actual-error price and `S_(i-1)`
+the sum of the preceding `P_j`. Every prefix ending inside slab `i` obeys
+
+```text
+integral_0^T (I_J+H_J)
+  <= S_(i-1)+h*max(M_i,0)+sum_(j<=i) epsilon_j.        (GOP4)
+```
+
+The allowance is fixed before any prefix. No incoming field error,
+observer clock, original control discount or spent credit is reset.
+All 45 complete reference slab integrals have negative upper bounds,
+even where the uniform instantaneous rate upper bound becomes positive.
+Their earlier depletion therefore pays the later positive burst.
+
+The accepted enclosed calculation gives
+
+```text
+maximum original-prefix price < 3.5e-10,
+total actual comparison error < 2.341e-8,
+complete endpoint upper bound < -1/25000,
+intrinsic integral on [11/16,45/64] > 1/1000000.
+```
+
+In particular one original allowance supplies the nonnegative reserve
+
+```text
+integral_0^T (I_J+H_J-E_alpha) <= 1/500000,
+R(T)=1/500000-integral_0^T (I_J+H_J-E_alpha) >= 0
+                                      for every T<=45/64.
+```
+
+It composes through the same compatible-seam identity and `K_alpha` bank
+as GCC5. Returning signed depletion credit supplies no kinetic energy.
+The complete reference-parent price and the existing analytic quartic
+and enstrophy transfers connect this payment to the order-one continuation
+consumer at this horizon. It is a bound on joint pressure/velocity
+renewal, not a new ordinary cubic vorticity-stretching theorem.
+
+Exact NS scaling transports the complete result to every `lambda>0`:
+
+```text
+amplitudes=(3lambda,lambda,lambda), nu=lambda/5000,
+horizon=45/(64lambda), allowance=lambda^4/500000.
+```
+
+The original observer and its clock scale with the same datum. Independent
+signs transport by coordinate translations. This is one amplitude/viscosity
+ray. Independent magnitude and viscosity ratios, survival through the
+complete original transient, general data, changing scales and whole-space
+transfer remain open. The actual PDE/error transfer is analytic with
+enclosed arithmetic; no new Lean declaration or axiom is introduced.
+
+Replay the stored original prices and the independent complete rational
+field/time checks with
+
+```bash
+python3 lean/navier-stokes/labs/gradient_original_prefix.py
+```
+
+`--directory` recomputes the complete field enclosures from the original
+slab archive. Partial `--indices` calculations are explicitly unaccepted
+until `--receipts` combines exactly one copy of every interval and replays
+the original errors from time zero. The result archive retains all source,
+dependency, velocity-receipt and physical-history hashes.

@@ -328,6 +328,19 @@ amplitude/viscosity ray. The intervening history, independent parameter
 ratios and complete original transient remain open. The physical transfer
 is analytic with enclosed arithmetic, not a new Lean PDE theorem.
 
+The [complete original-prefix reserve](labs/README.md#one-original-reserve-pays-a-complete-unequal-parent-prefix)
+pays every prefix from time zero through `45/64` for
+`u0=(3cos y+cos z,0,cos x)` at viscosity `1/5000`. One original allowance
+of `1/500000` retains the complete intrinsic, heat and gradient costs,
+all generated parents and the incoming comparison errors. The last slab
+has a strictly positive intrinsic return, yet the complete final balance
+is below `-1/25000`. Earlier depletion can pay later positive bursts
+without restarting the account. Exact amplitude scaling transports this
+finite-prefix payment along the stated viscosity ray. Every independent
+parameter ratio, the complete original transient and general R3/T3 payment
+remain open. The actual PDE transfer is analytic with enclosed arithmetic;
+no new Lean declaration or axiom is introduced.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
