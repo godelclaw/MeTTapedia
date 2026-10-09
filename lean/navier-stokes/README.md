@@ -293,6 +293,18 @@ and the remaining intrinsic/heat pressure history remain open. These physical
 payments and continuation transfers are analytic with exact checks, not new
 Lean PDE theorems or the universal official-statement bound.
 
+The [pressure-control release and shared reserve](labs/README.md#heat-releases-a-pressure-control-discount-one-shared-reserve-pays-the-burst)
+tests the complete signed parent/heat bill beyond that whole-receiver margin.
+An actual globally regular family has vanishing fine energy but a finite
+selected-stock increase on its fast viscous clock. Heat removes the packet
+that supplied the prediction discount; the full kinetic energy decreases.
+Retaining that discount in one nonnegative account pays its net release,
+and an explicit thermal reserve covers the full gradient cost on each
+prescribed short window. The analytic actual-flow transfer retains every
+parent and generated mode. The window shrinks with the frequency; complete
+independent-amplitude, all-prefix family payment remains open. Exact checks
+support these arguments; no new Lean PDE theorem is asserted.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

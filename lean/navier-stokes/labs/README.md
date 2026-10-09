@@ -66776,3 +66776,153 @@ python3 lean/navier-stokes/labs/material_pressure_parent.py
 The archive pins its mathematical inputs. The commutator norm bounds,
 full Fourier comparisons, actual PDE payment and continuation transfer
 are analytic, supported by exact checks, not new Lean PDE theorems.
+
+## Heat releases a pressure-control discount; one shared reserve pays the burst
+
+Viscosity can remove the fine packet that supplied the selected stock's
+prediction. The exact complete heat direction, with every pressure leg, is
+
+```text
+Dq[Delta w]-Delta q
+ =-2 sum_j {P(partial_j w,partial_j N)
+             +P(w,B(partial_j w,partial_j w))},
+N=B(w,w), B(v,h)=-Pi((v.grad)h).                           (MHC1)
+```
+
+Together with MPC1 this retains the complete material-pressure direction
+in PRC7. The signed scalar selection does not make this heat correction
+automatically favorable.
+
+For `nu=eta=1`, integer `m>=4`, `n=m^3`, keep the complete triangular
+reference `U0=(cos y,0,cos x)` and the literal deviation
+
+```text
+v_n=(0,1,0)cos(nx)+(1,0,0)cos(2ny)
+                       +(2,(1-n)/n,0)sin((1-n)x-2ny),
+theta0=cos(2x)+cos(3x),
+w0=(0,0,theta0)+v_n/m,          u0=U0+w0.                  (MHC2)
+```
+
+Every polarization is transverse. The complete smooth mean-zero datum has
+an actual evolving horizontal NS subsystem and a vertical scalar advected
+and diffused by that same horizontal fluid. All generated modes and pressure
+remain. Its horizontal critical norm relative to the known shear is exactly
+`5/(2m^4)` and meets the original comparison margin since `exp(2)<9`; the
+passive scalar stays smooth on every finite interval. The whole receiver
+has `W_-1(w0)=5/6+5/(2m^4)`, so MPC7 does not apply to it. Thus these are
+globally regular histories beyond that whole-receiver benchmark.
+
+The fine energy is `(7-2/n+1/n^2)/(2m^2)`, tending to zero; the full initial
+energy tends to `2`. Canonical pressure and its intrinsic rate depend on
+the complete horizontal deviation. Every output gives
+
+```text
+q(v_n)_(1,0,0)=-2n(n-1)(4n-1)/(5(4n^2+1)),
+L0=<b,q>=q(v_n)_(1,0,0)/(2m^3) -> -1/5,
+Q0=||q(w0)||2^2 -> Qinf=58617370067/19665685000<3.           (MHC3)
+```
+
+The unscaled `q(v_n)` carries the actual factor `m^-3`. Its full heat norm
+derivative divided by `n^2` tends to `-5214025749227/83579161250`.
+The complete selected heat rate and full actual NS rate divided by `n^2`
+both tend to the strictly positive
+
+```text
+gamma=266534152334694358400/2042745570207651458163.          (MHC4)
+```
+
+The complete parent and intrinsic rates are lower order in this scaling.
+The complete kinetic energy strictly decreases.
+Independent exact fixtures `m=32,64` already have positive selected heat
+and full rates greater than `n^2/20`.
+
+The effect transfers to an actual interval: for all sufficiently large `m`,
+
+```text
+J_eta(1/(4n^2))-J_eta(0)>1/40.                             (MHC5)
+```
+
+On fast time `tau=n^2 t`, rescale horizontal coordinates by `n` and divide
+the horizontal deviation by `1/m`. Its complete equation has reference
+transport coefficient `1/n`, deformation coefficient `1/n^2`, and nonlinear
+coefficient `1/(mn)`. Uniform heat/Duhamel bounds from the original packet
+give an `O_H(1/n)` difference from the full heat packet in each fixed
+required scaled Wiener derivative norm on any prescribed finite thermal
+interval. The vertical deviation's value changes by `O_H(1/n^2)`.
+These are estimates for the full PDE, including generated outputs and its
+complete reference; no future receiver cap or finite-mode closure is used.
+The pressure rate, gradient and selected cost consequently have uniform
+comparison remainders.
+
+The limiting amplitudes are `a=exp(-tau)`, `b=exp(-4tau)`, `c=exp(-5tau)`.
+All 38 leading pressure outputs give positive polynomials
+
+```text
+Phi=(15044249025 a^4 b^2+275366136000 a^4 c^2
+ +832899600 a^2 b^4+223679814800 a^2 b^2 c^2
+ +1357915086528 a^2 c^4+25219194000 b^4 c^2
+ +94933202325 b^2 c^4)/668633290000,
+Psi=(1251081 a^4 b^2+14970200 a^4 c^2+147186 a^2 b^4
+ +6137560 a^2 b^2 c^2+17727736 a^2 c^4+1311050 b^4 c^2
+ +4817215 b^2 c^4)/6950450,
+L(tau)=-exp(-10tau)/5,
+K(tau)=(3/25)exp(-20tau)/(1+Phi(tau)),
+J_eta(tau/n^2)->9/4-K(tau).                               (MHC6)
+```
+
+In particular `K(0)>3/100` and `K(1/4)<1/1000`, leaving a strict margin
+for MHC5's actual-flow remainder. The latter uses the rational Taylor bound
+`exp(5)>120`. This refutes automatic monotone thermal payment for this
+selected stock, and an allowance tending to zero with fine energy at fixed
+coarse data. A full-original-datum allowance remains possible. The example
+does not establish reachability from the original three-cosine seed.
+Scaling velocity and viscosity by `nu>0`, with original `eta=nu^6`, gives
+release greater than `nu^4/40` at time `1/(4nu n^2)`.
+
+There is an exact shared-account repair on **every actual smooth history**:
+
+```text
+K_eta=J-J_eta=3<b,q>^2/(||q||2^2+eta)>=0,
+DJ_eta[h]+DK_eta[h]=DJ[h],
+integral_0^t (-K_eta')=K_eta(0)-K_eta(t)<=K_eta(0).          (MHC7)
+```
+
+This pays the net release from original resources, including intermediate
+increases and decreases. Heat, intrinsic and parent variations each satisfy
+the identity, but they cannot independently spend the same `K_eta(0)`.
+Adding the account back recovers `J`; that alone improves no continuation
+budget. A control must earn its benefit after accounting for this release.
+
+Write `Psi(tau)=sum_r psi_r exp(-r tau)`, with positive original coefficients
+and `r` in `{12,14,18,20,22,26,28}`. The full scaled positive diffusion tends
+to `6alpha(tau)^2 Psi(tau)`, `alpha=L/(1+Phi)`; exact coefficients also give
+`Psi<=17Phi`. One explicit nonnegative thermal reserve is
+
+```text
+R(tau)=K(tau)+(6/25)sum_r psi_r exp(-(20+r)tau)/(20+r),
+R'+[-K'+6alpha^2 Psi]<=0,
+R(0)=118728664745493374359/1668580877610652460000<0.072.
+```
+
+It uses `alpha^2<=exp(-20tau)/25`. The exact adverse decay coefficient
+sum is below `6`, while the denominator supplies `20`, so `K'<0` in this
+limit. For each prescribed finite thermal horizon `H` and original remainder
+credit `delta>0`, sufficiently large `m` have every compatible prefix's
+positive **complete** selected bill, including gradient diffusion, paid by
+`R(0)+delta`. Uniform scaled PDE and derivative comparison transfers the
+limiting cost with all actual nonlinear and parent terms retained.
+
+This pays the tested short histories. Fixing `H` fixes fast time and lets
+the physical window shrink with `m`; it does not give one fixed datum a
+complete all-horizon reserve. Later renewal of the prediction account,
+arbitrary independent coupled-family amplitudes and whole-space transfer
+remain open. Replay the full field identities, all-frequency constants,
+38-output profiles and original thermal reserve with
+
+```bash
+python3 lean/navier-stokes/labs/selected_control_release.py
+```
+
+The archive pins all mathematical inputs. Regularity, the common scaled
+PDE remainder and actual interval payments are analytic with exact algebra;
+no new Lean PDE theorem is asserted.

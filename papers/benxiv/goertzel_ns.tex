@@ -5787,6 +5787,190 @@ reference majorants and scalar reserve. The norm bounds, actual PDE
 payment and continuation transfer are analytic, not newly Lean-certified.
 No arbitrary-data whole-space transfer is established by this benchmark.
 
+\subsection{Heat releases a pressure-control discount; a shared reserve pays it}
+\label{sec:current-selected-control-release}
+
+The signed choice need not decrease when viscosity removes the packet
+that supplied its prediction. Retaining every pressure leg gives
+\begin{equation}\label{eq:current-selected-heat-commutator}
+ Dq[\Delta w]-\Delta q
+ =-2\sum_j\left[\mathcal P(\partial_jw,\partial_jN)
+             +\mathcal P(w,B(\partial_jw,\partial_jw))\right],
+ \qquad B(v,h)=-\Pi((v\cdot\nabla)h).
+\end{equation}
+This follows by applying the product Laplacian to
+$q=\mathcal P(w,N)$ and to the complete projected bilinear $N=B(w,w)$.
+Together with the material parent commutator, it is the full evolving
+direction in \eqref{eq:current-signed-pressure-control-bill}.
+
+Set $\nu=\eta=1$, integer $m\ge4$, $n=m^3$, and keep the complete
+triangular reference $U_0=(\cos y,0,\cos x)$. Let
+\begin{equation}\label{eq:current-selected-release-datum}
+ \begin{split}
+ v_n&=(0,1,0)\cos(nx)+(1,0,0)\cos(2ny)\\
+    &\quad+(2,(1-n)/n,0)\sin((1-n)x-2ny),\\
+ \vartheta_0&=\cos(2x)+\cos(3x),\\
+ w_0&=(0,0,\vartheta_0)+m^{-1}v_n,\qquad u_0=U_0+w_0.
+ \end{split}
+\end{equation}
+Every polarization is transverse; the datum is real, mean-zero,
+smooth and divergence-free. The complete fluid remains independent of
+the vertical coordinate. Its horizontal subsystem is actual NS; its
+vertical component is transported and diffused by that evolving fluid.
+The horizontal critical norm relative to the known shear is exactly
+$5/(2m^4)$ and satisfies the preceding comparison since $e^2<9$.
+The passive scalar then stays smooth on every finite interval.
+The whole receiver has critical norm $5/6+5/(2m^4)$, so the preceding
+whole-receiver margin does not cover it. These histories are regular;
+the selected observer, rather than the kinetic energy, will increase.
+
+Canonical pressure and its intrinsic rate depend on the complete horizontal
+deviation. The exact unscaled slow coefficient is
+\[
+ q(v_n)_{(1,0,0)}=-\frac{2n(n-1)(4n-1)}{5(4n^2+1)}.
+\]
+All output modes give
+\[
+ L_0\longrightarrow-\frac15,\qquad
+ Q_0\longrightarrow Q_\infty=\frac{58617370067}{19665685000}<3.
+\]
+The full heat norm derivative divided by $n^2$ tends to
+$-5214025749227/83579161250$. Consequently, the selected heat rate and
+the complete actual NS rate divided by $n^2$ both tend to
+\[
+ \gamma=\frac{266534152334694358400}{2042745570207651458163}>0.
+\]
+The complete parent and intrinsic rates are lower order in this scaling.
+Independent exact fields at $m=32,64$ already have full
+rates greater than $n^2/20$, while their complete kinetic energy decreases.
+
+\begin{proposition}[Actual unforced thermal release]
+\label{prop:current-selected-thermal-release}
+For all sufficiently large $m$, the actual history from
+\eqref{eq:current-selected-release-datum} satisfies
+\begin{equation}\label{eq:current-selected-release-burst}
+ J_\eta\left(\frac1{4n^2}\right)-J_\eta(0)>\frac1{40}.
+\end{equation}
+Its fine initial energy is $(7-2/n+1/n^2)/(2m^2)\to0$, while the
+complete initial energy tends to $2$.
+\end{proposition}
+
+\begin{proof}[Analytic complete-history comparison]
+Use $\tau=n^2t$, rescale horizontal coordinates by $n$, and divide the
+horizontal deviation by $1/m$. Its complete equation has reference
+transport coefficient $1/n$, deformation coefficient $1/n^2$, and
+nonlinear coefficient $1/(mn)$. Initial scaled Wiener norms of each fixed
+derivative order are uniformly bounded. Heat/Duhamel estimates and a
+common initial-norm bootstrap give $O_H(1/n)$ error from the full heat
+packet in the required scaled norms, uniformly with one fast-time
+derivative, on each prescribed finite thermal interval. No dynamical
+output is truncated. The vertical deviation changes by $O_H(1/n^2)$
+in value; its full transport and generated horizontal dependence remain.
+The pressure rate therefore converges uniformly to that of the heat
+packet, including its required normalized gradient.
+
+At limiting heat amplitudes $a=e^{-\tau}$, $b=e^{-4\tau}$,
+$c=e^{-5\tau}$, the complete pressure norm is
+\begin{equation}\label{eq:current-selected-release-profiles}
+ \begin{split}
+ \Phi(a,b,c)&=\frac{1}{668633290000}\bigl(
+ 15044249025a^4b^2+275366136000a^4c^2\\
+ &\quad+832899600a^2b^4+223679814800a^2b^2c^2
+       +1357915086528a^2c^4\\
+ &\quad+25219194000b^4c^2+94933202325b^2c^4\bigr),\\
+ L(\tau)&=-\frac15e^{-10\tau},\qquad
+ K(\tau)=\frac{3e^{-20\tau}}{25(1+\Phi(\tau))}.
+ \end{split}
+\end{equation}
+In particular $J_\eta(\tau/n^2)\to9/4-K(\tau)$ uniformly.
+Now $K(0)>3/100$, while $K(1/4)<1/1000$ since $e^5>120$.
+The rational Taylor lower sum verifies the latter strict inequality.
+Their difference leaves more than $1/40$ after the actual comparison
+remainder is made small. This proves an interval statement, not just
+an initial-time sign.
+\end{proof}
+
+This refutes automatic monotone thermal payment for this selected stock,
+and an allowance tending to zero with fine energy at fixed coarse data.
+It leaves full-original-datum payment possible and does not assert that
+these fields are reached from the original three-cosine seed. Scaling the
+entire velocity and viscosity by $\nu>0$, with original $\eta=\nu^6$,
+gives release greater than $\nu^4/40$ at $1/(4\nu n^2)$.
+
+\paragraph{Keep the discount in one account.}
+Every actual smooth relative history has the exact nonnegative stock
+\begin{equation}\label{eq:current-selected-shared-bank}
+ \begin{split}
+ K_\eta&=J-J_\eta=\frac{3\langle b,q\rangle^2}{\|q\|_2^2+\eta},\\
+ DJ_\eta[h]+DK_\eta[h]&=DJ[h],\\
+ \int_0^t(-K_\eta')\,ds&=K_\eta(0)-K_\eta(t)\le K_\eta(0).
+ \end{split}
+\end{equation}
+The original account pays net release even if it increases and decreases
+between endpoints. Its heat, intrinsic and parent directions cannot each
+spend the same original credit separately. Adding the account back recovers
+$J$; this identity alone improves no continuation budget. A stronger
+control must earn its benefit with the release retained in its joint law.
+
+The complete limiting gradient norm has the positive polynomial
+\[
+ \begin{split}
+ \Psi(a,b,c)&=\frac{1}{6950450}\bigl(
+ 1251081a^4b^2+14970200a^4c^2+147186a^2b^4\\
+ &\quad+6137560a^2b^2c^2+17727736a^2c^4
+       +1311050b^4c^2+4817215b^2c^4\bigr).
+ \end{split}
+\]
+The 38 retained leading outputs determine both polynomials, with exact
+coefficient margins $\Psi\le17\Phi$. Write
+$\Psi(\tau)=\sum_r\psi_re^{-r\tau}$, where $\psi_r>0$ and
+$r\in\{12,14,18,20,22,26,28\}$. The scaled full positive diffusion tends
+to $6\alpha(\tau)^2\Psi(\tau)$, where $\alpha=L/(1+\Phi)$.
+An explicit nonnegative original reserve is
+\begin{equation}\label{eq:current-selected-thermal-reserve}
+ \begin{split}
+ R(\tau)&=K(\tau)+\frac6{25}\sum_r
+                    \frac{\psi_r}{20+r}e^{-(20+r)\tau},\\
+ R'+[-K'+6\alpha^2\Psi]&\le0,\\
+ R(0)&=\frac{118728664745493374359}{1668580877610652460000}<0.072.
+ \end{split}
+\end{equation}
+Here $\alpha^2\le e^{-20\tau}/25$. Also $K'<0$ in this limit: the
+adverse coefficient sum is less than $6$, while the original denominator
+supplies $20$. The complete limiting bill is positive and paid.
+
+\begin{proposition}[Original payment on fixed thermal windows]
+\label{prop:current-selected-thermal-payment}
+For every prescribed finite thermal horizon $H$ and original credit
+$\delta>0$, sufficiently large $m$ have all compatible prefixes
+$0\le T\le H/n^2$ paid by
+\[
+ \int_0^T\left(J_\eta'+\frac{3D+4G_{\rm dir}}4
+                      +6\|\nabla c\|_2^2\right)_+dt\le R(0)+\delta.
+\]
+\end{proposition}
+
+\begin{proof}[Analytic physical transfer]
+The complete scaled PDE comparison in the preceding proof, with the
+required spatial derivatives and one fast-time derivative, gives uniform
+convergence of the full cost to $-K'+6\alpha^2\Psi$. The velocity-only
+diffusion divided by $n^2$ tends to zero; the pressure-direction gradient
+converges to $\alpha^2\Psi$. The positive-part map is Lipschitz, so its
+integral comparison uses the same original remainder. Choose $m$ large
+enough for its cost to be at most the prescribed $\delta$ and integrate
+\eqref{eq:current-selected-thermal-reserve}. All actual nonlinear,
+reference and generated-parent terms were retained in that comparison.
+\end{proof}
+
+Fixing $H$ here fixes fast time and lets the physical window shrink with
+$m$. This is a paid actual burst, not one fixed datum's all-horizon family
+reserve. Later renewal of the account and the independent coupled-family
+history estimate remain open. MHC1--MHC7 and
+\path{selected_control_release.py} retain full physical tangents, the
+shared account, independent all-frequency constants and thermal profiles.
+The time-interval transfer and regularity comparison are analytic,
+supported by exact algebra, not new Lean PDE theorems.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -5980,6 +6164,11 @@ Material parent pressure-direction history
    analytic original selected-stock parent reserve on actual histories
  & Initial critical margin; arbitrary independent coupled-family
    amplitudes and whole-space transfer remain open \\
+Selected pressure-control thermal release
+ & Complete exact heat correction, independent pressure profiles and
+   analytic positive burst on actual globally regular unforced histories
+ & Prediction discount and gradient cost paid on fixed thermal windows;
+   later renewal and independent-family payment remain open \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -6139,6 +6328,11 @@ The current source entry points are:
        complete parent work. The full-field critical comparison and original
        all-prefix parent payment are analytic on the stated initial margin;
        arbitrary independent-amplitude family payment remains open.
+ \item \path{selected_control_release.py} and its result archive:
+       MHC1--MHC7 retain the complete heat direction, all parent and
+       intrinsic variations, original shared discount and 38-output thermal
+       profiles. The actual interval burst, regularity comparison and short
+       original payment remain analytic; all-horizon family closure is open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
