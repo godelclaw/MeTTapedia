@@ -1,0 +1,53 @@
+{
+  "classification": "KERNEL_CHECKED_GEOMETRIC_AND_PHYSICAL_MATCHING_GUARD; UNIVERSAL_REPAIR_OPEN",
+  "claim": "A retained three-step rim and five-step facial closing force one shared exterior corner. At any shared corner, every proper field gives different port colours and, when both ports are active, mutually matching actual component endpoints.",
+  "consumer": "Literal B00 patch in the checked 38-vertex target, retaining the same 26-vertex open exterior.",
+  "quantified_scope": "The shared-corner colour and physical-mate laws quantify over every proper field of any finite cubic port tangle with the stated incidence equality. The facial-closing law is generic over rotation systems.",
+  "new_bulk_colour_bytes": 0,
+  "new_stored_repair_histories": 0,
+  "new_graph_chart_bytes": 0,
+  "audit": {
+    "roots": 12,
+    "combined_dependency_declarations": 10569,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_and_original_catalogue_absent": true
+  },
+  "kernel_frontend_seconds": {
+    "SharedCornerKempeGuard": 3.5,
+    "SharedCornerKempeGuardAudit": 4.8
+  },
+  "timing_scope": "Module frontends with dependencies available; not an algorithmic bound or measured proof saving.",
+  "sources": [
+    {
+      "module": "SharedCornerKempeGuard",
+      "source_bytes": 6073,
+      "source_sha256": "3607b88a4ec051317d844cb04ca31d62077e185d27acd13d3f55fb56e38d9163",
+      "olean_bytes": 116328
+    },
+    {
+      "module": "SharedCornerKempeGuardAudit",
+      "source_bytes": 2895,
+      "source_sha256": "47c235636d58c7ef63ef83df9aa6e42b2293e68036789f687975a89cfc62832a",
+      "olean_bytes": 3448
+    }
+  ],
+  "open": [
+    "Universal terminating contextual repair by actual exterior component switches.",
+    "Meaningful unbounded internal variation and two successive quantified applications.",
+    "Independent geometric supply of occurrences and guards, and subsequent descent or a native base.",
+    "Exact identification with any already-covered diamond class before crediting a new reduction."
+  ],
+  "credited_compression": false,
+  "configurations_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage_configurations": 633,
+    "original_certificate_dependencies": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  }
+}

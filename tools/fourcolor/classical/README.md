@@ -3748,3 +3748,26 @@ Meaningful cap-interior or attachment variation, independent geometric
 supply in a wider class, and native residual terminal progress remain
 open. These source bridges and the fixed-cap branch remove no classical
 catalogue entry or certificate dependency: counts remain 633 / 629 / 336.
+
+## Persistent shared-corner Kempe guard
+
+`SharedCornerKempeGuard.pentagonal_closing_corner` proves that three oriented
+rim steps and a five-step facial closing identify the two exterior port ends
+as the same vertex. The statement concerns actual rotation-system darts.
+The literal B₀,₀ target supplies those readings, and its exact seam decoder
+transports the equality to ports one and two of the retained exterior.
+
+For an arbitrary finite cubic port tangle, two distinct ports at one vertex
+have different colours in every proper field. If both are active for a colour
+pair, `corner_mates` proves that their physical component mates are each other.
+`every_field_corner` and `every_field_mates` apply to every proper colouring
+of the actual retained exterior, including later recolourings. No successful
+repair history or independently chosen matching is assumed.
+
+Replay `lake build Mettapedia.GraphTheory.FourColor.SharedCornerKempeGuardAudit`.
+The twelve-root audit verifies the facial-closing and physical-component
+dependencies and excludes complete Four Colour endpoints and reference
+configuration certificates. No colour table or stored repair history is added.
+Universal contextual repair, independent occurrence supply and an integrated
+varying-family reduction remain open. No catalogue or certificate dependency
+is removed by this guard theorem.

@@ -57,6 +57,7 @@ import Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit
 import Mettapedia.GraphTheory.FourColor.FullereneL0Audit
 import Mettapedia.GraphTheory.FourColor.ClosedCycleKempeMemoryAudit
 import Mettapedia.GraphTheory.FourColor.BranchedCutOpenRepairAudit
+import Mettapedia.GraphTheory.FourColor.SharedCornerKempeGuardAudit
 import Mettapedia.GraphTheory.FourColor.EdgeShoreFaceForkChecks
 import Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives
 import Mettapedia.GraphTheory.FourColor.SphericalProtectedLinkedBand

@@ -57,6 +57,19 @@
   },
   "experiments": [
     {
+      "name": "persistent facial shared-corner constraint on Kempe repair",
+      "record": "shared-corner-guard-measurements.json",
+      "status": "Kernel checked: the literal pentagonal closing supplies the corner; its physical-mate restriction holds for every proper exterior field.",
+      "evidence": "Generic rotation-system closing and finite cubic-port-tangle component proof, with an actual source consumer and twelve-root dependency audit.",
+      "scope": "A geometric repair guard. Universal contextual repair, unbounded varying-family supply and continuing descent remain open.",
+      "new_colour_table_bytes": 0,
+      "new_stored_repair_histories": 0,
+      "credited_compression": false,
+      "configurations_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "integrated_into_complete_four_color_assembly": false
+    },
+    {
       "name": "complete actual repair spaces for overlapping branched constructions",
       "record": "branched-constructor-repair-replay.json",
       "checker": "check_branched_constructor_repair.py",
