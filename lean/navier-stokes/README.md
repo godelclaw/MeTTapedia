@@ -23,6 +23,21 @@ remains open. The document separates Lean-certified continuation implications
 from analytic physical payments, exact calculations and enclosed individual
 histories; its appendices retain the earlier SG and microlocal derivations.
 
+The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
+uses original kinetic dissipation to absorb every retained-channel and
+known-parent interaction, including pressure, through one finite growth
+budget at every independent finite coupled-family amplitude. The same
+estimate applies to arbitrary smooth mean-zero periodic data with zero
+reference. It leaves the generated remainder's own projected self-pressure
+history as an explicit cost. Complete independent NS recurrences show a
+positive first return on actual original-family histories; finite signed
+payment must allow such bursts. The original discount carries its spent
+history across compatible seams. Paying the remaining weighted self-cost
+would give the existing periodic continuation premise, but that payment
+is **open**. The operator checks are exact; the physical energy estimates,
+Bellman comparison, local transfer and continuation implication are analytic,
+not new Lean PDE theorems. Whole-space localization retains separate costs.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative

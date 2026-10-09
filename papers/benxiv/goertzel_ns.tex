@@ -171,6 +171,13 @@ endpoint of the actual original flow shows why that allowance is needed:
 the correction adds to the bill rather than supplying a permanent discount.
 The remaining intrinsic pressure and near-scale heat-value recharge remain
 open; the memory payment alone does not control the full fluid.
+Section~\ref{sec:current-projected-remainder-payment} gives a complementary
+physical reduction. Original kinetic dissipation pays the complete
+coupling between the retained channels and their three-dimensional
+remainder through one finite growth budget. The remainder's projected
+self-pressure history is the explicit remaining bill. Its first return
+is positive on the actual independent coupled family, so the payment
+must allow renewed geometry rather than assume permanent depletion.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -8448,6 +8455,197 @@ calculus and PDE transfer are analytic; no Lean declaration or axiom
 changes. Compatible composition retains the same actual joint state,
 phases, original clock, horizon and $G_H$, without fresh credit.
 
+\subsection{Original dissipation pays the complete coherent coupling}
+\label{sec:current-projected-remainder-payment}
+
+The retained channels have a stronger time-integrated amplitude bound
+than a general three-dimensional field. This permits a complete
+coupling estimate without bounding the unknown remainder. Keep the
+fixed transverse, mean-zero axis projector $\Pi$, actual smooth unforced
+$u,U$, $w=u-U$, $v=\Pi w$ and $r=(I-\Pi)w$ on the normalized
+period-$2\pi$ torus. Both actual velocities have the same positive
+viscosity. Their original resources are
+\[
+ Q=\|u_0\|_2^2+\|U_0\|_2^2,\qquad
+ M=\|u_0\|_2+\|U_0\|_2.
+\]
+For the complete triangular reference, its stochastic scalar maximum
+principle gives $\|U(t)\|_\infty\le\overline U=|A|+|C|$ at all times.
+Set $A_v(t)=\|v(t)\|_{W_0}$ and $a(t)=A_v(t)+\overline U$.
+Here $W_0$ sums the Euclidean norms of all vector Fourier coefficients.
+The combined field $K=U+v$ is not asserted to solve NS independently.
+
+\begin{proposition}[One original coupled-growth budget; analytic]
+\label{prop:current-projected-remainder-growth}
+Fix $H>0$ and a domain constant $C_{\mathbb P}\ge1$ bounding Leray
+projection in $L^{4/3}$ on vectors and matrix columns, with Euclidean
+and Frobenius norms. Put $C=4C_{\mathbb P}$. For $M>0$, define
+\begin{equation}\label{eq:current-projected-remainder-original-budget}
+ \begin{split}
+ I_{2,H}&=12\pi M\sqrt{HQ/\nu}+2H\overline U^2,\\
+ I_{4,H}&=288\pi^2M^2Q/\nu+8H\overline U^4,\\
+ B_H&=144C^2I_{2,H}/\nu+18C^2I_{4,H}/(\nu M^2),\\
+ c(t)&=144C^2a(t)^2/\nu+18C^2a(t)^4/(\nu M^2),\\
+ s(t)&=\int_0^t c,\qquad\beta(t)=e^{-s(t)},\qquad\kappa=M^4/4.
+ \end{split}
+\end{equation}
+Before every common same-datum smooth prefix, at all $t\le H$,
+$0\le s(t)\le B_H$ and $e^{-B_H}\le\beta(t)\le1$. With
+\[
+ E_r=\frac14\langle|r|^4\rangle,\qquad
+ D_r=\nu\left(\frac12\|\nabla|r|^2\|_2^2+
+                     \langle|r|^2|\nabla r|^2\rangle\right),\qquad
+ T_r=\langle |r|^2r,(I-\Pi)N(r)\rangle,
+\]
+the complete actual equation implies
+\begin{equation}\label{eq:current-projected-remainder-bellman}
+       [\beta(E_r+\kappa)]'+\tfrac12\beta D_r\le\beta T_r.
+\end{equation}
+All known-reference and retained-channel interactions, including their
+pressure, are absorbed by the original growth budget and half diffusion.
+No amplitude smallness or future remainder bound is assumed. For $M=0$
+the kinetic inequalities give $u=U=0$, with no division needed.
+The same coupled-growth estimate applies to arbitrary smooth mean-zero
+periodic data by taking $U=0$, $\overline U=0$; their initial $r$ need not
+vanish. The remaining $T_r$ history is not paid by this proposition.
+\end{proposition}
+\begin{proof}
+Write $v=\sum_jv_j(x_j)$, with each transverse channel mean-zero.
+For $a_j=\|v_j\|_2$, $g_j=\|\partial_jv_j\|_2$, weighted Fourier
+Cauchy and the decreasing integral comparison give
+\[
+ \sum_{n\ne0}(1+\alpha n^2)^{-1}\le\pi/\sqrt\alpha,
+ \qquad \|v_j\|_{W_0}^2\le2\pi a_jg_j
+ \quad\left(\alpha=a_j^2/g_j^2\right).
+\]
+Zero channels are treated separately. Orthogonality, Cauchy and the
+two original kinetic dissipation identities yield
+\[
+ A_v^2\le6\pi\|v\|_2\|\nabla v\|_2
+             \le6\pi M\|\nabla v\|_2,\qquad
+ \int_0^T\|\nabla v\|_2^2\le Q/\nu.
+\]
+Consequently $\int A_v^2\le6\pi M\sqrt{HQ/\nu}$ and
+$\int A_v^4\le36\pi^2M^2Q/\nu$. The inequalities
+$(x+y)^2\le2(x^2+y^2)$ and $(x+y)^4\le8(x^4+y^4)$ prove
+$\int a^2\le I_{2,H}$, $\int a^4\le I_{4,H}$ and the original
+$s\le B_H$ bound. They use actual kinetic loss, not a future gradient
+supremum. Leray's component multipliers satisfy the same torus theorem
+of \href{https://arxiv.org/abs/1303.4968}{Ruzhansky--Wirth} used above;
+their finite sums give the fixed $C_{\mathbb P}$.
+
+The actual remainder equation, with every generated mode retained, is
+\[
+ r'=\nu\Delta r+(I-\Pi)\bigl[N(r)+B(K,r)+B(r,K)
+                     +N(v)+B(U,v)+B(v,U)\bigr].
+\]
+Put $\psi=|r|^2r$ and $Z_r=\langle|r|^2|\nabla r|^2\rangle$.
+The full quartic identity is $E_r'+D_r=T_r+W_c$, where $W_c$ pairs
+$\psi$ with all the remaining displayed sources. Their complete stress
+is
+\[
+        r\otimes K+K\otimes r+v\otimes v+v\otimes U+U\otimes v.
+\]
+Integration by parts retains pressure through the full Leray test.
+For an arbitrary receiver, $\Pi\psi$ includes the transverse channel
+projection, not merely an axis Fourier mask. Each conditional average
+is an $L^{4/3}$ contraction on $\nabla\psi$, which has zero mean.
+Thus $\|\mathbb P(I-\Pi)\nabla\psi\|_{4/3}
+\le C\|\nabla\psi\|_{4/3}$, while
+$\|\nabla\psi\|_{4/3}\le3F_r^{1/4}\sqrt{Z_r}$,
+where $F_r=4E_r$.
+The two stress groups have $L^4$ bounds $2aF_r^{1/4}$ and $a^2$.
+H\"older and two exact Young squares therefore give
+\[
+ |W_c|\le6CaF_r^{1/2}\sqrt{Z_r}+3Ca^2F_r^{1/4}\sqrt{Z_r}
+ \le\frac{D_r}{2}+\frac{36C^2a^2F_r}{\nu}
+                         +\frac{9C^2a^4\sqrt{F_r}}{\nu}.
+\]
+Since $\sqrt{F_r}\le(F_r+M^4)/(2M^2)$, the right side is at most
+$D_r/2+c(E_r+\kappa)$. Multiplication by the actual carried
+$\beta=e^{-\int c}$ proves
+\eqref{eq:current-projected-remainder-bellman}. This is a physically
+identified Bellman comparison, not a control applied as a fluid force.
+\end{proof}
+
+\paragraph{The generated self-return can be positive.}
+For the original independent $A,B,C$ family, $r(0)=r'(0)=0$.
+Two independent complete NS recurrences, using projected advection
+and stress divergence, give
+\begin{equation}\label{eq:current-projected-remainder-birth}
+ \begin{split}
+ T_r(t)&=\frac{1537953176197}{1126086072356044800}
+                             A^6B^6C^6t^{13}+O(t^{14}),\\
+ F_r(t)&=\frac5{6144}A^4B^4C^4t^8+O(t^9),\\
+ D_r(t)&=\frac{5\nu}{2048}A^4B^4C^4t^8+O(\nu t^9).
+ \end{split}
+\end{equation}
+The ordinary unprojected self-pressure and channel-return pairing have
+leading coefficients, respectively,
+\[
+ \frac{1403078986747}{1126086072356044800}A^6B^6C^6,
+ \qquad -\frac{103}{859963392}A^6B^6C^6.
+\]
+Subtracting that channel return increases the complete $T_r$.
+Every earlier self-work coefficient vanishes. These recurrences retain
+all spatial outputs: the generated remainder has $8,44,116,232$ modes
+at time degrees two through five. Its phase is inherited from the same
+actual original fluid, not freely selected at a later restart.
+
+Smooth local evolution transfers these finite jets to actual histories.
+For each fixed nonzero $A,B,C$ and $\nu>0$, the first self-return is
+strictly positive on a datum-specific interval. Diffusion dominates
+sufficiently early at fixed positive viscosity. The permanent rule
+$T_r\le0$ is therefore false, although it is not needed for finite
+signed history payment. There is also no universal zero-allowance
+instantaneous subunit diffusion bound on this family. For fixed
+nonzero amplitudes, standard high-Sobolev local estimates on the smooth
+NS/Euler family $0\le\nu\le1$ give uniform finite Taylor remainders.
+Fix a sufficiently small positive time so that the first line is
+positive, then choose sufficiently small positive viscosity.
+The full $D_r$, which has the factor $\nu$, is then smaller than that
+positive work. This is an analytic local argument; it asserts neither
+an accumulated-budget failure nor a singularity.
+
+\paragraph{One precise remaining payment would give continuation.}
+The open physical obligation is one finite original $R_H$ and
+$0\le\theta<1$ such that, before every same-datum smooth prefix,
+\begin{equation}\label{eq:current-projected-remainder-open-payment}
+       \int_0^T\beta T_r
+          \le R_H+\frac\theta2\int_0^T\beta D_r.
+\end{equation}
+If this holds, integration of
+\eqref{eq:current-projected-remainder-bellman} gives
+\[
+ E_r(T)+\kappa
+       \le e^{B_H}\bigl[E_r(0)+\kappa+\max\{R_H,0\}\bigr].
+\]
+The actual $u=U+v+r$, the original $L_{6,H}$ channel bound and the
+known $\overline U$ then give a uniform original $\|u\|_4$ cap.
+The analytic estimate
+$\frac d{dt}\|\nabla u\|_2^2
+ \le C_T\nu^{-7}\|u\|_4^8\|\nabla u\|_2^2$
+supplies the same order-one continuation premise described after
+\eqref{eq:current-reference-price}. Its constant precedes every prefix,
+interior time and finite Fourier sum in
+\path{FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at}.
+No unknown future norm is substituted for $R_H$.
+
+The bank $B_H-s(t)\ge0$ and the multiplier $\beta(t)$ carry the
+original spent history through compatible seams. The coupling estimate
+is a finite growth budget, not an absolute original bound on
+$\int W_c$ before the self-history is paid. Pressure, changing geometry
+and all generated parents remain in $T_r$ and the actual state.
+Whole-space localization and a moving projector retain additional
+boundary and activation work; this periodic estimate does not remove
+them. Full-family, arbitrary-data and both-domain continuation remain
+open. PRP1--PRP4 in \path{projected_remainder_payment.py} check the
+complete source, transverse receiver, pressure integration by parts,
+all quartic diffusion, original-price constants and independent jets.
+The physical estimates, local transfer and conditional continuation
+are analytic, not new Lean PDE theorems. No new NS numerical evolution,
+Lean declaration or axiom is introduced.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -8716,6 +8914,13 @@ Complete original pressure-memory payment
    an enclosed actual original endpoint retains its positive bill
  & Intrinsic mixed pressure and near-scale heat-value recharge remain
    open; no full geometric renewal or general continuation payment \\
+Complete coherent coupling and generated self-return
+ & Original kinetic dissipation pays every retained-channel and known-parent
+   leg through a finite growth budget; exact full recurrences give a
+   positive projected self-return on actual independent-family histories
+ & The weighted remainder self-history payment is open. Positive bursts
+   do not refute its finite original allowance; whole-space transfer remains
+   separate \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price

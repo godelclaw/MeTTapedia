@@ -68852,3 +68852,149 @@ The L6 smoothing, L3 multiplier, signed class payment and PDE comparison
 remain analytic. No Lean declaration or axiom changes. Complete family
 renewal, general geometry, changing scales and both-domain continuation
 remain open.
+
+## Original dissipation pays the complete coherent coupling
+
+`projected_remainder_payment.py` connects the original kinetic resources
+to the complete relative quartic equation. Keep actual unforced `u,U`
+on the normalized period-2pi torus, with the same positive viscosity;
+`w=u-U`, `v=Pi w`, `r=(I-Pi)w`. `Pi` is the fixed transverse mean-zero
+axis projector. The triangular reference is the entire evolving `U`,
+not an independently restarted parent. Set
+
+```text
+Q=||u0||2^2+||U0||2^2, M=||u0||2+||U0||2,
+Ubar=|A|+|C|, Av(t)=W0(v(t)), a(t)=Av(t)+Ubar.
+```
+
+The reference's actual scalar stochastic maximum principle gives its
+original `Ubar`. Original kinetic dissipation pays the channels' entire
+amplitude history. For each mean-zero one-coordinate channel,
+weighted Fourier Cauchy and the decreasing integral comparison give
+`W0(v_j)^2<=2pi||v_j||2||partial_j v_j||2`. Orthogonality yields
+
+```text
+Av^2<=6pi M||grad v||2,
+integral_0^T||grad v||2^2<=Q/nu,
+integral Av^2<=6pi M sqrt(HQ/nu),
+integral Av^4<=36pi^2 M^2 Q/nu, T<=H.
+```
+
+This uses the full two-fluid kinetic identities and all actual generated
+channels. No future gradient supremum or amplitude smallness occurs.
+For a fixed domain constant `CP>=1` bounding Leray in L4/3 on vectors
+and matrix columns, put `C=4CP`. Finite periodic multiplier bounds follow
+from [Ruzhansky–Wirth, Theorem 1](https://arxiv.org/abs/1303.4968);
+`CP` is not set to one or read off the future solution. Define
+
+```text
+I2_H=12pi M sqrt(HQ/nu)+2H Ubar^2,
+I4_H=288pi^2 M^2 Q/nu+8H Ubar^4,
+c(t)=144C^2 a(t)^2/nu+18C^2 a(t)^4/(nu M^2),
+B_H=144C^2 I2_H/nu+18C^2 I4_H/(nu M^2),
+spent(t)=integral_0^t c<=B_H, beta(t)=exp(-spent(t)), kappa=M^4/4.
+```
+
+`M=0` is treated by the kinetic identity: both velocities are zero.
+The growth bank `B_H-spent(t)` is nonnegative and fixed before all
+same-datum smooth prefixes. The same estimate applies to any smooth
+mean-zero periodic datum with `U=0`, `Ubar=0`; its initial `r` may be
+nonzero. It controls coupling, not the full three-dimensional self-history.
+
+### The full physical balance leaves one precise self-cost
+
+With `K=U+v`, which need not independently solve NS, the actual equation is
+
+```text
+r'=nu Delta r+(I-Pi)[N(r)+B(K,r)+B(r,K)+N(v)+B(U,v)+B(v,U)],
+E_r=integral |r|^4/4,
+D_r=nu[||grad|r|^2||2^2/2+integral |r|^2|grad r|^2],
+T_r=<|r|^2r,(I-Pi)N(r)>, E_r'+D_r=T_r+W_c.
+```
+
+The complete coupled stress is
+`r tensor K+K tensor r+v tensor v+v tensor U+U tensor v`.
+Integration by parts retains its pressure through the Leray test.
+An arbitrary cubic receiver requires the **transverse** axis projection:
+a plain axis mask would retain incorrect longitudinal components.
+Conditional averaging, Hölder and the two complete Young inequalities give
+
+```text
+|W_c|<=D_r/2+c(t)(E_r+kappa),
+(beta(E_r+kappa))'+beta D_r/2<=beta T_r,
+exp(-B_H)<=beta<=1.
+```
+
+Thus original dissipation absorbs all coherent/known-parent legs through
+one finite growth budget. This does **not** give an absolute original bound
+on `integral W_c` without paying `T_r`. The discount is a physical Bellman
+comparison along actual histories, not an auxiliary force applied to the
+fluid. Compatible seams retain the same state, pressure, phases, clock,
+original horizon and spent budget. No reserve is reset.
+
+### The actual generated self-pressure returns positively
+
+For every independent original amplitude triple, exact complete NS
+recurrences give
+
+```text
+r(0)=r'(0)=0,
+T_r(t)=1537953176197 A^6 B^6 C^6 t^13/1126086072356044800+O(t^14),
+F_r(t)=5 A^4 B^4 C^4 t^8/6144+O(t^9),
+D_r(t)=5nu A^4 B^4 C^4 t^8/2048+O(nu t^9).
+```
+
+The ordinary unprojected pressure contribution at degree thirteen is
+`1403078986747 A^6 B^6 C^6/1126086072356044800`.
+The channel-return pairing is `-103 A^6 B^6 C^6/859963392`, and
+subtracting it strengthens the projected work. Self-transport cancels
+exactly. Every earlier self-work coefficient vanishes. Independent
+stress and projected-advection recurrences keep every spatial output;
+the remainder has 8, 44, 116 and 232 modes at degrees two through five.
+
+Analytic smooth local transfer proves positive first self-return for
+each fixed nonzero `A,B,C` and positive viscosity. This refutes permanent
+projected self-depletion. Complete diffusion dominates sufficiently
+early at each fixed positive viscosity. For fixed smooth trigonometric
+data, uniform high-Sobolev local estimates on `0<=nu<=1` give uniform
+finite Taylor remainders. Choose a small fixed time with positive work,
+then sufficiently small positive viscosity: its full diffusion is smaller.
+Thus a universal zero-allowance instantaneous subunit-diffusion rule also
+fails. Neither result refutes a finite original signed history allowance,
+constructs a singularity, or uses external forcing.
+
+### The remaining allowance must come from the original fluid
+
+The sufficient **open** estimate is one finite original `R_H` and
+`0<=theta<1` with
+
+```text
+integral_0^T beta T_r<=R_H+(theta/2)integral_0^T beta D_r
+```
+
+before every same-datum smooth prefix. It would imply
+
+```text
+E_r(T)+kappa<=exp(B_H)[E_r(0)+kappa+max(R_H,0)].
+```
+
+The original channel L6 cap and known reference then reconstruct a
+uniform full-fluid L4 bound. The analytic enstrophy estimate
+`Z'<=C_T nu^(-7)||u||4^8 Z` gives one original order-one cap before
+every prefix, interior time and finite Fourier sum in the existing
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne_at` premise.
+It does not assume control of an unknown future solution.
+
+```bash
+python3 lean/navier-stokes/labs/projected_remainder_payment.py
+```
+
+PRP1–PRP4 pin all mathematical inputs and reproduce the complete equation,
+pressure reconstruction, correct transverse receiver, all radial and
+direction diffusion, exact price constants and independent-parameter jets.
+The energy/Wiener bounds, stochastic reference maximum principle,
+Bellman comparison, local physical transfer and conditional continuation
+remain analytic, not new Lean PDE theorems. No new NS numerical evolution,
+Lean declaration or axiom is introduced. The remainder's weighted signed
+self-history, complete family continuation, changing scales and whole-space
+boundary/activation costs remain open.
