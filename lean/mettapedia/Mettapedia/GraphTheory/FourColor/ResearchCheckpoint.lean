@@ -53,6 +53,7 @@ import Mettapedia.GraphTheory.FourColor.PrismRungAudit
 import Mettapedia.GraphTheory.FourColor.AnnularLayerAudit
 import Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit
 import Mettapedia.GraphTheory.FourColor.StoppedResidualJointAudit
+import Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit
 import Mettapedia.GraphTheory.FourColor.EdgeShoreFaceForkChecks
 import Mettapedia.GraphTheory.FourColor.BoundaryTriangleAlternatives
 import Mettapedia.GraphTheory.FourColor.SphericalProtectedLinkedBand
@@ -136,7 +137,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
-The residual stopped seam now has a native 192-vertex terminal colouring.
+An actual four-port exchange changes two internal cap attachments while
+preserving the original corridor occurrence and all thirty-six protected
+stopping paths. A connected exterior supplies class preservation; equality
+of the exchanged leg colours transports the same joint field. The changed
+caps support universal two-step reconstruction through 336, 264 and 192
+vertices and a native aligned odd-height branch. This is one proved internal
+variation, not unrestricted varying-cap supply or compact planar coverage.
+No new geometry chart or colour word is introduced. The generic exchange
+is equal-size and is not itself a strict reduction.
+
+The residual stopped seam has a native 192-vertex terminal colouring.
 Six saturated-region switches and one whole-cap palette swap retain a single
 original edge field and properness of every surviving star. Eighteen joint
 port equalities supply the literal shifted sewing. The universal stopping
@@ -145,8 +156,8 @@ successive deletions pass through 336, 264 and 192 vertices. The same native
 base closes the independently recognized aligned odd-height corridor branch,
 with 264 + 72r vertices. These cap interiors remain fixed. One existing
 342-value source witness and seven finite commands remain explicit base costs;
-no complete Four Colour endpoint is used. Meaningful cap-interior variation
-and general geometric supply remain separate obligations.
+no complete Four Colour endpoint is used. The four-port variation above
+extends this family; general geometric supply remains a separate obligation.
 
 Diamond-interior elimination gives an equivalence of actual colouring
 witnesses for an arbitrary boundary graph and attachment relation. Both tips

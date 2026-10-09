@@ -12,6 +12,14 @@ both smaller maps. The
 [worked account](tube-example/README.md#an-unbounded-capped-constructor-family)
 explains descent, construction and shared colouring witnesses. General
 geometric supply remains open, and the classical counts are unchanged.
+The [changed-interior stopping branch](../../../tools/fourcolor/classical/residual-interior-exchange-measurements.json)
+now preserves the original ring occurrence and all thirty-six stopping
+paths after exchanging two actual cap attachments. Its universal
+reconstruction passes through 336, 264 and 192 vertices, and a native base
+closes every aligned odd-height corridor. The equal-size exchange keeps
+one joint colouring witness under an explicit leg-colour equality; the
+subsequent row deletions supply strict descent. This is one cap-interior
+variation, not independent cap growth or general planar coverage.
 The [pentagonal-stop result](../../../tools/fourcolor/classical/pentagonal-stop-measurements.json)
 now proves why equal-width continuation fails: a pentagonal face joins two
 candidate names at the same original vertex. The actual reduction-or-stop

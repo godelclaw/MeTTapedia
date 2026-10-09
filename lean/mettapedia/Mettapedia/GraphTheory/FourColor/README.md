@@ -163,6 +163,33 @@ of complete Four Colour endpoints and finite stabilization certificates.
 Universal cut supply and the pentagonal stopping case remain open; the
 classical coverage catalogue is unchanged.
 
+The [four-port interior law](FourPortInteriorReplacement.lean) changes an
+actual two-vertex patch while preserving its ordered face return. A connected
+exterior supplies planar class preservation. The colouring law keeps one
+joint witness and requires equal colours on the exchanged legs; it is not an
+unconditional boundary-support equivalence. The exchange has equal size.
+
+Its [residual consumer](ResidualInteriorExchange.lean) changes two internal
+attachments of the original cap. The [protected-path theorem](ResidualInteriorStopGeometry.lean)
+retains every original ring port and all thirty-six short stopping paths.
+The [corridor occurrence](ResidualInteriorCorridor.lean) derives the full
+embedded ring, cap shores and stopping guards from this changed source,
+independently of its colouring. The [stopping consumer](ResidualInteriorStopping.lean)
+then proves universal reconstruction through 336, 264 and 192 vertices and
+native colourability at every aligned odd height, with `264+72*r` vertices.
+Both reconstruction steps use the same actual intermediate colouring.
+
+The [22-root audit](ResidualInteriorAudit.lean) excludes complete classical
+endpoints and earlier supplied repair histories. One existing source word
+and seven common native repair commands remain. The
+[receipt](../../../../../tools/fourcolor/classical/residual-interior-exchange-measurements.json)
+separates the Lean laws from independent finite replay, which distinguishes
+the old and changed cap graph shapes by a refinement invariant. No new
+colouring table or full graph chart is added. This is one internal cap
+variation with an unbounded-height consumer; independently supplied cap
+growth and compact coverage of arbitrary maps remain open. No catalogue
+entry, original certificate dependency or checking-cost saving is credited.
+
 The [phase law](ZigzagTubePhaseReduction.lean) now composes shortening at
 every height and cyclic attachment phase, including wraparound. Removing
 two rows advances the right attachment by one port. Every final colouring

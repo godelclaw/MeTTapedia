@@ -1,0 +1,154 @@
+{
+  "classification": "KERNEL_CHECKED_ACTUAL_CAP_INTERIOR_VARIATION_AND_NATIVE_UNBOUNDED_HEIGHT_BRANCH; GENERAL_CAP_GROWTH_AND_SUPPLY_OPEN",
+  "claim": "An actual two-vertex cap exchange preserves the original ring occurrence, all protected stopping paths and one exact joint native field. Its changed-cap branch strictly reduces through 336, 264 and 192 vertices and reconstructs every proper smaller colouring.",
+  "symbolic_exchange": {
+    "module": "FourPortInteriorReplacement",
+    "vertices": 2,
+    "ordered_ports": 4,
+    "same_ordered_face_return": true,
+    "same_euler_mass": true,
+    "exterior_connectedness_required": true,
+    "joint_exchanged_leg_colour_equality_required": true,
+    "every_exterior_dart_colour_retained": true,
+    "central_edge_retained": true,
+    "strict_reduction": false,
+    "unconditional_boundary_support_equivalence": false
+  },
+  "actual_geometry": {
+    "source": "Original residual source, vertices 9 and 10",
+    "source_vertices": 228,
+    "complete_internal_stars_changed": 2,
+    "original_ordered_ring_ports_retained": 36,
+    "protected_short_returns_retained": 36,
+    "outside_connectedness": "Kernel checked decreasing ranks on retained original edges. Sixteen rank overrides and nine parent-slot overrides retain the existing source forest elsewhere.",
+    "ring_occurrence": "Complete vertex and dart equivalences with alpha, vertex and cyclic-rotation preservation.",
+    "guard_supply_independent_of_colouring": true
+  },
+  "universal_stop": {
+    "module": "ResidualInteriorStopping",
+    "two_successive_maps": [
+      336,
+      264,
+      192
+    ],
+    "removed_vertices_per_step": 72,
+    "every_proper_smaller_colouring_reconstructs": true,
+    "same_intermediate_colouring_in_both_steps": true,
+    "every_retained_cap_star_preserved": true,
+    "class": [
+      "connected",
+      "bridgeless",
+      "spherical",
+      "cubic"
+    ]
+  },
+  "native_branch": {
+    "theorem": "ResidualInteriorStopping.recognized_odd_branch",
+    "vertices": "264+72*r",
+    "domain": "r : Nat and phase : Fin 18 with phase+r=0",
+    "unbounded_height": true,
+    "one_actual_cap_interior_variation": true,
+    "unbounded_cap_interior_growth_proved": false,
+    "complete_four_colour_endpoint_used": false,
+    "existing_source_colour_values": 342,
+    "existing_shared_repair_commands": 7,
+    "new_stored_colour_values": 0
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit",
+    "roots": 22,
+    "dependency_declarations": 12939,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "generic_exchange_fixture_free": true,
+    "complete_four_colour_absent": true,
+    "earlier_supplied_repair_histories_absent": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FourPortInteriorReplacement",
+      "source_bytes": 8288,
+      "source_sha256": "984bd916830c94bec3f0695b634a42d27b0c8d1d12ec1b179a58a9df08c173b2",
+      "olean_bytes": 678928,
+      "frontend_wall_seconds_reported_by_lake": 5.6,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorExchange",
+      "source_bytes": 11598,
+      "source_sha256": "62813cd6ee28920f3cbe82607fcca305cc7b1253d24eefdb79f45fbc88f6575e",
+      "olean_bytes": 385400,
+      "frontend_wall_seconds_reported_by_lake": 11.0,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorStopGeometry",
+      "source_bytes": 12086,
+      "source_sha256": "8e1bd23e07f063ceed8cf59374061a1cd121bfeb3b43c16185424fd10abccf10",
+      "olean_bytes": 286360,
+      "frontend_wall_seconds_reported_by_lake": 3.9,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorCorridor",
+      "source_bytes": 7762,
+      "source_sha256": "c6157371e40881f82c3d5b2e3604a9268edaac3b7378158ee74fe20bd96f8ef5",
+      "olean_bytes": 429480,
+      "frontend_wall_seconds_reported_by_lake": 3.0,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorStopping",
+      "source_bytes": 7943,
+      "source_sha256": "ef8927280baccf7da97c9d0e110c4520838597878b6132bd540b0292fdefd638",
+      "olean_bytes": 462160,
+      "frontend_wall_seconds_reported_by_lake": 3.8,
+      "validated_by_lane_and_checkpoint_gate": true
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ResidualInteriorAudit",
+      "source_bytes": 5315,
+      "source_sha256": "a175e741767ea61cf2ba3e091ae047e8c5e5c243e5c3bc5a9c02a8a832a5fa2f",
+      "olean_bytes": 3608,
+      "frontend_wall_seconds_reported_by_lake": 7.8,
+      "validated_by_lane_and_checkpoint_gate": true
+    }
+  ],
+  "costs": {
+    "new_lean_source_bytes": 52992,
+    "new_olean_bytes": 2245936,
+    "new_full_rotation_charts": 0,
+    "new_stored_colouring_values": 0,
+    "finite_connectivity_overrides": 25,
+    "reported_module_frontend_seconds_total": 35.1,
+    "timing_scope": "Last successful fresh frontends for each new module, dependencies already built. Earlier source word and common repair history remain explicit base costs. These are local checking costs, not algorithmic runtime bounds or savings."
+  },
+  "program_replay": {
+    "program": "check_residual_interior_exchange.py",
+    "receipt": "residual-interior-exchange-replay.json",
+    "receipt_sha256": "ca2ca2f037c278195270cacc683887dff74274f9bd8edc3b15aac67ba4b41f78",
+    "scope": "Finite source star exchange, all original ports, short returns, literal stopping geometry, common native field and terminal properness. Different degree/neighbour refinement invariants distinguish the two retained cap graph shapes; this nonisomorphism check is program evidence, not a Lean theorem.",
+    "new_colouring_searches": 0
+  },
+  "validation": {
+    "audit_exit": 0,
+    "main_lane_and_research_checkpoint_exit": 0,
+    "classical_kernel_complete_exit": 0,
+    "independent_program_replay_exit": 0
+  },
+  "new_compression_credit": 0,
+  "counts": {
+    "coverage_configurations": 633,
+    "original_configuration_certificate_dependencies": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  },
+  "remaining": [
+    "Independently supplied cap-interior growth or broader geometric stopping alternatives, beyond one changed cap pair with arbitrary corridor height.",
+    "A strict reducing or separating alternative for stopped, colliding or returning constructions.",
+    "Compact occurrence supply and termination for the full intended planar class."
+  ]
+}

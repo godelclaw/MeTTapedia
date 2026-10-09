@@ -1,0 +1,80 @@
+{
+  "scope": "Finite original-source replay; universal reconstruction and unbounded-height coverage are separate Lean results.",
+  "exchanged_vertices": [
+    9,
+    10
+  ],
+  "removed_internal_attachments": [
+    [
+      9,
+      110
+    ],
+    [
+      10,
+      11
+    ]
+  ],
+  "new_internal_attachments": [
+    [
+      10,
+      110
+    ],
+    [
+      9,
+      11
+    ]
+  ],
+  "central_edge_retained": [
+    9,
+    10
+  ],
+  "complete_stars_replaced_in_cyclic_order": true,
+  "source_vertices": 228,
+  "source_face_lengths": {
+    "6": 100,
+    "5": 14,
+    "7": 2
+  },
+  "source_rotation_sha256": "f515c63d5b71988ebef0c47c60397759951e0c30f22796ac13331e0802711fb7",
+  "ordered_ring_ports_retained": 36,
+  "short_returns": {
+    "3": 32,
+    "2": 4
+  },
+  "exchanged_leg_colours_equal": true,
+  "all_retained_stars_proper": true,
+  "joint_seam_equalities": 18,
+  "literal_terminal_tait": true,
+  "stopping": {
+    "width": 18,
+    "source_vertices": 264,
+    "smaller_vertices": 192,
+    "deleted_vertices": 72,
+    "original_retained_slots_and_edges_preserved": true,
+    "source_face_lengths": {
+      "6": 118,
+      "5": 14,
+      "7": 2
+    },
+    "smaller_face_lengths": {
+      "6": 82,
+      "5": 14,
+      "7": 2
+    },
+    "replacement_class": "connected bridgeless spherical simple cubic rotation",
+    "wire": "left i to right i-1"
+  },
+  "cap_graph_hashes": [
+    "90c745a032eebde90952d7aa61d1f99f673856e2a5c19ad10dd3dbbd939bc3f8",
+    "eddedd92cf6ff525dbdcae5d318586114230606e91a50694baf1ca2eef6c12ec"
+  ],
+  "cap_graphs_certifiably_nonisomorphic_by_different_hashes": true,
+  "new_stored_colour_values": 0,
+  "new_colouring_searches": 0,
+  "sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "StoppedRowResidualRepair.lean": "da855e200df7e4f666367e81b410bc7da9237e888398bdf56b36b0e36ba18001",
+    "StoppedResidualJointRepair.lean": "384ba9fc59ae7bb9d4f2b9a7753af7cb2f19ea498fc69dbcb6397feb00251509",
+    "check_residual_interior_exchange.py": "01e6d47f149daa7258e1783d0d6177e2efcfaa3161771d69f217900700795117"
+  }
+}
