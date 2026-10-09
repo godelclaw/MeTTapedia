@@ -78,13 +78,12 @@ Analytic original-energy prices pay evolving reference-parent sources and
 specified stochastic and mixed-pressure histories at every finite amplitude.
 Identified reserves pay complete invariant component and cellular families;
 an enclosed unequal-parent history retains positive intrinsic renewal.
-Generated-parent head work and mixed pressure have original growth prices.
-The full channel heat equation bounds accumulated parent strain, which
-also pays transport in a budgeted passive stochastic value. Its direct
-deformation, pressure and born variations have finite original prices.
-A companion whole-fluid observer retains generated channels and shared
-pressure geometry, leaving one joint intrinsic history open. These partial
-payments do not close the independent-amplitude family.
+Full channel smoothing bounds accumulated parent strain, which pays
+transport and explicit parent sources in a budgeted stochastic value.
+Keeping the actual remaining budget halves the quadratic growth cap.
+Whole-fluid intrinsic work changes sign with the original amplitudes.
+Its complete signed history payment and the independent-amplitude family
+remain open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -233,6 +232,14 @@ and born variations. Intrinsic and full joint channel observer recharge
 remain together in one explicit open history.
 Its companion full-fluid contract observes the whole evolving field,
 retains all diffusion and leaves a joint intrinsic source budget open.
+
+Section~\ref{sec:current-budget-renewal} sharpens that contract using the
+actual remaining budget. Complete original NS recurrences show positive
+whole-fluid intrinsic return on an unbounded amplitude region. The
+global budget variation cannot cancel that return through its locally
+flat zero-budget branch. A one-sided current-budget variation retains
+the physical Bellman comparison and halves the quadratic original growth
+price; its complete intrinsic history payment remains open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -10118,6 +10125,192 @@ not a claim about an active optimum. The stochastic/Bellman, uniform
 polarization, BV comparison and physical continuation arguments are
 analytic; finite operator checks are exact, not new Lean PDE certificates.
 
+\subsection{Current-budget comparison and actual whole-fluid renewal}
+\label{sec:current-budget-renewal}
+
+The full-field consumer retains shared pressure geometry. Its remaining
+work must therefore be calculated against the actual whole fluid, rather
+than assigned the remainder-only degree-thirteen law. The same calculation
+also distinguishes a conservative variation over all budgets from the
+variation near the physically remaining budget.
+
+\paragraph{The actual original return depends on parent amplitudes.}
+Use the original data
+$u_0=(A\cos y+B\cos z,0,C\cos x)$ and
+$U_0=(A\cos y,0,C\cos x)$, with independent finite $A,B,C$ and $\nu>0$.
+Keep the complete actual $u,U,K,r$ and their canonical pressures.
+The full remainder begins at time two and $N(r)$ at time four.
+Complete NS coefficients through time four therefore determine the
+whole observer work through time six:
+\begin{equation}\label{eq:current-budget-original-return}
+ \begin{split}
+ DJ_u[N(r)]&=c_5t^5+c_6t^6+O(t^7),\\
+ c_5&=\frac{A^2B^2C^2}{17280}
+ [20A^4-60A^2B^2+3A^2C^2-20B^4+12B^2C^2+20C^4],\\
+ c_6&=-\frac{A^2B^2C^2\nu}{17280}
+ [300A^4-495A^2B^2+79A^2C^2-240B^4+14B^2C^2+180C^4].
+ \end{split}
+\end{equation}
+All coefficients through time four vanish. These are full spatial
+convolutions, with no Galerkin closure. The changing receiver contributes
+$A^4B^2C^4/480$ at time five; the changing self-source contributes the
+$c_5$ polynomial with $-33A^2C^2$ in place of $+3A^2C^2$.
+Both terms belong to the same original history.
+
+Unit amplitudes give $c_5=-5/3456$, while $(3,1,1)$ gives $373/640>0$
+and $(1,1,3)$ gives $113/128>0$. This is a whole-fluid work sign, not a
+sign assignment to the complete value correction. The positive region
+is unbounded: put $x=A^2$, $y=B^2$, $z=C^2$ and $x=4y+d$, $d\ge0$.
+The bracket in $c_5$ becomes
+\[
+ 20d^2+100dy+60y^2+3dz+24yz+20z^2>0
+ \quad\hbox{if }ABC\ne0.
+\]
+Thus $|A|\ge2|B|$ gives a positive original return at every fixed
+positive viscosity. Different dominant-parent regions give a negative
+return. Geometry and source evolve together; neither work sign is assumed
+permanent.
+
+\paragraph{The global budget envelope has a nonnegative floor here.}
+Take $u_0\ne0$; the zero datum has zero observer and needs no payment.
+All original modes have $|k|^2=1$. Consequently
+\begin{equation}\label{eq:current-budget-heat-flat}
+ \begin{split}
+ h(e^{s\Delta}u_0)&=-a_0e^{-4s},\\
+ a_0&=\frac38[A^4+4A^2B^2+4A^2C^2+B^4+4B^2C^2+C^4]>0,\\
+ L&=|A|+|B|+|C|,\qquad
+ \varepsilon\le\min\{L,a_0/(65610L^3)\}.
+ \end{split}
+\end{equation}
+The last bound gives an open ambient, fixed-mean Wiener neighborhood
+of the full datum, using norm $\sum_k(1+|k|)|w_k|$.
+For $0\le s\le1$, the baseline is at most $-a_0/81$ and the complete
+tensor variation error is at most $405L^3\varepsilon\le a_0/162$.
+For cooling horizons $a\ge1$, $G_a(u_0)\le-a_0/8$ and the uniform
+quartic variation error is at most
+$256a_0/19683<a_0/8$. Every positive pure-heat horizon is therefore
+strictly negative throughout the neighborhood: $V_0$ is identically zero.
+
+The actual $u(t)$ remains in that neighborhood on one original short
+interval. The global $\mathfrak D_H$ includes budget zero, hence
+$\mathfrak D_H(u;N(r))\ge0$ there. On the positive amplitude region,
+the entire preceding $\mathcal P_{\rm joint}$ is consequently positive
+on an actual nonempty interval. This refutes universal nonpositive
+intrinsic work for that global envelope. It does not refute a finite
+original allowance.
+
+A common original short Sobolev interval, uniform for $0\le\nu\le1$,
+retains the positive work at a fixed sufficiently small time. Since
+$D_{\rm full}=\nu D_1$ has a uniform local upper cap, sufficiently small
+positive viscosity also gives
+$\mathcal P_{\rm joint}>D_{\rm full}$ at that time. This refutes an
+\emph{instantaneous} subunit-diffusion law; it does not compare discounted
+integrated histories or rule out their finite original payment.
+The interval and viscosity transfers are analytic, with complete exact
+recurrences. No forced flow, later reset or singularity is constructed.
+
+\paragraph{Retain the actual remaining budget in the variation.}
+Keep the same $V_\xi$ and the actual
+$\xi(t)=\Xi_H-\int_0^t\mathcal W_1(K)$. For $0\le\xi\le\Xi_H$,
+define the one-sided local
+upper variation
+\begin{equation}\label{eq:current-budget-local-variation}
+ \begin{split}
+ \mathfrak D^-_\xi(w;z)
+ &=\limsup_{\substack{0\le\eta\le\xi,\ \eta\to\xi\\
+                 y\to w\ (\mathcal A^1),\ \delta\downarrow0}}
+       \frac{V_\eta(y+\delta z)-V_\eta(y)}{\delta},\\
+ |\mathfrak D^-_\xi(w;z)|
+ &\le L_\xi\|w\|_4^3\|z\|_4,\qquad
+ \mathfrak D^-_\xi(w;z)\le\mathfrak D_H(w;z).
+ \end{split}
+\end{equation}
+The mean is fixed, $z$ has zero mean, and $\eta=\xi$ is allowed.
+This variation is finite and sublinear. At budget zero it is exactly
+the state variation of $V_0$, so it is zero in the displayed flat
+neighborhood. No sign is assigned at the actual positive remaining
+budget. Nearby states and near-current budgets can still overprice work;
+no exact active-optimum derivative is asserted.
+
+An actual short passive parent segment ends with budget
+$\eta=\xi(t+\delta)\le\xi(t)$ and $\eta\to\xi(t)$.
+The same Bellman concatenation and uniform state comparison therefore
+use $\mathfrak D^-_{\xi(t)}$ in place of $\mathfrak D_H$.
+No budget derivative is assumed. Budget monotonicity and uniform local
+state comparison retain the upper BV measure inequality, with no positive
+singular resource. All complete physical source terms remain.
+
+\paragraph{Spending the budget improves the original growth cap.}
+Write $a=8+20C_\nabla$, $c_0=6\sqrt3$ and
+$s(t)=\Xi_H-\xi(t)=\int_0^t\mathcal W_1(K)$.
+The joint quartic variation price is now
+$L_J+L_{\xi(t)}=640/3+(128c_0/3)\xi(t)$.
+Define
+\begin{equation}\label{eq:current-budget-growth-primitive}
+ \begin{split}
+ k_{\rm cur}&=[4c_0+a(640/3+(128c_0/3)\xi(t))]\mathcal W_1(K),\\
+ \int_0^t k_{\rm cur}
+   &=(4c_0+640a/3)s+(128ac_0/3)(\Xi_Hs-s^2/2)\\
+   &\le\mathcal K_H:=(4c_0+640a/3)\Xi_H+(64ac_0/3)\Xi_H^2.
+ \end{split}
+\end{equation}
+The quadratic coefficient is half that in the previous fixed-budget
+growth cap. This is a finite original bound, not a separately integrable
+product assumption or a renewed allowance at a seam.
+
+\begin{proposition}[Current-budget full-fluid reserve; analytic]
+\label{prop:current-budget-reserve}
+Put $\beta_{\rm cur}=e^{-\int_0^t k_{\rm cur}}$ and
+$\Sigma_{\rm cur}=\beta_{\rm cur}[J_u+V_{\xi(t)}(u)+\kappa_H]$.
+Every same-original smooth prefix satisfies
+\begin{equation}\label{eq:current-budget-physical-balance}
+ \begin{split}
+ \Sigma_{\rm cur}'+\beta_{\rm cur}D_{\rm full}(u)
+    &\le\beta_{\rm cur}\mathcal P_{\rm cur},\\
+ \mathcal P_{\rm cur}&=DJ_u[N(r)]
+             +\mathfrak D^-_{\xi(t)}(u;N(r)),\\
+ \beta_{\rm cur}&\ge e^{-\mathcal K_H}>0,\qquad
+ \Sigma_{\rm cur}(0)\le Q_{\Xi_H}\|u_0\|_4^4+\kappa_H.
+ \end{split}
+\end{equation}
+All explicit parent sources are priced and all full-fluid diffusion
+remains. The entire intrinsic history on the right remains unpaid.
+\end{proposition}
+\begin{proof}
+Use the actual passive endpoint in the one-sided variation. Sublinearity
+prices $h_D,h_P,h_K$ with $L_J+L_{\xi(t)}$, keeping $N(r)$ joint against
+the whole observed field. The $J_u$ transport price is unchanged.
+Multiply the complete stock/Bellman comparison by $\beta_{\rm cur}$.
+Since $s'=\mathcal W_1(K)$ and $\xi=\Xi_H-s$, the displayed quadratic
+primitive gives its original positive discount cap. Nothing is inferred
+about the intrinsic history from the finite initial stock.
+\end{proof}
+
+One original finite $R_H$ and $0\le\theta<1$ must still satisfy
+\begin{equation}\label{eq:current-budget-history-contract}
+ \int_0^T\beta_{\rm cur}\mathcal P_{\rm cur}
+ \le R_H+\theta\int_0^T\beta_{\rm cur}D_{\rm full}(u)
+ \quad\hbox{before every same-datum smooth prefix }T\le H.
+\end{equation}
+This \emph{complete signed payment is open}. Its payment would bound
+the actual full $L^4$ norm and give periodic continuation.
+The earlier discount can also be retained with the smaller pointwise
+variation. No domination of \emph{differently weighted} signed histories
+is inferred merely from the pointwise variation comparison.
+Every seam carries the actual $u,K,r,\xi$, discount and spent resources.
+No control is identified with an applied fluid force.
+
+CBR1--CBR6 in \path{current_budget_renewal.py} pin the accepted input,
+retain all original Fourier outputs, reconstruct every coefficient by
+nine independent pressure-gradient NS recurrences, and compare the whole
+quartic variation with an independent pressure-adjoint receiver. The
+signed amplitude regions, heat radius and complete growth primitive
+are checked exactly. The local PDE, heat-flat neighborhood, Bellman/BV
+and conditional continuation arguments are analytic. The sharper
+current-budget intrinsic payment, complete coupled-family closure,
+general geometry, moving scales and whole-space transfer remain open;
+no new Lean PDE theorem or axiom is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -10436,6 +10629,11 @@ Original parent budget in the thermal value
    full commutator and original channel bounds price direct parent variations
  & Whole-fluid joint intrinsic budget remains open; the remainder
    alternative still retains channel recharge. No full-family closure \\
+Current-budget whole-fluid renewal
+ & Exact original amplitude-dependent return and independent NS recurrences;
+   analytic one-sided comparison halves the quadratic growth cap
+ & The refined signed intrinsic history remains unpaid; positive bursts
+   do not refute a finite original allowance \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -10709,6 +10907,13 @@ The current source entry points are:
        pressure and joint quartic variations retain channel motion in
        the state. The stochastic Bellman comparison and parent prices
        are analytic; the joint intrinsic history remains open.
+ \item \path{current_budget_renewal.py}, with its result archive:
+       CBR1--CBR6 retain the actual current-budget variation and its
+       original growth primitive, complete amplitude-dependent whole
+       intrinsic return, changed receiver/source and nine independent
+       original NS recurrences. The pure-heat flat branch identifies
+       an overestimate in the global budget envelope. The analytic
+       sharper history contract remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

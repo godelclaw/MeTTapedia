@@ -70108,3 +70108,130 @@ periodic data. No new Lean certificate, full coupled-family payment,
 arbitrary-history closure, moving-scale or whole-space transfer is claimed.
 Forcing changes the energy/channel/strain banks and contributes its entire
 observer defect; unforced budgets are not assigned to forced flows.
+
+## Current-budget comparison and actual whole-fluid renewal
+
+The [checker](current_budget_renewal.py) and
+[receipt](current_budget_renewal_results.json) refine the full-fluid
+stochastic reserve while calculating its original coupled-family return.
+The complete signed payment remains open. The actual remaining budget
+is part of the physical state; a variation over every possible budget
+can overprice inactive branches.
+
+### Complete actual original return
+
+Take u0=(A cos y+B cos z,0,C cos x), U0=(A cos y,0,C cos x), nu>0,
+with independent finite amplitudes. Retain complete u,U,K,r and pressure.
+The remainder begins at t^2 and N(r) at t^4. Actual velocity coefficients
+through time four determine the complete whole-fluid work through six:
+
+    DJ_u[N(r)]=c5 t^5+c6 t^6+O(t^7)
+    c5=A^2B^2C^2/17280 *
+      (20A^4-60A^2B^2+3A^2C^2-20B^4+12B^2C^2+20C^4)
+    c6=-A^2B^2C^2 nu/17280 *
+      (300A^4-495A^2B^2+79A^2C^2-240B^4+14B^2C^2+180C^4).
+
+Every earlier coefficient vanishes. All Fourier convolution outputs are
+retained; time-degree truncation is not a closed finite-mode fluid model.
+
+| Original amplitudes | Complete coefficient c5 |
+|---|---|
+| (1,1,1) | -5/3456 |
+| (3,1,1) | 373/640 |
+| (1,1,3) | 113/128 |
+| (1,3,1) | -2009/1920 |
+| (2,-1,3) | 79/20 |
+
+The changing whole receiver contributes A^4B^2C^4/480 at time five.
+The changed self-source contributes the c5 polynomial with -33A^2C^2
+in place of +3A^2C^2. Their sum is the actual original work. The
+positive region includes ABC!=0 and A^2>=4B^2: putting A^2=4B^2+d,
+the bracket is a strictly positive polynomial in d,B^2,C^2. A different
+dominant-parent region has a negative return. No permanent sign of the
+complete history or current-budget correction is inferred.
+
+### A flat heat branch exposes the global-envelope overestimate
+
+For nonzero u0 all original modes have |k|^2=1, and
+
+    h(exp(s Delta)u0)=-a0 exp(-4s)
+    a0=3(A^4+4A^2B^2+4A^2C^2+B^4+4B^2C^2+C^4)/8>0
+    L=|A|+|B|+|C|, epsilon<=min(L,a0/(65610L^3)).
+
+In the ambient fixed-mean Wiener norm sum_k(1+|k|)|w_k|, that radius
+gives a flat open neighborhood for the pure-heat V0. On cooling times
+0<=s<=1, the complete tensor variation is at most 405L^3 epsilon,
+less than the negative baseline gap. On all horizons a>=1, the uniform
+quartic variation is at most 256a0/19683<a0/8, retaining the complete
+negative integrated heat gap. Consequently V0 is identically zero.
+The zero datum has zero value and zero physical source.
+
+Actual u(t) stays in this neighborhood on an original short interval.
+The global D_H includes budget eta=0, so D_H(u;N(r))>=0 there.
+Thus its whole Pjoint is positive on an actual original interval when
+c5>0. This refutes universal nonpositive work for the global envelope,
+not an original finite allowance. A common short smooth interval and
+sufficiently small positive viscosity also refute an instantaneous
+subunit-diffusion payment. That comparison does not refute a discounted
+integrated allowance or construct a singularity.
+
+### The physically remaining budget gives a sharper consumer
+
+For 0<=xi<=XiH define the one-sided local state variation
+
+    Dminus_xi(w;z)=limsup [V_eta(y+delta z)-V_eta(y)]/delta
+      with 0<=eta<=xi, eta->xi, y->w in A1, delta->0+.
+
+The mean is fixed and z has zero mean; eta=xi is allowed. It is
+sublinear, is bounded in absolute value by Lxi||w||4^3||z||4, and is
+at most the old D_H. At xi=0 it is zero in the heat-flat neighborhood.
+Its sign at the actual positive remaining budget is **open**. It is a
+conservative local value variation, not the derivative of an asserted
+active finite control.
+
+Actual passive parent segments end with eta=xi(t+delta)<=xi(t),
+approaching xi(t). Bellman concatenation therefore uses this one-sided
+variation in the full physical equation. No budget derivative or new
+resource is assumed. All parents, phases and generated channels remain.
+
+Let a=8+20Cgrad, c0=6sqrt(3), spent=XiH-xi(t). The growth price is
+
+    kcur=[4c0+a(640/3+(128c0/3)xi(t))]W1(K)
+    integral kcur=(4c0+640a/3)spent
+                  +(128a c0/3)(XiH spent-spent^2/2)
+    KH=(4c0+640a/3)XiH+(64a c0/3)XiH^2
+    beta_cur=exp(-integral kcur)>=exp(-KH)>0.
+
+KH is finite from the full original datum, viscosity and prescribed
+horizon. Its quadratic coefficient is half the earlier fixed-budget cap.
+The full reserve and physical comparison become
+
+    Sigma_cur=beta_cur[J_u+V_xi(u)+kappaH]
+    Sigma_cur0<=Q_(XiH)||u0||4^4+kappaH
+    Sigma_cur'+beta_cur Dfull(u)<=beta_cur Pcur
+    Pcur=DJ_u[N(r)]+Dminus_xi(t)(u;N(r)).
+
+All explicit parent sources are priced; all full-fluid diffusion remains.
+ONE finite original RH and theta<1 must still pay the **entire signed
+Pcur history** before ALL same-datum smooth prefixes. This estimate is
+**open**. It would give the same periodic continuation premise. The
+earlier discount may also be retained with the smaller pointwise
+variation; no dominance of differently weighted signed histories is
+claimed. At every seam retain whole u,K,r, remaining xi, discount and
+resources already spent.
+
+CBR1--CBR6 compare the full quartic variation with an independent
+pressure-adjoint receiver, reconstruct every actual velocity coefficient
+by nine independent pressure-gradient NS derivative recurrences, and
+check the original amplitude regions, complete heat radius and original
+growth primitive.
+
+    python3 lean/navier-stokes/labs/current_budget_renewal.py
+
+The heat-flat neighborhood, actual local-history transfer, one-sided
+Bellman/BV comparison and continuation implication are analytic. Finite
+Fourier and polynomial checks are exact. No new Lean declaration or axiom,
+complete independent-family payment, arbitrary-history closure, moving
+scale or whole-space transfer is claimed. External forcing changes the
+physical banks and adds its full observer defect; no unforced allowance
+is assigned to forced flows.

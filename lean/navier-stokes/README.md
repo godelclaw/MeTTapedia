@@ -141,6 +141,21 @@ The Bellman, stochastic and continuation comparisons are analytic,
 supported by exact full operators and original births; no new Lean PDE
 certificate, moving-scale or whole-space result is claimed.
 
+The [current-budget comparison](labs/README.md#current-budget-comparison-and-actual-whole-fluid-renewal)
+retains variation near the actual remaining parent-strain allowance.
+This preserves the complete physical Bellman comparison and halves the
+quadratic part of the original growth cap, retaining all full-fluid
+diffusion. Complete original NS recurrences separately identify the
+whole-fluid intrinsic return: its leading coefficient changes sign with
+parent amplitudes and is positive on an unbounded region. A locally flat
+pure-heat branch shows why the older global budget envelope cannot cancel
+that positive return. The sharper current-budget variation has no assumed
+sign; its full original-history payment remains open. Exact full operators,
+pressure-adjoint work and nine independent NS recurrences support the
+analytic local-history, stochastic comparison and continuation arguments.
+No new Lean PDE theorem, complete coupled-family payment, general-history
+closure, moving-scale or whole-space transfer is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
