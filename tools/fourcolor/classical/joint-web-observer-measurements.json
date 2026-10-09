@@ -1,0 +1,77 @@
+{
+  "classification": "KERNEL_CHECKED_EXACT_COMMAND_NORMALIZATION_AND_INDEPENDENT_FINITE_OBSERVER_COUNTEREXAMPLE",
+  "formal_theorems": {
+    "merge_admitted": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.merge_admitted",
+    "run_admitted": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.run_admitted",
+    "run_physical": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.run_physical",
+    "normalize_run": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_run",
+    "normalize_alternating": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_alternating",
+    "normalize_length": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_length",
+    "normalized_repair": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalized_repair"
+  },
+  "formal_scope": "Every admitted finite shared-command history can merge adjacent equal colour pairs, retaining the identical actual start and final fields, no greater length and every reconstruction predicate on the final field. Existence of a useful repair remains open.",
+  "audit": {
+    "roots": 8,
+    "dependency_declarations": 5156,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "stored_repair_data_absent": true
+  },
+  "observed_frontend_seconds_with_dependencies_built": {
+    "RotationPatchCommandComposition": 3.0,
+    "RotationPatchCommandCompositionAudit": 4.0
+  },
+  "source_sha256_by_path": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RotationPatchCommandComposition.lean": "e8415c7fe5e4a9bd5671ae8c4e206ce24019508c4ab1e5fcf07eeaabf1b77a12",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RotationPatchCommandCompositionAudit.lean": "83df6e2a619141d7aacfb1ec3ce52f66c601447cb733b96763c9668de4b1f70f"
+  },
+  "new_lean_source_bytes": 11354,
+  "program_replay": "joint-web-observer-replay.json",
+  "input_file": "joint-web-observer-inputs.json",
+  "input_bytes": 1937,
+  "new_colouring_table_bytes": 0,
+  "counterexample": {
+    "source_vertices": 228,
+    "smaller_vertices": 192,
+    "hidden_cycle_edges": 10,
+    "shared_word_and_all_three_matchings": true,
+    "shared_immediate_boundary_effect_set": true,
+    "shared_visible_path": {
+      "pair": [
+        2,
+        3
+      ],
+      "ports": [
+        4,
+        20
+      ]
+    },
+    "path_supports_equal": true,
+    "different_post_path_matchings": true,
+    "distinguishing_next_path": {
+      "pair": [
+        1,
+        2
+      ],
+      "ports": [
+        0,
+        2
+      ]
+    }
+  },
+  "counterexample_scope": "The boundary word and all three current endpoint matchings do not determine port-labelled successor observations. This independent finite program replay does not refute existence of some useful repair or every compositional proof.",
+  "remaining": [
+    "Universal compatible repair for every proper colouring of the literal 192-vertex replacement.",
+    "Uniform class-preserving reduction with independent occurrence supply on a larger unbounded class.",
+    "Subsequent progress or a native terminal base and coverage integration."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}

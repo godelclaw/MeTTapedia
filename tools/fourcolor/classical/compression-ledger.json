@@ -3633,6 +3633,15 @@
       "literal_control_input_bytes": 10023,
       "new_lean_source_bytes": 12172,
       "credited_compression": false
+    },
+    {
+      "name": "Joint boundary matching observer and exact command normalization",
+      "record": "joint-web-observer-measurements.json",
+      "status": "Uniform command normalization kernel checked; joint observer counterexample independently replayed.",
+      "scope": "Every admitted finite shared-command history can merge adjacent equal colour pairs, retaining the identical actual start and final fields, no greater length and every reconstruction predicate on the final field. Existence of a useful repair remains open. The boundary word and all three current endpoint matchings do not determine port-labelled successor observations. This independent finite program replay does not refute existence of some useful repair or every compositional proof.",
+      "credited_compression": false,
+      "new_strategy_certificate_bytes": 0,
+      "new_colouring_table_bytes": 0
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",
@@ -7461,5 +7470,76 @@
       "kernel_seconds_saved": 0
     },
     "receipt": "stopped-row-residual-geometry-measurements.json"
+  },
+  "exact_repair_command_composition": {
+    "formal_theorems": {
+      "merge_admitted": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.merge_admitted",
+      "run_admitted": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.run_admitted",
+      "run_physical": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.run_physical",
+      "normalize_run": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_run",
+      "normalize_alternating": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_alternating",
+      "normalize_length": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalize_length",
+      "normalized_repair": "Mettapedia.GraphTheory.FourColor.RotationPatchCommandComposition.normalized_repair"
+    },
+    "formal_scope": "Every admitted finite shared-command history can merge adjacent equal colour pairs, retaining the identical actual start and final fields, no greater length and every reconstruction predicate on the final field. Existence of a useful repair remains open.",
+    "audit": {
+      "roots": 8,
+      "dependency_declarations": 5156,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_absent": true,
+      "stored_repair_data_absent": true
+    },
+    "observed_frontend_seconds_with_dependencies_built": {
+      "RotationPatchCommandComposition": 3.0,
+      "RotationPatchCommandCompositionAudit": 4.0
+    },
+    "new_lean_source_bytes": 11354,
+    "new_colouring_table_bytes": 0,
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    }
+  },
+  "joint_boundary_matching_observer_experiment": {
+    "classification": "INDEPENDENT_FINITE_PROGRAM_COUNTEREXAMPLE",
+    "receipt": "joint-web-observer-measurements.json",
+    "counterexample": {
+      "source_vertices": 228,
+      "smaller_vertices": 192,
+      "hidden_cycle_edges": 10,
+      "shared_word_and_all_three_matchings": true,
+      "shared_immediate_boundary_effect_set": true,
+      "shared_visible_path": {
+        "pair": [
+          2,
+          3
+        ],
+        "ports": [
+          4,
+          20
+        ]
+      },
+      "path_supports_equal": true,
+      "different_post_path_matchings": true,
+      "distinguishing_next_path": {
+        "pair": [
+          1,
+          2
+        ],
+        "ports": [
+          0,
+          2
+        ]
+      }
+    },
+    "scope": "The boundary word and all three current endpoint matchings do not determine port-labelled successor observations. This independent finite program replay does not refute existence of some useful repair or every compositional proof.",
+    "input_bytes": 1937,
+    "new_colouring_table_bytes": 0,
+    "credited_compression": false
   }
 }

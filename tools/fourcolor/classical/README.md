@@ -1,5 +1,37 @@
 # Classical Four Colour sources and compression baseline
 
+The [command-composition and observer receipt](joint-web-observer-measurements.json)
+separates a uniform Lean law from an independently replayed finite obstruction.
+`RotationPatchCommandComposition` merges consecutive commands using the same
+colour pair by exclusive-or of their shared vertex selections. Every finite
+history has a normalized history with adjacent pairs distinct, no greater
+length and the identical actual final edge field. Properness, saturated-region
+interpretation and any reconstruction predicate on that final field are
+preserved. This justifies omitting adjacent equal-pair stages in repair search;
+it does not supply a successful history. The eight-root audit excludes complete
+Four Colour endpoints and stored repair data.
+
+The finite observer replay uses the existing 228-to-192 input. Two reachable
+proper retained colourings have the same ordered boundary word and all three
+bichromatic endpoint matchings, and the same immediate boundary effects. They
+differ by a closed ten-edge component. Switching the same blue-purple path
+between ports 4 and 20, with identical edge support, leaves their boundary words
+equal but produces different matchings. A red-blue path between ports 0 and 2
+then exists in only one state. These observations cannot determine labelled
+repair updates without additional information about the actual colouring.
+The replay is an independent program check, not a Lean counterexample or an
+obstruction to every possible repair. The 1,937-byte command input reuses the
+existing source and smaller colouring; no new colouring table is added.
+
+```sh
+python3 tools/fourcolor/classical/check_joint_web_observer.py \
+  --output tools/fourcolor/classical/joint-web-observer-replay.json
+```
+
+Universal reconstruction of the larger replacement, independent occurrence
+supply and wider geometric coverage remain open. No catalogue entry,
+certificate dependency or checking-time saving is credited.
+
 The [large stopping-map geometry receipt](stopped-row-residual-geometry-measurements.json)
 certifies the literal 228-to-192 deletion independently of its supplied
 colouring history. Both actual cyclic orders give connected, bridgeless,
