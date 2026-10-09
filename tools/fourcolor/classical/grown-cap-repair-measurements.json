@@ -1,0 +1,117 @@
+{
+  "classification": "KERNEL_CHECKED_ALL_INPUT_KEMPE_CONNECTIVITY_ON_FIRST_GROWN_CAP; AMBIENT_REDUCTION_AND_FAMILY_SUPPLY_OPEN",
+  "graph": {
+    "vertices": 76,
+    "edges": 207,
+    "old_cap_vertices": 58,
+    "new_annular_vertices": 18,
+    "original_old_cap_adjacencies_retained_exactly": true,
+    "spherical_collar_checked": true
+  },
+  "theorems": {
+    "selector": "FourColor.GrownCapGeometry.every_input_selects",
+    "native_colourability": "FourColor.GrownCapRepair.native_colourable",
+    "all_input_connectivity": "FourColor.GrownCapRepair.connected",
+    "actual_component_history": "FourColor.GrownCapRepair.every_input_history"
+  },
+  "contract": "Every pair of proper four-colourings of this exact cap graph is joined by a finite history of actual original Kempe components. Selection is derived from planar collar geometry and uses at most one component switch. Neither a successful repair history nor a source target colouring is supplied.",
+  "mechanism": {
+    "selected_local_identifications": 4,
+    "identification_frames": 5,
+    "shared_joint_witnesses": 4,
+    "native_witness_construction": "Greedy reconstruction from checked three-neighbour orders on auxiliary graphs.",
+    "quotient_history_lifting": "Original vertex fibres and original edge witnesses are verified; a quotient switch may lift to multiple actual original components."
+  },
+  "scope_limits": [
+    "The cap graph and coned rotation are kernel checked. The decoding from the grown primal source is independently program checked; a full Lean face-dual correspondence for the grown source remains open.",
+    "The theorem concerns the isolated cap graph. It does not assert that its switches are valid with arbitrary exterior attachments or that they retain the needed exterior observations.",
+    "Identification quotients are auxiliary graphs, not class-preserving planar replacement maps.",
+    "Only the selector has a one-switch bound. Full repair has finite existence, without a uniform history-length or executable runtime bound.",
+    "One grown cap does not establish a uniform varying-cap family, independent occurrence supply or general planar coverage."
+  ],
+  "data": {
+    "geometry_chart_bytes_by_module": {
+      "GrownCapRows": 3990,
+      "GrownCapFoldData": 10680
+    },
+    "total_new_geometry_chart_bytes": 14670,
+    "new_colour_table_bytes": 0,
+    "new_stored_repair_histories": 0,
+    "new_lean_source_bytes": 102900
+  },
+  "audit": {
+    "roots": 17,
+    "dependency_declarations": 20734,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "bulk_repair_data_absent": true,
+    "fixed_source_colour_word_absent": true
+  },
+  "observed_frontend_seconds_with_dependencies_available": {
+    "GrownCapRows": 237,
+    "GrownCapGeometry": 3.8,
+    "GrownCapFoldData": 372,
+    "GrownCapFolds": 4.4,
+    "GrownCapRepair": 2.0,
+    "GrownCapAudit": 8.2
+  },
+  "cost_scope": "Geometry replay remains expensive. These are observed module frontend times, not a runtime theorem or a fresh full-build benchmark. No checking-time saving is credited.",
+  "independent_program_check": {
+    "generator": "generate_annular_fold_geometry.py --check",
+    "exit_code": 0,
+    "auxiliary_single_fold_planarity": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "planarity_scope": "Exact program checks of the auxiliary graphs, not kernel-certified nonplanarity."
+  },
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/AnnularFoldSelection.lean": "8c364eeb1ad1eb81d25e6330c38138fc341111912e8cd4928090a474da414655",
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/Identification.lean": "8f3950478f004b4cd19c817443f5e5b605bcf5857ad3e169623a3bc5162145cc",
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/OrderedColouring.lean": "ce3110276f23b2ffff28c82978797b1ee56a583af8a68879c44449ae7c1c7248",
+    "lean/fourcolor-classical/MettapediaFourColor/AnnularFoldGeometry.lean": "57e3f7f217ee2c583bd8f6e517811aa16af08c781f02d862b2880b67c467e7b9",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapRows.lean": "a3602cf96276f645fa2cc4f16fe2cbf4f7b5d8abe3c69166caa93a83d4583c8f",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapGeometry.lean": "ade752019035fb8bd5343877da9fac45cc035119267bff6a8d6dd23aae761e7d",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapFoldData.lean": "ea2176113c61530402e6a6cd05606f891a0c4eba7b4e37b303fbb58011ef6e6a",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapFolds.lean": "8264309fa72aba3e5e79055ed1e021c425496bc4da7e2fa7b02c08ada4971fd1",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapRepair.lean": "2ce4b6ed916d6e2844ab1d9787a1cc36086d77759978598e56ef3034435c863d",
+    "lean/fourcolor-classical/MettapediaFourColor/GrownCapAudit.lean": "fcc9d3122affbc58999aff3fb8b78e4422e50c074ee55772030f755225e674bb",
+    "tools/fourcolor/classical/generate_annular_fold_geometry.py": "5c990ca01339c35c4b3b53bdeadc9318aa5eab3e0b274dcaf4eca7bf7ded247d"
+  },
+  "input_sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "StoppedCapDualData.lean": "9ad62744dc1945fbc553b422b374b851d11b724944d51b07ef53b660034e9d3b",
+    "StoppedRowResidualGeometry.lean": "8a87e89797c6a57c1c35d4e46c086cd049fcccb57ddb01bd6938e21607fe8e7b"
+  },
+  "validation": {
+    "focused_audit_build_exit": 0,
+    "generated_geometry_replay_exit": 0,
+    "lane_build_exit": 0,
+    "classical_build_exit": 0,
+    "focused_target": "MettapediaFourColor.GrownCapAudit",
+    "lane_targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "classical_target": "kernelComplete"
+  },
+  "remaining": [
+    "Faithful grown-source face readings and arbitrary surrounding-map reconstruction.",
+    "A literal class-preserving strictly smaller replacement retaining all chords.",
+    "Genuine cap-interior or attachment variation and independently supplied occurrence on a larger unbounded class.",
+    "Repeated strict progress or a native terminal base, with two compatible reconstructions.",
+    "Integration of a named coverage branch and general compact planar coverage."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}

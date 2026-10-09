@@ -1,5 +1,32 @@
 # Classical Four Colour sources and compression baseline
 
+The [grown-cap repair receipt](grown-cap-repair-measurements.json) certifies
+a new all-input result on the first grown cap's 76-vertex, 207-edge face
+graph. Every pair of proper four-colourings is joined by a finite history
+of actual components of that graph. A spherical collar selects one of four
+useful identifications after at most one switch. Five identification frames
+are joined by four shared witnesses, constructed from checked elimination
+orders. Exact original edge witnesses lift quotient histories back to the
+same cap. No input colour pattern, successful repair history, stored colour
+word or complete Four Colour theorem is assumed. The 17-root dependency
+audit found only the standard three axioms.
+
+This is an isolated-cap theorem. Faithful face readings from the grown
+primal source and compatible reconstruction with arbitrary exterior
+attachments remain open. The identification quotients are auxiliary
+graphs; they are not asserted planar replacement maps. A full history has
+finite existence, without a one-switch or uniform runtime bound. The
+geometry charts contain 14,670 bytes and took 237 and 372 seconds to check;
+the symbolic repair consumer took two seconds with dependencies available.
+No catalogue, certificate-dependency or checking-time saving is credited.
+The active reduction goal still requires a literal smaller planar
+replacement, genuinely varying cap geometry, independent occurrence supply
+and subsequent progress or a native base.
+
+```sh
+python3 tools/fourcolor/classical/generate_annular_fold_geometry.py --check
+```
+
 The [residual whole-ring receipt](stopped-residual-corridor-measurements.json)
 connects the actual 228-vertex stopping map to an unbounded width-eighteen
 corridor family. Exact dart and port charts identify its original ring and

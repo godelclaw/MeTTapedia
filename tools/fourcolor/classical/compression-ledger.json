@@ -7673,5 +7673,41 @@
     "new_certificate_credit": 0,
     "kernel_seconds_saved": 0,
     "receipt": "stopped-residual-corridor-measurements.json"
+  },
+  "grown_cap_structural_repair": {
+    "receipt": "grown-cap-repair-measurements.json",
+    "classification": "KERNEL_CHECKED_ALL_INPUT_KEMPE_CONNECTIVITY_ON_FIRST_GROWN_CAP; AMBIENT_REDUCTION_AND_FAMILY_SUPPLY_OPEN",
+    "graph": {
+      "vertices": 76,
+      "edges": 207,
+      "old_cap_vertices": 58,
+      "new_annular_vertices": 18,
+      "original_old_cap_adjacencies_retained_exactly": true,
+      "spherical_collar_checked": true
+    },
+    "theorems": {
+      "selector": "FourColor.GrownCapGeometry.every_input_selects",
+      "native_colourability": "FourColor.GrownCapRepair.native_colourable",
+      "all_input_connectivity": "FourColor.GrownCapRepair.connected",
+      "actual_component_history": "FourColor.GrownCapRepair.every_input_history"
+    },
+    "contract": "Every pair of proper four-colourings of this exact cap graph is joined by a finite history of actual original Kempe components. Selection is derived from planar collar geometry and uses at most one component switch. Neither a successful repair history nor a source target colouring is supplied.",
+    "native_target_supplied": false,
+    "geometry_chart_bytes": 14670,
+    "new_colour_table_bytes": 0,
+    "audit_roots": 17,
+    "dependency_declarations": 20734,
+    "limits": [
+      "The cap graph and coned rotation are kernel checked. The decoding from the grown primal source is independently program checked; a full Lean face-dual correspondence for the grown source remains open.",
+      "The theorem concerns the isolated cap graph. It does not assert that its switches are valid with arbitrary exterior attachments or that they retain the needed exterior observations.",
+      "Identification quotients are auxiliary graphs, not class-preserving planar replacement maps.",
+      "Only the selector has a one-switch bound. Full repair has finite existence, without a uniform history-length or executable runtime bound.",
+      "One grown cap does not establish a uniform varying-cap family, independent occurrence supply or general planar coverage."
+    ],
+    "compression_credit": {
+      "catalogue_entries_removed": 0,
+      "additional_original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0
+    }
   }
 }
