@@ -66580,3 +66580,199 @@ The exact archive pins its mathematical sources. The physical local
 comparisons and stochastic/material interpretation are analytic, not new
 Lean PDE theorems. No arbitrary-horizon coupled-family payment or unforced
 blowup is established.
+
+## Material parent pressure work retains a derivative; viscosity can pay it
+
+The new source in PRC7 must evolve with the actual fluid. This calculation
+isolates its complete parent contribution and gives an original-data payment
+on a stated critical domain. The independent-amplitude coupled-family
+payment remains open outside that domain.
+
+Keep the same complete triangular solution `U`, literal `w=u-U`, canonical
+pressure map `T`, `N=-Pi[(w.grad)w]` and `P(v,z)=T(v tensor z+z tensor v)`.
+`U` is the complete known comparison; every change of the actual parent
+modes stays in `w`.
+Write `A_U=U.grad`, `S=(w.grad)U`, `h=2Pi S-S`. Both relative parent legs give
+`L_Uw=-A_Uw-h`. The complete material parent pressure direction is
+
+```text
+Q_U=Dq(w)[L_Uw]+A_Uq
+   =C_P(U;w,N)+P(w,C_N(U;w))-P(h,N)-P(w,L_wh),             (MPC1)
+C_P=A_U P(w,N)-P(A_Uw,N)-P(w,A_UN),
+C_N=-[A_U,Pi]((w.grad)w)+Pi[(S.grad)w].
+```
+
+Constant parent transport cancels. Deformation and the projected nonlinear
+commutator remain; dropping either pressure leg changes this source.
+
+### A slow visible pattern can conceal a fast parent pressure rate
+
+Take `U0=(cos y,0,cos x)` and, for integers `n>=4`, the real receiver
+
+```text
+w_n=(0,1,1)cos(nx)+(1,0,1)cos(ny)
+                 +(1,-1,-1)cos((1-n)x-ny+z).              (MPC2)
+```
+
+Each constant polarization is perpendicular to its frequency. The normalized
+energy is exactly `||w_n||₂²=7/2`, and `||w_n||∞<5`. For the fixed probe
+`psi=cos(x-y+z)`, `||psi||H1=sqrt(2)`. The exact complete Fourier formula gives
+
+```text
+<psi,Q_U(w_n)>/n -> 1/4.                                  (MPC3)
+```
+
+Thus no finite `C(U)` can give the universal derivative-free price
+`|<psi,Q_U(w)>|<=C(U)||psi||H1||w||L6³`. These are actual smooth unforced
+initial data `u0=U0+w_n` with their full positive-viscosity tangent; local PDE
+existence supplies actual histories. They are not claimed reached from the
+original three-cosine seed. MPC3 refutes only the specified instantaneous
+price, not a cumulative original-data allowance, regularity or the signed
+history mechanism. Increasing frequency also increases viscous damping.
+The fixed probe is not the selector's constrained `c=b-alpha*q`;
+these even initial fields have `alpha=0`. MPC3 does not refute a joint
+cancellation in the complete selected-stock work. MPC9 retains that work.
+
+### The complete commutator has a one-derivative price
+
+Use Euclidean Fourier coefficients and the full norm
+`W0(v)=sum_k |v_hat(k)|`; for `j=-1,1,2` put
+`W_j(v)=sum_{k!=0}|k|^j |v_hat(k)|`. The actual `U,w` have mean zero;
+intermediate zero modes remain in every `W0` estimate.
+The canonical tensor-pressure multiplier
+and Leray projector have norm at most one. Their transport commutators cost
+at most `4 W_1(U)`; incompressibility cancels a possible zero-output term.
+The reflector `2Pi-Id` has coefficientwise norm one. Consequently
+
+```text
+||Q_U||W0 <=24 W1(U) W0(w)² W1(w)+2 W2(U) W0(w)³.         (MPC4)
+```
+
+The four MPC1 terms cost, respectively,
+`8 U1 W0² W1`, `10 U1 W0² W1`, `2 U1 W0² W1`, and
+`4 U1 W0² W1+2 U2 W0³`. In the last term
+`W1(h)<=U1 W1(w)+U2 W0(w)`. This price retains one finer derivative rather
+than pretending that material transport makes the whole source order zero.
+
+The critical Fourier estimate follows the method of
+[Lei and Lin](https://arxiv.org/abs/1203.2699); periodic Wiener-space existence
+is developed by [Ambrose, Lopes Filho and Nussenzveig Lopes](https://arxiv.org/abs/2205.12383).
+The following comparison applies that method to the literal relative
+equation around the complete evolving `U`. It does not claim a new
+arbitrary-data regularity mechanism.
+
+Let `x=W_-1(w)`, `z=W0(w)`, `y=W1(w)` and `d=W2(w)`. The entire projected
+relative equation gives, in upper Dini/integrated form,
+
+```text
+x'+nu*y <= z²+2U0*z,
+z'+nu*d <= z*y+U0*y+U1*z.                                 (MPC5)
+```
+
+The interpolation inequalities are `z²<=x*y`, `y²<=z*d` and `z*y<=x*d`.
+The last follows by symmetrizing
+`a+b<=a²/b+b²/a` for nonzero input frequencies. Young's inequality then
+gives, while `x<=nu/2`,
+
+```text
+x'+(nu/4)y <=(4U0²/nu)x,
+z'+(nu/4)d <=(U1+U0²/nu)z.                               (MPC6)
+```
+
+Every generated output remains in these full Fourier sums. No closed triad
+evolution or new reserve at a seam is used.
+
+### One original reserve pays the complete selected-stock parent history
+
+Put `gamma=|A|/nu` and define original reference prices
+
+```text
+G0=|A|+|C|exp(gamma),
+G1=|A|+|C|exp(gamma)(1+gamma),
+kappa(t)=2G0²(1-exp(-2nu*t))/nu²,
+kappa_inf=2G0²/nu²,
+h_inf=G1/nu+G0²/(2nu²), Z=W0(w0)exp(h_inf).
+```
+
+The full reference has `U0<=G0 exp(-nu*t)` and
+`U1,U2<=G1 exp(-nu*t)`. To see the second-derivative price, retain the
+vertical component's two `x` frequencies and all generated `y` frequencies.
+Its positive absolute-coefficient birth majorant has mass
+`|C|exp(-nu*t+beta)`, second `y` moment `beta` times that mass, where
+`beta=gamma(1-exp(-nu*t))`. Thus its full `W2` costs `(1+beta)` times that
+mass; the finer heat damping has only been discarded in a favorable direction.
+
+Assume the **original critical margin**
+
+```text
+W_-1(w0)exp(kappa_inf)<=nu/4.                              (MPC7)
+```
+
+Continuity and MPC6 give `x(t)<=nu/4`, `z(t)<=Z` before every same-datum
+smooth prefix, and `integral y<=4exp(kappa_inf)x(0)/nu` over all time.
+This is a condition on the initial datum, not a future-solution cap.
+All finite `A,C` are allowed. For any fixed finite receiver amplitude `M`,
+`w0=M w_n` satisfies the condition for sufficiently large `n`, since
+`W_-1(w0)<=5|M|/(n-1)`. The original seed `w0=(Bcos z,0,0)` requires
+`|B|exp(kappa_inf)<=nu/4`; arbitrary independent `B/nu` is not covered.
+In particular, `A=C=M=1`, `nu=4` and every `n>=16` satisfy MPC7:
+`G0<5/2`, `kappa_inf<25/32<1`, and `exp(kappa_inf)<3`, while
+`x(0)<=1/3`. Thus MPC3 occurs on globally regular actual histories with
+the same initial kinetic energy. It does not diagnose unforced blowup.
+
+The nonnegative physical comparison reserve is
+
+```text
+R_q(t)=96G1 Z² exp(kappa_inf-kappa(t)-nu*t)x(t)/nu
+                         +2G1 Z³ exp(-nu*t)/nu,
+R_q'<=-||Q_U||W0.                                        (MPC8)
+```
+
+Its integrating-factor derivative cancels the complete reference growth;
+viscosity pays the remaining `y`. The unused `-nu` weight derivative is
+favorable. Integrating MPC8 pays every compatible segment from `R_q(0)`.
+It does not replenish the stock after a burst.
+
+For the same fixed original `eta>0` and exact signed selector of PRC6,
+`c=b-alpha*q`, the entire selected-stock parent variation is
+
+```text
+DJ_eta[L_Uw]=-<s,w.h>+6<c,R_U-w.h-alpha*Q_U>,
+|DJ_eta[L_Uw]|<=64U1 Z^4+(27 Z^4/(4sqrt(eta)))||Q_U||W0,
+R_p=64G1 Z^4 exp(-nu*t)/nu+(27 Z^4/(4sqrt(eta)))R_q,
+R_p'<=-|DJ_eta[L_Uw]|.                                  (MPC9)
+```
+
+Here `||c||₂<=||b||₂<=3Z²/2` and
+`|alpha|<=||b||₂/(2sqrt(eta))` follow from the retained regularization
+stock. MPC9 prices the actual changed observer's full parent work rather
+than borrowing the earlier stock's discount. The value and spent credit
+are carried across every history seam. The thermal Fourier damping is
+the same stochastic viscosity represented by the known viscous paths;
+the comparison weights act on observations, not as forces on the fluid.
+
+The finite `integral W1(u)` and uniform `W0(u)<=G0+Z` also supply standard
+datum-specific periodic continuation in this stated domain. The existing
+`FourierCascadeContraction.feeding_le_half` consumes such a Wiener cap.
+Its official-statement theorem quantifies over **all** admissible data;
+MPC7 does not supply that universal premise. Converting the arbitrary
+original coupled seed into a paid critical margin, or replacing this
+smallness step by a signed geometric law, remains the missing estimate.
+The complete intrinsic and heat pressure-direction terms in PRC7 remain
+to be controlled outside this benchmark domain; whole-space transfer is
+not established here.
+The period-one library convention is reached analytically by
+`v(s,y)=u(2pi*s,2pi*y)`, with viscosity `nu/(2pi)` and the same `W0` cap;
+this normalization transfer is not a new Lean certificate.
+
+Replay the complete field identities, fixed-frequency obstruction,
+formal all-frequency formula, scalar reference majorants and physically
+identified reserve with
+
+```bash
+python3 lean/navier-stokes/labs/material_pressure_parent.py
+```
+
+The archive pins its mathematical inputs. The commutator norm bounds,
+full Fourier comparisons, actual PDE payment and continuation transfer
+are analytic, supported by exact checks, not new Lean PDE theorems.

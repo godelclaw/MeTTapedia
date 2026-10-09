@@ -1,0 +1,123 @@
+{
+  "physical_fixtures": [
+    {
+      "nu": "2/7",
+      "eta": "7/5",
+      "F": "1610090545894/7909434225",
+      "J": "5152220013662/23728302675",
+      "parent_stock_rate": "0",
+      "signed_selector": "0",
+      "selected_material_parent_work": "0",
+      "parent_direction_wiener_upper": "10992963079922014537453/147573952589676412928",
+      "retained_derivative_price_upper": "2818028452654899676095373931772681544266591492705521898636657893511/51422017416287688817342786954917203280710495801049370729644032",
+      "selected_stock_parent_price_upper": "2643618088382228438211408060369614914562699352525206799507511754963048949420340600147275226028154813547503/1093625362391505962186251113558810682676584715446606218212885303204976499599687961611756588511526912"
+    },
+    {
+      "nu": "4",
+      "eta": "1",
+      "F": "155/8",
+      "J": "9137642992019/441133935000",
+      "parent_stock_rate": "0",
+      "signed_selector": "0",
+      "selected_material_parent_work": "0",
+      "parent_direction_wiener_upper": "6891550380212145190255/295147905179352825856",
+      "retained_derivative_price_upper": "946099246622455544318199997208616749808620285390333/22835963083295358096932575511191922182123945984",
+      "selected_stock_parent_price_upper": "60000118994884043346010286519618919328020649286198166545837273265460866982755603406671077/485667223056432267729865476705879726660601709763034880312953102434726071301302124544"
+    },
+    {
+      "nu": "3/7",
+      "eta": "2",
+      "F": "723531714028/2636478075",
+      "J": "6932259457768/23728302675",
+      "parent_stock_rate": "-1102535125882132609500905073320421362354843930933117002406784553/78913815095315373289359471376618375274585757606645085902886875",
+      "signed_selector": "6408128369972108041762500/51533030099123284417953887",
+      "selected_material_parent_work": "-33793920600284600446767354909371519889856758118146040/23900878720774317501389933177200198692257408925678921",
+      "parent_direction_wiener_upper": "19907437141993995231811/147573952589676412928",
+      "retained_derivative_price_upper": "36133979496286034652078649879183639065059807763675546477775540233125/411376139330301510538742295639337626245683966408394965837152256",
+      "selected_stock_parent_price_upper": "17216033772881332895042337117272467026354053844200770836073622642447776160709070578427195781822651548828125/2187250724783011924372502227117621365353169430893212436425770606409952999199375923223513177023053824"
+    }
+  ],
+  "hidden_frequency": {
+    "fixtures": [
+      {
+        "n": 4,
+        "energy": "7/2",
+        "probe_coefficient": "22489/27540",
+        "initial_signed_selector": "0"
+      },
+      {
+        "n": 8,
+        "energy": "7/2",
+        "probe_coefficient": "169315465543/87848403500",
+        "initial_signed_selector": "0"
+      },
+      {
+        "n": 16,
+        "energy": "7/2",
+        "probe_coefficient": "867367894248073/216041188859028",
+        "initial_signed_selector": "0"
+      },
+      {
+        "n": 32,
+        "energy": "7/2",
+        "probe_coefficient": "5178670282067776123/641947009799101500",
+        "initial_signed_selector": "0"
+      },
+      {
+        "n": 64,
+        "energy": "7/2",
+        "probe_coefficient": "11988792085785923083333/744858869536191862980",
+        "initial_signed_selector": "0"
+      }
+    ],
+    "target": [
+      1,
+      -1,
+      1
+    ],
+    "coefficient": "(24*n**13 - 12*n**12 - 54*n**11 + 334*n**10 - 675*n**9 + 1124*n**8 - 952*n**7 + 632*n**6 + 223*n**5 - 770*n**4 + 930*n**3 - 576*n**2 + 264*n - 72)/(24*(n**2 + 1)*(n**2 + 2)*(2*n**2 + 3)*(n**2 - 2*n + 2)*(n**2 + 2*n + 3)*(2*n**2 - 2*n + 1))",
+    "coefficient_over_n_limit": "1/4",
+    "receiver_Linf_upper": "2*sqrt(2)+sqrt(3)<5",
+    "probe_H1": "sqrt(2), for psi=cos(x-y+z)",
+    "scope": "Refutes a derivative-free universal weak parent price, not an accumulated original-data price or original-seed reachability"
+  },
+  "original_reserve": {
+    "parent_direction_price": "24 W1(U) W0(w)^2 W1(w)+2 W2(U) W0(w)^3",
+    "original_margin": "W-1(w0)*exp(2 G0^2/nu^2)<=nu/4",
+    "G0": "|A|+|C| exp(|A|/nu)",
+    "G1": "|A|+|C| exp(|A|/nu)(1+|A|/nu)",
+    "Z": "W0(w0)*exp(G1/nu+G0^2/(2nu^2))",
+    "direction_reserve": "96 G1 Z^2/nu exp(kappa_inf-kappa(t)-nu*t) W-1(w(t))+2 G1 Z^3/nu exp(-nu*t)",
+    "complete_selected_parent_reserve": "64 G1 Z^4/nu exp(-nu*t)+(27 Z^4/(4 sqrt(eta))) direction_reserve",
+    "scope": "Analytic actual-NS all-prefix parent payment under an explicit original critical margin; arbitrary B/nu remains open"
+  },
+  "scope": "Exact algebra and analytic complete parent payment on the stated critical domain; full independent-amplitude renewal remains open",
+  "source_sha256": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

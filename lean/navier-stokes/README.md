@@ -280,6 +280,19 @@ parent discount cannot be inherited without an estimate. These local
 physical comparisons are analytic with exact checks, not new Lean PDE
 theorems, a dynamic HJB supersolution or complete family payment.
 
+The [material parent pressure price](labs/README.md#material-parent-pressure-work-retains-a-derivative-viscosity-can-pay-it)
+retains both parent legs and the nonlinear projection commutator. A fixed
+slow observation can conceal a pressure-direction rate growing with hidden
+frequency, even on globally regular actual histories of equal initial energy.
+The complete commutator leaves one finer derivative. A critical Fourier
+comparison based on Lei–Lin's method lets viscosity pay that derivative and
+the changed scalar observer's entire parent work from one original reserve.
+It retains all generated modes and all compatible segments. The initial
+critical margin is explicit; arbitrary independent coupled-family amplitudes
+and the remaining intrinsic/heat pressure history remain open. These physical
+payments and continuation transfers are analytic with exact checks, not new
+Lean PDE theorems or the universal official-statement bound.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:
