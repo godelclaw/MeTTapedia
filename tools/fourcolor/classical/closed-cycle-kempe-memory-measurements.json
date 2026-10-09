@@ -1,0 +1,69 @@
+{
+  "classification": "Kernel-checked repair-history information obstruction; not a reduction or a supply theorem.",
+  "incidence": {
+    "vertices": 8,
+    "edges": 12,
+    "reading": "Vertex- and edge-flip-preserving bijection to PrismRungCoordinates.source 3."
+  },
+  "physical_history": {
+    "pair": "red/blue",
+    "selected_component": "The top four-edge rim cycle; exactly one actual component.",
+    "observed_edges": "The four original purple rungs.",
+    "selected_component_avoids_all_observed_edges": true,
+    "proper_before_and_after": true,
+    "entire_joint_rung_word_unchanged": true,
+    "later_blue_purple_connectivity_between_first_two_rungs": "Disconnected before; connected afterwards."
+  },
+  "conclusion": "No function of the current joint rung colour word recovers this component query for all proper colourings.",
+  "audit": {
+    "roots": 12,
+    "dependency_declarations": 5711,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints_absent": true,
+    "source_colour_certificates_absent": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ClosedCycleKempeMemory",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ClosedCycleKempeMemory.lean",
+      "source_bytes": 7697,
+      "source_sha256": "defd36448ba10a08c3a6b545443c2d5cc8f137b0012f6b6ae7459ecf5d01a761",
+      "olean_bytes": 359288
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.ClosedCycleKempeMemoryAudit",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ClosedCycleKempeMemoryAudit.lean",
+      "source_bytes": 3212,
+      "source_sha256": "7440f164074364bf9a18b969378d6a4e6f51fa701437e27b50aaa3eedec4a9a8",
+      "olean_bytes": 3528
+    }
+  ],
+  "costs": {
+    "new_lean_source_bytes": 10909,
+    "new_olean_bytes": 362816,
+    "module_frontend_seconds": {
+      "ClosedCycleKempeMemory": 5.4,
+      "ClosedCycleKempeMemoryAudit": 3.0
+    },
+    "timing_scope": "Successful module frontends with dependencies already built; local checking costs, not algorithmic bounds or savings.",
+    "new_bulk_colour_tables": 0
+  },
+  "validation": {
+    "twelve_root_audit_exit": 0,
+    "main_lane_and_research_checkpoint_exit": 0
+  },
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "claimed_kernel_seconds_saved": 0
+  },
+  "limits": [
+    "A current colour word is insufficient; richer semantics and actual exterior histories remain available.",
+    "The example does not refute universal repair with suitable hypotheses.",
+    "No new reduction, independent occurrence supply or global coverage is established."
+  ]
+}

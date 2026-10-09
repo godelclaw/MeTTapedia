@@ -7824,5 +7824,25 @@
       "Universal exterior repair.",
       "Independent geometric occurrence supply and stopping progress."
     ]
+  },
+  "closed_cycle_kempe_memory": {
+    "status": "Kernel-checked failure of current joint rung colours to determine later component connectivity; general repair and supply remain open.",
+    "receipt": "tools/fourcolor/classical/closed-cycle-kempe-memory-measurements.json",
+    "vertices": 8,
+    "edges": 12,
+    "retained_rung_observations": 4,
+    "physical_closed_component_switches": 1,
+    "joint_rung_word_unchanged": true,
+    "subsequent_component_query_changed": true,
+    "audit_roots": 12,
+    "audit_dependency_declarations": 5711,
+    "new_bulk_colour_tables": 0,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "checking_cost_saving_claimed": false,
+    "remaining": [
+      "Universal terminating reconstruction retaining actual shared components.",
+      "Independent geometric supply and a strict reducing or terminal alternative."
+    ]
   }
 }

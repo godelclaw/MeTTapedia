@@ -217,6 +217,22 @@ compatible exterior recolouring or compositional proofs. General repair,
 independent geometric supply and a broader stopping family remain open.
 No catalogue or original certificate dependency is removed.
 
+The [closed-component memory example](ClosedCycleKempeMemory.lean) identifies
+information needed by repair histories. In the literal cube, one closed
+red/blue component switch avoids all four purple rungs and preserves their
+entire joint colour word. Nevertheless, two rungs in distinct blue/purple
+components become connected. A vertex- and edge-flip-preserving bijection
+identifies the incidence with the existing four-sided prism source. Both
+colourings, the exact switched component and the changed connectivity are
+kernel checked. Consequently no observer depending only on the current
+joint rung word can recover that component query for all proper colourings.
+The [twelve-root audit](ClosedCycleKempeMemoryAudit.lean) excludes complete
+colouring endpoints and source colouring tables. This rules out discarding
+closed switches from a repair history on the strength of unchanged boundary
+colours alone. It does not rule out richer boundary semantics, compatible
+recolouring, or a uniform reconstruction law. No reduction, occurrence supply
+or catalogue saving is claimed.
+
 The [phase law](ZigzagTubePhaseReduction.lean) now composes shortening at
 every height and cyclic attachment phase, including wraparound. Removing
 two rows advances the right attachment by one port. Every final colouring
