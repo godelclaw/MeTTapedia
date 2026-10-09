@@ -1,4 +1,4 @@
-import Mettapedia.GraphTheory.FourColor.PentagonalCollarNoncollision
+import Mettapedia.GraphTheory.FourColor.PentagonalCollarPorts
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutReduction
 
 /-!
@@ -39,6 +39,28 @@ theorem collar_vertex_geometry :
       (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 6 := fun _ => short _
   exact ⟨S.short_collarVertex_outside hC hS faces,
     S.collarVertex_eq_iff_identified hC hS faces⟩
+
+/-- The same raw cut derives the complete boundary while retaining every
+original extra edge. Output pairs remain shared internal chords. -/
+theorem collar_port_geometry :
+    (∀ d : RS.D,
+      (C.row hC short).collarRegion (RS.vertOf d) ∧
+        (C.row hC short).inner' (RS.vertOf (RS.alpha d)) ↔
+          ∃ i : Fin k, d = (C.row hC short).collarInput i) ∧
+    ∀ d : RS.D,
+      (C.row hC short).collarUnion (RS.vertOf d) ∧
+        ¬ (C.row hC short).collarUnion (RS.vertOf (RS.alpha d)) ↔
+          ∃ i : (C.row hC short).HexPort,
+            d = (C.row hC short).collarOutput i ∧
+              ¬ ∃ j : (C.row hC short).HexPort,
+                RS.alpha ((C.row hC short).collarOutput i) =
+                  (C.row hC short).collarOutput j := by
+  let S := C.row hC short
+  have hS : S.RotationCompatible := C.row_rotation hC short
+  have faces : ∀ i : Fin k, (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 5 ∨
+      (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 6 := fun _ => short _
+  exact ⟨S.collar_input_complete hC hS faces,
+    S.collar_boundary_complete hC hS faces⟩
 
 /-- The decision retains the original pentagonal dart and its joined star,
 the exact fresh vertex quotient, or the actual smaller map and a lift of

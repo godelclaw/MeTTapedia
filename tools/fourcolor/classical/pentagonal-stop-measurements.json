@@ -1,5 +1,5 @@
 {
-  "classification": "KERNEL-CHECKED EXACT PENTAGONAL STOP AND REDUCTION ALTERNATIVE; REDUCING STOP REMAINS OPEN",
+  "classification": "KERNEL-CHECKED EXACT STOPPED-COLLAR BOUNDARY WITH RETAINED CHORDS; REDUCING STOP REMAINS OPEN",
   "formal_scope": {
     "ambient": "Actual cubic rotation systems with a rotation-compatible embedded alternating row; widths k are arbitrary and nonzero.",
     "five_face": "An actual output face has exactly five darts.",
@@ -10,11 +10,125 @@
     "cut_consumer": "From an actual complete ordered three-step cut, five/six facial data and bridgeless spherical cubic geometry, width at least three gives an existing strict two-row reduction or an exact original pentagonal joining together with the fresh vertex quotient.",
     "reduction_quantifier": "The hexagonal branch removes exactly 4k original vertices, preserves the bridgeless spherical cubic class and reconstructs every proper smaller Tait colouring with all exterior dart colours retained.",
     "stop_status": "The pentagonal joining is an unresolved reduction obligation, not a successful reduction.",
-    "guard_scope": "The raw cut is still supplied. This result does not supply a cut in all ambient maps or derive a subsequent reducing stop.",
+    "guard_scope": "The raw cut is still supplied; only its original output faces need be five/six for the uniform collar law. No cut supply in all ambient maps or reducing stop is claimed.",
     "fresh_candidates": "With original five/six output-face data and the complete old boundary, all collar candidates lie outside the entire old shore.",
-    "exact_vertex_quotient": "Both candidate types are vertex-injective. A middle/input vertex equality holds if and only if the names are the adjacent pair at a pentagonal output face. Every unlisted collision is excluded; candidate distinctness is not a guard."
+    "exact_vertex_quotient": "Both candidate types are vertex-injective. A middle/input vertex equality holds if and only if the names are the adjacent pair at a pentagonal output face. Every unlisted collision is excluded; candidate distinctness is not a guard.",
+    "complete_inputs": "Every collar-to-old-shore dart is exactly one of the original incoming cut mates; an explicit equivalence retains their original Fin k indices.",
+    "complete_outputs": "Every boundary dart of the enlarged shore is exactly an unpaired original hexagonal output candidate; an explicit equivalence retains the original position indices.",
+    "chords": "Additional edges pair hexagonal output candidates. Pairing is symmetric, irreflexive and functional. Any actual ambient colouring gives both ends the same colour."
   },
-  "independent_program": {
+  "load_bearing_declarations": [
+    "TubeSlab.ZigzagSlab.pentagonal_collar_two_steps",
+    "TubeSlab.ZigzagSlab.pentagonal_collar_join",
+    "TubeSlab.ZigzagSlab.pentagonal_iff_collar_join",
+    "TubeSlab.ZigzagSlab.pentagonal_collar_vertex_join",
+    "TubeSlab.ZigzagSlab.pentagonal_collar_not_injective",
+    "TubeSlab.ZigzagSlab.pentagonal_collar_colours",
+    "TubeSlab.ZigzagSlab.short_collarMiddle_outside",
+    "TubeSlab.ZigzagSlab.short_collarInput_vertex_injective",
+    "TubeSlab.ZigzagSlab.short_collarMiddle_vertex_injective",
+    "TubeSlab.ZigzagSlab.short_collar_mixed_iff",
+    "TubeSlab.ZigzagSlab.collarVertex_eq_iff_identified",
+    "TubeSlab.ZigzagSlab.short_collarVertex_outside",
+    "ThreeStepCutRow.Cut.collar_vertex_geometry",
+    "ThreeStepCutRow.Cut.reduction_or_pentagonal_join",
+    "TubeSlab.ZigzagSlab.collar_previous_edge",
+    "TubeSlab.ZigzagSlab.collarOutput_mate_region_iff",
+    "TubeSlab.ZigzagSlab.collar_input_complete",
+    "TubeSlab.ZigzagSlab.collar_boundary_complete",
+    "TubeSlab.ZigzagSlab.collarInEquiv",
+    "TubeSlab.ZigzagSlab.collarOutEquiv",
+    "TubeSlab.ZigzagSlab.collarChord_irreflexive",
+    "TubeSlab.ZigzagSlab.collarChord_functional",
+    "TubeSlab.ZigzagSlab.collarChord_colours",
+    "ThreeStepCutRow.Cut.collar_port_geometry"
+  ],
+  "source_modules": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarClosing.lean",
+      "source_bytes": 4951,
+      "source_sha256": "d5454ae777a0c55aea219c221899c5ab8032f92415dcdb11765276f46bafe9c7",
+      "olean_bytes": 132448,
+      "olean_sha256": "d928cff070013320c5a754123c2a2020e7d016c42dd88942be05c012a6826aca",
+      "observed_frontend_seconds": 3.1
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarNoncollision.lean",
+      "source_bytes": 10525,
+      "source_sha256": "30dc6ad3b7b07f95c7e16e34857c5de1e7fd3350151deebcd4b70827942b5ff9",
+      "olean_bytes": 260912,
+      "olean_sha256": "8ba3c9d7fa70bd2c3566e72f130688839065abd5b285b0306d75231a0b1513af"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarPorts.lean",
+      "observed_frontend_seconds": 3.6,
+      "source_bytes": 14800,
+      "source_sha256": "6991d3bf2af6e65c982585f686773785e23e26d8c96e35943eb2055cfc891938",
+      "olean_bytes": 485400,
+      "olean_sha256": "8c391eaccb60244788695b50884b40b47759744cdeb40b8ae5b75bf202dbabe6"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopCoverage.lean",
+      "source_bytes": 5289,
+      "source_sha256": "0740f14cabaeb42cd017521c586b97996d3ff509dcc212adf1ee34f12ab77474",
+      "olean_bytes": 261480,
+      "olean_sha256": "18f54e23926870b9e97680dd97c9aee58c3f806a312cacc7cd3865ce0b8a7091",
+      "observed_frontend_seconds": 3.5
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopAudit.lean",
+      "source_bytes": 5267,
+      "source_sha256": "41c52eda6304d92a9c4e56bd15ae90d9e5bc6f902fb3020345d3173a8b2973ae",
+      "olean_bytes": 3456,
+      "olean_sha256": "c7cf3694266b185960fd443145d11019d5eadf9dab9d25a5f5fd6449b03a0ff6",
+      "observed_frontend_seconds": 6.8
+    }
+  ],
+  "validation": {
+    "audit_roots": 24,
+    "audit_dependency_declarations": 12187,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_certificate_data_bytes": 0,
+    "new_lean_source_bytes": 40832,
+    "timing_scope": "Observed module frontend times with imports available; no full replay benchmark or checking-time savings claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.PentagonalStopAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_gate": "lake build kernelComplete",
+    "classical_gate_passed": true
+  },
+  "remaining": [
+    "A class-preserving strictly smaller replacement and universal compatible repair for a specified stopped-collar class, retaining original chord pairs.",
+    "Independent geometric supply on a genuinely larger unbounded class, with every new guard derived.",
+    "Second geometric progress or an independently proved terminal base.",
+    "Supply or a reducing collision alternative in the four controls without simple complete rows.",
+    "General geometric coverage."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "new_checking_time_savings_claimed_seconds": 0
+  },
+  "document": {
+    "pages": 436,
+    "changed_pages_visually_reviewed": [
+      5,
+      6
+    ],
+    "undefined_references": false,
+    "missing_characters": false,
+    "bad_internal_links": [],
+    "pdf_sha256": "86b5c4727183ee5cdc6e1a8802d161b8fd3f743ea5a7be18f7188d625ff42bc8"
+  },
+  "historical_independent_program": {
     "report": "pentagonal-stop-probe.json",
     "report_sha256": "37fc5b6f55d7f69928a465e3bfc547f6eedca2fd4a9819287de4dffc05ced8e3",
     "maps_checked": 44,
@@ -39,98 +153,102 @@
     "generator_or_normal_form_completeness_kernel_certified": false,
     "uniform_polygon_geometry_kernel_certified": false
   },
-  "load_bearing_declarations": [
-    "TubeSlab.ZigzagSlab.pentagonal_collar_two_steps",
-    "TubeSlab.ZigzagSlab.pentagonal_collar_join",
-    "TubeSlab.ZigzagSlab.pentagonal_iff_collar_join",
-    "TubeSlab.ZigzagSlab.pentagonal_collar_vertex_join",
-    "TubeSlab.ZigzagSlab.pentagonal_collar_not_injective",
-    "TubeSlab.ZigzagSlab.pentagonal_collar_colours",
-    "TubeSlab.ZigzagSlab.short_collarMiddle_outside",
-    "TubeSlab.ZigzagSlab.short_collarInput_vertex_injective",
-    "TubeSlab.ZigzagSlab.short_collarMiddle_vertex_injective",
-    "TubeSlab.ZigzagSlab.short_collar_mixed_iff",
-    "TubeSlab.ZigzagSlab.collarVertex_eq_iff_identified",
-    "TubeSlab.ZigzagSlab.short_collarVertex_outside",
-    "ThreeStepCutRow.Cut.collar_vertex_geometry",
-    "ThreeStepCutRow.Cut.reduction_or_pentagonal_join"
-  ],
-  "source_modules": [
-    {
-      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarClosing.lean",
-      "source_bytes": 4951,
-      "source_sha256": "d5454ae777a0c55aea219c221899c5ab8032f92415dcdb11765276f46bafe9c7",
-      "olean_bytes": 132448,
-      "olean_sha256": "d928cff070013320c5a754123c2a2020e7d016c42dd88942be05c012a6826aca",
-      "observed_frontend_seconds": 3.1
+  "independent_program": {
+    "report": "pentagonal-collar-boundary-probe.json",
+    "report_sha256": "dc986f51efd7b1bf9fca495bc906c5587a1e138ef1386f6aa39e4bf550d2e4ca",
+    "maps_checked": 181,
+    "observations": 1204,
+    "successful": 1204,
+    "chorded": 146,
+    "terminal": 201,
+    "interpretation": "The condensed collar retains original chords, all ordered incoming ports and exactly the unpaired hexagonal outgoing candidates.",
+    "failed_assertion": "Every stopped row gives an induced polygon after adjacent pentagonal identifications. The retained original chord refutes this assertion.",
+    "first_counterexample": {
+      "map": "C26-plantri-0",
+      "vertices": 26,
+      "row": [
+        3,
+        9,
+        16,
+        22,
+        25,
+        23,
+        24,
+        19,
+        13,
+        6,
+        2,
+        0
+      ],
+      "polygon": [
+        10,
+        17,
+        18,
+        11,
+        12,
+        5,
+        1,
+        4
+      ],
+      "pentagonal_ports": [
+        0,
+        1,
+        3,
+        4
+      ],
+      "ordered_input_ports": [
+        [
+          10,
+          9
+        ],
+        [
+          17,
+          22
+        ],
+        [
+          18,
+          23
+        ],
+        [
+          12,
+          19
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "chord_pairs": [
+        [
+          [
+            4,
+            11
+          ],
+          [
+            11,
+            4
+          ]
+        ]
+      ],
+      "outgoing_ports": [],
+      "terminal": true,
+      "induced": false,
+      "checks": {
+        "fresh_simple_cycle": true,
+        "complete_inputs": true,
+        "complete_outputs": true,
+        "all_chords_retained": true,
+        "exact_vertex_count": true,
+        "exact_port_count": true
+      },
+      "rotation": "1,2,3;0,4,5;0,6,7;0,8,9;1,10,11;1,12,6;2,5,13;2,14,8;3,7,15;3,16,10;4,9,17;4,18,12;5,11,19;6,19,14;7,13,20;8,21,16;9,15,22;10,22,18;11,17,23;12,24,13;14,24,21;15,20,25;16,25,17;18,25,24;19,23,20;21,23,22"
     },
-    {
-      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarNoncollision.lean",
-      "source_bytes": 10533,
-      "source_sha256": "42214095685467069a70940295d00510575058d50ecabcc644538b852b7155f6",
-      "olean_bytes": 260400,
-      "olean_sha256": "50faca6aace6fae598a6343b2b74d3249869757f6c77f10e03982f13243d9069",
-      "observed_frontend_seconds": 3.2
-    },
-    {
-      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopCoverage.lean",
-      "source_bytes": 4186,
-      "source_sha256": "b5b44ca5c598774baaa76bcd571f34f5d891222d3c856cce4d77c0a7f997bfdc",
-      "olean_bytes": 246024,
-      "olean_sha256": "f2cf537fe01019907f086caf7a44c9021cab6b6f4f74b7917eace729c2da0dc8",
-      "observed_frontend_seconds": 2.0
-    },
-    {
-      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalStopAudit.lean",
-      "source_bytes": 4001,
-      "source_sha256": "5f96db64a1aa980cdeeeafdc7af00b560f84dc81949cde2da8a9ef2aba4e54c9",
-      "olean_bytes": 3456,
-      "olean_sha256": "c7cf3694266b185960fd443145d11019d5eadf9dab9d25a5f5fd6449b03a0ff6",
-      "observed_frontend_seconds": 4.9
-    }
-  ],
-  "validation": {
-    "audit_roots": 14,
-    "audit_dependency_declarations": 12147,
-    "axioms": [
-      "propext",
-      "Classical.choice",
-      "Quot.sound"
-    ],
-    "complete_four_colour_dependencies": false,
-    "finite_tube_stabilization_dependencies": false,
-    "new_certificate_data_bytes": 0,
-    "new_lean_source_bytes": 23671,
-    "timing_scope": "Observed module frontend times with imports available; no full replay benchmark or checking-time savings claimed.",
-    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.PentagonalStopAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
-    "lane_gate_passed": true,
-    "classical_gate": "lake build kernelComplete",
-    "classical_gate_passed": true
-  },
-  "remaining": [
-    "Uniform complete collar-polygon geometry: full incidence, chord exclusion and complete ordered boundary. Vertex freshness and all vertex identifications are proved.",
-    "A class-preserving strictly smaller replacement and universal compatible repair for a specified stopped-collar class.",
-    "Second geometric progress or an independently proved terminal base.",
-    "Supply or a reducing collision alternative in the four controls without simple complete rows.",
-    "General geometric coverage."
-  ],
-  "counts": {
-    "coverage_configurations": 633,
-    "retained_original_certificate_dependencies": 629,
-    "discharge_obligations_replaced": 336,
-    "catalogue_entries_removed": 0,
-    "additional_original_certificate_dependencies_removed": 0,
-    "new_checking_time_savings_claimed_seconds": 0
-  },
-  "document": {
-    "pages": 436,
-    "changed_pages_visually_reviewed": [
-      5,
-      6
-    ],
-    "undefined_references": false,
-    "missing_characters": false,
-    "bad_internal_links": [],
-    "pdf_sha256": "4ff20c31327e483b51363d8cbaa9d7a29a8623befc81566e1c9f4837053d3126"
+    "no_row_residuals": 4,
+    "generator_or_normal_form_completeness_kernel_certified": false,
+    "colouring_reconstruction_proved": false
   }
 }

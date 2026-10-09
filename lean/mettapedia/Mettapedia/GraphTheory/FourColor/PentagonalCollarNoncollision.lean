@@ -26,7 +26,7 @@ variable {V E : Type u} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
 
 include hC hS
 
-private theorem six_second_edge (i : Fin k)
+theorem six_second_edge (i : Fin k)
     (hh : (RS.faceOrbit (S.ι (.inr (.inr i)))).card = 6) :
     RS.alpha (RS.rho (S.collarMiddle i)) =
       RS.rho (RS.rho (S.collarInput (i + 1))) := by

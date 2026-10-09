@@ -14,8 +14,21 @@ The pentagonal outcome is still an unresolved reduction obligation. An
 observations in 44 controls. Removing consecutive candidate repetitions
 gives the expected unequal interfaces in all those observations. In the
 228-vertex residual, the resulting 34-cycle has 18 incoming and 16 outgoing
-ports. Complete ordered collar-polygon geometry, repair and further supply
-are open.
+ports. These controls did not test the induced-polygon claim fully. An
+[expanded replay](pentagonal-collar-boundary-probe.json) checks 1,204
+observations in 181 maps and finds 146 collars with original internal chords.
+The retained 26-vertex example has a fresh eight-cycle with one chord, so
+unconditional chord exclusion is false.
+
+`PentagonalCollarPorts.lean` now proves the revised boundary law at every
+width: retain the original chord pairs, all original incoming ports and
+exactly the unpaired hexagonal output candidates. Both interfaces have
+explicit indexing equivalences. The chord relation is symmetric, has no
+self-pairs and gives each output at most one partner; an actual colouring
+uses the same colour at both ends of each chord. The actual-cut consumer
+derives this interface from facial observations. The 24-root audit passes
+with no new finite certificate. Compatible strict reduction at the stop and
+independent supply remain open.
 
 The [cursor-depth receipt](capped-corridor-cursor-depth-measurements.json)
 closes the whole-tube facial guard for the literal capped family. An actual

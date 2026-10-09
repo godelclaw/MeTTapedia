@@ -1,0 +1,107 @@
+{
+  "evidence": "Independent finite geometry replay; no repair or global coverage proved.",
+  "assertion_tested": "The condensed collar retains original chords, all ordered incoming ports and exactly the unpaired hexagonal outgoing candidates.",
+  "failed_assertion": "Every stopped row gives an induced polygon after adjacent pentagonal identifications. The retained original chord refutes this assertion.",
+  "maps_checked": 181,
+  "counts": {
+    "observations": 1204,
+    "successful": 1204,
+    "chorded": 146,
+    "terminal": 201
+  },
+  "first_chord": {
+    "map": "C26-plantri-0",
+    "vertices": 26,
+    "row": [
+      3,
+      9,
+      16,
+      22,
+      25,
+      23,
+      24,
+      19,
+      13,
+      6,
+      2,
+      0
+    ],
+    "polygon": [
+      10,
+      17,
+      18,
+      11,
+      12,
+      5,
+      1,
+      4
+    ],
+    "pentagonal_ports": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "ordered_input_ports": [
+      [
+        10,
+        9
+      ],
+      [
+        17,
+        22
+      ],
+      [
+        18,
+        23
+      ],
+      [
+        12,
+        19
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "chord_pairs": [
+      [
+        [
+          4,
+          11
+        ],
+        [
+          11,
+          4
+        ]
+      ]
+    ],
+    "outgoing_ports": [],
+    "terminal": true,
+    "induced": false,
+    "checks": {
+      "fresh_simple_cycle": true,
+      "complete_inputs": true,
+      "complete_outputs": true,
+      "all_chords_retained": true,
+      "exact_vertex_count": true,
+      "exact_port_count": true
+    },
+    "rotation": "1,2,3;0,4,5;0,6,7;0,8,9;1,10,11;1,12,6;2,5,13;2,14,8;3,7,15;3,16,10;4,9,17;4,18,12;5,11,19;6,19,14;7,13,20;8,21,16;9,15,22;10,22,18;11,17,23;12,24,13;14,24,21;15,20,25;16,25,17;18,25,24;19,23,20;21,23,22"
+  },
+  "generator_completeness_kernel_certified": false,
+  "colouring_reconstruction_proved": false,
+  "reducing_stop_proved": false,
+  "source_sha256": {
+    "family-supply-probe.json": "2cea4a13790c91a824c5f4373c4da66072302c0ca76bea87c2362ef0455678de",
+    "alternating-lobe-fixtures.json": "16123f017937ca7b85bf07ad50832b8f50a1b4b630e1c41883a629f5c859d3e3",
+    "pentagonal_collar_boundary_probe.py": "e617d7f94aed6944ec27f7727ed4681abdae32bf308fb7df840101962a987f33",
+    "alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+    "alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+    "pentagonal_stop_probe.py": "a273f4ac6b9bffafadc159854ff5575e15139d95144718eb993a3f5e339bd9fe"
+  }
+}

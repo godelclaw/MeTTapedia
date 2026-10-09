@@ -1703,9 +1703,24 @@ notch, so it is not another alternating ring. The
 [independent replay](../../../../tools/fourcolor/classical/pentagonal-stop-probe.json)
 checks 708 stopped-row observations across 44 controls; all support the
 polygon with `k` incoming and `k-p` outgoing ports, where `p` counts the
-pentagonal output faces. This is finite evidence. Complete uniform incidence,
-chord exclusion and the ordered port boundary remain unproved, as do the
-repair law and decreasing continuation. The four
+pentagonal output faces. This is finite evidence scoped to those controls.
+The [expanded replay](../../../../tools/fourcolor/classical/pentagonal-collar-boundary-probe.json)
+finds 146 chorded collars among 1,204 observations in 181 maps. Its retained
+26-vertex witness has a fresh eight-cycle with an original extra edge; this
+refutes unconditional chord exclusion.
+
+The [complete boundary law](../../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalCollarPorts.lean)
+retains those edges instead. The incoming interface consists exactly of the
+original ordered cut mates; the enlarged shore's boundary consists exactly
+of the unpaired hexagonal output candidates. Explicit equivalences preserve
+the original position indices. Each extra edge pairs two output candidates,
+and its two endpoint colours agree in the same actual colouring. No chordless
+premise or favourable colouring is used. The actual-cut consumer and 24-root
+audit pass without a new finite table.
+
+This supplies the graph and its interfaces for a repair theorem. A strictly
+smaller replacement, compatible reconstruction and decreasing continuation
+remain open. The four
 residual controls without complete simple rows also need a separate supply
 or collision alternative. No coverage entry is removed by this result.
 

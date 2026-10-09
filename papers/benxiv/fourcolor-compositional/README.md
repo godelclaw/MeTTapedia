@@ -18,10 +18,16 @@ candidate names at the same original vertex. The actual reduction-or-stop
 consumer retains this exact rotation slot and the joint colour constraint.
 The vertex guards are now derived uniformly: the candidates are outside the
 entire old shore, and their only identifications are the adjacent pentagonal
-joins. The fourteen-root audit checks this quotient and its actual-cut consumer.
-Independent tests support a collar with unequal incoming and outgoing
-interfaces. Its complete polygon geometry and compatible reduction remain open;
-this is progress on the stop obligation, not its completion.
+joins. The complete interface is now proved while retaining original internal
+chords: all old incoming ports remain, and exactly the unpaired hexagonal
+output candidates form the enlarged shore's boundary. Explicit indexing
+equivalences retain their original positions. Chord endpoints observe one
+shared colour. The 24-root audit checks these laws and their actual-cut consumer.
+The [expanded replay](../../../tools/fourcolor/classical/pentagonal-collar-boundary-probe.json)
+finds a 26-vertex counterexample to unconditional chord exclusion and passes
+the revised contract on all 1,204 observations across 181 maps. Compatible
+strict reduction and subsequent geometric supply remain open; this is progress
+on the stop obligation, not its completion.
 The distinction-interface milestone is `9e84df4c8`; the latest adjacent-cap
 laws and their scope are recorded in the
 [replay receipt](../../../tools/fourcolor/near-linear/cap-lift-selection-measurements.json).
