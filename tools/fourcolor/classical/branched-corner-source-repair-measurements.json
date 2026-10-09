@@ -1,0 +1,108 @@
+{
+  "classification": "KERNEL_CHECKED_SPECIFIED_SMALLER_INPUT_RECONSTRUCTION_ON_THE_ORIGINAL_MAP; CONSTRUCTION_SUPPLY_AND_CONTINUED_DESCENT_OPEN",
+  "construction": "The thirteen-vertex B00 branched patch with both original chords, absorbed corner and complete cyclic stars.",
+  "theorem": "BranchedCornerSourceRepair.every_smaller_input",
+  "input": "Every specified proper Tait colouring of the existing five-vertex seven-port replacement in the same recognized source.",
+  "result": [
+    "The initial exterior field is the literal restriction of that specified smaller colouring.",
+    "A finite history switches actual saturated unions of exterior Kempe components and preserves properness.",
+    "The final complete exterior field and a compatible patch reconstruct a proper colouring on the actual original source map.",
+    "Every retained exterior dart reads back the same final field on the original map."
+  ],
+  "derived_guards": [
+    "The complete cyclic boundary follows from source facial recognition and the explicit reflected port correspondence.",
+    "The actual exterior mate is noncrossing by spherical geometry and connected-shore separation."
+  ],
+  "retained_hypotheses": [
+    "Graph-backed connected bridgeless spherical cubic rotation.",
+    "Two-sided orbit faces and minimum face length five.",
+    "Cubic-dual internal-six connectivity.",
+    "The central pentagonal mixed-diamond face pattern; its supply from arbitrary stopped constructors remains open."
+  ],
+  "finite_geometry_probe": {
+    "receipt": "branched-corner-supply-replay.json",
+    "replay": "python3 tools/fourcolor/classical/check_branched_corner_supply.py --check",
+    "scope": "Program checks of five preserved overlapping B00 constructions; no Lean or unbounded occurrence-supply theorem.",
+    "pentagonal_mixed_diamond_closings": 3,
+    "hexagonal_joint_diamond_closings": 2,
+    "complete_incidence_rotation_and_ordered_ports_checked": true,
+    "original_chords_retained": true,
+    "pentagonal_replacement": "Literal existing five-vertex path; each tested whole map loses eight vertices and retains connected bridgeless spherical cubic geometry.",
+    "continuation_warning": "Tested smaller maps contain faces of length four and seven. The five-or-six-face constructor class is not preserved by this replacement.",
+    "hexagonal_contract": "The coupled-wiring repair requires its own induction inputs and separation guards; no universal hexagonal repair is credited here."
+  },
+  "audit": {
+    "roots": 4,
+    "dependency_declarations": 24214,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_rank_bulk_colour_tables_and_complete_theorem_excluded": true
+  },
+  "source_files": [
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerSourceRepair.lean",
+      "source_bytes": 11091,
+      "source_sha256": "efb064215c6b4e0e9392878df7120c2e39cdc1841515940f7f1fb2402242f152"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerSourceRepairAudit.lean",
+      "source_bytes": 2867,
+      "source_sha256": "8139bd4a46aa59db2b65c2a652efa01391867479b801ae389f683e085e9c4232"
+    }
+  ],
+  "total_new_lean_source_bytes": 13958,
+  "new_bulk_colour_or_strategy_data_bytes": 0,
+  "classical_replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BranchedCornerSourceRepair",
+        "source_sha256": "efb064215c6b4e0e9392878df7120c2e39cdc1841515940f7f1fb2402242f152",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.376,
+        "olean_bytes": 742192,
+        "olean_sha256": "50812b5bdc62e9980d8c1501019a6da66b53fb8cce6211eaf1af429c4b9d8284"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerSourceRepairAudit",
+        "source_sha256": "8139bd4a46aa59db2b65c2a652efa01391867479b801ae389f683e085e9c4232",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.724,
+        "olean_bytes": 3272,
+        "olean_sha256": "18d43fcfacefb0683bf9046662e6198499f10d35e7b251a6ee056620c482189c"
+      }
+    ]
+  },
+  "timing_scope": "Fresh module frontends with dependencies available; not an algorithmic runtime or a kernel-time saving.",
+  "main_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11367
+  },
+  "independent_stopped_occurrence_supply_proved": false,
+  "internally_varied_unbounded_branch_proved": false,
+  "supplied_successive_progress_or_terminal_base_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage": 633,
+    "original_certificates": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  }
+}

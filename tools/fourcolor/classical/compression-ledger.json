@@ -7952,5 +7952,22 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "new_bulk_colour_or_strategy_data_bytes": 0
+  },
+  "branched_corner_source_repair": {
+    "status": "kernel checked reconstruction from every specified smaller colouring on the actual original map",
+    "receipt": "branched-corner-source-repair-measurements.json",
+    "physical_history_and_exact_readback": true,
+    "cyclic_boundary_and_physical_noncrossing_derived": true,
+    "stopped_occurrence_supply_proved": false,
+    "finite_controls": {
+      "pentagonal_closings": 3,
+      "hexagonal_closings": 2,
+      "program_only": true
+    },
+    "continuation_gap": "The tested mixed-diamond replacements have four- and seven-sided faces. Supply must continue in an explicit broader induction class or by a proved alternative.",
+    "internally_varied_unbounded_branch_proved": false,
+    "new_bulk_colour_or_strategy_data_bytes": 0,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0
   }
 }

@@ -3865,3 +3865,40 @@ colouring or strategy table is introduced. This is exact reuse of a checked
 reduction, not another catalogue entry removed. Deriving the facial pattern
 from a stopped construction, handling other stops, internally varying the
 family and supplying successive reductions remain open.
+
+
+### Original-map branched repair and the continuing-induction gap
+
+The [source-repair receipt](branched-corner-source-repair-measurements.json)
+records `BranchedCornerSourceRepair.every_smaller_input`. Every specified
+proper colouring of the existing five-vertex replacement supplies its
+literal exterior restriction. A finite history of actual saturated Kempe
+component switches reaches one complete exterior field, and the compatible
+patch reconstructs a proper colouring on the actual original source map.
+Every retained exterior dart reads back that same final field.
+
+The boundary cycle is derived from the recognized source and the reflected
+port correspondence. Actual spherical geometry supplies noncrossing physical
+mates; neither a favourable exterior relation nor an independently selected
+matching is assumed. The mixed-diamond face pattern, minimum face length five,
+internal-six normal form and two-sided faces remain explicit hypotheses.
+The four-root audit excludes original rank certificates, bulk repair data
+and complete Four Colour endpoints. No new colour or strategy table is added.
+
+The [geometry replay](branched-corner-supply-replay.json), reproduced by
+`python3 tools/fourcolor/classical/check_branched_corner_supply.py --check`,
+checks five preserved overlapping B00 constructions. Three pentagonal
+closings match the complete thirteen-vertex mixed diamond; two hexagonal
+closings match the fourteen-vertex joint diamond. All original chords,
+internal incidence, cyclic stars and ordered ports are retained. The tested
+pentagonal replacements lose eight vertices and remain connected, bridgeless,
+spherical and cubic, but introduce four- and seven-sided faces. Thus they
+leave the five-or-six-face constructor class. The hexagonal branch needs
+its coupled-wiring induction inputs and separation guards.
+
+These are finite program checks of occurrence geometry, not unbounded Lean
+supply or continuing induction. The next obligation is to derive an applicable
+branch from the literal construction and prove that its smaller map has a
+subsequent reduction or a native terminal base in an explicit induction class.
+The source repair reuses an existing reduction and removes no catalogue entry
+or original certificate dependency; counts remain 633 / 629 / 336.
