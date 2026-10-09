@@ -1,0 +1,103 @@
+{
+  "scope": "Exact finite source observations; universal reductions and reconstruction are separate Lean theorems.",
+  "new_colour_word_bytes": 0,
+  "new_colouring_searches": 0,
+  "controls": [
+    {
+      "width": 6,
+      "source_vertices": 44,
+      "smaller_vertices": 20,
+      "deleted_vertices": 24,
+      "original_retained_slots_and_edges_preserved": true,
+      "source_face_lengths": {
+        "6": 12,
+        "5": 12
+      },
+      "smaller_face_lengths": {
+        "5": 12
+      },
+      "replacement_class": "connected bridgeless spherical simple cubic rotation",
+      "wire": "left i to right i-1",
+      "source": "ChordedC32",
+      "original_short_return_lengths": {
+        "3": 6,
+        "2": 6
+      },
+      "dual": {
+        "whole_layer_degree": 6,
+        "six_neighbour_stars_exact": true,
+        "joint_identifications": 6,
+        "source_faces": 24,
+        "quotient_vertices": 12,
+        "quotient_edges": 30,
+        "quotient_degree_counts": {
+          "5": 12
+        },
+        "quotient_planar": true
+      },
+      "native_palette_test": {
+        "existing_source_witness_palette_choices": [
+          [
+            1,
+            2,
+            3
+          ]
+        ],
+        "existing_previous_terminal_palette_choices": [
+          [
+            2,
+            3,
+            1
+          ]
+        ],
+        "scope": "Only these two witnesses and whole-right-cap palette permutations are tested. An empty result does not refute a native terminal colouring or joint repair."
+      }
+    },
+    {
+      "width": 18,
+      "source_vertices": 264,
+      "smaller_vertices": 192,
+      "deleted_vertices": 72,
+      "original_retained_slots_and_edges_preserved": true,
+      "source_face_lengths": {
+        "6": 122,
+        "5": 12
+      },
+      "smaller_face_lengths": {
+        "6": 86,
+        "5": 12
+      },
+      "replacement_class": "connected bridgeless spherical simple cubic rotation",
+      "wire": "left i to right i-1",
+      "source": "Residual228",
+      "original_short_return_lengths": {
+        "3": 32,
+        "2": 4
+      },
+      "dual": {
+        "whole_layer_degree": 6,
+        "six_neighbour_stars_exact": true,
+        "joint_identifications": 18,
+        "source_faces": 134,
+        "quotient_vertices": 98,
+        "quotient_edges": 288,
+        "quotient_degree_counts": {
+          "6": 86,
+          "5": 12
+        },
+        "quotient_planar": true
+      },
+      "native_palette_test": {
+        "existing_source_witness_palette_choices": [],
+        "existing_previous_terminal_palette_choices": [],
+        "scope": "Only these two witnesses and whole-right-cap palette permutations are tested. An empty result does not refute a native terminal colouring or joint repair."
+      }
+    }
+  ],
+  "sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "check_joint_stopping_seam.py": "83db0241548437cbc3e3b0ac1b3645784b3cc93e4e499b3b8f449b7022305c1a",
+    "StoppedRowChordedRepair.lean": "9afaba5ed25ccdfe2dc1f1b470bdd044f5d03bc8ae95d674ea839f314507c8bd",
+    "StoppedRowResidualRepair.lean": "da855e200df7e4f666367e81b410bc7da9237e888398bdf56b36b0e36ba18001"
+  }
+}

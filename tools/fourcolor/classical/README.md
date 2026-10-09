@@ -3609,3 +3609,52 @@ roots exclude the complete theorem and bulk repair tables. Independently,
 reach preparation. The prepared-end finishing law, a varying internal family
 and independent occurrence coverage remain open. No catalogue entry or
 original certificate dependency is removed; counts remain 633 / 629 / 336.
+
+## Joint stopping on the actual retained caps
+
+The [joint stopping receipt](joint-stopping-seam-measurements.json) records
+a whole-map consumer of the existing all-width shifted two-row wiring law.
+The isolated annular argument's four-neighbour condition is insufficient
+in these controls: a whole-map layer vertex has six neighbours. The joint
+operation instead removes both original rows, retains every cap vertex and
+its complete cyclic star, and wires left port `i` to right port `i-1`.
+Every original edge with both ends retained keeps its pairing.
+
+`JointStoppingSeamReduction.reducing_stop` applies at every width at least
+three, under explicit original-shore and short-return hypotheses. Source
+connectedness and the actual boundary returns derive the connected shores.
+The smaller rotation is connected, bridgeless, spherical and cubic, has
+exactly `4*k` fewer vertices, and every proper smaller Tait colouring
+reconstructs the source while preserving every retained dart colour.
+This theorem supplies a shared geometric consumer, not a new proof of the
+underlying two-row colouring law.
+
+`OriginalCapShortReturns` transports bounded observations on original
+source darts through the exact retained partition. Forty-eight port checks
+supply the hypotheses for the decoded chorded and residual controls:
+44 vertices reduce to 20, and 264 to 192. Two successive literal reductions
+and reconstructions share their actual intermediate map and colouring:
+68 to 44 to 20, and 336 to 264 to 192.
+
+The chorded 20-vertex terminal uses the existing 32-vertex source witness
+and six checked seam equalities. No new colouring word is stored.
+`StoppedJointSeam.Chorded.recognized_odd_branch` then proves occurrence,
+class preservation and native colouring at every aligned odd height; its
+maps have `44+24*r` vertices. The cap interiors are fixed in this branch.
+The residual stopping theorem remains universal over smaller inputs, but
+its 192-vertex terminal does not yet have a native witness in this branch.
+Neither of the two tested residual witnesses can be made seam-compatible
+by a single palette permutation on its right cap. This excludes those
+limited choices, not native colourability or a more substantial repair.
+
+Replay `lake build Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit`
+and `python3 tools/fourcolor/classical/check_joint_stopping_seam.py --check`.
+The 22-root audit excludes complete Four Colour endpoints and supplied
+repair histories. It confines the existing colour witness to native
+chorded consumers. The independent program replay checks the exact six
+neighbours, short returns, literal retained slots and planar replacements.
+
+Meaningful cap-interior or attachment variation, independent geometric
+supply in a wider class, and native residual terminal progress remain
+open. These source bridges and the fixed-cap branch remove no classical
+catalogue entry or certificate dependency: counts remain 633 / 629 / 336.

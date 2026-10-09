@@ -1,0 +1,154 @@
+{
+  "classification": "KERNEL_CHECKED_JOINT_TWO_ROW_STOP_ON_ACTUAL_CAPS; NATIVE_FIXED_CAP_ODD_BRANCH; WIDER_FAMILY_GOAL_OPEN",
+  "claim": "Exact original-cap observations supply the existing all-width shifted wiring law. Both original rows are deleted, every surviving cap star and retained edge is preserved, the smaller map stays in the induction class, and every proper smaller input reconstructs with joint retained colours.",
+  "underlying_law": "ZigzagRing.ShiftedWiring.Geometry.strict_reduction and reconstruct_colour; reused rather than counted as a new colouring law.",
+  "guarded_domain": {
+    "width": "Every k >= 3.",
+    "cap_interiors": "Arbitrary finite caps satisfying the explicit separated-shore and two- or three-step port-return hypotheses.",
+    "source_class": "Connected bridgeless spherical cubic rotation.",
+    "guards_assumed_for_uniform_theorem": true,
+    "guards_independently_derived_for_original_controls": true,
+    "general_geometric_supply_proved": false
+  },
+  "actual_consumers": [
+    {
+      "source": "ChordedC32 retained caps",
+      "width": 6,
+      "source_vertices": 44,
+      "smaller_vertices": 20,
+      "two_successive_maps": [
+        68,
+        44,
+        20
+      ],
+      "universal_induction_input": true,
+      "native_terminal": true
+    },
+    {
+      "source": "Residual228 retained caps",
+      "width": 18,
+      "source_vertices": 264,
+      "smaller_vertices": 192,
+      "two_successive_maps": [
+        336,
+        264,
+        192
+      ],
+      "universal_induction_input": true,
+      "native_terminal": false
+    }
+  ],
+  "literal_operation": {
+    "deleted_vertices": "Exactly 4*k, namely both complete original rows.",
+    "retained": "Every cap vertex, every complete cyclic dart star, and every edge whose two ends survive.",
+    "new_pairing": "Left port i to right port i-1.",
+    "smaller_class": [
+      "connected",
+      "bridgeless",
+      "spherical",
+      "cubic"
+    ],
+    "reconstruction": "Every proper smaller Tait colouring; every retained dart value is fixed.",
+    "shared_intermediate": "Two successive deletions and reconstructions use the same actual middle graph and colouring."
+  },
+  "native_branch": {
+    "theorem": "StoppedJointSeam.Chorded.recognized_odd_branch",
+    "maps": "StoppedSixPortCorridor.map phase (1+2*r), where phase+r=0 in Fin 6.",
+    "vertex_count": "44+24*r",
+    "arbitrary_height": true,
+    "cap_interior_variation": false,
+    "actual_occurrence_and_rotation_derived": true,
+    "native_terminal_vertices": 20,
+    "retained_base": "Existing 32-vertex source colouring with 48 edge values, restricted to original cap darts. Six seam equalities supply the new pairing.",
+    "complete_classical_theorem_used": false,
+    "new_stored_colour_words": 0
+  },
+  "finite_checks": {
+    "original_port_observations": 48,
+    "existing_native_witness_seam_equalities": 6,
+    "new_geometry_chart_bytes": 0,
+    "new_colour_word_bytes": 0,
+    "new_stored_repair_histories": 0
+  },
+  "residual_obstruction": {
+    "failed_assertion": "One palette permutation on the right cap makes either of the two tested residual witnesses compatible with the new seam.",
+    "scope": "Only the existing full-source witness and the previous terminal witness are tested.",
+    "not_established": "Non-colourability of the 192-vertex terminal, failure of a more substantial compatible re-choice, or impossibility of compact compositional coverage."
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit",
+    "roots": 22,
+    "dependency_declarations": 12803,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "supplied_repair_histories_absent": true,
+    "fixed_colour_word_confined_to_native_consumers": true
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.JointStoppingSeamReduction",
+      "source_bytes": 10734,
+      "source_sha256": "418ccdc2f90a7e9bd5bfdfbe0c9b9560a5073a87a353e604d45f32db5803666d",
+      "olean_bytes": 562904,
+      "olean_sha256": "38022c0d1975a8e1bcd21b79c9ee1cfa115c2404fa9fbbed063714907a90c25c",
+      "validated_by_lane_and_checkpoint_gate": true,
+      "frontend_cost_note": "Validated through the successful gate using the already checked artifact; no fresh timing recorded for this module."
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.OriginalCapShortReturns",
+      "source_bytes": 6196,
+      "source_sha256": "7bdd32fb6a9b5fcc4cf104f37d65328c2cbc420aed4c29ba5cbb4204f63c0b58",
+      "olean_bytes": 291952,
+      "olean_sha256": "fe153e2fd9e7711f1727abbe61d625b28b2353335317d29784862bbd891fc358",
+      "validated_by_lane_and_checkpoint_gate": true,
+      "frontend_wall_seconds_reported_by_lake": 3.1
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.StoppedJointSeam",
+      "source_bytes": 16379,
+      "source_sha256": "5c86a4063a93ec01fcfb5c0e99d928be8201ddb1f22ac5452fbd38a1349dd27a",
+      "olean_bytes": 483576,
+      "olean_sha256": "269d64b477c44634dbb581a64e9fe90d439177f61d0dd8f10cdd6228a010981c",
+      "validated_by_lane_and_checkpoint_gate": true,
+      "frontend_wall_seconds_reported_by_lake": 6.4
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.JointStoppingSeamAudit",
+      "source_bytes": 6500,
+      "source_sha256": "08caed6e848f67c0946adc5a557655ae380dcdc4f84f9845658ecefce165e17d",
+      "olean_bytes": 3520,
+      "olean_sha256": "c2572f5d23d9f899b5c03650a48c00659de6e6eedf73b3b92d85f018362dc944",
+      "validated_by_lane_and_checkpoint_gate": true,
+      "frontend_wall_seconds_reported_by_lake": 9.3
+    }
+  ],
+  "program_replay": {
+    "receipt": "joint-stopping-seam-replay.json",
+    "receipt_sha256": "63c9b3efe2324c4663e9f6e0044820bf318df561f791fe2c55ad4d76d609e2c1",
+    "program": "check_joint_stopping_seam.py",
+    "program_sha256": "83db0241548437cbc3e3b0ac1b3645784b3cc93e4e499b3b8f449b7022305c1a",
+    "scope": "Exact finite original rotations, port paths, whole six-neighbour stars, literal retained slots, planar replacements and scoped native witness choices. No colouring search or new colour word."
+  },
+  "validation": {
+    "main_lane_and_research_checkpoint_exit": 0,
+    "classical_kernel_complete_exit": 0,
+    "independent_program_replay_exit": 0
+  },
+  "new_compression_credit": 0,
+  "counts": {
+    "coverage_configurations": 633,
+    "original_configuration_certificate_dependencies": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  },
+  "remaining": [
+    "Native compatible terminal progress for the residual 192-vertex map.",
+    "Meaningful cap-interior or attachment variation, with independently derived source geometry and every stopping guard.",
+    "A larger unbounded geometric coverage branch using that variation.",
+    "General compact occurrence supply, strict progress and reconstruction for the intended planar class."
+  ]
+}
