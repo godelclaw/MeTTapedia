@@ -239,6 +239,27 @@ This supplies the exact graph to consume; a strictly smaller replacement
 with universal compatible reconstruction remains unproved. No coverage
 entry is removed.
 
+A concrete candidate deletes one original row and joins incoming port $i$
+to outgoing port $i+1$, retaining surviving stars and collar chords. If $x$
+is the incoming colour word, unchanged new wires read $y_i=x_{i-1}$.
+Lean proves an exact criterion at every width: the original ring extends
+these words if and only if $x$ is constant or all cyclic neighbours have
+different colours. An actual-shore equivalence constructs the enlarged
+colouring while retaining the specified old witness. Universal exterior
+repair remains open; a repair may change both words and release their new-wire
+equality.
+
+Independent component checks refute two proposed shortcuts. A twenty-eight-
+vertex input requires three whole-component switches; a thirty-two-vertex
+input without collar chords requires four. The checks include closed
+components and recompute every current component. A scalar prefix deficit
+can also fail to decrease in one switch, or in two switches at a reachable
+intermediate state, although longer histories reconstruct those inputs.
+These finite controls are not minimal counterexamples. They refute the
+stated short repair and progress laws, not a general compositional proof.
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/stopped-row-rewiring-measurements.json}{lifting receipt}
+separates the seven-root Lean audit from the independent component replay.
+
 An integrated uniform coverage result must therefore connect
 \[
 \begin{gathered}

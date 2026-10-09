@@ -1,0 +1,139 @@
+{
+  "classification": "KERNEL-CHECKED UNIFORM UNCHANGED LIFTING CRITERION; UNIVERSAL STOPPED-ROW REPAIR REMAINS OPEN",
+  "formal_scope": {
+    "ambient": "A rotation-compatible alternating row in an actual cubic rotation system; widths k are arbitrary and nonzero.",
+    "candidate_operation": "Delete one row and join incoming position i to outgoing position i+1. This literal smaller-map operation is independently tested, not yet uniformly certified.",
+    "matching": "Equal colours on the two ends of each unchanged new wire are exactly y(i)=x(i-1), in the original ordered ports.",
+    "ring_criterion": "For every nonzero input word x, Step k x (reverseShift k x) if and only if x is constant or all cyclic neighbours have different colours.",
+    "joint_cursor": "The equivalent shared-cursor condition retains one colour z satisfying z != x(i) and z != x(i)+x(i-1) at every position.",
+    "actual_shore": "An enlarged actual shore colouring retaining the specified old colouring and inverse-shift output word exists if and only if the ring criterion holds. Both directions preserve or reconstruct actual witnesses.",
+    "repair": "Exterior component switches may change both words and release the new-wire equality. Universal compatible repair is not inferred from the unchanged lifting criterion.",
+    "obstruction": "The six-letter word red,red,blue,blue,purple,purple has no unchanged inverse-shift extension. This does not exclude exterior repair."
+  },
+  "load_bearing_declarations": [
+    "ZigzagRing.reverseShift_matching",
+    "ZigzagRing.reverse_step_iff_cursor",
+    "ZigzagRing.reverse_step_iff",
+    "ZigzagRing.doubled_three_colours_obstruction",
+    "TubeSlab.ZigzagSlab.rewiringInput_nonzero",
+    "TubeSlab.ZigzagSlab.reverse_reconstruction_iff",
+    "TubeSlab.ZigzagSlab.repair_required"
+  ],
+  "validation": {
+    "audit_roots": 7,
+    "audit_dependency_declarations": 4903,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "finite_tube_stabilization_dependencies": false,
+    "new_strategy_certificate_bytes": 0,
+    "new_lean_source_bytes": 12172,
+    "literal_control_input_bytes": 10023,
+    "literal_control_inputs": 4,
+    "program_bytes": 9646,
+    "observed_frontend_seconds": {
+      "ZigzagRingRewiring": 1.8,
+      "ZigzagRowRewiring": 2.8,
+      "ZigzagRowRewiringAudit": 3.9
+    },
+    "timing_scope": "Observed Lake frontend times with imports available. No full replay benchmark or kernel-time saving claimed.",
+    "lane_gate": "lake build Mettapedia.GraphTheory.FourColor.ZigzagRowRewiringAudit FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lane_gate_passed": true,
+    "classical_gate": "lake build kernelComplete",
+    "classical_gate_passed": true
+  },
+  "source_artifacts": {
+    "ZigzagRingRewiring": {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagRingRewiring.lean",
+      "source_bytes": 6431,
+      "source_sha256": "d086d791a3c9276edc78e90abc481a69816b18aed125a1f5db4067f99ce3bd4a",
+      "olean_bytes": 171992,
+      "olean_sha256": "825e6718fd518fd9b3e8ee50c4de32c46bc4a82bd1555b731432d071cb17d8ff"
+    },
+    "ZigzagRowRewiring": {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagRowRewiring.lean",
+      "source_bytes": 3258,
+      "source_sha256": "02108888cfbbe059f28a938edea1f1bb052fef0a7ae155d4f31a40c2b595c92f",
+      "olean_bytes": 118808,
+      "olean_sha256": "310f42fddf0f11e7846a2150af7a2f243079f6accf905bdef64b94aa8690c529"
+    },
+    "ZigzagRowRewiringAudit": {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagRowRewiringAudit.lean",
+      "source_bytes": 2483,
+      "source_sha256": "cf813e4a3d4ec637d7d9f2ad7001c1bde0570a333619a6533f4c5ddb836f29e3",
+      "olean_bytes": 3440,
+      "olean_sha256": "ee30901f6f547a387a61c1a74bfeeb141a28ed16dd53e352d0ce37d76e160669"
+    }
+  },
+  "independent_program": {
+    "evidence": "Finite Python component-orbit replay, separate from the Lean audit.",
+    "program": "stopped_row_repair_probe.py",
+    "inputs": "stopped-row-repair-inputs.json",
+    "report": "stopped-row-repair-probe.json",
+    "source_sha256": {
+      "stopped-row-repair-inputs.json": "174d9523cf2be1106f11087966198e0005887f7193fd661ad9e65b1fb7aa3c85",
+      "alternating-lobe-fixtures.json": "16123f017937ca7b85bf07ad50832b8f50a1b4b630e1c41883a629f5c859d3e3",
+      "stopped_row_repair_probe.py": "c1dbbc44ce00cdfdbfc26be6d49e3f43c230ee3fcda9b8c4a20f934c04abaa41",
+      "alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+      "alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+      "pentagonal_collar_boundary_probe.py": "e617d7f94aed6944ec27f7727ed4681abdae32bf308fb7df840101962a987f33",
+      "pentagonal_stop_probe.py": "a273f4ac6b9bffafadc159854ff5575e15139d95144718eb993a3f5e339bd9fe"
+    },
+    "closed_components_included": true,
+    "components_recomputed_after_every_switch": true,
+    "failed_claims": [
+      {
+        "claim": "Every tested stopped-row input repairs within two whole-component switches.",
+        "counterexample": "C28-plantri-0",
+        "exhaustive_states_through_bound": 101,
+        "shortest_successful_repair": 3
+      },
+      {
+        "claim": "Every tested stopped-row input repairs within three whole-component switches.",
+        "counterexample": "C32-plantri-1, without collar chords",
+        "exhaustive_states_through_bound": 541,
+        "shortest_successful_repair": 4
+      },
+      {
+        "claim": "Every positive prefix deficit has a one-switch strict decrease.",
+        "counterexample": "C30-plantri-0",
+        "exhaustive_states_through_bound": 13
+      },
+      {
+        "claim": "Every positive prefix deficit has a strict decrease within two switches, including reachable intermediate states.",
+        "counterexample": "A reachable C28-plantri-0 shore state",
+        "exhaustive_states_through_bound": 100
+      }
+    ],
+    "limitations": "The retained finite controls are colourable and are not minimal counterexamples. They refute the stated bounded-repair and scalar-progress claims, not all geometric alternatives, unrestricted repair or the compositional programme."
+  },
+  "remaining": [
+    "A geometric choice of reduction, or a genuine terminating joint repair invariant, with every hypothesis independently justified.",
+    "Uniform smaller-map construction, induction-class preservation and strict decrease for the proposed stopped-row operation.",
+    "Universal compatible reconstruction for every permitted smaller-map colouring.",
+    "Independent occurrence supply on a genuinely larger unbounded class, followed by another reduction or a native terminal base.",
+    "General compact geometric coverage."
+  ],
+  "counts": {
+    "coverage_configurations": 633,
+    "retained_original_certificate_dependencies": 629,
+    "discharge_obligations_replaced": 336,
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "new_checking_time_savings_claimed_seconds": 0
+  },
+  "document": {
+    "file": "papers/benxiv/goertzel_4cp.pdf",
+    "pages": 437,
+    "sha256": "18618010e4ce9053d72ad2a3349c02c0e59df4f749c70602f308c0b31fb43551",
+    "visually_checked_pages": [
+      5,
+      6,
+      7
+    ],
+    "link_checks_passed": true
+  }
+}

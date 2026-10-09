@@ -1,5 +1,35 @@
 # Classical Four Colour sources and compression baseline
 
+The [one-port lifting receipt](stopped-row-rewiring-measurements.json)
+records an exact uniform criterion for the proposed one-row deletion. The
+new wire joins incoming position `i` to outgoing position `i+1`, so unchanged
+wire colours require output `y(i) = x(i-1)`. Lean proves that the actual ring
+extends this boundary exactly when `x` is constant or every pair of cyclic
+neighbours has different colours. `ZigzagRowRewiring.lean` interprets both
+directions on an actual embedded shore and retains its specified colouring.
+The seven-root audit excludes complete Four Colour endpoints and finite
+tube stabilization. Universal exterior repair remains open; after cutting
+the new wires open, repair may change both words and release their equality.
+
+The [component replay](stopped-row-repair-probe.json) gives precise limits
+on proposed short repairs. A 28-vertex input has no repair in two component
+switches and has a three-switch repair. A 32-vertex input without collar
+chords has no repair in three switches and has a four-switch repair. Every
+current component, including closed components, is inspected. A scalar
+prefix deficit also need not decrease in one switch, or in two switches at
+a reachable intermediate state. Longer compatible histories repair those
+inputs. These are independent finite program checks, not kernel-certified
+source occurrences, an unbounded lower bound or a failure of all
+compositional repair. The controls do not satisfy minimal-counterexample
+hypotheses.
+
+Replay the retained inputs with:
+
+```sh
+python3 tools/fourcolor/classical/stopped_row_repair_probe.py \
+  --output stopped-row-repair-probe.json
+```
+
 The [pentagonal-stop receipt](pentagonal-stop-measurements.json) identifies
 the exact failure of equal-width collar continuation. A pentagonal output
 face forces the next incoming candidate and the preceding middle candidate
