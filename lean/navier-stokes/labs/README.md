@@ -69440,3 +69440,174 @@ are analytic, not new Lean PDE theorems. No new numerical evolution, Lean
 declaration or axiom is introduced. Full family payment, general continuation,
 changing scales, whole-space transfer and internal forced-core exclusion
 remain open.
+
+## Original resources absorb complete generated-parent pressure
+
+[`joint_parent_pressure.py`](joint_parent_pressure.py) and its
+[`receipt`](joint_parent_pressure_results.json) absorb the complete generated
+parent's head-stock work, including pressure and all actual feedback. A
+separate original allowance pays the retained parent's entire signed
+pressure-square history. Both estimates apply before every common
+same-datum smooth prefix, at all finite independent amplitudes. Joint
+mixed-pressure renewal remains open.
+
+Keep actual unforced `u,U`, fixed `v=Pi(u-U)`, `r=(I-Pi)(u-U)`, `K=U+v`,
+`b=|r|^2/2+p(r)`, `B_r=||b||2^2`, `J=E_r+3B_r`, and all original resources
+from the preceding estimate. Neither `K` nor `r` is an independent NS flow.
+
+### An original Fourier bound for the entire triangular reference
+
+The reference has the actual form
+
+```text
+U=(A exp(-nu t)cos y,0,C Re(exp(ix)g(t,y))),
+g_t=nu(g_yy-g)-i A exp(-nu t)cos y g,     g(0,y)=1.
+```
+
+For `h=exp(nu t)g`, heat contraction and full Fourier convolution give
+`||h(t)||W0<=1+integral_0^t |A|exp(-nu s)||h(s)||W0 ds`. Consequently
+
+```text
+||U(t)||W0 <=exp(-nu t)[|A|+|C|exp(|A|(1-exp(-nu t))/nu)]
+            <=U_W,H=|A|+|C|exp(|A|(1-exp(-nu H))/nu).
+```
+
+Every generated `y` mode remains. This is an original finite reference
+bound, not an assumed future norm. Set `U_W,H=0` for zero reference.
+With `a=||v||W0+U_W,H`, the same original kinetic bounds give
+
+```text
+integral a^2<=I2=12pi M sqrt(HQ/nu)+2H U_W,H^2,
+integral a^4<=I4=288pi^2 M^2 Q/nu+8H U_W,H^4.
+```
+
+### Retain both the generated stress and its pressure
+
+Write `S_B=v tensor v+U tensor v+v tensor U`, `qB=p(K)-p(U)=T S_B`,
+and `hB=-div S_B-grad qB`. Wiener submultiplicativity and the complete
+pressure symbol give `||S_B||infinity,||qB||infinity<=a^2`.
+For `m=T*b`, the pressure adjoint obeys `div m=-grad b`,
+`||m||2<=sqrt(B_r)` and `||grad m||2<=||grad b||2`.
+The entire receiver is `chiH=6br+12mr`, hence
+
+```text
+div chiH=-6r.grad b+12m:grad r,
+3DB_r[hB]=<grad chiH,S_B>+<div chiH,qB>,
+|3DB_r[hB]|<=a^2(24M h+30sqrt(B_r)G),
+h=||grad b||2, G=||grad r||2.
+```
+
+The first term spends allocated head diffusion. `J>=3B_r` and
+`kappa=M^4/4` price the second through a finite original growth integral:
+
+```text
+|3DB_r[hB]|<=3nu h^2/4+ellB+gammaB(J+kappa),
+ellB=192M^2a^4/nu,       LambdaB=192M^2 I4/nu,
+gammaB=10sqrt(3)a^2G/M^2,
+integral gammaB<=GammaB=10sqrt(3)sqrt(I4 Q/nu)/M^2.
+```
+
+Reevaluate the preceding cubic and material prices with this larger `a`.
+With one carried discount and additive bank,
+
+```text
+kB=c+gammaSum+1608a^2/nu+gammaB,    betaB=exp(-integral_0^t kB),
+RB=LambdaJ+LambdaB-integral_0^t betaB(ellJ+ellB)>=0,
+[betaB(J+kappa)+RB]'+betaB[Dr/8+3nu h^2]
+   <=betaB[I+3DB_r[hP]+Hheat].
+```
+
+Its discount has the original lower cap given by
+`B_H+Gamma_H+1608I2/nu+GammaB`. Thus the complete born work, including its
+absolute sign, leaves the unpaid bill. It is absorbed into allocated
+diffusion, a nonnegative original additive bank and growth with an original
+finite integral. A standalone original bound for `integral abs(3DB_r[hB])`
+does not follow without the remaining self-payment.
+One original finite allowance and a fraction below one must still pay the
+whole displayed right-hand side against remaining diffusion on all prefixes.
+That conditional payment supplies the same periodic continuation consumer.
+The `M=0` case is zero by energy. General mean-zero periodic data use `U=0`.
+
+### The whole parent-pressure square has a signed original allowance
+
+The accepted channel smoothing gives
+`L=sum_j||A_jw0||6+108Qnu^(-11/12)H^(1/12)`, `||v||6<=L`.
+Set `V=L+Ubar`, `P=L^2+2Ubar M`, using the original scalar reference cap
+`Ubar=|A|+|C|`. Then `||K||6<=V` and `||qB||2<=P`.
+Its actual derivative is `qB'=DP[K][K']-DP[U][U']`, with
+`K'=nu DeltaK+N(U)+Pi[N(u)-N(U)]`. All feedback and thermal covariance
+are retained. For the same carried nonincreasing `beta=exp(-integral k)`,
+
+```text
+Rq=P^2-beta||qB||2^2-integral_0^t k beta||qB||2^2>=0,
+Rq'=-beta(||qB||2^2)',
+integral_0^T beta(||qB||2^2)'<=P^2-||qB0||2^2.
+```
+
+This is a complete signed payment, not a positive-variation bound.
+Nonnegativity uses `beta(t)+integral_0^t k beta=1`. Compatible seams retain
+the actual parents, pressure, phases, discount and spent integral; no credit
+is renewed.
+
+### A joint observer keeps the unpriced covariance visible
+
+Let `pC=T(K tensor r+r tensor K)`,
+`btilde=|r|^2/2+p(u)-p(U)=b+pC+qB`,
+`Jtilde=E_r+3||btilde||2^2>=E_r`. Complete Hölder and pressure estimates give
+
+```text
+Jtilde<=3J+C_H,    J<=3Jtilde+C_H,
+C_H=12P^2+256V^3 M.
+```
+
+Thus an original uniform bound for either observer controls the other.
+The full scalar equation uses the actual full-fluid stochastic drift:
+
+```text
+(dt+u.grad-nu Delta)btilde=S,
+S=PsrcDelta-nu|grad r|^2+K.grad(p(u)-p(U))
+  -r.(u.gradK)+r.(U.gradU)-r.Pi[N(u)-N(U)],
+PsrcDelta=T(u tensor N(u)+N(u) tensor u-U tensor N(U)-N(U) tensor U
+           -2nu sum_j[partial_j u tensor partial_j u
+                       -partial_j U tensor partial_j U]).
+```
+
+The joint stock variation retains both fluid pressure-adjoint receivers,
+not only the old `r` receiver. Its exact balance is
+`Jtilde'+Dtilde=Gtilde+Htilde`, with complete operators in the checker.
+Paying the pure parent square leaves both shared covariance legs. For
+`c=b+pC`,
+
+```text
+(||btilde||2^2-||qB||2^2)'=2<c,c'>+2<qB,c'>+2<c,qB'>.
+```
+
+An exact smooth mean-zero datum at `nu=1/500` has both `Jtilde'>0` and
+`Jtilde'-3(||qB||2^2)'>0`. Opposite original velocity phase preserves energy,
+pressure squares and diffusion while reversing the complete nonlinear joint
+work. This refutes permanent joint-stock depletion, including the version
+that pays only the pure-parent square. It does not refute finite original
+history payment or prove a singularity.
+
+For the original independent family, `r0=r'0=0` but
+`qB0=BC sinx sinz` and `||qB0||2^2=B^2C^2/4`. Relative to the original
+heat forecast `B^2C^2exp(-4nu t)/4`, the complete parent-pressure square and
+joint-head square first deplete by respectively
+`5A^2B^2C^2t^2/72` and `11A^2B^2C^2t^2/72`. These are local signs for each
+fixed nonzero finite triple and positive viscosity; later geometry remains.
+
+JPP1--JPP4 pin accepted sources, reconstruct five complete physical fixtures,
+retain every pressure/adjoint/viscous term and added-force work, check original
+prices, and compare formal `ABCnu` jets with seven independent NS recurrences.
+No spatial output is discarded. Only the displayed time order is finite.
+
+```bash
+python3 lean/navier-stokes/labs/joint_parent_pressure.py
+```
+
+Original all-prefix estimates, the nonnegative reserves, stochastic
+identification, physical local transfer and continuation comparison are
+analytic. The finite operator calculations are exact. No new Lean PDE
+theorem, axiom or numerical evolution is claimed. The mixed signed-history
+payment, full family closure, changing observations/scales and whole-space
+transfer remain open.

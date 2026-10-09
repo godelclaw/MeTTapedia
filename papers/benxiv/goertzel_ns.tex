@@ -82,6 +82,10 @@ unequal-parent unforced history has a single payment from time zero,
 including positive intrinsic renewal. These results retain generated modes
 and full nonlinear transport; they do not prove the complete
 independent-amplitude coupled-parent family estimate.
+Original periodic resources also absorb the complete generated-parent
+head work, including pressure, into finite growth and additive banks with
+allocated diffusion. Cross-pressure, intrinsic renewal and heat remain
+explicit in the refined open history.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -198,6 +202,15 @@ original resources. Its boundary summary retains the whole joint stress
 $u\otimes u-U\otimes U$, including shared phases and generated parents.
 Cross-pressure, parent birth, intrinsic pressure and thermal renewal remain
 in one explicit signed history contract; the new payment does not close it.
+Section~\ref{sec:current-joint-parent-pressure} also absorbs the entire
+generated-parent head work, including its canonical pressure, with original
+growth and additive banks. An explicit Fourier bound follows the whole
+triangular reference without discarding generated modes. The refined unpaid
+bill contains cross-pressure, intrinsic renewal and heat. The retained
+parent's complete pressure square separately has a signed original
+allowance. A joint two-fluid observer keeps the remaining covariance
+visible; actual positive-viscosity phase fixtures rule out permanent
+depletion of that observer. None of these payments closes the mixed history.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -9223,6 +9236,212 @@ new Lean PDE theorems. No complete family payment, internally sustained
 forced-core exclusion, singularity, changing-scale or whole-space transfer
 is claimed.
 
+\subsection{Original resources absorb generated-parent pressure}
+\label{sec:current-joint-parent-pressure}
+
+Keep the complete actual two-fluid state and original resources of
+Section~\ref{sec:current-parent-material-pressure}. The generated-parent
+term $3DB_r[h_B]$ can also be absorbed at every finite independent amplitude.
+Its payment uses the full pressure adjoint and an original Fourier bound
+for the entire triangular reference. Mixed-pressure renewal remains open.
+
+\paragraph{An original Fourier bound for the reference.}
+The actual triangular reference has the form
+\[
+ U=(Ae^{-\nu t}\cos y,0,C\operatorname{Re}(e^{ix}g(t,y))),\qquad
+ g_t=\nu(g_{yy}-g)-iAe^{-\nu t}\cos y\,g,\quad g(0,y)=1.
+\]
+For $h=e^{\nu t}g$, heat contraction and full Fourier convolution give
+$\|h(t)\|_{W^0}\le1+\int_0^t|A|e^{-\nu s}\|h(s)\|_{W^0}\,ds$.
+Gronwall therefore bounds every generated $y$ mode through
+\begin{equation}\label{eq:current-joint-reference-wiener}
+ \begin{split}
+ \|U(t)\|_{W^0}
+ &\le e^{-\nu t}\left[|A|+|C|e^{|A|(1-e^{-\nu t})/\nu}\right]\le U_{W,H},\\
+ U_{W,H}&=|A|+|C|e^{|A|(1-e^{-\nu H})/\nu}.
+ \end{split}
+\end{equation}
+For zero reference set $U_{W,H}=0$. With
+$a=\|v\|_{W^0}+U_{W,H}$, the original kinetic prices still give
+$\int a^2\le I_{2,H}$ and $\int a^4\le I_{4,H}$, using the earlier
+formulas with $U_{W,H}$ in place of $\overline U$.
+No unknown future reference norm is assumed.
+
+\paragraph{The whole born stress and its canonical pressure.}
+Write
+\[
+ S_B=v\otimes v+U\otimes v+v\otimes U,\qquad
+ q_B=p(K)-p(U)=\mathcal T S_B,\qquad
+ h_B=-\operatorname{div}S_B-\nabla q_B.
+\]
+Wiener submultiplicativity and the full Frobenius pressure symbol give
+$\|S_B\|_\infty,\|q_B\|_\infty\le a^2$.
+Let $m=\mathcal T^*b$, $G=\|\nabla r\|_2$ and $h=\|\nabla b\|_2$.
+The adjoint retains
+$\operatorname{div}m=-\nabla b$,
+$\|m\|_2\le\sqrt{B_r}$ and $\|\nabla m\|_2\le h$.
+Thus the entire receiver $\chi_H=6br+12mr$ satisfies
+\[
+ \operatorname{div}\chi_H=-6r\cdot\nabla b+12m:\nabla r,\qquad
+ \|\nabla\chi_H\|_1\le18(Mh+\sqrt{B_r}G),\quad
+ \|\operatorname{div}\chi_H\|_1\le6Mh+12\sqrt{B_r}G.
+\]
+Both integration-by-parts legs remain:
+\begin{equation}\label{eq:current-joint-born-pressure-price}
+ \begin{split}
+ 3DB_r[h_B]&=\langle\nabla\chi_H,S_B\rangle
+                  +\langle\operatorname{div}\chi_H,q_B\rangle,\\
+ |3DB_r[h_B]|&\le a^2(24Mh+30\sqrt{B_r}G)\\
+ &\le(3/4)\nu h^2+\ell_B+\gamma_B(J_r+\kappa),\\
+ \ell_B&=192M^2a^4/\nu,\qquad
+ \gamma_B=10\sqrt3\,a^2G/M^2,\\
+ \Lambda_B&=192M^2I_{4,H}/\nu,\qquad
+ \int_0^T\gamma_B\le\Gamma_B
+       =10\sqrt3\sqrt{I_{4,H}Q/\nu}/M^2.
+ \end{split}
+\end{equation}
+Here $M>0$; the zero case follows from energy. Young's inequality prices
+$24a^2Mh$ using head diffusion. The inequality
+$M^2\sqrt{J_r}\le J_r+\kappa$, together with $J_r\ge3B_r$, prices the
+other term. Cauchy on the original $a^4$ and $G^2$ histories gives
+$\Gamma_B$. No future parent derivative bound or smallness is used.
+
+\begin{proposition}[Complete generated-parent absorption; analytic]
+\label{prop:current-joint-born-pressure}
+Reevaluate the earlier cubic and material prices with this $a$, and define
+\begin{equation}\label{eq:current-joint-born-reserve}
+ \begin{split}
+ k_B&=c+\gamma_\Sigma+1608a^2/\nu+\gamma_B,
+       \qquad\beta_B=e^{-\int_0^t k_B},\\
+ \mathfrak B_{B,H}&=B_H+\Gamma_H+1608I_{2,H}/\nu+\Gamma_B,\\
+ R_B&=\Lambda_J+\Lambda_B-\int_0^t\beta_B(\ell_J+\ell_B).
+ \end{split}
+\end{equation}
+Every same-datum smooth prefix $T\le H$ has
+$e^{-\mathfrak B_{B,H}}\le\beta_B\le1$, $R_B\ge0$, and
+\begin{equation}\label{eq:current-joint-born-balance}
+ [\beta_B(J_r+\kappa)+R_B]'
+ +\beta_B[D_r/8+3\nu h^2]
+ \le\beta_B[\mathcal I_r+3DB_r[h_P]+\mathcal H_r].
+\end{equation}
+All finite independent coupled-family amplitudes are permitted.
+Zero reference gives the same absorption for arbitrary smooth mean-zero
+periodic data.
+\end{proposition}
+\begin{proof}
+Insert \eqref{eq:current-joint-born-pressure-price} into the complete
+material balance. Its growth is carried in $\beta_B$, its additive cost in
+$R_B$, and its diffusion spends $3\nu h^2/4$. The previous $15\nu h^2/4$
+therefore leaves $3\nu h^2$. All banks and growth integrals have the stated
+original bounds.
+\end{proof}
+The complete born work, including its absolute sign, is absorbed by
+allocated diffusion, an original additive bank and growth with an original
+finite integral. A standalone original bound for
+$\int|3DB_r[h_B]|$ is not inferred without the remaining self-payment.
+One finite original allowance and a fraction below one still must pay the
+whole right-hand side of \eqref{eq:current-joint-born-balance} against its
+remaining diffusion before every same-datum prefix. That open payment
+supplies the same periodic $L^4$/enstrophy continuation comparison.
+
+\paragraph{A separate complete signed parent-pressure allowance.}
+The accepted channel smoothing gives
+$L=\sum_j\|A_jw_0\|_6+108Q\nu^{-11/12}H^{1/12}$ and
+$\|v(t)\|_6\le L$. Put $V=L+\overline U$ and
+$P=L^2+2\overline U M$ using the original scalar cap
+$\overline U=|A|+|C|$. Then $\|K\|_6\le V$ and $\|q_B\|_2\le P$.
+Its actual tangent is
+\[
+ K_t=\nu\Delta K+N(U)+\Pi[N(u)-N(U)],\qquad
+ (q_B)_t=DP[K][K_t]-DP[U][U_t].
+\]
+For the same carried discount $\beta=e^{-\int k}$, $k\ge0$,
+\begin{equation}\label{eq:current-joint-pressure-square-bank}
+ \begin{split}
+ R_q&=P^2-\beta\|q_B\|_2^2-\int_0^t k\beta\|q_B\|_2^2\ge0,\\
+ R_q'&=-\beta(\|q_B\|_2^2)',\qquad
+ \int_0^T\beta(\|q_B\|_2^2)'\le P^2-\|q_B(0)\|_2^2.
+ \end{split}
+\end{equation}
+Nonnegativity uses $\beta(t)+\int_0^t k\beta=1$. This pays the complete
+signed square history, not its positive variation. Compatible seams retain
+the actual parents, pressure, shared phases, discount and spent integral.
+
+\paragraph{Joint observation retains the unpriced covariance.}
+With $p_C=\mathcal T(K\otimes r+r\otimes K)$, take
+\[
+ \widetilde b=|r|^2/2+p(u)-p(U)=b+p_C+q_B,\qquad
+ \widetilde J=E_r+3\|\widetilde b\|_2^2\ge E_r.
+\]
+The complete pressure and H\"older bounds give
+$\|p_C\|_2\le2VM^{1/3}(4E_r)^{1/6}$. Applying
+$z^3+16\alpha^3-12\alpha^2z=(z-2\alpha)^2(z+4\alpha)\ge0$ with
+$\alpha=2\cdot4^{1/6}VM^{1/3}$ yields the original coercive comparison
+\begin{equation}\label{eq:current-joint-pressure-observer-comparison}
+ \widetilde J\le3J_r+C_H,\qquad J_r\le3\widetilde J+C_H,
+ \qquad C_H=12P^2+256V^3M.
+\end{equation}
+This is state-cap equivalence; the observer's activation is not free.
+
+The entire actual scalar equation is
+\[
+ \begin{split}
+ (\partial_t+u\cdot\nabla-\nu\Delta)\widetilde b&=\widetilde S,\\
+ \widetilde S&=P_\Delta-\nu|\nabla r|^2
+  +K\cdot\nabla[p(u)-p(U)]-r\cdot(u\cdot\nabla K)\\
+ &\quad+r\cdot(U\cdot\nabla U)-r\cdot\Pi[N(u)-N(U)],\\
+ P_\Delta&=\mathcal T[u\otimes N(u)+N(u)\otimes u
+            -U\otimes N(U)-N(U)\otimes U-2\nu G_\Delta],\\
+ G_\Delta&=\sum_j(\partial_ju\otimes\partial_ju
+                        -\partial_jU\otimes\partial_jU).
+ \end{split}
+\]
+It identifies the observer on backward stochastic paths with drift $-u$
+and noise $\sqrt{2\nu}\,dW$, with its whole actual source.
+An added fluid force contributes $r\cdot(I-\Pi)f+DP[u][f]$; the unforced
+energy caps cannot be borrowed without its force ledger.
+The stock variation retains both evolving pressure-adjoint receivers,
+and its exact balance is
+\[
+ \begin{split}
+ \widetilde J'+\widetilde D&=\widetilde G+\widetilde{\mathcal H},\qquad
+ \widetilde D=D_r+6\nu\|\nabla\widetilde b\|_2^2,\\
+ \widetilde G&=\langle|r|^2r,L_r\rangle
+ +6\langle\widetilde b,r\cdot L_r+DP[u][N(u)]-DP[U][N(U)]\rangle,\\
+ \widetilde{\mathcal H}&=-6\nu\langle\widetilde b,
+                  |\nabla r|^2+2\mathcal T G_\Delta\rangle,
+ \quad L_r=(I-\Pi)[N(u)-N(U)].
+ \end{split}
+\]
+Paying the pure-parent square still leaves both shared covariance legs.
+For $d=b+p_C$,
+\[
+ (\|\widetilde b\|_2^2-\|q_B\|_2^2)'
+ =2\langle d,d'\rangle+2\langle q_B,d'\rangle+2\langle d,q_B'\rangle.
+\]
+An exact admissible original phase fixture at $\nu=1/500$ has
+$\widetilde J'>0$ and
+$\widetilde J'-3(\|q_B\|_2^2)'>0$.
+Its opposite velocity phase preserves energy, pressure squares and diffusion
+while reversing nonlinear joint work. Smooth local transfer gives an actual
+unforced positive burst. This refutes permanent depletion of the joint stock,
+including the pure-parent-square correction; finite original payment remains
+possible.
+
+For the original independent family, $r(0)=r'(0)=0$ yet
+$q_B(0)=BC\sin x\sin z$ and $\|q_B(0)\|_2^2=B^2C^2/4$.
+Relative to $B^2C^2e^{-4\nu t}/4$, the full parent square and joint head
+square first deplete by $5A^2B^2C^2t^2/72$ and $11A^2B^2C^2t^2/72$.
+These are local signs, not invariant geometry.
+JPP1--JPP4 in \path{joint_parent_pressure.py} pin the accepted full sources,
+check all born stress/pressure and adjoint-divergence legs, the complete
+two-fluid scalar/stock identities, original prices and added-force work,
+and compare formal original jets with seven independent NS recurrences.
+All spatial outputs remain. Original all-prefix estimates, stochastic
+identification, local transfer and continuation are analytic; the finite
+operator checks are exact. No new Lean PDE theorem, complete mixed-history
+payment, singularity or whole-space transfer is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -9516,6 +9735,16 @@ Material pressure and whole joint boundary
    channel prices; exact nonzero physical balances and original NS birth
  & Cross-pressure, generated parents, intrinsic pressure and heat retain
    one open signed history; no full-family or whole-space continuation \\
+Complete generated-parent head work
+ & Analytic original Fourier reference bound, kinetic history and full
+   pressure-adjoint price absorb every born leg; exact complete identities
+ & Cross-pressure, intrinsic renewal and heat still require a signed
+   original allowance against remaining diffusion \\
+Joint parent pressure and observer
+ & Analytic signed parent-square reserve and original coercive comparison;
+   exact two-fluid stochastic source and actual positive-viscosity burst
+ & Shared covariance survives pure-parent-square payment; permanent
+   joint-stock depletion fails, while finite full-history payment is open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price

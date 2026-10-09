@@ -72,6 +72,24 @@ initial depletion in the material legs. Neither sign is assumed permanent.
 The physical payment and continuation transfer are analytic with exact
 checks; no new Lean PDE theorem or full-family closure is claimed.
 
+The [generated-parent pressure estimate](labs/README.md#original-resources-absorb-complete-generated-parent-pressure)
+absorbs the complete generated-parent head work, including its canonical
+pressure, into original finite growth and additive banks with allocated
+diffusion. The triangular reference has an explicit Fourier-amplitude bound
+from its original decaying shear; all its generated modes are retained.
+Every finite independent amplitude is allowed, and zero reference covers
+general smooth mean-zero periodic data. The refined unpaid bill contains
+cross-pressure, intrinsic renewal and heat. This absorption does not give
+a standalone original bound for the absolute born work without the remaining
+payment. The entire coherent-parent pressure square separately has a signed
+original allowance. A joint two-fluid observer retains the full stochastic
+source and controls the same remainder norm with an original finite
+comparison cost. Exact positive-viscosity phase fixtures refute permanent
+depletion of that observer, even after pure-parent-square accounting.
+These physical payments and local transfers are analytic, supported by exact
+operators and independent NS recurrences; arbitrary-history payment remains
+open and no new Lean PDE theorem is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
