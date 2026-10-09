@@ -1,0 +1,145 @@
+{
+  "classification": "KERNEL_CHECKED_UNIVERSAL_PHYSICAL_REPAIR_UNDER_EXPLICIT_CYCLIC_SHORE_GEOMETRY; OCCURRENCE_SUPPLY_AND_STRICT_REDUCTION_OPEN",
+  "construction": "The thirteen-vertex B00 branched patch with both original chords and its absorbed shared corner.",
+  "ordered_ports": 7,
+  "history_steps": "Switches on saturated unions of actual components of the current bichromatic dart web; complete intermediate fields are retained.",
+  "proved": [
+    "Finite exterior histories compose through one shared intermediate colouring and preserve properness.",
+    "Actual physical component unions realize exactly their jointly selected boundary changes.",
+    "Arithmetic cyclic-arc witnesses and spherical separation prove physical noncrossing at arbitrary boundary width.",
+    "The exact trace language reachable from a specified proper input is Kempe-closed.",
+    "Every proper seven-port input on the specified spherical shore reaches a compatible complete branched-patch witness.",
+    "Closed sewing produces a genuine Tait edge colouring with exact final-exterior readback, including seam darts.",
+    "The original eight-port restriction and the existing compatible diamond insertion use the same patch witness."
+  ],
+  "geometric_hypotheses": [
+    "Finite connected simple ambient graph with a spherical cubic rotation.",
+    "Two-sided orbit faces, connected interior face dual, and cyclic vertex rotations.",
+    "Connected complementary shore.",
+    "Exhaustive seven-port cyclic bond boundary whose successor is retained facial first return."
+  ],
+  "retained_certificate": "Existing shared DiamondProfileCertificate, reused through the exact D0001 bridge.",
+  "new_bulk_colour_or_strategy_data_bytes": 0,
+  "audit": {
+    "native_roots": 9,
+    "native_dependency_declarations": 20640,
+    "classical_roots": 6,
+    "classical_dependency_declarations": 22675,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_rank_and_complete_theorem_excluded": true
+  },
+  "source_files": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeHistory.lean",
+      "source_bytes": 4894,
+      "source_sha256": "8771cd82fe5714a50abbcbb19c41184019fc5afc54d0bd9c9d99f67c6a4d9150"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PhysicalKempeBoundaryGeometry.lean",
+      "source_bytes": 9826,
+      "source_sha256": "626cdd7dbf50d99e49b187edab9d6cbc2c90e8ec25ab60a77cbc8331f5e1812c"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedCornerOpen.lean",
+      "source_bytes": 1932,
+      "source_sha256": "14dc2dcf684ee24e3cb08220ccd9a46eae43a0ee58887deb57711ec9b673bb2d"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PhysicalKempeHistoryAudit.lean",
+      "source_bytes": 2103,
+      "source_sha256": "77e4943bfc2a0aad48c3689d4ef7e6d3ca58d33caab17d221ed24deafbc21299"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/PhysicalKempeHistory.lean",
+      "source_bytes": 8267,
+      "source_sha256": "76e90a616333780812dd7bce6679e2aecadf23608b4f964257564c0c4286a373"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerPhysicalRepair.lean",
+      "source_bytes": 7642,
+      "source_sha256": "ffdc82e6d5fac343727bd8a8e64dc00ec290100dc66825438d714ac1dfd01774"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerPhysicalRepairAudit.lean",
+      "source_bytes": 3027,
+      "source_sha256": "7ff740748acf8e5190ec741771dcd12885347132b54069e1b0f868637c5e3447"
+    }
+  ],
+  "total_new_lean_source_bytes": 37691,
+  "native_frontend_seconds": {
+    "PortTangleKempeHistory": 2.7,
+    "PhysicalKempeBoundaryGeometry": 3.1,
+    "BranchedCornerOpen": 2.8,
+    "PhysicalKempeHistoryAudit": 4.3
+  },
+  "classical_replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.PhysicalKempeHistory",
+        "source_sha256": "76e90a616333780812dd7bce6679e2aecadf23608b4f964257564c0c4286a373",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.769,
+        "olean_bytes": 358672,
+        "olean_sha256": "86e19139cbec585adb136b202e663f5cb4dcdfc2b5c46a7127aa55d277f3fdf2"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerPhysicalRepair",
+        "source_sha256": "ffdc82e6d5fac343727bd8a8e64dc00ec290100dc66825438d714ac1dfd01774",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.053,
+        "olean_bytes": 456472,
+        "olean_sha256": "bdf7ac644ab9d142460800c1192ab6413e92ca6baceab54e1d35596d4e69fe88"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerPhysicalRepairAudit",
+        "source_sha256": "7ff740748acf8e5190ec741771dcd12885347132b54069e1b0f868637c5e3447",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.182,
+        "olean_bytes": 3272,
+        "olean_sha256": "333f0f8a3950a9924a6cb7f38d3718809aff1efe24ff45986622d57490baece3"
+      }
+    ]
+  },
+  "timing_scope": "Fresh module frontends with dependencies available; no kernel-time saving or algorithmic runtime claim.",
+  "main_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11367
+  },
+  "remaining": [
+    "Independent injective enlarged-patch occurrence, retaining every ambient edge and cyclic boundary guard, or a certified collision alternative.",
+    "A specified smaller replacement with strict decrease and induction-class preservation.",
+    "Meaningful unbounded internal family variation; arbitrary exterior size does not supply this.",
+    "Two successive quantified applications with one shared intermediate colouring.",
+    "Continuing descent or a native terminal base and named coverage integration."
+  ],
+  "runtime_established": false,
+  "independent_geometric_supply_proved": false,
+  "strict_reduction_proved": false,
+  "internally_varied_unbounded_branch_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage": 633,
+    "original_certificates": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  }
+}

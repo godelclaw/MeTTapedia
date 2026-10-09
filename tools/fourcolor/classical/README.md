@@ -3793,8 +3793,50 @@ for the classical source bridge. The shared profile certificate remains;
 no original configuration rank certificate or complete Four Colour endpoint
 is used. No new colouring table is introduced.
 
-Deriving seven-port exterior closure from actual geometry, obtaining a
-terminating repair from each induction input, independently supplying
-occurrences, and integrating a varying-family reduction remain open. This
-identification is reuse of an already-covered diamond, with no additional
-catalogue or certificate dependency removed.
+Physical exterior closure and finite input-dependent histories are supplied
+by the following consumer. Independently supplying occurrences and integrating
+a varying-family reduction remain open. The dual identification reuses an
+already-covered diamond, with no additional catalogue or certificate dependency
+removed.
+
+## Physical histories and branched-corner reconstruction
+
+`PortTangleKempeHistory` retains a finite sequence of complete exterior
+colourings. Every step switches a saturated union of actual bichromatic
+components of the current field. Histories compose through the same
+intermediate field and preserve properness. A selected union of physical
+boundary mates realizes exactly its simultaneous boundary change.
+
+`PhysicalKempeBoundaryGeometry` derives the cyclic arc witnesses by arithmetic
+at arbitrary boundary width. On a connected spherical cubic map with the
+stated two-sided-face, dual-connectivity, cyclic rotation and connected
+complement hypotheses, the separator theorem makes the actual shore mate
+noncrossing. The exhaustive cyclic boundary and its facial successor are
+explicit geometric data.
+
+`PhysicalKempeHistory.reachable_closed` proves that traces reachable from a
+specified proper input are Kempe-closed. Global palette permutations take at
+most two saturated-region switches; every chromogram answer uses the actual
+components of its realizing field. The result retains a finite physical
+history, rather than membership in the unrestricted exterior support.
+
+`BranchedCornerPhysicalRepair.reconstruct_vertexSide` consumes these laws
+on a seven-port spherical shore. Every proper input reaches one exterior
+field compatible with a complete proper thirteen-vertex branched patch.
+Closed sewing yields a genuine Tait edge colouring and reads back that same
+final exterior field, including its seam colours. The original rim and both
+chords remain, and the original eight-port restriction and compatible diamond
+insertion use the same patch witness.
+
+Replay `PhysicalKempeHistoryAudit` through the main lane. The pinned family
+replayer accepts `--modules PhysicalKempeHistory BranchedCornerPhysicalRepair
+BranchedCornerPhysicalRepairAudit`. The nine native and six classical audit
+roots retain only standard axioms. The existing diamond profile certificate
+remains; no new bulk colour or strategy data are introduced. This proves
+finite repair existence, without an executable scheduling or runtime bound.
+
+The actual enlarged-patch occurrence, its cyclic boundary, a class-preserving
+smaller replacement, meaningful internal family variation and continuing
+descent remain to be established. In particular, arbitrary exterior size is
+not the required internal variation. This repair law removes no catalogue
+entry or independent classical certificate dependency.
