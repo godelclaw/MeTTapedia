@@ -69791,3 +69791,149 @@ finite operator and recurrence calculations are exact. No new Lean PDE
 theorem, axiom or numerical evolution is claimed. Complete intrinsic and
 thermal history payment, full coupled-family closure, changing projections
 and scales, and whole-space transfer remain open.
+
+## Selective remainder heat payment retains full nonlinear recharge
+
+The direct intrinsic/thermal contract above remains open. The new
+[checker](remainder_heat_reserve.py) and
+[receipt](remainder_heat_reserve_results.json) give a selective thermal
+completion for its **current unclipped Bernoulli receiver**, together with
+the complete physical recharge and one already paid pressure leg.
+
+### Actual thermal release within the mixed remainder
+
+The accepted cellular/passive datum has a positive viscosity-only stock
+rate. The integer matrix
+
+    M = ((1,2,2),(2,1,-2),(-2,2,-1)),  R=M/3
+    cover(w)(x)=R w(M^T x),  M^T M=9I, det(M)=27
+    rhs_nu(cover(w))=3 cover(rhs_(3nu)(w))
+
+preserves normalized periodic energy, the fourth moment and the complete
+canonical pressure. Derivative-square bills multiply by nine. Every
+original mode lies in a plane whose image contains no coordinate-axis
+mode. Thus U=K=0 and r=u throughout the whole covered cellular/passive
+history, including all generated modes. On the covered actual datum,
+
+    Hheat > Dfull > Drem
+    DJ_r[Delta r] = 9*9149265313/4294967296 > 0, at unit viscosity.
+
+Positive viscosity and local smooth unforced evolution preserve the
+strict excess on a nonempty actual interval. This refutes universal
+instantaneous thermal absorption by a subunit diffusion fraction. It is
+different initial data, not a later replacement of the original ABC
+history.
+The growing quantity is the pressure-aware observer. The actual flow's
+kinetic energy continues to dissipate.
+
+The same entire covered class has a **single original all-time payment**.
+Its horizontal cellular velocity decays exactly, and arbitrary smooth
+mean-zero passive data evolve by actual advection and stochastic
+viscosity. The stochastic maximum principle gives
+
+    L=sqrt(2)|A|+||theta0||infinity,  ||u(t)||infinity<=L
+    E(t)+2nu integral||grad u||2^2=E0
+    Dfull<=21nu L^2||grad u||2^2
+
+    integral_0^T(I_r+Hheat)
+     <=(21/2)L^2E0-8L^2E(T)-J_r(0)
+     <=R_H=(21/2)L^2E0-J_r(0), for every original prefix.
+
+Every decreasing original discount retains this upper signed allowance.
+It pays the existing continuation contract with zero diffusion fraction,
+at every finite amplitude and arbitrary passive phase. This reuses the
+invariant two-dimensional, three-component triangular class. It does
+not settle mutually amplifying parents or the independent three-parent
+family.
+
+### Complete heat value and uniform observer variation
+
+Keep F=||r||4^4, J_r=F/4+3||b||2^2, b=|r|2/2+p(r) and the entire
+thermal source h=Hheat/nu. Define
+
+    G_a(r)=integral_0^a h(exp(s Delta)r)ds
+    V(r)=sup_(a>=0) G_a(r),  S=J_r+V
+
+    -J_r<=G_a<=5F/2-J_r,  |G_a|<=5F/2
+    0<=V<=5F/2-J_r,  F/4<=S<=5F/2
+    V(exp(a Delta)r)+integral_0^a h(exp(s Delta)r)ds<=V(r).
+
+The complete trace-free cap holds for the ambient tensor observer too.
+This permits isolated pressure-gradient **observer variations**, without
+identifying them as solenoidal fluid controls. The derivative-pressure
+identity for an incompressible field is not assigned to those ambient
+directions.
+
+Each G_a is a real quartic polynomial. Its full diagonal bound and
+polarization give four-linear norm at most 80/3, uniformly in the
+**entire cooling horizon**, and hence
+
+    |DG_a(r)[z]| <=(320/3)||r||4^3||z||4.
+
+Taking the supremum gives local L4 Lipschitz continuity of V. The same
+price bounds its ambient A1 Clarke upper variation, with the conserved
+mean fixed. That smooth topology is used for the actual physical history.
+
+### Full physical recharge and preserved pressure payment
+
+The actual remainder has
+
+    a_r=rt-nu Delta r=(I-Pi)[N(u)-N(U)]
+    Dini V(r)<=-Hheat+V^circ(r;a_r).
+
+The exact complete source retains intrinsic motion, material transport,
+deformation, mixed pressure, born parents and channel reaction. Every
+phase and spatial output remains. Auxiliary cooling is not substituted
+for this nonlinear source.
+
+The accepted pressure-gradient bound now also pays
+
+    ||hP||4<=2Cgrad W1(K)||r||4
+    V^circ(r;hP) <=gammaV J_r<=gammaV S
+    gammaV=(2560/3)Cgrad W1(K)
+    integral gammaV<=(2560/3)Cgrad Xi_H.
+
+Carry the same original prices and spent reserve:
+
+    kV=kC+gammaV,  betaV=exp(-integral kV)
+    RV=LambdaJ+LambdaB-integral betaV(ellJ+ellB)>=0
+    betaV>=exp[-Bcap-(12sqrt(3)+2560/3)Cgrad Xi_H]>0
+
+    [betaV(S+kappa)+RV]'+betaV Drem
+     <=betaV[I_r+V^circ(r;a_r-hP)].
+
+Mixed pressure spends no additional diffusion. The observer's **material,
+born-parent and channel recharge remains in the right-hand history**:
+previous payments for J_r do not automatically pay those new variations.
+One finite original allowance and a subunit fraction of retained diffusion
+must pay this complete signed sum before every same-datum smooth prefix.
+That contract is **open**. Its payment would bound S>=F/4 by the original
+discount cap and banks and supply the same periodic continuation premise.
+Actual forcing retains its entire observer variation and changes the
+energy/channel resources.
+
+### Original geometric onset and precise scope
+
+Complete independent NS birth recurrences give r0=r1=0 and r2=ABC z2,
+where z2 has eight modes with squared frequency three. Its entire thermal
+source is h(exp(s Delta)z2)=-5 exp(-12s)/1024. Finite-cooling and uniform
+integrated-cooling gaps prove V=0 in the ambient A1 ball of radius 2^-40
+around this shape. For each fixed nondegenerate original datum,
+r(t)/(ABC t^2) enters that ball. Thus the value and its A1 recharge
+vanish on one original short interval. Zero amplitudes have zero remainder.
+The accepted **positive** intrinsic degree-thirteen return remains
+unchanged. No later permanent geometry or common lifetime is assumed.
+An A1 zero neighborhood is not asserted to be an L4 zero neighborhood.
+
+RHR1--RHR6 check accepted source bytes, full conformal NS and pressure
+transport, complete cooling polynomials, ambient pressure gradients,
+independent quartic variations of the full physical source, retained
+channel reaction and independent original birth recurrences.
+
+    python3 lean/navier-stokes/labs/remainder_heat_reserve.py
+
+Heat/stochastic inequalities, uniform polarization, local PDE transfer,
+the all-time cellular payment and the continuation implication are
+analytic; the finite operator checks are exact. No new Lean declaration,
+axiom, numerical evolution, complete independent-family payment, general
+history closure, moving-scale or whole-space transfer is claimed.

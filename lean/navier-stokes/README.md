@@ -105,6 +105,23 @@ independent transverse-slice reconstruction and complete NS recurrences;
 full-family continuation, arbitrary-history payment and whole-space transfer
 remain open. No new Lean PDE theorem is claimed.
 
+The [selective remainder heat reserve](labs/README.md#selective-remainder-heat-payment-retains-full-nonlinear-recharge)
+gives another explicit sufficient contract. A uniform fourth-moment
+variation bound lets the same original parent-strain bank pay its entire
+mixed-pressure variation; no additional diffusion is spent. The value pays
+complete auxiliary heat, then retains every actual nonlinear recharge leg.
+Original material, born-parent and channel payments for the previous
+receiver are not silently payments of this new observer. Its complete
+signed recharge remains open. The correction vanishes on one original
+short interval, preserving the positive intrinsic first return. An exact
+conformal covering also moves the accepted thermal-release example entirely
+into the mixed remainder. Its whole rotated cellular/passive class has one
+original all-time signed payment at every finite amplitude, despite an
+initial positive thermal excess. That invariant triangular class does not
+close the independent three-parent family. These heat, stochastic and
+physical payments are analytic, supported by exact full operators and
+independent NS birth recurrences; no new Lean PDE theorem is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
