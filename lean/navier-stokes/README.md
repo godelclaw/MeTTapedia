@@ -317,6 +317,17 @@ parents stay in the remaining nonlinear history. A signed bound on the intrinsic
 and heat history would give the continuation premise. That bound is open;
 the analytic control comparison is not a full-family regularity theorem.
 
+The [later complete gradient payment](labs/README.md#viscosity-pays-a-later-renewal-with-the-complete-gradient-bill)
+returns to that original unforced history. Its intrinsic renewal is positive,
+but viscosity pays the complete signed bill even after all pressure and
+direction gradients are retained. One original allowance pays every prefix
+of the checked visit; the full visit has a strictly negative residual cost.
+The control discount and original clock are carried through its seams.
+Exact amplitude scaling transports this payment along the stated
+amplitude/viscosity ray. The intervening history, independent parameter
+ratios and complete original transient remain open. The physical transfer
+is analytic with enclosed arithmetic, not a new Lean PDE theorem.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

@@ -172,6 +172,12 @@ history. It improves the complete cumulative bill and permits an original
 integrable reference coefficient at every independent amplitude. The remaining
 intrinsic and heat history must still be bounded from the original datum;
 the control comparison itself is not that bound.
+A later visit on the same original unforced history now has a paid
+complete gradient bill. Its intrinsic renewal is positive, but viscosity
+more than pays the combined cost. One original allowance covers every
+prefix of the visit, with the control account carried across its seams.
+Exact amplitude scaling transports the result along one viscosity ratio;
+the intervening history and full independent-parameter transient remain open.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -6214,6 +6220,134 @@ family coefficients and scalar parent constant. The actual interval
 transfer, cumulative comparison and continuation consumer are analytic,
 not newly Lean-certified.
 
+\subsection{A later renewal is paid with the complete gradient bill}
+\label{sec:current-gradient-renewal-window}
+
+The remaining estimate~\eqref{eq:current-gradient-control-open-payment}
+must price the complete intrinsic and heat history. Return to the
+original datum $(\cos y+\cos z,0,\cos x)$ at viscosity $1/500$,
+the complete triangular $U$, and $w=u-U$. The retained visit
+$[s_*,t_*]=[2047/1024,2]$ belongs to the original actual comparison in
+Proposition~\ref{prop:current-bernoulli-later-window}.
+All generated changes remain in $w$.
+
+\paragraph{Stochastic heat leaves a signed tensor source.}
+Let $\mathcal T$ be the canonical pressure tensor operator and define
+\[
+ \rho=\sum_j|\partial_jw|^2,\qquad
+ d=\rho+2\mathcal T\!\left(\sum_j\partial_jw\otimes\partial_jw\right).
+\]
+Since this fixed multiplier commutes with the spatial Laplacian,
+$Db[\nu\Delta w]=\nu\Delta b-\nu d$. Integration by parts cancels
+the entire positive diffusion in the heat variation except its source:
+\begin{equation}\label{eq:current-gradient-renewal-heat}
+ \mathcal H_J=DJ[\nu\Delta w]+\mathcal D_J=-6\nu\langle b,d\rangle,
+ \qquad \mathcal I_J=\langle s,w\cdot N\rangle+6\langle b,q\rangle.
+\end{equation}
+The second identity uses incompressibility to cancel material transport.
+This is the complete stochastic heat correction to the quadratic
+Bernoulli field; the nonlocal tensor part of $d$ is retained.
+No universal favorable sign is assumed.
+
+\paragraph{Price every gradient on the same original visit.}
+The inherited visit estimate used $\mathcal I_J+DJ[\nu\Delta w]+\nu D$.
+With $Z=\operatorname{mean}(|w|^2|\nabla w|^2)$ and $B_b=\|\nabla b\|_2^2$,
+the complete additional diffusion is
+\begin{equation}\label{eq:current-gradient-renewal-extra}
+ \mathcal D_J-\nu D=\nu\left(Z-\frac D2+6B_b\right).
+\end{equation}
+Retain its negative radial term. Complete enclosed fields give endpoint
+intervals for $D,Z,B_b$, and the original polynomial changes provide
+uniform bounds on the whole visit. Every quadratic output and quartic
+zero mode is retained on the alias-free grid.
+
+For a solenoidal error $e$, set $X=\|e\|_2$, $Y=\|\nabla e\|_2$,
+$z=\|e\|_\infty$, and let $U_e,G_e$ bound the reference velocity and
+gradient in the supremum norm. Put $a=U_eY+G_eX+zY$. The full changes
+obey
+\[
+ \|\delta(w\otimes\nabla w)\|_2\le a,\qquad
+ \|\delta\nabla s\|_2\le2a,\qquad
+ \|\delta\nabla b\|_2\le3a.
+\]
+The last bound includes both differentiated pressure legs; the L2 tensor
+multiplier has norm at most one and commutes with derivatives.
+For a subinterval of length $\ell$, the inherited integrated H2 error
+$A_2=\int\|\Delta e\|_2^2$ and Agmon give
+\[
+ \int z^2\le C_A Y\sqrt{\ell A_2},\qquad
+ \int a^2\le2\ell(U_eY+G_eX)^2+2Y^2C_A Y\sqrt{\ell A_2},
+ \quad C_A=26\pi.
+\]
+These prices transfer all three squares in
+\eqref{eq:current-gradient-renewal-extra}; an H1 error alone is not
+used to infer a pointwise actual pressure-gradient sign.
+The complete reference tail and incoming original errors remain charged.
+
+\begin{proposition}[Complete paid later renewal; analytic actual transfer]
+\label{prop:current-gradient-renewal-window}
+Along this original unforced history, with the original causal control
+of Section~\ref{sec:current-gradient-compatible-control}, every
+$T\in[s_*,t_*]$ satisfies
+\begin{equation}\label{eq:current-gradient-renewal-payment}
+ \int_{s_*}^T(\mathcal I_J+\mathcal H_J-E_\alpha)\,dt
+       \le\frac1{500000},\qquad
+ \int_{s_*}^{t_*}(\mathcal I_J+\mathcal H_J-E_\alpha)\,dt
+       <-\frac1{2000000}.
+\end{equation}
+Nevertheless $\int_{s_*}^{t_*}\mathcal I_J>9\cdot10^{-8}$.
+For every $\lambda>0$, the same assertions transport to original
+amplitudes of magnitude $\lambda$, viscosity $\lambda/500$, window
+$[s_*/\lambda,t_*/\lambda]$, and allowances multiplied by $\lambda^4$.
+All independent signs are allowed by coordinate translations.
+\end{proposition}
+
+\begin{proof}
+Reuse the inherited complete actual comparison and positive intrinsic
+lower bound. Its integrated old bill is below $-5.0525\cdot10^{-6}$.
+The enclosed additional reference diffusion in
+\eqref{eq:current-gradient-renewal-extra} is below $4.392\cdot10^{-6}$;
+its full actual error is below $4.492\cdot10^{-8}$.
+Adding these upper bounds gives a complete window upper bound below
+$-6.15\cdot10^{-7}$, hence the second inequality.
+Universal $E_\alpha\ge0$ only improves this bound.
+
+The uniform complete reference rate is below $-0.00172$. For every
+shorter prefix, the nonlinear, heat and additional-gradient errors are
+bounded by their full-visit prices, below $1.066\cdot10^{-6}$.
+All length factors in these positive error prices are nonnegative
+powers; the complete reference caps hold on the entire window.
+This proves the first inequality using one original allowance, even
+if an individual actual prefix has positive cost.
+
+Exact amplitude scaling is $u_\lambda(t)=\lambda u(\lambda t)$ and
+$\nu_\lambda=\lambda\nu$. The whole NS equation, reference and
+generated parents transport together. Observations $L,G$ have degree
+five and $Q,H$ degree six. Original $\eta$ has degree six, $\zeta$
+degree ten, and $\alpha_\lambda=\lambda^{-1}\alpha(\lambda t)$.
+Thus $J,K$ have degree four and every instantaneous cost degree five;
+integration in the transported time proves the stated allowances.
+\end{proof}
+
+An actual nonnegative visit reserve is
+$R_{\rm visit}(T)=1/500000-\int_{s_*}^T
+(\mathcal I_J+\mathcal H_J-E_\alpha)$. It is tied to the original
+fluid and its checked costs. The control still satisfies the exact
+compatible-seam law
+\[
+ \int_{s_*}^T(J_\alpha'+\mathcal D_\alpha-DJ[L_Uw])
+       +K_\alpha(T)-K_\alpha(s_*)
+     =\int_{s_*}^T(\mathcal I_J+\mathcal H_J-E_\alpha).
+\]
+Original clocks, shared pressure phases, generated parents and spent
+control resources are retained. The entry discount is not fresh credit.
+This pays a later visit, not the intervening history or arbitrary
+independent amplitude and viscosity ratios. The complete original
+transient in~\eqref{eq:current-gradient-control-open-payment} is still
+open. GRW1--GRW5 in \path{gradient_renewal_window.py} check the full heat
+identities, recorded complete fields, actual visit prices and exact NS
+scaling. The interval transfer remains analytic, not newly Lean-certified.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -6587,6 +6721,13 @@ The current source entry points are:
        original-family recurrences and the carried diffusion gain.
        The parent coefficient and conditional continuation are analytic;
        the original residual-history payment remains open.
+ \item \path{gradient_renewal_window.py} and its result archive:
+       GRW1--GRW5 retain the nonlocal stochastic heat source, signed
+       radial correction, complete enclosed pressure gradients and
+       inherited actual errors. A single original allowance pays every
+       prefix of a later actual visit with positive intrinsic renewal.
+       Exact NS scaling transports one viscosity ray; the intervening
+       history and complete independent-parameter family remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

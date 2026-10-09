@@ -67084,3 +67084,137 @@ python3 lean/navier-stokes/labs/gradient_compatible_control.py
 The archive pins every mathematical input. The actual interval transfer,
 general cumulative comparison, L4 parent bound and continuation argument
 are analytic with exact checks, not new Lean PDE certificates.
+
+## Viscosity pays a later renewal with the complete gradient bill
+
+The joint control's remaining contract is GCC8. It requires the complete
+intrinsic and heat history, not only the sign of its nonlinear return.
+This calculation reuses the original periodic datum
+`u0=(cos y+cos z,0,cos x)`, viscosity `1/500`, complete triangular reference
+`U` and literal deviation `w=u-U`. Every generated parent remains in `w`.
+The retained visit is `[2047/1024,2]`, inside the original accepted NS
+comparison. No late datum or observer clock is restarted.
+
+Keep `s=|w|^2`, `b=p(w)+s/2`, `J=F/4+3||b||2^2` and the complete
+positive diffusion from GCC3. Let `T` be the canonical pressure tensor
+operator and set
+
+```text
+rho=sum_j |partial_j w|^2,
+d=rho+2T(sum_j partial_j w tensor partial_j w),
+H_J=DJ[nu Delta w]+D_J=-6nu<b,d>.                       (GRW1)
+```
+
+The identity retains the nonlocal heat commutator. Incompressible transport
+also gives `I_J=<s,w dot N>+6<b,q>`, with `N=B(w,w)` and `q=P(w,N)`.
+Neither the pressure tensor source nor its sign is removed. Stochastic
+viscosity therefore leaves a specific signed geometric source after the
+positive gradients are accounted for; universal favorable sign is not
+asserted.
+
+The existing later-window receipt paid `I_J+DJ[nu Delta w]+nu D`, where
+`D=||grad s||2^2`. Its continuation comparison now needs every gradient:
+
+```text
+D_J-nu D=nu[Z-D/2+6B],
+Z=mean(|w|^2 |grad w|^2), B=||grad b||2^2.              (GRW2)
+```
+
+The negative radial contribution is retained. Enclosed complete fields
+give `D`, `Z` and `B` at the matched endpoint. The original polynomial
+changes give a uniform bound on the entire visit. All quadratic outputs
+and quartic zero modes are alias-free on the stated grid. GRW3 checks the
+literal history hash, original datum, viscosity, clock and inherited
+field/actual-transfer source pins.
+
+For a field change `e`, let `X=||e||2`, `Y=||grad e||2`, `z=||e||infty`,
+and let `U,G` bound the reference velocity and gradient in the supremum
+norm. With `a=UY+GX+zY`, the complete gradient changes satisfy
+
+```text
+||delta(w tensor grad w)||2<=a,
+||delta grad s||2<=2a,  ||delta grad b||2<=3a.
+```
+
+The last bound retains both differentiated pressure legs. The exact L2
+tensor multiplier commutes with the derivatives and has norm at most one.
+The actual NS comparison supplies the carried `X,Y` caps and integrated
+`H2` error, including the complete reference tail. Agmon and Cauchy--Schwarz
+give
+
+```text
+integral z^2<=CA Y sqrt(ell A2),
+integral a^2<=2ell(UY+GX)^2+2Y^2 CA Y sqrt(ell A2),
+CA=26pi, A2=integral||Delta e||2^2.
+```
+
+Thus all three gradient-square differences are paid on the actual
+interval. An H1 cap alone is not used to infer an actual pressure-gradient
+sign. The outward scalar prices use `pi<=22/7` and exact rational square-root
+comparisons. The inherited nonlinear and heat errors are retained.
+
+For every prefix `T` of this same visit, GRW4 gives
+
+```text
+integral_(2047/1024)^T (I_J+H_J-E_alpha) <= 1/500000,
+integral_(2047/1024)^2 (I_J+H_J-E_alpha) < -1/2000000.
+```
+
+The actual intrinsic integral alone exceeds `9e-8`. Its positive renewal
+is paid by viscosity even after the complete pressure and direction
+gradients are included. The control's universal `E_alpha>=0` strengthens
+this bound; no unverified later sign or favorable control derivative is
+used. The complete reference rate is below `-0.00172`. The added reference
+gradient bill is below `4.392e-6`; its actual transfer error is below
+`4.492e-8`. Adding these to the inherited actual payment gives a complete
+window upper bound below `-6.159e-7`.
+
+Every shorter-prefix error is bounded by the full-visit error, below
+`1.066e-6`, because the inherited integral prices contain only nonnegative
+powers of the interval length. The reference rate is uniformly negative.
+One original allowance `1/500000` therefore pays every prefix, including
+possible positive bursts. In particular
+
+```text
+R_visit(T)=1/500000-integral_(2047/1024)^T(I_J+H_J-E_alpha)>=0.
+```
+
+This reserve is tied to the actual original history and its checked costs.
+Its control account still obeys GCC5:
+
+```text
+integral_s^T(J_alpha'+D_alpha-DJ[L_Uw])+K_alpha(T)-K_alpha(s)
+  =integral_s^T(I_J+H_J-E_alpha).
+```
+
+The same original `eta`, regularizer, phases and control discount pass
+through compatible seams. The entry discount is not reissued as fresh
+credit, and the incoming original errors are not reset.
+
+GRW5 uses exact NS amplitude scaling. For any `lambda>0`, the data
+`lambda*(cos y+cos z,0,cos x)` at viscosity `lambda/500` have the same
+paid visit divided by `lambda`. `J,K` and the allowance scale by
+`lambda^4`; instantaneous costs scale by `lambda^5`. The original control
+has `eta` degree six, regularizer degree ten and scalar choice degree
+minus one, so it transports the same complete account. Coordinate
+translations allow all independent signs at equal magnitudes.
+
+This is an unbounded amplitude family along a fixed Reynolds ratio. It
+does **not** pay the intervening history, arbitrary independent amplitude
+ratios, a different viscosity ratio or the complete original transient.
+Those are still required by GCC8 before continuation or general R3/T3
+regularity can be claimed. The actual PDE transfer and stochastic heat
+interpretation are analytic, not newly Lean-certified.
+
+Replay the exact heat identities, scaling, stored enclosed fields and
+complete actual visit prices with
+
+```bash
+python3 lean/navier-stokes/labs/gradient_renewal_window.py
+```
+
+The result archive retains the inherited receipt and source hashes.
+Supplying `--slab` recomputes the field enclosure from the literal matched
+Bernstein input. Native reference postprocessing guided the test;
+the accepted payment uses enclosed fields and the inherited actual NS
+comparison.
