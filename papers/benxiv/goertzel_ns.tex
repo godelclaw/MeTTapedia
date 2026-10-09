@@ -74,18 +74,17 @@ shared phases and resources already spent. An original-data bound valid
 before every same-datum smooth prefix supplies the missing continuation
 premise; a ledger alone does not provide that bound.
 
-Analytic original-energy prices pay complete evolving reference-parent
-sources and specified stochastic and mixed-pressure histories at every
-finite amplitude. Physically identified stochastic/Bellman reserves pay
-complete invariant component and cellular families. A separate enclosed
-unequal-parent unforced history has a single payment from time zero,
-including positive intrinsic renewal. These results retain generated modes
-and full nonlinear transport; they do not prove the complete
-independent-amplitude coupled-parent family estimate.
-Original periodic resources also absorb the complete generated-parent
-head work, including pressure, into finite growth and additive banks with
-allocated diffusion. Cross-pressure, intrinsic renewal and heat remain
-explicit in the refined open history.
+Analytic original-energy prices pay evolving reference-parent sources and
+specified stochastic and mixed-pressure histories at every finite amplitude.
+Identified reserves pay complete invariant component and cellular families.
+An enclosed unequal-parent unforced history has one payment from time zero,
+including positive intrinsic renewal. Complete generated-parent head work
+is absorbed into original finite growth and additive banks with diffusion.
+Mixed pressure is also absorbed: the full channel heat equation bounds
+accumulated parent strain without additional diffusion. Generated modes and
+full nonlinear transport remain. Intrinsic renewal and thermal pressure are
+the latest open history; these prices do not close the independent-amplitude
+coupled-parent family.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -211,6 +210,13 @@ parent's complete pressure square separately has a signed original
 allowance. A joint two-fluid observer keeps the remaining covariance
 visible; actual positive-viscosity phase fixtures rule out permanent
 depletion of that observer. None of these payments closes the mixed history.
+Section~\ref{sec:current-cross-pressure-payment} then absorbs the complete
+mixed-pressure contribution. The full conditional joint stress and channel
+heat equation give an original bound for accumulated parent strain. The
+exact Helmholtz identity prices both signs of pressure work with no additional
+diffusion cost. Intrinsic renewal and thermal pressure remain together in
+one open signed contract; the estimate permits every finite independent
+amplitude and zero reference for general mean-zero periodic data.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -9442,6 +9448,174 @@ identification, local transfer and continuation are analytic; the finite
 operator checks are exact. No new Lean PDE theorem, complete mixed-history
 payment, singularity or whole-space transfer is claimed.
 
+\subsection{Original parent strain absorbs complete mixed pressure}
+\label{sec:current-cross-pressure-payment}
+
+Keep the actual two-fluid decomposition and original banks of
+Section~\ref{sec:current-joint-parent-pressure}. A direct nonlocal estimate
+of $\langle p_C,(\mathcal T^*b):\nabla r\rangle$ would introduce a
+remainder-gradient price that the available kinetic history does not pay.
+The following estimate instead retains the exact incompressible pressure
+and pays the accumulated derivative of its actual parent.
+
+Write $\mathbb P$ for the Leray projection, including the identity on
+constants, and $\mathbb H=I-\mathbb P$ for its gradient complement.
+For the complete divergence-free $K,r$,
+\begin{equation}\label{eq:current-cross-pressure-helmholtz}
+ \begin{split}
+ p_C&=\mathcal T(K\otimes r+r\otimes K),\qquad h_P=-\nabla p_C,\\
+ \operatorname{div}\operatorname{div}(K\otimes r+r\otimes K)
+   &=2\operatorname{div}[(r\cdot\nabla)K],\\
+ h_P&=2\mathbb H[(r\cdot\nabla)K].
+ \end{split}
+\end{equation}
+This includes every pressure direction. At output $\ell=q+k\ne0$, the
+mixed Fourier coefficient is
+$-2(k\cdot\widehat K_q)(q\cdot\widehat r_k)/|\ell|^2$; the zero output
+vanishes by incompressibility. Separated high-output interactions deplete,
+but comparable-frequency collisions are retained.
+
+Let $C_P\ge1$ be the fixed periodic tensor-pressure $L^4$ norm already
+used in the preceding estimates. Since each component of $\mathbb Hz$
+is $-\mathcal T(z\otimes e_i)$,
+$\|\mathbb Hz\|_4\le C_\nabla\|z\|_4$ with
+$C_\nabla=3C_P$. Define
+\[
+ \mathcal W_1(a)=\sum_q|q|\,|\widehat a_q|,
+ \qquad \mathcal W_0(a)=\sum_q|\widehat a_q|.
+\]
+The norms of modes and vector coefficients are Euclidean.
+Equation~\eqref{eq:current-cross-pressure-helmholtz} gives
+$\|h_P\|_4\le2C_\nabla\mathcal W_1(K)\|r\|_4$.
+With $b=|r|^2/2+p(r)$, $B_r=\|b\|_2^2$ and
+$J_r=\|r\|_4^4/4+3B_r$, the full pressure variation satisfies
+\begin{equation}\label{eq:current-cross-pressure-stock-price}
+ \begin{split}
+ |3DB_r[h_P]|
+ &\le18\sqrt{B_r}\,\|r\|_4\|h_P\|_4\\
+ &\le36C_\nabla\mathcal W_1(K)\sqrt{B_r}\,\|r\|_4^2\\
+ &\le12\sqrt3C_\nabla\mathcal W_1(K)J_r.
+ \end{split}
+\end{equation}
+The first line uses the complete derivative
+$DB_r[h]=2\langle b,r\cdot h+\mathcal T(r\otimes h+h\otimes r)\rangle$
+and the Frobenius $L^2$ pressure contraction. The final line follows from
+$(\|r\|_4^2/2-\sqrt{3B_r})^2\ge0$. No weighted Riesz estimate or
+favorable pressure sign is assumed.
+
+\paragraph{The entire channel strain has an original allowance.}
+For each coordinate axis, retain the whole joint stress
+\[
+ S_j=P_jA_j[(u\otimes u-U\otimes U)e_j],\qquad
+ (\partial_t-\nu\partial_j^2)v_j=-\partial_jS_j.
+\]
+Its constant mode, phases and all hidden transverse modes remain in
+$S_j$. For a real smooth vector field $a$, write its Fourier coefficients
+along that axis as $\widehat a_{n,\eta}$, and
+$s_\eta=\sum_n|\widehat a_{n,\eta}|$. Reality gives
+$s_\eta=s_{-\eta}$. Complete conditional convolution and weighted Cauchy
+give
+\begin{equation}\label{eq:current-cross-pressure-slice-price}
+ \begin{split}
+ \mathcal W_0(P_jA_j[(a\otimes a)e_j])
+  &\le\sum_\eta s_\eta^2\\
+  &\le5\sum_{n,\eta}(1+n^2)|\widehat a_{n,\eta}|^2\\
+  &=5(\|a\|_2^2+\|\partial_ja\|_2^2).
+ \end{split}
+\end{equation}
+Here $\sum_{n\in\mathbb Z}(1+n^2)^{-1}\le1+\pi<5$.
+The transverse sum is retained before Cauchy; this does not assert a
+three-dimensional Fourier amplitude bound for the entire fluid.
+
+Energy on every same-datum smooth prefix gives
+\[
+ \int_0^T\sum_j\mathcal W_0(S_j)
+ \le15HQ+5Q/\nu,\qquad T\le H.
+\]
+The full channel Duhamel equation and Tonelli give
+\begin{equation}\label{eq:current-cross-pressure-channel-strain}
+ \begin{split}
+ \int_0^T\mathcal W_1(v)
+ &\le\nu^{-1}\sum_{j,n\ne0}\frac{|\widehat{(v_j)_0}(n)|}{|n|}
+       +\nu^{-1}\int_0^T\sum_j\mathcal W_0(S_j)\\
+ &\le\pi M/\nu+15HQ/\nu+5Q/\nu^2.
+ \end{split}
+\end{equation}
+The initial term uses the disjoint axis supports and
+$\sum_{j,n\ne0}n^{-2}=\pi^2$.
+For each nonzero channel mode, the two source derivatives release
+$n^2\int_0^s e^{-\nu n^2t}\,dt=(1-e^{-\nu n^2s})/\nu$.
+Every generated parent mode and its full source is included.
+
+For the entire triangular reference, put
+$\rho(t)=|A|(1-e^{-\nu t})/\nu$ and $\eta=e^{\nu t}g$ in the scalar
+representation of Section~\ref{sec:current-joint-parent-pressure}.
+Heat contraction and differentiated convolution give
+\[
+ \|\eta\|_{\mathcal W_0}\le e^{\rho(t)},\qquad
+ \|\partial_y\eta\|_{\mathcal W_0}\le\rho(t)e^{\rho(t)}.
+\]
+Both differentiated legs are retained; the second estimate follows from
+Gronwall and $\partial_y\eta(0)=0$. Since $|(1,n,0)|\le1+|n|$,
+\begin{equation}\label{eq:current-cross-pressure-original-strain}
+ \begin{split}
+ U_{1,H}&=|A|+|C|e^{\rho(H)}(1+\rho(H)),\\
+ \Xi_H&=\pi M/\nu+15HQ/\nu+5Q/\nu^2+HU_{1,H},\\
+ \int_0^T\mathcal W_1(K)&\le\Xi_H\qquad(T\le H).
+ \end{split}
+\end{equation}
+For zero reference, set $U_{1,H}=0$. No future derivative supremum,
+small amplitude or Fourier truncation is used.
+
+\begin{proposition}[Complete mixed-pressure absorption; analytic]
+\label{prop:current-cross-pressure-payment}
+Keep the preceding original banks, and define
+\begin{equation}\label{eq:current-cross-pressure-refined-balance}
+ \begin{split}
+ \gamma_C&=12\sqrt3C_\nabla\mathcal W_1(K),\qquad k_C=k_B+\gamma_C,
+       \qquad\beta_C=e^{-\int_0^t k_C},\\
+ R_C&=\Lambda_J+\Lambda_B-\int_0^t\beta_C(\ell_J+\ell_B),\\
+ [\beta_C(J_r+\kappa)+R_C]'&
+  +\beta_C[D_r/8+3\nu\|\nabla b\|_2^2]
+  \le\beta_C[\mathcal I_r+\mathcal H_r].
+ \end{split}
+\end{equation}
+Every same-datum smooth prefix has $R_C\ge0$ and
+$e^{-\mathfrak B_{B,H}-12\sqrt3C_\nabla\Xi_H}\le\beta_C\le1$.
+The result permits every finite independent coupled-family amplitude,
+and zero reference for arbitrary smooth mean-zero periodic data.
+\end{proposition}
+\begin{proof}
+Insert \eqref{eq:current-cross-pressure-stock-price} into
+\eqref{eq:current-joint-born-balance} and carry $\gamma_C$ in the same
+original discount. Its integral has the original bound
+$12\sqrt3C_\nabla\Xi_H$. The additive prices remain bounded by
+$\Lambda_J+\Lambda_B$; no additional diffusion is spent.
+\end{proof}
+This is growth absorption, not a standalone original bound for the absolute
+mixed-pressure history while $J_r$ is uncontrolled. One finite original
+allowance and $0\le\theta<1$ still must pay the entire remaining signed
+sum $\mathcal I_r+\mathcal H_r$ against $\theta$ times the retained
+diffusion before every same-datum prefix. That \emph{open} payment would
+give the original quartic bound and the established periodic continuation
+consumer. Positive bursts, changing geometry and generated parents are
+permitted; compatible seams retain the discount and spent reserve.
+
+An actual fluid force adds $P_jA_jf$ to the channel equation. Its extra
+strain price is at most $(\pi/\nu)\int_0^T\|f\|_2$, in addition to its
+work in the energy balance. The unforced original $Q$ and $\Xi_H$ therefore
+cannot be assigned to a forced singularity without these extra bills.
+
+CPP1--CPP5 in \path{cross_pressure_payment.py} retain complete operators,
+actual time tangents, independently reconstructed transverse stresses and
+their means, nonzero opposite-sign work, rotated geometry, separated inputs
+and low-output collisions. Complete formal $A,B,C,\nu$ recurrences retain
+the original cross-pressure coefficients, also checked by an independent
+NS derivative recurrence. Physical heat/slice/multiplier estimates and
+local/continuation transfer are analytic; finite arithmetic checks are exact.
+No new Lean PDE theorem, complete intrinsic/thermal payment, singularity,
+moving-projector or whole-space transfer is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -9745,6 +9919,11 @@ Joint parent pressure and observer
    exact two-fluid stochastic source and actual positive-viscosity burst
  & Shared covariance survives pure-parent-square payment; permanent
    joint-stock depletion fails, while finite full-history payment is open \\
+Complete mixed-pressure work
+ & Analytic original kinetic/slice/heat estimate pays accumulated parent
+   strain; exact Helmholtz identity and full original NS recurrences
+ & Intrinsic renewal and thermal pressure remain one open original
+   signed payment; full-family and whole-space continuation remain open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price

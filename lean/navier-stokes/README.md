@@ -90,6 +90,21 @@ These physical payments and local transfers are analytic, supported by exact
 operators and independent NS recurrences; arbitrary-history payment remains
 open and no new Lean PDE theorem is claimed.
 
+The [complete mixed-pressure estimate](labs/README.md#original-parent-strain-absorbs-complete-mixed-pressure)
+also absorbs cross-pressure into growth with a finite original integral.
+The full conditional joint stress supplies an original bound for accumulated
+parent strain through the one-dimensional channel heat equation. The exact
+Helmholtz identity then prices every mixed-pressure direction and both work
+signs, without spending additional diffusion. All finite independent
+amplitudes are permitted; zero reference gives the same estimate for general
+smooth mean-zero periodic data. The latest unpaid history contains only
+intrinsic renewal and thermal pressure. One original finite allowance still
+must pay that complete signed sum before every same-datum smooth prefix.
+This physical absorption is analytic, supported by exact operators,
+independent transverse-slice reconstruction and complete NS recurrences;
+full-family continuation, arbitrary-history payment and whole-space transfer
+remain open. No new Lean PDE theorem is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative

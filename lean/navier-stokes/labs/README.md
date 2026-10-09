@@ -69611,3 +69611,183 @@ analytic. The finite operator calculations are exact. No new Lean PDE
 theorem, axiom or numerical evolution is claimed. The mixed signed-history
 payment, full family closure, changing observations/scales and whole-space
 transfer remain open.
+
+## Original parent strain absorbs complete mixed pressure
+
+`cross_pressure_payment.py` continues the complete generated-parent
+checkpoint. It supplies an analytic original-data price for the entire
+cross-pressure contribution, including both signs and every pressure
+direction. The price uses the actual coupled parent history; it does not
+replace hidden parents with independently chosen controls. No additional
+diffusion is spent. Intrinsic renewal and thermal pressure remain open.
+
+Keep actual smooth mean-zero unforced `u,U` on the normalized period-`2pi`
+torus, the fixed complete transverse-axis projection `Pi`,
+`v=Pi(u-U)`, `r=(I-Pi)(u-U)` and `K=U+v`. The reference is the entire
+triangular flow or zero. The complete conditional joint stress retains
+pressure compatibility, shared phases, generated modes and its mean.
+Every finite independent `A,B,C`, positive viscosity and prescribed finite
+horizon is permitted. No unknown future bound or smallness is assumed.
+
+### Exact incompressibility identifies the mixed pressure
+
+Let `Hgrad=I-P` be the gradient complement of the Leray projection, with
+zero symbol at zero frequency. For full divergence-free `K,r`,
+
+```text
+pC = T(K tensor r+r tensor K),  hP=-grad pC
+div div(K tensor r+r tensor K) = 2 div[(r.grad)K]
+hP = 2 Hgrad[(r.grad)K].
+```
+
+At output `ell=q+k != 0`, the complete mixed symbol is
+`-2(k.Kq)(q.rk)/|ell|^2`. Its zero output cancels by incompressibility.
+Separated inputs suppress high-output pressure; comparable-frequency
+collisions and every generated output are retained in the price.
+
+Use the preceding fixed periodic tensor-pressure `L4` operator constant
+`CP>=1`. Each component of `Hgrad z` is `-T(z tensor e_i)`, so
+`||Hgrad z||4<=Cgrad||z||4`, `Cgrad=3CP`. This is a domain constant,
+not selected from the solution or the finite fixtures. Define
+`W1(a)=sum_q |q||a_q|` and `W0(a)=sum_q |a_q|`, using Euclidean norms.
+Then
+
+```text
+||grad K||infinity <= W1(K)
+||hP||4 <= 2 Cgrad W1(K)||r||4.
+
+b=|r|^2/2+p(r), B_r=||b||2^2, J_r=||r||4^4/4+3B_r
+|3DB_r[hP]| <= 18 sqrt(B_r)||r||4||hP||4
+             <= 36 Cgrad W1(K)sqrt(B_r)||r||4^2
+             <= 12sqrt(3)Cgrad W1(K)J_r.
+```
+
+The full pressure derivative contains both tensor legs and has the
+Frobenius `L2` contraction. The final price follows from
+`(||r||4^2/2-sqrt(3B_r))^2>=0`. A direct bound on the nonlocal
+`(T*b):grad r` term is unnecessary; no weighted Riesz bound or favorable
+work sign is assumed.
+
+### The full kinetic history pays accumulated parent strain
+
+For each coordinate axis, the actual channel equation is
+
+```text
+S_j = P_j A_j[(u tensor u-U tensor U)e_j], including the mean
+(partial_t-nu partial_j^2)v_j = -partial_j S_j.
+```
+
+For a real smooth vector field `a`, write all Fourier coefficients along
+that axis as `a_(n,eta)`, retaining every transverse frequency `eta`.
+Set `s_eta=sum_n |a_(n,eta)|`. Reality gives `s_eta=s_-eta`, and the
+complete conditional convolution gives
+
+```text
+W0(P_j A_j[(a tensor a)e_j]) <= sum_eta s_eta^2
+ <= 5 sum_(n,eta)(1+n^2)|a_(n,eta)|^2
+ = 5(||a||2^2+||partial_j a||2^2).
+```
+
+Weighted Cauchy uses `sum_n(1+n^2)^-1<=1+pi<5`. The transverse sum is
+retained before this one-dimensional estimate; a Fourier amplitude bound
+for the full three-dimensional velocity is not asserted.
+
+Use the same original resources
+`M=||u0||2+||U0||2`, `Q=||u0||2^2+||U0||2^2`.
+Energy gives `||u||2^2+||U||2^2<=Q` and
+`integral(||grad u||2^2+||grad U||2^2)<=Q/nu` on every same-datum
+smooth prefix. Consequently
+
+```text
+integral sum_j W0(S_j) <= 15 H Q+5 Q/nu
+integral W1(v) <= pi M/nu+15 H Q/nu+5 Q/nu^2.
+```
+
+The second statement follows from complete channel Duhamel and Tonelli.
+The nonzero mode's two source derivatives release
+`n^2 integral_0^s exp(-nu n^2t)dt=(1-exp(-nu n^2s))/nu`.
+The initial term is bounded by
+`sum_(j,n!=0)|(v_j)0,n|/|n|<=pi M`, using disjoint axis supports and
+`sum_(j,n!=0)1/n^2=pi^2`. The retained stress mean produces no derivative,
+but remains in the estimate. All later internal feedback is included.
+
+For the entire triangular reference, with
+`rho(t)=|A|(1-exp(-nu t))/nu` and `eta=exp(nu t)g`, heat contraction
+and both differentiated convolution legs give
+`||eta||W0<=exp rho`, `||partial_y eta||W0<=rho exp rho`. Therefore
+
+```text
+U1H = |A|+|C|exp(rho(H))(1+rho(H)), or 0 for U=0
+Xi_H = pi M/nu+15 H Q/nu+5Q/nu^2+H U1H
+integral_0^T W1(K) <= Xi_H, for ALL same-datum prefixes T<=H.
+```
+
+This is a finite original strain allowance at every finite amplitude.
+No generated reference mode is discarded. Zero reference gives the same
+statement for general smooth mean-zero periodic data.
+
+### Refined original Bellman stock and its remaining physical bill
+
+Carry every preceding original price and spent reserve. Define
+
+```text
+gammaC = 12sqrt(3)Cgrad W1(K),  kC=kB+gammaC
+betaC = exp(-integral kC)
+RC = LambdaJ+LambdaB-integral betaC(ellJ+ellB) >= 0
+exp(-Bcap-12sqrt(3)Cgrad Xi_H) <= betaC <= 1
+
+[betaC(J_r+kappa)+RC]' + betaC[Dr/8+3nu||grad b||2^2]
+  <= betaC[I_r+Hheat].
+```
+
+Complete cross-pressure is absorbed with an original-integrable growth
+coefficient. It spends no additional diffusion and adds no new additive
+bank. This does not give a standalone original bound for its absolute
+history while `J_r` is uncontrolled.
+
+The remaining contract is **open**: one finite original `R_H` and
+`0<=theta<1` must pay
+
+```text
+integral betaC(I_r+Hheat)
+ <= R_H+theta integral betaC[Dr/8+3nu||grad b||2^2]
+```
+
+before **every** same-datum smooth prefix. Such a payment gives
+
+```text
+J_r(T)+kappa <= exp(Bcap+12sqrt(3)Cgrad Xi_H)
+  [J_r(0)+kappa+LambdaJ+LambdaB+max(R_H,0)],
+```
+
+and supplies the existing periodic quartic/enstrophy/order-one continuation
+premise. Positive bursts and changing geometry are permitted. Compatible
+seams carry actual pressure, parents, phases, discount and spent bank;
+no transition grants fresh initial resources.
+
+An actual force contributes `P_j A_j f` to the channel equation, with
+extra strain cost at most `(pi/nu)integral||f||2`, besides force work in
+the kinetic balance. The unforced original `Q` and `Xi_H` cannot be
+borrowed for forced singularities without those costs.
+
+### Exact reconstruction and scope
+
+CPP1--CPP5 pin accepted sources; check full Helmholtz/pressure-adjoint
+identities and both actual time tangents; independently reconstruct all
+conditional stress coefficients and means from transverse slices; retain
+opposite nonzero pressure work, rotated and multiscale geometry, separated
+inputs and low-output collisions; and compare complete formal `ABCnu`
+pressure work with independent NS derivative recurrences. Fourier norm
+enclosures use rational upper square roots, without floating-point tests.
+The original coefficients and all spatial outputs are retained.
+
+```bash
+python3 lean/navier-stokes/labs/cross_pressure_payment.py
+```
+
+The original kinetic, slice, heat and fixed-domain multiplier estimates,
+physical local transfer and continuation comparison are analytic. The
+finite operator and recurrence calculations are exact. No new Lean PDE
+theorem, axiom or numerical evolution is claimed. Complete intrinsic and
+thermal history payment, full coupled-family closure, changing projections
+and scales, and whole-space transfer remain open.
