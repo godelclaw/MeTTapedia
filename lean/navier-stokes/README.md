@@ -39,6 +39,18 @@ recurrences support this analytic reduction. Vanishing initial work
 coefficients do not establish a later sign or pay its Bellman variation.
 No new Lean PDE theorem or complete family regularity result is claimed.
 
+The [complete generated geometric onset](labs/README.md#generated-geometry-depletes-its-first-complete-joint-return)
+provides a positive analytic test of that reserve. At every nondegenerate
+independent finite amplitude, its entire joint bill depletes on one
+original NS interval. The stochastic value is flat there because every
+admissible passive comparison history has negative accumulated thermal
+cost, including slower modes it can generate. Five independent full NS
+recurrences verify the negative degree-nine intrinsic return. Pressure
+and all generated geometry are retained. This local payment uses its
+own original short-horizon bank; it does not pay the prescribed longer
+history or justify resetting any stock. The all-policy comparison and
+actual PDE transfer are analytic, not newly Lean-certified.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

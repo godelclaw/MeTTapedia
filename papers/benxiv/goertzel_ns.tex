@@ -57,14 +57,13 @@ Formal Results, Analytic Mechanisms and the Open Budget}
 \sloppy
 
 \begin{abstract}
-Ben Goertzel's Navier--Stokes programme connects stochastic viscosity,
-geometric depletion and Bellman control of complete histories. The intended
-arbitrary-data global regularity theorem on both the torus and whole space
-remains open. Its central question is whether surrounding unforced fluid can
-indefinitely recreate dangerous stretching, and what finite resource of the
-full initial datum must each renewal consume. Thin structures may rotate,
-interact, lose coherence and amplify temporarily; the reserve must pay the
-entire compatible history rather than require a permanent favorable sign.
+Ben Goertzel's programme connects stochastic viscosity, geometric depletion
+and Bellman control of complete histories. Arbitrary-data global regularity
+on the torus and whole space remains open. The central question is whether
+surrounding unforced fluid can indefinitely recreate dangerous stretching,
+and what finite original resource each renewal consumes. Thin structures
+may rotate, interact, lose coherence and amplify; the reserve must pay the
+entire compatible history.
 
 Local evolution, uniqueness, pressure reconstruction and conditional
 continuation are checked in Lean in the stated domain-specific classes.
@@ -84,9 +83,11 @@ diffusion and original growth and additive banks. An original heat-parent
 split now observes all generated motion and its stochastic value at the
 same state. Its finite original strain bank prices every explicit parent
 direction and retains all generated-fluid diffusion. The reserve starts
-at one quarter of the original fourth moment; its joint self-renewal
-payment remains open. Actual bursts elsewhere refute zero-allowance
-payment, not a finite original signed allowance.
+at one quarter of the original fourth moment. Its first complete joint
+return depletes on an actual original interval at every nondegenerate
+independent amplitude; payment of the entire later history remains open.
+Actual bursts elsewhere refute zero-allowance payment, not a finite
+original signed allowance.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -104,9 +105,9 @@ shear model. The faithful repair retains stochastic-Lagrangian deformation,
 pressure, covariance and hidden state. Physical payments, stochastic
 identification and local history transfers are analytic, supported by exact
 or enclosed computations, and remain distinct from Lean-certified
-implications. Full original-transient payment, general geometry, controlled
-scale summation and transfer between the two domains are open. Earlier
-mechanisms, derivations and audits remain in the body and appendices.
+implications. Full original-transient payment, general geometry, scale
+summation and domain transfer are open. Earlier derivations and audits
+remain in the body and appendices.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -268,6 +269,15 @@ finite original growth price; its nonlinear defect is retained.
 The joint generated self-renewal history, rather than an observer transfer,
 is the remaining open payment. This is another sufficient contract for
 the same full flow, not a completed family theorem.
+
+Section~\ref{sec:current-generated-geometric-onset} gives a positive
+physical example for this same-state contract. Every admissible passive
+comparison history has negative accumulated thermal cost near the first
+generated geometry, even when it creates slower modes. The stochastic
+value is consequently flat there. The complete original NS return is
+negative at degree nine, so the entire joint bill depletes on one
+original short interval at every nondegenerate finite amplitude.
+Later geometry and the prescribed longer-horizon bank are not reset.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -10981,6 +10991,172 @@ BV and continuation estimates are analytic, not new Lean certificates.
 Complete coupled-family and arbitrary-history payment, unrestricted
 changing-scale extension and the global theorem remain open.
 
+\subsection{Generated geometry depletes its first complete joint return}
+\label{sec:current-generated-geometric-onset}
+
+The heat-parent decomposition has a positive geometric onset on
+\emph{actual} original histories. Its stochastic correction can be
+controlled together with the intrinsic source. This statement concerns
+one original short interval, not every prescribed finite horizon.
+All norms and spectral constants in this subsection use the normalized
+$2\pi$ torus.
+
+\paragraph{The first generated field is planar; its later geometry is retained.}
+For $u_0=(A\cos y+B\cos z,0,C\cos x)$, $ABC\ne0$ and $\nu>0$,
+keep $a=e^{\nu t\Delta}u_0$ and the \emph{entire} $q=u-a$. The
+complete equation gives
+\[
+ f=q'(0)=(0,0,AC\sin x\cos y),\qquad
+ \Delta f=-2f,\quad p(f)=0,\quad N(f)=0.
+\]
+Put $L=|AC|$. Its star norm is at most $L$, its full Hessian norm is
+at most $\sqrt2 L$, and the complete thermal source is
+\[
+ F(f)=9L^4/64,\qquad h(f)=-a_0,\qquad a_0=9L^4/32.
+\]
+The higher $q$ coefficients are not erased. They contain every changing
+parent, spatial output, canonical pressure and shared phase.
+
+\paragraph{Compare accumulated cost, including slower generated modes.}
+Consider any smooth incompressible passive drift $B$ with total
+$\int\mathcal W_1(B)\le\xi$ and initial state $f+e_0$, of mean zero.
+Remove the constant drift by translation, preserving complete pressure
+and thermal cost. The full product satisfies
+$\|B\cdot\nabla f\|_*\le3L\mathcal W_1(B)$, retaining both
+$\nabla B\cdot\nabla f$ and $B\cdot\nabla^2f$.
+The propagator in \eqref{eq:current-small-strain-propagator} and
+Duhamel comparison therefore give, for $\xi\le1$,
+\begin{equation}\label{eq:current-generated-all-control-distance}
+ \|w_s-e^{-2s}f\|_*\le de^{-s},\qquad
+ d=1152(\varepsilon+3L\xi),\quad \varepsilon=\|e_0\|_*.
+\end{equation}
+The source comparison includes $e^{-2\tau}B_\tau\cdot\nabla f$;
+after the propagator factor its remaining $e^{-\tau}$ is at most one.
+Mean-zero comparison states and sources retain the spectral decay.
+
+The complete ambient pressure and gradient estimates used in
+Section~\ref{sec:current-small-strain-gap} give
+\[
+ |h(w_s)-h(e^{-2s}f)|\le405L^3de^{-4s}\qquad(d\le L).
+\]
+Controls may create slower frequency-one modes. No instantaneous
+negative thermal sign at every late time is asserted. For \emph{every}
+cooling horizon $b>0$, the entire accumulated cost instead obeys
+\begin{equation}\label{eq:current-generated-all-horizon-gap}
+ \begin{split}
+ G_B(f+e_0)&\le-\frac{a_0}{8}(1-e^{-8b})
+                      +\frac{405L^3d}{4}(1-e^{-4b})\\
+           &\le-\frac{3a_0}{32}(1-e^{-8b})<0,\\
+ \xi_g&=1/79626240,\qquad \varepsilon_g=L/26542080,\\
+ 0\le\xi&\le\xi_g,\qquad \varepsilon\le\varepsilon_g.
+ \end{split}
+\end{equation}
+Indeed $d\le L/11520$ and $405L^3d/4\le a_0/32$. With
+$z=e^{-4b}\in(0,1)$, the remaining gap is exactly
+$a_0z(1-z)/32\ge0$. Zero horizon gives zero. Thus
+$V_\xi=0$ on the open ambient mean-zero star neighborhood for
+\emph{all} such policies, horizons and budgets. Its near-current-budget
+$\mathcal A^1$ variation is zero there as well.
+
+\paragraph{The complete original nonlinear return has a uniform sign.}
+Full NS coefficients through order five determine the quintic
+intrinsic work through degree nine:
+\begin{equation}\label{eq:current-generated-original-return}
+ \begin{split}
+ DJ_q[N(q)]&=-\gamma_0 A^6B^2C^6t^9+O(t^{10}),\\
+ \gamma_0&=\frac{13347456875279}{23367487118976000}>0.
+ \end{split}
+\end{equation}
+All coefficients through degree eight vanish. The leading sign is
+independent of viscosity and amplitude signs. The formal recurrence
+retains $0,4,18,54,130,246$ generated modes through order five.
+Since $q(0)=0$ and the work is quintic, no unavailable coefficient can
+contribute below degree ten. Five independent full pressure-gradient
+recurrences and a distinct quartic-product derivative reconstruct this
+law, including the separate moment and pressure terms. Smooth local NS
+evolution transfers these exact derivatives to the actual solution.
+That PDE and Taylor transfer is analytic.
+
+\begin{proposition}[Complete generated joint onset; analytic]
+\label{prop:current-generated-joint-onset}
+For every fixed finite $A,B,C$ with $ABC\ne0$ and every $\nu>0$,
+there is an original $H_0>0$ such that the same-state reserve in
+Proposition~\ref{prop:current-heat-parent-reserve}, using the original
+$\Xi_{a,H_0}$ throughout, obeys on every same-datum smooth prefix
+$0\le t\le H_0$:
+\begin{equation}\label{eq:current-generated-joint-onset}
+ \begin{split}
+ D^-_{\xi(t)}(q;N(q))&=0,\qquad
+ \mathcal P_a(t)=DJ_q[N(q)]<0\quad(0<t\le H_0),\\
+ \Sigma_a(t)+\int_0^t\beta_aD_{\rm full}(q)&\le\kappa,\qquad
+ \kappa=\|u_0\|_4^4/4.
+ \end{split}
+\end{equation}
+No smallness of the independent amplitudes or their ratios is required.
+The interval may shrink with those amplitudes. This gives zero
+additional allowance on this interval, with all explicit parent work
+already charged to original growth and all generated diffusion retained.
+\end{proposition}
+\begin{proof}
+Passive evolution is linear in its initial state and the drift budget
+does not depend on that state, so $V_\xi(\lambda w)=\lambda^4V_\xi(w)$.
+The preceding open flat neighborhood scales to a cone. Actual
+$q(t)/t\to f$ in star norm, so $q(t)$ lies in that cone on one
+original short interval. Require also
+\[
+ \Xi_{a,H_0}\le(|A|+|B|+|C|)H_0\le\xi_g.
+\]
+Every actual remaining budget then lies in the all-policy flat range;
+the value variation at zero is zero by its uniform bound. Shrink the
+same original interval for the negative Taylor law
+\eqref{eq:current-generated-original-return}. The complete parent
+reserve balance gives \eqref{eq:current-generated-joint-onset}.
+
+The interval can be fixed by original local Sobolev estimates, rather
+than chosen from an unknown future critical norm. For example use an
+original $H^{32}$ interval $T_{32}$ with
+$\|u\|_{H^{32}}\le2\|u_0\|_{H^{32}}$. Set
+$D_0=2\|u_0\|_{H^{32}}$ and recursively
+\[
+ D_{j+1}=\nu D_j+C_{32}\sum_{r=0}^j {j\choose r}D_rD_{j-r},
+ \qquad E_j=D_j+\nu^j\|u_0\|_{H^{32}}\quad(0\le j\le10).
+\]
+Domain-fixed product constants on $H^{10},\ldots,H^{32}$ give
+$\|\partial_t^jq\|_{H^{32-2j}}\le E_j$. Hence domain-fixed
+$C_*,C_{\rm obs}$ give
+$\|q(t)/t-f\|_*\le C_*E_2t/2$ and a Taylor remainder at most
+$R_{10}t^{10}$, where
+$R_{10}=C_{\rm obs}(\sum_{j=0}^{10}E_j/j!)^5$.
+It suffices to take $H_0$ no larger than
+\[
+ T_{32},\quad \frac{\varepsilon_g}{C_*E_2},\quad
+ \frac{\gamma_0 A^6B^2C^6}{2R_{10}},\quad
+ \frac{\xi_g}{|A|+|B|+|C|}.
+\]
+The complete nonlinear, canonical pressure and heat derivatives have
+the stated Sobolev product bounds. Local existence and uniqueness put
+all same-original prefixes on this interval. These quantitative PDE
+comparisons are analytic, not finite fixtures or new Lean certificates.
+\end{proof}
+
+\paragraph{The later joint payment remains the decisive obligation.}
+The prescribed longer-horizon bank need not satisfy $\Xi_{a,H}\le\xi_g$.
+Its value variation is \emph{not} assigned zero by this short-interval
+result. Later changing geometry need not remain in the cone. Every seam
+still carries the original heat parent, full $q$, actual remaining
+budget, discount and already-spent resources; none is restarted.
+The earlier positive returns of other observers retain their distinct
+states and budgets. They do not contradict this complete joint onset.
+
+GGO1--GGO7 in \path{generated_geometric_onset.py} pin the accepted
+heat-parent source, retain full passive and ambient pressure operators,
+check the all-horizon gap constants, and independently reconstruct the
+entire original degree-nine law. The stochastic/all-policy comparison,
+actual local transfer and reserve payment are analytic. Complete family
+payment at every prescribed finite horizon, later interacting-parent
+renewal, general data, changing scales and whole-space transfer remain
+open. No new Lean PDE theorem, fluid forcing or singularity is claimed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -11319,6 +11495,12 @@ Original heat parent and complete generated fluid
    independent original NS recurrences; analytic same-state reserve
  & Joint generated self-renewal payment remains open. Initial zero
    coefficients do not pay the value variation or prove a later sign \\
+Complete generated joint onset
+ & Exact negative degree-nine law, five independent complete original
+   NS recurrences and fixed constants; analytic all-policy thermal
+   comparison and actual short-interval reserve payment
+ & Every nondegenerate finite amplitude; later geometry and prescribed
+   longer-horizon value remain open. The short original bank is not reset \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -11619,6 +11801,13 @@ The current source entry points are:
        an analytic same-state stochastic reserve, with every explicit
        parent direction priced and all diffusion retained. Its joint
        generated self-renewal history is still unpaid.
+ \item \path{generated_geometric_onset.py}, with its result archive:
+       GGO1--GGO7 retain complete ambient passive/pressure operators,
+       fixed all-horizon gap constants and every original nonlinear mode.
+       Five independent pressure-gradient NS histories and distinct
+       quartic/adjoint derivatives reconstruct the negative degree-nine
+       return. Analytic all-policy flatness pays the complete joint bill
+       on one original short interval; later history remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

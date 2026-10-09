@@ -70697,3 +70697,118 @@ stochastic/Bellman comparison, BV integration and conditional continuation
 are analytic, **not new Lean certificates**. Complete coupled-family and
 arbitrary-history payment, unrestricted changing-scale extension and the
 global theorem remain open.
+
+## Generated geometry depletes its first complete joint return
+
+`generated_geometric_onset.py` gives a positive analytic test of the
+original heat-parent reserve. On one actual original NS interval, its
+**entire joint generated bill is negative** at every nondegenerate
+finite independent amplitude. Pressure, evolving geometry, shared phases
+and every generated parent are retained. The later history remains open.
+
+### The first geometry and the complete nonlinear return
+
+On the normalized 2pi torus, keep the actual original datum and full field:
+
+    u0=(A cos(y)+B cos(z),0,C cos(x)), ABC!=0, nu>0
+    a=heat(original u0), q=u-a, q0=0
+    f=q prime(0)=(0,0,AC sin(x)cos(y)).
+
+This seed is planar, with Delta f=-2f and complete N(f)=p(f)=0.
+Its higher generated coefficients are not set to zero. Full original NS
+recurrences through time five retain 0,4,18,54,130,246 generated modes.
+The entire intrinsic work is
+
+    DJ_q[N(q)]=-gamma0 A^6 B^2 C^6 t^9+O(t^10)
+    gamma0=13347456875279/23367487118976000>0.
+
+All coefficients through degree eight vanish. The first sign is independent
+of viscosity and all amplitude signs. Work is quintic and q0=0, so no
+unavailable coefficient contributes below degree ten. No spatial output
+is truncated. Five independent pressure-gradient recurrences and distinct
+quartic-product and pressure-adjoint derivatives reproduce every coefficient.
+Separate pressure terms can oppose the net sign; the complete sum is kept.
+Local existence and Taylor continuity transfer the law to the actual
+original smooth solution. That physical transfer is analytic.
+
+### Every passive history has a negative accumulated thermal cost
+
+Use star(w)=max(sup|w|,sup Frobenius|gradient w|) and L=|AC|>0.
+The complete seed has star<=L, Hessian_F<=sqrt(2)L,
+Ff=9L^4/64 and h(f)=-a0=-9L^4/32.
+
+For **every** smooth incompressible comparison drift with total strain
+integral W1(B)<=xi, the complete passive propagator gives
+
+    star(T_B(s,t)g)<=384 exp(xi)exp(-(s-t))star(g), mean(g)=0
+    star(B.gradient f)<=3L W1(B)
+    star(w_s-exp(-2s)f)<=d exp(-s)
+    d=1152(epsilon+3Lxi), epsilon=star(e0), xi<=1.
+
+Constant drift is removed by exact translation, preserving the full
+pressure and thermal cost. The product includes both gradient B and
+the seed Hessian. Mean-zero comparison states and sources are retained.
+The complete ambient pressure/gradient cost satisfies
+
+    |h(w_s)-h(exp(-2s)f)|<=405L^3 d exp(-4s), d<=L.
+
+Passive controls can generate slower modes. An instantaneous favorable
+sign at every late time is not assumed. Instead integrate the entire cost
+over **every** cooling horizon b>0:
+
+    G_B(f+e0)<=-a0(1-exp(-8b))/8
+                  +405L^3 d(1-exp(-4b))/4
+              <=-3a0(1-exp(-8b))/32<0
+    xi_g=1/79626240, epsilon_g=L/26542080
+    0<=xi<=xi_g, epsilon<=epsilon_g.
+
+These constants give d<=L/11520 and the exact remaining gap
+a0 z(1-z)/32>=0, with z=exp(-4b). Zero horizon gives zero.
+Thus V_xi=0 on the open ambient mean-zero star neighborhood, uniformly
+over all such policies, budgets and horizons. Its near-current-budget
+A1 variation is also zero. No maximizing-policy derivative is selected.
+This spectral comparison is **periodic**; whole-space transfer needs
+a separate all-time estimate.
+
+### The entire current joint bill is paid on an original interval
+
+Quartic value homogeneity scales the flat neighborhood to a cone.
+Actual q(t)/t tends to f in star norm, retaining all generated geometry.
+Choose one original H0 so that this cone comparison and the negative
+Taylor law hold, and require
+
+    Xi_a,H0<=(|A|+|B|+|C|)H0<=xi_g.
+
+Use that **same original bank** in V, actual remaining xi, growth and
+discount. Full local H32 estimates bound both the cone distance and
+degree-ten remainder from original norms and nu; H0 can be fixed before
+any unknown future critical norm. Then every same-datum prefix t<=H0 has
+
+    Dminus_xi(t)(q;N(q))=0
+    P_a=DJ_q[N(q)]<0, 0<t<=H0
+    Sigma_a(t)+integral_0^t beta_a Dfull(q)<=kappa
+    kappa=||u0||4^4/4, Sigma_a(0)=kappa.
+
+No additional allowance is needed there: RH0=theta=0. All explicit
+heat-parent work already has its original growth price; all generated
+diffusion is retained. No amplitude or amplitude-ratio smallness is used.
+The original interval may shrink with amplitude and is not a prescribed
+arbitrary finite horizon.
+
+**Still open:** the larger bank for a prescribed longer H need not be
+below xi_g, and its stochastic value is not assigned a zero variation.
+Later geometry can leave the cone. Every seam must carry original a(T),
+full q(T), remaining xi, discount and spent resources. Resetting q or
+refreshing the initial datum is excluded. A finite original allowance
+paying the entire later joint history still supplies the continuation
+crux; this onset theorem does not prove complete family regularity.
+
+GGO1--GGO7 pin all 96 incoming sources, check complete seed and ambient
+passive/pressure operators, conservative scalar prices and five independent
+original NS histories with all output modes. The all-policy comparison,
+stochastic identification, local PDE transfer and reserve payment are
+analytic, **not newly Lean-certified**. General data, changing scales,
+whole-space transfer and the global theorem remain open. Auxiliary controls
+are not applied fluid forces; external forcing adds its separate full bill.
+
+    python3 lean/navier-stokes/labs/generated_geometric_onset.py
