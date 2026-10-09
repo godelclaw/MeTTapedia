@@ -246,6 +246,17 @@ fixed amplitude/viscosity ratio. The entire intervening history and all
 independent ratios remain open. This is analytic/computational evidence,
 not a new Lean PDE theorem or a full-family continuation result.
 
+The [complete Bernoulli source evolution](labs/README.md#evolving-the-complete-signed-bernoulli-return)
+identifies how that return changes under viscosity, intrinsic motion and
+the entire parent interaction. Intrinsic motion supplies three fifths
+of its leading initial decrease; the parent interaction supplies two fifths.
+The next generated corrections distinguish the parents' geometric roles.
+Viscosity initially increases the negative return toward zero, while the
+complete initial stock remains paid. Thus contraction of every derived
+signed observer cannot replace payment of the joint physical bill.
+These universal coefficient checks and analytic local transfers do not
+bound renewal over the full original transient; that remains open.
+
 ## Pinned dependencies
 
 - OpenAI/NavierStokesAndEuler:

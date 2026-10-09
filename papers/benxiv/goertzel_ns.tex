@@ -145,6 +145,10 @@ same original history; its full viscous bill is paid on the checked
 window by one credit fixed in the original datum. Exact scaling transports
 that visit along one amplitude/viscosity ray. Payment of the entire
 intervening history and every independent parameter remains open.
+The complete return evolution initially depletes through both intrinsic
+motion and parent interaction; its next corrections distinguish their
+geometric roles. Viscosity's effect on the signed return itself is given
+by its full spatial curvature, with no automatic contraction assumption.
 A regular paid history also crosses a singular quotient
 chart, separating a defective observer from a fluid singularity.
 
@@ -5124,6 +5128,113 @@ all subsequent visits, the complete original transient and independent
 parameter family remain unpaid. General geometry, scales and
 whole-space transfer still require the arbitrary-history estimate.
 
+\subsection{Evolving the complete pressure return}
+\label{sec:current-bernoulli-source}
+
+The return $R(w)=\mathrm DJ(w)[N(w)]$ in
+\eqref{eq:current-bernoulli-gradient} evolves under the full physical
+equation. Write
+\begin{equation}\label{eq:current-bernoulli-source}
+ \begin{split}
+ S_N&=\langle G_N(w),N(w)\rangle,\qquad
+ S_P=\langle G_N(w),L_Uw\rangle,\\
+ S_H&=\nu\langle G_N(w),\Delta w\rangle,\qquad
+ R'=S_N+S_P+S_H.
+ \end{split}
+\end{equation}
+Here $U$ is the same complete triangular comparison and $w=u-U$ retains
+every changed parent and generated mode. In particular, $S_P$ includes
+both coupling legs and their complete pressure. No source is replaced
+by an autonomous prescribed parent.
+
+The two equivalent first-variation forms are
+\[
+ \begin{aligned}
+ \mathrm DR(w)[e]
+ &=\mathrm D^2J(w)[N(w),e]+\mathrm DJ(w)[DN(w)[e]]\\
+ &=\langle G_N(w),e\rangle,\\
+ DN(w)[e]&=B(w,e)+B(e,w).
+ \end{aligned}
+\]
+where $B(v,z)=-\Pi[(v\cdot\nabla)z]$. These provide independent exact
+checks of the full chain rule. Translation invariance also gives
+\begin{equation}\label{eq:current-bernoulli-source-curvature}
+ S_H=-\nu\sum_{j=1}^3
+       \mathrm D^2R(w)[\partial_jw,\partial_jw].
+\end{equation}
+This identifies the complete viscous contribution with signed spatial
+curvature. It does not assert convexity of the nonlocal quintic return
+or turn auxiliary stochastic trajectories into fluid forcing.
+
+For the original independently specified amplitudes, put
+$L_0=A^2B^6C^2$, $\gamma=607/5645376$ and
+$\kappa=1655/313632$. Full formal parameter calculations give
+\begin{equation}\label{eq:current-bernoulli-source-leading}
+ \begin{split}
+ S_N&=-3\gamma L_0t^4
+       +\frac{3035}{940896}\nu L_0t^5
+       +L_0Q_N(A,B,C,\nu)t^6+O(t^7),\\
+ S_P&=-2\gamma L_0t^4
+       +\frac{125}{29403}\nu L_0t^5
+       +L_0Q_P(A,B,C,\nu)t^6+O(t^7),\\
+ S_H&=\kappa\nu L_0t^5
+       -\frac{119269}{1881792}\nu^2L_0t^6+O(t^7).
+ \end{split}
+\end{equation}
+All Fourier outputs and the evolved comparison are retained. The next
+intrinsic polynomial $Q_N$ has positive $A^2$ and $B^2$ coefficients,
+a negative $C^2$ coefficient and a negative $\nu^2$ coefficient.
+$Q_P$ has positive coefficients for all three squared amplitudes and
+a negative $\nu^2$ coefficient. Their exact rational values are in
+BRE3 and the checked archive. Thus the next source does not depend on
+an interchangeable collection of parents. These coefficients alone
+do not prove a later sign change.
+
+\begin{proposition}[The first source depletes jointly]
+\label{prop:current-bernoulli-source-initial}
+There is a universal $\tau_1>0$ such that every original coupled family
+with finite $A,B,C$ and $\nu>0$ has an actual smooth initial interval on
+which, for $\Lambda=\max(|A|,|B|,|C|,\nu)$ and
+$0\le t\le\tau_1/\Lambda$,
+\[
+ S_N\le-\frac32\gamma L_0t^4,\qquad
+ S_P\le-\gamma L_0t^4,\qquad
+ R'\le-\frac52\gamma L_0t^4.
+\]
+On a possibly smaller such interval,
+$S_H\ge(\kappa/2)\nu L_0t^5$.
+For nondegenerate amplitudes and positive $t$, the first two contributions
+are negative while the viscous contribution to the return is positive.
+\end{proposition}
+
+Normalize by $\Lambda$ on the common local NS/Euler interval used in
+Proposition~\ref{prop:current-signed-stock-first-window}.
+The source functionals have finite Sobolev derivative requirements.
+Translation parities, $B$-divisibility of $w$, and the exact pressure-free
+relative shears on the degenerate faces retain the factor $L_0$;
+the heat source retains $\nu L_0$. Smooth division and finitely many
+parameter derivatives give uniform factored remainders. After shrinking
+the original interval, those errors are at most half their stated
+margins. No same-norm differentiability of the full Euler solution map
+or future-solution cap is assumed. No numerical $\tau_1$ is claimed.
+
+The physical distinction is useful. Viscosity initially moves this
+negative return toward zero, even though the complete stock and its
+initial diffusion bill are paid. Monotone decrease of every signed
+derived observer is therefore not an available substitute for the
+full payment law. The sources in \eqref{eq:current-bernoulli-source}
+must be followed jointly through their changing geometry.
+
+\path{bernoulli_source_evolution.py} checks the physical chain rule,
+the curvature identity, all independent formal parameter laws and their
+sum against the separate original-return recurrence. A replay of the
+stored velocity curve suggests intrinsic reinforcement near the paid
+later visit; that source-rate sign is diagnostic, not an enclosed actual
+NS assertion. The earlier later-window payment does not certify it.
+The uniform initial source transfer is analytic, not a new Lean PDE
+theorem. An original bound controlling complete source renewal, and hence
+all intervening signed costs, remains open at independent amplitudes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -5294,6 +5405,11 @@ Signed relative Bernoulli stock
    analytic original coupling price and uniform paid initial window
  & Complete later history before every original prefix; one reached
    later return has an analytic viscosity-paid window \\
+Complete Bernoulli source evolution
+ & Exact full chain rule, signed spatial curvature and formal independent
+   parameter laws; analytic joint initial source depletion
+ & Control through the complete original transient; later source-rate
+   diagnostics are not actual NS enclosures \\
 Regular quotient-chart crossing
  & Exact full initial derivatives and analytic forward crossing on a paid history
  & Singular observer; no fluid blowup or original-family reachability claim \\
@@ -5440,6 +5556,11 @@ The current source entry points are:
        The inherited actual NS comparison and viscosity-paid derivative
        errors remain explicit. BRW1--BRW8 give one original paid later
        visit; complete family history payment remains open.
+ \item \path{bernoulli_source_evolution.py} and its result archive:
+       complete intrinsic, parent and viscous return sources, spatial
+       curvature and universal formal parameter laws. BRE1--BRE4 identify
+       the joint initial damping and next geometric corrections; the
+       complete original history estimate remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

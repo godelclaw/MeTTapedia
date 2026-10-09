@@ -1,0 +1,112 @@
+{
+  "physical_fixtures": [
+    {
+      "nu": "2/7",
+      "intrinsic_return": "0",
+      "heat_source": "0",
+      "intrinsic_source": "-8404186761227024/77520364839225",
+      "complete_parent_source": "-2012551051175144/92286148618125",
+      "full_source": "-252368241105353624/1938009120980625",
+      "full_spatial_curvature": "0",
+      "full_tangent_modes": 54
+    },
+    {
+      "nu": "1/500",
+      "intrinsic_return": "0",
+      "heat_source": "0",
+      "intrinsic_source": "0",
+      "complete_parent_source": "0",
+      "full_source": "0",
+      "full_spatial_curvature": "0",
+      "full_tangent_modes": 2
+    },
+    {
+      "nu": "3/7",
+      "intrinsic_return": "2584/135",
+      "heat_source": "-20672/315",
+      "intrinsic_source": "-308637634471947813778043192/894928272358173709280625",
+      "complete_parent_source": "-5961318131748329921/140367232048168125",
+      "full_source": "-405374762544175191207931133/894928272358173709280625",
+      "full_spatial_curvature": "20672/135",
+      "full_tangent_modes": 64
+    }
+  ],
+  "formal_family": {
+    "sources": {
+      "heat": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "1655*A**2*B**6*C**2*nu/313632",
+        "-119269*A**2*B**6*C**2*nu**2/1881792"
+      ],
+      "intrinsic": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "-607*A**2*B**6*C**2/1881792",
+        "3035*A**2*B**6*C**2*nu/940896",
+        "A**2*B**6*C**2*(5285254857146*A**2 + 444193115625*B**2 - 6751223380000*C**2 - 357763675500000*nu**2)/22182432370560000"
+      ],
+      "parent": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "-607*A**2*B**6*C**2/2822688",
+        "125*A**2*B**6*C**2*nu/29403",
+        "A**2*B**6*C**2*(4211532830384*A**2 + 453603217725*B**2 + 8024315950475*C**2 - 282191727787200*nu**2)/8872972948224000"
+      ]
+    },
+    "full_source": [
+      "0",
+      "0",
+      "0",
+      "0",
+      "-3035*A**2*B**6*C**2/5645376",
+      "125*A**2*B**6*C**2*nu/9801",
+      "A**2*B**6*C**2*(4518310552316*A**2 + 450914617125*B**2 + 3802733284625*C**2 - 705479319468000*nu**2)/6337837820160000"
+    ],
+    "relative_modes": [
+      2,
+      2,
+      10,
+      46,
+      120,
+      236,
+      412,
+      640
+    ],
+    "scope": "Universal formal parameter laws; uniform actual local remainder bounds are analytic"
+  },
+  "scope": "Complete physical source identities and local family laws; no full-history payment or new Lean PDE theorem",
+  "source_sha256": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+  "dependencies_sha256": {
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

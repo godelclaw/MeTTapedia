@@ -66104,3 +66104,141 @@ with exact/enclosed arithmetic. No Lean declaration or axiom changed.
 The all-prefix original-data bound through the complete transient,
 every independent parent ratio, later renewals, changing scales,
 arbitrary geometry and R³ transfer remain open.
+
+## Evolving the complete signed Bernoulli return
+
+[`bernoulli_source_evolution.py`](bernoulli_source_evolution.py) and its
+[result archive](bernoulli_source_evolution_results.json) differentiate the
+same coercive relative Bernoulli stock from the preceding sections. The
+physical consumer is the unpaid source history in SPB6: one finite original
+allowance must pay its complete signed cost before every actual prefix.
+The calculation retains the complete triangular reference, every generated
+mode, canonical pressure and both parent coupling legs. It does not replace
+the actual three-dimensional remainder with an autonomous unforced fluid.
+
+**BRE1 — The complete physical derivative.** Keep
+
+```text
+w_t = nu Delta w + N(w) + L_Uw,
+J = F + 3M + 3V = F/4 + 3 mean(p + |w|²/2)²,
+R(w) = DJ(w)[N(w)],
+GN = Da(w)[N(w)] + (w.grad)Pi a(w) - (grad w)^T Pi a(w).
+```
+
+The actual return equation is
+
+```text
+R' = S_H + S_N + S_P,
+S_H = nu <GN,Delta w>,
+S_N = <GN,N(w)>,
+S_P = <GN,L_Uw>.
+```
+
+The independent first-variation expression is
+
+```text
+DR(w)[e] = D²J(w)[N(w),e] + DJ(w)[DN(w)[e]],
+DN(w)[e] = B(w,e)+B(e,w), B(v,z) = -Pi[(v.grad)z].
+```
+
+Full Fourier interpolation checks each source against its quintic physical
+functional and verifies that their sum reconstructs the actual unforced NS
+tangent. Only the two complete fields are compared; no parent is restarted.
+
+**BRE2 — Viscosity is signed spatial curvature.** Translation invariance
+of the full nonlocal quintic functional gives
+
+```text
+S_H = -nu sum_j D²R(w)[partial_j w,partial_j w].
+```
+
+Differentiate `R(w(.+a e_j))`, which is constant in `a`, twice. The two
+terms are `DR(w)[partial_j² w]` and
+`D²R(w)[partial_j w,partial_j w]`; summing gives the identity.
+Exact complete-field second-derivative checks retain canonical pressure.
+The signed curvature is not assumed positive. This is the physical viscous
+term; stochastic fluid trajectories remain auxiliary descriptions of that
+same viscosity, not external controls applied to the fluid.
+
+**BRE3 — The full independent-parameter source laws.** For the original
+family `u0=(A cos y+B cos z,0,C cos x)`, put
+`L0=A²B⁶C²`, `gamma=607/5645376`, `kappa=1655/313632`. Entire formal
+`A,B,C,nu` Fourier recurrences give
+
+```text
+S_N = L0[-3 gamma t⁴ + (3035/940896)nu t⁵ + Q_N t⁶] + O(t⁷),
+S_P = L0[-2 gamma t⁴ + (125/29403)nu t⁵ + Q_P t⁶] + O(t⁷),
+S_H = L0[kappa nu t⁵ - (119269/1881792)nu² t⁶] + O(t⁷).
+```
+
+The exact next polynomials are
+
+```text
+Q_N = (5285254857146 A² + 444193115625 B² - 6751223380000 C²
+       - 357763675500000 nu²) / 22182432370560000,
+Q_P = (4211532830384 A² + 453603217725 B² + 8024315950475 C²
+       - 282191727787200 nu²) / 8872972948224000.
+```
+
+All coefficients below order four vanish; `S_H` also vanishes at order
+four. The sum agrees independently with the time derivative of the complete
+seventh-order original return from `signed_pressure_speed.py`. These are
+universal formal parameter identities, not extrapolated finite fixtures.
+The sources' next geometric roles differ: the `C²` intrinsic correction
+is depleting, while its parent-interaction correction is renewing. Both
+other squared-amplitude corrections renew at this order. Coefficients
+alone do not imply a later sign change or a bound on the complete history.
+
+**BRE4 — Actual joint initial source depletion.** Let
+`Lambda=max(|A|,|B|,|C|,nu)`. There is a universal `tau1>0` such that the
+actual original flow exists on `0<=t<=tau1/Lambda` and
+
+```text
+S_N <= -(3/2) gamma L0 t⁴,
+S_P <= -gamma L0 t⁴,
+R'  <= -(5/2) gamma L0 t⁴,
+S_H >= (kappa/2) nu L0 t⁵.
+```
+
+The last inequality may require shrinking the same original interval.
+These analytic local statements use the common normalized NS/Euler
+interval, translation parities, smooth even division and the exact
+pressure-free relative shears at the degenerate faces. `S_N` has six
+relative-field factors. `S_P` and `S_H` have five, and their even `B`
+translation parity supplies the sixth. Even `A,C` parity and vanishing
+on their degenerate faces retain `A²C²`; `S_H` retains its explicit `nu`.
+Uniform factored Taylor remainders therefore work even at arbitrarily tiny
+parent ratios. Finite parameter derivatives allow spatial derivative loss;
+no same-norm differentiability of the full Euler solution map is assumed.
+No numerical `tau1` is claimed.
+
+For nondegenerate data, intrinsic motion supplies three fifths of the
+leading initial decrease and the complete parent interaction supplies two
+fifths. Viscosity initially increases the negative return toward zero,
+while the full stock's initial diffusion bill remains paid. Thus the
+assertion `S_H<=0` on every reached state is false. This does not refute
+viscous payment or any finite original-history allowance. The target is
+control of the combined signed cost, rather than monotonicity of every
+derived signed observer or an absolute payment for each source separately.
+
+The exact command is
+
+```bash
+python3 lean/navier-stokes/labs/bernoulli_source_evolution.py
+```
+
+It checks three complete physical fixtures, the full source and curvature
+identities, universal formal parameter laws, and their sum against an
+independent original-return recurrence. The finite-window PDE transfer
+remains analytic, not a new Lean theorem. A nominal replay of the stored
+history suggests intrinsic source reinforcement near the already paid
+later visit; that source-rate sign has not been transferred to the actual
+NS solution. The prior window receipt certifies its stated integrated
+return and bill, not this stronger derivative assertion.
+
+The remaining physical task is an original payment for complete renewed
+pressure through the entire transient at every independent finite amplitude
+and positive viscosity. The same reference, phases, original clock and
+spent reserves must compose across every segment. Paid local windows and
+source coefficients do not discharge that all-prefix obligation, changing
+scales, arbitrary geometry or whole-space transfer.
