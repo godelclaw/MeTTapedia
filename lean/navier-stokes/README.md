@@ -98,6 +98,18 @@ The multiplier estimate, actual local transfer and conditional continuation
 are analytic with exact checks, not new Lean PDE theorems. Full independent
 family payment through the original transient remains open.
 
+The [thermal/geometric switching test](labs/README.md#thermalgeometric-switching-preserves-a-complete-activation-bill)
+identifies a limit of combining those two stocks. No fixed blend both
+retains the favorable first coupled-family intrinsic return and pays all
+complete thermal release without an additional allowance. Exact actual
+cellular fields already separate the required weights. Evolving weights
+retain an explicit activation cost and both interacting parent legs;
+their full balance telescopes across compatible seams. The cellular
+all-time payment also bounds this complete signed switching bill.
+These are analytic implications supported by exact checks, not new Lean
+PDE theorems. Datum-dependent weights, finite original allowances and the
+full independent-family history payment remain available research targets.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

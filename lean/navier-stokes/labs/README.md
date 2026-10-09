@@ -67775,3 +67775,150 @@ The multiplier proof, actual local transfer, small-viscosity obstruction
 and conditional history implication are analytic; no Lean declarations
 or axioms change. Full arbitrary-data, changing-scale and both-domain
 continuation remain the goal.
+
+## Thermal/geometric switching preserves a complete activation bill
+
+`thermal_geometry_switch.py` and
+`thermal_geometry_switch_results.json` test whether the complete thermal
+stock can be used while retaining the original joint geometry. The test
+uses actual unforced NS classes and the accepted full coupled-family
+recurrences. It does not replace the remaining history estimate by an
+auxiliary control identity.
+
+Retain the preceding complete `F,J,R,D_J,H_J,C_heat` and define
+
+```text
+W_beta=J+beta R=(1-beta)J+(5/2)beta F, 0<=beta<=1.
+F/4<=W_beta<=5F/2.
+```
+
+### A precise obstruction to fixed weights
+
+The inherited complete original-family intrinsic return is
+
+```text
+DW_beta[N]=(5227beta-607)A^2 B^6 C^2 t^5/5645376+O(t^6).
+```
+
+Thus retaining a strictly negative leading intrinsic coefficient requires
+`beta<607/5227`, approximately `0.1161`. At equality only that coefficient
+vanishes; higher terms are not assigned a sign. This concerns the intrinsic
+direction, not the sign of the entire physical stock rate.
+
+Use the actual globally regular cellular family with `A=nu=1` and
+
+```text
+chi_m=[(1+sin x)(1-sin y)/4]^m,
+v0=(1/m)chi_m cos(m^3 x), integer m>=3.
+u0=(cos y,cos x,v0).
+```
+
+Canonical pressure remains `sin x sin y`, while all subsequent scalar
+advection and generated modes remain in the actual PDE. At the initial
+shared phase, complete intrinsic work is zero, so
+
+```text
+W_beta'(0)+D_J(0)=(1-beta)H_J(0)-beta C_heat(0).
+```
+
+For `m=3`, the right side is positive for
+`beta<544058695249511/2801437656836502`, approximately `0.1942`.
+For `m=4`, the cutoff is approximately `0.3877`.
+Both exceed `607/5227`. Exact rational Fourier fields independently
+verify all moments for `m=2,3,4` and complete physical rates for `m=3,4`.
+Smoothness transfers each strict bill to a short positive interval.
+
+The obstruction extends to every fixed `beta<1`. Put
+`M2=mean(chi_m^2)`, `M4=mean(chi_m^4)` and `k_m=m^4 M2`.
+The complete envelope moments are obtained from
+`I_q=binom(2q,q)/4^q` and finite products for `I_(q+j)/I_q`.
+In particular, with `b0=sin x sin y+(cos^2 x+cos^2 y)/2`,
+
+```text
+mean(b0 chi_m^2)/M2=-(8m^3-6m-1)/[2(m+1)(2m+1)^2],
+mean((cos^2 x+cos^2 y)chi_m^2)/M2=(4m+1)/[(m+1)(2m+1)],
+mean(chi_m^2 |grad chi_m|^2)/M4=2m^2/(8m-1).
+```
+
+The elementary caps `M4/M2<=1` and `1/M2<=(4m+1)^2` retain every
+quartic and horizontal term. The latter follows because the central
+binomial coefficient is the largest of `4m+1` coefficients with sum
+`4^(2m)`. Complete rational moment formulas then give
+
+```text
+H_J/k_m -> 3, C_heat/k_m -> 0,
+[(1-beta)H_J-beta C_heat]/k_m -> 3(1-beta)>0.
+```
+
+The checker verifies both limits at all corners of those moment caps,
+as well as the complete signed lower bound. Thus no fixed weight in
+`[0,1]` both pays all complete thermal release instantaneously and keeps
+the first coupled-family intrinsic depletion. Finite original allowances,
+datum-dependent/evolving weights and Ben's history mechanism are not
+refuted. These cellular data are not asserted reachable from the original
+three-parent seed. Their complete histories already have an all-time
+original allowance; a positive bill is not a blowup example.
+
+### Evolving weights carry their activation cost
+
+For a `C1` observer weight `beta(t)`, the exact actual relative balance is
+
+```text
+W_beta'+D_J=C_beta+P_beta,
+C_beta=(1-beta)I_J+10beta Q_p+(1-beta)H_J-beta C_heat+beta'R,
+P_beta=(1-beta)DJ[L_Uw]+(5/2)beta DF[L_Uw].
+```
+
+This control chooses a measuring stock; it applies no force to the fluid.
+Its full activation work is `beta'R`, including its sign. Both pressure-
+projected parent legs remain. A nonzero-mean three-dimensional fixture
+checks the identity with nonzero intrinsic, activation and separate
+parent variations. Independent pressure-leg and receiver derivatives
+agree. Complete composition also gives
+
+```text
+C_beta-(I_J+H_J)=(beta R)'-beta DR[L_Uw].
+```
+
+The boundary stock telescopes across compatible seams. Changing a
+description does not grant fresh original credit. Full fluid and reference,
+weight, pressure phases and spent account must pass through every seam;
+matching a coarse pattern label alone is insufficient.
+
+For the full known reference, `C*=64+56C4` and `c4=1+2C4` give
+`10c4<=C*` and
+`|P_beta|<=C* g_W F<=4C* g_W W_beta`, uniformly in the weight.
+Retaining the existing `D_alpha=D_J-E_alpha>=0`, a finite original
+`R_H` and `0<=theta<1` satisfying, before every same-datum prefix,
+
+```text
+integral_0^T(C_beta-E_alpha)<=R_H+theta integral_0^T D_alpha
+```
+
+would yield
+`W_beta(T)<=[W_beta(0)+max(R_H,0)]exp(4C*G_W0)` and the unchanged
+periodic continuation premise. This complete history hypothesis remains
+open through the full independent-family original transient.
+
+The already paid cellular class supplies a useful calibration. For every
+`C1 beta(t)` in `[0,1]`, its one original all-time allowance gives
+
+```text
+W_beta(T)+integral_0^T D_J<=10[J(0)+R_cell0],
+```
+
+because `W_beta<=10J`. With zero reference this bounds the entire signed
+switching bill, including all activations, without resetting the bank.
+It does not assert an absolute or positive-part bound on every switching
+term, nor a payment for mutually amplifying parents.
+
+```bash
+python3 lean/navier-stokes/labs/thermal_geometry_switch.py
+```
+
+TGS1--TGS5 pin the accepted complete family receipt and all mathematical
+inputs. The moment bounds, actual PDE intervals, all-time calibration
+and conditional continuation are analytic, not new Lean PDE theorems.
+No Lean declaration or axiom changes. The next physical obligation is a
+finite original payment for the complete evolving bill on the original
+coupled family, retaining activation and all generated-parent history.
