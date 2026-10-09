@@ -1,5 +1,39 @@
 # Classical Four Colour sources and compression baseline
 
+The [residual whole-ring receipt](stopped-residual-corridor-measurements.json)
+connects the actual 228-vertex stopping map to an unbounded width-eighteen
+corridor family. Exact dart and port charts identify its original ring and
+two retained 96-vertex caps. A generic sewing theorem derives occurrences
+from those cap shores, without a colouring premise. For every height and
+phase, two-row deletion retains original surviving stars and intact edges,
+preserves the connected bridgeless spherical cubic class, and reconstructs
+every proper smaller-map colouring while fixing the cap observations. Each
+step removes 72 vertices; two successive applications share the actual
+intermediate map and colouring.
+
+The phase-aligned branch has `228 + 72r` vertices and shortens to the
+phase-zero 228-vertex base. Only that base uses the existing checked
+342-byte source colouring. The generic reduction also applies to other
+cap contexts with suitable sewn-base geometry. The 22-root audit excludes
+complete Four Colour endpoints and stored input repairs. New charts contain
+900 geometry bytes and no colouring table.
+
+This family varies corridor interiors while keeping its terminal caps
+fixed. Other terminal phases, odd additional heights, formal short-face
+classification for the entire family and general stopping-cap supply remain
+open. A finite independent check covers 108 residual sewings and 36 chorded
+controls. It also exposes the limit of the earlier face-elimination argument:
+absorbing one ring gives a 76-vertex cap face graph of minimum degree four,
+so no three-neighbour elimination order can start. This refutes that sufficient
+condition, not compatible repair or the compositional programme. No catalogue,
+certificate or checking-time saving is credited.
+
+```sh
+python3 tools/fourcolor/classical/generate_stopped_residual_ring.py --check
+python3 tools/fourcolor/classical/check_stopped_residual_corridor.py \
+  --output stopped-residual-corridor-geometry-replay.json
+```
+
 The [structural stopping-repair receipt](stopped-cap-universal-measurements.json)
 now certifies reconstruction for every proper colouring of the actual
 192-vertex replacement. Each exposed cap has 58 original face vertices and

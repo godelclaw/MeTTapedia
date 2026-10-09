@@ -1,0 +1,40 @@
+{
+  "scope": "Independent finite geometry replay; no colouring or general impossibility claim.",
+  "new_geometry_chart_bytes": 900,
+  "source_rotation_recovered_exactly": true,
+  "sewings": [
+    {
+      "case": "ChordedC32",
+      "sewings_checked": 36,
+      "all_faces_5_or_6": true
+    },
+    {
+      "case": "Residual228",
+      "sewings_checked": 108,
+      "all_faces_5_or_6": true
+    }
+  ],
+  "first_ring_growth": {
+    "source_vertices": 264,
+    "source_faces": 134,
+    "source_face_lengths": {
+      "6": 122,
+      "5": 12
+    },
+    "grown_cap_vertices": 132,
+    "face_vertices": 76,
+    "face_edges": 207,
+    "face_degree_counts": {
+      "6": 52,
+      "5": 6,
+      "4": 18
+    },
+    "minimum_degree": 4,
+    "failed_assertion": "Ring growth preserves three-neighbour elimination."
+  },
+  "sha256": {
+    "stopped-row-command-inputs.json": "af101fea938a3d392b654dbc300a008cbe8e34b02c8ddf62db83e1e16cc76389",
+    "StoppedResidualRingOccurrence.lean": "ad2e65b18f2ce1a46377171af2535ac86cca936bf0e6854456febf50c6a3bc04",
+    "check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03"
+  }
+}

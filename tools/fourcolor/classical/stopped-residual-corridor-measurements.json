@@ -1,0 +1,102 @@
+{
+  "classification": "KERNEL_CHECKED_LITERAL_WHOLE_RING_REDUCTION_AND_PHASE_ALIGNED_NATIVE_BRANCH",
+  "source_bridge": "The actual 228-vertex source has a complete width-eighteen ring reading, with original darts, vertex rotations and thirty-six ordered ports.",
+  "parameters": {
+    "width": 18,
+    "retained_cap_vertices": 192,
+    "additional_height": "n >= 0",
+    "attachment_phase": "p in Z/18Z",
+    "vertex_count": "228 + 36n"
+  },
+  "all_height_all_phase_theorems": {
+    "generic_literal_reduction": "ZigzagRing.phaseClosed_literal_reduction: any cap context with a connected bridgeless spherical cubic sewn base.",
+    "class": "StoppedResidualCorridor.map_class: connected, bridgeless, spherical and cubic.",
+    "independent_occurrence": "StoppedResidualCorridor.occurrence and occurrence_rotation derive complete stars and ordered ports from the original cap shores.",
+    "deletion": "C(p,n+2) -> C(p+1,n), preserving original surviving stars and intact pairings.",
+    "vertices_removed_per_step": 72,
+    "universal_reconstruction": "Every proper smaller-map colouring reconstructs a proper larger colouring while fixing actual cap observations.",
+    "successive_consumers": "two_deletions and two_reconstructions use the same actual intermediate map and colouring."
+  },
+  "complete_branch": {
+    "condition": "n = 2r and p + r = 0 modulo eighteen",
+    "theorem": "Mettapedia.GraphTheory.FourColor.StoppedResidualCorridor.recognized_aligned_branch",
+    "unbounded_consumer": "Mettapedia.GraphTheory.FourColor.StoppedResidualCorridor.unbounded_branch",
+    "vertex_count": "228 + 72r",
+    "native_base": "The phase-zero 228-vertex base reuses one existing checked source colouring. No source-colourability premise is assumed for larger members.",
+    "variation_limit": "Corridor interiors vary unboundedly; the two terminal 96-vertex caps remain fixed."
+  },
+  "audit": {
+    "roots": 22,
+    "dependency_declarations": 21377,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_absent": true,
+    "supplied_input_repair_histories_absent": true,
+    "fixed_terminal_colouring_absent_from_generic_reductions_and_occurrence": true
+  },
+  "data": {
+    "new_geometry_chart_bytes": 900,
+    "new_colouring_table_bytes": 0,
+    "new_stored_input_repair_histories": 0,
+    "existing_terminal_colour_word_bytes_reused": 342
+  },
+  "observed_frontend_seconds_with_dependencies_available": {
+    "StoppedResidualRingOccurrence": 26,
+    "ZigzagTubeLiteralReduction": 3.5,
+    "StoppedResidualCorridor": 3.8,
+    "StoppedResidualOccurrence": 3.5,
+    "StoppedResidualCoverage": 3.1
+  },
+  "cost_scope": "Observed module frontend times include kernel checks. No fresh full replay benchmark or checking-cost saving is claimed.",
+  "new_lean_source_bytes": 40870,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/LiteralCapSlab.lean": "6a5f6ddcd61d5b2c2a7f4653b025641a2ae8545d7ae89ebe9352baea84260766",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ZigzagTubeLiteralReduction.lean": "1e2d5494a12ec473b3aa50905690ff1a205e31223071d46f58f14da09a41df39",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedResidualRingOccurrence.lean": "ad2e65b18f2ce1a46377171af2535ac86cca936bf0e6854456febf50c6a3bc04",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedResidualCorridor.lean": "ae338cd9d5e4d6a09a054affe2149b2e37a2c929563e9bcb7f3c097f6dcf9446",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedResidualOccurrence.lean": "a0a850548d65538fee2dc30aaf51d48e0811b432e695f73fd976335fb9efc986",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedResidualCoverage.lean": "f631818e49618cfbb070f0d4bd2b014d7e5a501e8173e71f5910d70be216c1fe",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/StoppedResidualCorridorAudit.lean": "b8e141252b00b4c770e71d68aefc03e5379ae2362776a2e57d4f6c792d3b9ea4"
+  },
+  "independent_replay": "stopped-residual-corridor-geometry-replay.json",
+  "finite_geometry_observations": {
+    "residual_sewings": 108,
+    "chorded_control_sewings": 36,
+    "original_rotation_recovered_exactly": true,
+    "all_tested_faces_5_or_6": true,
+    "limits": "Finite observations do not establish formal short-face classification at arbitrary height."
+  },
+  "first_ring_growth_obstruction": {
+    "source_vertices": 264,
+    "grown_cap_vertices": 132,
+    "cap_face_vertices": 76,
+    "cap_face_edges": 207,
+    "minimum_cap_face_degree": 4,
+    "failed_assertion": "Adding a ring preserves the three-neighbour cap elimination condition.",
+    "scope": "Exact independent finite program replay; neither a Lean counterexample nor a refutation of every repair."
+  },
+  "validation": {
+    "focused_audit_build_exit": 0,
+    "independent_geometry_replay_exit": 0,
+    "generated_ring_chart_replay_exit": 0,
+    "lane_gate": "FourColorLane and Mettapedia.GraphTheory.FourColor.ResearchCheckpoint passed",
+    "lane_build_exit": 0,
+    "classical_regression": "kernelComplete passed",
+    "classical_build_exit": 0
+  },
+  "remaining": [
+    "Genuine terminal-cap variation beyond adding rings to a fixed tube.",
+    "Native terminal laws for other phases and odd additional heights.",
+    "Formal short-face and stopping-guard supply for the wider family.",
+    "Independent general geometric supply and continued strict progress for stopping caps.",
+    "General compact planar coverage independent of the classical catalogue."
+  ],
+  "compression_credit": {
+    "catalogue_entries_removed": 0,
+    "additional_original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}
