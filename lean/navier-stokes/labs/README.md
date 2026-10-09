@@ -69937,3 +69937,174 @@ the all-time cellular payment and the continuation implication are
 analytic; the finite operator checks are exact. No new Lean declaration,
 axiom, numerical evolution, complete independent-family payment, general
 history closure, moving-scale or whole-space transfer is claimed.
+
+## Original parent strain in the thermal Bellman value
+
+The [checker](drift_budget_reserve.py) and
+[receipt](drift_budget_reserve_results.json) give a budgeted passive
+stochastic comparison for the current complete Bernoulli receiver.
+Its purpose is to pay actual parent transport without charging an
+uncontrolled remainder gradient. The previous direct and pure-heat
+contracts remain valid alternatives; none is claimed completely paid.
+
+### Complete transport and pressure
+
+For L_K=-K.grad and divergence-free K, the full pressure commutator has
+the Fourier coefficient
+
+    -i(Kq.k)[m(k+q)-m(k)], m(k)=-k tensor k/|k|^2, m(0)=0.
+
+The Frobenius difference has squared norm
+2|k cross q|^2/(|k|^2|k+q|^2). Incompressibility controls both input
+and output contractions; zero input/output cancels exactly. Consequently
+
+    ||[T,L_K]M||2<=2 W1(K)||M||2
+    |DJ_w[L_Kw]|<=6sqrt(3)W1(K)||w||4^4.
+
+The local pressure commutator and the complete cooling commutator are
+distinct. An informative eight-mode fixture retains both:
+
+    full Dh(E_s r)[E_s L_Kr] = (64/231)exp(-20s)
+    local Dh(E_s r)[L_K E_s r] = (64/231)exp(-12s).
+
+Their difference is nonzero. These are complete primitive variations,
+not claims about an active optimizing value or a restarted original flow.
+
+### One carried parent budget
+
+Let w_s solve the componentwise passive equation
+
+    w_s'=Delta w_s-B_s.grad w_s, div B_s=0, w0=r
+    integral_0^a W1(B_s)ds<=xi.
+
+All vector components share the drift and retain their phases. Its
+backward Brownian representation uses drift -B and diffusion sqrt(2).
+The passive maximum/energy argument contracts F=||w||4^4. Divergence of
+this auxiliary vector observer need not be preserved: the ambient
+pressure tensor is defined throughout, and the physical defect below
+retains every compensating NS term. These controls are not fluid forces.
+
+    G_(a,B)(r)=integral_0^a h(w_s)ds, h=Hheat/nu
+    V_xi(r)=sup_(a,B) G_(a,B)(r), including a=0
+    Qxi=5/2+6sqrt(3)xi, Lxi=(128/3)Qxi
+    0<=V_xi<=Qxi F-J, F/4<=S_xi=J+V_xi<=Qxi F
+    |DG_(a,B)(r)[z]|<=Lxi||r||4^3||z||4.
+
+The complete signed cost is bounded uniformly over every horizon and
+admissible drift. Concatenation spends the budget; a constant translation
+uses zero strain and changes none of the observed integrals.
+
+For the actual fluid, carry
+
+    xi(t)=XiH-integral_0^t W1(K)>=0
+    s=nu t, B_s=K(t)/nu.
+
+The admitted actual parent segment spends exactly its own accumulated
+strain, with XiH fixed from the full original data. No future critical
+solution norm is assumed. Along the true remainder,
+
+    rt=nu Delta r-K.grad r+z
+    z=N(r)+hD+hP+hB-Pi[N(u)-N(U)]
+    hD=-r.grad K, hB=N(K)-N(U).
+
+The last term is the entire nonlinear channel reaction, with its
+already accounted diffusion separated. Uniform state comparison and
+Bellman concatenation give
+
+    upper derivative V_xi(r)<=-Hheat+D_H(r;z).
+
+D_H is the conservative uniform ambient A1 upper variation over budgets
+0<=eta<=XiH; it is sublinear and has the L4 price L_H=L_(XiH). It may
+overprice inactive budgets and is not declared the active optimum's exact
+derivative. Budget monotonicity makes any singular/jump contribution
+nonpositive, so the comparison integrates as an upper measure inequality.
+
+### Direct parent directions are paid; joint recharge remains
+
+Original channel smoothing already gives ||K||6<=V6H. The full Leray
+multiplier CL=1+Cgrad, normalized-volume Holder and W1(K) give
+
+    ||hB||4<=b_H(t)=CL[V6H W1(K)+Ubar U1H]
+    ||hD||4<=W1(K)||r||4
+    ||hP||4<=2Cgrad W1(K)||r||4.
+
+Here V6H,Ubar,U1H are finite original bounds. This does not multiply
+separately integrable a^4 and W1(K). For M>0,
+F^(3/4)<=4(S_xi+kappa)/M, kappa=M^4/4, so the new growth price is
+
+    gamma=(4+8Cgrad)L_H W1(K)+(4L_H/M)b_H(t)
+    integral gamma<=GammaNew_H
+     =(4+8Cgrad)L_H XiH+(4L_H CL/M)[V6H XiH+H Ubar U1H].
+
+No additional diffusion or additive bank is spent. Zero M gives the zero
+fluid. With beta=exp(-integral(kC+gamma)), carry the original spent bank:
+
+    Rspent=LambdaJ+LambdaB-integral beta(ellJ+ellB)>=0
+    [beta(S_xi+kappa)+Rspent]'+beta Drem
+     <=beta[I+D_H(r;N(r)-Pi[N(u)-N(U)])].
+
+The actual intrinsic and entire joint channel source stay together,
+including all generated parent feedback. Their full signed payment by
+ONE finite original allowance and a subunit diffusion fraction before
+ALL same-datum prefixes is **open**. Its payment would supply the existing
+periodic continuation criterion. The actual independent-family positive
+intrinsic birth is unchanged; the enlarged value is not asserted to
+inherit the old pure-heat zero neighborhood.
+
+### A companion whole-fluid reserve carries channel motion
+
+The remainder-observer channel bill above is not declared paid. Observe
+actual full u from the start, with the same K,r and original strain budget:
+
+    ut=nu Delta u-K.grad u+N(r)+hD+hP+hK
+    hK=-grad p(K)=(I-P)[(K.grad)K].
+
+Parent motion -(K.grad)K is already inside the passive drift term; its
+canonical pressure hK remains explicit. Generated channels, their feedback
+and both phases stay inside the observed field. No channel reaction is
+deleted from the previous remainder equation, and K is not an independent
+NS solution.
+
+    F_u=||u||4^4, J_u=F_u/4+3||b(u)||2^2, S=J_u+V_xi(u)
+    kappaH=(M^4+V6H^4)/4, Lstar=320/3+L_H
+    kstar=[24sqrt(3)+(8+20Cgrad)Lstar]W1(K)
+    beta=exp(-integral kstar)
+    Sigma=beta(S+kappaH), Sigma0<=Q_(XiH)F_u0+kappaH.
+
+The complete original prices for parent transport, direct deformation,
+mixed pressure and pure-parent pressure give
+
+    Sigma'+beta Dfull(u)
+     <=beta Pjoint, Pjoint=DJ_u[N(r)]+D_H(u;N(r)).
+
+All full-fluid diffusion remains; no additive bank is spent in this
+version. The positive lower discount cap uses only the original XiH.
+Pjoint retains the shared whole-fluid pressure geometry and is not the
+older remainder-only intrinsic work. A complete positive-viscosity fixture has
+DJ_u[N(r)]=17403266349021379961/940848982677103500>0 while DJ_r[N(r)]=0.
+Their strict difference persists on a local actual interval, refuting
+identification of those observer costs. These are different initial data,
+not a reset of a reached original-family state.
+
+ONE finite original RH and theta<1 must still pay its full signed history
+before ALL same-data smooth
+prefixes. This estimate is **open**. It would bound the actual whole-fluid
+L4 norm and give periodic continuation. The previous remainder contracts
+remain valid; no dominance of their unpaid bills is asserted.
+
+DBR1--DBR7 check 126 complex mode pairs and 1,134 independent signed tensor
+coefficients, full thermal/cooling commutators, matched scale transport,
+free-translation cancellation, the 94-mode actual NS source with nonzero
+six-mode channel feedback, complete whole-fluid parent-pressure identity,
+independent joint quartic variations, both phases and original NS births.
+
+    python3 lean/navier-stokes/labs/drift_budget_reserve.py
+
+The stochastic, Bellman, uniform polarization, BV, original growth and
+continuation arguments are analytic; finite operator checks are exact.
+All finite independent amplitudes are allowed in these partial prices,
+and zero reference gives the same partial comparison for general mean-zero
+periodic data. No new Lean certificate, full coupled-family payment,
+arbitrary-history closure, moving-scale or whole-space transfer is claimed.
+Forcing changes the energy/channel/strain banks and contributes its entire
+observer defect; unforced budgets are not assigned to forced flows.

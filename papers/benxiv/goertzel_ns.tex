@@ -76,16 +76,15 @@ premise; a ledger alone does not provide that bound.
 
 Analytic original-energy prices pay evolving reference-parent sources and
 specified stochastic and mixed-pressure histories at every finite amplitude.
-Identified reserves pay complete invariant component and cellular families.
-An enclosed unequal-parent unforced history has one payment from time zero,
-including positive intrinsic renewal. Complete generated-parent head work
-is absorbed into original finite growth and additive banks with diffusion.
-Mixed pressure is also absorbed: the full channel heat equation bounds
-accumulated parent strain without additional diffusion. A selective heat
-correction retains that payment and exposes its complete nonlinear recharge.
-A rotated cellular class has one original all-time allowance despite positive
-thermal release. Intrinsic renewal and the new observer's parent recharge
-remain open; these prices do not close the independent-amplitude family.
+Identified reserves pay complete invariant component and cellular families;
+an enclosed unequal-parent history retains positive intrinsic renewal.
+Generated-parent head work and mixed pressure have original growth prices.
+The full channel heat equation bounds accumulated parent strain, which
+also pays transport in a budgeted passive stochastic value. Its direct
+deformation, pressure and born variations have finite original prices.
+A companion whole-fluid observer retains generated channels and shared
+pressure geometry, leaving one joint intrinsic history open. These partial
+payments do not close the independent-amplitude family.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -225,6 +224,15 @@ channel recharge; paying those variations remains open. An exact rotated
 cellular class validates one original all-time allowance despite positive
 thermal release. Its triangular geometry does not close the independent
 three-parent family.
+
+Section~\ref{sec:current-drift-budget-reserve} includes the actual parent
+drift in the passive Bellman comparison, spending its original accumulated
+strain budget. The complete pressure commutator bounds every such history.
+Original channel control then pays the new direct deformation, pressure
+and born variations. Intrinsic and full joint channel observer recharge
+remain together in one explicit open history.
+Its companion full-fluid contract observes the whole evolving field,
+retains all diffusion and leaves a joint intrinsic source budget open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -9836,6 +9844,280 @@ the finite operator checks are exact. No new Lean PDE theorem, complete
 independent-family or arbitrary-history payment, singularity, moving-scale
 or whole-space transfer is claimed.
 
+\subsection{Original parent strain in the stochastic thermal value}
+\label{sec:current-drift-budget-reserve}
+
+The pure-heat observer of
+Section~\ref{sec:current-remainder-heat-reserve} retains a material
+recharge. Charging its raw state derivative would introduce an unpriced
+remainder gradient. Instead include passive parent transport in the
+Bellman comparison, with an explicit remaining strain budget. Every
+component follows the same drift, retaining the whole pressure and phases.
+These are auxiliary comparison histories; their complete defect, rather
+than an identification with arbitrary fluid controls, reconstructs NS.
+
+\paragraph{A complete pressure commutator has a strain price.}
+Let $L_K=-K\cdot\nabla$, with $\operatorname{div}K=0$. The tensor
+pressure symbol is $m(k)=-k\otimes k/|k|^2$, $m(0)=0$. A mode $q$ of
+$K$ transports $k$ to $k+q$ through the exact commutator coefficient
+\[
+ -i(K_q\cdot k)[m(k+q)-m(k)].
+\]
+For nonzero input and output, the squared Frobenius difference is
+$2|k\times q|^2/(|k|^2|k+q|^2)$. Incompressibility bounds both
+$|K_q\cdot k|$ and $|k\times q|$ using
+$\min(|k|,|k+q|)$. The zero-input and zero-output coefficients vanish.
+Triangle and Parseval therefore give the all-mode bound
+\begin{equation}\label{eq:current-drift-pressure-commutator}
+ \|[\mathcal T,L_K]M\|_2
+       \le2\mathcal W_1(K)\|M\|_2,\qquad
+ |DJ_w[L_Kw]|\le6\sqrt3\mathcal W_1(K)F(w).
+\end{equation}
+Indeed $DF[L_Kw]=0$ and
+$Db[L_Kw]=L_Kb+[\mathcal T,L_K](w\otimes w)$. Thus
+$DJ[L_Kw]=6\langle b,[\mathcal T,L_K](w\otimes w)\rangle$;
+the complete trace-free cap gives the displayed constant. No derivative
+of $w$ is charged by this price.
+
+\paragraph{The observer carries its remaining drift budget.}
+Use unit cooling time $s$. For a smooth piecewise-in-time divergence-free
+drift $B_s$, let
+\[
+ \partial_sw_s=\Delta w_s-B_s\cdot\nabla w_s,\qquad w_0=r.
+\]
+Its componentwise backward Brownian representation has drift $-B$ and
+diffusion $\sqrt2$. This is a linear passive evolution with conserved
+mean and $F(w_s)\le F(r)$. It need not preserve divergence of the vector
+observer; the ambient tensor extension is used throughout. The actual
+physical equation below retains the terms restoring incompressibility.
+
+Put $c_0=6\sqrt3$ and keep $h=\mathcal H/\nu$,
+$R=5F/2-J\ge0$. The complete thermal identity and the transport
+commutator give
+\[
+ R'+h\le-DJ[L_Bw]-(9/4)D_s
+       \le c_0\mathcal W_1(B)F(r),
+\]
+The complete $J$ balance gives the matching lower signed allowance.
+For any available budget $\xi\ge0$, define
+\begin{equation}\label{eq:current-drift-budget-value}
+ \begin{split}
+ G_{a,B}(r)&=\int_0^a h(w_s)\,ds,\qquad
+    \int_0^a\mathcal W_1(B_s)\,ds\le\xi,\quad a\ge0,\\
+ V_\xi(r)&=\sup_{a,B}G_{a,B}(r),\qquad S_\xi=J_r+V_\xi(r),\\
+ Q_\xi&=5/2+c_0\xi,\qquad L_\xi=(128/3)Q_\xi.
+ \end{split}
+\end{equation}
+The zero horizon is included. All signed histories satisfy
+\[
+ -J_r-c_0\xi F\le G_{a,B}\le5F/2-J_r+c_0\xi F,
+ \qquad |G_{a,B}|\le Q_\xi F.
+\]
+Each fixed drift propagator is linear in the datum, so its full cost is
+a real quartic form. The same polarization argument now gives
+\begin{equation}\label{eq:current-drift-budget-cap}
+ \begin{split}
+ 0&\le V_\xi\le Q_\xi F-J_r,\qquad F/4\le S_\xi\le Q_\xi F,\\
+ |DG_{a,B}(r)[z]|&\le L_\xi\|r\|_4^3\|z\|_4,\\
+ V_\xi(r)&\ge\int_0^a h(w_s)\,ds
+                   +V_{\xi-\mathrm{spent}}(w_a).
+ \end{split}
+\end{equation}
+The variation price is uniform over all horizons and admissible drifts.
+Concatenation spends the same budget. A spatially constant drift has zero
+strain cost and only translates the whole heat history; it creates no
+unpaid deformation.
+
+\paragraph{Identification uses the actual parent segment.}
+The original estimate supplies $\int_0^T\mathcal W_1(K)\le\Xi_H$ for
+every same-datum smooth prefix. Set
+$\xi(t)=\Xi_H-\int_0^t\mathcal W_1(K)\ge0$. With cooling time
+$s=\nu t$, the actual drift $B_s=K(t)/\nu$ spends exactly this budget.
+The complete actual remainder equation is
+\begin{equation}\label{eq:current-drift-actual-defect}
+ \begin{split}
+ r_t&=\nu\Delta r-K\cdot\nabla r+z,\\
+ z&=N(r)+h_D+h_P+h_B-\Pi[N(u)-N(U)],\\
+ h_D&=-(r\cdot\nabla)K,\qquad h_B=N(K)-N(U).
+ \end{split}
+\end{equation}
+The channel term is the entire joint nonlinear source; its diffusion is
+already in the separate channel equation.
+
+Let $\mathfrak D_H(r;z)$ be the uniform ambient $\mathcal A^1$ upper
+variation of $V_\eta$, over all $0\le\eta\le\Xi_H$, with conserved mean
+fixed. Explicitly it is the limsup of
+$[V_\eta(y+\varepsilon z)-V_\eta(y)]/\varepsilon$ as
+$y\to r$ and $\varepsilon\downarrow0$, allowing every such budget.
+It is sublinear in $z$, with absolute value at most
+$L_H\|r\|_4^3\|z\|_4$, where $L_H=L_{\Xi_H}$.
+This conservative variation may overprice inactive budgets; it is not
+asserted to equal the derivative of the active current-budget observer.
+Uniform state comparison and Bellman concatenation yield
+\[
+ d^+V_{\xi(t)}(r(t))\le-\mathcal H_r+\mathfrak D_H(r;z).
+\]
+No budget derivative is assumed. Monotonicity in $\xi$ and uniform local
+state Lipschitz continuity make this value locally BV along a smooth
+prefix, with any singular or jump contribution nonpositive. The inequality
+therefore integrates as an upper measure inequality.
+
+\paragraph{The new direct parent directions have original prices.}
+The complete gradient bound gives
+$\|h_D\|_4\le\mathcal W_1(K)\|r\|_4$; the already proved pressure
+identity gives $\|h_P\|_4\le2C_\nabla\mathcal W_1(K)\|r\|_4$.
+For born motion reuse the original channel cap
+\[
+ L_{6,H}=\sum_j\|A_j(u_0-U_0)\|_6
+                  +108Q\nu^{-11/12}H^{1/12},\qquad
+ V_{6,H}=L_{6,H}+\overline U,
+\]
+so $\|K\|_6\le V_{6,H}$. On normalized volume,
+$\|\nabla K\|_{12}\le\mathcal W_1(K)$. The full Leray multiplier
+$C_L=1+C_\nabla$ and original reference bound give
+\[
+ \|h_B\|_4\le b_H(t)
+   :=C_L[V_{6,H}\mathcal W_1(K)+\overline U\,U_{1,H}].
+\]
+This avoids assuming that separate integrals of $a^4$ and
+$\mathcal W_1(K)$ control their product. For $M>0$,
+$F^{3/4}\le4(S_\xi+\kappa)/M$, with the same $\kappa=M^4/4$.
+Thus all three direct directions have the finite original growth price
+\begin{equation}\label{eq:current-drift-direct-growth}
+ \begin{split}
+ \gamma&=(4+8C_\nabla)L_H\mathcal W_1(K)+(4L_H/M)b_H(t),\\
+ \int_0^T\gamma&\le\Gamma_{\mathrm{new},H}
+ =(4+8C_\nabla)L_H\Xi_H\\
+ &\quad +(4L_HC_L/M)
+          [V_{6,H}\Xi_H+H\overline U\,U_{1,H}].
+ \end{split}
+\end{equation}
+No additional diffusion or additive bank is spent. The zero-$M$ case
+is the zero fluid by energy. The projected channel response of these
+parents remains in the complete unpaid source.
+
+\begin{proposition}[Original drift-budget comparison; analytic]
+\label{prop:current-drift-budget-reserve}
+Keep the original $k_C,\Lambda_J,\Lambda_B,\ell_J,\ell_B,D_{\rm rem}$.
+Set $\beta=e^{-\int_0^t(k_C+\gamma)}$ and
+$R_{\rm spent}=\Lambda_J+\Lambda_B-\int_0^t\beta(\ell_J+\ell_B)\ge0$.
+Every same-original smooth prefix has the upper measure inequality
+\begin{equation}\label{eq:current-drift-budget-balance}
+ [\beta(S_{\xi(t)}+\kappa)+R_{\rm spent}]'
+       +\beta D_{\rm rem}
+ \le\beta\{\mathcal I_r+
+             \mathfrak D_H(r;N(r)-\Pi[N(u)-N(U)])\}.
+\end{equation}
+The discount has the original positive lower cap
+$\exp[-\mathfrak B_{B,H}-12\sqrt3C_\nabla\Xi_H-
+\Gamma_{\mathrm{new},H}]$.
+\end{proposition}
+\begin{proof}
+Add the actual $J_r$ balance to the budgeted Bellman comparison.
+The whole thermal source cancels, and passive transport spends the carried
+strain budget. Sublinearity isolates only the three newly priced direct
+directions. Keep the intrinsic and entire joint channel source together.
+Their shared phases and generated parent history are not averaged or reset.
+The nonpositive $-k_CV_\xi$ term may be dropped. Original growth and additive
+banks give the displayed discount and spent reserve.
+\end{proof}
+
+One finite original allowance and a subunit retained-diffusion fraction
+must still pay the entire right-hand history on \emph{all} same-datum
+prefixes. That contract is \emph{open}. Its payment would bound
+$S_\xi\ge F/4$ and supply the existing periodic continuation premise.
+All independent finite amplitudes are allowed in these prices; zero
+reference gives the same partial comparison for general mean-zero periodic
+data. Complete family, moving-scale and whole-space closure are not inferred.
+Every compatible seam carries $r,K,\xi,\beta$ and the spent bank.
+An applied force changes the energy-derived strain budget and adds its
+entire observer defect; unforced prices cannot be assigned to forced flows.
+
+\paragraph{A companion full-fluid observer carries its generated channels.}
+The preceding remainder-observer channel payment is not declared solved.
+Instead observe the actual full $u$ from the start, with the same
+$K=U+\Pi(u-U)$, $r=u-K$ and original $\Xi_H,V_{6,H}$. Its exact equation is
+\[
+ u_t=\nu\Delta u-K\cdot\nabla u+N(r)+h_D+h_P+h_K,
+ \qquad h_K=-\nabla p(K)=(I-P)[(K\cdot\nabla)K].
+\]
+The full parent motion $-(K\cdot\nabla)K$ is already inside
+$-(K\cdot\nabla)u$; its canonical pressure $h_K$ is retained.
+Generated channels and their feedback remain in the observed field and
+actual drift. This does not replace $K$ by an independent NS solution
+or delete a term from the preceding remainder equation.
+
+Put $F_u=\|u\|_4^4$, $J_u=F_u/4+3\|b(u)\|_2^2$,
+$S=J_u+V_{\xi(t)}(u)$ and
+$\kappa_H=(M^4+V_{6,H}^4)/4$. The full quartic stock has variation
+price $L_J=320/3$, so write $L_*=L_J+L_H$.
+Since $\|r\|_4\le\|u\|_4+V_{6,H}$, the exact parent bounds give
+\[
+ \|h_D\|_4\le\mathcal W_1(K)(\|u\|_4+V_{6,H}),\quad
+ \|h_P\|_4\le2C_\nabla\mathcal W_1(K)(\|u\|_4+V_{6,H}),\quad
+ \|h_K\|_4\le C_\nabla V_{6,H}\mathcal W_1(K).
+\]
+The elementary inequalities
+$F_u+V_{6,H}F_u^{3/4}\le2F_u+V_{6,H}^4\le8(S+\kappa_H)$ and
+$V_{6,H}F_u^{3/4}\le F_u+V_{6,H}^4\le4(S+\kappa_H)$ price all direct
+parent variations of \emph{both} observers. The $J_u$ transport
+commutator costs at most $4c_0\mathcal W_1(K)S$.
+Define
+\begin{equation}\label{eq:current-drift-whole-fluid-reserve}
+ \begin{split}
+ k_*&=[4c_0+(8+20C_\nabla)L_*]\mathcal W_1(K),\qquad
+ \beta_*=e^{-\int_0^t k_*},\\
+ \Sigma&=\beta_*[S+\kappa_H],\qquad
+ \Sigma(0)\le Q_{\Xi_H}\|u_0\|_4^4+\kappa_H,\\
+ \beta_*&\ge\exp\{-\,[4c_0+(8+20C_\nabla)L_*]\Xi_H\}>0.
+ \end{split}
+\end{equation}
+The same actual Bellman inclusion and complete stock balance give
+\begin{equation}\label{eq:current-drift-whole-fluid-balance}
+ \Sigma'+\beta_*D_{\rm full}(u)
+ \le\beta_*\mathcal P_{\rm joint},\qquad
+ \mathcal P_{\rm joint}
+       =DJ_u[N(r)]+\mathfrak D_H(u;N(r)).
+\end{equation}
+Each explicit parent-source term is paid from the original accumulated strain;
+no diffusion or additive bank is spent in this full-field version.
+The joint intrinsic source is observed against the \emph{whole} fluid,
+including its parent pressure and phases. It is not the older
+remainder-only $\mathcal I_r$, and neither its sign nor complete payment
+is inferred from that quantity.
+An exact positive-viscosity fixture has
+$DJ_u[N(r)]=17403266349021379961/940848982677103500>0$ while
+$DJ_r[N(r)]=0$. Smooth local NS evolution retains their strict difference
+on a nonempty interval. This is different admissible initial data, not a
+later reset of the independent family, and refutes identifying the two
+observer works. It does not refute an original finite history allowance.
+
+One finite original $R_H$ and $0\le\theta<1$ satisfying
+\[
+ \int_0^T\beta_*\mathcal P_{\rm joint}
+       \le R_H+\theta\int_0^T\beta_*D_{\rm full}(u)
+ \quad\hbox{before every same-original smooth prefix }T\le H
+\]
+would bound the actual full-fluid $L^4$ norm, since
+$\Sigma\ge\beta_*F_u/4$, and yield the existing periodic continuation
+criterion. This \emph{whole-history payment remains open}. The initial
+stock and discount cap are finite from the full original data, viscosity
+and horizon. The earlier remainder contracts remain valid alternatives;
+no dominance between their unpaid histories is asserted. Whole-space
+transfer still needs a separate physical parent budget.
+
+The actual positive intrinsic degree-thirteen law remains unchanged.
+The larger drift-controlled value is not asserted to inherit the preceding
+pure-heat value's zero neighborhood. DBR1--DBR7 in
+\path{drift_budget_reserve.py} pin the accepted inputs, independently check
+all signed tensor-kernel coefficients, complete thermal and cooling
+commutators, actual positive-viscosity source reconstruction, the full-fluid
+parent pressure and independent joint quartic variations, both phases,
+matched scales and original NS births. A nonzero primitive variation is
+not a claim about an active optimum. The stochastic/Bellman, uniform
+polarization, BV comparison and physical continuation arguments are
+analytic; finite operator checks are exact, not new Lean PDE certificates.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -10149,6 +10431,11 @@ Selective remainder heat and actual recharge
    the original mixed-pressure bank; exact conformal NS transport and birth
  & Material, born-parent and channel observer recharge stays unpaid;
    the rotated cellular all-time payment does not close the coupled family \\
+Original parent budget in the thermal value
+ & Analytic stochastic/Bellman comparison spends actual parent strain;
+   full commutator and original channel bounds price direct parent variations
+ & Whole-fluid joint intrinsic budget remains open; the remainder
+   alternative still retains channel recharge. No full-family closure \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -10415,6 +10702,13 @@ The current source entry points are:
        onset. Uniform heat variation and all-time rotated cellular
        payment are analytic; the full observer recharge and independent
        coupled-family continuation remain open.
+ \item \path{drift_budget_reserve.py}, with its result archive:
+       DBR1--DBR7 retain the original parent-strain budget, complete signed
+       pressure and thermal/cooling commutators, actual nonlinear defect,
+       both phases and independent original birth. Full-fluid parent
+       pressure and joint quartic variations retain channel motion in
+       the state. The stochastic Bellman comparison and parent prices
+       are analytic; the joint intrinsic history remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

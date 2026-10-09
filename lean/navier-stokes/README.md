@@ -122,6 +122,25 @@ close the independent three-parent family. These heat, stochastic and
 physical payments are analytic, supported by exact full operators and
 independent NS birth recurrences; no new Lean PDE theorem is claimed.
 
+The [parent-budget thermal value](labs/README.md#original-parent-strain-in-the-thermal-bellman-value)
+includes actual parent transport in the stochastic comparison, spending
+the same original accumulated-strain budget. A full pressure commutator
+gives its finite signed thermal allowance without a remainder-gradient
+charge. The existing original channel bound also prices the new direct
+deformation, mixed-pressure and born-parent variations. The actual
+intrinsic source and complete joint channel reaction remain together
+in the explicit unpaid observer history. All finite independent amplitudes
+are permitted in these partial prices; no new observer payment closes the
+family. A companion whole-fluid observer retains generated channels in
+its state and pays the explicit parent sources from the same original
+strain budget, retaining all diffusion and one finite original stock.
+Its joint intrinsic source history remains open and is not identified
+with remainder-only intrinsic work. Auxiliary passive controls are not
+identified with fluid forces.
+The Bellman, stochastic and continuation comparisons are analytic,
+supported by exact full operators and original births; no new Lean PDE
+certificate, moving-scale or whole-space result is claimed.
+
 Original kinetic dissipation pays the complete moving-parent source,
 its derivative and its stochastic impulse at every finite amplitude.
 A physically identified logarithmic/HJB potential has a nonnegative
