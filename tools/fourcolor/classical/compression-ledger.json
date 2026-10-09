@@ -7899,5 +7899,18 @@
       "Meaningful internal variation and independently derived geometric supply.",
       "Integrated strict descent and a native base on the resulting geometric branch."
     ]
+  },
+  "branched_corner_diamond": {
+    "receipt": "branched-corner-diamond-measurements.json",
+    "status": "KERNEL_CHECKED_EXACT_D0001_DUAL_AND_JOINT_TERMINAL_WITNESS_TRANSPORT; PHYSICAL_REPAIR_AND_COVERAGE_OPEN",
+    "exact_source": "D0001, identity labels and ordered seven-port ring",
+    "joint_witness_transport": true,
+    "actual_exterior_closure_proved": false,
+    "terminating_physical_history_proved": false,
+    "independent_geometric_supply_proved": false,
+    "new_colour_table_bytes": 0,
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0
   }
 }

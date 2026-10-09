@@ -1,0 +1,118 @@
+{
+  "classification": "KERNEL_CHECKED_EXACT_D0001_DUAL_AND_JOINT_TERMINAL_WITNESS_TRANSPORT; PHYSICAL_REPAIR_AND_COVERAGE_OPEN",
+  "construction": "Literal B00 rim and two chords, with its shared exterior corner absorbed.",
+  "patch": {
+    "vertices": 13,
+    "internal_edges": 16,
+    "ordered_ports": 7,
+    "retained_original_vertices": 12,
+    "retained_chords": 2
+  },
+  "source": {
+    "entry": "D0001",
+    "catalogue_revision": "c2ce7a96e35256201526e2abb51a39d04a588b53",
+    "graph_labels": "Identity on all eleven dual vertices.",
+    "core_degrees": [
+      5,
+      6,
+      5,
+      5
+    ],
+    "ordered_ring_rotation": 0,
+    "cyclic_triangle_stars": 13
+  },
+  "proved": [
+    "Complete literal cubic incidence and all dual adjacency.",
+    "Every source colouring produces one proper complete patch colouring.",
+    "Restriction retains the original eight-port word, including the two absorbed internal-edge colours.",
+    "The ordered seven-port word is the exact source trace.",
+    "Against every supplied Kempe-closed exterior relation, the existing repair yields that patch witness and its compatible insertion history."
+  ],
+  "retained_certificate": "Existing DiamondProfileCertificate; no new colouring or strategy table.",
+  "audit": {
+    "native_roots": 11,
+    "native_dependency_declarations": 5650,
+    "classical_roots": 7,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_rank_and_complete_theorem_excluded": true,
+    "classical_dependency_declarations": 9467
+  },
+  "source_files": [
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedCornerDual.lean",
+      "source_bytes": 7211,
+      "source_sha256": "f9ac92072d64e32160dd914dab2b9655e75470031e84fa45138e973124c1662b"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedCornerDualAudit.lean",
+      "source_bytes": 1945,
+      "source_sha256": "b1fa53e57272bdc6f2876424e01aaaed6aa874444df6e9d547d8d6e5de96569f"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerDiamond.lean",
+      "source_bytes": 4641,
+      "source_sha256": "6eed05ad44628f24f74f30546ed3e6de06e574e41ccc5b316787e17db32acc58"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/BranchedCornerDiamondAudit.lean",
+      "source_bytes": 2709,
+      "source_sha256": "31f07da66e6ca1b39f73657e48064cf20235cfd8360aa1a74f4e7ff07c9324f3"
+    }
+  ],
+  "native_frontend_seconds": {
+    "BranchedCornerDual": 2.4,
+    "BranchedCornerDualAudit": 2.4
+  },
+  "classical_replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.BranchedCornerDiamond",
+        "source_sha256": "6eed05ad44628f24f74f30546ed3e6de06e574e41ccc5b316787e17db32acc58",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.095,
+        "olean_bytes": 177008,
+        "olean_sha256": "c53f58be3a879e2f24af88de4dabc0c13c0f02b8af6ba86adcd7f3c3033cc2f8"
+      },
+      {
+        "module": "MettapediaFourColor.BranchedCornerDiamondAudit",
+        "source_sha256": "31f07da66e6ca1b39f73657e48064cf20235cfd8360aa1a74f4e7ff07c9324f3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 4.459,
+        "olean_bytes": 3264,
+        "olean_sha256": "2814d1b6664498e2afeb2816e4297ef6b0d0f3c6a1df2cf87509f5ef45c8477b"
+      }
+    ]
+  },
+  "timing_scope": "Fresh module frontends with dependencies available; no algorithmic runtime or proof-saving claim.",
+  "new_bulk_colour_table_bytes": 0,
+  "new_stored_exterior_histories": 0,
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "counts": {
+    "coverage_configurations": 633,
+    "original_certificate_dependencies": 629,
+    "shared_discharging_replacements": 336,
+    "rules": 32
+  },
+  "remaining": [
+    "Prove the actual seven-port exterior relation is Kempe-closed, with finite histories from the given induction input.",
+    "Derive the enlarged patch and all boundary guards from ambient geometry.",
+    "Prove a strictly smaller class-preserving replacement, unbounded internal variation, successive reconstruction and continuing descent or a native base.",
+    "Integrate independent geometric supply in a named coverage branch."
+  ]
+}

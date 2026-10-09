@@ -3771,3 +3771,30 @@ configuration certificates. No colour table or stored repair history is added.
 Universal contextual repair, independent occurrence supply and an integrated
 varying-family reduction remain open. No catalogue or certificate dependency
 is removed by this guard theorem.
+
+## Branched patch and seven-port diamond
+
+`BranchedCornerDual` retains the twelve-vertex B₀,₀ rim, both chords and its
+cyclic stars, then absorbs the shared exterior corner. The resulting patch
+has thirteen vertices, sixteen internal edges and seven ordered ports.
+Its complete dual graph is the pinned D0001 presentation. The source bridge
+checks every adjacency, all thirteen cyclic triangle turns, the four core
+degrees (5, 6, 5, 5), and the ordered boundary without a rotation.
+
+`BranchedCornerDiamond.compatible_repair` reuses the existing shared diamond
+repair against any supplied Kempe-closed exterior relation. The same dual
+colouring supplies the proper cubic patch, the original eight-port
+restriction, and the compatible insertion witness. This is terminal witness
+transport; it does not provide a physical exterior-switch history.
+
+Replay `BranchedCornerDualAudit` through the main lane. The pinned family
+replayer accepts `--modules BranchedCornerDiamond BranchedCornerDiamondAudit`
+for the classical source bridge. The shared profile certificate remains;
+no original configuration rank certificate or complete Four Colour endpoint
+is used. No new colouring table is introduced.
+
+Deriving seven-port exterior closure from actual geometry, obtaining a
+terminating repair from each induction input, independently supplying
+occurrences, and integrating a varying-family reduction remain open. This
+identification is reuse of an already-covered diamond, with no additional
+catalogue or certificate dependency removed.
