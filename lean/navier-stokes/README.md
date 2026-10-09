@@ -134,6 +134,18 @@ complete local history bill improves with heat, diffusion and the
 changing stock all retained. Exact full recurrences support the analytic
 local result; later renewal and an arbitrary-horizon reserve remain open.
 
+The [evolving-head test](labs/README.md#evolving-original-head-geometry-renews-the-pressure-bill)
+shows why that initial improvement cannot be imposed at later seams.
+On the same actual original `3:1:1` unforced history at viscosity `1/5000`,
+the complete clipping correction to the intrinsic pressure-and-heat bill
+later has a strictly positive integral. The sign survives the moving
+clipping boundary, complete observation tails, time variation and original
+NS comparison errors. Both evolving pressure parents remain in the balance;
+the result does not assert a positive total stock rate or a failure of
+finite payment. This is an enclosed calculation with analytic physical
+transfer, not a new Lean PDE theorem. A finite original reserve must pay
+the change of geometry as well as benefit from its initial depletion.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

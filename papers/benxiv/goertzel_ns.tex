@@ -145,6 +145,12 @@ one original constant. Section~\ref{sec:current-cumulative-joint-payment}
 states that conditional reserve and its physically identified stochastic
 bill. The initial family depletion there is a proved local mechanism;
 its repetition throughout the original transient is not yet controlled.
+The positive-head observer has a favorable joint birth at every independent
+amplitude ratio, but an enclosed later visit of the same original coupled
+flow reverses that improvement. Sections~\ref{sec:current-original-head-birth}
+and~\ref{sec:current-evolved-head-reversal} separate the local mechanism
+from its evolving renewal bill. The open task is a finite original payment
+of that history, allowing these positive bursts.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -7413,6 +7419,158 @@ They pin the accepted head source and its mathematical inputs.
 The actual PDE transfer, positive-part asymptotics and integrated sign
 proof are analytic, not new Lean PDE theorems.
 
+\subsection{Evolving original head geometry renews the pressure bill}
+\label{sec:current-evolved-head-reversal}
+
+The favorable birth does not transport as a permanent sign. A later visit
+of the same actual original unforced flow already has a more expensive
+intrinsic sufficient bill after clipping. This identifies a renewal cost;
+it does not rule out payment from a finite original resource.
+
+Write $b_-=(-b)_+$, $G_-=\|\nabla b_-\|_2^2$ and
+$K_-=3\|b_-\|_2^2$. With the complete pressure source $q$ and gradient
+source $d$ from Section~\ref{sec:current-positive-head}, the exact difference is
+\begin{equation}\label{eq:current-evolved-head-bill}
+\begin{split}
+ \Delta_\theta
+ &:=(\mathcal I_++\mathcal H_+-\theta\mathcal D_+)
+                   -(\mathcal I_J+\mathcal H_J-\theta\mathcal D_J)\\
+ &=6\langle b_-,q-\nu d\rangle+6\theta\nu G_-\\
+ &=-K_-'+DK_-[L_Uw]-6\nu(1-\theta)G_-.
+\end{split}
+\end{equation}
+Both pressure-projected parent legs remain in $L_Uw$. Thus a positive
+intrinsic correction is not, by itself, a positive total stock rate.
+
+\begin{proposition}[Later original clipping-bill reversal; enclosed analytic transfer]
+\label{prop:current-evolved-head-reversal}
+For the actual periodic unforced flow from
+$u_0=(3\cos y+\cos z,0,\cos x)$ at $\nu=1/5000$, keep the full reference
+from $(3\cos y,0,\cos x)$ and $w=u-U$. On the original interval
+\begin{equation}\label{eq:current-evolved-head-window}
+ W=\left[\frac{258047}{524288},\frac{258049}{524288}\right],
+       \qquad |W|=\frac1{262144},\qquad t_*:=\frac{63}{128},
+\end{equation}
+the complete correction satisfies
+\[
+ \int_W 6\langle b_-,q-\nu d\rangle\,dt>10^{-12},\qquad
+ \frac1{|W|}\int_W6\langle b_-,q-\nu d\rangle\,dt>2.6\cdot10^{-7}.
+\]
+Consequently $\int_W\Delta_\theta>0$ for every $0\le\theta\le1$.
+The initial strict improvement in
+\eqref{eq:current-original-head-bill-gain} therefore fails to persist
+on this same history. The conclusion also holds under the fixed-ratio
+scaling $(A,B,C,\nu)=(3\lambda,\lambda,\lambda,\lambda/5000)$,
+with time divided by $\lambda$ and the integral price multiplied by
+$\lambda^4$, for every $\lambda>0$.
+\end{proposition}
+
+\begin{proof}
+The accepted original velocity comparison and its continuous-time relative
+field retain all original incoming errors through $45/64$. The literal
+slab containing $t_*$ has velocity support $21$; the full head and
+gradient-pressure source have support $42$, and $q$ has support $63$.
+All these fields are formed before compressing the completed scalar
+observations to support $16$ with explicit full-tail prices. No nonlinear
+fluid evolution is compressed or restarted.
+
+For smooth periodic scalar fields $b,r$, the weak second derivative of
+$b_-r$ along coordinate $j$ has normalized variation bounded by
+\[
+ M_j=\|b_-\|_\infty\|r_{jj}\|_\infty
+   +2\|b_j\|_\infty\|r_j\|_\infty
+   +2\|r\|_\infty\|b_{jj}\|_\infty.
+\]
+Indeed, the nonnegative singular curvature mass of $b_-$ is
+$\int_{b<0}b_{jj}$ along the periodic line and is at most
+$2\pi\|b_{jj}\|_\infty$. This pays the moving zero set. The periodic
+trapezoid error is at most $\pi^2 M_j/(2n_j^2)$; it follows from the
+piecewise linear interpolation error with derivative of bounded variation.
+
+The complete calculation uses $r=q-\nu d$ on a
+$512\times512\times8192$ grid. Certified transverse minima exclude
+all but $730$ last-coordinate planes. Applying that coordinate's
+quadrature first charges both transverse errors only on the retained
+fraction. Explicit butterflies, certified unit-root recurrences, signed
+reductions and all observation tails give total bill error below
+$2.66\cdot10^{-7}$. The squared-negative-head quadrature is also paid.
+The exact completed-reference midpoint bill satisfies
+\[
+ 4.53\cdot10^{-7}<6\langle b_-,r\rangle(t_*)<9.85\cdot10^{-7},
+                   \qquad \|b_-(t_*)\|_2<3.92\cdot10^{-4}.
+\]
+
+The full reference time coefficients bound the change of that bill by
+$1.90\cdot10^{-7}$ on $W$. For completeness, let $e$ denote the
+difference between the actual relative field and its complete reference,
+and let
+$X=\|e\|_2$, $Y=\|\nabla e\|_2$, $z=\|e\|_\infty$,
+$Z=\|\Delta e\|_2$. For reference caps
+$U=\|v\|_\infty$, $G=\|\nabla v\|_\infty$ and
+$N_\infty=\|N(v)\|_\infty$, full multiplier contraction gives
+\[
+ \delta b\le3UX+\tfrac32zX,\qquad
+ \delta q\le2\{N_\infty X+(U+z)[GX+(U+z)Y]\},\qquad
+ \delta d\le6GY+12zZ.
+\]
+Here each difference is measured in $L^2$. The last estimate uses
+integration by parts to obtain
+$\|\nabla e\|_4^2\le4zZ$, with
+$\|D^2e\|_2=\|\Delta e\|_2$. Since clipping is $1$-Lipschitz,
+the signed product difference is at most
+\[
+ 6\{\delta b\|q(v)-\nu d(v)\|_2
+           +(\|b_-(v)\|_2+\delta b)(\delta q+\nu\delta d)\}.
+\]
+
+The original incoming NS errors and full triangular-reference comparison
+give $X<2.13\cdot10^{-9}$, $Y<5.61\cdot10^{-8}$ and the cumulative
+bound $\int_W Z^2<3.27\cdot10^{-13}$. No future pointwise $H^2$ cap
+is used. The established periodic Agmon constant
+$C_A=26(22/7)$ gives $z^2\le C_AYZ$. H\"older therefore prices all
+$z,z^2,z^3,zZ,z^2Z$ terms. For example, if
+$\mathcal A=\int_WZ^2$ and $L=|W|$,
+\[
+ \int_W zZ\le\sqrt{C_AY}L^{1/4}\mathcal A^{3/4},\qquad
+ \int_W z^2Z\le C_AY\mathcal A.
+\]
+The complete original comparison contributes integral error below
+$3.21\cdot10^{-15}$. Exact rational replay yields
+\[
+ \int_W6\langle b_-,r\rangle>1.0052\cdot10^{-12}.
+\]
+This proves the claimed rounded bounds. Finally $G_-\ge0$ in
+\eqref{eq:current-evolved-head-bill}, so every stated $\theta$ retains
+the strict integral sign. The scaling follows directly from the actual
+NS equation.
+\end{proof}
+
+\paragraph{The remaining payment is a complete history.}
+This result refutes permanent improvement of the intrinsic sufficient bill;
+it does not refute \eqref{eq:current-positive-head-open-payment}. The full
+parent price is retained, rather than inferred from the visible head label.
+For any compatible original prefix and fixed $\theta$,
+\[
+ \int_0^T\Delta_\theta+K_-(T)
+        +6\nu(1-\theta)\int_0^T G_-
+                         =\int_0^T DK_-[L_Uw],
+                       \qquad K_-(0)=0.
+\]
+The identity carries the spent physical stock through seams. It grants
+no new reserve when geometry changes. One original nonnegative reserve
+must still pay the complete intrinsic history, including this later
+renewal, before every same-datum prefix at every independent finite
+amplitude. The entire original transient, general geometry, changing
+scales and whole-space transfer remain open.
+
+EHR1--EHR5 in \path{evolved_head_reversal.py} and its result archive
+pin and replay the original comparison, complete weak boundary prices
+and actual transfer. Independent rational Fourier fields check all
+three completed observers and both nonzero pressure parents; closed-form
+clipped cosine integrals test the nonsmooth quadrature. The physical
+transfer, weak calculus and conclusion are analytic with enclosed
+arithmetic, not newly Lean-certified. No Lean declaration or axiom changes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -7651,6 +7809,12 @@ Original coupled negative-head birth
    checks; analytic favorable intrinsic and both-parent corrections
  & Pointwise clipping may be adverse; joint local payment retains heat,
    diffusion and stock change. Later all-prefix renewal remains open \\
+Evolving original head correction
+ & Complete clipped pressure/heat quadrature with moving-boundary prices;
+   analytic actual transfer through carried original NS errors
+ & The initial intrinsic improvement reverses on the same history;
+   complete original finite payment, independent amplitudes and both-domain
+   transfer remain open \\
 Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -7866,6 +8030,13 @@ The current source entry points are:
        still permits thermal release. All-time PDE transfer and the
        conditional consumer are analytic; full 3D deformation-history
        payment remains open.
+ \item \path{original_head_birth.py} and \path{evolved_head_reversal.py},
+       with their result archives: full independent-parameter recurrences
+       and analytic favorable joint birth; a later complete pressure/heat
+       correction reverses on the same original history. Weak-boundary,
+       observation-tail, continuous-time and original NS errors are paid.
+       Complete all-prefix family payment remains open; no new Lean PDE
+       theorem is asserted.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

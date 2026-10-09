@@ -68235,3 +68235,106 @@ The accepted positive-head receipt and all mathematical input sources
 are pinned. Actual local PDE transfer, clipped asymptotics and the
 integrated sign proof are analytic, not new Lean PDE certificates.
 No Lean declaration or axiom changes.
+
+## Evolving original head geometry renews the pressure bill
+
+[`evolved_head_reversal.py`](evolved_head_reversal.py) and its
+[`result archive`](evolved_head_reversal_results.json) test the preceding
+birth law on a later visit of the **same actual original history**.
+The initial datum is `(3 cos y+cos z,0,cos x)`, viscosity is exactly
+`1/5000`, and the reference still evolves from `(3 cos y,0,cos x)`.
+Every generated parent, shared phase and original comparison error is
+carried. No late seed, new reserve or closed-mode NS evolution is used.
+
+Put `bminus=max(-b,0)`, `Gminus=||grad bminus||_2^2` and
+`Kminus=3||bminus||_2^2`. The exact difference between the sufficient
+clipped and unclipped bills is
+
+```text
+Delta_theta=(Iplus+Hplus-theta Dplus)-(I_J+H_J-theta D_J)
+           =6<bminus,q-nu d>+6 theta nu Gminus
+           =-Kminus'+DKminus[L_Uw]-6nu(1-theta)Gminus.
+```
+
+The initial joint birth makes this difference negative for all `theta`
+in `[0,1]`. Later, on the original interval
+
+```text
+[258047/524288, 258049/524288], centred at 63/128,
+integral 6<bminus,q-nu d> > 1.00e-12,
+average                    > 2.6e-7.
+```
+
+Consequently the integral of `Delta_theta` is strictly positive for
+every `theta` in `[0,1]`. This refutes permanent improvement of the
+intrinsic sufficient bill by clipping. It does not refute a finite
+original allowance, the all-prefix payment conjecture or regularity.
+The full parent term `DKminus[L_Uw]` remains; the result is not a sign
+claim about the total stock rate. Compatible seams carry the same
+`Kminus`, parent state and spent credit.
+
+### The moving clipping boundary is part of the calculation
+
+The complete reference has velocity support 21, head and gradient-pressure
+support 42, and intrinsic pressure support 63. All outputs are formed
+before any observer compression. The completed scalar observers are
+compressed to support 16 with explicit full-tail prices; the fluid
+dynamics are not compressed.
+
+For smooth periodic scalar `b,r`, the weak second derivative of
+`bminus*r` along coordinate `j` has normalized variation at most
+
+```text
+M_j=||bminus||inf ||r_jj||inf
+    +2||b_j||inf ||r_j||inf+2||r||inf ||b_jj||inf.
+```
+
+The last term pays the moving zero set: its positive curvature mass is
+`integral_{b<0} b_jj`, not an omitted derivative of a sharp selector.
+The periodic trapezoid error is at most `pi^2 M_j/(2 n_j^2)`.
+Anisotropic `512 x 512 x 8192` quadrature retains 730 transverse planes;
+certified minima exclude the others. Applying the last-coordinate
+quadrature first charges transverse errors only on that retained fraction.
+The complete quadrature error in the bill is below `2.66e-7`.
+The squared-negative-head observation is also enclosed.
+
+The midpoint reference bill lies between `4.53e-7` and `9.85e-7`.
+Full continuous-time coefficient bounds price its change by less than
+`1.90e-7` throughout the displayed interval. The original incoming NS
+errors, full triangular-reference error and cumulative diffusion-paid
+`H2` comparison bill give an integral error below `3.21e-15`.
+These yield the strict actual-flow sign above; a native sampled sign
+alone is not accepted.
+
+For example, with reference caps `U,G,Ninf` and comparison errors
+`X=||e||_2`, `Y=||grad e||_2`, `z=||e||inf`, `Z=||Delta e||_2`,
+the full operator differences obey
+
+```text
+db <= 3UX+(3/2)zX,
+dq <= 2[Ninf X+(U+z)(GX+(U+z)Y)],
+dd <= 6GY+12zZ.
+```
+
+Lipschitz clipping prices the difference of the complete signed product
+by `6[db ||q-nu d||_2+(||bminus||_2+db)(dq+nu dd)]`.
+The original Agmon and `H2` bills pay its `z`, `z^2`, `z^3`, `zZ`
+and `z^2 Z` terms. No future pointwise `H2` cap is inserted.
+
+The scaled actual flows with amplitudes `(3lambda,lambda,lambda)`,
+viscosity `lambda/5000`, and time divided by `lambda` inherit the result;
+its integral price scales as `lambda^4`. This is a fixed-ratio family,
+not the full independent-amplitude goal.
+
+```bash
+python3 lean/navier-stokes/labs/evolved_head_reversal.py
+```
+
+EHR1--EHR5 pin and replay the original comparison, complete weak boundary
+prices and actual transfer. Independent rational Fourier fields check
+all three observers; closed-form clipped cosine integrals check the
+nonsmooth quadrature. Supplying `--archive` and `--work` reconstructs the
+observers from the retained literal velocity slab. The physical PDE
+transfer and weak calculus remain analytic, not newly Lean-certified.
+No Lean declaration or axiom changes. The original transient and one
+all-prefix reserve for every independent finite `A,B,C` and `nu>0` remain open.
