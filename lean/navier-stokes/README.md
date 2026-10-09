@@ -182,6 +182,23 @@ exact complete operator checks, not new Lean PDE certificates. The evolving
 corrected pressure history, mixed three-dimensional modes and whole-space
 transfer remain open; the channel cap does not bound the full fluid.
 
+The [complete original pressure-memory payment](labs/README.md#one-original-allowance-pays-the-complete-pressure-memory)
+now controls the entire signed history of that linear correction at every
+finite periodic coupled-family amplitude. One-dimensional stochastic
+smoothing bounds the retained channels in L6; the full L3 pressure receiver
+then pairs with the original kinetic bound on the generated remainder.
+The resulting allowance is fixed before every same-datum prefix and is
+carried through compatible seams. An enclosed later endpoint of the actual
+original `3:1:1` history has negative memory: the correction adds to its
+bill, and the finite original allowance pays that change. This refutes a
+permanent discount, not finite payment. These are analytic physical results
+with exact operator checks and an enclosed observer, not new Lean PDE
+theorems. The remaining near-scale intrinsic pressure and heat-value
+recharge, complete mixed 3D renewal and arbitrary-data continuation remain
+open. Summing the memory reserve with the corrected stock recovers the
+uncorrected stock plus a fixed constant; this payment alone does not bound
+the entire fluid.
+
 The [complete component reserve and 3D renewal](labs/README.md#an-evolving-component-family-has-a-complete-reserve-3d-feedback-renews-it)
 connects actual passive-scalar stochastic viscosity, one original reserve,
 compatible history composition and the periodic continuation consumer.

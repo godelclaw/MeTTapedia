@@ -68724,3 +68724,131 @@ the original onset. The channel cap, weak positive-part calculus and actual
 local-history transfer are analytic, not new Lean PDE certificates.
 No Lean declaration or axiom changes. Complete family payment, general
 geometry, changing scales and both-domain continuation remain open.
+
+## One original allowance pays the complete pressure memory
+
+`coherent_memory_payment.py` gives an analytic all-prefix payment for the
+entire linear pressure correction introduced above. It retains actual
+evolving geometry, pressure, scalar clipping, generated modes and both
+parents. An enclosed later endpoint of the same original unforced flow
+tests why a finite allowance is needed. The full mixed renewal estimate
+remains open; this is not a new Lean PDE theorem.
+
+### The actual channel estimate extends to L6
+
+On the normalized period-2pi torus, take actual smooth unforced `u,U` with
+the same positive viscosity, mean-zero `w=u-U`, fixed `v=Pi_axis w`, and
+`r=w-v`. The complete averaged stress equation above is unchanged. Its
+source has the original L1 cap `Q=||u0||2^2+||U0||2^2`. Interpolation gives
+
+```text
+||g_s prime||6 <= ||g_s prime||2^(1/3)||g_s prime||infinity^(2/3)
+              <=18^(1/3)s^(-11/12) <=3s^(-11/12),
+||v(t)||6 <=L6_H=sum_j||A_jw0||6+108Q nu^(-11/12)H^(1/12).
+```
+
+The time singularity is integrable. The same single original cap holds
+before **every** common same-datum smooth prefix, at all interior `t<=H`.
+Both nonlinear parents and every generated mode feed the averaged source.
+No future derivative bound or small-amplitude condition is used. For the
+original independent `A,B,C` family, `L6_H<=|B|+108Qnu^(-11/12)H^(1/12)`.
+This caps only the retained channels, not the complete fluid in L6.
+
+### Pay the full changing pressure receiver from one original reserve
+
+Fix a domain constant `C3>=1` bounding both canonical tensor pressure `T`
+and its adjoint `T*` in L3, using Frobenius norm. Their degree-zero torus
+symbols satisfy the standard multiplier conditions; see Ruzhansky–Wirth,
+[On multipliers on compact Lie groups](https://arxiv.org/abs/1303.4968),
+Theorem 1 and equation (8). `C3` is fixed independently of the fluid and
+is not asserted to equal the L2 contraction value one.
+
+The complete pressure receiver, including the scalar positive part, obeys
+
+```text
+chi_plus(v)=|v|^2v+6bplus(v)v+12(T*bplus(v))v,
+Gamma(v,r)=<chi_plus(v),r>,
+||chi_plus(v)||2 <=CG||v||6^3, CG=4+12C3+12C3^2,
+||r(t)||2 <=M=||u0||2+||U0||2,
+|Gamma(t)| <=G_H=CG L6_H^3 M.
+```
+
+Hölder and the fixed L3 pressure bounds give the receiver estimate; the
+original kinetic inequalities give `M`. Thus one nonnegative original
+reserve pays the complete signed memory history:
+
+```text
+R_Gamma(t)=G_H+Gamma(t)>=0,
+R_Gamma prime+(-Gamma prime)=0 almost everywhere,
+integral_0^T(-Gamma prime)=Gamma0-GammaT<=G_H+Gamma0.
+```
+
+The original coupled family has `r0=0`, hence `Gamma0=0`. Scalar weak
+positive-part calculus preserves the complete time derivative. Compatible
+seams retain the same actual `u,U,v,r`, pressure, shared phases, original
+clock, horizon and `G_H`; no new allowance is assigned at a return.
+This is a complete signed payment for this term at every finite amplitude.
+
+### A reached unfavorable memory change is paid
+
+At time `89/128` of the original `3:1:1`, viscosity `1/5000` history,
+the complete actual endpoint enclosure gives
+
+```text
+-1.869e-5 <Gamma(T)<-6.8e-6,
+integral_0^T(-Gamma prime)>6.8e-6, since Gamma0=0.
+```
+
+The correction therefore adds to the bill on this actual history. It
+refutes a permanent nonnegative discount; the finite original `G_H` pays
+it. It does not refute finite history payment or regularity, nor does it
+assert an instantaneous derivative or a complete stock-rate sign.
+
+The observer retains the entire finite quadratic pressure and quartic
+means. Complete enclosed FFT errors and continuous negative-head L2 are
+paid. Convex multilinear interpolation and Jensen control clipping with
+the full second-derivative interpolation error on a `128,128,1024` observer
+grid. All original velocity and gradient errors, exact viscosity and
+complete triangular-reference errors are replayed from time zero. The
+actual-flow transfer is analytic. No NS evolution is run by this checker.
+
+### The remaining mixed renewal has not been paid
+
+The stronger originally normalized stock satisfies
+
+```text
+K6_H=Splus-Gamma+G_H>=Splus>=F(w)/4,
+K6_H+R_Gamma=Splus+2G_H,
+Dini K6_H+Dplus<=Iplus+Pplus+Vheat^circ(w;a)-Gamma prime.
+```
+
+The memory term has its complete original allowance. One finite original
+`R_H` and `theta<1` must still pay `integral[Iplus+Vheat^circ]` by
+`R_H+theta integralDplus` on every same-datum prefix. This remains **open**.
+Under that payment, the unchanged reference estimate and periodic
+continuation consumer give
+
+```text
+K6_H(T)<=[K6_H(0)+max(R_H,0)+G_H+Gamma0]exp(4C_*G_W0).
+```
+
+The exact sum of the two stocks above shows why accounting for the
+memory alone cannot produce a full regularity estimate. Purely mixed
+three-dimensional self-renewal and near-zero cooling remain uncontrolled.
+Whole-space localization and moving observations retain their additional
+boundary and activation costs; no transfer or internally forced-core
+obstruction is proved here.
+
+```bash
+python3 lean/navier-stokes/labs/coherent_memory_payment.py
+```
+
+With `--archive` the checker reconstructs the complete observer from
+stored original Bernstein slabs; the default checks the recorded enclosure
+and physical comparison costs. CMP1--CMP5 pin accepted mathematical
+inputs, replay every original incoming error, verify the full receiver
+and both-parent derivative, and retain every clipped endpoint cost.
+The L6 smoothing, L3 multiplier, signed class payment and PDE comparison
+remain analytic. No Lean declaration or axiom changes. Complete family
+renewal, general geometry, changing scales and both-domain continuation
+remain open.
