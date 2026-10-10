@@ -148,6 +148,20 @@ regularity and whole-space transfer. Universal calculus, local PDE
 transfer and the all-prefix price are analytic; exact operator and
 scalar checks do not supply new Lean certification.
 
+The [complete coupled-parent caloric onset](labs/README.md#complete-coupled-parent-caloric-onset)
+now identifies that reserve's first birth on actual original family
+histories. Translation symmetry and vanishing departure on the three
+degenerate axes force the pressure forecast to start at degree thirteen,
+with one strictly positive heat profile for every independent amplitude
+and viscosity. On those actual histories, intrinsic pressure variation
+is negative while the complete variation is positive: generated parents
+reverse the sign. The retained diffusion starts at degree eight and pays
+the original local cold burst with no new intrinsic allowance. Existing
+parents prevent restarting that delay on later seams. The **complete
+cold history remains open**. Exact symbolic coefficients and seven
+independent NS recurrences support the analytic selection and physical
+local payment; no new Lean certificate or full family proof is claimed.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

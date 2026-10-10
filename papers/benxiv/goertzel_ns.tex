@@ -81,9 +81,10 @@ kinetic resources pay boundary transfer and generated planar interactions
 at every finite amplitude. A direct full-equation consumer makes signed
 departure-pressure payment sufficient for periodic continuation. A caloric
 correction pays its heat endpoint; one later coupled interval is enclosed.
-Multiscale null forecasts can activate along actual unforced flows.
-One original allowance pays complete signed renewal above every fixed
-positive heat boundary. Renewal near zero heat time remains open.
+Multiscale null forecasts activate in actual unforced flows. Generated
+coupled parents reverse an intrinsic depletion, with a local viscous
+payment. One allowance pays renewal above fixed positive heat boundaries;
+complete near-zero renewal remains open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -336,6 +337,15 @@ variation above any fixed positive heat boundary has one original-energy
 price on every smooth periodic prefix. This adapts the earlier coarse
 cooling argument to the current observer; the near-zero heat-history
 payment, rather than exclusion of single-shell states, is the open task.
+
+Section~\ref{sec:current-caloric-coupled-onset} tests that task on the
+complete original coupled family. Translation and degeneracy explain
+the first forecast uniformly, retaining each parent's role. The child's
+intrinsic variation is negative, but the actual generated parents
+reverse the complete renewal sign. The full cold burst has an original
+local diffusion payment at every independent finite amplitude.
+Existing parents prevent restarting that delay at a later seam; their
+complete history remains the missing payment.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -12447,6 +12457,162 @@ fixed-boundary price are analytic, not new Lean certificates.
 The full cold history, complete family regularity, changing scales and
 whole-space transfer remain open.
 
+\subsection{The complete coupled-parent caloric birth}
+\label{sec:current-caloric-coupled-onset}
+
+The original coupled history makes the distinction between intrinsic
+depletion and complete renewal physical. Retain
+$u_0=(A\cos y+B\cos z,0,C\cos x)$, $a=e^{\nu t\Delta}u_0$,
+$r=R(u-a)$, $\eta=RN(u)$ and the same caloric observer and discount.
+All parents, pressure, shared phases and averaging remain.
+The exact NS coefficients begin with $r_0=r_1=0$.
+
+\paragraph{A geometric selection rule for the whole family.}
+If $C=0$, the full field is its one-component heat shear.
+If $A=0$, the $BC$ cellular field has vanishing projected Euler
+nonlinearity and is its exact heat evolution, with pressure
+$BCe^{-2\nu t}\sin x\sin z$.
+If $B=0$, the horizontal shear decays while the vertical component
+obeys the previously established passive advection--diffusion
+equation on $(x,y)$; pressure is zero and the entire generated field
+is selected by $\Pi$. Thus $r=0$ on every degenerate parameter axis.
+
+The complete recurrence
+\[
+ (j+1)u_{j+1}
+    =\nu\Delta u_j+\sum_{i=0}^j\mathcal B(u_i,u_{j-i})
+\]
+shows that each time coefficient has joint degree $j+1$ in
+$A,B,C,\nu$. The same holds for the original heat coefficient and $r_j$.
+The three degenerate families imply that each $r_j$ is divisible by
+$ABC$. Translation by $\pi$ in $y,z,x$ independently flips $A,B,C$,
+respectively. It commutes with the actual equation, $R$ and heat
+smoothing, and preserves the pressure forecast. Every forecast
+coefficient is therefore even in each amplitude.
+
+Its five departure factors already supply $A^5B^5C^5$; evenness
+requires $A^6B^6C^6$. A time coefficient at degree $n$ has joint
+degree $n+5$, so every degree below thirteen vanishes. At thirteen
+the entire coefficient is $(ABC)^6$ times one heat profile,
+independent of viscosity. This explains the cancellations by a uniform
+geometric law. Only finite time coefficients are used; convergence of
+a time Taylor series is not assumed.
+
+\begin{proposition}[Complete caloric onset and its original local price; analytic]
+\label{prop:current-caloric-coupled-onset}
+For every finite $A,B,C$ with $ABC\ne0$, every $\nu>0$ and each original
+fixed $0<\delta\le1$, there is an $\varepsilon>0$, determined by the
+original data, on which the actual departure has positive complete cold
+renewal and negative intrinsic variation for $0<t\le\varepsilon$.
+The complete renewal obeys
+\[
+ 0<\Lambda_{[0,\delta]}(t)\le D_r(t)/8.
+\]
+Consequently every weighted original prefix in that interval satisfies
+\[
+ \int_0^T\beta_C\Lambda_{[0,\delta]}
+       \le\tfrac12\int_0^T\beta_CD_r/4.
+\]
+The new intrinsic allowance is zero; all original source and endpoint
+banks remain. The degenerate families have $r=0$.
+This does not pay the prescribed longer cold history.
+\end{proposition}
+\begin{proof}
+Complete $r_2,\ldots,r_5$ and their individual input heat rates give
+\begin{equation}\label{eq:current-caloric-coupled-profile}
+\begin{aligned}
+ F(\tau)&=\frac{17}{35831808}e^{-12\tau}
+       +\frac{38593283}{9045739929600}e^{-16\tau}\\
+ &\quad+\frac{301718059}{244376317785600}e^{-20\tau}
+       -\frac{1020089053}{481233364254720}e^{-24\tau}.
+\end{aligned}
+\end{equation}
+The cold boundary equals the accepted ordinary pressure coefficient,
+$F(0)=120610221421/31280168676556800$.
+Writing $c_R$ for its four coefficients, one has
+$c_{16}+c_{24}=5165368013/2406166821273600>0$.
+Since $e^{-24\tau}\le e^{-16\tau}$,
+\[
+ F(\tau)\ge c_{12}e^{-12\tau}
+              +(c_{16}+c_{24})e^{-16\tau}
+              +c_{20}e^{-20\tau}>0 \qquad(\tau\ge0).
+\]
+In particular
+\[
+ \Phi_\delta:=\int_0^\delta F(\tau)\,d\tau
+   =\sum_R\frac{c_R}{R}(1-e^{-R\delta})>0,\qquad
+ \Phi_\delta\le\frac{262378144673}{938405060296704000}.
+\]
+
+The full physical source coefficients
+$\eta_j=(j+1)r_{j+1}-\nu\Delta r_j$, through $j=4$, are independently
+reconstructed as $R\sum_i\mathcal B(u_i,u_{j-i})$.
+Both receiver and pressure variations give, uniformly on $[0,\delta]$,
+\begin{equation}\label{eq:current-caloric-coupled-full-onset}
+\begin{split}
+ \mathcal P(H_\tau r(t))
+       &=(ABC)^6t^{13}F(\tau)+O(t^{14}),\\
+ D\mathcal P(H_\tau r(t))[H_\tau\eta(t)]
+       &=13(ABC)^6t^{12}F(\tau)+O(t^{13}).
+\end{split}
+\end{equation}
+All earlier forecast and full-variation coefficients vanish.
+Local existence and sufficiently high original Sobolev bounds control
+the finite Taylor remainders. The strict uniform heat sign therefore
+transfers to an actual original interval.
+
+The same actual field has the opposite intrinsic variation:
+\begin{equation}\label{eq:current-caloric-coupled-intrinsic}
+ D\mathcal P(H_\tau r(t))[H_\tau N(r(t))]
+       =-\frac{(ABC)^6}{67584}t^{12}e^{-20\tau}+O(t^{13}).
+\end{equation}
+At this leading order $\Pi N(r_2)=0$, so projecting the intrinsic
+source does not change its coefficient. The remaining actual parents
+contribute the positive difference
+$(ABC)^6t^{12}[13F(\tau)+e^{-20\tau}/67584]+O(t^{13})$.
+No external force supplies it.
+
+Since the actual forecast is positive on the fixed heat interval,
+and the original $k_C$ is finite at time zero,
+\begin{equation}\label{eq:current-caloric-coupled-cold-onset}
+\begin{split}
+ V_{[0,\delta]}(r(t))
+       &=\frac{(ABC)^6}{\nu}\Phi_\delta t^{13}+O(t^{14}),\\
+ \Lambda_{[0,\delta]}(t)
+       &=\frac{13(ABC)^6}{\nu}\Phi_\delta t^{12}+O(t^{13}).
+\end{split}
+\end{equation}
+The negative stock discount acts at higher order.
+The actual diffusion retains its accepted leading coefficient
+$D_r=\nu(5/512)(ABC)^4t^8+O(t^9)$, whence
+\[
+ \frac{\Lambda_{[0,\delta]}}{D_r/4}
+   =\frac{26624}{5}\frac{(ABC)^2}{\nu^2}\Phi_\delta t^4+O(t^5)
+       \longrightarrow0.
+\]
+The original local Sobolev and remainder bounds give the stated
+datum-fixed interval and subunit diffusion payment. The initial source
+allowance, heat endpoint bank and causal discount are carried unchanged.
+Viscosity is essential; no such payment is asserted at $\nu=0$.
+\end{proof}
+
+The two variation signs hold on actual reached histories of the current
+departure observer. An intrinsic depletion alone cannot determine the
+complete pressure renewal sign. Existing parents at a later seam remain
+part of the physical state; the degree-thirteen delay cannot be restarted
+after each event. A single original allowance paying the entire cold
+history, rather than this original local burst, remains the open theorem.
+
+CCO1--CCO7 in \path{caloric_coupled_onset.py} retain all 106 incoming
+dependencies, complete symbolic $A,B,C,\nu$ coefficients and seven
+independent positive-viscosity NS recurrences, including every degenerate
+axis. Both pressure variation legs, individual heat rates, the intrinsic
+projection, strict signs, physical diffusion and the old cold boundary
+are checked. Only time order is limited; spatial outputs are complete.
+Geometric selection, local-flow transfer and the local cold payment are
+analytic, not new Lean certificates. Complete family regularity,
+general cold histories, changing scales and whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -12833,6 +12999,12 @@ Null forecasts and positive heat boundary
    with one original allowance
  & Complete cold renewal remains open. Whole-velocity fixtures are not
    reached coupled departure states; the price is not uniform at zero heat time \\
+Complete coupled-parent caloric birth
+ & Uniform translation selection, exact all-amplitude full NS onset;
+   actual intrinsic depletion and complete renewal have opposite signs;
+   analytic original local diffusion payment
+ & Existing parents prevent restarting the onset law; the complete
+   cold history remains unpaid \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -13179,6 +13351,11 @@ The current source entry points are:
        creation and both pressure variations. One original allowance
        analytically pays every fixed positive heat sector over the whole
        periodic history. The equivalent cold payment remains open.
+ \item \path{caloric_coupled_onset.py}, with its result archive:
+       CCO1--CCO7 explain the first forecast by translation and degeneracy,
+       retain the actual parents reversing its intrinsic sign, and give
+       an analytic original local cold payment at every independent
+       finite amplitude. This law is not restarted on later seams.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

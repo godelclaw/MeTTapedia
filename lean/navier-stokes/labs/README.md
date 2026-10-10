@@ -71525,3 +71525,77 @@ Lean-certified**. Complete family regularity, general cold histories,
 changing scales and whole-space transfer remain open.
 
     python3 lean/navier-stokes/labs/caloric_forecast_boundary.py
+
+
+## Complete coupled-parent caloric onset
+
+`caloric_coupled_onset.py` identifies the current cold reserve's first
+complete activation from actual original NS parents. Retain
+u0=(Acos y+Bcos z,0,Ccos x), a=heat(u0), r=R(u-a), eta=R N(u),
+the canonical pressure, all generated modes and shared phases.
+
+There is a structural reason for the delay. The departure vanishes
+identically when any of A,B,C vanishes: the corresponding full field
+is a heat shear, a decaying Euler cellular flow, or the previously
+established triangular passive system. Each departure Taylor coefficient
+therefore contains ABC. Translation in y,z,x independently changes
+the signs of A,B,C and preserves the forecast. Quintic pressure initially
+supplies (ABC)^5, while evenness in every amplitude requires (ABC)^6.
+Complete NS degree counting forces all forecast orders below thirteen
+to vanish and its first coefficient to be viscosity independent.
+
+All required actual coefficients r2..r5 give
+
+    P(Htau r(t))=(ABC)^6 t^13 F(tau)+O(t^14),
+    F(tau)=17exp(-12tau)/35831808
+      +38593283exp(-16tau)/9045739929600
+      +301718059exp(-20tau)/244376317785600
+      -1020089053exp(-24tau)/481233364254720.
+
+The sum of the rate-sixteen and negative rate-twenty-four coefficients
+is positive. Thus F(tau)>0 for every tau>=0. Its boundary is the accepted
+ordinary degree-thirteen pressure; for each fixed original 0<delta<=1,
+Phi_delta=int_0^delta F>0 and
+Phi_delta<=262378144673/938405060296704000.
+
+On the same actual reached histories, the complete and intrinsic
+variations have opposite signs:
+
+    DP(Htau r)[Htau eta]=13(ABC)^6 t^12 F(tau)+O(t^13),
+    DP(Htau r)[Htau N(r)]=-(ABC)^6 t^12 exp(-20tau)/67584+O(t^13).
+
+At leading order the intrinsic nonlinear source has zero selected
+planar component, so projecting it leaves this sign unchanged. Actual
+parent contributions supply the positive difference. No external force
+supplies this renewal. The favorable intrinsic variation alone does
+not decide the full physical forecast variation.
+
+The unchanged finite original discount contributes at higher order:
+
+    V_cold=(ABC)^6 Phi_delta t^13/nu+O(t^14),
+    Lambda_cold=13(ABC)^6 Phi_delta t^12/nu+O(t^13),
+    Dr=nu(5/512)(ABC)^4 t^8+O(t^9),
+    Lambda_cold/(Dr/4)=(26624/5)(ABC)^2 Phi_delta t^4/nu^2+O(t^5).
+
+Original local Sobolev and remainder bounds give one original interval
+at every nondegenerate finite independent amplitude and nu>0 with
+0<Lambda_cold<=Dr/8. Its every weighted prefix has zero new intrinsic
+allowance and diffusion fraction theta=1/2. Original source and heat
+endpoint banks remain. Degenerate families have r=0 identically.
+
+CCO1--CCO7 pin all 106 incoming sources; compute complete symbolic
+A,B,C,nu coefficients, both pressure variation legs and every input heat
+rate; reconstruct eta from all actual parents; and use seven independent
+positive-viscosity NS recurrences, including all three degenerate axes.
+The pressure boundary, intrinsic projection, strict heat signs, original
+integral constants and full diffusion are checked. Only time order is
+limited; every spatial convolution output remains. Fresh full receipt
+replay and Python compilation are exact gates.
+
+Translation selection, local-flow identification and the local cold
+payment remain **analytic, not newly Lean-certified**. At a later seam,
+existing parents remain: the original degree-thirteen delay cannot be
+restarted after each burst. Complete cold history, independent-family
+regularity, arbitrary data/scales and whole-space transfer remain open.
+
+    python3 lean/navier-stokes/labs/caloric_coupled_onset.py
