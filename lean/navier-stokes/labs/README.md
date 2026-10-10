@@ -72341,3 +72341,112 @@ The crude low-output additive bank grows as `K^16`; these fixed-boundary
 prices do not give a uniform all-scale limit.
 
     python3 lean/navier-stokes/labs/physical_phase_parent_payment.py
+
+## Original payment of coarse receivers in fine renewal
+
+`physical_coarse_receiver_payment.py` identifies an actual positive return
+in the original independent coupled family at fixed `K=1`:
+
+    Jr=P(v)-DM[r;eta_h]/8,
+    eta_h=(I-Q_K)R N(v,v),
+    Jr(t)=1208227 A^6B^6C^6 t^13/2979773153280+O(t^14)>0.
+
+Fine inputs and high output did not make the complete interaction fine:
+its receiver was still the full departure. The positive leading work
+belongs entirely to coarse receiver geometry. It refutes permanent
+depletion of this fine-source bill, not an original integrated allowance.
+
+The exact receiver difference can be paid before changing the bill.
+Keep the same original heat parent, generated fluid, full departure
+reserve and every pressure output. Put `c_w=|w|^2w`,
+`G_M(r)=4(c_r-c_even(r)-c_odd(r))`. Self-adjoint parity and integration
+by parts retain the full actual high-output, R and Leray projections:
+
+    DM[r;eta_h]-DM[v;eta_h]=<G_M(r)-G_M(v),eta_h>,
+    |difference|<=||grad(G_M(r)-G_M(v))||2 ||v tensor v||2.
+
+Those commuting Fourier projections are orthogonal on `L2` and commute
+with derivatives. Cubic receivers are not assumed solenoidal.
+For `B=||b||infty,L=||grad b||infty,F=||r||4^4`,
+`G=||grad r||2^2,Z=sum_w integral |w|^2|grad w|^2`, the complete bounds are
+
+    ||grad(G_M(r)-G_M(v))||2
+      <=48B sqrt(Z)+32B^2 sqrt(G)+60L sqrt(F)+72LB^2,
+    ||v tensor v||2<=2(sqrt(F)+B^2).
+
+The cubic Jacobian `Dc_w=|w|^2I+2w tensor w`, parity contraction and
+`G_even+G_odd=G,F+F_even+F_odd<=2F` give these coefficients.
+With `alpha=1/8,epsilon=1/256,C1=(96alpha)^2/(8epsilon nu)`,
+quadratic Young supplies a new complete original price:
+
+    |alpha difference|<=epsilon Dsum+k_R F+b_R,
+    k_R=C1 B^2+120alpha L+2nu,
+    b_R=C1 B^6+(64alpha)^2 B^4 G/(4nu)
+       +64alpha B^4 sqrt(G)+(264alpha)^2 L^2 B^4/(4nu)
+       +144alpha L B^4.
+
+Both positive `sqrt(F)` terms receive their own `nu F` growth price.
+No future gradient norm is treated as an original constant.
+Let `B0=2sqrt(n_K E0),L0=sqrt(3)K B0`. Original kinetic decay and
+dissipation give `B<=B0 exp(-nu t),L<=L0 exp(-nu t)` and
+`integral G<=2E0/nu` on every available smooth prefix. Therefore
+
+    K_R=C1 B0^2/(2nu)+120alpha L0/nu+2nu H,
+    B_R=C1 B0^6/(6nu)+(64alpha)^2 B0^4 E0/(2nu^2)
+       +32alpha B0^4 sqrt(E0)/nu
+       +(264alpha)^2 L0^2 B0^4/(24nu^2)
+       +144alpha L0 B0^4/(5nu).
+
+The square-root-gradient term uses Cauchy on the same original prefix:
+`integral B^4 sqrt(G)<=B0^4 sqrt(E0)/(2nu)`.
+One new original bank has `R_R(0)=B_R,R_R_prime=-b_R,R_R>=0`.
+No earlier spent bank is refilled. Define
+
+    psi=exp[-(32/29)integral k_R],omega=psi zeta,
+    W_R=psi W+R_R,
+    Jv=P(v)-DM[v;eta_h]/8,
+    D_R=9D_r/256+25(D_even+D_odd)/256.
+
+Every same-original available smooth unforced periodic prefix has
+
+    W_R>=29omega||r||4^4/32,
+    W_R(0)=B_C+R_P(0)+B_a+B_l+B_R,
+    W_R_prime+omega D_R<=omega Jv,
+    D_R>=(9/10)Drem,
+    omega>=exp[-(32/29)(K_C+K_parent+K_R)].
+
+The reserve still observes full departure and shared phases. Fine `v`
+is not an autonomous NS solution. Its complete pressure, projected
+transport and actual parents remain in the physical history.
+ONE original finite `Rv>=0` and fixed `0<=theta<1` must still pay
+**every** same-datum prefix by
+`integral omega Jv<=Rv+theta integral omega D_R`.
+That open price would bound the full departure fourth moment by
+`(32/29)exp[(32/29)(K_C+K_parent+K_R)]`
+times `B_C+R_P(0)+B_a+B_l+B_R+Rv`.
+
+The genuinely fine original first return is strictly negative.
+At `K=1`, `v=t^3 v3_odd+O(t^4)`, its even part is `O(t^4)`,
+`eta_h=t^6 eta6_odd+O(t^7)`, and `DM[v;eta_h]=O(t^17)`.
+Complete actual original NS pressure gives
+
+    Jv(t)=-A^6B^6C^6(3382591A^2+2623880B^2+4907549C^2)
+              *t^15/40226937569280+O(t^16)<0.
+
+This holds on one original short interval for every finite `ABC!=0`
+and positive viscosity. Original local Sobolev bounds control the
+remainders. Existing parents forbid restarting the sign or reserve at
+later seams. Later repeated fine renewal remains unpaid.
+
+PCR1--PCR7 pin complete incoming sources, retain projected receiver
+differences and pressure, verify every original scalar cap and diffusion
+allocation, and independently reconstruct both actual signs through four
+complete original NS derivative recurrences. Static fixtures are not
+asserted as later coupled-family seams. All-prefix physical prices and
+local PDE transfers are analytic, not new Lean PDE certificates.
+Complete family payment, arbitrary data, scales, exact Lean alignment
+and whole-space transfer remain open. The earlier `K^16` bank persists;
+the new bank grows at most as `K^11`, with no uniform all-scale limit.
+Different discounts do not order signed histories.
+
+    python3 lean/navier-stokes/labs/physical_coarse_receiver_payment.py

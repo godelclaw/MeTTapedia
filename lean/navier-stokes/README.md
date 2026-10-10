@@ -288,6 +288,23 @@ work while the residual fine bill remains unpaid.
 The new crude low-output bank grows as the sixteenth power of the
 cutoff, so it supplies no uniform all-scale limit.
 
+The [coarse receiver payment](labs/README.md#original-payment-of-coarse-receivers-in-fine-renewal)
+identifies that unpaid interaction on actual original coupled histories:
+the fine-source bill first turns positive through coarse receiver geometry.
+A separate original kinetic price pays the complete receiver difference
+on every smooth periodic prefix, retaining pressure and projected transport.
+The full departure reserve remains coercive and at least nine tenths of
+its preceding diffusion remain. One new original bank is assigned once.
+After that paid observer change, the genuinely fine first return is
+strictly depleting at every nondegenerate independent finite amplitude.
+The negative sign holds on one original local interval and cannot be
+restarted at later seams. Complete fine signed history, full-family
+payment, certified norm alignment, scales and whole space remain **open**.
+These are analytic all-prefix prices and local physical transfers,
+supported by complete exact operators and independent original NS
+derivatives, not new Lean PDE certificates. The earlier cutoff cost
+still prevents a uniform all-scale conclusion.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth
