@@ -51,6 +51,20 @@ own original short-horizon bank; it does not pay the prescribed longer
 history or justify resetting any stock. The all-policy comparison and
 actual PDE transfer are analytic, not newly Lean-certified.
 
+The [evolving planar-departure payment](labs/README.md#original-parent-resources-pay-complete-planar-departure)
+retains the hidden component's fourth moment and its own diffusion.
+Exact actual unforced data show why bounded parent strain alone misses
+rapid transfer across an averaging boundary. The component's diffusion
+and one finite original heat-parent-square bank pay that entire transfer,
+including all explicit pressure and parent sources, on every smooth
+periodic prefix at every finite independent amplitude. The same stochastic
+value still observes the whole generated field; the corrected reserve
+adds no initial capital. Five independent original NS recurrences verify
+that the departure's first intrinsic return also depletes. Its **complete
+joint intrinsic history remains open**. The all-prefix price and local
+PDE transfer are analytic; normalized periodic averaging does not supply
+a whole-space projection or a new Lean PDE certificate.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

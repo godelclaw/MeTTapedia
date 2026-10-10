@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 9, 2026}
+\date{October 10, 2026}
 
 \begin{document}
 \maketitle
@@ -76,18 +76,16 @@ premise; a ledger alone does not provide that bound.
 Analytic original-energy prices pay evolving parent sources and specified
 stochastic and mixed-pressure histories at every finite amplitude.
 Identified reserves pay complete invariant component and cellular families;
-an enclosed unequal-parent history retains positive intrinsic renewal.
-Channel smoothing supplies an original strain budget for a stochastic
-value. Complete intrinsic receiver change is absorbed into full-fluid
-diffusion and original growth and additive banks. An original heat-parent
-split now observes all generated motion and its stochastic value at the
-same state. Its finite original strain bank prices every explicit parent
-direction and retains all generated-fluid diffusion. The reserve starts
-at one quarter of the original fourth moment. Its first complete joint
-return depletes on an actual original interval at every nondegenerate
-independent amplitude; payment of the entire later history remains open.
-Actual bursts elsewhere refute zero-allowance payment, not a finite
-original signed allowance.
+actual coupled histories retain positive renewal. An original heat-parent
+split observes all generated motion and its stochastic value at the same
+state. Its finite original strain bank prices every explicit parent
+direction. A nonnegative departure fourth moment retains changing geometry;
+its own diffusion and an original heat-parent-square bank pay rapid transfer
+across the observation boundary. The reserve still starts at one quarter of
+the original fourth moment. Its first complete joint return depletes on an
+actual original interval at every nondegenerate independent amplitude.
+Payment of the entire later intrinsic history remains open. Actual bursts
+refute zero-allowance payment, not a finite original signed allowance.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -278,6 +276,16 @@ value is consequently flat there. The complete original NS return is
 negative at degree nine, so the entire joint bill depletes on one
 original short interval at every nondegenerate finite amplitude.
 Later geometry and the prescribed longer-horizon bank are not reset.
+
+Section~\ref{sec:current-planar-departure-payment} retains departure
+from the first planar geometry as a genuine component of the same fluid.
+A fixed averaging boundary permits rapid transfer even under bounded
+parent strain. The departure's own diffusion and a finite original
+heat-parent-square bank pay that transfer on every smooth prefix. Full
+pressure and the stochastic value remain on the whole generated state;
+the corrected reserve adds no initial credit. Its entire intrinsic
+joint history, including later geometry and larger-budget variation,
+remains the required signed payment.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -11157,6 +11165,190 @@ payment at every prescribed finite horizon, later interacting-parent
 renewal, general data, changing scales and whole-space transfer remain
 open. No new Lean PDE theorem, fluid forcing or singularity is claimed.
 
+\subsection{Original parent resources pay complete planar departure}
+\label{sec:current-planar-departure-payment}
+
+The preceding local depletion does not keep the generated fluid planar.
+A correction must retain its departure, price that departure's own
+evolution, and preserve the original reserve and full-pressure observer.
+The following periodic correction does this for every explicit parent
+direction on every smooth prefix, at all independent finite amplitudes.
+Its complete intrinsic history remains an open signed payment.
+
+\paragraph{A genuine joint geometric observation.}
+On the normalized $2\pi$ torus define
+\[
+ \Pi q=(0,0,\langle q_3\rangle_z),\qquad
+ R=I-\Pi,\qquad r=Rq,\qquad \mathcal C=F(r)=\|r\|_4^4.
+\]
+This retains every horizontal mode in the planar component. The
+projection is self-adjoint on $L^2$, contracts $L^p$, and commutes fixed
+derivatives and $\Delta$. Both components are solenoidal when $q$ is;
+$\|R\|_{L^p\to L^p}\le2$. Reconstruction is the joint field
+$q=\Pi q+r$, with its shared phases. Canonical pressure remains that
+of the \emph{whole} $q$ in $J_q$; independent component pressures do
+not replace its covariance. The new correction has no separate thermal
+value: its heat derivative is entirely negative.
+
+Apply $R$ to every term of the actual generated equation
+\eqref{eq:current-heat-parent-defect}. With
+$D_{s,r}=\|\nabla|r|^2\|_2^2$ and
+$Z_r=\int|r|^2|\nabla r|^2$, the exact balance is
+\begin{equation}\label{eq:current-planar-departure-balance}
+ \begin{split}
+ \mathcal C'+D_r&=I_R+T_R+Z_R,\qquad
+ D_r=4\nu(D_{s,r}/2+Z_r),\\
+ I_R&=4\langle |r|^2r,RN(q)\rangle,\\
+ T_R&=4\langle |r|^2r,R[-a\cdot\nabla q]\rangle,\\
+ Z_R&=4\langle |r|^2r,Rz_a\rangle.
+ \end{split}
+\end{equation}
+No closed projected equation or discarded generated mode is used.
+
+\paragraph{Strain alone misses rapid transfer across the observation.}
+Take any positive integer $N$ and $\sigma\in\{-1,1\}$, with
+\[
+ a_0=(\cos z,0,0),\quad s_0=(0,0,\sigma\cos Nx),\quad
+ r_0=(-1/N,0,1)\sin(Nx+z),\quad u_0=a_0+s_0+r_0.
+\]
+These smooth solenoidal data give actual unforced initial NS tangents.
+For this operator test choose $a(t)=e^{\nu t\Delta}a_0$ and
+$q_0=s_0+r_0$. They are different original data and a selected heat
+component; they are \emph{not} a later seam of the complete coupled
+family or its $q(0)=0$ split. Their exact initial costs are
+\begin{equation}\label{eq:current-planar-transfer-family}
+ \begin{split}
+ \mathcal W_1(a_0)&=1,\quad
+ F(q_0)=\frac94+\frac{5}{4N^2}+\frac{3}{8N^4},\quad
+ \mathcal C(0)=\frac38(1+N^{-2})^2,\\
+ T_R(0)&=\sigma\frac{3N}{4}(1+N^{-2}),\qquad
+ \frac12\|u_0\|_2^2=\frac34+\frac{1}{4N^2},\\
+ \mathcal C'(0)&=\sigma\frac34(N-N^{-3})
+                   -4\nu(N^2+1)\mathcal C(0).
+ \end{split}
+\end{equation}
+Thus no universal bound $|T_R|\le C\mathcal W_1(a)F(q)$ holds.
+Opposite phases have equal fourth moments, original energy and complete
+pressure-aware $J(q)$, but opposite transfer. The two kinetic transport
+legs are $\sigma N/4$ and $-\sigma N/4$: full kinetic transport still
+cancels. Canonical pressure and viscosity are retained; pressure work
+in this special family vanishes by polarity and orthogonality, whereas
+general mixed fixtures exercise nonzero pressure work. At
+$\nu=1/5000$ and $N=2,3,8,32,128$, the full derivative is positive
+for $\sigma=1$ and negative for $\sigma=-1$. This refutes the stated
+strain-only measurement price, not a finite original allowance or
+unforced regularity.
+
+\paragraph{The departure's own diffusion pays this defect.}
+Let $g=|r|^2r$. Self-adjointness, derivative commutation and
+$\operatorname{div}a=0$ give
+$T_R=4\int\nabla(Rg):(a\otimes q)$. Jensen and H\"older imply
+\[
+ \|\nabla(Rg)\|_{4/3}\le2\|\nabla g\|_{4/3}
+      \le6\|r\|_4\sqrt{Z_r},\qquad
+ |T_R|\le24\|a\|_\infty\|q\|_4\|r\|_4\sqrt{Z_r}.
+\]
+For any $\eta>0$, Young's inequality therefore gives
+$|T_R|\le4\eta\nu Z_r+
+18\|a\|_\infty^2(F_q+F_r)/(\eta\nu)$.
+Use $\eta=1/2$ and the same $S=J_q+V_{\xi(t)}(q)+\kappa$
+from Proposition~\ref{prop:current-heat-parent-reserve}. Since
+$F_q+F_r\le4(S+\mathcal C)$,
+\begin{equation}\label{eq:current-planar-departure-prices}
+ \begin{split}
+ |T_R|&\le D_r/2+(144/\nu)\|a\|_\infty^2(S+\mathcal C),\\
+ |Z_R|&\le(8+24C_g)\mathcal W_1(a)(S+\mathcal C).
+ \end{split}
+\end{equation}
+For the second estimate, the complete source bound
+\eqref{eq:current-heat-parent-source-price} and $\|R\|_4\le2$ give
+$8\|r\|_4^3\mathcal W_1(a)[(1+2C_g)\|q\|_4+C_gM]$.
+Quartic Young bounds it by
+\[
+ \mathcal W_1(a)[(6+18C_g)F_r+(2+4C_g)F_q+8C_g\kappa],
+\]
+which has the stated growth price. All deformation, mixed canonical
+pressure and the heat parent's entire nonlinear defect remain paid.
+No part of $D_{\rm full}(q)$ is spent on the averaging transfer.
+
+\begin{proposition}[Original parent payment for evolving departure; analytic]
+\label{prop:current-planar-departure-payment}
+On every same-original smooth periodic prefix set
+\begin{equation}\label{eq:current-planar-departure-reserve}
+ \begin{split}
+ k_{\rm geom}&=k_a+(8+24C_g)\mathcal W_1(a)
+                       +(144/\nu)\|a\|_\infty^2,\\
+ \beta_{\rm geom}&=e^{-\int_0^t k_{\rm geom}},\qquad
+ \Sigma_{\rm geom}=\beta_{\rm geom}(S+\mathcal C),\\
+ \Sigma_{\rm geom}'+\beta_{\rm geom}
+          [D_{\rm full}(q)+D_r/2]
+     &\le\beta_{\rm geom}\mathcal P_{\rm geom},\\
+ \mathcal P_{\rm geom}&=DJ_q[N(q)]+D^-_{\xi(t)}(q;N(q))+I_R,\\
+ \Sigma_{\rm geom}(0)&=\kappa=\|u_0\|_4^4/4.
+ \end{split}
+\end{equation}
+Every explicit parent and observation-transfer cost has a finite original
+growth price; the \emph{entire intrinsic joint payment remains open}.
+The stochastic observer still evaluates the full generated field $q$.
+\end{proposition}
+\begin{proof}
+Add \eqref{eq:current-planar-departure-balance} to the same full-state
+stock and passive Bellman balance. The original thermal cancellation
+is unchanged, since $\mathcal C$ has only negative thermal release.
+Apply \eqref{eq:current-planar-departure-prices} and multiply by
+$\beta_{\rm geom}$. The departure supplies its own residual $D_r/2$.
+Both $q(0)$ and $r(0)$ vanish, so this correction adds no initial capital.
+
+The original bank $\mathcal A_{2,H}=\int_0^H\|a\|_\infty^2$ is finite.
+For the complete independent family put $L_0=|A|+|B|+|C|$. Then
+\[
+ \mathcal A_{2,H}\le\frac{L_0^2(1-e^{-2\nu H})}{2\nu},\qquad
+ \int_0^H k_{\rm geom}\le K_{\rm geom}
+ :=K_a+(8+24C_g)\Xi_{a,H}
+          +\frac{72L_0^2(1-e^{-2\nu H})}{\nu^2}.
+\]
+This has a finite all-time cap at every independent finite amplitude.
+General smooth mean-zero periodic data use
+$L_0=\sum_k|\widehat u_0(k)|$, since
+$\|a(t)\|_\infty\le L_0e^{-\nu t}$. These are original resources,
+not assumed future norms. Hence $\beta_{\rm geom}\ge e^{-K_{\rm geom}}>0$.
+Every estimate retains the actual unforced equation throughout.
+\end{proof}
+
+\paragraph{The consumer still requires one complete original payment.}
+One finite original $R_H$ and $0\le\theta<1$ must still pay the
+\emph{whole} $\int_0^T\beta_{\rm geom}\mathcal P_{\rm geom}$ against
+$R_H+\theta\int_0^T\beta_{\rm geom}[D_{\rm full}(q)+D_r/2]$,
+before every same-datum smooth prefix $T\le H$. If obtained, this gives
+$F_q\le4e^{K_{\rm geom}}(\kappa+\max\{R_H,0\})$ and the same
+full-fluid $L^4$ continuation bound. Differently discounted signed
+histories are not compared just by pointwise ordering of discounts.
+Each seam carries original $a$, full $q$, $r$, remaining $\xi$, discount
+and already-spent strain and parent-square resources. No bank is refilled.
+
+On the actual original coupled-family history the complete additional
+intrinsic work has the exact onset
+\begin{equation}\label{eq:current-planar-departure-onset}
+ I_R=-\frac{2814164093}{35384806195200}
+           A^6B^4C^6t^{11}+O(t^{12}).
+\end{equation}
+All coefficients through degree ten vanish. Since $r$ starts at degree
+two and $N(q)$ at degree three, original $q_1,\ldots,q_4$ suffice;
+all spatial convolutions are complete. Five independent pressure-gradient
+NS recurrences and a distinct quartic-product derivative verify the law.
+It reinforces the separately proved short-bank onset, not the later sign
+or the prescribed larger-budget value variation.
+
+PDP1--PDP8 in \path{planar_departure_payment.py} retain joint
+reconstruction, all pressure sources, the complete rational-frequency
+family, exact scalar prices and independent original histories.
+The all-prefix physical payment, local PDE transfer and continuation
+implication are analytic, not new Lean PDE certificates. This normalized
+$z$-average correction is periodic; no corresponding whole-space
+projection is asserted. Applied fluid forcing adds its separate full-state
+and departure sources. Complete family payment, general changing geometry,
+scales, whole-space transfer and arbitrary-data regularity remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -11501,6 +11693,12 @@ Complete generated joint onset
    comparison and actual short-interval reserve payment
  & Every nondegenerate finite amplitude; later geometry and prescribed
    longer-horizon value remain open. The short original bank is not reset \\
+Complete evolving planar departure
+ & Exact joint projections, full pressure, all-frequency unforced transfer
+   and five independent original NS histories; analytic original growth
+   and extra-diffusion payment on every smooth prefix
+ & Intrinsic joint history remains unpaid. No new initial capital;
+   periodic averaging does not assert a whole-space projection \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -11808,6 +12006,13 @@ The current source entry points are:
        quartic/adjoint derivatives reconstruct the negative degree-nine
        return. Analytic all-policy flatness pays the complete joint bill
        on one original short interval; later history remains open.
+ \item \path{planar_departure_payment.py}, with its result archive:
+       PDP1--PDP8 retain genuine joint component reconstruction, all
+       pressure, a complete rational-frequency transfer family and five
+       independent original NS recurrences. The departure's own diffusion
+       and an original heat-parent-square bank pay every explicit parent
+       cost analytically on every smooth prefix. Complete intrinsic
+       history and whole-space transfer remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

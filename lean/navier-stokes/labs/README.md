@@ -70812,3 +70812,158 @@ whole-space transfer and the global theorem remain open. Auxiliary controls
 are not applied fluid forces; external forcing adds its separate full bill.
 
     python3 lean/navier-stokes/labs/generated_geometric_onset.py
+
+## Original parent resources pay complete planar departure
+
+[`planar_departure_payment.py`](planar_departure_payment.py) and its
+[`receipt`](planar_departure_payment_results.json) retain changing
+geometry without replacing the full-state stochastic observer. The new
+correction supplies its own diffusion and pays **every explicit parent
+and averaging-transfer direction** from original resources on every
+smooth periodic prefix. Its complete intrinsic history remains open.
+
+### Actual joint reconstruction and the full geometric equation
+
+Keep the complete original split `a=heat(u0), q=u-a, q(0)=0`, with all
+parents, canonical pressure and phases. On the normalized 2pi torus put
+
+    Pi q=(0,0,average_z q3), R=I-Pi, r=Rq, C=||r||4^4.
+
+Pi is self-adjoint on L2, contracts Lp, and commutes fixed derivatives
+and Delta. Both components are solenoidal when q is. R has Lp norm at
+most two. Reconstruction is the genuine joint field `q=Pi q+r`.
+Pressure remains that of the **whole q**, including the component
+covariance. Independently averaged pressures do not replace it.
+
+Applying R to every term of the actual NS-generated equation gives
+
+    C'+Dr=IR+TR+ZR,
+    Dr=4nu[||grad|r|^2||2^2/2+int|r|^2|grad r|^2],
+    IR=4<|r|^2r,RN(q)>,
+    TR=4<|r|^2r,R[-a.grad q]>,
+    ZR=4<|r|^2r,Rz_a>,
+    z_a=-q.grad a-grad pC+N(a).
+
+All intrinsic mixed outputs remain in RN(q). C's thermal derivative is
+entirely negative, so the **same V_xi(q)** still cancels the full J(q)
+thermal source. No projected stochastic state or new pressure omission
+is introduced.
+
+### Bounded strain alone misses rapid transfer
+
+For every positive integer N and sigma=+/-1, take smooth solenoidal data
+
+    a0=(cos z,0,0), s0=(0,0,sigma cos Nx),
+    r0=(-1/N,0,1)sin(Nx+z), u0=a0+s0+r0.
+
+These are actual embedded-two-dimensional unforced initial data. This
+operator test uses the chosen original heat component `a=heat(a0)` and
+`q0=s0+r0`; it is **not** a later coupled-family seam or the complete
+original split with q(0)=0. Complete canonical pressure and viscosity
+reconstruct the full local unforced tangent. Exact formulas are
+
+    W1(a0)=1,
+    F(q0)=9/4+5/(4N^2)+3/(8N^4),
+    C0=3/8(1+N^-2)^2,
+    kinetic energy(u0)=3/4+1/(4N^2),
+    TR0=sigma(3N/4)(1+N^-2),
+    C'(0)=sigma(3/4)(N-N^-3)-4nu(N^2+1)C0.
+
+The universal strain-only bound `|TR|<=constant W1(a)F(q)` therefore
+fails. Opposite phases have equal visible/hidden fourth moments,
+original energy and full pressure-aware J(q), but opposite transfer.
+The hidden and visible kinetic transport legs are `sigma N/4` and
+`-sigma N/4`, so whole kinetic transport still cancels.
+
+A rational-function Fourier calculation uses derivatives `(N dX,dy,dz)`
+and reconstructs every canonical pressure mode and the independent
+pressure Poisson equation for **all** positive integer N. Independent
+ordinary operators at N=2,3,8,32,128 and nu=1/5000 reproduce a positive
+complete derivative for sigma=1 and a negative one for sigma=-1.
+Pressure work vanishes in this particular family by orthogonality;
+general joint fixtures independently retain nonzero mixed-pressure work.
+No singular solution or failure of a finite original payment is claimed.
+
+### Its own diffusion and an original bank pay every parent direction
+
+Write `S=J(q)+V_xi(q)+kappa`, `kappa=||u0||4^4/4`, and let Cg>=1 be the
+fixed-domain L4 norm bound for the Leray and longitudinal multipliers.
+Self-adjointness, derivative commutation and incompressibility give
+
+    TR=4 int grad[R(|r|^2r)]:(a tensor q),
+    |TR|<=24||a||infty||q||4||r||4 sqrt(int|r|^2|grad r|^2).
+
+Holder, Jensen and Young then give
+
+    |TR|<=Dr/2+(144/nu)||a||infty^2(S+C),
+    |ZR|<=(8+24Cg)W1(a)(S+C).
+
+The second bound prices the full deformation, mixed canonical pressure
+and heat-parent defect using the already established z_a norm estimate.
+The averaging transfer spends **none of Dfull(q)**; the retained
+component supplies its own Dr/2. These are analytic universal estimates,
+with exact operator and scalar-price checks.
+
+Define the carried growth and reserve
+
+    kgeom=ka+(8+24Cg)W1(a)+(144/nu)||a||infty^2,
+    beta_geom=exp(-int_0^t kgeom),
+    Sigma_geom=beta_geom(S+C).
+
+Every same-original smooth prefix obeys
+
+    Sigma_geom'+beta_geom[Dfull(q)+Dr/2]<=beta_geom Pgeom,
+    Pgeom=DJ_q[N(q)]+Dminus_xi(q;N(q))+IR,
+    Sigma_geom(0)=kappa EXACTLY.
+
+For the complete family `u0=(A cos y+B cos z,0,C cos x)` put
+`L0=|A|+|B|+|C|`. One original heat-parent-square bank gives
+
+    int_0^H ||a||infty^2<=L0^2(1-exp(-2nuH))/(2nu),
+    Kgeom=Ka+(8+24Cg)Xi_a,H+72L0^2(1-exp(-2nuH))/nu^2,
+    beta_geom>=exp(-Kgeom)>0.
+
+The cap is finite even over all time at every independent finite
+amplitude. General smooth mean-zero periodic data use the original
+Fourier sum `L0=sum|u0hat|`. No evolving critical norm is assumed and
+C(0)=0 adds no fresh capital. Compatible seams carry a(T), all q(T),
+r(T), remaining original xi, discount and spent strain/parent-square
+banks. Continue the original heat semigroup; no reserve is refilled.
+
+### Actual first return and the remaining original payment
+
+The original full NS coefficients through degree four give
+
+    IR=-2814164093 A^6 B^4 C^6 t^11/35384806195200+O(t^12).
+
+All coefficients through degree ten vanish. Since r starts at degree
+two and N(q) at degree three, degree eleven uses only r2..r4 and
+source3..5, hence q1..q4. All spatial outputs are retained. Five
+independent complete pressure-gradient histories and a different
+quartic-product derivative reconstruct every work coefficient. This
+reinforces the separately established short-bank onset, not a permanent
+sign or a zero value variation for a prescribed larger horizon.
+
+The decisive missing estimate must pay the **entire** Pgeom: one finite
+original RH and theta<1 with
+
+    int_0^T beta_geom Pgeom
+      <=RH+theta int_0^T beta_geom[Dfull(q)+Dr/2]
+
+before every same-datum smooth prefix T<=H. If obtained, nonnegative
+stock and diffusion give `Fq<=4exp(Kgeom)(kappa+max(RH,0))`, and heat
+contraction gives the same full-fluid L4 continuation bound. Ordering
+different discounts pointwise does not compare signed history bills.
+
+PDP1--PDP8 pin all 97 incoming mathematical sources, retain genuine
+joint reconstruction and full nonzero pressure operators, prove the
+rational-frequency identities, check scalar constants, and reconstruct
+five independent original histories. The all-prefix physical price,
+local PDE transfer, stochastic/Bellman identification and continuation
+implication are **analytic, not newly Lean-certified**. No new NS
+numerical producer is used. This z-average correction is periodic;
+whole-space projection and changing-scale transfer remain separate.
+Applied forcing adds its separate full-state and departure work.
+Complete family payment and arbitrary-data regularity remain open.
+
+    python3 lean/navier-stokes/labs/planar_departure_payment.py
