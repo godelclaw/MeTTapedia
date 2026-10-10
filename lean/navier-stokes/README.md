@@ -248,6 +248,24 @@ generated parent remains; the fine field is not autonomous. This is a
 separate valid alternative to caloric-stock payment. Complete physical
 history, exact Lean alignment and whole-space transfer remain **open**.
 
+The [joint phase reserve](labs/README.md#a-joint-phase-reserve-and-its-complete-physical-defects)
+now retains the even--odd fourth-moment interaction in the actual
+original-heat departure. Its complete heat release is paid by the full
+phase diffusions, and one extra original discount preserves a sufficient
+moment without new initial capital. Every nondegenerate independent
+finite coupled amplitude has a negative leading corrected bill on one
+actual original local interval. An invariant odd-velocity class has zero
+correction and positive physical pressure, refuting a universal instantaneous
+fractional-diffusion price with zero original allowance. The actual
+original-heat departure in that invariant class also has positive pressure;
+an amplitude rescaling gives the instantaneous obstruction on actual
+reached departures. These are general-data examples, not reached seams
+of the independent coupled family. The **complete
+phase history remains open**, including repeated returns and intrinsic
+odd-sector pressure. Exact complete sources and five independent NS
+recurrences support this analytic consumer and local PDE payment;
+no new Lean certificate or complete-family theorem is claimed.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

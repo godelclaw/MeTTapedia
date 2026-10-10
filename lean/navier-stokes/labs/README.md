@@ -72065,3 +72065,142 @@ parent sources remain. CPA5 checks this transfer on a joint field with
 both generated planar phases. These identities transfer to actual family
 histories without asserting that the separate zero-reference pair is a
 reached seam. The complete repeated-phase price remains open.
+
+## A joint phase reserve and its complete physical defects
+
+`physical_joint_phase_reserve.py` tests a correction of the complete
+physical bill on the actual original-heat departure. Keep the same
+`u=a+q`, `a=heat(u0)`, `r=Rq`, fixed `v=(I-Q_K)r`, banks and spent
+history. Set `e=(r+Jr)/2`, `o=(r-Jr)/2`, where `Jr(x)=r(-x)`, and
+
+    F(r)=||r||4^4,
+    M=2 integral |e|^2|o|^2+4 integral(e dot o)^2.
+
+Parity gives `F(r)=F(e)+F(o)+M`. Cauchy gives `0<=M<=3F(r)/4`:
+with `x=|e|^2,y=|o|^2,z=e dot o`, the exact certificate is
+`3(x^2+y^2)-(2xy+4z^2)=3(x-y)^2+4(xy-z^2)>=0`.
+Both phase fields and their common spatial choices are retained.
+
+The complete derivative is
+
+    DM[r;zeta]=4 integral[(e dot zeta_e)|o|^2+|e|^2(o dot zeta_o)]
+              +8 integral(e dot o)(zeta_e dot o+e dot zeta_o).
+
+Its actual nonlinear source is `zeta=R N(u)`, with **every** original,
+coarse and generated parent. It is not replaced by `N(r)`. The exact
+heat release, with all physical diffusions nonnegative, is
+
+    DM[r;nu Delta r]=-D_r+D_e+D_o,
+    D_w=2nu||grad|w|^2||2^2+4nu|||w|grad w||2^2.
+
+Subtracting `beta_C M/8` from the accepted `S_phys` retains
+`(29/32)beta_C F(r)`. The heat term leaves `D_r/16` and adds
+`(D_e+D_o)/8`. The discount's new growth term is bounded by
+`(3/29)k_C(S_phys-beta_C M/8)`, so one originally capped extra
+discount pays it. Define
+
+    rho=exp(-(3/29) integral_0^t k_C), xi=rho beta_C,
+    Sigma=rho(S_phys-beta_C M/8),
+    B_phase=P(v)-DM[r;R N(u)]/8,
+    D_phase=D_r/16+(D_e+D_o)/8.
+
+Every available smooth mean-zero unforced periodic prefix then has
+
+    Sigma>=(29/32)xi||r||4^4,
+    Sigma(0)=B_C+R_P(0),
+    Sigma_prime+xi D_phase<=xi B_phase.
+
+There is no added initial capital because the actual original `r(0)=0`.
+The **open** theorem is one finite original `R_phase>=0` and fixed
+`0<=theta_phase<1` paying **every** same-datum prefix by
+
+    integral_0^T xi B_phase
+       <=R_phase+theta_phase integral_0^T xi D_phase.
+
+It would control the full departure fourth moment by
+`(32/29)exp((32/29)K_C)(B_C+R_P(0)+R_phase)` and feed the established
+analytic periodic continuation bridge. The new variation's parent terms
+have not automatically inherited the preceding parent payments.
+
+Complete original NS recurrences for
+`u0=(A cos y+B cos z,0,C cos x)` give a uniform positive joint birth:
+
+    M(r(t))=m t^10+O(t^11),
+    m=A^4B^4C^4(1249A^2+613B^2+1306C^2)/13436928>0, ABC!=0.
+
+Both complete noncaloric phase sources remain, and
+`DM[r;R N(u)]=10m t^9+O(t^10)`, while the heat term is `O(t^10)`.
+For any fixed cutoff `v=O(t^2)`, so `P(v)=O(t^10)`. Thus
+
+    B_phase=-(5/4)m t^9+O(t^10)<0
+
+on one actual original short interval at every independent finite
+nondegenerate amplitude and positive viscosity. Each prefix there has
+`R_phase=0,theta_phase=0`. Original local smooth bounds justify the
+Taylor transfer. This is a **local** physical price, not payment of a
+prescribed longer horizon. It cannot be restarted at later seams.
+
+The prior actual full-velocity phase pair also has negative corrected
+initial slopes for both evolving parent signs. These zero-reference
+histories remain distinct from original-heat departures; no reachability
+or initial-capital transfer is inferred.
+
+An adversarial invariant class shows the correction's limit. Pure odd
+velocity is preserved by the actual unforced NS equation, since heat
+and `N(o,o)` are odd. The complete smooth three-dimensional sine datum
+
+    w=(4/3)(1,2,-1)sin(2x+2z)+(2/5)(2,1,-1)sin(2y+2z)
+      -(2/7)(1,1,-1)sin(2x+2y+4z)-(1/100)(0,1,0)sin(6x)
+
+has `M=DM[w;N(w)]=0`, but
+`P(w)=53696354/136434375>0` and
+`D_w/nu=2185925693597843/1080450000000`.
+For `u0=Lw` observed with zero reference, the physical bill scales as
+`L^5`, while retained diffusion scales as `nu L^4`. Therefore a universal
+instantaneous fractional-diffusion price with **zero original allowance**
+fails at sufficiently large finite amplitude, for any coefficient of
+this cross correction. A finite nonzero original history allowance remains
+possible. These actual local data are not asserted as reached original
+coupled-family seams, and no blowup construction is claimed.
+
+The same invariant class has a concrete actual original-heat departure.
+Odd `u0` gives odd heat parent, `q` and `r=Rq`, so the entire cross
+correction remains zero. Put `z0=R N(w)`. Complete exact operators give
+
+    i0=P(z0)=8037199213838747281529584833269438/
+                       320230271408046187711050604248046875 > 0,
+    d0=D_z0/nu=1171893744040800114812/619328922802734375 > 0.
+
+For `u0=Lw`, actual local NS transfer gives
+`r(t)=L^2 t z0+O(t^2)`, `P(r)=L^10 i0 t^5+O(t^6)>0` and
+`D_r=nu L^8 d0 t^4+O(t^5)`. The preserved even-frequency lattice has
+`v=r` at `K=1`. Thus permanent corrected-bill depletion fails on
+actual original-heat histories in this general-data class.
+
+An amplitude rescaling tests instantaneous payment on reached departures.
+Set `tau=L t,epsilon=nu/L`. Common original local smooth estimates for
+`0<epsilon<=1` give uniform Taylor remainders for the fixed datum w.
+At one fixed small `tau0`, they give
+`P(r_epsilon)>=i0 tau0^5/2` and
+`D_r_epsilon/epsilon<=2d0 tau0^4`. The actual bill-to-retained-diffusion
+ratio at `t=tau0/L` is at least `4L i0 tau0/(3nu d0)`, so it exceeds
+every fixed fractional price at sufficiently large finite L.
+This analytic actual-history obstruction retains positive viscosity.
+It does not refute a weighted all-prefix original allowance: the actual
+discount may change under rescaling. Coupled-family reachability and
+blowup are not asserted.
+
+JPR1--JPR8 pin 118 incoming sources and receipts. They check complete
+joint operators, actual original source reconstruction, independent
+gradient diffusion and heat release, coercivity and original-bank
+algebra, all-amplitude coefficients, five independent full NS recurrences,
+both local parent signs and the explicit invariant odd datum.
+Independent full NS jets also reconstruct the original-heat departure
+source used in the reached-history obstruction.
+The all-prefix consumer and local actual-history payments are analytic,
+not new Lean PDE certificates. Repeated phase creation, return and
+regeneration, intrinsic odd-sector pressure, full-family payment,
+certified norm alignment, arbitrary data/scales and whole-space transfer
+remain open.
+
+    python3 lean/navier-stokes/labs/physical_joint_phase_reserve.py
