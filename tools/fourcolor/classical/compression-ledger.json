@@ -8105,5 +8105,30 @@
     "kernel_seconds_saved": 0,
     "next_obligation": "A compatible fine-scale cap recolouring or different decreasing operation, with actual cap and phase-closed map correspondence; then derive global source guards and branched supply.",
     "original_cap_colour_readback_proved": true
+  },
+  "refined_cap_shell_and_joint_row": {
+    "status": "Kernel-checked original cap shell geometry and explicit joint row witnesses; recursive cap paths and complete terminal colourings have finite normalized-model verification only.",
+    "receipt": "refined-cap-shell-measurements.json",
+    "finite_replay": "refined-cap-shell-path-replay.json",
+    "uniform_geometry_domain": "Every refinement frequency k; nonempty boundary lemmas require k > 0.",
+    "original_cap_vertices": "5*k*k",
+    "ordered_shell_lengths": "5*(2*r+1) for 0 <= r < k",
+    "uniform_joint_row_domain": "Every positive circumference; two distinct exceptional ports for the exchange.",
+    "audit_roots": 10,
+    "audit_dependency_declarations": 5953,
+    "finite_terminal_cases": 221,
+    "finite_vertices_checked": 318410,
+    "finite_frequency_domain": "1..16",
+    "colouring_search_used": false,
+    "new_colour_table_bytes": 0,
+    "uniform_cap_path_proved": false,
+    "phase_closed_terminal_correspondence_proved": false,
+    "native_terminal_proved": false,
+    "global_source_guards_derived": false,
+    "branched_transport_proved": false,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Prove the recursive cap path and compatible colouring uniformly, identify the actual phaseClosed terminal, then derive source guards and transport through branched constructors."
   }
 }

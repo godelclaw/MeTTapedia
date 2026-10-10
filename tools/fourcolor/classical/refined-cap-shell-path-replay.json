@@ -1,0 +1,22 @@
+{
+  "scope": "Exact finite normalized model; uniform cap path and phaseClosed correspondence remain open",
+  "frequency_range": [
+    1,
+    16
+  ],
+  "height_selection": "distinct elements of {1,2,k}",
+  "phase_selection": "distinct elements of {0,1,k//2,k,5*k-1}",
+  "cap_paths_checked": 136,
+  "cases": 221,
+  "vertices_checked": 318410,
+  "case_digest": "a39a208881f3a90c619b1f1818f4d6639567933ffaf83ff1694e4938f0e960aa",
+  "source_sha256": {
+    "tools/fourcolor/classical/check_refined_cap_shell_path.py": "48ec9c7b2b6367c4db23fc846b04fe2a55e453f8ed63c7ec23443002cb4ac375",
+    "tools/fourcolor/classical/check_refined_belt_successor.py": "07b4588e8179f377dbab19841e6699658000a5288a42b5bcc394d9b0257a6e91",
+    "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapShellGeometry.lean": "772f2a58f99bd7df554481693486f2f7e240c42001b11697881f97ce76dca8e3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TwoExceptionalPortRow.lean": "b5eac4169cae7aa056b79c14b4f2b99830baa462478b8bab0449ab256d34a7a0"
+  },
+  "catalogue_entries_removed": 0,
+  "new_colour_table_bytes": 0
+}

@@ -1,5 +1,25 @@
 # Classical Four Colour sources and compression baseline
 
+The [cap-shell receipt](refined-cap-shell-measurements.json) records uniform
+Lean geometry for the original refined north cap. Five-panel shells of
+lengths `5,15,25,...` cover its `5k²` vertices exactly. Every cyclic edge,
+radial edge and outer port is read from the original fine involution.
+Two explicit row laws retain a common cyclic colouring: a two-colour word
+crosses unchanged, while two differently coloured exceptional ports exchange
+colours. Both laws are uniform in the circumference; cyclic attachment
+rotation retains the same witness.
+
+The [finite construction replay](refined-cap-shell-path-replay.json), checked
+by `python3 tools/fourcolor/classical/check_refined_cap_shell_path.py --check`,
+builds a recursive spanning path in each cap and colours its edges alternately.
+Two exceptional ports join the cap witnesses to every intervening row.
+All edge mates and cubic stars pass in 221 normalized terminal models,
+covering 318,410 vertices at frequencies one through sixteen. The construction
+uses no colouring search or stored witness table. Its uniform cap-path proof
+and correspondence with the actual Lean `phaseClosed` terminal remain open.
+Global source guards and branched transport also remain open. This milestone
+earns no catalogue, classical dependency or checking-time saving.
+
 The [refined-cap palette receipt](refined-cap-palette-measurements.json)
 records a uniform native colouring law and a terminal-policy obstruction.
 Every coarse side palette lifts to actual fine edges and ordered boundary

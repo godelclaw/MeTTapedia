@@ -17,6 +17,7 @@ import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowGrowthReductionAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralContinuationAudit
 import Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit
+import Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -147,6 +148,16 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+The original refined north cap is exactly represented by concentric
+five-panel shells. Its cyclic edges, radial edges and ordered outer ports
+retain the original fine involution. Two explicit row laws carry a common
+cyclic colouring: two-colour words cross unchanged, and two differently
+coloured exceptional ports exchange their colours. These are uniform
+geometry and row theorems. The recursive cap-path colouring is currently
+checked only by a separate finite normalized-model replay; its uniform proof,
+actual phase-closed sewing, global source guards and branched transport
+remain open. No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller
 map whose proper colouring cannot be repaired by any finite whole-map Kempe

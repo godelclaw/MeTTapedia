@@ -1,0 +1,63 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_ORIGINAL_CAP_SHELL_GEOMETRY_AND_JOINT_ROW_LAWS; COMPLETE_CAP_PATH_AND_TERMINAL_ONLY_FINITE_MODEL_EVIDENCE",
+  "proved": [
+    "Original cap vertices are exactly equivalent to five-panel concentric shell positions.",
+    "Original cap cardinality is 5*k*k, with shell lengths 5*(2*r+1).",
+    "Cyclic up/down edges, panel seams, radial edges and ordered outer ports are original fine darts.",
+    "Every red/blue boundary word has an explicit actual row witness with the same output word.",
+    "Two different exceptional ports exchange blue/purple through one actual row; cyclic rotation retains the witness."
+  ],
+  "audit": {
+    "roots": 10,
+    "dependency_declarations": 5953,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 14970,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapShellGeometry.lean": "772f2a58f99bd7df554481693486f2f7e240c42001b11697881f97ce76dca8e3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TwoExceptionalPortRow.lean": "b5eac4169cae7aa056b79c14b4f2b99830baa462478b8bab0449ab256d34a7a0",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapShellAudit.lean": "09212a3529b4d8095e6c90b13bdfd80afeb254d35d3890b59895e354a55458f3"
+  },
+  "olean_bytes": 1602360,
+  "olean_sha256": {
+    "RefinedCapShellGeometry": "51341b9810b8ba548c9be2e5a33e737d47e3ae571cc908e681d314403bcd5b75",
+    "TwoExceptionalPortRow": "d04df0788ec1ad7e6c964e72f68b79375466b6da04b76696e24e2e8fc5fca13a",
+    "RefinedCapShellAudit": "2da03f1e8efb0a3840b17809d9d7880aee02dd0846a01afb36198a122410fe95"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "cap_geometry": 3.8,
+    "joint_row": 2.1,
+    "audit": 3.9
+  },
+  "main_gate": {
+    "passed": true,
+    "jobs": 11387,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit",
+    "scope": "Integrated lane build; available dependencies reused."
+  },
+  "finite_replay": {
+    "receipt": "refined-cap-shell-path-replay.json",
+    "cases": 221,
+    "vertices_checked": 318410,
+    "uniform_cap_path_proved": false,
+    "phase_closed_correspondence_proved": false,
+    "colouring_search_used": false,
+    "new_colour_table_bytes": 0
+  },
+  "open": [
+    "Uniform cap-path construction and compatible colouring proof.",
+    "Actual phaseClosed terminal sewing correspondence.",
+    "Global source guards.",
+    "Branched constructor transport and recursive class closure.",
+    "Compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}
