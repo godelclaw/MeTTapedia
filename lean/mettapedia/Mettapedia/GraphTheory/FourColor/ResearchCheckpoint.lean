@@ -20,6 +20,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapColouringAudit
 import Mettapedia.GraphTheory.FourColor.RefinedBeltTerminalPortsAudit
+import Mettapedia.GraphTheory.FourColor.RefinedCapExteriorAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -165,8 +166,13 @@ matches the formula to recursive cap paths and joins complete terminal
 models. The complete literal belt now has both original terminal interfaces
 identified, including the southern panel offset and reversed segment.
 This port correspondence retains actual edge identity and cyclic order.
-The common phase-closed colouring, complete exterior classification,
-global source guards and branched transport remain open.
+Every original A and B belt vertex now lies in the complete embedded tube;
+the exact vertex count excludes additional vertices. The retained exterior
+is therefore precisely the two original caps. A southern reflection
+preserves their internal mates, and the uniform cap construction gives a
+genuine colouring of that actual exterior with both original words read
+back. A common phase-closed colouring, global source guards and branched
+transport remain open.
 No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller

@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [actual cap-exterior receipt](refined-cap-exterior-measurements.json)
+records uniform classification and colouring of the complete belt's retained
+exterior. Every original A and B belt vertex is observed by its facial
+traversal; their exact count exhausts the tube embedding. Thus precisely the
+two original polar caps remain. The southern panel reflection preserves
+every internal cap edge. The uniform shell colourings now give an actual
+exterior witness, with both ordered words read on the original ports.
+Choosing their attachments and seeds jointly to colour the shortened tube
+remains open. Global source guards and branched class closure also remain
+open; no classical dependency or catalogue entry is removed.
+
 The [terminal-port receipt](refined-belt-terminal-port-measurements.json)
 records a uniform correspondence for the complete original refined belt.
 A tube traversal lifts through the actual embedded stars to the same

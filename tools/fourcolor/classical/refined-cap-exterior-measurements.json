@@ -1,0 +1,70 @@
+{
+  "status": "KERNEL_CHECKED_ACTUAL_TWO_CAP_EXTERIOR_AND_COLOURING; SHORTENED_TUBE_COMPATIBILITY_OPEN",
+  "uniform_domain": "Every positive refinement frequency k and every rotation-compatible complete belt with the stated original input alignment. Geometric existence still takes the short-face source hypothesis.",
+  "proved": [
+    "Original entry and output cursor observations supply every A and B belt vertex.",
+    "Injective rectangular coordinates have exactly the tube vertex cardinality and exhaust its embedded image.",
+    "The retained exterior consists precisely of the original north and south caps.",
+    "The southern panel reflection preserves all original internal cap mates.",
+    "Uniform cap witnesses colour the actual retained exterior for arbitrary attachment parameters and nonred seeds.",
+    "Both ordered boundary words are read on the actual original ports, including the southern reflection and reversed segment."
+  ],
+  "embedding_image_layers": [
+    1,
+    2
+  ],
+  "retained_exterior_layers": [
+    0,
+    3
+  ],
+  "tube_vertices": "10*k*k",
+  "exterior_vertices": "10*k*k",
+  "colour_witness": "SideColoring of the actual outsideKeep predicate, preserving internal mates, nonzero colours and distinct colours at each vertex.",
+  "source_geometry_input": "Every source face orbit has cardinality five or six is still supplied to independent tube recognition.",
+  "audit": {
+    "roots": 14,
+    "dependency_declarations": 10838,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 20384,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedBeltExterior.lean": "9c57a6ce2080fa0d722e4c4c87924134a3ee91239e3413451aab0e58e9a058f3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapExteriorColouring.lean": "4b7798082204f404a1fe4dc127c6f6141ba861d5260a1ec7c8b1fbde60f46b1f",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapExteriorAudit.lean": "8b8a3232efebab3f4bfe3123ade3ee31c35b9e5fdb8f636425f81943cfa9be8b"
+  },
+  "olean_bytes": 1748600,
+  "olean_sha256": {
+    "RefinedBeltExterior": "bd2bcd6acf9dd689b8f8227560b53b03e1fb2dd91b5848a29c99c329c4db0387",
+    "RefinedCapExteriorColouring": "47a9e405de616799fae061459e55bb3e3a2ff40b5e1234c4787ba6bfd7e4215c",
+    "RefinedCapExteriorAudit": "87ca49e2db4d36b0d624ecbf350f01144a32a626e4188bfee130667f6c6ba322"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "exterior_classification": 4.8,
+    "exterior_colouring": 4.5,
+    "audit": 6.4
+  },
+  "new_colour_or_strategy_table_bytes": 0,
+  "open": [
+    "Joint attachment and seed choices giving the actual phaseClosed terminal colouring.",
+    "Independent global source guards.",
+    "Branched constructor transport and recursive class closure.",
+    "Residual and chorded control integration for the enlarged reduction branch.",
+    "Compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11395,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}

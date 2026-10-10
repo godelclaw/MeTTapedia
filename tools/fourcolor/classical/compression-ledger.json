@@ -8174,5 +8174,26 @@
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
     "next_obligation": "Classify the actual retained exterior, construct a common terminal colouring using both cap witnesses and the derived original port order, then derive source guards and class closure."
+  },
+  "refined_cap_actual_exterior": {
+    "status": "Kernel-checked complete belt image, original two-cap exterior classification and actual exterior colouring; shortened-tube compatibility remains open.",
+    "receipt": "refined-cap-exterior-measurements.json",
+    "uniform_domain": "Every positive refinement frequency k and every rotation-compatible complete belt with the stated original input alignment. Geometric existence still takes the short-face source hypothesis.",
+    "full_retained_exterior_classification_proved": true,
+    "southern_internal_reflection_proved": true,
+    "actual_exterior_colour_witness_proved": true,
+    "both_original_boundary_words_proved": true,
+    "actual_phase_closed_terminal_join_proved": false,
+    "global_source_guards_derived": false,
+    "branched_transport_proved": false,
+    "recursive_class_closure_proved": false,
+    "audit_roots": 14,
+    "audit_dependency_declarations": 10838,
+    "source_bytes": 20384,
+    "new_colour_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Choose both cap attachments and seeds jointly, prove their actual words match a permitted shortened tube, and glue one complete terminal colouring; then derive source guards and class closure."
   }
 }
