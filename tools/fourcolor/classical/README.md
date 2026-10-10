@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+The [independent source-face receipt](refined-source-face-measurements.json)
+records a uniform facial classification for literal triangular refinement.
+Original corners retain their entire coarse facial orbit and length.
+Noncorner coarse-edge points cross to the adjacent cell in three steps and
+return in three more; interior points have six-step cycles. The current
+template's five-step coarse periods are checked once on sixty coarse darts.
+Every positive fine frequency therefore has five/six faces, without a
+supplied short-face guard. Literal belt recognition, native terminal sewing
+and stopped reconstruction consume this derived result. Source bridgeless
+spherical geometry, contextual branching and enlarged induction-class
+closure remain open. No colouring table, classical dependency saving or
+catalogue reduction is claimed.
+
 The [actual native-terminal receipt](refined-cap-terminal-measurements.json)
 records a uniform joint colouring of both original caps and the literal
 phase-shortened belt. Selecting the southern attachment by its original
@@ -10,10 +23,10 @@ Tait colouring and reads back every retained exterior dart. The canonical
 stop has one or two rows; every proper final input reconstructs the original
 source. Two successive reductions share one intermediate colouring and
 remove `40k` vertices. Sixteen audited roots use only standard axioms, with
-no complete Four Colour endpoint or new colouring table. Short-face and
-bridgeless spherical source geometry remain inputs. Independent source
-guards, branched constructor closure and enlarged coverage remain open;
-no classical dependency or catalogue entry is removed.
+no complete Four Colour endpoint or new colouring table. The subsequent
+source-face consumer above supplies its short-face input. Bridgeless
+spherical source geometry, branched constructor closure and enlarged
+coverage remain open; no classical dependency or catalogue entry is removed.
 
 The [actual cap-exterior receipt](refined-cap-exterior-measurements.json)
 records uniform classification and colouring of the complete belt's retained

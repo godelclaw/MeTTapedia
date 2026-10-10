@@ -1,0 +1,113 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_CONSTRUCTOR_FACE_SUPPLY_WITH_LITERAL_REDUCTION_CONSUMERS; SOURCE_TOPOLOGY_AND_ENLARGED_CLOSURE_OPEN",
+  "uniform_domain": "Every positive refinement frequency and every finite coarse cell pairing satisfying the constructor involution and distinct-cell conditions. Original corner orbit lengths are retained exactly; all other fine faces are hexagonal. Coarse five/six faces therefore supply fine five/six faces.",
+  "actual_source": "The current literal twenty-cell coarse template has five-step face periods on its sixty coarse darts. The uniform constructor theorem derives ShortFaces at every positive frequency without supplying that guard.",
+  "proved": [
+    "The actual fine face permutation follows the coarse face permutation at each original corner.",
+    "Corner embedding is injective, and original corner orbit lengths are retained exactly.",
+    "Each positive coarse-edge segment reaches its complementary segment in the adjacent cell after three actual facial steps and returns after three more.",
+    "The second and third steps cannot close early, so each such fine face has exactly six darts.",
+    "Every interior fine face has exactly six darts; the resulting classification covers every original fine dart.",
+    "The current coarse template has face length five, supplying the actual global fine five/six-face guard.",
+    "Literal original-belt supply and native terminal sewing consume the derived guard.",
+    "Canonical stopped reconstruction and the native two-step consumer no longer take ShortFaces as an input."
+  ],
+  "remaining_source_geometry_input": "BridgelessSphericalCubicMapData of the actual refined source, including connectedness and spherical embedding.",
+  "source_class_preservation_claimed": false,
+  "finite_base": {
+    "coarse_darts": 60,
+    "check": "One fixed coarse five-step permutation identity, verified with decide +kernel.",
+    "independent_of_refinement_frequency": true,
+    "new_colour_or_strategy_table_bytes": 0
+  },
+  "consumers": {
+    "canonical_rows": "One or two physical rows.",
+    "removed_pairs": "r=(k-1)/2",
+    "vertex_loss": "20*k*r",
+    "universal_final_input_reconstruction": true,
+    "native_two_step_common_intermediate_witness": true,
+    "two_step_vertex_loss": "40*k",
+    "source_bridgeless_spherical_geometry_retained_as_input": true
+  },
+  "audit": {
+    "roots": 15,
+    "dependency_declarations": 13534,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 30076,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementFaces.lean": "6d373b54a92eab2f7316cfc9fb8171206130d730be6c9a0b8c743c0f08a4cbe6",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementFaceLengths.lean": "a18c520a49d2ac29b5d0ea4ceee03cd683ef517c21e57674f81645fa5781c8a4",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralFaceSupply.lean": "c5cd618e5752dd0fbf255db20bb83de6ff5a8a794dc40bc16c0def4fdd6bb6cc",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralFaceSupplyAudit.lean": "7b69e00fdfd7a6f5564fa3fcd304a8ee2db50a063657164421a7ad9122d2c30d"
+  },
+  "olean_bytes": 2284560,
+  "olean_sha256": {
+    "TriangularRefinementFaces": "e7711be06139f5911db2b02f9d552118bd1ca8d27e2adbd4e72869224bbc94ef",
+    "TriangularRefinementFaceLengths": "b65c53bae7e8deccf650332e7235f6f4e0daab3a25e69c0878f871126f91857b",
+    "RefinedIcosahedralFaceSupply": "2ab611db302c20f0af58857f9bded61e60b17c46a32750d7c28266a24ae18353",
+    "RefinedIcosahedralFaceSupplyAudit": "ce9d4f36c8d9aa14a067660391e96eda5e535a1ec68033901fc10f142c219f87"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "TriangularRefinementFaces": 4.4,
+    "TriangularRefinementFaceLengths": 4.7,
+    "RefinedIcosahedralFaceSupply": 6.3,
+    "RefinedIcosahedralFaceSupplyAudit": 6.9
+  },
+  "finite_literal_face_replay": {
+    "command": "python3 tools/fourcolor/classical/check_refined_face_walks.py --check",
+    "receipt": "refined-face-walk-replay.json",
+    "frequencies": [
+      1,
+      12
+    ],
+    "actual_darts_checked": 39000,
+    "positive_boundary_segments_checked": 3960,
+    "scope": "Finite discovery controls; the uniform Lean proof is independent of this replay. Face-count formulas in this replay are not credited as uniform Lean face-count theorems."
+  },
+  "preserved_controls": [
+    {
+      "command": "python3 tools/fourcolor/classical/check_residual_joint_repair.py --check",
+      "passed": true,
+      "scope": "The preserved residual has six physical component switches, one palette swap and a literal terminal. This does not establish an enlarged uniform supply theorem."
+    },
+    {
+      "command": "python3 tools/fourcolor/classical/check_branched_constructor_repair.py --check",
+      "passed": true,
+      "constructions": 5,
+      "smaller_fields_checked": 2142,
+      "scope": "Finite overlapping B00 construction controls with shared actual witnesses; not a uniform branched reduction theorem."
+    },
+    {
+      "command": "python3 tools/fourcolor/classical/check_refined_cap_shell_path.py --check",
+      "passed": true,
+      "normalized_terminal_models": 221,
+      "vertices_checked": 318410,
+      "scope": "Preserved finite construction controls; not independent source topology or enlarged-class closure."
+    }
+  ],
+  "open": [
+    "Derive connectedness, bridgelessness, spherical embedding and cyclic vertex rotations from the literal source constructor.",
+    "Prove contextual and branched recognition and universal compatible repair while retaining original chords and shared exterior components.",
+    "Prove recursive closure and terminating progress or a native terminal for a genuinely enlarged geometric constructor class.",
+    "Integrate preserved residual and chorded stopping controls into the independently supplied enlarged branch.",
+    "Integrate one named enlarged coverage branch.",
+    "Prove compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11404,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}

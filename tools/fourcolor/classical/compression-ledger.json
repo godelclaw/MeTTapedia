@@ -8216,6 +8216,31 @@
     "coverage_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
-    "next_obligation": "Derive global source geometry from the constructor, transport supply and every guard through branched operations, and integrate a closed enlarged induction branch including its preserved residual and chorded controls."
+    "next_obligation": "The subsequent source-face theorem derives ShortFaces. Derive the remaining bridgeless spherical source geometry, transport supply and every repair guard through contextual or branched operations, and integrate a closed enlarged induction branch including its preserved residual and chorded controls.",
+    "source_short_face_guard_derived_by": "refined-source-face-measurements.json"
+  },
+  "refined_source_face_supply": {
+    "status": "Kernel-checked uniform corner-orbit preservation and new hexagonal faces supply actual source ShortFaces without assuming it; literal belt, native terminal and repeated reconstruction consume the guard.",
+    "receipt": "refined-source-face-measurements.json",
+    "generic_uniform_domain": "Every positive frequency over a finite coarse constructor with involutive distinct-cell edge pairing.",
+    "original_corner_lengths_preserved": true,
+    "all_other_fine_faces_hexagonal": true,
+    "actual_short_face_guard_derived": true,
+    "coarse_fixed_base_darts": 60,
+    "literal_belt_consumer_proved": true,
+    "native_terminal_consumer_proved": true,
+    "universal_stopped_reconstruction_consumer_proved": true,
+    "native_two_step_consumer_proved": true,
+    "source_bridgeless_spherical_geometry_derived": false,
+    "branched_transport_proved": false,
+    "recursive_enlarged_class_closure_proved": false,
+    "audit_roots": 15,
+    "audit_dependency_declarations": 13534,
+    "source_bytes": 30076,
+    "new_colour_or_strategy_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Derive the remaining source topology and prove independently supplied, universally repairable, class-preserving progress in an enlarged constructor branch, retaining the residual and chorded controls."
   }
 }

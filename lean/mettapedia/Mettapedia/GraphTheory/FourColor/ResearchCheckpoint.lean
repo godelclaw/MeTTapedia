@@ -22,6 +22,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedCapColouringAudit
 import Mettapedia.GraphTheory.FourColor.RefinedBeltTerminalPortsAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapExteriorAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapTerminalAudit
+import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralFaceSupplyAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -177,7 +178,13 @@ colouring at every permitted phase and residual height. The canonical stop
 retains one or two rows and has a native colouring. Every proper final input
 reconstructs the source, and the two-step consumer shares one intermediate
 field while removing forty times the refinement frequency vertices.
-Global source guards and branched constructor closure remain open.
+Coarse corner faces retain their whole original orbit lengths, while every
+new fine face has a six-step cycle. The current coarse template's periods
+are checked once on sixty coarse darts. Thus the global five/six-face guard
+is now derived at every positive refinement frequency and consumed by
+literal belt supply, native terminal sewing and stopped reconstruction.
+Source bridgeless spherical geometry and branched constructor closure
+remain open.
 No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller

@@ -1,0 +1,123 @@
+{
+  "scope": "Finite literal source walks; global topology and branched closure remain open.",
+  "source_sha256": {
+    "tools/fourcolor/classical/check_refined_face_walks.py": "720e33e8b03aa2b55f3294191285a4708fb00eb3b7bb47fb6af91f8fc556e31f",
+    "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularCellSubdivision.lean": "7cef7aebd89bb22f448794a75ebffd289d99492a8e21bd50eccbf6df26537954",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinement.lean": "fb1989e5b5c1d83a3b326818e88aac10a564c9a100648514d97e6c39b7ca6096",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralBelt.lean": "e3abe945ca866a13b15ec7cb4bfedf9fed16b0647ea6ccd48bcb1e062c412a32",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementFaces.lean": "6d373b54a92eab2f7316cfc9fb8171206130d730be6c9a0b8c743c0f08a4cbe6",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementFaceLengths.lean": "a18c520a49d2ac29b5d0ea4ceee03cd683ef517c21e57674f81645fa5781c8a4",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralFaceSupply.lean": "c5cd618e5752dd0fbf255db20bb83de6ff5a8a794dc40bc16c0def4fdd6bb6cc"
+  },
+  "records": [
+    {
+      "frequency": 1,
+      "darts": 60,
+      "boundary_half_walks": 0,
+      "faces": {
+        "5": 12,
+        "6": 0
+      }
+    },
+    {
+      "frequency": 2,
+      "darts": 240,
+      "boundary_half_walks": 60,
+      "faces": {
+        "5": 12,
+        "6": 30
+      }
+    },
+    {
+      "frequency": 3,
+      "darts": 540,
+      "boundary_half_walks": 120,
+      "faces": {
+        "5": 12,
+        "6": 80
+      }
+    },
+    {
+      "frequency": 4,
+      "darts": 960,
+      "boundary_half_walks": 180,
+      "faces": {
+        "5": 12,
+        "6": 150
+      }
+    },
+    {
+      "frequency": 5,
+      "darts": 1500,
+      "boundary_half_walks": 240,
+      "faces": {
+        "5": 12,
+        "6": 240
+      }
+    },
+    {
+      "frequency": 6,
+      "darts": 2160,
+      "boundary_half_walks": 300,
+      "faces": {
+        "5": 12,
+        "6": 350
+      }
+    },
+    {
+      "frequency": 7,
+      "darts": 2940,
+      "boundary_half_walks": 360,
+      "faces": {
+        "5": 12,
+        "6": 480
+      }
+    },
+    {
+      "frequency": 8,
+      "darts": 3840,
+      "boundary_half_walks": 420,
+      "faces": {
+        "5": 12,
+        "6": 630
+      }
+    },
+    {
+      "frequency": 9,
+      "darts": 4860,
+      "boundary_half_walks": 480,
+      "faces": {
+        "5": 12,
+        "6": 800
+      }
+    },
+    {
+      "frequency": 10,
+      "darts": 6000,
+      "boundary_half_walks": 540,
+      "faces": {
+        "5": 12,
+        "6": 990
+      }
+    },
+    {
+      "frequency": 11,
+      "darts": 7260,
+      "boundary_half_walks": 600,
+      "faces": {
+        "5": 12,
+        "6": 1200
+      }
+    },
+    {
+      "frequency": 12,
+      "darts": 8640,
+      "boundary_half_walks": 660,
+      "faces": {
+        "5": 12,
+        "6": 1430
+      }
+    }
+  ]
+}
