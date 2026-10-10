@@ -3989,3 +3989,36 @@ Constructor recognition and guards, square class preservation, transport of
 the controls to the Lean operations and bases, and unbounded internal family
 continuation remain open. No catalogue entry, certificate dependency or
 measured kernel-time saving is credited by this result.
+
+### A branched construction without a diamond corner
+
+The [supply replay](branched-diamond-supply-replay.json), reproduced by
+`python3 tools/fourcolor/classical/check_branched_diamond_supply.py --check`,
+tests all sixty admissible `B(1,1)` insertions on the 180-vertex Goldberg
+`GP(3,0)` control. Every constructed 190-vertex rotation has no six-, seven-
+or eight-port diamond face mask anywhere. The selected source has twelve
+pentagons and eighty hexagons; its child has twelve pentagons and eighty-five
+hexagons. Every face in both rotations has at most one pentagonal neighbour.
+The program checks the complete cyclic orders, connectedness, bridgelessness
+and spherical Euler count. These are independent program checks, not a
+kernel-certified constructor correspondence or a universal coverage theorem.
+
+This defeats the proposed supply implication from an arbitrary admitted
+branched construction to one of the current diamond patterns. The earlier
+264 insertion sites were on two small controls and do not establish that
+implication. The construction operation follows Brinkmann, Goedgebeur and
+McKay, [*The Generation of Fullerenes*](https://arxiv.org/abs/1207.7010v2),
+Figures 1 and 2; geometric construction does not itself prove colouring repair.
+
+The same replay retains one complete smaller colouring and checks a physical
+two-colour component switch in the actual exterior. That switch changes
+ordered ports 5 and 10 and permits a proper colouring of the complete child.
+The twenty-vertex constructed interior retains all four original chords and
+its twelve ordered ports. Replay verifies the recorded component and the
+reconstruction; it does not repeat the search for the source colouring or
+the repair history. This is one successful input, not an all-input repair law.
+
+A bounded native geometry replay was stopped for cost; no new Lean theorem
+is credited by this experiment. Uniform branched repair, exact recognition,
+independently supplied continuing descent and coverage remain open. No
+catalogue entry, original certificate dependency or discharging rule is removed.
