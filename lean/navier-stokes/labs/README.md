@@ -71783,3 +71783,76 @@ seams. Universal physical estimates, actual all-prefix payment and local
 PDE transfer are **analytic, not newly Lean-certified**.
 
     python3 lean/navier-stokes/labs/caloric_low_parent_payment.py
+
+## Original payment of coarse pressure geometry
+
+`caloric_low_geometry_payment.py` checks a complete split of the remaining
+high-source pressure observer. Retain the actual q=u-heat(u0), r=Rq,
+h=(I-Q_K)q and eta_h=(I-Q_K)R N(h). Set b=Q_K r, v=r-b=Rh and
+s_h=Pi h. The fine source includes all generated parents:
+
+    eta_h=-R PLeray div(I-Q_K)F_h,
+    F_h=v tensor v+s_h tensor v+v tensor s_h.
+
+The vertical z-independent parent's self-source vanishes. Both pressure
+variation legs are four-linear in the observer. Telescoping the four
+full-r slots to v slots isolates terms with a coarse b slot. The heat
+maximum and gradient square function of that slot have a finite original
+Fourier-energy bound. The remaining three slots use L6 and the source
+uses its L2 heat square function. Pressure Hilbert exponents 3,6,3/2,2
+retain the exact spatial products; no pressure L-infinity bound or
+L2_heat(L6_space) trace estimate is assumed.
+
+With G=||grad|r|^2||2 and U=||grad s_h||2, the complete mixed bill is
+bounded by an original constant times
+
+    1+G^(9/5)+U^2+G^(3/2)U^(1/2).
+
+Young spends Dr/16 and leaves B_g+C_g U^2. Both constants are finite
+from E0,nu,K and the fixed torus. Actual and heat energy identities give
+int0T U^2<=2E0/nu=:D0 on **every** smooth prefix. Thus one original bank
+
+    R_g(t)=B_g(H-t)+C_g(D0-int0t U^2)>=0,
+    R_g(0)=B_g H+C_g D0
+
+pays the entire coarse-geometry variation over the prescribed horizon.
+It requires no smallness, positive stock, independent parent decay or
+future norm. The same bank is spent throughout; no seam supplies fresh
+capital. Uniform L4 and L6 Fourier interval projection bounds retain a
+leading bank of order K^15. Its constants are cutoff-dependent, so no uniform cutoff limit
+or moving-boundary price is obtained.
+
+The full activation decision is still needed. An exact fixture has
+positive P(Hr), negative P(Hv) and positive DP(Hv)[H eta_h] at tau=log2.
+Its complete DP(Hr)[H eta_h] is negative: the coarse geometry cancels
+the positive fine term. Using the fine forecast's activation would hide
+that term in the split. This is an operator fixture, not a certified
+reached coupled-family seam. A multiscale null-forecast fixture also
+retains genuine first-order high-source activation.
+
+Let alpha be 1 where the **full** forecast is positive, or where it is
+zero and the full high-source variation is positive; otherwise 0.
+The remaining joint bill and consumer are
+
+    Lambda_G=nu^-1 int0delta alpha DP(Hv)[H eta_h]-kC Vcold(r),
+    (Sigma_delta+R_a+R_K+R_g)' +betaC Dr/16<=betaC Lambda_G,
+    reserve>=betaC||r||4^4.
+
+One original R_G and fixed theta_G<1 paying **every** weighted Lambda_G
+prefix against Dr/16 would give the original cold contract with
+theta_cold=(3+theta_G)/4. The four fine slots still share the full
+activation, pressure, phases and generated parents; v is not an
+autonomous unforced fluid. This complete joint history, family regularity,
+general data, scale changes and whole-space transfer remain **open**.
+The analytic departure-L4 continuation bridge also needs exact Lean
+alignment.
+
+CLG1--CLG7 pin 112 incoming sources and receipts. Six exact complete
+fixtures check both pressure legs, all sixteen slot choices as one
+formal quartic identity, independent pressure-gradient/scalar forms,
+source reconstruction, square-function contraction, joint and null
+activation, dimensional interpolation, exact positive Young certificates
+and the same original bank composition. The universal inequalities and
+actual all-prefix payment are **analytic, not newly Lean-certified**.
+
+    python3 lean/navier-stokes/labs/caloric_low_geometry_payment.py

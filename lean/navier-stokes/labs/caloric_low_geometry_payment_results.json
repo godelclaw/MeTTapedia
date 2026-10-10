@@ -1,0 +1,1060 @@
+{
+  "source_sha256": "852878666a3ac00339c30cadad13a2df1908004efb1693ca5e9f57bdaf236e4b",
+  "input_receipt_sha256": "26986e46078b7c9a4659d0c79e4b869beff8bf36b246b81d21e3adc3333c0b23",
+  "complete_operator_fixtures": [
+    {
+      "fixture": "coarse_shear",
+      "cutoff": 1,
+      "full_forecast": {
+        "42": "14288/9135",
+        "56": "-4352/2025"
+      },
+      "fine_forecast": {
+        "56": "-4352/2025"
+      },
+      "full_variation": {
+        "42": "-843904/63945",
+        "56": "16520704/893025",
+        "90": "-42629885824/65121268275",
+        "104": "512/441"
+      },
+      "fine_variation": {
+        "56": "16520704/893025",
+        "104": "512/441"
+      },
+      "mixed_receiver": {
+        "42": "-1757696/115101",
+        "90": "-87296/115101"
+      },
+      "mixed_pressure": {
+        "42": "1193344/575505",
+        "90": "2877824/27722975"
+      },
+      "observer_slot_coefficients": [
+        {
+          "0": {
+            "56": "16520704/893025",
+            "104": "512/441"
+          },
+          "2": {
+            "42": "-1757696/115101",
+            "90": "-87296/115101"
+          }
+        },
+        {
+          "2": {
+            "42": "1193344/575505",
+            "90": "2877824/27722975"
+          }
+        }
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "62224/138915",
+        "full_tensor_norm_squared": "88692344/540225",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -4,
+            -4,
+            -8
+          ],
+          [
+            -4,
+            -2,
+            -6
+          ],
+          [
+            -4,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -4,
+            -6
+          ],
+          [
+            -2,
+            -2,
+            -4
+          ],
+          [
+            -2,
+            0,
+            -2
+          ],
+          [
+            -2,
+            2,
+            0
+          ],
+          [
+            0,
+            -4,
+            -4
+          ],
+          [
+            0,
+            -2,
+            -2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            2,
+            -2,
+            0
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            4,
+            0,
+            4
+          ],
+          [
+            4,
+            2,
+            6
+          ],
+          [
+            4,
+            4,
+            8
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    },
+    {
+      "fixture": "shared_planar_parent",
+      "cutoff": 1,
+      "full_forecast": {
+        "42": "14288/9135",
+        "56": "-4352/2025"
+      },
+      "fine_forecast": {
+        "56": "-4352/2025"
+      },
+      "full_variation": {
+        "28": "7600/4131",
+        "42": "-843904/63945",
+        "48": "344/7203",
+        "56": "16520704/893025",
+        "72": "-2792/191835",
+        "90": "-42629885824/65121268275",
+        "104": "512/441"
+      },
+      "fine_variation": {
+        "56": "16520704/893025",
+        "104": "512/441"
+      },
+      "mixed_receiver": {
+        "28": "7360/4131",
+        "42": "-1757696/115101",
+        "48": "96/2401",
+        "72": "-544/63945",
+        "90": "-87296/115101"
+      },
+      "mixed_pressure": {
+        "28": "80/1377",
+        "42": "1193344/575505",
+        "48": "8/1029",
+        "72": "-8/1323",
+        "90": "2877824/27722975"
+      },
+      "observer_slot_coefficients": [
+        {
+          "0": {
+            "56": "16520704/893025",
+            "104": "512/441"
+          },
+          "2": {
+            "42": "-1757696/115101",
+            "90": "-87296/115101"
+          },
+          "3": {
+            "28": "7360/4131",
+            "48": "96/2401",
+            "72": "-544/63945"
+          }
+        },
+        {
+          "2": {
+            "42": "1193344/575505",
+            "90": "2877824/27722975"
+          },
+          "3": {
+            "28": "80/1377",
+            "48": "8/1029",
+            "72": "-8/1323"
+          }
+        }
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "682528628567/1313011460250",
+        "full_tensor_norm_squared": "804121876/4862025",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -4,
+            -4,
+            -8
+          ],
+          [
+            -4,
+            -2,
+            -6
+          ],
+          [
+            -4,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -5,
+            -4
+          ],
+          [
+            -2,
+            -4,
+            -6
+          ],
+          [
+            -2,
+            -3,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            -4
+          ],
+          [
+            -2,
+            0,
+            -2
+          ],
+          [
+            -2,
+            1,
+            -4
+          ],
+          [
+            -2,
+            2,
+            0
+          ],
+          [
+            -2,
+            3,
+            -2
+          ],
+          [
+            0,
+            -5,
+            -2
+          ],
+          [
+            0,
+            -4,
+            -4
+          ],
+          [
+            0,
+            -2,
+            -2
+          ],
+          [
+            0,
+            -1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            2,
+            -3,
+            2
+          ],
+          [
+            2,
+            -2,
+            0
+          ],
+          [
+            2,
+            -1,
+            4
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            2,
+            5,
+            4
+          ],
+          [
+            4,
+            0,
+            4
+          ],
+          [
+            4,
+            2,
+            6
+          ],
+          [
+            4,
+            4,
+            8
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    },
+    {
+      "fixture": "opposite_shared_phase",
+      "cutoff": 1,
+      "full_forecast": {
+        "42": "-14288/9135",
+        "56": "4352/2025"
+      },
+      "fine_forecast": {
+        "56": "4352/2025"
+      },
+      "full_variation": {
+        "28": "-3040/1377",
+        "42": "-843904/63945",
+        "48": "-688/12005",
+        "56": "16520704/893025",
+        "72": "5584/319725",
+        "90": "-42629885824/65121268275",
+        "104": "512/441"
+      },
+      "fine_variation": {
+        "56": "16520704/893025",
+        "104": "512/441"
+      },
+      "mixed_receiver": {
+        "28": "-2944/1377",
+        "42": "-1757696/115101",
+        "48": "-576/12005",
+        "72": "1088/106575",
+        "90": "-87296/115101"
+      },
+      "mixed_pressure": {
+        "28": "-32/459",
+        "42": "1193344/575505",
+        "48": "-16/1715",
+        "72": "16/2205",
+        "90": "2877824/27722975"
+      },
+      "observer_slot_coefficients": [
+        {
+          "0": {
+            "56": "16520704/893025",
+            "104": "512/441"
+          },
+          "2": {
+            "42": "-1757696/115101",
+            "90": "-87296/115101"
+          },
+          "3": {
+            "28": "-2944/1377",
+            "48": "-576/12005",
+            "72": "1088/106575"
+          }
+        },
+        {
+          "2": {
+            "42": "1193344/575505",
+            "90": "2877824/27722975"
+          },
+          "3": {
+            "28": "-32/459",
+            "48": "-16/1715",
+            "72": "16/2205"
+          }
+        }
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "81456936949054/147713789278125",
+        "full_tensor_norm_squared": "149391448/900375",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -4,
+            -4,
+            -8
+          ],
+          [
+            -4,
+            -2,
+            -6
+          ],
+          [
+            -4,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -5,
+            -4
+          ],
+          [
+            -2,
+            -4,
+            -6
+          ],
+          [
+            -2,
+            -3,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            -4
+          ],
+          [
+            -2,
+            0,
+            -2
+          ],
+          [
+            -2,
+            1,
+            -4
+          ],
+          [
+            -2,
+            2,
+            0
+          ],
+          [
+            -2,
+            3,
+            -2
+          ],
+          [
+            0,
+            -5,
+            -2
+          ],
+          [
+            0,
+            -4,
+            -4
+          ],
+          [
+            0,
+            -2,
+            -2
+          ],
+          [
+            0,
+            -1,
+            2
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            -2
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            0,
+            4,
+            4
+          ],
+          [
+            0,
+            5,
+            2
+          ],
+          [
+            2,
+            -3,
+            2
+          ],
+          [
+            2,
+            -2,
+            0
+          ],
+          [
+            2,
+            -1,
+            4
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            2,
+            2,
+            4
+          ],
+          [
+            2,
+            3,
+            2
+          ],
+          [
+            2,
+            4,
+            6
+          ],
+          [
+            2,
+            5,
+            4
+          ],
+          [
+            4,
+            0,
+            4
+          ],
+          [
+            4,
+            2,
+            6
+          ],
+          [
+            4,
+            4,
+            8
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    },
+    {
+      "fixture": "different_boundary",
+      "cutoff": 2,
+      "full_forecast": {
+        "42": "14288/9135",
+        "56": "-4352/2025"
+      },
+      "fine_forecast": {},
+      "full_variation": {},
+      "fine_variation": {},
+      "mixed_receiver": {},
+      "mixed_pressure": {},
+      "observer_slot_coefficients": [
+        {},
+        {}
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "0",
+        "full_tensor_norm_squared": "216/2401",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -4,
+            -4,
+            -8
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            8
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    },
+    {
+      "fixture": "null_joint_forecast",
+      "cutoff": 1,
+      "full_forecast": {},
+      "fine_forecast": {},
+      "full_variation": {
+        "92": "-9565504/511119",
+        "126": "17408/405"
+      },
+      "fine_variation": {
+        "126": "17408/405"
+      },
+      "mixed_receiver": {
+        "92": "-3520/171"
+      },
+      "mixed_pressure": {
+        "92": "16768/8967"
+      },
+      "observer_slot_coefficients": [
+        {
+          "0": {
+            "126": "17408/405"
+          },
+          "2": {
+            "92": "-3520/171"
+          }
+        },
+        {
+          "2": {
+            "92": "16768/8967"
+          }
+        }
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "32/81",
+        "full_tensor_norm_squared": "34144/225",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -6,
+            0,
+            -6
+          ],
+          [
+            -3,
+            -3,
+            -6
+          ],
+          [
+            -3,
+            3,
+            0
+          ],
+          [
+            0,
+            -6,
+            -6
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            6,
+            6
+          ],
+          [
+            3,
+            -3,
+            0
+          ],
+          [
+            3,
+            3,
+            6
+          ],
+          [
+            6,
+            0,
+            6
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    },
+    {
+      "fixture": "empty_boundary",
+      "cutoff": 0,
+      "full_forecast": {
+        "14": "-2176/2025"
+      },
+      "fine_forecast": {
+        "14": "-2176/2025"
+      },
+      "full_variation": {
+        "14": "4130176/893025",
+        "26": "128/441"
+      },
+      "fine_variation": {
+        "14": "4130176/893025",
+        "26": "128/441"
+      },
+      "mixed_receiver": {},
+      "mixed_pressure": {},
+      "observer_slot_coefficients": [
+        {
+          "0": {
+            "14": "4130176/893025",
+            "26": "128/441"
+          }
+        },
+        {}
+      ],
+      "complete_source_square_function": {
+        "infinite_heat_source_norm_squared": "62224/138915",
+        "full_tensor_norm_squared": "88692344/540225",
+        "finite_heat_formula": "sum_(k!=0)|eta_k|^2(1-exp(-2|k|^2 delta))/(2|k|^2)",
+        "bound": "Every 0<delta<=1 is bounded by the checked infinite integral.",
+        "modes_with_strict_loss": [
+          [
+            -2,
+            -2,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            -3
+          ],
+          [
+            -2,
+            0,
+            -2
+          ],
+          [
+            -1,
+            -2,
+            -3
+          ],
+          [
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            0,
+            -1
+          ],
+          [
+            -1,
+            1,
+            0
+          ],
+          [
+            0,
+            -2,
+            -2
+          ],
+          [
+            0,
+            -1,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            2
+          ],
+          [
+            1,
+            -1,
+            0
+          ],
+          [
+            1,
+            0,
+            1
+          ],
+          [
+            1,
+            1,
+            2
+          ],
+          [
+            1,
+            2,
+            3
+          ],
+          [
+            2,
+            0,
+            2
+          ],
+          [
+            2,
+            1,
+            3
+          ],
+          [
+            2,
+            2,
+            4
+          ]
+        ]
+      },
+      "scope": "Exact complete operators and all formal observer choices; actual all-prefix transfer is analytic."
+    }
+  ],
+  "full_activation_counterexample": {
+    "heat_y": "1/2",
+    "full_forecast": "41145989/115707326051332915200",
+    "fine_forecast": "-17/569986827839078400",
+    "fine_variation": "9082353073522739177/35376364914650455039737293124403200",
+    "full_variation": "-69663361146167056323599297629/23217472917120178992124545740252695756800",
+    "full_activation": 1,
+    "tail_activation": 0,
+    "source": "Complete high-source operator with its planar component retained.",
+    "scope": "Smooth solenoidal operator fixture, not asserted as a later original-family seam."
+  },
+  "physical_contract": {
+    "heat_functional": "int |DP(Hr)[Heta_h]-DP(Hv)[Heta_h]|<=Cmix L ||r||6^3 ||F_h||2",
+    "constant": "Cmix=160 C_Z d6^3 (m6^3+m6^2 s6); d_p=1+(2c_+,p)^3 and every constant is independent of K.",
+    "uniform_projection": "For mean-zero r, v=(I-Q_K)r has ||v||p<=d_p||r||p. Each interval equals two modulated positive-frequency projections; three coordinates compose. c_+,p is the fixed periodic Riesz projection bound at p=4,6.",
+    "source_tensor": "F_h=v tensor v+s_h tensor v+v tensor s_h; div(s_h tensor s_h)=0",
+    "source": "eta_h=-R PLeray div (I-Q_K)F_h; all generated parents and all outputs retained.",
+    "GN_exponents": [
+      {
+        "dimension": 3,
+        "input_norm": 1,
+        "output_norm": 3,
+        "theta": "4/5"
+      },
+      {
+        "dimension": 3,
+        "input_norm": 1,
+        "output_norm": 2,
+        "theta": "3/5"
+      },
+      {
+        "dimension": 2,
+        "input_norm": 2,
+        "output_norm": 4,
+        "theta": "1/2"
+      }
+    ],
+    "pressure_Hilbert_exponents": [
+      "3",
+      "6",
+      "3/2",
+      "2"
+    ],
+    "original_constants": "S=max(1,2sqrt(E0)), L0=sqrt(M_K)S, B6=C6 max(S^(3/5),S^3), B4=d4 C4 max(S^(2/5),S), Bs=C2 max(S^(1/2),S), CF=2(B4^2+Bs B4), A=Cmix L0 B6 CF/nu.",
+    "mixed_price": "D_r/16+b_geom+c_geom ||grad s_h||2^2",
+    "b_geom": "10A+cY(nu/16)^-9(6A)^10",
+    "c_geom": "4A+(27/256)(nu/16)^-3(4A)^4",
+    "original_dissipation": "int_0^T ||grad s_h||2^2<=int_0^T||grad q||2^2<=2E0/nu=D0",
+    "original_bank": "Rgeom(t)=b_geom(H-t)+c_geom(D0-int_0^t||grad s_h||2^2)>=0; initial=b_geom H+c_geom D0.",
+    "full_activation": "alpha=1 where P(Hr)>0, or P(Hr)=0 and DP(Hr)[Heta_h]>0; otherwise 0.",
+    "remaining_bill": "Lambda_G=nu^-1 int alpha DP(Hv)[Heta_h]-kC Vcold(r), with the SAME full alpha and stock.",
+    "remaining_consumer": "(Sigma_delta+R_a+R_K+Rgeom)prime+betaC D_r/16<=betaC Lambda_G; reserve>=betaC||r||4^4.",
+    "required_payment": "ONE original R_G and fixed theta_G<1 pay EVERY weighted Lambda_G prefix against D_r/16.",
+    "original_cold_contract": "R_cold=R_a0+R_K0+Rgeom0+R_G, theta_cold=(3+theta_G)/4<1.",
+    "cutoff_cost": "A grows as sqrt(M_K); the leading original bank grows as M_K^5, of order K^15. Uniform L4/L6 projection bounds avoid a needless K^90 price.",
+    "limits": "Fixed original K and H; K=0 or E0=0 gives zero mixed bank. No uniform cutoff limit or moving-cutoff payment. The fine field is not an autonomous fluid.",
+    "trust": "Universal heat/GN inequalities, actual all-prefix transfer and bank nonnegativity are analytic, not new Lean PDE certificates."
+  },
+  "incoming_original_histories": 7,
+  "all_coarse_observer_terms_paid_analytic": true,
+  "all_independent_finite_amplitudes": true,
+  "full_activation_preserved": true,
+  "complete_fine_geometry_history_paid": false,
+  "complete_high_high_history_paid": false,
+  "complete_independent_family_paid": false,
+  "arbitrary_history_paid": false,
+  "new_Lean_PDE_certificate": false,
+  "dependencies_sha256": {
+    "axis_return_payment.py": "f23be290dc9dcb2e7a6a6c7effdc456cc09b1b0e1f3edfdeffe4a188592eb2e8",
+    "bernoulli_history_transfer.py": "5081494fda7062af45c9ccfdbca71623c1ff9cb3f7282d22a7375c43ad9e50a3",
+    "bernoulli_pressure_return.py": "a1c70d17e180d30576934b26d1dafb51bcb6f7a08e39696cd0fbc193c4b94395",
+    "bernoulli_source_evolution.py": "0e5cfae726a51c33450abee268aee516b54d725a080d967d12111403ab4e38f2",
+    "bernoulli_window_enclosure.py": "3a6e51f9fa4b589b504ccb20886704e234af52f324adaf8796b3bb8bbf93c09d",
+    "caloric_coupled_onset.py": "015e6929dd5a2b84ba7300f3007eecdccad00c36f2a067bd50d6b29fab987764",
+    "caloric_coupled_onset_results.json": "e543d58312f150f32218de7bcb26ecba66ac6b6a95e9a0bc24f67fa530b785a0",
+    "caloric_departure_pressure.py": "47d6295da7189e3425cec6582c6764c52e24a17a6c9833cd2da6aec9573fbad1",
+    "caloric_forecast_boundary.py": "98095fd10043ba644050a9d9bcfe9734e82499c44aac775f7fe9f6831644d2b1",
+    "caloric_forecast_boundary_results.json": "aa2c7e9f0d05979839eb7df7e6e3a19ae0cd40ab4f220c4f0f20943f5b8753c5",
+    "caloric_heat_parent_payment.py": "0885a4a1d225b7ccfeb73b3d339e32df58928de2139ddcd1235c7cc59fd4a660",
+    "caloric_heat_parent_payment_results.json": "886fd17d0dec231b54c90d02851f1c0af258034ed6c266499de560c09cf5eefe",
+    "caloric_low_parent_payment.py": "c63374aecfe39f2f5922590426d47b3988ea2a184161e8e5c6990de216c2c92a",
+    "caloric_low_parent_payment_results.json": "26986e46078b7c9a4659d0c79e4b869beff8bf36b246b81d21e3adc3333c0b23",
+    "caloric_reached_payment.py": "174c5532382c09c0bdbd659d36749b42646906d7c4521410d8306a8790cd6144",
+    "caloric_reached_payment_results.json": "ed5564e25c85165c0f0d22f2382ee94a8f007c7d0d941b237ca03186a3a36358",
+    "cellular_parent_history.py": "1cc74179f49e59a8d8227ecb503078f40d46a70c05e5b65b6fdc3f40483e6165",
+    "cellular_parent_refeeding.py": "ab1b19dc3b90e05e764fae5121c1f503d49bba2735bd6b6e25ca3eef921d6b04",
+    "cellular_thermal_reserve.py": "342c58722e69df7dfc98face4696cf12a0f73b7b0437eb5bb28ae235cd097d89",
+    "cellular_transfer_reversal.py": "db6c2598353192a1d4c7df6a6baca3b4adac178e731f0bfcb5b408f6cad35144",
+    "coarse_cooling_payment.py": "731141f2874ebdc2149559da6a51c90f61ee787e1d328a928428140e77baadc6",
+    "coarse_receiver_history.py": "970c063716a3f66b88eb983df0c100cd4e16860497be5059fada4438a9cb2f93",
+    "coherent_channel_reserve.py": "d6656549e385ff38baa8d84daf8483132c0d53392b405bf72d9378b22b4a9c0b",
+    "coherent_memory_payment.py": "634bab67e1eb54d312869b23b5e544d0fa2af691e4761017b11cd87069966d96",
+    "covariance_poisson_corrector.py": "1a74c1325855c84149270ba30ed918f915e406cb4282b622e343c0c061d91178",
+    "covariance_velocity_defect.py": "c1ae0469b69f0e2ff795c2b9a2ceabbdb354b65c27e1c99de8e393e4023b1788",
+    "covector_fluid_bridge.py": "30b34cdbb4db250404b48b19fd7a6e43da316c841302300b72df74d6d8f08db9",
+    "covector_receiver_geometry.py": "53d833bebebbd61ff7575f16be0826a9f52dcd9aa27c63425040d167c9c77751",
+    "cross_pressure_payment.py": "9b13a12a0e11cef8947bd8a29800129149d3abcaf6344ce9048511fcf7bfc1d7",
+    "current_budget_renewal.py": "4b4393a8a2751c0b1c0c2d1d9cdec4ff90bea7b1e770dfa2b2f8aacecfab3bde",
+    "cyclic_entropy_depletion.py": "8edf1748e17c45a340449e2e08c0c5681d3d982c4b993cc445b0c9ccdec917bf",
+    "cyclic_pressure_history.py": "5410012809607489ddb1f807902422a15d334e3323eb99b56e29318b04e0d715",
+    "departure_pressure_continuation.py": "d2f85419cc9accca545c3ea1f68f6393cd0b42ef8018c8d59337445bec6a8ba6",
+    "departure_pressure_onset.py": "6262461cd43c972ca9d1cdb97c7e7b29621478894213936a4f7fc31cda05b67d",
+    "drift_budget_reserve.py": "6deda067429e5b29308fa5bfc32542a08d826ce4618ec9df23ac73b8d4b35222",
+    "evolved_head_reversal.py": "e790b5c31d3c64910043e6fb961c30ceb8303cbef0c7475d9d80b9f3090861bd",
+    "finite_band_renewal.py": "971ef0b98d97e2f91d1d974983ab802b14b38304f4430c6240a94b35d303c583",
+    "generated_geometric_onset.py": "c1d189dd5996b62441f299dc3f2874f902bd99c2aa3731876a020738babe95ad",
+    "generated_mean_enstrophy.py": "fe28dbcbc37cdea01fef4caa7976415033d85c0bd5f643524970bbbf962c8955",
+    "generated_planar_parent_payment.py": "0f9c8c9a758f2b067bf49b5a0d44af4590d2f74742c8dc76806b040d3d879fa5",
+    "gradient_compatible_control.py": "92c937b64a7067fcdef17d7aa6c4d9b869aed29e2789679945f41d6e17a07e18",
+    "gradient_original_prefix.py": "fa4dee1bd7ad122b2c5e12bed93e7249159e7037c4a1ea2cc03467a320ebfa9e",
+    "gradient_renewal_window.py": "d5f5d70cd85701eaebfa65ebe411d43945b1e3d5a4027b190e81a5a36b036a0d",
+    "heat_parent_history.py": "453a49bb63f15634467fa846c1c9f3fac3382393f3e3ab2731ea56bf6b26dfaf",
+    "heat_remainder_payment.py": "9538de4a33b98772a08a3d2187f1d7de2ef2e21016b9475c5065bd8687b3c15a",
+    "heat_stopping_reserve.py": "5711e2c35650f6c4dc50d2bb0b7b8877414e05e9b116e980c3d739ebac9c7716",
+    "joint_coframe_pressure.py": "2efb3d20e2ccf24fb7ba0a51c670ceb600837fb1a95c5ae8d901a69e54127bd6",
+    "joint_parent_boundary.py": "0d1494e1d469eb0456e7ba272bec36f2f07be034cb36085178368ba9a5729fd5",
+    "joint_parent_pressure.py": "921463c56a9f01d46bbf3a5f1ae692bce55ecdb5aa9d08dd134689b0e4d4fc8e",
+    "joint_pressure_return.py": "8a0795b4343353534be4c86ba370a4b5b3ea17c7763afb8254c190df33e5d35d",
+    "joint_receiver_tensor.py": "6590b2ff39b832073998bc065a04486b4c9320e4616e3039ea51871dee4baa75",
+    "joint_source_history.py": "90735dd208f42914367f623acbc3dd27271a4e6298051b331b65b1edb4cabdbd",
+    "kinetic_pressure_entropy.py": "f3225d854ff6ca63b322c655111d1fce5230dec717023596acf6e930d8f6876e",
+    "labelled_pressure_return.py": "0719f6a1781ea44fe509c453bcf23b58a968fc003599705061505c659cf75fc7",
+    "material_pressure_parent.py": "b5cc709f5014e2aab9433dcac226e52356ed21634498ee67b650390c6315d066",
+    "metric_loss_bellman.py": "1fb8cfff7cdf00f059a009c95d30ce70a8bc74ab4f741df08ebc80193965e5ec",
+    "mixed_intrinsic_payment.py": "a114f2daf53a9700fc8985ae769293f7f58f55f39292f3966cbfd66f9ba9a86a",
+    "normalized_receiver.py": "17fb47e486b6b5dbc304f2a08a69587dfa9f38f9c62f3be806dca220cb76e604",
+    "oscillatory_parent_release.py": "058a06209d48401fcca67ecac4fdd1ecbf2d00a7a00b66812c5bda9e4baf959d",
+    "paired_stretching_history.py": "5c4375eda70db811d404a6a710445d2334117f9e8f24d1159dc774340fd4f8c0",
+    "parent_material_pressure.py": "12989f445c9a57168d923db1e83f8ad6675d6f2a562b12614dd1c5a05385ea1e",
+    "parent_return_history.py": "e8b87d021f288f8c35a8afe4174c5629efd833592a5325195aa7f47a389d51cb",
+    "passive_parent_bellman.py": "98d2add62e6e2ac9e870874ff41621c97eadb4f2ad476f3f05749fbd637c1ed3",
+    "planar_departure_payment.py": "083e8b569ad1d2aca99b0237d1a02767c3c58d8f534cde342c63cfe78abd890a",
+    "positive_head_reserve.py": "82e2544c27659746d42d958037f5deca319dc2314cd9cede0be78d072e631aaa",
+    "pressure_adaptive_storage.py": "14ce251375dad3a5f2924d3dcb0942f911b3b71ee1f6e73aab24a18f0e2badd9",
+    "pressure_core_envelope.py": "b7e0335d286d1b648326d9a794b37f3efe8a1fd7e0a786d978ea097000645a34",
+    "pressure_diffusion_completion.py": "678c65a5fcfad3bc49bf4e6b97735c44ff4778b54510c43133066b322862abbb",
+    "pressure_gradient_amplitude.py": "54619f7475bb3bb81256be9c29b07e8421e177d13661174587cab188f08b6c9c",
+    "pressure_gradient_certificate.py": "daf3c19d76a37c51a398ad98b1e4a4f0d8d3bdb9fc06bd09f1abce37b5775974",
+    "pressure_gradient_stock.py": "2a90dec6eb65d67191d3131bd38a5537f26d5a6777bf03ddad3a57e338e29883",
+    "pressure_history_certificate.py": "4754371d411c9cf336bb8c42ad778809493e33d2512bcbd5fd8d611f20c35089",
+    "pressure_history_control.py": "5617e381d97e51e7c94f8322f61482465220296dab713a0dff62d4f019e91a15",
+    "pressure_history_residual.py": "ebc270ad9c4ab2cce6ea7a62b7c9acc267e58af60ac121f7a802f6777d100003",
+    "pressure_history_source.py": "d3310b3afa4bdf02edf9eee8f523edfea9b04f51d1e5f27c01e41c01634a6e42",
+    "pressure_impulse_history.py": "b1c2762553a0ca74c818728a5e2989fa7f575a30f27667b984bb8200e610690a",
+    "pressure_impulse_payment.py": "17f4407905329aa29d93edb485ed93d01c7935e3ab6704a29a86ecd6432f939f",
+    "pressure_impulse_return.py": "48f7e008ee23cf7570e04259ee50f59ad8952cde65e09bc21793237a4cc0af7b",
+    "pressure_memory_diffusion.py": "f6c58d3e677b1c4c00a5b83c0706d2a473027aea1cfada5e73e0299965696a80",
+    "pressure_oblique_return.py": "e96b250cd78d8f2de1c77e8e086dba019d0415e8cfc957849315d1efd25415ef",
+    "pressure_operator_enclosure.py": "84e940cf74978b4978b297e127e31a1fc096ea8b6f125debe24b89e2bfa084d6",
+    "pressure_parent_bellman.py": "f68d59c970608515f1d015f2aa39186fd34fe47753884c3a4d0aad5504d3e13f",
+    "pressure_polynomial_enclosure.py": "eb82ca967c92a1209b6dacc356f3389646b4af92ef5b4701935fc0f9b9a26b2d",
+    "pressure_prefix_certificate.py": "0df5b7eb03c1b5dddb94fe5236229815ba7f9257bd444ed3a0135d82e4383c7b",
+    "pressure_prefix_control.py": "e9261d99160e3322b707ba2c7ba55be2a50fa0a2b96e4a8e524e8055b3d854e0",
+    "pressure_rate_control.py": "45c7b5c0b8c88219aa0d5db44aa09ffc8d2189b283a1441a311d63937d9136af",
+    "pressure_vorticity_control.py": "64e98ee89b459fb306593feb5f0c70555c8f9bc214c5e2410f8791d3caa1869d",
+    "projected_remainder_payment.py": "366b2c89d5f41ede5fa6f904c4758d1d824bfb4afa290c55838798e8b244197c",
+    "receiver_concentration.py": "90d638178f06b1b4be3fa1703556ef43d1181d0d95e0b6e929450afc544393ac",
+    "receiver_heat_corrector.py": "22c3f341b8ca5de75bfecb7ec98af117f905a023474ba3e26f45a779faddc959",
+    "receiver_source_square.py": "1ecf56e9d6b3e19aec34d243a2733f5c4cf77255df44e0096bdc983bc9ad3e6b",
+    "receiver_transport_covariance.py": "2b3c758d5a35f3fd26de8d51fe6604a030e0abdcefb3fe3a61947ce6d7eafdb5",
+    "reciprocal_parent_history.py": "48add13ba5c6244a2c79a4f7070d1027480068088bddccf79d198578ef7cb913",
+    "reciprocal_pattern_cycles.py": "cf3e44749952fbd3542436424e63e4c0f2efbce2a36cfa514798e41f33a5f97b",
+    "reciprocal_pressure_payment.py": "0e521098921348da775a45caf0ba7b29d379f0d85a2cf78c4ce41a0c1747a8d5",
+    "refeeding_stretching.py": "e52761a0283d0c50064bb450ffbfd039a2883aba2d0a574f53d7a41b4d4dfa57",
+    "reference_pressure_payment.py": "78d22328ffa6bf9ccbb3e27d8c4ee2761ba698bfacdfb64da9def87bcde37bd4",
+    "reference_stretching_control.py": "00c6c2d1312b27d22bc07f698fe60c85a2361a198cf356c2e421bef19d400906",
+    "relative_pressure_stock.py": "6ba330939f7145b07557cd262f3b148810354a8aa07f2170b18b3c5dc4aa7ff1",
+    "remainder_heat_reserve.py": "fe4548757987c633c8ad679b25058896d9ff32f90cfd309e4a63e3e825392265",
+    "remainder_pressure_receiver.py": "b89813e344b36f9c01c64752c18f12e42370e36c8c19988c9a022f81fedbb7a6",
+    "selected_control_release.py": "027c29f9afe1837e0f43e4b4efdd3455a4259285ed79b298054caeb1af4c50e8",
+    "signed_impulse_geometry.py": "2b7b9cd828dbd1cb811cbbd090affdf84916faae719a5859cf5bc94ba73d5ac7",
+    "signed_pressure_speed.py": "8467f6ad40cb990be1502eb8e2b0d6409be7f510bde77274b5f459bb38367b66",
+    "signed_reaction_renewal.py": "1789fdb962f7906eb248b31e527e1465353dc5bd59b7d56b41a1bf216f116a19",
+    "signed_viscous_pressure.py": "8c7d821934e3f616ef0fe7d9a49fb7ac3a13b1310fad01ba3d9cd589f4e3e6ca",
+    "small_strain_thermal_gap.py": "89ed889889111c327770dc7818bd421da91ff54cd44cceee0cd1cb2037347400",
+    "solenoidal_geometric_cost.py": "eca9f035f8747369046afdeac7d320690d399032b1bff15f3be424fe2a5d0757",
+    "strain_cycle_diffusion.py": "071d4e3d28af82511f9380db77a44de71d23ecafde2f6d43d13b636d5aec4326",
+    "strain_cycle_reserve.py": "ffda40024936e64f1c3120fcc24c0a511cf2e0b14e4738f4bf829ebabcdb56a8",
+    "tracefree_thermal_reserve.py": "8d5909968c7755b0041caea5d41e8ea7bf091a93c36750a0bf0f42b15e9af1e4",
+    "transverse_strain_history.py": "aba06b0298a9d18bccc8f0b0e9c38213ee72a44a456fd239b96e597a37249c97"
+  }
+}

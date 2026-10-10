@@ -193,6 +193,21 @@ is not a uniform all-scale argument. Exact complete operators and scalar
 replays support the analytic theorem; no new Lean PDE certificate or
 complete family regularity is claimed.
 
+The [coarse pressure-geometry payment](labs/README.md#original-payment-of-coarse-pressure-geometry)
+also pays every observer term containing a coarse frequency slot, on
+every available smooth periodic prefix at every finite amplitude.
+Heat square functions retain both pressure legs; original kinetic
+dissipation pays the interacting generated planar parent. One finite
+original bank carries this payment through the whole prescribed horizon,
+including empty stock. An exact joint example has positive full forecast,
+negative fine forecast and positive fine variation, so the full
+activation decision remains part of the interface. The remaining bill
+has four fine observer slots and all generated parents, with a sixteenth
+of departure diffusion retained. Its complete signed history and the
+certified continuation bridge remain **open**. Exact operator identities
+and scalar certificates support an analytic payment, not new Lean PDE
+certification or complete family regularity.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth
