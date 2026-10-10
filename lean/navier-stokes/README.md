@@ -106,6 +106,20 @@ no later sign or payment on the prescribed longer horizon is inferred.
 This is an analytic local mechanism, not new Lean PDE certification or
 complete family regularity.
 
+The [nonnegative caloric pressure correction](labs/README.md#caloric-departure-pressure-stock-and-its-complete-physical-defect)
+now has a finite original-energy price for its heat-smoothed endpoint over
+every actual periodic prefix and every finite amplitude. The same causal
+discount and spent source allowance are retained; its new thermal bank is
+fixed and spent once from the original datum. Complete NS transport,
+pressure, parent and averaging variations remain in its joint defect.
+An exact zero-stock operator fixture rules out a universal instantaneous
+diffusion price, while the original coupled family's leading geometry
+depletes its own forecast. These operator states are not asserted as later
+coupled-family seams. The **complete noncaloric history payment remains
+open**; the new correction's variations are not covered merely by the
+earlier fourth-moment prices. The physical heat/energy payment and
+continuation contract are analytic, not newly Lean-certified.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

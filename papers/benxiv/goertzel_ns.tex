@@ -74,19 +74,17 @@ before every same-datum smooth prefix supplies the missing continuation
 premise; a ledger alone does not provide that bound.
 
 Analytic original-energy prices pay evolving parent sources and specified
-stochastic and mixed-pressure histories at every finite amplitude.
-Identified reserves pay invariant families; coupled histories allow positive
-renewal. The original heat-parent split retains all generated motion and
-its stochastic value. Its strain bank pays every explicit parent direction.
-A departure fourth moment measures changing geometry. Its diffusion and
-original kinetic resources pay boundary transfer, generated planar
-deformation, mixed pressure and nonlinear averaging at every finite
-amplitude. A direct full-equation consumer reduces periodic continuation
-to finite signed departure-pressure payment, still open. The whole-state
-stochastic contract remains an alternative. The first positive generated
-pressure return is locally paid by viscosity; prescribed longer renewal
-remains open. Actual bursts refute zero-allowance payment, not a finite
-original allowance.
+histories. Identified reserves pay invariant families; coupled histories
+allow positive renewal and changing geometry. The original heat-parent
+split retains all generated motion. Departure diffusion and original
+kinetic resources pay boundary transfer, generated planar deformation,
+mixed pressure and nonlinear averaging at every finite amplitude.
+A direct full-equation consumer makes finite signed departure-pressure
+payment sufficient for periodic continuation. Its first positive burst
+is locally paid. A nonnegative caloric correction has an original-energy
+endpoint payment; its complete noncaloric variation remains open.
+The alternative whole-state stochastic contract and prescribed-horizon
+renewal remain open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -313,6 +311,14 @@ first turns positive at degree thirteen, while its full viscous diffusion
 starts at degree eight. Original local Sobolev bounds give a short-interval
 payment with no intrinsic allowance. The source bank and discount remain
 carried; the prescribed longer pressure history is still open.
+
+Section~\ref{sec:current-caloric-departure-pressure} constructs a
+nonnegative pressure forecast under auxiliary heat diffusion. One finite
+original-energy bank pays its complete smoothed endpoint over every
+actual periodic prefix. All noncaloric NS variations remain in its joint
+defect. A zero-stock operator test rejects universal instantaneous
+diffusion payment; the original leading geometry instead depletes its
+own forecast. Complete reachable-history payment remains open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -11908,6 +11914,144 @@ later history. A physically identified stochastic/Bellman correction
 for repeated pressure renewal remains the decisive task. Complete family
 payment, changing scales and whole-space transfer are open.
 
+\subsection{A nonnegative caloric pressure stock with an original endpoint payment}
+\label{sec:current-caloric-departure-pressure}
+
+Retain the same original heat parent and complete generated field.
+Write $\mathcal P(r)=I_{\rm self}(r)$ and $H_\tau=e^{\tau\Delta}$ on
+the normalized periodic domain. Define the nonnegative forecast
+\begin{equation}\label{eq:current-caloric-pressure-stock}
+ V(r)=\frac1\nu\int_0^1[\mathcal P(H_\tau r)]_+\,d\tau\ge0.
+\end{equation}
+It is finite at every smooth current state and starts at $V(r(0))=0$.
+Heat/Brownian smoothing is an auxiliary comparison, not a force applied
+to the fluid or a reconstructed arbitrary stochastic control.
+Complete pressure and shared phases are retained before the scalar
+positive part. Pressure is reconstructed from $H_\tau r$; it is not
+assumed to equal $H_\tau p(r)$. The pure heat boundary identity is
+$D V[r;\nu\Delta r]=[\mathcal P(H_1r)]_+-[\mathcal P(r)]_+$.
+
+For the actual unforced field, set $\eta=r'-\nu\Delta r$ and retain
+its entire joint one-sided variation $D^+V[r;\eta]$.
+Positive-part directional calculus gives
+\begin{equation}\label{eq:current-caloric-pressure-physical}
+ (\beta_CV)'+\beta_C\mathcal P(r)
+ \le\beta_C[\mathcal P(H_1r)]_++\beta_C\Lambda,
+ \qquad \Lambda=D^+V[r;\eta]-k_CV.
+\end{equation}
+Here $\eta$ includes full NS transport, original heat sources, pressure,
+generated parents, deformation and averaging. Every receiver and
+pressure derivative is taken before the positive part. In particular,
+the earlier fourth-moment prices do not automatically pay these new
+variations, and transport need not cancel this nonlocal observer.
+
+\begin{proposition}[Original caloric endpoint payment; analytic]
+\label{prop:current-caloric-pressure-payment}
+Let $E_0=\|u_0\|_2^2$ for smooth mean-zero unforced original periodic data.
+Before every smooth prefix, at every finite amplitude,
+\begin{equation}\label{eq:current-caloric-pressure-bank}
+\begin{split}
+ [\mathcal P(H_1r(t))]_+&\le g_0(t)
+       :=8192E_0^{5/2}e^{-5\nu t},\\
+ R_T&:=\frac{8192E_0^{5/2}}{5\nu},\qquad
+ B_T(t):=R_Te^{-5\nu t},\qquad B_T'=-g_0,\\
+ \Sigma&:=U+\beta_CV+B_T\ge\beta_CC\ge0,\qquad
+ \Sigma(0)=B_C+R_T,\\
+ \Sigma'+\beta_CD_r/4&\le\beta_C\Lambda.
+\end{split}
+\end{equation}
+This one original thermal bank is spent over the entire history.
+A finite original signed payment of $\Lambda$ with allowance $R_N$
+and $0\le\theta<1$ would give
+$C\le e^{K_C}(B_C+R_T+R_N)$ and the full-fluid periodic continuation
+consumer of Section~\ref{sec:current-departure-pressure-continuation}.
+The complete $\Lambda$ history remains an open hypothesis.
+\end{proposition}
+\begin{proof}
+The positive exponential series gives $e^2\ge109/15>7$.
+Thus the fixed Fourier heat sums satisfy
+\[
+ \sum_{k\ne0}e^{-2|k|^2}\le\frac{37}{27}<4,\qquad
+ \sum_k|k|^2e^{-2|k|^2}\le\frac{224}{81}<4.
+\]
+Indeed $|n|^2\ge|n|$ for integer $n$ bounds the one-dimensional
+sum by $(1+1/7)/(1-1/7)=4/3$ and its second moment by $14/27$.
+For $W_j(w)=\sum_k|k|^j|\widehat w(k)|$, Cauchy--Schwarz and Parseval give
+$W_0(H_1r),W_1(H_1r)\le2\|r\|_2$.
+The full tensor pressure multiplier obeys
+$W_0(\nabla p(w))\le2W_0(w)W_1(w)$: retain the tensor convolution,
+use multiplier norm $|k|$, and use $|k+\ell|\le|k|+|\ell|$.
+Consequently
+$|\mathcal P(w)|\le8W_0(w)^4W_1(w)$.
+Original unforced kinetic energy and the heat parent give
+$\|r(t)\|_2^2\le\|q(t)\|_2^2\le4E_0e^{-2\nu t}$,
+proving the first line of \eqref{eq:current-caloric-pressure-bank}.
+
+The heat semigroup shifts the forecast clock. Positive-part directional
+variation is subadditive, so adding the complete actual $\eta$ gives
+\eqref{eq:current-caloric-pressure-physical} almost everywhere along
+the smooth history. The forecast is locally Lipschitz in sufficiently
+strong Sobolev norms; its one-sided variation retains any zero-level
+activation. Add the same source balance
+$U'+\beta_CD_r/4\le\beta_C\mathcal P(r)$.
+Since $0<\beta_C\le1$, the original $B_T'=-g_0$ pays the entire
+endpoint, proving the last line.
+The source allowance, forecast and thermal bank are carried through
+every seam. Integrating a supplied original $\Lambda$ payment and using
+the original lower bound for $\beta_C$ gives the stated consumer.
+\end{proof}
+
+\paragraph{A complete zero-stock activation test.}
+The checker specifies a real two-mode field $w$ at
+$(1,0,1)$ and $(0,1,1)$, with conjugate negative modes.
+Its polarizations are $(1,2,-1)$ and $(2,1,-1)$; its coefficients are
+$(1+2i)/3$ and $(-2+i)/5$.
+For the selected heat component
+$a=(3\cos y+\cos z,0,\cos x)$, complete unforced tangents give
+\[
+ \mathcal P(H_\tau w)=0,\qquad V(w)=0,\qquad
+ D\mathcal P(H_\tau w)[H_\tau\eta]
+          =\frac{17408}{3645}e^{-14\tau}>0.
+\]
+Both original-parent homogeneous variations vanish; the full nonlinear
+source supplies the activation. At amplitude $\lambda$,
+\[
+ D^+V[\lambda w;\eta]
+   =\frac{17408\lambda^6}{51030\nu}(1-e^{-14}),\qquad
+ D_r=\nu\lambda^4\frac{273152}{225}.
+\]
+At $\lambda=64\nu$, the first quantity divided by $D_r/4$ is strictly
+greater than $1392640/604989>1$. Every finite $-k_CV$ vanishes at this
+zero stock. Thus a universal algebraic instantaneous price
+$\Lambda\le\theta D_r/4$, $\theta<1$, fails on admissible
+selected-heat-component states.
+These are exact smooth full NS tangents, not certified reached states
+of the original coupled family. A finite integrated original allowance
+and reachable-history restrictions remain possible.
+
+The original family's already identified leading geometry gives the
+opposite directional test: its eight modes have heat eigenvalue three,
+$r_2(A,B,C)=ABC\,r_2(1,1,1)$, and its pure intrinsic variation is
+$-(ABC)^6e^{-20\tau}/67584$. Its empty forecast has no positive intrinsic
+activation. This is the leading geometry and its own direction, not
+the full later field or the complete joint NS tangent.
+
+CDP1--CDP6 in \path{caloric_departure_pressure.py} retain the heat
+rate of every original Fourier input, check both complete pressure
+variations, reconstruct all physical source legs, verify the fixed
+original bank, zero-stock activation and phase dependence, and replay
+five independent original canonical-pressure recurrences.
+A richer joint-parent fixture has nonzero mixed-pressure, deformation
+and averaging costs. Its 31 pressure heat rates and 60 complete defect
+rates retain every original, generated and averaging channel. Signed
+profile integrals are not substituted for the positive-part stock.
+All spatial convolution outputs remain. The heat/energy price,
+positive-part calculus and continuation contract are analytic, not new
+Lean PDE certificates. The complete noncaloric signed history, full
+family payment, arbitrary geometry/scales and whole-space transfer remain
+open. Applied fluid forcing changes the energy premise and contributes
+its projected work to $\eta$.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -12276,6 +12420,12 @@ Positive original departure pressure
    remainder bounds and half-diffusion pressure payment
  & Prescribed longer signed pressure renewal remains open; no original
    source allowance or discount is reset \\
+Nonnegative caloric pressure correction
+ & Analytic original-energy endpoint payment over every periodic prefix;
+   exact full physical variation, zero-stock activation and leading
+   coupled-geometry tests
+ & Complete noncaloric history remains open. Operator fixtures are not
+   certified reached coupled-family states; no instantaneous universal price \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -12608,6 +12758,11 @@ The current source entry points are:
        onset, with five independent pressure-gradient histories. Original
        local Sobolev bounds analytically pay the positive pressure burst
        from viscosity. Prescribed longer pressure renewal remains open.
+ \item \path{caloric_departure_pressure.py}, with its result archive:
+       CDP1--CDP6 retain complete heat rates, pressure variations and actual
+       NS sources. One original energy bank analytically pays the smoothed
+       endpoint; zero-stock activation and the original leading geometry
+       distinguish instantaneous from complete history payment.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

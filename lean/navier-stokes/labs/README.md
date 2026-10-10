@@ -71284,3 +71284,92 @@ The physically identified stochastic/Bellman correction for repeated
 pressure renewal remains open, as do arbitrary data and whole-space transfer.
 
     python3 lean/navier-stokes/labs/departure_pressure_onset.py
+
+## Caloric departure-pressure stock and its complete physical defect
+
+`caloric_departure_pressure.py` retains the current original split
+a=heat(u0), q=u-a, s=(0,0,average_z q3), r=q-s on the normalized 2pi torus.
+Let P(r)=-4<|r|^2r,grad p(r)> and Htau=exp(tau Delta). The nonnegative
+finite-heat-clock pressure forecast is
+
+    V(r)=(1/nu)int_0^1 [P(Htau r)]_+ d tau>=0, V(r(0))=0.
+
+This is an auxiliary passive heat/Brownian observation of the current field,
+with complete canonical pressure and joint phases retained before taking
+the scalar positive part. Pressure is reconstructed from Htau r, rather
+than assumed to be Htau p(r). It is not a fluid force or an unrestricted
+stochastic-control reconstruction. Along pure heat its exact boundary law
+is V prime=[P(H1r)]_+-[P(r)]_+. Along the actual NS field retain
+
+    eta=r prime-nu Delta r,
+    Lambda=Dplus V[r;eta]-kC V,
+    (betaC V) prime+betaC P(r)<=betaC [P(H1r)]_++betaC Lambda.
+
+Eta contains the full transport, original heat sources, pressure, generated
+parents, deformation and averaging. Dplus is the one-sided directional
+variation. It differentiates the entire receiver and pressure before the
+positive part. These additional variations have not been paid by the
+earlier fourth-moment prices.
+
+### Original energy pays the entire smoothed endpoint
+
+Fixed Fourier smoothing gives W0(H1r),W1(H1r)<=2||r||2. The exact lattice
+sum bounds are 37/27<4 and 224/81<4; exp(-2)<1/7 follows from the positive
+exponential series. Complete tensor pressure satisfies
+W0(grad p(w))<=2W0(w)W1(w). Actual unforced original energy gives
+||r(t)||2^2<=4E0 exp(-2nu t), hence on EVERY smooth periodic prefix,
+
+    [P(H1r(t))]_+<=g0(t)=8192 E0^(5/2)exp(-5nu t),
+    RT=8192 E0^(5/2)/(5nu), BT(t)=RT exp(-5nu t), BT prime=-g0.
+
+This one finite original bank is spent over the entire history, at every
+finite amplitude. Adding it to the same original source stock U gives
+
+    Sigma=U+betaC V+BT>=betaC C>=0, Sigma(0)=BC+RT,
+    Sigma prime+betaC Dr/4<=betaC Lambda.
+
+Thus an original signed payment of the complete Lambda history would
+bound C by exp(KC)(BC+RT+RN) and supply the accepted full-fluid periodic
+continuation consumer. That remaining payment is OPEN. An energy-only
+price for this smoothed endpoint does not pay complete nonlinear renewal.
+
+### Zero stock can still be activated by a complete physical tangent
+
+The two-mode fixture in the checker has P(Htau w)=0 at every heat clock.
+For a=(3cos y+cos z,0,cos x), the ENTIRE unforced noncaloric variation is
+
+    D P(Htau w)[Htau eta]=(17408/3645)exp(-14tau)>0.
+
+Both original-parent homogeneous groups vanish in this fixture. At
+amplitude lambda, the activation is
+lambda^6*17408*(1-exp(-14))/(51030nu), while Dr=nu lambda^4*273152/225.
+At lambda=64nu its ratio to Dr/4 is strictly greater than
+1392640/604989>1. Since V=0, every finite -kC V discount also vanishes.
+This rejects a universal algebraic instantaneous diffusion price on all
+admissible selected-heat-component states. These are exact smooth full NS
+tangents; they are **not certified reached states of the original coupled
+family**. A finite integrated original allowance and reachable-history
+restrictions remain possible.
+
+The original family's already identified leading departure provides a
+different geometric test. Its eight modes have heat eigenvalue three,
+r2(A,B,C)=ABC r2(1,1,1), and its pure intrinsic variation is
+-(ABC)^6 exp(-20tau)/67584. Its empty caloric stock therefore has no positive
+intrinsic activation. This concerns the leading geometry and its own
+direction, not the later full field or its complete joint tangent.
+
+CDP1--CDP6 pin all 101 incoming sources and check complete heat-rate pressure
+variations, actual source reconstruction, exact bank constants, zero-stock
+activation, phase dependence and five independent original recurrences.
+The richer joint-parent fixture has nonzero mixed-pressure, deformation
+and averaging costs. Its 31 pressure heat rates and 60 complete defect
+rates retain every source channel. Signed profile integrals are not
+substituted for the positive-part stock or its one-sided variation.
+Every spatial convolution output remains. Fresh receipt replay and Python
+compilation are exact gates; heat/energy, positive-part calculus and actual
+continuation arguments remain **analytic, not newly Lean-certified**.
+Complete noncaloric history, full family payment, arbitrary geometry/scales
+and whole-space transfer remain open. Applied fluid forcing changes the
+energy premise and contributes its projected work to eta.
+
+    python3 lean/navier-stokes/labs/caloric_departure_pressure.py
