@@ -71926,3 +71926,142 @@ not new Lean certificates. Operator fixtures are not asserted as reached
 coupled-family seams. No complete history payment is claimed.
 
     python3 lean/navier-stokes/labs/caloric_fine_observer_payment.py
+
+## Evolving planar phase and actual empty-stock activation
+
+`caloric_planar_phase_activation.py` tests a proposed geometric renewal
+price on actual local smooth unforced flows with positive viscosity.
+Use the complete periodic initial fields
+
+    v0=(1,2,-1)cos(2x+2z)+(2,1,-1)cos(2y+2z)
+         +(1,1,-1)cos(2x+2y+4z)+(0,1,0)cos(6x)/100,
+    s0=(0,0,cos(2x-2y)), u_sign(0)=L(v0+sign s0), sign=+1,-1.
+
+Their Fourier support spans three dimensions; every polarization is
+solenoidal and every field has zero mean. Both data have energy
+`L^2*160001/20000`, gradient energy `L^2*440009/5000`, the same quadratic
+heat spectrum and the same visible fine field Lv0. Each parent evolves
+through its own projection of the full NS equation, retaining all offspring.
+
+Here the observation is `w=R u`, `R=I-Pi`,
+`Pi u=(0,0,average_z u3)`, with zero reference. It is **distinct** from
+`r=R(u-heat(u0))` in the active contract. These are actual NS initial
+states and local histories, not asserted reached original-heat-departure
+states of the independent coupled family. No initial capital is transferred.
+
+Inversion-even fine fields have an identically null heat forecast.
+Complete exact projected operators give its initial signed variation as
+`L^6*(I+sign C)`. The small independent wave is retained in every term;
+the complete profiles satisfy, for every auxiliary heat time tau>=0,
+
+    I+C <= -13 exp(-56tau)/9,
+    I-C >= 7 exp(-56tau).
+
+For each fixed positive heat boundary, uniform smooth local NS transfer
+therefore gives one actual interval where the plus-parent stock stays
+zero and the minus-parent stock activates at first order. Positive
+viscosity contributes zero to this initial forecast derivative because
+heat preserves the even geometry. Both full nonlinear kinetic work and
+instantaneous parent kinetic transfer are zero at the initial state.
+
+The actual phase equations, with even and odd velocity sectors e,o, are
+
+    e'=nu Delta e+N(e,o)+N(o,e),
+    o'=nu Delta o+N(e,e)+N(o,o).
+
+Their nonlinear energy exchange is exactly paired. The newly born odd
+sector has kinetic energy O(t^2), while the activating pressure stock is
+of order t. For sufficiently large finite L, no finite coefficient,
+even depending on the full initial datum, can pay its weighted renewal
+by that new phase energy plus a fixed fraction of fine diffusion with
+**zero original allowance**. A finite nonzero original reserve remains
+possible. This rejects that quadratic caloric phase-energy price; it does not
+reject the active Lambda_v contract or establish original-heat reachability.
+
+The actual accumulated physical pressure has a different time order.
+For the activating history let `J=(I-C)(0)>0`,
+`n=||N(v0-s0)||2^2=261837/7700` and `C_L=L^2 J/n`. Then
+
+    integral_0^T P(Ru(t))dt=L^6 J T^2/2+O(T^3),
+    C_L||u_odd(T)||2^2=L^6 J T^2+O(T^3).
+
+The strict leading margin gives a local physical price
+`integral beta P(Ru)<=C_L||u_odd(T)||2^2<=C_L E0` for any weight
+`0<=beta<=1`, on one actual original short interval. Its physical pressure
+is positive there; the opposite-parent physical pressure is locally
+negative. Thus a finite original allowance pays this physical burst even
+though the same newborn-energy price fails for auxiliary activation.
+No complete-history phase price or seam restart follows.
+
+An odd planar parent cannot directly activate an even fine null forecast.
+The complete pressure polynomial in an odd geometric defect has only
+powers 1,3,5. These selection laws hold for unrestricted smooth fields;
+they are not invariance claims for full NS evolution. Shared phases and
+the actual source equations must remain in any compositional interface.
+
+The whole-fluid vorticity stretching initially vanishes but its complete
+nonlinear creation is positive in **both** data: respectively
+`L^4*3500639/8750` and `L^4*4340639/8750`. Thus projected pressure-stock
+inactivity does not imply depletion of full vorticity stretching.
+
+CPA1--CPA7 pin 116 incoming sources and receipts, retaining complete
+pressure/source identities, both pressure legs, full-rank Fourier support,
+positive viscosity, evolving parent reconstruction, phase-sector source
+and energy exchange, exact uniform Gaussian sign margins and physical
+stretching, every quadratic heat shell, the strict local physical price
+and the direct fine-pressure bank algebra. The universal phase laws and
+local PDE transfer are analytic,
+supported by exact calculations, not new Lean certificates. Complete
+original-heat history, independent-family and arbitrary-data payment
+remain **open**.
+
+    python3 lean/navier-stokes/labs/caloric_planar_phase_activation.py
+
+## A direct fine-pressure continuation contract
+
+The same checker also verifies the carried-bank algebra for a direct
+physical alternative to caloric payment. On the actual original-heat
+departure, retain the accepted balances and full observer price
+
+    Uprime+beta_C D_r/4<=beta_C P(r), U>=beta_C||r||4^4,
+    |P(r)-P(v)|<=D_r/16+B_P+nu||grad r||2^2,
+    R_Pprime=-B_P-nu||grad r||2^2, R_P>=0.
+
+Set `S_phys=U+R_P`. The surplus is exactly
+`(beta_C-1)(B_P+nu||grad r||2^2)<=0`, so on every available smooth
+mean-zero periodic prefix,
+
+    S_phys>=beta_C||r||4^4, S_phys(0)=B_C+R_P(0),
+    S_physprime+beta_C 3D_r/16<=beta_C P(v).
+
+One original finite `R_phys>=0` and fixed `theta_phys<1` must still pay
+**every** weighted physical fine-pressure prefix against `3D_r/16`.
+That would bound the full departure moment by
+`exp(K_C)(B_C+R_P(0)+R_phys)` and feed the existing analytic full-fluid
+gradient/periodic continuation bridge. This complete history payment is
+**open**; the local zero-reference phase pair does not discharge it.
+Every generated parent and shared phase remains in the original NS equation.
+The fine field is not autonomous. Original banks are carried and spent once.
+
+This direct consumer omits the caloric correction, endpoint and projected
+caloric-source banks. The separately accepted caloric consumer remains
+valid. No transfer between differently observed signed histories is
+assumed. Stochastic smoothing or a geometric correction can help pay
+the physical bill only after its actual evolution defect is accounted for.
+The fixed-cutoff price still grows as K^15; moving cutoffs and whole-space
+transfer need their own estimates. The all-prefix consumer is analytic,
+supported by the accepted operator price and exact bank algebra, not
+a new Lean PDE certificate.
+
+For the original coupled family the heat parent is inversion-even.
+Writing the actual departure as `q=q_even+q_odd` gives `q_odd=u_odd` and
+
+    q_even'=nu Delta q_even+N(a+q_even,q_odd)+N(q_odd,a+q_even),
+    q_odd'=nu Delta q_odd+N(a+q_even,a+q_even)+N(q_odd,q_odd).
+
+Both sectors start at zero. Applying R and the fixed cutoff reconstructs
+the actual fine tangent; all original birth, shared phase and generated
+parent sources remain. CPA5 checks this transfer on a joint field with
+both generated planar phases. These identities transfer to actual family
+histories without asserting that the separate zero-reference pair is a
+reached seam. The complete repeated-phase price remains open.

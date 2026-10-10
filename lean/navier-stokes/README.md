@@ -221,6 +221,33 @@ periodic prefix at every finite amplitude; it is analytic, not newly
 Lean-certified. A uniform cutoff limit and whole-space transfer remain
 separate obligations.
 
+The [evolving planar-phase test](labs/README.md#evolving-planar-phase-and-actual-empty-stock-activation)
+constructs an analytic local pair of actual three-dimensional unforced
+flows. They have identical fine velocity, total energy and quadratic heat
+spectra. Their evolving planar parents have opposite phases: one fine
+pressure forecast activates from zero, while the other initially stays
+empty. New geometric phase is first order in time; its kinetic energy is
+second order. That refutes a caloric renewal price paid only by newly born
+phase energy and a fixed fraction of diffusion, without an original allowance.
+Accumulated physical pressure is instead quadratic in time and has a local
+phase-energy price, capped by the original full kinetic energy.
+The observation uses the full velocity with zero reference; it is not
+asserted as a reached original-heat-departure seam of the coupled family.
+Both full flows initially create positive vorticity stretching, so an empty
+projected pressure stock does not establish its depletion. Exact operators
+support the analytic local transfer, not new Lean PDE certification.
+The complete original-data history payment remains **open**.
+
+The [direct fine-pressure consumer](labs/README.md#a-direct-fine-pressure-continuation-contract)
+uses the already paid observer difference in the original-heat departure
+equation. One carried original bank leaves three sixteenths of departure
+diffusion for the fine field's signed physical pressure history. Its
+original all-prefix payment would control the full departure fourth moment
+and feed the established analytic full-fluid continuation bridge. Every
+generated parent remains; the fine field is not autonomous. This is a
+separate valid alternative to caloric-stock payment. Complete physical
+history, exact Lean alignment and whole-space transfer remain **open**.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth
