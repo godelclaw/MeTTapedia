@@ -65,6 +65,20 @@ joint intrinsic history remains open**. The all-prefix price and local
 PDE transfer are analytic; normalized periodic averaging does not supply
 a whole-space projection or a new Lean PDE certificate.
 
+The [generated planar-parent payment](labs/README.md#original-dissipation-pays-generated-planar-departure-parents)
+also prices the departure observer's complete generated planar deformation,
+mixed pressure and nonlinear averaging. Its causal growth coefficient has
+one finite original kinetic-dissipation cap on every smooth periodic prefix
+at every finite independent amplitude, leaving a quarter of departure
+diffusion. Generated parents may interact and change sign; no smallness or
+autonomous decay is assumed. Exact joint source identities, original bank
+coefficients and five independent NS recurrences support the analytic
+estimate. The **whole-generated pressure/Bellman work and departure
+self-pressure remain jointly unpaid**; their planar occurrences have not
+separately been erased. The same full-state stochastic value and exact
+original initial capital are retained. This is an analytic periodic payment,
+not new Lean PDE certification or complete coupled-family regularity.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

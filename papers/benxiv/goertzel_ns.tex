@@ -81,11 +81,12 @@ split observes all generated motion and its stochastic value at the same
 state. Its finite original strain bank prices every explicit parent
 direction. A nonnegative departure fourth moment retains changing geometry;
 its own diffusion and an original heat-parent-square bank pay rapid transfer
-across the observation boundary. The reserve still starts at one quarter of
-the original fourth moment. Its first complete joint return depletes on an
-actual original interval at every nondegenerate independent amplitude.
-Payment of the entire later intrinsic history remains open. Actual bursts
-refute zero-allowance payment, not a finite original signed allowance.
+across the observation boundary. Original kinetic dissipation also pays
+the departure's generated planar deformation, mixed pressure and nonlinear
+averaging at every amplitude. The reserve still starts at one quarter of
+the original fourth moment; its first complete joint return locally depletes.
+The whole-fluid pressure/Bellman history remains open. Actual bursts refute
+zero-allowance payment, not a finite original signed allowance.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -286,6 +287,16 @@ pressure and the stochastic value remain on the whole generated state;
 the corrected reserve adds no initial credit. Its entire intrinsic
 joint history, including later geometry and larger-budget variation,
 remains the required signed payment.
+
+Section~\ref{sec:current-generated-planar-parent-payment} pays the
+departure observer's complete generated planar-parent contribution.
+Original kinetic dissipation prices mixed pressure, planar deformation
+and nonlinear averaging even when their signs change. The parent can
+mutually interact with the remaining fluid; no autonomous decay or
+small-amplitude hypothesis is used. A quarter of departure diffusion
+remains, and the same whole-generated stochastic value is retained.
+Its full intrinsic pressure/Bellman work and the departure's self-pressure
+are the remaining joint signed payment, not separately paid observers.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -11349,6 +11360,230 @@ projection is asserted. Applied fluid forcing adds its separate full-state
 and departure sources. Complete family payment, general changing geometry,
 scales, whole-space transfer and arbitrary-data regularity remain open.
 
+\subsection{Original dissipation pays generated planar departure parents}
+\label{sec:current-generated-planar-parent-payment}
+
+The planar component extracted from the generated fluid is itself
+renewed by the remaining motion. Its amplitude need not decrease
+monotonically, and its work need not have a favorable sign. Nevertheless
+its complete contribution to the departure observer has a finite
+original-energy price. The whole-fluid stochastic observer still sees
+all of $q$; its intrinsic history is not replaced by this component price.
+
+\paragraph{The complete joint intrinsic source.}
+Continue the same actual unforced mean-zero periodic history, with
+$a=e^{\nu t\Delta}u_0$, $q=u-a$, $q(0)=0$,
+$s=\Pi q=(0,0,h(x,y))$, and $r=Rq$. Put
+$g=|r|^2r$, $m=\langle g_3\rangle_z$,
+$c_h=\langle r_h\rangle_z$, and
+$\tau_h=\langle r_h r_3\rangle_z$. The horizontal average $c_h$
+need not vanish; it remains an actual generated parent. Since
+$\Pi\nabla p=0$ and $s\cdot\nabla s=0$, canonical pressure satisfies
+$p(q)=p(r)+p_c(s,r)$, with both mixed tensor legs in $p_c$.
+The exact intrinsic departure work is
+\begin{equation}\label{eq:current-generated-planar-anatomy}
+\begin{split}
+ I_R&=I_{\rm self}+I_{\rm mix}+I_{\rm def}+I_{\rm avg},\\
+ I_{\rm self}&=-4\langle g,\nabla p(r)\rangle,\qquad
+ I_{\rm mix}=-4\langle g,\nabla p_c(s,r)\rangle,\\
+ I_{\rm def}&=-4\int g_3(r_h-c_h)\cdot\nabla_{xy}h,\\
+ I_{\rm avg}&=4\int_{\mathbb T^2}m\,\operatorname{div}_{xy}\tau_h
+             =-4\int_{\mathbb T^2}\nabla_{xy}m\cdot\tau_h .
+\end{split}
+\end{equation}
+The scalar quartic work of $s\cdot\nabla r$ and $r\cdot\nabla r$
+vanishes before projection. This does not erase the latter's projected
+averaging leg $I_{\rm avg}$ or the retained mean in $I_{\rm def}$.
+All pressures, phases and convolution outputs remain joint.
+
+\paragraph{Fixed-domain estimates retain the full pressure.}
+Write $E_v=\|v\|_2^2$, $G_v=\|\nabla v\|_2^2$,
+$F_s=\|h\|_{L^4(\mathbb T^2)}^4$, and $\mathcal C=F_r$.
+Fix constants $C_L,C_{24},C_{26},C_M\ge1$, depending only
+on the normalized torus and the indicated exponents, such that
+\[
+\begin{split}
+ F_s&\le C_LE_sG_s,\\
+ \|f\|_4&\le C_{24}\bigl(\|f\|_2^{1/2}
+                    \|\nabla f\|_2^{1/2}+\|f\|_2\bigr),\\
+ \|\ell\|_6^3&\le C_{26}\|\ell\|_4^2
+                         (\|\nabla\ell\|_2+\|\ell\|_2),\\
+ \|\mathcal T Q\|_{8/3,4}&\le C_M\|Q\|_{8/3,4}.
+\end{split}
+\]
+The first estimate uses mean-zero $h$. The next two are
+two-dimensional Gagliardo--Nirenberg estimates, retaining the constant
+mode for $f$ and $\ell$. Here
+$\|v\|_{p,q}=\|\|v(x,y,\cdot)\|_{L^q_z}\|_{L^p_{xy}}$;
+the last estimate uses the full tensor Frobenius norm.
+It follows from the mixed-norm singular-integral theorem of
+\href{https://doi.org/10.1073/pnas.48.3.356}
+{Benedek--Calder\'on--Panzone}, Theorem~3, and periodic multiplier
+restriction. To retain the zero pressure mode correctly, restrict
+$-\xi_i\xi_j/(|\xi|^2+\epsilon^2)$ first. Its mixed norm is uniformly
+bounded by the Euclidean Riesz estimate and the heat-resolvent
+contraction. Product-cutoff restriction on trigonometric polynomials,
+followed by $\epsilon\downarrow0$ and density, gives the exact periodic
+symbol, zero at the origin. The mixed-norm restriction argument is
+also described in
+\href{https://www.wias-berlin.de/preprint/2979/wias_preprints_2979.pdf}
+{Eiter, Proposition~3.1}.
+These are analytic inputs, not fixture-fitted constants or an
+unweighted bound on a pressure gradient.
+
+\paragraph{Nonlinear averaging has an original dissipation price.}
+Set
+$\ell=\langle|r|^2\rangle_z^{1/2}$,
+$Y=\langle|r|^4\rangle_z^{1/4}$, and
+$Z_{\rm slice}=\langle|r|^2|\nabla r|^2\rangle_z$.
+Cauchy and Jensen give
+\[
+ |\nabla_{xy}m|\le3\ell\sqrt{Z_{\rm slice}},\quad
+ |\tau_h|\le\ell^2,\quad
+ \|\ell\|_4^2\le\sqrt{\mathcal C},\quad
+ \|\nabla\ell\|_2\le\sqrt{G_r}.
+\]
+Full mean-zero Poincar\'e gives
+$\|\ell\|_2=\sqrt{E_r}\le\sqrt{G_r}$. Therefore
+$|I_{\rm avg}|\le24C_{26}\sqrt{G_r\mathcal C Z_r}$, and Young yields
+\begin{equation}\label{eq:current-generated-planar-prices}
+\begin{split}
+ |I_{\rm avg}|&\le D_r/8+
+                    (288C_{26}^2/\nu)G_r\mathcal C,\\
+ |I_{\rm mix}|+|I_{\rm def}|&\le D_r/8+
+ \left(\frac{27B_*^4F_s}{\nu^3}
+              +\frac{B_*^2\sqrt{F_s}}{\nu}\right)\mathcal C,\\
+ B_*&=C_{24}(28+24\sqrt3\,C_M).
+\end{split}
+\end{equation}
+
+For the second estimate put $f=Y^2$. Then
+$\|f\|_2=\sqrt{\mathcal C}$ and
+$\|\nabla_{xy}f\|_2\le2\sqrt{Z_r}$.
+Integration by parts in $I_{\rm def}$ retains both the derivative of
+$\langle g_3r_h\rangle_z$ and $c_h\cdot\nabla m$, since
+$\operatorname{div}_{xy}c_h=0$. Their bounds are respectively
+$4f\sqrt{Z_{\rm slice}}$ and $3f\sqrt{Z_{\rm slice}}$.
+Consequently $|I_{\rm def}|\le28\|h\|_4\|f\|_4\sqrt{Z_r}$.
+For the complete mixed pressure, mixed H\"older gives
+\[
+ \|p_c\|_{8/3,4}\le2C_M\|h\|_4\|Y\|_8,\qquad
+ \|\operatorname{div}g\|_{8/5,4/3}
+              \le3\sqrt3\,\|Y\|_8\sqrt{Z_r}.
+\]
+Thus $|I_{\rm mix}|\le24\sqrt3 C_M\|h\|_4\|f\|_4\sqrt{Z_r}$.
+The retained two-dimensional estimate now bounds the sum by
+$B_*\|h\|_4(\sqrt2\,\mathcal C^{1/4}Z_r^{3/4}
++\mathcal C^{1/2}Z_r^{1/2})$.
+For any $\delta>0$, split $4\delta\nu Z_r$ into two equal
+diffusion legs. Quartic and quadratic Young give a growth price
+\[
+ \frac{27B_*^4F_s}{512\delta^3\nu^3}
+          +\frac{B_*^2\sqrt{F_s}}{8\delta\nu}.
+\]
+Choosing $\delta=1/8$ proves the second line of
+\eqref{eq:current-generated-planar-prices}. Slice roots at zero are
+handled by regularization and its limit. None of these estimates
+assumes persistent initial geometry, a favorable sign or small amplitude.
+
+\begin{proposition}[Generated planar departure payment; analytic]
+\label{prop:current-generated-planar-parent-payment}
+Let $E_0=\|u_0\|_2^2$. Every same-original smooth periodic prefix obeys
+\begin{equation}\label{eq:current-generated-planar-reserve}
+\begin{split}
+ k_{\rm gen}&=\frac{288C_{26}^2G_r}{\nu}
+              +\frac{27B_*^4F_s}{\nu^3}
+              +\frac{B_*^2\sqrt{F_s}}{\nu},\\
+ \beta_*&=\beta_{\rm geom}e^{-\int_0^t k_{\rm gen}},\qquad
+ \Sigma_*=\beta_*(S+\mathcal C),\\
+ \Sigma_*'+\beta_*[D_{\rm full}(q)+D_r/4]
+       &\le\beta_*[\mathcal P_a+I_{\rm self}],\\
+ \mathcal P_a&=DJ_q[N(q)]+D^-_{\xi(t)}(q;N(q)),\qquad
+ \Sigma_*(0)=\kappa.
+\end{split}
+\end{equation}
+The new growth has the finite all-time original cap
+\begin{equation}\label{eq:current-generated-planar-bank}
+ \int_0^t k_{\rm gen}\le K_{\rm gen}
+ =\frac{576C_{26}^2E_0}{\nu^2}
+  +\frac{216C_LB_*^4E_0^2}{\nu^4}
+  +\frac{2\sqrt{C_L}B_*^2E_0}{\nu^2}.
+\end{equation}
+It pays the entire planar-parent contribution to $I_R$ at every finite
+independent amplitude, while preserving the complete whole-state
+stochastic value. The remaining joint pressure/Bellman payment is open.
+\end{proposition}
+\begin{proof}
+Unforced kinetic energy and mean-zero Poincar\'e give
+$E_u(t)\le E_0e^{-2\nu t}$ and
+$\int G_u\le E_0/(2\nu)$ before every smooth prefix.
+The original heat field has the same estimates. Hence
+$E_q(t)\le4E_0e^{-2\nu t}$ and $\int G_q\le2E_0/\nu$.
+Orthogonal projection gives $G_r,G_s\le G_q$ and $E_s\le E_q$.
+The planar inequality and time Cauchy therefore give
+\[
+ \int F_s\le\frac{8C_LE_0^2}{\nu},\qquad
+ \int\sqrt{F_s}\le\frac{2\sqrt{C_L}E_0}{\nu}.
+\]
+These original prices prove \eqref{eq:current-generated-planar-bank}.
+No future pointwise derivative bound or continuing existence is assumed.
+
+Apply \eqref{eq:current-generated-planar-prices} to the complete
+source identity \eqref{eq:current-generated-planar-anatomy} and
+Proposition~\ref{prop:current-planar-departure-payment}.
+The two $D_r/8$ payments leave $D_r/4$; none of
+$D_{\rm full}(q)$ is consumed. Since $\mathcal C\le S+\mathcal C$,
+the causal discount absorbs $k_{\rm gen}\mathcal C$.
+Both initial generated components vanish, so the original capital
+remains exactly $\kappa=\|u_0\|_4^4/4$.
+\end{proof}
+
+\paragraph{The full-state history is not replaced.}
+The quantity $\mathcal P_a$ in
+\eqref{eq:current-generated-planar-reserve} still includes every
+full-$q$ interaction and its current directional Bellman variation.
+Their planar occurrences have not separately been erased. One finite
+original $R_H$ and $0\le\theta<1$ must pay the \emph{entire}
+$\int_0^T\beta_*[\mathcal P_a+I_{\rm self}]$ against
+$R_H+\theta\int_0^T\beta_*[D_{\rm full}(q)+D_r/4]$ before
+all same-datum smooth prefixes. If obtained, the unchanged consumer gives
+$F_q\le4e^{K_{\rm geom}+K_{\rm gen}}(\kappa+\max\{R_H,0\})$,
+and hence the full-fluid periodic continuation bound.
+Pointwise discount ordering does not compare signed bills.
+Every compatible seam retains $a,q,r,h$, remaining $\xi$, discount,
+original capital and already-spent strain, heat-square and kinetic prices.
+
+The exact original coupled-family onset shows why the terms must stay
+joint:
+\begin{equation}\label{eq:current-generated-planar-onset}
+\begin{split}
+ I_{\rm mix}&=-\frac{1518968629}{17692403097600}
+                    A^6B^4C^6t^{11}+O(t^{12}),\\
+ I_{\rm def}&=\frac{1133}{179159040}
+                    A^6B^4C^6t^{11}+O(t^{12}).
+\end{split}
+\end{equation}
+$I_{\rm self}$ and $I_{\rm avg}$ have zero coefficients through
+degree eleven. The two displayed opposite contributions sum to
+\eqref{eq:current-planar-departure-onset}. Complete original NS
+coefficients through four and five independent pressure-gradient
+recurrences with different quartic variations verify every source leg.
+Generic smooth initial fields additionally exercise nonzero work of
+both signs in all four legs; they are not asserted as later original-family
+seams. Neither finite-order identity assigns a later sign or makes the
+prescribed larger-budget value derivative vanish.
+
+GPP1--GPP6 in \path{generated_planar_parent_payment.py} pin the
+complete incoming sources, reconstruct all joint pressure and averaging
+operators, and check original bank coefficients and independent histories.
+The universal slice inequalities, mixed-norm pressure estimate, actual
+energy payment and continuation transfer are analytic, not new Lean PDE
+certificates. The estimate applies to smooth mean-zero periodic data,
+including the full independent coupled family; no whole-space projection
+or spectral-decay transfer is asserted. Applied forcing contributes its
+separate kinetic and observer work. The complete family and arbitrary-data
+history payment remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -11699,6 +11934,12 @@ Complete evolving planar departure
    and extra-diffusion payment on every smooth prefix
  & Intrinsic joint history remains unpaid. No new initial capital;
    periodic averaging does not assert a whole-space projection \\
+Generated planar departure parents
+ & Exact full pressure/deformation/averaging operators, scalar prices
+   and five independent original histories; analytic original kinetic
+   payment on every smooth prefix at every finite amplitude
+ & Same full-$q$ pressure/Bellman work and departure self-pressure remain
+   open. No extra capital or whole-space transfer \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -12013,6 +12254,13 @@ The current source entry points are:
        and an original heat-parent-square bank pay every explicit parent
        cost analytically on every smooth prefix. Complete intrinsic
        history and whole-space transfer remain open.
+ \item \path{generated_planar_parent_payment.py}, with its result archive:
+       GPP1--GPP6 retain every intrinsic pressure, deformation and
+       averaging leg, including horizontal mean feedback. Exact prices
+       and five independent original NS recurrences support the analytic
+       all-prefix original kinetic payment of generated planar departure
+       parents. The full-$q$ pressure/Bellman work, departure self-pressure
+       and whole-space transfer remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

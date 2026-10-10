@@ -70967,3 +70967,130 @@ Applied forcing adds its separate full-state and departure work.
 Complete family payment and arbitrary-data regularity remain open.
 
     python3 lean/navier-stokes/labs/planar_departure_payment.py
+
+## Original dissipation pays generated planar departure parents
+
+The checker generated_planar_parent_payment.py retains the same complete
+original split a=heat(u0), q=u-a, q(0)=0, and the full generated stochastic
+value V_xi(q). On the normalized periodic domain let
+
+    s=Pi q=(0,0,h(x,y)), r=q-s, C=||r||4^4,
+    Dr=4nu(||grad|r|^2||2^2/2+int|r|^2|grad r|^2).
+
+The entire generated planar-parent contribution to the departure observer
+has an **analytic original kinetic payment on every smooth prefix at every
+finite amplitude**. Parents may interact and change geometry; the argument
+does not assume their separate autonomous decay or small amplitude.
+The full whole-generated pressure/Bellman history remains open.
+
+### Complete source anatomy keeps the horizontal mean
+
+With g=|r|^2r, m=average_z g3, ch=average_z r_h and
+T=average_z(r_h r3), the exact intrinsic departure work is
+
+    IR=Iselfp+Imixedp+Ideform+Iavg,
+    Iselfp=-4<g,grad p(r)>, Imixedp=-4<g,grad pc(s,r)>,
+    Ideform=-4int g3(r_h-ch).grad_xy h,
+    Iavg=4int_xy m div_xy T=-4int_xy grad_xy m.T.
+
+The full canonical pressure is p(q)=p(r)+pc(s,r), including both
+mixed tensor legs. The vertical mean of r3 vanishes; the horizontal
+mean ch generally does not. Quartic self-transport cancels before
+projection, while its averaging leg survives. No mean, phase,
+pressure mode or convolution output is discarded.
+
+Three generic exact physical fixtures exercise both signs of nonzero
+self-pressure, mixed pressure, deformation and averaging work.
+They are actual admissible initial fields/tangents, not claimed as
+later seams of the original coupled family.
+
+### The departure diffusion and original kinetic energy pay the parents
+
+Fix domain constants CL,C24,C26,CM>=1 for the stated two-dimensional
+Ladyzhenskaya/Gagliardo--Nirenberg and mixed-norm pressure estimates.
+They are fixed independently of all data and fixtures. In particular,
+CM prices the full tensor pressure in Lxy^(8/3)Lz^4, rather than
+using an L2 norm of one or assuming control of a pressure gradient.
+The primary [Benedek–Calderón–Panzone theorem](https://doi.org/10.1073/pnas.48.3.356),
+Theorem 3, supplies the Euclidean mixed-norm singular-integral input.
+Regularized multiplier restriction retains the exact periodic pressure
+symbol and its zero mode; see also [Eiter, Proposition 3.1](https://www.wias-berlin.de/preprint/2979/wias_preprints_2979.pdf).
+The living document gives the full derivation and retained low-frequency
+terms of the two-dimensional inequalities.
+
+Write Gr=||grad r||2^2, Fs=||h||4^4 and
+Bstar=C24(28+24sqrt(3)CM). Slice Cauchy, integration by parts and
+the mixed-pressure estimate give
+
+    abs(Iavg)<=Dr/8+(288C26^2/nu)Gr C,
+    abs(Imixedp)+abs(Ideform)
+      <=Dr/8+[27Bstar^4 Fs/nu^3+Bstar^2sqrt(Fs)/nu]C.
+
+Let E0=||original u0||2^2. Unforced energy and mean-zero Poincare
+control both the actual fluid and its original heat field:
+
+    Eq(t)<=4E0 exp(-2nu t), int_0^T Gq<=2E0/nu,
+    Gr,Gs<=Gq, Fs<=CL Es Gs,
+    int_0^T Fs<=8CL E0^2/nu,
+    int_0^T sqrt(Fs)<=2sqrt(CL)E0/nu.
+
+These hold before every smooth prefix. No future pointwise gradient
+bound or continuation is assumed. The causal growth price therefore has
+one finite original cap:
+
+    kgen=288C26^2 Gr/nu+27Bstar^4 Fs/nu^3+Bstar^2sqrt(Fs)/nu,
+    int_0^T kgen<=Kgen,
+    Kgen=576C26^2 E0/nu^2+216CL Bstar^4 E0^2/nu^4
+                              +2sqrt(CL)Bstar^2 E0/nu^2.
+
+All independent finite coupled-family amplitudes are included. This
+original cap even bounds the price over all time; it does not establish
+that the full fluid exists for all time.
+
+### Same full-state reserve and the remaining joint consumer
+
+Continue the preceding S=J(q)+V_xi(q)+kappa and beta_geom:
+
+    beta_new=beta_geom exp(-int_0^t kgen),
+    Sigma_new=beta_new(S+C),
+    Sigma_new'+beta_new[Dfull(q)+Dr/4]<=beta_new[P_a+Iselfp],
+    P_a=DJ_q[N(q)]+Dminus_xi(q;N(q)),
+    Sigma_new(0)=kappa=||original u0||4^4/4 EXACTLY.
+
+The generated parents spend two eighths of the already retained departure
+diffusion; a quarter remains, and no Dfull(q) is consumed. C(0)=0 grants
+no additional capital. The current stochastic value observes the entire q.
+**P_a remains complete**: its planar interactions and current Bellman
+variation have not separately been erased by the departure payment.
+
+One original finite RH and theta<1 must still pay the **entire**
+integral of beta_new[P_a+Iselfp] against
+RH+theta times the integral of beta_new[Dfull(q)+Dr/4], before every
+original prefix T<=H. If obtained, the prior consumer gives
+Fq<=4exp(Kgeom+Kgen)(kappa+max(RH,0)), hence the full-fluid
+periodic L4 continuation bound. Ordering discounts pointwise does not
+compare signed bills. Compatible seams retain a,q,r,h, remaining xi,
+discount, original capital and all spent strain, heat-square and kinetic
+prices. Nothing is restarted or refilled.
+
+The actual original coupled-family first return has opposite terms:
+
+    Imixedp=-1518968629 A^6 B^4 C^6 t^11/17692403097600+O(t^12),
+    Ideform=+1133 A^6 B^4 C^6 t^11/179159040+O(t^12).
+
+Iselfp and Iavg have zero coefficients through degree eleven.
+The sum is the preceding negative IR. Complete original jets through
+four and five independent pressure-gradient NS recurrences, with distinct
+quartic variations, verify every source leg. This exposes the shared
+pressure cancellation; it supplies no later sign or zero larger-budget
+value variation.
+
+GPP1--GPP6 pin all 98 incoming mathematical sources and check the complete
+operators, scalar prices and original recurrences. Universal norm estimates,
+actual energy payment and continuation transfer are **analytic, not newly
+Lean-certified**. This is a smooth mean-zero periodic estimate; no
+whole-space averaging or spectral-decay transfer is asserted. Applied
+forcing adds its own kinetic and observer work. Complete original-family
+payment and arbitrary-data regularity remain open.
+
+    python3 lean/navier-stokes/labs/generated_planar_parent_payment.py
