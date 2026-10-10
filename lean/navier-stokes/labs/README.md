@@ -71599,3 +71599,88 @@ restarted after each burst. Complete cold history, independent-family
 regularity, arbitrary data/scales and whole-space transfer remain open.
 
     python3 lean/navier-stokes/labs/caloric_coupled_onset.py
+
+## Complete original heat-parent caloric payment
+
+`caloric_heat_parent_payment.py` and its frozen result support an analytic
+price for the **entire original heat-parent contribution** to the cold
+pressure stock, before every actual smooth mean-zero periodic prefix.
+It permits every independent finite coupled-family amplitude and positive
+viscosity, including empty or identically null forecasts. Complete joint
+generated renewal remains open.
+
+The actual split retains the whole generated fluid:
+
+    u=a+q,  a=exp(nu t Delta)u0,  r=R q,  R=I-Pi,
+    eta=eta_a+eta_q,
+    eta_a=R(N(a+q)-N(q))=-R PLeray div F_a,
+    F_a=a tensor a+a tensor q+q tensor a,
+    eta_q=R N(q).
+
+All original-parent transport, deformation, mixed pressure, birth and
+averaging are included. In particular, generated planar parents remain
+in q. The remaining source is not N(r).
+
+The functional estimate takes Cauchy in heat time **pointwise in space**,
+then spatial Holder. Its heat square function uses L8_x(L2_tau), rather
+than the stronger L2_tau(L8_x) trace. Both changing receiver and canonical
+pressure terms are retained. Classical heat maximal, Hilbert-valued
+Calderon-Zygmund and gradient square-function estimates give
+
+    integral_0^delta |DP(Htau r)[Htau(-R PLeray div F)]| d tau
+      <= K_h ||r||8^4 ||F||2,  uniformly for delta<=1.
+
+The actual source's complete Fourier heat square function has squared L2
+norm at most ||F||2²/2. For the original parent, unforced energy and known
+heat decay give
+
+    ||F_a||2<=5 L0 sqrt(E0) exp(-2nu t),
+    E_r=||r||2²<=4E0 exp(-2nu t),
+    L0=|A|+|B|+|C|,  E0=||u0||2².
+
+General smooth mean-zero periodic data can use their original Fourier
+Wiener norm. Gagliardo-Nirenberg applied to rho=|r|² absorbs the only new
+derivative into retained departure diffusion. With any original sigma>0,
+sigma<1, put Gamma0=10 C14² K_h L0 sqrt(E0)/nu and cY=9^9/10^10:
+
+    Dplus Vcold[r;eta_a]<=sigma Dr/4+b_a(t),
+    b_a(t)=16E0²[cY(sigma nu/2)^-9 Gamma0^10 exp(-24nu t)
+                                +Gamma0 exp(-6nu t)],
+    R_a(t)=16E0²[cY(sigma nu/2)^-9 Gamma0^10 exp(-24nu t)/(24nu)
+                                +Gamma0 exp(-6nu t)/(6nu)].
+
+The single original bank is nonnegative, finite and satisfies R_a'=-b_a.
+Its price can grow like nu^-20; it is not a numerically sharp estimate.
+It uses no unknown future solution norm and no positive-stock discount.
+
+Add this bank to the existing cold reserve without changing its datum,
+discount or spent source and heat banks:
+
+    Lambda_q=Dplus Vcold[r;R N(q)]-kC Vcold,
+    (Sigma_delta+R_a)prime+betaC(1-sigma)Dr/4<=betaC Lambda_q,
+    initial capital=BC+Bdelta+R_a(0).
+
+Sigma_delta+R_a still dominates betaC||r||4^4. Taking sigma=1/4 leaves
+3Dr/16. A finite original payment for the entire weighted Lambda_q would
+give the existing analytic full-fluid continuation premise. This joint
+generated bill, the complete coupled family and arbitrary regularity are
+**open**. The observer remains P(r), not P(q); existing parents and spent
+resources carry across every seam.
+
+CHP1--CHP7 pin 108 incoming sources and receipts; verify complete tensor,
+Leray and departure source identities at every Fourier output; retain both
+pressure variation legs; and check source square functions mode by mode.
+An exact null-forecast fixture has positive heat-parent variation
+(4352/729)exp(-14tau). It is an operator fixture, not a claimed later
+original-family seam. Seven independent full NS recurrences include
+changed parent ratios, signs, viscosities and all degenerate axes. Exact
+Young factorization and bank derivatives check the scalar prices.
+
+The complete proof and primary analytic references appear in the living
+overview's section on caloric heat-parent payment. Universal heat/GN
+estimates, the actual all-prefix PDE price and continuation bridge are
+**analytic, not newly Lean-certified**. The default replay and Python
+compilation check exact calculations and receipt agreement. Whole-space
+transfer remains separate.
+
+    python3 lean/navier-stokes/labs/caloric_heat_parent_payment.py

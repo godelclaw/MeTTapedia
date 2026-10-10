@@ -162,6 +162,21 @@ cold history remains open**. Exact symbolic coefficients and seven
 independent NS recurrences support the analytic selection and physical
 local payment; no new Lean certificate or full family proof is claimed.
 
+The [complete caloric heat-parent price](labs/README.md#complete-original-heat-parent-caloric-payment)
+now pays every contribution of the known original heat parent to the new
+caloric variation, including activation at empty stock. Heat maximal and
+square-function estimates retain both pressure legs. One finite original
+bank and a chosen fraction of departure diffusion pay the entire parent
+history on every mean-zero periodic smooth prefix, at every independent
+finite coupled amplitude. With a quarter of the remaining diffusion
+assigned to that parent, three sixteenths of full departure diffusion
+remain. Complete exact sources, a positive null-stock operator fixture,
+scalar prices and seven independent original NS recurrences support the
+analytic argument. The remaining bill is `Dplus Vcold[r;R N(q)]-k_C Vcold`:
+all generated planar and departure parents remain jointly present. Its
+complete history, full family regularity and arbitrary-data/domain transfer
+remain open. No new Lean PDE certificate is claimed.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth
