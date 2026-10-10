@@ -1,5 +1,21 @@
 # Classical Four Colour sources and compression baseline
 
+The [independent source-topology receipt](refined-source-topology-measurements.json)
+records full actual source geometry at every positive triangular refinement
+frequency. Original coarse paths lift through the fine cells. Distinct
+fine neighbours and short facial walks exclude actual edge bridges.
+The sixty retained corner darts form twelve pentagonal facial fibres;
+all other faces are hexagonal. Dart counting derives Euler's equation,
+and the complete three-side stars give cubicity and cyclic vertex rotations.
+Canonical stopped reconstruction and the common-witness two-step consumer
+therefore take no source-geometry hypothesis. Nineteen audited roots use
+only standard axioms and no complete Four Colour endpoint. The seven new
+Lean files total 36,441 bytes; no growing colour or topology table is added.
+A fixed original-cell neighbour check is independent of fine frequency.
+Recursive enlarged-class recognition, universal branched or chorded repair
+and general coverage remain open. No classical dependency saving or
+catalogue reduction is claimed.
+
 The [independent source-face receipt](refined-source-face-measurements.json)
 records a uniform facial classification for literal triangular refinement.
 Original corners retain their entire coarse facial orbit and length.
@@ -8,9 +24,9 @@ return in three more; interior points have six-step cycles. The current
 template's five-step coarse periods are checked once on sixty coarse darts.
 Every positive fine frequency therefore has five/six faces, without a
 supplied short-face guard. Literal belt recognition, native terminal sewing
-and stopped reconstruction consume this derived result. Source bridgeless
-spherical geometry, contextual branching and enlarged induction-class
-closure remain open. No colouring table, classical dependency saving or
+and stopped reconstruction consume this derived result. The source-topology
+consumer above now derives bridgeless spherical source geometry. Contextual
+branching and enlarged induction-class closure remain open. No colouring table, classical dependency saving or
 catalogue reduction is claimed.
 
 The [actual native-terminal receipt](refined-cap-terminal-measurements.json)
@@ -24,9 +40,10 @@ stop has one or two rows; every proper final input reconstructs the original
 source. Two successive reductions share one intermediate colouring and
 remove `40k` vertices. Sixteen audited roots use only standard axioms, with
 no complete Four Colour endpoint or new colouring table. The subsequent
-source-face consumer above supplies its short-face input. Bridgeless
-spherical source geometry, branched constructor closure and enlarged
-coverage remain open; no classical dependency or catalogue entry is removed.
+source-face consumer above supplies its short-face input. The source-topology
+consumer above now derives bridgeless spherical source geometry. Branched
+constructor closure and enlarged coverage remain open; no classical
+dependency or catalogue entry is removed.
 
 The [actual cap-exterior receipt](refined-cap-exterior-measurements.json)
 records uniform classification and colouring of the complete belt's retained

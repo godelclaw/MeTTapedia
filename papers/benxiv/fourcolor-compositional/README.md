@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 9 October 2026. Original complete assembly: `b99eaf006`.
+Updated 10 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
@@ -12,6 +12,17 @@ both smaller maps. The
 [worked account](tube-example/README.md#an-unbounded-capped-constructor-family)
 explains descent, construction and shared colouring witnesses. General
 geometric supply remains open, and the classical counts are unchanged.
+The [growing-cap source result](../../../tools/fourcolor/classical/refined-source-topology-measurements.json)
+now derives the full connected, bridgeless spherical cubic source geometry
+at every positive triangular refinement frequency. Coarse paths lift to the
+fine cells, short faces exclude actual bridges, and the retained corner
+fibres give twelve pentagons and Euler's equation. The actual caps and row
+witnesses supply a native one/two-row terminal; every proper final input
+reconstructs the source. Two reductions use one intermediate colouring.
+The source geometry is proved rather than passed as a hypothesis. Recursive
+enlarged-class recognition, universal branched or chorded repair and
+arbitrary planar coverage remain open. No new growing colour table or
+classical dependency saving is claimed.
 The [changed-interior stopping branch](../../../tools/fourcolor/classical/residual-interior-exchange-measurements.json)
 now preserves the original ring occurrence and all thirty-six stopping
 paths after exchanging two actual cap attachments. Its universal

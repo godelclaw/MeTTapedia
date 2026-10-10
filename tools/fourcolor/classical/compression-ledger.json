@@ -8216,8 +8216,9 @@
     "coverage_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
-    "next_obligation": "The subsequent source-face theorem derives ShortFaces. Derive the remaining bridgeless spherical source geometry, transport supply and every repair guard through contextual or branched operations, and integrate a closed enlarged induction branch including its preserved residual and chorded controls.",
-    "source_short_face_guard_derived_by": "refined-source-face-measurements.json"
+    "next_obligation": "Independently supplied, universally repairable and class-preserving progress in a recursive enlarged constructor branch, retaining residual and chorded stopping controls.",
+    "source_short_face_guard_derived_by": "refined-source-face-measurements.json",
+    "source_geometry_derived_by": "refined-source-topology-measurements.json"
   },
   "refined_source_face_supply": {
     "status": "Kernel-checked uniform corner-orbit preservation and new hexagonal faces supply actual source ShortFaces without assuming it; literal belt, native terminal and repeated reconstruction consume the guard.",
@@ -8241,6 +8242,29 @@
     "coverage_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
-    "next_obligation": "Derive the remaining source topology and prove independently supplied, universally repairable, class-preserving progress in an enlarged constructor branch, retaining the residual and chorded controls."
+    "next_obligation": "Independently supplied, universally repairable and class-preserving progress in a recursive enlarged constructor branch, retaining residual and chorded stopping controls.",
+    "source_geometry_derived_by": "refined-source-topology-measurements.json"
+  },
+  "refined_source_topology": {
+    "status": "Kernel-checked independent source connectivity, bridge freedom, cyclic cubic vertices and Euler equation. Actual stopped and common-witness two-step reconstruction take no source geometry hypothesis.",
+    "receipt": "refined-source-topology-measurements.json",
+    "uniform_domain": "Every positive refinement frequency of the literal twenty-cell refined source. General cell path lifting, short-facial bridge exclusion and curvature counting have their explicit constructor hypotheses.",
+    "source_geometry_derived": true,
+    "pentagonal_faces": 12,
+    "native_terminal_proved": true,
+    "universal_stopped_reconstruction_proved": true,
+    "native_two_step_common_witness_proved": true,
+    "coarse_fixed_neighbour_triples": 180,
+    "new_colour_or_strategy_table_bytes": 0,
+    "audit_roots": 19,
+    "audit_dependency_declarations": 14054,
+    "source_bytes": 36441,
+    "branched_transport_proved": false,
+    "recursive_enlarged_class_closure_proved": false,
+    "residual_and_chorded_controls_integrated": false,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Independently supplied, universally repairable and class-preserving progress in a recursive enlarged constructor branch, retaining residual and chorded stopping controls."
   }
 }

@@ -174,6 +174,40 @@ in every planar map, nor a reducing alternative at an arbitrary pentagonal
 stop. Classical coverage retains all 633 configurations and 629 original
 certificate dependencies.
 
+\subsection{Growing caps with independently supplied source geometry}
+
+The literal triangular refinement also varies the cap interiors and the
+belt circumference. At every positive refinement frequency $k$, the
+original twenty-cell construction retains its cyclic orders and edge
+mates. Coarse paths lift to paths through every fine cell. Distinct
+neighbours and short facial walks exclude actual edge bridges. The
+pentagonal darts are exactly the sixty retained coarse corners; their
+facial fibres give twelve pentagons. Every other face is hexagonal, so
+counting vertices, edges and facial darts derives Euler's equation.
+Connectedness, cubicity, cyclic vertex rotations and spherical rotation
+geometry are therefore conclusions of the constructor.
+
+The original north and south cap colourings retain their two exceptional
+ports jointly. Compatible row witnesses sew them into the actual
+phase-shortened map. For $k\geq2$, deleting $r=\lfloor(k-1)/2\rfloor$ row
+pairs leaves one or two physical rows and removes $20kr$ vertices. The
+native terminal is coloured, and \emph{every} proper terminal colouring
+reconstructs the original while fixing its retained exterior. Two
+successive reductions share one intermediate colouring and remove $40k$
+vertices. These consumers no longer assume source geometry.
+
+The declarations are
+\path{RefinedIcosahedralSourceGeometry.source_class},
+\path{stopped_descent} and \path{native_two_steps}, in the Four Colour
+namespace. Their
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/refined-source-topology-measurements.json}{receipt}
+records nineteen audited roots, structural proofs and no growing colouring
+table. This closes the source guards for the stated construction. It does
+not prove recursive recognition in a larger class, repair at an arbitrary
+branched or chorded stop, or supply in every planar map. Those are the
+remaining induction and coverage obligations; the classical counts remain
+unchanged.
+
 \section{Geometric coverage is the decisive missing theorem}
 \label{sec:current-coverage}
 

@@ -1,11 +1,12 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-08.
+Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-10.
 Navier–Stokes entry updated: 2026-10-08. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
 mechanism, an unbounded capped-corridor induction with independently proved
-geometric guards, the open universal coverage theorem and the latest
+geometric guards, growing-cap reductions with independently derived source
+topology, the open universal coverage theorem and the latest
 distinction-interface results. Earlier derivations and
 dated route audits remain in appendices. The [source](goertzel_4cp.tex) and
 [proof-plan guide](fourcolor-compositional/README.md) link this account to
@@ -50,6 +51,15 @@ twenty-vertex base closes every even additional height. This checked family
 branch does not supply a constructor in arbitrary planar maps; its
 [receipt](../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
 records the structural proof and its costs.
+
+The [growing-cap source result](../../tools/fourcolor/classical/refined-source-topology-measurements.json)
+derives connectivity, bridge freedom, cyclic cubic vertices and Euler's
+formula at every positive refinement frequency. The actual cap and row
+witnesses give a native terminal and reconstruction from every proper final
+colouring, including two successive reductions with a common intermediate
+witness. No source-geometry package is assumed by these consumers. The next
+obligations are recursive enlarged-class recognition and compatible repair
+at branched or chorded stops; arbitrary planar coverage remains open.
 
 The distinction application proves that equal evaluated relation snapshots
 can have different extension answers after the same update. Its common

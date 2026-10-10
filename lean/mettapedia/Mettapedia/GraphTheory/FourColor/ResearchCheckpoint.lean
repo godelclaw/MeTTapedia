@@ -23,6 +23,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedBeltTerminalPortsAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapExteriorAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapTerminalAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralFaceSupplyAudit
+import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralSourceGeometryAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -183,8 +184,13 @@ new fine face has a six-step cycle. The current coarse template's periods
 are checked once on sixty coarse darts. Thus the global five/six-face guard
 is now derived at every positive refinement frequency and consumed by
 literal belt supply, native terminal sewing and stopped reconstruction.
-Source bridgeless spherical geometry and branched constructor closure
-remain open.
+Connectivity now lifts from original coarse paths. Distinct fine neighbours
+and short facial walks exclude actual edge bridges. The retained coarse
+corner darts give twelve pentagonal faces; the dart partitions derive
+Euler's formula. The full bridgeless spherical cubic source data is now
+constructed for every positive frequency. Stopped reconstruction and the
+common-witness two-step consumer take no source-geometry hypothesis.
+Contextual repair and recursive enlarged constructor closure remain open.
 No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller

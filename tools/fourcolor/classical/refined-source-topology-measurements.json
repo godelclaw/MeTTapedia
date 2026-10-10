@@ -1,0 +1,120 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_INDEPENDENT_SOURCE_TOPOLOGY_WITH_ACTUAL_STOPPED_RECONSTRUCTION; ENLARGED_RECURSIVE_CLOSURE_OPEN",
+  "uniform_domain": "Every positive refinement frequency of the literal twenty-cell refined source. General cell path lifting, short-facial bridge exclusion and curvature counting have their explicit constructor hypotheses.",
+  "proved": [
+    "Every fine triangle connects to its original cell root; original coarse paths lift to actual fine graph paths.",
+    "The original coarse cap and layer edges supply connectedness without a fine graph certificate.",
+    "The complete three-side stars supply cubicity and a cyclic vertex rotation at every fine vertex.",
+    "Interior sides have distinct fine neighbours; boundary sides retain distinct original coarse neighbours.",
+    "In a loopless rotation map with moving rotations and injective neighbours, faces of length at most seven have distinct edge sides and exclude actual bridges.",
+    "The fine pentagonal darts are exactly the retained coarse corners. Their facial fibres give twelve pentagonal faces at every positive frequency.",
+    "All remaining fine faces are hexagonal. Facial, vertex and edge dart counts derive Euler characteristic two.",
+    "The full actual BridgelessSphericalCubicMapData is derived from the constructor.",
+    "Canonical stopped reconstruction and two successive actual reductions consume the derived source data, with no source geometry hypothesis."
+  ],
+  "consumers": {
+    "source_short_faces_derived": true,
+    "source_bridgeless_spherical_cubic_data_derived": true,
+    "source_geometry_input_required": false,
+    "canonical_stop_domain": "k >= 2",
+    "canonical_physical_rows": "One or two",
+    "removed_pairs": "r=(k-1)/2",
+    "vertex_loss": "20*k*r; strict when r > 0",
+    "universal_proper_final_input_reconstruction": true,
+    "retained_exterior_fixed": true,
+    "native_terminal_proved": true,
+    "two_step_common_intermediate_witness": true,
+    "two_step_domain": "k=n+5",
+    "two_step_vertex_loss": "40*k",
+    "recursive_enlarged_class_closure_proved": false,
+    "arbitrary_branched_or_chorded_stop_covered": false
+  },
+  "finite_base": {
+    "retained_coarse_face_darts": 60,
+    "new_coarse_neighbour_input_triples": 180,
+    "new_check": "One fixed coarse neighbour-injectivity identity, checked with decide +kernel; independent of refinement frequency.",
+    "fine_topology_table_bytes": 0,
+    "new_colour_or_strategy_table_bytes": 0
+  },
+  "audit": {
+    "roots": 19,
+    "dependency_declarations": 14054,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 36441,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementConnectivity.lean": "428f14ec8a684b74bfcf6909f3bceb5482dc0c01e8cd30abf598123fb6e05690",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralConnectivity.lean": "e1e0b805e8d81221d44ea388b714aaa357361cc13c9f967452876138fcee1019",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ShortFacialBridgeFreedom.lean": "aead6e0330dd225c8f6c87f7fa2e03267faa6dac8ec21209c0d1c14c988a1802",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementNeighbourhoods.lean": "a88986f82b7860213a28bd89218d631591c87e9374199a38079d58b9b75ec863",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementCurvature.lean": "c0a694c2a64e1c5e53b1f8c222b22aa230323efb667d5f6283c4aed0d9d54d0b",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralSourceGeometry.lean": "6d52ef56020155380657f88d18a67252cfbf651c5b9d2e6f9bb99cfd73b220dc",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralSourceGeometryAudit.lean": "b8d1801cec787afe3aaa93f851061c3419b37753c449271b81662c866df6e431"
+  },
+  "olean_bytes": 2264688,
+  "olean_sha256": {
+    "TriangularRefinementConnectivity": "b5e8fde97ac881b66934c86d15e145acc25ca7236719e4478d9de5458e5a3b80",
+    "RefinedIcosahedralConnectivity": "4dda4d6a7004d371bd5b32395aca71091e165ab138c96174381eaa4827bdf1f8",
+    "ShortFacialBridgeFreedom": "09aebc72f1348d2a1a1fdd62a6f2a1e2e2cde229498f57467f47bd17906379c8",
+    "TriangularRefinementNeighbourhoods": "eec3613a152df07274806db21808a695eaba18f20de5d40eae4b526280cf99a5",
+    "TriangularRefinementCurvature": "dcb516106facefb9f0cd81427e0b59d7844b331af5fa8dc02bac3cdcc6e1c097",
+    "RefinedIcosahedralSourceGeometry": "d297719718303a434425c9506004056cfbe65014599760f79750d60afbfc42df",
+    "RefinedIcosahedralSourceGeometryAudit": "108e03e1284cd4a17eefe54e90109682696bb12e73fa2d30e9f9498f3d0afad5"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "TriangularRefinementConnectivity": 3.3,
+    "RefinedIcosahedralConnectivity": 3.1,
+    "ShortFacialBridgeFreedom": 3.2,
+    "TriangularRefinementNeighbourhoods": 4.1,
+    "TriangularRefinementCurvature": 3.7,
+    "RefinedIcosahedralSourceGeometry": 5.9,
+    "RefinedIcosahedralSourceGeometryAudit": 7.4
+  },
+  "finite_discovery_controls": {
+    "frequency_range": [
+      1,
+      12
+    ],
+    "vertices": 13000,
+    "checks": [
+      "Primal graph connectivity",
+      "Distinct actual facial sides of every edge",
+      "Euler characteristic two"
+    ],
+    "all_passed": true,
+    "scope": "Finite discovery evidence. The uniform Lean proofs and consumers are independent of these controls."
+  },
+  "preserved_controls": {
+    "previous_receipt": "refined-source-face-measurements.json",
+    "retained": [
+      "The six-component residual repair and shared palette choice",
+      "Five overlapping B00 constructions and 2142 smaller fields",
+      "221 joint cap-and-row models"
+    ],
+    "scope": "Unchanged controls, replayed at the preceding source-face milestone. They are not yet incorporated into a uniform enlarged-class theorem."
+  },
+  "open": [
+    "Define and independently recognize a genuinely enlarged recursive geometric class.",
+    "Prove contextual and branched supply and universal compatible repair, retaining original chords and shared exterior choices.",
+    "Prove class-preserving progress or a native terminal at every permitted stopping case.",
+    "Integrate residual and chorded controls or give a proved geometric alternative for them.",
+    "Integrate a named enlarged coverage branch.",
+    "Prove compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11411,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}
