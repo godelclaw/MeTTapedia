@@ -61,6 +61,14 @@ witness. No source-geometry package is assumed by these consumers. The next
 obligations are recursive enlarged-class recognition and compatible repair
 at branched or chorded stops; arbitrary planar coverage remains open.
 
+The [residual constructor history](../../tools/fourcolor/classical/residual-constructor-descent-replay.json)
+now reaches a twenty-vertex terminal through eighteen literal replacements
+and reconstructs all intermediate colourings. The B_(0,3) replacement's
+strict spherical cubic geometry is separately Lean-checked in arbitrary
+admitted connected exteriors. The complete residual history is an independent
+finite program replay; universal contextual repair, recursive family closure
+and independent unbounded supply remain open.
+
 The [branched wire obstruction](../../tools/fourcolor/classical/branched-wire-obstruction-measurements.json)
 excludes a universal unchanged-boundary repair for every pairing of the
 literal patch's eight ports. It leaves actual exterior recolouring open.

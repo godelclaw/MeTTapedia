@@ -1,0 +1,74 @@
+{
+  "classification": "Kernel-checked literal B03 strict geometry in arbitrary admitted connected exteriors; universal colouring repair and occurrence supply remain open.",
+  "roots": [
+    "FullereneB03Geometry.smaller_geometry",
+    "FullereneB03Geometry.same_return",
+    "FullereneB03Geometry.same_mass",
+    "FullereneB03Geometry.two_shortened_arcs"
+  ],
+  "uniform_domain": "Every finite connected retained open-tangle exterior and ordered fourteen-port seam whose original B03 composition is bridgeless spherical cubic.",
+  "original_piece": {
+    "vertices": 24,
+    "internal_edges": 29,
+    "ordered_ports": 14,
+    "chords": 5
+  },
+  "smaller_piece": {
+    "vertices": 12,
+    "internal_edges": 11,
+    "ordered_ports": 14
+  },
+  "vertices_removed": 12,
+  "ordered_boundary_return_preserved": true,
+  "euler_mass_preserved": true,
+  "shortened_boundary_sectors": [
+    0,
+    7
+  ],
+  "each_shortened_arc_difference": 1,
+  "pentagon_hexagon_class_preservation_proved": false,
+  "universal_colouring_repair_proved": false,
+  "independent_unbounded_occurrence_supply_proved": false,
+  "audit": {
+    "roots": 10,
+    "dependency_declarations": 8301,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoints": false
+  },
+  "kernel_replay": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FullereneB03Geometry",
+      "lake_reported_build_seconds": 10,
+      "olean_bytes": 1442496
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.FullereneB03GeometryAudit",
+      "lake_reported_build_seconds": 4.1,
+      "olean_bytes": 3456
+    }
+  ],
+  "source_bytes": 13967,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneB03Geometry.lean": "466341b15cd952d23f8c335fb91e3857886387e85ebd478faf486818cdd518fb",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneB03GeometryAudit.lean": "56005458476054eafaae82a7d89808184fdb995942a3f533938b16f3578fb6be"
+  },
+  "new_colour_or_strategy_table_bytes": 0,
+  "geometric_reference": "https://arxiv.org/html/1207.7010v2",
+  "finite_program_consumer": "residual-constructor-descent-replay.json",
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11415,
+    "existing_dependencies_reused": true
+  }
+}

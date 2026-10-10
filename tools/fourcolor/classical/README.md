@@ -1,5 +1,31 @@
 # Classical Four Colour sources and compression baseline
 
+The [residual constructor replay](residual-constructor-descent-replay.json)
+now closes one complete finite history on the preserved 228-vertex control:
+sixteen literal B_(0,3) replacements and two B_(0,1) replacements descend to
+a twenty-vertex base. All eighteen smaller maps remain connected, bridgeless,
+spherical and cubic, with only pentagonal and hexagonal faces. Every source
+star, port and rim chord is checked. Exterior cyclic orders and exterior edges
+survive; inverse expansion recovers each original rotation. A thirty-edge
+terminal colouring reconstructs through the
+same intermediate fields, with six one-switch and twelve two-switch repairs.
+The saved actual components replay without repeating colouring search:
+`python3 tools/fourcolor/classical/check_residual_constructor_descent.py --check`.
+This is one finite compatible history, not universal repair or unbounded
+occurrence supply.
+
+The [B_(0,3) geometry receipt](fullerene-b03-geometry-measurements.json)
+records a separate Lean theorem for arbitrary admitted connected exteriors.
+Replacing its twenty-four-vertex, five-chord rim by the twelve-vertex path
+preserves the bridgeless spherical cubic class and strictly decreases size.
+The pieces have equal ordered boundary returns and Euler mass. Precisely two
+boundary arcs shorten by one edge; preservation of pentagonal/hexagonal face
+lengths requires further guards. The small local kernel checks introduce no
+colouring or strategy table. The program templates follow the L/B geometry
+of [Brinkmann, Goedgebeur and McKay](https://arxiv.org/html/1207.7010v2),
+following Hasheminezhad, Fleischner and McKay. Geometric generation does not
+establish a colouring-repair contract. No catalogue reduction is claimed.
+
 The branched [wire-obstruction receipt](branched-wire-obstruction-measurements.json)
 records a kernel theorem for every pairing of the literal patch's eight
 ports: some nonzero joint word agrees along all replacement wires but has
