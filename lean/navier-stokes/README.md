@@ -208,6 +208,19 @@ certified continuation bridge remain **open**. Exact operator identities
 and scalar certificates support an analytic payment, not new Lean PDE
 certification or complete family regularity.
 
+The [paid fine caloric observer](labs/README.md#a-paid-fine-caloric-observer-retains-full-fluid-control)
+derives a reserve using the fine forecast's own activation rule. Original
+energy and spent kinetic dissipation pay the complete physical pressure
+difference from the full departure field; both projected original and
+generated low sources receive new original caloric prices. The reserve
+still controls the **full** departure fourth moment. Every fine and
+generated planar parent remains in its actual unforced tangent. Empty
+stock can still activate, and the complete signed fine history remains
+**open**. The observer-change payment holds on every smooth mean-zero
+periodic prefix at every finite amplitude; it is analytic, not newly
+Lean-certified. A uniform cutoff limit and whole-space transfer remain
+separate obligations.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

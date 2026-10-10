@@ -366,6 +366,14 @@ and all generated parents. An exact fixture shows that replacing that
 decision by the fine forecast hides positive fine work. The complete
 joint fine-geometry history and certified continuation remain open.
 
+Section~\ref{sec:current-caloric-fine-observer} derives a fine caloric
+observer with its own activation rule. Its complete physical pressure
+difference from the full departure is paid by original energy and spent
+kinetic dissipation. Repriced projected sources retain every generated
+parent, and the reserve still controls the \emph{full} departure fourth
+moment. The complete fine history remains open; a change of observer
+does not supply its missing payment.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -13262,6 +13270,183 @@ actual all-prefix payment are analytic, not new Lean PDE certificates.
 The exact periodic continuation alignment and the full regularity
 objective remain open.
 
+\subsection{A paid fine caloric observer retaining full-fluid control}
+\label{sec:current-caloric-fine-observer}
+
+A change of caloric observer must include the physical pressure difference
+which its heat generator leaves behind. Keep the same actual unforced
+periodic history, original datum, $k_C,\beta_C$, $q=u-a$, $r=Rq$ and
+fixed original $K,\delta$. Put $b=Q_Kr$, $v=r-b=Rh$ and $h=(I-Q_K)q$.
+The fine field is not an autonomous fluid. We first pay
+$\mathcal P(r)-\mathcal P(v)$ in the full $r$ equation, then derive the
+new stock's complete actual variation. Its signed history is a separate
+continuation contract; no comparison with the preceding jointly activated
+stock is assumed.
+
+\begin{proposition}[Original price for a fine pressure observer; analytic]
+\label{prop:current-caloric-fine-observer}
+For every fixed finite original cutoff and horizon, there is a finite
+original constant $B_P$ such that every available smooth mean-zero
+periodic prefix obeys
+\begin{equation}\label{eq:current-fine-pressure-defect}
+ |\mathcal P(r)-\mathcal P(v)|
+       \le D_r/16+B_P+\nu\|\nabla r\|_2^2.
+\end{equation}
+For $K>0$ and $E_0>0$, writing $D_0=2E_0/\nu$, one original bank is
+\begin{equation}\label{eq:current-fine-pressure-bank}
+\begin{split}
+ R_P(t)&=B_P(H-t)+\nu\left(D_0-\int_0^t\|\nabla r\|_2^2\right)\ge0,\\
+ R_P(0)&=B_PH+2E_0,\qquad R_P'=-B_P-\nu\|\nabla r\|_2^2.
+\end{split}
+\end{equation}
+The constants include every independent finite coupled-family amplitude
+and general smooth mean-zero periodic data. At $K=0$ or $E_0=0$, choose
+the exactly zero observer-change bank instead. No future norm or seam
+reset is used.
+\end{proposition}
+\begin{proof}
+Set $S=\max\{1,2\sqrt{E_0}\}$, $B=\sqrt{M_K}S$ and
+$B_1=\sqrt3KB$. Original energy and Fourier Cauchy--Schwarz give
+$\|b\|_\infty\le B$ and $\|\nabla b\|_\infty\le B_1$.
+Retain the uniform interval-projection bounds $d_p$ at $p=4,6,8$.
+Let $C_T\ge1$ cover the fixed periodic tensor-pressure bounds at $p=2,6$.
+These are the same Calder\'on--Zygmund inputs and periodic specialization
+used above; see \href{https://www.math.ucla.edu/~tao/247a.1.06f/notes4.pdf}
+{Tao's 247A Notes~4}. Write
+\[
+ \mathcal Q(w)=\operatorname{div}(|w|^2w),\quad
+ G=\|\nabla|r|^2\|_2,\quad W=\||r|\nabla r\|_2,\quad
+ J=\|\nabla r\|_2,\qquad D_r=2\nu G^2+4\nu W^2.
+\]
+Solenoidality gives $\mathcal P(w)=4\langle p(w),\mathcal Q(w)\rangle$.
+The complete difference splits exactly as
+\[
+ \mathcal P(r)-\mathcal P(v)
+ =4\langle p(r)-p(v),\mathcal Q(r)\rangle
+  +4\langle p(v),\mathcal Q(r)-\mathcal Q(v)\rangle.
+\]
+Since $p(r)-p(v)=T(b\otimes r+v\otimes b)$,
+H\"older with exponents $6,3,2$ bounds the first term by
+$8C_T(1+d_6)B\|r\|_6\|r\|_3W$.
+The exact receiver difference is
+\[
+ \mathcal Q(r)-\mathcal Q(v)
+ =2\sum_{i,j}\bigl[b_i r_j\partial_i r_j
+                 +v_i b_j\partial_i r_j+v_i v_j\partial_i b_j\bigr].
+\]
+Using $|v|\le|r|+B$, the second term is at most
+\[
+ 16C_Td_4^2B\|r\|_4^2W
+ +8C_Td_4^2B^2\|r\|_4^2J
+ +8C_Td_4^4B_1\|r\|_4^4.
+\]
+No pressure $L^\infty$ bound is used. Apply the bounded-domain
+Gagliardo--Nirenberg inequality to $\rho=|r|^2$ with
+$\|\rho\|_1\le S^2$; see
+\href{https://arxiv.org/abs/2110.12967}{Li--Zhang, Theorem~1.3}.
+The respective interpolation parameters $2/5,3/5,4/5$ give
+\[
+ \|r\|_3\le C_3(S^{3/5}G^{1/5}+S),\quad
+ \|r\|_4\le C_4(S^{2/5}G^{3/10}+S),\quad
+ \|r\|_6\le C_6(S^{1/5}G^{2/5}+S).
+\]
+Define the original constants
+\[
+\begin{split}
+ L_{36}&=4C_3C_6\max\{S^{3/5},S\}\max\{S^{1/5},S\},\\
+ L_4&=2C_4^2\max\{S^{2/5},S\}^2,\\
+ a_P&=8C_T(1+d_6)BL_{36}+16C_Td_4^2BL_4,\\
+ b_P&=8C_Td_4^2B^2L_4,\qquad c_P=16C_Td_4^4B_1L_4^2.
+\end{split}
+\]
+The pressure difference is bounded by
+$a_P(1+G^{3/5})W+b_P(1+G^{3/5})J+c_P(1+G^{6/5})$.
+Two square-completion estimates therefore give
+\[
+ |\mathcal P(r)-\mathcal P(v)|
+ \le\nu W^2/8+\nu J^2+F_P(1+G^{6/5}),\quad
+ F_P=4a_P^2/\nu+b_P^2/(2\nu)+c_P.
+\]
+Scaling the elementary inequality $x^{6/5}\le1+x^2$ yields
+$zG^{6/5}\le\epsilon G^2+\epsilon^{-3/2}z^{5/2}$.
+Take $\epsilon=\nu/8$ and
+$B_P=F_P+(\nu/8)^{-3/2}F_P^{5/2}$.
+Both absorbed derivatives fit in $D_r/16$, proving the pressure price.
+The actual and heat kinetic identities give
+$\int_0^T J^2\le\int_0^T\|\nabla q\|_2^2\le D_0$ on every available
+prefix. This proves the bank's nonnegativity and derivative.
+Its leading fixed-cutoff cost is at most order $K^{15}$.
+\end{proof}
+
+\paragraph{The fine stock's source is physically identified.}
+All projections commute with the fixed heat generator and divergence.
+Consequently its actual noncaloric tangent is
+\[
+\begin{split}
+ \zeta=v'-\nu\Delta v&=(I-Q_K)\eta_a+(I-Q_K)\eta_K+\eta_h,\\
+ \eta_h&=(I-Q_K)R\mathcal N(h),\qquad h=s_h+v.
+\end{split}
+\]
+The generated planar component $s_h$ and every shared phase remain.
+The complete tensor-source square-function contraction is unchanged by
+$I-Q_K$. For each of the two priced tensors $F_a,F_K$, the accepted
+functional estimate now has
+$\|v\|_8^4\le d_8^4\|r\|_8^4$.
+Let $R_a^v,R_K^v$ be the original exponential banks from
+\eqref{eq:current-caloric-parent-bank} with $\epsilon=\nu/8$ and
+\[
+ \Gamma_a^v=\frac{10d_8^4C_{14}^2K_hL_0\sqrt{E_0}}\nu,
+ \qquad
+ \Gamma_K^v=\frac{32d_8^4C_{14}^2K_h\sqrt{M_K}E_0}\nu.
+\]
+Each projected variation costs $D_r/16$ plus its corresponding original
+$b_i^v$, and $(R_i^v)'=-b_i^v$. The same prices apply at null stock.
+
+\paragraph{A nonnegative reserve with its own fine activation.}
+Define $V_v=\nu^{-1}\int_0^\delta[\mathcal P(H_\tau v)]_+\,d\tau$.
+The exact heat chain cancels $\mathcal P(v)$. The full $r$ equation
+contributes $\mathcal P(r)$, whose complete difference is paid above.
+The original endpoint bank $B_\delta e^{-5\nu t}$ still applies because
+$\|v\|_2\le\|r\|_2$. Thus the separately derived physical reserve is
+\begin{equation}\label{eq:current-fine-observer-consumer}
+\begin{split}
+ \mathcal S_v&=U+\beta_CV_v+B_\delta e^{-5\nu t}
+                         +R_P+R_a^v+R_K^v\ge\beta_C\|r\|_4^4,\\
+ \mathcal S_v'+\beta_CD_r/16&\le\beta_C\Lambda_v,\qquad
+ \Lambda_v=D^+V_v[v;\eta_h]-k_CV_v,\\
+ \mathcal S_v(0)&=B_C+B_\delta+R_P(0)+R_a^v(0)+R_K^v(0).
+\end{split}
+\end{equation}
+All unused $(\beta_C-1)$ times source-price terms are nonpositive.
+The fine forecast's own positive-part rule is legitimate in this reserve
+because its complete physical observer difference and projected sources
+have been separately paid. It is not a replacement of $\alpha$ in
+\eqref{eq:current-caloric-fine-geometry-bill}.
+
+One originally finite $R_v\ge0$ and fixed $0\le\theta_v<1$ satisfying
+\begin{equation}\label{eq:current-fine-observer-history}
+ \int_0^T\beta_C\Lambda_v
+       \le R_v+\theta_v\int_0^T\beta_CD_r/16
+ \quad\text{for every available same-datum prefix }T\le H
+\end{equation}
+would bound the \emph{full} departure fourth moment by
+$e^{K_C}(\mathcal S_v(0)+R_v)$ and supply the same analytic full-fluid
+periodic continuation bridge. This fine-history payment remains open.
+An exact multiscale null forecast still has positive first-order
+high-source activation. No dynamic exclusion, autonomous fine flow,
+uniform cutoff limit, moving-boundary price, complete family theorem
+or whole-space transfer is inferred. The continuation bridge still
+needs exact Lean alignment.
+
+CFP1--CFP7 in \path{caloric_fine_observer_payment.py} pin 114 incoming
+sources and receipts. Seven complete operator fixtures retain all thirty-two
+shared observer choices as one formal quintic identity, independent
+gradient/scalar pressure forms, all three physical source groups,
+projected tensor contraction, complete heat-generator reconstruction,
+null activation and exact original-bank algebra. The universal price,
+actual all-prefix payment and reserve are analytic, not new Lean PDE
+certificates.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -13671,6 +13856,13 @@ Coarse pressure geometry
    identities, complete source, both pressure legs and joint activation
  & Four fine observer slots retain the full activation and generated
    parents; complete joint history and certified continuation remain open \\
+Paid fine pressure observer
+ & Analytic original price of the complete physical observer difference;
+   exact quintic shared choices and every projected source; full departure
+   fourth-moment control is retained
+ & The fine forecast uses its own activation, with all generated parents;
+   complete fine history, exact Lean continuation and whole-space transfer
+   remain open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -14036,6 +14228,12 @@ The current source entry points are:
        full activation decision. One finite original energy/dissipation
        bank analytically pays the coarse geometry on every prefix;
        the joint four-fine-slot history remains open.
+ \item \path{caloric_fine_observer_payment.py}, with its result archive:
+       CFP1--CFP7 retain every physical observer-change cost, projected
+       source and shared pressure choice. Original energy and spent
+       dissipation analytically pay the change to a fine forecast with
+       its own activation, retaining full departure control. The
+       complete signed fine history remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

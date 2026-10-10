@@ -71856,3 +71856,73 @@ and the same original bank composition. The universal inequalities and
 actual all-prefix payment are **analytic, not newly Lean-certified**.
 
     python3 lean/navier-stokes/labs/caloric_low_geometry_payment.py
+
+## A paid fine caloric observer retains full-fluid control
+
+`caloric_fine_observer_payment.py` supports an analytically derived change
+of pressure observer. Keep the same actual unforced mean-zero periodic
+history, original fixed frequency cutoff and heat boundary, every
+generated parent, original discount and spent resource. With
+`r=(I-Pi)(u-heat(u0))`, `b=Q_K r` and `v=r-b`, pay the complete physical
+difference `P(r)-P(v)` before using a fine pressure forecast.
+
+Both changing pressure and receiver terms retain their exact joint
+semantics. Fourier bounds price the coarse factor from original energy;
+three-dimensional interpolation lowers the remaining concentration powers
+below the available diffusion. The complete pointwise physical price is
+
+    |P(r)-P(v)| <= D_r/16+B_P+nu||grad r||2^2.
+
+Here B_P is finite from original E0,nu,K and the fixed torus. Actual and
+heat energy identities give `int0T||grad r||2^2<=2E0/nu=:D0` on every
+available smooth prefix T<=H. For K>0,E0>0, one original nonnegative bank is
+
+    R_P(t)=B_P(H-t)+nu(D0-int0t||grad r||2^2),
+    R_P(0)=B_P H+2E0, R_P'=-B_P-nu||grad r||2^2.
+
+At K=0 or E0=0 use the exactly zero observer-change bank. No future norm,
+smallness, positive stock or autonomous parent decay is assumed. The
+leading original cost is at most order K^15; there is no uniform cutoff
+limit or price for a moving boundary.
+
+The actual fine noncaloric tangent is reconstructed as
+
+    v'-nu Delta v=(I-Q_K)eta_a+(I-Q_K)eta_K+eta_h,
+    eta_h=(I-Q_K)(I-Pi)N(h), h=(I-Q_K)q=s_h+v.
+
+Its original-parent and generated low-input tensors keep the same L2
+heat-source contraction. Uniform L8 projection bounds give newly derived
+original banks R_a^v,R_K^v, spending Dr/16 each. The positive heat endpoint
+uses the same original endpoint bank. Thus, with
+`V_v=nu^-1 int0delta[P(Htau v)]_+`, the new physical consumer is
+
+    S_v=U+betaC V_v+Bdelta exp(-5nu t)+R_P+R_a^v+R_K^v,
+    S_v>=betaC||r||4^4,
+    S_v'+betaC D_r/16<=betaC Lambda_v,
+    Lambda_v=Dplus V_v[v;eta_h]-kC V_v.
+
+Initial capital is `BC+Bdelta+R_P0+R_a^v0+R_K^v0`, fixed once before the
+history. This reserve legitimately uses the fine forecast's own
+activation because every physical observer-change cost has been paid.
+It does not replace the full activation in the preceding Lambda_G split.
+The fine field is not an autonomous fluid: shared phases, generated
+planar parents and their complete feedback remain in eta_h.
+
+One original R_v and fixed theta_v<1 must still pay **every** weighted
+Lambda_v prefix against Dr/16. That would control the full departure
+fourth moment and give the same analytic actual-fluid continuation bridge.
+This complete fine history remains **open**, as do the full independent
+family, arbitrary data, changing scales, whole-space transfer and exact
+Lean continuation alignment. A multiscale null-stock fixture still has
+positive first-order high-source activation.
+
+CFP1--CFP7 pin 114 incoming sources and receipts. Seven complete solenoidal
+operator fixtures retain all 32 shared pressure-slot choices as one formal
+quintic identity, independent gradient/scalar pressure forms, complete
+physical tangents and all three source groups, projected source
+contraction, the exact heat chain, null activation and original-bank
+algebra. Universal inequalities and all-prefix PDE payment are analytic,
+not new Lean certificates. Operator fixtures are not asserted as reached
+coupled-family seams. No complete history payment is claimed.
+
+    python3 lean/navier-stokes/labs/caloric_fine_observer_payment.py
