@@ -4022,3 +4022,65 @@ A bounded native geometry replay was stopped for cost; no new Lean theorem
 is credited by this experiment. Uniform branched repair, exact recognition,
 independently supplied continuing descent and coverage remain open. No
 catalogue entry, original certificate dependency or discharging rule is removed.
+
+### Tube decomposition of varying branched controls
+
+The [geometric replay](branched-tube-decomposition-replay.json), reproduced
+by `python3 tools/fourcolor/classical/check_branched_tube_decomposition.py
+--check`, checks one selected `B(k-2,k-2)` insertion on each Goldberg
+`GP(k,0)` for `k = 2,3,4,5,6`. The source constructor has sixty recognized
+sites in each control; one resulting map per parameter is replayed here.
+The inserted interior and the surrounding map both grow with the parameter.
+
+All five selected controls descend through literal tube shortening,
+an exactly identified six- or eight-port diamond, and facial square or
+triangle operations. Complete intermediate rotations are checked for
+simplicity, cubic degree, connectedness, bridgelessness and spherical Euler
+count. The terminal maps are four tetrahedra and one cube.
+
+| Constructor | Vertices through tube steps | Diamond replacement | Terminal |
+| --- | --- | --- | --- |
+| `B(0,0)` | 86 | 74 | 4 |
+| `B(1,1)` | 190 → 130 | 118 | 4 |
+| `B(2,2)` | 334 → 254 → 186 → 126 → 78 | 70 | 4 |
+| `B(3,3)` | 518 → 418 → 318 → 242 | 230 | 4 |
+| `B(4,4)` | 742 → 622 → 502 → 406 → 310 → 214 | 202 | 8 |
+
+Protecting every inserted vertex prevents further tube shortening at the
+186-vertex `B(2,2)` stage. Ordinary tube shortening then removes two more
+pairs of rows and supplies a six-port diamond. The earlier branch edges
+are retained during protected operations; the relaxed operations consume
+some of them, whose colouring must be reconstructed by the row law.
+The replay checks geometry, not those colouring histories.
+
+This revises the failed immediate-diamond supplier: a preparatory reduction
+can expose a usable diamond. It is finite evidence for a decomposition,
+not an unbounded occurrence theorem, a Lean fixture bridge, universal
+branched repair or a completed induction. No coverage entry is removed.
+
+### Specified-input joint diamond reconstruction with local geometry
+
+The [kernel receipt](joint-diamond-physical-reduction-measurements.json)
+records three modules and an eight-root dependency audit.
+`JointDiamondPhysicalReconstruction.every_smaller_input` restricts each
+specified colouring of the coupled two-vertex replacement to its complete
+exterior field. The existing shared profile repairs the reachable relation,
+giving a finite history of actual exterior component switches and a proper
+colouring of the original fourteen-vertex piece sewn into that exterior.
+All eight ports agree with one final exterior witness; exact readback retains
+every exterior dart.
+
+`JointDiamondLocalExteriorReduction.strict_reduction` combines this with a
+local class-preservation argument. Connectedness and bridgelessness of the
+exterior, exact opposite boundary return and wire separation give a
+connected bridgeless spherical cubic replacement with twelve fewer
+vertices. The proof does not consume the global internal-six cut law.
+Physical noncrossing is an explicit hypothesis for reconstruction.
+
+The five geometric replays have the connected bridgeless exterior and
+opposite ordered return needed by this local consumer. Their exact
+occurrences and physical colouring inputs have not been transported to
+Lean. Independent occurrence and guard supply, recursive family closure
+and continuing descent remain open. The shared finite diamond profile is
+retained; no new colouring table, original certificate replacement or
+catalogue compression is claimed.

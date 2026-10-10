@@ -1,0 +1,75 @@
+{
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.JointDiamondPhysicalReconstruction",
+      "source_sha256": "381e8e4440c5af60376a07ad4b0c6a792e21ff5c6f8dc5d1245f1f3281693833",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.021,
+      "olean_bytes": 366552,
+      "olean_sha256": "3791c4b288bd7d92e7b8b5586294ea95fb39e07ff41d6e522bf818080ff94416",
+      "source_bytes": 6966
+    },
+    {
+      "module": "MettapediaFourColor.JointDiamondLocalExteriorReduction",
+      "source_sha256": "cc4ad417d65c2971ce4fe7093e7d4d7ee08335ba9d0111b22ce15f90d77f7bd0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.202,
+      "olean_bytes": 432520,
+      "olean_sha256": "af520b6712bfbae67fd5f74df4641af1a237c5d9dfd0ba92e5ae61a539c5bc88",
+      "source_bytes": 7655
+    },
+    {
+      "module": "MettapediaFourColor.JointDiamondPhysicalReductionAudit",
+      "source_sha256": "e1533e7efc3fa5d23f082839dac369ca42ecb052126d639601de9975eac6c460",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.33,
+      "olean_bytes": 3416,
+      "olean_sha256": "25a2b488db458fb9496cc3114cff6f15e2b2e5a5c0a7ce269940f609fc85298a",
+      "source_bytes": 3637
+    }
+  ],
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "completed": true,
+  "audit": {
+    "roots": 8,
+    "dependency_declarations": 14525,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "required_shared_profile": "FourColor.DiamondProfileCertificate.repair",
+    "original_rank_certificates": false,
+    "complete_four_colour_endpoint": false,
+    "global_internal_six_cut_lifting": false
+  },
+  "theorem": "FourColor.JointDiamondLocalExteriorReduction.strict_reduction",
+  "specified_input_consumer": "FourColor.JointDiamondPhysicalReconstruction.every_smaller_input",
+  "source_vertices": 14,
+  "replacement_vertices": 2,
+  "vertex_decrease": 12,
+  "geometric_inputs": [
+    "connected exterior",
+    "bridgeless exterior",
+    "opposite ordered return",
+    "wire separation",
+    "original bridgeless spherical cubic map"
+  ],
+  "repair_input": "Every specified proper smaller-map colouring; physical noncrossing for every proper exterior field.",
+  "output": "Finite actual exterior component-switch history and genuine reconstructed whole-map colouring with exact exterior readback.",
+  "scope": "Local reduction and reconstruction. Independent occurrence/guard supply, recursive family closure and unbounded continuing descent remain open.",
+  "new_colouring_table_bytes": 0,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "whole_assembly_kernel_seconds_saved": 0,
+  "main_lane_gate": "FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+  "main_lane_gate_passed": true
+}
