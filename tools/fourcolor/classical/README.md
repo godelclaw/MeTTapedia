@@ -1,5 +1,15 @@
 # Classical Four Colour sources and compression baseline
 
+The [terminal-port receipt](refined-belt-terminal-port-measurements.json)
+records a uniform correspondence for the complete original refined belt.
+A tube traversal lifts through the actual embedded stars to the same
+facial cursor. Both retained interfaces are identified in the source:
+the southern port has the derived panel offset and reversed segment.
+This supplies the ordering needed to sew the uniform cap witnesses;
+it does not yet prove a common terminal colouring or classify the entire
+retained exterior. Global short-face geometry remains an input.
+No classical dependency or coverage entry is removed.
+
 The [uniform cap-colouring receipt](refined-cap-colouring-measurements.json)
 records a structural Lean colouring of the original open refined pentagonal
 cap at every positive frequency and every ordered attachment segment.

@@ -1,0 +1,50 @@
+{
+  "status": "KERNEL_CHECKED_ORIGINAL_TERMINAL_PORTS; COMMON_COMPLETE_TERMINAL_COLOURING_OPEN",
+  "uniform_domain": "Every positive refinement frequency k, conditional on the stated short-face source geometry; generic cursor transport holds for every permitted literal tube height and positive circumference.",
+  "proved": [
+    "Serial tube construction retains the identical terminal column.",
+    "Each embedded tube output is the original facial cursor, fixed by the actual input alignment and rotation.",
+    "At the last original refined belt row, actual edge mates enter the southern cap at the reversed segment.",
+    "Both ordered retained interfaces are derived from the source, including the southern column offset."
+  ],
+  "source_geometry_input": "Every source face orbit has cardinality five or six.",
+  "audit": {
+    "roots": 6,
+    "dependency_declarations": 7653,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 10039,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedBeltTerminalPorts.lean": "fedb84c0dbec64a5b9c6ebf6ff71e984975e0e5f530e946cb30f4044fc1ede09",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedBeltTerminalPortsAudit.lean": "fdd4c96e3015c381f34feb6972c8ff94f8043f8afd58f1ba62a6f238b0f33063"
+  },
+  "olean_bytes": 414016,
+  "olean_sha256": {
+    "RefinedBeltTerminalPorts": "3485f553fb3daa9cbe16b8a51fd8232a616549cafb78a98c0f9f4f3eaeec1ece",
+    "RefinedBeltTerminalPortsAudit": "d2cc297a6b840a6e0bcb4f2e345a9fc0d6c5971e3453a75b03a9c7225b06ab15"
+  },
+  "new_colour_or_strategy_table_bytes": 0,
+  "open": [
+    "Full retained-exterior classification as the two original caps.",
+    "One actual common cap-and-row terminal colouring at the permitted phases.",
+    "Independent global source guards.",
+    "Branched constructor transport and recursive class closure.",
+    "Compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11392,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}

@@ -19,6 +19,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralContinuationAudit
 import Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapColouringAudit
+import Mettapedia.GraphTheory.FourColor.RefinedBeltTerminalPortsAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -161,8 +162,12 @@ refinement frequency and attachment segment. Its ordered outer word retains
 one joint pair. Changing the seed exchanges both colours together; their
 relative colour is determined by shell parity. A finite replay independently
 matches the formula to recursive cap paths and joins complete terminal
-models. The actual phase-closed sewing, global source guards and branched
-transport remain open. No classical catalogue reduction is claimed.
+models. The complete literal belt now has both original terminal interfaces
+identified, including the southern panel offset and reversed segment.
+This port correspondence retains actual edge identity and cyclic order.
+The common phase-closed colouring, complete exterior classification,
+global source guards and branched transport remain open.
+No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller
 map whose proper colouring cannot be repaired by any finite whole-map Kempe

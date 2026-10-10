@@ -8154,5 +8154,25 @@
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
     "next_obligation": "Identify both actual phaseClosed caps and ports, construct the shared terminal witness, then derive source guards and branched class transport."
+  },
+  "refined_belt_terminal_ports": {
+    "status": "Kernel-checked original complete-belt terminal port correspondence; common actual terminal colouring remains open.",
+    "receipt": "refined-belt-terminal-port-measurements.json",
+    "uniform_domain": "Every positive refinement frequency k, conditional on the stated short-face source geometry; generic cursor transport holds for every permitted literal tube height and positive circumference.",
+    "original_output_cursor_proved": true,
+    "original_north_port_order_proved": true,
+    "original_south_port_order_proved": true,
+    "full_retained_exterior_classification_proved": false,
+    "actual_phase_closed_terminal_join_proved": false,
+    "global_source_guards_derived": false,
+    "branched_transport_proved": false,
+    "audit_roots": 6,
+    "audit_dependency_declarations": 7653,
+    "source_bytes": 10039,
+    "new_colour_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Classify the actual retained exterior, construct a common terminal colouring using both cap witnesses and the derived original port order, then derive source guards and class closure."
   }
 }
