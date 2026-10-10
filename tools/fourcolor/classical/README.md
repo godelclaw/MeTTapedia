@@ -4084,3 +4084,35 @@ Lean. Independent occurrence and guard supply, recursive family closure
 and continuing descent remain open. The shared finite diamond profile is
 retained; no new colouring table, original certificate replacement or
 catalogue compression is claimed.
+
+### Uniform first-row supply in the literal refined source
+
+The [recognition receipt](refined-belt-recognition-measurements.json) records
+six Lean modules and a twelve-root dependency audit. The source is built
+from twenty coarse triangular cells, subdivided at arbitrary frequency
+`k`. Interior edge mates and reversed boundary segments determine every
+fine edge. Rectangular coordinates recover all belt vertices and retain
+their actual sides and cyclic order.
+
+For every `k ≥ 2`, `RefinedIcosahedralRow.row` constructs the complete
+ordered first row directly from that source. `initial_hexagonal` computes
+its six-step facial seam and proves its orbit has exactly six darts.
+Given the source's bridgeless spherical cubic class and five/six facial
+orbit lengths, `initial_reduction` then consumes the existing all-width
+two-row law. The whole map loses exactly `20k` vertices. Each specified
+proper smaller colouring reconstructs, with exact readback on all retained
+exterior darts. No new colour or strategy table is used.
+
+The [source replay](refined-belt-geometry-replay.json), reproduced by
+`python3 tools/fourcolor/classical/check_refined_belt_geometry.py --check`,
+matches the displayed coordinates to the Goldberg controls at
+`k = 1,2,3,4`. It checks complete adjacency and all cyclic stars, retaining
+one uniform global reflection. This external representation correspondence
+is a finite program check; the row and seam proofs are uniform Lean theorems
+for the literal source model.
+
+Global spherical, bridgeless and short-face geometry of that model remains
+an explicit input. Transport through branched insertion, the geometry of
+the shortened successor, continued occurrence supply and a native recursive
+base remain open. This initial recognition result removes no catalogue
+entry or original certificate dependency.

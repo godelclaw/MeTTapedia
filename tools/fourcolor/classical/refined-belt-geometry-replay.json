@@ -1,0 +1,62 @@
+{
+  "scope": "Finite complete source correspondence; uniform occurrence recognition is a separate Lean theorem. No branched or successor-class bridge claimed.",
+  "source_pins": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralBelt.lean": "e3abe945ca866a13b15ec7cb4bfedf9fed16b0647ea6ccd48bcb1e062c412a32",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralRow.lean": "2b3691510fe9d076c41981789d4790150605077325c7f6e8d765ebad581d4dd3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralSeam.lean": "5759668effa095ef7a8942e9d447696afe0f34080bf1b1f91783c636f775440c",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularCellSubdivision.lean": "7cef7aebd89bb22f448794a75ebffd289d99492a8e21bd50eccbf6df26537954",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinement.lean": "fb1989e5b5c1d83a3b326818e88aac10a564c9a100648514d97e6c39b7ca6096",
+    "tools/fourcolor/classical/alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+    "tools/fourcolor/classical/alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+    "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
+    "tools/fourcolor/classical/diamond_supply_probe.py": "4058087de71cf3b2c7eece613d0ffe55172587d8ec8f8e4e7f29839a0b07f44d",
+    "tools/fourcolor/classical/hexagonal_collar_probe.py": "ed7ac5133c962f6da27e3f86b0baff39986ec2214f3e86b1655b784ba4700d23",
+    "tools/fourcolor/classical/hexagonal_seam_probe.py": "ca16ec566f36ac57e6f0be9c77eebf65620f7a95034eb73420e2c44b3081b9b6",
+    "tools/fourcolor/classical/hexagonal_strip_probe.py": "d406ffa316b18ef20aa07ff3069686f7788c9ce9e7973ca5b185d67442b89b2c",
+    "tools/fourcolor/v24_annular_census.py": "a052fa1bdfe91b50e79503eb69b482b5c7117889ffc0900093958ab727bfc7c8",
+    "tools/fourcolor/v24_goldberg.py": "df33e20166e60fbf605ffec9820d4ac3e3218a26ed6efd4e913e1b973231e90e"
+  },
+  "records": [
+    {
+      "frequency": 1,
+      "vertices_checked": 20,
+      "darts_checked": 60,
+      "complete_adjacency": true,
+      "cyclic_order": {
+        "reflected": 20
+      },
+      "dart_correspondence_sha256": "8306919214a7c63647574e5404d8790504058940002c7202caaf699ccba3effa"
+    },
+    {
+      "frequency": 2,
+      "vertices_checked": 80,
+      "darts_checked": 240,
+      "complete_adjacency": true,
+      "cyclic_order": {
+        "reflected": 80
+      },
+      "dart_correspondence_sha256": "70e2cdd33f449d62f232804092e0440c63b862871c3052d8c986765da08d2467"
+    },
+    {
+      "frequency": 3,
+      "vertices_checked": 180,
+      "darts_checked": 540,
+      "complete_adjacency": true,
+      "cyclic_order": {
+        "reflected": 180
+      },
+      "dart_correspondence_sha256": "2026de52b9f4b81b25086369e7cf547ce842352c7cf907e7ad571d9f8fe1a3f0"
+    },
+    {
+      "frequency": 4,
+      "vertices_checked": 320,
+      "darts_checked": 960,
+      "complete_adjacency": true,
+      "cyclic_order": {
+        "reflected": 320
+      },
+      "dart_correspondence_sha256": "2889c9e75cbd7b6a770b43291e19de4800f2efbaf16778489508deb69ba26185"
+    }
+  ],
+  "catalogue_entries_removed": 0
+}

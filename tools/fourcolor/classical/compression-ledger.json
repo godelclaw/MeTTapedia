@@ -8033,5 +8033,31 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "integrated_into_complete_four_color_assembly": false
+  },
+  "refined_icosahedral_initial_belt": {
+    "receipt": "refined-belt-recognition-measurements.json",
+    "status": "KERNEL_CHECKED_UNIFORM_INITIAL_ROW_AND_SEAM; AMBIENT_CLASS_CONDITIONAL; BRANCHED_AND_CONTINUING_SUPPLY_OPEN",
+    "uniform_parameter_domain": "k >= 2",
+    "first_row_independently_derived": true,
+    "initial_hexagonal_seam_independently_derived": true,
+    "conditional_vertex_decrease": "20*k",
+    "universal_specified_input_reconstruction": true,
+    "source_global_ambient_geometry_derived": false,
+    "branched_surgery_transport_proved": false,
+    "successor_induction_class_proved": false,
+    "audit_roots": 12,
+    "dependency_declarations": 12423,
+    "new_lean_source_bytes": 50066,
+    "new_colour_or_strategy_data_bytes": 0,
+    "finite_source_correspondence_parameters": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
   }
 }

@@ -1,0 +1,91 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_INITIAL_ROW_AND_SEAM; AMBIENT_CLASS_CONDITIONAL; BRANCHED_AND_CONTINUING_SUPPLY_OPEN",
+  "formal_source": "Literal triangular subdivision of the twenty displayed coarse icosahedral cells.",
+  "parameter_domain": "Every k >= 2, with no independently supplied initial row or seam occurrence.",
+  "proved": [
+    "Fine edge involution, fixed-point exclusion and complete cyclic cubic stars.",
+    "Bijective rectangular belt coordinates retaining every fine triangle and side.",
+    "Actual ordered polar boundary, injective first row and exterior rung guards.",
+    "Six-step facial seam with exact orbit length six.",
+    "Conditional whole-map two-row reduction removing exactly 20*k vertices.",
+    "Reconstruction from every specified proper smaller colouring with pointwise exterior readback."
+  ],
+  "consumer_hypotheses": [
+    "BridgelessSphericalCubicMapData for the literal source.",
+    "Every source facial orbit has cardinality five or six."
+  ],
+  "theorems": [
+    "RefinedIcosahedralRow.row",
+    "RefinedIcosahedralRow.row_rotation",
+    "RefinedIcosahedralSeam.initial_hexagonal",
+    "RefinedIcosahedralSeam.initial_vertex_loss",
+    "RefinedIcosahedralSeam.every_smaller_input",
+    "RefinedIcosahedralSeam.initial_reduction"
+  ],
+  "source_hashes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularCellSubdivision.lean": "7cef7aebd89bb22f448794a75ebffd289d99492a8e21bd50eccbf6df26537954",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinement.lean": "fb1989e5b5c1d83a3b326818e88aac10a564c9a100648514d97e6c39b7ca6096",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralBelt.lean": "e3abe945ca866a13b15ec7cb4bfedf9fed16b0647ea6ccd48bcb1e062c412a32",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralRow.lean": "2b3691510fe9d076c41981789d4790150605077325c7f6e8d765ebad581d4dd3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralSeam.lean": "5759668effa095ef7a8942e9d447696afe0f34080bf1b1f91783c636f775440c",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralAudit.lean": "a5c4937d9740d59ea51f12d7deaa1eb53f9575fdf2b52c9a0b2483ee0d04d342"
+  },
+  "source_bytes": 50066,
+  "compiled_artifacts": {
+    "TriangularCellSubdivision": {
+      "bytes": 1361712,
+      "sha256": "572f699b612689ad87f18760b90729129af87216b899fe41422361bcc1773cc8"
+    },
+    "TriangularRefinement": {
+      "bytes": 457480,
+      "sha256": "0031339fc8f664ffd085643775afc8ebf5f70a89469599665e6a7203163c90d0"
+    },
+    "RefinedIcosahedralBelt": {
+      "bytes": 1846024,
+      "sha256": "8f0b9020bd46efd020231916d07c5b735716a84a47ba4951be20ee3ad285925a"
+    },
+    "RefinedIcosahedralRow": {
+      "bytes": 872808,
+      "sha256": "a1ca878d7a3b88f9ca69578c2c5f97dc48367c47a59ba5372d44e0e4c5a46f83"
+    },
+    "RefinedIcosahedralSeam": {
+      "bytes": 401128,
+      "sha256": "d1b260ef51236d71d86c13802ee916430ac13666bec7090c8056d97d932771a7"
+    },
+    "RefinedIcosahedralAudit": {
+      "bytes": 3544,
+      "sha256": "5bc99c3974fed66a545ffa6bc9094598edab1023e2561028df32e6935d5ea681"
+    }
+  },
+  "audit_roots": 12,
+  "audit_dependency_declarations": 12423,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "audit_frontend_seconds": 5.1,
+  "research_checkpoint_frontend_seconds": 6.8,
+  "main_gate_jobs": 11379,
+  "commands": [
+    "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint Mettapedia.GraphTheory.FourColor.RefinedIcosahedralAudit",
+    "python3 tools/fourcolor/classical/check_refined_belt_geometry.py --check"
+  ],
+  "finite_representation_replay": "refined-belt-geometry-replay.json",
+  "finite_representation_parameters": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "finite_representation_cyclic_order": "One uniform reflection retained for each tested parameter.",
+  "new_colour_or_strategy_table_bytes": 0,
+  "unbounded_source_program_correspondence_proved": false,
+  "branched_surgery_transport_proved": false,
+  "source_global_ambient_geometry_derived": false,
+  "successor_induction_class_proved": false,
+  "native_recursive_family_base_proved": false,
+  "coverage_entries_removed": 0,
+  "original_configuration_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}

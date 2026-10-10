@@ -1,5 +1,17 @@
 # FourColor
 
+[Uniform refined-belt recognition](RefinedIcosahedralSeam.lean) constructs
+an actual ordered row and its hexagonal seam for every refinement frequency
+`k ≥ 2` in a literal twenty-cell triangular source. Under explicit ambient
+bridgeless spherical and five/six-face hypotheses, it feeds the all-width
+two-row reduction, deletes exactly `20k` vertices and reconstructs every
+specified smaller colouring with exterior readback. The
+[dependency audit](RefinedIcosahedralAudit.lean) is included in the research
+checkpoint. Branched-source transport and continued geometric supply remain
+open; the source-program correspondence at four frequencies is separately
+recorded as a finite check in the
+[measurement receipt](../../../../../tools/fourcolor/classical/refined-belt-recognition-measurements.json).
+
 The [rooted sector construction](../../../../fourcolor-classical/MettapediaFourColor/SevenPairSectorRecognition.lean)
 constructs every facial observation needed by the shared seven-pair law.
 Triangle attachments compose on actual vertices; one degree-closing theorem

@@ -14,6 +14,7 @@ import Mettapedia.GraphTheory.FourColor.ZigzagTwoRowWiringAudit
 import Mettapedia.GraphTheory.FourColor.ZigzagTwoRowWiringGeometryAudit
 import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowWiringRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowGrowthReductionAudit
+import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
