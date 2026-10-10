@@ -120,6 +120,18 @@ open**; the new correction's variations are not covered merely by the
 earlier fourth-moment prices. The physical heat/energy payment and
 continuation contract are analytic, not newly Lean-certified.
 
+The [complete caloric variation and later-window payment](labs/README.md#complete-caloric-variation-and-a-later-actual-history-payment)
+now bound both receiver and pressure variations by heat smoothing, with
+every actual nonlinear source retained. On one enclosed later coupled-flow
+interval, the unchanged original discount pays the resolved variation;
+one original error allowance pays every weighted subprefix. The pressure
+stock is genuinely positive there. Exact amplitude transport covers every
+positive scaling at the fixed original parent ratio and Reynolds number.
+This is an analytic physical payment with complete enclosed operators,
+not a new Lean certificate. Its preceding and subsequent pressure history,
+low-stock activation and the full independent family remain open; the
+current gradient norm in the variation bound is not globally controlled.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

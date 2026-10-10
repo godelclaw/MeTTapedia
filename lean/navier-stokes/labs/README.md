@@ -71373,3 +71373,84 @@ and whole-space transfer remain open. Applied fluid forcing changes the
 energy premise and contributes its projected work to eta.
 
     python3 lean/navier-stokes/labs/caloric_departure_pressure.py
+
+
+## Complete caloric variation and a later actual-history payment
+
+`caloric_reached_payment.py` bounds the entire current caloric variation
+and tests its payment on a later actual unforced coupled-flow interval.
+Use the unchanged original heat split, complete canonical pressure,
+stock V and causal kC/betaC from the preceding contract. No generated
+parent, phase, horizontal mean or averaging source is discarded.
+
+For smooth mean-zero fields on the normalized 2pi torus, an elementary
+periodic Sobolev estimate gives ||f||6<=16||grad f||2. Heat smoothing and
+complete L2 tensor-pressure contraction then give
+
+    |Dplus V[r;eta]| <= (160*16^(9/2)/nu)*||grad r||2^4*||eta||2,
+    eta=R N(u), N(u)=-Leray((u.grad)u).
+
+Both changing receiver and changing pressure are differentiated. Their
+heat-clock integrand is bounded by 40*16^(9/2)*tau^(-3/4) times the two
+current norms; this is integrable through tau=0 and includes positive-part
+zero activation. The actual nonlinear direction is the complete fluid
+source, not N(r) alone or a closed spectral model. This universal analytic
+bound does not supply a global bound on its current gradient norm.
+
+### Original coupled-flow test
+
+Retain the accepted complete original datum (3cos y+cos z,0,cos x),
+nu=1/5000, and its stored full NS reference. The physical interval is
+[258047/524288,258049/524288], centered at63/128. The auxiliary heat
+interval is [1/100-1/262144,1/100+1/262144]. Explicit enclosed FFTs price
+all reference pressure outputs, receiver variations and pressure variations.
+Bivariate second-derivative estimates price continuous physical time and
+heat-clock changes. Infinite actual comparison errors are smoothed with
+W0(Htau e)<=51X and W1(Htau e)<=470X, rather than deleted outside a band.
+
+The actual complete pressure is above3e-8 throughout that rectangle.
+Thus V>1e-9 on the physical interval. The same original comparison gives
+||grad r||2<0.19 and ||s||2>0.68. Since original C24,CM>=1 imply Bstar>=64,
+the unchanged kC obeys kC>=27*64^4*||s||2^4/nu^3.
+
+Let Z=||Delta(u-v)||2. Complete N(v), actual transport and the original
+L2/H1 errors give ||eta||2<=n+10Y^(3/2)*sqrt(Z), n<1.6. The entire
+resolved variation is below4e8, while its excess negative stock discount
+b exceeds1.4e10. Consequently Lambda<=-b+a*sqrt(Z), a=10LY^(3/2), with
+L=160*16^(9/2)*Qmax^4/nu. The exact weighted error price is
+
+    -b+a*sqrt(Z) <= 27a^4*Z^2/(256b^3),
+    int_Wprefix betaC Lambda <=27*(10L)^4*Y^6*A/(256b^3)<1e-55.
+
+A is the carried original integrated H2 comparison bill. The exact
+factorization 27x^4-256x+256=(3x-4)^2*(3x^2+8x+16) proves this price.
+It handles the original discount directly, without comparing unweighted
+signs or assuming a future pointwise H2 error bound. One allowance1e-55
+is assigned at the original time and spent once; it is not replenished
+at the window. The older nonlinear-reference observer's costs and signs
+are not reused for this current original-heat observer.
+
+Exact NS amplitude transport supplies the same result for every lambda>0,
+u_lambda(t)=lambda*u(lambda*t), nu_lambda=lambda/5000, on W/lambda with
+allowance lambda^4*1e-55. This retains the parent ratio(3,1,1) and Reynolds
+number; it does not cover every independent A,B,C and viscosity.
+
+CRP1--CRP8 pin all incoming sources, reconstruct complete enclosed fields,
+check both pressure variations on exact phase fixtures and verify every
+scalar transfer. The default command replays the saved scalar contract
+and dependency pins:
+
+    python3 lean/navier-stokes/labs/caloric_reached_payment.py
+
+To replay the full enclosed fields, supply the directory containing the
+literal pinned slab-31.npz with --archive-dir. Writing a new receipt also
+requires that archive and --write-results. This is a static observation
+of an existing full reference, not a new NS evolution producer.
+
+Sobolev, positive-part calculus and actual PDE transfer remain analytic,
+not new Lean certification. This later interval does not pay its entire
+preceding or subsequent pressure history. Low or empty stock can still
+activate, as the earlier exact operator counterexample shows. The complete
+reachable-history payment, full independent family, changing scales and
+whole-space transfer remain open. Applied forcing adds its own projected
+source and comparison bill and is not covered by this unforced test.

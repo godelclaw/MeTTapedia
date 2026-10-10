@@ -81,10 +81,9 @@ kinetic resources pay boundary transfer, generated planar deformation,
 mixed pressure and nonlinear averaging at every finite amplitude.
 A direct full-equation consumer makes finite signed departure-pressure
 payment sufficient for periodic continuation. Its first positive burst
-is locally paid. A nonnegative caloric correction has an original-energy
-endpoint payment; its complete noncaloric variation remains open.
-The alternative whole-state stochastic contract and prescribed-horizon
-renewal remain open.
+is locally paid. A caloric correction has an original-energy endpoint
+payment and a complete heat-variation bound. Its signed history is paid
+on one later coupled interval; arbitrary-horizon renewal remains open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -319,6 +318,13 @@ actual periodic prefix. All noncaloric NS variations remain in its joint
 defect. A zero-stock operator test rejects universal instantaneous
 diffusion payment; the original leading geometry instead depletes its
 own forecast. Complete reachable-history payment remains open.
+
+Section~\ref{sec:current-caloric-reached-payment} bounds the entire
+caloric variation and tests its payment after geometry has changed on
+one actual coupled-flow interval. The unchanged causal stock discount
+pays the resolved variation; one original comparison allowance pays
+the remaining error. The complete preceding and subsequent history,
+independent amplitudes and changing scales remain the central task.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -12052,6 +12058,144 @@ family payment, arbitrary geometry/scales and whole-space transfer remain
 open. Applied fluid forcing changes the energy premise and contributes
 its projected work to $\eta$.
 
+\subsection{Complete caloric variation and a later actual-history payment}
+\label{sec:current-caloric-reached-payment}
+
+The forecast now has a useful complete physical variation bound, and
+one later original coupled-flow interval satisfies its signed payment.
+Both changing receiver and changing pressure remain. This advances the
+actual-history test beyond an initial coefficient or an isolated tangent.
+
+\begin{proposition}[Complete caloric variation; analytic]
+\label{prop:current-caloric-complete-variation}
+For smooth mean-zero periodic $r,\eta$, the forecast
+\eqref{eq:current-caloric-pressure-stock} satisfies
+\begin{equation}\label{eq:current-caloric-complete-variation}
+ |D^+V[r;\eta]|
+ \le \frac{160\,16^{9/2}}{\nu}
+             \|\nabla r\|_2^4\|\eta\|_2.
+\end{equation}
+In the actual original-heat decomposition,
+$\eta=R N(u)$ with $N(u)=-\mathbb P((u\cdot\nabla)u)$.
+Thus every original, generated, pressure and averaging channel is retained.
+\end{proposition}
+\begin{proof}
+An explicit mean-zero periodic Sobolev constant is $S=16$.
+Indeed for nonnegative $g$, the circle fundamental theorem bounds $g$
+by each coordinate average of $g+2\pi|\partial_i g|$.
+Three-coordinate Cauchy and arithmetic--geometric mean give
+\[
+ \|g\|_{3/2}\le\|g\|_1+(2\pi/\sqrt3)\|\nabla g\|_1.
+\]
+Apply this to $|f|^4$, regularizing zeros, and use H\"older and
+mean-zero Poincar\'e. It gives
+$\|f\|_6\le(1+8\pi/\sqrt3)\|\nabla f\|_2
+<16\|\nabla f\|_2$, also for Euclidean-valued fields.
+
+Set $w=H_\tau r$, $z=H_\tau\eta$, $Q=\|\nabla r\|_2$
+and $E=\|\eta\|_2$. Heat multipliers and $L^2/L^6$ interpolation give
+\[
+ \|w\|_6\le SQ,\quad
+ \|\nabla w\|_3\le\sqrt S\,\tau^{-1/4}Q,\quad
+ \|z\|_6\le S\tau^{-1/2}E,\quad
+ \|\nabla z\|_3\le\sqrt S\,\tau^{-3/4}E.
+\]
+The complete tensor pressure multiplier $\mathcal T$ is an $L^2$
+contraction. Differentiate both legs:
+\[
+ D\mathcal P(w)[z]
+ =-4\langle2(w\cdot z)w+|w|^2z,\nabla p(w)\rangle
+  -4\langle|w|^2w,\nabla[2\mathcal T(w\otimes z)]\rangle.
+\]
+Their absolute bounds are respectively $24$ and $16$ times
+$S^{9/2}\tau^{-3/4}Q^4E$.
+Integrating $\tau^{-3/4}$ on $(0,1)$ gives the factor four.
+Positive-part calculus, including zero-level activation, is dominated
+by the same integrable bound. This proves
+\eqref{eq:current-caloric-complete-variation}.
+Finally $R$ commutes with $\Delta$, and the original parent obeys the
+heat equation, giving the stated full actual $\eta$.
+\end{proof}
+
+\paragraph{A payment retaining the original discount.}
+Use the accepted full original datum
+$u_0=(3\cos y+\cos z,0,\cos x)$, $\nu=1/5000$,
+and its enclosed complete NS reference $v$.
+On the physical window
+\[
+ W=[258047/524288,258049/524288]
+\]
+the current observer is $r=R(u-e^{\nu t\Delta}u_0)$,
+not the older difference from a nonlinear triangular reference.
+The original full-velocity comparison gives
+$\|u-v\|_2\le X$, $\|\nabla(u-v)\|_2\le Y$ and
+$\int\|\Delta(u-v)\|_2^2\le A$ before this window's prefixes.
+These errors are carried from the original datum.
+
+Complete pressure reconstruction over the auxiliary heat interval
+$[1/100-1/262144,1/100+1/262144]$ gives
+\[
+ \mathcal P(H_\tau r)>3\cdot10^{-8},\qquad V(r)>10^{-9}.
+\]
+Every time, heat-clock and actual-field error is priced.
+Infinite Gaussian lattice sums give
+$W_0(H_\tau e)\le51X$ and $W_1(H_\tau e)\le470X$;
+no actual Fourier tail is truncated.
+The same comparison gives $\|\nabla r\|_2<0.19$ and
+$\|s\|_2>0.68$ throughout $W$.
+Original constants $C_{24},C_M\ge1$ imply $B_*\ge64$.
+Hence the unchanged causal coefficient satisfies
+$k_C\ge27\,64^4\|s\|_2^4/\nu^3$.
+
+Write $Z=\|\Delta(u-v)\|_2$. Full Leray reconstruction, including
+all quadratic output modes, and the accepted Agmon bound give
+\[
+ \|R N(u)\|_2\le n+10Y^{3/2}Z^{1/2},\qquad
+ n=\sup_W\|N(v)\|_2+W_0(v)Y+W_1(v)X<1.6.
+\]
+For $L=160\,16^{9/2}Q_{\max}^4/\nu$, the enclosed resolved price
+$Ln$ is below $4\cdot10^8$, while
+$b=k_{\min}V_{\min}-Ln>1.4\cdot10^{10}$.
+Thus the complete actual defect satisfies
+$\Lambda\le-b+aZ^{1/2}$, $a=10LY^{3/2}$.
+The exact scalar inequality
+\[
+ -b+a\sqrt Z\le\frac{27a^4}{256b^3}Z^2
+\]
+preserves the original discount: $0<\beta_C\le1$ gives, for every
+subprefix $W_t=W\cap[0,t]$,
+\begin{equation}\label{eq:current-caloric-reached-payment}
+ \int_{W_t}\beta_C\Lambda
+ \le\frac{27(10L)^4Y^6A}{256b^3}<10^{-55}.
+\end{equation}
+It is not inferred from an unweighted sign or a pointwise $H^2$ error
+bound. One bank $10^{-55}-\int_{W_t}\beta_C\Lambda\ge0$ is assigned
+at the original time and spent once. It does not reset any other stock.
+
+Exact amplitude transport supplies the same payment for every
+$u_\lambda(t)=\lambda u(\lambda t)$, $\nu_\lambda=\lambda/5000$,
+$\lambda>0$, on $W/\lambda$ with allowance $\lambda^4 10^{-55}$.
+Indeed $V_\lambda=\lambda^4V$, $\eta_\lambda=\lambda^2\eta$,
+$k_{C,\lambda}=\lambda k_C$ and $\Lambda_\lambda=\lambda^5\Lambda$;
+the original discount is evaluated at $\lambda t$.
+The parent ratio remains $(3,1,1)$; arbitrary independent amplitudes
+and viscosities are not thereby covered.
+
+CRP1--CRP8 in \path{caloric_reached_payment.py} pin the incoming
+contract and original reference, reconstruct complete enclosed operators,
+price the physical/heat rectangle and verify every scalar transfer and
+the weighted error factorization. Exact phase fixtures retain both
+pressure variations. Full field replay requires the literal pinned archive;
+the default replay checks its saved scalar contract and source dependencies.
+Sobolev, positive-part and actual PDE transfers remain analytic, not new
+Lean certificates. This one later interval does not pay its preceding or
+subsequent complete pressure history. The bound's current gradient norm
+is not controlled globally by this calculation. Near empty stock the
+discount need not pay activation, as the earlier exact fixture shows.
+That reachable-history estimate, the full independent family, changing
+scales and whole-space transfer remain open. Forcing adds $Rf$ to $\eta$
+and its own comparison bill; it cannot be silently absorbed here.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -12426,6 +12570,12 @@ Nonnegative caloric pressure correction
    coupled-geometry tests
  & Complete noncaloric history remains open. Operator fixtures are not
    certified reached coupled-family states; no instantaneous universal price \\
+Complete caloric variation and reached payment
+ & Analytic complete heat-variation bound; enclosed actual later coupled
+   interval with carried discount and original error allowance;
+   exact fixed-ratio amplitude transport
+ & Entire preceding/subsequent pressure history, low-stock activation,
+   independent amplitudes and whole-space transfer remain open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -12456,7 +12606,7 @@ The current source entry points are:
        \path{WholeSpaceHistoryBridge.lean} and \path{DistinctionHistory.lean}:
        the formal contracts used above.
  \item \path{lean/navier-stokes/labs/README.md}: complete analytic derivations,
-       especially the original-heat payment (254)--(257), coupled return
+       especially the original-heat payment (254)--(258), coupled return
        CCR1--CCR10, distinction application DCH1--DCH10, pressure reserve
        PHB1--PHB5, complete defect CHD1--CHD3 and surviving-parent
        identification and complete history CPT1--CPT9, and generated-parent
@@ -12763,6 +12913,10 @@ The current source entry points are:
        NS sources. One original energy bank analytically pays the smoothed
        endpoint; zero-stock activation and the original leading geometry
        distinguish instantaneous from complete history payment.
+ \item \path{caloric_reached_payment.py}, with its result archive:
+       CRP1--CRP8 bound both complete caloric variations and pay one later
+       actual coupled interval with the original discount and comparison
+       allowance. Low-stock renewal and the full family history remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
