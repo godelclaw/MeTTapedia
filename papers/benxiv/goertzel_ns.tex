@@ -77,13 +77,13 @@ Analytic original-energy prices pay evolving parent sources and specified
 histories. Identified reserves pay invariant families; coupled histories
 allow positive renewal and changing geometry. The original heat-parent
 split retains all generated motion. Departure diffusion and original
-kinetic resources pay boundary transfer, generated planar deformation,
-mixed pressure and nonlinear averaging at every finite amplitude.
-A direct full-equation consumer makes finite signed departure-pressure
-payment sufficient for periodic continuation. Its first positive burst
-is locally paid. A caloric correction has an original-energy endpoint
-payment and a complete heat-variation bound. Its signed history is paid
-on one later coupled interval; arbitrary-horizon renewal remains open.
+kinetic resources pay boundary transfer and generated planar interactions
+at every finite amplitude. A direct full-equation consumer makes signed
+departure-pressure payment sufficient for periodic continuation. A caloric
+correction pays its heat endpoint; one later coupled interval is enclosed.
+Multiscale null forecasts can activate along actual unforced flows.
+One original allowance pays complete signed renewal above every fixed
+positive heat boundary. Renewal near zero heat time remains open.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -325,6 +325,17 @@ one actual coupled-flow interval. The unchanged causal stock discount
 pays the resolved variation; one original comparison allowance pays
 the remaining error. The complete preceding and subsequent history,
 independent amplitudes and changing scales remain the central task.
+
+Section~\ref{sec:current-caloric-forecast-boundary} identifies the
+remaining cancellation states more precisely. A half-period translation
+can annihilate the pressure forecast at arbitrarily many frequency
+shells, while the actual NS nonlinearity generates the opposite symmetry
+sector. Equal-energy multiscale initial fields exhibit opposite forecast
+renewal signs on actual unforced local histories. The complete signed
+variation above any fixed positive heat boundary has one original-energy
+price on every smooth periodic prefix. This adapts the earlier coarse
+cooling argument to the current observer; the near-zero heat-history
+payment, rather than exclusion of single-shell states, is the open task.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -12196,6 +12207,246 @@ That reachable-history estimate, the full independent family, changing
 scales and whole-space transfer remain open. Forcing adds $Rf$ to $\eta$
 and its own comparison bill; it cannot be silently absorbed here.
 
+\subsection{Null forecasts and the complete history above a heat boundary}
+\label{sec:current-caloric-forecast-boundary}
+
+The caloric stock distinguishes a null forecast from absent pressure.
+Stochastic heat smoothing can preserve an exact phase cancellation even
+when many frequency shells are present. Nonlinear parent creation can
+break that cancellation. Its cumulative signed cost must be measured
+on the full compatible history.
+
+\begin{lemma}[Zero-level variation and the exact heat chain; analytic]
+\label{lem:current-caloric-zero-level}
+For smooth periodic $r,\eta$, put
+$f(\tau)=\mathcal P(H_\tau r)$ and
+$g(\tau)=D\mathcal P(H_\tau r)[H_\tau\eta]$. Then
+\begin{equation}\label{eq:current-caloric-zero-level}
+ D^+V[r;\eta]=\frac1\nu\left(
+      \int_{\{f>0\}}g+\int_{\{f=0\}}[g]_+\right).
+\end{equation}
+At $V(r)=0$, this derivative is zero unless the whole heat forecast is
+identically zero. No single-shell characterization is implied.
+
+For $0\le a<b\le1$, set
+$V_{[a,b]}=\nu^{-1}\int_a^b[\mathcal P(H_\tau r)]_+\,d\tau$ and
+$\Lambda_{[a,b]}=D^+V_{[a,b]}[r;\eta]-k_CV_{[a,b]}$.
+Along the actual equation $r'=\nu\Delta r+\eta$, with the same discount,
+the following exact identity holds almost everywhere:
+\begin{equation}\label{eq:current-caloric-boundary-chain}
+ \beta_C\Lambda_{[a,b]}
+   =(\beta_CV_{[a,b]})'
+       +\beta_C[\mathcal P(H_a r)]_+
+       -\beta_C[\mathcal P(H_b r)]_+.
+\end{equation}
+\end{lemma}
+\begin{proof}
+The pressure work is a continuous quintic polynomial in $H^4$.
+The positive-part map is Lipschitz; dominated one-sided differentiation
+therefore gives \eqref{eq:current-caloric-zero-level}. If $V=0$,
+continuity gives $f\le0$. Fourier heat smoothing is analytic in $H^4$
+for $\tau>0$, so $f$ is real analytic there. Its zero set has measure
+zero unless it vanishes identically. The endpoints have measure zero;
+analyticity at $\tau=0$ or of the initial spatial field is not needed.
+
+For the chain identity, a $C^1$ scalar function has derivative zero
+almost everywhere on its zero set: a zero with nonzero derivative is
+isolated. Thus the pure heat direction contributes
+$\nu f_\tau$ where $f>0$ and zero almost everywhere where $f=0$.
+It can be added exactly to the entire one-sided $\eta$ variation.
+The positive-part chain rule in $\tau$ yields the two heat boundaries.
+The scalar stocks are locally absolutely continuous along a smooth
+physical history. Multiplication by $\beta_C'=-k_C\beta_C$ proves
+\eqref{eq:current-caloric-boundary-chain}, including null forecasts.
+\end{proof}
+
+\paragraph{A uniform geometric cancellation law.}
+Let $\mathsf T$ be a half-period translation. Translation preserves
+$\mathcal P$, and heat smoothing commutes with it. If $\mathsf Tr=-r$,
+quintic homogeneity gives
+$\mathcal P(H_\tau r)=\mathcal P(-H_\tau r)
+=-\mathcal P(H_\tau r)=0$ for every $\tau$.
+For translation by $\pi$ in $z$, arbitrary smooth solenoidal sums of
+odd-$k_z$ modes satisfy this law, at arbitrarily many frequency shells.
+The accepted leading coupled departure has the corresponding odd
+parity under translation by $(\pi,\pi,\pi)$.
+
+Only the even component of a direction can activate an odd null
+forecast: $D\mathcal P(H_\tau r)[H_\tau\eta_{\rm odd}]=0$.
+The actual quadratic nonlinearity creates exactly the other sector,
+since $\mathsf TN(u)=N(\mathsf Tu)=N(-u)=N(u)$ for odd $u$.
+The full parity equations retain both parents:
+\[
+\begin{split}
+ u_{\rm even}'&=\nu\Delta u_{\rm even}
+       +\mathcal B(u_{\rm even},u_{\rm even})
+       +\mathcal B(u_{\rm odd},u_{\rm odd}),\\
+ u_{\rm odd}'&=\nu\Delta u_{\rm odd}
+       +\mathcal B(u_{\rm even},u_{\rm odd})
+       +\mathcal B(u_{\rm odd},u_{\rm even}).
+\end{split}
+\]
+Heat preserves parity; NS does not preserve the odd velocity subspace.
+This is a physical joint decomposition, not two independent controls.
+
+\begin{proposition}[Actual multiscale null-forecast renewal; analytic]
+\label{prop:current-caloric-multiscale-null}
+For every $\nu>0$, the smooth mean-zero initial fields
+\[
+ w_\pm=(1,2,-1)\cos(x+z)+(\pm3,1,-2)\cos(2y+z)
+\]
+have actual local unforced evolutions $u_\pm$ whose whole-velocity
+forecasts start at zero. On one nontrivial original interval,
+$V(u_+(t))>0$ and $V(u_-(t))=0$ for $t>0$.
+Both initial kinetic energies equal $10$, both gradient energies equal
+$41$, and both heat-energy spectra equal
+$3e^{-4\tau}+7e^{-10\tau}$.
+\end{proposition}
+\begin{proof}
+The two wavevectors have squared lengths $2$ and $5$; both polarizations
+are perpendicular to their wavevectors. Both fields are odd under
+$z\mapsto z+\pi$, so their full heat forecasts vanish identically.
+Their canonical pressure fields are nevertheless nonzero.
+
+Exact complete pressure convolution and $N(w_\pm)$ give
+$g_\pm(\tau)=D\mathcal P(H_\tau w_\pm)[H_\tau N(w_\pm)]$:
+\[
+\begin{split}
+ g_+(\tau)&=\frac{1014}{25}e^{-16\tau}
+       -\frac{1234}{85}e^{-20\tau}
+       -\frac{5549}{300}e^{-22\tau}
+       +\frac{12043}{2340}e^{-26\tau},\\
+ g_-(\tau)&=-\frac{546}{5}e^{-16\tau}
+       -\frac{554}{17}e^{-20\tau}
+       -\frac{305}{12}e^{-22\tau}
+       +\frac{3635}{468}e^{-26\tau}.
+\end{split}
+\]
+Consequently $g_+\ge(38483/5100)e^{-16\tau}>0$ and
+$g_-\le-(237353/2340)e^{-16\tau}<0$ for every $\tau\ge0$.
+The thermal pressure variation is zero. Local smooth NS existence and
+$C^1$ evolution in $H^4$ therefore give
+$\mathcal P(H_\tau u_\pm(t))=t g_\pm(\tau)+o(t)$ uniformly on $[0,1]$.
+The strict uniform signs prove the actual local assertions.
+At overall nonzero amplitude $\lambda$, both $g$ profiles multiply
+by $\lambda^6$. The full NS energy derivative initially equals
+$-82\nu$ for the stated unit fields; nonlinear parent creation supplies
+no net kinetic work.
+\end{proof}
+
+This proposition applies $V$ to the \emph{whole velocity}.
+It does not assert a reached state of
+$r=R(u-e^{\nu t\Delta}u_0)$ in the original coupled family, whose
+departure starts at zero. It rules out a general single-shell or
+heat-separation exclusion of null forecasts. It does not rule out a
+finite original-data allowance or construct unlimited renewal.
+
+\begin{proposition}[Complete signed history above a heat boundary; analytic]
+\label{prop:current-caloric-heat-boundary}
+Retain the actual original-heat split and the same $k_C,\beta_C$.
+For any prescribed $0<\delta<1$, put $C_0=55296$ and
+\[
+ A_\delta=\frac{4C_0E_0^{5/2}}{7\nu}(\delta^{-7/4}-1),\qquad
+ B_\delta=\frac{C_0E_0^{5/2}}{5\nu}\delta^{-11/4},\qquad
+ R_\delta=\max\{A_\delta,B_\delta\}.
+\]
+On every original smooth periodic prefix $T$, at every finite
+independent amplitude, the complete signed cooled history obeys
+\begin{equation}\label{eq:current-caloric-cooled-history}
+ -R_T\le\int_0^T\beta_C\Lambda_{[\delta,1]}
+       \le A_\delta e^{-5\nu T}+B_\delta(1-e^{-5\nu T})
+       \le R_\delta,
+ \qquad R_T=\frac{8192E_0^{5/2}}{5\nu}.
+\end{equation}
+The result also applies to arbitrary smooth mean-zero periodic data.
+It bounds the signed bill, not its positive part or total variation.
+\end{proposition}
+\begin{proof}
+Reuse the Fourier/Gaussian smoothing from
+Section~\ref{sec:current-coarse-cooling-payment}, identifying the current
+observer directly rather than transferring the older stopping value.
+The full $L^2$ tensor-pressure contraction gives
+\[
+ |\mathcal P(w)|
+       \le8\|w\|_\infty^3\|w\|_2\|\nabla w\|_2.
+\]
+For $0<\tau\le1$, the lattice sum
+$\sum_k e^{-2\tau|k|^2}\le27\tau^{-3/2}$ gives
+$\|H_\tau r\|_\infty\le6\tau^{-3/4}\|r\|_2$;
+the heat multiplier gives
+$\|\nabla H_\tau r\|_2\le\tau^{-1/2}\|r\|_2$.
+Original unforced kinetic energy gives
+$\|r(t)\|_2\le2\sqrt{E_0}e^{-\nu t}$, so
+\begin{equation}\label{eq:current-caloric-positive-heat-price}
+ |\mathcal P(H_\tau r(t))|
+       \le C_0E_0^{5/2}\tau^{-11/4}e^{-5\nu t}.
+\end{equation}
+No future gradient or geometric coherence bound is assumed.
+
+Integrating the heat price bounds
+$V_{[\delta,1]}(r(t))\le A_\delta e^{-5\nu t}$.
+The exact physical chain and $r(0)=0$ give
+\[
+ \int_0^T\beta_C\Lambda_{[\delta,1]}
+  =\beta_C(T)V_{[\delta,1]}(r(T))
+   +\int_0^T\beta_C\bigl([\mathcal P(H_\delta r)]_+
+                         -[\mathcal P(H_1r)]_+\bigr).
+\]
+Use $0<\beta_C\le1$ and the heat price to obtain the upper bound.
+The accepted original endpoint bank bounds the negative integral by
+$-R_T$, proving the lower bound. Null forecasts, flat contacts and any
+number of renewals are included without a separate charge per event.
+\end{proof}
+
+\paragraph{The exact remaining cold consumer.}
+The split is additive, with the same complete tangent and discount:
+\[
+ V=V_{[0,\delta]}+V_{[\delta,1]},\qquad
+ \Lambda=\Lambda_{[0,\delta]}+\Lambda_{[\delta,1]}.
+\]
+Thus a cold-history payment with allowance $R_{\rm cold}$ implies
+the full payment with allowance $R_{\rm cold}+R_\delta$.
+Conversely, a full payment with allowance $R_N$ implies the cold
+payment with allowance $R_N+R_T$. Both preserve the same subunit
+diffusion fraction and every prescribed same-datum prefix.
+
+There is also a direct nonnegative cold reserve:
+\begin{equation}\label{eq:current-caloric-cold-consumer}
+\begin{split}
+ \Sigma_\delta&=U+\beta_CV_{[0,\delta]}
+                         +B_\delta e^{-5\nu t}\ge\beta_CC,\\
+ \Sigma_\delta(0)&=B_C+B_\delta,\qquad
+ \Sigma_\delta'+\beta_CD_r/4\le\beta_C\Lambda_{[0,\delta]}.
+\end{split}
+\end{equation}
+It follows by adding the original $U$ balance to the exact heat chain;
+$B_\delta e^{-5\nu t}$ pays the complete inner heat endpoint.
+One original $R_{\rm cold}\ge0$, $\theta<1$ paying that entire cold
+history would give
+$C\le e^{K_C}(B_C+B_\delta+R_{\rm cold})$ and the same full-fluid
+analytic continuation bridge. The \emph{cold payment is open}.
+
+The allowance diverges as $\delta\downarrow0$; this is not a
+cutoff-uniform energy estimate. A moving boundary adds
+$+\delta'[\mathcal P(H_\delta r)]_+/\nu$ to the cold-stock derivative
+and its negative to the cooled stock. Its endpoint bank also has a
+cutoff derivative. These costs must be retained if the cutoff changes.
+The theorem does not exclude internal realization of a forced
+fine-scale mechanism. Applied forcing changes the original energy
+premise and contributes its complete projected tangent.
+
+CFB1--CFB7 in \path{caloric_forecast_boundary.py} pin the accepted
+caloric sources, reconstruct complete NS tangents and both pressure
+variations, independently polarize the quintic, retain the hot-source
+cooling defect, check exact symmetry, equal spectra, signs and original
+scalar prices. The analytic local histories use whole velocity; the
+all-prefix history price uses the current original-heat departure.
+These observers are not identified. The zero-level and physical
+calculus, local PDE transfer, Gaussian bounds and complete signed
+fixed-boundary price are analytic, not new Lean certificates.
+The full cold history, complete family regularity, changing scales and
+whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -12576,6 +12827,12 @@ Complete caloric variation and reached payment
    exact fixed-ratio amplitude transport
  & Entire preceding/subsequent pressure history, low-stock activation,
    independent amplitudes and whole-space transfer remain open \\
+Null forecasts and positive heat boundary
+ & Exact multiscale full NS tangents and equal quadratic spectra;
+   analytic actual local activation and all-prefix signed cooled payment
+   with one original allowance
+ & Complete cold renewal remains open. Whole-velocity fixtures are not
+   reached coupled departure states; the price is not uniform at zero heat time \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -12917,6 +13174,11 @@ The current source entry points are:
        CRP1--CRP8 bound both complete caloric variations and pay one later
        actual coupled interval with the original discount and comparison
        allowance. Low-stock renewal and the full family history remain open.
+ \item \path{caloric_forecast_boundary.py}, with its result archive:
+       CFB1--CFB7 retain multiscale null forecasts, complete unforced parent
+       creation and both pressure variations. One original allowance
+       analytically pays every fixed positive heat sector over the whole
+       periodic history. The equivalent cold payment remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

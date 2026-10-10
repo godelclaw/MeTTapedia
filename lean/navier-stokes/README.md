@@ -132,6 +132,22 @@ not a new Lean certificate. Its preceding and subsequent pressure history,
 low-stock activation and the full independent family remain open; the
 current gradient norm in the variation bound is not globally controlled.
 
+The [null forecasts and fixed heat-boundary payment](labs/README.md#null-forecasts-and-complete-history-above-a-heat-boundary)
+now separate exact phase cancellation from spectral concentration.
+Half-period odd velocity fields have null forecasts at arbitrarily many
+frequency shells. Two explicit equal-energy multiscale initial fields
+have actual local unforced evolutions with opposite signs of forecast
+renewal. These whole-velocity examples are not reached states of the
+coupled-family departure observer. For that current observer, an exact
+heat-chain identity pays the entire signed renewal above any fixed
+positive heat cutoff using one original-energy allowance, on every
+smooth mean-zero periodic history and at every independent finite
+amplitude. The allowance diverges as the cutoff tends to zero. The
+**complete history near zero heat time remains open**, as do full-family
+regularity and whole-space transfer. Universal calculus, local PDE
+transfer and the all-prefix price are analytic; exact operator and
+scalar checks do not supply new Lean certification.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

@@ -71454,3 +71454,74 @@ activate, as the earlier exact operator counterexample shows. The complete
 reachable-history payment, full independent family, changing scales and
 whole-space transfer remain open. Applied forcing adds its own projected
 source and comparison bill and is not covered by this unforced test.
+
+
+## Null forecasts and complete history above a heat boundary
+
+`caloric_forecast_boundary.py` checks a geometric cancellation class and
+the current observer's complete signed history price above a fixed heat
+boundary. It pins the accepted caloric contract and all 104 incoming
+source dependencies. The full original heat split, canonical pressure,
+complete NS source, causal discount and spent source allowances remain.
+
+At empty stock, the one-sided variation is the positive directional
+pressure variation integrated only over zero forecast heat times. The
+forecast is analytic for positive heat time, so this variation vanishes
+unless the whole forecast is identically zero. Initial spatial analyticity
+is not assumed. Null forecasts need not be single-shell: half-period odd
+velocity fields cancel the quintic pressure work at arbitrarily many
+shells. Heat preserves this parity, while the quadratic NS nonlinearity
+creates even parents that can activate it.
+
+Two explicit original fields on the normalized 2pi torus are
+
+    w_plus  = (1,2,-1) cos(x+z) + ( 3,1,-2) cos(2y+z),
+    w_minus = (1,2,-1) cos(x+z) + (-3,1,-2) cos(2y+z).
+
+Both have energy 10, gradient energy 41 and quadratic heat spectrum
+3exp(-4tau)+7exp(-10tau), with nonzero canonical pressure. Their complete
+actual NS forecast derivatives have strictly opposite signs for every
+heat time. Local smooth evolution therefore gives positive forecast
+renewal for the first and zero positive-part stock for the second on
+an actual original interval. Kinetic energy initially decreases at
+rate 82nu for both. These examples observe the whole velocity; they are
+not asserted as reached departure states of the original coupled family.
+
+For that current departure r and complete noncaloric tangent eta, define
+V_[a,b]=nu^-1 int_a^b [P(Htau r)]_+ and use the same kC and betaC. The
+exact physical identity is
+
+    betaC Lambda_[a,b] = (betaC V_[a,b])'
+                         + betaC[P(Ha r)]_+ - betaC[P(Hb r)]_+.
+
+Fix 0<delta<1 at original time. Complete tensor-pressure contraction,
+Fourier/Gaussian smoothing and original kinetic energy give
+
+    |P(Htau r(t))| <= 55296 E0^(5/2) tau^(-11/4) exp(-5nu t),
+    A_delta = 4*55296 E0^(5/2)(delta^(-7/4)-1)/(7nu),
+    B_delta = 55296 E0^(5/2) delta^(-11/4)/(5nu).
+
+Every original smooth prefix then obeys
+
+    -RT <= int_0^T betaC Lambda_[delta,1] <= max(A_delta,B_delta),
+    RT = 8192 E0^(5/2)/(5nu).
+
+This pays the signed complete history, including arbitrarily many
+activations and returns, using one original allowance. It does not bound
+total variation or the positive part of the bill. Full history payment
+and payment on [0,delta] are equivalent up to these finite original
+allowances. The cold reserve U+betaC V_[0,delta]+B_delta exp(-5nu t)
+retains the same analytic full-fluid continuation consumer. Its complete
+cold payment is open. Cutoff prices diverge at zero; a moving cutoff adds
+opposite signed boundary work to the two stocks and changes its bank.
+
+CFB1--CFB7 check the complete original NS tangent, both pressure variation
+legs, independent quintic polarization, parity creation, heat-source
+commutation failure, equal spectra, strict signs, scalar prices and
+switching signs. Fresh receipt replay and Python compilation are exact
+gates. Zero-level and heat-chain calculus, actual local solutions,
+Gaussian bounds and the all-prefix price are **analytic, not newly
+Lean-certified**. Complete family regularity, general cold histories,
+changing scales and whole-space transfer remain open.
+
+    python3 lean/navier-stokes/labs/caloric_forecast_boundary.py
