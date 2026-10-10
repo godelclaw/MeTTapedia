@@ -79,6 +79,21 @@ separately been erased. The same full-state stochastic value and exact
 original initial capital are retained. This is an analytic periodic payment,
 not new Lean PDE certification or complete coupled-family regularity.
 
+The [direct departure-pressure consumer](labs/README.md#departure-pressure-controls-actual-fluid-continuation)
+gives a separately derived physical continuation contract. Original kinetic
+dissipation pays the generated planar component in the **full actual**
+gradient equation; no future pointwise planar norm is assumed. One carried
+original source allowance and a finite signed payment of the departure's
+complete self-pressure would bound its fourth moment, then the full fluid's
+gradient energy before every prescribed prefix. All explicit parent sources,
+mixed pressure and nonlinear averaging are retained. Exact full-equation
+identities, scalar prices and five independent original NS histories check
+this analytic reduction. The **signed departure-pressure payment remains
+open**. The earlier whole-state stochastic contract remains an alternative;
+no value transfer or comparison of differently discounted signed histories
+is asserted. The physical norm bridge is analytic, not new Lean certification
+or a whole-space continuation result.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

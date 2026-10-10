@@ -71094,3 +71094,130 @@ forcing adds its own kinetic and observer work. Complete original-family
 payment and arbitrary-data regularity remain open.
 
     python3 lean/navier-stokes/labs/generated_planar_parent_payment.py
+
+
+## Departure pressure controls actual-fluid continuation
+
+The checker departure_pressure_continuation.py derives a separate physical
+consumer from the **full actual unforced periodic equation**. Original
+kinetic dissipation pays the generated planar component in that equation.
+One finite original source allowance and a signed payment of the departure's
+complete ordinary pressure would then give continuation. The pressure
+payment is **open**; no stochastic value is transferred between observers.
+
+Use the same actual original split
+
+    u=a+s+r, a=heat(original u0), q=u-a, s=(0,0,average_z q3), r=q-s,
+    C=||r||4^4, C(0)=0, Dr=4nu(||grad|r|^2||2^2/2+int|r|^2|grad r|^2).
+
+Every pressure, shared phase, horizontal zero-z parent and generated mode
+remains. The preceding complete parent prices and Fq<=8(Fs+C) give
+
+    C prime+Dr/4<=kC C+bC+Iselfp,
+    kC=324||a||infty^2/nu+(22+50Cg)W1(a)+kgen,
+    bC=[288||a||infty^2/nu+(16+32Cg)W1(a)]Fs+8Cg kappa W1(a),
+    Iselfp=-4<|r|^2r,grad p(r)>.
+
+The canonical p(r) is complete. This is not a closed NS equation for r:
+heat-parent birth, mixed pressure, deformation and nonlinear averaging
+are all included in the retained source prices.
+
+### One original source allowance is carried across the entire history
+
+For the complete independent coupled family let L0=|A|+|B|+|C|,
+E0=||original u0||2^2, kappa=||original u0||4^4/4 and Xi=int_0^H W1(a).
+The original heat and generated planar banks give
+
+    int_0^T kC<=KC=162L0^2/nu^2+(22+50Cg)Xi+Kgen,
+    int_0^T bC<=BC=[288L0^2/nu+(16+32Cg)L0]8CL E0^2/nu
+                                                    +8Cg kappa Xi.
+
+These bounds hold before **every smooth prefix T<=H**, at every finite
+independent amplitude. Their constants depend only on original data,
+viscosity, horizon and fixed domain inequalities. General smooth mean-zero
+periodic data use ORIGINAL W0(u0) in the heat-amplitude price and W1(u0)
+in the supremum strain price, with the same finite heat/kinetic banks.
+
+    betaC=exp(-int_0^t kC), exp(-KC)<=betaC<=1,
+    U=betaC C+BC-int_0^t betaC bC>=0, U(0)=BC,
+    U prime+betaC Dr/4<=betaC Iselfp.
+
+The original BC allowance decreases as the retained source is paid. It is
+never refilled. This is a different observer's explicitly original capital,
+not a claim to preserve the earlier whole-state capital kappa.
+
+The missing physical estimate is ONE original RH>=0 and 0<=theta<1,
+fixed before the unknown future, such that
+
+    int_0^T betaC Iselfp<=RH+theta int_0^T betaC Dr/4
+
+before **every same-original smooth prefix T<=H**. If supplied,
+
+    U+(1-theta)int_0^T betaC Dr/4<=BC+RH,
+    C<=MC:=exp(KC)(BC+RH).
+
+Positive pressure bursts are allowed. A nonnegative stock alone does not
+prove this payment. Compatible seams carry the actual fluid, its original
+datum, betaC, the remaining source allowance and all spent kinetic resources.
+The earlier whole-state pressure/Bellman contract remains a valid open
+alternative, without an asserted value transfer or comparison of signed
+bills with different discounts.
+
+### The actual full gradient equation supplies the continuation bridge
+
+Write G=||grad u||2^2 and H2=||Delta u||2^2=||D^2u||2^2. Test the FULL
+actual equation against -Delta u. Incompressibility cancels the complete
+pressure. Decompose ONLY the undifferentiated advecting slot into a,s,r;
+every differentiated factor remains the full actual u.
+
+    (1/2)G prime+nu H2=<u.grad u,Delta u>,
+    G prime+nu H2<=2kH G,
+    kH=3||a||infty^2/(2nu)+(729/4)C24^4 Fs/nu^3
+                  +3C24^2sqrt(Fs)/nu+cR C34^8 C^2/nu^7,
+    cR=42^7/8^8.
+
+For the planar slot, the Hilbert slice norm
+W(x,y)=||grad u(x,y,.)||Lz2 has W2=sqrt(G) and grad_xy W2<=sqrt(H2).
+The two-dimensional GN estimate retains its non-mean-zero low-frequency
+term. For the departure slot, all components of grad u have zero spatial
+mean; fixed-domain T3 interpolation and Sobolev/Poincare give
+||grad u||4<=C34 G^(1/8)H2^(3/8). Each advecting slot consumes only one
+sixth of nu H2. No pointwise future gradient bound is inserted in a cost.
+
+With the supplied MC and original int Fs, int sqrt(Fs), the full growth
+cap is
+
+    int_0^T kH<=LH=3L0^2/(4nu^2)+1458CL C24^4 E0^2/nu^4
+                     +6sqrt(CL)C24^2 E0/nu^2+cR C34^8 H MC^2/nu^7,
+    G(t)<=G(0)exp(2LH), int_0^T H2<=G(0)exp(2LH)/nu.
+
+Original kinetic energy plus this gradient bound control Fourier
+order-one energy, retaining fixed period normalization. The existing
+Lean theorem FourierLerayRate.one_le_lerayRate rules out a finite maximal
+periodic lifespan with such a uniform bound. Thus ONE original departure
+pressure payment on every finite horizon would give actual periodic
+continuation. The new analytic norm bridge is not itself Lean-certified.
+
+This is part of the classical component-based regularity programme; see
+[Beirão da Veiga, Theorem 1.1](https://arxiv.org/abs/1612.07051) for a
+two-velocity-component Prodi–Serrin criterion with slip boundaries.
+The periodic full-equation estimate and original source prices here are
+derived directly, without importing a domain transfer from that theorem.
+
+DPC1--DPC8 pin all 99 incoming sources, verify exact complete pressure and
+Hessian identities, all actual advecting slots, departure sources, scalar
+Young factors, original banks and spent-source balance. Rich exact fixtures
+retain both signs of self-pressure and planar work, alongside the symmetric
+zero-work fixture. Five independent canonical-pressure and projected NS
+recurrences reconstruct original histories with every spatial convolution
+output retained. These finite time coefficients assign no later sign.
+
+Universal norm estimates, original physical payment and continuation transfer
+remain **analytic**. The complete signed pressure history and its physically
+identified Bellman estimate remain open. Periodic averaging and spectral
+energy banks have no asserted whole-space counterpart. An applied fluid
+force adds its own energy and observer work; auxiliary passive controls
+are not arbitrary physical forces. No new Lean declaration or NS numerical
+producer is introduced.
+
+    python3 lean/navier-stokes/labs/departure_pressure_continuation.py
