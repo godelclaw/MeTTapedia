@@ -72204,3 +72204,140 @@ certified norm alignment, arbitrary data/scales and whole-space transfer
 remain open.
 
     python3 lean/navier-stokes/labs/physical_joint_phase_reserve.py
+
+## Complete original prices for physical phase parents
+
+`physical_phase_parent_payment.py` derives new complete source prices
+for the preceding joint phase correction. Keep the actual original
+`a=heat(u0),q=u-a,q0=0,s=Pi q,r=Rq`, fixed `b=Q_Kr,v=r-b`, and
+the same spent banks and phases. The exact full source is
+
+    R N(u)=eta_a+eta_s+eta_b+eta_l+eta_h,
+    eta_a=R[N(a,a)+N(a,q)+N(q,a)],
+    eta_s=R[N(s,r)+N(r,s)],
+    eta_b=R[N(b,r)+N(v,b)],
+    eta_l=Q_K R N(v,v), eta_h=(I-Q_K)R N(v,v).
+
+Only the genuine vertical planar self-source `N(s,s)=0` is omitted.
+All coarse-input outputs and complete fine-fine low-output returns
+remain, including pressure. These new variations have not simply
+inherited prices for earlier receivers.
+
+Set `alpha=1/8,delta=1/128`, `F=||r||4^4`,
+`Q=F+F_e+F_o<=2F`, `Z=sum integral |w|^2|grad w|^2` and
+`Dsum=D_r+D_e+D_o>=4nu Z`, for `w=r,e,o`.
+Self-adjoint parity keeps the complete cubic tests:
+
+    DM[r;eta]=DF(r)[eta]-DF(e)[eta]-DF(o)[eta].
+
+Fix the preceding domain constants `C_L,C24,C_M` and a domain constant
+`C_P>=1` for the actual projected Leray gradient on `L^(4/3)`.
+For a tensor source, integration by parts retains its full pressure:
+
+    |DF(w)[-R Leray div T]|<=12C_P||w||4 sqrt(Z_w)||T||4.
+
+The original heat and complete coarse-input prices are
+
+    |alpha DM[r;eta_a]|<=delta Dsum+k_a F+b_a,
+    L_a=36alpha C_P, M0=||u0||infty, F0=||u0||4^4,
+    k_a=9L_a^2 M0^2/(8delta nu), b_a=k_a(F_s+F_a)/4,
+    |alpha DM[r;eta_b]|<=delta Dsum+k_b F,
+    n_K=(2K+1)^3-1, L_b=L_a(2+n_K),
+    k_b=L_b^2||b||infty^2/(16delta nu).
+
+Heat contraction gives `F_a<=F0`. Original energy and finite-cube
+estimates give `||b||infty<=2sqrt(n_K E0)exp(-nu t)`.
+For the original coupled family,
+`E0=(A^2+B^2+C^2)/2`, `M0^2=(|A|+|B|)^2+C^2` and
+`F0=3(A^4+B^4+C^4)/8+3A^2B^2/2+C^2(A^2+B^2)/2`.
+The original caps are
+
+    K_a=k_a H,
+    B_a=(k_a/4)[8C_L E0^2/nu+H F0],
+    K_b=L_b^2 n_K E0/(8delta nu^2).
+
+Separate phase transport needs a new price. The full quartic transport
+of `s dot grad r` cancels, while its even and odd receiver work need
+not cancel individually. Vertical integration by parts pays those
+terms. Complete planar deformation also retains `average_z r_h` and
+the full vertical receiver derivative. Both mixed-pressure legs use
+the same fixed-domain mixed-norm estimate as the preceding parent proof.
+With the joint slice envelope
+`f=(average_z sum_w |w|^4)^(1/2)`, we have
+`||f||2=sqrt(Q),||grad_xy f||2<=2sqrt(Z)`, including constant modes.
+The complete new planar price is
+
+    |alpha DM[r;eta_s]|<=delta Dsum+k_s F,
+    B_s=3alpha C24(40+24sqrt(3)C_M),
+    k_s=2[27B_s^4 F_s/(512delta^3nu^3)
+                         +B_s^2sqrt(F_s)/(8delta nu)],
+    K_s=27C_L B_s^4 E0^2/(32delta^3nu^4)
+                         +sqrt(C_L)B_s^2 E0/(2delta nu^2).
+
+Its growth is paid by original ordinary kinetic dissipation, using
+`integral F_s<=8C_L E0^2/nu` and
+`integral sqrt(F_s)<=2sqrt(C_L)E0/nu`. Parent geometry, phase and
+amplitude may change; autonomous parent decay is not assumed.
+
+Fine parents can create a low output even if no low input is present.
+Every output remains in the complete source. Fourier convolution
+Cauchy, with the actual orthogonal Leray/R matrices, gives
+
+    ||eta_l||infty<=M_l=4sqrt(3)K n_K E0 exp(-2nu t),
+    |alpha DM[r;eta_l]|<=nu F+b_l,
+    b_l=27(12alpha)^4 M_l^4/(256nu^3),
+    B_l=27(12alpha)^4(4sqrt(3)K n_K E0)^4/(2048nu^4).
+
+The growth cap is `nu H`; both low sources vanish at `K=0`.
+One new **original** bank is declared once, with
+`Rnew(0)=B_a+B_l,Rnew_prime=-b_a-b_l,Rnew>=0` on every prefix.
+It is not a refill of the earlier spent banks. Define
+
+    g=k_a+k_s+k_b+nu, Kp=K_a+K_s+K_b+nu H,
+    chi=exp(-(32/29)integral g), zeta=chi xi,
+    W=chi Sigma+Rnew,
+    Jfine=P(v)-DM[r;eta_h]/8,
+    Drem=5D_r/128+13(D_e+D_o)/128.
+
+Every actual available smooth mean-zero unforced periodic prefix has
+
+    W>=(29/32)zeta||r||4^4,
+    W(0)=B_C+R_P(0)+B_a+B_l,
+    W_prime+zeta Drem<=zeta Jfine,
+    Drem>=(5/8)D_phase,
+    zeta>=exp[-(32/29)(K_C+Kp)].
+
+The leftover additive surplus is exactly
+`(zeta-1)(b_a+b_l)<=0`. ONE original finite `Rfine>=0` and fixed
+`0<=theta<1` must still pay **every** same-datum prefix by
+`integral zeta Jfine<=Rfine+theta integral zeta Drem`.
+That open estimate would bound the full departure fourth moment by
+`(32/29)exp[(32/29)(K_C+Kp)](B_C+R_P(0)+B_a+B_l+Rfine)`.
+
+The source theorem absorbs parent contributions through originally
+capped growth in the same reserve. It does not independently bound
+their absolute unweighted work while the fine bill remains unpaid.
+
+The retained fine source has fine inputs and high output, but its
+receiver is **still complete r** with its shared phases. Coarse receiver
+work inside that term has not separately been priced. All fine pressure
+and projected transport remain. Different discounts do not order signed
+histories. On the actual invariant odd original-heat example, the joint
+correction vanishes and `Jfine=P(v)>0` locally; that intrinsic renewal
+has not been hidden or paid here. Favorable local parent work does not
+establish a permanent intrinsic sign after those sources are priced.
+
+PPP1--PPP10 retain complete source and receiver reconstruction, nonzero
+cross-phase transport, both pressure legs and horizontal mean feedback.
+Exact scalar certificates retain every Young coefficient, original cap,
+diffusion allocation and carried-bank surplus. Independent full original
+NS derivatives identify the source split at several fixed boundaries.
+Complete operator fixtures are not asserted as reached coupled-family
+seams. Universal all-prefix physical estimates are analytic, not new
+Lean PDE certificates. Complete fine nonlinear history, full-family
+regularity, exact norm alignment, changing scales and whole-space
+transfer remain open.
+The crude low-output additive bank grows as `K^16`; these fixed-boundary
+prices do not give a uniform all-scale limit.
+
+    python3 lean/navier-stokes/labs/physical_phase_parent_payment.py

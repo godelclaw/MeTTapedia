@@ -266,6 +266,28 @@ odd-sector pressure. Exact complete sources and five independent NS
 recurrences support this analytic consumer and local PDE payment;
 no new Lean certificate or complete-family theorem is claimed.
 
+The [physical phase-parent payment](labs/README.md#complete-original-prices-for-physical-phase-parents)
+now derives new prices for the correction's complete original heat,
+generated planar, coarse-input and fine-fine low-output sources. Separate
+phase transport need not cancel; its work, both mixed-pressure legs and
+the generated horizontal mean remain. One declared original additive
+bank and a causally discounted growth cap pay these sources on every
+available smooth mean-zero periodic prefix, at every finite independent
+amplitude. At least five eighths of phase diffusion remain. The unpaid
+fine nonlinear source has fine inputs and high output, but its receiver
+still contains the complete departure and joint phases. Neither its
+coarse receiver work nor the intrinsic odd-sector pressure has been
+declared paid. Complete signed fine history, certified norm alignment,
+changing scales and whole-space transfer remain **open**. The physical
+estimates are analytic, supported by exact full sources and original NS
+derivative recurrences, not new Lean PDE certificates.
+
+This absorbs parent work into the reserve through originally capped
+growth. It does not independently bound absolute unweighted parent
+work while the residual fine bill remains unpaid.
+The new crude low-output bank grows as the sixteenth power of the
+cutoff, so it supplies no uniform all-scale limit.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

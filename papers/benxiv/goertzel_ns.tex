@@ -396,6 +396,16 @@ class has zero correction and positive physical pressure, so this local
 mechanism does not give a universal instantaneous diffusion price. The
 complete signed phase history and certified continuation remain open.
 
+Section~\ref{sec:current-physical-phase-parent-payment} derives new
+complete prices for that correction's heat, generated planar and
+coarse-input parents, and fine--fine low-output returns. Cross-phase
+transport and both pressure legs are retained. One explicitly declared
+original additive bank and a finitely capped causal discount carry
+these prices through every available smooth prefix. At least five
+eighths of phase diffusion remain. The fine nonlinear bill keeps the
+complete departure receiver and its shared phases; its complete
+original-data payment remains open.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -13989,6 +13999,235 @@ regeneration, intrinsic odd-sector pressure, complete-family payment,
 exact norm alignment, arbitrary data, changing scales and whole-space
 transfer remain open. The local sign cannot be restarted at later seams.
 
+\subsection{Complete original prices for physical phase parents}
+\label{sec:current-physical-phase-parent-payment}
+
+The joint phase correction has new parent work. Earlier prices for
+different receivers do not pay it automatically. The following estimate
+prices those complete sources on the same original history, including
+cross-phase transport, every coarse input and fine--fine low-output
+return. It retains the signed fine nonlinear history as an explicit
+unpaid bill.
+
+Keep $a=H_{\nu t}u_0$, $q=u-a$, $s=\Pi q=(0,0,h(x,y))$,
+$r=Rq$, $b=Q_Kr$ and $v=r-b$, with the same fixed original integer
+$K\ge0$. The complete actual source splits as
+\begin{equation}\label{eq:current-physical-phase-parent-sources}
+\begin{split}
+ R\mathcal N(u)&=\eta_a+\eta_s+\eta_b+\eta_\ell+\eta_h,\\
+ \eta_a&=R[\mathcal N(a,a)+\mathcal N(a,q)+\mathcal N(q,a)],\\
+ \eta_s&=R[\mathcal N(s,r)+\mathcal N(r,s)],\\
+ \eta_b&=R[\mathcal N(b,r)+\mathcal N(v,b)],\\
+ \eta_\ell&=Q_KR\mathcal N(v,v),\qquad
+ \eta_h=(I-Q_K)R\mathcal N(v,v).
+\end{split}
+\end{equation}
+Here $\mathcal N(c,z)=-\mathbb P\operatorname{div}(z\otimes c)$.
+Only $\mathcal N(s,s)=0$ is omitted. Coarse input terms retain every
+output; $\eta_\ell$ retains the complete pressure in the fine--fine
+return. The actual equation remains $r'=\nu\Delta r+R\mathcal N(u)$.
+
+\paragraph{A common receiver envelope.}
+Put $\alpha=1/8$, $c=29/32$, $\delta=1/128$ and let
+$w$ range over $r,e,o$. Write $F=\|r\|_4^4$,
+$Q=F+F_e+F_o\le2F$,
+$Z_w=\int|w|^2|\nabla w|^2$, $Z=\sum_wZ_w$ and
+$D_\Sigma=D_r+D_e+D_o\ge4\nu Z$.
+The pure-phase cubic receivers have their own parity, so
+self-adjointness gives
+\[
+ DM[r;\eta]=DF(r)[\eta]-DF(e)[\eta]-DF(o)[\eta].
+\]
+Neither phase is an independent NS solution. Fix the domain constants
+$C_L,C_{24},C_M$ of
+Section~\ref{sec:current-generated-planar-parent-payment} and
+$C_P\ge1$ bounding $R\mathbb P$ on the Frobenius gradient
+$L^{4/3}$ norm. The latter is the ordinary periodic Leray multiplier
+bound; $R$ commutes with derivatives. For $g_w=|w|^2w$,
+\[
+ \|\nabla g_w\|_{4/3}\le3\|w\|_4\sqrt{Z_w},\qquad
+ |DF(w)[-R\mathbb P\operatorname{div}T]|
+       \le12C_P\|w\|_4\sqrt{Z_w}\|T\|_4.
+\]
+These are complete projected receiver estimates, including the
+non-solenoidal cubic test.
+
+\paragraph{Heat and coarse inputs have original prices.}
+Let $M_0=\|u_0\|_\infty$, $F_0=\|u_0\|_4^4$, $E_0=\|u_0\|_2^2$,
+$F_s=\|h\|_{L^4(\mathbb T^2)}^4$ and $F_a=\|a\|_4^4$.
+Heat contraction gives $\|a\|_\infty\le M_0$ and $F_a\le F_0$.
+For the original coupled family these resources are explicit:
+\[
+\begin{split}
+ E_0&=(A^2+B^2+C^2)/2,\qquad M_0^2=(|A|+|B|)^2+C^2,\\
+ F_0&=\tfrac38(A^4+B^4+C^4)+\tfrac32A^2B^2
+                          +\tfrac12C^2(A^2+B^2).
+\end{split}
+\]
+With $L_a=36\alpha C_P$, tensor H\"older and quadratic Young give
+\begin{equation}\label{eq:current-physical-phase-heat-coarse-prices}
+\begin{split}
+ |\alpha DM[r;\eta_a]|&\le\delta D_\Sigma+k_aF+b_a,\\
+ k_a&=\frac{9L_a^2M_0^2}{8\delta\nu},\qquad
+ b_a=\tfrac14k_a(F_s+F_a),\\
+ |\alpha DM[r;\eta_b]|&\le\delta D_\Sigma+k_bF,\\
+ n_K&=(2K+1)^3-1,\quad L_b=L_a(2+n_K),\qquad
+ k_b=\frac{L_b^2\|b\|_\infty^2}{16\delta\nu}.
+\end{split}
+\end{equation}
+For the first line, the tensor norm is at most
+$M_0[2(F^{1/4}+F_s^{1/4})+F_a^{1/4}]$.
+The squared receiver factor is bounded by
+$M_0^2[18F+(9/2)(F_s+F_a)]$.
+For the coarse line, the finite cube gives
+$\|b\|_4\le n_K\|r\|_4$,
+$\|v\|_4\le(1+n_K)\|r\|_4$ and
+$\|b\|_\infty\le2\sqrt{n_KE_0}e^{-\nu t}$.
+Consequently the original caps are
+\[
+ K_a=k_aH,\qquad
+ B_a=\tfrac14k_a\left(\frac{8C_LE_0^2}{\nu}+HF_0\right),\qquad
+ K_b=\frac{L_b^2n_KE_0}{8\delta\nu^2}.
+\]
+Here $\int b_a\le B_a$, $\int k_b\le K_b$ on every smooth prefix.
+No unknown future derivative is inserted into an original constant.
+
+\paragraph{Cross-phase planar transport must also be paid.}
+For a receiver $w$ define $m_w=\langle(g_w)_3\rangle_z$ and
+$c_h=\langle r_h\rangle_z$. The planar source has transport
+$-h\partial_zr$, projected deformation and both mixed-pressure legs.
+The transport work cancels for $w=r$, but need not cancel for $w=e,o$.
+Vertical integration by parts retains it. Projected deformation equals
+\[
+ 4\int h\,\nabla(g_w)_3\cdot r
+       -4\int_{\mathbb T^2}h\,c_h\cdot\nabla_{xy}m_w ,
+\]
+using $\operatorname{div}r=\operatorname{div}_{xy}c_h=0$.
+Thus the generated horizontal mean remains.
+Set $f=(\langle\sum_w|w|^4\rangle_z)^{1/2}$.
+Joint slice Cauchy gives
+$\|f\|_2=\sqrt Q$ and $\|\nabla_{xy}f\|_2\le2\sqrt Z$,
+with regularization at zeros. Transport costs at most
+$12\|h\|_4\|f\|_4\sqrt Z$ per receiver; the complete deformation
+costs at most $28\|h\|_4\|f\|_4\sqrt Z$ per receiver.
+The preceding mixed-norm pressure estimate costs
+$24\sqrt3C_M\|h\|_4\|f\|_4\sqrt Z$ per receiver.
+The two-dimensional estimate therefore gives, with
+$B_s=3\alpha C_{24}(40+24\sqrt3C_M)$,
+\begin{equation}\label{eq:current-physical-phase-planar-price}
+\begin{split}
+ |\alpha DM[r;\eta_s]|&\le\delta D_\Sigma+k_sF,\\
+ k_s&=2\left(\frac{27B_s^4F_s}{512\delta^3\nu^3}
+                 +\frac{B_s^2\sqrt{F_s}}{8\delta\nu}\right),\\
+ \int k_s&\le K_s
+ =\frac{27C_LB_s^4E_0^2}{32\delta^3\nu^4}
+            +\frac{\sqrt{C_L}B_s^2E_0}{2\delta\nu^2}.
+\end{split}
+\end{equation}
+The factor $2$ retains $Q\le2F$. The original bounds
+$\int F_s\le8C_LE_0^2/\nu$ and
+$\int\sqrt{F_s}\le2\sqrt{C_L}E_0/\nu$ use ordinary unforced
+kinetic dissipation. They do not assume autonomous parent decay,
+small amplitude, fixed geometry or a favorable sign.
+
+\paragraph{Fine parents returning to low outputs.}
+For every nonzero mode in the cube, convolution Cauchy and the
+orthogonal Fourier Leray and $R$ matrices give
+$|(\eta_\ell)_k|\le|k|E_v$.
+Hence
+\[
+ \|\eta_\ell\|_\infty\le M_\ell
+ =4\sqrt3K n_KE_0e^{-2\nu t},\qquad
+ |\alpha DM[r;\eta_\ell]|\le12\alpha F^{3/4}M_\ell
+                       \le\nu F+b_\ell ,
+\]
+where
+\[
+ b_\ell=\frac{27(12\alpha)^4M_\ell^4}{256\nu^3},\qquad
+ \int b_\ell\le B_\ell
+ =\frac{27(12\alpha)^4(4\sqrt3K n_KE_0)^4}{2048\nu^4}.
+\]
+The growth cap is $\nu H$. At $K=0$ both low sources vanish;
+the harmless larger cap remains valid.
+
+\begin{proposition}[Complete physical phase-parent payment; analytic]
+\label{prop:current-physical-phase-parent-payment}
+On every available same-original smooth mean-zero unforced periodic
+prefix, let
+\[
+\begin{split}
+ g&=k_a+k_s+k_b+\nu,\qquad K_p=K_a+K_s+K_b+\nu H,\\
+ \chi&=\exp\left(-\frac{32}{29}\int_0^t g\right),\qquad
+ \zeta=\chi\xi,\qquad
+ R_{\rm new}(0)=B_a+B_\ell,\quad R_{\rm new}'=-b_a-b_\ell,\\
+ W&=\chi\Sigma_\alpha+R_{\rm new},\qquad
+ \mathcal J_{\rm fine}=\mathcal P(v)-\tfrac18DM[r;\eta_h].
+\end{split}
+\]
+Then $R_{\rm new}\ge0$ and the complete source prices give
+\begin{equation}\label{eq:current-physical-phase-parent-consumer}
+\begin{split}
+ W&\ge\tfrac{29}{32}\zeta\|r\|_4^4,\qquad
+ W(0)=B_C+R_P(0)+B_a+B_\ell,\\
+ W'+\zeta\mathcal D_{\rm rem}&\le\zeta\mathcal J_{\rm fine},\\
+ \mathcal D_{\rm rem}&=\tfrac5{128}D_r
+                  +\tfrac{13}{128}(D_e+D_o)
+                  \ge\tfrac58\mathcal D_\alpha,\\
+ \zeta&\ge\exp[-(32/29)(K_C+K_p)].
+\end{split}
+\end{equation}
+The new additive bank is assigned ONCE from original resources; it does
+not refill a spent bank at later seams. Every finite independent coupled
+amplitude is allowed. Complete fine nonlinear payment remains open.
+\end{proposition}
+\begin{proof}
+Insert the complete source split into
+\eqref{eq:current-joint-phase-consumer}. The three diffusion prices
+consume $3\delta D_\Sigma$, leaving the displayed positive remainder.
+Growth obeys $\xi gF\le(32/29)g\Sigma_\alpha$ by coercivity.
+The new discount absorbs it. The two additive original bounds make
+$R_{\rm new}$ nonnegative, and its derivative leaves the surplus
+$(\zeta-1)(b_a+b_\ell)\le0$.
+The stated caps follow from original kinetic dissipation and heat
+contraction on each available prefix, without presupposing continuation.
+\end{proof}
+
+ONE finite original $R_{\rm fine}\ge0$ and fixed $0\le\theta<1$
+paying EVERY same-datum prefix by
+\begin{equation}\label{eq:current-physical-phase-fine-payment}
+ \int_0^T\zeta\mathcal J_{\rm fine}
+       \le R_{\rm fine}+\theta\int_0^T\zeta\mathcal D_{\rm rem}
+\end{equation}
+would bound $\|r\|_4^4$ by
+$(32/29)e^{(32/29)(K_C+K_p)}
+ [B_C+R_P(0)+B_a+B_\ell+R_{\rm fine}]$.
+This is the new explicit continuation obligation.
+The source theorem absorbs parent work into the same reserve using
+originally capped growth. It does not independently bound absolute
+unweighted parent work while the residual fine bill remains unpaid.
+The fine source has only fine inputs and high output, but its receiver
+is STILL complete $r$ and its joint phases. Coarse receiver work inside
+this remaining term has not separately been declared paid.
+Different discounts do not order signed histories.
+On the actual invariant odd original-heat class, $DM=0$ and
+$\mathcal J_{\rm fine}=\mathcal P(v)>0$ locally; that intrinsic
+renewal has not been erased by the parent theorem.
+The earlier favorable onset was often parent-driven. Pricing those
+sources does not establish permanent intrinsic depletion.
+
+PPP1--PPP10 in \path{physical_phase_parent_payment.py} pin the complete
+incoming sources and receipts. Complete operator fixtures check every
+source, both pressure legs, the retained horizontal mean and nonzero
+cross-phase transport. Independent original NS derivative recurrences
+identify the split at several fixed boundaries.
+Exact scalar checks retain Young coefficients, every original cap,
+diffusion allocation and the carried-bank surplus.
+The full-prefix physical estimate is analytic, not a new Lean PDE
+certificate. Complete fine renewal, full-family regularity, certified
+norm alignment, changing scales and whole-space transfer remain open.
+The crude low-output additive bank grows as $K^{16}$ at large fixed
+$K$. These finite-boundary prices do not give a uniform all-scale limit.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -14425,6 +14664,11 @@ Joint phase reserve
  & Complete repeated phase history remains unpaid. An instantaneous
    fractional-diffusion price fails on reached odd departures;
    finite original signed payment remains possible \\
+Complete physical phase-parent prices
+ & Analytic all-prefix heat, planar, coarse-input and low-output
+   payment; cross-phase transport retained, one original additive bank
+ & Fine nonlinear renewal remains unpaid, with the full departure
+   receiver and joint phases; no all-scale or whole-space transfer \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -14816,6 +15060,15 @@ The current source entry points are:
        instantaneous diffusion price on its reached departures.
        All-prefix consumer and local transfers are analytic; the
        complete signed history and exact Lean alignment remain open.
+ \item \path{physical_phase_parent_payment.py}, with its result archive:
+       PPP1--PPP10 reconstruct complete original, generated planar,
+       coarse-input and fine--fine low-return sources. Joint phase
+       receivers retain nonzero transport, mixed pressure and horizontal
+       means. Exact scalar prices give new original banks and positive
+       remaining diffusion on every smooth periodic prefix. Independent
+       original NS derivatives identify the source split.
+       The complete fine nonlinear history remains unpaid; physical
+       estimates are analytic, not new Lean PDE certificates.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.
