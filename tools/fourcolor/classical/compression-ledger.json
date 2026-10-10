@@ -8081,5 +8081,29 @@
     "coverage_entries_removed": 0,
     "original_configuration_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0
+  },
+  "refined_cap_palette_terminal": {
+    "status": "Kernel-checked uniform native source colouring and universal obstruction to the restricted one-row coarse cap-palette policy; native phase-shortened and branched terminals remain open.",
+    "record": "refined-cap-palette-measurements.json",
+    "source_frequency_domain": "Every positive k",
+    "uniform_refinement_colour_schemes": 1,
+    "native_seed_vertices": 20,
+    "new_growing_colour_or_strategy_table_bytes": 0,
+    "joint_boundary_readback": true,
+    "restricted_terminal_obstruction_domain": "0 < phase and phase+1 < k; all coarse incoming palettes and all outgoing five-block words.",
+    "audit_roots": 10,
+    "audit_dependency_declarations": 6614,
+    "source_global_ambient_geometry_derived": false,
+    "source_native_colour_proved": true,
+    "phase_closed_native_terminal_proved": false,
+    "literal_phase_closed_cap_transport_proved": false,
+    "branched_transport_proved": false,
+    "finite_replay": "refined-cap-palette-policy-replay.json",
+    "finite_replay_scope": "12,240 native fine darts and 21 restricted terminal policies; no unrestricted repair or source surgery bridge.",
+    "coverage_entries_removed": 0,
+    "original_configuration_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "A compatible fine-scale cap recolouring or different decreasing operation, with actual cap and phase-closed map correspondence; then derive global source guards and branched supply.",
+    "original_cap_colour_readback_proved": true
   }
 }

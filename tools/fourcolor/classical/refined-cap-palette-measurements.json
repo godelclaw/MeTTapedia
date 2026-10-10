@@ -1,0 +1,71 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_NATIVE_SOURCE_COLOURING_AND_RESTRICTED_TERMINAL_PALETTE_OBSTRUCTION",
+  "proved": [
+    "Every joint coarse side palette lifts to actual fine edges at every positive refinement frequency.",
+    "All original edge-mate equations and each entire fine cyclic star are retained.",
+    "Every ordered boundary segment reads the same original coarse edge colour.",
+    "A fixed twenty-vertex native seed colours the literal source at all positive frequencies.",
+    "One physical zigzag row cannot change output colour inside a constant input run.",
+    "Five-block palettes at an interior phase can meet through one row only if the first coarse word is constant.",
+    "No proper coarse pentagonal cap palette has that constant word.",
+    "The restricted palette policy fails for every nontrivial maximal odd-height shortening.",
+    "The terminal-policy obstruction consumes exactly the displayed original cap edge colours in panel/segment order."
+  ],
+  "obstruction_domain": "k positive; 0 < p and p+1 < k; actual ZigzagRing.ring(5*k) joint word support. Odd terminal policy: k=2*r+1, r>0.",
+  "obstruction_scope": "Unchanged coarse-side cap palettes only. The theorem does not refute unrestricted terminal colourability or compositional reconstruction.",
+  "literal_phase_closed_cap_transport_proved": false,
+  "native_phase_shortened_terminal_proved": false,
+  "global_geometric_source_guards_derived": false,
+  "branched_source_transport_proved": false,
+  "native_source_colour_proved": true,
+  "native_source_frequency_domain": "Every k > 0; no spherical or five/six-face input needed for this combinatorial colouring construction.",
+  "coarse_native_seed_vertices": 20,
+  "coarse_native_seed_dart_colours": 60,
+  "new_growing_colour_or_strategy_table_bytes": 0,
+  "source_hashes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementColouring.lean": "da173e676377d1876744d3209e177440f6686fb7f71dbe95fe4bad75e7e52c42",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedTerminalPaletteObstruction.lean": "df902e952e393ce2a0da34ceedec3593b1793f2105e26290f6a3d38c80a4a141",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedTerminalPaletteAudit.lean": "2225b72a5db35e2d615677d490a59db67398c75fcf01f94be2acee5931cb468e"
+  },
+  "source_bytes": 18119,
+  "compiled_artifacts": {
+    "TriangularRefinementColouring": {
+      "bytes": 721912,
+      "sha256": "1362d822c91e9defd37738627dfb951af2b2de5c135cd336630fbd94c16323cf"
+    },
+    "RefinedTerminalPaletteObstruction": {
+      "bytes": 673032,
+      "sha256": "bea59bb4e6d3c089de490caa4a5c5634867fccd146668bcc7c7d8b1233126f24"
+    },
+    "RefinedTerminalPaletteAudit": {
+      "bytes": 3480,
+      "sha256": "f697b992c9bfd6ad5ed18a45039c9f15842d6ac26f1f44178bad627248ce41c8"
+    }
+  },
+  "audit_roots": 10,
+  "audit_dependency_declarations": 6614,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "main_gate_jobs": 11384,
+  "obstruction_frontend_seconds": 3.5,
+  "audit_frontend_seconds": 4.2,
+  "timing_scope": "Observed module times with dependencies present; no whole-proof saving credited.",
+  "finite_replay": "refined-cap-palette-policy-replay.json",
+  "finite_native_darts": 12240,
+  "finite_policy_cases": 21,
+  "finite_strict_policy_cases": 18,
+  "finite_strict_policy_successes": 0,
+  "finite_policy_scope": "One through four rows, frequencies two through twelve, 900 joint coarse-cap word choices per case; not unrestricted repair.",
+  "commands": [
+    "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit",
+    "python3 tools/fourcolor/classical/check_refined_cap_palette_policy.py --check"
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "next_obligation": "A compatible fine-scale cap recolouring or different decreasing operation, with actual cap and phase-closed map correspondence; then derive global source guards and branched supply.",
+  "original_cap_colour_readback_proved": true
+}

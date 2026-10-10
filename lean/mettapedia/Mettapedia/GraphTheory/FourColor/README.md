@@ -1,5 +1,24 @@
 # FourColor
 
+[Uniform refinement colouring](TriangularRefinementColouring.lean) lifts
+every joint coarse side palette to actual fine edge colourings at all
+positive frequencies. Every ordered boundary segment retains its original
+coarse edge colour. A fixed twenty-vertex native witness instantiates the
+law for the literal icosahedral source. This supplies growing cap interiors;
+it does not colour a phase-shortened or branched terminal.
+
+The [terminal palette obstruction](RefinedTerminalPaletteObstruction.lean)
+shows why simply retaining those cap palettes fails. A physical zigzag row
+cannot change colour inside a constant input run. Joining two five-block
+words after a phase change with `0 < p` and `p+1 < k` forces the first
+coarse word to be constant. A properly coloured pentagonal cap cannot have
+that word, by its five vertex equations. This applies to every coarse
+palette, including the phase of maximal odd-height shortening. Fine-scale
+cap repair remains open; unrestricted terminal colourability is not
+refuted. The [ten-root audit](RefinedTerminalPaletteAudit.lean) and
+[receipt](../../../../../tools/fourcolor/classical/refined-cap-palette-measurements.json)
+keep the representation and terminal obligations explicit.
+
 [Uniform refined-belt continuation](RefinedIcosahedralContinuation.lean)
 computes the original facial cursor through every belt row. These
 coordinates supply the complete literal tube, including its internal

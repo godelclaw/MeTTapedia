@@ -16,6 +16,7 @@ import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowWiringRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.HexagonalTwoRowGrowthReductionAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralContinuationAudit
+import Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit

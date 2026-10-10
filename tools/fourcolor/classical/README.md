@@ -1,5 +1,20 @@
 # Classical Four Colour sources and compression baseline
 
+The [refined-cap palette receipt](refined-cap-palette-measurements.json)
+records a uniform native colouring law and a terminal-policy obstruction.
+Every coarse side palette lifts to actual fine edges and ordered boundary
+segments; a fixed twenty-vertex witness colours the entire literal source
+at every positive frequency. The one-row joint-support theorem rules out
+joining unchanged coarse cap palettes at every phase `0 < p`, `p+1 < k`.
+Changing the coarse colouring does not remove that obstruction. It does
+not refute unrestricted cap repair or terminal colourability. The
+[finite replay](refined-cap-palette-policy-replay.json) checks 12,240 native
+fine darts and 21 restricted terminal policies, retaining joint histories.
+Ten audited roots use only standard axioms. Source-program transport,
+global geometric guards, branched preservation and native phase-shortened
+terminals remain open. No classical dependency or checking-time saving is
+credited.
+
 The [refined-belt continuation receipt](refined-belt-continuation-measurements.json)
 records a uniform original-dart cursor, independent literal tube supply
 and reconstruction through any permitted number of shortenings. Global

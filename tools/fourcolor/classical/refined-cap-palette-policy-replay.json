@@ -1,0 +1,194 @@
+{
+  "scope": "Finite native-source colouring and restricted coarse cap-palette compatibility; no unrestricted terminal or Lean surgery bridge.",
+  "source_pins": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralBelt.lean": "e3abe945ca866a13b15ec7cb4bfedf9fed16b0647ea6ccd48bcb1e062c412a32",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedTerminalPaletteObstruction.lean": "df902e952e393ce2a0da34ceedec3593b1793f2105e26290f6a3d38c80a4a141",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularCellSubdivision.lean": "7cef7aebd89bb22f448794a75ebffd289d99492a8e21bd50eccbf6df26537954",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinement.lean": "fb1989e5b5c1d83a3b326818e88aac10a564c9a100648514d97e6c39b7ca6096",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TriangularRefinementColouring.lean": "da173e676377d1876744d3209e177440f6686fb7f71dbe95fe4bad75e7e52c42",
+    "tools/fourcolor/classical/alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+    "tools/fourcolor/classical/alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+    "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
+    "tools/fourcolor/classical/check_refined_cap_palette_policy.py": "7f247af1d4afd3e7ad345f4af676366222928f7eba82396b4edde3c867dc477d",
+    "tools/fourcolor/classical/diamond_supply_probe.py": "4058087de71cf3b2c7eece613d0ffe55172587d8ec8f8e4e7f29839a0b07f44d",
+    "tools/fourcolor/classical/hexagonal_collar_probe.py": "ed7ac5133c962f6da27e3f86b0baff39986ec2214f3e86b1655b784ba4700d23",
+    "tools/fourcolor/classical/hexagonal_seam_probe.py": "ca16ec566f36ac57e6f0be9c77eebf65620f7a95034eb73420e2c44b3081b9b6",
+    "tools/fourcolor/classical/hexagonal_strip_probe.py": "d406ffa316b18ef20aa07ff3069686f7788c9ce9e7973ca5b185d67442b89b2c",
+    "tools/fourcolor/v24_annular_census.py": "a052fa1bdfe91b50e79503eb69b482b5c7117889ffc0900093958ab727bfc7c8",
+    "tools/fourcolor/v24_goldberg.py": "df33e20166e60fbf605ffec9820d4ac3e3218a26ed6efd4e913e1b973231e90e"
+  },
+  "native_source_checks": [
+    {
+      "frequency": 1,
+      "vertices": 20,
+      "darts": 60
+    },
+    {
+      "frequency": 2,
+      "vertices": 80,
+      "darts": 240
+    },
+    {
+      "frequency": 3,
+      "vertices": 180,
+      "darts": 540
+    },
+    {
+      "frequency": 4,
+      "vertices": 320,
+      "darts": 960
+    },
+    {
+      "frequency": 5,
+      "vertices": 500,
+      "darts": 1500
+    },
+    {
+      "frequency": 6,
+      "vertices": 720,
+      "darts": 2160
+    },
+    {
+      "frequency": 7,
+      "vertices": 980,
+      "darts": 2940
+    },
+    {
+      "frequency": 8,
+      "vertices": 1280,
+      "darts": 3840
+    }
+  ],
+  "cap_words": 30,
+  "joint_coarse_pairs_per_case": 900,
+  "terminal_policy_cases": [
+    {
+      "frequency": 2,
+      "height": 2,
+      "phase": 0,
+      "coarse_cap_pair_exists": true
+    },
+    {
+      "frequency": 3,
+      "height": 1,
+      "phase": 1,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 3,
+      "height": 3,
+      "phase": 0,
+      "coarse_cap_pair_exists": true
+    },
+    {
+      "frequency": 4,
+      "height": 2,
+      "phase": 1,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 4,
+      "height": 4,
+      "phase": 0,
+      "coarse_cap_pair_exists": true
+    },
+    {
+      "frequency": 5,
+      "height": 1,
+      "phase": 2,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 5,
+      "height": 3,
+      "phase": 1,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 6,
+      "height": 2,
+      "phase": 2,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 6,
+      "height": 4,
+      "phase": 1,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 7,
+      "height": 1,
+      "phase": 3,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 7,
+      "height": 3,
+      "phase": 2,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 8,
+      "height": 2,
+      "phase": 3,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 8,
+      "height": 4,
+      "phase": 2,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 9,
+      "height": 1,
+      "phase": 4,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 9,
+      "height": 3,
+      "phase": 3,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 10,
+      "height": 2,
+      "phase": 4,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 10,
+      "height": 4,
+      "phase": 3,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 11,
+      "height": 1,
+      "phase": 5,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 11,
+      "height": 3,
+      "phase": 4,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 12,
+      "height": 2,
+      "phase": 5,
+      "coarse_cap_pair_exists": false
+    },
+    {
+      "frequency": 12,
+      "height": 4,
+      "phase": 4,
+      "coarse_cap_pair_exists": false
+    }
+  ],
+  "uniform_one_row_result": "Every nonconstant incoming five-block palette fails when 0 < phase and phase+1 < frequency; proved separately in Lean.",
+  "coverage_entries_removed": 0
+}
