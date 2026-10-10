@@ -24,6 +24,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedCapExteriorAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapTerminalAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralFaceSupplyAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralSourceGeometryAudit
+import Mettapedia.GraphTheory.FourColor.BranchedWireReplacementObstructionAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit

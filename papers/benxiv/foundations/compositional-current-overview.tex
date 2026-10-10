@@ -450,6 +450,17 @@ coverage mechanism.
 The twelve-vertex $B_{0,0}$ patch in
 \href{https://arxiv.org/abs/1207.7010}{Brinkmann, Goedgebeur and McKay's
 fullerene construction} has eight ordered ports and two retained chords.
+There is now a uniform obstruction to replacing this patch by four wires
+with unchanged port colours. For \emph{every} pairing of the eight ports,
+Lean constructs a nonzero joint word agreeing along the paired wires that
+does not extend through the patch. The proof uses an eight-cycle of allowed
+elementary port pairs: a matching uses a forbidden pair, or is one of the
+two alternating matchings, each with an explicit failed word. This is an
+interface theorem. It does not establish that a particular exterior realizes
+the word, or that recolouring cannot repair it. Its declaration is
+\path{BranchedWireReplacementObstruction.no_universal_fixed_port_repair}.
+The eight-root audit and small shared-seed checks add no colouring table.
+
 Consider a proposed stronger replacement: remove the twelve vertices,
 introduce two three-port stars and join the remaining port pair. This is
 a different smaller replacement from the published inverse construction.
@@ -473,6 +484,23 @@ vertex star and cyclic order, as well as both patch chords.
 Both whole maps have proved connected, bridgeless spherical cubic geometry.
 The smaller map has squares and an octagon; this replacement needs the
 broader induction class rather than an induction confined to fullerenes.
+
+A separate complete finite replay tests a six-vertex path replacement on
+all twenty-four recognized occurrences in the preserved chorded control.
+Every smaller colouring reconstructs through at most two switches: 4,716
+labelled occurrence--colouring applications, including all six palettes.
+All original exterior edges and stars are retained. Twelve smaller maps
+remain fullerenes; twelve have squares. The preserved residual control has
+no occurrence of this patch, so a different supply branch is still needed.
+A boundary game with independently selected noncrossing pairings cannot
+certify repair for 186 of the 192 proper path words. This failure is in an
+overapproximation, not in an actual common exterior. The successful physical
+checks retain that exterior and recompute all components after each switch.
+The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/branched-contextual-repair-replay.json}{replay receipt}
+also tests 398 forest and 1,287 single-cycle replacements; none supplies a
+universal unchanged-boundary law in the stated syntax. These experiments
+do not prove universal contextual repair or unbounded occurrence supply.
 
 The declarations are
 \path{BranchedCutOpenRepair.whole_history_no_extension},

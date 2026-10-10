@@ -61,6 +61,15 @@ witness. No source-geometry package is assumed by these consumers. The next
 obligations are recursive enlarged-class recognition and compatible repair
 at branched or chorded stops; arbitrary planar coverage remains open.
 
+The [branched wire obstruction](../../tools/fourcolor/classical/branched-wire-obstruction-measurements.json)
+excludes a universal unchanged-boundary repair for every pairing of the
+literal patch's eight ports. It leaves actual exterior recolouring open.
+The [contextual replay](../../tools/fourcolor/classical/branched-contextual-repair-replay.json)
+reconstructs every smaller input on all 24 recognized chorded-control
+occurrences, through at most two cut-open switches. The residual control
+has no occurrence of that patch. These tests identify what a larger
+geometric supply and repair theorem must still establish.
+
 The distinction application proves that equal evaluated relation snapshots
 can have different extension answers after the same update. Its common
 region-labelled interface transports both admitted repairs and every finite

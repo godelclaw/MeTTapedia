@@ -1,5 +1,29 @@
 # Classical Four Colour sources and compression baseline
 
+The branched [wire-obstruction receipt](branched-wire-obstruction-measurements.json)
+records a kernel theorem for every pairing of the literal patch's eight
+ports: some nonzero joint word agrees along all replacement wires but has
+no extension through the twelve-vertex patch. Thus a different wire pairing
+alone cannot provide a universal fixed-port repair law. A particular exterior
+can exclude the failed word or permit recolouring; contextual reductions
+remain possible. The proof classifies matchings through an eight-cycle of
+allowed port pairs, with small shared-seed checks and no colouring table.
+
+The [contextual repair replay](branched-contextual-repair-replay.json) checks
+the specified six-vertex path replacement on all 24 recognized occurrences
+in the preserved chorded control. All 4,716 labelled smaller-colouring
+applications, including six palettes, reconstruct through at most two actual
+exterior switches. Twelve smaller maps retain only pentagons and hexagons;
+twelve have squares and require the broader induction class. The residual
+control contains no occurrence of this patch. An independent noncrossing
+game fails to certify 186 of the 192 proper old-path words, while the actual
+exterior tests succeed. The game forgets joint correlations and is not a
+physical counterexample. Tests of 398 forest and 1,287 single-cycle candidates
+find no universal fixed-boundary replacement in those stated syntaxes.
+These are finite program checks, not a universal contextual theorem or a
+larger coverage branch. Replay with
+`python3 tools/fourcolor/classical/check_branched_contextual_repair.py --check`.
+
 The [independent source-topology receipt](refined-source-topology-measurements.json)
 records full actual source geometry at every positive triangular refinement
 frequency. Original coarse paths lift through the fine cells. Distinct

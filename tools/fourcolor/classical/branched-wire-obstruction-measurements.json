@@ -1,0 +1,64 @@
+{
+  "status": "Kernel checked universal interface obstruction; physical contextual repair remains open.",
+  "patch": "The literal twelve-vertex B00 patch, two chords and eight ordered ports.",
+  "quantified_domain": "Every fixed-point-free involution mate on Fin 8; no planarity restriction.",
+  "theorem": "BranchedWireReplacementObstruction.every_matching_has_failed_word",
+  "reconstruction_obstruction": "BranchedWireReplacementObstruction.no_universal_fixed_port_repair",
+  "statement": "Some nonzero joint word is invariant under the wire matching but has no proper patch colouring.",
+  "scope_limits": [
+    "No claim that the failed word is realized by a specified exterior.",
+    "No obstruction to actual exterior recolouring.",
+    "No universal repair or geometric coverage gain."
+  ],
+  "argument": [
+    "Elementary two-colour words admit only eight pairs forming one port cycle.",
+    "An involution using only those pairs is one of the two alternating matchings.",
+    "One failed three-colour word excludes each remaining matching."
+  ],
+  "fixed_seed_domains": {
+    "port_pair_seed_tuples": 4096,
+    "alternating_seed_tuples": 128,
+    "new_complete_colouring_table_bytes": 0
+  },
+  "audit": {
+    "roots": 8,
+    "dependency_declarations": 4909,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstruction.lean": 6875,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstructionAudit.lean": 3021
+  },
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstruction.lean": "ec7f01df34e2472bf2580252a54ba461fedb7ec1d72c8525bdd28bda1a296559",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstructionAudit.lean": "6aa96f871cfe4a087311d63c4f7b571576d779e383bf361c1205b83ebe5375d9"
+  },
+  "olean_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstruction.lean": "57dda4b698241a1413c64792f0d1f90ff926e0e2b9bb3a7cfd2d5d9f8de50254",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BranchedWireReplacementObstructionAudit.lean": "8508eb4795708c39dc347bd4b7112f701718faba41150ad803b6a2bb35399dc1"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "BranchedWireReplacementObstruction": 18.0,
+    "BranchedWireReplacementObstructionAudit": 3.7
+  },
+  "main_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "passed": true,
+    "jobs": 11413,
+    "dependencies_reused": true
+  },
+  "physical_controls": "branched-contextual-repair-replay.json",
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}
