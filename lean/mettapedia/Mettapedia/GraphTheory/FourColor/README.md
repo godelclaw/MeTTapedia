@@ -1,5 +1,19 @@
 # FourColor
 
+[Uniform refined-belt continuation](RefinedIcosahedralContinuation.lean)
+computes the original facial cursor through every belt row. These
+coordinates supply the complete literal tube, including its internal
+hexagonal seams. Under explicit global source geometry, any permitted
+number of shortenings retains the same actual exterior, advances the
+attachment phase and lifts every final colouring. Each shortening removes
+`20k` vertices. The two-step consumer supplies both smaller class inputs
+and one shared intermediate colouring. The
+[audit](RefinedIcosahedralContinuationAudit.lean) excludes complete Four
+Colour endpoints and finite stabilization certificates. The
+[receipt](../../../../../tools/fourcolor/classical/refined-belt-continuation-measurements.json)
+keeps the remaining source guards, branched transport and growing-cap
+terminal explicit. No catalogue dependency is removed.
+
 [Uniform refined-belt recognition](RefinedIcosahedralSeam.lean) constructs
 an actual ordered row and its hexagonal seam for every refinement frequency
 `k ≥ 2` in a literal twenty-cell triangular source. Under explicit ambient
@@ -7,9 +21,9 @@ bridgeless spherical and five/six-face hypotheses, it feeds the all-width
 two-row reduction, deletes exactly `20k` vertices and reconstructs every
 specified smaller colouring with exterior readback. The
 [dependency audit](RefinedIcosahedralAudit.lean) is included in the research
-checkpoint. Branched-source transport and continued geometric supply remain
-open; the source-program correspondence at four frequencies is separately
-recorded as a finite check in the
+checkpoint. Branched-source transport, global guard derivation and native
+growing-cap terminals remain open; the source-program correspondence at
+four frequencies is separately recorded as a finite check in the
 [measurement receipt](../../../../../tools/fourcolor/classical/refined-belt-recognition-measurements.json).
 
 The [rooted sector construction](../../../../fourcolor-classical/MettapediaFourColor/SevenPairSectorRecognition.lean)

@@ -1,0 +1,76 @@
+{
+  "status": "KERNEL_CHECKED_CONTINUED_BELT_SUPPLY_AND_RECONSTRUCTION; GLOBAL_SOURCE_GEOMETRY_CONDITIONAL; BRANCHED_AND_NATIVE_TERMINAL_OPEN",
+  "formal_source": "Literal triangular subdivision of the twenty displayed coarse icosahedral cells.",
+  "parameter_domain": {
+    "literal_belt": "Every positive k, assuming source five/six face lengths.",
+    "repeated_reconstruction": "k >= 2; n and r natural; n+2*r < k.",
+    "two_step_consumer": "n+5 <= k."
+  },
+  "proved": [
+    "Exact original-dart cursor at row r and column -i-(r+1).",
+    "All internal cursor seams have exactly six facial darts.",
+    "Independent recognition of the complete growing-width literal belt.",
+    "The smaller sewn map retains the same actual exterior and advances the attachment phase by r.",
+    "Class preservation through any permitted number of shortenings from the original class input.",
+    "Exact vertex loss 20*k*r, strict for positive r.",
+    "Reconstruction from every specified proper final colouring with pointwise exterior readback.",
+    "Two successive reductions share one actual intermediate colouring and remove exactly 40*k vertices."
+  ],
+  "consumer_hypotheses": [
+    "BridgelessSphericalCubicMapData for the literal source.",
+    "Every source facial orbit has cardinality five or six."
+  ],
+  "theorems": [
+    "RefinedIcosahedralContinuation.advance_row",
+    "RefinedIcosahedralContinuation.cursor_row",
+    "RefinedIcosahedralContinuation.hex_depth",
+    "RefinedIcosahedralContinuation.literal_belt",
+    "RefinedIcosahedralContinuation.repeated_reconstruction",
+    "RefinedIcosahedralContinuation.two_reductions",
+    "RefinedIcosahedralContinuation.every_final_input"
+  ],
+  "source_hashes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralContinuation.lean": "c7f8675ca86331b12b9f6987872438278faa91d56d710586ca36d24ba42fdde8",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralContinuationAudit.lean": "c84f20ff9e754c9a4e06b56a700c73d906d35780214315888658962fe0472542"
+  },
+  "source_bytes": 13175,
+  "compiled_artifacts": {
+    "RefinedIcosahedralContinuation": {
+      "bytes": 1074344,
+      "sha256": "0b21d62416250735d221ec64514325f8f7fc368455c916cd9f1ed61831c07dfe"
+    },
+    "RefinedIcosahedralContinuationAudit": {
+      "bytes": 3496,
+      "sha256": "05e4028fd497678275bc2f069b4b872f0ea44af3bc4c9421b9510145108ac213"
+    }
+  },
+  "audit_roots": 7,
+  "audit_dependency_declarations": 12519,
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "proof_frontend_seconds": 9.5,
+  "audit_frontend_seconds": 5.1,
+  "research_checkpoint_frontend_seconds": 6.3,
+  "timing_scope": "Observed module build times with existing imports; no whole-proof saving claimed.",
+  "main_gate_jobs": 11381,
+  "commands": [
+    "lanebuild lean/mettapedia 4 FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint Mettapedia.GraphTheory.FourColor.RefinedIcosahedralContinuationAudit",
+    "python3 tools/fourcolor/classical/check_refined_belt_geometry.py --check",
+    "python3 tools/fourcolor/classical/check_refined_belt_successor.py --check"
+  ],
+  "finite_successor_replay": "refined-belt-successor-replay.json",
+  "finite_successor_scope": "25 normalized fine-dart model deletions, retaining cap refinement and width; not a Lean north-row surgery bridge.",
+  "new_colour_or_strategy_table_bytes": 0,
+  "source_global_ambient_geometry_derived": false,
+  "unbounded_source_program_correspondence_proved": false,
+  "branched_surgery_transport_proved": false,
+  "phase_closed_successive_class_preservation_proved": true,
+  "north_row_wire_successor_coordinate_bridge_proved": false,
+  "native_recursive_family_base_proved": false,
+  "coverage_entries_removed": 0,
+  "original_configuration_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}

@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [refined-belt continuation receipt](refined-belt-continuation-measurements.json)
+records a uniform original-dart cursor, independent literal tube supply
+and reconstruction through any permitted number of shortenings. Global
+source geometry remains an explicit hypothesis. The two-step consumer
+derives both smaller class inputs and shares one intermediate colouring;
+it removes `40k` vertices without a new colouring table. Branched transport
+and a native terminal for growing caps remain open. The separate
+[finite successor replay](refined-belt-successor-replay.json) checks 25
+fine-dart deletions at frequencies two through ten. Its cap/height/phase
+model has not been identified with the Lean north-row wiring operation.
+
 The [cut-open repair receipt](branched-cut-open-repair-measurements.json)
 records a kernel-checked obstruction and its compatible reconstruction.
 For the twelve-vertex `B_(0,0)` patch, consider the proposed replacement by

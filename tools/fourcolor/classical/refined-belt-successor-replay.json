@@ -1,0 +1,353 @@
+{
+  "scope": "Exact finite fine-dart deletion and successor model; no Lean surgery bridge or native recursive base.",
+  "candidate_update": "(cap refinement k, belt height h, attachment phase p) -> (k,h-2,p+1)",
+  "source_pins": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedIcosahedralBelt.lean": "e3abe945ca866a13b15ec7cb4bfedf9fed16b0647ea6ccd48bcb1e062c412a32",
+    "tools/fourcolor/classical/alternating_cycle_probe.py": "857f6f2f93c9bbd0edea1a2a65e6f59893f0f8f5aac53980295995432949567e",
+    "tools/fourcolor/classical/alternating_lobe_probe.py": "d8f3e4396070257ebe7ce24e7c70c2e5e83249541343f797d0370570d2bcd1f8",
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
+    "tools/fourcolor/classical/check_refined_belt_successor.py": "07b4588e8179f377dbab19841e6699658000a5288a42b5bcc394d9b0257a6e91",
+    "tools/fourcolor/classical/check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",
+    "tools/fourcolor/classical/check_stopped_row_c32_selector.py": "ab18bb167e3d844e91bc458e027b70beace14870594a843128ecea1d92cf87a8",
+    "tools/fourcolor/classical/check_stopped_six_port_geometry.py": "73a326670253a85cdb7457a5a184ae14555295fe25a7b249a60f4b53e51c76c7",
+    "tools/fourcolor/classical/diamond_supply_probe.py": "4058087de71cf3b2c7eece613d0ffe55172587d8ec8f8e4e7f29839a0b07f44d",
+    "tools/fourcolor/classical/generate_dual_truncate_certificates.py": "ce54d84a199009ca37e7258293590849055ba4043a8fa9dc0727148689d1cca8",
+    "tools/fourcolor/classical/hexagonal_collar_probe.py": "ed7ac5133c962f6da27e3f86b0baff39986ec2214f3e86b1655b784ba4700d23",
+    "tools/fourcolor/classical/hexagonal_seam_probe.py": "ca16ec566f36ac57e6f0be9c77eebf65620f7a95034eb73420e2c44b3081b9b6",
+    "tools/fourcolor/classical/hexagonal_strip_probe.py": "d406ffa316b18ef20aa07ff3069686f7788c9ce9e7973ca5b185d67442b89b2c",
+    "tools/fourcolor/classical/pentagonal_collar_boundary_probe.py": "e617d7f94aed6944ec27f7727ed4681abdae32bf308fb7df840101962a987f33",
+    "tools/fourcolor/classical/pentagonal_stop_probe.py": "a273f4ac6b9bffafadc159854ff5575e15139d95144718eb993a3f5e339bd9fe",
+    "tools/fourcolor/classical/stopped_row_repair_probe.py": "c1dbbc44ce00cdfdbfc26be6d49e3f43c230ee3fcda9b8c4a20f934c04abaa41",
+    "tools/fourcolor/v24_annular_census.py": "a052fa1bdfe91b50e79503eb69b482b5c7117889ffc0900093958ab727bfc7c8",
+    "tools/fourcolor/v24_goldberg.py": "df33e20166e60fbf605ffec9820d4ac3e3218a26ed6efd4e913e1b973231e90e"
+  },
+  "records": [
+    {
+      "k": 2,
+      "height": 2,
+      "phase": 0,
+      "successor_height": 0,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 10
+      },
+      "retained_darts_checked": 120,
+      "removed_vertices": 40
+    },
+    {
+      "k": 3,
+      "height": 3,
+      "phase": 0,
+      "successor_height": 1,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 50
+      },
+      "retained_darts_checked": 360,
+      "removed_vertices": 60
+    },
+    {
+      "k": 4,
+      "height": 4,
+      "phase": 0,
+      "successor_height": 2,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 110
+      },
+      "retained_darts_checked": 720,
+      "removed_vertices": 80
+    },
+    {
+      "k": 4,
+      "height": 2,
+      "phase": 1,
+      "successor_height": 0,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 70
+      },
+      "retained_darts_checked": 480,
+      "removed_vertices": 80
+    },
+    {
+      "k": 5,
+      "height": 5,
+      "phase": 0,
+      "successor_height": 3,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 190
+      },
+      "retained_darts_checked": 1200,
+      "removed_vertices": 100
+    },
+    {
+      "k": 5,
+      "height": 3,
+      "phase": 1,
+      "successor_height": 1,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 140
+      },
+      "retained_darts_checked": 900,
+      "removed_vertices": 100
+    },
+    {
+      "k": 6,
+      "height": 6,
+      "phase": 0,
+      "successor_height": 4,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 290
+      },
+      "retained_darts_checked": 1800,
+      "removed_vertices": 120
+    },
+    {
+      "k": 6,
+      "height": 4,
+      "phase": 1,
+      "successor_height": 2,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 230
+      },
+      "retained_darts_checked": 1440,
+      "removed_vertices": 120
+    },
+    {
+      "k": 6,
+      "height": 2,
+      "phase": 2,
+      "successor_height": 0,
+      "successor_phase": 3,
+      "target_faces": {
+        "5": 12,
+        "6": 170
+      },
+      "retained_darts_checked": 1080,
+      "removed_vertices": 120
+    },
+    {
+      "k": 7,
+      "height": 7,
+      "phase": 0,
+      "successor_height": 5,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 410
+      },
+      "retained_darts_checked": 2520,
+      "removed_vertices": 140
+    },
+    {
+      "k": 7,
+      "height": 5,
+      "phase": 1,
+      "successor_height": 3,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 340
+      },
+      "retained_darts_checked": 2100,
+      "removed_vertices": 140
+    },
+    {
+      "k": 7,
+      "height": 3,
+      "phase": 2,
+      "successor_height": 1,
+      "successor_phase": 3,
+      "target_faces": {
+        "5": 12,
+        "6": 270
+      },
+      "retained_darts_checked": 1680,
+      "removed_vertices": 140
+    },
+    {
+      "k": 8,
+      "height": 8,
+      "phase": 0,
+      "successor_height": 6,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 550
+      },
+      "retained_darts_checked": 3360,
+      "removed_vertices": 160
+    },
+    {
+      "k": 8,
+      "height": 6,
+      "phase": 1,
+      "successor_height": 4,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 470
+      },
+      "retained_darts_checked": 2880,
+      "removed_vertices": 160
+    },
+    {
+      "k": 8,
+      "height": 4,
+      "phase": 2,
+      "successor_height": 2,
+      "successor_phase": 3,
+      "target_faces": {
+        "5": 12,
+        "6": 390
+      },
+      "retained_darts_checked": 2400,
+      "removed_vertices": 160
+    },
+    {
+      "k": 8,
+      "height": 2,
+      "phase": 3,
+      "successor_height": 0,
+      "successor_phase": 4,
+      "target_faces": {
+        "5": 12,
+        "6": 310
+      },
+      "retained_darts_checked": 1920,
+      "removed_vertices": 160
+    },
+    {
+      "k": 9,
+      "height": 9,
+      "phase": 0,
+      "successor_height": 7,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 710
+      },
+      "retained_darts_checked": 4320,
+      "removed_vertices": 180
+    },
+    {
+      "k": 9,
+      "height": 7,
+      "phase": 1,
+      "successor_height": 5,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 620
+      },
+      "retained_darts_checked": 3780,
+      "removed_vertices": 180
+    },
+    {
+      "k": 9,
+      "height": 5,
+      "phase": 2,
+      "successor_height": 3,
+      "successor_phase": 3,
+      "target_faces": {
+        "5": 12,
+        "6": 530
+      },
+      "retained_darts_checked": 3240,
+      "removed_vertices": 180
+    },
+    {
+      "k": 9,
+      "height": 3,
+      "phase": 3,
+      "successor_height": 1,
+      "successor_phase": 4,
+      "target_faces": {
+        "5": 12,
+        "6": 440
+      },
+      "retained_darts_checked": 2700,
+      "removed_vertices": 180
+    },
+    {
+      "k": 10,
+      "height": 10,
+      "phase": 0,
+      "successor_height": 8,
+      "successor_phase": 1,
+      "target_faces": {
+        "5": 12,
+        "6": 890
+      },
+      "retained_darts_checked": 5400,
+      "removed_vertices": 200
+    },
+    {
+      "k": 10,
+      "height": 8,
+      "phase": 1,
+      "successor_height": 6,
+      "successor_phase": 2,
+      "target_faces": {
+        "5": 12,
+        "6": 790
+      },
+      "retained_darts_checked": 4800,
+      "removed_vertices": 200
+    },
+    {
+      "k": 10,
+      "height": 6,
+      "phase": 2,
+      "successor_height": 4,
+      "successor_phase": 3,
+      "target_faces": {
+        "5": 12,
+        "6": 690
+      },
+      "retained_darts_checked": 4200,
+      "removed_vertices": 200
+    },
+    {
+      "k": 10,
+      "height": 4,
+      "phase": 3,
+      "successor_height": 2,
+      "successor_phase": 4,
+      "target_faces": {
+        "5": 12,
+        "6": 590
+      },
+      "retained_darts_checked": 3600,
+      "removed_vertices": 200
+    },
+    {
+      "k": 10,
+      "height": 2,
+      "phase": 4,
+      "successor_height": 0,
+      "successor_phase": 5,
+      "target_faces": {
+        "5": 12,
+        "6": 490
+      },
+      "retained_darts_checked": 3000,
+      "removed_vertices": 200
+    }
+  ],
+  "catalogue_entries_removed": 0
+}

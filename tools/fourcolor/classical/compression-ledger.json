@@ -8059,5 +8059,27 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0
+  },
+  "refined_icosahedral_continuation": {
+    "status": "KERNEL_CHECKED_CONTINUED_BELT_SUPPLY_AND_RECONSTRUCTION; GLOBAL_SOURCE_GEOMETRY_CONDITIONAL; BRANCHED_AND_NATIVE_TERMINAL_OPEN",
+    "receipt": "refined-belt-continuation-measurements.json",
+    "proved": "Original facial cursor supplies the complete refined belt and repeated compatible shortening, with exact 20*k loss per step.",
+    "source_geometry_inputs": [
+      "BridgelessSphericalCubicMapData for the literal source.",
+      "Every source facial orbit has cardinality five or six."
+    ],
+    "two_step_common_intermediate": true,
+    "repeated_parameter_domain": "k >= 2 and n+2*r < k",
+    "new_colour_table_bytes": 0,
+    "open": [
+      "Uniform source-program correspondence and global source guards.",
+      "Branched insertion transport.",
+      "North-row wireShortened successor-model correspondence.",
+      "Native reconstruction or further descent for growing terminal caps.",
+      "Compact coverage for arbitrary planar maps."
+    ],
+    "coverage_entries_removed": 0,
+    "original_configuration_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
   }
 }
