@@ -177,6 +177,22 @@ all generated planar and departure parents remain jointly present. Its
 complete history, full family regularity and arbitrary-data/domain transfer
 remain open. No new Lean PDE certificate is claimed.
 
+The [generated parents and low-frequency returns](labs/README.md#generated-parents-and-returns-at-fixed-frequencies)
+now have an analytic payment over every smooth mean-zero periodic prefix.
+At a fixed original frequency boundary, one finite original-energy bank
+pays every low-input interaction and every high-high return to a low
+output, including empty forecast stock. Parents may exchange energy,
+change phase and regenerate modes; all outputs and both pressure legs
+remain. Formal amplitudes and seven independent original NS recurrences
+show a positive generated caloric return whose entire leading source lies
+in the priced sector. After these payments, an eighth of departure
+diffusion remains for high-high high-output renewal, measured against the
+same full departure observer. That complete history remains **open**.
+The bank grows like the frequency cutoff to the fifteenth power, so this
+is not a uniform all-scale argument. Exact complete operators and scalar
+replays support the analytic theorem; no new Lean PDE certificate or
+complete family regularity is claimed.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

@@ -83,9 +83,10 @@ departure-pressure payment sufficient for periodic continuation. A caloric
 correction pays its heat endpoint; one later coupled interval is enclosed.
 Multiscale null forecasts activate in actual unforced flows. Generated
 coupled parents reverse an intrinsic depletion, with a local viscous
-payment. One allowance pays renewal above fixed positive heat boundaries;
-one original bank now pays the complete heat-parent contribution even at
-empty stock. Joint generated-parent renewal near zero heat time remains open.
+payment. One allowance pays renewal above fixed positive heat boundaries.
+Further original banks pay complete heat-parent variation and generated
+interactions with a low-frequency input or output, including empty stock.
+High-frequency renewal remains open; the frequency-cutoff price grows.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -347,6 +348,15 @@ reverse the complete renewal sign. The full cold burst has an original
 local diffusion payment at every independent finite amplitude.
 Existing parents prevent restarting that delay at a later seam; their
 complete history remains the missing payment.
+
+Section~\ref{sec:current-caloric-low-parent-payment} prices generated
+parents at a fixed original frequency boundary. Every interaction with a
+low-frequency input, and every high--high return to a low-frequency
+output, has one finite original-data payment over every smooth periodic
+prefix, including empty forecast stock. The unresolved source has two
+high-frequency inputs and a high-frequency output, but is still measured
+against the \emph{full} departure geometry. The cutoff price grows with
+the boundary; no uniform limit or complete family theorem is inferred.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -12825,6 +12835,205 @@ interaction involving the known original heat parent in the new caloric
 variation. Joint generated-parent renewal, full family regularity,
 arbitrary-data closure and whole-space transfer remain open.
 
+\subsection{Generated parents and returns at a fixed frequency boundary}
+\label{sec:current-caloric-low-parent-payment}
+
+The remaining generated source need not always deplete its own forecast.
+An original-energy price can nevertheless pay all interactions involving
+a fixed finite set of frequencies, including returns from hidden high
+parents. Retain the same actual mean-zero periodic fluid, $a,q,s,r$,
+canonical observer $\mathcal P(r)$, fixed $0<\delta\le1$, causal discount
+and spent banks. Fix an integer $K\ge0$ from original information.
+Let $Q_K$ keep exactly $0<|k|_\infty\le K$, componentwise on vectors
+and tensors, and put
+\[
+ \ell=Q_Kq,\qquad h=(I-Q_K)q,\qquad M_K=(2K+1)^3-1.
+\]
+The omitted tensor mean has zero divergence. Define the \emph{complete}
+priced tensor and remaining source by
+\begin{equation}\label{eq:current-caloric-low-parent-source}
+\begin{split}
+ F_K&=\ell\otimes\ell+\ell\otimes h+h\otimes\ell
+                                      +Q_K(h\otimes h),\\
+ \eta_K&=-R\mathbb P\operatorname{div}F_K,\\
+ \eta_h&=(I-Q_K)R\mathcal N(h),\qquad
+                     R\mathcal N(q)=\eta_K+\eta_h.
+\end{split}
+\end{equation}
+All outputs of the low-input interactions remain, including frequencies
+above $K$. The last term pays every high--high return to the low-frequency
+boundary. The remainder has high inputs and a high output. It is not
+the equation of an autonomous unforced fluid $h$.
+
+\begin{proposition}[Original payment of low parents and low returns; analytic]
+\label{prop:current-caloric-low-parent-payment}
+On every actual same-datum mean-zero smooth periodic prefix, let
+$E_0=\|u_0\|_2^2$ and retain the constants in
+Proposition~\ref{prop:current-caloric-heat-parent-payment}. Set
+\[
+ \Gamma_K=\frac{32C_{14}^2K_h\sqrt{M_K}E_0}{\nu},\qquad
+ c_Y=\frac{9^9}{10^{10}},\qquad \epsilon=\nu/8.
+\]
+Then the \emph{entire} priced generated contribution satisfies
+\begin{equation}\label{eq:current-caloric-low-parent-price}
+\begin{split}
+ D^+V_{[0,\delta]}[r;\eta_K]&\le D_r/16+b_K(t),\\
+ b_K(t)&=16E_0^2\left[
+ c_Y\epsilon^{-9}\Gamma_K^{10}e^{-24\nu t}
+                              +\Gamma_Ke^{-6\nu t}\right],\\
+ R_K(t)&=16E_0^2\left[
+ \frac{c_Y\epsilon^{-9}\Gamma_K^{10}}{24\nu}e^{-24\nu t}
+                              +\frac{\Gamma_K}{6\nu}e^{-6\nu t}\right].
+\end{split}
+\end{equation}
+$R_K\ge0$ is finite from original information and $R_K'=-b_K$.
+The payment requires neither smallness, autonomous parent decay nor
+positive stock. It holds at every finite independent coupled amplitude
+and for general smooth mean-zero periodic data on their smooth prefixes.
+\end{proposition}
+
+\begin{proof}
+Fourier Cauchy--Schwarz and orthogonal projection give
+\[
+ \|\ell\|_\infty\le\sqrt{M_K}\|\ell\|_2
+                  \le\sqrt{M_K}\|q\|_2,\qquad
+ \|\ell\|_2,\|h\|_2\le\|q\|_2.
+\]
+For each retained tensor frequency,
+$|\widehat{h\otimes h}(k)|_{\rm F}\le\int|h|^2=\|h\|_2^2$.
+Finite Parseval therefore yields
+$\|Q_K(h\otimes h)\|_2\le\sqrt{M_K}\|h\|_2^2$.
+Consequently
+\begin{equation}\label{eq:current-caloric-low-parent-tensor}
+ \|F_K\|_2\le4\sqrt{M_K}\|q\|_2^2
+                  \le16\sqrt{M_K}E_0e^{-2\nu t}.
+\end{equation}
+This uses original unforced energy, although $\ell$ and $h$ may exchange
+energy, change phase and regenerate modes. It bounds no unknown future
+parent derivative.
+
+Apply the complete heat-square-function estimate
+\eqref{eq:current-caloric-parent-functional} to $F_K$. With
+$G=\|\nabla|r|^2\|_2$ and $\overline E=4E_0e^{-2\nu t}$, the same
+Gagliardo--Nirenberg calculation bounds the positive-part variation by
+\[
+ \Gamma_Ke^{-2\nu t}
+                (\overline E^{1/5}G^{9/5}+\overline E^2).
+\]
+Both receiver and changing canonical-pressure legs are included.
+Young's exact price and $D_r\ge2\nu G^2$ spend
+$\epsilon G^2\le D_r/16$ and give the two terms in $b_K$.
+Differentiation verifies $R_K'=-b_K$. The estimate includes null forecasts;
+no positive-stock discount was used. For $K=0$ or $E_0=0$, the priced
+source and its bank vanish.
+\end{proof}
+
+\paragraph{The first generated return is positive, but belongs to the paid sector.}
+For the actual original coupled family with $ABC\ne0$, complete exact
+NS coefficients give, uniformly on compact auxiliary heat intervals,
+\begin{equation}\label{eq:current-caloric-generated-positive}
+ D\mathcal P(H_\tau r)[H_\tau R\mathcal N(q)]
+     =(ABC)^6t^{12}G_*(\tau)+O(t^{13}),
+\end{equation}
+where
+\[
+ G_*(\tau)=\frac{1813e^{-16\tau}}{5025411072}
+          -\frac{1490107e^{-20\tau}}{522171619200}
+          +\frac{53534413e^{-24\tau}}{3645707304960}>0.
+\]
+Writing $x=e^{-4\tau}$ reduces positivity to a quadratic with positive
+leading coefficient and negative discriminant, checked exactly.
+The isolated departure source instead has leading profile
+$-e^{-20\tau}/67584$. Subtracting this intrinsic profile from the full
+generated profile leaves positive coefficients at all three heat rates
+in the generated planar contribution. This is a
+specific internally generated positive feedback, not an applied force.
+Together with the already positive original forecast
+\eqref{eq:current-caloric-coupled-profile}, it gives positive generated
+caloric renewal on one actual original interval. The local PDE transfer
+uses the established smooth solution and Taylor remainder; it is analytic.
+
+At $K=1$, $h_1=0$ and $h_2$ is purely vertical and independent of $z$.
+Its nonlinear self-source vanishes, so $\eta_h$ is zero through physical
+degree four. The entire leading generated return in
+\eqref{eq:current-caloric-generated-positive} therefore belongs to
+$\eta_K$, whose price applies over \emph{all} prefixes. The original
+birth delay is not restarted at later returns. This refutes permanent
+generated depletion, while giving a cumulative payment for the identified
+bounded-frequency mechanism.
+
+\paragraph{Remaining high-frequency history and continuation.}
+Positive-part directional subadditivity gives
+$\Lambda_q\le\Lambda_h+D_r/16+b_K$, where
+\[
+ \Lambda_h=D^+V_{[0,\delta]}[r;\eta_h]-k_CV_{[0,\delta]}.
+\]
+Add $R_K$ to \eqref{eq:current-caloric-generated-consumer}, with the
+already chosen $\sigma=1/4$. Since $0<\beta_C\le1$, the residual
+$(\beta_C-1)b_K$ is nonpositive, and
+\begin{equation}\label{eq:current-caloric-high-history-consumer}
+\begin{split}
+ (\Sigma_\delta+R_a+R_K)' +\beta_CD_r/8
+                  &\le\beta_C\Lambda_h,\\
+ (\Sigma_\delta+R_a+R_K)(0)&=B_C+B_\delta+R_a(0)+R_K(0),\\
+ \Sigma_\delta+R_a+R_K&\ge\beta_C\|r\|_4^4.
+\end{split}
+\end{equation}
+The observer remains the full $r$, not $Rh$; pressure is rebuilt from
+$H_\tau r$, not $H_\tau h$. Every shared phase, generated parent and
+spent original resource remains in the actual history.
+
+One original finite $R_h\ge0$ and fixed $0\le\theta_h<1$ paying every
+weighted $\Lambda_h$ prefix against $D_r/8$ would give
+\[
+ \|r\|_4^4\le e^{K_C}
+                   (B_C+B_\delta+R_a(0)+R_K(0)+R_h).
+\]
+The original cold contract would have
+$R_{\rm cold}=R_a(0)+R_K(0)+R_h$ and
+$\theta_{\rm cold}=(1+\theta_h)/2<1$.
+That high-frequency payment and its connection to certified continuation
+remain open. The leading new bank grows like $M_K^5$, hence order $K^{15}$;
+letting the boundary grow does not give a uniform all-scale argument.
+A changing boundary has additional switching work and is not covered.
+
+\paragraph{An actual positive return entirely above a preset boundary.}
+Fix $K$ and choose an integer $m>K$. If $u$ is the original coupled
+solution at unit amplitudes, viscous NS similarity gives the actual
+unforced local solution
+\[
+ u_m(t,x)=m u(m^2t,mx),\qquad p_m(t,x)=m^2p(m^2t,mx),
+ \qquad\nu\text{ unchanged}.
+\]
+The heat parent and $\Pi$ commute with this integer cover. Every mode
+of $q_m$ lies in $m\mathbb Z^3$, so $Q_Kq_m=0$ and every retained
+nonzero high--high tensor output also vanishes. Thus $\eta_K=0$ and the
+complete generated source is in $\eta_h$. Pressure scaling gives
+\[
+ D\mathcal P(H_\tau r_m)[H_\tau R\mathcal N(q_m)]
+       =m^{32}t^{12}G_*(m^2\tau)+O(t^{13})>0
+\]
+on an original local interval. The original positive forecast scales
+as well, so the high-source caloric renewal is positive there.
+This refutes a universal permanent-depletion assertion over arbitrary
+original data at a preset boundary. Original resources change under
+scaling; a datum-dependent boundary can include this first burst.
+No finite original-data history price or regularity theorem is refuted.
+
+CLP1--CLP7 in \path{caloric_low_parent_payment.py} pin 110 incoming
+sources and receipts. Sixteen full Fourier fixtures retain low inputs,
+high--high returns, outputs above the cutoff, both pressure legs and
+modewise heat-source contraction. A positive null-forecast activation
+tests payment without stock. Formal amplitudes and seven independent
+complete original NS recurrences verify the generated profile and its
+membership in the priced sector. NS similarities at multipliers $2,3,5$
+retain the correct original
+heat shell and test positive high-source renewal.
+These exact calculations and the analytic
+all-prefix theorem are not new Lean PDE certificates. Full high-frequency
+renewal, complete family regularity, arbitrary data and whole-space
+transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -13223,6 +13432,12 @@ Complete caloric original heat-parent history
    operators, null activation and seven independent original NS recurrences
  & Joint generated-parent caloric renewal remains unpaid. No stock reset,
    complete family proof or new Lean PDE certificate \\
+Generated parents and returns at fixed frequencies
+ & One analytic original bank pays every low-input interaction and
+   high--high low-output return on every periodic prefix, including null
+   forecasts; exact full sources and actual positive generated onset
+ & High--high high-output renewal remains unpaid against the full
+   departure observer; cutoff price grows and whole-space transfer is open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -13574,6 +13789,15 @@ The current source entry points are:
        retain the actual parents reversing its intrinsic sign, and give
        an analytic original local cold payment at every independent
        finite amplitude. This law is not restarted on later seams.
+ \item \path{caloric_heat_parent_payment.py}, with its result archive:
+       CHP1--CHP7 retain complete original-parent variation and heat
+       square functions; one finite original bank analytically pays every
+       smooth periodic prefix, including null stock.
+ \item \path{caloric_low_parent_payment.py}, with its result archive:
+       CLP1--CLP7 retain every low-input source and high--high low return,
+       both pressure legs and the actual positive generated birth.
+       One original bank analytically pays all these channels; the
+       high--high high-output history remains open on the full observer.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

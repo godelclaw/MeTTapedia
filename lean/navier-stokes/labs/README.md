@@ -71684,3 +71684,102 @@ compilation check exact calculations and receipt agreement. Whole-space
 transfer remains separate.
 
     python3 lean/navier-stokes/labs/caloric_heat_parent_payment.py
+
+## Generated parents and returns at fixed frequencies
+
+`caloric_low_parent_payment.py` retains the same actual original fluid,
+caloric departure observer, causal discount and spent source and heat
+banks. It prices complete generated interactions at any fixed original
+integer frequency boundary K. The Fourier projection Q_K retains
+0<|k|_infty<=K; its tensor mean is omitted because its divergence is zero.
+
+    ell=Q_K q,  h=(I-Q_K)q,  M_K=(2K+1)^3-1,
+    F_K=ell tensor ell+ell tensor h+h tensor ell+Q_K(h tensor h),
+    eta_K=-R PLeray div F_K,
+    eta_h=(I-Q_K)R N(h),  R N(q)=eta_K+eta_h.
+
+All outputs of low-input interactions remain, including outputs above K.
+The final tensor term pays every high-high return to a low output. The
+remaining source has high inputs and a high output. The observer remains
+the complete r, not Rh; h is not an autonomous unforced fluid.
+
+Fourier Cauchy-Schwarz and finite Parseval give
+
+    ||ell||infty<=sqrt(M_K)||q||2,
+    ||Q_K(h tensor h)||2<=sqrt(M_K)||h||2^2,
+    ||F_K||2<=4sqrt(M_K)||q||2^2
+                <=16sqrt(M_K)E0 exp(-2nu t).
+
+These use original unforced energy on every smooth mean-zero periodic
+prefix, while parents may exchange energy and regenerate geometry.
+Insert this complete tensor into the heat-square-function pressure bound
+and the accepted Gagliardo-Nirenberg and exact Young price. With
+Gamma_K=32 C14^2 K_h sqrt(M_K)E0/nu and cY=9^9/10^10, the result is
+
+    Dplus Vcold[r;eta_K]<=Dr/16+b_K(t),
+    b_K=16E0^2[cY(nu/8)^-9 Gamma_K^10 exp(-24nu t)
+                              +Gamma_K exp(-6nu t)],
+    R_K=16E0^2[cY(nu/8)^-9 Gamma_K^10 exp(-24nu t)/(24nu)
+                              +Gamma_K exp(-6nu t)/(6nu)].
+
+The bank is nonnegative, finite from original information, and R_K'=-b_K.
+This is a complete all-prefix payment, including null forecasts, with no
+smallness, future norm, autonomous-decay hypothesis or positive-stock
+discount. Both canonical-pressure variation legs remain. The price also
+applies at every independent finite coupled-family amplitude. At K=0 the
+priced source and bank vanish.
+
+The actual coupled flow's complete generated variation is positive:
+
+    DP(Htau r)[Htau R N(q)]
+       =(ABC)^6 t^12 G(tau)+O(t^13),
+    G(tau)=1813 exp(-16tau)/5025411072
+          -1490107 exp(-20tau)/522171619200
+          +53534413 exp(-24tau)/3645707304960 > 0.
+
+The isolated departure source instead gives -exp(-20tau)/67584 at the
+same order. Generated planar parents reverse it. At K=1, h1=0 and h2 is
+purely planar with zero nonlinear self-source; the remaining high-high
+source vanishes through degree four. Thus the entire leading positive
+return belongs to the source now priced over all prefixes. Existing
+parents invalidate restarting this onset argument later.
+
+With the original heat-parent price already carried, the remaining
+physical consumer becomes
+
+    Lambda_h=Dplus Vcold[r;eta_h]-kC Vcold,
+    (Sigma_delta+R_a+R_K)prime+betaC Dr/8<=betaC Lambda_h,
+    initial capital=BC+Bdelta+R_a(0)+R_K(0).
+
+The reserve still dominates betaC||r||4^4. One originally finite R_h and
+fixed theta_h<1 paying **every** weighted Lambda_h prefix against Dr/8
+would give the existing analytic full-fluid continuation premise. No
+parent, phase or spent resource is reset. The high-high high-output
+history, complete family theorem and arbitrary-data regularity remain
+**open**. The bank's first term grows like M_K^5, hence order K^15. It
+does not supply a uniform cutoff limit, and changing the boundary requires
+additional switching work. Whole-space transfer remains separate.
+
+An exact scaling test also places positive renewal entirely above a
+preset boundary: u_m(t,x)=m u(m^2t,mx), with viscosity unchanged.
+All generated modes lie in m Z^3. When m>K, the low-input and low-return
+sources vanish, while the high-source variation has profile
+m^32 t^12 G(m^2tau)+O(t^13)>0. This refutes universal permanent
+high-source depletion over arbitrary data at a preset K. The scaled
+original resources change, and a datum-dependent boundary can include
+the first burst; no finite original-data history price or regularity is
+refuted. Complete NS checks at multipliers 2,3,5 use the correct physical
+heat shell m^2 and preserve the actual averaging observer.
+
+CLP1--CLP7 pin 110 incoming sources and receipts. Sixteen exact complete
+Fourier fixtures retain low inputs, high-high low returns, source outputs
+above the cutoff, both pressure legs and modewise heat-source contraction.
+A positive null-forecast activation tests the missing-stock case. Formal
+amplitudes and seven independent complete NS recurrences retain changed
+ratios, signs, viscosities and all degenerate axes. Exact Fourier counts,
+Young prices, bank derivatives and resource composition check the scalar
+contract. Operator fixtures are not asserted as later original-family
+seams. Universal physical estimates, actual all-prefix payment and local
+PDE transfer are **analytic, not newly Lean-certified**.
+
+    python3 lean/navier-stokes/labs/caloric_low_parent_payment.py
