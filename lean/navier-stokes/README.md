@@ -94,6 +94,18 @@ no value transfer or comparison of differently discounted signed histories
 is asserted. The physical norm bridge is analytic, not new Lean certification
 or a whole-space continuation result.
 
+The [first positive departure-pressure renewal](labs/README.md#positive-departure-pressure-renewal-has-a-local-viscous-payment)
+now tests that contract on actual original coupled histories. At every
+nondegenerate finite independent amplitude, complete self-pressure turns
+positive at degree thirteen, while its full viscous diffusion starts at
+degree eight. Original local Sobolev bounds therefore give an analytic
+short-interval payment with no intrinsic allowance and half the retained
+diffusion. Five independent full NS recurrences verify both coefficients.
+The same source bank and discount remain attached to the original history;
+no later sign or payment on the prescribed longer horizon is inferred.
+This is an analytic local mechanism, not new Lean PDE certification or
+complete family regularity.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

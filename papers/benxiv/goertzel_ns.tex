@@ -83,8 +83,10 @@ original kinetic resources pay boundary transfer, generated planar
 deformation, mixed pressure and nonlinear averaging at every finite
 amplitude. A direct full-equation consumer reduces periodic continuation
 to finite signed departure-pressure payment, still open. The whole-state
-stochastic contract remains an alternative. Actual bursts refute
-zero-allowance payment, not a finite original allowance.
+stochastic contract remains an alternative. The first positive generated
+pressure return is locally paid by viscosity; prescribed longer renewal
+remains open. Actual bursts refute zero-allowance payment, not a finite
+original allowance.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -304,6 +306,13 @@ One carried original source allowance leaves only the departure's
 complete ordinary self-pressure as its signed history hypothesis.
 This payment remains open; no transfer of the whole-state stochastic
 value or comparison of differently discounted bills is asserted.
+
+Section~\ref{sec:current-departure-pressure-onset} tests the direct contract
+on complete original coupled histories. Ordinary departure self-pressure
+first turns positive at degree thirteen, while its full viscous diffusion
+starts at degree eight. Original local Sobolev bounds give a short-interval
+payment with no intrinsic allowance. The source bank and discount remain
+carried; the prescribed longer pressure history is still open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -11798,6 +11807,107 @@ between different discounts, and no whole-space averaging or spectral
 decay analogue. An applied fluid force adds its own kinetic and observer
 work. Complete coupled-family and arbitrary-data regularity remain open.
 
+\subsection{Positive departure-pressure renewal has a local viscous payment}
+\label{sec:current-departure-pressure-onset}
+
+The remaining self-pressure genuinely becomes positive on actual
+unforced original histories. This does not prevent a local viscous
+payment. For the full independent family
+$u_0=(A\cos y+B\cos z,0,C\cos x)$, retain the same
+original $a=e^{\nu t\Delta}u_0$, $q=u-a$, $s=\Pi q$, and $r=Rq$.
+Complete original NS recurrences give
+\begin{equation}\label{eq:current-departure-pressure-onset}
+\begin{aligned}
+ I_{\rm self}(t)&=i\,t^{13}+O(t^{14}),
+ & i&=\frac{120610221421}{31280168676556800}A^6B^6C^6,\\
+ D_r(t)&=\nu d\,t^8+O(\nu t^9),
+ & d&=\frac5{512}A^4B^4C^4.
+\end{aligned}
+\end{equation}
+At every nondegenerate finite independent amplitude, $i,d>0$.
+Thus an assertion of permanently nonpositive departure pressure fails
+on these actual unforced histories. Positive work alone does not refute
+the original signed payment of \eqref{eq:current-direct-departure-payment}.
+
+\paragraph{The coefficient range retains every required parent.}
+The actual departure begins at time degree two. Its pressure work has
+five departure factors, so coefficients through thirteen use
+$r_2,r_3,r_4,r_5$ and complete original NS coefficients through five.
+The degree-thirteen coefficient retains every generated parent of those
+orders, with the complete canonical pressure and shared phases.
+All lower pressure coefficients through twelve vanish. The computation
+uses both $-4\langle|r|^2r,\nabla p(r)\rangle$ and the independent
+scalar-divergence variation $4\langle p(r),\operatorname{div}(|r|^2r)\rangle$.
+Five independent canonical-pressure NS recurrences verify pressure and
+diffusion together, including unequal amplitudes and positive viscosities.
+Only time degree is limited; every spatial convolution output is retained.
+
+\begin{proposition}[Positive pressure, local viscous payment; analytic]
+\label{prop:current-departure-pressure-onset}
+For every finite $A,B,C$ with $ABC\ne0$ and every $\nu>0$, there is
+an original-data interval $[0,\delta]$ on which the actual smooth
+unforced history obeys
+\begin{equation}\label{eq:current-departure-pressure-local-payment}
+\begin{split}
+ 0<I_{\rm self}(t)&\le D_r(t)/8\qquad(0<t\le\delta),\\
+ \int_0^T\beta_C I_{\rm self}
+       &\le\tfrac12\int_0^T\beta_C D_r/4
+                    \qquad(0\le T\le\delta).
+\end{split}
+\end{equation}
+It supplies $R_H=0$, $\theta=1/2$ in the direct departure contract
+on this original short interval. The source allowance and spent discount
+are unchanged. It does not supply payment on a prescribed larger horizon.
+\end{proposition}
+\begin{proof}
+Use the local NS interval and Sobolev bounds supplied from the original
+smooth datum. For example a local $H^{16}$ bound controls the complete
+sixth time derivative in $H^4$ by differentiating the full projected
+equation. Each derivative is a finite polynomial in spatial derivatives
+of the actual fluid, viscosity and bounded pressure multipliers.
+The bound is fixed from original local Sobolev resources; it assumes no
+future continuation or unknown future derivative norm.
+
+Taylor gives
+$r(t)=\sum_{j=2}^5t^jr_j+O_{H^4}(t^6)$ on an original interval
+$[0,\tau]$. The pressure-work map is continuous quintilinear on $H^4$,
+and $D_r/\nu$ is continuous quartilinear there.
+Their remainders therefore have finite original constants $B_I,B_D\ge1$
+such that, for $0\le t\le\min\{\tau,1\}$,
+\[
+ |I_{\rm self}(t)-it^{13}|\le B_It^{14},\qquad
+ |D_r(t)-\nu dt^8|\le\nu B_Dt^9.
+\]
+Choose a positive original $\delta$ no larger than
+\[
+ \min\left\{\tau,1,\frac d{2B_D},\frac i{2B_I},
+                     \left(\frac{\nu d}{32i}\right)^{1/5}\right\}.
+\]
+Then $I_{\rm self}\ge it^{13}/2>0$ and
+$I_{\rm self}\le2it^{13}\le\nu dt^8/16\le D_r/8$.
+Multiplication by the same positive $\beta_C$ and integration prove
+\eqref{eq:current-departure-pressure-local-payment} before every prefix.
+No original bank, stochastic budget, field or phase is reset.
+\end{proof}
+
+This is an actual internally generated positive pressure return with
+a local viscosity payment. Its leading pressure coefficient is independent
+of $\nu$, while its available diffusion is proportional to $\nu$;
+positive viscosity is essential to the local absorption.
+When $ABC=0$ the displayed coefficients vanish; no later conclusion is
+inferred solely from those zero coefficients.
+
+DPO1--DPO6 in \path{departure_pressure_onset.py} pin the complete
+incoming consumer, retain all original pressure and parent modes, check
+the two complete pressure variations and the full diffusion coefficient,
+and replay five independent original histories. The coefficient identities
+are exact. Actual local PDE transfer, original Sobolev remainders and
+the short-interval payment are analytic, not new Lean PDE certificates.
+Neither finite time coefficients nor this interval pay the prescribed
+later history. A physically identified stochastic/Bellman correction
+for repeated pressure renewal remains the decisive task. Complete family
+payment, changing scales and whole-space transfer are open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -12160,6 +12270,12 @@ Direct departure-pressure consumer
    source bank and periodic continuation under one signed pressure payment
  & Complete departure self-pressure history remains open. No transfer
    of the whole-state stochastic value or whole-space projection \\
+Positive original departure pressure
+ & Exact degree-thirteen pressure and degree-eight diffusion coefficients,
+   five independent original NS recurrences; analytic original local
+   remainder bounds and half-diffusion pressure payment
+ & Prescribed longer signed pressure renewal remains open; no original
+   source allowance or discount is reset \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -12487,6 +12603,11 @@ The current source entry points are:
        NS histories support a separate analytic continuation contract:
        one original signed departure-pressure payment suffices, with
        source credit carried and spent. That physical payment remains open.
+ \item \path{departure_pressure_onset.py}, with its result archive:
+       DPO1--DPO6 reconstruct the complete original pressure and diffusion
+       onset, with five independent pressure-gradient histories. Original
+       local Sobolev bounds analytically pay the positive pressure burst
+       from viscosity. Prescribed longer pressure renewal remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

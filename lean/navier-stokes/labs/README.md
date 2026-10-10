@@ -71221,3 +71221,66 @@ are not arbitrary physical forces. No new Lean declaration or NS numerical
 producer is introduced.
 
     python3 lean/navier-stokes/labs/departure_pressure_continuation.py
+
+## Positive departure-pressure renewal has a local viscous payment
+
+`departure_pressure_onset.py` tests the direct departure contract on the
+complete original unforced family
+
+    u0=(A cos y+B cos z,0,C cos x), nu>0,
+    a=heat(original u0), q=u-a, s=(0,0,average_z q3), r=q-s.
+
+For every finite independent A,B,C, the complete original recurrence gives
+
+    Iselfp=-4<|r|^2r,grad p(r)>=i t^13+O(t^14),
+    i=120610221421 A^6B^6C^6/31280168676556800,
+    Dr=nu d t^8+O(nu t^9), d=5 A^4B^4C^4/512.
+
+All pressure coefficients through degree twelve vanish. If ABC is nonzero,
+the first pressure return is strictly positive. Thus permanent nonpositive
+departure pressure fails on actual unforced histories. This does not refute
+a finite original signed payment or a local viscous payment.
+
+The departure starts at degree two. Its pressure work contains five
+departure factors, so the complete coefficient through thirteen needs only
+r2,r3,r4,r5 and original NS coefficients through five. Every spatial
+convolution output, generated parent, canonical pressure and shared phase
+is retained. The complete pressure-gradient and scalar-divergence
+variations agree. Five independent canonical-pressure recurrences check
+pressure and diffusion together, including unequal amplitudes, different
+positive viscosities and a degenerate zero-coefficient case.
+
+### Original local resources pay the first positive burst
+
+Original local Sobolev bounds, for example in H16, control the complete
+sixth time derivative in H4. Taylor expansion and continuity of the
+pressure quintilinear and diffusion quartilinear maps give finite original
+BI,BD>=1 and an original local interval tau such that
+
+    |Iselfp-i t^13|<=BI t^14,
+    |Dr-nu d t^8|<=nu BD t^9.
+
+For ABC nonzero choose a positive original interval with
+
+    delta<=min(tau,1,d/(2BD),i/(2BI),(nu d/(32i))^(1/5)).
+
+Then the actual full history satisfies 0<Iselfp<=Dr/8 for 0<t<=delta.
+The same positive original betaC therefore gives, before every T<=delta,
+
+    int_0^T betaC Iselfp<=(1/2)int_0^T betaC Dr/4.
+
+This supplies RH=0 and theta=1/2 in the direct departure consumer on this
+short interval. Its source bank and spent discount are unchanged. Pressure
+has a leading coefficient independent of nu, whereas diffusion is
+proportional to nu: positive viscosity is essential to this absorption.
+
+DPO1--DPO6 pin all 100 incoming sources and verify the complete coefficients,
+two pressure variations, reconstruction and fresh receipt replay. The local
+PDE identification, datum-fixed Sobolev remainders and viscous payment are
+**analytic, not newly Lean-certified**. No later sign, payment on a prescribed
+larger horizon, reset of capital or complete family regularity is inferred.
+When ABC=0 the displayed coefficients vanish without assigning a later law.
+The physically identified stochastic/Bellman correction for repeated
+pressure renewal remains open, as do arbitrary data and whole-space transfer.
+
+    python3 lean/navier-stokes/labs/departure_pressure_onset.py
