@@ -21,6 +21,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapColouringAudit
 import Mettapedia.GraphTheory.FourColor.RefinedBeltTerminalPortsAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapExteriorAudit
+import Mettapedia.GraphTheory.FourColor.RefinedCapTerminalAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -171,8 +172,12 @@ the exact vertex count excludes additional vertices. The retained exterior
 is therefore precisely the two original caps. A southern reflection
 preserves their internal mates, and the uniform cap construction gives a
 genuine colouring of that actual exterior with both original words read
-back. A common phase-closed colouring, global source guards and branched
-transport remain open.
+back. Joint attachment and seed choices now give one actual phase-closed
+colouring at every permitted phase and residual height. The canonical stop
+retains one or two rows and has a native colouring. Every proper final input
+reconstructs the source, and the two-step consumer shares one intermediate
+field while removing forty times the refinement frequency vertices.
+Global source guards and branched constructor closure remain open.
 No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller

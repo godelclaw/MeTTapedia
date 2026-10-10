@@ -8194,6 +8194,28 @@
     "coverage_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
-    "next_obligation": "Choose both cap attachments and seeds jointly, prove their actual words match a permitted shortened tube, and glue one complete terminal colouring; then derive source guards and class closure."
+    "next_obligation": "The joint native terminal is now proved by RefinedCapTerminalReduction. Derive source guards independently and close the enlarged constructor class, retaining the residual and chorded controls."
+  },
+  "refined_cap_actual_terminal": {
+    "status": "Kernel-checked joint cap choices, actual native terminal sewing and conditional reconstruction through arbitrarily many shortenings; independent source guards and branched class closure remain open.",
+    "receipt": "refined-cap-terminal-measurements.json",
+    "uniform_domain": "Every positive refinement frequency k, every aligned rotation-compatible complete original belt, every phase p in Fin k and every residual tube height n. Repeated descent additionally takes k at least two, short-face source geometry and bridgeless spherical cubic source geometry.",
+    "both_original_boundary_words_retained": true,
+    "joint_cap_choice_proved": true,
+    "actual_phase_closed_terminal_join_proved": true,
+    "native_stopping_base_proved": true,
+    "universal_final_input_reconstruction_proved": true,
+    "native_two_step_consumer_proved": true,
+    "global_source_guards_derived": false,
+    "branched_transport_proved": false,
+    "recursive_constructor_class_closure_proved": false,
+    "audit_roots": 16,
+    "audit_dependency_declarations": 13443,
+    "source_bytes": 29855,
+    "new_colour_table_bytes": 0,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Derive global source geometry from the constructor, transport supply and every guard through branched operations, and integrate a closed enlarged induction branch including its preserved residual and chorded controls."
   }
 }

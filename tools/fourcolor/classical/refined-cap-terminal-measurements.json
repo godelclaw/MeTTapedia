@@ -1,0 +1,83 @@
+{
+  "status": "KERNEL_CHECKED_ACTUAL_NATIVE_TERMINAL_AND_CONDITIONAL_REPEATED_RECONSTRUCTION; GLOBAL_SOURCE_GEOMETRY_AND_BRANCHED_CLOSURE_OPEN",
+  "uniform_domain": "Every positive refinement frequency k, every aligned rotation-compatible complete original belt, every phase p in Fin k and every residual tube height n. Repeated descent additionally takes k at least two, short-face source geometry and bridgeless spherical cubic source geometry.",
+  "proved": [
+    "The original ordered northern cap word has its two exceptional ports at zero and minus k.",
+    "The original southern segment reversal supplies its required phase-shifted exceptional ports without changing the exterior.",
+    "Either nonred first cap colour is selectable while the shell parity retains the joint second colour.",
+    "Equal exceptional colours have a physical diagonal witness through every row; unequal colours have a shared alternating row history.",
+    "Both actual cap seeds and attachments are chosen jointly to supply a compatible literal phase-shortened tube witness.",
+    "Actual closed sewing gives a proper Tait edge colouring, reading back every retained exterior dart.",
+    "Canonical stopping leaves one or two physical rows and derives its native colouring without a supplied terminal input.",
+    "Every proper final input reconstructs the original source with its retained exterior fixed.",
+    "Two successive supplied reductions have a native final input and reconstruct through the same actual intermediate colouring."
+  ],
+  "stopping_parameters": {
+    "height": "n=(k-1)%2",
+    "rows": "n+1, hence one or two",
+    "removed_pairs": "r=(k-1)/2",
+    "vertex_loss": "20*k*r",
+    "two_step_vertex_loss": "40*k"
+  },
+  "geometry_inputs": [
+    "Every original source face orbit has cardinality five or six.",
+    "The original source is a bridgeless spherical cubic map."
+  ],
+  "audit": {
+    "roots": 16,
+    "dependency_declarations": 13443,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 29855,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapTerminalWords.lean": "a63e82231e5415c24665f1537ab858d6624da44bc10ff8d79ab9938e792065c4",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapTerminalTransfer.lean": "5e51e9bd6faa560cf907a4a98ab966bfab8d9d0fc4502ea3121745079ebc12af",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapTerminalColouring.lean": "6b8b34b8e47fccd057e387909e51e7e9d01e5a139b33a261bdefd943e8b38ab9",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapTerminalReduction.lean": "953309f7448e5c4c8b04a991a8fe495b2997dc232226a4b603dd8e87f8916d11",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapTerminalAudit.lean": "b75ed6e9bd806b64052a56862e8595c679a4d3d8a9c871a7d994e49cf9f34f0d"
+  },
+  "olean_bytes": 3945832,
+  "olean_sha256": {
+    "RefinedCapTerminalWords": "1a073ff7df2f32795518b7d716e4f2580ae2453212605891c1eb7b352639adb4",
+    "RefinedCapTerminalTransfer": "03e01bc03b740dd422a5cc12e556bb138bfc58fb6bbea7d884bac7774582f98b",
+    "RefinedCapTerminalColouring": "046f3e28e1a479d11d3ac109e79a78efe77ab0c499fe13cde0abb22586a1dba1",
+    "RefinedCapTerminalReduction": "fd122cca53b39a7a8c80442a52609794f6bac16465f25f593f0a163bacadf932",
+    "RefinedCapTerminalAudit": "466d19419b53bf9618375a74cae049a62c9635a890a970e4196e476bab706d26"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "joint_transfer": 3.5,
+    "actual_terminal_colouring": 6.6,
+    "descent_and_two_step_consumer": 11.0,
+    "audit": 8.3
+  },
+  "new_colour_or_strategy_table_bytes": 0,
+  "preserved_finite_controls": {
+    "command": "python3 tools/fourcolor/classical/check_refined_cap_shell_path.py --check",
+    "normalized_terminal_models": 221,
+    "vertices_checked": 318410,
+    "scope": "Preserved normalized finite construction controls, not an independent proof of global source geometry or branched class closure."
+  },
+  "open": [
+    "Independent global source guards.",
+    "Geometric transport through the relevant branched constructors and recursive closure of the enlarged induction class.",
+    "Integration of the preserved residual and chorded stopping controls into the enlarged independently supplied branch.",
+    "A named enlarged coverage branch with independently derived occurrence and every guard.",
+    "Compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11400,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}

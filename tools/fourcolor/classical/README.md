@@ -1,5 +1,20 @@
 # Classical Four Colour sources and compression baseline
 
+The [actual native-terminal receipt](refined-cap-terminal-measurements.json)
+records a uniform joint colouring of both original caps and the literal
+phase-shortened belt. Selecting the southern attachment by its original
+segment reversal retains both exceptional ports. Equal exceptional colours
+cross rows unchanged; unequal ones exchange at each row. The selected cap
+seeds share that same row history. Actual closed sewing produces a proper
+Tait colouring and reads back every retained exterior dart. The canonical
+stop has one or two rows; every proper final input reconstructs the original
+source. Two successive reductions share one intermediate colouring and
+remove `40k` vertices. Sixteen audited roots use only standard axioms, with
+no complete Four Colour endpoint or new colouring table. Short-face and
+bridgeless spherical source geometry remain inputs. Independent source
+guards, branched constructor closure and enlarged coverage remain open;
+no classical dependency or catalogue entry is removed.
+
 The [actual cap-exterior receipt](refined-cap-exterior-measurements.json)
 records uniform classification and colouring of the complete belt's retained
 exterior. Every original A and B belt vertex is observed by its facial
@@ -7,18 +22,18 @@ traversal; their exact count exhausts the tube embedding. Thus precisely the
 two original polar caps remain. The southern panel reflection preserves
 every internal cap edge. The uniform shell colourings now give an actual
 exterior witness, with both ordered words read on the original ports.
-Choosing their attachments and seeds jointly to colour the shortened tube
-remains open. Global source guards and branched class closure also remain
-open; no classical dependency or catalogue entry is removed.
+The native-terminal result above now chooses their attachments and seeds
+jointly to colour the shortened tube. Global source guards and branched
+class closure remain open; no classical dependency or catalogue entry is removed.
 
 The [terminal-port receipt](refined-belt-terminal-port-measurements.json)
 records a uniform correspondence for the complete original refined belt.
 A tube traversal lifts through the actual embedded stars to the same
 facial cursor. Both retained interfaces are identified in the source:
 the southern port has the derived panel offset and reversed segment.
-This supplies the ordering needed to sew the uniform cap witnesses;
-it does not yet prove a common terminal colouring or classify the entire
-retained exterior. Global short-face geometry remains an input.
+This supplies the ordering used by the subsequent exact exterior
+classification and common native terminal colouring above. Global
+short-face geometry remains an input.
 No classical dependency or coverage entry is removed.
 
 The [uniform cap-colouring receipt](refined-cap-colouring-measurements.json)
@@ -30,9 +45,10 @@ has three distinct nonzero colours. The ordered outer word is red except at
 two specified ports. Their relative colour follows shell parity; changing
 the seed exchanges both colours together. Eleven audited roots use only
 standard axioms. The three new proof and audit sources total 28,406 bytes;
-there is no new colouring table. Joining both caps to the actual shortened
-map, deriving global source guards and transport through branched
-constructors remain open. This result removes no classical dependency.
+there is no new colouring table. The native-terminal consumer above now
+joins both caps to the actual shortened map. Deriving global source guards
+and transport through branched constructors remain open. This result
+removes no classical dependency.
 
 The [cap-shell receipt](refined-cap-shell-measurements.json) records uniform
 Lean geometry for the original refined north cap. Five-panel shells of
@@ -51,10 +67,11 @@ All edge mates and cubic stars pass in 221 normalized terminal models,
 covering 318,410 vertices at frequencies one through sixteen. The construction
 uses no colouring search or stored witness table. Another 272 cap controls
 match the uniformly proved direct shell formula to the recursive path field.
-The uniform path theorem and correspondence with the actual Lean `phaseClosed`
-terminal remain open; the cap colouring itself is now proved structurally.
-Global source guards and branched transport also remain open. This milestone
-earns no catalogue, classical dependency or checking-time saving.
+The uniform recursive-path theorem remains open. The structural shell
+colouring now joins the actual Lean `phaseClosed` terminal through the
+native-terminal consumer above. Global source guards and branched transport
+remain open. This milestone earns no catalogue, classical dependency or
+checking-time saving.
 
 The [refined-cap palette receipt](refined-cap-palette-measurements.json)
 records a uniform native colouring law and a terminal-policy obstruction.
@@ -66,18 +83,20 @@ Changing the coarse colouring does not remove that obstruction. It does
 not refute unrestricted cap repair or terminal colourability. The
 [finite replay](refined-cap-palette-policy-replay.json) checks 12,240 native
 fine darts and 21 restricted terminal policies, retaining joint histories.
-Ten audited roots use only standard axioms. Source-program transport,
-global geometric guards, branched preservation and native phase-shortened
-terminals remain open. No classical dependency or checking-time saving is
-credited.
+Ten audited roots use only standard axioms. The later fine-scale joint
+construction above supplies native phase-shortened terminals without the
+unchanged coarse-palette policy. Source-program transport, global geometric
+guards and branched preservation remain open. No classical dependency or
+checking-time saving is credited.
 
 The [refined-belt continuation receipt](refined-belt-continuation-measurements.json)
 records a uniform original-dart cursor, independent literal tube supply
 and reconstruction through any permitted number of shortenings. Global
 source geometry remains an explicit hypothesis. The two-step consumer
 derives both smaller class inputs and shares one intermediate colouring;
-it removes `40k` vertices without a new colouring table. Branched transport
-and a native terminal for growing caps remain open. The separate
+it removes `40k` vertices without a new colouring table. The later
+native-terminal consumer above supplies the growing-cap stopping base;
+branched transport remains open. The separate
 [finite successor replay](refined-belt-successor-replay.json) checks 25
 fine-dart deletions at frequencies two through ten. Its cap/height/phase
 model has not been identified with the Lean north-row wiring operation.
