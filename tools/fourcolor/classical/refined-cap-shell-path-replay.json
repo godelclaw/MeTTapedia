@@ -1,5 +1,5 @@
 {
-  "scope": "Exact finite normalized model; uniform cap path and phaseClosed correspondence remain open",
+  "scope": "Exact finite normalized model; direct cap colouring proved uniformly in Lean; uniform path and phaseClosed correspondence remain open",
   "frequency_range": [
     1,
     16
@@ -8,13 +8,16 @@
   "phase_selection": "distinct elements of {0,1,k//2,k,5*k-1}",
   "cap_paths_checked": 136,
   "cases": 221,
+  "direct_cap_colourings_checked": 272,
   "vertices_checked": 318410,
   "case_digest": "a39a208881f3a90c619b1f1818f4d6639567933ffaf83ff1694e4938f0e960aa",
   "source_sha256": {
-    "tools/fourcolor/classical/check_refined_cap_shell_path.py": "48ec9c7b2b6367c4db23fc846b04fe2a55e453f8ed63c7ec23443002cb4ac375",
+    "tools/fourcolor/classical/check_refined_cap_shell_path.py": "d11f5a6d0635e0b4af541777db5d5d2266fbe57ef7e95e4fc933b110ab9aedd4",
     "tools/fourcolor/classical/check_refined_belt_successor.py": "07b4588e8179f377dbab19841e6699658000a5288a42b5bcc394d9b0257a6e91",
     "tools/fourcolor/classical/check_refined_belt_geometry.py": "83efb53c277d1de2c5cdfe8b0509d078ae23c9f089822f56829ff981551768c3",
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapShellGeometry.lean": "772f2a58f99bd7df554481693486f2f7e240c42001b11697881f97ce76dca8e3",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapLayerColouring.lean": "62d330af70e86cf6314b59aff5f2172e89530d0450941dcef935f92ddb1e050c",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapColouring.lean": "ab6fdce1471f5bafc0a92405b499f3c9c7426bfaff91b0162c5790584b274512",
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TwoExceptionalPortRow.lean": "b5eac4169cae7aa056b79c14b4f2b99830baa462478b8bab0449ab256d34a7a0"
   },
   "catalogue_entries_removed": 0,

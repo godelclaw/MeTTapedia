@@ -8130,5 +8130,29 @@
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved": 0,
     "next_obligation": "Prove the recursive cap path and compatible colouring uniformly, identify the actual phaseClosed terminal, then derive source guards and transport through branched constructors."
+  },
+  "refined_cap_uniform_colouring": {
+    "status": "Kernel-checked structural colouring of every original open refined pentagonal cap; complete actual terminal sewing remains open.",
+    "receipt": "refined-cap-colouring-measurements.json",
+    "uniform_domain": "Every k > 0, attachment segment t : Fin k, and nonred seed (blue or purple).",
+    "original_internal_mates_proved": true,
+    "original_cubic_stars_proved": true,
+    "original_ordered_joint_ports_proved": true,
+    "joint_pair_parity_and_seed_transport_proved": true,
+    "audit_roots": 11,
+    "audit_dependency_declarations": 6581,
+    "source_bytes": 28406,
+    "new_colour_table_bytes": 0,
+    "finite_direct_caps": 272,
+    "finite_joint_terminal_cases": 221,
+    "finite_terminal_vertices_checked": 318410,
+    "colouring_search_used": false,
+    "actual_phase_closed_terminal_join_proved": false,
+    "global_source_guards_derived": false,
+    "branched_transport_proved": false,
+    "coverage_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0,
+    "next_obligation": "Identify both actual phaseClosed caps and ports, construct the shared terminal witness, then derive source guards and branched class transport."
   }
 }

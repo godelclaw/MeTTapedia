@@ -1,0 +1,65 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_ORIGINAL_CAP_COLOURING; ACTUAL_PHASE_CLOSED_TERMINAL_JOIN_OPEN",
+  "uniform_domain": "Every k > 0, attachment segment t : Fin k, and nonred seed (blue or purple).",
+  "proved": [
+    "A recursive shell formula colours every original open cap star with three distinct nonzero colours.",
+    "Every original internal fine edge has equal colours at its actual two mates; only the exact outer ports are excluded.",
+    "The original ordered outer word is red except at two adjacent-panel ports at segment t, retaining one joint pair.",
+    "The joint pair has equal colours at odd shell radius and red-separated colours at even shell radius.",
+    "Changing the seed exchanges both nonred colours together."
+  ],
+  "cap_vertices": "5*k*k",
+  "audit": {
+    "roots": 11,
+    "dependency_declarations": 6581,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_theorem_excluded": true,
+    "coarse_palette_colouring_excluded": true,
+    "finite_tube_stabilization_excluded": true
+  },
+  "source_bytes": 28406,
+  "source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapLayerColouring.lean": "62d330af70e86cf6314b59aff5f2172e89530d0450941dcef935f92ddb1e050c",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapColouring.lean": "ab6fdce1471f5bafc0a92405b499f3c9c7426bfaff91b0162c5790584b274512",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RefinedCapColouringAudit.lean": "7dd4e9c2764ebff7b89b1f4a8976472c9f201ed6ec721a508d9c8f560c13f1c5"
+  },
+  "olean_bytes": 5147992,
+  "olean_sha256": {
+    "RefinedCapLayerColouring": "db184217829379ec01fedcd58baf7d25d046f8435841c1dfa807603fdeef964c",
+    "RefinedCapColouring": "dadd0fb29160239f33ec99c1da185f8872bce5c77527d6941149f759cf47e0ad",
+    "RefinedCapColouringAudit": "5926cf63d865dea8cc296827486a935f55df5b8d75dc72127d96381fb414e560"
+  },
+  "compile_seconds_with_dependencies_available": {
+    "cap_colouring": 12.0,
+    "audit": 4.5
+  },
+  "finite_replay": {
+    "receipt": "refined-cap-shell-path-replay.json",
+    "direct_caps": 272,
+    "joint_terminal_cases": 221,
+    "terminal_vertices_checked": 318410,
+    "frequency_domain": "1..16",
+    "colouring_search_used": false,
+    "new_colour_table_bytes": 0,
+    "scope": "Normalized complete cap-and-row models, not the actual Lean phaseClosed correspondence."
+  },
+  "open": [
+    "Actual phaseClosed terminal sewing correspondence and common complete witness.",
+    "Independent global source guards.",
+    "Branched constructor transport and recursive class closure.",
+    "Compact arbitrary planar coverage."
+  ],
+  "coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "main_gate": {
+    "passed": true,
+    "jobs": 11390,
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "scope": "Integrated lane build; available dependencies reused."
+  }
+}

@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+The [uniform cap-colouring receipt](refined-cap-colouring-measurements.json)
+records a structural Lean colouring of the original open refined pentagonal
+cap at every positive frequency and every ordered attachment segment.
+Each shell carries its two attachment colours together. Every original
+internal edge receives the same colour at both ends, and every cubic star
+has three distinct nonzero colours. The ordered outer word is red except at
+two specified ports. Their relative colour follows shell parity; changing
+the seed exchanges both colours together. Eleven audited roots use only
+standard axioms. The three new proof and audit sources total 28,406 bytes;
+there is no new colouring table. Joining both caps to the actual shortened
+map, deriving global source guards and transport through branched
+constructors remain open. This result removes no classical dependency.
+
 The [cap-shell receipt](refined-cap-shell-measurements.json) records uniform
 Lean geometry for the original refined north cap. Five-panel shells of
 lengths `5,15,25,...` cover its `5k²` vertices exactly. Every cyclic edge,
@@ -15,8 +28,10 @@ builds a recursive spanning path in each cap and colours its edges alternately.
 Two exceptional ports join the cap witnesses to every intervening row.
 All edge mates and cubic stars pass in 221 normalized terminal models,
 covering 318,410 vertices at frequencies one through sixteen. The construction
-uses no colouring search or stored witness table. Its uniform cap-path proof
-and correspondence with the actual Lean `phaseClosed` terminal remain open.
+uses no colouring search or stored witness table. Another 272 cap controls
+match the uniformly proved direct shell formula to the recursive path field.
+The uniform path theorem and correspondence with the actual Lean `phaseClosed`
+terminal remain open; the cap colouring itself is now proved structurally.
 Global source guards and branched transport also remain open. This milestone
 earns no catalogue, classical dependency or checking-time saving.
 

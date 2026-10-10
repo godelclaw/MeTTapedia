@@ -18,6 +18,7 @@ import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralAudit
 import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralContinuationAudit
 import Mettapedia.GraphTheory.FourColor.RefinedTerminalPaletteAudit
 import Mettapedia.GraphTheory.FourColor.RefinedCapShellAudit
+import Mettapedia.GraphTheory.FourColor.RefinedCapColouringAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutAudit
 import Mettapedia.GraphTheory.FourColor.ThreeStepCutTubeAudit
 import Mettapedia.GraphTheory.FourColor.CappedCorridorAudit
@@ -154,10 +155,14 @@ five-panel shells. Its cyclic edges, radial edges and ordered outer ports
 retain the original fine involution. Two explicit row laws carry a common
 cyclic colouring: two-colour words cross unchanged, and two differently
 coloured exceptional ports exchange their colours. These are uniform
-geometry and row theorems. The recursive cap-path colouring is currently
-checked only by a separate finite normalized-model replay; its uniform proof,
-actual phase-closed sewing, global source guards and branched transport
-remain open. No classical catalogue reduction is claimed.
+geometry and row theorems. A recursive shell colouring now colours every
+original cap star and matches every original internal mate uniformly in the
+refinement frequency and attachment segment. Its ordered outer word retains
+one joint pair. Changing the seed exchanges both colours together; their
+relative colour is determined by shell parity. A finite replay independently
+matches the formula to recursive cap paths and joins complete terminal
+models. The actual phase-closed sewing, global source guards and branched
+transport remain open. No classical catalogue reduction is claimed.
 
 One proposed two-star replacement has a literal twenty-eight-vertex smaller
 map whose proper colouring cannot be repaired by any finite whole-map Kempe
