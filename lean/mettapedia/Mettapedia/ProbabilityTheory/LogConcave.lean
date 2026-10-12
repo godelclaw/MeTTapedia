@@ -3,6 +3,8 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import Mathlib.Analysis.Calculus.FDeriv.Extend
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.MeasureTheory.Measure.Tilted
 import Mathlib.Probability.Moments.Variance
@@ -37,6 +39,8 @@ curvature bound on the fixed parameter slice is preserved without loss.
 Iterating exact coordinate integrals gives pointwise Prékopa on finite boxes;
 a quadratic auxiliary parameter then yields the dimension-independent variance
 bound with a C² gradient majorant, for the actual normalized tilted measure.
+Convex smooth penalties and dominated convergence extend the bound to products
+of Euclidean balls while retaining the same constant and exact normalizers.
 
 Dimensional induction and conditional covariance are discussed in the appendix
 to Carlen, Cordero-Erausquin and Lieb, *Asymmetric covariance estimates of
@@ -779,14 +783,19 @@ lemma integral_box_succ (n : ℕ) (a b : Fin (n+1) → ℝ)
   rw [integral_prod_symm _ hi]
   rw [←box_measure_eq_pi n]
 
-lemma box_partition_pos (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
-    (H : (Fin n → ℝ) → ℝ) (hH : Continuous H) :
+lemma fintype_box_partition_pos {ι : Type*} [Fintype ι] (a b : ι → ℝ) (hab : ∀i,a i<b i)
+    (H : (ι → ℝ) → ℝ) (hH : Continuous H) :
     0<∫ x in Icc a b,Real.exp (-H x) := by
   have hm : volume (Icc a b)≠0 := by
     rw [Real.volume_Icc_pi]
     exact Finset.prod_ne_zero_iff.mpr (fun i _ => (ENNReal.ofReal_pos.mpr (sub_pos.mpr (hab i))).ne')
   have : NeZero (volume.restrict (Icc a b)) := ⟨fun h => hm (Measure.restrict_eq_zero.mp h)⟩
   exact integral_exp_pos (hH.neg.rexp.continuousOn.integrableOn_compact isCompact_Icc)
+
+lemma box_partition_pos (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
+    (H : (Fin n → ℝ) → ℝ) (hH : Continuous H) :
+    0<∫ x in Icc a b,Real.exp (-H x) :=
+  fintype_box_partition_pos a b hab H hH
 
 private lemma iteratedLogMarginal_eq_neg_log_integral (n : ℕ) (a b : Fin n → ℝ)
     (hab : ∀ i,a i<b i) (H : E × (Fin n → ℝ) → ℝ) (hH : ContDiff ℝ 2 H) (y : E) :
@@ -1093,5 +1102,514 @@ theorem box_variance_le (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
     (box_partition_pos n a b hab H hH.continuous).ne',integral_tilted_neg]
   convert box_variance_integrals_le n a b hab H F G hH hF hG hc hcurv hgrad using 1
   ring
+
+/-! ## Convex penalties and product-ball domains -/
+
+section DomainRestriction
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+omit [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ] in
+lemma piCongrLeft_apply (e : κ ≃ ι) (x : κ → ℝ) (i : ι) :
+    ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : ι => ℝ) e x i=x (e.symm i) := by
+  change Equiv.piCongrLeft (fun _ : ι => ℝ) e x i=_
+  simp [Equiv.piCongrLeft_apply]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma integral_box_reindex (e : κ ≃ ι) (a b : ι → ℝ) (f : (ι → ℝ) → ℝ) :
+    (∫ x in Icc (fun j => a (e j)) (fun j => b (e j)),
+      f (ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : ι => ℝ) e x))=
+    ∫ x in Icc a b,f x := by
+  have he := volume_measurePreserving_piCongrLeft (fun _ : ι => ℝ) e
+  have hs : (MeasurableEquiv.piCongrLeft (fun _ : ι => ℝ) e) ⁻¹' Icc a b=
+      Icc (fun j => a (e j)) (fun j => b (e j)) := by
+    ext x
+    simp only [mem_preimage,mem_Icc,Pi.le_def,MeasurableEquiv.coe_piCongrLeft,Equiv.piCongrLeft_apply,eq_rec_constant]
+    change (∀i,a i≤x (e.symm i)) ∧ (∀i,x (e.symm i)≤b i) ↔ _
+    constructor
+    · intro h
+      exact ⟨fun j => by simpa using h.1 (e j),fun j => by simpa using h.2 (e j)⟩
+    · intro h
+      exact ⟨fun i => by simpa using h.1 (e.symm i),fun i => by simpa using h.2 (e.symm i)⟩
+  have hh := he.setIntegral_preimage_emb (MeasurableEquiv.measurableEmbedding _) f (Icc a b)
+  rw [hs] at hh
+  exact hh
+
+omit [Fintype ι] [Fintype κ] in
+lemma piCongrLeft_single (e : κ ≃ ι) (j : κ) :
+    ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : ι => ℝ) e (Pi.single j 1)=Pi.single (e j) 1 := by
+  ext i
+  simp only [piCongrLeft_apply,Pi.single_apply]
+  congr 1
+  exact propext e.symm_apply_eq
+
+lemma fintype_box_variance_integrals_le (a b : ι → ℝ) (hab : ∀ i,a i<b i)
+    (H F G : (ι → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀ x∈Icc a b,∀ w,c*(∑ i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀ x∈Icc a b,(∑ i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x) :
+    (∫ x in Icc a b,(F x)^2*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x))-
+      ((∫ x in Icc a b,F x*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x)))^2 ≤
+    (∫ x in Icc a b,G x*Real.exp (-H x))/(c*(∫ x in Icc a b,Real.exp (-H x))) := by
+  let e : Fin (Fintype.card ι) ≃ ι := (Fintype.equivFin ι).symm
+  let A := ContinuousLinearEquiv.piCongrLeft ℝ (fun _ : ι => ℝ) e
+  have hmem (x : Fin (Fintype.card ι) → ℝ)
+      (hx : x∈Icc (fun j => a (e j)) (fun j => b (e j))) : A x∈Icc a b :=
+    ⟨fun i => by simpa [A,piCongrLeft_apply] using hx.1 (e.symm i),
+      fun i => by simpa [A,piCongrLeft_apply] using hx.2 (e.symm i)⟩
+  have hh := box_variance_integrals_le (Fintype.card ι) (fun j => a (e j)) (fun j => b (e j))
+    (fun j => hab (e j)) (fun x => H (A x)) (fun x => F (A x)) (fun x => G (A x))
+    (hH.comp A.contDiff) (hF.comp A.contDiff) (hG.comp A.contDiff) hc
+    (by
+      intro x hx w
+      change c*(∑i,(w i)^2)≤fderiv ℝ (fderiv ℝ (fun z => H (A.toContinuousLinearMap z))) x w w
+      rw [hessian_comp_linear_apply H hH A.toContinuousLinearMap]
+      simp only [ContinuousLinearEquiv.coe_coe]
+      have hsum : (∑i,(A w i)^2)=∑j,(w j)^2 := by
+        simpa only [A,piCongrLeft_apply] using e.symm.sum_comp (fun j => (w j)^2)
+      simpa only [hsum] using hcurv (A x) (hmem x hx) (A w))
+    (by
+      intro x hx
+      change (∑ j,(fderiv ℝ (fun z => F (A.toContinuousLinearMap z)) x (Pi.single j 1))^2)≤G (A x)
+      simp_rw [fderiv_comp_linear_apply F (hF.of_le (by norm_num)) A.toContinuousLinearMap]
+      simp only [ContinuousLinearEquiv.coe_coe]
+      have hsum : (∑j,(fderiv ℝ F (A x) (A (Pi.single j 1)))^2)=
+          ∑i,(fderiv ℝ F (A x) (Pi.single i 1))^2 := by
+        simp only [A,piCongrLeft_single]
+        exact e.sum_comp (fun i => (fderiv ℝ F (A x) (Pi.single i 1))^2)
+      rw [hsum]
+      exact hgrad (A x) (hmem x hx))
+  have hint (f : (ι → ℝ) → ℝ) :
+      (∫x in Icc (fun j => a (e j)) (fun j => b (e j)),f (A x))=∫x in Icc a b,f x :=
+    integral_box_reindex e a b f
+  rw [hint (fun x => (F x)^2*Real.exp (-H x)),hint (fun x => Real.exp (-H x)),
+    hint (fun x => F x*Real.exp (-H x)),hint (fun x => G x*Real.exp (-H x))] at hh
+  exact hh
+
+lemma hasDerivAt_positivePart_pow (n : ℕ) (hn : 2≤n) (x : ℝ) :
+    HasDerivAt (fun x : ℝ => (max x 0)^n) ((n:ℝ)*(max x 0)^(n-1)) x := by
+  have hh (y : ℝ) (hy : y≠0) :
+      HasDerivAt (fun x : ℝ => (max x 0)^n) ((n:ℝ)*(max y 0)^(n-1)) y := by
+    rcases lt_or_gt_of_ne hy with hneg | hpos
+    · have he : (fun x : ℝ => (max x 0)^n)=ᶠ[𝓝 y] fun _ => 0 := by
+        filter_upwards [eventually_lt_nhds hneg] with x hx
+        simp [max_eq_right hx.le,show n≠0 by omega]
+      rw [he.hasDerivAt_iff]
+      simpa [max_eq_right hneg.le,show n-1≠0 by omega] using hasDerivAt_const y (0:ℝ)
+    · have he : (fun x : ℝ => (max x 0)^n)=ᶠ[𝓝 y] fun x => x^n := by
+        filter_upwards [eventually_gt_nhds hpos] with x hx
+        rw [max_eq_left hx.le]
+      rw [he.hasDerivAt_iff]
+      simpa only [max_eq_left hpos.le] using hasDerivAt_pow n y
+  by_cases hx : x=0
+  · subst x
+    exact hasDerivAt_of_hasDerivAt_of_ne hh (by fun_prop) (by fun_prop)
+  · exact hh x hx
+
+def positiveBarrier (x : ℝ) : ℝ := (max x 0)^4
+
+lemma positiveBarrier_contDiff : ContDiff ℝ 2 positiveBarrier := by
+  have hd : deriv positiveBarrier=fun x : ℝ => 4*(max x 0)^3 := by
+    funext x
+    exact (hasDerivAt_positivePart_pow 4 (by omega) x).deriv
+  have hd' (x : ℝ) : HasDerivAt (fun x : ℝ => 4*(max x 0)^3) (12*(max x 0)^2) x := by
+    have h := (hasDerivAt_positivePart_pow 3 (by omega) x).const_mul 4
+    change HasDerivAt (fun x : ℝ => 4*(max x 0)^3) (4*(3*(max x 0)^2)) x at h
+    convert! h using 1
+    ring
+  rw [show (2:ℕ∞ω)=1+1 by rfl,contDiff_succ_iff_deriv]
+  refine ⟨fun x => (hasDerivAt_positivePart_pow 4 (by omega) x).differentiableAt,?_,?_⟩
+  · norm_num
+  · rw [hd,contDiff_one_iff_deriv]
+    refine ⟨fun x => (hd' x).differentiableAt,?_⟩
+    have he : deriv (fun x : ℝ => 4*(max x 0)^3)=fun x => 12*(max x 0)^2 :=
+      funext (fun x => (hd' x).deriv)
+    rw [he]
+    fun_prop
+
+lemma positiveBarrier_deriv (x : ℝ) : deriv positiveBarrier x=4*(max x 0)^3 :=
+  (hasDerivAt_positivePart_pow 4 (by omega) x).deriv
+
+lemma positiveBarrier_deriv2 (x : ℝ) : deriv (deriv positiveBarrier) x=12*(max x 0)^2 := by
+  have he : deriv positiveBarrier=fun x : ℝ => 4*(max x 0)^3 := funext positiveBarrier_deriv
+  rw [he]
+  have h := ((hasDerivAt_positivePart_pow 3 (by omega) x).const_mul 4).deriv
+  change deriv (fun y : ℝ => 4*(max y 0)^3) x=4*(3*(max x 0)^2) at h
+  rw [h]
+  ring
+
+lemma positiveBarrier_nonneg (x : ℝ) : 0≤positiveBarrier x := by unfold positiveBarrier;positivity
+lemma positiveBarrier_eq_zero {x : ℝ} : positiveBarrier x=0 ↔ x≤0 := by
+  simp [positiveBarrier]
+lemma positiveBarrier_pos {x : ℝ} : 0<positiveBarrier x ↔ 0<x := by
+  constructor
+  · intro h
+    by_contra hn
+    have hz := positiveBarrier_eq_zero.mpr (le_of_not_gt hn)
+    linarith
+  · intro h
+    exact pow_pos (h.trans_le (le_max_left x 0)) 4
+
+
+omit [FiniteDimensional ℝ E] in
+lemma fderiv_scalar_comp_apply (g : ℝ → ℝ) (f : E → ℝ)
+    (hg : ContDiff ℝ 1 g) (hf : ContDiff ℝ 1 f) (x u : E) :
+    fderiv ℝ (fun y => g (f y)) x u=deriv g (f x)*fderiv ℝ f x u := by
+  have h := ((hg.differentiable (by norm_num) (f x)).hasDerivAt.comp_hasFDerivAt x
+    (hf.differentiable (by norm_num) x).hasFDerivAt).fderiv
+  have h' := congrArg (fun L : E →L[ℝ] ℝ => L u) h
+  simpa only [Function.comp_def,smul_apply,smul_eq_mul] using h'
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_scalar_comp_apply (g : ℝ → ℝ) (f : E → ℝ)
+    (hg : ContDiff ℝ 2 g) (hf : ContDiff ℝ 2 f) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => g (f y))) x u v=
+      deriv (deriv g) (f x)*fderiv ℝ f x u*fderiv ℝ f x v+
+        deriv g (f x)*fderiv ℝ (fderiv ℝ f) x u v := by
+  have hgf : ContDiff ℝ 2 (fun y => g (f y)) := hg.comp hf
+  rw [←fderiv_directional _ hgf]
+  have hdg : ContDiff ℝ 1 (deriv g) := (contDiff_succ_iff_deriv.mp hg).2.2
+  have he : (fun y => fderiv ℝ (fun z => g (f z)) y v)=fun y => deriv g (f y)*fderiv ℝ f y v :=
+    funext (fun y => fderiv_scalar_comp_apply g f (hg.of_le (by norm_num)) (hf.of_le (by norm_num)) y v)
+  have hdf : ContDiff ℝ 1 (fun y => deriv g (f y)) := hdg.comp (hf.of_le (by norm_num))
+  rw [he,fderiv_mul_apply _ _ hdf (contDiff_directional f hf v),
+    fderiv_scalar_comp_apply _ f hdg (hf.of_le (by norm_num)),fderiv_directional f hf]
+  ring
+
+omit [FiniteDimensional ℝ E] in
+lemma positiveBarrier_comp_hessian_nonneg (f : E → ℝ) (hf : ContDiff ℝ 2 f)
+    (x u : E) (hcurv : 0≤fderiv ℝ (fderiv ℝ f) x u u) :
+    0≤fderiv ℝ (fderiv ℝ (fun y => positiveBarrier (f y))) x u u := by
+  rw [hessian_scalar_comp_apply positiveBarrier f positiveBarrier_contDiff hf,
+    positiveBarrier_deriv,positiveBarrier_deriv2]
+  have h1 : 0≤12*(max (f x) 0)^2*(fderiv ℝ f x u)^2 := by positivity
+  have h2 : 0≤4*(max (f x) 0)^3*fderiv ℝ (fderiv ℝ f) x u u := by positivity
+  nlinarith
+
+lemma tendsto_integral_mul_exp_barrier {T : Type*} [MeasurableSpace T]
+    (μ : Measure T) (f B : T → ℝ) (hf : Integrable f μ) (hB : Measurable B)
+    (hB0 : ∀ x,0≤B x) :
+    Tendsto (fun n : ℕ => ∫ x,f x*Real.exp (-((n:ℝ)*B x)) ∂μ) atTop
+      (𝓝 (∫ x in {x | B x=0},f x ∂μ)) := by
+  rw [←integral_indicator (measurableSet_eq_fun hB measurable_const)]
+  apply tendsto_integral_of_dominated_convergence (fun x => ‖f x‖)
+  · intro n
+    exact hf.aestronglyMeasurable.mul
+      ((hB.const_mul (n:ℝ)).neg.exp.aestronglyMeasurable)
+  · exact hf.norm
+  · intro n
+    apply ae_of_all
+    intro x
+    rw [norm_mul]
+    simp only [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    have he : Real.exp (-((n:ℝ)*B x))≤1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr (mul_nonneg (Nat.cast_nonneg n) (hB0 x)))
+    simpa using mul_le_mul_of_nonneg_left he (norm_nonneg (f x))
+  · apply ae_of_all
+    intro x
+    by_cases hx : B x=0
+    · simp [hx]
+    · have hpos : 0<B x := lt_of_le_of_ne (hB0 x) (Ne.symm hx)
+      have hlim := Real.tendsto_exp_neg_atTop_nhds_zero.comp
+        (tendsto_natCast_atTop_atTop.atTop_mul_const hpos)
+      simpa [hx] using (tendsto_const_nhds (x := f x)).mul hlim
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma tendsto_compact_barrier_integral (H F B : (ι → ℝ) → ℝ)
+    (hH : Continuous H) (hF : Continuous F) (hB : Continuous B) (hB0 : ∀ x,0≤B x)
+    {s : Set (ι → ℝ)} (hs : IsCompact s) :
+    Tendsto (fun k : ℕ => ∫ x in s,F x*Real.exp (-(H x+(k:ℝ)*B x))) atTop
+      (𝓝 (∫ x in s∩{x | B x=0},F x*Real.exp (-H x))) := by
+  have h := tendsto_integral_mul_exp_barrier (volume.restrict s)
+    (fun x => F x*Real.exp (-H x)) B
+    ((hF.mul hH.neg.rexp).continuousOn.integrableOn_compact hs) hB.measurable hB0
+  rw [Measure.restrict_restrict (measurableSet_eq_fun hB.measurable measurable_const),inter_comm] at h
+  convert h using 1
+  funext k
+  apply integral_congr_ae
+  exact ae_of_all _ (fun x => by dsimp only;rw [neg_add,Real.exp_add];ring)
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_const_mul (r : ℝ) (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => r*f y)) x u v=r*fderiv ℝ (fderiv ℝ f) x u v := by
+  rw [hessian_mul (fun _ => r) f contDiff_const hf]
+  simp only [fderiv_fun_const,Pi.zero_apply,fderiv_zero,zero_apply,mul_zero,add_zero,zero_mul]
+
+/-- Convex penalization preserves the variance bound while restricting the domain. -/
+theorem barrier_variance_le (a b : ι → ℝ) (hab : ∀ i,a i<b i)
+    (H F G B : (ι → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G) (hB : ContDiff ℝ 2 B)
+    (hB0 : ∀ x,0≤B x) (hBc : ∀ x∈Icc a b,∀w,0≤fderiv ℝ (fderiv ℝ B) x w w)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀ x∈Icc a b,∀ w,c*(∑ i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀ x∈Icc a b,(∑ i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x)
+    (hZ : 0<∫ x in Icc a b∩{x | B x=0},Real.exp (-H x)) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (Icc a b∩{x | B x=0})).tilted (fun x => -H x))≤
+      (∫ x,G x ∂((volume.restrict (Icc a b∩{x | B x=0})).tilted (fun x => -H x)))/c := by
+  have hs : IsCompact (Icc a b∩{x | B x=0}) :=
+    isCompact_Icc.inter_right (isClosed_eq hB.continuous continuous_const)
+  rw [variance_tilted_compact volume H F hH.continuous hF.continuous hs hZ.ne',integral_tilted_neg]
+  have hbound (k : ℕ) := fintype_box_variance_integrals_le a b hab
+    (fun x => H x+(k:ℝ)*B x) F G (hH.add (contDiff_const.mul hB)) hF hG hc
+    (by
+      intro x hx w
+      rw [hessian_add H _ hH (contDiff_const.mul hB),hessian_const_mul _ B hB]
+      exact (hcurv x hx w).trans (le_add_of_nonneg_right (mul_nonneg (Nat.cast_nonneg k) (hBc x hx w)))) hgrad
+  have hI (f : (ι → ℝ) → ℝ) (hf : Continuous f) :=
+    tendsto_compact_barrier_integral H f B hH.continuous hf hB.continuous hB0
+      (isCompact_Icc (a := a) (b := b))
+  have hzlim := hI (fun _ => 1) continuous_const
+  simp only [one_mul] at hzlim
+  have hvar := ((hI (fun x => (F x)^2) (hF.continuous.pow 2)).div hzlim hZ.ne').sub
+    (((hI F hF.continuous).div hzlim hZ.ne').pow 2)
+  have hrhs := ((hI G hG.continuous).div hzlim hZ.ne').div_const c
+  apply le_of_tendsto_of_tendsto' hvar hrhs
+  intro k
+  simpa only [Pi.div_apply,div_div,mul_comm] using hbound k
+
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_finset_sum {J : Type*} (s : Finset J) (f : J → E → ℝ)
+    (hf : ∀i,ContDiff ℝ 2 (f i)) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => ∑i∈s,f i y)) x u v=
+      ∑i∈s,fderiv ℝ (fderiv ℝ (f i)) x u v := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert i s hi ih =>
+    simp_rw [Finset.sum_insert hi]
+    have hs : ContDiff ℝ 2 (fun y => ∑j∈s,f j y) := by fun_prop
+    rw [hessian_add _ _ (hf i) hs,ih]
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_square_linear (L : E →L[ℝ] ℝ) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => (L y)^2)) x u v=2*L u*L v := by
+  simp_rw [pow_two]
+  rw [hessian_mul L L L.contDiff L.contDiff]
+  simp only [hessian_linear,ContinuousLinearMap.fderiv,mul_zero,zero_add]
+  ring
+
+/-- Sum of the squared coordinates in a finite Euclidean block, minus its radius squared. -/
+def blockExcess (i : ι) (r : ℝ) (x : ι × κ → ℝ) : ℝ :=
+  (∑j : κ,(x (i,j))^2)-r^2
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma blockExcess_contDiff (i : ι) (r : ℝ) : ContDiff ℝ 2 (blockExcess (κ := κ) i r) := by
+  unfold blockExcess
+  fun_prop
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma blockExcess_hessian (i : ι) (r : ℝ) (x u : ι × κ → ℝ) :
+    fderiv ℝ (fderiv ℝ (blockExcess i r)) x u u=2*(∑j : κ,(u (i,j))^2) := by
+  change fderiv ℝ (fderiv ℝ (fun x : ι × κ → ℝ =>
+    (∑j : κ,(x (i,j))^2)+(-r^2))) x u u=_
+  rw [hessian_add _ _ (by fun_prop) contDiff_const]
+  simp only [fderiv_fun_const,Pi.zero_apply,fderiv_zero,zero_apply,add_zero]
+  rw [hessian_finset_sum _ _ (by intro j;fun_prop)]
+  simp_rw [show (fun x : ι × κ → ℝ => (x (i,_))^2)=
+    (fun x => (proj (R := ℝ) (i,_) x)^2) from rfl]
+  simp_rw [hessian_square_linear]
+  simp only [proj_apply,←pow_two,mul_assoc,←Finset.mul_sum]
+
+/-- Convex smooth penalty whose zero set is a product of Euclidean balls. -/
+def productBallBarrier (r : ℝ) (x : ι × κ → ℝ) : ℝ :=
+  ∑i : ι,positiveBarrier (blockExcess i r x)
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBallBarrier_contDiff (r : ℝ) :
+    ContDiff ℝ 2 (productBallBarrier (ι := ι) (κ := κ) r) := by
+  unfold productBallBarrier
+  exact ContDiff.sum (fun i _ => positiveBarrier_contDiff.comp (blockExcess_contDiff i r))
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBallBarrier_nonneg (r : ℝ) (x : ι × κ → ℝ) :
+    0≤productBallBarrier r x := Finset.sum_nonneg (fun _ _ => positiveBarrier_nonneg _)
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBallBarrier_eq_zero (r : ℝ) (x : ι × κ → ℝ) :
+    productBallBarrier r x=0 ↔ ∀i,(∑j : κ,(x (i,j))^2)≤r^2 := by
+  rw [productBallBarrier,Finset.sum_eq_zero_iff_of_nonneg (fun i _ => positiveBarrier_nonneg _)]
+  simp only [Finset.mem_univ,true_implies,positiveBarrier_eq_zero,blockExcess,sub_nonpos]
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBallBarrier_hessian_nonneg (r : ℝ) (x u : ι × κ → ℝ) :
+    0≤fderiv ℝ (fderiv ℝ (productBallBarrier r)) x u u := by
+  unfold productBallBarrier
+  have hh (i : ι) : ContDiff ℝ 2 (fun y : ι × κ → ℝ => positiveBarrier (blockExcess i r y)) :=
+    positiveBarrier_contDiff.comp (blockExcess_contDiff i r)
+  rw [hessian_finset_sum _ _ hh]
+  apply Finset.sum_nonneg
+  intro i hi
+  apply positiveBarrier_comp_hessian_nonneg _ (blockExcess_contDiff i r)
+  rw [blockExcess_hessian]
+  positivity
+
+/-- A product of closed Euclidean balls in flattened coordinates. -/
+def productBalls (r : ℝ) : Set (ι × κ → ℝ) :=
+  {x | ∀i,(∑j : κ,(x (i,j))^2)≤r^2}
+
+omit [Fintype ι] [DecidableEq ι] [DecidableEq κ] in
+lemma productBalls_subset_box {r : ℝ} (hr : 0≤r) :
+    productBalls (ι := ι) (κ := κ) r⊆Icc (fun _ => -r) (fun _ => r) := by
+  intro x hx
+  have hc (i : ι × κ) : -r≤x i ∧ x i≤r := by
+    have h1 : (x i)^2≤∑j : κ,(x (i.1,j))^2 :=
+      Finset.single_le_sum (fun j _ => sq_nonneg (x (i.1,j))) (Finset.mem_univ i.2)
+    have h2 := hx i.1
+    change _≤r^2 at h2
+    constructor <;> nlinarith
+  exact ⟨fun i => (hc i).1,fun i => (hc i).2⟩
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBalls_eq_zeroSet {r : ℝ} (hr : 0≤r) :
+    productBalls (ι := ι) (κ := κ) r=
+      Icc (fun _ => -r) (fun _ => r)∩{x | productBallBarrier r x=0} := by
+  ext x
+  constructor
+  · intro hx
+    exact ⟨productBalls_subset_box hr hx,(productBallBarrier_eq_zero r x).mpr hx⟩
+  · intro hx
+    exact (productBallBarrier_eq_zero r x).mp hx.2
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBalls_isCompact {r : ℝ} (hr : 0≤r) :
+    IsCompact (productBalls (ι := ι) (κ := κ) r) := by
+  rw [productBalls_eq_zeroSet hr]
+  exact isCompact_Icc.inter_right (isClosed_eq (productBallBarrier_contDiff r).continuous continuous_const)
+
+omit [DecidableEq ι] [DecidableEq κ] in
+lemma productBalls_partition_pos {r : ℝ} (hr : 0<r)
+    (H : (ι × κ → ℝ) → ℝ) (hH : Continuous H) :
+    0<∫x in productBalls r,Real.exp (-H x) := by
+  let d : ℝ := Fintype.card κ
+  let ε : ℝ := r/(d+1)
+  have hd : 0≤d := Nat.cast_nonneg _
+  have hd1 : 0<d+1 := by positivity
+  have hε : 0<ε := div_pos hr hd1
+  have hεeq : (d+1)*ε=r := by dsimp only [ε];field_simp
+  have hepsbound : d*ε^2≤r^2 := by
+    rw [←hεeq]
+    have h := mul_nonneg (show 0≤d^2+d+1 by positivity) (sq_nonneg ε)
+    nlinarith
+  have hsub : Icc (fun _ : ι × κ => -ε) (fun _ => ε)⊆productBalls r := by
+    intro x hx i
+    have hcoord (j : κ) : (x (i,j))^2≤ε^2 := by
+      have h1 := hx.1 (i,j)
+      have h2 := hx.2 (i,j)
+      nlinarith
+    have hs := Finset.sum_le_sum (fun j (_ : j∈(Finset.univ : Finset κ)) => hcoord j)
+    simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul] at hs
+    exact hs.trans hepsbound
+  have hp := fintype_box_partition_pos (fun _ : ι × κ => -ε) (fun _ => ε)
+    (fun _ => by linarith) H hH
+  exact hp.trans_le (setIntegral_mono_set
+    (hH.neg.rexp.continuousOn.integrableOn_compact (productBalls_isCompact hr.le))
+    (ae_of_all _ (fun _ => (Real.exp_pos _).le)) (Eventually.of_forall hsub))
+
+/-- Uniform curvature bounds on an enclosing box control the actual product-ball law. -/
+theorem productBalls_variance_le {r : ℝ} (hr : 0<r)
+    (H F G : (ι × κ → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀x∈Icc (fun _ => -r) (fun _ => r),∀w,
+      c*(∑i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀x∈Icc (fun _ => -r) (fun _ => r),
+      (∑i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (productBalls r)).tilted (fun x => -H x))≤
+      (∫ x,G x ∂((volume.restrict (productBalls r)).tilted (fun x => -H x)))/c := by
+  have h := barrier_variance_le (fun _ : ι × κ => -r) (fun _ => r) (fun _ => by linarith)
+    H F G (productBallBarrier r) hH hF hG (productBallBarrier_contDiff r)
+    (productBallBarrier_nonneg r) (fun x _ w => productBallBarrier_hessian_nonneg r x w)
+    hc hcurv hgrad (by
+      rw [←productBalls_eq_zeroSet hr.le]
+      exact productBalls_partition_pos hr H hH.continuous)
+  rw [←productBalls_eq_zeroSet hr.le] at h
+  exact h
+
+end DomainRestriction
+
+/-! ## Local regularity without changing the restricted law -/
+
+omit [FiniteDimensional ℝ E] in
+lemma contDiff_mul_of_tsupport (ψ H : E → ℝ) (hψ : ContDiff ℝ 2 ψ)
+    (hH : ∀x∈tsupport ψ,ContDiffAt ℝ 2 H x) :
+    ContDiff ℝ 2 (fun x => ψ x*H x) := by
+  rw [contDiff_iff_contDiffAt]
+  intro x
+  by_cases hx : x∈tsupport ψ
+  · exact hψ.contDiffAt.mul (hH x hx)
+  · have he := notMem_tsupport_iff_eventuallyEq.mp hx
+    have hc : ContDiffAt ℝ 2 (fun _ : E => (0:ℝ)) x := contDiffAt_const
+    apply hc.congr_of_eventuallyEq
+    filter_upwards [he] with y hy
+    simp [hy]
+
+lemma exists_contDiff_extension_ball
+    (H : E → ℝ) {r R : ℝ} (hr : 0<r) (hrR : r<R)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) :
+    ∃J : E → ℝ,ContDiff ℝ 2 J ∧ ∀x,‖x‖<r→J=ᶠ[𝓝 x] H := by
+  let b : ContDiffBump (0:E) :=
+    {rIn := r,rOut := (r+R)/2,rIn_pos := hr,rIn_lt_rOut := by linarith}
+  refine ⟨fun x => b x*H x,?_,?_⟩
+  · apply contDiff_mul_of_tsupport _ H b.contDiff
+    intro x hx
+    have hnorm : ‖x‖≤(r+R)/2 := by
+      simpa only [b.tsupport_eq,Metric.mem_closedBall,dist_zero_right] using hx
+    exact hH x (by linarith)
+  · intro x hx
+    have he := b.eventuallyEq_one_of_mem_ball (by simpa [b] using hx)
+    filter_upwards [he] with y hy
+    simp [hy]
+
+lemma compact_tilted_probability {T : Type*} [TopologicalSpace T] [T2Space T] [MeasurableSpace T]
+    [BorelSpace T] (μ : Measure T) [IsLocallyFiniteMeasure μ]
+    (H : T → ℝ) (hH : Continuous H) {s : Set T} (hs : IsCompact s)
+    (hZ : 0<∫x in s,Real.exp (-H x) ∂μ) :
+    IsProbabilityMeasure ((μ.restrict s).tilted (fun x => -H x)) := by
+  have : NeZero (μ.restrict s) := ⟨fun h => by simp only [h,integral_zero_measure,lt_self_iff_false] at hZ⟩
+  exact isProbabilityMeasure_tilted (hH.neg.rexp.continuousOn.integrableOn_compact hs)
+
+section LocalDomain
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+omit [DecidableEq ι] in
+lemma norm_le_of_mem_symmetric_box {r : ℝ} (hr : 0≤r) {x : ι → ℝ}
+    (hx : x∈Icc (fun _ => -r) (fun _ => r)) : ‖x‖≤r := by
+  rw [pi_norm_le_iff_of_nonneg hr]
+  intro i
+  exact abs_le.mpr ⟨hx.1 i,hx.2 i⟩
+
+/-- Local smoothness around the enclosing box suffices for the product-ball variance bound. -/
+theorem productBalls_variance_le_of_local {r R : ℝ} (hr : 0<r) (hrR : r<R)
+    (H F G : (ι × κ → ℝ) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀x∈Icc (fun _ => -r) (fun _ => r),∀w,
+      c*(∑i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀x∈Icc (fun _ => -r) (fun _ => r),
+      (∑i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (productBalls r)).tilted (fun x => -H x))≤
+      (∫ x,G x ∂((volume.restrict (productBalls r)).tilted (fun x => -H x)))/c := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (r+R)/2) (R := R) (by linarith) (by linarith) hH
+  have heq (x : ι × κ → ℝ) (hx : x∈Icc (fun _ => -r) (fun _ => r)) : J=ᶠ[𝓝 x] H :=
+    hJeq x ((norm_le_of_mem_symmetric_box hr.le hx).trans_lt (by linarith))
+  have hμ : (volume.restrict (productBalls r)).tilted (fun x => -J x)=
+      (volume.restrict (productBalls r)).tilted (fun x => -H x) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem (productBalls_isCompact hr.le).measurableSet] with x hx
+    exact congrArg Neg.neg (heq x (productBalls_subset_box hr.le hx)).self_of_nhds
+  have hv := productBalls_variance_le hr J F G hJ hF hG hc
+    (by
+      intro x hx w
+      rw [(heq x hx).fderiv.fderiv_eq]
+      exact hcurv x hx w) hgrad
+  rwa [hμ] at hv
+
+end LocalDomain
 
 end Mettapedia.ProbabilityTheory.LogConcave
