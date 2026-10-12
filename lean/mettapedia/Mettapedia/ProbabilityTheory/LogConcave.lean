@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.Analysis.Calculus.FDeriv.Extend
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Tilted
 import Mathlib.Probability.Moments.Variance
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -939,8 +940,8 @@ private lemma auxiliaryPotential_hessian (H F G : E → ℝ) (hH : ContDiff ℝ 
   field_simp [hc]
   ring
 
-lemma derivative_eq_sum_coordinates {n : ℕ} (L : (Fin n → ℝ) →L[ℝ] ℝ)
-    (w : Fin n → ℝ) : L w=∑ i,w i*L (Pi.single i 1) := by
+lemma derivative_eq_sum_coordinates {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (L : (ι → ℝ) →L[ℝ] ℝ) (w : ι → ℝ) : L w=∑ i,w i*L (Pi.single i 1) := by
   have he : w=∑ i,w i • Pi.single i (1 : ℝ) := by
     ext j
     simp [Finset.sum_apply,Pi.single_apply,Pi.smul_apply]
@@ -949,8 +950,8 @@ lemma derivative_eq_sum_coordinates {n : ℕ} (L : (Fin n → ℝ) →L[ℝ] ℝ
   intro i hi
   rw [map_smul,smul_eq_mul]
 
-lemma derivative_sq_le_gradient_sum {n : ℕ} (L : (Fin n → ℝ) →L[ℝ] ℝ)
-    (w : Fin n → ℝ) :
+lemma derivative_sq_le_gradient_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (L : (ι → ℝ) →L[ℝ] ℝ) (w : ι → ℝ) :
     (L w)^2≤(∑ i,(L (Pi.single i 1))^2)*(∑ i,(w i)^2) := by
   rw [derivative_eq_sum_coordinates]
   simpa only [mul_comm] using
@@ -1611,5 +1612,260 @@ theorem productBalls_variance_le_of_local {r R : ℝ} (hr : 0<r) (hrR : r<R)
   rwa [hμ] at hv
 
 end LocalDomain
+
+/-! ## Euclidean block coordinates and normalized transport -/
+
+section BlockCoordinates
+
+open scoped ENNReal
+
+variable {ι κ : Type*} [Fintype ι] [Fintype κ]
+
+lemma volume_preserving_curry :
+    MeasurePreserving (MeasurableEquiv.curry ι κ ℝ) := by
+  have h : MeasurePreserving (MeasurableEquiv.curry ι κ ℝ).symm := by
+    refine ⟨(MeasurableEquiv.curry ι κ ℝ).symm.measurable,?_⟩
+    apply (Measure.pi_eq (μ := fun _ : ι × κ => (volume : Measure ℝ)) ?_).symm
+    intro s hs
+    rw [Measure.map_apply (MeasurableEquiv.curry ι κ ℝ).symm.measurable (MeasurableSet.univ_pi hs)]
+    have he : (MeasurableEquiv.curry ι κ ℝ).symm ⁻¹' univ.pi s=
+        univ.pi (fun i : ι => univ.pi (fun j : κ => s (i,j))) := by
+      ext x
+      simp [MeasurableEquiv.coe_curry_symm,Prod.forall]
+    rw [he,volume_pi_pi]
+    simp only [volume_pi_pi]
+    rw [Fintype.prod_prod_type]
+  exact h.symm
+
+/-- Flattened real coordinates and a finite product of Euclidean blocks. -/
+def blockCoordinates : (ι × κ → ℝ) ≃L[ℝ] (ι → EuclideanSpace ℝ κ) :=
+  LinearEquiv.toContinuousLinearEquiv {
+    toFun := fun x i => WithLp.toLp 2 (fun j => x (i,j))
+    invFun := fun A p => A p.1 p.2
+    left_inv := by intro x;ext p;rfl
+    right_inv := by intro A;funext i;ext j;rfl
+    map_add' := by intro x y;funext i;ext j;rfl
+    map_smul' := by intro r x;funext i;ext j;rfl }
+
+@[simp] lemma blockCoordinates_apply (x : ι × κ → ℝ) (i : ι) (j : κ) :
+    blockCoordinates x i j=x (i,j) := rfl
+
+lemma volume_preserving_blockCoordinates :
+    MeasurePreserving (blockCoordinates (ι := ι) (κ := κ)) := by
+  have hc := volume_preserving_curry (ι := ι) (κ := κ)
+  have hb := volume_preserving_pi (ι := ι) (fun _ => PiLp.volume_preserving_toLp κ)
+  exact hb.comp hc
+
+lemma blockCoordinates_norm_square (x : ι × κ → ℝ) :
+    (∑i : ι,‖blockCoordinates x i‖^2)=∑p : ι × κ,(x p)^2 := by
+  simp only [EuclideanSpace.real_norm_sq_eq,blockCoordinates_apply,Fintype.sum_prod_type]
+
+lemma blockCoordinates_preimage_closedBall {r : ℝ} (hr : 0≤r) :
+    (blockCoordinates (ι := ι) (κ := κ)) ⁻¹' Metric.closedBall 0 r=productBalls r := by
+  ext x
+  simp only [mem_preimage,Metric.mem_closedBall,dist_zero_right,productBalls,mem_ofPred_eq]
+  rw [pi_norm_le_iff_of_nonneg hr]
+  apply forall_congr'
+  intro i
+  rw [←sq_le_sq₀ (norm_nonneg _) hr,EuclideanSpace.real_norm_sq_eq]
+  rfl
+
+lemma integral_blockCoordinates (f : (ι → EuclideanSpace ℝ κ) → ℝ)
+    {r : ℝ} (hr : 0≤r) :
+    (∫x in productBalls r,f (blockCoordinates x))=∫A in Metric.closedBall 0 r,f A := by
+  have h := volume_preserving_blockCoordinates (ι := ι) (κ := κ)
+  have hm : MeasurableEmbedding (blockCoordinates (ι := ι) (κ := κ)) :=
+    blockCoordinates.toHomeomorph.measurableEmbedding
+  have hh := h.setIntegral_preimage_emb hm f (Metric.closedBall 0 r)
+  rw [blockCoordinates_preimage_closedBall hr] at hh
+  exact hh
+
+lemma volume_restrict_closedBall_eq_ball {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasureSpace E] [BorelSpace E]
+    [Measure.IsAddHaarMeasure (volume : Measure E)] (x : E) {r : ℝ} (hr : r≠0) :
+    volume.restrict (Metric.closedBall x r)=volume.restrict (Metric.ball x r) := by
+  apply Measure.restrict_congr_set
+  rw [ae_eq_set]
+  constructor
+  · rw [Metric.closedBall_sdiff_ball]
+    exact Measure.addHaar_sphere_of_ne_zero volume x hr
+  · rw [sdiff_eq_empty.mpr Metric.ball_subset_closedBall,measure_empty]
+
+lemma integral_tilted_comp_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
+    (H F : T → ℝ) :
+    (∫x,F (e x) ∂(μ.tilted (fun x => -H (e x))))=
+      ∫y,F y ∂(ν.tilted (fun y => -H y)) := by
+  rw [integral_tilted_neg,integral_tilted_neg]
+  have h1 := he.integral_comp e.measurableEmbedding (fun y => F y*Real.exp (-H y))
+  have h2 := he.integral_comp e.measurableEmbedding (fun y => Real.exp (-H y))
+  rw [h1,h2]
+
+lemma variance_tilted_comp_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
+    (H F : T → ℝ) (hF : Measurable F) :
+    _root_.ProbabilityTheory.variance (fun x => F (e x)) (μ.tilted (fun x => -H (e x)))=
+      _root_.ProbabilityTheory.variance F (ν.tilted (fun y => -H y)) := by
+  have hcomp : Measurable (fun x => F (e x)) := hF.comp e.measurable
+  rw [_root_.ProbabilityTheory.variance_eq_integral hcomp.aemeasurable,
+    _root_.ProbabilityTheory.variance_eq_integral hF.aemeasurable,
+    integral_tilted_comp_equiv e he H F]
+  exact integral_tilted_comp_equiv e he H
+    (fun y => (F y-(∫z,F z ∂ν.tilted (fun z => -H z)))^2)
+
+lemma measurePreserving_tilted_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
+    (H : T → ℝ) :
+    MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) := by
+  refine ⟨e.measurable,?_⟩
+  ext s hs
+  rw [Measure.map_apply e.measurable hs,tilted_apply_eq_ofReal_integral' _ (hs.preimage e.measurable),
+    tilted_apply_eq_ofReal_integral' _ hs]
+  have hZ := he.integral_comp e.measurableEmbedding (fun y => Real.exp (-H y))
+  rw [hZ]
+  congr 1
+  exact he.setIntegral_preimage_emb e.measurableEmbedding
+    (fun y => Real.exp (-H y)/(∫y,Real.exp (-H y) ∂ν)) s
+
+lemma blockCoordinates_restrict {r : ℝ} (hr : 0≤r) :
+    MeasurePreserving (blockCoordinates (ι := ι) (κ := κ))
+      (volume.restrict (productBalls r)) (volume.restrict (Metric.closedBall 0 r)) := by
+  have h := volume_preserving_blockCoordinates (ι := ι) (κ := κ)
+  have hm : MeasurableEmbedding (blockCoordinates (ι := ι) (κ := κ)) :=
+    blockCoordinates.toHomeomorph.measurableEmbedding
+  have hh := h.restrict_preimage_emb hm (Metric.closedBall 0 r)
+  rw [blockCoordinates_preimage_closedBall hr] at hh
+  exact hh
+
+lemma integral_blockCoordinates_tilted (H F : (ι → EuclideanSpace ℝ κ) → ℝ)
+    {r : ℝ} (hr : 0≤r) :
+    (∫x,F (blockCoordinates x)
+      ∂((volume.restrict (productBalls r)).tilted (fun x => -H (blockCoordinates x))))=
+      ∫y,F y ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun y => -H y)) :=
+  integral_tilted_comp_equiv (blockCoordinates.toHomeomorph.toMeasurableEquiv)
+    (blockCoordinates_restrict hr) H F
+
+lemma variance_blockCoordinates_tilted (H F : (ι → EuclideanSpace ℝ κ) → ℝ)
+    (hF : Measurable F) {r : ℝ} (hr : 0≤r) :
+    _root_.ProbabilityTheory.variance (fun x => F (blockCoordinates x))
+      ((volume.restrict (productBalls r)).tilted (fun x => -H (blockCoordinates x)))=
+      _root_.ProbabilityTheory.variance F
+        ((volume.restrict (Metric.closedBall 0 r)).tilted (fun y => -H y)) :=
+  variance_tilted_comp_equiv (blockCoordinates.toHomeomorph.toMeasurableEquiv)
+    (blockCoordinates_restrict hr) H F hF
+
+lemma blockCoordinates_norm_le (x : ι × Fin 3 → ℝ) : ‖blockCoordinates x‖≤2*‖x‖ := by
+  rw [pi_norm_le_iff_of_nonneg (by positivity)]
+  intro i
+  have he := EuclideanSpace.real_norm_sq_eq (blockCoordinates x i)
+  simp only [blockCoordinates_apply] at he
+  have hs : (∑j : Fin 3,(x (i,j))^2)≤3*‖x‖^2 := by
+    have hc (j : Fin 3) : (x (i,j))^2≤‖x‖^2 := by
+      have h := norm_le_pi_norm x (i,j)
+      rw [Real.norm_eq_abs] at h
+      rw [←sq_abs (x (i,j))]
+      exact (sq_le_sq₀ (abs_nonneg _) (norm_nonneg x)).mpr h
+    have h := Finset.sum_le_sum (fun j (_ : j∈(Finset.univ : Finset (Fin 3))) => hc j)
+    simpa using h
+  nlinarith [norm_nonneg (blockCoordinates x i),norm_nonneg x]
+
+variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_comp_linear_apply_on_open (f : D → ℝ) (A : E →L[ℝ] D)
+    {s : Set D} (hs : IsOpen s) (hf : ContDiffOn ℝ 2 f s) (x u v : E) (hx : A x∈s) :
+    fderiv ℝ (fderiv ℝ (fun y => f (A y))) x u v=
+      fderiv ℝ (fderiv ℝ f) (A x) (A u) (A v) := by
+  have hp := hs.preimage A.continuous
+  have h := A.iteratedFDerivWithin_comp_right hf hs.uniqueDiffOn hp.uniqueDiffOn hx
+    (by norm_num : (2:ℕ∞ω)≤2)
+  rw [iteratedFDerivWithin_of_isOpen 2 hp hx,iteratedFDerivWithin_of_isOpen 2 hs hx] at h
+  have h' := congrArg (fun B => B (fun i : Fin 2 => if i.val=0 then u else v)) h
+  simpa only [iteratedFDeriv_two_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    Fin.val_zero,Fin.val_one,ite_true,zero_ne_one,one_ne_zero,ite_false,Function.comp_def] using h'
+
+/-- Variance control on the normalized law of a product of three-dimensional open balls.
+The curvature and gradient bounds are required on the larger ball of radius `2*r`. -/
+theorem euclideanBlock_variance_le [DecidableEq ι] {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H F G : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀x,‖x‖≤2*r→
+      (∑i : ι × Fin 3,(fderiv ℝ F x (blockCoordinates (Pi.single i 1)))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (∫ x,G x ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)))/c := by
+  let A := blockCoordinates (ι := ι) (κ := Fin 3)
+  have hnorm (x : ι × Fin 3 → ℝ) (hx : x∈Icc (fun _ => -r) (fun _ => r)) : ‖A x‖≤2*r :=
+    (blockCoordinates_norm_le x).trans (mul_le_mul_of_nonneg_left (norm_le_of_mem_symmetric_box hr.le hx) (by norm_num))
+  have hH_on : ContDiffOn ℝ 2 H (Metric.ball 0 R) := by
+    intro y hy
+    exact (hH y (by simpa only [Metric.mem_ball,dist_zero_right] using hy)).contDiffWithinAt
+  have hloc (x : ι × Fin 3 → ℝ) (hx : ‖x‖<R/2) :
+      ContDiffAt ℝ 2 (fun y => H (A y)) x :=
+    (hH (A x) ((blockCoordinates_norm_le x).trans_lt (by linarith))).comp x A.contDiff.contDiffAt
+  have h := productBalls_variance_le_of_local hr (show r<R/2 by linarith)
+    (fun x => H (A x)) (fun x => F (A x)) (fun x => G (A x)) hloc
+    (hF.comp A.contDiff) (hG.comp A.contDiff) hc
+    (by
+      intro x hx w
+      change c*(∑i,(w i)^2)≤fderiv ℝ (fderiv ℝ (fun z => H (A.toContinuousLinearMap z))) x w w
+      rw [hessian_comp_linear_apply_on_open H A.toContinuousLinearMap Metric.isOpen_ball hH_on x w w
+        (by simpa only [Metric.mem_ball,dist_zero_right,ContinuousLinearEquiv.coe_coe] using (hnorm x hx).trans_lt hrR)]
+      simp only [ContinuousLinearEquiv.coe_coe]
+      have hh := hcurv (A x) (hnorm x hx) (A w)
+      simpa only [A,blockCoordinates_norm_square] using hh)
+    (by
+      intro x hx
+      change (∑i : ι × Fin 3,(fderiv ℝ (fun z => F (A.toContinuousLinearMap z)) x (Pi.single i 1))^2)≤G (A x)
+      simp_rw [fderiv_comp_linear_apply F (hF.of_le (by norm_num)) A.toContinuousLinearMap]
+      simp only [ContinuousLinearEquiv.coe_coe]
+      exact hgrad (A x) (hnorm x hx))
+  change _root_.ProbabilityTheory.variance (fun x => F (blockCoordinates x))
+      ((volume.restrict (productBalls r)).tilted (fun x => -H (blockCoordinates x)))≤
+    (∫x,G (blockCoordinates x) ∂((volume.restrict (productBalls r)).tilted (fun x => -H (blockCoordinates x))))/c at h
+  rw [variance_blockCoordinates_tilted H F hF.continuous.measurable hr.le,
+    integral_blockCoordinates_tilted H G hr.le,
+    volume_restrict_closedBall_eq_ball (0 : ι → EuclideanSpace ℝ (Fin 3)) hr.ne'] at h
+  exact h
+
+lemma pi_norm_sq_le_sum_sq {I : Type*} [Fintype I] {V : I → Type*}
+    [∀i,NormedAddCommGroup (V i)] (v : ∀i,V i) : ‖v‖^2≤∑i,‖v i‖^2 := by
+  have hs : 0≤∑i,‖v i‖^2 := Finset.sum_nonneg (fun i _ => sq_nonneg _)
+  have h : ‖v‖≤Real.sqrt (∑i,‖v i‖^2) := by
+    apply (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr
+    intro i
+    apply (Real.le_sqrt (norm_nonneg _) hs).mpr
+    exact Finset.single_le_sum (s := Finset.univ) (f := fun j => ‖v j‖^2)
+      (fun j _ => sq_nonneg _) (Finset.mem_univ i)
+  nlinarith [Real.sq_sqrt hs,norm_nonneg v,Real.sqrt_nonneg (∑i,‖v i‖^2)]
+
+/-- The Euclidean coordinate gradient is controlled without a factor for the number of blocks. -/
+lemma sum_blockBasis_sq_le_opNorm_sq [DecidableEq ι] [DecidableEq κ]
+    (L : (ι → EuclideanSpace ℝ κ) →L[ℝ] ℝ) :
+    (∑p : ι × κ,(L (blockCoordinates (Pi.single p 1)))^2)≤‖L‖^2 := by
+  let a : ι × κ → ℝ := fun p => L (blockCoordinates (Pi.single p 1))
+  let A := blockCoordinates (ι := ι) (κ := κ)
+  let q : ℝ := ∑p,(a p)^2
+  have hq : 0≤q := Finset.sum_nonneg (fun p _ => sq_nonneg _)
+  have hL : L (A a)=q := by
+    have h := derivative_eq_sum_coordinates (L.comp A.toContinuousLinearMap) a
+    change L (A a)=∑p,a p*L (A (Pi.single p 1)) at h
+    simpa only [A,a,q,pow_two] using h
+  have hn : ‖A a‖^2≤q := by
+    simpa only [A,blockCoordinates_norm_square,q] using pi_norm_sq_le_sum_sq (A a)
+  have hbound := L.le_opNorm (A a)
+  rw [hL,Real.norm_eq_abs,abs_of_nonneg hq] at hbound
+  have hs : q^2≤‖L‖^2*‖A a‖^2 := by
+    have hh := (sq_le_sq₀ hq (mul_nonneg (norm_nonneg L) (norm_nonneg (A a)))).mpr hbound
+    simpa only [mul_pow] using hh
+  have hq2 : q^2≤‖L‖^2*q := hs.trans (mul_le_mul_of_nonneg_left hn (sq_nonneg ‖L‖))
+  change q≤‖L‖^2
+  nlinarith [sq_nonneg ‖L‖]
+
+
+end BlockCoordinates
 
 end Mettapedia.ProbabilityTheory.LogConcave

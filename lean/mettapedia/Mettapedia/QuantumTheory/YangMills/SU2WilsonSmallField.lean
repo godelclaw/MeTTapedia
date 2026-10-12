@@ -3,6 +3,7 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mettapedia.ProbabilityTheory.LogConcave
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mathlib.Analysis.Calculus.Taylor
@@ -41,8 +42,10 @@ Small retained-link logarithms preserve these Hessian bounds. A fixed
 preconditioner constructs an interior center with explicit, volume-independent
 chart and background radii. Taylor integration proves that this center is the
 unique minimum on the chart; the implicit function theorem gives a local real
-analytic branch. This does not assert a uniform complex analytic radius or a
-covariance inequality for the nonlinear probability law. A local third-order
+analytic branch. A dimension-independent variance inequality now controls the
+actual ball-conditioned law, with an explicit Euclidean gradient majorant and
+the full Haar Hamiltonian. This does not assert spatial covariance decay or a
+uniform complex analytic radius. A local third-order
 Haar bound and plaquette incidence also give an explicit centered cubic
 remainder and quadratic domination for this same Hamiltonian.
 -/
@@ -59,6 +62,7 @@ namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
 open SU2WilsonBlockPilot SU2WilsonCoordinates
 open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
 open WilsonDyadicGeometry
+open Mettapedia.ProbabilityTheory.LogConcave
 
 abbrev LogField (n : ℕ) := CoTreeLink n → Vector
 
@@ -373,16 +377,8 @@ theorem sum_extendField_square (n : ℕ) (A : LogField n) :
 
 /-- Squared sup norm is bounded by the sum of the coordinate squares. -/
 theorem norm_square_le_sum {ι : Type*} [Fintype ι] {E : ι → Type*}
-    [∀ i, NormedAddCommGroup (E i)] (v : ∀ i,E i) : ‖v‖^2≤∑ i,‖v i‖^2 := by
-  have hs : 0≤∑ i,‖v i‖^2 := Finset.sum_nonneg (fun i _ => sq_nonneg _)
-  have h : ‖v‖≤Real.sqrt (∑ i,‖v i‖^2) := by
-    apply (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr
-    intro i
-    apply (Real.le_sqrt (norm_nonneg _) hs).mpr
-    exact Finset.single_le_sum (s := Finset.univ) (f := fun j => ‖v j‖^2)
-      (fun j _ => sq_nonneg _) (Finset.mem_univ i)
-  nlinarith [Real.sq_sqrt hs,norm_nonneg v,Real.sqrt_nonneg (∑ i,‖v i‖^2)]
-
+    [∀ i, NormedAddCommGroup (E i)] (v : ∀ i,E i) : ‖v‖^2≤∑ i,‖v i‖^2 :=
+  pi_norm_sq_le_sum_sq v
 
 theorem sum_plaquetteField_square_le (n : ℕ) (h : LogField n) :
     (∑ p : Plaquette 4 (doubleIndex n),‖plaquetteField n p h‖^2)≤64*∑ l : CoTreeLink n,‖h l‖^2 := by
@@ -1401,6 +1397,50 @@ theorem smallFieldLaw_eq_hamiltonian (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (
   congr 1
   field_simp [(coarseDensity_pos n β 1).ne',(smallNormalizer_pos n β hr hrπ).ne']
 
+
+/-- Exact normalized exponential tilt of Euclidean volume on the same open chart. -/
+theorem smallFieldLaw_eq_tilted (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    smallFieldLaw n β r=(volume.restrict (Metric.ball (0 : LogField n) r)).tilted
+      (fun A => -hamiltonian n β 1 A) := by
+  rw [smallFieldLaw_eq_hamiltonian n β hr hrπ]
+  rfl
+
+/-- A fixed chart radius for fluctuation estimates, independent of volume and coupling. -/
+def fluctuationRadius : ℝ := actionRadius/4
+
+theorem fluctuationRadius_pos : 0<fluctuationRadius := div_pos actionRadius_pos (by norm_num)
+
+theorem fluctuationRadius_le_one : fluctuationRadius≤1/4 :=
+  div_le_div_of_nonneg_right actionRadius_le_one (by norm_num)
+
+/-- Dimension-independent variance control under the actual ball-conditioned Wilson law,
+including the full Haar Jacobian. The majorant uses Euclidean coordinate derivatives. -/
+theorem smallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (F G : LogField n → ℝ) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    (hgrad : ∀ A,‖A‖≤2*r→
+      (∑i : CoTreeLink n × Fin 3,
+        (fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤G A) :
+    _root_.ProbabilityTheory.variance F (smallFieldLaw n β r)≤
+      (16384/β)*(∫ A,G A ∂smallFieldLaw n β r) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  rw [smallFieldLaw_eq_tilted n β hr hrπ]
+  have h := euclideanBlock_variance_le hr hr1 (hamiltonian n β 1) F G
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    hF hG (show 0<β/16384 by positivity)
+    (by
+      intro A hA w
+      have hh := hamiltonian_hessian_coercive n hβ
+        (hA.trans (show 2*r≤actionRadius by unfold fluctuationRadius at hrr;linarith [actionRadius_pos])) w
+      simpa only [iteratedFDeriv_two_apply] using hh)
+    hgrad
+  convert! h using 1
+  ring
 
 /-! ## Small retained logarithmic backgrounds
 
