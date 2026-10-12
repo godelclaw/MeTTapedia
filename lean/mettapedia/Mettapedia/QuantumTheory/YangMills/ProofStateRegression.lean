@@ -377,6 +377,24 @@ theorem small_field_node_checked_regression :
     yangMillsWilsonSmallFieldNode.status = .checked := rfl
 
 #check currentYangMillsSmallField_packet
+
+#check currentYangMillsSmallFieldFluctuation_packet
+#check Mettapedia.ProbabilityTheory.LogConcave.compact_log_marginal_hessian_lower
+#check Mettapedia.ProbabilityTheory.LogConcave.euclideanBlock_variance_le
+#check Mettapedia.ProbabilityTheory.LogConcave.euclideanBlock_fiber_variance_le
+#check Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_cond_partition
+#check SU2WilsonSmallField.smallFieldLaw_variance_le
+#check SU2WilsonSmallField.frozenSmallFieldLaw_variance_le
+#check SU2WilsonSmallField.smallFieldLaw_link_secondMoment_le
+#check SU2WilsonSmallField.smallFieldLaw_plaquette_variance_le
+#check SU2WilsonSmallField.exists_plaquette_variance_pos
+#check SU2WilsonSmallField.frozenSmallFieldLaw_plaquette_variance_le
+#check SU2WilsonSmallField.chart_project
+#check SU2WilsonSmallField.chart_plaquette_fiberVariance_le
+#check SU2WilsonSmallField.smallFieldLaw_covariance_decomposition
+#check SU2WilsonSmallField.law_covariance_chart_partition
+#check SU2WilsonSmallField.frozenSmallFieldLaw_local
+
 #check SU2WilsonCoordinates.measurePreserving_expChart
 #check SU2WilsonSmallField.law_eq_hamiltonian
 #check SU2WilsonSmallField.hamiltonian_hessian_local

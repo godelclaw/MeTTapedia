@@ -49,6 +49,8 @@ being a slogan and becomes a checked theorem.
 | Higher-order probability | `HigherOrderProbability/` (6) | probabilities over probabilities — **has its own [README](HigherOrderProbability/README.md)** |
 | Free / quantum probability | `FreeProbability/` (2), `QuantumProbability/` (1), `QuantumProbability.lean` | non-commutative probability |
 | Optimal transport / Markov category | `OptimalTransport/` (1), `MarkovCategory/` (1) | transport and categorical views of probabilistic maps |
+| Log-concave fluctuations | `LogConcave.lean` | interval Brascamp–Lieb, exact Schur marginalization, finite-box induction, and dimension-independent variance bounds on products of Euclidean balls |
+| Event conditioning | `ConditionalMoments.lean` | exact expectation and covariance decompositions, with original event probabilities and conditional-mean terms, including null events |
 | Distributions & structures | `Distributions/` (2), `Structures/` (1), `Common/` (6), `Foundations/` (1) | shared building blocks (e.g. valuations, common foundations) |
 | Bridges & unification | `MeasureBridge.lean`, `Unified.lean`, `UnifiedProbabilityBridge.lean`, `CommonFoundations.lean`, `AssociativityTheorem.lean`, `FiniteMeasureSupport.lean`, `Basic.lean` | ties the strands to Mathlib measure theory and to one another |
 
@@ -63,11 +65,19 @@ being a slogan and becomes a checked theorem.
 
 This umbrella directory's **directly-owned** files (i.e. everything *except* the
 `Hypercube/` and `HigherOrderProbability/` subtrees, which each have their own
-README and report their own status) total **74 `.lean` files**, with exactly **one** open
+README and report their own status) total **124 `.lean` files**, with exactly **one** open
 `sorry`, in the work-in-progress `FreeProbability/Basic.lean`. There are no source-level
 `axiom` declarations in this scope (a source grep, *not* a per-theorem `#print axioms`
 audit, so a theorem can still inherit a standard Mathlib axiom transitively), and nothing
 in this scope uses `native_decide`.
+
+`LogConcave.lean` also treats local smooth Hamiltonians, arbitrary frozen
+coordinate subsets, and exact transport between compact charts and restricted
+volume. Its variance theorem uses Euclidean tangent energies and a C² gradient
+majorant; a chart sup norm specifies the domain. The same curvature constant
+survives finite-dimensional integration and the product-ball barrier limit.
+These two probability modules have an exhaustive declaration audit allowing
+only `propext`, `Classical.choice` and `Quot.sound`.
 
 The `Hypercube/` and `HigherOrderProbability/` subtrees report their own status in
 their own READMEs; both are `sorry`-free as of this writing.

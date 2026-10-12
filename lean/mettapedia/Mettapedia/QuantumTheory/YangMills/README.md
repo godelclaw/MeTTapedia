@@ -883,8 +883,8 @@ sum_j exp(eta* dist(i,j)) |(H^-1)_ij| <= C*/beta.
 ```
 
 The indices include all three color coordinates. This is a pointwise
-inverse-Hessian estimate. A functional inequality relating it to nonlinear
-covariance remains to be proved.
+inverse-Hessian estimate. A spatial mixing inequality relating it to nonlinear
+covariance decay remains to be proved.
 
 `smallFieldLaw` is exact conditioning on the sup ball of radius r.
 For `0<r<=pi`, it is a probability measure with density
@@ -920,11 +920,65 @@ the full Hessian form at A*. Both the center and Hessian include the Haar
 contribution. This pointwise comparison does not bound a partition ratio or
 nonlinear covariance uniformly in volume.
 
-These theorems establish nonlinear coordinates, stiffness and an interior
-center for a concrete version of v14 Appendix F.3 B2. The next task is a
-functional inequality and a spatial covariance bound for the normalized
-nonlinear chart law, followed by local chart-complement costs and retained
-background averaging. Analytic cumulants with common radius loss, generated
-interaction stability and the positive-time heat-kernel implementation
-remain separate. `currentYangMillsSmallField_packet` and
-`yangMillsWilsonSmallFieldNode` record this scope in `ProofState`.
+The actual ball chart now has a dimension-independent scalar variance theorem.
+`ProbabilityTheory.LogConcave` proves the interval Brascamp–Lieb inequality,
+the exact marginal Hessian and its Schur lower bound on a fixed parameter
+slice, finite-box induction and passage to product balls by convex barriers.
+The lower curvature constant is preserved. Local C² extension resolves chart
+regularity. The Wilson theorem retains the complete Haar Hamiltonian.
+
+Fix `fluctuationRadius = r*/4`, `C_A = 49152` and
+`C_V = 824633720832 exp(8)` before volume, subset and exterior data. For
+`beta>=beta*` and `0<r<=fluctuationRadius`,
+`smallFieldLaw_variance_le` gives `Var(F)<=16384 E(G)/beta` for globally C²
+`F,G` whose Euclidean squared gradient is bounded by G on the doubled chart.
+`frozenSmallFieldLaw_variance_le` gives the same inequality for any subset of
+free links, with every exterior link of norm at most r and the exact frozen
+normalizer.
+
+Actual conjugation symmetries force zero coordinate means in the full
+identity-background chart law. The physical-observable bounds are
+
+```
+beta E |A_l|^2 <= 49152,
+Var(beta V_p) <= 824633720832 exp(8).
+```
+
+`V_p` is the actual Wilson plaquette on the ordered section. Its derivative
+majorant uses only its four fine links. `exists_plaquette_variance_pos` gives
+an integrated-link plaquette with strictly positive variance at every volume,
+for any beta>0 and 0<r<=pi. Frozen exteriors retain shifted means:
+`beta E |A_l|^2 <= C_A + beta |E A_l|^2`, and their plaquette bound includes
+`16384 beta G_p(frozenMeanField)`, where
+`G_p(A)=(16 exp(4))^2 sum_(four links) |extendField A|^2`. These frozen
+variables are co-tree coordinates within the identity coarse fiber; the
+result does not extend to arbitrary retained coarse configurations.
+
+`chart_project` and `chart_fiberCovariance` identify these frozen laws with
+the existing exact weighted integration maps. Their generated exterior
+weight and conditional-mean covariance are explicit in
+`smallFieldLaw_covariance_decomposition`; `chart_plaquette_fiberVariance_le`
+instantiates its fiber term with the quantitative bound.
+`law_covariance_chart_partition` retains the original chart and complement
+probabilities, both covariances, and the product of differences of conditional
+means. No small-field approximation of the whole-volume law is inferred.
+`frozenSmallFieldLaw_local` proves that admissible exterior changes farther
+than one unit from the integrated subset leave its normalized law unchanged,
+at every real beta and 0<r<pi.
+
+These results supply scalar fluctuation control for a concrete version of
+v14 Appendix F.3 B2/J.6. Spatial covariance remains open. The finite-colour
+heat-bath approach needs volume-independent approximate tensorization on the
+actual product-ball law. Ascolani–Lavenant–Zanella, Corollary 3.7, assumes a
+globally defined finite convex potential; a bounded-domain passage is still
+required. The local Hessian ratio `2^23` is only a candidate constant.
+The existing Maxwell diagnostic's `--comparison-side 6` mode gives the exact
+integer value `-28998` for the all-ones test of `diag(Q)-|offdiag(Q)|`.
+This excludes positivity of that tested comparison matrix, not other methods;
+it is computation rather than a Lean certificate.
+
+Local chart-complement costs, retained-background averaging, analytic
+cumulants with common radius loss, generated-interaction stability and the
+positive-time heat-kernel implementation remain separate.
+`currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`
+and `yangMillsWilsonSmallFieldNode` record the proved scope in `ProofState`.
