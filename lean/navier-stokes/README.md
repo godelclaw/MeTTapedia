@@ -305,6 +305,24 @@ supported by complete exact operators and independent original NS
 derivatives, not new Lean PDE certificates. The earlier cutoff cost
 still prevents a uniform all-scale conclusion.
 
+The [physical reflection average](labs/README.md#physical-reflection-averaging-and-original-covariance-payment)
+derives a complete alternative consumer from observers of the same actual
+history. The coupled family preserves three physical affine reflections
+on every available smooth prefix at every finite independent amplitude;
+its spatial covariance therefore stays diagonal. Original kinetic energy
+and viscosity absorb intrinsic covariance work through one original bank
+and a finite growth cap. The averaged reserve still controls full departure
+and retains both physical pressure and every planar/coarse output return.
+Cancelling pressure by increasing the averaging coefficient loses
+fourth-moment coercivity, even in that reflection class: explicit global
+unforced shear flows give an unbounded moment-to-observer ratio. This
+rejects uniform averaging as a pure cancellation repair. The complete
+signed pressure/return payment remains **open**, as does the preceding
+fixed-centre fine-history payment. The physical consumer, symmetry law and
+resource prices are analytic, supported by exact complete operators,
+translation checks and independent original NS derivatives; they are not
+new Lean PDE certificates or complete-family regularity.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

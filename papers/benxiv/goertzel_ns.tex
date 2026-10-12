@@ -416,6 +416,17 @@ is then strictly depleting at every nondegenerate independent amplitude.
 Its complete repeated history, changing scales and continuation remain
 open; the local sign cannot be restarted.
 
+Section~\ref{sec:current-reflection-average} tests uniform mixing of
+reflection centres. The actual coupled family preserves three physical
+reflection symmetries throughout every available smooth prefix, forcing
+its spatial covariance to remain diagonal. One original kinetic and
+viscous price absorbs intrinsic covariance work in an averaged reserve.
+Its remaining bill retains pressure and all discarded-output returns.
+Cancelling pressure by increasing the averaging coefficient removes
+fourth-moment coercivity, even in this reflection class. Uniform averaging
+therefore does not supply the missing complete-history payment; local
+spatial correlations and their evolution remain essential obligations.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -14404,6 +14415,239 @@ recurrences. Static fixtures are not asserted as later coupled seams.
 All-prefix prices and local PDE transfers are analytic, not newly
 Lean-certified. Different discounts do not order signed histories.
 
+\subsection{Physical reflection averaging and its original covariance price}
+\label{sec:current-reflection-average}
+
+Uniform reflection mixing tests whether the odd-sector blind spot can be
+repaired without losing the norm required for continuation. For a centre
+$z\in\mathbb T^3$ set $J_zv(x)=v(2z-x)$ and
+$e_z=(v+J_zv)/2$, $o_z=(v-J_zv)/2$. Let $M_z(v)$ be the joint
+contrast \eqref{eq:current-joint-phase-moment}, and use normalized
+periodic means throughout. Write
+\[
+ C=\int v\otimes v,\quad E_v=\operatorname{tr}C,\quad
+ F_v=\int|v|^4,\quad
+ Q(C)=\tfrac14E_v^2+\tfrac12\operatorname{tr}(C^2).
+\]
+The complete two-point contrast polynomial is
+\[
+ \tfrac38(|x|^4+|y|^4)-\tfrac14|x|^2|y|^2
+                              -\tfrac12(x\cdot y)^2.
+\]
+The finite-cover map $(x,z)\mapsto(x,2z-x)$ preserves product Haar
+measure. Hence the exact averaged observer and its coercivity are
+\begin{equation}\label{eq:current-reflection-average-observer}
+\begin{split}
+ \overline M(v)&=\int_zM_z(v)=\tfrac34F_v-Q(C),\\
+ \tfrac5{12}E_v^2&\le Q(C)\le\tfrac34E_v^2\le\tfrac34F_v,\\
+ F_v-\alpha\overline M(v)&=(1-3\alpha/4)F_v+\alpha Q(C).
+\end{split}
+\end{equation}
+The bounds follow from positive semidefiniteness of $C$:
+$E_v^2/3\le\operatorname{tr}(C^2)\le E_v^2$.
+For a source $\eta$ put
+$C_\eta=\int(v\otimes\eta+\eta\otimes v)$. The full variation is
+\[
+ D\overline M[v;\eta]=\tfrac34DF[v;\eta]-DQ(C)[C_\eta],\qquad
+ DQ(C)[C_\eta]=\tfrac12E_v\operatorname{tr}C_\eta
+                                  +\operatorname{tr}(CC_\eta).
+\]
+
+\paragraph{Pressure and every boundary return remain.}
+Keep the actual fine source $\eta_h=(I-Q_K)R\mathcal N(v,v)$.
+Since $v=(I-Q_K)Rv$, orthogonality gives
+$\operatorname{tr}C_{\eta_h}=2\langle v,\mathcal N(v,v)\rangle=0$.
+Define
+\[
+ \ell_{\rm out}=\mathcal N(v,v)-\eta_h,\qquad
+ L_{\rm out}=DF[v;\ell_{\rm out}].
+\]
+This source includes the complete planar output $\Pi\mathcal N(v,v)$,
+with arbitrarily high horizontal modes, as well as the coarse
+$Q_KR\mathcal N(v,v)$. It cannot be discarded. Full transport
+cancels in $DF[v;\mathcal N(v,v)]=\mathcal P(v)$, so
+\begin{equation}\label{eq:current-reflection-average-bill}
+ \overline{\mathcal J}
+ =\mathcal P(v)-\alpha D\overline M[v;\eta_h]
+ =(1-3\alpha/4)\mathcal P(v)+\tfrac{3\alpha}{4}L_{\rm out}
+                       +\alpha\operatorname{tr}(CC_{\eta_h}).
+\end{equation}
+Here $\mathcal P$ is quartic-moment pressure work, not cubic
+vorticity stretching. Fine $v$ is not an autonomous NS flow.
+
+\paragraph{Intrinsic covariance has an original absorption price.}
+Let $G_v=\|\nabla v\|_2^2$ and $\alpha=1/8$. Test $C_{\eta_h}$
+against a constant symmetric matrix $T$ of Frobenius norm one.
+The complete high, $R$ and Leray projections are self-adjoint,
+commute with derivatives and contract their $L^2$ norms. Thus
+integration by parts gives
+\[
+ |T:C_{\eta_h}|
+ \le2\|\nabla((I-Q_K)R\mathbb P(Tv))\|_2\|v\otimes v\|_2
+ \le2\sqrt{G_vF_v}.
+\]
+The test $Tv$ need not be solenoidal. Duality and $\|C\|_F\le E_v$
+give the complete price
+\begin{equation}\label{eq:current-reflection-covariance-price}
+\begin{split}
+ |\alpha\operatorname{tr}(CC_{\eta_h})|
+ &\le2\alpha E_v\sqrt{G_vF_v}
+ \le\nu F_v+\frac{\alpha^2E_v^2G_v}{\nu}\\
+ &\le8\nu F_r+b_{\rm cov},\qquad
+ b_{\rm cov}=8\nu B^4+\frac{\alpha^2E_v^2G_v}{\nu}.
+\end{split}
+\end{equation}
+Here $F_r=\|r\|_4^4$, $B=\|Q_Kr\|_\infty$ and
+$F_v\le8(F_r+B^4)$. On every available original smooth mean-zero
+unforced periodic prefix, ordinary kinetic dissipation and the original
+heat parent give
+\[
+ E_v\le4E_0e^{-2\nu t},\quad
+ \int_0^T G_v\le\frac{2E_0}{\nu},\quad
+ B\le B_0e^{-\nu t},\quad B_0=2\sqrt{n_KE_0}.
+\]
+Consequently one finite original additive cap is
+\begin{equation}\label{eq:current-reflection-covariance-bank}
+ \int_0^T b_{\rm cov}\le B_{\rm cov}
+        =2B_0^4+\frac{32\alpha^2E_0^3}{\nu^2}.
+\end{equation}
+The growth cap is $8\nu H$. This absorbs covariance into a reserve;
+it does not independently bound its absolute history while $F_r$
+remains uncontrolled. The unforced kinetic premises are essential.
+
+\begin{proposition}[Averaged physical consumer; analytic]
+\label{prop:current-reflection-average-consumer}
+Apply Proposition~\ref{prop:current-coarse-receiver-payment} to every
+translated observer of the same actual history. Its original norm
+prices, banks and causal discount $\omega$ are translation invariant.
+Let $\overline W_R$ be the normalized centre average of those reserves
+and set
+\[
+\begin{split}
+ \overline{\mathcal D}_R
+  &=\tfrac9{256}D_r+\tfrac{25}{256}\int_z(D_{e_z(r)}+D_{o_z(r)}),\\
+ R_{\rm cov}&=B_{\rm cov}-\int_0^t b_{\rm cov},\quad
+ \chi_{\rm cov}=e^{-(32/29)8\nu t},\quad
+ \Omega=\chi_{\rm cov}\omega,\quad
+ U=\chi_{\rm cov}\overline W_R+R_{\rm cov}.
+\end{split}
+\]
+Then $R_{\rm cov}\ge0$ on every available same-original prefix and
+\begin{equation}\label{eq:current-reflection-average-consumer}
+\begin{split}
+ U&\ge\tfrac{29}{32}\Omega F_r,\\
+ U(0)&=B_C+R_P(0)+B_a+B_\ell+B_R+B_{\rm cov},\\
+ U'+\Omega\overline{\mathcal D}_R
+   &\le\Omega\bigl[\tfrac{29}{32}\mathcal P(v)
+                                  +\tfrac3{32}L_{\rm out}\bigr],\\
+ \Omega&\ge e^{-(32/29)(K_C+K_p+K_R+8\nu H)}.
+\end{split}
+\end{equation}
+Each original bank is assigned once. Complete pressure and boundary-return
+history remains unpaid; no complete-family regularity follows.
+\end{proposition}
+\begin{proof}
+Translation commutes with heat, NS, pressure and every actual projection.
+Changing spatial variables identifies the fixed-centre phase observer of
+$v(x+z)$ with $M_z(v)$. The preceding source and receiver prices are
+uniform in $z$. Average their complete consumer on the same physical
+prefix; smoothness permits differentiation under the compact integral.
+Thus $\overline W_R\ge(29/32)\omega F_r$ and
+$\overline W_R'+\omega\overline{\mathcal D}_R
+\le\omega\overline{\mathcal J}$.
+Insert \eqref{eq:current-reflection-covariance-price} and discount.
+The remaining surplus is
+\[
+ (\Omega-1)b_{\rm cov}
+ -\tfrac{32}{29}8\nu\chi_{\rm cov}
+       [\overline W_R-\tfrac{29}{32}\omega F_r]\le0.
+\]
+The original cap \eqref{eq:current-reflection-covariance-bank} makes
+$R_{\rm cov}$ nonnegative without resetting any earlier spent reserve.
+\end{proof}
+
+ONE finite original allowance and fixed $0\le\theta<1$ must still
+pay EVERY weighted prefix of the displayed two-term bill against
+$\overline{\mathcal D}_R$. That would control the full departure moment
+with original capital and the displayed finite discount cap.
+The fixed-centre $\mathcal J_v$ consumer remains valid. Different
+discounts do not order signed histories, and neither consumer is closed.
+
+\paragraph{The complete coupled family preserves a physical symmetry.}
+Physical affine reflections act as
+$T_gu(x)=S u(Sx+\pi\tau)$, including component signs.
+The original coupled datum is invariant at every finite independent
+$A,B,C$ under
+\[
+\begin{array}{c|c}
+ \operatorname{diag}S&\tau\\ \hline
+ (1,-1,1)&(0,0,0)\\
+ (1,1,-1)&(1,0,0)\\
+ (-1,1,1)&(0,1,1).
+\end{array}
+\]
+Full NS, pressure, heat and the actual projections commute with these
+operations. Smooth uniqueness therefore preserves them on EVERY
+available original prefix, with no perturbative hypothesis. Since
+$C(T_gv)=SCS$, the first two reflections force every off-diagonal
+entry of the actual fine covariance to vanish throughout that history.
+Diagonal spatial covariance is not pointwise vorticity alignment or a
+signed pressure bound.
+
+At $K=1$ the actual $v=t^3v_3+O(t^4)$ gives
+\begin{equation}\label{eq:current-reflection-average-first-return}
+ \overline{\mathcal J}(t)
+ =-\frac{A^6B^6C^6(204921308A^2+166225220B^2+277835277C^2)}
+                {2574524004433920}t^{15}+O(t^{16})<0.
+\end{equation}
+This is one original local interval for every finite $ABC\ne0$,
+$\nu>0$, not a repeatable later payment. The separately retained
+covariance and boundary-return coefficients are
+\[
+ \frac{A^6B^6C^6(8A^2-17B^2-15C^2)}{967458816},\qquad
+ -\frac{A^6B^6C^6(29590A^2+21780B^2-30629C^2)}{626913312768}.
+\]
+Both change sign across independent amplitude ratios. Complete formal
+NS derivatives and four independent full recurrences verify these
+coefficients; original local Sobolev bounds identify the PDE remainders.
+
+\paragraph{Cancelling pressure loses the required observation.}
+In \eqref{eq:current-reflection-average-bill}, taking $\alpha=4/3$
+removes the pressure coefficient but changes the corrected observer to
+$4Q(C)/3$. No uniform fourth-moment coercivity survives, even in the
+same physical reflection class. At a fixed integer $K\ge0$ take
+\[
+ w_N=\left(\sum_{m=1}^N\cos((2K+2m+1)y),0,0\right).
+\]
+These are smooth mean-zero solenoidal high shears obeying all three
+reflections. Their full nonlinearity and pressure vanish, so they have
+explicit global unforced heat evolutions at positive viscosity.
+Equal-sum Fourier pairs give
+\[
+ E_N=N/2,\qquad F_N\ge(2N^3+N)/8,\qquad
+ F_N/E_N^2\ge N+1/(2N).
+\]
+Their rank-one covariance gives $4Q/3=E_N^2$. Thus no fixed positive
+$c$ has $F-(4/3)\overline M\ge cF$ for all these admissible fields.
+These comparison flows are not asserted as reached original-heat
+departures of the coupled family. They reject this uniform cancellation
+repair, not a finite original-history allowance or regularity.
+Likewise the admissible initial pair $\pm v_3$ has equal
+$E,F,\overline M$ and opposite nonzero pressure; it is not asserted
+as a reached coupled seam. Global reflection statistics do not determine
+the signed physical cost. Spatial correlations and actual parent history
+remain necessary information for a further geometric repair.
+
+RAV1--RAV9 in \path{physical_reflection_average.py} retain complete
+pressure, planar and coarse returns, exact covariance and original-bank
+algebra, the physical symmetries and twelve translated operator checks.
+Four independent original NS recurrences verify the family coefficients.
+Actual shear comparisons test the lost coercivity. The spatial average,
+all-prefix physical price and consumer, symmetry transfer and local PDE
+arguments are analytic, not new Lean PDE certificates. The complete
+signed history, full family, arbitrary data, scales, exact certified norm
+alignment and whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -14850,6 +15094,11 @@ Coarse receivers in fine renewal
    return and negative genuinely fine first return at all amplitudes
  & Complete fine signed history remains unpaid; no local restarts,
    all-scale limit or whole-space transfer \\
+Physical reflection average and covariance
+ & Analytic all-prefix original covariance bank and full consumer;
+   complete-family symmetry, exact translations and original NS jets
+ & Pressure and every output return remain unpaid. Uniform pressure
+   cancellation loses quartic coercivity, including on actual shears \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -15258,6 +15507,16 @@ The current source entry points are:
        positive coarse receiver return and a negative first genuinely
        fine return. The complete fine history remains unpaid; physical
        transfers are analytic, not new Lean PDE certificates.
+ \item \path{physical_reflection_average.py}, with its result archive:
+       RAV1--RAV9 check the complete averaged moment and covariance,
+       physical pressure and every discarded-output return. Original
+       bank algebra supports an analytic all-prefix covariance consumer.
+       Physical reflections preserve diagonal covariance of the complete
+       coupled family; translated operator checks and four independent
+       original NS recurrences retain the actual source. Explicit unforced
+       heat shears disprove uniform quartic coercivity at the pressure
+       cancellation coefficient. Complete signed history remains open;
+       the physical transfers are analytic, not new Lean PDE certificates.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

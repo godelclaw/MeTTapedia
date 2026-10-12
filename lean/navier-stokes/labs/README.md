@@ -72450,3 +72450,146 @@ the new bank grows at most as `K^11`, with no uniform all-scale limit.
 Different discounts do not order signed histories.
 
     python3 lean/navier-stokes/labs/physical_coarse_receiver_payment.py
+
+## Physical reflection averaging and original covariance payment
+
+`physical_reflection_average.py` tests uniform mixing of reflection
+centres against the complete physical source and continuation observer.
+It derives an analytic original covariance payment, and a precise
+obstruction to cancelling pressure through this uniform average.
+
+On the normalized period-`2pi` torus set
+
+    J_z v(x)=v(2z-x), e_z=(v+J_z v)/2,o_z=(v-J_z v)/2,
+    M_z=2 integral |e_z|^2|o_z|^2+4 integral(e_z dot o_z)^2,
+    C=integral v tensor v,E_v=trace C,F_v=integral |v|^4,
+    Q(C)=E_v^2/4+trace(C^2)/2.
+
+The exact two-point polynomial and product Haar measure give
+
+    Mbar=average_z M_z=3F_v/4-Q(C),
+    5E_v^2/12<=Q(C)<=3E_v^2/4<=3F_v/4,
+    F_v-alpha Mbar=(1-3alpha/4)F_v+alpha Q(C).
+
+For `C_eta=integral(v tensor eta+eta tensor v)`, its complete variation is
+`DMbar[v;eta]=3DF[v;eta]/4-DQ(C)[C_eta]`, where
+`DQ=E_v trace(C_eta)/2+trace(C C_eta)`.
+Keep the actual fine source `eta_h=(I-Q_K)R N(v,v)`. Orthogonality and
+kinetic transport cancellation give `trace C_eta_h=0`.
+Define the **complete** discarded-output return
+
+    ell_out=N(v,v)-eta_h=Pi N(v,v)+Q_K R N(v,v),
+    L_out=DF[v;ell_out].
+
+The planar output includes arbitrarily high horizontal frequencies.
+It is not exhausted by the finite coarse cube. Complete transport and
+pressure give
+
+    Jbar=P(v)-alpha DMbar[v;eta_h]
+        =(1-3alpha/4)P(v)+(3alpha/4)L_out+alpha trace(C C_eta_h).
+
+`P` is quartic-moment pressure work, not ordinary cubic vorticity
+stretching. Fine `v` is not an autonomous NS solution. The actual
+pressure, projections, generated parents and returned modes remain.
+
+For every unit Frobenius-norm symmetric matrix test, integration by parts
+through the actual high, R and Leray projections gives
+`||C_eta_h||_F<=2sqrt(G_v F_v)`, with `G_v=||grad v||2^2`.
+The projected matrix test need not already be solenoidal. Positive
+covariance gives `||C||_F<=E_v`, so at `alpha=1/8`,
+
+    |alpha trace(C C_eta_h)|<=nu F_v+alpha^2 E_v^2 G_v/nu
+        <=8nu F_r+b_cov,
+    b_cov=8nu B^4+alpha^2 E_v^2 G_v/nu,
+    B=||Q_K r||infty,F_r=||r||4^4.
+
+Every available same-original smooth mean-zero unforced prefix has
+`E_v<=4E0 exp(-2nu t)`, `integral G_v<=2E0/nu` and
+`B<=B0 exp(-nu t)`, with `B0=2sqrt(n_K E0)`. Thus
+
+    integral b_cov<=B_cov=2B0^4+32alpha^2 E0^3/nu^2,
+    covariance growth cap=8nu H.
+
+This is absorption into a coercive reserve. It does not bound the
+absolute covariance history independently while `F_r` is uncontrolled.
+Its kinetic premises use the absence of external forcing.
+
+Translate the previously derived full physical consumer across all
+reflection centres of the **same actual history**. All original norm
+prices, causal discounts and banks are translation invariant. Let
+`Wbar_R` be the average of those reserves. Set
+
+    Dbar=9D_r/256+25 average_z(D_even_z(r)+D_odd_z(r))/256,
+    R_cov=B_cov-integral_0^t b_cov,
+    chi_cov=exp[-(32/29)8nu t],Omega=chi_cov omega,
+    U=chi_cov Wbar_R+R_cov.
+
+The original covariance bank stays nonnegative before every prefix, and
+
+    U>=29Omega||r||4^4/32,
+    U(0)=B_C+R_P(0)+B_a+B_l+B_R+B_cov,
+    U_prime+Omega Dbar<=Omega[29P(v)/32+3L_out/32],
+    Omega>=exp[-(32/29)(K_C+K_parent+K_R+8nu H)].
+
+The discount and bank leave the nonpositive surplus
+`(Omega-1)b_cov-(32/29)8nu chi_cov[Wbar_R-29omega F_r/32]`.
+No reserve is refreshed at a later seam. ONE finite original allowance
+and fixed `theta<1` must still pay **every** weighted prefix of the
+remaining joint pressure/return bill. That payment is open; the previous
+fixed-centre `J_v` consumer also remains valid and unpaid. Different
+discounts do not order signed histories.
+
+The original independent coupled family has a useful complete-history
+symmetry. Physical affine reflections act as `S u(Sx+pi tau)`, including
+component signs. The datum is invariant under
+
+    S=(1,-1,1),tau=(0,0,0),
+    S=(1,1,-1),tau=(1,0,0),
+    S=(-1,1,1),tau=(0,1,1).
+
+Full NS, pressure, heat and the actual projections commute with them.
+Smooth uniqueness preserves these symmetries on **every** available
+original prefix at every finite independent amplitude. The actual fine
+covariance stays diagonal. This is a global spatial statistic; it does
+not prove pointwise vorticity coherence or a pressure sign.
+
+At `K=1`, full actual original NS derivatives give
+
+    Jbar(t)=-A^6B^6C^6(204921308A^2+166225220B^2+277835277C^2)
+                   *t^15/2574524004433920+O(t^16)<0.
+
+The sign holds on one original short interval for every finite `ABC!=0`
+and `nu>0`. Covariance and output-return terms separately change sign
+across independent amplitude ratios. Formal derivatives and four
+independent complete NS recurrences verify the coefficients. Local
+Sobolev remainder bounds identify the PDE interval analytically.
+Existing parents forbid restarting this local sign at later seams.
+
+At `alpha=4/3`, pressure disappears from the averaged bill but the
+corrected observer becomes `4Q(C)/3`, losing fourth-moment coercivity.
+For a fixed integer `K>=0`, the actual high shears
+`w_N=(sum_(m=1)^N cos((2K+2m+1)y),0,0)` obey the same three symmetries
+and have zero full nonlinearity and pressure, hence explicit global
+unforced heat evolutions. Equal-sum pairs give `E=N/2`,
+`F>=(2N^3+N)/8`, so `F/E^2>=N+1/(2N)` is unbounded. For their rank-one
+covariance the critical observer is exactly `E^2`. Uniform pressure
+cancellation therefore cannot retain the norm required by this consumer.
+These are admissible full-velocity comparison flows, not asserted reached
+original-heat departures or later coupled-family seams. The admissible
+initial pair `+/-v3` also has equal `E,F,Mbar` and opposite nonzero
+pressure; it does not prove reachability from the coupled family.
+The obstruction refutes this uniform cancellation repair, not a finite
+original-history allowance, the stochastic-geometric mechanism or NS
+regularity.
+
+RAV1--RAV9 pin 124 incoming sources, retain four complete operator
+fixtures and twelve translations, check exact covariance and original
+bank algebra, reconstruct four independent original NS derivatives and
+test actual shear comparisons. All Fourier fields retain mean-zero,
+divergence-free and coefficientwise Hermitian reality, including the
+formal real amplitudes. Spatial averaging, physical all-prefix prices,
+the consumer, symmetry transfer and PDE remainders are analytic, not new
+Lean PDE certificates. Complete family payment, arbitrary data, scales,
+exact certified norm alignment and whole-space transfer remain open.
+
+    python3 lean/navier-stokes/labs/physical_reflection_average.py
