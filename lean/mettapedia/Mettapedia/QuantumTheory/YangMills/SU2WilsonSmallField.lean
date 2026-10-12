@@ -1551,6 +1551,84 @@ theorem smallFieldLaw_variance_frozenMean_le (n : ℕ) {β : ℝ} (hβ : couplin
   rw [he,←smallFieldLaw_eq_tilted n β hr hrπ] at h
   exact h
 
+/-- A volume-independent constant for one binary variance split. -/
+def twoBlockConstant : ℝ := 16777219
+
+lemma twoBlockConstant_pos : 0<twoBlockConstant := by norm_num [twoBlockConstant]
+
+/-- Actual Wilson two-block approximate tensorization, including the Haar
+potential and both generated conditional laws. -/
+theorem smallFieldLaw_two_block_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (F : LogField n → ℝ) (hF : ContDiff ℝ 2 F) (s : Finset (CoTreeLink n)) :
+    _root_.ProbabilityTheory.variance F (smallFieldLaw n β r)≤twoBlockConstant*
+      ((∫b,_root_.ProbabilityTheory.variance (fun A => F (freezeCoordinates s b A))
+        (frozenSmallFieldLaw n β r s b) ∂smallFieldLaw n β r)+
+       (∫b,_root_.ProbabilityTheory.variance (fun A => F (freezeCoordinates sᶜ b A))
+        (frozenSmallFieldLaw n β r sᶜ b) ∂smallFieldLaw n β r)) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  have h := euclideanBlock_two_block_variance_le_of_local hr hr1 (hamiltonian n β 1) F
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    hF (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    s
+  have he : 3+2*(512*β)/(β/16384)=twoBlockConstant := by
+    unfold twoBlockConstant
+    field_simp [hβ0.ne']
+    ring
+  dsimp only at h
+  rw [he,←smallFieldLaw_eq_tilted n β hr hrπ] at h
+  exact h
+
+/-- The same split constant survives arbitrary freezing inside the doubled
+co-tree chart. The exterior and every nested conditional density are explicit. -/
+theorem frozenSmallFieldLaw_two_block_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (F : (s → Vector) → ℝ) (hF : ContDiff ℝ 2 F) (t : Finset s) :
+    let J := fun A => hamiltonian n β 1 (freezeCoordinates s b A)
+    _root_.ProbabilityTheory.variance F (frozenSmallFieldLaw n β r s b)≤twoBlockConstant*
+      ((∫y,_root_.ProbabilityTheory.variance (fun A => F (freezeCoordinates t y A))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun A => -J (freezeCoordinates t y A)))
+        ∂frozenSmallFieldLaw n β r s b)+
+       (∫y,_root_.ProbabilityTheory.variance (fun A => F (freezeCoordinates tᶜ y A))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun A => -J (freezeCoordinates tᶜ y A)))
+        ∂frozenSmallFieldLaw n β r s b)) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  have h := euclideanBlock_fiber_two_block_variance_le hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    s b hb F hF t
+  have he : 3+2*(512*β)/(β/16384)=twoBlockConstant := by
+    unfold twoBlockConstant
+    field_simp [hβ0.ne']
+    ring
+  dsimp only at h
+  rw [he] at h
+  exact h
+
 /-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/
 theorem frozenSmallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
     {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)

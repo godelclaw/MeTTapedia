@@ -92,6 +92,43 @@ theorem internal_support_same_cell (s : ℕ) (p : Plaquette d n)
 /-- A coarse torus of side `n+3` is blocked from side `2(n+3)`. -/
 abbrev doubleIndex (n : ℕ) := 2 * n + 3
 
+
+/-- Checkerboard parity is well-defined on the even fine torus, including its seam. -/
+def siteParity (x : Site d (doubleIndex n)) : ZMod 2 :=
+  ∑μ,ZMod.castHom (show 2∣doubleIndex n+3 from ⟨n+3,by simp [doubleIndex];omega⟩) (ZMod 2) (x μ)
+
+@[simp] lemma siteParity_add (x y : Site d (doubleIndex n)) :
+    siteParity (x+y)=siteParity x+siteParity y := by
+  simp [siteParity,Finset.sum_add_distrib]
+
+@[simp] lemma siteParity_step (μ : Fin d) :
+    siteParity (step μ : Site d (doubleIndex n))=1 := by
+  simp [siteParity,step]
+
+/-- Direction and parity give `2*d` colour classes of fine links. -/
+def linkColour (l : Link d (doubleIndex n)) : Fin d × ZMod 2 := (l.2,siteParity l.1)
+
+/-- A plaquette uses at most one link of each colour. -/
+theorem linkColour_linkAt_injective (p : Plaquette d (doubleIndex n)) :
+    Function.Injective (fun i => linkColour (linkAt p i)) := by
+  intro i j h
+  have hd := congrArg Prod.fst h
+  have hp := congrArg Prod.snd h
+  have hμν : p.2.1.1≠p.2.1.2 := ne_of_lt p.2.2
+  have hνμ := hμν.symm
+  fin_cases i <;> fin_cases j <;> simp_all [linkColour,linkAt]
+
+/-- Different links of one colour cannot interact through an elementary plaquette. -/
+theorem link_eq_of_colour_eq_of_mem_support (p : Plaquette d (doubleIndex n))
+    {l k : Link d (doubleIndex n)} (hl : l∈support p) (hk : k∈support p)
+    (h : linkColour l=linkColour k) : l=k := by
+  obtain ⟨i,_,rfl⟩ := mem_image.mp hl
+  obtain ⟨j,_,rfl⟩ := mem_image.mp hk
+  exact congrArg (linkAt p) (linkColour_linkAt_injective p h)
+
+theorem card_linkColours : Fintype.card (Fin d × ZMod 2)=2*d := by
+  simp [Nat.mul_comm]
+
 /-- Fine index for a prescribed finite number of genuine lattice rescalings. -/
 def scaleIndex (n : ℕ) : ℕ → ℕ
   | 0 => n

@@ -317,7 +317,7 @@ end Covariance
 
 namespace GaussianField
 
-open ProbabilityTheory FreeMaxwellNonClustering Quadrature
+open _root_.ProbabilityTheory FreeMaxwellNonClustering Quadrature
 
 variable {m n : ℕ}
 

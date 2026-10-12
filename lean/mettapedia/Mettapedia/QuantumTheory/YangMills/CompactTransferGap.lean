@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingTransferGap
+import Mettapedia.ProbabilityTheory.ConditionalMoments
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.Topology.ContinuousMap.Bounded.ArzelaAscoli
@@ -1100,12 +1101,8 @@ variable {A B X : Type*} [TopologicalSpace A] [TopologicalSpace B]
 /-- Integrating one compact variable preserves continuity. -/
 def partialIntegral [FirstCountableTopology A] (ν : Measure B) [IsProbabilityMeasure ν]
     (F : C(A × B, ℝ)) : C(A, ℝ) :=
-  ⟨fun a => ∫ b, F (a, b) ∂ν, by
-    apply continuous_of_dominated (bound := fun _ => ‖F‖)
-    · intro a; exact (F.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-    · intro a; exact ae_of_all _ (fun b => F.norm_coe_le_norm (a, b))
-    · exact integrable_const _
-    · exact ae_of_all _ (fun b => F.continuous.comp (continuous_id.prodMk continuous_const))⟩
+  ⟨fun a => ∫ b, F (a, b) ∂ν,
+    Mettapedia.ProbabilityTheory.ConditionalMoments.continuous_integral_compact ν F F.continuous⟩
 
 @[fun_prop] theorem continuous_integral [FirstCountableTopology A] (ν : Measure B)
     [IsProbabilityMeasure ν] {F : A → B → ℝ} (hF : Continuous (Function.uncurry F)) :

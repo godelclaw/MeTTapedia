@@ -694,7 +694,7 @@ theorem physicalSubspace_nontrivial (n : ℕ) : Nontrivial (physicalSubspace n) 
 /-! ## Normalized quadratic fluctuation covariance -/
 
 namespace Gaussian
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.ProbabilityTheory
 
 /-- Curl restricted to the physical integration fiber. -/
 def physicalCurl (n : ℕ) : physicalSubspace n →L[ℝ] CurlSpace n :=
@@ -1438,7 +1438,7 @@ theorem abs_curvatureProjection_decay (p q : Plaquette 4 (doubleIndex n)) :
         unfold decayRate
         linarith
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.ProbabilityTheory
 
 theorem curvature_covariance_eq_projection {β : ℝ} (hβ : 0 < β)
     (p q : Plaquette 4 (doubleIndex n)) :
@@ -1542,7 +1542,7 @@ end Spatial
 /-! ## Physically normalized quadratic Wilson energy -/
 
 namespace Gaussian
-open MeasureTheory ProbabilityTheory
+open MeasureTheory _root_.ProbabilityTheory
 
 @[simp] theorem integral_id_law (n : ℕ) (β : ℝ) :
     (∫ A : physicalSubspace n, A ∂law n β) = 0 := by
