@@ -4,7 +4,9 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.ProbabilityTheory.LogConcave
+import Mettapedia.ProbabilityTheory.ConditionalMoments
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
+import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Analysis.Calculus.TaylorIntegral
@@ -3309,5 +3311,313 @@ theorem frozenSmallFieldLaw_plaquette_variance_le (n : ℕ) {β : ℝ} (hβ : co
       unfold plaquetteVarianceConstant
       rw [show (8:ℝ)=4+4 by norm_num,Real.exp_add]
       ring
+
+/-! ## Locality of the exact conditional law -/
+
+lemma extendField_congr_at (n : ℕ) (A B : LogField n) (l : Link 4 (doubleIndex n))
+    (h : ∀j : CoTreeLink n,j.val.val=l→A j=B j) : extendField n A l=extendField n B l := by
+  obtain ⟨x,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases x with (i|i)|j
+  · simp only [blockIndexEquiv_first,extendField_first]
+  · simp only [blockIndexEquiv_second,extendField_second]
+  · simp only [blockIndexEquiv_unused,extendField_unused]
+    split_ifs with hj
+    · rfl
+    · exact h ⟨j,hj⟩ rfl
+
+lemma plaquetteField_congr (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A B : LogField n)
+    (h : ∀l : CoTreeLink n,l.val.val∈support p→A l=B l) : plaquetteField n p A=plaquetteField n p B := by
+  funext i
+  change extendField n A (linkAt p i)=extendField n B (linkAt p i)
+  apply extendField_congr_at
+  intro l hl
+  apply h l
+  rw [hl]
+  exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩
+
+lemma dist_coTree_le_of_common_plaquette (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (l k : CoTreeLink n) (hl : l.val.val∈support p) (hk : k.val.val∈support p) :
+    dist l.val.val k.val.val≤1 := by
+  obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hl
+  obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hk
+  simpa only [hi,hj] using WilsonMaxwellBlock.Spatial.dist_boundary_le p i j
+
+/-- Only exterior links sharing a plaquette with an integrated link can affect
+an energy increment in the conditional density. -/
+lemma frozen_hamiltonian_increment_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k)
+    (A : s → Vector) (hA : ‖A‖≤r) :
+    hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0)=
+      hamiltonian n β 1 (freezeCoordinates s b' A)-hamiltonian n β 1 (freezeCoordinates s b' 0) := by
+  have hd (v : LogField n) (hv : ∀l∉s,‖v l‖≤r) (X : s → Vector) (hX : ‖X‖≤r) (l : CoTreeLink n) :
+      ‖freezeCoordinates s v X l‖<Real.pi :=
+    ((norm_le_pi_norm _ l).trans (norm_freezeCoordinates_le s v X hr.le hX hv)).trans_lt hrπ
+  have hz : ‖(0 : s → Vector)‖≤r := by simpa using hr.le
+  rw [hamiltonian_eq_sum n β 1 (hd b hb A hA),hamiltonian_eq_sum n β 1 (hd b hb 0 hz),
+    hamiltonian_eq_sum n β 1 (hd b' hb' A hA),hamiltonian_eq_sum n β 1 (hd b' hb' 0 hz)]
+  have hact : action n 1 (freezeCoordinates s b A)-action n 1 (freezeCoordinates s b 0)=
+      action n 1 (freezeCoordinates s b' A)-action n 1 (freezeCoordinates s b' 0) := by
+    simp only [action_identity_eq_sum,←Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro p _
+    by_cases hp : ∃l∈s,l.val.val∈support p
+    · obtain ⟨l,hl,hlp⟩ := hp
+      have he (X : s → Vector) : plaquetteField n p (freezeCoordinates s b X)=
+          plaquetteField n p (freezeCoordinates s b' X) := by
+        apply plaquetteField_congr
+        intro k hkp
+        by_cases hk : k∈s
+        · simp only [freezeCoordinates_apply,dite_eq_left hk]
+        · simp only [freezeCoordinates_apply,dite_eq_right hk]
+          exact hnear l hl k hk (dist_coTree_le_of_common_plaquette n p l k hlp hkp)
+      rw [he A,he 0]
+    · have he (v : LogField n) : plaquetteField n p (freezeCoordinates s v A)=
+          plaquetteField n p (freezeCoordinates s v 0) := by
+        apply plaquetteField_congr
+        intro l hlp
+        have hl : l∉s := fun hl => hp ⟨l,hl,hlp⟩
+        simp only [freezeCoordinates_apply,dite_eq_right hl]
+      rw [he b,he b',sub_self,sub_self]
+  have hhaar : (∑l : CoTreeLink n,haarPotential (freezeCoordinates s b A l))-
+      (∑l : CoTreeLink n,haarPotential (freezeCoordinates s b 0 l))=
+      (∑l : CoTreeLink n,haarPotential (freezeCoordinates s b' A l))-
+      (∑l : CoTreeLink n,haarPotential (freezeCoordinates s b' 0 l)) := by
+    rw [←Finset.sum_sub_distrib,←Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro l _
+    by_cases hl : l∈s
+    · simp only [freezeCoordinates_apply,dite_eq_left hl]
+    · simp only [freezeCoordinates_apply,dite_eq_right hl,sub_self]
+  have hactβ := congrArg (fun x : ℝ => β*x) hact
+  simp only [mul_sub] at hactβ
+  linarith
+
+/-- The actual normalized conditional law depends only on the distance-one exterior.
+This is exact locality, valid at every coupling, before any spectral-gap estimate. -/
+theorem frozenSmallFieldLaw_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k) :
+    frozenSmallFieldLaw n β r s b=frozenSmallFieldLaw n β r s b' := by
+  apply tilted_neg_eq_of_sub_eq _ _ _ (0 : s → Vector)
+  filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
+  exact frozen_hamiltonian_increment_local n β s b b' hr hrπ hb hb' hnear A
+    (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le
+
+/-! ## Exact weighted integration on conditional charts -/
+
+section ConditionalCharts
+open WilsonBlockElimination
+
+abbrev ChartInterior {n : ℕ} (s : Finset (CoTreeLink n)) (r : ℝ) :=
+  Metric.closedBall (0 : s → Vector) r
+
+abbrev ChartExterior {n : ℕ} (s : Finset (CoTreeLink n)) (r : ℝ) :=
+  Metric.closedBall (0 : {l : CoTreeLink n // l∉s} → Vector) r
+
+/-- Exterior coordinates, extended by zero on the integrated links. -/
+def chartExteriorField {n : ℕ} (s : Finset (CoTreeLink n)) {r : ℝ}
+    (b : ChartExterior s r) : LogField n :=
+  fun l => if h : l∈s then 0 else b.val ⟨l,h⟩
+
+lemma chartExteriorField_norm_le {n : ℕ} (s : Finset (CoTreeLink n)) {r : ℝ}
+    (b : ChartExterior s r) (l : CoTreeLink n) (hl : l∉s) :
+    ‖chartExteriorField s b l‖≤r := by
+  simp only [chartExteriorField,dite_eq_right hl]
+  exact (norm_le_pi_norm b.val ⟨l,hl⟩).trans
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using b.property)
+
+lemma closedBallSplitJoin_eq_freeze {n : ℕ} (s : Finset (CoTreeLink n)) {r : ℝ}
+    (b : ChartExterior s r) (A : ChartInterior s r) :
+    closedBallSplitJoin s r (b,A)=freezeCoordinates s (chartExteriorField s b) A.val := by
+  ext l j
+  by_cases hl : l∈s <;> simp [closedBallSplitJoin_apply,freezeCoordinates,insertCoordinates,chartExteriorField,hl]
+
+/-- The actual Haar Hamiltonian weight in exterior/interior coordinates. -/
+def chartWeight (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) : C(ChartExterior s r × ChartInterior s r,ℝ) :=
+  ⟨fun p => Real.exp (-hamiltonian n β 1 (closedBallSplitJoin s r p)),by
+    apply Real.continuous_exp.comp
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro p
+    apply (contDiffAt_hamiltonian_identity n β (fun l =>
+      ((norm_le_pi_norm _ l).trans (norm_closedBallSplitJoin_le s hr.le p)).trans_lt hrπ)).continuousAt.comp
+    exact (continuous_closedBallSplitJoin s r).continuousAt⟩
+
+lemma chartWeight_pos (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (p : ChartExterior s r × ChartInterior s r) :
+    0<chartWeight n β s hr hrπ p := Real.exp_pos _
+
+/-- The same observable, pulled back through the exact split of chart coordinates. -/
+def chartObservable {n : ℕ} (s : Finset (CoTreeLink n)) (r : ℝ)
+    (F : LogField n → ℝ) (hF : Continuous F) : C(ChartExterior s r × ChartInterior s r,ℝ) :=
+  ⟨fun p => F (closedBallSplitJoin s r p),hF.comp (continuous_closedBallSplitJoin s r)⟩
+
+lemma chartObservable_mul {n : ℕ} (s : Finset (CoTreeLink n)) (r : ℝ)
+    (F G : LogField n → ℝ) (hF : Continuous F) (hG : Continuous G) :
+    chartObservable s r (fun A => F A*G A) (hF.mul hG)=
+      chartObservable s r F hF*chartObservable s r G hG := rfl
+
+/-- The compact weighted state is exactly the original ball-conditioned Wilson law. -/
+theorem chart_expectation (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (F : LogField n → ℝ) (hF : Continuous F) :
+    expectation ((closedBallProbability (E := {l : CoTreeLink n // l∉s} → Vector) r).prod
+      (closedBallProbability (E := s → Vector) r)) (chartWeight n β s hr hrπ)
+      (chartObservable s r F hF)=∫A,F A ∂smallFieldLaw n β r := by
+  rw [smallFieldLaw_eq_tilted n β hr hrπ.le]
+  rw [←volume_restrict_closedBall_eq_ball 0 hr.ne']
+  have h := (measurePreserving_closedBallSplitJoin_tilted s hr (hamiltonian n β 1)).integral_comp
+    (measurableEmbedding_closedBallSplitJoin s r) F
+  rw [integral_tilted_neg] at h
+  rw [←h]
+  unfold expectation chartWeight chartObservable
+  simp only [ContinuousMap.coe_mk,mul_comm]
+
+/-- The existing normalized projection integrates against the specified frozen Wilson law. -/
+theorem chart_project (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (F : LogField n → ℝ) (hF : Continuous F)
+    (b : ChartExterior s r) :
+    let ν := closedBallProbability (E := s → Vector) r
+    letI := closedBallProbability_probability (E := s → Vector) hr
+    project ν (chartWeight n β s hr hrπ) (chartWeight_pos n β s hr hrπ)
+      (chartObservable s r F hF) b=
+      ∫A : s → Vector,F (freezeCoordinates s (chartExteriorField s b) A)
+        ∂frozenSmallFieldLaw n β r s (chartExteriorField s b) := by
+  dsimp only
+  rw [project_apply]
+  unfold frozenSmallFieldLaw
+  rw [←volume_restrict_closedBall_eq_ball 0 hr.ne']
+  rw [←integral_closedBallProbability_tilted hr (fun A => hamiltonian n β 1 (freezeCoordinates s (chartExteriorField s b) A))
+    (fun A => F (freezeCoordinates s (chartExteriorField s b) A)),integral_tilted_neg]
+  unfold expectation chartWeight chartObservable
+  simp only [ContinuousMap.coe_mk,ContinuousMap.curry_apply,closedBallSplitJoin_eq_freeze,mul_comm]
+
+/-- The fiber covariance carried by the route is the covariance of the actual frozen law. -/
+theorem chart_fiberCovariance (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (F G : LogField n → ℝ)
+    (hF : Continuous F) (hG : Continuous G) (b : ChartExterior s r) :
+    let ν := closedBallProbability (E := s → Vector) r
+    letI := closedBallProbability_probability (E := s → Vector) hr
+    let hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+    fiberCovariance ν (chartWeight n β s hr hrπ) (chartWeight_pos n β s hr hrπ)
+      (chartObservable s r F hF) (chartObservable s r G hG) b=
+      _root_.ProbabilityTheory.covariance
+        (fun A => F (freezeCoordinates s (chartExteriorField s b) A))
+        (fun A => G (freezeCoordinates s (chartExteriorField s b) A))
+        (frozenSmallFieldLaw n β r s (chartExteriorField s b)) := by
+  dsimp only
+  have := closedBallProbability_probability (E := s → Vector) hr
+  have hb := chartExteriorField_norm_le s b
+  have := frozenSmallFieldLaw_probability n β hr hrr s (chartExteriorField s b) hb
+  have hfc : Continuous (fun A => F (freezeCoordinates s (chartExteriorField s b) A)) :=
+    hF.comp (contDiff_freezeCoordinates s (chartExteriorField s b) (k := 2)).continuous
+  have hgc : Continuous (fun A => G (freezeCoordinates s (chartExteriorField s b) A)) :=
+    hG.comp (contDiff_freezeCoordinates s (chartExteriorField s b) (k := 2)).continuous
+  rw [_root_.ProbabilityTheory.covariance_eq_sub
+    (frozenSmallFieldLaw_memLp n β hr hrr s (chartExteriorField s b) hb _ hfc 2)
+    (frozenSmallFieldLaw_memLp n β hr hrr s (chartExteriorField s b) hb _ hgc 2)]
+  change project _ _ _ (chartObservable s r F hF*chartObservable s r G hG) b-
+    project _ _ _ (chartObservable s r F hF) b*project _ _ _ (chartObservable s r G hG) b=_
+  rw [←chartObservable_mul,chart_project,chart_project,chart_project]
+  rfl
+
+/-- Exact covariance transport on the actual chart law, retaining the generated exterior
+weight and the conditional-mean covariance. -/
+theorem smallFieldLaw_covariance_decomposition (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (F G : LogField n → ℝ) (hF : Continuous F) (hG : Continuous G) :
+    let μ := closedBallProbability (E := {l : CoTreeLink n // l∉s} → Vector) r
+    let ν := closedBallProbability (E := s → Vector) r
+    letI := closedBallProbability_probability (E := {l : CoTreeLink n // l∉s} → Vector) hr
+    letI := closedBallProbability_probability (E := s → Vector) hr
+    let W := chartWeight n β s hr hrπ
+    let hW := chartWeight_pos n β s hr hrπ
+    let f := chartObservable s r F hF
+    let g := chartObservable s r G hG
+    _root_.ProbabilityTheory.covariance F G (smallFieldLaw n β r)=
+      covariance μ (marginal ν W) (project ν W hW f) (project ν W hW g)+
+      expectation μ (marginal ν W) (fiberCovariance ν W hW f g) := by
+  dsimp only
+  have := closedBallProbability_probability (E := {l : CoTreeLink n // l∉s} → Vector) hr
+  have := closedBallProbability_probability (E := s → Vector) hr
+  rw [←covariance_decomposition]
+  have := smallFieldLaw_probability n β hr hrπ.le
+  rw [_root_.ProbabilityTheory.covariance_eq_sub
+    (smallFieldLaw_memLp n β hr hrπ.le F hF 2) (smallFieldLaw_memLp n β hr hrπ.le G hG 2)]
+  unfold covariance
+  rw [←chartObservable_mul,chart_expectation,chart_expectation,chart_expectation]
+  rfl
+
+/-- The actual weighted projection inherits the proved plaquette fluctuation bound,
+with the exterior-dependent mean field retained. -/
+theorem chart_plaquette_fiberVariance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (s : Finset (CoTreeLink n)) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (p : StrongCouplingCrossing.Plaquette 4 (WilsonDyadicGeometry.doubleIndex n))
+    (b : ChartExterior s r) :
+    let ν := closedBallProbability (E := s → Vector) r
+    letI := closedBallProbability_probability (E := s → Vector) hr
+    let hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+    let f := chartObservable s r (fun A => β*plaquetteAction n p A)
+      ((contDiff_plaquetteAction n p).continuous.const_mul β)
+    fiberCovariance ν (chartWeight n β s hr hrπ) (chartWeight_pos n β s hr hrπ) f f b≤
+      plaquetteVarianceConstant+16384*β*plaquetteGradientMajorant n p
+        (frozenMeanField n β r s (chartExteriorField s b)) := by
+  dsimp only
+  have := closedBallProbability_probability (E := s → Vector) hr
+  rw [chart_fiberCovariance n β s hr hrr]
+  have hc : Continuous (fun A => β*plaquetteAction n p (freezeCoordinates s (chartExteriorField s b) A)) :=
+    ((contDiff_plaquetteAction n p).continuous.const_mul β).comp
+      (contDiff_freezeCoordinates s (chartExteriorField s b) (k := 2)).continuous
+  rw [_root_.ProbabilityTheory.covariance_self hc.aemeasurable]
+  exact frozenSmallFieldLaw_plaquette_variance_le n hβ hr hrr s (chartExteriorField s b)
+    (chartExteriorField_norm_le s b) p
+
+end ConditionalCharts
+
+/-! ## Returning from the chart to the original law -/
+
+lemma law_ae_ball (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    ∀ᵐ A ∂law n β c,‖A‖<Real.pi := by
+  rw [law_eq_hamiltonian]
+  apply (withDensity_absolutelyContinuous _ _).ae_le
+  filter_upwards [ae_restrict_mem (MeasurableSet.univ_pi (fun _ : CoTreeLink n => measurableSet_ball))] with A hA
+  apply (pi_norm_lt_iff Real.pi_pos).mpr
+  intro l
+  simpa only [Metric.mem_ball,dist_zero_right] using hA l (mem_univ l)
+
+lemma law_memLp {V : Type*} [NormedAddCommGroup V]
+    (n : ℕ) (β : ℝ) (c : CoarseConfig n) (F : LogField n → V) (hF : Continuous F) (p : ℝ≥0∞) :
+    MemLp F p (law n β c) := by
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : LogField n) Real.pi).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  filter_upwards [law_ae_ball n β c] with A hA
+  exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
+
+/-- The original identity-fiber law conditioned on the excluded chart complement. -/
+def largeFieldLaw (n : ℕ) (β r : ℝ) : Measure (LogField n) :=
+  _root_.ProbabilityTheory.cond (law n β 1) (Metric.ball 0 r)ᶜ
+
+/-- The original probability weights and both conditional laws are retained. -/
+theorem law_integral_chart_partition (n : ℕ) (β r : ℝ) (F : LogField n → ℝ) (hF : Continuous F) :
+    (∫A,F A ∂law n β 1)=
+      (law n β 1).real (Metric.ball 0 r)*(∫A,F A ∂smallFieldLaw n β r)+
+      (law n β 1).real (Metric.ball 0 r)ᶜ*(∫A,F A ∂largeFieldLaw n β r) := by
+  exact Mettapedia.ProbabilityTheory.ConditionalMoments.integral_cond_partition Metric.isOpen_ball.measurableSet
+    ((law_memLp n β 1 F hF 1).integrable le_rfl)
+
+/-- Returning from the chart to the original law requires both the excluded covariance
+and the difference of conditional means. No comparison probability is assumed. -/
+theorem law_covariance_chart_partition (n : ℕ) (β r : ℝ)
+    (F G : LogField n → ℝ) (hF : Continuous F) (hG : Continuous G) :
+    _root_.ProbabilityTheory.covariance F G (law n β 1)=
+      (law n β 1).real (Metric.ball 0 r)*_root_.ProbabilityTheory.covariance F G (smallFieldLaw n β r)+
+      (law n β 1).real (Metric.ball 0 r)ᶜ*_root_.ProbabilityTheory.covariance F G (largeFieldLaw n β r)+
+      (law n β 1).real (Metric.ball 0 r)*(law n β 1).real (Metric.ball 0 r)ᶜ*
+        ((∫A,F A ∂smallFieldLaw n β r)-(∫A,F A ∂largeFieldLaw n β r))*
+        ((∫A,G A ∂smallFieldLaw n β r)-(∫A,G A ∂largeFieldLaw n β r)) := by
+  exact Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_cond_partition Metric.isOpen_ball.measurableSet
+    (law_memLp n β 1 F hF 2) (law_memLp n β 1 G hG 2)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

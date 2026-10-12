@@ -199,6 +199,8 @@ theorem interval_brascamp_lieb
 
 /-! ## Differentiating exact compact marginals -/
 
+section FiniteDimensionalCalculus
+
 open ContinuousLinearMap
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1713,19 +1715,25 @@ lemma variance_tilted_comp_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSp
   exact integral_tilted_comp_equiv e he H
     (fun y => (F y-(∫z,F z ∂ν.tilted (fun z => -H z)))^2)
 
+lemma measurePreserving_tilted_embedding {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    {f : S → T} {μ : Measure S} {ν : Measure T}
+    (hf : MeasurePreserving f μ ν) (hfe : MeasurableEmbedding f) (H : T → ℝ) :
+    MeasurePreserving f (μ.tilted (fun x => -H (f x))) (ν.tilted (fun x => -H x)) := by
+  refine ⟨hf.measurable,?_⟩
+  ext s hs
+  rw [Measure.map_apply hf.measurable hs,tilted_apply_eq_ofReal_integral' _ (hs.preimage hf.measurable),
+    tilted_apply_eq_ofReal_integral' _ hs]
+  have hZ := hf.integral_comp hfe (fun y => Real.exp (-H y))
+  rw [hZ]
+  congr 1
+  exact hf.setIntegral_preimage_emb hfe
+    (fun y => Real.exp (-H y)/(∫y,Real.exp (-H y) ∂ν)) s
+
 lemma measurePreserving_tilted_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
     (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
     (H : T → ℝ) :
-    MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) := by
-  refine ⟨e.measurable,?_⟩
-  ext s hs
-  rw [Measure.map_apply e.measurable hs,tilted_apply_eq_ofReal_integral' _ (hs.preimage e.measurable),
-    tilted_apply_eq_ofReal_integral' _ hs]
-  have hZ := he.integral_comp e.measurableEmbedding (fun y => Real.exp (-H y))
-  rw [hZ]
-  congr 1
-  exact he.setIntegral_preimage_emb e.measurableEmbedding
-    (fun y => Real.exp (-H y)/(∫y,Real.exp (-H y) ∂ν)) s
+    MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) :=
+  measurePreserving_tilted_embedding he e.measurableEmbedding H
 
 lemma blockCoordinates_restrict {r : ℝ} (hr : 0≤r) :
     MeasurePreserving (blockCoordinates (ι := ι) (κ := κ))
@@ -2008,5 +2016,239 @@ theorem euclideanBlock_fiber_variance_le {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
 
 
 end FrozenCoordinates
+
+end FiniteDimensionalCalculus
+
+/-! ## Compact charts and exact conditional splitting -/
+
+section ClosedBallIntegration
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasureSpace E] [BorelSpace E] [Measure.IsAddHaarMeasure (volume : Measure E)]
+
+/-- Reference volume on the compact chart, prior to normalization. -/
+def closedBallVolume (r : ℝ) : Measure (Metric.closedBall (0 : E) r) :=
+  Measure.comap Subtype.val volume
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Measure.IsAddHaarMeasure (volume : Measure E)] in
+lemma closedBallVolume_univ (r : ℝ) : closedBallVolume (E := E) r univ=volume (Metric.closedBall (0 : E) r) := by
+  rw [closedBallVolume,comap_subtype_coe_apply measurableSet_closedBall]
+  simp only [image_univ,Subtype.range_coe]
+
+instance closedBallVolume_finite (r : ℝ) : IsFiniteMeasure (closedBallVolume (E := E) r) where
+  measure_univ_lt_top := by
+    rw [closedBallVolume_univ]
+    exact (isCompact_closedBall (0 : E) r).measure_lt_top
+
+/-- The normalized volume measure on the same compact chart. -/
+def closedBallProbability (r : ℝ) : Measure (Metric.closedBall (0 : E) r) :=
+  (closedBallVolume r).tilted (fun _ => 0)
+
+lemma closedBallProbability_probability {r : ℝ} (hr : 0<r) :
+    IsProbabilityMeasure (closedBallProbability (E := E) r) := by
+  have : NeZero (closedBallVolume (E := E) r) := ⟨by
+    intro h
+    have hz := congrArg (fun μ : Measure (Metric.closedBall (0 : E) r) => μ univ) h
+    rw [closedBallVolume_univ] at hz
+    simp only [Measure.coe_zero,Pi.zero_apply] at hz
+    exact (Metric.measure_closedBall_pos volume 0 hr).ne' hz⟩
+  exact isProbabilityMeasure_tilted (by simp)
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Measure.IsAddHaarMeasure (volume : Measure E)] in
+lemma integral_closedBallProbability (r : ℝ) (F : E → ℝ) :
+    (∫ x : Metric.closedBall (0 : E) r,F x ∂closedBallProbability r)=
+      (∫ x in Metric.closedBall (0 : E) r,F x)/(volume.real (Metric.closedBall (0 : E) r)) := by
+  rw [closedBallProbability,tilted_const',integral_smul_measure]
+  rw [closedBallVolume_univ]
+  simp only [ENNReal.toReal_inv,smul_eq_mul,closedBallVolume,integral_subtype_comap measurableSet_closedBall,
+    measureReal_def,div_eq_mul_inv,mul_comm]
+
+lemma integral_closedBallProbability_tilted {r : ℝ} (hr : 0<r) (H F : E → ℝ) :
+    (∫x : Metric.closedBall (0 : E) r,F x ∂((closedBallProbability r).tilted (fun x => -H x)))=
+      ∫x,F x ∂((volume.restrict (Metric.closedBall 0 r)).tilted (fun x => -H x)) := by
+  rw [integral_tilted_neg,integral_tilted_neg]
+  rw [integral_closedBallProbability r (fun x : E => F x*Real.exp (-H x)),
+    integral_closedBallProbability r (fun x : E => Real.exp (-H x))]
+  have hv : volume.real (Metric.closedBall (0 : E) r)≠0 :=
+    (ENNReal.toReal_pos (Metric.measure_closedBall_pos volume 0 hr).ne'
+      ((isCompact_closedBall (0 : E) r).measure_lt_top.ne)).ne'
+  simp only [div_eq_mul_inv,mul_inv_rev,inv_inv]
+  rw [mul_assoc,←mul_assoc (volume.real (Metric.closedBall (0 : E) r))⁻¹,
+    inv_mul_cancel₀ hv,one_mul]
+
+end ClosedBallIntegration
+
+
+/-- An additive potential constant cancels from the exact normalized measure. -/
+lemma tilted_add_const {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (c : ℝ) :
+    μ.tilted (fun x => f x+c)=μ.tilted f := by
+  unfold Measure.tilted
+  congr 1
+  funext x
+  rw [Real.exp_add]
+  simp only [Real.exp_add,integral_mul_const]
+  rw [mul_div_mul_right _ _ (Real.exp_pos c).ne']
+
+/-- Equal energy increments determine the same normalized law, with no assumption on
+an additive energy offset or on the positivity of the normalizer. -/
+lemma tilted_neg_eq_of_sub_eq {X : Type*} [MeasurableSpace X] (μ : Measure X)
+    (H K : X → ℝ) (x₀ : X) (h : ∀ᵐ x ∂μ,H x-H x₀=K x-K x₀) :
+    μ.tilted (fun x => -H x)=μ.tilted (fun x => -K x) := by
+  rw [←tilted_add_const μ (fun x => -K x) (K x₀-H x₀)]
+  apply tilted_congr
+  filter_upwards [h] with x hx
+  linarith
+
+lemma measurePreserving_normalize {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    {f : S → T} {μ : Measure S} {ν : Measure T} (hf : MeasurePreserving f μ ν) :
+    MeasurePreserving f (μ.tilted (fun _ => 0)) (ν.tilted (fun _ => 0)) := by
+  have hm : μ univ=ν univ := by simpa using hf.measure_preimage MeasurableSet.univ.nullMeasurableSet
+  simpa only [tilted_const',hm] using hf.smul_measure (μ univ)⁻¹
+
+lemma normalized_prod {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (μ : Measure S) (ν : Measure T) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
+    (μ.tilted (fun _ => 0)).prod (ν.tilted (fun _ => 0))=(μ.prod ν).tilted (fun _ => 0) := by
+  simp only [tilted_const',Measure.prod_smul_left,Measure.prod_smul_right,smul_smul]
+  congr 1
+  rw [←univ_prod_univ,Measure.prod_prod,ENNReal.mul_inv]
+  · exact mul_comm _ _
+  · exact Or.inr (measure_ne_top ν _)
+  · exact Or.inl (measure_ne_top μ _)
+
+section SplitClosedBall
+variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)]
+
+omit [BorelSpace V] in
+lemma measurePreserving_split_closedBall (s : Finset ι) {r : ℝ} (hr : 0≤r) :
+    MeasurePreserving (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s))
+      (volume.restrict (Metric.closedBall (0 : ι → V) r))
+      ((volume.restrict (Metric.closedBall (0 : s → V) r)).prod
+        (volume.restrict (Metric.closedBall (0 : {i // i∉s} → V) r))) := by
+  let e := MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s)
+  have hpre : e ⁻¹' (Metric.closedBall (0 : s → V) r ×ˢ Metric.closedBall (0 : {i // i∉s} → V) r)=
+      Metric.closedBall (0 : ι → V) r := by
+    ext A
+    simp only [mem_preimage,mem_prod,Metric.mem_closedBall,dist_zero_right]
+    change (‖(fun i : s => A i)‖≤r ∧ ‖(fun i : {i // i∉s} => A i)‖≤r) ↔ ‖A‖≤r
+    rw [pi_norm_le_iff_of_nonneg hr,pi_norm_le_iff_of_nonneg hr,pi_norm_le_iff_of_nonneg hr]
+    constructor
+    · rintro ⟨h₁,h₂⟩ i
+      by_cases hi : i∈s
+      · exact h₁ ⟨i,hi⟩
+      · exact h₂ ⟨i,hi⟩
+    · intro h
+      exact ⟨fun i => h i,fun i => h i⟩
+  have h := (volume_preserving_piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s)).restrict_preimage_emb
+    e.measurableEmbedding (Metric.closedBall (0 : s → V) r ×ˢ Metric.closedBall (0 : {i // i∉s} → V) r)
+  rw [hpre] at h
+  simp only [Measure.volume_eq_prod,←Measure.prod_restrict] at h
+  convert! h using 1
+  all_goals congr!
+
+end SplitClosedBall
+
+section CompactInclusion
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasureSpace E] [BorelSpace E] [Measure.IsAddHaarMeasure (volume : Measure E)]
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Measure.IsAddHaarMeasure (volume : Measure E)] in
+lemma measurePreserving_closedBallProbability (r : ℝ) :
+    MeasurePreserving (Subtype.val : Metric.closedBall (0 : E) r → E)
+      (closedBallProbability r) ((volume.restrict (Metric.closedBall 0 r)).tilted (fun _ => 0)) := by
+  have h : MeasurePreserving (Subtype.val : Metric.closedBall (0 : E) r → E)
+      (closedBallVolume r) (volume.restrict (Metric.closedBall 0 r)) :=
+    ⟨measurable_subtype_coe,map_comap_subtype_coe measurableSet_closedBall volume⟩
+  exact measurePreserving_normalize h
+
+lemma measurePreserving_closedBallProbability_tilted (r : ℝ) (H : E → ℝ) :
+    MeasurePreserving (Subtype.val : Metric.closedBall (0 : E) r → E)
+      ((closedBallProbability r).tilted (fun x => -H x))
+      ((volume.restrict (Metric.closedBall 0 r)).tilted (fun x => -H x)) := by
+  have h := measurePreserving_tilted_embedding (measurePreserving_closedBallProbability (E := E) r)
+    (MeasurableEmbedding.subtype_coe measurableSet_closedBall) H
+  have hi : Integrable (fun _ : E => Real.exp 0) (volume.restrict (Metric.closedBall 0 r)) :=
+    continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall (0 : E) r)
+  rw [tilted_tilted hi,show ((fun _ : E => (0:ℝ))+(fun x => -H x))=(fun x => -H x) by ext x;simp] at h
+  exact h
+
+end CompactInclusion
+
+
+section JoinClosedBalls
+variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+    [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)]
+
+/-- Assemble an exterior chart and an interior chart on complementary coordinates. -/
+def closedBallSplitJoin (s : Finset ι) (r : ℝ)
+    (p : Metric.closedBall (0 : {i // i∉s} → V) r × Metric.closedBall (0 : s → V) r) : ι → V :=
+  (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s)).symm (p.2.val,p.1.val)
+
+omit [NormedSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V]
+  [Measure.IsAddHaarMeasure (volume : Measure V)] in
+@[simp] lemma closedBallSplitJoin_apply (s : Finset ι) (r : ℝ)
+    (p : Metric.closedBall (0 : {i // i∉s} → V) r × Metric.closedBall (0 : s → V) r) (i : ι) :
+    closedBallSplitJoin s r p i=if h : i∈s then p.2.val ⟨i,h⟩ else p.1.val ⟨i,h⟩ := rfl
+
+omit [NormedSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V]
+  [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma continuous_closedBallSplitJoin (s : Finset ι) (r : ℝ) :
+    Continuous (closedBallSplitJoin (V := V) s r) :=
+  (Homeomorph.piEquivPiSubtypeProd (fun i => i∈s) (fun _ : ι => V)).symm.continuous.comp
+    ((continuous_subtype_val.comp continuous_snd).prodMk (continuous_subtype_val.comp continuous_fst))
+
+omit [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma measurableEmbedding_closedBallSplitJoin (s : Finset ι) (r : ℝ) :
+    MeasurableEmbedding (closedBallSplitJoin (V := V) s r) :=
+  (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s)).symm.measurableEmbedding.comp
+    (MeasurableEquiv.prodComm.measurableEmbedding.comp
+      ((MeasurableEmbedding.subtype_coe measurableSet_closedBall).prodMap
+        (MeasurableEmbedding.subtype_coe measurableSet_closedBall)))
+
+omit [NormedSpace ℝ V] [FiniteDimensional ℝ V] [BorelSpace V]
+  [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma norm_closedBallSplitJoin_le (s : Finset ι) {r : ℝ} (hr : 0≤r)
+    (p : Metric.closedBall (0 : {i // i∉s} → V) r × Metric.closedBall (0 : s → V) r) :
+    ‖closedBallSplitJoin s r p‖≤r := by
+  apply (pi_norm_le_iff_of_nonneg hr).mpr
+  intro i
+  rw [closedBallSplitJoin_apply]
+  split_ifs with hi
+  · exact (norm_le_pi_norm p.2.val ⟨i,hi⟩).trans (by simpa only [Metric.mem_closedBall,dist_zero_right] using p.2.property)
+  · exact (norm_le_pi_norm p.1.val ⟨i,hi⟩).trans (by simpa only [Metric.mem_closedBall,dist_zero_right] using p.1.property)
+
+lemma measurePreserving_closedBallSplitJoin (s : Finset ι) {r : ℝ} (hr : 0<r) :
+    MeasurePreserving (closedBallSplitJoin (V := V) s r)
+      ((closedBallProbability (E := {i // i∉s} → V) r).prod (closedBallProbability (E := s → V) r))
+      ((volume.restrict (Metric.closedBall (0 : ι → V) r)).tilted (fun _ => 0)) := by
+  have := closedBallProbability_probability (E := s → V) hr
+  have := closedBallProbability_probability (E := {i // i∉s} → V) hr
+  have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : s → V) r)) :=
+    isFiniteMeasure_restrict.mpr (isCompact_closedBall (0 : s → V) r).measure_lt_top.ne
+  have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : {i // i∉s} → V) r)) :=
+    isFiniteMeasure_restrict.mpr (isCompact_closedBall (0 : {i // i∉s} → V) r).measure_lt_top.ne
+  have hs := measurePreserving_normalize (MeasurePreserving.symm
+    (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι => V) (fun i => i∈s))
+    (measurePreserving_split_closedBall s hr.le))
+  rw [←normalized_prod] at hs
+  exact hs.comp (Measure.measurePreserving_swap.comp
+    ((measurePreserving_closedBallProbability (E := {i // i∉s} → V) r).prod
+      (measurePreserving_closedBallProbability (E := s → V) r)))
+
+lemma measurePreserving_closedBallSplitJoin_tilted (s : Finset ι) {r : ℝ} (hr : 0<r)
+    (H : (ι → V) → ℝ) :
+    MeasurePreserving (closedBallSplitJoin (V := V) s r)
+      (((closedBallProbability (E := {i // i∉s} → V) r).prod (closedBallProbability (E := s → V) r)).tilted
+        (fun x => -H (closedBallSplitJoin s r x)))
+      ((volume.restrict (Metric.closedBall (0 : ι → V) r)).tilted (fun x => -H x)) := by
+  have h := measurePreserving_tilted_embedding (measurePreserving_closedBallSplitJoin (V := V) s hr)
+    (measurableEmbedding_closedBallSplitJoin s r) H
+  have hi : Integrable (fun _ : ι → V => Real.exp 0) (volume.restrict (Metric.closedBall 0 r)) :=
+    continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall (0 : ι → V) r)
+  rw [tilted_tilted hi,show ((fun _ : ι → V => (0:ℝ))+(fun x => -H x))=(fun x => -H x) by ext x;simp] at h
+  exact h
+
+end JoinClosedBalls
 
 end Mettapedia.ProbabilityTheory.LogConcave

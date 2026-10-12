@@ -7,6 +7,10 @@ two-edge path from each even vertex.  This is not a block average or a test
 of a mass gap for the whole Maxwell field.  All spectral results below are
 floating-point diagnostics, not uniform certificates.
 
+The comparison-matrix mode instead uses Python integers to test one
+absolute-value comparison matrix in the rooted coordinate gauge. Its
+negative quadratic form is an exact computation, not a Lean certificate.
+
 Example: python3 maxwell_block_gap_diagnostic.py --grid 4 --random 64
 """
 import argparse
@@ -14,6 +18,7 @@ import itertools
 import json
 import math
 import platform
+from collections import defaultdict
 
 import numpy as np
 import scipy
@@ -200,12 +205,66 @@ def spatial_diagnostic(grid):
             'normalized_energy_variance_origin': float(1.5*position[(0,)*D][0].real**2),
             'shells_sup_circle_distance': shells}
 
+def rooted_comparison_diagnostic(side):
+    """Exact all-ones test for diag(H)-|H_off| on the rooted Maxwell fiber.
+
+    Paired links have even transverse coordinates. Tree links have even
+    direction coordinate and even later coordinates, matching IsTree in
+    WilsonBlockGauge. Every retained coordinate is an actual co-tree link.
+    """
+    sites = list(itertools.product(range(side), repeat=D))
+    indices = {}
+    for x in sites:
+        for mu in range(D):
+            paired = all(x[nu] % 2 == 0 for nu in range(D) if nu != mu)
+            tree = x[mu] % 2 == 0 and all(x[nu] % 2 == 0 for nu in range(mu + 1, D))
+            if not paired and not tree:
+                indices[x, mu] = len(indices)
+    hessian = defaultdict(int)
+    for x in sites:
+        for mu, nu in PAIRS:
+            x_mu, x_nu = list(x), list(x)
+            x_mu[mu] = (x_mu[mu] + 1) % side
+            x_nu[nu] = (x_nu[nu] + 1) % side
+            boundary = [((x, mu), 1), ((tuple(x_mu), nu), 1),
+                        ((tuple(x_nu), mu), -1), ((x, nu), -1)]
+            terms = [(indices[link], sign) for link, sign in boundary if link in indices]
+            for i, a in terms:
+                for j, b in terms:
+                    hessian[i, j] += a*b
+    count = len(indices)
+    assert count == 45*(side//2)**4
+    assert all(hessian[i, i] == 6 for i in range(count))
+    assert all(hessian[j, i] == value for (i, j), value in list(hessian.items()))
+    trace = sum(hessian[i, i] for i in range(count))
+    off_sum = sum(abs(value) for (i, j), value in hessian.items() if i != j)
+    return {
+        'model': '4D rooted identity-fiber Maxwell form, one real color',
+        'scope': 'this absolute comparison matrix only; no exclusion of other comparisons or gauges',
+        'arithmetic': 'Python integers; exact computation, not a Lean certificate',
+        'fine_side': side, 'coarse_side': side//2, 'co_tree_coordinates': count,
+        'quadratic_action': 'sum_p curl(A)_p^2; Wilson leading energy is beta/2 times this form',
+        'comparison_matrix': 'diag(H)-abs(H_off), where H=curl^T curl',
+        'test_vector': 'all coordinates equal to one',
+        'diagonal_trace': trace, 'off_diagonal_absolute_sum': off_sum,
+        'comparison_quadratic_form': trace-off_sum,
+        'positive_definiteness_excluded': trace-off_sum <= 0,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--grid', type=int, default=4)
     parser.add_argument('--random', type=int, default=64)
     parser.add_argument('--spatial', action='store_true', help='check the local spectral projector and Fourier decay')
+    parser.add_argument('--comparison-side', type=int, metavar='L',
+                        help='test the rooted absolute comparison matrix with exact integer arithmetic')
     args = parser.parse_args()
+    if args.comparison_side is not None:
+        if args.comparison_side < 6 or args.comparison_side % 2 or args.spatial:
+            parser.error('comparison-side must be even and at least 6; select it without --spatial')
+        print(json.dumps(rooted_comparison_diagnostic(args.comparison_side), indent=2))
+        return
     if args.grid < 2 or args.random < 0:
         parser.error('grid must be at least 2 and random must be nonnegative')
     result = spatial_diagnostic(args.grid) if args.spatial else run(args.grid, args.random)
