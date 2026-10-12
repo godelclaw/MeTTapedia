@@ -2749,4 +2749,245 @@ lemma measurePreserving_closedBallSplitJoin_tilted (s : Finset ι) {r : ℝ} (hr
 
 end JoinClosedBalls
 
+/-! ## Fluctuations of exact conditional means -/
+
+section BallParameter
+variable {E T : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [NormedAddCommGroup T] [NormedSpace ℝ T] [FiniteDimensional ℝ T]
+  [MeasureSpace T] [BorelSpace T] [Measure.IsAddHaarMeasure (volume : Measure T)]
+
+lemma closedBall_partition_pos (H : T → ℝ) (hH : Continuous H) {r : ℝ} (hr : 0<r) :
+    0<∫x in Metric.closedBall (0 : T) r,Real.exp (-H x) := by
+  have : NeZero (volume.restrict (Metric.closedBall (0:T) r)) :=
+    ⟨fun h => (Metric.measure_closedBall_pos volume 0 hr).ne' (Measure.restrict_eq_zero.mp h)⟩
+  exact integral_exp_pos (hH.neg.rexp.continuousOn.integrableOn_compact (isCompact_closedBall (0:T) r))
+
+lemma contDiff_two_integral_tilted_ball (H f : E × T → ℝ)
+    (hH : ContDiff ℝ 2 H) (hf : ContDiff ℝ 2 f) {r : ℝ} (hr : 0<r) :
+    ContDiff ℝ 2 (fun y => ∫x,f (y,x) ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (y,x)))) := by
+  rw [←volume_restrict_closedBall_eq_ball (0:T) hr.ne']
+  exact contDiff_two_integral_tilted_compact H f hH hf (isCompact_closedBall _ _)
+    (fun y => closedBall_partition_pos _ (by fun_prop) hr)
+
+lemma contDiff_two_variance_tilted_ball (H : E × T → ℝ) (f : T → ℝ)
+    (hH : ContDiff ℝ 2 H) (hf : ContDiff ℝ 2 f) {r : ℝ} (hr : 0<r) :
+    ContDiff ℝ 2 (fun y => _root_.ProbabilityTheory.variance f
+      ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (y,x)))) := by
+  rw [←volume_restrict_closedBall_eq_ball (0:T) hr.ne']
+  exact contDiff_two_variance_tilted_compact H f hH hf (isCompact_closedBall _ _)
+    (fun y => closedBall_partition_pos _ (by fun_prop) hr)
+
+end BallParameter
+
+section ConditionalMeanBounds
+open ContinuousLinearMap
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+lemma sum_blockBasis_sq_le_of_apply_sq_le (L : (ι → EuclideanSpace ℝ κ) →L[ℝ] ℝ)
+    {C : ℝ} (hC : 0≤C) (hL : ∀w,(L w)^2≤C*(∑i,‖w i‖^2)) :
+    (∑p : ι × κ,(L (blockCoordinates (Pi.single p 1)))^2)≤C := by
+  let a : ι × κ → ℝ := fun p => L (blockCoordinates (Pi.single p 1))
+  let A := blockCoordinates (ι := ι) (κ := κ)
+  let q : ℝ := ∑p,(a p)^2
+  have hq : 0≤q := Finset.sum_nonneg (fun p _ => sq_nonneg _)
+  have he : L (A a)=q := by
+    have h := derivative_eq_sum_coordinates (L.comp A.toContinuousLinearMap) a
+    change L (A a)=∑p,a p*L (A (Pi.single p 1)) at h
+    simpa only [A,a,q,pow_two] using h
+  have h := hL (A a)
+  rw [he] at h
+  simp only [A,blockCoordinates_norm_square] at h
+  change q≤C
+  change q^2≤C*q at h
+  nlinarith
+
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Freeze and replace are jointly linear in the exterior and interior fields. -/
+def freezeCoordinatesLinear (s : Finset ι) : ((ι → V) × (s → V)) →L[ℝ] (ι → V) :=
+  (insertCoordinates s).comp (snd ℝ (ι → V) (s → V))+
+    ContinuousLinearMap.pi (fun i => if i∈s then 0 else
+      (proj i : (ι → V) →L[ℝ] V).comp (fst ℝ (ι → V) (s → V)))
+
+omit [Fintype ι] in
+@[simp] lemma freezeCoordinatesLinear_apply (s : Finset ι) (b : ι → V) (x : s → V) :
+    freezeCoordinatesLinear s (b,x)=freezeCoordinates s b x := by
+  ext i
+  by_cases hi : i∈s <;> simp [freezeCoordinatesLinear,freezeCoordinates_apply,hi]
+
+lemma sum_norm_sq_freeze_zero_le (s : Finset ι) (b : ι → V) :
+    (∑i,‖freezeCoordinates s b 0 i‖^2)≤∑i,‖b i‖^2 := by
+  apply Finset.sum_le_sum
+  intro i _
+  rw [freezeCoordinates_apply]
+  split_ifs <;> simp
+
+/-- The squared Euclidean gradient of a conditional mean is bounded by the
+conditional variance times the ambient upper curvature constant. -/
+theorem euclideanBlock_fiberMean_gradient_le {r : ℝ} (hr : 0<r)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,
+      fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (f : (s → EuclideanSpace ℝ (Fin 3)) → ℝ) (hf : ContDiff ℝ 2 f)
+    (b : ι → EuclideanSpace ℝ (Fin 3)) (hb : ‖b‖≤2*r) :
+    (∑i : ι × Fin 3,(fderiv ℝ
+      (fun z => ∫x,f x ∂((volume.restrict (Metric.ball 0 r)).tilted
+        (fun x => -H (freezeCoordinates s z x)))) b (blockCoordinates (Pi.single i 1)))^2)≤
+      C*_root_.ProbabilityTheory.variance f
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))) := by
+  let A := blockCoordinates (ι := s) (κ := Fin 3)
+  let P : (ι → EuclideanSpace ℝ (Fin 3)) × (s × Fin 3 → ℝ) →L[ℝ]
+      (ι → EuclideanSpace ℝ (Fin 3)) :=
+    (freezeCoordinatesLinear s).comp
+      ((fst ℝ _ _).prod (A.toContinuousLinearMap.comp (snd ℝ _ _)))
+  have hp (z : ι → EuclideanSpace ℝ (Fin 3)) (x : s × Fin 3 → ℝ) :
+      P (z,x)=freezeCoordinates s z (A x) := by
+    change freezeCoordinatesLinear s (z,A x)=_
+    exact freezeCoordinatesLinear_apply _ _ _
+  have hn (x : s × Fin 3 → ℝ) (hx : x∈Icc (fun _ => -r) (fun _ => r)) :
+      ‖P (b,x)‖≤2*r := by
+    rw [hp]
+    apply norm_freezeCoordinates_le _ _ _ (by positivity)
+    · exact (blockCoordinates_norm_le x).trans
+        (mul_le_mul_of_nonneg_left (norm_le_of_mem_symmetric_box hr.le hx) (by norm_num))
+    · intro i _
+      exact (norm_le_pi_norm b i).trans hb
+  have he : (fun z => ∫x,f (A x) ∂((volume.restrict (productBalls r)).tilted (fun x => -H (P (z,x)))))=
+      (fun z => ∫x,f x ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s z x)))) := by
+    funext z
+    simp_rw [hp]
+    change (∫x,f (blockCoordinates x) ∂((volume.restrict (productBalls r)).tilted
+      (fun x => -H (freezeCoordinates s z (blockCoordinates x)))))=_
+    rw [integral_blockCoordinates_tilted (fun x => H (freezeCoordinates s z x)) f hr.le,
+      volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne']
+  apply sum_blockBasis_sq_le_of_apply_sq_le _
+    (mul_nonneg hC (_root_.ProbabilityTheory.variance_nonneg _ _))
+  intro w
+  have h := fderiv_integral_tilted_productBalls_sq_le hr (fun p => H (P p)) (fun x => f (A x))
+    (hH.comp P.contDiff) (hf.comp A.contDiff) b hc
+    (by
+      intro x hx v
+      rw [hessian_comp_linear_apply H hH]
+      exact (mul_nonneg hc.le (Finset.sum_nonneg (fun i _ => sq_nonneg _))).trans
+        (hcurv _ (hn x hx) (P v)))
+    (by
+      intro x hx v
+      rw [hessian_comp_linear_apply H hH]
+      have hv : P (0,v)=insertCoordinates s (A v) := by
+        rw [hp]
+        ext i
+        simp [freezeCoordinates_apply,insertCoordinates_apply]
+      rw [hv]
+      have h := hcurv _ (hn x hx) (insertCoordinates s (A v))
+      simpa only [sum_norm_sq_insertCoordinates,A,blockCoordinates_norm_square] using h) w
+    (C := C*(∑i,‖w i‖^2)) (by
+      intro x hx
+      rw [hessian_comp_linear_apply H hH]
+      refine (hupper _ (hn x (productBalls_subset_box hr.le hx)) (P (w,0))).trans ?_
+      apply mul_le_mul_of_nonneg_left _ hC
+      rw [hp,map_zero]
+      exact sum_norm_sq_freeze_zero_le s w)
+  change (fderiv ℝ (fun z => ∫x,f (A x) ∂((volume.restrict (productBalls r)).tilted
+    (fun x => -H (P (z,x))))) b w)^2≤_ at h
+  rw [he] at h
+  simp_rw [hp] at h
+  rw [variance_blockCoordinates_tilted (fun x => H (freezeCoordinates s b x)) f hf.continuous.measurable hr.le,
+    volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne'] at h
+  convert h using 1
+  ring
+
+theorem euclideanBlock_variance_fiberMean_le {r : ℝ} (hr : 0<r)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,
+      fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (f : (s → EuclideanSpace ℝ (Fin 3)) → ℝ) (hf : ContDiff ℝ 2 f) :
+    _root_.ProbabilityTheory.variance
+        (fun z => ∫x,f x ∂((volume.restrict (Metric.ball 0 r)).tilted
+          (fun x => -H (freezeCoordinates s z x))))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (C/c)*(∫z,_root_.ProbabilityTheory.variance f
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s z x)))
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))) := by
+  have hJ : ContDiff ℝ 2 (fun p : (ι → EuclideanSpace ℝ (Fin 3)) × (s → EuclideanSpace ℝ (Fin 3)) =>
+      H (freezeCoordinates s p.1 p.2)) := by
+    simpa only [Function.comp_def,←freezeCoordinatesLinear_apply] using
+      hH.comp (freezeCoordinatesLinear s).contDiff
+  have hmean := contDiff_two_integral_tilted_ball _ (fun p => f p.2) hJ (hf.comp contDiff_snd) hr
+  have hvar := contDiff_two_variance_tilted_ball _ f hJ hf hr
+  have h := euclideanBlock_variance_le hr (R := 2*r+1) (by linarith) H _ _
+    (fun _ _ => hH.contDiffAt) hmean (contDiff_const.mul hvar) hc hcurv
+    (fun b hb => euclideanBlock_fiberMean_gradient_le hr H hH hc hC hcurv hupper s f hf b hb)
+  rw [integral_const_mul] at h
+  convert h using 1
+  ring
+
+/-- A local potential suffices to bound the variance of its actual conditional
+mean. The normalizers and the outer generated probability law are unchanged. -/
+theorem euclideanBlock_variance_fiberMean_le_of_local {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,
+      fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (f : (s → EuclideanSpace ℝ (Fin 3)) → ℝ) (hf : ContDiff ℝ 2 f) :
+    _root_.ProbabilityTheory.variance
+        (fun z => ∫x,f x ∂((volume.restrict (Metric.ball 0 r)).tilted
+          (fun x => -H (freezeCoordinates s z x))))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (C/c)*(∫z,_root_.ProbabilityTheory.variance f
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s z x)))
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))) := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (2*r+R)/2) (R := R) (by linarith) (by linarith) hH
+  have heq (x : ι → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) : J=ᶠ[𝓝 x] H :=
+    hJeq x (hx.trans_lt (by linarith))
+  let μ (K : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) :=
+    (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -K x)
+  let ν (K : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (b : ι → EuclideanSpace ℝ (Fin 3)) :=
+    (volume.restrict (Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r)).tilted
+      (fun x => -K (freezeCoordinates s b x))
+  have hμ : μ J=μ H := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
+    rw [(heq x (by linarith)).self_of_nhds]
+  have hν (b : ι → EuclideanSpace ℝ (Fin 3)) (hb : ‖b‖≤2*r) : ν J b=ν H b := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
+    have hn : ‖freezeCoordinates s b x‖≤2*r := norm_freezeCoordinates_le s b x
+      (by positivity) (by linarith) (fun i _ => (norm_le_pi_norm b i).trans hb)
+    rw [(heq _ hn).self_of_nhds]
+  have h := euclideanBlock_variance_fiberMean_le hr J hJ hc hC
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hcurv x hx w)
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hupper x hx w) s f hf
+  change _root_.ProbabilityTheory.variance (fun z => ∫x,f x ∂ν J z) (μ J)≤
+    (C/c)*(∫z,_root_.ProbabilityTheory.variance f (ν J z) ∂μ J) at h
+  rw [hμ] at h
+  have ha : ∀ᵐ b ∂μ H,ν J b=ν H b := by
+    filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem measurableSet_ball)] with b hb
+    have hb' : ‖b‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hb
+    exact hν b (by linarith)
+  have hm : (fun z => ∫x,f x ∂ν J z)=ᵐ[μ H] fun z => ∫x,f x ∂ν H z := by
+    filter_upwards [ha] with z hz
+    rw [hz]
+  have hv : (fun z => _root_.ProbabilityTheory.variance f (ν J z))=ᵐ[μ H]
+      fun z => _root_.ProbabilityTheory.variance f (ν H z) := by
+    filter_upwards [ha] with z hz
+    rw [hz]
+  rw [_root_.ProbabilityTheory.variance_congr hm,integral_congr_ae hv] at h
+  exact h
+
+
+end ConditionalMeanBounds
+
 end Mettapedia.ProbabilityTheory.LogConcave

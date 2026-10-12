@@ -1521,6 +1521,36 @@ theorem frozenSmallFieldLaw_score_variance_le (n : ℕ) {β : ℝ} (hβ : coupli
       simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
     s b hb w
 
+/-- Fluctuations of an actual conditional mean are controlled by the averaged
+conditional variance, with the fixed Hessian ratio and no volume factor. -/
+theorem smallFieldLaw_variance_frozenMean_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (f : (s → Vector) → ℝ) (hf : ContDiff ℝ 2 f) :
+    _root_.ProbabilityTheory.variance (fun b => ∫A,f A ∂frozenSmallFieldLaw n β r s b)
+        (smallFieldLaw n β r)≤
+      8388608*(∫b,_root_.ProbabilityTheory.variance f (frozenSmallFieldLaw n β r s b)
+        ∂smallFieldLaw n β r) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  have h := euclideanBlock_variance_fiberMean_le_of_local hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    s f hf
+  have he : (512*β)/(β/16384)=8388608 := by field_simp [hβ0.ne'];ring
+  rw [he,←smallFieldLaw_eq_tilted n β hr hrπ] at h
+  exact h
+
 /-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/
 theorem frozenSmallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
     {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
