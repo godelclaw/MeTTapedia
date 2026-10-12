@@ -21,7 +21,6 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-
 /-!
 # Variance bounds for log-concave densities
 
@@ -35,6 +34,9 @@ For a compact one-coordinate marginal, differentiating its exact normalizer
 gives the expected Hessian minus the covariance of the scores. Applying the
 interval inequality bounds that covariance by the Schur complement. A lower
 curvature bound on the fixed parameter slice is preserved without loss.
+Iterating exact coordinate integrals gives pointwise Prékopa on finite boxes;
+a quadratic auxiliary parameter then yields the dimension-independent variance
+bound with a C² gradient majorant, for the actual normalized tilted measure.
 
 Dimensional induction and conditional covariance are discussed in the appendix
 to Carlen, Cordero-Erausquin and Lieb, *Asymmetric covariance estimates of
@@ -164,7 +166,6 @@ theorem interval_brascamp_lieb_centered
   change (∫ x in a..b,(f x)^2*w x)≤_
   linarith only [hA,hcurv,hb]
 
-
 theorem interval_brascamp_lieb
     (V f : ℝ → ℝ) (hV : ContDiff ℝ 2 V) (hf : ContDiff ℝ 1 f)
     {a b : ℝ} (hab : a<b)
@@ -192,7 +193,6 @@ theorem interval_brascamp_lieb
     interval_brascamp_lieb_centered V (fun x => f x-m) hV (hf.sub contDiff_const) hab.le hpos hm
 
 /-! ## Differentiating exact compact marginals -/
-
 
 open ContinuousLinearMap
 
@@ -330,7 +330,6 @@ lemma hessian_neg_log (f : E → ℝ) (hf : ContDiff ℝ 2 f) (hpos : ∀ x,0<f 
   field_simp [(hpos x).ne']
   ring
 
-
 omit [FiniteDimensional ℝ E] in
 lemma hessian_exp_neg (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x u v : E) :
     fderiv ℝ (fderiv ℝ (fun y => Real.exp (-f y))) x u v =
@@ -436,34 +435,39 @@ lemma deriv_directional_slice (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
   have hc : ContDiff ℝ 1 (fun p => fderiv ℝ H p v) := by fun_prop
   rw [deriv_slice _ hc, fderiv_directional H hH]
 
-
 /-! ## The one-coordinate Schur lower bound -/
 
-lemma integral_centered_square (f w : ℝ → ℝ) (hf : Continuous f) (hw : Continuous w)
-    (a b : ℝ) (hZ : (∫ t in Icc a b,w t) ≠ 0) :
-    (∫ t in Icc a b,(f t-(∫ s in Icc a b,f s*w s)/(∫ s in Icc a b,w s))^2*w t) =
-      (∫ t in Icc a b,(f t)^2*w t)-(∫ t in Icc a b,f t*w t)^2/(∫ t in Icc a b,w t) := by
-  let m := (∫ s in Icc a b,f s*w s)/(∫ s in Icc a b,w s)
-  have h1 : IntegrableOn (fun t => (f t)^2*w t) (Icc a b) :=
-    ((hf.pow 2).mul hw).continuousOn.integrableOn_compact isCompact_Icc
-  have h2 : IntegrableOn (fun t => 2*m*(f t*w t)) (Icc a b) :=
-    (continuous_const.mul (hf.mul hw)).continuousOn.integrableOn_compact isCompact_Icc
-  have h3 : IntegrableOn (fun t => m^2*w t) (Icc a b) :=
-    (continuous_const.mul hw).continuousOn.integrableOn_compact isCompact_Icc
-  have h12 : IntegrableOn (fun t => (f t)^2*w t-2*m*(f t*w t)) (Icc a b) :=
-    (((hf.pow 2).mul hw).sub (continuous_const.mul (hf.mul hw))).continuousOn.integrableOn_compact isCompact_Icc
+lemma integral_centered_square_compact {T : Type*} [TopologicalSpace T] [T2Space T] [MeasurableSpace T]
+    [BorelSpace T] (μ : Measure T) [IsLocallyFiniteMeasure μ] (f w : T → ℝ) (hf : Continuous f) (hw : Continuous w)
+    {s : Set T} (hs : IsCompact s) (hZ : (∫ t in s,w t ∂μ) ≠ 0) :
+    (∫ t in s,(f t-(∫ y in s,f y*w y ∂μ)/(∫ y in s,w y ∂μ))^2*w t ∂μ) =
+      (∫ t in s,(f t)^2*w t ∂μ)-(∫ t in s,f t*w t ∂μ)^2/(∫ t in s,w t ∂μ) := by
+  let m := (∫ y in s,f y*w y ∂μ)/(∫ y in s,w y ∂μ)
+  have h1 : IntegrableOn (fun t => (f t)^2*w t) s μ :=
+    ((hf.pow 2).mul hw).continuousOn.integrableOn_compact hs
+  have h2 : IntegrableOn (fun t => 2*m*(f t*w t)) s μ :=
+    (continuous_const.mul (hf.mul hw)).continuousOn.integrableOn_compact hs
+  have h3 : IntegrableOn (fun t => m^2*w t) s μ :=
+    (continuous_const.mul hw).continuousOn.integrableOn_compact hs
+  have h12 : IntegrableOn (fun t => (f t)^2*w t-2*m*(f t*w t)) s μ :=
+    (((hf.pow 2).mul hw).sub (continuous_const.mul (hf.mul hw))).continuousOn.integrableOn_compact hs
   calc
-    _ = ∫ t in Icc a b,((f t)^2*w t-2*m*(f t*w t))+m^2*w t := by
+    _ = ∫ t in s,((f t)^2*w t-2*m*(f t*w t))+m^2*w t ∂μ := by
       apply integral_congr_ae
       exact ae_of_all _ (fun t => by dsimp only [m];ring)
-    _ = ((∫ t in Icc a b,(f t)^2*w t)-2*m*(∫ t in Icc a b,f t*w t))+
-        m^2*(∫ t in Icc a b,w t) := by
-      rw [integral_add (μ := volume.restrict (Icc a b))
+    _ = ((∫ t in s,(f t)^2*w t ∂μ)-2*m*(∫ t in s,f t*w t ∂μ))+
+        m^2*(∫ t in s,w t ∂μ) := by
+      rw [integral_add (μ := μ.restrict s)
         (f := fun t => (f t)^2*w t-2*m*(f t*w t))
         (g := fun t => m^2*w t) h12 h3,integral_sub h1 h2,
         integral_const_mul,integral_const_mul]
     _ = _ := by dsimp only [m];field_simp [hZ];ring
 
+lemma integral_centered_square (f w : ℝ → ℝ) (hf : Continuous f) (hw : Continuous w)
+    (a b : ℝ) (hZ : (∫ t in Icc a b,w t) ≠ 0) :
+    (∫ t in Icc a b,(f t-(∫ s in Icc a b,f s*w s)/(∫ s in Icc a b,w s))^2*w t) =
+      (∫ t in Icc a b,(f t)^2*w t)-(∫ t in Icc a b,f t*w t)^2/(∫ t in Icc a b,w t) :=
+  integral_centered_square_compact volume f w hf hw isCompact_Icc hZ
 
 omit [FiniteDimensional ℝ E] in
 lemma deriv_deriv_slice (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H) (x : E) (t : ℝ) :
@@ -540,8 +544,6 @@ lemma compact_log_marginal_hessian_lower (H : E × ℝ → ℝ) (hH : ContDiff �
     exact sub_le_sub_left hd _
   exact halg _ _ _ _ Z hZ hBL
 
-
-
 omit [FiniteDimensional ℝ E] in
 lemma bilinear_schur_value (B : E →L[ℝ] E →L[ℝ] ℝ) (u v : E)
     (hs : B u v=B v u) (hp : B v v≠0) :
@@ -599,8 +601,6 @@ lemma compact_log_marginal_hessian_ge (H : E × ℝ → ℝ) (hH : ContDiff ℝ 
     (le_div_iff₀ hZ).mpr hI
   exact hmean.trans (compact_log_marginal_hessian_lower H hH hab x u hpos)
 
-
-
 /-- Positive semidefiniteness is needed only at the fixed external parameter. -/
 theorem compact_log_marginal_hessian_nonneg
     (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H) {a b : ℝ} (hab : a<b) (x : E)
@@ -652,7 +652,6 @@ lemma hessian_comp_linear_apply (f : F → ℝ) (hf : ContDiff ℝ 2 f)
     fun_prop
   rw [fderiv_comp_linear_apply _ hd A x u,fderiv_directional f hf]
 
-
 private def prependCoordinate (n : ℕ) :
     ((E × (Fin n → ℝ)) × ℝ) →L[ℝ] (E × (Fin (n+1) → ℝ)) :=
   LinearMap.toContinuousLinearMap {
@@ -689,8 +688,6 @@ private lemma iteratedLogMarginal_contDiff (n : ℕ) (a b : Fin n → ℝ) (hab 
     apply ih (fun i => a i.succ) (fun i => b i.succ) (fun i => hab i.succ)
     exact compact_log_marginal_contDiff (H ∘ prependCoordinate n)
       (hH.comp (prependCoordinate (E := E) n).contDiff) (hab 0)
-
-
 
 private lemma iteratedLogMarginal_hessian_nonneg (n : ℕ) (a b : Fin n → ℝ)
     (hab : ∀ i,a i<b i) (H : E × (Fin n → ℝ) → ℝ) (hH : ContDiff ℝ 2 H)
@@ -750,8 +747,6 @@ private lemma iteratedLogMarginal_hessian_nonneg (n : ℕ) (a b : Fin n → ℝ)
       exact (by nlinarith [mul_nonneg hc.le (sq_nonneg z)] :
         c*(∑ i,(w i)^2)≤c*(z^2+∑ i,(w i)^2)).trans hh
 
-
-
 lemma box_measure_eq_pi (n : ℕ) (a b : Fin n → ℝ) :
     volume.restrict (Icc a b)=Measure.pi (fun i => volume.restrict (Icc (a i) (b i))) := by
   rw [←pi_univ_Icc]
@@ -792,8 +787,6 @@ lemma box_partition_pos (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
     exact Finset.prod_ne_zero_iff.mpr (fun i _ => (ENNReal.ofReal_pos.mpr (sub_pos.mpr (hab i))).ne')
   have : NeZero (volume.restrict (Icc a b)) := ⟨fun h => hm (Measure.restrict_eq_zero.mp h)⟩
   exact integral_exp_pos (hH.neg.rexp.continuousOn.integrableOn_compact isCompact_Icc)
-
-
 
 private lemma iteratedLogMarginal_eq_neg_log_integral (n : ℕ) (a b : Fin n → ℝ)
     (hab : ∀ i,a i<b i) (H : E × (Fin n → ℝ) → ℝ) (hH : ContDiff ℝ 2 H) (y : E) :
@@ -840,5 +833,265 @@ theorem box_log_marginal_hessian_nonneg (n : ℕ) (a b : Fin n → ℝ)
   rw [he]
   exact iteratedLogMarginal_hessian_nonneg n a b hab H hH y hc hfull hinner u
 
+/-! ## The auxiliary-potential variance inequality -/
+
+omit [FiniteDimensional ℝ E] in
+lemma hasFDerivAt_directional (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x v : E) :
+    HasFDerivAt (fun y => fderiv ℝ f y v) ((fderiv ℝ (fderiv ℝ f) x).flip v) x := by
+  have hd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  convert! ((hd.differentiable (by norm_num) x).hasFDerivAt.clm_apply
+    (hasFDerivAt_const v x)) using 1
+  simp
+
+omit [FiniteDimensional ℝ E] in
+lemma contDiff_directional (f : E → ℝ) (hf : ContDiff ℝ 2 f) (v : E) :
+    ContDiff ℝ 1 (fun y => fderiv ℝ f y v) := by
+  have hd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  fun_prop
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_add (f g : E → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
+    (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => f y+g y)) x u v=
+      fderiv ℝ (fderiv ℝ f) x u v+fderiv ℝ (fderiv ℝ g) x u v := by
+  rw [←fderiv_directional _ (hf.add hg)]
+  have he : (fun y => fderiv ℝ (fun z => f z+g z) y v)=
+      fun y => fderiv ℝ f y v+fderiv ℝ g y v := by
+    funext y
+    rw [fderiv_fun_add (hf.differentiable (by norm_num) y) (hg.differentiable (by norm_num) y),add_apply]
+  rw [he,fderiv_fun_add ((contDiff_directional f hf v).differentiable (by norm_num) x)
+    ((contDiff_directional g hg v).differentiable (by norm_num) x),add_apply,
+    fderiv_directional f hf,fderiv_directional g hg]
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_mul (f g : E → ℝ) (hf : ContDiff ℝ 2 f) (hg : ContDiff ℝ 2 g)
+    (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => f y*g y)) x u v=
+      f x*fderiv ℝ (fderiv ℝ g) x u v+g x*fderiv ℝ (fderiv ℝ f) x u v+
+        fderiv ℝ f x u*fderiv ℝ g x v+fderiv ℝ g x u*fderiv ℝ f x v := by
+  rw [←fderiv_directional _ (hf.mul hg)]
+  have he : (fun y => fderiv ℝ (fun z => f z*g z) y v)=
+      fun y => f y*fderiv ℝ g y v+g y*fderiv ℝ f y v := by
+    funext y
+    have h := congrArg (fun L : E →L[ℝ] ℝ => L v)
+      (((hf.differentiable (by norm_num) y).hasFDerivAt.mul
+        (hg.differentiable (by norm_num) y).hasFDerivAt).fderiv)
+    exact h
+  rw [he]
+  have h := congrArg (fun L : E →L[ℝ] ℝ => L u)
+    ((((hf.differentiable (by norm_num) x).hasFDerivAt.mul (hasFDerivAt_directional g hg x v)).add
+      ((hg.differentiable (by norm_num) x).hasFDerivAt.mul (hasFDerivAt_directional f hf x v))).fderiv)
+  change (fderiv ℝ (fun y => f y*fderiv ℝ g y v+g y*fderiv ℝ f y v) x) u=_ at h
+  rw [h]
+  simp only [add_apply,smul_apply,ContinuousLinearMap.flip_apply,smul_eq_mul]
+  ring
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_linear (A : E →L[ℝ] ℝ) (x u v : E) :
+    fderiv ℝ (fderiv ℝ A) x u v=0 := by
+  have he : fderiv ℝ A=fun _ => A := funext (fun y => A.fderiv)
+  rw [he]
+  simp
+
+omit [FiniteDimensional ℝ E] in
+lemma fderiv_mul_apply (f g : E → ℝ) (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
+    (x u : E) :
+    fderiv ℝ (fun y => f y*g y) x u=f x*fderiv ℝ g x u+g x*fderiv ℝ f x u :=
+  congrArg (fun L : E →L[ℝ] ℝ => L u)
+    (((hf.differentiable (by norm_num) x).hasFDerivAt.mul
+      (hg.differentiable (by norm_num) x).hasFDerivAt).fderiv)
+
+private def auxiliaryPotential (H F G : E → ℝ) (c : ℝ) (p : ℝ × E) : ℝ :=
+  H p.2+((-1)*p.1)*F p.2+((1/(2*c))*p.1*p.1)*G p.2
+
+omit [FiniteDimensional ℝ E] in
+private lemma auxiliaryPotential_contDiff (H F G : E → ℝ) (hH : ContDiff ℝ 2 H)
+    (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G) (c : ℝ) :
+    ContDiff ℝ 2 (auxiliaryPotential H F G c) := by
+  unfold auxiliaryPotential
+  fun_prop
+
+omit [FiniteDimensional ℝ E] in
+private lemma auxiliaryPotential_hessian (H F G : E → ℝ) (hH : ContDiff ℝ 2 H)
+    (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G) {c : ℝ} (hc : c≠0)
+    (x w : E) (t : ℝ) :
+    fderiv ℝ (fderiv ℝ (auxiliaryPotential H F G c)) (0,x) (t,w) (t,w)=
+      fderiv ℝ (fderiv ℝ H) x w w-2*t*fderiv ℝ F x w+t^2*G x/c := by
+  change fderiv ℝ (fderiv ℝ (fun p : ℝ × E =>
+    H ((snd ℝ ℝ E) p)+((-1)*((fst ℝ ℝ E) p))*F ((snd ℝ ℝ E) p)+
+      ((1/(2*c))*((fst ℝ ℝ E) p)*((fst ℝ ℝ E) p))*G ((snd ℝ ℝ E) p)))
+    (0,x) (t,w) (t,w)=_
+  simp (disch := fun_prop) only [hessian_add,hessian_mul,
+    hessian_linear,fderiv_mul_apply,fderiv_fun_const,ContinuousLinearMap.fderiv,
+    Pi.zero_apply,zero_apply,fderiv_zero,zero_mul,mul_zero,zero_add,add_zero,
+    hessian_comp_linear_apply H hH,fderiv_comp_linear_apply F (hF.of_le (by norm_num)),
+    ]
+  simp only [coe_fst',coe_snd',zero_mul,mul_zero,zero_add,add_zero]
+  field_simp [hc]
+  ring
+
+lemma derivative_eq_sum_coordinates {n : ℕ} (L : (Fin n → ℝ) →L[ℝ] ℝ)
+    (w : Fin n → ℝ) : L w=∑ i,w i*L (Pi.single i 1) := by
+  have he : w=∑ i,w i • Pi.single i (1 : ℝ) := by
+    ext j
+    simp [Finset.sum_apply,Pi.single_apply,Pi.smul_apply]
+  conv_lhs => rw [he,map_sum]
+  apply Finset.sum_congr rfl
+  intro i hi
+  rw [map_smul,smul_eq_mul]
+
+lemma derivative_sq_le_gradient_sum {n : ℕ} (L : (Fin n → ℝ) →L[ℝ] ℝ)
+    (w : Fin n → ℝ) :
+    (L w)^2≤(∑ i,(L (Pi.single i 1))^2)*(∑ i,(w i)^2) := by
+  rw [derivative_eq_sum_coordinates]
+  simpa only [mul_comm] using
+    Finset.sum_mul_sq_le_sq_mul_sq Finset.univ w (fun i => L (Pi.single i 1))
+
+private lemma scalar_block_nonneg {a b d c t : ℝ} (ha : 0≤a) (hb : 0≤b)
+    (hc : 0<c) (hd : d^2≤a*b) : 0≤c*a-2*t*d+t^2*b/c := by
+  suffices hh : 0≤c^2*a-2*c*t*d+t^2*b by
+    have he : (c*a-2*t*d+t^2*b/c)*c=c^2*a-2*c*t*d+t^2*b := by
+      field_simp
+    exact nonneg_of_mul_nonneg_left (he.symm ▸ hh) hc
+  rcases eq_or_lt_of_le ha with h | h
+  · have hzero : a=0 := h.symm
+    have hd0 : d=0 := by rw [hzero,zero_mul] at hd; nlinarith [sq_nonneg d]
+    simp only [hzero,hd0,mul_zero,sub_self,zero_add]
+    positivity
+  · have hsq := sq_nonneg (c*a-t*d)
+    have hprod := mul_nonneg (sq_nonneg t) (sub_nonneg.mpr hd)
+    have hp : 0≤a*(c^2*a-2*c*t*d+t^2*b) := by nlinarith
+    exact nonneg_of_mul_nonneg_right hp h
+
+omit [FiniteDimensional ℝ E] in
+lemma fderiv_add_apply (f g : E → ℝ) (hf : ContDiff ℝ 1 f) (hg : ContDiff ℝ 1 g)
+    (x u : E) :
+    fderiv ℝ (fun y => f y+g y) x u=fderiv ℝ f x u+fderiv ℝ g x u := by
+  rw [fderiv_fun_add (hf.differentiable (by norm_num) x) (hg.differentiable (by norm_num) x),add_apply]
+
+omit [FiniteDimensional ℝ E] in
+private lemma auxiliaryPotential_fderiv (H F G : E → ℝ) (hH : ContDiff ℝ 2 H)
+    (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G) (c : ℝ) (x : E) :
+    fderiv ℝ (auxiliaryPotential H F G c) (0,x) (1,0) = -F x := by
+  have hH1 : ContDiff ℝ 1 H := hH.of_le (by norm_num)
+  have hF1 : ContDiff ℝ 1 F := hF.of_le (by norm_num)
+  have hG1 : ContDiff ℝ 1 G := hG.of_le (by norm_num)
+  change fderiv ℝ (fun p : ℝ × E =>
+    H ((snd ℝ ℝ E) p)+((-1)*((fst ℝ ℝ E) p))*F ((snd ℝ ℝ E) p)+
+      ((1/(2*c))*((fst ℝ ℝ E) p)*((fst ℝ ℝ E) p))*G ((snd ℝ ℝ E) p))
+    (0,x) (1,0)=_
+  simp (disch := fun_prop) only [fderiv_add_apply,fderiv_mul_apply,fderiv_fun_const,
+    ContinuousLinearMap.fderiv,Pi.zero_apply,zero_apply,mul_zero,add_zero,
+    fderiv_comp_linear_apply H (hH.of_le (by norm_num))]
+  simp only [coe_fst',coe_snd',zero_mul,mul_zero,zero_add,add_zero,map_zero,mul_one,mul_neg_one]
+
+private lemma auxiliaryPotential_hessian_nonneg {n : ℕ} (H F G : (Fin n → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c) (x : Fin n → ℝ)
+    (hcurv : ∀ w,c*(∑ i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : (∑ i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x)
+    (v : ℝ × (Fin n → ℝ)) :
+    0≤fderiv ℝ (fderiv ℝ (auxiliaryPotential H F G c)) (0,x) v v := by
+  rw [show v=(v.1,v.2) from rfl,auxiliaryPotential_hessian H F G hH hF hG hc.ne']
+  have hw : 0≤∑ i,(v.2 i)^2 := Finset.sum_nonneg (fun i _ => sq_nonneg _)
+  have hG0 : 0≤G x := (Finset.sum_nonneg (fun i _ => sq_nonneg _)).trans hgrad
+  have hd : (fderiv ℝ F x v.2)^2≤(∑ i,(v.2 i)^2)*G x := by
+    have h := derivative_sq_le_gradient_sum (fderiv ℝ F x) v.2
+    exact h.trans (by simpa only [mul_comm] using mul_le_mul_of_nonneg_right hgrad hw)
+  have hs := scalar_block_nonneg hw hG0 hc hd (t := v.1)
+  linarith [hcurv v.2]
+
+/-- Weighted-integral form of the variance inequality on a finite box. -/
+lemma box_variance_integrals_le (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
+    (H F G : (Fin n → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀ x∈Icc a b,∀ w,c*(∑ i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀ x∈Icc a b,(∑ i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x) :
+    (∫ x in Icc a b,(F x)^2*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x))-
+      ((∫ x in Icc a b,F x*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x)))^2 ≤
+    (∫ x in Icc a b,G x*Real.exp (-H x))/(c*(∫ x in Icc a b,Real.exp (-H x))) := by
+  let W := auxiliaryPotential H F G c
+  have hW : ContDiff ℝ 2 W := auxiliaryPotential_contDiff H F G hH hF hG c
+  have hmem (x : Fin n → ℝ) (hx : ∀ i,x i∈Icc (a i) (b i)) : x∈Icc a b :=
+    ⟨fun i => (hx i).1,fun i => (hx i).2⟩
+  have hfull : ∀ x,(∀ i,x i∈Icc (a i) (b i))→∀v,0≤fderiv ℝ (fderiv ℝ W) (0,x) v v := by
+    intro x hx v
+    exact auxiliaryPotential_hessian_nonneg H F G hH hF hG hc x
+      (hcurv x (hmem x hx)) (hgrad x (hmem x hx)) v
+  have hinner : ∀ x,(∀ i,x i∈Icc (a i) (b i))→∀w,c*(∑i,(w i)^2)≤
+      fderiv ℝ (fderiv ℝ W) (0,x) (0,w) (0,w) := by
+    intro x hx w
+    rw [auxiliaryPotential_hessian H F G hH hF hG hc.ne']
+    simpa using hcurv x (hmem x hx) w
+  have hp := box_log_marginal_hessian_nonneg n a b hab W hW (0:ℝ) hc hfull hinner 1
+  rw [hessian_log_integral_compact W hW isCompact_Icc
+    (fun y => box_partition_pos n a b hab (fun x => W (y,x)) (by fun_prop))] at hp
+  change 0≤_ at hp
+  dsimp only [W] at hp
+  simp_rw [auxiliaryPotential_fderiv H F G hH hF hG c,
+    auxiliaryPotential_hessian H F G hH hF hG hc.ne'] at hp
+  simp only [map_zero,mul_zero,sub_zero,one_pow,one_mul,zero_add] at hp
+  simp only [auxiliaryPotential,mul_zero,zero_mul,add_zero] at hp
+  have he : (∫ x in Icc a b,(-F x*-F x-G x/c)*Real.exp (-H x))=
+      (∫ x in Icc a b,(F x)^2*Real.exp (-H x))-
+      (∫ x in Icc a b,G x*Real.exp (-H x))/c := by
+    have h1 : IntegrableOn (fun x => (F x)^2*Real.exp (-H x)) (Icc a b) :=
+      ((hF.continuous.pow 2).mul hH.continuous.neg.rexp).continuousOn.integrableOn_compact isCompact_Icc
+    have h2 : IntegrableOn (fun x => (G x*Real.exp (-H x))/c) (Icc a b) :=
+      ((hG.continuous.mul hH.continuous.neg.rexp).div_const c).continuousOn.integrableOn_compact isCompact_Icc
+    calc
+      _=∫ x in Icc a b,(F x)^2*Real.exp (-H x)-(G x*Real.exp (-H x))/c := by
+        apply integral_congr_ae
+        exact ae_of_all _ (fun x => by ring)
+      _=_ := by rw [integral_sub h1 h2,integral_div]
+  rw [he] at hp
+  simp_rw [neg_mul,integral_neg] at hp
+  have hZ := (box_partition_pos n a b hab H hH.continuous).ne'
+  have heq :
+      (-(∫ x in Icc a b,F x*Real.exp (-H x)))*
+          (-(∫ x in Icc a b,F x*Real.exp (-H x)))/(∫ x in Icc a b,Real.exp (-H x))^2-
+          ((∫ x in Icc a b,(F x)^2*Real.exp (-H x))-
+            (∫ x in Icc a b,G x*Real.exp (-H x))/c)/(∫ x in Icc a b,Real.exp (-H x)) =
+      (∫ x in Icc a b,G x*Real.exp (-H x))/(c*(∫ x in Icc a b,Real.exp (-H x)))-
+        ((∫ x in Icc a b,(F x)^2*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x))-
+          ((∫ x in Icc a b,F x*Real.exp (-H x))/(∫ x in Icc a b,Real.exp (-H x)))^2) := by
+    field_simp
+    ring
+  rw [heq] at hp
+  exact sub_nonneg.mp hp
+
+lemma integral_tilted_neg {T : Type*} [MeasurableSpace T] (μ : Measure T) (H F : T → ℝ) :
+    (∫ x,F x ∂(μ.tilted (fun x => -H x)))=
+      (∫ x,F x*Real.exp (-H x) ∂μ)/(∫ x,Real.exp (-H x) ∂μ) := by
+  rw [integral_tilted,←integral_div]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun x => by simp only [smul_eq_mul];ring)
+
+lemma variance_tilted_compact {T : Type*} [TopologicalSpace T] [T2Space T] [MeasurableSpace T]
+    [BorelSpace T] (μ : Measure T) [IsLocallyFiniteMeasure μ]
+    (H F : T → ℝ) (hH : Continuous H) (hF : Continuous F)
+    {s : Set T} (hs : IsCompact s) (hZ : (∫ x in s,Real.exp (-H x) ∂μ)≠0) :
+    _root_.ProbabilityTheory.variance F ((μ.restrict s).tilted (fun x => -H x))=
+      (∫ x in s,(F x)^2*Real.exp (-H x) ∂μ)/(∫ x in s,Real.exp (-H x) ∂μ)-
+      ((∫ x in s,F x*Real.exp (-H x) ∂μ)/(∫ x in s,Real.exp (-H x) ∂μ))^2 := by
+  rw [_root_.ProbabilityTheory.variance_eq_integral hF.measurable.aemeasurable,
+    integral_tilted_neg,integral_tilted_neg,
+    integral_centered_square_compact μ F (fun x => Real.exp (-H x)) hF hH.neg.rexp hs hZ]
+  field_simp
+
+/-- A dimension-independent variance bound with a smooth gradient majorant. -/
+theorem box_variance_le (n : ℕ) (a b : Fin n → ℝ) (hab : ∀ i,a i<b i)
+    (H F G : (Fin n → ℝ) → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀ x∈Icc a b,∀ w,c*(∑ i,(w i)^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀ x∈Icc a b,(∑ i,(fderiv ℝ F x (Pi.single i 1))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F ((volume.restrict (Icc a b)).tilted (fun x => -H x))≤
+      (∫ x,G x ∂((volume.restrict (Icc a b)).tilted (fun x => -H x)))/c := by
+  rw [variance_tilted_compact volume H F hH.continuous hF.continuous isCompact_Icc
+    (box_partition_pos n a b hab H hH.continuous).ne',integral_tilted_neg]
+  convert box_variance_integrals_le n a b hab H F G hH hF hG hc hcurv hgrad using 1
+  ring
 
 end Mettapedia.ProbabilityTheory.LogConcave
