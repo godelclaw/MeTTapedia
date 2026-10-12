@@ -4297,3 +4297,26 @@ an explicit input. Transport through branched insertion, the geometry of
 the shortened successor, continued occurrence supply and a native recursive
 base remain open. This initial recognition result removes no catalogue
 entry or original certificate dependency.
+
+### Information loss in an L0 six-port observer
+
+The [kernel receipt](l0-joint-profile-information-loss-measurements.json)
+records a fifty-vertex cubic incidence exterior with six pendant ports.
+Two proper fields have the same port colours and the same boundary
+connectivity for all three Tait colour pairs. Both boundary words admit
+the smaller L0 path. A fixed component switch rooted at port zero gives
+different successor connectivity; two fixed physical commands give
+different colours at port five.
+
+`L0JointProfileInformationLoss.no_deterministic_update` specializes the
+earlier generic boundary-observer obstruction to this cubic six-port
+setting. Saturated chains certify actual components, with four literal
+witness fields rather than a reachability table. The eight-root dependency
+audit uses only standard axioms and excludes complete colouring endpoints.
+
+This observer therefore cannot update exactly from its current summary
+alone. Concrete histories can retain the lost distinction. The result
+does not refute the global L0 repair contract or faithful relational
+composition. Planarity, fullerene occurrence supply and a universal
+repair theorem are not asserted by these Lean declarations. No catalogue
+entry or configuration dependency is removed.

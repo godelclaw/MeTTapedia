@@ -1,0 +1,56 @@
+{
+  "classification": "KERNEL_CHECKED_SCOPED_OBSERVER_OBSTRUCTION",
+  "modules": [
+    "Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLoss",
+    "Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit"
+  ],
+  "result": "Two proper cubic exterior fields have equal six-port words and all three current pair partitions, but a fixed rooted component switch gives unequal successor observations. Two fixed commands give unequal port colours.",
+  "scope": {
+    "exterior_vertices": 50,
+    "interior_edges": 72,
+    "ports": 6,
+    "palette_colours": 3,
+    "initial_l0_path_extensions_checked": true,
+    "actual_component_chains_checked": true,
+    "planarity_formalized": false,
+    "fullerene_domain_formalized": false,
+    "l0_global_repair_contract_proved": false
+  },
+  "roots": [
+    "cubic_incidence",
+    "proper",
+    "old_path_extension",
+    "same_observation",
+    "literal_switch",
+    "different_after",
+    "no_deterministic_update",
+    "no_two_step_word_update"
+  ],
+  "audit": {
+    "roots": 8,
+    "dependency_declarations": 5705,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false
+  },
+  "measurements": {
+    "proof_source_bytes": 11293,
+    "proof_source_sha256": "85281e3f71d040339721de65f5b889909665208e32d5ea0c406821ff230c3cdc",
+    "witness_fields": 4,
+    "saturated_chain_edge_entries": 434,
+    "fresh_module_build_seconds": 34,
+    "fresh_audit_build_seconds": 3.4,
+    "maximum_lean_rss_mib": 5399
+  },
+  "replay_commands": [
+    "lake build Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  ],
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_configuration_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0
+}
