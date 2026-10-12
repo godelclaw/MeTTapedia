@@ -37,6 +37,20 @@ The all-prefix control construction and local comparisons are analytic,
 supported by exact checks; **complete signed pressure payment remains open**.
 No new Lean PDE theorem or arbitrary-data regularity result is claimed.
 
+The [frame-independent pressure activation](labs/README.md#frame-independent-unforced-pressure-activation)
+now supplies an analytic whole-space adversarial test. One even solenoidal
+datum has null pressure forecasts at every heat time and in every component
+frame, yet its actual unforced evolution creates positive pressure work
+in every frame. A positive finite rotation design, solenoidal localization
+and separation retain both physical pressure variations and nonlocal
+interactions. Unit-energy concentration makes integrated pressure grow
+like the concentration cubed, faster than the complete diffusion price.
+An energy-only unweighted allowance therefore fails across all global
+component frames. The full original fourth moment grows at the same rate,
+so a finite full-datum payment remains possible. These are actual local
+analytic histories with exact algebra, not new Lean PDE certificates or
+an unforced singularity. Complete physical regeneration remains open.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

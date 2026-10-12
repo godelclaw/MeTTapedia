@@ -72997,3 +72997,116 @@ Complete signed pressure payment, whole-family closure, general data and
 changing scales remain open. Earlier departure consumers stay distinct.
 
     python3 lean/navier-stokes/labs/physical_joint_pressure_frame.py
+
+## Frame-independent unforced pressure activation
+
+`physical_isotropic_pressure_activation.py` checks the complete physical
+pressure derivative and a positive rotation design. The analytic
+whole-space transfer yields one actual unforced history whose pressure
+birth cannot be removed by choosing a global component frame. It tests
+the remaining original-resource price of the preceding causal observer.
+The [stochastic-geometry overview](../../../papers/benxiv/goertzel_ns.pdf)
+gives the localization, separation and complete cost calculation.
+
+The reused periodic seed is
+
+    w=(1,2,-1)cos(x+z)+(3,1,-2)cos(2y+z).
+
+It is solenoidal and even under spatial inversion. Its pressure is even
+and its gradient odd, so the entire directional pressure tensor is zero.
+Heat preserves that parity at every time. The complete actual initial
+pressure derivative retains both receiver and pressure-source variations,
+with nonlinear tangent `z=-P div(w tensor w)` and
+
+    R(n)=-12 integral(n dot w)^2(n dot z)(n dot grad p[w])
+                  -4 integral(n dot w)^3(n dot grad p_t),
+    p_t=T_pressure(w tensor z+z tensor w),
+    trace2(R)=631123/49725>0.
+
+The initial heat variation is zero, so this derivative is unchanged by
+any positive viscosity. The two complete pressure variations are nonzero.
+This is an actual NS tangent, not an invariant finite-mode dynamics.
+
+Let G be the twenty-four proper signed coordinate permutations, and let
+
+    Q=[[-2/3,2/15,11/15],[2/3,-1/3,2/3],[1/3,14/15,2/15]],
+    weight=778748417/1714436792.
+
+The universal cubic-orbit law for every quartic form gives the exact
+positive design
+
+    weight average_G R(g^T n)
+       +(1-weight)average_G R(Q^T g^T n)
+                    =(631123/248625)|n|^4.
+
+The mixing weights are positive. The full pressure trace is retained;
+the partial component slope is `(5-2alpha)(631123/248625)>0` for every
+`0<=alpha<1` and every proper frame.
+
+For the physical transfer, choose an even nonnegative Schwartz envelope
+with compact Fourier support. The exact odd vector potential has
+`A_hat(k)=i(k cross w_hat(k))/|k|^2`. Set
+
+    w_R=curl(phi(x/R) A_per(x)).
+
+This is real, even, solenoidal and Schwartz. Its normalized complete
+pressure derivative converges to `(integral phi^6)R(n)`. The degree-one
+pressure-gradient and Leray-divergence symbols are continuous even at
+zero; all internal centers remain in the calculation. Differentiated
+envelope terms vanish in the normalized finite-packet limit.
+
+Use the two physical rotation orbits and equal-sign inversion pairs at
+mutually separated centers. There are ninety-six packets, with sixth
+amplitude powers `weight/48` and `(1-weight)/48`. Complete nonlocal
+pressure interactions are retained and tend to zero only as the fixed
+finite packets separate. First choose sufficiently large finite R, then
+finite separation. The result is one admissible Schwartz datum, not an
+infinite array or a decoupled subsequent evolution.
+
+Its initial directional pressure is exactly zero at every heat time and
+in every frame, while its complete NS derivative is positive in every
+direction. The initial viscosity variation vanishes by parity. Actual
+smooth unforced local evolution therefore has
+
+    P_alpha(O(t);u(t))>=c t>0
+
+on one original interval, uniformly across global component frames and
+`0<=alpha<1`. The controller may choose any orientation history; the
+leading pressure birth still needs payment. Spatially varying observers
+are outside this statement. Kinetic energy decreases as usual.
+
+Normalize the fixed datum to `||W||2^2=1`, then concentrate it by
+
+    U0_Lambda(x)=Lambda^(3/2)W(Lambda x),
+    u_Lambda(t,x)=Lambda^(3/2)
+                 v_(nu/sqrt(Lambda))(Lambda^(5/2)t,Lambda x).
+
+Original local Sobolev estimates, uniform for small positive effective
+viscosity, give the complete integrated costs
+
+    integral_0^(s*/Lambda^(5/2)) P_alpha>=c Lambda^3,
+    integral_0^(s*/Lambda^(5/2)) D_alpha<=C nu Lambda^(5/2),
+    (1-alpha)D_full<=D_alpha<=3D_full.
+
+For any prescribed `nu,H>0`, fixed `theta>=0` and finite `B>=0`,
+sufficiently large finite concentration puts the interval before H and
+rejects an energy-only unweighted price
+
+    integral P_alpha<=B+theta integral D_alpha
+
+simultaneously for every global component frame and `0<=alpha<1`.
+The full original fourth moment grows like `Lambda^3`, so a finite
+full-datum allowance may pay the burst. The construction is not a later
+seam of the independent coupled family or an unforced singularity, and
+does not refute a fourth-moment-dependent integrated reserve.
+
+IPA1--IPA6 pin132 incoming sources, retain two independent original NS
+tangents and full polynomial pressure differentiation, check all fifteen
+quartic monomials in the universal rotation law, and verify the positive
+isotropization and complete observer/diffusion/concentration scaling.
+Localization, pressure separation, original local estimates and actual
+PDE transfer remain analytic. No whole-space numerical enclosure or new
+Lean certificate is claimed. **Complete pressure-history payment remains
+open**, including all independent coupled amplitudes and arbitrary data.
+
+    python3 lean/navier-stokes/labs/physical_isotropic_pressure_activation.py

@@ -168,6 +168,18 @@ term. The selected observer and its local comparisons are analytic with
 exact checks. Complete family payment and arbitrary-data continuation
 remain open.
 
+An analytic whole-space construction now makes pressure activation
+positive in every global component frame. The original datum has unit
+kinetic energy and null pressure forecasts at every heat time; actual
+unforced parents create the bill. A positive finite rotation design,
+solenoidal localization and separation retain complete nonlocal pressure.
+Concentration makes integrated pressure grow like its cube while diffusion
+grows with power five halves. This refutes an energy-only unweighted
+allowance across all frames. The full initial fourth moment has the same
+cubic growth and may pay the burst; complete full-datum history payment
+remains open. The physical transfer is analytic, with exact algebra,
+not a new Lean certificate or an unforced singular solution.
+
 V7 proposes a lift–linearize–push-down pipeline: heat on the volume-preserving
 diffeomorphism group, a logarithmic Cole–Hopf/HJB potential, a frame-gradient
 pushdown and identity-energy control of vorticity. Its local adjoint H1 bound
