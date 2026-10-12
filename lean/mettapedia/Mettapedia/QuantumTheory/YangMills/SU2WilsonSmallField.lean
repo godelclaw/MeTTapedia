@@ -2795,4 +2795,261 @@ theorem hamiltonian_background_quadratic_sandwich (n : ℕ) {β : ℝ} (hβ : ce
   constructor <;> linarith only [hh.1,hh.2]
 
 
+/-! ## Fluctuations of local Wilson observables -/
+
+lemma plaquetteTangent_halfTurn (i : Fin 3) (A : PlaquetteVector) (j : Fin 4) :
+    plaquetteTangent j (fun k => halfTurn i (A k))=quaternionHalfTurn i (plaquetteTangent j A) := by
+  fin_cases j <;> simp [plaquetteTangent,←imaginary_halfTurn]
+
+lemma logarithmicPlaquette_halfTurn (i : Fin 3) (A : PlaquetteVector) :
+    logarithmicPlaquette (fun j => halfTurn i (A j))=logarithmicPlaquette A := by
+  simp only [logarithmicPlaquette,orderedExpProduct,plaquetteTangent_halfTurn,
+    ←quaternionHalfTurn_exp,←map_mul,realCLM_apply,quaternionHalfTurn_re]
+
+lemma extendField_halfTurn (n : ℕ) (i : Fin 3) (A : LogField n) (l : Link 4 (doubleIndex n)) :
+    extendField n (fun k => halfTurn i (A k)) l=halfTurn i (extendField n A l) := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (j|j)|j
+  · simp only [blockIndexEquiv_first,extendField_first,map_zero]
+  · simp only [blockIndexEquiv_second,extendField_second,map_zero]
+  · simp only [blockIndexEquiv_unused,extendField_unused]
+    split_ifs <;> simp
+
+lemma plaquetteField_halfTurn (n : ℕ) (i : Fin 3) (A : LogField n) (p : Plaquette 4 (doubleIndex n)) :
+    plaquetteField n p (fun k => halfTurn i (A k))=fun j => halfTurn i (plaquetteField n p A j) := by
+  funext j
+  exact extendField_halfTurn n i A _
+
+lemma action_halfTurn (n : ℕ) (i : Fin 3) (A : LogField n) :
+    action n 1 (fun k => halfTurn i (A k))=action n 1 A := by
+  simp only [action_identity_eq_sum,plaquetteField_halfTurn,logarithmicPlaquette_halfTurn]
+
+lemma hamiltonian_halfTurn (n : ℕ) (β : ℝ) (i : Fin 3) (A : LogField n) :
+    hamiltonian n β 1 (fun k => halfTurn i (A k))=hamiltonian n β 1 A := by
+  simp only [hamiltonian,action_halfTurn,productJacobian,haarJacobian,LinearIsometryEquiv.norm_map]
+
+
+/-- Simultaneous rotation of every logarithmic co-tree field. -/
+def fieldHalfTurn (n : ℕ) (i : Fin 3) : LogField n ≃L[ℝ] LogField n :=
+  ContinuousLinearEquiv.piCongrRight (fun _ : CoTreeLink n => (halfTurn i).toContinuousLinearEquiv)
+
+@[simp] lemma fieldHalfTurn_apply (n : ℕ) (i : Fin 3) (A : LogField n) (l : CoTreeLink n) :
+    fieldHalfTurn n i A l=halfTurn i (A l) := rfl
+
+lemma norm_fieldHalfTurn (n : ℕ) (i : Fin 3) (A : LogField n) : ‖fieldHalfTurn n i A‖=‖A‖ := by
+  apply le_antisymm
+  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr
+    intro l
+    rw [fieldHalfTurn_apply,LinearIsometryEquiv.norm_map]
+    exact norm_le_pi_norm A l
+  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
+    intro l
+    simpa only [fieldHalfTurn_apply,LinearIsometryEquiv.norm_map] using norm_le_pi_norm (fieldHalfTurn n i A) l
+
+lemma measurePreserving_fieldHalfTurn (n : ℕ) (i : Fin 3) : MeasurePreserving (fieldHalfTurn n i) :=
+  volume_preserving_pi (fun _ : CoTreeLink n => (halfTurn i).measurePreserving)
+
+lemma measurePreserving_fieldHalfTurn_ball (n : ℕ) (i : Fin 3) (r : ℝ) :
+    MeasurePreserving (fieldHalfTurn n i)
+      (volume.restrict (Metric.ball 0 r)) (volume.restrict (Metric.ball 0 r)) := by
+  have h := (measurePreserving_fieldHalfTurn n i).restrict_preimage_emb
+    (fieldHalfTurn n i).toHomeomorph.measurableEmbedding (Metric.ball 0 r)
+  have he : (fieldHalfTurn n i) ⁻¹' Metric.ball 0 r=Metric.ball 0 r := by
+    ext A
+    simp only [mem_preimage,Metric.mem_ball,dist_zero_right,norm_fieldHalfTurn]
+  rwa [he] at h
+
+/-- The actual identity-background chart law is invariant under simultaneous proper rotations. -/
+theorem measurePreserving_fieldHalfTurn_smallFieldLaw (n : ℕ) (β : ℝ) (i : Fin 3)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    MeasurePreserving (fieldHalfTurn n i) (smallFieldLaw n β r) (smallFieldLaw n β r) := by
+  rw [smallFieldLaw_eq_tilted n β hr hrπ]
+  have h := measurePreserving_tilted_equiv (fieldHalfTurn n i).toHomeomorph.toMeasurableEquiv
+    (measurePreserving_fieldHalfTurn_ball n i r) (hamiltonian n β 1)
+  have he : (fun A => -hamiltonian n β 1 ((fieldHalfTurn n i).toHomeomorph.toMeasurableEquiv A))=
+      (fun A => -hamiltonian n β 1 A) := by
+    funext A
+    exact congrArg Neg.neg (hamiltonian_halfTurn n β i A)
+  rw [he] at h
+  exact h
+
+/-- Zero coordinate means follow from the actual noncommutative Wilson symmetry. -/
+theorem smallFieldLaw_coordinate_integral_eq_zero (n : ℕ) (β : ℝ)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) (l : CoTreeLink n) (j : Fin 3) :
+    (∫ A : LogField n,A l j ∂smallFieldLaw n β r)=0 := by
+  obtain ⟨i,hi⟩ := exists_ne j
+  have h := (measurePreserving_fieldHalfTurn_smallFieldLaw n β i hr hrπ).integral_comp
+    (fieldHalfTurn n i).toHomeomorph.measurableEmbedding (fun A : LogField n => A l j)
+  have he : (fun A : LogField n => fieldHalfTurn n i A l j)=(fun A : LogField n => -A l j) := by
+    funext A
+    simp only [fieldHalfTurn_apply,halfTurn_apply,axisSign,ite_eq_right (Ne.symm hi),neg_one_mul]
+  rw [he,integral_neg] at h
+  linarith
+
+
+/-- Continuous observables have all finite moments on the conditioned compact chart. -/
+theorem smallFieldLaw_memLp {V : Type*} [NormedAddCommGroup V]
+    (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (F : LogField n → V) (hF : Continuous F) (p : ℝ≥0∞) : MemLp F p (smallFieldLaw n β r) := by
+  have := smallFieldLaw_probability n β hr hrπ
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : LogField n) r).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  filter_upwards [smallFieldLaw_ae_ball n β r] with A hA
+  exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
+
+/-- The explicit identity-background second moment, uniform in volume and link. -/
+theorem smallFieldLaw_link_secondMoment_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (l : CoTreeLink n) :
+    β*(∫ A : LogField n,‖A l‖^2 ∂smallFieldLaw n β r)≤49152 := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have := smallFieldLaw_probability n β hr hrπ
+  have hb (j : Fin 3) : β*(∫ A : LogField n,(A l j)^2 ∂smallFieldLaw n β r)≤16384 := by
+    have h := smallFieldLaw_coordinate_variance_le n hβ hr hrr l j
+    have hm : Measurable (fun A : LogField n => A l j) := (blockCoordinate l j).continuous.measurable
+    rw [_root_.ProbabilityTheory.variance_of_integral_eq_zero
+      hm.aemeasurable
+      (smallFieldLaw_coordinate_integral_eq_zero n β hr hrπ l j)] at h
+    have hh := (le_div_iff₀ hβ0).mp h
+    nlinarith
+  have hi (j : Fin 3) : Integrable (fun A : LogField n => (A l j)^2) (smallFieldLaw n β r) :=
+    (smallFieldLaw_memLp n β hr hrπ (fun A => (A l j)^2) (by fun_prop) 1).integrable le_rfl
+  simp_rw [EuclideanSpace.real_norm_sq_eq]
+  rw [integral_finsetSum _ (fun j _ => hi j),Finset.mul_sum]
+  calc
+    _ ≤ ∑_j : Fin 3,(16384:ℝ) := Finset.sum_le_sum (fun j _ => hb j)
+    _ = _ := by norm_num
+
+lemma logarithmicPlaquette_nonneg (A : PlaquetteVector) : 0≤logarithmicPlaquette A := by
+  rw [logarithmicPlaquette_eq]
+  exact (SU2WilsonBlockIntegration.potential_bounds _).1
+
+lemma logarithmicPlaquette_fderiv_zero : fderiv ℝ logarithmicPlaquette 0=0 := by
+  have hm : IsLocalMin logarithmicPlaquette 0 := by
+    apply Filter.Eventually.of_forall
+    intro A
+    rw [logarithmicPlaquette_zero]
+    exact logarithmicPlaquette_nonneg A
+  exact hm.fderiv_eq_zero
+
+lemma norm_logarithmicPlaquette_fderiv_le {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖fderiv ℝ logarithmicPlaquette A‖≤16*Real.exp 4*‖A‖ := by
+  have hz : iteratedFDeriv ℝ 1 logarithmicPlaquette 0=0 := by
+    ext m
+    simp only [iteratedFDeriv_one_apply,logarithmicPlaquette_fderiv_zero,zero_apply]
+  have h := logarithmicPlaquette_gradient_variation hA
+  rwa [hz,sub_zero,norm_iteratedFDeriv_one] at h
+
+/-- The actual plaquette action expressed on the rooted logarithmic fiber. -/
+def plaquetteAction (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A : LogField n) : ℝ :=
+  logarithmicPlaquette (plaquetteField n p A)
+
+lemma contDiff_plaquetteAction (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    ContDiff ℝ ω (plaquetteAction n p) :=
+  contDiff_logarithmicPlaquette.comp (plaquetteField n p).contDiff
+
+lemma norm_plaquetteAction_fderiv_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    {A : LogField n} (hA : ‖A‖≤1) :
+    ‖fderiv ℝ (plaquetteAction n p) A‖≤16*Real.exp 4*‖plaquetteField n p A‖ := by
+  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
+  intro w
+  unfold plaquetteAction
+  rw [fderiv_comp_linear_apply logarithmicPlaquette
+    (contDiff_logarithmicPlaquette.of_le (by simp)) (plaquetteField n p)]
+  exact ((fderiv ℝ logarithmicPlaquette (plaquetteField n p A)).le_opNorm _).trans
+    (mul_le_mul (norm_logarithmicPlaquette_fderiv_le ((norm_plaquetteField_apply_le n p A).trans hA))
+      (norm_plaquetteField_apply_le n p w) (norm_nonneg _) (by positivity))
+
+/-- A smooth majorant involving only the four actual plaquette links. -/
+def plaquetteGradientMajorant (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A : LogField n) : ℝ :=
+  (16*Real.exp 4)^2*(∑j : Fin 4,‖plaquetteField n p A j‖^2)
+
+lemma contDiff_plaquetteGradientMajorant (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    ContDiff ℝ 2 (plaquetteGradientMajorant n p) := by
+  unfold plaquetteGradientMajorant
+  apply contDiff_const.mul
+  apply ContDiff.sum
+  intro j _
+  exact (contDiff_norm_sq ℝ).comp
+    (((ContinuousLinearMap.proj j : PlaquetteVector →L[ℝ] Vector).comp (plaquetteField n p)).contDiff)
+
+lemma plaquetteAction_gradient_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    {A : LogField n} (hA : ‖A‖≤1) :
+    (∑i : CoTreeLink n × Fin 3,
+      (fderiv ℝ (plaquetteAction n p) A (blockCoordinates (Pi.single i 1)))^2)≤
+      plaquetteGradientMajorant n p A := by
+  apply (sum_blockBasis_sq_le_opNorm_sq (fderiv ℝ (plaquetteAction n p) A)).trans
+  have h := norm_plaquetteAction_fderiv_le n p hA
+  calc
+    _ ≤ (16*Real.exp 4*‖plaquetteField n p A‖)^2 :=
+      (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr h
+    _ = (16*Real.exp 4)^2*‖plaquetteField n p A‖^2 := mul_pow _ _ 2
+    _ ≤ _ := mul_le_mul_of_nonneg_left (pi_norm_sq_le_sum_sq (plaquetteField n p A)) (sq_nonneg _)
+
+
+theorem smallFieldLaw_extendField_secondMoment_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (l : Link 4 (doubleIndex n)) :
+    β*(∫ A : LogField n,‖extendField n A l‖^2 ∂smallFieldLaw n β r)≤49152 := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (j|j)|j
+  · simp only [blockIndexEquiv_first,extendField_first,norm_zero,zero_pow (by decide : 2≠0),
+      integral_zero,mul_zero]
+    norm_num
+  · simp only [blockIndexEquiv_second,extendField_second,norm_zero,zero_pow (by decide : 2≠0),
+      integral_zero,mul_zero]
+    norm_num
+  · rw [blockIndexEquiv_unused]
+    by_cases hj : IsTree j.val
+    · simp only [extendField_unused,dite_eq_left hj,norm_zero,zero_pow (by decide : 2≠0),integral_zero,mul_zero]
+      norm_num
+    · simpa only [extendField_unused,dite_eq_right hj] using smallFieldLaw_link_secondMoment_le n hβ hr hrr ⟨j,hj⟩
+
+theorem smallFieldLaw_plaquetteGradientMajorant_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (p : Plaquette 4 (doubleIndex n)) :
+    β*(∫ A : LogField n,plaquetteGradientMajorant n p A ∂smallFieldLaw n β r)≤
+      (16*Real.exp 4)^2*196608 := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have := smallFieldLaw_probability n β hr hrπ
+  have hi (j : Fin 4) : Integrable (fun A : LogField n => ‖plaquetteField n p A j‖^2)
+      (smallFieldLaw n β r) :=
+    (smallFieldLaw_memLp n β hr hrπ _ (by fun_prop) 1).integrable le_rfl
+  simp_rw [plaquetteGradientMajorant]
+  rw [integral_const_mul,integral_finsetSum _ (fun j _ => hi j)]
+  calc
+    _ = (16*Real.exp 4)^2*(∑j : Fin 4,β*(∫ A : LogField n,‖plaquetteField n p A j‖^2 ∂smallFieldLaw n β r)) := by
+      rw [←Finset.mul_sum]
+      ring
+    _ ≤ (16*Real.exp 4)^2*(∑_j : Fin 4,(49152:ℝ)) :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun j _ => smallFieldLaw_extendField_secondMoment_le n hβ hr hrr _))
+        (sq_nonneg _)
+    _ = _ := by norm_num
+
+/-- A fixed constant for the beta-scaled plaquette fluctuations. -/
+def plaquetteVarianceConstant : ℝ := 824633720832*Real.exp 8
+
+theorem plaquetteVarianceConstant_pos : 0<plaquetteVarianceConstant := by
+  unfold plaquetteVarianceConstant
+  positivity
+
+/-- The actual Wilson plaquette has uniformly bounded beta-scaled variance on the chart. -/
+theorem smallFieldLaw_plaquette_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (p : Plaquette 4 (doubleIndex n)) :
+    _root_.ProbabilityTheory.variance (fun A => β*plaquetteAction n p A)
+      (smallFieldLaw n β r)≤plaquetteVarianceConstant := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hvar := smallFieldLaw_variance_le n hβ hr hrr (plaquetteAction n p) (plaquetteGradientMajorant n p)
+    ((contDiff_plaquetteAction n p).of_le (by simp)) (contDiff_plaquetteGradientMajorant n p)
+    (fun A hA => plaquetteAction_gradient_le n p (hA.trans (by have h := hrr.trans fluctuationRadius_le_one;linarith)))
+  rw [_root_.ProbabilityTheory.variance_const_mul]
+  apply (mul_le_mul_of_nonneg_left hvar (sq_nonneg β)).trans
+  calc
+    _ = 16384*(β*(∫ A : LogField n,plaquetteGradientMajorant n p A ∂smallFieldLaw n β r)) := by
+      field_simp [hβ0.ne']
+    _ ≤ 16384*((16*Real.exp 4)^2*196608) :=
+      mul_le_mul_of_nonneg_left (smallFieldLaw_plaquetteGradientMajorant_le n hβ hr hrr p) (by norm_num)
+    _ = plaquetteVarianceConstant := by
+      unfold plaquetteVarianceConstant
+      rw [show (8:ℝ)=4+4 by norm_num,Real.exp_add]
+      ring
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

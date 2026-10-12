@@ -149,6 +149,51 @@ def imaginaryL : Vector →L[ℝ] ℍ := imaginary.toContinuousLinearMap
 
 @[simp] theorem imaginaryL_apply (a : Vector) : imaginaryL a=imaginary a := rfl
 
+/-! ### Proper rotations of logarithmic coordinates -/
+
+def axisSign (i j : Fin 3) : ℝ := if j=i then 1 else -1
+
+@[simp] lemma axisSign_sq (i j : Fin 3) : axisSign i j ^ 2=1 := by
+  unfold axisSign
+  split_ifs <;> norm_num
+
+/-- Rotation by pi about a coordinate axis in the logarithmic SU(2) chart. -/
+def halfTurn (i : Fin 3) : Vector ≃ₗᵢ[ℝ] Vector where
+  toFun a := WithLp.toLp 2 (fun j => axisSign i j*a j)
+  invFun a := WithLp.toLp 2 (fun j => axisSign i j*a j)
+  left_inv a := by ext j; change axisSign i j*(axisSign i j*a j)=a j; rw [←mul_assoc,←pow_two,axisSign_sq,one_mul]
+  right_inv a := by ext j; change axisSign i j*(axisSign i j*a j)=a j; rw [←mul_assoc,←pow_two,axisSign_sq,one_mul]
+  map_add' a b := by ext j; change axisSign i j*(a j+b j)=_;simp only [mul_add];rfl
+  map_smul' r a := by ext j; change axisSign i j*(r*a j)=r*(axisSign i j*a j);ring
+  norm_map' a := by
+    change ‖(WithLp.toLp 2 (fun j => axisSign i j*a j) : Vector)‖=‖a‖
+    have hh : ‖(WithLp.toLp 2 (fun j => axisSign i j*a j) : Vector)‖^2=‖a‖^2 := by
+      simp only [EuclideanSpace.real_norm_sq_eq,mul_pow,axisSign_sq,one_mul]
+    nlinarith [norm_nonneg a,norm_nonneg (WithLp.toLp 2 (fun j => axisSign i j*a j) : Vector)]
+
+@[simp] lemma halfTurn_apply (i j : Fin 3) (a : Vector) : halfTurn i a j=axisSign i j*a j := rfl
+
+def quaternionHalfTurn (i : Fin 3) : ℍ ≃ₐ[ℝ] ℍ where
+  toFun q := ⟨q.re,axisSign i 2*q.imI,axisSign i 1*q.imJ,axisSign i 0*q.imK⟩
+  invFun q := ⟨q.re,axisSign i 2*q.imI,axisSign i 1*q.imJ,axisSign i 0*q.imK⟩
+  left_inv q := by fin_cases i <;> apply Quaternion.ext <;> simp [axisSign]
+  right_inv q := by fin_cases i <;> apply Quaternion.ext <;> simp [axisSign]
+  map_mul' q r := by fin_cases i <;> apply Quaternion.ext <;>
+    simp [axisSign,Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul] <;> ring
+  map_add' q r := by fin_cases i <;> apply Quaternion.ext <;> simp [axisSign,add_comm]
+  commutes' r := by fin_cases i <;> apply Quaternion.ext <;> simp [axisSign,Algebra.algebraMap_eq_smul_one]
+
+@[simp] lemma quaternionHalfTurn_re (i : Fin 3) (q : ℍ) : (quaternionHalfTurn i q).re=q.re := rfl
+
+@[simp] lemma imaginary_halfTurn (i : Fin 3) (a : Vector) :
+    imaginary (halfTurn i a)=quaternionHalfTurn i (imaginary a) := rfl
+
+lemma quaternionHalfTurn_exp (i : Fin 3) (q : ℍ) :
+    quaternionHalfTurn i (NormedSpace.exp q)=NormedSpace.exp (quaternionHalfTurn i q) :=
+  NormedSpace.map_exp_of_mem_ball (𝕂 := ℝ) (quaternionHalfTurn i)
+    (quaternionHalfTurn i).toLinearEquiv.continuous_of_finiteDimensional q
+    (by simp [NormedSpace.expSeries_radius_eq_top])
+
 def expChart (a : Vector) : SU2 :=
   ⟨matrix (NormedSpace.exp (imaginary a)),matrix_mem _ (by simp [Quaternion.norm_exp])⟩
 
