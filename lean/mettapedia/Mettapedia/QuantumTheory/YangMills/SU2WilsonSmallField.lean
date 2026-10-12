@@ -2859,7 +2859,7 @@ lemma measurePreserving_fieldHalfTurn_ball (n : ℕ) (i : Fin 3) (r : ℝ) :
     simp only [mem_preimage,Metric.mem_ball,dist_zero_right,norm_fieldHalfTurn]
   rwa [he] at h
 
-/-- The actual identity-background chart law is invariant under simultaneous proper rotations. -/
+/-- The actual identity-background chart law is invariant under simultaneous coordinate half-turns. -/
 theorem measurePreserving_fieldHalfTurn_smallFieldLaw (n : ℕ) (β : ℝ) (i : Fin 3)
     {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
     MeasurePreserving (fieldHalfTurn n i) (smallFieldLaw n β r) (smallFieldLaw n β r) := by
@@ -3048,6 +3048,264 @@ theorem smallFieldLaw_plaquette_variance_le (n : ℕ) {β : ℝ} (hβ : coupling
     _ ≤ 16384*((16*Real.exp 4)^2*196608) :=
       mul_le_mul_of_nonneg_left (smallFieldLaw_plaquetteGradientMajorant_le n hβ hr hrr p) (by norm_num)
     _ = plaquetteVarianceConstant := by
+      unfold plaquetteVarianceConstant
+      rw [show (8:ℝ)=4+4 by norm_num,Real.exp_add]
+      ring
+
+
+lemma plaquetteAction_eq_wilson (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A : LogField n) :
+    plaquetteAction n p A=SU2WilsonBlockIntegration.potential
+      (holonomy (fun i => sectionConfig n 1 A (linkAt p i))) := by
+  rw [plaquetteAction,logarithmicPlaquette_eq]
+  congr 2
+  funext i
+  rw [plaquetteField_apply,sectionConfig_identity]
+
+/-- The direction-zero link based at the all-odd corner is an independent integrated link. -/
+def oddCornerCoTreeLink (n : ℕ) : CoTreeLink n := by
+  have hval : (1 : ZMod (doubleIndex n+3)).val=1 := by
+    rw [ZMod.val_one_eq_one_mod,Nat.mod_eq_of_lt (by unfold doubleIndex;omega)]
+  refine ⟨⟨((fun _ => 1),0),?_⟩,?_⟩
+  · intro h
+    have he := (mem_range_blockPair_iff_transverse_even _).mp h 1 (by norm_num)
+    simp only [hval] at he
+    norm_num at he
+  · intro h
+    have he := congrArg Fin.val h.1
+    change (1 : ZMod (doubleIndex n+3)).val % 2=0 at he
+    rw [hval] at he
+    norm_num at he
+
+theorem smallFieldLaw_variance_pos_of_ne (n : ℕ) (β : ℝ)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (F : LogField n → ℝ) (hF : Continuous F) (A : LogField n)
+    (hA : ‖A‖<r) (hne : F A≠F 0) :
+    0<_root_.ProbabilityTheory.variance F (smallFieldLaw n β r) := by
+  have := smallFieldLaw_probability n β hr hrπ
+  by_contra hnot
+  have hv : _root_.ProbabilityTheory.variance F (smallFieldLaw n β r)=0 :=
+    le_antisymm (not_lt.mp hnot) (_root_.ProbabilityTheory.variance_nonneg _ _)
+  have he := _root_.ProbabilityTheory.ae_eq_integral_of_variance_eq_zero
+    (smallFieldLaw_memLp n β hr hrπ F hF 2) hv
+  have hac : volume.restrict (Metric.ball (0 : LogField n) r)≪smallFieldLaw n β r := by
+    rw [smallFieldLaw_eq_tilted n β hr hrπ]
+    exact absolutelyContinuous_tilted (exp_neg_hamiltonian_integrableOn n β hrπ)
+  have hpoint := Measure.eqOn_open_of_ae_eq (hac.ae_eq he) Metric.isOpen_ball
+    hF.continuousOn continuous_const.continuousOn
+  exact hne ((hpoint (by simpa only [Metric.mem_ball,dist_zero_right] using hA)).trans
+    (hpoint (Metric.mem_ball_self hr)).symm)
+
+/-- Every volume has an actual plaquette meeting an integrated link and fluctuating nontrivially. -/
+theorem exists_plaquette_variance_pos (n : ℕ) {β : ℝ} (hβ : 0<β)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    ∃ p : Plaquette 4 (doubleIndex n), (oddCornerCoTreeLink n).val.val∈support p ∧
+      0<_root_.ProbabilityTheory.variance (fun A => β*plaquetteAction n p A) (smallFieldLaw n β r) := by
+  let l := oddCornerCoTreeLink n
+  let v : Vector := PiLp.single 2 0 (r/2)
+  let A : LogField n := Pi.single l v
+  have hv : ‖v‖=r/2 := by
+    simp only [v,PiLp.norm_single,Real.norm_eq_abs,abs_of_pos (half_pos hr)]
+  have hnorm : ‖A‖=r/2 := by change ‖(Pi.single l v : LogField n)‖=r/2; rw [Pi.norm_single,hv]
+  have hA : ‖A‖<r := by rw [hnorm];linarith
+  have hsum : 0<∑k : CoTreeLink n,‖A k‖^2 := by
+    have hs : ‖A l‖^2≤∑k : CoTreeLink n,‖A k‖^2 :=
+      Finset.single_le_sum (fun k _ => sq_nonneg ‖A k‖) (Finset.mem_univ l)
+    have hl : ‖A l‖=r/2 := by simp only [A,Pi.single_eq_same,hv]
+    rw [hl] at hs
+    exact (sq_pos_of_pos (half_pos hr)).trans_le hs
+  have ha : 0<action n 1 A :=
+    (div_pos hsum (by norm_num : (0:ℝ)<32768)).trans_le
+      (action_ge_coordinate_square n (fun k => ((norm_le_pi_norm A k).trans_lt hA).trans_le hrπ))
+  rw [action_identity_eq_sum] at ha
+  obtain ⟨p,_,hp⟩ := (Finset.sum_pos_iff_of_nonneg (fun p _ => logarithmicPlaquette_nonneg _)).mp ha
+  have hpA : 0<plaquetteAction n p A := hp
+  have hlp : l.val.val∈support p := by
+    by_contra hh
+    have hz := plaquetteField_single_zero n p l v hh
+    change plaquetteField n p A=0 at hz
+    simp only [plaquetteAction,hz,logarithmicPlaquette_zero,lt_self_iff_false] at hpA
+  refine ⟨p,hlp,smallFieldLaw_variance_pos_of_ne n β hr hrπ _ ?_ A hA ?_⟩
+  · exact continuous_const.mul (contDiff_plaquetteAction n p).continuous
+  · have hz : plaquetteAction n p 0=0 := by simp [plaquetteAction]
+    rw [hz,mul_zero]
+    exact (mul_pos hβ hpA).ne'
+
+/-! ### Conditional means and frozen exterior fields -/
+
+theorem frozenSmallFieldLaw_ae_ball (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n) :
+    ∀ᵐ A ∂frozenSmallFieldLaw n β r s b,‖A‖<r := by
+  apply (tilted_absolutelyContinuous _ _).ae_le
+  filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
+  simpa only [Metric.mem_ball,dist_zero_right] using hA
+
+theorem frozenSmallFieldLaw_memLp {V : Type*} [NormedAddCommGroup V]
+    (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (F : (s → Vector) → V) (hF : Continuous F) (p : ℝ≥0∞) :
+    MemLp F p (frozenSmallFieldLaw n β r s b) := by
+  have := frozenSmallFieldLaw_probability n β hr hrr s b hb
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : s → Vector) r).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  filter_upwards [frozenSmallFieldLaw_ae_ball n β r s b] with A hA
+  exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
+
+/-- A frozen exterior can shift the mean; its squared norm is retained explicitly. -/
+theorem frozenSmallFieldLaw_link_secondMoment_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r) (l : s) :
+    β*(∫ A : s → Vector,‖A l‖^2 ∂frozenSmallFieldLaw n β r s b)≤
+      49152+β*‖∫ A : s → Vector,A l ∂frozenSmallFieldLaw n β r s b‖^2 := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have := frozenSmallFieldLaw_probability n β hr hrr s b hb
+  have hi : Integrable (fun A : s → Vector => A l) (frozenSmallFieldLaw n β r s b) :=
+    (frozenSmallFieldLaw_memLp n β hr hrr s b hb _ (by fun_prop) 1).integrable le_rfl
+  have hi2 (j : Fin 3) : Integrable (fun A : s → Vector => (A l j)^2)
+      (frozenSmallFieldLaw n β r s b) :=
+    (frozenSmallFieldLaw_memLp n β hr hrr s b hb _ (by fun_prop) 1).integrable le_rfl
+  have hmean (j : Fin 3) :
+      (∫ A : s → Vector,A l j ∂frozenSmallFieldLaw n β r s b)=
+        (∫ A : s → Vector,A l ∂frozenSmallFieldLaw n β r s b) j := by
+    let L : Vector →L[ℝ] ℝ := PiLp.proj 2 (fun _ : Fin 3 => ℝ) j
+    exact L.integral_comp_comm hi
+  have hh (j : Fin 3) :
+      β*(∫ A : s → Vector,(A l j)^2 ∂frozenSmallFieldLaw n β r s b)≤
+        16384+β*((∫ A : s → Vector,A l ∂frozenSmallFieldLaw n β r s b) j)^2 := by
+    have h := frozenSmallFieldLaw_coordinate_variance_le n hβ hr hrr s b hb l j
+    have hm : MemLp (fun A : s → Vector => A l j) 2 (frozenSmallFieldLaw n β r s b) :=
+      frozenSmallFieldLaw_memLp n β hr hrr s b hb _ (blockCoordinate l j).continuous 2
+    rw [_root_.ProbabilityTheory.variance_eq_sub hm,hmean] at h
+    have hc := (le_div_iff₀ hβ0).mp h
+    simp only [Pi.pow_apply] at hc
+    nlinarith
+  simp_rw [EuclideanSpace.real_norm_sq_eq]
+  rw [integral_finsetSum _ (fun j _ => hi2 j),Finset.mul_sum]
+  calc
+    _ ≤ ∑j : Fin 3,(16384+β*((∫ A : s → Vector,A l ∂frozenSmallFieldLaw n β r s b) j)^2) :=
+      Finset.sum_le_sum (fun j _ => hh j)
+    _ = _ := by rw [Finset.sum_add_distrib,←Finset.mul_sum];norm_num
+
+
+
+/-- The conditional mean on integrated links, with the specified exterior retained. -/
+def frozenMeanField (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n) : LogField n :=
+  freezeCoordinates s b (fun l => ∫ A : s → Vector,A l ∂frozenSmallFieldLaw n β r s b)
+
+theorem frozenSmallFieldLaw_freeze_secondMoment_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r) (l : CoTreeLink n) :
+    β*(∫ A : s → Vector,‖freezeCoordinates s b A l‖^2 ∂frozenSmallFieldLaw n β r s b)≤
+      49152+β*‖frozenMeanField n β r s b l‖^2 := by
+  have := frozenSmallFieldLaw_probability n β hr hrr s b hb
+  by_cases hl : l∈s
+  · simpa only [freezeCoordinates_apply,dite_eq_left hl,frozenMeanField] using
+      frozenSmallFieldLaw_link_secondMoment_le n hβ hr hrr s b hb ⟨l,hl⟩
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_right hl,integral_const,probReal_univ,
+      one_smul]
+    linarith
+
+theorem frozenSmallFieldLaw_extendField_secondMoment_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (l : StrongCouplingCrossing.Link 4 (doubleIndex n)) :
+    β*(∫ A : s → Vector,‖extendField n (freezeCoordinates s b A) l‖^2 ∂frozenSmallFieldLaw n β r s b)≤
+      49152+β*‖extendField n (frozenMeanField n β r s b) l‖^2 := by
+  obtain ⟨t,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases t with (j|j)|j
+  · simp only [blockIndexEquiv_first,extendField_first,norm_zero,zero_pow (by decide : 2≠0),integral_zero,mul_zero,add_zero]
+    norm_num
+  · simp only [blockIndexEquiv_second,extendField_second,norm_zero,zero_pow (by decide : 2≠0),integral_zero,mul_zero,add_zero]
+    norm_num
+  · rw [blockIndexEquiv_unused]
+    by_cases hj : WilsonBlockGauge.IsTree j.val
+    · simp only [extendField_unused,dite_eq_left hj,norm_zero,zero_pow (by decide : 2≠0),integral_zero,mul_zero,add_zero]
+      norm_num
+    · simpa only [extendField_unused,dite_eq_right hj] using
+        frozenSmallFieldLaw_freeze_secondMoment_le n hβ hr hrr s b hb ⟨j,hj⟩
+
+lemma norm_frozenPlaquetteAction_fderiv_le (n : ℕ) (p : StrongCouplingCrossing.Plaquette 4 (doubleIndex n))
+    (s : Finset (CoTreeLink n)) (b : LogField n) (A : s → Vector)
+    (hA : ‖freezeCoordinates s b A‖≤1) :
+    ‖fderiv ℝ (fun A => plaquetteAction n p (freezeCoordinates s b A)) A‖≤
+      16*Real.exp 4*‖plaquetteField n p (freezeCoordinates s b A)‖ := by
+  have ha : HasFDerivAt (freezeCoordinates s b) (insertCoordinates s) A := by
+    change HasFDerivAt (fun x => insertCoordinates s x+(fun i => if i∈s then 0 else b i))
+      (insertCoordinates s) A
+    exact (insertCoordinates (V := Vector) s).hasFDerivAt.add_const _
+  have hd := ((contDiff_plaquetteAction n p).differentiable (by simp)).differentiableAt.hasFDerivAt.comp A ha
+  simp only [Function.comp_def] at hd
+  rw [hd.fderiv]
+  apply ContinuousLinearMap.opNorm_le_bound _ (by positivity)
+  intro w
+  exact ((fderiv ℝ (plaquetteAction n p) (freezeCoordinates s b A)).le_opNorm _).trans
+    (mul_le_mul (norm_plaquetteAction_fderiv_le n p hA) (norm_insertCoordinates_le s w)
+      (norm_nonneg _) (by positivity))
+
+lemma frozenPlaquetteAction_gradient_le (n : ℕ) (p : StrongCouplingCrossing.Plaquette 4 (doubleIndex n))
+    (s : Finset (CoTreeLink n)) (b : LogField n) (A : s → Vector)
+    (hA : ‖freezeCoordinates s b A‖≤1) :
+    (∑i : s × Fin 3,
+      (fderiv ℝ (fun A => plaquetteAction n p (freezeCoordinates s b A)) A
+        (blockCoordinates (Pi.single i 1)))^2)≤plaquetteGradientMajorant n p (freezeCoordinates s b A) := by
+  have hs := sum_blockBasis_sq_le_opNorm_sq
+    (fderiv ℝ (fun A => plaquetteAction n p (freezeCoordinates s b A)) A)
+  refine le_trans (b := ‖fderiv ℝ (fun A => plaquetteAction n p (freezeCoordinates s b A)) A‖^2) ?_ ?_
+  · convert! hs using 1
+  calc
+    _ ≤ (16*Real.exp 4*‖plaquetteField n p (freezeCoordinates s b A)‖)^2 :=
+      (sq_le_sq₀ (norm_nonneg _) (by positivity)).mpr (norm_frozenPlaquetteAction_fderiv_le n p s b A hA)
+    _ = (16*Real.exp 4)^2*‖plaquetteField n p (freezeCoordinates s b A)‖^2 := mul_pow _ _ 2
+    _ ≤ _ := mul_le_mul_of_nonneg_left (pi_norm_sq_le_sum_sq _) (sq_nonneg _)
+
+theorem frozenSmallFieldLaw_plaquetteGradientMajorant_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (p : StrongCouplingCrossing.Plaquette 4 (doubleIndex n)) :
+    β*(∫ A : s → Vector,plaquetteGradientMajorant n p (freezeCoordinates s b A) ∂frozenSmallFieldLaw n β r s b)≤
+      (16*Real.exp 4)^2*196608+β*plaquetteGradientMajorant n p (frozenMeanField n β r s b) := by
+  have := frozenSmallFieldLaw_probability n β hr hrr s b hb
+  have hi (j : Fin 4) : Integrable
+      (fun A : s → Vector => ‖plaquetteField n p (freezeCoordinates s b A) j‖^2) (frozenSmallFieldLaw n β r s b) :=
+    (frozenSmallFieldLaw_memLp n β hr hrr s b hb _ (by
+      exact (continuous_norm.comp ((continuous_apply j).comp
+        ((plaquetteField n p).continuous.comp (contDiff_freezeCoordinates s b (k := 2)).continuous))).pow 2) 1).integrable le_rfl
+  simp_rw [plaquetteGradientMajorant]
+  rw [integral_const_mul,integral_finsetSum _ (fun j _ => hi j)]
+  calc
+    _ = (16*Real.exp 4)^2*(∑j : Fin 4,β*(∫ A : s → Vector,‖plaquetteField n p (freezeCoordinates s b A) j‖^2 ∂frozenSmallFieldLaw n β r s b)) := by
+      rw [←Finset.mul_sum];ring
+    _ ≤ (16*Real.exp 4)^2*(∑j : Fin 4,(49152+β*‖plaquetteField n p (frozenMeanField n β r s b) j‖^2)) :=
+      mul_le_mul_of_nonneg_left (Finset.sum_le_sum (fun j _ => frozenSmallFieldLaw_extendField_secondMoment_le n hβ hr hrr s b hb _))
+        (sq_nonneg _)
+    _ = _ := by rw [Finset.sum_add_distrib,←Finset.mul_sum];norm_num;ring
+
+/-- The conditional plaquette estimate retains the shifted mean and frozen background. -/
+theorem frozenSmallFieldLaw_plaquette_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (p : StrongCouplingCrossing.Plaquette 4 (doubleIndex n)) :
+    _root_.ProbabilityTheory.variance (fun A => β*plaquetteAction n p (freezeCoordinates s b A))
+      (frozenSmallFieldLaw n β r s b)≤plaquetteVarianceConstant+
+        16384*β*plaquetteGradientMajorant n p (frozenMeanField n β r s b) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hf := contDiff_freezeCoordinates s b (k := 2)
+  have hvar := frozenSmallFieldLaw_variance_le n hβ hr hrr s b hb
+    (fun A => plaquetteAction n p (freezeCoordinates s b A))
+    (fun A => plaquetteGradientMajorant n p (freezeCoordinates s b A))
+    (((contDiff_plaquetteAction n p).of_le (by simp)).comp hf) ((contDiff_plaquetteGradientMajorant n p).comp hf)
+    (by
+      intro A hA
+      convert! frozenPlaquetteAction_gradient_le n p s b A
+        ((norm_freezeCoordinates_le s b A (by positivity : 0≤2*r) hA
+          (fun l hl => (hb l hl).trans (by linarith))).trans
+          (by have hh := hrr.trans fluctuationRadius_le_one;linarith)) using 1)
+  rw [_root_.ProbabilityTheory.variance_const_mul]
+  apply (mul_le_mul_of_nonneg_left hvar (sq_nonneg β)).trans
+  calc
+    _ = 16384*(β*(∫ A : s → Vector,plaquetteGradientMajorant n p (freezeCoordinates s b A) ∂frozenSmallFieldLaw n β r s b)) := by
+      field_simp [hβ0.ne']
+    _ ≤ 16384*((16*Real.exp 4)^2*196608+β*plaquetteGradientMajorant n p (frozenMeanField n β r s b)) :=
+      mul_le_mul_of_nonneg_left (frozenSmallFieldLaw_plaquetteGradientMajorant_le n hβ hr hrr s b hb p) (by norm_num)
+    _ = _ := by
       unfold plaquetteVarianceConstant
       rw [show (8:ℝ)=4+4 by norm_num,Real.exp_add]
       ring

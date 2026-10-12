@@ -1900,6 +1900,15 @@ omit [Fintype ι] in
   simp only [insertCoordinates,pi_apply]
   split_ifs <;> rfl
 
+lemma norm_insertCoordinates_le (s : Finset ι) (A : s → V) :
+    ‖insertCoordinates s A‖≤‖A‖ := by
+  apply (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr
+  intro i
+  rw [insertCoordinates_apply]
+  split_ifs with hi
+  · exact norm_le_pi_norm A ⟨i,hi⟩
+  · simpa only [norm_zero] using norm_nonneg A
+
 /-- Preserve the exterior field while replacing exactly the selected coordinates. -/
 def freezeCoordinates (s : Finset ι) (b : ι → V) (A : s → V) : ι → V :=
   insertCoordinates s A+fun i => if i∈s then 0 else b i
