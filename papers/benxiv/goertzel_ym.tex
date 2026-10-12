@@ -42,9 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{8 October 2026}
+\date{12 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/ba01169704f32a9bc451557f4bee623e1decb832/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -71,7 +72,10 @@ Exact logarithmic Haar coordinates now give nonlinear Hessian coercivity
 and exponentially weighted inverse-Hessian bounds, with constants fixed
 before volume. Small retained-link backgrounds also have a proved interior
 minimum and a local analytic stationary branch, with an explicit cubic
-remainder for the full logarithmic Hamiltonian. Spatial nonlinear covariance,
+remainder for the full logarithmic Hamiltonian. A dimension-independent
+variance theorem now controls the actual ball-conditioned Wilson law and
+its admissible frozen-link laws, with explicit link and plaquette bounds,
+a nonconstant observable and exact conditional transport. Spatial nonlinear covariance,
 Gaussian comparison and uniform analytic cumulant control remain open.
 These results concern the discarded sector and do not assert a mass for
 the full Maxwell field.
@@ -141,7 +145,9 @@ spatially, and correctly normalized quadratic energy marks have a uniform
 covariance budget. The actual nonlinear identity fiber now has uniform
 physical moments, an integrated local action comparison, exact logarithmic
 coordinates and nonlinear small-chart stiffness. A small retained-link chart
-admits an actual analytic center. Spatial covariance, extension to the
+admits an actual analytic center. The original product-ball chart now has
+volume-uniform scalar fluctuation bounds and exact local conditional laws.
+Spatial covariance, extension to the
 required background sectors and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
@@ -709,10 +715,10 @@ refinement, not certified error intervals or uniform spectral bounds.
 Ben's fluctuation lemma, v14 Appendix F.3 B2 and its expansion in J.5--J.6,
 requires a gauge-fixed
 logarithmic chart, a coercive action, an interior analytic center and
-controlled cumulants. The first three now have concrete nonlinear
-realizations for the ordered-product block. The estimates below concern
-the actual Wilson density, including the Haar Jacobian. A covariance
-inequality for this density is the next analytic step.
+controlled cumulants. The coordinates, curvature, center and scalar second-moment estimates now
+have concrete nonlinear realizations for the ordered-product block. The
+estimates below concern the actual Wilson density, including the Haar
+Jacobian. Spatial mixing and all-order cumulants remain distinct steps.
 
 Write $A=(A_\ell)$ for the independent co-tree coordinates, with
 $A_\ell\in\mathbb R^3$ and $\|A\|_\infty=\max_\ell|A_\ell|$. On
@@ -833,7 +839,7 @@ Haar term is hidden in the cubic remainder. The result is a pointwise
 comparison on the chart. It does not bound a ratio of partition functions
 uniformly in volume or replace the nonlinear law by its quadratic law.
 
-\paragraph{The probability law and the remaining covariance step.}
+\paragraph{The conditioned probability law.}
 For $0<r\leq\pi$, the identity law conditioned on $\|A\|_\infty<r$ is
 exactly the probability measure
 \begin{equation}\label{eq:small-field-law}
@@ -844,23 +850,168 @@ exactly the probability measure
 \end{equation}
 The conditioning probability is precisely
 $Z_r/\overline W_\beta(I)$; no volume-uniform lower bound for it is
-asserted. The next sufficient estimate, already at the identity background,
-is
+asserted.
+
+\paragraph{Volume-uniform fluctuations on the original ball chart.}
+The probability law \eqref{eq:small-field-law} now has a proved scalar
+variance inequality. Its proof is independent of Wilson geometry. For a
+one-coordinate marginal $M(p)=-\log\int_a^b e^{-W(p,s)}\,ds$, assume
+$a<b$, globally $C^2$ potential $W$, and $W_{ss}(p,s)>0$ on the evaluated
+slice. Exact differentiation and the interval Brascamp--Lieb inequality give
+\[
+ D^2M(p)[u,u]\geq
+ \mathbb E\left[W_{uu}-\frac{W_{us}^2}{W_{ss}}\right].
+\]
+The curvature hypotheses are needed on the parameter slice being evaluated.
+The slice theorem preserves joint positivity and the same lower curvature
+constant in the remaining integration variables. With $c>0$ and
+$D^2H\geq cI$, applying this result to $H-tF+t^2G/(2c)$ yields
+$\operatorname{Var}(F)\leq c^{-1}\mathbb E G$ when
+$G\geq|\nabla F|^2$. A local smooth extension resolves regularity near the
+chart; convex barriers and dominated convergence pass from coordinate boxes
+to the existing product of three-dimensional balls, including normalizers,
+second moments and gradient terms. No change of conditioned domain is made.
+
+\begin{theorem}[Actual Wilson chart fluctuations; Lean]\label{thm:chart-fluctuations}
+Fix, before volume and boundary data,
+\[
+ r_{\mathrm f}=r_*/4=(134217728e^4)^{-1},\qquad
+ C_A=49152,\qquad C_V=824633720832e^8.
+\]
+For every $\beta\geq\beta_*$, $0<r\leq r_{\mathrm f}$ and volume $n$,
+if $F,G$ are globally $C^2$ real functions of the independent logarithmic
+coordinates and
+$\sum_{\ell,a}(\partial_{\ell,a}F(A))^2\leq G(A)$ on
+$\|A\|_\infty\leq2r$, then
+\[
+ \operatorname{Var}_{\nu^{(r)}_{n,\beta}}(F)
+ \leq\frac{16384}{\beta}\mathbb E_{\nu^{(r)}_{n,\beta}}G.
+\]
+The same inequality holds on any subset $S$ of free links with the exterior
+frozen at $b$, $|b_\ell|\leq r$ for $\ell\notin S$, using derivatives only
+in $S$ and the exactly normalized density
+\[
+ d\nu^{(r)}_{S,b}(A_S)=
+ \frac{\mathbf1_{\{\forall\ell\in S,\ |A_\ell|<r\}}
+       e^{-\mathcal H_{n,\beta,I}(A_S,b_{S^c})}}{Z_{S,b}}\,dA_S.
+\]
+For the full identity-background chart law, actual conjugation symmetries
+force $\mathbb E A_\ell=0$. For every independent link and fine plaquette,
+\[
+ \beta\mathbb E|A_\ell|^2\leq C_A,\qquad
+ \operatorname{Var}(\beta V_p)\leq C_V.
+\]
+Here $V_p$ is the original Wilson potential evaluated on the exact ordered
+section. At every volume, for every $\beta>0$ and $0<r\leq\pi$, there is a
+plaquette containing an integrated link with strictly positive
+$\operatorname{Var}(\beta V_p)$.
+\end{theorem}
+
+The plaquette estimate uses the local majorant
+\[
+ G_p(A)=(16e^4)^2\sum_{i=0}^3
+       |\widetilde A_{\operatorname{linkAt}(p,i)}|^2,
+\]
+where $\widetilde A$ is the fine-link extension, zero on the paired and tree
+links. It therefore uses four link moments, rather than the maximum of all
+fields. For frozen nonzero exterior data define $\bar A_\ell=\mathbb E A_\ell$
+on $S$ and $\bar A_\ell=b_\ell$ outside. For $\ell\in S$ and any
+plaquette $p$, the proved statements retain
+\[
+ \beta\mathbb E|A_\ell|^2\leq C_A+\beta|\mathbb E A_\ell|^2,
+ \qquad
+ \operatorname{Var}_{\nu^{(r)}_{S,b}}(\beta V_p)
+ \leq C_V+16384\beta G_p(\bar A).
+\]
+Zero means are not asserted for these conditional laws. The frozen links
+here are co-tree coordinates inside the identity coarse fiber; they are
+distinct from the retained coarse background $B$. Averaging over retained
+coarse fields remains an additional obligation.
+
+\paragraph{Exact integration and the chart complement.}
+Splitting the compact chart into $S$ and $S^c$ identifies these frozen laws
+with the existing normalized weighted projections. For continuous $F,G$,
+real $\beta$ and $0<r\leq r_{\mathrm f}$, let $P_S$ integrate $S$ and
+let $\bar\nu$ be the generated exterior marginal. Lean proves
+\[
+ \operatorname{Cov}_{\nu^{(r)}}(F,G)
+ =\operatorname{Cov}_{\bar\nu}(P_SF,P_SG)
+   +\mathbb E_{\bar\nu}\operatorname{Cov}_{\nu^{(r)}_{S,b}}(F,G).
+\]
+The generated exterior weight is the integral of the full exponential Haar
+Hamiltonian. The conditional plaquette bound above applies to the actual
+fiber-covariance term. The normalized conditional law is unchanged by
+exterior modifications at distance greater than one from $S$; this locality
+statement holds at every real coupling, for $0<r<\pi$ and admissible
+exteriors.
+
+Let $E=\{\|A\|_\infty<r\}$, $p=\nu(E)$, $q=1-p$, and denote the original
+identity-fiber law conditioned on $E^c$ by $\nu_{\mathrm{out}}$. The exact
+return to the original law is
+\begin{align*}
+ \operatorname{Cov}_{\nu}(F,G)
+ &=p\operatorname{Cov}_{\nu^{(r)}}(F,G)
+   +q\operatorname{Cov}_{\nu_{\mathrm{out}}}(F,G)\\
+ &\quad+pq\bigl(\mathbb E_{\nu^{(r)}}F-\mathbb E_{\nu_{\mathrm{out}}}F\bigr)
+             \bigl(\mathbb E_{\nu^{(r)}}G-\mathbb E_{\nu_{\mathrm{out}}}G\bigr).
+\end{align*}
+This identity, including null-event conventions, is proved for continuous
+observables. Bounds for the excluded covariance and the differences of
+means are additional obligations.
+
+An analytic observation explains why that accounting is essential; it has
+not been formalized in Lean. A free link occurs in six plaquettes and
+$0\leq V_p\leq2$. For fixed $\beta\geq0$ and $0<r<\pi$, its conditional
+probability of leaving the chart is at least
+\[
+ q_r=e^{-12\beta}\int_{r\leq|a|<\pi}J(a)\,da>0.
+\]
+Conditioning successively on the other links therefore gives
+$\nu(E)\leq(1-q_r)^{N_n}$, where $N_n$ is the number of independent
+co-tree links. The whole-volume chart becomes rare as $N_n$ grows.
+Its fluctuation theorem is a local small-field ingredient, requiring a
+small-field/large-field decomposition for use under the original law.
+
+\paragraph{The remaining spatial estimate.}
+The scalar theorem controls the size of an individual fluctuation. A
+sufficient spatial target remains
 \begin{equation}\label{eq:small-field-covariance-target}
  \sup_p\sum_q e^{\eta d(p,q)}
  \left|\operatorname{Cov}_{\nu^{(r)}_{n,\beta}}
        (\beta V_p,\beta V_q)\right|\leq C,
 \end{equation}
-with $r>0$, $\eta>0$, $C<\infty$ and a coupling threshold chosen before
-$n$ and $\beta$. Here $V_p$ is evaluated on the actual nonlinear section.
-A functional inequality and its boundary conditions must connect the
-Hessian estimate to this covariance. A scalar variance inequality by
-itself does not yield the spatial sum. Returning to the whole law also
-requires local control of the chart complement with the original
-normalizers retained.
+with positive $r,\eta$, finite $C$ and a threshold $\beta_0$ chosen
+before volume and $\beta\geq\beta_0$.
+For a partition into finitely many colour classes, no two links of one
+class sharing a plaquette, the proposed heat-bath route requires
+\begin{equation}\label{eq:colour-at-target}
+ \operatorname{Var}_{\nu^{(r)}}(F)
+ \leq K_{\mathrm{AT}}\sum_c
+       \mathbb E_{\nu^{(r)}}\operatorname{Var}(F\mid\text{outside colour }c),
+\end{equation}
+with both the number of colours and $K_{\mathrm{AT}}$ independent of volume.
+Conditional locality is proved; the finite-colour tensorization estimate
+and its spatial-decay consequence are not.
+Ascolani--Lavenant--Zanella \cite{alz}, Corollary~3.7 under Assumption~B,
+is a candidate input on Euclidean product spaces with globally defined
+finite potentials. Our hard chart and local curvature bounds require a
+proved domain passage. The Hessian ratio $512\cdot16384=2^{23}$ is only a
+candidate tensorization constant until that step is supplied. Passing from
+single-link updates to whole colour classes also requires their actual
+conditional factorization.
 
-These results establish the coordinates, nonlinear stiffness and an
-interior analytic center needed by a concrete version of F.3 B2. They do
+The tested absolute-value comparison matrix offers no shortcut. Let $Q$ be
+the one-colour Maxwell precision matrix $\operatorname{curl}^{T}\operatorname{curl}$
+in rooted co-tree coordinates. An exact integer computation on the fine
+side-six identity fiber gives
+$\mathbf1^T(\operatorname{diag}Q-|Q_{\mathrm{off}}|)\mathbf1=-28998$ for
+$3645$ free coordinates. This is reproducible computation, not a Lean
+certificate. It rules out positivity of that particular comparison matrix;
+it does not exclude other coordinate choices or comparison arguments.
+
+These results establish coordinates, nonlinear stiffness, an interior
+analytic center and scalar fluctuation control for a concrete version of
+F.3 B2 and J.6. They do
 not establish analytic cumulants with a common radius loss $r_0\to r_1$,
 or their stability under generated interactions. Appendix O.6's proposed
 $1.65$ is a fluctuation integral divided by its Gaussian approximation;
@@ -943,8 +1094,9 @@ Four distinct obligations remain.
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial bounds, actual identity-fiber physical moments and
 nonlinear small-chart stiffness are proved. Theorem~\ref{thm:small-field-hessian}
-controls the inverse Hessian; the functional inequality needed for
-\eqref{eq:small-field-covariance-target} remains open.
+controls the inverse Hessian; Theorem~\ref{thm:chart-fluctuations} controls
+actual scalar variances and frozen-link laws. The spatial mixing estimate
+needed for \eqref{eq:small-field-covariance-target} remains open.
 Theorem~\ref{thm:thermal-remainder} also pays the normalized
 local cubic remainder and compares its energy covariance under one nonlinear
 law. It gives no summable spatial factor. Summing that pointwise envelope
@@ -1057,12 +1209,13 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/ba01169704f32a9bc451557f4bee623e1decb832/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{ba0116970}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b1c573d23}}
 and its dependencies. The full semantic index is the
-\href{https://github.com/godelclaw/MeTTapedia/blob/ba01169704f32a9bc451557f4bee623e1decb832/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
+\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
 
 \begin{description}
+\raggedright
 \item[Exact integration and spatial contraction.]
 \ymlean{SU2WilsonAssembly}, especially
 \path{InteractionState.spatial_norm_block_le};
@@ -1089,7 +1242,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/ba01169704f32a9bc451557f4bee623e1decb832/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -1111,7 +1264,7 @@ the Haar Ward and Laplace comparison.
 \ymlean{WilsonDyadicObservableFlow} identifies the original marks' reduced
 conditional covariance with the existing transport ledger.
 
-\item[Nonlinear logarithmic fluctuations and relative centering.]
+\item[Nonlinear logarithmic coordinates and relative centering.]
 \ymlean{SU2WilsonCoordinates} proves the normalized Haar chart.
 \ymlean{SU2WilsonSmallField} proves \path{law_eq_hamiltonian},
 \path{hamiltonian_hessian_coercive}, \path{hamiltonian_hessian_local},
@@ -1123,8 +1276,22 @@ conditional covariance with the existing transport ledger.
 exponent, including Haar volume.
 \path{currentYangMillsSmallField_packet} in \ymlean{ProofState} records
 the uniform Hessian and inverse estimates, chart normalization and
-existence of a center. The cited module theorems supply the cubic comparison;
-the nonlinear covariance estimate remains open.
+existence of a center.
+
+\begin{samepage}
+\item[Wilson chart fluctuations and conditional transport.]
+\ymprob{LogConcave} supplies the slice marginal theorem and
+\path{euclideanBlock_variance_le} on the original ball domain.
+In \ymlean{SU2WilsonSmallField}, \path{smallFieldLaw_variance_le} and
+\path{frozenSmallFieldLaw_variance_le} control the actual normalized laws.
+\path{currentYangMillsSmallFieldFluctuation_packet} records the physical
+moment bounds, nonconstant plaquette and uniform quantifiers.
+\path{chart_project} identifies the conditional law;
+\path{smallFieldLaw_covariance_decomposition} retains its generated measure.
+\path{law_covariance_chart_partition} accounts for the complement, using
+\ymprob{ConditionalMoments}. \path{frozenSmallFieldLaw_local} proves
+conditional locality.\par
+\end{samepage}
 
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
@@ -1140,12 +1307,13 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $4440$ declarations in the eighteen affected
+An exhaustive audit of $4832$ declarations in the twenty affected
 mathematical and proof-state modules
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
 historical certificate. The snapshot uses Lean~4.34.0-rc2 and
-Mathlib~\texttt{85e3a25}. Analytic comparisons and floating-point experiments
+Mathlib~\texttt{85e3a25}. Analytic arguments, exact integer computations and
+floating-point experiments
 remain distinguished from checked formal statements.
 
 \paragraph{Primary literature and applicability.}
@@ -1174,7 +1342,10 @@ separately. Neither source supplies a Gaussian replacement for the
 constrained nonlinear measure.
 Bobkov and Ledoux's Proposition~2.1 \cite{bobkov-ledoux} treats a normalized
 strictly log-concave density on an open convex Euclidean domain. It gives a
-variance inequality, not the spatial covariance sum required here. Helffer's
+variance inequality, not the spatial covariance sum required here. The
+independent bounded-domain Lean proof also uses the marginalization idea
+discussed in Carlen--Cordero-Erausquin--Lieb, Appendix~A \cite{ccel}; its
+barrier and local regularity arguments are proved separately. Helffer's
 Witten-Laplacian method \cite{helffer} motivates the operator route, but its
 stated real-spin interaction and domain hypotheses are not an identification
 with the constrained Wilson chart. Its boundary and operator estimates must
@@ -1215,6 +1386,15 @@ SIAM Review \textbf{55} (2013), 3--64.
 \emph{From Brunn--Minkowski to Brascamp--Lieb and to Logarithmic Sobolev Inequalities},
 Geometric and Functional Analysis \textbf{10} (2000), 1028--1052,
 Proposition~2.1. \url{https://www.math.univ-toulouse.fr/~ledoux/BrunnMinkowski.pdf}.
+\bibitem{ccel} E.~Carlen, D.~Cordero-Erausquin and E.~Lieb,
+\emph{Asymmetric covariance estimates of Brascamp--Lieb type and related inequalities
+for log-concave measures}, Annales de l'Institut Henri Poincar\'e,
+Probabilit\'es et Statistiques \textbf{49} (2013), 1--12, Appendix~A.
+\url{https://doi.org/10.1214/11-AIHP462}.
+\bibitem{alz} F.~Ascolani, H.~Lavenant and G.~Zanella,
+\emph{Entropy contraction of the Gibbs sampler under log-concavity},
+Assumption~B and Corollary~3.7.
+\url{https://arxiv.org/abs/2410.00858v2}.
 \bibitem{helffer} B.~Helffer,
 \emph{Remarks on decay of correlations and Witten Laplacians III.
 Application to logarithmic Sobolev inequalities},
