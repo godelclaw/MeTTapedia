@@ -1472,18 +1472,54 @@ def frozenSmallFieldLaw (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : 
   (volume.restrict (Metric.ball 0 r)).tilted
     (fun A => -hamiltonian n β 1 (freezeCoordinates s b A))
 
-theorem frozenSmallFieldLaw_probability (n : ℕ) (β : ℝ) {r : ℝ}
+theorem frozenSmallFieldLaw_probability_of_exterior_le (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
-    (hb : ∀l∉s,‖b l‖≤r) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) := by
+    (hb : ∀l∉s,‖b l‖≤2*r) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) := by
   apply ball_tilted_probability _ hr
   intro A hA
-  have hn : ‖freezeCoordinates s b A‖≤r := norm_freezeCoordinates_le s b A hr.le
-    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA) hb
+  have hn : ‖freezeCoordinates s b A‖≤2*r := norm_freezeCoordinates_le s b A (by positivity)
+    (by
+      have h : ‖A‖≤r := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+      linarith) hb
+  have hr1 : 2*r≤1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
   have hπ : ∀l,‖freezeCoordinates s b A l‖<Real.pi := fun l =>
-    ((norm_le_pi_norm _ l).trans (hn.trans (hrr.trans fluctuationRadius_le_one))).trans_lt
+    ((norm_le_pi_norm _ l).trans (hn.trans hr1)).trans_lt
       (by linarith [Real.two_le_pi])
   exact ((contDiffAt_hamiltonian_identity n β hπ).continuousAt.comp
     (contDiff_freezeCoordinates s b (k := 2)).continuous.continuousAt).continuousWithinAt
+
+theorem frozenSmallFieldLaw_probability (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖≤r) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) :=
+  frozenSmallFieldLaw_probability_of_exterior_le n β hr hrr s b
+    (fun l hl => (hb l hl).trans (by linarith))
+
+/-- Directional Hamiltonian scores have a volume-independent conditional
+variance bound under the actual Wilson density, including its Haar factor.
+The doubled exterior chart is available for differentiating conditional means. -/
+theorem frozenSmallFieldLaw_score_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (w : LogField n) :
+    _root_.ProbabilityTheory.variance
+        (fun A => fderiv ℝ (hamiltonian n β 1) (freezeCoordinates s b A) w)
+        (frozenSmallFieldLaw n β r s b)≤(512*β)*(∑l : CoTreeLink n,‖w l‖^2) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  exact euclideanBlock_fiber_score_variance_le hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    s b hb w
 
 /-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/
 theorem frozenSmallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)

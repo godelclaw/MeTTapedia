@@ -35,6 +35,18 @@ lemma covariance_eq_sub_zero_or_probability [IsZeroOrProbabilityMeasure μ]
   · simp
   · exact covariance_eq_sub hF hG
 
+/-- Cauchy--Schwarz for covariance under an arbitrary finite measure. -/
+lemma covariance_sq_le_variance_mul [IsFiniteMeasure μ]
+    {F G : Ω → ℝ} (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    covariance F G μ ^ 2 ≤ variance F μ * variance G μ := by
+  have hp (t : ℝ) : 0≤variance F μ*(t*t)+(2*covariance F G μ)*t+variance G μ := by
+    have h := variance_nonneg (X := fun x => t*F x+G x) (μ := μ)
+    rw [variance_fun_add (hF.const_mul t) hG,variance_const_mul,covariance_const_mul_left] at h
+    nlinarith
+  have h := discrim_le_zero hp
+  dsimp [discrim] at h
+  nlinarith
+
 lemma measure_smul_cond [IsFiniteMeasure μ] (hs : MeasurableSet s) :
     μ s • cond μ s=μ.restrict s := by
   ext t ht
