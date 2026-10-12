@@ -323,6 +323,25 @@ resource prices are analytic, supported by exact complete operators,
 translation checks and independent original NS derivatives; they are not
 new Lean PDE certificates or complete-family regularity.
 
+The [complete output-return payment](labs/README.md#original-resources-pay-every-planar-and-coarse-output-return)
+now absorbs every planar and coarse output of that averaged consumer
+on every available smooth original periodic prefix, at every finite
+independent coupled amplitude. The planar source retains all horizontal
+frequencies and the joint stress `average_z(v_h v3)`, together with its
+cubic receiver. Two-dimensional interpolation gives a growth price
+whose time integral is paid by original kinetic energy and dissipation.
+One additional original bank pays the remaining coarse terms. The reserve
+still controls the full departure and retains at least three quarters of
+the incoming diffusion. Actual original coupled histories have a positive
+first planar return even though `average_z(v3)=0`: separately averaging
+its components erases a real source. The price permits that positive
+return and later changes of sign. The remaining bill is signed fine
+three-dimensional pressure work. Its complete original-history payment,
+full-family regularity, certified norm alignment, uniform changing-scale
+control and whole-space transfer remain **open**. The physical all-prefix
+price is analytic, supported by complete exact operators, scalar prices
+and independent original NS derivatives; it is not a new Lean PDE theorem.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth

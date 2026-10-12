@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 10, 2026}
+\date{October 12, 2026}
 
 \begin{document}
 \maketitle
@@ -87,6 +87,12 @@ payment. One allowance pays renewal above fixed positive heat boundaries.
 Further original banks pay complete heat-parent variation and generated
 interactions with a low-frequency input or output, including empty stock.
 High-frequency renewal remains open; the frequency-cutoff price grows.
+
+Joint conditional stresses now pay every planar and coarse output return
+in an averaged physical reserve. Their growth integrates against original
+kinetic dissipation, with no assumption on a future higher norm. The
+reserve retains full departure control and positive diffusion; complete
+signed three-dimensional fine pressure history remains unpaid.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -426,6 +432,17 @@ Cancelling pressure by increasing the averaging coefficient removes
 fourth-moment coercivity, even in this reflection class. Uniform averaging
 therefore does not supply the missing complete-history payment; local
 spatial correlations and their evolution remain essential obligations.
+
+Section~\ref{sec:current-output-return-payment} pays all of those
+planar and coarse output returns on every available original prefix.
+The infinite horizontal planar output retains its joint stress and cubic
+receiver. Two-dimensional interpolation makes its growth integrable
+against original kinetic dissipation. A declared original bank pays the
+complete coarse terms and the full observer change, leaving at least
+three quarters of the incoming diffusion. Actual coupled histories have
+positive planar return invisible to a factorized-mean summary. The price
+allows that return and later sign changes. Signed fine pressure history
+remains the exact unpaid term; no complete-family regularity follows.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -14544,7 +14561,7 @@ Then $R_{\rm cov}\ge0$ on every available same-original prefix and
 \end{split}
 \end{equation}
 Each original bank is assigned once. Complete pressure and boundary-return
-history remains unpaid; no complete-family regularity follows.
+costs remain explicit; no complete-family regularity follows.
 \end{proposition}
 \begin{proof}
 Translation commutes with heat, NS, pressure and every actual projection.
@@ -14647,6 +14664,209 @@ all-prefix physical price and consumer, symmetry transfer and local PDE
 arguments are analytic, not new Lean PDE certificates. The complete
 signed history, full family, arbitrary data, scales, exact certified norm
 alignment and whole-space transfer remain open.
+
+\subsection{Original resources pay every planar and coarse output return}
+\label{sec:current-output-return-payment}
+
+Keep the full actual state of
+Section~\ref{sec:current-reflection-average}: the original heat parent,
+every generated component and the fixed finite integer cutoff $K\ge0$.
+The discarded planar output has unbounded horizontal frequency; a
+finite low-mode estimate alone cannot pay it. Its actual joint spatial
+structure supplies a two-dimensional price.
+
+\paragraph{The planar return retains joint conditional moments.}
+Let $\langle\cdot\rangle_z$ denote normalized vertical averaging and set
+\[
+ S=\langle v_hv_3\rangle_z,\qquad
+ m=\langle |v|^2v_3\rangle_z,\qquad e=\langle|v|^2\rangle_z.
+\]
+The full pressure has zero averaged vertical derivative. Averaged
+vertical divergence also vanishes. Consequently
+\begin{equation}\label{eq:current-output-return-joint}
+\begin{split}
+ \Pi\mathcal N(v,v)&=(0,0,-\operatorname{div}_{xy}S),\\
+ L_\pi&=DF[v;\Pi\mathcal N(v,v)]
+                  =4\int_{\mathbb T^2}S\cdot\nabla_{xy}m,\\
+ L_Q&=DF[v;Q_KR\mathcal N(v,v)],\qquad L_{\rm out}=L_\pi+L_Q.
+\end{split}
+\end{equation}
+Means of $S$ and $m$ remain. Although $\langle v_3\rangle_z=0$,
+the joint stress need not vanish. These costs measure projected
+fourth-moment return, not ordinary parent kinetic-energy exchange.
+
+Write $E=E_v$, $G=G_v$, $F=F_v$ and
+$Z=Z_v=\int|v|^2|\nabla v|^2$. Let $Z_{\rm slice}$ be its vertical
+mean. Slice Cauchy gives
+\[
+\begin{split}
+ |\nabla m|&\le3\sqrt e\sqrt{Z_{\rm slice}},\qquad
+ |L_\pi|\le12\|S\|_4\|\sqrt e\|_4\sqrt Z,\\
+ \|S\|_2&\le\sqrt F,\qquad \|\nabla S\|_2\le2\sqrt Z,\\
+ \|\sqrt e\|_2&=\sqrt E,\qquad
+                         \|\nabla\sqrt e\|_2\le\sqrt G.
+\end{split}
+\]
+Use the fixed normalized-$\mathbb T^2$ spatial constant $C_{24}\ge1$
+of Section~\ref{sec:current-generated-planar-parent-payment}, including
+its constant-mode term. Applying its scalar interpolation inequality
+to the vector modulus is justified by Kato's gradient inequality;
+regularize that modulus and $\sqrt e$ at zero and pass to the limit.
+For $\beta=3/32$, $\delta=9/1024$ and $C_\pi=12\beta C_{24}^2$,
+the four products are
+\[
+ \beta|L_\pi|\le C_\pi\bigl[
+ \sqrt2F^{1/4}Z^{3/4}E^{1/4}G^{1/4}
+ +\sqrt2F^{1/4}Z^{3/4}\sqrt E
+ +\sqrt F E^{1/4}G^{1/4}\sqrt Z+\sqrt{FEZ}\bigr].
+\]
+Assign $\delta\nu Z/4$ to each. The exact Young prices
+$a x^3\le d x^4+27a^4/(256d^3)$ and
+$a x\le d x^2+a^2/(4d)$ yield
+\begin{equation}\label{eq:current-output-return-planar-price}
+\begin{split}
+ \beta|L_\pi|&\le\delta\nu Z_v+k_\pi F_v,\\
+ k_\pi&=\frac{27C_\pi^4(E_vG_v+E_v^2)}{\delta^3\nu^3}
+             +\frac{C_\pi^2(\sqrt{E_vG_v}+E_v)}{\delta\nu}.
+\end{split}
+\end{equation}
+The growth contains $G_v$, not an uncontrolled $G_v^2$ integral.
+
+\paragraph{Original kinetic resources cap the entire price.}
+On every available same-original smooth mean-zero unforced periodic
+prefix, kinetic dissipation and the original heat evolution give
+\[
+ E_r,E_v\le4E_0e^{-2\nu t},\qquad
+ \int_0^T G_r,\ \int_0^T G_v\le2E_0/\nu.
+\]
+Thus $\int E_vG_v\le8E_0^2/\nu$, $\int E_v^2\le4E_0^2/\nu$,
+$\int E_v\le2E_0/\nu$ and, by Cauchy on those same prefix integrals,
+$\int\sqrt{E_vG_v}\le2E_0/\nu$. In particular
+\begin{equation}\label{eq:current-output-return-planar-cap}
+ \int_0^T k_\pi\le K_\pi
+ =\frac{324C_\pi^4E_0^2}{\delta^3\nu^4}
+                         +\frac{4C_\pi^2E_0}{\delta\nu^2}.
+\end{equation}
+Let $n_K=(2K+1)^3$, $B_0=2\sqrt{n_KE_0}$,
+$L_0=\sqrt3KB_0$ and $M_{\ell0}=4\sqrt3Kn_KE_0$.
+Each full coarse Fourier coefficient is bounded by
+$\sqrt3K E_v$. The actual projections contract their Euclidean norms,
+so $\|Q_KR\mathcal N(v,v)\|_\infty\le M_\ell$ with
+$M_\ell=M_{\ell0}e^{-2\nu t}$. Therefore
+\[
+ \beta|L_Q|\le4\beta M_\ell F_v^{3/4}\le\nu F_v+b_Q,\qquad
+ b_Q=\frac{27(4\beta)^4M_\ell^4}{256\nu^3},\qquad
+ \int_0^T b_Q\le B_Q=\frac{27(4\beta)^4M_{\ell0}^4}{2048\nu^4}.
+\]
+Pressure, all projections and both horizontal stress directions remain.
+
+\begin{proposition}[Complete output-return price and physical consumer; analytic]
+\label{prop:current-output-return-payment}
+Put $B=\|b\|_\infty\le B_0e^{-\nu t}$ and
+$L=\|\nabla b\|_\infty\le L_0e^{-\nu t}$. The complete return obeys
+\begin{equation}\label{eq:current-output-return-price}
+\begin{split}
+ \beta|L_{\rm out}|&\le\delta D_r+k_{\rm out}F_r+b_{\rm out},\\
+ k_{\rm out}&=8(k_\pi+\nu),\\
+ b_{\rm out}&=8(k_\pi+\nu)B^4+b_Q
+                  +4\delta\nu(B^2G_r+L^2E_r+B^2L^2),\\
+ \int_0^T k_{\rm out}&\le K_{\rm out}=8K_\pi+8\nu H,\\
+ \int_0^T b_{\rm out}&\le B_{\rm out}
+ =8B_0^4K_\pi+2B_0^4+B_Q\\
+ &\hspace{18mm}+8\delta B_0^2E_0+4\delta E_0L_0^2+\delta B_0^2L_0^2.
+\end{split}
+\end{equation}
+Carry the accepted $U,\Omega,\overline{\mathcal D}_R$ and all spent
+original banks from Proposition~\ref{prop:current-reflection-average-consumer}.
+Define
+\[
+ R_{\rm out}=B_{\rm out}-\int_0^t b_{\rm out},\quad
+ \phi=e^{-(32/29)\int_0^t k_{\rm out}},\quad
+ \Omega_2=\phi\Omega,\quad V=\phi U+R_{\rm out}.
+\]
+Then before EVERY available same-original prefix, $R_{\rm out}\ge0$ and
+\begin{equation}\label{eq:current-output-return-consumer}
+\begin{split}
+ V&\ge\tfrac{29}{32}\Omega_2F_r,\\
+ V(0)&=B_C+R_P(0)+B_a+B_\ell+B_R+B_{\rm cov}+B_{\rm out},\\
+ V'+\Omega_2\mathcal D_{\rm new}
+                              &\le\tfrac{29}{32}\Omega_2\mathcal P(v),\\
+ \mathcal D_{\rm new}&=\tfrac{27}{1024}D_r
+          +\tfrac{25}{256}\int_\zeta(D_{e_\zeta(r)}+D_{o_\zeta(r)})
+                              \ge\tfrac34\overline{\mathcal D}_R,\\
+ \Omega_2&\ge e^{-(32/29)(K_C+K_p+K_R+8\nu H+K_{\rm out})}.
+\end{split}
+\end{equation}
+All constants are chosen from original data, viscosity, the fixed cutoff,
+domain and horizon. No future higher norm or smallness is assumed.
+\end{proposition}
+\begin{proof}
+The complete change $v=r-b$ gives
+\[
+ Z_v\le4Z_r+4B^2G_r+4L^2E_r+4B^2L^2,\qquad
+ F_v\le8(F_r+B^4),\qquad D_r\ge4\nu Z_r.
+\]
+The $L^2$ receiver term multiplies kinetic $E_r$, not $F_r$.
+Combine the planar and coarse prices to obtain
+\eqref{eq:current-output-return-price}.
+Original decay gives $\int L^2E_r\le E_0L_0^2/\nu$ and
+$\int B^2L^2\le B_0^2L_0^2/(4\nu)$;
+kinetic dissipation gives $\int B^2G_r\le2B_0^2E_0/\nu$.
+Together with \eqref{eq:current-output-return-planar-cap} these prove
+the declared original caps.
+
+Insert the complete price in \eqref{eq:current-reflection-average-consumer}
+and discount. The surplus is exactly
+\[
+ (\phi\Omega-1)b_{\rm out}
+ -\tfrac{32}{29}\phi k_{\rm out}
+                   [U-\tfrac{29}{32}\Omega F_r]\le0.
+\]
+Subtract $\delta D_r$ from $\overline{\mathcal D}_R$ to obtain the
+displayed positive diffusion. Every original bank is assigned once;
+none is replenished at a later seam. This is absorption into the reserve,
+not a standalone absolute-history bound while $F_r$ is uncontrolled.
+\end{proof}
+
+\paragraph{An actual positive return requires joint stress.}
+For the original independent coupled family at $K=1$, complete NS
+derivatives give
+\begin{equation}\label{eq:current-output-return-onset}
+\begin{split}
+ L_\pi(t)&=\frac{A^6B^6C^6(15410A^2+30629C^2)}{626913312768}
+                                                t^{15}+O(t^{16})>0,\\
+ L_Q(t)&=-\frac{5A^6B^6C^6(250A^2+121B^2)}{17414258688}
+                                                t^{15}+O(t^{16})<0.
+\end{split}
+\end{equation}
+For every finite $ABC\ne0$ and $\nu>0$, both signs hold on one
+original local interval. Local Sobolev remainder bounds identify the
+actual PDE coefficients. Four independent full NS recurrences verify
+them. The actual generated fine field has $\langle v_3\rangle_z=0$
+but nonzero $S$. A factorized vertical-mean summary erases this positive
+return. Later signs may change; the all-prefix price does not use the
+initial sign or restart its local argument.
+
+\paragraph{The exact unpaid history is still three-dimensional.}
+ONE finite original $R_{\rm pressure}\ge0$ and fixed $0\le\theta<1$
+must still pay EVERY available prefix:
+\begin{equation}\label{eq:current-output-return-open-pressure}
+ \tfrac{29}{32}\int_0^T\Omega_2\mathcal P(v)
+ \le R_{\rm pressure}+\theta\int_0^T\Omega_2\mathcal D_{\rm new}.
+\end{equation}
+If supplied, \eqref{eq:current-output-return-consumer} controls $F_r$
+by the finite original capital and this allowance. No complete-family
+regularity is asserted. Earlier cutoff costs persist, and physical Lean
+norm alignment, changing scales and whole-space transfer remain open.
+The previous fixed-centre $\mathcal J_v$ consumer remains valid;
+different weights cannot order signed histories.
+
+POR1--POR9 in \path{physical_output_return_payment.py} pin126 incoming
+sources, retain four complete pressure/projection fixtures and their
+means, check every scalar price and original cap, and reconstruct four
+independent original NS derivatives. The spatial estimates, physical
+all-prefix price, consumer and local remainder transfer are analytic,
+not new Lean PDE certificates.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -15097,8 +15317,13 @@ Coarse receivers in fine renewal
 Physical reflection average and covariance
  & Analytic all-prefix original covariance bank and full consumer;
    complete-family symmetry, exact translations and original NS jets
- & Pressure and every output return remain unpaid. Uniform pressure
-   cancellation loses quartic coercivity, including on actual shears \\
+ & Complete signed fine pressure history remains unpaid. Uniform
+   pressure cancellation loses quartic coercivity, including on actual shears \\
+Complete planar and coarse output returns
+ & Analytic original all-prefix joint-stress price, integrable kinetic
+   growth and one bank; actual positive coupled planar return
+ & Signed three-dimensional fine pressure history remains unpaid;
+   certified norm alignment, uniform scales and whole space remain open \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -15517,6 +15742,15 @@ The current source entry points are:
        heat shears disprove uniform quartic coercivity at the pressure
        cancellation coefficient. Complete signed history remains open;
        the physical transfers are analytic, not new Lean PDE certificates.
+ \item \path{physical_output_return_payment.py}, with its result archive:
+       POR1--POR9 reconstruct every planar and coarse output, including
+       joint conditional stress, cubic receivers and their means.
+       Exact scalar caps support an analytic original all-prefix price
+       from kinetic dissipation, retaining positive full departure
+       diffusion. Four independent full NS recurrences identify a
+       positive actual planar return that separate averages would erase.
+       Signed fine pressure history remains unpaid; these physical
+       estimates are not new Lean PDE certificates.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

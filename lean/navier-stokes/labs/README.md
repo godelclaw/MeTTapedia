@@ -72593,3 +72593,129 @@ Lean PDE certificates. Complete family payment, arbitrary data, scales,
 exact certified norm alignment and whole-space transfer remain open.
 
     python3 lean/navier-stokes/labs/physical_reflection_average.py
+
+## Original resources pay every planar and coarse output return
+
+`physical_output_return_payment.py` retains every discarded output in
+the preceding averaged physical consumer. One original bank and an
+originally integrable growth price absorb their complete history on
+every available smooth mean-zero unforced periodic prefix, at every
+finite independent amplitude. The signed fine pressure history remains
+open; the physical price is analytic, not a new Lean PDE certificate.
+
+Keep the original split `a=H_(nu t)u0,q=u-a,r=Rq,b=Q_K r,v=r-b`,
+with finite integer `K>=0` chosen from original data. Define
+
+    beta=3/32,delta=9/1024,
+    L_pi=DF[v;Pi N(v,v)],L_Q=DF[v;Q_K R N(v,v)],
+    L_out=L_pi+L_Q.
+
+`Pi N` includes arbitrarily high horizontal modes, not just a finite
+coarse cube. Full pressure has zero averaged vertical derivative. For
+the joint conditional fields on the normalized two-dimensional torus,
+
+    S=average_z(v_h v3),m=average_z(|v|^2 v3),e=average_z(|v|^2),
+    Pi N(v,v)=(0,0,-div_xy S),L_pi=4 integral S dot grad_xy m.
+
+Their means remain. `average_z(v3)=0` does not make `S` zero. These are
+quartic-moment output returns, not ordinary parent kinetic-energy transfer.
+
+Write `E=||v||2^2,G=||grad v||2^2,F=||v||4^4`,
+`Z=integral|v|^2|grad v|^2`. Slice Cauchy gives
+
+    |L_pi|<=12||S||4||sqrt(e)||4 sqrt(Z),
+    ||S||2<=sqrt(F),||grad S||2<=2sqrt(Z),
+    ||sqrt(e)||2=sqrt(E),||grad sqrt(e)||2<=sqrt(G).
+
+Use the existing fixed normalized-T2 interpolation constant `C24>=1`
+in `||f||4<=C24(||f||2^.5||grad f||2^.5+||f||2)`.
+Its constant-mode term is essential. Modulus regularization justifies
+the vector and square-root fields. With `C_pi=12beta C24^2`, four
+Young prices, each taking `delta nu Z/4`, give
+
+    beta |L_pi|<=delta nu Z+k_pi F,
+    k_pi=27C_pi^4(EG+E^2)/(delta^3 nu^3)
+                          +C_pi^2(sqrt(EG)+E)/(delta nu).
+
+The gradient enters linearly through `G`; no unknown future `G^2`
+integral is assumed. Original unforced kinetic resources give
+
+    E_r,E_v<=4E0 exp(-2nu t),integral G_r,integral G_v<=2E0/nu,
+    integral EG<=8E0^2/nu,integral E^2<=4E0^2/nu,
+    integral sqrt(EG)<=2E0/nu,integral E<=2E0/nu,
+    integral k_pi<=K_pi
+      =324C_pi^4E0^2/(delta^3 nu^4)+4C_pi^2E0/(delta nu^2).
+
+Let `n_K=(2K+1)^3,B0=2sqrt(n_K E0),L0=sqrt(3)K B0` and
+`M_l0=4sqrt(3)K n_K E0`. The full coarse output satisfies
+`||Q_K R N(v,v)||infty<=M_l0 exp(-2nu t)`. Hence
+
+    beta |L_Q|<=nu F+b_Q,
+    b_Q=27(4beta)^4 M_l^4/(256nu^3),
+    integral b_Q<=B_Q=27(4beta)^4 M_l0^4/(2048nu^4).
+
+For `B=||b||infty<=B0 exp(-nu t)` and
+`L=||grad b||infty<=L0 exp(-nu t)`, the complete gradient change is
+
+    Z_v<=4Z_r+4B^2G_r+4L^2E_r+4B^2L^2.
+
+The receiver slot contains kinetic `E_r`, not fourth moment `F_r`.
+Original kinetic decay pays it additively. Using
+`F_v<=8(F_r+B^4)` and `D_r>=4nu Z_r` gives
+
+    beta |L_out|<=delta D_r+k_out F_r+b_out,
+    k_out=8(k_pi+nu),
+    b_out=8(k_pi+nu)B^4+b_Q
+          +4delta nu(B^2G_r+L^2E_r+B^2L^2),
+    integral k_out<=K_out=8K_pi+8nu H,
+    integral b_out<=B_out=8B0^4K_pi+2B0^4+B_Q
+                +8delta B0^2E0+4delta E0 L0^2+delta B0^2L0^2.
+
+This absorbs return work into a coercive reserve. It is not a standalone
+absolute-history bound that assumes `F_r` already controlled.
+Carry the preceding `U,Omega,Dbar` and all spent banks. Set
+
+    R_out=B_out-integral_0^t b_out>=0,
+    phi=exp[-(32/29)integral_0^t k_out],Omega2=phi Omega,
+    V=phi U+R_out,
+    D_new=27D_r/1024+25 average_centre(D_even(r)+D_odd(r))/256.
+
+Then before every available same-original prefix,
+
+    V>=29Omega2 F_r/32,
+    V(0)=B_C+R_P(0)+B_a+B_l+B_R+B_cov+B_out,
+    V_prime+Omega2 D_new<=29Omega2 P(v)/32,
+    D_new>=3Dbar/4,
+    Omega2>=exp[-(32/29)(K_C+K_parent+K_R+8nu H+K_out)].
+
+The exact surplus
+`(phi Omega-1)b_out-(32/29)phi k_out[U-29Omega F_r/32]` is nonpositive.
+Every original bank is assigned once. **ONE** finite original allowance
+and fixed `theta<1` must still pay **EVERY** weighted prefix of
+`29P(v)/32` against `D_new`. That signed fine pressure history is open.
+
+At `K=1`, the complete actual original coupled NS derivatives give
+
+    L_pi=A^6B^6C^6(15410A^2+30629C^2)t^15/626913312768+O(t^16),
+    L_Q=-5A^6B^6C^6(250A^2+121B^2)t^15/17414258688+O(t^16).
+
+The first planar return is positive and the first coarse return negative
+on one original local interval for every finite `ABC!=0,nu>0`. The joint
+stress is nonzero even though the separate vertical mean of `v3` vanishes.
+Factorizing those means erases positive actual generated return.
+Local Sobolev remainder bounds identify the coefficients analytically;
+four independent complete NS recurrences verify them. No later sign or
+local restart is inferred. The all-prefix price does not depend on those
+initial signs.
+
+POR1--POR9 pin 126 incoming sources, retain four complete operator
+fixtures with pressure, projections and means, check every scalar price
+and original cap, and reconstruct four independent original NS jets.
+The spatial inequalities, physical all-prefix price, continuation
+contract and local PDE transfer remain analytic. No new Lean declarations
+or axioms are added. Complete family payment, arbitrary data, exact
+certified norm alignment, changing scales and whole-space transfer remain
+open. Earlier cutoff costs persist. The fixed-centre `J_v` consumer is
+still valid; different weights do not order signed histories.
+
+    python3 lean/navier-stokes/labs/physical_output_return_payment.py
