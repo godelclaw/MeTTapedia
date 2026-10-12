@@ -72719,3 +72719,170 @@ open. Earlier cutoff costs persist. The fixed-centre `J_v` consumer is
 still valid; different weights do not order signed histories.
 
     python3 lean/navier-stokes/labs/physical_output_return_payment.py
+
+## Moving component geometry and its physical control cost
+
+`physical_component_pressure.py` retains joint component pressure while
+testing a moving geometric observation of **full actual unforced u**.
+Its frame cost has an analytic payment on every compatible original
+prefix. Selecting a frame whose signed pressure has a finite original
+price remains open. This is a distinct full-fluid consumer; the paid
+departure/output-return banks are not silently reused.
+
+For `F(w)=integral|w|^4,S(w)=sum_i integral w_i^4`,
+
+    C=F-S=2 sum_(i<j) integral w_i^2 w_j^2,
+    F/3<=S<=F,
+    F_alpha=(1-alpha)F+alpha S>=gamma F,gamma=1-2alpha/3,
+    D_alpha=(1-alpha)D_full+alpha D_sep>=(1-alpha)D_full,
+    D_full=4nu integral|w|^2|grad w|^2
+           +8nu sum_j integral(w dot partial_j w)^2,
+    D_sep=12nu sum_i integral w_i^2|grad w_i|^2.
+
+Keep fixed `0<=alpha<1` on the complete original history. At `alpha=1`
+norm coercivity survives but full angular diffusion does not. For fixed
+integer `K>=0,ell=2K+1,m^2>K`, explicit high full velocities
+
+    w_m=(cos(ell y),m^-1 cos(m^2 z),0)
+
+have actual global unforced evolutions
+
+    u=(U(y,z,t),V(z,t),0),p=0,
+    V=m^-1 exp(-nu m^4 t)cos(m^2 z),
+    U_t+V U_y=nu(U_yy+U_zz),U(0)=cos(ell y).
+
+The parent advection is retained; smooth linear periodic parabolic
+evolution constructs U globally. At time zero,
+
+    D_sep=3nu(ell^2+1)/2,
+    D_full=D_sep+nu(m^2+ell^2/m^2).
+
+Thus `D_sep/D_full` tends to zero at fixed K. These are globally regular
+full-velocity comparisons, not asserted reached original-heat departures
+or later seams of the independent coupled family. They reject a positive
+uniform full-diffusion fraction at complete separation, not pressure
+payment or regularity. Partial separation retains `(1-alpha)D_full`.
+
+For a spatially constant absolutely continuous `O(t)` in SO3, set
+`c=O u,A_fr=O_prime O_transpose` skew. The exact actual tangent is
+
+    c_t+u dot grad c+O grad p[u]=nu Lap c+A_fr c.
+
+The drift remains u and pressure remains the full p[u]. The observation c
+need not be solenoidal; it is not assigned its own NS equation or pressure.
+Auxiliary frame control changes an observation, not the fluid force.
+A spatially varying frame would add unpriced derivative terms.
+
+The full joint balance is
+
+    F_alpha=(1-alpha)F(u)+alpha S(c),
+    D_alpha=(1-alpha)D_full(u)+alpha D_sep(c),
+    P_alpha=(1-alpha)P_full(u)
+                -4alpha sum_i integral c_i^3(O grad p[u])_i,
+    W_fr=4alpha sum_i integral c_i^3(A_fr c)_i,
+    F_alpha_prime+D_alpha=P_alpha+W_fr.
+
+Full pressure and all interacting components remain. This is quartic
+pressure work, not the ordinary cubic vorticity-stretching integral.
+Cauchy gives `|W_fr|<=4alpha||A_fr||_F F(u)`. An explicitly constrained
+ORIGINAL finite frame-motion budget `Lambda_fr` must satisfy
+`integral_0^T||A_fr||_F<=Lambda_fr` before every prefix. This cap is an
+observer-control constraint, not an established bound on natural fluid
+direction changes. With
+
+    k_fr=4alpha||A_fr||_F/gamma,omega_fr=exp(-integral_0^t k_fr),
+    Z=omega_fr F_alpha,
+    Z_prime+omega_fr D_alpha<=omega_fr P_alpha,
+    Z>=gamma omega_fr F(u),Z(0)=F_alpha(0),
+    omega_fr>=exp(-4alpha Lambda_fr/gamma),
+
+one carried discount pays ALL frame motion. Its surplus is exactly
+`-omega_fr k_fr(F_alpha-gamma F(u))<=0`. No motion or pressure allowance
+is refreshed at a later seam.
+
+The exact open theorem is ONE causal compatible frame along each original
+evolution, with finite original motion cap and `B>=0,0<=theta<1`, paying
+EVERY available same-datum prefix:
+
+    integral_0^T omega_fr P_alpha
+        <=B+theta integral_0^T omega_fr D_alpha.
+
+Constants may depend on the full original datum, viscosity, domain and
+horizon, without assuming a bound on an unknown future solution norm.
+Independent retrospective frame choices for separate prefixes do not
+supply one compatible history. The frame-selection/payment theorem is
+open even for every finite independent coupled amplitude.
+
+CONDITIONALLY, define
+
+    Bp=B-integral_0^t omega_fr(P_alpha-theta D_alpha)>=0,
+    W=Z+Bp,W_prime+(1-theta)omega_fr D_alpha<=0,
+    W0=F_alpha(0)+B,
+    F(u(t))<=M=exp(4alpha Lambda_fr/gamma)(F_alpha(0)+B)/gamma.
+
+This bounds actual gradient energy explicitly. For
+`G=||grad u||2^2,H2=||Lap u||2^2`, full unforced NS and fixed-domain
+Sobolev interpolation give
+
+    G_prime/2+nu H2<=Cg F(u)^(1/4)G^(1/8)H2^(7/8),
+    G_prime+nu H2<=Cstar nu^-7 F(u)^2 G,
+    Cstar=7^7 Cg^8/2^16,
+    G(T)<=G(0)exp(Cstar nu^-7 M^2 T).
+
+The periodic gradient has zero mean; whole-space interpolation uses the
+homogeneous Sobolev estimate. Pressure cancels in this full gradient
+equation. The exact Young maximum is checked; spatial interpolation,
+integration by parts, Gronwall and precise Lean norm alignment remain
+analytic. The gradient bound supplies the established continuation
+criterion under its domain-specific admissibility premises. No whole-space
+version of the earlier periodic departure projection is assumed.
+
+The same original coupled family at `K=1` exposes redistribution. Write
+`v=t^3 v3+O(t^4),eta_h=(I-Q_1)R N(v,v)` and use fine self-pressure
+`p[v]`, distinct from total `p[u]`. The leading first pressure leg,
+total separated pressure and complete projected work are
+
+    -4 integral v1^3 partial1 p[v]
+      =A^6B^6C^6(453265A^2+544935B^2+24186C^2)t^15
+                                      /16090775027712+O(t^16),
+    P_sep=-A^6B^6C^6(3342507A^2+5604258B^2+7613510C^2)t^15
+                                      /53635916759040+O(t^16),
+    DS[v;eta_h]=A^6B^6C^6(1410829A^2-10783674B^2-24188030C^2)t^15
+                                      /160907750277120+O(t^16).
+
+For every finite `ABC!=0,nu>0`, the first leg is positive and sum negative
+on one original local interval. At `A=6,B=C=1` projected work is positive.
+Every planar and coarse output reconstructs the complete source. Joint
+contrast subtraction can improve or weaken the pressure sign across
+ratios. Components are not autonomous fluids. No later sign or complete
+history follows from the onset.
+
+Amplify the ORIGINAL ratio6,1,1 datum by kappa, nu fixed. Exact scaling
+`u_kappa(t)=kappa U_(nu/kappa)(kappa t)` retains heat and every projection.
+Uniform high-Sobolev original local estimates for `0<=mu<=1`, including
+Euler, identify the full Taylor remainders. At fixed sufficiently small
+`s=kappa t>0`, positive projected work grows as kappa^5 while actual
+full fine diffusion grows as nu kappa^4. Their ratio is unbounded at
+`t=s/kappa` within any prescribed positive horizon. This refutes a
+universal instantaneous fractional-diffusion price with ZERO original
+allowance for separate legs or projected component work. It does not
+refute a finite full-datum integrated allowance; original data vary with
+kappa. No forcing, later restart or blowup is claimed.
+
+Uniform component-frame averaging gives `3F/5` and the same scaling of
+pressure and diffusion; it creates no pressure gain. Two exact moving
+frames on the SAME full original coupled datum have opposite nonzero
+frame work, while actual NS tangent, full pressure and viscosity stay
+identical. The observation is changed; the actual fluid is retained.
+
+CSP1--CSP10 pin128 incoming sources, retain all three pressure legs,
+transport, projections and output reconstruction, check six actual
+viscous comparisons, two moving frames and the exact coercivity/Young
+prices, and reconstruct four independent complete original NS derivatives.
+Actual local/global PDE transfers and the all-prefix physical control
+consumer are analytic, not new Lean certificates. No Lean declarations
+or axioms change. Complete signed pressure payment, full-family closure,
+arbitrary data and changing scales remain open. Earlier fixed-centre and
+averaged departure consumers remain valid distinct alternatives.
+
+    python3 lean/navier-stokes/labs/physical_component_pressure.py

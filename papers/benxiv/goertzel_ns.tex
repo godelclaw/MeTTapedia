@@ -93,6 +93,11 @@ in an averaged physical reserve. Their growth integrates against original
 kinetic dissipation, with no assumption on a future higher norm. The
 reserve retains full departure control and positive diffusion; complete
 signed three-dimensional fine pressure history remains unpaid.
+Partial component observations retain angular diffusion. A finite
+original motion budget pays a moving frame's complete cost on the same
+actual unforced fluid, without introducing a fluid force. Selecting one
+compatible frame with a finite signed pressure allowance remains open;
+complete component separation fails a uniform diffusion comparison.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -443,6 +448,17 @@ three quarters of the incoming diffusion. Actual coupled histories have
 positive planar return invisible to a factorized-mean summary. The price
 allows that return and later sign changes. Signed fine pressure history
 remains the exact unpaid term; no complete-family regularity follows.
+
+Section~\ref{sec:current-component-frame} prices a moving geometric
+frame on the same full actual fluid. Partial component separation
+retains a coercive fourth moment and angular diffusion. One original
+motion cap pays complete observer rotation on every compatible prefix;
+it constrains the auxiliary observation, rather than forcing the fluid.
+A compatible frame with a finite signed pressure allowance would give
+an explicit full-fluid gradient bound. That selection/payment theorem
+remains open. Actual unforced flows reject complete diffusion separation
+and independent component depletion. The earlier departure banks are
+not silently reused for this distinct full-fluid observer.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -14868,6 +14884,235 @@ independent original NS derivatives. The spatial estimates, physical
 all-prefix price, consumer and local remainder transfer are analytic,
 not new Lean PDE certificates.
 
+\subsection{Moving component geometry and its complete physical control cost}
+\label{sec:current-component-frame}
+
+The remaining pressure history motivates a geometric observation that
+can change direction while retaining a coercive fluid norm and its
+viscous metric. Independent component accounts do not suffice: pressure
+can feed one component while depleting their sum. The calculation below
+observes the \emph{full actual fluid} $u$, separately from the departure
+consumer of Section~\ref{sec:current-output-return-payment}. Its earlier
+banks are not silently transferred to this observer.
+
+\paragraph{Separate components retain norm but can lose angular diffusion.}
+For a real vector field $w$ define
+\[
+ F(w)=\int|w|^4,\qquad S(w)=\sum_i\int w_i^4,\qquad
+ C(w)=F(w)-S(w)=2\sum_{i<j}\int w_i^2w_j^2.
+\]
+The identity
+$S-F/3=\tfrac13\int\sum_{i<j}(w_i^2-w_j^2)^2$ gives
+$F/3\le S\le F$. For fixed $0\le\alpha<1$,
+\begin{equation}\label{eq:current-component-coercivity}
+\begin{split}
+ F_\alpha(w)&=(1-\alpha)F(w)+\alpha S(w)\ge\gamma F(w),
+                    \qquad\gamma=1-2\alpha/3,\\
+ D_\alpha(w)&=(1-\alpha)D(w)+\alpha D_S(w)\ge(1-\alpha)D(w),\\
+ D_S(w)&=12\nu\sum_i\int w_i^2|\nabla w_i|^2,\\
+ D(w)&=4\nu\int|w|^2|\nabla w|^2
+                    +8\nu\sum_j\int(w\cdot\partial_jw)^2.
+\end{split}
+\end{equation}
+These are the complete Hessian diffusion forms. Norm coercivity alone
+does not imply diffusion coercivity. At fixed integer $K\ge0$, take
+$\ell=2K+1$, integers $m$ with $m^2>K$, and
+\[
+ w_m=(\cos(\ell y),m^{-1}\cos(m^2z),0).
+\]
+They are smooth mean-zero solenoidal full velocities above the cutoff.
+Their actual unforced evolutions belong to the global triangular class
+\[
+\begin{split}
+ u&=(U(y,z,t),V(z,t),0),\qquad p=0,\\
+ V&=m^{-1}e^{-\nu m^4t}\cos(m^2z),\\
+ U_t+VU_y&=\nu(U_{yy}+U_{zz}),\qquad U(0)=\cos(\ell y).
+\end{split}
+\]
+The parent advection remains; smooth linear periodic parabolic evolution
+constructs $U$ globally. At time zero, normalized trigonometric integrals
+give
+\begin{equation}\label{eq:current-component-diffusion-obstruction}
+ D_S(w_m)=\tfrac32\nu(\ell^2+1),\qquad
+ D(w_m)=D_S(w_m)+\nu(m^2+\ell^2/m^2).
+\end{equation}
+Thus $D_S/D\to0$ at fixed $K$. Complete $\alpha=1$ separation loses a
+uniform positive fraction of angular diffusion, even on globally regular
+unforced flows. Partial separation retains the fraction in
+\eqref{eq:current-component-coercivity}. These are full-velocity
+comparisons, not asserted reached departures or later coupled-family seams.
+
+\paragraph{The controlled frame observes the same physical fluid.}
+Let $\mathsf O(t)\in\mathrm{SO}(3)$ be a spatially constant absolutely
+continuous frame, set $c=\mathsf O u$, and write
+$A_{\rm fr}=\mathsf O'\mathsf O^{\mathsf T}$, a skew matrix. The actual
+NS equation gives
+\begin{equation}\label{eq:current-component-frame-equation}
+ c_t+(u\cdot\nabla)c+\mathsf O\nabla p[u]
+                          =\nu\Delta c+A_{\rm fr}c.
+\end{equation}
+The drift is $u$ and the pressure is the full $p[u]$. The observation
+$c$ need not be solenoidal; assigning it an autonomous NS equation or
+its own pressure would change this identity. Auxiliary frame control
+changes the observation, without applying a force to the fluid.
+A spatially varying frame has additional unpriced derivatives and is
+outside the statement.
+
+Define $F_\alpha=(1-\alpha)F(u)+\alpha S(c)$ and
+$D_\alpha=(1-\alpha)D(u)+\alpha D_S(c)$. Integration by parts through
+the \emph{same} solenoidal drift gives the complete balance
+\begin{equation}\label{eq:current-component-frame-balance}
+\begin{split}
+ F_\alpha'+D_\alpha&=P_\alpha+W_{\rm fr},\\
+ P_\alpha&=(1-\alpha)\mathcal P(u)
+                -4\alpha\sum_i\int c_i^3(\mathsf O\nabla p[u])_i,\\
+ W_{\rm fr}&=4\alpha\sum_i\int c_i^3(A_{\rm fr}c)_i.
+\end{split}
+\end{equation}
+All pressure and interacting components remain. This quartic pressure
+functional is distinct from ordinary cubic vorticity stretching.
+
+\begin{proposition}[Moving-frame price and conditional physical continuation; analytic]
+\label{prop:current-component-frame}
+Assume the stated smooth unforced periodic or whole-space evolution has
+the integrability needed for these integrations by parts. Fix
+$0\le\alpha<1$ for the entire original history. Constrain the admissible
+frame by one original finite motion budget $\Lambda_{\rm fr}$:
+$\int_0^T\|A_{\rm fr}\|_F\le\Lambda_{\rm fr}$ before every prefix.
+Set
+\begin{equation}\label{eq:current-component-frame-price}
+\begin{split}
+ k_{\rm fr}&=4\alpha\|A_{\rm fr}\|_F/\gamma,\qquad
+ \omega_{\rm fr}=e^{-\int_0^t k_{\rm fr}},\qquad Z=\omega_{\rm fr}F_\alpha,\\
+ Z'+\omega_{\rm fr}D_\alpha&\le\omega_{\rm fr}P_\alpha,\\
+ Z&\ge\gamma\omega_{\rm fr}F(u),\qquad Z(0)=F_\alpha(0),\\
+ \omega_{\rm fr}&\ge e^{-4\alpha\Lambda_{\rm fr}/\gamma}.
+\end{split}
+\end{equation}
+The motion budget is an explicit observer-control constraint, not an
+established bound on the fluid's natural geometric direction.
+If ONE compatible causal frame and ONE original $B\ge0$, fixed
+$0\le\theta<1$, also give EVERY-prefix signed payment
+\begin{equation}\label{eq:current-component-frame-open-payment}
+ \int_0^T\omega_{\rm fr}P_\alpha
+       \le B+\theta\int_0^T\omega_{\rm fr}D_\alpha,
+\end{equation}
+then the original finite quantity
+\[
+ M=\frac{e^{4\alpha\Lambda_{\rm fr}/\gamma}}{\gamma}
+                                      [F_\alpha(0)+B]
+\]
+bounds $F(u(t))$ before every available prefix. It yields a finite
+actual gradient-energy bound and hence the established domain-specific
+continuation criterion under its stated admissibility hypotheses.
+\end{proposition}
+\begin{proof}
+Cauchy, $\sum_i c_i^6\le|c|^6$ and
+$|A_{\rm fr}c|\le\|A_{\rm fr}\|_F|c|$ give
+$|W_{\rm fr}|\le4\alpha\|A_{\rm fr}\|_F F(u)$.
+Discount \eqref{eq:current-component-frame-balance}. The surplus is
+$-\omega_{\rm fr}k_{\rm fr}[F_\alpha-\gamma F(u)]\le0$.
+No motion budget or pressure allowance is refreshed at a later seam.
+Conditionally on \eqref{eq:current-component-frame-open-payment},
+\[
+ B_p=B-\int_0^t\omega_{\rm fr}(P_\alpha-\theta D_\alpha)\ge0,
+ \qquad \mathcal W=Z+B_p,
+ \qquad \mathcal W'+(1-\theta)\omega_{\rm fr}D_\alpha\le0.
+\]
+Its initial capital is $F_\alpha(0)+B$, giving the stated moment bound.
+
+For the full actual fluid set $G=\|\nabla u\|_2^2$ and
+$H_2=\|\Delta u\|_2^2$. Testing NS against $-\Delta u$ cancels pressure.
+Fixed-domain Sobolev interpolation gives
+$\|\nabla u\|_4\le C_g\|\nabla u\|_2^{1/4}\|\Delta u\|_2^{3/4}$;
+the periodic gradient has zero mean. Thus
+\[
+ \tfrac12G'+\nu H_2
+ \le\|u\|_4\|\nabla u\|_4\|\Delta u\|_2
+ \le C_g F(u)^{1/4}G^{1/8}H_2^{7/8}.
+\]
+The maximum of $a x^7-\varepsilon x^8$ on $x\ge0$ is
+$7^7a^8/(8^8\varepsilon^7)$. With $\varepsilon=\nu/2$ this gives
+\begin{equation}\label{eq:current-component-gradient-consumer}
+\begin{split}
+ G'+\nu H_2&\le C_*\nu^{-7}F(u)^2G,
+                   \qquad C_*=7^7C_g^8/2^{16},\\
+ G(T)&\le G(0)\exp(C_*\nu^{-7}M^2T).
+\end{split}
+\end{equation}
+This is an actual unforced-fluid estimate, with no unknown future norm
+inside the original constant. The spatial interpolation, Gronwall and
+exact Lean norm alignment are analytic here, not new Lean certificates.
+\end{proof}
+
+\paragraph{The complete coupled onset redistributes pressure.}
+For the same original coupled family and $K=1$, let
+$v=t^3v_3+O(t^4)$ as before. This paragraph uses the retained fine
+self-pressure $p[v]$, not the full $p[u]$ above. Write
+$\mathcal P_S(v)=-4\sum_i\int v_i^3\partial_i p[v]$ and
+$\eta_h=(I-Q_1)R\mathcal N(v,v)$. Exact full original NS derivatives
+give
+\begin{equation}\label{eq:current-component-original-onset}
+\begin{split}
+ -4\int v_1^3\partial_1p[v]
+ &=\frac{A^6B^6C^6(453265A^2+544935B^2+24186C^2)}{16090775027712}
+                                                  t^{15}+O(t^{16}),\\
+ \mathcal P_S(v)
+ &=-\frac{A^6B^6C^6(3342507A^2+5604258B^2+7613510C^2)}{53635916759040}
+                                                  t^{15}+O(t^{16}),\\
+ DS[v;\eta_h]
+ &=\frac{A^6B^6C^6(1410829A^2-10783674B^2-24188030C^2)}{160907750277120}
+                                                  t^{15}+O(t^{16}).
+\end{split}
+\end{equation}
+For every finite $ABC\ne0$ and $\nu>0$, the first leg is positive and
+the sum negative on one original local interval. At $A=6,B=C=1$ the
+projected separated work is positive. Every returned planar/coarse
+output reconstructs the full source. Components are not independent
+solutions, and projection changes the sign. Subtracting the joint
+contrast can improve or weaken the pressure sign across amplitude
+ratios. No later sign or complete history follows from this onset.
+
+For the ORIGINAL amplified datum
+$u_0=\kappa(6\cos y+\cos z,0,\cos x)$, with $\nu>0$ fixed,
+exact scaling gives $u_\kappa(t)=\kappa U_{\nu/\kappa}(\kappa t)$.
+Original heat and every projection/source scale together. Uniform
+high-Sobolev local estimates for $0\le\mu\le1$, including Euler, give
+uniform complete time-jet remainders on one original interval in
+$s=\kappa t$. For fixed sufficiently small $s>0$, actual projected
+work is $\kappa^5[j_{15}s^{15}+O(s^{16})]>0$, while full fine diffusion
+is $\nu\kappa^4[d_{12}s^{12}+O(s^{13})]>0$ with $j_{15},d_{12}>0$.
+Their ratio is unbounded as $\kappa\to\infty$ at $t=s/\kappa$ before
+any prescribed positive horizon. The same holds for the first pressure
+leg. This refutes a universal instantaneous fractional-diffusion price
+with ZERO original allowance for these separate or projected accounts.
+It does not refute a finite full-datum integrated allowance: the original
+data change with $\kappa$. No forcing, restarted state or blowup is used.
+
+\paragraph{One compatible frame is still an open physical selection.}
+Uniform Haar averaging of component frames yields
+$\langle S(\mathsf O u)\rangle=3F(u)/5$, using unit-sphere moments
+$\langle n_i^4\rangle=1/5$ and $\langle n_i^2n_j^2\rangle=1/15$.
+The complete pressure and diffusion are scaled by the same $3/5$.
+This average does not supply a pressure gain. The missing claim is
+ONE causal frame along each original actual evolution, with original
+finite motion and pressure caps satisfying
+\eqref{eq:current-component-frame-open-payment} before every prefix.
+Independent retrospective choices for different prefixes are insufficient.
+The claim remains open even for the full independent coupled family.
+
+CSP1--CSP10 in \path{physical_component_pressure.py} pin128 incoming
+sources, retain complete pressure/projection identities, reconstruct four
+independent original NS derivatives and check six actual viscous
+comparisons. Two exact frames on the same original full coupled datum
+have opposite nonzero frame work, with the same NS tangent, pressure
+and viscosity. The checker also verifies the complete coercivity,
+frame-price and gradient Young algebra. Actual PDE identification,
+spatial estimates and the every-prefix consumer are analytic. No new
+Lean declarations or axioms are added. Complete signed pressure payment,
+arbitrary data and the general changing-scale mechanism remain open;
+the earlier departure consumers stay valid distinct alternatives.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -15324,6 +15569,11 @@ Complete planar and coarse output returns
    growth and one bank; actual positive coupled planar return
  & Signed three-dimensional fine pressure history remains unpaid;
    certified norm alignment, uniform scales and whole space remain open \\
+Moving partial component frame
+ & Analytic all-prefix motion price on the same full unforced fluid;
+   exact coercivity, two frames, actual viscous comparisons and original NS jets
+ & ONE compatible finite-motion frame and original signed pressure
+   allowance remain open; complete separation loses angular diffusion \\
  Reached finer joint reaction
  & Exact complete ratio law and formal-viscosity seed;
    analytic actual reached-finer return and all-amplitude parent price
@@ -15751,6 +16001,16 @@ The current source entry points are:
        positive actual planar return that separate averages would erase.
        Signed fine pressure history remains unpaid; these physical
        estimates are not new Lean PDE certificates.
+ \item \path{physical_component_pressure.py}, with its result archive:
+       CSP1--CSP10 retain complete component pressure and outputs,
+       verify partial norm/diffusion coercivity, price moving-frame
+       observation and check the full-fluid gradient Young coefficient.
+       Four independent original NS derivatives and two moving frames
+       keep the actual fluid tangent and pressure; six globally regular
+       viscous comparisons reject complete angular-diffusion separation.
+       The physical price and conditional continuation are analytic;
+       compatible signed pressure selection remains open, with no new
+       Lean PDE certificate.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

@@ -342,6 +342,27 @@ control and whole-space transfer remain **open**. The physical all-prefix
 price is analytic, supported by complete exact operators, scalar prices
 and independent original NS derivatives; it is not a new Lean PDE theorem.
 
+The [moving component frame](labs/README.md#moving-component-geometry-and-its-physical-control-cost)
+has a physically identified cost on the **same full unforced fluid**.
+Partial component separation retains full fourth-moment control and a
+positive fraction of angular diffusion. One original finite frame-motion
+budget pays its complete rotation cost over every compatible prefix.
+Auxiliary control changes the observation; the actual drift, pressure
+and viscosity remain. A compatible frame with a finite original signed
+pressure allowance would give an explicit full-fluid gradient bound and
+continuation. That **frame selection and pressure payment remain open**,
+even for the complete independent coupled family. The motion cap is a
+control constraint, not a proved bound on natural fluid geometry.
+Complete separation loses uniform angular diffusion on explicit global
+unforced triangular flows. Actual original coupled histories also have
+positive individual and projected component work, despite negative summed
+initial pressure. These reject independent component depletion and a
+zero-allowance instantaneous diffusion price, not an integrated full-datum
+budget. Exact fields, four original NS recurrences and two moving frames
+support the analytic calculation; no new Lean PDE certificate is claimed.
+This full-fluid observer is a distinct alternative: existing departure
+banks and consumers have not been transplanted or discarded.
+
 The [complete coherent-coupling estimate](labs/README.md#original-dissipation-pays-the-complete-coherent-coupling)
 uses original kinetic dissipation to absorb every retained-channel and
 known-parent interaction, including pressure, through one finite growth
