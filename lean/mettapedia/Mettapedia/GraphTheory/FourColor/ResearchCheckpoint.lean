@@ -102,6 +102,7 @@ import Mettapedia.GraphTheory.FourColor.KempePaletteRigidity
 import Mettapedia.GraphTheory.FourColor.OrderedFanKempe
 import Mettapedia.GraphTheory.FourColor.KempeBoundaryObservationAudit
 import Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit
+import Mettapedia.GraphTheory.FourColor.PortTangleKempeRestrictionAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit

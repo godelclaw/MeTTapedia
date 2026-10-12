@@ -1,5 +1,18 @@
 # FourColor
 
+[Physical history restriction](PortTangleKempeRestriction.lean) transports
+complete recolouring histories through serial gluing and ordered port
+reindexing. A composite component can meet several components of a side;
+the restricted switch acts on their actual union, including closed
+components. Both side fields retain the same seam colours. The one-vertex
+and three-vertex retained pieces give six-port consumers for the two
+auxiliary pentagon steps. Their histories compose only through the same
+complete intermediate exterior colouring. The
+[dependency audit](PortTangleKempeRestrictionAudit.lean) excludes the
+complete classical theorem. Successful pentagon or L0 repair selection,
+cyclic embedding identification and occurrence supply remain separate
+obligations; no configuration dependency or coverage entry is removed.
+
 [Uniform refinement colouring](TriangularRefinementColouring.lean) lifts
 every joint coarse side palette to actual fine edge colourings at all
 positive frequencies. Every ordered boundary segment retains its original

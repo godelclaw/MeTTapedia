@@ -8372,5 +8372,63 @@
     "catalogue_entries_removed": 0,
     "original_certificate_dependencies_removed": 0,
     "interpretation": "A small L0-input specialization of the existing boundary-observer obstruction. Retaining all three current matchings does not make a deterministic observer update faithful; concrete histories or a separately proved weaker sufficient observation remain necessary."
+  },
+  "port_tangle_kempe_history_restriction": {
+    "classification": "KERNEL_CHECKED_PHYSICAL_HISTORY_RESTRICTION",
+    "receipt": "port-tangle-kempe-restriction-measurements.json",
+    "scope": {
+      "arbitrary_port_tangle_serial_gluing": true,
+      "port_reindexing": true,
+      "saturated_current_component_unions": true,
+      "closed_components_retained": true,
+      "complete_intermediate_fields_retained": true,
+      "joint_seam_agreement": true,
+      "native_retained_piece_vertices": [
+        1,
+        3
+      ],
+      "original_ordered_ports": 6,
+      "auxiliary_ports": 5,
+      "both_retained_pieces_cubic": true,
+      "two_stage_composition_requires_identical_complete_exterior_field": true,
+      "cyclic_embedding_factorization_formalized": false,
+      "universal_five_port_repair_proved": false,
+      "universal_l0_repair_proved": false,
+      "occurrence_supply_proved": false,
+      "algorithmic_cost_bound_proved": false
+    },
+    "audit": {
+      "roots": 15,
+      "dependency_declarations": 4973,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_four_colour_dependencies": false
+    },
+    "measurements": {
+      "proof_source_bytes": 13999,
+      "proof_source_sha256": "243d88c20e843033fb6ac0f905948fad870089e6d12728d5bec76cb43f0c59b7",
+      "audit_source_bytes": 3638,
+      "audit_source_sha256": "9a990aeaf63e4c31c1e30fc276081bd81e1f7b92c8f3b2e8d958724ea976081f",
+      "fresh_module_build_seconds": {
+        "PortTangleKempeRestriction": 2.0,
+        "PortTangleKempeRestrictionAudit": 4.1,
+        "ResearchCheckpoint": 6.1
+      },
+      "maximum_lean_rss_for_full_gate_mib": 3260,
+      "colouring_table_bytes": 0
+    },
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved_credited": 0,
+    "actual_consumers": [
+      "PortTangleKempeRestriction.first_l0_auxiliary_restriction",
+      "PortTangleKempeRestriction.second_l0_auxiliary_restriction",
+      "PortTangleKempeRestriction.l0_auxiliary_histories_compose"
+    ],
+    "interpretation": "An incidence-level reconstruction bridge extending existing gluing and physical-history laws. It restricts histories that have actually been supplied; it does not select successful repairs or prove general coverage."
   }
 }
