@@ -72886,3 +72886,114 @@ arbitrary data and changing scales remain open. Earlier fixed-centre and
 averaged departure consumers remain valid distinct alternatives.
 
     python3 lean/navier-stokes/labs/physical_component_pressure.py
+
+## Joint pressure selection with zero integrated frame work
+
+`physical_joint_pressure_frame.py` constructs a causal geometric observer
+on the full actual unforced fluid. It retains the pressure tensor and the
+fourth-moment tensor together. The partial component reserve and its full
+angular diffusion are those of the preceding moving-frame consumer.
+The [stochastic-geometry overview](../../../papers/benxiv/goertzel_ns.pdf)
+derives the physical control and its remaining history obligation.
+
+For a fixed direction n, actual full pressure `p[u]` and `z=u_t`, set
+
+    M(n)=integral(n dot u)^4,
+    T(n)=-4 integral(n dot u)^3(n dot grad p[u]),
+    D(n)=12nu integral(n dot u)^2 |grad(n dot u)|^2.
+
+The actual solenoidal drift gives `M_prime+D=T`. Double traces reconstruct
+the full moment, pressure work and diffusion. The complete pressure rate
+retains both variations:
+
+    T_prime(n)=-12 integral(n dot u)^2(n dot z)(n dot grad p[u])
+                       -4 integral(n dot u)^3(n dot grad p_t),
+    p_t=T_pressure(u tensor z+z tensor u).
+
+Observe `c=O u,d=O grad p[u]`. For the three skew slots `(12,13,23)`, define
+
+    L_ij=integral(c_i^3 c_j-c_j^3 c_i),
+    J_ij=-4 integral[3c_i^2 c_j d_i+c_i^3 d_j
+                         -3c_j^2 c_i d_j-c_j^3 d_i].
+
+Infinitesimal frame rotation with upper entries a gives `delta S=4L dot a`
+and `delta P_sep=J dot a`. The latter includes rotation of the pressure
+vector. Fix original `rho>=0,sigma>0,O0 in SO3` and select
+
+    b=L(L dot J)-|L|^2 J,
+    a=rho b/sqrt(sigma^2+|b|^2), O_prime=A(a)O.
+
+The smooth bounded feedback has one compatible causal SO3 solution on
+every available original smooth prefix. All parameters are chosen from
+the original data, viscosity, domain and horizon. Its exact identities are
+
+    ||A||F<=sqrt2 rho, integral_0^T ||A||F<=sqrt2 rho H,
+    W_frame=4alpha L dot a=0,
+    (P_alpha_prime)_frame=-C_rot,
+    C_rot=alpha rho |L cross J|^2/sqrt(sigma^2+|b|^2)>=0,
+    F_alpha_prime+D_alpha=P_alpha,
+    F_alpha>=gamma F(u),D_alpha>=(1-alpha)D_full(u),gamma=1-2alpha/3.
+
+No motion discount is needed for this selected rule. It moves the
+observation without changing the fluid force, physical drift or pressure.
+The observed components are not autonomous NS solutions.
+
+The original coupled datum `(Acos y+Bcos z,0,Ccos x)` has `T0=0` and
+`T_prime0(n)=-A^2 B^2 C^2 n1^2 n3^2`, with viscosity and complete sources
+retained. A fixed proper rational initial frame is
+
+    O0=[[3/5,4/5,0],[-4/13,3/13,12/13],[48/65,-36/65,5/13]].
+
+Its joint coefficient `Xi0=|L0 cross J1|^2` is strictly positive for every
+finite `ABC!=0`. For `0<alpha<1,rho>0,sigma>0`, on the SAME original fluid,
+
+    P_alpha(controlled)-P_alpha(frozen O0)
+                            =-alpha rho Xi0 t^3/(2sigma)+O(t^4),
+    integral_0^T[P_alpha(controlled)-P_alpha(frozen O0)]
+                            =-alpha rho Xi0 T^4/(8sigma)+O(T^5).
+
+Local actual NS and frame-ODE Taylor remainders identify the strict signs
+analytically. The all-prefix controller and balance do not require that
+local comparison to remain favorable. No later sign or reset is inferred.
+
+Zero frame work is **spatially integrated**, not pointwise or pathwise.
+The selected original fixture has nonzero leading local frame work with
+zero mean. Its viscous material generator and stochastic Duhamel formula
+retain that density before joint incompressible volume integration. Local
+interfaces cannot erase it from an individual region or particle history.
+
+At `L cross J=0` the rule stops. The coupled family's physical affine
+reflections force both torques at the identity frame to vanish on every
+available prefix. The separately specified actual comparison datum
+`w=-v3(6,1,1)` has those reflections and positive full/separated pressure,
+despite zero torques. Its identity controller is stationary on its actual
+local unforced positive-viscosity history. This refutes automatic physical
+pressure depletion by the rule. It is not asserted reached as a later
+coupled-family seam and does not reject other initial frames or a finite
+full-datum integrated payment.
+
+The exact remaining bill retains physical regeneration:
+
+    P_alpha_prime=R_phys-C_rot,
+    integral_0^T P_alpha
+                  =T P_alpha(0)+integral_0^T(T-t)[R_phys-C_rot].
+
+`R_phys` contains the complete receiver and pressure-source variations at
+fixed frame. ONE finite original `Bp0>=0` and fixed `0<=theta<1` paying
+this bill by `Bp0+theta integral_0^T D_alpha` before EVERY original prefix
+would bound `F(u)` by `(F_alpha(0)+Bp0)/gamma`, then give the preceding
+physical gradient continuation premise. **That payment remains open**.
+The six even coefficients of each tensor in the reflection class determine
+present observations; their evolution still requires the actual fluid.
+No closed finite-dimensional NS dynamics is inferred.
+
+JPF1--JPF9 pin130 incoming sources, reconstruct two independent complete
+NS tangents and full polynomial pressure derivatives, retain both tensor
+variations, verify all-amplitude activation and three same-fluid pressure
+comparisons, and keep the stationary comparison and local/global work
+distinction. Frame-ODE construction, spatial integration, stochastic
+identification and physical remainders are analytic, not newly Lean-certified.
+Complete signed pressure payment, whole-family closure, general data and
+changing scales remain open. Earlier departure consumers stay distinct.
+
+    python3 lean/navier-stokes/labs/physical_joint_pressure_frame.py

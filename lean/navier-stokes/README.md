@@ -23,6 +23,20 @@ remains open. The document separates Lean-certified continuation implications
 from analytic physical payments, exact calculations and enclosed individual
 histories; its appendices retain the earlier SG and microlocal derivations.
 
+The [joint pressure selector](labs/README.md#joint-pressure-selection-with-zero-integrated-frame-work)
+now constructs one causal bounded-speed component frame on the full actual
+fluid. It moves along the observed fourth moment's level set, so its
+spatially integrated frame work is exactly zero, while its rotational
+pressure derivative is nonpositive. Every nondegenerate independent coupled
+datum activates this rule on its original local interval. A same-fluid
+comparison gives a strict first improvement over the frozen frame.
+The complete receiver and pressure-source variations remain, and an actual
+positive-pressure comparison shows that the rule can stall. Local and
+stochastic histories retain nonzero frame work before joint integration.
+The all-prefix control construction and local comparisons are analytic,
+supported by exact checks; **complete signed pressure payment remains open**.
+No new Lean PDE theorem or arbitrary-data regularity result is claimed.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
