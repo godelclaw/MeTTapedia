@@ -1866,6 +1866,138 @@ lemma sum_blockBasis_sq_le_opNorm_sq [DecidableEq ι] [DecidableEq κ]
   nlinarith [sq_nonneg ‖L‖]
 
 
+
+/-- Evaluation of a real coordinate in a Euclidean block. -/
+def blockCoordinate (i : ι) (j : κ) : (ι → EuclideanSpace ℝ κ) →L[ℝ] ℝ :=
+  (PiLp.proj 2 (fun _ : κ => ℝ) j).comp (ContinuousLinearMap.proj i)
+
+omit [Fintype ι] [Fintype κ] in
+@[simp] lemma blockCoordinate_apply (i : ι) (j : κ) (A : ι → EuclideanSpace ℝ κ) :
+    blockCoordinate i j A=A i j := rfl
+
+lemma norm_blockCoordinate_le (i : ι) (j : κ) : ‖blockCoordinate i j‖≤1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro A
+  simp only [blockCoordinate_apply,one_mul]
+  exact (PiLp.norm_apply_le (A i) j).trans (norm_le_pi_norm A i)
+
 end BlockCoordinates
+
+/-! ## Conditional laws obtained by freezing coordinates -/
+
+section FrozenCoordinates
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+/-- Insert a tangent vector on a subset, with zero tangent on frozen coordinates. -/
+def insertCoordinates (s : Finset ι) : (s → V) →L[ℝ] (ι → V) :=
+  ContinuousLinearMap.pi fun i => if h : i∈s then ContinuousLinearMap.proj ⟨i,h⟩ else 0
+
+omit [Fintype ι] in
+@[simp] lemma insertCoordinates_apply (s : Finset ι) (A : s → V) (i : ι) :
+    insertCoordinates s A i=if h : i∈s then A ⟨i,h⟩ else 0 := by
+  simp only [insertCoordinates,pi_apply]
+  split_ifs <;> rfl
+
+/-- Preserve the exterior field while replacing exactly the selected coordinates. -/
+def freezeCoordinates (s : Finset ι) (b : ι → V) (A : s → V) : ι → V :=
+  insertCoordinates s A+fun i => if i∈s then 0 else b i
+
+omit [Fintype ι] in
+@[simp] lemma freezeCoordinates_apply (s : Finset ι) (b : ι → V) (A : s → V) (i : ι) :
+    freezeCoordinates s b A i=if h : i∈s then A ⟨i,h⟩ else b i := by
+  simp only [freezeCoordinates,Pi.add_apply,insertCoordinates_apply]
+  split_ifs <;> simp
+
+lemma contDiff_freezeCoordinates (s : Finset ι) (b : ι → V) {k : ℕ∞ω} :
+    ContDiff ℝ k (freezeCoordinates s b) := by
+  unfold freezeCoordinates
+  exact (insertCoordinates (V := V) s).contDiff.add contDiff_const
+
+lemma norm_freezeCoordinates_le (s : Finset ι) (b : ι → V) (A : s → V)
+    {r : ℝ} (hr : 0≤r) (hA : ‖A‖≤r) (hb : ∀i∉s,‖b i‖≤r) :
+    ‖freezeCoordinates s b A‖≤r := by
+  apply (pi_norm_le_iff_of_nonneg hr).mpr
+  intro i
+  rw [freezeCoordinates_apply]
+  split_ifs with hi
+  · exact (norm_le_pi_norm A ⟨i,hi⟩).trans hA
+  · exact hb i hi
+
+lemma sum_norm_sq_insertCoordinates (s : Finset ι) (A : s → V) :
+    (∑i,‖insertCoordinates s A i‖^2)=∑i,‖A i‖^2 := by
+  symm
+  calc
+    _ = ∑i : s,‖insertCoordinates s A i‖^2 := by simp
+    _ = ∑i∈s,‖insertCoordinates s A i‖^2 := Finset.sum_coe_sort s (fun i => ‖insertCoordinates s A i‖^2)
+    _ = _ := Finset.sum_subset (Finset.subset_univ s) (by
+      intro i _ hi
+      simp [insertCoordinates_apply,hi])
+
+variable {D : Type*} [NormedAddCommGroup D] [NormedSpace ℝ D]
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_comp_affine_apply_on_open (f : D → ℝ) (A : E →L[ℝ] D) (b : D)
+    {s : Set D} (hs : IsOpen s) (hf : ContDiffOn ℝ 2 f s) (x u v : E) (hx : A x+b∈s) :
+    fderiv ℝ (fderiv ℝ (fun y => f (A y+b))) x u v=
+      fderiv ℝ (fderiv ℝ f) (A x+b) (A u) (A v) := by
+  have hop : IsOpen ((fun y : D => y+b) ⁻¹' s) := hs.preimage (continuous_id.add continuous_const)
+  have hd : ContDiffOn ℝ 2 (fun y : D => f (y+b)) ((fun y : D => y+b) ⁻¹' s) :=
+    hf.comp (contDiff_id.add contDiff_const).contDiffOn (fun _ h => h)
+  rw [hessian_comp_linear_apply_on_open (fun y : D => f (y+b)) A hop hd x u v hx]
+  simpa only [iteratedFDeriv_two_apply,Fin.val_zero,Fin.val_one,ite_true,one_ne_zero,ite_false] using congrArg
+    (fun B => B (fun i : Fin 2 => if i.val=0 then A u else A v))
+    (iteratedFDeriv_comp_add_right (𝕜 := ℝ) (f := f) 2 b (A x))
+
+
+lemma ball_tilted_probability {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasureSpace E] [BorelSpace E]
+    [Measure.IsAddHaarMeasure (volume : Measure E)]
+    (H : E → ℝ) {r : ℝ} (hr : 0<r) (hH : ContinuousOn H (Metric.closedBall 0 r)) :
+    IsProbabilityMeasure ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)) := by
+  have : NeZero (volume.restrict (Metric.ball (0:E) r)) :=
+    ⟨fun h => (Metric.measure_ball_pos volume 0 hr).ne' (Measure.restrict_eq_zero.mp h)⟩
+  exact isProbabilityMeasure_tilted
+    ((hH.neg.rexp.integrableOn_compact (isCompact_closedBall (0:E) r)).mono_set Metric.ball_subset_closedBall)
+
+/-- Freezing arbitrary coordinates preserves the variance constant. Exterior data remain explicit. -/
+theorem euclideanBlock_fiber_variance_le {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3)) (hb : ∀i∉s,‖b i‖≤r)
+    (F G : (s → EuclideanSpace ℝ (Fin 3)) → ℝ) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    (hgrad : ∀x,‖x‖≤2*r→
+      (∑i : s × Fin 3,(fderiv ℝ F x (blockCoordinates (Pi.single i 1)))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x)))≤
+      (∫x,G x ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))))/c := by
+  have hrR' : r<R := by linarith
+  have hH_on : ContDiffOn ℝ 2 H (Metric.ball 0 R) := by
+    intro x hx
+    exact (hH x (by simpa only [Metric.mem_ball,dist_zero_right] using hx)).contDiffWithinAt
+  apply euclideanBlock_variance_le hr hrR (fun x => H (freezeCoordinates s b x)) F G
+    ?_ hF hG hc ?_ hgrad
+  · intro x hx
+    have hn : ‖freezeCoordinates s b x‖<R := by
+      refine (norm_freezeCoordinates_le s b x (le_max_of_le_left (norm_nonneg x))
+        (le_max_left _ _) (fun i hi => (hb i hi).trans (le_max_right _ _))).trans_lt ?_
+      exact max_lt hx hrR'
+    exact (hH _ hn).comp x (contDiff_freezeCoordinates s b).contDiffAt
+  · intro x hx w
+    have hn : ‖freezeCoordinates s b x‖≤2*r := norm_freezeCoordinates_le s b x (by positivity)
+      hx (fun i hi => (hb i hi).trans (by linarith))
+    change c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ
+      (fun x => H (insertCoordinates s x+(fun i => if i∈s then 0 else b i)))) x w w
+    rw [hessian_comp_affine_apply_on_open H (insertCoordinates s) _ Metric.isOpen_ball hH_on x w w
+      (by simpa only [Metric.mem_ball,dist_zero_right,freezeCoordinates] using hn.trans_lt hrR)]
+    have hh := hcurv _ hn (insertCoordinates s w)
+    simpa only [sum_norm_sq_insertCoordinates,freezeCoordinates] using hh
+
+
+end FrozenCoordinates
 
 end Mettapedia.ProbabilityTheory.LogConcave

@@ -42,7 +42,7 @@ Small retained-link logarithms preserve these Hessian bounds. A fixed
 preconditioner constructs an interior center with explicit, volume-independent
 chart and background radii. Taylor integration proves that this center is the
 unique minimum on the chart; the implicit function theorem gives a local real
-analytic branch. A dimension-independent variance inequality now controls the
+analytic branch. A dimension-independent variance inequality controls the
 actual ball-conditioned law, with an explicit Euclidean gradient majorant and
 the full Haar Hamiltonian. This does not assert spatial covariance decay or a
 uniform complex analytic radius. A local third-order
@@ -1441,6 +1441,101 @@ theorem smallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold�
     hgrad
   convert! h using 1
   ring
+
+theorem smallFieldLaw_variance_linear_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (L : LogField n →L[ℝ] ℝ) :
+    _root_.ProbabilityTheory.variance L (smallFieldLaw n β r)≤(16384/β)*‖L‖^2 := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have := smallFieldLaw_probability n β hr hrπ
+  have hh := smallFieldLaw_variance_le n hβ hr hrr L (fun _ => ‖L‖^2)
+    L.contDiff contDiff_const (by
+      intro A _
+      rw [ContinuousLinearMap.fderiv]
+      exact sum_blockBasis_sq_le_opNorm_sq L)
+  simpa using hh
+
+theorem smallFieldLaw_coordinate_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (l : CoTreeLink n) (j : Fin 3) :
+    _root_.ProbabilityTheory.variance (fun A : LogField n => A l j) (smallFieldLaw n β r)≤16384/β := by
+  have hb : 0<β := couplingThreshold_pos.trans_le hβ
+  have h := smallFieldLaw_variance_linear_le n hβ hr hrr (blockCoordinate l j (ι := CoTreeLink n))
+  have hn := norm_blockCoordinate_le l j
+  have hs : ‖blockCoordinate l j (ι := CoTreeLink n)‖^2≤1 := by nlinarith [norm_nonneg (blockCoordinate l j (ι := CoTreeLink n))]
+  exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hs (by positivity : 0≤16384/β))
+
+
+/-- The normalized Wilson density on the unfrozen links, at the specified exterior field. -/
+def frozenSmallFieldLaw (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n) :
+    Measure (s → Vector) :=
+  (volume.restrict (Metric.ball 0 r)).tilted
+    (fun A => -hamiltonian n β 1 (freezeCoordinates s b A))
+
+theorem frozenSmallFieldLaw_probability (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖≤r) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) := by
+  apply ball_tilted_probability _ hr
+  intro A hA
+  have hn : ‖freezeCoordinates s b A‖≤r := norm_freezeCoordinates_le s b A hr.le
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA) hb
+  have hπ : ∀l,‖freezeCoordinates s b A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm _ l).trans (hn.trans (hrr.trans fluctuationRadius_le_one))).trans_lt
+      (by linarith [Real.two_le_pi])
+  exact ((contDiffAt_hamiltonian_identity n β hπ).continuousAt.comp
+    (contDiff_freezeCoordinates s b (k := 2)).continuous.continuousAt).continuousWithinAt
+
+/-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/
+theorem frozenSmallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (F G : (s → Vector) → ℝ) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    (hgrad : ∀ A,‖A‖≤2*r→
+      (∑i : s × Fin 3,(fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤G A) :
+    _root_.ProbabilityTheory.variance F (frozenSmallFieldLaw n β r s b)≤
+      (16384/β)*(∫ A,G A ∂frozenSmallFieldLaw n β r s b) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have h := euclideanBlock_fiber_variance_le hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity)
+    (by
+      intro A hA w
+      have hh := hamiltonian_hessian_coercive n hβ
+        (hA.trans (show 2*r≤actionRadius by unfold fluctuationRadius at hrr;linarith [actionRadius_pos])) w
+      simpa only [iteratedFDeriv_two_apply] using hh)
+    s b hb F G hF hG (by
+      intro A hA
+      convert! hgrad A hA using 1)
+  unfold frozenSmallFieldLaw
+  convert! h using 1
+  ring
+
+theorem frozenSmallFieldLaw_variance_linear_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r)
+    (L : (s → Vector) →L[ℝ] ℝ) :
+    _root_.ProbabilityTheory.variance L (frozenSmallFieldLaw n β r s b)≤(16384/β)*‖L‖^2 := by
+  have := frozenSmallFieldLaw_probability n β hr hrr s b hb
+  have hh := frozenSmallFieldLaw_variance_le n hβ hr hrr s b hb L (fun _ => ‖L‖^2)
+    L.contDiff contDiff_const (by
+      intro A _
+      rw [ContinuousLinearMap.fderiv]
+      exact sum_blockBasis_sq_le_opNorm_sq L)
+  simpa using hh
+
+/-- Conditional coordinates are centered at their actual conditional means. -/
+theorem frozenSmallFieldLaw_coordinate_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤r) (l : s) (j : Fin 3) :
+    _root_.ProbabilityTheory.variance (fun A : s → Vector => A l j)
+      (frozenSmallFieldLaw n β r s b)≤16384/β := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have h := frozenSmallFieldLaw_variance_linear_le n hβ hr hrr s b hb (blockCoordinate l j)
+  have hn := norm_blockCoordinate_le l j
+  have hs : ‖blockCoordinate l j‖^2≤1 := by nlinarith [norm_nonneg (blockCoordinate l j)]
+  exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hs (by positivity : 0≤16384/β))
 
 /-! ## Small retained logarithmic backgrounds
 
