@@ -103,6 +103,10 @@ pressure forecasts at every heat time, yet actual unforced parents
 activate positive pressure work in every global component frame.
 Concentration refutes an energy-only unweighted allowance; the full
 original fourth moment has the same growth and may pay the burst.
+Retaining joint even/odd geometry supplies a local payment of that first
+birth with positive fourth-moment coercivity and diffusion. Stored
+parents of opposite phase reverse the corrected work; complete signed
+parent history remains unpaid.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -487,6 +491,15 @@ global component frame. Concentration makes an energy-only unweighted
 allowance fail. The full original fourth moment has the same growth,
 so a finite full-datum reserve remains possible; this is a finite
 burst, not indefinite renewal or an unforced singularity.
+
+Section~\ref{sec:current-inversion-memory} retains the joint geometry of
+the actual even and odd fluid observations. A nonnegative correction
+pays the preceding pressure birth on one original interval and preserves
+full-fluid control. The independent coupled family's first parent
+return also depletes at every finite amplitude. Opposite stored-parent
+phases have equal unsigned resources but reverse the complete work,
+even with viscosity. The next estimate must pay those signed returns
+over the whole original history, rather than repeat the first interval.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -15543,6 +15556,152 @@ not a whole-space numerical enclosure or a new Lean certificate.
 Complete original-data payment of repeated pressure regeneration remains
 open, including the complete independent coupled family.
 
+\subsection{Joint geometric memory and signed parent return}
+\label{sec:current-inversion-memory}
+
+Reuse the joint two-point contrast of
+Section~\ref{sec:current-reflection-average}, retaining its shared
+geometry instead of averaging away the phase. Observe one actual fluid by
+$e(x)=[u(x)+u(-x)]/2$ and $o(x)=[u(x)-u(-x)]/2$. With
+$B(v,w)=-P(v\cdot\nabla w)$, the full NS equation gives
+\begin{equation}\label{eq:current-inversion-parent-equations}
+ \begin{aligned}
+ e_t&=\nu\Delta e+B(e,o)+B(o,e),\\
+ o_t&=\nu\Delta o+B(e,e)+B(o,o).
+ \end{aligned}
+\end{equation}
+These are coupled observations, not independent unforced fluids or an
+assumed forward invariance under inversion. Canonical pressure and
+all parents remain in the projected bilinear terms.
+
+Set $S=F(e)+F(o)$. Parity cancels only the odd integrated cross terms,
+giving the nonnegative joint memory and partial observation
+\begin{equation}\label{eq:current-inversion-coercivity}
+ \begin{aligned}
+ M&=2\int|e|^2|o|^2+4\int(e\cdot o)^2,\qquad F(u)=S+M,\\
+ F_\beta&=F-\beta M=(1-\beta)F+\beta S
+                  \ge(1-3\beta/4)F,\qquad 0\le\beta<1.
+ \end{aligned}
+\end{equation}
+Indeed $3S-M$ integrates
+$3(|e|^2-|o|^2)^2+4(|e|^2|o|^2-(e\cdot o)^2)\ge0$.
+The complete physical balance is
+\begin{equation}\label{eq:current-inversion-complete-bill}
+ \begin{aligned}
+ F_\beta'+D_\beta&=Q_\beta,\\
+ D_\beta&=(1-\beta)D_{\rm full}+\beta(D_e+D_o)
+                           \ge(1-\beta)D_{\rm full},\\
+ Q_\beta&=(1-\beta)P_{\rm full}+\beta Q_S,\\
+ Q_S&=DF(e)[B(e,o)+B(o,e)]
+              +DF(o)[B(e,e)+B(o,o)].
+ \end{aligned}
+\end{equation}
+Subtracting the total time derivative of $M$ without its viscous
+variation would give a different, incorrect diffusion account.
+
+\begin{proposition}[Local joint-memory payment and opposite parent returns; analytic]
+\label{prop:current-inversion-memory}
+For initial even $w$, put $z=B(w,w)$ and
+$\mathcal H=4\int|w|^2|z|^2+8\int(w\cdot z)^2$.
+Both complete pressure variations satisfy
+$R_{\rm full}=R_{\rm parent}+\mathcal H$, where
+$R_{\rm parent}=DF(w)[B(w,z)+B(z,w)]$.
+For the independent coupled datum,
+\begin{equation}\label{eq:current-inversion-coupled-return}
+ \begin{aligned}
+ R_{\rm full}&=-\frac{A^2B^2C^2}{3},\\
+ \mathcal H&=\frac{A^2C^2(3A^2+2B^2+3C^2)}4,\\
+ R_{\rm parent}&=-\frac{A^2C^2(9A^2+10B^2+9C^2)}{12}.
+ \end{aligned}
+\end{equation}
+Thus $S(t)-F(e^{\nu t\Delta}w)=R_{\rm parent}t^2/2+O(t^3)$ is
+strictly negative on one original interval if $AC\ne0$, at every
+finite independent amplitude and every $\nu>0$.
+
+The whole-space construction of Proposition~\ref{prop:current-every-frame-pressure}
+can be chosen so that its first corrected bill at $\beta=1/8$ is
+strictly negative, while pressure birth remains positive in every global
+component frame. The observation retains at least $29/32$ of the full
+fourth moment and $7/8$ of its diffusion. It pays the first birth on one
+actual original interval, without an additional intrinsic allowance.
+
+There are also explicit admissible data in the preserved coupled
+symmetry class whose actual positive-viscosity evolution makes every
+fixed $F_\beta$, $0\le\beta\le1$, increase on one short interval.
+The opposite stored phase has identical unsigned initial resources
+and decreasing moments. Complete original-data payment remains open;
+these data are not asserted reached later by the cosine-only family.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:current-inversion-parent-equations} follows by
+projecting the actual equation onto even and odd fields. At even $w$,
+$o(0)=0$, $o_t(0)=z$ and $e_t(0)=\nu\Delta w$. The even part of
+$u_{tt}(0)$ is $\nu^2\Delta^2w+B(w,z)+B(z,w)$; the mixed heat and
+nonlinear terms are odd. Subtracting the original heat evolution gives
+the stated parent coefficient. Differentiating the full fourth moment
+also retains the positive generated Hessian $\mathcal H$.
+Exact complete Fourier calculation gives
+\eqref{eq:current-inversion-coupled-return}, including both pressure legs.
+
+For the pressure seed of Section~\ref{sec:current-every-frame-pressure},
+\begin{equation}\label{eq:current-inversion-birth-payment}
+ R_{\rm full}=\frac{631123}{49725},\qquad
+ \mathcal H=\frac{24023}{9},\qquad
+ R_{\rm full}-\frac{\mathcal H}{8}
+                 =-\frac{127678091}{397800}<0.
+\end{equation}
+The complete scalar degree-six functional has the same continuous
+Leray-divergence and pressure-gradient packet kernels as the preceding
+construction. Physical rotations preserve both scalar coefficients.
+Choose finite localization and separation parameters jointly for
+$R_{\rm full}$ and $\mathcal H$, then fix and normalize one datum.
+Their limits retain the strict signs. At its initial even geometry,
+$Q_\beta(0)=0$ and $Q_\beta'(0)=R_{\rm full}-\beta\mathcal H$;
+the initial heat variation vanishes by parity. Actual local smoothness
+therefore gives $Q_{1/8}<0$ on one original interval. The source identity
+and retained diffusion give the claimed local payment. No later sign
+or refreshed capital is inferred.
+
+For the reverse return use
+$w=(6\cos y+\cos z,0,\cos x)$,
+$z=(0,0,6\cos y\sin x)$ and $u_{0,\pm}=w\pm z/19$, with
+$\nu=1/5000$. These are real smooth mean-zero solenoidal data satisfying
+the original physical reflection symmetries. They have the same energy,
+fourth-moment tensor in every global frame, joint stock $M=1017/722$
+and diffusion. Their complete pressure and parent exchange retain the
+opposite sign. At $u_{0,-}$ the actual NS derivatives are
+\[
+ F'(0)=\frac{59454527}{325802500}>0,\qquad
+ S'(0)=\frac{6985754093}{130321000}>0.
+\]
+Consequently every partial $F_\beta'(0)=(1-\beta)F'(0)+\beta S'(0)$
+is positive, uniformly on $[0,1]$. Local smoothness yields one common
+short interval of actual increase. At $u_{0,+}$ both derivatives are
+negative. Two independent full NS tangent recurrences retain viscosity,
+and the parent kinetic exchanges sum to zero. A second independent
+amplitude comparison verifies the same phase distinction.
+\end{proof}
+
+The exact remaining price is one finite original $B_0\ge0$ and fixed
+$0\le\theta<1$ such that every compatible original prefix satisfies
+\begin{equation}\label{eq:current-inversion-history-price}
+ \int_0^TQ_\beta\le B_0+\theta\int_0^TD_\beta
+ \quad\Longrightarrow\quad
+ F(u(T))\le\frac{F_\beta(0)+B_0}{1-3\beta/4}.
+\end{equation}
+The implication uses one carried nonnegative bank; the premise remains
+open. Earlier observer and departure prices are not automatically
+transferred into this different bill.
+
+INV1--INV7 in \path{physical_inversion_memory.py} pin134 incoming sources,
+reuse the joint contrast law, retain complete pressure and both parent
+equations, verify every independent-amplitude coefficient and reconstruct
+the opposite-phase positive-viscosity tangents. All-prefix balances,
+local PDE comparisons and whole-space transfer are analytic, not new
+Lean certification or numerical enclosures. Complete signed parent
+history, the full independent coupled family and arbitrary-data
+continuation remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16460,6 +16619,15 @@ The current source entry points are:
        scalings refute an energy-only unweighted allowance. The full
        original fourth moment may pay the burst; complete history and
        arbitrary-data regularity remain open. No new Lean certificate.
+ \item \path{physical_inversion_memory.py}, with its result archive:
+       INV1--INV7 retain joint even/odd geometry, positive coercivity and
+       diffusion, and complete shared pressure. The independent coupled
+       first parent return depletes at every finite amplitude. The
+       preceding whole-space pressure birth has a local joint-memory
+       payment. Opposite stored phases reverse the complete work with
+       identical unsigned resources and positive viscosity. Complete
+       original-data history remains open; physical transfer is analytic,
+       not new Lean certification.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

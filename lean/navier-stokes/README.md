@@ -51,6 +51,19 @@ so a finite full-datum payment remains possible. These are actual local
 analytic histories with exact algebra, not new Lean PDE certificates or
 an unforced singularity. Complete physical regeneration remains open.
 
+The [joint geometric memory](labs/README.md#joint-geometric-memory-and-signed-parent-return)
+retains the actual even and odd fluid geometry and their shared fourth
+moment. A partial correction keeps at least 29/32 of the full fourth
+moment and 7/8 of its diffusion. It pays the first pressure birth of the
+preceding whole-space construction on one original local interval.
+The independent coupled family's complete first parent return also
+depletes at every finite amplitude. Stored parents of opposite phase
+reverse the corrected work, with positive viscosity and identical
+unsigned resources, even inside the preserved coupled symmetry class.
+Thus the correction supplies a local mechanism; complete signed parent
+history still needs one original-data allowance. These physical results
+are analytic with exact checks, not new Lean regularity theorems.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

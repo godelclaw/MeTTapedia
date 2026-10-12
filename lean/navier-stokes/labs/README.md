@@ -73110,3 +73110,115 @@ Lean certificate is claimed. **Complete pressure-history payment remains
 open**, including all independent coupled amplitudes and arbitrary data.
 
     python3 lean/navier-stokes/labs/physical_isotropic_pressure_activation.py
+
+## Joint geometric memory and signed parent return
+
+`physical_inversion_memory.py` reuses the established joint two-point
+contrast instead of averaging its phases away. For one actual unforced
+fluid, observe
+
+    e(x)=[u(x)+u(-x)]/2, o(x)=[u(x)-u(-x)]/2,
+    B(v,w)=-P(v dot grad w).
+
+The complete NS equation gives
+
+    e_t=nu Lap e+B(e,o)+B(o,e),
+    o_t=nu Lap o+B(e,e)+B(o,o).
+
+Both fields are solenoidal, but they are coupled observations of the same
+fluid, not independent unforced solutions. Every canonical pressure and
+new parent remains. Inversion is not assumed to be a forward NS symmetry.
+
+The nonnegative joint fourth-moment memory is
+
+    M=2 integral |e|^2|o|^2+4 integral(e dot o)^2,
+    F(u)=F(e)+F(o)+M, F(v)=integral |v|^4.
+
+Let S=F(e)+F(o), fix `0<=beta<1`, and retain the partial correction
+
+    F_beta=F-beta M=(1-beta)F+beta S,
+    F_beta>=(1-3beta/4)F,
+    D_beta=(1-beta)D_full+beta(D_e+D_o)>=(1-beta)D_full.
+
+Its complete physical balance is
+
+    F_beta_prime+D_beta=Q_beta,
+    Q_beta=(1-beta)P_full
+       +beta[DF(e)(B(e,o)+B(o,e))+DF(o)(B(e,e)+B(o,o))].
+
+The remaining bill includes signed parent exchange and full shared
+pressure. Subtracting the total time derivative of M while ignoring its
+viscous variation would give the wrong diffusion account.
+
+For an initially even datum w, let z=B(w,w) and retain
+
+    H=4 integral|w|^2|z|^2+8 integral(w dot z)^2,
+    R_parent=DF(w)[B(w,z)+B(z,w)],
+    R_full=R_parent+H.
+
+The complete independent coupled family has the exact laws
+
+    R_full=-A^2 B^2 C^2/3,
+    H=A^2 C^2(3A^2+2B^2+3C^2)/4,
+    R_parent=-A^2 C^2(9A^2+10B^2+9C^2)/12.
+
+For every finite independent amplitude and positive viscosity,
+`S(t)-F(exp(nu t Lap)w)=R_parent t^2/2+O(t^3)`. The complete first
+return to the original parent geometry is strictly depleting when
+`AC!=0`. This is an actual original local comparison, not a later sign.
+
+The preceding every-frame pressure seed has
+
+    R_full=631123/49725>0, H=24023/9,
+    beta=1/8, Q_beta_prime(0)=R_full-beta H
+                                  =-127678091/397800<0.
+
+Its complete degree-six source localizes and separates by the same
+finite-packet argument. Choose finite parameters jointly for both
+coefficients, then fix and normalize one whole-space datum. It still
+has positive pressure birth in every global component frame, while its
+joint-memory corrected bill is negative on one actual original interval.
+The correction starts with the original full fourth moment and retains
+29/32 of its coercivity and 7/8 of its diffusion. This pays that first
+burst without an additional intrinsic allowance. Later regeneration
+and the prescribed longer horizon remain open.
+
+Existing parents can reverse the mechanism. Take
+
+    w=(6 cos y+cos z,0,cos x), z=(0,0,6 cos y sin x),
+    u0_minus=w-z/19, u0_plus=w+z/19, nu=1/5000.
+
+Both are genuine smooth solenoidal periodic data in the preserved
+coupled symmetry class. Their initial energy, fourth-moment tensor in
+every frame, joint memory and diffusion agree. Pressure and parent
+transfer retain the opposite phase. At the minus datum the complete
+actual positive-viscosity derivatives are
+
+    F_prime(0)=59454527/325802500>0,
+    S_prime(0)=6985754093/130321000>0.
+
+Thus every fixed partial weight `0<=beta<=1` has an actual short interval
+of increasing F_beta. At the plus datum both derivatives are negative.
+A second independent amplitude comparison gives the same phase effect.
+The exchange is internal: one parent gains exactly what the other loses.
+These specified initial data are not asserted reached later by the
+cosine-only coupled family. Finite original-data payment remains possible.
+
+INV1--INV7 pin134 sources, reuse the joint contrast law, verify all
+independent-amplitude coefficients, retain both pressure variations and
+two independent positive-viscosity NS tangents, and reconstruct both
+parent equations and equal unsigned resources. Physical all-prefix
+balances, localization and local PDE comparisons are analytic, not new
+Lean certification or numerical enclosures.
+
+The exact remaining acceptance criterion is ONE original finite B0 and
+`0<=theta<1` paying every compatible prefix
+
+    integral Q_beta<=B0+theta integral D_beta.
+
+Only then does the carried bank control F(u) and continuation. **Complete
+signed parent-history payment remains open**, including every finite
+independent coupled amplitude and arbitrary data. A local payment is not
+permission to restart the original reserve at a later seam.
+
+    python3 lean/navier-stokes/labs/physical_inversion_memory.py

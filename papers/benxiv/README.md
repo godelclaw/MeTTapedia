@@ -180,6 +180,16 @@ cubic growth and may pay the burst; complete full-datum history payment
 remains open. The physical transfer is analytic, with exact algebra,
 not a new Lean certificate or an unforced singular solution.
 
+Retaining joint even/odd geometry supplies a local repair of that burst.
+The nonnegative shared fourth-moment correction keeps positive coercivity
+and diffusion and makes its complete initial bill depleting. The original
+coupled family's first parent return also depletes at every independent
+finite amplitude. Opposite stored-parent phases have identical unsigned
+resources but opposite work; one actual positive-viscosity phase makes
+every partial memory-corrected moment grow. The phase histories remain
+explicit, and complete original-data payment is still open. The physical
+balances and local comparisons are analytic, with exact symbolic checks.
+
 V7 proposes a lift–linearize–push-down pipeline: heat on the volume-preserving
 diffeomorphism group, a logarithmic Cole–Hopf/HJB potential, a frame-gradient
 pushdown and identity-energy control of vorticity. Its local adjoint H1 bound
