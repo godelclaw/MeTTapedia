@@ -1,0 +1,609 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.Calculus.FDeriv.CompCLM
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Analysis.Calculus.ParametricIntegral
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.Analysis.Normed.Group.Bounded
+import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+
+
+/-!
+# Variance bounds for log-concave densities
+
+The interval Brascamp–Lieb inequality follows from an explicit antiderivative
+of the centered observable. Its weighted flux vanishes at both endpoints;
+integration by parts retains the curvature term and requires no assumed
+Poisson solver. The result uses the actual normalized mean on a bounded
+interval and weights the squared derivative by the inverse curvature.
+
+For a compact one-coordinate marginal, differentiating its exact normalizer
+gives the expected Hessian minus the covariance of the scores. Applying the
+interval inequality bounds that covariance by the Schur complement. A lower
+curvature bound on the fixed parameter slice is preserved without loss.
+
+Dimensional induction and conditional covariance are discussed in the appendix
+to Carlen, Cordero-Erausquin and Lieb, *Asymmetric covariance estimates of
+Brascamp–Lieb type and related inequalities for log-concave measures* (2013).
+The interval boundary calculation below is explicit.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1000000
+noncomputable section
+open MeasureTheory Set Filter
+open scoped Topology ContDiff
+
+namespace Mettapedia.ProbabilityTheory.LogConcave
+
+private theorem scalar_complete_square {a b c : ℝ} (ha : 0<a) :
+    -2*b*c ≤ b^2/a+a*c^2 := by
+  have h := sq_nonneg (b+a*c)
+  have he := div_mul_cancel₀ (b^2) (ne_of_gt ha)
+  apply (mul_le_mul_iff_right₀ ha).mp
+  nlinarith only [h,he]
+
+/-- The endpoint-zero antiderivative gives the one-dimensional variance inequality. -/
+theorem interval_brascamp_lieb_centered
+    (V f : ℝ → ℝ) (hV : ContDiff ℝ 2 V) (hf : ContDiff ℝ 1 f)
+    {a b : ℝ} (hab : a≤b)
+    (hpos : ∀ x∈Icc a b,0<deriv (deriv V) x)
+    (hzero : (∫ x in a..b,f x*Real.exp (-V x))=0) :
+    (∫ x in a..b,(f x)^2*Real.exp (-V x)) ≤
+      ∫ x in a..b,(deriv f x)^2/deriv (deriv V) x*Real.exp (-V x) := by
+  let w : ℝ → ℝ := fun x => Real.exp (-V x)
+  let P : ℝ → ℝ := fun x => ∫ t in a..x,f t*w t
+  let u : ℝ → ℝ := fun x => Real.exp (V x)*P x
+  have hV1 : ContDiff ℝ 1 (deriv V) := hV.deriv'
+  have hVc : Continuous V := hV.continuous
+  have hfc : Continuous f := hf.continuous
+  have hv : Continuous (deriv V) := hV1.continuous
+  have hvv : Continuous (deriv (deriv V)) := hV1.continuous_deriv (by norm_num)
+  have hff : Continuous (deriv f) := hf.continuous_deriv (by norm_num)
+  have hw : Continuous w := hVc.neg.rexp
+  have hP (x : ℝ) : HasDerivAt P (f x*w x) x :=
+    intervalIntegral.integral_hasDerivAt_right ((hfc.mul hw).intervalIntegrable a x)
+      ((hfc.mul hw).stronglyMeasurableAtFilter volume (𝓝 x)) (hfc.mul hw).continuousAt
+  have hPc : Continuous P := continuous_iff_continuousAt.mpr (fun x => (hP x).continuousAt)
+  have hu : Continuous u := hVc.rexp.mul hPc
+  have hu' (x : ℝ) : HasDerivAt u (f x+deriv V x*u x) x := by
+    have hh := ((hV.differentiable (by norm_num) x).hasDerivAt.exp).mul (hP x)
+    convert! hh using 1
+    dsimp only [u,w,Pi.mul_apply]
+    have he : Real.exp (V x)*Real.exp (-V x)=1 := by rw [←Real.exp_add];simp
+    have he' := congrArg (fun t : ℝ => f x*t) he
+    nlinarith only [he']
+  have hw' (x : ℝ) : HasDerivAt w (-deriv V x*w x) x := by
+    simpa only [w,Pi.neg_apply,neg_mul,mul_neg,mul_comm] using ((hV.differentiable (by norm_num) x).hasDerivAt.neg.exp :
+      HasDerivAt (fun x => Real.exp (-V x)) (Real.exp (-V x)*(-deriv V x)) x)
+  have hf' (x : ℝ) : HasDerivAt f (deriv f x) x := (hf.differentiable (by norm_num) x).hasDerivAt
+  have hv' (x : ℝ) : HasDerivAt (deriv V) (deriv (deriv V) x) x :=
+    (hV1.differentiable (by norm_num) x).hasDerivAt
+  have hua : u a=0 := by simp [u,P]
+  have hub : u b=0 := by simp only [u,P,w,hzero,mul_zero]
+  have hflux (x : ℝ) : HasDerivAt (fun x => u x*w x) (f x*w x) x := by
+    convert! (hu' x).mul (hw' x) using 1
+    ring
+  have hIBP := intervalIntegral.integral_mul_deriv_eq_deriv_mul
+    (fun x (_ : x∈uIcc a b) => hf' x)
+    (fun x (_ : x∈uIcc a b) => hflux x)
+    (hff.intervalIntegrable a b) ((hfc.mul hw).intervalIntegrable a b)
+  have hA : (∫ x in a..b,(f x)^2*w x)=-(∫ x in a..b,deriv f x*u x*w x) := by
+    simpa only [hua,hub,mul_zero,zero_mul,sub_zero,zero_sub,pow_two,mul_assoc] using hIBP
+  have henergy (x : ℝ) : HasDerivAt (fun x => deriv V x*(u x)^2*w x)
+      ((deriv (deriv V) x*(u x)^2+2*deriv V x*u x*f x+(deriv V x)^2*(u x)^2)*w x) x := by
+    convert! ((hv' x).mul ((hu' x).pow 2)).mul (hw' x) using 1
+    simp only [Pi.pow_apply,Pi.mul_apply]
+    ring
+  have henergyint : (∫ x in a..b,
+      (deriv (deriv V) x*(u x)^2+2*deriv V x*u x*f x+(deriv V x)^2*(u x)^2)*w x)=0 := by
+    have hh := intervalIntegral.integral_eq_sub_of_hasDerivAt
+      (fun x (_ : x∈uIcc a b) => henergy x)
+      (((hvv.mul (hu.pow 2)).add (((continuous_const.mul hv).mul hu).mul hfc)).add
+        ((hv.pow 2).mul (hu.pow 2)) |>.mul hw |>.intervalIntegrable a b)
+    simpa only [hua,hub,zero_pow (by decide : 2≠0),mul_zero,zero_mul,sub_self] using hh
+  have hnonneg : 0≤∫ x in a..b,(f x+deriv V x*u x)^2*w x := by
+    apply intervalIntegral.integral_nonneg hab
+    intro x hx
+    exact mul_nonneg (sq_nonneg _) (Real.exp_pos _).le
+  have hcurv : (∫ x in a..b,deriv (deriv V) x*(u x)^2*w x) ≤
+      ∫ x in a..b,(f x)^2*w x := by
+    have he : (∫ x in a..b,(f x+deriv V x*u x)^2*w x)=
+        (∫ x in a..b,(f x)^2*w x)-
+          (∫ x in a..b,deriv (deriv V) x*(u x)^2*w x) := by
+      calc
+        _ = ∫ x in a..b,((f x)^2*w x-deriv (deriv V) x*(u x)^2*w x)+
+            (deriv (deriv V) x*(u x)^2+2*deriv V x*u x*f x+(deriv V x)^2*(u x)^2)*w x := by
+          apply intervalIntegral.integral_congr
+          intro x hx
+          ring
+        _ = _ := by
+          rw [intervalIntegral.integral_add,intervalIntegral.integral_sub,henergyint,add_zero]
+          all_goals
+            apply Continuous.intervalIntegrable
+            fun_prop
+    linarith only [he,hnonneg]
+  have hbcont : ContinuousOn (fun x => (deriv f x)^2/deriv (deriv V) x*w x) (Icc a b) := by
+    exact ((hff.pow 2).continuousOn.div hvv.continuousOn (fun x hx => ne_of_gt (hpos x hx))).mul hw.continuousOn
+  have hbound : (∫ x in a..b,(-2)*deriv f x*u x*w x) ≤
+      ∫ x in a..b,((deriv f x)^2/deriv (deriv V) x+deriv (deriv V) x*(u x)^2)*w x := by
+    apply intervalIntegral.integral_mono_on (μ := volume) hab
+    · exact (((continuous_const.mul hff).mul hu).mul hw).intervalIntegrable a b
+    · have hc : ContinuousOn (fun x => ((deriv f x)^2/deriv (deriv V) x+deriv (deriv V) x*(u x)^2)*w x) (Icc a b) := by
+        intro x hx
+        have hq : ContinuousAt (fun y => (deriv f y)^2/deriv (deriv V) y) x :=
+          (hff.continuousAt.pow 2).div hvv.continuousAt (ne_of_gt (hpos x hx))
+        exact ((hq.add (hvv.continuousAt.mul (hu.continuousAt.pow 2))).mul hw.continuousAt).continuousWithinAt
+      exact hc.intervalIntegrable_of_Icc hab
+    · intro x hx
+      exact mul_le_mul_of_nonneg_right (scalar_complete_square (hpos x hx)) (Real.exp_pos (-V x)).le
+  have hb : -2*(∫ x in a..b,deriv f x*u x*w x) ≤
+      (∫ x in a..b,(deriv f x)^2/deriv (deriv V) x*w x)+
+        (∫ x in a..b,deriv (deriv V) x*(u x)^2*w x) := by
+    convert hbound using 1
+    · rw [←intervalIntegral.integral_const_mul]
+      congr 1;ext x;ring
+    · have hh := intervalIntegral.integral_add (μ := volume) (hbcont.intervalIntegrable_of_Icc hab)
+        (((hvv.mul (hu.pow 2)).mul hw).intervalIntegrable a b)
+      simpa only [Pi.mul_apply,Pi.pow_apply,add_mul] using hh.symm
+  change (∫ x in a..b,(f x)^2*w x)≤_
+  linarith only [hA,hcurv,hb]
+
+
+theorem interval_brascamp_lieb
+    (V f : ℝ → ℝ) (hV : ContDiff ℝ 2 V) (hf : ContDiff ℝ 1 f)
+    {a b : ℝ} (hab : a<b)
+    (hpos : ∀ x∈Icc a b,0<deriv (deriv V) x) :
+    (∫ x in a..b,(f x-(∫ y in a..b,f y*Real.exp (-V y))/(∫ y in a..b,Real.exp (-V y)))^2*
+      Real.exp (-V x)) ≤
+      ∫ x in a..b,(deriv f x)^2/deriv (deriv V) x*Real.exp (-V x) := by
+  let Z := ∫ x in a..b,Real.exp (-V x)
+  let m := (∫ x in a..b,f x*Real.exp (-V x))/Z
+  have hw : Continuous (fun x => Real.exp (-V x)) := hV.continuous.neg.rexp
+  have hZ : 0<Z := by
+    apply intervalIntegral.integral_pos hab
+    · exact hw.continuousOn
+    · intro x hx
+      exact (Real.exp_pos _).le
+    · exact ⟨a,⟨le_rfl,hab.le⟩,Real.exp_pos _⟩
+  have hm : (∫ x in a..b,(f x-m)*Real.exp (-V x))=0 := by
+    simp_rw [sub_mul]
+    rw [intervalIntegral.integral_sub (f := fun x => f x*Real.exp (-V x))
+      (g := fun x => m*Real.exp (-V x)) ((hf.continuous.mul hw).intervalIntegrable a b)
+      ((continuous_const.mul hw).intervalIntegrable a b),intervalIntegral.integral_const_mul]
+    change (∫ x in a..b,f x*Real.exp (-V x))-((∫ x in a..b,f x*Real.exp (-V x))/Z)*Z=0
+    rw [div_mul_cancel₀ _ hZ.ne',sub_self]
+  simpa only [deriv_sub_const] using
+    interval_brascamp_lieb_centered V (fun x => f x-m) hV (hf.sub contDiff_const) hab.le hpos hm
+
+/-! ## Differentiating exact compact marginals -/
+
+
+open ContinuousLinearMap
+
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+omit [CompleteSpace F] in
+theorem hasFDerivAt_integral_compact
+    (f : E × ℝ → F) (hf : ContDiff ℝ 1 f) (x : E) {s : Set ℝ} (hs : IsCompact s) :
+    HasFDerivAt (fun x => ∫ t in s,f (x,t))
+      (∫ t in s,(fderiv ℝ f (x,t)).comp (inl ℝ E ℝ)) x := by
+  let D : E × ℝ → E →L[ℝ] F := fun p => (fderiv ℝ f p).comp (inl ℝ E ℝ)
+  have hdc : Continuous D := by
+    have h := hf.continuous_fderiv (by norm_num)
+    fun_prop
+  obtain ⟨U,hU,hUx⟩ := exists_compact_mem_nhds x
+  obtain ⟨C,hC⟩ := (hU.prod hs).exists_bound_of_continuousOn hdc.continuousOn
+  apply hasFDerivAt_integral_of_dominated_of_fderiv_le (F' := fun x t => D (x,t))
+    (bound := fun _ => C) hUx
+  · exact Eventually.of_forall fun y =>
+      (hf.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  · exact (hf.continuous.comp (continuous_const.prodMk continuous_id)).continuousOn.integrableOn_compact hs
+  · exact (hdc.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
+  · filter_upwards [ae_restrict_mem hs.measurableSet] with t ht y hy
+    exact hC (y,t) ⟨hy,ht⟩
+  · exact integrableOn_const hs.measure_ne_top
+  · apply Eventually.of_forall
+    intro t y hy
+    have hp : HasFDerivAt (fun z : E => (z,t)) (inl ℝ E ℝ) y := by
+      convert! (hasFDerivAt_id (𝕜 := ℝ) y).prodMk (hasFDerivAt_const t y) using 1
+    exact (hf.differentiable (by norm_num) (y,t)).hasFDerivAt.comp y hp
+
+omit [CompleteSpace F] in
+theorem contDiff_one_integral_compact
+    (f : E × ℝ → F) (hf : ContDiff ℝ 1 f) {s : Set ℝ} (hs : IsCompact s) :
+    ContDiff ℝ 1 (fun x => ∫ t in s,f (x,t)) := by
+  rw [contDiff_one_iff_fderiv]
+  refine ⟨fun x => (hasFDerivAt_integral_compact f hf x hs).differentiableAt,?_⟩
+  have he : fderiv ℝ (fun x => ∫ t in s,f (x,t))=
+      fun x => ∫ t in s,(fderiv ℝ f (x,t)).comp (inl ℝ E ℝ) :=
+    funext fun x => (hasFDerivAt_integral_compact f hf x hs).fderiv
+  rw [he]
+  apply continuous_parametric_integral_of_continuous (s := s) _ hs
+  have h := hf.continuous_fderiv (by norm_num)
+  fun_prop
+
+omit [CompleteSpace F] in
+theorem contDiff_two_integral_compact
+    (f : E × ℝ → F) (hf : ContDiff ℝ 2 f) {s : Set ℝ} (hs : IsCompact s) :
+    ContDiff ℝ 2 (fun x => ∫ t in s,f (x,t)) := by
+  have hf1 : ContDiff ℝ 1 f := hf.of_le (by norm_num)
+  rw [show (2:ℕ∞ω)=1+1 by rfl,contDiff_succ_iff_fderiv]
+  refine ⟨fun x => (hasFDerivAt_integral_compact f hf1 x hs).differentiableAt,?_,?_⟩
+  · norm_num
+  · have he : fderiv ℝ (fun x => ∫ t in s,f (x,t))=
+        fun x => ∫ t in s,(fderiv ℝ f (x,t)).comp (inl ℝ E ℝ) :=
+      funext fun x => (hasFDerivAt_integral_compact f hf1 x hs).fderiv
+    rw [he]
+    apply contDiff_one_integral_compact (F := E →L[ℝ] F)
+      (fun p : E × ℝ => (fderiv ℝ f p).comp (inl ℝ E ℝ)) _ hs
+    have h : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+    fun_prop
+
+/-! ## Hessians of logarithmic marginals -/
+
+omit [FiniteDimensional ℝ E] in
+lemma fderiv_directional (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x u v : E) :
+    fderiv ℝ (fun y => fderiv ℝ f y v) x u = fderiv ℝ (fderiv ℝ f) x u v := by
+  have hd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  rw [fderiv_clm_apply (hd.differentiable (by norm_num) x)
+    (differentiableAt_const _)]
+  simp
+
+lemma fderiv_integral_compact_apply (f : E × ℝ → ℝ) (hf : ContDiff ℝ 1 f)
+    (x u : E) {s : Set ℝ} (hs : IsCompact s) :
+    fderiv ℝ (fun y => ∫ t in s,f (y,t)) x u = ∫ t in s,fderiv ℝ f (x,t) (u,0) := by
+  rw [(hasFDerivAt_integral_compact f hf x hs).fderiv,integral_apply]
+  · rfl
+  · apply ContinuousOn.integrableOn_compact hs
+    have h := hf.continuous_fderiv (by norm_num)
+    fun_prop
+
+lemma hessian_integral_compact_apply (f : E × ℝ → ℝ) (hf : ContDiff ℝ 2 f)
+    (x u v : E) {s : Set ℝ} (hs : IsCompact s) :
+    fderiv ℝ (fderiv ℝ (fun y => ∫ t in s,f (y,t))) x u v =
+      ∫ t in s,fderiv ℝ (fderiv ℝ f) (x,t) (u,0) (v,0) := by
+  rw [← fderiv_directional _ (contDiff_two_integral_compact f hf hs)]
+  have he : (fun y => fderiv ℝ (fun y => ∫ t in s,f (y,t)) y v) =
+      fun y => ∫ t in s,fderiv ℝ f (y,t) (v,0) := by
+    funext y
+    exact fderiv_integral_compact_apply f (hf.of_le (by norm_num)) y v hs
+  rw [he]
+  have hd : ContDiff ℝ 1 (fun p : E × ℝ => fderiv ℝ f p (v,0)) := by
+    have h : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+    fun_prop
+  rw [fderiv_integral_compact_apply _ hd x u hs]
+  congr 1
+  funext t
+  exact fderiv_directional f hf (x,t) (u,0) (v,0)
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_neg_log (f : E → ℝ) (hf : ContDiff ℝ 2 f) (hpos : ∀ x,0<f x) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log (f y))) x u v =
+      fderiv ℝ f x u*fderiv ℝ f x v/(f x)^2 -
+        fderiv ℝ (fderiv ℝ f) x u v/f x := by
+  have hc : ContDiff ℝ 2 (fun y => -Real.log (f y)) := (hf.log (fun y => (hpos y).ne')).neg
+  rw [←fderiv_directional _ hc]
+  have he : (fun y => fderiv ℝ (fun y => -Real.log (f y)) y v) =
+      fun y => -(fderiv ℝ f y v)/f y := by
+    funext y
+    rw [fderiv_fun_neg,
+      fderiv.log (hf.differentiable (by norm_num) y) (hpos y).ne']
+    simp [div_eq_mul_inv,mul_comm]
+  rw [he]
+  have hd : HasFDerivAt (fun y => fderiv ℝ f y v)
+      ((fderiv ℝ (fderiv ℝ f) x).flip v) x := by
+    have hd : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+    convert! ((hd.differentiable (by norm_num) x).hasFDerivAt.clm_apply
+      (hasFDerivAt_const v x)) using 1
+    simp
+  have hi := (hasDerivAt_inv (hpos x).ne').comp_hasFDerivAt x
+    (hf.differentiable (by norm_num) x).hasFDerivAt
+  have hprod := hd.neg.mul hi
+  have hh := congrArg (fun L : E →L[ℝ] ℝ => L u) hprod.fderiv
+  change (fderiv ℝ (fun y => -(fderiv ℝ f y v) * (f y)⁻¹) x) u = _ at hh
+  simp only [div_eq_mul_inv]
+  rw [hh]
+  simp only [add_apply,smul_apply,
+    neg_apply,ContinuousLinearMap.flip_apply,smul_eq_mul,Pi.neg_apply,
+    Function.comp_apply]
+  field_simp [(hpos x).ne']
+  ring
+
+
+omit [FiniteDimensional ℝ E] in
+lemma hessian_exp_neg (f : E → ℝ) (hf : ContDiff ℝ 2 f) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => Real.exp (-f y))) x u v =
+      (fderiv ℝ f x u*fderiv ℝ f x v-fderiv ℝ (fderiv ℝ f) x u v)*Real.exp (-f x) := by
+  have hc : ContDiff ℝ 2 (fun y => Real.exp (-f y)) := hf.neg.exp
+  rw [←fderiv_directional _ hc]
+  have he : (fun y => fderiv ℝ (fun y => Real.exp (-f y)) y v) =
+      fun y => Real.exp (-f y)*(-fderiv ℝ f y v) := by
+    funext y
+    have hh := ((hf.differentiable (by norm_num) y).hasFDerivAt.neg.exp).fderiv
+    have hh' := congrArg (fun L : E →L[ℝ] ℝ => L v) hh
+    simpa only [Pi.neg_apply,smul_apply,neg_apply,smul_eq_mul] using hh'
+  rw [he]
+  have hdc : ContDiff ℝ 1 (fderiv ℝ f) := hf.fderiv_right (by norm_num)
+  have hd : HasFDerivAt (fun y => fderiv ℝ f y v)
+      ((fderiv ℝ (fderiv ℝ f) x).flip v) x := by
+    convert! ((hdc.differentiable (by norm_num) x).hasFDerivAt.clm_apply
+      (hasFDerivAt_const v x)) using 1
+    simp
+  have hh := congrArg (fun L : E →L[ℝ] ℝ => L u)
+    (((hf.differentiable (by norm_num) x).hasFDerivAt.neg.exp).mul hd.neg).fderiv
+  change (fderiv ℝ (fun y => Real.exp (-f y) * -(fderiv ℝ f y) v) x) u = _ at hh
+  rw [hh]
+  simp only [add_apply,smul_apply,
+    neg_apply,ContinuousLinearMap.flip_apply,smul_eq_mul,Pi.neg_apply]
+  ring
+
+omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] in
+lemma compact_partition_pos (H : E × ℝ → ℝ) (hH : Continuous H)
+    {a b : ℝ} (hab : a<b) (x : E) : 0<∫ t in Icc a b,Real.exp (-H (x,t)) := by
+  rw [integral_Icc_eq_integral_Ioc,←intervalIntegral.integral_of_le hab.le]
+  apply intervalIntegral.integral_pos hab
+  · fun_prop
+  · intro t ht
+    exact (Real.exp_pos _).le
+  · exact ⟨a,⟨le_rfl,hab.le⟩,Real.exp_pos _⟩
+
+lemma compact_log_marginal_contDiff (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    {a b : ℝ} (hab : a<b) :
+    ContDiff ℝ 2 (fun x => -Real.log (∫ t in Icc a b,Real.exp (-H (x,t)))) := by
+  exact ((contDiff_two_integral_compact _ hH.neg.exp isCompact_Icc).log
+    (fun x => (compact_partition_pos H hH.continuous hab x).ne')).neg
+
+/-- Exact mixed Hessian of a normalized logarithmic marginal. -/
+lemma compact_log_marginal_hessian_bilinear (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    {a b : ℝ} (hab : a<b) (x u v : E) :
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u v =
+      (∫ t in Icc a b,fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t))) *
+        (∫ t in Icc a b,fderiv ℝ H (x,t) (v,0)*Real.exp (-H (x,t))) /
+        (∫ t in Icc a b,Real.exp (-H (x,t)))^2 -
+      (∫ t in Icc a b,(fderiv ℝ H (x,t) (u,0)*fderiv ℝ H (x,t) (v,0)-
+        fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (v,0))*Real.exp (-H (x,t))) /
+        (∫ t in Icc a b,Real.exp (-H (x,t))) := by
+  rw [hessian_neg_log _ (contDiff_two_integral_compact _ hH.neg.exp isCompact_Icc)
+    (compact_partition_pos H hH.continuous hab)]
+  rw [fderiv_integral_compact_apply _ (hH.neg.exp.of_le (by norm_num)) x u isCompact_Icc,
+    fderiv_integral_compact_apply _ (hH.neg.exp.of_le (by norm_num)) x v isCompact_Icc,
+    hessian_integral_compact_apply _ hH.neg.exp x u v isCompact_Icc]
+  simp_rw [fderiv_exp (f := fun p => -H p) (hH.differentiable (by norm_num) _).neg,fderiv_fun_neg,
+    smul_apply,neg_apply,smul_eq_mul,
+    hessian_exp_neg H hH]
+  have he (v : E) : (∫ t in Icc a b,Real.exp (-H (x,t))*(-fderiv ℝ H (x,t) (v,0))) =
+      -(∫ t in Icc a b,fderiv ℝ H (x,t) (v,0)*Real.exp (-H (x,t))) := by
+    simp_rw [mul_neg,mul_comm]
+    exact integral_neg _
+  simp_rw [he]
+  simp only [neg_mul_neg,pow_two]
+
+lemma compact_log_marginal_hessian (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    {a b : ℝ} (hab : a<b) (x u : E) :
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u u =
+      (∫ t in Icc a b,fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t)))^2 /
+        (∫ t in Icc a b,Real.exp (-H (x,t)))^2 -
+      (∫ t in Icc a b,((fderiv ℝ H (x,t) (u,0))^2-
+        fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (u,0))*Real.exp (-H (x,t))) /
+        (∫ t in Icc a b,Real.exp (-H (x,t))) := by
+  simpa only [pow_two] using compact_log_marginal_hessian_bilinear H hH hab x u u
+
+omit [FiniteDimensional ℝ E] in
+lemma deriv_slice (H : E × ℝ → ℝ) (hH : ContDiff ℝ 1 H) (x : E) (t : ℝ) :
+    deriv (fun y => H (x,y)) t = fderiv ℝ H (x,t) (0,1) := by
+  exact ((hH.differentiable (by norm_num) (x,t)).hasFDerivAt.comp_hasDerivAt t
+    (HasDerivAt.prodMk (hasDerivAt_const t x) (hasDerivAt_id t))).deriv
+
+omit [FiniteDimensional ℝ E] in
+lemma deriv_directional_slice (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    (x : E) (v : E × ℝ) (t : ℝ) :
+    deriv (fun y => fderiv ℝ H (x,y) v) t = fderiv ℝ (fderiv ℝ H) (x,t) (0,1) v := by
+  have hdc : ContDiff ℝ 1 (fderiv ℝ H) := hH.fderiv_right (by norm_num)
+  have hc : ContDiff ℝ 1 (fun p => fderiv ℝ H p v) := by fun_prop
+  rw [deriv_slice _ hc, fderiv_directional H hH]
+
+
+/-! ## The one-coordinate Schur lower bound -/
+
+lemma integral_centered_square (f w : ℝ → ℝ) (hf : Continuous f) (hw : Continuous w)
+    (a b : ℝ) (hZ : (∫ t in Icc a b,w t) ≠ 0) :
+    (∫ t in Icc a b,(f t-(∫ s in Icc a b,f s*w s)/(∫ s in Icc a b,w s))^2*w t) =
+      (∫ t in Icc a b,(f t)^2*w t)-(∫ t in Icc a b,f t*w t)^2/(∫ t in Icc a b,w t) := by
+  let m := (∫ s in Icc a b,f s*w s)/(∫ s in Icc a b,w s)
+  have h1 : IntegrableOn (fun t => (f t)^2*w t) (Icc a b) :=
+    ((hf.pow 2).mul hw).continuousOn.integrableOn_compact isCompact_Icc
+  have h2 : IntegrableOn (fun t => 2*m*(f t*w t)) (Icc a b) :=
+    (continuous_const.mul (hf.mul hw)).continuousOn.integrableOn_compact isCompact_Icc
+  have h3 : IntegrableOn (fun t => m^2*w t) (Icc a b) :=
+    (continuous_const.mul hw).continuousOn.integrableOn_compact isCompact_Icc
+  have h12 : IntegrableOn (fun t => (f t)^2*w t-2*m*(f t*w t)) (Icc a b) :=
+    (((hf.pow 2).mul hw).sub (continuous_const.mul (hf.mul hw))).continuousOn.integrableOn_compact isCompact_Icc
+  calc
+    _ = ∫ t in Icc a b,((f t)^2*w t-2*m*(f t*w t))+m^2*w t := by
+      apply integral_congr_ae
+      exact ae_of_all _ (fun t => by dsimp only [m];ring)
+    _ = ((∫ t in Icc a b,(f t)^2*w t)-2*m*(∫ t in Icc a b,f t*w t))+
+        m^2*(∫ t in Icc a b,w t) := by
+      rw [integral_add (μ := volume.restrict (Icc a b))
+        (f := fun t => (f t)^2*w t-2*m*(f t*w t))
+        (g := fun t => m^2*w t) h12 h3,integral_sub h1 h2,
+        integral_const_mul,integral_const_mul]
+    _ = _ := by dsimp only [m];field_simp [hZ];ring
+
+
+omit [FiniteDimensional ℝ E] in
+lemma deriv_deriv_slice (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H) (x : E) (t : ℝ) :
+    deriv (deriv (fun s => H (x,s))) t =
+      fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1) := by
+  have he : deriv (fun s => H (x,s)) = fun s => fderiv ℝ H (x,s) (0,1) := by
+    funext s
+    exact deriv_slice H (hH.of_le (by norm_num)) x s
+  rw [he,deriv_directional_slice H hH]
+
+lemma compact_log_marginal_hessian_lower (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    {a b : ℝ} (hab : a<b) (x u : E)
+    (hpos : ∀ t∈Icc a b,0<fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1)) :
+    (∫ t in Icc a b,
+      (fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (u,0)-
+        (fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (u,0))^2 /
+          fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1))*Real.exp (-H (x,t))) /
+      (∫ t in Icc a b,Real.exp (-H (x,t))) ≤
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u u := by
+  let V : ℝ → ℝ := fun t => H (x,t)
+  let f : ℝ → ℝ := fun t => fderiv ℝ H (x,t) (u,0)
+  let w : ℝ → ℝ := fun t => Real.exp (-H (x,t))
+  let Z := ∫ t in Icc a b,w t
+  have hV : ContDiff ℝ 2 V := hH.comp (contDiff_const.prodMk contDiff_id)
+  have hf : ContDiff ℝ 1 f := by
+    have hd : ContDiff ℝ 1 (fderiv ℝ H) := hH.fderiv_right (by norm_num)
+    fun_prop
+  have hw : Continuous w := hV.continuous.neg.rexp
+  have hZ : 0<Z := compact_partition_pos H hH.continuous hab x
+  have hp : ∀ t∈Icc a b,0<deriv (deriv V) t := by
+    intro t ht
+    simpa only [V,deriv_deriv_slice H hH] using hpos t ht
+  have hBL := interval_brascamp_lieb V f hV hf hab hp
+  have hi (g : ℝ → ℝ) : (∫ t in a..b,g t)=∫ t in Icc a b,g t := by
+    rw [intervalIntegral.integral_of_le hab.le,integral_Icc_eq_integral_Ioc]
+  simp_rw [hi] at hBL
+  rw [integral_centered_square f w hf.continuous hw a b hZ.ne'] at hBL
+  have hder (t : ℝ) : deriv f t = fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (u,0) :=
+    deriv_directional_slice H hH x (u,0) t
+  have hder2 (t : ℝ) : deriv (deriv V) t = fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1) :=
+    deriv_deriv_slice H hH x t
+  simp_rw [hder,hder2] at hBL
+  have hc : Continuous (fun t => fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (u,0)) := by
+    have hd : Continuous (fderiv ℝ (fderiv ℝ H)) :=
+      (hH.fderiv_right (by norm_num : (1:ℕ∞ω)+1≤2)).continuous_fderiv (by norm_num)
+    fun_prop
+  have hmix : Continuous (fun t => fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (u,0)) := by
+    have hd : Continuous (fderiv ℝ (fderiv ℝ H)) :=
+      (hH.fderiv_right (by norm_num : (1:ℕ∞ω)+1≤2)).continuous_fderiv (by norm_num)
+    fun_prop
+  have hss : Continuous (fun t => fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1)) := by
+    have hd : Continuous (fderiv ℝ (fderiv ℝ H)) :=
+      (hH.fderiv_right (by norm_num : (1:ℕ∞ω)+1≤2)).continuous_fderiv (by norm_num)
+    fun_prop
+  have hq : IntegrableOn (fun t =>
+      (fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (u,0))^2 /
+        fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1)*w t) (Icc a b) :=
+    (((hmix.pow 2).continuousOn.div hss.continuousOn (fun t ht => (hpos t ht).ne')).mul
+      hw.continuousOn).integrableOn_compact isCompact_Icc
+  have hh : IntegrableOn (fun t => fderiv ℝ (fderiv ℝ H) (x,t) (u,0) (u,0)*w t) (Icc a b) :=
+    (hc.mul hw).continuousOn.integrableOn_compact isCompact_Icc
+  have hff : IntegrableOn (fun t => (f t)^2*w t) (Icc a b) :=
+    ((hf.continuous.pow 2).mul hw).continuousOn.integrableOn_compact isCompact_Icc
+  rw [compact_log_marginal_hessian H hH hab x u]
+  simp_rw [sub_mul]
+  rw [integral_sub hh hq,integral_sub hff hh]
+  have halg (A B C D z : ℝ) (hz : 0<z) (hv : B-C^2/z≤D) :
+      (A-D)/z≤C^2/z^2-(B-A)/z := by
+    have hd := div_le_div_of_nonneg_right hv hz.le
+    have he : C^2/z^2-(B-A)/z=A/z-(B-C^2/z)/z := by
+      field_simp [hz.ne']
+      ring
+    rw [he,sub_div]
+    exact sub_le_sub_left hd _
+  exact halg _ _ _ _ Z hZ hBL
+
+
+
+omit [FiniteDimensional ℝ E] in
+lemma bilinear_schur_value (B : E →L[ℝ] E →L[ℝ] ℝ) (u v : E)
+    (hs : B u v=B v u) (hp : B v v≠0) :
+    B (u+(-B v u/B v v) • v) (u+(-B v u/B v v) • v)=
+      B u u-(B v u)^2/B v v := by
+  simp only [map_add,map_smul,add_apply,smul_apply,smul_eq_mul]
+  rw [hs]
+  field_simp [hp]
+  ring
+
+omit [FiniteDimensional ℝ E] in
+lemma continuous_hessian (H : E → ℝ) (hH : ContDiff ℝ 2 H) :
+    Continuous (fderiv ℝ (fderiv ℝ H)) :=
+  (hH.fderiv_right (by norm_num : (1:ℕ∞ω)+1≤2)).continuous_fderiv (by norm_num)
+
+/-- A common lower bound for the full directional quadratic forms survives
+integration of the last coordinate, with exactly the same constant. -/
+lemma compact_log_marginal_hessian_ge (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H)
+    {a b : ℝ} (hab : a<b) (x u : E) (L : ℝ)
+    (hpos : ∀ t∈Icc a b,0<fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1))
+    (hbound : ∀ t∈Icc a b,∀ z : ℝ,
+      L≤fderiv ℝ (fderiv ℝ H) (x,t) (u,z) (u,z)) :
+    L≤fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u u := by
+  let B (t : ℝ) := fderiv ℝ (fderiv ℝ H) (x,t)
+  let w (t : ℝ) := Real.exp (-H (x,t))
+  let q (t : ℝ) := B t (u,0) (u,0)-(B t (0,1) (u,0))^2/B t (0,1) (0,1)
+  have hq (t : ℝ) (ht : t∈Icc a b) : L≤q t := by
+    have hs : B t (u,0) (0,1)=B t (0,1) (u,0) :=
+      (hH.contDiffAt.isSymmSndFDerivAt (by norm_num)).eq _ _
+    have he := bilinear_schur_value (B t) (u,0) (0,1) hs (hpos t ht).ne'
+    have he' : B t (u,-B t (0,1) (u,0)/B t (0,1) (0,1))
+        (u,-B t (0,1) (u,0)/B t (0,1) (0,1))=q t := by
+      simpa only [Prod.smul_mk,Prod.mk_add_mk,smul_zero,smul_eq_mul,
+        add_zero,zero_add,mul_one,q] using he
+    rw [←he']
+    exact hbound t ht _
+  have hw : Continuous w := by dsimp only [w];fun_prop
+  have hc (v w : E × ℝ) : Continuous (fun t => B t v w) := by
+    have h := continuous_hessian H hH
+    dsimp only [B]
+    fun_prop
+  have hqc : ContinuousOn q (Icc a b) := by
+    exact (hc (u,0) (u,0)).continuousOn.sub
+      (((hc (0,1) (u,0)).pow 2).continuousOn.div (hc (0,1) (0,1)).continuousOn
+        (fun t ht => (hpos t ht).ne'))
+  have hI : (∫ t in Icc a b,L*w t)≤∫ t in Icc a b,q t*w t := by
+    apply setIntegral_mono_on
+      ((continuous_const.mul hw).continuousOn.integrableOn_compact isCompact_Icc)
+      ((hqc.mul hw.continuousOn).integrableOn_compact isCompact_Icc) measurableSet_Icc
+    intro t ht
+    exact mul_le_mul_of_nonneg_right (hq t ht) (Real.exp_pos _).le
+  rw [integral_const_mul] at hI
+  have hZ := compact_partition_pos H hH.continuous hab x
+  have hmean : L≤(∫ t in Icc a b,q t*w t)/(∫ t in Icc a b,w t) :=
+    (le_div_iff₀ hZ).mpr hI
+  exact hmean.trans (compact_log_marginal_hessian_lower H hH hab x u hpos)
+
+
+
+/-- Positive semidefiniteness is needed only at the fixed external parameter. -/
+theorem compact_log_marginal_hessian_nonneg
+    (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H) {a b : ℝ} (hab : a<b) (x : E)
+    (hpos : ∀ t∈Icc a b,0<fderiv ℝ (fderiv ℝ H) (x,t) (0,1) (0,1))
+    (hfull : ∀ t∈Icc a b,∀ v : E × ℝ,0≤fderiv ℝ (fderiv ℝ H) (x,t) v v)
+    (u : E) :
+    0≤fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u u :=
+  compact_log_marginal_hessian_ge H hH hab x u 0 hpos (fun t ht z => hfull t ht (u,z))
+
+/-- Integrating a real coordinate preserves the same strong curvature constant. -/
+theorem compact_log_marginal_hessian_coercive
+    (H : E × ℝ → ℝ) (hH : ContDiff ℝ 2 H) {a b : ℝ} (hab : a<b) (x : E)
+    {c : ℝ} (hc : 0<c)
+    (hfull : ∀ t∈Icc a b,∀ v : E,∀ z : ℝ,
+      c*(‖v‖^2+z^2)≤fderiv ℝ (fderiv ℝ H) (x,t) (v,z) (v,z)) (u : E) :
+    c*‖u‖^2≤fderiv ℝ (fderiv ℝ (fun y => -Real.log (∫ t in Icc a b,Real.exp (-H (y,t))))) x u u := by
+  apply compact_log_marginal_hessian_ge H hH hab x u (c*‖u‖^2)
+  · intro t ht
+    have h := hfull t ht 0 1
+    simp only [norm_zero,zero_pow (by decide : 2≠0),one_pow,zero_add,mul_one] at h
+    exact hc.trans_le h
+  · intro t ht z
+    exact (by nlinarith [mul_nonneg hc.le (sq_nonneg z)] : c*‖u‖^2≤c*(‖u‖^2+z^2)).trans
+      (hfull t ht u z)
+
+end Mettapedia.ProbabilityTheory.LogConcave
