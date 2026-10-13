@@ -3,9 +3,13 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.MeasureTheory.Measure.Tilted
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.Probability.Independence.Basic
+import Mathlib.Data.Finset.Update
 import Mathlib.Probability.CondVar
 import Mathlib.Probability.ConditionalProbability
 import Mathlib.Probability.Moments.Covariance
@@ -27,7 +31,7 @@ set_option autoImplicit false
 noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
-open scoped ENNReal
+open scoped ENNReal Classical BigOperators
 namespace Mettapedia.ProbabilityTheory.ConditionalMoments
 open _root_.ProbabilityTheory
 section Events
@@ -157,6 +161,302 @@ lemma two_block_variance_le (hm₁ : m₁≤m₀) (hm₂ : m₂≤m₀)
 
 end Projections
 
+/-! ## Continuity in L² and smooth approximation -/
+
+section L2Approximation
+variable {Ω : Type*} [m₀ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+lemma continuous_variance_L2 : Continuous (fun f : Lp ℝ 2 μ => variance f μ) := by
+  let one : Lp ℝ 2 μ := (memLp_const (μ := μ) (p := 2) (1 : ℝ)).toLp _
+  have he (f : Lp ℝ 2 μ) : inner ℝ one f=∫x,f x ∂μ := by
+    rw [L2.inner_def]
+    apply integral_congr_ae
+    filter_upwards [MemLp.coeFn_toLp (memLp_const (μ := μ) (p := 2) (1 : ℝ))] with x hx
+    change inner ℝ (one x) (f x)=f x
+    change one x=1 at hx
+    simp [hx]
+  have hv (f : Lp ℝ 2 μ) : variance f μ=inner ℝ f f-(inner ℝ one f)^2 := by
+    rw [variance_eq_sub (Lp.memLp f),he,L2.inner_def]
+    congr 1
+    apply integral_congr_ae
+    exact ae_of_all _ (fun x => by simp [pow_two])
+  simp_rw [hv]
+  exact (continuous_id.inner continuous_id).sub ((continuous_const.inner continuous_id).pow 2)
+
+lemma continuous_variance_sub_condExp_L2 (m : MeasurableSpace Ω) (hm : m≤m₀) :
+    Continuous (fun f : Lp ℝ 2 μ => variance ((f : Ω → ℝ)-μ[f | m]) μ) := by
+  let : MeasurableSpace Ω := m₀
+  let P : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ :=
+    (lpMeas ℝ ℝ m 2 μ).subtypeL.comp (condExpL2 ℝ ℝ hm)
+  have he (f : Lp ℝ 2 μ) :
+      (fun x => (f-P f) x)=ᵐ[μ] (f : Ω → ℝ)-μ[f | m] := by
+    have hp : (P f : Ω → ℝ)=ᵐ[μ] μ[f | m] := by
+      simpa only [P,ContinuousLinearMap.comp_apply,Submodule.subtypeL_apply,Lp.toLp_coeFn] using
+        (Lp.memLp f).condExpL2_ae_eq_condExp (𝕜 := ℝ) hm
+    filter_upwards [Lp.coeFn_sub f (P f),hp] with x hx hx'
+    simp only [Pi.sub_apply] at hx ⊢
+    rw [hx,hx']
+  have hv (f : Lp ℝ 2 μ) : variance ((f : Ω → ℝ)-μ[f | m]) μ=variance (f-P f) μ :=
+    variance_congr (he f).symm
+  simp_rw [hv]
+  exact continuous_variance_L2.comp (continuous_id.sub P.continuous)
+
+section SmoothDensity
+variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {ν : Measure E} [IsProbabilityMeasure ν] [Fintype ι]
+
+/-- A finite conditional-variance inequality proved for smooth observables
+extends to all square-integrable observables with the same constant. -/
+theorem variance_le_sum_condExp_of_smooth
+    (m : ι → MeasurableSpace E) (hm : ∀i,m i≤(inferInstance : MeasurableSpace E))
+    (K : ℝ)
+    (h : ∀F : E → ℝ,ContDiff ℝ 2 F→MemLp F 2 ν→
+      variance F ν≤K*(∑i,variance (F-ν[F | m i]) ν))
+    (F : E → ℝ) (hF : MemLp F 2 ν) :
+    variance F ν≤K*(∑i,variance (F-ν[F | m i]) ν) := by
+  have hclosed : IsClosed {f : Lp ℝ 2 ν | variance f ν≤K*(∑i,variance ((f : E → ℝ)-ν[f | m i]) ν)} :=
+    isClosed_le continuous_variance_L2 (continuous_const.mul
+      (continuous_finsetSum _ (fun i _ => continuous_variance_sub_condExp_L2 (m i) (hm i))))
+  have hd := Lp.dense_hasCompactSupport_contDiff (E := E) (F := ℝ) (μ := ν) (p := 2) (by norm_num)
+  have hall (f : Lp ℝ 2 ν) : variance f ν≤K*(∑i,variance ((f : E → ℝ)-ν[f | m i]) ν) := by
+    refine hd.induction ?_ hclosed f
+    rintro g ⟨G,hg,hGc,hGs⟩
+    have hG : MemLp G 2 ν := (Lp.memLp g).ae_eq hg
+    have hb := h G (hGs.of_le (by simp)) hG
+    rw [variance_congr hg]
+    have he (i : ι) : (g : E → ℝ)-ν[g | m i]=ᵐ[ν] G-ν[G | m i] :=
+      hg.sub (condExp_congr_ae hg)
+    simpa only [variance_congr (he _)] using hb
+  have hf := hall (hF.toLp F)
+  rw [variance_congr hF.coeFn_toLp] at hf
+  have he (i : ι) : ((hF.toLp F : Lp ℝ 2 ν) : E → ℝ)-ν[hF.toLp F | m i]=ᵐ[ν] F-ν[F | m i] :=
+    hF.coeFn_toLp.sub (condExp_congr_ae hF.coeFn_toLp)
+  simpa only [variance_congr (he _)] using hf
+
+end SmoothDensity
+
+end L2Approximation
+
+/-! ## Conditional heat-bath updates and finite iteration -/
+
+section HeatBath
+variable {Ω ι : Type*} [m₀ : MeasurableSpace Ω] {μ : Measure Ω}
+  [IsProbabilityMeasure μ] [Fintype ι] [Nonempty ι]
+
+lemma variance_average_le (F : ι → Ω → ℝ) (hF : ∀i,MemLp (F i) 2 μ) :
+    variance (fun x => (Fintype.card ι : ℝ)⁻¹*(∑i,F i x)) μ≤
+      (Fintype.card ι : ℝ)⁻¹*(∑i,variance (F i) μ) := by
+  have hN : (0 : ℝ)<Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
+  have hc (i j : ι) : covariance (F i) (F j) μ≤(variance (F i) μ+variance (F j) μ)/2 := by
+    have h := variance_nonneg (F i-F j) μ
+    rw [variance_sub (hF i) (hF j)] at h
+    linarith
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun i _ =>
+    Finset.sum_le_sum (s := Finset.univ) (fun j _ => hc i j))
+  have he : (∑i : ι,∑j : ι,(variance (F i) μ+variance (F j) μ)/2)=
+      (Fintype.card ι : ℝ)*(∑i,variance (F i) μ) := by
+    simp_rw [add_div,Finset.sum_add_distrib,Finset.sum_const,
+      Finset.card_univ,nsmul_eq_mul]
+    simp only [←Finset.mul_sum,←Finset.sum_div]
+    ring
+  rw [he] at hs
+  rw [variance_const_mul,variance_fun_sum hF]
+  apply (mul_le_mul_of_nonneg_left hs (sq_nonneg _)).trans_eq
+  field_simp
+
+/-- Random-scan heat bath, expressed through the actual conditional expectations. -/
+def averageCondExp (m : ι → MeasurableSpace Ω) (F : Ω → ℝ) : Ω → ℝ :=
+  fun x => (Fintype.card ι : ℝ)⁻¹*(∑i,μ[F | m i] x)
+
+omit [IsProbabilityMeasure μ] [Nonempty ι] in
+lemma averageCondExp_memLp (m : ι → MeasurableSpace Ω) (F : Ω → ℝ)
+    (hF : MemLp F 2 μ) : MemLp (averageCondExp (μ := μ) m F) 2 μ := by
+  unfold averageCondExp
+  apply MemLp.const_mul
+  exact memLp_finsetSum Finset.univ (fun i _ => hF.condExp (m := m i) (by norm_num))
+
+lemma integral_averageCondExp (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F : Ω → ℝ) :
+    (∫x,averageCondExp (μ := μ) m F x ∂μ)=∫x,F x ∂μ := by
+  unfold averageCondExp
+  rw [integral_const_mul,integral_finsetSum _ (fun _ _ => integrable_condExp)]
+  simp only [integral_condExp (hm _),Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+  rw [←mul_assoc,inv_mul_cancel₀ (by exact_mod_cast Fintype.card_ne_zero),one_mul]
+
+/-- Approximate tensorization gives an explicit contraction for one random-scan update. -/
+theorem variance_averageCondExp_le (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F : Ω → ℝ) (hF : MemLp F 2 μ) {K : ℝ} (hK : 0<K)
+    (hAT : variance F μ≤K*(∑i,variance (F-μ[F | m i]) μ)) :
+    variance (averageCondExp (μ := μ) m F) μ≤
+      (1-1/((Fintype.card ι : ℝ)*K))*variance F μ := by
+  have hN : (0 : ℝ)<Fintype.card ι := Nat.cast_pos.mpr Fintype.card_pos
+  have he (i : ι) : variance (μ[F | m i]) μ=variance F μ-variance (F-μ[F | m i]) μ := by
+    have h := variance_sub_condExp_add (μ := μ) (hm i) hF
+    linarith
+  have h := variance_average_le (fun i => μ[F | m i]) (fun i => hF.condExp (by norm_num))
+  change variance (averageCondExp (μ := μ) m F) μ≤_ at h
+  simp_rw [he] at h
+  rw [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul] at h
+  have hb : variance F μ/K≤∑i,variance (F-μ[F | m i]) μ :=
+    (div_le_iff₀ hK).mpr (by simpa only [mul_comm] using hAT)
+  apply h.trans
+  calc
+    _ ≤ (Fintype.card ι : ℝ)⁻¹*((Fintype.card ι : ℝ)*variance F μ-variance F μ/K) :=
+      mul_le_mul_of_nonneg_left (sub_le_sub_left hb _) (inv_nonneg.mpr hN.le)
+    _ = _ := by field_simp
+
+theorem variance_averageCondExp_le_exp (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F : Ω → ℝ) (hF : MemLp F 2 μ) {K : ℝ} (hK : 0<K)
+    (hAT : variance F μ≤K*(∑i,variance (F-μ[F | m i]) μ)) :
+    variance (averageCondExp (μ := μ) m F) μ≤
+      Real.exp (-1/((Fintype.card ι : ℝ)*K))*variance F μ := by
+  apply (variance_averageCondExp_le m hm F hF hK hAT).trans
+  apply mul_le_mul_of_nonneg_right _ (variance_nonneg _ _)
+  have h := Real.add_one_le_exp (-1/((Fintype.card ι : ℝ)*K))
+  simpa only [neg_div,one_div,sub_eq_add_neg,add_comm] using h
+
+lemma integral_condExp_mul_eq {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    (∫x,μ[F | m] x*G x ∂μ)=∫x,μ[F | m] x*μ[G | m] x ∂μ := by
+  let : MeasurableSpace Ω := m₀
+  have hP : MemLp (μ[F | m]) 2 μ := hF.condExp (by norm_num)
+  have h := condExp_mul_of_stronglyMeasurable_left (μ := μ)
+    (f := μ[F | m]) (g := G) stronglyMeasurable_condExp
+    (hP.integrable_mul hG) (hG.integrable (by norm_num))
+  rw [←integral_condExp hm (μ := μ) (f := fun x => μ[F | m] x*G x)]
+  exact integral_congr_ae h
+
+lemma integral_mul_condExp_eq {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    (∫x,F x*μ[G | m] x ∂μ)=∫x,μ[F | m] x*μ[G | m] x ∂μ := by
+  let : MeasurableSpace Ω := m₀
+  simpa only [mul_comm] using integral_condExp_mul_eq hm G F hG hF
+
+/-- Each conditional update is self-adjoint for its actual interacting law. -/
+theorem integral_condExp_mul_comm {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    (∫x,μ[F | m] x*G x ∂μ)=∫x,F x*μ[G | m] x ∂μ := by
+  let : MeasurableSpace Ω := m₀
+  rw [integral_condExp_mul_eq hm F G hF hG,integral_mul_condExp_eq hm F G hF hG]
+
+lemma integral_condExp_mul_self_nonneg {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F : Ω → ℝ) (hF : MemLp F 2 μ) : 0≤∫x,μ[F | m] x*F x ∂μ := by
+  let : MeasurableSpace Ω := m₀
+  rw [integral_condExp_mul_eq hm F F hF hF]
+  exact integral_nonneg (fun x => mul_self_nonneg _)
+
+lemma covariance_condExp_eq {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    covariance (μ[F | m]) G μ=covariance (μ[F | m]) (μ[G | m]) μ := by
+  let : MeasurableSpace Ω := m₀
+  rw [covariance_eq_sub (hF.condExp (by norm_num)) hG,
+    covariance_eq_sub (hF.condExp (by norm_num)) (hG.condExp (by norm_num)),
+    integral_condExp hm]
+  simp only [Pi.mul_apply]
+  rw [integral_condExp_mul_eq hm F G hF hG,integral_condExp hm]
+
+omit [Nonempty ι] in
+lemma integral_averageCondExp_mul_comm (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    (∫x,averageCondExp (μ := μ) m F x*G x ∂μ)=
+      ∫x,F x*averageCondExp (μ := μ) m G x ∂μ := by
+  have he (U V : Ω → ℝ) : (fun x => U x*averageCondExp (μ := μ) m V x)=
+      fun x => (Fintype.card ι : ℝ)⁻¹*(∑i,U x*μ[V | m i] x) := by
+    funext x
+    simp only [averageCondExp,Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro i _
+    ring
+  have he' : (fun x => averageCondExp (μ := μ) m F x*G x)=
+      fun x => (Fintype.card ι : ℝ)⁻¹*(∑i,μ[F | m i] x*G x) := by
+    funext x
+    simp only [averageCondExp,Finset.sum_mul,mul_assoc]
+  rw [he',he,integral_const_mul,integral_const_mul,
+    integral_finsetSum _ (fun i _ => show Integrable (fun x => μ[F | m i] x*G x) μ from
+      (hF.condExp (m := m i) (by norm_num)).integrable_mul hG),
+    integral_finsetSum _ (fun i _ => show Integrable (fun x => F x*μ[G | m i] x) μ from
+      hF.integrable_mul (hG.condExp (m := m i) (by norm_num)))]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro i _
+  exact integral_condExp_mul_comm (hm i) F G hF hG
+
+lemma integral_averageCondExp_mul_self_nonneg (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F : Ω → ℝ) (hF : MemLp F 2 μ) :
+    0≤∫x,averageCondExp (μ := μ) m F x*F x ∂μ := by
+  simp only [averageCondExp,mul_assoc,Finset.sum_mul]
+  rw [integral_const_mul,integral_finsetSum _ (fun i _ => show Integrable (fun x => μ[F | m i] x*F x) μ from (hF.condExp (m := m i) (by norm_num)).integrable_mul hF)]
+  exact mul_nonneg (by positivity) (Finset.sum_nonneg (fun i _ => integral_condExp_mul_self_nonneg (hm i) F hF))
+
+omit [Nonempty ι] in
+lemma covariance_averageCondExp (m : ι → MeasurableSpace Ω)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    covariance (averageCondExp (μ := μ) m F) G μ=
+      (Fintype.card ι : ℝ)⁻¹*(∑i,covariance (μ[F | m i]) G μ) := by
+  unfold averageCondExp
+  rw [covariance_const_mul_left,covariance_fun_sum_left (fun i => hF.condExp (m := m i) (by norm_num)) hG]
+
+/-- The exact covariance decrement is an average of conditional-covariance
+remainders. Disjoint supports alone do not make the original covariance vanish. -/
+lemma covariance_sub_averageCondExp (m : ι → MeasurableSpace Ω) (hm : ∀i,m i≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    covariance F G μ-covariance (averageCondExp (μ := μ) m F) G μ=
+      (Fintype.card ι : ℝ)⁻¹*(∑i,(covariance F G μ-
+        covariance (μ[F | m i]) (μ[G | m i]) μ)) := by
+  rw [covariance_averageCondExp m F G hF hG]
+  simp_rw [covariance_condExp_eq (hm _) F G hF hG]
+  rw [Finset.sum_sub_distrib,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+  have hN : (Fintype.card ι : ℝ)≠0 := by exact_mod_cast Fintype.card_ne_zero
+  field_simp
+
+omit [IsProbabilityMeasure μ] in
+/-- A square-integrability-preserving update with exponential variance contraction
+has the same explicit contraction at every finite iteration. -/
+lemma variance_iterate_le_exp (T : (Ω → ℝ) → (Ω → ℝ))
+    (hT : ∀F,MemLp F 2 μ→MemLp (T F) 2 μ) (γ : ℝ)
+    (hvar : ∀F,MemLp F 2 μ→variance (T F) μ≤Real.exp (-γ)*variance F μ)
+    (F : Ω → ℝ) (hF : MemLp F 2 μ) (k : ℕ) :
+    MemLp (T^[k] F) 2 μ ∧ variance (T^[k] F) μ≤Real.exp (-γ*k)*variance F μ := by
+  induction k with
+  | zero => simpa using And.intro hF (le_refl (variance F μ))
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    refine ⟨hT _ ih.1,(hvar _ ih.1).trans ?_⟩
+    calc
+      Real.exp (-γ)*variance (T^[k] F) μ≤Real.exp (-γ)*(Real.exp (-γ*k)*variance F μ) :=
+        mul_le_mul_of_nonneg_left ih.2 (Real.exp_nonneg _)
+      _ = Real.exp (-γ*(k+1))*variance F μ := by
+        rw [←mul_assoc,←Real.exp_add]
+        congr 2
+        ring
+      _ = _ := by simp only [Nat.cast_add,Nat.cast_one]
+
+/-- Cauchy--Schwarz converts a variance contraction into a covariance bound.
+The equality hypothesis is the exact early-update locality identity. -/
+lemma abs_covariance_le_exp_of_iterate (T : (Ω → ℝ) → (Ω → ℝ))
+    (hT : ∀F,MemLp F 2 μ→MemLp (T F) 2 μ) (γ : ℝ)
+    (hvar : ∀F,MemLp F 2 μ→variance (T F) μ≤Real.exp (-γ)*variance F μ)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ)
+    {C : ℝ} (hC : 0≤C) (hVF : variance F μ≤C) (hVG : variance G μ≤C)
+    (k : ℕ) (hearly : covariance F G μ=covariance (T^[k] F) G μ) :
+    |covariance F G μ|≤C*Real.exp (-γ*k/2) := by
+  obtain ⟨hTk,hVk⟩ := variance_iterate_le_exp T hT γ hvar F hF k
+  have hc := covariance_sq_le_variance_mul hTk hG
+  have hVk' : variance (T^[k] F) μ≤Real.exp (-γ*k)*C :=
+    hVk.trans (mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg _))
+  have hb := mul_le_mul hVk' hVG (variance_nonneg G μ) (mul_nonneg (Real.exp_nonneg _) hC)
+  have hexp : (C*Real.exp (-γ*k/2))^2=Real.exp (-γ*k)*C^2 := by
+    rw [mul_pow,←Real.exp_nat_mul]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2:ℝ)*(-γ*k/2)=-γ*k by ring]
+    exact mul_comm _ _
+  have hz : 0≤C*Real.exp (-γ*k/2) := mul_nonneg hC (Real.exp_nonneg _)
+  rw [hearly]
+  nlinarith [sq_abs (covariance (T^[k] F) G μ),abs_nonneg (covariance (T^[k] F) G μ)]
+
+end HeatBath
+
 /-! ## Exact conditioning of positive product densities -/
 
 
@@ -282,5 +582,197 @@ theorem ae_condExp_of_comp_ae_condExp {e : X → Y}
   · exact hGM.aestronglyMeasurable
 
 end Transport
+
+section PullbackVariance
+variable {X Y ι : Type*} [mX : MeasurableSpace X] [mY : MeasurableSpace Y]
+  {μ : @Measure X mX} {ν : @Measure Y mY} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+/-- Conditional expectation commutes with a measure-preserving embedding
+when the conditioning sigma-algebra is pulled back with it. -/
+theorem condExp_comp_embedding {e : X → Y}
+    (he : @MeasurePreserving X Y mX mY e μ ν) (he' : @MeasurableEmbedding X Y mX mY e)
+    (m : MeasurableSpace Y) (hm : m≤mY) (F : Y → ℝ) (hF : Integrable F ν) :
+    (ν[F | m] ∘ e)=ᵐ[μ] μ[F ∘ e | MeasurableSpace.comap e m] := by
+  let : MeasurableSpace X := mX
+  let : MeasurableSpace Y := mY
+  have hm' : MeasurableSpace.comap e m≤mX :=
+    (MeasurableSpace.comap_mono hm).trans he.measurable.comap_le
+  have hi : Integrable (ν[F | m] ∘ e) μ := he.integrable_comp_of_integrable integrable_condExp
+  apply ae_eq_condExp_of_forall_setIntegral_eq hm'
+    (he.integrable_comp_of_integrable hF) (fun _ _ _ => hi.integrableOn)
+  · intro s hs _
+    obtain ⟨t,ht,rfl⟩ := MeasurableSpace.measurableSet_comap.mp hs
+    simp only [Function.comp_def]
+    rw [he.setIntegral_preimage_emb he' (ν[F | m]),he.setIntegral_preimage_emb he' F]
+    exact setIntegral_condExp hm hF ht
+  · exact (stronglyMeasurable_condExp.measurable.comp (comap_measurable e)).stronglyMeasurable.aestronglyMeasurable
+
+/-- A conditional-variance contract is invariant under an exact embedding
+of probability spaces, with the sigma-algebras transported explicitly. -/
+theorem variance_contract_pullback [Fintype ι] {e : X → Y}
+    (he : @MeasurePreserving X Y mX mY e μ ν) (he' : @MeasurableEmbedding X Y mX mY e)
+    (m : ι → MeasurableSpace Y) (hm : ∀i,m i≤mY) (K : ℝ)
+    (hAT : ∀G : Y → ℝ,MemLp G 2 ν→variance G ν≤K*(∑i,variance (G-ν[G | m i]) ν))
+    (F : X → ℝ) (hF : Measurable F) (hF₂ : MemLp F 2 μ) :
+    variance F μ≤K*(∑i,variance (F-μ[F | MeasurableSpace.comap e (m i)]) μ) := by
+  obtain ⟨G,hG,hGe⟩ := he'.exists_measurable_extend hF (fun _ => inferInstance)
+  have hG₂ : MemLp G 2 ν := by
+    rw [←he.map_eq,he'.memLp_map_measure_iff,hGe]
+    exact hF₂
+  have h := hAT G hG₂
+  have hv : variance G ν=variance F μ := by
+    rw [←he.variance_fun_comp hG.aemeasurable]
+    simpa only [Function.comp_def] using congrArg (fun f : X → ℝ => variance f μ) hGe
+  have hres (i : ι) : variance (G-ν[G | m i]) ν=
+      variance (F-μ[F | MeasurableSpace.comap e (m i)]) μ := by
+    have hc := condExp_comp_embedding he he' (m i) (hm i) G (hG₂.integrable (by norm_num))
+    rw [hGe] at hc
+    rw [←he.variance_fun_comp (hG₂.sub (hG₂.condExp (m := m i) (by norm_num))).aemeasurable]
+    apply variance_congr
+    filter_upwards [hc] with x hx
+    have hgx := congrFun hGe x
+    simp only [Function.comp_def] at hx hgx
+    simp only [Pi.sub_apply,hgx,hx]
+  simpa only [hv,hres] using h
+
+end PullbackVariance
+
+lemma measurePreserving_tilted_embedding {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    {f : S → T} {μ : Measure S} {ν : Measure T}
+    (hf : MeasurePreserving f μ ν) (hfe : MeasurableEmbedding f) (H : T → ℝ) :
+    MeasurePreserving f (μ.tilted (fun x => -H (f x))) (ν.tilted (fun x => -H x)) := by
+  refine ⟨hf.measurable,?_⟩
+  ext s hs
+  rw [Measure.map_apply hf.measurable hs,tilted_apply_eq_ofReal_integral' _ (hs.preimage hf.measurable),
+    tilted_apply_eq_ofReal_integral' _ hs]
+  have hZ := hf.integral_comp hfe (fun y => Real.exp (-H y))
+  rw [hZ]
+  congr 1
+  exact hf.setIntegral_preimage_emb hfe
+    (fun y => Real.exp (-H y)/(∫y,Real.exp (-H y) ∂ν)) s
+
+lemma measurePreserving_tilted_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
+    (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
+    (H : T → ℝ) :
+    MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) :=
+  measurePreserving_tilted_embedding he e.measurableEmbedding H
+
+section ProductTilts
+open scoped BigOperators
+
+variable {ι : Type*} [Fintype ι] {E : ι → Type*} [∀i,MeasurableSpace (E i)]
+
+/-- An additive potential on independent coordinates has the exact product
+of normalized tilted laws. Zero normalizers follow Mathlib's zero-law convention. -/
+theorem tilted_sum_pi (μ : (i : ι) → Measure (E i)) [∀i,SigmaFinite (μ i)]
+    (H : (i : ι) → E i → ℝ) :
+    (Measure.pi μ).tilted (fun x => ∑i,H i (x i))=Measure.pi (fun i => (μ i).tilted (H i)) := by
+  symm
+  apply Measure.pi_eq
+  intro s hs
+  rw [tilted_apply_eq_ofReal_integral' _ (MeasurableSet.univ_pi hs)]
+  simp_rw [Real.exp_sum]
+  rw [integral_div,integral_fintype_prod_eq_prod (μ := μ) (fun i x => Real.exp (H i x)),
+    Measure.restrict_pi_pi,integral_fintype_prod_eq_prod (fun i x => Real.exp (H i x)),
+    ←Finset.prod_div_distrib,ENNReal.ofReal_prod_of_nonneg (fun i _ => by positivity)]
+  apply Finset.prod_congr rfl
+  intro i _
+  rw [tilted_apply_eq_ofReal_integral' _ (hs i),integral_div]
+
+end ProductTilts
+
+section ProductIndependence
+variable {ι E : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace E]
+
+omit [Fintype ι] in
+lemma measurable_updateFinset (base : E) (s : Finset ι) :
+    Measurable (Function.updateFinset (fun _ : ι => base) s) := by
+  apply measurable_pi_lambda
+  intro i
+  by_cases hi : i∈s
+  · simpa only [Function.updateFinset,dite_eq_left hi] using measurable_pi_apply (⟨i,hi⟩ : s)
+  · simpa only [Function.updateFinset,dite_eq_right hi] using
+      (measurable_const : Measurable (fun _ : s → E => base))
+
+/-- Disjoint coordinate dependence gives independence under a product of
+possibly different probability measures. -/
+theorem indepFun_pi_of_dependsOn (ν : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)]
+    (base : E) (S T : Finset ι) (hST : Disjoint S T)
+    (F G : (ι → E) → ℝ) (hF : Measurable F) (hG : Measurable G)
+    (hFS : _root_.DependsOn F (S : Set ι)) (hGT : _root_.DependsOn G (T : Set ι)) :
+    IndepFun F G (Measure.pi ν) := by
+  let f : (S → E) → ℝ := fun A => F (Function.updateFinset (fun _ => base) S A)
+  let g : (T → E) → ℝ := fun A => G (Function.updateFinset (fun _ => base) T A)
+  have hf : Measurable f := hF.comp (measurable_updateFinset base S)
+  have hg : Measurable g := hG.comp (measurable_updateFinset base T)
+  have hind := iIndepFun_pi (μ := ν) (X := fun _ : ι => id) (fun _ => aemeasurable_id)
+  have h := (hind.indepFun_finset S T hST (fun i => measurable_pi_apply i)).comp hf hg
+  have heF : (f ∘ (fun A : ι → E => fun i : S => A i))=F := by
+    funext A
+    apply hFS
+    intro i hi
+    change i∈S at hi
+    simp [Function.updateFinset,hi]
+  have heG : (g ∘ (fun A : ι → E => fun i : T => A i))=G := by
+    funext A
+    apply hGT
+    intro i hi
+    change i∈T at hi
+    simp [Function.updateFinset,hi]
+  simp only [id_eq] at h
+  rw [heF,heG] at h
+  exact h
+
+theorem covariance_pi_eq_zero_of_dependsOn (ν : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)]
+    (base : E) (S T : Finset ι) (hST : Disjoint S T)
+    (F G : (ι → E) → ℝ) (hF : Measurable F) (hG : Measurable G)
+    (hFS : _root_.DependsOn F (S : Set ι)) (hGT : _root_.DependsOn G (T : Set ι))
+    (hF₂ : MemLp F 2 (Measure.pi ν)) (hG₂ : MemLp G 2 (Measure.pi ν)) :
+    covariance F G (Measure.pi ν)=0 :=
+  (indepFun_pi_of_dependsOn ν base S T hST F G hF hG hFS hGT).covariance_eq_zero hF₂ hG₂
+
+lemma measurePreserving_pi_restrict (ν : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)]
+    (s : Finset ι) :
+    MeasurePreserving (fun A : ι → E => fun i : s => A i) (Measure.pi ν)
+      (Measure.pi (fun i : s => ν i)) := by
+  let : Fintype s := Subtype.fintype (fun i => i∈s)
+  have h := (measurePreserving_fst
+    (μ := Measure.pi (fun i : s => ν i))
+    (ν := Measure.pi (fun i : {i // i∉s} => ν i))).comp
+    (measurePreserving_piEquivPiSubtypeProd ν (fun i => i∈s))
+  convert! h using 1
+  all_goals congr!
+
+lemma integral_pi_eq_subtype_of_dependsOn
+    (ν : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)]
+    (base : E) (s : Finset ι) (F : (ι → E) → ℝ) (hF : Measurable F)
+    (hFs : _root_.DependsOn F (s : Set ι)) :
+    (∫A,F A ∂Measure.pi ν)=
+      ∫A,F (Function.updateFinset (fun _ => base) s A) ∂Measure.pi (fun i : s => ν i) := by
+  let f : (s → E) → ℝ := fun A => F (Function.updateFinset (fun _ => base) s A)
+  have hf : Measurable f := hF.comp (measurable_updateFinset base s)
+  have he (A : ι → E) : f (fun i : s => A i)=F A := by
+    apply hFs
+    intro i hi
+    change i∈s at hi
+    simp [Function.updateFinset,hi]
+  have h := integral_map (μ := Measure.pi ν) (measurePreserving_pi_restrict ν s).measurable.aemeasurable
+    hf.aestronglyMeasurable
+  rw [(measurePreserving_pi_restrict ν s).map_eq] at h
+  simpa only [he] using h.symm
+
+/-- Unused product coordinates can change their probability laws without
+changing the expectation of the observable. -/
+lemma integral_pi_congr_of_dependsOn
+    (ν ν' : ι → Measure E) [∀i,IsProbabilityMeasure (ν i)] [∀i,IsProbabilityMeasure (ν' i)]
+    (base : E) (s : Finset ι) (hν : ∀i∈s,ν i=ν' i)
+    (F : (ι → E) → ℝ) (hF : Measurable F) (hFs : _root_.DependsOn F (s : Set ι)) :
+    (∫A,F A ∂Measure.pi ν)=∫A,F A ∂Measure.pi ν' := by
+  rw [integral_pi_eq_subtype_of_dependsOn ν base s F hF hFs,
+    integral_pi_eq_subtype_of_dependsOn ν' base s F hF hFs]
+  have he : (fun i : s => ν i)=(fun i : s => ν' i) := funext (fun i => hν i i.property)
+  rw [he]
+
+end ProductIndependence
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments

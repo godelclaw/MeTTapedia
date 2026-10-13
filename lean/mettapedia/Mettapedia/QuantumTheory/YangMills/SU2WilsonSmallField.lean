@@ -1629,6 +1629,146 @@ theorem frozenSmallFieldLaw_two_block_variance_le (n : ℕ) {β : ℝ} (hβ : co
   rw [he] at h
   exact h
 
+/-- The independent co-tree links of a given direction and parity. -/
+def colourClass (n : ℕ) (c : Fin 4 × ZMod 2) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => linkColour l.val.val=c)
+
+/-- Three balanced binary splits suffice for the eight link colours. -/
+def tensorizationConstant : ℝ := twoBlockConstant^3
+
+lemma tensorizationConstant_pos : 0<tensorizationConstant := pow_pos twoBlockConstant_pos _
+
+/-- Approximate tensorization for the actual nonlinear Wilson chart law.
+The constant is fixed before volume, coupling, radius and observable. -/
+theorem smallFieldLaw_variance_le_sum_colours (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (F : LogField n → ℝ) (hF : ContDiff ℝ 2 F) :
+    _root_.ProbabilityTheory.variance F (smallFieldLaw n β r)≤tensorizationConstant*
+      (∑c : Fin 4 × ZMod 2,∫b,_root_.ProbabilityTheory.variance
+        (fun A => F (freezeCoordinates (colourClass n c) b A))
+        (frozenSmallFieldLaw n β r (colourClass n c) b) ∂smallFieldLaw n β r) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  let e : (Fin 4 × ZMod 2) ≃ (Fin 3 → Bool) := Fintype.equivOfCardEq (by norm_num)
+  have h := euclideanBlock_variance_bitPartition_le_of_local hr hr1 (hamiltonian n β 1) F
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    hF (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    3 (fun l => e (linkColour l.val.val))
+  have he : 3+2*(512*β)/(β/16384)=twoBlockConstant := by
+    unfold twoBlockConstant
+    field_simp [hβ0.ne']
+    ring
+  rw [he,←smallFieldLaw_eq_tilted n β hr hrπ,←e.sum_comp] at h
+  have hs (c : Fin 4 × ZMod 2) : Finset.univ.filter (fun l : CoTreeLink n =>
+      e (linkColour l.val.val)=e c)=colourClass n c := by
+    ext l
+    simp only [Finset.mem_filter,Finset.mem_univ,true_and,colourClass,e.injective.eq_iff]
+  simp_rw [hs] at h
+  unfold coordinateVarianceBudget coordinateVariance at h
+  rw [←smallFieldLaw_eq_tilted n β hr hrπ] at h
+  exact h
+
+section ColourHeatBath
+open _root_.ProbabilityTheory Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- The sigma-algebra retaining exactly the coordinates outside a colour. -/
+abbrev colourOutside (n : ℕ) (c : Fin 4 × ZMod 2) : MeasurableSpace (LogField n) :=
+  MeasurableSpace.comap (fun b (l : {l // l∉colourClass n c}) => b l) inferInstance
+
+lemma colourOutside_le (n : ℕ) (c : Fin 4 × ZMod 2) :
+    colourOutside n c≤(inferInstance : MeasurableSpace (LogField n)) :=
+  (show Measurable (fun (b : LogField n) (l : {l // l∉colourClass n c}) => b l) by fun_prop).comap_le
+
+/-- Eight-colour approximate tensorization for every square-integrable mark,
+under the actual nonlinear Wilson law on the product ball. -/
+theorem smallFieldLaw_approximate_tensorization (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (F : LogField n → ℝ) (hF : MemLp F 2 (smallFieldLaw n β r)) :
+    variance F (smallFieldLaw n β r)≤tensorizationConstant*
+      (∑c : Fin 4 × ZMod 2,variance
+        (F-MeasureTheory.condExp (colourOutside n c) (smallFieldLaw n β r) F) (smallFieldLaw n β r)) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  have h := euclideanBlock_variance_colours_le hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    3 (κ := Fin 4 × ZMod 2) (by norm_num) (fun l => linkColour l.val.val) F
+    (by simpa only [←smallFieldLaw_eq_tilted n β hr hrπ] using hF)
+  have he : 3+2*(512*β)/(β/16384)=twoBlockConstant := by
+    unfold twoBlockConstant
+    field_simp [hβ0.ne']
+    ring
+  dsimp only at h
+  rw [he,←smallFieldLaw_eq_tilted n β hr hrπ] at h
+  unfold tensorizationConstant colourOutside colourClass
+  convert! h using 1
+
+/-- One random-scan update of the eight actual conditional expectations. -/
+def heatBath (n : ℕ) (β r : ℝ) (F : LogField n → ℝ) : LogField n → ℝ :=
+  averageCondExp (μ := smallFieldLaw n β r) (colourOutside n) F
+
+lemma heatBath_memLp (n : ℕ) (β r : ℝ) (F : LogField n → ℝ)
+    (hF : MemLp F 2 (smallFieldLaw n β r)) :
+    MemLp (heatBath n β r F) 2 (smallFieldLaw n β r) :=
+  averageCondExp_memLp _ _ hF
+
+lemma integral_heatBath (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (F : LogField n → ℝ) :
+    (∫A,heatBath n β r F A ∂smallFieldLaw n β r)=∫A,F A ∂smallFieldLaw n β r := by
+  have := smallFieldLaw_probability n β hr hrπ
+  exact integral_averageCondExp _ (colourOutside_le n) F
+
+/-- The contraction factor is fixed before volume, coupling and chart radius. -/
+theorem variance_heatBath_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (F : LogField n → ℝ) (hF : MemLp F 2 (smallFieldLaw n β r)) :
+    variance (heatBath n β r F) (smallFieldLaw n β r)≤
+      Real.exp (-1/(8*tensorizationConstant))*variance F (smallFieldLaw n β r) := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have := smallFieldLaw_probability n β hr hrπ
+  have h := variance_averageCondExp_le_exp (colourOutside n) (colourOutside_le n)
+    F hF tensorizationConstant_pos (smallFieldLaw_approximate_tensorization n hβ hr hrr F hF)
+  norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at h
+  exact h
+
+lemma integral_heatBath_mul_comm (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (F G : LogField n → ℝ) (hF : MemLp F 2 (smallFieldLaw n β r))
+    (hG : MemLp G 2 (smallFieldLaw n β r)) :
+    (∫A,heatBath n β r F A*G A ∂smallFieldLaw n β r)=
+      ∫A,F A*heatBath n β r G A ∂smallFieldLaw n β r := by
+  have := smallFieldLaw_probability n β hr hrπ
+  exact integral_averageCondExp_mul_comm _ (colourOutside_le n) F G hF hG
+
+lemma integral_heatBath_mul_self_nonneg (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (F : LogField n → ℝ) (hF : MemLp F 2 (smallFieldLaw n β r)) :
+    0≤∫A,heatBath n β r F A*F A ∂smallFieldLaw n β r := by
+  have := smallFieldLaw_probability n β hr hrπ
+  exact integral_averageCondExp_mul_self_nonneg _ (colourOutside_le n) F hF
+
+end ColourHeatBath
+
 /-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/
 theorem frozenSmallFieldLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
     {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
@@ -3549,6 +3689,132 @@ theorem frozenSmallFieldLaw_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n
   filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
   exact frozen_hamiltonian_increment_local n β s b b' hr hrπ hb hb' hnear A
     (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le
+
+/-! ## Independent colour classes -/
+
+private lemma sum_single_increment_of_coordinate {ι V : Type*} [Fintype ι] [DecidableEq ι] [Zero V]
+    (F : (ι → V) → ℝ) (i : ι) (hF : ∀A B,A i=B i→F A=F B) (A : ι → V) :
+    F A-F 0=∑j,(F (Pi.single j (A j))-F 0) := by
+  rw [Finset.sum_eq_single i]
+  · rw [hF A (Pi.single i (A i)) (by simp)]
+  · intro j _ hji
+    rw [hF (Pi.single j (A j)) 0 (by simp [hji]),sub_self]
+  · simp
+
+lemma coTree_eq_of_colour_eq_of_mem_support (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    {l k : CoTreeLink n} (hl : l.val.val∈support p) (hk : k.val.val∈support p)
+    (h : linkColour l.val.val=linkColour k.val.val) : l=k := by
+  exact Subtype.ext (Subtype.ext (link_eq_of_colour_eq_of_mem_support p hl hk h))
+
+/-- At one colour, every plaquette has at most one variable left to integrate.
+The exact ordered Wilson plaquette therefore has no mixed colour increment. -/
+theorem plaquetteAction_colour_increment (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    (s : Finset (CoTreeLink n)) (b : LogField n) (c : Fin 4 × ZMod 2)
+    (hcolour : ∀l∈s,linkColour l.val.val=c) (A : s → Vector) :
+    plaquetteAction n p (freezeCoordinates s b A)-plaquetteAction n p (freezeCoordinates s b 0)=
+      ∑j : s,(plaquetteAction n p (freezeCoordinates s b (Pi.single j (A j)))-
+        plaquetteAction n p (freezeCoordinates s b 0)) := by
+  let F : (s → Vector) → ℝ := fun A => plaquetteAction n p (freezeCoordinates s b A)
+  have hlocal (X Y : s → Vector)
+      (he : ∀l : s,l.val.val.val∈support p→X l=Y l) : F X=F Y := by
+    apply congrArg logarithmicPlaquette
+    apply plaquetteField_congr
+    intro l hl
+    by_cases hs : l∈s
+    · simpa only [freezeCoordinates_apply,dite_eq_left hs] using he ⟨l,hs⟩ hl
+    · simp only [freezeCoordinates_apply,dite_eq_right hs]
+  by_cases hp : ∃l : s,l.val.val.val∈support p
+  · obtain ⟨i,hi⟩ := hp
+    apply sum_single_increment_of_coordinate F i
+    intro X Y hXY
+    apply hlocal X Y
+    intro l hl
+    have he : l=i := Subtype.ext (coTree_eq_of_colour_eq_of_mem_support n p hl hi
+      ((hcolour l.val l.property).trans (hcolour i.val i.property).symm))
+    simpa only [he] using hXY
+  · have he (X : s → Vector) : F X=F 0 := hlocal X 0 (fun l hl => (hp ⟨l,hl⟩).elim)
+    change F A-F 0=∑j,(F (Pi.single j (A j))-F 0)
+    simp only [he,sub_self,Finset.sum_const_zero]
+
+lemma haarPotential_coordinate_increment (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (l : CoTreeLink n) (A : s → Vector) :
+    haarPotential (freezeCoordinates s b A l)-haarPotential (freezeCoordinates s b 0 l)=
+      ∑j : s,(haarPotential (freezeCoordinates s b (Pi.single j (A j)) l)-
+        haarPotential (freezeCoordinates s b 0 l)) := by
+  by_cases hl : l∈s
+  · apply sum_single_increment_of_coordinate (fun X : s → Vector =>
+      haarPotential (freezeCoordinates s b X l)) (⟨l,hl⟩ : s)
+    intro X Y hXY
+    simp only [freezeCoordinates_apply,dite_eq_left hl,hXY]
+  · simp only [freezeCoordinates_apply,dite_eq_right hl,sub_self,Finset.sum_const_zero]
+
+/-- Exact additivity of the full conditional Hamiltonian on a colour class.
+The Haar potential is included; no quadratic approximation is used. -/
+theorem hamiltonian_colour_increment (n : ℕ) (β : ℝ)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (c : Fin 4 × ZMod 2)
+    (hcolour : ∀l∈s,linkColour l.val.val=c) {r : ℝ} (hr : 0≤r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) (A : s → Vector) (hA : ‖A‖≤r) :
+    hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0)=
+      ∑j : s,(hamiltonian n β 1 (freezeCoordinates s b (Pi.single j (A j)))-
+        hamiltonian n β 1 (freezeCoordinates s b 0)) := by
+  have hzero : ‖(0 : s → Vector)‖≤r := by simpa using hr
+  have hs (j : s) : ‖(Pi.single j (A j) : s → Vector)‖≤r := by
+    apply (pi_norm_le_iff_of_nonneg hr).mpr
+    intro i
+    by_cases hi : i=j
+    · subst i
+      simpa using (norm_le_pi_norm A j).trans hA
+    · simp [hi,hr]
+  have hchart (X : s → Vector) (hX : ‖X‖≤r) (l : CoTreeLink n) :
+      ‖freezeCoordinates s b X l‖<Real.pi :=
+    ((norm_le_pi_norm _ l).trans (norm_freezeCoordinates_le s b X hr hX hb)).trans_lt hrπ
+  let DP (X : s → Vector) (p : Plaquette 4 (doubleIndex n)) :=
+    plaquetteAction n p (freezeCoordinates s b X)-plaquetteAction n p (freezeCoordinates s b 0)
+  let DJ (X : s → Vector) (l : CoTreeLink n) :=
+    haarPotential (freezeCoordinates s b X l)-haarPotential (freezeCoordinates s b 0 l)
+  have hinc (X : s → Vector) (hX : ‖X‖≤r) :
+      hamiltonian n β 1 (freezeCoordinates s b X)-hamiltonian n β 1 (freezeCoordinates s b 0)=
+        β*(∑p,DP X p)+∑l,DJ X l := by
+    rw [hamiltonian_eq_sum n β 1 (hchart X hX),hamiltonian_eq_sum n β 1 (hchart 0 hzero)]
+    simp only [action_identity_eq_sum,DP,DJ,plaquetteAction,Finset.sum_sub_distrib]
+    ring
+  have hp (p : Plaquette 4 (doubleIndex n)) : DP A p=∑j : s,DP (Pi.single j (A j)) p :=
+    plaquetteAction_colour_increment n p s b c hcolour A
+  have hj (l : CoTreeLink n) : DJ A l=∑j : s,DJ (Pi.single j (A j)) l :=
+    haarPotential_coordinate_increment n s b l A
+  rw [hinc A hA]
+  simp_rw [hinc _ (hs _)]
+  simp_rw [hp,hj]
+  rw [Finset.sum_comm (f := fun p j => DP (Pi.single j (A j)) p),
+    Finset.sum_comm (f := fun l j => DJ (Pi.single j (A j)) l)]
+  rw [Finset.mul_sum,Finset.sum_add_distrib]
+
+/-- The actual conditional Wilson law on any one colour class factors into
+its one-link conditional laws. The one-link potentials include the Haar term. -/
+theorem frozenSmallFieldLaw_eq_pi_of_colour (n : ℕ) (β : ℝ)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (c : Fin 4 × ZMod 2)
+    (hcolour : ∀l∈s,linkColour l.val.val=c) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) :
+    frozenSmallFieldLaw n β r s b=Measure.pi (fun j : s =>
+      (volume.restrict (Metric.ball (0 : Vector) r)).tilted (fun v =>
+        -(hamiltonian n β 1 (freezeCoordinates s b (Pi.single j v))-
+          hamiltonian n β 1 (freezeCoordinates s b 0)))) := by
+  let H : (s → Vector) → ℝ := fun A => hamiltonian n β 1 (freezeCoordinates s b A)
+  let μ : Measure (s → Vector) := volume.restrict (Metric.ball 0 r)
+  have hV : μ=Measure.pi (fun _ : s => volume.restrict (Metric.ball (0 : Vector) r)) :=
+    volume_restrict_pi_ball hr
+  change μ.tilted (fun A => -H A)=_
+  rw [←Mettapedia.ProbabilityTheory.ConditionalMoments.tilted_sum_pi]
+  rw [←hV]
+  rw [←tilted_add_const μ (fun A => -H A) (H 0)]
+  apply tilted_congr
+  filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+  have h := hamiltonian_colour_increment n β s b c hcolour hr.le hrπ hb A
+    (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le
+  change H A-H 0=∑j : s,(H (Pi.single j (A j))-H 0) at h
+  change -H A+H 0=∑j : s,-(H (Pi.single j (A j))-H 0)
+  rw [Finset.sum_neg_distrib,←h]
+  ring
 
 /-! ## Exact weighted integration on conditional charts -/
 

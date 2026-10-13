@@ -2062,25 +2062,8 @@ lemma variance_tilted_comp_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSp
   exact integral_tilted_comp_equiv e he H
     (fun y => (F y-(∫z,F z ∂ν.tilted (fun z => -H z)))^2)
 
-lemma measurePreserving_tilted_embedding {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
-    {f : S → T} {μ : Measure S} {ν : Measure T}
-    (hf : MeasurePreserving f μ ν) (hfe : MeasurableEmbedding f) (H : T → ℝ) :
-    MeasurePreserving f (μ.tilted (fun x => -H (f x))) (ν.tilted (fun x => -H x)) := by
-  refine ⟨hf.measurable,?_⟩
-  ext s hs
-  rw [Measure.map_apply hf.measurable hs,tilted_apply_eq_ofReal_integral' _ (hs.preimage hf.measurable),
-    tilted_apply_eq_ofReal_integral' _ hs]
-  have hZ := hf.integral_comp hfe (fun y => Real.exp (-H y))
-  rw [hZ]
-  congr 1
-  exact hf.setIntegral_preimage_emb hfe
-    (fun y => Real.exp (-H y)/(∫y,Real.exp (-H y) ∂ν)) s
-
-lemma measurePreserving_tilted_equiv {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
-    (e : S ≃ᵐ T) {μ : Measure S} {ν : Measure T} (he : MeasurePreserving e μ ν)
-    (H : T → ℝ) :
-    MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) :=
-  measurePreserving_tilted_embedding he e.measurableEmbedding H
+export Mettapedia.ProbabilityTheory.ConditionalMoments
+  (measurePreserving_tilted_embedding measurePreserving_tilted_equiv)
 
 lemma blockCoordinates_restrict {r : ℝ} (hr : 0≤r) :
     MeasurePreserving (blockCoordinates (ι := ι) (κ := κ))
@@ -3014,6 +2997,19 @@ variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
     [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
     [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)]
 
+omit [DecidableEq ι] [BorelSpace V] in
+/-- Reference volume on a sup-norm ball is the product of the individual
+ball restrictions. -/
+lemma volume_restrict_pi_ball {r : ℝ} (hr : 0<r) :
+    volume.restrict (Metric.ball (0 : ι → V) r)=
+      Measure.pi (fun _ : ι => volume.restrict (Metric.ball (0 : V) r)) := by
+  have hs : Metric.ball (0 : ι → V) r=Set.univ.pi (fun _ : ι => Metric.ball (0 : V) r) := by
+    ext A
+    simp only [Metric.mem_ball,dist_zero_right,Set.mem_pi,Set.mem_univ,true_implies]
+    exact pi_norm_lt_iff hr
+  rw [hs]
+  exact Measure.restrict_pi_pi _ _
+
 omit [Fintype ι] [FiniteDimensional ℝ V] [MeasureSpace V] [BorelSpace V]
   [Measure.IsAddHaarMeasure (volume : Measure V)] in
 lemma freezeCoordinates_freeze (s : Finset ι) (b : ι → V) (x y : s → V) :
@@ -3420,5 +3416,539 @@ theorem euclideanBlock_fiber_two_block_variance_le {r R : ℝ} (hr : 0<r) (hrR :
 
 
 end TwoBlockTensorization
+
+/-! ## Balanced finite partitions and exact conditional variance budgets -/
+
+section BalancedTensorization
+open _root_.ProbabilityTheory
+
+variable {ι κ V : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)]
+
+omit [DecidableEq ι] [DecidableEq κ] [BorelSpace V] in
+lemma measurePreserving_piCongrLeft_ball (e : κ ≃ ι) {r : ℝ} (hr : 0<r) :
+    MeasurePreserving (MeasurableEquiv.piCongrLeft (fun _ : ι => V) e)
+      (volume.restrict (Metric.ball (0 : κ → V) r))
+      (volume.restrict (Metric.ball (0 : ι → V) r)) := by
+  let E := MeasurableEquiv.piCongrLeft (fun _ : ι => V) e
+  have he : E ⁻¹' Metric.ball (0 : ι → V) r=Metric.ball (0 : κ → V) r := by
+    ext A
+    simp only [Set.mem_preimage,Metric.mem_ball,dist_zero_right,pi_norm_lt_iff hr]
+    simp only [E,MeasurableEquiv.coe_piCongrLeft,Equiv.piCongrLeft_apply,eq_rec_constant]
+    constructor
+    · intro h j
+      simpa only [e.symm_apply_apply] using h (e j)
+    · intro h i
+      exact h (e.symm i)
+  have h := (volume_measurePreserving_piCongrLeft (fun _ : ι => V) e).restrict_preimage_emb
+    E.measurableEmbedding (Metric.ball (0 : ι → V) r)
+  rw [he] at h
+  exact h
+
+omit [Fintype ι] [FiniteDimensional ℝ V] [BorelSpace V]
+  [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma freezeCoordinates_nested (s : Finset ι) (t : Finset s) (b : ι → V) (y : s → V)
+    (A : t → V) :
+    freezeCoordinates s b (freezeCoordinates t y A)=
+      freezeCoordinates (t.map (Function.Embedding.subtype _)) (freezeCoordinates s b y)
+        (MeasurableEquiv.piCongrLeft (fun _ : t.map (Function.Embedding.subtype _) => V)
+          (Finset.equivMap (Function.Embedding.subtype _) t) A) := by
+  let e := Finset.equivMap (Function.Embedding.subtype (fun i => i∈s)) t
+  ext i
+  by_cases hi : i∈s
+  · by_cases ht : (⟨i,hi⟩ : s)∈t
+    · have ht' : i∈t.map (Function.Embedding.subtype _) := Finset.mem_map.mpr ⟨⟨i,hi⟩,ht,rfl⟩
+      simp only [freezeCoordinates_apply,dite_eq_left hi,dite_eq_left ht,dite_eq_left ht']
+      simp only [MeasurableEquiv.coe_piCongrLeft,Equiv.piCongrLeft_apply,eq_rec_constant]
+      change A ⟨⟨i,hi⟩,ht⟩=A (e.symm ⟨i,ht'⟩)
+      congr 1
+      apply e.injective
+      rw [e.apply_symm_apply]
+      rfl
+    · have ht' : i∉t.map (Function.Embedding.subtype _) := by
+        intro h
+        obtain ⟨j,hj,hji⟩ := Finset.mem_map.mp h
+        have he : j=(⟨i,hi⟩ : s) := Subtype.ext hji
+        exact ht (he ▸ hj)
+      simp [freezeCoordinates_apply,hi,ht,ht']
+  · have ht' : i∉t.map (Function.Embedding.subtype _) := by
+      intro h
+      obtain ⟨j,_,hji⟩ := Finset.mem_map.mp h
+      exact hi (hji ▸ j.property)
+    simp [freezeCoordinates_apply,hi,ht']
+
+lemma variance_frozen_nested {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hF : Continuous F)
+    (s : Finset ι) (t : Finset s) (b : ι → V) (y : s → V) :
+    variance (fun A => F (freezeCoordinates s b (freezeCoordinates t y A)))
+      ((volume.restrict (Metric.ball 0 r)).tilted
+        (fun A => -H (freezeCoordinates s b (freezeCoordinates t y A))))=
+      variance (fun A => F (freezeCoordinates (t.map (Function.Embedding.subtype _))
+        (freezeCoordinates s b y) A))
+        ((volume.restrict (Metric.ball 0 r)).tilted
+          (fun A => -H (freezeCoordinates (t.map (Function.Embedding.subtype _))
+            (freezeCoordinates s b y) A))) := by
+  simp_rw [freezeCoordinates_nested]
+  let T := t.map (Function.Embedding.subtype (fun i => i∈s))
+  let e := MeasurableEquiv.piCongrLeft (fun _ : T => V)
+    (Finset.equivMap (Function.Embedding.subtype _) t)
+  exact variance_tilted_comp_equiv e (measurePreserving_piCongrLeft_ball _ hr)
+    (fun A => H (freezeCoordinates T (freezeCoordinates s b y) A))
+    (fun A => F (freezeCoordinates T (freezeCoordinates s b y) A))
+    (hF.comp (contDiff_freezeCoordinates T (freezeCoordinates s b y) (k := 2)).continuous).measurable
+
+lemma contDiff_two_variance_frozen {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (s : Finset ι) :
+    ContDiff ℝ 2 (fun b => variance (fun x => F (freezeCoordinates s b x))
+      ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x)))) := by
+  have he (b : ι → V) : variance (fun x => F (freezeCoordinates s b x))
+      ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x)))=
+      (∫x,(F (freezeCoordinates s b x))^2 ∂((volume.restrict (Metric.ball 0 r)).tilted
+        (fun x => -H (freezeCoordinates s b x))))-
+      (∫x,F (freezeCoordinates s b x) ∂((volume.restrict (Metric.ball 0 r)).tilted
+        (fun x => -H (freezeCoordinates s b x))))^2 := by
+    have hc := (hH.comp (contDiff_freezeCoordinates s b)).continuous
+    have := ball_tilted_probability (fun x => H (freezeCoordinates s b x)) hr hc.continuousOn
+    simpa only [Pi.pow_apply,Function.comp_def] using variance_eq_sub
+      (memLp_tilted_ball r _ _ (hF.continuous.comp (contDiff_freezeCoordinates s b (k := 2)).continuous) 2)
+  simp_rw [he]
+  exact (contDiff_two_integral_frozen hr H (fun x => (F x)^2) hH (hF.pow 2) s).sub
+    ((contDiff_two_integral_frozen hr H F hH hF s).pow 2)
+
+/-- Actual conditional variance after replacing the specified coordinates. -/
+def coordinateVariance (r : ℝ) (H F : (ι → V) → ℝ) (s : Finset ι) (b : ι → V) : ℝ :=
+  variance (fun x => F (freezeCoordinates s b x))
+    ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x)))
+
+/-- The conditional variance averaged under the original interacting law. -/
+def coordinateVarianceBudget (r : ℝ) (H F : (ι → V) → ℝ) (s : Finset ι) : ℝ :=
+  ∫b,coordinateVariance r H F s b
+    ∂((volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun x => -H x))
+
+lemma integral_frozen_eq_integral {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) (s : Finset ι) :
+    let μ := (volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun x => -H x)
+    (∫b,∫x,F (freezeCoordinates s b x) ∂((volume.restrict (Metric.ball 0 r)).tilted
+      (fun x => -H (freezeCoordinates s b x))) ∂μ)=∫b,F b ∂μ := by
+  dsimp only
+  rw [integral_congr_ae (euclideanBlock_integral_fiber_ae_condExp hr H F hH hF s),
+    integral_condExp]
+  exact (show Measurable (fun (b : ι → V) (i : {i // i∉s}) => b i) by fun_prop).comap_le
+
+omit [FiniteDimensional ℝ V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma coordinateVarianceBudget_nonneg (r : ℝ) (H F : (ι → V) → ℝ) (s : Finset ι) :
+    0≤coordinateVarianceBudget r H F s := integral_nonneg (fun _ => variance_nonneg _ _)
+
+lemma coordinateVarianceBudget_nested {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F)
+    (s : Finset ι) (t : Finset s) :
+    (∫b,∫y,variance (fun A => F (freezeCoordinates s b (freezeCoordinates t y A)))
+      ((volume.restrict (Metric.ball 0 r)).tilted
+        (fun A => -H (freezeCoordinates s b (freezeCoordinates t y A))))
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun A => -H (freezeCoordinates s b A)))
+        ∂((volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun x => -H x)))=
+      coordinateVarianceBudget r H F (t.map (Function.Embedding.subtype _)) := by
+  simp_rw [variance_frozen_nested hr H F hF.continuous]
+  exact integral_frozen_eq_integral hr H
+    (coordinateVariance r H F (t.map (Function.Embedding.subtype _))) hH
+    (contDiff_two_variance_frozen hr H F hH hF _) s
+
+lemma coordinateVariance_univ {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hF : Continuous F) (b : ι → V) :
+    coordinateVariance r H F Finset.univ b=
+      variance F ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)) := by
+  let e : ↥(Finset.univ : Finset ι) ≃ ι := Equiv.ofBijective (fun i => i.val)
+    ⟨Subtype.val_injective,fun i => ⟨⟨i,Finset.mem_univ i⟩,rfl⟩⟩
+  let E := MeasurableEquiv.piCongrLeft (fun _ : ι => V) e
+  have he (A : ↥(Finset.univ : Finset ι) → V) : freezeCoordinates Finset.univ b A=E A := by
+    ext i
+    simp only [freezeCoordinates_apply,Finset.mem_univ,dite_true,E,
+      MeasurableEquiv.coe_piCongrLeft,Equiv.piCongrLeft_apply,eq_rec_constant]
+    congr 1
+    apply e.injective
+    rw [e.apply_symm_apply]
+    rfl
+  unfold coordinateVariance
+  simp_rw [he]
+  exact variance_tilted_comp_equiv E (measurePreserving_piCongrLeft_ball e hr) H F hF.measurable
+
+lemma coordinateVarianceBudget_univ {r : ℝ} (hr : 0<r)
+    (H F : (ι → V) → ℝ) (hH : ContDiff ℝ 2 H) (hF : Continuous F) :
+    coordinateVarianceBudget r H F Finset.univ=
+      variance F ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)) := by
+  have := ball_tilted_probability H hr hH.continuous.continuousOn
+  unfold coordinateVarianceBudget
+  simp_rw [coordinateVariance_univ hr H F hF]
+  simp
+
+theorem coordinateVarianceBudget_split {r : ℝ} (hr : 0<r)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (t : Finset s) :
+    coordinateVarianceBudget r H F s≤(3+2*C/c)*
+      (coordinateVarianceBudget r H F (t.map (Function.Embedding.subtype _))+
+        coordinateVarianceBudget r H F (tᶜ.map (Function.Embedding.subtype _))) := by
+  let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+  let P (f : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (b : ι → EuclideanSpace ℝ (Fin 3)) :=
+    ∫y,f (freezeCoordinates s b y) ∂((volume.restrict (Metric.ball 0 r)).tilted
+      (fun y => -H (freezeCoordinates s b y)))
+  let U := coordinateVariance r H F (t.map (Function.Embedding.subtype _))
+  let W := coordinateVariance r H F (tᶜ.map (Function.Embedding.subtype _))
+  have hU : ContDiff ℝ 2 U := contDiff_two_variance_frozen hr H F hH hF _
+  have hW : ContDiff ℝ 2 W := contDiff_two_variance_frozen hr H F hH hF _
+  have hPU : ContDiff ℝ 2 (P U) := contDiff_two_integral_frozen hr H U hH hU s
+  have hPW : ContDiff ℝ 2 (P W) := contDiff_two_integral_frozen hr H W hH hW s
+  have hbound : ∀ᵐ b ∂μ,coordinateVariance r H F s b≤(3+2*C/c)*(P U b+P W b) := by
+    filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem measurableSet_ball)] with b hb
+    have hb' : ‖b‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hb
+    have h := euclideanBlock_fiber_two_block_variance_le hr (R := 3*r) (by linarith) H
+      (fun _ _ => hH.contDiffAt) hc hC hcurv hupper s b
+      (fun i _ => (norm_le_pi_norm b i).trans (by linarith))
+      (fun x => F (freezeCoordinates s b x)) (hF.comp (contDiff_freezeCoordinates s b)) t
+    dsimp only at h
+    simp_rw [variance_frozen_nested hr H F hF.continuous] at h
+    exact h
+  have hIL : Integrable (coordinateVariance r H F s) μ :=
+    (memLp_tilted_ball r _ _ (contDiff_two_variance_frozen hr H F hH hF s).continuous 1).integrable le_rfl
+  have hIU : Integrable (P U) μ := (memLp_tilted_ball r _ _ hPU.continuous 1).integrable le_rfl
+  have hIW : Integrable (P W) μ := (memLp_tilted_ball r _ _ hPW.continuous 1).integrable le_rfl
+  have h := integral_mono_ae hIL ((hIU.add hIW).const_mul (3+2*C/c)) hbound
+  rw [integral_const_mul] at h
+  simp only [Pi.add_apply] at h
+  rw [integral_add hIU hIW] at h
+  have heU : (∫b,P U b ∂μ)=coordinateVarianceBudget r H F (t.map (Function.Embedding.subtype _)) :=
+    integral_frozen_eq_integral hr H U hH hU s
+  have heW : (∫b,P W b ∂μ)=coordinateVarianceBudget r H F (tᶜ.map (Function.Embedding.subtype _)) :=
+    integral_frozen_eq_integral hr H W hH hW s
+  rw [heU,heW] at h
+  exact h
+
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- Balanced binary splitting pays once per depth. -/
+lemma cost_le_sum_bitPartition (cost : Finset ι → ℝ) {K : ℝ} (hK : 0≤K)
+    (hsplit : ∀s : Finset ι,∀p : ι → Prop,∀_ : DecidablePred p,
+      cost s≤K*(cost (s.filter p)+cost (s.filter (fun i => ¬p i))))
+    (k : ℕ) (s : Finset ι) (colour : ι → (Fin k → Bool)) :
+    cost s≤K^k*(∑c : Fin k → Bool,cost (s.filter (fun i => colour i=c))) := by
+  induction k generalizing s with
+  | zero =>
+    have he (c : Fin 0 → Bool) : s.filter (fun i => colour i=c)=s := by
+      ext i
+      simp [Subsingleton.elim (colour i) c]
+    simp only [he,pow_zero,one_mul]
+    simp
+  | succ k ih =>
+    let p : ι → Prop := fun i => colour i 0=true
+    let ctail : ι → (Fin k → Bool) := fun i => Fin.tail (colour i)
+    have h := hsplit s p inferInstance
+    have h₁ := ih (s.filter p) ctail
+    have h₂ := ih (s.filter (fun i => ¬p i)) ctail
+    have he (b : Bool) (c : Fin k → Bool) :
+        s.filter (fun i => colour i=Fin.cons b c)=
+          (s.filter (fun i => colour i 0=b)).filter (fun i => ctail i=c) := by
+      ext i
+      simp only [Finset.mem_filter]
+      have hc (f : Fin (k+1) → Bool) : f=Fin.cons b c↔f 0=b ∧ Fin.tail f=c := by
+        constructor
+        · rintro rfl;simp
+        · rintro ⟨h₀,ht⟩
+          rw [←Fin.cons_self_tail f,h₀,ht]
+      simp only [hc,ctail]
+      tauto
+    have hneg : s.filter (fun i => ¬p i)=s.filter (fun i => colour i 0=false) := by
+      ext i
+      simp only [Finset.mem_filter,p]
+      cases colour i 0 <;> simp
+    have hsum : (∑c : Fin (k+1) → Bool,cost (s.filter (fun i => colour i=c)))=
+        (∑c : Fin k → Bool,cost ((s.filter p).filter (fun i => ctail i=c)))+
+        (∑c : Fin k → Bool,cost ((s.filter (fun i => ¬p i)).filter (fun i => ctail i=c))) := by
+      rw [←(Fin.consEquiv (fun _ : Fin (k+1) => Bool)).sum_comp,
+        Fintype.sum_prod_type]
+      change (∑b : Bool,∑c : Fin k → Bool,cost (s.filter (fun i => colour i=Fin.cons b c)))=_
+      simp_rw [he]
+      rw [Fintype.sum_bool]
+      rw [hneg]
+    rw [hsum,pow_succ]
+    have hh := mul_le_mul_of_nonneg_left (add_le_add h₁ h₂) hK
+    nlinarith
+
+lemma coordinateVarianceBudget_filter_split {r : ℝ} (hr : 0<r)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (p : ι → Prop) [DecidablePred p] :
+    coordinateVarianceBudget r H F s≤(3+2*C/c)*
+      (coordinateVarianceBudget r H F (s.filter p)+
+        coordinateVarianceBudget r H F (s.filter (fun i => ¬p i))) := by
+  let t : Finset s := Finset.univ.filter (fun i => p i.val)
+  have he : t.map (Function.Embedding.subtype _)=s.filter p := by
+    ext i
+    simp only [Finset.mem_map,Function.Embedding.subtype_apply,Finset.mem_filter]
+    constructor
+    · rintro ⟨j,hj,rfl⟩
+      exact ⟨j.property,(Finset.mem_filter.mp hj).2⟩
+    · rintro ⟨hi,hp⟩
+      exact ⟨⟨i,hi⟩,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hp⟩,rfl⟩
+  have he' : tᶜ.map (Function.Embedding.subtype _)=s.filter (fun i => ¬p i) := by
+    ext i
+    simp only [Finset.mem_map,Function.Embedding.subtype_apply,Finset.mem_filter]
+    constructor
+    · rintro ⟨j,hj,rfl⟩
+      refine ⟨j.property,?_⟩
+      simpa only [t,Finset.mem_compl,Finset.mem_filter,Finset.mem_univ,true_and] using hj
+    · rintro ⟨hi,hp⟩
+      refine ⟨⟨i,hi⟩,?_,rfl⟩
+      simpa only [t,Finset.mem_compl,Finset.mem_filter,Finset.mem_univ,true_and] using hp
+  simpa only [he,he'] using coordinateVarianceBudget_split hr H F hH hF hc hC hcurv hupper s t
+
+/-- A partition encoded by `k` binary choices has a dimension-independent
+approximate tensorization constant with exponent `k`. -/
+theorem euclideanBlock_variance_bitPartition_le {r : ℝ} (hr : 0<r)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (k : ℕ) (colour : ι → (Fin k → Bool)) :
+    variance F ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (3+2*C/c)^k*(∑a : Fin k → Bool,
+        coordinateVarianceBudget r H F (Finset.univ.filter (fun i => colour i=a))) := by
+  have h := cost_le_sum_bitPartition (coordinateVarianceBudget r H F)
+    (show 0≤3+2*C/c by positivity)
+    (fun s p _ => coordinateVarianceBudget_filter_split hr H F hH hF hc hC hcurv hupper s p)
+    k Finset.univ colour
+  rw [coordinateVarianceBudget_univ hr H F hH hF.continuous] at h
+  exact h
+
+omit [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma coordinateVarianceBudget_congr_on_ball {r : ℝ} (hr : 0≤r)
+    (H J F : (ι → V) → ℝ) (he : ∀x,‖x‖≤r→H x=J x) (s : Finset ι) :
+    coordinateVarianceBudget r H F s=coordinateVarianceBudget r J F s := by
+  have hμ : (volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun x => -H x)=
+      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -J x) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    rw [he x (show ‖x‖≤r from (by simpa only [Metric.mem_ball,dist_zero_right] using hx : ‖x‖<r).le)]
+  unfold coordinateVarianceBudget
+  rw [hμ]
+  apply integral_congr_ae
+  filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
+    (ae_restrict_mem measurableSet_ball)] with b hb
+  have hb' : ‖b‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hb
+  unfold coordinateVariance
+  congr 1
+  apply tilted_congr
+  filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+  have hA' : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+  rw [he _ (norm_freezeCoordinates_le s b A hr hA'.le
+    (fun i _ => (norm_le_pi_norm b i).trans hb'.le))]
+
+theorem euclideanBlock_variance_bitPartition_le_of_local {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) (hF : ContDiff ℝ 2 F)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (k : ℕ) (colour : ι → (Fin k → Bool)) :
+    variance F ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (3+2*C/c)^k*(∑a : Fin k → Bool,
+        coordinateVarianceBudget r H F (Finset.univ.filter (fun i => colour i=a))) := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (2*r+R)/2) (R := R) (by linarith) (by linarith) hH
+  have heq (x : ι → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) : J=ᶠ[𝓝 x] H :=
+    hJeq x (hx.trans_lt (by linarith))
+  have h := euclideanBlock_variance_bitPartition_le hr J F hJ hF hc hC
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hcurv x hx w)
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hupper x hx w) k colour
+  have hμ : (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -J x)=
+      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
+    rw [(heq x (by linarith)).self_of_nhds]
+  have he (s : Finset ι) : coordinateVarianceBudget r J F s=coordinateVarianceBudget r H F s :=
+    coordinateVarianceBudget_congr_on_ball hr.le J H F
+      (fun x hx => (heq x (by linarith)).self_of_nhds) s
+  simpa only [hμ,he] using h
+
+
+end BalancedTensorization
+
+section SquareIntegrableTensorization
+open _root_.ProbabilityTheory
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped Classical
+
+variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+
+lemma coordinateVarianceBudget_eq_variance_sub_condExp {r : ℝ} (hr : 0<r)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F)
+    (s : Finset ι) :
+    let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+    coordinateVarianceBudget r H F s=variance
+      (F-μ[F | MeasurableSpace.comap (fun b (i : {i // i∉s}) => b i) inferInstance]) μ := by
+  dsimp only
+  unfold coordinateVarianceBudget coordinateVariance
+  rw [euclideanBlock_integral_variance_fiber hr H F hH hF s]
+  apply variance_congr
+  filter_upwards [euclideanBlock_integral_fiber_ae_condExp hr H F hH hF s] with b hb
+  simp only [Pi.sub_apply,hb]
+
+theorem euclideanBlock_variance_condExp_bitPartition_le {r : ℝ} (hr : 0<r)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ) (hH : ContDiff ℝ 2 H)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (k : ℕ) (colour : ι → (Fin k → Bool))
+    (F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hF : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))) :
+    let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+    variance F μ≤(3+2*C/c)^k*(∑a : Fin k → Bool,variance
+      (F-μ[F | MeasurableSpace.comap (fun b (i : {i // i∉Finset.univ.filter (fun i => colour i=a)}) => b i)
+        inferInstance]) μ) := by
+  let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+  have := ball_tilted_probability H hr hH.continuous.continuousOn
+  let m : (Fin k → Bool) → MeasurableSpace (ι → EuclideanSpace ℝ (Fin 3)) := fun a =>
+    MeasurableSpace.comap (fun b (i : {i // i∉Finset.univ.filter (fun i => colour i=a)}) => b i) inferInstance
+  have hm (a : Fin k → Bool) : m a≤(inferInstance : MeasurableSpace (ι → EuclideanSpace ℝ (Fin 3))) :=
+    (show Measurable (fun (b : ι → EuclideanSpace ℝ (Fin 3)) (i : {i // i∉Finset.univ.filter (fun i => colour i=a)}) => b i) by fun_prop).comap_le
+  apply variance_le_sum_condExp_of_smooth (ν := μ) m hm ((3+2*C/c)^k) _ F hF
+  intro G hG _
+  have h := euclideanBlock_variance_bitPartition_le hr H G hH hG hc hC hcurv hupper k colour
+  simp_rw [coordinateVarianceBudget_eq_variance_sub_condExp hr H G hH hG] at h
+  exact h
+
+/-- Approximate tensorization for every square-integrable observable under
+the actual bounded-domain law, requiring regularity only near the chart. -/
+theorem euclideanBlock_variance_condExp_bitPartition_le_of_local {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (k : ℕ) (colour : ι → (Fin k → Bool))
+    (F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hF : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))) :
+    let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+    variance F μ≤(3+2*C/c)^k*(∑a : Fin k → Bool,variance
+      (F-μ[F | MeasurableSpace.comap (fun b (i : {i // i∉Finset.univ.filter (fun i => colour i=a)}) => b i)
+        inferInstance]) μ) := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (2*r+R)/2) (R := R) (by linarith) (by linarith) hH
+  have heq (x : ι → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) : J=ᶠ[𝓝 x] H :=
+    hJeq x (hx.trans_lt (by linarith))
+  have hμ : (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -J x)=
+      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
+    rw [(heq x (by linarith)).self_of_nhds]
+  have hF' : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -J x)) := hμ ▸ hF
+  have h := euclideanBlock_variance_condExp_bitPartition_le hr J hJ hc hC
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hcurv x hx w)
+    (by intro x hx w;rw [(heq x hx).fderiv.fderiv_eq];exact hupper x hx w) k colour F hF'
+  dsimp only at h ⊢
+  simpa only [hμ] using h
+
+/-- Any finite colour labelling of cardinality `2^k` uses exactly `k`
+balanced levels, independently of the number of underlying coordinates. -/
+theorem euclideanBlock_variance_colours_le {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (k : ℕ) (hcard : Fintype.card κ=2^k) (colour : ι → κ)
+    (F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hF : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))) :
+    let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+    variance F μ≤(3+2*C/c)^k*(∑a : κ,variance
+      (F-μ[F | MeasurableSpace.comap (fun b (i : {i // i∉Finset.univ.filter (fun i => colour i=a)}) => b i)
+        inferInstance]) μ) := by
+  let e : κ ≃ (Fin k → Bool) := Fintype.equivOfCardEq (by simpa only [Fintype.card_fun,Fintype.card_bool,Fintype.card_fin] using hcard)
+  have h := euclideanBlock_variance_condExp_bitPartition_le_of_local hr hrR H hH hc hC hcurv hupper
+    k (fun i => e (colour i)) F hF
+  dsimp only at h ⊢
+  rw [←e.sum_comp] at h
+  let μ := (volume.restrict (Metric.ball (0 : ι → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H x)
+  let B (s : Finset ι) := variance (F-μ[F | MeasurableSpace.comap
+    (fun b (i : {i // i∉s}) => b i) inferInstance]) μ
+  change variance F μ≤(3+2*C/c)^k*(∑a : κ,B (Finset.univ.filter (fun i => e (colour i)=e a))) at h
+  change variance F μ≤(3+2*C/c)^k*(∑a : κ,B (Finset.univ.filter (fun i => colour i=a)))
+  have hs (a : κ) : Finset.univ.filter (fun i => e (colour i)=e a)=Finset.univ.filter (fun i => colour i=a) := by
+    ext i
+    simp only [Finset.mem_filter,Finset.mem_univ,true_and,e.injective.eq_iff]
+  simpa only [hs] using h
+
+end SquareIntegrableTensorization
+
+section CompactProductChart
+
+variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)]
+
+/-- Coordinatewise inclusion of the compact product chart. -/
+def closedBallPiInclusion (r : ℝ) (A : ι → Metric.closedBall (0 : V) r) : ι → V :=
+  fun i => (A i).val
+
+omit [DecidableEq ι] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma closedBallPiInclusion_norm_le {r : ℝ} (hr : 0≤r)
+    (A : ι → Metric.closedBall (0 : V) r) : ‖closedBallPiInclusion r A‖≤r := by
+  rw [pi_norm_le_iff_of_nonneg hr]
+  intro i
+  exact (by simpa only [closedBallPiInclusion,Metric.mem_closedBall,dist_zero_right] using (A i).property)
+
+omit [Fintype ι] [DecidableEq ι] [NormedSpace ℝ V] [FiniteDimensional ℝ V]
+  [MeasureSpace V] [BorelSpace V] [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma continuous_closedBallPiInclusion (r : ℝ) :
+    Continuous (closedBallPiInclusion (ι := ι) (V := V) r) := by
+  apply continuous_pi
+  intro i
+  exact continuous_subtype_val.comp (continuous_apply i)
+
+omit [DecidableEq ι] [Measure.IsAddHaarMeasure (volume : Measure V)] in
+lemma measurableEmbedding_closedBallPiInclusion (r : ℝ) :
+    MeasurableEmbedding (closedBallPiInclusion (ι := ι) (V := V) r) :=
+  (Topology.IsClosedEmbedding.piMap (fun _ : ι =>
+    (Metric.isClosed_closedBall : IsClosed (Metric.closedBall (0 : V) r)).isClosedEmbedding_subtypeVal)).measurableEmbedding
+
+omit [DecidableEq ι] in
+lemma measurePreserving_closedBallPiInclusion {r : ℝ} (hr : 0<r) :
+    MeasurePreserving (closedBallPiInclusion (ι := ι) (V := V) r)
+      (Measure.pi (fun _ : ι => closedBallProbability (E := V) r))
+      ((volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun _ => 0)) := by
+  have h := measurePreserving_pi (fun _ : ι => closedBallProbability (E := V) r)
+    (fun _ : ι => (volume.restrict (Metric.closedBall (0 : V) r)).tilted (fun _ => 0))
+    (fun _ => measurePreserving_closedBallProbability (E := V) r)
+  rw [volume_restrict_closedBall_eq_ball 0 hr.ne'] at h
+  rw [←Mettapedia.ProbabilityTheory.ConditionalMoments.tilted_sum_pi] at h
+  simp only [Finset.sum_const_zero] at h
+  rw [←volume_restrict_pi_ball hr] at h
+  exact h
+
+omit [DecidableEq ι] in
+/-- The product of compact one-link charts realizes the same normalized
+bounded-domain interacting measure exactly. -/
+lemma measurePreserving_closedBallPiInclusion_tilted {r : ℝ} (hr : 0<r)
+    (H : (ι → V) → ℝ) :
+    MeasurePreserving (closedBallPiInclusion (ι := ι) (V := V) r)
+      ((Measure.pi (fun _ : ι => closedBallProbability (E := V) r)).tilted
+        (fun A => -H (closedBallPiInclusion r A)))
+      ((volume.restrict (Metric.ball (0 : ι → V) r)).tilted (fun A => -H A)) := by
+  have h := measurePreserving_tilted_embedding (measurePreserving_closedBallPiInclusion (ι := ι) (V := V) hr)
+    (measurableEmbedding_closedBallPiInclusion r) H
+  have hi : Integrable (fun _ : ι → V => Real.exp 0) (volume.restrict (Metric.ball 0 r)) :=
+    (continuous_const.continuousOn.integrableOn_compact (isCompact_closedBall (0 : ι → V) r)).mono_set Metric.ball_subset_closedBall
+  rw [tilted_tilted hi,show ((fun _ : ι → V => (0:ℝ))+(fun A => -H A))=(fun A => -H A) by ext A;simp] at h
+  exact h
+
+end CompactProductChart
 
 end Mettapedia.ProbabilityTheory.LogConcave

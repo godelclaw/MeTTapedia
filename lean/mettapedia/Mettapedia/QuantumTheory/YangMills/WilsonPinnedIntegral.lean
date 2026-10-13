@@ -249,6 +249,96 @@ theorem expectation_weightedProject (ν₀ : Measure E) [IsProbabilityMeasure ν
   rw [average_mul_weightedProject, integral_average, integral_average]
   rfl
 
+open Mettapedia.ProbabilityTheory.ConditionalMoments in
+/-- The route's normalized weighted projection is an actual conditional
+expectation under the original interacting law. -/
+theorem weightedProject_ae_condExp_tilted (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (held : Finset X) (F : C(X → E,ℝ)) :
+    let μ := (Measure.pi (fun _ : X => ν₀)).tilted (fun b => Real.log (W b))
+    (weightedProject ν₀ W hW held F : (X → E) → ℝ)=ᵐ[μ]
+      μ[F | MeasurableSpace.comap (fun b (i : held) => b i) inferInstance] := by
+  let : Fintype held := Subtype.fintype (fun i => i∈held)
+  let μ := (Measure.pi (fun _ : X => ν₀)).tilted (fun b => Real.log (W b))
+  let out : (X → E) → (held → E) := fun b i => b i
+  let m₀ : MeasurableSpace (X → E) := inferInstance
+  let m := MeasurableSpace.comap out inferInstance
+  let : MeasurableSpace (X → E) := m₀
+  have hm : m≤m₀ := (show Measurable out by fun_prop).comap_le
+  let P := weightedProject ν₀ W hW held F
+  have hlog : Continuous (fun b => Real.log (W b)) := W.continuous.log (fun b => (hW b).ne')
+  have hμ : IsProbabilityMeasure μ := isProbabilityMeasure_tilted
+    (integrable_continuous (Measure.pi fun _ : X => ν₀) ⟨_,hlog.rexp⟩)
+  have : Nonempty E := nonempty_of_isProbabilityMeasure ν₀
+  let base : E := Classical.choice this
+  let ins : (held → E) → (X → E) := Function.updateFinset (fun _ => base) held
+  have hins : Continuous ins := by
+    apply continuous_pi
+    intro i
+    by_cases hi : i∈held
+    · simpa only [ins,Function.updateFinset,dite_eq_left hi] using continuous_apply (⟨i,hi⟩ : held)
+    · simpa only [ins,Function.updateFinset,dite_eq_right hi] using
+        (continuous_const : Continuous (fun _ : held → E => base))
+  have heP (b : X → E) : P (ins (out b))=P b := by
+    apply weightedProject_local ν₀ W hW held F
+    intro i hi
+    simp [ins,out,Function.updateFinset,hi]
+  have hPm : StronglyMeasurable[m] (P : (X → E) → ℝ) := by
+    have h : Measurable[m] ((P ∘ ins) ∘ out) :=
+      (P.continuous.comp hins).measurable.comp (comap_measurable out)
+    have he : (P ∘ ins) ∘ out=(P : (X → E) → ℝ) := funext heP
+    rw [he] at h
+    exact h.stronglyMeasurable
+  let B := held → E
+  let I := {i : X // i∉held} → E
+  let e : B × I ≃ᵐ (X → E) :=
+    (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : X => E) (fun i => i∈held)).symm
+  have he_apply (p : B × I) (i : X) : e p i=
+      if h : i∈held then p.1 ⟨i,h⟩ else p.2 ⟨i,h⟩ := rfl
+  have hec : Continuous e := by
+    apply continuous_pi
+    intro i
+    simp_rw [he_apply]
+    split_ifs <;> fun_prop
+  let νB : Measure B := Measure.pi (fun _ => ν₀)
+  let νI : Measure I := Measure.pi (fun _ => ν₀)
+  let J : B × I → ℝ := fun p => Real.log (W (e p))
+  let f : B × I → ℝ := fun p => F (e p)
+  let ν := (νB.prod νI).tilted J
+  have hJ : Continuous J := hlog.comp hec
+  have hf : Continuous f := F.continuous.comp hec
+  have hν : IsProbabilityMeasure ν := isProbabilityMeasure_tilted
+    (integrable_continuous (νB.prod νI) ⟨_,hJ.rexp⟩)
+  have hebase : MeasurePreserving e (νB.prod νI) (Measure.pi fun _ : X => ν₀) :=
+    (measurePreserving_piEquivPiSubtypeProd (fun _ : X => ν₀) (fun i => i∈held)).symm
+  have he : MeasurePreserving e ν μ := by
+    simpa only [neg_neg] using measurePreserving_tilted_equiv e hebase (fun b => -Real.log (W b))
+  have heM : Measurable[MeasurableSpace.comap Prod.fst (inferInstance : MeasurableSpace B),m] e := by
+    apply measurable_comap_iff.mpr
+    convert comap_measurable (Prod.fst : B × I → B) using 1
+    funext p i
+    change e p i = p.1 i
+    simp only [he_apply,dite_eq_left i.property]
+  apply ae_condExp_of_comp_ae_condExp he e.measurableEmbedding
+    measurable_fst.comap_le hm heM (integrable_continuous μ F) (integrable_continuous μ P) hPm
+  have h := integral_tilted_fiber_ae_condExp νB νI J f hJ hf
+  apply Filter.EventuallyEq.trans ?_ h
+  apply ae_of_all
+  rintro ⟨b,A⟩
+  change P (e (b,A))=_
+  change average ν₀ held (W*F) (e (b,A))/average ν₀ held W (e (b,A))=_
+  simp only [average_apply,ContinuousMap.mul_apply]
+  rw [integral_pin ν₀ held (e (b,A)) (fun ω => W ω*F ω),
+    integral_pin ν₀ held (e (b,A)) W]
+  rw [integral_tilted]
+  simp only [smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div]
+  have hfill (x : I) : fill held (e (b,A)) x=e (b,x) := by
+    funext i
+    by_cases hi : i∈held <;>
+      simp [fill,he_apply,hi]
+  simp only [hfill,J,f,Real.exp_log (hW _)]
+  rfl
+
 /-- Successive unnormalized integrations. Each term is the actual generated
 density used in the following step. The sequence stays on one fixed lattice. -/
 def densitySequence (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
