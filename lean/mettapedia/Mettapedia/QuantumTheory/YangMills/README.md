@@ -883,8 +883,8 @@ sum_j exp(eta* dist(i,j)) |(H^-1)_ij| <= C*/beta.
 ```
 
 The indices include all three color coordinates. This is a pointwise
-inverse-Hessian estimate. A spatial mixing inequality relating it to nonlinear
-covariance decay remains to be proved.
+inverse-Hessian estimate. The nonlinear covariance theorem below is proved
+separately through bounded-domain tensorization and exact local updates.
 
 `smallFieldLaw` is exact conditioning on the sup ball of radius r.
 For `0<r<=pi`, it is a probability measure with density
@@ -966,12 +966,59 @@ means. No small-field approximation of the whole-volume law is inferred.
 than one unit from the integrated subset leave its normalized law unchanged,
 at every real beta and 0<r<pi.
 
-These results supply scalar fluctuation control for a concrete version of
-v14 Appendix F.3 B2/J.6. Spatial covariance remains open. The finite-colour
-heat-bath approach needs volume-independent approximate tensorization on the
-actual product-ball law. Ascolani–Lavenant–Zanella, Corollary 3.7, assumes a
-globally defined finite convex potential; a bounded-domain passage is still
-required. The local Hessian ratio `2^23` is only a candidate constant.
+The same actual law now has a proved spatial covariance budget in
+`SU2WilsonSmallFieldSpatial`. The reusable bounded-domain theorem
+`LogConcave.euclideanBlock_variance_colours_le` gives the all-L2 constant
+`(3+2C/c)^k` for `2^k` colour blocks under the proved chart curvature
+hypotheses. The eight colours are direction and site parity; no two distinct
+links of one colour share a plaquette. For the Wilson curvature constants, fix
+
+```
+K = 16777219^3, gamma = 1/(8K), eta = gamma/16,
+C0 = C_V exp(gamma/2), Csp = 16 C0 exponentialVolumeBound 4 eta.
+```
+
+`smallFieldLaw_approximate_tensorization` bounds variance by K times the
+sum of the eight conditional variances. `variance_heatBath_le` contracts
+variance by `exp(-gamma)` per random-scan update. Invariance, symmetry and
+positivity are proved for the actual operator. The same K and contraction
+hold for any frozen subset whose exterior norms are at most `2r`, retaining
+the conditional means. The earlier background-dependent moment budgets
+also apply when the exterior norms are at most `r`.
+
+The existing normalized weighted projections have exact colour-wise product
+laws, including the Haar density, and continuous representatives on the
+compact chart. `compactHeatBath_iterate_ball` proves support expansion by
+at most one fine-lattice unit per update. Exact conditional factorization
+makes the early covariance corrections vanish for disjoint marks. Combining
+`floor(dist/4)` updates with Cauchy–Schwarz and the plaquette variance gives
+`plaquette_covariance_decay` and `plaquette_covariance_weighted_sum`:
+
+```
+|Cov(beta V_p, beta V_q)| <= C0 exp(-(gamma/8) separation(p,q)),
+sum_q exp(eta separation(p,q)) |Cov(beta V_p,beta V_q)| <= Csp.
+```
+
+All constants precede `beta>=beta*`, `0<r<=fluctuationRadius`, volume and
+plaquette. Separation is the original fine-lattice circle sup distance
+between plaquette base sites. Diagonal and nearby terms are included.
+`exists_uniform_plaquette_covariance` states this quantifier order;
+`exists_nonconstant_plaquette_with_spatial_budget` retains a positive-variance
+plaquette at each volume. The result concerns the identity-background
+product-ball conditioning. A frozen-exterior spatial row sum uniform in beta
+is not inferred from its contraction and shifted-mean budget.
+
+`chart_plaquette_covariance_budget` transports the bound through an actual
+selected integration: it bounds the weighted absolute value of the sum of
+exterior mean covariance and averaged fibre covariance. It does not give
+separate spatial bounds for those two terms. The original chart/complement
+identity remains necessary when returning to the unconditioned law.
+
+These results supply scalar and spatial fluctuation control on the specified
+chart for a concrete version of v14 Appendix F.3 B2/J.6. The independent
+bounded-domain proof does not invoke Ascolani–Lavenant–Zanella Corollary 3.7:
+its global finite-potential hypotheses do not directly cover the hard chart.
+The Hessian ratio `2^23` is not claimed as its tensorization constant here.
 The existing Maxwell diagnostic's `--comparison-side 6` mode gives the exact
 integer value `-28998` for the all-ones test of `diag(Q)-|offdiag(Q)|`.
 This excludes positivity of that tested comparison matrix, not other methods;
@@ -980,5 +1027,6 @@ it is computation rather than a Lean certificate.
 Local chart-complement costs, retained-background averaging, analytic
 cumulants with common radius loss, generated-interaction stability and the
 positive-time heat-kernel implementation remain separate.
-`currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`
-and `yangMillsWilsonSmallFieldNode` record the proved scope in `ProofState`.
+`currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`,
+`currentYangMillsSmallFieldSpatial_packet` and `yangMillsWilsonSmallFieldNode`
+record the proved scope in `ProofState`.

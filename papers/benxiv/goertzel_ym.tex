@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{12 October 2026}
+\date{13 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -74,9 +74,13 @@ before volume. Small retained-link backgrounds also have a proved interior
 minimum and a local analytic stationary branch, with an explicit cubic
 remainder for the full logarithmic Hamiltonian. A dimension-independent
 variance theorem now controls the actual ball-conditioned Wilson law and
-its admissible frozen-link laws, with explicit link and plaquette bounds,
-a nonconstant observable and exact conditional transport. Spatial nonlinear covariance,
-Gaussian comparison and uniform analytic cumulant control remain open.
+its admissible frozen-link laws. Eight-colour approximate tensorization and
+exact local conditional updates now give exponential spatial covariance and
+a weighted row sum for the actual nonlinear, physically normalized plaquettes
+on the identity-background chart. All constants precede volume, coupling and
+chart radius; a nonconstant observable and exact conditional transport are
+retained. Reconstruction under the original unconditioned law, retained-background
+averaging, Gaussian comparison and uniform analytic cumulant control remain open.
 These results concern the discarded sector and do not assert a mass for
 the full Maxwell field.
 
@@ -146,9 +150,10 @@ covariance budget. The actual nonlinear identity fiber now has uniform
 physical moments, an integrated local action comparison, exact logarithmic
 coordinates and nonlinear small-chart stiffness. A small retained-link chart
 admits an actual analytic center. The original product-ball chart now has
-volume-uniform scalar fluctuation bounds and exact local conditional laws.
-Spatial covariance, extension to the
-required background sectors and iteration remain open.
+volume-uniform scalar and spatial fluctuation bounds, proved through exact
+local conditional laws and an eight-colour contraction. Passing from that
+conditioned chart to the original law, extending to the required retained
+background sectors, and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -972,33 +977,112 @@ co-tree links. The whole-volume chart becomes rare as $N_n$ grows.
 Its fluctuation theorem is a local small-field ingredient, requiring a
 small-field/large-field decomposition for use under the original law.
 
-\paragraph{The remaining spatial estimate.}
-The scalar theorem controls the size of an individual fluctuation. A
-sufficient spatial target remains
+\paragraph{Spatial fluctuations of the actual nonlinear law.}
+The scalar estimate now extends to a spatially summable covariance bound
+on the same conditioned law. The proof uses local conditional updates;
+it preserves the ordered-product block and the original Haar Hamiltonian.
+
+\begin{theorem}[Spatial Wilson chart fluctuations; Lean]\label{thm:chart-spatial}
+Fix $r_{\mathrm f}$, $\beta_*$ and $C_V$ as above, and define
+\[
+ K=16777219^3,\qquad \gamma=\frac1{8K},\qquad
+ \eta=\frac\gamma{16},\qquad C_0=C_V e^{\gamma/2},
+\]
+\[
+ B_d(a)=d\left(\frac2{1-e^{-a/d}}\right)^d,\qquad
+ C_{\mathrm{sp}}=16C_0 B_4(\eta).
+\]
+These constants are fixed before coupling, radius and volume. For every
+$\beta\geq\beta_*$, $0<r\leq r_{\mathrm f}$, volume $n$ and fine plaquettes
+$p,q$ on the side-$2(n+3)$ torus,
+\[
+ \left|\operatorname{Cov}_{\nu^{(r)}_{n,\beta}}(\beta V_p,\beta V_q)\right|
+ \leq C_0 e^{-(\gamma/8)d(p,q)},
+\]
+and
 \begin{equation}\label{eq:small-field-covariance-target}
  \sup_p\sum_q e^{\eta d(p,q)}
- \left|\operatorname{Cov}_{\nu^{(r)}_{n,\beta}}
-       (\beta V_p,\beta V_q)\right|\leq C,
+ \left|\operatorname{Cov}_{\nu^{(r)}_{n,\beta}}(\beta V_p,\beta V_q)\right|
+ \leq C_{\mathrm{sp}}.
 \end{equation}
-with positive $r,\eta$, finite $C$ and a threshold $\beta_0$ chosen
-before volume and $\beta\geq\beta_0$.
-For a partition into finitely many colour classes, no two links of one
-class sharing a plaquette, the proposed heat-bath route requires
+Here $d(p,q)$ is the circle sup distance between the plaquettes' base
+sites in the original fine lattice. Diagonal, overlapping and nearby
+plaquettes are included. Every volume has an integrated-link plaquette
+with strictly positive variance satisfying the same row bound.
+\end{theorem}
+
+The following steps are proved in Lean.
+\begin{enumerate}
+\item \emph{Approximate tensorization on the product balls.}
+For a $C^2$ Hamiltonian on a neighbourhood of the doubled chart, with
+$cI\leq D^2H\leq CI$ there and $c>0$, a conditional-score estimate and
+the variance bound for conditional
+means give a two-block constant $3+2C/c$. Three balanced subdivisions into
+eight blocks give $(3+2C/c)^3$; smooth approximation extends the inequality
+to all $L^2$ observables. For the Wilson constants
+$c=\beta/16384$ and $C=512\beta$, this is $K$ above.
+Colour a fine link by its direction and the parity of the sum of its base
+coordinates. No two distinct links of one colour share a plaquette.
+Writing $P_cF=\mathbb E[F\mid\text{outside colour }c]$, one obtains
 \begin{equation}\label{eq:colour-at-target}
  \operatorname{Var}_{\nu^{(r)}}(F)
- \leq K_{\mathrm{AT}}\sum_c
-       \mathbb E_{\nu^{(r)}}\operatorname{Var}(F\mid\text{outside colour }c),
+ \leq K\sum_{c=1}^{8}\mathbb E_{\nu^{(r)}}(F-P_cF)^2.
 \end{equation}
-with both the number of colours and $K_{\mathrm{AT}}$ independent of volume.
-Conditional locality is proved; the finite-colour tensorization estimate
-and its spatial-decay consequence are not.
+The same $K$ applies on every frozen subset with exterior norms at most
+$2r$. For exterior norms at most $r$, the shifted-mean observable budgets
+above also apply; no uniform zero-mean assertion is added.
+
+\item \emph{Exact updates and contraction.}
+Within each colour the conditional law factors into its actual normalized
+one-link laws, including the Haar Jacobian. The existing weighted
+projections give continuous representatives on the compact chart and agree
+almost everywhere with $P_c$. Thus
+$T=\frac18\sum_c P_c$ preserves expectation, is self-adjoint and positive,
+and satisfies
+\[
+ \operatorname{Var}(T^jF)\leq e^{-\gamma j}\operatorname{Var}(F).
+\]
+The same contraction holds for the admissible frozen laws. This auxiliary
+conditional-update rate is not a physical transfer-matrix gap.
+
+\begin{samepage}
+\item \emph{Locality and summation.}
+One update expands a mark's support by at most one fine-lattice unit.
+When the two supports are disjoint, the colour-wise conditional product
+law makes their conditional covariance zero. Consequently
+$\operatorname{Cov}(F,G)=\operatorname{Cov}(T^jF,G)$ until the propagated
+supports meet. Plaquette marks have support within radius one of their
+base sites. Taking $j=\lfloor d(p,q)/4\rfloor$, then applying
+Cauchy--Schwarz and the variance bound $C_V$, gives the pointwise estimate.
+The factor $e^{\gamma/2}$ pays for rounding; the covariance exponent loses
+a factor two from Cauchy--Schwarz. The lattice growth estimate supplies
+$\sum_q e^{-\eta d(p,q)}\leq16B_4(\eta)$, retaining all orientations.\par
+\end{samepage}
+\end{enumerate}
+The rate is positive and volume-independent; the deliberately loose
+constants do not assert an optimal correlation length.
+
 Ascolani--Lavenant--Zanella \cite{alz}, Corollary~3.7 under Assumption~B,
-is a candidate input on Euclidean product spaces with globally defined
-finite potentials. Our hard chart and local curvature bounds require a
-proved domain passage. The Hessian ratio $512\cdot16384=2^{23}$ is only a
-candidate tensorization constant until that step is supplied. Passing from
-single-link updates to whole colour classes also requires their actual
-conditional factorization.
+treats a globally finite Euclidean potential $U=U_0+\sum_c U_c$, with
+convex $U_c$, globally block-smooth $U_0$ and the required weighted strong
+convexity. A hard product-ball chart does not directly instantiate those
+hypotheses. The proof above establishes the needed bounded-domain theorem
+independently; it does not claim their sharper Hessian-ratio constant
+$2^{23}$ for this chart.
+
+The exact conditional integration identity also gives
+\[
+ \sup_p\sum_q e^{\eta d(p,q)}
+ \left|\operatorname{Cov}_{\bar\nu}(P_S(\beta V_p),P_S(\beta V_q))
+  +\mathbb E_{\bar\nu}
+    \operatorname{Cov}_{\nu^{(r)}_{S,b}}(\beta V_p,\beta V_q)\right|
+ \leq C_{\mathrm{sp}}.
+\]
+The generated exterior law and conditional means remain in this expression.
+The estimate bounds their sum; it gives neither term a separate spatial
+budget. Frozen co-tree exteriors also remain distinct from retained coarse
+backgrounds. Reconstruction under the original law still requires the
+chart-complement covariance and mean differences displayed above.
 
 The tested absolute-value comparison matrix offers no shortcut. Let $Q$ be
 the one-colour Maxwell precision matrix $\operatorname{curl}^{T}\operatorname{curl}$
@@ -1010,8 +1094,9 @@ certificate. It rules out positivity of that particular comparison matrix;
 it does not exclude other coordinate choices or comparison arguments.
 
 These results establish coordinates, nonlinear stiffness, an interior
-analytic center and scalar fluctuation control for a concrete version of
-F.3 B2 and J.6. They do
+analytic center, scalar fluctuation control and a spatial covariance budget
+on the conditioned identity chart for a concrete version of F.3 B2 and J.6.
+They do
 not establish analytic cumulants with a common radius loss $r_0\to r_1$,
 or their stability under generated interactions. Appendix O.6's proposed
 $1.65$ is a fluctuation integral divided by its Gaussian approximation;
@@ -1095,8 +1180,12 @@ Four distinct obligations remain.
 The Gaussian spatial bounds, actual identity-fiber physical moments and
 nonlinear small-chart stiffness are proved. Theorem~\ref{thm:small-field-hessian}
 controls the inverse Hessian; Theorem~\ref{thm:chart-fluctuations} controls
-actual scalar variances and frozen-link laws. The spatial mixing estimate
-needed for \eqref{eq:small-field-covariance-target} remains open.
+actual scalar variances and frozen-link laws. Theorem~\ref{thm:chart-spatial}
+now proves \eqref{eq:small-field-covariance-target} on the conditioned
+identity chart. The remaining task is local small-field/large-field
+reconstruction under the original law and spatial control after averaging
+over retained backgrounds. A whole-volume chart restriction cannot discard
+its complement or its exact normalization.
 Theorem~\ref{thm:thermal-remainder} also pays the normalized
 local cubic remainder and compares its energy covariance under one nonlinear
 law. It gives no summable spatial factor. Summing that pointwise envelope
@@ -1118,8 +1207,10 @@ the replacement of $\beta V$ by the actual group-increment mark $\beta Q$
 under $\nu$, and the change from that nonlinear law and its coordinates to
 $\gamma$. The current local comparison addresses the first term pointwise.
 Theorem~\ref{thm:log-cubic} additionally controls the full logarithmic
-exponent on its small chart; its normalization and spatial covariance
-comparison still require separate estimates.
+exponent on its small chart. Theorem~\ref{thm:chart-spatial} gives absolute
+nonlinear spatial covariance there, but the normalized comparison with a
+specified Gaussian law and a vanishing comparison error require further
+estimates.
 The reflected-family tail estimate pays specified bad cells at $c=I$, but
 does not by itself give connected covariance decay.
 
@@ -1209,9 +1300,9 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b1c573d23}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9b661881b}}
 and its dependencies. The full semantic index is the
-\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
 
 \begin{description}
@@ -1242,7 +1333,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/b1c573d23990ec10b6d49b95c65c9e8e1450fc17/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -1293,6 +1384,24 @@ moment bounds, nonconstant plaquette and uniform quantifiers.
 conditional locality.\par
 \end{samepage}
 
+\item[Spatial nonlinear chart fluctuations.]
+\ymprob{LogConcave}, \path{euclideanBlock_variance_colours_le}, proves the
+bounded-domain all-$L^2$ tensorization theorem. In
+\ymlean{SU2WilsonSmallField}, \path{smallFieldLaw_approximate_tensorization}
+and \path{variance_heatBath_le} instantiate its constants; the corresponding
+frozen-law theorems retain arbitrary admissible co-tree exteriors.
+\ymlean{WilsonPinnedIntegral} identifies exact conditional product laws.
+\ymlean{SU2WilsonSmallFieldSpatial} proves
+\path{compactHeatBath_iterate_ball},
+\path{covariance_compactHeatBath_iterate_early},
+\path{plaquette_covariance_decay} and
+\path{plaquette_covariance_weighted_sum}.
+\path{exists_uniform_plaquette_covariance} records the quantifier order;
+\path{exists_nonconstant_plaquette_with_spatial_budget} retains nonvacuity.
+\path{chart_plaquette_covariance_budget} transports the complete covariance.
+\path{currentYangMillsSmallFieldSpatial_packet} in \ymlean{ProofState}
+collects the spatial estimate and frozen-exterior contraction.
+
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
 \ymlean{TwistDiagnostic}, \ymlean{StrongCouplingTwist},
@@ -1307,7 +1416,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $4832$ declarations in the twenty affected
+An exhaustive audit of $2539$ declarations in the eleven affected
 mathematical and proof-state modules
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
@@ -1342,14 +1451,17 @@ separately. Neither source supplies a Gaussian replacement for the
 constrained nonlinear measure.
 Bobkov and Ledoux's Proposition~2.1 \cite{bobkov-ledoux} treats a normalized
 strictly log-concave density on an open convex Euclidean domain. It gives a
-variance inequality, not the spatial covariance sum required here. The
-independent bounded-domain Lean proof also uses the marginalization idea
+variance inequality. Our spatial covariance sum additionally uses the
+proved finite-colour tensorization, exact factorization and locality.
+The independent bounded-domain Lean proof also uses the marginalization idea
 discussed in Carlen--Cordero-Erausquin--Lieb, Appendix~A \cite{ccel}; its
 barrier and local regularity arguments are proved separately. Helffer's
 Witten-Laplacian method \cite{helffer} motivates the operator route, but its
 stated real-spin interaction and domain hypotheses are not an identification
-with the constrained Wilson chart. Its boundary and operator estimates must
-be established for the actual law.
+with the constrained Wilson chart. We instead prove the bounded-domain
+heat-bath argument above, retaining the actual nonlinear measure. The
+ALZ global-potential hypotheses and the difference between its constant
+and the independently proved chart constant are recorded explicitly.
 Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
 nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
