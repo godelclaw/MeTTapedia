@@ -1737,4 +1737,15 @@ lemma pi_cond_logHaar_ball_eq {ι : Type*} [Fintype ι] {r : ℝ}
   · simpa only [Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub] using hp
   · simpa only [Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub] using hZ
 
+lemma ae_expChart_logChart : ∀ᵐu ∂su2Haar,expChart (logChart u)=u := by
+  rw [←map_expChart_logHaar]
+  apply (ae_map_iff continuous_expChart.measurable.aemeasurable
+    (measurableSet_eq_fun (continuous_expChart.measurable.comp measurable_logChart) measurable_id)).mpr
+  filter_upwards [logHaar_ae_chart] with a ha
+  simp only [Function.comp_apply,id_eq,logChart_expChart ha]
+lemma ae_pi_expChart_logChart {ι : Type*} [Fintype ι] :
+    ∀ᵐv ∂(volume : Measure (ι → SU2)),(fun l => expChart (logChart (v l)))=v := by
+  rw [MeasureTheory.volume_pi]
+  exact Measure.ae_eq_pi (fun _ => ae_expChart_logChart)
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

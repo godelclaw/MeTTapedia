@@ -1584,21 +1584,22 @@ theorem weightedProject_smallHaar_eq_frozen (n : ℕ) (β : ℝ) {r : ℝ}
     rw [expField_freeze]
     rfl
 
+lemma frozenSmallFieldLaw_probability_of_chart (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) := by
+  have := smallHaar_probability hr hrπ
+  have h := measurePreserving_frozenSmallFieldLaw n β hr hrπ s b hb
+  apply (Measure.isProbabilityMeasure_map_iff h.measurable.aemeasurable).mp
+  rw [h.map_eq]
+  exact isProbabilityMeasure_normalizedLaw _ _ (frozenGroupWeight_pos n β s (expField n b))
+
 theorem frozenSmallFieldLaw_probability_of_exterior_le (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
     (hb : ∀l∉s,‖b l‖≤2*r) : IsProbabilityMeasure (frozenSmallFieldLaw n β r s b) := by
-  apply ball_tilted_probability _ hr
-  intro A hA
-  have hn : ‖freezeCoordinates s b A‖≤2*r := norm_freezeCoordinates_le s b A (by positivity)
-    (by
-      have h : ‖A‖≤r := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
-      linarith) hb
   have hr1 : 2*r≤1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
-  have hπ : ∀l,‖freezeCoordinates s b A l‖<Real.pi := fun l =>
-    ((norm_le_pi_norm _ l).trans (hn.trans hr1)).trans_lt
-      (by linarith [Real.two_le_pi])
-  exact ((contDiffAt_hamiltonian_identity n β hπ).continuousAt.comp
-    (contDiff_freezeCoordinates s b (k := 2)).continuous.continuousAt).continuousWithinAt
+  have hrπ : r≤Real.pi := by linarith [Real.two_le_pi]
+  exact frozenSmallFieldLaw_probability_of_chart n β hr hrπ s b
+    (fun l hl => ((hb l hl).trans hr1).trans_lt (by linarith [Real.two_le_pi]))
 
 theorem frozenSmallFieldLaw_probability (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
@@ -4383,5 +4384,93 @@ theorem law_event_weighted_mean_budget (n : ℕ) {β : ℝ} (hβ : 0<β) (l : Co
     _ ≤ β*(∫A,‖A l‖^2 ∂law n β 1) := mul_le_mul_of_nonneg_left h hβ.le
     _ = ∫A,β*‖A l‖^2 ∂law n β 1 := (integral_const_mul _ _).symm
     _ ≤ _ := law_scaled_link_secondMoment_le n hβ l
+
+/-- Frozen logarithmic means equal the measurable logarithmic marks of the
+actual Haar kernel; no global continuity of the logarithm is assumed. -/
+lemma frozenMeanField_eq_logHaar_mean (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (l : CoTreeLink n) :
+    frozenMeanField n β r s b l=
+      ∫u,logChart (Function.updateFinset (expField n b) s u l)
+        ∂normalizedLaw (Measure.pi (fun _ : s => smallHaar r)) (frozenGroupWeight n β s (expField n b)) := by
+  have := frozenSmallFieldLaw_probability_of_chart n β hr hrπ s b hb
+  have hm := measurePreserving_frozenSmallFieldLaw n β hr hrπ s b hb
+  have hme : Measurable (fun u : s → SU2 => logChart (Function.updateFinset (expField n b) s u l)) :=
+    measurable_logChart.comp ((measurable_pi_apply l).comp (continuous_updateFinset (expField n b) s).measurable)
+  have hi := integral_map (μ := frozenSmallFieldLaw n β r s b) hm.measurable.aemeasurable hme.aestronglyMeasurable
+  rw [hm.map_eq] at hi
+  rw [hi]
+  have he : (fun A : s → Vector => logChart (Function.updateFinset (expField n b) s
+      (fun k => expChart (A k)) l))=ᵐ[frozenSmallFieldLaw n β r s b]
+      (fun A => freezeCoordinates s b A l) := by
+    filter_upwards [frozenSmallFieldLaw_ae_ball n β r s b] with A hA
+    rw [←expField_freeze]
+    change logChart (expChart (freezeCoordinates s b A l))=_
+    apply logChart_expChart
+    by_cases hl : l∈s
+    · simpa only [freezeCoordinates_apply,dite_eq_left hl] using ((norm_le_pi_norm A ⟨l,hl⟩).trans_lt hA).trans_le hrπ
+    · simpa only [freezeCoordinates_apply,dite_eq_right hl] using hb l hl
+  rw [integral_congr_ae he]
+  by_cases hl : l∈s
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_left hl]
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_right hl,integral_const,probReal_univ,one_smul]
+
+lemma frozenMeanField_coordinate_eq_fullHaar_mean (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (l : CoTreeLink n) (i : Fin 3) :
+    (frozenMeanField n β r s b l) i=
+      ∫v,(logChart (pin sᶜ (expField n b) v l)) i
+        ∂(Measure.pi (fun _ : CoTreeLink n => smallHaar r)).tilted
+          (fun v => Real.log (reducedWeight n β 1 (pin sᶜ (expField n b) v))) := by
+  have := smallHaar_probability hr hrπ
+  rw [integral_tilted_pin_compl _ _ (reducedWeight_pos n β 1) s (expField n b)
+    (fun v => (logChart (v l)) i) ((EuclideanSpace.proj i).continuous.measurable.comp
+      (measurable_logChart.comp (measurable_pi_apply l)))]
+  rw [frozenMeanField_eq_logHaar_mean n β hr hrπ s b hb l]
+  rw [normalizedLaw_eq_tilted_log _ _ (frozenGroupWeight_pos n β s (expField n b))]
+  let μ := (Measure.pi (fun _ : s => smallHaar r)).tilted
+    (fun A => Real.log (reducedWeight n β 1 (Function.updateFinset (expField n b) s A)))
+  have : IsProbabilityMeasure μ := isProbabilityMeasure_tilted
+    (integrable_continuous _ ⟨_,(frozenGroupWeight n β s (expField n b)).continuous.log
+      (fun u => (frozenGroupWeight_pos n β s (expField n b) u).ne') |>.rexp⟩)
+  have hfi : Integrable (fun u : s → SU2 => logChart (Function.updateFinset (expField n b) s u l)) μ := by
+    apply (MemLp.of_bound (measurable_logChart.comp ((measurable_pi_apply l).comp
+      (continuous_updateFinset (expField n b) s).measurable)).aestronglyMeasurable Real.pi
+      (ae_of_all _ (fun u => (norm_logChart_lt_pi _).le)) : MemLp _ 1 μ).integrable le_rfl
+  exact ((EuclideanSpace.proj i).integral_comp_comm hfi).symm
+
+lemma norm_extendField_mono (n : ℕ) (A B : LogField n)
+    (hAB : ∀l,‖A l‖≤‖B l‖) (l : Link 4 (doubleIndex n)) :
+    ‖extendField n A l‖≤‖extendField n B l‖ := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first,extendField_first,le_refl]
+  · simp only [blockIndexEquiv_second,extendField_second,le_refl]
+  · simp only [blockIndexEquiv_unused,extendField_unused]
+    split_ifs
+    · exact le_rfl
+    · exact hAB _
+
+lemma plaquetteGradientMajorant_mono (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (A B : LogField n)
+    (hAB : ∀l,‖A l‖≤‖B l‖) : plaquetteGradientMajorant n p A≤plaquetteGradientMajorant n p B := by
+  apply mul_le_mul_of_nonneg_left ?_ (sq_nonneg _)
+  apply Finset.sum_le_sum
+  intro i hi
+  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr
+  exact norm_extendField_mono n A B hAB (linkAt p i)
+
+/-- Deleting distant exterior coordinates can only decrease the squared
+mean budgets. Integrated means use exactly the same normalized law. -/
+lemma norm_frozenMeanField_collar_le (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (l : CoTreeLink n) :
+    ‖frozenMeanField n β r s (collarExterior n s b) l‖≤‖frozenMeanField n β r s b l‖ := by
+  by_cases hl : l∈s
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_left hl]
+    rw [frozenSmallFieldLaw_eq_collar n β s b hr hrπ hb]
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_right hl,collarExterior]
+    split_ifs
+    · exact le_rfl
+    · simpa only [norm_zero] using norm_nonneg (b l)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

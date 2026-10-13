@@ -1608,4 +1608,104 @@ theorem abs_fderiv_coordinateMean_le_of_collar (b : LogField R.n)
 
 end FrozenChart
 
+namespace FrozenChart
+variable (R : FrozenChart)
+
+lemma plaquette_freeze_eq_of_disjoint (p : Plaquette 4 (doubleIndex R.n))
+    (hp : ¬∃l∈R.links,l.val.val∈support p) (b : LogField R.n)
+    (A B : R.links → Vector) :
+    plaquetteAction R.n p (freezeCoordinates R.links b A)=
+      plaquetteAction R.n p (freezeCoordinates R.links b B) := by
+  change logarithmicPlaquette (plaquetteField R.n p (freezeCoordinates R.links b A))=
+    logarithmicPlaquette (plaquetteField R.n p (freezeCoordinates R.links b B))
+  apply congrArg logarithmicPlaquette
+  apply plaquetteField_congr
+  intro l hl
+  have hls : l∉R.links := fun h => hp ⟨l,h,hl⟩
+  simp only [freezeCoordinates_apply,dite_eq_right hls]
+
+lemma plaquette_freeze_eq_collar (b : LogField R.n)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (p : Plaquette 4 (doubleIndex R.n))
+    (hp : ∃l∈R.links,l.val.val∈support p) (A : R.links → Vector) :
+    R.β*plaquetteAction R.n p (freezeCoordinates R.links b A)=
+      R.β*plaquetteAction R.n p (freezeCoordinates R.links R.exterior A) := by
+  apply R.plaquette_collar p hp
+  intro l hl
+  by_cases hls : l∈R.links
+  · simp only [freezeCoordinates_apply,dite_eq_left hls]
+  · have hlc : l∈interactionCollar R.n R.links := (Finset.mem_union.mp hl).resolve_left hls
+    simp only [freezeCoordinates_apply,dite_eq_right hls]
+    rw [←hcollar]
+    simp only [collarExterior,ite_eq_left hlc]
+
+/-- Distant exterior fields change outside-only plaquettes by constants, which
+cancel in covariance. Thus the full frozen covariance depends only on the collar. -/
+theorem plaquette_covariance_eq_collar (b : LogField R.n)
+    (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (p q : Plaquette 4 (doubleIndex R.n)) :
+    covariance (fun A => R.β*plaquetteAction R.n p (freezeCoordinates R.links b A))
+      (fun A => R.β*plaquetteAction R.n q (freezeCoordinates R.links b A))
+      (frozenSmallFieldLaw R.n R.β R.r R.links b)=
+      covariance (R.plaquette p) (R.plaquette q) R.law := by
+  rw [frozenSmallFieldLaw_eq_collar R.n R.β R.links b R.radius_pos R.radius_pi hb,hcollar]
+  have := R.probability
+  rw [←covariance_comp_embedding R.measurePreserving_law
+    (measurableEmbedding_closedBallPiInclusion R.r)]
+  by_cases hp : ∃l∈R.links,l.val.val∈support p
+  · by_cases hq : ∃l∈R.links,l.val.val∈support q
+    · apply covariance_congr_ae
+      · exact ae_of_all _ (fun A => R.plaquette_freeze_eq_collar b hcollar p hp _)
+      · exact ae_of_all _ (fun A => R.plaquette_freeze_eq_collar b hcollar q hq _)
+    · have hleft : (fun A : R.Field => R.β*plaquetteAction R.n q
+          (freezeCoordinates R.links b (closedBallPiInclusion R.r A)))=
+        fun _ => R.β*plaquetteAction R.n q (freezeCoordinates R.links b 0) := by
+        funext A
+        exact congrArg (fun x => R.β*x) (R.plaquette_freeze_eq_of_disjoint q hq b _ 0)
+      have hright : (R.plaquette q : R.Field → ℝ)=
+        fun _ => R.β*plaquetteAction R.n q (freezeCoordinates R.links R.exterior 0) := by
+        funext A
+        exact congrArg (fun x => R.β*x) (R.plaquette_freeze_eq_of_disjoint q hq R.exterior _ 0)
+      simp only [Function.comp_def,hleft,hright,covariance_const_right]
+  · have hleft : (fun A : R.Field => R.β*plaquetteAction R.n p
+        (freezeCoordinates R.links b (closedBallPiInclusion R.r A)))=
+      fun _ => R.β*plaquetteAction R.n p (freezeCoordinates R.links b 0) := by
+      funext A
+      exact congrArg (fun x => R.β*x) (R.plaquette_freeze_eq_of_disjoint p hp b _ 0)
+    have hright : (R.plaquette p : R.Field → ℝ)=
+      fun _ => R.β*plaquetteAction R.n p (freezeCoordinates R.links R.exterior 0) := by
+      funext A
+      exact congrArg (fun x => R.β*x) (R.plaquette_freeze_eq_of_disjoint p hp R.exterior _ 0)
+    simp only [Function.comp_def,hleft,hright,covariance_const_left]
+
+/-- The actual frozen Wilson law allows arbitrary distant logarithmic fields;
+only its interaction collar enters the shifted-mean covariance budget. -/
+theorem abs_plaquette_covariance_le_of_collar (b : LogField R.n)
+    (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (hR : ∀l∉R.links,‖R.exterior l‖≤R.r)
+    (p q : Plaquette 4 (doubleIndex R.n)) :
+    |covariance (fun A => R.β*plaquetteAction R.n p (freezeCoordinates R.links b A))
+      (fun A => R.β*plaquetteAction R.n q (freezeCoordinates R.links b A))
+      (frozenSmallFieldLaw R.n R.β R.r R.links b)|≤
+      ((R.plaquetteBudget p+R.plaquetteBudget q)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  rw [R.plaquette_covariance_eq_collar b hb hcollar]
+  exact R.plaquette_covariance_decay hR p q
+lemma plaquetteBudget_le_uncapped (b : LogField R.n)
+    (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (p : Plaquette 4 (doubleIndex R.n)) :
+    R.plaquetteBudget p≤plaquetteVarianceConstant+16384*R.β*
+      plaquetteGradientMajorant R.n p (frozenMeanField R.n R.β R.r R.links b) := by
+  unfold plaquetteBudget
+  rw [←hcollar]
+  have hm := plaquetteGradientMajorant_mono R.n p _ _
+    (norm_frozenMeanField_collar_le R.n R.β R.radius_pos R.radius_pi R.links b hb)
+  have hβ : 0≤16384*R.β := mul_nonneg (by norm_num)
+    (couplingThreshold_pos.trans_le R.coupling).le
+  exact add_le_add_right (mul_le_mul_of_nonneg_left hm hβ) plaquetteVarianceConstant
+end FrozenChart
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial

@@ -201,6 +201,20 @@ lemma covariance_cond_finite_fibers [IsProbabilityMeasure μ] (P : X → ι)
   ring
 
 variable [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
+/-- Exact measure transport can vary with the pattern without enlarging the
+summed conditional-mean budget. -/
+lemma sum_pattern_transport_condExp_norm_sq_le {Y : Type*} [MeasurableSpace Y]
+    {μ : Measure Y} [IsFiniteMeasure μ] (P : Y → ι)
+    (hP : ∀i,MeasurableSet {y | P y=i}) (ρ : ι → Measure X) [∀i,IsFiniteMeasure (ρ i)]
+    (f : ι → X → Y) (hf : ∀i,MeasurePreserving (f i) (ρ i) (ProbabilityTheory.cond μ {y | P y=i}))
+    (m : ι → MeasurableSpace X) (hm : ∀i,m i≤m₀) {F : Y → V} (hF : MemLp F 2 μ) :
+    (∑i,μ.real {y | P y=i}*(∫x,‖MeasureTheory.condExp (m i) (ρ i) (F ∘ f i) x‖^2 ∂ρ i))≤
+      ∫y,‖F y‖^2 ∂μ := by
+  let : MeasurableSpace X := m₀
+  rw [setIntegral_finite_fibers P hP hF.norm.integrable_sq]
+  exact Finset.sum_le_sum (fun i _ => event_weighted_transport_condExp_norm_sq_le_setIntegral
+    (hf i) (hP i) (hm i) hF)
+
 /-- Conditional means can be summed over a full finite pattern partition
 without multiplying their moment budget by the number of patterns. The
 conditioning sigma-algebra may itself depend on the selected pattern. -/
@@ -210,13 +224,9 @@ lemma sum_pattern_condExp_norm_sq_le (P : X → ι)
     (∑i,μ.real {x | P x=i}*(∫x,‖MeasureTheory.condExp (m i)
       (ProbabilityTheory.cond μ {x | P x=i}) F x‖^2 ∂ProbabilityTheory.cond μ {x | P x=i}))≤
       ∫x,‖F x‖^2 ∂μ := by
-  let : MeasurableSpace X := m₀
-  rw [setIntegral_finite_fibers P hP hF.norm.integrable_sq]
-  apply Finset.sum_le_sum
-  intro i hi
-  have h := event_weighted_transport_condExp_norm_sq_le_setIntegral
-    (MeasurePreserving.id (ProbabilityTheory.cond μ {x | P x=i})) (hP i) (hm i) hF
-  exact h
+  simpa only [Function.comp_id] using sum_pattern_transport_condExp_norm_sq_le
+    P hP (fun i => ProbabilityTheory.cond μ {x | P x=i}) (fun _ => id)
+    (fun i => MeasurePreserving.id _) m hm hF
 
 end FinitePatterns
 

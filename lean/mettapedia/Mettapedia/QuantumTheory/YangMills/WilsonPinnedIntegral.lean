@@ -465,13 +465,13 @@ lemma continuous_updateFinset (b : X → E) (s : Finset X) :
       (continuous_const : Continuous (fun _ : s → E => b i))
 
 omit [CompactSpace E] in
-lemma integral_pin_compl (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
-    (s : Finset X) (b : X → E) (F : C(X → E,ℝ)) :
+lemma integral_pin_compl_of_measurable (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (s : Finset X) (b : X → E) (F : (X → E) → ℝ) (hF : Measurable F) :
     (∫ω,F (pin sᶜ b ω) ∂Measure.pi (fun _ : X => ν₀))=
       ∫A,F (Function.updateFinset b s A) ∂Measure.pi (fun _ : s => ν₀) := by
   have h := integral_map (μ := Measure.pi (fun _ : X => ν₀))
     (measurePreserving_pi_restrict (fun _ : X => ν₀) s).measurable.aemeasurable
-    ((F.continuous.comp (continuous_updateFinset b s)).aestronglyMeasurable)
+    ((hF.comp (continuous_updateFinset b s).measurable).aestronglyMeasurable)
   rw [(measurePreserving_pi_restrict (fun _ : X => ν₀) s).map_eq] at h
   convert h.symm using 1
   · congr 1
@@ -480,6 +480,26 @@ lemma integral_pin_compl (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
     funext i
     by_cases hi : i∈s <;> simp [Function.updateFinset,pin,hi]
   all_goals congr!
+
+omit [CompactSpace E] in
+lemma integral_tilted_pin_compl (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (s : Finset X) (b : X → E)
+    (F : (X → E) → ℝ) (hF : Measurable F) :
+    (∫ω,F (pin sᶜ b ω) ∂(Measure.pi (fun _ : X => ν₀)).tilted
+      (fun ω => Real.log (W (pin sᶜ b ω))))=
+      ∫A,F (Function.updateFinset b s A) ∂(Measure.pi (fun _ : s => ν₀)).tilted
+        (fun A => Real.log (W (Function.updateFinset b s A))) := by
+  rw [integral_tilted,integral_tilted]
+  simp only [Real.exp_log (hW _),smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div,integral_div,
+    integral_pin_compl_of_measurable ν₀ s b (fun v => W v*F v) (W.continuous.measurable.mul hF),
+    integral_pin_compl_of_measurable ν₀ s b W W.continuous.measurable]
+omit [CompactSpace E] in
+lemma integral_pin_compl (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (s : Finset X) (b : X → E) (F : C(X → E,ℝ)) :
+    (∫ω,F (pin sᶜ b ω) ∂Measure.pi (fun _ : X => ν₀))=
+      ∫A,F (Function.updateFinset b s A) ∂Measure.pi (fun _ : s => ν₀) :=
+  integral_pin_compl_of_measurable ν₀ s b F F.continuous.measurable
 
 /-- Integrating a complementary held set is exactly the normalized law of
 its remaining coordinates. -/

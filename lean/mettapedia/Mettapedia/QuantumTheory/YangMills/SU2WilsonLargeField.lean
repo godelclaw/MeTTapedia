@@ -786,4 +786,169 @@ theorem law_covariance_badPartition (n : ℕ) (β r : ℝ)
   covariance_cond_finite_fibers (coordinateBad n r) (measurableSet_coordinateBad_event n r)
     (law_memLp n β 1 F hF 2) (law_memLp n β 1 G hG 2)
 
+def groupBad (n : ℕ) (r : ℝ) (v : Field n) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => v l∉chartBall r)
+lemma patternSet_eq_groupBad (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) :
+    patternSet n r B={v | groupBad n r v=B} := by
+  ext v
+  simp only [patternSet,Set.mem_pi,Set.mem_univ,true_implies,Set.mem_ofPred_eq,
+    groupBad,Finset.ext_iff,Finset.mem_filter,Finset.mem_univ,true_and]
+  apply forall_congr'
+  intro l
+  by_cases hl : l∈B <;> simp [hl]
+lemma measurableSet_groupBad_event (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (B : Finset (CoTreeLink n)) :
+    MeasurableSet {v : Field n | groupBad n r v=B} := by
+  rw [←patternSet_eq_groupBad]
+  exact measurableSet_patternSet n hrπ B
+
+lemma patternRegionJointLaw_probability (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) :
+    IsProbabilityMeasure (patternRegionJointLaw n β r B s) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  exact isProbabilityMeasure_normalizedLaw _ _ (regionWeight_pos n β s)
+
+/-- Actual joint kernels, summed over the complete pattern partition, pay
+one original thermal budget. Region and retained sigma-algebra may depend on
+the pattern. -/
+theorem patternRegion_logMean_budget (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (l : CoTreeLink n)
+    (m : Finset (CoTreeLink n) → MeasurableSpace (Field n × Field n))
+    (hm : ∀B,m B≤MeasurableSpace.prod MeasurableSpace.pi MeasurableSpace.pi) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (∫p,β*‖MeasureTheory.condExp (m B) (patternRegionJointLaw n β r B (s B))
+        (fun q : Field n × Field n => logChart (pin (s B)ᶜ q.1 q.2 l)) p‖^2
+        ∂patternRegionJointLaw n β r B (s B)))≤2*thermalLinkBudget := by
+  let : MeasurableSpace (Field n × Field n) := MeasurableSpace.prod MeasurableSpace.pi MeasurableSpace.pi
+  have hi (B : Finset (CoTreeLink n)) := patternRegionJointLaw_probability n β hr hrπ B (s B)
+  have h := sum_pattern_transport_condExp_norm_sq_le (μ := reducedLaw n β 1)
+    (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (fun B => patternRegionJointLaw n β r B (s B))
+    (fun B p => pin (s B)ᶜ p.1 p.2)
+    (fun B => by rw [←patternSet_eq_groupBad];exact measurePreserving_patternRegionJointLaw n β hr hrπ B (s B) (hs B))
+    m hm (reduced_logCoordinate_memLp n β l)
+  simp only [Function.comp_def] at h
+  apply le_trans ?_ (reduced_logCoordinate_secondMoment_le n hβ l)
+  rw [integral_const_mul]
+  convert mul_le_mul_of_nonneg_left h hβ.le using 1
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro B hB
+  rw [integral_const_mul,patternSet_eq_groupBad]
+  ring
+
+theorem patternProject_square_budget (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hs : Disjoint s B)
+    (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ B
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    (reducedLaw n β 1).real (patternSet n r B)*
+      expectation (patternHaar n r B) (marginal ν (regionWeight n β s))
+        ((project ν (regionWeight n β s) (regionWeight_pos n β s) (F.comp (pinMap sᶜ)))^2)
+      ≤∫v in patternSet n r B,(F v)^2 ∂reducedLaw n β 1 := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+  dsimp only
+  apply (mul_le_mul_of_nonneg_left
+    (expectation_project_sq_le (patternHaar n r B) ν (regionWeight n β s) (regionWeight_pos n β s)
+      (F.comp (pinMap sᶜ))) (measureReal_nonneg)).trans
+  have he : expectation ((patternHaar n r B).prod ν) (regionWeight n β s) ((F.comp (pinMap sᶜ))^2)=
+      ∫v,(F v)^2 ∂ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B) := by
+    rw [←integral_normalizedLaw _ _ (regionWeight_pos n β s)]
+    have hm := measurePreserving_patternRegionJointLaw n β hr hrπ B s hs
+    have h := integral_map (μ := patternRegionJointLaw n β r B s) hm.measurable.aemeasurable
+      ((F.continuous.pow 2).aestronglyMeasurable)
+    rw [hm.map_eq] at h
+    exact h.symm
+  rw [he,integral_cond_mul (measurableSet_patternSet n hrπ.le B)]
+
+/-- The generated exterior weights retain one global L2 mark budget across
+all patterns, including their actual original probabilities. -/
+theorem sum_patternProject_square_budget (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      expectation (patternHaar n r B) (marginal ν (regionWeight n β (s B)))
+        ((project ν (regionWeight n β (s B)) (regionWeight_pos n β (s B))
+          (F.comp (pinMap (s B)ᶜ)))^2))≤∫v,(F v)^2 ∂reducedLaw n β 1 := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ
+  dsimp only
+  apply (Finset.sum_le_sum (fun B _ => patternProject_square_budget n β hr hrπ B (s B) (hs B) F)).trans_eq
+  simp_rw [patternSet_eq_groupBad]
+  exact (setIntegral_finite_fibers (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (integrable_continuous (reducedLaw n β 1) (F^2))).symm
+
+/-- The generated exterior expectation is the original selected-pattern
+expectation, with the exact Wilson weight and both normalizers retained. -/
+theorem patternProject_expectation (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hs : Disjoint s B)
+    (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ B
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    expectation (patternHaar n r B) (marginal ν (regionWeight n β s))
+      (project ν (regionWeight n β s) (regionWeight_pos n β s) (F.comp (pinMap sᶜ)))=
+      ∫v,F v ∂ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  dsimp only
+  rw [expectation_project,←integral_normalizedLaw _ _ (regionWeight_pos n β s)]
+  have hm := measurePreserving_patternRegionJointLaw n β hr hrπ B s hs
+  have h := integral_map (μ := patternRegionJointLaw n β r B s) hm.measurable.aemeasurable
+    F.continuous.aestronglyMeasurable
+  rw [hm.map_eq] at h
+  exact h.symm
+
+/-- Exact original-law reconstruction with a pattern-dependent integration
+region. The second sum is the transported-mean contribution; it is retained. -/
+theorem original_covariance_local_decomposition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (F G : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    _root_.ProbabilityTheory.covariance F G (reducedLaw n β 1)=
+      (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+        expectation (patternHaar n r B) (marginal ν (regionWeight n β (s B)))
+          (fiberCovariance ν (regionWeight n β (s B)) (regionWeight_pos n β (s B))
+            (F.comp (pinMap (s B)ᶜ)) (G.comp (pinMap (s B)ᶜ))))+
+      (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+        expectation (patternHaar n r B) (marginal ν (regionWeight n β (s B)))
+          ((project ν (regionWeight n β (s B)) (regionWeight_pos n β (s B)) (F.comp (pinMap (s B)ᶜ)))*
+            (project ν (regionWeight n β (s B)) (regionWeight_pos n β (s B)) (G.comp (pinMap (s B)ᶜ)))))
+      -(∫v,F v ∂reducedLaw n β 1)*(∫v,G v ∂reducedLaw n β 1) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ
+  dsimp only
+  have hF : MemLp F 2 (reducedLaw n β 1) :=
+    MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (ae_of_all _ F.norm_coe_le_norm)
+  have hG : MemLp G 2 (reducedLaw n β 1) :=
+    MemLp.of_bound G.continuous.aestronglyMeasurable ‖G‖ (ae_of_all _ G.norm_coe_le_norm)
+  rw [_root_.ProbabilityTheory.covariance_eq_sub hF hG]
+  have he : (∫v,F v*G v ∂reducedLaw n β 1)=
+      ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+        (∫v,F v*G v ∂ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B)) := by
+    simpa only [patternSet_eq_groupBad] using integral_cond_finite_fibers
+      (groupBad n r) (measurableSet_groupBad_event n hrπ.le) (F := fun v => F v*G v) (hF.integrable_mul hG)
+  change (∫v,F v*G v ∂reducedLaw n β 1)-_= _
+  rw [he]
+  congr 1
+  rw [←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro B hB
+  rw [fiberCovariance,expectation_sub,←mul_add]
+  have hp := patternProject_expectation n β hr hrπ B (s B) (hs B) (F*G)
+  have hf : (F*G).comp (pinMap (s B)ᶜ)=(F.comp (pinMap (s B)ᶜ))*(G.comp (pinMap (s B)ᶜ)) := by ext p;rfl
+  rw [hf] at hp
+  change _= (reducedLaw n β 1).real (patternSet n r B)*_
+  rw [sub_add_cancel, hp]
+  rfl
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
