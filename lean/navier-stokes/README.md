@@ -76,6 +76,18 @@ sharpens the required signed history price; it supplies neither indefinite
 renewal nor arbitrary-data regularity. Exact algebra supports the analytic
 transfer; no new Lean PDE certification is claimed.
 
+The [heat-adapted joint reserve](labs/README.md#heat-adapted-joint-memory-and-the-complete-nonlinear-price)
+now prepays all memory creation by viscosity from a finite original fourth
+moment. Its actual NS balance retains full quartic diffusion and the
+complete nonlinear variation, including null-forecast activation. One
+original coefficient depletes every finite forward stored-parent amplitude;
+a shared coefficient also pays both previous opposite-phase fixtures
+locally. A stronger opposite parent increases every nonnegative member
+of this reserve family, identifying its unpaid branch. The construction
+and physical comparisons are analytic with exact checks. **The complete
+signed nonlinear history price remains open**, including the full
+independent coupled family and arbitrary data in both domains.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

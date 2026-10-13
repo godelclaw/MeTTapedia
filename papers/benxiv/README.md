@@ -200,6 +200,17 @@ from the full original datum remains possible. The transfer and actual
 history comparison are analytic, supported by exact algebra; complete
 signed parent renewal remains open.
 
+A heat-adapted joint reserve now prepays memory creation by viscosity.
+Its stock is finite from the original fourth moment, retains full quartic
+diffusion and carries an exact heat-tail history. The complete actual NS
+variation keeps pressure, parent phases and null-stock activation. One
+original coefficient depletes every finite forward stored-parent amplitude;
+another common coefficient pays both earlier opposite-phase fixtures
+locally. A stronger opposite parent still increases the reserve, so a
+complete original-data nonlinear payment is required. These are analytic
+physical results supported by exact calculations, not new Lean PDE
+certificates or arbitrary-data regularity.
+
 V7 proposes a lift–linearize–push-down pipeline: heat on the volume-preserving
 diffeomorphism group, a logarithmic Cole–Hopf/HJB potential, a frame-gradient
 pushdown and identity-energy control of vorticity. Its local adjoint H1 bound

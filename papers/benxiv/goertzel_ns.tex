@@ -515,6 +515,15 @@ memory weights. Its complete bill includes observer work; concentration
 refutes an energy-only allowance. The original fourth moment may pay it,
 so the remaining question is still its complete signed renewal history.
 
+Section~\ref{sec:current-thermal-joint-memory} constructs a finite
+heat-tail stock which prepays creation of shared memory by viscosity.
+The complete actual NS balance retains full quartic diffusion and signed
+nonlinear history. One original coefficient depletes every finite forward
+stored-parent amplitude, and a common coefficient pays both earlier
+opposite-phase fixtures locally. A stronger opposite parent still
+increases the reserve. The remaining estimate must pay that nonlinear
+regeneration from the original fluid, with no refreshed credit.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -15900,6 +15909,197 @@ numerical enclosures. This is one finite unforced burst. Complete signed
 parent history, all independent coupled amplitudes and arbitrary-data
 continuation remain open.
 
+\subsection{Heat-adapted joint memory and the complete nonlinear price}
+\label{sec:current-thermal-joint-memory}
+
+Positive shared memory can pay parent conversion, but its viscous
+variation need not dissipate. This construction prepays precisely that
+heat creation. Retain the actual observations $e,o$, $F=S+M$ and their
+complete parent equations from Section~\ref{sec:current-inversion-memory}.
+Let $H_\tau=\exp(\tau\Delta)$ be unit heat on the normalized torus or on
+$\mathbb R^3$ with the stated integrability and decay. Fix the inversion
+center and the nonnegative coefficient $\kappa$ from the original datum.
+Define
+\begin{equation}\label{eq:current-thermal-memory-stock}
+ \begin{aligned}
+ D_1(v)&=-DF(v)[\Delta v]\\
+   &=4\int|v|^2|\nabla v|^2
+       +8\sum_j\int(v\cdot\partial_jv)^2,\\
+ g(u,\tau)&=\partial_\tau M(H_\tau u)
+     =D_1(H_\tau e)+D_1(H_\tau o)-D_1(H_\tau u),\\
+ K(u)&=\int_0^\infty[g(u,\tau)]_+\,d\tau,\\
+ J_\kappa(u)&=F(u)+\kappa\bigl(M(u)+K(u)\bigr).
+ \end{aligned}
+\end{equation}
+Heat is an auxiliary observation of the complete present fluid, not an
+assumed future NS evolution. Its Gaussian/Markov contraction makes each
+fourth moment dissipative. Thus
+\begin{equation}\label{eq:current-thermal-memory-original-price}
+ \begin{aligned}
+ 0&\le K(u)\le S(u)-\lim_{\tau\to\infty}S(H_\tau u)\le S(u),\\
+ F(u)&\le J_\kappa(u)\le(1+\kappa)F(u),\\
+ K(H_su)&=K(u)-\int_0^s[g(u,\tau)]_+\,d\tau.
+ \end{aligned}
+\end{equation}
+The stock is finite from the full original fourth moment, with no
+viscosity denominator. Its exact tail carries already-spent resources.
+For even original data, $M_0=K_0=0$ and $J_\kappa(u_0)=F(u_0)$.
+
+\begin{proposition}[Thermal payment and complete actual nonlinear bill; analytic]
+\label{prop:current-thermal-joint-memory}
+For smooth actual unforced NS prefixes, with the stated domain premises
+and $\Delta u\in L^4$, the reserve is locally absolutely continuous.
+Its right Dini balance, and hence its balance almost everywhere, is
+\begin{equation}\label{eq:current-thermal-memory-NS-balance}
+ \begin{aligned}
+ D^+J_\kappa+\mathcal D_\kappa&=\mathcal L_\kappa,\\
+ \mathcal D_\kappa
+   &=\nu D_1(u)+\kappa\nu[g(u,0)]_-\ge\nu D_1(u),\\
+ \mathcal L_\kappa
+   &=P_{\rm full}+\kappa DM(u)[N(u)]+\kappa\mathcal A_K(u,N(u)),\\
+ \mathcal A_K(u,\eta)
+   &=\int_{g>0}Dg_u[\eta]
+       +\int_{g=0}[Dg_u[\eta]]_+,\\
+ |\mathcal A_K(u,\eta)|
+   &\le\frac{467}{27}\|u\|_4^3\|\eta\|_4.
+ \end{aligned}
+\end{equation}
+Here $P_{\rm full}=DF(u)[N(u)]$ and
+$DM(u)[N(u)]=P_{\rm full}-Q_S$ retain the full pressure and both
+parent equations. All null-forecast activation remains. Complete
+original-data payment of $\mathcal L_\kappa$ is open.
+\end{proposition}
+\begin{proof}
+The bound on $K$ follows from $[D_S-D_F]_+\le D_S$ and the heat
+fourth-moment balance. For $T(v)=\int|v|^4$, exact quartic polarization
+expresses $DT(H_\tau v)[H_\tau\eta]$ as
+\[
+ \frac{8(T(H_\tau(v+a\eta))-T(H_\tau(v-a\eta)))
+       -T(H_\tau(v+2a\eta))+T(H_\tau(v-2a\eta))}{12a}.
+\]
+Each heat moment has total variation at most its initial value. Writing
+$U=\|v\|_4$, $E=\|\eta\|_4$, the paired quartic identity and Cauchy give
+\[
+ T(v+a\eta)+T(v-a\eta)
+    \le2U^4+12a^2U^2E^2+2a^4E^4.
+\]
+Consequently the heat-clock total variation of the polarized derivative
+is at most $3U^4/(2a)+12aU^2E^2+4a^3E^4$. Choosing $a=U/(3E)$ gives
+$(467/54)U^3E$; zero-norm cases are immediate. Apply it to $F,F_e,F_o$.
+H\"older on the two split terms, using $S(v)\le F(v)$ and
+$S(\eta)\le F(\eta)$, gives the constant $467/27$.
+
+Polarization also bounds every remaining multilinear coefficient, so
+$g:L^4\to L^1(0,\infty)$ is a continuous quartic polynomial. Its
+directional expansion converges in $L^1$. Differentiating the integrated
+positive part therefore gives the stated $\mathcal A_K$, including the
+zero-set term. This also proves local Lipschitz continuity of $K$ in $L^4$.
+
+For smooth $u$, $Dg_u[\Delta u]=\partial_\tau g$. Both belong to $L^1$,
+and $g$ tends to zero at infinity. The derivative of a $W^{1,1}$ function
+vanishes almost everywhere on its zero level set. Hence the heat part
+of the positive-part directional derivative contributes exactly
+$-\nu[g(u,0)]_+$, while its complete nonlinear part is
+$\mathcal A_K(u,N(u))$. No false linearity at the zero level is used.
+Combining this with the actual $F$ and $M$ equations gives
+\eqref{eq:current-thermal-memory-NS-balance}.
+\end{proof}
+
+The nonlinear variation contains $H_\tau N(u)$, not $N(H_\tau u)$.
+Its general norm bound still involves the present nonlinear source;
+it does not pay that source's future history. The observation is invariant
+under global velocity rotation, so it needs no moving component frame.
+No earlier unpaid frame price is transferred. Full closure requires one
+original finite $B_0\ge0$ and $0\le\theta<1$ such that every available
+same-datum smooth prefix satisfies
+\begin{equation}\label{eq:current-thermal-memory-open-price}
+ \int_0^T\mathcal L_\kappa
+      \le B_0+\theta\int_0^T\mathcal D_\kappa.
+\end{equation}
+Only this premise makes the carried bank nonnegative and bounds
+$F(u(t))\le J_\kappa(u_0)+B_0$, with full diffusion retained.
+The physical continuation bridge and this new price are not certified
+merely by the existing conditional Lean stretching consumer.
+
+For the complete stored-parent surface
+$w=(A\cos y+B\cos z,0,C\cos x)$, $z=B(w,w)$ and $u=w+\epsilon z$,
+exact all-parameter work gives
+\begin{equation}\label{eq:current-thermal-memory-parent-law}
+ \begin{aligned}
+ P_{\rm full}&=-\frac{A^2B^2C^2\epsilon}{3},\\
+ DM(u)[N(u)]
+   &=\frac{A^2C^2\epsilon}{16}
+       (12A^2+8B^2+12C^2-9A^2C^2\epsilon^2),\\
+ D_0&=12A^2+8B^2+12C^2,\qquad
+ \kappa_0=\frac{16B^2}{3D_0}\le\frac23,\\
+ \mathcal L_{\kappa_0}
+   &=-\frac{3A^4B^2C^4\epsilon^3}{D_0}.
+ \end{aligned}
+\end{equation}
+Handle the zero datum separately. Since $w$ and $z$ occupy heat shells
+one and two, $M(H_\tau u)=M(u)e^{-6\tau}$, $K=0$ and
+$\mathcal A_K(u,N(u))=0$. One original coefficient therefore depletes
+the complete work at every finite forward parent amplitude
+$\epsilon\ge0$. Positive viscosity makes the actual reserve derivative
+strictly negative at every nonzero such datum. This surface is not
+assumed invariant or reached later by the cosine-only original family.
+
+At that original even cosine datum, the accepted first-return coefficients
+obey $R_{\rm full}+\kappa_0H=0$. The actual heat-clock memory forecast has
+leading term $-3Ht^2e^{-6\tau}$ with an $O(t^3)$ remainder in $L^1$;
+the quartic polarization bounds above justify that expansion. Its positive
+part is consequently $O(t^3)$. Thus $J_{\kappa_0}$ matches the original
+heat fourth moment through the complete nonlinear $t^2$ term.
+Changing subsequent geometry is retained in $\mathcal L_{\kappa_0}$.
+
+For $D=D_0-9A^2C^2\epsilon^2>0$, the shared original coefficient
+$\kappa_*=16B^2/(3D)$ cancels complete nonlinear work for both opposite
+phases. At $A=6$, $B=C=1$, $\epsilon=\pm1/19$, $\nu=1/5000$, it gives
+\[
+ \kappa_*=\frac{361}{30534},\qquad
+ J_{\kappa_*}'(0)=-\frac{595706060969}{1326407138000}<0.
+\]
+At these states $g<0$ for every finite heat time. The active sets disappear
+under state convergence, while $Dg$ converges in $L^1$, so the nonlinear
+stock variation is continuous there. Actual local NS continuity gives
+one interval of decrease for both data with the same fixed coefficient.
+
+A stronger opposite parent is still unpaid. For $A=B=C=1$,
+$\epsilon=-2$, $\nu=1/5000$, complete actual NS gives
+\begin{equation}\label{eq:current-thermal-memory-opposite-parent}
+ J_\kappa'(0)=\frac{19661}{30000}+\kappa\frac{619}{1250}>0
+       \qquad(\kappa\ge0).
+\end{equation}
+These are admissible specified initial data in the preserved coupled
+reflection class, not proved later seams of the cosine-only history.
+The counterexample refutes universal monotonicity of this reserve family,
+not a finite full-datum allowance or unforced regularity.
+
+An exact unforced shear separately shows why the thermal stock is needed.
+For $u_0=(\cos^3y+\sin^3y,0,0)$, the full nonlinear source and pressure
+vanish at every heat time. With $q=e^{-\tau}$,
+\[
+ \begin{aligned}
+ M(q)&=\frac{3q^4}{1024}(q^{32}+36q^{16}-108q^8+81),\\
+ g(q)&=-\frac{27q^4}{256}(q^{32}+20q^{16}-36q^8+9).
+ \end{aligned}
+\]
+Initially $M=15/512$, $g=81/128$ and $F'_{\rm heat}=-243/64$.
+Positive memory alone has thermal rate $(81/128)(\kappa-6)$, which
+increases for $\kappa>6$. The corrected reserve has rate $-243/64$
+for every $\kappa\ge0$ and pays the entire heat history. Exact Sturm
+isolation gives one $r_*\in(1/4,1/3)$ solving
+$r_*^4+20r_*^2-36r_*+9=0$. With $q_*=r_*^{1/8}$, its original
+stock is $K=M(q_*)-M(1)>0$. No truncated dynamics is integrated.
+
+TJM1--TJM7 in \path{thermal_joint_memory.py} pin138 sources and receipts,
+check universal quartic polarization and original-resource identities,
+complete all-amplitude parent work, two actual NS tangent recurrences,
+the stronger opposite parent and an independent full-Fourier heat shear.
+Infinite-tail finiteness, Dini identification and local PDE comparisons
+are analytic, not new Lean PDE certificates. Complete coupled-family
+payment and arbitrary-data regularity in both domains remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -15921,6 +16121,10 @@ Local actual evolution; pressure; uniqueness
 Continuation and official statements
  & Lean implications from named finite-horizon bounds
  & Their arbitrary-data hypotheses \\
+Heat-adapted joint memory
+ & Analytic finite original heat stock and actual Dini balance;
+   exact all-amplitude phase law and full-Fourier heat shear
+ & Complete signed nonlinear history price; family and arbitrary data \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\
@@ -16833,6 +17037,12 @@ The current source entry points are:
        analytic unforced endpoint gain and concentration price retain
        every joint frame-motion term. Energy-only payment fails;
        finite full-datum signed history remains open.
+ \item \path{thermal_joint_memory.py}, with its result archive:
+       TJM1--TJM7 retain complete physical parent work, a common phase
+       correction, a stronger opposite-parent obstruction and an exact
+       unforced heat shear. The original finite heat-tail reserve and
+       its actual NS Dini identification are analytic. Complete signed
+       nonlinear history and arbitrary-data payment remain open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

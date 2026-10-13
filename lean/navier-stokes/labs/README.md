@@ -73309,3 +73309,94 @@ gain are ANALYTIC, not new Lean certification or numerical enclosures.
 all independent coupled amplitudes and arbitrary data in both domains.
 
     python3 lean/navier-stokes/labs/physical_joint_frame_memory.py
+
+## Heat-adapted joint memory and the complete nonlinear price
+
+Adding positive joint memory can pay stored-parent conversion, but its
+thermal variation need not dissipate. `thermal_joint_memory.py` checks a
+repair which prepays precisely that heat creation. For the unit heat
+semigroup H_tau and the preceding actual even/odd observations, define
+
+    F=integral|u|^4, S=integral|e|^4+integral|o|^4, F=S+M,
+    g(u,tau)=d_tau M(H_tau u),
+    K(u)=integral_0^infinity [g(u,tau)]_+ d_tau,
+    J_kappa=F+kappa(M+K), kappa>=0 fixed from the original datum.
+
+Heat contraction gives `0<=K<=S` and
+`F<=J_kappa<=(1+kappa)F`. The stock is finite before any unknown fluid
+history; it has no viscosity denominator. The semigroup carries
+
+    K(H_su)=K(u)-integral_0^s[g(u,tau)]_+ d_tau.
+
+Consequently the complete heat evolution pays memory creation and retains
+full quartic diffusion. Quartic polarization also gives the finite bound
+
+    |A_K(u,eta)|<=(467/27)||u||4^3||eta||4,
+    A_K=integral_{g>0}Dg[eta]+integral_{g=0}[Dg[eta]]_+.
+
+The zero-set term is retained, even for an identically null forecast.
+Along the actual unforced NS equation, the right Dini balance is
+
+    Dplus J_kappa+D_kappa=L_kappa,
+    D_kappa=nu D1(u)+kappa nu[g(u,0)]_- >=nu D1(u),
+    L_kappa=P_full+kappa DM(u)[N(u)]+kappa A_K(u,N(u)).
+
+Here `D1=-DF[Lap u]` is the full unit-viscosity quartic dissipation.
+The nonlinear heat variation uses `H_tau N(u)`, retaining the actual
+parents and canonical pressure. Replacing it by `N(H_tau u)` would
+change the history. The functional is invariant under global velocity
+rotation; no moving-frame work is silently erased.
+
+For the complete stored-parent surface
+
+    w=(Acosy+Bcosz,0,Ccosx), z=B(w,w), u=w+eps z,
+    D0=12A^2+8B^2+12C^2,
+    kappa0=16B^2/(3D0), 0<=kappa0<=2/3,
+
+exact all-parameter algebra gives
+
+    K=0, A_K(u,N)=0,
+    L_kappa0=-3A^4B^2C^4 eps^3/D0.
+
+Thus one original coefficient depletes every finite forward parent
+amplitude eps>=0, with full pressure and diffusion retained. At the
+original even cosine datum the reserve starts at F exactly. Its first
+complete nonlinear return matches the original heat forecast; later
+geometry is not assumed to remain on this surface.
+
+If `D=D0-9A^2C^2 eps^2>0`, the shared coefficient
+`kappa_star=16B^2/(3D)` cancels the complete nonlinear work of both
+opposite phases. For A=6,B=C=1,eps=+/-1/19,nu=1/5000 it equals
+361/30534 and gives the same negative actual reserve derivative
+`-595706060969/1326407138000` at both data. Local actual PDE continuity
+supplies one interval of decrease; this comparison is analytic.
+
+A stronger opposite parent remains an adversarial test. For
+A=B=C=1,eps=-2,nu=1/5000,
+
+    J_kappa_prime(0)=19661/30000+kappa(619/1250)>0
+
+for every kappa>=0. These specified actual periodic data lie in the
+preserved coupled reflection class, but are not asserted reached at a
+later seam of the original cosine-only family. A finite full-datum
+history allowance remains possible; universal monotonicity fails.
+
+The exact unforced shear `(cos(y)^3+sin(y)^3,0,0)` separately demonstrates
+why the thermal correction is needed. Viscosity creates joint memory at
+rate81/128 on the unit heat clock, while the full fourth moment decreases
+at rate243/64. Positive memory alone increases when kappa>6. The prepaid
+stock cancels that creation, and the corrected reserve pays the complete
+heat history at every positive viscosity. Its positive stock is given
+by an exactly isolated algebraic heat boundary, not a numerical evolution.
+
+TJM1--TJM7 pin138 sources and receipts, verify the universal quartic
+polarization and resource identities, all-parameter complete parent work,
+two independent actual NS tangents, the stronger-parent obstruction and
+an independent full-Fourier reconstruction of the heat shear. The
+infinite-tail, Dini and local PDE arguments are ANALYTIC, not newly
+Lean-certified. A continuation proof still requires ONE finite original
+B0 and theta<1 paying `integral L_kappa<=B0+theta integral D_kappa`
+before EVERY original smooth prefix. **Complete nonlinear history,
+full coupled-family payment and arbitrary-data regularity remain open.**
+
+    python3 lean/navier-stokes/labs/thermal_joint_memory.py
