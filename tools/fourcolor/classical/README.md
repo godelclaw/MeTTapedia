@@ -4320,3 +4320,33 @@ does not refute the global L0 repair contract or faithful relational
 composition. Planarity, fullerene occurrence supply and a universal
 repair theorem are not asserted by these Lean declarations. No catalogue
 entry or configuration dependency is removed.
+
+### Uniform physical L0 repair for even-strip exteriors
+
+The [kernel receipt](even-port-strip-kempe-normalization-measurements.json)
+records one uniform proof and its twelve-root dependency audit. The exterior
+consists of an arbitrary finite cubic four-port piece joined to both ends
+of a path. Each end has two joining incidences; each intermediate vertex
+has one exposed port. Cubic cut parity forces the path's end edges to have
+the same colour.
+
+At every even width, three explicit saturated-region switches normalize
+the path. The first two fix all even edges to the end colour; the third
+fixes the odd edges to another colour. Saturation is proved for the actual
+current bichromatic dart web. The selected regions avoid both joining ends,
+so the complete four-port exterior field remains fixed. Every exposed port
+then has the third colour.
+
+At width six, that constant word extends through the literal eight-vertex
+L0 rim: its edges alternate the first two colours and its chord receives
+the third. `EvenPortStripKempeNormalization.l0_from_smaller` removes the
+four-vertex old patch from a specified proper smaller colouring, supplies
+the physical exterior history and glues the proper larger patch through
+the final shared word. Intermediate fields need not extend through the
+old patch. No colouring or strategy table is used.
+
+This settles repair for the explicit even-strip subclass. It does not
+classify arbitrary six-port exteriors, prove fullerene occurrence supply,
+establish recursive class closure or reduce the classical catalogue. The
+theorem works on literal incidences without needing planar geometry; a
+geometric occurrence bridge for a proposed larger family remains separate.

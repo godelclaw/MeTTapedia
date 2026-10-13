@@ -8430,5 +8430,36 @@
       "PortTangleKempeRestriction.l0_auxiliary_histories_compose"
     ],
     "interpretation": "An incidence-level reconstruction bridge extending existing gluing and physical-history laws. It restricts histories that have actually been supplied; it does not select successful repairs or prove general coverage."
+  },
+  "even_strip_physical_l0_repair": {
+    "classification": "KERNEL_CHECKED_UNIFORM_EVEN_STRIP_PHYSICAL_L0_REPAIR",
+    "scope": {
+      "exterior": "Arbitrary finite cubic four-port tangle joined at both ends of a literal path, with one exposed port at every intermediate vertex.",
+      "arbitrary_even_number_of_exposed_ports": true,
+      "equal_end_colors_derived_from_cubic_cut_parity": true,
+      "complete_exterior_field_retained": true,
+      "joining_incidences_retained": true,
+      "actual_current_saturated_component_unions": true,
+      "three_explicit_switch_phases_in_the_proof": true,
+      "primitive_component_move_bound_kernel_checked": false,
+      "six_port_l0_literal_reconstruction": true,
+      "every_proper_smaller_input_in_this_subclass": true,
+      "intermediate_old_patch_extension_not_required": true,
+      "planarity_required_for_colouring_law": false,
+      "arbitrary_l0_exterior_repair_proved": false,
+      "fullerene_occurrence_supply_proved": false,
+      "global_coverage_proved": false,
+      "strict_geometric_reduction_proved": false
+    },
+    "consumers": [
+      "EvenPortStripKempeNormalization.normalize_cubic",
+      "EvenPortStripKempeNormalization.l0_reconstruction",
+      "EvenPortStripKempeNormalization.l0_from_smaller"
+    ],
+    "credited_compression": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved_credited": 0,
+    "receipt": "even-port-strip-kempe-normalization-measurements.json"
   }
 }

@@ -1,0 +1,70 @@
+{
+  "classification": "KERNEL_CHECKED_UNIFORM_EVEN_STRIP_PHYSICAL_L0_REPAIR",
+  "scope": {
+    "exterior": "Arbitrary finite cubic four-port tangle joined at both ends of a literal path, with one exposed port at every intermediate vertex.",
+    "arbitrary_even_number_of_exposed_ports": true,
+    "equal_end_colors_derived_from_cubic_cut_parity": true,
+    "complete_exterior_field_retained": true,
+    "joining_incidences_retained": true,
+    "actual_current_saturated_component_unions": true,
+    "three_explicit_switch_phases_in_the_proof": true,
+    "primitive_component_move_bound_kernel_checked": false,
+    "six_port_l0_literal_reconstruction": true,
+    "every_proper_smaller_input_in_this_subclass": true,
+    "intermediate_old_patch_extension_not_required": true,
+    "planarity_required_for_colouring_law": false,
+    "arbitrary_l0_exterior_repair_proved": false,
+    "fullerene_occurrence_supply_proved": false,
+    "global_coverage_proved": false,
+    "strict_geometric_reduction_proved": false
+  },
+  "audit": {
+    "roots": 12,
+    "dependency_declarations": 7070,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false
+  },
+  "measurements": {
+    "sources": {
+      "EvenPortStripKempeNormalization.lean": {
+        "bytes": 28104,
+        "sha256": "647df71fa564dc92c9688e4dc727e71d8d8d31ef5157251b32e4fe86a0b82bd0"
+      },
+      "EvenPortStripKempeNormalizationAudit.lean": {
+        "bytes": 3287,
+        "sha256": "3f9ce4273e7f3eb801d78fc3810cdf2981957f1a2b937395c252ea8db1381fd2"
+      }
+    },
+    "fresh_build_seconds": {
+      "EvenPortStripKempeNormalization": 3.8,
+      "EvenPortStripKempeNormalizationAudit": 4.3,
+      "ResearchCheckpoint": 5.9
+    },
+    "colouring_table_bytes": 0,
+    "strategy_table_bytes": 0
+  },
+  "validation": {
+    "gate_targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "gate_passed": true,
+    "new_proof_and_audit_freshly_built": true,
+    "checkpoint_freshly_built": true,
+    "other_gate_modules_may_be_cached": true
+  },
+  "consumers": [
+    "EvenPortStripKempeNormalization.normalize_cubic",
+    "EvenPortStripKempeNormalization.l0_reconstruction",
+    "EvenPortStripKempeNormalization.l0_from_smaller"
+  ],
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "interpretation": "A uniform successful physical repair for a literal exterior subclass. It rules out trapped classes arising from this even-strip attachment mechanism, but supplies no general six-port classification or geometric coverage."
+}

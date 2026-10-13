@@ -103,6 +103,7 @@ import Mettapedia.GraphTheory.FourColor.OrderedFanKempe
 import Mettapedia.GraphTheory.FourColor.KempeBoundaryObservationAudit
 import Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit
 import Mettapedia.GraphTheory.FourColor.PortTangleKempeRestrictionAudit
+import Mettapedia.GraphTheory.FourColor.EvenPortStripKempeNormalizationAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -158,6 +159,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+An even exposed path joined to a finite cubic four-port exterior now has a
+uniform physical normalization. Cubic cut parity gives equal colours at its
+two end edges. Three explicit saturated-region switches fix the even edges,
+then the odd edges, retaining the exterior's complete field and every joining
+incidence. All exposed ports receive the third colour. At six exposed ports,
+`EvenPortStripKempeNormalization.l0_from_smaller` reconstructs the literal
+larger L0 rim from every proper smaller colouring through that same final
+exterior witness. No colouring table or complete Four Colour endpoint is
+used. Arbitrary L0 exteriors, fullerene occurrence supply and global coverage
+are not consequences of this path-subclass theorem.
 
 The original refined north cap is exactly represented by concentric
 five-panel shells. Its cyclic edges, radial edges and ordered outer ports
