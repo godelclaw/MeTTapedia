@@ -1,0 +1,134 @@
+import Mathlib.MeasureTheory.Measure.Real
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Algebra.Field.GeomSum
+import Mathlib.Data.Fintype.Pi
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import Mettapedia.Combinatorics.PolymerGas.ConnectedCount
+
+/-!
+# Exponential tails through finite local witnesses
+
+Joint tail bounds propagate through a finite witness relation with explicit
+losses for witness choices and overlap. Connected-set counting then gives a
+geometric series. None of these estimates requires independent events.
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 3000
+set_option maxHeartbeats 800000
+noncomputable section
+open MeasureTheory Finset
+open scoped Classical BigOperators
+namespace Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+variable {Ω V W : Type*} [MeasurableSpace Ω] [Fintype V]
+  [DecidableEq V] [DecidableEq W] (μ : Measure Ω) [IsFiniteMeasure μ]
+
+/-- A joint exponential tail survives finite local witnesses. The loss
+records both the choices per site and the number of sites per witness. -/
+theorem measure_all_exists_le (N : V → Finset W) (E : W → Set Ω)
+    {M D : ℕ} (hN : ∀v,(N v).card≤M)
+    (hD : ∀w,Fintype.card {v : V // w∈N v}≤D) (hDpos : 0<D)
+    {c : ℝ} (hc : 0≤c)
+    (htail : ∀T : Finset W,μ.real {ω | ∀w∈T,ω∈E w}≤Real.exp (-c*T.card))
+    (S : Finset V) :
+    μ.real {ω | ∀v∈S,∃w∈N v,ω∈E w}≤
+      ((M : ℝ)*Real.exp (-c/D))^S.card := by
+  let Assign := (v : S) → ↥(N v.val)
+  let selected (f : Assign) : Finset W := Finset.univ.image (fun v : S => (f v).val)
+  have hcard (f : Assign) : (S.card : ℝ)/(D : ℝ)≤(selected f).card := by
+    have hfiber (w : W) : (Finset.univ.filter (fun v : S => (f v).val=w)).card≤D := by
+      let j : {v : S // (f v).val=w} → {v : V // w∈N v} :=
+        fun v => ⟨v.val.val,(congrArg (fun x : W => x∈N v.val.val) v.property).mp (f v.val).property⟩
+      have hj : Function.Injective j := by
+        intro a b h
+        exact Subtype.ext (Subtype.ext (congrArg (fun v => v.val) h))
+      have h := (Fintype.card_le_of_injective j hj).trans (hD w)
+      simpa only [Fintype.card_subtype] using h
+    have h := Finset.card_le_mul_card_image (f := fun v : S => (f v).val)
+      Finset.univ D (fun w _ => hfiber w)
+    have h' : S.card≤D*(selected f).card := by simpa only [Finset.card_univ,Fintype.card_coe] using h
+    apply (div_le_iff₀ (by exact_mod_cast hDpos : (0 : ℝ)<D)).mpr
+    have h'' : (S.card : ℝ)≤(D : ℝ)*(selected f).card := by exact_mod_cast h'
+    simpa only [mul_comm] using h''
+  have hnum : Fintype.card Assign≤M^S.card := by
+    rw [Fintype.card_pi]
+    calc
+      _ ≤ ∏_ : S,M := by
+        apply Finset.prod_le_prod'
+        intro v _
+        simpa using hN v.val
+      _ = _ := by simp
+  have hevent : {ω | ∀v∈S,∃w∈N v,ω∈E w}⊆
+      ⋃ f : Assign,{ω | ∀w∈selected f,ω∈E w} := by
+    intro ω hω
+    have hw (v : S) : ∃w∈N v.val,ω∈E w := hω v.val v.property
+    let f : Assign := fun v => ⟨Classical.choose (hw v),(Classical.choose_spec (hw v)).1⟩
+    apply Set.mem_iUnion.mpr
+    refine ⟨f,?_⟩
+    intro w hw'
+    obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp hw'
+    exact (Classical.choose_spec (hw v)).2
+  apply (measureReal_mono (μ := μ) hevent).trans
+  apply (measureReal_iUnion_fintype_le _).trans
+  calc
+    _ ≤ ∑_ : Assign,Real.exp (-c*((S.card : ℝ)/D)) := by
+      apply Finset.sum_le_sum
+      intro f _
+      apply (htail (selected f)).trans
+      apply Real.exp_le_exp.mpr
+      exact mul_le_mul_of_nonpos_left (hcard f) (neg_nonpos.mpr hc)
+    _ = (Fintype.card Assign : ℝ)*Real.exp (-c*((S.card : ℝ)/D)) := by simp
+    _ ≤ (M : ℝ)^S.card*Real.exp (-c*((S.card : ℝ)/D)) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+      exact_mod_cast hnum
+    _ = _ := by
+      rw [mul_pow,←Real.exp_nat_mul]
+      congr 2
+      ring
+
+/-- The connected-set entropy costs at most the square of the degree plus
+one for each selected vertex. The probability estimate need not come from
+independent bad events. -/
+theorem connected_layer_le (G : SimpleGraph V) [DecidableRel G.Adj]
+    {Δ : ℕ} (hdeg : ∀v,G.degree v≤Δ) (B : V → Set Ω)
+    {ρ : ℝ} (hρ : 0≤ρ)
+    (hbad : ∀S : Finset V,μ.real {ω | ∀v∈S,ω∈B v}≤ρ^S.card)
+    (root : V) (k : ℕ) :
+    (∑S∈Mettapedia.Combinatorics.PolymerGas.rootedConnectedSets G root k,
+      μ.real {ω | ∀v∈S,ω∈B v})≤(((Δ : ℝ)+1)^2*ρ)^k := by
+  let C := Mettapedia.Combinatorics.PolymerGas.rootedConnectedSets G root k
+  have hb (S : Finset V) (hS : S∈C) : μ.real {ω | ∀v∈S,ω∈B v}≤ρ^k := by
+    have he : S.card=k := (Finset.mem_filter.mp hS).2.2.1
+    simpa only [he] using hbad S
+  apply (Finset.sum_le_sum hb).trans
+  rw [Finset.sum_const,nsmul_eq_mul]
+  calc
+    (C.card : ℝ)*ρ^k ≤ (((Δ : ℝ)+1)^(2*k))*ρ^k := by
+      apply mul_le_mul_of_nonneg_right _ (pow_nonneg hρ _)
+      have h := Mettapedia.Combinatorics.PolymerGas.card_rootedConnectedSets_le G hdeg root k
+      exact_mod_cast h
+    _ = _ := by rw [mul_pow,←pow_mul]
+
+/-- Summation over all nonempty connected sizes is controlled uniformly in
+any finite size cutoff once suppression beats connected-set counting. -/
+theorem connected_layers_sum_le (G : SimpleGraph V) [DecidableRel G.Adj]
+    {Δ : ℕ} (hdeg : ∀v,G.degree v≤Δ) (B : V → Set Ω)
+    {ρ : ℝ} (hρ : 0≤ρ)
+    (hbad : ∀S : Finset V,μ.real {ω | ∀v∈S,ω∈B v}≤ρ^S.card)
+    (hq : (((Δ : ℝ)+1)^2*ρ)<1) (root : V) (N : ℕ) :
+    (∑k∈Finset.range N,∑S∈Mettapedia.Combinatorics.PolymerGas.rootedConnectedSets G root (k+1),
+      μ.real {ω | ∀v∈S,ω∈B v})≤
+        (((Δ : ℝ)+1)^2*ρ)/(1-(((Δ : ℝ)+1)^2*ρ)) := by
+  let q := ((Δ : ℝ)+1)^2*ρ
+  have hq0 : 0≤q := mul_nonneg (sq_nonneg _) hρ
+  apply (Finset.sum_le_sum (fun k _ => connected_layer_le μ G hdeg B hρ hbad root (k+1))).trans
+  change (∑k∈Finset.range N,q^(k+1))≤q/(1-q)
+  simp only [pow_succ,←Finset.sum_mul]
+  have hs : (∑k∈Finset.range N,q^k)≤1/(1-q) := by
+    have hsum := geom_sum_mul q N
+    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+    nlinarith [pow_nonneg hq0 N]
+  exact (mul_le_mul_of_nonneg_right hs hq0).trans_eq (by ring)
+
+end Mettapedia.ProbabilityTheory.FiniteWitnesses

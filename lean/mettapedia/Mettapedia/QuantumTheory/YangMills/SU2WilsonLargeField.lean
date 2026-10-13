@@ -1,0 +1,206 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
+import Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-!
+# Connected large-field costs for the Wilson identity fiber
+
+Rooted logarithmic links have curvature witnesses. The original normalized
+identity-fiber measure supplies the joint plaquette tail. Finite witness
+counting pays overlap, and a second witness estimate pays a protective layer.
+At an explicit volume-independent coupling threshold the resulting suppression
+beats connected-set entropy. These are unconditional pattern estimates; no
+uniform conditional large-field bound is asserted.
+-/
+
+set_option autoImplicit false
+set_option maxRecDepth 3000
+set_option maxHeartbeats 1000000
+noncomputable section
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+
+lemma logarithmic_link_square_le (n : ℕ) (U : FineConfig n) (hU : blockField U=1)
+    (l : Link 4 (doubleIndex n)) :
+    ‖logChart (gaugeFix U l)‖^2≤512*∑p∈linkNeighborhood l,plaquetteAction p U := by
+  have h := su2_gaugeFix_local_le U hU l
+  change length (gaugeFix U l)^2≤64*∑p∈linkNeighborhood l,length (holonomy (fun i => U (linkAt p i)))^2 at h
+  simp only [length_sq_potential,←plaquetteAction_apply,←Finset.mul_sum] at h
+  have hlog := norm_logChart_sq_le_potential (gaugeFix U l)
+  nlinarith
+
+theorem exists_bad_plaquette_of_logarithmic_link (n : ℕ) (U : FineConfig n)
+    (hU : blockField U=1) {r : ℝ} (hr : 0<r)
+    (l : Link 4 (doubleIndex n)) (hl : r≤‖logChart (gaugeFix U l)‖) :
+    ∃p∈linkNeighborhood l,r^2/4096≤plaquetteAction p U := by
+  have h := logarithmic_link_square_le n U hU l
+  by_contra hh
+  push Not at hh
+  have hn := card_linkNeighborhood_le l
+  have hsum : (∑p∈linkNeighborhood l,plaquetteAction p U)<8*(r^2/4096) := by
+    rcases (linkNeighborhood l).eq_empty_or_nonempty with he|he
+    · simp only [he,Finset.sum_empty]
+      positivity
+    · apply (Finset.sum_lt_sum_of_nonempty he hh).trans_le
+      simp only [Finset.sum_const,nsmul_eq_mul]
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast hn) (by positivity)
+  have hsq : r^2≤‖logChart (gaugeFix U l)‖^2 := sq_le_sq₀ hr.le (norm_nonneg _) |>.mpr hl
+  nlinarith
+
+theorem conditional_bad_logarithmic_links_le {r β : ℝ} (hr : 0<r)
+    (hβ : plaquetteLargeFieldThreshold (r^2/4096)≤β) (n : ℕ)
+    (S : Finset (Link 4 (doubleIndex n))) :
+    (conditionalLaw n β 1).real {f | ∀l∈S,r≤‖logChart (gaugeFix (chart n (1,f)) l)‖}≤
+      (8*Real.exp (-β*r^2/34359738368))^S.card := by
+  have hb : 0<β := (plaquetteLargeFieldThreshold_pos _).trans_le hβ
+  have hs : 0<r^2/4096 := by positivity
+  have h := Mettapedia.ProbabilityTheory.FiniteWitnesses.measure_all_exists_le
+    (conditionalLaw n β 1) linkNeighborhood
+    (fun p => {f | r^2/4096≤plaquetteAction p (chart n (1,f))})
+    card_linkNeighborhood_le neighborhood_incidence_le (by norm_num : 0<512)
+    (c := β*(r^2/4096)/16384) (by positivity)
+    (by
+      intro T
+      have h := conditional_bad_plaquettes_le_exp hs hβ n T
+      convert h using 1 <;> congr 1 <;> ring) S
+  have hsub : {f : Fluctuation n | ∀l∈S,r≤‖logChart (gaugeFix (chart n (1,f)) l)‖}⊆
+      {f | ∀l∈S,∃p∈linkNeighborhood l,r^2/4096≤plaquetteAction p (chart n (1,f))} := by
+    intro f hf l hl
+    exact exists_bad_plaquette_of_logarithmic_link n (chart n (1,f)) (block_chart n _) hr l (hf l hl)
+  apply (measureReal_mono (μ := conditionalLaw n β 1) hsub).trans
+  convert h using 1 <;> congr 2 <;> congr 1 <;> ring
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge
+open SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.FiniteWitnesses Mettapedia.Combinatorics.PolymerGas
+
+def ballCardBound (t : ℝ) : ℕ := ⌈Real.exp t*exponentialVolumeBound 4 1⌉₊+1
+lemma ballCardBound_pos (t : ℝ) : 0<ballCardBound t := Nat.succ_pos _
+lemma card_linkBall_bound {n : ℕ} (t : ℝ) (l : Link 4 n) : (linkBall t l).card≤ballCardBound t := by
+  have h := (card_linkBall_le (by decide : 0<4) t l).trans (Nat.le_ceil _)
+  have h' : (linkBall t l).card≤⌈Real.exp t*exponentialVolumeBound 4 1⌉₊ := by exact_mod_cast h
+  exact h'.trans (Nat.le_succ _)
+lemma ball_incidence_bound {n : ℕ} (t : ℝ) (k : Link 4 n) :
+    Fintype.card {l : Link 4 n // k∈linkBall t l}≤ballCardBound t := by
+  simpa only [Fintype.card_subtype,linkBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+    using card_linkBall_bound t k
+
+def badLinks (n : ℕ) (r : ℝ) (U : FineConfig n) : Finset (Link 4 (doubleIndex n)) :=
+  Finset.univ.filter (fun l => r≤‖logChart (gaugeFix U l)‖)
+/-- Two fine-lattice units protect the region from all large logarithmic links. -/
+def protectedBad (n : ℕ) (r : ℝ) (U : FineConfig n) : Finset (Link 4 (doubleIndex n)) :=
+  ballFamily 2 (badLinks n r U)
+lemma mem_protectedBad (n : ℕ) (r : ℝ) (U : FineConfig n) (l : Link 4 (doubleIndex n)) :
+    l∈protectedBad n r U ↔ ∃k∈linkBall 2 l,r≤‖logChart (gaugeFix U k)‖ := by
+  simp only [protectedBad,ballFamily,Finset.mem_biUnion,badLinks,Finset.mem_filter,
+    Finset.mem_univ,true_and,mem_linkBall]
+  constructor
+  · rintro ⟨k,hk,hd⟩
+    exact ⟨k,by simpa only [dist_comm] using hd,hk⟩
+  · rintro ⟨k,hd,hk⟩
+    exact ⟨k,hk,by simpa only [dist_comm] using hd⟩
+
+def linkCost (β r : ℝ) : ℝ := β*r^2/34359738368-Real.log 8
+lemma linkActivity_pow (β r : ℝ) (k : ℕ) :
+    (8*Real.exp (-β*r^2/34359738368))^k=Real.exp (-linkCost β r*k) := by
+  have h : 8*Real.exp (-β*r^2/34359738368)=Real.exp (Real.log 8-β*r^2/34359738368) := by
+    rw [Real.exp_sub,Real.exp_log (by norm_num : (0 : ℝ)<8),neg_mul,neg_div,Real.exp_neg,div_eq_mul_inv]
+    simp only [div_eq_mul_inv]
+  rw [h,←Real.exp_nat_mul]
+  congr 1
+  unfold linkCost
+  ring
+
+def regionActivity (β r : ℝ) : ℝ :=
+  (ballCardBound 2 : ℝ)*Real.exp (-linkCost β r/ballCardBound 2)
+lemma regionActivity_pos (β r : ℝ) : 0<regionActivity β r :=
+  mul_pos (by exact_mod_cast ballCardBound_pos 2) (Real.exp_pos _)
+
+theorem protectedBad_tail_le {r β : ℝ} (hr : 0<r)
+    (hβ : plaquetteLargeFieldThreshold (r^2/4096)≤β) (hc : 0≤linkCost β r)
+    (n : ℕ) (S : Finset (Link 4 (doubleIndex n))) :
+    (conditionalLaw n β 1).real {f | ∀l∈S,l∈protectedBad n r (chart n (1,f))}≤
+      (regionActivity β r)^S.card := by
+  have h := measure_all_exists_le (conditionalLaw n β 1) (linkBall 2)
+    (fun k => {f | r≤‖logChart (gaugeFix (chart n (1,f)) k)‖})
+    (card_linkBall_bound 2) (ball_incidence_bound 2) (ballCardBound_pos 2) hc
+    (by
+      intro T
+      rw [←linkActivity_pow]
+      exact conditional_bad_logarithmic_links_le hr hβ n T) S
+  simpa only [mem_protectedBad,regionActivity,Set.mem_ofPred_eq] using h
+
+/-- Connectivity uses the original link pseudometric, including direction
+labels at the same site. -/
+def regionGraph (n : ℕ) : SimpleGraph (Link 4 (doubleIndex n)) where
+  Adj l k := l≠k ∧ dist l k≤1
+  symm := ⟨by intro l k h;exact ⟨h.1.symm,by simpa only [dist_comm] using h.2⟩⟩
+  loopless := ⟨by intro l h;exact h.1 rfl⟩
+lemma regionGraph_degree (n : ℕ) (l : Link 4 (doubleIndex n)) :
+    (regionGraph n).degree l≤ballCardBound 1 := by
+  apply (Finset.card_le_card (s := (regionGraph n).neighborFinset l) (t := linkBall 1 l) ?_).trans
+    (card_linkBall_bound 1 l)
+  intro k hk
+  exact mem_linkBall.mpr (((regionGraph n).mem_neighborFinset l k).mp hk).2
+
+def regionEntropy : ℝ := ((ballCardBound 1 : ℝ)+1)^2*(ballCardBound 2 : ℝ)
+lemma regionEntropy_one_le : 1≤regionEntropy := by
+  have h1 : (1 : ℝ)≤ballCardBound 1 := by exact_mod_cast ballCardBound_pos 1
+  have h2 : (1 : ℝ)≤ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  unfold regionEntropy
+  nlinarith [sq_nonneg (ballCardBound 1 : ℝ)]
+lemma regionEntropy_pos : 0<regionEntropy := zero_lt_one.trans_le regionEntropy_one_le
+
+/-- A volume-independent threshold paying orientation, witness, collar and
+connected-set entropy. -/
+def reconstructionThreshold (r : ℝ) : ℝ :=
+  max (plaquetteLargeFieldThreshold (r^2/4096))
+    (34359738368*(Real.log 8+(ballCardBound 2 : ℝ)*(Real.log regionEntropy+1))/r^2)
+lemma reconstructionThreshold_pos (r : ℝ) : 0<reconstructionThreshold r :=
+  (plaquetteLargeFieldThreshold_pos _).trans_le (le_max_left _ _)
+lemma linkCost_lower {r β : ℝ} (hr : 0<r) (hβ : reconstructionThreshold r≤β) :
+    (ballCardBound 2 : ℝ)*(Real.log regionEntropy+1)≤linkCost β r := by
+  have h := (div_le_iff₀ (sq_pos_of_pos hr)).mp ((le_max_right _ _).trans hβ)
+  unfold linkCost
+  linarith
+lemma linkCost_nonneg {r β : ℝ} (hr : 0<r) (hβ : reconstructionThreshold r≤β) :
+    0≤linkCost β r :=
+  (mul_nonneg (Nat.cast_nonneg _) (by linarith [Real.log_nonneg regionEntropy_one_le])).trans (linkCost_lower hr hβ)
+
+theorem region_suppression_beats_counting {r β : ℝ} (hr : 0<r)
+    (hβ : reconstructionThreshold r≤β) :
+    ((ballCardBound 1 : ℝ)+1)^2*regionActivity β r≤Real.exp (-1) := by
+  have hB : (0 : ℝ)<ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  have h := linkCost_lower hr hβ
+  have he : -linkCost β r/(ballCardBound 2 : ℝ)≤-(Real.log regionEntropy+1) := by
+    apply (div_le_iff₀ hB).mpr
+    nlinarith
+  calc
+    _ = regionEntropy*Real.exp (-linkCost β r/ballCardBound 2) := by unfold regionActivity regionEntropy;ring
+    _ ≤ regionEntropy*Real.exp (-(Real.log regionEntropy+1)) :=
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr he) regionEntropy_pos.le
+    _ = Real.exp (Real.log regionEntropy)*Real.exp (-(Real.log regionEntropy+1)) := by rw [Real.exp_log regionEntropy_pos]
+    _ = Real.exp (-1) := by rw [←Real.exp_add];congr 1;ring
+
+theorem protectedBad_connected_layer_le {r β : ℝ} (hr : 0<r)
+    (hβ : reconstructionThreshold r≤β) (n : ℕ) (root : Link 4 (doubleIndex n)) (k : ℕ) :
+    (∑S∈rootedConnectedSets (regionGraph n) root k,
+      (conditionalLaw n β 1).real {f | ∀l∈S,l∈protectedBad n r (chart n (1,f))})≤Real.exp (-(k : ℝ)) := by
+  have h := connected_layer_le (conditionalLaw n β 1) (regionGraph n) (regionGraph_degree n)
+    (fun l => {f | l∈protectedBad n r (chart n (1,f))}) (regionActivity_pos β r).le
+    (protectedBad_tail_le hr ((le_max_left _ _).trans hβ) (linkCost_nonneg hr hβ) n) root k
+  apply h.trans
+  have hp := pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) (regionActivity_pos β r).le)
+    (region_suppression_beats_counting hr hβ) k
+  apply hp.trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

@@ -1551,6 +1551,23 @@ def mark (p : Plaquette d n) (x : Site d n) : Plaquette d n :=
     simp [mark,parity]
   · rfl
 
+/-- Equal orientation and site parity identify the same reflected plaquette. -/
+lemma mark_eq_of_orientation_parity {d n : ℕ} (p q : Plaquette d n)
+    (ho : q.2=p.2) (hp : ∀i,parity (q.1 i)=parity (p.1 i)) : mark p q.1=q := by
+  apply Prod.ext
+  · funext i
+    simp only [mark]
+    split_ifs
+    · rfl
+    · have h := congrArg Fin.val (hp i)
+      dsimp only [parity] at h ⊢
+      have hz : (q.1 i-p.1 i).val%2=0 := by
+        rw [val_sub_mod_two,val_add_mod_two]
+        have h1 := Nat.mod_lt (p.1 i).val (by decide : 0<2)
+        omega
+      simp only [hz,Nat.cast_zero,add_zero]
+  · exact ho.symm
+
 theorem mark_reflect (p : Plaquette d n) (axis : Fin (d+1)) (a : ZMod (2*n+1+3))
     (x : Site d n) :
     Frame.reflectedPlaquette axis a (mark p x)=mark p (Cell.reflect axis a x) := by

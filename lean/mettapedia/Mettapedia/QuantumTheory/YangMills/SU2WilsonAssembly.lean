@@ -6,6 +6,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonEliminationRoutes
 import Mettapedia.QuantumTheory.YangMills.WilsonProjectionComposition
 import Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 import Mathlib.Algebra.Order.Chebyshev
+import Mathlib.Combinatorics.Pigeonhole
 
 /-!
 # Exact SU(2) Wilson assembly and Haar rescaling
@@ -3303,6 +3304,74 @@ theorem conditional_bad_pattern_le_exp {s β : ℝ} (hs : 0<s)
   dsimp [thermalSourceScale]
   nlinarith
 
+
+open WilsonReflectionPositivity
+/-- Orientation and four site parities suffice to select one dissemination family. -/
+abbrev ReflectionClass := (Fin 4 × Fin 4) × (Fin 4 → Fin 2)
+def reflectionClass {n : ℕ} (p : Plaquette 4 (doubleIndex n)) : ReflectionClass :=
+  (p.2.val,fun i => Lattice.Dissemination.parity (n := n+1) (p.1 i))
+lemma reflectionClass_card : Fintype.card ReflectionClass=256 := by
+  norm_num [ReflectionClass,Fintype.card_prod,Fintype.card_fun]
+lemma mark_eq_of_reflectionClass {n : ℕ} (p q : Plaquette 4 (doubleIndex n))
+    (h : reflectionClass q=reflectionClass p) :
+    Lattice.Dissemination.mark (d := 3) (n := n+1) p q.1=q := by
+  apply Lattice.Dissemination.mark_eq_of_orientation_parity
+  · exact Subtype.ext (congrArg Prod.fst h)
+  · intro i
+    exact congrFun (congrArg Prod.snd h) i
+
+lemma mass_selected_sites {I : Type*} [Fintype I] [DecidableEq I] (s : Finset I) :
+    Chessboard.mass (fun x => decide (x∈s))=s.card := by
+  simp [Chessboard.mass]
+
+/-- Arbitrary plaquette sets inherit a joint exponential tail by selecting the
+largest of 256 reflection classes. No independence is used. -/
+theorem conditional_bad_plaquettes_le_exp {s β : ℝ} (hs : 0<s)
+    (hβ : plaquetteLargeFieldThreshold s≤β) (n : ℕ)
+    (S : Finset (Plaquette 4 (doubleIndex n))) :
+    (conditionalLaw n β 1).real {f | ∀p∈S,s≤plaquetteAction p (chart n (1,f))}≤
+      Real.exp (-β*s*(S.card : ℝ)/16384) := by
+  rcases S.eq_empty_or_nonempty with rfl|hS
+  · simp
+  have hc : (Finset.univ : Finset ReflectionClass).card=256 := by
+    simp
+  obtain ⟨c,_,hcard⟩ := Finset.exists_le_card_fiber_of_nsmul_le_card_of_maps_to
+    (s := S) (t := Finset.univ) (f := reflectionClass) (b := (S.card : ℝ)/256)
+    (fun _ _ => Finset.mem_univ _) Finset.univ_nonempty (by simp [hc,nsmul_eq_mul];ring_nf;exact le_rfl)
+  let T := S.filter (fun p => reflectionClass p=c)
+  have hT : T.Nonempty := by
+    apply Finset.card_pos.mp
+    have hp : (0 : ℝ)<S.card/256 := div_pos (by exact_mod_cast hS.card_pos) (by norm_num)
+    have ht : (0 : ℝ)<T.card := hp.trans_le hcard
+    exact_mod_cast ht
+  obtain ⟨p,hp⟩ := hT
+  have he (q : Plaquette 4 (doubleIndex n)) (hq : q∈T) : reflectionClass q=reflectionClass p :=
+    (Finset.mem_filter.mp hq).2.trans (Finset.mem_filter.mp hp).2.symm
+  have hi : Set.InjOn (fun q : Plaquette 4 (doubleIndex n) => q.1) T := by
+    intro q hq q' hq' hqq'
+    apply Prod.ext hqq'
+    apply Subtype.ext
+    exact congrArg Prod.fst ((he q hq).trans (he q' hq').symm)
+  let σ : Site 4 (doubleIndex n) → Bool := fun x => decide (x∈T.image Prod.fst)
+  have hm : Chessboard.mass σ=(T.card : ℝ) := by
+    rw [mass_selected_sites,Finset.card_image_of_injOn hi]
+  have hsub : {f : Fluctuation n | ∀q∈S,s≤plaquetteAction q (chart n (1,f))} ⊆
+      {f | ∀x,σ x=true→s≤plaquetteAction (Lattice.Dissemination.mark (d:=3) (n:=n+1) p x) (chart n (1,f))} := by
+    intro f hf x hx
+    have hx' : x∈T.image Prod.fst := of_decide_eq_true hx
+    obtain ⟨q,hq,rfl⟩ := Finset.mem_image.mp hx'
+    rw [mark_eq_of_reflectionClass p q (he q hq)]
+    exact hf q (Finset.mem_filter.mp hq).1
+  apply (measureReal_mono (μ := conditionalLaw n β 1) hsub).trans
+  apply (conditional_bad_pattern_le_exp hs hβ n p σ).trans
+  rw [hm]
+  apply Real.exp_le_exp.mpr
+  have hb : 0<β := (plaquetteLargeFieldThreshold_pos s).trans_le hβ
+  calc
+    -β*s*(T.card : ℝ)/64=(-(β*s/64))*(T.card : ℝ) := by ring
+    _ ≤ (-(β*s/64))*((S.card : ℝ)/256) :=
+      mul_le_mul_of_nonpos_left hcard (neg_nonpos.mpr (by positivity))
+    _ = _ := by ring
 
 /-- A local tail estimate, with no whole-volume small-field restriction. -/
 theorem conditional_gaugeFix_tail_le (n : ℕ) {β r s : ℝ} (hβ : 0 < β) (hr : 0 < r)
