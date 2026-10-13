@@ -1,8 +1,20 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 10 October 2026. Original complete assembly: `b99eaf006`.
+Updated 13 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
+The immediate unresolved target is the six-port L0 class-selection law:
+every actual exterior Kempe class admitting the smaller path must also
+admit the larger rim. The
+[three-port transport theorem](../../../tools/fourcolor/classical/three-port-kempe-class-transport-measurements.json)
+preserves reachable complete outside fields through arbitrary properly
+coloured cubic three-port pieces. It does not select a successful core repair.
+The [native selector replay](../../../tools/fourcolor/classical/l0-defect-selector-replay.json)
+rejects one-phase escape from minimum-defect fields, and unlimited closed
+preparation followed by one escape phase, on a genuine fullerene pair.
+Both supplied inputs still have actual two-switch repairs. Global L0 repair
+remains open.
+
 The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
 now closes an unbounded constructor family: literal two-row deletion,
 independent whole-tube facial recognition, strict class-preserving descent,
@@ -85,6 +97,16 @@ remain open.
   prism and diamond laws have literal reconstruction consumers under their
   stated hypotheses. Some retain finite repair certificates; these costs are
   distinct from structural compression.
+- Uniform three-port history lifting and projection retain the complete
+  exterior field, coordinate closed internal components, and use the same
+  terminal patch witness for L0 reconstruction. The sixteen-root audit uses
+  only standard axioms and no complete Four Colour endpoint. Geometry,
+  fullerene closure and successful selection on the remaining core are
+  separate obligations.
+- The classwise global L0 contract is unproved. A small independent program
+  replay on a 40-to-44-vertex fullerene pair refutes two proposed selectors;
+  it does not exhibit a trapped physical class. No catalogue entry or
+  classical certificate dependency is removed by these results.
 - Two opposite pentagonal caps and a width-five corridor now give a complete
   native family induction at every even additional height. Deleting two rows
   retains the original cap and prefix stars, advances the right attachment
