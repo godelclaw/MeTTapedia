@@ -3726,16 +3726,19 @@ lemma dist_coTree_le_of_common_plaquette (n : ℕ) (p : Plaquette 4 (doubleIndex
 
 /-- Only exterior links sharing a plaquette with an integrated link can affect
 an energy increment in the conditional density. -/
-lemma frozen_hamiltonian_increment_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+lemma frozen_hamiltonian_increment_local_of_chart (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
     (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
-    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (hb' : ∀l∉s,‖b' l‖<Real.pi)
     (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k)
     (A : s → Vector) (hA : ‖A‖≤r) :
     hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0)=
       hamiltonian n β 1 (freezeCoordinates s b' A)-hamiltonian n β 1 (freezeCoordinates s b' 0) := by
-  have hd (v : LogField n) (hv : ∀l∉s,‖v l‖≤r) (X : s → Vector) (hX : ‖X‖≤r) (l : CoTreeLink n) :
-      ‖freezeCoordinates s v X l‖<Real.pi :=
-    ((norm_le_pi_norm _ l).trans (norm_freezeCoordinates_le s v X hr.le hX hv)).trans_lt hrπ
+  have hd (v : LogField n) (hv : ∀l∉s,‖v l‖<Real.pi) (X : s → Vector) (hX : ‖X‖≤r) (l : CoTreeLink n) :
+      ‖freezeCoordinates s v X l‖<Real.pi := by
+    by_cases hl : l∈s
+    · simp only [freezeCoordinates_apply,dite_eq_left hl]
+      exact ((norm_le_pi_norm X ⟨l,hl⟩).trans hX).trans_lt hrπ
+    · simpa only [freezeCoordinates_apply,dite_eq_right hl] using hv l hl
   have hz : ‖(0 : s → Vector)‖≤r := by simpa using hr.le
   rw [hamiltonian_eq_sum n β 1 (hd b hb A hA),hamiltonian_eq_sum n β 1 (hd b hb 0 hz),
     hamiltonian_eq_sum n β 1 (hd b' hb' A hA),hamiltonian_eq_sum n β 1 (hd b' hb' 0 hz)]
@@ -3778,15 +3781,86 @@ lemma frozen_hamiltonian_increment_local (n : ℕ) (β : ℝ) (s : Finset (CoTre
 
 /-- The actual normalized conditional law depends only on the distance-one exterior.
 This is exact locality, valid at every coupling, before any spectral-gap estimate. -/
-theorem frozenSmallFieldLaw_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+theorem frozenSmallFieldLaw_local_of_chart (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
     (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
-    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (hb' : ∀l∉s,‖b' l‖<Real.pi)
     (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k) :
     frozenSmallFieldLaw n β r s b=frozenSmallFieldLaw n β r s b' := by
   apply tilted_neg_eq_of_sub_eq _ _ _ (0 : s → Vector)
   filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
-  exact frozen_hamiltonian_increment_local n β s b b' hr hrπ hb hb' hnear A
+  exact frozen_hamiltonian_increment_local_of_chart n β s b b' hr hrπ hb hb' hnear A
     (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le
+
+/-- The small-exterior specialization of exact conditional locality. -/
+lemma frozen_hamiltonian_increment_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k)
+    (A : s → Vector) (hA : ‖A‖≤r) :
+    hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0)=
+      hamiltonian n β 1 (freezeCoordinates s b' A)-hamiltonian n β 1 (freezeCoordinates s b' 0) :=
+  frozen_hamiltonian_increment_local_of_chart n β s b b' hr hrπ
+    (fun l hl => (hb l hl).trans_lt hrπ) (fun l hl => (hb' l hl).trans_lt hrπ) hnear A hA
+
+/-- The small-exterior specialization of exact normalized-law locality. -/
+theorem frozenSmallFieldLaw_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖≤r) (hb' : ∀l∉s,‖b' l‖≤r)
+    (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k) :
+    frozenSmallFieldLaw n β r s b=frozenSmallFieldLaw n β r s b' :=
+  frozenSmallFieldLaw_local_of_chart n β s b b' hr hrπ
+    (fun l hl => (hb l hl).trans_lt hrπ) (fun l hl => (hb' l hl).trans_lt hrπ) hnear
+
+/-- The exterior links which can share an action term with the region. -/
+def interactionCollar (n : ℕ) (s : Finset (CoTreeLink n)) : Finset (CoTreeLink n) :=
+  sᶜ.filter (fun k => ∃l∈s,dist l.val.val k.val.val≤1)
+
+lemma mem_interactionCollar (n : ℕ) (s : Finset (CoTreeLink n)) (k : CoTreeLink n) :
+    k∈interactionCollar n s ↔ k∉s ∧ ∃l∈s,dist l.val.val k.val.val≤1 := by
+  simp only [interactionCollar,Finset.mem_filter,Finset.mem_compl]
+
+/-- A representative exterior retaining precisely the interaction collar. -/
+def collarExterior (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n) : LogField n :=
+  fun k => if k∈interactionCollar n s then b k else 0
+
+lemma collarExterior_norm_le (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    {R : ℝ} (hR : 0≤R) (hb : ∀k∈interactionCollar n s,‖b k‖≤R) (k : CoTreeLink n) :
+    ‖collarExterior n s b k‖≤R := by
+  unfold collarExterior
+  split_ifs with hk
+  · exact hb k hk
+  · simpa only [norm_zero] using hR
+
+/-- Distant large coordinates cancel between the density and its normalizer.
+Only the collar must be small for subsequent small-field estimates. -/
+theorem frozenSmallFieldLaw_eq_collar (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀k∉s,‖b k‖<Real.pi) :
+    frozenSmallFieldLaw n β r s b=frozenSmallFieldLaw n β r s (collarExterior n s b) := by
+  apply frozenSmallFieldLaw_local_of_chart n β s b _ hr hrπ hb
+  · intro k hk
+    unfold collarExterior
+    split_ifs
+    · exact hb k hk
+    · simpa only [norm_zero] using Real.pi_pos
+  · intro l hl k hk hdist
+    simp only [collarExterior,if_pos ((mem_interactionCollar n s k).mpr ⟨hk,l,hl,hdist⟩)]
+
+/-- The frozen-exterior theorem applies when the protective collar is small,
+regardless of the size of distant coordinates inside the logarithmic domain. -/
+theorem frozenSmallFieldLaw_approximate_tensorization_of_collar (n : ℕ) {β : ℝ}
+    (hβ : couplingThreshold≤β) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀k∉s,‖b k‖<Real.pi) (hcol : ∀k∈interactionCollar n s,‖b k‖≤2*r)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b)) :
+    _root_.ProbabilityTheory.variance F (frozenSmallFieldLaw n β r s b)≤tensorizationConstant*
+      (∑c : Fin 4 × ZMod 2,_root_.ProbabilityTheory.variance
+        (F-MeasureTheory.condExp (frozenColourOutside n s c) (frozenSmallFieldLaw n β r s b) F)
+        (frozenSmallFieldLaw n β r s b)) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  rw [frozenSmallFieldLaw_eq_collar n β s b hr hrπ hb] at hF ⊢
+  exact frozenSmallFieldLaw_approximate_tensorization n hβ hr hrr s (collarExterior n s b)
+    (fun k _ => collarExterior_norm_le n s b (by positivity) hcol k) F hF
 
 /-! ## Independent colour classes -/
 
