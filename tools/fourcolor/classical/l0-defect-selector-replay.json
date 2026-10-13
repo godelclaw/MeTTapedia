@@ -1,0 +1,43 @@
+{
+  "classification": "FINITE_PROGRAM_SELECTOR_OBSTRUCTION",
+  "scope": "Minimum non-singular-edge selection is refuted; eventual L0 repair is not refuted.",
+  "smaller_vertices": 40,
+  "larger_vertices": 44,
+  "exterior_vertices": 36,
+  "exterior_internal_edges": 51,
+  "endpoint_face_counts": [
+    {
+      "5": 12,
+      "6": 10
+    },
+    {
+      "5": 12,
+      "6": 12
+    }
+  ],
+  "endpoint_vertex_connectivity": [
+    3,
+    3
+  ],
+  "complete_normalized_fields": 560,
+  "complete_labelled_fields": 3360,
+  "minimum_defect": 22,
+  "minimum_fields": 6,
+  "all_minima_admit_smaller": true,
+  "all_minima_have_acyclic_defect_duals": true,
+  "all_minima_have_no_hexagonal_defect_crossings": true,
+  "all_minimum_current_phases_outside_rim_coclosure": true,
+  "actual_component_union_phases_checked": 192,
+  "ordinary_repair_switches": 2,
+  "repair_defect_costs": [
+    22,
+    23,
+    26
+  ],
+  "literal_smaller_and_larger_colourings_checked": true,
+  "global_L0_refuted": false,
+  "kernel_result_claimed": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "related_primary_source": "https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf"
+}

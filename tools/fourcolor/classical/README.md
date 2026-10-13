@@ -1,5 +1,21 @@
 # Classical Four Colour sources and compression baseline
 
+The [minimum-defect replay](l0-defect-selector-replay.json) rejects a proposed
+geometric selector on a native 40-to-44-vertex fullerene pair. All six
+globally minimum exterior fields admit the smaller path, but all 192 current
+colour-pair component-union phases stay outside the rim's abstract co-closure.
+Their coloured defect duals are forests and have no crossings inside the
+retained hexagons. A literal two-switch repair still reconstructs the larger
+map, increasing the non-singular-edge count `22 → 23 → 26`.
+Thus this normal form does not supply successful selection. Universal eventual
+L0 repair remains open. The experiment is motivated by Fisk's canonical-colouring
+argument, presented in [Ozeki, §6.1](https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf);
+it does not refute that argument or assert its even-map hypotheses here.
+The replay enumerates 560 normalized fields and all six palettes, with no
+stored colouring table:
+`python3 tools/fourcolor/classical/check_l0_defect_selector.py --check`.
+This is finite program evidence, not a kernel theorem or a catalogue reduction.
+
 The [three-port class transport receipt](three-port-kempe-class-transport-measurements.json)
 records a uniform kernel theorem: replacing a vertex by any properly coloured
 finite cubic three-port piece preserves the complete reachable exterior
