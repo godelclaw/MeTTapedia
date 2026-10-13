@@ -1592,4 +1592,64 @@ theorem haarPotential_minimum {a : Vector} (ha : ‖a‖<Real.pi) : haarPotentia
   have hl := Real.log_nonpos (sinc_pos (norm_nonneg a) ha).le (Real.sinc_le_one ‖a‖)
   linarith
 
+
+open SU2WilsonBlockPilot
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+def chartBall (r : ℝ) : Set SU2 := expChart '' Metric.ball (0 : Vector) r
+lemma measurableSet_chartBall {r : ℝ} (hrπ : r≤Real.pi) : MeasurableSet (chartBall r) := by
+  apply measurableSet_ball.image_of_continuousOn_injOn continuous_expChart.continuousOn
+  intro a ha b hb h
+  have ha' : ‖a‖<Real.pi := (show ‖a‖<r by simpa using ha).trans_le hrπ
+  have hb' : ‖b‖<Real.pi := (show ‖b‖<r by simpa using hb).trans_le hrπ
+  simpa only [logChart_expChart ha',logChart_expChart hb'] using congrArg logChart h
+
+lemma logHaar_ae_chart : ∀ᵐa ∂logHaar,‖a‖<Real.pi := by
+  have hac : logHaar≪(volume.restrict (Metric.ball (0:Vector) Real.pi)) :=
+    withDensity_absolutelyContinuous _ _
+  filter_upwards [hac.ae_le (ae_restrict_mem measurableSet_ball)] with a ha
+  simpa only [Metric.mem_ball,dist_zero_right] using ha
+
+lemma chartBall_preimage_ae {r : ℝ} (hrπ : r≤Real.pi) :
+    expChart ⁻¹' chartBall r=ᵐ[logHaar] Metric.ball (0 : Vector) r := by
+  filter_upwards [logHaar_ae_chart] with a ha
+  apply propext
+  constructor
+  · rintro ⟨b,hb,he⟩
+    have hb' : ‖b‖<Real.pi := (show ‖b‖<r by simpa using hb).trans_le hrπ
+    have he' : b=a := by simpa only [logChart_expChart hb',logChart_expChart ha] using congrArg logChart he
+    rwa [←he']
+  · intro ha'
+    exact ⟨a,ha',rfl⟩
+
+lemma logHaar_ball_pos {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    0<logHaar (Metric.ball (0 : Vector) r) := by
+  have hsub : Metric.ball (0:Vector) r⊆Metric.ball 0 Real.pi := Metric.ball_subset_ball hrπ
+  have hac : (volume.restrict (Metric.ball (0:Vector) Real.pi))≪logHaar := by
+    apply withDensity_absolutelyContinuous'
+    · exact (continuous_haarJacobian.measurable.ennreal_ofReal).aemeasurable
+    · filter_upwards [ae_restrict_mem measurableSet_ball] with a ha
+      exact ENNReal.ofReal_ne_zero_iff.mpr (haarJacobian_pos (by simpa using ha))
+  apply pos_iff_ne_zero.mpr
+  intro hz
+  have hv := hac hz
+  rw [Measure.restrict_apply measurableSet_ball,Set.inter_eq_left.mpr hsub] at hv
+  exact (Metric.measure_ball_pos volume 0 hr).ne' hv
+
+/-- Haar conditioned on the image of the logarithmic ball, with its exact
+normalizing probability. -/
+def smallHaar (r : ℝ) : Measure SU2 := ProbabilityTheory.cond su2Haar (chartBall r)
+
+lemma measurePreserving_smallHaar {r : ℝ} (hrπ : r≤Real.pi) :
+    MeasurePreserving expChart (ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r)) (smallHaar r) := by
+  have h := measurePreserving_cond measurePreserving_expChart (measurableSet_chartBall hrπ)
+  rw [cond_congr_ae (chartBall_preimage_ae hrπ)] at h
+  exact h
+lemma smallHaar_probability {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) : IsProbabilityMeasure (smallHaar r) := by
+  have hp : 0<su2Haar (chartBall r) := by
+    rw [←measurePreserving_expChart.measure_preimage (measurableSet_chartBall hrπ).nullMeasurableSet,
+      measure_congr (chartBall_preimage_ae hrπ)]
+    exact logHaar_ball_pos hr hrπ
+  exact ProbabilityTheory.cond_isProbabilityMeasure hp.ne'
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

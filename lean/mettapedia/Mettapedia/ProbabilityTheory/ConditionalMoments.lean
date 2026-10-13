@@ -923,4 +923,114 @@ lemma setIntegral_sq_le_exp {F : Ω → ℝ} (hF : MemLp (fun x => (F x)^2) 2 μ
   · exact hB
 end MarkedEvents
 
+section ConditioningTransport
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+/-- Conditioning on a pulled-back event commutes with exact measure transport,
+including the null-event convention. -/
+lemma measurePreserving_cond {μ : Measure X} {ν : Measure Y} {f : X → Y}
+    (hf : MeasurePreserving f μ ν) {s : Set Y} (hs : MeasurableSet s) :
+    MeasurePreserving f (ProbabilityTheory.cond μ (f ⁻¹' s)) (ProbabilityTheory.cond ν s) := by
+  refine ⟨hf.measurable,?_⟩
+  unfold ProbabilityTheory.cond
+  rw [Measure.map_smul,(hf.restrict_preimage hs).map_eq,hf.measure_preimage hs.nullMeasurableSet]
+
+/-- Measurable exponential weights commute with exact measure transport;
+injectivity of the transport is not required. -/
+lemma measurePreserving_tilted_measurable {μ : Measure X} {ν : Measure Y} {f : X → Y}
+    (hf : MeasurePreserving f μ ν) (H : Y → ℝ) (hH : Measurable H) :
+    MeasurePreserving f (μ.tilted (H ∘ f)) (ν.tilted H) := by
+  refine ⟨hf.measurable,?_⟩
+  have hZ : (∫x,Real.exp (H (f x)) ∂μ)=∫y,Real.exp (H y) ∂ν := by
+    rw [←hf.map_eq]
+    exact (integral_map hf.measurable.aemeasurable hH.exp.aestronglyMeasurable).symm
+  ext s hs
+  rw [Measure.map_apply hf.measurable hs,tilted_apply' _ _ (hs.preimage hf.measurable),tilted_apply' _ _ hs]
+  simp only [Function.comp_apply,hZ]
+  exact hf.setLIntegral_comp_preimage hs (hH.exp.div_const _).ennreal_ofReal
+
+lemma cond_congr_ae {μ : Measure X} {s t : Set X} (h : s=ᵐ[μ] t) :
+    ProbabilityTheory.cond μ s=ProbabilityTheory.cond μ t := by
+  unfold ProbabilityTheory.cond
+  rw [measure_congr h,Measure.restrict_congr_set h]
+
+
+end ConditioningTransport
+
+section ConditioningTilts
+
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
+
+lemma tilted_smul_of_pos (f : X → ℝ) {a : ℝ} (ha : 0<a) :
+    ((ENNReal.ofReal a) • μ).tilted f=μ.tilted f := by
+  unfold Measure.tilted
+  rw [integral_smul_measure,ENNReal.toReal_ofReal ha.le,withDensity_smul_measure,
+    ←withDensity_smul' _ _ ENNReal.ofReal_ne_top]
+  apply withDensity_congr_ae
+  apply Filter.Eventually.of_forall
+  intro x
+  simp only [Pi.smul_apply,smul_eq_mul,←ENNReal.ofReal_mul ha.le]
+  congr 1
+  rw [mul_div_assoc',mul_div_mul_left _ _ ha.ne']
+
+/-- Exact conditioning of an exponential density retains the restricted
+normalizer. This does not assume any tensor-product shape of the event. -/
+lemma cond_tilted_eq_restrict {f : X → ℝ} (hf : Measurable f)
+    {s : Set X} (hs : MeasurableSet s) (hZ : 0<∫x,Real.exp (f x) ∂μ)
+    (hZs : 0<∫x in s,Real.exp (f x) ∂μ) :
+    ProbabilityTheory.cond (μ.tilted f) s=(μ.restrict s).tilted f := by
+  rw [ProbabilityTheory.cond,tilted_apply_eq_ofReal_integral' f hs,integral_div,
+    Measure.tilted,restrict_withDensity hs,
+    ←withDensity_smul _ (by fun_prop)]
+  apply withDensity_congr_ae
+  apply Filter.Eventually.of_forall
+  intro x
+  simp only [Pi.smul_apply,smul_eq_mul]
+  rw [←ENNReal.ofReal_inv_of_pos (div_pos hZs hZ),
+    ←ENNReal.ofReal_mul (inv_nonneg.mpr (div_nonneg hZs.le hZ.le))]
+  congr 1
+  field_simp [hZ.ne',hZs.ne']
+
+/-- Restricting the reference measure and renormalizing it gives the same
+conditional tilted law. The selected event can have arbitrary geometry. -/
+lemma cond_tilted_eq {f : X → ℝ} (hf : Measurable f)
+    {s : Set X} (hs : MeasurableSet s) (hμs : 0<μ.real s)
+    (hZ : 0<∫x,Real.exp (f x) ∂μ) (hZs : 0<∫x in s,Real.exp (f x) ∂μ) :
+    ProbabilityTheory.cond (μ.tilted f) s=(ProbabilityTheory.cond μ s).tilted f := by
+  rw [cond_tilted_eq_restrict hf hs hZ hZs,ProbabilityTheory.cond]
+  have hμne : μ s≠∞ := (ENNReal.toReal_pos_iff.mp hμs).2.ne
+  have hreal : 0<(μ s).toReal := hμs
+  rw [←ENNReal.ofReal_toReal hμne,←ENNReal.ofReal_inv_of_pos hreal]
+  exact (tilted_smul_of_pos f (inv_pos.mpr hμs)).symm
+
+end ConditioningTilts
+
+section ConditioningProducts
+
+
+/-- Conditioning a product reference measure on a rectangle is exactly the
+product of its coordinate conditionings. The result makes no claim for a
+non-rectangular curvature event. -/
+lemma cond_pi_rectangle {ι : Type*} [Fintype ι] {X : ι → Type*}
+    [∀i,MeasurableSpace (X i)] (μ : ∀i,Measure (X i)) [∀i,IsFiniteMeasure (μ i)]
+    (s : ∀i,Set (X i)) (hs : ∀i,MeasurableSet (s i)) :
+    ProbabilityTheory.cond (Measure.pi μ) (Set.univ.pi s)=
+      Measure.pi (fun i => ProbabilityTheory.cond (μ i) (s i)) := by
+  apply (Measure.pi_eq fun t ht => ?_).symm
+  rw [ProbabilityTheory.cond_apply (MeasurableSet.univ_pi hs),←Set.pi_inter_distrib,
+    Measure.pi_pi,Measure.pi_pi]
+  simp only [ProbabilityTheory.cond_apply (hs _),Finset.prod_mul_distrib]
+  rw [ENNReal.prod_inv_distrib (fun i _ j _ _ => Or.inr (measure_ne_top (μ j) (s j)))]
+
+/-- Product reference conditioning on interior variables preserves the
+exterior reference measure, before the interaction is reweighted. -/
+lemma cond_prod_univ {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsFiniteMeasure ν]
+    (s : Set Y) :
+    ProbabilityTheory.cond (μ.prod ν) (Set.univ ×ˢ s)=μ.prod (ProbabilityTheory.cond ν s) := by
+  unfold ProbabilityTheory.cond
+  rw [Measure.prod_prod,measure_univ,one_mul,←Measure.prod_restrict,Measure.restrict_univ,Measure.prod_smul_right]
+
+end ConditioningProducts
+
 end Mettapedia.ProbabilityTheory.ConditionalMoments

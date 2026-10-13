@@ -254,4 +254,105 @@ theorem goodRegion_approximate_tensorization {β r : ℝ}
     (fun k _ => norm_logChart_lt_pi _) (fun k hk =>
       (goodRegion_collar_norm_lt n r U s hs k hk).le.trans (by linarith)) F hF
 
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge
+open WilsonBlockElimination SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.Combinatorics.PolymerGas
+
+/-- A fourth-moment energy budget, independent of volume and coupling. -/
+def energySquareBudget : ℝ := Real.sqrt (24*thermalSourceBudget/thermalSourceScale^4)
+lemma energySquareBudget_pos : 0<energySquareBudget := by
+  apply Real.sqrt_pos.mpr
+  exact div_pos (mul_pos (by norm_num) thermalSourceBudget_pos) (pow_pos thermalSourceScale_pos _)
+lemma energySquareBudget_sq : energySquareBudget^2=24*thermalSourceBudget/thermalSourceScale^4 := by
+  apply Real.sq_sqrt
+  exact div_nonneg (mul_nonneg (by norm_num) thermalSourceBudget_pos.le) (pow_nonneg thermalSourceScale_pos.le _)
+
+lemma regionActivity_le_half_sq (β r : ℝ) : regionActivity β r≤regionActivity (β/2) r^2 := by
+  have hB : (1 : ℝ)≤ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  have hB0 : (0 : ℝ)<ballCardBound 2 := zero_lt_one.trans_le hB
+  have hc : 2*linkCost (β/2) r≤linkCost β r := by
+    unfold linkCost
+    linarith [Real.log_nonneg (by norm_num : (1:ℝ)≤8)]
+  calc
+    _ ≤ (ballCardBound 2 : ℝ)*Real.exp (2*(-linkCost (β/2) r/ballCardBound 2)) := by
+      apply mul_le_mul_of_nonneg_left _ hB0.le
+      apply Real.exp_le_exp.mpr
+      apply (div_le_iff₀ hB0).mpr
+      rw [mul_assoc,div_mul_cancel₀ _ hB0.ne']
+      simpa only [mul_neg] using neg_le_neg hc
+    _ ≤ (ballCardBound 2 : ℝ)^2*Real.exp (2*(-linkCost (β/2) r/ballCardBound 2)) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+      nlinarith
+    _ = _ := by unfold regionActivity;rw [mul_pow,←Real.exp_nat_mul];norm_num
+
+/-- An energy insertion pays half the large-field exponent. The stronger
+threshold remains fixed before the volume and selected set. -/
+theorem protectedBad_energy_square_le {r β : ℝ} (hr : 0<r)
+    (hβ : 2*reconstructionThreshold r≤β) (n : ℕ)
+    (S : Finset (Link 4 (doubleIndex n))) (p : Plaquette 4 (doubleIndex n)) :
+    (∫f in {f | ∀l∈S,l∈protectedBad n r (chart n (1,f))},
+      (β*plaquetteAction p (chart n (1,f)))^2 ∂conditionalLaw n β 1)≤
+      energySquareBudget*(regionActivity (β/2) r)^S.card := by
+  have hbhalf : reconstructionThreshold r≤β/2 := by linarith
+  have hb0 : 0<β := by linarith [reconstructionThreshold_pos r]
+  have hb : reconstructionThreshold r≤β := by linarith [reconstructionThreshold_pos r]
+  let E := {f : Fluctuation n | ∀l∈S,l∈protectedBad n r (chart n (1,f))}
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  have hF : MemLp (fun f : Fluctuation n => (β*plaquetteAction p (chart n (1,f)))^2) 2 (conditionalLaw n β 1) :=
+    (show Continuous (fun f : Fluctuation n => (β*plaquetteAction p (chart n (1,f)))^2) by fun_prop).memLp_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hfourth : (∫f,(β*plaquetteAction p (chart n (1,f)))^4 ∂conditionalLaw n β 1)≤energySquareBudget^2 := by
+    rw [energySquareBudget_sq]
+    simpa only [show (Nat.factorial 4 : ℝ)=24 by norm_num] using conditional_scaled_plaquette_moment_le n hb0 4 p
+  have h := setIntegral_abs_le_sqrt hF E
+  simp only [abs_sq,←pow_mul] at h
+  norm_num only [Nat.reduceMul] at h
+  apply h.trans
+  apply mul_le_mul
+  · exact (Real.sqrt_le_sqrt hfourth).trans_eq (Real.sqrt_sq energySquareBudget_pos.le)
+  · have ht := (protectedBad_tail_le hr ((le_max_left _ _).trans hb) (linkCost_nonneg hr hb) n S).trans
+      (pow_le_pow_left₀ (regionActivity_pos β r).le (regionActivity_le_half_sq β r) S.card)
+    apply (Real.sqrt_le_sqrt ht).trans_eq
+    have he : (regionActivity (β/2) r^2)^S.card=((regionActivity (β/2) r)^S.card)^2 := by ring
+    rw [he,Real.sqrt_sq (pow_nonneg (regionActivity_pos (β/2) r).le _)]
+  · exact Real.sqrt_nonneg _
+  · exact energySquareBudget_pos.le
+
+/-- Connected bad regions remain summable with an actual normalized Wilson
+energy-square insertion. No conditional tail hypothesis is introduced. -/
+theorem protectedBad_energy_connected_layer_le {r β : ℝ} (hr : 0<r)
+    (hβ : 2*reconstructionThreshold r≤β) (n : ℕ) (root : Link 4 (doubleIndex n))
+    (k : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    (∑S∈rootedConnectedSets (regionGraph n) root k,
+      ∫f in {f | ∀l∈S,l∈protectedBad n r (chart n (1,f))},
+        (β*plaquetteAction p (chart n (1,f)))^2 ∂conditionalLaw n β 1)≤
+      energySquareBudget*Real.exp (-(k : ℝ)) := by
+  have hbhalf : reconstructionThreshold r≤β/2 := by linarith
+  let C := rootedConnectedSets (regionGraph n) root k
+  have hS (S : Finset (Link 4 (doubleIndex n))) (hS : S∈C) :=
+    protectedBad_energy_square_le hr hβ n S p
+  have hcard : ∀S∈C,S.card=k := by intro S hS;exact (Finset.mem_filter.mp hS).2.2.1
+  have hs : (∑S∈C,∫f in {f | ∀l∈S,l∈protectedBad n r (chart n (1,f))},
+      (β*plaquetteAction p (chart n (1,f)))^2 ∂conditionalLaw n β 1)≤
+      (C.card : ℝ)*(energySquareBudget*(regionActivity (β/2) r)^k) := by
+    calc
+      _ ≤ ∑S∈C,energySquareBudget*(regionActivity (β/2) r)^k := by
+        apply Finset.sum_le_sum
+        intro S hmem
+        simpa only [hcard S hmem] using hS S hmem
+      _ = _ := by simp
+  apply hs.trans
+  calc
+    _ ≤ (((ballCardBound 1 : ℝ)+1)^(2*k))*(energySquareBudget*(regionActivity (β/2) r)^k) := by
+      apply mul_le_mul_of_nonneg_right _ (mul_nonneg energySquareBudget_pos.le (pow_nonneg (regionActivity_pos _ _).le _))
+      exact_mod_cast card_rootedConnectedSets_le (regionGraph n) (regionGraph_degree n) root k
+    _ = energySquareBudget*(((ballCardBound 1 : ℝ)+1)^2*regionActivity (β/2) r)^k := by
+      rw [mul_pow,←pow_mul];ring
+    _ ≤ energySquareBudget*(Real.exp (-1))^k := mul_le_mul_of_nonneg_left
+      (pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) (regionActivity_pos _ _).le)
+        (region_suppression_beats_counting hr hbhalf) k) energySquareBudget_pos.le
+    _ = _ := by rw [←Real.exp_nat_mul];congr 2;ring
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
