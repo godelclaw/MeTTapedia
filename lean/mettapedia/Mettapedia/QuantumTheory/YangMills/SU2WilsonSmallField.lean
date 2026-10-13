@@ -46,8 +46,11 @@ chart and background radii. Taylor integration proves that this center is the
 unique minimum on the chart; the implicit function theorem gives a local real
 analytic branch. A dimension-independent variance inequality controls the
 actual ball-conditioned law, with an explicit Euclidean gradient majorant and
-the full Haar Hamiltonian. This does not assert spatial covariance decay or a
-uniform complex analytic radius. A local third-order
+the full Haar Hamiltonian. Eight-colour approximate tensorization and exact
+conditional factorization give a volume-independent heat-bath contraction,
+also for admissible frozen exteriors. SU2WilsonSmallFieldSpatial combines
+these results with locality to prove spatial covariance decay. A uniform
+complex analytic radius remains separate. A local third-order
 Haar bound and plaquette incidence also give an explicit centered cubic
 remainder and quadratic domination for this same Hamiltonian.
 -/
