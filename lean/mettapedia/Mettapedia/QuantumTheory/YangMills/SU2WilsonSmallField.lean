@@ -942,6 +942,27 @@ theorem hessianOperator_upper (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β
   rw [he,← tangentField_norm_square]
   exact hamiltonian_hessian_upper n hβ hA _
 
+/-- Uniform Euclidean operator bound for the actual Wilson--Haar Hessian. -/
+theorem norm_hessianOperator_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤actionRadius) : ‖hessianOperator n β A‖≤512*β := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans actionRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient _ (hessianOperator_symmetric n β A hd)]
+  apply ciSup_le
+  intro x
+  by_cases hx : x=0
+  · subst x
+    simp
+    positivity
+  have hxp : 0<‖x‖^2 := sq_pos_of_pos (norm_pos_iff.mpr hx)
+  have hl := hessianOperator_lower n hβ hA x
+  have hu := hessianOperator_upper n hβ hA x
+  have hnn : 0 ≤ inner ℝ (hessianOperator n β A x) x := (by positivity : 0≤(β/16384)*‖x‖^2).trans hl
+  change |inner ℝ (hessianOperator n β A x) x/‖x‖^2|≤_
+  rw [abs_of_nonneg (div_nonneg hnn hxp.le)]
+  exact (div_le_iff₀ hxp).mpr hu
+
 theorem hessianOperator_local (n : ℕ) (β : ℝ) (A : LogField n)
     (hA : ∀ l,‖A l‖<Real.pi) (i j : CoTreeLink n × Fin 3)
     (hij : 1<dist i.1.val.val j.1.val.val) :
@@ -1199,17 +1220,20 @@ theorem inverseHessian_entry_decay (n : ℕ) {β : ℝ} (hβ : couplingThreshold
         Real.exp (-LocalInverse.rate*dist (tangentPosition n i) (tangentPosition n j))) := by gcongr
     _ = _ := by field_simp;ring
 
+lemma sum_exp_coTree_dist_le (n : ℕ) {a : ℝ} (ha : 0<a) (j : CoTreeLink n) :
+    (∑k : CoTreeLink n,Real.exp (-a*dist j.val.val k.val.val))≤exponentialVolumeBound 4 a := by
+  apply le_trans _ (sum_exp_dist_le (by norm_num : 0<4) ha j.val.val)
+  exact Finset.sum_le_sum_of_injOn (fun k : CoTreeLink n => k.val.val)
+    (fun k _ l _ h => Subtype.ext (Subtype.ext h)) (Finset.subset_univ _)
+    (fun _ _ => le_rfl) (fun _ _ _ => (Real.exp_pos _).le)
+
 theorem sum_exp_tangent_dist_le (n : ℕ) {a : ℝ} (ha : 0< a) (i : CoTreeLink n × Fin 3) :
     (∑ j : CoTreeLink n × Fin 3,Real.exp (-a*dist (tangentPosition n i) (tangentPosition n j)))≤
       3*exponentialVolumeBound 4 a := by
   classical
   rw [Fintype.sum_prod_type]
   simp only [tangentPosition,Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul,←Finset.mul_sum]
-  apply mul_le_mul_of_nonneg_left _ (by norm_num)
-  apply le_trans _ (sum_exp_dist_le (by norm_num : 0<4) ha i.1.val.val)
-  exact Finset.sum_le_sum_of_injOn (fun j : CoTreeLink n => j.val.val)
-    (fun j _ k _ h => Subtype.ext (Subtype.ext h)) (Finset.subset_univ _)
-    (fun _ _ => le_rfl) (fun _ _ _ => (Real.exp_pos _).le)
+  exact mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n ha i.1) (by norm_num)
 
 /-- The positive spatial rate is fixed before volume and coupling. -/
 def inverseWeightRate : ℝ := LocalInverse.rate/2
@@ -1592,6 +1616,39 @@ lemma frozenSmallFieldLaw_probability_of_chart (n : ℕ) (β : ℝ) {r : ℝ}
   apply (Measure.isProbabilityMeasure_map_iff h.measurable.aemeasurable).mp
   rw [h.map_eq]
   exact isProbabilityMeasure_normalizedLaw _ _ (frozenGroupWeight_pos n β s (expField n b))
+
+/-- Exact negative logarithm of the local Wilson--Haar normalizer. -/
+def frozenLogPartition (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) : ℝ :=
+  -Real.log (∫A in Metric.ball (0 : s → Vector) r,Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)))
+
+lemma frozenPartition_pos (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖<Real.pi) :
+    0<∫A in Metric.ball (0 : s → Vector) r,Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)) := by
+  have := frozenSmallFieldLaw_probability_of_chart n β hr hrπ s b hb
+  dsimp only [frozenSmallFieldLaw] at this
+  exact integral_exp_pos_of_tilted_probability _ _
+
+/-- The normalizer of the energy increment relative to zero interior field.
+This retains the Haar Jacobian and removes exterior-only action terms. -/
+def frozenRelativeLogPartition (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n) : ℝ :=
+  -Real.log (∫A in Metric.ball (0 : s → Vector) r,
+    Real.exp (-(hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0))))
+
+theorem frozenRelativeLogPartition_eq_sub (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖<Real.pi) :
+    frozenRelativeLogPartition n β r s b=
+      frozenLogPartition n β r s b-hamiltonian n β 1 (freezeCoordinates s b 0) := by
+  unfold frozenRelativeLogPartition frozenLogPartition
+  have he (A : s → Vector) :
+      Real.exp (-(hamiltonian n β 1 (freezeCoordinates s b A)-hamiltonian n β 1 (freezeCoordinates s b 0)))=
+      Real.exp (hamiltonian n β 1 (freezeCoordinates s b 0))*Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)) := by
+    rw [←Real.exp_add]
+    congr 1
+    ring
+  simp_rw [he]
+  rw [integral_const_mul,Real.log_mul (Real.exp_pos _).ne' (frozenPartition_pos n β hr hrπ s b hb).ne',Real.log_exp]
+  ring
 
 theorem frozenSmallFieldLaw_probability_of_exterior_le (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
@@ -2307,6 +2364,33 @@ def fieldTangent (n : ℕ) : LogField n →L[ℝ] Tangent n :=
 
 @[simp] theorem fieldTangent_tangentField (n : ℕ) (x : Tangent n) :
     fieldTangent n (tangentField n x)=x := by ext i;rfl
+
+lemma norm_fieldTangent_single (n : ℕ) (j : CoTreeLink n) (v : Vector) :
+    ‖fieldTangent n (Pi.single j v)‖=‖v‖ := by
+  have h := tangentField_norm_square n (fieldTangent n (Pi.single j v))
+  rw [tangentField_fieldTangent] at h
+  have hs : (∑l : CoTreeLink n,‖(Pi.single j v : LogField n) l‖^2)=‖v‖^2 := by
+    rw [Finset.sum_eq_single j]
+    · simp
+    · intro k _ hk
+      simp [Pi.single_eq_of_ne hk]
+    · simp
+  rw [hs] at h
+  nlinarith [norm_nonneg (fieldTangent n (Pi.single j v)),norm_nonneg v]
+
+theorem hamiltonian_hessian_mixed_bound (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {A : LogField n} (hA : ‖A‖≤actionRadius) (j k : CoTreeLink n) (v w : Vector) :
+    |iteratedFDeriv ℝ 2 (hamiltonian n β 1) A ![Pi.single j v,Pi.single k w]|≤
+      512*β*‖v‖*‖w‖ := by
+  have he := hessianOperator_inner n β A (fieldTangent n (Pi.single j v)) (fieldTangent n (Pi.single k w))
+  rw [tangentField_fieldTangent,tangentField_fieldTangent] at he
+  rw [←he]
+  have h := (abs_real_inner_le_norm (hessianOperator n β A (fieldTangent n (Pi.single j v)))
+      (fieldTangent n (Pi.single k w))).trans
+    (mul_le_mul_of_nonneg_right ((hessianOperator n β A).le_opNorm (fieldTangent n (Pi.single j v)))
+      (norm_nonneg (fieldTangent n (Pi.single k w))))
+  rw [norm_fieldTangent_single,norm_fieldTangent_single] at h
+  exact h.trans (by gcongr;exact norm_hessianOperator_le n hβ hA)
 
 /-- Linkwise Riesz representation of the differential, with the chart sup norm. -/
 def gradientMap (n : ℕ) : (LogField n →L[ℝ] ℝ) →L[ℝ] LogField n :=
@@ -3901,6 +3985,20 @@ theorem frozenSmallFieldLaw_local_of_chart (n : ℕ) (β : ℝ) (s : Finset (CoT
   exact frozen_hamiltonian_increment_local_of_chart n β s b b' hr hrπ hb hb' hnear A
     (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le
 
+/-- Relative local normalizers depend only on the interaction collar. -/
+theorem frozenRelativeLogPartition_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (hb' : ∀l∉s,‖b' l‖<Real.pi)
+    (hnear : ∀l∈s,∀k : CoTreeLink n,k∉s→dist l.val.val k.val.val≤1→b k=b' k) :
+    frozenRelativeLogPartition n β r s b=frozenRelativeLogPartition n β r s b' := by
+  unfold frozenRelativeLogPartition
+  congr 2
+  apply setIntegral_congr_fun Metric.isOpen_ball.measurableSet
+  intro A hA
+  dsimp only
+  rw [frozen_hamiltonian_increment_local_of_chart n β s b b' hr hrπ hb hb' hnear A
+    (show ‖A‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hA).le]
+
 /-- The small-exterior specialization of exact conditional locality. -/
 lemma frozen_hamiltonian_increment_local (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
     (b b' : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
@@ -3984,6 +4082,19 @@ theorem frozenSmallFieldLaw_eq_collar (n : ℕ) (β : ℝ) (s : Finset (CoTreeLi
     · simpa only [norm_zero] using Real.pi_pos
   · intro l hl k hk hdist
     simp only [collarExterior,if_pos ((mem_interactionCollar n s k).mpr ⟨hk,l,hl,hdist⟩)]
+
+theorem frozenRelativeLogPartition_eq_collar (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    frozenRelativeLogPartition n β r s b=frozenRelativeLogPartition n β r s (collarExterior n s b) := by
+  apply frozenRelativeLogPartition_local n β s b (collarExterior n s b) hr hrπ hb
+  · intro k hk
+    unfold collarExterior
+    split_ifs
+    · exact hb k hk
+    · simpa only [norm_zero] using Real.pi_pos
+  · intro l hl k hk hdist
+    simp only [collarExterior,ite_eq_left ((mem_interactionCollar n s k).mpr ⟨hk,l,hl,hdist⟩)]
 
 /-- The frozen-exterior theorem applies when the protective collar is small,
 regardless of the size of distant coordinates inside the logarithmic domain. -/

@@ -31,7 +31,7 @@ set_option maxRecDepth 3000
 set_option synthInstance.maxSize 512
 noncomputable section
 open MeasureTheory Finset
-open scoped Classical Topology BigOperators
+open scoped Classical Topology BigOperators ContDiff
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial
 open SU2WilsonBlockPilot SU2WilsonCoordinates
 open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
@@ -744,6 +744,17 @@ lemma hamiltonian_score_local (n : ℕ) (β : ℝ) (A B : LogField n)
     rw [hne j (by simp)]
   · simp only [Pi.single_eq_of_ne hk,map_zero]
 
+/-- Volume-uniform boundary Hessian constant after division by the coupling. -/
+def boundaryPartitionRowConstant : ℝ :=
+  512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*exponentialVolumeBound 4 spatialRate
+
+lemma boundaryPartitionRowConstant_pos : 0<boundaryPartitionRowConstant := by
+  have hη := spatialRate_pos
+  have he : Real.exp (-(spatialRate/4))<1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hd : 0<1-Real.exp (-(spatialRate/4)) := by linarith
+  unfold boundaryPartitionRowConstant exponentialVolumeBound
+  positivity
+
 /-- A finite region with fixed admissible exterior, retaining all chart parameters. -/
 structure FrozenChart where
   n : ℕ
@@ -1315,6 +1326,150 @@ lemma score_variance_le (j : CoTreeLink R.n) (v : Vector) :
       simp [Pi.single_eq_of_ne hk]
     · simp
   simpa only [hs] using h
+
+/-- The conditional score covariance has the correct thermal scaling and
+exponential spatial decay, including coincident links. -/
+theorem score_covariance_decay (j k : CoTreeLink R.n) (v w : Vector) :
+    |covariance (R.score j v) (R.score k w) R.law|≤
+      ((512*R.β*‖v‖*‖w‖)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  have hβ := couplingThreshold_pos.trans_le R.coupling
+  have h := R.covariance_decay_two_budgets j.val.val k.val.val (R.score j v) (R.score k w)
+    (R.score_ball j v) (R.score_ball k w) (by positivity) (by positivity)
+    (R.score_variance_le j v) (R.score_variance_le k w)
+  have he : (512*R.β*‖v‖^2)*(512*R.β*‖w‖^2)=(512*R.β*‖v‖*‖w‖)^2 := by ring
+  rw [he,Real.sqrt_sq (by positivity)] at h
+  exact h
+
+/-- Direct action curvature in the mixed logarithmic response. -/
+def hessianContact (j k : CoTreeLink R.n) (v w : Vector) : C(R.Field,ℝ) :=
+  ⟨fun A => fderiv ℝ (fderiv ℝ (hamiltonian R.n R.β 1)) (R.field A) (Pi.single j v) (Pi.single k w),by
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    have hc := ((contDiffAt_hamiltonian_identity R.n R.β (R.field_chart A)).fderiv_right
+      (by simp : (2:ℕ∞ω)+1≤ω)).continuousAt_fderiv (by norm_num)
+    exact (((hc.comp R.continuous_field.continuousAt).clm_apply continuousAt_const).clm_apply continuousAt_const)⟩
+
+/-- Exact mixed boundary derivative: expected contact minus score covariance. -/
+theorem hessian_frozenLogPartition (j k : CoTreeLink R.n)
+    (hj : j∉R.links) (hk : k∉R.links) (v w : Vector) :
+    fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+      (Pi.single j v) (Pi.single k w)=
+      (∫A,R.hessianContact j k v w A ∂R.law)-covariance (R.score j v) (R.score k w) R.law := by
+  have hH : ∀A : LogField R.n,‖A‖<Real.pi→ContDiffAt ℝ 2 (hamiltonian R.n R.β 1) A := by
+    intro A hA
+    exact (contDiffAt_hamiltonian_identity R.n R.β (fun l =>
+      (norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)
+  have hBR : max R.r (2*R.r)<Real.pi := by
+    rw [max_eq_right (by linarith [R.radius_pos])]
+    exact R.twice_radius_pi
+  have h := hessian_frozen_log_partition_of_local R.radius_pos hBR
+    (hamiltonian R.n R.β 1) hH R.links R.exterior R.exterior_le (Pi.single j v) (Pi.single k w)
+  have he (l : CoTreeLink R.n) (hl : l∉R.links) (z : Vector) :
+      freezeCoordinates R.links (Pi.single l z : LogField R.n) 0=Pi.single l z := by
+    funext i
+    by_cases hi : i∈R.links
+    · have hil : i≠l := by rintro rfl;exact hl hi
+      simp [freezeCoordinates_apply,hi,Pi.single_eq_of_ne hil]
+    · simp [freezeCoordinates_apply,hi]
+  simp only [he j hj v,he k hk w] at h
+  have hi := R.measurePreserving_law.integral_comp
+    (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A => fderiv ℝ (fderiv ℝ (hamiltonian R.n R.β 1)) (freezeCoordinates R.links R.exterior A)
+      (Pi.single j v) (Pi.single k w))
+  have hc := covariance_comp_embedding R.measurePreserving_law
+    (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A => fderiv ℝ (hamiltonian R.n R.β 1) (freezeCoordinates R.links R.exterior A) (Pi.single j v))
+    (fun A => fderiv ℝ (hamiltonian R.n R.β 1) (freezeCoordinates R.links R.exterior A) (Pi.single k w))
+  change fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+    (Pi.single j v) (Pi.single k w)=_ at h
+  simp only [frozenSmallFieldLaw] at hi hc
+  rw [←hi,←hc] at h
+  exact h
+
+lemma abs_hessianContact_le (j k : CoTreeLink R.n) (v w : Vector) (A : R.Field) :
+    |R.hessianContact j k v w A|≤512*R.β*‖v‖*‖w‖ := by
+  have hrr := R.radius_le
+  have hA : ‖R.field A‖≤actionRadius := (R.field_norm_le A).trans (by
+    unfold fluctuationRadius at hrr
+    linarith [actionRadius_pos])
+  simpa only [hessianContact,ContinuousMap.coe_mk,iteratedFDeriv_two_apply,
+    Matrix.cons_val_zero,Matrix.cons_val_one] using
+    hamiltonian_hessian_mixed_bound R.n R.coupling hA j k v w
+
+lemma hessianContact_eq_zero (j k : CoTreeLink R.n) (v w : Vector) (A : R.Field)
+    (hjk : 1<dist j.val.val k.val.val) : R.hessianContact j k v w A=0 := by
+  simpa only [hessianContact,ContinuousMap.coe_mk,iteratedFDeriv_two_apply,
+    Matrix.cons_val_zero,Matrix.cons_val_one] using
+    hamiltonian_hessian_local R.n R.β (R.field A) (R.field_chart A) j k v w hjk
+
+lemma abs_hessianContact_decay (j k : CoTreeLink R.n) (v w : Vector) (A : R.Field) :
+    |R.hessianContact j k v w A|≤
+      (512*R.β*‖v‖*‖w‖*Real.exp covarianceRate)*Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  have hβ := couplingThreshold_pos.trans_le R.coupling
+  by_cases hdist : 1<dist j.val.val k.val.val
+  · rw [R.hessianContact_eq_zero j k v w A hdist,abs_zero]
+    positivity
+  · apply (R.abs_hessianContact_le j k v w A).trans
+    rw [mul_assoc (512*R.β*‖v‖*‖w‖),←Real.exp_add]
+    have he : 1≤Real.exp (covarianceRate+-covarianceRate*dist j.val.val k.val.val) :=
+      Real.one_le_exp_iff.mpr (by
+        have h := covarianceRate_pos
+        push Not at hdist
+        nlinarith)
+    exact le_mul_of_one_le_right (by positivity) he
+
+/-- All near and diagonal contacts are included in this spatial envelope. -/
+theorem abs_hessian_frozenLogPartition_le (j k : CoTreeLink R.n)
+    (hj : j∉R.links) (hk : k∉R.links) (v w : Vector) :
+    |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+      (Pi.single j v) (Pi.single k w)|≤
+      (512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*R.β*‖v‖*‖w‖)*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  have := R.probability
+  rw [R.hessian_frozenLogPartition j k hj hk v w]
+  have hi : |∫A,R.hessianContact j k v w A ∂R.law|≤
+      (512*R.β*‖v‖*‖w‖*Real.exp covarianceRate)*Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+    apply abs_integral_le_integral_abs.trans
+    apply (integral_mono_of_nonneg (ae_of_all _ (fun _ => abs_nonneg _)) (integrable_const _)
+      (ae_of_all _ (R.abs_hessianContact_decay j k v w))).trans_eq
+    simp
+  exact (abs_sub _ _).trans ((add_le_add hi (R.score_covariance_decay j k v w)).trans_eq (by ring))
+
+/-- The boundary-response rate and beta-normalized row constant precede
+volume, region, exterior data and all rotation frames. -/
+theorem hessian_frozenLogPartition_weighted_sum (j : CoTreeLink R.n) (hj : j∉R.links)
+    (v : Vector) (hv : ‖v‖≤1) (w : CoTreeLink R.n → Vector) (hw : ∀k,‖w k‖≤1) :
+    (∑k∈R.linksᶜ,Real.exp (spatialRate*dist j.val.val k.val.val)*
+      |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+        (Pi.single j v) (Pi.single k (w k))|)≤boundaryPartitionRowConstant*R.β := by
+  have hβ := couplingThreshold_pos.trans_le R.coupling
+  let C := 512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*R.β
+  have hC : 0≤C := by dsimp only [C];positivity
+  have hb (k : CoTreeLink R.n) (hk : k∈R.linksᶜ) :
+      Real.exp (spatialRate*dist j.val.val k.val.val)*
+        |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+          (Pi.single j v) (Pi.single k (w k))|≤C*Real.exp (-spatialRate*dist j.val.val k.val.val) := by
+    have hp := R.abs_hessian_frozenLogPartition_le j k hj (Finset.mem_compl.mp hk) v (w k)
+    have hp' : |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+        (Pi.single j v) (Pi.single k (w k))|≤C*Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+      apply hp.trans
+      dsimp only [C]
+      calc
+        _ ≤ (512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*R.β*1*1)*
+            Real.exp (-covarianceRate*dist j.val.val k.val.val) := by gcongr;exact hw k
+        _ = _ := by ring
+    apply (mul_le_mul_of_nonneg_left hp' (Real.exp_nonneg _)).trans_eq
+    rw [mul_left_comm,←Real.exp_add]
+    congr 2
+    unfold spatialRate
+    ring
+  apply (Finset.sum_le_sum (fun k hk => hb k hk)).trans
+  rw [←Finset.mul_sum]
+  have hs : (∑k∈R.linksᶜ,Real.exp (-spatialRate*dist j.val.val k.val.val))≤exponentialVolumeBound 4 spatialRate := by
+    apply (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => Real.exp_nonneg _)).trans
+    exact sum_exp_coTree_dist_le R.n spatialRate_pos j
+  exact (mul_le_mul_of_nonneg_left hs hC).trans_eq (by unfold C boundaryPartitionRowConstant;ring)
 
 /-- The derivative of a conditional interior mean couples to this score.
 This spatial estimate keeps the shifted-mean budget explicitly. -/
