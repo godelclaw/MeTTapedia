@@ -6,6 +6,7 @@ Authors: Oruzi
 import Mettapedia.ProbabilityTheory.LogConcave
 import Mettapedia.ProbabilityTheory.ConditionalMoments
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
+import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mathlib.Analysis.Calculus.Taylor
@@ -1474,6 +1475,114 @@ def frozenSmallFieldLaw (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : 
     Measure (s → Vector) :=
   (volume.restrict (Metric.ball 0 r)).tilted
     (fun A => -hamiltonian n β 1 (freezeCoordinates s b A))
+
+open WilsonPinnedIntegral WilsonBlockElimination Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma log_productJacobian_freeze {ι : Type*} [Fintype ι] [DecidableEq ι] (s : Finset ι)
+    (b : ι → Vector) (hb : ∀l∉s,‖b l‖<Real.pi)
+    (A : s → Vector) (hA : ∀l,‖A l‖<Real.pi) :
+    Real.log (productJacobian (freezeCoordinates s b A))=
+      Real.log (productJacobian A)+∑l : {l : ι // l∉s},Real.log (haarJacobian (b l)) := by
+  have hfull : freezeCoordinates s b A∈logDomain (ι) := by
+    intro l hl
+    simp only [Metric.mem_ball,dist_zero_right,freezeCoordinates_apply]
+    split_ifs with h
+    · exact hA ⟨l,h⟩
+    · exact hb l h
+  rw [log_productJacobian hfull,log_productJacobian (fun l _ => by simpa using hA l),
+    ←Fintype.sum_subtype_add_sum_subtype (fun l : ι => l∈s)]
+  congr 1
+  · apply Finset.sum_congr
+    · ext l;simp
+    · intro l hl
+      simp only [freezeCoordinates_apply,l.property,↓reduceDIte]
+  · apply Finset.sum_congr
+    · ext l;simp
+    · intro l hl
+      simp only [freezeCoordinates_apply,l.property,↓reduceDIte]
+
+/-- Wilson weight on the actual selected group coordinates with the exterior fixed. -/
+def frozenGroupWeight (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) (b : Field n) : C(s → SU2,ℝ) :=
+  (reducedWeight n β 1).comp ⟨Function.updateFinset b s,continuous_updateFinset b s⟩
+lemma frozenGroupWeight_pos (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) (b : Field n) (u : s → SU2) :
+    0<frozenGroupWeight n β s b u := reducedWeight_pos n β 1 _
+
+lemma expField_freeze (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n) (A : s → Vector) :
+    expField n (freezeCoordinates s b A)=Function.updateFinset (expField n b) s (fun l => expChart (A l)) := by
+  funext l
+  by_cases hl : l∈s <;> simp only [expField,freezeCoordinates_apply,Function.updateFinset,hl,↓reduceDIte]
+
+/-- The logarithmic frozen law exponentiates to the exact conditional Haar
+kernel. Distant exterior coordinates need only lie in the open logarithmic chart. -/
+theorem measurePreserving_frozenSmallFieldLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    MeasurePreserving (fun A : s → Vector => fun l => expChart (A l))
+      (frozenSmallFieldLaw n β r s b)
+      (normalizedLaw (Measure.pi (fun _ : s => smallHaar r)) (frozenGroupWeight n β s (expField n b))) := by
+  have := smallHaar_probability hr hrπ
+  have hm := measurePreserving_pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))
+    (fun _ : s => smallHaar r) (fun _ => measurePreserving_smallHaar hrπ)
+  let W := frozenGroupWeight n β s (expField n b)
+  have hw := frozenGroupWeight_pos n β s (expField n b)
+  have h := measurePreserving_tilted_measurable hm (fun u => Real.log (W u)) W.continuous.measurable.log
+  rw [pi_cond_logHaar_ball_eq hr hrπ] at h
+  have hj : Continuous (productJacobian (ι := s)) := by unfold productJacobian;fun_prop
+  have hp : ∀ᵐA ∂volume.restrict (Metric.ball (0:s→Vector) r),0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  have hi : Integrable (fun A : s → Vector => Real.exp (Real.log (productJacobian A)))
+      (volume.restrict (Metric.ball 0 r)) :=
+    ((hj.continuousOn.integrableOn_compact (isCompact_closedBall (0:s→Vector) r)).mono_set
+      Metric.ball_subset_closedBall).congr (hp.mono (fun A hA => (Real.exp_log hA).symm))
+  rw [tilted_tilted hi] at h
+  have he : (volume.restrict (Metric.ball (0:s→Vector) r)).tilted
+      ((fun A => Real.log (productJacobian A))+(fun u => Real.log (W u)) ∘ (fun A l => expChart (A l)))=
+      frozenSmallFieldLaw n β r s b := by
+    rw [frozenSmallFieldLaw,←tilted_add_const _ (fun A => -hamiltonian n β 1 (freezeCoordinates s b A))
+      (-(∑l : {l : CoTreeLink n // l∉s},Real.log (haarJacobian (b l))))]
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    have ha : ∀l : s,‖A l‖<Real.pi := by
+      intro l
+      have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+      exact ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+    have hW : W (fun l => expChart (A l))=Real.exp (-β*action n 1 (freezeCoordinates s b A)) := by
+      change reducedWeight n β 1 (Function.updateFinset (expField n b) s (fun l => expChart (A l)))=_
+      rw [←expField_freeze]
+      exact reducedWeight_eq_exp_action n β 1 _
+    simp only [Pi.add_apply,Function.comp_apply,hW,Real.log_exp,hamiltonian,
+      log_productJacobian_freeze s b hb A ha]
+    ring
+  rw [he] at h
+  rw [normalizedLaw_eq_tilted_log _ _ hw]
+  exact h
+
+/-- The existing weighted integration map is exactly the logarithmic frozen
+Wilson kernel, including its Haar factor and normalization. -/
+theorem weightedProject_smallHaar_eq_frozen (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ
+    weightedProject (smallHaar r) (reducedWeight n β 1) (reducedWeight_pos n β 1) sᶜ F (expField n b)=
+      ∫A,F (expField n (freezeCoordinates s b A)) ∂frozenSmallFieldLaw n β r s b := by
+  have := smallHaar_probability hr hrπ
+  dsimp only
+  rw [weightedProject_eq_integral_updateFinset]
+  have hmp := measurePreserving_frozenSmallFieldLaw n β hr hrπ s b hb
+  rw [normalizedLaw_eq_tilted_log _ _ (frozenGroupWeight_pos n β s (expField n b))] at hmp
+  have hi := integral_map (μ := frozenSmallFieldLaw n β r s b) hmp.measurable.aemeasurable
+    ((F.continuous.comp (continuous_updateFinset (expField n b) s)).aestronglyMeasurable)
+  rw [hmp.map_eq] at hi
+  convert hi using 1
+  · rfl
+  · congr 1
+    funext A
+    rw [expField_freeze]
+    rfl
 
 theorem frozenSmallFieldLaw_probability_of_exterior_le (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
@@ -3822,6 +3931,35 @@ lemma mem_interactionCollar (n : ℕ) (s : Finset (CoTreeLink n)) (k : CoTreeLin
 /-- A representative exterior retaining precisely the interaction collar. -/
 def collarExterior (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n) : LogField n :=
   fun k => if k∈interactionCollar n s then b k else 0
+
+/-- Linear projection onto the interaction collar. -/
+def collarProjection (n : ℕ) (s : Finset (CoTreeLink n)) : LogField n →L[ℝ] LogField n :=
+  ContinuousLinearMap.pi (fun k => if k∈interactionCollar n s then ContinuousLinearMap.proj k else 0)
+lemma collarProjection_apply (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n) :
+    collarProjection n s b=collarExterior n s b := by
+  funext k
+  by_cases hk : k∈interactionCollar n s <;> simp [collarProjection,collarExterior,hk]
+lemma collarProjection_single (n : ℕ) (s : Finset (CoTreeLink n)) (j : CoTreeLink n) (v : Vector) :
+    collarProjection n s (Pi.single j v)=if j∈interactionCollar n s then Pi.single j v else 0 := by
+  rw [collarProjection_apply]
+  funext k
+  by_cases hkj : k=j
+  · subst k
+    by_cases hj : j∈interactionCollar n s <;> simp [collarExterior,hj]
+  · simp only [collarExterior,Pi.single_eq_of_ne hkj]
+    split_ifs <;> simp [Pi.single_eq_of_ne hkj]
+
+lemma exterior_chart_eventually (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀k∉s,‖b k‖<Real.pi) :
+    ∀ᶠy in 𝓝 b,∀k∉s,‖y k‖<Real.pi := by
+  apply Filter.eventually_all.mpr
+  intro k
+  by_cases hk : k∈s
+  · exact Filter.Eventually.of_forall (fun _ h => False.elim (h hk))
+  · have hc : Continuous (fun y : LogField n => ‖y k‖) := by fun_prop
+    filter_upwards [(hc.continuousAt.eventually_lt_const (hb k hk))] with y hy
+    intro _
+    exact hy
 
 lemma collarExterior_norm_le (n : ℕ) (s : Finset (CoTreeLink n)) (b : LogField n)
     {R : ℝ} (hR : 0≤R) (hb : ∀k∈interactionCollar n s,‖b k‖≤R) (k : CoTreeLink n) :

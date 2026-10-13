@@ -129,6 +129,36 @@ lemma event_weighted_condExp_norm_sq_le {s : Set Ω} (hs : @MeasurableSet Ω m�
 
 end MeanBudgets
 
+section TransportedMeanBudgets
+
+variable {X Y V : Type*} [m₀ : MeasurableSpace X] [MeasurableSpace Y]
+  [NormedAddCommGroup V] [NormedSpace ℝ V] [CompleteSpace V]
+  {μ : Measure Y} [IsFiniteMeasure μ] {ρ : Measure X} [IsFiniteMeasure ρ]
+/-- Event-restricted second moments pay conditional means after exact measure
+transport; no inverse event probability remains. -/
+lemma event_weighted_transport_condExp_norm_sq_le_setIntegral {f : X → Y} {s : Set Y}
+    (hf : MeasurePreserving f ρ (ProbabilityTheory.cond μ s)) (hs : MeasurableSet s)
+    {m : MeasurableSpace X} (hm : m≤m₀) {F : Y → V} (hF : MemLp F 2 μ) :
+    μ.real s*(∫x,‖ρ[F ∘ f | m] x‖^2 ∂ρ)≤∫y in s,‖F y‖^2 ∂μ := by
+  let : MeasurableSpace X := m₀
+  have hFc := memLp_cond (s := s) hF
+  have hff := hFc.comp_measurePreserving hf
+  apply (mul_le_mul_of_nonneg_left (integral_norm_sq_condExp_le hm hff) (measureReal_nonneg)).trans
+  have he : (∫x,‖(F ∘ f) x‖^2 ∂ρ)=∫y,‖F y‖^2 ∂ProbabilityTheory.cond μ s := by
+    rw [←hf.map_eq]
+    exact (integral_map hf.measurable.aemeasurable (by rw [hf.map_eq];exact hFc.norm.integrable_sq.aestronglyMeasurable)).symm
+  rw [he,integral_cond_mul hs]
+
+lemma event_weighted_transport_condExp_norm_sq_le {f : X → Y} {s : Set Y}
+    (hf : MeasurePreserving f ρ (ProbabilityTheory.cond μ s)) (hs : MeasurableSet s)
+    {m : MeasurableSpace X} (hm : m≤m₀) {F : Y → V} (hF : MemLp F 2 μ) :
+    μ.real s*(∫x,‖ρ[F ∘ f | m] x‖^2 ∂ρ)≤∫y,‖F y‖^2 ∂μ := by
+  let : MeasurableSpace X := m₀
+  exact (event_weighted_transport_condExp_norm_sq_le_setIntegral hf hs hm hF).trans
+    (setIntegral_le_integral hF.norm.integrable_sq (ae_of_all _ (fun _ => sq_nonneg _)))
+
+end TransportedMeanBudgets
+
 section Projections
 
 variable {Ω : Type*} [m₀ : MeasurableSpace Ω] {m m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω m₀}
@@ -960,6 +990,26 @@ end ConditioningTransport
 section ConditioningTilts
 
 variable {X : Type*} [MeasurableSpace X] {μ : Measure X}
+
+/-- Conditioning a positive density retains its restricted normalizer, and
+agrees with the exponential tilt of its logarithm. -/
+lemma cond_withDensity_eq_tilted_log {f : X → ℝ} (hf : Measurable f)
+    {s : Set X} (hs : MeasurableSet s) (hfi : IntegrableOn f s μ)
+    (hfp : ∀ᵐx ∂μ.restrict s,0<f x) (hZ : 0<∫x in s,f x ∂μ) :
+    ProbabilityTheory.cond (μ.withDensity (fun x => ENNReal.ofReal (f x))) s=
+      (μ.restrict s).tilted (fun x => Real.log (f x)) := by
+  have he : (fun x => Real.exp (Real.log (f x)))=ᵐ[μ.restrict s] f :=
+    hfp.mono (fun x hx => Real.exp_log hx)
+  rw [ProbabilityTheory.cond,withDensity_apply _ hs,
+    ←ofReal_integral_eq_lintegral_ofReal hfi (hfp.mono (fun _ h => h.le)),
+    restrict_withDensity hs,Measure.tilted,integral_congr_ae he,
+    ←withDensity_smul _ (by fun_prop)]
+  apply withDensity_congr_ae
+  filter_upwards [he] with x hx
+  simp only [Pi.smul_apply,smul_eq_mul,hx]
+  rw [←ENNReal.ofReal_inv_of_pos hZ,←ENNReal.ofReal_mul (inv_nonneg.mpr hZ.le)]
+  congr 1
+  ring
 
 lemma tilted_smul_of_pos (f : X → ℝ) {a : ℝ} (ha : 0<a) :
     ((ENNReal.ofReal a) • μ).tilted f=μ.tilted f := by

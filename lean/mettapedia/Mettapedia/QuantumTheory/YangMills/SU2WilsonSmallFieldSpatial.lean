@@ -1465,6 +1465,147 @@ theorem abs_fderiv_coordinateMean_le (hb : ∀l∉R.links,‖R.exterior l‖≤R
   simp only [hz,integral_zero,zero_sub,abs_neg,hm]
   exact R.coordinate_score_covariance_le hb l i j v
 
+lemma contDiffAt_mean (hb : ∀l∉R.links,‖R.exterior l‖≤R.r)
+    (F : LogField R.n → ℝ) (hF : ContDiff ℝ 2 F) :
+    ContDiffAt ℝ 2 (R.mean F) R.exterior := by
+  have hR : max R.r R.r<1 := by
+    have h := R.radius_le.trans fluctuationRadius_le_one
+    rw [max_self]
+    linarith [R.radius_pos]
+  have hH : ∀A : LogField R.n,‖A‖<1→ContDiffAt ℝ 2 (hamiltonian R.n R.β 1) A := by
+    intro A hA
+    exact (contDiffAt_hamiltonian_identity R.n R.β (fun l =>
+      (norm_le_pi_norm A l).trans_lt (hA.trans (by linarith [Real.two_le_pi])))).of_le (by simp)
+  exact (smooth_frozen_tilted_marked_ball_of_local R.radius_pos hR
+    (hamiltonian R.n R.β 1) F hH hF R.links R.exterior hb).1
+
+lemma mean_eq_collar (b : LogField R.n) (hb : ∀k∉R.links,‖b k‖<Real.pi)
+    (F : LogField R.n → ℝ)
+    (hF : WilsonLocalResponse.DependsOn (R.links∪interactionCollar R.n R.links) F) :
+    R.mean F b=R.mean F (collarExterior R.n R.links b) := by
+  unfold mean
+  rw [frozenSmallFieldLaw_eq_collar R.n R.β R.links b R.radius_pos R.radius_pi hb]
+  apply integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro A
+  apply hF
+  intro k hk
+  by_cases hks : k∈R.links
+  · simp only [freezeCoordinates_apply,dite_eq_left hks]
+  · have hkc : k∈interactionCollar R.n R.links := (Finset.mem_union.mp hk).resolve_left hks
+    simp only [freezeCoordinates_apply,dite_eq_right hks,collarExterior,ite_eq_left hkc]
+
+/-- The complete derivative of a local normalized mark is unchanged by
+removing distant exterior coordinates. A direction outside the collar has
+zero response. -/
+theorem fderiv_mean_eq_of_collar (b : LogField R.n)
+    (hb : ∀k∉R.links,‖b k‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (hR : ∀k∉R.links,‖R.exterior k‖≤R.r)
+    (F : LogField R.n → ℝ) (hF : ContDiff ℝ 2 F)
+    (hlocal : WilsonLocalResponse.DependsOn (R.links∪interactionCollar R.n R.links) F)
+    (j : CoTreeLink R.n) (v : Vector) :
+    fderiv ℝ (R.mean F) b (Pi.single j v)=
+      if j∈interactionCollar R.n R.links then fderiv ℝ (R.mean F) R.exterior (Pi.single j v) else 0 := by
+  let P := collarProjection R.n R.links
+  have he : R.mean F=ᶠ[𝓝 b] (R.mean F) ∘ P := by
+    filter_upwards [exterior_chart_eventually R.n R.links b hb] with y hy
+    simpa only [Function.comp_apply,P,collarProjection_apply] using R.mean_eq_collar y hy F hlocal
+  have hpb : P b=R.exterior := (collarProjection_apply R.n R.links b).trans hcollar
+  have hd : DifferentiableAt ℝ (R.mean F) (P b) := by
+    rw [hpb]
+    exact (R.contDiffAt_mean hR F hF).differentiableAt (by norm_num)
+  rw [he.fderiv_eq,fderiv_comp b hd P.differentiableAt,ContinuousLinearMap.fderiv]
+  simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,hpb,P,collarProjection_single]
+  split_ifs <;> simp
+
+lemma plaquette_collar (p : StrongCouplingCrossing.Plaquette 4 (WilsonDyadicGeometry.doubleIndex R.n))
+    (hp : ∃l∈R.links,l.val.val∈StrongCouplingCrossing.support p) :
+    WilsonLocalResponse.DependsOn (R.links∪interactionCollar R.n R.links)
+      (fun A => R.β*plaquetteAction R.n p A) := by
+  obtain ⟨l,hl,hpl⟩ := hp
+  intro A B hAB
+  change R.β*logarithmicPlaquette (plaquetteField R.n p A)=R.β*logarithmicPlaquette (plaquetteField R.n p B)
+  apply congrArg (fun X : PlaquetteVector => R.β*logarithmicPlaquette X)
+  apply plaquetteField_congr
+  intro k hk
+  apply hAB k
+  by_cases hks : k∈R.links
+  · exact Finset.mem_union_left _ hks
+  · apply Finset.mem_union_right
+    apply (mem_interactionCollar R.n R.links k).mpr
+    refine ⟨hks,l,hl,?_⟩
+    obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hpl
+    obtain ⟨j,_,hj⟩ := Finset.mem_image.mp hk
+    rw [←hi,←hj]
+    exact WilsonMaxwellBlock.Spatial.dist_boundary_le p i j
+
+/-- Wilson boundary differentiation retains the direct contact and score
+covariance under the exact local conditional law. Distant large fields are
+allowed; the collar alone must be small. -/
+theorem fderiv_plaquetteMean_of_collar (b : LogField R.n)
+    (hb : ∀k∉R.links,‖b k‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (hR : ∀k∉R.links,‖R.exterior k‖≤R.r)
+    (p : StrongCouplingCrossing.Plaquette 4 (WilsonDyadicGeometry.doubleIndex R.n))
+    (hp : ∃l∈R.links,l.val.val∈StrongCouplingCrossing.support p)
+    (j : CoTreeLink R.n) (hj : j∉R.links) (v : Vector) :
+    fderiv ℝ (R.plaquetteMean p) b (Pi.single j v)=
+      if j∈interactionCollar R.n R.links then
+        (∫A,R.β*fderiv ℝ (plaquetteAction R.n p) (R.field A) (Pi.single j v) ∂R.law)-
+          _root_.ProbabilityTheory.covariance (R.plaquette p) (R.score j v) R.law
+      else 0 := by
+  have h := R.fderiv_mean_eq_of_collar b hb hcollar hR
+    (fun A => R.β*plaquetteAction R.n p A)
+    ((contDiff_const.mul (contDiff_plaquetteAction R.n p)).of_le (by simp)) (R.plaquette_collar p hp) j v
+  change fderiv ℝ (R.plaquetteMean p) b (Pi.single j v)=
+    if j∈interactionCollar R.n R.links then fderiv ℝ (R.plaquetteMean p) R.exterior (Pi.single j v) else 0 at h
+  rw [R.fderiv_plaquetteMean hR p j hj v] at h
+  exact h
+
+theorem abs_fderiv_plaquetteMean_le_of_collar (b : LogField R.n)
+    (hb : ∀k∉R.links,‖b k‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (hR : ∀k∉R.links,‖R.exterior k‖≤R.r)
+    (p : StrongCouplingCrossing.Plaquette 4 (WilsonDyadicGeometry.doubleIndex R.n))
+    (hp : ∃l∈R.links,l.val.val∈StrongCouplingCrossing.support p)
+    (j : CoTreeLink R.n) (hj : j∉R.links)
+    (hjp : j.val.val∉StrongCouplingCrossing.support p) (v : Vector) :
+    |fderiv ℝ (R.plaquetteMean p) b (Pi.single j v)|≤
+      ((R.plaquetteBudget p+512*R.β*‖v‖^2)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*dist (StrongCouplingCrossing.linkAt p 0) j.val.val) := by
+  have h := R.fderiv_mean_eq_of_collar b hb hcollar hR
+    (fun A => R.β*plaquetteAction R.n p A)
+    ((contDiff_const.mul (contDiff_plaquetteAction R.n p)).of_le (by simp)) (R.plaquette_collar p hp) j v
+  change fderiv ℝ (R.plaquetteMean p) b (Pi.single j v)=
+    if j∈interactionCollar R.n R.links then fderiv ℝ (R.plaquetteMean p) R.exterior (Pi.single j v) else 0 at h
+  rw [h]
+  split_ifs
+  · exact R.abs_fderiv_plaquetteMean_le hR p j hj hjp v
+  · have hβ := couplingThreshold_pos.trans_le R.coupling
+    have hB := R.plaquetteBudget_nonneg p
+    simp only [abs_zero]
+    exact mul_nonneg (mul_nonneg (add_nonneg hB
+      (mul_nonneg (mul_nonneg (by norm_num) hβ.le) (sq_nonneg _))) (Real.exp_nonneg _)) (Real.exp_nonneg _)
+
+/-- The original exterior can contain distant large coordinates. Only its
+interaction collar is required to satisfy the small-field response bound. -/
+theorem abs_fderiv_coordinateMean_le_of_collar (b : LogField R.n)
+    (hb : ∀k∉R.links,‖b k‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (hR : ∀k∉R.links,‖R.exterior k‖≤R.r)
+    (l : R.links) (i : Fin 3) (j : CoTreeLink R.n) (hj : j∉R.links) (v : Vector) :
+    |fderiv ℝ (R.mean (blockCoordinate l.val i)) b (Pi.single j v)|≤
+      (4096*‖v‖*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l.val.val.val j.val.val) := by
+  have hlocal : WilsonLocalResponse.DependsOn (R.links∪interactionCollar R.n R.links) (blockCoordinate l.val i) := by
+    intro A B hAB
+    exact congrArg (fun w : Vector => w i) (hAB l.val (Finset.mem_union_left _ l.property))
+  rw [R.fderiv_mean_eq_of_collar b hb hcollar hR _ (blockCoordinate l.val i).contDiff hlocal j v]
+  split_ifs
+  · exact R.abs_fderiv_coordinateMean_le hR l i j hj v
+  · simp only [abs_zero]
+    positivity
+
 end FrozenChart
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial

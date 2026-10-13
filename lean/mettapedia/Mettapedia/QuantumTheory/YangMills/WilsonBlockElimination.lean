@@ -890,6 +890,18 @@ theorem expectation_project (W : C(B × I, ℝ)) (hW : ∀ p, 0 < W p)
   rfl
 
 omit [MeasurableSpace B] [BorelSpace B] [SecondCountableTopology I] in
+lemma project_sq_le (W : C(B × I,ℝ)) (hW : ∀p,0<W p) (F : C(B × I,ℝ)) (b : B) :
+    (project ν W hW F b)^2≤project ν W hW (F^2) b := by
+  have h := covariance_self_nonneg ν (W.curry b) (F.curry b) (fun i => hW (b,i))
+  change 0≤project ν W hW (F*F) b-project ν W hW F b*project ν W hW F b at h
+  simpa only [pow_two] using sub_nonneg.mp h
+/-- Jensen's inequality under the actual generated boundary weight. -/
+lemma expectation_project_sq_le (W : C(B × I,ℝ)) (hW : ∀p,0<W p) (F : C(B × I,ℝ)) :
+    expectation μ (marginal ν W) ((project ν W hW F)^2)≤expectation (μ.prod ν) W (F^2) := by
+  rw [←expectation_project μ ν W hW (F^2)]
+  exact expectation_mono μ _ _ _ (marginal_pos ν W hW) (project_sq_le ν W hW F)
+
+omit [MeasurableSpace B] [BorelSpace B] [SecondCountableTopology I] in
 theorem project_lift (W : C(B × I, ℝ)) (hW : ∀ p, 0 < W p) (F : C(B, ℝ)) :
     project ν W hW (lift F) = F := by
   ext b

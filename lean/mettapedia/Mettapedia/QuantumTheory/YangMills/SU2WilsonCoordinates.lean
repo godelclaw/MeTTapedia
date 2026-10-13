@@ -1652,4 +1652,40 @@ lemma smallHaar_probability {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) : IsProbab
     exact logHaar_ball_pos hr hrπ
   exact ProbabilityTheory.cond_isProbabilityMeasure hp.ne'
 
+/-- Product conditioned logarithmic Haar measure has precisely the normalized
+product Haar Jacobian on the Euclidean product ball. -/
+lemma pi_cond_logHaar_ball_eq {ι : Type*} [Fintype ι] {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) :
+    Measure.pi (fun _ : ι => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))=
+      (volume.restrict (Metric.ball (0:ι→Vector) r)).tilted
+        (fun A => Real.log (productJacobian A)) := by
+  have hs : MeasurableSet (Metric.ball (0:ι→Vector) r) := measurableSet_ball
+  have hsub : Metric.ball (0:ι→Vector) r⊆logDomain ι := by
+    intro A hA i hi
+    have hnorm : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A i).trans_lt hnorm).trans_le hrπ
+  have hj : Continuous (productJacobian (ι := ι)) := by unfold productJacobian;fun_prop
+  have hi : IntegrableOn (productJacobian (ι := ι)) (Metric.ball 0 r) volume :=
+    (hj.continuousOn.integrableOn_compact (isCompact_closedBall (0:ι→Vector) r)).mono_set
+      Metric.ball_subset_closedBall
+  have hp : ∀ᵐA ∂volume.restrict (Metric.ball (0:ι→Vector) r),0<productJacobian A :=
+    (ae_restrict_mem hs).mono (fun A hA => productJacobian_pos (hsub hA))
+  have hZ : 0<∫A in Metric.ball (0:ι→Vector) r,productJacobian A := by
+    exact integral_pos_iff_support_of_nonneg_ae (hp.mono (fun _ h => h.le)) hi |>.mpr (by
+      have hv := Metric.measure_ball_pos (volume : Measure (ι→Vector)) 0 hr
+      have he : Function.support (productJacobian (ι := ι))=ᵐ[volume.restrict (Metric.ball (0:ι→Vector) r)] Set.univ := by
+        filter_upwards [hp] with A hA
+        exact propext ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
+      rw [measure_congr he,Measure.restrict_apply_univ]
+      exact hv)
+  rw [←cond_pi_rectangle (fun _ : ι => logHaar) (fun _ => Metric.ball (0:Vector) r) (fun _ => measurableSet_ball)]
+  have hball : Metric.ball (0:ι→Vector) r=Set.univ.pi (fun _ : ι => Metric.ball (0:Vector) r) := by
+    simpa only [Pi.zero_apply] using ball_pi (0:ι→Vector) hr
+  rw [←hball,pi_logHaar_eq]
+  rw [cond_withDensity_eq_tilted_log hj.measurable hs]
+  · rw [Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub]
+  · simpa only [IntegrableOn,Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub] using hi
+  · simpa only [Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub] using hp
+  · simpa only [Measure.restrict_restrict hs,Set.inter_eq_left.mpr hsub] using hZ
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

@@ -460,4 +460,135 @@ theorem measurePreserving_regionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
   exact measurePreserving_tilted_measurable hm (fun v => Real.log (reducedWeight n β 1 v))
     (reducedWeight n β 1).continuous.measurable.log
 
+
+lemma reduced_logCoordinate_memLp (n : ℕ) (β : ℝ) (l : CoTreeLink n) :
+    MemLp (fun v : Field n => logChart (v l)) 2 (reducedLaw n β 1) := by
+  apply MemLp.of_bound (measurable_logChart.comp (measurable_pi_apply l)).aestronglyMeasurable Real.pi
+  exact ae_of_all _ (fun v => (norm_logChart_lt_pi (v l)).le)
+
+lemma reduced_logCoordinate_secondMoment_le (n : ℕ) {β : ℝ} (hβ : 0<β) (l : CoTreeLink n) :
+    (∫v,β*‖logChart (v l)‖^2 ∂reducedLaw n β 1)≤2*thermalLinkBudget := by
+  let F : C(Field n,ℝ) := ⟨fun v => β*length (sectionField n 1 v l.val.val)^2,by fun_prop⟩
+  have hi := (reduced_logCoordinate_memLp n β l).norm.integrable_sq.const_mul β
+  have hF : Integrable (fun v => 2*F v) (reducedLaw n β 1) :=
+    (integrable_continuous _ F).const_mul 2
+  have hbound : (∫v,β*‖logChart (v l)‖^2 ∂reducedLaw n β 1)≤∫v,2*F v ∂reducedLaw n β 1 := by
+    apply integral_mono hi hF
+    intro v
+    have he : sectionField n 1 v l.val.val=v l := by
+      simp only [sectionField,chart_unused,rawJoin_cotree n (1,1) v l.val l.property]
+    change β*‖logChart (v l)‖^2≤2*(β*length (sectionField n 1 v l.val.val)^2)
+    rw [he,length_sq_potential]
+    nlinarith [mul_le_mul_of_nonneg_left (norm_logChart_sq_le_potential (v l)) hβ.le]
+  apply hbound.trans
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left (reduced_scaled_link_mean_square_le n hβ l.val.val) (by norm_num)
+
+lemma regionJointLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) : IsProbabilityMeasure (regionJointLaw n β r s) := by
+  have := smallHaar_probability hr hrπ
+  exact isProbabilityMeasure_normalizedLaw _ _ (regionWeight_pos n β s)
+
+/-- Conditional mean-square budgets are paid under the actual joint region
+law, with the original probability of selecting the region retained. -/
+theorem regionJointLaw_mean_budget (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (l : CoTreeLink n)
+    (m : MeasurableSpace (Field n × Field n)) (hm : m ≤ MeasurableSpace.prod MeasurableSpace.pi MeasurableSpace.pi) :
+    (reducedLaw n β 1).real (coordinateSmallSet n r s)*
+      (∫p,β*‖MeasureTheory.condExp m (regionJointLaw n β r s)
+        (fun q : Field n × Field n => logChart (pin sᶜ q.1 q.2 l)) p‖^2 ∂regionJointLaw n β r s)
+      ≤2*thermalLinkBudget := by
+  let : MeasurableSpace (Field n × Field n) := MeasurableSpace.prod MeasurableSpace.pi MeasurableSpace.pi
+  have := regionJointLaw_probability n β hr hrπ s
+  have h := event_weighted_transport_condExp_norm_sq_le
+    (measurePreserving_regionJointLaw n β hr hrπ s) (measurableSet_coordinateSmallSet n hrπ s)
+    hm (reduced_logCoordinate_memLp n β l)
+  rw [integral_const_mul]
+  calc
+    _ = β*((reducedLaw n β 1).real (coordinateSmallSet n r s)*
+        (∫p,‖MeasureTheory.condExp m (regionJointLaw n β r s)
+          (fun q : Field n × Field n => logChart (pin sᶜ q.1 q.2 l)) p‖^2 ∂regionJointLaw n β r s)) := by ring
+    _ ≤ β*(∫v,‖logChart (v l)‖^2 ∂reducedLaw n β 1) := mul_le_mul_of_nonneg_left h hβ.le
+    _ = ∫v,β*‖logChart (v l)‖^2 ∂reducedLaw n β 1 := (integral_const_mul _ _).symm
+    _ ≤ _ := reduced_logCoordinate_secondMoment_le n hβ l
+
+/-- Transported marks are paid under the explicitly generated exterior
+weight. The selecting probability belongs to the original reduced Wilson law. -/
+theorem regionProject_square_budget (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    (reducedLaw n β 1).real (coordinateSmallSet n r s)*
+      expectation volume (marginal ν (regionWeight n β s))
+        ((project ν (regionWeight n β s) (regionWeight_pos n β s) (F.comp (pinMap sᶜ)))^2)
+      ≤∫v in coordinateSmallSet n r s,(F v)^2 ∂reducedLaw n β 1 := by
+  have := smallHaar_probability hr hrπ
+  let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+  dsimp only
+  apply (mul_le_mul_of_nonneg_left
+    (expectation_project_sq_le volume ν (regionWeight n β s) (regionWeight_pos n β s)
+      (F.comp (pinMap sᶜ))) (measureReal_nonneg)).trans
+  have he : expectation (volume.prod ν) (regionWeight n β s) ((F.comp (pinMap sᶜ))^2)=
+      ∫v,(F v)^2 ∂ProbabilityTheory.cond (reducedLaw n β 1) (coordinateSmallSet n r s) := by
+    rw [←integral_normalizedLaw _ _ (regionWeight_pos n β s)]
+    have hm := measurePreserving_regionJointLaw n β hr hrπ s
+    have hi := integral_map (μ := regionJointLaw n β r s) hm.measurable.aemeasurable
+      ((F.continuous.pow 2).aestronglyMeasurable)
+    rw [hm.map_eq] at hi
+    exact hi.symm
+  rw [he,integral_cond_mul (measurableSet_coordinateSmallSet n hrπ s)]
+
+open Mettapedia.ProbabilityTheory.LogConcave
+
+def coordinateBad (n : ℕ) (r : ℝ) (A : LogField n) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => r≤‖A l‖)
+
+/-- At retained identity, every rooted skeleton or tree link is the identity.
+The existing bad-link pattern therefore consists exactly of bad independent
+coordinates, rather than an additional curvature conditioning constraint. -/
+lemma badLinks_sectionConfig (n : ℕ) {r : ℝ} (hr : 0<r) (A : LogField n)
+    (hA : ∀l,‖A l‖<Real.pi) :
+    badLinks n r (sectionConfig n 1 A)=
+      (coordinateBad n r A).image (fun l => l.val.val) := by
+  have hc (l : CoTreeLink n) :
+      logChart (gaugeFix (sectionConfig n 1 A) l.val.val)=A l := by
+    change logChart (gaugeFix (sectionField n 1 (expField n A)) l.val.val)=_
+    rw [gaugeFix_sectionField]
+    change logChart (sectionConfig n 1 A l.val.val)=_
+    rw [sectionConfig_identity,extendField_unused,dite_eq_right l.property,logChart_expChart (hA l)]
+  ext k
+  constructor
+  · intro hk
+    have hk' : r≤‖logChart (gaugeFix (sectionConfig n 1 A) k)‖ := (Finset.mem_filter.mp hk).2
+    change r≤‖logChart (gaugeFix (sectionField n 1 (expField n A)) k)‖ at hk'
+    rw [gaugeFix_sectionField] at hk'
+    change r≤‖logChart (sectionConfig n 1 A k)‖ at hk'
+    rw [sectionConfig_identity] at hk'
+    obtain ⟨t,rfl⟩ := (blockIndexEquiv 4 n).surjective k
+    rcases t with (i|i)|j
+    · simpa only [blockIndexEquiv_first,extendField_first,expChart_zero,logChart_one,norm_zero,not_le.mpr hr] using hk'
+    · simpa only [blockIndexEquiv_second,extendField_second,expChart_zero,logChart_one,norm_zero,not_le.mpr hr] using hk'
+    · rw [blockIndexEquiv_unused,extendField_unused] at hk'
+      by_cases ht : IsTree j.val
+      · simp only [dite_eq_left ht,expChart_zero,logChart_one,norm_zero,not_le.mpr hr] at hk'
+      · simp only [dite_eq_right ht,logChart_expChart (hA ⟨j,ht⟩)] at hk'
+        exact Finset.mem_image.mpr ⟨⟨j,ht⟩,by simpa only [coordinateBad,Finset.mem_filter,Finset.mem_univ,true_and] using hk',by simp⟩
+  · intro hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_image.mp hk
+    apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+    rw [hc]
+    exact (Finset.mem_filter.mp hl).2
+
+/-- Updating selected good coordinates within the ball preserves their
+entire independent bad pattern. -/
+lemma coordinateBad_freeze (n : ℕ) {r : ℝ}
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∈s,‖b l‖<r)
+    (A : s → Vector) (hA : ‖A‖<r) :
+    coordinateBad n r (freezeCoordinates s b A)=coordinateBad n r b := by
+  ext l
+  simp only [coordinateBad,Finset.mem_filter,Finset.mem_univ,true_and,freezeCoordinates_apply]
+  by_cases hl : l∈s
+  · simp only [dite_eq_left hl,not_le.mpr (hb l hl),not_le.mpr ((norm_le_pi_norm A ⟨l,hl⟩).trans_lt hA)]
+  · simp only [dite_eq_right hl]
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

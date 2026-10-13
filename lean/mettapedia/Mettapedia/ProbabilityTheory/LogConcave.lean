@@ -4050,6 +4050,93 @@ end CompactCoordinateReplacement
 section LocalFrozenDifferentiation
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
+/-- A finite frozen region has a twice differentiable normalized mean when
+its integration ball and fixed exterior lie strictly inside the smoothness
+domain. The derivative retains the direct contact and full score covariance. -/
+theorem smooth_frozen_tilted_marked_ball_of_local {r R B : ℝ} (hr : 0<r) (hBR : max r B<R)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) (hF : ContDiff ℝ 2 F)
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3))
+    (hb : ∀i∉s,‖b i‖≤B) :
+    ContDiffAt ℝ 2 (fun y => ∫x,F (freezeCoordinates s y x)
+      ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) b ∧
+    ∀w : ι → EuclideanSpace ℝ (Fin 3),
+    fderiv ℝ (fun y => ∫x,F (freezeCoordinates s y x)
+      ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) b w=
+      (∫x,fderiv ℝ F (freezeCoordinates s b x) (freezeCoordinates s w 0)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))))-
+      _root_.ProbabilityTheory.covariance (fun x => F (freezeCoordinates s b x))
+        (fun x => fderiv ℝ H (freezeCoordinates s b x) (freezeCoordinates s w 0))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))) := by
+  let δ := (R-max r B)/4
+  have hδ : 0<δ := by dsimp [δ];linarith
+  have hsmall : max r B+δ<(max r B+R)/2 := by dsimp [δ];linarith
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (max r B+R)/2) (R := R) (by linarith [le_max_left r B]) (by linarith) hH
+  let L := freezeCoordinatesLinear (V := EuclideanSpace ℝ (Fin 3)) s
+  let K := fun p => J (L p)
+  let G := fun p => F (L p)
+  have hK : ContDiff ℝ 2 K := hJ.comp L.contDiff
+  have hG : ContDiff ℝ 2 G := hF.comp L.contDiff
+  have hn (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<δ)
+      (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) : ‖freezeCoordinates s y x‖≤max r B+δ := by
+    apply norm_freezeCoordinates_le s y x (by linarith [le_max_left r B])
+      (hx.trans (by linarith [le_max_left r B]))
+    intro i hi
+    have hdist := norm_le_pi_norm (y-b) i
+    have hn := norm_add_le (y i-b i) (b i)
+    simp only [Pi.sub_apply,sub_add_cancel] at hdist hn
+    linarith [hb i hi,le_max_right r B]
+  have hbase (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) :
+      J=ᶠ[𝓝 (freezeCoordinates s b x)] H :=
+    hJeq _ ((hn b (by simpa using hδ) x hx).trans_lt hsmall)
+  have hμ (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<δ) :
+      (volume.restrict (Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -K (y,x))=
+      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖≤r := (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le
+    simpa only [K,L,freezeCoordinatesLinear_apply] using
+      congrArg Neg.neg ((hJeq _ ((hn y hy x hx').trans_lt hsmall)).eq_of_nhds)
+  have hmean : (fun y => ∫x,G (y,x)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -K (y,x))))=ᶠ[𝓝 b]
+      (fun y => ∫x,F (freezeCoordinates s y x)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) := by
+    filter_upwards [Metric.ball_mem_nhds b hδ] with y hy
+    have hy' : ‖y-b‖<δ := by simpa only [Metric.mem_ball,dist_eq_norm] using hy
+    rw [hμ y hy']
+    simp only [G,L,freezeCoordinatesLinear_apply]
+  refine ⟨?_,?_⟩
+  · exact (contDiff_two_integral_tilted_ball K G hK hG hr).contDiffAt.congr_of_eventuallyEq hmean.symm
+  · intro w
+    have hd := fderiv_integral_tilted_marked_compact K G hK hG (isCompact_closedBall _ _)
+      (fun y => closedBall_partition_pos _ (hK.continuous.comp (continuous_const.prodMk continuous_id)) hr) b w
+    rw [volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne',
+      hmean.fderiv_eq] at hd
+    have hkd (x : s → EuclideanSpace ℝ (Fin 3)) :
+        fderiv ℝ K (b,x) (w,0)=fderiv ℝ J (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
+      have he := ((hJ.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
+      change fderiv ℝ K (b,x)=_ at he
+      rw [he]
+      simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
+    have hgd (x : s → EuclideanSpace ℝ (Fin 3)) :
+        fderiv ℝ G (b,x) (w,0)=fderiv ℝ F (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
+      have he := ((hF.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
+      change fderiv ℝ G (b,x)=_ at he
+      rw [he]
+      simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
+    simp_rw [hgd,hkd] at hd
+    rw [hμ b (by simpa using hδ)] at hd
+    simp only [G,L,freezeCoordinatesLinear_apply] at hd
+    apply hd.trans
+    congr 1
+    apply Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_congr_ae _ _ _ _ (Filter.EventuallyEq.refl _ _)
+    apply (tilted_absolutelyContinuous _ _).ae_le
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have he : fderiv ℝ J (freezeCoordinates s b x)=fderiv ℝ H (freezeCoordinates s b x) :=
+      (hbase x (show ‖x‖≤r from (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le)).fderiv_eq
+    exact congrArg (fun D => D (freezeCoordinates s w 0)) he
+
 /-- Exact differentiation with an admissible exterior requires smoothness only
 near the actual product-ball law. Both the direct mark derivative and score
 covariance use that same normalized law. -/
@@ -4065,67 +4152,9 @@ theorem fderiv_frozen_tilted_marked_ball_of_local {r R : ℝ} (hr : 0<r) (hrR : 
       _root_.ProbabilityTheory.covariance (fun x => F (freezeCoordinates s b x))
         (fun x => fderiv ℝ H (freezeCoordinates s b x) (freezeCoordinates s w 0))
         ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))) := by
-  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
-    (r := (2*r+R)/2) (R := R) (by linarith) (by linarith) hH
-  let L := freezeCoordinatesLinear (V := EuclideanSpace ℝ (Fin 3)) s
-  let K := fun p => J (L p)
-  let G := fun p => F (L p)
-  have hK : ContDiff ℝ 2 K := hJ.comp L.contDiff
-  have hG : ContDiff ℝ 2 G := hF.comp L.contDiff
-  have hn (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<r)
-      (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) : ‖freezeCoordinates s y x‖≤2*r := by
-    apply norm_freezeCoordinates_le s y x (by positivity) (hx.trans (by linarith))
-    intro i hi
-    have hdist := norm_le_pi_norm (y-b) i
-    have hn := norm_add_le (y i-b i) (b i)
-    simp only [Pi.sub_apply,sub_add_cancel] at hdist hn
-    linarith [hb i hi]
-  have hbase (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) :
-      J=ᶠ[𝓝 (freezeCoordinates s b x)] H :=
-    hJeq _ ((hn b (by simpa using hr) x hx).trans_lt (by linarith))
-  have hμ (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<r) :
-      (volume.restrict (Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -K (y,x))=
-      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)) := by
-    apply tilted_congr
-    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
-    have hx' : ‖x‖≤r := (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le
-    simpa only [K,L,freezeCoordinatesLinear_apply] using
-      congrArg Neg.neg ((hJeq _ ((hn y hy x hx').trans_lt (by linarith))).eq_of_nhds)
-  have hmean : (fun y => ∫x,G (y,x)
-        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -K (y,x))))=ᶠ[𝓝 b]
-      (fun y => ∫x,F (freezeCoordinates s y x)
-        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) := by
-    filter_upwards [Metric.ball_mem_nhds b hr] with y hy
-    have hy' : ‖y-b‖<r := by simpa only [Metric.mem_ball,dist_eq_norm] using hy
-    rw [hμ y hy']
-    simp only [G,L,freezeCoordinatesLinear_apply]
-  have hd := fderiv_integral_tilted_marked_compact K G hK hG (isCompact_closedBall _ _)
-    (fun y => closedBall_partition_pos _ (hK.continuous.comp (continuous_const.prodMk continuous_id)) hr) b w
-  rw [volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne',
-    hmean.fderiv_eq] at hd
-  have hkd (x : s → EuclideanSpace ℝ (Fin 3)) :
-      fderiv ℝ K (b,x) (w,0)=fderiv ℝ J (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
-    have he := ((hJ.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
-    change fderiv ℝ K (b,x)=_ at he
-    rw [he]
-    simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
-  have hgd (x : s → EuclideanSpace ℝ (Fin 3)) :
-      fderiv ℝ G (b,x) (w,0)=fderiv ℝ F (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
-    have he := ((hF.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
-    change fderiv ℝ G (b,x)=_ at he
-    rw [he]
-    simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
-  simp_rw [hgd,hkd] at hd
-  rw [hμ b (by simpa using hr)] at hd
-  simp only [G,L,freezeCoordinatesLinear_apply] at hd
-  apply hd.trans
-  congr 1
-  apply Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_congr_ae _ _ _ _ (Filter.EventuallyEq.refl _ _)
-  apply (tilted_absolutelyContinuous _ _).ae_le
-  filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
-  have he : fderiv ℝ J (freezeCoordinates s b x)=fderiv ℝ H (freezeCoordinates s b x) :=
-    (hbase x (show ‖x‖≤r from (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le)).fderiv_eq
-  exact congrArg (fun D => D (freezeCoordinates s w 0)) he
+  exact (smooth_frozen_tilted_marked_ball_of_local (B := r) hr
+    (by rw [max_self];linarith) H F hH hF s b hb).2 w
+
 end LocalFrozenDifferentiation
 
 end Mettapedia.ProbabilityTheory.LogConcave
