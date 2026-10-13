@@ -1,0 +1,80 @@
+{
+  "classification": "KERNEL_CHECKED_UNIFORM_THREE_PORT_PHYSICAL_CLASS_TRANSPORT",
+  "scope": {
+    "inserted_piece": "Any properly coloured finite cubic tangle with exactly three ordered ports.",
+    "outside": "Arbitrary attached port tangle; the complete outside field is retained.",
+    "three_distinct_port_colours_derived_from_cut_parity": true,
+    "active_port_connectivity_derived_from_physical_mates": true,
+    "every_actual_input_field_retained": true,
+    "closed_internal_components_coordinated": true,
+    "actual_current_saturated_component_unions": true,
+    "complete_core_history_lifted": true,
+    "complete_inserted_history_projected": true,
+    "reachable_complete_outside_fields_equal": true,
+    "physical_class_boundary_supports_equal": true,
+    "literal_six_port_l0_reconstruction_equivalence": true,
+    "same_terminal_patch_witness_used": true,
+    "successful_core_selection_assumed_by_transport": false,
+    "successful_core_selection_proved": false,
+    "general_l0_repair_proved": false,
+    "planarity_needed_for_colouring_transport": false,
+    "planar_embedding_preservation_proved": false,
+    "fullerene_class_preservation_proved": false,
+    "geometric_occurrence_supply_proved": false,
+    "global_coverage_proved": false,
+    "primitive_switch_cost_bound_proved": false
+  },
+  "attribution": {
+    "related_three_edge_cut_composition": "sarah-marie belcastro and Ruth Haas, Counting edge-Kempe-equivalence classes for 3-edge-colored cubic graphs, sections 3--4.",
+    "source": "https://arxiv.org/abs/1209.1730"
+  },
+  "audit": {
+    "roots": 16,
+    "dependency_declarations": 10814,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false
+  },
+  "measurements": {
+    "fresh_build_seconds": {
+      "ThreePortKempeClassTransport": 3.2,
+      "ThreePortKempeClassTransportAudit": 6.2,
+      "ResearchCheckpoint": 6.3
+    },
+    "colouring_table_bytes": 0,
+    "strategy_table_bytes": 0,
+    "sources": {
+      "ThreePortKempeClassTransport.lean": {
+        "bytes": 28111,
+        "sha256": "3cc382c18420b7c88bffeca6b324435ad0e523d38ff7f85d22eb2fab1ac19618"
+      },
+      "ThreePortKempeClassTransportAudit.lean": {
+        "bytes": 4037,
+        "sha256": "960b1ea90697e5cc8619f8234cc241c55a2bceee53a6605d23a2de734072e4c8"
+      }
+    }
+  },
+  "validation": {
+    "gate_targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "gate_passed": true,
+    "new_proof_and_audit_freshly_built": true,
+    "other_gate_modules_may_be_cached": true,
+    "checkpoint_freshly_built": true
+  },
+  "consumers": [
+    "ThreePortKempeClassTransport.reachable_exterior_iff",
+    "ThreePortKempeClassTransport.replacement_reconstruction_iff",
+    "ThreePortKempeClassTransport.l0_reconstruction_iff"
+  ],
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "interpretation": "Exact reduction of the physical L0 selection question through port-free cubic three-port factors. Successful selection on the collapsed core is not established."
+}

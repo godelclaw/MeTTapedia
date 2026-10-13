@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+The [three-port class transport receipt](three-port-kempe-class-transport-measurements.json)
+records a uniform kernel theorem: replacing a vertex by any properly coloured
+finite cubic three-port piece preserves the complete reachable exterior
+fields. Every core history lifts from the supplied full colouring, coordinating
+closed internal components; every inserted history projects to the core.
+The literal L0 consumer reconstructs through the same terminal rim witness.
+Several inserted physical classes can project to one core class without
+changing its boundary choices. This reduces the repair question through
+port-free three-port factors. It does not supply successful selection on
+arbitrary cores, a planar embedding bridge or fullerene closure. Sixteen
+audited roots use only standard axioms and no complete Four Colour endpoint.
+No catalogue reduction or kernel saving is credited.
+
 The [residual constructor replay](residual-constructor-descent-replay.json)
 now closes one complete finite history on the preserved 228-vertex control:
 sixteen literal B_(0,3) replacements and two B_(0,1) replacements descend to

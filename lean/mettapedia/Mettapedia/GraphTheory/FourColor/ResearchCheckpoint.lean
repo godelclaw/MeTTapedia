@@ -104,6 +104,7 @@ import Mettapedia.GraphTheory.FourColor.KempeBoundaryObservationAudit
 import Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit
 import Mettapedia.GraphTheory.FourColor.PortTangleKempeRestrictionAudit
 import Mettapedia.GraphTheory.FourColor.EvenPortStripKempeNormalizationAudit
+import Mettapedia.GraphTheory.FourColor.ThreePortKempeClassTransportAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -159,6 +160,16 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+Replacing a vertex by a properly coloured finite cubic three-port piece
+preserves the complete reachable exterior fields. Core histories lift by
+coordinating the traversing component with all active closed components of
+the inserted piece. Cut parity and physical port connectivity project every
+history back to the core. `ThreePortKempeClassTransport.l0_reconstruction_iff`
+uses the same literal rim witness to reconstruct either graph. Extra physical
+classes in the inserted piece therefore do not add boundary behaviour to
+the L0 selection question. Successful selection on arbitrary cores, planar
+embedding preservation and fullerene closure remain separate obligations.
 
 An even exposed path joined to a finite cubic four-port exterior now has a
 uniform physical normalization. Cubic cut parity gives equal colours at its
