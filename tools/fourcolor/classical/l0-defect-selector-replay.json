@@ -1,6 +1,6 @@
 {
   "classification": "FINITE_PROGRAM_SELECTOR_OBSTRUCTION",
-  "scope": "Minimum non-singular-edge selection is refuted; eventual L0 repair is not refuted.",
+  "scope": "Minimum-defect and boundary-fixed preparation selectors are refuted; eventual L0 repair is not refuted.",
   "smaller_vertices": 40,
   "larger_vertices": 44,
   "exterior_vertices": 36,
@@ -35,6 +35,32 @@
     26
   ],
   "literal_smaller_and_larger_colourings_checked": true,
+  "closed_preparation_obstruction": {
+    "boundary_word": [
+      2,
+      3,
+      1,
+      3,
+      2,
+      1
+    ],
+    "complete_closed_orbit_fields": 16,
+    "joint_port_profiles": 5,
+    "all_closed_preparation_then_current_phases_outside_rim_coclosure": true,
+    "actual_component_union_phases_checked": 376,
+    "ordinary_repair_switches": 2,
+    "ordinary_repair_port_changes": [
+      [
+        0,
+        1
+      ],
+      [
+        2,
+        3
+      ]
+    ],
+    "literal_smaller_and_larger_colourings_checked": true
+  },
   "global_L0_refuted": false,
   "kernel_result_claimed": false,
   "catalogue_entries_removed": 0,

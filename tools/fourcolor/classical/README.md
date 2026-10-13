@@ -15,6 +15,12 @@ The replay enumerates 560 normalized fields and all six palettes, with no
 stored colouring table:
 `python3 tools/fourcolor/classical/check_l0_defect_selector.py --check`.
 This is finite program evidence, not a kernel theorem or a catalogue reduction.
+Another input on this same pair rejects unlimited closed-cycle preparation
+before a colour-pair escape phase. Its complete boundary-fixed orbit has
+sixteen fields and five joint port-connectivity profiles; all 376 current
+component-union phases still miss the rim co-closure. A two-switch repair
+changes ports `0,1`, then `2,3`. Holding the boundary fixed until a favourable
+chain appears is therefore insufficient, even with arbitrary preparation.
 
 The [three-port class transport receipt](three-port-kempe-class-transport-measurements.json)
 records a uniform kernel theorem: replacing a vertex by any properly coloured
