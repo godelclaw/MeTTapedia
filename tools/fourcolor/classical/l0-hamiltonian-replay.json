@@ -1,0 +1,70 @@
+{
+  "classification": "FINITE_PROGRAM_HAMILTONIAN_SELECTOR_OBSTRUCTION",
+  "scope": "Three Hamiltonian factors do not guarantee closed preparation plus one phase; an S-guarded prefix cannot repair here.",
+  "endpoint_geometry": [
+    {
+      "vertices": 46,
+      "face_counts": {
+        "5": 12,
+        "6": 13
+      },
+      "vertex_connectivity": 3
+    },
+    {
+      "vertices": 50,
+      "face_counts": {
+        "5": 12,
+        "6": 15
+      },
+      "vertex_connectivity": 3
+    }
+  ],
+  "exterior_vertices": 42,
+  "exterior_internal_edges": 60,
+  "ordered_ports": 6,
+  "Hamiltonian_factor_lengths": [
+    46,
+    46,
+    46
+  ],
+  "boundary_fixed_closed_orbit_fields": 1,
+  "initial_current_union_phases": 12,
+  "palette_invariant_fields": 6,
+  "all_palette_current_union_phases": 72,
+  "palette_phases_preserving_S": 36,
+  "all_phase_outputs_avoid_rim_coclosure": true,
+  "all_S_preserving_phase_outputs_retained_in_palette": true,
+  "ordinary_repair_switches": 2,
+  "repair_port_ends": [
+    [
+      3,
+      5
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "repair_defect_costs": [
+    36,
+    33,
+    32
+  ],
+  "path_guard_history": [
+    true,
+    false,
+    false
+  ],
+  "rim_guard_history": [
+    false,
+    false,
+    true
+  ],
+  "literal_smaller_and_larger_colourings_checked": true,
+  "input_is_not_classwise_minimum": true,
+  "global_L0_refuted": false,
+  "global_minimum_orbit_selector_refuted": false,
+  "kernel_result_claimed": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0
+}

@@ -1,5 +1,21 @@
 # Classical Four Colour sources and compression baseline
 
+The [Hamiltonian selector replay](l0-hamiltonian-replay.json) gives a native
+46-to-50 fullerene pair whose smaller colouring has three Hamiltonian
+colour-pair factors. The cut-open input has no closed Kempe component;
+all twelve current component-union phases miss the 87-word rim co-closure.
+Its six palette variants are closed under phases whose output still extends
+the smaller path, and none admits a final rim phase. Thus keeping that path
+colourable until the final repair is insufficient even with arbitrarily
+many such phases. A two-switch repair changes ports `3,5`, then `0,2`,
+passing through a field extending neither patch. Complete rotations,
+fullerene guards and both literal colourings are checked without enumerating
+the exterior colouring space. This is program evidence, not a Lean theorem.
+The input has a defect-decreasing switch, so it does not refute the candidate
+about some globally minimum orbit. Eventual L0 repair remains open; no
+catalogue dependency is removed. Replay:
+`python3 tools/fourcolor/classical/check_l0_hamiltonian.py --check`.
+
 The [Kempe defect cut-law receipt](kempe-defect-cut-law-measurements.json)
 records a uniform Lean identity for actual current component switches:
 the change in non-singular internal edges equals the touched-vertex cut size

@@ -14,6 +14,15 @@ rejects one-phase escape from minimum-defect fields, and unlimited closed
 preparation followed by one escape phase, on a genuine fullerene pair.
 Both supplied inputs still have actual two-switch repairs. Global L0 repair
 remains open.
+The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
+adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
+It has no closed exterior component, and all current pair phases miss the
+rim co-closure. Keeping the smaller path colourable throughout an arbitrary
+preparation cannot repair this input. Its actual two-switch repair passes
+through a field extending neither patch. The complete finite phase invariant
+and literal endpoint colourings are program checked, not Lean checked.
+This input is not a global minimum; the existential minimum-orbit candidate
+and the full class-selection contract remain open.
 
 The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
 now closes an unbounded constructor family: literal two-row deletion,
