@@ -73400,3 +73400,102 @@ before EVERY original smooth prefix. **Complete nonlinear history,
 full coupled-family payment and arbitrary-data regularity remain open.**
 
     python3 lean/navier-stokes/labs/thermal_joint_memory.py
+
+## Reached parent renewal and finite observation payment
+
+The forward stored-parent surface does not remain closed under actual NS.
+Starting from `w=(Acosy+Bcosz,0,Ccosx)`, the complete original flow creates
+
+    u_y(t)=-(ABC/3)cos(x)sin(y)sin(z)t^2+O(t^3).
+
+`reached_parent_renewal.py` retains every convolution output, canonical
+pressure, viscosity and the same original history. Write
+
+    X=3A^2+2B^2+3C^2, m2=A^2C^2 X/8, kappa0=4B^2/(3X),
+    P=375A^4+527A^2B^2+4557A^2C^2+38B^4-255B^2C^2-498C^4,
+    a=-A^2B^2C^2 P/(3240 X).
+
+The full nonlinear bill at the original fixed weight satisfies
+`L_kappa0=a t^3+O(t^4)`. It is positive when P<0. At A=B=1,C=3,
+kappa0=1/24 and a=17/288. This is an actually reached return from
+the cosine-only datum; it does not rely on planting the earlier adverse
+phase fixture as a new initial state.
+
+The entire infinite heat tail is retained. With q=exp(-tau), complete
+actual coefficients give
+
+    M(H_tau u(t))=m2(t^2-6nu t^3)q^6+O(t^4 q^4),
+    g=-6m2 t^2(1-6nu t)q^6+O(t^4 q^4),
+    K(u(t))=O(t^8), A_K(u(t),N(u(t)))=O(t^7).
+
+Mean-zero Fourier heat decay and local smoothness bound the remainders
+uniformly over all heat times. For small t, g>=0 requires
+`exp(-2tau)<=C t^2`. Integrating the full active tail gives its exact
+eighth-order price. Fixed-heat-time negativity alone would be insufficient.
+
+The fixed-weight reserve can genuinely increase at positive viscosity.
+For the original ratio `(1,1,3)`, its inviscid-parameter fourth-order gain
+is17/1152. Uniform original local Sobolev bounds transfer this coefficient
+to actual positive-viscosity solutions. For every fixed nu>0, sufficiently
+large amplitude lambda gives one actual original-family history with
+
+    J_kappa0(tau0/lambda)-J_kappa0(0)>=c lambda^4,
+    integrated D_kappa0<=C nu lambda^3.
+
+Thus a zero-allowance price fails even on this original family. A finite
+full-datum allowance can still pay the burst: original F also grows like
+lambda^4. This is neither indefinite renewal nor an unforced singularity.
+
+There is also a constructive local payment. For ABC!=0 choose
+
+    rho=A^2B^2C^2(A^2+B^2+C^2)/12960,
+    chi=([a]_++rho)/(4m2), kappa(t)=kappa0-chi t^2.
+
+Keep kappa>=kappa0/2 on an original local interval. The observation
+changes; the physical fluid equation does not. Its COMPLETE balance is
+
+    Dplus J+D_kappa=L_kappa+kappa_prime(M+K),
+    L_kappa+kappa_prime(M+K)
+        =(a-[a]_+-rho)t^3+O(t^4)<=-(rho/2)t^3.
+
+Full quartic diffusion remains. Every original prefix in that interval
+therefore has
+
+    J(t)+integral_0^t D_kappa<=F0-rho t^4/8<=F0.
+
+For `(1,1,3)`, chi=1/2160 and the controlled cubic coefficient is
+-11/1440. The finite initial weight is spent by chi t^2 and must remain
+spent at subsequent seams. If AC=0, the original solution is exact heat;
+if B=0, the existing triangular decaying-parent class has pressure0 and
+the full fourth-moment diffusion identity with kappa=0.
+
+An invariant odd sector identifies a further limit of this observation.
+Let w=(sin y,sin z,sin x), z=B(w,w), and take the actual initial data
+u=w-z at nu=1/5000. Physical inversion symmetry and uniqueness preserve
+oddness on every smooth prefix. Thus e=0, M=K=0 and J_kappa=F for ANY
+nonnegative changing weight; its switching work is also zero. Nevertheless,
+
+    initial energy=9/4, F=399/64, P_full=1, D1=267/8,
+    actual F_prime=39733/40000>0.
+
+The opposite phase w+z has the same unsigned resources and negative
+pressure work. This example is not claimed reached from the cosine-only
+family. It shows that the complete reserve must observe a parent's
+internal renewal, rather than only overlap between its parity components.
+Changing the inversion centre changes the observation and requires
+its own priced defects; no obstruction to every possible repair is claimed.
+
+RPR1--RPR8 pin140 sources and receipts. They verify all-parameter original
+coefficients, the generated third velocity, both signed control branches,
+amplitude homogeneity, exact active-tail integrals and an independent
+canonical-pressure NS recurrence through fourth order, and the actual
+invariant odd-sector fixtures. The infinite-tail
+bounds, actual positive-viscosity transfer and local prefix payment are
+ANALYTIC, not newly Lean-certified. No new Lean declarations or axioms.
+
+**Complete nonlinear history, later weight consumption, full independent
+family payment and arbitrary-data regularity remain open.** The next
+estimate must carry the same parents and remaining weight through later
+returns; restarting this local law would replenish resources unjustifiably.
+
+    python3 lean/navier-stokes/labs/reached_parent_renewal.py

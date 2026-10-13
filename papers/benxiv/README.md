@@ -211,6 +211,21 @@ complete original-data nonlinear payment is required. These are analytic
 physical results supported by exact calculations, not new Lean PDE
 certificates or arbitrary-data regularity.
 
+The next return is now calculated on the same original cosine-family
+history. Pressure creates a third velocity component, and the complete
+fixed-weight bill can reverse sign. An eighth-order estimate retains
+the entire infinite heat tail. A finite decreasing observation weight
+pays the first reached return, with full diffusion and switching work;
+its spent amount is carried forward. The analytic local payment covers
+every independent finite amplitude with degenerate cases explicit.
+It does not pay all later renewals or show that the remaining weight
+cannot be exhausted.
+
+An invariant odd-flow sector has zero parity memory but positive physical
+fourth-moment growth at an explicit smooth datum. Weight changes cannot
+pay that sector. A complete reserve must also retain the internal renewal
+of each parent; these data are not asserted later cosine-family states.
+
 V7 proposes a lift–linearize–push-down pipeline: heat on the volume-preserving
 diffeomorphism group, a logarithmic Cole–Hopf/HJB potential, a frame-gradient
 pushdown and identity-energy control of vorticity. Its local adjoint H1 bound

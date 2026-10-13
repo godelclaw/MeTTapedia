@@ -88,6 +88,18 @@ and physical comparisons are analytic with exact checks. **The complete
 signed nonlinear history price remains open**, including the full
 independent coupled family and arbitrary data in both domains.
 
+The [first reached parent renewal](labs/README.md#reached-parent-renewal-and-finite-observation-payment)
+now follows the same original cosine-family history beyond its first
+cancellation. Pressure creates a third velocity component, and the later
+complete bill can turn positive. The infinite heat tail has an eighth-order
+activation price, so it cannot hide that return. A decreasing observation
+weight, fixed from original parameters, pays this first reached bill while
+retaining full diffusion and its own switching work. Its remaining weight
+is carried forward. An invariant odd-flow sector has zero parity memory
+yet can increase its physical fourth moment; changing that weight cannot
+pay its internal parent renewal. These results are analytic with exact coefficients;
+**payment of all later renewals remains open**, including weight exhaustion.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
