@@ -1,5 +1,24 @@
 # Classical Four Colour sources and compression baseline
 
+The [defect-monotone obstruction](l0-monotone-trap-replay.json) separates
+local score improvement from eventual L0 repair. Three complete fields and
+their palette permutations form an eighteen-field invariant. None admits the
+rim; every current component-union phase that does not increase total
+defects stays in the invariant. The shore tie-break is unrestricted.
+The replay checks all 624 phases, including closed components, and both
+literal three-connected fullerene endpoints. It uses no complete colouring
+enumeration.
+
+`L0DefectMonotoneTrap.no_total_nonincreasing_history_repair` proves the corresponding
+incidence obstruction for physical component histories of arbitrary length.
+The same supplied path field has a kernel-checked unrestricted two-switch
+history and literal rim completion, with defect counts `23 → 26 → 28`.
+The kernel checks the complete chains, incidence fields and invariant;
+endpoint planarity and fullerene admissibility are program checked.
+This refutes that monotone repair policy, not global L0 repair or a selector
+using absolute class minima. No catalogue dependency is removed. Replay:
+`python3 tools/fourcolor/classical/check_l0_monotone_trap.py --check`.
+
 The [joint facial-balance receipt](kempe-defect-face-balance-measurements.json)
 records a small uniform Lean counting law. A properly coloured pentagonal
 face has three non-singular edges; a hexagonal face has zero, two, four or

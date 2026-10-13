@@ -1,0 +1,97 @@
+{
+  "status": "KERNEL_CHECKED_ARBITRARY_LENGTH_TOTAL_DEFECT_MONOTONE_OBSTRUCTION",
+  "kernel_theorems": {
+    "history_obstruction": "Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrap.no_total_nonincreasing_history_repair",
+    "arbitrary_history_length": true,
+    "steps": "Actual single current maximal bicoloured components, with total defects nonincreasing at every step.",
+    "palette_pairs": "All colour pairs; closed components retained.",
+    "boundary": "Complete fields retained; no restriction to the smaller extension relation during intermediate steps.",
+    "unrestricted_history": "Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrap.unrestricted_history",
+    "literal_rim": "Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrap.unrestricted_rim",
+    "costs": "Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrap.unrestricted_costs",
+    "scope": "Literal incidence obstruction and reconstruction. Endpoint planarity and fullerene guards are independently program checked."
+  },
+  "finite_invariant": {
+    "complete_representatives": 3,
+    "palette_permutations": 6,
+    "fields": 18,
+    "total_defects": 23,
+    "shore_defects_distribution": {
+      "6": 12,
+      "4": 6
+    },
+    "rim_admitting_fields": 0,
+    "complete_exterior_colouring_enumeration_used": false
+  },
+  "independent_replay": {
+    "receipt": "l0-monotone-trap-replay.json",
+    "stronger_batch_phase_invariant_program_checked": true,
+    "current_union_phases_checked": 624,
+    "nonincreasing_phases": 156,
+    "endpoint_vertices": [
+      40,
+      44
+    ],
+    "both_endpoints_spherical_cubic_three_connected": true,
+    "both_endpoint_face_lengths": [
+      5,
+      6
+    ],
+    "pentagons_per_endpoint": 12,
+    "literal_smaller_and_larger_colourings_checked": true,
+    "literal_Lean_incidence_and_complete_chains_match_source": true
+  },
+  "unrestricted_repair": {
+    "component_steps": 2,
+    "total_defects": [
+      23,
+      26,
+      28
+    ],
+    "same_initial_field_as_obstruction": true,
+    "physical_history_kernel_checked": true
+  },
+  "kernel_audit": {
+    "roots": 15,
+    "transitive_declarations": 6146,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "catalogue_certificate_used": false
+  },
+  "measured_fresh_module_seconds": {
+    "proof": 189.0,
+    "audit": 4.1,
+    "ResearchCheckpoint": 5.0
+  },
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11435,
+    "unaffected_modules_may_be_cached": true
+  },
+  "Lean_source_bytes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrap.lean": 15598,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrapAudit.lean": 3368
+  },
+  "Lean_source_sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrap.lean": "35f6ea8ebabcb7234ef863f30ce869462c566023ea0925b8a47a71cee834f793",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrapAudit.lean": "8a50dccc9b81866247f75e317477f3f5fb408f8c3b6faa5ed17c49a4eab866f5"
+  },
+  "proof_olean_bytes": 1812368,
+  "literal_input_bytes": 2356,
+  "complete_colouring_table_bytes": 0,
+  "global_L0_refuted": false,
+  "absolute_class_minimum_selector_refuted": false,
+  "compact_general_coverage_proved": false,
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0
+}

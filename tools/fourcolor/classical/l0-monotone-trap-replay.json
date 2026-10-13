@@ -1,0 +1,90 @@
+{
+  "classification": "FINITE_INVARIANT_TOTAL_DEFECT_MONOTONE_L0_OBSTRUCTION",
+  "scope": "Nonincreasing total defects cannot repair every supplied smaller-map field, even with arbitrary current component-union phases.",
+  "endpoint_geometry": [
+    {
+      "vertices": 40,
+      "face_counts": {
+        "5": 12,
+        "6": 10
+      },
+      "vertex_connectivity": 3
+    },
+    {
+      "vertices": 44,
+      "face_counts": {
+        "5": 12,
+        "6": 12
+      },
+      "vertex_connectivity": 3
+    }
+  ],
+  "exterior_vertices": 36,
+  "internal_edges": 51,
+  "ordered_ports": 6,
+  "explicit_representatives": 3,
+  "invariant_fields": 18,
+  "invariant_total_defects": 23,
+  "invariant_shore_defect_distribution": {
+    "6": 12,
+    "4": 6
+  },
+  "current_union_phases_checked": 624,
+  "non_increasing_total_phases": 156,
+  "monotone_reachable_fields": 18,
+  "rim_admitting_invariant_fields": 0,
+  "unrestricted_repair_steps": 2,
+  "unrestricted_repair_scores": [
+    [
+      23,
+      6
+    ],
+    [
+      26,
+      6
+    ],
+    [
+      28,
+      8
+    ]
+  ],
+  "unrestricted_repair_words": [
+    [
+      2,
+      3,
+      1,
+      3,
+      2,
+      1
+    ],
+    [
+      1,
+      3,
+      1,
+      3,
+      2,
+      2
+    ],
+    [
+      3,
+      3,
+      1,
+      1,
+      2,
+      2
+    ]
+  ],
+  "literal_smaller_and_larger_colourings_checked": true,
+  "complete_colouring_enumeration_used": false,
+  "literal_Lean_incidence_and_chain_data_match_source": true,
+  "global_L0_refuted": false,
+  "kernel_result_claimed_by_replay": false,
+  "catalogue_entries_removed": 0,
+  "sha256": {
+    "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrap.lean": "35f6ea8ebabcb7234ef863f30ce869462c566023ea0925b8a47a71cee834f793",
+    "tools/fourcolor/classical/l0-monotone-trap-input.json": "f78e58bb8cb2395dd6e2f1c033ea006b4074d8902c1aa0aa082405019305569d",
+    "tools/fourcolor/classical/check_l0_monotone_trap.py": "3f210de5dda488f12abe54b813d85aa9312262cc889aa7cf777998ae5912a875",
+    "tools/fourcolor/classical/check_l0_defect_selector.py": "7d51e4a8ea64469178d15e5faf9865cda5e5e1f144345c22b7c2fb93be26b00b"
+  }
+}

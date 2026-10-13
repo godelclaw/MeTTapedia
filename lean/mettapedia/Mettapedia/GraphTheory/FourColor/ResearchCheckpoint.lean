@@ -108,6 +108,7 @@ import Mettapedia.GraphTheory.FourColor.ThreePortKempeClassTransportAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectCutLawAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectObservationAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceAudit
+import Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrapAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -163,6 +164,18 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0DefectMonotoneTrap.no_total_nonincreasing_history_repair` excludes every
+finite component history that never increases total defects from one
+supplied smaller-path field. Three complete representatives and their
+palette permutations provide the
+invariant; no field in it admits the literal L0 rim. The same field has an
+unrestricted two-component history and a literal rim completion, with
+defect costs 23, 26 and 28. The source replay checks three-connected
+fullerene endpoints and the stronger invariant under all current union
+phases. Endpoint admissibility is program checked, not asserted by this
+incidence theorem. Neither eventual L0 repair nor a global-minimum selector
+is refuted; no catalogue dependency is removed.
 
 `KempeDefectFaceBalance` identifies facial defects through actual ordered
 stars: every proper pentagonal cycle has three and every hexagonal cycle
