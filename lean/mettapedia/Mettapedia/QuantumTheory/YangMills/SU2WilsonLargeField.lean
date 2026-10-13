@@ -203,4 +203,55 @@ theorem protectedBad_connected_layer_le {r β : ℝ} (hr : 0<r)
   rw [←Real.exp_nat_mul]
   congr 1
   ring
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge
+open SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonSmallField
+
+def workingRadius : ℝ := fluctuationRadius/2
+lemma workingRadius_pos : 0<workingRadius := div_pos fluctuationRadius_pos (by norm_num)
+lemma workingRadius_le : workingRadius≤fluctuationRadius := by
+  unfold workingRadius
+  linarith [fluctuationRadius_pos]
+
+def rootedLogField (n : ℕ) (U : FineConfig n) : LogField n :=
+  fun l => logChart (gaugeFix U l.val.val)
+def goodRegion (n : ℕ) (r : ℝ) (U : FineConfig n) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => l.val.val∉protectedBad n r U)
+
+lemma goodRegion_norm_lt (n : ℕ) (r : ℝ) (U : FineConfig n)
+    (l : CoTreeLink n) (hl : l∈goodRegion n r U) : ‖rootedLogField n U l‖<r := by
+  apply lt_of_not_ge
+  intro h
+  apply (Finset.mem_filter.mp hl).2
+  apply (mem_protectedBad n r U l.val.val).mpr
+  exact ⟨l.val.val,mem_linkBall.mpr (by simp),h⟩
+
+/-- A good region has a small interaction collar. The distance-two protection
+leaves a full unit of room beyond the interaction range. -/
+lemma goodRegion_collar_norm_lt (n : ℕ) (r : ℝ) (U : FineConfig n)
+    (s : Finset (CoTreeLink n)) (hs : s⊆goodRegion n r U)
+    (k : CoTreeLink n) (hk : k∈interactionCollar n s) : ‖rootedLogField n U k‖<r := by
+  obtain ⟨_,l,hl,hd⟩ := (mem_interactionCollar n s k).mp hk
+  apply lt_of_not_ge
+  intro h
+  apply (Finset.mem_filter.mp (hs hl)).2
+  apply (mem_protectedBad n r U l.val.val).mpr
+  exact ⟨k.val.val,mem_linkBall.mpr (hd.trans (by norm_num)),h⟩
+
+/-- The good-region geometry discharges the small-collar tensorization
+hypotheses. Distant logarithmic coordinates retain their original values. -/
+theorem goodRegion_approximate_tensorization {β r : ℝ}
+    (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (n : ℕ) (U : FineConfig n) (s : Finset (CoTreeLink n)) (hs : s⊆goodRegion n r U)
+    (F : (s → Vector) → ℝ)
+    (hF : MemLp F 2 (frozenSmallFieldLaw n β r s (rootedLogField n U))) :
+    ProbabilityTheory.variance F (frozenSmallFieldLaw n β r s (rootedLogField n U))≤
+      tensorizationConstant*(∑c : Fin 4 × ZMod 2,ProbabilityTheory.variance
+        (F-MeasureTheory.condExp (frozenColourOutside n s c)
+          (frozenSmallFieldLaw n β r s (rootedLogField n U)) F)
+        (frozenSmallFieldLaw n β r s (rootedLogField n U))) :=
+  frozenSmallFieldLaw_approximate_tensorization_of_collar n hβ hr hrr s (rootedLogField n U)
+    (fun k _ => norm_logChart_lt_pi _) (fun k hk =>
+      (goodRegion_collar_norm_lt n r U s hs k hk).le.trans (by linarith)) F hF
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

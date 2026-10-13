@@ -1659,42 +1659,49 @@ lemma contDiff_two_variance_tilted_compact (H : E × T → ℝ) (f : T → ℝ)
       ((contDiff_two_integral_tilted_compact H (fun p => f p.2) hH
         (hf.comp contDiff_snd) hs hZ).pow 2)
 
-/-- Differentiating an exact normalized compact marginal gives the covariance
-with the negative Hamiltonian score. The observable is independent of the
-exterior parameter. -/
-lemma fderiv_integral_tilted_compact (H : E × T → ℝ) (f : T → ℝ)
-    (hH : ContDiff ℝ 2 H) (hf : ContDiff ℝ 2 f) {s : Set T} (hs : IsCompact s)
+/-- Differentiation of a normalized compact marginal retains both the direct
+observable derivative and the covariance with the Hamiltonian score. -/
+lemma fderiv_integral_tilted_marked_compact (H F : E × T → ℝ)
+    (hH : ContDiff ℝ 2 H) (hF : ContDiff ℝ 2 F) {s : Set T} (hs : IsCompact s)
     (hZ : ∀x,0<∫t in s,Real.exp (-H (x,t))) (x u : E) :
-    fderiv ℝ (fun y => ∫t,f t ∂((volume.restrict s).tilted (fun t => -H (y,t)))) x u=
-      -_root_.ProbabilityTheory.covariance f (fun t => fderiv ℝ H (x,t) (u,0))
+    fderiv ℝ (fun y => ∫t,F (y,t) ∂((volume.restrict s).tilted (fun t => -H (y,t)))) x u=
+      (∫t,fderiv ℝ F (x,t) (u,0) ∂((volume.restrict s).tilted (fun t => -H (x,t))))-
+      _root_.ProbabilityTheory.covariance (fun t => F (x,t)) (fun t => fderiv ℝ H (x,t) (u,0))
         ((volume.restrict s).tilted (fun t => -H (x,t))) := by
   let Z : E → ℝ := fun y => ∫t in s,Real.exp (-H (y,t))
-  let N : E → ℝ := fun y => ∫t in s,f t*Real.exp (-H (y,t))
-  have hc : ContDiff ℝ 2 (fun p : E × T => f p.2) := hf.comp contDiff_snd
+  let N : E → ℝ := fun y => ∫t in s,F (y,t)*Real.exp (-H (y,t))
   have hZc : ContDiff ℝ 2 Z := contDiff_two_integral_compact _ hH.neg.exp hs
-  have hNc : ContDiff ℝ 2 N := contDiff_two_integral_compact _ (hc.mul hH.neg.exp) hs
-  have hfp (t : T) : fderiv ℝ (fun p : E × T => f p.2) (x,t) (u,0)=0 := by
-    have h := ((hf.differentiable (by norm_num) t).hasFDerivAt.comp (x,t) (hasFDerivAt_snd (𝕜 := ℝ) (p := (x,t)))).fderiv
-    change fderiv ℝ (fun p : E × T => f p.2) (x,t)=_ at h
-    rw [h]
-    simp
+  have hNc : ContDiff ℝ 2 N := contDiff_two_integral_compact _ (hF.mul hH.neg.exp) hs
   have hZd : fderiv ℝ Z x u=-(∫t in s,fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t))) := by
     rw [show fderiv ℝ Z x u=∫t in s,fderiv ℝ (fun p => Real.exp (-H p)) (x,t) (u,0) from
       fderiv_integral_compact_apply _ (hH.neg.exp.of_le (by norm_num)) x u hs]
     simp_rw [fderiv_exp (f := fun p => -H p) (hH.differentiable (by norm_num) _).neg,
       fderiv_fun_neg,smul_apply,neg_apply,smul_eq_mul,mul_neg,mul_comm (Real.exp _)]
     exact integral_neg _
-  have hNd : fderiv ℝ N x u=-(∫t in s,f t*fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t))) := by
-    rw [show fderiv ℝ N x u=∫t in s,fderiv ℝ (fun p => f p.2*Real.exp (-H p)) (x,t) (u,0) from
-      fderiv_integral_compact_apply _ ((hc.mul hH.neg.exp).of_le (by norm_num)) x u hs]
-    simp_rw [fderiv_fun_mul (hc.differentiable (by norm_num) _) (hH.neg.exp.differentiable (by norm_num) _),
-      add_apply,smul_apply,smul_eq_mul,hfp,mul_zero,add_zero,
+  have hdf : Continuous (fun t => fderiv ℝ F (x,t) (u,0)) := by
+    have hh := hF.continuous_fderiv (by norm_num)
+    fun_prop
+  have hdh : Continuous (fun t => fderiv ℝ H (x,t) (u,0)) := by
+    have hh := hH.continuous_fderiv (by norm_num)
+    fun_prop
+  have hfx : Continuous (fun t => F (x,t)) := hF.continuous.comp (continuous_const.prodMk continuous_id)
+  have hex : Continuous (fun t => Real.exp (-H (x,t))) := hH.neg.exp.continuous.comp (continuous_const.prodMk continuous_id)
+  have hNd : fderiv ℝ N x u=
+      (∫t in s,fderiv ℝ F (x,t) (u,0)*Real.exp (-H (x,t)))-
+      (∫t in s,F (x,t)*fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t))) := by
+    rw [show fderiv ℝ N x u=∫t in s,fderiv ℝ (fun p => F p*Real.exp (-H p)) (x,t) (u,0) from
+      fderiv_integral_compact_apply _ ((hF.mul hH.neg.exp).of_le (by norm_num)) x u hs]
+    simp_rw [fderiv_fun_mul (hF.differentiable (by norm_num) _) (hH.neg.exp.differentiable (by norm_num) _),
+      add_apply,smul_apply,smul_eq_mul,
       fderiv_exp (f := fun p => -H p) (hH.differentiable (by norm_num) _).neg,
       fderiv_fun_neg,smul_apply,neg_apply,smul_eq_mul]
-    rw [←integral_neg]
+    rw [←integral_sub (f := fun t => fderiv ℝ F (x,t) (u,0)*Real.exp (-H (x,t)))
+      (g := fun t => F (x,t)*fderiv ℝ H (x,t) (u,0)*Real.exp (-H (x,t)))
+      ((hdf.mul hex).continuousOn.integrableOn_compact hs)
+      (((hfx.mul hdh).mul hex).continuousOn.integrableOn_compact hs)]
     apply integral_congr_ae
     exact ae_of_all _ (fun t => by ring)
-  have he : (fun y => ∫t,f t ∂((volume.restrict s).tilted (fun t => -H (y,t))))=
+  have he : (fun y => ∫t,F (y,t) ∂((volume.restrict s).tilted (fun t => -H (y,t))))=
       fun y => N y/Z y := funext fun y => integral_tilted_neg _ _ _
   rw [he]
   have hi := (hasDerivAt_inv (hZ x).ne').comp_hasFDerivAt x
@@ -1707,16 +1714,31 @@ lemma fderiv_integral_tilted_compact (H : E × T → ℝ) (f : T → ℝ)
   rw [hd,hNd,hZd]
   have := compact_tilted_probability volume (fun t => H (x,t))
     (hH.continuous.comp (continuous_const.prodMk continuous_id)) hs (hZ x)
-  have hscore : Continuous (fun t => fderiv ℝ H (x,t) (u,0)) := by
-    have hh := hH.continuous_fderiv (by norm_num)
-    fun_prop
   rw [_root_.ProbabilityTheory.covariance_eq_sub
-    (memLp_tilted_compact volume _ f hf.continuous hs 2)
-    (memLp_tilted_compact volume _ _ hscore hs 2)]
+    (memLp_tilted_compact volume _ _ hfx hs 2)
+    (memLp_tilted_compact volume _ _ hdh hs 2)]
   simp_rw [integral_tilted_neg]
   dsimp only [N,Z,Pi.mul_apply,Function.comp_def]
   field_simp [(hZ x).ne']
   ring
+
+/-- Differentiating an exact normalized compact marginal gives the covariance
+with the negative Hamiltonian score. The observable is independent of the
+exterior parameter. -/
+lemma fderiv_integral_tilted_compact (H : E × T → ℝ) (f : T → ℝ)
+    (hH : ContDiff ℝ 2 H) (hf : ContDiff ℝ 2 f) {s : Set T} (hs : IsCompact s)
+    (hZ : ∀x,0<∫t in s,Real.exp (-H (x,t))) (x u : E) :
+    fderiv ℝ (fun y => ∫t,f t ∂((volume.restrict s).tilted (fun t => -H (y,t)))) x u=
+      -_root_.ProbabilityTheory.covariance f (fun t => fderiv ℝ H (x,t) (u,0))
+        ((volume.restrict s).tilted (fun t => -H (x,t))) := by
+  have h := fderiv_integral_tilted_marked_compact H (fun p => f p.2) hH (hf.comp contDiff_snd) hs hZ x u
+  have hz (t : T) : fderiv ℝ (fun p : E × T => f p.2) (x,t) (u,0)=0 := by
+    have hd := ((hf.differentiable (by norm_num) t).hasFDerivAt.comp (x,t)
+      (hasFDerivAt_snd (𝕜 := ℝ) (p := (x,t)))).fderiv
+    change fderiv ℝ (fun p : E × T => f p.2) (x,t)=_ at hd
+    rw [hd]
+    simp
+  simpa only [hz,integral_zero,zero_sub] using h
 
 /-! ## Conditional scores on convex compact domains -/
 
@@ -4024,5 +4046,86 @@ lemma freezeCoordinates_singleton_freeze_zero (s : Finset ι) (b : ι → V) (j 
 
 
 end CompactCoordinateReplacement
+
+section LocalFrozenDifferentiation
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+
+/-- Exact differentiation with an admissible exterior requires smoothness only
+near the actual product-ball law. Both the direct mark derivative and score
+covariance use that same normalized law. -/
+theorem fderiv_frozen_tilted_marked_ball_of_local {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H F : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x) (hF : ContDiff ℝ 2 F)
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3))
+    (hb : ∀i∉s,‖b i‖≤r) (w : ι → EuclideanSpace ℝ (Fin 3)) :
+    fderiv ℝ (fun y => ∫x,F (freezeCoordinates s y x)
+      ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) b w=
+      (∫x,fderiv ℝ F (freezeCoordinates s b x) (freezeCoordinates s w 0)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))))-
+      _root_.ProbabilityTheory.covariance (fun x => F (freezeCoordinates s b x))
+        (fun x => fderiv ℝ H (freezeCoordinates s b x) (freezeCoordinates s w 0))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))) := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball H
+    (r := (2*r+R)/2) (R := R) (by linarith) (by linarith) hH
+  let L := freezeCoordinatesLinear (V := EuclideanSpace ℝ (Fin 3)) s
+  let K := fun p => J (L p)
+  let G := fun p => F (L p)
+  have hK : ContDiff ℝ 2 K := hJ.comp L.contDiff
+  have hG : ContDiff ℝ 2 G := hF.comp L.contDiff
+  have hn (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<r)
+      (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) : ‖freezeCoordinates s y x‖≤2*r := by
+    apply norm_freezeCoordinates_le s y x (by positivity) (hx.trans (by linarith))
+    intro i hi
+    have hdist := norm_le_pi_norm (y-b) i
+    have hn := norm_add_le (y i-b i) (b i)
+    simp only [Pi.sub_apply,sub_add_cancel] at hdist hn
+    linarith [hb i hi]
+  have hbase (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤r) :
+      J=ᶠ[𝓝 (freezeCoordinates s b x)] H :=
+    hJeq _ ((hn b (by simpa using hr) x hx).trans_lt (by linarith))
+  have hμ (y : ι → EuclideanSpace ℝ (Fin 3)) (hy : ‖y-b‖<r) :
+      (volume.restrict (Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -K (y,x))=
+      (volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)) := by
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+    have hx' : ‖x‖≤r := (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le
+    simpa only [K,L,freezeCoordinatesLinear_apply] using
+      congrArg Neg.neg ((hJeq _ ((hn y hy x hx').trans_lt (by linarith))).eq_of_nhds)
+  have hmean : (fun y => ∫x,G (y,x)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -K (y,x))))=ᶠ[𝓝 b]
+      (fun y => ∫x,F (freezeCoordinates s y x)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s y x)))) := by
+    filter_upwards [Metric.ball_mem_nhds b hr] with y hy
+    have hy' : ‖y-b‖<r := by simpa only [Metric.mem_ball,dist_eq_norm] using hy
+    rw [hμ y hy']
+    simp only [G,L,freezeCoordinatesLinear_apply]
+  have hd := fderiv_integral_tilted_marked_compact K G hK hG (isCompact_closedBall _ _)
+    (fun y => closedBall_partition_pos _ (hK.continuous.comp (continuous_const.prodMk continuous_id)) hr) b w
+  rw [volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne',
+    hmean.fderiv_eq] at hd
+  have hkd (x : s → EuclideanSpace ℝ (Fin 3)) :
+      fderiv ℝ K (b,x) (w,0)=fderiv ℝ J (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
+    have he := ((hJ.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
+    change fderiv ℝ K (b,x)=_ at he
+    rw [he]
+    simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
+  have hgd (x : s → EuclideanSpace ℝ (Fin 3)) :
+      fderiv ℝ G (b,x) (w,0)=fderiv ℝ F (freezeCoordinates s b x) (freezeCoordinates s w 0) := by
+    have he := ((hF.differentiable (by norm_num) _).hasFDerivAt.comp (b,x) L.hasFDerivAt).fderiv
+    change fderiv ℝ G (b,x)=_ at he
+    rw [he]
+    simp only [ContinuousLinearMap.coe_comp,Function.comp_apply,L,freezeCoordinatesLinear_apply]
+  simp_rw [hgd,hkd] at hd
+  rw [hμ b (by simpa using hr)] at hd
+  simp only [G,L,freezeCoordinatesLinear_apply] at hd
+  apply hd.trans
+  congr 1
+  apply Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_congr_ae _ _ _ _ (Filter.EventuallyEq.refl _ _)
+  apply (tilted_absolutelyContinuous _ _).ae_le
+  filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+  have he : fderiv ℝ J (freezeCoordinates s b x)=fderiv ℝ H (freezeCoordinates s b x) :=
+    (hbase x (show ‖x‖≤r from (show ‖x‖<r by simpa only [Metric.mem_ball,dist_zero_right] using hx).le)).fderiv_eq
+  exact congrArg (fun D => D (freezeCoordinates s w 0)) he
+end LocalFrozenDifferentiation
 
 end Mettapedia.ProbabilityTheory.LogConcave

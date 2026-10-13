@@ -314,6 +314,21 @@ theorem norm_logChart (U : SU2) (hU : -1<SU2WilsonBlockIntegration.Thermal.scala
     rw [logChart,norm_smul,Real.norm_eq_abs,abs_of_nonneg (div_nonneg ha hn.le)]
     field_simp
 
+/-- The totalized logarithm is always inside the open chart; recovering the
+original group element still requires excluding the antipode. -/
+lemma norm_logChart_lt_pi (U : SU2) : ‖logChart U‖<Real.pi := by
+  by_cases h : -1<SU2WilsonBlockIntegration.Thermal.scalar U
+  · rw [norm_logChart U h]
+    exact Real.arccos_lt_pi.mpr h
+  · have he : SU2WilsonBlockIntegration.Thermal.scalar U=-1 :=
+      le_antisymm (le_of_not_gt h) (SU2WilsonBlockIntegration.Thermal.scalar_bounds U).1
+    have hz : vector U=0 := by
+      have hn := norm_vector_sq U
+      rw [he] at hn
+      apply norm_eq_zero.mp
+      nlinarith [norm_nonneg (vector U)]
+    simpa only [logChart,hz,smul_zero,norm_zero] using Real.pi_pos
+
 theorem expChart_logChart (U : SU2) (hU : -1<SU2WilsonBlockIntegration.Thermal.scalar U) :
     expChart (logChart U)=U := by
   have hb := SU2WilsonBlockIntegration.Thermal.scalar_bounds U

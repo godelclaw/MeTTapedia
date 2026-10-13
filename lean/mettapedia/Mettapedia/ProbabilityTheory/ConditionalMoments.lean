@@ -10,6 +10,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Data.Finset.Update
+import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 import Mathlib.Probability.CondVar
 import Mathlib.Probability.ConditionalProbability
 import Mathlib.Probability.Moments.Covariance
@@ -37,7 +38,7 @@ open _root_.ProbabilityTheory
 section Events
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {s : Set Ω}
 
-lemma memLp_cond {F : Ω → ℝ} {p : ℝ≥0∞} (hF : MemLp F p μ) : MemLp F p (cond μ s) := by
+lemma memLp_cond {V : Type*} [NormedAddCommGroup V] {F : Ω → V} {p : ℝ≥0∞} (hF : MemLp F p μ) : MemLp F p (cond μ s) := by
   by_cases hs : μ s=0
   · simp [cond_eq_zero_of_meas_eq_zero hs]
   · exact (hF.restrict s).smul_measure (ENNReal.inv_ne_top.mpr hs)
@@ -97,6 +98,36 @@ theorem covariance_cond_partition [IsProbabilityMeasure μ] (hs : MeasurableSet 
   ring
 
 end Events
+
+section MeanBudgets
+variable {Ω V : Type*} [m₀ : MeasurableSpace Ω] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [CompleteSpace V] {μ : Measure Ω} [IsFiniteMeasure μ]
+  {m : MeasurableSpace Ω} {F : Ω → V}
+
+/-- Conditional means retain the original second-moment budget. -/
+lemma integral_norm_sq_condExp_le (hm : m≤m₀) (hF : MemLp F 2 μ) :
+    (∫x,‖μ[F | m] x‖^2 ∂μ)≤∫x,‖F x‖^2 ∂μ := by
+  have hi := hF.norm.integrable_sq
+  have hj : (fun x => ‖μ[F | m] x‖^2)≤ᵐ[μ] μ[(fun x => ‖F x‖^2) | m] := by
+    simpa only [Real.rpow_two] using
+      (Integrable.norm_condExp_rpow_le (f := F) (m := m) (by norm_num : (1:ℝ)≤2)
+        (by simpa only [Real.rpow_two] using hi))
+  exact (integral_mono_ae (hF.condExp (by norm_num)).norm.integrable_sq integrable_condExp hj).trans_eq
+    (integral_condExp hm)
+
+/-- The probability of a selected good event pays its conditional mean-square
+budget. No reciprocal of that probability is discarded. -/
+lemma event_weighted_condExp_norm_sq_le {s : Set Ω} (hs : @MeasurableSet Ω m₀ s)
+    (hm : m≤m₀) (hF : MemLp F 2 μ) :
+    μ.real s*(∫x,‖(ProbabilityTheory.cond μ s)[F | m] x‖^2 ∂ProbabilityTheory.cond μ s)≤
+      ∫x,‖F x‖^2 ∂μ := by
+  let : MeasurableSpace Ω := m₀
+  have hFc := memLp_cond (s := s) hF
+  apply (mul_le_mul_of_nonneg_left (integral_norm_sq_condExp_le hm hFc) (measureReal_nonneg)).trans
+  rw [integral_cond_mul (μ := μ) hs]
+  exact setIntegral_le_integral hF.norm.integrable_sq (ae_of_all _ (fun _ => sq_nonneg _))
+
+end MeanBudgets
 
 section Projections
 
@@ -856,5 +887,40 @@ lemma covariance_comp_embedding {Y : Type*} [MeasurableSpace Y] {ν : Measure Y}
 
 
 end CovarianceTransport
+
+section MarkedEvents
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+
+/-- A selected event pays a square-root probability factor for an L2 mark. -/
+lemma setIntegral_abs_le_sqrt {F : Ω → ℝ} (hF : MemLp F 2 μ) (s : Set Ω) :
+    (∫x in s,|F x| ∂μ)≤Real.sqrt (∫x,(F x)^2 ∂μ)*Real.sqrt (μ.real s) := by
+  have h := integral_mul_norm_le_Lp_mul_Lq (μ := μ.restrict s) Real.HolderConjugate.two_two
+    (f := F) (g := fun _ : Ω => (1:ℝ)) (by simpa using hF.restrict s)
+    (by simpa using (memLp_const (μ := μ.restrict s) (1:ℝ) : MemLp (fun _ : Ω => (1:ℝ)) 2 (μ.restrict s)))
+  have he : (∫x in s,‖F x‖^(2:ℝ) ∂μ)=∫x in s,(F x)^2 ∂μ := by
+    simp only [Real.rpow_two,Real.norm_eq_abs,sq_abs]
+  have he1 : (∫_ : Ω,‖(1:ℝ)‖^(2:ℝ) ∂μ.restrict s)=μ.real s := by simp
+  rw [he,he1,←Real.sqrt_eq_rpow,←Real.sqrt_eq_rpow] at h
+  simp only [norm_one,mul_one,Real.norm_eq_abs] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt _) (Real.sqrt_nonneg _)
+  exact setIntegral_le_integral hF.integrable_sq (ae_of_all _ (fun _ => sq_nonneg _))
+
+/-- A fourth-moment bound controls the energy-square contribution of a rare
+event, without replacing a normalized energy by a coupling-dependent sup norm. -/
+lemma setIntegral_sq_le_exp {F : Ω → ℝ} (hF : MemLp (fun x => (F x)^2) 2 μ)
+    {B c : ℝ} (hB : 0≤B) (hfourth : (∫x,(F x)^4 ∂μ)≤B^2)
+    (s : Set Ω) (htail : μ.real s≤Real.exp (-c)) :
+    (∫x in s,(F x)^2 ∂μ)≤B*Real.exp (-c/2) := by
+  have h := setIntegral_abs_le_sqrt hF s
+  simp only [abs_sq,←pow_mul] at h
+  norm_num only [Nat.reduceMul] at h
+  apply h.trans
+  apply mul_le_mul
+  · exact (Real.sqrt_le_sqrt hfourth).trans_eq (Real.sqrt_sq hB)
+  · exact (Real.sqrt_le_sqrt htail).trans_eq (by rw [←Real.exp_half])
+  · exact Real.sqrt_nonneg _
+  · exact hB
+end MarkedEvents
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments

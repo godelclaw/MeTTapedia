@@ -4177,6 +4177,30 @@ lemma law_memLp {V : Type*} [NormedAddCommGroup V]
   filter_upwards [law_ae_ball n β c] with A hA
   exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
 
+/-- Thermal-scale logarithmic second moments under the original identity fiber. -/
+theorem law_scaled_link_secondMoment_le (n : ℕ) {β : ℝ} (hβ : 0<β) (l : CoTreeLink n) :
+    (∫A,β*‖A l‖^2 ∂law n β 1)≤2*thermalLinkBudget := by
+  let F : C(Field n,ℝ) := ⟨fun v => β*length (sectionField n 1 v l.val.val)^2,by fun_prop⟩
+  have hi := (law_memLp n β 1 (fun A : LogField n => β*‖A l‖^2) (by fun_prop) 1).integrable le_rfl
+  have hF := (law_memLp n β 1 (fun A => 2*F (expField n A)) (by fun_prop) 1).integrable le_rfl
+  have hb : (∫A,β*‖A l‖^2 ∂law n β 1)≤∫A,2*F (expField n A) ∂law n β 1 := by
+    apply integral_mono_ae hi hF
+    filter_upwards [law_ae_ball n β 1] with A hA
+    have hlog := norm_logChart_sq_le_potential (expChart (A l))
+    have hAl : ‖A l‖<Real.pi := by
+      exact (norm_le_pi_norm A l).trans_lt (by simpa only [Metric.mem_ball,dist_zero_right] using hA)
+    rw [logChart_expChart hAl] at hlog
+    have he : sectionField n 1 (expField n A) l.val.val=expChart (A l) := by
+      change sectionConfig n 1 A l.val.val=_
+      rw [sectionConfig_identity]
+      simp only [extendField_unused,dite_eq_right l.property]
+    change β*‖A l‖^2≤2*(β*length (sectionField n 1 (expField n A) l.val.val)^2)
+    rw [he,length_sq_potential]
+    nlinarith [mul_le_mul_of_nonneg_left hlog hβ.le]
+  apply hb.trans
+  rw [integral_const_mul,integral_law]
+  exact mul_le_mul_of_nonneg_left (reduced_scaled_link_mean_square_le n hβ l.val.val) (by norm_num)
+
 /-- The original identity-fiber law conditioned on the excluded chart complement. -/
 def largeFieldLaw (n : ℕ) (β r : ℝ) : Measure (LogField n) :=
   _root_.ProbabilityTheory.cond (law n β 1) (Metric.ball 0 r)ᶜ
@@ -4201,5 +4225,25 @@ theorem law_covariance_chart_partition (n : ℕ) (β r : ℝ)
         ((∫A,G A ∂smallFieldLaw n β r)-(∫A,G A ∂largeFieldLaw n β r)) := by
   exact Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_cond_partition Metric.isOpen_ball.measurableSet
     (law_memLp n β 1 F hF 2) (law_memLp n β 1 G hG 2)
+
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Shifted logarithmic means are paid under the selected original law, with
+its event probability retained. The conditioning sigma-algebra is arbitrary. -/
+theorem law_event_weighted_mean_budget (n : ℕ) {β : ℝ} (hβ : 0<β) (l : CoTreeLink n)
+    (m : MeasurableSpace (LogField n)) (hm : m≤(MeasurableSpace.pi))
+    (s : Set (LogField n)) (hs : @MeasurableSet (LogField n) (MeasurableSpace.pi) s) :
+    (law n β 1).real s*(∫A,β*‖MeasureTheory.condExp m (ProbabilityTheory.cond (law n β 1) s)
+      (fun B => B l) A‖^2 ∂ProbabilityTheory.cond (law n β 1) s)≤2*thermalLinkBudget := by
+  let : MeasurableSpace (LogField n) := MeasurableSpace.pi
+  have h := event_weighted_condExp_norm_sq_le (μ := law n β 1) (F := fun A : LogField n => A l) hs hm
+    (law_memLp n β 1 (fun A : LogField n => A l) (by fun_prop) 2)
+  rw [integral_const_mul]
+  calc
+    _ = β*((law n β 1).real s*(∫A,‖MeasureTheory.condExp m (ProbabilityTheory.cond (law n β 1) s)
+      (fun B => B l) A‖^2 ∂ProbabilityTheory.cond (law n β 1) s)) := by ring
+    _ ≤ β*(∫A,‖A l‖^2 ∂law n β 1) := mul_le_mul_of_nonneg_left h hβ.le
+    _ = ∫A,β*‖A l‖^2 ∂law n β 1 := (integral_const_mul _ _).symm
+    _ ≤ _ := law_scaled_link_secondMoment_le n hβ l
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
