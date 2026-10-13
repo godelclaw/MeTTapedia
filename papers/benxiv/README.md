@@ -1,7 +1,7 @@
 # Ben Goertzel proof-attempt formalization index
 
 Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-10.
-Navier–Stokes entry updated: 2026-10-12. The P-versus-NP entry retains its earlier status.
+Navier–Stokes entry updated: 2026-10-13. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
 mechanism, an unbounded capped-corridor induction with independently proved
@@ -189,6 +189,16 @@ resources but opposite work; one actual positive-viscosity phase makes
 every partial memory-corrected moment grow. The phase histories remain
 explicit, and complete original-data payment is still open. The physical
 balances and local comparisons are analytic, with exact symbolic checks.
+
+One positive rotation law now preserves every quartic tensor and its
+physical rates jointly. Volume-weighted solenoidal packets retain the same
+choices for geometry, nonlinear work and viscosity. A finite actual
+unforced whole-space history has positive endpoint gain for every global
+frame and partial memory observation. Its complete bill includes frame
+work; concentration refutes an energy-only payment. A finite allowance
+from the full original datum remains possible. The transfer and actual
+history comparison are analytic, supported by exact algebra; complete
+signed parent renewal remains open.
 
 V7 proposes a lift–linearize–push-down pipeline: heat on the volume-preserving
 diffeomorphism group, a logarithmic Cole–Hopf/HJB potential, a frame-gradient

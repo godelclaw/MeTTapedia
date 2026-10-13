@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 12, 2026}
+\date{October 13, 2026}
 
 \begin{document}
 \maketitle
@@ -107,6 +107,11 @@ Retaining joint even/odd geometry supplies a local payment of that first
 birth with positive fourth-moment coercivity and diffusion. Stored
 parents of opposite phase reverse the corrected work; complete signed
 parent history remains unpaid.
+A common positive rotation law preserves all quartic observations jointly.
+Volume-weighted packets retain the same choices for geometry and nonlinear
+work. An actual finite unforced history defeats an energy-only payment
+even for combined frame and memory observations, including frame work.
+The full original-data history allowance remains the required estimate.
 
 A full-field trace-free pressure estimate gives a nonnegative thermal
 reserve in both domains. Actual original coupled histories recharge it while
@@ -500,6 +505,15 @@ return also depletes at every finite amplitude. Opposite stored-parent
 phases have equal unsigned resources but reverse the complete work,
 even with viscosity. The next estimate must pay those signed returns
 over the whole original history, rather than repeat the first interval.
+
+Section~\ref{sec:current-joint-frame-memory} applies one exact positive
+rotation measure to every quartic tensor, retaining shared choices across
+geometry, pressure and viscosity. Packet volume preserves these choices
+across source degrees. The resulting actual finite unforced history has
+a positive endpoint gain for every pair of global frames and partial
+memory weights. Its complete bill includes observer work; concentration
+refutes an energy-only allowance. The original fourth moment may pay it,
+so the remaining question is still its complete signed renewal history.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -15702,6 +15716,190 @@ Lean certification or numerical enclosures. Complete signed parent
 history, the full independent coupled family and arbitrary-data
 continuation remain open.
 
+\subsection{One joint frame law and the complete reactivation price}
+\label{sec:current-joint-frame-memory}
+
+Combining a frame with joint memory requires the same physical choices
+for all observed tensors. Let $G$ be the 24 proper cubic rotations and
+$Q$ the rational proper rotation in
+Section~\ref{sec:current-every-frame-pressure}. Denote uniform averaging
+over $G$ by $\mathcal A_G$. For
+$C(n)=\sum_i n_i^4-(3/5)|n|^4$, the exact cubic reduction gives
+\[
+ \mathcal A_G[C(Q^T n)]=aC(n),\qquad
+ a=\frac{5\sum_{ij}Q_{ij}^4-9}{6}=-\frac{377}{3375}.
+\]
+Consequently the positive measure
+\begin{equation}\label{eq:current-joint-frame-measure}
+ \begin{aligned}
+ \zeta&=\frac{-a}{1-a}=\frac{377}{3752},\\
+ \mathcal A f
+   &=\zeta\mathcal A_G f
+       +(1-\zeta)\mathcal A_G[(\mathcal A_G f)(Q^T n)]
+     =\frac{\operatorname{tr}_2(f)}5|n|^4
+ \end{aligned}
+\end{equation}
+is isotropic for every homogeneous quartic $f$. The identity is checked
+on all 15 monomials. Its 600 orientation labels are $g$ and $gQh$,
+with weights $\zeta/24$ and $(1-\zeta)/576$. Repeated rotations may have separate
+centers. The same measure preserves full and split moments, canonical
+nonlinear work and viscous variation. Arbitrary rotations act physically
+after localization; no periodic lattice rotation is assumed.
+
+For original fixed $0\le\alpha,\beta<1$ and a spatially constant
+absolutely continuous $O(t)\in SO(3)$, retain the combined observation
+\begin{equation}\label{eq:current-joint-frame-observation}
+ \begin{aligned}
+ F_{\alpha\beta}
+  &=(1-\alpha)\bigl[(1-\beta)F(u)+\beta(F(e)+F(o))\bigr]\\
+  &\quad+\alpha\sum_i\bigl[(1-\beta)\int(Ou)_i^4
+                         +\beta\int((Oe)_i^4+(Oo)_i^4)\bigr],\\
+ F_{\alpha\beta}
+  &\ge(1-2\alpha/3)(1-3\beta/4)F(u),\\
+ D_{\alpha\beta}
+  &\ge(1-\alpha)(1-\beta)D_{\rm full},\\
+ D_{\alpha\beta}
+  &\le3[(1-\beta)D_{\rm full}+\beta(D_e+D_o)].
+ \end{aligned}
+\end{equation}
+Let $N_u=B(u,u)$, $N_e=B(e,o)+B(o,e)$ and
+$N_o=B(e,e)+B(o,o)$. The physical bill $Q_{\alpha\beta}$ is the same
+convex combination of their complete quartic variations and observed
+component variations. With $A_{\rm fr}=O'O^T$ the full balance retains
+\begin{equation}\label{eq:current-joint-frame-balance}
+ \begin{aligned}
+ F_{\alpha\beta}'+D_{\alpha\beta}
+     &=Q_{\alpha\beta}+W_{\alpha\beta},\\
+ W_{\alpha\beta}
+   &=4\alpha\sum_i\bigl[(1-\beta)\int(Ou)_i^3(A_{\rm fr}Ou)_i\\
+   &\hspace{25mm}
+       +\beta\int((Oe)_i^3(A_{\rm fr}Oe)_i
+                  +(Oo)_i^3(A_{\rm fr}Oo)_i)\bigr].
+ \end{aligned}
+\end{equation}
+Every canonical pressure, transport direction and generated parent
+remains. Zero work for an earlier full-fluid observer is not silently
+transferred to this different torque.
+
+\begin{proposition}[Joint observations require a full-data reactivation price; analytic]
+\label{prop:current-joint-frame-memory}
+There is one real solenoidal Schwartz datum $W$ on $\mathbb R^3$ with
+$\|W\|_2^2=1$, and original constants $T_*,\delta_0,c>0$, whose actual
+unforced evolution at every $0<\delta\le\delta_0$ satisfies
+\begin{equation}\label{eq:current-joint-frame-endpoint}
+ F_{\alpha\beta}(T_*,O_1)-F_{\alpha\beta}(0,O_0)\ge c
+\end{equation}
+for every $O_0,O_1\in SO(3)$ and every fixed $\alpha,\beta\in[0,1]$.
+For any prescribed $\nu,H>0$, finite energy-only allowance $B\ge0$
+and fixed $\theta\ge0$, sufficiently large finite unit-energy
+concentration of this datum contradicts
+\begin{equation}\label{eq:current-joint-frame-price-failure}
+ \int_0^T(Q_{\alpha\beta}+W_{\alpha\beta})
+       \le B+\theta\int_0^T D_{\alpha\beta},\qquad T\le H,
+\end{equation}
+simultaneously for all these weights and absolutely continuous global
+frame histories. For a separately proved zero-work joint controller the
+same failure holds for $Q_{\alpha\beta}$ alone. A finite full-datum
+allowance and arbitrary-data regularity remain open.
+\end{proposition}
+\begin{proof}
+Use the stored minus phase of Proposition~\ref{prop:current-inversion-memory}.
+Its actual periodic rates at $\nu=1/5000$ are
+$F'=59454527/325802500>0$ and
+$S'=6985754093/130321000>0$. Its complete inviscid rates are
+$P_{\rm full}=12/19>0$ and $Q_S=370740/6859>0$.
+Applying \eqref{eq:current-joint-frame-measure} to the full and split
+moment and rate tensors gives the same physical rate
+\[
+ (1-2\alpha/5)[(1-\beta)F'+\beta S']>0
+\]
+in every component frame. The opposite phase has equal unsigned geometry
+and negative rates. Two independent NS tangents retain positive viscosity.
+These are specified initial data, not asserted later cosine-family seams.
+
+Realize the common measure by packet volume. An amplitude-weighted
+recipe would use amplitude fourth powers for geometry but fifth powers
+for nonlinear work, changing the joint choices. Instead choose an even
+nonnegative Schwartz envelope $\varphi$ with compact Fourier support.
+The Fourier curl formula gives an odd potential for the even $w$ and
+an even potential for the odd $z$. Their localized curls preserve
+solenoidality and parity. For each orientation label with weight $\mu_j$,
+put $r_j^3=\mu_j/2$ and use width $Rr_j$. Place equal-sign copies of the
+same local minus phase at $c_j$ and $-c_j$, giving 1200 finite packets.
+Global inversion reconstructs their even and odd parts and retains the
+minus phase at both local centers.
+
+For a degree-$k$ source the normalized limit is
+$(\int\varphi^k)\sum_j\mu_j\,\mathrm{source}_{g_j}$. Thus degree-four
+geometry and degree-five nonlinear work have the same angular measure,
+with their different positive envelope integrals retained. The continuous
+degree-one Leray-divergence and pressure-gradient kernels give this
+finite spectral limit, including zero internal frequency centers.
+Complete mixed pressure products are retained and vanish only as the
+finitely many centers separate. Initial finite-packet moment tensors
+are approximately isotropic; exactly zero frame torque is not assumed.
+
+Obtain a time uniform in width and translation before choosing the
+angular error. Compact carrier Fourier support bounds one original
+analytic Wiener norm independently of $R\ge1$ and all centers. With
+\[
+ A_\rho=\int e^{\rho|k|}|\widehat u(k)|,\qquad
+ B_\rho=\int |k|e^{\rho|k|}|\widehat u(k)|,
+\]
+the full projected convolution gives
+$A_\rho'\le(\rho'+2A_\rho)B_\rho
+-\delta\int |k|^2e^{\rho|k|}|\widehat u(k)|$.
+Choose $\rho(t)=\rho_0-4A_0t$. The bootstrap $A_\rho\le A_0$ and
+Fourier truncation construction give a common positive analytic interval
+for bounded small nonnegative viscosity. Spatial derivatives are
+uniformly bounded; Sobolev squared norms and quartic time derivatives
+retain a relative bound $CR^3$. The full pressure projection is retained.
+For analytic-radius methodology in the periodic inviscid setting, see
+Biswas and Hudson, \emph{Space and time analyticity for inviscid equations
+of fluid dynamics},
+\href{https://arxiv.org/abs/1712.02720}{arXiv:1712.02720}.
+The width-uniform whole-space estimate used here is the convolution
+calculation above; no global bound is imported from that reference.
+
+Choose a common positive time from these original derivative bounds
+and the strictly positive limiting inviscid rates. Choose small
+viscosity, then finite width and separation so the initial angular
+oscillation is smaller than a fixed fraction of that time's gain.
+Uniform positivity of fixed-frame physical rates implies positive
+endpoint gain for every pair of initial and final frames. This proves
+\eqref{eq:current-joint-frame-endpoint} after fixing the finite parameters,
+normalizing one datum to unit energy, and rescaling its original clock
+and small-viscosity interval. No future norm is assumed bounded.
+Arbitrary frame work is accounted for by
+\eqref{eq:current-joint-frame-balance}.
+
+Concentrate the prepared datum:
+$W_\Lambda(x)=\Lambda^{3/2}W(\Lambda x)$.
+The effective viscosity is $\nu/\sqrt\Lambda$, the original clock is
+$\Lambda^{5/2}$, and global inversion and component observations commute
+with this scaling. On $T=T_*/\Lambda^{5/2}\le H$, uniformly over frame
+histories and partial weights,
+\begin{equation}\label{eq:current-joint-frame-concentration}
+ F_{\alpha\beta}(T)-F_{\alpha\beta}(0)\ge c\Lambda^3,\qquad
+ \int_0^T D_{\alpha\beta}\le C\nu\Lambda^{5/2}.
+\end{equation}
+The complete bill equals the endpoint gain plus diffusion. For any
+fixed $B,\theta$, the former eventually exceeds
+$B+(\theta-1)\int D_{\alpha\beta}$. This proves
+\eqref{eq:current-joint-frame-price-failure}. The full original fourth
+moment also grows $\Lambda^3$, leaving full-datum payment possible.
+\end{proof}
+
+JFM1--JFM7 in \path{physical_joint_frame_memory.py} pin136 sources and
+receipts, verify every quartic monomial under one positive measure,
+retain complete physical and thermal tensors and two NS tangents,
+and check coercivity, packet-volume and concentration scalings.
+The uniform local construction, localization, separation and actual
+endpoint comparison are analytic, not new Lean PDE certificates or
+numerical enclosures. This is one finite unforced burst. Complete signed
+parent history, all independent coupled amplitudes and arbitrary-data
+continuation remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16628,6 +16826,13 @@ The current source entry points are:
        identical unsigned resources and positive viscosity. Complete
        original-data history remains open; physical transfer is analytic,
        not new Lean certification.
+ \item \path{physical_joint_frame_memory.py}, with its result archive:
+       JFM1--JFM7 preserve one positive rotation summary for every quartic
+       tensor and its complete actual rates. Volume-weighted solenoidal
+       packets preserve shared choices across source degrees. The
+       analytic unforced endpoint gain and concentration price retain
+       every joint frame-motion term. Energy-only payment fails;
+       finite full-datum signed history remains open.
  \item \path{coupled_caloric_return.py} and
        \path{distinction_coupled_history.py}, with their result archives in
        the same lab directory: exact recurrence and sign certificates.

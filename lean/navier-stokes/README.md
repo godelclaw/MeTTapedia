@@ -64,6 +64,18 @@ Thus the correction supplies a local mechanism; complete signed parent
 history still needs one original-data allowance. These physical results
 are analytic with exact checks, not new Lean regularity theorems.
 
+The [joint frame and memory test](labs/README.md#one-joint-frame-law-and-the-complete-reactivation-price)
+uses one positive finite rotation law for every quartic tensor, retaining
+the same choices for geometry, pressure and viscosity. Packet volume
+preserves those choices across source degrees. One analytic whole-space
+unforced history has positive endpoint gain for every global frame and
+partial memory observation. Its complete bill retains frame work;
+unit-energy concentration defeats an energy-only allowance. The full
+original fourth moment remains an available resource. The construction
+sharpens the required signed history price; it supplies neither indefinite
+renewal nor arbitrary-data regularity. Exact algebra supports the analytic
+transfer; no new Lean PDE certification is claimed.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

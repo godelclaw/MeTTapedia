@@ -73222,3 +73222,90 @@ independent coupled amplitude and arbitrary data. A local payment is not
 permission to restart the original reserve at a later seam.
 
     python3 lean/navier-stokes/labs/physical_inversion_memory.py
+
+## One joint frame law and the complete reactivation price
+
+`physical_joint_frame_memory.py` retains one common positive rotation
+measure for all quartic tensors. Let G be the 24 proper cubic rotations,
+Q the preceding rational proper frame and A_G uniform averaging. Then
+
+    a=(5 sum_ij Q_ij^4-9)/6=-377/3375, w=-a/(1-a)=377/3752,
+    A f=w A_G f+(1-w) A_G[(A_G f)(Q^T n)]
+       =trace2(f)|n|^4/5.
+
+All 15 quartic monomials obey this identity. Its 600 orientation labels
+g and g Q h have positive weights w/24 and (1-w)/576. The SAME measure
+acts on full/split moments, complete nonlinear work and viscosity.
+Rotations act physically after whole-space localization; they are not
+asserted symmetries of the original periodic lattice.
+
+For one actual fluid and fixed `0<=alpha,beta<1`, retain
+
+    F_ab=(1-alpha)[(1-beta)F(u)+beta(F(e)+F(o))]
+       +alpha sum_i[(1-beta)int(Ou)_i^4
+                    +beta(int(Oe)_i^4+int(Oo)_i^4)].
+
+Its coercivity, diffusion and COMPLETE balance are
+
+    F_ab>=(1-2alpha/3)(1-3beta/4)F(u),
+    D_ab>=(1-alpha)(1-beta)D_full,
+    D_ab<=3[(1-beta)D_full+beta(D_e+D_o)],
+    F_ab_prime+D_ab=Q_ab+W_ab.
+
+Q_ab retains the canonical nonlinear sources of u,e,o. W_ab retains
+all joint observer-motion work. A zero-work controller for a different
+observation is not automatically zero-work here.
+
+The preceding stored minus phase has positive full and split actual
+rates at nu=1/5000. Their common isotropic summary has rate
+
+    (1-2alpha/5)[(1-beta)F_prime+beta S_prime]>0
+
+in every global component frame and at every partial weight. The opposite
+phase has equal unsigned geometry and negative rates. Two independent NS
+tangents and every pressure/thermal tensor remain. These are specified
+admissible data, not proved later seams of the original cosine-only family.
+
+The physical transfer must preserve the common choices across degrees.
+Amplitude weights would differ between quartic geometry and degree-five
+nonlinear work. Instead use packet VOLUME weights: for each orientation
+weight mu_j choose width R r_j with r_j^3=mu_j/2, and equal-sign copies of
+the same local phase at paired centers. There are 1200 finite solenoidal
+packets. The normalized degree-k limit is `(int phi^k)` times the SAME
+rotation measure. Pressure cross terms are retained and disappear only
+in the finite separation limit.
+
+Initial tensors are approximately isotropic. A common actual interval
+comes from the original analytic Fourier norm, uniformly in widths and
+translations, before choosing the angular error. Decreasing analytic
+radius retains the full projected convolution and small positive
+viscosity. Relative Sobolev and quartic derivative bounds retain packet
+volume. Finite localization and separation then give a positive endpoint
+gain for EVERY initial/final global frame and all partial weights.
+Fix the parameters and normalize one Schwartz datum to unit energy.
+
+Its actual concentration has original clock Lambda^(5/2), effective
+viscosity nu/sqrt(Lambda), and
+
+    F_ab(T)-F_ab(0)>=c Lambda^3,
+    integral D_ab<=C nu Lambda^(5/2).
+
+Every absolutely continuous frame history retains
+
+    integral(Q_ab+W_ab)=F_ab(T)-F_ab(0)+integral D_ab.
+
+Thus any finite energy-only allowance and fixed diffusion fraction fail
+on a finite actual unforced prefix, uniformly over frames and weights.
+In a separately proved zero-work subclass the same failure holds for
+Q_ab alone. The full original fourth moment grows Lambda^3 and can
+still supply an allowance. No indefinite renewal or singularity follows.
+
+JFM1--JFM7 pin136 incoming sources and receipts, certify the universal
+quartic algebra, retain complete physical/thermal tensors and two actual
+NS tangents, and verify joint coercivity, volume weights and concentration
+scalings. The uniform PDE interval, localization, separation and endpoint
+gain are ANALYTIC, not new Lean certification or numerical enclosures.
+**Complete signed full-datum history payment remains open**, including
+all independent coupled amplitudes and arbitrary data in both domains.
+
+    python3 lean/navier-stokes/labs/physical_joint_frame_memory.py
