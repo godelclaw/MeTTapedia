@@ -352,6 +352,29 @@ The kernel theorem retains the literal incidences; endpoint planarity and
 fullerene admissibility are program checked. This rejects the monotone
 policy, not eventual repair or a theorem about absolute class minima.
 
+There is also a constructive geometric rule. When every edge crossing a
+vertex region has the third, passive colour, transposing the other two
+colours inside that region gives an actual Kempe phase. Protected edges
+outside the region stay fixed throughout its component history. The uniform phase law
+\Sverified{Mettapedia.GraphTheory.FourColor.KempePassiveCut.phase_count}
+proves
+\[
+  D_{\mathrm{after}}=D_{\mathrm{before}}+
+  |\delta U|-2|\delta U\cap\mathrm{NS}|.
+\]
+Thus absolute class minima forbid a strict majority of defects on such
+a passive cut. This rule constructs the physical phase from the region;
+it does not assume a favourable component. The actual first hexagon
+supplies the passive condition for every proper field alternating around
+that face. Its concrete path input has a closed hexagon switch followed
+by an open switch, at costs $22\to24\to27$, with the same complete
+intermediate colouring used in both stages.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0FacialPreparation.compatible_reconstruction}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/kempe-passive-cut-measurements.json}{nineteen-root audit and source replay}
+separate the kernel histories from program-checked endpoint geometry and
+global minimality of this input. Neither a useful region in every map nor
+general $L_0$ repair is asserted.
+
 The remaining candidate asks whether \emph{some} minimum-cost orbit in
 each physical class meeting $S$ can prepare a current phase entering the
 rim co-closure. A geometric refinement prefers, among global minima,

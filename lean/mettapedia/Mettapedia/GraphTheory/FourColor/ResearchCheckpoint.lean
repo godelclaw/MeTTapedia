@@ -109,6 +109,7 @@ import Mettapedia.GraphTheory.FourColor.KempeDefectCutLawAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectObservationAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceAudit
 import Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrapAudit
+import Mettapedia.GraphTheory.FourColor.KempePassiveCutAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -164,6 +165,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`KempePassiveCut` realizes a phase from independently supplied passive-cut
+geometry and proves its exact defect cost. Its actual component history
+can avoid protected edges throughout. A cut with a strict defect majority
+therefore contradicts absolute class minimality. The literal hexagonal
+consumer supplies this passive geometry for every proper alternating face
+field. One path input then has a boundary-fixed hexagon switch and an actual
+open switch with compatible rim reconstruction, at costs 22, 24 and 27.
+The source replay checks endpoint geometry and finds that input globally
+minimal; kernel minimality of that input is not claimed. A successful
+region in every admitted exterior remains open.
 
 `L0DefectMonotoneTrap.no_total_nonincreasing_history_repair` excludes every
 finite component history that never increases total defects from one

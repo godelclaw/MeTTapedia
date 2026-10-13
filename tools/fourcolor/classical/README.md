@@ -1,5 +1,24 @@
 # Classical Four Colour sources and compression baseline
 
+The [passive-cut receipt](kempe-passive-cut-measurements.json) records a
+uniform geometric phase law and a literal hexagonal preparation. If every
+edge carrying either active colour stays on one side of a vertex region,
+transposing those colours inside the region is proper and has a physical
+component history. Protected edges outside the region are fixed throughout
+that history. Ordered cubic orientations reverse exactly inside the region,
+so the defect change is `cut size - 2 * old cut defects`. A strict defect
+majority therefore contradicts absolute class minimality.
+
+The actual first hexagon supplies this passive geometry for every proper
+field alternating around that face. For one proper path input, its closed
+hexagon switch and a subsequent actual open component reconstruct the rim,
+with costs `22 → 24 → 27`. The kernel proves both switches, the uniform phase
+interpretation and compatible reconstruction. The source replay separately
+checks native endpoint geometry and that this input is a global minimum.
+Successful region selection in every admitted exterior remains open;
+no catalogue dependency or kernel saving is credited. Replay:
+`python3 tools/fourcolor/classical/check_l0_facial_preparation.py --check`.
+
 The [defect-monotone obstruction](l0-monotone-trap-replay.json) separates
 local score improvement from eventual L0 repair. Three complete fields and
 their palette permutations form an eighteen-field invariant. None admits the

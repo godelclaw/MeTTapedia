@@ -1,0 +1,143 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_PASSIVE_PHASE_WITH_LITERAL_COMPATIBLE_PREPARATION",
+  "uniform_theorems": {
+    "physical_phase": "Mettapedia.GraphTheory.FourColor.KempePassiveCut.avoiding",
+    "exact_cost": "Mettapedia.GraphTheory.FourColor.KempePassiveCut.phase_count",
+    "strict_decrease": "Mettapedia.GraphTheory.FourColor.KempePassiveCut.strictly_decreases",
+    "minimum_constraint": "Mettapedia.GraphTheory.FourColor.KempePassiveCut.minimum_cut_bound",
+    "domain": "Finite incidence edge set, a proper field, independently supplied active-edge side constancy, and protected edges whose incidences are outside the region. Cost statements retain proper ordered cubic stars and the specified counted endpoints."
+  },
+  "literal_consumer": {
+    "universal_face_geometry": "Mettapedia.GraphTheory.FourColor.L0FacialPreparation.face_passive",
+    "compatible_reconstruction": "Mettapedia.GraphTheory.FourColor.L0FacialPreparation.compatible_reconstruction",
+    "exact_two_switch_history": "Mettapedia.GraphTheory.FourColor.L0FacialPreparation.two_switch_history",
+    "minimum_cut_bound": "Mettapedia.GraphTheory.FourColor.L0FacialPreparation.minimum_face_bound",
+    "scope": "Every proper alternating first-hexagon field supplies passive geometry; one complete supplied smaller-path field admits closed preparation and a literal rim reconstruction. Global minimum status of that input is separately program checked."
+  },
+  "attribution": {
+    "passive_circuit_mechanism": "Fisk, recalled by Ozeki (2019), section 6.1",
+    "source": "https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf"
+  },
+  "kernel_audit": {
+    "roots": 19,
+    "transitive_declarations": 6130,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "original_catalogue_certificate_used": false
+  },
+  "measured_fresh_module_seconds": {
+    "uniform_law": 3.3,
+    "literal_consumer": 20.0,
+    "audit": 4.4,
+    "ResearchCheckpoint": 7.2
+  },
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11438,
+    "previous_mathematics_cached": true
+  },
+  "Lean_source_bytes": {
+    "KempePassiveCut.lean": 8266,
+    "L0FacialPreparation.lean": 8725,
+    "KempePassiveCutAudit.lean": 3720
+  },
+  "new_colouring_table_bytes": 0,
+  "program_result": {
+    "scope": "Uniform passive-cut phase, minimum-cut constraint, and literal hexagonal preparation with compatible rim reconstruction.",
+    "exterior_vertices": 36,
+    "internal_edges": 51,
+    "ports": 6,
+    "native_endpoint_face_counts": [
+      {
+        "5": 12,
+        "6": 10
+      },
+      {
+        "5": 12,
+        "6": 12
+      }
+    ],
+    "native_endpoint_vertex_connectivity": [
+      3,
+      3
+    ],
+    "complete_incidence_cyclic_stars_and_face_match_Lean": true,
+    "program_checked_absolute_minimum": {
+      "minimum_defects": 22,
+      "minimum_fields": 6,
+      "complete_fields": 3360,
+      "input_is_a_minimum": true,
+      "all_current_phases_from_minima_avoid_rim_coclosure": true,
+      "minimality_is_not_a_Lean_claim": true
+    },
+    "passive_cut": {
+      "cut_size": 6,
+      "old_defects": 2,
+      "defect_change": 2
+    },
+    "physical_component_switches": 2,
+    "port_changes": [
+      [],
+      [
+        2,
+        4
+      ]
+    ],
+    "defect_costs": [
+      22,
+      24,
+      27
+    ],
+    "initial_word": [
+      1,
+      3,
+      3,
+      2,
+      1,
+      2
+    ],
+    "terminal_word": [
+      1,
+      3,
+      1,
+      2,
+      3,
+      2
+    ],
+    "literal_smaller_and_larger_colourings_checked": true,
+    "global_L0_proved": false,
+    "global_L0_refuted": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "sha256": {
+      "tools/fourcolor/classical/l0-defect-selector-input.json": "c413ee2cdba6a7f9c635f353e090d6c00baaf06fa0512bfd1de38ec397ed9b67",
+      "tools/fourcolor/classical/check_l0_facial_preparation.py": "fc57d8deb5614d70fac5645007b899dd573413d385c46d369249d9e51b6093fc",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempePassiveCut.lean": "85f41504adfa1423bee409df233ed661fa108f8f66950d0d7d3289ace1995b46",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialPreparation.lean": "0a227a5a8f3f0ebb17e707ad2e003feaadfff8d6901d546b06f907f520d22bce",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempePassiveCutAudit.lean": "fe0fcd7c34edf712f13d8f308f3f8f482fc23c5a7729f0217c012c500bf0643a",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawNative.lean": "ab4e134d1fcb61153887a6b7121c5aec1550909b5576834ce9d0783d3c380aa6",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceNative.lean": "9cb14ee25eb7824d4af227697ce1f8d8b0476f5421f57d5523d63528e7f7df91"
+    }
+  },
+  "sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempePassiveCut.lean": "85f41504adfa1423bee409df233ed661fa108f8f66950d0d7d3289ace1995b46",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialPreparation.lean": "0a227a5a8f3f0ebb17e707ad2e003feaadfff8d6901d546b06f907f520d22bce",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempePassiveCutAudit.lean": "fe0fcd7c34edf712f13d8f308f3f8f482fc23c5a7729f0217c012c500bf0643a"
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "Supply a useful passive region or other compatible whole-history exchange in every admitted physical class meeting the path relation.",
+    "Prove any general use of the abstract rim co-closure through actual evolving components and literal reconstruction.",
+    "Retain independent source supply, class preservation, strict descent and terminal bases before claiming a wider closed branch."
+  ]
+}
