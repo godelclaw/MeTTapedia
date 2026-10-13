@@ -40,22 +40,27 @@ theorem pin_nested {S T : Finset X} (hTS : T ⊆ S) (b ω ω' : X → E) :
   · simp [pin, hx, hTS hx]
   · by_cases hs : x ∈ S <;> simp [pin, hx, hs]
 
-/-- Selecting exterior and interior coordinates from different product laws
-preserves the corresponding mixed product law exactly. -/
+/-- Selecting coordinates from two independent product laws retains the
+specified reference law at each coordinate. -/
+theorem measurePreserving_pin_pi (μ ν : X → Measure E)
+    [∀x,IsProbabilityMeasure (μ x)] [∀x,IsProbabilityMeasure (ν x)] (held : Finset X) :
+    MeasurePreserving (fun p : (X → E) × (X → E) => pin held p.1 p.2)
+      ((Measure.pi μ).prod (Measure.pi ν))
+      (Measure.pi fun x : X => if x∈held then μ x else ν x) := by
+  let f : X → E × E → E := fun x p => if x∈held then p.1 else p.2
+  have hf (x : X) : MeasurePreserving (f x) ((μ x).prod (ν x)) (if x∈held then μ x else ν x) := by
+    by_cases hx : x∈held
+    · simpa only [f,hx,↓reduceIte] using (measurePreserving_fst (μ := μ x) (ν := ν x))
+    · simpa only [f,hx,↓reduceIte] using (measurePreserving_snd (μ := μ x) (ν := ν x))
+  have hp := measurePreserving_pi (fun x : X => (μ x).prod (ν x))
+    (fun x : X => if x∈held then μ x else ν x) hf
+  exact hp.comp (measurePreserving_arrowProdEquivProdArrow E E X μ ν).symm
 theorem measurePreserving_pin_mixed (μ₀ ν₀ : Measure E)
     [IsProbabilityMeasure μ₀] [IsProbabilityMeasure ν₀] (held : Finset X) :
     MeasurePreserving (fun p : (X → E) × (X → E) ↦ pin held p.1 p.2)
       ((Measure.pi fun _ : X ↦ μ₀).prod (Measure.pi fun _ : X ↦ ν₀))
       (Measure.pi fun x : X ↦ if x∈held then μ₀ else ν₀) := by
-  let f : X → E × E → E := fun x p ↦ if x ∈ held then p.1 else p.2
-  have hf (x : X) : MeasurePreserving (f x) (μ₀.prod ν₀) (if x∈held then μ₀ else ν₀) := by
-    by_cases hx : x∈held
-    · simpa only [f,hx,↓reduceIte] using (measurePreserving_fst (μ := μ₀) (ν := ν₀))
-    · simpa only [f,hx,↓reduceIte] using (measurePreserving_snd (μ := μ₀) (ν := ν₀))
-  have hp := measurePreserving_pi (fun _ : X ↦ μ₀.prod ν₀)
-    (fun x : X ↦ if x∈held then μ₀ else ν₀) hf
-  exact hp.comp (measurePreserving_arrowProdEquivProdArrow E E X
-    (fun _ ↦ μ₀) (fun _ ↦ ν₀)).symm
+  exact measurePreserving_pin_pi (fun _ : X => μ₀) (fun _ : X => ν₀) held
 
 /-- Selecting each coordinate from one of two independent product fields
 preserves the product probability law. No group structure is needed. -/

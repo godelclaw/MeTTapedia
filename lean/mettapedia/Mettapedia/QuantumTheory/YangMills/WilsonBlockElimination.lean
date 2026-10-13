@@ -641,17 +641,22 @@ lemma normalizedLaw_eq_tilted_log (W : C(X,ℝ)) (hW : ∀x,0<W x) :
 /-- Conditioning a positive compact weight amounts exactly to conditioning
 its reference measure. The interaction and its new normalizer are retained. -/
 theorem cond_normalizedLaw (W : C(X,ℝ)) (hW : ∀x,0<W x)
-    {s : Set X} (hs : MeasurableSet s) (hμs : 0<μ.real s) :
+    {s : Set X} (hs : MeasurableSet s) :
     ProbabilityTheory.cond (normalizedLaw μ W) s=
       normalizedLaw (ProbabilityTheory.cond μ s) W := by
-  have hne : μ s≠0 := (ENNReal.toReal_pos_iff.mp hμs).1.ne'
-  have := ProbabilityTheory.cond_isProbabilityMeasure hne
-  rw [normalizedLaw_eq_tilted_log μ W hW,normalizedLaw_eq_tilted_log (ProbabilityTheory.cond μ s) W hW]
-  apply cond_tilted_eq (W.continuous.measurable.log) hs hμs
-  · simpa only [Real.exp_log (hW _)] using partition_pos μ W hW
-  · have h := mul_pos hμs (partition_pos (ProbabilityTheory.cond μ s) W hW)
-    rw [integral_cond_mul hs] at h
-    simpa only [Real.exp_log (hW _)] using h
+  by_cases hne : μ s=0
+  · have hw : normalizedLaw μ W s=0 := withDensity_absolutelyContinuous μ _ hne
+    rw [ProbabilityTheory.cond_eq_zero_of_meas_eq_zero hw,
+      ProbabilityTheory.cond_eq_zero_of_meas_eq_zero hne]
+    simp [normalizedLaw]
+  · have hμs : 0<μ.real s := ENNReal.toReal_pos hne (measure_ne_top μ s)
+    have := ProbabilityTheory.cond_isProbabilityMeasure hne
+    rw [normalizedLaw_eq_tilted_log μ W hW,normalizedLaw_eq_tilted_log (ProbabilityTheory.cond μ s) W hW]
+    apply cond_tilted_eq (W.continuous.measurable.log) hs hμs
+    · simpa only [Real.exp_log (hW _)] using partition_pos μ W hW
+    · have h := mul_pos hμs (partition_pos (ProbabilityTheory.cond μ s) W hW)
+      rw [integral_cond_mul hs] at h
+      simpa only [Real.exp_log (hW _)] using h
 
 theorem integral_normalizedLaw (W : C(X, ℝ)) (hW : ∀ x, 0 < W x) (F : C(X, ℝ)) :
     (∫ x, F x ∂normalizedLaw μ W) = expectation μ W F := by

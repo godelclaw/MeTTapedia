@@ -77,6 +77,7 @@ theorem conditional_bad_logarithmic_links_le {r β : ℝ} (hr : 0<r)
     exact exists_bad_plaquette_of_logarithmic_link n (chart n (1,f)) (block_chart n _) hr l (hf l hl)
   apply (measureReal_mono (μ := conditionalLaw n β 1) hsub).trans
   convert h using 1 <;> congr 2 <;> congr 1 <;> ring
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
@@ -421,7 +422,7 @@ theorem selectedLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Rea
     ProbabilityTheory.cond (reducedLaw n β 1) (coordinateSmallSet n r s)=
       normalizedLaw (localHaar n r s) (reducedWeight n β 1) := by
   rw [reducedLaw,cond_normalizedLaw volume (reducedWeight n β 1) (reducedWeight_pos n β 1)
-    (measurableSet_coordinateSmallSet n hrπ s) (coordinateSmallSet_real_pos n hr hrπ s),
+    (measurableSet_coordinateSmallSet n hrπ s),
     ←localHaar_eq_cond n hrπ s]
 
 /-- The exact joint density for integrating the selected coordinates. Dummy
@@ -590,5 +591,199 @@ lemma coordinateBad_freeze (n : ℕ) {r : ℝ}
   by_cases hl : l∈s
   · simp only [dite_eq_left hl,not_le.mpr (hb l hl),not_le.mpr ((norm_le_pi_norm A ⟨l,hl⟩).trans_lt hA)]
   · simp only [dite_eq_right hl]
+
+open MeasureTheory Set SU2WilsonCoordinates SU2WilsonSmallField SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo.TreeGauge WilsonPinnedIntegral WilsonBlockElimination
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped Classical
+
+def patternSet (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) : Set (Field n) :=
+  Set.univ.pi (fun l => if l∈B then (chartBall r)ᶜ else chartBall r)
+lemma measurableSet_patternSet (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (B : Finset (CoTreeLink n)) :
+    MeasurableSet (patternSet n r B) := by
+  apply MeasurableSet.univ_pi
+  intro l
+  split_ifs
+  · exact (measurableSet_chartBall hrπ).compl
+  · exact measurableSet_chartBall hrπ
+
+def patternCoordinateHaar (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) (l : CoTreeLink n) : Measure SU2 :=
+  ProbabilityTheory.cond su2Haar (if l∈B then (chartBall r)ᶜ else chartBall r)
+lemma patternCoordinateHaar_probability (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (B : Finset (CoTreeLink n)) (l : CoTreeLink n) : IsProbabilityMeasure (patternCoordinateHaar n r B l) := by
+  unfold patternCoordinateHaar
+  split_ifs
+  · exact ProbabilityTheory.cond_isProbabilityMeasure (chartBall_compl_pos hr.le hrπ).ne'
+  · exact smallHaar_probability hr hrπ.le
+
+def patternHaar (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) : Measure (Field n) :=
+  Measure.pi (patternCoordinateHaar n r B)
+lemma patternHaar_probability (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (B : Finset (CoTreeLink n)) : IsProbabilityMeasure (patternHaar n r B) := by
+  have := patternCoordinateHaar_probability n hr hrπ B
+  unfold patternHaar
+  infer_instance
+
+lemma patternHaar_eq_cond (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (B : Finset (CoTreeLink n)) :
+    patternHaar n r B=ProbabilityTheory.cond (volume : Measure (Field n)) (patternSet n r B) := by
+  rw [patternSet,MeasureTheory.volume_pi,cond_pi_rectangle]
+  · rfl
+  · intro l
+    split_ifs
+    · exact (measurableSet_chartBall hrπ).compl
+    · exact measurableSet_chartBall hrπ
+
+/-- Conditioning on the entire bad pattern changes only the product reference
+law; the Wilson interaction and its exact normalizer remain explicit. -/
+theorem patternLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤Real.pi)
+    (B : Finset (CoTreeLink n)) :
+    ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B)=
+      normalizedLaw (patternHaar n r B) (reducedWeight n β 1) := by
+  rw [reducedLaw,cond_normalizedLaw volume (reducedWeight n β 1) (reducedWeight_pos n β 1)
+    (measurableSet_patternSet n hrπ B),←patternHaar_eq_cond n hrπ B]
+
+/-- Actual exterior and good-interior integration state for a fixed bad pattern. -/
+def patternRegionJointLaw (n : ℕ) (β r : ℝ) (B s : Finset (CoTreeLink n)) : Measure (Field n × Field n) :=
+  normalizedLaw ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+    (regionWeight n β s)
+
+theorem measurePreserving_patternRegionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hsB : Disjoint s B) :
+    MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
+      (patternRegionJointLaw n β r B s)
+      (ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B)) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternCoordinateHaar_probability n hr hrπ B
+  have := patternHaar_probability n hr hrπ B
+  have hm : MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
+      ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+      (patternHaar n r B) := by
+    have he : (fun l : CoTreeLink n => if l∈sᶜ then patternCoordinateHaar n r B l else smallHaar r)=
+        patternCoordinateHaar n r B := by
+      funext l
+      by_cases hl : l∈s
+      · have hb : l∉B := fun hB => Finset.disjoint_left.mp hsB hl hB
+        simp only [Finset.mem_compl,hl,not_true_eq_false,↓reduceIte,patternCoordinateHaar,hb]
+        rfl
+      · simp only [Finset.mem_compl,hl,not_false_eq_true,↓reduceIte]
+    have h := measurePreserving_pin_pi (patternCoordinateHaar n r B)
+      (fun _ : CoTreeLink n => smallHaar r) sᶜ
+    rw [he] at h
+    exact h
+  rw [patternLaw_eq n β hrπ.le B,patternRegionJointLaw,
+    normalizedLaw_eq_tilted_log _ _ (regionWeight_pos n β s),
+    normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β 1)]
+  exact measurePreserving_tilted_measurable hm (fun v => Real.log (reducedWeight n β 1 v))
+    (reducedWeight n β 1).continuous.measurable.log
+
+open MeasureTheory Set
+open SU2WilsonCoordinates SU2WilsonSmallField SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open WilsonBlockElimination
+open scoped Classical
+
+lemma coordinateBad_eq_iff (n : ℕ) (r : ℝ) (A : LogField n) (B : Finset (CoTreeLink n)) :
+    coordinateBad n r A=B ↔ ∀l,(l∈B ↔ r≤‖A l‖) := by
+  simp only [Finset.ext_iff,coordinateBad,Finset.mem_filter,Finset.mem_univ,true_and]
+  exact forall_congr' (fun _ => iff_comm)
+
+/-- Every exact bad-coordinate pattern is a rectangle; the Wilson density
+continues to couple the coordinates after conditioning. -/
+lemma coordinateBad_event_eq_rectangle (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) :
+    {A : LogField n | coordinateBad n r A=B}=
+      Set.univ.pi (fun l => if l∈B then (Metric.ball (0:Vector) r)ᶜ else Metric.ball 0 r) := by
+  ext A
+  simp only [Set.mem_ofPred_eq,coordinateBad_eq_iff,Set.mem_pi,Set.mem_univ,true_implies]
+  apply forall_congr'
+  intro l
+  by_cases hl : l∈B <;> simp [hl,Metric.mem_ball,dist_zero_right,not_le,not_lt]
+
+lemma measurableSet_coordinateBad_event (n : ℕ) (r : ℝ) (B : Finset (CoTreeLink n)) :
+    MeasurableSet {A : LogField n | coordinateBad n r A=B} := by
+  rw [coordinateBad_event_eq_rectangle]
+  apply MeasurableSet.univ_pi
+  intro l
+  split_ifs <;> measurability
+
+lemma coordinateBad_exp_event (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (A : LogField n) (hA : ∀l,‖A l‖<Real.pi) (B : Finset (CoTreeLink n)) :
+    expField n A∈patternSet n r B ↔
+      coordinateBad n r A=B := by
+  rw [coordinateBad_eq_iff]
+  unfold patternSet
+  simp only [Set.mem_pi,Set.mem_univ,true_implies]
+  apply forall_congr'
+  intro l
+  by_cases hl : l∈B <;> simp [hl,expField,expChart_mem_chartBall_iff hrπ (hA l),not_lt]
+
+/-- Exact bad-pattern conditioning commutes with the original logarithmic
+Haar change of variables. No curvature event is substituted for this pattern. -/
+theorem measurePreserving_patternLaw (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤Real.pi)
+    (B : Finset (CoTreeLink n)) :
+    MeasurePreserving (expField n)
+      (ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B})
+      (ProbabilityTheory.cond (reducedLaw n β 1)
+        (Set.univ.pi (fun l => if l∈B then (chartBall r)ᶜ else chartBall r))) := by
+  have hs : MeasurableSet (Set.univ.pi (fun l : CoTreeLink n => if l∈B then (chartBall r)ᶜ else chartBall r)) := by
+    apply MeasurableSet.univ_pi
+    intro l
+    split_ifs
+    · exact (measurableSet_chartBall hrπ).compl
+    · exact measurableSet_chartBall hrπ
+  have hm : MeasurePreserving (expField n) (law n β 1) (reducedLaw n β 1) :=
+    ⟨(continuous_expField n).measurable,map_expField_law n β 1⟩
+  have he : (expField n ⁻¹' Set.univ.pi (fun l => if l∈B then (chartBall r)ᶜ else chartBall r))=ᵐ[law n β 1]
+      {A | coordinateBad n r A=B} := by
+    filter_upwards [law_ae_ball n β 1] with A hA
+    apply propext
+    exact coordinateBad_exp_event n hrπ A (fun l => (norm_le_pi_norm A l).trans_lt hA) B
+  have h := measurePreserving_cond hm hs
+  rw [cond_congr_ae he] at h
+  exact h
+
+open MeasureTheory Set SU2WilsonSmallField SU2WilsonCoordinates
+open SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped BigOperators Classical
+
+/-- The complete random bad-pattern partition pays its shifted coordinate
+means with one original thermal budget, even when the retained sigma-algebra
+is chosen from the pattern. -/
+theorem pattern_coordinate_mean_budget (n : ℕ) {β : ℝ} (hβ : 0<β) (r : ℝ)
+    (l : CoTreeLink n) (m : Finset (CoTreeLink n) → MeasurableSpace (LogField n))
+    (hm : ∀B,m B≤MeasurableSpace.pi) :
+    (∑B : Finset (CoTreeLink n),(law n β 1).real {A | coordinateBad n r A=B}*
+      (∫A,β*‖MeasureTheory.condExp (m B)
+        (ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B})
+        (fun C => C l) A‖^2 ∂ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B}))
+      ≤2*thermalLinkBudget := by
+  let : MeasurableSpace (LogField n) := MeasurableSpace.pi
+  have h := sum_pattern_condExp_norm_sq_le (coordinateBad n r)
+    (measurableSet_coordinateBad_event n r) m hm
+    (law_memLp n β 1 (fun A : LogField n => A l) (by fun_prop) 2)
+  apply le_trans ?_ (law_scaled_link_secondMoment_le n hβ l)
+  rw [integral_const_mul]
+  convert mul_le_mul_of_nonneg_left h hβ.le using 1
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro B hB
+  rw [integral_const_mul]
+  ring
+
+/-- Original-law covariance retains both the within-pattern covariance and
+the covariance of the pattern means. -/
+theorem law_covariance_badPartition (n : ℕ) (β r : ℝ)
+    (F G : LogField n → ℝ) (hF : Continuous F) (hG : Continuous G) :
+    _root_.ProbabilityTheory.covariance F G (law n β 1)=
+      (∑B : Finset (CoTreeLink n),(law n β 1).real {A | coordinateBad n r A=B}*
+        _root_.ProbabilityTheory.covariance F G
+          (ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B}))+
+      (∑B : Finset (CoTreeLink n),(law n β 1).real {A | coordinateBad n r A=B}*
+        (∫A,F A ∂ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B})*
+        (∫A,G A ∂ProbabilityTheory.cond (law n β 1) {A | coordinateBad n r A=B}))-
+      (∫A,F A ∂law n β 1)*(∫A,G A ∂law n β 1) :=
+  covariance_cond_finite_fibers (coordinateBad n r) (measurableSet_coordinateBad_event n r)
+    (law_memLp n β 1 F hF 2) (law_memLp n β 1 G hG 2)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

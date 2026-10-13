@@ -1610,17 +1610,23 @@ lemma logHaar_ae_chart : ∀ᵐa ∂logHaar,‖a‖<Real.pi := by
   filter_upwards [hac.ae_le (ae_restrict_mem measurableSet_ball)] with a ha
   simpa only [Metric.mem_ball,dist_zero_right] using ha
 
+lemma expChart_mem_chartBall_iff {r : ℝ} (hrπ : r≤Real.pi) {a : Vector}
+    (ha : ‖a‖<Real.pi) : expChart a∈chartBall r ↔ ‖a‖<r := by
+  constructor
+  · rintro ⟨b,hb,he⟩
+    have hb' : ‖b‖<r := by simpa using hb
+    have he' : b=a := by
+      simpa only [logChart_expChart (hb'.trans_le hrπ),logChart_expChart ha] using congrArg logChart he
+    exact he' ▸ hb'
+  · intro har
+    exact ⟨a,by simpa using har,rfl⟩
+
 lemma chartBall_preimage_ae {r : ℝ} (hrπ : r≤Real.pi) :
     expChart ⁻¹' chartBall r=ᵐ[logHaar] Metric.ball (0 : Vector) r := by
   filter_upwards [logHaar_ae_chart] with a ha
   apply propext
-  constructor
-  · rintro ⟨b,hb,he⟩
-    have hb' : ‖b‖<Real.pi := (show ‖b‖<r by simpa using hb).trans_le hrπ
-    have he' : b=a := by simpa only [logChart_expChart hb',logChart_expChart ha] using congrArg logChart he
-    rwa [←he']
-  · intro ha'
-    exact ⟨a,ha',rfl⟩
+  change expChart a∈chartBall r ↔ a∈Metric.ball 0 r
+  simpa only [Metric.mem_ball,dist_zero_right] using expChart_mem_chartBall_iff hrπ ha
 
 lemma logHaar_ball_pos {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
     0<logHaar (Metric.ball (0 : Vector) r) := by
@@ -1635,6 +1641,49 @@ lemma logHaar_ball_pos {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
   have hv := hac hz
   rw [Measure.restrict_apply measurableSet_ball,Set.inter_eq_left.mpr hsub] at hv
   exact (Metric.measure_ball_pos volume 0 hr).ne' hv
+
+lemma logHaar_ball_compl_pos {r : ℝ} (hr : 0≤r) (hrπ : r<Real.pi) :
+    0<logHaar (Metric.ball (0:Vector) r)ᶜ := by
+  let c := (r+Real.pi)/2
+  let ε := (Real.pi-r)/4
+  have hc : 0≤c := by dsimp [c];linarith [Real.pi_pos]
+  have hε : 0<ε := by dsimp [ε];linarith
+  let a : Vector := EuclideanSpace.single 0 c
+  have ha : ‖a‖=c := by simp [a,Real.norm_eq_abs,abs_of_nonneg hc]
+  have hsub : Metric.ball a ε⊆(Metric.ball (0:Vector) r)ᶜ∩Metric.ball 0 Real.pi := by
+    intro x hx
+    have hd : ‖x-a‖<ε := by simpa only [Metric.mem_ball,dist_eq_norm] using hx
+    have hn := norm_add_le (x-a) a
+    have hn' := norm_add_le (a-x) x
+    rw [sub_add_cancel,ha] at hn
+    rw [sub_add_cancel,ha,norm_sub_rev] at hn'
+    constructor
+    · simp only [Set.mem_compl_iff,Metric.mem_ball,dist_zero_right,not_lt]
+      dsimp [c,ε] at *
+      linarith
+    · simp only [Metric.mem_ball,dist_zero_right]
+      dsimp [c,ε] at *
+      linarith
+  have hac : (volume.restrict (Metric.ball (0:Vector) Real.pi))≪logHaar := by
+    apply withDensity_absolutelyContinuous'
+    · exact continuous_haarJacobian.measurable.ennreal_ofReal.aemeasurable
+    · filter_upwards [ae_restrict_mem measurableSet_ball] with x hx
+      exact ENNReal.ofReal_ne_zero_iff.mpr (haarJacobian_pos (by simpa using hx))
+  apply pos_iff_ne_zero.mpr
+  intro hz
+  have hv := hac hz
+  rw [Measure.restrict_apply measurableSet_ball.compl] at hv
+  have hzero := measure_mono_null hsub hv
+  exact (Metric.measure_ball_pos volume a hε).ne' hzero
+
+lemma chartBall_compl_pos {r : ℝ} (hr : 0≤r) (hrπ : r<Real.pi) :
+    0<su2Haar (chartBall r)ᶜ := by
+  rw [←measurePreserving_expChart.measure_preimage (measurableSet_chartBall hrπ.le).compl.nullMeasurableSet]
+  have he : expChart ⁻¹' (chartBall r)ᶜ=ᵐ[logHaar] (Metric.ball (0:Vector) r)ᶜ := by
+    filter_upwards [chartBall_preimage_ae hrπ.le] with a ha
+    exact propext (not_congr (propext_iff.mp ha))
+  rw [measure_congr he]
+  exact logHaar_ball_compl_pos hr hrπ
 
 /-- Haar conditioned on the image of the logarithmic ball, with its exact
 normalizing probability. -/
