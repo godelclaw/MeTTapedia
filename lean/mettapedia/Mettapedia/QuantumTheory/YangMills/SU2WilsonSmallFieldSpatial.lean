@@ -1171,15 +1171,16 @@ theorem covariance_iterate_early (radius S : ℝ) (l k : Link 4 (doubleIndex R.n
 
 
 
-/-- Spatial decay for the exact frozen-region Wilson law. -/
-theorem covariance_decay
+/-- Keeping two variance budgets separately preserves thermal scaling in
+boundary response: the interior variance is O(1/beta), the score variance O(beta). -/
+theorem covariance_decay_two_budgets
     (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
     (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
     (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
-    {C : ℝ} (hC : 0≤C) (hVF : variance F R.law≤C)
-    (hVG : variance G R.law≤C) :
+    {A B : ℝ} (hA : 0≤A) (hB : 0≤B) (hVF : variance F R.law≤A)
+    (hVG : variance G R.law≤B) :
     |covariance F G R.law|≤
-      (C*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
+      (Real.sqrt (A*B)*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
   have := R.probability
   let j : ℕ := ⌊dist l k/4⌋₊
   have hj : (j : ℝ)≤dist l k/4 := Nat.floor_le (by positivity)
@@ -1191,19 +1192,40 @@ theorem covariance_decay
       have hi0 : (0 : ℝ)≤(i : ℝ) := by positivity
       linarith)
   have hv := R.variance_iterate F j
-  have hv' : variance (R.heatBath^[j] F) R.law≤Real.exp (-(heatBathRate*j))*C := by
+  have hv' : variance (R.heatBath^[j] F) R.law≤Real.exp (-(heatBathRate*j))*A := by
     apply hv.trans
     simpa only [neg_mul] using mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg (-heatBathRate*j))
-  have hc := abs_covariance_le_exp_of_variance_le _ G
-    (R.memLp _ 2) (R.memLp G 2) hC hv' hVG
+  have hc := covariance_sq_le_variance_mul (R.memLp (R.heatBath^[j] F) 2) (R.memLp G 2)
+  have hp := mul_le_mul hv' hVG (variance_nonneg G R.law) (mul_nonneg (Real.exp_nonneg _) hA)
+  have he : (Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2))^2=
+      Real.exp (-(heatBathRate*j))*A*B := by
+    rw [mul_pow,Real.sq_sqrt (mul_nonneg hA hB),←Real.exp_nat_mul]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2:ℝ)*(-(heatBathRate*j)/2)=-(heatBathRate*j) by ring]
+    ring
+  have hb : |covariance (R.heatBath^[j] F) G R.law|≤Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2) := by
+    have hz : 0≤Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2) := by positivity
+    nlinarith [sq_abs (covariance (R.heatBath^[j] F) G R.law),abs_nonneg (covariance (R.heatBath^[j] F) G R.law)]
   rw [hearly]
-  apply hc.trans
+  apply hb.trans
   rw [mul_assoc,←Real.exp_add]
-  apply mul_le_mul_of_nonneg_left _ hC
+  apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
   apply Real.exp_le_exp.mpr
   unfold covarianceRate
   have hm := mul_le_mul_of_nonneg_left hj'.le heatBathRate_pos.le
   nlinarith
+
+/-- Spatial decay for the exact frozen-region Wilson law. -/
+theorem covariance_decay
+    (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
+    {C : ℝ} (hC : 0≤C) (hVF : variance F R.law≤C)
+    (hVG : variance G R.law≤C) :
+    |covariance F G R.law|≤
+      (C*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
+  have h := R.covariance_decay_two_budgets l k F G hF hG hC hC hVF hVG
+  simpa only [←pow_two,Real.sqrt_sq hC] using h
 
 /-- The actual beta-normalized Wilson plaquette, with the fixed exterior retained. -/
 def plaquette (p : Plaquette 4 (doubleIndex R.n)) : C(R.Field,ℝ) :=
@@ -1308,6 +1330,46 @@ theorem plaquette_score_covariance_decay (hb : ∀l∉R.links,‖R.exterior l‖
     ((R.plaquette_variance_le hb p).trans (le_add_of_nonneg_right hC))
     ((R.score_variance_le j v).trans (le_add_of_nonneg_left (R.plaquetteBudget_nonneg p)))
 
+/-- The normalized conditional mean of a field observable. -/
+def mean (F : LogField R.n → ℝ) (b : LogField R.n) : ℝ :=
+  ∫A,F (freezeCoordinates R.links b A) ∂frozenSmallFieldLaw R.n R.β R.r R.links b
+
+def mark (F : LogField R.n → ℝ) (hF : Continuous F) : C(R.Field,ℝ) :=
+  ⟨fun A => F (R.field A),hF.comp R.continuous_field⟩
+
+theorem fderiv_mean (hb : ∀l∉R.links,‖R.exterior l‖≤R.r)
+    (F : LogField R.n → ℝ) (hF : ContDiff ℝ 2 F)
+    (j : CoTreeLink R.n) (hj : j∉R.links) (v : Vector) :
+    fderiv ℝ (R.mean F) R.exterior (Pi.single j v)=
+      (∫A,fderiv ℝ F (R.field A) (Pi.single j v) ∂R.law)-
+      covariance (R.mark F hF.continuous) (R.score j v) R.law := by
+  have hR : 2*R.r<1 := by have h := R.radius_le.trans fluctuationRadius_le_one;linarith
+  have hH : ∀A : LogField R.n,‖A‖<1→ContDiffAt ℝ 2 (hamiltonian R.n R.β 1) A := by
+    intro A hA
+    exact (contDiffAt_hamiltonian_identity R.n R.β (fun l =>
+      (norm_le_pi_norm A l).trans_lt (hA.trans (by linarith [Real.two_le_pi])))).of_le (by simp)
+  have h := fderiv_frozen_tilted_marked_ball_of_local R.radius_pos hR
+    (hamiltonian R.n R.β 1) F hH hF R.links R.exterior hb (Pi.single j v)
+  have he : freezeCoordinates R.links (Pi.single j v : LogField R.n) 0=Pi.single j v := by
+    funext k
+    by_cases hk : k∈R.links
+    · have hkj : k≠j := by rintro rfl;exact hj hk
+      simp [freezeCoordinates_apply,hk,Pi.single_eq_of_ne hkj]
+    · simp [freezeCoordinates_apply,hk]
+  simp only [he] at h
+  have hi := R.measurePreserving_law.integral_comp
+    (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A => fderiv ℝ F (freezeCoordinates R.links R.exterior A) (Pi.single j v))
+  have hc := covariance_comp_embedding R.measurePreserving_law
+    (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A => F (freezeCoordinates R.links R.exterior A))
+    (fun A => fderiv ℝ (hamiltonian R.n R.β 1) (freezeCoordinates R.links R.exterior A) (Pi.single j v))
+  change fderiv ℝ (R.mean F) R.exterior (Pi.single j v)=_ at h
+  simp only [frozenSmallFieldLaw] at hi hc
+  rw [←hi,←hc] at h
+  exact h
+
+
 /-- The actual normalized conditional mean as the exterior varies. -/
 def plaquetteMean (p : Plaquette 4 (doubleIndex R.n)) (b : LogField R.n) : ℝ :=
   ∫A,R.β*plaquetteAction R.n p (freezeCoordinates R.links b A)
@@ -1320,38 +1382,14 @@ theorem fderiv_plaquetteMean (hb : ∀l∉R.links,‖R.exterior l‖≤R.r)
     fderiv ℝ (R.plaquetteMean p) R.exterior (Pi.single j v)=
       (∫A,R.β*fderiv ℝ (plaquetteAction R.n p) (R.field A) (Pi.single j v) ∂R.law)-
       covariance (R.plaquette p) (R.score j v) R.law := by
-  have hR : 2*R.r<1 := by have h := R.radius_le.trans fluctuationRadius_le_one;linarith
-  have hH : ∀A : LogField R.n,‖A‖<1→ContDiffAt ℝ 2 (hamiltonian R.n R.β 1) A := by
-    intro A hA
-    exact (contDiffAt_hamiltonian_identity R.n R.β (fun l =>
-      (norm_le_pi_norm A l).trans_lt (hA.trans (by linarith [Real.two_le_pi])))).of_le (by simp)
   have hF : ContDiff ℝ 2 (fun A : LogField R.n => R.β*plaquetteAction R.n p A) :=
     (contDiff_const.mul (contDiff_plaquetteAction R.n p)).of_le (by simp)
-  have h := fderiv_frozen_tilted_marked_ball_of_local R.radius_pos hR
-    (hamiltonian R.n R.β 1) (fun A => R.β*plaquetteAction R.n p A) hH hF
-    R.links R.exterior hb (Pi.single j v)
-  have he : freezeCoordinates R.links (Pi.single j v : LogField R.n) 0=Pi.single j v := by
-    funext k
-    by_cases hk : k∈R.links
-    · have hkj : k≠j := by rintro rfl;exact hj hk
-      simp [freezeCoordinates_apply,hk,Pi.single_eq_of_ne hkj]
-    · simp [freezeCoordinates_apply,hk]
-  simp only [he] at h
+  have h := R.fderiv_mean hb _ hF j hj v
   have hd (A : LogField R.n) :
       fderiv ℝ (fun B => R.β*plaquetteAction R.n p B) A=
       R.β • fderiv ℝ (plaquetteAction R.n p) A :=
     fderiv_const_mul ((contDiff_plaquetteAction R.n p).differentiable (by simp) A) R.β
-  simp_rw [hd,ContinuousLinearMap.smul_apply,smul_eq_mul] at h
-  have hi := R.measurePreserving_law.integral_comp
-    (measurableEmbedding_closedBallPiInclusion R.r)
-    (fun A => R.β*fderiv ℝ (plaquetteAction R.n p) (freezeCoordinates R.links R.exterior A) (Pi.single j v))
-  have hc := covariance_comp_embedding R.measurePreserving_law
-    (measurableEmbedding_closedBallPiInclusion R.r)
-    (fun A => R.β*plaquetteAction R.n p (freezeCoordinates R.links R.exterior A))
-    (fun A => fderiv ℝ (hamiltonian R.n R.β 1) (freezeCoordinates R.links R.exterior A) (Pi.single j v))
-  change fderiv ℝ (R.plaquetteMean p) R.exterior (Pi.single j v)=_ at h
-  simp only [frozenSmallFieldLaw] at hi hc
-  rw [←hi,←hc] at h
+  simp_rw [hd,smul_apply,smul_eq_mul] at h
   exact h
 
 lemma plaquetteAction_fderiv_single_eq_zero (p : Plaquette 4 (doubleIndex R.n))
@@ -1374,6 +1412,58 @@ theorem abs_fderiv_plaquetteMean_le (hb : ∀l∉R.links,‖R.exterior l‖≤R.
   simp only [R.plaquetteAction_fderiv_single_eq_zero p j hp v,mul_zero,integral_zero,zero_sub,abs_neg]
   exact R.plaquette_score_covariance_decay hb p j v
 
+
+def coordinate (l : R.links) (i : Fin 3) : C(R.Field,ℝ) :=
+  ⟨fun A => (A l).val i,by fun_prop⟩
+lemma coordinate_ball (l : R.links) (i : Fin 3) :
+    WilsonLocalResponse.DependsOn (R.ball 1 l.val.val.val) (R.coordinate l i) := by
+  intro A B hAB
+  have h := hAB l ((R.mem_ball _ _ _).mpr (by simp))
+  exact congrArg (fun u : Metric.closedBall (0:Vector) R.r => u.val i) h
+lemma coordinate_variance_le (hb : ∀l∉R.links,‖R.exterior l‖≤R.r) (l : R.links) (i : Fin 3) :
+    variance (R.coordinate l i) R.law≤16384/R.β := by
+  have h := R.measurePreserving_law.variance_fun_comp
+    (show Measurable (fun A : R.links → Vector => A l i) by fun_prop).aemeasurable
+  change variance (R.coordinate l i) R.law=_ at h
+  rw [h]
+  exact frozenSmallFieldLaw_coordinate_variance_le R.n R.coupling R.radius_pos R.radius_le
+    R.links R.exterior hb l i
+
+/-- The beta factors cancel between the coordinate and score variances.
+This influence constant is fixed before volume, coupling and exterior data. -/
+theorem coordinate_score_covariance_le (hb : ∀l∉R.links,‖R.exterior l‖≤R.r)
+    (l : R.links) (i : Fin 3) (j : CoTreeLink R.n) (v : Vector) :
+    |covariance (R.coordinate l i) (R.score j v) R.law|≤
+      (4096*‖v‖*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l.val.val.val j.val.val) := by
+  have hβ : 0<R.β := couplingThreshold_pos.trans_le R.coupling
+  have h := R.covariance_decay_two_budgets l.val.val.val j.val.val
+    (R.coordinate l i) (R.score j v) (R.coordinate_ball l i) (R.score_ball j v)
+    (by positivity : 0≤16384/R.β) (by positivity : 0≤512*R.β*‖v‖^2)
+    (R.coordinate_variance_le hb l i) (R.score_variance_le j v)
+  apply h.trans
+  apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+  apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+  have he : (16384/R.β)*(512*R.β*‖v‖^2)=8388608*‖v‖^2 := by field_simp;ring
+  rw [he,Real.sqrt_mul (by norm_num),Real.sqrt_sq (norm_nonneg _)]
+  apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)
+  exact (Real.sqrt_le_iff).mpr ⟨by norm_num,by norm_num⟩
+
+/-- True derivative of an interior coordinate mean with respect to one
+exterior logarithmic coordinate. Its spatial envelope is uniform in beta. -/
+theorem abs_fderiv_coordinateMean_le (hb : ∀l∉R.links,‖R.exterior l‖≤R.r)
+    (l : R.links) (i : Fin 3) (j : CoTreeLink R.n) (hj : j∉R.links) (v : Vector) :
+    |fderiv ℝ (R.mean (blockCoordinate l.val i)) R.exterior (Pi.single j v)|≤
+      (4096*‖v‖*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l.val.val.val j.val.val) := by
+  rw [R.fderiv_mean hb _ (blockCoordinate l.val i).contDiff j hj v]
+  have hjl : l.val≠j := by rintro he;exact hj (he ▸ l.property)
+  have hz (A : R.Field) : fderiv ℝ (blockCoordinate l.val i) (R.field A) (Pi.single j v)=0 := by
+    rw [ContinuousLinearMap.fderiv]
+    simp [blockCoordinate,Pi.single_eq_of_ne hjl]
+  have hm : R.mark (blockCoordinate l.val i) (blockCoordinate l.val i).continuous=R.coordinate l i := by
+    ext A
+    simp [mark,coordinate,field,blockCoordinate,freezeCoordinates_apply,l.property,closedBallPiInclusion]
+  simp only [hz,integral_zero,zero_sub,abs_neg,hm]
+  exact R.coordinate_score_covariance_le hb l i j v
 
 end FrozenChart
 

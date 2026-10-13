@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
 import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
+import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mettapedia.ProbabilityTheory.FiniteWitnesses
 
 /-!
@@ -15,7 +16,9 @@ uniform conditional large-field bound is asserted.
 
 set_option autoImplicit false
 set_option maxRecDepth 3000
-set_option maxHeartbeats 1000000
+set_option maxHeartbeats 1600000
+set_option backward.isDefEq.respectTransparency false
+set_option synthInstance.maxSize 512
 noncomputable section
 open MeasureTheory Finset
 open scoped Classical BigOperators
@@ -354,5 +357,107 @@ theorem protectedBad_energy_connected_layer_le {r β : ℝ} (hr : 0<r)
       (pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) (regionActivity_pos _ _).le)
         (region_suppression_beats_counting hr hbhalf) k) energySquareBudget_pos.le
     _ = _ := by rw [←Real.exp_nat_mul];congr 2;ring
+
+
+open WilsonBlockElimination WilsonPinnedIntegral SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped Classical BigOperators
+
+/-- Only selected independent group coordinates are restricted to the chart.
+The exterior is unrestricted. -/
+def coordinateSmallSet (n : ℕ) (r : ℝ) (s : Finset (CoTreeLink n)) : Set (Field n) :=
+  Set.univ.pi (fun l => if l∈s then chartBall r else Set.univ)
+lemma measurableSet_coordinateSmallSet (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) : MeasurableSet (coordinateSmallSet n r s) := by
+  apply MeasurableSet.univ_pi
+  intro l
+  by_cases hl : l∈s
+  · simpa only [hl,↓reduceIte] using measurableSet_chartBall hrπ
+  · simp only [hl,↓reduceIte,MeasurableSet.univ]
+
+def localHaar (n : ℕ) (r : ℝ) (s : Finset (CoTreeLink n)) : Measure (Field n) :=
+  Measure.pi (fun l => if l∈s then smallHaar r else su2Haar)
+lemma localHaar_probability (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) : IsProbabilityMeasure (localHaar n r s) := by
+  have := smallHaar_probability hr hrπ
+  have (l : CoTreeLink n) : IsProbabilityMeasure (if l∈s then smallHaar r else su2Haar) := by
+    split_ifs <;> infer_instance
+  unfold localHaar
+  infer_instance
+
+lemma localHaar_eq_cond (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) :
+    localHaar n r s=ProbabilityTheory.cond (volume : Measure (Field n)) (coordinateSmallSet n r s) := by
+  rw [coordinateSmallSet,MeasureTheory.volume_pi,cond_pi_rectangle]
+  · unfold localHaar
+    congr 1
+    funext l
+    by_cases hl : l∈s
+    · simp only [hl,↓reduceIte,smallHaar]
+      rfl
+    · simp only [hl,↓reduceIte,ProbabilityTheory.cond_univ]
+      rfl
+  · intro l
+    split_ifs
+    · exact measurableSet_chartBall hrπ
+    · exact MeasurableSet.univ
+
+lemma coordinateSmallSet_real_pos (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) : 0<(volume : Measure (Field n)).real (coordinateSmallSet n r s) := by
+  have hi := localHaar_probability n hr hrπ s
+  have hne : (volume : Measure (Field n)) (coordinateSmallSet n r s)≠0 := by
+    intro hz
+    have he : localHaar n r s=0 := by
+      rw [localHaar_eq_cond n hrπ s,ProbabilityTheory.cond_eq_zero_of_meas_eq_zero hz]
+    have h := (measure_univ : localHaar n r s Set.univ=1)
+    rw [he] at h
+    simp at h
+  exact ENNReal.toReal_pos hne (measure_ne_top _ _)
+
+/-- The selected-event Wilson law has an explicit conditioned Haar reference;
+its weight is still the original reduced Wilson density. -/
+theorem selectedLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) :
+    ProbabilityTheory.cond (reducedLaw n β 1) (coordinateSmallSet n r s)=
+      normalizedLaw (localHaar n r s) (reducedWeight n β 1) := by
+  rw [reducedLaw,cond_normalizedLaw volume (reducedWeight n β 1) (reducedWeight_pos n β 1)
+    (measurableSet_coordinateSmallSet n hrπ s) (coordinateSmallSet_real_pos n hr hrπ s),
+    ←localHaar_eq_cond n hrπ s]
+
+/-- The exact joint density for integrating the selected coordinates. Dummy
+coordinates have probability one and introduce no volume factor. -/
+def regionWeight (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) : C(Field n × Field n,ℝ) :=
+  (reducedWeight n β 1).comp (pinMap sᶜ)
+lemma regionWeight_pos (n : ℕ) (β : ℝ) (s : Finset (CoTreeLink n)) (p : Field n × Field n) :
+    0<regionWeight n β s p := reducedWeight_pos n β 1 _
+
+def regionJointLaw (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) : Measure (Field n × Field n) :=
+  normalizedLaw ((volume : Measure (Field n)).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+    (regionWeight n β s)
+
+/-- Pushing the exact joint integration state to the assembled field gives
+the original Wilson law conditioned only on the selected coordinate event. -/
+theorem measurePreserving_regionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) :
+    MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
+      (regionJointLaw n β r s)
+      (ProbabilityTheory.cond (reducedLaw n β 1) (coordinateSmallSet n r s)) := by
+  have := smallHaar_probability hr hrπ
+  have := localHaar_probability n hr hrπ s
+  have hm : MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
+      ((volume : Measure (Field n)).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+      (localHaar n r s) := by
+    have h := measurePreserving_pin_mixed su2Haar (smallHaar r) sᶜ
+    convert h using 1
+    · rfl
+    · unfold localHaar
+      congr 1
+      funext l
+      simp only [Finset.mem_compl,ite_not]
+  rw [selectedLaw_eq n β hr hrπ s,regionJointLaw,
+    normalizedLaw_eq_tilted_log _ _ (regionWeight_pos n β s),
+    normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β 1)]
+  exact measurePreserving_tilted_measurable hm (fun v => Real.log (reducedWeight n β 1 v))
+    (reducedWeight n β 1).continuous.measurable.log
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
