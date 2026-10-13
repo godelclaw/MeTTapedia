@@ -1,0 +1,76 @@
+{
+  "status": "UNIFORM_CONNECTED_COLOURING_DETERMINATION_WITH_LITERAL_CONSUMER",
+  "uniform_theorem": {
+    "declaration": "Mettapedia.GraphTheory.FourColor.KempeDefectObservation.field_eq_of_connected",
+    "domain": "Connected retained vertex graph with proper ordered three-edge stars, actual shared star edges along adjacency, and coverage of every retained edge.",
+    "observation": "The complete uncoloured nonsingular-edge indicators and one ordered root star.",
+    "conclusion": "Two proper complete edge-colour fields with equal observations are equal.",
+    "finite_graph_required": false,
+    "planarity_required": false,
+    "cyclic_stars_and_edge_identity_retained": true,
+    "bounded_interface_width_proved": false,
+    "successful_Kempe_selection_proved": false
+  },
+  "literal_consumer": {
+    "declaration": "Mettapedia.GraphTheory.FourColor.KempeDefectObservationNative.observation_injective",
+    "vertices": 36,
+    "internal_edges": 51,
+    "ports": 6,
+    "retained_edges": 57,
+    "scope": "Every proper colouring of the literal retained incidence graph, including all six port edges.",
+    "retained_vertex_graph_connected_in_Lean": true,
+    "spanning_tree_metadata": {
+      "parent_entries": 36,
+      "depth_entries": 36
+    },
+    "existing_fixture": "l0-defect-selector-input.json",
+    "existing_incidence_module": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawNative.lean",
+    "source_bridge_check": "python3 tools/fourcolor/classical/check_kempe_defect_cut_law.py --check",
+    "geometry_status": "Endpoint planarity and fullerene guards are independently program checked by the existing source bridge, not asserted by this incidence theorem.",
+    "new_colouring_table_bytes": 0
+  },
+  "kernel_audit": {
+    "roots": 13,
+    "transitive_declarations": 3804,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false
+  },
+  "fresh_module_seconds": {
+    "uniform_theorem": 4.1,
+    "literal_consumer": 5.4,
+    "audit": 3.5
+  },
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11429
+  },
+  "Lean_source_bytes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservation.lean": 3294,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservationNative.lean": 4619,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservationAudit.lean": 3359
+  },
+  "sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservation.lean": "735e38594a3f4502d27423ef084df35bca75b5fb37ddc758445df77012bcdf2a",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservationNative.lean": "af32fd7eddfda2bd764913b11135449989ecb3015b2040886dfc1a128f7a8040",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectObservationAudit.lean": "cd0d9ce679aede6ad33db18bade337b7dc22403c509bbd794dfdcc50e077e538",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawNative.lean": "ab4e134d1fcb61153887a6b7121c5aec1550909b5576834ce9d0783d3c380aa6",
+    "tools/fourcolor/classical/l0-defect-selector-input.json": "c413ee2cdba6a7f9c635f353e090d6c00baaf06fa0512bfd1de38ec397ed9b67"
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "A justified successful classwise L0 selector",
+    "Supply of a useful geometric exchange",
+    "Any bounded-width or compressed-web theorem",
+    "Global coverage and termination"
+  ]
+}

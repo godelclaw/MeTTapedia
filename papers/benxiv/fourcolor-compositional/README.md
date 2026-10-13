@@ -24,6 +24,14 @@ and literal endpoint colourings are program checked, not Lean checked.
 This input is not a global minimum; the existential minimum-orbit candidate
 and the full class-selection contract remain open.
 
+The [complete defect-observation theorem](../../../tools/fourcolor/classical/kempe-defect-observation-measurements.json)
+provides a faithful representation for this geometric investigation.
+The complete uncoloured non-singular-edge set and one ordered cubic root
+star determine a proper colouring on any connected retained vertex graph.
+Its native six-port consumer proves this for every proper exterior field,
+including the ports. The proof retains all internal edge identities and
+cyclic stars. It does not bound interface width or supply a useful switch.
+
 The [capped-corridor result](../../../tools/fourcolor/classical/capped-corridor-cursor-depth-measurements.json)
 now closes an unbounded constructor family: literal two-row deletion,
 independent whole-tube facial recognition, strict class-preserving descent,

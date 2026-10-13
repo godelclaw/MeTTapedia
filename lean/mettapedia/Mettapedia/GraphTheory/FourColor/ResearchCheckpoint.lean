@@ -106,6 +106,7 @@ import Mettapedia.GraphTheory.FourColor.PortTangleKempeRestrictionAudit
 import Mettapedia.GraphTheory.FourColor.EvenPortStripKempeNormalizationAudit
 import Mettapedia.GraphTheory.FourColor.ThreePortKempeClassTransportAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectCutLawAudit
+import Mettapedia.GraphTheory.FourColor.KempeDefectObservationAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -161,6 +162,14 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+On any connected retained vertex graph, proper ordered cubic stars and one
+root star make the complete non-singular-edge observation injective.
+`KempeDefectObservation.field_eq_of_connected` propagates the actual edge
+colours along shared stars. Its literal six-port consumer covers every
+proper field on thirty-six vertices and all fifty-seven internal/port edges.
+It retains the full internal observation and incidence geometry, so neither
+bounded width nor successful repair selection follows from this theorem.
 
 For arbitrary finite internal edge sets and proper ordered cubic stars,
 `KempeDefectCutLaw.switch_count` computes the exact defect-count change of

@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+The [complete defect-observation receipt](kempe-defect-observation-measurements.json)
+records a uniform Lean reconstruction theorem. On a connected retained
+vertex graph, the complete uncoloured non-singular-edge set and one ordered
+root star determine every edge colour. Equal observations propagate star
+orientation; one shared edge then fixes the next proper cubic star.
+The literal six-port consumer proves injectivity for all proper fields on
+the existing thirty-six-vertex exterior, including its six port colours.
+It reuses the complete incidence and introduces no colouring table.
+Internal edge identities and cyclic stars remain part of the representation;
+the observation grows with the exterior. This supplies faithful colouring
+information for geometric arguments, not bounded width, a successful
+class selector or a catalogue reduction.
+
 The [Hamiltonian selector replay](l0-hamiltonian-replay.json) gives a native
 46-to-50 fullerene pair whose smaller colouring has three Hamiltonian
 colour-pair factors. The cut-open input has no closed Kempe component;
