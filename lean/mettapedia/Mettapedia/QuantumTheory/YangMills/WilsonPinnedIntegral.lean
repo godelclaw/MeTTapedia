@@ -278,6 +278,15 @@ theorem expectation_weightedProject (ν₀ : Measure E) [IsProbabilityMeasure ν
   rw [average_mul_weightedProject, integral_average, integral_average]
   rfl
 
+open WilsonBlockElimination in
+lemma project_pin_eq_weightedProject (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀v,0<W v) (held : Finset X) (F : C(X → E,ℝ)) :
+    project (Measure.pi (fun _ : X => ν₀)) (W.comp (pinMap held))
+      (fun p => hW (pin held p.1 p.2)) (F.comp (pinMap held))=
+      weightedProject ν₀ W hW held F := by
+  ext b
+  rfl
+
 open Mettapedia.ProbabilityTheory.ConditionalMoments in
 /-- The route's normalized weighted projection is an actual conditional
 expectation under the original interacting law. -/

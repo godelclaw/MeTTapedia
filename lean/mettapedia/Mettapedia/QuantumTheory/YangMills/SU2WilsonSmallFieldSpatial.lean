@@ -1250,8 +1250,7 @@ lemma plaquette_ball (p : Plaquette 4 (doubleIndex R.n)) :
 
 /-- Shifted means remain in the observable budget; this is not a centred-law claim. -/
 def plaquetteBudget (p : Plaquette 4 (doubleIndex R.n)) : ℝ :=
-  plaquetteVarianceConstant+16384*R.β*
-    plaquetteGradientMajorant R.n p (frozenMeanField R.n R.β R.r R.links R.exterior)
+  frozenPlaquetteBudget R.n R.β R.r R.links R.exterior p
 lemma plaquetteBudget_nonneg (p : Plaquette 4 (doubleIndex R.n)) : 0≤R.plaquetteBudget p := by
   have hβ : 0<R.β := couplingThreshold_pos.trans_le R.coupling
   have hg : 0≤plaquetteGradientMajorant R.n p (frozenMeanField R.n R.β R.r R.links R.exterior) := by
@@ -1606,10 +1605,6 @@ theorem abs_fderiv_coordinateMean_le_of_collar (b : LogField R.n)
   · simp only [abs_zero]
     positivity
 
-end FrozenChart
-
-namespace FrozenChart
-variable (R : FrozenChart)
 
 lemma plaquette_freeze_eq_of_disjoint (p : Plaquette 4 (doubleIndex R.n))
     (hp : ¬∃l∈R.links,l.val.val∈support p) (b : LogField R.n)
@@ -1699,7 +1694,7 @@ lemma plaquetteBudget_le_uncapped (b : LogField R.n)
     (p : Plaquette 4 (doubleIndex R.n)) :
     R.plaquetteBudget p≤plaquetteVarianceConstant+16384*R.β*
       plaquetteGradientMajorant R.n p (frozenMeanField R.n R.β R.r R.links b) := by
-  unfold plaquetteBudget
+  unfold plaquetteBudget frozenPlaquetteBudget
   rw [←hcollar]
   have hm := plaquetteGradientMajorant_mono R.n p _ _
     (norm_frozenMeanField_collar_le R.n R.β R.radius_pos R.radius_pi R.links b hb)

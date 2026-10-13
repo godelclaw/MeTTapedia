@@ -4473,4 +4473,38 @@ lemma norm_frozenMeanField_collar_le (n : ℕ) (β : ℝ) {r : ℝ}
     · exact le_rfl
     · simpa only [norm_zero] using norm_nonneg (b l)
 
+/-- Each fine logarithmic coordinate is zero or one independent coordinate. -/
+lemma extendField_eq_zero_or_coordinate (n : ℕ) (l : Link 4 (doubleIndex n)) :
+    (∀A,extendField n A l=0) ∨ ∃k : CoTreeLink n,∀A,extendField n A l=A k := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · exact Or.inl (fun A => by simp only [blockIndexEquiv_first,extendField_first])
+  · exact Or.inl (fun A => by simp only [blockIndexEquiv_second,extendField_second])
+  · by_cases hj : IsTree j.val
+    · exact Or.inl (fun A => by simp only [blockIndexEquiv_unused,extendField_unused,dite_eq_left hj])
+    · exact Or.inr ⟨⟨j,hj⟩,fun A => by simp only [blockIndexEquiv_unused,extendField_unused,dite_eq_right hj]⟩
+
+lemma integrable_plaquetteGradientMajorant {Ω : Type*} [MeasurableSpace Ω]
+    (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (μ : Measure Ω) (F : Ω → LogField n)
+    (hF : ∀l,MemLp (fun ξ => extendField n (F ξ) l) 2 μ) :
+    Integrable (fun ξ => plaquetteGradientMajorant n p (F ξ)) μ := by
+  apply Integrable.const_mul
+  exact integrable_finsetSum _ (fun i _ => (hF (linkAt p i)).norm.integrable_sq)
+
+lemma integral_plaquetteGradientMajorant {Ω : Type*} [MeasurableSpace Ω]
+    (n : ℕ) (p : Plaquette 4 (doubleIndex n)) (β : ℝ) (μ : Measure Ω) (F : Ω → LogField n)
+    (hF : ∀l,MemLp (fun ξ => extendField n (F ξ) l) 2 μ) :
+    (∫ξ,β*plaquetteGradientMajorant n p (F ξ) ∂μ)=
+      (16*Real.exp 4)^2*∑i : Fin 4,∫ξ,β*‖extendField n (F ξ) (linkAt p i)‖^2 ∂μ := by
+  simp_rw [integral_const_mul]
+  simp only [plaquetteGradientMajorant,plaquetteField_apply]
+  rw [integral_const_mul,integral_finsetSum _
+    (fun i _ => (hF (linkAt p i)).norm.integrable_sq),←Finset.mul_sum]
+  ring
+
+/-- Explicit shifted-mean budget of the selected exact Wilson kernel. -/
+def frozenPlaquetteBudget (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (p : Plaquette 4 (doubleIndex n)) : ℝ :=
+  plaquetteVarianceConstant+16384*β*plaquetteGradientMajorant n p (frozenMeanField n β r s b)
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

@@ -1748,4 +1748,11 @@ lemma ae_pi_expChart_logChart {ι : Type*} [Fintype ι] :
   rw [MeasureTheory.volume_pi]
   exact Measure.ae_eq_pi (fun _ => ae_expChart_logChart)
 
+lemma norm_logChart_lt_of_mem_chartBall {r : ℝ} (hrπ : r≤Real.pi) {u : SU2}
+    (hu : u∈chartBall r) : ‖logChart u‖<r := by
+  obtain ⟨a,ha,rfl⟩ := hu
+  have ha' : ‖a‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using ha
+  rw [logChart_expChart (ha'.trans_le hrπ)]
+  exact ha'
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

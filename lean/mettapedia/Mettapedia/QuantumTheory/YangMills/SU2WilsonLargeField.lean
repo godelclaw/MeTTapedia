@@ -1,4 +1,4 @@
-import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mettapedia.ProbabilityTheory.FiniteWitnesses
@@ -12,6 +12,12 @@ counting pays overlap, and a second witness estimate pays a protective layer.
 At an explicit volume-independent coupling threshold the resulting suppression
 beats connected-set entropy. These are unconditional pattern estimates; no
 uniform conditional large-field bound is asserted.
+
+Exact bad-pattern conditioning gives the generated local Haar kernels. Their
+shifted means are paid by original thermal moments, yielding an exponential
+spatial row bound for the averaged discarded covariance. The remaining
+transported-mean covariance is explicit in the exact unconditioned identity;
+the full original-law spatial row bound is not inferred from pattern tails.
 -/
 
 set_option autoImplicit false
@@ -950,5 +956,584 @@ theorem original_covariance_local_decomposition (n : ℕ) (β : ℝ) {r : ℝ}
   change _= (reducedLaw n β 1).real (patternSet n r B)*_
   rw [sub_add_cancel, hp]
   rfl
+
+/-! ## Exact good-pattern kernels and averaged local fluctuations -/
+
+/-- The original protected good region, expressed in the independent bad mask. -/
+def patternGoodRegion (n : ℕ) (B : Finset (CoTreeLink n)) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => l.val.val∉ballFamily 2 (B.image (fun k => k.val.val)))
+
+lemma patternGoodRegion_eq_goodRegion (n : ℕ) {r : ℝ} (hr : 0<r) (A : LogField n)
+    (hA : ∀l,‖A l‖<Real.pi) :
+    patternGoodRegion n (coordinateBad n r A)=goodRegion n r (sectionConfig n 1 A) := by
+  unfold goodRegion protectedBad
+  rw [badLinks_sectionConfig n hr A hA]
+  rfl
+
+lemma patternGoodRegion_disjoint (n : ℕ) (B : Finset (CoTreeLink n)) :
+    Disjoint (patternGoodRegion n B) B := by
+  apply Finset.disjoint_left.mpr
+  intro l hl hb
+  apply (Finset.mem_filter.mp hl).2
+  apply Finset.mem_biUnion.mpr
+  exact ⟨l.val.val,Finset.mem_image.mpr ⟨l,hb,rfl⟩,mem_linkBall.mpr (by simp)⟩
+
+/-- A full interaction collar separates selected good links from every bad link. -/
+lemma patternGoodRegion_collar_disjoint (n : ℕ) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) : Disjoint (interactionCollar n s) B := by
+  apply Finset.disjoint_left.mpr
+  intro k hk hb
+  obtain ⟨_,l,hl,hd⟩ := (mem_interactionCollar n s k).mp hk
+  apply (Finset.mem_filter.mp (hs hl)).2
+  apply Finset.mem_biUnion.mpr
+  refine ⟨k.val.val,Finset.mem_image.mpr ⟨k,hb,rfl⟩,mem_linkBall.mpr ?_⟩
+  exact (show dist k.val.val l.val.val≤1 by simpa only [dist_comm] using hd).trans (by norm_num)
+
+lemma patternHaar_ae_collar (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (B s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n B) :
+    ∀ᵐv ∂patternHaar n r B,∀l∈interactionCollar n s,‖logChart (v l)‖<r := by
+  rw [patternHaar_eq_cond n hrπ B]
+  filter_upwards [ProbabilityTheory.ae_cond_mem (μ := (volume : Measure (Field n)))
+    (measurableSet_patternSet n hrπ B)] with v hv
+  intro l hl
+  have hb : l∉B := Finset.disjoint_left.mp (patternGoodRegion_collar_disjoint n B s hs) hl
+  have h := hv l (Set.mem_univ l)
+  simp only [ite_eq_right hb] at h
+  exact norm_logChart_lt_of_mem_chartBall hrπ h
+
+lemma patternRegion_ae_collar (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n B) :
+    ∀ᵐp ∂patternRegionJointLaw n β r B s,∀l∈interactionCollar n s,‖logChart (p.1 l)‖<r := by
+  have := smallHaar_probability hr hrπ.le
+  apply (withDensity_absolutelyContinuous _ _).ae_le
+  exact (measurePreserving_fst (μ := patternHaar n r B)
+    (ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r))).quasiMeasurePreserving.ae
+    (patternHaar_ae_collar n hrπ.le B s hs)
+
+lemma patternRegion_ae_logInverse (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) :
+    ∀ᵐp ∂patternRegionJointLaw n β r B s,expField n (fun l => logChart (p.1 l))=p.1 := by
+  have := smallHaar_probability hr hrπ.le
+  have hb : ∀ᵐv ∂patternHaar n r B,expField n (fun l => logChart (v l))=v := by
+    rw [patternHaar_eq_cond n hrπ.le B]
+    exact ProbabilityTheory.cond_absolutelyContinuous.ae_le ae_pi_expChart_logChart
+  apply (withDensity_absolutelyContinuous _ _).ae_le
+  exact (measurePreserving_fst (μ := patternHaar n r B)
+    (ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r))).quasiMeasurePreserving.ae hb
+
+/-- The shifted mean appearing in the analytic covariance budget is the
+actual conditional mean under the selected-pattern joint Wilson law. -/
+theorem patternRegion_frozenMean_coordinate_condExp (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (l : CoTreeLink n) (i : Fin 3) :
+    (fun p : Field n × Field n => (frozenMeanField n β r s (fun k => logChart (p.1 k)) l) i)=ᵐ[
+      patternRegionJointLaw n β r B s]
+      MeasureTheory.condExp (MeasurableSpace.comap (Prod.fst : Field n × Field n → Field n) MeasurableSpace.pi)
+        (patternRegionJointLaw n β r B s) (fun p => (logChart (pin sᶜ p.1 p.2 l)) i) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  let W := regionWeight n β s
+  let H := fun p : Field n × Field n => Real.log (W p)
+  let F := fun p : Field n × Field n => (logChart (pin sᶜ p.1 p.2 l)) i
+  have hH : Continuous H := W.continuous.log (fun p => (regionWeight_pos n β s p).ne')
+  have hF : Measurable F := by
+    dsimp only [F,pin]
+    split_ifs
+    · exact (EuclideanSpace.proj i).continuous.measurable.comp
+        (measurable_logChart.comp ((measurable_pi_apply l).comp measurable_fst))
+    · exact (EuclideanSpace.proj i).continuous.measurable.comp
+        (measurable_logChart.comp ((measurable_pi_apply l).comp measurable_snd))
+  have hc : ∀p,‖F p‖≤Real.pi := fun p =>
+    (PiLp.norm_apply_le (logChart (pin sᶜ p.1 p.2 l)) i).trans (norm_logChart_lt_pi _).le
+  have h := integral_tilted_fiber_ae_condExp_of_bounded (patternHaar n r B)
+    (Measure.pi (fun _ : CoTreeLink n => smallHaar r)) H F hH hF Real.pi hc
+  have hμ : ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r))).tilted H=
+      patternRegionJointLaw n β r B s :=
+    (normalizedLaw_eq_tilted_log _ W (regionWeight_pos n β s)).symm
+  rw [hμ] at h
+  filter_upwards [h,patternRegion_ae_logInverse n β hr hrπ B s] with p hp he
+  have hm := frozenMeanField_coordinate_eq_fullHaar_mean n β hr hrπ.le s
+    (fun k => logChart (p.1 k)) (fun k _ => norm_logChart_lt_pi _) l i
+  rw [he] at hm
+  dsimp only [F,H,W,regionWeight,ContinuousMap.comp_apply,pinMap,ContinuousMap.coe_mk] at hp
+  simp only [pin,Finset.mem_compl] at hm hp ⊢
+  exact hm.trans hp
+
+lemma patternRegion_log_memLp (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (l : CoTreeLink n) :
+    MemLp (fun p : Field n × Field n => logChart (pin sᶜ p.1 p.2 l)) 2
+      (patternRegionJointLaw n β r B s) := by
+  have := patternRegionJointLaw_probability n β hr hrπ B s
+  have hm : Measurable (fun p : Field n × Field n => logChart (pin sᶜ p.1 p.2 l)) := by
+    dsimp only [pin]
+    split_ifs
+    · exact measurable_logChart.comp ((measurable_pi_apply l).comp measurable_fst)
+    · exact measurable_logChart.comp ((measurable_pi_apply l).comp measurable_snd)
+  apply MemLp.of_bound hm.aestronglyMeasurable Real.pi
+  exact ae_of_all _ (fun p => (norm_logChart_lt_pi _).le)
+
+/-- Vector logarithmic means use the same conditional expectation as every
+coordinate. This identifies the entire shifted-mean budget. -/
+theorem patternRegion_frozenMean_condExp (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (l : CoTreeLink n) :
+    (fun p : Field n × Field n => frozenMeanField n β r s (fun k => logChart (p.1 k)) l)=ᵐ[
+      patternRegionJointLaw n β r B s]
+      MeasureTheory.condExp (MeasurableSpace.comap (Prod.fst : Field n × Field n → Field n) MeasurableSpace.pi)
+        (patternRegionJointLaw n β r B s) (fun p => logChart (pin sᶜ p.1 p.2 l)) := by
+  have := patternRegionJointLaw_probability n β hr hrπ B s
+  let m := MeasurableSpace.comap (Prod.fst : Field n × Field n → Field n) MeasurableSpace.pi
+  have hi := (patternRegion_log_memLp n β hr hrπ B s l).integrable (by norm_num)
+  have hc (i : Fin 3) := ((EuclideanSpace.proj i).comp_condExp_comm hi (m := m))
+  have hs (i : Fin 3) := patternRegion_frozenMean_coordinate_condExp n β hr hrπ B s l i
+  filter_upwards [Filter.eventually_all.mpr hc,Filter.eventually_all.mpr hs] with p hp hq
+  ext i
+  exact (hq i).trans (hp i).symm
+
+/-- Frozen means, including fixed exterior coordinates, have one thermal
+budget under the complete exact pattern/exterior mixture. -/
+theorem pattern_frozenMean_budget (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (l : CoTreeLink n) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (∫p,β*‖frozenMeanField n β r (s B) (fun k => logChart (p.1 k)) l‖^2
+        ∂patternRegionJointLaw n β r B (s B)))≤2*thermalLinkBudget := by
+  have h := patternRegion_logMean_budget n hβ hr hrπ s hs l
+    (fun _ => MeasurableSpace.comap (Prod.fst : Field n × Field n → Field n) MeasurableSpace.pi)
+    (fun _ => measurable_fst.comap_le)
+  convert h using 1
+  apply Finset.sum_congr rfl
+  intro B hB
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [patternRegion_frozenMean_condExp n β hr hrπ B (s B) l] with p hp
+  rw [hp]
+lemma sum_pattern_probability (n : ℕ) (β : ℝ) {r : ℝ} (hrπ : r≤Real.pi) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B))=1 := by
+  have h := setIntegral_finite_fibers (groupBad n r) (measurableSet_groupBad_event n hrπ)
+    (integrable_const (1:ℝ) : Integrable (fun _ : Field n => (1:ℝ)) (reducedLaw n β 1))
+  rw [integral_const,probReal_univ,one_smul] at h
+  simp only [setIntegral_const,smul_eq_mul,mul_one] at h
+  simp only [patternSet_eq_groupBad n r]
+  exact h.symm
+
+lemma pattern_frozenMean_memLp (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (l : CoTreeLink n) :
+    MemLp (fun p : Field n × Field n => frozenMeanField n β r s (fun k => logChart (p.1 k)) l) 2
+      (patternRegionJointLaw n β r B s) := by
+  exact (memLp_congr_ae (patternRegion_frozenMean_condExp n β hr hrπ B s l)).mpr
+    ((patternRegion_log_memLp n β hr hrπ B s l).condExp (by norm_num))
+
+lemma pattern_extendedMean_memLp (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (l : Link 4 (doubleIndex n)) :
+    MemLp (fun p : Field n × Field n => extendField n (frozenMeanField n β r s
+      (fun k => logChart (p.1 k))) l) 2 (patternRegionJointLaw n β r B s) := by
+  obtain h|⟨k,h⟩ := extendField_eq_zero_or_coordinate n l
+  · simp only [h];exact MemLp.zero
+  · simpa only [h] using pattern_frozenMean_memLp n β hr hrπ B s k
+
+lemma pattern_extendedMean_budget (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (l : Link 4 (doubleIndex n)) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (∫p,β*‖extendField n (frozenMeanField n β r (s B) (fun k => logChart (p.1 k))) l‖^2
+        ∂patternRegionJointLaw n β r B (s B)))≤2*thermalLinkBudget := by
+  obtain h|⟨k,h⟩ := extendField_eq_zero_or_coordinate n l
+  · simp only [h,norm_zero,zero_pow (by decide : 2≠0),mul_zero,integral_zero,Finset.sum_const_zero]
+    exact mul_nonneg (by norm_num) thermalLinkBudget_pos.le
+  · simpa only [h] using pattern_frozenMean_budget n hβ hr hrπ s hs k
+
+/-- The four shifted link means in a Wilson plaquette are paid under the
+complete original pattern partition and its actual generated joint kernels. -/
+theorem pattern_plaquetteGradient_budget (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (p : Plaquette 4 (doubleIndex n)) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (∫v,β*plaquetteGradientMajorant n p
+        (frozenMeanField n β r (s B) (fun k => logChart (v.1 k)))
+        ∂patternRegionJointLaw n β r B (s B)))≤(16*Real.exp 4)^2*8*thermalLinkBudget := by
+  simp_rw [integral_plaquetteGradientMajorant n p β _ _
+    (pattern_extendedMean_memLp n β hr hrπ _ _)]
+  have he (a : ℝ) (f : Fin 4 → ℝ) :
+      a*((16*Real.exp 4)^2*∑i,f i)=(16*Real.exp 4)^2*(∑i,a*f i) := by
+    rw [←Finset.mul_sum]
+    ring
+  simp_rw [he]
+  rw [←Finset.mul_sum,Finset.sum_comm]
+  apply le_trans (mul_le_mul_of_nonneg_left
+    (Finset.sum_le_sum (fun i _ => pattern_extendedMean_budget n hβ hr hrπ s hs (linkAt p i)))
+    (sq_nonneg (16*Real.exp 4)))
+  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
+  exact le_of_eq (by ring)
+/-- The actual continuous Haar covariance kernel agrees with the logarithmic
+frozen-law covariance. All three normalizations are retained. -/
+lemma fiberCovariance_eq_frozen (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (F G : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    fiberCovariance ν (SU2WilsonLargeField.regionWeight n β s)
+      (SU2WilsonLargeField.regionWeight_pos n β s)
+      (F.comp (pinMap sᶜ)) (G.comp (pinMap sᶜ)) (expField n b)=
+      _root_.ProbabilityTheory.covariance
+        (fun A => F (expField n (freezeCoordinates s b A)))
+        (fun A => G (expField n (freezeCoordinates s b A)))
+        (frozenSmallFieldLaw n β r s b) := by
+  have := smallHaar_probability hr hrπ
+  have := frozenSmallFieldLaw_probability_of_chart n β hr hrπ s b hb
+  dsimp only
+  have hmem (J : C(Field n,ℝ)) :
+      MemLp (fun A : s → Vector => J (expField n (freezeCoordinates s b A))) 2
+        (frozenSmallFieldLaw n β r s b) := by
+    apply MemLp.of_bound ((J.continuous.comp ((continuous_expField n).comp
+      (contDiff_freezeCoordinates s b (k := 2)).continuous)).aestronglyMeasurable) ‖J‖
+    exact ae_of_all _ (fun A => J.norm_coe_le_norm _)
+  rw [_root_.ProbabilityTheory.covariance_eq_sub (hmem F) (hmem G)]
+  have he : (F.comp (pinMap sᶜ))*(G.comp (pinMap sᶜ))=(F*G).comp (pinMap sᶜ) := by ext p;rfl
+  have hp (J : C(Field n,ℝ)) :
+      project (Measure.pi (fun _ : CoTreeLink n => smallHaar r))
+        (SU2WilsonLargeField.regionWeight n β s) (SU2WilsonLargeField.regionWeight_pos n β s)
+        (J.comp (pinMap sᶜ)) (expField n b)=
+      weightedProject (smallHaar r) (reducedWeight n β 1) (reducedWeight_pos n β 1) sᶜ J (expField n b) := by
+    exact congrArg (fun K : C(Field n,ℝ) => K (expField n b))
+      (project_pin_eq_weightedProject (smallHaar r) (reducedWeight n β 1)
+        (reducedWeight_pos n β 1) sᶜ J)
+  simp only [fiberCovariance,ContinuousMap.sub_apply,ContinuousMap.mul_apply,he]
+  rw [hp (F*G),hp F,hp G]
+  rw [weightedProject_smallHaar_eq_frozen n β hr hrπ s b hb (F*G),
+    weightedProject_smallHaar_eq_frozen n β hr hrπ s b hb F,
+    weightedProject_smallHaar_eq_frozen n β hr hrπ s b hb G]
+  rfl
+/-- Beta-normalized Wilson plaquette on the original reduced identity fiber. -/
+def reducedPlaquette (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) : C(Field n,ℝ) :=
+  β • restrictMark n 1 (SU2WilsonAssembly.ScaleTwo.plaquetteAction p)
+lemma reducedPlaquette_exp (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) (A : LogField n) :
+    reducedPlaquette n β p (expField n A)=β*SU2WilsonSmallField.plaquetteAction n p A := by
+  simp only [reducedPlaquette,ContinuousMap.smul_apply,smul_eq_mul,restrictMark,ContinuousMap.coe_mk,
+    SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply,SU2WilsonSmallField.plaquetteAction_eq_wilson]
+  rfl
+
+lemma abs_fiberPlaquetteCovariance_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) (hc : ∀l∈interactionCollar n s,‖b l‖≤r)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    let hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+    let _ := smallHaar_probability hr hrπ
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    |fiberCovariance ν (regionWeight n β s) (regionWeight_pos n β s)
+      ((reducedPlaquette n β p).comp (pinMap sᶜ))
+      ((reducedPlaquette n β q).comp (pinMap sᶜ)) (expField n b)|≤
+      ((frozenPlaquetteBudget n β r s b p+frozenPlaquetteBudget n β r s b q)*Real.exp (Spatial.heatBathRate/2))*
+        Real.exp (-Spatial.covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have := smallHaar_probability hr hrπ
+  dsimp only
+  let R : Spatial.FrozenChart := ⟨n,β,r,s,collarExterior n s b,hβ,hr,hrr,
+    fun l _ => (collarExterior_norm_le n s b hr.le hc l).trans (by linarith)⟩
+  rw [fiberCovariance_eq_frozen n β hr hrπ s b hb]
+  simp only [reducedPlaquette_exp]
+  have hR : ∀l∉R.links,‖R.exterior l‖≤R.r := by
+    dsimp only [R]
+    exact fun l _ => collarExterior_norm_le n s b hr.le hc l
+  dsimp only [R] at hR
+  have hfun := R.abs_plaquette_covariance_le_of_collar
+  dsimp only [R] at hfun
+  have h := hfun b hb rfl hR p q
+  have hbf := R.plaquetteBudget_le_uncapped
+  dsimp only [R] at hbf
+  have hbud := add_le_add (hbf b hb rfl p) (hbf b hb rfl q)
+  exact h.trans (mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_right hbud (Real.exp_nonneg (Spatial.heatBathRate/2)))
+    (Real.exp_nonneg (-Spatial.covarianceRate*WilsonMaxwellBlock.Spatial.separation p q)))
+/-- One plaquette variance budget after paying all shifted means under the
+original pattern probabilities and the generated exterior measures. -/
+def averagedPlaquetteBudget : ℝ :=
+  plaquetteVarianceConstant+16384*((16*Real.exp 4)^2*8*thermalLinkBudget)
+lemma averagedPlaquetteBudget_pos : 0<averagedPlaquetteBudget := by
+  unfold averagedPlaquetteBudget
+  have h := thermalLinkBudget_pos
+  exact add_pos_of_pos_of_nonneg plaquetteVarianceConstant_pos (by positivity)
+
+lemma integrable_frozenPlaquetteBudget (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n))
+    (p : Plaquette 4 (doubleIndex n)) :
+    Integrable (fun v : Field n × Field n => frozenPlaquetteBudget n β r s
+      (fun k => logChart (v.1 k)) p) (patternRegionJointLaw n β r B s) := by
+  have := patternRegionJointLaw_probability n β hr hrπ B s
+  exact (integrable_const plaquetteVarianceConstant).add
+    ((integrable_plaquetteGradientMajorant n p _ _
+      (pattern_extendedMean_memLp n β hr hrπ B s)).const_mul (16384*β))
+
+theorem pattern_frozenPlaquetteBudget_le (n : ℕ) {β r : ℝ} (hβ : 0<β)
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (p : Plaquette 4 (doubleIndex n)) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (∫v,frozenPlaquetteBudget n β r (s B) (fun k => logChart (v.1 k)) p
+        ∂patternRegionJointLaw n β r B (s B)))≤averagedPlaquetteBudget := by
+  have he (B : Finset (CoTreeLink n)) :
+      (∫v,frozenPlaquetteBudget n β r (s B) (fun k => logChart (v.1 k)) p
+        ∂patternRegionJointLaw n β r B (s B))=
+      plaquetteVarianceConstant+16384*(∫v,β*plaquetteGradientMajorant n p
+        (frozenMeanField n β r (s B) (fun k => logChart (v.1 k)))
+        ∂patternRegionJointLaw n β r B (s B)) := by
+    have := patternRegionJointLaw_probability n β hr hrπ B (s B)
+    unfold frozenPlaquetteBudget
+    rw [integral_add (integrable_const _)
+      ((integrable_plaquetteGradientMajorant n p _ _
+        (pattern_extendedMean_memLp n β hr hrπ B (s B))).const_mul _)]
+    simp only [integral_const,probReal_univ,one_smul,integral_const_mul]
+    ring
+  simp_rw [he,mul_add]
+  rw [Finset.sum_add_distrib,←Finset.sum_mul,sum_pattern_probability n β hrπ.le,one_mul]
+  have he' : (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      (16384*(∫v,β*plaquetteGradientMajorant n p
+        (frozenMeanField n β r (s B) (fun k => logChart (v.1 k)))
+        ∂patternRegionJointLaw n β r B (s B))))=
+      16384*(∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+        (∫v,β*plaquetteGradientMajorant n p
+          (frozenMeanField n β r (s B) (fun k => logChart (v.1 k)))
+          ∂patternRegionJointLaw n β r B (s B))) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro B hB
+    ring
+  rw [he']
+  exact add_le_add_right (mul_le_mul_of_nonneg_left
+    (pattern_plaquetteGradient_budget n hβ hr hrπ s hs p) (by norm_num)) plaquetteVarianceConstant
+
+lemma patternRegion_integral_fst (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (F : C(Field n,ℝ)) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ B
+    let ν := Measure.pi (fun _ : CoTreeLink n => smallHaar r)
+    (∫p,F p.1 ∂patternRegionJointLaw n β r B s)=
+      expectation (patternHaar n r B) (marginal ν (regionWeight n β s)) F := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  dsimp only
+  have h := integral_normalizedLaw ((patternHaar n r B).prod
+    (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+    (regionWeight n β s) (regionWeight_pos n β s) (lift F)
+  rw [expectation_boundary _ _ _ (regionWeight_pos n β s)] at h
+  exact h
+
+/-- Exact conditional covariance of beta-normalized Wilson plaquettes in a
+selected good region, as a continuous function of the retained group field. -/
+def plaquetteCovarianceKernel (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) : C(Field n,ℝ) :=
+  let _ := smallHaar_probability hr hrπ
+  fiberCovariance (Measure.pi (fun _ : CoTreeLink n => smallHaar r))
+    (regionWeight n β s) (regionWeight_pos n β s)
+    ((reducedPlaquette n β p).comp (pinMap sᶜ)) ((reducedPlaquette n β q).comp (pinMap sᶜ))
+
+lemma ae_abs_plaquetteCovarianceKernel_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) (p q : Plaquette 4 (doubleIndex n)) :
+    let hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+    ∀ᵐv ∂patternRegionJointLaw n β r B s,
+      |plaquetteCovarianceKernel n β hr hrπ s p q v.1|≤
+      (frozenPlaquetteBudget n β r s (fun k => logChart (v.1 k)) p+
+        frozenPlaquetteBudget n β r s (fun k => logChart (v.1 k)) q)*
+        (Real.exp (Spatial.heatBathRate/2)*Real.exp (-Spatial.covarianceRate*WilsonMaxwellBlock.Spatial.separation p q)) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  dsimp only
+  filter_upwards [patternRegion_ae_collar n β hr hrπ B s hs,
+    patternRegion_ae_logInverse n β hr hrπ B s] with v hc he
+  have h := abs_fiberPlaquetteCovariance_le n hβ hr hrr s (fun k => logChart (v.1 k))
+    (fun l _ => norm_logChart_lt_pi _) (fun l hl => (hc l hl).le) p q
+  rw [he] at h
+  exact h.trans_eq (mul_assoc _ _ _)
+
+/-- The absolute discarded covariance is averaged with the original pattern
+probabilities and the exact generated exterior law. -/
+def discardedPlaquetteAbsolute (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+    ∫v,|plaquetteCovarianceKernel n β hr hrπ (s B) p q v.1|
+      ∂patternRegionJointLaw n β r B (s B)
+
+lemma discardedPlaquetteAbsolute_nonneg (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) :
+    0≤discardedPlaquetteAbsolute n β hr hrπ s p q := by
+  unfold discardedPlaquetteAbsolute
+  exact Finset.sum_nonneg (fun _ _ => mul_nonneg measureReal_nonneg
+    (integral_nonneg (fun _ => abs_nonneg _)))
+
+/-- Volume- and coupling-independent exponential decay for the entire
+averaged discarded covariance, with shifted means paid under the actual law. -/
+theorem discardedPlaquetteAbsolute_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (p q : Plaquette 4 (doubleIndex n)) :
+    let hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+    discardedPlaquetteAbsolute n β hr hrπ s p q≤
+      (2*averagedPlaquetteBudget*Real.exp (Spatial.heatBathRate/2))*
+        Real.exp (-Spatial.covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hdis (B : Finset (CoTreeLink n)) : Disjoint (s B) B :=
+    (patternGoodRegion_disjoint n B).mono_left (hs B)
+  let D := Real.exp (Spatial.heatBathRate/2)*
+    Real.exp (-Spatial.covarianceRate*WilsonMaxwellBlock.Spatial.separation p q)
+  have hD : 0≤D := mul_nonneg (Real.exp_nonneg _) (Real.exp_nonneg _)
+  let I (B : Finset (CoTreeLink n)) (u : Plaquette 4 (doubleIndex n)) :=
+    ∫v,frozenPlaquetteBudget n β r (s B) (fun k => logChart (v.1 k)) u
+      ∂patternRegionJointLaw n β r B (s B)
+  have hi (B : Finset (CoTreeLink n)) :
+      (∫v,|plaquetteCovarianceKernel n β hr hrπ.le (s B) p q v.1|
+        ∂patternRegionJointLaw n β r B (s B))≤(I B p+I B q)*D := by
+    have := patternRegionJointLaw_probability n β hr hrπ B (s B)
+    have hK := integrable_continuous (patternRegionJointLaw n β r B (s B))
+      (⟨fun v => |plaquetteCovarianceKernel n β hr hrπ.le (s B) p q v.1|,
+        (plaquetteCovarianceKernel n β hr hrπ.le (s B) p q).continuous.abs.comp continuous_fst⟩)
+    have hp := integrable_frozenPlaquetteBudget n β hr hrπ B (s B) p
+    have hq := integrable_frozenPlaquetteBudget n β hr hrπ B (s B) q
+    have h := integral_mono_ae hK ((hp.add hq).mul_const D)
+      (ae_abs_plaquetteCovarianceKernel_le n hβ hr hrr B (s B) (hs B) p q)
+    rw [integral_mul_const] at h
+    simp only [Pi.add_apply,ContinuousMap.coe_mk] at h
+    rw [integral_add hp hq] at h
+    exact h
+  dsimp only
+  unfold discardedPlaquetteAbsolute
+  calc
+    _ ≤ ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*((I B p+I B q)*D) :=
+      Finset.sum_le_sum (fun B _ => mul_le_mul_of_nonneg_left (hi B) measureReal_nonneg)
+    _ = ((∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*I B p)+
+        (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*I B q))*D := by
+      simp only [←mul_assoc,mul_add]
+      rw [←Finset.sum_mul,Finset.sum_add_distrib]
+    _ ≤ (averagedPlaquetteBudget+averagedPlaquetteBudget)*D :=
+      mul_le_mul_of_nonneg_right (add_le_add
+        (pattern_frozenPlaquetteBudget_le n hβ0 hr hrπ s hdis p)
+        (pattern_frozenPlaquetteBudget_le n hβ0 hr hrπ s hdis q)) hD
+    _ = _ := by dsimp only [D];ring
+
+/-- The complete spatial row constant for the averaged discarded covariance. -/
+def discardedSpatialConstant : ℝ :=
+  (2*averagedPlaquetteBudget*Real.exp (Spatial.heatBathRate/2))*
+    (16*exponentialVolumeBound 4 Spatial.spatialRate)
+lemma discardedSpatialConstant_pos : 0<discardedSpatialConstant := by
+  have h := averagedPlaquetteBudget_pos
+  have hη := Spatial.spatialRate_pos
+  have he : Real.exp (-(Spatial.spatialRate/4))<1 := Real.exp_lt_one_iff.mpr (by linarith)
+  have hd : 0<1-Real.exp (-(Spatial.spatialRate/4)) := by linarith
+  unfold discardedSpatialConstant exponentialVolumeBound
+  positivity
+
+/-- All plaquette orientations and diagonal terms are included. The rate and
+constant are fixed before the volume, coupling, radius and random region. -/
+theorem discardedPlaquetteAbsolute_weighted_sum (n : ℕ) {β r : ℝ}
+    (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (p : Plaquette 4 (doubleIndex n)) :
+    let hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+    (∑q : Plaquette 4 (doubleIndex n),Real.exp (Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+      discardedPlaquetteAbsolute n β hr hrπ s p q)≤discardedSpatialConstant := by
+  dsimp only
+  have hb (q : Plaquette 4 (doubleIndex n)) :
+      Real.exp (Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        discardedPlaquetteAbsolute n β hr
+          ((hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])) s p q≤
+      (2*averagedPlaquetteBudget*Real.exp (Spatial.heatBathRate/2))*
+        Real.exp (-Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+    apply (mul_le_mul_of_nonneg_left (discardedPlaquetteAbsolute_le n hβ hr hrr s hs p q)
+      (Real.exp_nonneg _)).trans_eq
+    rw [mul_left_comm,←Real.exp_add]
+    congr 2
+    unfold Spatial.spatialRate
+    ring
+  apply (Finset.sum_le_sum (fun q _ => hb q)).trans
+  rw [←Finset.mul_sum]
+  exact mul_le_mul_of_nonneg_left
+    (WilsonMaxwellBlock.Spatial.sum_exp_separation_le Spatial.spatialRate_pos p)
+    (by have h := averagedPlaquetteBudget_pos;positivity)
+
+/-- The signed discarded term in the exact original-law covariance split. -/
+def discardedPlaquetteCovariance (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+    ∫v,plaquetteCovarianceKernel n β hr hrπ (s B) p q v.1
+      ∂patternRegionJointLaw n β r B (s B)
+
+lemma abs_discardedPlaquetteCovariance_le (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) :
+    |discardedPlaquetteCovariance n β hr hrπ s p q|≤discardedPlaquetteAbsolute n β hr hrπ s p q := by
+  unfold discardedPlaquetteCovariance discardedPlaquetteAbsolute
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply Finset.sum_le_sum
+  intro B hB
+  rw [abs_mul,abs_of_nonneg measureReal_nonneg]
+  exact mul_le_mul_of_nonneg_left (abs_integral_le_integral_abs) measureReal_nonneg
+
+theorem discardedPlaquetteCovariance_weighted_sum (n : ℕ) {β r : ℝ}
+    (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (p : Plaquette 4 (doubleIndex n)) :
+    let hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+    (∑q : Plaquette 4 (doubleIndex n),Real.exp (Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+      |discardedPlaquetteCovariance n β hr hrπ s p q|)≤discardedSpatialConstant := by
+  dsimp only
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hpoint (q : Plaquette 4 (doubleIndex n)) :
+      Real.exp (Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |discardedPlaquetteCovariance n β hr hrπ s p q|≤
+      Real.exp (Spatial.spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        discardedPlaquetteAbsolute n β hr hrπ s p q :=
+    mul_le_mul_of_nonneg_left (abs_discardedPlaquetteCovariance_le n β hr hrπ s p q)
+      (Real.exp_nonneg _)
+  have hsum := Finset.sum_le_sum (s := Finset.univ)
+    (fun (q : Plaquette 4 (doubleIndex n)) _ => hpoint q)
+  exact hsum.trans (discardedPlaquetteAbsolute_weighted_sum n hβ hr hrr s hs p)
+
+/-- The actual beta-normalized plaquette mean in the retained group field. -/
+def plaquetteMeanKernel (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n)) (p : Plaquette 4 (doubleIndex n)) : C(Field n,ℝ) :=
+  let _ := smallHaar_probability hr hrπ
+  project (Measure.pi (fun _ : CoTreeLink n => smallHaar r))
+    (regionWeight n β s) (regionWeight_pos n β s) ((reducedPlaquette n β p).comp (pinMap sᶜ))
+
+/-- Covariance of the transported plaquette means under the original pattern
+weights and the exact generated exterior laws. -/
+def transportedPlaquetteCovariance (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (p q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+    ∫v,plaquetteMeanKernel n β hr hrπ (s B) p v.1*plaquetteMeanKernel n β hr hrπ (s B) q v.1
+      ∂patternRegionJointLaw n β r B (s B))-
+    (∫v,reducedPlaquette n β p v ∂reducedLaw n β 1)*(∫v,reducedPlaquette n β q v ∂reducedLaw n β 1)
+
+/-- Original unconditioned covariance is the sum of the proved local
+fluctuation term and the explicit transported-mean remainder. -/
+theorem reducedPlaquette_covariance_decomposition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,Disjoint (s B) B) (p q : Plaquette 4 (doubleIndex n)) :
+    _root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q)
+      (reducedLaw n β 1)=
+      discardedPlaquetteCovariance n β hr hrπ.le s p q+transportedPlaquetteCovariance n β hr hrπ.le s p q := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ
+  rw [original_covariance_local_decomposition n β hr hrπ s hs (reducedPlaquette n β p) (reducedPlaquette n β q)]
+  unfold discardedPlaquetteCovariance transportedPlaquetteCovariance
+  have h1 (B : Finset (CoTreeLink n)) := patternRegion_integral_fst n β hr hrπ B (s B)
+    (plaquetteCovarianceKernel n β hr hrπ.le (s B) p q)
+  have h2 (B : Finset (CoTreeLink n)) := patternRegion_integral_fst n β hr hrπ B (s B)
+    (plaquetteMeanKernel n β hr hrπ.le (s B) p*plaquetteMeanKernel n β hr hrπ.le (s B) q)
+  simp only [ContinuousMap.mul_apply] at h2
+  simp_rw [h1,h2]
+  unfold plaquetteCovarianceKernel plaquetteMeanKernel
+  ring
+
+/-- Gauge-invariant plaquette covariance retains the original Wilson fiber,
+including its integrated tree coordinates. -/
+theorem conditionalPlaquette_covariance_eq_reduced (n : ℕ) (β : ℝ)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    _root_.ProbabilityTheory.covariance
+      (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+      (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f)))
+      (conditionalLaw n β 1)=
+      _root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q)
+        (reducedLaw n β 1) := by
+  exact covariance_conditional_invariant n β 1
+    (β • SU2WilsonAssembly.ScaleTwo.plaquetteAction p) (β • SU2WilsonAssembly.ScaleTwo.plaquetteAction q)
+    (fun g U => by simp only [ContinuousMap.smul_apply,smul_eq_mul,plaquetteAction_gauge])
+    (fun g U => by simp only [ContinuousMap.smul_apply,smul_eq_mul,plaquetteAction_gauge])
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
