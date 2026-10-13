@@ -105,6 +105,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointProfileInformationLossAudit
 import Mettapedia.GraphTheory.FourColor.PortTangleKempeRestrictionAudit
 import Mettapedia.GraphTheory.FourColor.EvenPortStripKempeNormalizationAudit
 import Mettapedia.GraphTheory.FourColor.ThreePortKempeClassTransportAudit
+import Mettapedia.GraphTheory.FourColor.KempeDefectCutLawAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -160,6 +161,13 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+For arbitrary finite internal edge sets and proper ordered cubic stars,
+`KempeDefectCutLaw.switch_count` computes the exact defect-count change of
+an actual current component switch as the touched-vertex cut size minus
+twice its current cut defects. The native incidence consumer retains both
+physical switches, including a closed component, with costs 27, 28 and 26.
+It supplies no decreasing cut, successful class selection or new coverage.
 
 Replacing a vertex by a properly coloured finite cubic three-port piece
 preserves the complete reachable exterior fields. Core histories lift by

@@ -1,5 +1,21 @@
 # Classical Four Colour sources and compression baseline
 
+The [Kempe defect cut-law receipt](kempe-defect-cut-law-measurements.json)
+records a uniform Lean identity for actual current component switches:
+the change in non-singular internal edges equals the touched-vertex cut size
+minus twice the defects already on that cut. Ordered cubic stars and the
+complete colouring determine these quantities. A literal native incidence
+consumer retains an open switch followed by a closed switch, with costs
+`27 → 28 → 26`; both steps use the same uniform law. The source replay checks
+every incidence, cyclic star and the proper smaller-map input against the
+existing 40-to-44 fullerene fixture. Geometry is program checked; the kernel
+theorems assert the incidence history and its cut accounting. This reuses the
+local accounting behind Fisk's circuit argument, described in
+[Ozeki, §6.1](https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf).
+It supplies no favourable cut or successful general L0 selection, and removes
+no catalogue dependency. Replay:
+`python3 tools/fourcolor/classical/check_kempe_defect_cut_law.py --check`.
+
 The [minimum-defect replay](l0-defect-selector-replay.json) rejects a proposed
 geometric selector on a native 40-to-44-vertex fullerene pair. All six
 globally minimum exterior fields admit the smaller path, but all 192 current

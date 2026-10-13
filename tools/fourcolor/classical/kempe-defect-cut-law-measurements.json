@@ -1,0 +1,82 @@
+{
+  "status": "UNIFORM_KERNEL_CUT_LAW_WITH_NATIVE_INCIDENCE_CONSUMER",
+  "program_result": {
+    "scope": "Literal source bridge for a uniform cut law and two physical switches.",
+    "vertices": 36,
+    "internal_edges": 51,
+    "ordered_ports": 6,
+    "endpoint_face_counts": [
+      {
+        "5": 12,
+        "6": 10
+      },
+      {
+        "5": 12,
+        "6": 12
+      }
+    ],
+    "endpoint_vertex_connectivity": [
+      3,
+      3
+    ],
+    "complete_incidence_and_cyclic_stars_match_Lean": true,
+    "proper_smaller_map_input_reconstructed": true,
+    "defect_costs": [
+      27,
+      28,
+      26
+    ],
+    "cut_budgets": [
+      {
+        "cut_edges": 3,
+        "cut_defects": 1,
+        "defect_change": 1,
+        "closed_component": false
+      },
+      {
+        "cut_edges": 6,
+        "cut_defects": 4,
+        "defect_change": -2,
+        "closed_component": true
+      }
+    ],
+    "terminal_boundary_extends_rim": false,
+    "general_L0_selector_proved": false,
+    "sha256": {
+      "tools/fourcolor/classical/l0-defect-selector-input.json": "c413ee2cdba6a7f9c635f353e090d6c00baaf06fa0512bfd1de38ec397ed9b67",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLaw.lean": "a3df4a518b66a645439aee645ff37966dc36749ed3ef4bb6c2468151deea1fcb",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawNative.lean": "ab4e134d1fcb61153887a6b7121c5aec1550909b5576834ce9d0783d3c380aa6",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawAudit.lean": "cb3a63419c82d49a08681020e310079f195945aad184af0d89e1e5cc48479c0c",
+      "tools/fourcolor/classical/check_kempe_defect_cut_law.py": "ad991cf3a6a0e729c73c15a7d1899685bcab10ef3140fe812e4b9f2749dadcef"
+    }
+  },
+  "kernel_audit": {
+    "roots": 17,
+    "transitive_declarations": 4069,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false
+  },
+  "fresh_module_seconds": {
+    "uniform_law": 9.0,
+    "native_consumer": 18.0,
+    "audit": 3.7
+  },
+  "Lean_source_bytes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLaw.lean": 6445,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawAudit.lean": 3049,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectCutLawNative.lean": 8374
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "Successful classwise L0 selection",
+    "Supply of a useful class-preserving geometric exchange",
+    "Formal planar bridge for this native incidence fixture",
+    "Global coverage and termination"
+  ]
+}
