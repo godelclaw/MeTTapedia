@@ -2559,25 +2559,7 @@ lemma integral_closedBallProbability_tilted {r : ℝ} (hr : 0<r) (H F : E → �
 end ClosedBallIntegration
 
 
-/-- An additive potential constant cancels from the exact normalized measure. -/
-lemma tilted_add_const {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (c : ℝ) :
-    μ.tilted (fun x => f x+c)=μ.tilted f := by
-  unfold Measure.tilted
-  congr 1
-  funext x
-  rw [Real.exp_add]
-  simp only [Real.exp_add,integral_mul_const]
-  rw [mul_div_mul_right _ _ (Real.exp_pos c).ne']
-
-/-- Equal energy increments determine the same normalized law, with no assumption on
-an additive energy offset or on the positivity of the normalizer. -/
-lemma tilted_neg_eq_of_sub_eq {X : Type*} [MeasurableSpace X] (μ : Measure X)
-    (H K : X → ℝ) (x₀ : X) (h : ∀ᵐ x ∂μ,H x-H x₀=K x-K x₀) :
-    μ.tilted (fun x => -H x)=μ.tilted (fun x => -K x) := by
-  rw [←tilted_add_const μ (fun x => -K x) (K x₀-H x₀)]
-  apply tilted_congr
-  filter_upwards [h] with x hx
-  linarith
+export Mettapedia.ProbabilityTheory.ConditionalMoments (tilted_add_const tilted_neg_eq_of_sub_eq)
 
 lemma measurePreserving_normalize {S T : Type*} [MeasurableSpace S] [MeasurableSpace T]
     {f : S → T} {μ : Measure S} {ν : Measure T} (hf : MeasurePreserving f μ ν) :
@@ -3885,6 +3867,49 @@ theorem euclideanBlock_variance_colours_le {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
     simp only [Finset.mem_filter,Finset.mem_univ,true_and,e.injective.eq_iff]
   simpa only [hs] using h
 
+/-- The colour tensorization constant survives freezing any exterior in the
+doubled chart; the remaining law and conditioning coordinates are explicit. -/
+theorem euclideanBlock_fiber_variance_colours_le {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    {c C : ℝ} (hc : 0<c) (hC : 0≤C)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hupper : ∀x,‖x‖≤2*r→∀w,fderiv ℝ (fderiv ℝ H) x w w≤C*(∑i,‖w i‖^2))
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3)) (hb : ∀i∉s,‖b i‖≤2*r)
+    (k : ℕ) (hcard : Fintype.card κ=2^k) (colour : s → κ)
+    (F : (s → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hF : MemLp F 2 ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x)))) :
+    let μ := (volume.restrict (Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r)).tilted (fun x => -H (freezeCoordinates s b x))
+    variance F μ≤(3+2*C/c)^k*(∑a : κ,variance
+      (F-μ[F | MeasurableSpace.comap (fun y (i : {i // i∉Finset.univ.filter (fun i : s => colour i=a)}) => y i)
+        inferInstance]) μ) := by
+  have hH_on : ContDiffOn ℝ 2 H (Metric.ball 0 R) := by
+    intro x hx
+    exact (hH x (by simpa only [Metric.mem_ball,dist_zero_right] using hx)).contDiffWithinAt
+  have hn (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) :
+      ‖freezeCoordinates s b x‖≤2*r := norm_freezeCoordinates_le s b x (by positivity) hx hb
+  have hd (x : s → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) (w : s → EuclideanSpace ℝ (Fin 3)) :
+      fderiv ℝ (fderiv ℝ (fun x => H (freezeCoordinates s b x))) x w w=
+        fderiv ℝ (fderiv ℝ H) (freezeCoordinates s b x) (insertCoordinates s w) (insertCoordinates s w) := by
+    change fderiv ℝ (fderiv ℝ
+      (fun x => H (insertCoordinates s x+(fun i => if i∈s then 0 else b i)))) x w w=_
+    exact hessian_comp_affine_apply_on_open H (insertCoordinates s) _ Metric.isOpen_ball hH_on x w w
+      (by simpa only [Metric.mem_ball,dist_zero_right,freezeCoordinates] using (hn x hx).trans_lt hrR)
+  apply euclideanBlock_variance_colours_le hr hrR (fun x => H (freezeCoordinates s b x))
+    ?_ hc hC ?_ ?_ k hcard colour F hF
+  · intro x hx
+    have hx' : ‖freezeCoordinates s b x‖<R := by
+      refine (norm_freezeCoordinates_le s b x (le_max_of_le_left (norm_nonneg x))
+        (le_max_left _ _) (fun i hi => (hb i hi).trans (le_max_right _ _))).trans_lt ?_
+      exact max_lt hx hrR
+    exact (hH _ hx').comp x (contDiff_freezeCoordinates s b).contDiffAt
+  · intro x hx w
+    rw [hd x hx w]
+    simpa only [sum_norm_sq_insertCoordinates] using hcurv _ (hn x hx) (insertCoordinates s w)
+  · intro x hx w
+    rw [hd x hx w]
+    simpa only [sum_norm_sq_insertCoordinates] using hupper _ (hn x hx) (insertCoordinates s w)
+
 end SquareIntegrableTensorization
 
 section CompactProductChart
@@ -3950,5 +3975,54 @@ lemma measurePreserving_closedBallPiInclusion_tilted {r : ℝ} (hr : 0<r)
   exact h
 
 end CompactProductChart
+
+section CompactRestrictionSigmaAlgebras
+variable {ι V : Type*} [Fintype ι] [NormedAddCommGroup V] [NormedSpace ℝ V]
+  [FiniteDimensional ℝ V] [MeasureSpace V] [BorelSpace V]
+
+lemma comap_closedBallPiInclusion_subtype (r : ℝ) (p : ι → Prop) [DecidablePred p] :
+    MeasurableSpace.comap (closedBallPiInclusion (ι := ι) (V := V) r)
+      (MeasurableSpace.comap (fun b (i : {i // p i}) => b i) inferInstance)=
+    MeasurableSpace.comap (fun (b : ι → Metric.closedBall (0 : V) r) (i : {i // p i}) => b i) inferInstance := by
+  rw [MeasurableSpace.comap_comp]
+  change MeasurableSpace.comap (closedBallPiInclusion (ι := {i // p i}) (V := V) r ∘
+    (fun (b : ι → Metric.closedBall (0 : V) r) (i : {i // p i}) => b i)) _=_
+  rw [←MeasurableSpace.comap_comp,(measurableEmbedding_closedBallPiInclusion (ι := {i // p i}) (V := V) r).comap_eq]
+
+
+end CompactRestrictionSigmaAlgebras
+
+section CompactCoordinateReplacement
+variable {ι V : Type*} [Fintype ι] [DecidableEq ι]
+  [NormedAddCommGroup V] [NormedSpace ℝ V]
+
+omit [Fintype ι] in
+lemma closedBallPiInclusion_updateFinset (r : ℝ) (s : Finset ι)
+    (b : ι → Metric.closedBall (0 : V) r) (A : s → Metric.closedBall (0 : V) r) :
+    closedBallPiInclusion r (Function.updateFinset b s A)=
+      freezeCoordinates s (closedBallPiInclusion r b) (closedBallPiInclusion r A) := by
+  funext i
+  by_cases hi : i∈s <;> simp [closedBallPiInclusion,Function.updateFinset,freezeCoordinates_apply,hi]
+omit [Fintype ι] in
+lemma freezeCoordinates_singleton_freeze (s : Finset ι) (b : ι → V) (j : s) (v : V) :
+    freezeCoordinates {j.val} (freezeCoordinates s b 0) (fun _ => v)=
+      freezeCoordinates s b (Pi.single j v) := by
+  funext i
+  by_cases hi : i=j.val
+  · subst i
+    simp [freezeCoordinates_apply,j.property]
+  · by_cases hs : i∈s
+    · have hj : (⟨i,hs⟩ : s)≠j := fun h => hi (congrArg Subtype.val h)
+      simp [freezeCoordinates_apply,hi,hs,hj]
+    · simp [freezeCoordinates_apply,hi,hs]
+
+lemma freezeCoordinates_singleton_freeze_zero (s : Finset ι) (b : ι → V) (j : s) :
+    freezeCoordinates {j.val} (freezeCoordinates s b 0) 0=freezeCoordinates s b 0 := by
+  have h := freezeCoordinates_singleton_freeze s b j 0
+  rw [Pi.single_zero] at h
+  convert! h using 1
+
+
+end CompactCoordinateReplacement
 
 end Mettapedia.ProbabilityTheory.LogConcave

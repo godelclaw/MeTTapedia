@@ -1767,6 +1767,101 @@ lemma integral_heatBath_mul_self_nonneg (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r
   have := smallFieldLaw_probability n β hr hrπ
   exact integral_averageCondExp_mul_self_nonneg _ (colourOutside_le n) F hF
 
+/-- Outside-colour information within an already frozen chart. -/
+abbrev frozenColourOutside (n : ℕ) (s : Finset (CoTreeLink n)) (c : Fin 4 × ZMod 2) :
+    MeasurableSpace (s → Vector) :=
+  MeasurableSpace.comap (fun y (i : {i : s // linkColour i.val.val.val≠c}) => y i) inferInstance
+
+/-- Eight-colour approximate tensorization, with the same constant, under
+any admissible frozen co-tree exterior. No zero-mean assertion is made. -/
+theorem frozenSmallFieldLaw_approximate_tensorization (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b)) :
+    variance F (frozenSmallFieldLaw n β r s b)≤tensorizationConstant*
+      (∑c : Fin 4 × ZMod 2,variance
+        (F-MeasureTheory.condExp (frozenColourOutside n s c) (frozenSmallFieldLaw n β r s b) F)
+        (frozenSmallFieldLaw n β r s b)) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1 := by have h := hrr.trans fluctuationRadius_le_one;linarith
+  have hrA : 2*r≤actionRadius := by unfold fluctuationRadius at hrr;linarith [actionRadius_pos]
+  have h := euclideanBlock_fiber_variance_colours_le hr hr1 (hamiltonian n β 1)
+    (by
+      intro A hA
+      exact (contDiffAt_hamiltonian_identity n β (fun l =>
+        ((norm_le_pi_norm A l).trans_lt hA).trans (by linarith [Real.two_le_pi]))).of_le (by simp))
+    (show 0<β/16384 by positivity) (show 0≤512*β by positivity)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_coercive n hβ (hA.trans hrA) v)
+    (by
+      intro A hA v
+      simpa only [iteratedFDeriv_two_apply] using hamiltonian_hessian_upper n hβ (hA.trans hrA) v)
+    s b hb 3 (κ := Fin 4 × ZMod 2) (by norm_num) (fun l : s => linkColour l.val.val.val) F hF
+  have he : 3+2*(512*β)/(β/16384)=twoBlockConstant := by
+    unfold twoBlockConstant
+    field_simp [hβ0.ne']
+    ring
+  dsimp only at h
+  rw [he] at h
+  have hm (c : Fin 4 × ZMod 2) := comap_subtype_restrict_congr (E := Vector)
+    (fun l : s => l∉Finset.univ.filter (fun l : s => linkColour l.val.val.val=c))
+    (fun l : s => linkColour l.val.val.val≠c) (fun _ => by simp)
+  simp_rw [hm] at h
+  exact h
+
+lemma frozenColourOutside_le (n : ℕ) (s : Finset (CoTreeLink n)) (c : Fin 4 × ZMod 2) :
+    frozenColourOutside n s c≤(inferInstance : MeasurableSpace (s → Vector)) :=
+  (show Measurable (fun (y : s → Vector) (i : {i : s // linkColour i.val.val.val≠c}) => y i) by fun_prop).comap_le
+
+/-- Random-scan updates on the coordinates left free by a specified exterior. -/
+def frozenHeatBath (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (F : (s → Vector) → ℝ) : (s → Vector) → ℝ :=
+  averageCondExp (μ := frozenSmallFieldLaw n β r s b) (frozenColourOutside n s) F
+
+lemma frozenHeatBath_memLp (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b)) :
+    MemLp (frozenHeatBath n β r s b F) 2 (frozenSmallFieldLaw n β r s b) :=
+  averageCondExp_memLp _ _ hF
+
+/-- The same volume-independent variance rate holds for every admissible
+frozen exterior. Its nonzero conditional means remain part of the law. -/
+theorem variance_frozenHeatBath_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b)) :
+    variance (frozenHeatBath n β r s b F) (frozenSmallFieldLaw n β r s b)≤
+      Real.exp (-1/(8*tensorizationConstant))*variance F (frozenSmallFieldLaw n β r s b) := by
+  have := frozenSmallFieldLaw_probability_of_exterior_le n β hr hrr s b hb
+  have h := variance_averageCondExp_le_exp (frozenColourOutside n s) (frozenColourOutside_le n s)
+    F hF tensorizationConstant_pos (frozenSmallFieldLaw_approximate_tensorization n hβ hr hrr s b hb F hF)
+  norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at h
+  exact h
+
+lemma integral_frozenHeatBath (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r) (F : (s → Vector) → ℝ) :
+    (∫A,frozenHeatBath n β r s b F A ∂frozenSmallFieldLaw n β r s b)=
+      ∫A,F A ∂frozenSmallFieldLaw n β r s b := by
+  have := frozenSmallFieldLaw_probability_of_exterior_le n β hr hrr s b hb
+  exact integral_averageCondExp _ (frozenColourOutside_le n s) F
+
+lemma integral_frozenHeatBath_mul_comm (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (F G : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b))
+    (hG : MemLp G 2 (frozenSmallFieldLaw n β r s b)) :
+    (∫A,frozenHeatBath n β r s b F A*G A ∂frozenSmallFieldLaw n β r s b)=
+      ∫A,F A*frozenHeatBath n β r s b G A ∂frozenSmallFieldLaw n β r s b := by
+  have := frozenSmallFieldLaw_probability_of_exterior_le n β hr hrr s b hb
+  exact integral_averageCondExp_mul_comm _ (frozenColourOutside_le n s) F G hF hG
+
+lemma integral_frozenHeatBath_mul_self_nonneg (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenSmallFieldLaw n β r s b)) :
+    0≤∫A,frozenHeatBath n β r s b F A*F A ∂frozenSmallFieldLaw n β r s b := by
+  have := frozenSmallFieldLaw_probability_of_exterior_le n β hr hrr s b hb
+  exact integral_averageCondExp_mul_self_nonneg _ (frozenColourOutside_le n s) F hF
+
+
 end ColourHeatBath
 
 /-- Uniform conditional variance for the same Haar Hamiltonian, with arbitrary frozen links. -/

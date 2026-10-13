@@ -1,0 +1,705 @@
+/-
+Copyright (c) 2026 Oruzi. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Oruzi
+-/
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
+
+/-!
+# Spatial fluctuations of the nonlinear Wilson chart law
+
+Eight-colour approximate tensorization yields an explicit heat-bath variance
+contraction. The continuous representatives are the existing normalized
+weighted projections. Their one-link conditional laws include the nonlinear
+Wilson action and the Haar Jacobian, factor exactly within each colour, and
+see only neighbouring exterior coordinates. Finite propagation and exact
+conditional factorization eliminate the early covariance corrections.
+
+Combining these identities with the plaquette variance and lattice growth
+bounds gives a spatially weighted covariance sum, uniformly in volume, coupling
+above the fixed threshold, and chart radius below the fixed positive radius.
+The theorem concerns the identity-background product-ball conditioning. It
+does not control its probability under the original law or excluded fields.
+-/
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1000000
+noncomputable section
+open MeasureTheory Finset
+open scoped Classical Topology BigOperators
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial
+open SU2WilsonBlockPilot SU2WilsonCoordinates
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonDyadicGeometry StrongCouplingCrossing
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open _root_.ProbabilityTheory
+
+/-! ## Compact coordinates and exact conditional expectations -/
+
+/-- The independent links, each in the same compact logarithmic chart. -/
+abbrev CompactField (n : ℕ) (r : ℝ) := CoTreeLink n → Metric.closedBall (0 : Vector) r
+
+/-- The actual nonlinear Wilson chart density, including the Haar Jacobian. -/
+def compactWeight (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) :
+    C(CompactField n r,ℝ) :=
+  ⟨fun A => Real.exp (-hamiltonian n β 1 (closedBallPiInclusion r A)),by
+    apply Real.continuous_exp.comp
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    apply (contDiffAt_hamiltonian_identity n β (fun l =>
+      ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le A)).trans_lt hrπ)).continuousAt.comp
+    exact (continuous_closedBallPiInclusion r).continuousAt⟩
+
+lemma compactWeight_pos (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (A : CompactField n r) : 0<compactWeight n β hr hrπ A := Real.exp_pos _
+
+/-- The compact product-coordinate presentation of the same interacting law. -/
+def compactLaw (n : ℕ) (β r : ℝ) : Measure (CompactField n r) :=
+  (Measure.pi (fun _ : CoTreeLink n => closedBallProbability (E := Vector) r)).tilted
+    (fun A => -hamiltonian n β 1 (closedBallPiInclusion r A))
+
+lemma compactLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) :
+    IsProbabilityMeasure (compactLaw n β r) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  exact isProbabilityMeasure_tilted
+    (integrable_continuous _ (compactWeight n β hr hrπ))
+
+lemma compactLaw_eq_normalizedLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) :
+    compactLaw n β r=WilsonBlockElimination.normalizedLaw
+      (Measure.pi (fun _ : CoTreeLink n => closedBallProbability (E := Vector) r))
+      (compactWeight n β hr hrπ) := rfl
+
+/-- No approximation of the density is involved in using compact coordinates. -/
+lemma measurePreserving_compactLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    MeasurePreserving (closedBallPiInclusion (ι := CoTreeLink n) (V := Vector) r)
+      (compactLaw n β r) (smallFieldLaw n β r) := by
+  rw [smallFieldLaw_eq_tilted n β hr hrπ]
+  exact measurePreserving_closedBallPiInclusion_tilted hr (hamiltonian n β 1)
+
+/-- The already established normalized weighted integration map on one colour. -/
+def compactColourProject (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (F : C(CompactField n r,ℝ)) : C(CompactField n r,ℝ) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  exact WilsonPinnedIntegral.weightedProject (closedBallProbability (E := Vector) r)
+    (compactWeight n β hr hrπ) (compactWeight_pos n β hr hrπ) (colourClass n c)ᶜ F
+
+/-- One random-scan update, using the exact weighted projections. -/
+def compactHeatBath (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) : C(CompactField n r,ℝ) :=
+  (8 : ℝ)⁻¹ • ∑c : Fin 4 × ZMod 2,compactColourProject n β hr hrπ c F
+
+lemma compactColourProject_ae_condExp (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (F : C(CompactField n r,ℝ)) :
+    (compactColourProject n β hr hrπ c F : CompactField n r → ℝ)=ᵐ[compactLaw n β r]
+      MeasureTheory.condExp (MeasurableSpace.comap
+        (fun b (l : ↥((colourClass n c)ᶜ)) => b l) inferInstance) (compactLaw n β r) F := by
+  have := closedBallProbability_probability (E := Vector) hr
+  have h := WilsonPinnedIntegral.weightedProject_ae_condExp_tilted
+    (closedBallProbability (E := Vector) r) (compactWeight n β hr hrπ)
+    (compactWeight_pos n β hr hrπ) (colourClass n c)ᶜ F
+  dsimp only at h
+  simpa only [compactColourProject,compactLaw,compactWeight,ContinuousMap.coe_mk,Real.log_exp] using h
+
+
+/-- Outside-colour information in the compact coordinate presentation. -/
+abbrev compactOutside (n : ℕ) (r : ℝ) (c : Fin 4 × ZMod 2) : MeasurableSpace (CompactField n r) :=
+  MeasurableSpace.comap (fun b (l : {l // l∉colourClass n c}) => b l) inferInstance
+
+lemma comap_colourOutside (n : ℕ) (r : ℝ) (c : Fin 4 × ZMod 2) :
+    MeasurableSpace.comap (closedBallPiInclusion (ι := CoTreeLink n) (V := Vector) r)
+      (colourOutside n c)=compactOutside n r c :=
+  comap_closedBallPiInclusion_subtype r (fun l => l∉colourClass n c)
+
+lemma compactColourProject_ae_condExp_outside (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (F : C(CompactField n r,ℝ)) :
+    (compactColourProject n β hr hrπ c F : CompactField n r → ℝ)=ᵐ[compactLaw n β r]
+      MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) F := by
+  have h := compactColourProject_ae_condExp n β hr hrπ c F
+  have hs := comap_subtype_restrict_congr (E := Metric.closedBall (0 : Vector) r)
+    (fun l : CoTreeLink n => l∈(colourClass n c)ᶜ)
+    (fun l => l∉colourClass n c) (fun _ => by simp)
+  rw [hs] at h
+  exact h
+
+/-- Approximate tensorization for the existing weighted projections, with
+exactly the same constant as the original Wilson product-ball law. -/
+theorem compactLaw_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) :
+    variance F (compactLaw n β r)≤tensorizationConstant*
+      (∑c : Fin 4 × ZMod 2,variance
+        (F-compactColourProject n β hr hrπ c F : C(CompactField n r,ℝ)) (compactLaw n β r)) := by
+  have := compactLaw_probability n β hr hrπ
+  have := smallFieldLaw_probability n β hr hrπ.le
+  have hF : MemLp F 2 (compactLaw n β r) :=
+    MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (ae_of_all _ F.norm_coe_le_norm)
+  have h := variance_contract_pullback (measurePreserving_compactLaw n β hr hrπ.le)
+    (measurableEmbedding_closedBallPiInclusion r) (colourOutside n) (colourOutside_le n)
+    tensorizationConstant (fun G hG => smallFieldLaw_approximate_tensorization n hβ hr hrr G hG)
+    F F.continuous.measurable hF
+  simp_rw [comap_colourOutside] at h
+  have he (c : Fin 4 × ZMod 2) :
+      variance ((F : CompactField n r → ℝ)-MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) F) (compactLaw n β r)=
+        variance (F-compactColourProject n β hr hrπ c F : C(CompactField n r,ℝ)) (compactLaw n β r) := by
+    apply variance_congr
+    filter_upwards [compactColourProject_ae_condExp_outside n β hr hrπ c F] with A hA
+    simp only [Pi.sub_apply,ContinuousMap.sub_apply,hA]
+  simpa only [he] using h
+
+
+lemma compactOutside_le (n : ℕ) (r : ℝ) (c : Fin 4 × ZMod 2) :
+    compactOutside n r c≤(inferInstance : MeasurableSpace (CompactField n r)) :=
+  (show Measurable (fun (b : CompactField n r) (l : {l // l∉colourClass n c}) => b l) by fun_prop).comap_le
+
+lemma compactLaw_memLp (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) (p : ENNReal) : MemLp F p (compactLaw n β r) := by
+  have := compactLaw_probability n β hr hrπ
+  exact MemLp.of_bound F.continuous.aestronglyMeasurable ‖F‖ (ae_of_all _ F.norm_coe_le_norm)
+
+lemma compactHeatBath_ae_averageCondExp (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) :
+    (compactHeatBath n β hr hrπ F : CompactField n r → ℝ)=ᵐ[compactLaw n β r]
+      averageCondExp (μ := compactLaw n β r) (compactOutside n r) F := by
+  filter_upwards [ae_all_iff.mpr (fun c => compactColourProject_ae_condExp_outside n β hr hrπ c F)] with A hA
+  simp only [compactHeatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul,
+    averageCondExp,Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat,hA]
+  norm_num
+
+lemma integral_compactHeatBath (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) :
+    (∫A,compactHeatBath n β hr hrπ F A ∂compactLaw n β r)=∫A,F A ∂compactLaw n β r := by
+  have := compactLaw_probability n β hr hrπ
+  rw [integral_congr_ae (compactHeatBath_ae_averageCondExp n β hr hrπ F)]
+  exact integral_averageCondExp _ (compactOutside_le n r) F
+
+lemma integral_compactHeatBath_mul_comm (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F G : C(CompactField n r,ℝ)) :
+    (∫A,compactHeatBath n β hr hrπ F A*G A ∂compactLaw n β r)=
+      ∫A,F A*compactHeatBath n β hr hrπ G A ∂compactLaw n β r := by
+  have := compactLaw_probability n β hr hrπ
+  have h1 := integral_congr_ae ((compactHeatBath_ae_averageCondExp n β hr hrπ F).mul
+    (Filter.EventuallyEq.refl _ (G : CompactField n r → ℝ)))
+  have h2 := integral_congr_ae ((Filter.EventuallyEq.refl _ (F : CompactField n r → ℝ)).mul
+    (compactHeatBath_ae_averageCondExp n β hr hrπ G))
+  simp only [Pi.mul_apply] at h1 h2
+  rw [h1,h2]
+  exact integral_averageCondExp_mul_comm _ (compactOutside_le n r) F G
+    (compactLaw_memLp n β hr hrπ F 2) (compactLaw_memLp n β hr hrπ G 2)
+
+lemma integral_compactHeatBath_mul_self_nonneg (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) :
+    0≤∫A,compactHeatBath n β hr hrπ F A*F A ∂compactLaw n β r := by
+  have := compactLaw_probability n β hr hrπ
+  have h := integral_congr_ae ((compactHeatBath_ae_averageCondExp n β hr hrπ F).mul
+    (Filter.EventuallyEq.refl _ (F : CompactField n r → ℝ)))
+  simp only [Pi.mul_apply] at h
+  rw [h]
+  exact integral_averageCondExp_mul_self_nonneg _ (compactOutside_le n r) F
+    (compactLaw_memLp n β hr hrπ F 2)
+
+
+theorem variance_compactHeatBath_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) :
+    variance (compactHeatBath n β hr hrπ F) (compactLaw n β r)≤
+      Real.exp (-1/(8*tensorizationConstant))*variance F (compactLaw n β r) := by
+  have := compactLaw_probability n β hr hrπ
+  have := smallFieldLaw_probability n β hr hrπ.le
+  have hF := compactLaw_memLp n β hr hrπ F 2
+  have hAT := variance_contract_pullback (measurePreserving_compactLaw n β hr hrπ.le)
+    (measurableEmbedding_closedBallPiInclusion r) (colourOutside n) (colourOutside_le n)
+    tensorizationConstant (fun G hG => smallFieldLaw_approximate_tensorization n hβ hr hrr G hG)
+    F F.continuous.measurable hF
+  simp_rw [comap_colourOutside] at hAT
+  rw [variance_congr (compactHeatBath_ae_averageCondExp n β hr hrπ F)]
+  have h := variance_averageCondExp_le_exp (compactOutside n r) (compactOutside_le n r)
+    F hF tensorizationConstant_pos hAT
+  norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at h
+  exact h
+
+lemma variance_compactHeatBath_iterate_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (F : C(CompactField n r,ℝ)) (k : ℕ) :
+    variance ((compactHeatBath n β hr hrπ)^[k] F) (compactLaw n β r)≤
+      Real.exp (-1/(8*tensorizationConstant)*k)*variance F (compactLaw n β r) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    apply (variance_compactHeatBath_le n hβ hr hrr hrπ _).trans
+    apply (mul_le_mul_of_nonneg_left ih (Real.exp_nonneg _)).trans_eq
+    rw [←mul_assoc,←Real.exp_add]
+    congr 2
+    simp only [Nat.cast_add,Nat.cast_one]
+    ring
+
+
+/-! ## Exact product laws on colour classes -/
+
+/-- The trivial link in the chosen compact chart. -/
+def compactZero {r : ℝ} (hr : 0≤r) : Metric.closedBall (0 : Vector) r :=
+  ⟨0,by simpa using hr⟩
+
+lemma closedBallPiInclusion_compactZero {ι : Type*} {r : ℝ} (hr : 0≤r) :
+    closedBallPiInclusion (ι := ι) r (fun _ => compactZero hr)=0 := rfl
+
+lemma closedBallPiInclusion_update_compactZero {ι : Type*} [DecidableEq ι]
+    {r : ℝ} (hr : 0≤r) (j : ι) (v : Metric.closedBall (0 : Vector) r) :
+    closedBallPiInclusion r (Function.update (fun _ : ι => compactZero hr) j v)=Pi.single j v.val := by
+  funext i
+  by_cases hi : i=j <;> simp [closedBallPiInclusion,Function.update,compactZero,hi]
+
+/-- The one-link laws inside a colour update. Their potentials are the exact
+nonlinear energy increments of the Wilson Hamiltonian with Haar term. -/
+def compactColourLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (b : CompactField n r) (j : colourClass n c) :
+    Measure (Metric.closedBall (0 : Vector) r) :=
+  WilsonPinnedIntegral.singleCoordinateLaw (closedBallProbability (E := Vector) r)
+    (compactWeight n β hr hrπ) (colourClass n c) (compactZero hr.le) b j
+
+lemma compactColourLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (b : CompactField n r) (j : colourClass n c) :
+    IsProbabilityMeasure (compactColourLaw n β hr hrπ c b j) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  exact WilsonPinnedIntegral.singleCoordinateLaw_probability _ _ (compactWeight_pos n β hr hrπ) _ _ b j
+
+lemma compactColourLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (b : CompactField n r) (j : colourClass n c) :
+    compactColourLaw n β hr hrπ c b j=(closedBallProbability (E := Vector) r).tilted (fun v =>
+      -(hamiltonian n β 1 (freezeCoordinates (colourClass n c) (closedBallPiInclusion r b) (Pi.single j v.val))-
+        hamiltonian n β 1 (freezeCoordinates (colourClass n c) (closedBallPiInclusion r b) 0))) := by
+  unfold compactColourLaw WilsonPinnedIntegral.singleCoordinateLaw
+  simp only [compactWeight,ContinuousMap.coe_mk,Real.log_exp,closedBallPiInclusion_updateFinset,
+    closedBallPiInclusion_compactZero,closedBallPiInclusion_update_compactZero]
+  congr 1
+  funext v
+  ring
+
+/-- The existing weighted update is the product of the actual colour laws. -/
+theorem compactColourProject_eq_pi (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (F : C(CompactField n r,ℝ)) (b : CompactField n r) :
+    compactColourProject n β hr hrπ c F b=
+      ∫A,F (Function.updateFinset b (colourClass n c) A) ∂Measure.pi (compactColourLaw n β hr hrπ c b) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  apply WilsonPinnedIntegral.weightedProject_eq_pi_of_increment _ _
+    (compactWeight_pos n β hr hrπ) (colourClass n c) (compactZero hr.le) F b
+  intro A
+  simp only [compactWeight,ContinuousMap.coe_mk,Real.log_exp,closedBallPiInclusion_updateFinset,
+    closedBallPiInclusion_compactZero,closedBallPiInclusion_update_compactZero]
+  have h := hamiltonian_colour_increment n β (colourClass n c) (closedBallPiInclusion r b) c
+    (by intro l hl;exact (Finset.mem_filter.mp hl).2) hr.le hrπ
+    (fun l _ => (norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b))
+    (closedBallPiInclusion r A) (closedBallPiInclusion_norm_le hr.le A)
+  have hs := congrArg Neg.neg h
+  simp only [←Finset.sum_neg_distrib,neg_sub] at hs
+  simpa only [neg_sub_neg,closedBallPiInclusion] using hs
+
+
+/-- A one-link conditional law sees only the distance-one exterior. -/
+theorem compactColourLaw_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (b b' : CompactField n r) (j : colourClass n c)
+    (hnear : ∀k : CoTreeLink n,dist j.val.val.val k.val.val≤1→b k=b' k) :
+    compactColourLaw n β hr hrπ c b j=compactColourLaw n β hr hrπ c b' j := by
+  rw [compactColourLaw_eq,compactColourLaw_eq]
+  apply tilted_congr
+  apply ae_of_all
+  intro v
+  let s := colourClass n c
+  let B := freezeCoordinates s (closedBallPiInclusion r b) 0
+  let B' := freezeCoordinates s (closedBallPiInclusion r b') 0
+  have hn (a : CompactField n r) : ‖freezeCoordinates s (closedBallPiInclusion r a) 0‖≤r :=
+    norm_freezeCoordinates_le s _ _ hr.le (by simpa using hr.le)
+      (fun k _ => (norm_le_pi_norm _ k).trans (closedBallPiInclusion_norm_le hr.le a))
+  have hv : ‖v.val‖≤r := by simpa only [Metric.mem_closedBall,dist_zero_right] using v.property
+  have he := frozen_hamiltonian_increment_local n β {j.val} B B' hr hrπ
+    (fun k _ => (norm_le_pi_norm _ k).trans (hn b))
+    (fun k _ => (norm_le_pi_norm _ k).trans (hn b'))
+    (by
+      intro l hl k _ hdist
+      have hl' : l=j.val := by simpa using hl
+      subst l
+      by_cases hk : k∈s
+      · simp only [B,B',freezeCoordinates_apply,dite_eq_left hk,Pi.zero_apply]
+      · simp only [B,B',freezeCoordinates_apply,dite_eq_right hk,closedBallPiInclusion]
+        exact congrArg Subtype.val (hnear k hdist))
+    (fun _ => v.val) (by simpa using hv)
+  have hs1 (a : CompactField n r) :
+      freezeCoordinates {j.val} (freezeCoordinates s (closedBallPiInclusion r a) 0) (fun _ => v.val)=
+        freezeCoordinates s (closedBallPiInclusion r a) (Pi.single j v.val) := by
+    convert! freezeCoordinates_singleton_freeze s (closedBallPiInclusion r a) j v.val using 1
+  have hs0 (a : CompactField n r) :
+      freezeCoordinates {j.val} (freezeCoordinates s (closedBallPiInclusion r a) 0) 0=
+        freezeCoordinates s (closedBallPiInclusion r a) 0 := by
+    convert! freezeCoordinates_singleton_freeze_zero s (closedBallPiInclusion r a) j using 1
+  dsimp only [B,B'] at he
+  rw [hs1 b,hs0 b,hs1 b',hs0 b'] at he
+  exact congrArg Neg.neg he
+
+
+/-! ## Locality and finite propagation -/
+
+/-- One update only adds neighbours of coordinates already used by its mark. -/
+theorem compactColourProject_dependsOn (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (S T : Finset (CoTreeLink n))
+    (hST : ∀j∈S,∀k : CoTreeLink n,dist j.val.val k.val.val≤1→k∈T)
+    (F : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn S F) :
+    WilsonLocalResponse.DependsOn T (compactColourProject n β hr hrπ c F) := by
+  intro b b' hbb'
+  rw [compactColourProject_eq_pi,compactColourProject_eq_pi]
+  let s := colourClass n c
+  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
+  let ν := compactColourLaw n β hr hrπ c b
+  let ν' := compactColourLaw n β hr hrπ c b'
+  have (j : s) : IsProbabilityMeasure (ν j) := compactColourLaw_probability n β hr hrπ c b j
+  have (j : s) : IsProbabilityMeasure (ν' j) := compactColourLaw_probability n β hr hrπ c b' j
+  have he (A : s → Metric.closedBall (0 : Vector) r) :
+      F (Function.updateFinset b s A)=F (Function.updateFinset b' s A) := by
+    apply hF
+    intro i hi
+    by_cases hs : i∈s
+    · simp only [Function.updateFinset,dite_eq_left hs]
+    · simp only [Function.updateFinset,dite_eq_right hs]
+      exact hbb' i (hST i hi i (by simp))
+  calc
+    _ = ∫A,F (Function.updateFinset b' s A) ∂Measure.pi ν := integral_congr_ae (ae_of_all _ he)
+    _ = _ := integral_pi_congr_of_dependsOn ν ν' (compactZero hr.le) U
+      (by
+        intro j hj
+        apply compactColourLaw_local n β hr hrπ c b b' j
+        intro k hk
+        exact hbb' k (hST j.val (Finset.mem_filter.mp hj).2 k hk))
+      (fun A => F (Function.updateFinset b' s A))
+      ((F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b' s)).measurable)
+      (WilsonPinnedIntegral.dependsOn_updateFinset s S b' F hF)
+
+/-- The co-tree coordinates in an original fine-lattice metric ball. -/
+def coTreeBall (n : ℕ) (R : ℝ) (l : Link 4 (doubleIndex n)) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun j => dist l j.val.val≤R)
+
+@[simp] lemma mem_coTreeBall (n : ℕ) (R : ℝ) (l : Link 4 (doubleIndex n)) (j : CoTreeLink n) :
+    j∈coTreeBall n R l ↔ dist l j.val.val≤R := by simp [coTreeBall]
+
+theorem compactColourProject_ball (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (R : ℝ) (l : Link 4 (doubleIndex n))
+    (F : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn (coTreeBall n R l) F) :
+    WilsonLocalResponse.DependsOn (coTreeBall n (R+1) l) (compactColourProject n β hr hrπ c F) := by
+  apply compactColourProject_dependsOn n β hr hrπ c (coTreeBall n R l) (coTreeBall n (R+1) l) _ F hF
+  intro j hj k hk
+  apply (mem_coTreeBall _ _ _ _).mpr
+  exact (dist_triangle l j.val.val k.val.val).trans (add_le_add ((mem_coTreeBall _ _ _ _).mp hj) hk)
+
+theorem compactHeatBath_ball (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (R : ℝ) (l : Link 4 (doubleIndex n))
+    (F : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn (coTreeBall n R l) F) :
+    WilsonLocalResponse.DependsOn (coTreeBall n (R+1) l) (compactHeatBath n β hr hrπ F) := by
+  intro b b' hbb'
+  simp only [compactHeatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul]
+  apply congrArg (fun x : ℝ => (8 : ℝ)⁻¹*x)
+  apply Finset.sum_congr rfl
+  intro c _
+  exact compactColourProject_ball n β hr hrπ c R l F hF b b' hbb'
+
+/-- Exact finite propagation under any number of updates. -/
+theorem compactHeatBath_iterate_ball (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (R : ℝ) (l : Link 4 (doubleIndex n))
+    (F : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn (coTreeBall n R l) F) (k : ℕ) :
+    WilsonLocalResponse.DependsOn (coTreeBall n (R+k) l) ((compactHeatBath n β hr hrπ)^[k] F) := by
+  induction k with
+  | zero => simpa using hF
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    have h := compactHeatBath_ball n β hr hrπ (R+k) l _ ih
+    simpa only [Nat.cast_add,Nat.cast_one,add_assoc] using h
+
+/-- On a colour update, marks with disjoint original supports factor exactly. -/
+theorem compactColourProject_mul_of_disjoint (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (S T : Finset (CoTreeLink n)) (hST : Disjoint S T)
+    (F G : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    compactColourProject n β hr hrπ c (F*G)=
+      compactColourProject n β hr hrπ c F*compactColourProject n β hr hrπ c G := by
+  ext b
+  simp only [ContinuousMap.mul_apply]
+  rw [compactColourProject_eq_pi,compactColourProject_eq_pi,compactColourProject_eq_pi]
+  let s := colourClass n c
+  let ν := compactColourLaw n β hr hrπ c b
+  have (j : s) : IsProbabilityMeasure (ν j) := compactColourLaw_probability n β hr hrπ c b j
+  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
+  let V : Finset s := Finset.univ.filter (fun j : s => j.val∈T)
+  have hUV : Disjoint U V := by
+    apply Finset.disjoint_left.mpr
+    intro j hj hk
+    exact Finset.disjoint_left.mp hST (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp hk).2
+  have hf := F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
+  have hg := G.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
+  have h := indepFun_pi_of_dependsOn ν (compactZero hr.le) U V hUV _ _ hf.measurable hg.measurable
+    (WilsonPinnedIntegral.dependsOn_updateFinset s S b F hF)
+    (WilsonPinnedIntegral.dependsOn_updateFinset s T b G hG)
+  exact h.integral_mul_eq_mul_integral hf.aestronglyMeasurable hg.aestronglyMeasurable
+
+
+/-! ## Early covariance cancellation -/
+
+/-- The exact covariance correction vanishes for marks with disjoint supports. -/
+theorem covariance_compactColourProject_of_disjoint (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (c : Fin 4 × ZMod 2) (S T : Finset (CoTreeLink n)) (hST : Disjoint S T)
+    (F G : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (compactLaw n β r)=covariance (compactColourProject n β hr hrπ c F) G (compactLaw n β r) := by
+  have := compactLaw_probability n β hr hrπ
+  have hF₂ := compactLaw_memLp n β hr hrπ F 2
+  have hG₂ := compactLaw_memLp n β hr hrπ G 2
+  have hfactor : MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) ((F : CompactField n r → ℝ)*(G : CompactField n r → ℝ))=ᵐ[compactLaw n β r]
+      MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) F*
+        MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) G := by
+    filter_upwards [compactColourProject_ae_condExp_outside n β hr hrπ c (F*G),
+      compactColourProject_ae_condExp_outside n β hr hrπ c F,
+      compactColourProject_ae_condExp_outside n β hr hrπ c G] with b hfg hf hg
+    have h := congrArg (fun H : C(CompactField n r,ℝ) => H b)
+      (compactColourProject_mul_of_disjoint n β hr hrπ c S T hST F G hF hG)
+    simp only [ContinuousMap.mul_apply] at h
+    rw [hfg,hf,hg] at h
+    exact h
+  apply (covariance_eq_covariance_condExp_of_factorization (compactOutside_le n r c) F G hF₂ hG₂ hfactor).trans
+  exact covariance_congr_ae _ _ _ _ (compactColourProject_ae_condExp_outside n β hr hrπ c F).symm (Filter.EventuallyEq.refl _ _)
+
+lemma covariance_compactHeatBath_of_disjoint (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (S T : Finset (CoTreeLink n)) (hST : Disjoint S T)
+    (F G : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (compactLaw n β r)=covariance (compactHeatBath n β hr hrπ F) G (compactLaw n β r) := by
+  have := compactLaw_probability n β hr hrπ
+  rw [covariance_congr_ae _ _ _ _ (compactHeatBath_ae_averageCondExp n β hr hrπ F) (Filter.EventuallyEq.refl _ _)]
+  rw [covariance_averageCondExp (compactOutside n r) F G
+    (compactLaw_memLp n β hr hrπ F 2) (compactLaw_memLp n β hr hrπ G 2)]
+  have he (c : Fin 4 × ZMod 2) :
+      covariance (MeasureTheory.condExp (compactOutside n r c) (compactLaw n β r) F) G (compactLaw n β r)=
+        covariance F G (compactLaw n β r) := by
+    rw [covariance_congr_ae _ _ _ _ (compactColourProject_ae_condExp_outside n β hr hrπ c F).symm (Filter.EventuallyEq.refl _ _)]
+    exact (covariance_compactColourProject_of_disjoint n β hr hrπ c S T hST F G hF hG).symm
+  simp only [he,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_prod,Fintype.card_fin,ZMod.card]
+  norm_num
+  ring
+
+lemma coTreeBall_disjoint (n : ℕ) (R S : ℝ) (l k : Link 4 (doubleIndex n))
+    (h : R+S<dist l k) : Disjoint (coTreeBall n R l) (coTreeBall n S k) := by
+  apply Finset.disjoint_left.mpr
+  intro j hj hk
+  have hj' := (mem_coTreeBall n R l j).mp hj
+  have hk' := (mem_coTreeBall n S k j).mp hk
+  have ht := dist_triangle l j.val.val k
+  rw [dist_comm j.val.val k] at ht
+  linarith
+
+/-- Until the propagated support meets the other mark, all early covariance
+corrections vanish under the actual conditional laws. -/
+theorem covariance_compactHeatBath_iterate_early (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (R S : ℝ) (l k : Link 4 (doubleIndex n))
+    (F G : C(CompactField n r,ℝ)) (hF : WilsonLocalResponse.DependsOn (coTreeBall n R l) F)
+    (hG : WilsonLocalResponse.DependsOn (coTreeBall n S k) G) (j : ℕ)
+    (hsep : ∀i : ℕ,i<j→R+i+S<dist l k) :
+    covariance F G (compactLaw n β r)=covariance ((compactHeatBath n β hr hrπ)^[j] F) G (compactLaw n β r) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply']
+    apply (ih (fun i hi => hsep i (Nat.lt_trans hi (Nat.lt_succ_self _)))).trans
+    exact covariance_compactHeatBath_of_disjoint n β hr hrπ _ _
+      (coTreeBall_disjoint n (R+j) S l k (hsep j (Nat.lt_succ_self _))) _ G
+      (compactHeatBath_iterate_ball n β hr hrπ R l F hF j) hG
+
+
+/-! ## Volume-uniform spatial decay -/
+
+/-- The variance rate of one random-scan update, fixed before all chart parameters. -/
+def heatBathRate : ℝ := 1/(8*tensorizationConstant)
+lemma heatBathRate_pos : 0<heatBathRate := one_div_pos.mpr (mul_pos (by norm_num) tensorizationConstant_pos)
+
+/-- The spatial covariance rate after the support-propagation loss. -/
+def covarianceRate : ℝ := heatBathRate/8
+lemma covarianceRate_pos : 0<covarianceRate := div_pos heatBathRate_pos (by norm_num)
+
+/-- Exponential covariance decay for any two local continuous marks with
+a common variance budget. The geometry is the original fine-link metric. -/
+theorem compact_covariance_decay (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (l k : Link 4 (doubleIndex n)) (F G : C(CompactField n r,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (coTreeBall n 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (coTreeBall n 1 k) G)
+    {C : ℝ} (hC : 0≤C) (hVF : variance F (compactLaw n β r)≤C)
+    (hVG : variance G (compactLaw n β r)≤C) :
+    |covariance F G (compactLaw n β r)|≤
+      (C*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
+  have := compactLaw_probability n β hr hrπ
+  let j : ℕ := ⌊dist l k/4⌋₊
+  have hj : (j : ℝ)≤dist l k/4 := Nat.floor_le (by positivity)
+  have hj' : dist l k/4<(j : ℝ)+1 := Nat.lt_floor_add_one _
+  have hearly := covariance_compactHeatBath_iterate_early n β hr hrπ 1 1 l k F G hF hG j
+    (by
+      intro i hi
+      have hi' : (i : ℝ)+1≤j := by exact_mod_cast Nat.succ_le_of_lt hi
+      have hi0 : (0 : ℝ) ≤ (i : ℝ) := by positivity
+      linarith)
+  have hv := variance_compactHeatBath_iterate_le n hβ hr hrr hrπ F j
+  have hv' : variance ((compactHeatBath n β hr hrπ)^[j] F) (compactLaw n β r)≤
+      Real.exp (-(heatBathRate*j))*C := by
+    apply hv.trans
+    convert mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg (-heatBathRate*j)) using 1 <;>
+      simp only [heatBathRate,neg_div,neg_mul]
+  have hc := abs_covariance_le_exp_of_variance_le _ G
+    (compactLaw_memLp n β hr hrπ _ 2) (compactLaw_memLp n β hr hrπ G 2) hC hv' hVG
+  rw [hearly]
+  apply hc.trans
+  rw [mul_assoc,←Real.exp_add]
+  apply mul_le_mul_of_nonneg_left _ hC
+  apply Real.exp_le_exp.mpr
+  unfold covarianceRate
+  have hm := mul_le_mul_of_nonneg_left hj'.le heatBathRate_pos.le
+  nlinarith
+
+/-- The actual beta-normalized Wilson plaquette in compact chart coordinates. -/
+def compactPlaquette (n : ℕ) (β r : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    C(CompactField n r,ℝ) :=
+  ⟨fun A => β*plaquetteAction n p (closedBallPiInclusion r A),
+    ((contDiff_plaquetteAction n p).continuous.comp (continuous_closedBallPiInclusion r)).const_mul β⟩
+
+lemma compactPlaquette_ball (n : ℕ) (β r : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    WilsonLocalResponse.DependsOn (coTreeBall n 1 (linkAt p 0)) (compactPlaquette n β r p) := by
+  intro A B hAB
+  change β*logarithmicPlaquette (plaquetteField n p (closedBallPiInclusion r A))=
+    β*logarithmicPlaquette (plaquetteField n p (closedBallPiInclusion r B))
+  apply congrArg (fun X : PlaquetteVector => β*logarithmicPlaquette X)
+  apply plaquetteField_congr
+  intro j hj
+  apply congrArg Subtype.val
+  apply hAB j
+  apply (mem_coTreeBall _ _ _ _).mpr
+  obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hj
+  rw [←hi]
+  exact WilsonMaxwellBlock.Spatial.dist_boundary_le p 0 i
+
+lemma compactPlaquette_variance_le (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (p : Plaquette 4 (doubleIndex n)) :
+    variance (compactPlaquette n β r p) (compactLaw n β r)≤plaquetteVarianceConstant := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have h := (measurePreserving_compactLaw n β hr hrπ).variance_fun_comp
+    (((contDiff_plaquetteAction n p).continuous.const_mul β).aemeasurable)
+  rw [show variance (compactPlaquette n β r p) (compactLaw n β r)=
+    variance (fun A => β*plaquetteAction n p A) (smallFieldLaw n β r) from h]
+  exact smallFieldLaw_plaquette_variance_le n hβ hr hrr p
+
+/-- The pointwise covariance prefactor includes the cost of the integer propagation time. -/
+def covarianceConstant : ℝ := plaquetteVarianceConstant*Real.exp (heatBathRate/2)
+lemma covarianceConstant_pos : 0<covarianceConstant := mul_pos plaquetteVarianceConstant_pos (Real.exp_pos _)
+
+/-- Spatial decay for the actual nonlinear Wilson energies, including the
+coincident and nearby cases. -/
+theorem plaquette_covariance_decay (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (p q : Plaquette 4 (doubleIndex n)) :
+    |covariance (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A) (smallFieldLaw n β r)|≤
+      covarianceConstant*Real.exp (-covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have h := compact_covariance_decay n hβ hr hrr hrπ (linkAt p 0) (linkAt q 0)
+    (compactPlaquette n β r p) (compactPlaquette n β r q)
+    (compactPlaquette_ball n β r p) (compactPlaquette_ball n β r q)
+    plaquetteVarianceConstant_pos.le (compactPlaquette_variance_le n hβ hr hrr p)
+    (compactPlaquette_variance_le n hβ hr hrr q)
+  have he := covariance_comp_embedding (measurePreserving_compactLaw n β hr hrπ.le)
+    (measurableEmbedding_closedBallPiInclusion r)
+    (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A)
+  change covariance (compactPlaquette n β r p) (compactPlaquette n β r q) (compactLaw n β r)=_ at he
+  rw [he] at h
+  exact h
+
+/-- A positive spatial weight independent of volume, coupling and chart radius. -/
+def spatialRate : ℝ := covarianceRate/2
+lemma spatialRate_pos : 0<spatialRate := div_pos covarianceRate_pos (by norm_num)
+
+/-- The full lattice row budget, including all plaquette orientations. -/
+def spatialConstant : ℝ := covarianceConstant*(16*exponentialVolumeBound 4 spatialRate)
+
+/-- Volume-uniform spatial fluctuation budget for the actual nonlinear SU(2)
+Wilson product-ball law. The constants precede n, beta, r and the marked plaquette. -/
+theorem plaquette_covariance_weighted_sum (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) (p : Plaquette 4 (doubleIndex n)) :
+    (∑q : Plaquette 4 (doubleIndex n),Real.exp (spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+      |covariance (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A) (smallFieldLaw n β r)|)≤
+        spatialConstant := by
+  have hb (q : Plaquette 4 (doubleIndex n)) :
+      Real.exp (spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A) (smallFieldLaw n β r)|≤
+      covarianceConstant*Real.exp (-spatialRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+    apply (mul_le_mul_of_nonneg_left (plaquette_covariance_decay n hβ hr hrr p q) (Real.exp_nonneg _)).trans_eq
+    rw [mul_left_comm,←Real.exp_add]
+    congr 2
+    unfold spatialRate
+    ring
+  apply (Finset.sum_le_sum (fun q _ => hb q)).trans
+  rw [←Finset.mul_sum]
+  exact mul_le_mul_of_nonneg_left (WilsonMaxwellBlock.Spatial.sum_exp_separation_le spatialRate_pos p)
+    covarianceConstant_pos.le
+
+
+/-! ## Uniform parameters and exact route transport -/
+
+lemma spatialConstant_pos : 0<spatialConstant := by
+  have h : Real.exp (-(spatialRate/4))<1 := Real.exp_lt_one_iff.mpr (by linarith [spatialRate_pos])
+  unfold spatialConstant exponentialVolumeBound
+  exact mul_pos covarianceConstant_pos (mul_pos (by norm_num)
+    (mul_pos (by norm_num) (pow_pos (mul_pos (by norm_num) (inv_pos.mpr (by linarith))) _)))
+
+/-- The constants are selected before coupling, radius, volume and plaquette. -/
+theorem exists_uniform_plaquette_covariance :
+    ∃ r₀ η C β₀ : ℝ, 0 < r₀ ∧ 0 < η ∧ 0 < C ∧ 0 < β₀ ∧
+      ∀ β : ℝ, β₀ ≤ β → ∀ r : ℝ, 0 < r → r ≤ r₀ → ∀ n : ℕ, ∀ p : Plaquette 4 (doubleIndex n),
+        (∑q : Plaquette 4 (doubleIndex n),Real.exp (η*WilsonMaxwellBlock.Spatial.separation p q)*
+          |covariance (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A) (smallFieldLaw n β r)|)≤C := by
+  exact ⟨fluctuationRadius,spatialRate,spatialConstant,couplingThreshold,
+    fluctuationRadius_pos,spatialRate_pos,spatialConstant_pos,couplingThreshold_pos,
+    fun _ hβ _ hr hrr n p => plaquette_covariance_weighted_sum n hβ hr hrr p⟩
+
+/-- Nonzero fluctuations coexist with the uniform row budget at every volume. -/
+theorem exists_nonconstant_plaquette_with_spatial_budget (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius) :
+    ∃p : Plaquette 4 (doubleIndex n),(oddCornerCoTreeLink n).val.val∈support p ∧
+      0<variance (fun A => β*plaquetteAction n p A) (smallFieldLaw n β r) ∧
+      (∑q : Plaquette 4 (doubleIndex n),Real.exp (spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A) (smallFieldLaw n β r)|)≤spatialConstant := by
+  obtain ⟨p,hp,hv⟩ := exists_plaquette_variance_pos n (couplingThreshold_pos.trans_le hβ) hr
+    ((hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi]))
+  exact ⟨p,hp,hv,plaquette_covariance_weighted_sum n hβ hr hrr p⟩
+
+set_option synthInstance.maxSize 512 in
+/-- Exact transport of the spatial budget through a selected chart integration.
+The generated exterior covariance and the averaged conditional covariance
+remain together; the theorem does not separately bound them. -/
+theorem chart_plaquette_covariance_budget (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (s : Finset (CoTreeLink n)) {r : ℝ} (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (p : Plaquette 4 (doubleIndex n)) :
+    let μ := closedBallProbability (E := {l : CoTreeLink n // l∉s} → Vector) r
+    let ν := closedBallProbability (E := s → Vector) r
+    letI := closedBallProbability_probability (E := {l : CoTreeLink n // l∉s} → Vector) hr
+    letI := closedBallProbability_probability (E := s → Vector) hr
+    let hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+    let W := chartWeight n β s hr hrπ
+    let hW := chartWeight_pos n β s hr hrπ
+    let f := fun q => chartObservable s r (fun A => β*plaquetteAction n q A)
+      ((contDiff_plaquetteAction n q).continuous.const_mul β)
+    (∑q : Plaquette 4 (doubleIndex n),Real.exp (spatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+      |WilsonBlockElimination.covariance μ (WilsonBlockElimination.marginal ν W)
+        (WilsonBlockElimination.project ν W hW (f p)) (WilsonBlockElimination.project ν W hW (f q))+
+        WilsonBlockElimination.expectation μ (WilsonBlockElimination.marginal ν W)
+          (WilsonBlockElimination.fiberCovariance ν W hW (f p) (f q))|)≤spatialConstant := by
+  dsimp only
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have he (q : Plaquette 4 (doubleIndex n)) := smallFieldLaw_covariance_decomposition n β s hr hrπ
+    (fun A => β*plaquetteAction n p A) (fun A => β*plaquetteAction n q A)
+    ((contDiff_plaquetteAction n p).continuous.const_mul β) ((contDiff_plaquetteAction n q).continuous.const_mul β)
+  dsimp only at he
+  simp_rw [←he]
+  exact plaquette_covariance_weighted_sum n hβ hr hrr p
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial

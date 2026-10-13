@@ -80,6 +80,20 @@ theorem integral_pin (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
     (ν := Measure.pi (fun _ : {x // x ∉ held} => ν₀))
     (fun i => F (fill held b i)))
 
+omit [Fintype X] [MeasurableSpace E] in
+lemma dependsOn_updateFinset (s S : Finset X) (b : X → E) (F : (X → E) → ℝ)
+    (hF : WilsonLocalResponse.DependsOn S F) :
+    _root_.DependsOn (fun A : s → E => F (Function.updateFinset b s A))
+      ((Finset.univ.filter (fun j : s => j.val∈S) : Finset s) : Set s) := by
+  intro A A' hA
+  apply hF
+  intro i hi
+  by_cases hs : i∈s
+  · simp only [Function.updateFinset,dite_eq_left hs]
+    exact hA ⟨i,hs⟩ (by simp [hi] : (⟨i,hs⟩ : s)∈(Finset.univ.filter (fun j : s => j.val∈S) : Finset s))
+  · simp only [Function.updateFinset,dite_eq_right hs]
+
+
 section Continuous
 variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
   {d : ℕ}
@@ -422,6 +436,100 @@ theorem boundaryLogPartition_eq_interior (ν₀ : Measure E) [IsProbabilityMeasu
   unfold boundaryLogPartition logPartition
   simp_rw [realDensity_pinned_apply M hφ β held b]
   rw [integral_pin]
+
+section ProductConditionalLaws
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+omit [Fintype X] [MeasurableSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E] in
+lemma continuous_updateFinset (b : X → E) (s : Finset X) :
+    Continuous (Function.updateFinset b s) := by
+  apply continuous_pi
+  intro i
+  by_cases hi : i∈s
+  · simpa only [Function.updateFinset,dite_eq_left hi] using continuous_apply (⟨i,hi⟩ : s)
+  · simpa only [Function.updateFinset,dite_eq_right hi] using
+      (continuous_const : Continuous (fun _ : s → E => b i))
+
+omit [CompactSpace E] in
+lemma integral_pin_compl (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (s : Finset X) (b : X → E) (F : C(X → E,ℝ)) :
+    (∫ω,F (pin sᶜ b ω) ∂Measure.pi (fun _ : X => ν₀))=
+      ∫A,F (Function.updateFinset b s A) ∂Measure.pi (fun _ : s => ν₀) := by
+  have h := integral_map (μ := Measure.pi (fun _ : X => ν₀))
+    (measurePreserving_pi_restrict (fun _ : X => ν₀) s).measurable.aemeasurable
+    ((F.continuous.comp (continuous_updateFinset b s)).aestronglyMeasurable)
+  rw [(measurePreserving_pi_restrict (fun _ : X => ν₀) s).map_eq] at h
+  convert h.symm using 1
+  · congr 1
+    funext ω
+    congr 1
+    funext i
+    by_cases hi : i∈s <;> simp [Function.updateFinset,pin,hi]
+  all_goals congr!
+
+/-- Integrating a complementary held set is exactly the normalized law of
+its remaining coordinates. -/
+theorem weightedProject_eq_integral_updateFinset (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (s : Finset X) (F : C(X → E,ℝ)) (b : X → E) :
+    weightedProject ν₀ W hW sᶜ F b=
+      ∫A,F (Function.updateFinset b s A) ∂(Measure.pi (fun _ : s => ν₀)).tilted
+        (fun A => Real.log (W (Function.updateFinset b s A))) := by
+  change average ν₀ sᶜ (W*F) b/average ν₀ sᶜ W b=_
+  simp only [average_apply]
+  rw [integral_pin_compl,integral_pin_compl,integral_tilted]
+  simp only [Real.exp_log (hW _),smul_eq_mul,div_mul_eq_mul_div,ContinuousMap.mul_apply]
+  rw [integral_div]
+
+/-- An additive conditional energy gives a product of one-coordinate laws,
+including the exact normalizer of the route projection. -/
+theorem weightedProject_eq_pi_of_log_increment (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (s : Finset X) (F : C(X → E,ℝ)) (b : X → E)
+    (H : (j : s) → E → ℝ) (a : ℝ)
+    (hH : ∀A : s → E,Real.log (W (Function.updateFinset b s A))=a+∑j,H j (A j)) :
+    weightedProject ν₀ W hW sᶜ F b=
+      ∫A,F (Function.updateFinset b s A) ∂Measure.pi (fun j : s => ν₀.tilted (H j)) := by
+  rw [weightedProject_eq_integral_updateFinset]
+  have he : (fun A : s → E => Real.log (W (Function.updateFinset b s A)))=
+      fun A => (∑j,H j (A j))+a := by funext A;rw [hH];ring
+  rw [he,tilted_add_const,tilted_sum_pi]
+
+
+/-- The normalized one-coordinate law determined by its actual energy increment. -/
+def singleCoordinateLaw (ν₀ : Measure E) (W : C(X → E,ℝ))
+    (s : Finset X) (base : E) (b : X → E) (j : s) : Measure E :=
+  ν₀.tilted (fun v => Real.log (W (Function.updateFinset b s (Function.update (fun _ => base) j v)))-
+    Real.log (W (Function.updateFinset b s (fun _ => base))))
+
+omit [Fintype X] [SecondCountableTopology E] in
+lemma singleCoordinateLaw_probability (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (s : Finset X) (base : E) (b : X → E) (j : s) :
+    IsProbabilityMeasure (singleCoordinateLaw ν₀ W s base b j) := by
+  apply isProbabilityMeasure_tilted
+  refine integrable_continuous ν₀ ⟨_,?_⟩
+  apply Continuous.rexp
+  apply Continuous.sub _ continuous_const
+  apply Continuous.log _ (fun _ => (hW _).ne')
+  exact W.continuous.comp ((continuous_updateFinset b s).comp (continuous_const.update j continuous_id))
+
+/-- Additivity of logarithmic increments identifies the conditional law as
+an exact product, with no assumption of independence in the original law. -/
+theorem weightedProject_eq_pi_of_increment (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (W : C(X → E,ℝ)) (hW : ∀b,0<W b) (s : Finset X) (base : E)
+    (F : C(X → E,ℝ)) (b : X → E)
+    (hinc : ∀A : s → E,
+      Real.log (W (Function.updateFinset b s A))-Real.log (W (Function.updateFinset b s (fun _ => base)))=
+      ∑j : s,(Real.log (W (Function.updateFinset b s (Function.update (fun _ => base) j (A j))))-
+        Real.log (W (Function.updateFinset b s (fun _ => base))))) :
+    weightedProject ν₀ W hW sᶜ F b=
+      ∫A,F (Function.updateFinset b s A) ∂Measure.pi (singleCoordinateLaw ν₀ W s base b) := by
+  apply weightedProject_eq_pi_of_log_increment ν₀ W hW s F b
+    (fun j v => Real.log (W (Function.updateFinset b s (Function.update (fun _ => base) j v)))-
+      Real.log (W (Function.updateFinset b s (fun _ => base))))
+    (Real.log (W (Function.updateFinset b s (fun _ => base))))
+  intro A
+  linarith [hinc A]
+
+
+end ProductConditionalLaws
 
 end Continuous
 #print axioms integral_pin

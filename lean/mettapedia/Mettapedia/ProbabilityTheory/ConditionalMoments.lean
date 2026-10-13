@@ -432,6 +432,23 @@ lemma variance_iterate_le_exp (T : (Ω → ℝ) → (Ω → ℝ))
         ring
       _ = _ := by simp only [Nat.cast_add,Nat.cast_one]
 
+omit [Fintype ι] [Nonempty ι] in
+/-- A one-sided exponential variance budget yields covariance decay by
+Cauchy--Schwarz, with the precise factor of two in the exponent. -/
+lemma abs_covariance_le_exp_of_variance_le (F G : Ω → ℝ)
+    (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) {C t : ℝ} (hC : 0≤C)
+    (hVF : variance F μ≤Real.exp (-t)*C) (hVG : variance G μ≤C) :
+    |covariance F G μ|≤C*Real.exp (-t/2) := by
+  have hc := covariance_sq_le_variance_mul hF hG
+  have hb := mul_le_mul hVF hVG (variance_nonneg G μ) (mul_nonneg (Real.exp_nonneg _) hC)
+  have hexp : (C*Real.exp (-t/2))^2=Real.exp (-t)*C^2 := by
+    rw [mul_pow,←Real.exp_nat_mul]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2:ℝ)*(-t/2)=-t by ring]
+    exact mul_comm _ _
+  have hz : 0≤C*Real.exp (-t/2) := mul_nonneg hC (Real.exp_nonneg _)
+  nlinarith [sq_abs (covariance F G μ),abs_nonneg (covariance F G μ)]
+
 /-- Cauchy--Schwarz converts a variance contraction into a covariance bound.
 The equality hypothesis is the exact early-update locality identity. -/
 lemma abs_covariance_le_exp_of_iterate (T : (Ω → ℝ) → (Ω → ℝ))
@@ -442,18 +459,11 @@ lemma abs_covariance_le_exp_of_iterate (T : (Ω → ℝ) → (Ω → ℝ))
     (k : ℕ) (hearly : covariance F G μ=covariance (T^[k] F) G μ) :
     |covariance F G μ|≤C*Real.exp (-γ*k/2) := by
   obtain ⟨hTk,hVk⟩ := variance_iterate_le_exp T hT γ hvar F hF k
-  have hc := covariance_sq_le_variance_mul hTk hG
   have hVk' : variance (T^[k] F) μ≤Real.exp (-γ*k)*C :=
     hVk.trans (mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg _))
-  have hb := mul_le_mul hVk' hVG (variance_nonneg G μ) (mul_nonneg (Real.exp_nonneg _) hC)
-  have hexp : (C*Real.exp (-γ*k/2))^2=Real.exp (-γ*k)*C^2 := by
-    rw [mul_pow,←Real.exp_nat_mul]
-    norm_num only [Nat.cast_ofNat]
-    rw [show (2:ℝ)*(-γ*k/2)=-γ*k by ring]
-    exact mul_comm _ _
-  have hz : 0≤C*Real.exp (-γ*k/2) := mul_nonneg hC (Real.exp_nonneg _)
   rw [hearly]
-  nlinarith [sq_abs (covariance (T^[k] F) G μ),abs_nonneg (covariance (T^[k] F) G μ)]
+  simpa only [neg_mul] using abs_covariance_le_exp_of_variance_le (T^[k] F) G hTk hG
+    (t := γ*k) hC (by simpa only [neg_mul] using hVk') hVG
 
 end HeatBath
 
@@ -657,6 +667,26 @@ lemma measurePreserving_tilted_equiv {S T : Type*} [MeasurableSpace S] [Measurab
     MeasurePreserving e (μ.tilted (fun x => -H (e x))) (ν.tilted (fun y => -H y)) :=
   measurePreserving_tilted_embedding he e.measurableEmbedding H
 
+/-- An additive potential constant cancels from the exact normalized measure. -/
+lemma tilted_add_const {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (c : ℝ) :
+    μ.tilted (fun x => f x+c)=μ.tilted f := by
+  unfold Measure.tilted
+  congr 1
+  funext x
+  rw [Real.exp_add]
+  simp only [Real.exp_add,integral_mul_const]
+  rw [mul_div_mul_right _ _ (Real.exp_pos c).ne']
+
+/-- Equal energy increments determine the same normalized law, with no assumption on
+an additive energy offset or on the positivity of the normalizer. -/
+lemma tilted_neg_eq_of_sub_eq {X : Type*} [MeasurableSpace X] (μ : Measure X)
+    (H K : X → ℝ) (x₀ : X) (h : ∀ᵐ x ∂μ,H x-H x₀=K x-K x₀) :
+    μ.tilted (fun x => -H x)=μ.tilted (fun x => -K x) := by
+  rw [←tilted_add_const μ (fun x => -K x) (K x₀-H x₀)]
+  apply tilted_congr
+  filter_upwards [h] with x hx
+  linarith
+
 section ProductTilts
 open scoped BigOperators
 
@@ -774,5 +804,57 @@ lemma integral_pi_congr_of_dependsOn
   rw [he]
 
 end ProductIndependence
+
+section RestrictedCoordinates
+lemma comap_subtype_restrict_congr {ι E : Type*} [MeasurableSpace E]
+    (p q : ι → Prop) (hpq : ∀i,p i↔q i) :
+    MeasurableSpace.comap (fun (b : ι → E) (i : {i // p i}) => b i) inferInstance=
+      MeasurableSpace.comap (fun (b : ι → E) (i : {i // q i}) => b i) inferInstance := by
+  have he : p=q := funext (fun i => propext (hpq i))
+  cases he
+  rfl
+
+end RestrictedCoordinates
+
+section CovarianceTransport
+open _root_.ProbabilityTheory
+variable {Ω : Type*} [m₀ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+
+/-- Exact conditional factorization makes one conditional update preserve
+the covariance of the two marks under the original interacting law. -/
+lemma covariance_eq_covariance_condExp_of_factorization {m : MeasurableSpace Ω} (hm : m≤m₀)
+    (F G : Ω → ℝ) (hF : MemLp F 2 μ) (hG : MemLp G 2 μ)
+    (hfactor : μ[F*G | m]=ᵐ[μ] μ[F | m] * μ[G | m]) :
+    covariance F G μ=covariance (μ[F | m]) G μ := by
+  let : MeasurableSpace Ω := m₀
+  rw [covariance_eq_sub hF hG,covariance_eq_sub (hF.condExp (by norm_num)) hG,integral_condExp hm]
+  congr 1
+  simp only [Pi.mul_apply]
+  rw [integral_condExp_mul_eq hm F G hF hG]
+  calc
+    _ = ∫x,μ[F*G | m] x ∂μ := (integral_condExp hm).symm
+    _ = _ := integral_congr_ae hfactor
+
+
+omit [IsProbabilityMeasure μ] in
+lemma covariance_congr_ae (F F' G G' : Ω → ℝ) (hF : F=ᵐ[μ] F') (hG : G=ᵐ[μ] G') :
+    covariance F G μ=covariance F' G' μ := by
+  unfold covariance
+  rw [integral_congr_ae hF,integral_congr_ae hG]
+  apply integral_congr_ae
+  filter_upwards [hF,hG] with x hx hy
+  rw [hx,hy]
+
+omit [IsProbabilityMeasure μ] in
+lemma covariance_comp_embedding {Y : Type*} [MeasurableSpace Y] {ν : Measure Y} {e : Ω → Y}
+    (he : MeasurePreserving e μ ν) (hem : MeasurableEmbedding e) (F G : Y → ℝ) :
+    covariance (F ∘ e) (G ∘ e) μ=covariance F G ν := by
+  unfold covariance
+  simp only [Function.comp_def]
+  rw [he.integral_comp hem F,he.integral_comp hem G]
+  exact he.integral_comp hem (fun y => (F y-(∫z,F z ∂ν))*(G y-(∫z,G z ∂ν)))
+
+
+end CovarianceTransport
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments
