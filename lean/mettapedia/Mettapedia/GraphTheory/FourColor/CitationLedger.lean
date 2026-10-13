@@ -31,7 +31,6 @@ import Mettapedia.GraphTheory.FourColor.FaceMatchingCapColouring
 import Mettapedia.GraphTheory.FourColor.FaceOrderExchange
 import Mettapedia.GraphTheory.FourColor.FaceRegionHullNode
 import Mettapedia.GraphTheory.FourColor.FaceSweepEdgeBudget
-import Mettapedia.GraphTheory.FourColor.FacialCycleChord
 import Mettapedia.GraphTheory.FourColor.FacialRollbackKempeRepair
 import Mettapedia.GraphTheory.FourColor.FacialRollbackLength
 import Mettapedia.GraphTheory.FourColor.FiniteImageBaseAudit
@@ -55,7 +54,6 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24DodecahedralChainCensus
 import Mettapedia.GraphTheory.FourColor.GoertzelV24ExcessIdentityScope
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FacialCycleBoundaryDerivative
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FiniteProfilePumping
-import Mettapedia.GraphTheory.FourColor.GoertzelV24FiveTubeExclusion
 import Mettapedia.GraphTheory.FourColor.GoertzelV24ForkFaceReturn
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FourBlockEdgeLift
 import Mettapedia.GraphTheory.FourColor.GoertzelV24FramedCompletionStatic
@@ -103,6 +101,7 @@ import Mettapedia.GraphTheory.FourColor.PhysicalSupportIntersection
 import Mettapedia.GraphTheory.FourColor.PresentedEnumCorrect
 import Mettapedia.GraphTheory.FourColor.ProjectiveTangleCount
 import Mettapedia.GraphTheory.FourColor.ProtectedSphericalMeshSeam
+import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralRow
 import Mettapedia.GraphTheory.FourColor.SeparatedDeletionBoundary
 import Mettapedia.GraphTheory.FourColor.ShortStepKempeCounterexample
 import Mettapedia.GraphTheory.FourColor.SmoothingCycleObstruction
@@ -112,15 +111,17 @@ import Mettapedia.GraphTheory.FourColor.SphericalCofacialReduction
 import Mettapedia.GraphTheory.FourColor.SphericalFrozenFaceReduction
 import Mettapedia.GraphTheory.FourColor.SphericalPathCountSweep
 import Mettapedia.GraphTheory.FourColor.StateCompression
+import Mettapedia.GraphTheory.FourColor.StoppedRowColourTransport
 import Mettapedia.GraphTheory.FourColor.StructuralCutPlanarBondPatch
 import Mettapedia.GraphTheory.FourColor.ThreeTwoChoiceKempe
 import Mettapedia.GraphTheory.FourColor.ThreeTwoFaceRepair
+import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination
 import Mettapedia.GraphTheory.FourColor.UnsplitCapSweep
 import Mettapedia.GraphTheory.FourColor.VertexAttachmentChecks
 import Mettapedia.GraphTheory.FourColor.VertexConstructionLiftBoundary
 import Mettapedia.GraphTheory.FourColor.VertexSideStructuralReplacement
 import Mettapedia.GraphTheory.FourColor.VertexSpliceOrientation
-import Mettapedia.GraphTheory.FourColor.ZigzagTubeReplacement
+import Mettapedia.GraphTheory.Kempe.RelativePaletteElimination
 import Mettapedia.GraphTheory.Kempe.TauSeries
 
 /-!

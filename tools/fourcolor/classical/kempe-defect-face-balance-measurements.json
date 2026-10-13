@@ -1,0 +1,127 @@
+{
+  "status": "UNIFORM_FACIAL_DEFECT_COUNTS_WITH_LITERAL_EDGE_SURPLUS",
+  "uniform_theorems": {
+    "facial_identification": "Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalance.shared_facial_defect",
+    "pentagonal_count": 3,
+    "hexagonal_counts": [
+      0,
+      2,
+      4,
+      6
+    ],
+    "incidence_count": "Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalance.sum_face_degrees",
+    "parameterized_budget": "2 * active_bounded_faces + bounded_pentagons <= 2 * defect_edges",
+    "domain": "Proper ordered cubic endpoint stars, actual shared edges and complete two-face incidence; the surplus lemma retains its explicit face-degree hypotheses."
+  },
+  "literal_consumer": {
+    "declaration": "Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceNative.joint_edge_surplus",
+    "scope": "Every proper field on the literal six-port exterior, retaining all 57 internal and port edges.",
+    "vertices": 36,
+    "internal_edges": 51,
+    "ports": 6,
+    "bounded_pentagons": 10,
+    "bounded_hexagons": 6,
+    "outside_faces": 1,
+    "conclusions": [
+      "active_bounded_faces + 5 <= defect_edges",
+      "active_faces + 4 <= defect_edges",
+      "not (defect_edges + 1 <= active_faces)"
+    ],
+    "geometry_status": "Complete facial incidence and cyclic stars are kernel checked against the retained literal data. The source rotation and native planar endpoint guards are independently program checked.",
+    "acyclic_graph_predicate_theorem_claimed": false
+  },
+  "attribution": {
+    "facial_parity": "Fisk, recalled in Ozeki (2019), section 6.1",
+    "source": "https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf"
+  },
+  "kernel_audit": {
+    "roots": 17,
+    "transitive_declarations": 6028,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false
+  },
+  "measured_fresh_module_seconds": {
+    "literal_consumer": 4.5,
+    "audit": 4.6
+  },
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11433
+  },
+  "Lean_source_bytes": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalance.lean": 5769,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceNative.lean": 10247,
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceAudit.lean": 3676
+  },
+  "new_colouring_table_bytes": 0,
+  "program_result": {
+    "scope": "Exact facial incidence and cyclic-order source bridge; universal counting is proved separately in Lean.",
+    "vertices": 36,
+    "internal_edges": 51,
+    "ports": 6,
+    "bounded_pentagons": 10,
+    "bounded_hexagons": 6,
+    "outside_faces": 1,
+    "all_internal_edges_have_two_distinct_faces": true,
+    "complete_facial_metadata_matches_Lean": true,
+    "ordered_facial_slots_match_actual_stars": true,
+    "endpoint_geometry": [
+      {
+        "5": 12,
+        "6": 10
+      },
+      {
+        "5": 12,
+        "6": 12
+      }
+    ],
+    "proper_small_cycle_counts": {
+      "5": {
+        "3": 30
+      },
+      "6": {
+        "0": 6,
+        "2": 36,
+        "4": 18,
+        "6": 6
+      }
+    },
+    "existing_field": {
+      "defects": 27,
+      "active_bounded_faces": 16,
+      "active_faces": 17,
+      "outside_degree": 6,
+      "double_count": 54
+    },
+    "new_colouring_table_bytes": 0,
+    "successful_L0_selector_proved": false,
+    "sha256": {
+      "tools/fourcolor/classical/l0-defect-selector-input.json": "c413ee2cdba6a7f9c635f353e090d6c00baaf06fa0512bfd1de38ec397ed9b67",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalance.lean": "fa64bc9bca6bce6c31234ff41fa4c01b63eefadeed381eaa8022c70106569095",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceNative.lean": "9cb14ee25eb7824d4af227697ce1f8d8b0476f5421f57d5523d63528e7f7df91",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceAudit.lean": "68581f3c866f709a40ab04e6b8552d9d5152fc580fde408ae34944e9b6e4224a",
+      "tools/fourcolor/classical/check_kempe_defect_face_balance.py": "114ea2a8ccc633beed0548371cbb96962f1a1864082c0f28e3b0532c6c935f50"
+    }
+  },
+  "sha256": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalance.lean": "fa64bc9bca6bce6c31234ff41fa4c01b63eefadeed381eaa8022c70106569095",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceNative.lean": "9cb14ee25eb7824d4af227697ce1f8d8b0476f5421f57d5523d63528e7f7df91",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeDefectFaceBalanceAudit.lean": "68581f3c866f709a40ab04e6b8552d9d5152fc580fde408ae34944e9b6e4224a"
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "Supply of a helpful joint geometric exchange",
+    "Successful classwise L0 repair",
+    "Global coverage and termination"
+  ]
+}

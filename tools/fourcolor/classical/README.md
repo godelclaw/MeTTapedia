@@ -1,5 +1,35 @@
 # Classical Four Colour sources and compression baseline
 
+The [joint facial-balance receipt](kempe-defect-face-balance-measurements.json)
+records a small uniform Lean counting law. A properly coloured pentagonal
+face has three non-singular edges; a hexagonal face has zero, two, four or
+six. Exact face-incidence counting retains every dual edge identity.
+The literal consumer proves, for every proper field on the existing
+six-port exterior, that its ten bounded pentagons force at least five
+more defect edges than active bounded faces, or four more than all active
+faces. These counts violate the edge budget of a nonempty joint forest.
+The complete facial cycles and their cyclic star positions are checked;
+the seventeen-root dependency audit uses only standard axioms.
+This formalizes small-face instances of
+[Fisk's facial parity lemma, recalled by Ozeki, §6.1](https://tgt.ynu.ac.jp/ozeki/2019Ozeki.pdf).
+It supplies a necessary geometric constraint, with no colouring table,
+successful repair selector or catalogue reduction. Replay:
+`python3 tools/fourcolor/classical/check_kempe_defect_face_balance.py --check`.
+
+The [neutral minimum-exchange replay](l0-neutral-minimum-replay.json)
+distinguishes the joint cycle count from the three separate colour networks.
+On another native 40-to-44 attachment, all twelve globally minimum fields
+have three monochromatic defect forests. Six have joint cycle rank seven
+and six have rank eight. Selecting the smaller rank picks only blocked
+fields: each complete closed-switch orbit has fifty-one fields, and all
+1,508 current component-union phases miss the rim co-closure.
+A neutral open switch increases the joint cycle rank from seven to eight
+while keeping twenty-one defects; a second switch reconstructs the larger
+map. This refutes that minimum-rank selector with independent finite
+program evidence. It does not refute eventual classwise L0 repair or prove
+that preferring the opposite rank always works. Replay:
+`python3 tools/fourcolor/classical/check_l0_neutral_minimum.py --check`.
+
 The [complete defect-observation receipt](kempe-defect-observation-measurements.json)
 records a uniform Lean reconstruction theorem. On a connected retained
 vertex graph, the complete uncoloured non-singular-edge set and one ordered

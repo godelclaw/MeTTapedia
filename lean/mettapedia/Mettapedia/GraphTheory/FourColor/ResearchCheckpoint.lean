@@ -107,6 +107,7 @@ import Mettapedia.GraphTheory.FourColor.EvenPortStripKempeNormalizationAudit
 import Mettapedia.GraphTheory.FourColor.ThreePortKempeClassTransportAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectCutLawAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectObservationAudit
+import Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -162,6 +163,15 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`KempeDefectFaceBalance` identifies facial defects through actual ordered
+stars: every proper pentagonal cycle has three and every hexagonal cycle
+has zero, two, four or six. Complete incidence double-counting yields a
+uniform edge surplus. The literal consumer covers every proper field on
+the retained six-port exterior: its ten bounded pentagons force at least
+five extra edges beyond the active bounded faces, or four beyond all active
+faces. These counts cannot satisfy a nonempty forest's edge budget.
+This does not prove a favourable exchange or successful classwise repair.
 
 On any connected retained vertex graph, proper ordered cubic stars and one
 root star make the complete non-singular-edge observation injective.
