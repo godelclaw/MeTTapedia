@@ -2,6 +2,7 @@ import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Finset.Max
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mettapedia.Combinatorics.PolymerGas.ConnectedCount
 
@@ -56,14 +57,16 @@ lemma sum_neighborhoods_le_incidence {V W : Type*} [Fintype V] [DecidableEq V] [
         simpa only [Fintype.card_subtype] using hD w)
     _ = _ := (Finset.mul_sum _ _ _).symm
 
+lemma abs_exp_sub_one_le_abs_mul_exp_abs (z : ℝ) : |Real.exp z-1|≤|z| *Real.exp |z| := by
+  have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (z : ℂ) 1
+  norm_num only [Finset.sum_range_one,pow_zero,Nat.factorial_zero,Nat.cast_one,div_one,pow_one] at h
+  exact_mod_cast h
+
 /-- A small source pays the full nonlinear exponential remainder. -/
 lemma abs_exp_sub_one_le_source {z a t x : ℝ} (ha : 0≤a) (ht : 0<t)
     (hat : a≤t/2) (hx : 0≤x) (hz : |z|≤a*x) :
     |Real.exp z-1|≤(2*a/t)*Real.exp (t*x) := by
-  have hbase : |Real.exp z-1|≤|z| *Real.exp |z| := by
-    have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (z : ℂ) 1
-    norm_num only [Finset.sum_range_one,pow_zero,Nat.factorial_zero,Nat.cast_one,div_one,pow_one] at h
-    exact_mod_cast h
+  have hbase := abs_exp_sub_one_le_abs_mul_exp_abs z
   have hax : a*x≤(t/2)*x := mul_le_mul_of_nonneg_right hat hx
   have hlin : (t/2)*x≤Real.exp ((t/2)*x) := (Real.add_one_le_exp _).trans' (by linarith)
   have hxexp : x≤(2/t)*Real.exp ((t/2)*x) := by
@@ -103,6 +106,107 @@ lemma prod_exp_sub_one_le_source {I W : Type*} [Fintype I] [DecidableEq I] [Deci
   apply (mul_le_mul_of_nonneg_left
     (sum_neighborhoods_le_incidence N x hx hinc Finset.univ) (div_pos ht hDr).le).trans_eq
   field_simp
+
+/-! ## Weighted incidence budgets -/
+
+lemma prod_sum_le_incidence_factorials {I W : Type*} [Fintype I] [DecidableEq I] [DecidableEq W]
+    (N : I → Finset W) (hN : ∀i,(N i).Nonempty) {M : ℕ} (hcard : ∀i,(N i).card≤M)
+    (x : W → ℝ) (hx : ∀w,0≤x w) {t : ℝ} (ht : 0<t) :
+    (∏i : I,∑w∈N i,x w)≤
+      ((M:ℝ)/t)^(Fintype.card I)*
+        (∏w∈Finset.univ.biUnion N,((Fintype.card {i : I // w∈N i}).factorial:ℝ))*
+        Real.exp (t*(∑w∈Finset.univ.biUnion N,x w)) := by
+  choose f hfin hfmax using fun i => Finset.exists_max_image (N i) x (hN i)
+  let U := Finset.univ.biUnion N
+  have hfU (i : I) : f i∈U := Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hfin i⟩
+  have hi (i : I) : (∑w∈N i,x w)≤((M:ℝ)/t)*(t*x (f i)) := by
+    calc
+      _ ≤∑_w∈N i,x (f i) := Finset.sum_le_sum (fun w hw => hfmax i w hw)
+      _ =((N i).card:ℝ)*x (f i) := by simp only [Finset.sum_const,nsmul_eq_mul]
+      _ ≤(M:ℝ)*x (f i) := mul_le_mul_of_nonneg_right (by exact_mod_cast hcard i) (hx _)
+      _ =_ := by field_simp
+  have hprod : (∏i : I,t*x (f i))=
+      ∏w∈U,(t*x w)^((Finset.univ.filter (fun i : I => f i=w)).card) := by
+    have h := Finset.prod_fiberwise_of_maps_to' (s := Finset.univ) (t := U) (g := f)
+      (fun i _ => hfU i) (fun w => t*x w)
+    simpa only [Finset.prod_const] using h.symm
+  have hpow (w : W) : (t*x w)^((Finset.univ.filter (fun i : I => f i=w)).card)≤
+      ((Fintype.card {i : I // w∈N i}).factorial:ℝ)*Real.exp (t*x w) := by
+    let m := (Finset.univ.filter (fun i : I => f i=w)).card
+    have hm : m≤Fintype.card {i : I // w∈N i} := by
+      rw [Fintype.card_subtype]
+      apply Finset.card_le_card
+      intro i hi
+      apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+      rw [←(Finset.mem_filter.mp hi).2]
+      exact hfin i
+    have h := (div_le_iff₀ (by positivity : (0:ℝ)<m.factorial)).mp
+      (Real.pow_div_factorial_le_exp (t*x w) (mul_nonneg ht.le (hx w)) m)
+    apply h.trans
+    rw [mul_comm]
+    apply mul_le_mul_of_nonneg_right _ (Real.exp_nonneg _)
+    exact_mod_cast Nat.factorial_le hm
+  have hp : (∏i : I,t*x (f i))≤
+      (∏w∈U,((Fintype.card {i : I // w∈N i}).factorial:ℝ))*Real.exp (t*(∑w∈U,x w)) := by
+    rw [hprod]
+    apply (Finset.prod_le_prod (fun w _ => pow_nonneg (mul_nonneg ht.le (hx w)) _) (fun w _ => hpow w)).trans_eq
+    rw [Finset.prod_mul_distrib,←Real.exp_sum,←Finset.mul_sum]
+  apply (Finset.prod_le_prod (fun i _ => Finset.sum_nonneg (fun w _ => hx w)) (fun i _ => hi i)).trans
+  rw [Finset.prod_mul_distrib,Finset.prod_const,Finset.card_univ]
+  apply (mul_le_mul_of_nonneg_left hp (pow_nonneg (by positivity) _)).trans_eq
+  ring
+
+lemma sum_weighted_neighborhoods_le {I W : Type*} [Fintype I] [DecidableEq W]
+    (N : I → Finset W) (a : I → ℝ) (x : W → ℝ) (hx : ∀w,0≤x w)
+    {c : ℝ} (hcharge : ∀w∈Finset.univ.biUnion N,(∑i : I,if w∈N i then a i else 0)≤c) :
+    (∑i : I,a i*(∑w∈N i,x w))≤c*(∑w∈Finset.univ.biUnion N,x w) := by
+  let U := Finset.univ.biUnion N
+  have he (i : I) : (∑w∈N i,x w)=∑w∈U,if w∈N i then x w else 0 := by
+    calc
+      _ =∑w∈N i,if w∈N i then x w else 0 :=
+        Finset.sum_congr rfl (fun w hw => by rw [ite_eq_left hw])
+      _ =_ := Finset.sum_subset (fun w hw => Finset.mem_biUnion.mpr ⟨i,Finset.mem_univ _,hw⟩)
+        (fun w _ hw => by rw [ite_eq_right hw])
+  conv_lhs => simp only [he,Finset.mul_sum]
+  rw [Finset.sum_comm]
+  calc
+    _ =∑w∈U,(∑i : I,if w∈N i then a i else 0)*x w := by
+      apply Finset.sum_congr rfl
+      intro w hw
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i hi
+      split_ifs <;> simp
+    _ ≤∑w∈U,c*x w := Finset.sum_le_sum (fun w hw => mul_le_mul_of_nonneg_right (hcharge w hw) (hx w))
+    _ =_ := (Finset.mul_sum _ _ _).symm
+
+lemma prod_exp_sub_one_le_weighted_source {I W : Type*} [Fintype I] [DecidableEq I] [DecidableEq W]
+    (N : I → Finset W) (hN : ∀i,(N i).Nonempty) {M : ℕ} (hcard : ∀i,(N i).card≤M)
+    (a z : I → ℝ) (ha : ∀i,0≤a i) (x : W → ℝ) (hx : ∀w,0≤x w) {t : ℝ} (ht : 0<t)
+    (hz : ∀i,|z i|≤a i*(∑w∈N i,x w))
+    (hcharge : ∀w∈Finset.univ.biUnion N,(∑i : I,if w∈N i then a i else 0)≤t/2) :
+    (∏i : I,|Real.exp (z i)-1|)≤
+      (∏i : I,a i)*((2*M:ℝ)/t)^(Fintype.card I)*
+        (∏w∈Finset.univ.biUnion N,((Fintype.card {i : I // w∈N i}).factorial:ℝ))*
+        Real.exp (t*(∑w∈Finset.univ.biUnion N,x w)) := by
+  let U := Finset.univ.biUnion N
+  have hzsum : (∑i : I,|z i|)≤(t/2)*(∑w∈U,x w) :=
+    (Finset.sum_le_sum (fun i _ => hz i)).trans (sum_weighted_neighborhoods_le N a x hx hcharge)
+  have hi (i : I) : |Real.exp (z i)-1|≤(a i*(∑w∈N i,x w))*Real.exp |z i| :=
+    (abs_exp_sub_one_le_abs_mul_exp_abs (z i)).trans
+      (mul_le_mul_of_nonneg_right (hz i) (Real.exp_nonneg _))
+  have hp := prod_sum_le_incidence_factorials N hN hcard x hx (show 0<t/2 by positivity)
+  have hnn : 0≤(∏i : I,a i) := Finset.prod_nonneg (fun i _ => ha i)
+  apply (Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
+  rw [Finset.prod_mul_distrib,Finset.prod_mul_distrib,←Real.exp_sum]
+  apply (mul_le_mul
+    (mul_le_mul_of_nonneg_left hp hnn)
+    (Real.exp_le_exp.mpr hzsum) (Real.exp_nonneg _) (by positivity)).trans_eq
+  dsimp only [U]
+  rw [show (M:ℝ)/(t/2)=2*M/t by ring]
+  simp only [mul_assoc,←Real.exp_add]
+  rw [show t/2*(∑w∈Finset.univ.biUnion N,x w)+t/2*(∑w∈Finset.univ.biUnion N,x w)=
+    t*(∑w∈Finset.univ.biUnion N,x w) by ring]
 
 variable {Ω V W : Type*} [MeasurableSpace Ω] [Fintype V]
   [DecidableEq V] [DecidableEq W] (μ : Measure Ω) [IsFiniteMeasure μ]

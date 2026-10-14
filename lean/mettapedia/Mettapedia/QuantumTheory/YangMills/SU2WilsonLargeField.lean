@@ -2222,4 +2222,79 @@ theorem original_boundaryMayerProduct_decay {I : Type*} [Fintype I] (n : ℕ)
   rw [←averagedBoundaryMayerFamily_eq_original_integral n hβ hr hrr s hs j k hD hinc hfar]
   exact averagedBoundaryMayerFamily_decay n hβ hr hrr s hs j k hD hinc hfar
 
+/-! ## Boundary families with weighted source incidence -/
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+theorem boundaryMayerProduct_le_weighted_source {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (B : Finset (CoTreeLink n)) (s : I → Finset (CoTreeLink n))
+    (hs : ∀i,s i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/2)
+    {v : Field n} (hv : v∈patternSet n r B) :
+    boundaryMayerProduct n β r s j k v≤
+      (∏i : I,boundaryPairCoefficient (j i) (k i))*(4/jointLogSourceScale)^(Fintype.card I)*
+        (∏l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+          ((Fintype.card {i : I // l∈({j i,k i} : Finset (CoTreeLink n))}).factorial:ℝ))*
+        Real.exp (jointLogSourceScale*β*(∑l∈Finset.univ.biUnion (fun i : I => {j i,k i}),‖logChart (v l)‖^2)) := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hz (i : I) := abs_frozenBoundaryDifference_source_le n hβ hr hrr (s i) _
+    (fun l hl => (patternSet_collar_log_lt n hrπ B (s i) (hs i) hv l hl).le) (j i) (k i)
+  have h := prod_exp_sub_one_le_weighted_source (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (fun i => Finset.insert_nonempty _ _) (M := 2)
+    (fun i => by by_cases h : j i=k i <;> simp [h])
+    (fun i => boundaryPairCoefficient (j i) (k i))
+    (fun i => frozenBoundaryDifference n β r (s i)
+      (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i))
+    (fun i => (boundaryPairCoefficient_pos (j i) (k i)).le)
+    (fun l => β*‖logChart (v l)‖^2) (fun l => mul_nonneg hβ0 (sq_nonneg _))
+    jointLogSourceScale_pos
+    (fun i => by simpa only [←Finset.mul_sum,boundaryPairCoefficient] using hz i) hcharge
+  norm_num only [Nat.cast_ofNat,mul_one,show (2:ℝ)*2=4 by norm_num] at h
+  simpa only [boundaryMayerProduct,←Finset.mul_sum,mul_assoc] using h
+
+/-- The source charge is a weighted sum at each link. There is no upper bound
+on incidence; the corresponding local factorials are retained explicitly. -/
+theorem original_boundaryMayerProduct_incidence_le {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/2) :
+    (∫v,boundaryMayerProduct n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+      (∏i : I,boundaryPairCoefficient (j i) (k i))*(4/jointLogSourceScale)^(Fintype.card I)*
+        (∏l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+          ((Fintype.card {i : I // l∈({j i,k i} : Finset (CoTreeLink n))}).factorial:ℝ))*
+        Real.exp (((Finset.univ.biUnion (fun i : I => {j i,k i})).card:ℝ)*(256*Real.log 2097152)) := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+  let K := (∏i : I,boundaryPairCoefficient (j i) (k i))*(4/jointLogSourceScale)^(Fintype.card I)*
+    ∏l∈U,((Fintype.card {i : I // l∈({j i,k i} : Finset (CoTreeLink n))}).factorial:ℝ)
+  have hK : 0≤K := mul_nonneg (mul_nonneg
+    (Finset.prod_nonneg (fun i _ => (boundaryPairCoefficient_pos (j i) (k i)).le))
+    (pow_nonneg (div_nonneg (by norm_num) jointLogSourceScale_pos.le) _)) (Finset.prod_nonneg (fun l _ => Nat.cast_nonneg _))
+  let F (v : Field n) := Real.exp (jointLogSourceScale*β*(∑l∈U,‖logChart (v l)‖^2))
+  have hFi : Integrable F (reducedLaw n β 1) :=
+    integrable_exp_logCoordinateSet n hβ0.le jointLogSourceScale_pos.le U
+  have hm : Measurable (fun v : Field n => boundaryMayerProduct n β r (s (groupBad n r v)) j k v) :=
+    measurable_finite_fiber_select (groupBad n r) (measurableSet_groupBad_event n hrπ)
+      (fun B => boundaryMayerProduct n β r (s B) j k) (fun B => measurable_boundaryMayerProduct n β r (s B) j k)
+  have hb (v : Field n) : boundaryMayerProduct n β r (s (groupBad n r v)) j k v≤K*F v :=
+    boundaryMayerProduct_le_weighted_source n hβ hr hrr (groupBad n r v) _ (hs _) j k hcharge
+      (by rw [patternSet_eq_groupBad];rfl)
+  have hi := (hFi.const_mul K).mono' hm.aestronglyMeasurable (ae_of_all _ (fun v => by
+    rw [Real.norm_eq_abs,abs_of_nonneg (boundaryMayerProduct_nonneg n β r _ j k v)]
+    exact hb v))
+  apply (integral_mono hi (hFi.const_mul K) hb).trans
+  rw [integral_const_mul]
+  exact mul_le_mul_of_nonneg_left (reduced_logCoordinateSet_source_le n hβ0 U) hK
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

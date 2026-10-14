@@ -3439,33 +3439,21 @@ lemma hamiltonian_halfTurn (n : ℕ) (β : ℝ) (i : Fin 3) (A : LogField n) :
 
 /-- Simultaneous rotation of every logarithmic co-tree field. -/
 def fieldHalfTurn (n : ℕ) (i : Fin 3) : LogField n ≃L[ℝ] LogField n :=
-  ContinuousLinearEquiv.piCongrRight (fun _ : CoTreeLink n => (halfTurn i).toContinuousLinearEquiv)
+  piHalfTurn i
 
 @[simp] lemma fieldHalfTurn_apply (n : ℕ) (i : Fin 3) (A : LogField n) (l : CoTreeLink n) :
     fieldHalfTurn n i A l=halfTurn i (A l) := rfl
 
-lemma norm_fieldHalfTurn (n : ℕ) (i : Fin 3) (A : LogField n) : ‖fieldHalfTurn n i A‖=‖A‖ := by
-  apply le_antisymm
-  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr
-    intro l
-    rw [fieldHalfTurn_apply,LinearIsometryEquiv.norm_map]
-    exact norm_le_pi_norm A l
-  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
-    intro l
-    simpa only [fieldHalfTurn_apply,LinearIsometryEquiv.norm_map] using norm_le_pi_norm (fieldHalfTurn n i A) l
+lemma norm_fieldHalfTurn (n : ℕ) (i : Fin 3) (A : LogField n) : ‖fieldHalfTurn n i A‖=‖A‖ :=
+  norm_piHalfTurn i A
 
 lemma measurePreserving_fieldHalfTurn (n : ℕ) (i : Fin 3) : MeasurePreserving (fieldHalfTurn n i) :=
-  volume_preserving_pi (fun _ : CoTreeLink n => (halfTurn i).measurePreserving)
+  measurePreserving_piHalfTurn i
 
 lemma measurePreserving_fieldHalfTurn_ball (n : ℕ) (i : Fin 3) (r : ℝ) :
     MeasurePreserving (fieldHalfTurn n i)
-      (volume.restrict (Metric.ball 0 r)) (volume.restrict (Metric.ball 0 r)) := by
-  have h := (measurePreserving_fieldHalfTurn n i).restrict_preimage_emb
-    (fieldHalfTurn n i).toHomeomorph.measurableEmbedding (Metric.ball 0 r)
-  have he : (fieldHalfTurn n i) ⁻¹' Metric.ball 0 r=Metric.ball 0 r := by
-    ext A
-    simp only [mem_preimage,Metric.mem_ball,dist_zero_right,norm_fieldHalfTurn]
-  rwa [he] at h
+      (volume.restrict (Metric.ball 0 r)) (volume.restrict (Metric.ball 0 r)) :=
+  measurePreserving_piHalfTurn_ball i r
 
 /-- The actual identity-background chart law is invariant under simultaneous coordinate half-turns. -/
 theorem measurePreserving_fieldHalfTurn_smallFieldLaw (n : ℕ) (β : ℝ) (i : Fin 3)
@@ -4672,5 +4660,250 @@ lemma integral_plaquetteGradientMajorant {Ω : Type*} [MeasurableSpace Ω]
 def frozenPlaquetteBudget (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
     (b : LogField n) (p : Plaquette 4 (doubleIndex n)) : ℝ :=
   plaquetteVarianceConstant+16384*β*plaquetteGradientMajorant n p (frozenMeanField n β r s b)
+
+/-! ## Joint sources for zero-exterior local laws -/
+
+open SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+lemma freeze_zero_piHalfTurn (n : ℕ) (s : Finset (CoTreeLink n)) (i : Fin 3) (A : s → Vector) :
+    freezeCoordinates s (0 : LogField n) (piHalfTurn i A)=
+      fun l => halfTurn i (freezeCoordinates s (0 : LogField n) A l) := by
+  funext l
+  simp only [freezeCoordinates_apply]
+  split_ifs <;> simp only [piHalfTurn_apply,Pi.zero_apply,map_zero]
+
+/-- The exact Wilson--Haar Hamiltonian with a finite quadratic source. -/
+def quadraticSourceHamiltonian (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n)) (A : LogField n) : ℝ :=
+  hamiltonian n β 1 A-t*β*blockSquareSource S A
+/-- The normalized local law with zero exterior and the displayed source. -/
+def frozenQuadraticSourceLaw (n : ℕ) (β r t : ℝ) (s S : Finset (CoTreeLink n)) : Measure (s → Vector) :=
+  (volume.restrict (Metric.ball 0 r)).tilted
+    (fun A => -quadraticSourceHamiltonian n β t S (freezeCoordinates s 0 A))
+
+lemma quadraticSourceHamiltonian_halfTurn (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n))
+    (i : Fin 3) (A : LogField n) :
+    quadraticSourceHamiltonian n β t S (fun l => halfTurn i (A l))=quadraticSourceHamiltonian n β t S A := by
+  simp only [quadraticSourceHamiltonian,hamiltonian_halfTurn,blockSquareSource,LinearIsometryEquiv.norm_map]
+
+lemma measurePreserving_piHalfTurn_frozenQuadraticSourceLaw (n : ℕ) (β r t : ℝ)
+    (s S : Finset (CoTreeLink n)) (i : Fin 3) :
+    MeasurePreserving (piHalfTurn (ι := s) i) (frozenQuadraticSourceLaw n β r t s S)
+      (frozenQuadraticSourceLaw n β r t s S) := by
+  have h := measurePreserving_tilted_equiv (piHalfTurn (ι := s) i).toHomeomorph.toMeasurableEquiv
+    (measurePreserving_piHalfTurn_ball i r)
+    (fun A : s → Vector => quadraticSourceHamiltonian n β t S (freezeCoordinates s 0 A))
+  have he : (fun A : s → Vector => -quadraticSourceHamiltonian n β t S
+      (freezeCoordinates s 0 ((piHalfTurn (ι := s) i).toHomeomorph.toMeasurableEquiv A)))=
+      (fun A : s → Vector => -quadraticSourceHamiltonian n β t S (freezeCoordinates s 0 A)) := by
+    funext A
+    rw [show ((piHalfTurn (ι := s) i).toHomeomorph.toMeasurableEquiv A)=piHalfTurn i A from rfl,
+      freeze_zero_piHalfTurn,quadraticSourceHamiltonian_halfTurn]
+  rw [he] at h
+  exact h
+
+lemma frozenQuadraticSourceLaw_coordinate_mean_zero (n : ℕ) (β r t : ℝ)
+    (s S : Finset (CoTreeLink n)) (l : s) (j : Fin 3) :
+    (∫A : s → Vector,A l j ∂frozenQuadraticSourceLaw n β r t s S)=0 := by
+  obtain ⟨i,hi⟩ := exists_ne j
+  have h := (measurePreserving_piHalfTurn_frozenQuadraticSourceLaw n β r t s S i).integral_comp
+    (piHalfTurn i).toHomeomorph.measurableEmbedding (fun A : s → Vector => A l j)
+  have he : (fun A : s → Vector => piHalfTurn i A l j)=(fun A : s → Vector => -A l j) := by
+    funext A
+    simp only [piHalfTurn_apply,halfTurn_apply,axisSign,ite_eq_right (Ne.symm hi),neg_one_mul]
+  rw [he,integral_neg] at h
+  linarith
+
+lemma contDiffAt_quadraticSourceHamiltonian (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n))
+    {A : LogField n} (hA : ‖A‖<Real.pi) : ContDiffAt ℝ 2 (quadraticSourceHamiltonian n β t S) A := by
+  have hf : ContDiffAt ℝ 2 (hamiltonian n β 1) A := (contDiffAt_hamiltonian_identity n β
+    (fun l => (norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)
+  have hq : ContDiff ℝ 2 (fun A : LogField n => (t*β)*blockSquareSource S A) :=
+    contDiff_const.mul ((contDiff_blockSquareSource (κ := Fin 3) S).of_le (by simp))
+  exact hf.sub hq.contDiffAt
+
+lemma hessian_quadraticSourceHamiltonian (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n))
+    {A : LogField n} (hA : ‖A‖<Real.pi) (w : LogField n) :
+    fderiv ℝ (fderiv ℝ (quadraticSourceHamiltonian n β t S)) A w w=
+      fderiv ℝ (fderiv ℝ (hamiltonian n β 1)) A w w-t*β*(2*blockSquareSource S w) := by
+  have hf : ContDiffAt ℝ 2 (hamiltonian n β 1) A := (contDiffAt_hamiltonian_identity n β
+    (fun l => (norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)
+  have hq : ContDiff ℝ 2 (blockSquareSource (κ := Fin 3) S) := (contDiff_blockSquareSource (κ := Fin 3) S).of_le (by simp)
+  have h := congrArg (fun L : ContinuousMultilinearMap ℝ (fun _ : Fin 2 => LogField n) ℝ => L (fun _ => w))
+    (iteratedFDeriv_sub_apply hf ((contDiff_const (c := t*β)).mul hq).contDiffAt)
+  simp only [sub_apply,iteratedFDeriv_two_apply] at h
+  rw [hessian_const_mul _ _ hq,hessian_blockSquareSource] at h
+  exact h
+
+theorem quadraticSourceHamiltonian_coercive (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hrr : r≤fluctuationRadius)
+    (S : Finset (CoTreeLink n)) {A : LogField n} (hA : ‖A‖≤2*r) (w : LogField n) :
+    (β/32768)*(∑l : CoTreeLink n,‖w l‖^2)≤
+      fderiv ℝ (fderiv ℝ (quadraticSourceHamiltonian n β t S)) A w w := by
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hAπ : ‖A‖<Real.pi := by have h := hrr.trans fluctuationRadius_le_one;linarith [Real.two_le_pi]
+  have hh := hamiltonian_hessian_coercive n hβ
+    (hA.trans (show 2*r≤actionRadius by unfold fluctuationRadius at hrr;linarith [actionRadius_pos])) w
+  simp only [iteratedFDeriv_two_apply] at hh
+  have hq : blockSquareSource S w≤∑l : CoTreeLink n,‖w l‖^2 :=
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => sq_nonneg _)
+  have hq0 : 0≤∑l : CoTreeLink n,‖w l‖^2 := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have htβ : 2*t*β≤β/32768 := by
+    have h := mul_le_mul_of_nonneg_right (show 2*t≤1/32768 by linarith) hβ0
+    nlinarith only [h]
+  have hsmall := (mul_le_mul_of_nonneg_left hq (show 0≤2*t*β by positivity)).trans
+    (mul_le_mul_of_nonneg_right htβ hq0)
+  rw [hessian_quadraticSourceHamiltonian n β t S hAπ]
+  nlinarith only [hh,hsmall]
+
+lemma frozenQuadraticSourceLaw_probability (n : ℕ) (β t : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s S : Finset (CoTreeLink n)) :
+    IsProbabilityMeasure (frozenQuadraticSourceLaw n β r t s S) := by
+  apply ball_tilted_probability _ hr
+  intro A hA
+  have hn : ‖freezeCoordinates s (0 : LogField n) A‖≤r :=
+    norm_freezeCoordinates_le s 0 A hr.le
+      (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA) (by intro l hl;simp only [Pi.zero_apply,norm_zero];exact hr.le)
+  exact ((contDiffAt_quadraticSourceHamiltonian n β t S (hn.trans_lt hrπ)).continuousAt.comp
+    (contDiff_freezeCoordinates (k := 2) s (0 : LogField n)).continuous.continuousAt).continuousWithinAt
+
+theorem frozenQuadraticSourceLaw_variance_linear_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) (L : (s → Vector) →L[ℝ] ℝ) :
+    _root_.ProbabilityTheory.variance L (frozenQuadraticSourceLaw n β r t s S)≤(32768/β)*‖L‖^2 := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hrπ : 2*r<Real.pi := by have h := hrr.trans fluctuationRadius_le_one;linarith [Real.two_le_pi]
+  have := frozenQuadraticSourceLaw_probability n β t hr (by linarith) s S
+  have h := euclideanBlock_fiber_variance_le hr hrπ (quadraticSourceHamiltonian n β t S)
+    (fun A hA => contDiffAt_quadraticSourceHamiltonian n β t S hA)
+    (show 0<β/32768 by positivity)
+    (fun A hA w => quadraticSourceHamiltonian_coercive n hβ ht htop hrr S hA w)
+    s 0 (by intro l hl;simp only [Pi.zero_apply,norm_zero];exact hr.le)
+    L (fun _ => ‖L‖^2) L.contDiff contDiff_const (by
+      intro A _
+      rw [ContinuousLinearMap.fderiv]
+      exact sum_blockBasis_sq_le_opNorm_sq L)
+  change _root_.ProbabilityTheory.variance L (frozenQuadraticSourceLaw n β r t s S)≤
+    (∫A,‖L‖^2 ∂frozenQuadraticSourceLaw n β r t s S)/(β/32768) at h
+  simp only [integral_const,probReal_univ,one_smul] at h
+  convert h using 1
+  ring
+
+lemma frozenQuadraticSourceLaw_ae_ball (n : ℕ) (β r t : ℝ) (s S : Finset (CoTreeLink n)) :
+    ∀ᵐA ∂frozenQuadraticSourceLaw n β r t s S,‖A‖<r := by
+  apply (tilted_absolutelyContinuous _ _).ae_le
+  filter_upwards [ae_restrict_mem Metric.isOpen_ball.measurableSet] with A hA
+  simpa only [Metric.mem_ball,dist_zero_right] using hA
+
+lemma frozenQuadraticSourceLaw_memLp {V : Type*} [NormedAddCommGroup V]
+    (n : ℕ) (β t : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s S : Finset (CoTreeLink n)) (F : (s → Vector) → V) (hF : Continuous F) (p : ℝ≥0∞) :
+    MemLp F p (frozenQuadraticSourceLaw n β r t s S) := by
+  have := frozenQuadraticSourceLaw_probability n β t hr hrπ s S
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : s → Vector) r).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  filter_upwards [frozenQuadraticSourceLaw_ae_ball n β r t s S] with A hA
+  exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
+
+lemma frozenQuadraticSourceLaw_coordinate_variance_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) (l : s) (j : Fin 3) :
+    _root_.ProbabilityTheory.variance (fun A : s → Vector => A l j)
+      (frozenQuadraticSourceLaw n β r t s S)≤32768/β := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have h := frozenQuadraticSourceLaw_variance_linear_le n hβ ht htop hr hrr s S (blockCoordinate l j)
+  have hn := norm_blockCoordinate_le l j
+  have hs : ‖blockCoordinate l j‖^2≤1 := by nlinarith [norm_nonneg (blockCoordinate l j)]
+  exact h.trans (by simpa only [mul_one] using mul_le_mul_of_nonneg_left hs (by positivity : 0≤32768/β))
+
+lemma frozenQuadraticSourceLaw_link_secondMoment_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) (l : s) :
+    β*(∫A : s → Vector,‖A l‖^2 ∂frozenQuadraticSourceLaw n β r t s S)≤98304 := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have := frozenQuadraticSourceLaw_probability n β t hr hrπ s S
+  have hb (j : Fin 3) : β*(∫A : s → Vector,(A l j)^2 ∂frozenQuadraticSourceLaw n β r t s S)≤32768 := by
+    have h := frozenQuadraticSourceLaw_coordinate_variance_le n hβ ht htop hr hrr s S l j
+    have hm : Measurable (fun A : s → Vector => A l j) := (blockCoordinate l j).continuous.measurable
+    rw [_root_.ProbabilityTheory.variance_of_integral_eq_zero
+      hm.aemeasurable
+      (frozenQuadraticSourceLaw_coordinate_mean_zero n β r t s S l j)] at h
+    have hh := (le_div_iff₀ hβ0).mp h
+    nlinarith
+  have hi (j : Fin 3) : Integrable (fun A : s → Vector => (A l j)^2)
+      (frozenQuadraticSourceLaw n β r t s S) :=
+    (frozenQuadraticSourceLaw_memLp n β t hr hrπ s S _ (by fun_prop) 1).integrable le_rfl
+  simp_rw [EuclideanSpace.real_norm_sq_eq]
+  rw [integral_finsetSum _ (fun j _ => hi j),Finset.mul_sum]
+  calc
+    _ ≤∑_j : Fin 3,(32768:ℝ) := Finset.sum_le_sum (fun j _ => hb j)
+    _ =_ := by norm_num
+
+lemma frozenQuadraticSourceLaw_source_mean_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) :
+    (∫A : s → Vector,β*blockSquareSource S (freezeCoordinates s (0 : LogField n) A)
+      ∂frozenQuadraticSourceLaw n β r t s S)≤98304*(S.card:ℝ) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have := frozenQuadraticSourceLaw_probability n β t hr hrπ s S
+  have hc : Continuous (fun A : s → Vector => freezeCoordinates s (0 : LogField n) A) :=
+    (contDiff_freezeCoordinates (k := 2) s (0 : LogField n)).continuous
+  have hi (l : CoTreeLink n) : Integrable (fun A : s → Vector => ‖freezeCoordinates s (0 : LogField n) A l‖^2)
+      (frozenQuadraticSourceLaw n β r t s S) :=
+    (frozenQuadraticSourceLaw_memLp n β t hr hrπ s S _ ((continuous_apply l).comp hc |>.norm |>.pow 2) 1).integrable le_rfl
+  have hb (l : CoTreeLink n) : β*(∫A : s → Vector,‖freezeCoordinates s (0 : LogField n) A l‖^2
+      ∂frozenQuadraticSourceLaw n β r t s S)≤98304 := by
+    by_cases hl : l∈s
+    · simpa only [freezeCoordinates_apply,dite_eq_left hl] using
+        frozenQuadraticSourceLaw_link_secondMoment_le n hβ ht htop hr hrr s S ⟨l,hl⟩
+    · simp only [freezeCoordinates_apply,dite_eq_right hl,Pi.zero_apply,norm_zero,zero_pow (by decide : 2≠0),integral_zero,mul_zero]
+      norm_num
+  unfold blockSquareSource
+  rw [integral_const_mul,integral_finsetSum _ (fun l _ => hi l),Finset.mul_sum]
+  calc
+    _ ≤∑_l∈S,(98304:ℝ) := Finset.sum_le_sum (fun l _ => hb l)
+    _ =_ := by simp only [Finset.sum_const,nsmul_eq_mul,mul_comm]
+
+lemma frozenSmallFieldLaw_tilted_squareSource (n : ℕ) (β t : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s S : Finset (CoTreeLink n)) :
+    (frozenSmallFieldLaw n β r s 0).tilted
+      (fun A => t*(β*blockSquareSource S (freezeCoordinates s (0 : LogField n) A)))=
+      frozenQuadraticSourceLaw n β r t s S := by
+  have hi : Integrable (fun A : s → Vector => Real.exp (-hamiltonian n β 1 (freezeCoordinates s (0 : LogField n) A)))
+      (volume.restrict (Metric.ball 0 r)) :=
+    Integrable.of_integral_ne_zero (frozenPartition_pos n β hr hrπ s 0
+      (by intro l hl;simp only [Pi.zero_apply,norm_zero];exact Real.pi_pos)).ne'
+  unfold frozenSmallFieldLaw frozenQuadraticSourceLaw
+  rw [tilted_tilted hi]
+  congr 1
+  funext A
+  simp only [Pi.add_apply,quadraticSourceHamiltonian]
+  ring
+
+/-- A joint source bound for the exact zero-exterior Wilson law; the constants
+are independent of the integration region, the source support and the volume. -/
+theorem frozenSmallFieldLaw_zero_source_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) :
+    (∫A : s → Vector,Real.exp (t*β*blockSquareSource S (freezeCoordinates s (0 : LogField n) A))
+      ∂frozenSmallFieldLaw n β r s 0)≤Real.exp (98304*t*(S.card:ℝ)) := by
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hb : ∀l∉s,‖(0 : LogField n) l‖≤r := by intro l hl;simp only [Pi.zero_apply,norm_zero];exact hr.le
+  have := frozenSmallFieldLaw_probability n β hr hrr s 0 hb
+  let X (A : s → Vector) := β*blockSquareSource S (freezeCoordinates s (0 : LogField n) A)
+  have hX : Continuous X := continuous_const.mul
+    ((contDiff_blockSquareSource (κ := Fin 3) S).continuous.comp (contDiff_freezeCoordinates (k := 2) s (0 : LogField n)).continuous)
+  have hi (u : ℝ) : Integrable (fun A => Real.exp (u*X A)) (frozenSmallFieldLaw n β r s 0) :=
+    (frozenSmallFieldLaw_memLp n β hr hrr s 0 hb _ (continuous_const.mul hX).rexp 1).integrable le_rfl
+  have h := exponentialMoment_le_of_tiltedMean (frozenSmallFieldLaw n β r s 0) X
+    (fun A => mul_nonneg hβ0.le (blockSquareSource_nonneg S _)) hi ht (K := 98304*(S.card:ℝ)) (by
+      intro u hu
+      rw [show (fun A => u*X A)=(fun A => u*(β*blockSquareSource S (freezeCoordinates s (0 : LogField n) A))) from rfl,
+        frozenSmallFieldLaw_tilted_squareSource n β u hr hrπ s S]
+      exact frozenQuadraticSourceLaw_source_mean_le n hβ hu.1 (hu.2.trans htop) hr hrr s S)
+  convert h using 1
+  · congr 1;funext A;dsimp [X];ring
+  · congr 1;ring
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

@@ -2039,4 +2039,54 @@ lemma abs_frozenBoundaryDifference_collar_le (n : ℕ) {β r : ℝ} (hβ : coupl
     (show 0≤512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
       Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) by positivity)
   convert hm' using 1 <;> ring
+/-! ## Finite boundary patches -/
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave
+
+lemma Spatial.FrozenChart.abs_hessian_frozenLogPartition_patch_le (R : Spatial.FrozenChart)
+    (A B : Finset (CoTreeLink R.n)) (hA : A⊆R.linksᶜ) (hB : B⊆R.linksᶜ)
+    (v w : LogField R.n) (hv : ∀l∉A,v l=0) (hw : ∀l∉B,w l=0) :
+    |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior v w|≤
+      ∑j∈A,∑k∈B,(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*R.β*‖v j‖*‖w k‖)*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  have hsum (S : Finset (CoTreeLink R.n)) (u : LogField R.n)
+      (hu : ∀l∉S,u l=0) : (∑l∈S,Pi.single l (u l))=u := by
+    calc
+      _ =∑l : CoTreeLink R.n,Pi.single l (u l) :=
+        Finset.sum_subset (Finset.subset_univ S) (fun l _ hl => by rw [hu l hl,Pi.single_zero])
+      _ =_ := Finset.univ_sum_single u
+  let L := fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.links)) R.exterior
+  have he : L v w=∑j∈A,∑k∈B,L (Pi.single j (v j)) (Pi.single k (w k)) := by
+    conv_lhs => rw [←hsum A v hv,←hsum B w hw]
+    simp only [map_sum,ContinuousLinearMap.sum_apply]
+    exact Finset.sum_comm
+  change |L v w|≤_
+  rw [he]
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply Finset.sum_le_sum
+  intro j hj
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply Finset.sum_le_sum
+  intro k hk
+  exact R.abs_hessian_frozenLogPartition_le j k
+    (Finset.mem_compl.mp (hA hj)) (Finset.mem_compl.mp (hB hk)) (v j) (w k)
+
+theorem abs_frozenLogPartition_patch_increment_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s A B : Finset (CoTreeLink n))
+    (hA : A⊆sᶜ) (hB : B⊆sᶜ) (b v w : LogField n)
+    (hv : ∀l∉A,v l=0) (hw : ∀l∉B,w l=0)
+    (hb : ∀a∈Icc (0:ℝ) 1,∀c∈Icc (0:ℝ) 1,∀l∉s,‖(b+a•v+c•w) l‖≤2*r) :
+    |frozenLogPartition n β r s (b+v+w)-frozenLogPartition n β r s (b+v)-
+      frozenLogPartition n β r s (b+w)+frozenLogPartition n β r s b|≤
+      ∑j∈A,∑k∈B,(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*β*‖v j‖*‖w k‖)*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  apply abs_four_point_increment_le (frozenLogPartition n β r s) b v w
+  · intro a ha c hc
+    exact contDiffAt_frozenLogPartition n β hr hrr s _ (hb a ha c hc)
+  · intro a ha c hc
+    let R : Spatial.FrozenChart := ⟨n,β,r,s,b+a•v+c•w,hβ,hr,hrr,hb a ha c hc⟩
+    exact R.abs_hessian_frozenLogPartition_patch_le A B hA hB v w hv hw
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

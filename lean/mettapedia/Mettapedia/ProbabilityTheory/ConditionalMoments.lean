@@ -15,6 +15,7 @@ import Mathlib.Probability.CondVar
 import Mathlib.Probability.ConditionalProbability
 import Mathlib.Probability.Moments.Covariance
 import Mathlib.Probability.Moments.Variance
+import Mathlib.Probability.Moments.Tilted
 /-!
 # Conditional moments and variance decomposition
 
@@ -1214,5 +1215,28 @@ lemma cond_prod_univ {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   rw [Measure.prod_prod,measure_univ,one_mul,←Measure.prod_restrict,Measure.restrict_univ,Measure.prod_smul_right]
 
 end ConditioningProducts
+
+/-! ## Exponential moments from tilted means -/
+
+open _root_.ProbabilityTheory
+/-- A uniform mean bound under the actual source tilts controls the joint
+exponential moment. Integrability is retained for every real source. -/
+lemma exponentialMoment_le_of_tiltedMean {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (X : Ω → ℝ) (hX : ∀x,0≤X x)
+    (hi : ∀t,Integrable (fun x => Real.exp (t*X x)) μ)
+    {t K : ℝ} (ht : 0≤t)
+    (hmean : ∀u∈Icc (0:ℝ) t,(∫x,X x ∂μ.tilted (fun x => u*X x))≤K) :
+    (∫x,Real.exp (t*X x) ∂μ)≤Real.exp (K*t) := by
+  have hset : integrableExpSet X μ=univ := by apply Set.eq_univ_iff_forall.mpr;intro u;exact hi u
+  have hmem (u : ℝ) : u∈interior (integrableExpSet X μ) := by rw [hset,interior_univ];trivial
+  have hd (u : ℝ) (_hu : u∈Icc (0:ℝ) t) : DifferentiableAt ℝ (cgf X μ) u :=
+    (analyticAt_cgf (hmem u)).differentiableAt
+  have hb (u : ℝ) (hu : u∈Icc (0:ℝ) t) : ‖deriv (cgf X μ) u‖≤K := by
+    rw [←integral_tilted_mul_self (hmem u),Real.norm_eq_abs,abs_of_nonneg (integral_nonneg hX)]
+    exact hmean u hu
+  have h := Convex.norm_image_sub_le_of_norm_deriv_le hd hb (convex_Icc (0:ℝ) t) ⟨le_rfl,ht⟩ ⟨ht,le_rfl⟩
+  simp only [cgf_zero,sub_zero,Real.norm_eq_abs,abs_of_nonneg ht] at h
+  have he := Real.exp_le_exp.mpr ((le_abs_self (cgf X μ t)).trans h)
+  rwa [exp_cgf (hi t)] at he
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments

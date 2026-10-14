@@ -2325,6 +2325,32 @@ lemma norm_blockCoordinate_le (i : ι) (j : κ) : ‖blockCoordinate i j‖≤1 
   simp only [blockCoordinate_apply,one_mul]
   exact (PiLp.norm_apply_le (A i) j).trans (norm_le_pi_norm A i)
 
+/-- The quadratic source carried by a selected finite set of Euclidean blocks. -/
+def blockSquareSource (S : Finset ι) (A : ι → EuclideanSpace ℝ κ) : ℝ :=
+  ∑l∈S,‖A l‖^2
+omit [Fintype ι] in
+lemma blockSquareSource_nonneg (S : Finset ι) (A : ι → EuclideanSpace ℝ κ) :
+    0≤blockSquareSource S A := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+lemma contDiff_blockSquareSource (S : Finset ι) : ContDiff ℝ ∞ (blockSquareSource (κ := κ) S) := by
+  change ContDiff ℝ ∞ (fun A : ι → EuclideanSpace ℝ κ => ∑l∈S,‖A l‖^2)
+  simp only [EuclideanSpace.real_norm_sq_eq]
+  fun_prop
+lemma hessian_blockSquareSource (S : Finset ι) (A w : ι → EuclideanSpace ℝ κ) :
+    fderiv ℝ (fderiv ℝ (blockSquareSource S)) A w w=2*blockSquareSource S w := by
+  unfold blockSquareSource
+  simp only [EuclideanSpace.real_norm_sq_eq]
+  rw [hessian_finset_sum S (fun (l : ι) (A : ι → EuclideanSpace ℝ κ) => ∑j : κ,(A l j)^2) (by intro l;fun_prop)]
+  have he (l : ι) :
+      fderiv ℝ (fderiv ℝ (fun A : ι → EuclideanSpace ℝ κ => ∑j : κ,(A l j)^2)) A w w=
+        2*∑j : κ,(w l j)^2 := by
+    change fderiv ℝ (fderiv ℝ (fun A : ι → EuclideanSpace ℝ κ =>
+      ∑j : κ,(blockCoordinate l j A)^2)) A w w=_
+    rw [hessian_finset_sum Finset.univ (fun j A => (blockCoordinate l j A)^2) (by intro j;fun_prop)]
+    simp_rw [hessian_square_linear]
+    simp only [blockCoordinate_apply,←pow_two,mul_assoc,←Finset.mul_sum]
+  simp_rw [he]
+  rw [Finset.mul_sum]
+
 end BlockCoordinates
 
 /-! ## Conditional laws obtained by freezing coordinates -/
@@ -2741,8 +2767,12 @@ lemma measurePreserving_closedBallSplitJoin (s : Finset ι) {r : ℝ} (hr : 0<r)
     MeasurePreserving (closedBallSplitJoin (V := V) s r)
       ((closedBallProbability (E := {i // i∉s} → V) r).prod (closedBallProbability (E := s → V) r))
       ((volume.restrict (Metric.closedBall (0 : ι → V) r)).tilted (fun _ => 0)) := by
-  have := closedBallProbability_probability (E := s → V) hr
-  have := closedBallProbability_probability (E := {i // i∉s} → V) hr
+  have hprobIn : IsProbabilityMeasure (closedBallProbability (E := s → V) r) :=
+    closedBallProbability_probability (E := s → V) hr
+  have hprobOut : IsProbabilityMeasure (closedBallProbability (E := {i // i∉s} → V) r) :=
+    closedBallProbability_probability (E := {i // i∉s} → V) hr
+  have : SigmaFinite (closedBallProbability (E := s → V) r) := IsFiniteMeasure.toSigmaFinite _
+  have : SigmaFinite (closedBallProbability (E := {i // i∉s} → V) r) := IsFiniteMeasure.toSigmaFinite _
   have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : s → V) r)) :=
     isFiniteMeasure_restrict.mpr (isCompact_closedBall (0 : s → V) r).measure_lt_top.ne
   have : IsFiniteMeasure (volume.restrict (Metric.closedBall (0 : {i // i∉s} → V) r)) :=

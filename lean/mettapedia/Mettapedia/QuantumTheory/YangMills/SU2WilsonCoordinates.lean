@@ -173,6 +173,37 @@ def halfTurn (i : Fin 3) : Vector ≃ₗᵢ[ℝ] Vector where
 
 @[simp] lemma halfTurn_apply (i j : Fin 3) (a : Vector) : halfTurn i a j=axisSign i j*a j := rfl
 
+section FiniteHalfTurns
+variable {ι : Type*} [Fintype ι]
+/-- The simultaneous coordinate half-turn on an arbitrary finite family. -/
+def piHalfTurn (i : Fin 3) : (ι → Vector) ≃L[ℝ] (ι → Vector) :=
+  ContinuousLinearEquiv.piCongrRight (fun _ : ι => (halfTurn i).toContinuousLinearEquiv)
+omit [Fintype ι] in
+@[simp] lemma piHalfTurn_apply (i : Fin 3) (A : ι → Vector) (l : ι) :
+    piHalfTurn i A l=halfTurn i (A l) := rfl
+lemma norm_piHalfTurn (i : Fin 3) (A : ι → Vector) : ‖piHalfTurn i A‖=‖A‖ := by
+  apply le_antisymm
+  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr
+    intro l
+    rw [piHalfTurn_apply,LinearIsometryEquiv.norm_map]
+    exact norm_le_pi_norm A l
+  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg _)).mpr
+    intro l
+    simpa only [piHalfTurn_apply,LinearIsometryEquiv.norm_map] using norm_le_pi_norm (piHalfTurn i A) l
+lemma measurePreserving_piHalfTurn (i : Fin 3) : MeasurePreserving (piHalfTurn (ι := ι) i) :=
+  volume_preserving_pi (fun _ : ι => (halfTurn i).measurePreserving)
+lemma measurePreserving_piHalfTurn_ball (i : Fin 3) (r : ℝ) :
+    MeasurePreserving (piHalfTurn (ι := ι) i)
+      (volume.restrict (Metric.ball 0 r)) (volume.restrict (Metric.ball 0 r)) := by
+  have h := (measurePreserving_piHalfTurn (ι := ι) i).restrict_preimage_emb
+    (piHalfTurn i).toHomeomorph.measurableEmbedding (Metric.ball 0 r)
+  have he : (piHalfTurn (ι := ι) i) ⁻¹' Metric.ball 0 r=Metric.ball 0 r := by
+    ext A
+    simp only [mem_preimage,Metric.mem_ball,dist_zero_right,norm_piHalfTurn]
+  rwa [he] at h
+
+end FiniteHalfTurns
+
 def quaternionHalfTurn (i : Fin 3) : ℍ ≃ₐ[ℝ] ℍ where
   toFun q := ⟨q.re,axisSign i 2*q.imI,axisSign i 1*q.imJ,axisSign i 0*q.imK⟩
   invFun q := ⟨q.re,axisSign i 2*q.imI,axisSign i 1*q.imJ,axisSign i 0*q.imK⟩
