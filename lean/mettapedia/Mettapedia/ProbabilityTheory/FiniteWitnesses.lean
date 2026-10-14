@@ -83,6 +83,23 @@ lemma sum_bilinear_le_row_col {I J : Type*} (A : Finset I) (B : Finset J)
     _ =_ := by rw [←Finset.mul_sum,←Finset.mul_sum];ring
 
 
+
+lemma abs_exp_sub_one_le_exp_abs_sub_one (z : ℝ) :
+    |Real.exp z-1|≤Real.exp |z|-1 := by
+  by_cases hz : 0≤z
+  · rw [abs_of_nonneg hz,abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp_iff.mpr hz))]
+  · have hz' : z≤0 := le_of_not_ge hz
+    rw [abs_of_nonpos hz',abs_of_nonpos (sub_nonpos.mpr (Real.exp_le_one_iff.mpr hz'))]
+    linarith [Real.add_one_le_exp z,Real.add_one_le_exp (-z)]
+
+lemma abs_exp_mul_sub_one_le_exp_abs_sub_one {σ : ℝ} (hσ : |σ|≤1) (z : ℝ) :
+    |Real.exp (σ*z)-1|≤Real.exp |z|-1 := by
+  apply (abs_exp_sub_one_le_exp_abs_sub_one _).trans
+  apply sub_le_sub_right (Real.exp_le_exp.mpr ?_) 1
+  rw [abs_mul]
+  simpa only [one_mul] using mul_le_mul_of_nonneg_right hσ (abs_nonneg z)
+
+
 lemma abs_exp_sub_one_le_abs_mul_exp_abs (z : ℝ) : |Real.exp z-1|≤|z| *Real.exp |z| := by
   have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (z : ℂ) 1
   norm_num only [Finset.sum_range_one,pow_zero,Nat.factorial_zero,Nat.cast_one,div_one,pow_one] at h

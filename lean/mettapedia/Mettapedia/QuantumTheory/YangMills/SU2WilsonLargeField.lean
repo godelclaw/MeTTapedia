@@ -18,8 +18,11 @@ shifted means are paid by original thermal moments, yielding an exponential
 spatial row bound for the averaged discarded covariance. The remaining
 transported-mean covariance is explicit in the exact unconditioned identity;
 the full original-law spatial row bound is not inferred from pattern tails.
-Simultaneous logarithmic sources also control finite boundary partition ratios
-at sufficient separation; the resulting pair remainder has a summable tail.
+Simultaneous logarithmic sources also control finite boundary interactions
+at sufficient separation. A common envelope covers both signs and retains
+local incidence factorials. Its second moment pays rare-event indicators under
+the same original law. The entire fixed-distance covariance row, including
+diagonals, has a volume-uniform budget; the distant transported term remains.
 -/
 
 set_option autoImplicit false
@@ -2229,6 +2232,291 @@ open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
 open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
 open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
 
+/-! The sign-independent envelope retains the original law when it is
+multiplied by a rare-event indicator. -/
+open _root_.ProbabilityTheory
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- A common envelope for both signs of every boundary interaction. -/
+def boundaryMayerEnvelope {I : Type*} [Fintype I] (n : ℕ) (β r : ℝ)
+    (s : I → Finset (CoTreeLink n)) (j k : I → CoTreeLink n) (v : Field n) : ℝ :=
+  ∏i : I,(Real.exp |frozenBoundaryDifference n β r (s i)
+    (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i)|-1)
+
+lemma boundaryMayerEnvelope_nonneg {I : Type*} [Fintype I] (n : ℕ) (β r : ℝ)
+    (s : I → Finset (CoTreeLink n)) (j k : I → CoTreeLink n) (v : Field n) :
+    0≤boundaryMayerEnvelope n β r s j k v :=
+  Finset.prod_nonneg (fun _ _ => sub_nonneg.mpr (Real.one_le_exp_iff.mpr (abs_nonneg _)))
+
+lemma measurable_boundaryMayerEnvelope {I : Type*} [Fintype I] (n : ℕ) (β r : ℝ)
+    (s : I → Finset (CoTreeLink n)) (j k : I → CoTreeLink n) :
+    Measurable (boundaryMayerEnvelope n β r s j k) := by
+  apply Finset.measurable_prod
+  intro i hi
+  simpa only [Real.norm_eq_abs] using
+    ((measurable_boundaryDifference_group n β r (s i) (j i) (k i)).norm.exp.sub_const 1)
+
+lemma boundaryMayerEnvelope_dominates {I : Type*} [Fintype I] (n : ℕ) (β r : ℝ)
+    (s : I → Finset (CoTreeLink n)) (j k : I → CoTreeLink n) (σ : I → ℝ)
+    (hσ : ∀i,|σ i|≤1) (v : Field n) :
+    (∏i : I,|Real.exp (σ i*frozenBoundaryDifference n β r (s i)
+      (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i))-1|)≤
+      boundaryMayerEnvelope n β r s j k v := by
+  exact Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+    (fun i _ => abs_exp_mul_sub_one_le_exp_abs_sub_one (hσ i) _)
+
+/-- Local factorials record the complete incidence cost of a finite family. -/
+def boundaryFamilySourceBudget {I : Type*} [Fintype I] {n : ℕ}
+    (j k : I → CoTreeLink n) (t : ℝ) : ℝ :=
+  (∏i : I,boundaryPairCoefficient (j i) (k i))*(4/t)^(Fintype.card I)*
+    ∏l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      ((Fintype.card {i : I // l∈({j i,k i} : Finset (CoTreeLink n))}).factorial:ℝ)
+lemma boundaryFamilySourceBudget_nonneg {I : Type*} [Fintype I] {n : ℕ}
+    (j k : I → CoTreeLink n) {t : ℝ} (ht : 0≤t) : 0≤boundaryFamilySourceBudget j k t := by
+  unfold boundaryFamilySourceBudget
+  exact mul_nonneg (mul_nonneg
+    (Finset.prod_nonneg (fun i _ => (boundaryPairCoefficient_pos (j i) (k i)).le))
+    (pow_nonneg (div_nonneg (by norm_num) ht) _)) (Finset.prod_nonneg (fun _ _ => Nat.cast_nonneg _))
+
+lemma boundaryMayerEnvelope_le_source {I : Type*} [Fintype I] (n : ℕ)
+    {β r t : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius) (ht : 0<t)
+    (B : Finset (CoTreeLink n)) (s : I → Finset (CoTreeLink n))
+    (hs : ∀i,s i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)≤t/2)
+    {v : Field n} (hv : v∈patternSet n r B) :
+    boundaryMayerEnvelope n β r s j k v≤boundaryFamilySourceBudget j k t*
+      Real.exp (t*β*(∑l∈Finset.univ.biUnion (fun i : I => {j i,k i}),‖logChart (v l)‖^2)) := by
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hz (i : I) := abs_frozenBoundaryDifference_source_le n hβ hr hrr (s i) _
+    (fun l hl => (patternSet_collar_log_lt n hrπ B (s i) (hs i) hv l hl).le) (j i) (k i)
+  have h := prod_exp_sub_one_le_weighted_source (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (fun i => Finset.insert_nonempty _ _) (M := 2)
+    (fun i => by by_cases h : j i=k i <;> simp [h])
+    (fun i => boundaryPairCoefficient (j i) (k i))
+    (fun i => |frozenBoundaryDifference n β r (s i)
+      (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i)|)
+    (fun i => (boundaryPairCoefficient_pos (j i) (k i)).le)
+    (fun l => β*‖logChart (v l)‖^2) (fun l => mul_nonneg hβ0 (sq_nonneg _)) ht
+    (fun i => by simpa only [abs_abs,←Finset.mul_sum,boundaryPairCoefficient] using hz i) hcharge
+  norm_num only [Nat.cast_ofNat,mul_one,show (2:ℝ)*2=4 by norm_num] at h
+  simpa only [boundaryMayerEnvelope,boundaryFamilySourceBudget,←Finset.mul_sum,mul_assoc,
+    abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp_iff.mpr (abs_nonneg _)))] using h
+
+/-- A simultaneous second-moment bound under the original law. Half of the
+available source is reserved for taking the square. -/
+theorem original_boundaryMayerEnvelope_l2_bound {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/4) :
+    let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    let K := boundaryFamilySourceBudget j k (jointLogSourceScale/2)
+    let F := fun v => boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v
+    MemLp F 2 (reducedLaw n β 1) ∧
+      (∫v,(F v)^2 ∂reducedLaw n β 1)≤K^2*Real.exp ((U.card:ℝ)*(256*Real.log 2097152)) := by
+  let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+  let K := boundaryFamilySourceBudget j k (jointLogSourceScale/2)
+  let F := fun v => boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v
+  let G := fun v : Field n => Real.exp ((jointLogSourceScale/2)*β*(∑l∈U,‖logChart (v l)‖^2))
+  let J := fun v : Field n => Real.exp (jointLogSourceScale*β*(∑l∈U,‖logChart (v l)‖^2))
+  have ht := jointLogSourceScale_pos
+  have ht2 : 0<jointLogSourceScale/2 := by positivity
+  have hK : 0≤K := boundaryFamilySourceBudget_nonneg j k ht2.le
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
+  have hJ : Integrable J (reducedLaw n β 1) := integrable_exp_logCoordinateSet n hβ0.le ht.le U
+  have hGs (v : Field n) : (G v)^2=J v := by
+    dsimp only [G,J]
+    rw [pow_two,←Real.exp_add]
+    congr 1
+    ring
+  have hG : MemLp G 2 (reducedLaw n β 1) := by
+    apply (memLp_two_iff_integrable_sq (measurable_exp_logCoordinateSet n β (jointLogSourceScale/2) U).aestronglyMeasurable).mpr
+    change Integrable (fun v => (G v)^2) (reducedLaw n β 1)
+    simpa only [hGs] using hJ
+  have hm : Measurable F := measurable_finite_fiber_select (groupBad n r) (measurableSet_groupBad_event n hrπ)
+    (fun B => boundaryMayerEnvelope n β r (s B) j k) (fun B => measurable_boundaryMayerEnvelope n β r (s B) j k)
+  have hFpos (v : Field n) : 0≤F v := boundaryMayerEnvelope_nonneg n β r _ j k v
+  have hb (v : Field n) : F v≤K*G v :=
+    boundaryMayerEnvelope_le_source n hβ hr hrr ht2 (groupBad n r v) _ (hs _) j k
+      (fun l hl => by simpa only [div_div,show (2:ℝ)*2=4 by norm_num] using hcharge l hl) (by rw [patternSet_eq_groupBad];rfl)
+  have hF : MemLp F 2 (reducedLaw n β 1) := (hG.const_mul K).mono' hm.aestronglyMeasurable
+    (ae_of_all _ (fun v => by rw [Real.norm_eq_abs,abs_of_nonneg (hFpos v)];exact hb v))
+  refine ⟨hF,?_⟩
+  apply (integral_mono hF.integrable_sq (hJ.const_mul (K^2)) (fun v => ?_)).trans
+  · rw [integral_const_mul]
+    exact mul_le_mul_of_nonneg_left (reduced_logCoordinateSet_source_le n hβ0 U) (sq_nonneg K)
+  · have h := pow_le_pow_left₀ (hFpos v) (hb v) 2
+    simpa only [mul_pow,hGs] using h
+
+/-- Rare-event suppression and the entire interaction family are paid under
+one original expectation; no independence or conditional tail is used. -/
+theorem original_boundaryMayerEnvelope_event_le {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/4) (E : Set (Field n)) :
+    let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (∫v in E,boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+      boundaryFamilySourceBudget j k (jointLogSourceScale/2)*
+        Real.exp (((U.card:ℝ)*(256*Real.log 2097152))/2)*Real.sqrt ((reducedLaw n β 1).real E) := by
+  obtain ⟨hF,hF2⟩ := original_boundaryMayerEnvelope_l2_bound n hβ hr hrr s hs j k hcharge
+  have h := setIntegral_abs_le_sqrt hF E
+  simp only [abs_of_nonneg (boundaryMayerEnvelope_nonneg n β r _ j k _)] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hF2) (Real.sqrt_nonneg _)|>.trans_eq
+  rw [Real.sqrt_mul (sq_nonneg _),Real.sqrt_sq
+    (boundaryFamilySourceBudget_nonneg j k (div_nonneg jointLogSourceScale_pos.le (by norm_num))),←Real.exp_half]
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- A source-based cost for the exact independent-coordinate bad mask. -/
+def coordinateBadSourceCost (β r : ℝ) : ℝ :=
+  jointLogSourceScale*β*r^2-256*Real.log 2097152
+
+/-- Joint source moments imply a tail for the exact mask under its original
+reduced Wilson law. The logarithmic-chart null set is handled explicitly. -/
+theorem reduced_groupBad_tail_le (n : ℕ) {β r : ℝ} (hβ : 0<β) (hr : 0<r)
+    (S : Finset (CoTreeLink n)) :
+    (reducedLaw n β 1).real {v | S⊆groupBad n r v}≤
+      Real.exp (-coordinateBadSourceCost β r*(S.card:ℝ)) := by
+  let μ := reducedLaw n β 1
+  let G := fun v : Field n => Real.exp (jointLogSourceScale*β*(∑l∈S,‖logChart (v l)‖^2))
+  let ε := Real.exp (jointLogSourceScale*β*r^2*(S.card:ℝ))
+  have hε : 0<ε := Real.exp_pos _
+  have hinv : ∀ᵐv ∂μ,(fun l => expChart (logChart (v l)))=v :=
+    (withDensity_absolutelyContinuous _ _).ae_le ae_pi_expChart_logChart
+  have hsub : {v : Field n | S⊆groupBad n r v}≤ᵐ[μ]{v | ε≤G v} := by
+    filter_upwards [hinv] with v hv
+    intro hs
+    have hnorm (l : CoTreeLink n) (hl : l∈S) : r≤‖logChart (v l)‖ := by
+      have hb : v l∉chartBall r := (Finset.mem_filter.mp (hs hl)).2
+      by_contra hn
+      have hn' : ‖logChart (v l)‖<r := lt_of_not_ge hn
+      apply hb
+      exact ⟨logChart (v l),by simpa only [Metric.mem_ball,dist_zero_right] using hn',congrFun hv l⟩
+    have hsum : (S.card:ℝ)*r^2≤∑l∈S,‖logChart (v l)‖^2 := by
+      calc
+        _ =∑_l∈S,r^2 := by simp only [Finset.sum_const,nsmul_eq_mul]
+        _ ≤_ := Finset.sum_le_sum (fun l hl => (sq_le_sq₀ hr.le (norm_nonneg _)).mpr (hnorm l hl))
+    change Real.exp _≤Real.exp _
+    apply Real.exp_le_exp.mpr
+    have h := mul_le_mul_of_nonneg_left hsum (mul_nonneg jointLogSourceScale_pos.le hβ.le)
+    nlinarith
+  have hmono : μ.real {v | S⊆groupBad n r v}≤μ.real {v | ε≤G v} :=
+    ENNReal.toReal_mono (measure_ne_top μ _) (measure_mono_ae hsub)
+  have hM := mul_meas_ge_le_integral_of_nonneg
+    (μ := μ) (f := G) (ae_of_all _ (fun _ => (Real.exp_pos _).le))
+    (integrable_exp_logCoordinateSet n hβ.le jointLogSourceScale_pos.le S) ε
+  have hs := reduced_logCoordinateSet_source_le n hβ S
+  calc
+    _ ≤Real.exp ((S.card:ℝ)*(256*Real.log 2097152))/ε := by
+      apply (le_div_iff₀ hε).mpr
+      have h := (mul_le_mul_of_nonneg_left hmono hε.le).trans (hM.trans hs)
+      simpa only [mul_comm] using h
+    _ =_ := by
+      dsimp only [ε]
+      rw [←Real.exp_sub]
+      congr 1
+      unfold coordinateBadSourceCost
+      ring
+
+/-- The bad mask and every boundary factor share the same original field.
+No disjointness between bad sites and interaction endpoints is required. -/
+theorem original_boundaryMayerEnvelope_badSet_le {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/4) (S : Finset (CoTreeLink n)) :
+    let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (∫v in {v | S⊆groupBad n r v},boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+      boundaryFamilySourceBudget j k (jointLogSourceScale/2)*
+        Real.exp (((U.card:ℝ)*(256*Real.log 2097152)-coordinateBadSourceCost β r*(S.card:ℝ))/2) := by
+  have h := original_boundaryMayerEnvelope_event_le n hβ hr hrr s hs j k hcharge {v | S⊆groupBad n r v}
+  have ht := reduced_groupBad_tail_le n (couplingThreshold_pos.trans_le hβ) hr S
+  have hK := boundaryFamilySourceBudget_nonneg j k (t := jointLogSourceScale/2)
+    (div_nonneg jointLogSourceScale_pos.le (by norm_num))
+  apply h.trans
+  apply (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ht) (mul_nonneg hK (Real.exp_nonneg _))).trans_eq
+  rw [←Real.exp_half,mul_assoc,←Real.exp_add]
+  congr 2
+  ring
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments WilsonBlockElimination
+
+/-- Every original normalized plaquette covariance has a coupling-independent
+local budget. This includes coincident plaquettes and all contact pairs. -/
+theorem conditional_plaquette_covariance_abs_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    |covariance (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+      (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1)|≤
+      16*thermalLinkMoment 2 := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let F (q : Plaquette 4 (doubleIndex n)) : C(Fluctuation n,ℝ) :=
+    ⟨fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f)),by fun_prop⟩
+  have hmem (q : Plaquette 4 (doubleIndex n)) : MemLp (F q) 2 (conditionalLaw n β 1) :=
+    MemLp.of_bound (F q).continuous.aestronglyMeasurable ‖F q‖ (ae_of_all _ (F q).norm_coe_le_norm)
+  have hvar (q : Plaquette 4 (doubleIndex n)) : variance (F q) (conditionalLaw n β 1)≤16*thermalLinkMoment 2 := by
+    rw [variance_eq_sub (hmem q)]
+    simp only [Pi.pow_apply]
+    have h := conditional_plaquette_second_le n hβ q
+    change (∫f,(F q f)^2 ∂conditionalLaw n β 1)≤_ at h
+    linarith [sq_nonneg (∫f,F q f ∂conditionalLaw n β 1)]
+  have hC : 0≤16*thermalLinkMoment 2 := mul_nonneg (by norm_num) (thermalLinkMoment_pos 2).le
+  have h := abs_covariance_le_exp_of_variance_le (F p) (F q) (hmem p) (hmem q) hC
+    (t := 0) (by simpa using hvar p) (hvar q)
+  simpa only [F,ContinuousMap.coe_mk,neg_zero,zero_div,Real.exp_zero,mul_one] using h
+
+/-- The original-law contribution within any fixed distance has a uniform
+spatial row bound. No field event is conditioned on or excluded. -/
+theorem conditional_plaquette_near_weighted_sum (n : ℕ) {β η a : ℝ} (hβ : 0<β)
+    (hη : 0≤η) (ha : 0<a) (R : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (∑q∈Finset.univ.filter (fun q : Plaquette 4 (doubleIndex n) => WilsonMaxwellBlock.Spatial.separation p q≤R),
+      Real.exp (η*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+          (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1)|)≤
+      (16*thermalLinkMoment 2)*Real.exp ((η+a)*R)*(16*exponentialVolumeBound 4 a) := by
+  let C := 16*thermalLinkMoment 2
+  have hC : 0≤C := mul_nonneg (by norm_num) (thermalLinkMoment_pos 2).le
+  have he (q : Plaquette 4 (doubleIndex n)) (hq : WilsonMaxwellBlock.Spatial.separation p q≤R) :
+      Real.exp (η*WilsonMaxwellBlock.Spatial.separation p q)≤
+        Real.exp ((η+a)*R)*Real.exp (-a*WilsonMaxwellBlock.Spatial.separation p q) := by
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have h := mul_le_mul_of_nonneg_left hq (add_nonneg hη ha.le)
+    linarith
+  calc
+    _ ≤∑q∈Finset.univ.filter (fun q : Plaquette 4 (doubleIndex n) => WilsonMaxwellBlock.Spatial.separation p q≤R),
+        (C*Real.exp ((η+a)*R))*Real.exp (-a*WilsonMaxwellBlock.Spatial.separation p q) := by
+      apply Finset.sum_le_sum
+      intro q hq
+      have hc := conditional_plaquette_covariance_abs_le n hβ p q
+      have h := mul_le_mul (he q (Finset.mem_filter.mp hq).2) hc (abs_nonneg _) (by positivity)
+      convert h using 1 <;> ring
+    _ ≤∑q : Plaquette 4 (doubleIndex n),(C*Real.exp ((η+a)*R))*Real.exp (-a*WilsonMaxwellBlock.Spatial.separation p q) :=
+      Finset.sum_le_univ_sum_of_nonneg (fun _ => by positivity)
+    _ = (C*Real.exp ((η+a)*R))*(∑q : Plaquette 4 (doubleIndex n),Real.exp (-a*WilsonMaxwellBlock.Spatial.separation p q)) :=
+      (Finset.mul_sum _ _ _).symm
+    _ ≤_ := mul_le_mul_of_nonneg_left (WilsonMaxwellBlock.Spatial.sum_exp_separation_le ha p) (by positivity)
+
 theorem boundaryMayerProduct_le_weighted_source {I : Type*} [Fintype I] (n : ℕ)
     {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
     (B : Finset (CoTreeLink n)) (s : I → Finset (CoTreeLink n))
@@ -2242,22 +2530,9 @@ theorem boundaryMayerProduct_le_weighted_source {I : Type*} [Fintype I] (n : ℕ
         (∏l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
           ((Fintype.card {i : I // l∈({j i,k i} : Finset (CoTreeLink n))}).factorial:ℝ))*
         Real.exp (jointLogSourceScale*β*(∑l∈Finset.univ.biUnion (fun i : I => {j i,k i}),‖logChart (v l)‖^2)) := by
-  have hrπ : r≤Real.pi := (hrr.trans fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi])
-  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
-  have hz (i : I) := abs_frozenBoundaryDifference_source_le n hβ hr hrr (s i) _
-    (fun l hl => (patternSet_collar_log_lt n hrπ B (s i) (hs i) hv l hl).le) (j i) (k i)
-  have h := prod_exp_sub_one_le_weighted_source (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
-    (fun i => Finset.insert_nonempty _ _) (M := 2)
-    (fun i => by by_cases h : j i=k i <;> simp [h])
-    (fun i => boundaryPairCoefficient (j i) (k i))
-    (fun i => frozenBoundaryDifference n β r (s i)
-      (collarExterior n (s i) (fun l => logChart (v l))) (j i) (k i))
-    (fun i => (boundaryPairCoefficient_pos (j i) (k i)).le)
-    (fun l => β*‖logChart (v l)‖^2) (fun l => mul_nonneg hβ0 (sq_nonneg _))
-    jointLogSourceScale_pos
-    (fun i => by simpa only [←Finset.mul_sum,boundaryPairCoefficient] using hz i) hcharge
-  norm_num only [Nat.cast_ofNat,mul_one,show (2:ℝ)*2=4 by norm_num] at h
-  simpa only [boundaryMayerProduct,←Finset.mul_sum,mul_assoc] using h
+  have hdom := boundaryMayerEnvelope_dominates n β r s j k (fun _ => 1) (fun _ => by norm_num) v
+  have hsrc := boundaryMayerEnvelope_le_source n hβ hr hrr jointLogSourceScale_pos B s hs j k hcharge hv
+  simpa only [boundaryMayerProduct,boundaryFamilySourceBudget,one_mul] using hdom.trans hsrc
 
 /-- The source charge is a weighted sum at each link. There is no upper bound
 on incidence; the corresponding local factorials are retained explicitly. -/
