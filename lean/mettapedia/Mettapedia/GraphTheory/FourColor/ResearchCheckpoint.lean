@@ -113,6 +113,7 @@ import Mettapedia.GraphTheory.FourColor.KempePassiveCutAudit
 import Mettapedia.GraphTheory.FourColor.L0RimCoclosureAudit
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstructionAudit
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemanticsAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometryAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -168,6 +169,15 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0NativeShoreGeometry` derives the connected exterior and its reversed
+cyclic six-port return from independently admitted endpoint geometry.
+The source remains connected after deletion of at most two vertices,
+its facial walks have length at least five, and the replacement's have
+length at most six. The sole disconnected return would put both
+lengthening arcs in one face and increase its perimeter by two.
+The strict geometric reduction consumes the resulting guard. This is
+neither successful Kempe-class selection nor additional coverage.
 
 `L0BoundarySectorSemantics` recovers the ordered face-sector potential of
 every proper smaller-path input and interprets both pieces with actual edge

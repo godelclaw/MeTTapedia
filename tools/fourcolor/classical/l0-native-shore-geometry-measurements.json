@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-14",
+  "classification": "KERNEL_CHECKED_NATIVE_L0_EXTERIOR_GEOMETRY",
+  "result": "Native endpoint admission supplies a connected exterior and reversed cyclic six-port return. The only disconnected return increases one literal face by two.",
+  "independent_premises": [
+    "Literal L0 path and pentagonal-rim sewing with the same ordered matching",
+    "Source primal graph connected after deletion of any at most two vertices",
+    "Source bridgeless spherical cubic map with cyclic vertex rotations",
+    "Every source facial walk has length at least five",
+    "Every replacement facial walk has length at most six"
+  ],
+  "conclusion": "sideMultigraph outside is connected; matching.permCongr (returnCode outside) is p -> p-1.",
+  "actual_map_consumer": "L0NativeShoreGeometry.reduction_geometry, using FullereneL0Geometry.smaller_geometry",
+  "kernel_audit": {
+    "roots": 17,
+    "declarations": 10632,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false,
+    "original_configuration_certificate_dependency": false
+  },
+  "fresh_module_build_seconds": {
+    "L0NativeShoreGeometry": 3.6,
+    "L0NativeShoreGeometryAudit": 6.3
+  },
+  "cost_scope": "Fresh module compilation and kernel checking with existing dependencies available. No full clean build or before/after saving is claimed.",
+  "proof_source_bytes": {
+    "OpenTangleVertexSeparation": 8504,
+    "BoundaryAlternatingCycles": 5356,
+    "OpenTangleBoundaryCycles": 4533,
+    "OpenTangleInteriorFaces": 6421,
+    "L0ShoreBoundary": 14264,
+    "L0NativeShoreGeometry": 8076,
+    "L0NativeShoreGeometryAudit": 3875
+  },
+  "new_colouring_table_bytes": 0,
+  "new_graphs": 0,
+  "kernel_result_claimed": true,
+  "successful_choice_supply_proved": false,
+  "unrestricted_L0_refuted": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "program_result": {
+    "native_endpoint_vertices": [
+      40,
+      44
+    ],
+    "native_vertex_connectivity": [
+      3,
+      3
+    ],
+    "spherical_rotations_and_face_lengths_checked": true,
+    "path_port_owners": [
+      0,
+      2,
+      3,
+      3,
+      1,
+      0
+    ],
+    "exterior_components": 1,
+    "exterior_first_return": [
+      5,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "open_return_times": [
+      4,
+      3,
+      3,
+      4,
+      2,
+      4
+    ],
+    "unchanged_exterior_face_correspondence_checked": true,
+    "arc_length_increases": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "new_graphs": 0,
+    "colouring_selection_tested": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_native_shore_geometry.py": "cf683a7199f7cb48a182e80e65ec4e07287606e823d6df1c3f49810594d14b3f",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenTangleVertexSeparation.lean": "ed2aa8d027068fc2e700a152ea679f0025eeb8dfe59f0d4101f3598b36793605",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/BoundaryAlternatingCycles.lean": "ba2dedd90454b57ec545ca5cb5b5b9bd04d13de0db153ab8dd5d17bceeb64a79",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenTangleBoundaryCycles.lean": "bd13691bb2f058f8e6ef14e1682489ed82b24c2975a5b0968200f4f0d02fc323",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenTangleInteriorFaces.lean": "0322399a76c1d95b1a2ef08dc7d0e3c5f3a850cbf7cc5b22b0caa07862a40b56",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ShoreBoundary.lean": "f6164699d19da28a49e7b48b61a2ce37a12a56b1a0197dd546a2345456353175",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeShoreGeometry.lean": "f3fcd4313e7ccb8bcdb5cb4e87788a184b827f71e845296097e799b1b0a0575f",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeShoreGeometryAudit.lean": "6917dfd1b900f9e75a6d8b819cc83c5554ec4c55bfd7e75f79fc89a699345ad8"
+    }
+  }
+}

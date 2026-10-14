@@ -446,6 +446,27 @@ smaller-path relation, using the general rim interpretation. Thus the three
 conditions characterize direct extension on $S$; they do not restrict the
 allowed history or its endpoint to $S$.
 
+Native admission now supplies the exterior geometry used by these
+arguments. Suppose the source remains connected after deleting any two
+vertices, its facial walks have length at least five, and the literal
+expansion's have length at most six. Every exterior component must attach
+to at least three distinct path vertices, so the six ports permit at most
+two components. Ordered first returns and the spherical sewing equation
+leave exactly one disconnected possibility,
+$\tau=(2,0,1,5,3,4)$ in image notation. Its two lengthening arcs lie on the
+same old face. The replacement increases that face's perimeter by exactly
+two, contradicting the upper bound of six. Thus the exterior is connected and
+its return is the reversed six-cycle.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometry.connected_and_cyclic}
+The exact return law retains the supplied port names, and the existing
+strict geometric reduction consumes the derived guard.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometry.reduction_geometry}
+This proves the guard for every admitted native occurrence; it does not
+supply a successful colouring choice. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-native-shore-geometry-measurements.json}{source replay}
+checks its ordered coordinates on the preserved $40/44$ occurrence;
+that concrete admission check remains program evidence.
+
 The primary open statement remains that \emph{every} admitted physical
 exterior class meeting $S$ reaches the checked finishing domain. A supplied
 minimum, a locally improving score, or existence of some larger colouring

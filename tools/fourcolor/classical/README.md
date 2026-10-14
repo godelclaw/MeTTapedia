@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [native L0 shore geometry](l0-native-shore-geometry-measurements.json)
+now derives two previously explicit guards: the exterior is connected and
+its six ordered ports have reversed cyclic first return. The kernel proof
+uses actual source vertex deletion, spherical sewing and literal face
+perimeters. A disconnected shore would increase one old face by two,
+contradicting native pentagonal/hexagonal endpoints. The existing strict
+geometric reduction consumes the result. Successful Kempe-class selection
+remains open; no catalogue reduction is credited. The source replay reuses
+the preserved 40/44 occurrence, without additional graph or colouring data:
+`python3 tools/fourcolor/classical/check_l0_native_shore_geometry.py --check`.
+
 The [two-phase selection replay](l0-two-phase-selection-measurements.json)
 rejects a bounded native selector. One proper path input misses the exact
 87-word finishing domain after all 352 choices of two successive colour-pair
