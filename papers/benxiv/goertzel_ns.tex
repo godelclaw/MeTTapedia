@@ -588,6 +588,15 @@ the remaining fluctuation self-stretching requires its original-history
 price. Thus mean generation does not undo the known restricted theorem,
 but it excludes treating the initial cancellation as invariant.
 
+Section~\ref{sec:current-quantified-layer} quantifies the viscous layer
+and gives a complete stretching allowance in a larger explicit regime
+of that family. The full approximation error carries the generated mean
+into a small Wiener regime. The resulting original strain cap allows a
+dimensionless amplitude proportional to $\log N$, beyond the previously
+used quadratic-exponential sufficient condition. The proof remains
+restricted by a small complete remainder at release; arbitrary data
+and whole-space transfer remain open.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -17229,6 +17238,183 @@ operator balances and signs are exactly checked. Their local PDE
 transfer and all-prefix energy bound are analytic, not new Lean
 certification. No singularity or unlimited renewal is constructed.
 
+\subsection{A quantified viscous layer and complete stretching payment}
+\label{sec:current-quantified-layer}
+
+The previous local mean calculation can coexist with complete history
+control. The following analytic estimate keeps that mean inside the full
+error and quantifies the amplitude dependence of the earlier oscillatory
+layer construction. It improves the explicit sufficient condition used
+in Section~\ref{sec:current-large-carrier-pressure}, without claiming an
+optimal threshold or priority over all large-data results.
+
+\begin{proposition}[Original-data payment through a viscous layer]
+On the normalized period-$2\pi$ torus, let $\nu>0$, $N\ge2$ be an integer,
+$M\ge0$, and $a^2+b^2=2$. Arbitrary translations of the initial datum
+\[
+ u_0=\nu NM\cos(Nz)(a\sin y,b\sin x,0)
+\]
+are allowed. Define
+\begin{equation}\label{eq:current-quantified-layer-conditions}
+\begin{aligned}
+ T&=4\log N,& A&=3600M+2550M^2/N,\\
+ \rho&=20000N^{-2}M^3(1+M/N)e^A,&
+ \sigma&=72MN^{-3}+102M^2N^{-8}+12N\rho.
+\end{aligned}
+\end{equation}
+If $1600T\rho\le1$ and $\sigma\le1/4$, the smooth unforced evolution
+is global. With $W_1(u)=\sum_{k\ne0}|k||\widehat u(k)|$ and
+$Z_0=\nu^2N^2M^2(N^2+1)/2$, it satisfies
+\begin{equation}\label{eq:current-quantified-layer-payment}
+\begin{aligned}
+ \int_0^\infty W_1(u)&\le B:=72M+51M^2/N+12T\rho+2\sigma,\\
+ Z(t)&\le Z_0e^{2B},\\
+ 2\int_0^t|g(u-\operatorname{average}_z u)|
+       &\le K:=Z_0(e^{2B}-1).
+\end{aligned}
+\end{equation}
+All constants are fixed by the original datum; the allowance is not reset
+when the initial layer ends.
+\end{proposition}
+
+\begin{proof}
+Write $\delta=N^{-1}$, $\theta=Nz$, $\tau=\nu N^2t$ and
+$u=\nu N U(x,y,\theta,\tau)$. On the fixed three-torus put
+$D_\delta=(\delta\partial_x,\delta\partial_y,\partial_\theta)$,
+and let $P_\delta$ project perpendicular to
+$(\delta k_1,\delta k_2,k_3)$. The lifted equation is exactly
+$U_\tau=D_\delta^2U-P_\delta[(U\cdot D_\delta)U]$.
+Set $V=(a\sin y,b\sin x,0)$ and $G=(V\cdot\nabla_h)V$.
+This $G=ab(\sin x\cos y,\cos x\sin y,0)$ is a horizontal gradient.
+The full first response is
+\begin{equation}\label{eq:current-quantified-layer-profile}
+\begin{aligned}
+ \alpha&=1+\delta^2,&\beta&=4+2\delta^2,\\
+ H&=Me^{-\alpha\tau}\cos\theta\,V,&
+ W&=P_\delta[G\cos(2\theta)],\\
+ Q&=-\frac{\delta M^2}{4}(e^{-2\alpha\tau}-e^{-\beta\tau})W.
+\end{aligned}
+\end{equation}
+In fact
+\[
+ W_h=\frac{2G_h\cos(2\theta)}{2+\delta^2},\qquad
+ W_3=-\frac{2\delta ab\cos x\cos y\sin(2\theta)}{2+\delta^2}.
+\]
+Thus $D_\delta^2W=-\beta W$, $\beta-2\alpha=2$, and
+$Q_\tau-D_\delta^2Q=-P_\delta[(H\cdot D_\delta)H]$, with $Q(0)=0$.
+Both pressure and the third velocity component are retained.
+
+Use the Fourier norm
+$\|f\|_{H^4}^2=\sum_k(1+|k|^2)^4|\widehat f(k)|^2$.
+The bounds $W_0(f),W_1(f)\le6\|f\|_{H^4}$ follow from counting at
+most $26n^2$ lattice points on the $n$th maximum-norm shell and bounding
+the relevant series by $1+26(6/5)<36$ and $26(4/3)<36$.
+The product constant is $96$, using
+$\langle p+q\rangle^4\le8(\langle p\rangle^4+\langle q\rangle^4)$.
+The transport commutator constant is $192$, using
+\[
+ |\langle p+q\rangle^4-\langle q\rangle^4|
+ \le16|p|(\langle p\rangle^3+\langle q\rangle^3).
+\]
+These are Euclidean vector-coefficient estimates. Orthogonality and
+commutation of $P_\delta$, together with $\delta\le1$, make them
+uniform in the lifted equation.
+
+For $U_{\rm app}=H+Q$, the finite profiles give
+\begin{equation}\label{eq:current-quantified-layer-residual}
+\begin{aligned}
+ \|H\|_{H^5}&\le12Me^{-\tau},&
+ \|Q\|_{H^5}&\le17\delta M^2e^{-2\tau},\\
+ \|Q_3\|_{H^5}&\le12\delta^2M^2e^{-2\tau},\\
+ \|\mathrm{Res}\|_{H^4}&\le
+ 60000(\delta^2M^3e^{-3\tau}+\delta^3M^4e^{-4\tau}).
+\end{aligned}
+\end{equation}
+The residual retains the three terms $H\cdot D_\delta Q$,
+$Q\cdot D_\delta H$ and $Q\cdot D_\delta Q$, after projection.
+The first uses $H_3=0$; the others use the displayed bound on $Q_3$.
+Their mixed coefficients sum to at most $52992$ and their quadratic
+coefficients to at most $47328$. The profile norm bounds use
+$3^5/2\le12^2$, $7^5/4\le68^2$ and $7^5/8\le48^2$, with $|ab|\le1$.
+
+The complete error $E=U-U_{\rm app}$, including its generated mean,
+starts at zero. Transport cancellation and the preceding constants yield
+\begin{equation}\label{eq:current-quantified-layer-error}
+\begin{aligned}
+ e'&\le300\|U_{\rm app}\|_{H^5}e+200e^2+\|\mathrm{Res}\|_{H^4},
+       &&e=\|E\|_{H^4},\\
+ \int_0^\infty300\|U_{\rm app}\|_{H^5}&\le A,&
+ \int_0^\infty\|\mathrm{Res}\|_{H^4}&\le I:=\rho e^{-A}.
+\end{aligned}
+\end{equation}
+After the decreasing integrating factor, a first crossing of $2I$
+before $T$ would give $2I\le I+800e^AI^2T\le3I/2$.
+For $M>0$ this is impossible, so $e\le2\rho$ through $T$;
+$M=0$ is immediate. Galerkin approximation and this bound continue the
+actual solution through $T$. For each fixed $\delta>0$ the diffusion is
+elliptic; no inverse ellipticity constant is used in the error estimate.
+Higher regularity propagates from the bounded $H^4$ norm.
+
+At $t_*=T/(\nu N^2)$, all error modes satisfy
+\[
+ \frac{W_0(u(t_*))}{\nu}
+ \le6N(12Me^{-T}+17\delta M^2e^{-2T}+2\rho)=\sigma.
+\]
+The physical frequency $(k_1,k_2,Nk_3)$ has length at most $N|k|$,
+so the gradient integral before release is at most
+$72M+51M^2/N+12T\rho$.
+After release, the complete mean-zero Fourier equation gives
+\[
+ W_0'+\nu W_2\le W_0W_1,\qquad W_1\le W_2.
+\]
+Starting from $W_0\le\nu/4$, continuity keeps $W_0\le\nu/4$ and
+$W_0'+(\nu/2)W_2\le0$. Hence the remaining integral of $W_1$ is at
+most $2\sigma$. This is the standard small Wiener argument, with every
+generated Fourier mode retained.
+
+The actual enstrophy identity gives
+$Z'+2\nu D\le2W_1Z$. The resulting uniform order-one bound excludes
+a finite endpoint by the established continuation criterion. Uniqueness
+identifies every original smooth prefix with this evolution.
+For $w=u-\operatorname{average}_zu$, Fourier projection gives
+$\|\nabla w\|_\infty\le W_1(u)$ and
+$\|\operatorname{curl}w\|_2^2\le Z$. Integrating
+$2|g(w)|\le2W_1Z_0\exp(2\int_0^tW_1)$ proves the stated price.
+\end{proof}
+
+For $M=(\log N)/7200$, $e^A=N^{1/2}e^{O((\log N)^2/N)}$, so
+$N\rho=O((\log N)^3N^{-1/2})\to0$ and both original conditions hold
+for all sufficiently large $N$. The heat definition of the dimensionless
+Besov norm gives
+\[
+ \sup_{s>0}\sqrt{s}\,\|e^{s\Delta}(u_0/\nu)\|_\infty
+   =\frac{NM}{\sqrt{e(N^2+1)}}\longrightarrow\infty.
+\]
+The earlier sufficient condition
+$64C^2M^2N^{-5/8}e^{16C^2M^2}\le1$ fails on this sequence for every
+fixed $C>0$. This is a comparison of the displayed conditions, not a
+claim that every other known theorem fails there.
+
+An explicit integer family is $M=m$, $N=2^{8192m}$ for every integer
+$m\ge1$. The elementary bounds $m\le2^m$, $e<3<4$ and $\log2<1$
+give $\rho\le2^{18-9181m}$, $1600T\rho\le2^{44-9180m}<1$, and
+$\sigma\le2^{7-24575m}+2^{7-65534m}+2^{22-989m}<1/4$.
+
+The argument builds on the earlier full initial-layer estimate and the
+Wiener-space method of \href{https://arxiv.org/abs/1203.2699}{Lei--Lin},
+with periodic existence developed by
+\href{https://arxiv.org/abs/2205.12383}{Ambrose, Lopes Filho and
+Nussenzveig Lopes}. Its constants are conservative. Fixed $N$ with
+unrestricted amplitude, arbitrary data and whole-space transfer remain
+open. A general oscillatory envelope can leave a large three-dimensional
+descendant; the earlier release example prevents simply deleting it.
+
+QCL1--QCL9 in \path{quantified_carrier_layer.py} retain 154 dependency
+pins, full physical Fourier fixtures, opposite signs, unequal amplitudes,
+a shifted phase, the generated mean and independent all-frequency
+pressure calculations. The Sobolev bootstrap, complete PDE history and
+continuation are analytic, not newly Lean-certified.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -17285,6 +17471,11 @@ Generated mean circulation and return
    history and original signed kinetic price
  & Initial cancellation is not invariant; existing mean compensation
    leaves actual fluctuation self-stretching unpaid \\
+Quantified viscous release and stretching
+ & Analytic explicit all-time gradient and fluctuation prices;
+   exact pressure, complete residual and generated-mean checks
+ & Original frequency-amplitude conditions; small full remainder at
+   release; arbitrary data and whole space remain open \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

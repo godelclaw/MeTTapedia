@@ -181,6 +181,19 @@ history estimate. The local PDE transfer is analytic with exact algebra,
 not newly Lean-certified; no complete-history or singularity claim follows
 from this finite-order result.
 
+The [quantified viscous layer](labs/README.md#a-quantified-viscous-layer-pays-the-complete-fluctuation-history)
+now gives an analytic complete-history stretching allowance in a larger
+explicit regime of that oscillatory family. Its full decaying approximation
+and error retain the generated mean, pressure and every later mode. An
+amplitude-dependent Sobolev estimate brings the actual flow into the standard
+small Wiener regime; both intervals are paid by one original gradient-integral
+bound. The dimensionless amplitude can grow as a small multiple of log N,
+beyond the previously used quadratic-exponential sufficient condition.
+The constants are conservative, and a small complete remainder at release
+is still required. Fixed-frequency arbitrary amplitudes, general data and
+whole-space transfer remain open. Exact finite and symbolic checks support
+the analytic proof; no new Lean PDE theorem or priority claim is made.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

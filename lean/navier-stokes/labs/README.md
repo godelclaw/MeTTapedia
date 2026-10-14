@@ -74189,3 +74189,214 @@ claimed to be a reached state. The local PDE argument and all-prefix
 energy bound remain analytic. No Lean declarations or axioms change.
 
     python3 lean/navier-stokes/labs/carrier_mean_renewal.py
+## A quantified viscous layer pays the complete fluctuation history
+
+`quantified_carrier_layer.py` checks the finite identities supporting an
+analytic all-time estimate for a larger amplitude-frequency regime of the
+preceding oscillatory family. It reuses the actual initial-layer method of
+`oscillatory_parent_release.py`, makes its amplitude dependence explicit,
+and connects the complete endpoint to the standard small Wiener regime.
+The generated mean is part of the error, not set to zero. This is not an
+arbitrary-data theorem or a claim of novelty over every published large-data
+result. The precise improvement is over the sufficient condition used in
+the preceding Chemin--Gallagher application.
+
+### Original conditions and full-history conclusion
+
+On the normalized period-2pi torus, let nu>0, integer N>=2 and M>=0. Take
+
+```text
+u0=nu N M cos(Nz+phi) (a sin(y+eta), b sin(x+xi), 0),
+a^2+b^2=2,                    delta=1/N, T=4 log N.
+A=3600 M+2550 M^2/N,
+rho=20000 N^-2 M^3(1+M/N) exp(A),
+sigma=72 M N^-3+102 M^2 N^-8+12 N rho.
+1600 T rho<=1,                sigma<=1/4.                  (QCL1)
+```
+
+All three phases and both normalized horizontal amplitudes are allowed.
+These are conditions on the original datum. Under QCL1 the actual smooth
+unforced evolution is global and, with W1(u)=sum_(k!=0)|k||u_hat(k)|,
+
+```text
+integral_0^infinity W1(u) <= B,
+B=72 M+51 M^2/N+12 T rho+2 sigma,
+Z(t)<=Z0 exp(2B),       Z0=nu^2 N^2 M^2(N^2+1)/2.           (QCL2)
+```
+
+For its ACTUAL fluctuation w=u-average_z u, this gives the stronger
+unsigned all-prefix payment
+
+```text
+2 integral_0^t |g(w)| <= K,   K=Z0[exp(2B)-1],
+g(w)=integral curl(w) dot ((curl(w) dot grad)w).             (QCL3)
+```
+
+In particular QCL3 supplies the open residual contract (171) in this
+stated regime, with no dissipation share needed. No time, parent or
+allowance is reset at release. The all-data version remains open.
+
+### Exact decaying approximation with pressure
+
+Translations remove the phases for the calculation. Set theta=Nz,
+tau=nu N^2 t and u=nu N U(x,y,theta,tau). On the fixed three-torus let
+D_delta=(delta partial_x,delta partial_y,partial_theta), with orthogonal
+Fourier projector P_delta perpendicular to (delta k1,delta k2,k3).
+Then the actual lifted equation is
+
+```text
+U_tau=D_delta^2 U-P_delta[(U.D_delta)U].
+V=(a sin y,b sin x,0),   G=(V.grad_h)V,
+alpha=1+delta^2,        beta=4+2delta^2,
+H=M exp(-alpha tau)cos(theta)V,
+W=P_delta[G cos(2theta)],
+Q=-(delta M^2/4)[exp(-2alpha tau)-exp(-beta tau)] W.         (QCL4)
+```
+
+Here G=ab(sin x cos y,cos x sin y,0) is a horizontal gradient, so
+P_delta G=0. The projected oscillatory source is exactly
+
+```text
+W_h=2G_h cos(2theta)/(2+delta^2),
+W_3=-2delta ab cos x cos y sin(2theta)/(2+delta^2),
+D_delta^2 W=-beta W,       beta-2alpha=2,
+Q_tau-D_delta^2 Q=-P_delta[(H.D_delta)H], Q(0)=0.           (QCL5)
+```
+
+The vertical response and pressure are retained. U_app=H+Q is an
+approximation, not a separately forced physical flow. Its complete
+residual consists of H.D_delta Q, Q.D_delta H and Q.D_delta Q after
+projection. Each is retained below. Its error E=U-U_app includes every
+unrepresented mode and the generated mean. For a=b=1, the earlier mean
+coefficient becomes delta^3 M^4 q_N tau^3 W_mean in E; it is nonzero.
+
+### Uniform error with explicit amplitude dependence
+
+Use ||f||H4^2=sum_k(1+|k|^2)^4|f_hat(k)|^2, and similarly H5.
+The Fourier embeddings W0(f),W1(f)<=6||f||H4 follow from lattice shells:
+there are at most 26n^2 indices with max|k_j|=n. Their squared constants
+are bounded respectively by 1+26(6/5)<36 and 26(4/3)<36, using integral
+bounds for the sums of n^-6 and n^-4.
+
+The product estimate has constant 96. Indeed, writing ell_k=sqrt(1+|k|^2),
+ell_(p+q)^4<=8(ell_p^4+ell_q^4), followed by convolution and W0<=6H4,
+gives ||fg||H4<=96||f||H4||g||H4. The transport commutator has constant
+192: use
+
+```text
+|ell_(p+q)^4-ell_q^4|<=16|p|(ell_p^3+ell_q^3)
+```
+
+and W1<=6H4 on its two convolution terms. These estimates also apply
+to vector dot products with Euclidean coefficient norms. P_delta is
+self-adjoint, commutes with derivatives and has norm at most one;
+all entries of D_delta have magnitude at most the corresponding ordinary
+derivative. Thus the constants are uniform for 0<delta<=1/2.
+
+The finite profiles give
+
+```text
+||H||H5 <=12 M exp(-tau),
+||Q||H5 <=17 delta M^2 exp(-2tau),
+||Q_3||H5 <=12 delta^2 M^2 exp(-2tau).
+||Res||H4 <=60000[delta^2 M^3 exp(-3tau)
+                         +delta^3 M^4 exp(-4tau)].         (QCL6)
+```
+
+The squared H5 norms of cos(theta)V, G cos(2theta), and
+ab cos x cos y sin(2theta) are bounded by 3^5/2, 7^5/4 and 7^5/8.
+For the first mixed residual, H_3=0 supplies the extra delta.
+For the other terms use the displayed Q_3 bound. The three mixed
+coefficients total at most 96(12*17+17*12+12*12)=52992, and the two
+quadratic coefficients at most 96(17*17+12*17)=47328. Both fit 60000.
+
+Transport cancellation and the commutator estimate give, for e=||E||H4,
+in upper-derivative/integrated form,
+
+```text
+e'<=300||U_app||H5 e+200e^2+||Res||H4,   e(0)=0,
+integral_0^infinity 300||U_app||H5<=A,
+integral_0^infinity ||Res||H4<=I,
+I=20000 delta^2 M^3(1+delta M),       rho=I exp(A).         (QCL7)
+```
+
+The linear constant is 192+96<=300 and the quadratic one 192<=200.
+After multiplying by the decreasing integrating factor, a first crossing
+of 2I before T would satisfy
+2I<=I+800 exp(A)I^2 T<=3I/2 under QCL1, a contradiction when M>0.
+M=0 is the zero solution. Hence e<=2rho through T. Galerkin approximation
+and the same uniform estimates justify the smooth local evolution and
+continue it through T; for each fixed delta>0 the diffusion is elliptic.
+No inverse ellipticity constant is used in QCL7. Higher regularity
+propagates once H4 remains bounded. This is an analytic PDE argument,
+not a consequence of the finite fixtures alone.
+
+### Release, continuation and one original price
+
+At physical time t_*=T/(nu N^2), Fourier pullback and W0<=6H4 give
+
+```text
+W0(u(t_*))/nu
+ <=6N[12M exp(-T)+17delta M^2 exp(-2T)+2rho]=sigma.        (QCL8)
+```
+
+Every mode of E participates in this bound. Before release,
+W1(u)dt<=6||U||H4 d tau, so its integral is at most
+72M+51M^2/N+12T rho. After release use the elementary mean-zero periodic
+Wiener estimate, writing a_j=sum_(k!=0)|k|^j|u_hat(k)|:
+
+```text
+a_0'+nu a_2<=a_0 a_1,    a_1<=a_2,
+a_0(t_*)<=nu sigma<=nu/4
+  ==> a_0'+(nu/2)a_2<=0,  integral_(t_*)^t a_1<=2sigma.   (QCL9)
+```
+
+The full Fourier convolution and the norm-one Leray projector prove the
+first inequality on every smooth prefix. A continuity bootstrap keeps
+a_0<=nu/4; no forcing is added at release. This reuses the classical
+Wiener-space method of [Lei--Lin](https://arxiv.org/abs/1203.2699) and its
+[periodic development](https://arxiv.org/abs/2205.12383), with the simple
+stronger a_0 smallness condition derived here directly. It does not
+require a new existence theorem for small data.
+
+The complete gradient integral is therefore at most B. The actual balance
+Z'+2nu D=2g(u)<=2a_1 Z yields Z<=Z0 exp(2 integral a_1) on every prefix,
+so the established H1 continuation framework excludes a finite endpoint.
+Local uniqueness gives the same estimate for every original smooth prefix.
+Since the vertical-mean filter only deletes Fourier coefficients,
+||grad w||infinity<=a_1 and ||curl w||2^2=||grad w||2^2<=Z. Integrating
+2|g(w)|<=2a_1 Z0 exp(2 integral_0^t a_1) proves QCL3. This is complete
+physical payment in the stated regime, not merely a paid initial window.
+
+### Coverage and limits
+
+Take M=(log N)/7200. Then exp(A)=N^(1/2)exp(O((log N)^2/N)), so
+N rho=O((log N)^3/N^(1/2)) tends to zero. Both original conditions QCL1
+hold for all sufficiently large N. The dimensionless heat norm
+sup_(s>0) sqrt(s)||exp(s Delta)(u0/nu)||infinity is
+exactly NM/sqrt(e(N^2+1)) and tends to infinity. Thus the amplitude
+parameter grows logarithmically with frequency, whereas the previously
+used condition 64C^2 M^2 N^(-5/8)exp(16C^2M^2)<=1 fails along this sequence
+for every fixed C>0. This comparison concerns those two explicit sufficient
+conditions, not an optimal threshold or a priority claim.
+
+There is also an explicit integer family: M=m and N=2^(8192m), m>=1.
+Using m<=2^m, e<3<4 and log(2)<1 gives A<=3600m+1 and
+rho<=2^(18-9181m). Then 1600T rho<=2^(44-9180m)<1, while the three
+terms of sigma are bounded by 2^(7-24575m), 2^(7-65534m) and
+2^(22-989m); their sum is less than 1/4. Thus the sufficient regime
+is nonempty at every integer value of the dimensionless amplitude.
+
+The constants are deliberately conservative and the sufficient frequencies
+can be extremely large. Fixed N and arbitrary M are not covered. The proof
+still requires a controlled decaying approximation and a small complete
+remainder at release. A general oscillatory envelope can leave a large
+three-dimensional descendant, as the earlier parent-release example shows;
+the argument cannot be transplanted to that case by discarding the descendant.
+Arbitrary-data payment and whole-space transfer remain open.
+
+QCL1--QCL9 retain 154 dependency pins, complete rational physical fixtures,
+opposite signs, unequal horizontal amplitudes, a shifted phase, the generated
+mean and independent symbolic pressure identities for all frequencies.
+Run `python3 labs/quantified_carrier_layer.py`. The Sobolev bootstrap,
+complete PDE history and continuation are analytic, not newly Lean-certified.
