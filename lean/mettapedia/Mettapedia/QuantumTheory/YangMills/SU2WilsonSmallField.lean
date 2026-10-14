@@ -176,25 +176,11 @@ theorem contDiff_orderedExpProduct {E : Type*} [NormedAddCommGroup E] [NormedSpa
 theorem norm_iteratedFDeriv_orderedExpProduct {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : Fin 4 → E →L[ℝ] ℍ) (hL : ∀ i,‖L i‖≤1) (x : E) (n : ℕ) :
     ‖iteratedFDeriv ℝ n (orderedExpProduct L) x‖≤4^n*Real.exp (4*‖x‖) := by
-  let f (i : Fin 4) := fun y => NormedSpace.exp (L i y)
-  have hf i : ContDiff ℝ ω (f i) := contDiff_quaternion_exp.comp (L i).contDiff
-  have he i k : ‖iteratedFDeriv ℝ k (f i) x‖≤1^k*Real.exp ‖x‖ := by
-    rw [one_pow,one_mul]
-    refine (norm_iteratedFDeriv_exp_comp_le (L i) (hL i) x k).trans (Real.exp_le_exp.mpr ?_)
-    exact ((L i).le_opNorm x).trans (mul_le_of_le_one_left (norm_nonneg _) (hL i))
-  have h01 := norm_iteratedFDeriv_mul_envelope (hf 0) (hf 1) (by norm_num : (0:ℝ)≤1)
-    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 0) (he 1)
-  have h23 := norm_iteratedFDeriv_mul_envelope (hf 2) (hf 3) (by norm_num : (0:ℝ)≤1)
-    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 2) (he 3)
-  have h := norm_iteratedFDeriv_mul_envelope ((hf 0).mul (hf 1)) ((hf 2).mul (hf 3))
-    (by norm_num : (0:ℝ)≤1+1) (by norm_num : (0:ℝ)≤1+1) (by positivity) (by positivity) x h01 h23 n
-  have hx : (Real.exp ‖x‖*Real.exp ‖x‖)*(Real.exp ‖x‖*Real.exp ‖x‖)=Real.exp (4*‖x‖) := by
-    simp only [←Real.exp_add]
-    congr 1
-    ring
-  norm_num only at h
-  rw [hx] at h
-  exact h
+  have he : orderedExpProduct L=orderedExpInterleave L (fun _ => 1) := by
+    funext y
+    simp only [orderedExpProduct,orderedExpInterleave,quaternion_one,mul_one]
+  rw [he]
+  exact norm_iteratedFDeriv_orderedExpInterleave L hL (fun _ => 1) x n
 
 abbrev PlaquetteVector := Fin 4 → Vector
 
@@ -4982,5 +4968,670 @@ theorem average_smallHaar_eq_frozenPartition (n : ℕ) (β : ℝ) {r : ℝ}
   rw [integral_congr_ae hprod,integral_div,integral_const_mul]
 
 end HaarReferenceConversion
+
+/-! ## Curvature-small patches at arbitrary retained backgrounds
+
+Left translation of the independent co-tree variables preserves Haar measure,
+the retained field and the exact conditional normalizer. A relative action
+provides a coercive comparison; the full derivative correction back to the
+Wilson action is bounded by the background plaquette curvature. Only
+plaquettes touched by the tangent field need satisfy the curvature bound.
+The linear score retains its background-energy contribution.
+-/
+
+namespace RelativeBackground
+
+def plaquetteHolonomy (R : Fin 4 → SU2) (A : PlaquetteVector) : ℍ :=
+  orderedExpInterleave plaquetteTangent ![R 0,R 1*(R 2)⁻¹,(R 3)⁻¹,1] A
+
+theorem plaquetteHolonomy_eq (R : Fin 4 → SU2) (A : PlaquetteVector) :
+    plaquetteHolonomy R A=quaternion (holonomy (fun i => expChart (A i)*R i)) := by
+  have hn (q : ℍ) : NormedSpace.exp (-q)=(NormedSpace.exp q)⁻¹ :=
+    NormedSpace.exp_neg_of_mem_ball ℝ (by
+      rw [NormedSpace.expSeries_radius_eq_top]
+      exact edist_lt_top _ _)
+  simp [plaquetteHolonomy,orderedExpInterleave,plaquetteTangent,holonomy,
+    quaternion_mul,quaternion_inv,quaternion_expChart,hn,mul_assoc]
+
+theorem contDiff_plaquetteHolonomy (R : Fin 4 → SU2) : ContDiff ℝ ω (plaquetteHolonomy R) :=
+  contDiff_orderedExpInterleave _ _
+
+theorem norm_iteratedFDeriv_plaquetteHolonomy (R : Fin 4 → SU2) (A : PlaquetteVector) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (plaquetteHolonomy R) A‖≤4^k*Real.exp (4*‖A‖) :=
+  norm_iteratedFDeriv_orderedExpInterleave _ norm_plaquetteTangent_le _ _ _
+
+def plaquette (R : Fin 4 → SU2) (A : PlaquetteVector) : ℝ := 1-realCLM (plaquetteHolonomy R A)
+
+theorem plaquette_eq (R : Fin 4 → SU2) (A : PlaquetteVector) :
+    plaquette R A=SU2WilsonBlockIntegration.potential (holonomy (fun i => expChart (A i)*R i)) := by
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [plaquette,plaquetteHolonomy_eq,realCLM_apply]
+
+theorem contDiff_plaquette (R : Fin 4 → SU2) : ContDiff ℝ ω (plaquette R) :=
+  contDiff_const.sub (realCLM.contDiff.comp (contDiff_plaquetteHolonomy R))
+
+def relativePlaquette (R : Fin 4 → SU2) (A : PlaquetteVector) : ℝ :=
+  1-realCLM (quaternionRightCLM (quaternion (holonomy R)⁻¹) (plaquetteHolonomy R A))
+
+theorem relativePlaquette_eq (R : Fin 4 → SU2) (A : PlaquetteVector) :
+    relativePlaquette R A=SU2WilsonBlockIntegration.potential
+      (holonomy (fun i => expChart (A i)*R i)*(holonomy R)⁻¹) := by
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [relativePlaquette,quaternionRightCLM_apply,plaquetteHolonomy_eq,realCLM_apply,
+    quaternion_mul,quaternion_inv]
+
+theorem contDiff_relativePlaquette (R : Fin 4 → SU2) : ContDiff ℝ ω (relativePlaquette R) :=
+  contDiff_const.sub (realCLM.contDiff.comp
+    ((quaternionRightCLM _).contDiff.comp (contDiff_plaquetteHolonomy R)))
+
+theorem norm_iteratedFDeriv_one_sub_clm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (T : ℍ →L[ℝ] ℝ) {f : E → ℍ} (hf : ContDiff ℝ ω f) {k : ℕ} (hk : k≠0) (x : E) :
+    ‖iteratedFDeriv ℝ k (fun y => 1-T (f y)) x‖≤‖T‖*‖iteratedFDeriv ℝ k f x‖ := by
+  change ‖iteratedFDeriv ℝ k ((fun _ : E => (1:ℝ))-(T ∘ f)) x‖≤_
+  rw [iteratedFDeriv_sub_apply contDiff_const.contDiffAt
+    ((T.contDiff.comp hf).of_le (by simp)).contDiffAt,
+    iteratedFDeriv_const_of_ne hk,Pi.zero_apply,zero_sub,norm_neg]
+  exact T.norm_iteratedFDeriv_comp_left hf.contDiffAt (by simp)
+
+theorem norm_iteratedFDeriv_plaquette (R : Fin 4 → SU2) {k : ℕ} (hk : k≠0) (A : PlaquetteVector) :
+    ‖iteratedFDeriv ℝ k (plaquette R) A‖≤4^k*Real.exp (4*‖A‖) := by
+  exact (norm_iteratedFDeriv_one_sub_clm realCLM (contDiff_plaquetteHolonomy R) hk A).trans
+    ((mul_le_mul norm_realCLM_le (norm_iteratedFDeriv_plaquetteHolonomy R A k)
+      (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+
+theorem plaquette_hessian_variation (R : Fin 4 → SU2) {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖iteratedFDeriv ℝ 2 (plaquette R) A-iteratedFDeriv ℝ 2 (plaquette R) 0‖≤
+      64*Real.exp 4*‖A‖ := by
+  have hd : Differentiable ℝ (iteratedFDeriv ℝ 2 (plaquette R)) :=
+    (contDiff_plaquette R).differentiable_iteratedFDeriv (by decide)
+  have hb : ∀ B∈Metric.closedBall (0:PlaquetteVector) 1,
+      ‖fderiv ℝ (iteratedFDeriv ℝ 2 (plaquette R)) B‖≤64*Real.exp 4 := by
+    intro B hB
+    rw [norm_fderiv_iteratedFDeriv]
+    refine (norm_iteratedFDeriv_plaquette R (by decide : 3≠0) B).trans ?_
+    have hn : ‖B‖≤1 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hB
+    norm_num only
+    gcongr
+    linarith
+  have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun x hx => hd x) hb
+    (convex_closedBall (0:PlaquetteVector) 1)
+    (Metric.mem_closedBall_self (by norm_num : (0:ℝ)≤1))
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA)
+  simpa only [sub_zero] using h
+
+/-- The complete curvature correction, with the background holonomy retained. -/
+def curvatureFunctional (R : Fin 4 → SU2) : ℍ →L[ℝ] ℝ :=
+  realCLM.comp (quaternionRightCLM (quaternion (holonomy R)⁻¹-1))
+
+theorem norm_curvatureFunctional_le (R : Fin 4 → SU2) :
+    ‖curvatureFunctional R‖≤‖quaternion (holonomy R)⁻¹-1‖ := by
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    ((mul_le_mul norm_realCLM_le (norm_quaternionRightCLM_le _) (norm_nonneg (quaternionRightCLM (quaternion (holonomy R)⁻¹-1))) zero_le_one).trans_eq
+      (one_mul _))
+
+theorem plaquette_sub_relative (R : Fin 4 → SU2) :
+    plaquette R-relativePlaquette R=curvatureFunctional R ∘ plaquetteHolonomy R := by
+  funext A
+  simp only [Pi.sub_apply,plaquette,relativePlaquette,Function.comp_apply,
+    curvatureFunctional,ContinuousLinearMap.comp_apply,quaternionRightCLM_apply,mul_sub,mul_one,map_sub]
+  ring
+
+theorem iteratedFDeriv_curvature_correction (R : Fin 4 → SU2) (k : ℕ) (A : PlaquetteVector) :
+    iteratedFDeriv ℝ k (plaquette R) A-iteratedFDeriv ℝ k (relativePlaquette R) A=
+      (curvatureFunctional R).compContinuousMultilinearMap
+        (iteratedFDeriv ℝ k (plaquetteHolonomy R) A) := by
+  rw [←iteratedFDeriv_sub_apply ((contDiff_plaquette R).of_le (by simp)).contDiffAt
+    ((contDiff_relativePlaquette R).of_le (by simp)).contDiffAt,plaquette_sub_relative]
+  exact (curvatureFunctional R).iteratedFDeriv_comp_left (contDiff_plaquetteHolonomy R).contDiffAt (by simp)
+
+theorem norm_curvature_correction_le (R : Fin 4 → SU2) (k : ℕ) (A : PlaquetteVector) :
+    ‖iteratedFDeriv ℝ k (plaquette R) A-iteratedFDeriv ℝ k (relativePlaquette R) A‖≤
+      ‖quaternion (holonomy R)⁻¹-1‖*(4^k*Real.exp (4*‖A‖)) := by
+  rw [iteratedFDeriv_curvature_correction]
+  exact ((curvatureFunctional R).norm_compContinuousMultilinearMap_le _).trans
+    (mul_le_mul (norm_curvatureFunctional_le R) (norm_iteratedFDeriv_plaquetteHolonomy R A k)
+      (norm_nonneg _) (norm_nonneg _))
+
+/-- Left translation preserves the exact retained field. -/
+def translatedField (n : ℕ) (v : Field n) (A : LogField n) : Field n := fun l => expChart (A l)*v l
+
+def translatedConfig (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) : FineConfig n :=
+  sectionField n c (translatedField n v A)
+
+@[simp] theorem translatedConfig_zero (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    translatedConfig n c v 0=sectionField n c v := by
+  change sectionField n c (fun l => expChart ((0:LogField n) l)*v l)=_
+  simp only [Pi.zero_apply,expChart_zero,one_mul]
+
+@[simp] theorem block_translatedConfig (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) :
+    blockField (translatedConfig n c v A)=c := block_sectionField n c _
+
+theorem translatedConfig_eq (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n)
+    (l : Link 4 (doubleIndex n)) :
+    translatedConfig n c v A l=expChart (extendField n A l)*sectionField n c v l := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first,extendField_first,expChart_zero,translatedConfig,
+      sectionField,chart_first,rawJoin_first,Pi.one_apply,one_mul]
+  · simp only [blockIndexEquiv_second,extendField_second,expChart_zero,translatedConfig,
+      sectionField,chart_second,rawJoin_first,Pi.one_apply,inv_one,one_mul]
+  · simp only [blockIndexEquiv_unused,extendField_unused,translatedConfig,sectionField,chart_unused]
+    split_ifs with h
+    · rw [rawJoin_tree n (1,1) _ j h,rawJoin_tree n (1,1) _ j h]
+      simp
+    · rw [rawJoin_cotree n (1,1) _ j h,rawJoin_cotree n (1,1) _ j h]
+      rfl
+
+def backgroundPlaquette (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (p : Plaquette 4 (doubleIndex n)) : Fin 4 → SU2 := fun i => sectionField n c v (linkAt p i)
+
+def translatedAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) : ℝ :=
+  totalAction (doubleIndex n) (translatedConfig n c v A)
+
+def relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) : ℝ :=
+  ∑ p : Plaquette 4 (doubleIndex n),relativePlaquette (backgroundPlaquette n c v p) (plaquetteField n p A)
+
+theorem translatedAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) :
+    translatedAction n c v A=∑ p : Plaquette 4 (doubleIndex n),
+      plaquette (backgroundPlaquette n c v p) (plaquetteField n p A) := by
+  rw [translatedAction,totalAction_apply]
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [plaquette_eq]
+  congr 2
+  funext i
+  exact translatedConfig_eq n c v A _
+
+theorem contDiff_translatedAction (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    ContDiff ℝ ω (translatedAction n c v) := by
+  rw [show translatedAction n c v=(fun A => ∑ p : Plaquette 4 (doubleIndex n),
+    plaquette (backgroundPlaquette n c v p) (plaquetteField n p A)) from funext (translatedAction_eq_sum n c v)]
+  exact ContDiff.sum (fun p _ => (contDiff_plaquette _).comp (plaquetteField n p).contDiff)
+
+theorem contDiff_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    ContDiff ℝ ω (relativeAction n c v) :=
+  ContDiff.sum (fun p _ => (contDiff_relativePlaquette _).comp (plaquetteField n p).contDiff)
+
+@[simp] theorem relativeAction_zero (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    relativeAction n c v 0=0 := by
+  unfold relativeAction
+  apply Finset.sum_eq_zero
+  intro p hp
+  rw [map_zero,relativePlaquette_eq]
+  simp only [Pi.zero_apply,expChart_zero,one_mul,mul_inv_cancel]
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,quaternion_one]
+  simp
+
+theorem relativeAction_nonneg (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) :
+    0≤relativeAction n c v A := by
+  apply Finset.sum_nonneg
+  intro p hp
+  rw [relativePlaquette_eq]
+  exact (SU2WilsonBlockIntegration.potential_bounds _).1
+
+theorem relativeAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) :
+    relativeAction n c v A=∑ p : Plaquette 4 (doubleIndex n),
+      SU2WilsonBlockIntegration.potential
+        (holonomy (fun i => translatedConfig n c v A (linkAt p i))*
+          (holonomy (backgroundPlaquette n c v p))⁻¹) := by
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [relativePlaquette_eq]
+  simp only [translatedConfig_eq,plaquetteField_apply,backgroundPlaquette]
+
+theorem coordinateAction_le_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) :
+    coordinateAction n (expField n A)≤6553600*relativeAction n c v A := by
+  have hb := sectionField_pair_energy_le n c (translatedField n v A) v
+  have he (l : Link 4 (doubleIndex n)) :
+      sectionField n c (translatedField n v A) l*(sectionField n c v l)⁻¹=
+        sectionConfig n 1 A l := by
+    change translatedConfig n c v A l*(sectionField n c v l)⁻¹=_
+    rw [translatedConfig_eq,mul_inv_cancel_right,sectionConfig_identity]
+  simp only [he,length_sq_potential,←Finset.mul_sum] at hb
+  change 4*(∑ l : Link 4 (doubleIndex n),SU2WilsonBlockIntegration.potential
+    (sectionField n 1 (expField n A) l))≤_ at hb
+  rw [sum_section_potential] at hb
+  change 4*coordinateAction n (expField n A)≤6553600*(4*∑ p : Plaquette 4 (doubleIndex n),
+    SU2WilsonBlockIntegration.potential
+      (holonomy (fun i => translatedConfig n c v A (linkAt p i))*
+        (holonomy (backgroundPlaquette n c v p))⁻¹)) at hb
+  rw [←relativeAction_eq_sum] at hb
+  linarith
+
+open Filter
+open scoped Topology
+
+theorem tendsto_relativeAction_div_square (n : ℕ) (c : CoarseConfig n) (v : Field n) (h : LogField n) :
+    Tendsto (fun t : ℝ => relativeAction n c v (t • h)/t^2) (𝓝[≠] 0)
+      (𝓝 (iteratedFDeriv ℝ 2 (relativeAction n c v) 0 (fun _ => h)/2)) := by
+  let L : ℝ →L[ℝ] LogField n := (ContinuousLinearMap.id ℝ ℝ).smulRight h
+  have hf : ContDiff ℝ 2 ((relativeAction n c v) ∘ L) :=
+    ((contDiff_relativeAction n c v).comp L.contDiff).of_le (by simp)
+  have hm : IsLocalMin ((relativeAction n c v) ∘ L) 0 := by
+    apply Filter.Eventually.of_forall
+    intro t
+    simpa only [Function.comp_apply,map_zero,relativeAction_zero] using relativeAction_nonneg n c v (L t)
+  have h0 : ((relativeAction n c v) ∘ L) 0=0 := by simp
+  have hi : iteratedDeriv 2 ((relativeAction n c v) ∘ L) 0=
+      iteratedFDeriv ℝ 2 (relativeAction n c v) 0 (fun _ => h) := by
+    rw [iteratedDeriv_eq_iteratedFDeriv,L.iteratedFDeriv_comp_right (contDiff_relativeAction n c v) 0 (by simp)]
+    simp [L]
+  have ht := tendsto_div_square_of_contDiff hf h0 hm.deriv_eq_zero
+  rw [hi] at ht
+  exact ht
+
+/-- The comparison Hessian has a fixed gap at every retained background. -/
+theorem relativeAction_hessian_zero_coercive (n : ℕ) (c : CoarseConfig n) (v : Field n) (h : LogField n) :
+    (∑ l : CoTreeLink n,‖h l‖^2)/6553600≤
+      iteratedFDeriv ℝ 2 (relativeAction n c v) 0 (fun _ => h) := by
+  have hh := (tendsto_relativeAction_div_square n c v h).const_mul 6553600
+  have hc := tendsto_coordinateAction_div_square n h
+  have he : ∀ᶠ t : ℝ in 𝓝[≠] 0,
+      coordinateAction n (expField n (t • h))/t^2≤6553600*(relativeAction n c v (t • h)/t^2) := by
+    apply Filter.Eventually.of_forall
+    intro t
+    simpa only [mul_div_assoc] using div_le_div_of_nonneg_right
+      (coordinateAction_le_relativeAction n c v (t • h)) (sq_nonneg t)
+  have hle := le_of_tendsto_of_tendsto hc hh he
+  linarith
+
+theorem iteratedFDeriv_translatedAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) (k : ℕ) :
+    iteratedFDeriv ℝ k (translatedAction n c v) A=
+      ∑ p : Plaquette 4 (doubleIndex n),
+        (iteratedFDeriv ℝ k (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p A)).compContinuousLinearMap
+          (fun _ => plaquetteField n p) := by
+  rw [show translatedAction n c v=(fun B => ∑ p : Plaquette 4 (doubleIndex n),
+    (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p B)) from funext (translatedAction_eq_sum n c v)]
+  rw [iteratedFDeriv_fun_sum_apply (f := fun p B => (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p B)) (fun p _ =>
+    (((contDiff_plaquette (backgroundPlaquette n c v p)).comp (plaquetteField n p).contDiff).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro p _
+  exact (plaquetteField n p).iteratedFDeriv_comp_right (contDiff_plaquette (backgroundPlaquette n c v p)) A (by simp)
+
+theorem translatedAction_hessian_variation (n : ℕ) (c : CoarseConfig n) (v : Field n) {A : LogField n} (hA : ‖A‖≤1) (h : LogField n) :
+    |iteratedFDeriv ℝ 2 (translatedAction n c v) A (fun _ => h)-
+      iteratedFDeriv ℝ 2 (translatedAction n c v) 0 (fun _ => h)|≤
+      4096*Real.exp 4*‖A‖*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  have hp (p : Plaquette 4 (doubleIndex n)) :
+      |iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)|≤
+       (64*Real.exp 4*‖A‖)*‖plaquetteField n p h‖^2 := by
+    have hn := plaquette_hessian_variation (backgroundPlaquette n c v p) ((norm_plaquetteField_apply_le n p A).trans hA)
+    have hv := (iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p A)-
+      iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0).le_opNorm (fun _ : Fin 2 => plaquetteField n p h)
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,
+      Finset.card_univ,Fintype.card_fin] at hv
+    refine hv.trans ?_
+    gcongr
+    exact hn.trans (by gcongr;exact norm_plaquetteField_apply_le n p A)
+  rw [iteratedFDeriv_translatedAction,iteratedFDeriv_translatedAction]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) (plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (64*Real.exp 4*‖A‖)*∑ p : Plaquette 4 (doubleIndex n),‖plaquetteField n p h‖^2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun p _ => hp p)
+    _ ≤ (64*Real.exp 4*‖A‖)*(64*∑ l : CoTreeLink n,‖h l‖^2) := by
+      gcongr
+      exact sum_plaquetteField_square_le n h
+    _ = _ := by ring
+
+theorem iteratedFDeriv_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (A : LogField n) (k : ℕ) :
+    iteratedFDeriv ℝ k (relativeAction n c v) A=
+      ∑ p : Plaquette 4 (doubleIndex n),
+        (iteratedFDeriv ℝ k (relativePlaquette (backgroundPlaquette n c v p)) (plaquetteField n p A)).compContinuousLinearMap
+          (fun _ => plaquetteField n p) := by
+  rw [show relativeAction n c v=(fun B => ∑ p : Plaquette 4 (doubleIndex n),
+    (relativePlaquette (backgroundPlaquette n c v p)) (plaquetteField n p B)) from rfl]
+  rw [iteratedFDeriv_fun_sum_apply (f := fun p B => (relativePlaquette (backgroundPlaquette n c v p)) (plaquetteField n p B)) (fun p _ =>
+    (((contDiff_relativePlaquette (backgroundPlaquette n c v p)).comp (plaquetteField n p).contDiff).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro p _
+  exact (plaquetteField n p).iteratedFDeriv_comp_right (contDiff_relativePlaquette (backgroundPlaquette n c v p)) A (by simp)
+
+def curvatureSize (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (p : Plaquette 4 (doubleIndex n)) : ℝ :=
+  ‖quaternion (holonomy (backgroundPlaquette n c v p))⁻¹-1‖
+
+theorem translatedAction_hessian_curvature_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (h : LogField n) :
+    |iteratedFDeriv ℝ 2 (translatedAction n c v) 0 (fun _ => h)-
+      iteratedFDeriv ℝ 2 (relativeAction n c v) 0 (fun _ => h)|≤
+      16*∑ p : Plaquette 4 (doubleIndex n),curvatureSize n c v p*‖plaquetteField n p h‖^2 := by
+  have hp (p : Plaquette 4 (doubleIndex n)) :
+      |iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (relativePlaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)|≤
+       (16*curvatureSize n c v p)*‖plaquetteField n p h‖^2 := by
+    have hn := norm_curvature_correction_le (backgroundPlaquette n c v p) 2 0
+    norm_num only [norm_zero,mul_zero,Real.exp_zero,mul_one,pow_succ,pow_zero] at hn
+    have hv := (iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0-
+      iteratedFDeriv ℝ 2 (relativePlaquette (backgroundPlaquette n c v p)) 0).le_opNorm
+      (fun _ : Fin 2 => plaquetteField n p h)
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hv
+    refine hv.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+    simpa only [curvatureSize,mul_comm] using hn
+  rw [iteratedFDeriv_translatedAction,iteratedFDeriv_relativeAction]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n),
+      |iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (relativePlaquette (backgroundPlaquette n c v p)) 0 (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex n),(16*curvatureSize n c v p)*‖plaquetteField n p h‖^2 :=
+      Finset.sum_le_sum (fun p _ => hp p)
+    _ = _ := by simp only [Finset.mul_sum,mul_assoc]
+
+/-- Only plaquettes touched by the tangent field need a curvature bound. -/
+theorem translatedAction_hessian_curvature_le (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (h : LogField n) {δ : ℝ} (hδ : 0≤δ)
+    (hc : ∀ p,plaquetteField n p h≠0 → curvatureSize n c v p≤δ) :
+    |iteratedFDeriv ℝ 2 (translatedAction n c v) 0 (fun _ => h)-
+      iteratedFDeriv ℝ 2 (relativeAction n c v) 0 (fun _ => h)|≤
+      1024*δ*(∑ l : CoTreeLink n,‖h l‖^2) := by
+  apply (translatedAction_hessian_curvature_sum n c v h).trans
+  calc
+    _ ≤ 16*∑ p : Plaquette 4 (doubleIndex n),δ*‖plaquetteField n p h‖^2 := by
+      apply mul_le_mul_of_nonneg_left ?_ (by norm_num)
+      apply Finset.sum_le_sum
+      intro p _
+      by_cases hp : plaquetteField n p h=0
+      · simp only [hp,norm_zero,zero_pow (by decide : 2≠0),mul_zero]
+        exact le_rfl
+      · exact mul_le_mul_of_nonneg_right (hc p hp) (sq_nonneg _)
+    _ = (16*δ)*∑ p : Plaquette 4 (doubleIndex n),‖plaquetteField n p h‖^2 := by
+      rw [←Finset.mul_sum,mul_assoc]
+    _ ≤ (16*δ)*(64*∑ l : CoTreeLink n,‖h l‖^2) :=
+      mul_le_mul_of_nonneg_left (sum_plaquetteField_square_le n h) (by positivity)
+    _ = _ := by ring
+
+def curvatureRadius : ℝ := 1/(4096*6553600)
+def chartRadius : ℝ := 1/(16384*6553600*Real.exp 4)
+
+theorem curvatureRadius_pos : 0<curvatureRadius := by norm_num [curvatureRadius]
+theorem chartRadius_pos : 0<chartRadius := by unfold chartRadius;positivity
+
+theorem chartRadius_le_one : chartRadius≤1 := by
+  have he : 1≤Real.exp 4 := Real.one_le_exp (by norm_num)
+  unfold chartRadius
+  exact (div_le_one (by positivity)).mpr (by nlinarith)
+
+/-- Coercivity of the actual Wilson action, permitting arbitrary distant background curvature. -/
+theorem translatedAction_hessian_coercive (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    {A : LogField n} (hA : ‖A‖≤chartRadius) (h : LogField n)
+    (hc : ∀ p,plaquetteField n p h≠0 → curvatureSize n c v p≤curvatureRadius) :
+    (∑ l : CoTreeLink n,‖h l‖^2)/13107200≤
+      iteratedFDeriv ℝ 2 (translatedAction n c v) A (fun _ => h) := by
+  have hz := relativeAction_hessian_zero_coercive n c v h
+  have hc' := translatedAction_hessian_curvature_le n c v h curvatureRadius_pos.le hc
+  have hv := translatedAction_hessian_variation n c v (hA.trans chartRadius_le_one) h
+  have hr : 4096*Real.exp 4*chartRadius=(1:ℝ)/26214400 := by
+    unfold chartRadius
+    field_simp
+    ring
+  have hp : 4096*Real.exp 4*‖A‖*(∑ l : CoTreeLink n,‖h l‖^2)≤
+      (∑ l : CoTreeLink n,‖h l‖^2)/26214400 := by
+    calc
+      _ ≤ 4096*Real.exp 4*chartRadius*(∑ l : CoTreeLink n,‖h l‖^2) := by gcongr
+      _ = _ := by rw [hr];ring
+  have hl := (abs_le.mp (hv.trans hp)).1
+  have hcL := (abs_le.mp hc').1
+  norm_num only [curvatureRadius] at hcL
+  linarith
+
+@[fun_prop] theorem continuous_translatedField (n : ℕ) (v : Field n) : Continuous (translatedField n v) := by
+  apply continuous_pi
+  intro l
+  exact (continuous_expChart.comp (continuous_apply l)).mul continuous_const
+
+@[fun_prop] theorem continuous_translatedConfig (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    Continuous (translatedConfig n c v) :=
+  (continuous_sectionField n c).comp (continuous_translatedField n v)
+
+theorem measurePreserving_translatedField (n : ℕ) (v : Field n) :
+    MeasurePreserving (translatedField n v) (Measure.pi (fun _ => logHaar)) (volume : Measure (Field n)) :=
+  (measurePreserving_mul_right volume v).comp (measurePreserving_expField n)
+
+/-- The actual conditional Wilson law in a translated chart. -/
+def translatedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) : Measure (LogField n) :=
+  (Measure.pi (fun _ : CoTreeLink n => logHaar)).withDensity (fun A =>
+    ENNReal.ofReal (fineDensity n β (translatedConfig n c v A)/coarseDensity n β c))
+
+theorem map_translatedField_translatedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) :
+    (translatedLaw n β c v).map (translatedField n v)=reducedLaw n β c := by
+  apply Measure.ext
+  intro s hs
+  rw [Measure.map_apply (continuous_translatedField n v).measurable hs,translatedLaw,
+    withDensity_apply _ ((continuous_translatedField n v).measurable hs),reducedLaw_eq,
+    withDensity_apply _ hs]
+  exact (measurePreserving_translatedField n v).setLIntegral_comp_preimage hs
+    (show Measurable (fun w : Field n => ENNReal.ofReal
+      (fineDensity n β (sectionField n c w)/coarseDensity n β c)) by fun_prop)
+
+instance translatedLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) :
+    IsProbabilityMeasure (translatedLaw n β c v) where
+  measure_univ := by
+    have h := congrArg (fun μ : Measure (Field n) => μ Set.univ) (map_translatedField_translatedLaw n β c v)
+    simpa only [Measure.map_apply (continuous_translatedField n v).measurable MeasurableSet.univ,
+      Set.preimage_univ,measure_univ] using h
+
+def translatedHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (A : LogField n) : ℝ :=
+  β*translatedAction n c v A-Real.log (productJacobian A)
+
+theorem exp_neg_translatedHamiltonian {n : ℕ} (β : ℝ) (c : CoarseConfig n) (v : Field n) {A : LogField n}
+    (hA : A∈logDomain (CoTreeLink n)) :
+    Real.exp (-translatedHamiltonian n β c v A)=
+      fineDensity n β (translatedConfig n c v A)*productJacobian A := by
+  rw [translatedHamiltonian,neg_sub,Real.exp_sub,Real.exp_log (productJacobian_pos hA)]
+  have he : fineDensity n β (translatedConfig n c v A)=Real.exp (-β*translatedAction n c v A) :=
+    reducedWeight_eq_exp_action n β c (translatedField n v A)
+  rw [he]
+  simp only [neg_mul,Real.exp_neg,div_eq_mul_inv,mul_comm]
+
+theorem translatedLaw_eq_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) :
+    translatedLaw n β c v=(volume.restrict (logDomain (CoTreeLink n))).withDensity
+      (fun A => ENNReal.ofReal (Real.exp (-translatedHamiltonian n β c v A)/coarseDensity n β c)) := by
+  rw [translatedLaw,pi_logHaar_eq,←withDensity_mul]
+  · apply withDensity_congr_ae
+    filter_upwards [ae_restrict_mem (MeasurableSet.univ_pi (fun _ => measurableSet_ball))] with A hA
+    simp only [Pi.mul_apply]
+    rw [exp_neg_translatedHamiltonian β c v hA,ENNReal.ofReal_div_of_pos (coarseDensity_pos n β c),
+      ENNReal.ofReal_div_of_pos (coarseDensity_pos n β c),
+      ENNReal.ofReal_mul (fineDensity_pos n β (translatedConfig n c v A)).le]
+    rw [←mul_div_assoc,mul_comm (ENNReal.ofReal (productJacobian A))]
+  · unfold productJacobian
+    fun_prop
+  · fun_prop
+
+theorem integral_translatedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (F : C(Field n,ℝ)) :
+    (∫ A,F (translatedField n v A) ∂translatedLaw n β c v)=∫ w,F w ∂reducedLaw n β c := by
+  rw [←map_translatedField_translatedLaw n β c v]
+  exact (integral_map (continuous_translatedField n v).measurable.aemeasurable
+    F.continuous.aestronglyMeasurable).symm
+
+theorem translatedHamiltonian_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) {A : LogField n}
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    translatedHamiltonian n β c v A=β*translatedAction n c v A+∑ l : CoTreeLink n,haarPotential (A l) := by
+  have hm : A∈logDomain (CoTreeLink n) := fun l hl => by
+    simpa only [Metric.mem_ball,dist_zero_right] using hA l
+  rw [translatedHamiltonian,log_productJacobian hm]
+  simp only [haarPotential,Finset.sum_neg_distrib]
+  ring
+
+theorem translatedHamiltonian_locally_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) {A : LogField n}
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    translatedHamiltonian n β c v =ᶠ[𝓝 A] (fun B => β*translatedAction n c v B+∑ l : CoTreeLink n,haarPotential (B l)) := by
+  have h : ∀ l : CoTreeLink n,∀ᶠ B : LogField n in 𝓝 A,‖B l‖<Real.pi := fun l =>
+    (isOpen_lt (continuous_apply l).norm continuous_const).mem_nhds (hA l)
+  filter_upwards [Filter.eventually_all.mpr h] with B hB
+  exact translatedHamiltonian_eq_sum n β c v hB
+
+theorem contDiffAt_translatedHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) {A : LogField n}
+    (hc : ContDiffAt ℝ ω (translatedAction n c v) A)
+    (hA : ∀ l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (translatedHamiltonian n β c v) A := by
+  have hj : ContDiffAt ℝ ω (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A :=
+    ContDiffAt.sum (fun l _ => ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A (contDiffAt_haarPotential (hA l)) ((ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector).contDiff.contDiffAt))
+  exact ((contDiffAt_const.mul hc).add hj).congr_of_eventuallyEq
+    (translatedHamiltonian_locally_eq_sum n β c v hA)
+
+theorem iteratedFDeriv_translatedHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (A : LogField n) (k : ℕ)
+    (hc : ContDiffAt ℝ ω (translatedAction n c v) A)
+    (hA : ∀ l,‖A l‖<Real.pi) :
+    iteratedFDeriv ℝ k (translatedHamiltonian n β c v) A=
+      β • iteratedFDeriv ℝ k (translatedAction n c v) A +
+      ∑ l : CoTreeLink n,(iteratedFDeriv ℝ k haarPotential (A l)).compContinuousLinearMap
+        (fun _ => (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector)) := by
+  have hs : ContDiffAt ℝ k (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A :=
+    ContDiffAt.sum (fun l _ => (ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A (contDiffAt_haarPotential (hA l)) ((ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector).contDiff.contDiffAt)).of_le (by simp))
+  rw [((translatedHamiltonian_locally_eq_sum n β c v hA).iteratedFDeriv ℝ k).eq_of_nhds]
+  change iteratedFDeriv ℝ k ((fun B : LogField n => β • translatedAction n c v B)+
+    (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l))) A=_
+  rw [iteratedFDeriv_add_apply (f := fun B : LogField n => β • translatedAction n c v B)
+    (hc.const_smul β |>.of_le (by simp)) hs]
+  rw [iteratedFDeriv_const_smul_apply' (a := β) (hc.of_le (by simp))]
+  have hd (l : CoTreeLink n) : ContDiffAt ℝ k (fun B : LogField n => haarPotential (B l)) A :=
+    (ContDiffAt.comp (g := haarPotential) (f := fun B : LogField n => B l) A
+      (contDiffAt_haarPotential (hA l))
+      ((ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector).contDiff.contDiffAt)).of_le (by simp)
+  have he : iteratedFDeriv ℝ k (fun B : LogField n => ∑ l : CoTreeLink n,haarPotential (B l)) A=
+      ∑ l : CoTreeLink n,iteratedFDeriv ℝ k (fun B : LogField n => haarPotential (B l)) A :=
+    iteratedFDeriv_fun_sum_apply (f := fun (l : CoTreeLink n) (B : LogField n) => haarPotential (B l))
+      (fun l _ => hd l)
+  rw [he]
+  congr 1
+  exact Finset.sum_congr rfl (fun l _ => iteratedFDeriv_haarPotential_proj n A l k (hA l))
+
+/-- The Haar contribution is absorbed at a fixed coupling, independent of the retained field. -/
+def couplingThreshold : ℝ := 1677721600*Real.exp 2
+
+theorem couplingThreshold_pos : 0<couplingThreshold := by unfold couplingThreshold;positivity
+
+theorem translatedHamiltonian_hessian_coercive (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (c : CoarseConfig n) (v : Field n) {A : LogField n} (hA : ‖A‖≤chartRadius) (h : LogField n)
+    (hc : ∀ p,plaquetteField n p h≠0 → curvatureSize n c v p≤curvatureRadius) :
+    (β/26214400)*(∑ l : CoTreeLink n,‖h l‖^2)≤
+      iteratedFDeriv ℝ 2 (translatedHamiltonian n β c v) A (fun _ => h) := by
+  have hβ0 : 0<β := couplingThreshold_pos.trans_le hβ
+  have ha := translatedAction_hessian_coercive n c v hA h hc
+  have hj := haar_hessian_form_bound n (hA.trans chartRadius_le_one) h
+  have hd : ∀ l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans chartRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_translatedHamiltonian n β c v A 2 (contDiff_translatedAction n c v).contDiffAt hd]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply]
+  have hs : 0≤∑ l : CoTreeLink n,‖h l‖^2 := Finset.sum_nonneg (fun l _ => sq_nonneg _)
+  have hb := mul_le_mul_of_nonneg_left ha hβ0.le
+  have hjl := (abs_le.mp hj).1
+  have he : 64*Real.exp 2≤β/26214400 := by unfold couplingThreshold at hβ;linarith
+  have hem := mul_le_mul_of_nonneg_right he hs
+  linarith
+
+@[simp] theorem relativePlaquette_zero (R : Fin 4 → SU2) : relativePlaquette R 0=0 := by
+  rw [relativePlaquette_eq]
+  simp only [Pi.zero_apply,expChart_zero,one_mul,mul_inv_cancel]
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,quaternion_one]
+  simp
+
+theorem iteratedFDeriv_one_relativePlaquette_zero (R : Fin 4 → SU2) :
+    iteratedFDeriv ℝ 1 (relativePlaquette R) 0=0 := by
+  have hm : IsLocalMin (relativePlaquette R) 0 := by
+    apply Filter.Eventually.of_forall
+    intro A
+    rw [relativePlaquette_zero,relativePlaquette_eq]
+    exact (SU2WilsonBlockIntegration.potential_bounds _).1
+  ext w
+  simp only [iteratedFDeriv_one_apply,hm.fderiv_eq_zero,zero_apply]
+
+/-- The background produces a linear score, paid by its curvature. -/
+theorem norm_plaquette_deriv_zero_le (R : Fin 4 → SU2) :
+    ‖iteratedFDeriv ℝ 1 (plaquette R) 0‖≤4*‖quaternion (holonomy R)⁻¹-1‖ := by
+  have h := norm_curvature_correction_le R 1 0
+  simpa only [iteratedFDeriv_one_relativePlaquette_zero,sub_zero,norm_zero,mul_zero,
+    Real.exp_zero,pow_one,mul_one,mul_comm,zero_mul,one_mul] using h
+
+theorem plaquette_deriv_variation (R : Fin 4 → SU2) {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖iteratedFDeriv ℝ 1 (plaquette R) A-iteratedFDeriv ℝ 1 (plaquette R) 0‖≤
+      16*Real.exp 4*‖A‖ := by
+  have hd : Differentiable ℝ (iteratedFDeriv ℝ 1 (plaquette R)) :=
+    (contDiff_plaquette R).differentiable_iteratedFDeriv (by decide)
+  have hb : ∀ B∈Metric.closedBall (0:PlaquetteVector) 1,
+      ‖fderiv ℝ (iteratedFDeriv ℝ 1 (plaquette R)) B‖≤16*Real.exp 4 := by
+    intro B hB
+    rw [norm_fderiv_iteratedFDeriv]
+    refine (norm_iteratedFDeriv_plaquette R (by decide : 2≠0) B).trans ?_
+    have hn : ‖B‖≤1 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hB
+    norm_num only
+    gcongr
+    linarith
+  have h := Convex.norm_image_sub_le_of_norm_fderiv_le (fun x hx => hd x) hb
+    (convex_closedBall (0:PlaquetteVector) 1)
+    (Metric.mem_closedBall_self (by norm_num : (0:ℝ)≤1))
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA)
+  simpa only [sub_zero] using h
+
+theorem norm_plaquette_deriv_le (R : Fin 4 → SU2) {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖fderiv ℝ (plaquette R) A‖≤
+      4*‖quaternion (holonomy R)⁻¹-1‖+16*Real.exp 4*‖A‖ := by
+  rw [←norm_iteratedFDeriv_one]
+  calc
+    _ ≤ ‖iteratedFDeriv ℝ 1 (plaquette R) A-iteratedFDeriv ℝ 1 (plaquette R) 0‖+
+        ‖iteratedFDeriv ℝ 1 (plaquette R) 0‖ := norm_le_norm_sub_add _ _
+    _ ≤ _ := by linarith [plaquette_deriv_variation R hA,norm_plaquette_deriv_zero_le R]
+
+theorem norm_quaternion_sub_one_sq (U : SU2) :
+    ‖quaternion U-1‖^2=2*SU2WilsonBlockIntegration.potential U := by
+  rw [norm_sub_sq_real,norm_quaternion,norm_one,Quaternion.inner_def,
+    SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [star_one,mul_one,one_pow]
+  ring
+
+theorem norm_quaternion_inv_sub_one_sq (U : SU2) :
+    ‖quaternion U⁻¹-1‖^2=2*SU2WilsonBlockIntegration.potential U := by
+  rw [norm_quaternion_sub_one_sq,ReflectionSource.potential_inv]
+
+theorem curvatureSize_sq (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (curvatureSize n c v p)^2=2*SU2WilsonBlockIntegration.potential
+      (holonomy (backgroundPlaquette n c v p)) := by
+  rw [curvatureSize,norm_quaternion_inv_sub_one_sq]
+
+/-- The score budget retains both the physical background energy and the fluctuation term. -/
+theorem norm_plaquette_deriv_sq_le (R : Fin 4 → SU2) {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖fderiv ℝ (plaquette R) A‖^2≤
+      64*SU2WilsonBlockIntegration.potential (holonomy R)+512*Real.exp 8*‖A‖^2 := by
+  have h := norm_plaquette_deriv_le R hA
+  have he : Real.exp 8=(Real.exp 4)^2 := by rw [←Real.exp_nat_mul];norm_num
+  have hc : ‖quaternion (holonomy R)⁻¹-1‖^2=2*SU2WilsonBlockIntegration.potential (holonomy R) := by
+    rw [norm_quaternion_inv_sub_one_sq]
+  have hs := sq_le_sq₀ (norm_nonneg (fderiv ℝ (plaquette R) A))
+    (show 0≤4*‖quaternion (holonomy R)⁻¹-1‖+16*Real.exp 4*‖A‖ by positivity)
+  have hq := hs.mpr h
+  rw [he]
+  nlinarith [sq_nonneg (4*‖quaternion (holonomy R)⁻¹-1‖-16*Real.exp 4*‖A‖)]
+
+theorem translatedAction_hessian_local (n : ℕ) (c : CoarseConfig n) (u : Field n) (A : LogField n) (j k : CoTreeLink n) (v w : Vector)
+    (hjk : 1<dist j.val.val k.val.val) :
+    iteratedFDeriv ℝ 2 (translatedAction n c u) A ![Pi.single j v,Pi.single k w]=0 := by
+  rw [iteratedFDeriv_translatedAction]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  apply Finset.sum_eq_zero
+  intro p _
+  by_cases hj : j.val.val∈support p
+  · have hk : k.val.val∉support p := by
+      intro hk
+      obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hj
+      obtain ⟨i',_,hi'⟩ := Finset.mem_image.mp hk
+      have hd := WilsonMaxwellBlock.Spatial.dist_boundary_le p i i'
+      rw [hi,hi'] at hd
+      exact (not_le_of_gt hjk) hd
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    simpa using plaquetteField_single_zero n p k w hk
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    simpa using plaquetteField_single_zero n p j v hj
+
+end RelativeBackground
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

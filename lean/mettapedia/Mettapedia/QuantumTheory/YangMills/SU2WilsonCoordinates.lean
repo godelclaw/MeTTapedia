@@ -1826,4 +1826,66 @@ lemma integral_productJacobian_ball_pos {ι : Type*} [Fintype ι] {r : ℝ}
 
 end ProductBallNormalizers
 
+/-! ## Ordered exponential products with fixed unitary factors
+
+The derivative bounds retain every noncommutative factor. Their constants
+are independent of the fixed SU(2) matrices between the exponentials.
+-/
+
+def quaternionRightCLM (q : ℍ) : ℍ →L[ℝ] ℍ where
+  toFun x := x*q
+  map_add' x y := add_mul x y q
+  map_smul' r x := smul_mul_assoc r x q
+  cont := continuous_id.mul continuous_const
+
+@[simp] theorem quaternionRightCLM_apply (q x : ℍ) : quaternionRightCLM q x=x*q := rfl
+
+theorem norm_quaternionRightCLM_le (q : ℍ) : ‖quaternionRightCLM q‖≤‖q‖ := by
+  apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
+  intro x
+  simp only [quaternionRightCLM_apply,norm_mul,mul_comm]
+  exact le_rfl
+
+def orderedExpInterleave {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) (x : E) : ℍ :=
+  ((NormedSpace.exp (L 0 x)*quaternion (R 0))*(NormedSpace.exp (L 1 x)*quaternion (R 1)))*
+    ((NormedSpace.exp (L 2 x)*quaternion (R 2))*(NormedSpace.exp (L 3 x)*quaternion (R 3)))
+
+theorem contDiff_orderedExpInterleave {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) : ContDiff ℝ ω (orderedExpInterleave L R) :=
+  (((contDiff_quaternion_exp.comp (L 0).contDiff).mul contDiff_const).mul
+    ((contDiff_quaternion_exp.comp (L 1).contDiff).mul contDiff_const)).mul
+    (((contDiff_quaternion_exp.comp (L 2).contDiff).mul contDiff_const).mul
+      ((contDiff_quaternion_exp.comp (L 3).contDiff).mul contDiff_const))
+
+theorem norm_iteratedFDeriv_orderedExpInterleave {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : Fin 4 → E →L[ℝ] ℍ) (hL : ∀ i,‖L i‖≤1) (R : Fin 4 → SU2) (x : E) (n : ℕ) :
+    ‖iteratedFDeriv ℝ n (orderedExpInterleave L R) x‖≤4^n*Real.exp (4*‖x‖) := by
+  let f (i : Fin 4) := fun y => NormedSpace.exp (L i y)*quaternion (R i)
+  have hf i : ContDiff ℝ ω (f i) := (contDiff_quaternion_exp.comp (L i).contDiff).mul contDiff_const
+  have he i k : ‖iteratedFDeriv ℝ k (f i) x‖≤1^k*Real.exp ‖x‖ := by
+    rw [one_pow,one_mul]
+    have hr := (quaternionRightCLM (quaternion (R i))).norm_iteratedFDeriv_comp_left (x:=x)
+      (contDiff_quaternion_exp.comp (L i).contDiff).contDiffAt (by simp : (k : WithTop ℕ∞)≤ω)
+    have hn : ‖quaternionRightCLM (quaternion (R i))‖≤1 := (norm_quaternionRightCLM_le _).trans_eq (norm_quaternion _)
+    change ‖iteratedFDeriv ℝ k ((quaternionRightCLM (quaternion (R i))) ∘ (fun y => NormedSpace.exp (L i y))) x‖≤_
+    exact hr.trans ((mul_le_mul hn
+      ((norm_iteratedFDeriv_exp_comp_le (L i) (hL i) x k).trans (Real.exp_le_exp.mpr
+        (((L i).le_opNorm x).trans (mul_le_of_le_one_left (norm_nonneg _) (hL i)))) )
+      (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+  have h01 := norm_iteratedFDeriv_mul_envelope (hf 0) (hf 1) (by norm_num : (0:ℝ)≤1)
+    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 0) (he 1)
+  have h23 := norm_iteratedFDeriv_mul_envelope (hf 2) (hf 3) (by norm_num : (0:ℝ)≤1)
+    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 2) (he 3)
+  have h := norm_iteratedFDeriv_mul_envelope ((hf 0).mul (hf 1)) ((hf 2).mul (hf 3))
+    (by norm_num : (0:ℝ)≤1+1) (by norm_num : (0:ℝ)≤1+1) (by positivity) (by positivity) x h01 h23 n
+  have hx : (Real.exp ‖x‖*Real.exp ‖x‖)*(Real.exp ‖x‖*Real.exp ‖x‖)=Real.exp (4*‖x‖) := by
+    simp only [←Real.exp_add]
+    congr 1
+    ring
+  norm_num only at h
+  rw [hx] at h
+  exact h
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
