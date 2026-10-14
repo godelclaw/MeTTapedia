@@ -835,6 +835,31 @@ theorem normalizer_crossRatio_eq_integral (Q : C(X × Y,ℝ)) (hQ : ∀p,0<Q p)
   simp_rw [he]
   exact (integral_mul_const _ _).symm
 
+/-- A four-corner logarithmic bound is preserved by the two actual generated
+side integrations. Positivity and all normalization factors are explicit. -/
+theorem abs_log_normalizer_crossRatio_le [SecondCountableTopology Y] (Q : C(X × Y,ℝ)) (hQ : ∀p,0<Q p)
+    (x₀ : X) (y₀ : Y) {C : ℝ}
+    (hbound : ∀p,|Real.log (Q p*Q (x₀,y₀)/(Q (p.1,y₀)*Q (x₀,p.2)))|≤C) :
+    |Real.log (((∫p,Q p ∂μ.prod ν)*Q (x₀,y₀))/
+      ((∫x,Q (x,y₀) ∂μ)*(∫y,Q (x₀,y) ∂ν)))|≤C := by
+  let A : C(X,ℝ) := ⟨fun x => Q (x,y₀),Q.continuous.comp (continuous_id.prodMk continuous_const)⟩
+  let B : C(Y,ℝ) := ⟨fun y => Q (x₀,y),Q.continuous.comp (continuous_const.prodMk continuous_id)⟩
+  have hA : ∀x,0<A x := fun x => hQ (x,y₀)
+  have hB : ∀y,0<B y := fun y => hQ (x₀,y)
+  have := isProbabilityMeasure_normalizedLaw μ A hA
+  have := isProbabilityMeasure_normalizedLaw ν B hB
+  have he := normalizer_crossRatio_eq_integral μ ν Q hQ x₀ y₀
+  dsimp only [ContinuousMap.coe_mk] at he
+  rw [he]
+  let P := (normalizedLaw μ A).prod (normalizedLaw ν B)
+  have hc : Continuous (fun p : X × Y => Q p*Q (x₀,y₀)/(A p.1*B p.2)) := by
+    exact (Q.continuous.mul continuous_const).div
+      ((A.continuous.comp continuous_fst).mul (B.continuous.comp continuous_snd))
+      (fun p => (mul_pos (hA p.1) (hB p.2)).ne')
+  exact Mettapedia.ProbabilityTheory.ConditionalMoments.abs_log_integral_le P (IntegralKernel.integrable_continuous_fun P hc)
+    (ae_of_all _ (fun p => div_pos (mul_pos (hQ p) (hQ (x₀,y₀))) (mul_pos (hA p.1) (hB p.2))))
+    (ae_of_all _ hbound)
+
 end NormalizerRatios
 
 section Elimination

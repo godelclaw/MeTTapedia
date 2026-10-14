@@ -1940,6 +1940,28 @@ theorem abs_frozenBoundaryDifference_le (n : ℕ) {β r : ℝ} (hβ : couplingTh
         Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
   exact abs_frozenBoundaryIncrement_le n hβ hr hrr s _ j k hj hk (b j) (b k)
     (fun a ha c hc l _ => norm_two_link_rectangle_le n hr.le b hb j k ha hc l)
+open WilsonPinnedIntegral
+
+/-- Exact singleton mixed difference of the masked boundary function. -/
+lemma frozenLogPartition_mask_difference (n : ℕ) (β r : ℝ) (s K : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) (hj : j∉K) (hk : k∉K) (hjk : j≠k) :
+    frozenLogPartition n β r s (pin (insert k (insert j K)) b 0)-
+      frozenLogPartition n β r s (pin (insert j K) b 0)-
+      frozenLogPartition n β r s (pin (insert k K) b 0)+frozenLogPartition n β r s (pin K b 0)=
+      frozenBoundaryDifference n β r s (pin (insert k (insert j K)) b 0) j k := by
+  have hbase : freezeCoordinates {j,k} (pin (insert k (insert j K)) b 0) 0=pin K b 0 := by
+    funext l
+    by_cases hlj : l=j
+    · subst l;simp [freezeCoordinates_apply,pin,hj]
+    · by_cases hlk : l=k
+      · subst l;simp [freezeCoordinates_apply,pin,hk]
+      · by_cases hl : l∈K <;> simp [freezeCoordinates_apply,pin,hlj,hlk,hl]
+  have hjb : pin (insert k (insert j K)) b (0 : LogField n) j=b j := by simp [pin]
+  have hkb : pin (insert k (insert j K)) b (0 : LogField n) k=b k := by simp [pin]
+  unfold frozenBoundaryDifference frozenBoundaryIncrement
+  rw [hbase,hjb,hkb,←pin_insert_zero K b hj,←pin_insert_zero (insert j K) b
+    (by simp only [Finset.mem_insert,not_or];exact ⟨hjk.symm,hk⟩),←pin_insert_zero K b hk]
+
 @[fun_prop] lemma measurable_frozenBoundaryDifference (n : ℕ) (β r : ℝ)
     (s : Finset (CoTreeLink n)) (j k : CoTreeLink n) :
     Measurable (fun b => frozenBoundaryDifference n β r s b j k) := by

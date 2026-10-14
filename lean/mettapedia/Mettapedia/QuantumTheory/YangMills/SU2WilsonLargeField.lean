@@ -2,6 +2,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mettapedia.ProbabilityTheory.FiniteWitnesses
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Connected large-field costs for the Wilson identity fiber
@@ -2856,6 +2857,15 @@ lemma thermal_source_threshold {A β : ℝ} (hA : thermalSourceAmplitude≤A) (h
       rw [show β*(jointLogSourceScale*(thermalRadius A β)^2)=jointLogSourceScale*(β*(thermalRadius A β)^2) by ring,hs]
       ring
 
+lemma thermal_norm_product_le {V : Type*} [SeminormedAddCommGroup V]
+    {A β : ℝ} (hA : 0≤A) (hβ : 0<β) {v w : V}
+    (hv : ‖v‖≤thermalRadius A β) (hw : ‖w‖≤thermalRadius A β) :
+    β*‖v‖*‖w‖≤A := by
+  have h := mul_le_mul_of_nonneg_left
+    (mul_le_mul hv hw (norm_nonneg _) (Real.sqrt_nonneg _)) hβ.le
+  have hs := thermalRadius_scaled_sq hA hβ
+  nlinarith
+
 /-- Every admissible collar history has the same deterministic bound at the
 thermal cutoff. No averaging over the history is required. -/
 theorem abs_thermal_boundaryDifference_le (n : ℕ) {A β : ℝ} (hA : 0<A)
@@ -2869,19 +2879,11 @@ theorem abs_thermal_boundaryDifference_le (n : ℕ) {A β : ℝ} (hA : 0<A)
   have hrr := (thermalRadius_le_working hA hβ).trans workingRadius_le
   have h := abs_frozenBoundaryDifference_collar_product_le n hbc hr hrr s b hc j k
   have hn := collarExterior_norm_le n s b hr.le hc
-  have hprod := mul_le_mul (hn j) (hn k) (norm_nonneg _) hr.le
-  have hs := thermalRadius_scaled_sq hA.le hb
   apply h.trans
-  have hm := mul_le_mul_of_nonneg_left hprod
-    (show 0≤512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
-      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)*β by positivity)
-  unfold boundaryPairCoefficient
-  convert hm using 1
-  · ring
-  · calc
-      _ =(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
-          Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val))*(β*(thermalRadius A β)^2) := by rw [hs];ring
-      _ =_ := by ring
+  have hm := mul_le_mul_of_nonneg_left (thermal_norm_product_le hA.le hb (hn j) (hn k))
+    (boundaryPairCoefficient_pos j k).le
+  unfold boundaryPairCoefficient at hm ⊢
+  convert hm using 1 <;> ring
 
 /-- A finite collection of arbitrary admissible collar histories is controlled
 pointwise, without a degree cap, factorial incidence loss, or independence. -/
@@ -2905,5 +2907,394 @@ theorem reduced_thermal_bad_tail_le (n : ℕ) {A β : ℝ} (hA : 0<A) (hβ : 0<�
       Real.exp (-(jointLogSourceScale*A-256*Real.log 2097152)*(S.card:ℝ)) := by
   simpa only [coordinateBadSourceCost_thermal hA.le hβ] using
     reduced_groupBad_tail_le n hβ (thermalRadius_pos hA hβ) S
+
+open WilsonPinnedIntegral Mettapedia.ProbabilityTheory.LogConcave
+
+/-- The actual collar normalizer after retaining only a selected boundary
+patch. It is a function of the selected collar coordinates exactly. -/
+def collarSubsetLogPartition (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (T : Finset (CoTreeLink n)) : ℝ :=
+  frozenLogPartition n β r s (pin T (collarExterior n s b) 0)
+
+lemma collarSubsetLogPartition_local (n : ℕ) (β r : ℝ) (s T : Finset (CoTreeLink n))
+    (b b' : LogField n) (he : ∀l∈T∩interactionCollar n s,b l=b' l) :
+    collarSubsetLogPartition n β r s b T=collarSubsetLogPartition n β r s b' T := by
+  unfold collarSubsetLogPartition
+  congr 1
+  funext l
+  by_cases ht : l∈T
+  · by_cases hc : l∈interactionCollar n s
+    · simp [pin,collarExterior,ht,hc,he l (Finset.mem_inter.mpr ⟨ht,hc⟩)]
+    · simp [pin,collarExterior,ht,hc]
+  · simp [pin,ht]
+
+/-- Pointwise mixed patch control for arbitrary intermediate masks. No
+support is silently reduced to the two differentiated endpoints. -/
+theorem thermal_collarSubset_mixed_le (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hc : ∀l∈interactionCollar n s,‖b l‖≤thermalRadius A β)
+    (H P Q : Finset (CoTreeLink n)) (hHP : Disjoint H P) (hHQ : Disjoint H Q) (hPQ : Disjoint P Q)
+    (hP : P⊆sᶜ) (hQ : Q⊆sᶜ) :
+    |collarSubsetLogPartition n β (thermalRadius A β) s b (H∪P∪Q)-
+      collarSubsetLogPartition n β (thermalRadius A β) s b (H∪P)-
+      collarSubsetLogPartition n β (thermalRadius A β) s b (H∪Q)+
+      collarSubsetLogPartition n β (thermalRadius A β) s b H|≤
+        ∑j∈P,∑k∈Q,A*boundaryPairCoefficient j k := by
+  have hbc : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hb := couplingThreshold_pos.trans_le hbc
+  have hr := thermalRadius_pos hA hb
+  have hrr := (thermalRadius_le_working hA hβ).trans workingRadius_le
+  have hn := collarExterior_norm_le n s b hr.le hc
+  apply abs_set_mixed_difference_le_sum _ _ H P Q hHP hHQ hPQ
+  intro K j hj k hk hjK hkK
+  have hne : j≠k := by intro he;subst k;exact Finset.disjoint_left.mp hPQ hj hk
+  unfold collarSubsetLogPartition
+  rw [frozenLogPartition_mask_difference n β (thermalRadius A β) s K _ j k hjK hkK hne]
+  let c := pin (insert k (insert j K)) (collarExterior n s b) (0 : LogField n)
+  have hcn (l : CoTreeLink n) : ‖c l‖≤thermalRadius A β := by
+    by_cases hl : l∈insert k (insert j K)
+    · simpa only [c,pin,ite_eq_left hl] using hn l
+    · simp only [c,pin,ite_eq_right hl,Pi.zero_apply,norm_zero];exact hr.le
+  have h := abs_frozenBoundaryDifference_le n hbc hr hrr s c hcn j k
+    (Finset.mem_compl.mp (hP hj)) (Finset.mem_compl.mp (hQ hk))
+  apply h.trans
+  have hm := mul_le_mul_of_nonneg_left (thermal_norm_product_le hA.le hb (hcn j) (hcn k))
+    (boundaryPairCoefficient_pos j k).le
+  unfold boundaryPairCoefficient at hm ⊢
+  convert hm using 1 <;> ring
+
+/-- Deleting a remote boundary patch changes the retained one-link response
+by an exponentially small amount, uniformly in every intermediate good mask. -/
+theorem thermal_collarSubset_remote_le (n : ℕ) {A β R : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hc : ∀l∈interactionCollar n s,‖b l‖≤thermalRadius A β)
+    (H Q : Finset (CoTreeLink n)) (j : CoTreeLink n) (hHQ : Disjoint H Q)
+    (hjH : j∉H) (hjQ : j∉Q) (hj : j∉s) (hQ : Q⊆sᶜ)
+    (hfar : ∀k∈Q,R≤dist j.val.val k.val.val) :
+    |collarSubsetLogPartition n β (thermalRadius A β) s b (insert j (H∪Q))-
+      collarSubsetLogPartition n β (thermalRadius A β) s b (insert j H)-
+      collarSubsetLogPartition n β (thermalRadius A β) s b (H∪Q)+
+      collarSubsetLogPartition n β (thermalRadius A β) s b H|≤A*Spatial.boundaryPatchDecay R := by
+  have h := thermal_collarSubset_mixed_le n hA hβ s b hc H {j} Q
+    (by simpa only [Finset.disjoint_singleton_right] using hjH) hHQ
+    (by simpa only [Finset.disjoint_singleton_left] using hjQ)
+    (by simpa only [Finset.singleton_subset_iff,Finset.mem_compl] using hj) hQ
+  simp only [Finset.union_singleton,Finset.insert_union,Finset.sum_singleton] at h
+  apply h.trans
+  rw [←Finset.mul_sum]
+  exact mul_le_mul_of_nonneg_left (Spatial.sum_boundary_coefficient_le n j Q R hfar) hA.le
+/-- The relative generated free energy keeps the exterior-only Hamiltonian
+subtraction. Distant large coordinates disappear by proved locality. -/
+theorem frozenRelativeLogPartition_eq_collarSubset (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    frozenRelativeLogPartition n β r s b=collarSubsetLogPartition n β r s b Finset.univ-
+      hamiltonian n β 1 (freezeCoordinates s (collarExterior n s b) 0) := by
+  rw [frozenRelativeLogPartition_eq_collar n β s b hr hrπ hb,
+    frozenRelativeLogPartition_eq_sub n β hr hrπ.le s (collarExterior n s b)]
+  · have hp : WilsonPinnedIntegral.pin Finset.univ (collarExterior n s b) (0 : LogField n)=collarExterior n s b := by
+      funext l
+      simp only [WilsonPinnedIntegral.pin,Finset.mem_univ,ite_true]
+    simp only [collarSubsetLogPartition,hp]
+  · intro l hl
+    unfold collarExterior
+    split_ifs
+    · exact hb l hl
+    · simpa only [norm_zero] using Real.pi_pos
+
+/-- An anchored generated interaction with its complete boundary mask. -/
+def collarSubsetAnchor (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (T : Finset (CoTreeLink n)) (j : CoTreeLink n) : ℝ :=
+  collarSubsetLogPartition n β r s b (insert j T)-collarSubsetLogPartition n β r s b T
+
+/-- A supported approximation to the exact anchored interaction. The error
+is a deterministic supremum bound over every admissible thermal collar. -/
+theorem thermal_collarAnchor_localization_le (n : ℕ) {A β R : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hc : ∀l∈interactionCollar n s,‖b l‖≤thermalRadius A β)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (hjT : j∉T) (hj : j∉s)
+    (hT : T⊆sᶜ) :
+    |collarSubsetAnchor n β (thermalRadius A β) s b T j-
+      collarSubsetAnchor n β (thermalRadius A β) s b (T∩coTreeBall R j) j|≤
+        A*Spatial.boundaryPatchDecay R := by
+  let H := T∩coTreeBall R j
+  let Q := T\coTreeBall R j
+  have he : H∪Q=T := by
+    ext k
+    simp only [H,Q,Finset.mem_union,Finset.mem_inter,Finset.mem_sdiff]
+    tauto
+  have hHQ : Disjoint H Q := Finset.disjoint_left.mpr (fun k hk hk' =>
+    (Finset.mem_sdiff.mp hk').2 (Finset.mem_inter.mp hk).2)
+  have hjH : j∉H := fun h => hjT (Finset.mem_inter.mp h).1
+  have hjQ : j∉Q := fun h => hjT (Finset.mem_sdiff.mp h).1
+  have hQ : Q⊆sᶜ := fun k hk => hT (Finset.mem_sdiff.mp hk).1
+  have hfar : ∀k∈Q,R≤dist j.val.val k.val.val := by
+    intro k hk
+    have hn := (Finset.mem_sdiff.mp hk).2
+    have hn' : ¬dist j.val.val k.val.val≤R := by
+      intro hd
+      apply hn
+      simpa only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm] using hd
+    exact (lt_of_not_ge hn').le
+  have h := thermal_collarSubset_remote_le n hA hβ s b hc H Q j hHQ hjH hjQ hj hQ hfar
+  rw [he] at h
+  unfold collarSubsetAnchor
+  dsimp only [H] at h
+  convert h using 1
+  congr 1
+  ring
+
+
+def thermalBoundaryDistance (A : ℝ) : ℝ :=
+  Real.log (A*(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))/Spatial.covarianceRate
+lemma thermal_pair_coefficient_le_one {n : ℕ} {A : ℝ} (hA : 0<A) (j k : CoTreeLink n)
+    (hfar : thermalBoundaryDistance A≤dist j.val.val k.val.val) :
+    A*boundaryPairCoefficient j k≤1 := by
+  let C := 512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))
+  have hC : 0<C := by dsimp only [C];positivity
+  have he : Real.log (A*C)≤Spatial.covarianceRate*dist j.val.val k.val.val :=
+    (div_le_iff₀ Spatial.covarianceRate_pos).mp hfar |>.trans_eq (mul_comm _ _)
+  change A*(C*Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val))≤1
+  rw [←mul_assoc]
+  calc
+    _ ≤(A*C)*Real.exp (-Real.log (A*C)) := by
+      apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (mul_pos hA hC).le
+      linarith
+    _ =1 := by rw [Real.exp_neg,Real.exp_log (mul_pos hA hC),mul_inv_cancel₀ (mul_pos hA hC).ne']
+
+lemma thermal_mayer_coefficient_le {n : ℕ} {A : ℝ} (hA : 0<A) (j k : CoTreeLink n)
+    (hfar : thermalBoundaryDistance A≤dist j.val.val k.val.val) :
+    Real.exp (A*boundaryPairCoefficient j k)-1≤Real.exp 1*A*boundaryPairCoefficient j k := by
+  have hx := (mul_pos hA (boundaryPairCoefficient_pos j k)).le
+  have h := abs_exp_sub_one_le_abs_mul_exp_abs (A*boundaryPairCoefficient j k)
+  rw [abs_of_nonneg hx,abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp_iff.mpr hx))] at h
+  apply h.trans
+  have he := Real.exp_le_exp.mpr (thermal_pair_coefficient_le_one hA j k hfar)
+  exact (mul_le_mul_of_nonneg_left he hx).trans_eq (by ring)
+
+/-- The far interaction norm is uniformly small at a fixed geometric cutoff.
+The coefficient bounds every admissible thermal-collar history pointwise. -/
+theorem thermal_mayer_tail_row (n : ℕ) {A R : ℝ} (hA : 0<A)
+    (hR : thermalBoundaryDistance A≤R) (j : CoTreeLink n) :
+    (∑k∈Finset.univ.filter (fun k : CoTreeLink n => R≤dist j.val.val k.val.val),
+      Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*
+        (Real.exp (A*boundaryPairCoefficient j k)-1))≤
+      (Real.exp 1*A*(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))*
+        exponentialVolumeBound 4 (Spatial.covarianceRate/4)*Real.exp (-(Spatial.covarianceRate/4)*R) := by
+  let C := Real.exp 1*A*(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))
+  have hC : 0<C := by dsimp only [C];positivity
+  have ha : 0<Spatial.covarianceRate/4 := div_pos Spatial.covarianceRate_pos (by norm_num)
+  let K := C*Real.exp (-(Spatial.covarianceRate/4)*R)
+  have hK : 0≤K := mul_nonneg hC.le (Real.exp_nonneg _)
+  have hb (k : CoTreeLink n) (hk : R≤dist j.val.val k.val.val) :
+      Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*(Real.exp (A*boundaryPairCoefficient j k)-1)≤
+        K*Real.exp (-(Spatial.covarianceRate/4)*dist j.val.val k.val.val) := by
+    apply (mul_le_mul_of_nonneg_left (thermal_mayer_coefficient_le hA j k (hR.trans hk))
+      (Real.exp_nonneg _)).trans
+    change Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*
+      (Real.exp 1*A*((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)))≤_
+    have he : Real.exp ((Spatial.spatialRate-Spatial.covarianceRate)*dist j.val.val k.val.val)≤
+        Real.exp (-(Spatial.covarianceRate/4)*R)*Real.exp (-(Spatial.covarianceRate/4)*dist j.val.val k.val.val) := by
+      rw [←Real.exp_add]
+      apply Real.exp_le_exp.mpr
+      have hh := mul_le_mul_of_nonneg_left hk ha.le
+      unfold Spatial.spatialRate
+      linarith
+    calc
+      _ = C*Real.exp ((Spatial.spatialRate-Spatial.covarianceRate)*dist j.val.val k.val.val) := by
+        dsimp only [C]
+        rw [sub_mul,sub_eq_add_neg,Real.exp_add]
+        simp only [neg_mul]
+        ring
+      _ ≤ C*(Real.exp (-(Spatial.covarianceRate/4)*R)*
+          Real.exp (-(Spatial.covarianceRate/4)*dist j.val.val k.val.val)) :=
+        mul_le_mul_of_nonneg_left he hC.le
+      _ = _ := by dsimp only [K];ring
+
+
+  apply (Finset.sum_le_sum (fun k hk => hb k (Finset.mem_filter.mp hk).2)).trans
+  apply (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun k _ _ => mul_nonneg hK (Real.exp_nonneg _))).trans
+  rw [←Finset.mul_sum]
+  apply (mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n ha j) hK).trans_eq
+  dsimp only [K,C]
+  ring
+
+section ThermalParameters
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+
+lemma covarianceRate_dyadic_lower : 1/(2:ℝ)^81≤Spatial.covarianceRate := by
+  norm_num [Spatial.covarianceRate,Spatial.heatBathRate,tensorizationConstant,twoBlockConstant]
+lemma covarianceRate_le_one : Spatial.covarianceRate≤1 := by
+  norm_num [Spatial.covarianceRate,Spatial.heatBathRate,tensorizationConstant,twoBlockConstant]
+lemma heatBathRate_half_le_one : Spatial.heatBathRate/2≤1 := by
+  norm_num [Spatial.heatBathRate,tensorizationConstant,twoBlockConstant]
+lemma boundary_response_dyadic_bound :
+    512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))≤(2:ℝ)^12 := by
+  have h := (Real.exp_le_exp.mpr covarianceRate_le_one).trans Real.exp_one_lt_three.le
+  have h' := (Real.exp_le_exp.mpr heatBathRate_half_le_one).trans Real.exp_one_lt_three.le
+  norm_num
+  linarith
+
+lemma spatial_volume_dyadic_bound : exponentialVolumeBound 4 (Spatial.covarianceRate/4)≤(2:ℝ)^350 := by
+  let x := Spatial.covarianceRate/4/4
+  have hx : 0<x := div_pos (div_pos Spatial.covarianceRate_pos (by norm_num)) (by norm_num)
+  have hx1 : x≤1 := by dsimp only [x];linarith [covarianceRate_le_one]
+  have he := mul_le_mul_of_nonneg_right (Real.add_one_le_exp x) (Real.exp_nonneg (-x))
+  rw [←Real.exp_add,add_neg_cancel,Real.exp_zero] at he
+  have he1 : Real.exp (-x)≤1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hhalf : x/2≤1-Real.exp (-x) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx1) (sub_nonneg.mpr he1)]
+  have hy : 0≤1-Real.exp (-x) := (half_pos hx).le.trans hhalf
+  have hlow : 1/(2:ℝ)^86≤x/2 := by dsimp only [x];linarith [covarianceRate_dyadic_lower]
+  have hinv := inv_anti₀ (show (0:ℝ)<1/(2:ℝ)^86 by positivity) (hlow.trans hhalf)
+  have hb : 2*(1-Real.exp (-x))⁻¹≤(2:ℝ)^87 := by
+    have := mul_le_mul_of_nonneg_left hinv (show (0:ℝ)≤2 by norm_num)
+    norm_num at this ⊢
+    exact this
+  have hp := pow_le_pow_left₀ (by positivity : 0≤2*(1-Real.exp (-x))⁻¹) hb 4
+  have hm := mul_le_mul_of_nonneg_left hp (show (0:ℝ)≤4 by norm_num)
+  change 4*(2*(1-Real.exp (-x))⁻¹)^4≤(2:ℝ)^350
+  exact hm.trans (by norm_num)
+
+/-- Fixed geometric scale and fixed squared thermal amplitude. The large
+values are chosen to leave explicit room for both entropy and response. -/
+def thermalProtectionScale : ℝ := (2:ℝ)^128
+def thermalReconstructionAmplitude : ℝ := (2:ℝ)^1100
+def thermalProtectionCount : ℕ := 2^544
+
+lemma thermalProtectionScale_pos : 0<thermalProtectionScale := by unfold thermalProtectionScale;positivity
+lemma thermalReconstructionAmplitude_pos : 0<thermalReconstructionAmplitude := by unfold thermalReconstructionAmplitude;positivity
+
+/-- The protective witness count is polynomial in radius, uniformly on all
+four-dimensional tori; this also bounds incidence by symmetry. -/
+theorem card_thermalProtectionBall_le {n : ℕ} (l : Link 4 n) :
+    (linkBall (2*thermalProtectionScale+4) l).card≤thermalProtectionCount := by
+  have h := card_linkBall_polynomial_le (by decide : 0<4)
+    (r := 2*thermalProtectionScale+4) (by have := thermalProtectionScale_pos;positivity) l
+  norm_num only [Nat.cast_ofNat] at h
+  have he := Real.exp_one_lt_three.le
+  have hm := mul_le_mul_of_nonneg_right he (show (0:ℝ)≤4*(4*4*(2*thermalProtectionScale+4+1))^4 by positivity)
+  have hh : ((linkBall (2*thermalProtectionScale+4) l).card:ℝ)≤3*4*(4*4*(2*thermalProtectionScale+4+1))^4 := by
+    exact h.trans (by nlinarith only [hm])
+  have hfinal : ((linkBall (2*thermalProtectionScale+4) l).card:ℝ)≤(thermalProtectionCount:ℝ) := by
+    apply hh.trans
+    norm_num [thermalProtectionScale,thermalProtectionCount]
+  exact_mod_cast hfinal
+
+lemma sourceBudget_dyadic_bound : 256*Real.log 2097152≤(2:ℝ)^13 := by
+  have h : Real.log (2:ℝ)≤1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+  have he : Real.log 2097152=21*Real.log (2:ℝ) := by
+    rw [show (2097152:ℝ)=2^21 by norm_num,Real.log_pow]
+    norm_num
+  rw [he]
+  norm_num
+  linarith
+
+lemma thermal_bad_cost_lower :
+    (2:ℝ)^1068≤jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152 := by
+  have h := sourceBudget_dyadic_bound
+  norm_num [jointLogSourceScale,jointSourceScale,thermalSourceScale,thermalReconstructionAmplitude] at *
+  linarith
+
+lemma exp_large_dyadic_lower (p q : ℕ) :
+    ((2:ℝ)^p)^q≤Real.exp ((q:ℝ)*(2:ℝ)^p) := by
+  have h : (2:ℝ)^p≤Real.exp ((2:ℝ)^p) := by linarith [Real.add_one_le_exp ((2:ℝ)^p)]
+  have hp := pow_le_pow_left₀ (by positivity) h q
+  simpa only [Real.exp_nat_mul] using hp
+
+/-- A fixed cutoff makes the deterministic good-boundary row budget small. -/
+theorem thermal_good_row_budget_le :
+    (Real.exp 1*thermalReconstructionAmplitude*
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))*
+      exponentialVolumeBound 4 (Spatial.covarianceRate/4)*
+      Real.exp (-(Spatial.covarianceRate/4)*thermalProtectionScale)≤1/16 := by
+  have hA := thermalReconstructionAmplitude_pos
+  have hc := boundary_response_dyadic_bound
+  have hv := spatial_volume_dyadic_bound
+  have he := Real.exp_one_lt_three.le
+  have hκ := covarianceRate_dyadic_lower
+  have harg : (2:ℝ)^45≤(Spatial.covarianceRate/4)*thermalProtectionScale := by
+    unfold thermalProtectionScale
+    nlinarith
+  have hexp : (2:ℝ)^2496≤Real.exp ((Spatial.covarianceRate/4)*thermalProtectionScale) := by
+    have h : (2:ℝ)^2496≤Real.exp ((2:ℝ)^45) := by
+      convert exp_large_dyadic_lower 39 64 using 1 <;> norm_num [←pow_mul]
+    exact h.trans (Real.exp_le_exp.mpr harg)
+  have hdec := inv_anti₀ (show (0:ℝ)<(2:ℝ)^2496 by positivity) hexp
+  have hD : Real.exp (-(Spatial.covarianceRate/4)*thermalProtectionScale)≤1/(2:ℝ)^2496 := by
+    simpa only [neg_mul,Real.exp_neg,one_div] using hdec
+  have hb : (Real.exp 1*thermalReconstructionAmplitude*
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))*
+      exponentialVolumeBound 4 (Spatial.covarianceRate/4)≤(2:ℝ)^1464 := by
+    have hm := mul_le_mul (mul_le_mul (mul_le_mul_of_nonneg_right he hA.le) hc
+      (by positivity) (by positivity)) hv (by unfold exponentialVolumeBound;positivity) (by positivity)
+    apply hm.trans
+    norm_num [thermalReconstructionAmplitude]
+  have hm := mul_le_mul hb hD (Real.exp_nonneg _) (by positivity)
+  apply hm.trans
+  norm_num
+
+/-- The chosen separation is beyond the linear Mayer regime. -/
+theorem thermal_good_distance_le :
+    Real.log (thermalReconstructionAmplitude*
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))/
+      Spatial.covarianceRate≤thermalProtectionScale := by
+  have hA := thermalReconstructionAmplitude_pos
+  have hc := boundary_response_dyadic_bound
+  have hC : 0<512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)) := by positivity
+  have hlog : Real.log (thermalReconstructionAmplitude*
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))))≤1112 := by
+    have hm := mul_le_mul_of_nonneg_left hc hA.le
+    have hl := Real.log_le_log (mul_pos hA hC) hm
+    apply hl.trans
+    unfold thermalReconstructionAmplitude
+    rw [←pow_add,Real.log_pow]
+    have h : Real.log (2:ℝ)≤1 := by linarith [Real.log_le_sub_one_of_pos (by norm_num : (0:ℝ)<2)]
+    norm_num
+    linarith
+  apply (div_le_iff₀ Spatial.covarianceRate_pos).mpr
+  have hκ := mul_le_mul_of_nonneg_left covarianceRate_dyadic_lower thermalProtectionScale_pos.le
+  unfold thermalProtectionScale at hκ
+  norm_num at hκ
+  unfold thermalProtectionScale
+  linarith
+
+/-- Overlapping large-radius witnesses and square-root marking fit into a
+single explicit budget. This is an unconditional counting estimate. -/
+theorem thermal_bad_entropy_budget_le :
+    ((thermalProtectionCount:ℝ)+1)^2*
+      Real.sqrt ((thermalProtectionCount:ℝ)*
+        Real.exp (-(jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152)/
+          (thermalProtectionCount:ℝ)))≤1/16 := by
+  let D : ℝ := thermalProtectionCount
+  let c := jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152
+  have hD : 0<D := by dsimp only [D,thermalProtectionCount];positivity
+  have hD1 : 1≤D := by norm_num [D,thermalProtectionCount]
+  have hc : (2:ℝ)^1068≤c := thermal_bad_cost_lower
+  have harg : (2:ℝ)^523≤c/D/2 := by
+    dsimp only [D,thermalProtectionCount]
+    norm_num at hc ⊢
+    linarith
+  have hexp : (2:ℝ)^2084≤Real.exp (c/D/2) := by
+    have h : (2:ℝ)^2084≤Real.exp ((2:ℝ)^523) := by
+      convert exp_large_dyadic_lower 521 4 using 1 <;> norm_num [←pow_mul]
+    exact h.trans (Real.exp_le_exp.mpr harg)
+  have hdec := inv_anti₀ (show (0:ℝ)<(2:ℝ)^2084 by positivity) hexp
+  have he : Real.exp (-c/D/2)≤1/(2:ℝ)^2084 := by
+    simpa only [neg_div,Real.exp_neg,one_div] using hdec
+  have hs : Real.sqrt D≤D := by
+    have := Real.sq_sqrt hD.le
+    nlinarith [Real.sqrt_nonneg D]
+  change (D+1)^2*Real.sqrt (D*Real.exp (-c/D))≤1/16
+  rw [Real.sqrt_mul hD.le,←Real.exp_half]
+  have hm := mul_le_mul hs he (Real.exp_nonneg _) hD.le
+  apply (mul_le_mul_of_nonneg_left hm (sq_nonneg (D+1))).trans
+  norm_num [D,thermalProtectionCount]
+
+
+end ThermalParameters
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

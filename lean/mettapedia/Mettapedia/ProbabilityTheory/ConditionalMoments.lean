@@ -48,6 +48,31 @@ lemma variance_pos_of_absolutelyContinuous {Ω : Type*} [MeasurableSpace Ω]
   rw [variance_congr he,variance_eq_integral measurable_const.aemeasurable] at hpos
   simp at hpos
 
+/-- A deterministic logarithmic bound survives normalized integration. -/
+theorem abs_log_integral_le {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] {f : Ω → ℝ} (hf : Integrable f μ) {C : ℝ}
+    (hp : ∀ᵐx ∂μ,0<f x) (hb : ∀ᵐx ∂μ,|Real.log (f x)|≤C) :
+    |Real.log (∫x,f x ∂μ)|≤C := by
+  have hlo : ∀ᵐx ∂μ,Real.exp (-C)≤f x := by
+    filter_upwards [hp,hb] with x hx hh
+    rw [←Real.exp_log hx]
+    exact Real.exp_le_exp.mpr (abs_le.mp hh).1
+  have hhi : ∀ᵐx ∂μ,f x≤Real.exp C := by
+    filter_upwards [hp,hb] with x hx hh
+    rw [←Real.exp_log hx]
+    exact Real.exp_le_exp.mpr (abs_le.mp hh).2
+  have hl : Real.exp (-C)≤∫x,f x ∂μ := by
+    simpa only [integral_const,probReal_univ,smul_eq_mul,one_mul] using
+      integral_mono_ae (integrable_const (Real.exp (-C))) hf hlo
+  have hu : (∫x,f x ∂μ)≤Real.exp C := by
+    simpa only [integral_const,probReal_univ,smul_eq_mul,one_mul] using
+      integral_mono_ae hf (integrable_const (Real.exp C)) hhi
+  have hpos := (Real.exp_pos (-C)).trans_le hl
+  apply abs_le.mpr
+  constructor
+  · simpa only [Real.log_exp] using Real.log_le_log (Real.exp_pos (-C)) hl
+  · simpa only [Real.log_exp] using Real.log_le_log hpos hu
+
 section Events
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {s : Set Ω}
 

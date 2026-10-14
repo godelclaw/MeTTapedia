@@ -38,6 +38,51 @@ lemma pin_inter (S T : Finset X) (b v w : X → E) :
   by_cases hs : x∈S <;> by_cases ht : x∈T <;> simp [pin,hs,ht]
 
 
+lemma pin_insert_zero {X E : Type*} [DecidableEq X] [AddZeroClass E]
+    (K : Finset X) (b : X → E) {j : X} (hj : j∉K) :
+    pin (insert j K) b 0=pin K b 0+Pi.single j (b j) := by
+  funext l
+  by_cases hl : l=j
+  · subst l;simp [pin,hj]
+  · by_cases hk : l∈K <;> simp [pin,hl,hk]
+
+
+/-- Coordinate masks associated with an explicit finite ordering. -/
+def orderedPrefix {X : Type*} [Fintype X] (e : X ≃ Fin (Fintype.card X)) (i : ℕ) : Finset X :=
+  Finset.univ.filter (fun x => (e x).val < i)
+
+@[simp] lemma orderedPrefix_zero {X : Type*} [Fintype X]
+    (e : X ≃ Fin (Fintype.card X)) : orderedPrefix e 0=∅ := by
+  simp [orderedPrefix]
+@[simp] lemma orderedPrefix_card {X : Type*} [Fintype X]
+    (e : X ≃ Fin (Fintype.card X)) : orderedPrefix e (Fintype.card X)=Finset.univ := by
+  ext x
+  simp [orderedPrefix]
+lemma orderedPrefix_succ {X : Type*} [Fintype X] [DecidableEq X]
+    (e : X ≃ Fin (Fintype.card X)) (i : Fin (Fintype.card X)) :
+    orderedPrefix e (i.val+1)=insert (e.symm i) (orderedPrefix e i.val) := by
+  ext x
+  have he : x=e.symm i ↔ (e x).val=i.val := by
+    rw [Equiv.eq_symm_apply]
+    exact Fin.ext_iff
+  simp only [orderedPrefix,Finset.mem_filter,Finset.mem_univ,true_and,Finset.mem_insert,he]
+  omega
+lemma orderedPrefix_not_mem {X : Type*} [Fintype X]
+    (e : X ≃ Fin (Fintype.card X)) (i : Fin (Fintype.card X)) :
+    e.symm i∉orderedPrefix e i.val := by simp [orderedPrefix]
+
+/-- Exact finite telescoping; no approximation or interaction truncation. -/
+theorem sum_ordered_increments {X : Type*} [Fintype X] [DecidableEq X]
+    (e : X ≃ Fin (Fintype.card X)) (F : Finset X → ℝ) :
+    (∑i : Fin (Fintype.card X), (F (insert (e.symm i) (orderedPrefix e i.val)) - F (orderedPrefix e i.val)))=
+      F Finset.univ-F ∅ := by
+  have h : (∑i : Fin (Fintype.card X), (F (orderedPrefix e (i.val+1)) - F (orderedPrefix e i.val)))=
+      F (orderedPrefix e (Fintype.card X))-F (orderedPrefix e 0) := by
+    rw [Fin.sum_univ_eq_sum_range (fun k : ℕ => F (orderedPrefix e (k+1))-F (orderedPrefix e k))]
+    exact Finset.sum_range_sub (fun k => F (orderedPrefix e k)) _
+  simpa only [orderedPrefix_succ,orderedPrefix_card,orderedPrefix_zero] using h
+
+
 /-- A smaller prescribed boundary can be imposed before or after selecting
 the random coordinates of a larger boundary. -/
 theorem pin_nested {S T : Finset X} (hTS : T ⊆ S) (b ω ω' : X → E) :
