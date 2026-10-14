@@ -73818,3 +73818,113 @@ interval uses analytic equivariance, uniqueness and continuity, not a
 new Lean PDE theorem. Complete original-data payment remains open.
 
     python3 lean/navier-stokes/labs/phase_locked_renewal.py
+
+
+## Pressure renewal before kinetic transfer
+
+`kinetic_port_pressure.py` tests whether the complete kinetic transfer
+history can pay the fourth-moment pressure bill. The obstruction remains
+even when every ordered triad is charged by a positive absolute envelope,
+without cancellations. It concerns this conversion without an additive
+original allowance; a larger original reserve remains possible.
+
+On the normalized period-2pi torus put `chi=x+2y+2z`, `eta=2x+y+z`, and
+
+    U=(cos(3y)+cos(3z)+2cos(chi)+sin(eta),
+       cos(3x)-cos(chi)-2sin(eta), 0),       nu=1/4000.
+
+The ten signed wave vectors are plus/minus
+
+    (3,0,0), (0,3,0), (0,0,3), (-1,-2,-2), (-2,-1,-1).
+
+They span three dimensions, lie in 2<|k|<4 and are sum-free: no sum of
+two support modes belongs to the support. They nevertheless have a
+five-mode resonance. The field is smooth, real, mean zero and solenoidal.
+Full pressure immediately generates a third velocity component. Its
+canonical pressure has 22 modes and its full nonlinear source N(U) has
+30, all retained and disjoint from the original velocity support.
+
+For F=integral|u|^4, the complete physical balance F'+nu D4=P4 gives
+
+    E0=13/2, Z0=51, F0=731/8,
+    P4(U)=191/14, D4(U)=2862,
+    F'(0)=180983/14000>0.
+
+Here D4=4 integral |u|^2|grad u|^2+2 integral |grad |u|^2|^2.
+Flipping the sine phase preserves the initial kinetic spectrum, E0, Z0,
+F0 and D4, but reverses P4. Every initial kinetic triad product is zero
+in both cases. All occupied modal energies initially change only through
+viscosity; total kinetic energy decreases.
+
+For the entire smooth field define the absolute envelope
+
+    K_tri(u)=2 sum_(a,b) |b| |u_hat(a)| |u_hat(b)| |u_hat(a+b)|.
+
+Leray projection is a modewise contraction, so K_tri dominates the sum
+of absolute ordered kinetic transfers, and hence their absolute net modal
+transfers. Initially K_tri=0. Local H8 NS regularity gives
+`||u(t)-U||W1=O(t)`, where `||u||W1=sum(1+|k|)|u_hat(k)|`.
+The envelope is locally Lipschitz in that norm. Therefore on the ACTUAL
+unforced local history,
+
+    integral_0^t K_tri=O(t^2),
+    integral_0^t(P4-theta nu D4)>=180983 t/28000
+
+for all sufficiently small positive t and every 0<=theta<1. No finite
+coefficient C, even selected from the full original datum, can make
+
+    integral_0^t(P4-theta nu D4)<=C integral_0^t K_tri
+
+hold on every such prefix. This is an infinite-mode PDE argument using
+smooth local existence and weighted Fourier continuity, not a Galerkin
+evolution or merely an instantaneous diagnostic.
+
+Rescaling the actual history by u(x,t)=2v(2x,4t) preserves viscosity and
+places it in the finite-translation-invariant sector Q_G=F. Full pressure
+and fourth-moment diffusion both multiply by 64. The same failure
+therefore also applies inside the existing covariance payment contract.
+
+The physical correlation is explicit. For k_star=(1,-1,2),
+
+    U_hat(k_star)=0,
+    N(U)_hat(k_star)=(-i,0,i/2),
+    (|U|^2 U)_hat(k_star)=(-5i/2,3i/2,0).
+
+The real output pair contributes 20 to the initial quartic derivative,
+while its kinetic energy starts as `(5/2)t^2+O(t^3)`. The other output
+contributions, including negative ones, are retained. A cubic receiver
+can observe a new mode in first order before its kinetic energy appears.
+The auxiliary heat forecast has P4(H_tau U)=(191/14)exp(-42tau), with
+sum-free support throughout; that heat curve is not claimed to solve NS.
+
+There is a finite original payment for the fixed initial receiver. Let
+`chi0=P_sol(|u0|^2u0)`, `M0=||chi0||infinity` and
+`ell0=4<chi0,N(u)>`. Solenoidality cancels pressure in that pairing, so
+
+    |ell0|<=4 M0 ||u||2 ||grad u||2,
+    integral_0^t |ell0|<=2 M0 E0/nu
+
+on every smooth mean-zero periodic prefix. This follows directly from
+the original energy identity, Poincare and time Cauchy--Schwarz. It
+retains all later generated modes and spends the same original bank.
+Without a spectral gap, the finite-horizon price is
+`4 M0 E0 sqrt(H/(2nu))`; it also applies in the whole space under the
+stated finite-energy and bounded-original-receiver hypotheses.
+
+For this datum, the exact Fourier bound gives
+`M0<=2588727347/7354710`. This is a coarse sufficient original price,
+not an optimal bank. The exact full-field split is
+
+    F'+nu D4=ell0+4<|u|^2u-chi0,N(u)>.
+
+The evolving receiver on the right is still unpaid. Pricing its original
+part does not prove arbitrary-data regularity or justify resetting that
+bank when geometry changes.
+
+KPP1--KPP9 retain 148 dependency pins. Full Fourier and independent
+physical Laurent-polynomial calculations check the canonical pressure,
+nonlinearity, moments, viscosity, new receiver and heat curve. The local
+actual-history transfer, infinite-mode envelope estimate and all-prefix
+fixed-receiver price remain analytic, not newly Lean-certified.
+
+    python3 lean/navier-stokes/labs/kinetic_port_pressure.py

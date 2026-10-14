@@ -142,6 +142,18 @@ remain possible. These local PDE conclusions are analytic, supported by
 independent exact physical calculations; indefinite activity and complete
 history payment remain open.
 
+The [kinetic-transfer test](labs/README.md#pressure-renewal-before-kinetic-transfer)
+shows that the complete fourth-moment pressure bill cannot be priced solely
+by kinetic transfers, even before taking cancellations between them. A
+smooth three-dimensional datum has no initial kinetic triads, yet actual
+unforced pressure produces a first-order quartic gain after viscosity.
+The kinetic transfer envelope accumulates only at second order. An
+original cubic receiver already observes the new modes before they carry
+kinetic energy. A separate finite original-data allowance pays that fixed
+receiver's entire later work; its evolving replacement remains unpaid.
+These are analytic history statements with independent exact checks,
+not new Lean PDE certificates or a refutation of larger original reserves.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

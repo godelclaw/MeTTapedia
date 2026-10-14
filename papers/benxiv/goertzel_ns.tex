@@ -562,6 +562,14 @@ alone cannot pay that transfer. The averaged planar vorticity also loses
 its scalar maximum principle through an explicitly identified internal
 source. Complete amplitude and parent-history control remains necessary.
 
+Section~\ref{sec:current-kinetic-port-pressure} identifies another
+information gap: a complete kinetic transfer history can miss the
+first-order pressure work of newly generated velocity. An explicit
+three-dimensional unforced datum has every initial kinetic triad product
+zero but a positive quartic gain after viscosity. A fixed original cubic
+receiver has a finite price over every later prefix; the changing joint
+receiver remains the open part of the history estimate.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -16735,6 +16743,128 @@ certification. This does not establish arbitrarily long active intervals,
 indefinite renewal or blowup. Complete original-data payment must still
 control amplitudes, internal stress and returns on the same history.
 
+\subsection{Pressure renewal before kinetic transfer}
+\label{sec:current-kinetic-port-pressure}
+
+A kinetic transfer account need not control a higher-order physical
+observation, even when every interaction is charged before cancellation.
+On the normalized period-$2\pi$ torus, let
+\begin{equation}\label{eq:current-kinetic-port-datum}
+ \begin{aligned}
+ \chi&=x+2y+2z,\qquad \eta=2x+y+z,\\
+ U&=(\cos(3y)+\cos(3z)+2\cos\chi+\sin\eta,\,
+       \cos(3x)-\cos\chi-2\sin\eta,\,0),\\
+ \nu&=1/4000.
+ \end{aligned}
+\end{equation}
+Its ten signed modes are the positive and negative copies of
+\[
+ (3,0,0),\quad(0,3,0),\quad(0,0,3),\quad
+ (-1,-2,-2),\quad(-2,-1,-1).
+\]
+They span three dimensions and satisfy $2<|k|<4$. No sum of two support
+modes belongs to the support, although the five displayed vectors sum
+to zero. The datum is real, mean zero and solenoidal. The full canonical
+pressure has 22 modes and $N(U)=-\mathbb P(U\cdot\nabla U)$ has 30,
+disjoint from the initial support. Pressure immediately generates a
+third velocity component; no output is discarded.
+
+Write $F=\int|u|^4$ and $C(u)=|u|^2u$. The complete balance is
+\begin{equation}\label{eq:current-kinetic-port-balance}
+ \begin{aligned}
+ F'+\nu\mathcal D_4&=\mathcal P_4=4\langle C(u),N(u)\rangle,\\
+ \mathcal D_4&=4\int|u|^2|\nabla u|^2
+                   +2\int\big|\nabla|u|^2\big|^2,\\
+ E_0&=13/2,\qquad Z_0=51,\qquad F_0=731/8,\\
+ \mathcal P_4(U)&=191/14,\qquad \mathcal D_4(U)=2862,\\
+ F'(0)&=180983/14000>0.
+ \end{aligned}
+\end{equation}
+Transport cancels only after the full contraction. Flipping the sine
+phase preserves the initial kinetic spectrum and the four even
+observations above while reversing $\mathcal P_4$. All initial kinetic
+triad products vanish in both cases. Occupied modal energies initially
+change only by viscosity, and total kinetic energy decreases.
+
+The positive absolute envelope
+\begin{equation}\label{eq:current-kinetic-port-envelope}
+ \mathcal K(u)=2\sum_{a,b\in\mathbb Z^3}
+ |b|\,|\widehat u(a)|\,|\widehat u(b)|\,|\widehat u(a+b)|
+\end{equation}
+dominates every ordered kinetic transfer in absolute value before
+summation, because Leray projection is a modewise contraction.
+It consequently dominates the sum of absolute net modal transfers.
+The sum-free support gives $\mathcal K(U)=0$. On an actual local $H^8$
+NS interval, $u$ is differentiable in a Sobolev norm embedding into
+$\|u\|_{W^1}=\sum_k(1+|k|)|\widehat u(k)|$. The envelope is locally
+Lipschitz in this weighted Fourier norm. Thus
+\begin{equation}\label{eq:current-kinetic-port-orders}
+ \int_0^t\mathcal K(u(s))\,ds=O(t^2),\qquad
+ \int_0^t(\mathcal P_4-\theta\nu\mathcal D_4)
+       \ge\frac{180983}{28000}t
+\end{equation}
+for all sufficiently small positive $t$ and every $0\le\theta<1$.
+No finite coefficient, even selected from the whole original datum,
+viscosity and horizon, can bound the second integral by that coefficient
+times the first on every prefix. This is a full infinite-mode local PDE
+comparison, not a finite-dimensional evolution. An additive original
+allowance is not refuted.
+
+The actual rescaling $u(x,t)=2v(2x,4t)$ has the same viscosity and lies
+in the finite-translation-invariant sector $Q_G=F$. Full pressure and
+diffusion both multiply by $64$. Thus the same obstruction occurs inside
+the covariance payment contract as well.
+
+The missing receiver is explicit. At $k_*=(1,-1,2)$,
+\[
+ \widehat U(k_*)=0,\qquad
+ \widehat {N(U)}(k_*)=(-i,0,i/2),\qquad
+ \widehat {C(U)}(k_*)=(-5i/2,3i/2,0).
+\]
+The real pair contributes $20$ to the initial quartic derivative,
+whereas its kinetic energy begins as $\frac52t^2+O(t^3)$.
+All other outputs, including negative contributions, remain in
+\eqref{eq:current-kinetic-port-balance}. The original cubic receiver sees
+new velocity in first order before its kinetic energy appears.
+The auxiliary heat forecast is
+$\mathcal P_4(H_\tau U)=\frac{191}{14}e^{-42\tau}$ and retains sum-free
+support; that heat curve is not asserted to solve nonlinear NS.
+
+\paragraph{A complete original-receiver payment.}
+There is a finite price for the original receiver itself. For any datum
+with bounded $\xi_0=\mathbb P(|u_0|^2u_0)$, set
+$M_0=\|\xi_0\|_\infty$ and $\ell_0=4\langle\xi_0,N(u)\rangle$.
+Solenoidality removes pressure from this pairing. Hence
+\[
+ |\ell_0|\le4M_0\|u\|_2\|\nabla u\|_2.
+\]
+Original energy, Poincar\'e and time Cauchy--Schwarz imply, on every
+smooth mean-zero periodic prefix,
+\begin{equation}\label{eq:current-kinetic-port-price}
+ \int_0^t|\ell_0|\le\frac{2M_0E_0}{\nu}.
+\end{equation}
+This prices all later interaction with the same original receiver,
+including every generated mode, with no reset. Without a spectral gap,
+the finite-horizon price is $4M_0E_0\sqrt{H/(2\nu)}$ for $t\le H$.
+It also holds in the whole space under the stated finite-energy and
+bounded-original-receiver hypotheses. For
+\eqref{eq:current-kinetic-port-datum}, exact Fourier summation gives
+$M_0\le2588727347/7354710$. This is a coarse sufficient price, not an
+optimal value or a novel replacement for the energy estimate.
+
+The precise remaining bill is visible in
+\[
+ F'+\nu\mathcal D_4
+   =\ell_0+4\langle |u|^2u-\xi_0,N(u)\rangle.
+\]
+The evolving receiver on the right remains unpaid. Its initial value
+in this pairing is zero; that does not establish its future price.
+KPP1--KPP9 in \path{kinetic_port_pressure.py} retain 148 dependency pins
+and check full Fourier and independent physical Laurent-polynomial
+identities. The local actual-history transfer and complete fixed-receiver
+price are analytic, not new Lean PDE certificates. The complete family
+and arbitrary-data regularity goals remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16777,6 +16907,10 @@ Phase-locked three-dimensional transfer
    analytic actual symmetry preservation and local growth
  & Amplitude and internal-parent history remain unpaid; phase variation
    alone is insufficient \\
+Kinetic transfer and quartic renewal
+ & Exact sum-free physical datum, full pressure and independent algebra;
+   analytic local obstruction and complete fixed-receiver payment
+ & The evolving cubic receiver still needs its original-history price \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\
