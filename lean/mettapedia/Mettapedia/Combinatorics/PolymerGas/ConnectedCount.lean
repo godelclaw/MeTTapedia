@@ -333,6 +333,25 @@ theorem card_rootedConnectedSets_le {Δ : ℕ} (hdeg : ∀ v, G.degree v ≤ Δ)
   obtain ⟨_, hroot, hcard, hconn⟩ := mem_filter.mp hS
   simpa only [hcard] using connected_mem_walkSupportSets G hroot hconn
 
+/-- Connected-set counting also applies to a marked weight with an explicit
+prefactor; the weight need not be a probability or factor over vertices. -/
+theorem sum_rootedConnectedSets_le {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {Δ : ℕ} (hdeg : ∀v,G.degree v≤Δ)
+    (root : V) (k : ℕ) (w : Finset V → ℝ) {K ρ : ℝ} (hK : 0≤K) (hρ : 0≤ρ)
+    (hw : ∀S,w S≤K*ρ^S.card) :
+    (∑S∈rootedConnectedSets G root k,w S)≤K*(((Δ:ℝ)+1)^2*ρ)^k := by
+  let C := rootedConnectedSets G root k
+  have hb (S : Finset V) (hS : S∈C) : w S≤K*ρ^k := by
+    have he : S.card=k := (Finset.mem_filter.mp hS).2.2.1
+    simpa only [he] using hw S
+  apply (Finset.sum_le_sum hb).trans
+  rw [Finset.sum_const,nsmul_eq_mul]
+  calc
+    (C.card:ℝ)*(K*ρ^k)≤(((Δ:ℝ)+1)^(2*k))*(K*ρ^k) := by
+      apply mul_le_mul_of_nonneg_right _ (mul_nonneg hK (pow_nonneg hρ _))
+      exact_mod_cast card_rootedConnectedSets_le G hdeg root k
+    _ =_ := by rw [mul_pow,←pow_mul];ring
+
 #print axioms ConnectedCount.Connected.exists_closedWalk_cover_length_le
 #print axioms card_rootedConnectedSets_le
 

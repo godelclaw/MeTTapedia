@@ -2572,4 +2572,156 @@ theorem original_boundaryMayerProduct_incidence_le {I : Type*} [Fintype I] (n : 
   rw [integral_const_mul]
   exact mul_le_mul_of_nonneg_left (reduced_logCoordinateSet_source_le n hβ0 U) hK
 
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+open Mettapedia.Combinatorics.PolymerGas
+
+/-- The original link ball restricted to independent rooted coordinates. -/
+def coTreeBall {n : ℕ} (t : ℝ) (j : CoTreeLink n) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun k => dist j.val.val k.val.val≤t)
+lemma card_coTreeBall_bound {n : ℕ} (t : ℝ) (j : CoTreeLink n) :
+    (coTreeBall t j).card≤ballCardBound t := by
+  let e : CoTreeLink n ↪ Link 4 (doubleIndex n) :=
+    ⟨fun k => k.val.val,fun _ _ h => Subtype.ext (Subtype.ext h)⟩
+  have hs : (coTreeBall t j).map e⊆linkBall t j.val.val := by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_map.mp hk
+    exact mem_linkBall.mpr (Finset.mem_filter.mp hl).2
+  have h := (Finset.card_le_card hs).trans (card_linkBall_bound t j.val.val)
+  simpa only [Finset.card_map] using h
+lemma coTreeBall_incidence_bound {n : ℕ} (t : ℝ) (k : CoTreeLink n) :
+    Fintype.card {j : CoTreeLink n // k∈coTreeBall t j}≤ballCardBound t := by
+  simpa only [Fintype.card_subtype,coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+    using card_coTreeBall_bound t k
+
+lemma mem_patternGoodRegion_compl (n : ℕ) (B : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    j∈(patternGoodRegion n B)ᶜ ↔ ∃k∈coTreeBall 2 j,k∈B := by
+  simp only [Finset.mem_compl,patternGoodRegion,Finset.mem_filter,Finset.mem_univ,true_and,not_not]
+  constructor
+  · intro h
+    obtain ⟨l,hl,hjl⟩ := Finset.mem_biUnion.mp h
+    obtain ⟨k,hk,rfl⟩ := Finset.mem_image.mp hl
+    exact ⟨k,Finset.mem_filter.mpr ⟨Finset.mem_univ _,by simpa only [dist_comm] using mem_linkBall.mp hjl⟩,hk⟩
+  · rintro ⟨k,hjk,hk⟩
+    apply Finset.mem_biUnion.mpr
+    exact ⟨k.val.val,Finset.mem_image.mpr ⟨k,hk,rfl⟩,
+      mem_linkBall.mpr (by simpa only [dist_comm] using (Finset.mem_filter.mp hjk).2)⟩
+
+/-- The existing geometric adjacency, restricted to independent links. -/
+def coTreeRegionGraph (n : ℕ) : SimpleGraph (CoTreeLink n) :=
+  (regionGraph n).comap (fun l => l.val.val)
+lemma coTreeRegionGraph_degree (n : ℕ) (j : CoTreeLink n) :
+    (coTreeRegionGraph n).degree j≤ballCardBound 1 := by
+  apply (Finset.card_le_card (s := (coTreeRegionGraph n).neighborFinset j) (t := coTreeBall 1 j) ?_).trans
+    (card_coTreeBall_bound 1 j)
+  intro k hk
+  have h := ((coTreeRegionGraph n).mem_neighborFinset j k).mp hk
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,h.2⟩
+
+def coordinateRegionActivity (β r : ℝ) : ℝ :=
+  (ballCardBound 2:ℝ)*Real.exp (-coordinateBadSourceCost β r/ballCardBound 2)
+lemma coordinateRegionActivity_pos (β r : ℝ) : 0<coordinateRegionActivity β r :=
+  mul_pos (by exact_mod_cast ballCardBound_pos 2) (Real.exp_pos _)
+
+/-- The protected bad set is the exact complement of the selected good region. -/
+theorem reduced_protectedBad_tail_le (n : ℕ) {β r : ℝ} (hβ : 0<β) (hr : 0<r)
+    (hc : 0≤coordinateBadSourceCost β r) (S : Finset (CoTreeLink n)) :
+    (reducedLaw n β 1).real {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ}≤
+      (coordinateRegionActivity β r)^S.card := by
+  have h := measure_all_exists_le (reducedLaw n β 1) (coTreeBall 2)
+    (fun k : CoTreeLink n => {v : Field n | k∈groupBad n r v})
+    (card_coTreeBall_bound 2) (coTreeBall_incidence_bound 2) (ballCardBound_pos 2) hc
+    (fun T => by simpa only [Set.mem_ofPred_eq,Finset.subset_iff] using reduced_groupBad_tail_le n hβ hr T) S
+  simpa only [Finset.subset_iff,mem_patternGoodRegion_compl,Set.mem_ofPred_eq,coordinateRegionActivity] using h
+
+/-- The source threshold pays the square-root probability loss as well as
+protective collars and connected-set entropy. -/
+def coordinateSourceThreshold (r : ℝ) : ℝ :=
+  (256*Real.log 2097152+2*(ballCardBound 2:ℝ)*(Real.log regionEntropy+1))/(jointLogSourceScale*r^2)
+lemma coordinateBadSourceCost_lower {β r : ℝ} (hr : 0<r) (hβ : coordinateSourceThreshold r≤β) :
+    2*(ballCardBound 2:ℝ)*(Real.log regionEntropy+1)≤coordinateBadSourceCost β r := by
+  have ht := jointLogSourceScale_pos
+  have h := (div_le_iff₀ (mul_pos ht (sq_pos_of_pos hr))).mp hβ
+  unfold coordinateBadSourceCost
+  nlinarith
+lemma coordinateBadSourceCost_nonneg {β r : ℝ} (hr : 0<r) (hβ : coordinateSourceThreshold r≤β) :
+    0≤coordinateBadSourceCost β r := by
+  have h := coordinateBadSourceCost_lower hr hβ
+  have he := Real.log_nonneg regionEntropy_one_le
+  have hb : (0:ℝ)≤ballCardBound 2 := Nat.cast_nonneg _
+  nlinarith
+
+lemma coordinate_suppression_sqrt_beats_counting {β r : ℝ} (hr : 0<r)
+    (hβ : coordinateSourceThreshold r≤β) :
+    ((ballCardBound 1:ℝ)+1)^2*Real.sqrt (coordinateRegionActivity β r)≤Real.exp (-1) := by
+  have hB : (0:ℝ)<ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  have hB1 : (1:ℝ)≤ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  have h := coordinateBadSourceCost_lower hr hβ
+  have he : (-coordinateBadSourceCost β r/(ballCardBound 2:ℝ))/2≤-(Real.log regionEntropy+1) := by
+    have hh := (div_le_iff₀ hB).mpr (show -coordinateBadSourceCost β r≤
+      (-2*(Real.log regionEntropy+1))*(ballCardBound 2:ℝ) by nlinarith)
+    linarith
+  unfold coordinateRegionActivity
+  rw [Real.sqrt_mul hB.le,←Real.exp_half]
+  calc
+    _ ≤((ballCardBound 1:ℝ)+1)^2*((ballCardBound 2:ℝ)*Real.exp ((-coordinateBadSourceCost β r/(ballCardBound 2:ℝ))/2)) := by
+      gcongr
+      nlinarith [Real.sq_sqrt hB.le,Real.sqrt_nonneg (ballCardBound 2:ℝ)]
+    _ =regionEntropy*Real.exp ((-coordinateBadSourceCost β r/(ballCardBound 2:ℝ))/2) := by unfold regionEntropy;ring
+    _ ≤regionEntropy*Real.exp (-(Real.log regionEntropy+1)) :=
+      mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr he) regionEntropy_pos.le
+    _ =Real.exp (-1) := by
+      rw [show regionEntropy=Real.exp (Real.log regionEntropy) from (Real.exp_log regionEntropy_pos).symm,←Real.exp_add]
+      congr 1
+      rw [Real.log_exp]
+      ring
+
+/-- A fixed simultaneous interaction family can mark the complete rooted
+connected bad-region sum. Its original-law moment prefactor remains explicit. -/
+theorem original_boundaryMayerEnvelope_connected_layer_le {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (hβs : coordinateSourceThreshold r≤β)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/4) (root : CoTreeLink n) (m : ℕ) :
+    let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (∑S∈rootedConnectedSets (coTreeRegionGraph n) root m,
+      ∫v in {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ},
+        boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+      boundaryFamilySourceBudget j k (jointLogSourceScale/2)*
+        Real.exp (((U.card:ℝ)*(256*Real.log 2097152))/2)*Real.exp (-(m:ℝ)) := by
+  let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+  let K := boundaryFamilySourceBudget j k (jointLogSourceScale/2)*Real.exp (((U.card:ℝ)*(256*Real.log 2097152))/2)
+  have hK : 0≤K := mul_nonneg (boundaryFamilySourceBudget_nonneg j k (div_nonneg jointLogSourceScale_pos.le (by norm_num))) (Real.exp_nonneg _)
+  have ht (S : Finset (CoTreeLink n)) := reduced_protectedBad_tail_le n (couplingThreshold_pos.trans_le hβ)
+    hr (coordinateBadSourceCost_nonneg hr hβs) S
+  have hm (S : Finset (CoTreeLink n)) := original_boundaryMayerEnvelope_event_le n hβ hr hrr s hs j k hcharge
+    {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ}
+  have hb (S : Finset (CoTreeLink n)) :
+      (∫v in {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ},
+        boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+        K*(Real.sqrt (coordinateRegionActivity β r))^S.card := by
+    apply (hm S).trans
+    apply (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt (ht S)) hK).trans_eq
+    congr 1
+    have hp (m : ℕ) : Real.sqrt ((coordinateRegionActivity β r)^m)=(Real.sqrt (coordinateRegionActivity β r))^m := by
+      induction m with
+      | zero => simp
+      | succ m ih => rw [pow_succ,Real.sqrt_mul (pow_nonneg (coordinateRegionActivity_pos β r).le m),ih,pow_succ]
+    exact hp S.card
+  have h := sum_rootedConnectedSets_le (coTreeRegionGraph n) (coTreeRegionGraph_degree n) root m _ hK
+    (Real.sqrt_nonneg (coordinateRegionActivity β r)) hb
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left _ hK
+  apply (pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) (Real.sqrt_nonneg _))
+    (coordinate_suppression_sqrt_beats_counting hr hβs) m).trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

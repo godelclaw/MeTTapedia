@@ -327,18 +327,10 @@ theorem connected_layer_le (G : SimpleGraph V) [DecidableRel G.Adj]
     (root : V) (k : ℕ) :
     (∑S∈Mettapedia.Combinatorics.PolymerGas.rootedConnectedSets G root k,
       μ.real {ω | ∀v∈S,ω∈B v})≤(((Δ : ℝ)+1)^2*ρ)^k := by
-  let C := Mettapedia.Combinatorics.PolymerGas.rootedConnectedSets G root k
-  have hb (S : Finset V) (hS : S∈C) : μ.real {ω | ∀v∈S,ω∈B v}≤ρ^k := by
-    have he : S.card=k := (Finset.mem_filter.mp hS).2.2.1
-    simpa only [he] using hbad S
-  apply (Finset.sum_le_sum hb).trans
-  rw [Finset.sum_const,nsmul_eq_mul]
-  calc
-    (C.card : ℝ)*ρ^k ≤ (((Δ : ℝ)+1)^(2*k))*ρ^k := by
-      apply mul_le_mul_of_nonneg_right _ (pow_nonneg hρ _)
-      have h := Mettapedia.Combinatorics.PolymerGas.card_rootedConnectedSets_le G hdeg root k
-      exact_mod_cast h
-    _ = _ := by rw [mul_pow,←pow_mul]
+  simpa only [one_mul] using
+    Mettapedia.Combinatorics.PolymerGas.sum_rootedConnectedSets_le G hdeg root k
+      (fun S => μ.real {ω | ∀v∈S,ω∈B v}) (K := 1) (by norm_num) hρ
+      (fun S => by simpa only [one_mul] using hbad S)
 
 /-- Summation over all nonempty connected sizes is controlled uniformly in
 any finite size cutoff once suppression beats connected-set counting. -/
