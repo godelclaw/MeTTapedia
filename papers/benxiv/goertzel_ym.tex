@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{13 October 2026}
+\date{14 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e82521be88abb82de2851104e5a2e51e039bf50f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e82521be88abb82de2851104e5a2e51e039bf50f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -55,43 +55,35 @@ Formal Estimates and the Weak-Coupling Bridge}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
 renormalization, a stopping-scale polymer expansion, observable transport and
 Osterwalder--Schrader reconstruction. This report separates the mechanism from
-its proved estimates and its remaining analytic inputs. For the actual
-$\mathrm{SU}(2)$ ordered-product block map, Lean now verifies exact Haar
-integration, generated interaction functions, finite-depth composition and a
+its proved estimates and remaining analytic inputs. For the actual
+$\mathrm{SU}(2)$ ordered-product block, Lean verifies exact Haar integration,
+generated interaction functions, finite-depth composition and a
 volume-uniform contraction in a spatially weighted norm on an explicit
-strong-coupling interval. It also verifies a gap $1/4096$ for the eliminated
-Maxwell fluctuations modulo gauge, with the Wilson quadratic normalization and
-exponential spatial decay of its curvature covariance. Three-color,
-physically normalized quadratic energy marks have total covariance row sum
-at most $3/2$, a spatially weighted bound, and nonzero variance. For the nonlinear
-identity fiber, exact Haar reduction and reflection estimates now give
-volume-uniform moments at the physical fluctuation scale, exponential local
-large-field costs, and an integrated cubic remainder of order $\beta^{-1/2}$.
-The resulting energy-covariance comparison uses one nonlinear measure.
-Exact logarithmic Haar coordinates now give nonlinear Hessian coercivity
-and exponentially weighted inverse-Hessian bounds, with constants fixed
-before volume. Small retained-link backgrounds also have a proved interior
-minimum and a local analytic stationary branch, with an explicit cubic
-remainder for the full logarithmic Hamiltonian. A dimension-independent
-variance theorem now controls the actual ball-conditioned Wilson law and
-its admissible frozen-link laws. Eight-colour approximate tensorization and
-exact local conditional updates now give exponential spatial covariance and
-a weighted row sum for the actual nonlinear, physically normalized plaquettes
-on the identity-background chart. All constants precede volume, coupling and
-chart radius; a nonconstant observable and exact conditional transport are
-retained. Reconstruction under the original unconditioned law, retained-background
-averaging, Gaussian comparison and uniform analytic cumulant control remain open.
-These results concern the discarded sector and do not assert a mass for
-the full Maxwell field.
+strong-coupling interval.
 
-The missing connection is quantitative control of the actual weak-coupling
-trajectory and its transported observables. Exact covariance transport retains
-a conditional-covariance remainder at each scale. The available estimates do
-not yet give spatial decay for those remainders at arbitrary depth and weak
-coupling. We state the required entrance and transport conditions, the proved
-physical-distance consequences, and the further continuum obligations. Earlier
-extraction audits and numerical diagnostics are retained in appendices. No
-continuum Yang--Mills construction or mass-gap theorem is claimed.
+The weak-coupling analysis concerns the eliminated fluctuations. Their
+Maxwell quadratic form has a uniform gap $1/4096$ modulo gauge, with
+exponential curvature decay and a physically normalized quadratic-energy
+covariance row sum at most $3/2$. For the nonlinear identity fiber, exact
+Haar reduction, reflection estimates and logarithmic coordinates give
+physical moments, local large-field costs, nonlinear stiffness and spatial
+mixing on the small chart. Exact local integration and a two-replica
+cancellation now extend this to a complete exponentially weighted covariance
+row bound for $\beta$-normalized Wilson plaquette energies under the
+\emph{original identity-fiber law}. Its positive rate, finite prefactor and
+explicit large-$\beta$ threshold precede volume and coupling. Large fields,
+conditional means, contacts and a nonconstant observable are retained;
+no whole-volume chart conditioning or Gaussian replacement is used.
+
+The remaining bridge is control of retained coarse backgrounds, generated
+interactions and transported observables along the weak-coupling trajectory.
+Exact covariance transport keeps a discarded-covariance remainder at every
+scale. The identity-fiber theorem does not yet bound its average over coarse
+fields or establish weak-to-strong entrance. Gaussian comparison,
+all-order analytic cumulants, a nontrivial continuum limit and quantum-field
+reconstruction remain separate. Earlier extraction audits and numerical
+diagnostics are retained in appendices. No continuum Yang--Mills construction
+or mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -151,9 +143,10 @@ physical moments, an integrated local action comparison, exact logarithmic
 coordinates and nonlinear small-chart stiffness. A small retained-link chart
 admits an actual analytic center. The original product-ball chart now has
 volume-uniform scalar and spatial fluctuation bounds, proved through exact
-local conditional laws and an eight-colour contraction. Passing from that
-conditioned chart to the original law, extending to the required retained
-background sectors, and iteration remain open.
+local conditional laws and an eight-colour contraction. Local reconstruction
+now extends spatial covariance to the original identity-fiber law, including
+large fields and conditional means. Extension to the required retained
+background sectors and iteration remain open.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -961,8 +954,10 @@ return to the original law is
              \bigl(\mathbb E_{\nu^{(r)}}G-\mathbb E_{\nu_{\mathrm{out}}}G\bigr).
 \end{align*}
 This identity, including null-event conventions, is proved for continuous
-observables. Bounds for the excluded covariance and the differences of
-means are additional obligations.
+observables. The chart bound alone does not pay the excluded covariance or
+the differences of means. Section~\ref{sec:local-reconstruction} controls the
+complete original covariance by local integration and replica cancellation,
+without assigning separate bounds to these global-chart terms.
 
 An analytic observation explains why that accounting is essential; it has
 not been formalized in Lean. A free link occurs in six plaquettes and
@@ -974,8 +969,9 @@ probability of leaving the chart is at least
 Conditioning successively on the other links therefore gives
 $\nu(E)\leq(1-q_r)^{N_n}$, where $N_n$ is the number of independent
 co-tree links. The whole-volume chart becomes rare as $N_n$ grows.
-Its fluctuation theorem is a local small-field ingredient, requiring a
-small-field/large-field decomposition for use under the original law.
+Its fluctuation theorem is therefore a local ingredient. The reconstruction
+below uses good regions with protective collars, while retaining the complete
+bad-field distribution.
 
 \paragraph{Spatial fluctuations of the actual nonlinear law.}
 The scalar estimate now extends to a spatially summable covariance bound
@@ -1081,8 +1077,8 @@ The exact conditional integration identity also gives
 The generated exterior law and conditional means remain in this expression.
 The estimate bounds their sum; it gives neither term a separate spatial
 budget. Frozen co-tree exteriors also remain distinct from retained coarse
-backgrounds. Reconstruction under the original law still requires the
-chart-complement covariance and mean differences displayed above.
+backgrounds. The local reconstruction below pays the complete original-law
+covariance through an exact generated density, including its conditional means.
 
 The tested absolute-value comparison matrix offers no shortcut. Let $Q$ be
 the one-colour Maxwell precision matrix $\operatorname{curl}^{T}\operatorname{curl}$
@@ -1105,6 +1101,156 @@ bound $3/2$ is that ratio. Appendix E.1 uses a positive-time stochastic
 heat-kernel block. Transferring these deterministic-fiber results to that
 kernel requires identifying its conditional action, measure and gauge
 slice and checking the corresponding estimates.
+
+\section{Local reconstruction under the original identity-fiber law}
+\label{sec:local-reconstruction}
+
+The conditioned-chart estimate now extends to the original identity fiber.
+Large fields are retained and paid locally. The ordered-product block,
+Wilson action and normalized Haar measure are unchanged.
+
+Fix the working radius $r_0=r_{\mathrm f}/2$ before volume and coupling.
+Let $\gamma$ be the update rate in Theorem~\ref{thm:chart-spatial}, and set
+\[
+ A=2^{1100},\quad R=2^{128},\quad
+ \beta_{\mathrm{LF}}=\max\{\beta_*,A/r_0^2\},\quad
+ \delta=\gamma/256,\quad \eta_{\mathrm{LF}}=\delta/2.
+\]
+The auxiliary inner cutoff $\rho_\beta=\sqrt{A/\beta}$ satisfies
+$0<\rho_\beta\leq r_0$ for $\beta\geq\beta_{\mathrm{LF}}$; the outer
+validity radius remains fixed. With $M_0$ and $C_2$ the original physical
+moment constants above, define
+\[
+ E=\sqrt{24\,32^4M_0},\qquad
+ b(t)=\left\lceil e^t B_4(1)\right\rceil+1,\qquad P_R=4b(R+2),
+\]
+\[
+ D_{\mathrm{LF}}=\left(16C_2+\frac{2E}{7}P_R\right)e^{\delta(2R+6)},
+ \qquad C_{\mathrm{LF}}=16D_{\mathrm{LF}}B_4(\eta_{\mathrm{LF}}).
+\]
+All these constants are explicit, positive and finite. They are deliberately
+loose; no optimal correlation length or practical coupling threshold is asserted.
+
+\begin{theorem}[Original identity-fiber spatial covariance; Lean]
+\label{thm:original-spatial}
+For every volume $n$, coupling $\beta\geq\beta_{\mathrm{LF}}$ and fine
+plaquettes $p,q$ on the four-dimensional torus of side $2(n+3)$,
+\[
+ \left|\operatorname{Cov}_{\nu_{n,\beta,I}}(\beta V_p,\beta V_q)\right|
+ \leq D_{\mathrm{LF}}e^{-\delta d(p,q)},
+\]
+and
+\begin{equation}\label{eq:original-spatial-row}
+ \sup_p\sum_q e^{\eta_{\mathrm{LF}}d(p,q)}
+ \left|\operatorname{Cov}_{\nu_{n,\beta,I}}(\beta V_p,\beta V_q)\right|
+ \leq C_{\mathrm{LF}}.
+\end{equation}
+Here $\nu_{n,\beta,I}$ is the actual normalized Wilson law on the identity
+fiber, with no whole-volume small-field conditioning. The covariance is
+complete: both means, excluded fields, overlaps and diagonal terms are
+included. At every volume and every $\beta>0$, at least one of these
+plaquette marks has strictly positive variance.
+\end{theorem}
+
+The proof in \ymlean{SU2WilsonLargeField} has four parts.
+
+\paragraph{Exact local integration.}
+In rooted independent group coordinates, a link is bad when it lies outside
+the exponential chart ball of radius $\rho_\beta$. Integrate only good
+coordinates outside the radius-two collar of the bad mask, while keeping
+both marked plaquette supports. This collar puts every interacting exterior
+coordinate inside the valid chart; distant bad fields disappear from the
+local conditional kernel by proved locality. The kernel retains the Wilson
+action, the logarithmic Haar Jacobian and its own normalizer.
+
+The generated weight $\widehat W$ is defined against the original product
+Haar reference. It averages the original weight over the selected good
+coordinates using normalized small-ball Haar measures. Summing over the
+actual bad masks preserves the full partition function, every retained
+continuous moment and the probability of every bad-mask event. In
+particular, it preserves the two marked means and their complete covariance.
+Clipping is used only in the exact formula for this generated weight; it
+does not replace the physical field distribution by a globally clipped law.
+
+\paragraph{Supported normalizers and original joint costs.}
+Boundary response bounds resolve the generated logarithmic normalizer into
+short supported terms and shells $\phi_{j,m}$, supported in the ball of
+radius $R+m+3$ around $j$. Their deterministic envelopes are
+\[
+ |\phi_{j,m}|\leq c_m
+ =8A C_{\partial}\exp\bigl(-\eta_{\mathrm{ch}}(R+m)\bigr),
+ \qquad \eta_{\mathrm{ch}}=\gamma/16,
+\]
+where
+$C_{\partial}=512(e^{\gamma/8}+e^{\gamma/2})B_4(\eta_{\mathrm{ch}})$.
+The exact density decomposition also keeps the large-field action,
+held-site Haar corrections and vacuum factors. Its supports include the
+dependence on the bad mask itself, not only the displayed field arguments.
+
+Simultaneous original-law logarithmic sources, derived with reflection
+families and overlap accounted for, give
+\[
+ \mathbb P(S\subseteq\mathrm{Bad})
+ \leq \exp\!\left[-|S|\left(2^{-31}A-256\log2097152\right)\right].
+\]
+This is an unconditional joint bound, preserved by the exact elimination;
+no independent-site or uniform conditional-tail assertion is used.
+The two-replica bad union consequently costs
+$[2\exp(-(2^{-31}A-256\log2097152))]^{|S|}$.
+
+\paragraph{Positive labels and cancellation.}
+For two generated fields $u,v$, write
+\[
+ R_i(u,v)=e^{\phi_i(u)+\phi_i(v)+2c_i}-1\geq0,
+ \qquad p_i(u,v)=\frac{R_i(u,v)}{1+R_i(u,v)}.
+\]
+Attach finite Boolean labels with these conditional probabilities. Summing
+the labels gives one, so their introduction preserves the exact generated
+field marginal. Keep the full physical bad union as a second label family.
+Bad supports have radius $R+4$; the source and target plaquette patches have
+radius $R+2$ around each of their independent links.
+
+If these patches are disconnected in the selected support graph, swap the
+two replicas on the component containing the source. Product Haar, the
+bad-union event and the complete selected density are invariant. The
+source mark changes sign and the target mark does not. Hence the disconnected
+integral is exactly zero. For
+$N=(\beta V_p(u)-\beta V_p(v))(\beta V_q(u)-\beta V_q(v))$ and the exact
+joint reconstruction law $\widetilde\nu$,
+\[
+ \operatorname{Cov}_{\nu_{n,\beta,I}}(\beta V_p,\beta V_q)
+ =\frac12\int_{\{p\leftrightarrow q\}}N\,d\widetilde\nu.
+\]
+This identity retains both normalizers and all conditional-mean contributions.
+It does not separately estimate them by discarding a covariance correction.
+
+\paragraph{Marked connections and contacts.}
+Original fourth moments imply
+$\int N^2\,d\widetilde\nu\leq(4E)^2$.
+Cauchy--Schwarz therefore pays the physical mark with square-root costs
+\[
+ w_{\rm bad}=\sqrt{2e^{-(2^{-31}A-256\log2097152)}},\qquad
+ w_{j,m}=\sqrt{e^{4c_m}-1}.
+\]
+For the complete support family $K_i$ and its diameter bounds $D_i$,
+Lean proves, uniformly in volume,
+\[
+ \sup_x\sum_{i:x\in K_i}|K_i|e^{\delta D_i}w_i\leq\frac18.
+\]
+Each physical connection first reduces to a path of distinct labels. Its
+joint probability can then be charged once per label; only afterwards is
+the deterministic path sum enlarged to a walk series. The series contributes
+$(1/8)/(1-1/8)=1/7$. Endpoint enlargement loses at most $2R+6$ in distance
+and costs at most $P_R$ at the source. For nearer plaquettes the original
+moment estimate gives $|\operatorname{Cov}|\leq16C_2$. These two estimates
+give $D_{\mathrm{LF}}$ above, and the lattice growth sum gives
+\eqref{eq:original-spatial-row}.
+
+This supplies a complete spatial fluctuation estimate for the original
+identity fiber of the deterministic block. It does not establish its
+Gaussian partition ratio, all-order analytic cumulants, or the corresponding
+estimate averaged over arbitrary retained coarse fields. Those distinctions
+are essential when applying it to the weak-coupling trajectory.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -1182,16 +1328,18 @@ nonlinear small-chart stiffness are proved. Theorem~\ref{thm:small-field-hessian
 controls the inverse Hessian; Theorem~\ref{thm:chart-fluctuations} controls
 actual scalar variances and frozen-link laws. Theorem~\ref{thm:chart-spatial}
 now proves \eqref{eq:small-field-covariance-target} on the conditioned
-identity chart. The remaining task is local small-field/large-field
-reconstruction under the original law and spatial control after averaging
-over retained backgrounds. A whole-volume chart restriction cannot discard
-its complement or its exact normalization.
+identity chart. Theorem~\ref{thm:original-spatial} now reconstructs the
+complete spatial covariance under the original identity-fiber law. The
+remaining task is spatial control after averaging over retained backgrounds
+and at later generated scales. The original-law proof retains large fields,
+normalization and conditional means; a whole-volume chart restriction alone
+would not suffice.
 Theorem~\ref{thm:thermal-remainder} also pays the normalized
 local cubic remainder and compares its energy covariance under one nonlinear
 law. It gives no summable spatial factor. Summing that pointwise envelope
 over all partners introduces the number of plaquettes.
 
-Already at $c=I$, a remaining comparison is
+Already at $c=I$, a remaining asymptotically sharp comparison is
 \begin{equation}\label{eq:identity-spatial-comparison}
  \sup_p\sum_q e^{\eta d(p,q)}
  \left|\operatorname{Cov}_{\nu_{n,\beta,I}}(\beta V_p,\beta V_q)
@@ -1200,19 +1348,20 @@ Already at $c=I$, a remaining comparison is
 \end{equation}
 Here $\gamma_{n,\beta}$ is the three-color constrained Gaussian law of
 Theorem~\ref{thm:maxwell-energy}, with its exact $\beta/2$ energy
-normalization. The desired $\eta>0$, coupling threshold and finite error
-function precede volume; a vanishing $\varepsilon(\beta)$ would make the
-comparison asymptotically sharp. There are two distinct terms to control:
+normalization. The desired $\eta>0$, coupling threshold and error function precede
+volume, with $\varepsilon(\beta)\to0$ as $\beta\to\infty$. There are two distinct terms to control:
 the replacement of $\beta V$ by the actual group-increment mark $\beta Q$
 under $\nu$, and the change from that nonlinear law and its coordinates to
 $\gamma$. The current local comparison addresses the first term pointwise.
 Theorem~\ref{thm:log-cubic} additionally controls the full logarithmic
-exponent on its small chart. Theorem~\ref{thm:chart-spatial} gives absolute
-nonlinear spatial covariance there, but the normalized comparison with a
-specified Gaussian law and a vanishing comparison error require further
-estimates.
-The reflected-family tail estimate pays specified bad cells at $c=I$, but
-does not by itself give connected covariance decay.
+exponent on its small chart. Theorem~\ref{thm:original-spatial} gives absolute
+nonlinear spatial covariance under the original law. Together with the
+Gaussian spatial bound, the triangle inequality gives a finite uniform
+envelope for their difference at a smaller common rate. This elementary
+consequence is distinct from a vanishing comparison error. The comparison
+with $\varepsilon(\beta)\to0$ requires further estimates.
+The reflected-family tail estimate alone does not give connected covariance
+decay; the exact supported density and replica argument are also needed.
 
 Observable back-propagation needs an average over retained fields, not
 only the identity fiber. A sufficient first-step target is
@@ -1300,7 +1449,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/9b661881bbb6c16da3aff824d930b5fc599b9d9f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9b661881b}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e82521be88abb82de2851104e5a2e51e039bf50f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e82521be8}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -1333,7 +1482,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/9b661881bbb6c16da3aff824d930b5fc599b9d9f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e82521be88abb82de2851104e5a2e51e039bf50f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -1402,6 +1551,23 @@ frozen-law theorems retain arbitrary admissible co-tree exteriors.
 \path{currentYangMillsSmallFieldSpatial_packet} in \ymlean{ProofState}
 collects the spatial estimate and frozen-exterior contraction.
 
+\item[Original identity-fiber reconstruction.]
+\ymprob{ConditionalMoments} proves finite-label integral identities and
+marked second-moment bounds. \ymprob{FiniteWitnesses} proves dependent
+joint-tail transport and distinct-label support-path summation.
+\ymlean{SU2WilsonLargeField} identifies the actual local kernels, generated
+Haar density and supported normalizer shells. Its
+\path{reducedPlaquette_covariance_connected_integral} retains the complete
+covariance and both replica normalizers;
+\path{conditional_plaquette_covariance_decay} and
+\path{conditional_plaquette_covariance_weighted_sum} give
+Theorem~\ref{thm:original-spatial}.
+\path{exists_original_spatial_covariance_bounds} places constants before
+volume and coupling; \path{exists_conditional_plaquette_variance_pos}
+retains a nonconstant physical mark.
+\path{currentYangMillsLocalReconstruction_packet} in \ymlean{ProofState}
+collects the original-law row bound and nonvacuity.
+
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
 \ymlean{TwistDiagnostic}, \ymlean{StrongCouplingTwist},
@@ -1416,7 +1582,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $2539$ declarations in the eleven affected
+An exhaustive audit of $4146$ declarations in thirteen affected
 mathematical and proof-state modules
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
@@ -1462,6 +1628,15 @@ with the constrained Wilson chart. We instead prove the bounded-domain
 heat-bath argument above, retaining the actual nonlinear measure. The
 ALZ global-potential hypotheses and the difference between its constant
 and the independently proved chart constant are recorded explicitly.
+Bricmont and Kupiainen's resummed expansion \cite{bricmont-kupiainen},
+Section~2, treats real, translation-invariant lattice interactions: a
+finite-range completely analytic reference plus a sufficiently small
+perturbation in a diameter-weighted supremum norm. The written proof uses
+finite spins and notes a compact-spin extension. Its positive two-replica
+expansion motivates the construction above. We do not import its theorem:
+our random bad masks, exact compact Haar densities, support bounds and
+cancellation identities are proved for the Wilson fiber itself. Exponential
+mixing in that source is distinct from all-order analyticity.
 Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
 nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
@@ -1513,6 +1688,10 @@ Application to logarithmic Sobolev inequalities},
 Annales de l'Institut Henri Poincar\'e, Probabilit\'es et Statistiques
 \textbf{35} (1999), 483--508.
 \url{https://doi.org/10.1016/S0246-0203(99)00103-X}.
+\bibitem{bricmont-kupiainen} J.~Bricmont and A.~Kupiainen,
+\emph{High Temperature Expansions and Dynamical Systems},
+Communications in Mathematical Physics \textbf{178} (1996), 703--732,
+Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
 \bibitem{isserlis} L.~Isserlis,
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
 Biometrika \textbf{12} (1918), 134--139.

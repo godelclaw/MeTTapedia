@@ -19,8 +19,15 @@ present in v14.
 
 Current status:
 
+- `SU2WilsonLargeField.conditional_plaquette_covariance_weighted_sum` proves
+  a volume-uniform spatial row bound for the complete covariance of
+  beta-normalized plaquette energies under the original Wilson identity-fiber
+  law. Constants precede volume and coupling above an explicit positive
+  threshold. Large fields, both means, contacts and a nonconstant observable
+  are retained; arbitrary retained backgrounds and later scales remain open.
+
 - `CompletionSteelman.lean` steelmans the five completion inputs from the
-  Ben-facing report.
+  route report.
 - The v14 extraction/recombination constant is not derived as written.
   `WilsonBlockMajorant.lean` proves norm-one canonical truncation on concrete
   gauge-invariant finite Wilson observables; `ExtendedExtractionTransfer.lean`
@@ -146,11 +153,11 @@ Current status:
   coarsen-then-thicken is uniformly bounded, while thicken-only is unbounded.
 - The two-marked centered correlation identity is a named API; a canary proves
   one-marked pushforward does not imply it.
-- KP convergence and Wilson reflection positivity are represented as
-  classical-import APIs that plug into the OS scaffold. Their route-specific
-  instantiation—actual stopping-scale activities, uniform smallness and source
-  summability, decaying remainders, and compatibility for the same Wilson
-  family and RG kernels—remains open mathematics.
+- Actual strong-coupling polymer clustering and lattice Wilson reflection
+  positivity are proved. The general OS scaffold still requires these inputs
+  for the same generated stopping-scale family, together with controlled
+  observable remainders, reflection-compatible kernels and continuum limits.
+  The weak-coupling trajectory has not yet supplied that complete package.
 - The first load-bearing remaining theorem is
   `FirstLoadBearingYangMillsCompletionInput`, the actual Wilson Yang-Mills RG
   map recursion producing the lattice gap/clustering bridge consumed by OS
@@ -794,8 +801,10 @@ For a specified family A of reflected unit-cell plaquettes,
 `exp(-beta s |A|/64)` that every selected action is at least s>0, when
 `beta >= max(1,2048 log(2097152)/s)`. The threshold precedes volume and family.
 These are marks in one reflection orbit, counted with their actual cell
-multiplicities; no whole-volume union bound or connected covariance decay is
-claimed. `not_uniform_identity_centered_flat_background` proves that even flat
+multiplicities. This tail estimate alone asserts neither a whole-volume
+small-field event nor connected covariance decay; the local reconstruction
+below supplies the latter through additional exact integration identities.
+`not_uniform_identity_centered_flat_background` proves that even flat
 retained fields obstruct an identity-centered bound in the fixed anchor gauge:
 the second retained link equals c_l exactly, so its scaled mean square is
 `beta ||c_l-I||_HS^2`. A relative lift or background minimizer is needed.
@@ -1011,8 +1020,9 @@ is not inferred from its contraction and shifted-mean budget.
 `chart_plaquette_covariance_budget` transports the bound through an actual
 selected integration: it bounds the weighted absolute value of the sum of
 exterior mean covariance and averaged fibre covariance. It does not give
-separate spatial bounds for those two terms. The original chart/complement
-identity remains necessary when returning to the unconditioned law.
+separate spatial bounds for those two terms. The chart/complement identity
+records the terms that a whole-volume restriction would leave unpaid; the
+local reconstruction below controls the complete original covariance.
 
 These results supply scalar and spatial fluctuation control on the specified
 chart for a concrete version of v14 Appendix F.3 B2/J.6. The independent
@@ -1024,9 +1034,76 @@ integer value `-28998` for the all-ones test of `diag(Q)-|offdiag(Q)|`.
 This excludes positivity of that tested comparison matrix, not other methods;
 it is computation rather than a Lean certificate.
 
-Local chart-complement costs, retained-background averaging, analytic
-cumulants with common radius loss, generated-interaction stability and the
-positive-time heat-kernel implementation remain separate.
+Retained-background averaging, analytic cumulants with common radius loss,
+generated-interaction stability and the positive-time heat-kernel
+implementation remain separate. Local reconstruction under the original
+identity-fiber law is proved below.
 `currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`,
 `currentYangMillsSmallFieldSpatial_packet` and `yangMillsWilsonSmallFieldNode`
 record the proved scope in `ProofState`.
+
+### Local reconstruction on the original identity fiber
+
+`SU2WilsonLargeField` uses a fixed outer working radius
+`r0 = fluctuationRadius/2`, together with an auxiliary inner cutoff
+`rho_beta = sqrt(A/beta)`, where `A=2^1100`. The explicit threshold
+`betaLF=max(couplingThreshold,A/r0^2)` ensures `0<rho_beta<=r0`.
+The original ordered scale-two map and normalized Wilson law are unchanged.
+
+`patternGoodRegion` excludes the radius-two collar of the physical bad mask.
+Its actual conditional kernels retain the Wilson action, logarithmic Haar
+Jacobian and normalizer; locality permits arbitrary distant bad fields.
+Boundary response estimates keep shifted means and exact generated exterior
+laws. `markedGoodRegion` additionally keeps both marked plaquette supports.
+`integral_patternEliminatedLaw`, `covariance_patternEliminatedLaw` and
+`patternEliminatedLaw_bad_event` prove that its generated product-Haar density
+preserves all retained continuous moments, their complete covariance and
+every physical bad-mask event.
+
+The generated logarithmic density has explicit short terms, reference and
+vacuum corrections, large-field action terms and supported normalizer shells.
+Shell supports include their dependence on the bad mask. Positive finite
+activation labels preserve the exact generated field marginal. The physical
+bad union of two replicas obeys a joint tail bound; it is not treated as a
+family of independent sites. Original fourth moments pay the replica mark.
+The complete diameter-weighted support-incidence row is at most `1/8`.
+
+`reducedPlaquette_covariance_connected_integral` identifies the original
+covariance with one half of its connected replica integral. Disconnected
+contributions vanish by a local replica swap of the complete selected
+density, retaining both normalizers. `FiniteWitnesses.support_patch_connection_le`
+first reduces connections to paths of distinct labels before applying the
+joint tail bound; its deterministic walk overcount then sums to `1/7`.
+
+Set `R=2^128`, `delta=SU2WilsonSmallField.Spatial.heatBathRate/256` and
+`eta=delta/2`. With `E=energySquareBudget`, `C2=thermalLinkMoment 2` and
+`P=4*ballCardBound(R+2)`, the explicit constants are
+
+```
+D = (16*C2 + (2*E/7)*P) * exp(delta*(2*R+6)),
+C = 16*D*exponentialVolumeBound 4 eta.
+```
+
+For every volume `n`, coupling `beta>=betaLF` and plaquette `p`,
+`conditional_plaquette_covariance_weighted_sum` gives
+
+```
+sum_q exp(eta*separation(p,q)) *
+  |Cov_{conditionalLaw n beta 1}(beta V_p,beta V_q)| <= C.
+```
+
+`conditional_plaquette_covariance_decay` gives the pointwise prefactor `D`
+and rate `delta`. The geometry is the original fine circle sup metric on
+side `2(n+3)` in dimension four. `exists_original_spatial_covariance_bounds`
+puts the positive rate, finite positive constant and positive threshold before
+volume, coupling and marks. Nearby and diagonal terms use the original
+physical moment estimate. `exists_conditional_plaquette_variance_pos` gives
+at least one positive-variance plaquette at each volume and every `beta>0`.
+`currentYangMillsLocalReconstruction_packet` and
+`yangMillsWilsonLocalReconstructionNode` record both results in `ProofState`.
+
+This is the complete covariance under the original identity-fiber law,
+without whole-volume small-chart conditioning. It is neither a Gaussian
+comparison error nor an estimate averaged over arbitrary retained coarse
+fields. Later generated interactions, transported marks, all-order cumulants,
+weak-to-strong entrance and continuum construction still require estimates.
