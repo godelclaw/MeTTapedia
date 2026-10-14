@@ -3,6 +3,7 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.MeasureTheory.Measure.Tilted
@@ -37,6 +38,34 @@ open scoped Topology
 open scoped ENNReal Classical BigOperators
 namespace Mettapedia.ProbabilityTheory.ConditionalMoments
 open _root_.ProbabilityTheory
+/-- The full Euclidean second moment includes the actual mean; centering is not assumed. -/
+theorem integral_norm_sq_eq_sum_variance {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (F : Ω → EuclideanSpace ℝ ι)
+    (hF : Integrable F μ) (hF2 : ∀i,MemLp (fun x => F x i) 2 μ) :
+    (∫x,‖F x‖^2 ∂μ)=(∑i,variance (fun x => F x i) μ)+‖∫x,F x ∂μ‖^2 := by
+  have hmean (i : ι) : (∫x,F x i ∂μ)=(∫x,F x ∂μ) i := by
+    let L : EuclideanSpace ℝ ι →L[ℝ] ℝ := PiLp.proj 2 (fun _ : ι => ℝ) i
+    exact L.integral_comp_comm hF
+  simp_rw [EuclideanSpace.real_norm_sq_eq]
+  rw [integral_finsetSum _ (fun i _ => (hF2 i).integrable_sq),←Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [variance_eq_sub (hF2 i),hmean]
+  simp only [Pi.pow_apply]
+  ring
+
+/-- Coordinate variance estimates control the second moment with its mean cost retained. -/
+theorem scaled_integral_norm_sq_le_of_coordinate_variance {Ω ι : Type*}
+    [MeasurableSpace Ω] [Fintype ι] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    (F : Ω → EuclideanSpace ℝ ι) (hF : Integrable F μ)
+    (hF2 : ∀i,MemLp (fun x => F x i) 2 μ) (β K : ℝ)
+    (hvar : ∀i,β*variance (fun x => F x i) μ≤K) :
+    β*(∫x,‖F x‖^2 ∂μ)≤Fintype.card ι*K+β*‖∫x,F x ∂μ‖^2 := by
+  rw [integral_norm_sq_eq_sum_variance F hF hF2,mul_add,Finset.mul_sum]
+  have hs := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hvar i)
+  simp only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul] at hs
+  linarith
+
 /-- A square-integrable observable with positive variance under an absolutely
 continuous probability law also has positive variance under the original law. -/
 lemma variance_pos_of_absolutelyContinuous {Ω : Type*} [MeasurableSpace Ω]

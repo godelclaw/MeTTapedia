@@ -758,56 +758,27 @@ lemma boundaryPartitionRowConstant_pos : 0<boundaryPartitionRowConstant := by
   unfold boundaryPartitionRowConstant exponentialVolumeBound
   positivity
 
-/-- A finite region with fixed admissible exterior, retaining all chart parameters. -/
-structure FrozenChart where
+/-- A compact region and its actual continuous logarithmic density. Locality
+and quantitative mixing are proved separately for each density. -/
+structure CompactGibbsChart where
   n : ℕ
-  β : ℝ
   r : ℝ
   links : Finset (CoTreeLink n)
-  exterior : LogField n
-  coupling : couplingThreshold≤β
   radius_pos : 0<r
-  radius_le : r≤fluctuationRadius
-  exterior_le : ∀l∉links,‖exterior l‖≤2*r
+  logWeight : C(links → Metric.closedBall (0 : Vector) r,ℝ)
 
-namespace FrozenChart
-variable (R : FrozenChart)
-lemma radius_pi : R.r<Real.pi := (R.radius_le.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
-lemma twice_radius_pi : 2*R.r<Real.pi := by
-  have h := R.radius_le.trans fluctuationRadius_le_one
-  linarith [Real.two_le_pi]
+namespace CompactGibbsChart
+variable (R : CompactGibbsChart)
 abbrev Field := R.links → Metric.closedBall (0 : Vector) R.r
 
-def field (A : R.Field) : LogField R.n :=
-  freezeCoordinates R.links R.exterior (closedBallPiInclusion R.r A)
-lemma continuous_field : Continuous R.field :=
-  (contDiff_freezeCoordinates R.links R.exterior (k := 2)).continuous.comp (continuous_closedBallPiInclusion R.r)
-lemma field_norm_le (A : R.Field) : ‖R.field A‖≤2*R.r :=
-  norm_freezeCoordinates_le R.links R.exterior _ (by linarith [R.radius_pos])
-    ((closedBallPiInclusion_norm_le R.radius_pos.le A).trans (by linarith [R.radius_pos])) R.exterior_le
-lemma field_chart (A : R.Field) (l : CoTreeLink R.n) : ‖R.field A l‖<Real.pi :=
-  ((norm_le_pi_norm _ l).trans (R.field_norm_le A)).trans_lt R.twice_radius_pi
-
 def weight : C(R.Field,ℝ) :=
-  ⟨fun A => Real.exp (-hamiltonian R.n R.β 1 (R.field A)),by
-    apply Real.continuous_exp.comp
-    apply Continuous.neg
-    apply continuous_iff_continuousAt.mpr
-    intro A
-    exact (contDiffAt_hamiltonian_identity R.n R.β (R.field_chart A)).continuousAt.comp R.continuous_field.continuousAt⟩
+  ⟨fun A => Real.exp (R.logWeight A),Real.continuous_exp.comp R.logWeight.continuous⟩
 lemma weight_pos (A : R.Field) : 0<R.weight A := Real.exp_pos _
 def law : Measure R.Field :=
-  (Measure.pi (fun _ : R.links => closedBallProbability (E := Vector) R.r)).tilted
-    (fun A => -hamiltonian R.n R.β 1 (R.field A))
+  (Measure.pi (fun _ : R.links => closedBallProbability (E := Vector) R.r)).tilted R.logWeight
 lemma probability : IsProbabilityMeasure R.law := by
   have := closedBallProbability_probability (E := Vector) R.radius_pos
   exact isProbabilityMeasure_tilted (integrable_continuous _ R.weight)
-lemma measurePreserving_law :
-    MeasurePreserving (closedBallPiInclusion (ι := R.links) (V := Vector) R.r)
-      R.law (frozenSmallFieldLaw R.n R.β R.r R.links R.exterior) :=
-  measurePreserving_closedBallPiInclusion_tilted R.radius_pos
-    (fun A => hamiltonian R.n R.β 1 (freezeCoordinates R.links R.exterior A))
-
 def colourClass (c : Fin 4 × ZMod 2) : Finset R.links :=
   Finset.univ.filter (fun l => linkColour l.val.val.val=c)
 abbrev outside (c : Fin 4 × ZMod 2) : MeasurableSpace R.Field :=
@@ -842,6 +813,350 @@ lemma heatBath_condExp (F : C(R.Field,ℝ)) :
   simp only [heatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul,
     averageCondExp,Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat,hA]
   norm_num
+def colourLaw (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
+    Measure (Metric.closedBall (0 : Vector) R.r) :=
+  WilsonPinnedIntegral.singleCoordinateLaw (closedBallProbability (E := Vector) R.r)
+    R.weight (R.colourClass c) (compactZero R.radius_pos.le) B j
+lemma colourLaw_probability (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
+    IsProbabilityMeasure (R.colourLaw c B j) := by
+  have := closedBallProbability_probability (E := Vector) R.radius_pos
+  exact WilsonPinnedIntegral.singleCoordinateLaw_probability _ _ R.weight_pos _ _ B j
+lemma variance_iterate (γ : ℝ) (hV : ∀F : C(R.Field,ℝ), variance (R.heatBath F) R.law≤Real.exp (-γ)*variance F R.law)
+    (F : C(R.Field,ℝ)) (k : ℕ) :
+    variance (R.heatBath^[k] F) R.law≤Real.exp (-γ*k)*variance F R.law := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    apply (hV _).trans
+    apply (mul_le_mul_of_nonneg_left ih (Real.exp_nonneg _)).trans_eq
+    rw [←mul_assoc,←Real.exp_add]
+    congr 2
+    simp only [Nat.cast_add,Nat.cast_one]
+    ring
+
+
+/-- Exact colour factorization and finite-range conditional dependence. -/
+structure Locality : Prop where
+  factorization : ∀(c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) (B : R.Field),
+    R.project c F B=∫A,F (Function.updateFinset B (R.colourClass c) A) ∂Measure.pi (R.colourLaw c B)
+  conditional : ∀(c : Fin 4 × ZMod 2) (B B' : R.Field) (j : R.colourClass c),
+    (∀k : R.links,dist j.val.val.val.val k.val.val.val≤1→B k=B' k) →
+      R.colourLaw c B j=R.colourLaw c B' j
+
+
+/-- One update only adds neighbours of coordinates already used by its mark. -/
+theorem project_dependsOn (hR : R.Locality) (c : Fin 4 × ZMod 2) (S T : Finset (R.links))
+    (hST : ∀j∈S,∀k : R.links,dist j.val.val.val k.val.val.val≤1→k∈T)
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F) :
+    WilsonLocalResponse.DependsOn T (project R c F) := by
+  intro b b' hbb'
+  rw [hR.factorization,hR.factorization]
+  let s := colourClass R c
+  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
+  let ν := colourLaw R c b
+  let ν' := colourLaw R c b'
+  have (j : s) : IsProbabilityMeasure (ν j) := colourLaw_probability R c b j
+  have (j : s) : IsProbabilityMeasure (ν' j) := colourLaw_probability R c b' j
+  have he (A : s → Metric.closedBall (0 : Vector) R.r) :
+      F (Function.updateFinset b s A)=F (Function.updateFinset b' s A) := by
+    apply hF
+    intro i hi
+    by_cases hs : i∈s
+    · simp only [Function.updateFinset,dite_eq_left hs]
+    · simp only [Function.updateFinset,dite_eq_right hs]
+      exact hbb' i (hST i hi i (by simp))
+  calc
+    _ = ∫A,F (Function.updateFinset b' s A) ∂Measure.pi ν := integral_congr_ae (ae_of_all _ he)
+    _ = _ := integral_pi_congr_of_dependsOn ν ν' (compactZero R.radius_pos.le) U
+      (by
+        intro j hj
+        apply hR.conditional c b b' j
+        intro k hk
+        exact hbb' k (hST j.val (Finset.mem_filter.mp hj).2 k hk))
+      (fun A => F (Function.updateFinset b' s A))
+      ((F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b' s)).measurable)
+      (by simpa only [U] using WilsonPinnedIntegral.dependsOn_updateFinset s S b' F hF)
+
+/-- The co-tree coordinates in an original fine-lattice metric ball. -/
+def ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) : Finset (R.links) :=
+  Finset.univ.filter (fun j => dist l j.val.val.val≤radius)
+
+@[simp] lemma mem_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) (j : R.links) :
+    j∈ball R radius l ↔ dist l j.val.val.val≤radius := by simp [ball]
+
+theorem project_ball (hR : R.Locality) (c : Fin 4 × ZMod 2) (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
+    WilsonLocalResponse.DependsOn (ball R (radius+1) l) (project R c F) := by
+  apply project_dependsOn R hR c (ball R radius l) (ball R (radius+1) l) _ F hF
+  intro j hj k hk
+  apply (mem_ball _ _ _ _).mpr
+  exact (dist_triangle l j.val.val.val k.val.val.val).trans (add_le_add ((mem_ball _ _ _ _).mp hj) hk)
+
+theorem heatBath_ball (hR : R.Locality) (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
+    WilsonLocalResponse.DependsOn (ball R (radius+1) l) (heatBath R F) := by
+  intro b b' hbb'
+  simp only [heatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul]
+  apply congrArg (fun x : ℝ => (8 : ℝ)⁻¹*x)
+  apply Finset.sum_congr rfl
+  intro c _
+  exact project_ball R hR c radius l F hF b b' hbb'
+
+/-- Exact finite propagation under any number of updates. -/
+theorem heatBath_iterate_ball (hR : R.Locality) (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) (k : ℕ) :
+    WilsonLocalResponse.DependsOn (ball R (radius+k) l) ((heatBath R)^[k] F) := by
+  induction k with
+  | zero => simpa using hF
+  | succ k ih =>
+    rw [Function.iterate_succ_apply']
+    have h := heatBath_ball R hR (radius+k) l _ ih
+    simpa only [Nat.cast_add,Nat.cast_one,add_assoc] using h
+
+/-- On a colour update, marks with disjoint original supports factor exactly. -/
+theorem project_mul_of_disjoint (hR : R.Locality) (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    project R c (F*G)=
+      project R c F*project R c G := by
+  ext b
+  simp only [ContinuousMap.mul_apply]
+  rw [hR.factorization,hR.factorization,hR.factorization]
+  let s := colourClass R c
+  let ν := colourLaw R c b
+  have (j : s) : IsProbabilityMeasure (ν j) := colourLaw_probability R c b j
+  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
+  let V : Finset s := Finset.univ.filter (fun j : s => j.val∈T)
+  have hUV : Disjoint U V := by
+    apply Finset.disjoint_left.mpr
+    intro j hj hk
+    exact Finset.disjoint_left.mp hST (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp hk).2
+  have hf := F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
+  have hg := G.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
+  have h := indepFun_pi_of_dependsOn ν (compactZero R.radius_pos.le) U V hUV _ _ hf.measurable hg.measurable
+    (by simpa only [U,Function.comp_def] using WilsonPinnedIntegral.dependsOn_updateFinset s S b F hF)
+    (by simpa only [V,Function.comp_def] using WilsonPinnedIntegral.dependsOn_updateFinset s T b G hG)
+  exact h.integral_mul_eq_mul_integral hf.aestronglyMeasurable hg.aestronglyMeasurable
+
+
+/-! ## Early covariance cancellation -/
+
+/-- The exact covariance correction vanishes for marks with disjoint supports. -/
+theorem covariance_project_of_disjoint (hR : R.Locality) (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (law R)=covariance (project R c F) G (law R) := by
+  have := probability R
+  have hF₂ := memLp R F 2
+  have hG₂ := memLp R G 2
+  have hfactor : MeasureTheory.condExp (outside R c) (law R) ((F : R.Field → ℝ)*(G : R.Field → ℝ))=ᵐ[law R]
+      MeasureTheory.condExp (outside R c) (law R) F*
+        MeasureTheory.condExp (outside R c) (law R) G := by
+    filter_upwards [project_condExp R c (F*G),
+      project_condExp R c F,
+      project_condExp R c G] with b hfg hf hg
+    have h := congrArg (fun H : C(R.Field,ℝ) => H b)
+      (project_mul_of_disjoint R hR c S T hST F G hF hG)
+    simp only [ContinuousMap.mul_apply] at h
+    rw [hfg,hf,hg] at h
+    exact h
+  apply (covariance_eq_covariance_condExp_of_factorization (outside_le R c) F G hF₂ hG₂ hfactor).trans
+  exact covariance_congr_ae _ _ _ _ (project_condExp R c F).symm (Filter.EventuallyEq.refl _ _)
+
+lemma covariance_heatBath_of_disjoint (hR : R.Locality) (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (law R)=covariance (heatBath R F) G (law R) := by
+  have := probability R
+  rw [covariance_congr_ae _ _ _ _ (heatBath_condExp R F) (Filter.EventuallyEq.refl _ _)]
+  rw [covariance_averageCondExp (outside R) F G
+    (memLp R F 2) (memLp R G 2)]
+  have he (c : Fin 4 × ZMod 2) :
+      covariance (MeasureTheory.condExp (outside R c) (law R) F) G (law R)=
+        covariance F G (law R) := by
+    rw [covariance_congr_ae _ _ _ _ (project_condExp R c F).symm (Filter.EventuallyEq.refl _ _)]
+    exact (covariance_project_of_disjoint R hR c S T hST F G hF hG).symm
+  simp only [he,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_prod,Fintype.card_fin,ZMod.card]
+  norm_num
+  ring
+
+lemma ball_disjoint (radius S : ℝ) (l k : Link 4 (doubleIndex R.n))
+    (h : radius+S<dist l k) : Disjoint (ball R radius l) (ball R S k) := by
+  apply Finset.disjoint_left.mpr
+  intro j hj hk
+  have hj' := (mem_ball R radius l j).mp hj
+  have hk' := (mem_ball R S k j).mp hk
+  have ht := dist_triangle l j.val.val.val k
+  rw [dist_comm j.val.val.val k] at ht
+  linarith
+
+/-- Until the propagated support meets the other mark, all early covariance
+corrections vanish under the actual conditional laws. -/
+theorem covariance_iterate_early (hR : R.Locality) (radius S : ℝ) (l k : Link 4 (doubleIndex R.n))
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F)
+    (hG : WilsonLocalResponse.DependsOn (ball R S k) G) (j : ℕ)
+    (hsep : ∀i : ℕ,i < j → radius+i+S<dist l k) :
+    covariance F G (law R)=covariance ((heatBath R)^[j] F) G (law R) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    rw [Function.iterate_succ_apply']
+    apply (ih (fun i hi => hsep i (Nat.lt_trans hi (Nat.lt_succ_self _)))).trans
+    exact covariance_heatBath_of_disjoint R hR _ _
+      (ball_disjoint R (radius+j) S l k (hsep j (Nat.lt_succ_self _))) _ G
+      (heatBath_iterate_ball R hR radius l F hF j) hG
+
+
+
+/-- Finite propagation and variance contraction give spatial decay, with
+the two actual observable variance budgets retained separately. -/
+theorem covariance_decay_two_budgets (hR : R.Locality)
+    (γ : ℝ) (hγ : 0<γ)
+    (hV : ∀F : C(R.Field,ℝ), variance (R.heatBath F) R.law≤Real.exp (-γ)*variance F R.law)
+    (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
+    {A B : ℝ} (hA : 0≤A) (hB : 0≤B) (hVF : variance F R.law≤A)
+    (hVG : variance G R.law≤B) :
+    |covariance F G R.law|≤
+      (Real.sqrt (A*B)*Real.exp (γ/2))*Real.exp (-(γ/8)*dist l k) := by
+  have := R.probability
+  let j : ℕ := ⌊dist l k/4⌋₊
+  have hj : (j : ℝ)≤dist l k/4 := Nat.floor_le (by positivity)
+  have hj' : dist l k/4<(j : ℝ)+1 := Nat.lt_floor_add_one _
+  have hearly := R.covariance_iterate_early hR 1 1 l k F G hF hG j
+    (by
+      intro i hi
+      have hi' : (i : ℝ)+1≤j := by exact_mod_cast Nat.succ_le_of_lt hi
+      have hi0 : (0 : ℝ)≤(i : ℝ) := by positivity
+      linarith)
+  have hv := R.variance_iterate γ hV F j
+  have hv' : variance (R.heatBath^[j] F) R.law≤Real.exp (-(γ*j))*A := by
+    apply hv.trans
+    simpa only [neg_mul] using mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg (-γ*j))
+  have hc := covariance_sq_le_variance_mul (R.memLp (R.heatBath^[j] F) 2) (R.memLp G 2)
+  have hp := mul_le_mul hv' hVG (variance_nonneg G R.law) (mul_nonneg (Real.exp_nonneg _) hA)
+  have he : (Real.sqrt (A*B)*Real.exp (-(γ*j)/2))^2=
+      Real.exp (-(γ*j))*A*B := by
+    rw [mul_pow,Real.sq_sqrt (mul_nonneg hA hB),←Real.exp_nat_mul]
+    norm_num only [Nat.cast_ofNat]
+    rw [show (2:ℝ)*(-(γ*j)/2)=-(γ*j) by ring]
+    ring
+  have hb : |covariance (R.heatBath^[j] F) G R.law|≤Real.sqrt (A*B)*Real.exp (-(γ*j)/2) := by
+    have hz : 0≤Real.sqrt (A*B)*Real.exp (-(γ*j)/2) := by positivity
+    nlinarith [sq_abs (covariance (R.heatBath^[j] F) G R.law),abs_nonneg (covariance (R.heatBath^[j] F) G R.law)]
+  rw [hearly]
+  apply hb.trans
+  rw [mul_assoc,←Real.exp_add]
+  apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
+  apply Real.exp_le_exp.mpr
+  have hm := mul_le_mul_of_nonneg_left hj'.le hγ.le
+  nlinarith
+
+/-- Spatial decay for a compact Gibbs law satisfying the exact locality identities. -/
+theorem covariance_decay (hR : R.Locality)
+    (γ : ℝ) (hγ : 0<γ)
+    (hV : ∀F : C(R.Field,ℝ), variance (R.heatBath F) R.law≤Real.exp (-γ)*variance F R.law)
+    (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
+    {C : ℝ} (hC : 0≤C) (hVF : variance F R.law≤C)
+    (hVG : variance G R.law≤C) :
+    |covariance F G R.law|≤
+      (C*Real.exp (γ/2))*Real.exp (-(γ/8)*dist l k) := by
+  have h := R.covariance_decay_two_budgets hR γ hγ hV l k F G hF hG hC hC hVF hVG
+  simpa only [←pow_two,Real.sqrt_sq hC] using h
+
+
+end CompactGibbsChart
+
+/-- A finite region with fixed admissible exterior, retaining all chart parameters. -/
+structure FrozenChart where
+  n : ℕ
+  β : ℝ
+  r : ℝ
+  links : Finset (CoTreeLink n)
+  exterior : LogField n
+  coupling : couplingThreshold≤β
+  radius_pos : 0<r
+  radius_le : r≤fluctuationRadius
+  exterior_le : ∀l∉links,‖exterior l‖≤2*r
+
+namespace FrozenChart
+variable (R : FrozenChart)
+lemma radius_pi : R.r<Real.pi := (R.radius_le.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+lemma twice_radius_pi : 2*R.r<Real.pi := by
+  have h := R.radius_le.trans fluctuationRadius_le_one
+  linarith [Real.two_le_pi]
+abbrev Field := R.links → Metric.closedBall (0 : Vector) R.r
+
+def field (A : R.Field) : LogField R.n :=
+  freezeCoordinates R.links R.exterior (closedBallPiInclusion R.r A)
+lemma continuous_field : Continuous R.field :=
+  (contDiff_freezeCoordinates R.links R.exterior (k := 2)).continuous.comp (continuous_closedBallPiInclusion R.r)
+lemma field_norm_le (A : R.Field) : ‖R.field A‖≤2*R.r :=
+  norm_freezeCoordinates_le R.links R.exterior _ (by linarith [R.radius_pos])
+    ((closedBallPiInclusion_norm_le R.radius_pos.le A).trans (by linarith [R.radius_pos])) R.exterior_le
+lemma field_chart (A : R.Field) (l : CoTreeLink R.n) : ‖R.field A l‖<Real.pi :=
+  ((norm_le_pi_norm _ l).trans (R.field_norm_le A)).trans_lt R.twice_radius_pi
+
+/-- The actual frozen density, presented to the shared compact-kernel calculus. -/
+def kernel : CompactGibbsChart where
+  n := R.n
+  r := R.r
+  links := R.links
+  radius_pos := R.radius_pos
+  logWeight := ⟨fun A => -hamiltonian R.n R.β 1 (R.field A),by
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    exact (contDiffAt_hamiltonian_identity R.n R.β (R.field_chart A)).continuousAt.comp R.continuous_field.continuousAt⟩
+
+def weight : C(R.Field,ℝ) :=
+  ⟨fun A => Real.exp (-hamiltonian R.n R.β 1 (R.field A)),by
+    apply Real.continuous_exp.comp
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    exact (contDiffAt_hamiltonian_identity R.n R.β (R.field_chart A)).continuousAt.comp R.continuous_field.continuousAt⟩
+lemma weight_pos (A : R.Field) : 0<R.weight A := Real.exp_pos _
+def law : Measure R.Field :=
+  (Measure.pi (fun _ : R.links => closedBallProbability (E := Vector) R.r)).tilted
+    (fun A => -hamiltonian R.n R.β 1 (R.field A))
+lemma probability : IsProbabilityMeasure R.law := by
+  exact R.kernel.probability
+
+lemma measurePreserving_law :
+    MeasurePreserving (closedBallPiInclusion (ι := R.links) (V := Vector) R.r)
+      R.law (frozenSmallFieldLaw R.n R.β R.r R.links R.exterior) :=
+  measurePreserving_closedBallPiInclusion_tilted R.radius_pos
+    (fun A => hamiltonian R.n R.β 1 (freezeCoordinates R.links R.exterior A))
+
+def colourClass (c : Fin 4 × ZMod 2) : Finset R.links :=
+  Finset.univ.filter (fun l => linkColour l.val.val.val=c)
+abbrev outside (c : Fin 4 × ZMod 2) : MeasurableSpace R.Field :=
+  MeasurableSpace.comap (fun A (l : {l : R.links // linkColour l.val.val.val≠c}) => A l) inferInstance
+lemma outside_le (c : Fin 4 × ZMod 2) : R.outside c≤(inferInstance : MeasurableSpace R.Field) :=
+  (show Measurable (fun (A : R.Field) (l : {l : R.links // linkColour l.val.val.val≠c}) => A l) by fun_prop).comap_le
+
+def project (c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) : C(R.Field,ℝ) := by
+  have := closedBallProbability_probability (E := Vector) R.radius_pos
+  exact WilsonPinnedIntegral.weightedProject (closedBallProbability (E := Vector) R.r)
+    R.weight R.weight_pos (R.colourClass c)ᶜ F
+lemma project_condExp (c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) :
+    (R.project c F : R.Field → ℝ)=ᵐ[R.law] MeasureTheory.condExp (R.outside c) R.law F := by
+  exact R.kernel.project_condExp c F
+
+lemma memLp (F : C(R.Field,ℝ)) (p : ENNReal) : MemLp F p R.law := by
+  exact R.kernel.memLp F p
+
+def heatBath (F : C(R.Field,ℝ)) : C(R.Field,ℝ) :=
+  (8 : ℝ)⁻¹ • ∑c : Fin 4 × ZMod 2,R.project c F
+lemma heatBath_condExp (F : C(R.Field,ℝ)) :
+    (R.heatBath F : R.Field → ℝ)=ᵐ[R.law] averageCondExp (μ := R.law) R.outside F := by
+  exact R.kernel.heatBath_condExp F
+
 lemma variance_heatBath (F : C(R.Field,ℝ)) :
     variance (R.heatBath F) R.law≤Real.exp (-heatBathRate)*variance F R.law := by
   have := R.probability
@@ -862,16 +1177,7 @@ lemma variance_heatBath (F : C(R.Field,ℝ)) :
   simpa only [heatBathRate,neg_div] using h
 lemma variance_iterate (F : C(R.Field,ℝ)) (k : ℕ) :
     variance (R.heatBath^[k] F) R.law≤Real.exp (-heatBathRate*k)*variance F R.law := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    apply (R.variance_heatBath _).trans
-    apply (mul_le_mul_of_nonneg_left ih (Real.exp_nonneg _)).trans_eq
-    rw [←mul_assoc,←Real.exp_add]
-    congr 2
-    simp only [Nat.cast_add,Nat.cast_one]
-    ring
+  exact R.kernel.variance_iterate heatBathRate R.variance_heatBath F k
 
 /-- The exact Hamiltonian after fixing the specified exterior. -/
 def energy (X : R.links → Vector) : ℝ :=
@@ -935,8 +1241,8 @@ def colourLaw (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
     R.weight (R.colourClass c) (compactZero R.radius_pos.le) B j
 lemma colourLaw_probability (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
     IsProbabilityMeasure (R.colourLaw c B j) := by
-  have := closedBallProbability_probability (E := Vector) R.radius_pos
-  exact WilsonPinnedIntegral.singleCoordinateLaw_probability _ _ R.weight_pos _ _ B j
+  exact R.kernel.colourLaw_probability c B j
+
 lemma colourLaw_eq (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
     R.colourLaw c B j=(closedBallProbability (E := Vector) R.r).tilted (fun v =>
       -(R.energy (freezeCoordinates (R.colourClass c) (closedBallPiInclusion R.r B) (Pi.single j v.val))-
@@ -1021,38 +1327,16 @@ lemma colourLaw_local (c : Fin 4 × ZMod 2) (B B' : R.Field) (j : R.colourClass 
   rw [R.frozen_singleton_nested c _ j v.val,R.frozen_singleton_nested_zero c _ j,
     R.frozen_singleton_nested c _ j v.val,R.frozen_singleton_nested_zero c _ j] at he
   exact congrArg Neg.neg he
+/-- Exact locality is discharged from the actual Wilson action and Haar law. -/
+lemma kernel_locality : R.kernel.Locality :=
+  ⟨R.project_eq_pi,R.colourLaw_local⟩
+
 /-- One update only adds neighbours of coordinates already used by its mark. -/
 theorem project_dependsOn (c : Fin 4 × ZMod 2) (S T : Finset (R.links))
     (hST : ∀j∈S,∀k : R.links,dist j.val.val.val k.val.val.val≤1→k∈T)
     (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F) :
     WilsonLocalResponse.DependsOn T (project R c F) := by
-  intro b b' hbb'
-  rw [project_eq_pi,project_eq_pi]
-  let s := colourClass R c
-  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
-  let ν := colourLaw R c b
-  let ν' := colourLaw R c b'
-  have (j : s) : IsProbabilityMeasure (ν j) := colourLaw_probability R c b j
-  have (j : s) : IsProbabilityMeasure (ν' j) := colourLaw_probability R c b' j
-  have he (A : s → Metric.closedBall (0 : Vector) R.r) :
-      F (Function.updateFinset b s A)=F (Function.updateFinset b' s A) := by
-    apply hF
-    intro i hi
-    by_cases hs : i∈s
-    · simp only [Function.updateFinset,dite_eq_left hs]
-    · simp only [Function.updateFinset,dite_eq_right hs]
-      exact hbb' i (hST i hi i (by simp))
-  calc
-    _ = ∫A,F (Function.updateFinset b' s A) ∂Measure.pi ν := integral_congr_ae (ae_of_all _ he)
-    _ = _ := integral_pi_congr_of_dependsOn ν ν' (compactZero R.radius_pos.le) U
-      (by
-        intro j hj
-        apply colourLaw_local R c b b' j
-        intro k hk
-        exact hbb' k (hST j.val (Finset.mem_filter.mp hj).2 k hk))
-      (fun A => F (Function.updateFinset b' s A))
-      ((F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b' s)).measurable)
-      (by simpa only [U] using WilsonPinnedIntegral.dependsOn_updateFinset s S b' F hF)
+  exact R.kernel.project_dependsOn R.kernel_locality c S T hST F hF
 
 /-- The co-tree coordinates in an original fine-lattice metric ball. -/
 def ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) : Finset (R.links) :=
@@ -1064,31 +1348,18 @@ def ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) : Finset (R.links) :=
 theorem project_ball (c : Fin 4 × ZMod 2) (radius : ℝ) (l : Link 4 (doubleIndex R.n))
     (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
     WilsonLocalResponse.DependsOn (ball R (radius+1) l) (project R c F) := by
-  apply project_dependsOn R c (ball R radius l) (ball R (radius+1) l) _ F hF
-  intro j hj k hk
-  apply (mem_ball _ _ _ _).mpr
-  exact (dist_triangle l j.val.val.val k.val.val.val).trans (add_le_add ((mem_ball _ _ _ _).mp hj) hk)
+  exact R.kernel.project_ball R.kernel_locality c radius l F hF
 
 theorem heatBath_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n))
     (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
     WilsonLocalResponse.DependsOn (ball R (radius+1) l) (heatBath R F) := by
-  intro b b' hbb'
-  simp only [heatBath,ContinuousMap.smul_apply,ContinuousMap.sum_apply,smul_eq_mul]
-  apply congrArg (fun x : ℝ => (8 : ℝ)⁻¹*x)
-  apply Finset.sum_congr rfl
-  intro c _
-  exact project_ball R c radius l F hF b b' hbb'
+  exact R.kernel.heatBath_ball R.kernel_locality radius l F hF
 
 /-- Exact finite propagation under any number of updates. -/
 theorem heatBath_iterate_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n))
     (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) (k : ℕ) :
     WilsonLocalResponse.DependsOn (ball R (radius+k) l) ((heatBath R)^[k] F) := by
-  induction k with
-  | zero => simpa using hF
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    have h := heatBath_ball R (radius+k) l _ ih
-    simpa only [Nat.cast_add,Nat.cast_one,add_assoc] using h
+  exact R.kernel.heatBath_iterate_ball R.kernel_locality radius l F hF k
 
 /-- On a colour update, marks with disjoint original supports factor exactly. -/
 theorem project_mul_of_disjoint (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (hST : Disjoint S T)
@@ -1096,25 +1367,7 @@ theorem project_mul_of_disjoint (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (
     (hG : WilsonLocalResponse.DependsOn T G) :
     project R c (F*G)=
       project R c F*project R c G := by
-  ext b
-  simp only [ContinuousMap.mul_apply]
-  rw [project_eq_pi,project_eq_pi,project_eq_pi]
-  let s := colourClass R c
-  let ν := colourLaw R c b
-  have (j : s) : IsProbabilityMeasure (ν j) := colourLaw_probability R c b j
-  let U : Finset s := Finset.univ.filter (fun j : s => j.val∈S)
-  let V : Finset s := Finset.univ.filter (fun j : s => j.val∈T)
-  have hUV : Disjoint U V := by
-    apply Finset.disjoint_left.mpr
-    intro j hj hk
-    exact Finset.disjoint_left.mp hST (Finset.mem_filter.mp hj).2 (Finset.mem_filter.mp hk).2
-  have hf := F.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
-  have hg := G.continuous.comp (WilsonPinnedIntegral.continuous_updateFinset b s)
-  have h := indepFun_pi_of_dependsOn ν (compactZero R.radius_pos.le) U V hUV _ _ hf.measurable hg.measurable
-    (by simpa only [U,Function.comp_def] using WilsonPinnedIntegral.dependsOn_updateFinset s S b F hF)
-    (by simpa only [V,Function.comp_def] using WilsonPinnedIntegral.dependsOn_updateFinset s T b G hG)
-  exact h.integral_mul_eq_mul_integral hf.aestronglyMeasurable hg.aestronglyMeasurable
-
+  exact R.kernel.project_mul_of_disjoint R.kernel_locality c S T hST F G hF hG
 
 /-! ## Early covariance cancellation -/
 
@@ -1123,49 +1376,17 @@ theorem covariance_project_of_disjoint (c : Fin 4 × ZMod 2) (S T : Finset (R.li
     (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
     (hG : WilsonLocalResponse.DependsOn T G) :
     covariance F G (law R)=covariance (project R c F) G (law R) := by
-  have := probability R
-  have hF₂ := memLp R F 2
-  have hG₂ := memLp R G 2
-  have hfactor : MeasureTheory.condExp (outside R c) (law R) ((F : R.Field → ℝ)*(G : R.Field → ℝ))=ᵐ[law R]
-      MeasureTheory.condExp (outside R c) (law R) F*
-        MeasureTheory.condExp (outside R c) (law R) G := by
-    filter_upwards [project_condExp R c (F*G),
-      project_condExp R c F,
-      project_condExp R c G] with b hfg hf hg
-    have h := congrArg (fun H : C(R.Field,ℝ) => H b)
-      (project_mul_of_disjoint R c S T hST F G hF hG)
-    simp only [ContinuousMap.mul_apply] at h
-    rw [hfg,hf,hg] at h
-    exact h
-  apply (covariance_eq_covariance_condExp_of_factorization (outside_le R c) F G hF₂ hG₂ hfactor).trans
-  exact covariance_congr_ae _ _ _ _ (project_condExp R c F).symm (Filter.EventuallyEq.refl _ _)
+  exact R.kernel.covariance_project_of_disjoint R.kernel_locality c S T hST F G hF hG
 
 lemma covariance_heatBath_of_disjoint (S T : Finset (R.links)) (hST : Disjoint S T)
     (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
     (hG : WilsonLocalResponse.DependsOn T G) :
     covariance F G (law R)=covariance (heatBath R F) G (law R) := by
-  have := probability R
-  rw [covariance_congr_ae _ _ _ _ (heatBath_condExp R F) (Filter.EventuallyEq.refl _ _)]
-  rw [covariance_averageCondExp (outside R) F G
-    (memLp R F 2) (memLp R G 2)]
-  have he (c : Fin 4 × ZMod 2) :
-      covariance (MeasureTheory.condExp (outside R c) (law R) F) G (law R)=
-        covariance F G (law R) := by
-    rw [covariance_congr_ae _ _ _ _ (project_condExp R c F).symm (Filter.EventuallyEq.refl _ _)]
-    exact (covariance_project_of_disjoint R c S T hST F G hF hG).symm
-  simp only [he,Finset.sum_const,Finset.card_univ,nsmul_eq_mul,Fintype.card_prod,Fintype.card_fin,ZMod.card]
-  norm_num
-  ring
+  exact R.kernel.covariance_heatBath_of_disjoint R.kernel_locality S T hST F G hF hG
 
 lemma ball_disjoint (radius S : ℝ) (l k : Link 4 (doubleIndex R.n))
     (h : radius+S<dist l k) : Disjoint (ball R radius l) (ball R S k) := by
-  apply Finset.disjoint_left.mpr
-  intro j hj hk
-  have hj' := (mem_ball R radius l j).mp hj
-  have hk' := (mem_ball R S k j).mp hk
-  have ht := dist_triangle l j.val.val.val k
-  rw [dist_comm j.val.val.val k] at ht
-  linarith
+  exact R.kernel.ball_disjoint radius S l k h
 
 /-- Until the propagated support meets the other mark, all early covariance
 corrections vanish under the actual conditional laws. -/
@@ -1174,16 +1395,7 @@ theorem covariance_iterate_early (radius S : ℝ) (l k : Link 4 (doubleIndex R.n
     (hG : WilsonLocalResponse.DependsOn (ball R S k) G) (j : ℕ)
     (hsep : ∀i : ℕ,i < j → radius+i+S<dist l k) :
     covariance F G (law R)=covariance ((heatBath R)^[j] F) G (law R) := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    rw [Function.iterate_succ_apply']
-    apply (ih (fun i hi => hsep i (Nat.lt_trans hi (Nat.lt_succ_self _)))).trans
-    exact covariance_heatBath_of_disjoint R _ _
-      (ball_disjoint R (radius+j) S l k (hsep j (Nat.lt_succ_self _))) _ G
-      (heatBath_iterate_ball R radius l F hF j) hG
-
-
+  exact R.kernel.covariance_iterate_early R.kernel_locality radius S l k F G hF hG j hsep
 
 /-- Keeping two variance budgets separately preserves thermal scaling in
 boundary response: the interior variance is O(1/beta), the score variance O(beta). -/
@@ -1195,39 +1407,8 @@ theorem covariance_decay_two_budgets
     (hVG : variance G R.law≤B) :
     |covariance F G R.law|≤
       (Real.sqrt (A*B)*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
-  have := R.probability
-  let j : ℕ := ⌊dist l k/4⌋₊
-  have hj : (j : ℝ)≤dist l k/4 := Nat.floor_le (by positivity)
-  have hj' : dist l k/4<(j : ℝ)+1 := Nat.lt_floor_add_one _
-  have hearly := R.covariance_iterate_early 1 1 l k F G hF hG j
-    (by
-      intro i hi
-      have hi' : (i : ℝ)+1≤j := by exact_mod_cast Nat.succ_le_of_lt hi
-      have hi0 : (0 : ℝ)≤(i : ℝ) := by positivity
-      linarith)
-  have hv := R.variance_iterate F j
-  have hv' : variance (R.heatBath^[j] F) R.law≤Real.exp (-(heatBathRate*j))*A := by
-    apply hv.trans
-    simpa only [neg_mul] using mul_le_mul_of_nonneg_left hVF (Real.exp_nonneg (-heatBathRate*j))
-  have hc := covariance_sq_le_variance_mul (R.memLp (R.heatBath^[j] F) 2) (R.memLp G 2)
-  have hp := mul_le_mul hv' hVG (variance_nonneg G R.law) (mul_nonneg (Real.exp_nonneg _) hA)
-  have he : (Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2))^2=
-      Real.exp (-(heatBathRate*j))*A*B := by
-    rw [mul_pow,Real.sq_sqrt (mul_nonneg hA hB),←Real.exp_nat_mul]
-    norm_num only [Nat.cast_ofNat]
-    rw [show (2:ℝ)*(-(heatBathRate*j)/2)=-(heatBathRate*j) by ring]
-    ring
-  have hb : |covariance (R.heatBath^[j] F) G R.law|≤Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2) := by
-    have hz : 0≤Real.sqrt (A*B)*Real.exp (-(heatBathRate*j)/2) := by positivity
-    nlinarith [sq_abs (covariance (R.heatBath^[j] F) G R.law),abs_nonneg (covariance (R.heatBath^[j] F) G R.law)]
-  rw [hearly]
-  apply hb.trans
-  rw [mul_assoc,←Real.exp_add]
-  apply mul_le_mul_of_nonneg_left _ (Real.sqrt_nonneg _)
-  apply Real.exp_le_exp.mpr
-  unfold covarianceRate
-  have hm := mul_le_mul_of_nonneg_left hj'.le heatBathRate_pos.le
-  nlinarith
+  exact R.kernel.covariance_decay_two_budgets R.kernel_locality heatBathRate heatBathRate_pos
+    R.variance_heatBath l k F G hF hG hA hB hVF hVG
 
 /-- Spatial decay for the exact frozen-region Wilson law. -/
 theorem covariance_decay
@@ -1238,8 +1419,8 @@ theorem covariance_decay
     (hVG : variance G R.law≤C) :
     |covariance F G R.law|≤
       (C*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
-  have h := R.covariance_decay_two_budgets l k F G hF hG hC hC hVF hVG
-  simpa only [←pow_two,Real.sqrt_sq hC] using h
+  exact R.kernel.covariance_decay R.kernel_locality heatBathRate heatBathRate_pos
+    R.variance_heatBath l k F G hF hG hC hVF hVG
 
 /-- The actual beta-normalized Wilson plaquette, with the fixed exterior retained. -/
 def plaquette (p : Plaquette 4 (doubleIndex R.n)) : C(R.Field,ℝ) :=
@@ -2922,5 +3103,497 @@ lemma continuous_heldNormalizerAnchor (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) 
 end CompactNormalizerRegularity
 
 end Spatial
+
+namespace RelativeBackground
+open Spatial WilsonDyadicGeometry StrongCouplingCrossing
+open _root_.ProbabilityTheory Mettapedia.ProbabilityTheory.ConditionalMoments
+
+def covarianceRate : ℝ := heatBathRate/8
+lemma covarianceRate_pos : 0<covarianceRate := div_pos heatBathRate_pos (by norm_num)
+
+structure FrozenChart where
+  n : ℕ
+  β : ℝ
+  r : ℝ
+  links : Finset (CoTreeLink n)
+  exterior : LogField n
+  coarse : CoarseConfig n
+  reference : SU2WilsonAssembly.ScaleTwo.TreeGauge.Field n
+  curvature : CurvatureAdmissible n coarse reference links
+  coupling : couplingThreshold≤β
+  radius_pos : 0<r
+  radius_le : 2*r≤chartRadius
+  exterior_le : ∀l∉links,‖exterior l‖≤2*r
+
+namespace FrozenChart
+variable (R : FrozenChart)
+lemma radius_pi : R.r<Real.pi := by
+  have h := R.radius_le.trans_lt chartRadius_lt_one
+  linarith [Real.two_le_pi,R.radius_pos]
+lemma twice_radius_pi : 2*R.r<Real.pi :=
+  (R.radius_le.trans_lt chartRadius_lt_one).trans (by linarith [Real.two_le_pi])
+abbrev Field := R.links → Metric.closedBall (0 : Vector) R.r
+
+def field (A : R.Field) : LogField R.n :=
+  freezeCoordinates R.links R.exterior (closedBallPiInclusion R.r A)
+lemma continuous_field : Continuous R.field :=
+  (contDiff_freezeCoordinates R.links R.exterior (k := 2)).continuous.comp (continuous_closedBallPiInclusion R.r)
+lemma field_norm_le (A : R.Field) : ‖R.field A‖≤2*R.r :=
+  norm_freezeCoordinates_le R.links R.exterior _ (by linarith [R.radius_pos])
+    ((closedBallPiInclusion_norm_le R.radius_pos.le A).trans (by linarith [R.radius_pos])) R.exterior_le
+lemma field_chart (A : R.Field) (l : CoTreeLink R.n) : ‖R.field A l‖<Real.pi :=
+  ((norm_le_pi_norm _ l).trans (R.field_norm_le A)).trans_lt R.twice_radius_pi
+
+/-- The actual frozen density, presented to the shared compact-kernel calculus. -/
+def kernel : CompactGibbsChart where
+  n := R.n
+  r := R.r
+  links := R.links
+  radius_pos := R.radius_pos
+  logWeight := ⟨fun A => -translatedHamiltonian R.n R.β R.coarse R.reference (R.field A),by
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    exact (contDiffAt_translatedHamiltonian R.n R.β R.coarse R.reference
+      (contDiff_translatedAction R.n R.coarse R.reference).contDiffAt (R.field_chart A)).continuousAt.comp R.continuous_field.continuousAt⟩
+
+def weight : C(R.Field,ℝ) :=
+  ⟨fun A => Real.exp (-translatedHamiltonian R.n R.β R.coarse R.reference (R.field A)),by
+    apply Real.continuous_exp.comp
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    exact ((contDiffAt_translatedHamiltonian R.n R.β R.coarse R.reference (contDiff_translatedAction R.n R.coarse R.reference).contDiffAt (R.field_chart A))).continuousAt.comp R.continuous_field.continuousAt⟩
+lemma weight_pos (A : R.Field) : 0<R.weight A := Real.exp_pos _
+def law : Measure R.Field :=
+  (Measure.pi (fun _ : R.links => closedBallProbability (E := Vector) R.r)).tilted
+    (fun A => -translatedHamiltonian R.n R.β R.coarse R.reference (R.field A))
+lemma probability : IsProbabilityMeasure R.law := by
+  exact R.kernel.probability
+
+lemma measurePreserving_law :
+    MeasurePreserving (closedBallPiInclusion (ι := R.links) (V := Vector) R.r)
+      R.law (frozenLaw R.n R.β R.r R.coarse R.reference R.links R.exterior) :=
+  measurePreserving_closedBallPiInclusion_tilted R.radius_pos
+    (fun A => translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior A))
+
+def colourClass (c : Fin 4 × ZMod 2) : Finset R.links :=
+  Finset.univ.filter (fun l => linkColour l.val.val.val=c)
+abbrev outside (c : Fin 4 × ZMod 2) : MeasurableSpace R.Field :=
+  MeasurableSpace.comap (fun A (l : {l : R.links // linkColour l.val.val.val≠c}) => A l) inferInstance
+lemma outside_le (c : Fin 4 × ZMod 2) : R.outside c≤(inferInstance : MeasurableSpace R.Field) :=
+  (show Measurable (fun (A : R.Field) (l : {l : R.links // linkColour l.val.val.val≠c}) => A l) by fun_prop).comap_le
+
+def project (c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) : C(R.Field,ℝ) := by
+  have := closedBallProbability_probability (E := Vector) R.radius_pos
+  exact WilsonPinnedIntegral.weightedProject (closedBallProbability (E := Vector) R.r)
+    R.weight R.weight_pos (R.colourClass c)ᶜ F
+lemma project_condExp (c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) :
+    (R.project c F : R.Field → ℝ)=ᵐ[R.law] MeasureTheory.condExp (R.outside c) R.law F := by
+  exact R.kernel.project_condExp c F
+
+lemma memLp (F : C(R.Field,ℝ)) (p : ENNReal) : MemLp F p R.law := by
+  exact R.kernel.memLp F p
+
+def heatBath (F : C(R.Field,ℝ)) : C(R.Field,ℝ) :=
+  (8 : ℝ)⁻¹ • ∑c : Fin 4 × ZMod 2,R.project c F
+lemma heatBath_condExp (F : C(R.Field,ℝ)) :
+    (R.heatBath F : R.Field → ℝ)=ᵐ[R.law] averageCondExp (μ := R.law) R.outside F := by
+  exact R.kernel.heatBath_condExp F
+
+lemma variance_heatBath (F : C(R.Field,ℝ)) :
+    variance (R.heatBath F) R.law≤Real.exp (-heatBathRate)*variance F R.law := by
+  have := R.probability
+  have := frozenLaw_probability R.n R.β R.radius_pos R.radius_le R.coarse R.reference R.links R.exterior R.exterior_le
+  have hF := R.memLp F 2
+  have hAT := variance_contract_pullback R.measurePreserving_law
+    (measurableEmbedding_closedBallPiInclusion R.r) (frozenColourOutside R.n R.links)
+    (frozenColourOutside_le R.n R.links) tensorizationConstant
+    (fun G hG => frozenLaw_approximate_tensorization R.n R.coupling R.radius_pos R.radius_le R.coarse R.reference R.links R.exterior R.exterior_le R.curvature G hG)
+    F F.continuous.measurable hF
+  have he (c : Fin 4 × ZMod 2) : MeasurableSpace.comap (closedBallPiInclusion R.r)
+      (frozenColourOutside R.n R.links c)=R.outside c :=
+    comap_closedBallPiInclusion_subtype R.r (fun l : R.links => linkColour l.val.val.val≠c)
+  simp_rw [he] at hAT
+  rw [variance_congr (R.heatBath_condExp F)]
+  have h := variance_averageCondExp_le_exp R.outside R.outside_le F hF tensorizationConstant_pos hAT
+  norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at h
+  simpa only [heatBathRate,neg_div] using h
+lemma variance_iterate (F : C(R.Field,ℝ)) (k : ℕ) :
+    variance (R.heatBath^[k] F) R.law≤Real.exp (-heatBathRate*k)*variance F R.law := by
+  exact R.kernel.variance_iterate heatBathRate R.variance_heatBath F k
+
+/-- The exact Hamiltonian after fixing the specified exterior. -/
+def energy (X : R.links → Vector) : ℝ :=
+  translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior X)
+
+lemma colour_increment (c : Fin 4 × ZMod 2) (B : R.links → Vector) (hB : ‖B‖≤R.r)
+    (A : R.colourClass c → Vector) (hA : ‖A‖≤R.r) :
+    R.energy (freezeCoordinates (R.colourClass c) B A)-R.energy (freezeCoordinates (R.colourClass c) B 0)=
+      ∑j : R.colourClass c,(R.energy (freezeCoordinates (R.colourClass c) B (Pi.single j (A j)))-
+        R.energy (freezeCoordinates (R.colourClass c) B 0)) := by
+  let t := R.colourClass c
+  let t' := t.map (Function.Embedding.subtype (fun l : CoTreeLink R.n => l∈R.links))
+  let e : t ≃ t' := Finset.equivMap (Function.Embedding.subtype _) t
+  let E := MeasurableEquiv.piCongrLeft (fun _ : t' => Vector) e
+  let b := freezeCoordinates R.links R.exterior B
+  have hb : ‖b‖≤2*R.r := norm_freezeCoordinates_le R.links R.exterior B
+    (by linarith [R.radius_pos]) (hB.trans (by linarith [R.radius_pos])) R.exterior_le
+  have hcol (l : CoTreeLink R.n) (hl : l∈t') : linkColour l.val.val=c := by
+    obtain ⟨j,hj,rfl⟩ := Finset.mem_map.mp hl
+    exact (Finset.mem_filter.mp hj).2
+  have hEval (X : t → Vector) (j : t) : E X (e j)=X j :=
+    MeasurableEquiv.piCongrLeft_apply_apply (β := fun _ : t' => Vector) e X j
+  have hE0 : E 0=0 := by
+    funext i
+    obtain ⟨j,rfl⟩ := e.surjective i
+    rw [hEval]
+    rfl
+  have hEs (j : t) (v : Vector) : E (Pi.single j v)=Pi.single (e j) v := by
+    funext i
+    obtain ⟨k,rfl⟩ := e.surjective i
+    rw [hEval]
+    by_cases hk : k=j
+    · subst k
+      simp
+    · have he : e k≠e j := e.injective.ne hk
+      simp [hk,he]
+  have hEA : ‖E A‖≤2*R.r := by
+    apply (pi_norm_le_iff_of_nonneg (by linarith [R.radius_pos] : 0≤2*R.r)).mpr
+    intro j
+    obtain ⟨i,rfl⟩ := e.surjective j
+    rw [hEval]
+    exact (norm_le_pi_norm A i).trans (hA.trans (by linarith [R.radius_pos]))
+  have h := translatedHamiltonian_colour_increment R.n R.β R.coarse R.reference t' b c hcol
+    (by linarith [R.radius_pos]) R.twice_radius_pi
+    (fun l _ => (norm_le_pi_norm b l).trans hb) (E A) hEA
+  have hfr (X : t → Vector) :
+      freezeCoordinates R.links R.exterior (freezeCoordinates t B X)=freezeCoordinates t' b (E X) :=
+    freezeCoordinates_nested R.links t R.exterior B X
+  change translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior (freezeCoordinates t B A))-
+      translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior (freezeCoordinates t B 0))=
+    ∑j : t,(translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior (freezeCoordinates t B (Pi.single j (A j))))-
+      translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates R.links R.exterior (freezeCoordinates t B 0)))
+  simp_rw [hfr,hE0,hEs]
+  rw [h]
+  exact (e.sum_comp (fun j : t' => translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates t' b (Pi.single j (E A j)))-
+    translatedHamiltonian R.n R.β R.coarse R.reference (freezeCoordinates t' b 0))).symm.trans (by simp only [hEval])
+
+def colourLaw (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
+    Measure (Metric.closedBall (0 : Vector) R.r) :=
+  WilsonPinnedIntegral.singleCoordinateLaw (closedBallProbability (E := Vector) R.r)
+    R.weight (R.colourClass c) (compactZero R.radius_pos.le) B j
+lemma colourLaw_probability (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
+    IsProbabilityMeasure (R.colourLaw c B j) := by
+  exact R.kernel.colourLaw_probability c B j
+
+lemma colourLaw_eq (c : Fin 4 × ZMod 2) (B : R.Field) (j : R.colourClass c) :
+    R.colourLaw c B j=(closedBallProbability (E := Vector) R.r).tilted (fun v =>
+      -(R.energy (freezeCoordinates (R.colourClass c) (closedBallPiInclusion R.r B) (Pi.single j v.val))-
+        R.energy (freezeCoordinates (R.colourClass c) (closedBallPiInclusion R.r B) 0))) := by
+  unfold colourLaw WilsonPinnedIntegral.singleCoordinateLaw
+  simp only [weight,field,energy,ContinuousMap.coe_mk,Real.log_exp,closedBallPiInclusion_updateFinset,
+    closedBallPiInclusion_compactZero,closedBallPiInclusion_update_compactZero]
+  congr 1
+  funext v
+  ring
+lemma project_eq_pi (c : Fin 4 × ZMod 2) (F : C(R.Field,ℝ)) (B : R.Field) :
+    R.project c F B=∫A,F (Function.updateFinset B (R.colourClass c) A) ∂Measure.pi (R.colourLaw c B) := by
+  have := closedBallProbability_probability (E := Vector) R.radius_pos
+  apply WilsonPinnedIntegral.weightedProject_eq_pi_of_increment _ _ R.weight_pos
+    (R.colourClass c) (compactZero R.radius_pos.le) F B
+  intro A
+  simp only [weight,field,ContinuousMap.coe_mk,Real.log_exp,closedBallPiInclusion_updateFinset,
+    closedBallPiInclusion_compactZero,closedBallPiInclusion_update_compactZero]
+  have h := R.colour_increment c (closedBallPiInclusion R.r B) (closedBallPiInclusion_norm_le R.radius_pos.le B)
+    (closedBallPiInclusion R.r A) (closedBallPiInclusion_norm_le R.radius_pos.le A)
+  have hs := congrArg Neg.neg h
+  simp only [←Finset.sum_neg_distrib,neg_sub] at hs
+  simpa only [neg_sub_neg,closedBallPiInclusion,energy] using hs
+
+lemma frozen_singleton_nested (c : Fin 4 × ZMod 2) (B : R.links → Vector)
+    (j : R.colourClass c) (v : Vector) :
+    freezeCoordinates {j.val.val}
+        (freezeCoordinates R.links R.exterior (freezeCoordinates (R.colourClass c) B 0)) (fun _ => v)=
+      freezeCoordinates R.links R.exterior (freezeCoordinates (R.colourClass c) B (Pi.single j v)) := by
+  funext k
+  by_cases hk : k∈R.links
+  · by_cases he : k=j.val.val
+    · subst k
+      simp [freezeCoordinates_apply,j.val.property,j.property]
+    · have hne : (⟨k,hk⟩ : R.links)≠j.val := fun h => he (congrArg Subtype.val h)
+      by_cases ht : (⟨k,hk⟩ : R.links)∈R.colourClass c
+      · have hj : (⟨⟨k,hk⟩,ht⟩ : R.colourClass c)≠j := fun h => hne (congrArg Subtype.val h)
+        simp [freezeCoordinates_apply,hk,he,ht,Pi.single_apply,hj]
+      · simp [freezeCoordinates_apply,hk,he,ht]
+  · have he : k≠j.val.val := fun h => hk (h ▸ j.val.property)
+    simp [freezeCoordinates_apply,hk,he]
+
+lemma frozen_singleton_nested_zero (c : Fin 4 × ZMod 2) (B : R.links → Vector)
+    (j : R.colourClass c) :
+    freezeCoordinates {j.val.val}
+        (freezeCoordinates R.links R.exterior (freezeCoordinates (R.colourClass c) B 0)) 0=
+      freezeCoordinates R.links R.exterior (freezeCoordinates (R.colourClass c) B 0) := by
+  change freezeCoordinates {j.val.val}
+    (freezeCoordinates R.links R.exterior (freezeCoordinates (R.colourClass c) B 0)) (fun _ => (0 : Vector))=_
+  rw [R.frozen_singleton_nested c B j 0]
+  simp only [Pi.single_zero]
+
+lemma colourLaw_local (c : Fin 4 × ZMod 2) (B B' : R.Field) (j : R.colourClass c)
+    (hnear : ∀k : R.links,dist j.val.val.val.val k.val.val.val≤1→B k=B' k) :
+    R.colourLaw c B j=R.colourLaw c B' j := by
+  rw [colourLaw_eq,colourLaw_eq]
+  apply tilted_congr
+  apply ae_of_all
+  intro v
+  let t := R.colourClass c
+  let b := freezeCoordinates R.links R.exterior (freezeCoordinates t (closedBallPiInclusion R.r B) 0)
+  let b' := freezeCoordinates R.links R.exterior (freezeCoordinates t (closedBallPiInclusion R.r B') 0)
+  have hn (Y : R.Field) (l : CoTreeLink R.n) :
+      ‖freezeCoordinates R.links R.exterior (freezeCoordinates t (closedBallPiInclusion R.r Y) 0) l‖<Real.pi := by
+    have h := R.field_chart (Function.updateFinset Y t (fun _ => compactZero R.radius_pos.le)) l
+    simpa only [field,closedBallPiInclusion_updateFinset,closedBallPiInclusion_compactZero] using h
+  have he := frozenHamiltonian_increment_local_of_chart R.n R.β R.coarse R.reference {j.val.val} b b' R.radius_pos R.radius_pi
+    (fun l _ => hn B l) (fun l _ => hn B' l)
+    (by
+      intro l hl k _ hdist
+      have hl' : l=j.val.val := by simpa using hl
+      subst l
+      by_cases hk : k∈R.links
+      · by_cases ht : (⟨k,hk⟩ : R.links)∈t
+        · simp only [b,b',freezeCoordinates_apply,dite_eq_left hk,dite_eq_left ht,Pi.zero_apply]
+        · simp only [b,b',freezeCoordinates_apply,dite_eq_left hk,dite_eq_right ht,closedBallPiInclusion]
+          exact congrArg Subtype.val (hnear ⟨k,hk⟩ hdist)
+      · simp only [b,b',freezeCoordinates_apply,dite_eq_right hk])
+    (fun _ => v.val) (by simpa only [pi_norm_const] using
+      (show ‖v.val‖≤R.r by simpa only [Metric.mem_closedBall,dist_zero_right] using v.property))
+  dsimp only [b,b'] at he
+  rw [R.frozen_singleton_nested c _ j v.val,R.frozen_singleton_nested_zero c _ j,
+    R.frozen_singleton_nested c _ j v.val,R.frozen_singleton_nested_zero c _ j] at he
+  exact congrArg Neg.neg he
+/-- Exact locality is discharged from the actual Wilson action and Haar law. -/
+lemma kernel_locality : R.kernel.Locality :=
+  ⟨R.project_eq_pi,R.colourLaw_local⟩
+
+/-- One update only adds neighbours of coordinates already used by its mark. -/
+theorem project_dependsOn (c : Fin 4 × ZMod 2) (S T : Finset (R.links))
+    (hST : ∀j∈S,∀k : R.links,dist j.val.val.val k.val.val.val≤1→k∈T)
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F) :
+    WilsonLocalResponse.DependsOn T (project R c F) := by
+  exact R.kernel.project_dependsOn R.kernel_locality c S T hST F hF
+
+/-- The co-tree coordinates in an original fine-lattice metric ball. -/
+def ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) : Finset (R.links) :=
+  Finset.univ.filter (fun j => dist l j.val.val.val≤radius)
+
+@[simp] lemma mem_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n)) (j : R.links) :
+    j∈ball R radius l ↔ dist l j.val.val.val≤radius := by simp [ball]
+
+theorem project_ball (c : Fin 4 × ZMod 2) (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
+    WilsonLocalResponse.DependsOn (ball R (radius+1) l) (project R c F) := by
+  exact R.kernel.project_ball R.kernel_locality c radius l F hF
+
+theorem heatBath_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) :
+    WilsonLocalResponse.DependsOn (ball R (radius+1) l) (heatBath R F) := by
+  exact R.kernel.heatBath_ball R.kernel_locality radius l F hF
+
+/-- Exact finite propagation under any number of updates. -/
+theorem heatBath_iterate_ball (radius : ℝ) (l : Link 4 (doubleIndex R.n))
+    (F : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F) (k : ℕ) :
+    WilsonLocalResponse.DependsOn (ball R (radius+k) l) ((heatBath R)^[k] F) := by
+  exact R.kernel.heatBath_iterate_ball R.kernel_locality radius l F hF k
+
+/-- On a colour update, marks with disjoint original supports factor exactly. -/
+theorem project_mul_of_disjoint (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    project R c (F*G)=
+      project R c F*project R c G := by
+  exact R.kernel.project_mul_of_disjoint R.kernel_locality c S T hST F G hF hG
+
+/-! ## Early covariance cancellation -/
+
+/-- The exact covariance correction vanishes for marks with disjoint supports. -/
+theorem covariance_project_of_disjoint (c : Fin 4 × ZMod 2) (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (law R)=covariance (project R c F) G (law R) := by
+  exact R.kernel.covariance_project_of_disjoint R.kernel_locality c S T hST F G hF hG
+
+lemma covariance_heatBath_of_disjoint (S T : Finset (R.links)) (hST : Disjoint S T)
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn S F)
+    (hG : WilsonLocalResponse.DependsOn T G) :
+    covariance F G (law R)=covariance (heatBath R F) G (law R) := by
+  exact R.kernel.covariance_heatBath_of_disjoint R.kernel_locality S T hST F G hF hG
+
+lemma ball_disjoint (radius S : ℝ) (l k : Link 4 (doubleIndex R.n))
+    (h : radius+S<dist l k) : Disjoint (ball R radius l) (ball R S k) := by
+  exact R.kernel.ball_disjoint radius S l k h
+
+/-- Until the propagated support meets the other mark, all early covariance
+corrections vanish under the actual conditional laws. -/
+theorem covariance_iterate_early (radius S : ℝ) (l k : Link 4 (doubleIndex R.n))
+    (F G : C(R.Field,ℝ)) (hF : WilsonLocalResponse.DependsOn (ball R radius l) F)
+    (hG : WilsonLocalResponse.DependsOn (ball R S k) G) (j : ℕ)
+    (hsep : ∀i : ℕ,i < j → radius+i+S<dist l k) :
+    covariance F G (law R)=covariance ((heatBath R)^[j] F) G (law R) := by
+  exact R.kernel.covariance_iterate_early R.kernel_locality radius S l k F G hF hG j hsep
+
+/-- Keeping two variance budgets separately preserves thermal scaling in
+boundary response: the interior variance is O(1/beta), the score variance O(beta). -/
+theorem covariance_decay_two_budgets
+    (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
+    {A B : ℝ} (hA : 0≤A) (hB : 0≤B) (hVF : variance F R.law≤A)
+    (hVG : variance G R.law≤B) :
+    |covariance F G R.law|≤
+      (Real.sqrt (A*B)*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
+  exact R.kernel.covariance_decay_two_budgets R.kernel_locality heatBathRate heatBathRate_pos
+    R.variance_heatBath l k F G hF hG hA hB hVF hVG
+
+/-- Spatial decay for the exact frozen-region Wilson law. -/
+theorem covariance_decay
+    (l k : Link 4 (doubleIndex R.n)) (F G : C(R.Field,ℝ))
+    (hF : WilsonLocalResponse.DependsOn (R.ball 1 l) F)
+    (hG : WilsonLocalResponse.DependsOn (R.ball 1 k) G)
+    {C : ℝ} (hC : 0≤C) (hVF : variance F R.law≤C)
+    (hVG : variance G R.law≤C) :
+    |covariance F G R.law|≤
+      (C*Real.exp (heatBathRate/2))*Real.exp (-covarianceRate*dist l k) := by
+  exact R.kernel.covariance_decay R.kernel_locality heatBathRate heatBathRate_pos
+    R.variance_heatBath l k F G hF hG hC hVF hVG
+
+variable (R : FrozenChart)
+
+/-- The actual beta-normalized Wilson plaquette, with the fixed exterior retained. -/
+def plaquette (p : Plaquette 4 (doubleIndex R.n)) : C(R.Field,ℝ) :=
+  ⟨fun A => R.β*plaquetteAction R.n R.coarse R.reference p (R.field A),
+    ((contDiff_plaquetteAction R.n R.coarse R.reference p).continuous.comp R.continuous_field).const_mul R.β⟩
+lemma plaquette_ball (p : Plaquette 4 (doubleIndex R.n)) :
+    WilsonLocalResponse.DependsOn (R.ball 1 (linkAt p 0)) (R.plaquette p) := by
+  intro A B hAB
+  change R.β*RelativeBackground.plaquette (backgroundPlaquette R.n R.coarse R.reference p) (plaquetteField R.n p (R.field A))=
+    R.β*RelativeBackground.plaquette (backgroundPlaquette R.n R.coarse R.reference p) (plaquetteField R.n p (R.field B))
+  apply congrArg (fun X : PlaquetteVector => R.β*RelativeBackground.plaquette (backgroundPlaquette R.n R.coarse R.reference p) X)
+  apply plaquetteField_congr
+  intro j hj
+  by_cases hs : j∈R.links
+  · have hd : dist (linkAt p 0) j.val.val≤1 := by
+      obtain ⟨i,_,hi⟩ := Finset.mem_image.mp hj
+      rw [←hi]
+      exact WilsonMaxwellBlock.Spatial.dist_boundary_le p 0 i
+    have he := hAB ⟨j,hs⟩ ((R.mem_ball 1 (linkAt p 0) ⟨j,hs⟩).mpr hd)
+    simpa only [field,freezeCoordinates_apply,dite_eq_left hs,closedBallPiInclusion] using congrArg Subtype.val he
+  · simp only [field,freezeCoordinates_apply,dite_eq_right hs]
+
+/-- Shifted means remain in the observable budget; this is not a centred-law claim. -/
+def plaquetteBudget (p : Plaquette 4 (doubleIndex R.n)) : ℝ :=
+  frozenPlaquetteBudget R.n R.β R.r R.coarse R.reference R.links R.exterior p
+lemma plaquette_variance_le (p : Plaquette 4 (doubleIndex R.n)) : variance (R.plaquette p) R.law≤R.plaquetteBudget p := by
+  have h := R.measurePreserving_law.variance_fun_comp
+    ((((contDiff_plaquetteAction R.n R.coarse R.reference p).continuous.comp
+      (contDiff_freezeCoordinates R.links R.exterior (k := 2)).continuous).const_mul R.β).aemeasurable)
+  rw [show variance (R.plaquette p) R.law=
+    variance (fun A => R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links R.exterior A))
+      (frozenLaw R.n R.β R.r R.coarse R.reference R.links R.exterior) from h]
+  exact frozenLaw_plaquette_variance_le R.n R.coupling R.radius_pos R.radius_le
+    R.coarse R.reference R.links R.exterior R.exterior_le R.curvature p
+
+lemma plaquetteBudget_nonneg (p : Plaquette 4 (doubleIndex R.n)) : 0≤R.plaquetteBudget p :=
+  (variance_nonneg (R.plaquette p) R.law).trans (R.plaquette_variance_le p)
+
+/-- Actual Wilson energy covariance at a retained background, including nearby
+and coincident plaquettes. The physical background and mean costs remain explicit. -/
+theorem plaquette_covariance_decay (p q : Plaquette 4 (doubleIndex R.n)) :
+    |covariance (R.plaquette p) (R.plaquette q) R.law|≤
+      (Real.sqrt (R.plaquetteBudget p*R.plaquetteBudget q)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) :=
+  R.covariance_decay_two_budgets (linkAt p 0) (linkAt q 0) (R.plaquette p) (R.plaquette q)
+    (R.plaquette_ball p) (R.plaquette_ball q) (R.plaquetteBudget_nonneg p) (R.plaquetteBudget_nonneg q)
+    (R.plaquette_variance_le p) (R.plaquette_variance_le q)
+
+lemma plaquette_freeze_eq_of_disjoint (p : Plaquette 4 (doubleIndex R.n))
+    (hp : ¬∃l∈R.links,l.val.val∈support p) (b : LogField R.n) (A B : R.links → Vector) :
+    plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b A)=
+      plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b B) := by
+  apply congrArg (RelativeBackground.plaquette (backgroundPlaquette R.n R.coarse R.reference p))
+  apply plaquetteField_congr
+  intro l hl
+  have hls : l∉R.links := fun h => hp ⟨l,h,hl⟩
+  simp only [freezeCoordinates_apply,dite_eq_right hls]
+
+lemma plaquette_freeze_eq_collar (b : LogField R.n)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (p : Plaquette 4 (doubleIndex R.n)) (hp : ∃l∈R.links,l.val.val∈support p)
+    (A : R.links → Vector) :
+    R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b A)=
+      R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links R.exterior A) := by
+  apply congrArg (fun X => R.β*RelativeBackground.plaquette (backgroundPlaquette R.n R.coarse R.reference p) X)
+  apply plaquetteField_congr
+  intro k hk
+  by_cases hks : k∈R.links
+  · simp only [freezeCoordinates_apply,dite_eq_left hks]
+  · obtain ⟨l,hl,hlp⟩ := hp
+    have hkc : k∈interactionCollar R.n R.links := (mem_interactionCollar R.n R.links k).mpr
+      ⟨hks,l,hl,dist_coTree_le_of_common_plaquette R.n p l k hlp hk⟩
+    simp only [freezeCoordinates_apply,dite_eq_right hks]
+    rw [←hcollar]
+    simp only [collarExterior,ite_eq_left hkc]
+
+lemma plaquette_freeze_collar_shift (b : LogField R.n)
+    (hcollar : collarExterior R.n R.links b=R.exterior) (p : Plaquette 4 (doubleIndex R.n)) :
+    ∃a : ℝ,∀A : R.links → Vector,
+      R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b A)=
+        R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links R.exterior A)+a := by
+  by_cases hp : ∃l∈R.links,l.val.val∈support p
+  · exact ⟨0,fun A => by simpa only [add_zero] using R.plaquette_freeze_eq_collar b hcollar p hp A⟩
+  · refine ⟨R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b 0)-
+      R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links R.exterior 0),?_⟩
+    intro A
+    rw [R.plaquette_freeze_eq_of_disjoint p hp b A 0,R.plaquette_freeze_eq_of_disjoint p hp R.exterior A 0]
+    ring
+
+/-- Outside-only action terms contribute constants, which disappear from covariance. -/
+theorem plaquette_covariance_eq_collar (b : LogField R.n)
+    (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior) (p q : Plaquette 4 (doubleIndex R.n)) :
+    covariance (fun A => R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b A))
+      (fun A => R.β*plaquetteAction R.n R.coarse R.reference q (freezeCoordinates R.links b A))
+      (frozenLaw R.n R.β R.r R.coarse R.reference R.links b)=
+      covariance (R.plaquette p) (R.plaquette q) R.law := by
+  rw [frozenLaw_eq_collar R.n R.β R.coarse R.reference R.links b R.radius_pos R.radius_pi hb,hcollar]
+  have := R.probability
+  rw [←covariance_comp_embedding R.measurePreserving_law (measurableEmbedding_closedBallPiInclusion R.r)]
+  obtain ⟨a,ha⟩ := R.plaquette_freeze_collar_shift b hcollar p
+  obtain ⟨d,hd⟩ := R.plaquette_freeze_collar_shift b hcollar q
+  have hp : (fun A : R.Field => R.β*plaquetteAction R.n R.coarse R.reference p
+      (freezeCoordinates R.links b (closedBallPiInclusion R.r A)))=fun A => R.plaquette p A+a :=
+    funext (fun A => ha (closedBallPiInclusion R.r A))
+  have hq : (fun A : R.Field => R.β*plaquetteAction R.n R.coarse R.reference q
+      (freezeCoordinates R.links b (closedBallPiInclusion R.r A)))=fun A => R.plaquette q A+d :=
+    funext (fun A => hd (closedBallPiInclusion R.r A))
+  simp only [Function.comp_def,hp,hq]
+  rw [covariance_add_const_left ((R.memLp (R.plaquette p) 1).integrable le_rfl),
+    covariance_add_const_right ((R.memLp (R.plaquette q) 1).integrable le_rfl)]
+
+/-- Spatial decay under the original local conditional law, allowing arbitrary
+large distant coordinates inside the full logarithmic chart. -/
+theorem abs_plaquette_covariance_le_of_collar (b : LogField R.n)
+    (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior) (p q : Plaquette 4 (doubleIndex R.n)) :
+    |covariance (fun A => R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b A))
+      (fun A => R.β*plaquetteAction R.n R.coarse R.reference q (freezeCoordinates R.links b A))
+      (frozenLaw R.n R.β R.r R.coarse R.reference R.links b)|≤
+      (Real.sqrt (R.plaquetteBudget p*R.plaquetteBudget q)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  rw [R.plaquette_covariance_eq_collar b hb hcollar]
+  exact R.plaquette_covariance_decay p q
+
+end FrozenChart
+
+end RelativeBackground
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

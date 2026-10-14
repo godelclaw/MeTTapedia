@@ -5847,6 +5847,33 @@ theorem exists_conditional_plaquette_variance_pos (n : ℕ) {β : ℝ} (hβ : 0<
   · exact (by fun_prop : Measurable (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))).aemeasurable
 
 
+/-- Averaging over the actual coarse law retains a nonconstant physical fluctuation. -/
+theorem exists_averaged_conditional_plaquette_variance_pos (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    ∃p : Plaquette 4 (doubleIndex n),
+      0<∫c,variance (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (c,f)))
+        (conditionalLaw n β c) ∂coarseLaw n β := by
+  obtain ⟨p,hp⟩ := exists_conditional_plaquette_variance_pos n hβ
+  let F : C(FineConfig n,ℝ) := β • SU2WilsonAssembly.ScaleTwo.plaquetteAction p
+  let V : C(CoarseConfig n,ℝ) := projected n β (F*F)-projected n β F*projected n β F
+  have hV (c : CoarseConfig n) : V c=variance (fun f => F (chart n (c,f))) (conditionalLaw n β c) := by
+    rw [←covariance_self (by fun_prop : Measurable (fun f => F (chart n (c,f)))).aemeasurable,
+      conditional_covariance_eq_projected]
+    rfl
+  have hV0 (c : CoarseConfig n) : 0≤V c := by rw [hV];exact variance_nonneg _ _
+  have hV1 : 0<V 1 := by rw [hV];exact hp
+  let G : C(CoarseConfig n,ℝ) := coarseDensity n β*V
+  have hG0 (c : CoarseConfig n) : 0≤G c := mul_nonneg (coarseDensity_pos n β c).le (hV0 c)
+  have hG1 : 0<G 1 := mul_pos (coarseDensity_pos n β 1) hV1
+  have hGI : 0<∫c,G c := by
+    apply (integral_pos_iff_support_of_nonneg hG0 (IntegralKernel.integrable_continuous_fun volume G.continuous)).mpr
+    exact (isOpen_ne_fun G.continuous continuous_const).measure_pos volume ⟨1,hG1.ne'⟩
+  refine ⟨p,?_⟩
+  change 0<∫c,variance (fun f => F (chart n (c,f))) (conditionalLaw n β c) ∂coarseLaw n β
+  simp_rw [←hV]
+  rw [coarseLaw,integral_normalizedLaw volume (coarseDensity n β) (coarseDensity_pos n β) V]
+  exact div_pos hGI (partition_pos volume (coarseDensity n β) (coarseDensity_pos n β))
+
+
 end OriginalCovarianceReconstruction
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
