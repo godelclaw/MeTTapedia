@@ -154,6 +154,20 @@ receiver's entire later work; its evolving replacement remains unpaid.
 These are analytic history statements with independent exact checks,
 not new Lean PDE certificates or a refutation of larger original reserves.
 
+The [large oscillatory family](labs/README.md#complete-pressure-payment-for-large-oscillatory-data)
+has a complete original-data pressure allowance, including all generated
+parents and positive renewal of the cubic receiver. This is an analytic
+consequence of Chemin–Gallagher's existing nonlinear-defect theorem.
+The initial critical norm can be arbitrarily large, provided an explicit
+frequency-separation condition makes the nonlinear defect sufficiently
+small. Joint pressure cancels the initial slow advection; bounding those
+terms separately would lose the mechanism. One nonnegative reserve pays
+all later returns without resets. Exact Fourier and independent symbolic
+checks support the physical calculation; the imported PDE estimate is
+not newly Lean-certified. **Payment without the nonlinear smallness
+condition, the complete independent cosine family and arbitrary data
+remain open.**
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

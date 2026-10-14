@@ -570,6 +570,15 @@ zero but a positive quartic gain after viscosity. A fixed original cubic
 receiver has a finite price over every later prefix; the changing joint
 receiver remains the open part of the history estimate.
 
+Section~\ref{sec:current-large-carrier-pressure} gives a complete payment
+for a large oscillatory three-dimensional family. The full initial
+pressure cancels a slow advective output; Chemin--Gallagher's existing
+nonlinear-defect estimate then controls all generated motion. One
+original nonnegative bank pays the entire pressure history, including
+positive receiver renewal. The initial critical norm can be arbitrarily
+large, but the nonlinear defect must remain small. Replacing that precise
+restriction is the outstanding extension, not another background ledger.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -16865,6 +16874,171 @@ identities. The local actual-history transfer and complete fixed-receiver
 price are analytic, not new Lean PDE certificates. The complete family
 and arbitrary-data regularity goals remain open.
 
+\subsection{Complete pressure payment for large oscillatory data}
+\label{sec:current-large-carrier-pressure}
+
+An existing large-data theorem supplies a complete physical payment in a
+restricted three-dimensional class. We use Chemin and Gallagher,
+\emph{On the global wellposedness of the 3-D Navier--Stokes equations
+with large initial data}, Section~4, Theorem~4, Lemma~4.1 and
+Proposition~4.1, \url{https://arxiv.org/abs/math/0508374}.
+The following pressure allowance is a consequence of that analytic
+theory, not a new large-data regularity theorem.
+
+Normalize viscosity first to one. For $N\ge1$ an integer and $M\ge0$,
+put $b=NM$, $\phi=\cos x\cos y$ and
+\begin{equation}\label{eq:current-large-carrier-datum}
+ v_0=b(\sin y\cos(Nz),\sin x\cos(Nz),0),\qquad
+ a(t)=e^{-(N^2+1)t}v_0.
+\end{equation}
+The full canonical pressure and nonlinear source are
+\begin{equation}\label{eq:current-large-carrier-source}
+ \begin{aligned}
+ p_0&=\frac{b^2}{2}\phi+
+             \frac{b^2}{2+4N^2}\phi\cos(2Nz),\\
+ S=N(v_0)&=\frac{b^2}{1+2N^2}
+       \big(N^2\nabla_h\phi\cos(2Nz),\,N\phi\sin(2Nz)\big).
+ \end{aligned}
+\end{equation}
+The vertically averaged advection is nonzero, but its full pressure
+response cancels it. The remaining source creates vertical velocity
+and has Laplacian eigenvalue $-(4N^2+2)$. This cancellation must precede
+absolute estimates. It is not a deletion of the mean pressure.
+
+For $v=a+r$, retain the complete equation
+\[
+ r_t-\Delta r+\mathbb P\operatorname{div}
+       (a\otimes r+r\otimes a+r\otimes r)=f,\qquad
+ f=e^{-2(N^2+1)t}S,\qquad r(0)=0.
+\]
+Substitution reconstructs unforced NS for $v$; $f$ is the heat reference's
+defect, not an external force on the fluid. All later modes remain in $r$.
+Only the spatial constant velocity mode is absent; later vertically
+averaged fields are retained.
+
+\paragraph{Original control of the complete remainder.}
+The prescribed reference obeys
+$\|a\|_{L^2_tL^\infty_x}^2=N^2M^2/(N^2+1)\le M^2$.
+Also $\|S\|_\infty\le b^2$, since $|\nabla_h\phi|\le1$,
+$|\phi|\le1$ and
+$(1+2N^2)^2-N^2(N^2+1)=3N^4+3N^2+1>0$.
+In the heat convention for the negative Besov norm,
+\[
+ \|S\|_{B^{-5/8}_{8,2}}
+   =\sqrt{\Gamma(5/8)}[2(4N^2+2)]^{-5/16}\|S\|_8.
+\]
+The elementary bound $\Gamma(5/8)<8/5+1<4$ gives
+$\beta:=\|f\|_{L^1_tB^{-5/8}_{8,2}}\le M^2N^{-5/8}$.
+
+Choose a fixed $C\ge1$ covering the cited source, linear and bilinear
+estimates at $p=8$ and the Besov norm equivalences. In the published
+weighted space $X_\lambda$, the source norm is at most $C\beta$, the
+linear operator norm is at most $C/\sqrt\lambda$, and the bilinear norm
+is at most $Ce^{\lambda\|a\|_{L^2L^\infty}^2}$.
+With $\lambda=16C^2$, a sufficient original condition is
+\begin{equation}\label{eq:current-large-carrier-condition}
+ 64C^2M^2N^{-5/8}e^{16C^2M^2}\le1.
+\end{equation}
+Indeed the map on the ball of radius $4C\beta$ has Lipschitz constant
+at most $1/4+8/64=3/8$ and maps that ball into itself. Removing the
+weight bounds each of
+\begin{equation}\label{eq:current-large-carrier-remainder}
+ \begin{aligned}
+ \|r\|_{L^\infty_tB^{-5/8}_{8,2}},\quad
+ \|r\|_{L^2_tB^{3/8}_{8,2}}&\le K,
+       &K&=4CM^2N^{-5/8}e^{16C^2M^2},\\
+ \|r\|_{L^2_tL^8_x},\quad
+ \|r\|_{L^{16/5}_tL^8_x}&\le C_EK.
+ \end{aligned}
+\end{equation}
+Here $C_E\ge1$ is fixed. The second line uses mean-zero periodic
+embedding and interpolation with weights $3/8,5/8$ between the two
+Besov indices. The resulting index is zero and
+$(5/8)(16/5)=2$. It does not use the false endpoint embedding
+$B^{3/8}_{8,2}\subset L^\infty$.
+Uniqueness identifies the constructed remainder with every smooth
+original NS prefix.
+
+For each finite $M$, some finite $N$ satisfies
+\eqref{eq:current-large-carrier-condition}, whereas the initial critical
+heat norm is
+\[
+ \|v_0\|_{B^{-1}_{\infty,\infty}}
+   =\frac{NM}{\sqrt{e(N^2+1)}}\ge\frac{M}{\sqrt{2e}}.
+\]
+The initial critical norm is therefore unbounded in this class. The
+nonlinear defect remains small, and the required $N$ may be extremely
+large. The finite fixtures below do not supply numerical values of $C$
+or certify this sufficient condition for a numerical run.
+
+\paragraph{A finite bank for every subsequent return.}
+Write $F=\int|v|^4$, $X=|v|^2$ and $F'+\mathcal D_4=\mathcal P_4$.
+Let $C_T\ge1$ bound the complete canonical-pressure multiplier at
+exponents $4$ and $16/5$, and let $C_S\ge1$ satisfy
+$\|X\|_6\le C_S(\|\nabla X\|_2+\|X\|_2)$, including the scalar mean.
+Set $J=4C_TC_S$. The exact split
+$p=T(a\otimes v)+T(r\otimes v)$ retains both mixed legs. H\"older
+and interpolation give
+\[
+ |\mathcal P_4|
+ \le J(\|a\|_\infty+\|r\|_8)\sqrt{F\mathcal D_4}
+       +J\|r\|_8F^{5/16}\mathcal D_4^{11/16}.
+\]
+Here $1/(16/5)=1/8+1/(16/3)$,
+$1/2=1/(16/5)+1/(16/3)$ and
+$\|v\|_{16/3}^2=\|X\|_{8/3}\le\|X\|_2^{5/8}\|X\|_6^{3/8}$.
+Young's inequality spends a quarter of $\mathcal D_4$ on each term;
+the second remaining coefficient is
+$(5/16)(11/4)^{11/5}J^{16/5}\le4J^4$. Consequently
+\begin{equation}\label{eq:current-large-carrier-growth}
+ \begin{aligned}
+ |\mathcal P_4|&\le\tfrac12\mathcal D_4+g(t)F,\\
+ g(t)&=2J^2(\|a\|_\infty^2+\|r\|_8^2)
+                              +4J^4\|r\|_8^{16/5},\\
+ \int_0^t g&\le G:=2J^2(M^2+C_E^2K^2)+4J^4(C_EK)^{16/5}.
+ \end{aligned}
+\end{equation}
+This original cap is fixed before every smooth prefix. If
+$A(t)=\int_0^t g$, Gronwall gives $F(t)\le F_0e^{A(t)}$. The causal bank
+\[
+ R(t)=F_0(e^G-e^{A(t)})\ge0
+\]
+satisfies $R'+|\mathcal P_4|\le\mathcal D_4/2$ and
+$(F+R)'+\mathcal D_4/2\le0$. Its nonnegativity follows from the
+proved original cap, rather than from an assumed future bound.
+Restoring $u(x,t)=\nu v(x,\nu t)$ yields the complete contract
+\begin{equation}\label{eq:current-large-carrier-payment}
+ \int_0^t\mathcal P_4(u)
+    \le B_0+\frac\nu2\int_0^t\mathcal D_4(u),\qquad
+ B_0=\frac{15}{32}(\nu NM)^4(e^G-1).
+\end{equation}
+The same original allowance covers every finite horizon and every return.
+
+There is actual receiver renewal. For
+$\xi_0=\mathbb P(|u_0|^2u_0)$ and
+$L_{\rm renew}=4\langle\mathbb P(|u|^2u)-\xi_0,N(u)\rangle$,
+\begin{equation}\label{eq:current-large-carrier-renewal}
+ L_{\rm renew}(0)=0,\qquad
+ L_{\rm renew}'(0)=
+    \frac{(\nu NM)^6N^2(6N^2+1)}{8(2N^2+1)^2}>0
+       \quad(M>0).
+\end{equation}
+The viscous contribution vanishes because the initial field is a heat
+eigenfield and $\mathcal P_4(u_0)=0$. Local smoothness supplies an actual
+positive interval. The full pressure derivative need not have this sign.
+Combining \eqref{eq:current-large-carrier-payment} with the fixed-receiver
+price \eqref{eq:current-kinetic-port-price} pays the entire evolving
+receiver history under \eqref{eq:current-large-carrier-condition}.
+
+LCP1--LCP10 in \path{large_carrier_pressure.py} retain 150 dependency pins.
+Complete rational Fourier fixtures and independent symbolic coordinates
+check the pressure, all outputs, the slow cancellation, reconstruction,
+receiver coefficient, scalar exponents and viscosity scaling. The imported
+function-space theory and actual-history payment are analytic, not new
+Lean certification. The mechanism still relies on a small nonlinear
+defect. Removing that restriction, paying the full independent cosine
+family and extending to arbitrary data or the whole space remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16911,6 +17085,11 @@ Kinetic transfer and quartic renewal
  & Exact sum-free physical datum, full pressure and independent algebra;
    analytic local obstruction and complete fixed-receiver payment
  & The evolving cubic receiver still needs its original-history price \\
+Large oscillatory pressure histories
+ & Chemin--Gallagher's analytic nonlinear-defect control; original
+   complete pressure bank and exact full-field checks
+ & Small nonlinear defect is required despite unbounded initial critical
+   norm; arbitrary data and whole-space transfer remain open \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

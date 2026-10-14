@@ -73928,3 +73928,116 @@ actual-history transfer, infinite-mode envelope estimate and all-prefix
 fixed-receiver price remain analytic, not newly Lean-certified.
 
     python3 lean/navier-stokes/labs/kinetic_port_pressure.py
+
+
+## Complete pressure payment for large oscillatory data
+
+`large_carrier_pressure.py` checks an explicit complete pressure allowance
+for a genuinely coupled three-dimensional family. The analytic control
+comes from [Chemin and Gallagher, *On the global wellposedness of the 3-D
+Navier–Stokes equations with large initial data*](https://arxiv.org/abs/math/0508374),
+Section 4, Theorem 4, Lemma 4.1 and Proposition 4.1. This is a quantitative
+pressure-budget application of that existing theorem, not a new large-data
+regularity theorem.
+
+On the normalized period-2pi torus, take
+
+    u0 = nu N M (sin y cos(Nz), sin x cos(Nz), 0),
+    nu > 0, M >= 0, N >= 1 an integer.
+
+Fix C>=1 large enough for the published estimates at p=8 and the chosen
+Besov norm equivalences. A sufficient condition, determined entirely
+from the original datum, is
+
+    64 C^2 M^2 N^(-5/8) exp(16 C^2 M^2) <= 1.
+
+For every finite M there is a finite N satisfying this condition. The
+normalized initial critical heat norm is exactly
+`||u0/nu||B^(-1)_(infinity,infinity)=NM/sqrt(e(N^2+1))`, at least
+`M/sqrt(2e)`. Thus the initial critical norm need not be small. The
+nonlinear defect still must be small; N can be extremely large. The
+finite fixtures do not evaluate C or certify this sufficient condition.
+
+Normalize viscosity by u(x,t)=nu v(x,nu t), put b=NM, phi=cos x cos y,
+and use the original heat field a(t)=exp(-(N^2+1)t)v0. Full initial
+pressure and nonlinear source are
+
+    p0 = b^2 phi/2 + b^2 phi cos(2Nz)/(2+4N^2),
+    S = N(v0) = b^2/(1+2N^2)
+                   (N^2 grad_h(phi) cos(2Nz), N phi sin(2Nz)).
+
+The vertically averaged advection is nonzero. The vertically averaged
+pressure cancels it exactly, leaving a nonzero source at squared frequency
+4N^2+2, including newly generated vertical velocity. Neither pressure nor
+the mean interaction is discarded. All later modes remain in r=v-a.
+The equation for r contains f=N(a), both mixed terms and N(r); substituting
+v=a+r reconstructs the full unforced equation. Here f is an auxiliary
+reference defect, not a force applied to v.
+
+The original quantities satisfy
+
+    integral ||a||infinity^2 <= M^2,
+    ||f||_(L1_t B^(-5/8)_(8,2)) <= M^2 N^(-5/8).
+
+The published weighted fixed-point estimate, with weight parameter
+lambda=16C^2, gives each of
+
+    ||r||_(L-infinity_t B^(-5/8)_(8,2)),
+    ||r||_(L2_t B^(3/8)_(8,2)) <= K,
+    K=4 C M^2 N^(-5/8) exp(16 C^2 M^2).
+
+Mean-zero periodic embedding and interpolation give
+`||r||_(L2_t L8), ||r||_(L^(16/5)_t L8) <= C_E K`, for a fixed domain
+constant C_E>=1. No embedding of B^(3/8)_(8,2) into L-infinity is used.
+Later vertically averaged modes are retained; only the spatial constant
+velocity mode is absent.
+
+Write F=integral|v|^4 and F'+D4=P4. Fix C_T>=1 for the complete pressure
+multiplier at exponents 4 and 16/5, C_S>=1 for the periodic scalar H1-to-L6
+bound including its mean, and J=4C_T C_S. The exact pressure split
+`p=T(a tensor v)+T(r tensor v)` retains both mixed legs. Holder,
+interpolation and Young give
+
+    |P4| <= D4/2 + g(t) F,
+    g = 2 J^2 (||a||infinity^2+||r||8^2) + 4 J^4 ||r||8^(16/5),
+    integral_0^t g <= G = 2 J^2 [M^2+C_E^2 K^2]
+                            + 4 J^4 (C_E K)^(16/5).
+
+G is fixed before all smooth prefixes. With A(t)=integral_0^t g,
+Gronwall gives F(t)<=F0 exp(A(t)). Consequently the single causal reserve
+
+    R(t)=F0 [exp(G)-exp(A(t))] >= 0
+
+satisfies `R'+|P4|<=D4/2` and `(F+R)'+D4/2<=0`. Its nonnegativity
+follows from the independently proved original cap G. Restoring viscosity,
+
+    integral_0^t P4(u) <= B0 + (nu/2) integral_0^t D4(u),
+    B0 = F0(u) [exp(G)-1],  F0(u)=(15/32)(nu N M)^4.
+
+The same finite original allowance covers all returns and every finite
+horizon. It is a full pressure payment and controls the full fourth
+moment, rather than only a passive component or one initial interval.
+
+Changing geometry is present. If chi0=P_sol(|u0|^2u0) and
+L_renew=4<P_sol(|u|^2u)-chi0,N(u)>, the actual initial derivative is
+
+    L_renew(0)=0,
+    L_renew'(0)=(nu N M)^6 N^2(6N^2+1)/(8(2N^2+1)^2)>0
+
+for M>0. Viscosity does not change this coefficient. Local smoothness
+gives positive receiver renewal on an actual interval; the full pressure
+derivative can have a different sign. The preceding fixed-receiver
+allowance and B0 pay the evolving receiver's entire later history under
+the stated condition.
+
+LCP1–LCP10 retain 150 dependency pins and compare complete rational Fourier
+fixtures with an independent symbolic calculation valid for every positive
+integer N. They check all pressure outputs, the slow-output cancellation,
+the receiver derivative, reconstruction, exponents, scalar constants and
+viscosity scaling. The function-space estimates, fixed-point construction,
+actual-history identification and complete payment remain analytic, not
+new Lean theorems. The complete independent cosine family, arbitrary-data
+payment and whole-space transfer remain open. Extending this mechanism
+requires a replacement for its nonlinear-defect smallness assumption.
+
+    python3 lean/navier-stokes/labs/large_carrier_pressure.py
