@@ -1536,4 +1536,125 @@ theorem conditionalPlaquette_covariance_eq_reduced (n : ℕ) (β : ℝ)
     (fun g U => by simp only [ContinuousMap.smul_apply,smul_eq_mul,plaquetteAction_gauge])
     (fun g U => by simp only [ContinuousMap.smul_apply,smul_eq_mul,plaquetteAction_gauge])
 
+/-! ## Averaged finite changes of generated local normalizers -/
+
+lemma measurable_boundaryDifference_collar_log (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n)) (j k : CoTreeLink n) :
+    Measurable (fun v : Field n × Field n =>
+      frozenBoundaryDifference n β r s (collarExterior n s (fun l => logChart (v.1 l))) j k) := by
+  have hc : Measurable (collarExterior n s) := by
+    apply measurable_pi_lambda
+    intro l
+    by_cases hl : l∈interactionCollar n s
+    · simpa only [collarExterior,ite_eq_left hl] using measurable_pi_apply l
+    · simpa only [collarExterior,ite_eq_right hl] using (measurable_const (a := (0 : Vector)))
+  have hl : Measurable (fun v : Field n × Field n => (fun l => logChart (v.1 l) : LogField n)) :=
+    measurable_pi_lambda _ (fun l => measurable_logChart.comp ((measurable_pi_apply l).comp measurable_fst))
+  exact (measurable_frozenBoundaryDifference n β r s j k).comp (hc.comp hl)
+
+lemma ae_abs_boundaryDifference_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) (j k : CoTreeLink n) :
+    ∀ᵐv ∂patternRegionJointLaw n β r B s,
+      |frozenBoundaryDifference n β r s (collarExterior n s (fun l => logChart (v.1 l))) j k|≤
+      ((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)*
+      (β*‖frozenMeanField n β r s (fun l => logChart (v.1 l)) j‖^2+
+        β*‖frozenMeanField n β r s (fun l => logChart (v.1 l)) k‖^2) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  filter_upwards [patternRegion_ae_collar n β hr hrπ B s hs] with v hv
+  exact abs_frozenBoundaryDifference_collar_le n hβ hr hrr s _ (fun l hl => (hv l hl).le) j k
+
+lemma integrable_boundaryDifference_collar_log (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) (j k : CoTreeLink n) :
+    Integrable (fun v : Field n × Field n =>
+      frozenBoundaryDifference n β r s (collarExterior n s (fun l => logChart (v.1 l))) j k)
+      (patternRegionJointLaw n β r B s) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hi := (((pattern_frozenMean_memLp n β hr hrπ B s j).norm.integrable_sq.const_mul β).add
+    ((pattern_frozenMean_memLp n β hr hrπ B s k).norm.integrable_sq.const_mul β)).const_mul
+    ((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)
+  apply hi.mono' (measurable_boundaryDifference_collar_log n β r s j k).aestronglyMeasurable
+  simpa only [Real.norm_eq_abs,Pi.add_apply] using ae_abs_boundaryDifference_le n hβ hr hrr B s hs j k
+
+/-- The finite boundary change of the exact local normalizer, averaged over
+all original bad patterns and their generated exterior laws. -/
+def averagedBoundaryDifference (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (j k : CoTreeLink n) : ℝ :=
+  ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+    ∫v,|frozenBoundaryDifference n β r (s B)
+      (collarExterior n (s B) (fun l => logChart (v.1 l))) j k|
+      ∂patternRegionJointLaw n β r B (s B)
+
+theorem averagedBoundaryDifference_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (j k : CoTreeLink n) :
+    averagedBoundaryDifference n β r s j k≤
+      (2*(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*thermalLinkBudget)*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hd (B : Finset (CoTreeLink n)) : Disjoint (s B) B :=
+    (patternGoodRegion_disjoint n B).mono_left (hs B)
+  let K := (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2
+  have hK : 0≤K := by dsimp only [K];positivity
+  let I (B : Finset (CoTreeLink n)) (l : CoTreeLink n) :=
+    ∫v,β*‖frozenMeanField n β r (s B) (fun a => logChart (v.1 a)) l‖^2
+      ∂patternRegionJointLaw n β r B (s B)
+  have hi (B : Finset (CoTreeLink n)) :
+      (∫v,|frozenBoundaryDifference n β r (s B)
+        (collarExterior n (s B) (fun l => logChart (v.1 l))) j k|
+        ∂patternRegionJointLaw n β r B (s B))≤K*(I B j+I B k) := by
+    have hj := (pattern_frozenMean_memLp n β hr hrπ B (s B) j).norm.integrable_sq.const_mul β
+    have hk := (pattern_frozenMean_memLp n β hr hrπ B (s B) k).norm.integrable_sq.const_mul β
+    have h := integral_mono_ae (integrable_boundaryDifference_collar_log n hβ hr hrr B (s B) (hs B) j k).abs
+      ((hj.add hk).const_mul K) (ae_abs_boundaryDifference_le n hβ hr hrr B (s B) (hs B) j k)
+    rw [integral_const_mul] at h
+    simp only [Pi.add_apply] at h
+    rw [integral_add hj hk] at h
+    exact h
+  unfold averagedBoundaryDifference
+  calc
+    _ ≤∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*(K*(I B j+I B k)) :=
+      Finset.sum_le_sum (fun B _ => mul_le_mul_of_nonneg_left (hi B) measureReal_nonneg)
+    _ = K*((∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*I B j)+
+        (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*I B k)) := by
+      simp only [mul_left_comm _ K,mul_add]
+      rw [Finset.sum_add_distrib,←Finset.mul_sum,←Finset.mul_sum]
+    _ ≤K*(2*thermalLinkBudget+2*thermalLinkBudget) :=
+      mul_le_mul_of_nonneg_left (add_le_add
+        (pattern_frozenMean_budget n hβ0 hr hrπ s hd j)
+        (pattern_frozenMean_budget n hβ0 hr hrπ s hd k)) hK
+    _ = _ := by dsimp only [K];ring
+
+/-- The rates and constants precede volume, coupling, good-region selection,
+and both boundary indices; coincident indices are included. -/
+theorem averagedBoundaryDifference_weighted_sum (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (j : CoTreeLink n) :
+    (∑k : CoTreeLink n,Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*
+      averagedBoundaryDifference n β r s j k)≤
+      2*thermalLinkBudget*Spatial.boundaryPartitionRowConstant := by
+  let C := 2*(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*thermalLinkBudget
+  have hC : 0≤C := by have h := thermalLinkBudget_pos;dsimp only [C];positivity
+  have hb (k : CoTreeLink n) :
+      Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*averagedBoundaryDifference n β r s j k≤
+        C*Real.exp (-Spatial.spatialRate*dist j.val.val k.val.val) := by
+    apply (mul_le_mul_of_nonneg_left (averagedBoundaryDifference_le n hβ hr hrr s hs j k)
+      (Real.exp_nonneg _)).trans_eq
+    rw [mul_left_comm,←Real.exp_add]
+    congr 2
+    unfold Spatial.spatialRate
+    ring
+  apply (Finset.sum_le_sum (fun k _ => hb k)).trans
+  rw [←Finset.mul_sum]
+  apply (mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n Spatial.spatialRate_pos j) hC).trans_eq
+  dsimp only [C,Spatial.boundaryPartitionRowConstant]
+  ring
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

@@ -1622,6 +1622,36 @@ def frozenLogPartition (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
     (b : LogField n) : ℝ :=
   -Real.log (∫A in Metric.ball (0 : s → Vector) r,Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)))
 
+@[fun_prop] lemma measurable_frozenLogPartition (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) :
+    Measurable (frozenLogPartition n β r s) := by
+  have hf : Measurable (fun p : LogField n × (s → Vector) => freezeCoordinates s p.1 p.2) := by
+    apply measurable_pi_lambda
+    intro l
+    by_cases hl : l∈s
+    · simpa only [freezeCoordinates_apply,dite_eq_left hl,Function.comp_def] using
+        (measurable_pi_apply (⟨l,hl⟩ : s)).comp measurable_snd
+    · simpa only [freezeCoordinates_apply,dite_eq_right hl,Function.comp_def] using
+        (measurable_pi_apply l).comp measurable_fst
+  have hm : Measurable (fun p : LogField n × (s → Vector) =>
+      Real.exp (-hamiltonian n β 1 (freezeCoordinates s p.1 p.2))) := by
+    simpa only [Function.comp_def,Pi.neg_apply] using ((measurable_hamiltonian n β 1).comp hf).neg.exp
+  exact (hm.stronglyMeasurable.integral_prod_right'
+    (ν := volume.restrict (Metric.ball (0 : s → Vector) r))).measurable.log.neg
+
+
+/-- Local C² regularity of the actual Wilson--Haar normalizer. -/
+theorem contDiffAt_frozenLogPartition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r) :
+    ContDiffAt ℝ 2 (frozenLogPartition n β r s) b := by
+  have hR : max r (2*r)<Real.pi := by
+    rw [max_eq_right (by linarith)]
+    have h := hrr.trans fluctuationRadius_le_one
+    linarith [Real.two_le_pi]
+  exact contDiffAt_frozen_log_partition_of_local hr hR (hamiltonian n β 1)
+    (fun A hA => (contDiffAt_hamiltonian_identity n β
+      (fun l => (norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)) s b hb
+
 lemma frozenPartition_pos (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
     (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖<Real.pi) :
     0<∫A in Metric.ball (0 : s → Vector) r,Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)) := by
@@ -4427,6 +4457,20 @@ lemma law_memLp {V : Type*} [NormedAddCommGroup V]
   filter_upwards [law_ae_ball n β c] with A hA
   exact hC A (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA.le)
 
+/-- A beta-normalized plaquette remains nonconstant under the original,
+unconditioned identity-fiber logarithmic law. -/
+theorem exists_original_plaquette_variance_pos (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    ∃p : Plaquette 4 (doubleIndex n),(oddCornerCoTreeLink n).val.val∈support p ∧
+      0<_root_.ProbabilityTheory.variance (fun A => β*plaquetteAction n p A) (law n β 1) := by
+  obtain ⟨p,hp,hvar⟩ := exists_plaquette_variance_pos n hβ
+    fluctuationRadius_pos ((fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi]))
+  have := smallFieldLaw_probability n β fluctuationRadius_pos
+    ((fluctuationRadius_le_one).trans (by linarith [Real.two_le_pi]))
+  refine ⟨p,hp,Mettapedia.ProbabilityTheory.ConditionalMoments.variance_pos_of_absolutelyContinuous
+    (ν := smallFieldLaw n β fluctuationRadius) ?_
+    (law_memLp n β 1 _ ((contDiff_plaquetteAction n p).continuous.const_mul β) 2) hvar⟩
+  exact _root_.ProbabilityTheory.cond_absolutelyContinuous
+
 /-- Thermal-scale logarithmic second moments under the original identity fiber. -/
 theorem law_scaled_link_secondMoment_le (n : ℕ) {β : ℝ} (hβ : 0<β) (l : CoTreeLink n) :
     (∫A,β*‖A l‖^2 ∂law n β 1)≤2*thermalLinkBudget := by
@@ -4583,6 +4627,17 @@ lemma norm_frozenMeanField_collar_le (n : ℕ) (β : ℝ) {r : ℝ}
     split_ifs
     · exact le_rfl
     · simpa only [norm_zero] using norm_nonneg (b l)
+
+/-- Every retained collar coordinate is paid by the corresponding full frozen mean. -/
+lemma norm_collarExterior_le_frozenMean (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (l : CoTreeLink n) :
+    ‖collarExterior n s b l‖≤‖frozenMeanField n β r s b l‖ := by
+  by_cases hl : l∈interactionCollar n s
+  · have hls := ((mem_interactionCollar n s l).mp hl).1
+    simp only [collarExterior,ite_eq_left hl,frozenMeanField,freezeCoordinates_apply,dite_eq_right hls]
+    exact le_rfl
+  · simp only [collarExterior,ite_eq_right hl,norm_zero,norm_nonneg]
+
 
 /-- Each fine logarithmic coordinate is zero or one independent coordinate. -/
 lemma extendField_eq_zero_or_coordinate (n : ℕ) (l : Link 4 (doubleIndex n)) :

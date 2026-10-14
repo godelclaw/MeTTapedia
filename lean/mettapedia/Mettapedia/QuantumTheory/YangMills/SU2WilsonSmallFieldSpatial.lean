@@ -1859,3 +1859,151 @@ lemma plaquetteBudget_le_uncapped (b : LogField R.n)
 end FrozenChart
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.Spatial
+
+/-! ## Finite changes of local boundary data -/
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+open Set Filter
+open SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave
+
+/-- The rectangular finite increment of the exact negative log normalizer. -/
+def frozenBoundaryIncrement (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) (v w : Vector) : ℝ :=
+  frozenLogPartition n β r s (b+Pi.single j v+Pi.single k w)-
+    frozenLogPartition n β r s (b+Pi.single j v)-
+    frozenLogPartition n β r s (b+Pi.single k w)+frozenLogPartition n β r s b
+
+theorem abs_frozenBoundaryIncrement_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) (hj : j∉s) (hk : k∉s) (v w : Vector)
+    (hb : ∀a∈Icc (0:ℝ) 1,∀c∈Icc (0:ℝ) 1,∀l∉s,
+      ‖(b+a•(Pi.single j v : LogField n)+c•(Pi.single k w : LogField n)) l‖≤2*r) :
+    |frozenBoundaryIncrement n β r s b j k v w|≤
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*β*‖v‖*‖w‖)*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  apply abs_four_point_increment_le (frozenLogPartition n β r s) b (Pi.single j v) (Pi.single k w)
+  · intro a ha c hc
+    exact contDiffAt_frozenLogPartition n β hr hrr s _ (hb a ha c hc)
+  · intro a ha c hc
+    let R : Spatial.FrozenChart := ⟨n,β,r,s,b+a•(Pi.single j v : LogField n)+c•(Pi.single k w : LogField n),hβ,hr,hrr,hb a ha c hc⟩
+    have h := R.abs_hessian_frozenLogPartition_le j k hj hk v w
+    dsimp only [R] at h
+    exact h
+
+lemma norm_two_link_rectangle_le (n : ℕ) {r : ℝ} (hr : 0≤r)
+    (b : LogField n) (hb : ∀l,‖b l‖≤r) (j k : CoTreeLink n)
+    {a c : ℝ} (ha : a∈Icc (0:ℝ) 1) (hc : c∈Icc (0:ℝ) 1) (l : CoTreeLink n) :
+    ‖(freezeCoordinates {j,k} b 0+a•(Pi.single j (b j) : LogField n)+c•(Pi.single k (b k) : LogField n)) l‖≤2*r := by
+  have hja : ‖a•b j‖≤r := by
+    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg ha.1]
+    exact (mul_le_mul ha.2 (hb j) (norm_nonneg _) (by norm_num)).trans_eq (one_mul _)
+  have hkc : ‖c•b k‖≤r := by
+    rw [norm_smul,Real.norm_eq_abs,abs_of_nonneg hc.1]
+    exact (mul_le_mul hc.2 (hb k) (norm_nonneg _) (by norm_num)).trans_eq (one_mul _)
+  by_cases hlj : l=j
+  · subst l
+    by_cases hjk : j=k
+    · subst k
+      simpa only [Pi.add_apply,Pi.smul_apply,freezeCoordinates_apply,Finset.mem_insert_self,
+        dite_eq_left,Pi.zero_apply,Pi.single_eq_same,zero_add] using
+        (norm_add_le (a•b j) (c•b j)).trans (by linarith)
+    · simp only [Pi.add_apply,Pi.smul_apply,freezeCoordinates_apply,Finset.mem_insert_self,
+        dite_eq_left,Pi.zero_apply,Pi.single_eq_same,Pi.single_eq_of_ne hjk,smul_zero,zero_add,add_zero]
+      linarith
+  · by_cases hlk : l=k
+    · subst l
+      have hk : k∈({j,k} : Finset (CoTreeLink n)) := by simp
+      simp only [Pi.add_apply,Pi.smul_apply,freezeCoordinates_apply,dite_eq_left hk,Pi.zero_apply,
+        Pi.single_eq_of_ne hlj,smul_zero,zero_add,Pi.single_eq_same]
+      linarith
+    · have hl : l∉({j,k} : Finset (CoTreeLink n)) := by simp [hlj,hlk]
+      simp only [Pi.add_apply,Pi.smul_apply,freezeCoordinates_apply,dite_eq_right hl,
+        Pi.single_eq_of_ne hlj,Pi.single_eq_of_ne hlk,smul_zero,add_zero]
+      linarith [hb l]
+
+/-- Delete the two selected exterior coordinates before taking their finite
+increment. Coincident indices give the second increment at twice that coordinate. -/
+def frozenBoundaryDifference (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) : ℝ :=
+  frozenBoundaryIncrement n β r s (freezeCoordinates {j,k} b 0) j k (b j) (b k)
+
+theorem abs_frozenBoundaryDifference_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (hb : ∀l,‖b l‖≤r) (j k : CoTreeLink n) (hj : j∉s) (hk : k∉s) :
+    |frozenBoundaryDifference n β r s b j k|≤
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*β*‖b j‖*‖b k‖)*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  exact abs_frozenBoundaryIncrement_le n hβ hr hrr s _ j k hj hk (b j) (b k)
+    (fun a ha c hc l _ => norm_two_link_rectangle_le n hr.le b hb j k ha hc l)
+@[fun_prop] lemma measurable_frozenBoundaryDifference (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n)) (j k : CoTreeLink n) :
+    Measurable (fun b => frozenBoundaryDifference n β r s b j k) := by
+  have hz : Measurable (fun b : LogField n => freezeCoordinates ({j,k} : Finset (CoTreeLink n)) b 0) := by
+    simpa only [Function.comp_def,freezeCoordinatesLinear_apply,id_eq] using
+      (freezeCoordinatesLinear (V := Vector) ({j,k} : Finset (CoTreeLink n))).continuous.measurable.comp
+        (measurable_id.prodMk (measurable_const (a := (0 : ({j,k} : Finset (CoTreeLink n)) → Vector))))
+  have hj : Measurable (fun b : LogField n => Pi.single j (b j) : LogField n → LogField n) := by
+    apply measurable_pi_lambda
+    intro l
+    by_cases h : l=j
+    · subst l;simpa only [Pi.single_eq_same] using measurable_pi_apply j
+    · simpa only [Pi.single_eq_of_ne h] using (measurable_const (a := (0 : Vector)))
+  have hk : Measurable (fun b : LogField n => Pi.single k (b k) : LogField n → LogField n) := by
+    apply measurable_pi_lambda
+    intro l
+    by_cases h : l=k
+    · subst l;simpa only [Pi.single_eq_same] using measurable_pi_apply k
+    · simpa only [Pi.single_eq_of_ne h] using (measurable_const (a := (0 : Vector)))
+  unfold frozenBoundaryDifference frozenBoundaryIncrement
+  exact ((((measurable_frozenLogPartition n β r s).comp ((hz.add hj).add hk)).sub
+    ((measurable_frozenLogPartition n β r s).comp (hz.add hj))).sub
+    ((measurable_frozenLogPartition n β r s).comp (hz.add hk))).add
+    ((measurable_frozenLogPartition n β r s).comp hz)
+
+lemma frozenBoundaryDifference_eq_zero_left (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) (hj : b j=0) :
+    frozenBoundaryDifference n β r s b j k=0 := by
+  simp [frozenBoundaryDifference,frozenBoundaryIncrement,hj]
+
+lemma frozenBoundaryDifference_eq_zero_right (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (j k : CoTreeLink n) (hk : b k=0) :
+    frozenBoundaryDifference n β r s b j k=0 := by
+  simp [frozenBoundaryDifference,frozenBoundaryIncrement,hk]
+
+lemma abs_frozenBoundaryDifference_collar_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (hc : ∀l∈interactionCollar n s,‖b l‖≤r) (j k : CoTreeLink n) :
+    |frozenBoundaryDifference n β r s (collarExterior n s b) j k|≤
+      ((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)*
+      (β*‖frozenMeanField n β r s b j‖^2+β*‖frozenMeanField n β r s b k‖^2) := by
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hnon : 0≤((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)*
+      (β*‖frozenMeanField n β r s b j‖^2+β*‖frozenMeanField n β r s b k‖^2) := by positivity
+  by_cases hj : j∈s
+  · have hjc : j∉interactionCollar n s := fun h => ((mem_interactionCollar n s j).mp h).1 hj
+    rw [frozenBoundaryDifference_eq_zero_left n β r s _ j k
+      (by simp only [collarExterior,ite_eq_right hjc]),abs_zero]
+    exact hnon
+  by_cases hk : k∈s
+  · have hkc : k∉interactionCollar n s := fun h => ((mem_interactionCollar n s k).mp h).1 hk
+    rw [frozenBoundaryDifference_eq_zero_right n β r s _ j k
+      (by simp only [collarExterior,ite_eq_right hkc]),abs_zero]
+    exact hnon
+  apply (abs_frozenBoundaryDifference_le n hβ hr hrr s (collarExterior n s b)
+    (collarExterior_norm_le n s b hr.le hc) j k hj hk).trans
+  have hm := mul_le_mul (norm_collarExterior_le_frozenMean n β r s b j)
+    (norm_collarExterior_le_frozenMean n β r s b k) (norm_nonneg _) (norm_nonneg _)
+  have hprod : β*‖collarExterior n s b j‖*‖collarExterior n s b k‖≤
+      (β*‖frozenMeanField n β r s b j‖^2+β*‖frozenMeanField n β r s b k‖^2)/2 := by
+    have h := sq_nonneg (‖frozenMeanField n β r s b j‖-‖frozenMeanField n β r s b k‖)
+    have hm' := mul_le_mul_of_nonneg_left hm hβ0
+    nlinarith
+  have hm' := mul_le_mul_of_nonneg_left hprod
+    (show 0≤512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
+      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) by positivity)
+  convert hm' using 1 <;> ring
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

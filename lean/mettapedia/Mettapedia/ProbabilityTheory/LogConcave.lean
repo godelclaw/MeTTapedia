@@ -4191,12 +4191,15 @@ theorem fderiv_frozen_tilted_marked_ball_of_local {r R : ℝ} (hr : 0<r) (hrR : 
 
 /-- Local smoothness near the actual frozen product ball suffices for the
 full mixed logarithmic Hessian, including its covariance correction. -/
-theorem hessian_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : max r B<R)
+theorem smooth_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : max r B<R)
     (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
     (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
     (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3))
-    (hb : ∀i∉s,‖b i‖≤B) (u v : ι → EuclideanSpace ℝ (Fin 3)) :
-    fderiv ℝ (fderiv ℝ (fun y => -Real.log
+    (hb : ∀i∉s,‖b i‖≤B) :
+    ContDiffAt ℝ 2 (fun y => -Real.log
+      (∫x in Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r,
+        Real.exp (-H (freezeCoordinates s y x)))) b ∧
+    ∀u v : ι → EuclideanSpace ℝ (Fin 3),fderiv ℝ (fderiv ℝ (fun y => -Real.log
       (∫x in Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r,
         Real.exp (-H (freezeCoordinates s y x))))) b u v=
       (∫x,fderiv ℝ (fderiv ℝ H) (freezeCoordinates s b x)
@@ -4249,6 +4252,14 @@ theorem hessian_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : ma
     intro x hx
     dsimp only
     rw [hpoint y hy' x hx]
+  have hC : ContDiff ℝ 2 (fun y => -Real.log
+      (∫x in Metric.closedBall (0 : s → EuclideanSpace ℝ (Fin 3)) r,Real.exp (-K (y,x)))) :=
+    ((contDiff_two_integral_compact _ hK.neg.exp (isCompact_closedBall _ _)).log
+      (fun y => (closedBall_partition_pos _
+        (hK.continuous.comp (continuous_const.prodMk continuous_id)) hr).ne')).neg
+  rw [volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne'] at hC
+  refine ⟨hC.contDiffAt.congr_of_eventuallyEq hpart.symm,?_⟩
+  intro u v
   have hd := covariance_score_eq_hessian_sub_marginal K hK (isCompact_closedBall _ _)
     (fun y => closedBall_partition_pos _ (hK.continuous.comp (continuous_const.prodMk continuous_id)) hr) b u v
   rw [volume_restrict_closedBall_eq_ball (0 : s → EuclideanSpace ℝ (Fin 3)) hr.ne',
@@ -4290,6 +4301,77 @@ theorem hessian_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : ma
   rw [hi, Mettapedia.ProbabilityTheory.ConditionalMoments.covariance_congr_ae _ _ _ _ (he u) (he v)] at hd
   linarith only [hd]
 
+
+/-- Local regularity of the exact finite-region log normalizer. -/
+theorem contDiffAt_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : max r B<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3))
+    (hb : ∀i∉s,‖b i‖≤B) :
+    ContDiffAt ℝ 2 (fun y => -Real.log
+      (∫x in Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r,
+        Real.exp (-H (freezeCoordinates s y x)))) b :=
+  (smooth_frozen_log_partition_of_local hr hBR H hH s b hb).1
+
+/-- The mixed Hessian includes the direct action contact and the full score covariance. -/
+theorem hessian_frozen_log_partition_of_local {r R B : ℝ} (hr : 0<r) (hBR : max r B<R)
+    (H : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    (s : Finset ι) (b : ι → EuclideanSpace ℝ (Fin 3))
+    (hb : ∀i∉s,‖b i‖≤B) (u v : ι → EuclideanSpace ℝ (Fin 3)) :
+    fderiv ℝ (fderiv ℝ (fun y => -Real.log
+      (∫x in Metric.ball (0 : s → EuclideanSpace ℝ (Fin 3)) r,
+        Real.exp (-H (freezeCoordinates s y x))))) b u v=
+      (∫x,fderiv ℝ (fderiv ℝ H) (freezeCoordinates s b x)
+          (freezeCoordinates s u 0) (freezeCoordinates s v 0)
+        ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))))-
+      _root_.ProbabilityTheory.covariance
+        (fun x => fderiv ℝ H (freezeCoordinates s b x) (freezeCoordinates s u 0))
+        (fun x => fderiv ℝ H (freezeCoordinates s b x) (freezeCoordinates s v 0))
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H (freezeCoordinates s b x))) :=
+  (smooth_frozen_log_partition_of_local hr hBR H hH s b hb).2 u v
+
 end LocalFrozenDifferentiation
+
+section MixedIncrements
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+
+/-- Integrating a mixed Hessian bound twice controls the finite rectangular increment. -/
+theorem abs_four_point_increment_le (F : E → ℝ) (b u v : E) {M : ℝ}
+    (hF : ∀s∈Icc (0:ℝ) 1,∀t∈Icc (0:ℝ) 1,ContDiffAt ℝ 2 F (b+s•u+t•v))
+    (hM : ∀s∈Icc (0:ℝ) 1,∀t∈Icc (0:ℝ) 1,
+      |fderiv ℝ (fderiv ℝ F) (b+s•u+t•v) u v|≤M) :
+    |F (b+u+v)-F (b+u)-F (b+v)+F b|≤M := by
+  let p (s t : ℝ) := b+s•u+t•v
+  have hs (s t : ℝ) : HasDerivAt (fun z => p z t) u s := by
+    simpa only [p,one_smul,id_eq] using (((hasDerivAt_id s).smul_const u).const_add b).add_const (t•v)
+  have ht (s t : ℝ) : HasDerivAt (fun z => p s z) v t := by
+    simpa only [p,one_smul,id_eq] using ((hasDerivAt_id t).smul_const v).const_add (b+s•u)
+  have hderiv (s : ℝ) (hss : s∈Icc (0:ℝ) 1) (t : ℝ) (htt : t∈Icc (0:ℝ) 1) :
+      HasDerivAt (fun z => fderiv ℝ F (p z t) v)
+        (fderiv ℝ (fderiv ℝ F) (p s t) u v) s := by
+    have hd := ((hF s hss t htt).fderiv_right (show (1:ℕ∞ω)+1≤2 by norm_num)).differentiableAt one_ne_zero
+    have h := ((ContinuousLinearMap.apply ℝ ℝ v).hasFDerivAt.comp (p s t)
+      hd.hasFDerivAt).comp_hasDerivAt s (hs s t)
+    exact h
+  have hb (t : ℝ) (htt : t∈Icc (0:ℝ) 1) :
+      |fderiv ℝ F (p 1 t) v-fderiv ℝ F (p 0 t) v|≤M := by
+    have h := norm_image_sub_le_of_norm_deriv_le_segment_01'
+      (fun s hss => (hderiv s hss t htt).hasDerivWithinAt)
+      (fun s hss => by simpa only [Real.norm_eq_abs] using hM s ⟨hss.1,hss.2.le⟩ t htt)
+    exact h
+  have hdiff (t : ℝ) (htt : t∈Icc (0:ℝ) 1) :
+      HasDerivAt (fun z => F (p 1 z)-F (p 0 z))
+        (fderiv ℝ F (p 1 t) v-fderiv ℝ F (p 0 t) v) t :=
+    (((hF 1 (by norm_num) t htt).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t (ht 1 t)).sub
+      (((hF 0 (by norm_num) t htt).differentiableAt (by norm_num)).hasFDerivAt.comp_hasDerivAt t (ht 0 t))
+  have h := norm_image_sub_le_of_norm_deriv_le_segment_01'
+    (fun t htt => (hdiff t htt).hasDerivWithinAt)
+    (fun t htt => by simpa only [Real.norm_eq_abs] using hb t ⟨htt.1,htt.2.le⟩)
+  simp only [p,one_smul,zero_smul,add_zero,Real.norm_eq_abs] at h
+  convert h using 1
+  congr 1
+  ring
+end MixedIncrements
 
 end Mettapedia.ProbabilityTheory.LogConcave

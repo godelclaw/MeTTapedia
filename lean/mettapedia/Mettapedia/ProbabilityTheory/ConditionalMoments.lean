@@ -35,6 +35,18 @@ open scoped Topology
 open scoped ENNReal Classical BigOperators
 namespace Mettapedia.ProbabilityTheory.ConditionalMoments
 open _root_.ProbabilityTheory
+/-- A square-integrable observable with positive variance under an absolutely
+continuous probability law also has positive variance under the original law. -/
+lemma variance_pos_of_absolutelyContinuous {Ω : Type*} [MeasurableSpace Ω]
+    {μ ν : Measure Ω} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hac : ν≪μ) {F : Ω → ℝ} (hF : MemLp F 2 μ) (hpos : 0<variance F ν) :
+    0<variance F μ := by
+  by_contra h
+  have hz : variance F μ=0 := le_antisymm (not_lt.mp h) (variance_nonneg F μ)
+  have he := hac.ae_eq (ae_eq_integral_of_variance_eq_zero hF hz)
+  rw [variance_congr he,variance_eq_integral measurable_const.aemeasurable] at hpos
+  simp at hpos
+
 section Events
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {s : Set Ω}
 
