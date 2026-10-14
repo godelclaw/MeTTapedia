@@ -417,21 +417,42 @@ Relevant constructive mathematics is available for more restricted discs.
 \href{https://arxiv.org/abs/2511.00485v1}{Florek's Theorem 3.1}
 normalizes four-vertex-colourings on a particular triangulated disc obtained
 by deleting a pole from a two-ring triangulation. Its proof uses full Kempe
-chains as well as single-vertex changes. A direct application would require
-the exact two-ring geometry and transport of those operations to the physical
-six-port exterior. Neither follows from the native face bounds alone.
+chains as well as single-vertex changes. The direct hypothesis transfer
+fails: the preserved native shore has marked boundary degrees
+$(5,4,4,5,3,5)$, while Florek's $H_6$ has degree four at each boundary
+vertex. The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-sector-source-measurements.json}{source replay}
+also checks an induced twenty-one-vertex subgraph of minimum degree four
+and a branched current face-colour component. These are program checks;
+they exclude direct two-ring normalization and degree-three peeling on
+this input, not more general geometric exchange.
 
-The remaining candidate asks whether \emph{some} minimum-cost orbit in
-each physical class meeting $S$ can prepare a current phase entering the
-rim co-closure. A geometric refinement prefers, among global minima,
-more defect edges incident with the distinguished hole. The saved native
-tests support that refinement, including three previously incomplete
-larger inputs now checked with an aggregating enumerator; they do not
-supply a universal proof. The broader planar controls fail it. The
-missing argument must turn the \emph{joint} coloured network into a
-successful whole-history exchange. Local cut inequalities alone cannot
-replace global minimality. Its three monochromatic forests, a favourable
-minimum choice and a zero-failure census do not establish that argument.
+The boundary translation itself is now exact. Write $b_0,\ldots,b_5$ for
+the ordered face-sector colours, with port colour $b_i+b_{i+1}$ in
+$\mathbb F_2^2$. The smaller path consists of four triangles, and its two
+end triangles cover all six sectors. Thus every face colour occurs at most
+twice; the three same-coloured boundary corners required by Florek's
+Lemma~3.1(2) cannot be supplied directly by a path input.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics.path_colour_multiplicity}
+For a proper path input, literal identity-boundary rim extension is exactly
+\[
+ b_0=b_4,\qquad b_1=b_3,\qquad b_2\ne b_5.
+\]
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics.path_literal_rim_iff}
+Both directions retain the joint observations and reconstruct actual edge
+colourings. In the saved blocked input the first two equalities hold, but
+$b_2=b_5$: the two adjacent new pentagonal faces would require the same
+remaining colour. The checked unrestricted repair finishes outside the
+smaller-path relation, using the general rim interpretation. Thus the three
+conditions characterize direct extension on $S$; they do not restrict the
+allowed history or its endpoint to $S$.
+
+The primary open statement remains that \emph{every} admitted physical
+exterior class meeting $S$ reaches the checked finishing domain. A supplied
+minimum, a locally improving score, or existence of some larger colouring
+does not establish this statement. The missing geometric argument must
+supply a useful sequence through the joint coloured network, allowing
+branched components, closed preparations, changes of colour pair and
+intermediate fields outside $S$.
 
 \subsection{A complete residual history and the missing universal law}
 

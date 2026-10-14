@@ -112,6 +112,7 @@ import Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrapAudit
 import Mettapedia.GraphTheory.FourColor.KempePassiveCutAudit
 import Mettapedia.GraphTheory.FourColor.L0RimCoclosureAudit
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstructionAudit
+import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemanticsAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -167,6 +168,16 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0BoundarySectorSemantics` recovers the ordered face-sector potential of
+every proper smaller-path input and interprets both pieces with actual edge
+colourings. Each face colour occurs in at most two of the six sectors;
+three equal boundary corners cannot supply Florek's initial high-p case.
+Identity-boundary rim extension on a path input is equivalent to the joint
+conditions b0=b4, b1=b3 and b2≠b5. The native source replay additionally
+checks a branched face component, an induced four-core and boundary degrees
+incompatible with the specific pole-deleted H6 disc. These geometric facts
+are program evidence. Successful physical-class selection remains open.
 
 `L0FacialHistoryObstruction` excludes every finite history of actual
 component switches confined to single cut-open faces for one literal

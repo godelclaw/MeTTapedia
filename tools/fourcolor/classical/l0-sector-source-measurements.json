@@ -1,0 +1,149 @@
+{
+  "date": "2026-10-14",
+  "result": "Exact symbolic path/rim face-sector interpretation and bounded source-hypothesis discriminator.",
+  "kernel_theorems": [
+    "L0BoundarySectorSemantics.path_interpretation",
+    "L0BoundarySectorSemantics.path_word_recovered",
+    "L0BoundarySectorSemantics.path_edges_recovered",
+    "L0BoundarySectorSemantics.path_sectors",
+    "L0BoundarySectorSemantics.path_colour_multiplicity",
+    "L0BoundarySectorSemantics.path_no_three_equal_corners",
+    "L0BoundarySectorSemantics.rim_interpretation",
+    "L0BoundarySectorSemantics.rim_exists_iff",
+    "L0BoundarySectorSemantics.path_rim_iff",
+    "L0BoundarySectorSemantics.path_literal_rim_iff"
+  ],
+  "scope": "Every literal proper smaller-path input and its ordered joint boundary. No successful exterior choice is assumed or supplied.",
+  "path_rim_condition": "b0=b4 and b1=b3 and b2!=b5",
+  "path_boundary_colour_multiplicity_upper_bound": 2,
+  "geometry_evidence": "Independent program replay of the preserved native 40/44 source, not a kernel proof of all source geometry.",
+  "Florek_source": {
+    "url": "https://arxiv.org/abs/2511.00485v1",
+    "pdf_sha256": "7cdd8f40cf17987ee4852a7afb69ea969113217ba166097b44f1918eff015e3d",
+    "used": "Lemma3.1(2) requires three equal boundary vertices; Theorem3.1 requires the specific pole-deleted two-ring disc."
+  },
+  "audit": {
+    "roots": 10,
+    "transitive_declarations": 5654,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_excluded": true
+  },
+  "kernel_cost_seconds": {
+    "fresh_proof_module": 4.9,
+    "fresh_audit": 2.0
+  },
+  "Lean_source_bytes": 13207,
+  "new_colouring_table_bytes": 0,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "unrestricted_L0_refuted": false,
+  "classwise_successful_choice_supply": "Open",
+  "program_result": {
+    "native_endpoints_vertices": [
+      40,
+      44
+    ],
+    "ordered_sector_faces": [
+      13,
+      8,
+      5,
+      16,
+      17,
+      1
+    ],
+    "ordered_sector_colours": [
+      3,
+      0,
+      2,
+      0,
+      3,
+      2
+    ],
+    "boundary_degrees": [
+      5,
+      4,
+      4,
+      5,
+      3,
+      5
+    ],
+    "disc_vertices_edges_triangles": [
+      22,
+      57,
+      36
+    ],
+    "initial_allowed_inner_colours": [
+      [
+        1
+      ],
+      [
+        1
+      ]
+    ],
+    "initial_path_and_failed_rim_checked": true,
+    "literal_terminal_rim_face_interpretation_checked": true,
+    "terminal_remains_in_smaller_path_relation": false,
+    "four_core_vertices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      18,
+      19,
+      20,
+      21
+    ],
+    "four_core_minimum_degree": 4,
+    "branched_face_component": [
+      0,
+      1,
+      3,
+      5,
+      7,
+      8,
+      9,
+      11,
+      15,
+      16,
+      20,
+      21
+    ],
+    "branch_vertex_neighbours": [
+      0,
+      [
+        1,
+        3,
+        11
+      ]
+    ],
+    "direct_Florek_H6_marked_boundary_hypothesis_failed": true,
+    "Florek_H6_outer_boundary_degree": 4,
+    "colourings_enumerated": 0,
+    "global_L0_refuted": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_sector_source.py": "abe937d3b4e10bb97df0d5af25d78a57acb60b6fd92ff64b0cc77835b864ba21",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialHistoryObstruction.lean": "466561a47fae10384d84d81c759163a931c008ad067eecf172dd51b8572aa4ad",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundarySectorSemantics.lean": "af240df16ec7b2faffa8fe6a305891aa3ba929859e173faa3f3b827918f57bb4",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundarySectorSemanticsAudit.lean": "56706a4befcb719afebeb8c5d3a18b2829e4352eaf733c3c0759a732c28c882c"
+    }
+  }
+}

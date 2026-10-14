@@ -1,5 +1,22 @@
 # Classical Four Colour sources and compression baseline
 
+The [sector interpretation receipt](l0-sector-source-measurements.json)
+records exact symbolic face-colour semantics for both literal L0 pieces.
+Every proper smaller path supplies the same ordered six-sector potential.
+Each face colour occurs at most twice. On such a path input, literal rim
+extension is exactly `b0 = b4`, `b1 = b3`, `b2 != b5` jointly. The kernel
+constructs the corresponding edge colourings; no boundary-word table is used.
+
+The independent replay checks the marked dual disc of the preserved native
+40/44 source. Its boundary degrees differ from the pole-deleted two-ring disc
+in [Florek's Theorem 3.1](https://arxiv.org/abs/2511.00485v1). It also retains
+an induced subgraph of minimum degree four and a branched current face-colour
+component. Three equal boundary corners, required by Lemma 3.1(2), cannot
+occur on any path input. These facts exclude a direct literature transfer;
+they do not exclude generalized full-chain arguments or unrestricted repair.
+The geometry is program checked; classwise successful-choice supply is open.
+Replay: `python3 tools/fourcolor/classical/check_l0_sector_source.py --check`.
+
 The [facial-history receipt](l0-facial-history-obstruction-measurements.json)
 records a literal native path input with no nontrivial current component
 contained in any single cut-open face, including the hole. Lean excludes
