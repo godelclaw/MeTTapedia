@@ -21,6 +21,63 @@ open MeasureTheory Finset
 open scoped Classical BigOperators
 namespace Mettapedia.ProbabilityTheory.FiniteWitnesses
 
+/-- Summing local nonnegative sources costs their maximal incidence. -/
+lemma sum_neighborhoods_le_incidence {V W : Type*} [Fintype V] [DecidableEq V] [DecidableEq W]
+    (N : V → Finset W) (f : W → ℝ) (hf : ∀w,0≤f w) {D : ℕ}
+    (hD : ∀w,Fintype.card {v : V // w∈N v}≤D) (S : Finset V) :
+    (∑v∈S,∑w∈N v,f w)≤(D:ℝ)*(∑w∈S.biUnion N,f w) := by
+  let T := S.biUnion N
+  have he (v : V) (hv : v∈S) :
+      (∑w∈N v,f w)=∑w∈T,if w∈N v then f w else 0 := by
+    calc
+      _ =∑w∈N v,if w∈N v then f w else 0 := by
+        apply Finset.sum_congr rfl
+        intro w hw
+        simp only [ite_eq_left hw]
+      _ = _ := Finset.sum_subset (fun w hw => Finset.mem_biUnion.mpr ⟨v,hv,hw⟩)
+        (fun w _ hw => by simp only [ite_eq_right hw])
+  calc
+    _ =∑v∈S,∑w∈T,if w∈N v then f w else 0 := Finset.sum_congr rfl he
+    _ ≤∑v : V,∑w∈T,if w∈N v then f w else 0 := by
+      apply Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
+      intro v _ _
+      apply Finset.sum_nonneg
+      intro w hw
+      split_ifs
+      · exact hf w
+      · exact le_rfl
+    _ =∑w∈T,∑v : V,if w∈N v then f w else 0 := Finset.sum_comm
+    _ ≤∑w∈T,(D:ℝ)*f w := by
+      apply Finset.sum_le_sum
+      intro w hw
+      simp only [←Finset.sum_filter,Finset.sum_const,nsmul_eq_mul]
+      apply mul_le_mul_of_nonneg_right _ (hf w)
+      exact_mod_cast (show (Finset.univ.filter (fun v => w∈N v)).card≤D by
+        simpa only [Fintype.card_subtype] using hD w)
+    _ = _ := (Finset.mul_sum _ _ _).symm
+
+/-- A small source pays the full nonlinear exponential remainder. -/
+lemma abs_exp_sub_one_le_source {z a t x : ℝ} (ha : 0≤a) (ht : 0<t)
+    (hat : a≤t/2) (hx : 0≤x) (hz : |z|≤a*x) :
+    |Real.exp z-1|≤(2*a/t)*Real.exp (t*x) := by
+  have hbase : |Real.exp z-1|≤|z| *Real.exp |z| := by
+    have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (z : ℂ) 1
+    norm_num only [Finset.sum_range_one,pow_zero,Nat.factorial_zero,Nat.cast_one,div_one,pow_one] at h
+    exact_mod_cast h
+  have hax : a*x≤(t/2)*x := mul_le_mul_of_nonneg_right hat hx
+  have hlin : (t/2)*x≤Real.exp ((t/2)*x) := (Real.add_one_le_exp _).trans' (by linarith)
+  have hxexp : x≤(2/t)*Real.exp ((t/2)*x) := by
+    apply (mul_le_mul_of_nonneg_left hlin (show 0≤2/t by positivity)).trans_eq' ?_
+    field_simp
+  apply hbase.trans
+  calc
+    _ ≤(a*x)*Real.exp ((t/2)*x) :=
+      mul_le_mul hz (Real.exp_le_exp.mpr (hz.trans hax)) (Real.exp_nonneg _) (mul_nonneg ha hx)
+    _ ≤(a*((2/t)*Real.exp ((t/2)*x)))*Real.exp ((t/2)*x) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hxexp ha) (Real.exp_nonneg _)
+    _ = (2*a/t)*(Real.exp ((t/2)*x)*Real.exp ((t/2)*x)) := by ring
+    _ = _ := by rw [←Real.exp_add];congr 2;ring
+
 variable {Ω V W : Type*} [MeasurableSpace Ω] [Fintype V]
   [DecidableEq V] [DecidableEq W] (μ : Measure Ω) [IsFiniteMeasure μ]
 

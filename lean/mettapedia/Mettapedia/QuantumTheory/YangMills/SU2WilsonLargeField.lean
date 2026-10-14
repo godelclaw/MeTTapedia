@@ -18,6 +18,8 @@ shifted means are paid by original thermal moments, yielding an exponential
 spatial row bound for the averaged discarded covariance. The remaining
 transported-mean covariance is explicit in the exact unconditioned identity;
 the full original-law spatial row bound is not inferred from pattern tails.
+Simultaneous logarithmic sources also control finite boundary partition ratios
+at sufficient separation; the resulting pair remainder has a summable tail.
 -/
 
 set_option autoImplicit false
@@ -1655,6 +1657,348 @@ theorem averagedBoundaryDifference_weighted_sum (n : ℕ) {β r : ℝ} (hβ : co
   rw [←Finset.mul_sum]
   apply (mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n Spatial.spatialRate_pos j) hC).trans_eq
   dsimp only [C,Spatial.boundaryPartitionRowConstant]
+  ring
+
+
+/-! ## Simultaneous sources and nonlinear boundary remainders -/
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open CompactTransferGap WilsonBlockElimination
+
+lemma reduced_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫v,Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (sectionField n 1 v)))
+      ∂reducedLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
+  let F : C(FineConfig n,ℝ) := ⟨fun U => Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p U)),
+    ((continuous_finsetSum S (fun p _ => (plaquetteAction p).continuous)).const_mul (jointSourceScale*β)).rexp⟩
+  have h := integral_conditional_invariant n β 1 F
+    (fun g U => by simp only [F,ContinuousMap.coe_mk,plaquetteAction_gauge])
+  change (∫f,Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f))))
+      ∂conditionalLaw n β 1)=_ at h
+  dsimp only [F,ContinuousMap.coe_mk] at h
+  rw [←h]
+  exact conditional_plaquette_set_source_le n hβ S
+
+lemma coTree_neighborhood_incidence_le (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    Fintype.card {l : CoTreeLink n // p∈linkNeighborhood l.val.val}≤512 := by
+  let f : {l : CoTreeLink n // p∈linkNeighborhood l.val.val} →
+      {l : Link 4 (doubleIndex n) // p∈linkNeighborhood l} := fun l => ⟨l.val.val.val,l.property⟩
+  have hi : Function.Injective f := by
+    intro a b h
+    apply Subtype.ext
+    apply Subtype.ext
+    apply Subtype.ext
+    dsimp only [f] at h
+    exact congrArg (fun x : {l : Link 4 (doubleIndex n) // p∈linkNeighborhood l} => x.val) h
+  exact (Fintype.card_le_of_injective f hi).trans (neighborhood_incidence_le p)
+
+lemma reduced_logCoordinateSet_square_le (n : ℕ) (S : Finset (CoTreeLink n)) (v : Field n) :
+    (∑l∈S,‖logChart (v l)‖^2)≤
+      262144*(∑p∈S.biUnion (fun l => linkNeighborhood l.val.val),plaquetteAction p (sectionField n 1 v)) := by
+  have hl (l : CoTreeLink n) :
+      ‖logChart (v l)‖^2≤512*∑p∈linkNeighborhood l.val.val,plaquetteAction p (sectionField n 1 v) := by
+    have h := logarithmic_link_square_le n (sectionField n 1 v) (block_sectionField n 1 v) l.val.val
+    rw [gaugeFix_sectionField] at h
+    have he : sectionField n 1 v l.val.val=v l := by
+      simp only [sectionField,chart_unused,rawJoin_cotree n (1,1) v l.val l.property]
+    rw [he] at h
+    exact h
+  apply (Finset.sum_le_sum (fun l _ => hl l)).trans
+  rw [←Finset.mul_sum]
+  have h := Mettapedia.ProbabilityTheory.FiniteWitnesses.sum_neighborhoods_le_incidence
+    (fun l : CoTreeLink n => linkNeighborhood l.val.val) (fun p => plaquetteAction p (sectionField n 1 v))
+    (fun p => by rw [plaquetteAction_apply];exact (potential_bounds _).1)
+    (coTree_neighborhood_incidence_le n) S
+  apply (mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ)≤512)).trans_eq
+  ring
+
+/-- Curvature witnesses cost at most 512 in amplitude and 512 in overlap. -/
+def jointLogSourceScale : ℝ := jointSourceScale/262144
+lemma jointLogSourceScale_pos : 0<jointLogSourceScale := div_pos jointSourceScale_pos (by norm_num)
+
+lemma measurable_exp_logCoordinateSet (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n)) :
+    Measurable (fun v : Field n => Real.exp (t*β*(∑l∈S,‖logChart (v l)‖^2))) := by
+  apply Measurable.exp
+  apply Measurable.const_mul
+  exact Finset.measurable_sum S (fun l _ =>
+    ((measurable_logChart.comp (measurable_pi_apply l)).norm).pow_const 2)
+
+lemma integrable_exp_logCoordinateSet (n : ℕ) {β t : ℝ} (hβ : 0≤β) (ht : 0≤t)
+    (S : Finset (CoTreeLink n)) :
+    Integrable (fun v : Field n => Real.exp (t*β*(∑l∈S,‖logChart (v l)‖^2))) (reducedLaw n β 1) := by
+  have hm := measurable_exp_logCoordinateSet n β t S
+  have hb (v : Field n) : ‖Real.exp (t*β*(∑l∈S,‖logChart (v l)‖^2))‖≤
+      Real.exp (t*β*((S.card:ℝ)*Real.pi^2)) := by
+    rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+    apply Real.exp_le_exp.mpr
+    apply mul_le_mul_of_nonneg_left _ (mul_nonneg ht hβ)
+    calc
+      _ ≤∑_l∈S,Real.pi^2 := Finset.sum_le_sum (fun l _ =>
+        (sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi _).le)
+      _ = _ := by simp only [Finset.sum_const,nsmul_eq_mul]
+  exact (MemLp.of_bound (p := 1) hm.aestronglyMeasurable _ (ae_of_all _ hb)).integrable le_rfl
+
+/-- A fixed positive simultaneous logarithmic source, uniform in volume and
+positive coupling, under the original unconditioned reduced Wilson law. -/
+theorem reduced_logCoordinateSet_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) :
+    (∫v,Real.exp (jointLogSourceScale*β*(∑l∈S,‖logChart (v l)‖^2))
+      ∂reducedLaw n β 1)≤Real.exp ((S.card:ℝ)*(256*Real.log 2097152)) := by
+  let T := S.biUnion (fun l => linkNeighborhood l.val.val)
+  have hi : Integrable (fun v => Real.exp (jointSourceScale*β*(∑p∈T,plaquetteAction p (sectionField n 1 v))))
+      (reducedLaw n β 1) := IntegralKernel.integrable_continuous_fun _
+    (((continuous_finsetSum T (fun p _ => (plaquetteAction p).continuous.comp (continuous_sectionField n 1))).const_mul
+      (jointSourceScale*β)).rexp)
+  have hbound : (∫v,Real.exp (jointLogSourceScale*β*(∑l∈S,‖logChart (v l)‖^2))
+      ∂reducedLaw n β 1)≤
+      ∫v,Real.exp (jointSourceScale*β*(∑p∈T,plaquetteAction p (sectionField n 1 v))) ∂reducedLaw n β 1 := by
+    apply integral_mono (integrable_exp_logCoordinateSet n hβ.le jointLogSourceScale_pos.le S) hi
+    intro v
+    apply Real.exp_le_exp.mpr
+    apply (mul_le_mul_of_nonneg_left (reduced_logCoordinateSet_square_le n S v)
+      (mul_nonneg jointLogSourceScale_pos.le hβ.le)).trans_eq
+    unfold jointLogSourceScale
+    ring
+  apply hbound.trans ((reduced_plaquette_set_source_le n hβ T).trans _)
+  apply Real.exp_le_exp.mpr
+  have hc : (T.card:ℝ)≤8*S.card := by
+    have h := Finset.card_biUnion_le_card_mul S (fun l => linkNeighborhood l.val.val) 8
+      (fun l _ => card_linkNeighborhood_le l.val.val)
+    dsimp only [T]
+    exact_mod_cast (h.trans_eq (Nat.mul_comm _ _))
+  have h := mul_le_mul_of_nonneg_right hc (show 0≤32*Real.log 2097152 by positivity)
+  nlinarith only [h]
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open CompactTransferGap WilsonBlockElimination WilsonPinnedIntegral
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma patternRegion_pin_integral (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (B s : Finset (CoTreeLink n)) (hsB : Disjoint s B) (F : Field n → ℝ)
+    (hF : Measurable F) :
+    (∫v,F (pin sᶜ v.1 v.2) ∂patternRegionJointLaw n β r B s)=
+      ∫v,F v ∂ProbabilityTheory.cond (reducedLaw n β 1) (patternSet n r B) := by
+  have hm := measurePreserving_patternRegionJointLaw n β hr hrπ B s hsB
+  have h := integral_map (μ := patternRegionJointLaw n β r B s) hm.measurable.aemeasurable
+    hF.aestronglyMeasurable
+  rw [hm.map_eq] at h
+  exact h.symm
+
+theorem sum_patternRegion_pin_integral (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (F : Field n → ℝ) (hF : Measurable F) (hi : Integrable F (reducedLaw n β 1)) :
+    (∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+      ∫v,F (pin (s B)ᶜ v.1 v.2) ∂patternRegionJointLaw n β r B (s B))=
+      ∫v,F v ∂reducedLaw n β 1 := by
+  simp_rw [patternRegion_pin_integral n β hr hrπ _ _ (hsB _) F hF]
+  have h := integral_cond_finite_fibers (groupBad n r) (measurableSet_groupBad_event n hrπ.le) hi
+  simpa only [patternSet_eq_groupBad] using h.symm
+
+lemma norm_collar_log_le_pin (n : ℕ) (s : Finset (CoTreeLink n))
+    (v : Field n × Field n) (j : CoTreeLink n) :
+    ‖collarExterior n s (fun l => logChart (v.1 l)) j‖≤‖logChart (pin sᶜ v.1 v.2 j)‖ := by
+  by_cases hj : j∈interactionCollar n s
+  · have hs : j∉s := ((mem_interactionCollar n s j).mp hj).1
+    simp only [collarExterior,ite_eq_left hj,pin,Finset.mem_compl,hs,not_false_eq_true,↓reduceIte]
+    exact le_rfl
+  · simp only [collarExterior,ite_eq_right hj,norm_zero]
+    exact norm_nonneg _
+
+def boundaryPairCoefficient {n : ℕ} (j k : CoTreeLink n) : ℝ :=
+  (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+    Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)
+lemma boundaryPairCoefficient_pos {n : ℕ} (j k : CoTreeLink n) : 0<boundaryPairCoefficient j k := by
+  unfold boundaryPairCoefficient
+  positivity
+
+lemma ae_abs_boundaryDifference_source_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) (j k : CoTreeLink n) :
+    ∀ᵐv ∂patternRegionJointLaw n β r B s,
+      |frozenBoundaryDifference n β r s (collarExterior n s (fun l => logChart (v.1 l))) j k|≤
+      boundaryPairCoefficient j k*(β*(∑l∈({j,k} : Finset (CoTreeLink n)),‖logChart (pin sᶜ v.1 v.2 l)‖^2)) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  filter_upwards [patternRegion_ae_collar n β hr hrπ B s hs] with v hv
+  apply (abs_frozenBoundaryDifference_collar_product_le n hβ hr hrr s _
+    (fun l hl => (hv l hl).le) j k).trans
+  have hm := mul_le_mul (norm_collar_log_le_pin n s v j) (norm_collar_log_le_pin n s v k)
+    (norm_nonneg _) (norm_nonneg _)
+  have hpair : ‖logChart (pin sᶜ v.1 v.2 j)‖*‖logChart (pin sᶜ v.1 v.2 k)‖≤
+      ∑l∈({j,k} : Finset (CoTreeLink n)),‖logChart (pin sᶜ v.1 v.2 l)‖^2 := by
+    by_cases hjk : j=k
+    · subst k;simp only [Finset.insert_eq_of_mem (Finset.mem_singleton_self _),Finset.sum_singleton];nlinarith
+    · rw [Finset.sum_pair hjk]
+      nlinarith [sq_nonneg (‖logChart (pin sᶜ v.1 v.2 j)‖-‖logChart (pin sᶜ v.1 v.2 k)‖)]
+  have h := mul_le_mul_of_nonneg_left (hm.trans hpair)
+    (mul_nonneg (boundaryPairCoefficient_pos j k).le hβ0)
+  dsimp only [boundaryPairCoefficient] at h ⊢
+  convert h using 1 <;> ring
+
+lemma pattern_integrable_exp_pin_logCoordinateSet (n : ℕ) {β t r : ℝ}
+    (hβ : 0≤β) (ht : 0≤t) (hr : 0<r) (hrπ : r<Real.pi)
+    (B s S : Finset (CoTreeLink n)) (hsB : Disjoint s B) :
+    Integrable (fun v : Field n × Field n =>
+      Real.exp (t*β*(∑l∈S,‖logChart (pin sᶜ v.1 v.2 l)‖^2))) (patternRegionJointLaw n β r B s) := by
+  have hm := measurePreserving_patternRegionJointLaw n β hr hrπ B s hsB
+  have hi := (memLp_cond (s := patternSet n r B) (memLp_one_iff_integrable.mpr (integrable_exp_logCoordinateSet n hβ ht S))).integrable le_rfl
+  exact hm.integrable_comp_of_integrable hi
+
+/-- Absolute exponential remainder of the exact four-normalizer increment,
+with original pattern probabilities and the actual generated exterior laws. -/
+def averagedBoundaryMayer (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (j k : CoTreeLink n) : ℝ :=
+  ∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+    ∫v,|Real.exp (frozenBoundaryDifference n β r (s B)
+      (collarExterior n (s B) (fun l => logChart (v.1 l))) j k)-1|
+      ∂patternRegionJointLaw n β r B (s B)
+
+/-- Sufficient separation pays a nonlinear boundary remainder by an original
+source moment. This is an averaged pair bound, not a conditional tail bound. -/
+theorem averagedBoundaryMayer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (j k : CoTreeLink n)
+    (hfar : boundaryPairCoefficient j k≤jointLogSourceScale/2) :
+    averagedBoundaryMayer n β r s j k≤
+      (2*boundaryPairCoefficient j k/jointLogSourceScale)*Real.exp (512*Real.log 2097152) := by
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hβ0 := couplingThreshold_pos.trans_le hβ
+  have hd (B : Finset (CoTreeLink n)) : Disjoint (s B) B :=
+    (patternGoodRegion_disjoint n B).mono_left (hs B)
+  let K := 2*boundaryPairCoefficient j k/jointLogSourceScale
+  have hK : 0≤K := by dsimp only [K];exact div_nonneg (mul_nonneg (by norm_num) (boundaryPairCoefficient_pos j k).le) jointLogSourceScale_pos.le
+  let F (v : Field n) := Real.exp (jointLogSourceScale*β*(∑l∈({j,k} : Finset (CoTreeLink n)),‖logChart (v l)‖^2))
+  have hF : Measurable F := measurable_exp_logCoordinateSet n β jointLogSourceScale {j,k}
+  have hiF : Integrable F (reducedLaw n β 1) :=
+    integrable_exp_logCoordinateSet n hβ0.le jointLogSourceScale_pos.le {j,k}
+  have hi (B : Finset (CoTreeLink n)) :
+      (∫v,|Real.exp (frozenBoundaryDifference n β r (s B)
+        (collarExterior n (s B) (fun l => logChart (v.1 l))) j k)-1|
+        ∂patternRegionJointLaw n β r B (s B))≤
+      K*∫v,F (pin (s B)ᶜ v.1 v.2) ∂patternRegionJointLaw n β r B (s B) := by
+    have hsource := (pattern_integrable_exp_pin_logCoordinateSet n hβ0.le jointLogSourceScale_pos.le
+      hr hrπ B (s B) {j,k} (hd B)).const_mul K
+    have hae : ∀ᵐv ∂patternRegionJointLaw n β r B (s B),
+        |Real.exp (frozenBoundaryDifference n β r (s B)
+          (collarExterior n (s B) (fun l => logChart (v.1 l))) j k)-1|≤K*F (pin (s B)ᶜ v.1 v.2) := by
+      filter_upwards [ae_abs_boundaryDifference_source_le n hβ hr hrr B (s B) (hs B) j k] with v hv
+      have h := abs_exp_sub_one_le_source (boundaryPairCoefficient_pos j k).le jointLogSourceScale_pos hfar
+        (show 0≤β*(∑l∈({j,k} : Finset (CoTreeLink n)),‖logChart (pin (s B)ᶜ v.1 v.2 l)‖^2) by positivity) hv
+      simpa only [K,F,mul_assoc] using h
+    have hmM : Measurable (fun v : Field n × Field n =>
+        |Real.exp (frozenBoundaryDifference n β r (s B)
+          (collarExterior n (s B) (fun l => logChart (v.1 l))) j k)-1|) := by
+      simpa only [Real.norm_eq_abs] using
+        ((measurable_boundaryDifference_collar_log n β r (s B) j k).exp.sub_const 1).norm
+    have hiM := hsource.mono' hmM.aestronglyMeasurable
+      (by simpa only [Real.norm_eq_abs,abs_abs] using hae)
+    exact (integral_mono_ae hiM hsource hae).trans_eq (integral_const_mul _ _)
+  unfold averagedBoundaryMayer
+  calc
+    _ ≤∑B : Finset (CoTreeLink n),(reducedLaw n β 1).real (patternSet n r B)*
+        (K*∫v,F (pin (s B)ᶜ v.1 v.2) ∂patternRegionJointLaw n β r B (s B)) :=
+      Finset.sum_le_sum (fun B _ => mul_le_mul_of_nonneg_left (hi B) measureReal_nonneg)
+    _ =K*∫v,F v ∂reducedLaw n β 1 := by
+      simp_rw [mul_left_comm _ K]
+      rw [←Finset.mul_sum,sum_patternRegion_pin_integral n β hr hrπ s hd F hF hiF]
+    _ ≤K*Real.exp (512*Real.log 2097152) := by
+      apply mul_le_mul_of_nonneg_left _ hK
+      apply (reduced_logCoordinateSet_source_le n hβ0 {j,k}).trans
+      apply Real.exp_le_exp.mpr
+      have hc : (({j,k} : Finset (CoTreeLink n)).card:ℝ)≤2 := by by_cases hjk : j=k <;> simp [hjk]
+      have h := mul_le_mul_of_nonneg_right hc (show 0≤256*Real.log 2097152 by positivity)
+      nlinarith only [h]
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+
+def boundaryMayerConstant : ℝ :=
+  (1024*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))/jointLogSourceScale)*
+    Real.exp (512*Real.log 2097152)
+lemma boundaryMayerConstant_pos : 0<boundaryMayerConstant := by
+  have h := jointLogSourceScale_pos
+  unfold boundaryMayerConstant
+  positivity
+
+def boundarySourceDistance : ℝ :=
+  Real.log (1024*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))/jointLogSourceScale)/
+    Spatial.covarianceRate
+
+lemma boundaryPairCoefficient_le_of_distance {n : ℕ} (j k : CoTreeLink n)
+    (hd : boundarySourceDistance≤dist j.val.val k.val.val) :
+    boundaryPairCoefficient j k≤jointLogSourceScale/2 := by
+  have hθ := jointLogSourceScale_pos
+  have hκ := Spatial.covarianceRate_pos
+  have hlog := (div_le_iff₀ hκ).mp hd
+  have h := Real.exp_le_exp.mpr hlog
+  rw [Real.exp_log (by positivity)] at h
+  have h' := (div_le_iff₀ hθ).mp h
+  have he := mul_le_mul_of_nonneg_right h' (Real.exp_nonneg (-Spatial.covarianceRate*dist j.val.val k.val.val))
+  have hsum : dist j.val.val k.val.val*Spatial.covarianceRate+
+      (-Spatial.covarianceRate*dist j.val.val k.val.val)=0 := by ring
+  have heq : Real.exp (dist j.val.val k.val.val*Spatial.covarianceRate)*jointLogSourceScale*
+      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)=jointLogSourceScale := by
+    rw [mul_right_comm _ jointLogSourceScale,←Real.exp_add,hsum,Real.exp_zero,one_mul]
+  rw [heq] at he
+  unfold boundaryPairCoefficient
+  nlinarith only [he]
+
+lemma averagedBoundaryMayer_nonneg (n : ℕ) (β r : ℝ)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (j k : CoTreeLink n) :
+    0≤averagedBoundaryMayer n β r s j k := by
+  apply Finset.sum_nonneg
+  intro B hB
+  exact mul_nonneg measureReal_nonneg (integral_nonneg (fun _ => abs_nonneg _))
+
+theorem averagedBoundaryMayer_decay (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (j k : CoTreeLink n)
+    (hfar : boundarySourceDistance≤dist j.val.val k.val.val) :
+    averagedBoundaryMayer n β r s j k≤
+      boundaryMayerConstant*Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  apply (averagedBoundaryMayer_le n hβ hr hrr s hs j k
+    (boundaryPairCoefficient_le_of_distance j k hfar)).trans_eq
+  unfold boundaryPairCoefficient boundaryMayerConstant
+  ring
+
+/-- The distant pair remainders have a spatially summable tail. Increasing
+the fixed distance cutoff makes this row bound arbitrarily small. -/
+theorem averagedBoundaryMayer_tail_row (n : ℕ) {β r R : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hR : boundarySourceDistance≤R)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B,s B⊆patternGoodRegion n B) (j : CoTreeLink n) :
+    (∑k∈Finset.univ.filter (fun k : CoTreeLink n => R≤dist j.val.val k.val.val),
+      Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*averagedBoundaryMayer n β r s j k)≤
+      boundaryMayerConstant*exponentialVolumeBound 4 (Spatial.covarianceRate/4)*
+        Real.exp (-(Spatial.covarianceRate/4)*R) := by
+  have ha : 0<Spatial.covarianceRate/4 := div_pos Spatial.covarianceRate_pos (by norm_num)
+  let K := boundaryMayerConstant*Real.exp (-(Spatial.covarianceRate/4)*R)
+  have hK : 0≤K := mul_nonneg boundaryMayerConstant_pos.le (Real.exp_nonneg _)
+  have hb (k : CoTreeLink n) (hk : R≤dist j.val.val k.val.val) :
+      Real.exp (Spatial.spatialRate*dist j.val.val k.val.val)*averagedBoundaryMayer n β r s j k≤
+        K*Real.exp (-(Spatial.covarianceRate/4)*dist j.val.val k.val.val) := by
+    apply (mul_le_mul_of_nonneg_left (averagedBoundaryMayer_decay n hβ hr hrr s hs j k (hR.trans hk))
+      (Real.exp_nonneg _)).trans
+    rw [mul_left_comm,←Real.exp_add]
+    dsimp only [K]
+    rw [mul_assoc,←Real.exp_add]
+    apply mul_le_mul_of_nonneg_left _ boundaryMayerConstant_pos.le
+    apply Real.exp_le_exp.mpr
+    have hh := mul_le_mul_of_nonneg_left hk ha.le
+    unfold Spatial.spatialRate
+    linarith
+  apply (Finset.sum_le_sum (fun k hk => hb k (Finset.mem_filter.mp hk).2)).trans
+  apply (Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+    (fun k _ _ => mul_nonneg hK (Real.exp_nonneg _))).trans
+  rw [←Finset.mul_sum]
+  apply (mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n ha j) hK).trans_eq
+  dsimp only [K]
   ring
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

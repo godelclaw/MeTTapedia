@@ -7,6 +7,8 @@ import Mettapedia.QuantumTheory.YangMills.WilsonProjectionComposition
 import Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 import Mathlib.Algebra.Order.Chebyshev
 import Mathlib.Combinatorics.Pigeonhole
+import Mathlib.Analysis.Convex.Jensen
+import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
 # Exact SU(2) Wilson assembly and Haar rescaling
@@ -3324,6 +3326,105 @@ lemma mass_selected_sites {I : Type*} [Fintype I] [DecidableEq I] (s : Finset I)
     Chessboard.mass (fun x => decide (x∈s))=s.card := by
   simp [Chessboard.mass]
 
+open StrongCouplingCrossing WilsonDyadicGeometry TreeGauge
+open WilsonReflectionPositivity
+open CompactTransferGap WilsonBlockElimination
+
+lemma injOn_fst_of_reflectionClass {n : ℕ} (S : Finset (Plaquette 4 (doubleIndex n)))
+    (p : Plaquette 4 (doubleIndex n)) (he : ∀q∈S,reflectionClass q=reflectionClass p) :
+    Set.InjOn (fun q : Plaquette 4 (doubleIndex n) => q.1) S := by
+  intro q hq q' hq' hqq'
+  apply Prod.ext hqq'
+  apply Subtype.ext
+  exact congrArg Prod.fst ((he q hq).trans (he q' hq').symm)
+
+lemma disseminatedAction_eq_sum_sameClass (n : ℕ) (S : Finset (Plaquette 4 (doubleIndex n)))
+    (p : Plaquette 4 (doubleIndex n))
+    (he : ∀q∈S,reflectionClass q=reflectionClass p) (U : FineConfig n) :
+    disseminatedAction p (fun x => decide (x∈S.image Prod.fst)) U=
+      ∑q∈S,plaquetteAction q U := by
+  have hi := injOn_fst_of_reflectionClass S p he
+  simp only [disseminatedAction,ContinuousMap.coe_mk,Chessboard.weighted,←Finset.sum_filter]
+  simp only [decide_eq_true_eq,Finset.filter_mem_eq_inter,Finset.univ_inter]
+  rw [Finset.sum_image hi]
+  apply Finset.sum_congr rfl
+  intro q hq
+  rw [mark_eq_of_reflectionClass p q (he q hq)]
+
+lemma conditional_sameClass_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n)))
+    (p : Plaquette 4 (doubleIndex n)) (he : ∀q∈S,reflectionClass q=reflectionClass p) :
+    (∫f,Real.exp (thermalSourceScale*β*(∑q∈S,plaquetteAction q (chart n (1,f))))
+      ∂conditionalLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
+  have hi := injOn_fst_of_reflectionClass S p he
+  have h := conditional_pattern_source_le n hβ p (fun x => decide (x∈S.image Prod.fst))
+  simp_rw [disseminatedAction_eq_sum_sameClass n S p he] at h
+  rw [mass_selected_sites,Finset.card_image_of_injOn hi] at h
+  exact h
+
+/-- A simultaneous source pays all 256 orientation and parity classes. -/
+def jointSourceScale : ℝ := thermalSourceScale/256
+lemma jointSourceScale_pos : 0<jointSourceScale := div_pos thermalSourceScale_pos (by norm_num)
+
+/-- Joint exponential moments of any selected plaquette set under the original
+identity fiber. Convexity combines the reflected families without independence. -/
+theorem conditional_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫f,Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f))))
+      ∂conditionalLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
+  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
+    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
+  let T (c : ReflectionClass) := S.filter (fun p => reflectionClass p=c)
+  let X (c : ReflectionClass) (f : Fluctuation n) := thermalSourceScale*β*
+    (∑p∈T c,plaquetteAction p (chart n (1,f)))
+  have hC : (Fintype.card ReflectionClass : ℝ)=256 := by norm_num
+  have hsum (f : Fluctuation n) :
+      jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f)))=
+        ∑c : ReflectionClass,(1/256:ℝ)•X c f := by
+    simp only [X,smul_eq_mul,←Finset.mul_sum]
+    have hpart := Finset.sum_fiberwise_of_maps_to (s := S) (t := Finset.univ)
+      (g := reflectionClass) (fun _ _ => Finset.mem_univ _)
+      (fun p => plaquetteAction p (chart n (1,f)))
+    dsimp only [T]
+    rw [hpart]
+    unfold jointSourceScale
+    ring
+  have hj (f : Fluctuation n) :
+      Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f))))≤
+        ∑c : ReflectionClass,(1/256:ℝ)*Real.exp (X c f) := by
+    rw [hsum]
+    exact convexOn_exp.map_sum_le (fun _ _ => by norm_num)
+      (by simpa only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,hC] using (by norm_num : (256:ℝ)*(1/256)=1))
+      (fun _ _ => Set.mem_univ _)
+  have hi (c : ReflectionClass) : Integrable (fun f => Real.exp (X c f)) (conditionalLaw n β 1) :=
+    IntegralKernel.integrable_continuous_fun _
+      (((continuous_finsetSum (T c) (fun p _ => (plaquetteAction p).continuous.comp hc)).const_mul
+        (thermalSourceScale*β)).rexp)
+  have htop (c : ReflectionClass) :
+      (∫f,Real.exp (X c f) ∂conditionalLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
+    rcases (T c).eq_empty_or_nonempty with he|he
+    · simp only [X,he,Finset.sum_empty,mul_zero,Real.exp_zero,integral_const,probReal_univ,one_smul]
+      exact Real.one_le_exp (by positivity)
+    · obtain ⟨p,hp⟩ := he
+      have h := conditional_sameClass_source_le n hβ (T c) p
+        (fun q hq => (Finset.mem_filter.mp hq).2.trans (Finset.mem_filter.mp hp).2.symm)
+      apply h.trans
+      apply Real.exp_le_exp.mpr
+      apply mul_le_mul_of_nonneg_right _ (by positivity)
+      exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
+  have h := integral_mono
+    (IntegralKernel.integrable_continuous_fun _
+      (((continuous_finsetSum S (fun p _ => (plaquetteAction p).continuous.comp hc)).const_mul
+        (jointSourceScale*β)).rexp))
+    (integrable_finsetSum _ (fun c _ => (hi c).const_mul (1/256))) hj
+  rw [integral_finsetSum _ (fun c _ => (hi c).const_mul (1/256))] at h
+  simp_rw [integral_const_mul] at h
+  apply h.trans
+  calc
+    _ ≤∑c : ReflectionClass,(1/256:ℝ)*Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) :=
+      Finset.sum_le_sum (fun c _ => mul_le_mul_of_nonneg_left (htop c) (by norm_num))
+    _ = _ := by rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,hC];ring
+
 /-- Arbitrary plaquette sets inherit a joint exponential tail by selecting the
 largest of 256 reflection classes. No independence is used. -/
 theorem conditional_bad_plaquettes_le_exp {s β : ℝ} (hs : 0<s)
@@ -3347,11 +3448,7 @@ theorem conditional_bad_plaquettes_le_exp {s β : ℝ} (hs : 0<s)
   obtain ⟨p,hp⟩ := hT
   have he (q : Plaquette 4 (doubleIndex n)) (hq : q∈T) : reflectionClass q=reflectionClass p :=
     (Finset.mem_filter.mp hq).2.trans (Finset.mem_filter.mp hp).2.symm
-  have hi : Set.InjOn (fun q : Plaquette 4 (doubleIndex n) => q.1) T := by
-    intro q hq q' hq' hqq'
-    apply Prod.ext hqq'
-    apply Subtype.ext
-    exact congrArg Prod.fst ((he q hq).trans (he q' hq').symm)
+  have hi := injOn_fst_of_reflectionClass T p he
   let σ : Site 4 (doubleIndex n) → Bool := fun x => decide (x∈T.image Prod.fst)
   have hm : Chessboard.mass σ=(T.card : ℝ) := by
     rw [mass_selected_sites,Finset.card_image_of_injOn hi]

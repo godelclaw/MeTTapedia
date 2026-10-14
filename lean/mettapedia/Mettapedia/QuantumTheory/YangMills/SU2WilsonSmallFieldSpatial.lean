@@ -1972,6 +1972,27 @@ lemma frozenBoundaryDifference_eq_zero_right (n : ℕ) (β r : ℝ) (s : Finset 
     frozenBoundaryDifference n β r s b j k=0 := by
   simp [frozenBoundaryDifference,frozenBoundaryIncrement,hk]
 
+open SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+lemma abs_frozenBoundaryDifference_collar_product_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (hc : ∀l∈interactionCollar n s,‖b l‖≤r) (j k : CoTreeLink n) :
+    |frozenBoundaryDifference n β r s (collarExterior n s b) j k|≤
+      (512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*β*
+        ‖collarExterior n s b j‖*‖collarExterior n s b k‖)*
+      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val) := by
+  by_cases hj : j∈s
+  · have hjc : j∉interactionCollar n s := fun h => ((mem_interactionCollar n s j).mp h).1 hj
+    have he : collarExterior n s b j=0 := by simp only [collarExterior,ite_eq_right hjc]
+    rw [frozenBoundaryDifference_eq_zero_left n β r s _ j k he,he,norm_zero]
+    simp
+  by_cases hk : k∈s
+  · have hkc : k∉interactionCollar n s := fun h => ((mem_interactionCollar n s k).mp h).1 hk
+    have he : collarExterior n s b k=0 := by simp only [collarExterior,ite_eq_right hkc]
+    rw [frozenBoundaryDifference_eq_zero_right n β r s _ j k he,he,norm_zero]
+    simp
+  exact abs_frozenBoundaryDifference_le n hβ hr hrr s _
+    (collarExterior_norm_le n s b hr.le hc) j k hj hk
+
 lemma abs_frozenBoundaryDifference_collar_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
     (b : LogField n) (hc : ∀l∈interactionCollar n s,‖b l‖≤r) (j k : CoTreeLink n) :
@@ -1980,21 +2001,7 @@ lemma abs_frozenBoundaryDifference_collar_le (n : ℕ) {β r : ℝ} (hβ : coupl
         Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)*
       (β*‖frozenMeanField n β r s b j‖^2+β*‖frozenMeanField n β r s b k‖^2) := by
   have hβ0 := (couplingThreshold_pos.trans_le hβ).le
-  have hnon : 0≤((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
-        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)/2)*
-      (β*‖frozenMeanField n β r s b j‖^2+β*‖frozenMeanField n β r s b k‖^2) := by positivity
-  by_cases hj : j∈s
-  · have hjc : j∉interactionCollar n s := fun h => ((mem_interactionCollar n s j).mp h).1 hj
-    rw [frozenBoundaryDifference_eq_zero_left n β r s _ j k
-      (by simp only [collarExterior,ite_eq_right hjc]),abs_zero]
-    exact hnon
-  by_cases hk : k∈s
-  · have hkc : k∉interactionCollar n s := fun h => ((mem_interactionCollar n s k).mp h).1 hk
-    rw [frozenBoundaryDifference_eq_zero_right n β r s _ j k
-      (by simp only [collarExterior,ite_eq_right hkc]),abs_zero]
-    exact hnon
-  apply (abs_frozenBoundaryDifference_le n hβ hr hrr s (collarExterior n s b)
-    (collarExterior_norm_le n s b hr.le hc) j k hj hk).trans
+  apply (abs_frozenBoundaryDifference_collar_product_le n hβ hr hrr s b hc j k).trans
   have hm := mul_le_mul (norm_collarExterior_le_frozenMean n β r s b j)
     (norm_collarExterior_le_frozenMean n β r s b k) (norm_nonneg _) (norm_nonneg _)
   have hprod : β*‖collarExterior n s b j‖*‖collarExterior n s b k‖≤
