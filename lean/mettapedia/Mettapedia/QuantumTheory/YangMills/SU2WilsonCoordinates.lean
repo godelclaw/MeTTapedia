@@ -1888,4 +1888,109 @@ theorem norm_iteratedFDeriv_orderedExpInterleave {E : Type*}
   rw [hx] at h
   exact h
 
+/-! ## Exact angular contraction and Haar comparison -/
+
+open SU2WilsonBlockIntegration
+
+theorem norm_quaternion_sub_one_sq (U : SU2) :
+    ‖quaternion U-1‖^2=2*SU2WilsonBlockIntegration.potential U := by
+  rw [norm_sub_sq_real,norm_quaternion,norm_one,Quaternion.inner_def,
+    SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [star_one,mul_one,one_pow]
+  ring
+
+theorem quaternion_square_commutator (q r : ℍ) :
+    q^2*r^2-r^2*q^2=(4*q.re*r.re) • (q*r-r*q) := by
+  apply Quaternion.ext <;>
+    simp only [pow_two,Quaternion.re_sub,Quaternion.imI_sub,Quaternion.imJ_sub,Quaternion.imK_sub,
+      Quaternion.re_mul,Quaternion.imI_mul,Quaternion.imJ_mul,Quaternion.imK_mul,
+      Quaternion.re_smul,Quaternion.imI_smul,Quaternion.imJ_smul,Quaternion.imK_smul,smul_eq_mul] <;> ring
+
+theorem commutator_potential_norm (U V : SU2) :
+    2*potential (U*V*U⁻¹*V⁻¹)=
+      ‖quaternion U*quaternion V-quaternion V*quaternion U‖^2 := by
+  have he : (quaternion (U*V)-quaternion (V*U))*quaternion ((V*U)⁻¹)=
+      quaternion (U*V*U⁻¹*V⁻¹)-1 := by
+    rw [sub_mul,←quaternion_mul,←quaternion_mul,mul_inv_cancel,quaternion_one]
+    simp only [mul_inv_rev,mul_assoc]
+  have hn := congrArg (fun q : ℍ => ‖q‖^2) he
+  rw [norm_mul,norm_quaternion,mul_one,norm_quaternion_sub_one_sq] at hn
+  simpa only [quaternion_mul] using hn.symm
+
+theorem commutator_potential_square (U V : SU2) :
+    potential (U^2*V^2*(U^2)⁻¹*(V^2)⁻¹)=
+      16*(quaternion U).re^2*(quaternion V).re^2*potential (U*V*U⁻¹*V⁻¹) := by
+  have h := commutator_potential_norm (U^2) (V^2)
+  have hbase := commutator_potential_norm U V
+  have he (W : SU2) : quaternion (W^2)=(quaternion W)^2 := by simp only [pow_two,quaternion_mul]
+  rw [he,he,quaternion_square_commutator,norm_smul,Real.norm_eq_abs,mul_pow,sq_abs] at h
+  rw [←hbase] at h
+  nlinarith
+
+/-- Squaring two SU(2) elements whose squared real parts are at least one half amplifies
+commutator energy by at least four. This is the algebraic endpoint contraction. -/
+theorem commutator_potential_le_quarter_square (U V : SU2)
+    (hU : (1:ℝ)/2≤(quaternion U).re^2) (hV : (1:ℝ)/2≤(quaternion V).re^2) :
+    potential (U*V*U⁻¹*V⁻¹)≤potential (U^2*V^2*(U^2)⁻¹*(V^2)⁻¹)/4 := by
+  rw [commutator_potential_square]
+  have hp := (potential_bounds (U*V*U⁻¹*V⁻¹)).1
+  have hmul := mul_le_mul hU hV (by norm_num : (0:ℝ)≤1/2) (sq_nonneg _)
+  have hb := mul_le_mul_of_nonneg_right hmul hp
+  nlinarith
+
+lemma quaternion_injective : Function.Injective quaternion := by
+  intro U V h
+  apply Subtype.ext
+  rw [←matrix_quaternion U,←matrix_quaternion V,h]
+
+theorem expChart_half_square (A : Vector) : (expChart ((1/2:ℝ) • A))^2=expChart A := by
+  let : NormedAlgebra ℚ ℍ := .restrictScalars ℚ ℝ ℍ
+  apply quaternion_injective
+  simp only [pow_two,quaternion_mul,quaternion_expChart]
+  rw [←NormedSpace.exp_add_of_commute (Commute.refl _)]
+  congr 1
+  change imaginaryL ((1/2:ℝ) • A)+imaginaryL ((1/2:ℝ) • A)=imaginaryL A
+  rw [←map_add]
+  congr 1
+  module
+
+theorem half_scalar_sq_ge {A : Vector} (hA : ‖A‖≤Real.pi/2) :
+    (1:ℝ)/2≤(quaternion (expChart ((1/2:ℝ) • A))).re^2 := by
+  rw [←scalar_eq_quaternion_re,scalar_expChart,norm_smul,Real.norm_eq_abs,
+    abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  have hc : 0≤Real.cos ‖A‖ := Real.cos_nonneg_of_mem_Icc ⟨by linarith [norm_nonneg A,Real.pi_pos],hA⟩
+  have hd := Real.cos_two_mul ((1/2:ℝ)*‖A‖)
+  rw [show (2:ℝ)*((1/2:ℝ)*‖A‖)=‖A‖ by ring] at hd
+  linarith
+
+/-- On the positive-scalar hemisphere, halving both angles reduces the exact
+commutator action by a factor of at least four. -/
+theorem commutator_potential_half_le {A B : Vector}
+    (hA : ‖A‖≤Real.pi/2) (hB : ‖B‖≤Real.pi/2) :
+    potential (expChart ((1/2:ℝ) • A)*expChart ((1/2:ℝ) • B)*
+      (expChart ((1/2:ℝ) • A))⁻¹*(expChart ((1/2:ℝ) • B))⁻¹)≤
+      potential (expChart A*expChart B*(expChart A)⁻¹*(expChart B)⁻¹)/4 := by
+  have h := commutator_potential_le_quarter_square _ _ (half_scalar_sq_ge hA) (half_scalar_sq_ge hB)
+  simpa only [expChart_half_square] using h
+
+lemma haarJacobian_double (A : Vector) :
+    haarJacobian ((2:ℝ) • A)=(Real.cos ‖A‖)^2*haarJacobian A := by
+  by_cases hA : A=0
+  · subst A
+    simp [haarJacobian]
+  · have hn : ‖A‖≠0 := norm_ne_zero_iff.mpr hA
+    simp only [haarJacobian,norm_smul,Real.norm_eq_abs,abs_of_pos (by norm_num : (0:ℝ)<2)]
+    rw [Real.sinc_of_ne_zero (mul_ne_zero (by norm_num) hn),Real.sinc_of_ne_zero hn,Real.sin_two_mul]
+    field_simp
+
+/-- Radial halving increases the Haar density relative to Euclidean volume. -/
+theorem haarJacobian_half_ge (A : Vector) : haarJacobian A≤haarJacobian ((1/2:ℝ) • A) := by
+  have h := haarJacobian_double ((1/2:ℝ) • A)
+  have he : (2:ℝ) • ((1/2:ℝ) • A)=A := by module
+  rw [he] at h
+  rw [h]
+  have hc : (Real.cos ‖(1/2:ℝ) • A‖)^2≤1 := by nlinarith [Real.sin_sq_add_cos_sq ‖(1/2:ℝ) • A‖,sq_nonneg (Real.sin ‖(1/2:ℝ) • A‖)]
+  have hj : 0≤haarJacobian ((1/2:ℝ) • A) := by unfold haarJacobian;positivity
+  simpa only [one_mul] using mul_le_mul_of_nonneg_right hc hj
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

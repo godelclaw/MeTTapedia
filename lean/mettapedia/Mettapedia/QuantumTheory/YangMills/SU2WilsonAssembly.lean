@@ -1,3 +1,4 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates
 import Mettapedia.QuantumTheory.YangMills.WilsonConditionalProjection
 import Mettapedia.QuantumTheory.YangMills.SU2BoundaryResponse
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
@@ -4157,3 +4158,305 @@ lemma sectionField_congr_at (n : ℕ) (c : CoarseConfig n) (v w : Field n)
 end CoordinateLocality
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge
+
+
+/-! ## Compact four-holonomy endpoint
+
+The one-site commutator action retains the four global holonomies. Central
+folding and exact angular contraction bound its partition ratios and scaled
+moments at every nonnegative coupling. These are endpoint estimates; a
+finite-volume recursion is needed to obtain bounds on larger periodic lattices.
+-/
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Toron
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration SU2WilsonCoordinates
+open scoped Quaternion BigOperators ENNReal
+open MeasureTheory Set
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1400000
+
+abbrev Field := Fin 4 → SU2
+
+def action (U : Field) : ℝ :=
+  ∑i : Fin 4,∑j : Fin 4,if i<j then potential (U i*U j*(U i)⁻¹*(U j)⁻¹) else 0
+
+lemma action_nonneg (U : Field) : 0≤action U := by
+  apply Finset.sum_nonneg
+  intro i hi
+  apply Finset.sum_nonneg
+  intro j hj
+  split_ifs
+  · exact (potential_bounds _).1
+  · exact le_rfl
+
+@[fun_prop] lemma continuous_action : Continuous action := by
+  unfold action
+  apply continuous_finsetSum
+  intro i hi
+  apply continuous_finsetSum
+  intro j hj
+  split_ifs <;> fun_prop
+
+def signMask (σ : Fin 4 → Bool) : Field :=
+  fun i => if σ i then su2CartanElement Real.pi else 1
+
+def hemisphere : Set Field := {U | ∀i,0≤Thermal.scalar (U i)}
+
+lemma measurableSet_hemisphere : MeasurableSet hemisphere := by
+  have h (i : Fin 4) : MeasurableSet {U : Field | 0≤Thermal.scalar (U i)} :=
+    measurableSet_le measurable_const (Thermal.continuous_scalar.comp (continuous_apply i)).measurable
+  simpa only [hemisphere,Set.ofPred_forall] using MeasurableSet.iInter h
+
+lemma scalar_sign_flip (U : SU2) : Thermal.scalar (su2CartanElement Real.pi*U) = -Thermal.scalar U := by
+  simp only [Thermal.scalar,traceScore_flip,neg_neg]
+
+lemma hemisphere_cover (U : Field) : ∃σ : Fin 4 → Bool,signMask σ*U∈hemisphere := by
+  refine ⟨fun i => decide (Thermal.scalar (U i)<0),?_⟩
+  intro i
+  by_cases hi : Thermal.scalar (U i)<0
+  · simpa [signMask,hi,scalar_sign_flip] using hi.le
+  · simpa [signMask,hi] using le_of_not_gt hi
+
+lemma integral_le_hemisphere (F : C(Field,ℝ)) (hF : ∀U,0≤F U)
+    (hflip : ∀σ U,F (signMask σ*U)=F U) :
+    (∫U,F U)≤16*(∫U in hemisphere,F U) := by
+  have hi : Integrable (hemisphere.indicator F) (volume : Measure Field) :=
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume F.continuous).indicator measurableSet_hemisphere
+  have hc (σ : Fin 4 → Bool) : Integrable (fun U => hemisphere.indicator F (signMask σ*U))
+      (volume : Measure Field) :=
+    (measurePreserving_mul_left volume (signMask σ)).integrable_comp_of_integrable hi
+  have hp (U : Field) : F U≤∑σ : Fin 4 → Bool,hemisphere.indicator F (signMask σ*U) := by
+    obtain ⟨σ,hσ⟩ := hemisphere_cover U
+    calc
+      F U = hemisphere.indicator F (signMask σ*U) := by rw [Set.indicator_of_mem hσ,hflip]
+      _ ≤ _ := Finset.single_le_sum (f := fun τ : Fin 4 → Bool => hemisphere.indicator F (signMask τ*U)) (fun τ _ => by
+        by_cases ht : signMask τ*U∈hemisphere
+        · simpa only [Set.indicator_of_mem ht] using hF (signMask τ*U)
+        · simp only [Set.indicator_of_notMem ht,le_refl]) (Finset.mem_univ σ)
+  have h := integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume F.continuous)
+    (integrable_finsetSum Finset.univ (fun σ _ => hc σ)) hp
+  rw [integral_finsetSum _ (fun σ _ => hc σ)] at h
+  simp_rw [integral_mul_left_eq_self] at h
+  norm_num only [Finset.sum_const,Finset.card_univ,Fintype.card_fun,Fintype.card_bool,Fintype.card_fin,
+    Nat.cast_pow,Nat.cast_ofNat,nsmul_eq_mul,integral_indicator measurableSet_hemisphere] at h
+  exact h
+
+lemma quaternion_central : quaternion (su2CartanElement Real.pi)=(-1 : ℍ) := by
+  apply Quaternion.ext <;> simp [quaternion,su2CartanElement_pi_val]
+
+lemma action_signMask (σ : Fin 4 → Bool) (U : Field) : action (signMask σ*U)=action U := by
+  have hneg (a b : ℍ) : ‖-a+b‖=‖a-b‖ := by
+    calc
+      _ = ‖-(a-b)‖ := congrArg norm (by abel)
+      _ = _ := norm_neg _
+  unfold action
+  apply Finset.sum_congr rfl
+  intro i hi
+  apply Finset.sum_congr rfl
+  intro j hj
+  split_ifs
+  · apply (mul_left_cancel₀ (by norm_num : (2:ℝ)≠0))
+    rw [commutator_potential_norm,commutator_potential_norm]
+    cases hi : σ i <;> cases hj : σ j <;>
+      simp [signMask,hi,hj,quaternion_mul,quaternion_central,hneg]
+  · rfl
+
+lemma action_half_le (A : Fin 4 → Vector) (hA : ∀i,‖A i‖≤Real.pi/2) :
+    action (fun i => expChart ((1/2:ℝ) • A i))≤action (fun i => expChart (A i))/4 := by
+  unfold action
+  simp_rw [Finset.sum_div]
+  apply Finset.sum_le_sum
+  intro i hi
+  apply Finset.sum_le_sum
+  intro j hj
+  split_ifs
+  · exact commutator_potential_half_le (hA i) (hA j)
+  · norm_num
+
+lemma hemisphere_exp_iff {A : Fin 4 → Vector} (hA : A∈logDomain (Fin 4)) :
+    (fun i => expChart (A i))∈hemisphere ↔ A∈Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2) := by
+  simp only [hemisphere,Set.mem_ofPred_eq,scalar_expChart,Metric.mem_closedBall,dist_zero_right,
+    pi_norm_le_iff_of_nonneg (show 0≤Real.pi/2 by positivity)]
+  apply forall_congr'
+  intro i
+  have hi : ‖A i‖<Real.pi := by simpa only [Metric.mem_ball,dist_zero_right] using hA i (Set.mem_univ i)
+  constructor
+  · intro hc
+    by_contra hn
+    have hx := Real.cos_neg_of_pi_div_two_lt_of_lt (lt_of_not_ge hn)
+      (hi.trans (by linarith [Real.pi_pos] : Real.pi<Real.pi+Real.pi/2))
+    linarith
+  · intro hn
+    exact Real.cos_nonneg_of_mem_Icc ⟨by linarith [norm_nonneg (A i),Real.pi_pos],hn⟩
+
+lemma halfBall_subset_logDomain :
+    Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2)⊆logDomain (Fin 4) := by
+  intro A hA i hi
+  have hn : ‖A‖≤Real.pi/2 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+  simpa only [Metric.mem_ball,dist_zero_right] using
+    ((norm_le_pi_norm A i).trans hn).trans_lt (by linarith [Real.pi_pos] : Real.pi/2<Real.pi)
+
+lemma integral_chart (F : Field → ℝ) (hF : AEStronglyMeasurable F (volume : Measure Field)) :
+    (∫U,F U)=∫A in logDomain (Fin 4),productJacobian A*F (fun i => expChart (A i)) := by
+  have hm := measurePreserving_pi_expChart (Fin 4)
+  have he : (∫U,F U)=(∫A,F (fun i => expChart (A i)) ∂Measure.pi (fun _ : Fin 4 => logHaar)) := by
+    rw [←hm.map_eq]
+    exact integral_map hm.measurable.aemeasurable (by simpa only [hm.map_eq] using hF)
+  rw [he,pi_logHaar_eq]
+  rw [integral_withDensity_eq_integral_toReal_smul (by unfold productJacobian;fun_prop)
+    (ae_of_all _ (fun _ => ENNReal.ofReal_lt_top))]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun A => by
+    change (ENNReal.ofReal (productJacobian A)).toReal • F (fun i => expChart (A i))=_
+    rw [ENNReal.toReal_ofReal (show 0≤productJacobian A from Finset.prod_nonneg (fun _ _ => haarJacobian_nonneg _)),smul_eq_mul])
+
+lemma integral_hemisphere_chart (F : C(Field,ℝ)) :
+    (∫U in hemisphere,F U)=
+      ∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2),productJacobian A*F (fun i => expChart (A i)) := by
+  rw [←integral_indicator measurableSet_hemisphere]
+  rw [integral_chart _ (F.continuous.measurable.indicator measurableSet_hemisphere).aestronglyMeasurable]
+  let B := Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2)
+  calc
+    _ = ∫A in logDomain (Fin 4),B.indicator
+        (fun A => productJacobian A*F (fun i => expChart (A i))) A := by
+      apply integral_congr_ae
+      filter_upwards [ae_restrict_mem (MeasurableSet.univ_pi (fun _ => measurableSet_ball))] with A hA
+      by_cases hb : A∈B
+      · rw [Set.indicator_of_mem hb,Set.indicator_of_mem ((hemisphere_exp_iff hA).mpr hb)]
+      · rw [Set.indicator_of_notMem hb,Set.indicator_of_notMem (fun h => hb ((hemisphere_exp_iff hA).mp h)),mul_zero]
+    _ = _ := by
+      rw [integral_indicator measurableSet_closedBall,Measure.restrict_restrict measurableSet_closedBall,
+        Set.inter_eq_left.mpr halfBall_subset_logDomain]
+
+
+def weight (β : ℝ) : C(Field,ℝ) :=
+  ⟨fun U => Real.exp (-β*action U),Real.continuous_exp.comp (continuous_const.mul continuous_action)⟩
+def partition (β : ℝ) : ℝ := ∫U,weight β U
+
+def chartWeight (β : ℝ) (A : Fin 4 → Vector) : ℝ :=
+  productJacobian A*weight β (fun i => expChart (A i))
+
+@[fun_prop] lemma continuous_chartWeight (β : ℝ) : Continuous (chartWeight β) := by
+  unfold chartWeight
+  have hj : Continuous (productJacobian (ι := Fin 4)) := by unfold productJacobian;fun_prop
+  have he : Continuous (fun A : Fin 4 → Vector => fun i : Fin 4 => expChart (A i)) := by fun_prop
+  exact hj.mul ((weight β).continuous.comp he)
+
+lemma chartWeight_nonneg (β : ℝ) (A : Fin 4 → Vector) : 0≤chartWeight β A :=
+  mul_nonneg (Finset.prod_nonneg (fun _ _ => haarJacobian_nonneg _)) (Real.exp_nonneg _)
+
+lemma partition_eq_chart (β : ℝ) :
+    partition β=∫A in logDomain (Fin 4),chartWeight β A :=
+  integral_chart (weight β) (weight β).continuous.aestronglyMeasurable
+
+lemma partition_le_hemisphere (β : ℝ) :
+    partition β≤16*(∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2),chartWeight β A) := by
+  have h := integral_le_hemisphere (weight β) (fun _ => Real.exp_nonneg _)
+    (fun σ U => by change Real.exp (-β*action (signMask σ*U))=Real.exp (-β*action U);rw [action_signMask])
+  rw [integral_hemisphere_chart] at h
+  exact h
+
+lemma chartWeight_half_ge {β : ℝ} (hβ : 0≤β) (A : Fin 4 → Vector)
+    (hA : A∈Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2)) :
+    chartWeight (β/4) A≤chartWeight β ((1/2:ℝ) • A) := by
+  have hn : ∀i,‖A i‖≤Real.pi/2 := by
+    have hnorm : ‖A‖≤Real.pi/2 := by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+    exact fun i => (norm_le_pi_norm A i).trans hnorm
+  have hJ : productJacobian A≤productJacobian ((1/2:ℝ) • A) :=
+    Finset.prod_le_prod (fun _ _ => haarJacobian_nonneg _) (fun i _ => haarJacobian_half_ge (A i))
+  have hS := mul_le_mul_of_nonneg_left (action_half_le A hn) hβ
+  have hE : weight (β/4) (fun i => expChart (A i))≤weight β (fun i => expChart (((1/2:ℝ) • A) i)) := by
+    change Real.exp (-(β/4)*action (fun i => expChart (A i)))≤Real.exp (-β*action (fun i => expChart ((1/2:ℝ) • A i)))
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  exact mul_le_mul hJ hE (Real.exp_nonneg _) (Finset.prod_nonneg (fun _ _ => haarJacobian_nonneg _))
+
+lemma half_scale_integral (f : (Fin 4 → Vector) → ℝ) :
+    (∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2),f ((1/2:ℝ) • A))=
+      4096*(∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/4),f A) := by
+  have h := Measure.setIntegral_comp_smul_of_pos (volume : Measure (Fin 4 → Vector)) f
+    (Metric.closedBall 0 (Real.pi/2)) (show (0:ℝ)<1/2 by norm_num)
+  have hd : Module.finrank ℝ (Fin 4 → Vector)=12 := by
+    simp [Module.finrank_pi_fintype,SU2WilsonCoordinates.Vector]
+  rw [hd,smul_closedBall' (by norm_num : (1/2:ℝ)≠0),smul_zero] at h
+  norm_num [Real.norm_eq_abs,smul_eq_mul] at h
+  have hr : (1/2:ℝ)*(Real.pi/2)=Real.pi/4 := by ring
+  simpa only [hr] using h
+
+lemma chartWeight_integrable (β : ℝ) : IntegrableOn (chartWeight β) (logDomain (Fin 4)) volume := by
+  apply ((continuous_chartWeight β).continuousOn.integrableOn_compact
+    (isCompact_closedBall (0 : Fin 4 → Vector) Real.pi)).mono_set
+  intro A hA
+  rw [Metric.mem_closedBall,dist_zero_right,pi_norm_le_iff_of_nonneg Real.pi_pos.le]
+  intro i
+  exact (show ‖A i‖<Real.pi by simpa only [Metric.mem_ball,dist_zero_right] using hA i (Set.mem_univ i)).le
+
+/-- A finite Haar comparison retaining all four periodic holonomies. -/
+theorem partition_quarter_compare {β : ℝ} (hβ : 0≤β) : partition (β/4)≤65536*partition β := by
+  have hfold := partition_le_hemisphere (β/4)
+  have hlocal : (∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2),chartWeight (β/4) A)≤
+      ∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2),chartWeight β ((1/2:ℝ) • A) := by
+    have hf : IntegrableOn (chartWeight (β/4))
+        (Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2)) volume :=
+      (continuous_chartWeight (β/4)).continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+    have hgcont : Continuous (fun A : Fin 4 → Vector => chartWeight β ((1/2:ℝ) • A)) :=
+      (continuous_chartWeight β).comp (continuous_id.const_smul (1/2:ℝ))
+    have hg : IntegrableOn (fun A : Fin 4 → Vector => chartWeight β ((1/2:ℝ) • A))
+        (Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/2)) volume :=
+      hgcont.continuousOn.integrableOn_compact (isCompact_closedBall _ _)
+    exact integral_mono_ae hf hg
+      ((ae_restrict_mem measurableSet_closedBall).mono (fun A hA => chartWeight_half_ge hβ A hA))
+  rw [half_scale_integral] at hlocal
+  have hsmall : (∫A in Metric.closedBall (0 : Fin 4 → Vector) (Real.pi/4),chartWeight β A)≤partition β := by
+    rw [partition_eq_chart]
+    apply setIntegral_mono_set (chartWeight_integrable β) (ae_of_all _ (chartWeight_nonneg β))
+    exact ae_of_all _ (fun A hA => halfBall_subset_logDomain
+      (Metric.closedBall_subset_closedBall (by linarith [Real.pi_pos]) hA))
+  nlinarith
+
+
+lemma weight_pos (β : ℝ) (U : Field) : 0<weight β U := Real.exp_pos _
+lemma partition_pos (β : ℝ) : 0<partition β :=
+  WilsonBlockElimination.partition_pos volume (weight β) (weight_pos β)
+
+/-- The normalized compact four-holonomy Wilson endpoint law. -/
+def law (β : ℝ) : Measure Field := WilsonBlockElimination.normalizedLaw volume (weight β)
+lemma law_probability (β : ℝ) : IsProbabilityMeasure (law β) :=
+  WilsonBlockElimination.isProbabilityMeasure_normalizedLaw volume (weight β) (weight_pos β)
+
+lemma exponential_action_integral (β t : ℝ) :
+    (∫U,Real.exp (t*β*action U) ∂law β)=partition ((1-t)*β)/partition β := by
+  let F : C(Field,ℝ) := ⟨fun U => Real.exp (t*β*action U),by fun_prop⟩
+  change (∫U,F U ∂WilsonBlockElimination.normalizedLaw volume (weight β))=_
+  rw [WilsonBlockElimination.integral_normalizedLaw volume (weight β) (weight_pos β) F]
+  have he (U : Field) : weight β U*F U=weight ((1-t)*β) U := by
+    change Real.exp (-β*action U)*Real.exp (t*β*action U)=Real.exp (-((1-t)*β)*action U)
+    rw [←Real.exp_add]
+    congr 1
+    ring
+  change ((∫U,weight β U*F U)/(∫U,weight β U))=_
+  simp_rw [he]
+  rfl
+
+/-- Uniform exponential control of the endpoint action, at every nonnegative coupling. -/
+theorem exponential_action_moment_le {β : ℝ} (hβ : 0≤β) :
+    (∫U,Real.exp ((3/4:ℝ)*β*action U) ∂law β)≤65536 := by
+  rw [exponential_action_integral]
+  have he : (1-(3/4:ℝ))*β=β/4 := by ring
+  rw [he]
+  exact (div_le_iff₀ (partition_pos β)).mpr (partition_quarter_compare hβ)
+
+/-- Every moment of the thermally normalized compact endpoint action is controlled. -/
+theorem scaled_action_moment_le {β : ℝ} (hβ : 0≤β) (k : ℕ) :
+    (∫U,(β*action U)^k ∂law β)≤(k.factorial:ℝ)*65536/(3/4:ℝ)^k := by
+  have := law_probability β
+  let H : C(Field,ℝ) := ⟨fun U => β*action U,by fun_prop⟩
+  have h:=WilsonBlockElimination.expectation_pow_le_of_exp volume (weight β) H (weight_pos β)
+    (fun U => mul_nonneg hβ (action_nonneg U)) (by norm_num : (0:ℝ)<3/4)
+    (M:=65536) (by
+      rw [←WilsonBlockElimination.integral_normalizedLaw volume (weight β) (weight_pos β)]
+      simpa only [H,law,ContinuousMap.coe_mk,mul_assoc] using exponential_action_moment_le hβ) k
+  rw [←WilsonBlockElimination.integral_normalizedLaw volume (weight β) (weight_pos β) (H^k)] at h
+  exact h
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Toron

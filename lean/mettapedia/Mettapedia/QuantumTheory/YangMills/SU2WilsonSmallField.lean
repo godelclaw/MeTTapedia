@@ -5567,12 +5567,6 @@ theorem norm_plaquette_deriv_le (R : Fin 4 → SU2) {A : PlaquetteVector} (hA : 
         ‖iteratedFDeriv ℝ 1 (plaquette R) 0‖ := norm_le_norm_sub_add _ _
     _ ≤ _ := by linarith [plaquette_deriv_variation R hA,norm_plaquette_deriv_zero_le R]
 
-theorem norm_quaternion_sub_one_sq (U : SU2) :
-    ‖quaternion U-1‖^2=2*SU2WilsonBlockIntegration.potential U := by
-  rw [norm_sub_sq_real,norm_quaternion,norm_one,Quaternion.inner_def,
-    SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
-  simp only [star_one,mul_one,one_pow]
-  ring
 
 theorem norm_quaternion_inv_sub_one_sq (U : SU2) :
     ‖quaternion U⁻¹-1‖^2=2*SU2WilsonBlockIntegration.potential U := by
@@ -6351,6 +6345,32 @@ theorem frozenPlaquetteBudget_collar_le (n : ℕ) {β r : ℝ} (hβ : 0≤β)
   apply mul_le_mul_of_nonneg_left ?_ hβ
   exact plaquetteGradientMajorant_mono n c v p _ _
     (norm_frozenMeanField_collar_le n β hr hrπ c v s b hb)
+
+
+lemma norm_frozenMeanField_le (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : 2*r≤chartRadius)
+    (c : CoarseConfig n) (v : Field n) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖≤2*r) : ‖frozenMeanField n β r c v s b‖≤2*r := by
+  have := frozenLaw_probability n β hr hrr c v s b hb
+  apply (pi_norm_le_iff_of_nonneg (by positivity : 0≤2*r)).mpr
+  intro l
+  by_cases hl : l∈s
+  · simp only [frozenMeanField,freezeCoordinates_apply,dite_eq_left hl]
+    have hi := (frozenLaw_memLp n β hr hrr c v s b hb (fun A : s → Vector => A ⟨l,hl⟩) (by fun_prop) 1).integrable le_rfl
+    apply (norm_integral_le_integral_norm _).trans
+    calc
+      _ ≤ ∫_ : s → Vector,r ∂frozenLaw n β r c v s b :=
+        integral_mono_ae hi.norm (integrable_const _) ((frozenLaw_ae_ball n β r c v s b).mono
+          (fun A hA => ((norm_le_pi_norm A ⟨l,hl⟩).trans hA.le)))
+      _ = r := by simp
+      _ ≤ 2*r := by linarith
+  · simpa only [frozenMeanField,freezeCoordinates_apply,dite_eq_right hl] using hb l hl
+
+/-- A fixed thermal amplitude bounds the local score budget, including its means. -/
+def thermalPlaquetteBudget (A : ℝ) : ℝ :=
+  26214400*((512*Real.exp 8)*314572800+(32+8192*Real.exp 8)*A)
+lemma thermalPlaquetteBudget_nonneg {A : ℝ} (hA : 0≤A) : 0≤thermalPlaquetteBudget A := by
+  unfold thermalPlaquetteBudget
+  positivity
 
 
 end RelativeBackground

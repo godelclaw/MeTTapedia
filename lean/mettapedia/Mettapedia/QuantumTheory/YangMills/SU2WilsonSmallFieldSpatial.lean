@@ -3594,6 +3594,122 @@ theorem abs_plaquette_covariance_le_of_collar (b : LogField R.n)
 
 end FrozenChart
 
+namespace FrozenChart
+variable (R : FrozenChart)
+
+lemma plaquetteBudget_le_thermal {A : ℝ} (hA : R.β*R.r^2≤A)
+    (p : Plaquette 4 (doubleIndex R.n))
+    (hp : curvatureSize R.n R.coarse R.reference p≤R.r) :
+    R.plaquetteBudget p≤thermalPlaquetteBudget A := by
+  have hm := norm_frozenMeanField_le R.n R.β R.radius_pos R.radius_le R.coarse R.reference
+    R.links R.exterior R.exterior_le
+  have hn (i : Fin 4) : ‖plaquetteField R.n p
+      (frozenMeanField R.n R.β R.r R.coarse R.reference R.links R.exterior) i‖≤2*R.r :=
+    (norm_le_pi_norm _ i).trans ((norm_plaquetteField_apply_le R.n p _).trans hm)
+  have hs : (∑i : Fin 4,‖plaquetteField R.n p
+      (frozenMeanField R.n R.β R.r R.coarse R.reference R.links R.exterior) i‖^2)≤16*R.r^2 := by
+    have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ =>
+      (sq_le_sq₀ (norm_nonneg _) (by linarith [R.radius_pos] : 0≤2*R.r)).mpr (hn i))
+    norm_num only [Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul] at h
+    nlinarith
+  have hc0 : 0≤curvatureSize R.n R.coarse R.reference p := norm_nonneg _
+  have hc := (sq_le_sq₀ hc0 R.radius_pos.le).mpr hp
+  rw [curvatureSize_sq] at hc
+  have hβ0 : 0≤R.β := (couplingThreshold_pos.trans_le R.coupling).le
+  have hsβ := mul_le_mul_of_nonneg_left hs hβ0
+  have hcβ := mul_le_mul_of_nonneg_left hc hβ0
+  have hA' := mul_le_mul_of_nonneg_left hA (show 0≤32+8192*Real.exp 8 by positivity)
+  unfold plaquetteBudget frozenPlaquetteBudget thermalPlaquetteBudget plaquetteGradientMajorant
+  nlinarith [mul_le_mul_of_nonneg_left hsβ (show 0≤512*Real.exp 8 by positivity)]
+
+lemma plaquette_variance_le_thermal {A : ℝ} (hA0 : 0≤A) (hA : R.β*R.r^2≤A)
+    (hcurv : ∀p : Plaquette 4 (doubleIndex R.n),
+      (∃l∈R.links,l.val.val∈support p) → curvatureSize R.n R.coarse R.reference p≤R.r)
+    (p : Plaquette 4 (doubleIndex R.n)) :
+    variance (R.plaquette p) R.law≤thermalPlaquetteBudget A := by
+  by_cases hp : ∃l∈R.links,l.val.val∈support p
+  · exact (R.plaquette_variance_le p).trans (R.plaquetteBudget_le_thermal hA p (hcurv p hp))
+  · have he : (R.plaquette p : R.Field → ℝ)=fun _ =>
+        R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links R.exterior 0) := by
+      funext a
+      exact congrArg (fun x : ℝ => R.β*x)
+        (R.plaquette_freeze_eq_of_disjoint p hp R.exterior (closedBallPiInclusion R.r a) 0)
+    have := R.probability
+    rw [he,←covariance_self measurable_const.aemeasurable,covariance_const_left]
+    exact thermalPlaquetteBudget_nonneg hA0
+
+/-- Constants are fixed before the volume, retained links and good region.
+Only the reference curvature touching the integrated region must be thermal. -/
+theorem plaquette_covariance_thermal_le {A : ℝ} (hA0 : 0≤A) (hA : R.β*R.r^2≤A)
+    (hcurv : ∀p : Plaquette 4 (doubleIndex R.n),
+      (∃l∈R.links,l.val.val∈support p) → curvatureSize R.n R.coarse R.reference p≤R.r)
+    (p q : Plaquette 4 (doubleIndex R.n)) :
+    |covariance (R.plaquette p) (R.plaquette q) R.law|≤
+      (thermalPlaquetteBudget A*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*WilsonMaxwellBlock.Spatial.separation p q) :=
+  R.covariance_decay (linkAt p 0) (linkAt q 0) (R.plaquette p) (R.plaquette q)
+    (R.plaquette_ball p) (R.plaquette_ball q) (thermalPlaquetteBudget_nonneg hA0)
+    (R.plaquette_variance_le_thermal hA0 hA hcurv p) (R.plaquette_variance_le_thermal hA0 hA hcurv q)
+
+end FrozenChart
+
+/-- The spatial weight is fixed independently of the thermal amplitude and geometry. -/
+def thermalSpatialRate : ℝ := covarianceRate/2
+lemma thermalSpatialRate_pos : 0<thermalSpatialRate := div_pos covarianceRate_pos (by norm_num)
+def thermalSpatialConstant (A : ℝ) : ℝ :=
+  (thermalPlaquetteBudget A*Real.exp (heatBathRate/2))*
+    (16*exponentialVolumeBound 4 thermalSpatialRate)
+
+namespace FrozenChart
+variable (R : FrozenChart)
+
+/-- The complete local covariance row has a fixed thermal budget, including
+all orientations and near/diagonal plaquettes. -/
+theorem plaquette_covariance_thermal_weighted_sum {A : ℝ} (hA0 : 0≤A)
+    (hA : R.β*R.r^2≤A)
+    (hcurv : ∀p : Plaquette 4 (doubleIndex R.n),
+      (∃l∈R.links,l.val.val∈support p) → curvatureSize R.n R.coarse R.reference p≤R.r)
+    (p : Plaquette 4 (doubleIndex R.n)) :
+    (∑q : Plaquette 4 (doubleIndex R.n),
+      Real.exp (thermalSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance (R.plaquette p) (R.plaquette q) R.law|)≤thermalSpatialConstant A := by
+  have hb (q : Plaquette 4 (doubleIndex R.n)) :
+      Real.exp (thermalSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance (R.plaquette p) (R.plaquette q) R.law|≤
+      (thermalPlaquetteBudget A*Real.exp (heatBathRate/2))*
+        Real.exp (-thermalSpatialRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+    apply (mul_le_mul_of_nonneg_left
+      (R.plaquette_covariance_thermal_le hA0 hA hcurv p q) (Real.exp_nonneg _)).trans_eq
+    rw [mul_left_comm,←Real.exp_add]
+    congr 2
+    unfold thermalSpatialRate
+    ring
+  apply (Finset.sum_le_sum (fun q _ => hb q)).trans
+  rw [←Finset.mul_sum]
+  exact mul_le_mul_of_nonneg_left
+    (WilsonMaxwellBlock.Spatial.sum_exp_separation_le thermalSpatialRate_pos p)
+    (mul_nonneg (thermalPlaquetteBudget_nonneg hA0) (Real.exp_nonneg _))
+
+/-- The same row bound holds for the original held exterior; only its protective
+collar must agree with the small exterior used by the local certificate. -/
+theorem plaquette_covariance_thermal_weighted_sum_of_collar {A : ℝ} (hA0 : 0≤A)
+    (hA : R.β*R.r^2≤A)
+    (hcurv : ∀p : Plaquette 4 (doubleIndex R.n),
+      (∃l∈R.links,l.val.val∈support p) → curvatureSize R.n R.coarse R.reference p≤R.r)
+    (b : LogField R.n) (hb : ∀l∉R.links,‖b l‖<Real.pi)
+    (hcollar : collarExterior R.n R.links b=R.exterior)
+    (p : Plaquette 4 (doubleIndex R.n)) :
+    (∑q : Plaquette 4 (doubleIndex R.n),
+      Real.exp (thermalSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        |covariance
+          (fun a => R.β*plaquetteAction R.n R.coarse R.reference p (freezeCoordinates R.links b a))
+          (fun a => R.β*plaquetteAction R.n R.coarse R.reference q (freezeCoordinates R.links b a))
+          (frozenLaw R.n R.β R.r R.coarse R.reference R.links b)|)≤thermalSpatialConstant A := by
+  simp_rw [R.plaquette_covariance_eq_collar b hb hcollar]
+  exact R.plaquette_covariance_thermal_weighted_sum hA0 hA hcurv p
+
+end FrozenChart
+
 end RelativeBackground
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
