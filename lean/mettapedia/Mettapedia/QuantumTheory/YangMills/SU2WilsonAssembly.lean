@@ -1021,6 +1021,86 @@ theorem coarseDensity_gauge (n : ℕ) (β : ℝ)
   exact blockedDensity_gauge n (fineDensity n β) (fineDensity_gauge n β) g c
 
 
+/-! ## Gauge symmetry of the actual coarse marginal -/
+
+section CoarseGaugeMoments
+open WilsonBlockGauge SU2WilsonBlockIntegration
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Gauge invariance of the generated law leaves each unfixed link invariant
+under arbitrary left multiplication. -/
+lemma integral_coarseLaw_eval_mul (n : ℕ) (β : ℝ) (l : Link 4 n)
+    (g : SU2) (F : C(SU2,ℝ)) :
+    (∫c,F (g*c l) ∂coarseLaw n β)=∫c,F (c l) ∂coarseLaw n β := by
+  let G : Site 4 n → SU2 := fun x => if x=l.1 then g else 1
+  have hne : l.1+step l.2≠l.1 := by
+    have : Fact (1<n+3) := ⟨by omega⟩
+    intro h
+    have hh := congrFun h l.2
+    have hz : (1:ZMod (n+3))=0 := by simpa only [Pi.add_apply,step,ite_true,add_eq_left] using hh
+    exact one_ne_zero hz
+  have he (c : CoarseConfig n) : WilsonDyadicGeometry.gaugeAct G c l=g*c l := by
+    simp [WilsonDyadicGeometry.gaugeAct,G,hne]
+  have hm : MeasurePreserving (WilsonDyadicGeometry.gaugeAct G)
+      (volume : Measure (CoarseConfig n)) volume :=
+    measurePreserving_pi (fun _ => (volume : Measure SU2)) (fun _ => volume)
+      (fun j => (measurePreserving_mul_right volume _).comp (measurePreserving_mul_left volume _))
+  let H : C(CoarseConfig n,ℝ) := ⟨fun c => coarseDensity n β c*F (c l),by fun_prop⟩
+  have hi := integral_map_of_stronglyMeasurable (μ := (volume : Measure (CoarseConfig n)))
+    hm.measurable H.continuous.stronglyMeasurable
+  rw [hm.map_eq] at hi
+  have hnum : (∫c,coarseDensity n β c*F (g*c l))=∫c,coarseDensity n β c*F (c l) := by
+    simpa only [H,ContinuousMap.coe_mk,coarseDensity_gauge,he] using hi.symm
+  rw [coarseLaw,normalizedLaw_eq_tilted_log volume (coarseDensity n β) (coarseDensity_pos n β)]
+  simp only [integral_tilted_eq_ratio,Real.exp_log (coarseDensity_pos n β _),hnum]
+
+/-- Every unfixed retained link has exactly the original Haar distribution. -/
+lemma integral_coarseLaw_eval (n : ℕ) (β : ℝ) (l : Link 4 n) (F : C(SU2,ℝ)) :
+    (∫c,F (c l) ∂coarseLaw n β)=∫g,F g := by
+  have hi : Integrable (fun p : SU2 × CoarseConfig n => F (p.1*p.2 l))
+      (volume.prod (coarseLaw n β)) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  calc
+    _ = ∫g : SU2,∫c,F (g*c l) ∂coarseLaw n β := by
+      simp_rw [integral_coarseLaw_eval_mul]
+      simp
+    _ = ∫c,(∫g : SU2,F (g*c l)) ∂coarseLaw n β := integral_integral_swap hi
+    _ = _ := by simp_rw [integral_mul_right_eq_self];simp
+
+lemma integral_coarseLaw_traceScore (n : ℕ) (β : ℝ) (l : Link 4 n) :
+    (∫c,traceScore (c l) ∂coarseLaw n β)=0 := by
+  change (∫c,(⟨traceScore,continuous_traceScore⟩ : C(SU2,ℝ)) (c l) ∂coarseLaw n β)=0
+  rw [integral_coarseLaw_eval]
+  exact integral_traceScore_zero
+
+/-- The unfixed coarse-link second moment is exactly Haar-sized, at every
+coupling. It is not a thermal fluctuation about the identity. -/
+theorem integral_coarseLaw_length_sq (n : ℕ) (β : ℝ) (l : Link 4 n) :
+    (∫c,length (c l)^2 ∂coarseLaw n β)=4 := by
+  have he (c : CoarseConfig n) : length (c l)^2=4*(traceScore (c l)+1) := by
+    rw [length_sq_potential,traceScore_eq_potential_sub_one]
+    ring
+  simp_rw [he]
+  rw [integral_const_mul,integral_add]
+  · simp [integral_coarseLaw_traceScore]
+  · exact IntegralKernel.integrable_continuous_fun _ (continuous_traceScore.comp (continuous_apply l))
+  · exact integrable_const 1
+
+theorem integral_coarseLaw_scaled_length_sq (n : ℕ) (β : ℝ) (l : Link 4 n) :
+    (∫c,β*length (c l)^2 ∂coarseLaw n β)=4*β := by
+  rw [integral_const_mul,integral_coarseLaw_length_sq,mul_comm]
+
+/-- Averaging against the actual coarse law does not repair an
+identity-centered retained-link thermal budget. -/
+theorem not_uniform_averaged_identity_centered_background (n : ℕ) (β₀ C : ℝ) :
+    ∃β : ℝ,0<β ∧ β₀≤β ∧
+      C<(∫c,β*length (c (0,0))^2 ∂coarseLaw n β) := by
+  refine ⟨|β₀|+|C|+1,by positivity,by linarith [le_abs_self β₀,abs_nonneg C],?_⟩
+  rw [integral_coarseLaw_scaled_length_sq]
+  linarith [le_abs_self C,abs_nonneg C,abs_nonneg β₀]
+
+end CoarseGaugeMoments
+
 namespace TreeGauge
 open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
 open WilsonBlockElimination CompactTransferGap
@@ -2060,7 +2140,7 @@ end ScaleTwo
 #print axioms covariance_route
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly
 
-/-! ## Local weak-coupling concentration on the identity fiber -/
+/-! ## Local Wilson energies and exact coarse-curvature transport -/
 
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
 open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
@@ -2081,6 +2161,57 @@ theorem plaquetteAction_gauge {n : ℕ} (p : Plaquette 4 n) (g : Site 4 n → SU
     plaquetteAction p (WilsonDyadicGeometry.gaugeAct g U) = plaquetteAction p U := by
   simp only [plaquetteAction, ContinuousMap.add_apply, ContinuousMap.one_apply,
     plaquetteTrace_gauge]
+
+lemma plaquetteAction_blockField_le (n : ℕ) (U : FineConfig n) (p : Plaquette 4 n) :
+    plaquetteAction p (blockField U)≤4*∑j : Fin 2 × Fin 2,plaquetteAction (blockPlaquetteTile p j) U := by
+  simpa only [plaquetteAction_apply] using potential_holonomy_blockField_le U p
+
+lemma scaled_plaquetteAction_blockField_pow_le (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    (U : FineConfig n) (p : Plaquette 4 n) (k : ℕ) :
+    (β*plaquetteAction p (blockField U))^(k+1)≤
+      (4:ℝ)^(2*k+1)*∑j : Fin 2 × Fin 2,(β*plaquetteAction (blockPlaquetteTile p j) U)^(k+1) := by
+  let X (j : Fin 2 × Fin 2) := β*plaquetteAction (blockPlaquetteTile p j) U
+  have hX (j : Fin 2 × Fin 2) : 0≤X j :=
+    mul_nonneg hβ (by simpa only [plaquetteAction_apply] using (SU2WilsonBlockIntegration.potential_bounds _).1)
+  have hp : β*plaquetteAction p (blockField U)≤4*∑j,X j := by
+    have h := mul_le_mul_of_nonneg_left (plaquetteAction_blockField_le n U p) hβ
+    simpa only [X,Finset.mul_sum,mul_left_comm β 4] using h
+  have hp0 : 0≤β*plaquetteAction p (blockField U) :=
+    mul_nonneg hβ (by simpa only [plaquetteAction_apply] using (SU2WilsonBlockIntegration.potential_bounds _).1)
+  have hs := pow_sum_le_card_mul_sum_pow (s:=Finset.univ) (f:=X) (fun j _ => hX j) k
+  norm_num only [Finset.card_univ,Fintype.card_prod,Fintype.card_fin,Nat.cast_mul,Nat.cast_ofNat] at hs
+  calc
+    _ ≤ (4*∑j,X j)^(k+1) := pow_le_pow_left₀ hp0 hp _
+    _ = (4:ℝ)^(k+1)*(∑j,X j)^(k+1) := mul_pow _ _ _
+    _ ≤ (4:ℝ)^(k+1)*((4:ℝ)^k*∑j,X j^(k+1)) := mul_le_mul_of_nonneg_left hs (by positivity)
+    _ = _ := by rw [←mul_assoc,←pow_add];congr 2;omega
+
+lemma integral_coarseLaw_block (n : ℕ) (β : ℝ) (F : C(CoarseConfig n,ℝ)) :
+    (∫c,F c ∂coarseLaw n β)=∫U,F (blockField U) ∂fineLaw n β := by
+  have hm := measurePreserving_blockField_coarseLaw n β
+  have hi := integral_map_of_stronglyMeasurable (μ:=fineLaw n β) hm.measurable F.continuous.stronglyMeasurable
+  rw [hm.map_eq] at hi
+  exact hi
+
+/-- Physical coarse-curvature moments are paid by their actual fine Wilson
+moments, with no restriction on the retained field or the lattice volume. -/
+theorem coarseLaw_scaled_plaquette_moment_le (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    (p : Plaquette 4 n) (k : ℕ) :
+    (∫c,(β*plaquetteAction p c)^(k+1) ∂coarseLaw n β)≤
+      (4:ℝ)^(2*k+1)*∑j : Fin 2 × Fin 2,
+        ∫U,(β*plaquetteAction (blockPlaquetteTile p j) U)^(k+1) ∂fineLaw n β := by
+  let F : C(CoarseConfig n,ℝ) := ⟨fun c => (β*plaquetteAction p c)^(k+1),by fun_prop⟩
+  change (∫c,F c ∂coarseLaw n β)≤_
+  rw [integral_coarseLaw_block]
+  have hi (j : Fin 2 × Fin 2) : Integrable
+      (fun U : FineConfig n => (β*plaquetteAction (blockPlaquetteTile p j) U)^(k+1)) (fineLaw n β) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hf : Integrable (fun U : FineConfig n => F (blockField U)) (fineLaw n β) :=
+    IntegralKernel.integrable_continuous_fun _ (F.continuous.comp (by unfold blockField;fun_prop))
+  have h := integral_mono hf ((integrable_finsetSum _ (fun j _ => hi j)).const_mul ((4:ℝ)^(2*k+1)))
+    (fun U => scaled_plaquetteAction_blockField_pow_le n hβ U p k)
+  rw [integral_const_mul,integral_finsetSum _ (fun j _ => hi j)] at h
+  exact h
 
 /-- The complete Wilson action, with each positive plaquette counted once. -/
 def totalAction (n : ℕ) : C(Link 4 n → SU2, ℝ) :=

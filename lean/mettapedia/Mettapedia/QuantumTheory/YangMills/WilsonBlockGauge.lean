@@ -497,6 +497,77 @@ theorem neighborhood_incidence_le (p : Plaquette 4 (doubleIndex n)) :
   simpa [X, Fintype.card_prod, Fintype.card_fun, Fintype.card_fin] using
     Fintype.card_le_of_injective f hf
 
+/-! ## Curvature under exact scale-two blocking -/
+
+section CoarseCurvature
+variable {d : ℕ}
+
+/-- The four elementary fine plaquettes tiling one ordered coarse plaquette. -/
+def blockPlaquetteTile (p : Plaquette d n) (i : Fin 2 × Fin 2) : Plaquette d (doubleIndex n) :=
+  (doubleSite p.1+(if i.1=1 then step p.2.1.1 else 0)+
+    (if i.2=1 then step p.2.1.2 else 0),p.2)
+
+/-- Exact noncommutative tiling of the scale-two plaquette. The conjugating
+paths are retained in their original order. -/
+theorem holonomy_blockField (U : Link d (doubleIndex n) → E) (p : Plaquette d n) :
+    holonomy (fun i => blockField U (linkAt p i))=
+      let a := U (doubleSite p.1,p.2.1.1)
+      let b := U (doubleSite p.1,p.2.1.2)
+      let c := U (doubleSite p.1+step p.2.1.2,p.2.1.1)
+      (a*holonomy (fun i => U (linkAt (blockPlaquetteTile p (1,0)) i))*a⁻¹)*
+      holonomy (fun i => U (linkAt (blockPlaquetteTile p (0,0)) i))*
+      ((b*c)*holonomy (fun i => U (linkAt (blockPlaquetteTile p (1,1)) i))*(b*c)⁻¹)*
+      (b*holonomy (fun i => U (linkAt (blockPlaquetteTile p (0,1)) i))*b⁻¹) := by
+  simp only [holonomy,linkAt,blockField,blockEdge_zero,blockEdge_one,
+    blockPlaquetteTile,Fin.isValue,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.vecHead,Matrix.vecTail,
+    Function.comp_apply,Matrix.cons_val_succ,ite_true,ite_false,zero_ne_one,
+    add_zero,doubleSite_add,doubleSite_step]
+  simp only [add_comm,add_left_comm]
+  group
+
+/-- Gauge-invariant coarse curvature is bounded by the four physical fine
+curvatures, with a constant independent of the torus size and background. -/
+theorem seminorm_holonomy_blockField_le (δ : GroupSeminorm E)
+    (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U : Link d (doubleIndex n) → E) (p : Plaquette d n) :
+    δ (holonomy (fun i => blockField U (linkAt p i)))≤
+      ∑j : Fin 2 × Fin 2,δ (holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i))) := by
+  rw [holonomy_blockField]
+  dsimp only
+  let a := U (doubleSite p.1,p.2.1.1)
+  let b := U (doubleSite p.1,p.2.1.2)
+  let c := U (doubleSite p.1+step p.2.1.2,p.2.1.1)
+  let h (j : Fin 2 × Fin 2) := holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i))
+  have h1 := map_mul_le_add δ (a*h (1,0)*a⁻¹) (h (0,0))
+  have h2 := map_mul_le_add δ ((a*h (1,0)*a⁻¹)*h (0,0)) ((b*c)*h (1,1)*(b*c)⁻¹)
+  have h3 := map_mul_le_add δ (((a*h (1,0)*a⁻¹)*h (0,0))*((b*c)*h (1,1)*(b*c)⁻¹)) (b*h (0,1)*b⁻¹)
+  simp only [hc] at h1 h2 h3
+  change δ (((a*h (1,0)*a⁻¹)*h (0,0))*((b*c)*h (1,1)*(b*c)⁻¹)*(b*h (0,1)*b⁻¹))≤∑j,δ (h j)
+  simp only [Fintype.sum_prod_type,Fin.sum_univ_two]
+  linarith
+
+
+theorem seminorm_holonomy_blockField_sq_le (δ : GroupSeminorm E)
+    (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U : Link d (doubleIndex n) → E) (p : Plaquette d n) :
+    δ (holonomy (fun i => blockField U (linkAt p i)))^2≤
+      4*∑j : Fin 2 × Fin 2,δ (holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i)))^2 := by
+  have h := seminorm_holonomy_blockField_le δ hc U p
+  have hn := apply_nonneg δ (holonomy (fun i => blockField U (linkAt p i)))
+  have hs := sq_sum_le_card_mul_sum_sq (s:=Finset.univ)
+    (f:=fun j : Fin 2 × Fin 2 => δ (holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i))))
+  norm_num only [Finset.card_univ,Fintype.card_prod,Fintype.card_fin,Nat.cast_mul,Nat.cast_ofNat] at hs
+  exact ((sq_le_sq₀ hn (hn.trans h)).mpr h).trans hs
+
+theorem potential_holonomy_blockField_le (U : Link d (doubleIndex n) → SU2) (p : Plaquette d n) :
+    SU2WilsonBlockIntegration.potential (holonomy (fun i => blockField U (linkAt p i)))≤
+      4*∑j : Fin 2 × Fin 2,SU2WilsonBlockIntegration.potential
+        (holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i))) := by
+  have h := seminorm_holonomy_blockField_sq_le length length_conjugate U p
+  simp only [length_sq_potential,←Finset.mul_sum] at h
+  linarith
+
+end CoarseCurvature
+
 /-- A cellwise reference lift of the retained coarse links. It records the
 coarse contribution left by the ordered path comparison. -/
 def referenceLift (c : Link 4 n → E) (l : Link 4 (doubleIndex n)) : E :=
