@@ -1107,4 +1107,133 @@ theorem activationLaw_joint_event_le (μ : Measure Ω) [IsProbabilityMeasure μ]
 
 end ActivationLaws
 
+
+
+section MarkedActivationConnections
+set_option backward.isDefEq.respectTransparency true
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical Topology ENNReal BigOperators
+
+section
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+variable {Ω X I : Type*} [MeasurableSpace Ω] [Fintype X] [DecidableEq X] [Fintype I] [DecidableEq I]
+
+/-- A deterministic physical bad mask and conditional shell labels are one
+finite witness family; the physical events need not be independent. -/
+def combinedActivation (B : Ω → Finset X) (z : Ω×(I → Bool)) : X⊕I → Prop
+  | .inl x => x∈B z.1
+  | .inr i => z.2 i=true
+
+omit [MeasurableSpace Ω] [Fintype X] [Fintype I] in
+lemma combinedActivation_event (B : Ω → Finset X) (S : Finset (X⊕I)) :
+    {z : Ω×(I → Bool) | ∀i∈S,combinedActivation B z i}=
+      {z | S.toLeft⊆B z.1 ∧ ∀i∈S.toRight,z.2 i=true} := by
+  ext z
+  constructor
+  · intro h
+    exact ⟨fun x hx => h (.inl x) (Finset.mem_toLeft.mp hx),
+      fun i hi => h (.inr i) (Finset.mem_toRight.mp hi)⟩
+  · rintro ⟨hB,ha⟩ i hi
+    cases i with
+    | inl x => exact hB (Finset.mem_toLeft.mpr hi)
+    | inr i => exact ha i (Finset.mem_toRight.mpr hi)
+
+lemma measurableSet_combinedActivation_event (B : Ω → Finset X) (hB : Measurable B)
+    (S : Finset (X⊕I)) : MeasurableSet {z : Ω×(I → Bool) | ∀i∈S,combinedActivation B z i} := by
+  rw [combinedActivation_event]
+  have hm : MeasurableSet {x : Ω | S.toLeft⊆B x} :=
+    hB (Set.toFinite {T : Finset X | S.toLeft⊆T}).measurableSet
+  have ha : MeasurableSet {a : I → Bool | ∀i∈S.toRight,a i=true} := (Set.toFinite _).measurableSet
+  exact (hm.preimage measurable_fst).inter (ha.preimage measurable_snd)
+
+/-- Original physical joint tails and pointwise shell activation bounds
+combine multiplicatively under the exact finite label extension. -/
+theorem combinedActivation_tail_le (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → Finset X) (hB : Measurable B) {ρ : ℝ} (_hρ : 0≤ρ)
+    (hbad : ∀S : Finset X,μ.real {x | S⊆B x}≤ρ^S.card)
+    (p : I → Ω → ℝ) (hp : ∀i,Measurable (p i)) (hp0 : ∀i x,0≤p i x) (hp1 : ∀i x,p i x≤1)
+    (b : I → ℝ) (hb0 : ∀i,0≤b i) (hb : ∀i x,p i x≤b i) (S : Finset (X⊕I)) :
+    (activationLaw μ p).real {z | ∀i∈S,combinedActivation B z i}≤
+      ∏i∈S,Sum.elim (fun _ => ρ) b i := by
+  rw [combinedActivation_event]
+  have hm : MeasurableSet {x : Ω | S.toLeft⊆B x} :=
+    hB (Set.toFinite {T : Finset X | S.toLeft⊆T}).measurableSet
+  have h := activationLaw_joint_event_le μ p hp hp0 hp1 b hb S.toRight _ hm
+  apply h.trans
+  have h' := mul_le_mul_of_nonneg_left (hbad S.toLeft) (Finset.prod_nonneg (s := S.toRight) (fun i _ => hb0 i))
+  apply h'.trans_eq
+  rw [Finset.prod_sum_eq_prod_toLeft_mul_prod_toRight]
+  simp only [Sum.elim_inl,Sum.elim_inr,Finset.prod_const]
+  ring
+
+/-- Square-root witness costs give the marked joint tail from one physical
+second-moment bound, without changing or conditioning the original law. -/
+theorem combinedActivation_marked_tail_le (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (B : Ω → Finset X) (hB : Measurable B) {ρ : ℝ} (hρ : 0≤ρ)
+    (hbad : ∀S : Finset X,μ.real {x | S⊆B x}≤ρ^S.card)
+    (p : I → Ω → ℝ) (hp : ∀i,Measurable (p i)) (hp0 : ∀i x,0≤p i x) (hp1 : ∀i x,p i x≤1)
+    (b : I → ℝ) (hb0 : ∀i,0≤b i) (hb : ∀i x,p i x≤b i)
+    {F : Ω×(I → Bool) → ℝ} (hF : MemLp F 2 (activationLaw μ p)) {M : ℝ} (hM : 0≤M)
+    (hsecond : (∫z,(F z)^2 ∂activationLaw μ p)≤M^2) (S : Finset (X⊕I)) :
+    ((activationLaw μ p).withDensity (fun z => ENNReal.ofReal |F z|)).real
+      {z | ∀i∈S,combinedActivation B z i}≤M*(∏i∈S,Real.sqrt (Sum.elim (fun _ => ρ) b i)) := by
+  have := activationLaw_probability μ p hp hp0 hp1
+  apply abs_marked_measure_tail_le _ hF hM (Finset.prod_nonneg (fun i _ => Real.sqrt_nonneg _)) hsecond
+    _ (measurableSet_combinedActivation_event B hB S)
+  have ht := combinedActivation_tail_le μ B hB hρ hbad p hp hp0 hp1 b hb0 hb S
+  apply ht.trans_eq
+  rw [←Finset.prod_pow]
+  apply Finset.prod_congr rfl
+  intro i hi
+  symm
+  apply Real.sq_sqrt
+  cases i with
+  | inl x => exact hρ
+  | inr i => exact hb0 i
+
+
+end
+
+section
+variable {I X Y Ω : Type*} [Fintype I] [DecidableEq I] [Fintype X] [DecidableEq X]
+  [PseudoMetricSpace Y] [MeasurableSpace Ω]
+
+/-- A finite source patch costs only its cardinality; the target patch is
+already absorbed by the endpoint sum in the support-path estimate. -/
+theorem support_patch_connection_le
+    (μ : Measure Ω) [IsFiniteMeasure μ] (K : I → Finset X) (hK : ∀i,(K i).Nonempty)
+    (active : Ω → I → Prop) (pos : X → Y) (D w : I → ℝ)
+    (hD : ∀i,∀x∈K i,∀y∈K i,dist (pos x) (pos y)≤D i) (hw : ∀i,0≤w i)
+    {δ M q s : ℝ} (hδ : 0≤δ) (hM : 0≤M) (hq : 0≤q) (hq1 : q<1)
+    (hrow : ∀x,(∑i : I,if x∈K i then
+      (Real.exp (δ*D i)*w i)*((K i).card:ℝ) else 0)≤q)
+    (htail : ∀S : Finset I,μ.real {ω | ∀i∈S,active ω i}≤M*(∏i∈S,w i))
+    (P Q : Finset X) (hPQ : Disjoint P Q)
+    (hsep : ∀x∈P,∀y∈Q,s≤dist (pos x) (pos y)) :
+    μ.real {ω | ∃x∈P,∃y∈Q,(selectedSupportGraph K (active ω)).Reachable x y}≤
+      (P.card:ℝ)*M*Real.exp (-δ*s)*(q/(1-q)) := by
+  let E := fun x : P => {ω | ∃y∈Q,(selectedSupportGraph K (active ω)).Reachable x.val y}
+  have he : {ω | ∃x∈P,∃y∈Q,(selectedSupportGraph K (active ω)).Reachable x y}=⋃x : P,E x := by
+    ext ω
+    simp only [Set.mem_ofPred_eq,Set.mem_iUnion,E]
+    constructor
+    · rintro ⟨x,hx,y,hy,hxy⟩
+      exact ⟨⟨x,hx⟩,y,hy,hxy⟩
+    · rintro ⟨x,y,hy,hxy⟩
+      exact ⟨x.val,x.property,y,hy,hxy⟩
+  rw [he]
+  apply (measureReal_iUnion_fintype_le E).trans
+  have h (x : P) : μ.real (E x)≤M*Real.exp (-δ*s)*(q/(1-q)) :=
+    support_connection_from_le μ K hK active pos D w hD hw hδ hM hq hq1 hrow htail x.val Q
+      (fun hxQ => (Finset.disjoint_left.mp hPQ) x.property hxQ) (hsep x.val x.property)
+  apply (Finset.sum_le_sum (fun x _ => h x)).trans_eq
+  simp only [Finset.sum_const,Finset.card_univ,Fintype.card_coe,nsmul_eq_mul]
+  ring
+
+end
+
+end MarkedActivationConnections
+
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

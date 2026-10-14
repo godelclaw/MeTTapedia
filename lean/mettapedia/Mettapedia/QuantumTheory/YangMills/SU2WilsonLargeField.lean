@@ -5,28 +5,27 @@ import Mettapedia.ProbabilityTheory.FiniteWitnesses
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Connected large-field costs for the Wilson identity fiber
+# Local reconstruction for the Wilson identity fiber
 
-Rooted logarithmic links have curvature witnesses. The original normalized
-identity-fiber measure supplies the joint plaquette tail. Finite witness
-counting pays overlap, and a second witness estimate pays a protective layer.
-At an explicit volume-independent coupling threshold the resulting suppression
-beats connected-set entropy. These are unconditional pattern estimates; no
-uniform conditional large-field bound is asserted.
+The original normalized identity-fiber law supplies joint curvature tails.
+Finite witnesses pay orientations, overlap and protective layers without an
+independence hypothesis. Exact local Haar elimination retains the action,
+Jacobian, vacuum factors, normalizers and shifted conditional means.
 
-Exact bad-pattern conditioning gives the generated local Haar kernels. Their
-shifted means are paid by original thermal moments, yielding an exponential
-spatial row bound for the averaged discarded covariance. The remaining
-transported-mean covariance is explicit in the exact unconditioned identity;
-the full original-law spatial row bound is not inferred from pattern tails.
-Simultaneous logarithmic sources also control finite boundary interactions
-at sufficient separation. A common envelope covers both signs and retains
-local incidence factorials. Its second moment pays rare-event indicators under
-the same original law. The entire fixed-distance covariance row, including
-diagonals, has a volume-uniform budget; the distant transported term remains.
-Marked protected bad connections have a spatially summable cost. An auxiliary
-thermal inner cutoff gives deterministic good-collar bounds uniform in beta;
-the fixed outer validity chart and the original Wilson law remain explicit.
+A fixed outer working chart and a thermal inner cutoff give local mixing
+bounds beside protected good regions. The generated normalizer is resolved
+into supported shells. Two replicas and conditional finite labels preserve
+its full density. Disconnected marked contributions cancel by an exact local
+replica swap; distinct-label support paths then sum the connected terms.
+Original fourth moments pay the physical marks under this same law.
+
+`conditional_plaquette_covariance_weighted_sum` bounds the complete covariance
+row of beta-normalized plaquette energies under the original identity-fiber
+law, including nearby and diagonal terms. Its positive rate, finite constant
+and coupling threshold precede every volume and coupling. No whole-volume
+small-chart conditioning remains, and a positive-variance plaquette survives.
+Arbitrary retained backgrounds, Gaussian comparison and repeated-scale
+observable transport require further estimates.
 -/
 
 set_option autoImplicit false
@@ -4264,8 +4263,8 @@ lemma generatedNormalizerShell_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (
   · rw [ite_eq_right ha,ite_eq_right (fun h => ha (hactive.mpr h))]
 
 
-/-- The local reference correction is kept as a one-coordinate term at each
-held site; it vanishes on integrated sites. -/
+/-- The reference correction is anchored at each held site and has radius-two
+activity support; it vanishes on integrated sites. -/
 def generatedReferenceTerm (n : ℕ) {r : ℝ} (_hr : 0<r) (_hrπ : r<Real.pi)
     (K : Finset (CoTreeLink n)) (j : CoTreeLink n) (v : Field n) : ℝ :=
   if j∈(markedGoodRegion n K (groupBad n r v))ᶜ then
@@ -5119,5 +5118,735 @@ lemma reconstructionPatch_separation (n : ℕ) (R : ℝ) (p q : Plaquette 4 (dou
   linarith
 
 end GeneratedReplicaReconstruction
+
+
+
+section OriginalCovarianceReconstruction
+set_option backward.isDefEq.respectTransparency true
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical Topology ENNReal BigOperators
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.Combinatorics.PolymerGas
+
+abbrev ReconstructionShell (n : ℕ) := CoTreeLink n×Fin (n+3)
+
+/-- Conditional shell activation retains the actual generated normalizer. -/
+def generatedShellActivation (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (i : ReconstructionShell n) (z : Field n×Field n) : ℝ :=
+  factorActivation (pairRemainder
+    (fun j : ReconstructionShell n => generatedNormalizerShell n β hr hrπ K e j.1 thermalProtectionScale j.2.val)
+    (fun j : ReconstructionShell n => thermalShellBound j.2.val) i z)
+
+lemma measurable_generatedShellActivation (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (i : ReconstructionShell n) : Measurable (generatedShellActivation n β hr hrπ K e i) := by
+  have hm := measurable_generatedNormalizerShell n β hr hrπ K e i.1 thermalProtectionScale i.2.val
+  unfold generatedShellActivation factorActivation pairRemainder
+  fun_prop
+
+lemma generatedShellActivation_bounds (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (i : ReconstructionShell n) (z : Field n×Field n) :
+    0≤generatedShellActivation n β hr hrπ K e i z ∧
+      generatedShellActivation n β hr hrπ K e i z≤1 ∧
+      generatedShellActivation n β hr hrπ K e i z≤Real.exp (4*thermalShellBound i.2.val)-1 := by
+  let φ := fun j : ReconstructionShell n => generatedNormalizerShell n β hr hrπ K e j.1 thermalProtectionScale j.2.val
+  let c := fun j : ReconstructionShell n => thermalShellBound j.2.val
+  have hc (j : ReconstructionShell n) (v : Field n) : |φ j v|≤c j :=
+    generatedNormalizerShell_bound n thermalReconstructionAmplitude_pos hβ hr hrπ K e j.1 thermalProtectionScale j.2.val v
+  exact ⟨factorActivation_nonneg (pairRemainder_nonneg φ c hc i z),
+    factorActivation_le_one (pairRemainder_nonneg φ c hc i z),pairActivation_le φ c hc i z⟩
+
+lemma measurable_groupBad (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) : Measurable (groupBad n r) :=
+  measurable_to_countable' (measurableSet_groupBad_event n hrπ)
+lemma measurable_replicaBad (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) : Measurable (replicaBad n r) := by
+  have hm := measurable_groupBad n hrπ
+  unfold replicaBad
+  fun_prop
+lemma measurableSet_replicaBad_event (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (B : Finset (CoTreeLink n)) :
+    MeasurableSet {z : Field n×Field n | replicaBad n r z=B} :=
+  (measurable_replicaBad n hrπ) (measurableSet_singleton B)
+
+/-- Active bad coordinates and active shell labels are kept distinct. -/
+def reconstructionActive {n : ℕ} (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool) :
+    ReconstructionLabel n → Prop
+  | .inl j => j∈B
+  | .inr i => a i=true
+
+def reconstructionConnection (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) : Prop :=
+  ∃x∈reconstructionPatch n thermalProtectionScale p,∃y∈reconstructionPatch n thermalProtectionScale q,
+    (selectedSupportGraph (reconstructionSupport n) (reconstructionActive B a)).Reachable x y
+
+def reconstructionCut (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p : Plaquette 4 (doubleIndex n)) : Finset (CoTreeLink n) :=
+  selectedSupportCut (reconstructionSupport n) (reconstructionActive B a) (reconstructionPatch n thermalProtectionScale p)
+
+lemma reconstructionCut_bad (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p : Plaquette 4 (doubleIndex n)) (j : CoTreeLink n) (hj : j∈B) :
+    coTreeBall (thermalProtectionScale+4) j⊆reconstructionCut n B a p ∨
+      Disjoint (coTreeBall (thermalProtectionScale+4) j) (reconstructionCut n B a p) :=
+  selectedSupportCut_whole (reconstructionSupport n) (reconstructionActive B a)
+    (reconstructionPatch n thermalProtectionScale p) (.inl j) hj
+lemma reconstructionCut_shell (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p : Plaquette 4 (doubleIndex n)) (i : ReconstructionShell n) (hi : a i=true) :
+    coTreeBall (thermalProtectionScale+(i.2.val:ℝ)+3) i.1⊆reconstructionCut n B a p ∨
+      Disjoint (coTreeBall (thermalProtectionScale+(i.2.val:ℝ)+3) i.1) (reconstructionCut n B a p) :=
+  selectedSupportCut_whole (reconstructionSupport n) (reconstructionActive B a)
+    (reconstructionPatch n thermalProtectionScale p) (.inr i) hi
+lemma reconstructionCut_source (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p : Plaquette 4 (doubleIndex n)) :
+    reconstructionPatch n thermalProtectionScale p⊆reconstructionCut n B a p := subset_selectedSupportCut _ _ _
+lemma reconstructionCut_target (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬reconstructionConnection n B a p q) :
+    Disjoint (reconstructionPatch n thermalProtectionScale q) (reconstructionCut n B a p) :=
+  selectedSupportCut_separates _ _ _ _ hno
+lemma reconstructionCut_marked (n : ℕ) (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬reconstructionConnection n B a p q)
+    (j : CoTreeLink n) (hj : j∈coTreePlaquetteSupport p∪coTreePlaquetteSupport q) :
+    coTreeBall (thermalProtectionScale+2) j⊆reconstructionCut n B a p ∨
+      Disjoint (coTreeBall (thermalProtectionScale+2) j) (reconstructionCut n B a p) := by
+  rcases Finset.mem_union.mp hj with h|h
+  · exact Or.inl ((reconstructionPatch_ball_subset n _ p h).trans (reconstructionCut_source n B a p))
+  · exact Or.inr ((reconstructionCut_target n B a p q hno).mono_left (reconstructionPatch_ball_subset n _ q h))
+
+lemma integrable_generated_selected_pair (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (a : ReconstructionShell n → Bool) (F : C(Field n×Field n,ℝ)) :
+    Integrable (fun z => F z*(patternEliminatedWeight n β hr hrπ (markedGoodRegion n K) z.1*
+      patternEliminatedWeight n β hr hrπ (markedGoodRegion n K) z.2*
+      activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a))
+      ((volume : Measure (Field n)).prod volume) := by
+  let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+  let w := fun z : Field n×Field n => activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a
+  have hmW := measurable_patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+  have hmw := measurable_activationWeight _ (measurable_generatedShellActivation n β hr hrπ K e) a
+  have hb (z : Field n×Field n) : ‖w z‖≤1 := by
+    have hn := activationWeight_nonneg (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+      (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1) a
+    have hu := activationWeight_le_one (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+      (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1) a
+    simpa only [w,Real.norm_eq_abs,abs_of_nonneg hn] using hu
+  have hNW (z : Field n×Field n) : ‖W z.1*W z.2*w z‖≤‖reducedWeight n β 1‖^2 := by
+    rw [norm_mul,norm_mul]
+    have h := mul_le_mul (norm_patternEliminatedWeight_le n β hr hrπ (markedGoodRegion n K) z.1)
+      (norm_patternEliminatedWeight_le n β hr hrπ (markedGoodRegion n K) z.2) (norm_nonneg _) (norm_nonneg _)
+    calc
+      _ ≤(‖reducedWeight n β 1‖*‖reducedWeight n β 1‖)*1 := mul_le_mul h (hb z) (norm_nonneg _) (mul_self_nonneg _)
+      _ =_ := by ring
+  exact (IntegralKernel.integrable_continuous_fun _ F.continuous).mul_bdd
+    (((hmW.comp measurable_fst).mul (hmW.comp measurable_snd)).mul hmw).aestronglyMeasurable
+    (ae_of_all _ hNW)
+
+/-- On a fixed union of bad coordinates and a disconnected label pattern,
+the complete selected replica numerator cancels against product Haar. -/
+theorem generated_disconnected_pair_integral (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬reconstructionConnection n B a p q) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+    (∫z in {z : Field n×Field n | replicaBad n (thermalRadius thermalReconstructionAmplitude β) z=B},
+      (reducedPlaquette n β p z.1-reducedPlaquette n β p z.2)*
+      (reducedPlaquette n β q z.1-reducedPlaquette n β q z.2)*
+      (W z.1*W z.2*activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a)
+      ∂(volume : Measure (Field n)).prod volume)=0 := by
+  dsimp only
+  let S := reconstructionCut n B a p
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  have hP : coTreePlaquetteSupport p⊆S :=
+    (reconstructionPatch_contains n thermalProtectionScale_pos.le p).trans (reconstructionCut_source n B a p)
+  have hQ : Disjoint (coTreePlaquetteSupport q) S :=
+    (reconstructionCut_target n B a p q hno).mono_left (reconstructionPatch_contains n thermalProtectionScale_pos.le q)
+  apply replica_event_cancellation (volume : Measure SU2) S (coTreePlaquetteSupport p) (coTreePlaquetteSupport q)
+    (reducedPlaquette n β p) (reducedPlaquette n β q) (reducedPlaquette_local n β p) (reducedPlaquette_local n β q)
+    hP hQ _ (measurableSet_replicaBad_event n hrπ.le B)
+  · intro z
+    simp only [Set.mem_ofPred_eq,replicaBad_swap]
+  · intro z hz
+    apply generated_selected_density_swap n hβ hr hrπ K S e a z
+    · intro j hj
+      rw [show replicaBad n (thermalRadius thermalReconstructionAmplitude β) z=B from hz] at hj
+      exact reconstructionCut_bad n B a p j hj
+    · exact reconstructionCut_marked n B a p q hno
+    · exact reconstructionCut_shell n B a p
+  · let F : C(Field n×Field n,ℝ) := ⟨fun z =>
+        (reducedPlaquette n β p z.1-reducedPlaquette n β p z.2)*
+        (reducedPlaquette n β q z.1-reducedPlaquette n β q z.2),by fun_prop⟩
+    exact (integrable_generated_selected_pair n hβ hr hrπ K e a F).integrableOn
+open Mettapedia.Combinatorics.PolymerGas
+
+lemma card_coTreePlaquetteSupport_le {n : ℕ} (p : Plaquette 4 (doubleIndex n)) :
+    (coTreePlaquetteSupport p).card≤4 := by
+  let e : CoTreeLink n ↪ Link 4 (doubleIndex n) :=
+    ⟨fun k => k.val.val,fun _ _ h => Subtype.ext (Subtype.ext h)⟩
+  have hs : (coTreePlaquetteSupport p).map e⊆support p := by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_map.mp hk
+    exact (Finset.mem_filter.mp hl).2
+  have h := (Finset.card_le_card hs).trans (card_support_le p)
+  simpa only [Finset.card_map] using h
+
+lemma reconstructionPatch_card_le (n : ℕ) (R : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    (reconstructionPatch n R p).card≤4*ballCardBound (R+2) := by
+  apply Finset.card_biUnion_le.trans
+  calc
+    (∑j∈coTreePlaquetteSupport p,(coTreeBall (R+2) j).card)≤∑_j∈coTreePlaquetteSupport p,ballCardBound (R+2) :=
+      Finset.sum_le_sum (fun j _ => card_coTreeBall_bound _ j)
+    _ =(coTreePlaquetteSupport p).card*ballCardBound (R+2) := by simp
+    _ ≤_ := Nat.mul_le_mul_right _ (card_coTreePlaquetteSupport_le p)
+
+lemma reconstructionPatch_disjoint_of_separation (n : ℕ) (R : ℝ) (p q : Plaquette 4 (doubleIndex n))
+    (hsep : 2*R+6<WilsonMaxwellBlock.Spatial.separation p q) :
+    Disjoint (reconstructionPatch n R p) (reconstructionPatch n R q) := by
+  apply Finset.disjoint_left.mpr
+  intro j hjp hjq
+  have h := reconstructionPatch_separation n R p q hjp hjq
+  rw [dist_self] at h
+  linarith
+
+
+/-- The original normalized plaquette fourth moment survives rooted gauge
+reduction, with its thermal normalization unchanged. -/
+theorem reducedPlaquette_fourth_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫v,(reducedPlaquette n β p v)^4 ∂reducedLaw n β 1)≤energySquareBudget^2 := by
+  have he := integral_conditional_invariant n β 1 ((β • SU2WilsonAssembly.ScaleTwo.plaquetteAction p)^4)
+    (fun g U => by simp only [ContinuousMap.pow_apply,ContinuousMap.smul_apply,smul_eq_mul,plaquetteAction_gauge])
+  have h := conditional_scaled_plaquette_moment_le n hβ 4 p
+  rw [energySquareBudget_sq]
+  simpa only [ContinuousMap.pow_apply,ContinuousMap.smul_apply,smul_eq_mul,reducedPlaquette,
+    restrictMark,ContinuousMap.coe_mk,show (Nat.factorial 4 : ℝ)=24 by norm_num] using he ▸ h
+
+/-- The actual generated law retains each marked fourth moment exactly. -/
+theorem generatedPlaquette_fourth_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (K : Finset (CoTreeLink n))
+    (p : Plaquette 4 (doubleIndex n)) (hp : coTreePlaquetteSupport p⊆K) :
+    (∫v,(reducedPlaquette n β p v)^4 ∂patternEliminatedLaw n β hr hrπ (markedGoodRegion n K))≤
+      energySquareBudget^2 := by
+  have he := integral_patternEliminatedLaw n β hr hrπ (markedGoodRegion n K) (markedGoodRegion_disjoint n K)
+    ((reducedPlaquette n β p)^4) (fun B v w hvw => by
+      simp only [ContinuousMap.pow_apply]
+      rw [(reducedPlaquette_local n β p).mono (hp.trans (subset_markedGoodRegion_compl n K B)) v w hvw])
+  simpa only [ContinuousMap.pow_apply] using he.trans_le (reducedPlaquette_fourth_moment_le n hβ p)
+
+/-- The physical replica numerator, with both means retained by subtraction. -/
+def replicaPlaquetteMark (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex n)) : C(Field n×Field n,ℝ) :=
+  ⟨fun z => (reducedPlaquette n β p z.1-reducedPlaquette n β p z.2)*
+    (reducedPlaquette n β q z.1-reducedPlaquette n β q z.2),by fun_prop⟩
+
+/-- The auxiliary labels extend two replicas of the exact generated Wilson
+law. Their field marginal is proved below. -/
+def reconstructionLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) :
+    Measure ((Field n×Field n)×(ReconstructionShell n → Bool)) :=
+  let μ := patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)
+  activationLaw (μ.prod μ) (generatedShellActivation n β hr hrπ K e)
+
+lemma reconstructionLaw_probability (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) :
+    IsProbabilityMeasure (reconstructionLaw n β hr hrπ K e) := by
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  exact activationLaw_probability _ _ (measurable_generatedShellActivation n β hr hrπ K e)
+    (fun i z => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+    (fun i z => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1)
+
+/-- Every continuous observable of the generated replica field keeps its exact
+expectation after auxiliary labels are introduced. -/
+theorem integral_reconstructionLaw_fst (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (F : C(Field n×Field n,ℝ)) :
+    (∫z,F z.1 ∂reconstructionLaw n β hr hrπ K e)=
+      ∫z,F z ∂(patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)).prod
+        (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)) := by
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  exact integral_finiteWeightedExtension_fst _ _
+    (measurable_activationWeight _ (measurable_generatedShellActivation n β hr hrπ K e))
+    (fun z a => activationWeight_nonneg (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+      (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1) a)
+    (fun z => sum_activationWeight _) F (IntegralKernel.integrable_continuous_fun _ F.continuous)
+
+/-- A uniform physical second-moment bound under the joint reconstruction law.
+It comes from original plaquette moments, not a supremum over the volume. -/
+theorem reconstructionLaw_mark_second_moment_le (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n)) (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K) :
+    (∫z,(replicaPlaquetteMark n β p q z.1)^2 ∂reconstructionLaw n β hr hrπ K e)≤(4*energySquareBudget)^2 := by
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  have hb0 : 0<β := couplingThreshold_pos.trans_le ((le_max_left _ _).trans hβ)
+  have he := integral_reconstructionLaw_fst n hβ hr hrπ K e ((replicaPlaquetteMark n β p q)^2)
+  simp only [ContinuousMap.pow_apply] at he
+  rw [he]
+  have hm (p : Plaquette 4 (doubleIndex n)) := IntegralKernel.integrable_continuous_fun
+    (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)) ((reducedPlaquette n β p)^4).continuous
+  have h := replica_product_second_moment_le (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K))
+    (reducedPlaquette n β p) (reducedPlaquette n β q) (hm p) (hm q)
+    (IntegralKernel.integrable_continuous_fun _ ((replicaPlaquetteMark n β p q)^2).continuous)
+    (generatedPlaquette_fourth_moment_le n hb0 hr hrπ K p hp)
+    (generatedPlaquette_fourth_moment_le n hb0 hr hrπ K q hq)
+  exact h.trans_eq (by ring)
+
+lemma generated_replica_bad_tail_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K S : Finset (CoTreeLink n)) :
+    ((patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)).prod
+      (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K))).real
+      {z | S⊆replicaBad n (thermalRadius thermalReconstructionAmplitude β) z}≤
+        (2*Real.exp (-(jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152)))^S.card := by
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  apply replica_union_tail_le _ _ (Real.exp_nonneg _)
+  intro T
+  rw [measureReal_def,patternEliminatedLaw_bad_event n β hr hrπ _ (markedGoodRegion_disjoint n K)]
+  have h := reduced_thermal_bad_tail_le n thermalReconstructionAmplitude_pos hβ T
+  rw [mul_comm _ (T.card:ℝ),Real.exp_nat_mul] at h
+  exact h
+
+
+/-- Connection is an event of the actual replica field and its finite shell
+labels; it retains the complete physical bad union. -/
+def reconstructionConnectedEvent (n : ℕ) (r : ℝ) (p q : Plaquette 4 (doubleIndex n)) :
+    Set ((Field n×Field n)×(ReconstructionShell n → Bool)) :=
+  {z | reconstructionConnection n (replicaBad n r z.1) z.2 p q}
+lemma measurableSet_reconstructionConnectedEvent (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (p q : Plaquette 4 (doubleIndex n)) : MeasurableSet (reconstructionConnectedEvent n r p q) := by
+  let D := {z : Finset (CoTreeLink n)×(ReconstructionShell n → Bool) | reconstructionConnection n z.1 z.2 p q}
+  change MeasurableSet ((fun z : (Field n×Field n)×(ReconstructionShell n → Bool) => (replicaBad n r z.1,z.2)) ⁻¹' D)
+  apply MeasurableSet.preimage (Set.toFinite D).measurableSet
+  exact ((measurable_replicaBad n hrπ).comp measurable_fst).prodMk measurable_snd
+
+lemma measurableSet_reconstructionDisconnected_fiber (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n)) :
+    MeasurableSet {z : Field n×Field n | ¬reconstructionConnection n (replicaBad n r z) a p q} :=
+  (measurable_replicaBad n hrπ) (Set.toFinite {B : Finset (CoTreeLink n) | ¬reconstructionConnection n B a p q}).measurableSet
+
+/-- Sum the exact cancellation over all unions of bad coordinates. The event
+is neither conditioned to be small nor split into independent bad sites. -/
+theorem generated_disconnected_selected_integral (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n)) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+    (∫z in {z : Field n×Field n | ¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q},
+      replicaPlaquetteMark n β p q z*(W z.1*W z.2*
+        activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a)
+      ∂(volume : Measure (Field n)).prod volume)=0 := by
+  dsimp only
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+  let H := fun z : Field n×Field n => replicaPlaquetteMark n β p q z*(W z.1*W z.2*
+    activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a)
+  let D := {z : Field n×Field n | ¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q}
+  have hD := measurableSet_reconstructionDisconnected_fiber n hrπ.le a p q
+  have hi := integrable_generated_selected_pair n hβ hr hrπ K e a (replicaPlaquetteMark n β p q)
+  change (∫z in D,H z ∂(volume : Measure (Field n)).prod volume)=0
+  rw [←integral_indicator hD,setIntegral_finite_fibers
+    (replicaBad n (thermalRadius thermalReconstructionAmplitude β)) (measurableSet_replicaBad_event n hrπ.le)
+    (hi.indicator hD)]
+  apply Finset.sum_eq_zero
+  intro B hB
+  by_cases hno : ¬reconstructionConnection n B a p q
+  · calc
+      _ =∫z in {z : Field n×Field n | replicaBad n (thermalRadius thermalReconstructionAmplitude β) z=B},
+          H z ∂(volume : Measure (Field n)).prod volume := by
+        apply setIntegral_congr_fun (measurableSet_replicaBad_event n hrπ.le B)
+        intro z hz
+        apply Set.indicator_of_mem
+        change ¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q
+        rw [show replicaBad n (thermalRadius thermalReconstructionAmplitude β) z=B from hz]
+        exact hno
+      _ =0 := generated_disconnected_pair_integral n hβ hr hrπ e B a p q hno
+  · apply setIntegral_eq_zero_of_forall_eq_zero
+    intro z hz
+    apply Set.indicator_of_notMem
+    change ¬¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q
+    rw [show replicaBad n (thermalRadius thermalReconstructionAmplitude β) z=B from hz]
+    exact hno
+
+/-- The exact generated replica law has zero disconnected contribution for
+each finite shell-label pattern, including both normalizers. -/
+theorem generated_disconnected_label_integral (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n)) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let μ := patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)
+    (∫z in {z : Field n×Field n | ¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q},
+      activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a*replicaPlaquetteMark n β p q z
+      ∂μ.prod μ)=0 := by
+  dsimp only
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+  have hW := measurable_patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+  have hWpos := patternEliminatedWeight_pos n β hr hrπ (markedGoodRegion n K)
+  have hWi : Integrable W volume := by
+    simpa only [ContinuousMap.one_apply,mul_one] using
+      integrable_patternEliminatedWeight_mul n β hr hrπ (markedGoodRegion n K) (1:C(Field n,ℝ))
+  rw [patternEliminatedLaw,setIntegral_prod_tilted_log volume volume W W hW hW hWpos hWpos hWi hWi
+    _ _ (measurableSet_reconstructionDisconnected_fiber n hrπ.le a p q)]
+  have he := generated_disconnected_selected_integral n hβ hr hrπ e a p q
+  have he' : (∫z in {z : Field n×Field n | ¬reconstructionConnection n (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z) a p q},
+      W z.1*W z.2*(activationWeight (fun i => generatedShellActivation n β hr hrπ K e i z) a*replicaPlaquetteMark n β p q z)
+      ∂(volume : Measure (Field n)).prod volume)=0 := by
+    convert he using 1
+    congr 1
+    funext z
+    ring
+  rw [he',zero_div]
+
+/-- Disconnected replicas contribute exactly zero under the full joint law. -/
+theorem reconstructionLaw_disconnected_integral (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n)) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    (∫z in (reconstructionConnectedEvent n (thermalRadius thermalReconstructionAmplitude β) p q)ᶜ,
+      replicaPlaquetteMark n β p q z.1 ∂reconstructionLaw n β hr hrπ K e)=0 := by
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  apply setIntegral_finiteWeightedExtension_fst_eq_zero _ _
+    (measurable_activationWeight _ (measurable_generatedShellActivation n β hr hrπ K e))
+    (fun z a => activationWeight_nonneg (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+      (fun i => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1) a)
+    (fun z => sum_activationWeight _) (replicaPlaquetteMark n β p q)
+    (IntegralKernel.integrable_continuous_fun _ (replicaPlaquetteMark n β p q).continuous)
+    _ (measurableSet_reconstructionConnectedEvent n hrπ.le p q).compl
+  intro a
+  exact generated_disconnected_label_integral n hβ hr hrπ e a p q
+
+/-- Original covariance is exactly its connected marked-replica contribution.
+Both original means and all generated conditional-mean contributions remain. -/
+theorem reducedPlaquette_covariance_connected_integral (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n)) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    _root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q) (reducedLaw n β 1)=
+      (1/2:ℝ)*∫z in reconstructionConnectedEvent n (thermalRadius thermalReconstructionAmplitude β) p q,
+        replicaPlaquetteMark n β p q z.1 ∂reconstructionLaw n β hr hrπ K e := by
+  dsimp only
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let μ := patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  have := reconstructionLaw_probability n hβ hr hrπ K e
+  rw [←reducedPlaquette_covariance_markedGoodRegion n β hr hrπ K p q Finset.subset_union_left Finset.subset_union_right]
+  have hm (J : C(Field n,ℝ)) : MemLp J 2 μ :=
+    MemLp.of_bound J.continuous.aestronglyMeasurable ‖J‖ (ae_of_all _ J.norm_coe_le_norm)
+  rw [covariance_eq_replica_integral μ (hm _) (hm _)]
+  change (1/2:ℝ)*(∫z,replicaPlaquetteMark n β p q z ∂(patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)).prod
+    (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)))=_
+  rw [←integral_reconstructionLaw_fst n hβ hr hrπ K e (replicaPlaquetteMark n β p q)]
+  congr 1
+  let N := replicaPlaquetteMark n β p q
+  have hi : Integrable (fun z => N z.1) (reconstructionLaw n β hr hrπ K e) := by
+    apply (integrable_const ‖N‖).mono' (N.continuous.measurable.comp measurable_fst).aestronglyMeasurable
+    exact ae_of_all _ (fun z => N.norm_coe_le_norm z.1)
+  have h := integral_add_compl (measurableSet_reconstructionConnectedEvent n hrπ.le p q) hi
+  rw [reconstructionLaw_disconnected_integral n hβ hr hrπ e p q,add_zero] at h
+  exact h.symm
+
+
+lemma reconstructionLaw_mark_memLp (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n)) :
+    MemLp (fun z => replicaPlaquetteMark n β p q z.1) 2 (reconstructionLaw n β hr hrπ K e) := by
+  have := reconstructionLaw_probability n hβ hr hrπ K e
+  exact MemLp.of_bound ((replicaPlaquetteMark n β p q).continuous.measurable.comp measurable_fst).aestronglyMeasurable
+    ‖replicaPlaquetteMark n β p q‖ (ae_of_all _ (fun z => (replicaPlaquetteMark n β p q).norm_coe_le_norm z.1))
+
+/-- Original physical fourth moments and exact joint tails pay the complete
+marked family, including overlapping bad balls and normalizer shells. -/
+theorem reconstructionLaw_marked_joint_tail_le (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n)) (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K)
+    (S : Finset (ReconstructionLabel n)) :
+    ((reconstructionLaw n β hr hrπ K e).withDensity (fun z => ENNReal.ofReal |replicaPlaquetteMark n β p q z.1|)).real
+      {z | ∀i∈S,reconstructionActive (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z.1) z.2 i}≤
+      (4*energySquareBudget)*(∏i∈S,reconstructionActivity n i) := by
+  have := patternEliminatedLaw_probability n β hr hrπ (markedGoodRegion n K)
+  have hb0 : 0<β := couplingThreshold_pos.trans_le ((le_max_left _ _).trans hβ)
+  let ρ := 2*Real.exp (-(jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152))
+  let b := fun i : ReconstructionShell n => Real.exp (4*thermalShellBound i.2.val)-1
+  have hb (i : ReconstructionShell n) : 0≤b i := sub_nonneg.mpr (Real.one_le_exp (by have := thermalShellBound_pos i.2.val;positivity))
+  have h := combinedActivation_marked_tail_le
+    ((patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)).prod (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K)))
+    (replicaBad n (thermalRadius thermalReconstructionAmplitude β)) (measurable_replicaBad n hrπ.le)
+    (ρ := ρ) (by dsimp [ρ];positivity) (generated_replica_bad_tail_le n hb0 hr hrπ K)
+    (generatedShellActivation n β hr hrπ K e) (measurable_generatedShellActivation n β hr hrπ K e)
+    (fun i z => (generatedShellActivation_bounds n hβ hr hrπ K e i z).1)
+    (fun i z => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.1)
+    b hb (fun i z => (generatedShellActivation_bounds n hβ hr hrπ K e i z).2.2)
+    (reconstructionLaw_mark_memLp n hβ hr hrπ K e p q) (mul_nonneg (by norm_num) energySquareBudget_pos.le)
+    (reconstructionLaw_mark_second_moment_le n hβ hr hrπ K e p q hp hq) S
+  have hw (i : ReconstructionLabel n) : Real.sqrt (Sum.elim (fun _ : CoTreeLink n => ρ) b i)=reconstructionActivity n i := by
+    cases i <;> rfl
+  have he : {z : (Field n×Field n)×(ReconstructionShell n → Bool) | ∀i∈S,
+      combinedActivation (replicaBad n (thermalRadius thermalReconstructionAmplitude β)) z i}=
+      {z | ∀i∈S,reconstructionActive (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z.1) z.2 i} := by
+    ext z
+    apply forall_congr'
+    intro i
+    apply forall_congr'
+    intro hi
+    cases i <;> rfl
+  rw [he] at h
+  simpa only [hw,reconstructionLaw] using h
+
+/-- Marked connected replicas obey exponential spatial decay under their
+actual generated measure. The threshold and rate are independent of volume. -/
+theorem reconstructionLaw_marked_connection_le (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n))
+    (hfar : 2*thermalProtectionScale+6<WilsonMaxwellBlock.Spatial.separation p q) :
+    let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    ((reconstructionLaw n β hr hrπ K e).withDensity (fun z => ENNReal.ofReal |replicaPlaquetteMark n β p q z.1|)).real
+      (reconstructionConnectedEvent n (thermalRadius thermalReconstructionAmplitude β) p q)≤
+        (4*energySquareBudget/7)*((reconstructionPatch n thermalProtectionScale p).card:ℝ)*
+          Real.exp (-reconstructionRate*(WilsonMaxwellBlock.Spatial.separation p q-(2*thermalProtectionScale+6))) := by
+  dsimp only
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let μ := reconstructionLaw n β hr hrπ K e
+  have := reconstructionLaw_probability n hβ hr hrπ K e
+  have hN := reconstructionLaw_mark_memLp n hβ hr hrπ K e p q
+  have hi : Integrable (fun z => |replicaPlaquetteMark n β p q z.1|) μ := by
+    simpa only [Real.norm_eq_abs] using (hN.integrable (by norm_num)).norm
+  have := finite_withDensity_of_nonneg_integrable μ hi (fun z => abs_nonneg _)
+  have h := support_patch_connection_le (μ.withDensity (fun z => ENNReal.ofReal |replicaPlaquetteMark n β p q z.1|))
+    (reconstructionSupport n) (reconstructionSupport_nonempty n)
+    (fun z => reconstructionActive (replicaBad n (thermalRadius thermalReconstructionAmplitude β) z.1) z.2)
+    (fun x : CoTreeLink n => x.val.val) (reconstructionDiameter n) (reconstructionActivity n)
+    (fun i x hx y hy => reconstructionSupport_dist_le n i hx hy) (reconstructionActivity_nonneg n)
+    (δ := reconstructionRate) (M := 4*energySquareBudget) (q := 1/8)
+    (s := WilsonMaxwellBlock.Spatial.separation p q-(2*thermalProtectionScale+6))
+    reconstructionRate_pos.le (mul_nonneg (by norm_num) energySquareBudget_pos.le) (by norm_num) (by norm_num) (reconstruction_support_row_le n)
+    (reconstructionLaw_marked_joint_tail_le n hβ hr hrπ K e p q Finset.subset_union_left Finset.subset_union_right)
+    (reconstructionPatch n thermalProtectionScale p) (reconstructionPatch n thermalProtectionScale q)
+    (reconstructionPatch_disjoint_of_separation n thermalProtectionScale p q hfar)
+    (fun x hx y hy => reconstructionPatch_separation n thermalProtectionScale p q hx hy)
+  apply h.trans_eq
+  norm_num
+  ring
+
+/-- The original covariance is controlled, including its conditional means,
+by the connected marked replica estimate. -/
+theorem reducedPlaquette_covariance_far_le (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (p q : Plaquette 4 (doubleIndex n))
+    (hfar : 2*thermalProtectionScale+6<WilsonMaxwellBlock.Spatial.separation p q) :
+    |_root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q) (reducedLaw n β 1)|≤
+      (2*energySquareBudget/7)*((reconstructionPatch n thermalProtectionScale p).card:ℝ)*
+        Real.exp (-reconstructionRate*(WilsonMaxwellBlock.Spatial.separation p q-(2*thermalProtectionScale+6))) := by
+  let K := coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let μ := reconstructionLaw n β hr hrπ K e
+  let E := reconstructionConnectedEvent n (thermalRadius thermalReconstructionAmplitude β) p q
+  have := reconstructionLaw_probability n hβ hr hrπ K e
+  have hN := reconstructionLaw_mark_memLp n hβ hr hrπ K e p q
+  have hi : Integrable (fun z => |replicaPlaquetteMark n β p q z.1|) μ := by
+    simpa only [Real.norm_eq_abs] using (hN.integrable (by norm_num)).norm
+  have hE := measurableSet_reconstructionConnectedEvent n hrπ.le p q
+  rw [reducedPlaquette_covariance_connected_integral n hβ hr hrπ e p q,abs_mul]
+  norm_num only [abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  have hn : |∫z in E,replicaPlaquetteMark n β p q z.1 ∂μ|≤∫z in E,|replicaPlaquetteMark n β p q z.1| ∂μ := by
+    simpa only [Real.norm_eq_abs] using norm_integral_le_integral_norm (μ := μ.restrict E) (fun z => replicaPlaquetteMark n β p q z.1)
+  have he := measureReal_withDensity_of_nonneg μ hi (fun z => abs_nonneg _) E hE
+  rw [←he] at hn
+  have hc := reconstructionLaw_marked_connection_le n hβ hr hrπ e p q hfar
+  exact (mul_le_mul_of_nonneg_left (hn.trans hc) (by norm_num : (0:ℝ)≤1/2)).trans_eq (by ring)
+
+
+
+/-- Uniform size budget for an enlarged plaquette endpoint patch. -/
+def reconstructionPatchBudget : ℝ := 4*(ballCardBound (thermalProtectionScale+2):ℝ)
+/-- A pointwise covariance prefactor includes both contact and connection
+contributions, before quantifying over volume or coupling. -/
+def originalPlaquetteDecayConstant : ℝ :=
+  (16*thermalLinkMoment 2+(2*energySquareBudget/7)*reconstructionPatchBudget)*
+    Real.exp (reconstructionRate*(2*thermalProtectionScale+6))
+def originalPlaquetteSpatialRate : ℝ := reconstructionRate/2
+def originalPlaquetteSpatialConstant : ℝ :=
+  originalPlaquetteDecayConstant*(16*exponentialVolumeBound 4 originalPlaquetteSpatialRate)
+lemma reconstructionPatchBudget_nonneg : 0≤reconstructionPatchBudget := by unfold reconstructionPatchBudget;positivity
+lemma originalPlaquetteDecayConstant_pos : 0<originalPlaquetteDecayConstant := by
+  unfold originalPlaquetteDecayConstant
+  have := thermalLinkMoment_pos 2
+  have := energySquareBudget_pos
+  have := reconstructionPatchBudget_nonneg
+  positivity
+lemma originalPlaquetteSpatialRate_pos : 0<originalPlaquetteSpatialRate := div_pos reconstructionRate_pos (by norm_num)
+lemma originalPlaquetteSpatialConstant_pos : 0<originalPlaquetteSpatialConstant := by
+  unfold originalPlaquetteSpatialConstant exponentialVolumeBound
+  have hden : 0<1-Real.exp (-(originalPlaquetteSpatialRate/4)) :=
+    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by have := originalPlaquetteSpatialRate_pos;linarith))
+  have := originalPlaquetteDecayConstant_pos
+  positivity
+
+/-- Spatial decay of the complete covariance under the original normalized
+Wilson identity-fiber law. The estimate includes coincident and nearby marks. -/
+theorem conditional_plaquette_covariance_decay (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    |_root_.ProbabilityTheory.covariance
+      (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+      (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1)|≤
+      originalPlaquetteDecayConstant*Real.exp (-reconstructionRate*WilsonMaxwellBlock.Spatial.separation p q) := by
+  have hb0 : 0<β := couplingThreshold_pos.trans_le ((le_max_left _ _).trans hβ)
+  let d := WilsonMaxwellBlock.Spatial.separation p q
+  let H := 2*thermalProtectionScale+6
+  let A := 16*thermalLinkMoment 2
+  let B := (2*energySquareBudget/7)*reconstructionPatchBudget
+  have hA : 0≤A := by dsimp [A];have := thermalLinkMoment_pos 2;positivity
+  have hB : 0≤B := by dsimp [B];have := energySquareBudget_pos;have := reconstructionPatchBudget_nonneg;positivity
+  have hexp : Real.exp (-reconstructionRate*(d-H))=
+      Real.exp (reconstructionRate*H)*Real.exp (-reconstructionRate*d) := by
+    rw [←Real.exp_add]
+    congr 1
+    ring
+  by_cases hnear : d≤H
+  · apply (conditional_plaquette_covariance_abs_le n hb0 p q).trans
+    have he : 1≤Real.exp (-reconstructionRate*(d-H)) := Real.one_le_exp (by have := reconstructionRate_pos;nlinarith)
+    calc
+      A ≤A+B := le_add_of_nonneg_right hB
+      _ ≤(A+B)*Real.exp (-reconstructionRate*(d-H)) := le_mul_of_one_le_right (add_nonneg hA hB) he
+      _ =_ := by
+        rw [hexp]
+        unfold originalPlaquetteDecayConstant
+        dsimp only [A,B,H,d]
+        ring
+  · have hfar : H<d := lt_of_not_ge hnear
+    have hr := thermalRadius_pos thermalReconstructionAmplitude_pos hb0
+    have hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi :=
+      ((thermalRadius_le_working thermalReconstructionAmplitude_pos hβ).trans
+        (workingRadius_le.trans fluctuationRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+    let e := Fintype.equivFin (CoTreeLink n)
+    rw [conditionalPlaquette_covariance_eq_reduced]
+    have h := reducedPlaquette_covariance_far_le n hβ hr hrπ e p q hfar
+    apply h.trans
+    have hc : ((reconstructionPatch n thermalProtectionScale p).card:ℝ)≤reconstructionPatchBudget := by
+      unfold reconstructionPatchBudget
+      exact_mod_cast reconstructionPatch_card_le n thermalProtectionScale p
+    calc
+      _ ≤B*Real.exp (-reconstructionRate*(d-H)) := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hc (by have := energySquareBudget_pos;positivity)) (Real.exp_nonneg _)
+      _ ≤(A+B)*Real.exp (-reconstructionRate*(d-H)) := mul_le_mul_of_nonneg_right
+        (le_add_of_nonneg_left hA) (Real.exp_nonneg _)
+      _ =_ := by
+        rw [hexp]
+        unfold originalPlaquetteDecayConstant
+        dsimp only [A,B,H,d]
+        ring
+
+/-- The first complete volume-uniform spatial covariance row bound under the
+original identity-fiber law, with no whole-volume small-chart conditioning. -/
+theorem conditional_plaquette_covariance_weighted_sum (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∑q : Plaquette 4 (doubleIndex n),Real.exp (originalPlaquetteSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+      |_root_.ProbabilityTheory.covariance
+        (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+        (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1)|)≤
+      originalPlaquetteSpatialConstant := by
+  calc
+    _ ≤∑q : Plaquette 4 (doubleIndex n),Real.exp (originalPlaquetteSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+        (originalPlaquetteDecayConstant*Real.exp (-reconstructionRate*WilsonMaxwellBlock.Spatial.separation p q)) :=
+      Finset.sum_le_sum (fun q _ => mul_le_mul_of_nonneg_left (conditional_plaquette_covariance_decay n hβ p q) (Real.exp_nonneg _))
+    _ =originalPlaquetteDecayConstant*(∑q : Plaquette 4 (doubleIndex n),
+        Real.exp (-originalPlaquetteSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro q hq
+      rw [mul_left_comm,←Real.exp_add]
+      congr 2
+      unfold originalPlaquetteSpatialRate
+      ring
+    _ ≤_ := mul_le_mul_of_nonneg_left
+      (WilsonMaxwellBlock.Spatial.sum_exp_separation_le originalPlaquetteSpatialRate_pos p) originalPlaquetteDecayConstant_pos.le
+
+/-- Rate, finite prefactor and positive coupling threshold are fixed before
+all lattice volumes, couplings and plaquette positions. -/
+theorem exists_original_spatial_covariance_bounds :
+    ∃η C βLF : ℝ,0<η ∧ 0<C ∧ 0<βLF ∧ ∀n : ℕ,∀β : ℝ,βLF≤β →
+      ∀p : Plaquette 4 (doubleIndex n),
+      (∑q : Plaquette 4 (doubleIndex n),Real.exp (η*WilsonMaxwellBlock.Spatial.separation p q)*
+        |_root_.ProbabilityTheory.covariance
+          (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))
+          (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q (chart n (1,f))) (conditionalLaw n β 1)|)≤C := by
+  refine ⟨originalPlaquetteSpatialRate,originalPlaquetteSpatialConstant,
+    thermalCouplingThreshold thermalReconstructionAmplitude,originalPlaquetteSpatialRate_pos,
+    originalPlaquetteSpatialConstant_pos,?_,?_⟩
+  · exact couplingThreshold_pos.trans_le (le_max_left _ _)
+  · intro n β hβ p
+    exact conditional_plaquette_covariance_weighted_sum n hβ p
+
+
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open _root_.ProbabilityTheory
+
+/-- A plaquette controlled by the original-law bounds has strictly positive
+variance; the reconstructed observable family is not constant. -/
+theorem exists_conditional_plaquette_variance_pos (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    ∃p : Plaquette 4 (doubleIndex n),
+      0<variance (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f))) (conditionalLaw n β 1) := by
+  obtain ⟨p,hp,hvar⟩ := exists_original_plaquette_variance_pos n hβ
+  have he : variance (reducedPlaquette n β p) (reducedLaw n β 1)=
+      variance (fun A => β*SU2WilsonSmallField.plaquetteAction n p A) (law n β 1) := by
+    have hm : MeasurePreserving (expField n) (law n β 1) (reducedLaw n β 1) :=
+      ⟨(continuous_expField n).measurable,map_expField_law n β 1⟩
+    simpa only [reducedPlaquette_exp] using
+      (hm.variance_fun_comp (reducedPlaquette n β p).continuous.measurable.aemeasurable).symm
+  refine ⟨p,?_⟩
+  rw [←covariance_self,conditionalPlaquette_covariance_eq_reduced,covariance_self,he]
+  · exact hvar
+  · exact (reducedPlaquette n β p).continuous.measurable.aemeasurable
+  · exact (by fun_prop : Measurable (fun f => β*SU2WilsonAssembly.ScaleTwo.plaquetteAction p (chart n (1,f)))).aemeasurable
+
+
+end OriginalCovarianceReconstruction
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

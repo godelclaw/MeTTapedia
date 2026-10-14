@@ -1,9 +1,9 @@
-import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 /-
 Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 import Mathlib.Analysis.Normed.Lp.SmoothApprox
 import Mathlib.MeasureTheory.Measure.Tilted
 import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
@@ -1534,5 +1534,118 @@ theorem abs_marked_measure_tail_le (μ : Measure Ω) [IsFiniteMeasure μ]
   · exact hM
 
 end MarkedMeasures
+
+
+
+section ReplicaEventIntegrals
+set_option backward.isDefEq.respectTransparency true
+set_option maxHeartbeats 1800000
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical Topology ENNReal BigOperators
+
+section
+
+lemma sub_fourth_le (a b : ℝ) : (a-b)^4≤8*(a^4+b^4) := by
+  have h1 : (a-b)^2≤2*(a^2+b^2) := by nlinarith [sq_nonneg (a+b)]
+  have h2 := mul_self_le_mul_self (sq_nonneg (a-b)) h1
+  nlinarith [sq_nonneg (a^2-b^2)]
+lemma replica_product_sq_le (a b c d : ℝ) : ((a-b)*(c-d))^2≤4*(a^4+b^4+c^4+d^4) := by
+  have h1 := sub_fourth_le a b
+  have h2 := sub_fourth_le c d
+  nlinarith [sq_nonneg ((a-b)^2-(c-d)^2)]
+
+/-- Four original fourth moments pay the physical replica numerator. -/
+theorem replica_product_second_moment_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (F G : Ω → ℝ)
+    (hF : Integrable (fun x => (F x)^4) μ) (hG : Integrable (fun x => (G x)^4) μ)
+    (hN : Integrable (fun z : Ω×Ω => ((F z.1-F z.2)*(G z.1-G z.2))^2) (μ.prod μ))
+    {B : ℝ} (hFB : (∫x,(F x)^4 ∂μ)≤B) (hGB : (∫x,(G x)^4 ∂μ)≤B) :
+    (∫z : Ω×Ω,((F z.1-F z.2)*(G z.1-G z.2))^2 ∂μ.prod μ)≤16*B := by
+  have hf1 := hF.comp_fst μ
+  have hf2 := hF.comp_snd μ
+  have hg1 := hG.comp_fst μ
+  have hg2 := hG.comp_snd μ
+  have h12 : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4) (μ.prod μ) := hf1.add hf2
+  have h123 : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4+(G z.1)^4) (μ.prod μ) := h12.add hg1
+  have hi : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4+(G z.1)^4+(G z.2)^4) (μ.prod μ) := h123.add hg2
+  have h := integral_mono hN (hi.const_mul 4) (fun z => replica_product_sq_le (F z.1) (F z.2) (G z.1) (G z.2))
+  rw [integral_const_mul] at h
+  rw [integral_add h123 hg2,
+    integral_add h12 hg1,integral_add hf1 hf2] at h
+  rw [integral_fun_fst (fun x => (F x)^4),integral_fun_snd (fun x => (F x)^4),
+    integral_fun_fst (fun x => (G x)^4),integral_fun_snd (fun x => (G x)^4)] at h
+  simp only [probReal_univ,one_smul] at h
+  linarith
+
+end
+
+section
+variable {Ω L : Type*} [MeasurableSpace Ω] [MeasurableSpace L] [Fintype L] [MeasurableSingletonClass L]
+
+/-- Restricting a finite label extension keeps the exact, label-dependent
+physical event and density. -/
+theorem setIntegral_finiteWeightedExtension_fst (μ : Measure Ω) [IsFiniteMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (hsum : ∀x,∑l,w x l=1) (F : Ω → ℝ) (hF : Integrable F μ)
+    (E : Set (Ω×L)) (hE : MeasurableSet E) :
+    (∫z in E,F z.1 ∂finiteWeightedExtension μ w)=
+      ∑l : L,∫x in {x | (x,l)∈E},w x l*F x ∂μ := by
+  have hm := measurable_labelWeight w hw
+  have hi : Integrable (fun z : Ω×L => w z.1 z.2*F z.1) (μ.prod Measure.count) := by
+    apply (hF.comp_fst Measure.count).bdd_mul (c := 1) hm.aestronglyMeasurable
+    refine ae_of_all _ (fun z => ?_)
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (hw0 _ _)] using labelWeight_le_one w hw0 hsum z.1 z.2
+  have hie : Integrable (fun z : Ω×L => w z.1 z.2*E.indicator (fun z => F z.1) z) (μ.prod Measure.count) := by
+    rw [show (fun z : Ω×L => w z.1 z.2*E.indicator (fun z => F z.1) z)=
+      E.indicator (fun z => w z.1 z.2*F z.1) by
+        funext z
+        by_cases hz : z∈E <;> simp [hz]]
+    exact hi.indicator hE
+  rw [←integral_indicator hE,integral_finiteWeightedExtension μ w hw hw0 _ hie]
+  have hEl (l : L) : MeasurableSet {x | (x,l)∈E} := hE.preimage (measurable_id.prodMk measurable_const)
+  have hil (l : L) : Integrable (fun x => w x l*F x) μ := by
+    apply hF.bdd_mul (c := 1) (hw l).aestronglyMeasurable
+    refine ae_of_all _ (fun x => ?_)
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (hw0 _ _)] using labelWeight_le_one w hw0 hsum x l
+  have he (x : Ω) (l : L) : w x l*E.indicator (fun z => F z.1) (x,l)=
+      ({x | (x,l)∈E} : Set Ω).indicator (fun x => w x l*F x) x := by
+    by_cases hx : (x,l)∈E <;> simp [hx]
+  simp_rw [he]
+  rw [integral_finsetSum _ (fun l _ => (hil l).indicator (hEl l))]
+  simp_rw [integral_indicator (hEl _)]
+
+/-- If each finite label fiber cancels on its exact physical event, the
+corresponding event integral in the joint law vanishes. -/
+theorem setIntegral_finiteWeightedExtension_fst_eq_zero (μ : Measure Ω) [IsFiniteMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (hsum : ∀x,∑l,w x l=1) (F : Ω → ℝ) (hF : Integrable F μ)
+    (E : Set (Ω×L)) (hE : MeasurableSet E)
+    (hzero : ∀l : L,(∫x in {x | (x,l)∈E},w x l*F x ∂μ)=0) :
+    (∫z in E,F z.1 ∂finiteWeightedExtension μ w)=0 := by
+  rw [setIntegral_finiteWeightedExtension_fst μ w hw hw0 hsum F hF E hE]
+  exact Finset.sum_eq_zero (fun l _ => hzero l)
+
+end
+
+section
+/-- An exact replica event integral keeps both positive normalizers. -/
+theorem setIntegral_prod_tilted_log {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (W : X → ℝ) (V : Y → ℝ) (hW : Measurable W) (hV : Measurable V)
+    (hWpos : ∀x,0<W x) (hVpos : ∀y,0<V y) (hWi : Integrable W μ) (hVi : Integrable V ν)
+    (F : X×Y → ℝ) (E : Set (X×Y)) (hE : MeasurableSet E) :
+    (∫z in E,F z ∂(μ.tilted (fun x => Real.log (W x))).prod (ν.tilted (fun y => Real.log (V y))))=
+      (∫z in E,W z.1*V z.2*F z ∂μ.prod ν)/((∫x,W x ∂μ)*(∫y,V y ∂ν)) := by
+  rw [←integral_indicator hE,integral_prod_tilted_log μ ν W V hW hV hWpos hVpos hWi hVi]
+  congr 1
+  rw [←integral_indicator hE]
+  apply integral_congr_ae
+  filter_upwards [] with z
+  by_cases hz : z∈E <;> simp [hz]
+
+end
+
+end ReplicaEventIntegrals
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments
