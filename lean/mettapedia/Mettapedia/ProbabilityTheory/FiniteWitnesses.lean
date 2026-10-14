@@ -591,4 +591,151 @@ theorem integral_forced_activation_le {Ω : Type*} [MeasurableSpace Ω]
 
 end FiniteActivation
 
+
+section ReplicaActivation
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+variable {Ω I : Type*}
+/-- A bounded real interaction gives a nonnegative two-replica remainder after
+a known vacuum shift. -/
+def pairRemainder (φ : I → Ω → ℝ) (c : I → ℝ) (i : I) (p : Ω×Ω) : ℝ :=
+  Real.exp (φ i p.1+φ i p.2+2*c i)-1
+lemma pairRemainder_nonneg (φ : I → Ω → ℝ) (c : I → ℝ)
+    (hc : ∀i x,|φ i x|≤c i) (i : I) (p : Ω×Ω) : 0≤pairRemainder φ c i p := by
+  apply sub_nonneg.mpr
+  apply Real.one_le_exp
+  have h1 := (abs_le.mp (hc i p.1)).1
+  have h2 := (abs_le.mp (hc i p.2)).1
+  linarith
+lemma pairRemainder_le (φ : I → Ω → ℝ) (c : I → ℝ)
+    (hc : ∀i x,|φ i x|≤c i) (i : I) (p : Ω×Ω) : pairRemainder φ c i p≤Real.exp (4*c i)-1 := by
+  apply sub_le_sub_right (Real.exp_le_exp.mpr ?_) 1
+  have h1 := (abs_le.mp (hc i p.1)).2
+  have h2 := (abs_le.mp (hc i p.2)).2
+  linarith
+
+/-- The label probability pays at most its deterministic remainder budget. -/
+lemma pairActivation_le (φ : I → Ω → ℝ) (c : I → ℝ)
+    (hc : ∀i x,|φ i x|≤c i) (i : I) (p : Ω×Ω) :
+    factorActivation (pairRemainder φ c i p)≤Real.exp (4*c i)-1 :=
+  (factorActivation_le (pairRemainder_nonneg φ c hc i p)).trans (pairRemainder_le φ c hc i p)
+
+variable [Fintype I] [DecidableEq I]
+
+/-- Exact positive resummation against the physical density: unselected
+interactions cancel their activation denominators, with the vacuum shift kept. -/
+theorem density_pair_activation (W H : Ω → ℝ) (hW : ∀x,0<W x)
+    (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
+    (hlog : ∀x,Real.log (W x)=H x+∑i,φ i x) (a : I → Bool) (p : Ω×Ω) :
+    W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
+      Real.exp (H p.1+H p.2-2*(∑i,c i))*(∏i,if a i then pairRemainder φ c i p else 1) := by
+  have hprod : (∏i,(1+pairRemainder φ c i p))=Real.exp (∑i,(φ i p.1+φ i p.2+2*c i)) := by
+    simp only [pairRemainder,show ∀x : ℝ,1+(x-1)=x by intro x;ring]
+    exact (Real.exp_sum _ _).symm
+  have hd : W p.1*W p.2=Real.exp (H p.1+H p.2-2*(∑i,c i))*(∏i,(1+pairRemainder φ c i p)) := by
+    rw [hprod,←Real.exp_add,←Real.exp_log (hW p.1),←Real.exp_log (hW p.2),←Real.exp_add]
+    congr 1
+    rw [hlog,hlog]
+    simp only [Finset.sum_add_distrib,←Finset.mul_sum]
+    ring
+  rw [hd]
+  rw [mul_assoc,mul_comm (∏i,(1+pairRemainder φ c i p))]
+  rw [activationWeight_mul_product _ (fun i => pairRemainder_nonneg φ c hc i p) a]
+
+/-- Cancellation depends only on the reference part and SELECTED supported
+interactions. Unselected interactions need not be invariant under the exchange. -/
+theorem density_pair_activation_congr (W H : Ω → ℝ) (hW : ∀x,0<W x)
+    (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
+    (hlog : ∀x,Real.log (W x)=H x+∑i,φ i x) (a : I → Bool) (p q : Ω×Ω)
+    (hH : H p.1+H p.2=H q.1+H q.2)
+    (hφ : ∀i,a i=true → φ i p.1+φ i p.2=φ i q.1+φ i q.2) :
+    W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
+      W q.1*W q.2*activationWeight (fun i => factorActivation (pairRemainder φ c i q)) a := by
+  rw [density_pair_activation W H hW φ c hc hlog a p,density_pair_activation W H hW φ c hc hlog a q,hH]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro i hi
+  by_cases ha : a i=true
+  · simp only [ha,↓reduceIte,pairRemainder,hφ i ha]
+  · simp only [ha,Bool.false_eq_true,↓reduceIte]
+/-- The union of two independent replicas has an explicit joint-tail cost.
+No independence is asserted between bad sites within either replica. -/
+theorem replica_union_tail_le {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [DecidableEq X]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (B : Ω → Finset X) {ρ : ℝ} (hρ : 0≤ρ)
+    (htail : ∀S : Finset X,μ.real {v | S⊆B v}≤ρ^S.card) (S : Finset X) :
+    (μ.prod μ).real {p : Ω×Ω | S⊆B p.1∪B p.2}≤(2*ρ)^S.card := by
+  let A := ↥S.powerset
+  let E : A → Set (Ω×Ω) := fun U => {v | U.val⊆B v}×ˢ{v | S\U.val⊆B v}
+  have hcover : {p : Ω×Ω | S⊆B p.1∪B p.2}⊆⋃U : A,E U := by
+    intro p hp
+    let U : A := ⟨S∩B p.1,Finset.mem_powerset.mpr Finset.inter_subset_left⟩
+    refine Set.mem_iUnion.mpr ⟨U,?_,?_⟩
+    · exact Finset.inter_subset_right
+    · intro x hx
+      have hxS := (Finset.mem_sdiff.mp hx).1
+      rcases Finset.mem_union.mp (hp hxS) with hb|hb
+      · exact False.elim ((Finset.mem_sdiff.mp hx).2 (Finset.mem_inter.mpr ⟨hxS,hb⟩))
+      · exact hb
+  have hE (U : A) : (μ.prod μ).real (E U)≤ρ^S.card := by
+    change (μ.prod μ).real ({v | U.val⊆B v}×ˢ{v | S\U.val⊆B v})≤_
+    rw [measureReal_def,Measure.prod_prod,ENNReal.toReal_mul]
+    change μ.real {v | U.val⊆B v}*μ.real {v | S\U.val⊆B v}≤_
+    apply (mul_le_mul (htail U.val) (htail (S\U.val)) (measureReal_nonneg) (pow_nonneg hρ _)).trans_eq
+    rw [←pow_add]
+    congr 1
+    have hsub := Finset.mem_powerset.mp U.property
+    have hcard := Finset.card_sdiff_add_card_eq_card hsub
+    omega
+  calc
+    _ ≤ (μ.prod μ).real (⋃U : A,E U) := measureReal_mono hcover
+    _ ≤ ∑U : A,(μ.prod μ).real (E U) := measureReal_iUnion_fintype_le E
+    _ ≤ ∑_U : A,ρ^S.card := Finset.sum_le_sum (fun U _ => hE U)
+    _ = _ := by simp only [A,Finset.sum_const,Finset.card_univ,Fintype.card_coe,
+        Finset.card_powerset,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat,mul_pow]
+variable {X I : Type*} [Fintype X] [DecidableEq X]
+/-- Each selected supported interaction joins all sites of its complete support. -/
+def selectedSupportGraph (K : I → Finset X) (active : I → Prop) : SimpleGraph X where
+  Adj x y := x≠y ∧ ∃i,active i ∧ x∈K i ∧ y∈K i
+  symm := ⟨by
+    intro x y h
+    obtain ⟨hne,i,hi,hx,hy⟩ := h
+    exact ⟨hne.symm,i,hi,hy,hx⟩⟩
+  loopless := ⟨by intro x h;exact h.1 rfl⟩
+
+/-- The full union of selected components touching the first observable. -/
+def selectedSupportCut (K : I → Finset X) (active : I → Prop) (P : Finset X) : Finset X :=
+  Finset.univ.filter (fun x => ∃p∈P,(selectedSupportGraph K active).Reachable p x)
+
+lemma subset_selectedSupportCut (K : I → Finset X) (active : I → Prop) (P : Finset X) :
+    P⊆selectedSupportCut K active P := by
+  intro p hp
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,p,hp,SimpleGraph.Reachable.refl _⟩
+
+lemma selectedSupportCut_whole (K : I → Finset X) (active : I → Prop) (P : Finset X)
+    (i : I) (hi : active i) : K i⊆selectedSupportCut K active P ∨ Disjoint (K i) (selectedSupportCut K active P) := by
+  by_cases h : ∃x∈K i,x∈selectedSupportCut K active P
+  · obtain ⟨x,hxi,hxc⟩ := h
+    obtain ⟨p,hp,hpx⟩ := (Finset.mem_filter.mp hxc).2
+    left
+    intro y hy
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,p,hp,?_⟩
+    apply hpx.trans
+    by_cases hxy : x=y
+    · subst y;exact SimpleGraph.Reachable.refl _
+    · exact SimpleGraph.Adj.reachable ⟨hxy,i,hi,hxi,hy⟩
+  · right
+    exact Finset.disjoint_left.mpr (fun x hx hc => h ⟨x,hx,hc⟩)
+
+lemma selectedSupportCut_separates (K : I → Finset X) (active : I → Prop) (P Q : Finset X)
+    (hno : ¬∃p∈P,∃q∈Q,(selectedSupportGraph K active).Reachable p q) :
+    Disjoint Q (selectedSupportCut K active P) := by
+  apply Finset.disjoint_left.mpr
+  intro q hq hc
+  obtain ⟨p,hp,hpq⟩ := (Finset.mem_filter.mp hc).2
+  exact hno ⟨p,hp,q,hq,hpq⟩
+
+end ReplicaActivation
+
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

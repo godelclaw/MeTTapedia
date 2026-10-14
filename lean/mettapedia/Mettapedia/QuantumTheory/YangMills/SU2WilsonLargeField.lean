@@ -4093,4 +4093,712 @@ theorem compactLogNormalizer_held_ordered_sum (n : ℕ) (β : ℝ) {r : ℝ} (hr
 
 end ExactLocalReconstruction
 
+
+section SupportedReconstruction
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry
+open SU2WilsonAssembly.ScaleTwo.TreeGauge
+lemma coTree_shell_cover (n : ℕ) {R : ℝ} (hR : 0≤R) (j k : CoTreeLink n) :
+    dist j.val.val k.val.val≤R+((n+3:ℕ):ℝ) := by
+  have h := dist_link_le_half_period j.val.val k.val.val
+  norm_num only [doubleIndex,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] at h ⊢
+  linarith
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Integrate the protected good coordinates while retaining a prescribed
+observable support literally in the generated field. -/
+def markedGoodRegion (n : ℕ) (K B : Finset (CoTreeLink n)) : Finset (CoTreeLink n) :=
+  patternGoodRegion n B\K
+lemma markedGoodRegion_subset (n : ℕ) (K B : Finset (CoTreeLink n)) :
+    markedGoodRegion n K B⊆patternGoodRegion n B := Finset.sdiff_subset
+lemma markedGoodRegion_disjoint (n : ℕ) (K B : Finset (CoTreeLink n)) :
+    Disjoint (markedGoodRegion n K B) B := (patternGoodRegion_disjoint n B).mono_left Finset.sdiff_subset
+lemma markedGoodRegion_compl (n : ℕ) (K B : Finset (CoTreeLink n)) :
+    (markedGoodRegion n K B)ᶜ=(patternGoodRegion n B)ᶜ∪K := by
+  ext l
+  simp only [markedGoodRegion,Finset.mem_compl,Finset.mem_sdiff,Finset.mem_union]
+  tauto
+lemma subset_markedGoodRegion_compl (n : ℕ) (K B : Finset (CoTreeLink n)) :
+    K⊆(markedGoodRegion n K B)ᶜ := by
+  intro l hl
+  exact Finset.mem_compl.mpr (fun he => (Finset.mem_sdiff.mp he).2 hl)
+
+/-- Literal retained Wilson plaquettes have exactly their original covariance
+under the generated law, including coincident and nearby plaquettes. -/
+theorem reducedPlaquette_covariance_markedGoodRegion (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (K : Finset (CoTreeLink n))
+    (p q : Plaquette 4 (doubleIndex n)) (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K) :
+    _root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q)
+      (patternEliminatedLaw n β hr hrπ (markedGoodRegion n K))=
+    _root_.ProbabilityTheory.covariance (reducedPlaquette n β p) (reducedPlaquette n β q) (reducedLaw n β 1) := by
+  apply covariance_patternEliminatedLaw n β hr hrπ _ (markedGoodRegion_disjoint n K)
+  · intro B
+    exact (reducedPlaquette_local n β p).mono (hp.trans (subset_markedGoodRegion_compl n K B))
+  · intro B
+    exact (reducedPlaquette_local n β q).mono (hq.trans (subset_markedGoodRegion_compl n K B))
+
+/-- The generated density is expressed exactly through its compact normalizer,
+original large-field action difference, exterior Jacobian and Haar reference.
+The physical configuration need not admit a global logarithmic chart. -/
+theorem log_patternEliminatedWeight_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hs : ∀B,s B⊆patternGoodRegion n B)
+    (v : Field n) :
+    Real.log (patternEliminatedWeight n β hr hrπ s v)=
+      Real.log (reducedWeight n β 1 v)-Real.log (reducedWeight n β 1 (clippedGroupField n r v))+
+      Spatial.compactLogNormalizer n β hr hrπ (s (groupBad n r v)) (compactClippedField n hr hrπ.le v)-
+      (∑l∈(s (groupBad n r v))ᶜ,Real.log (haarJacobian (logChart (clippedGroupField n r v l))))+
+      ((s (groupBad n r v)).card:ℝ)*Spatial.haarReferenceLogRatio r := by
+  have := smallHaar_probability hr hrπ.le
+  unfold patternEliminatedWeight
+  rw [average_smallHaar_clipped n β hr hrπ.le v _ (hs _)]
+  rw [Real.log_mul (div_ne_zero (reducedWeight_pos n β 1 _).ne' (reducedWeight_pos n β 1 _).ne')
+    (average_pos (smallHaar r) _ _ (reducedWeight_pos n β 1) _).ne',
+    Real.log_div (reducedWeight_pos n β 1 _).ne' (reducedWeight_pos n β 1 _).ne']
+  rw [←expField_compactClippedField n hr hrπ.le v,
+    Spatial.log_average_smallHaar_eq_compactLogNormalizer n β hr hrπ _ (compactClippedField n hr hrπ.le v)]
+  simp only [expField_compactClippedField,closedBallPiInclusion,compactClippedField]
+  ring
+
+lemma markedGoodRegion_compl_local (n : ℕ) (K B B' : Finset (CoTreeLink n))
+    (j : CoTreeLink n) (R : ℝ)
+    (hB : ∀k∈coTreeBall (R+2) j,k∈B ↔ k∈B') :
+    (markedGoodRegion n K B)ᶜ∩coTreeBall R j=(markedGoodRegion n K B')ᶜ∩coTreeBall R j := by
+  ext l
+  by_cases hl : l∈coTreeBall R j
+  · have hnear (k : CoTreeLink n) (hk : k∈coTreeBall 2 l) : k∈coTreeBall (R+2) j := by
+      apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+      have h1 := (Finset.mem_filter.mp hl).2
+      have h2 := (Finset.mem_filter.mp hk).2
+      exact (dist_triangle j.val.val l.val.val k.val.val).trans (by linarith)
+    have he : (∃k∈coTreeBall 2 l,k∈B) ↔ (∃k∈coTreeBall 2 l,k∈B') := by
+      constructor
+      · rintro ⟨k,hk,hkb⟩
+        exact ⟨k,hk,(hB k (hnear k hk)).mp hkb⟩
+      · rintro ⟨k,hk,hkb⟩
+        exact ⟨k,hk,(hB k (hnear k hk)).mpr hkb⟩
+    simp only [Finset.mem_inter,hl,and_true,markedGoodRegion_compl,
+      Finset.mem_union,mem_patternGoodRegion_compl,he]
+  · simp only [Finset.mem_inter,hl,and_false]
+
+lemma markedGoodRegion_group_local (n : ℕ) (r : ℝ) (K : Finset (CoTreeLink n))
+    (j : CoTreeLink n) (R : ℝ) (v w : Field n)
+    (he : ∀l∈coTreeBall (R+2) j,v l=w l) :
+    (markedGoodRegion n K (groupBad n r v))ᶜ∩coTreeBall R j=
+      (markedGoodRegion n K (groupBad n r w))ᶜ∩coTreeBall R j := by
+  apply markedGoodRegion_compl_local
+  intro k hk
+  simp only [groupBad,Finset.mem_filter,Finset.mem_univ,true_and,he k hk]
+
+/-- Ordered held coordinates preceding an anchor. -/
+def markedHeldPrefix (n : ℕ) (K B : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) : Finset (CoTreeLink n) :=
+  orderedPrefix e (e j).val∩(markedGoodRegion n K B)ᶜ
+lemma markedHeldPrefix_not_mem (n : ℕ) (K B : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) :
+    j∉markedHeldPrefix n K B e j := by
+  intro hj
+  have h := (Finset.mem_inter.mp hj).1
+  have hn : j∉orderedPrefix e (e j).val := by
+    simpa only [Equiv.symm_apply_apply] using orderedPrefix_not_mem e (e j)
+  exact hn h
+
+/-- The retained normalizer anchor localized at radius R. -/
+def generatedNearAnchor (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) (v : Field n) : ℝ :=
+  if j∈(markedGoodRegion n K (groupBad n r v))ᶜ then
+    Spatial.heldNormalizerAnchor n β hr hrπ
+      (markedHeldPrefix n K (groupBad n r v) e j∩coTreeBall R j) j (compactClippedField n hr hrπ.le v)
+  else 0
+
+/-- The small long-range interaction is an exact shell of the generated
+normalizer, including its physical bad-mask selection. -/
+def generatedNormalizerShell (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) (m : ℕ) (v : Field n) : ℝ :=
+  if j∈(markedGoodRegion n K (groupBad n r v))ᶜ then
+    heldNormalizerShell n β hr hrπ (markedHeldPrefix n K (groupBad n r v) e j) j
+      (compactClippedField n hr hrπ.le v) R m else 0
+
+lemma generatedNormalizerShell_bound (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (hr : 0<thermalRadius A β) (hrπ : thermalRadius A β<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) (m : ℕ) (v : Field n) :
+    |generatedNormalizerShell n β hr hrπ K e j R m v|≤8*A*Spatial.boundaryPatchDecay (R+(m:ℝ)) := by
+  unfold generatedNormalizerShell
+  split_ifs
+  · exact abs_thermal_heldNormalizerShell_le n hA hβ hr hrπ _ j
+      (markedHeldPrefix_not_mem n K _ e j) _ R m
+  · simp only [abs_zero]
+    exact mul_nonneg (mul_nonneg (by norm_num) hA.le) (Spatial.boundaryPatchDecay_pos _).le
+
+lemma generatedNormalizerShell_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) {R : ℝ} (hR : 0≤R) (m : ℕ) :
+    DependsOn (coTreeBall (R+((m+1:ℕ):ℝ)+2) j) (generatedNormalizerShell n β hr hrπ K e j R m) := by
+  intro v w he
+  let t := R+((m+1:ℕ):ℝ)
+  have ht : 0≤t := by dsimp [t];positivity
+  have hmask := markedGoodRegion_group_local n r K j t v w he
+  have hj : j∈coTreeBall t j := coTreeBall_self ht j
+  have hactive : j∈(markedGoodRegion n K (groupBad n r v))ᶜ ↔
+      j∈(markedGoodRegion n K (groupBad n r w))ᶜ := by
+    have h := congrArg (fun S : Finset (CoTreeLink n) => j∈S) hmask
+    simpa only [Finset.mem_inter,hj,and_true] using Eq.to_iff h
+  unfold generatedNormalizerShell
+  by_cases ha : j∈(markedGoodRegion n K (groupBad n r v))ᶜ
+  · rw [ite_eq_left ha,ite_eq_left (hactive.mp ha)]
+    apply heldNormalizerShell_local n β hr hrπ _ _ j _ _ hR m
+    · have h := congrArg (fun S => orderedPrefix e (e j).val∩S) hmask
+      simpa only [markedHeldPrefix,Finset.inter_assoc] using h
+    · intro l hl
+      exact compactClippedField_congr_at n hr hrπ.le v w l
+        (he l (coTreeBall_mono (by dsimp [t];linarith : t≤t+2) j hl))
+  · rw [ite_eq_right ha,ite_eq_right (fun h => ha (hactive.mpr h))]
+
+
+/-- The local reference correction is kept as a one-coordinate term at each
+held site; it vanishes on integrated sites. -/
+def generatedReferenceTerm (n : ℕ) {r : ℝ} (_hr : 0<r) (_hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (j : CoTreeLink n) (v : Field n) : ℝ :=
+  if j∈(markedGoodRegion n K (groupBad n r v))ᶜ then
+    -Real.log (haarJacobian (logChart (clippedGroupField n r v j)))-Spatial.haarReferenceLogRatio r else 0
+
+/-- The original large-field action difference remains a supported plaquette
+interaction. It vanishes if the plaquette sees no bad independent coordinate. -/
+def generatedLargePlaquette (n : ℕ) (β r : ℝ) (p : Plaquette 4 (doubleIndex n)) (v : Field n) : ℝ :=
+  -reducedPlaquette n β p v+reducedPlaquette n β p (clippedGroupField n r v)
+
+lemma generatedLargePlaquette_zero (n : ℕ) (β r : ℝ) (p : Plaquette 4 (doubleIndex n))
+    (v : Field n) (hgood : Disjoint (coTreePlaquetteSupport p) (groupBad n r v)) :
+    generatedLargePlaquette n β r p v=0 := by
+  have he : reducedPlaquette n β p (clippedGroupField n r v)=reducedPlaquette n β p v := by
+    apply reducedPlaquette_local
+    intro l hl
+    exact clippedGroupField_good n r v l (Finset.disjoint_left.mp hgood hl)
+  simp only [generatedLargePlaquette,he,neg_add_cancel]
+
+lemma generatedLargePlaquette_local (n : ℕ) (β r : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    DependsOn (coTreePlaquetteSupport p) (generatedLargePlaquette n β r p) := by
+  intro v w he
+  have hclip : ∀l∈coTreePlaquetteSupport p,clippedGroupField n r v l=clippedGroupField n r w l := by
+    intro l hl
+    simp only [clippedGroupField,he l hl]
+  simp only [generatedLargePlaquette,reducedPlaquette_local n β p v w he,
+    reducedPlaquette_local n β p (clippedGroupField n r v) (clippedGroupField n r w) hclip]
+
+lemma sum_generatedReferenceTerm (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (v : Field n) :
+    (∑j,generatedReferenceTerm n hr hrπ K j v)=
+      -(∑j∈(markedGoodRegion n K (groupBad n r v))ᶜ,Real.log (haarJacobian (logChart (clippedGroupField n r v j))))-
+        (((markedGoodRegion n K (groupBad n r v))ᶜ).card:ℝ)*Spatial.haarReferenceLogRatio r := by
+  simp only [generatedReferenceTerm,←Finset.sum_filter]
+  simp only [Finset.filter_mem_eq_inter,Finset.univ_inter,Finset.sum_sub_distrib,Finset.sum_neg_distrib,
+    Finset.sum_const,nsmul_eq_mul]
+
+lemma sum_generatedLargePlaquette (n : ℕ) (β r : ℝ) (v : Field n) :
+    (∑p,generatedLargePlaquette n β r p v)=
+      Real.log (reducedWeight n β 1 v)-Real.log (reducedWeight n β 1 (clippedGroupField n r v)) := by
+  simp only [generatedLargePlaquette,Finset.sum_add_distrib,Finset.sum_neg_distrib,
+    log_reducedWeight_eq_sum_marks]
+  ring
+
+/-- The complete generated normalizer is reconstructed from its local anchors
+and finite supported shells. -/
+theorem compactLogNormalizer_generated_sum (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (R : ℝ) (N : ℕ) (hcover : ∀j k : CoTreeLink n,dist j.val.val k.val.val≤R+(N:ℝ)) (v : Field n) :
+    Spatial.compactLogNormalizer n β hr hrπ (markedGoodRegion n K (groupBad n r v))
+      (compactClippedField n hr hrπ.le v)=
+    Spatial.zeroExteriorLogNormalizer n β hr hrπ Finset.univ+
+      (∑j,generatedNearAnchor n β hr hrπ K e j R v)+
+      ∑j,∑m∈Finset.range N,generatedNormalizerShell n β hr hrπ K e j R m v := by
+  let T := (markedGoodRegion n K (groupBad n r v))ᶜ
+  let b := compactClippedField n hr hrπ.le v
+  have h := compactLogNormalizer_held_ordered_sum n β hr hrπ T b e
+  simp only [Spatial.compactLogNormalizer_univ_eq_zeroExterior] at h
+  let F : CoTreeLink n → ℝ := fun j => if j∈T then
+    Spatial.heldNormalizerAnchor n β hr hrπ (markedHeldPrefix n K (groupBad n r v) e j) j b else 0
+  have he : (∑i : Fin (Fintype.card (CoTreeLink n)),if e.symm i∈T then
+      Spatial.heldNormalizerAnchor n β hr hrπ (orderedPrefix e i.val∩T) (e.symm i) b else 0)=∑j,F j := by
+    simpa only [F,markedHeldPrefix,T,Equiv.apply_symm_apply] using e.symm.sum_comp F
+  rw [he] at h
+  have hF (j : CoTreeLink n) : F j=generatedNearAnchor n β hr hrπ K e j R v+
+      ∑m∈Finset.range N,generatedNormalizerShell n β hr hrπ K e j R m v := by
+    by_cases hj : j∈T
+    · simp only [F,generatedNearAnchor,generatedNormalizerShell,T] at hj ⊢
+      simp only [hj,↓reduceIte]
+      exact heldNormalizerAnchor_eq_shell_sum n β hr hrπ _ j b R N (fun k _ => hcover j k)
+    · simp only [F,generatedNearAnchor,generatedNormalizerShell,T] at hj ⊢
+      simp only [hj,↓reduceIte,Finset.sum_const_zero,add_zero]
+  simp_rw [hF] at h
+  rw [Finset.sum_add_distrib] at h
+  dsimp only [T,b] at h
+  rw [compl_compl] at h
+  linarith
+
+/-- Exact supported logarithmic density, including the vacuum scalar, both
+reference corrections, all large-field plaquettes and every finite shell. -/
+theorem log_patternEliminatedWeight_supported_sum (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (K : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ) (N : ℕ)
+    (hcover : ∀j k : CoTreeLink n,dist j.val.val k.val.val≤R+(N:ℝ)) (v : Field n) :
+    Real.log (patternEliminatedWeight n β hr hrπ (markedGoodRegion n K) v)=
+      Spatial.zeroExteriorLogNormalizer n β hr hrπ Finset.univ+
+      (Fintype.card (CoTreeLink n):ℝ)*Spatial.haarReferenceLogRatio r+
+      (∑j,generatedNearAnchor n β hr hrπ K e j R v)+
+      (∑j,generatedReferenceTerm n hr hrπ K j v)+
+      (∑p,generatedLargePlaquette n β r p v)+
+      ∑j,∑m∈Finset.range N,generatedNormalizerShell n β hr hrπ K e j R m v := by
+  rw [log_patternEliminatedWeight_eq n β hr hrπ _ (markedGoodRegion_subset n K),
+    compactLogNormalizer_generated_sum n β hr hrπ K e R N hcover,
+    sum_generatedReferenceTerm,sum_generatedLargePlaquette]
+  have hc := Finset.card_add_card_compl (markedGoodRegion n K (groupBad n r v))
+  have hc' : ((markedGoodRegion n K (groupBad n r v)).card:ℝ)+
+      (((markedGoodRegion n K (groupBad n r v))ᶜ).card:ℝ)=Fintype.card (CoTreeLink n) := by exact_mod_cast hc
+  rw [←hc']
+  ring
+
+
+lemma generatedNearAnchor_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) {R : ℝ} (hR : 0≤R) :
+    DependsOn (coTreeBall (R+2) j) (generatedNearAnchor n β hr hrπ K e j R) := by
+  intro v w he
+  have hmask := markedGoodRegion_group_local n r K j R v w he
+  have hj : j∈coTreeBall R j := coTreeBall_self hR j
+  have hactive : j∈(markedGoodRegion n K (groupBad n r v))ᶜ ↔
+      j∈(markedGoodRegion n K (groupBad n r w))ᶜ := by
+    have h := congrArg (fun S : Finset (CoTreeLink n) => j∈S) hmask
+    simpa only [Finset.mem_inter,hj,and_true] using Eq.to_iff h
+  have hpref : markedHeldPrefix n K (groupBad n r v) e j∩coTreeBall R j=
+      markedHeldPrefix n K (groupBad n r w) e j∩coTreeBall R j := by
+    have h := congrArg (fun S => orderedPrefix e (e j).val∩S) hmask
+    simpa only [markedHeldPrefix,Finset.inter_assoc] using h
+  unfold generatedNearAnchor
+  by_cases ha : j∈(markedGoodRegion n K (groupBad n r v))ᶜ
+  · rw [ite_eq_left ha,ite_eq_left (hactive.mp ha),hpref]
+    apply Spatial.heldNormalizerAnchor_local
+    intro l hl
+    apply compactClippedField_congr_at
+    apply he
+    rcases Finset.mem_insert.mp hl with rfl|hl
+    · exact coTreeBall_self (by linarith : 0≤R+2) _
+    · exact coTreeBall_mono (by linarith : R≤R+2) j (Finset.mem_inter.mp hl).2
+  · rw [ite_eq_right ha,ite_eq_right (fun h => ha (hactive.mpr h))]
+
+lemma generatedReferenceTerm_local (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    DependsOn (coTreeBall 2 j) (generatedReferenceTerm n hr hrπ K j) := by
+  intro v w he
+  have he' : ∀l∈coTreeBall (0+2) j,v l=w l := by simpa only [zero_add] using he
+  have hmask := markedGoodRegion_group_local n r K j 0 v w he'
+  have hj : j∈coTreeBall 0 j := coTreeBall_self le_rfl j
+  have hactive : j∈(markedGoodRegion n K (groupBad n r v))ᶜ ↔
+      j∈(markedGoodRegion n K (groupBad n r w))ᶜ := by
+    have h := congrArg (fun S : Finset (CoTreeLink n) => j∈S) hmask
+    simpa only [Finset.mem_inter,hj,and_true] using Eq.to_iff h
+  have hvj : v j=w j := he j (coTreeBall_self (by norm_num) j)
+  unfold generatedReferenceTerm
+  simp only [hactive,clippedGroupField,hvj]
+
+lemma generatedNearAnchor_eq_zero (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) (v : Field n)
+    (hj : j∉(markedGoodRegion n K (groupBad n r v))ᶜ) : generatedNearAnchor n β hr hrπ K e j R v=0 := by
+  simp only [generatedNearAnchor,hj,↓reduceIte]
+lemma generatedReferenceTerm_eq_zero (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (j : CoTreeLink n) (v : Field n)
+    (hj : j∉(markedGoodRegion n K (groupBad n r v))ᶜ) : generatedReferenceTerm n hr hrπ K j v=0 := by
+  simp only [generatedReferenceTerm,hj,↓reduceIte]
+
+lemma continuous_heldNormalizerShell (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (R : ℝ) (m : ℕ) :
+    Continuous (fun b => heldNormalizerShell n β hr hrπ T j b R m) :=
+  (Spatial.continuous_heldNormalizerAnchor n β hr hrπ _ j).sub (Spatial.continuous_heldNormalizerAnchor n β hr hrπ _ j)
+
+lemma measurable_generatedNormalizerShell (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) (m : ℕ) :
+    Measurable (generatedNormalizerShell n β hr hrπ K e j R m) := by
+  apply measurable_finite_fiber_select (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (fun B v => if j∈(markedGoodRegion n K B)ᶜ then
+      heldNormalizerShell n β hr hrπ (markedHeldPrefix n K B e j) j (compactClippedField n hr hrπ.le v) R m else 0)
+  intro B
+  by_cases hj : j∈(markedGoodRegion n K B)ᶜ
+  · simp only [hj,↓reduceIte]
+    exact (continuous_heldNormalizerShell n β hr hrπ _ j R m).measurable.comp (measurable_compactClippedField n hr hrπ.le)
+  · simp only [hj,↓reduceIte]
+    exact measurable_const
+
+lemma measurable_generatedNearAnchor (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (j : CoTreeLink n) (R : ℝ) : Measurable (generatedNearAnchor n β hr hrπ K e j R) := by
+  apply measurable_finite_fiber_select (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (fun B v => if j∈(markedGoodRegion n K B)ᶜ then
+      Spatial.heldNormalizerAnchor n β hr hrπ (markedHeldPrefix n K B e j∩coTreeBall R j) j
+        (compactClippedField n hr hrπ.le v) else 0)
+  intro B
+  by_cases hj : j∈(markedGoodRegion n K B)ᶜ
+  · simp only [hj,↓reduceIte]
+    exact (Spatial.continuous_heldNormalizerAnchor n β hr hrπ _ j).measurable.comp (measurable_compactClippedField n hr hrπ.le)
+  · simp only [hj,↓reduceIte]
+    exact measurable_const
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma card_coTreeBall_le_weighted {n : ℕ} {a : ℝ} (ha : 0<a) (t : ℝ) (j : CoTreeLink n) :
+    ((coTreeBall t j).card:ℝ)≤Real.exp (a*t)*exponentialVolumeBound 4 a := by
+  calc
+    _ =∑k∈coTreeBall t j,(1:ℝ) := by simp
+    _ ≤∑k∈coTreeBall t j,Real.exp (a*t)*Real.exp (-a*dist j.val.val k.val.val) := by
+      apply Finset.sum_le_sum
+      intro k hk
+      rw [←Real.exp_add]
+      exact Real.one_le_exp (by nlinarith [(Finset.mem_filter.mp hk).2])
+    _ ≤∑k : CoTreeLink n,Real.exp (a*t)*Real.exp (-a*dist j.val.val k.val.val) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => by positivity)
+    _ =Real.exp (a*t)*(∑k : CoTreeLink n,Real.exp (-a*dist j.val.val k.val.val)) := (Finset.mul_sum _ _ _).symm
+    _ ≤_ := mul_le_mul_of_nonneg_left (sum_exp_coTree_dist_le n ha j) (Real.exp_nonneg _)
+
+/-- Both the number of centers touching a link and the full hyperedge sizes
+are paid in a spatial row norm. -/
+lemma sum_coTreeBall_card_incidence_le (n : ℕ) {a : ℝ} (ha : 0<a) (t : ℝ) (x : CoTreeLink n) :
+    (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ) else 0)≤
+      (Real.exp (a*t)*exponentialVolumeBound 4 a)^2 := by
+  let C := Real.exp (a*t)*exponentialVolumeBound 4 a
+  have hC : 0≤C := by
+    dsimp only [C,exponentialVolumeBound];positivity
+  have he : (Finset.univ.filter (fun j : CoTreeLink n => x∈coTreeBall t j))=coTreeBall t x := by
+    ext j
+    simp only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+  calc
+    _ ≤∑j : CoTreeLink n,if x∈coTreeBall t j then C else 0 := by
+      apply Finset.sum_le_sum
+      intro j hj
+      split_ifs
+      · exact card_coTreeBall_le_weighted ha t j
+      · exact le_rfl
+    _ =((coTreeBall t x).card:ℝ)*C := by rw [←Finset.sum_filter,he];simp
+    _ ≤C*C := mul_le_mul_of_nonneg_right (card_coTreeBall_le_weighted ha t x) hC
+    _ =_ := by ring
+
+/-- Spatial rate for the marked connection expansion. -/
+def reconstructionRate : ℝ := Spatial.spatialRate/16
+lemma reconstructionRate_pos : 0<reconstructionRate := div_pos Spatial.spatialRate_pos (by norm_num)
+
+/-- Deterministic supremum of a supported thermal normalizer shell. -/
+def thermalShellBound (m : ℕ) : ℝ :=
+  8*thermalReconstructionAmplitude*Spatial.boundaryPatchDecay (thermalProtectionScale+(m:ℝ))
+def thermalShellActivity (m : ℕ) : ℝ := Real.sqrt (Real.exp (4*thermalShellBound m)-1)
+
+lemma thermalShellBound_pos (m : ℕ) : 0<thermalShellBound m := by
+  unfold thermalShellBound
+  exact mul_pos (mul_pos (by norm_num) thermalReconstructionAmplitude_pos) (Spatial.boundaryPatchDecay_pos _)
+lemma thermalShellBound_le_zero (m : ℕ) : thermalShellBound m≤thermalShellBound 0 := by
+  unfold thermalShellBound Spatial.boundaryPatchDecay
+  simp only [Nat.cast_zero,add_zero]
+  apply mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
+    Spatial.boundaryPartitionRowConstant_pos.le) (mul_nonneg (by norm_num) thermalReconstructionAmplitude_pos.le)
+  have hη := Spatial.spatialRate_pos
+  have hm : (0:ℝ)≤m := Nat.cast_nonneg _
+  nlinarith
+
+/-- A geometric shell envelope pays the complete support-incidence norm,
+without any dependence on the finite truncation or torus volume. -/
+theorem shell_support_row_le (n : ℕ) {R H : ℝ} (hH : 0≤H) (w : ℕ → ℝ)
+    (hw : ∀m,0≤w m) (hbound : ∀m,w m≤H*Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ))))
+    (x : CoTreeLink n) (N : ℕ) :
+    (∑m∈Finset.range N,∑j : CoTreeLink n,if x∈coTreeBall (R+(m:ℝ)+3) j then
+      ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp (reconstructionRate*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+      H*(exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)*
+        Real.exp (-(Spatial.spatialRate/4)*R)/(1-Real.exp (-Spatial.spatialRate/4)) := by
+  let K := H*(exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)*
+    Real.exp (-(Spatial.spatialRate/4)*R)
+  have hK : 0≤K := by dsimp [K];positivity
+  have hterm (m : ℕ) :
+      (∑j : CoTreeLink n,if x∈coTreeBall (R+(m:ℝ)+3) j then
+        ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp (reconstructionRate*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+        K*(Real.exp (-Spatial.spatialRate/4))^m := by
+    let t := R+(m:ℝ)+3
+    have he : (∑j : CoTreeLink n,if x∈coTreeBall t j then
+        ((coTreeBall t j).card:ℝ)*Real.exp (reconstructionRate*(2*t))*w m else 0)=
+        (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ) else 0)*
+          (Real.exp (reconstructionRate*(2*t))*w m) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      split_ifs <;> ring
+    rw [he]
+    apply (mul_le_mul_of_nonneg_right (sum_coTreeBall_card_incidence_le n reconstructionRate_pos t x)
+      (mul_nonneg (Real.exp_nonneg _) (hw m))).trans
+    apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hbound m) (Real.exp_nonneg _)) (sq_nonneg _)).trans_eq
+    have hexp : (Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t))*
+        Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ)))=
+        Real.exp (3*Spatial.spatialRate/4)*Real.exp (-(Spatial.spatialRate/4)*R)*
+          (Real.exp (-Spatial.spatialRate/4))^m := by
+      rw [←Real.exp_nat_mul,←Real.exp_nat_mul]
+      simp only [←Real.exp_add]
+      congr 1
+      dsimp only [t,reconstructionRate]
+      ring
+    calc
+      _ = H*(exponentialVolumeBound 4 reconstructionRate)^2*
+        ((Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t))*
+          Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ)))) := by ring
+      _ = _ := by rw [hexp];dsimp only [K];ring
+  apply (Finset.sum_le_sum (fun m _ => hterm m)).trans
+  rw [←Finset.mul_sum]
+  have hq0 : 0≤Real.exp (-Spatial.spatialRate/4) := (Real.exp_pos _).le
+  have hq : Real.exp (-Spatial.spatialRate/4)<1 := Real.exp_lt_one_iff.mpr (by linarith [Spatial.spatialRate_pos])
+  have hg : (∑m∈Finset.range N,(Real.exp (-Spatial.spatialRate/4))^m)≤1/(1-Real.exp (-Spatial.spatialRate/4)) := by
+    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+    have hh := geom_sum_mul (Real.exp (-Spatial.spatialRate/4)) N
+    nlinarith [pow_nonneg hq0 N]
+  exact (mul_le_mul_of_nonneg_left hg hK).trans_eq (by dsimp [K];ring)
+
+lemma exponentialVolumeBound_four_dyadic {a : ℝ} (k : ℕ)
+    (hlo : 1/(2:ℝ)^k≤a) (hi : a≤1) : exponentialVolumeBound 4 a≤(2:ℝ)^(4*k+18) := by
+  let x := a/4
+  have ha : 0<a := (by positivity : (0:ℝ)<1/(2:ℝ)^k).trans_le hlo
+  have hx : 0<x := div_pos ha (by norm_num)
+  have hx1 : x≤1 := by dsimp only [x];linarith
+  have he := mul_le_mul_of_nonneg_right (Real.add_one_le_exp x) (Real.exp_nonneg (-x))
+  rw [←Real.exp_add,add_neg_cancel,Real.exp_zero] at he
+  have he1 : Real.exp (-x)≤1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hhalf : x/2≤1-Real.exp (-x) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx1) (sub_nonneg.mpr he1)]
+  have hlow : 1/(2:ℝ)^(k+3)≤x/2 := by
+    have h := mul_le_mul_of_nonneg_right hlo (by norm_num : (0:ℝ)≤1/8)
+    calc
+      _ = (1/(2:ℝ)^k)*(1/8) := by rw [pow_add];norm_num;ring
+      _ ≤ a*(1/8) := h
+      _ = _ := by dsimp only [x];ring
+  have hinv := inv_anti₀ (show (0:ℝ)<1/(2:ℝ)^(k+3) by positivity) (hlow.trans hhalf)
+  have hb : 2*(1-Real.exp (-x))⁻¹≤(2:ℝ)^(k+4) := by
+    have h := mul_le_mul_of_nonneg_left hinv (show (0:ℝ)≤2 by norm_num)
+    simpa only [one_div,inv_inv,show k+4=k+3+1 by omega,pow_succ,mul_comm] using h
+  have hp := pow_le_pow_left₀ (by positivity : 0≤2*(1-Real.exp (-x))⁻¹) hb 4
+  have hm := mul_le_mul_of_nonneg_left hp (show (0:ℝ)≤4 by norm_num)
+  change 4*(2*(1-Real.exp (-x))⁻¹)^4≤(2:ℝ)^(4*k+18)
+  apply hm.trans_eq
+  rw [show (4:ℝ)=2^2 by norm_num,←pow_mul,←pow_add]
+  congr 1
+  omega
+
+lemma reconstruction_volume_dyadic_bound : exponentialVolumeBound 4 reconstructionRate≤(2:ℝ)^362 := by
+  apply exponentialVolumeBound_four_dyadic 86
+  · unfold reconstructionRate Spatial.spatialRate
+    linarith [covarianceRate_dyadic_lower]
+  · unfold reconstructionRate Spatial.spatialRate
+    linarith [covarianceRate_le_one]
+
+lemma boundaryPartitionRowConstant_dyadic_bound : Spatial.boundaryPartitionRowConstant≤(2:ℝ)^362 := by
+  have hv : exponentialVolumeBound 4 Spatial.spatialRate≤(2:ℝ)^346 := by
+    apply exponentialVolumeBound_four_dyadic 82
+    · unfold Spatial.spatialRate;linarith [covarianceRate_dyadic_lower]
+    · unfold Spatial.spatialRate;linarith [covarianceRate_le_one]
+  have h := mul_le_mul boundary_response_dyadic_bound hv
+    (by unfold exponentialVolumeBound;positivity) (by positivity)
+  exact h.trans (by norm_num)
+
+lemma thermal_shell_decay_dyadic_bound :
+    Real.exp (-(Spatial.spatialRate/4)*thermalProtectionScale)≤1/(2:ℝ)^1600 := by
+  have harg : (50:ℝ)*(2:ℝ)^32≤(Spatial.spatialRate/4)*thermalProtectionScale := by
+    unfold Spatial.spatialRate thermalProtectionScale
+    nlinarith [covarianceRate_dyadic_lower]
+  have he : (2:ℝ)^1600≤Real.exp ((Spatial.spatialRate/4)*thermalProtectionScale) := by
+    have h := exp_large_dyadic_lower 32 50
+    norm_num only [←pow_mul,Nat.reduceMul] at h
+    norm_num at harg ⊢
+    exact h.trans (Real.exp_le_exp.mpr harg)
+  have h := inv_anti₀ (by positivity : (0:ℝ)<(2:ℝ)^1600) he
+  simpa only [neg_mul,Real.exp_neg,one_div] using h
+
+/-- Every long-shell two-replica factor lies in the linear exponential regime. -/
+lemma thermalShellBound_small (m : ℕ) : 4*thermalShellBound m≤1 := by
+  have hdec : Real.exp (-Spatial.spatialRate*thermalProtectionScale)≤1/(2:ℝ)^1600 := by
+    apply (Real.exp_le_exp.mpr ?_).trans thermal_shell_decay_dyadic_bound
+    have hη := Spatial.spatialRate_pos
+    have hR := thermalProtectionScale_pos
+    nlinarith
+  have hb : 4*thermalShellBound 0≤1 := by
+    unfold thermalShellBound Spatial.boundaryPatchDecay
+    simp only [Nat.cast_zero,add_zero]
+    have h1 := mul_le_mul boundaryPartitionRowConstant_dyadic_bound hdec (Real.exp_nonneg _) (by positivity)
+    have h2 := mul_le_mul_of_nonneg_left h1 (show 0≤4*(8*thermalReconstructionAmplitude) by
+      exact mul_nonneg (by norm_num) (mul_nonneg (by norm_num) thermalReconstructionAmplitude_pos.le))
+    apply (show 4*(8*thermalReconstructionAmplitude*(Spatial.boundaryPartitionRowConstant*
+        Real.exp (-Spatial.spatialRate*thermalProtectionScale)))≤
+        4*(8*thermalReconstructionAmplitude)*((2:ℝ)^362*(1/(2:ℝ)^1600)) by
+      convert h2 using 1 <;> first | rfl | ring).trans
+    norm_num [thermalReconstructionAmplitude]
+  exact (mul_le_mul_of_nonneg_left (thermalShellBound_le_zero m) (by norm_num)).trans hb
+
+lemma thermalShellActivity_envelope (m : ℕ) :
+    thermalShellActivity m≤Real.sqrt (96*thermalReconstructionAmplitude*Spatial.boundaryPartitionRowConstant)*
+      Real.exp (-(Spatial.spatialRate/2)*(thermalProtectionScale+(m:ℝ))) := by
+  have hc := thermalShellBound_pos m
+  have he := abs_exp_sub_one_le_abs_mul_exp_abs (4*thermalShellBound m)
+  have h4 : 0≤4*thermalShellBound m := mul_nonneg (by norm_num) hc.le
+  rw [abs_of_nonneg h4,abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp_iff.mpr h4))] at he
+  have hb : Real.exp (4*thermalShellBound m)-1≤12*thermalShellBound m := by
+    apply he.trans
+    have h := mul_le_mul_of_nonneg_left
+      ((Real.exp_le_exp.mpr (thermalShellBound_small m)).trans Real.exp_one_lt_three.le) h4
+    convert h using 1 <;> ring
+  unfold thermalShellActivity
+  apply (Real.sqrt_le_sqrt hb).trans_eq
+  unfold thermalShellBound Spatial.boundaryPatchDecay
+  rw [show 12*(8*thermalReconstructionAmplitude*(Spatial.boundaryPartitionRowConstant*
+      Real.exp (-Spatial.spatialRate*(thermalProtectionScale+(m:ℝ)))))=
+      (96*thermalReconstructionAmplitude*Spatial.boundaryPartitionRowConstant)*
+        Real.exp (-Spatial.spatialRate*(thermalProtectionScale+(m:ℝ))) by ring]
+  rw [Real.sqrt_mul (mul_nonneg (mul_nonneg (by norm_num) thermalReconstructionAmplitude_pos.le)
+    Spatial.boundaryPartitionRowConstant_pos.le), ←Real.exp_half]
+  congr 2
+  ring
+
+lemma thermal_shell_geometric_inverse_bound :
+    (1-Real.exp (-Spatial.spatialRate/4))⁻¹≤(2:ℝ)^85 := by
+  let x := Spatial.spatialRate/4
+  have hx : 0≤x := (div_pos Spatial.spatialRate_pos (by norm_num)).le
+  have hx1 : x≤1 := by unfold x Spatial.spatialRate;linarith [covarianceRate_le_one]
+  have he := mul_le_mul_of_nonneg_right (Real.add_one_le_exp x) (Real.exp_nonneg (-x))
+  rw [←Real.exp_add,add_neg_cancel,Real.exp_zero] at he
+  have he1 : Real.exp (-x)≤1 := Real.exp_le_one_iff.mpr (by linarith)
+  have hhalf : x/2≤1-Real.exp (-x) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hx1) (sub_nonneg.mpr he1)]
+  have hlow : 1/(2:ℝ)^85≤x/2 := by unfold x Spatial.spatialRate;linarith [covarianceRate_dyadic_lower]
+  have h := inv_anti₀ (by positivity : (0:ℝ)<1/(2:ℝ)^85) (hlow.trans hhalf)
+  simpa only [one_div,inv_inv,x,neg_div] using h
+
+/-- Full support overlap, exponential distance weight and square-root marking
+fit into a fixed small budget, before volume and truncation are chosen. -/
+theorem thermal_shell_support_budget_le :
+    Real.sqrt (96*thermalReconstructionAmplitude*Spatial.boundaryPartitionRowConstant)*
+      (exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)*
+        Real.exp (-(Spatial.spatialRate/4)*thermalProtectionScale)/
+          (1-Real.exp (-Spatial.spatialRate/4))≤1/16 := by
+  have hs : Real.sqrt (96*thermalReconstructionAmplitude*Spatial.boundaryPartitionRowConstant)≤(2:ℝ)^735 := by
+    apply (Real.sqrt_le_iff).mpr
+    refine ⟨by positivity,?_⟩
+    have h := mul_le_mul_of_nonneg_left boundaryPartitionRowConstant_dyadic_bound
+      (mul_nonneg (by norm_num : (0:ℝ)≤96) thermalReconstructionAmplitude_pos.le)
+    exact h.trans (by norm_num [thermalReconstructionAmplitude])
+  have hv := pow_le_pow_left₀ (by unfold exponentialVolumeBound;positivity :
+    0≤exponentialVolumeBound 4 reconstructionRate) reconstruction_volume_dyadic_bound 2
+  have he : Real.exp (3*Spatial.spatialRate/4)≤4 := by
+    apply ((Real.exp_le_exp.mpr ?_).trans Real.exp_one_lt_three.le).trans (by norm_num)
+    unfold Spatial.spatialRate
+    linarith [covarianceRate_le_one]
+  have hp : Real.sqrt (96*thermalReconstructionAmplitude*Spatial.boundaryPartitionRowConstant)*
+      (exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)≤(2:ℝ)^1461 := by
+    have h := mul_le_mul (mul_le_mul hs hv (sq_nonneg _) (by positivity)) he (Real.exp_nonneg _) (by positivity)
+    exact h.trans (by norm_num)
+  rw [div_eq_mul_inv]
+  have h := mul_le_mul (mul_le_mul hp thermal_shell_decay_dyadic_bound (Real.exp_nonneg _) (by positivity))
+    thermal_shell_geometric_inverse_bound
+    (inv_nonneg.mpr (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by linarith [Spatial.spatialRate_pos]))))
+    (by positivity)
+  exact h.trans (by norm_num)
+
+theorem thermal_shell_support_row_le (n : ℕ) (x : CoTreeLink n) (N : ℕ) :
+    (∑m∈Finset.range N,∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+(m:ℝ)+3) j then
+      ((coTreeBall (thermalProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+        Real.exp (reconstructionRate*(2*(thermalProtectionScale+(m:ℝ)+3)))*thermalShellActivity m else 0)≤1/16 :=
+  (shell_support_row_le n (Real.sqrt_nonneg _) thermalShellActivity (fun _ => Real.sqrt_nonneg _)
+    thermalShellActivity_envelope x N).trans thermal_shell_support_budget_le
+
+
+/-- The two-replica union pays two choices per bad witness. -/
+def thermalBadActivity : ℝ :=
+  Real.sqrt (2*Real.exp (-(jointLogSourceScale*thermalReconstructionAmplitude-(256*Real.log 2097152))))
+
+lemma reconstructionRate_le_one : reconstructionRate≤1 := by
+  unfold reconstructionRate Spatial.spatialRate
+  linarith [covarianceRate_le_one]
+
+/-- The cost of one original bad coordinate pays its full protected support,
+including its diameter weight and all centers meeting a link. -/
+theorem thermal_bad_support_budget_le :
+    (exponentialVolumeBound 4 reconstructionRate)^2*
+      Real.exp (4*reconstructionRate*(thermalProtectionScale+4))*thermalBadActivity≤1/16 := by
+  let c := jointLogSourceScale*thermalReconstructionAmplitude-(256*Real.log 2097152)
+  let t := thermalProtectionScale+4
+  have ht : 0≤t := by dsimp only [t];linarith [thermalProtectionScale_pos]
+  have hδ := mul_le_mul_of_nonneg_right reconstructionRate_le_one ht
+  have harg : (50:ℝ)*(2:ℝ)^32≤c/2-4*reconstructionRate*t := by
+    have hc : (2:ℝ)^1068≤c := thermal_bad_cost_lower
+    dsimp only [t,thermalProtectionScale] at hδ
+    dsimp only [t,thermalProtectionScale]
+    nlinarith
+  have hdec : Real.exp (4*reconstructionRate*t-c/2)≤1/(2:ℝ)^1600 := by
+    have he : (2:ℝ)^1600≤Real.exp (c/2-4*reconstructionRate*t) := by
+      have h := exp_large_dyadic_lower 32 50
+      norm_num at h harg ⊢
+      exact h.trans (Real.exp_le_exp.mpr harg)
+    have h := inv_anti₀ (by positivity : (0:ℝ)<(2:ℝ)^1600) he
+    simpa only [←Real.exp_neg,neg_sub,one_div] using h
+  have hv := pow_le_pow_left₀ (by unfold exponentialVolumeBound;positivity :
+    0≤exponentialVolumeBound 4 reconstructionRate) reconstruction_volume_dyadic_bound 2
+  have hs : Real.sqrt (2:ℝ)≤2 := (Real.sqrt_le_iff).mpr ⟨by norm_num,by norm_num⟩
+  have he : (exponentialVolumeBound 4 reconstructionRate)^2*
+      Real.exp (4*reconstructionRate*t)*thermalBadActivity=
+      (exponentialVolumeBound 4 reconstructionRate)^2*Real.sqrt 2*
+        Real.exp (4*reconstructionRate*t-c/2) := by
+    unfold thermalBadActivity
+    rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤2),←Real.exp_half]
+    change (exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (4*reconstructionRate*t)*
+      (Real.sqrt 2*Real.exp (-c/2))=_
+    have hexp : Real.exp (4*reconstructionRate*t)*Real.exp (-c/2)=
+        Real.exp (4*reconstructionRate*t-c/2) := by rw [←Real.exp_add];congr 1;ring
+    calc
+      _ = (exponentialVolumeBound 4 reconstructionRate)^2*Real.sqrt 2*
+        (Real.exp (4*reconstructionRate*t)*Real.exp (-c/2)) := by ring
+      _ = _ := by rw [hexp]
+  rw [he]
+  have h := mul_le_mul (mul_le_mul hv hs (Real.sqrt_nonneg _) (by positivity)) hdec
+    (Real.exp_nonneg _) (by positivity)
+  exact h.trans (by norm_num)
+
+theorem thermal_bad_support_row_le (n : ℕ) (x : CoTreeLink n) :
+    (∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+4) j then
+      ((coTreeBall (thermalProtectionScale+4) j).card:ℝ)*
+        Real.exp (reconstructionRate*(2*(thermalProtectionScale+4)))*thermalBadActivity else 0)≤1/16 := by
+  let t := thermalProtectionScale+4
+  have he : (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ)*
+      Real.exp (reconstructionRate*(2*t))*thermalBadActivity else 0)=
+      (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ) else 0)*
+        (Real.exp (reconstructionRate*(2*t))*thermalBadActivity) := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro j hj
+    split_ifs <;> ring
+  rw [he]
+  apply (mul_le_mul_of_nonneg_right (sum_coTreeBall_card_incidence_le n reconstructionRate_pos t x)
+    (mul_nonneg (Real.exp_nonneg _) (Real.sqrt_nonneg _))).trans
+  have hexp : (Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t))=
+      Real.exp (4*reconstructionRate*t) := by
+    rw [←Real.exp_nat_mul,←Real.exp_add]
+    congr 1
+    ring
+  calc
+    _ =(exponentialVolumeBound 4 reconstructionRate)^2*
+      ((Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t)))*thermalBadActivity := by unfold thermalBadActivity;ring
+    _ =_ := by rw [hexp]
+    _ ≤_ := thermal_bad_support_budget_le
+
+end SupportedReconstruction
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

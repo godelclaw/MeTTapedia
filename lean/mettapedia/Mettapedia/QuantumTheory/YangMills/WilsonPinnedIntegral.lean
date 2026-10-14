@@ -920,4 +920,62 @@ lemma norm_average_apply_le (ν : Measure E) [IsProbabilityMeasure ν]
 
 end AverageNormBound
 
+
+section EventReplicaExchange
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+open WilsonLocalResponse
+
+omit [Fintype X] in
+/-- A cut preserves the sum of two copies of any unsplit supported interaction. -/
+lemma replica_sum_swap {S T : Finset X} {W : (X → E) → ℝ}
+    (hW : DependsOn T W) (hcut : T⊆S ∨ Disjoint T S) (p : (X → E) × (X → E)) :
+    W (replicaSwap S p).1+W (replicaSwap S p).2=W p.1+W p.2 := by
+  change W (pin S p.2 p.1)+W (pin S p.1 p.2)=_
+  rcases hcut with h|h
+  · rw [dependsOn_pin_of_subset hW h,dependsOn_pin_of_subset hW h,add_comm]
+  · rw [dependsOn_pin_of_disjoint hW h,dependsOn_pin_of_disjoint hW h]
+
+/-- A union of coordinate bad sets is invariant under every replica exchange,
+even when the two individual masks change. -/
+lemma replica_bad_union (bad : X → E → Prop) (S : Finset X) (p : (X → E)×(X → E)) :
+    (Finset.univ.filter (fun x => bad x ((replicaSwap S p).1 x)))∪
+      (Finset.univ.filter (fun x => bad x ((replicaSwap S p).2 x)))=
+    (Finset.univ.filter (fun x => bad x (p.1 x)))∪(Finset.univ.filter (fun x => bad x (p.2 x))) := by
+  ext x
+  by_cases hx : x∈S <;> simp [replicaSwap,replicaSwapMap,pin,hx,or_comm]
+
+/-- The numerator cancels on an invariant event whenever the complete
+selected density is invariant. No factorization of the event is assumed. -/
+theorem replica_event_cancellation (ν : Measure E) [IsProbabilityMeasure ν]
+    (S A B : Finset X) (F G : (X → E) → ℝ) (hF : DependsOn A F) (hG : DependsOn B G)
+    (hAS : A⊆S) (hBS : Disjoint B S) (D : Set ((X → E)×(X → E)))
+    (hDm : MeasurableSet D) (hD : ∀p,replicaSwap S p∈D ↔ p∈D) (W : ((X → E)×(X → E)) → ℝ)
+    (hW : ∀p∈D,W (replicaSwap S p)=W p)
+    (_hi : IntegrableOn (fun p => (F p.1-F p.2)*(G p.1-G p.2)*W p) D
+      ((Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))) :
+    (∫p in D,(F p.1-F p.2)*(G p.1-G p.2)*W p
+      ∂(Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))=0 := by
+  let H := D.indicator (fun p => (F p.1-F p.2)*(G p.1-G p.2)*W p)
+  have hneg (p : (X → E)×(X → E)) : H (replicaSwap S p)=-H p := by
+    by_cases hp : p∈D
+    · dsimp only [H]
+      rw [Set.indicator_of_mem hp,Set.indicator_of_mem ((hD p).mpr hp),hW p hp]
+      change (F (pin S p.2 p.1)-F (pin S p.1 p.2))*
+        (G (pin S p.2 p.1)-G (pin S p.1 p.2))*W p=-_
+      rw [dependsOn_pin_of_subset hF hAS,dependsOn_pin_of_subset hF hAS,
+        dependsOn_pin_of_disjoint hG hBS,dependsOn_pin_of_disjoint hG hBS]
+      ring
+    · have hp' : replicaSwap S p∉D := fun h => hp ((hD p).mp h)
+      simp only [H,Set.indicator_of_notMem hp,Set.indicator_of_notMem hp',neg_zero]
+  have h := (measurePreserving_replicaSwap ν S).integral_comp' H
+  simp_rw [hneg] at h
+  rw [integral_neg] at h
+  have hz : (∫p,H p ∂(Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))=0 := by linarith
+  simpa only [H,integral_indicator hDm] using hz
+
+end EventReplicaExchange
+
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral

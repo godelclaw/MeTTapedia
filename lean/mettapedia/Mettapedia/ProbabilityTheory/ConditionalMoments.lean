@@ -1342,4 +1342,53 @@ theorem measure_predicate_of_finite_fibers {Ω I : Type*} [MeasurableSpace Ω] [
     ←sum_measure_preimage_singleton S (fun i _ => hP i)]
   exact Finset.sum_congr rfl (fun i _ => he i)
 
+
+section MarkedReplicaIntegrals
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+/-- Two positive tilted laws retain both original normalizers in the replica
+integral. The density need only be measurable. -/
+theorem integral_prod_tilted_log {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (W : X → ℝ) (V : Y → ℝ) (hW : Measurable W) (hV : Measurable V)
+    (hWpos : ∀x,0<W x) (hVpos : ∀y,0<V y) (_hWi : Integrable W μ) (_hVi : Integrable V ν)
+    (F : X×Y → ℝ) :
+    (∫p,F p ∂(μ.tilted (fun x => Real.log (W x))).prod (ν.tilted (fun y => Real.log (V y))))=
+      (∫p,W p.1*V p.2*F p ∂μ.prod ν)/((∫x,W x ∂μ)*(∫y,V y ∂ν)) := by
+  have hZW : 0≤∫x,W x ∂μ := integral_nonneg (fun x => (hWpos x).le)
+  have hZV : 0≤∫y,V y ∂ν := integral_nonneg (fun y => (hVpos y).le)
+  have hw := (hW.div_const (∫x,W x ∂μ)).ennreal_ofReal
+  have hv := (hV.div_const (∫y,V y ∂ν)).ennreal_ofReal
+  simp only [Measure.tilted,Real.exp_log (hWpos _),Real.exp_log (hVpos _)]
+  rw [prod_withDensity hw hv]
+  have hd : Measurable (fun z : X×Y => ENNReal.ofReal (W z.1/(∫x,W x ∂μ))*
+      ENNReal.ofReal (V z.2/(∫y,V y ∂ν))) := by fun_prop
+  rw [integral_withDensity_eq_integral_toReal_smul (μ := μ.prod ν) hd
+    (ae_of_all _ (fun p => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top)) F]
+  simp only [ENNReal.toReal_mul,ENNReal.toReal_ofReal (div_nonneg (hWpos _).le hZW),
+    ENNReal.toReal_ofReal (div_nonneg (hVpos _).le hZV),smul_eq_mul]
+  simp_rw [div_mul_div_comm,div_mul_eq_mul_div]
+  exact integral_div _ _
+/-- A fractional event in [0,1] pays its square-root mass under the actual law,
+while the physical mark is controlled by its original second moment. -/
+theorem integral_abs_mul_le_sqrt {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsFiniteMeasure μ] {F c : Ω → ℝ} (hF : MemLp F 2 μ)
+    (hc : Measurable c) (hc0 : ∀x,0≤c x) (hc1 : ∀x,c x≤1) :
+    (∫x,|F x| * c x ∂μ)≤Real.sqrt (∫x,(F x)^2 ∂μ)*Real.sqrt (∫x,c x ∂μ) := by
+  have hcLp : MemLp c 2 μ := MemLp.of_bound hc.aestronglyMeasurable 1
+    (ae_of_all _ (fun x => by simpa only [Real.norm_eq_abs,abs_of_nonneg (hc0 x)] using hc1 x))
+  have h := integral_mul_norm_le_Lp_mul_Lq (μ := μ) Real.HolderConjugate.two_two
+    (f := F) (g := c) (by simpa using hF) (by simpa using hcLp)
+  simp only [Real.norm_eq_abs,abs_of_nonneg (hc0 _),Real.rpow_two,sq_abs,
+    ←Real.sqrt_eq_rpow] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt ?_) (Real.sqrt_nonneg _)
+  apply integral_mono_ae hcLp.integrable_sq (hcLp.integrable (by norm_num))
+  filter_upwards [] with x
+  nlinarith [hc0 x,hc1 x]
+
+end MarkedReplicaIntegrals
+
 end Mettapedia.ProbabilityTheory.ConditionalMoments

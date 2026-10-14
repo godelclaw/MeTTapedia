@@ -2895,6 +2895,32 @@ lemma heldNormalizerAnchor_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ
 
 end HeldNormalizerExpansion
 
+
+section CompactNormalizerRegularity
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+/-- The all-integrated compact normalizer is a vacuum scalar. -/
+lemma compactLogNormalizer_univ_eq_zeroExterior (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (b : CompactField n r) :
+    compactLogNormalizer n β hr hrπ Finset.univ b=
+      zeroExteriorLogNormalizer n β hr hrπ Finset.univ := by
+  apply compactLogNormalizer_local
+  intro l hl
+  simp only [Finset.compl_univ,Finset.notMem_empty] at hl
+
+lemma continuous_compactLogNormalizer (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (H : Finset (CoTreeLink n)) : Continuous (compactLogNormalizer n β hr hrπ H) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  exact (average (closedBallProbability (E := Vector) r) Hᶜ (compactWeight n β hr hrπ)).continuous.log
+    (fun b => (average_pos _ _ _ (compactWeight_pos n β hr hrπ) b).ne')
+lemma continuous_heldNormalizerAnchor (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) : Continuous (heldNormalizerAnchor n β hr hrπ T j) :=
+  (continuous_compactLogNormalizer n β hr hrπ _).sub (continuous_compactLogNormalizer n β hr hrπ _)
+
+end CompactNormalizerRegularity
+
 end Spatial
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

@@ -308,4 +308,15 @@ theorem singleton_collar_nonempty (l : Link 4 n) :
 #print axioms separation_collar
 #print axioms disjoint_incident_of_separation
 
+
+open StrongCouplingCrossing
+/-- The induced circle-sup metric never exceeds half the torus period. -/
+lemma dist_link_le_half_period {d n : ℕ} (l k : Link d n) : dist l k≤((n:ℝ)+3)/2 := by
+  change dist (position l) (position k)≤_
+  apply (dist_pi_le_iff (by positivity : 0≤((n:ℝ)+3)/2)).mpr
+  intro i
+  rw [dist_eq_norm]
+  have h := AddCircle.norm_le_half_period ((n:ℝ)+3) (x := position l i-position k i) (by positivity)
+  simpa only [abs_of_pos (by positivity : 0<(n:ℝ)+3)] using h
+
 end Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
