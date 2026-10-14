@@ -663,6 +663,14 @@ lemma abs_covariance_le_exp_of_iterate (T : (Ω → ℝ) → (Ω → ℝ))
 
 end HeatBath
 
+/-- Scalar tilted integration retains its original normalization denominator. -/
+lemma integral_tilted_eq_ratio {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (H F : Ω → ℝ) :
+    (∫ x,F x ∂μ.tilted H)=(∫ x,Real.exp (H x)*F x ∂μ)/(∫ x,Real.exp (H x) ∂μ) := by
+  rw [integral_tilted]
+  simp only [smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div]
+
 /-! ## Exact conditioning of positive product densities -/
 
 
@@ -1647,5 +1655,323 @@ theorem setIntegral_prod_tilted_log {X Y : Type*} [MeasurableSpace X] [Measurabl
 end
 
 end ReplicaEventIntegrals
+
+/-- Bounded measurable test functions characterize an exact finite-measure pushforward. -/
+lemma measurePreserving_of_integral_bounded {A B : Type*} [MeasurableSpace A] [MeasurableSpace B]
+    (ρ : Measure A) (σ : Measure B) [IsFiniteMeasure ρ] [IsFiniteMeasure σ]
+    (f : A → B) (hf : Measurable f)
+    (h : ∀ (F : B → ℝ),Measurable F → ∀C : ℝ,(∀x,‖F x‖≤C) →
+      (∫x,F (f x) ∂ρ)=∫y,F y ∂σ) : MeasurePreserving f ρ σ := by
+  refine ⟨hf,?_⟩
+  apply Measure.ext
+  intro s hs
+  rw [Measure.map_apply hf hs]
+  rw [←ENNReal.ofReal_toReal (measure_ne_top ρ (f ⁻¹' s)),
+    ←ENNReal.ofReal_toReal (measure_ne_top σ s)]
+  congr 1
+  have he := h (s.indicator (fun _ => (1:ℝ))) (measurable_const.indicator hs) 1
+    (fun x => by by_cases hx : x∈s <;> simp [hx])
+  have hid : (fun x => s.indicator (fun _ => (1:ℝ)) (f x))=
+      (f ⁻¹' s).indicator (fun _ => (1:ℝ)) := by ext x;simp [Set.indicator_apply]
+  rw [hid,integral_indicator (hf hs),integral_indicator hs] at he
+  simpa only [integral_const,smul_eq_mul,mul_one,measureReal_def,Measure.restrict_apply_univ] using he
+
+/-! ## Exact shared-background replica laws
+
+The fiber marginal and the two-replica extension retain the original joint
+density and all normalizers. Both replica projections recover the original
+joint law; independence is asserted only at a fixed retained coordinate.
+-/
+
+section SharedFibers
+variable {X Y : Type*} [TopologicalSpace X] [CompactSpace X]
+  [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+  [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y]
+  [BorelSpace Y] [SecondCountableTopology Y]
+  (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+/-- Logarithm of the actual fiber normalization. -/
+def fiberLogPartition (H : X × Y → ℝ) (x : X) : ℝ :=
+  Real.log (∫ y,Real.exp (H (x,y)) ∂ν)
+
+/-- The generated retained-coordinate measure. -/
+def fiberMarginal (H : X × Y → ℝ) : Measure X :=
+  μ.tilted (fiberLogPartition ν H)
+
+omit [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology Y] in
+lemma continuous_fiberLogPartition (H : X × Y → ℝ) (hH : Continuous H) :
+    Continuous (fiberLogPartition ν H) := by
+  exact (continuous_integral_compact ν _ hH.rexp).log
+    (fun x => (integral_exp_pos_compact ν _ (hH.comp (continuous_const.prodMk continuous_id))).ne')
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] [SecondCountableTopology Y] in
+lemma exp_fiberLogPartition (H : X × Y → ℝ) (hH : Continuous H) (x : X) :
+    Real.exp (fiberLogPartition ν H x)=∫y,Real.exp (H (x,y)) ∂ν :=
+  Real.exp_log (integral_exp_pos_compact ν _ (hH.comp (continuous_const.prodMk continuous_id)))
+
+omit [SecondCountableTopology Y] in
+lemma isProbabilityMeasure_fiberMarginal (H : X × Y → ℝ) (hH : Continuous H) :
+    IsProbabilityMeasure (fiberMarginal μ ν H) :=
+  isProbabilityMeasure_tilted (integrable_continuous μ ⟨_,(continuous_fiberLogPartition ν H hH).rexp⟩)
+
+lemma integral_fiberMarginal (H : X × Y → ℝ) (hH : Continuous H)
+    (F : X → ℝ) :
+    (∫x,F x ∂fiberMarginal μ ν H)=
+      (∫x,(∫y,Real.exp (H (x,y)) ∂ν)*F x ∂μ)/(∫p,Real.exp (H p) ∂μ.prod ν) := by
+  rw [fiberMarginal,integral_tilted_eq_ratio]
+  simp_rw [exp_fiberLogPartition ν H hH]
+  congr 1
+  exact (integral_prod (fun p => Real.exp (H p))
+    (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩)).symm
+
+/-- Exact disintegration of bounded measurable marks under a compact positive density. -/
+lemma integral_tilted_disintegration_bounded (H F : X × Y → ℝ)
+    (hH : Continuous H) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂(μ.prod ν).tilted H)=
+      ∫x,(∫y,F (x,y) ∂ν.tilted (fun y => H (x,y))) ∂fiberMarginal μ ν H := by
+  rw [integral_tilted_eq_ratio,integral_fiberMarginal μ ν H hH]
+  congr 1
+  have hi : Integrable (fun p : X × Y => Real.exp (H p)*F p) (μ.prod ν) :=
+    (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩).mul_bdd
+      hF.aestronglyMeasurable (ae_of_all _ hFC)
+  rw [integral_prod _ hi]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun x => by
+    dsimp only
+    rw [integral_tilted_eq_ratio]
+    exact (mul_div_cancel₀ _ (integral_exp_pos_compact ν _
+      (hH.comp (continuous_const.prodMk continuous_id))).ne').symm)
+
+/-- The retained-coordinate marginal is the exact pushforward of the joint law. -/
+lemma measurePreserving_fiberMarginal (H : X × Y → ℝ) (hH : Continuous H) :
+    MeasurePreserving Prod.fst ((μ.prod ν).tilted H) (fiberMarginal μ ν H) := by
+  have hJ : IsProbabilityMeasure ((μ.prod ν).tilted H) :=
+    isProbabilityMeasure_tilted (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩)
+  have hM := isProbabilityMeasure_fiberMarginal μ ν H hH
+  refine ⟨measurable_fst,?_⟩
+  apply Measure.ext
+  intro s hs
+  rw [Measure.map_apply measurable_fst hs]
+  rw [←ENNReal.ofReal_toReal (measure_ne_top ((μ.prod ν).tilted H) (Prod.fst ⁻¹' s)),
+    ←ENNReal.ofReal_toReal (measure_ne_top (fiberMarginal μ ν H) s)]
+  congr 1
+  have he := integral_tilted_disintegration_bounded μ ν H
+    (fun p : X × Y => s.indicator (fun _ : X => (1:ℝ)) p.1) hH
+    ((measurable_const.indicator hs).comp measurable_fst) 1
+    (fun p => by by_cases hp : p.1∈s <;> simp [hp])
+  have hx (x : X) : (∫ y,s.indicator (fun _ : X => (1:ℝ)) x
+      ∂ν.tilted (fun y => H (x,y)))=s.indicator (fun _ => (1:ℝ)) x := by
+    have : IsProbabilityMeasure (ν.tilted (fun y => H (x,y))) := isProbabilityMeasure_tilted
+      (integrable_continuous ν ⟨fun y => Real.exp (H (x,y)),hH.rexp.comp (continuous_const.prodMk continuous_id)⟩)
+    simp
+  simp_rw [hx] at he
+  have hid : (fun p : X × Y => s.indicator (fun _ : X => (1:ℝ)) p.1)=
+      (Prod.fst ⁻¹' s).indicator (fun _ => (1:ℝ)) := by ext p;simp [Set.indicator_apply]
+  rw [hid,integral_indicator (measurable_fst hs),integral_indicator hs] at he
+  simpa only [integral_const,smul_eq_mul,mul_one,measureReal_def,Measure.restrict_apply_univ] using he
+
+
+/-- The shared-background logarithmic density keeps one inverse fiber partition. -/
+def sharedReplicaLogWeight (H : X × Y → ℝ) (p : X × (Y × Y)) : ℝ :=
+  H (p.1,p.2.1)+H (p.1,p.2.2)-fiberLogPartition ν H p.1
+
+/-- Two conditional replicas with one retained field drawn from its actual marginal. -/
+def sharedReplicaLaw (H : X × Y → ℝ) : Measure (X × (Y × Y)) :=
+  (μ.prod (ν.prod ν)).tilted (sharedReplicaLogWeight ν H)
+
+omit [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology Y] in
+lemma continuous_sharedReplicaLogWeight (H : X × Y → ℝ) (hH : Continuous H) :
+    Continuous (sharedReplicaLogWeight ν H) := by
+  exact ((hH.comp (continuous_fst.prodMk continuous_snd.fst)).add
+    (hH.comp (continuous_fst.prodMk continuous_snd.snd))).sub
+    ((continuous_fiberLogPartition ν H hH).comp continuous_fst)
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
+lemma sharedReplica_partition_fiber (H : X × Y → ℝ) (hH : Continuous H) (x : X) :
+    (∫p,Real.exp (sharedReplicaLogWeight ν H (x,p)) ∂ν.prod ν)=
+      ∫y,Real.exp (H (x,y)) ∂ν := by
+  simp only [sharedReplicaLogWeight,Real.exp_sub,Real.exp_add,exp_fiberLogPartition ν H hH]
+  rw [integral_div,integral_prod_mul (fun y => Real.exp (H (x,y))) (fun y => Real.exp (H (x,y)))]
+  exact mul_div_cancel_right₀ _ (integral_exp_pos_compact ν _
+    (hH.comp (continuous_const.prodMk continuous_id))).ne'
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] in
+lemma fiberLogPartition_sharedReplica (H : X × Y → ℝ) (hH : Continuous H) :
+    fiberLogPartition (ν.prod ν) (sharedReplicaLogWeight ν H)=fiberLogPartition ν H := by
+  funext x
+  unfold fiberLogPartition
+  rw [sharedReplica_partition_fiber ν H hH]
+
+lemma sharedReplica_partition (H : X × Y → ℝ) (hH : Continuous H) :
+    (∫p,Real.exp (sharedReplicaLogWeight ν H p) ∂μ.prod (ν.prod ν))=
+      ∫p,Real.exp (H p) ∂μ.prod ν := by
+  rw [integral_prod (fun p => Real.exp (sharedReplicaLogWeight ν H p)) (integrable_continuous (μ.prod (ν.prod ν))
+    ⟨_,(continuous_sharedReplicaLogWeight ν H hH).rexp⟩)]
+  simp_rw [sharedReplica_partition_fiber ν H hH]
+  exact (integral_prod _ (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩)).symm
+
+lemma isProbabilityMeasure_sharedReplicaLaw (H : X × Y → ℝ) (hH : Continuous H) :
+    IsProbabilityMeasure (sharedReplicaLaw μ ν H) :=
+  isProbabilityMeasure_tilted (integrable_continuous (μ.prod (ν.prod ν))
+    ⟨_,(continuous_sharedReplicaLogWeight ν H hH).rexp⟩)
+
+/-- The two replica weights are divided by the fiber and full partition functions. -/
+lemma sharedReplicaLaw_eq_withDensity (H : X × Y → ℝ) (hH : Continuous H) :
+    sharedReplicaLaw μ ν H=(μ.prod (ν.prod ν)).withDensity
+      (fun p => ENNReal.ofReal (Real.exp (H (p.1,p.2.1))*Real.exp (H (p.1,p.2.2))/
+        ((∫y,Real.exp (H (p.1,y)) ∂ν)*(∫q,Real.exp (H q) ∂μ.prod ν)))) := by
+  unfold sharedReplicaLaw Measure.tilted
+  rw [sharedReplica_partition μ ν H hH]
+  congr 1
+  funext p
+  simp only [sharedReplicaLogWeight,Real.exp_sub,Real.exp_add,exp_fiberLogPartition ν H hH]
+  rw [div_div]
+
+omit [CompactSpace X] [SecondCountableTopology X] [CompactSpace Y] in
+lemma sharedReplica_fiber (H : X × Y → ℝ) (hH : Continuous H) (x : X) :
+    (ν.prod ν).tilted (fun p => sharedReplicaLogWeight ν H (x,p))=
+      (ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y))) := by
+  change (ν.prod ν).tilted (fun p => (H (x,p.1)+H (x,p.2))+(-fiberLogPartition ν H x))=_
+  rw [tilted_add_const]
+  simp only [Measure.tilted,Real.exp_add]
+  rw [prod_withDensity (by fun_prop) (by fun_prop)]
+  congr 1
+  funext p
+  rw [integral_prod_mul (fun y => Real.exp (H (x,y))) (fun y => Real.exp (H (x,y))),
+    ←ENNReal.ofReal_mul (by positivity)]
+  congr 1
+  rw [div_mul_div_comm]
+
+lemma integral_sharedReplicaLaw_bounded (H : X × Y → ℝ) (hH : Continuous H)
+    (F : X × (Y × Y) → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂sharedReplicaLaw μ ν H)=
+      ∫x,∫p,F (x,p) ∂(ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y)))
+        ∂fiberMarginal μ ν H := by
+  unfold sharedReplicaLaw
+  rw [integral_tilted_disintegration_bounded μ (ν.prod ν) _ _
+    (continuous_sharedReplicaLogWeight ν H hH) hF C hFC]
+  simp_rw [sharedReplica_fiber ν H hH]
+  unfold fiberMarginal
+  rw [fiberLogPartition_sharedReplica ν H hH]
+
+
+lemma integral_sharedReplica_left (H : X × Y → ℝ) (hH : Continuous H)
+    (F : X × Y → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F (p.1,p.2.1) ∂sharedReplicaLaw μ ν H)=∫p,F p ∂(μ.prod ν).tilted H := by
+  rw [integral_sharedReplicaLaw_bounded μ ν H hH (fun p : X × (Y × Y) => F (p.1,p.2.1))
+    (hF.comp (measurable_fst.prodMk measurable_snd.fst)) C (fun p => hFC (p.1,p.2.1)),
+    integral_tilted_disintegration_bounded μ ν H F hH hF C hFC]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun x => by
+    dsimp only
+    have : IsProbabilityMeasure (ν.tilted (fun y => H (x,y))) := isProbabilityMeasure_tilted
+      (integrable_continuous ν ⟨fun y => Real.exp (H (x,y)),hH.rexp.comp (continuous_const.prodMk continuous_id)⟩)
+    have hi : Integrable (fun p : Y × Y => F (x,p.1))
+        ((ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y)))) :=
+      (MemLp.of_bound (hF.comp (measurable_const.prodMk measurable_fst)).aestronglyMeasurable C
+        (ae_of_all _ (fun p => hFC (x,p.1))) : MemLp _ 1 _).integrable le_rfl
+    rw [integral_prod _ hi]
+    simp)
+
+lemma integral_sharedReplica_right (H : X × Y → ℝ) (hH : Continuous H)
+    (F : X × Y → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F (p.1,p.2.2) ∂sharedReplicaLaw μ ν H)=∫p,F p ∂(μ.prod ν).tilted H := by
+  rw [integral_sharedReplicaLaw_bounded μ ν H hH (fun p : X × (Y × Y) => F (p.1,p.2.2))
+    (hF.comp (measurable_fst.prodMk measurable_snd.snd)) C (fun p => hFC (p.1,p.2.2)),
+    integral_tilted_disintegration_bounded μ ν H F hH hF C hFC]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun x => by
+    dsimp only
+    have : IsProbabilityMeasure (ν.tilted (fun y => H (x,y))) := isProbabilityMeasure_tilted
+      (integrable_continuous ν ⟨fun y => Real.exp (H (x,y)),hH.rexp.comp (continuous_const.prodMk continuous_id)⟩)
+    have hi : Integrable (fun p : Y × Y => F (x,p.2))
+        ((ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y)))) :=
+      (MemLp.of_bound (hF.comp (measurable_const.prodMk measurable_snd)).aestronglyMeasurable C
+        (ae_of_all _ (fun p => hFC (x,p.2))) : MemLp _ 1 _).integrable le_rfl
+    rw [integral_prod _ hi]
+    simp)
+
+lemma measurePreserving_sharedReplica_left (H : X × Y → ℝ) (hH : Continuous H) :
+    MeasurePreserving (fun p : X × (Y × Y) => (p.1,p.2.1))
+      (sharedReplicaLaw μ ν H) ((μ.prod ν).tilted H) := by
+  have := isProbabilityMeasure_sharedReplicaLaw μ ν H hH
+  have : IsProbabilityMeasure ((μ.prod ν).tilted H) :=
+    isProbabilityMeasure_tilted (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩)
+  exact measurePreserving_of_integral_bounded _ _ _
+    (measurable_fst.prodMk measurable_snd.fst) (integral_sharedReplica_left μ ν H hH)
+
+lemma measurePreserving_sharedReplica_right (H : X × Y → ℝ) (hH : Continuous H) :
+    MeasurePreserving (fun p : X × (Y × Y) => (p.1,p.2.2))
+      (sharedReplicaLaw μ ν H) ((μ.prod ν).tilted H) := by
+  have := isProbabilityMeasure_sharedReplicaLaw μ ν H hH
+  have : IsProbabilityMeasure ((μ.prod ν).tilted H) :=
+    isProbabilityMeasure_tilted (integrable_continuous (μ.prod ν) ⟨_,hH.rexp⟩)
+  exact measurePreserving_of_integral_bounded _ _ _
+    (measurable_fst.prodMk measurable_snd.snd) (integral_sharedReplica_right μ ν H hH)
+
+
+omit [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology Y] in
+lemma continuous_covariance_tilted_fiber (H F G : X × Y → ℝ)
+    (hH : Continuous H) (hF : Continuous F) (hG : Continuous G) :
+    Continuous (fun x => _root_.ProbabilityTheory.covariance
+      (fun y => F (x,y)) (fun y => G (x,y)) (ν.tilted (fun y => H (x,y)))) := by
+  have he (x : X) : _root_.ProbabilityTheory.covariance
+      (fun y => F (x,y)) (fun y => G (x,y)) (ν.tilted (fun y => H (x,y)))=
+      (∫y,F (x,y)*G (x,y) ∂ν.tilted (fun y => H (x,y)))-
+      (∫y,F (x,y) ∂ν.tilted (fun y => H (x,y)))*(∫y,G (x,y) ∂ν.tilted (fun y => H (x,y))) := by
+    have : IsProbabilityMeasure (ν.tilted (fun y => H (x,y))) := isProbabilityMeasure_tilted
+      (integrable_continuous ν ⟨fun y => Real.exp (H (x,y)),hH.rexp.comp (continuous_const.prodMk continuous_id)⟩)
+    exact _root_.ProbabilityTheory.covariance_eq_sub
+      (ContinuousMap.memLp (p:=2) (ν.tilted (fun y => H (x,y))) ℝ
+        (⟨_,hF.comp (continuous_const.prodMk continuous_id)⟩ : C(Y,ℝ)))
+      (ContinuousMap.memLp (p:=2) (ν.tilted (fun y => H (x,y))) ℝ
+        (⟨_,hG.comp (continuous_const.prodMk continuous_id)⟩ : C(Y,ℝ)))
+  simp_rw [he]
+  exact (continuous_integral_tilted_fiber ν H _ hH (hF.mul hG)).sub
+    ((continuous_integral_tilted_fiber ν H F hH hF).mul (continuous_integral_tilted_fiber ν H G hH hG))
+
+omit [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X] [SecondCountableTopology Y] in
+lemma covariance_tilted_fiber_eq_replica (H F G : X × Y → ℝ)
+    (hH : Continuous H) (hF : Continuous F) (hG : Continuous G) (x : X) :
+    _root_.ProbabilityTheory.covariance (fun y => F (x,y)) (fun y => G (x,y))
+      (ν.tilted (fun y => H (x,y)))=
+      (1/2:ℝ)*(∫p : Y×Y,(F (x,p.1)-F (x,p.2))*(G (x,p.1)-G (x,p.2))
+        ∂(ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y)))) := by
+  have : IsProbabilityMeasure (ν.tilted (fun y => H (x,y))) := isProbabilityMeasure_tilted
+    (integrable_continuous ν ⟨fun y => Real.exp (H (x,y)),hH.rexp.comp (continuous_const.prodMk continuous_id)⟩)
+  exact covariance_eq_replica_integral _
+    (ContinuousMap.memLp (p:=2) (ν.tilted (fun y => H (x,y))) ℝ
+        (⟨_,hF.comp (continuous_const.prodMk continuous_id)⟩ : C(Y,ℝ)))
+    (ContinuousMap.memLp (p:=2) (ν.tilted (fun y => H (x,y))) ℝ
+        (⟨_,hG.comp (continuous_const.prodMk continuous_id)⟩ : C(Y,ℝ)))
+
+lemma integral_covariance_eq_sharedReplica (H F G : X × Y → ℝ)
+    (hH : Continuous H) (hF : Continuous F) (hG : Continuous G) :
+    (∫x,_root_.ProbabilityTheory.covariance (fun y => F (x,y)) (fun y => G (x,y))
+      (ν.tilted (fun y => H (x,y))) ∂fiberMarginal μ ν H)=
+      (1/2:ℝ)*(∫p,(F (p.1,p.2.1)-F (p.1,p.2.2))*(G (p.1,p.2.1)-G (p.1,p.2.2))
+        ∂sharedReplicaLaw μ ν H) := by
+  let N : C(X × (Y × Y),ℝ) := ⟨fun p =>
+    (F (p.1,p.2.1)-F (p.1,p.2.2))*(G (p.1,p.2.1)-G (p.1,p.2.2)),by fun_prop⟩
+  change _=(1/2:ℝ)*(∫p,N p ∂sharedReplicaLaw μ ν H)
+  rw [integral_sharedReplicaLaw_bounded μ ν H hH N N.continuous.measurable ‖N‖ N.norm_coe_le_norm]
+  simp_rw [covariance_tilted_fiber_eq_replica ν H F G hH hF hG]
+  rw [integral_const_mul]
+  rfl
+
+omit [IsProbabilityMeasure μ] in
+/-- Absolute covariance is taken separately in every fiber before averaging. -/
+lemma integral_abs_covariance_replica (H F G : X × Y → ℝ)
+    (hH : Continuous H) (hF : Continuous F) (hG : Continuous G) :
+    (∫x,|_root_.ProbabilityTheory.covariance (fun y => F (x,y)) (fun y => G (x,y))
+      (ν.tilted (fun y => H (x,y)))| ∂fiberMarginal μ ν H)=
+      (1/2:ℝ)*(∫x,|∫p : Y×Y,(F (x,p.1)-F (x,p.2))*(G (x,p.1)-G (x,p.2))
+        ∂(ν.tilted (fun y => H (x,y))).prod (ν.tilted (fun y => H (x,y)))|
+        ∂fiberMarginal μ ν H) := by
+  simp_rw [covariance_tilted_fiber_eq_replica ν H F G hH hF hG,abs_mul,
+    abs_of_pos (by norm_num : (0:ℝ)<1/2)]
+  rw [integral_const_mul]
+
+end SharedFibers
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments

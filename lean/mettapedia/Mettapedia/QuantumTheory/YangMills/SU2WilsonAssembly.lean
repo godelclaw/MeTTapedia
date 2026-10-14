@@ -21,6 +21,8 @@ to coarse blocks. The remaining variables are the coarse separator links.
 Every elementary plaquette occurs once in the original Wilson product.
 The two marginalizations retain the entire induced boundary density and
 all marked-observable remainders. No Wilson-form truncation is made.
+The generated coarse law and the shared-background replica law retain their
+exact normalizers and both original fine-field marginals.
 
 The separate scale-two map replaces each disjoint ordered link pair by its
 product. Its positive generated density, gauge invariance and conditional
@@ -625,6 +627,203 @@ theorem integral_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (F : C
     (∫ f, F (chart n (c,f)) ∂conditionalLaw n β c) = projected n β F c := by
   exact integral_normalizedLaw volume (fiberWeight n β c) (fiberWeight_pos n β c)
     ((F.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+
+/-! ## The generated coarse law and shared-background replicas
+
+The two fluctuations are independent only after fixing the retained field.
+Their joint density keeps the reciprocal fiber partition function; each fine
+marginal is the original Wilson law. Absolute conditional covariance is averaged
+without cancellation between retained backgrounds.
+-/
+section AveragedConditionalLaw
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- The full normalized Wilson law before blocking. -/
+def fineLaw (n : ℕ) (β : ℝ) : Measure (FineConfig n) :=
+  normalizedLaw volume (fineDensity n β)
+
+instance (n : ℕ) (β : ℝ) : IsProbabilityMeasure (fineLaw n β) :=
+  isProbabilityMeasure_normalizedLaw volume (fineDensity n β) (fineDensity_pos n β)
+
+/-- The actual generated law of retained coarse fields. -/
+def coarseLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n) :=
+  normalizedLaw volume (coarseDensity n β)
+
+instance (n : ℕ) (β : ℝ) : IsProbabilityMeasure (coarseLaw n β) :=
+  isProbabilityMeasure_normalizedLaw volume (coarseDensity n β) (coarseDensity_pos n β)
+
+/-- The original Wilson logarithmic density in the exact product Haar chart. -/
+def logFiberDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × Fluctuation n) : ℝ :=
+  Real.log (fineDensity n β (chart n p))
+
+lemma continuous_logFiberDensity (n : ℕ) (β : ℝ) : Continuous (logFiberDensity n β) := by
+  exact ((fineDensity n β).continuous.comp (PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous).log
+    (fun p => (fineDensity_pos n β (chart n p)).ne')
+
+lemma fiberLogPartition_logFiberDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    fiberLogPartition volume (logFiberDensity n β) c=Real.log (coarseDensity n β c) := by
+  simp only [fiberLogPartition,logFiberDensity,Real.exp_log (fineDensity_pos n β _)]
+  rfl
+
+lemma coarseLaw_eq_fiberMarginal (n : ℕ) (β : ℝ) :
+    coarseLaw n β=fiberMarginal volume volume (logFiberDensity n β) := by
+  rw [coarseLaw,normalizedLaw_eq_tilted_log volume (coarseDensity n β) (coarseDensity_pos n β)]
+  unfold fiberMarginal
+  congr 1
+  funext c
+  exact (fiberLogPartition_logFiberDensity n β c).symm
+
+lemma conditionalLaw_eq_tilted_logFiberDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    conditionalLaw n β c=volume.tilted (fun f => logFiberDensity n β (c,f)) :=
+  normalizedLaw_eq_tilted_log volume (fiberWeight n β c) (fiberWeight_pos n β c)
+
+lemma measurePreserving_chart_fineLaw (n : ℕ) (β : ℝ) :
+    MeasurePreserving (chart n) ((volume.prod volume).tilted (logFiberDensity n β)) (fineLaw n β) := by
+  rw [fineLaw,normalizedLaw_eq_tilted_log volume (fineDensity n β) (fineDensity_pos n β)]
+  unfold logFiberDensity
+  simpa only [neg_neg] using
+    measurePreserving_tilted_equiv (chart n) (measurePreserving_chart n)
+      (fun U => -Real.log (fineDensity n β U))
+
+lemma measurePreserving_blockField_coarseLaw (n : ℕ) (β : ℝ) :
+    MeasurePreserving (blockField (d:=4) (n:=n) (E:=SU2)) (fineLaw n β) (coarseLaw n β) := by
+  rw [coarseLaw_eq_fiberMarginal]
+  have hf := measurePreserving_fiberMarginal volume volume (logFiberDensity n β) (continuous_logFiberDensity n β)
+  have hc := (measurePreserving_chart_fineLaw n β).symm
+  have he : (blockField (d:=4) (n:=n) (E:=SU2))=fun U => ((chart n).symm U).1 := by
+    funext U
+    simpa only [MeasurableEquiv.apply_symm_apply] using (block_chart n ((chart n).symm U))
+  rw [he]
+  exact hf.comp hc
+
+lemma integral_fineLaw_disintegration (n : ℕ) (β : ℝ) (F : C(FineConfig n,ℝ)) :
+    (∫U,F U ∂fineLaw n β)=∫c,∫f,F (chart n (c,f)) ∂conditionalLaw n β c ∂coarseLaw n β := by
+  rw [←(measurePreserving_chart_fineLaw n β).integral_comp (chart n).measurableEmbedding F]
+  have hF : Measurable (fun p => F (chart n p)) := F.continuous.measurable.comp (chart n).measurable
+  rw [integral_tilted_disintegration_bounded volume volume (logFiberDensity n β)
+    (fun p => F (chart n p)) (continuous_logFiberDensity n β) hF ‖F‖ (fun p => F.norm_coe_le_norm (chart n p))]
+  simp_rw [←conditionalLaw_eq_tilted_logFiberDensity]
+  rw [←coarseLaw_eq_fiberMarginal]
+
+/-- Two Wilson fluctuations sharing one coarse field with its exact generated law. -/
+def replicaLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × (Fluctuation n × Fluctuation n)) :=
+  sharedReplicaLaw volume volume (logFiberDensity n β)
+
+instance (n : ℕ) (β : ℝ) : IsProbabilityMeasure (replicaLaw n β) :=
+  isProbabilityMeasure_sharedReplicaLaw volume volume (logFiberDensity n β) (continuous_logFiberDensity n β)
+
+lemma replicaLaw_eq (n : ℕ) (β : ℝ) :
+    replicaLaw n β=(volume.prod (volume.prod volume)).withDensity (fun p =>
+      ENNReal.ofReal (fineDensity n β (chart n (p.1,p.2.1))*fineDensity n β (chart n (p.1,p.2.2))/
+        (coarseDensity n β p.1*(∫U,fineDensity n β U)))) := by
+  rw [replicaLaw,sharedReplicaLaw_eq_withDensity volume volume _ (continuous_logFiberDensity n β)]
+  simp only [logFiberDensity,Real.exp_log (fineDensity_pos n β _)]
+  rw [(measurePreserving_chart n).integral_comp (chart n).measurableEmbedding (fineDensity n β)]
+  rfl
+
+lemma measurePreserving_replica_left (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun p : CoarseConfig n × (Fluctuation n × Fluctuation n) => chart n (p.1,p.2.1))
+      (replicaLaw n β) (fineLaw n β) :=
+  (measurePreserving_chart_fineLaw n β).comp
+    (measurePreserving_sharedReplica_left volume volume (logFiberDensity n β) (continuous_logFiberDensity n β))
+
+lemma measurePreserving_replica_right (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun p : CoarseConfig n × (Fluctuation n × Fluctuation n) => chart n (p.1,p.2.2))
+      (replicaLaw n β) (fineLaw n β) :=
+  (measurePreserving_chart_fineLaw n β).comp
+    (measurePreserving_sharedReplica_right volume volume (logFiberDensity n β) (continuous_logFiberDensity n β))
+
+lemma integral_replicaLaw (n : ℕ) (β : ℝ)
+    (F : CoarseConfig n × (Fluctuation n × Fluctuation n) → ℝ)
+    (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂replicaLaw n β)=
+      ∫c,∫p,F (c,p) ∂(conditionalLaw n β c).prod (conditionalLaw n β c) ∂coarseLaw n β := by
+  rw [replicaLaw,integral_sharedReplicaLaw_bounded volume volume _ (continuous_logFiberDensity n β) F hF C hFC]
+  simp_rw [←conditionalLaw_eq_tilted_logFiberDensity]
+  rw [←coarseLaw_eq_fiberMarginal]
+
+
+lemma integral_projected_coarseLaw (n : ℕ) (β : ℝ) (F : C(FineConfig n,ℝ)) :
+    (∫c,projected n β F c ∂coarseLaw n β)=∫U,F U ∂fineLaw n β := by
+  rw [integral_fineLaw_disintegration]
+  simp_rw [integral_conditionalLaw]
+
+lemma conditional_covariance_eq_projected (n : ℕ) (β : ℝ)
+    (F G : C(FineConfig n,ℝ)) (c : CoarseConfig n) :
+    _root_.ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+      (fun f => G (chart n (c,f))) (conditionalLaw n β c)=
+      projected n β (F*G) c-projected n β F c*projected n β G c := by
+  have hf : Continuous (fun f => F (chart n (c,f))) :=
+    F.continuous.comp ((PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous.comp
+      (continuous_const.prodMk continuous_id))
+  have hg : Continuous (fun f => G (chart n (c,f))) :=
+    G.continuous.comp ((PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous.comp
+      (continuous_const.prodMk continuous_id))
+  have hfM : MemLp (fun f => F (chart n (c,f))) 2 (conditionalLaw n β c) :=
+    ContinuousMap.memLp (p:=2) (conditionalLaw n β c) ℝ ⟨_,hf⟩
+  have hgM : MemLp (fun f => G (chart n (c,f))) 2 (conditionalLaw n β c) :=
+    ContinuousMap.memLp (p:=2) (conditionalLaw n β c) ℝ ⟨_,hg⟩
+  rw [_root_.ProbabilityTheory.covariance_eq_sub hfM hgM]
+  rw [integral_conditionalLaw,integral_conditionalLaw]
+  change (∫f,(F*G) (chart n (c,f)) ∂conditionalLaw n β c)-_=_
+  rw [integral_conditionalLaw]
+
+lemma continuous_conditional_covariance (n : ℕ) (β : ℝ) (F G : C(FineConfig n,ℝ)) :
+    Continuous (fun c => _root_.ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+      (fun f => G (chart n (c,f))) (conditionalLaw n β c)) := by
+  simp_rw [conditional_covariance_eq_projected]
+  fun_prop
+
+/-- The original fine covariance retains the covariance of transported means
+and the average of the complete conditional covariance. -/
+theorem covariance_fineLaw_decomposition (n : ℕ) (β : ℝ) (F G : C(FineConfig n,ℝ)) :
+    _root_.ProbabilityTheory.covariance F G (fineLaw n β)=
+      _root_.ProbabilityTheory.covariance (projected n β F) (projected n β G) (coarseLaw n β)+
+      ∫c,_root_.ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+        (fun f => G (chart n (c,f))) (conditionalLaw n β c) ∂coarseLaw n β := by
+  rw [_root_.ProbabilityTheory.covariance_eq_sub
+      (ContinuousMap.memLp (p:=2) (fineLaw n β) ℝ F) (ContinuousMap.memLp (p:=2) (fineLaw n β) ℝ G),
+    _root_.ProbabilityTheory.covariance_eq_sub
+      (ContinuousMap.memLp (p:=2) (coarseLaw n β) ℝ (projected n β F))
+      (ContinuousMap.memLp (p:=2) (coarseLaw n β) ℝ (projected n β G))]
+  simp_rw [conditional_covariance_eq_projected]
+  have hi1 : Integrable (fun c => projected n β (F*G) c) (coarseLaw n β) :=
+    integrable_continuous (coarseLaw n β) (projected n β (F*G))
+  have hi2 : Integrable (fun c => projected n β F c*projected n β G c) (coarseLaw n β) :=
+    integrable_continuous (coarseLaw n β) (projected n β F*projected n β G)
+  rw [integral_sub hi1 hi2]
+  simp_rw [integral_projected_coarseLaw]
+  change (∫U,F U*G U ∂fineLaw n β)-_=_
+  simp only [ContinuousMap.mul_apply, Pi.mul_apply]
+  ring
+
+lemma averaged_covariance_eq_replica (n : ℕ) (β : ℝ) (F G : C(FineConfig n,ℝ)) :
+    (∫c,_root_.ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+      (fun f => G (chart n (c,f))) (conditionalLaw n β c) ∂coarseLaw n β)=
+      (1/2:ℝ)*(∫p,(F (chart n (p.1,p.2.1))-F (chart n (p.1,p.2.2)))*
+        (G (chart n (p.1,p.2.1))-G (chart n (p.1,p.2.2))) ∂replicaLaw n β) := by
+  rw [replicaLaw,coarseLaw_eq_fiberMarginal]
+  simp_rw [conditionalLaw_eq_tilted_logFiberDensity]
+  exact integral_covariance_eq_sharedReplica volume volume (logFiberDensity n β)
+    (fun p => F (chart n p)) (fun p => G (chart n p)) (continuous_logFiberDensity n β)
+    (F.continuous.comp (PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous)
+    (G.continuous.comp (PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous)
+
+/-- The absolute value remains inside the coarse-field average. -/
+lemma averaged_abs_covariance_eq_fiber_replica (n : ℕ) (β : ℝ) (F G : C(FineConfig n,ℝ)) :
+    (∫c,|_root_.ProbabilityTheory.covariance (fun f => F (chart n (c,f)))
+      (fun f => G (chart n (c,f))) (conditionalLaw n β c)| ∂coarseLaw n β)=
+      (1/2:ℝ)*(∫c,|∫p : Fluctuation n × Fluctuation n,
+        (F (chart n (c,p.1))-F (chart n (c,p.2)))*(G (chart n (c,p.1))-G (chart n (c,p.2)))
+        ∂(conditionalLaw n β c).prod (conditionalLaw n β c)| ∂coarseLaw n β) := by
+  rw [coarseLaw_eq_fiberMarginal]
+  simp_rw [conditionalLaw_eq_tilted_logFiberDensity]
+  exact integral_abs_covariance_replica volume volume (logFiberDensity n β)
+    (fun p => F (chart n p)) (fun p => G (chart n p)) (continuous_logFiberDensity n β)
+    (F.continuous.comp (PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous)
+    (G.continuous.comp (PairedLinks.chartMap (blockIndexEquiv 4 n)).continuous)
+
+end AveragedConditionalLaw
 
 section LocalConditionalRemainder
 open WilsonMaxwellBlock.LocalRemainder

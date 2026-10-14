@@ -696,6 +696,47 @@ theorem replica_union_tail_le {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [D
     _ ≤ ∑_U : A,ρ^S.card := Finset.sum_le_sum (fun U _ => hE U)
     _ = _ := by simp only [A,Finset.sum_const,Finset.card_univ,Fintype.card_coe,
         Finset.card_powerset,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat,mul_pow]
+/-- A joint-tail estimate for the union of two coupled bad masks. Squared
+marginal activities pay the possible dependence between the two masks. -/
+theorem coupled_union_tail_le {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [DecidableEq X]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] (B C : Ω → Finset X) {ρ : ℝ} (hρ : 0≤ρ)
+    (hB : ∀S : Finset X,μ.real {v | S⊆B v}≤ρ^(2*S.card))
+    (hC : ∀S : Finset X,μ.real {v | S⊆C v}≤ρ^(2*S.card)) (S : Finset X) :
+    μ.real {v | S⊆B v∪C v}≤(2*ρ)^S.card := by
+  let A := ↥S.powerset
+  let E : A → Set Ω := fun U => {v | U.val⊆B v ∧ S\U.val⊆C v}
+  have hcover : {v | S⊆B v∪C v}⊆⋃U : A,E U := by
+    intro v hv
+    let U : A := ⟨S∩B v,Finset.mem_powerset.mpr Finset.inter_subset_left⟩
+    refine Set.mem_iUnion.mpr ⟨U,?_,?_⟩
+    · exact Finset.inter_subset_right
+    · intro x hx
+      have hxS := (Finset.mem_sdiff.mp hx).1
+      rcases Finset.mem_union.mp (hv hxS) with hb|hc
+      · exact False.elim ((Finset.mem_sdiff.mp hx).2 (Finset.mem_inter.mpr ⟨hxS,hb⟩))
+      · exact hc
+  have hE (U : A) : μ.real (E U)≤ρ^S.card := by
+    have h1 : μ.real (E U)≤ρ^(2*U.val.card) :=
+      (measureReal_mono (fun _ h => h.1)).trans (hB U.val)
+    have h2 : μ.real (E U)≤ρ^(2*(S\U.val).card) :=
+      (measureReal_mono (fun _ h => h.2)).trans (hC (S\U.val))
+    have hp := mul_le_mul h1 h2 (measureReal_nonneg) (pow_nonneg hρ _)
+    have he : ρ^(2*U.val.card)*ρ^(2*(S\U.val).card)=(ρ^S.card)^2 := by
+      rw [←pow_add,←pow_mul]
+      congr 1
+      have hsub := Finset.mem_powerset.mp U.property
+      have hc := Finset.card_sdiff_add_card_eq_card hsub
+      omega
+    rw [he] at hp
+    have hn := pow_nonneg hρ S.card
+    nlinarith [sq_nonneg (μ.real (E U)-ρ^S.card)]
+  calc
+    _ ≤ μ.real (⋃U : A,E U) := measureReal_mono hcover
+    _ ≤ ∑U : A,μ.real (E U) := measureReal_iUnion_fintype_le E
+    _ ≤ ∑_U : A,ρ^S.card := Finset.sum_le_sum (fun U _ => hE U)
+    _ = _ := by simp only [A,Finset.sum_const,Finset.card_univ,Fintype.card_coe,
+        Finset.card_powerset,nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat,mul_pow]
+
 variable {X I : Type*} [Fintype X] [DecidableEq X]
 /-- Each selected supported interaction joins all sites of its complete support. -/
 def selectedSupportGraph (K : I → Finset X) (active : I → Prop) : SimpleGraph X where
