@@ -1,11 +1,15 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Cell
+import Mathlib.Analysis.Calculus.Deriv.Slope
 
 /-!
 # Nonlinear control of the scale-two Wilson fiber
 
 The coordinate-path gauge fixes every even anchor and preserves the actual
 ordered coarse links. On the identity fiber, the remaining fine links are
-controlled by local plaquette holonomies, with constants independent of volume.
+controlled by local plaquette holonomies. Two rooted configurations with the
+same arbitrary coarse field are controlled by their holonomy differences,
+yielding a uniform tangent coercivity estimate. All constants are independent
+of volume; action-Hessian curvature remainders are a separate issue.
 -/
 
 set_option autoImplicit false
@@ -403,6 +407,167 @@ theorem not_isTree_second (l : Link 4 n) : ¬IsTree (blockEdge l 1) := by
   rw [val_blockEdge_direction] at hv
   norm_num at hv
 
+/-! ## Comparison of fields with the same retained configuration -/
+
+lemma cellField_rooted (U : Link 4 (doubleIndex n) → E)
+    (hU : ∀ l, IsTree l → U l=1) (y : Site 4 n) : Cell.Rooted (cellField U y) := by
+  intro v μ hμ hh
+  apply hU
+  have hz (i : Fin 4) (hi : v i≠1) : parity (embed y v) i=0 := by
+    apply Fin.ext
+    rw [parity_embed]
+    have hv := (v i).isLt
+    have hn : (v i).val≠1 := by intro h;apply hi;exact Fin.ext h
+    norm_num
+    omega
+  exact ⟨hz μ hμ,fun ν hν => hz ν (hh ν hν)⟩
+
+lemma sum_cornerFace_sq_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ ν : Fin 4) :
+    (∑ y : Site 4 n, δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner b) μ ν)^2)
+      ≤curvatureEnergy δ U := by
+  have hb (i : Fin 4) : (WilsonMaxwellBlock.Cell.corner b i).val<2 := by
+    rw [WilsonMaxwellBlock.Cell.corner_apply];exact (b i).isLt
+  rcases lt_trichotomy μ ν with h | h | h
+  · exact sum_cellFace_sq_le δ U _ μ ν h (hb μ) (hb ν)
+  · subst ν
+    have he (y : Site 4 n) : Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner b) μ μ=1 := by
+      unfold Cell.face;group
+    simpa only [he,map_one_eq_zero,zero_pow (by decide : 2≠0),sum_const_zero] using curvatureEnergy_nonneg δ U
+  · simp_rw [Cell.seminorm_face_swap δ _ _ ν μ]
+    exact sum_cellFace_sq_le δ U _ ν μ h (hb ν) (hb μ)
+
+/-- Uniform nonlinear coercivity in the rooted sector, without requiring the
+seminorm to be invariant under conjugation. -/
+theorem rooted_energy_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (hU : ∀ l, IsTree l → U l=1) (hB : ∀ l, δ (blockField U l)=0) :
+    (∑ l : Link 4 (doubleIndex n), δ (U l)^2)≤6553600*curvatureEnergy δ U := by
+  have hcell (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+      (∑ y : Site 4 n, δ (U (embed y (WilsonMaxwellBlock.Cell.corner b),μ))^2)
+        ≤102400*curvatureEnergy δ U := by
+    calc
+      _ ≤ ∑ y : Site 4 n, 400*∑ a : WilsonMaxwellBlock.Cell.Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4,
+          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2 := by
+        apply sum_le_sum
+        intro y _
+        exact Cell.rooted_sq_le δ (cellField U y) (cellField_rooted U hU y)
+          (fun ν => by rw [cellField_block];exact hB (y,ν)) b μ
+      _ = 400*∑ a : WilsonMaxwellBlock.Cell.Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, ∑ y : Site 4 n,
+          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2 := by
+        rw [←mul_sum,sum_comm]
+        congr 1
+        apply sum_congr rfl
+        intro a _
+        rw [sum_comm]
+        apply sum_congr rfl
+        intro ν _
+        rw [sum_comm]
+      _ ≤400*∑ _a : WilsonMaxwellBlock.Cell.Corner, ∑ _ν : Fin 4, ∑ _ρ : Fin 4,
+          curvatureEnergy δ U := by
+        gcongr with a _ ν _ ρ _
+        exact sum_cornerFace_sq_le δ U a ν ρ
+      _ = _ := by norm_num [Fintype.card_fun];ring
+  rw [Fintype.sum_prod_type,←Equiv.sum_comp (siteEquiv n)]
+  simp only [Fintype.sum_prod_type,siteEquiv,Equiv.coe_fn_mk]
+  rw [sum_comm]
+  calc
+    _ = ∑ b : WilsonMaxwellBlock.Cell.Corner, ∑ μ : Fin 4, ∑ y : Site 4 n,
+        δ (U (embed y (WilsonMaxwellBlock.Cell.corner b),μ))^2 := by
+      apply sum_congr rfl
+      intro b _
+      rw [sum_comm]
+    _ ≤ ∑ _b : WilsonMaxwellBlock.Cell.Corner, ∑ _μ : Fin 4, 102400*curvatureEnergy δ U := by
+      gcongr with b _ μ _
+      exact hcell b μ
+    _ = _ := by norm_num [Fintype.card_fun];ring
+
+/-- Two rooted fine configurations with identical retained links are controlled
+by the difference of their plaquette holonomies, at every background. -/
+theorem rooted_pair_energy_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) (U V : Link 4 (doubleIndex n) → E)
+    (hU : ∀ l, IsTree l → U l=1) (hV : ∀ l, IsTree l → V l=1)
+    (hB : blockField U=blockField V) :
+    (∑ l, δ (U l*(V l)⁻¹)^2)≤6553600*∑ p : Plaquette 4 (doubleIndex n),
+      δ (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)^2 := by
+  let W : Link 4 (doubleIndex n) → E×E := fun l => (U l,V l)
+  have ht : ∀ l, IsTree l → W l=1 := by
+    intro l hl
+    exact Prod.ext (hU l hl) (hV l hl)
+  have hb : ∀ l, pairDifference δ hc (blockField W l)=0 := by
+    intro l
+    change δ (blockField U l*(blockField V l)⁻¹)=0
+    rw [hB,mul_inv_cancel,map_one_eq_zero]
+  exact rooted_energy_le (pairDifference δ hc) W ht hb
+
+
+/-- The two-field comparison is local to one closed scale-two cell. The
+right side contains only its elementary face holonomies. -/
+theorem rooted_pair_local_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U V : Link 4 (doubleIndex n) → E)
+    (hU : ∀ l, IsTree l → U l = 1) (hV : ∀ l, IsTree l → V l = 1)
+    (hB : blockField U = blockField V) (y : Site 4 n)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) *
+      (V (embed y (WilsonMaxwellBlock.Cell.corner b), μ))⁻¹)^2 ≤
+        400 * ∑ a : WilsonMaxwellBlock.Cell.Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4,
+          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ *
+            (Cell.face (cellField V y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)⁻¹)^2 := by
+  let W : Link 4 (doubleIndex n) → E × E := fun l => (U l, V l)
+  have ht : ∀ l, IsTree l → W l = 1 := fun l hl => Prod.ext (hU l hl) (hV l hl)
+  have hb : ∀ ν, pairDifference δ hc (Cell.block (cellField W y) ν) = 0 := by
+    intro ν
+    rw [cellField_block]
+    change δ (blockField U (y, ν) * (blockField V (y, ν))⁻¹) = 0
+    rw [hB, mul_inv_cancel, map_one_eq_zero]
+  exact Cell.rooted_sq_le (pairDifference δ hc) (cellField W y)
+    (cellField_rooted W ht y) hb b μ
+
+section TangentComparison
+open Filter
+open scoped Topology
+
+lemma sum_sq_deriv_le_of_sum_sq_sub_le {I J F G : Type*} [Fintype I] [Fintype J]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedAddCommGroup G] [NormedSpace ℝ G]
+    (f : I → ℝ → F) (g : J → ℝ → G) (a : I → F) (b : J → G) (C : ℝ)
+    (hf : ∀ i, HasDerivAt (f i) (a i) 0) (hg : ∀ j, HasDerivAt (g j) (b j) 0)
+    (h : ∀ t : ℝ, (∑ i, ‖f i t-f i 0‖^2)≤C*∑ j, ‖g j t-g j 0‖^2) :
+    (∑ i, ‖a i‖^2)≤C*∑ j, ‖b j‖^2 := by
+  have ha : Tendsto (fun t => ∑ i, ‖slope (f i) 0 t‖^2) (𝓝[≠] (0 : ℝ))
+      (𝓝 (∑ i, ‖a i‖^2)) :=
+    tendsto_finsetSum _ (fun i _ => (hf i).tendsto_slope.norm.pow 2)
+  have hb : Tendsto (fun t => C*∑ j, ‖slope (g j) 0 t‖^2) (𝓝[≠] (0 : ℝ))
+      (𝓝 (C*∑ j, ‖b j‖^2)) :=
+    tendsto_const_nhds.mul (tendsto_finsetSum _ (fun j _ => (hg j).tendsto_slope.norm.pow 2))
+  apply le_of_tendsto_of_tendsto ha hb
+  apply Filter.Eventually.of_forall
+  intro t
+  have ht := mul_le_mul_of_nonneg_left (h t) (sq_nonneg ‖t⁻¹‖)
+  simpa only [slope,vsub_eq_sub,sub_zero,norm_smul,mul_pow,←mul_sum,mul_left_comm] using ht
+
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot
+
+/-- The differential of the holonomy map is uniformly coercive along the
+rooted fiber at every retained background. This does not assert positivity
+of the Wilson action Hessian, which also has a curvature remainder. -/
+theorem rooted_tangent_energy_le (n : ℕ)
+    (U : ℝ → Link 4 (doubleIndex n) → SU2)
+    (A : Link 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (B : Plaquette 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (htree : ∀ t l, IsTree l → U t l=1)
+    (hblock : ∀ t, blockField (U t)=blockField (U 0))
+    (hA : ∀ l, HasDerivAt (fun t => (U t l).val) (A l) 0)
+    (hB : ∀ p, HasDerivAt (fun t => (holonomy (fun i => U t (linkAt p i))).val) (B p) 0) :
+    (∑ l, ‖A l‖^2)≤6553600*∑ p, ‖B p‖^2 := by
+  apply sum_sq_deriv_le_of_sum_sq_sub_le
+    (fun l t => (U t l).val) (fun p t => (holonomy (fun i => U t (linkAt p i))).val)
+    A B 6553600 hA hB
+  intro t
+  simpa only [length_mul_inv] using rooted_pair_energy_le length length_conjugate
+    (U t) (U 0) (htree t) (htree 0) (hblock t)
+
+
+end TangentComparison
+
 section Continuity
 variable [TopologicalSpace E] [IsTopologicalGroup E]
 
@@ -578,6 +743,55 @@ def referenceLift (c : Link 4 n → E) (l : Link 4 (doubleIndex n)) : E :=
     referenceLift c (embed y (WilsonMaxwellBlock.Cell.corner b),μ) =
       if b μ = 1 then c (y,μ) else 1 := by
   simp only [referenceLift, embed_corner_lowerSite, embed_corner_parity]
+
+@[simp] theorem referenceLift_tree (c : Link 4 n → E) (l : Link 4 (doubleIndex n))
+    (hl : IsTree l) : referenceLift c l=1 := by
+  simp [referenceLift,hl.1]
+
+@[simp] theorem blockField_referenceLift (c : Link 4 n → E) :
+    blockField (referenceLift c)=c := by
+  funext l
+  have hp : parity (blockEdge l 1).1 l.2=1 := by
+    apply Fin.ext
+    change ((blockEdge l 1).1 l.2).val%2=1
+    rw [val_blockEdge_direction]
+    norm_num
+  change referenceLift c (blockEdge l 0)*referenceLift c (blockEdge l 1)=c l
+  rw [referenceLift_tree c _ (isTree_first l),one_mul]
+  have hp' : parity (blockEdge l 1).1 (blockEdge l 1).2=1 := hp
+  rw [referenceLift,ite_eq_left hp',blockEdge_one,lowerSite_add_step]
+  simp only [parity_doubleSite,Pi.zero_apply,Fin.zero_ne_one,ite_false,add_zero,
+    lowerSite_doubleSite]
+
+@[simp] theorem gaugeFix_referenceLift (c : Link 4 n → E) :
+    gaugeFix (referenceLift c)=referenceLift c := by
+  rw [gaugeFix,coordinateGauge_eq_one _ (referenceLift_tree c)]
+  funext l
+  simp [WilsonDyadicGeometry.gaugeAct]
+
+/-- The lift intertwines coarse gauge transformations with the gauge constant
+on each parity cell. No small-link or trivial-holonomy hypothesis is used. -/
+theorem referenceLift_gaugeAct (g : Site 4 n → E) (c : Link 4 n → E) :
+    referenceLift (gaugeAct g c)=
+      gaugeAct (fun x => g (lowerSite x)) (referenceLift c) := by
+  funext l
+  by_cases hp : parity l.1 l.2=1
+  · simp [referenceLift,WilsonDyadicGeometry.gaugeAct,hp,lowerSite_add_step]
+  · simp [referenceLift,WilsonDyadicGeometry.gaugeAct,hp,lowerSite_add_step]
+
+/-- The reference lift carries precisely the coarse curvature at the odd
+corner plaquettes, including every periodic seam. -/
+theorem holonomy_referenceLift (c : Link 4 n → E) (p : Plaquette 4 (doubleIndex n)) :
+    holonomy (fun i => referenceLift c (linkAt p i))=
+      if parity p.1 p.2.1.1=1 ∧ parity p.1 p.2.1.2=1 then
+        holonomy (fun i => c (linkAt (lowerSite p.1,p.2) i)) else 1 := by
+  have hμν : p.2.1.1≠p.2.1.2 := ne_of_lt p.2.2
+  have hνμ := hμν.symm
+  simp only [holonomy,linkAt,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
+    Matrix.cons_val_three,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,
+    Matrix.cons_val_succ,referenceLift,parity_add_step_of_ne p.1 _ _ hνμ,
+    parity_add_step_of_ne p.1 _ _ hμν,lowerSite_add_step]
+  split_ifs <;> simp_all
 
 /-- Arbitrary retained fields are compared with their coarse reference;
 identity-fiber coercivity is not asserted uniformly around the identity. -/

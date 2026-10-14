@@ -416,6 +416,27 @@ def halfCoordinate (n : ℕ) (z : ZMod (doubleIndex n + 3)) : ZMod (n+3) := ((z.
   dsimp [doubleIndex] at hz
   omega
 
+/-- Crossing the odd fine coordinate advances the coarse cell, including the periodic seam. -/
+lemma halfCoordinate_add_one (n : ℕ) (z : ZMod (doubleIndex n+3)) :
+    halfCoordinate n (z+1)=halfCoordinate n z+(if z.val%2=1 then 1 else 0) := by
+  have hL : doubleIndex n+3=2*(n+3) := by unfold doubleIndex;omega
+  have hv : z.val<2*(n+3) := by simpa only [hL] using z.val_lt
+  have hval : (z+1).val=(z.val+1)%(2*(n+3)) := by
+    rw [ZMod.val_add,ZMod.val_one_eq_one_mod,
+      Nat.mod_eq_of_lt (by unfold doubleIndex;omega : 1<doubleIndex n+3)]
+    exact congrArg (fun m : ℕ => (z.val+1)%m) hL
+  unfold halfCoordinate
+  rw [hval]
+  by_cases hw : z.val+1<2*(n+3)
+  · rw [Nat.mod_eq_of_lt hw]
+    by_cases ho : z.val%2=1
+    · rw [ite_eq_left ho,show (z.val+1)/2=z.val/2+1 by omega,Nat.cast_add,Nat.cast_one]
+    · rw [ite_eq_right ho,show (z.val+1)/2=z.val/2 by omega,add_zero]
+  · have he : z.val+1=2*(n+3) := by omega
+    have ho : z.val%2=1 := by omega
+    have hd : z.val/2+1=n+3 := by omega
+    rw [he,Nat.mod_self,Nat.zero_div,Nat.cast_zero,ite_eq_left ho,←Nat.cast_one,←Nat.cast_add,hd,ZMod.natCast_self]
+
 theorem dist_halfCoordinate_le_of_le (n : ℕ) (a b : ZMod (doubleIndex n+3))
     (hba : b.val ≤ a.val) :
     dist (coordinateCircle n (halfCoordinate n a)) (coordinateCircle n (halfCoordinate n b)) ≤

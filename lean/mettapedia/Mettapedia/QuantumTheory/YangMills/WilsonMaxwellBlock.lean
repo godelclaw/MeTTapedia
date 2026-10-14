@@ -188,6 +188,23 @@ def parity (x : Site 4 (doubleIndex n)) : Cell.Corner :=
 def lowerSite (x : Site 4 (doubleIndex n)) : Site 4 n :=
   fun i => halfCoordinate n (x i)
 
+lemma parity_add_step_of_ne (x : Site 4 (doubleIndex n)) (μ ν : Fin 4) (hνμ : ν≠μ) :
+    parity (x+step μ) ν=parity x ν := by
+  simp [parity,step,hνμ]
+
+lemma lowerSite_add_step (x : Site 4 (doubleIndex n)) (μ : Fin 4) :
+    lowerSite (x+step μ)=lowerSite x+(if parity x μ=1 then step μ else 0) := by
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    have hp : parity x μ=1 ↔ (x μ).val%2=1 := by
+      constructor
+      · intro h;exact congrArg Fin.val h
+      · intro h;exact Fin.ext h
+    simp only [lowerSite,Pi.add_apply,step,ite_true,halfCoordinate_add_one,hp]
+    split_ifs <;> simp [step]
+  · by_cases hp : parity x μ=1 <;> simp [lowerSite,step,hi,hp]
+
 theorem parity_embed (y : Site 4 n) (v : BlockVertex) (i : Fin 4) :
     (parity (embed y v) i).val = (v i).val % 2 := by
   change (doubleCoordinate n (y i) + ((v i).val : ZMod (doubleIndex n + 3))).val % 2 = _
@@ -212,6 +229,12 @@ theorem embed_corner_lowerSite (y : Site 4 n) (b : Cell.Corner) :
     Nat.mod_eq_of_lt (by have hy := (y i).val_lt; have hb := (b i).isLt; dsimp [doubleIndex]; omega)]
   have hb := (b i).isLt
   omega
+
+@[simp] lemma lowerSite_doubleSite (y : Site 4 n) : lowerSite (doubleSite y)=y := by
+  have he : embed y (Cell.corner (0 : Cell.Corner))=doubleSite y := by
+    funext i
+    simp [embed,Cell.corner_apply,doubleSite]
+  simpa only [he] using embed_corner_lowerSite y (0 : Cell.Corner)
 
 theorem embed_lowerSite_parity (x : Site 4 (doubleIndex n)) :
     embed (lowerSite x) (Cell.corner (parity x)) = x := by

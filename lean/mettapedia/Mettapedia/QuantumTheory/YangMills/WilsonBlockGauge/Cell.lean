@@ -67,6 +67,16 @@ theorem length_conjugate (g U : SU2) : length (g * U * g⁻¹) = length U := by
     rw [mul_sub, sub_mul, mul_one, hg]
   rw [he, norm_mul_right, norm_mul_left]
 
+lemma length_mul_inv (U V : SU2WilsonBlockPilot.SU2) :
+    length (U*V⁻¹)=‖U.val-V.val‖ := by
+  have hv : V.val*(V⁻¹).val=1 := congrArg Subtype.val (mul_inv_cancel V)
+  change ‖(U*V⁻¹).val-1‖=‖U.val-V.val‖
+  calc
+    _ = ‖(U.val-V.val)*(V⁻¹).val‖ := by
+      congr 1
+      simp only [Submonoid.coe_mul,sub_mul,hv]
+    _ = _ := norm_mul_right _ _
+
 theorem length_sq_potential (U : SU2) :
     length U ^ 2 = 4 * SU2WilsonBlockIntegration.potential U := by
   change ‖U.val - 1‖ ^ 2 = _
@@ -85,6 +95,25 @@ theorem seminorm_swap {E : Type*} [Group E] (δ : GroupSeminorm E)
   calc
     _ = δ (s * (a * b * c⁻¹ * d⁻¹) * s⁻¹) := by congr 1; group
     _ = _ := hc _ _
+
+/-- The distance between two group elements is a seminorm on their product
+when the original seminorm is invariant under conjugation. -/
+def pairDifference {E : Type*} [Group E] (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) : GroupSeminorm (E×E) where
+  toFun x := δ (x.1*x.2⁻¹)
+  map_one' := by simp
+  mul_le' x y := by
+    change δ ((x.1*y.1)*(x.2*y.2)⁻¹) ≤ δ (x.1*x.2⁻¹)+δ (y.1*y.2⁻¹)
+    calc
+      _ = δ ((x.1*x.2⁻¹)*(x.2*(y.1*y.2⁻¹)*x.2⁻¹)) := by congr 1;group
+      _ ≤ δ (x.1*x.2⁻¹)+δ (x.2*(y.1*y.2⁻¹)*x.2⁻¹) := map_mul_le_add δ _ _
+      _ = _ := by rw [hc]
+  inv' x := by
+    change δ (x.1⁻¹*(x.2⁻¹)⁻¹)=δ (x.1*x.2⁻¹)
+    calc
+      _ = δ (x.1⁻¹*((x.1*x.2⁻¹)⁻¹)*(x.1⁻¹)⁻¹) := by congr 1;group
+      _ = _ := by rw [hc,map_inv_eq_map]
+
 
 namespace Cell
 open WilsonMaxwellBlock.Cell
@@ -1505,6 +1534,264 @@ theorem transport_length_le (δ : GroupSeminorm E)
       (transport U (next (corner b) μ))⁻¹) ≤
         ∑ ν : Fin 4, ∑ j : Fin 2, δ (faceTerm U b μ ν j) := by
   simpa only [hb, ite_self, inv_one, mul_one] using transport_relative_length_le δ hc U b μ
+
+/-! ## Rooted comparison without conjugation invariance -/
+
+/-- The increasing-coordinate forest on the closed cell. Coordinates equal
+to two belong to the neighboring rooted cell and are even. -/
+def Rooted (U : Field E) : Prop :=
+  ∀ v μ, v μ≠1 → (∀ ν, μ<ν → v ν≠1) → U v μ=1
+
+def cornerWeight (b : Corner) : ℕ := ∑ i, (b i).val
+
+lemma cornerWeight_le (b : Corner) : cornerWeight b≤4 := by
+  have h (i : Fin 4) := (b i).isLt
+  simp only [cornerWeight,Fin.sum_univ_four]
+  omega
+
+lemma cornerWeight_clear (b : Corner) (ν : Fin 4) (hν : b ν=1) :
+    cornerWeight (Function.update b ν 0)+1=cornerWeight b := by
+  fin_cases ν <;> simp_all [cornerWeight,Fin.sum_univ_four,Function.update] <;> omega
+
+lemma corner_eq_one_iff (b : Corner) (i : Fin 4) : corner b i=1 ↔ b i=1 := by
+  simp only [Fin.ext_iff,corner_apply,Fin.val_one]
+
+lemma corner_next_clear (b : Corner) (ν : Fin 4) (hν : b ν=1) :
+    next (corner (Function.update b ν 0)) ν=corner b := by
+  funext i
+  apply Fin.ext
+  by_cases hi : i=ν
+  · subst i;simp [next_apply,Fin.val_add,corner_apply,hν]
+  · simp [next_apply,Ne.symm hi,corner_apply,Function.update_of_ne hi]
+
+lemma exists_highest_one (b : Corner) (μ : Fin 4) (h : ∃ ν, μ<ν ∧ b ν=1) :
+    ∃ ν, μ<ν ∧ b ν=1 ∧ ∀ i, ν < i → b i=0 := by
+  let s : Finset (Fin 4) := univ.filter (fun i => b i=1)
+  obtain ⟨j,hμj,hj⟩ := h
+  have hjs : j∈s := by simp [s,hj]
+  have hs : s.Nonempty := ⟨j,hjs⟩
+  refine ⟨s.max' hs,lt_of_lt_of_le hμj (s.le_max' j hjs),?_,?_⟩
+  · exact (mem_filter.mp (s.max'_mem hs)).2
+  · intro i hi
+    by_contra hz
+    have hone : b i=1 := by
+      have hb := (b i).isLt
+      have hn : (b i).val≠0 := by intro hv;apply hz;exact Fin.ext hv
+      apply Fin.ext
+      omega
+    have his : i∈s := by simp [s,hone]
+    exact (not_le_of_gt hi) (s.le_max' i his)
+
+lemma rooted_corner (U : Field E) (hU : Rooted U) (b : Corner) (μ : Fin 4)
+    (hμ : b μ=0) (hh : ∀ ν, μ<ν → b ν=0) : U (corner b) μ=1 := by
+  apply hU
+  · simp only [ne_eq,corner_eq_one_iff,hμ];decide
+  · intro ν hν
+    simp only [ne_eq,corner_eq_one_iff,hh ν hν];decide
+
+lemma rooted_clear_transverse (U : Field E) (hU : Rooted U) (b : Corner) (μ ν : Fin 4)
+    (hμν : μ<ν) (hh : ∀ i, ν < i → b i=0) :
+    U (corner (Function.update b ν 0)) ν=1 ∧
+      U (next (corner (Function.update b ν 0)) μ) ν=1 := by
+  constructor
+  · apply rooted_corner U hU _ ν (by simp)
+    intro i hi
+    simp [Function.update_of_ne (ne_of_gt hi),hh i hi]
+  · apply hU
+    · simp only [next_apply,ite_eq_right (ne_of_lt hμν),ne_eq,corner_eq_one_iff]
+      simp
+    · intro i hi
+      have hμi : μ≠i := ne_of_lt (lt_trans hμν hi)
+      simp only [next_apply,ite_eq_right hμi,ne_eq,corner_eq_one_iff]
+      simp [Function.update_of_ne (ne_of_gt hi),hh i hi]
+
+lemma rooted_nonwrap_bound (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    {M : ℝ} (hM : 0≤M) (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν →
+      δ (face U (corner b) μ ν)≤M) (b : Corner) (μ : Fin 4) (hμ : b μ=0) :
+    δ (U (corner b) μ)≤(cornerWeight b : ℝ)*M := by
+  suffices ∀ k, ∀ b : Corner, cornerWeight b=k → ∀ μ : Fin 4, b μ=0 →
+      δ (U (corner b) μ)≤(k : ℝ)*M from this _ b rfl μ hμ
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro b hk μ hμ
+    by_cases hh : ∀ ν, μ<ν → b ν=0
+    · rw [rooted_corner U hU b μ hμ hh,map_one_eq_zero]
+      positivity
+    · have he : ∃ ν, μ<ν ∧ b ν=1 := by
+        push Not at hh
+        obtain ⟨ν,hμν,hν⟩ := hh
+        refine ⟨ν,hμν,?_⟩
+        apply Fin.ext
+        have hb := (b ν).isLt
+        have hn : (b ν).val≠0 := by intro hv;apply hν;exact Fin.ext hv
+        omega
+      obtain ⟨ν,hμν,hν,hhigh⟩ := exists_highest_one b μ he
+      let a := Function.update b ν 0
+      have hr := cornerWeight_clear b ν hν
+      have hlt : cornerWeight a < k := by dsimp [a];omega
+      have hrec := ih _ hlt a rfl μ (by simp [a,Function.update_of_ne (ne_of_lt hμν),hμ])
+      obtain ⟨ht0,ht1⟩ := rooted_clear_transverse U hU b μ ν hμν hhigh
+      have heq : U (corner b) μ=(face U (corner a) μ ν)⁻¹*U (corner a) μ := by
+        simp only [face,a,ht0,ht1,corner_next_clear b ν hν,inv_one,mul_one]
+        group
+      rw [heq]
+      calc
+        _ ≤ δ ((face U (corner a) μ ν)⁻¹)+δ (U (corner a) μ) := map_mul_le_add δ _ _
+        _ ≤ M+(cornerWeight a : ℝ)*M := add_le_add (by rw [map_inv_eq_map];exact hf a μ ν (ne_of_lt hμν)) hrec
+        _ = (k : ℝ)*M := by
+          have hr' : (cornerWeight a : ℝ)+1=k := by exact_mod_cast (hr.trans hk)
+          nlinarith
+
+lemma exists_highest_other_one (b : Corner) (μ : Fin 4)
+    (h : ∃ ν, ν≠μ ∧ b ν=1) :
+    ∃ ν, ν≠μ ∧ b ν=1 ∧ ∀ i, ν < i → i≠μ → b i=0 := by
+  let s : Finset (Fin 4) := univ.filter (fun i => i≠μ ∧ b i=1)
+  obtain ⟨j,hjμ,hj⟩ := h
+  have hjs : j∈s := by simp [s,hjμ,hj]
+  have hs : s.Nonempty := ⟨j,hjs⟩
+  refine ⟨s.max' hs,(mem_filter.mp (s.max'_mem hs)).2.1,
+    (mem_filter.mp (s.max'_mem hs)).2.2,?_⟩
+  intro i hi hiμ
+  by_contra hz
+  have hone : b i=1 := by
+    have hb := (b i).isLt
+    have hn : (b i).val≠0 := by intro hv;apply hz;exact Fin.ext hv
+    apply Fin.ext
+    omega
+  have his : i∈s := by simp [s,hiμ,hone]
+  exact (not_le_of_gt hi) (s.le_max' i his)
+
+lemma rooted_wrap_endpoint (U : Field E) (hU : Rooted U) (b : Corner) (μ ν : Fin 4)
+    (hνμ : ν<μ) (hμ : b μ=1) (hh : ∀ i, ν < i → i≠μ → b i=0) :
+    U (next (corner (Function.update b ν 0)) μ) ν=1 := by
+  apply hU
+  · simp only [next_apply,ite_eq_right (ne_of_gt hνμ),ne_eq,corner_eq_one_iff]
+    simp
+  · intro i hi
+    by_cases hiμ : i=μ
+    · subst i
+      intro he
+      have hv := congrArg Fin.val he
+      simp [next_apply,Fin.val_add,corner_apply,Function.update_of_ne (ne_of_gt hνμ),hμ] at hv
+    · simp only [next_apply,ite_eq_right (Ne.symm hiμ),ne_eq,corner_eq_one_iff]
+      simp [Function.update_of_ne (ne_of_gt hi),hh i hi hiμ]
+
+lemma corner_single_one (b : Corner) (μ : Fin 4) (hμ : b μ=1)
+    (hh : ∀ ν, ν≠μ → b ν=0) : corner b=next zero μ := by
+  funext i
+  apply Fin.ext
+  by_cases hi : i=μ
+  · subst i
+    simp only [corner_apply,hμ,next_apply,ite_true]
+    fin_cases μ <;> rfl
+  · simp only [corner_apply,hh i hi,next_apply,ite_eq_right (Ne.symm hi)]
+    fin_cases i <;> rfl
+
+/-- Rooted cell coercivity needs no conjugation invariance of the seminorm.
+This permits its use on differences of fields with the same retained links. -/
+theorem rooted_length_le_weight (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    (hB : ∀ μ, δ (block U μ)=0) {M : ℝ} (hM : 0≤M)
+    (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
+    (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤5*(cornerWeight b : ℝ)*M := by
+  suffices ∀ k, ∀ b : Corner, cornerWeight b=k → ∀ μ : Fin 4,
+      δ (U (corner b) μ)≤5*(k : ℝ)*M from this _ b rfl μ
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro b hk μ
+    by_cases hμ0 : b μ=0
+    · have hn := rooted_nonwrap_bound δ U hU hM hf b μ hμ0
+      rw [hk] at hn
+      nlinarith [mul_nonneg (Nat.cast_nonneg k : (0 : ℝ)≤k) hM]
+    · have hμ : b μ=1 := by
+        have hb := (b μ).isLt
+        have hn : (b μ).val≠0 := by intro hv;apply hμ0;exact Fin.ext hv
+        apply Fin.ext
+        omega
+      by_cases hh : ∀ ν, ν≠μ → b ν=0
+      · have hz : U zero μ=1 := by
+          apply hU
+          · fin_cases μ <;> decide
+          · intro ν _;fin_cases ν <;> decide
+        rw [corner_single_one b μ hμ hh]
+        have he : U (next zero μ) μ=block U μ := by simp [block,hz]
+        rw [he,hB]
+        positivity
+      · have hex : ∃ ν, ν≠μ ∧ b ν=1 := by
+          push Not at hh
+          obtain ⟨ν,hνμ,hν⟩ := hh
+          refine ⟨ν,hνμ,?_⟩
+          have hb := (b ν).isLt
+          have hn : (b ν).val≠0 := by intro hv;apply hν;exact Fin.ext hv
+          apply Fin.ext
+          omega
+        obtain ⟨ν,hνμ,hν,hhigh⟩ := exists_highest_other_one b μ hex
+        let a := Function.update b ν 0
+        have hr := cornerWeight_clear b ν hν
+        have hlt : cornerWeight a < k := by dsimp [a];omega
+        have hrec := ih _ hlt a rfl μ
+        have hr' : (cornerWeight a : ℝ)+1=k := by exact_mod_cast (hr.trans hk)
+        rcases lt_or_gt_of_ne hνμ with hlt | hgt
+        · have ht := rooted_wrap_endpoint U hU b μ ν hlt hμ hhigh
+          have heq : U (corner b) μ=(U (corner a) ν)⁻¹*
+              face U (corner a) ν μ*U (corner a) μ := by
+            simp only [face,a,ht,corner_next_clear b ν hν,inv_one,mul_one]
+            group
+          have hn := rooted_nonwrap_bound δ U hU hM hf a ν (by simp [a])
+          have hw : (cornerWeight a : ℝ)≤4 := by exact_mod_cast cornerWeight_le a
+          have hf' := hf a ν μ hνμ
+          rw [heq]
+          calc
+            _ ≤ δ ((U (corner a) ν)⁻¹*face U (corner a) ν μ)+δ (U (corner a) μ) := map_mul_le_add δ _ _
+            _ ≤ δ ((U (corner a) ν)⁻¹)+δ (face U (corner a) ν μ)+δ (U (corner a) μ) :=
+              add_le_add (map_mul_le_add δ _ _) le_rfl
+            _ ≤ 5*(k : ℝ)*M := by rw [map_inv_eq_map];nlinarith
+        · have hh' : ∀ i, ν < i → b i=0 := fun i hi =>
+            hhigh i hi (ne_of_gt (lt_trans hgt hi))
+          obtain ⟨ht0,ht1⟩ := rooted_clear_transverse U hU b μ ν hgt hh'
+          have heq : U (corner b) μ=(face U (corner a) μ ν)⁻¹*U (corner a) μ := by
+            simp only [face,a,ht0,ht1,corner_next_clear b ν hν,inv_one,mul_one]
+            group
+          rw [heq]
+          calc
+            _ ≤ δ ((face U (corner a) μ ν)⁻¹)+δ (U (corner a) μ) := map_mul_le_add δ _ _
+            _ ≤ M+5*(cornerWeight a : ℝ)*M :=
+              add_le_add (by rw [map_inv_eq_map];exact hf a μ ν hνμ.symm) hrec
+            _ ≤ 5*(k : ℝ)*M := by nlinarith
+
+theorem rooted_length_le (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    (hB : ∀ μ, δ (block U μ)=0) {M : ℝ} (hM : 0≤M)
+    (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
+    (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤20*M := by
+  have h := rooted_length_le_weight δ U hU hB hM hf b μ
+  have hw : (cornerWeight b : ℝ)≤4 := by exact_mod_cast cornerWeight_le b
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+theorem rooted_sq_le (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    (hB : ∀ μ, δ (block U μ)=0) (b : Corner) (μ : Fin 4) :
+    δ (U (corner b) μ)^2 ≤
+      400*∑ a : Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (corner a) ν ρ)^2 := by
+  let S : ℝ := ∑ a : Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (corner a) ν ρ)^2
+  have hS : 0≤S := by dsimp [S];positivity
+  have hf (a : Corner) (ν ρ : Fin 4) (_ : ν≠ρ) : δ (face U (corner a) ν ρ)≤Real.sqrt S := by
+    apply Real.le_sqrt_of_sq_le
+    calc
+      _ ≤ ∑ i : Fin 4, δ (face U (corner a) ν i)^2 :=
+        single_le_sum (fun i _ => sq_nonneg (δ (face U (corner a) ν i))) (mem_univ ρ)
+      _ ≤ ∑ j : Fin 4, ∑ i : Fin 4, δ (face U (corner a) j i)^2 :=
+        single_le_sum (fun j _ => sum_nonneg (fun i _ => sq_nonneg (δ (face U (corner a) j i)))) (mem_univ ν)
+      _ ≤ S := by
+        dsimp only [S]
+        exact single_le_sum (fun a' _ => sum_nonneg (fun j _ =>
+          sum_nonneg (fun i _ => sq_nonneg (δ (face U (corner a') j i))))) (mem_univ a)
+  have h := rooted_length_le δ U hU hB (Real.sqrt_nonneg S) hf b μ
+  have hs := (sq_le_sq₀ (apply_nonneg δ _) (by positivity : 0≤20*Real.sqrt S)).2 h
+  change _≤400*S
+  calc
+    _ ≤ (20*Real.sqrt S)^2 := hs
+    _ = 400*S := by rw [mul_pow,Real.sq_sqrt hS];norm_num
 
 end Cell
 

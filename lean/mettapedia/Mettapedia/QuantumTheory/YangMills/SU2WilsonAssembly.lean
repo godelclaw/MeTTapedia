@@ -1178,6 +1178,31 @@ def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
   simp only [WilsonDyadicGeometry.gaugeAct, Pi.one_apply,one_mul,inv_one,mul_one]
 
 
+/-- The actual rooted Wilson section obeys the nonlinear two-field estimate
+at every retained coarse field, with a volume-independent constant. -/
+theorem sectionField_pair_energy_le (n : ℕ) (c : CoarseConfig n) (v w : Field n) :
+    (∑ l, length (sectionField n c v l * (sectionField n c w l)⁻¹)^2) ≤
+      6553600 * ∑ p : Plaquette 4 (doubleIndex n),
+        length (holonomy (fun i => sectionField n c v (linkAt p i)) *
+          (holonomy (fun i => sectionField n c w (linkAt p i)))⁻¹)^2 := by
+  exact rooted_pair_energy_le length length_conjugate _ _
+    (sectionField_tree n c v) (sectionField_tree n c w)
+    ((block_sectionField n c v).trans (block_sectionField n c w).symm)
+
+open scoped Matrix.Norms.Frobenius in
+/-- Coercivity of the holonomy differential on the actual Wilson integration
+fiber. The retained field is arbitrary and every matrix norm is Frobenius. -/
+theorem sectionField_tangent_energy_le (n : ℕ) (c : CoarseConfig n) (v : ℝ → Field n)
+    (A : Link 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (B : Plaquette 4 (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hA : ∀ l, HasDerivAt (fun t => (sectionField n c (v t) l).val) (A l) 0)
+    (hB : ∀ p, HasDerivAt (fun t =>
+      (holonomy (fun i => sectionField n c (v t) (linkAt p i))).val) (B p) 0) :
+    (∑ l, ‖A l‖^2) ≤ 6553600 * ∑ p, ‖B p‖^2 := by
+  exact rooted_tangent_energy_le n (fun t => sectionField n c (v t)) A B
+    (fun t => sectionField_tree n c (v t))
+    (fun t => (block_sectionField n c (v t)).trans (block_sectionField n c (v 0)).symm) hA hB
+
 def treeGauge (n : ℕ) (t : Coordinates n) : Site 4 (doubleIndex n) → SU2 :=
   coordinateGauge (chart n (1,rawJoin n (t,1)))
 
