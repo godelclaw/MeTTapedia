@@ -74400,3 +74400,225 @@ opposite signs, unequal horizontal amplitudes, a shifted phase, the generated
 mean and independent symbolic pressure identities for all frequencies.
 Run `python3 labs/quantified_carrier_layer.py`. The Sobolev bootstrap,
 complete PDE history and continuation are analytic, not newly Lean-certified.
+
+## A finite analytic radius pays the complete coupled layer
+
+`analytic_carrier_layer.py` supports a sharper analytic complete-history
+estimate for the same actual oscillatory family. Incompressibility and
+preserved vertical reflection control vertical velocity with one horizontal
+derivative. A decreasing horizontal analytic radius pays that derivative;
+viscosity pays the remaining mixed derivatives. This retains all generated
+modes, including the nonzero horizontal mean, and gives an explicit
+power-law amplitude-frequency regime. It still requires a small complete
+remainder at release and is not an arbitrary-data theorem.
+
+### Original conditions and continuation consequence
+
+Use normalized period-2pi volume and
+
+```text
+u0=nu N M cos(Nz+phi)(a sin(y+eta),b sin(x+xi),0),
+nu>0, N>=2 integer, M>=0, a^2+b^2=2, delta=1/N, T=4log N.
+A=6delta M+5delta^2 M^2+(9/4)delta^4 M^4,
+I=36delta^2 M^3+20delta^3 M^4, rho=I exp(A),
+R=12delta M+(15/2)delta^2 M^2+2delta rho T,
+sigma=6M N^-3+5M^2 N^-8+N rho.
+rho<=1/8,                 R<=1/2,              sigma<=1/4. (ACL1)
+```
+
+Under all three original conditions, the actual unforced evolution is
+global and satisfies
+
+```text
+integral_0^infinity W1(u)<=B,
+B=9M+8delta M^2+rho sqrt(2T)+2sigma,
+Z(t)<=Z0 exp(2B),          Z0=nu^2 N^2 M^2(N^2+1)/2,
+2 integral_0^t |g(u-average_z u)|<=Z0[exp(2B)-1].           (ACL2)
+```
+
+Here W1=sum|k||u_hat(k)|, Z is full enstrophy, and g is cubic vorticity
+stretching. Every smooth prefix with the same original data is included.
+No new allowance is introduced when the initial layer ends.
+
+### The physical derivative and its price
+
+The lifted variables and exact profiles H,Q are QCL4--QCL5. Put
+E=U-H-Q. Physical reflection in theta, acting on vectors by diag(1,1,-1),
+commutes with the anisotropic pressure projector and the full equation.
+The datum, H and Q have this symmetry, so uniqueness preserves it.
+Thus E_h is even in theta and E3 is odd. In Fourier variables,
+
+```text
+k3 E3_hat=-delta k_h dot Eh_hat,
+E3_hat(k_h,0)=0,
+|E3|_r<=delta X,                                         (ACL3)
+|f|_r=sum exp(r|k_h|)|f_hat(k)|,
+e=|E|_r, X_j=sum exp(r|k_h|)|k_h|^j|E_hat|,
+Y_j=sum exp(r|k_h|)|k3|^j|E_hat|,
+X=X_1, Y=Y_1, D=delta^2 X_2+Y_2.
+```
+
+The multiplier 1/k3 in ACL3 is used only when k3!=0. Horizontal mean
+circulation is retained; its vertical component alone vanishes. The
+weights are submultiplicative for r>=0, and the Leray projector has norm
+at most one at every frequency. Therefore all bilinear legs can be
+estimated in this norm without replacing pressure by an external force.
+
+For 0<=r<=1 and tau>=0, let
+
+```text
+h=6M exp(-tau), q=5delta M^2 exp(-2tau),
+c=3delta^2 M^2 exp(-2tau).
+|H|_r<=h, |Q|_r<=q, |Q3|_r<=c,
+X_1(H+Q)<=h+2q, Y_1(H+Q)<=h+2q.                          (ACL4)
+```
+
+Indeed H has horizontal frequency length 1 and total coefficient norm
+at most 2M exp(-tau). The pressure-projected response W has total norm
+at most sqrt(2)|ab|, horizontal frequency length sqrt(2), and vertical
+component norm at most delta|ab|. Use |ab|<=1, exp(1)<3,
+exp(sqrt(2))<9 and the exact Q coefficient from QCL4. The generated
+response has vertical frequency length 2.
+
+Write A_app=H+Q and Res=A_app,tau-D_delta^2 A_app+
+P_delta[(A_app dot D_delta)A_app]. Its complete residual consists of
+the three projected mixed/quadratic terms, and
+
+```text
+|Res|_r<=3delta h q+c h+2delta q^2+2c q
+       <=108delta^2 M^3 exp(-3tau)+80delta^3 M^4 exp(-4tau).
+integral_0^infinity |Res|_r<=I.                           (ACL5)
+```
+
+The first mixed leg uses H3=0; the other legs use the full Q3 bound.
+Every output is kept. The exact error equation is
+
+```text
+E_tau=D_delta^2 E-P_delta[(A_app dot D_delta)E
+             +(E dot D_delta)A_app+(E dot D_delta)E]-Res.
+```
+
+The two linear legs cost at most
+delta(2h+3q)X+delta(h+2q)e+cY. The complete nonlinear error costs at most
+delta e X+delta X Y. Weighted Cauchy inequalities give
+
+```text
+X^2<=e X_2, Y^2<=e Y_2,
+delta X Y<=e D/2,              cY<=Y_2/4+c^2 e.           (ACL6)
+```
+
+These estimates include every interaction of the error with itself.
+
+### One prescribed radius controls the whole error
+
+Choose before the evolution
+
+```text
+r(tau)=1-delta[12M(1-exp(-tau))
+       +(15/2)delta M^2(1-exp(-2tau))+2rho tau].
+r'=-delta(2h+3q+2rho),        r(tau)>=1-R>=1/2 on [0,T].
+```
+
+Differentiation of the Fourier weight contributes r'X. On a bootstrap
+e<=2rho<=1/4, this pays the complete X cost. ACL6 leaves at least half
+of the full diffusion, giving
+
+```text
+e'+D/2<=ell(tau)e+Res_bound(tau),
+ell=delta(h+2q)+c^2,             integral_0^infinity ell<=A.
+e(0)=0 ==> e(tau)<=rho,          integral_0^T D<=2rho.     (ACL7)
+```
+
+Multiplying by exp(-integral ell) proves both bounds. For M>0 the strict
+improvement from 2rho to rho closes the first-crossing argument; M=0 is
+the zero flow. The radius does not depend on an unknown future norm.
+
+For justification, first apply the estimates to symmetric Fourier
+Galerkin approximations containing the finite profiles. Reflection,
+incompressibility, pressure contraction and all coefficient inequalities
+remain valid; projecting the full residual can only lower its norm.
+The physical gradient integral below is uniform in the approximation.
+The usual tame higher-Sobolev inequality, with that Fourier gradient
+integral as coefficient, propagates the smooth initial norms. Passing to
+the unique actual solution proves ACL7 and existence through release.
+This infinite-dimensional PDE step is analytic, not proved by the checker.
+
+### Physical release and all subsequent history
+
+At t_*=T/(nu N^2), the complete physical velocity satisfies
+
+```text
+W0(u(t_*))/nu<=N[h(T)+q(T)+rho]=sigma.                    (ACL8)
+```
+
+The pulled-back physical gradient moment of E is at most sqrt(eD),
+because the physical scaled frequency is (delta k_h,k3). Consequently
+its time integral through T is at most rho sqrt(2T). For H and Q,
+the physical frequency lengths are at most 3/2 and 3 respectively;
+their gradient integrals are at most 9M and (15/2)delta M^2. These give
+the early part of B in ACL2. After release, the complete mean-zero flow
+obeys W0'+nu W2<=W0 W1 and W1<=W2. The original condition sigma<=1/4
+keeps W0<=nu/4 and pays the remaining integral of W1 by 2sigma, exactly
+as in QCL9. Every generated mode participates.
+
+The full enstrophy identity gives Z'+2nu D_phys<=2W1 Z. It bounds Z and
+excludes a finite endpoint by the established continuation criterion.
+Deleting the k3=0 modes cannot increase W1 or Z; integration gives
+the unsigned fluctuation price in ACL2. The actual fluctuation is still
+coupled to its generated mean, not replaced by an autonomous flow.
+
+### Explicit gain, adversarial test and limitations
+
+For every integer m>=1, set M=m and N=(16m)^3. Then A<1/2 and
+
+```text
+N rho<2(36/4096+20/4096^2)<1/32,
+R<=12/4096+(15/2)/4096^2+1/(4*4096)<1/2,
+sigma<=6/4096^3+5/4096^8+1/32<1/4.                        (ACL9)
+```
+
+For the radius term use log N<=N; the other bounds use m>=1 and
+exp(A)<2. Thus the sufficient regime includes
+M=N^(1/3)/16 along this sequence. Its critical initial norm diverges.
+It lies outside the earlier QCL1 sufficient condition, whose release
+term is at least 12*20000/4096>1/4 here even before its exponential.
+The asymptotic gain is from logarithmic to power-law amplitude growth,
+not merely a smaller constant in the previous exponent.
+
+The derivative cost in ACL3 is necessary. For delta=1/N, take
+
+```text
+E1=sin(Nx)cos(theta)+sin(Nx+y)cos(2theta), E2=0,
+E3=-cos(Nx)sin(theta)-(1/2)cos(Nx+y)sin(2theta).
+```
+
+This field is solenoidal and has the same vertical reflection. At the
+initial carrier H=M(sin y,sin x,0)cos(theta), its full linearized energy
+production is 3M/32, with ||E||2^2=13/16 and viscous loss (41+5/N^2)/16.
+Hence parity alone cannot replace the energy growth coefficient by a
+uniform multiple of M/N. This is an initial linearized identity, not a
+claim of sustained exponential amplification or reachability from the
+original family. The decreasing radius retains precisely the frequency
+information that the invalid shortcut would discard.
+
+Decreasing analytic radii for anisotropic derivative loss are established
+tools; see [Chemin--Gallagher--Paicu](https://arxiv.org/abs/0807.1265),
+Sections 2 and 5. Their different scaling and domain do not directly prove
+ACL1--ACL2. The late Wiener step reuses
+[Lei--Lin](https://arxiv.org/abs/1203.2699) and the
+[periodic theory](https://arxiv.org/abs/2205.12383).
+No priority claim over all published large-data results is made.
+
+Fixed-frequency arbitrary amplitudes, arbitrary initial geometry and
+whole-space transfer remain open. The result requires the preserved
+reflection, the finite analytic profiles and a small complete remainder
+at release. A general envelope may leave a large descendant; it cannot
+be deleted. The existing forced constructions retain their hypotheses:
+a force would add its full weighted contribution to ACL7 and QCL9.
+
+ACL1--ACL10 retain 156 dependency pins, three complete error fixtures,
+three high-frequency energy fixtures, the actual generated-mean jet,
+and independent symbolic pressure/reflection and scalar absorption
+identities. Run `python3 labs/analytic_carrier_layer.py`. Exact finite
+algebra, the analytic PDE proof and Lean certification remain distinct;
+this step adds no Lean declaration or axiom.

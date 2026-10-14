@@ -597,6 +597,14 @@ used quadratic-exponential sufficient condition. The proof remains
 restricted by a small complete remainder at release; arbitrary data
 and whole-space transfer remain open.
 
+Section~\ref{sec:current-analytic-layer} improves that estimate by
+retaining a finite horizontal analytic radius. Incompressibility and
+reflection supply a small factor with one horizontal derivative; the
+decreasing radius pays that derivative and viscosity pays the remaining
+mixed terms. The complete history is controlled for the explicit sequence
+$M=m$, $N=(16m)^3$. This power-law amplitude regime still requires a small
+complete remainder at release and does not establish arbitrary-data payment.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -17415,6 +17423,207 @@ a shifted phase, the generated mean and independent all-frequency
 pressure calculations. The Sobolev bootstrap, complete PDE history and
 continuation are analytic, not newly Lean-certified.
 
+\subsection{A finite analytic radius pays the complete coupled layer}
+\label{sec:current-analytic-layer}
+
+The preceding Sobolev estimate loses horizontal-frequency information.
+Retaining it gives a larger explicit complete-history regime. The
+analytic-radius method is classical; the estimate below derives its
+cost for this full pressure-coupled evolution.
+
+\begin{proposition}[Payment with a prescribed analytic radius]
+For the same original data and normalization as
+Section~\ref{sec:current-quantified-layer}, set $\delta=N^{-1}$,
+$T=4\log N$, and
+\begin{equation}\label{eq:current-analytic-layer-conditions}
+\begin{aligned}
+ A&=6\delta M+5\delta^2M^2+\tfrac94\delta^4M^4,\\
+ I&=36\delta^2M^3+20\delta^3M^4,&\rho&=Ie^A,\\
+ R&=12\delta M+\tfrac{15}{2}\delta^2M^2+2\delta\rho T,\\
+ \sigma&=6MN^{-3}+5M^2N^{-8}+N\rho.
+\end{aligned}
+\end{equation}
+If $\rho\le1/8$, $R\le1/2$, and $\sigma\le1/4$, the actual unforced
+evolution is global and satisfies
+\begin{equation}\label{eq:current-analytic-layer-payment}
+\begin{aligned}
+ \int_0^\infty W_1(u)&\le B:=9M+8\delta M^2+\rho\sqrt{2T}+2\sigma,\\
+ Z(t)&\le Z_0e^{2B},\\
+ 2\int_0^t|g(u-\operatorname{average}_zu)|&\le Z_0(e^{2B}-1),
+ \qquad Z_0=\nu^2N^2M^2(N^2+1)/2.
+\end{aligned}
+\end{equation}
+The conditions hold for $M=m$, $N=(16m)^3$ for every integer $m\ge1$.
+\end{proposition}
+
+\begin{proof}
+Use the exact profiles $H,Q$ from
+\eqref{eq:current-quantified-layer-profile} and the complete error
+$E=U-H-Q$. Translation removes the initial phases. Physical reflection
+in $\theta$, with vector action $\operatorname{diag}(1,1,-1)$, commutes
+with the Leray projector $P_\delta$ and the nonlinear equation. The
+datum and both profiles have this symmetry. Hence $E_3$ is odd and
+$E_h$ is even in $\theta$, while the horizontal mean need not vanish.
+Incompressibility gives
+\[
+ k_3\widehat E_3=-\delta k_h\cdot\widehat E_h,
+ \qquad \widehat E_3(k_h,0)=0.
+\]
+For $r\ge0$ define
+\begin{equation}\label{eq:current-analytic-layer-norms}
+\begin{aligned}
+ |f|_r&=\sum_k e^{r|k_h|}|\widehat f(k)|,&e&=|E|_r,\\
+ X_j&=\sum_k e^{r|k_h|}|k_h|^j|\widehat E(k)|,&
+ Y_j&=\sum_k e^{r|k_h|}|k_3|^j|\widehat E(k)|,\\
+ X&=X_1,\quad Y=Y_1,&\mathcal D&=\delta^2X_2+Y_2.
+\end{aligned}
+\end{equation}
+The vertical identity yields $|E_3|_r\le\delta X$, since nonzero
+integer $k_3$ has absolute value at least one. The weights are
+submultiplicative and $P_\delta$ is a contraction at each frequency.
+Thus pressure remains inside every bilinear estimate.
+
+For $0\le r\le1$, introduce the original bounds
+\[
+ h=6Me^{-\tau},\qquad q=5\delta M^2e^{-2\tau},\qquad
+ c=3\delta^2M^2e^{-2\tau}.
+\]
+They bound $|H|_r$, $|Q|_r$, $|Q_3|_r$, respectively. Indeed $H$ has
+horizontal frequency length one and coefficient sum at most $2Me^{-\tau}$.
+The response $W$ has coefficient sum at most $\sqrt2|ab|$, horizontal
+frequency length $\sqrt2$, and vertical-component sum at most
+$\delta|ab|$. Use $|ab|\le1$, $\exp(1)<3$, $\exp(\sqrt2)<9$ and the exact
+coefficient of $Q$. Its vertical frequency length is two. Therefore the
+horizontal and vertical first moments of $H+Q$ are bounded by $h+2q$.
+
+With $U_{\rm app}=H+Q$, retain the full residual
+\[
+ \mathrm{Res}=\partial_\tau U_{\rm app}-D_\delta^2U_{\rm app}
+       +P_\delta[(U_{\rm app}\cdot D_\delta)U_{\rm app}].
+\]
+Its three legs $H\cdot D_\delta Q$, $Q\cdot D_\delta H$ and
+$Q\cdot D_\delta Q$ satisfy
+\begin{equation}\label{eq:current-analytic-layer-residual}
+\begin{aligned}
+ |\mathrm{Res}|_r&\le3\delta hq+ch+2\delta q^2+2cq\\
+ &\le108\delta^2M^3e^{-3\tau}+80\delta^3M^4e^{-4\tau}
+       =:\mathfrak r(\tau),\\
+ \int_0^\infty\mathfrak r&=I.
+\end{aligned}
+\end{equation}
+The complete error equation is
+\[
+ E_\tau=D_\delta^2E-P_\delta[(U_{\rm app}\cdot D_\delta)E
+       +(E\cdot D_\delta)U_{\rm app}+(E\cdot D_\delta)E]
+       -\mathrm{Res}.
+\]
+The linear legs cost at most
+$\delta(2h+3q)X+\delta(h+2q)e+cY$.
+The nonlinear error costs at most $\delta eX+\delta XY$. Weighted
+Cauchy inequalities and Young's inequality give
+\begin{equation}\label{eq:current-analytic-layer-absorption}
+ X^2\le eX_2,\quad Y^2\le eY_2,\quad
+ \delta XY\le\tfrac e2\mathcal D,\quad
+ cY\le\tfrac14Y_2+c^2e.
+\end{equation}
+All error interactions, including its generated mean, participate.
+
+Prescribe the radius from the original parameters:
+\begin{equation}\label{eq:current-analytic-layer-radius}
+\begin{aligned}
+ r(\tau)&=1-\delta\left[12M(1-e^{-\tau})
+       +\tfrac{15}{2}\delta M^2(1-e^{-2\tau})+2\rho\tau\right],\\
+ r'&=-\delta(2h+3q+2\rho),&r(\tau)&\ge1-R\ge\tfrac12
+       \quad(0\le\tau\le T).
+\end{aligned}
+\end{equation}
+The differentiated Fourier weight contributes $r'X$. On a bootstrap
+$e\le2\rho\le1/4$, this pays the entire $X$ term, and
+\eqref{eq:current-analytic-layer-absorption} leaves at least half of
+the full diffusion. Consequently
+\begin{equation}\label{eq:current-analytic-layer-bootstrap}
+\begin{aligned}
+ e'+\tfrac12\mathcal D&\le\ell(\tau)e+\mathfrak r(\tau),&e(0)&=0,\\
+ \ell&=\delta(h+2q)+c^2,&\int_0^\infty\ell&=A,\\
+ e(\tau)&\le\rho,&\int_0^T\mathcal D&\le2\rho.
+\end{aligned}
+\end{equation}
+The last line follows with the integrating factor $e^{-\int\ell}$.
+For $M>0$ it strictly improves the bootstrap; $M=0$ is immediate.
+
+These estimates first hold uniformly for symmetric Fourier Galerkin
+approximations containing $H,Q$. Reflection, incompressibility and
+pressure contraction are preserved, and residual projection lowers its
+norm. The following physical gradient integral is uniform as well. The
+standard tame higher-Sobolev inequality with that integral as coefficient
+propagates the smooth initial norms. Passage to the unique actual
+solution justifies the estimates and existence through release.
+
+At $t_*=T/(\nu N^2)$ the complete field obeys
+\[
+ W_0(u(t_*))/\nu\le N[h(T)+q(T)+\rho]=\sigma.
+\]
+The scaled physical frequency is $(\delta k_h,k_3)$, so the error's
+physical gradient moment is at most $\sqrt{e\mathcal D}$; its integral
+through $T$ is at most $\rho\sqrt{2T}$. The profile frequency lengths
+are at most $3/2$ and $3$, yielding gradient integrals at most $9M$ and
+$(15/2)\delta M^2$. After release the complete mean-zero Fourier equation
+gives $W_0'+\nu W_2\le W_0W_1$ and $W_1\le W_2$. Starting from
+$W_0\le\nu/4$, the remaining integral of $W_1$ is at most $2\sigma$.
+This proves the original cap $B$. The full enstrophy identity and the
+same fluctuation projection argument as in
+\eqref{eq:current-quantified-layer-payment} prove both remaining bounds
+and continuation. No state or allowance is reset.
+
+Finally take $M=m$, $N=(16m)^3$. Since $m\ge1$, $A<1/2$, $e^A<2$,
+and
+\begin{equation}\label{eq:current-analytic-layer-family}
+\begin{aligned}
+ N\rho&<2(36/4096+20/4096^2)<1/32,\\
+ R&\le12/4096+\tfrac{15}{2}/4096^2+1/(4\cdot4096)<1/2,\\
+ \sigma&\le6/4096^3+5/4096^8+1/32<1/4.
+\end{aligned}
+\end{equation}
+The radius estimate uses $\log N\le N$. Also $\rho<1/8$.
+\end{proof}
+
+This sequence has $M=N^{1/3}/16$ and unbounded critical initial norm.
+It lies outside the preceding displayed Sobolev condition, whose release
+term here is at least $12\cdot20000/4096>1/4$ even before its exponential.
+The gain is a power-law amplitude regime, not an improved constant in
+the old exponential estimate.
+
+The horizontal derivative cannot simply be discarded. The solenoidal,
+reflection-symmetric test
+\[
+\begin{aligned}
+ E_1&=\sin(Nx)\cos\theta+\sin(Nx+y)\cos(2\theta),\qquad E_2=0,\\
+ E_3&=-\cos(Nx)\sin\theta-\tfrac12\cos(Nx+y)\sin(2\theta)
+\end{aligned}
+\]
+has squared norm $13/16$. At $H=M(\sin y,\sin x,0)\cos\theta$, its
+complete linearized energy production is $3M/32$ and viscous loss is
+$(41+5/N^2)/16$. Thus parity alone does not give an energy growth
+coefficient bounded by a fixed multiple of $M/N$. This initial identity
+does not prove sustained exponential growth, nor is the test asserted
+to be a later error reached from the original datum.
+
+For analytic-radius control of anisotropic derivative loss, see
+\href{https://arxiv.org/abs/0807.1265}{Chemin--Gallagher--Paicu},
+Sections~2 and~5. Their scaling and domain differ; their theorem is not
+used as a substitute for the above derivation. The late step uses the
+Wiener method cited in the preceding section. No priority claim over
+the large-data literature is made. Fixed-frequency arbitrary amplitudes,
+general geometry and whole-space transfer remain open. The small
+complete remainder at release is still essential; a general envelope's
+large descendant cannot be dropped.
+
+ACL1--ACL10 in \path{analytic_carrier_layer.py} retain 156 dependency
+pins, complete nonlinear-error fixtures, the actual generated-mean jet,
+high-frequency energy tests and independent pressure/reflection and
+scalar absorption identities. The full PDE history and continuation
+argument are analytic, not newly Lean-certified.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -17476,6 +17685,11 @@ Quantified viscous release and stretching
    exact pressure, complete residual and generated-mean checks
  & Original frequency-amplitude conditions; small full remainder at
    release; arbitrary data and whole space remain open \\
+Horizontal analytic radius
+ & Analytic complete-error and all-time stretching payment;
+   explicit power-law amplitude family; exact supporting identities
+ & Preserved reflection and original analytic-radius budget;
+   small complete remainder; arbitrary data and whole space open \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

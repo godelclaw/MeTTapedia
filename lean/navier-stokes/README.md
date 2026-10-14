@@ -194,6 +194,18 @@ is still required. Fixed-frequency arbitrary amplitudes, general data and
 whole-space transfer remain open. Exact finite and symbolic checks support
 the analytic proof; no new Lean PDE theorem or priority claim is made.
 
+The [horizontal analytic radius](labs/README.md#a-finite-analytic-radius-pays-the-complete-coupled-layer)
+now pays the complete nonlinear error with a sharper geometric estimate.
+Preserved reflection and incompressibility control vertical motion with
+one horizontal derivative. A prescribed decreasing radius pays that
+derivative, while viscosity pays the remaining mixed terms. The resulting
+original-data all-time stretching bound covers M=N^(1/3)/16 along an
+explicit sequence, beyond the logarithmic regime. Pressure and the
+generated horizontal mean are retained. A small complete remainder at
+release is still required; arbitrary data and whole-space transfer remain
+open. The PDE argument is analytic with exact supporting checks, not a
+new Lean theorem or a priority claim over the large-data literature.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
