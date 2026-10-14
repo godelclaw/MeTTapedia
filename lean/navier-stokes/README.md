@@ -100,6 +100,20 @@ yet can increase its physical fourth moment; changing that weight cannot
 pay its internal parent renewal. These results are analytic with exact coefficients;
 **payment of all later renewals remains open**, including weight exhaustion.
 
+The [finite spatial covariance](labs/README.md#finite-spatial-covariance-and-complete-physical-work)
+retains at least one eighth of the full fourth moment and one twenty-fourth
+of its viscous dissipation for every smooth periodic field. Its complete
+balance also retains transport and pressure work. Initial velocity and
+kinetic energy pay all transport on pressure-free histories, without a
+smallness assumption or a reset at continuation seams. This includes the
+known regular triangular class. A three-dimensional phase pair has the
+same entire heat-covariance observation but opposite nonlinear work;
+negative pressure work can coexist with larger positive transport.
+An invariant smaller-scale sector retains the original pressure problem.
+These analytic results and exact checks identify the required joint
+history; **complete coupled-family and arbitrary-data payment remain open**.
+No new Lean PDE theorem is claimed.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

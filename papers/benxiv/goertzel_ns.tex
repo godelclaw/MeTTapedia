@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 13, 2026}
+\date{October 14, 2026}
 
 \begin{document}
 \maketitle
@@ -533,6 +533,17 @@ switching work. Later renewal must carry that remaining weight rather
 than reset the local construction. An invariant odd-flow sector has zero
 parity memory but positive physical fourth-moment growth, requiring an
 observation of each parent's internal renewal. Its complete price remains open.
+
+Section~\ref{sec:current-finite-orbit-covariance} retains spatial covariance
+over eight translations. It keeps at least one eighth of the full fourth
+moment and one twenty-fourth of its diffusion for every periodic field.
+Original velocity and kinetic energy pay its complete transport history
+when physical pressure is absent, including arbitrary finite triangular
+flows. In general, favorable pressure can coexist with larger adverse
+transport. Equal entire heat-covariance observations conceal opposite
+physical work, and an invariant smaller-scale sector retains the original
+pressure problem. The required price must therefore keep joint transport,
+pressure and hidden phases; complete coupled-family payment remains open.
 
 \subsection{A sufficient estimate with the quantifiers visible}
 
@@ -16276,6 +16287,171 @@ The next obligation is payment of later renewals from the remaining
 original weight or a justified replacement. Weight exhaustion, complete
 coupled-family payment and arbitrary-data continuation remain open.
 
+\subsection{Finite spatial covariance and complete physical work}
+\label{sec:current-finite-orbit-covariance}
+
+Continuous spatial averaging removed fourth-moment coercivity in
+Section~\ref{sec:current-reflection-average}. A finite observation retains
+the diagonal orbit pairs. On the normalized $2\pi$ torus let
+$G=\{0,\pi\}^3$, $n=8$, and let $\mathcal A$ average translations by $G$.
+For the full actual velocity define
+\begin{equation}\label{eq:current-orbit-covariance}
+ \begin{aligned}
+ C&=\mathcal A(u\otimes u),& E&=\operatorname{tr}C,\\
+ T&=\mathcal A\sum_k\partial_ku\otimes\partial_ku,&
+ Q_G&=\frac13\int(E^2+2C:C).
+ \end{aligned}
+\end{equation}
+This changes the observation, not the NS equation or its pressure.
+
+\begin{proposition}[Finite covariance and original transport payment; analytic]
+\label{prop:current-finite-orbit-covariance}
+Every smooth periodic field has $F/8\le Q_G\le F$, where $F=\int|u|^4$.
+Its unit-heat balance is $\partial_\tau Q_G+D_G=0$, with
+\begin{equation}\label{eq:current-orbit-diffusion}
+ D_G=\frac23\int|\nabla E|^2+\frac43\int|\nabla C|^2
+       +\frac43\int E\operatorname{tr}T+\frac83\int C:T
+       \ge\frac1{24}D_1.
+\end{equation}
+On every actual smooth unforced NS prefix,
+\begin{equation}\label{eq:current-orbit-physical-balance}
+ \begin{aligned}
+ Q_G'+\nu D_G&=\mathcal T_G+\mathcal P_G,\\
+ \mathcal T_G&=\frac23\int|u|^2u\cdot\nabla E
+       +\frac43\sum_{ijk}\int(\partial_kC_{ij})u_ku_iu_j,\\
+ \mathcal P_G&=-\frac43\int(Eu+2Cu)\cdot\nabla p.
+ \end{aligned}
+\end{equation}
+If the initial field has mean zero and $\nabla p=0$ throughout that
+prefix, put $U_0=\|u_0\|_\infty$ and $E_0=\|u_0\|_2^2$. Then every
+original prefix, with no smallness restriction, satisfies
+\begin{equation}\label{eq:current-orbit-transport-price}
+ \begin{aligned}
+ \int_0^t|\mathcal T_G|&\le B_{\rm abs}=2U_0^3E_0/\nu,\\
+ \int_0^t\mathcal T_G&\le B_{\rm signed}
+                   =F_0-Q_G(u_0)+6U_0^2E_0.
+ \end{aligned}
+\end{equation}
+The bank $R=B_{\rm abs}-\int_0^t|\mathcal T_G|$ is nonnegative and
+$(Q_G+R)'+\nu D_G\le0$. It is carried through all continuation seams.
+These pressure-free prices do not establish the complete independent
+coupled-family theorem.
+\end{proposition}
+
+\begin{proof}
+For $\Psi(v,w)=(|v|^2|w|^2+2(v\cdot w)^2)/3$, one has
+$\Psi\ge0$, $\Psi(v,v)=|v|^4$, and
+\[
+ \frac{|v|^4+|w|^4}{2}-\Psi(v,w)
+ =\frac{(|v|^2-|w|^2)^2}{2}
+   +\frac23\bigl(|v|^2|w|^2-(v\cdot w)^2\bigr)\ge0.
+\]
+Expand $Q_G$ as the double orbit average of $\Psi$. Its $n$ diagonal
+pairs give $F/n$; the upper identity gives $Q_G\le F$. The argument
+works for any finite translation group of order $n$.
+
+Heat gives $C_\tau=\Delta C-2T$. Differentiation and integration by
+parts give \eqref{eq:current-orbit-diffusion}. All terms are nonnegative
+because $C,T$ are positive semidefinite. The diagonal orbit terms in
+the last two integrals alone give $D_1/(3n)$, where
+$D_1=4\int|u|^2|\nabla u|^2+8\sum_k\int(u\cdot\partial_ku)^2$.
+If $\|u\|_\infty\le U$, Cauchy gives
+$|\nabla E|^2,|\nabla C|^2\le4E\operatorname{tr}T$ and
+$C:T\le E\operatorname{tr}T$, hence
+$D_G\le12U^2\|\nabla u\|_2^2$.
+
+The complete physical covariance equation is
+\[
+ \partial_tC_{ij}+\sum_k\partial_k\mathcal A(u_ku_iu_j)
+ =\nu\Delta C_{ij}-2\nu T_{ij}
+       -\mathcal A(u_i\partial_jp+u_j\partial_ip).
+\]
+Thus third moments and the full actual pressure remain. Self-adjointness
+and idempotence of $\mathcal A$ give
+$DQ_G[u;\eta]=(4/3)\int(Eu+2Cu)\cdot\eta$.
+Integration by parts yields \eqref{eq:current-orbit-physical-balance}.
+This is an exact filtered-moment equation in the sense of Germano's
+filtering approach cited above, not an autonomous covariance equation.
+
+When $\nabla p=0$, the maximum principle for $|u|^2$ gives
+$\|u(t)\|_\infty\le U_0$. Write $E_k=\|u\|_2^2$ and
+$G_k=\|\nabla u\|_2^2$. Energy and the unit-gap Poincar\'e inequality give
+$\int_0^t E_k,\int_0^tG_k\le E_0/(2\nu)$.
+The gradient bounds above and Cauchy give
+$|\mathcal T_G|\le4U_0^3\sqrt{E_kG_k}$.
+A second Cauchy inequality in time proves the absolute price.
+For the signed price, $Q_G(t)\le F(t)\le F_0$ and
+$\nu\int_0^t D_G\le6U_0^2E_0$; integrate the exact balance.
+Both banks depend only on the original data and viscosity.
+\end{proof}
+
+The invariant triangular class $u=(f(y,t),0,h(x,y,t))$, with
+$f_t=\nu f_{yy}$ and $h_t+fh_x=\nu\Delta_{x,y}h$, supplies actual global
+pressure-free examples at every finite smooth amplitude. It is a known
+regular class; this payment tests the observation on complete histories.
+For $w=(\cos y,0,\cos x)$, $z=\mathcal B(w,w)$ and $u_0=w-z$,
+\[
+ Q_G=251/192,\quad \mathcal T_G=1/8,\quad\mathcal P_G=0,\quad D_G=151/24.
+\]
+At $\nu=1/5000$, actual $Q_G'(0)=14849/120000>0$ while
+$F'(0)=-17/8000<0$. The original allowance pays the positive observation
+transport and all later returns. Favorable integrated pressure work
+alone would not imply the hypothesis $\nabla p=0$.
+
+\paragraph{Identical heat observations conceal opposite physical work.}
+Take $w=(\sin y,\sin z,\sin x)$, $z=\mathcal B(w,w)$ and
+$u_-=w-z$, $u_+=w+z$. Both have $F=399/64$, $Q_G=199/64$ and
+$D_G=131/8$. At $u_-$,
+\[
+ \mathcal T_G=5/8,\qquad\mathcal P_G=-1/12,\qquad
+ \mathcal T_G+\mathcal P_G=13/24.
+\]
+Thus pressure depletion coexists with larger adverse transport.
+At $\nu=1/5000$, actual $Q_G'=64607/120000>0$.
+Both nonlinear signs reverse at $u_+$, while
+$u_-=-T_{(\pi,\pi,\pi)}u_+$ implies identical full covariance fields
+$C_G(H_\tau u_-)=C_G(H_\tau u_+)$ for every heat time.
+Their actual nonlinear covariance tangents are opposite and nonzero.
+The entire heat-covariance observation therefore does not determine
+physical renewal. Joint third moments, pressure and shared phase history
+must remain. These are specified smooth initial data, not asserted later
+seams of the cosine-only family.
+
+An invariant smaller-scale sector also survives. For $u_d(x)=u_-(2x)$,
+all modes are even. Actual translation symmetry and uniqueness preserve
+this on every smooth prefix. Then $Q_G=F$, $\mathcal T_G=0$ and
+$D_G=D_1$ for the whole history. Initially $\mathcal P_G=2$,
+$D_G=267/2$ and $Q_G'=19733/10000>0$ at $\nu=1/5000$.
+The finite observation retains the original pressure problem in this
+sector. This does not exclude adaptive or multiscale repairs, whose
+complete changes and returned outputs would need their own price.
+
+On the original independent family $(A\cos y+B\cos z,0,C\cos x)$,
+complete actual NS coefficients instead give
+\begin{equation}\label{eq:current-orbit-family-return}
+ \begin{aligned}
+ \mathcal T_G+\mathcal P_G
+ &=-\frac12A^2C^4t+3\nu A^2C^4t^2\\
+ &\quad-\frac{A^2C^2}{3240}
+   \bigl(100A^2B^2-3240A^2C^2+23B^4\\
+ &\hspace{9em}-22B^2C^2+29160C^2\nu^2\bigr)t^3+O(t^4).
+ \end{aligned}
+\end{equation}
+For $AC\ne0$ this pays the first local return at every finite amplitude;
+it does not determine later signs or pay a prescribed longer horizon.
+Every generated mode, pressure term and viscous contribution is retained.
+
+For the full target, one finite original $B_0$ and $0\le\theta<1$ must
+pay $\int_0^t(\mathcal T_G+\mathcal P_G)\le B_0+\theta\nu\int_0^tD_G$
+on every same-datum smooth prefix. The carried bank would then imply
+$F(t)\le8(Q_G(u_0)+B_0)$, feeding the analytic fourth-moment continuation
+estimate above. FOC1--FOC8 in \path{finite_orbit_covariance.py} pin142
+sources and receipts and check the universal algebra, full physical
+identities, phases, heat observations, smaller-scale sector and original
+family coefficients. The uniform estimates and PDE arguments are analytic,
+not newly Lean-certified. Complete coupled-family payment, arbitrary
+histories and whole-space transfer remain open.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16305,6 +16481,10 @@ Reached parent renewal
  & Complete original coefficients; analytic infinite-tail bounds,
    actual fixed-weight gain and finite carried local control
  & Remaining weight, later returns and complete original-history price \\
+Finite spatial covariance
+ & Analytic uniform norm and diffusion bounds; complete pressure-free
+   transport price; exact phase, scale and original-family tests
+ & Joint transport--pressure payment on the complete coupled family \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

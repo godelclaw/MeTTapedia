@@ -73499,3 +73499,105 @@ estimate must carry the same parents and remaining weight through later
 returns; restarting this local law would replenish resources unjustifiably.
 
     python3 lean/navier-stokes/labs/reached_parent_renewal.py
+
+## Finite spatial covariance and complete physical work
+
+`finite_orbit_covariance.py` tests a finite spatial observation which
+retains the full fourth moment while paying its viscosity. On the
+normalized 2pi torus, let A average over the eight translations
+G={0,pi}^3, and set
+
+    C=A(u tensor u), E=tr C, T=A sum_k(partial_k u tensor partial_k u),
+    Q_G=integral(E^2+2 C:C)/3, F=integral|u|^4.
+
+Positive orbit pairs and their diagonal terms give the uniform bounds
+
+    F/8 <= Q_G <= F,
+    D_G=(2/3)||grad E||2^2+(4/3)||grad C||2^2
+        +(4/3)integral E tr T+(8/3)integral C:T >= D1_full/24.
+
+On the unit heat clock, Q_G_prime+D_G=0. This observation therefore
+retains coercivity at the coefficient where continuous spatial averaging
+lost it. The averaging acts on observations; no physical NS mode is
+removed. The actual unforced balance is
+
+    Q_G_prime+nu D_G = Transport+Pressure,
+    Transport=(2/3)integral |u|^2 u.grad E
+        +(4/3)sum_ijk integral (partial_k C_ij)u_k u_i u_j,
+    Pressure=-(4/3)integral(Eu+2Cu).grad p.
+
+The complete covariance equation retains the actual third moments and
+full pressure. This follows the exact filtered-moment approach of
+[Germano (1992)](https://doi.org/10.1017/S0022112092001733); it supplies
+no autonomous closure of those moments.
+
+There is a complete original-data price on pressure-free histories.
+Assume mean-zero initial data and grad p=0 on the actual prefix. The
+maximum principle gives ||u(t)||infty<=U0=||u0||infty; kinetic energy and
+Poincare give integral||u||2^2, integral||grad u||2^2<=E0/(2nu). Hence
+
+    |Transport| <= 4 U0^3 sqrt(||u||2^2 ||grad u||2^2),
+    integral_0^t |Transport| <= B_abs=2 U0^3 E0/nu.
+
+The one carried reserve R=B_abs-integral|Transport| stays nonnegative,
+and (Q_G+R)_prime+nu D_G<=0 before EVERY original smooth prefix. A
+sharper signed allowance is B_signed=F0-Q_G(u0)+6 U0^2 E0. These prices
+have no amplitude restriction. Actual global triangular flows
+u=(f(y,t),0,h(x,y,t)), with f_t=nu f_yy and
+h_t+f h_x=nu Delta_xy h, supply a known regular test class.
+Negative integrated pressure work alone does not imply grad p=0.
+
+This class can have positive observation work. For w=(cos y,0,cos x),
+z=B(w,w), u0=w-z and nu=1/5000,
+
+    Q_G=251/192, Transport=1/8, Pressure=0, D_G=151/24,
+    actual Q_G_prime=14849/120000>0, actual F_prime=-17/8000<0.
+
+The original-data allowance pays this and all later transport, even
+though covariance itself need not decrease.
+
+Full three-dimensional phases show why pressure must not be considered
+alone. For w=(sin y,sin z,sin x), z=B(w,w), u_minus=w-z,
+
+    Q_G=199/64, Transport=5/8, Pressure=-1/12, D_G=131/8,
+    actual Q_G_prime=64607/120000>0 at nu=1/5000.
+
+The opposite phase u_plus=w+z has the same full spatial covariance at
+EVERY heat time, but both nonlinear signs reverse. The identity
+u_minus=-T_(pi,pi,pi)u_plus preserves the entire heat-covariance forecast;
+the actual nonlinear covariance derivatives are opposite and nonzero.
+Thus that observation alone cannot determine the next physical change.
+Third moments, shared phase and joint pressure history remain necessary.
+These are specified initial data, not asserted later cosine-family seams.
+
+There is also an invariant smaller-scale test. For u_d(x)=u_minus(2x),
+translation symmetry is preserved by actual NS, so Q_G=F, Transport=0
+and D_G=D1_full on every smooth prefix. Initially Pressure=2 and
+actual Q_G_prime=19733/10000>0 at nu=1/5000. This finite observation
+therefore retains the full pressure problem in its fixed sector; it
+does not establish strict depletion for all arbitrary data.
+
+On the original independent family (A cos y+B cos z,0,C cos x), the
+complete actual nonlinear bill starts as
+
+    Transport+Pressure=-A^2 C^4 t/2+3nu A^2 C^4 t^2+O(t^3).
+
+For AC!=0 it depletes on one original local interval at every finite
+amplitude. Complete third-order work and fourth-order Q_G coefficients
+retain all generated modes and viscosity in the receipt. No later
+sign or prescribed-horizon payment follows from the initial derivatives.
+
+FOC1--FOC8 retain142 dependency pins. They check polarization, complete
+covariance variation, actual pressure and third-moment identities,
+independent NS tangents, both phase forecasts, the pressure-free and
+smaller-scale fixtures, and the independent family's full coefficients.
+The uniform inequalities and PDE/history arguments are ANALYTIC, not
+newly Lean-certified. No new Lean declarations or axioms.
+
+For the general target, one original B0 and theta<1 must pay
+integral(Transport+Pressure)<=B0+theta nu integral D_G on EVERY same-datum
+smooth prefix. Then the carried bank gives F<=8(Q_G(u0)+B0).
+**Complete coupled-family and arbitrary-data history payment remain open.**
+The next estimate must retain the joint transport-and-pressure cost.
+
+    python3 lean/navier-stokes/labs/finite_orbit_covariance.py
