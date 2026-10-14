@@ -794,6 +794,49 @@ theorem boltzmann_mean_action_le (W S : C(X, ℝ)) (hW : ∀ x, 0 < W x)
 
 end Weighted
 
+section NormalizerRatios
+open CompactTransferGap
+variable {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+    [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+
+lemma integral_normalizedLaw_prod (W : C(X,ℝ)) (V : C(Y,ℝ))
+    (hW : ∀x,0<W x) (hV : ∀y,0<V y) (F : X × Y → ℝ) :
+    (∫p,F p ∂(normalizedLaw μ W).prod (normalizedLaw ν V))=
+      (∫p,W p.1*V p.2*F p ∂μ.prod ν)/((∫x,W x ∂μ)*(∫y,V y ∂ν)) := by
+  have hZ := partition_pos μ W hW
+  have hZ' := partition_pos ν V hV
+  unfold normalizedLaw
+  rw [prod_withDensity (by fun_prop) (by fun_prop)]
+  rw [integral_withDensity_eq_integral_toReal_smul (by fun_prop)
+    (ae_of_all _ (fun p => ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top))]
+  simp only [ENNReal.toReal_mul,ENNReal.toReal_ofReal (div_nonneg (hW _).le hZ.le),
+    ENNReal.toReal_ofReal (div_nonneg (hV _).le hZ'.le),smul_eq_mul]
+  have he (p : X × Y) : (W p.1/(∫x,W x ∂μ))*(V p.2/(∫y,V y ∂ν))*F p=
+      (W p.1*V p.2*F p)/((∫x,W x ∂μ)*(∫y,V y ∂ν)) := by ring
+  simp_rw [he]
+  exact integral_div _ _
+
+/-- Exact ratio of four normalizers, expressed under the two actual one-side
+marginal laws. The reference values and both normalization denominators remain. -/
+theorem normalizer_crossRatio_eq_integral (Q : C(X × Y,ℝ)) (hQ : ∀p,0<Q p)
+    (x₀ : X) (y₀ : Y) :
+    let A : C(X,ℝ) := ⟨fun x => Q (x,y₀),Q.continuous.comp (continuous_id.prodMk continuous_const)⟩
+    let B : C(Y,ℝ) := ⟨fun y => Q (x₀,y),Q.continuous.comp (continuous_const.prodMk continuous_id)⟩
+    ((∫p,Q p ∂μ.prod ν)*Q (x₀,y₀))/((∫x,A x ∂μ)*(∫y,B y ∂ν))=
+      ∫p,(Q p*Q (x₀,y₀))/(A p.1*B p.2) ∂(normalizedLaw μ A).prod (normalizedLaw ν B) := by
+  dsimp only
+  rw [integral_normalizedLaw_prod μ ν _ _ (fun x => hQ (x,y₀)) (fun y => hQ (x₀,y))]
+  congr 1
+  simp only [ContinuousMap.coe_mk]
+  have he (p : X × Y) : Q (p.1,y₀)*Q (x₀,p.2)*((Q p*Q (x₀,y₀))/(Q (p.1,y₀)*Q (x₀,p.2)))=
+      Q p*Q (x₀,y₀) := by
+    exact mul_div_cancel₀ _ (mul_ne_zero (hQ _).ne' (hQ _).ne')
+  simp_rw [he]
+  exact (integral_mul_const _ _).symm
+
+end NormalizerRatios
+
 section Elimination
 
 variable {B I : Type*} [TopologicalSpace B] [CompactSpace B]

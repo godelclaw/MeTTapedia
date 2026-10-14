@@ -31,6 +31,13 @@ def pin (held : Finset X) (b ω : X → E) : X → E :=
   funext x
   by_cases hx : x ∈ held <;> simp [pin, hx]
 
+omit [Fintype X] [MeasurableSpace E] in
+lemma pin_inter (S T : Finset X) (b v w : X → E) :
+    pin S (pin T b v) w=pin (S∩T) b (pin S v w) := by
+  funext x
+  by_cases hs : x∈S <;> by_cases ht : x∈T <;> simp [pin,hs,ht]
+
+
 /-- A smaller prescribed boundary can be imposed before or after selecting
 the random coordinates of a larger boundary. -/
 theorem pin_nested {S T : Finset X} (hTS : T ⊆ S) (b ω ω' : X → E) :
@@ -163,20 +170,25 @@ theorem integral_average (ν₀ : Measure E) [IsProbabilityMeasure ν₀] (held 
       (F.continuous.comp (pinMap held).continuous))]
   exact hi.symm
 
+theorem average_inter (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+    (S T : Finset X) (F : C(X → E,ℝ)) :
+    average ν₀ T (average ν₀ S F)=average ν₀ (S∩T) F := by
+  ext b
+  let G : C(X → E,ℝ) :=
+    ⟨fun v => F (pin (S∩T) b v), F.continuous.comp ((pinMap (S∩T)).continuous.comp
+      (continuous_const.prodMk continuous_id))⟩
+  have h := integral_average ν₀ S G
+  change (∫v,∫w,F (pin S (pin T b v) w) ∂Measure.pi (fun _ : X => ν₀)
+    ∂Measure.pi (fun _ : X => ν₀))=_
+  simp_rw [pin_inter]
+  exact h
+
 /-- Arbitrary nested held sets give an exact tower for unnormalized
 integrals. The source density need not have Wilson form. -/
 theorem average_nested (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
     {S T : Finset X} (hTS : T ⊆ S) (F : C(X → E, ℝ)) :
     average ν₀ T (average ν₀ S F) = average ν₀ T F := by
-  ext b
-  let G : C(X → E, ℝ) :=
-    ⟨fun ω ↦ F (pin T b ω), F.continuous.comp ((pinMap T).continuous.comp
-      (continuous_const.prodMk continuous_id))⟩
-  have h := integral_average ν₀ S G
-  change (∫ ω, ∫ ω', F (pin S (pin T b ω) ω') ∂Measure.pi (fun _ : X ↦ ν₀)
-    ∂Measure.pi (fun _ : X ↦ ν₀)) = _
-  simp_rw [pin_nested hTS]
-  exact h
+  rw [average_inter,Finset.inter_eq_right.mpr hTS]
 
 /-- Normalized integration against the actual supplied positive density. -/
 def weightedProject (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
@@ -574,6 +586,140 @@ theorem weightedProject_eq_pi_of_increment (ν₀ : Measure E) [IsProbabilityMea
 
 
 end ProductConditionalLaws
+
+/-! ## Normalizers for changing integration regions -/
+section PatchNormalizers
+open CompactTransferGap WilsonBlockElimination
+variable (ν₀ : Measure E) [IsProbabilityMeasure ν₀]
+
+def patchSideWeight (W : C(X → E,ℝ)) (H A : Finset X) (b : X → E) : C(X → E,ℝ) :=
+  ⟨fun x => average ν₀ Hᶜ W (pin Aᶜ b x),
+    (average ν₀ Hᶜ W).continuous.comp ((pinMap Aᶜ).continuous.comp (continuous_const.prodMk continuous_id))⟩
+
+lemma patchSideWeight_pos (W : C(X → E,ℝ)) (hW : ∀v,0<W v) (H A : Finset X) (b x : X → E) :
+    0<patchSideWeight ν₀ W H A b x := average_pos ν₀ Hᶜ W hW _
+
+lemma integral_patchSideWeight (W : C(X → E,ℝ)) (H A : Finset X) (b : X → E) :
+    (∫x,patchSideWeight ν₀ W H A b x ∂Measure.pi (fun _ : X => ν₀))=
+      average ν₀ (H∪A)ᶜ W b := by
+  change average ν₀ Aᶜ (average ν₀ Hᶜ W) b=_
+  rw [average_inter,←Finset.compl_union]
+
+def patchPairWeight (W : C(X → E,ℝ)) (H A B : Finset X) (b : X → E) :
+    C((X → E) × (X → E),ℝ) :=
+  ⟨fun p => average ν₀ Hᶜ W (pin Bᶜ (pin Aᶜ b p.1) p.2),
+    (average ν₀ Hᶜ W).continuous.comp ((pinMap Bᶜ).continuous.comp
+      (((pinMap Aᶜ).continuous.comp (continuous_const.prodMk continuous_fst)).prodMk continuous_snd))⟩
+
+lemma patchPairWeight_pos (W : C(X → E,ℝ)) (hW : ∀v,0<W v) (H A B : Finset X) (b : X → E)
+    (p : (X → E) × (X → E)) : 0<patchPairWeight ν₀ W H A B b p := average_pos ν₀ Hᶜ W hW _
+
+lemma integral_patchPairWeight (W : C(X → E,ℝ)) (H A B : Finset X) (b : X → E) :
+    (∫p,patchPairWeight ν₀ W H A B b p ∂(Measure.pi (fun _ : X => ν₀)).prod (Measure.pi (fun _ : X => ν₀)))=
+      average ν₀ (H∪A∪B)ᶜ W b := by
+  rw [integral_prod _ (IntegralKernel.integrable_continuous_fun _ (patchPairWeight ν₀ W H A B b).continuous)]
+  change average ν₀ Aᶜ (average ν₀ Bᶜ (average ν₀ Hᶜ W)) b=_
+  rw [average_inter,average_inter]
+  congr 1
+  congr 1
+  ext x
+  simp only [Finset.mem_inter,Finset.mem_compl,Finset.mem_union]
+  tauto
+
+lemma patchPairWeight_left (W : C(X → E,ℝ)) (H A B : Finset X) (hAB : Disjoint A B)
+    (b x : X → E) : patchPairWeight ν₀ W H A B b (x,b)=average ν₀ Hᶜ W (pin Aᶜ b x) := by
+  change average ν₀ Hᶜ W (pin Bᶜ (pin Aᶜ b x) b)=_
+  congr 1
+  funext l
+  by_cases ha : l∈A
+  · have hb : l∉B := Finset.disjoint_left.mp hAB ha
+    simp [pin,ha,hb]
+  · by_cases hb : l∈B <;> simp [pin,ha,hb]
+
+lemma patchPairWeight_right (W : C(X → E,ℝ)) (H A B : Finset X) (b y : X → E) :
+    patchPairWeight ν₀ W H A B b (b,y)=average ν₀ Hᶜ W (pin Bᶜ b y) := by
+  change average ν₀ Hᶜ W (pin Bᶜ (pin Aᶜ b b) y)=_
+  have he : pin Aᶜ b b=b := by funext l;simp [pin]
+  rw [he]
+
+lemma patchPairWeight_base (W : C(X → E,ℝ)) (H A B : Finset X) (b : X → E) :
+    patchPairWeight ν₀ W H A B b (b,b)=average ν₀ Hᶜ W b := by
+  rw [patchPairWeight_right]
+  congr 1
+  funext l
+  simp [pin]
+
+lemma integral_patchPairWeight_left (W : C(X → E,ℝ)) (H A B : Finset X) (hAB : Disjoint A B)
+    (b : X → E) :
+    (∫x,patchPairWeight ν₀ W H A B b (x,b) ∂Measure.pi (fun _ : X => ν₀))=
+      average ν₀ (H∪A)ᶜ W b := by
+  simp_rw [patchPairWeight_left ν₀ W H A B hAB b]
+  change average ν₀ Aᶜ (average ν₀ Hᶜ W) b=_
+  rw [average_inter,←Finset.compl_union]
+
+lemma integral_patchPairWeight_right (W : C(X → E,ℝ)) (H A B : Finset X) (b : X → E) :
+    (∫y,patchPairWeight ν₀ W H A B b (b,y) ∂Measure.pi (fun _ : X => ν₀))=
+      average ν₀ (H∪B)ᶜ W b := by
+  simp_rw [patchPairWeight_right ν₀ W H A B b]
+  change average ν₀ Bᶜ (average ν₀ Hᶜ W) b=_
+  rw [average_inter,←Finset.compl_union]
+
+/-- Region changes have an exact four-normalizer ratio under the product of
+the actual generated one-side laws, with no factorization assumption on W. -/
+theorem patch_normalizer_crossRatio (W : C(X → E,ℝ)) (hW : ∀v,0<W v)
+    (H A B : Finset X) (hAB : Disjoint A B) (b : X → E) :
+    let Q := patchPairWeight ν₀ W H A B b
+    let L := patchSideWeight ν₀ W H A b
+    let R := patchSideWeight ν₀ W H B b
+    average ν₀ (H∪A∪B)ᶜ W b*average ν₀ Hᶜ W b/
+      (average ν₀ (H∪A)ᶜ W b*average ν₀ (H∪B)ᶜ W b)=
+      ∫p,(Q p*Q (b,b))/(L p.1*R p.2)
+        ∂(normalizedLaw (Measure.pi (fun _ : X => ν₀)) L).prod
+          (normalizedLaw (Measure.pi (fun _ : X => ν₀)) R) := by
+  have h := normalizer_crossRatio_eq_integral
+    (Measure.pi (fun _ : X => ν₀)) (Measure.pi (fun _ : X => ν₀))
+    (patchPairWeight ν₀ W H A B b) (patchPairWeight_pos ν₀ W hW H A B b) b b
+  dsimp only at h ⊢
+  have hL : (⟨fun x => patchPairWeight ν₀ W H A B b (x,b),
+      (patchPairWeight ν₀ W H A B b).continuous.comp (continuous_id.prodMk continuous_const)⟩ : C(X → E,ℝ))=
+      patchSideWeight ν₀ W H A b := by
+    ext x
+    exact patchPairWeight_left ν₀ W H A B hAB b x
+  have hR : (⟨fun y => patchPairWeight ν₀ W H A B b (b,y),
+      (patchPairWeight ν₀ W H A B b).continuous.comp (continuous_const.prodMk continuous_id)⟩ : C(X → E,ℝ))=
+      patchSideWeight ν₀ W H B b := by
+    ext y
+    exact patchPairWeight_right ν₀ W H A B b y
+  simpa only [hL,hR,ContinuousMap.coe_mk,integral_patchPairWeight,patchPairWeight_base,
+    integral_patchSideWeight] using h
+
+/-- An observable on the exposed patch has exactly its original frozen-law
+expectation under the generated marginal density. -/
+lemma integral_patchSideLaw (W : C(X → E,ℝ)) (hW : ∀v,0<W v) (H A : Finset X)
+    (hHA : Disjoint H A) (b : X → E) (F : C(X → E,ℝ)) (hF : DependsOn A F) :
+    (∫x,F (pin Aᶜ b x) ∂normalizedLaw (Measure.pi (fun _ : X => ν₀)) (patchSideWeight ν₀ W H A b))=
+      weightedProject ν₀ W hW (H∪A)ᶜ F b := by
+  let G : C(X → E,ℝ) :=
+    ⟨fun x => F (pin Aᶜ b x),F.continuous.comp ((pinMap Aᶜ).continuous.comp (continuous_const.prodMk continuous_id))⟩
+  have hG := integral_normalizedLaw (Measure.pi (fun _ : X => ν₀))
+    (patchSideWeight ν₀ W H A b) (patchSideWeight_pos ν₀ W hW H A b) G
+  have hlocal : DependsOn Hᶜ F := hF.mono (by
+    intro l hl
+    exact Finset.mem_compl.mpr (fun hh => Finset.disjoint_left.mp hHA hh hl))
+  have hm := average_mul_of_local ν₀ Hᶜ W F hlocal
+  have hnum : (∫x,patchSideWeight ν₀ W H A b x*G x ∂Measure.pi (fun _ : X => ν₀))=
+      average ν₀ (H∪A)ᶜ (W*F) b := by
+    change average ν₀ Aᶜ (average ν₀ Hᶜ W*F) b=_
+    rw [←hm,average_inter,←Finset.compl_union]
+  have hden := integral_patchSideWeight ν₀ W H A b
+  change (∫x,G x ∂normalizedLaw (Measure.pi (fun _ : X => ν₀)) (patchSideWeight ν₀ W H A b))=_
+  rw [hG]
+  change (∫x,patchSideWeight ν₀ W H A b x*G x ∂Measure.pi (fun _ : X => ν₀)) /
+    (∫x,patchSideWeight ν₀ W H A b x ∂Measure.pi (fun _ : X => ν₀))=_
+  rw [hnum,hden]
+  rfl
+
+end PatchNormalizers
 
 end Continuous
 #print axioms integral_pin

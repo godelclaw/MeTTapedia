@@ -57,6 +57,32 @@ lemma sum_neighborhoods_le_incidence {V W : Type*} [Fintype V] [DecidableEq V] [
         simpa only [Fintype.card_subtype] using hD w)
     _ = _ := (Finset.mul_sum _ _ _).symm
 
+/-- A nonnegative coupling matrix is controlled by its row and column masses. -/
+lemma sum_bilinear_le_row_col {I J : Type*} (A : Finset I) (B : Finset J)
+    (a : I → J → ℝ) (x : I → ℝ) (y : J → ℝ) {c : ℝ}
+    (ha : ∀i∈A,∀j∈B,0≤a i j)
+    (hr : ∀i∈A,∑j∈B,a i j≤c) (hc : ∀j∈B,∑i∈A,a i j≤c) :
+    (∑i∈A,∑j∈B,a i j*x i*y j)≤(c/2)*((∑i∈A,(x i)^2)+(∑j∈B,(y j)^2)) := by
+  have h (i : I) (hi : i∈A) (j : J) (hj : j∈B) :
+      a i j*x i*y j≤(a i j*(x i)^2+a i j*(y j)^2)/2 := by
+    have hsq : 2*x i*y j≤(x i)^2+(y j)^2 := by nlinarith [sq_nonneg (x i-y j)]
+    have hm := mul_le_mul_of_nonneg_left hsq (ha i hi j hj)
+    nlinarith
+  calc
+    _ ≤∑i∈A,∑j∈B,(a i j*(x i)^2+a i j*(y j)^2)/2 :=
+      Finset.sum_le_sum (fun i hi => Finset.sum_le_sum (fun j hj => h i hi j hj))
+    _ = ((∑i∈A,(∑j∈B,a i j)*(x i)^2)+(∑j∈B,(∑i∈A,a i j)*(y j)^2))/2 := by
+      have hs : (∑i∈A,∑j∈B,a i j*(y j)^2)=(∑j∈B,∑i∈A,a i j*(y j)^2) := Finset.sum_comm
+      simpa only [←Finset.sum_div,Finset.sum_add_distrib,Finset.sum_mul] using
+        congrArg (fun z => ((∑i∈A,∑j∈B,a i j*(x i)^2)+z)/2) hs
+    _ ≤((∑i∈A,c*(x i)^2)+(∑j∈B,c*(y j)^2))/2 := by
+      apply div_le_div_of_nonneg_right _ (by norm_num)
+      apply add_le_add
+      · exact Finset.sum_le_sum (fun i hi => mul_le_mul_of_nonneg_right (hr i hi) (sq_nonneg _))
+      · exact Finset.sum_le_sum (fun j hj => mul_le_mul_of_nonneg_right (hc j hj) (sq_nonneg _))
+    _ =_ := by rw [←Finset.mul_sum,←Finset.mul_sum];ring
+
+
 lemma abs_exp_sub_one_le_abs_mul_exp_abs (z : ℝ) : |Real.exp z-1|≤|z| *Real.exp |z| := by
   have h := Complex.norm_exp_sub_sum_le_norm_mul_exp (z : ℂ) 1
   norm_num only [Finset.sum_range_one,pow_zero,Nat.factorial_zero,Nat.cast_one,div_one,pow_one] at h

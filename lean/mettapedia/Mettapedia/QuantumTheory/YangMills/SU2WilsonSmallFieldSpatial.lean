@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+import Mettapedia.ProbabilityTheory.FiniteWitnesses
 import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 
 /-!
@@ -2088,5 +2089,425 @@ theorem abs_frozenLogPartition_patch_increment_le (n : ℕ) {β r : ℝ} (hβ : 
   · intro a ha c hc
     let R : Spatial.FrozenChart := ⟨n,β,r,s,b+a•v+c•w,hβ,hr,hrr,hb a ha c hc⟩
     exact R.abs_hessian_frozenLogPartition_patch_le A B hA hB v w hv hw
+
+/-! ## Generated patch laws and zero-exterior sources -/
+namespace Spatial
+open SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave WilsonPinnedIntegral WilsonBlockElimination
+
+lemma weightedProject_compact_lift_eq_frozen (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r)
+    (F : LogField n → ℝ) (hF : Continuous F) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let FC : C(CompactField n r,ℝ) := ⟨fun A => F (closedBallPiInclusion r A),hF.comp (continuous_closedBallPiInclusion r)⟩
+    weightedProject (closedBallProbability (E := Vector) r)
+      (compactWeight n β hr hrπ) (compactWeight_pos n β hr hrπ) sᶜ FC b=
+      ∫A,F (freezeCoordinates s (closedBallPiInclusion r b) A) ∂frozenSmallFieldLaw n β r s (closedBallPiInclusion r b) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  rw [weightedProject_eq_integral_updateFinset]
+  simp only [compactWeight,ContinuousMap.coe_mk,Real.log_exp,closedBallPiInclusion_updateFinset]
+  have hmp := measurePreserving_closedBallPiInclusion_tilted (ι := s) (V := Vector) hr
+    (fun A => hamiltonian n β 1 (freezeCoordinates s (closedBallPiInclusion r b) A))
+  have hi := integral_map (μ := (Measure.pi (fun _ : s => closedBallProbability (E := Vector) r)).tilted
+    (fun A => -hamiltonian n β 1 (freezeCoordinates s (closedBallPiInclusion r b) (closedBallPiInclusion r A))))
+    hmp.measurable.aemeasurable
+    (hF.comp (contDiff_freezeCoordinates (k := 2) s (closedBallPiInclusion r b)).continuous).aestronglyMeasurable
+  rw [hmp.map_eq] at hi
+  exact hi.symm
+
+/-- The actual squared-coordinate source, as a continuous compact-field mark. -/
+def compactSquareSource (n : ℕ) (β t r : ℝ) (S : Finset (CoTreeLink n)) : C(CompactField n r,ℝ) :=
+  ⟨fun A => Real.exp (t*β*blockSquareSource S (closedBallPiInclusion r A)),
+    (continuous_const.mul ((contDiff_blockSquareSource (κ := Fin 3) S).continuous.comp
+      (continuous_closedBallPiInclusion r))).rexp⟩
+
+lemma compactSquareSource_local (n : ℕ) (β t r : ℝ) (S : Finset (CoTreeLink n)) :
+    WilsonLocalResponse.DependsOn S (compactSquareSource n β t r S) := by
+  intro A B hAB
+  apply congrArg Real.exp
+  apply congrArg (fun z => t*β*z)
+  exact Finset.sum_congr rfl (fun l hl => by rw [show closedBallPiInclusion r A l=closedBallPiInclusion r B l from congrArg Subtype.val (hAB l hl)])
+
+lemma weightedProject_zero_squareSource_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (s S : Finset (CoTreeLink n)) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+    weightedProject (closedBallProbability (E := Vector) r)
+      (compactWeight n β hr hrπ) (compactWeight_pos n β hr hrπ) sᶜ
+      (compactSquareSource n β t r S) (fun _ => compactZero hr.le)≤Real.exp (98304*t*(S.card:ℝ)) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  unfold compactSquareSource
+  rw [weightedProject_compact_lift_eq_frozen n β hr _ s (fun _ => compactZero hr.le)
+    (fun A => Real.exp (t*β*blockSquareSource S A))
+    ((continuous_const.mul (contDiff_blockSquareSource (κ := Fin 3) S).continuous).rexp)]
+  rw [closedBallPiInclusion_compactZero]
+  exact frozenSmallFieldLaw_zero_source_le n hβ ht htop hr hrr s S
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave WilsonPinnedIntegral WilsonBlockElimination
+
+/-- The exposed-patch source is paid under its actual generated marginal law.
+Only the selected source support enters the exponential budget. -/
+theorem patchSideLaw_squareSource_le (n : ℕ) {β t r : ℝ} (hβ : couplingThreshold≤β)
+    (ht : 0≤t) (htop : t≤1/65536) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (H A S : Finset (CoTreeLink n)) (hHA : Disjoint H A) (hS : S⊆A) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+    (∫x,compactSquareSource n β t r S x
+      ∂normalizedLaw (Measure.pi (fun _ : CoTreeLink n => closedBallProbability (E := Vector) r))
+        (patchSideWeight (closedBallProbability (E := Vector) r) (compactWeight n β hr hrπ) H A
+          (fun _ => compactZero hr.le)))≤Real.exp (98304*t*(S.card:ℝ)) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  have hrπ : r<Real.pi := (hrr.trans fluctuationRadius_le_one).trans_lt (by linarith [Real.two_le_pi])
+  have hf : WilsonLocalResponse.DependsOn A (compactSquareSource n β t r S) :=
+    (compactSquareSource_local n β t r S).mono hS
+  have he (x : CompactField n r) : compactSquareSource n β t r S (pin Aᶜ (fun _ => compactZero hr.le) x)=
+      compactSquareSource n β t r S x := by
+    apply hf
+    intro l hl
+    simp [pin,hl]
+  have hi := integral_patchSideLaw (closedBallProbability (E := Vector) r)
+    (compactWeight n β hr hrπ) (compactWeight_pos n β hr hrπ) H A hHA
+    (fun _ => compactZero hr.le) (compactSquareSource n β t r S) hf
+  simp_rw [he] at hi
+  rw [hi]
+  exact weightedProject_zero_squareSource_le n hβ ht htop hr hrr (H∪A) S
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave WilsonPinnedIntegral WilsonBlockElimination
+
+lemma average_compact_eq_frozenPartition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    average (closedBallProbability (E := Vector) r) sᶜ (compactWeight n β hr hrπ) b=
+      (∫A in Metric.ball (0 : s → Vector) r,
+        Real.exp (-hamiltonian n β 1 (freezeCoordinates s (closedBallPiInclusion r b) A)))/
+          volume.real (Metric.ball (0 : s → Vector) r) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  rw [average_apply,integral_pin_compl]
+  simp only [compactWeight,ContinuousMap.coe_mk,closedBallPiInclusion_updateFinset]
+  have hmp := measurePreserving_closedBallPiInclusion (ι := s) (V := Vector) hr
+  have hi := hmp.integral_comp (measurableEmbedding_closedBallPiInclusion r)
+    (fun A => Real.exp (-hamiltonian n β 1 (freezeCoordinates s (closedBallPiInclusion r b) A)))
+  rw [hi,tilted_const',integral_smul_measure]
+  simp only [ENNReal.toReal_inv,smul_eq_mul,Measure.restrict_apply_univ,measureReal_def,div_eq_mul_inv]
+  exact mul_comm _ _
+
+/-- The compact product reference changes the logarithmic normalizer only by
+its known volume factor, independent of the frozen field. -/
+lemma neg_log_average_compact (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    (-Real.log (average (closedBallProbability (E := Vector) r) sᶜ (compactWeight n β hr hrπ) b))=
+      frozenLogPartition n β r s (closedBallPiInclusion r b)+
+        Real.log (volume.real (Metric.ball (0 : s → Vector) r)) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  rw [average_compact_eq_frozenPartition]
+  have hZ := frozenPartition_pos n β hr hrπ.le s (closedBallPiInclusion r b)
+    (fun l _ => ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b)).trans_lt hrπ)
+  have hvtop : volume (Metric.ball (0 : s → Vector) r)<⊤ :=
+    (measure_mono Metric.ball_subset_closedBall).trans_lt (isCompact_closedBall (0 : s → Vector) r).measure_lt_top
+  have hV : 0<volume.real (Metric.ball (0 : s → Vector) r) :=
+    ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 hr).ne' hvtop.ne
+  rw [Real.log_div hZ.ne' hV.ne']
+  unfold frozenLogPartition
+  ring
+
+/-! ## Spatial interaction of changing regions -/
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- Tail of the actual logarithmic-normalizer response kernel. -/
+def boundaryPatchDecay (R : ℝ) : ℝ :=
+  boundaryPartitionRowConstant*Real.exp (-spatialRate*R)
+lemma boundaryPatchDecay_pos (R : ℝ) : 0<boundaryPatchDecay R :=
+  mul_pos boundaryPartitionRowConstant_pos (Real.exp_pos _)
+
+lemma sum_boundary_coefficient_le (n : ℕ) (j : CoTreeLink n)
+    (B : Finset (CoTreeLink n)) (R : ℝ) (hR : ∀k∈B,R≤dist j.val.val k.val.val) :
+    (∑k∈B,512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*
+      Real.exp (-covarianceRate*dist j.val.val k.val.val))≤boundaryPatchDecay R := by
+  let C := 512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))
+  have hC : 0≤C := by dsimp [C];positivity
+  have he (k : CoTreeLink n) (hk : k∈B) :
+      Real.exp (-covarianceRate*dist j.val.val k.val.val)≤
+        Real.exp (-spatialRate*R)*Real.exp (-spatialRate*dist j.val.val k.val.val) := by
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have h := mul_le_mul_of_nonneg_left (hR k hk) spatialRate_pos.le
+    dsimp only [spatialRate] at h ⊢
+    linarith
+  calc
+    _ ≤∑k∈B,C*(Real.exp (-spatialRate*R)*Real.exp (-spatialRate*dist j.val.val k.val.val)) :=
+      Finset.sum_le_sum (fun k hk => mul_le_mul_of_nonneg_left (he k hk) hC)
+    _ = (C*Real.exp (-spatialRate*R))*(∑k∈B,Real.exp (-spatialRate*dist j.val.val k.val.val)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      ring
+    _ ≤ (C*Real.exp (-spatialRate*R))*exponentialVolumeBound 4 spatialRate := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact (Finset.sum_le_univ_sum_of_nonneg (fun _ => (Real.exp_pos _).le)).trans
+        (sum_exp_coTree_dist_le n spatialRate_pos j)
+    _ =_ := by unfold boundaryPatchDecay boundaryPartitionRowConstant;dsimp only [C];ring
+
+/-- Separation threshold for the fixed local quadratic source. -/
+def boundaryPatchSourceDistance : ℝ :=
+  Real.log (65536*boundaryPartitionRowConstant)/spatialRate
+lemma boundaryPatchDecay_le_source {R : ℝ} (hR : boundaryPatchSourceDistance≤R) :
+    boundaryPatchDecay R≤1/65536 := by
+  have hC := boundaryPartitionRowConstant_pos
+  have hη := spatialRate_pos
+  have hlog : Real.log (65536*boundaryPartitionRowConstant)≤spatialRate*R := by
+    exact (div_le_iff₀ hη).mp hR |>.trans_eq (mul_comm _ _)
+  unfold boundaryPatchDecay
+  calc
+    _ ≤boundaryPartitionRowConstant*Real.exp (-Real.log (65536*boundaryPartitionRowConstant)) := by
+      gcongr
+      linarith
+    _ =_ := by rw [Real.exp_neg,Real.exp_log (by positivity)];field_simp
+
+/-- The patch interaction is paid by a single quadratic source on each side;
+the coefficient depends on separation, not the patch sizes or the volume. -/
+theorem abs_patch_increment_le_squareSource (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s A B : Finset (CoTreeLink n))
+    (hA : A⊆sᶜ) (hB : B⊆sᶜ) (b v w : LogField n)
+    (hv : ∀l∉A,v l=0) (hw : ∀l∉B,w l=0)
+    (hb : ∀a∈Icc (0:ℝ) 1,∀c∈Icc (0:ℝ) 1,∀l∉s,‖(b+a•v+c•w) l‖≤2*r)
+    (R : ℝ) (hR : ∀j∈A,∀k∈B,R≤dist j.val.val k.val.val) :
+    |frozenLogPartition n β r s (b+v+w)-frozenLogPartition n β r s (b+v)-
+      frozenLogPartition n β r s (b+w)+frozenLogPartition n β r s b|≤
+      (boundaryPatchDecay R/2)*β*(blockSquareSource A v+blockSquareSource B w) := by
+  let a := fun j k : CoTreeLink n => 512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*
+    Real.exp (-covarianceRate*dist j.val.val k.val.val)
+  have hq := sum_bilinear_le_row_col A B a (fun j => ‖v j‖) (fun k => ‖w k‖)
+    (fun _ _ _ _ => by dsimp [a];positivity)
+    (fun j hj => sum_boundary_coefficient_le n j B R (hR j hj))
+    (fun k hk => by
+      have hk' := sum_boundary_coefficient_le n k A R (fun j hj => by simpa only [dist_comm] using hR j hj k hk)
+      simpa only [a,dist_comm] using hk')
+  have he : (∑j∈A,∑k∈B,(512*(Real.exp covarianceRate+Real.exp (heatBathRate/2))*β*‖v j‖*‖w k‖)*
+      Real.exp (-covarianceRate*dist j.val.val k.val.val))=β*(∑j∈A,∑k∈B,a j k*‖v j‖*‖w k‖) := by
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro j hj
+    apply Finset.sum_congr rfl
+    intro k hk
+    dsimp only [a]
+    ring
+  have h := abs_frozenLogPartition_patch_increment_le n hβ hr hrr s A B hA hB b v w hv hw hb
+  rw [he] at h
+  apply h.trans
+  apply (mul_le_mul_of_nonneg_left hq (couplingThreshold_pos.trans_le hβ).le).trans_eq
+  unfold blockSquareSource
+  ring
+
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination
+
+/-- The mixed normalizer interaction is controlled by local quadratic sources,
+including the sign needed by the exact four-normalizer ratio. -/
+theorem compact_patch_crossRatio_source_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (H A B : Finset (CoTreeLink n)) (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (R : ℝ) (hR : boundaryPatchSourceDistance≤R)
+    (hsep : ∀j∈A,∀k∈B,R≤dist j.val.val k.val.val) (x y : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let ν := closedBallProbability (E := Vector) r
+    let W := compactWeight n β hr hrπ
+    let b : CompactField n r := fun _ => compactZero hr.le
+    let Q := patchPairWeight ν W H A B b
+    |Q (x,y)*Q (b,b)/(patchSideWeight ν W H A b x*patchSideWeight ν W H B b y)-1|≤
+      (65536*boundaryPatchDecay R)*(compactSquareSource n β (1/65536) r A x*
+        compactSquareSource n β (1/65536) r B y) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  let ν := closedBallProbability (E := Vector) r
+  let W := compactWeight n β hr hrπ
+  let b : CompactField n r := fun _ => compactZero hr.le
+  let Q := patchPairWeight ν W H A B b
+  let L := patchSideWeight ν W H A b
+  let P := patchSideWeight ν W H B b
+  let v : LogField n := pin Aᶜ 0 (closedBallPiInclusion r x)
+  let w : LogField n := pin Bᶜ 0 (closedBallPiInclusion r y)
+  let F := frozenLogPartition n β r H
+  let C := Real.log (volume.real (Metric.ball (0 : H → Vector) r))
+  let K := Q (x,y)*Q (b,b)/(L x*P y)
+  change |K-1|≤_
+  have hg := boundaryPatchDecay_pos R
+  have hW : ∀u,0<W u := compactWeight_pos n β hr hrπ
+  have hq : ∀p,0<Q p := patchPairWeight_pos ν W hW H A B b
+  have hl : ∀u,0<L u := patchSideWeight_pos ν W hW H A b
+  have hp : ∀u,0<P u := patchSideWeight_pos ν W hW H B b
+  have hK : 0<K := div_pos (mul_pos (hq _) (hq _)) (mul_pos (hl _) (hp _))
+  have hbase : closedBallPiInclusion r b=0 := closedBallPiInclusion_compactZero hr.le
+  have hx : closedBallPiInclusion r (pin Aᶜ b x)=v := by
+    funext l
+    by_cases h : l∈A <;> simp [v,pin,closedBallPiInclusion,b,compactZero,h]
+  have hy : closedBallPiInclusion r (pin Bᶜ b y)=w := by
+    funext l
+    by_cases h : l∈B <;> simp [w,pin,closedBallPiInclusion,b,compactZero,h]
+  have hxy : closedBallPiInclusion r (pin Bᶜ (pin Aᶜ b x) y)=v+w := by
+    funext l
+    by_cases ha : l∈A
+    · have hb := Finset.disjoint_left.mp hAB ha
+      simp [v,w,pin,closedBallPiInclusion,b,compactZero,ha,hb]
+    · by_cases hb : l∈B <;> simp [v,w,pin,closedBallPiInclusion,b,compactZero,ha,hb]
+  have hv (l : CoTreeLink n) (hl : l∉A) : v l=0 := by simp [v,pin,hl]
+  have hw (l : CoTreeLink n) (hl : l∉B) : w l=0 := by simp [w,pin,hl]
+  have hvn (l : CoTreeLink n) : ‖v l‖≤r := by
+    by_cases hl : l∈A
+    · rw [show v l=closedBallPiInclusion r x l by simp [v,pin,hl]]
+      exact (norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le x)
+    · rw [hv l hl,norm_zero];exact hr.le
+  have hwn (l : CoTreeLink n) : ‖w l‖≤r := by
+    by_cases hl : l∈B
+    · rw [show w l=closedBallPiInclusion r y l by simp [w,pin,hl]]
+      exact (norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le y)
+    · rw [hw l hl,norm_zero];exact hr.le
+  have hrect : ∀a∈Icc (0:ℝ) 1,∀c∈Icc (0:ℝ) 1,∀l∉H,‖((0 : LogField n)+a•v+c•w) l‖≤2*r := by
+    intro a ha c hc l _
+    simp only [zero_add,Pi.add_apply,Pi.smul_apply]
+    calc
+      _ ≤‖a•v l‖+‖c•w l‖ := norm_add_le _ _
+      _ =a*‖v l‖+c*‖w l‖ := by rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,abs_of_nonneg ha.1,abs_of_nonneg hc.1]
+      _ ≤1*r+1*r := add_le_add (mul_le_mul ha.2 (hvn l) (norm_nonneg _) (by norm_num))
+        (mul_le_mul hc.2 (hwn l) (norm_nonneg _) (by norm_num))
+      _ =_ := by ring
+  have hsA : A⊆Hᶜ := fun _ h => Finset.mem_compl.mpr (fun hh => Finset.disjoint_left.mp hHA hh h)
+  have hsB : B⊆Hᶜ := fun _ h => Finset.mem_compl.mpr (fun hh => Finset.disjoint_left.mp hHB hh h)
+  have hpatch := abs_patch_increment_le_squareSource n hβ hr hrr H A B hsA hsB 0 v w hv hw hrect R hsep
+  have hqlog : -Real.log (Q (x,y))=F (v+w)+C := by
+    have h := neg_log_average_compact n β hr hrπ H (pin Bᶜ (pin Aᶜ b x) y)
+    simpa only [Q,patchPairWeight,ContinuousMap.coe_mk,ν,W,F,C,hxy] using h
+  have h0log : -Real.log (Q (b,b))=F 0+C := by
+    change -Real.log (patchPairWeight ν W H A B b (b,b))=_
+    rw [patchPairWeight_base]
+    have h := neg_log_average_compact n β hr hrπ H b
+    simpa only [hbase] using h
+  have hxlog : -Real.log (L x)=F v+C := by
+    have h := neg_log_average_compact n β hr hrπ H (pin Aᶜ b x)
+    simpa only [L,patchSideWeight,ContinuousMap.coe_mk,ν,W,F,C,hx] using h
+  have hylog : -Real.log (P y)=F w+C := by
+    have h := neg_log_average_compact n β hr hrπ H (pin Bᶜ b y)
+    simpa only [P,patchSideWeight,ContinuousMap.coe_mk,ν,W,F,C,hy] using h
+  have hlog : Real.log K=-(F (v+w)-F v-F w+F 0) := by
+    dsimp only [K]
+    rw [Real.log_div (mul_pos (hq _) (hq _)).ne' (mul_pos (hl _) (hp _)).ne',
+      Real.log_mul (hq _).ne' (hq _).ne',Real.log_mul (hl _).ne' (hp _).ne']
+    linarith
+  have hvS : blockSquareSource A v=blockSquareSource A (closedBallPiInclusion r x) := by
+    apply Finset.sum_congr rfl
+    intro l hl
+    simp [v,pin,hl]
+  have hwS : blockSquareSource B w=blockSquareSource B (closedBallPiInclusion r y) := by
+    apply Finset.sum_congr rfl
+    intro l hl
+    simp [w,pin,hl]
+  have hz : |Real.log K|≤(boundaryPatchDecay R/2)*(β*(blockSquareSource A (closedBallPiInclusion r x)+
+      blockSquareSource B (closedBallPiInclusion r y))) := by
+    rw [hlog,abs_neg]
+    simpa only [zero_add,hvS,hwS,mul_assoc] using hpatch
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hsource := boundaryPatchDecay_le_source hR
+  have hm := abs_exp_sub_one_le_source (z := Real.log K) (a := boundaryPatchDecay R/2)
+    (t := 1/65536) (x := β*(blockSquareSource A (closedBallPiInclusion r x)+blockSquareSource B (closedBallPiInclusion r y)))
+    (by positivity) (by norm_num) (by linarith)
+    (mul_nonneg hβ0 (add_nonneg (blockSquareSource_nonneg _ _) (blockSquareSource_nonneg _ _))) hz
+  rw [Real.exp_log hK] at hm
+  apply hm.trans_eq
+  unfold compactSquareSource
+  simp only [ContinuousMap.coe_mk]
+  rw [←Real.exp_add]
+  congr 1 <;> ring_nf
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+open CompactTransferGap WilsonPinnedIntegral WilsonBlockElimination
+
+/-- Spatially small interaction of two changes in the integration region, for
+actual Wilson-Haar normalizers at zero exterior. The exposed-patch cost and
+both generated marginal laws are retained. -/
+theorem zero_boundary_patch_normalizer_ratio_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (H A B : Finset (CoTreeLink n)) (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (R : ℝ) (hR : boundaryPatchSourceDistance≤R)
+    (hsep : ∀j∈A,∀k∈B,R≤dist j.val.val k.val.val) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let ν := closedBallProbability (E := Vector) r
+    let W := compactWeight n β hr hrπ
+    let b : CompactField n r := fun _ => compactZero hr.le
+    |average ν (H∪A∪B)ᶜ W b*average ν Hᶜ W b/
+      (average ν (H∪A)ᶜ W b*average ν (H∪B)ᶜ W b)-1|≤
+      (65536*boundaryPatchDecay R)*Real.exp ((3/2:ℝ)*((A.card:ℝ)+(B.card:ℝ))) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  let ν := closedBallProbability (E := Vector) r
+  let μ := Measure.pi (fun _ : CoTreeLink n => ν)
+  let W := compactWeight n β hr hrπ
+  let b : CompactField n r := fun _ => compactZero hr.le
+  let Q := patchPairWeight ν W H A B b
+  let L := patchSideWeight ν W H A b
+  let P := patchSideWeight ν W H B b
+  let K := fun p : CompactField n r × CompactField n r => Q p*Q (b,b)/(L p.1*P p.2)
+  let ρ := (normalizedLaw μ L).prod (normalizedLaw μ P)
+  let S := compactSquareSource n β (1/65536) r A
+  let T := compactSquareSource n β (1/65536) r B
+  have hg := boundaryPatchDecay_pos R
+  have hW : ∀u,0<W u := compactWeight_pos n β hr hrπ
+  have hL : ∀u,0<L u := patchSideWeight_pos ν W hW H A b
+  have hP : ∀u,0<P u := patchSideWeight_pos ν W hW H B b
+  have := isProbabilityMeasure_normalizedLaw μ L hL
+  have := isProbabilityMeasure_normalizedLaw μ P hP
+  have hK : Continuous K := (Q.continuous.mul continuous_const).div
+    ((L.continuous.comp continuous_fst).mul (P.continuous.comp continuous_snd))
+    (fun p => (mul_pos (hL p.1) (hP p.2)).ne')
+  have hiK := IntegralKernel.integrable_continuous_fun ρ hK
+  have hia := IntegralKernel.integrable_continuous_fun ρ (hK.sub (continuous_const (y := (1:ℝ)))).norm
+  have hiS : Integrable (fun p => (65536*boundaryPatchDecay R)*(S p.1*T p.2)) ρ :=
+    IntegralKernel.integrable_continuous_fun ρ (by fun_prop)
+  have hid := patch_normalizer_crossRatio ν W hW H A B hAB b
+  change |(average ν (H∪A∪B)ᶜ W b*average ν Hᶜ W b/
+      (average ν (H∪A)ᶜ W b*average ν (H∪B)ᶜ W b))-1|≤_
+  rw [hid]
+  change |(∫p,K p ∂ρ)-1|≤_
+  have hsub : (∫p,K p ∂ρ)-1=∫p,K p-1 ∂ρ := by
+    rw [integral_sub hiK (integrable_const 1)]
+    simp
+  rw [hsub]
+  have ha := norm_integral_le_integral_norm (μ := ρ) (f := fun p => K p-1)
+  simp only [Real.norm_eq_abs] at ha hia
+  apply ha.trans
+  calc
+    _ ≤∫p,(65536*boundaryPatchDecay R)*(S p.1*T p.2) ∂ρ := by
+      apply integral_mono hia hiS
+      intro p
+      exact compact_patch_crossRatio_source_le n hβ hr hrr hrπ H A B hHA hHB hAB R hR hsep p.1 p.2
+    _ =(65536*boundaryPatchDecay R)*((∫x,S x ∂normalizedLaw μ L)*(∫y,T y ∂normalizedLaw μ P)) := by
+      rw [integral_const_mul]
+      exact congrArg (fun z => (65536*boundaryPatchDecay R)*z) (integral_prod_mul _ _)
+    _ ≤(65536*boundaryPatchDecay R)*(Real.exp (98304*(1/65536)*(A.card:ℝ))*
+        Real.exp (98304*(1/65536)*(B.card:ℝ))) := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      apply mul_le_mul
+      · exact patchSideLaw_squareSource_le n hβ (by norm_num) le_rfl hr hrr H A A hHA (Finset.Subset.refl _)
+      · exact patchSideLaw_squareSource_le n hβ (by norm_num) le_rfl hr hrr H B B hHB (Finset.Subset.refl _)
+      · exact integral_nonneg (fun _ => Real.exp_nonneg _)
+      · exact Real.exp_nonneg _
+    _ =_ := by rw [←Real.exp_add];congr 2;ring
+
+end Spatial
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
