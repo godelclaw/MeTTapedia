@@ -168,6 +168,19 @@ not newly Lean-certified. **Payment without the nonlinear smallness
 condition, the complete independent cosine family and arbitrary data
 remain open.**
 
+The [generated circulation calculation](labs/README.md#generated-circulation-and-its-complete-return)
+shows why the initial slow-output cancellation cannot be assumed to
+persist. The same actual unforced oscillatory history creates a circulating
+vertical mean at third order, with positive kinetic input and positive
+quartic return to the remaining fluid. Both pressure variations and the
+mean subtraction are retained; their complete sign differs from the
+favorable receiver term alone. The original energy pays the mean's signed
+kinetic transfer. The existing full-mean enstrophy compensation also remains
+available, leaving the actual fluctuation self-stretching as the open
+history estimate. The local PDE transfer is analytic with exact algebra,
+not newly Lean-certified; no complete-history or singularity claim follows
+from this finite-order result.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

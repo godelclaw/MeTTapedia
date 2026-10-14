@@ -74041,3 +74041,151 @@ payment and whole-space transfer remain open. Extending this mechanism
 requires a replacement for its nonlinear-defect smallness assumption.
 
     python3 lean/navier-stokes/labs/large_carrier_pressure.py
+
+## Generated circulation and its complete return
+
+[carrier_mean_renewal.py](carrier_mean_renewal.py) tests persistence of
+the preceding initial slow-output cancellation. For every amplitude b>0,
+integer N>=1 and viscosity nu>0, the actual local unforced evolution from
+
+    U=b(sin y cos(Nz),sin x cos(Nz),0)
+
+creates a vertically constant circulating parent at third order in time.
+All pressure, viscous and nonlinear outputs are retained. The local PDE
+transfer below is analytic; the checker certifies finite algebra, not a
+Galerkin trajectory or a new Lean PDE theorem.
+
+Write B(a,c)=-P_sol[(a.grad)c], S=B(U,U), V=B(U,S)+B(S,U),
+lambda=N^2+1 and kappa=4N^2+2. The complete time derivatives are
+
+    u'(0)=S-nu lambda U,
+    u''(0)=V-nu(kappa+2lambda)S+nu^2 lambda^2 U.
+
+Let M denote vertical averaging and put
+
+    q_N=N^2(13N^2+21)/[480(N^2+5)(2N^2+1)],
+    psi=sin(3x)sin y-sin x sin(3y),
+    W=(partial_y psi,-partial_x psi,0).
+
+Direct complete convolution gives
+
+    MU=MS=MV=M B(S,S)=0,
+    M[B(U,V)+B(V,U)]=6b^4 q_N W.
+
+Consequently every viscous term in M u'''(0) cancels and
+
+    v(t):=M u(t)=b^4 q_N t^3 W+O(t^4).                 (CMR1)
+
+Smooth local existence and a finite Taylor remainder establish (CMR1)
+on an actual interval in every fixed smooth norm. The interval can depend
+on b,N,nu; no convergent infinite series or uniform interval in N is used.
+The coefficient q_N is positive and tends to 13/960 as N grows.
+That limit concerns a time derivative, not a fixed-time lower bound.
+
+The parent satisfies div W=0, Delta_h W=-10W, ||W||2^2=5 and B(W,W)=0.
+In isolation it would therefore decay by heat. Its decay rate 10nu is
+slower than the original rate nu(N^2+1) only for N>=4. Here its continuing
+input comes from the actual surrounding fluid.
+
+### The parent and remainder share one energy account
+
+Reflection in z, with the corresponding vector reflection, preserves
+horizontal evenness and vertical oddness. Hence v_3=0 throughout the
+smooth history. Put w=u-v and Sigma=M(w_h tensor w_h). The exact equations
+are
+
+    f_v=M B(w,w)=-P_h div_h Sigma,
+    v_t=nu Delta_h v+B(v,v)+f_v,
+    w_t=nu Delta w+B(w,w)+B(v,w)+B(w,v)-f_v.           (CMR2)
+
+This is internally generated forcing, not an external control.
+The full mean pressure is included in P_h. With T=<v,f_v>,
+E_a=||a||2^2 and G_a=||grad a||2^2, orthogonality gives
+
+    E_v'/2+nu G_v=T,       E_w'/2+nu G_w=-T,
+    E_v+E_w+2nu integral_0^t(G_v+G_w)=E0=b^2/2.
+
+In the actual local history,
+
+    T=15b^8 q_N^2 t^5+O(t^6),   E_v=5b^8 q_N^2 t^6+O(t^7).
+
+Every smooth original prefix, at arbitrary amplitude, also satisfies
+
+    0<=integral_0^t T=E_v(t)/2+nu integral_0^t G_v<=E0/2. (CMR3)
+
+This bounds signed cumulative kinetic transfer. It does not bound its
+absolute variation or the fourth-moment pressure work.
+
+### Both pressure variations and the averaging term matter
+
+Let C(a)=|a|^2 a and P4(a)=4<C(a),B(a,a)>. For unit-amplitude U and
+h=q_N W, the receiver and source variations are
+
+    a_N=4<DC(U)[h],B(U,U)>=-q_N N^2/(2N^2+1)<0,
+    c_N=4<C(U),B(U,h)+B(h,U)>
+       =q_N 3(2N^2+9)/[4(N^2+5)]>0.
+
+Their complete actual pressure difference is
+
+    P4(u)-P4(w)=b^8(a_N+c_N)t^3+O(t^4),
+    a_N+c_N=q_N(8N^4+40N^2+27)/[4(N^2+5)(2N^2+1)]>0. (CMR4)
+
+Thus the favorable receiver variation does not decide the full sign.
+For the actual remainder equation, retain the additional mean subtraction:
+
+    F(w)'+nu D4(w)=P4(w)+J(v,w),
+    J=4<C(w),B(v,w)+B(w,v)-f_v>,
+    J=b^8(c_N-3a_N)t^3+O(t^4),
+    c_N-3a_N=q_N 3(8N^4+40N^2+9)/[4(N^2+5)(2N^2+1)]>0. (CMR5)
+
+The mean subtraction contributes -3a_N, rather than zero. The two balances
+agree with F(u)-F(w)=b^8 a_N t^4+O(t^5). In the subtraction, the leading
+pairing with C(U) vanishes by vertical averaging, and symmetry of DC(U)
+identifies the next coefficient with -3a_N. These are positive differences
+and parent contributions; neither asserts positive total pressure work
+or a positive total fourth-moment derivative against viscosity.
+
+### Reuse the full-mean estimate; retain the actual open term
+
+Initial zero slow source therefore does not persist. This does not
+invalidate the preceding complete small-defect payment, which retains
+all generated motion. Nor is the generated mean a newly unpaid independent
+obstruction. The existing [full-mean enstrophy estimate](#the-evolving-planar-mean-has-a-finite-amplification-price)
+already gives
+
+    2|g(u)-g(w)| <= (nu/2)D + [C_*^2/(2nu)] Z_v Z,
+    integral_0^t [C_*^2/(2nu)] Z_v <= C_*^2 E0/(4nu^2).
+
+Here g is vorticity stretching, Z=||grad u||2^2, D=||grad^2 u||2^2,
+Z_v=||grad v||2^2, and C_* is the fixed anisotropic-estimate constant.
+The existing scalar Lean theorem
+GeneratedMeanEnstrophy.compensated_payment, in namespace
+Mettapedia.FluidDynamics.NavierStokes and module
+MettapediaNS.GeneratedMeanEnstrophy, assumes this
+physical inequality and a nonnegative residual reserve. The PDE estimate
+and its physical continuation adapter remain analytic.
+
+The explicit open input is still one finite original allowance K with
+
+    2 integral_0^t g(w) <= (nu/2) integral_0^t D + K(u0,nu,H)
+
+before every same-datum smooth prefix. The w here obeys (CMR2); it is not
+an autonomous unforced fluid. The present calculation identifies a real
+internal return that its complete-history estimate must permit.
+
+An orthogonal horizontal coordinate change puts this initial field in
+rectangular Taylor--Green form on the rotated periodic lattice. Classical
+viscous and inviscid investigations include [Brachet et al., *Small-scale
+structure of the Taylor--Green vortex*, JFM 130 (1983), 411--452](https://doi.org/10.1017/S0022112083001159).
+No novelty claim is made for this flow class or time-series analysis.
+
+CMR1--CMR8 retain 152 source/receipt pins. Complete rational Fourier
+fixtures at N=1,2,8 and an independent symbolic pressure inversion check
+the displayed coefficients for every positive integer N. Further exact
+checks retain the full mean force, both kinetic accounts, quartic source
+and receiver terms, reflection and viscous orthogonality. General operator
+identities are also exercised on a separate complete field; it is not
+claimed to be a reached state. The local PDE argument and all-prefix
+energy bound remain analytic. No Lean declarations or axioms change.
+
+    python3 lean/navier-stokes/labs/carrier_mean_renewal.py

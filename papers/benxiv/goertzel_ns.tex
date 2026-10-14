@@ -579,6 +579,15 @@ positive receiver renewal. The initial critical norm can be arbitrarily
 large, but the nonlinear defect must remain small. Replacing that precise
 restriction is the outstanding extension, not another background ledger.
 
+Section~\ref{sec:current-carrier-mean} follows that same family beyond
+its initial cancellation. Actual unforced evolution creates a circulating
+vertical mean at order $t^3$, with positive quartic return to the remaining
+fluid. Both pressure variations and the averaging subtraction are needed
+for the sign. The existing full-mean enstrophy compensation still applies;
+the remaining fluctuation self-stretching requires its original-history
+price. Thus mean generation does not undo the known restricted theorem,
+but it excludes treating the initial cancellation as invariant.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -17039,6 +17048,187 @@ Lean certification. The mechanism still relies on a small nonlinear
 defect. Removing that restriction, paying the full independent cosine
 family and extending to arbitrary data or the whole space remain open.
 
+\subsection{Generated circulation and its complete return}
+\label{sec:current-carrier-mean}
+
+The preceding pressure cancellation holds initially. We now test its
+persistence along the \emph{same actual evolution}, retaining all generated
+modes. Work on the normalized period-$2\pi$ torus, let
+\[
+ U=b(\sin y\cos Nz,\sin x\cos Nz,0),\qquad
+ b>0,\quad N\in\mathbb N,\ N\ge1,\quad \nu>0,
+\]
+and write $\mathcal B(a,c)=-\mathbb P((a\cdot\nabla)c)$,
+$S=\mathcal B(U,U)$ and
+$V=\mathcal B(U,S)+\mathcal B(S,U)$. Let $\mathsf M$ denote vertical
+averaging. The isolated scalar coefficient and planar field are
+\begin{equation}\label{eq:current-carrier-mean-shape}
+\begin{split}
+ q_N&=\frac{N^2(13N^2+21)}{480(N^2+5)(2N^2+1)},\\
+ \psi&=\sin(3x)\sin y-\sin x\sin(3y),\qquad
+ W=(\partial_y\psi,-\partial_x\psi,0).
+\end{split}
+\end{equation}
+
+\begin{proposition}[Actual generated circulation; analytic]
+The smooth local unforced solution from $U$ satisfies
+\begin{equation}\label{eq:current-carrier-mean-birth}
+ v(t):=\mathsf M u(t)=b^4q_Nt^3W+O(t^4).
+\end{equation}
+The expansion holds in every fixed smooth norm on a sufficiently short
+original interval. Its size may depend on $b,N,\nu$.
+\end{proposition}
+\begin{proof}
+Put $\lambda=N^2+1$ and $\kappa=4N^2+2$. The full equation gives
+\[
+ u'(0)=S-\nu\lambda U,\qquad
+ u''(0)=V-\nu(\kappa+2\lambda)S+\nu^2\lambda^2U.
+\]
+Complete pressure convolution, independently checked with a formal
+vertical frequency, gives
+\[
+\begin{gathered}
+ \mathsf MU=\mathsf MS=\mathsf MV
+      =\mathsf M\mathcal B(S,S)=0,\\
+ \mathsf M\bigl(\mathcal B(U,V)+\mathcal B(V,U)\bigr)
+       =6b^4q_NW.
+\end{gathered}
+\]
+Differentiating the full equation once more shows that these are all
+the surviving mean terms. Every viscous contribution vanishes by the
+displayed identities and commutation of averaging with $\Delta$.
+Smooth local existence and the finite Taylor remainder prove
+\eqref{eq:current-carrier-mean-birth}; no convergence of an infinite
+time series or closed Fourier truncation is assumed.
+\end{proof}
+
+The parent satisfies $\operatorname{div}W=0$,
+$\Delta_hW=-10W$, $\|W\|_2^2=5$ and $\mathcal B(W,W)=0$.
+Its isolated evolution would be heat decay. The rate $10\nu$ is slower
+than the original rate $\nu(N^2+1)$ only for $N\ge4$.
+Although $q_N\to13/960$, this is a statement about a time derivative,
+not a fixed-time lower bound uniform in $N$.
+
+\paragraph{The actual surrounding fluid supplies the force.}
+Reflection in $z$, with the corresponding vector reflection, preserves
+even horizontal velocity and odd vertical velocity. Consequently $v_3=0$.
+Put $w=u-v$ and $\Sigma=\mathsf M(w_h\otimes w_h)$. The exact equations are
+\begin{equation}\label{eq:current-carrier-mean-equations}
+\begin{split}
+ f_v&=\mathsf M\mathcal B(w,w)=-\mathbb P_h\operatorname{div}_h\Sigma,\\
+ v_t&=\nu\Delta_hv+\mathcal B(v,v)+f_v,\\
+ w_t&=\nu\Delta w+\mathcal B(w,w)
+                       +\mathcal B(v,w)+\mathcal B(w,v)-f_v .
+\end{split}
+\end{equation}
+In particular $f_v=3b^4q_Nt^2W+O(t^3)$; it is not a prescribed control.
+All mean pressure is included in $\mathbb P_h$.
+For $E_a=\|a\|_2^2$, $G_a=\|\nabla a\|_2^2$ and
+$T=\langle v,f_v\rangle=\int\nabla_hv:\Sigma$, the complete identities give
+\begin{equation}\label{eq:current-carrier-mean-energy}
+\begin{split}
+ \tfrac12 E_v'+\nu G_v&=T,\qquad \tfrac12 E_w'+\nu G_w=-T,\\
+ E_v+E_w+2\nu\int_0^t(G_v+G_w)&=E_0=\tfrac12 b^2,\\
+ 0\le\int_0^tT&=\tfrac12E_v(t)+\nu\int_0^tG_v\le\tfrac12E_0.
+\end{split}
+\end{equation}
+The last bound holds before every smooth original prefix at every
+amplitude. Locally
+$T=15b^8q_N^2t^5+O(t^6)$ and $E_v=5b^8q_N^2t^6+O(t^7)$.
+This is an elementary signed kinetic price; it does not bound
+$\int|T|$ or fourth-moment pressure work.
+
+\paragraph{A favorable receiver term does not decide the return.}
+Use $C(a)=|a|^2a$ and
+$\mathcal P_4(a)=4\langle C(a),\mathcal B(a,a)\rangle$.
+For unit-amplitude $U$ and $h=q_NW$, the two variations are
+\[
+\begin{split}
+ a_N&=4\langle DC(U)[h],S\rangle
+            =-\frac{q_NN^2}{2N^2+1}<0,\\
+ c_N&=4\langle C(U),\mathcal B(U,h)+\mathcal B(h,U)\rangle
+            =\frac{3q_N(2N^2+9)}{4(N^2+5)}>0.
+\end{split}
+\]
+The actual pressure difference, with both variations retained, is
+\begin{equation}\label{eq:current-carrier-mean-pressure}
+\begin{split}
+ \mathcal P_4(u)-\mathcal P_4(w)
+       &=b^8(a_N+c_N)t^3+O(t^4),\\
+ a_N+c_N&=\frac{q_N(8N^4+40N^2+27)}
+                    {4(N^2+5)(2N^2+1)}>0.
+\end{split}
+\end{equation}
+The remainder is not an autonomous unforced flow. Its complete
+fourth-moment balance instead reads
+\begin{equation}\label{eq:current-carrier-mean-return}
+\begin{split}
+ F(w)'+\nu\mathcal D_4(w)&=\mathcal P_4(w)+J(v,w),\\
+ J(v,w)&=4\langle C(w),\mathcal B(v,w)+\mathcal B(w,v)-f_v\rangle\\
+       &=b^8(c_N-3a_N)t^3+O(t^4),\\
+ c_N-3a_N&=\frac{3q_N(8N^4+40N^2+9)}
+                      {4(N^2+5)(2N^2+1)}>0 .
+\end{split}
+\end{equation}
+The mean subtraction contributes $-3a_N$ at this order: its pairing with
+$C(U)$ vanishes by vertical averaging, and the symmetry of $DC(U)$
+identifies the next coefficient. The two balances
+agree with $F(u)-F(w)=b^8a_Nt^4+O(t^5)$.
+These are positive parent contributions and differences, not claims that
+the total pressure work or total fourth-moment derivative is positive.
+
+\paragraph{What is already priced and what remains open.}
+The proposed persistence of zero slow source fails for every
+$b>0,N\ge1,\nu>0$. The complete small-defect theorem of
+Section~\ref{sec:current-large-carrier-pressure} remains valid: it retains
+the generated mean and all later modes.
+
+There is also an existing analytic full-mean estimate in the companion
+derivation \path{generated_mean_enstrophy.py}. With
+$Z=\|\nabla u\|_2^2$, $D=\|\nabla^2u\|_2^2$ and
+$Z_v=\|\nabla v\|_2^2$, it gives
+\[
+ 2|g(u)-g(w)|\le\frac{\nu}{2}D+\frac{C_*^2}{2\nu}Z_vZ,
+ \qquad
+ \int_0^t\frac{C_*^2}{2\nu}Z_v\le\frac{C_*^2E_0}{4\nu^2}.
+\]
+Here $C_*=12C_L+24$ is fixed by horizontal Hilbert-valued
+Ladyzhenskaya and Poincare estimates. The horizontally constant shear
+part is separated before estimating; its pure mixed cubic term cancels.
+Both sides of the mean's internally generated transfer remain.
+The kinetic identity $E'=-2\nu Z$ pays the coefficient, even while
+the mean receives energy.
+
+The open input is therefore still
+\begin{equation}\label{eq:current-carrier-residual-contract}
+ 2\int_0^t g(w)\le\frac{\nu}{2}\int_0^tD+K(u_0,\nu,H)
+\end{equation}
+with finite original $K$ before every same-datum prefix. Given this
+input, $\Gamma=C_*^2/(4\nu^2)$ and
+$R=K-2\int_0^tg(w)+(\nu/2)\int_0^tD\ge0$ make
+$e^{\Gamma E}(Z+R)$ nonincreasing and give
+$Z(t)\le e^{\Gamma E_0}(Z_0+K)$.
+\path{MettapediaNS.GeneratedMeanEnstrophy} certifies the scalar
+compensation under its physical hypotheses; it does not prove the
+anisotropic PDE estimate, \eqref{eq:current-carrier-residual-contract}
+or the complete physical continuation adapter.
+The generated mean is thus retained and priced at enstrophy level;
+the actual fluctuation history remains the unresolved input.
+
+An orthogonal horizontal change of coordinates puts the initial datum
+in rectangular Taylor--Green form on the rotated periodic lattice.
+Classical viscous and inviscid studies include Brachet et al.,
+\emph{Small-scale structure of the Taylor--Green vortex},
+J.~Fluid Mech.~130 (1983), 411--452,
+\href{https://doi.org/10.1017/S0022112083001159}{doi:10.1017/S0022112083001159}.
+No novelty claim is made for the flow class or time-series method.
+CMR1--CMR8 in \path{carrier_mean_renewal.py} retain 152 dependency pins,
+complete rational Fourier fixtures and independent symbolic pressure
+inversion for every positive integer $N$. The finite identities,
+operator balances and signs are exactly checked. Their local PDE
+transfer and all-prefix energy bound are analytic, not new Lean
+certification. No singularity or unlimited renewal is constructed.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -17090,6 +17280,11 @@ Large oscillatory pressure histories
    complete pressure bank and exact full-field checks
  & Small nonlinear defect is required despite unbounded initial critical
    norm; arbitrary data and whole-space transfer remain open \\
+Generated mean circulation and return
+ & Complete exact derivatives and pressure variations; analytic local
+   history and original signed kinetic price
+ & Initial cancellation is not invariant; existing mean compensation
+   leaves actual fluctuation self-stretching unpaid \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\
