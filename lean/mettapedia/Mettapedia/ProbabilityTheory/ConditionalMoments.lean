@@ -242,6 +242,31 @@ lemma sum_pattern_condExp_norm_sq_le (P : X → ι)
 
 end FinitePatterns
 
+/-- Select a measurable observable according to a finite measurable pattern. -/
+lemma measurable_finite_fiber_select {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
+    (P : Ω → I) (hP : ∀i,MeasurableSet {x | P x=i}) (F : I → Ω → ℝ)
+    (hF : ∀i,Measurable (F i)) : Measurable (fun x => F (P x) x) := by
+  have he : (fun x => F (P x) x)=(fun x => ∑i : I,if P x=i then F i x else 0) := by
+    funext x
+    simp
+  rw [he]
+  exact Finset.measurable_sum _ (fun i _ => (hF i).ite (hP i) measurable_const)
+
+/-- Exact integration of a pattern-dependent observable, with original weights. -/
+lemma integral_finite_fiber_select {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
+    (μ : Measure Ω) [IsFiniteMeasure μ] (P : Ω → I) (hP : ∀i,MeasurableSet {x | P x=i})
+    (F : I → Ω → ℝ) (hi : Integrable (fun x => F (P x) x) μ) :
+    (∫x,F (P x) x ∂μ)=∑i : I,μ.real {x | P x=i}*
+      ∫x,F i x ∂ProbabilityTheory.cond μ {x | P x=i} := by
+  rw [integral_cond_finite_fibers P hP hi]
+  apply Finset.sum_congr rfl
+  intro i hi
+  congr 1
+  apply integral_congr_ae
+  filter_upwards [ProbabilityTheory.ae_cond_mem (μ := μ) (hP i)] with x hx
+  rw [show P x=i from hx]
+
+
 section Projections
 
 variable {Ω : Type*} [m₀ : MeasurableSpace Ω] {m m₁ m₂ : MeasurableSpace Ω} {μ : @Measure Ω m₀}

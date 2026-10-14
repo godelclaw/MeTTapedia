@@ -78,6 +78,32 @@ lemma abs_exp_sub_one_le_source {z a t x : ℝ} (ha : 0≤a) (ht : 0<t)
     _ = (2*a/t)*(Real.exp ((t/2)*x)*Real.exp ((t/2)*x)) := by ring
     _ = _ := by rw [←Real.exp_add];congr 2;ring
 
+/-- A finite product of nonlinear remainders uses one shared source budget.
+Only the incidence count is used; the factors need not be independent. -/
+lemma prod_exp_sub_one_le_source {I W : Type*} [Fintype I] [DecidableEq I] [DecidableEq W]
+    (N : I → Finset W) (a z : I → ℝ) (x : W → ℝ) (hx : ∀w,0≤x w)
+    {D : ℕ} (hD : 0<D) (hinc : ∀w,Fintype.card {i : I // w∈N i}≤D)
+    {t : ℝ} (ht : 0<t) (ha : ∀i,0≤a i) (hat : ∀i,a i≤t/(2*D))
+    (hz : ∀i,|z i|≤a i*(∑w∈N i,x w)) :
+    (∏i : I,|Real.exp (z i)-1|)≤
+      (∏i : I,(2*D*a i/t))*Real.exp (t*(∑w∈Finset.univ.biUnion N,x w)) := by
+  have hDr : (0:ℝ)<D := by exact_mod_cast hD
+  have hi (i : I) : |Real.exp (z i)-1|≤
+      (2*D*a i/t)*Real.exp ((t/D)*(∑w∈N i,x w)) := by
+    have h := abs_exp_sub_one_le_source (ha i) (div_pos ht hDr)
+      (show a i≤(t/D)/2 by convert hat i using 1;ring)
+      (Finset.sum_nonneg (fun w _ => hx w)) (hz i)
+    convert h using 1;field_simp
+  have hp : 0≤∏i : I,(2*D*a i/t) :=
+    Finset.prod_nonneg (fun i _ => div_nonneg (mul_nonneg (by positivity) (ha i)) ht.le)
+  apply (Finset.prod_le_prod (fun i _ => abs_nonneg _) (fun i _ => hi i)).trans
+  rw [Finset.prod_mul_distrib,←Real.exp_sum,←Finset.mul_sum]
+  apply mul_le_mul_of_nonneg_left _ hp
+  apply Real.exp_le_exp.mpr
+  apply (mul_le_mul_of_nonneg_left
+    (sum_neighborhoods_le_incidence N x hx hinc Finset.univ) (div_pos ht hDr).le).trans_eq
+  field_simp
+
 variable {Ω V W : Type*} [MeasurableSpace Ω] [Fintype V]
   [DecidableEq V] [DecidableEq W] (μ : Measure Ω) [IsFiniteMeasure μ]
 

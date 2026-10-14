@@ -1993,6 +1993,32 @@ lemma abs_frozenBoundaryDifference_collar_product_le (n : ℕ) {β r : ℝ} (hβ
   exact abs_frozenBoundaryDifference_le n hβ hr hrr s _
     (collarExterior_norm_le n s b hr.le hc) j k hj hk
 
+open SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+/-- A boundary pair is paid by the squared coordinates it touches. -/
+lemma abs_frozenBoundaryDifference_source_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
+    (b : LogField n) (hc : ∀l∈interactionCollar n s,‖b l‖≤r) (j k : CoTreeLink n) :
+    |frozenBoundaryDifference n β r s (collarExterior n s b) j k|≤
+      ((512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+        Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val))*(β*(∑l∈({j,k} : Finset (CoTreeLink n)),‖b l‖^2)) := by
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  apply (abs_frozenBoundaryDifference_collar_product_le n hβ hr hrr s b hc j k).trans
+  have hn (l : CoTreeLink n) : ‖collarExterior n s b l‖≤‖b l‖ := by
+    unfold collarExterior
+    split_ifs
+    · exact le_rfl
+    · simpa only [norm_zero] using norm_nonneg (b l)
+  have hm := mul_le_mul (hn j) (hn k) (norm_nonneg _) (norm_nonneg _)
+  have hpair : ‖b j‖*‖b k‖≤∑l∈({j,k} : Finset (CoTreeLink n)),‖b l‖^2 := by
+    by_cases hjk : j=k
+    · subst k;simp only [Finset.insert_eq_of_mem (Finset.mem_singleton_self _),Finset.sum_singleton];nlinarith
+    · rw [Finset.sum_pair hjk]
+      nlinarith [sq_nonneg (‖b j‖-‖b k‖)]
+  have h := mul_le_mul_of_nonneg_left (hm.trans hpair)
+    (show 0≤(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2)))*
+      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)*β by positivity)
+  convert h using 1 <;> ring
+
 lemma abs_frozenBoundaryDifference_collar_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
     (hr : 0<r) (hrr : r≤fluctuationRadius) (s : Finset (CoTreeLink n))
     (b : LogField n) (hc : ∀l∈interactionCollar n s,‖b l‖≤r) (j k : CoTreeLink n) :
