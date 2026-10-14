@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [rim co-closure receipt](l0-rim-coclosure-measurements.json) records
+physical finishing from two additional ordered six-port patterns. Five
+noncrossing mates give explicit component unions and literal rim colours.
+Spherical shore geometry derives the actual matching; an arbitrary earlier
+history composes through the same complete intermediate field. The kernel
+proves this reconstruction and that the added patterns cannot extend through
+the old path. The independent replay identifies the finishing domain with
+the 87-word rim co-closure: 75 direct words and 12 additional pattern words.
+Supplying that domain in every admitted path class remains open. Replay:
+`python3 tools/fourcolor/classical/check_l0_rim_coclosure.py --check`.
+
 The [passive-cut receipt](kempe-passive-cut-measurements.json) records a
 uniform geometric phase law and a literal hexagonal preparation. If every
 edge carrying either active colour stays on one side of a vertex region,

@@ -110,6 +110,7 @@ import Mettapedia.GraphTheory.FourColor.KempeDefectObservationAudit
 import Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceAudit
 import Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrapAudit
 import Mettapedia.GraphTheory.FourColor.KempePassiveCutAudit
+import Mettapedia.GraphTheory.FourColor.L0RimCoclosureAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -165,6 +166,14 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0RimCoclosure` supplies physical finishing for two additional six-port
+pattern families. The current common web supplies the mate; spherical
+cyclic first-return geometry proves it noncrossing. Explicit recipes give
+a legal component-union phase and the literal eight-cycle/chord colouring.
+An arbitrary earlier history composes through the same complete field.
+The added patterns cannot extend through the old path. Reaching the direct
+rim relation or those patterns from every admitted path class remains open.
 
 `KempePassiveCut` realizes a phase from independently supplied passive-cut
 geometry and proves its exact defect cost. Its actual component history

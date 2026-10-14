@@ -1,0 +1,66 @@
+{
+  "status": "KERNEL_CHECKED_PHYSICAL_RIM_PATTERN_FINISHING",
+  "scope": "Finite spherical cubic shore with independently supplied cyclic six-port geometry; a direct rim word or one of two ordered two-colour families. An arbitrary prior physical history is retained.",
+  "kernel_theorems": {
+    "matching_classification": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.full_matching_exhaustive",
+    "recipes": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.plan_correct",
+    "physical_finishing": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.physical_pattern_repair",
+    "actual_map_consumer": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.spherical_shore_repair",
+    "patterns_not_smaller_inputs": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.pattern_not_old",
+    "equivalent_selection_target": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.class_ready_iff_rim"
+  },
+  "attribution": "Standard boundary Kempe co-closure and existing cyclic-shore physical matching theory, specialized to the Hasheminezhad\u2013Fleischner\u2013McKay L0 rim.",
+  "kernel_audit": {
+    "roots": 9,
+    "transitive_declarations": 20731,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "original_catalogue_certificate_used": false
+  },
+  "measured_fresh_module_seconds": {
+    "repair_and_actual_map_consumer": 6.7,
+    "audit": 5.1
+  },
+  "Lean_source_bytes": {
+    "L0RimCoclosure.lean": 12206,
+    "L0RimCoclosureAudit.lean": 3044
+  },
+  "new_colouring_table_bytes": 0,
+  "program_result": {
+    "parity_words": 183,
+    "direct_rim_words": 75,
+    "additional_pattern_words": 12,
+    "exact_coclosure_words": 87,
+    "complete_noncrossing_mates": 5,
+    "literal_recipe_checks": 60,
+    "smaller_words": 48,
+    "smaller_words_in_coclosure": 6,
+    "new_smaller_words_supplied": 0,
+    "global_L0_proved": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_rim_coclosure.py": "4921a58c6eb72733cde2dcd943aa38d4266853c661f0e06a04784b11c3eab2d1",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean": "fa40e8302c927fdb9484250bf12a3aac2969e3aedc19bbff2bcecaa1d52426a4",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosureAudit.lean": "eabcc8a3b7e4d455b379be183d2e6b4963ea3694b28e742e5503d17c77929552"
+    }
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "Reach the finishing domain from every admitted physical class meeting the smaller path relation.",
+    "Retain independent geometric supply, strict descent, class preservation and terminal bases for wider constructor coverage."
+  ],
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "jobs": 11440,
+    "exit_code": 0,
+    "previous_mathematics_cached": true
+  }
+}
