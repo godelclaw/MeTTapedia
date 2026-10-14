@@ -74622,3 +74622,246 @@ and independent symbolic pressure/reflection and scalar absorption
 identities. Run `python3 labs/analytic_carrier_layer.py`. Exact finite
 algebra, the analytic PDE proof and Lean certification remain distinct;
 this step adds no Lean declaration or axiom.
+
+## Release with a large evolving mean
+
+`split_carrier_release.py` supports a complete analytic history estimate
+that no longer requires the entire velocity to become small. The rapidly
+damped vertical fluctuations are separated from the generated horizontal
+mean on the same actual solution. The subsequent two-way exchange is paid
+using the periodic thin-domain estimates of
+[Iftimie--Raugel](https://arxiv.org/abs/chao-dyn/9908002), proof of
+Theorem 1.3, especially (5.20) and (5.24)--(5.28). Their estimates retain
+the internal forcing of the mean. No independently unforced planar
+reference replaces it.
+
+### Original conditions and complete payment
+
+Retain the datum, normalized full torus, lifted profiles and definitions
+delta,A,I,rho from ACL1--ACL7. Let N>=8 and set
+
+```text
+T=16log N, S=T+1,
+R=12delta M+(15/2)delta^2M^2+2delta rho S,
+kappa=exp(A)[40delta M rho+18delta^2M^2 rho
+                         +40delta^2M^3+22delta^3M^4],
+chi=16[12M N^-15+10M^2 N^-32
+                    +kappa^(3/4)(2rho)^(1/4)N^-2],
+zeta=80rho, epsilon=2pi/N, Veps=(2pi)^2 epsilon.           (SCR1)
+```
+
+Fix C>=1 large enough for the thin-domain inequalities (SCR6) below.
+It depends only on the fixed horizontal torus and the thickness range
+0<epsilon<=1, not on the solution, viscosity or N. The physical derivative
+normalization may enlarge this fixed constant. Assume
+
+```text
+rho<=1/8, R<=1/4,
+L=zeta^2+2C chi^4,              C(chi+sqrt(L))<=1/4.       (SCR2)
+```
+
+Let S6 and CG be fixed constants on the normalized full torus in
+`||a||6<=S6||grad a||2` for mean-zero fields and
+`||grad a||3<=CG Z_a^(1/4)D_a^(1/4)`, where
+Z_a=||grad a||2^2 and D_a=||Delta a||2^2. Set CE=2CG^4 and
+
+```text
+B=9M+8delta M^2+rho sqrt(2S),
+Lambda=8 CE S6^4[2chi^4+L^2/epsilon^2]/Veps^2,
+Z0=nu^2 N^2 M^2(N^2+1)/2.
+```
+
+Then the actual unforced solution is global, and every same-data prefix
+satisfies
+
+```text
+Z(t)<=Z0 exp(2B+Lambda),
+2 integral_0^t |g(u-average_z u)|
+ <=Z0[exp(2B)-1+exp(2B+Lambda)(1+Lambda)].                (SCR3)
+```
+
+This is one finite original-data price. The constants are conservative;
+the optimal numerical literature constant C has not been evaluated.
+The complete PDE result is analytic, not newly Lean-certified.
+
+### Fast decay with the actual mean retained
+
+The ACL proof applies through S with r>=3/4, |E|_r<=rho and
+`integral_0^S D_r<=2rho`; its earlier small full-field release condition
+is not used. Write V=average_theta E, F=E-V and Aapp=H+Q. Reflection
+gives V3=0. At the lower radius r-=r-1/4>=1/2,
+
+```text
+|V|_(r-)<=rho, X_1(V)_(r-)<=4rho,
+f=|F|_(r-), D_F=delta^2 X_2(F)_(r-)+Y_2(F)_(r-).
+```
+
+The derivative estimate follows from `x exp(-x/4)<=4`. Let Pfast
+delete exactly the vertical mean and let Bdelta(a,b)=-Pdelta[(a.Ddelta)b].
+The COMPLETE fast error equation is
+
+```text
+F_tau=Ddelta^2 F+Pfast[Bdelta(Aapp,F)+Bdelta(F,Aapp)
+          +Bdelta(V,F)+Bdelta(F,V)+Bdelta(F,F)
+          +Bdelta(Aapp,V)+Bdelta(V,Aapp)-Res].           (SCR4)
+```
+
+In particular, Pfast acts on the approximation/error terms as well:
+their slow outputs enter the mean equation. Only Bdelta(V,V) is entirely
+mean. No physical output is discarded from the coupled system.
+
+The Aapp/F terms have the preceding cost
+delta(2h+3q)X_F+delta(h+2q)f+cY_F. The V/F terms cost
+delta rho X_F+4delta rho f. The F/F terms cost
+delta f X_F+delta X_F Y_F. The same prescribed radius derivative pays
+all X_F terms. The mixed diffusion inequalities from ACL6 leave at least
+half of D_F. Finally, the two Aapp/V source terms cost
+delta rho(5h+6q). Consequently
+
+```text
+f'+D_F/2<=(ell+4delta rho)f
+                  +delta rho(5h+6q)+residual_bound,
+D_F>=f, 4delta rho<=1/4, f(0)=0,
+f(tau)<=kappa exp(-tau/4).                               (SCR5)
+```
+
+Integrate after multiplying by `exp(tau/4-integral ell)`. The coefficients
+40,18,40,22 bound respectively 30/(3/4),30/(7/4),108/(11/4),80/(15/4).
+The mean continues to affect the fast modes in both directions.
+
+Choose one tau* in [T,T+1] with D_r(tau*)<=2rho, whose existence follows
+from the preceding integral bound. The actual solution exists through
+that whole interval. Put t*=tau*/(nu N^2), v=average_z u, w=u-v. On
+Qepsilon=(0,2pi)^2 x (0,epsilon), use UNNORMALIZED homogeneous norms
+`|a|_s=||(-Delta)^(s/2)a||L2(Qepsilon)`. Then
+
+```text
+|w(t*)|_(1/2)<=nu chi,
+sqrt(epsilon)|v(t*)|_1<=nu zeta.
+```
+
+The fast Fourier half-moment is bounded by f^(3/4)D_F^(1/4). Its physical
+norm multiplier is nu N(2pi)^(3/2), and the H,Q half-moments are at most
+2(h+q). Since f(tau*)<=kappa N^-4, these imply the bound for chi.
+For the mean, its unweighted horizontal derivative moment is at most
+2rho; the norm conversion gives 8pi^2 rho<80rho. Also
+(2pi)^(3/2)<16. No bound on an unknown later state enters these prices.
+
+### The mean and fluctuations pay their coupled future
+
+The actual field has vertical period epsilon. Its horizontal mean is a
+two-component field because of reflection; the vertical mean force is
+zero by the same symmetry. Write
+
+```text
+y=|w|_(1/2)^2, Y=|w|_(3/2)^2,
+z=|v|_1^2, Zmean=|v|_2^2.
+```
+
+The cited periodic estimates, with no external force and C enlarged to
+cover both inequalities, give
+
+```text
+y'+[3nu/2-2C sqrt(y)-2C sqrt(epsilon z)]Y<=0,
+z'+nu Zmean<=C/(nu epsilon) yY.                         (SCR6)
+```
+
+The second line pays the full Reynolds-stress forcing of the mean, using
+its two-dimensional enstrophy cancellation. The first includes the
+mean's return into w and the full self-interaction of w. Thus the two
+components remain parts of one unforced three-dimensional flow.
+
+On a bootstrap `C(sqrt(y)+sqrt(epsilon z))<nu/2`, SCR6 yields
+
+```text
+y<=nu^2 chi^2,         integral_t*^t Y<=2nu chi^2,
+epsilon z+nu epsilon integral_t*^t Zmean<=nu^2 L.         (SCR7)
+```
+
+The last source integral uses both `sup y<=nu^2 chi^2` and
+`integral Y<=2nu chi^2`. SCR2 improves the bootstrap to nu/4, strictly
+below nu/2. These bounds are uniform for compatible Galerkin
+approximations and for every available smooth prefix. They close
+continuation via the finite Serrin-type integral below.
+
+### An explicit continuation bound and the same original reserve
+
+Tiling back to the full torus divides squared homogeneous norms by Veps.
+Using `|v|_1<=|v|_2` for the mean-zero horizontal field, Sobolev embedding
+and interpolation between half and three-halves derivatives give
+
+```text
+integral_t*^infinity ||w||6^4<=2 S6^4 nu^3 chi^4/Veps^2,
+integral_t*^infinity ||v||6^4<=S6^4 nu^3 L^2/(epsilon^2 Veps^2),
+integral_t*^infinity ||u||6^4
+ <=8 S6^4 nu^3[2chi^4+L^2/epsilon^2]/Veps^2.             (SCR8)
+```
+
+These estimates initially hold up to any available endpoint. The
+infinite-time notation records their uniform bound after continuation;
+no prior global solution is assumed. The standard full enstrophy
+estimate and the same estimate for the instantaneous field w are
+
+```text
+Z'+nu D<=CE nu^-3 ||u||6^4 Z,
+2|g(w)|<=nu D_w+CE nu^-3 ||w||6^4 Z_w.                  (SCR9)
+```
+
+Indeed the nonlinear term is at most
+2CG||u||6 Z^(1/4)D^(3/4); Young's inequality needs only
+(27/16)CG^4, which is below CE. SCR8 gives an original late exponent
+Lambda, so `Z<=Z(t*) exp(Lambda)` and
+`nu integral_t*^t D<=Z(t*) exp(Lambda)`. In SCR9, Z_w<=Z and D_w<=D.
+These facts pay the complete late unsigned fluctuation stretching by
+`Z(t*) exp(Lambda)(1+Lambda)`.
+
+Before release the existing original gradient cap is B; it gives
+`Z(t*)<=Z0 exp(2B)` and the price `Z0[exp(2B)-1]` for the early
+fluctuation history. Adding these two already bounded parts proves
+SCR3. The release time is selected from one fixed original interval;
+no solution, phase, mean or reserve is restarted there.
+
+### A larger explicit regime and the remaining restriction
+
+Fix an integer Lfreq>=1024C. For every integer m>=1, choose
+
+```text
+M=m^2, N=Lfreq m^3.
+A<1/2, rho<=112/Lfreq^2, kappa<=3rho,
+R<=12/Lfreq+(15/2)/Lfreq^2+34rho<1/4,
+chi<=1/Lfreq^2, zeta<=8960/Lfreq^2.                      (SCR10)
+```
+
+Use log N<=N for the radius, and
+`kappa^(3/4)(2rho)^(1/4)<=3rho` for release. Since C>=1 and
+Lfreq>=1024C,
+
+```text
+C(chi+sqrt(zeta^2+2Cchi^4))
+ <=8961/1024^2+2/1024^4<1/4.
+```
+
+Thus all conditions hold. The amplitude grows as `(N/Lfreq)^(2/3)`.
+The previous full-field release expression is at least 36m^3/Lfreq
+and fails for sufficiently large m. This compares sufficient conditions;
+it does not establish that the actual mean is large at release. The new
+proof permits a large mean and does not require proving small total
+velocity. No priority claim over all large-data literature is made.
+
+The thin continuation still requires a small fluctuation half-Sobolev
+norm and a mean gradient small relative to the vertical gap. The special
+reflection, short vertical period and original analytic-layer conditions
+are essential here. Fixed-frequency arbitrary amplitudes, arbitrary
+geometry, the independent cosine family and whole-space transfer remain
+open. The invariant rescaling sector carrying arbitrary NS dynamics does
+not automatically satisfy SCR2. An external force adds its full cost to
+both stages; the imported forced examples retain their exact hypotheses.
+
+SCR1--SCR12 retain 158 dependency pins, three complete pressure-coupled
+operator fixtures with both transfer signs, three physical normalization
+fixtures, the actual generated-mean jet and independent symbolic norm and
+bootstrap calculations. Finite checks do not certify the imported
+thin-domain inequalities, infinite sums or PDE continuation. No Lean
+declaration or axiom changes.
+
+    python3 lean/navier-stokes/labs/split_carrier_release.py

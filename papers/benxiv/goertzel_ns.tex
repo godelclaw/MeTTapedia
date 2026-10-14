@@ -605,6 +605,14 @@ mixed terms. The complete history is controlled for the explicit sequence
 $M=m$, $N=(16m)^3$. This power-law amplitude regime still requires a small
 complete remainder at release and does not establish arbitrary-data payment.
 
+Section~\ref{sec:current-split-release} removes the smallness requirement
+on the entire released velocity. The actual fast fluctuation decays while
+its horizontal mean survives. Iftimie--Raugel's coupled thin-domain
+estimates pay their subsequent exchange, including the mean's internal
+forcing. The resulting original-data allowance covers
+$M=(N/L)^{2/3}$ along an integer family with fixed $L$. Small fluctuation
+and a weighted mean threshold remain; arbitrary-data payment is still open.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -17624,6 +17632,227 @@ high-frequency energy tests and independent pressure/reflection and
 scalar absorption identities. The full PDE history and continuation
 argument are analytic, not newly Lean-certified.
 
+\subsection{Release with a large evolving mean}
+\label{sec:current-split-release}
+
+The full-field smallness condition at the preceding release is stronger
+than necessary. Separate the rapidly damped fluctuation from the
+horizontal mean, retaining their coupled evolution. For the subsequent
+history, reuse the periodic thin-domain inequalities in
+\href{https://arxiv.org/abs/chao-dyn/9908002}{Iftimie--Raugel}, proof of
+Theorem~1.3, especially (5.20) and (5.24)--(5.28). Their mean is internally
+forced by the fluctuation; it is not an autonomous reference flow.
+
+\begin{proposition}[Complete payment after a split release]
+Retain the original carrier datum and $\delta,A,I,\rho$ of
+Section~\ref{sec:current-analytic-layer}. Let $N\ge8$ and define
+\begin{equation}\label{eq:current-split-conditions}
+\begin{aligned}
+ T&=16\log N,& S&=T+1,\\
+ R&=12\delta M+\tfrac{15}{2}\delta^2M^2+2\delta\rho S,\\
+ \kappa&=e^A(40\delta M\rho+18\delta^2M^2\rho
+                       +40\delta^2M^3+22\delta^3M^4),\\
+ \chi&=16\left[12MN^{-15}+10M^2N^{-32}
+                 +\kappa^{3/4}(2\rho)^{1/4}N^{-2}\right],\\
+ \zeta&=80\rho,& \epsilon&=2\pi/N,\qquad V_\epsilon=(2\pi)^2\epsilon.
+\end{aligned}
+\end{equation}
+Fix a domain constant $C\ge1$ covering
+\eqref{eq:current-split-thin} below, independently of $N,\nu$ and the
+solution. Suppose
+\[
+ \rho\le\tfrac18,\quad R\le\tfrac14,\quad
+ L=\zeta^2+2C\chi^4,\quad C(\chi+\sqrt L)\le\tfrac14.
+\]
+Let $S_6,C_G$ be fixed full-torus constants in
+$\|a\|_6\le S_6\|\nabla a\|_2$ for mean-zero fields and
+$\|\nabla a\|_3\le C_GZ_a^{1/4}D_a^{1/4}$, where
+$Z_a=\|\nabla a\|_2^2$ and $D_a=\|\Delta a\|_2^2$.
+Put $C_E=2C_G^4$ and
+\begin{equation}\label{eq:current-split-price}
+\begin{aligned}
+ B&=9M+8\delta M^2+\rho\sqrt{2S},\\
+ \Lambda&=\frac{8C_ES_6^4}{V_\epsilon^2}
+                   \left(2\chi^4+\frac{L^2}{\epsilon^2}\right),\\
+ Z_0&=\nu^2N^2M^2(N^2+1)/2.
+\end{aligned}
+\end{equation}
+The actual unforced solution is global, and every same-data prefix obeys
+\begin{equation}\label{eq:current-split-payment}
+\begin{aligned}
+ Z(t)&\le Z_0e^{2B+\Lambda},\\
+ 2\int_0^t|g(u-\operatorname{average}_zu)|
+   &\le Z_0\left[e^{2B}-1+e^{2B+\Lambda}(1+\Lambda)\right].
+\end{aligned}
+\end{equation}
+The conditions hold for $M=m^2$, $N=L_{\rm freq}m^3$, for every integer
+$m\ge1$, whenever the fixed integer $L_{\rm freq}\ge1024C$.
+\end{proposition}
+
+\begin{proof}
+The preceding complete error estimate works through $S$, with the same
+prescribed radius, now satisfying $r\ge3/4$:
+\[
+ |E|_r\le\rho,\qquad \int_0^S\mathcal D_r\le2\rho.
+\]
+It does not use the earlier full-field release condition. Write
+$V=\operatorname{average}_\theta E$, $F=E-V$ and $U_{\rm app}=H+Q$.
+Reflection implies $V_3=0$. At $r_-=r-1/4\ge1/2$,
+$|V|_{r_-}\le\rho$ and $X_1(V)_{r_-}\le4\rho$, using
+$x e^{-x/4}\le4$. Put $f=|F|_{r_-}$ and
+$\mathcal D_F=\delta^2X_2(F)_{r_-}+Y_2(F)_{r_-}$.
+For $\mathcal B_\delta(a,b)=-P_\delta[(a\cdot D_\delta)b]$, the
+complete fast error equation is
+\begin{equation}\label{eq:current-split-fast-equation}
+\begin{aligned}
+ F_\tau=D_\delta^2F+P_{\rm fast}\big[&
+ \mathcal B_\delta(U_{\rm app},F)+\mathcal B_\delta(F,U_{\rm app})
+ +\mathcal B_\delta(V,F)+\mathcal B_\delta(F,V)\\
+ &+\mathcal B_\delta(F,F)+\mathcal B_\delta(U_{\rm app},V)
+ +\mathcal B_\delta(V,U_{\rm app})-\mathrm{Res}\big].
+\end{aligned}
+\end{equation}
+Here $P_{\rm fast}$ removes precisely the vertical mean. It acts on
+the approximation/error terms too; their mean outputs enter the coupled
+mean equation. Only $\mathcal B_\delta(V,V)$ is entirely mean.
+
+The approximation/fast terms cost
+$\delta(2h+3q)X_F+\delta(h+2q)f+cY_F$.
+The mean/fast terms cost $\delta\rho X_F+4\delta\rho f$.
+The fast self-interaction costs $\delta fX_F+\delta X_FY_F$.
+The same radius derivative pays every $X_F$ term, and the preceding
+mixed diffusion inequalities leave at least $\mathcal D_F/2$.
+The two approximation/mean source terms cost
+$\delta\rho(5h+6q)$. Hence
+\begin{equation}\label{eq:current-split-fast-decay}
+\begin{aligned}
+ f'+\tfrac12\mathcal D_F
+   &\le(\ell+4\delta\rho)f+\delta\rho(5h+6q)+\mathfrak r,\\
+ \mathcal D_F&\ge f,\qquad 4\delta\rho\le\tfrac14,\qquad f(0)=0,\\
+ f(\tau)&\le\kappa e^{-\tau/4}.
+\end{aligned}
+\end{equation}
+The last line follows by multiplying by
+$e^{\tau/4-\int_0^\tau\ell}$. The weighted source integrals have
+coefficients $30/(3/4)=40$, $30/(7/4)<18$, $108/(11/4)<40$ and
+$80/(15/4)<22$. Thus the mean's full return is included in the decay.
+
+Choose one $\tau_*\in[T,T+1]$ with $\mathcal D_r(\tau_*)\le2\rho$.
+The actual solution exists through the whole original interval. At
+$t_*=\tau_*/(\nu N^2)$ it has vertical period $\epsilon$. On
+$Q_\epsilon=(0,2\pi)^2\times(0,\epsilon)$ use the unnormalized norms
+$|a|_s=\|(-\Delta)^{s/2}a\|_{L^2(Q_\epsilon)}$ and set
+$v=\operatorname{average}_zu$, $w=u-v$. Then
+\begin{equation}\label{eq:current-split-release-norms}
+ |w(t_*)|_{1/2}\le\nu\chi,\qquad
+ \sqrt\epsilon\,|v(t_*)|_1\le\nu\zeta.
+\end{equation}
+Indeed the scaled fast Fourier half-moment is bounded by
+$f^{3/4}\mathcal D_F^{1/4}$. Its physical multiplier is
+$\nu N(2\pi)^{3/2}$; the profiles contribute at most $2(h+q)$.
+Use $f(\tau_*)\le\kappa N^{-4}$ and $(2\pi)^{3/2}<16$.
+For the mean, its unweighted horizontal derivative moment is at most
+$2\rho$, giving $8\pi^2\rho<80\rho$ after conversion. These bounds
+refer to the same actual release state.
+
+The mean has two horizontal components, and its vertical force vanishes
+by reflection. Write
+\[
+ y=|w|_{1/2}^2,\quad Y=|w|_{3/2}^2,\quad
+ z=|v|_1^2,\quad Z_{\rm mean}=|v|_2^2.
+\]
+The cited periodic estimates, with no external force, give
+\begin{equation}\label{eq:current-split-thin}
+\begin{aligned}
+ y'+\left[\tfrac32\nu-2C\sqrt y-2C\sqrt{\epsilon z}\right]Y&\le0,\\
+ z'+\nu Z_{\rm mean}&\le\frac{C}{\nu\epsilon}yY.
+\end{aligned}
+\end{equation}
+The second line uses the horizontal mean's two-dimensional enstrophy
+cancellation and pays its complete internal forcing. The first includes
+both mean/fast legs and the full fast self-interaction. The constant $C$
+is fixed for the horizontal torus and $0<\epsilon\le1$; changing to
+physical derivative norms only enlarges it by fixed factors.
+
+On a bootstrap $C(\sqrt y+\sqrt{\epsilon z})<\nu/2$, integration yields
+\begin{equation}\label{eq:current-split-coupled-budget}
+\begin{aligned}
+ y(t)&\le\nu^2\chi^2,&\int_{t_*}^tY&\le2\nu\chi^2,\\
+ \epsilon z(t)+\nu\epsilon\int_{t_*}^tZ_{\rm mean}&\le\nu^2L.
+\end{aligned}
+\end{equation}
+The last source integral is at most $2\nu^2C\chi^4$ after multiplying
+by $\epsilon$. The original condition improves the trial threshold to
+$\nu/4$. These inequalities hold for every available smooth prefix
+and uniformly for compatible Galerkin approximations.
+
+Tiling back to the normalized full torus divides squared norms by
+$V_\epsilon$. Interpolation between half and three-halves derivatives,
+Sobolev embedding and $|v|_1\le|v|_2$ give
+\begin{equation}\label{eq:current-split-serrin}
+\begin{aligned}
+ \int_{t_*}^t\|w\|_6^4&\le
+       2S_6^4\nu^3\chi^4/V_\epsilon^2,\\
+ \int_{t_*}^t\|v\|_6^4&\le
+       S_6^4\nu^3L^2/(\epsilon^2V_\epsilon^2),\\
+ \int_{t_*}^t\|u\|_6^4&\le
+       \frac{8S_6^4\nu^3}{V_\epsilon^2}
+                         (2\chi^4+L^2/\epsilon^2).
+\end{aligned}
+\end{equation}
+Zero total mean is preserved. The full enstrophy estimate is
+$Z'+\nu D\le C_E\nu^{-3}\|u\|_6^4Z$. To see the constant, bound the
+nonlinear term by $2C_G\|u\|_6Z^{1/4}D^{3/4}$; Young's inequality
+requires only $(27/16)C_G^4<C_E$. Thus
+$Z(t)\le Z(t_*)e^\Lambda$ and
+$\nu\int_{t_*}^tD\le Z(t_*)e^\Lambda$. These estimates exclude a
+finite smooth endpoint, so the strict bootstrap and all bounds persist
+for all later time. No prior global solution is assumed.
+
+The same spatial inequality applied to the actual $w$ gives
+$2|g(w)|\le\nu D_w+C_E\nu^{-3}\|w\|_6^4Z_w$.
+Since $Z_w\le Z$, $D_w\le D$, and its Serrin integral is already paid,
+the complete late fluctuation price is at most
+$Z(t_*)e^\Lambda(1+\Lambda)$. The earlier gradient cap is $B$, so
+$Z(t_*)\le Z_0e^{2B}$ and the early price is $Z_0(e^{2B}-1)$.
+This proves \eqref{eq:current-split-payment} with one original allowance.
+
+Finally let $M=m^2$, $N=L_{\rm freq}m^3$, $L_{\rm freq}\ge1024C$.
+Direct bounds give
+\begin{equation}\label{eq:current-split-family}
+\begin{aligned}
+ A&<1/2,&\rho&\le112/L_{\rm freq}^2,&\kappa&\le3\rho,\\
+ R&\le12/L_{\rm freq}+\tfrac{15}{2}/L_{\rm freq}^2+34\rho<1/4,\\
+ \chi&\le1/L_{\rm freq}^2,&\zeta&\le8960/L_{\rm freq}^2,\\
+ C(\chi+\sqrt L)&\le8961/1024^2+2/1024^4<1/4.
+\end{aligned}
+\end{equation}
+Use $\log N\le N$ and
+$\kappa^{3/4}(2\rho)^{1/4}\le3\rho$. All constants are fixed before
+selecting the datum.
+\end{proof}
+
+This regime has $M=(N/L_{\rm freq})^{2/3}$. The preceding full-field
+release expression is at least $36m^3/L_{\rm freq}$ and fails for
+sufficiently large $m$. This compares sufficient conditions. It does
+not prove that the actual generated mean is large at release; the new
+argument permits a large mean and does not demand small total velocity.
+The optimal numerical domain constant $C$ has not been evaluated.
+
+Small fluctuation and a mean gradient small relative to the vertical
+gap remain essential. Fixed-frequency arbitrary amplitudes, general
+geometry, the independent cosine family and whole-space transfer are
+open. The invariant sector retaining arbitrary NS dynamics does not
+automatically satisfy these conditions. A force adds its complete cost
+to both stages. No priority claim over all large-data literature is made.
+
+SCR1--SCR12 in \path{split_carrier_release.py} retain 158 dependency
+pins, complete mean/fast pressure equations with both transfer signs,
+physical normalization fixtures, the actual generated-mean jet and
+independent symbolic bounds. The imported thin-domain inequalities,
+complete PDE argument and continuation are analytic, not newly
+Lean-certified. No Lean declaration or axiom changes.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -17690,6 +17919,11 @@ Horizontal analytic radius
    explicit power-law amplitude family; exact supporting identities
  & Preserved reflection and original analytic-radius budget;
    small complete remainder; arbitrary data and whole space open \\
+Release with an evolving mean
+ & Analytic fast decay, Iftimie--Raugel coupled thin-domain bounds,
+   original all-time stretching price; exact operator and norm checks
+ & Small fast component and weighted mean threshold; preserved
+   reflection and short period; arbitrary data and whole space open \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

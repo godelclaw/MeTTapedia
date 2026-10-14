@@ -206,6 +206,18 @@ release is still required; arbitrary data and whole-space transfer remain
 open. The PDE argument is analytic with exact supporting checks, not a
 new Lean theorem or a priority claim over the large-data literature.
 
+The [split release](labs/README.md#release-with-a-large-evolving-mean)
+removes the requirement that the entire released velocity be small.
+Vertical-frequency damping controls the actual fluctuations while their
+generated horizontal mean survives. Iftimie--Raugel's periodic thin-domain
+estimates then pay the complete two-way exchange, yielding an original-data
+enstrophy cap and all-time unsigned fluctuation-stretching allowance.
+The sufficient regime includes M=(N/L)^(2/3) along an integer family,
+with L fixed from domain constants. Small fluctuation and a weighted mean
+threshold remain necessary; arbitrary data and whole-space transfer remain
+open. The PDE argument and literature reuse are analytic, supported by
+exact operator and normalization checks, not newly Lean-certified.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
