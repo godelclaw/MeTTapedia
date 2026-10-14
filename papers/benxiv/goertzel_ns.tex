@@ -554,6 +554,14 @@ covariance histories on the invariant two-dimensional, three-component
 class. Its scalar vorticity maximum principle identifies the additional
 resource; it does not provide the missing general three-dimensional bound.
 
+Section~\ref{sec:current-phase-locked-renewal} shows that active triadic
+phases need not drift. A genuinely three-dimensional unforced flow retains
+exact planar-mode phase locking while its internal stress feeds a parent
+and its full enstrophy and fourth moment initially grow. Phase variation
+alone cannot pay that transfer. The averaged planar vorticity also loses
+its scalar maximum principle through an explicitly identified internal
+source. Complete amplitude and parent-history control remains necessary.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -16620,6 +16628,113 @@ polynomial calculation, moment coefficients, scaling and price algebra.
 The PDE transfer, H\"older and kernel estimates remain analytic;
 no numerical minimizing potential or new Lean PDE certificate is used.
 
+\subsection{Phase-locked transfer with three-dimensional parent feedback}
+\label{sec:current-phase-locked-renewal}
+
+A residence-time argument needs a proved mechanism that disrupts or pays
+active interactions. Low phase drift alone does not provide that mechanism.
+On the normalized period-$2\pi$ torus, consider the actual unforced datum
+\begin{equation}\label{eq:current-phase-locked-datum}
+ \begin{aligned}
+ \psi&=\cos(6x)+2\cos(5y)+\cos(6x+5y),\\
+ v&=(\partial_y\psi,-\partial_x\psi,0),\\
+ w&=(\sin(3x)\cos(3z),-\sin(3x)\cos(3z),-\cos(3x)\sin(3z)),\\
+ U&=v+w,\qquad \nu=1/4000.
+ \end{aligned}
+\end{equation}
+Its ten nonzero wave vectors span three dimensions and satisfy
+$4<|k|<8$. The full canonical pressure has 26 modes and the nonlinear
+source has 32; no generated output is removed. The selected interaction
+$p=(6,0,0)$, $q=(0,5,0)$, $k=p+q$ is nondegenerate, with
+$|p\times q|=30$ and $|k|=\sqrt{61}$.
+
+The datum is centrally odd and equivariant under reflection in $z$:
+$U(-x)=-U(x)$ and $U(R_zx)=R_zU(x)$ for
+$R_z=\operatorname{diag}(1,1,-1)$. NS equivariance and uniqueness preserve
+both symmetries on every smooth prefix. Consequently every nonzero planar
+Fourier mode $l=(l_1,l_2,0)$ satisfies
+\begin{equation}\label{eq:current-phase-locked-law}
+ \widehat u(l,t)=i a_l(t)t_l,\quad a_l(t)\in\mathbb R,
+ \qquad t_l=\frac{(-l_2,l_1,0)}{|l|},\qquad
+ h_l^\sigma=\frac{t_l+i\sigma e_3}{\sqrt2}.
+\end{equation}
+Reality and central oddness make the coefficient imaginary; reflection
+removes its third component, and solenoidality fixes its remaining
+direction. The two helical coefficients both equal $ia_l/\sqrt2$.
+On a connected interval where a selected amplitude is nonzero, its
+argument is therefore constant. This statement retains all generated
+modes, evolving pressure and changing amplitudes.
+
+Initially all six selected helical coefficients have argument $-\pi/2$.
+The $+++$ interaction coefficient and its transfer into the real output
+pair are, in this fixed basis,
+\begin{equation}\label{eq:current-phase-locked-transfer}
+ c_{+++}=\frac{i(61\sqrt2+11\sqrt{122})}{244},\qquad
+ \mathcal T_{+++}(0)=\frac{165+15\sqrt{61}}4>0.
+\end{equation}
+All eight helical interactions reconstruct the complete initial pair
+transfer $330$. Smooth local existence and continuity give a positive
+interval on which these amplitudes are nonzero and the selected transfers
+remain positive. Their relative phases have exactly zero first and
+second derivatives throughout that interval. Thus no finite coefficient
+$C$, even fixed from the whole initial datum, can ensure
+\[
+ \int_I[\mathcal T_{+++}]_+
+       \le C\,\operatorname{Var}_I(\theta_p+\theta_q-\theta_k)
+\]
+on every such interval. Phase-speed or phase-curvature integrals alone
+also give a zero allowance. A separate original-data allowance or an
+amplitude-dependent payment is not refuted.
+
+The full field has genuine stretching and fourth-moment growth:
+\begin{equation}\label{eq:current-phase-locked-growth}
+ \begin{aligned}
+ E_0&=397/4,\qquad Z_0=3772,\qquad g_0=81,\\
+ D_\omega&=336623/2,\qquad
+ Z'(0)=2(g_0-\nu D_\omega)=311377/4000>0,\\
+ F_0&=997433/64,\qquad D_1=19586473/8,\\
+ P_4&=107097539283/5682794,\qquad F'(0)=P_4-\nu D_1>0.
+ \end{aligned}
+\end{equation}
+Here $Z=\|\omega\|_2^2$, $g=\int\omega^\mathsf T\nabla u\,\omega$ and
+$D_\omega=\|\nabla\omega\|_2^2$. Kinetic energy still decreases.
+The selected planar triad conserves its own enstrophy transfer; the
+positive total stretching comes from the three-dimensional coupling.
+The actual rescaling $u(x,t)=2u_{\rm base}(2x,4t)$ preserves viscosity
+and lies in the finite-translation sector where $Q_G=F$ on every prefix.
+
+The internal source can be identified without a closure assumption.
+For any reflection-symmetric actual flow, let
+$V=\operatorname{avg}_z u_h$, $W=u-(V,0)$ and
+$\zeta=\partial_xV_2-\partial_yV_1$. The full averaged equation implies
+\begin{equation}\label{eq:current-phase-locked-parent}
+ \partial_t\zeta+V\cdot\nabla_h\zeta
+ =\nu\Delta_h\zeta
+  -\operatorname{curl}_h\operatorname{div}_h
+       \operatorname{avg}_z(W_h\otimes W_h).
+\end{equation}
+For~\eqref{eq:current-phase-locked-datum}, the complete projected
+self-source of $w$ is $(0,\tfrac32\sin(6x),0)$. It transfers energy
+into $v$ at rate $9$, paid by the opposite nonlinear energy transfer
+from $w$. Its planar vorticity source is $9\cos(6x)$. At the original
+maximum,
+\[
+ \|\zeta_0\|_\infty=\zeta_0(0,0)=147,\qquad
+ \left.\partial_t\zeta(t,0,0)\right|_{t=0}
+       =9-6267/4000=29733/4000>0.
+\]
+The scalar maximum principle of the independent planar class therefore
+fails for this internally fed average, despite positive viscosity.
+
+PLR1--PLR9 in \path{phase_locked_renewal.py} retain 146 dependency pins.
+Independent Fourier and circle-polynomial calculations check the full
+pressure, source and physical moments; all eight helical interactions
+are retained. The actual phase-persistence and local-growth arguments
+use analytic symmetry, uniqueness and continuity, not new Lean PDE
+certification. This does not establish arbitrarily long active intervals,
+indefinite renewal or blowup. Complete original-data payment must still
+control amplitudes, internal stress and returns on the same history.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16657,6 +16772,11 @@ Uniform-speed pressure renewal
  & Exact canonical pressure and independent moment checks; analytic
    quotient-gap failure and complete original vorticity price in 2D3C
  & Three-dimensional stretching lacks the scalar maximum principle \\
+Phase-locked three-dimensional transfer
+ & Exact full pressure, physical moments and helical reconstruction;
+   analytic actual symmetry preservation and local growth
+ & Amplitude and internal-parent history remain unpaid; phase variation
+   alone is insufficient \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

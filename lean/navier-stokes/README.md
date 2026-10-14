@@ -129,6 +129,19 @@ The actual-history transfer and complete price are analytic, supported
 by independent exact Fourier and polynomial calculations. The full
 coupled-family and arbitrary-data payment remain open.
 
+The [phase-locked transfer test](labs/README.md#phase-locked-transfer-with-three-dimensional-parent-feedback)
+retains a fully three-dimensional actual unforced flow with nonzero
+internal parent feedback. Exact symmetries keep a selected same-scale
+triad's helical phases fixed on a local interval while it receives energy;
+the full enstrophy and fourth moment initially increase. The surrounding
+fluid also raises the averaged planar vorticity maximum despite positive
+viscosity. Phase variation alone cannot pay this transfer, and the earlier
+planar maximum principle cannot be applied to that internally forced
+average. A separate original-data allowance and amplitude-history control
+remain possible. These local PDE conclusions are analytic, supported by
+independent exact physical calculations; indefinite activity and complete
+history payment remain open.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely
