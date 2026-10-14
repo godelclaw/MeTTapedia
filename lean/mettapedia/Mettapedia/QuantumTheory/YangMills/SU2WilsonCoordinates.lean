@@ -3,6 +3,7 @@ Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Oruzi
 -/
+import Mettapedia.ProbabilityTheory.LogConcave
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonBlockIntegration
 import Mathlib.Analysis.Calculus.Deriv.ZPow
 import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
@@ -1785,5 +1786,44 @@ lemma norm_logChart_lt_of_mem_chartBall {r : ℝ} (hrπ : r≤Real.pi) {u : SU2}
   have ha' : ‖a‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using ha
   rw [logChart_expChart (ha'.trans_le hrπ)]
   exact ha'
+
+
+section ProductBallNormalizers
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open Mettapedia.ProbabilityTheory.LogConcave
+lemma integral_productJacobian_ball_eq_pow {ι : Type*} [Fintype ι] {r : ℝ} (hr : 0<r) :
+    (∫A in Metric.ball (0 : ι → Vector) r,productJacobian A)=
+      (∫a in Metric.ball (0 : Vector) r,haarJacobian a)^Fintype.card ι := by
+  rw [volume_restrict_pi_ball hr]
+  exact integral_fintype_prod_eq_pow haarJacobian
+lemma volume_real_pi_ball_eq_pow {ι : Type*} [Fintype ι] {r : ℝ} (hr : 0<r) :
+    volume.real (Metric.ball (0 : ι → Vector) r)=
+      (volume.real (Metric.ball (0 : Vector) r))^Fintype.card ι := by
+  have h := integral_fintype_prod_eq_pow (ι := ι) (μ := volume.restrict (Metric.ball (0 : Vector) r)) (fun _ => (1:ℝ))
+  rw [←volume_restrict_pi_ball hr] at h
+  simpa using h
+
+lemma integral_productJacobian_ball_pos {ι : Type*} [Fintype ι] {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) :
+    0<∫A in Metric.ball (0 : ι → Vector) r,productJacobian A := by
+  have hj : Continuous (productJacobian (ι := ι)) := by unfold productJacobian;fun_prop
+  have hi : IntegrableOn (productJacobian (ι := ι)) (Metric.ball 0 r) volume :=
+    (hj.continuousOn.integrableOn_compact (isCompact_closedBall (0 : ι → Vector) r)).mono_set
+      Metric.ball_subset_closedBall
+  have hp : ∀ᵐA ∂volume.restrict (Metric.ball (0 : ι → Vector) r),0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  exact integral_pos_iff_support_of_nonneg_ae (hp.mono (fun _ h => h.le)) hi |>.mpr (by
+    have he : Function.support (productJacobian (ι := ι))=ᵐ[volume.restrict (Metric.ball (0 : ι → Vector) r)] Set.univ := by
+      filter_upwards [hp] with A hA
+      exact propext ⟨fun _ => Set.mem_univ A,fun _ => hA.ne'⟩
+    rw [measure_congr he,Measure.restrict_apply_univ]
+    exact Metric.measure_ball_pos volume 0 hr)
+
+end ProductBallNormalizers
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonCoordinates

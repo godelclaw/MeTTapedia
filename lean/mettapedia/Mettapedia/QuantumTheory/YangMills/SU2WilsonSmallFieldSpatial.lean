@@ -2809,6 +2809,92 @@ theorem compact_patch_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThr
   have hne : j≠k := by intro he;subst k;exact Finset.disjoint_left.mp hAB hj hk
   exact compact_singleton_logNormalizer_le n hβ hr hrr hrπ K j k hjK hkK hne b
 
+
+section HeldNormalizerExpansion
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Mettapedia.ProbabilityTheory.LogConcave
+
+/-- The one-coordinate reference correction from conditional Haar to normalized
+Lebesgue measure on the logarithmic ball. -/
+def haarReferenceLogRatio (r : ℝ) : ℝ :=
+  Real.log (volume.real (Metric.ball (0 : Vector) r))-
+    Real.log (∫a in Metric.ball (0 : Vector) r,haarJacobian a)
+
+/-- Exact logarithmic conversion between the actual Haar marginal and the
+compact reference normalizer; the exterior Jacobian is not discarded. -/
+theorem log_average_smallHaar_eq_compactLogNormalizer (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (reducedWeight n β 1)
+      (expField n (closedBallPiInclusion r b)))=
+      compactLogNormalizer n β hr hrπ s b-
+        ∑l∈sᶜ,Real.log (haarJacobian (closedBallPiInclusion r b l))+
+          (s.card:ℝ)*haarReferenceLogRatio r := by
+  have := smallHaar_probability hr hrπ.le
+  dsimp only
+  have hb : ∀l∉s,‖closedBallPiInclusion r b l‖<Real.pi := fun l _ =>
+    ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b)).trans_lt hrπ
+  have hZ := frozenPartition_pos n β hr hrπ.le s (closedBallPiInclusion r b) hb
+  have hJ := integral_productJacobian_ball_pos (ι := s) hr hrπ.le
+  rw [average_smallHaar_eq_frozenPartition n β hr hrπ.le s _ hb,
+    Real.log_div (mul_ne_zero (Real.exp_ne_zero _) hZ.ne') hJ.ne',
+    Real.log_mul (Real.exp_ne_zero _) hZ.ne',Real.log_exp]
+  have he := neg_log_average_compact n β hr hrπ s b
+  change -compactLogNormalizer n β hr hrπ s b=frozenLogPartition n β r s (closedBallPiInclusion r b)+_ at he
+  simp only [frozenLogPartition,volume_real_pi_ball_eq_pow hr,Real.log_pow,Fintype.card_coe] at he
+  rw [integral_productJacobian_ball_eq_pow hr,Real.log_pow,Fintype.card_coe]
+  unfold haarReferenceLogRatio
+  linarith
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma compactLogNormalizer_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (H : Finset (CoTreeLink n)) :
+    WilsonLocalResponse.DependsOn Hᶜ (compactLogNormalizer n β hr hrπ H) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  intro b b' hb
+  exact congrArg Real.log (average_local (closedBallProbability (E := Vector) r) Hᶜ
+    (compactWeight n β hr hrπ) b b' hb)
+
+/-- Held-coordinate changes retain the same spatial kernel as changes of the
+integrated region. The complementary integration domain is explicit. -/
+theorem compact_held_patch_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (H A B : Finset (CoTreeLink n)) (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (b : CompactField n r) :
+    |compactLogNormalizer n β hr hrπ (H∪A∪B)ᶜ b-compactLogNormalizer n β hr hrπ (H∪A)ᶜ b-
+      compactLogNormalizer n β hr hrπ (H∪B)ᶜ b+compactLogNormalizer n β hr hrπ Hᶜ b|≤
+      ∑j∈A,∑k∈B,4*β*r^2*(512*(Real.exp covarianceRate+Real.exp (heatBathRate/2)))*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  apply abs_compl_set_mixed_difference_le
+    (fun K => compactLogNormalizer n β hr hrπ K b) H A B hHA hHB hAB
+  intro K hKA hKB
+  exact compact_patch_logNormalizer_le n hβ hr hrr hrπ K A B hKA hKB hAB b
+
+/-- Inserting one held coordinate into an otherwise integrated field. -/
+def heldNormalizerAnchor (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : CompactField n r) : ℝ :=
+  compactLogNormalizer n β hr hrπ (insert j T)ᶜ b-compactLogNormalizer n β hr hrπ Tᶜ b
+
+lemma heldNormalizerAnchor_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    WilsonLocalResponse.DependsOn (insert j T) (heldNormalizerAnchor n β hr hrπ T j) := by
+  intro b b' hb
+  have h1 := compactLogNormalizer_local n β hr hrπ (insert j T)ᶜ b b'
+  have h2 := compactLogNormalizer_local n β hr hrπ Tᶜ b b'
+  simp only [compl_compl] at h1 h2
+  unfold heldNormalizerAnchor
+  rw [h1 hb,h2 (fun l hl => hb l (Finset.mem_insert_of_mem hl))]
+
+end HeldNormalizerExpansion
+
 end Spatial
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

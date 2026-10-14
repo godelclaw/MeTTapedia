@@ -3531,3 +3531,25 @@ theorem identity_partition_lower (n : ℕ) {β r : ℝ} (hβ : 0 ≤ β) (hr : 0
 
 end TreeGauge
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge
+section CoordinateLocality
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+lemma sectionField_congr_at (n : ℕ) (c : CoarseConfig n) (v w : Field n)
+    (l : Link 4 (doubleIndex n)) (h : ∀j : CoTreeLink n,j.val.val=l → v j=w j) :
+    sectionField n c v l=sectionField n c w l := by
+  obtain ⟨x,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases x with (i|i)|j
+  · simp only [blockIndexEquiv_first,sectionField,chart_first,rawJoin_first,Pi.one_apply]
+  · simp only [blockIndexEquiv_second,sectionField,chart_second,rawJoin_first,Pi.one_apply]
+  · simp only [blockIndexEquiv_unused,sectionField,chart_unused]
+    by_cases hj : IsTree j.val
+    · rw [rawJoin_tree n (1,1) v j hj,rawJoin_tree n (1,1) w j hj]
+    · rw [rawJoin_cotree n (1,1) v j hj,rawJoin_cotree n (1,1) w j hj]
+      exact h ⟨j,hj⟩ rfl
+
+end CoordinateLocality
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge

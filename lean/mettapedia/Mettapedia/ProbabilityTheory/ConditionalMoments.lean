@@ -1329,4 +1329,17 @@ theorem integral_eq_zero_of_antisymmetric {Ω : Type*} [MeasurableSpace Ω]
 
 end ReplicaIntegration
 
+
+/-- Agreement on a finite family of measurable fibers preserves every event
+specified by the corresponding label. -/
+theorem measure_predicate_of_finite_fibers {Ω I : Type*} [MeasurableSpace Ω] [Fintype I]
+    (μ ν : Measure Ω) (P : Ω → I) (hP : ∀i,MeasurableSet {x | P x=i})
+    (he : ∀i,μ {x | P x=i}=ν {x | P x=i}) (Q : I → Prop) :
+    μ {x | Q (P x)}=ν {x | Q (P x)} := by
+  let S := Finset.univ.filter Q
+  have hset : {x | Q (P x)}=P ⁻¹' (↑S:Set I) := by ext x;simp [S]
+  rw [hset,←sum_measure_preimage_singleton S (fun i _ => hP i),
+    ←sum_measure_preimage_singleton S (fun i _ => hP i)]
+  exact Finset.sum_congr rfl (fun i _ => he i)
+
 end Mettapedia.ProbabilityTheory.ConditionalMoments

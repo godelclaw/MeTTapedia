@@ -1,3 +1,5 @@
+import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -428,5 +430,165 @@ theorem connected_layers_sum_le (G : SimpleGraph V) [DecidableRel G.Adj]
   apply (Finset.sum_le_sum (fun k _ => connected_layer_le μ G hdeg B hρ hbad root (k+1))).trans
   change (∑k∈Finset.range N,q^(k+1))≤q/(1-q)
   exact sum_geometric_shift_le hq0 hq N
+
+
+section FiniteActivation
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+/-- Complementing the integration set preserves a mixed finite difference. -/
+theorem abs_compl_set_mixed_difference_le {X : Type*} [Fintype X] [DecidableEq X]
+    (F : Finset X → ℝ) (H A B : Finset X) (hHA : Disjoint H A) (hHB : Disjoint H B)
+    (hAB : Disjoint A B) {C : ℝ}
+    (hbound : ∀K,Disjoint K A → Disjoint K B → |F (K∪A∪B)-F (K∪A)-F (K∪B)+F K|≤C) :
+    |F (H∪A∪B)ᶜ-F (H∪A)ᶜ-F (H∪B)ᶜ+F Hᶜ|≤C := by
+  let K := (H∪A∪B)ᶜ
+  have hKA : Disjoint K A := by
+    apply Finset.disjoint_left.mpr
+    intro x hx ha
+    exact (Finset.mem_compl.mp hx) (Finset.mem_union_left B (Finset.mem_union_right H ha))
+  have hKB : Disjoint K B := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hb
+    exact (Finset.mem_compl.mp hx) (Finset.mem_union_right (H∪A) hb)
+  have heA : K∪A=(H∪B)ᶜ := by
+    ext x
+    have h1 : x∈H → x∉A := fun hx hy => Finset.disjoint_left.mp hHA hx hy
+    have h2 : x∈A → x∉B := fun hx hy => Finset.disjoint_left.mp hAB hx hy
+    simp only [K,Finset.mem_union,Finset.mem_compl]
+    tauto
+  have heB : K∪B=(H∪A)ᶜ := by
+    ext x
+    have h1 : x∈H → x∉B := fun hx hy => Finset.disjoint_left.mp hHB hx hy
+    have h2 : x∈A → x∉B := fun hx hy => Finset.disjoint_left.mp hAB hx hy
+    simp only [K,Finset.mem_union,Finset.mem_compl]
+    tauto
+  have heAB : K∪A∪B=Hᶜ := by
+    ext x
+    have h1 : x∈H → x∉A := fun hx hy => Finset.disjoint_left.mp hHA hx hy
+    have h2 : x∈H → x∉B := fun hx hy => Finset.disjoint_left.mp hHB hx hy
+    simp only [K,Finset.mem_union,Finset.mem_compl]
+    tauto
+  have h := hbound K hKA hKB
+  rw [heAB,heA,heB] at h
+  have he : F (H∪A∪B)ᶜ-F (H∪A)ᶜ-F (H∪B)ᶜ+F Hᶜ=
+      F Hᶜ-F (H∪B)ᶜ-F (H∪A)ᶜ+F K := by dsimp only [K];ring
+  rw [he]
+  exact h
+
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+/-- Exact finite activation weights at specified coordinate probabilities. -/
+def activationWeight (p : I → ℝ) (a : I → Bool) : ℝ :=
+  ∏i,if a i then p i else 1-p i
+lemma activationWeight_nonneg {p : I → ℝ} (hp : ∀i,0≤p i) (hp1 : ∀i,p i≤1) (a : I → Bool) :
+    0≤activationWeight p a := by
+  apply Finset.prod_nonneg
+  intro i hi
+  split_ifs
+  · exact hp i
+  · exact sub_nonneg.mpr (hp1 i)
+lemma activationWeight_le_one {p : I → ℝ} (hp : ∀i,0≤p i) (hp1 : ∀i,p i≤1) (a : I → Bool) :
+    activationWeight p a≤1 := by
+  apply Finset.prod_le_one
+  · intro i hi
+    split_ifs
+    · exact hp i
+    · exact sub_nonneg.mpr (hp1 i)
+  · intro i hi
+    split_ifs
+    · exact hp1 i
+    · linarith [hp i]
+
+theorem sum_activationWeight (p : I → ℝ) : (∑a : I → Bool,activationWeight p a)=1 := by
+  have h := (Fintype.prod_sum (fun (i : I) (a : Bool) => if a then p i else 1-p i)).symm
+  simpa [activationWeight] using h
+
+/-- The forced-label marginal is exact even when the probabilities are
+functions of a physical configuration. -/
+theorem sum_forced_activationWeight (p : I → ℝ) (J : Finset I) :
+    (∑a : I → Bool,if ∀i∈J,a i=true then activationWeight p a else 0)=∏i∈J,p i := by
+  let q : I → Bool → ℝ := fun i a => if a then p i else if i∈J then 0 else 1-p i
+  have he (a : I → Bool) :
+      (if ∀i∈J,a i=true then activationWeight p a else 0)=∏i,q i (a i) := by
+    by_cases ha : ∀i∈J,a i=true
+    · rw [ite_eq_left ha]
+      apply Finset.prod_congr rfl
+      intro i hi
+      by_cases hj : i∈J
+      · simp [q,ha i hj]
+      · simp [q,hj]
+    · rw [ite_eq_right ha]
+      push Not at ha
+      obtain ⟨i,hi,hfalse⟩ := ha
+      apply Eq.symm
+      apply Finset.prod_eq_zero (Finset.mem_univ i)
+      simp [q,hfalse,hi]
+  simp_rw [he]
+  rw [←Fintype.prod_sum]
+  have hq (i : I) : (∑a : Bool,q i a)=if i∈J then p i else 1 := by
+    by_cases hi : i∈J <;> simp [q,hi]
+  simp_rw [hq]
+  simp
+
+lemma sum_forced_activationWeight_le {p b : I → ℝ} (hp : ∀i,0≤p i)
+    (hb : ∀i,p i≤b i) (J : Finset I) :
+    (∑a : I → Bool,if ∀i∈J,a i=true then activationWeight p a else 0)≤∏i∈J,b i := by
+  rw [sum_forced_activationWeight]
+  exact Finset.prod_le_prod (fun i _ => hp i) (fun i _ => hb i)
+
+/-- A nonnegative relative factor gives an exact bounded activation probability. -/
+def factorActivation (f : ℝ) : ℝ := f/(1+f)
+lemma factorActivation_nonneg {f : ℝ} (hf : 0≤f) : 0≤factorActivation f := by
+  unfold factorActivation
+  positivity
+lemma factorActivation_le_one {f : ℝ} (hf : 0≤f) : factorActivation f≤1 := by
+  unfold factorActivation
+  apply (div_le_iff₀ (by linarith : 0<1+f)).mpr
+  linarith
+lemma factorActivation_le {f : ℝ} (hf : 0≤f) : factorActivation f≤f := by
+  unfold factorActivation
+  apply (div_le_iff₀ (by linarith : 0<1+f)).mpr
+  nlinarith
+
+/-- Multiplying by the original product exactly cancels every activation
+normalizer, leaving only the selected nonnegative factors. -/
+theorem activationWeight_mul_product (f : I → ℝ) (hf : ∀i,0≤f i) (a : I → Bool) :
+    activationWeight (fun i => factorActivation (f i)) a*(∏i,(1+f i))=
+      ∏i,if a i then f i else 1 := by
+  unfold activationWeight
+  rw [←Finset.prod_mul_distrib]
+  apply Finset.prod_congr rfl
+  intro i hi
+  have hne : 1+f i≠0 := ne_of_gt (by linarith [hf i])
+  by_cases ha : a i=true
+  · simp only [ha,ite_true,factorActivation]
+    exact div_mul_cancel₀ _ hne
+  · simp only [ha,Bool.false_eq_true,ite_false,factorActivation]
+    field_simp
+    ring
+
+/-- Uniform factor bounds pay an arbitrary physical event under its actual
+law. Only the auxiliary labels are summed; no conditional physical tail is used. -/
+theorem integral_forced_activation_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsFiniteMeasure μ] (p : I → Ω → ℝ)
+    (hp : ∀i,Measurable (p i)) (hp0 : ∀i x,0≤p i x) (hp1 : ∀i x,p i x≤1)
+    (b : I → ℝ) (hb : ∀i x,p i x≤b i) (J : Finset I) (E : Set Ω) :
+    (∫x in E,∑a : I → Bool,if ∀i∈J,a i=true then activationWeight (fun i => p i x) a else 0 ∂μ)≤
+      (∏i∈J,b i)*μ.real E := by
+  simp_rw [sum_forced_activationWeight]
+  have hm : Measurable (fun x => ∏i∈J,p i x) := by fun_prop
+  have hpn (x : Ω) : 0≤∏i∈J,p i x := Finset.prod_nonneg (fun i _ => hp0 i x)
+  have hpbound (x : Ω) : (∏i∈J,p i x)≤1 :=
+    Finset.prod_le_one (fun i _ => hp0 i x) (fun i _ => hp1 i x)
+  have hi : Integrable (fun x => ∏i∈J,p i x) μ := by
+    apply (integrable_const (1:ℝ)).mono' hm.aestronglyMeasurable
+    filter_upwards [] with x
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (hpn x)] using hpbound x
+  calc
+    _ ≤ ∫_x in E,∏i∈J,b i ∂μ := integral_mono_ae (μ := μ.restrict E) hi.integrableOn
+      (integrable_const _) (ae_of_all _ (fun x => Finset.prod_le_prod (fun i _ => hp0 i x) (fun i _ => hb i x)))
+    _ = _ := by rw [setIntegral_const,smul_eq_mul];ring
+
+end FiniteActivation
 
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

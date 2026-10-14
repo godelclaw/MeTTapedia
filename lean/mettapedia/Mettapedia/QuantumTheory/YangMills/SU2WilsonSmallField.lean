@@ -4906,4 +4906,81 @@ theorem frozenSmallFieldLaw_zero_source_le (n : ℕ) {β t r : ℝ} (hβ : coupl
   · congr 1;funext A;dsimp [X];ring
   · congr 1;ring
 
+
+section HaarReferenceConversion
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma log_productJacobian_freeze_finset {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (s : Finset ι) (b : ι → Vector) (hb : ∀l∉s,‖b l‖<Real.pi)
+    (A : s → Vector) (hA : ∀l,‖A l‖<Real.pi) :
+    Real.log (productJacobian (freezeCoordinates s b A))=
+      Real.log (productJacobian A)+∑l∈sᶜ,Real.log (haarJacobian (b l)) := by
+  rw [log_productJacobian_freeze s b hb A hA]
+  congr 1
+  exact (Finset.sum_subtype sᶜ (fun l => Finset.mem_compl) (fun l => Real.log (haarJacobian (b l)))).symm
+
+/-- The actual conditional Haar normalizer is the logarithmic Wilson integral
+with its exterior Jacobian and reference normalizer both retained. -/
+theorem average_smallHaar_eq_frozenPartition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (reducedWeight n β 1) (expField n b)=
+      Real.exp (-(∑l∈sᶜ,Real.log (haarJacobian (b l))))*
+        (∫A in Metric.ball (0 : s → Vector) r,Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)))/
+          (∫A in Metric.ball (0 : s → Vector) r,productJacobian A) := by
+  have := smallHaar_probability hr hrπ
+  let μ : Measure (s → Vector) := volume.restrict (Metric.ball 0 r)
+  let J := ∫A in Metric.ball (0 : s → Vector) r,productJacobian A
+  let C := ∑l∈sᶜ,Real.log (haarJacobian (b l))
+  let W := frozenGroupWeight n β s (expField n b)
+  have hm := measurePreserving_pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))
+    (fun _ : s => smallHaar r) (fun _ => measurePreserving_smallHaar hrπ)
+  have hmap := integral_map (μ := Measure.pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))) hm.measurable.aemeasurable W.continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq,pi_cond_logHaar_ball_eq hr hrπ] at hmap
+  dsimp only
+  rw [average_apply,integral_pin_compl]
+  change (∫u,W u ∂Measure.pi (fun _ : s => smallHaar r))=_
+  rw [hmap,integral_tilted]
+  have hp : ∀ᵐA ∂μ,0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  have heJ : (∫A,Real.exp (Real.log (productJacobian A)) ∂μ)=J :=
+    integral_congr_ae (hp.mono (fun A hA => Real.exp_log hA))
+  change (∫A,(Real.exp (Real.log (productJacobian A))/(∫A,Real.exp (Real.log (productJacobian A)) ∂μ))*
+    W (fun l => expChart (A l)) ∂μ)=_
+  rw [heJ]
+  have hprod : (fun A : s → Vector => (Real.exp (Real.log (productJacobian A))/J)*W (fun l => expChart (A l)))=ᵐ[μ]
+      (fun A => Real.exp (-C)*Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A))/J) := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    have ha : ∀l : s,‖A l‖<Real.pi := by
+      intro l
+      have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+      exact ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+    have hW : W (fun l => expChart (A l))=Real.exp (-β*action n 1 (freezeCoordinates s b A)) := by
+      change reducedWeight n β 1 (Function.updateFinset (expField n b) s (fun l => expChart (A l)))=_
+      rw [←expField_freeze]
+      exact reducedWeight_eq_exp_action n β 1 _
+    rw [hW]
+    have hexp : Real.exp (Real.log (productJacobian A))*Real.exp (-β*action n 1 (freezeCoordinates s b A))=
+        Real.exp (-C)*Real.exp (-hamiltonian n β 1 (freezeCoordinates s b A)) := by
+      rw [←Real.exp_add,←Real.exp_add]
+      congr 1
+      simp only [hamiltonian,log_productJacobian_freeze_finset s b hb A ha,C]
+      ring
+    calc
+      _ = (Real.exp (Real.log (productJacobian A))*Real.exp (-β*action n 1 (freezeCoordinates s b A)))/J := by ring
+      _ = _ := by rw [hexp]
+  rw [integral_congr_ae hprod,integral_div,integral_const_mul]
+
+end HaarReferenceConversion
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

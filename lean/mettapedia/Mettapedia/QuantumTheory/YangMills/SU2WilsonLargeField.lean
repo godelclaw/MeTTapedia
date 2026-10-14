@@ -662,6 +662,30 @@ def patternRegionJointLaw (n : ℕ) (β r : ℝ) (B s : Finset (CoTreeLink n)) :
   normalizedLaw ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
     (regionWeight n β s)
 
+lemma measurePreserving_patternHaar_pin (n : ℕ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hsB : Disjoint s B) :
+    let _ := smallHaar_probability hr hrπ.le
+    let _ := patternHaar_probability n hr hrπ B
+    MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
+      ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
+      (patternHaar n r B) := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternCoordinateHaar_probability n hr hrπ B
+  have := patternHaar_probability n hr hrπ B
+  have he : (fun l : CoTreeLink n => if l∈sᶜ then patternCoordinateHaar n r B l else smallHaar r)=
+      patternCoordinateHaar n r B := by
+    funext l
+    by_cases hl : l∈s
+    · have hb : l∉B := fun hB => Finset.disjoint_left.mp hsB hl hB
+      simp only [Finset.mem_compl,hl,not_true_eq_false,↓reduceIte,patternCoordinateHaar,hb]
+      rfl
+    · simp only [Finset.mem_compl,hl,not_false_eq_true,↓reduceIte]
+  have h := measurePreserving_pin_pi (patternCoordinateHaar n r B)
+    (fun _ : CoTreeLink n => smallHaar r) sᶜ
+  rw [he] at h
+  exact h
+
+
 theorem measurePreserving_patternRegionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
     (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hsB : Disjoint s B) :
     MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
@@ -670,21 +694,7 @@ theorem measurePreserving_patternRegionJointLaw (n : ℕ) (β : ℝ) {r : ℝ}
   have := smallHaar_probability hr hrπ.le
   have := patternCoordinateHaar_probability n hr hrπ B
   have := patternHaar_probability n hr hrπ B
-  have hm : MeasurePreserving (fun p : Field n × Field n => pin sᶜ p.1 p.2)
-      ((patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r)))
-      (patternHaar n r B) := by
-    have he : (fun l : CoTreeLink n => if l∈sᶜ then patternCoordinateHaar n r B l else smallHaar r)=
-        patternCoordinateHaar n r B := by
-      funext l
-      by_cases hl : l∈s
-      · have hb : l∉B := fun hB => Finset.disjoint_left.mp hsB hl hB
-        simp only [Finset.mem_compl,hl,not_true_eq_false,↓reduceIte,patternCoordinateHaar,hb]
-        rfl
-      · simp only [Finset.mem_compl,hl,not_false_eq_true,↓reduceIte]
-    have h := measurePreserving_pin_pi (patternCoordinateHaar n r B)
-      (fun _ : CoTreeLink n => smallHaar r) sᶜ
-    rw [he] at h
-    exact h
+  have hm := measurePreserving_patternHaar_pin n hr hrπ B s hsB
   rw [patternLaw_eq n β hrπ.le B,patternRegionJointLaw,
     normalizedLaw_eq_tilted_log _ _ (regionWeight_pos n β s),
     normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β 1)]
@@ -3581,5 +3591,506 @@ theorem collarSubsetLogPartition_ordered_sum (n : ℕ) (β r : ℝ) (s : Finset 
   exact (sum_ordered_increments e (collarSubsetLogPartition n β r s b)).symm
 
 end ThermalSupportedExpansion
+
+
+section ExactLocalReconstruction
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.LogConcave
+
+/-- The exact independent-coordinate support of a rooted plaquette mark. -/
+def coTreePlaquetteSupport {n : ℕ} (p : Plaquette 4 (doubleIndex n)) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => l.val.val∈support p)
+lemma reducedPlaquette_local (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    DependsOn (coTreePlaquetteSupport p) (reducedPlaquette n β p) := by
+  intro v w h
+  simp only [reducedPlaquette,ContinuousMap.smul_apply,smul_eq_mul,restrictMark,ContinuousMap.coe_mk,
+    SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+  apply congrArg (fun a : Fin 4 → SU2 => β*potential (holonomy a))
+  funext i
+  apply sectionField_congr_at
+  intro l hl
+  apply h l
+  apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+  rw [hl]
+  exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩
+
+lemma log_reducedWeight_eq_sum_marks (n : ℕ) (β : ℝ) (v : Field n) :
+    Real.log (reducedWeight n β 1 v)=-(∑p : Plaquette 4 (doubleIndex n),reducedPlaquette n β p v) := by
+  rw [reducedWeight_eq_exp_action,Real.log_exp]
+  simp only [totalAction,ContinuousMap.sum_apply,reducedPlaquette,ContinuousMap.smul_apply,smul_eq_mul,
+    restrictMark,ContinuousMap.coe_mk]
+  rw [←Finset.mul_sum]
+  ring
+
+/-- Replace bad coordinates by the identity and preserve every good coordinate. -/
+def clippedGroupField (n : ℕ) (r : ℝ) (v : Field n) : Field n :=
+  fun l => if v l∈chartBall r then v l else 1
+lemma clippedGroupField_good (n : ℕ) (r : ℝ) (v : Field n) (l : CoTreeLink n)
+    (hl : l∉groupBad n r v) : clippedGroupField n r v l=v l := by
+  have hv : v l∈chartBall r := by simpa only [groupBad,Finset.mem_filter,Finset.mem_univ,true_and,not_not] using hl
+  simp only [clippedGroupField,hv,↓reduceIte]
+
+lemma bad_plaquette_disjoint_goodRegion (n : ℕ) (B s : Finset (CoTreeLink n))
+    (hs : s⊆patternGoodRegion n B) (p : Plaquette 4 (doubleIndex n))
+    (hbad : ∃k∈coTreePlaquetteSupport p,k∈B) : Disjoint (coTreePlaquetteSupport p) s := by
+  obtain ⟨k,hkp,hkB⟩ := hbad
+  apply Finset.disjoint_left.mpr
+  intro j hjp hjs
+  have hnot : j∉patternGoodRegion n B := by
+    rw [←Finset.mem_compl,mem_patternGoodRegion_compl]
+    refine ⟨k,?_,hkB⟩
+    apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+    exact (dist_coTree_le_of_common_plaquette n p j k (Finset.mem_filter.mp hjp).2
+      (Finset.mem_filter.mp hkp).2).trans (by norm_num)
+  exact hnot (hs hjs)
+
+/-- All large-field action terms factor out of a protected good-region
+integral exactly. The original group fields are unrestricted. -/
+theorem log_reducedWeight_clipped_difference (n : ℕ) (β r : ℝ) (v u : Field n)
+    (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (groupBad n r v)) :
+    Real.log (reducedWeight n β 1 (pin sᶜ v u))-
+      Real.log (reducedWeight n β 1 (pin sᶜ (clippedGroupField n r v) u))=
+      Real.log (reducedWeight n β 1 v)-Real.log (reducedWeight n β 1 (clippedGroupField n r v)) := by
+  have h := sum_local_difference_pin s (groupBad n r v) coTreePlaquetteSupport
+    (fun p => reducedPlaquette n β p) (reducedPlaquette_local n β)
+    (fun p hp => bad_plaquette_disjoint_goodRegion n (groupBad n r v) s hs p hp)
+    v (clippedGroupField n r v) u (fun l hl => (clippedGroupField_good n r v l hl).symm)
+  simp_rw [log_reducedWeight_eq_sum_marks]
+  linarith
+
+theorem reducedWeight_pin_clipped (n : ℕ) (β r : ℝ) (v u : Field n)
+    (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (groupBad n r v)) :
+    reducedWeight n β 1 (pin sᶜ v u)=
+      (reducedWeight n β 1 v/reducedWeight n β 1 (clippedGroupField n r v))*
+        reducedWeight n β 1 (pin sᶜ (clippedGroupField n r v) u) := by
+  have h := congrArg Real.exp (log_reducedWeight_clipped_difference n β r v u s hs)
+  simp only [Real.exp_sub,Real.exp_log (reducedWeight_pos n β 1 _)] at h
+  exact (div_eq_iff (reducedWeight_pos n β 1 _).ne').mp h
+
+/-- Exact large-field factorization of the actual small-Haar marginal. -/
+theorem average_smallHaar_clipped (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v : Field n) (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (groupBad n r v)) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (reducedWeight n β 1) v=
+      (reducedWeight n β 1 v/reducedWeight n β 1 (clippedGroupField n r v))*
+        average (smallHaar r) sᶜ (reducedWeight n β 1) (clippedGroupField n r v) := by
+  have := smallHaar_probability hr hrπ
+  simp only [average_apply]
+  simp_rw [reducedWeight_pin_clipped n β r v _ s hs]
+  exact integral_const_mul _ _
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.LogConcave
+
+lemma measurable_clippedGroupField (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) :
+    Measurable (clippedGroupField n r) := by
+  apply measurable_pi_lambda
+  intro l
+  exact Measurable.ite ((measurableSet_chartBall hrπ).preimage (measurable_pi_apply l))
+    (measurable_pi_apply l) measurable_const
+
+lemma norm_logChart_clippedGroupField_lt (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v : Field n) (l : CoTreeLink n) : ‖logChart (clippedGroupField n r v l)‖<r := by
+  by_cases hl : v l∈chartBall r
+  · simpa only [clippedGroupField,hl,↓reduceIte] using norm_logChart_lt_of_mem_chartBall hrπ hl
+  · simpa only [clippedGroupField,hl,↓reduceIte,logChart_one,norm_zero] using hr
+
+/-- A pointwise compact logarithmic representative obtained by replacing only
+bad coordinates by the identity. The original group field is unrestricted. -/
+def compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v : Field n) : Spatial.CompactField n r := fun l =>
+  ⟨logChart (clippedGroupField n r v l),by
+    simpa only [Metric.mem_closedBall,dist_zero_right] using (norm_logChart_clippedGroupField_lt n hr hrπ v l).le⟩
+
+lemma measurable_compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    Measurable (compactClippedField n hr hrπ) := by
+  apply measurable_pi_lambda
+  intro l
+  exact (measurable_logChart.comp ((measurable_pi_apply l).comp (measurable_clippedGroupField n hrπ))).subtype_mk
+
+lemma expField_compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) (v : Field n) :
+    expField n (closedBallPiInclusion r (compactClippedField n hr hrπ v))=clippedGroupField n r v := by
+  funext l
+  change expChart (logChart (clippedGroupField n r v l))=clippedGroupField n r v l
+  by_cases hl : v l∈chartBall r
+  · simp only [clippedGroupField,hl,↓reduceIte]
+    obtain ⟨a,ha,hea⟩ := hl
+    rw [←hea,logChart_expChart (by
+      exact (show ‖a‖<r by simpa only [Metric.mem_ball,dist_zero_right] using ha).trans_le hrπ)]
+  · simp only [clippedGroupField,hl,↓reduceIte,logChart_one,expChart_zero]
+
+lemma compactClippedField_congr_at (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v w : Field n) (l : CoTreeLink n) (hl : v l=w l) :
+    compactClippedField n hr hrπ v l=compactClippedField n hr hrπ w l := by
+  apply Subtype.ext
+  change logChart (if v l∈chartBall r then v l else 1)=logChart (if w l∈chartBall r then w l else 1)
+  rw [hl]
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Integrating good coordinates preserves every unnormalized retained moment
+within each exact bad pattern. -/
+theorem patternHaar_average_integral_mul (n : ℕ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (B s : Finset (CoTreeLink n)) (hsB : Disjoint s B)
+    (W F : C(Field n,ℝ)) (hF : DependsOn sᶜ F) :
+    let _ := smallHaar_probability hr hrπ.le
+    (∫b,average (smallHaar r) sᶜ W b*F b ∂patternHaar n r B)=
+      ∫v,W v*F v ∂patternHaar n r B := by
+  have := smallHaar_probability hr hrπ.le
+  have := patternHaar_probability n hr hrπ B
+  dsimp only
+  let ρ := (patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r))
+  have hi : Integrable (fun p : Field n × Field n => W (pin sᶜ p.1 p.2)*F p.1) ρ :=
+    IntegralKernel.integrable_continuous_fun ρ
+      ((W.continuous.comp (pinMap sᶜ).continuous).mul (F.continuous.comp continuous_fst))
+  have he (p : Field n × Field n) : W (pin sᶜ p.1 p.2)*F p.1=(W*F) (pin sᶜ p.1 p.2) := by
+    change _=W (pin sᶜ p.1 p.2)*F (pin sᶜ p.1 p.2)
+    rw [dependsOn_pin_of_subset hF (Finset.Subset.refl _) p.1 p.2]
+  have hm := measurePreserving_patternHaar_pin n hr hrπ B s hsB
+  have hmap := integral_map (μ := ρ) hm.measurable.aemeasurable (W*F).continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq] at hmap
+  simp_rw [average_apply,←integral_mul_const]
+  rw [←integral_prod _ hi]
+  simp_rw [he]
+  exact hmap.symm
+
+/-- Exact piecewise density after eliminating the selected good coordinates.
+The bad mask is still computed from the physical group configuration. -/
+def patternEliminatedWeight (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : Field n) : ℝ :=
+  let _ := smallHaar_probability hr hrπ.le
+  average (smallHaar r) (s (groupBad n r v))ᶜ (reducedWeight n β 1) v
+lemma patternEliminatedWeight_pos (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : Field n) :
+    0<patternEliminatedWeight n β hr hrπ s v := by
+  have := smallHaar_probability hr hrπ.le
+  exact average_pos (smallHaar r) _ _ (reducedWeight_pos n β 1) v
+lemma measurable_patternEliminatedWeight (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) :
+    Measurable (patternEliminatedWeight n β hr hrπ s) := by
+  have := smallHaar_probability hr hrπ.le
+  exact measurable_finite_fiber_select (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (fun B => average (smallHaar r) (s B)ᶜ (reducedWeight n β 1)) (fun B => (average _ _ _).continuous.measurable)
+lemma norm_patternEliminatedWeight_le (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : Field n) :
+    ‖patternEliminatedWeight n β hr hrπ s v‖≤‖reducedWeight n β 1‖ := by
+  have := smallHaar_probability hr hrπ.le
+  exact norm_average_apply_le (smallHaar r) _ _ v
+lemma integrable_patternEliminatedWeight_mul (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (F : C(Field n,ℝ)) :
+    Integrable (fun v => patternEliminatedWeight n β hr hrπ s v*F v) volume := by
+  apply (integrable_const (‖reducedWeight n β 1‖*‖F‖)).mono'
+    ((measurable_patternEliminatedWeight n β hr hrπ s).mul F.continuous.measurable).aestronglyMeasurable
+  filter_upwards [] with v
+  rw [Pi.mul_apply,norm_mul]
+  exact mul_le_mul (norm_patternEliminatedWeight_le n β hr hrπ s v) (F.norm_coe_le_norm v)
+    (norm_nonneg _) (norm_nonneg _)
+
+/-- Both the normalizer and all retained continuous moments agree with the
+original identity-fiber integral; no whole-volume conditioning occurs. -/
+theorem integral_patternEliminatedWeight_mul (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (F : C(Field n,ℝ)) (hF : ∀B,DependsOn (s B)ᶜ F) :
+    (∫v,patternEliminatedWeight n β hr hrπ s v*F v)=∫v,reducedWeight n β 1 v*F v := by
+  have := smallHaar_probability hr hrπ.le
+  have h := integral_finite_fiber_select volume (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (fun B v => average (smallHaar r) (s B)ᶜ (reducedWeight n β 1) v*F v)
+    (integrable_patternEliminatedWeight_mul n β hr hrπ s F)
+  change (∫v,average (smallHaar r) (s (groupBad n r v))ᶜ (reducedWeight n β 1) v*F v)=
+    ∫v,((reducedWeight n β 1)*F) v
+  rw [h,integral_cond_finite_fibers (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (IntegralKernel.integrable_continuous_fun volume ((reducedWeight n β 1)*F).continuous)]
+  apply Finset.sum_congr rfl
+  intro B hB
+  congr 1
+  rw [←patternSet_eq_groupBad,←patternHaar_eq_cond n hrπ.le B]
+  exact patternHaar_average_integral_mul n hr hrπ B (s B) (hsB B) (reducedWeight n β 1) F (hF B)
+
+theorem integral_patternEliminatedWeight (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B) :
+    (∫v,patternEliminatedWeight n β hr hrπ s v)=∫v,reducedWeight n β 1 v := by
+  have h := integral_patternEliminatedWeight_mul n β hr hrπ s hsB (1 : C(Field n,ℝ))
+    (fun B _ _ _ => rfl)
+  simpa using h
+
+
+/-- The exact generated law remains a density against the original product
+Haar reference; its bad-mask-dependent marginal is explicit. -/
+def patternEliminatedLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) : Measure (Field n) :=
+  volume.tilted (fun v => Real.log (patternEliminatedWeight n β hr hrπ s v))
+
+lemma patternEliminatedLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) :
+    IsProbabilityMeasure (patternEliminatedLaw n β hr hrπ s) := by
+  apply isProbabilityMeasure_tilted
+  have hi := integrable_patternEliminatedWeight_mul n β hr hrπ s (1 : C(Field n,ℝ))
+  simpa only [ContinuousMap.one_apply,mul_one,Real.exp_log (patternEliminatedWeight_pos n β hr hrπ s _)] using hi
+
+/-- Every retained observable has exactly its original expectation, including
+its normalization. This also applies to arbitrary powers and products. -/
+theorem integral_patternEliminatedLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (F : C(Field n,ℝ)) (hF : ∀B,DependsOn (s B)ᶜ F) :
+    (∫v,F v ∂patternEliminatedLaw n β hr hrπ s)=∫v,F v ∂reducedLaw n β 1 := by
+  rw [patternEliminatedLaw,integral_tilted]
+  simp_rw [Real.exp_log (patternEliminatedWeight_pos n β hr hrπ s _),smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div,integral_patternEliminatedWeight n β hr hrπ s hsB,
+    integral_patternEliminatedWeight_mul n β hr hrπ s hsB F hF]
+  rw [reducedLaw,integral_normalizedLaw volume (reducedWeight n β 1) (reducedWeight_pos n β 1) F]
+  rfl
+
+
+/-- The exact probability of every physical bad mask is unchanged by local
+elimination of good coordinates. -/
+theorem patternEliminatedLaw_pattern (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (B : Finset (CoTreeLink n)) :
+    patternEliminatedLaw n β hr hrπ s {v | groupBad n r v=B}=
+      reducedLaw n β 1 {v | groupBad n r v=B} := by
+  have := smallHaar_probability hr hrπ.le
+  let P := {v : Field n | groupBad n r v=B}
+  have hP : MeasurableSet P := measurableSet_groupBad_event n hrπ.le B
+  have he : (∫v in P,patternEliminatedWeight n β hr hrπ s v)=∫v in P,reducedWeight n β 1 v := by
+    have he' : (fun v => patternEliminatedWeight n β hr hrπ s v)=ᵐ[volume.restrict P]
+        (fun v => average (smallHaar r) (s B)ᶜ (reducedWeight n β 1) v) := by
+      filter_upwards [ae_restrict_mem hP] with v hv
+      change groupBad n r v=B at hv
+      simp only [patternEliminatedWeight,hv]
+    rw [integral_congr_ae he',←integral_cond_mul hP,←integral_cond_mul hP]
+    change volume.real P*(∫v,average (smallHaar r) (s B)ᶜ (reducedWeight n β 1) v ∂ProbabilityTheory.cond volume P)=_
+    rw [show ProbabilityTheory.cond volume P=patternHaar n r B by
+      exact (patternHaar_eq_cond n hrπ.le B).trans (congrArg (ProbabilityTheory.cond volume) (patternSet_eq_groupBad n r B)) |>.symm]
+    congr 1
+    have h := patternHaar_average_integral_mul n hr hrπ B (s B) (hsB B)
+      (reducedWeight n β 1) (1:C(Field n,ℝ)) (fun _ _ _ => rfl)
+    simpa only [ContinuousMap.one_apply,mul_one] using h
+  rw [patternEliminatedLaw,reducedLaw,normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β 1),
+    tilted_apply_eq_ofReal_integral' _ hP,tilted_apply_eq_ofReal_integral' _ hP]
+  simp_rw [Real.exp_log (patternEliminatedWeight_pos n β hr hrπ s _),Real.exp_log (reducedWeight_pos n β 1 _)]
+  rw [integral_div,integral_div,integral_patternEliminatedWeight n β hr hrπ s hsB,he]
+
+/-- Local elimination preserves the complete covariance of retained observables,
+not just its conditional or discarded component. -/
+theorem covariance_patternEliminatedLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (F G : C(Field n,ℝ)) (hF : ∀B,DependsOn (s B)ᶜ F) (hG : ∀B,DependsOn (s B)ᶜ G) :
+    _root_.ProbabilityTheory.covariance F G (patternEliminatedLaw n β hr hrπ s)=
+      _root_.ProbabilityTheory.covariance F G (reducedLaw n β 1) := by
+  have := patternEliminatedLaw_probability n β hr hrπ s
+  have hmem (μ : Measure (Field n)) [IsFiniteMeasure μ] (J : C(Field n,ℝ)) : MemLp J 2 μ :=
+    MemLp.of_bound J.continuous.aestronglyMeasurable ‖J‖ (ae_of_all _ J.norm_coe_le_norm)
+  rw [_root_.ProbabilityTheory.covariance_eq_sub (hmem _ F) (hmem _ G),
+    _root_.ProbabilityTheory.covariance_eq_sub (hmem _ F) (hmem _ G)]
+  have hFG : ∀B,DependsOn (s B)ᶜ (F*G) := by
+    intro B v w hvw
+    change F v*G v=F w*G w
+    rw [hF B v w hvw,hG B v w hvw]
+  have he := integral_patternEliminatedLaw n β hr hrπ s hsB (F*G) hFG
+  change (∫v,(F*G) v ∂patternEliminatedLaw n β hr hrπ s)-_=(∫v,(F*G) v ∂reducedLaw n β 1)-_
+  rw [he,integral_patternEliminatedLaw n β hr hrπ s hsB F hF,
+    integral_patternEliminatedLaw n β hr hrπ s hsB G hG]
+
+/-- Every event defined from the physical bad mask keeps its original
+probability, so unconditional joint tails transfer without an independence claim. -/
+theorem patternEliminatedLaw_bad_event (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
+    (Q : Finset (CoTreeLink n) → Prop) :
+    patternEliminatedLaw n β hr hrπ s {v | Q (groupBad n r v)}=
+      reducedLaw n β 1 {v | Q (groupBad n r v)} :=
+  measure_predicate_of_finite_fibers _ _ (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
+    (patternEliminatedLaw_pattern n β hr hrπ s hsB) Q
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+theorem thermal_held_patch_logNormalizer_le (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (hr : 0<thermalRadius A β) (hrπ : thermalRadius A β<Real.pi)
+    (H P Q : Finset (CoTreeLink n)) (hHP : Disjoint H P) (hHQ : Disjoint H Q) (hPQ : Disjoint P Q)
+    (b : Spatial.CompactField n (thermalRadius A β)) :
+    |Spatial.compactLogNormalizer n β hr hrπ (H∪P∪Q)ᶜ b-
+      Spatial.compactLogNormalizer n β hr hrπ (H∪P)ᶜ b-
+      Spatial.compactLogNormalizer n β hr hrπ (H∪Q)ᶜ b+
+      Spatial.compactLogNormalizer n β hr hrπ Hᶜ b|≤
+      ∑j∈P,∑k∈Q,4*A*boundaryPairCoefficient j k := by
+  have hbc : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hb := couplingThreshold_pos.trans_le hbc
+  have hrr := (thermalRadius_le_working hA hβ).trans workingRadius_le
+  have h := Spatial.compact_held_patch_logNormalizer_le n hbc hr hrr hrπ H P Q hHP hHQ hPQ b
+  apply h.trans_eq
+  apply Finset.sum_congr rfl
+  intro j hj
+  apply Finset.sum_congr rfl
+  intro k hk
+  unfold boundaryPairCoefficient
+  rw [show 4*β*(thermalRadius A β)^2=4*A by rw [mul_assoc,thermalRadius_scaled_sq hA.le hb]]
+  ring
+
+theorem thermal_heldNormalizer_remote_le (n : ℕ) {A β R : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (hr : 0<thermalRadius A β) (hrπ : thermalRadius A β<Real.pi)
+    (H Q : Finset (CoTreeLink n)) (j : CoTreeLink n) (hHQ : Disjoint H Q)
+    (hjH : j∉H) (hjQ : j∉Q) (b : Spatial.CompactField n (thermalRadius A β))
+    (hfar : ∀k∈Q,R≤dist j.val.val k.val.val) :
+    |Spatial.heldNormalizerAnchor n β hr hrπ (H∪Q) j b-
+      Spatial.heldNormalizerAnchor n β hr hrπ H j b|≤4*A*Spatial.boundaryPatchDecay R := by
+  have h := thermal_held_patch_logNormalizer_le n hA hβ hr hrπ H {j} Q
+    (by simpa only [Finset.disjoint_singleton_right] using hjH) hHQ
+    (by simpa only [Finset.disjoint_singleton_left] using hjQ) b
+  simp only [Finset.union_singleton,Finset.insert_union,Finset.sum_singleton] at h
+  have hsum : (∑k∈Q,4*A*boundaryPairCoefficient j k)≤4*A*Spatial.boundaryPatchDecay R := by
+    rw [←Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (Spatial.sum_boundary_coefficient_le n j Q R hfar) (by positivity : 0≤4*A)
+  have h' := h.trans hsum
+  unfold Spatial.heldNormalizerAnchor
+  convert h' using 1
+  congr 1
+  ring
+
+/-- Uniform localization in both the held-coordinate mask and its field values.
+Every other coordinate is integrated against the actual compact reference. -/
+theorem thermal_heldNormalizerAnchor_localization_le (n : ℕ) {A β R : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (hr : 0<thermalRadius A β) (hrπ : thermalRadius A β<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (hjT : j∉T)
+    (b : Spatial.CompactField n (thermalRadius A β)) :
+    |Spatial.heldNormalizerAnchor n β hr hrπ T j b-
+      Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall R j) j b|≤
+        4*A*Spatial.boundaryPatchDecay R := by
+  let H := T∩coTreeBall R j
+  let Q := T\coTreeBall R j
+  have he : H∪Q=T := by
+    ext k
+    simp only [H,Q,Finset.mem_union,Finset.mem_inter,Finset.mem_sdiff]
+    tauto
+  have hHQ : Disjoint H Q := Finset.disjoint_left.mpr (fun k hk hk' =>
+    (Finset.mem_sdiff.mp hk').2 (Finset.mem_inter.mp hk).2)
+  have hjH : j∉H := fun h => hjT (Finset.mem_inter.mp h).1
+  have hjQ : j∉Q := fun h => hjT (Finset.mem_sdiff.mp h).1
+  have hfar : ∀k∈Q,R≤dist j.val.val k.val.val := by
+    intro k hk
+    have hn := (Finset.mem_sdiff.mp hk).2
+    have hn' : ¬dist j.val.val k.val.val≤R := by
+      intro hd
+      apply hn
+      simpa only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm] using hd
+    exact (lt_of_not_ge hn').le
+  have h := thermal_heldNormalizer_remote_le n hA hβ hr hrπ H Q j hHQ hjH hjQ b hfar
+  simpa only [he,H] using h
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma coTreeBall_mono {n : ℕ} {R R' : ℝ} (h : R≤R') (j : CoTreeLink n) :
+    coTreeBall R j⊆coTreeBall R' j := by
+  intro l hl
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hl).2.trans h⟩
+lemma coTreeBall_self {n : ℕ} {R : ℝ} (hR : 0≤R) (j : CoTreeLink n) : j∈coTreeBall R j := by
+  simpa only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_self] using hR
+
+/-- An exact shell of the changing held mask, with its actual compact exterior. -/
+def heldNormalizerShell (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : Spatial.CompactField n r) (R : ℝ) (m : ℕ) : ℝ :=
+  Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+((m+1:ℕ):ℝ)) j) j b-
+    Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+(m:ℝ)) j) j b
+
+/-- The full ball is a genuine support in both the held mask and the field. -/
+theorem heldNormalizerShell_local (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T T' : Finset (CoTreeLink n)) (j : CoTreeLink n) (b b' : Spatial.CompactField n r)
+    {R : ℝ} (hR : 0≤R) (m : ℕ)
+    (hmask : T∩coTreeBall (R+((m+1:ℕ):ℝ)) j=T'∩coTreeBall (R+((m+1:ℕ):ℝ)) j)
+    (hfield : ∀l∈coTreeBall (R+((m+1:ℕ):ℝ)) j,b l=b' l) :
+    heldNormalizerShell n β hr hrπ T j b R m=heldNormalizerShell n β hr hrπ T' j b' R m := by
+  have hmono : coTreeBall (R+(m:ℝ)) j⊆coTreeBall (R+((m+1:ℕ):ℝ)) j :=
+    coTreeBall_mono (by norm_num) j
+  have hmask' : T∩coTreeBall (R+(m:ℝ)) j=T'∩coTreeBall (R+(m:ℝ)) j := by
+    have h := congrArg (fun S : Finset (CoTreeLink n) => S∩coTreeBall (R+(m:ℝ)) j) hmask
+    simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr hmono] using h
+  have hj := coTreeBall_self (by positivity : 0≤R+((m+1:ℕ):ℝ)) j
+  have hlocal (U : Finset (CoTreeLink n)) (hU : U⊆coTreeBall (R+((m+1:ℕ):ℝ)) j) :
+      Spatial.heldNormalizerAnchor n β hr hrπ U j b=Spatial.heldNormalizerAnchor n β hr hrπ U j b' := by
+    apply Spatial.heldNormalizerAnchor_local
+    intro l hl
+    rcases Finset.mem_insert.mp hl with rfl|hl
+    · exact hfield _ hj
+    · exact hfield l (hU hl)
+  unfold heldNormalizerShell
+  rw [hlocal _ (Finset.inter_subset_right),hlocal _ (Finset.inter_subset_right.trans hmono),hmask,hmask']
+
+theorem sum_heldNormalizerShell (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : Spatial.CompactField n r) (R : ℝ) (N : ℕ) :
+    (∑m∈Finset.range N,heldNormalizerShell n β hr hrπ T j b R m)=
+      Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+(N:ℝ)) j) j b-
+        Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall R j) j b := by
+  simpa only [heldNormalizerShell,Nat.cast_zero,add_zero] using
+    Finset.sum_range_sub (fun m : ℕ => Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+(m:ℝ)) j) j b) N
+
+theorem heldNormalizerAnchor_eq_shell_sum (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : Spatial.CompactField n r) (R : ℝ) (N : ℕ)
+    (hcover : ∀k∈T,dist j.val.val k.val.val≤R+(N:ℝ)) :
+    Spatial.heldNormalizerAnchor n β hr hrπ T j b=
+      Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall R j) j b+
+        ∑m∈Finset.range N,heldNormalizerShell n β hr hrπ T j b R m := by
+  rw [sum_heldNormalizerShell]
+  have hT : T∩coTreeBall (R+(N:ℝ)) j=T := Finset.inter_eq_left.mpr
+    (fun k hk => Finset.mem_filter.mpr ⟨Finset.mem_univ _,hcover k hk⟩)
+  rw [hT]
+  ring
+
+/-- Exponential shell decay is uniform in volume, every held mask and all its
+compact field values. -/
+theorem abs_thermal_heldNormalizerShell_le (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (hr : 0<thermalRadius A β) (hrπ : thermalRadius A β<Real.pi)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (hjT : j∉T)
+    (b : Spatial.CompactField n (thermalRadius A β)) (R : ℝ) (m : ℕ) :
+    |heldNormalizerShell n β hr hrπ T j b R m|≤8*A*Spatial.boundaryPatchDecay (R+(m:ℝ)) := by
+  have h1 := thermal_heldNormalizerAnchor_localization_le n (R := R+(m:ℝ)) hA hβ hr hrπ T j hjT b
+  have h2 := thermal_heldNormalizerAnchor_localization_le n (R := R+((m+1:ℕ):ℝ)) hA hβ hr hrπ T j hjT b
+  have hg : Spatial.boundaryPatchDecay (R+((m+1:ℕ):ℝ))≤Spatial.boundaryPatchDecay (R+(m:ℝ)) := by
+    unfold Spatial.boundaryPatchDecay
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) Spatial.boundaryPartitionRowConstant_pos.le
+    have hη := Spatial.spatialRate_pos
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    nlinarith
+  have h3 := h2.trans (mul_le_mul_of_nonneg_left hg (by positivity : 0≤4*A))
+  unfold heldNormalizerShell
+  calc
+    _ = |(Spatial.heldNormalizerAnchor n β hr hrπ T j b-
+          Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+(m:ℝ)) j) j b)-
+        (Spatial.heldNormalizerAnchor n β hr hrπ T j b-
+          Spatial.heldNormalizerAnchor n β hr hrπ (T∩coTreeBall (R+((m+1:ℕ):ℝ)) j) j b)| := by congr 1;ring
+    _ ≤_ := (abs_sub _ _).trans (by linarith)
+
+/-- Exact ordered insertion of the actual held set; inactive anchors are zero. -/
+theorem compactLogNormalizer_held_ordered_sum (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (T : Finset (CoTreeLink n)) (b : Spatial.CompactField n r)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) :
+    Spatial.compactLogNormalizer n β hr hrπ Tᶜ b-Spatial.compactLogNormalizer n β hr hrπ Finset.univ b=
+      ∑i : Fin (Fintype.card (CoTreeLink n)),if e.symm i∈T then
+        Spatial.heldNormalizerAnchor n β hr hrπ (orderedPrefix e i.val∩T) (e.symm i) b else 0 := by
+  have h := sum_ordered_increments e (fun U => Spatial.compactLogNormalizer n β hr hrπ (U∩T)ᶜ b)
+  simp only [Finset.univ_inter,Finset.empty_inter,Finset.compl_empty] at h
+  rw [←h]
+  apply Finset.sum_congr rfl
+  intro i hi
+  by_cases hj : e.symm i∈T
+  · simp only [hj,↓reduceIte,Finset.insert_inter_of_mem hj,Spatial.heldNormalizerAnchor]
+  · simp only [hj,↓reduceIte,Finset.insert_inter_of_notMem hj,sub_self]
+
+end ExactLocalReconstruction
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

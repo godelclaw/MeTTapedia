@@ -269,6 +269,34 @@ theorem replica_factor_cancellation {I : Type*} [Fintype I]
 
 end ReplicaExchange
 
+section LocalActionDifferences
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+open WilsonLocalResponse
+omit [MeasurableSpace E] in
+/-- A local action difference is unchanged by integration coordinates that
+cannot share a supported interaction with a changed boundary coordinate. -/
+theorem sum_local_difference_pin {I : Type*} [Fintype I]
+    (s B : Finset X) (T : I → Finset X) (F : I → (X → E) → ℝ)
+    (hF : ∀i,DependsOn (T i) (F i))
+    (hcut : ∀i,(∃k∈T i,k∈B) → Disjoint (T i) s)
+    (b c u : X → E) (he : ∀l,l∉B → b l=c l) :
+    (∑i,F i (pin sᶜ b u))-(∑i,F i (pin sᶜ c u))=(∑i,F i b)-(∑i,F i c) := by
+  rw [←Finset.sum_sub_distrib,←Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro i hi
+  by_cases h : ∃k∈T i,k∈B
+  · have hs : T i⊆sᶜ := fun l hl => Finset.mem_compl.mpr (Finset.disjoint_left.mp (hcut i h) hl)
+    rw [dependsOn_pin_of_subset (hF i) hs,dependsOn_pin_of_subset (hF i) hs]
+  · have hsame : ∀l∈T i,b l=c l := fun l hl => he l (fun hb => h ⟨l,hl,hb⟩)
+    have hpin : F i (pin sᶜ b u)=F i (pin sᶜ c u) := by
+      apply hF i
+      intro l hl
+      by_cases hs : l∈sᶜ <;> simp [pin,hs,hsame l hl]
+    rw [hpin,hF i b c hsame,sub_self,sub_self]
+
+end LocalActionDifferences
+
 section Continuous
 variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
   {d : ℕ}
@@ -877,4 +905,19 @@ end PatchNormalizers
 end Continuous
 #print axioms integral_pin
 #print axioms boundaryLogPartition_eq_interior
+
+section AverageNormBound
+variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+lemma norm_average_apply_le (ν : Measure E) [IsProbabilityMeasure ν]
+    (held : Finset X) (F : C(X → E,ℝ)) (b : X → E) :
+    ‖average ν held F b‖≤‖F‖ := by
+  rw [average_apply]
+  simpa only [probReal_univ,mul_one] using
+    norm_integral_le_of_norm_le_const (μ := Measure.pi (fun _ : X => ν))
+      (ae_of_all _ (fun u => F.norm_coe_le_norm (pin held b u)))
+
+end AverageNormBound
+
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
