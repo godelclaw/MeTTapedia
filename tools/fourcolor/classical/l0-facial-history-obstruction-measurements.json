@@ -1,0 +1,95 @@
+{
+  "status": "KERNEL_CHECKED_FACIAL_HISTORY_OBSTRUCTION_WITH_UNRESTRICTED_REPAIR",
+  "scope": "One literal 36-vertex six-port exterior of a native 40/44 fullerene pair. Arbitrary finite histories of current maximal component switches contained in single cut-open face boundaries cannot reach Ready. Two unrestricted switches reconstruct the rim.",
+  "kernel_result": {
+    "no_first_nontrivial_facial_component": "Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.initial_no_facial_component",
+    "all_facial_history_lengths": "Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.no_facial_history_finishes",
+    "actual_unrestricted_history": "Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.unrestricted_history",
+    "literal_rim": "Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.literal_rim_reconstruction"
+  },
+  "kernel_audit": {
+    "roots": 10,
+    "transitive_declarations": 6126,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "original_catalogue_certificate_used": false
+  },
+  "measured_fresh_module_seconds": {
+    "obstruction_and_repair": 25.0,
+    "audit": 4.1
+  },
+  "Lean_source_bytes": {
+    "L0FacialHistoryObstruction.lean": 9093,
+    "L0FacialHistoryObstructionAudit.lean": 3080
+  },
+  "new_colouring_table_bytes": 0,
+  "program_result": {
+    "endpoint_vertices": [
+      40,
+      44
+    ],
+    "endpoint_vertex_connectivity": [
+      3,
+      3
+    ],
+    "endpoint_spherical_rotations_checked": true,
+    "endpoint_faces_only_five_or_six": true,
+    "literal_source_incidence_checked": true,
+    "complete_face_masks": 17,
+    "actual_initial_components": 7,
+    "nontrivial_facial_components": 0,
+    "palette_variants_checked": 6,
+    "unrestricted_component_switches": 2,
+    "literal_old_and_new_full_colourings_checked": true,
+    "colourings_enumerated": 0,
+    "global_L0_refuted": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialHistoryObstruction.lean": "466561a47fae10384d84d81c759163a931c008ad067eecf172dd51b8572aa4ad",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialHistoryObstructionAudit.lean": "cefee3a88299784443ba91e5a90f019c8e14b7a74585db501fbe397724ae9028",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrap.lean": "35f6ea8ebabcb7234ef863f30ce869462c566023ea0925b8a47a71cee834f793"
+    }
+  },
+  "evidence_boundary": "The kernel proof certifies the literal incidence move system and arbitrary history lengths. The independent source replay supplies face-mask correspondence, endpoint spherical rotations and fullerene guards; these geometric checks are program evidence.",
+  "attribution": "Actual saturated-component interpretation reuses the existing Kempe chain library. The facial-only mechanism is a restricted candidate, not a theorem asserted by the literature on disc Kempe connectivity.",
+  "global_L0_refuted": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "open_obligations": [
+    "Successful classwise selection using unrestricted actual components.",
+    "Geometric occurrence supply, varying constructors and native terminal obligations for the wider compact proof."
+  ],
+  "full_lane_gate": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "jobs": 11442,
+    "exit_code": 0,
+    "previous_mathematics_cached": true
+  },
+  "document_check": {
+    "pages": 442,
+    "links": 558,
+    "invalid_internal_targets": 0,
+    "undefined_references": false,
+    "main_appendix_preserved": true,
+    "visually_checked_pages": [
+      1,
+      8,
+      9
+    ]
+  },
+  "classical_regression": {
+    "target": "kernelComplete",
+    "exit_code": 0,
+    "reference_artifacts": "Existing audited reference cache; source pins and dependency hashes checked by replay_complete.py.",
+    "original_reference_proofs_rebuilt": false
+  }
+}

@@ -111,6 +111,7 @@ import Mettapedia.GraphTheory.FourColor.KempeDefectFaceBalanceAudit
 import Mettapedia.GraphTheory.FourColor.L0DefectMonotoneTrapAudit
 import Mettapedia.GraphTheory.FourColor.KempePassiveCutAudit
 import Mettapedia.GraphTheory.FourColor.L0RimCoclosureAudit
+import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstructionAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -166,6 +167,14 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0FacialHistoryObstruction` excludes every finite history of actual
+component switches confined to single cut-open faces for one literal
+path input. All seven nontrivial current components leave every face.
+Two unrestricted actual switches, through the same complete field,
+reconstruct the literal rim. The independent replay supplies the face
+correspondence and native 40/44 endpoint geometry. This rejects the
+facial-only selection mechanism and leaves unrestricted L0 repair open.
 
 `L0RimCoclosure` supplies physical finishing for two additional six-port
 pattern families. The current common web supplies the mate; spherical

@@ -397,6 +397,30 @@ For the admitted noncrossing geometry, reaching that domain is equivalent
 to literal rim repair.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0RimCoclosure.class_ready_iff_rim}
 
+A facial-only selection mechanism is now excluded on one native input.
+All seven nontrivial current components leave every single cut-open face,
+including the distinguished hole face. Hence no finite history of such
+facial switches reaches the finishing relation.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.no_facial_history_finishes}
+Two unrestricted actual switches do reconstruct the rim, through the same
+complete intermediate field.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction.literal_rim_reconstruction}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-facial-history-obstruction-measurements.json}{independent replay}
+checks the complete face correspondence and both three-connected spherical
+fullerene endpoints, with 40 and 44 vertices. It also checks both complete
+colourings. Endpoint geometry remains program evidence; the arbitrary-length
+obstruction is a kernel theorem about the literal incidence move system.
+This rejects only facial-only selection. It does not reject repair using
+components passing through several faces, or uniform laws controlling them.
+
+Relevant constructive mathematics is available for more restricted discs.
+\href{https://arxiv.org/abs/2511.00485v1}{Florek's Theorem 3.1}
+normalizes four-vertex-colourings on a particular triangulated disc obtained
+by deleting a pole from a two-ring triangulation. Its proof uses full Kempe
+chains as well as single-vertex changes. A direct application would require
+the exact two-ring geometry and transport of those operations to the physical
+six-port exterior. Neither follows from the native face bounds alone.
+
 The remaining candidate asks whether \emph{some} minimum-cost orbit in
 each physical class meeting $S$ can prepare a current phase entering the
 rim co-closure. A geometric refinement prefers, among global minima,

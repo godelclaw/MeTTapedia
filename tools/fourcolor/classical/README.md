@@ -1,5 +1,15 @@
 # Classical Four Colour sources and compression baseline
 
+The [facial-history receipt](l0-facial-history-obstruction-measurements.json)
+records a literal native path input with no nontrivial current component
+contained in any single cut-open face, including the hole. Lean excludes
+facial histories of every finite length and verifies two unrestricted
+component switches through one shared field and literal rim colours.
+The independent source replay checks all face boundaries, endpoint rotations,
+full colourings and palette variants. Those geometry checks remain program
+evidence. This rejects facial-only selection, not unrestricted L0 repair.
+Replay: `python3 tools/fourcolor/classical/check_l0_facial_history_obstruction.py --check`.
+
 The [rim co-closure receipt](l0-rim-coclosure-measurements.json) records
 physical finishing from two additional ordered six-port patterns. Five
 noncrossing mates give explicit component unions and literal rim colours.
