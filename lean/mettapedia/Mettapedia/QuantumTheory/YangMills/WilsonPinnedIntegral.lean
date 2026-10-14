@@ -161,6 +161,114 @@ lemma dependsOn_updateFinset (s S : Finset X) (b : X → E) (F : (X → E) → �
   · simp only [Function.updateFinset,dite_eq_right hs]
 
 
+section ReplicaExchange
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1000000
+open WilsonLocalResponse
+
+/-- Exchange the two replicas only on a prescribed coordinate set. -/
+def replicaSwapMap (S : Finset X) (p : (X → E) × (X → E)) : (X → E) × (X → E) :=
+  (pin S p.2 p.1,pin S p.1 p.2)
+omit [Fintype X] [MeasurableSpace E] in
+lemma replicaSwapMap_involutive (S : Finset X) : Function.Involutive (replicaSwapMap (E := E) S) := by
+  intro p
+  apply Prod.ext <;> funext x <;> by_cases h : x∈S <;> simp [replicaSwapMap,pin,h]
+omit [Fintype X] in
+lemma measurable_replicaSwapMap (S : Finset X) : Measurable (replicaSwapMap (E := E) S) := by
+  apply Measurable.prodMk
+  · apply measurable_pi_lambda
+    intro x
+    by_cases h : x∈S
+    · simpa only [replicaSwapMap,pin,ite_eq_left h,Function.comp_def] using (measurable_pi_apply x).comp measurable_snd
+    · simpa only [replicaSwapMap,pin,ite_eq_right h,Function.comp_def] using (measurable_pi_apply x).comp measurable_fst
+  · apply measurable_pi_lambda
+    intro x
+    by_cases h : x∈S
+    · simpa only [replicaSwapMap,pin,ite_eq_left h,Function.comp_def] using (measurable_pi_apply x).comp measurable_fst
+    · simpa only [replicaSwapMap,pin,ite_eq_right h,Function.comp_def] using (measurable_pi_apply x).comp measurable_snd
+
+def replicaSwap (S : Finset X) : ((X → E) × (X → E)) ≃ᵐ ((X → E) × (X → E)) where
+  toFun := replicaSwapMap S
+  invFun := replicaSwapMap S
+  left_inv := replicaSwapMap_involutive S
+  right_inv := replicaSwapMap_involutive S
+  measurable_toFun := measurable_replicaSwapMap S
+  measurable_invFun := measurable_replicaSwapMap S
+
+/-- The exchange preserves the exact product reference measure. -/
+theorem measurePreserving_replicaSwap (ν : Measure E) [IsProbabilityMeasure ν] (S : Finset X) :
+    MeasurePreserving (replicaSwap (E := E) S)
+      ((Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))
+      ((Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν))) := by
+  let f : X → E × E → E × E := fun x p => if x∈S then p.swap else p
+  have hf (x : X) : MeasurePreserving (f x) (ν.prod ν) (ν.prod ν) := by
+    by_cases h : x∈S
+    · simpa only [f,ite_eq_left h] using Measure.measurePreserving_swap (μ := ν) (ν := ν)
+    · change MeasurePreserving (fun p : E × E => if x∈S then p.swap else p) _ _
+      simp only [ite_eq_right h]
+      set_option backward.isDefEq.respectTransparency true in
+        exact MeasurePreserving.id (ν.prod ν)
+  have hp := measurePreserving_pi (fun _ : X => ν.prod ν) (fun _ : X => ν.prod ν) hf
+  have he := measurePreserving_arrowProdEquivProdArrow E E X (fun _ => ν) (fun _ => ν)
+  have h := he.comp (hp.comp he.symm)
+  convert h using 1
+  funext p
+  apply Prod.ext <;> funext x <;> by_cases hx : x∈S <;>
+    simp [replicaSwap,replicaSwapMap,pin,f,hx,MeasurableEquiv.arrowProdEquivProdArrow,Equiv.arrowProdEquivProdArrow]
+
+omit [Fintype X] [MeasurableSpace E] in
+lemma dependsOn_pin_of_subset {S T : Finset X} {F : (X → E) → ℝ}
+    (hF : DependsOn T F) (hTS : T⊆S) (b u : X → E) : F (pin S b u)=F b :=
+  hF _ _ (fun x hx => by simp only [pin,ite_eq_left (hTS hx)])
+omit [Fintype X] [MeasurableSpace E] in
+lemma dependsOn_pin_of_disjoint {S T : Finset X} {F : (X → E) → ℝ}
+    (hF : DependsOn T F) (hTS : Disjoint T S) (b u : X → E) : F (pin S b u)=F u :=
+  hF _ _ (fun x hx => by simp only [pin,ite_eq_right (Finset.disjoint_left.mp hTS hx)])
+
+/-- A supported replica-pair factor is unchanged by a cut that does not
+split its support. -/
+lemma replica_factor_swap {S T : Finset X} {W : (X → E) → ℝ}
+    (hW : DependsOn T W) (hcut : T⊆S ∨ Disjoint T S) (p : (X → E) × (X → E)) :
+    W (replicaSwap S p).1*W (replicaSwap S p).2=W p.1*W p.2 := by
+  change W (pin S p.2 p.1)*W (pin S p.1 p.2)=_
+  rcases hcut with h|h
+  · rw [dependsOn_pin_of_subset hW h,dependsOn_pin_of_subset hW h,mul_comm]
+  · rw [dependsOn_pin_of_disjoint hW h,dependsOn_pin_of_disjoint hW h]
+
+/-- Every cut that separates the observable supports and splits no selected
+factor cancels exactly in the two-replica numerator. -/
+theorem replica_factor_cancellation {I : Type*} [Fintype I]
+    (ν : Measure E) [IsProbabilityMeasure ν] (S A B : Finset X)
+    (F G : (X → E) → ℝ) (hF : DependsOn A F) (hG : DependsOn B G)
+    (hAS : A⊆S) (hBS : Disjoint B S)
+    (T : I → Finset X) (W : I → (X → E) → ℝ)
+    (hW : ∀i,DependsOn (T i) (W i)) (hcut : ∀i,T i⊆S ∨ Disjoint (T i) S)
+    (_hi : Integrable (fun p : (X → E) × (X → E) =>
+      (F p.1-F p.2)*(G p.1-G p.2)*(∏i : I,W i p.1*W i p.2))
+      ((Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))) :
+    (∫p : (X → E) × (X → E),
+      (F p.1-F p.2)*(G p.1-G p.2)*(∏i : I,W i p.1*W i p.2)
+      ∂(Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))=0 := by
+  let H := fun p : (X → E) × (X → E) =>
+    (F p.1-F p.2)*(G p.1-G p.2)*(∏i : I,W i p.1*W i p.2)
+  have hneg (p : (X → E) × (X → E)) : H (replicaSwap S p)=-H p := by
+    have hprod : (∏i : I,W i (replicaSwap S p).1*W i (replicaSwap S p).2)=
+        ∏i : I,W i p.1*W i p.2 := Finset.prod_congr rfl (fun i _ => replica_factor_swap (hW i) (hcut i) p)
+    dsimp only [H]
+    rw [hprod]
+    change (F (pin S p.2 p.1)-F (pin S p.1 p.2))*
+      (G (pin S p.2 p.1)-G (pin S p.1 p.2))*(∏i : I,W i p.1*W i p.2)=-_
+    rw [dependsOn_pin_of_subset hF hAS,dependsOn_pin_of_subset hF hAS,
+      dependsOn_pin_of_disjoint hG hBS,dependsOn_pin_of_disjoint hG hBS]
+    ring
+  have h := (measurePreserving_replicaSwap ν S).integral_comp' H
+  simp_rw [hneg] at h
+  rw [integral_neg] at h
+  change (∫p,H p ∂(Measure.pi (fun _ : X => ν)).prod (Measure.pi (fun _ : X => ν)))=0
+  linarith
+
+end ReplicaExchange
+
 section Continuous
 variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
   {d : ℕ}

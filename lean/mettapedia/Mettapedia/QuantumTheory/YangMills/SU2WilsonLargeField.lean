@@ -3297,4 +3297,289 @@ theorem thermal_bad_entropy_budget_le :
 
 end ThermalParameters
 
+
+section ThermalSupportedExpansion
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option exponentiation.threshold 4000
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+open Mettapedia.Combinatorics.PolymerGas
+
+/-- Simultaneous thermal boundary budget, with no incidence hypothesis. -/
+def thermalBoundaryFamilyBudget {I : Type*} [Fintype I] {n : ℕ}
+    (A : ℝ) (j k : I → CoTreeLink n) : ℝ :=
+  ∏i : I,(Real.exp (A*boundaryPairCoefficient (j i) (k i))-1)
+lemma thermalBoundaryFamilyBudget_nonneg {I : Type*} [Fintype I] {n : ℕ}
+    {A : ℝ} (hA : 0≤A) (j k : I → CoTreeLink n) :
+    0≤thermalBoundaryFamilyBudget A j k := by
+  apply Finset.prod_nonneg
+  intro i hi
+  exact sub_nonneg.mpr (Real.one_le_exp (mul_nonneg hA (boundaryPairCoefficient_pos _ _).le))
+
+/-- The exact random good-region selection satisfies a deterministic family
+bound at the auxiliary cutoff, before taking any expectation. -/
+theorem original_thermal_boundaryMayerEnvelope_le {I : Type*} [Fintype I] (n : ℕ)
+    {A β : ℝ} (hA : 0<A) (hβ : thermalCouplingThreshold A≤β)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n) (v : Field n) :
+    boundaryMayerEnvelope n β (thermalRadius A β) (s (groupBad n (thermalRadius A β) v)) j k v≤
+      thermalBoundaryFamilyBudget A j k := by
+  have hb := couplingThreshold_pos.trans_le ((le_max_left _ _).trans hβ)
+  have hr := thermalRadius_pos hA hb
+  have hrπ : thermalRadius A β≤Real.pi :=
+    ((thermalRadius_le_working hA hβ).trans workingRadius_le).trans
+      (fluctuationRadius_le_one.trans (by linarith [Real.two_le_pi]))
+  have hv : v∈patternSet n (thermalRadius A β) (groupBad n (thermalRadius A β) v) := by
+    rw [patternSet_eq_groupBad]
+    rfl
+  unfold boundaryMayerEnvelope thermalBoundaryFamilyBudget
+  apply Finset.prod_le_prod (fun _ _ => sub_nonneg.mpr (Real.one_le_exp (abs_nonneg _)))
+  intro i hi
+  apply sub_le_sub_right (Real.exp_le_exp.mpr ?_) 1
+  exact abs_thermal_boundaryDifference_le n hA hβ _ _
+    (fun l hl => (patternSet_collar_log_lt n hrπ _ _ (hs _ i) hv l hl).le) _ _
+
+lemma integrable_original_thermal_boundaryMayerEnvelope {I : Type*} [Fintype I] (n : ℕ)
+    {A β : ℝ} (hA : 0<A) (hβ : thermalCouplingThreshold A≤β)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n) :
+    Integrable (fun v : Field n => boundaryMayerEnvelope n β (thermalRadius A β)
+      (s (groupBad n (thermalRadius A β) v)) j k v) (reducedLaw n β 1) := by
+  have hrπ : thermalRadius A β≤Real.pi :=
+    ((thermalRadius_le_working hA hβ).trans workingRadius_le).trans
+      (fluctuationRadius_le_one.trans (by linarith [Real.two_le_pi]))
+  have hm := measurable_finite_fiber_select (groupBad n (thermalRadius A β))
+    (measurableSet_groupBad_event n hrπ)
+    (fun B => boundaryMayerEnvelope n β (thermalRadius A β) (s B) j k)
+    (fun B => measurable_boundaryMayerEnvelope n β (thermalRadius A β) (s B) j k)
+  apply (integrable_const (thermalBoundaryFamilyBudget A j k)).mono' hm.aestronglyMeasurable
+  filter_upwards [] with v
+  rw [Real.norm_eq_abs,abs_of_nonneg (boundaryMayerEnvelope_nonneg n β _ _ j k v)]
+  exact original_thermal_boundaryMayerEnvelope_le n hA hβ s hs j k v
+
+/-- A whole boundary family and any bad event are paid under one original-law
+expectation. No conditional tail or independence is used. -/
+theorem original_thermal_boundaryMayerEnvelope_event_le {I : Type*} [Fintype I] (n : ℕ)
+    {A β : ℝ} (hA : 0<A) (hβ : thermalCouplingThreshold A≤β)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n) (E : Set (Field n)) :
+    (∫v in E,boundaryMayerEnvelope n β (thermalRadius A β)
+      (s (groupBad n (thermalRadius A β) v)) j k v ∂reducedLaw n β 1)≤
+      thermalBoundaryFamilyBudget A j k*(reducedLaw n β 1).real E := by
+  have hi := integrable_original_thermal_boundaryMayerEnvelope n hA hβ s hs j k
+  calc
+    _ ≤ ∫_v in E,thermalBoundaryFamilyBudget A j k ∂reducedLaw n β 1 :=
+      integral_mono_ae (μ := (reducedLaw n β 1).restrict E) hi.integrableOn
+        (integrable_const (thermalBoundaryFamilyBudget A j k))
+        (ae_of_all _ (fun v => original_thermal_boundaryMayerEnvelope_le n hA hβ s hs j k v))
+    _ = _ := by rw [setIntegral_const,smul_eq_mul];ring
+
+/-- Enlarging the actual independent-coordinate bad mask. -/
+def coTreeEnlargement {n : ℕ} (R : ℝ) (B : Finset (CoTreeLink n)) : Finset (CoTreeLink n) :=
+  B.biUnion (coTreeBall R)
+lemma mem_coTreeEnlargement {n : ℕ} (R : ℝ) (B : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    j∈coTreeEnlargement R B ↔ ∃k∈coTreeBall R j,k∈B := by
+  simp only [coTreeEnlargement,Finset.mem_biUnion,coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and]
+  constructor
+  · rintro ⟨k,hk,h⟩
+    exact ⟨k,by simpa only [dist_comm] using h,hk⟩
+  · rintro ⟨k,hk,h⟩
+    exact ⟨k,h,by simpa only [dist_comm] using hk⟩
+
+lemma card_coTreeBall_thermal_bound {n : ℕ} (j : CoTreeLink n) :
+    (coTreeBall (2*thermalProtectionScale+4) j).card≤thermalProtectionCount := by
+  let e : CoTreeLink n ↪ Link 4 (doubleIndex n) :=
+    ⟨fun k => k.val.val,fun _ _ h => Subtype.ext (Subtype.ext h)⟩
+  have hs : (coTreeBall (2*thermalProtectionScale+4) j).map e⊆
+      linkBall (2*thermalProtectionScale+4) j.val.val := by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_map.mp hk
+    exact mem_linkBall.mpr (Finset.mem_filter.mp hl).2
+  simpa only [Finset.card_map] using (Finset.card_le_card hs).trans (card_thermalProtectionBall_le j.val.val)
+lemma coTreeBall_thermal_incidence {n : ℕ} (k : CoTreeLink n) :
+    Fintype.card {j : CoTreeLink n // k∈coTreeBall (2*thermalProtectionScale+4) j}≤thermalProtectionCount := by
+  simpa only [Fintype.card_subtype,coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+    using card_coTreeBall_thermal_bound k
+
+def thermalLargeRegionActivity : ℝ :=
+  (thermalProtectionCount:ℝ)*Real.exp (-(jointLogSourceScale*thermalReconstructionAmplitude-256*Real.log 2097152)/
+    (thermalProtectionCount:ℝ))
+lemma thermalLargeRegionActivity_pos : 0<thermalLargeRegionActivity := by
+  unfold thermalLargeRegionActivity thermalProtectionCount
+  positivity
+
+/-- Any uniformly finite enlargement inherits the original coordinate tail. -/
+theorem reduced_enlargedBad_tail_le (n : ℕ) {β r R : ℝ} (hβ : 0<β) (hr : 0<r)
+    (hc : 0≤coordinateBadSourceCost β r) {D : ℕ} (hD : 0<D)
+    (hcard : ∀j : CoTreeLink n,(coTreeBall R j).card≤D) (S : Finset (CoTreeLink n)) :
+    (reducedLaw n β 1).real {v | S⊆coTreeEnlargement R (groupBad n r v)}≤
+      ((D:ℝ)*Real.exp (-coordinateBadSourceCost β r/D))^S.card := by
+  have h := measure_all_exists_le (reducedLaw n β 1) (coTreeBall R)
+    (fun k : CoTreeLink n => {v : Field n | k∈groupBad n r v}) hcard (fun k => by simpa only [Fintype.card_subtype,coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm] using hcard k) hD hc
+    (fun T => by simpa only [Set.mem_ofPred_eq,Finset.subset_iff] using reduced_groupBad_tail_le n hβ hr T) S
+  simpa only [Finset.subset_iff,mem_coTreeEnlargement,Set.mem_ofPred_eq] using h
+
+/-- A large protective collar has an explicit volume-uniform tail under the
+original law, despite the overlapping coordinate witnesses. -/
+theorem reduced_thermal_largeCollar_tail (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) :
+    (reducedLaw n β 1).real {v | S⊆coTreeEnlargement (2*thermalProtectionScale+4)
+      (groupBad n (thermalRadius thermalReconstructionAmplitude β) v)}≤thermalLargeRegionActivity^S.card := by
+  have hc : 0≤coordinateBadSourceCost β (thermalRadius thermalReconstructionAmplitude β) := by
+    rw [coordinateBadSourceCost_thermal thermalReconstructionAmplitude_pos.le hβ]
+    exact (by positivity : (0:ℝ)≤2^1068).trans thermal_bad_cost_lower
+  have hD : 0<thermalProtectionCount := by unfold thermalProtectionCount;positivity
+  have h := reduced_enlargedBad_tail_le n hβ (thermalRadius_pos thermalReconstructionAmplitude_pos hβ)
+    hc hD card_coTreeBall_thermal_bound S
+  simpa only [coordinateBadSourceCost_thermal thermalReconstructionAmplitude_pos.le hβ,
+    thermalLargeRegionActivity] using h
+
+/-- Adjacency at the chosen fixed protection scale. -/
+def coTreeThermalGraph (n : ℕ) : SimpleGraph (CoTreeLink n) where
+  Adj j k := j≠k ∧ dist j.val.val k.val.val≤2*thermalProtectionScale+4
+  symm := ⟨by intro j k h;exact ⟨h.1.symm,by simpa only [dist_comm] using h.2⟩⟩
+  loopless := ⟨by intro j h;exact h.1 rfl⟩
+lemma coTreeThermalGraph_degree (n : ℕ) (j : CoTreeLink n) :
+    (coTreeThermalGraph n).degree j≤thermalProtectionCount := by
+  apply (Finset.card_le_card (s := (coTreeThermalGraph n).neighborFinset j)
+    (t := coTreeBall (2*thermalProtectionScale+4) j) ?_).trans (card_coTreeBall_thermal_bound j)
+  intro k hk
+  have h := ((coTreeThermalGraph n).mem_neighborFinset j k).mp hk
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,h.2⟩
+
+lemma sqrt_pow_nonneg (x : ℝ) (hx : 0≤x) (m : ℕ) : Real.sqrt (x^m)=(Real.sqrt x)^m := by
+  induction m with
+  | zero => simp
+  | succ m ih => rw [pow_succ,Real.sqrt_mul (pow_nonneg hx m),ih,pow_succ]
+
+/-- Even after square-root marking, large protective collars beat the
+connected-set entropy at a scale fixed before volume and coupling. -/
+theorem reduced_thermal_largeCollar_connected_layer (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (root : CoTreeLink n) (m : ℕ) :
+    (∑S∈rootedConnectedSets (coTreeThermalGraph n) root m,
+      Real.sqrt ((reducedLaw n β 1).real {v | S⊆coTreeEnlargement (2*thermalProtectionScale+4)
+        (groupBad n (thermalRadius thermalReconstructionAmplitude β) v)}))≤(1/16:ℝ)^m := by
+  have h := sum_rootedConnectedSets_le (coTreeThermalGraph n) (coTreeThermalGraph_degree n) root m
+    (fun S => Real.sqrt ((reducedLaw n β 1).real {v | S⊆coTreeEnlargement (2*thermalProtectionScale+4)
+      (groupBad n (thermalRadius thermalReconstructionAmplitude β) v)})) (K := 1) (by norm_num)
+    (Real.sqrt_nonneg thermalLargeRegionActivity)
+    (fun S => by simpa only [one_mul,sqrt_pow_nonneg _ thermalLargeRegionActivity_pos.le] using
+      Real.sqrt_le_sqrt (reduced_thermal_largeCollar_tail n hβ S))
+  simp only [one_mul] at h
+  apply h.trans
+  exact pow_le_pow_left₀ (mul_nonneg (sq_nonneg _) (Real.sqrt_nonneg _)) thermal_bad_entropy_budget_le m
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma collarSubsetAnchor_local (n : ℕ) (β r : ℝ) (s T : Finset (CoTreeLink n))
+    (j : CoTreeLink n) (b b' : LogField n)
+    (he : ∀l∈(insert j T)∩interactionCollar n s,b l=b' l) :
+    collarSubsetAnchor n β r s b T j=collarSubsetAnchor n β r s b' T j := by
+  unfold collarSubsetAnchor
+  rw [collarSubsetLogPartition_local n β r s (insert j T) b b' he,
+    collarSubsetLogPartition_local n β r s T b b' (fun l hl => he l
+      (Finset.mem_inter.mpr ⟨Finset.mem_insert_of_mem (Finset.mem_inter.mp hl).1,(Finset.mem_inter.mp hl).2⟩))]
+
+/-- Exact localization shell, with the entire coordinate mask retained. -/
+def collarAnchorShell (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (R : ℝ) (m : ℕ) : ℝ :=
+  collarSubsetAnchor n β r s b (T∩coTreeBall (R+((m+1:ℕ):ℝ)) j) j-
+    collarSubsetAnchor n β r s b (T∩coTreeBall (R+(m:ℝ)) j) j
+
+/-- The shell depends only on the larger ball intersected with the actual
+interaction collar; the anchor and all intermediate coordinates are included. -/
+theorem collarAnchorShell_local (n : ℕ) (β r : ℝ) (s T : Finset (CoTreeLink n))
+    (j : CoTreeLink n) {R : ℝ} (hR : 0≤R) (m : ℕ) (b b' : LogField n)
+    (he : ∀l∈(coTreeBall (R+((m+1:ℕ):ℝ)) j)∩interactionCollar n s,b l=b' l) :
+    collarAnchorShell n β r s b T j R m=collarAnchorShell n β r s b' T j R m := by
+  have hmono : coTreeBall (R+(m:ℝ)) j⊆coTreeBall (R+((m+1:ℕ):ℝ)) j := by
+    intro l hl
+    apply Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+    have h := (Finset.mem_filter.mp hl).2
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    linarith
+  have hj : j∈coTreeBall (R+((m+1:ℕ):ℝ)) j := by
+    simp only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_self]
+    positivity
+  have hbig : ∀l∈insert j (T∩coTreeBall (R+((m+1:ℕ):ℝ)) j)∩interactionCollar n s,b l=b' l := by
+    intro l hl
+    obtain ⟨ht,hc⟩ := Finset.mem_inter.mp hl
+    apply he l (Finset.mem_inter.mpr ⟨?_,hc⟩)
+    rcases Finset.mem_insert.mp ht with rfl|ht
+    · exact hj
+    · exact (Finset.mem_inter.mp ht).2
+  have hsmall : ∀l∈insert j (T∩coTreeBall (R+(m:ℝ)) j)∩interactionCollar n s,b l=b' l := by
+    intro l hl
+    obtain ⟨ht,hc⟩ := Finset.mem_inter.mp hl
+    apply he l (Finset.mem_inter.mpr ⟨?_,hc⟩)
+    rcases Finset.mem_insert.mp ht with rfl|ht
+    · exact hj
+    · exact hmono (Finset.mem_inter.mp ht).2
+  unfold collarAnchorShell
+  rw [collarSubsetAnchor_local n β r s _ j b b' hbig,
+    collarSubsetAnchor_local n β r s _ j b b' hsmall]
+
+/-- Telescoping is exact at every finite truncation, with no discarded term. -/
+theorem sum_collarAnchorShell (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (R : ℝ) (N : ℕ) :
+    (∑m∈Finset.range N,collarAnchorShell n β r s b T j R m)=
+      collarSubsetAnchor n β r s b (T∩coTreeBall (R+(N:ℝ)) j) j-
+        collarSubsetAnchor n β r s b (T∩coTreeBall R j) j := by
+  simpa only [collarAnchorShell,Nat.cast_zero,add_zero] using
+    Finset.sum_range_sub (fun m : ℕ => collarSubsetAnchor n β r s b (T∩coTreeBall (R+(m:ℝ)) j) j) N
+
+/-- Once the ball covers the finite mask, the generated anchor is exactly the
+local term plus its supported shells. -/
+theorem collarSubsetAnchor_eq_shell_sum (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (R : ℝ) (N : ℕ)
+    (hcover : ∀k∈T,dist j.val.val k.val.val≤R+(N:ℝ)) :
+    collarSubsetAnchor n β r s b T j=
+      collarSubsetAnchor n β r s b (T∩coTreeBall R j) j+
+        ∑m∈Finset.range N,collarAnchorShell n β r s b T j R m := by
+  rw [sum_collarAnchorShell]
+  have hT : T∩coTreeBall (R+(N:ℝ)) j=T := Finset.inter_eq_left.mpr
+    (fun k hk => Finset.mem_filter.mpr ⟨Finset.mem_univ _,hcover k hk⟩)
+  rw [hT]
+  ring
+
+/-- Uniform supremum decay for the actual supported thermal shells. -/
+theorem abs_thermal_collarAnchorShell_le (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hc : ∀l∈interactionCollar n s,‖b l‖≤thermalRadius A β)
+    (T : Finset (CoTreeLink n)) (j : CoTreeLink n) (hjT : j∉T) (hj : j∉s)
+    (hT : T⊆sᶜ) (R : ℝ) (m : ℕ) :
+    |collarAnchorShell n β (thermalRadius A β) s b T j R m|≤
+      2*A*Spatial.boundaryPatchDecay (R+(m:ℝ)) := by
+  have h1 := thermal_collarAnchor_localization_le n (R := R+(m:ℝ)) hA hβ s b hc T j hjT hj hT
+  have h2 := thermal_collarAnchor_localization_le n (R := R+((m+1:ℕ):ℝ)) hA hβ s b hc T j hjT hj hT
+  have hg : Spatial.boundaryPatchDecay (R+((m+1:ℕ):ℝ))≤Spatial.boundaryPatchDecay (R+(m:ℝ)) := by
+    unfold Spatial.boundaryPatchDecay
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) Spatial.boundaryPartitionRowConstant_pos.le
+    have hη := Spatial.spatialRate_pos
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    nlinarith
+  have h3 := h2.trans (mul_le_mul_of_nonneg_left hg hA.le)
+  unfold collarAnchorShell
+  calc
+    _ = |(collarSubsetAnchor n β (thermalRadius A β) s b T j-
+          collarSubsetAnchor n β (thermalRadius A β) s b (T∩coTreeBall (R+(m:ℝ)) j) j)-
+        (collarSubsetAnchor n β (thermalRadius A β) s b T j-
+          collarSubsetAnchor n β (thermalRadius A β) s b (T∩coTreeBall (R+((m+1:ℕ):ℝ)) j) j)| := by congr 1;ring
+    _ ≤_ := (abs_sub _ _).trans (by linarith)
+
+/-- Exact coordinate reconstruction of the generated collar normalizer. -/
+theorem collarSubsetLogPartition_ordered_sum (n : ℕ) (β r : ℝ) (s : Finset (CoTreeLink n))
+    (b : LogField n) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) :
+    collarSubsetLogPartition n β r s b Finset.univ-collarSubsetLogPartition n β r s b ∅=
+      ∑i : Fin (Fintype.card (CoTreeLink n)),collarSubsetAnchor n β r s b (orderedPrefix e i.val) (e.symm i) := by
+  exact (sum_ordered_increments e (collarSubsetLogPartition n β r s b)).symm
+
+end ThermalSupportedExpansion
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

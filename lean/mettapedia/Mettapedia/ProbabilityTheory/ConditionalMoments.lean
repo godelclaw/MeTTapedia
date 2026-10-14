@@ -1264,4 +1264,69 @@ lemma exponentialMoment_le_of_tiltedMean {Ω : Type*} [MeasurableSpace Ω]
   have he := Real.exp_le_exp.mpr ((le_abs_self (cgf X μ t)).trans h)
   rwa [exp_cgf (hi t)] at he
 
+
+section ReplicaIntegration
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1600000
+/-- Cross-product inequalities survive independent integration of their two
+variables. The functions themselves need not be nonnegative. -/
+theorem integral_cross_product_le {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (μ : Measure X) (ν : Measure Y) {f h : X → ℝ} {g k : Y → ℝ} {C : ℝ}
+    (hf : Integrable f μ) (hh : Integrable h μ) (hg : Integrable g ν) (hk : Integrable k ν)
+    (hbound : ∀x y,f x*g y≤C*h x*k y) :
+    (∫x,f x ∂μ)*(∫y,g y ∂ν)≤C*(∫x,h x ∂μ)*(∫y,k y ∂ν) := by
+  have hx (x : X) : f x*(∫y,g y ∂ν)≤C*h x*(∫y,k y ∂ν) := by
+    simpa only [integral_const_mul] using
+      integral_mono (hg.const_mul (f x)) (hk.const_mul (C*h x)) (hbound x)
+  simpa only [integral_mul_const,integral_const_mul] using
+    integral_mono (hf.mul_const (∫y,g y ∂ν)) ((hh.const_mul C).mul_const (∫y,k y ∂ν)) hx
+
+open _root_.ProbabilityTheory
+
+/-- The exact two-replica identity retains both original means. -/
+theorem covariance_eq_replica_integral {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsProbabilityMeasure μ] {F G : Ω → ℝ}
+    (hF : MemLp F 2 μ) (hG : MemLp G 2 μ) :
+    covariance F G μ=(1/2:ℝ)*∫p : Ω × Ω,(F p.1-F p.2)*(G p.1-G p.2) ∂μ.prod μ := by
+  have hf₁ := hF.comp_measurePreserving (measurePreserving_fst (μ := μ) (ν := μ))
+  have hf₂ := hF.comp_measurePreserving (measurePreserving_snd (μ := μ) (ν := μ))
+  have hg₁ := hG.comp_measurePreserving (measurePreserving_fst (μ := μ) (ν := μ))
+  have hg₂ := hG.comp_measurePreserving (measurePreserving_snd (μ := μ) (ν := μ))
+  have h₁₁ := hf₁.integrable_mul hg₁
+  have h₁₂ := hf₁.integrable_mul hg₂
+  have h₂₁ := hf₂.integrable_mul hg₁
+  have h₂₂ := hf₂.integrable_mul hg₂
+  have he : (∫p : Ω × Ω,(F p.1-F p.2)*(G p.1-G p.2) ∂μ.prod μ)=
+      (∫p : Ω × Ω,F p.1*G p.1 ∂μ.prod μ)-(∫p : Ω × Ω,F p.1*G p.2 ∂μ.prod μ)-
+      (∫p : Ω × Ω,F p.2*G p.1 ∂μ.prod μ)+(∫p : Ω × Ω,F p.2*G p.2 ∂μ.prod μ) := by
+    rw [show (fun p : Ω × Ω => (F p.1-F p.2)*(G p.1-G p.2))=
+      (fun p => (F p.1*G p.1-F p.1*G p.2)-F p.2*G p.1+F p.2*G p.2) by funext p;ring]
+    rw [integral_add,integral_sub,integral_sub]
+    · exact h₁₁
+    · exact h₁₂
+    · exact h₁₁.sub h₁₂
+    · exact h₂₁
+    · exact (h₁₁.sub h₁₂).sub h₂₁
+    · exact h₂₂
+
+  have hswap : (∫p : Ω × Ω,F p.2*G p.1 ∂μ.prod μ)=(∫x,G x ∂μ)*(∫x,F x ∂μ) := by
+    rw [show (fun p : Ω × Ω => F p.2*G p.1)=(fun p => G p.1*F p.2) by funext p;ring]
+    exact integral_prod_mul G F
+  rw [he,hswap,integral_prod_mul,integral_fun_fst (fun x => F x*G x),
+    integral_fun_snd (fun x => F x*G x),probReal_univ,one_smul,covariance_eq_sub hF hG]
+  simp only [Pi.mul_apply]
+  ring
+
+/-- An antisymmetric integrand cancels under an exact measure-preserving
+involution. Integrability is retained as part of the statement. -/
+theorem integral_eq_zero_of_antisymmetric {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (σ : Ω ≃ᵐ Ω) (hσ : MeasurePreserving σ μ μ)
+    {F : Ω → ℝ} (_hF : Integrable F μ) (hneg : ∀ᵐx ∂μ,F (σ x)=-F x) :
+    (∫x,F x ∂μ)=0 := by
+  have h := hσ.integral_comp' F
+  rw [integral_congr_ae hneg,integral_neg] at h
+  linarith
+
+end ReplicaIntegration
+
 end Mettapedia.ProbabilityTheory.ConditionalMoments

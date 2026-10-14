@@ -1969,4 +1969,84 @@ end PairedLinks
 #print axioms Rectangle.correlation
 
 
+
+section FourLawIntegration
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1600000
+open CompactTransferGap Mettapedia.ProbabilityTheory.ConditionalMoments
+variable {X Y : Type*} [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+    [SecondCountableTopology X] [TopologicalSpace Y] [CompactSpace Y]
+    [MeasurableSpace Y] [BorelSpace Y] [SecondCountableTopology Y]
+
+/-- Four arbitrary coordinate integration choices preserve a uniform positive
+kernel cross-product inequality. Dirac and Haar choices are both included. -/
+theorem integrated_kernel_cross_product_le
+    (μ₀ μ₁ : Measure X) (ν₀ ν₁ : Measure Y)
+    [IsProbabilityMeasure μ₀] [IsProbabilityMeasure μ₁]
+    [IsProbabilityMeasure ν₀] [IsProbabilityMeasure ν₁]
+    (Q : C(X × Y,ℝ)) {C : ℝ}
+    (hbound : ∀x x' y y',Q (x,y)*Q (x',y')≤C*Q (x,y')*Q (x',y)) :
+    (∫p,Q p ∂μ₀.prod ν₀)*(∫p,Q p ∂μ₁.prod ν₁)≤
+      C*(∫p,Q p ∂μ₀.prod ν₁)*(∫p,Q p ∂μ₁.prod ν₀) := by
+  let Q' : C(Y × X,ℝ) := ⟨fun p => Q (p.2,p.1),Q.continuous.comp continuous_swap⟩
+  let f := marginal μ₀ Q'
+  let g := marginal μ₁ Q'
+  have hfg (y y' : Y) : f y*g y'≤C*g y*f y' := by
+    have h := integral_cross_product_le μ₀ μ₁
+      (IntegralKernel.integrable_continuous_fun μ₀ (Q.continuous.comp (continuous_id.prodMk continuous_const)))
+      (IntegralKernel.integrable_continuous_fun μ₀ (Q.continuous.comp (continuous_id.prodMk continuous_const)))
+      (IntegralKernel.integrable_continuous_fun μ₁ (Q.continuous.comp (continuous_id.prodMk continuous_const)))
+      (IntegralKernel.integrable_continuous_fun μ₁ (Q.continuous.comp (continuous_id.prodMk continuous_const)))
+      (fun x x' => hbound x x' y y')
+    change (∫x,Q (x,y) ∂μ₀)*(∫x',Q (x',y') ∂μ₁)≤C*(∫x',Q (x',y) ∂μ₁)*(∫x,Q (x,y') ∂μ₀)
+    dsimp only [Function.comp_def,id_eq] at h
+    exact h.trans_eq (by ring)
+  have h := integral_cross_product_le ν₀ ν₁
+    (IntegralKernel.integrable_continuous_fun ν₀ f.continuous)
+    (IntegralKernel.integrable_continuous_fun ν₀ g.continuous)
+    (IntegralKernel.integrable_continuous_fun ν₁ g.continuous)
+    (IntegralKernel.integrable_continuous_fun ν₁ f.continuous) hfg
+  have he (μ : Measure X) (ν : Measure Y) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :
+      (∫y,marginal μ Q' y ∂ν)=∫p,Q p ∂μ.prod ν := by
+    have hi := IntegralKernel.integrable_continuous_fun (μ.prod ν) Q.continuous
+    exact (integral_prod_symm _ hi).symm
+  dsimp only [f,g] at h
+  rw [he μ₀ ν₀,he μ₁ ν₁,he μ₁ ν₀,he μ₀ ν₁] at h
+  exact h.trans_eq (by ring)
+
+/-- Exact integration preserves every uniform four-corner logarithmic bound.
+The four probability laws may independently fix or integrate either coordinate. -/
+theorem integrated_kernel_log_crossRatio_le
+    (μ₀ μ₁ : Measure X) (ν₀ ν₁ : Measure Y)
+    [IsProbabilityMeasure μ₀] [IsProbabilityMeasure μ₁]
+    [IsProbabilityMeasure ν₀] [IsProbabilityMeasure ν₁]
+    (Q : C(X × Y,ℝ)) (hQ : ∀p,0<Q p) {C : ℝ}
+    (hbound : ∀x x' y y',|Real.log (Q (x,y)*Q (x',y')/(Q (x,y')*Q (x',y)))|≤C) :
+    |Real.log (((∫p,Q p ∂μ₀.prod ν₀)*(∫p,Q p ∂μ₁.prod ν₁))/
+      ((∫p,Q p ∂μ₀.prod ν₁)*(∫p,Q p ∂μ₁.prod ν₀)))|≤C := by
+  have hb (x x' : X) (y y' : Y) :
+      Q (x,y)*Q (x',y')≤Real.exp C*Q (x,y')*Q (x',y) := by
+    have hp := div_pos (mul_pos (hQ (x,y)) (hQ (x',y'))) (mul_pos (hQ (x,y')) (hQ (x',y)))
+    have h := Real.exp_le_exp.mpr (abs_le.mp (hbound x x' y y')).2
+    rw [Real.exp_log hp] at h
+    have h' := (div_le_iff₀ (mul_pos (hQ (x,y')) (hQ (x',y)))).mp h
+    exact h'.trans_eq (by ring)
+  have hu := integrated_kernel_cross_product_le μ₀ μ₁ ν₀ ν₁ Q hb
+  have hl := integrated_kernel_cross_product_le μ₀ μ₁ ν₁ ν₀ Q hb
+  let N := (∫p,Q p ∂μ₀.prod ν₀)*(∫p,Q p ∂μ₁.prod ν₁)
+  let D := (∫p,Q p ∂μ₀.prod ν₁)*(∫p,Q p ∂μ₁.prod ν₀)
+  have hN : 0<N := mul_pos (partition_pos (μ₀.prod ν₀) Q hQ) (partition_pos (μ₁.prod ν₁) Q hQ)
+  have hD : 0<D := mul_pos (partition_pos (μ₀.prod ν₁) Q hQ) (partition_pos (μ₁.prod ν₀) Q hQ)
+  have hu' : N≤Real.exp C*D := by dsimp only [N,D];nlinarith only [hu]
+  have hl' : D≤Real.exp C*N := by dsimp only [N,D];nlinarith only [hl]
+  have hlogu := Real.log_le_log hN hu'
+  have hlogl := Real.log_le_log hD hl'
+  rw [Real.log_mul (Real.exp_pos C).ne' hD.ne',Real.log_exp] at hlogu
+  rw [Real.log_mul (Real.exp_pos C).ne' hN.ne',Real.log_exp] at hlogl
+  change |Real.log (N/D)|≤C
+  rw [Real.log_div hN.ne' hD.ne']
+  exact abs_le.mpr ⟨by linarith,by linarith⟩
+
+end FourLawIntegration
+
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination

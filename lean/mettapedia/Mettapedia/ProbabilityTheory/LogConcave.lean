@@ -4404,4 +4404,15 @@ theorem abs_four_point_increment_le (F : E → ℝ) (b u v : E) {M : ℝ}
   ring
 end MixedIncrements
 
+lemma norm_affine_segment_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    {u v : V} {r t : ℝ} (hu : ‖u‖≤r) (hv : ‖v‖≤r) (ht : t∈Set.Icc (0:ℝ) 1) :
+    ‖u+t•(v-u)‖≤r := by
+  rw [show u+t•(v-u)=(1-t)•u+t•v by module]
+  apply (norm_add_le _ _).trans
+  rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,
+    abs_of_nonneg (sub_nonneg.mpr ht.2),abs_of_nonneg ht.1]
+  have h := mul_le_mul_of_nonneg_left hu (sub_nonneg.mpr ht.2)
+  have h' := mul_le_mul_of_nonneg_left hv ht.1
+  nlinarith
+
 end Mettapedia.ProbabilityTheory.LogConcave
