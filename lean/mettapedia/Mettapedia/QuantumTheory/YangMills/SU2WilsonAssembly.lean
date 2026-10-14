@@ -1178,6 +1178,42 @@ def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
   simp only [WilsonDyadicGeometry.gaugeAct, Pi.one_apply,one_mul,inv_one,mul_one]
 
 
+theorem sectionField_difference (n : ℕ) (c : CoarseConfig n) (v w : Field n)
+    (l : Link 4 (doubleIndex n)) :
+    sectionField n c v l*(sectionField n c w l)⁻¹=sectionField n 1 (v*w⁻¹) l := by
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first,sectionField,chart_first,rawJoin_first,Pi.one_apply,inv_one,mul_one]
+  · simp only [blockIndexEquiv_second,sectionField,chart_second,rawJoin_first,Pi.one_apply,
+      inv_one,one_mul,mul_inv_cancel]
+  · simp only [blockIndexEquiv_unused,sectionField,chart_unused]
+    by_cases hj : IsTree j.val
+    · rw [rawJoin_tree n (1,1) v j hj,rawJoin_tree n (1,1) w j hj,rawJoin_tree n (1,1) (v*w⁻¹) j hj]
+      simp
+    · rw [rawJoin_cotree n (1,1) v j hj,rawJoin_cotree n (1,1) w j hj,rawJoin_cotree n (1,1) (v*w⁻¹) j hj]
+      rfl
+
+def referenceField (n : ℕ) (c : CoarseConfig n) : Field n := fun l => referenceLift c l.val.val
+
+theorem sectionField_referenceField (n : ℕ) (c : CoarseConfig n) :
+    sectionField n c (referenceField n c)=referenceLift c := by
+  funext l
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|j
+  · simp only [blockIndexEquiv_first,sectionField,chart_first,rawJoin_first,Pi.one_apply,
+      referenceLift_tree c _ (isTree_first i)]
+  · have hb := congrFun (blockField_referenceLift c) i
+    change referenceLift c (blockEdge i 0)*referenceLift c (blockEdge i 1)=c i at hb
+    rw [referenceLift_tree c _ (isTree_first i),one_mul] at hb
+    simpa only [blockIndexEquiv_second,sectionField,chart_second,rawJoin_first,
+      Pi.one_apply,inv_one,one_mul] using hb.symm
+  · simp only [blockIndexEquiv_unused,sectionField,chart_unused]
+    by_cases hj : IsTree j.val
+    · rw [rawJoin_tree n (1,1) _ j hj,referenceLift_tree c _ hj]
+      rfl
+    · rw [rawJoin_cotree n (1,1) _ j hj]
+      rfl
+
 /-- The actual rooted Wilson section obeys the nonlinear two-field estimate
 at every retained coarse field, with a volume-independent constant. -/
 theorem sectionField_pair_energy_le (n : ℕ) (c : CoarseConfig n) (v w : Field n) :
@@ -2262,6 +2298,45 @@ theorem totalAction_gauge (n : ℕ) (g : Site 4 n → SU2) (U : Link 4 n → SU2
   simp only [totalAction, plaquetteAction, ContinuousMap.sum_apply, ContinuousMap.add_apply,
     ContinuousMap.one_apply, plaquetteTrace_gauge]
 
+open SU2WilsonBlockIntegration
+
+theorem totalAction_referenceLift (n : ℕ) (c : CoarseConfig n) :
+    totalAction (doubleIndex n) (referenceLift c)=4*totalAction n c := by
+  simp only [totalAction_apply]
+  exact sum_holonomy_referenceLift c potential (by
+    have h := traceScore_eq_potential_sub_one (1:SU2)
+    rw [traceScore_one] at h
+    linarith)
+
+theorem totalAction_blockField_le (n : ℕ) (U : FineConfig n) :
+    totalAction n (blockField U)≤4*totalAction (doubleIndex n) U := by
+  simp only [totalAction_apply]
+  calc
+    _ ≤ ∑p : Plaquette 4 n,4*∑i : Fin 2 × Fin 2,potential (holonomy (fun j => U (linkAt (blockPlaquetteTile p i) j))) :=
+      Finset.sum_le_sum (fun p _ => potential_holonomy_blockField_le U p)
+    _ ≤ _ := by
+      rw [←Finset.mul_sum]
+      have h := sum_blockPlaquetteTile_le (n:=n)
+        (fun p => potential (holonomy (fun i => U (linkAt p i))))
+        (fun p => (potential_bounds (holonomy (fun i => U (linkAt p i)))).1)
+      exact mul_le_mul_of_nonneg_left h (by norm_num)
+
+/-- The original Wilson partition function on a torus of side n+3. -/
+def wilsonPartition (n : ℕ) (β : ℝ) : ℝ :=
+  ∫U : Link 4 n → SU2,Real.exp (-β*totalAction n U)
+
+theorem wilsonPartition_pos (n : ℕ) (β : ℝ) : 0<wilsonPartition n β :=
+  WilsonBlockElimination.partition_pos (volume : Measure (Link 4 n → SU2))
+    ⟨fun U => Real.exp (-β*totalAction n U),by fun_prop⟩ (fun _ => Real.exp_pos _)
+
+theorem wilsonPartition_doubleIndex (n : ℕ) (β : ℝ) :
+    wilsonPartition (doubleIndex n) β=∫c,coarseDensity n β c := by
+  rw [partition_preserved]
+  apply integral_congr_ae
+  exact Filter.Eventually.of_forall (fun U => by
+    change Real.exp (-β*totalAction (doubleIndex n) U)=fineDensity n β U
+    rw [←log_fineDensity_totalAction,Real.exp_log (fineDensity_pos n β U)])
+
 namespace Translation
 variable {n : ℕ}
 
@@ -2553,6 +2628,66 @@ theorem sum_section_potential (n : ℕ) (v : Field n) :
   simp only [ht,hc,potential_one,Finset.sum_const_zero,zero_add]
   rfl
 
+def relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) : C(Field n,ℝ) :=
+  ⟨fun v => coordinateAction n (v*(referenceField n c)⁻¹),by fun_prop⟩
+
+theorem relativeCoordinateAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    relativeCoordinateAction n c v=∑l : Link 4 (doubleIndex n),
+      potential (sectionField n c v l*(referenceLift c l)⁻¹) := by
+  rw [←sectionField_referenceField]
+  simp only [sectionField_difference,sum_section_potential]
+  rfl
+
+theorem relativeCoordinateAction_le_totalAction (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    relativeCoordinateAction n c v≤4096*totalAction (doubleIndex n) (sectionField n c v) := by
+  have h := gaugeFix_relative_energy_le length length_conjugate (sectionField n c v)
+  rw [gaugeFix_sectionField,block_sectionField] at h
+  simp only [curvatureEnergy,length_sq_potential,←Finset.mul_sum] at h
+  rw [←relativeCoordinateAction_eq_sum] at h
+  rw [totalAction_apply]
+  linarith
+
+theorem relativeCoordinateAction_nonneg (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    0≤relativeCoordinateAction n c v :=
+  Finset.sum_nonneg (fun _ _ => (potential_bounds _).1)
+
+theorem totalAction_le_relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    totalAction (doubleIndex n) (sectionField n c v)≤512*relativeCoordinateAction n c v+8*totalAction n c := by
+  let U := sectionField n c v
+  let R := referenceLift c
+  have hp := pair_curvatureEnergy_le_linkEnergy length length_conjugate U R
+  simp only [length_sq_potential,←Finset.mul_sum] at hp
+  have hd : (∑p : Plaquette 4 (doubleIndex n),potential
+      (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => R (linkAt p i)))⁻¹))≤
+      256*relativeCoordinateAction n c v := by
+    rw [relativeCoordinateAction_eq_sum]
+    dsimp only [U,R] at hp ⊢
+    linarith
+  have hsum : totalAction (doubleIndex n) U≤
+      2*(∑p : Plaquette 4 (doubleIndex n),potential
+        (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => R (linkAt p i)))⁻¹))+
+      2*totalAction (doubleIndex n) R := by
+    simp only [totalAction_apply,Finset.mul_sum,←Finset.sum_add_distrib]
+    apply Finset.sum_le_sum
+    intro p _
+    have h := potential_mul_le (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => R (linkAt p i)))⁻¹)
+      (holonomy (fun i => R (linkAt p i)))
+    rw [inv_mul_cancel_right] at h
+    linarith
+  change totalAction (doubleIndex n) U≤_
+  change totalAction (doubleIndex n) U≤_ at hsum
+  dsimp only [R] at hsum
+  rw [totalAction_referenceLift] at hsum
+  linarith
+
+theorem totalAction_ge_coarse_relative (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    totalAction n c/8+relativeCoordinateAction n c v/8192≤
+      totalAction (doubleIndex n) (sectionField n c v) := by
+  have h1 := relativeCoordinateAction_le_totalAction n c v
+  have h2 := totalAction_blockField_le n (sectionField n c v)
+  rw [block_sectionField] at h2
+  linarith
+
 theorem coordinateAction_le_totalAction (n : ℕ) (v : Field n) :
     coordinateAction n v ≤ 4096*totalAction (doubleIndex n) (sectionField n 1 v) := by
   have h := gaugeFix_energy_le length length_conjugate (sectionField n 1 v) (block_sectionField n 1 v)
@@ -2564,18 +2699,9 @@ theorem coordinateAction_le_totalAction (n : ℕ) (v : Field n) :
 
 private theorem potential_holonomy_le (v : Fin 4 → SU2) :
     potential (holonomy v) ≤ 4 * ∑ i : Fin 4, potential (v i) := by
-  have h0 := map_mul_le_add length (v 0) (v 1)
-  have h1 := map_mul_le_add length (v 0*v 1) ((v 2)⁻¹)
-  have h2 := map_mul_le_add length (v 0*v 1*(v 2)⁻¹) ((v 3)⁻¹)
-  simp only [map_inv_eq_map] at h1 h2
-  have h : length (holonomy v) ≤ ∑ i : Fin 4, length (v i) := by
-    change length (v 0*v 1*(v 2)⁻¹*(v 3)⁻¹) ≤ _
-    simp only [Fin.sum_univ_four]
-    linarith
-  have hs := (sq_le_sq₀ (apply_nonneg length _) (Finset.sum_nonneg (fun i _ => apply_nonneg length _))).mpr h
-  have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : Fin 4 => length (v i))
-  simp only [length_sq_potential,← Finset.mul_sum,Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] at hs hcs
-  nlinarith
+  have h := seminorm_holonomy_sq_le length v
+  simp only [length_sq_potential,←Finset.mul_sum] at h
+  linarith
 
 private theorem sum_linkAt_potential_le (n : ℕ) (U : FineConfig n) (i : Fin 4) :
     (∑ p : Plaquette 4 (doubleIndex n), potential (U (linkAt p i))) ≤
@@ -2634,6 +2760,53 @@ theorem identity_partition_comparison (n : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
     rw [reducedWeight_eq_exp_action]
     apply Real.exp_le_exp.mpr
     nlinarith [mul_le_mul_of_nonneg_left (coordinateAction_le_totalAction n v) hβ]
+
+theorem integral_exp_relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) (t : ℝ) :
+    (∫v : Field n,Real.exp (-t*relativeCoordinateAction n c v))=
+      (Thermal.laplace t)^Fintype.card (CoTreeLink n) := by
+  change (∫v : Field n,Real.exp (-t*coordinateAction n (v*(referenceField n c)⁻¹)))=_
+  rw [integral_mul_right_eq_self (fun v : Field n => Real.exp (-t*coordinateAction n v))
+    ((referenceField n c)⁻¹),integral_exp_coordinateAction]
+
+theorem integral_exp_affine_relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) (t b : ℝ) :
+    (∫v : Field n,Real.exp (-t*relativeCoordinateAction n c v-b))=
+      Real.exp (-b)*(Thermal.laplace t)^Fintype.card (CoTreeLink n) := by
+  have he (v : Field n) : Real.exp (-t*relativeCoordinateAction n c v-b)=
+      Real.exp (-b)*Real.exp (-t*relativeCoordinateAction n c v) := by
+    rw [←Real.exp_add]
+    congr 1
+    ring
+  simp_rw [he]
+  rw [integral_const_mul,integral_exp_relativeCoordinateAction]
+
+/-- The exact retained-field normalizer retains its coarse curvature cost. -/
+theorem retained_partition_comparison (n : ℕ) {β : ℝ} (hβ : 0≤β) (c : CoarseConfig n) :
+    Real.exp (-8*β*totalAction n c)*(Thermal.laplace (512*β))^Fintype.card (CoTreeLink n)≤
+      coarseDensity n β c ∧
+    coarseDensity n β c≤Real.exp (-(β/8)*totalAction n c)*
+      (Thermal.laplace (β/8192))^Fintype.card (CoTreeLink n) := by
+  have int {f : Field n → ℝ} (hf : Continuous f) : Integrable f volume :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hf
+  rw [←integral_reducedWeight]
+  constructor
+  · calc
+      _ = ∫v : Field n,Real.exp (-(512*β)*relativeCoordinateAction n c v-8*β*totalAction n c) := by
+        rw [integral_exp_affine_relativeCoordinateAction]
+        congr 2 <;> ring
+      _ ≤ _ := by
+        apply integral_mono (int (by fun_prop)) (int (reducedWeight n β c).continuous)
+        intro v
+        rw [reducedWeight_eq_exp_action]
+        apply Real.exp_le_exp.mpr
+        nlinarith [mul_le_mul_of_nonneg_left (totalAction_le_relativeCoordinateAction n c v) hβ]
+  · calc
+      _ ≤ ∫v : Field n,Real.exp (-(β/8192)*relativeCoordinateAction n c v-(β/8)*totalAction n c) := by
+        apply integral_mono (int (reducedWeight n β c).continuous) (int (by fun_prop))
+        intro v
+        rw [reducedWeight_eq_exp_action]
+        apply Real.exp_le_exp.mpr
+        nlinarith [mul_le_mul_of_nonneg_left (totalAction_ge_coarse_relative n c v) hβ]
+      _ = _ := by simpa only [neg_mul] using integral_exp_affine_relativeCoordinateAction n c (β/8192) ((β/8)*totalAction n c)
 
 /-- A beta-independent logarithmic partition-ratio cost per independent link. -/
 theorem log_identity_partition_ratio_le (n : ℕ) {β : ℝ} (hβ : 0 < β) :
@@ -3885,6 +4058,82 @@ theorem identity_partition_lower (n : ℕ) {β r : ℝ} (hβ : 0 ≤ β) (hr : 0
   simpa only [measure_smallFields, integral_reducedWeight] using h
 
 end TreeGauge
+
+theorem wilsonPartition_scaleTwo_comparison (n : ℕ) {β : ℝ} (hβ : 0≤β) :
+    (Thermal.laplace (512*β))^Fintype.card (TreeGauge.CoTreeLink n)*wilsonPartition n (8*β)≤
+      wilsonPartition (doubleIndex n) β ∧
+    wilsonPartition (doubleIndex n) β≤
+      (Thermal.laplace (β/8192))^Fintype.card (TreeGauge.CoTreeLink n)*wilsonPartition n (β/8) := by
+  rw [wilsonPartition_doubleIndex]
+  have int {f : CoarseConfig n → ℝ} (hf : Continuous f) : Integrable f volume :=
+    CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hf
+  constructor
+  · have h := integral_mono (int (by fun_prop : Continuous (fun c : CoarseConfig n =>
+        Real.exp (-8*β*totalAction n c)*(Thermal.laplace (512*β))^Fintype.card (TreeGauge.CoTreeLink n))))
+      (int (coarseDensity n β).continuous) (fun c => (TreeGauge.retained_partition_comparison n hβ c).1)
+    rw [integral_mul_const] at h
+    have he : (-8)*β=-(8*β) := by ring
+    rw [he] at h
+    simpa only [mul_comm,wilsonPartition] using h
+  · have h := integral_mono (int (coarseDensity n β).continuous)
+      (int (by fun_prop : Continuous (fun c : CoarseConfig n =>
+        Real.exp (-(β/8)*totalAction n c)*(Thermal.laplace (β/8192))^Fintype.card (TreeGauge.CoTreeLink n))))
+      (fun c => (TreeGauge.retained_partition_comparison n hβ c).2)
+    rw [integral_mul_const] at h
+    simpa only [mul_comm,wilsonPartition] using h
+
+theorem log_wilsonPartition_scaleTwo_ratio_le (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    Real.log (wilsonPartition (doubleIndex n) (β/2))-Real.log (wilsonPartition (doubleIndex n) β)≤
+      (Fintype.card (TreeGauge.CoTreeLink n):ℝ)*(8*Real.log 8388608)+
+      (Real.log (wilsonPartition n (β/16))-Real.log (wilsonPartition n (8*β))) := by
+  have h1 := (wilsonPartition_scaleTwo_comparison n (show 0≤β/2 by positivity)).2
+  have h2 := (wilsonPartition_scaleTwo_comparison n hβ.le).1
+  have h3 := Thermal.laplace_le_ratio_pow_mul (a := (β/2)/8192) (b := 512*β)
+    (by positivity) (by linarith)
+  have he : (512*β)/((β/2)/8192)=8388608 := by field_simp;ring
+  rw [he] at h3
+  have hp := pow_le_pow_left₀ (Thermal.laplace_pos _).le h3 (Fintype.card (TreeGauge.CoTreeLink n))
+  rw [mul_pow] at hp
+  have h4 := mul_le_mul_of_nonneg_right hp (wilsonPartition_pos n ((β/2)/8)).le
+  have hupper := Real.log_le_log (wilsonPartition_pos (doubleIndex n) (β/2)) (h1.trans h4)
+  have hlower := Real.log_le_log (mul_pos (pow_pos (Thermal.laplace_pos _) _) (wilsonPartition_pos n (8*β))) h2
+  have hp0 : 0<(8388608^8:ℝ)^Fintype.card (TreeGauge.CoTreeLink n) := by positivity
+  have hlap : 0<(Thermal.laplace (512*β))^Fintype.card (TreeGauge.CoTreeLink n) :=
+    pow_pos (Thermal.laplace_pos _) _
+  rw [Real.log_mul (mul_pos hp0 hlap).ne' (wilsonPartition_pos _ _).ne',
+    Real.log_mul hp0.ne' hlap.ne',
+    Real.log_pow,Real.log_pow] at hupper
+  rw [Real.log_mul (pow_pos (Thermal.laplace_pos _) _).ne' (wilsonPartition_pos _ _).ne'] at hlower
+  have hdiv : (β/2)/8=β/16 := by ring
+  rw [hdiv] at hupper
+  norm_num only [Nat.cast_ofNat] at hupper
+  linarith
+
+/-- Seven coarse coupling doublings cost only seven sixteenths per fine site.
+The coarse partition bounds remain explicit hypotheses. -/
+theorem log_wilsonPartition_ratio_per_site_le_of_coarse (n : ℕ) {β B : ℝ} (hβ : 0<β)
+    (hcoarse : ∀i : ℕ,i<7 →
+      Real.log (wilsonPartition n ((2:ℝ)^i*(β/16)))-
+        Real.log (wilsonPartition n ((2:ℝ)^(i+1)*(β/16)))≤
+          B*Fintype.card (Site 4 n)) :
+    (Real.log (wilsonPartition (doubleIndex n) (β/2))-
+      Real.log (wilsonPartition (doubleIndex n) β))/Fintype.card (Site 4 (doubleIndex n))≤
+        32*Real.log 8388608+(7/16:ℝ)*B := by
+  have hs := Finset.sum_le_sum (s := Finset.range 7)
+    (fun i hi => hcoarse i (Finset.mem_range.mp hi))
+  have ht := Finset.sum_range_sub' (fun i : ℕ => Real.log (wilsonPartition n ((2:ℝ)^i*(β/16)))) 7
+  have he : (2:ℝ)^7*(β/16)=8*β := by ring
+  rw [ht] at hs
+  simp only [pow_zero,one_mul,he,Finset.sum_const,Finset.card_range,nsmul_eq_mul,Nat.cast_ofNat] at hs
+  have h := log_wilsonPartition_scaleTwo_ratio_le n hβ
+  have hN : (0:ℝ)<Fintype.card (Site 4 n) := by exact_mod_cast Fintype.card_pos
+  have hcnt : (Fintype.card (TreeGauge.CoTreeLink n):ℝ)≤64*Fintype.card (Site 4 n) := by
+    exact_mod_cast TreeGauge.card_coTree_le n
+  have hlog : 0≤Real.log (8388608:ℝ) := Real.log_nonneg (by norm_num)
+  rw [TreeGauge.card_fineSite,Nat.cast_mul,Nat.cast_ofNat]
+  apply (div_le_iff₀ (by positivity)).mpr
+  nlinarith [mul_le_mul_of_nonneg_right hcnt hlog]
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
 
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge

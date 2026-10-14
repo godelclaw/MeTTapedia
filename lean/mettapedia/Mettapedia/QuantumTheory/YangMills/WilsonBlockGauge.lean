@@ -100,6 +100,51 @@ def curvatureEnergy (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E) : 
 theorem curvatureEnergy_nonneg (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E) :
     0 ≤ curvatureEnergy δ U := Finset.sum_nonneg fun _ _ => sq_nonneg _
 
+theorem seminorm_holonomy_sq_le (δ : GroupSeminorm E) (v : Fin 4 → E) :
+    δ (holonomy v)^2 ≤ 4*∑i : Fin 4,δ (v i)^2 := by
+  have h0 := map_mul_le_add δ (v 0) (v 1)
+  have h1 := map_mul_le_add δ (v 0*v 1) ((v 2)⁻¹)
+  have h2 := map_mul_le_add δ (v 0*v 1*(v 2)⁻¹) ((v 3)⁻¹)
+  simp only [map_inv_eq_map] at h1 h2
+  have h : δ (holonomy v) ≤ ∑i : Fin 4,δ (v i) := by
+    change δ (v 0*v 1*(v 2)⁻¹*(v 3)⁻¹) ≤ _
+    simp only [Fin.sum_univ_four]
+    linarith
+  have hs := (sq_le_sq₀ (apply_nonneg δ _) (Finset.sum_nonneg (fun i _ => apply_nonneg δ _))).mpr h
+  have hcs := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := fun i : Fin 4 => δ (v i))
+  norm_num only [Finset.card_univ,Fintype.card_fin,Nat.cast_ofNat] at hcs
+  exact hs.trans hcs
+
+theorem curvatureEnergy_le_linkEnergy (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E) :
+    curvatureEnergy δ U ≤ 256*∑l : Link 4 (doubleIndex n),δ (U l)^2 := by
+  unfold curvatureEnergy
+  calc
+    _ ≤ ∑p : Plaquette 4 (doubleIndex n),4*∑i : Fin 4,δ (U (linkAt p i))^2 :=
+      Finset.sum_le_sum (fun p _ => seminorm_holonomy_sq_le δ _)
+    _ = 4*∑i : Fin 4,∑p : Plaquette 4 (doubleIndex n),δ (U (linkAt p i))^2 := by
+      rw [←Finset.mul_sum,Finset.sum_comm]
+    _ ≤ 4*∑_i : Fin 4,16*∑l : Link 4 (doubleIndex n),δ (U l)^2 := by
+      gcongr with i _
+      convert! sum_linkAt_weight_le (fun l => δ (U l)^2) (fun l => sq_nonneg _) i using 1 <;> norm_num
+    _ = _ := by simp;ring
+
+theorem pair_curvatureEnergy_le_linkEnergy (δ : GroupSeminorm E)
+    (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U V : Link 4 (doubleIndex n) → E) :
+    (∑p : Plaquette 4 (doubleIndex n),
+      δ (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)^2) ≤
+      256*∑l : Link 4 (doubleIndex n),δ (U l*(V l)⁻¹)^2 :=
+  curvatureEnergy_le_linkEnergy (pairDifference δ hc) (fun l => (U l,V l))
+
+theorem potential_mul_le (U V : SU2) :
+    SU2WilsonBlockIntegration.potential (U * V) ≤
+      2 * (SU2WilsonBlockIntegration.potential U + SU2WilsonBlockIntegration.potential V) := by
+  have h := map_mul_le_add length U V
+  have hs := (sq_le_sq₀ (apply_nonneg length _) (add_nonneg (apply_nonneg length _) (apply_nonneg length _))).mpr h
+  have hsum : (length U+length V)^2≤2*(length U^2+length V^2) := by nlinarith [sq_nonneg (length U-length V)]
+  have hh := hs.trans hsum
+  simp only [length_sq_potential] at hh
+  nlinarith
+
 theorem sum_cellFace_sq_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
     (v : BlockVertex) (μ ν : Fin 4) (hμν : μ < ν)
     (hμ : (v μ).val < 2) (hν : (v ν).val < 2) :
@@ -672,6 +717,50 @@ def blockPlaquetteTile (p : Plaquette d n) (i : Fin 2 × Fin 2) : Plaquette d (d
   (doubleSite p.1+(if i.1=1 then step p.2.1.1 else 0)+
     (if i.2=1 then step p.2.1.2 else 0),p.2)
 
+theorem blockPlaquetteTile_eq_embed (p : Plaquette 4 n) (i : Fin 2 × Fin 2) :
+    (blockPlaquetteTile p i).1=embed p.1 (WilsonMaxwellBlock.Cell.corner
+      (fun k => if k=p.2.1.1 then i.1 else if k=p.2.1.2 then i.2 else 0)) := by
+  have hμν : p.2.1.1≠p.2.1.2 := ne_of_lt p.2.2
+  rcases i with ⟨i,j⟩
+  funext k
+  by_cases hμ : k=p.2.1.1
+  · subst k
+    fin_cases i <;> fin_cases j <;>
+      simp [blockPlaquetteTile,embed,WilsonMaxwellBlock.Cell.corner_apply,doubleSite,step,hμν]
+  · by_cases hν : k=p.2.1.2
+    · subst k
+      fin_cases i <;> fin_cases j <;>
+        simp [blockPlaquetteTile,embed,WilsonMaxwellBlock.Cell.corner_apply,doubleSite,step,hμν.symm]
+    · fin_cases i <;> fin_cases j <;>
+        simp [blockPlaquetteTile,embed,WilsonMaxwellBlock.Cell.corner_apply,doubleSite,step,hμ,hν]
+
+theorem blockPlaquetteTile_injective : Function.Injective
+    (fun pi : Plaquette 4 n × (Fin 2 × Fin 2) => blockPlaquetteTile pi.1 pi.2) := by
+  rintro ⟨⟨x,a⟩,i⟩ ⟨⟨y,b⟩,j⟩ h
+  have hab : a=b := congrArg Prod.snd h
+  subst b
+  have hxy := congrArg Prod.fst h
+  rw [blockPlaquetteTile_eq_embed,blockPlaquetteTile_eq_embed] at hxy
+  have he : (x,(fun k : Fin 4 => if k=a.1.1 then i.1 else if k=a.1.2 then i.2 else 0))=
+      (y,(fun k : Fin 4 => if k=a.1.1 then j.1 else if k=a.1.2 then j.2 else 0)) :=
+    (siteEquiv n).injective hxy
+  have hx : x=y := congrArg Prod.fst he
+  have hb := congrArg Prod.snd he
+  have hμν : a.1.1≠a.1.2 := ne_of_lt a.2
+  have hi : i.1=j.1 := by simpa only [ite_true] using congrFun hb a.1.1
+  have hj : i.2=j.2 := by simpa only [hμν.symm,ite_false,ite_true] using congrFun hb a.1.2
+  exact Prod.ext (Prod.ext hx rfl) (Prod.ext hi hj)
+
+theorem sum_blockPlaquetteTile_le (f : Plaquette 4 (doubleIndex n) → ℝ) (hf : ∀p,0≤f p) :
+    (∑p : Plaquette 4 n,∑i : Fin 2 × Fin 2,f (blockPlaquetteTile p i)) ≤ ∑p,f p := by
+  have h : (∑pi : Plaquette 4 n × (Fin 2 × Fin 2),f (blockPlaquetteTile pi.1 pi.2))≤∑p,f p := by
+    apply Finset.sum_le_sum_of_injOn (fun pi : Plaquette 4 n × (Fin 2 × Fin 2) => blockPlaquetteTile pi.1 pi.2)
+    · exact fun a _ b _ h => blockPlaquetteTile_injective h
+    · exact fun _ _ => Finset.mem_univ _
+    · exact fun _ _ => le_rfl
+    · exact fun p _ _ => hf p
+  simpa only [Fintype.sum_prod_type] using h
+
 /-- Exact noncommutative tiling of the scale-two plaquette. The conjugating
 paths are retained in their original order. -/
 theorem holonomy_blockField (U : Link d (doubleIndex n) → E) (p : Plaquette d n) :
@@ -793,6 +882,26 @@ theorem holonomy_referenceLift (c : Link 4 n → E) (p : Plaquette 4 (doubleInde
     parity_add_step_of_ne p.1 _ _ hμν,lowerSite_add_step]
   split_ifs <;> simp_all
 
+private theorem sum_corner_pair_ones (μ ν : Fin 4) (h : μ≠ν) (a : ℝ) :
+    (∑b : WilsonMaxwellBlock.Cell.Corner,if b μ=1 ∧ b ν=1 then a else 0)=4*a := by
+  have hc : (Finset.univ.filter (fun b : WilsonMaxwellBlock.Cell.Corner => b μ=1 ∧ b ν=1)).card=4 := by
+    fin_cases μ <;> fin_cases ν
+    all_goals first | exact False.elim (h rfl) | decide
+  rw [←Finset.sum_filter]
+  simp only [Finset.sum_const,hc,nsmul_eq_mul,Nat.cast_ofNat]
+
+theorem sum_holonomy_referenceLift (c : Link 4 n → E) (F : E → ℝ) (hF : F 1=0) :
+    (∑p : Plaquette 4 (doubleIndex n),F (holonomy (fun i => referenceLift c (linkAt p i))))=
+      4*∑p : Plaquette 4 n,F (holonomy (fun i => c (linkAt p i))) := by
+  rw [Fintype.sum_prod_type,←Equiv.sum_comp (siteEquiv n)]
+  simp only [Fintype.sum_prod_type,siteEquiv,Equiv.coe_fn_mk,
+    holonomy_referenceLift,embed_corner_lowerSite,embed_corner_parity,apply_ite,hF]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro y _
+  rw [Finset.sum_comm,Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun p _ => sum_corner_pair_ones p.1.1 p.1.2 (ne_of_lt p.2) _)
+
 /-- Arbitrary retained fields are compared with their coarse reference;
 identity-fiber coercivity is not asserted uniformly around the identity. -/
 theorem gaugeFix_relative_length_le (δ : GroupSeminorm E)
@@ -803,6 +912,65 @@ theorem gaugeFix_relative_length_le (δ : GroupSeminorm E)
     ∑ ν : Fin 4, ∑ j : Fin 2, δ (Cell.faceTerm (cellField U y) b μ ν j) := by
   rw [gaugeFix_cell, referenceLift_embed, ← cellField_block]
   exact Cell.transport_relative_length_le δ hc (cellField U y) b μ
+
+theorem gaugeFix_relative_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (y : Site 4 n) (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) *
+      (referenceLift (blockField U) (embed y (WilsonMaxwellBlock.Cell.corner b), μ))⁻¹)^2 ≤
+      8 * ∑ ν : Fin 4, ∑ j : Fin 2, (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 := by
+  have h := gaugeFix_relative_length_le δ hc U y b μ
+  have hs := sq_sum_le_card_mul_sum_sq (s := Finset.univ)
+    (f := fun p : Fin 4 × Fin 2 => δ (Cell.faceTerm (cellField U y) b μ p.1 p.2))
+  simp only [Fintype.sum_prod_type, Finset.card_univ, Fintype.card_prod,
+    Fintype.card_fin, Nat.cast_mul, Nat.cast_ofNat, show (4:ℝ)*2=8 by norm_num] at hs
+  have hnonneg := apply_nonneg δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) *
+      (referenceLift (blockField U) (embed y (WilsonMaxwellBlock.Cell.corner b), μ))⁻¹)
+  exact ((sq_le_sq₀ hnonneg (hnonneg.trans h)).mpr h).trans hs
+
+theorem sum_gaugeFix_relative_cell_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E)
+    (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+    (∑ y : Site 4 n, δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) *
+      (referenceLift (blockField U) (embed y (WilsonMaxwellBlock.Cell.corner b), μ))⁻¹)^2) ≤
+      64 * curvatureEnergy δ U := by
+  calc
+    _ ≤ ∑ y : Site 4 n, 8 * ∑ ν : Fin 4, ∑ j : Fin 2,
+        (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 :=
+      Finset.sum_le_sum fun y _ => gaugeFix_relative_sq_le δ hc U y b μ
+    _ = 8 * ∑ ν : Fin 4, ∑ j : Fin 2, ∑ y : Site 4 n,
+        (δ (Cell.faceTerm (cellField U y) b μ ν j))^2 := by
+      rw [← Finset.mul_sum, Finset.sum_comm]
+      congr 1
+      apply Finset.sum_congr rfl
+      intro ν _
+      rw [Finset.sum_comm]
+    _ ≤ 8 * ∑ _ν : Fin 4, ∑ _j : Fin 2, curvatureEnergy δ U := by
+      gcongr with ν _ j _
+      exact sum_faceTerm_sq_le δ U b μ ν j
+    _ = 64 * curvatureEnergy δ U := by simp; ring
+
+/-- An actual group-valued coercive estimate, uniform over the fine torus.
+No small-field or coupling hypothesis is used. -/
+theorem gaugeFix_relative_energy_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g * U * g⁻¹) = δ U) (U : Link 4 (doubleIndex n) → E) :
+    (∑ l : Link 4 (doubleIndex n), δ (gaugeFix U l * (referenceLift (blockField U) l)⁻¹)^2) ≤
+      4096 * curvatureEnergy δ U := by
+  rw [Fintype.sum_prod_type]
+  rw [← Equiv.sum_comp (siteEquiv n)]
+  simp only [Fintype.sum_prod_type, siteEquiv, Equiv.coe_fn_mk]
+  rw [Finset.sum_comm]
+  calc
+    _ = ∑ b : WilsonMaxwellBlock.Cell.Corner, ∑ μ : Fin 4, ∑ y : Site 4 n,
+        δ (gaugeFix U (embed y (WilsonMaxwellBlock.Cell.corner b), μ) *
+      (referenceLift (blockField U) (embed y (WilsonMaxwellBlock.Cell.corner b), μ))⁻¹)^2 := by
+      apply Finset.sum_congr rfl
+      intro b _
+      rw [Finset.sum_comm]
+    _ ≤ ∑ _b : WilsonMaxwellBlock.Cell.Corner, ∑ _μ : Fin 4, 64 * curvatureEnergy δ U := by
+      gcongr with b _ μ _
+      exact sum_gaugeFix_relative_cell_sq_le δ hc U b μ
+    _ = 4096 * curvatureEnergy δ U := by norm_num [Fintype.card_fun]; ring
 
 /-- The finite curvature neighborhood needed to linearize one plaquette. -/
 def plaquetteNeighborhood (p : Plaquette 4 (doubleIndex n)) : Finset (Plaquette 4 (doubleIndex n)) :=
