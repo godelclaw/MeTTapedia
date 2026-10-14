@@ -1,0 +1,52 @@
+{
+  "date": "2026-10-14",
+  "classification": "FINITE_PROGRAM_NATIVE_TWO_PHASE_READY_OBSTRUCTION",
+  "candidate": "Every native S input can reach Ready in at most two successive colour-pair phases.",
+  "phase_definition": "Any subset of the actual maximal components of the current pair, including closed components. Component partitions are unchanged within a phase, so all finite histories with at most two pair blocks are covered.",
+  "result": "Refuted on one preserved native 40/44 source field. All 352 two-phase schedules miss Ready. Another complete field on the same exterior with the same ordered port word has a two-component partial-selection repair.",
+  "scope": "A bounded selector refutation and literal physical repair. No arbitrary-length obstruction, trapped Kempe class or impossibility of the compositional route is established.",
+  "geometry_evidence": "Source rotation and native endpoint guards are independently program checked by the retained source replay.",
+  "kernel_result_claimed": false,
+  "unrestricted_L0_refuted": false,
+  "new_colouring_table_bytes": 0,
+  "new_graphs": 0,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved": 0,
+  "program_result": {
+    "native_endpoint_vertices": [
+      40,
+      44
+    ],
+    "shared_initial_port_word": [
+      3,
+      2,
+      1,
+      2,
+      3,
+      1
+    ],
+    "literal_smaller_colourings_checked": 2,
+    "partial_repair_actual_component_switches": 2,
+    "partial_repair_literal_larger_colouring_checked": true,
+    "swapping_full_second_region_misses_Ready": true,
+    "all_two_phase_schedules_checked": 352,
+    "first_distinct_complete_fields": 14,
+    "second_distinct_complete_fields": 179,
+    "all_two_phase_endpoints_miss_Ready": true,
+    "pair_component_partitions_preserved": true,
+    "Ready_interface_cross_check_words": 729,
+    "complete_exterior_colour_space_enumerated": false,
+    "unrestricted_L0_refuted": false,
+    "kernel_result_claimed": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed",
+      "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0FacialHistoryObstruction.lean": "466561a47fae10384d84d81c759163a931c008ad067eecf172dd51b8572aa4ad",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0DefectMonotoneTrap.lean": "35f6ea8ebabcb7234ef863f30ce869462c566023ea0925b8a47a71cee834f793",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean": "fa40e8302c927fdb9484250bf12a3aac2969e3aedc19bbff2bcecaa1d52426a4"
+    }
+  }
+}

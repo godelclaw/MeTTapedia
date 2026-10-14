@@ -1,5 +1,23 @@
 # Classical Four Colour sources and compression baseline
 
+The [two-phase selection replay](l0-two-phase-selection-measurements.json)
+rejects a bounded native selector. One proper path input misses the exact
+87-word finishing domain after all 352 choices of two successive colour-pair
+phases. Each phase admits every subset of the actual current components,
+including closed ones. Within a fixed pair the component partition is
+unchanged, so the check also covers repeated switches in each of two pair
+blocks. Intermediate fields may leave the smaller-path relation.
+
+Another complete field on the same native 40/44 exterior has exactly the
+same six-port word and a literal two-component repair. At its second step,
+selecting one component of a face-region boundary succeeds, while switching
+the whole region boundary misses the finishing domain. Complete intermediate
+fields and joint component choices are essential. The replay verifies both
+smaller-map colourings and the literal larger colouring without enumerating
+the complete exterior colouring space. These are program results, not an arbitrary-
+length obstruction or a new kernel theorem. The unrestricted contract remains
+open. Replay: `python3 tools/fourcolor/classical/check_l0_two_phase_selection.py --check`.
+
 The [sector interpretation receipt](l0-sector-source-measurements.json)
 records exact symbolic face-colour semantics for both literal L0 pieces.
 Every proper smaller path supplies the same ordered six-sector potential.
