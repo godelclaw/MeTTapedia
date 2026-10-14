@@ -4801,4 +4801,323 @@ theorem thermal_bad_support_row_le (n : ℕ) (x : CoTreeLink n) :
 
 end SupportedReconstruction
 
+
+section GeneratedReplicaReconstruction
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+open Mettapedia.Combinatorics.PolymerGas
+
+def replicaBad (n : ℕ) (r : ℝ) (p : Field n×Field n) : Finset (CoTreeLink n) :=
+  groupBad n r p.1∪groupBad n r p.2
+lemma replicaBad_swap (n : ℕ) (r : ℝ) (S : Finset (CoTreeLink n)) (p : Field n×Field n) :
+    replicaBad n r (replicaSwap S p)=replicaBad n r p := by
+  ext l
+  by_cases hl : l∈S <;> simp [replicaBad,groupBad,replicaSwap,replicaSwapMap,pin,hl,or_comm]
+
+lemma mem_replica_held_iff (n : ℕ) (r : ℝ) (K : Finset (CoTreeLink n)) (j : CoTreeLink n)
+    (p : Field n×Field n) :
+    (j∈(markedGoodRegion n K (groupBad n r p.1))ᶜ ∨ j∈(markedGoodRegion n K (groupBad n r p.2))ᶜ) ↔
+      ((∃k∈coTreeBall 2 j,k∈replicaBad n r p) ∨ j∈K) := by
+  simp only [markedGoodRegion_compl,Finset.mem_union,mem_patternGoodRegion_compl,replicaBad]
+  constructor
+  · rintro ((⟨k,hk,hb⟩|hj)|(⟨k,hk,hb⟩|hj))
+    · exact Or.inl ⟨k,hk,Or.inl hb⟩
+    · exact Or.inr hj
+    · exact Or.inl ⟨k,hk,Or.inr hb⟩
+    · exact Or.inr hj
+  · rintro (⟨k,hk,hb|hb⟩|hj)
+    · exact Or.inl (Or.inl ⟨k,hk,hb⟩)
+    · exact Or.inr (Or.inl ⟨k,hk,hb⟩)
+    · exact Or.inl (Or.inr hj)
+
+lemma replica_held_activity_swap (n : ℕ) (r : ℝ) (K S : Finset (CoTreeLink n))
+    (j : CoTreeLink n) (p : Field n×Field n) :
+    (j∈(markedGoodRegion n K (groupBad n r (replicaSwap S p).1))ᶜ ∨
+      j∈(markedGoodRegion n K (groupBad n r (replicaSwap S p).2))ᶜ) ↔
+    (j∈(markedGoodRegion n K (groupBad n r p.1))ᶜ ∨ j∈(markedGoodRegion n K (groupBad n r p.2))ᶜ) := by
+  rw [mem_replica_held_iff,mem_replica_held_iff,replicaBad_swap]
+
+lemma coTreeBall_translate_subset {n : ℕ} {s t : ℝ} (j k : CoTreeLink n)
+    (hjk : dist j.val.val k.val.val≤s) : coTreeBall t j⊆coTreeBall (t+s) k := by
+  intro l hl
+  refine Finset.mem_filter.mpr ⟨Finset.mem_univ _,?_⟩
+  have h := (Finset.mem_filter.mp hl).2
+  have ht := dist_triangle k.val.val j.val.val l.val.val
+  rw [dist_comm k.val.val j.val.val] at ht
+  linarith
+
+lemma active_held_support_cut (n : ℕ) (r R : ℝ) (K S : Finset (CoTreeLink n))
+    (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n r p,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀j∈K,coTreeBall (R+2) j⊆S ∨ Disjoint (coTreeBall (R+2) j) S)
+    (j : CoTreeLink n)
+    (hj : j∈(markedGoodRegion n K (groupBad n r p.1))ᶜ ∨ j∈(markedGoodRegion n K (groupBad n r p.2))ᶜ) :
+    coTreeBall (R+2) j⊆S ∨ Disjoint (coTreeBall (R+2) j) S := by
+  rcases (mem_replica_held_iff n r K j p).mp hj with ⟨k,hk,hkb⟩|hjK
+  · have hs : coTreeBall (R+2) j⊆coTreeBall (R+4) k := by
+      simpa only [show R+2+2=R+4 by ring] using
+        coTreeBall_translate_subset j k (Finset.mem_filter.mp hk).2 (t := R+2)
+    rcases hbad k hkb with h|h
+    · exact Or.inl (hs.trans h)
+    · exact Or.inr (h.mono_left hs)
+  · exact hmarked j hjK
+
+lemma generatedNearAnchor_replica_swap (n : ℕ) (β : ℝ) {r R : ℝ} (hr : 0<r)
+    (hrπ : r<Real.pi) (hR : 0≤R) (K S : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n r p,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S) :
+    generatedNearAnchor n β hr hrπ K e j R (replicaSwap S p).1+
+      generatedNearAnchor n β hr hrπ K e j R (replicaSwap S p).2=
+    generatedNearAnchor n β hr hrπ K e j R p.1+generatedNearAnchor n β hr hrπ K e j R p.2 := by
+  apply replica_sum_swap_of_activity
+    (fun v => j∈(markedGoodRegion n K (groupBad n r v))ᶜ)
+    (generatedNearAnchor_eq_zero n β hr hrπ K e j R)
+    (generatedNearAnchor_local n β hr hrπ K e j hR) p
+    (replica_held_activity_swap n r K S j p)
+  exact active_held_support_cut n r R K S p hbad hmarked j
+
+lemma generatedReferenceTerm_replica_swap (n : ℕ) {r R : ℝ} (hr : 0<r)
+    (hrπ : r<Real.pi) (hR : 0≤R) (K S : Finset (CoTreeLink n)) (j : CoTreeLink n) (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n r p,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S) :
+    generatedReferenceTerm n hr hrπ K j (replicaSwap S p).1+
+      generatedReferenceTerm n hr hrπ K j (replicaSwap S p).2=
+    generatedReferenceTerm n hr hrπ K j p.1+generatedReferenceTerm n hr hrπ K j p.2 := by
+  apply replica_sum_swap_of_activity
+    (fun v => j∈(markedGoodRegion n K (groupBad n r v))ᶜ)
+    (generatedReferenceTerm_eq_zero n hr hrπ K j)
+    ((generatedReferenceTerm_local n hr hrπ K j).mono (coTreeBall_mono (by linarith : 2≤R+2) j)) p
+    (replica_held_activity_swap n r K S j p)
+  exact active_held_support_cut n r R K S p hbad hmarked j
+
+lemma coTreePlaquetteSupport_subset_ball {n : ℕ} (p : Plaquette 4 (doubleIndex n))
+    {k : CoTreeLink n} (hk : k∈coTreePlaquetteSupport p) : coTreePlaquetteSupport p⊆coTreeBall 1 k := by
+  intro j hj
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+    (dist_le_polymerDiam (Finset.mem_filter.mp hk).2 (Finset.mem_filter.mp hj).2).trans (diam_support_le p)⟩
+
+lemma generatedLargePlaquette_replica_swap (n : ℕ) (β r : ℝ) {R : ℝ} (hR : 0≤R)
+    (S : Finset (CoTreeLink n)) (q : Plaquette 4 (doubleIndex n)) (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n r p,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S) :
+    generatedLargePlaquette n β r q (replicaSwap S p).1+generatedLargePlaquette n β r q (replicaSwap S p).2=
+      generatedLargePlaquette n β r q p.1+generatedLargePlaquette n β r q p.2 := by
+  let P := fun v => ¬Disjoint (coTreePlaquetteSupport q) (groupBad n r v)
+  have hactivity (z : Field n×Field n) : (P z.1 ∨ P z.2) ↔
+      ¬Disjoint (coTreePlaquetteSupport q) (replicaBad n r z) := by
+    simp only [P,replicaBad,Finset.disjoint_union_right,not_and_or]
+  apply replica_sum_swap_of_activity P
+    (fun v hv => generatedLargePlaquette_zero n β r q v (not_not.mp hv))
+    (generatedLargePlaquette_local n β r q) p
+  · rw [hactivity,hactivity,replicaBad_swap]
+  · intro hp
+    obtain ⟨k,hk,hkb⟩ := Finset.not_disjoint_iff.mp ((hactivity p).mp hp)
+    have hs := (coTreePlaquetteSupport_subset_ball q hk).trans
+      (coTreeBall_mono (by linarith : (1:ℝ)≤R+4) k)
+    rcases hbad k hkb with h|h
+    · exact Or.inl (hs.trans h)
+    · exact Or.inr (h.mono_left hs)
+
+
+/-- The exact short reference includes its vacuum and Haar normalizer scalars. -/
+def generatedReferenceLog (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (K : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (R : ℝ) (v : Field n) : ℝ :=
+  Spatial.zeroExteriorLogNormalizer n β hr hrπ Finset.univ+
+    (Fintype.card (CoTreeLink n):ℝ)*Spatial.haarReferenceLogRatio r+
+    (∑j,generatedNearAnchor n β hr hrπ K e j R v)+
+    (∑j,generatedReferenceTerm n hr hrπ K j v)+
+    ∑q,generatedLargePlaquette n β r q v
+
+/-- The torus diameter gives a concrete finite shell depth with no geometric
+assumption left to the consumer. -/
+theorem log_patternEliminatedWeight_eq_reference_shells (n : ℕ) (β : ℝ) {r R : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (hR : 0≤R) (K : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (v : Field n) :
+    Real.log (patternEliminatedWeight n β hr hrπ (markedGoodRegion n K) v)=
+      generatedReferenceLog n β hr hrπ K e R v+
+        ∑i : CoTreeLink n×Fin (n+3),generatedNormalizerShell n β hr hrπ K e i.1 R i.2.val v := by
+  rw [log_patternEliminatedWeight_supported_sum n β hr hrπ K e R (n+3) (coTree_shell_cover n hR) v]
+  unfold generatedReferenceLog
+  congr 1
+  rw [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro j hj
+  exact (Fin.sum_univ_eq_sum_range (fun m => generatedNormalizerShell n β hr hrπ K e j R m v) (n+3)).symm
+
+/-- All strong reference terms are invariant as a pair on an unsplit bad
+union and unsplit marked patches. No smallness of these terms is required. -/
+theorem generatedReferenceLog_replica_swap (n : ℕ) (β : ℝ) {r R : ℝ} (hr : 0<r)
+    (hrπ : r<Real.pi) (hR : 0≤R) (K S : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n r p,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S) :
+    generatedReferenceLog n β hr hrπ K e R (replicaSwap S p).1+
+      generatedReferenceLog n β hr hrπ K e R (replicaSwap S p).2=
+      generatedReferenceLog n β hr hrπ K e R p.1+generatedReferenceLog n β hr hrπ K e R p.2 := by
+  have hnear := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
+    (fun j _ => generatedNearAnchor_replica_swap n β hr hrπ hR K S e j p hbad hmarked)
+  have href := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
+    (fun j _ => generatedReferenceTerm_replica_swap n hr hrπ hR K S j p hbad hmarked)
+  have hlarge := Finset.sum_congr (s₁ := Finset.univ) (s₂ := Finset.univ) rfl
+    (fun q _ => generatedLargePlaquette_replica_swap n β r hR S q p hbad)
+  simp only [Finset.sum_add_distrib] at hnear href hlarge
+  unfold generatedReferenceLog
+  linarith
+
+/-- The full selected Wilson density is exchange invariant. Unselected
+shells cancel by the exact activation identity; their supports need not be cut. -/
+theorem generated_selected_density_swap (n : ℕ) {β : ℝ}
+    (hβ : thermalCouplingThreshold thermalReconstructionAmplitude≤β)
+    (hr : 0<thermalRadius thermalReconstructionAmplitude β)
+    (hrπ : thermalRadius thermalReconstructionAmplitude β<Real.pi)
+    (K S : Finset (CoTreeLink n)) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (a : (CoTreeLink n×Fin (n+3)) → Bool) (p : Field n×Field n)
+    (hbad : ∀k∈replicaBad n (thermalRadius thermalReconstructionAmplitude β) p,
+      coTreeBall (thermalProtectionScale+4) k⊆S ∨ Disjoint (coTreeBall (thermalProtectionScale+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (thermalProtectionScale+2) k⊆S ∨
+      Disjoint (coTreeBall (thermalProtectionScale+2) k) S)
+    (hshell : ∀i,a i=true → coTreeBall (thermalProtectionScale+(i.2.val:ℝ)+3) i.1⊆S ∨
+      Disjoint (coTreeBall (thermalProtectionScale+(i.2.val:ℝ)+3) i.1) S) :
+    let W := patternEliminatedWeight n β hr hrπ (markedGoodRegion n K)
+    let φ := fun (i : CoTreeLink n×Fin (n+3)) =>
+      generatedNormalizerShell n β hr hrπ K e i.1 thermalProtectionScale i.2.val
+    let c := fun (i : CoTreeLink n×Fin (n+3)) => thermalShellBound i.2.val
+    W (replicaSwap S p).1*W (replicaSwap S p).2*
+      activationWeight (fun i => factorActivation (pairRemainder φ c i (replicaSwap S p))) a=
+      W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a := by
+  dsimp only
+  apply density_pair_activation_congr
+    (patternEliminatedWeight n β hr hrπ (markedGoodRegion n K))
+    (generatedReferenceLog n β hr hrπ K e thermalProtectionScale)
+    (patternEliminatedWeight_pos n β hr hrπ _) _ _
+    (fun i v => generatedNormalizerShell_bound n thermalReconstructionAmplitude_pos hβ hr hrπ K e i.1 thermalProtectionScale i.2.val v)
+    (log_patternEliminatedWeight_eq_reference_shells n β hr hrπ thermalProtectionScale_pos.le K e)
+    a (replicaSwap S p) p
+  · exact generatedReferenceLog_replica_swap n β hr hrπ thermalProtectionScale_pos.le K S e p hbad hmarked
+  · intro i hi
+    apply replica_sum_swap _ (hshell i hi) p
+    have h := generatedNormalizerShell_local n β hr hrπ K e i.1 thermalProtectionScale_pos.le i.2.val
+    convert h using 1 <;> norm_num only [Nat.cast_add,Nat.cast_one] <;> congr 1 <;> ring
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.FiniteWitnesses Mettapedia.Combinatorics.PolymerGas
+
+/-- Actual labels of protected bad coordinates and finite normalizer shells. -/
+abbrev ReconstructionLabel (n : ℕ) := CoTreeLink n⊕(CoTreeLink n×Fin (n+3))
+def reconstructionSupport (n : ℕ) : ReconstructionLabel n → Finset (CoTreeLink n)
+  | .inl j => coTreeBall (thermalProtectionScale+4) j
+  | .inr (j,m) => coTreeBall (thermalProtectionScale+(m.val:ℝ)+3) j
+def reconstructionDiameter (n : ℕ) : ReconstructionLabel n → ℝ
+  | .inl _ => 2*(thermalProtectionScale+4)
+  | .inr (_,m) => 2*(thermalProtectionScale+(m.val:ℝ)+3)
+def reconstructionActivity (n : ℕ) : ReconstructionLabel n → ℝ
+  | .inl _ => thermalBadActivity
+  | .inr (_,m) => thermalShellActivity m.val
+
+lemma reconstructionActivity_nonneg (n : ℕ) (i : ReconstructionLabel n) : 0≤reconstructionActivity n i := by
+  cases i <;> exact Real.sqrt_nonneg _
+lemma reconstructionSupport_nonempty (n : ℕ) (i : ReconstructionLabel n) : (reconstructionSupport n i).Nonempty := by
+  cases i with
+  | inl j => exact ⟨j,coTreeBall_self (by linarith [thermalProtectionScale_pos]) j⟩
+  | inr i => exact ⟨i.1,coTreeBall_self (by have := thermalProtectionScale_pos;positivity) i.1⟩
+lemma coTreeBall_dist_le {n : ℕ} {t : ℝ} (j : CoTreeLink n) {x y : CoTreeLink n}
+    (hx : x∈coTreeBall t j) (hy : y∈coTreeBall t j) : dist x.val.val y.val.val≤2*t := by
+  have h := dist_triangle x.val.val j.val.val y.val.val
+  rw [dist_comm x.val.val j.val.val] at h
+  have h1 := (Finset.mem_filter.mp hx).2
+  have h2 := (Finset.mem_filter.mp hy).2
+  linarith
+lemma reconstructionSupport_dist_le (n : ℕ) (i : ReconstructionLabel n) {x y : CoTreeLink n}
+    (hx : x∈reconstructionSupport n i) (hy : y∈reconstructionSupport n i) :
+    dist x.val.val y.val.val≤reconstructionDiameter n i := by
+  cases i with
+  | inl j => exact coTreeBall_dist_le j hx hy
+  | inr i => exact coTreeBall_dist_le i.1 hx hy
+
+/-- The actual label family has a complete weighted support-incidence norm
+at most 1/8, independently of volume. -/
+theorem reconstruction_support_row_le (n : ℕ) (x : CoTreeLink n) :
+    (∑i : ReconstructionLabel n,if x∈reconstructionSupport n i then
+      (Real.exp (reconstructionRate*reconstructionDiameter n i)*reconstructionActivity n i)*
+        ((reconstructionSupport n i).card:ℝ) else 0)≤1/8 := by
+  have hb := thermal_bad_support_row_le n x
+  have hs := thermal_shell_support_row_le n x (n+3)
+  rw [Fintype.sum_sum_type,Fintype.sum_prod_type]
+  dsimp only [reconstructionSupport,reconstructionDiameter,reconstructionActivity]
+  have he : (∑j : CoTreeLink n,∑m : Fin (n+3),if x∈coTreeBall (thermalProtectionScale+(m.val:ℝ)+3) j then
+      (Real.exp (reconstructionRate*(2*(thermalProtectionScale+(m.val:ℝ)+3)))*thermalShellActivity m.val)*
+        ((coTreeBall (thermalProtectionScale+(m.val:ℝ)+3) j).card:ℝ) else 0)=
+    ∑m∈Finset.range (n+3),∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+(m:ℝ)+3) j then
+      ((coTreeBall (thermalProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+        Real.exp (reconstructionRate*(2*(thermalProtectionScale+(m:ℝ)+3)))*thermalShellActivity m else 0 := by
+    rw [Finset.sum_comm]
+    rw [←Fin.sum_univ_eq_sum_range (fun m => ∑j : CoTreeLink n,
+      if x∈coTreeBall (thermalProtectionScale+(m:ℝ)+3) j then
+      ((coTreeBall (thermalProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+        Real.exp (reconstructionRate*(2*(thermalProtectionScale+(m:ℝ)+3)))*thermalShellActivity m else 0) (n+3)]
+    apply Finset.sum_congr rfl
+    intro m hm
+    apply Finset.sum_congr rfl
+    intro j hj
+    split_ifs <;> ring
+  change (∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+4) j then
+    (Real.exp (reconstructionRate*(2*(thermalProtectionScale+4)))*thermalBadActivity)*
+      ((coTreeBall (thermalProtectionScale+4) j).card:ℝ) else 0)+_≤_
+  rw [he]
+  have he' : (∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+4) j then
+      (Real.exp (reconstructionRate*(2*(thermalProtectionScale+4)))*thermalBadActivity)*
+        ((coTreeBall (thermalProtectionScale+4) j).card:ℝ) else 0)=
+    (∑j : CoTreeLink n,if x∈coTreeBall (thermalProtectionScale+4) j then
+      ((coTreeBall (thermalProtectionScale+4) j).card:ℝ)*
+        Real.exp (reconstructionRate*(2*(thermalProtectionScale+4)))*thermalBadActivity else 0) := by
+    apply Finset.sum_congr rfl
+    intro j hj
+    split_ifs <;> ring
+  rw [he']
+  linarith
+
+/-- The short reference terms anchored in a marked plaquette are kept inside
+its explicit enlarged endpoint patch. -/
+def reconstructionPatch (n : ℕ) (R : ℝ) (p : Plaquette 4 (doubleIndex n)) : Finset (CoTreeLink n) :=
+  (coTreePlaquetteSupport p).biUnion (coTreeBall (R+2))
+lemma reconstructionPatch_contains (n : ℕ) {R : ℝ} (hR : 0≤R) (p : Plaquette 4 (doubleIndex n)) :
+    coTreePlaquetteSupport p⊆reconstructionPatch n R p := by
+  intro j hj
+  exact Finset.mem_biUnion.mpr ⟨j,hj,coTreeBall_self (by linarith) j⟩
+lemma reconstructionPatch_ball_subset (n : ℕ) (R : ℝ) (p : Plaquette 4 (doubleIndex n))
+    {j : CoTreeLink n} (hj : j∈coTreePlaquetteSupport p) : coTreeBall (R+2) j⊆reconstructionPatch n R p :=
+  fun _ hk => Finset.mem_biUnion.mpr ⟨j,hj,hk⟩
+lemma reconstructionPatch_base_dist (n : ℕ) (R : ℝ) (p : Plaquette 4 (doubleIndex n))
+    {j : CoTreeLink n} (hj : j∈reconstructionPatch n R p) : dist (linkAt p 0) j.val.val≤R+3 := by
+  obtain ⟨k,hk,hkj⟩ := Finset.mem_biUnion.mp hj
+  have hk0 : linkAt p 0∈support p := Finset.mem_image_of_mem _ (Finset.mem_univ _)
+  have hd := (dist_le_polymerDiam hk0 (Finset.mem_filter.mp hk).2).trans (diam_support_le p)
+  have ht := dist_triangle (linkAt p 0) k.val.val j.val.val
+  have h2 := (Finset.mem_filter.mp hkj).2
+  linarith
+lemma reconstructionPatch_separation (n : ℕ) (R : ℝ) (p q : Plaquette 4 (doubleIndex n))
+    {x y : CoTreeLink n} (hx : x∈reconstructionPatch n R p) (hy : y∈reconstructionPatch n R q) :
+    WilsonMaxwellBlock.Spatial.separation p q-(2*R+6)≤dist x.val.val y.val.val := by
+  have h1 := reconstructionPatch_base_dist n R p hx
+  have h2 := reconstructionPatch_base_dist n R q hy
+  have h3 := dist_triangle (linkAt p 0) x.val.val (linkAt q 0)
+  have h4 := dist_triangle x.val.val y.val.val (linkAt q 0)
+  rw [dist_comm y.val.val (linkAt q 0)] at h4
+  unfold WilsonMaxwellBlock.Spatial.separation
+  linarith
+
+end GeneratedReplicaReconstruction
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

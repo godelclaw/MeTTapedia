@@ -1,3 +1,5 @@
+import Mettapedia.ProbabilityTheory.ConditionalMoments
+import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.MeasureTheory.Measure.Real
@@ -737,5 +739,372 @@ lemma selectedSupportCut_separates (K : I → Finset X) (active : I → Prop) (P
   exact hno ⟨p,hp,q,hq,hpq⟩
 
 end ReplicaActivation
+
+
+section WeightedSupportPaths
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+variable {I : Type*} [Fintype I] [DecidableEq I]
+
+lemma sum_biUnion_le_of_nonneg {A B : Type*} [DecidableEq A] [DecidableEq B]
+    (s : Finset A) (T : A → Finset B) (f : B → ℝ) (hf : ∀b,0≤f b) :
+    (∑b∈s.biUnion T,f b)≤∑a∈s,∑b∈T a,f b := by
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+    rw [Finset.biUnion_insert,Finset.sum_insert ha]
+    have h : (∑b∈(T a)∪s.biUnion T,f b)+(∑b∈(T a)∩s.biUnion T,f b)=
+      (∑b∈T a,f b)+(∑b∈s.biUnion T,f b) := Finset.sum_union_inter
+    have h0 : 0≤∑b∈(T a)∩(s.biUnion T),f b := Finset.sum_nonneg (fun b _ => hf b)
+    linarith
+
+/-- A walk pays every visited vertex, including its starting vertex. -/
+def walkVertexWeight (G : SimpleGraph I) (w : I → ℝ) {i j : I} (p : G.Walk i j) : ℝ :=
+  (p.support.map w).prod
+lemma walkVertexWeight_nonneg (G : SimpleGraph I) (w : I → ℝ) (hw : ∀i,0≤w i)
+    {i j : I} (p : G.Walk i j) : 0≤walkVertexWeight G w p := by
+  unfold walkVertexWeight
+  exact List.prod_nonneg (fun a ha => by obtain ⟨i,hi,rfl⟩ := List.mem_map.mp ha;exact hw i)
+@[simp] lemma walkVertexWeight_nil (G : SimpleGraph I) (w : I → ℝ) (i : I) :
+    walkVertexWeight G w (.nil : G.Walk i i)=w i := by simp [walkVertexWeight]
+@[simp] lemma walkVertexWeight_cons (G : SimpleGraph I) (w : I → ℝ) {i j k : I}
+    (h : G.Adj i j) (p : G.Walk j k) : walkVertexWeight G w (.cons h p)=w i*walkVertexWeight G w p := by
+  simp [walkVertexWeight]
+
+/-- Weighted walk summation only needs a positive mass supersolution for the
+one-step kernel. It does not require any degree bound. -/
+theorem weighted_walk_row_le (G : SimpleGraph I) [DecidableRel G.Adj]
+    (w h : I → ℝ) (hw : ∀i,0≤w i) (hh : ∀i,0≤h i) {q : ℝ} (hq : 0≤q)
+    (hrow : ∀i,∑j : G.neighborSet i,w j*h j≤q*h i) (m : ℕ) (i : I) :
+    (∑j : I,∑p∈G.finsetWalkLength m i j,walkVertexWeight G w p*h j)≤w i*h i*q^m := by
+  induction m generalizing i with
+  | zero =>
+    have he (j : I) : (∑p∈G.finsetWalkLength 0 i j,walkVertexWeight G w p*h j)=
+        if i=j then w i*h i else 0 := by
+      by_cases hij : i=j
+      · subst j;simp [SimpleGraph.finsetWalkLength]
+      · simp [SimpleGraph.finsetWalkLength,hij]
+    simp only [he,pow_zero,mul_one]
+    simp
+  | succ m ih =>
+    have hstep (j : I) :
+        (∑p∈G.finsetWalkLength (m+1) i j,walkVertexWeight G w p*h j)≤
+          ∑k : G.neighborSet i,w i*(∑p∈G.finsetWalkLength m k j,walkVertexWeight G w p*h j) := by
+      rw [SimpleGraph.finsetWalkLength]
+      apply (sum_biUnion_le_of_nonneg _ _ _ (fun p => mul_nonneg (walkVertexWeight_nonneg G w hw p) (hh j))).trans_eq
+      apply Finset.sum_congr rfl
+      intro k hk
+      rw [Finset.sum_map,Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p hp
+      simp only [Function.Embedding.coeFn_mk,walkVertexWeight_cons]
+      ring
+    apply (Finset.sum_le_sum (fun j _ => hstep j)).trans
+    rw [Finset.sum_comm]
+    calc
+      _ =∑k : G.neighborSet i,w i*(∑j : I,∑p∈G.finsetWalkLength m k j,walkVertexWeight G w p*h j) := by
+        apply Finset.sum_congr rfl
+        intro k hk
+        exact (Finset.mul_sum _ _ _).symm
+      _ ≤∑k : G.neighborSet i,w i*(w k*h k*q^m) :=
+        Finset.sum_le_sum (fun k _ => mul_le_mul_of_nonneg_left (ih k) (hw i))
+      _ =w i*(∑k : G.neighborSet i,w k*h k)*q^m := by
+        rw [Finset.mul_sum,Finset.sum_mul]
+        apply Finset.sum_congr rfl
+        intro k hk
+        ring
+      _ ≤w i*(q*h i)*q^m := mul_le_mul_of_nonneg_right
+        (mul_le_mul_of_nonneg_left (hrow i) (hw i)) (pow_nonneg hq m)
+      _ =_ := by rw [pow_succ];ring
+
+variable {X : Type*} [Fintype X] [DecidableEq X]
+/-- Two distinct supported interactions are adjacent when their supports meet. -/
+def supportIntersectionGraph (K : I → Finset X) : SimpleGraph I where
+  Adj i j := i≠j ∧ ¬Disjoint (K i) (K j)
+  symm := ⟨by intro i j h;exact ⟨h.1.symm,fun hd => h.2 hd.symm⟩⟩
+  loopless := ⟨by intro i h;exact h.1 rfl⟩
+
+/-- Full support incidence controls the weighted overlap graph, even for
+arbitrarily large finite supports. -/
+lemma support_overlap_row_le (K : I → Finset X) (w : I → ℝ) (hw : ∀i,0≤w i)
+    {q : ℝ} (hrow : ∀x,(∑i : I,if x∈K i then w i*((K i).card:ℝ) else 0)≤q) (i : I) :
+    (∑j : (supportIntersectionGraph K).neighborSet i,w j*((K j).card:ℝ))≤q*((K i).card:ℝ) := by
+  have hj (j : (supportIntersectionGraph K).neighborSet i) :
+      w j*((K j).card:ℝ)≤∑x∈K i,if x∈K j then w j*((K j).card:ℝ) else 0 := by
+    obtain ⟨x,hxi,hxj⟩ := Finset.not_disjoint_iff.mp j.property.2
+    exact (Finset.single_le_sum (fun y hy => by split_ifs;exact mul_nonneg (hw _) (Nat.cast_nonneg _);exact le_rfl) hxi).trans_eq'
+      (by rw [ite_eq_left hxj])
+  apply (Finset.sum_le_sum (fun j _ => hj j)).trans
+  rw [Finset.sum_comm]
+  calc
+    _ ≤∑x∈K i,∑j : I,if x∈K j then w j*((K j).card:ℝ) else 0 := by
+      apply Finset.sum_le_sum
+      intro x hx
+      apply Finset.sum_le_sum_of_injOn
+        (s := (Finset.univ : Finset ((supportIntersectionGraph K).neighborSet i)))
+        (t := Finset.univ) (g := fun j : I => if x∈K j then w j*((K j).card:ℝ) else 0) Subtype.val
+        (fun a _ b _ hab => Subtype.ext hab) (Finset.subset_univ _) (fun _ _ => le_rfl)
+      intro j hj hnot
+      split_ifs
+      · exact mul_nonneg (hw j) (Nat.cast_nonneg _)
+      · exact le_rfl
+    _ ≤∑_x∈K i,q := Finset.sum_le_sum (fun x _ => hrow x)
+    _ =_ := by simp [mul_comm]
+
+
+/-- Every nontrivial selected site connection has a path through distinct
+supported interactions. Repeated witnesses are removed before costs are paid. -/
+lemma exists_selected_support_walk (K : I → Finset X) (active : I → Prop)
+    {x y : X} (p : (selectedSupportGraph K active).Walk x y) :
+    x=y ∨ ∃i j,x∈K i ∧ y∈K j ∧ ∃q : (supportIntersectionGraph K).Walk i j,
+      ∀k∈q.support,active k := by
+  induction p with
+  | nil => exact Or.inl rfl
+  | @cons x y z h p ih =>
+    obtain ⟨hne,k,hk,hxk,hyk⟩ := h
+    right
+    rcases ih with hyz|⟨i,j,hyi,hzj,q,hq⟩
+    · subst z
+      exact ⟨k,k,hxk,hyk,.nil,by simpa using hk⟩
+    · by_cases hki : k=i
+      · subst i
+        exact ⟨k,j,hxk,hzj,q,hq⟩
+      · have hki' : (supportIntersectionGraph K).Adj k i :=
+          ⟨hki,Finset.not_disjoint_iff.mpr ⟨y,hyk,hyi⟩⟩
+        refine ⟨k,j,hxk,hzj,.cons hki' q,?_⟩
+        intro l hl
+        rcases List.mem_cons.mp hl with rfl|hl
+        · exact hk
+        · exact hq l hl
+
+lemma exists_selected_support_path (K : I → Finset X) (active : I → Prop)
+    {x y : X} (hxy : x≠y) (hconn : (selectedSupportGraph K active).Reachable x y) :
+    ∃i j,x∈K i ∧ y∈K j ∧ ∃p : (supportIntersectionGraph K).Path i j,
+      ∀k∈p.val.support,active k := by
+  obtain ⟨q⟩ := hconn
+  obtain he|⟨i,j,hxi,hyj,p,hp⟩ := exists_selected_support_walk K active q
+  · exact False.elim (hxy he)
+  · exact ⟨i,j,hxi,hyj,p.toPath,fun k hk => hp k (p.support_toPath_subset_support hk)⟩
+
+
+lemma sum_paths_le_sum_walk_lengths (G : SimpleGraph I) [DecidableRel G.Adj]
+    (w : I → ℝ) (hw : ∀i,0≤w i) (i j : I) :
+    (∑p : G.Path i j,walkVertexWeight G w p.val)≤
+      ∑m∈Finset.range (Fintype.card I),∑p∈G.finsetWalkLength m i j,walkVertexWeight G w p := by
+  have h : (∑p : G.Path i j,walkVertexWeight G w p.val)≤
+      ∑p∈G.finsetWalkLengthLT (Fintype.card I) i j,walkVertexWeight G w p := by
+    apply Finset.sum_le_sum_of_injOn (s := (Finset.univ : Finset (G.Path i j)))
+      (t := G.finsetWalkLengthLT (Fintype.card I) i j) (g := walkVertexWeight G w) Subtype.val
+      (fun a _ b _ hab => Subtype.ext hab)
+    · intro p hp
+      obtain ⟨p,_,rfl⟩ := Finset.mem_image.mp hp
+      exact SimpleGraph.mem_finsetWalkLengthLT_iff.mpr p.property.length_lt
+    · intro p hp;exact le_rfl
+    · intro p hp hn;exact walkVertexWeight_nonneg G w hw p
+  simpa only [SimpleGraph.finsetWalkLengthLT,Finset.sum_disjiUnion] using h
+
+/-- Every simple path is dominated by the convergent weighted-walk series.
+A repeated label is only introduced in this deterministic overcount. -/
+theorem weighted_path_row_le (G : SimpleGraph I) [DecidableRel G.Adj]
+    (w h : I → ℝ) (hw : ∀i,0≤w i) (hh : ∀i,1≤h i) {q : ℝ} (hq : 0≤q) (hq1 : q<1)
+    (hrow : ∀i,∑j : G.neighborSet i,w j*h j≤q*h i) (i : I) :
+    (∑j : I,∑p : G.Path i j,walkVertexWeight G w p.val)≤w i*h i/(1-q) := by
+  apply (Finset.sum_le_sum (fun j _ => sum_paths_le_sum_walk_lengths G w hw i j)).trans
+  rw [Finset.sum_comm]
+  have hm (m : ℕ) : (∑j : I,∑p∈G.finsetWalkLength m i j,walkVertexWeight G w p)≤w i*h i*q^m := by
+    apply (Finset.sum_le_sum (fun j _ => Finset.sum_le_sum (fun p _ => ?_))).trans
+      (weighted_walk_row_le G w h hw (fun i => (by norm_num : (0:ℝ)≤1).trans (hh i)) hq hrow m i)
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left (hh j) (walkVertexWeight_nonneg G w hw p)
+  apply (Finset.sum_le_sum (fun m _ => hm m)).trans
+  rw [←Finset.mul_sum]
+  have hg : (∑m∈Finset.range (Fintype.card I),q^m)≤1/(1-q) := by
+    apply (le_div_iff₀ (sub_pos.mpr hq1)).mpr
+    have hh := geom_sum_mul q (Fintype.card I)
+    nlinarith [pow_nonneg hq (Fintype.card I)]
+  exact (mul_le_mul_of_nonneg_left hg (mul_nonneg (hw i) ((by norm_num : (0:ℝ)≤1).trans (hh i)))).trans_eq (by ring)
+
+/-- Paths starting at any support containing x have a volume-independent
+summation bound under the complete support-incidence norm. -/
+theorem support_path_sum_le (K : I → Finset X) (hK : ∀i,(K i).Nonempty)
+    (w : I → ℝ) (hw : ∀i,0≤w i) {q : ℝ} (hq : 0≤q) (hq1 : q<1)
+    (hrow : ∀x,(∑i : I,if x∈K i then w i*((K i).card:ℝ) else 0)≤q) (x : X) :
+    (∑i : I,if x∈K i then ∑j : I,∑p : (supportIntersectionGraph K).Path i j,
+      walkVertexWeight (supportIntersectionGraph K) w p.val else 0)≤q/(1-q) := by
+  have hc (i : I) : (1:ℝ)≤(K i).card := by exact_mod_cast (hK i).card_pos
+  calc
+    _ ≤∑i : I,if x∈K i then w i*((K i).card:ℝ)/(1-q) else 0 := by
+      apply Finset.sum_le_sum
+      intro i hi
+      split_ifs
+      · exact weighted_path_row_le _ w (fun j => ((K j).card:ℝ)) hw hc hq hq1
+          (support_overlap_row_le K w hw hrow) i
+      · exact le_rfl
+    _ =(∑i : I,if x∈K i then w i*((K i).card:ℝ) else 0)/(1-q) := by
+      rw [Finset.sum_div]
+      apply Finset.sum_congr rfl
+      intro i hi
+      split_ifs <;> simp
+    _ ≤_ := div_le_div_of_nonneg_right (hrow x) (sub_nonneg.mpr hq1.le)
+
+variable {Y : Type*} [PseudoMetricSpace Y]
+/-- A chain of overlapping supports pays the physical distance between its
+endpoints by the sum of its support diameters. -/
+lemma dist_le_support_walk (K : I → Finset X) (pos : X → Y) (D : I → ℝ)
+    (hD : ∀i,∀x∈K i,∀y∈K i,dist (pos x) (pos y)≤D i)
+    {i j : I} (p : (supportIntersectionGraph K).Walk i j) {x y : X}
+    (hx : x∈K i) (hy : y∈K j) :
+    dist (pos x) (pos y)≤(p.support.map D).sum := by
+  induction p generalizing x with
+  | nil => simpa using hD _ x hx y hy
+  | @cons i k j h p ih =>
+    obtain ⟨z,hzi,hzk⟩ := Finset.not_disjoint_iff.mp h.2
+    simpa using (dist_triangle (pos x) (pos z) (pos y)).trans (add_le_add (hD i x hx z hzi) (ih hzk hy))
+
+
+lemma walkVertexWeight_exp (G : SimpleGraph I) (w D : I → ℝ) (δ : ℝ)
+    {i j : I} (p : G.Walk i j) :
+    walkVertexWeight G (fun k => Real.exp (δ*D k)*w k) p=
+      Real.exp (δ*(p.support.map D).sum)*walkVertexWeight G w p := by
+  induction p with
+  | nil => simp
+  | @cons i k j h p ih =>
+    simp only [walkVertexWeight_cons,SimpleGraph.Walk.support_cons,List.map_cons,List.sum_cons,ih]
+    rw [mul_add,Real.exp_add]
+    ring
+
+lemma path_prod_le_exp_weight (K : I → Finset X) (pos : X → Y) (D w : I → ℝ)
+    (hD : ∀i,∀x∈K i,∀y∈K i,dist (pos x) (pos y)≤D i) (hw : ∀i,0≤w i)
+    {δ s : ℝ} (hδ : 0≤δ) {i j : I} (p : (supportIntersectionGraph K).Path i j)
+    {x y : X} (hx : x∈K i) (hy : y∈K j) (hsep : s≤dist (pos x) (pos y)) :
+    (∏k∈p.val.support.toFinset,w k)≤Real.exp (-δ*s)*
+      walkVertexWeight (supportIntersectionGraph K) (fun k => Real.exp (δ*D k)*w k) p.val := by
+  rw [List.prod_toFinset _ p.property.support_nodup]
+  change walkVertexWeight _ w p.val≤_
+  rw [walkVertexWeight_exp]
+  have hd := hsep.trans (dist_le_support_walk K pos D hD p.val hx hy)
+  have he : 1≤Real.exp (-δ*s)*Real.exp (δ*(p.val.support.map D).sum) := by
+    rw [←Real.exp_add]
+    apply Real.one_le_exp
+    nlinarith
+  have h := mul_le_mul_of_nonneg_right he (walkVertexWeight_nonneg _ w hw p.val)
+  simpa only [one_mul,mul_assoc] using h
+
+/-- A joint marked-tail bound and a support-incidence norm give exponential
+connection decay. The active interactions may be arbitrarily dependent. -/
+theorem support_connection_from_le {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) [IsFiniteMeasure μ] (K : I → Finset X) (hK : ∀i,(K i).Nonempty)
+    (active : Ω → I → Prop) (pos : X → Y) (D w : I → ℝ)
+    (hD : ∀i,∀x∈K i,∀y∈K i,dist (pos x) (pos y)≤D i) (hw : ∀i,0≤w i)
+    {δ M q s : ℝ} (hδ : 0≤δ) (hM : 0≤M) (hq : 0≤q) (hq1 : q<1)
+    (hrow : ∀x,(∑i : I,if x∈K i then
+      (Real.exp (δ*D i)*w i)*((K i).card:ℝ) else 0)≤q)
+    (htail : ∀S : Finset I,μ.real {ω | ∀i∈S,active ω i}≤M*(∏i∈S,w i))
+    (x : X) (Q : Finset X) (hxQ : x∉Q)
+    (hsep : ∀y∈Q,s≤dist (pos x) (pos y)) :
+    μ.real {ω | ∃y∈Q,(selectedSupportGraph K (active ω)).Reachable x y}≤
+      M*Real.exp (-δ*s)*(q/(1-q)) := by
+  let G := supportIntersectionGraph K
+  let A := Σi : I,Σj : I,G.Path i j
+  let E : A → Set Ω := fun a => if x∈K a.1 ∧ ((K a.2.1)∩Q).Nonempty then
+    {ω | ∀i∈a.2.2.val.support.toFinset,active ω i} else ∅
+  have hcover : {ω | ∃y∈Q,(selectedSupportGraph K (active ω)).Reachable x y}⊆⋃a : A,E a := by
+    rintro ω ⟨y,hy,hxy⟩
+    have hne : x≠y := by intro he;subst y;exact hxQ hy
+    obtain ⟨i,j,hxi,hyj,p,hp⟩ := exists_selected_support_path K (active ω) hne hxy
+    apply Set.mem_iUnion.mpr
+    refine ⟨⟨i,j,p⟩,?_⟩
+    have hv : x∈K i ∧ ((K j)∩Q).Nonempty := ⟨hxi,y,Finset.mem_inter.mpr ⟨hyj,hy⟩⟩
+    simp only [E,hv,↓reduceIte,Set.mem_ofPred_eq]
+    intro k hk
+    exact hp k (List.mem_toFinset.mp hk)
+  let w' := fun i => Real.exp (δ*D i)*w i
+  have hw' (i : I) : 0≤w' i := mul_nonneg (Real.exp_nonneg _) (hw i)
+  have hE (a : A) : μ.real (E a)≤ if x∈K a.1 then
+      M*Real.exp (-δ*s)*walkVertexWeight G w' a.2.2.val else 0 := by
+    by_cases hv : x∈K a.1 ∧ ((K a.2.1)∩Q).Nonempty
+    · rw [if_pos hv.1]
+      dsimp only [E]
+      rw [ite_eq_left hv]
+      obtain ⟨y,hy⟩ := hv.2
+      have hp := path_prod_le_exp_weight K pos D w hD hw hδ a.2.2 hv.1
+        (Finset.mem_inter.mp hy).1 (hsep y (Finset.mem_inter.mp hy).2)
+      exact (htail _).trans ((mul_le_mul_of_nonneg_left hp hM).trans_eq (by ring))
+    · simp only [E,hv,↓reduceIte,measureReal_empty]
+      split_ifs
+      · exact mul_nonneg (mul_nonneg hM (Real.exp_nonneg _)) (walkVertexWeight_nonneg G w' hw' _)
+      · exact le_rfl
+  calc
+    _ ≤μ.real (⋃a : A,E a) := measureReal_mono hcover
+    _ ≤∑a : A,μ.real (E a) := measureReal_iUnion_fintype_le E
+    _ ≤∑a : A,if x∈K a.1 then M*Real.exp (-δ*s)*walkVertexWeight G w' a.2.2.val else 0 :=
+      Finset.sum_le_sum (fun a _ => hE a)
+    _ = M*Real.exp (-δ*s)*(∑i : I,if x∈K i then ∑j : I,∑p : G.Path i j,walkVertexWeight G w' p.val else 0) := by
+      simp only [A,Fintype.sum_sigma]
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro i hi
+      by_cases hx : x∈K i
+      · simp only [hx,↓reduceIte,Finset.mul_sum]
+      · simp only [hx,↓reduceIte,Finset.sum_const_zero,mul_zero]
+    _ ≤_ := mul_le_mul_of_nonneg_left (support_path_sum_le K hK w' hw' hq hq1 hrow x)
+      (mul_nonneg hM (Real.exp_nonneg _))
+
+end WeightedSupportPaths
+
+
+section ActivationLaws
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+variable {Ω I : Type*} [MeasurableSpace Ω] [Fintype I] [DecidableEq I]
+
+/-- Conditional independent labels, attached to the unchanged physical law.
+No independence of physical events is introduced. -/
+def activationLaw (μ : Measure Ω) (p : I → Ω → ℝ) : Measure (Ω×(I → Bool)) :=
+  finiteWeightedExtension μ (fun x a => activationWeight (fun i => p i x) a)
+
+lemma measurable_activationWeight (p : I → Ω → ℝ) (hp : ∀i,Measurable (p i)) (a : I → Bool) :
+    Measurable (fun x => activationWeight (fun i => p i x) a) := by
+  unfold activationWeight
+  apply Finset.measurable_prod
+  intro i hi
+  by_cases ha : a i=true
+  · simpa only [ha,↓reduceIte] using hp i
+  · simp only [ha,Bool.false_eq_true,↓reduceIte]
+    exact measurable_const.sub (hp i)
+
+lemma activationLaw_probability (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (p : I → Ω → ℝ) (hp : ∀i,Measurable (p i)) (hp0 : ∀i x,0≤p i x) (hp1 : ∀i x,p i x≤1) :
+    IsProbabilityMeasure (activationLaw μ p) :=
+  finiteWeightedExtension_probability μ _ (measurable_activationWeight p hp)
+    (fun x a => activationWeight_nonneg (fun i => hp0 i x) (fun i => hp1 i x) a)
+    (fun x => sum_activationWeight _)
+
+/-- A selected label collection pays its deterministic factors while the
+physical event retains exactly its original unconditional probability. -/
+theorem activationLaw_joint_event_le (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (p : I → Ω → ℝ) (hp : ∀i,Measurable (p i)) (hp0 : ∀i x,0≤p i x) (hp1 : ∀i x,p i x≤1)
+    (b : I → ℝ) (hb : ∀i x,p i x≤b i) (S : Finset I) (E : Set Ω) (hE : MeasurableSet E) :
+    (activationLaw μ p).real {z | z.1∈E ∧ ∀i∈S,z.2 i=true}≤(∏i∈S,b i)*μ.real E := by
+  let A := Finset.univ.filter (fun a : I → Bool => ∀i∈S,a i=true)
+  have he : {z : Ω×(I → Bool) | z.1∈E ∧ ∀i∈S,z.2 i=true}=E×ˢ(A : Set (I → Bool)) := by
+    ext z;simp only [Set.mem_ofPred_eq,Set.mem_prod,Finset.mem_coe,A,Finset.mem_filter,Finset.mem_univ,true_and]
+  rw [he]
+  unfold activationLaw
+  rw [measureReal_finiteWeightedExtension_prod μ _ (measurable_activationWeight p hp)
+    (fun x a => activationWeight_nonneg (fun i => hp0 i x) (fun i => hp1 i x) a)
+    (fun x => sum_activationWeight _) E hE A]
+  have h := integral_forced_activation_le μ p hp hp0 hp1 b hb S E
+  simpa only [A,Finset.sum_filter] using h
+
+end ActivationLaws
 
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

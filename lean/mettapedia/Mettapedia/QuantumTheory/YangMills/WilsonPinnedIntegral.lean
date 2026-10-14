@@ -978,4 +978,29 @@ theorem replica_event_cancellation (ν : Measure E) [IsProbabilityMeasure ν]
 
 end EventReplicaExchange
 
+
+section ActiveReplicaExchange
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+open WilsonLocalResponse
+/-- A supported summand may be inactive. Only supports active in at least
+one replica need be unsplit, provided joint activity is exchange invariant. -/
+lemma replica_sum_swap_of_activity {S T : Finset X} {F : (X → E) → ℝ}
+    (P : (X → E) → Prop) (hzero : ∀v,¬P v → F v=0) (hF : DependsOn T F)
+    (p : (X → E)×(X → E))
+    (hactive : (P (replicaSwap S p).1 ∨ P (replicaSwap S p).2) ↔ (P p.1 ∨ P p.2))
+    (hcut : P p.1 ∨ P p.2 → T⊆S ∨ Disjoint T S) :
+    F (replicaSwap S p).1+F (replicaSwap S p).2=F p.1+F p.2 := by
+  by_cases hp : P p.1 ∨ P p.2
+  · exact replica_sum_swap hF (hcut hp) p
+  · have hq : ¬(P (replicaSwap S p).1 ∨ P (replicaSwap S p).2) := fun h => hp (hactive.mp h)
+    rw [hzero _ (fun h => hp (Or.inl h)),hzero _ (fun h => hp (Or.inr h)),
+      hzero _ (fun h => hq (Or.inl h)),hzero _ (fun h => hq (Or.inr h))]
+
+end ActiveReplicaExchange
+
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral

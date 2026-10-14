@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 /-
 Copyright (c) 2026 Oruzi. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
@@ -1390,5 +1391,148 @@ theorem integral_abs_mul_le_sqrt {Ω : Type*} [MeasurableSpace Ω]
   nlinarith [hc0 x,hc1 x]
 
 end MarkedReplicaIntegrals
+
+
+section FiniteLabelExtensions
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+variable {Ω L : Type*} [MeasurableSpace Ω] [MeasurableSpace L] [Fintype L] [MeasurableSingletonClass L]
+
+/-- A finite label extension retains its field-dependent probabilities in the
+joint density. The underlying field marginal is certified separately. -/
+def finiteWeightedExtension (μ : Measure Ω) (w : Ω → L → ℝ) : Measure (Ω×L) :=
+  (μ.prod Measure.count).withDensity (fun p => ENNReal.ofReal (w p.1 p.2))
+
+lemma measurable_labelWeight (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) :
+    Measurable (fun p : Ω×L => w p.1 p.2) := measurable_from_prod_countable_left hw
+
+lemma labelWeight_le_one (w : Ω → L → ℝ) (hw0 : ∀x l,0≤w x l) (hsum : ∀x,∑l,w x l=1)
+    (x : Ω) (l : L) : w x l≤1 := by
+  rw [←hsum x]
+  exact Finset.single_le_sum (fun i _ => hw0 x i) (Finset.mem_univ _)
+
+lemma finiteWeightedExtension_probability (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l))
+    (hw0 : ∀x l,0≤w x l) (hsum : ∀x,∑l,w x l=1) :
+    IsProbabilityMeasure (finiteWeightedExtension μ w) := by
+  constructor
+  rw [finiteWeightedExtension,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ]
+  rw [lintegral_prod _ (measurable_labelWeight w hw).ennreal_ofReal.aemeasurable]
+  simp_rw [lintegral_count,tsum_fintype,←ENNReal.ofReal_sum_of_nonneg (fun l _ => hw0 _ l),hsum]
+  simp
+
+/-- Exact expectation under a finite label extension. -/
+theorem integral_finiteWeightedExtension (μ : Measure Ω) [IsFiniteMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (F : Ω×L → ℝ) (hF : Integrable (fun p => w p.1 p.2*F p) (μ.prod Measure.count)) :
+    (∫p,F p ∂finiteWeightedExtension μ w)=∫x,∑l,w x l*F (x,l) ∂μ := by
+  unfold finiteWeightedExtension
+  rw [integral_withDensity_eq_integral_toReal_smul (measurable_labelWeight w hw).ennreal_ofReal
+    (ae_of_all _ (fun p => ENNReal.ofReal_lt_top)) F]
+  simp only [ENNReal.toReal_ofReal (hw0 _ _),smul_eq_mul]
+  rw [integral_prod _ hF]
+  simp only [integral_count]
+
+/-- Every integrable original observable keeps its exact expectation. -/
+theorem integral_finiteWeightedExtension_fst (μ : Measure Ω) [IsFiniteMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (hsum : ∀x,∑l,w x l=1) (F : Ω → ℝ) (hF : Integrable F μ) :
+    (∫p,F p.1 ∂finiteWeightedExtension μ w)=∫x,F x ∂μ := by
+  have hm := measurable_labelWeight w hw
+  have hi : Integrable (fun p : Ω×L => w p.1 p.2*F p.1) (μ.prod Measure.count) := by
+    apply (hF.comp_fst Measure.count).bdd_mul (c := 1) hm.aestronglyMeasurable
+    refine ae_of_all _ (fun p => ?_)
+    simpa only [Real.norm_eq_abs,abs_of_nonneg (hw0 _ _)] using labelWeight_le_one w hw0 hsum p.1 p.2
+  rw [integral_finiteWeightedExtension μ w hw hw0 _ hi]
+  simp_rw [←Finset.sum_mul,hsum,one_mul]
+
+
+/-- Every measurable joint event has its exact conditional-label probability. -/
+theorem measureReal_finiteWeightedExtension (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (hsum : ∀x,∑l,w x l=1) (E : Set (Ω×L)) (hE : MeasurableSet E) :
+    (finiteWeightedExtension μ w).real E=∫x,∑l,if (x,l)∈E then w x l else 0 ∂μ := by
+  have := finiteWeightedExtension_probability μ w hw hw0 hsum
+  have hm := measurable_labelWeight w hw
+  let F : Ω×L → ℝ := E.indicator 1
+  have hFm : Measurable F := measurable_const.indicator hE
+  have hF : Integrable (fun p => w p.1 p.2*F p) (μ.prod Measure.count) := by
+    apply (integrable_const (1:ℝ)).mono' (hm.mul hFm).aestronglyMeasurable
+    filter_upwards [] with p
+    by_cases hp : p∈E
+    · simpa only [Pi.mul_apply,F,Set.indicator_of_mem hp,Pi.one_apply,mul_one,Real.norm_eq_abs,
+        abs_of_nonneg (hw0 _ _)] using labelWeight_le_one w hw0 hsum p.1 p.2
+    · simp only [Pi.mul_apply,F,Set.indicator_of_notMem hp,mul_zero,norm_zero,zero_le_one]
+  rw [←integral_indicator_one hE,integral_finiteWeightedExtension μ w hw hw0 _ hF]
+  apply integral_congr_ae
+  filter_upwards [] with x
+  apply Finset.sum_congr rfl
+  intro l hl
+  by_cases he : (x,l)∈E <;> simp [F,he]
+
+/-- A physical event and a selected finite label set retain the original
+physical measure in the remaining integral. -/
+theorem measureReal_finiteWeightedExtension_prod (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (w : Ω → L → ℝ) (hw : ∀l,Measurable (fun x => w x l)) (hw0 : ∀x l,0≤w x l)
+    (hsum : ∀x,∑l,w x l=1) (E : Set Ω) (hE : MeasurableSet E) (J : Finset L) :
+    (finiteWeightedExtension μ w).real (E×ˢ(J : Set L))=∫x in E,∑l∈J,w x l ∂μ := by
+  rw [measureReal_finiteWeightedExtension μ w hw hw0 hsum _ (hE.prod J.measurableSet),
+    ←integral_indicator hE]
+  apply integral_congr_ae
+  filter_upwards [] with x
+  by_cases hx : x∈E
+  · simp only [Set.mem_prod,hx,true_and,Finset.mem_coe,Set.indicator_of_mem hx,←Finset.sum_filter,
+      Finset.filter_mem_eq_inter,Finset.univ_inter]
+  · simp only [Set.mem_prod,hx,false_and,↓reduceIte,Finset.sum_const_zero,Set.indicator_of_notMem hx]
+
+end FiniteLabelExtensions
+
+
+section MarkedMeasures
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+set_option synthInstance.maxSize 512
+open MeasureTheory Finset
+open scoped Classical ENNReal BigOperators
+variable {Ω : Type*} [MeasurableSpace Ω]
+
+lemma finite_withDensity_of_nonneg_integrable (μ : Measure Ω) {W : Ω → ℝ}
+    (hW : Integrable W μ) (hW0 : ∀x,0≤W x) : IsFiniteMeasure (μ.withDensity (fun x => ENNReal.ofReal (W x))) := by
+  apply isFiniteMeasure_withDensity
+  rw [←ofReal_integral_eq_lintegral_ofReal hW (ae_of_all _ hW0)]
+  exact ENNReal.ofReal_ne_top
+
+/-- The marked measure retains the original unnormalized set integral. -/
+theorem measureReal_withDensity_of_nonneg (μ : Measure Ω) {W : Ω → ℝ}
+    (hW : Integrable W μ) (hW0 : ∀x,0≤W x) (E : Set Ω) (hE : MeasurableSet E) :
+    (μ.withDensity (fun x => ENNReal.ofReal (W x))).real E=∫x in E,W x ∂μ := by
+  rw [measureReal_def,withDensity_apply _ hE,
+    ←ofReal_integral_eq_lintegral_ofReal hW.integrableOn (ae_of_all _ hW0),
+    ENNReal.toReal_ofReal (integral_nonneg hW0)]
+
+/-- Cauchy-Schwarz converts original joint probabilities into marked joint
+costs; the entire physical second moment is retained. -/
+theorem abs_marked_measure_tail_le (μ : Measure Ω) [IsFiniteMeasure μ]
+    {F : Ω → ℝ} (hF : MemLp F 2 μ) {M b : ℝ} (hM : 0≤M) (hb : 0≤b)
+    (hsecond : (∫x,(F x)^2 ∂μ)≤M^2) (E : Set Ω) (hE : MeasurableSet E)
+    (hprob : μ.real E≤b^2) :
+    (μ.withDensity (fun x => ENNReal.ofReal |F x|)).real E≤M*b := by
+  have hi : Integrable (fun x => |F x|) μ := by
+    simpa only [Real.norm_eq_abs] using (hF.integrable (by norm_num)).norm
+  rw [measureReal_withDensity_of_nonneg μ hi (fun x => abs_nonneg _) E hE]
+  have h := setIntegral_abs_le_sqrt hF E
+  apply h.trans
+  apply mul_le_mul
+  · exact (Real.sqrt_le_sqrt hsecond).trans_eq (Real.sqrt_sq hM)
+  · exact (Real.sqrt_le_sqrt hprob).trans_eq (Real.sqrt_sq hb)
+  · exact Real.sqrt_nonneg _
+  · exact hM
+
+end MarkedMeasures
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments
