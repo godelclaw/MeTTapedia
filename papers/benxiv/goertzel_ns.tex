@@ -545,6 +545,15 @@ physical work, and an invariant smaller-scale sector retains the original
 pressure problem. The required price must therefore keep joint transport,
 pressure and hidden phases; complete coupled-family payment remains open.
 
+Section~\ref{sec:current-unit-speed-pressure} tests a gradient-quotient
+observation against uniform-speed initial data. Actual unforced pressure
+redistributes speed and increases even the minimized fourth moment above
+its original value. The initial quotient gap cannot pay that history.
+An independent original vorticity bound does pay the full pressure and
+covariance histories on the invariant two-dimensional, three-component
+class. Its scalar vorticity maximum principle identifies the additional
+resource; it does not provide the missing general three-dimensional bound.
+
 \subsection{A sufficient estimate with the quantifiers visible}
 
 Write $\omega=\nabla\times u$ and
@@ -16452,6 +16461,165 @@ family coefficients. The uniform estimates and PDE arguments are analytic,
 not newly Lean-certified. Complete coupled-family payment, arbitrary
 histories and whole-space transfer remain open.
 
+\subsection{Uniform-speed pressure renewal and an original vorticity price}
+\label{sec:current-unit-speed-pressure}
+
+Minimizing a fourth moment over gradient additions removes information
+that the Leray projection cannot observe. It does not by itself pay
+physical pressure renewal. The following test retains an actual unforced
+history, uniform initial speed and the entire canonical pressure. A
+separate complete payment on the same invariant class identifies a
+resource that does suffice there.
+
+On the normalized period-$2\pi$ torus, for $0<|\varepsilon|\le1/16$ set
+\begin{equation}\label{eq:current-unit-speed-datum}
+ \begin{aligned}
+ v_1&=\sin z\,(1-3\varepsilon\cos y\cos^2z),\qquad
+ v_2=\varepsilon\sin y\cos^3z,\\
+ R&=1+6\varepsilon\cos y\sin^2z
+       -\varepsilon^2\cos^2z
+          (9\cos^2y\sin^2z+\sin^2y\cos^2z),\\
+ U_\varepsilon&=(\cos z\sqrt R,v_1,v_2).
+ \end{aligned}
+\end{equation}
+Here $R\ge1-6|\varepsilon|-10\varepsilon^2\ge75/128$.
+The datum is smooth and solenoidal, is independent of $x$, and changes
+sign under $z\mapsto z+\pi$, so its mean is zero. Direct substitution
+gives $|U_\varepsilon|^2=1$ pointwise.
+Its full zero-mean pressure is
+\begin{equation}\label{eq:current-unit-speed-pressure}
+ \begin{aligned}
+ p_\varepsilon
+ &=\varepsilon\cos y
+       \left(\frac34+\frac{\cos2z}{5}+\frac{\cos4z}{68}\right)\\
+ &\quad-\varepsilon^2\left[\frac{15\cos2z}{64}
+                  +\frac{3\cos4z}{32}+\frac{\cos6z}{64}
+       +\cos2y\left(\frac9{32}+\frac{3\cos2z}{16}
+                           +\frac{3\cos4z}{160}\right)\right].
+ \end{aligned}
+\end{equation}
+The first velocity component contributes no pressure source because
+$\partial_x=0$. For $g=U_\varepsilon\cdot\nabla p_\varepsilon$,
+independent Fourier and circle-polynomial calculations give
+\begin{equation}\label{eq:current-unit-speed-pressure-square}
+ \int g=0,\qquad
+ c_\varepsilon:=\int g^2
+ =\frac{\varepsilon^2
+      (10593873\varepsilon^4+75995952\varepsilon^2+51035648)}
+       {473497600}>0.
+\end{equation}
+
+\paragraph{A lower bound that survives every gradient choice.}
+For solenoidal $u$ define
+\[
+ J_4(u)=\inf_\phi\int|u+\nabla\phi|^4,\qquad
+ E(u)=\int|u|^2,\qquad M_{4/3}(u)=\int|u|^{4/3},
+\]
+where the potentials are periodic with $\nabla\phi\in L^4$.
+The quotient viewpoint also appears in the
+\href{https://arxiv.org/html/2608.16915v1}{Serrin--Weber criterion}.
+Here no regularity of a minimizing potential is required:
+$\int u\cdot(u+\nabla\phi)=E(u)$ and H\"older give
+\begin{equation}\label{eq:current-gauge-quotient-lower}
+ \frac{E(u)^4}{M_{4/3}(u)^3}\le J_4(u)\le F(u)
+ \qquad(E(u)>0).
+\end{equation}
+Initially $E=M_{4/3}=J_4=F=1$. Along the actual smooth Euler evolution
+from $U_\varepsilon$, $E(t)=1$ and
+$\partial_t|u|^2|_{t=0}=-2g$, since the initial squared speed is constant.
+Differentiating the spatial moments yields
+\begin{equation}\label{eq:current-gauge-quotient-renewal}
+ \begin{aligned}
+ M_{4/3}(t)&=1-\frac49c_\varepsilon t^2+O(t^3),\\
+ \frac{E(t)^4}{M_{4/3}(t)^3}
+    &=1+\frac43c_\varepsilon t^2+O(t^3),\\
+ F(t)&=1+4c_\varepsilon t^2+O(t^3).
+ \end{aligned}
+\end{equation}
+The energy constraint retains the second-time-derivative terms in these
+expansions. In particular the lower bound for $J_4$ is strictly above
+its original value at a sufficiently small fixed positive Euler time.
+
+Uniform local smooth existence and the smooth inviscid limit transfer
+this strict comparison to actual NS solutions $u^\mu$ at all sufficiently
+small positive viscosities $\mu$. For any prescribed $\nu>0$ and $H>0$,
+take $u(x,t)=a u^{\nu/a}(x,at)$ with finite $a$ sufficiently large.
+Then the comparison occurs before $H$ at viscosity $\nu$, and
+\[
+ J_4(u(t))>a^4=F(u_0)=J_4(u_0).
+\]
+The finite amplitude threshold is not numerically evaluated. Frequency
+dilation $N$ uses $\mu=\nu N/a$ and $t=\tau/(aN)$; the same moment
+comparison follows from normalized integer-cover integration. At $N=2$
+actual translation invariance also gives $Q_G=F$ on every prefix.
+
+Thus the specific allowance $B_{\rm gap}=F(u_0)-J_4(u_0)$ cannot ensure
+$J_4(u(t))\le F(u_0)$, or a stronger estimate that also retains
+nonnegative dissipation. Pressure has redistributed a uniform speed
+distribution while preserving Euler kinetic energy, and the effect
+survives positive viscosity with decreasing kinetic energy. A larger
+full-datum allowance is not refuted.
+
+\paragraph{Complete payment using the original planar vorticity.}
+For any smooth mean-zero datum independent of $x$, the actual invariant
+equations for $u=(f(y,z,t),v(y,z,t))$ are planar NS for $v$, passive
+advection--diffusion for $f$, and
+\[
+ \partial_t\zeta+v\cdot\nabla\zeta=\nu\Delta\zeta,
+ \qquad\zeta=\partial_yv_2-\partial_zv_1.
+\]
+The maximum principles and periodic Biot--Savart estimate therefore give
+on every available smooth prefix
+\begin{equation}\label{eq:current-planar-original-speed}
+ \|u(t)\|_\infty^2\le M^2,
+ \qquad M^2=\|f_0\|_\infty^2+49\|\zeta_0\|_\infty^2.
+\end{equation}
+For the vector Biot--Savart constant seven, express the kernel through
+the gradient heat kernel. Heat times $0<s<1$ cost at most
+$\int_0^1\sqrt\pi/(2\sqrt s)\,ds=\sqrt\pi<2$.
+For $s\ge1$, Fourier summation costs at most
+\[
+ \sum_{k\in\mathbb Z^2\setminus\{0\}}
+        \frac{e^{-|k|^2}}{|k|}
+ \le\left(1+\frac2{e-1}\right)^2-1\le\frac{40}{9}.
+\]
+The sum is below $58/9<7$, using $e>5/2$. All convolution and spatial
+norms here use normalized torus measure.
+
+Kinetic energy and $D_G\le12M^2\|\nabla u\|_2^2$ now supply
+\begin{equation}\label{eq:current-planar-full-pressure-price}
+ \begin{aligned}
+ F(t)&\le M^2E_0,\qquad \nu\int_0^tD_G\le6M^2E_0,\\
+ \int_0^t(\mathcal T_G+\mathcal P_G)
+    &\le 7M^2E_0-Q_G(u_0)=:B_G.
+ \end{aligned}
+\end{equation}
+The bank $R_G=B_G-\int_0^t(\mathcal T_G+\mathcal P_G)$ is nonnegative,
+and $(Q_G+R_G)'+\nu D_G=0$ on the entire original history. The full
+fourth-moment pressure work likewise has the allowance
+$B_F=7M^2E_0-F(u_0)$, since $D_1\le12M^2\|\nabla u\|_2^2$.
+No amplitude smallness or reset is used. For~\eqref{eq:current-unit-speed-datum},
+\[
+ \zeta_0=-\cos z+\varepsilon\cos y
+         \left(\tfrac32\cos z+\tfrac52\cos3z\right),
+\]
+so $\|\zeta_0\|_\infty\le1+4|\varepsilon|$ and
+$\|f_0\|_\infty\le1$. At $\varepsilon=1/16$ a coarse allowance before
+subtracting the initial observation is $8687/16$; amplitude $a$
+multiplies it by $a^4$.
+
+This recovers a known regular class with genuine planar pressure
+feedback. The third component is passive. In general three dimensions,
+vorticity has a stretching source and the scalar maximum principle
+used in~\eqref{eq:current-planar-original-speed} is unavailable.
+The complete independent coupled family remains unpaid. The successful
+bank is for $F$ and $Q_G$, not the differentiated nonlinear quotient's
+own diffusion. USP1--USP10 in \path{unit_speed_pressure_renewal.py}
+retain144 dependency pins and verify the pressure, independent
+polynomial calculation, moment coefficients, scaling and price algebra.
+The PDE transfer, H\"older and kernel estimates remain analytic;
+no numerical minimizing potential or new Lean PDE certificate is used.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -16485,6 +16653,10 @@ Finite spatial covariance
  & Analytic uniform norm and diffusion bounds; complete pressure-free
    transport price; exact phase, scale and original-family tests
  & Joint transport--pressure payment on the complete coupled family \\
+Uniform-speed pressure renewal
+ & Exact canonical pressure and independent moment checks; analytic
+   quotient-gap failure and complete original vorticity price in 2D3C
+ & Three-dimensional stretching lacks the scalar maximum principle \\
 Noisy trajectories and Jacobians
  & Periodic pathwise Lean construction; conditional covector pushdown
  & Brownian measure and stochastic identification \\

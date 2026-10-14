@@ -114,6 +114,21 @@ These analytic results and exact checks identify the required joint
 history; **complete coupled-family and arbitrary-data payment remain open**.
 No new Lean PDE theorem is claimed.
 
+The [uniform-speed pressure test](labs/README.md#uniform-speed-pressure-renewal-and-an-original-vorticity-price)
+shows that minimizing the fourth moment over gradient additions does not
+make its initial gap a sufficient reserve. An explicit mean-zero datum
+has uniform speed; actual positive-viscosity unforced evolution increases
+even the minimized moment above the original fourth moment. Pressure
+redistributes speed while kinetic energy decreases. A separate original
+vorticity bound pays the complete pressure and covariance histories on
+the invariant class of three-component flows independent of one coordinate,
+at every finite amplitude. This recovers a known regular class with genuine
+planar pressure feedback; its scalar vorticity maximum principle is the
+additional resource unavailable in arbitrary three-dimensional flow.
+The actual-history transfer and complete price are analytic, supported
+by independent exact Fourier and polynomial calculations. The full
+coupled-family and arbitrary-data payment remain open.
+
 The [original heat-parent reserve](labs/README.md#one-original-heat-parent-and-the-complete-generated-fluid)
 keeps the full generated fluid and its stochastic value on the same state:
 `u=heat(u0)+q`, with `q(0)=0`. A finite strain bank, determined entirely

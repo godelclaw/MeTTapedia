@@ -73601,3 +73601,118 @@ smooth prefix. Then the carried bank gives F<=8(Q_G(u0)+B0).
 The next estimate must retain the joint transport-and-pressure cost.
 
     python3 lean/navier-stokes/labs/finite_orbit_covariance.py
+
+## Uniform-speed pressure renewal and an original vorticity price
+
+`unit_speed_pressure_renewal.py` tests whether minimizing out a gradient
+can make the original fourth moment a complete pressure allowance. It
+constructs an actual-history obstruction and separately pays the full
+history on the same invariant 2D3C class using an original vorticity
+resource. The PDE arguments are analytic, not newly Lean-certified.
+
+On the normalized period-2pi torus, for 0<|e|<=1/16 define
+
+    v1=sin z (1-3e cos y cos^2 z),
+    v2=e sin y cos^3 z,
+    R=1+6e cos y sin^2 z
+        -e^2 cos^2 z (9cos^2 y sin^2 z+sin^2 y cos^2 z),
+    U_e=(cos z sqrt R,v1,v2).
+
+R>=75/128. The datum is smooth, solenoidal, independent of x, and changes
+sign under z -> z+pi, so its mean is zero. Its speed is identically one.
+The canonical pressure is
+
+    p=e cos y (3/4+cos(2z)/5+cos(4z)/68)
+      -e^2[15cos(2z)/64+3cos(4z)/32+cos(6z)/64
+             +cos(2y)(9/32+3cos(2z)/16+3cos(4z)/160)].
+
+This is the full three-dimensional pressure: the x-independent first
+component contributes no pressure source. For g=U_e.grad p,
+
+    mean g=0,
+    c_e=mean g^2
+       =e^2(10593873e^4+75995952e^2+51035648)/473497600>0.
+
+Exact Fourier convolution and independent circle-polynomial integration
+agree on this value and verify the complete pressure Poisson equation.
+
+For a solenoidal field define the gradient-quotient observation
+
+    J4(u)=inf_phi integral |u+grad phi|^4,
+    E=integral|u|^2, M43=integral|u|^(4/3), F=integral|u|^4.
+
+The quotient viewpoint is also used in the
+[Serrin--Weber criterion](https://arxiv.org/html/2608.16915v1#S7.SS1).
+Here the comparison needs no smooth minimizing potential. Orthogonality
+gives integral u.(u+grad phi)=E, and Holder gives
+
+    E^4/M43^3 <= J4(u) <= F(u).
+
+For U_e all four initial quantities E, M43, J4 and F equal one. On its
+actual smooth Euler evolution, energy stays one and
+(|u|^2)_t at t=0 equals -2g. The complete local expansions are
+
+    M43(t)=1-(4/9)c_e t^2+O(t^3),
+    E(t)^4/M43(t)^3=1+(4/3)c_e t^2+O(t^3),
+    F(t)=1+4c_e t^2+O(t^3).
+
+Thus even the minimized fourth moment exceeds its original value.
+Uniform local convergence of smooth NS solutions to this Euler solution
+preserves the strict comparison for sufficiently small positive viscosity
+mu. For every prescribed nu>0 and H>0, amplitude scaling
+u(x,t)=a u^(nu/a)(x,a t), with finite a sufficiently large, puts the same
+comparison inside H at viscosity nu. The amplitude threshold is finite
+but not numerically evaluated. These are actual unforced solution
+histories, not a truncated mode evolution. A frequency dilation N has
+mu=nu N/a and time t=tau/(aN). At N=2, actual translation invariance
+also gives Q_G=F throughout the history.
+
+The refuted price is precisely B_gap=F(u0)-J4(u0), proposed to keep
+J4(u(t))<=F(u0). It is zero on this constant-speed datum and cannot
+pay the reached increase. A larger allowance from the full datum is
+not refuted. No conclusion about unforced singularities follows.
+
+There is a complete positive price on the same invariant class. For any
+smooth mean-zero datum independent of x, write u=(f(y,z,t),v(y,z,t)).
+The actual planar vorticity zeta=partial_y v2-partial_z v1 obeys a scalar
+advection-diffusion equation, as does f. Maximum principles and the
+periodic Biot--Savart kernel give the original bound
+
+    ||u(t)||infty^2<=M^2,
+    M^2=||f0||infty^2+49||zeta0||infty^2.
+
+For the vector Biot--Savart constant seven, integrate the gradient heat
+kernel: times 0<s<1 cost at most sqrt(pi)<2; times s>=1 cost at most
+sum_(k!=0) exp(-|k|^2)/|k| <=40/9. Their sum is below seven.
+This estimate is on the normalized two-dimensional torus.
+
+Kinetic energy and the accepted full covariance balance now give, on
+EVERY available smooth prefix and with no amplitude smallness,
+
+    F(t)<=M^2 E0,
+    nu integral D_G <=6M^2 E0,
+    integral (Transport+Pressure)<=7M^2 E0-Q_G(u0)=B_G.
+
+R_G=B_G-integral(Transport+Pressure) remains nonnegative and
+(Q_G+R_G)_prime+nu D_G=0. The full fourth-moment pressure work has the
+corresponding allowance B_F=7M^2 E0-F(u0). Every later segment inherits
+the same original reserve. For the datum above,
+zeta0=-cos z+e cos y[(3/2)cos z+(5/2)cos(3z)], so
+||zeta0||infty<=1+4|e|. At e=1/16 a coarse allowance before subtracting
+the initial observation is 8687/16; amplitude a multiplies it by a^4.
+
+This is a payment for F and Q_G, not a bound on the differentiated
+nonlinear quotient's own diffusion. It recovers a known regular class:
+the two planar components retain nonlinear pressure feedback, while
+the third component is passive. In general 3D, vorticity has a stretching
+source and the scalar maximum principle used here is unavailable.
+The complete independent three-parent family remains unpaid.
+
+USP1--USP10 retain 144 dependency pins. They verify the pressure and
+vorticity formulas, physical scaling, positive square coefficient,
+independent polynomial calculation, scalar Taylor algebra and original
+price constants. Smooth PDE existence, the inviscid limit, Holder and
+the kernel estimates remain analytic. No numerical gradient minimizer
+is used as proof; no Lean declarations or axioms change.
+
+    python3 lean/navier-stokes/labs/unit_speed_pressure_renewal.py
