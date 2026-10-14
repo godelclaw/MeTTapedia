@@ -2,6 +2,7 @@ import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic
+import Mathlib.Topology.MetricSpace.Basic
 
 /-!
 # Counting connected vertex sets
@@ -351,6 +352,29 @@ theorem sum_rootedConnectedSets_le {V : Type*} [Fintype V] [DecidableEq V]
       apply mul_le_mul_of_nonneg_right _ (mul_nonneg hK (pow_nonneg hρ _))
       exact_mod_cast card_rootedConnectedSets_le G hdeg root k
     _ =_ := by rw [mul_pow,←pow_mul];ring
+
+/-- A connected vertex set controls geometric distance whenever each graph
+edge has uniformly bounded geometric length. -/
+theorem dist_le_card_of_connected {V X : Type*} [Fintype V] [DecidableEq V]
+    [PseudoMetricSpace X] (G : SimpleGraph V) [DecidableRel G.Adj] (f : V → X)
+    {r : ℝ} (hr : 0≤r) (hedge : ∀u v,G.Adj u v → dist (f u) (f v)≤r)
+    {S : Finset V} (hS : (G.induce (S : Set V)).Connected) {a b : V} (ha : a∈S) (hb : b∈S) :
+    dist (f a) (f b)≤(S.card:ℝ)*r := by
+  have hw {u v : S} (w : (G.induce (S : Set V)).Walk u v) :
+      dist (f u.val) (f v.val)≤(w.length:ℝ)*r := by
+    induction w with
+    | nil => simp
+    | @cons u v z huv w ih =>
+      have he := hedge u.val v.val huv
+      have ht := dist_triangle (f u.val) (f v.val) (f z.val)
+      simp only [SimpleGraph.Walk.length_cons,Nat.cast_add,Nat.cast_one]
+      linarith
+  apply (hS.preconnected ⟨a,ha⟩ ⟨b,hb⟩).elim_path
+  intro w
+  have hlen := w.isPath.length_lt
+  have hcard : Fintype.card (S : Set V)=S.card := Fintype.card_coe S
+  have hbnd : (w.val.length:ℝ)≤S.card := by exact_mod_cast (show w.val.length≤S.card by omega)
+  exact (hw w.val).trans (mul_le_mul_of_nonneg_right hbnd hr)
 
 #print axioms ConnectedCount.Connected.exists_closedWalk_cover_length_le
 #print axioms card_rootedConnectedSets_le

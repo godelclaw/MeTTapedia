@@ -23,6 +23,9 @@ at sufficient separation. A common envelope covers both signs and retains
 local incidence factorials. Its second moment pays rare-event indicators under
 the same original law. The entire fixed-distance covariance row, including
 diagonals, has a volume-uniform budget; the distant transported term remains.
+Marked protected bad connections have a spatially summable cost. An auxiliary
+thermal inner cutoff gives deterministic good-collar bounds uniform in beta;
+the fixed outer validity chart and the original Wilson law remain explicit.
 -/
 
 set_option autoImplicit false
@@ -2723,5 +2726,184 @@ theorem original_boundaryMayerEnvelope_connected_layer_le {I : Type*} [Fintype I
   rw [←Real.exp_nat_mul]
   congr 1
   ring
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+open Mettapedia.Combinatorics.PolymerGas
+
+lemma coTree_connected_distance_le_card (n : ℕ) (S : Finset (CoTreeLink n))
+    (hS : ((coTreeRegionGraph n).induce (S : Set (CoTreeLink n))).Connected)
+    {a b : CoTreeLink n} (ha : a∈S) (hb : b∈S) :
+    dist a.val.val b.val.val≤(S.card:ℝ) := by
+  simpa only [mul_one] using dist_le_card_of_connected (coTreeRegionGraph n) (fun l => l.val.val)
+    (r := 1) (by norm_num) (fun u v h => h.2) hS ha hb
+
+/-- A boundary family and a bad connection between two prescribed links are
+paid simultaneously under the original law. The sum is uniform in its size
+cutoff and in the spatial volume. -/
+theorem original_boundaryMayerEnvelope_connected_spatial_sum_le {I : Type*} [Fintype I] (n : ℕ)
+    {β r : ℝ} (hβ : couplingThreshold≤β) (hr : 0<r) (hrr : r≤fluctuationRadius)
+    (hβs : coordinateSourceThreshold r≤β)
+    (s : Finset (CoTreeLink n) → I → Finset (CoTreeLink n))
+    (hs : ∀B i,s B i⊆patternGoodRegion n B) (j k : I → CoTreeLink n)
+    (hcharge : ∀l∈Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n))),
+      (∑i : I,if l∈({j i,k i} : Finset (CoTreeLink n)) then boundaryPairCoefficient (j i) (k i) else 0)
+        ≤jointLogSourceScale/4) (a b : CoTreeLink n) (N : ℕ) :
+    let U := Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))
+    (∑m∈Finset.range N,∑S∈(rootedConnectedSets (coTreeRegionGraph n) a (m+1)).filter (fun S => b∈S),
+      ∫v in {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ},
+        boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1)≤
+      (boundaryFamilySourceBudget j k (jointLogSourceScale/2)*
+        Real.exp (((U.card:ℝ)*(256*Real.log 2097152))/2))*
+          Real.exp (-dist a.val.val b.val.val/2)/(Real.exp (1/2)-1) := by
+  let K := boundaryFamilySourceBudget j k (jointLogSourceScale/2)*
+    Real.exp ((((Finset.univ.biUnion (fun i : I => ({j i,k i} : Finset (CoTreeLink n)))).card:ℝ)*(256*Real.log 2097152))/2)
+  let w := fun S : Finset (CoTreeLink n) => ∫v in {v | S⊆(patternGoodRegion n (groupBad n r v))ᶜ},
+    boundaryMayerEnvelope n β r (s (groupBad n r v)) j k v ∂reducedLaw n β 1
+  have hK : 0≤K := mul_nonneg (boundaryFamilySourceBudget_nonneg j k
+    (div_nonneg jointLogSourceScale_pos.le (by norm_num))) (Real.exp_nonneg _)
+  have hw (S : Finset (CoTreeLink n)) : 0≤w S := integral_nonneg (fun v => boundaryMayerEnvelope_nonneg n β r _ j k v)
+  have hl (m : ℕ) : (∑S∈(rootedConnectedSets (coTreeRegionGraph n) a (m+1)).filter (fun S => b∈S),w S)≤
+      (K*Real.exp (-dist a.val.val b.val.val/2))*Real.exp (-((m+1:ℕ):ℝ)/2) := by
+    by_cases he : ∃S∈rootedConnectedSets (coTreeRegionGraph n) a (m+1),b∈S
+    · obtain ⟨S,hS,hb⟩ := he
+      have ht : a∈S ∧ S.card=m+1 ∧ ((coTreeRegionGraph n).induce (S : Set (CoTreeLink n))).Connected := by
+        simpa only [rootedConnectedSets,Finset.mem_filter,Finset.mem_univ,true_and] using hS
+      have hd := coTree_connected_distance_le_card n S ht.2.2 ht.1 hb
+      rw [ht.2.1] at hd
+      calc
+        _ ≤∑S∈rootedConnectedSets (coTreeRegionGraph n) a (m+1),w S :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _) (fun S _ _ => hw S)
+        _ ≤K*Real.exp (-((m+1:ℕ):ℝ)) :=
+          original_boundaryMayerEnvelope_connected_layer_le n hβ hr hrr hβs s hs j k hcharge a (m+1)
+        _ ≤_ := by
+          conv_rhs => rw [mul_assoc,←Real.exp_add]
+          apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hK
+          linarith
+    · have hf : (rootedConnectedSets (coTreeRegionGraph n) a (m+1)).filter (fun S => b∈S)=∅ := by
+        apply Finset.eq_empty_iff_forall_notMem.mpr
+        intro S hS
+        exact he ⟨S,(Finset.mem_filter.mp hS).1,(Finset.mem_filter.mp hS).2⟩
+      rw [hf,Finset.sum_empty]
+      positivity
+  have hq0 : 0≤Real.exp (-(1/2:ℝ)) := (Real.exp_pos _).le
+  have hq1 : Real.exp (-(1/2:ℝ))<1 := Real.exp_lt_one_iff.mpr (by norm_num)
+  change (∑m∈Finset.range N,∑S∈(rootedConnectedSets (coTreeRegionGraph n) a (m+1)).filter (fun S => b∈S),w S)≤
+    (K*Real.exp (-dist a.val.val b.val.val/2))/(Real.exp (1/2)-1)
+  apply (Finset.sum_le_sum (fun m _ => hl m)).trans
+  rw [←Finset.mul_sum]
+  have heq (m : ℕ) : Real.exp (-((m+1:ℕ):ℝ)/2)=(Real.exp (-(1/2:ℝ)))^(m+1) := by
+    rw [←Real.exp_nat_mul]
+    congr 1
+    ring
+  simp_rw [heq]
+  have hg := sum_geometric_shift_le hq0 hq1 N
+  apply (mul_le_mul_of_nonneg_left hg (mul_nonneg hK (Real.exp_nonneg _))).trans_eq
+  rw [Real.exp_neg]
+  field_simp
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonPatchGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonSmallField
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- An auxiliary inner cutoff. The outer validity radius remains fixed. -/
+def thermalRadius (A β : ℝ) : ℝ := Real.sqrt (A/β)
+lemma thermalRadius_pos {A β : ℝ} (hA : 0<A) (hβ : 0<β) : 0<thermalRadius A β :=
+  Real.sqrt_pos.mpr (div_pos hA hβ)
+lemma thermalRadius_scaled_sq {A β : ℝ} (hA : 0≤A) (hβ : 0<β) :
+    β*(thermalRadius A β)^2=A := by
+  unfold thermalRadius
+  rw [Real.sq_sqrt (div_nonneg hA hβ.le)]
+  field_simp
+
+def thermalCouplingThreshold (A : ℝ) : ℝ :=
+  max couplingThreshold (A/workingRadius^2)
+lemma thermalRadius_le_working {A β : ℝ} (hA : 0<A) (hβ : thermalCouplingThreshold A≤β) :
+    thermalRadius A β≤workingRadius := by
+  have hb : 0<β := couplingThreshold_pos.trans_le ((le_max_left _ _).trans hβ)
+  have hAB : A≤β*workingRadius^2 := (div_le_iff₀ (sq_pos_of_pos workingRadius_pos)).mp ((le_max_right _ _).trans hβ)
+  have hs := thermalRadius_scaled_sq hA.le hb
+  have hrr : (thermalRadius A β)^2≤workingRadius^2 := (mul_le_mul_iff_right₀ hb).mp (by nlinarith)
+  nlinarith [thermalRadius_pos hA hb,workingRadius_pos]
+
+/-- Amplitude sufficient to pay the unit-graph connected entropy and the
+square-root loss in the marked original-law estimate. -/
+def thermalSourceAmplitude : ℝ :=
+  (256*Real.log 2097152+2*(ballCardBound 2:ℝ)*(Real.log regionEntropy+1))/jointLogSourceScale
+lemma thermalSourceAmplitude_pos : 0<thermalSourceAmplitude := by
+  have hl : 0≤Real.log 2097152 := Real.log_nonneg (by norm_num)
+  have he := Real.log_nonneg regionEntropy_one_le
+  have hB : (0:ℝ)<ballCardBound 2 := by exact_mod_cast ballCardBound_pos 2
+  apply div_pos _ jointLogSourceScale_pos
+  nlinarith
+lemma coordinateBadSourceCost_thermal {A β : ℝ} (hA : 0≤A) (hβ : 0<β) :
+    coordinateBadSourceCost β (thermalRadius A β)=jointLogSourceScale*A-256*Real.log 2097152 := by
+  unfold coordinateBadSourceCost
+  rw [mul_assoc,thermalRadius_scaled_sq hA hβ]
+lemma thermal_source_threshold {A β : ℝ} (hA : thermalSourceAmplitude≤A) (hβ : 0<β) :
+    coordinateSourceThreshold (thermalRadius A β)≤β := by
+  have hA0 := thermalSourceAmplitude_pos.trans_le hA
+  have hr := thermalRadius_pos hA0 hβ
+  apply (div_le_iff₀ (mul_pos jointLogSourceScale_pos (sq_pos_of_pos hr))).mpr
+  have ha := (div_le_iff₀ jointLogSourceScale_pos).mp hA
+  have hs := thermalRadius_scaled_sq hA0.le hβ
+  calc
+    _ ≤A*jointLogSourceScale := ha
+    _ =β*(jointLogSourceScale*(thermalRadius A β)^2) := by
+      rw [show β*(jointLogSourceScale*(thermalRadius A β)^2)=jointLogSourceScale*(β*(thermalRadius A β)^2) by ring,hs]
+      ring
+
+/-- Every admissible collar history has the same deterministic bound at the
+thermal cutoff. No averaging over the history is required. -/
+theorem abs_thermal_boundaryDifference_le (n : ℕ) {A β : ℝ} (hA : 0<A)
+    (hβ : thermalCouplingThreshold A≤β) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hc : ∀l∈interactionCollar n s,‖b l‖≤thermalRadius A β) (j k : CoTreeLink n) :
+    |frozenBoundaryDifference n β (thermalRadius A β) s (collarExterior n s b) j k|≤
+      A*boundaryPairCoefficient j k := by
+  have hbc : couplingThreshold≤β := (le_max_left _ _).trans hβ
+  have hb := couplingThreshold_pos.trans_le hbc
+  have hr := thermalRadius_pos hA hb
+  have hrr := (thermalRadius_le_working hA hβ).trans workingRadius_le
+  have h := abs_frozenBoundaryDifference_collar_product_le n hbc hr hrr s b hc j k
+  have hn := collarExterior_norm_le n s b hr.le hc
+  have hprod := mul_le_mul (hn j) (hn k) (norm_nonneg _) hr.le
+  have hs := thermalRadius_scaled_sq hA.le hb
+  apply h.trans
+  have hm := mul_le_mul_of_nonneg_left hprod
+    (show 0≤512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
+      Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val)*β by positivity)
+  unfold boundaryPairCoefficient
+  convert hm using 1
+  · ring
+  · calc
+      _ =(512*(Real.exp Spatial.covarianceRate+Real.exp (Spatial.heatBathRate/2))*
+          Real.exp (-Spatial.covarianceRate*dist j.val.val k.val.val))*(β*(thermalRadius A β)^2) := by rw [hs];ring
+      _ =_ := by ring
+
+/-- A finite collection of arbitrary admissible collar histories is controlled
+pointwise, without a degree cap, factorial incidence loss, or independence. -/
+theorem thermal_boundaryMayer_family_le {I : Type*} [Fintype I] (n : ℕ) {A β : ℝ}
+    (hA : 0<A) (hβ : thermalCouplingThreshold A≤β) (s : I → Finset (CoTreeLink n))
+    (b : I → LogField n) (hc : ∀i l,l∈interactionCollar n (s i) → ‖b i l‖≤thermalRadius A β)
+    (j k : I → CoTreeLink n) (σ : I → ℝ) (hσ : ∀i,|σ i|≤1) :
+    (∏i : I,|Real.exp (σ i*frozenBoundaryDifference n β (thermalRadius A β) (s i)
+      (collarExterior n (s i) (b i)) (j i) (k i))-1|)≤
+      ∏i : I,(Real.exp (A*boundaryPairCoefficient (j i) (k i))-1) := by
+  apply Finset.prod_le_prod (fun _ _ => abs_nonneg _)
+  intro i hi
+  apply (abs_exp_mul_sub_one_le_exp_abs_sub_one (hσ i) _).trans
+  exact sub_le_sub_right (Real.exp_le_exp.mpr (abs_thermal_boundaryDifference_le n hA hβ (s i) (b i) (hc i) (j i) (k i))) 1
+
+/-- The bad-pattern cost at the auxiliary inner radius is uniform in beta
+and volume. The law is still the original unconditioned Wilson law. -/
+theorem reduced_thermal_bad_tail_le (n : ℕ) {A β : ℝ} (hA : 0<A) (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) :
+    (reducedLaw n β 1).real {v | S⊆groupBad n (thermalRadius A β) v}≤
+      Real.exp (-(jointLogSourceScale*A-256*Real.log 2097152)*(S.card:ℝ)) := by
+  simpa only [coordinateBadSourceCost_thermal hA.le hβ] using
+    reduced_groupBad_tail_le n hβ (thermalRadius_pos hA hβ) S
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

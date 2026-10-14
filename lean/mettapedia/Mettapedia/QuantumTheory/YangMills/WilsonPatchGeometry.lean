@@ -6,7 +6,9 @@ import Mettapedia.QuantumTheory.YangMills.CalibrationSeparation
 Changing link variables in a patch affects only its incident plaquettes.
 The union of their four-link supports is a radius-one collar, with cardinality
 at most `16 d²` times the patch size. Two such collars lose at most two units
-of separation. All constants are independent of the torus volume.
+of separation. Polynomial ball growth follows from the exponential count
+with a radius-dependent counting parameter. All constants are independent
+of the torus volume.
 -/
 set_option autoImplicit false
 noncomputable section
@@ -28,23 +30,74 @@ def linkBall (r : ℝ) (l : Link d n) : Finset (Link d n) :=
 theorem linkBall_nonempty {r : ℝ} (hr : 0 ≤ r) (l : Link d n) :
     (linkBall r l).Nonempty := ⟨l, by simpa using hr⟩
 
+open StrongCouplingCrossing
+
+private lemma one_sub_exp_neg_ge_half {x : ℝ} (hx : 0≤x) (hx1 : x≤1) :
+    x/2≤1-Real.exp (-x) := by
+  have h := mul_le_mul_of_nonneg_right (Real.add_one_le_exp x) (Real.exp_nonneg (-x))
+  rw [←Real.exp_add,add_neg_cancel,Real.exp_zero] at h
+  have he : Real.exp (-x)≤1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr hx)
+  nlinarith [mul_nonneg (sub_nonneg.mpr hx1) (sub_nonneg.mpr he)]
+
+/-- The exponential counting parameter can be chosen to match the radius. -/
+theorem card_linkBall_le_weighted {d n : ℕ} (hd : 0<d) {a : ℝ} (ha : 0<a)
+    (r : ℝ) (l : Link d n) :
+    ((linkBall r l).card:ℝ)≤Real.exp (a*r)*exponentialVolumeBound d a := by
+  calc
+    _ =∑k∈linkBall r l,(1:ℝ) := by simp
+    _ ≤∑k∈linkBall r l,Real.exp (a*r)*Real.exp (-a*dist l k) := by
+      apply Finset.sum_le_sum
+      intro k hk
+      rw [←Real.exp_add]
+      exact Real.one_le_exp (by nlinarith [mem_linkBall.mp hk])
+    _ ≤∑k : Link d n,Real.exp (a*r)*Real.exp (-a*dist l k) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => by positivity)
+    _ =Real.exp (a*r)*(∑k : Link d n,Real.exp (-a*dist l k)) := (Finset.mul_sum _ _ _).symm
+    _ ≤_ := mul_le_mul_of_nonneg_left (sum_exp_dist_le hd ha l) (Real.exp_nonneg _)
+
+/-- Polynomial torus ball growth, uniform in the side length, obtained by
+optimizing the existing exponential count. Direction multiplicity is retained. -/
+theorem card_linkBall_polynomial_le {d n : ℕ} (hd : 0<d) {r : ℝ} (hr : 0≤r)
+    (l : Link d n) :
+    ((linkBall r l).card:ℝ)≤Real.exp 1*(d:ℝ)*(4*(d:ℝ)*(r+1))^d := by
+  have hd0 : (0:ℝ)<d := by exact_mod_cast hd
+  have hd1 : (1:ℝ)≤d := by exact_mod_cast hd
+  have hr1 : 0<r+1 := by linarith
+  let a := 1/(r+1)
+  have ha : 0<a := one_div_pos.mpr hr1
+  have ha1 : a≤1 := (div_le_iff₀ hr1).mpr (by linarith)
+  let x := a/(d:ℝ)
+  have hx : 0<x := div_pos ha hd0
+  have hx1 : x≤1 := (div_le_iff₀ hd0).mpr (by linarith)
+  have hh := one_sub_exp_neg_ge_half hx.le hx1
+  have hinv := inv_anti₀ (half_pos hx) hh
+  have hy : 0≤1-Real.exp (-x) := le_trans (by positivity) hh
+  have he : 2*(1-Real.exp (-x))⁻¹≤4*(d:ℝ)*(r+1) := by
+    apply (mul_le_mul_of_nonneg_left hinv (show (0:ℝ)≤2 by norm_num)).trans_eq
+    dsimp only [x,a]
+    field_simp
+    ring
+  have hvol : exponentialVolumeBound d a≤(d:ℝ)*(4*(d:ℝ)*(r+1))^d := by
+    unfold exponentialVolumeBound
+    apply mul_le_mul_of_nonneg_left _ hd0.le
+    exact pow_le_pow_left₀ (mul_nonneg (by norm_num) (inv_nonneg.mpr hy)) he d
+  have hexp : Real.exp (a*r)≤Real.exp 1 := by
+    apply Real.exp_le_exp.mpr
+    dsimp only [a]
+    have h : r/(r+1)≤1 := (div_le_iff₀ hr1).mpr (by linarith)
+    simpa only [one_div,div_eq_mul_inv,one_mul,mul_comm] using h
+  have h := card_linkBall_le_weighted hd ha r l
+  apply h.trans
+  have hb : 0≤(d:ℝ)*(4*(d:ℝ)*(r+1))^d := by positivity
+  exact (mul_le_mul_of_nonneg_left hvol (Real.exp_nonneg _)).trans
+    ((mul_le_mul_of_nonneg_right hexp hb).trans_eq (by ring))
+
 /-- The exponential volume estimate gives an explicit finite ball bound,
 with no dependence on the torus side length. -/
 theorem card_linkBall_le (hd : 0 < d) (r : ℝ) (l : Link d n) :
     ((linkBall r l).card : ℝ) ≤ Real.exp r * exponentialVolumeBound d 1 := by
-  calc
-    _ = ∑ k ∈ linkBall r l, (1 : ℝ) := by simp
-    _ ≤ ∑ k ∈ linkBall r l, Real.exp r * Real.exp (-dist l k) := by
-      apply sum_le_sum
-      intro k hk
-      rw [← Real.exp_add]
-      exact Real.one_le_exp (by linarith [mem_linkBall.mp hk])
-    _ ≤ ∑ k : Link d n, Real.exp r * Real.exp (-dist l k) :=
-      sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ ↦ by positivity)
-    _ = Real.exp r * ∑ k : Link d n, Real.exp (-dist l k) := (mul_sum _ _ _).symm
-    _ ≤ Real.exp r * exponentialVolumeBound d 1 :=
-      mul_le_mul_of_nonneg_left (by simpa using sum_exp_dist_le hd (by norm_num : (0 : ℝ) < 1) l)
-        (Real.exp_pos _).le
+  simpa only [one_mul,neg_one_mul] using
+    card_linkBall_le_weighted hd (by norm_num : (0:ℝ)<1) r l
 
 theorem separation_linkBall {r s : ℝ} (hr : 0 ≤ r) (hs : 0 ≤ s)
     (l m : Link d n) :

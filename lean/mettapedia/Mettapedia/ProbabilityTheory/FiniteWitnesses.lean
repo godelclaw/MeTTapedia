@@ -1,5 +1,6 @@
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Finset.Max
@@ -251,6 +252,86 @@ lemma prod_exp_sub_one_le_weighted_source {I W : Type*} [Fintype I] [DecidableEq
   rw [show t/2*(∑w∈Finset.univ.biUnion N,x w)+t/2*(∑w∈Finset.univ.biUnion N,x w)=
     t*(∑w∈Finset.univ.biUnion N,x w) by ring]
 
+lemma abs_log_le_twice_sub_one {x : ℝ} (hx : 0<x) (h : |x-1|≤1/2) :
+    |Real.log x|≤2*|x-1| := by
+  have hx2 : 1/2≤x := by linarith [(abs_le.mp h).1]
+  have hu := Real.log_le_sub_one_of_pos hx
+  have hl := Real.log_le_sub_one_of_pos (inv_pos.mpr hx)
+  rw [Real.log_inv] at hl
+  apply abs_le.mpr
+  constructor
+  · have hi : x⁻¹-1≤2*|x-1| := by
+      apply (mul_le_mul_iff_left₀ hx).mp
+      have hxx : (x⁻¹-1)*x=1-x := by field_simp
+      rw [hxx]
+      have htwo : |x-1|≤(2*|x-1|)*x := by nlinarith [abs_nonneg (x-1)]
+      nlinarith [neg_le_abs (x-1)]
+    linarith
+  · linarith [le_abs_self (x-1),abs_nonneg (x-1)]
+
+/-- A mixed finite change is the sum of singleton mixed changes over the
+second patch. The base set may already contain other integrated variables. -/
+lemma abs_singleton_set_difference_le_sum {ι : Type*} [DecidableEq ι]
+    (F : Finset ι → ℝ) (c : ι → ℝ) (H B : Finset ι) (a : ι)
+    (hHB : Disjoint H B) (haH : a∉H) (haB : a∉B)
+    (hstep : ∀K : Finset ι,∀b∈B,a∉K → b∉K →
+      |F (insert b (insert a K))-F (insert a K)-F (insert b K)+F K|≤c b) :
+    |F (insert a (H∪B))-F (insert a H)-F (H∪B)+F H|≤∑b∈B,c b := by
+  induction B using Finset.induction_on with
+  | empty => simp
+  | @insert b B hb ih =>
+    have hHB' : Disjoint H B := hHB.mono_right (Finset.subset_insert _ _)
+    have haB' : a∉B := fun h => haB (Finset.mem_insert_of_mem h)
+    have hi := ih hHB' haB' (fun K k hk => hstep K k (Finset.mem_insert_of_mem hk))
+    have haK : a∉H∪B := by simpa only [Finset.mem_union,not_or] using And.intro haH haB'
+    have hbH : b∉H := fun h => Finset.disjoint_left.mp hHB h (Finset.mem_insert_self _ _)
+    have hbK : b∉H∪B := by simpa only [Finset.mem_union,not_or] using And.intro hbH hb
+    have hs := hstep (H∪B) b (Finset.mem_insert_self _ _) haK hbK
+    have he : F (insert a (H∪insert b B))-F (insert a H)-F (H∪insert b B)+F H=
+        (F (insert b (insert a (H∪B)))-F (insert a (H∪B))-F (insert b (H∪B))+F (H∪B))+
+        (F (insert a (H∪B))-F (insert a H)-F (H∪B)+F H) := by
+      simp only [Finset.union_insert,Finset.insert_comm]
+      ring
+    rw [he,Finset.sum_insert hb]
+    exact (abs_add_le _ _).trans (add_le_add hs hi)
+
+/-- Uniform singleton mixed differences control two arbitrary disjoint
+patches by an additive pair kernel, with no exponential patch-size loss. -/
+lemma abs_set_mixed_difference_le_sum {ι : Type*} [DecidableEq ι]
+    (F : Finset ι → ℝ) (c : ι → ι → ℝ) (H A B : Finset ι)
+    (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (hstep : ∀K : Finset ι,∀a∈A,∀b∈B,a∉K → b∉K →
+      |F (insert b (insert a K))-F (insert a K)-F (insert b K)+F K|≤c a b) :
+    |F (H∪A∪B)-F (H∪A)-F (H∪B)+F H|≤∑a∈A,∑b∈B,c a b := by
+  induction A using Finset.induction_on with
+  | empty => simp
+  | @insert a A ha ih =>
+    have hHA' : Disjoint H A := hHA.mono_right (Finset.subset_insert _ _)
+    have hAB' : Disjoint A B := hAB.mono_left (Finset.subset_insert _ _)
+    have hi := ih hHA' hAB' (fun K a ha => hstep K a (Finset.mem_insert_of_mem ha))
+    have haH : a∉H := fun h => Finset.disjoint_left.mp hHA h (Finset.mem_insert_self _ _)
+    have haB : a∉B := Finset.disjoint_left.mp hAB (Finset.mem_insert_self _ _)
+    have haK : a∉H∪A := by simpa only [Finset.mem_union,not_or] using And.intro haH ha
+    have hKB : Disjoint (H∪A) B := Finset.disjoint_union_left.mpr ⟨hHB,hAB'⟩
+    have hs := abs_singleton_set_difference_le_sum F (c a) (H∪A) B a hKB haK haB
+      (fun K b hb => hstep K a (Finset.mem_insert_self _ _) b hb)
+    have he : F (H∪insert a A∪B)-F (H∪insert a A)-F (H∪B)+F H=
+        (F (insert a ((H∪A)∪B))-F (insert a (H∪A))-F ((H∪A)∪B)+F (H∪A))+
+        (F (H∪A∪B)-F (H∪A)-F (H∪B)+F H) := by
+      simp only [Finset.union_insert,Finset.insert_union]
+      ring
+    rw [he,Finset.sum_insert ha]
+    exact (abs_add_le _ _).trans (add_le_add hs hi)
+
+lemma sum_geometric_shift_le {q : ℝ} (hq0 : 0≤q) (hq : q<1) (N : ℕ) :
+    (∑k∈Finset.range N,q^(k+1))≤q/(1-q) := by
+  simp only [pow_succ,←Finset.sum_mul]
+  have hs : (∑k∈Finset.range N,q^k)≤1/(1-q) := by
+    have hsum := geom_sum_mul q N
+    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+    nlinarith [pow_nonneg hq0 N]
+  exact (mul_le_mul_of_nonneg_right hs hq0).trans_eq (by ring)
+
 variable {Ω V W : Type*} [MeasurableSpace Ω] [Fintype V]
   [DecidableEq V] [DecidableEq W] (μ : Measure Ω) [IsFiniteMeasure μ]
 
@@ -346,11 +427,6 @@ theorem connected_layers_sum_le (G : SimpleGraph V) [DecidableRel G.Adj]
   have hq0 : 0≤q := mul_nonneg (sq_nonneg _) hρ
   apply (Finset.sum_le_sum (fun k _ => connected_layer_le μ G hdeg B hρ hbad root (k+1))).trans
   change (∑k∈Finset.range N,q^(k+1))≤q/(1-q)
-  simp only [pow_succ,←Finset.sum_mul]
-  have hs : (∑k∈Finset.range N,q^k)≤1/(1-q) := by
-    have hsum := geom_sum_mul q N
-    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
-    nlinarith [pow_nonneg hq0 N]
-  exact (mul_le_mul_of_nonneg_right hs hq0).trans_eq (by ring)
+  exact sum_geometric_shift_le hq0 hq N
 
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

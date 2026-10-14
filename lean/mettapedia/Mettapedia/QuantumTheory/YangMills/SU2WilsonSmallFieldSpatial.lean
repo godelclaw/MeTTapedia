@@ -23,6 +23,8 @@ above the fixed threshold, and chart radius below the fixed positive radius.
 The estimates apply both to the full product-ball chart and to frozen regions
 with admissible exterior data. Boundary differentiation retains its direct
 contact and covariance correction, with shifted means explicit in the budgets.
+Separated changes of the integrated region also have an additive spatial
+log-normalizer bound at zero exterior, uniform in the intermediate region.
 These estimates alone do not reconstruct covariance under the unconditioned law.
 -/
 set_option autoImplicit false
@@ -2507,6 +2509,104 @@ theorem zero_boundary_patch_normalizer_ratio_le (n : ℕ) {β r : ℝ} (hβ : co
       · exact integral_nonneg (fun _ => Real.exp_nonneg _)
       · exact Real.exp_nonneg _
     _ =_ := by rw [←Real.exp_add];congr 2;ring
+
+open SU2WilsonCoordinates SU2WilsonBlockPilot StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.FiniteWitnesses
+open CompactTransferGap WilsonPinnedIntegral WilsonBlockElimination
+
+/-- Exact zero-exterior log normalizer with the normalized compact product
+reference. Region-dependent reference volumes remain in this definition. -/
+def zeroExteriorLogNormalizer (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (H : Finset (CoTreeLink n)) : ℝ :=
+  let _ := closedBallProbability_probability (E := Vector) hr
+  Real.log (average (closedBallProbability (E := Vector) r) Hᶜ (compactWeight n β hr hrπ)
+    (fun _ => compactZero hr.le))
+
+def boundaryLogRatioConstant : ℝ :=
+  131072*boundaryPartitionRowConstant*Real.exp 3
+lemma boundaryLogRatioConstant_pos : 0<boundaryLogRatioConstant := by
+  unfold boundaryLogRatioConstant
+  exact mul_pos (mul_pos (by norm_num) boundaryPartitionRowConstant_pos) (Real.exp_pos _)
+
+/-- Fixed separation at which both the source and the logarithm estimates
+apply. It is independent of volume, coupling, and the integrated region. -/
+def boundaryLogRatioDistance : ℝ :=
+  max boundaryPatchSourceDistance (Real.log boundaryLogRatioConstant/spatialRate)
+
+lemma boundaryLogRatio_small {R : ℝ} (hR : boundaryLogRatioDistance≤R) :
+    boundaryLogRatioConstant*Real.exp (-spatialRate*R)≤1 := by
+  have hC := boundaryLogRatioConstant_pos
+  have hlog : Real.log boundaryLogRatioConstant≤spatialRate*R := by
+    have h := (le_max_right boundaryPatchSourceDistance (Real.log boundaryLogRatioConstant/spatialRate)).trans hR
+    exact (div_le_iff₀ spatialRate_pos).mp h |>.trans_eq (mul_comm _ _)
+  calc
+    _ ≤boundaryLogRatioConstant*Real.exp (-Real.log boundaryLogRatioConstant) := by
+      gcongr
+      linarith
+    _ =1 := by rw [Real.exp_neg,Real.exp_log boundaryLogRatioConstant_pos,mul_inv_cancel₀ hC.ne']
+
+/-- The bound is uniform in the accumulated integration region H. This
+uniformity permits telescoping arbitrary disjoint patches. -/
+theorem zero_boundary_singleton_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (H : Finset (CoTreeLink n)) (j k : CoTreeLink n) (hj : j∉H) (hk : k∉H) (hjk : j≠k)
+    (hsep : boundaryLogRatioDistance≤dist j.val.val k.val.val) :
+    |zeroExteriorLogNormalizer n β hr hrπ (insert k (insert j H))-
+      zeroExteriorLogNormalizer n β hr hrπ (insert j H)-
+      zeroExteriorLogNormalizer n β hr hrπ (insert k H)+zeroExteriorLogNormalizer n β hr hrπ H|≤
+      boundaryLogRatioConstant*Real.exp (-spatialRate*dist j.val.val k.val.val) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  let ν := closedBallProbability (E := Vector) r
+  let W := compactWeight n β hr hrπ
+  let b : CompactField n r := fun _ => compactZero hr.le
+  let Z (S : Finset (CoTreeLink n)) := average ν Sᶜ W b
+  let K := Z (insert k (insert j H))*Z H/(Z (insert j H)*Z (insert k H))
+  have hZ (S : Finset (CoTreeLink n)) : 0<Z S := average_pos ν Sᶜ W (compactWeight_pos n β hr hrπ) b
+  have hK : 0<K := div_pos (mul_pos (hZ _) (hZ _)) (mul_pos (hZ _) (hZ _))
+  have hHA : Disjoint H {j} := by simpa only [Finset.disjoint_singleton_right] using hj
+  have hHB : Disjoint H {k} := by simpa only [Finset.disjoint_singleton_right] using hk
+  have hAB : Disjoint ({j} : Finset (CoTreeLink n)) {k} := by simpa using hjk
+  have hR := (le_max_left boundaryPatchSourceDistance (Real.log boundaryLogRatioConstant/spatialRate)).trans hsep
+  have h := zero_boundary_patch_normalizer_ratio_le n hβ hr hrr hrπ H {j} {k} hHA hHB hAB
+    (dist j.val.val k.val.val) hR (by intro a ha c hc;rw [Finset.mem_singleton.mp ha,Finset.mem_singleton.mp hc])
+  have hbound : |K-1|≤(65536*boundaryPatchDecay (dist j.val.val k.val.val))*Real.exp 3 := by
+    simpa only [Finset.union_singleton,Finset.card_singleton,Nat.cast_one,show (3/2:ℝ)*(1+1)=3 by norm_num] using h
+  have hsmall := boundaryLogRatio_small hsep
+  have hhalf : |K-1|≤1/2 := by
+    unfold boundaryLogRatioConstant boundaryPatchDecay at *
+    nlinarith
+  have hlog := abs_log_le_twice_sub_one hK hhalf
+  have hid : Real.log K=zeroExteriorLogNormalizer n β hr hrπ (insert k (insert j H))-
+      zeroExteriorLogNormalizer n β hr hrπ (insert j H)-
+      zeroExteriorLogNormalizer n β hr hrπ (insert k H)+zeroExteriorLogNormalizer n β hr hrπ H := by
+    dsimp only [K]
+    rw [Real.log_div (mul_pos (hZ _) (hZ _)).ne' (mul_pos (hZ _) (hZ _)).ne',
+      Real.log_mul (hZ _).ne' (hZ _).ne',Real.log_mul (hZ _).ne' (hZ _).ne']
+    unfold zeroExteriorLogNormalizer
+    dsimp only [Z,ν,W,b]
+    ring
+  rw [←hid]
+  apply hlog.trans
+  have h2 := mul_le_mul_of_nonneg_left hbound (show (0:ℝ)≤2 by norm_num)
+  convert h2 using 1
+  unfold boundaryLogRatioConstant boundaryPatchDecay
+  ring
+
+/-- Additive spatial interaction of arbitrary disjoint region changes.
+Unlike the two-patch ratio envelope, this bound has no exponential loss in
+patch cardinality. All intermediate regions use their actual normalizers. -/
+theorem zero_boundary_patch_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : r≤fluctuationRadius) (hrπ : r<Real.pi)
+    (H A B : Finset (CoTreeLink n)) (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (hsep : ∀j∈A,∀k∈B,boundaryLogRatioDistance≤dist j.val.val k.val.val) :
+    |zeroExteriorLogNormalizer n β hr hrπ (H∪A∪B)-zeroExteriorLogNormalizer n β hr hrπ (H∪A)-
+      zeroExteriorLogNormalizer n β hr hrπ (H∪B)+zeroExteriorLogNormalizer n β hr hrπ H|≤
+      ∑j∈A,∑k∈B,boundaryLogRatioConstant*Real.exp (-spatialRate*dist j.val.val k.val.val) := by
+  apply abs_set_mixed_difference_le_sum _ _ H A B hHA hHB hAB
+  intro K j hj k hk hjK hkK
+  have hne : j≠k := by intro he;subst k;exact Finset.disjoint_left.mp hAB hj hk
+  exact zero_boundary_singleton_logNormalizer_le n hβ hr hrr hrπ K j k hjK hkK hne (hsep j hj k hk)
 
 end Spatial
 
