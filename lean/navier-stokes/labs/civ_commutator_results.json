@@ -1,0 +1,33 @@
+{
+  "source": "https://arxiv.org/abs/2609.20803v2",
+  "checks": [
+    "compact kernel right endpoint",
+    "compact kernel left endpoint",
+    "C1 extension at right endpoint",
+    "C1 extension at left endpoint",
+    "mollifier unit mass",
+    "mollifier zero first moment",
+    "mollifier second moment",
+    "complete transport kernel cancels constants",
+    "omitting divergence leaves the false constant error -a",
+    "quadratic scalar commutator tends to zero",
+    "kernel equals smoothing-transport commutator",
+    "physical meridional incompressibility",
+    "five-dimensional lifted divergence is 2V/R",
+    "transport energy retains minus one half of the lifted divergence"
+  ],
+  "passed": 14,
+  "kernel": "eta(z)=15/16 (1-z^2)^2 for |z|<=1, zero otherwise",
+  "affine_drift": "B(y)=a*y, div B=a",
+  "constant_scalar": {
+    "correct_commutator": "0",
+    "without_divergence_term": "-a"
+  },
+  "quadratic_scalar": {
+    "q": "y^2",
+    "commutator": "-2*a*epsilon**2/7"
+  },
+  "lifted_drift": "B(X,Z)=(a X,-2 a Z), X in R^4; div B=2a",
+  "scope": "exact local scalar and energy fixtures, not a proof of weak PDE comparison or an NS evolution",
+  "source_sha256": "d4b81a5e68b68d53d2509e9c4a4958923ebb2bea5efd10eb25c0ae58a84f68e9"
+}

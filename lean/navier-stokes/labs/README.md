@@ -74956,3 +74956,61 @@ do not establish weak-limit compactness, the source assumptions along
 arbitrary histories, or a full PDE theorem.
 
     python3 lean/navier-stokes/labs/civ_geometry.py
+
+## CIV transport commutator and partial diffusion
+
+`MettapediaNS.CIVTransportCommutator` and
+`MettapediaNS.CIVTransportConvergence` formalize the spatial commutator
+step of [CIV, Lemma 3.3](https://arxiv.org/abs/2609.20803v2). The actual
+transport/convolution difference is
+
+    R_epsilon = B.grad(eta_epsilon*q) - eta_epsilon*(B.grad q),
+    B.grad q = div(B q) - (div B) q  in the weak sense.
+
+For a Lipschitz B, a bounded weak divergence d and locally integrable q,
+the kernel identity reads
+
+    R_epsilon(x) = integral K_epsilon(x,y) q(y) dy,
+    K_epsilon(x,y) = D eta_epsilon(x-y)[B(x)-B(y)]
+                    + eta_epsilon(x-y) d(y).
+
+The modules prove that this kernel has zero integral. They therefore
+bound R by the local average oscillation of q. Shrinking compact support
+and uniform scaled bounds on the kernel's amplitude and weighted
+derivative give almost-everywhere convergence to zero, without assuming
+any derivative of q. Bounded q gives a uniform bound and convergence of
+the squared error integral on every finite-measure spatial region.
+Measurability of the actual kernel pairing is proved as well.
+
+The weak-divergence identity is tested against compact C1 functions;
+its construction from a Sobolev drift and the explicit instantiation of
+the scaled mollifier estimates remain separate adapters. The main
+commutator limit is derived, not assumed. The time-dependent
+argument also needs unit-mass kernels and recovery of q from its
+convolutions; neither property is needed for this commutator limit.
+The distributional time equation, weak time traces, positive-part
+comparison, barrier at infinity
+and ancient-limit conclusion are not established by these spatial
+components. No rate uniform over arbitrary NS histories is asserted.
+
+`civ_commutator.py` has fourteen exact checks. The compact C1 kernel
+`eta(z)=15(1-z^2)^2/16` on [-1,1] has unit mass and second moment 1/7.
+With `B(y)=a y`, its complete commutator annihilates a constant scalar.
+Omitting the divergence term creates the spurious error -a. On `q(y)=y^2`,
+the exact commutator is `-2a epsilon^2/7`, matching direct convolution.
+
+The remaining fixtures distinguish physical incompressibility from the
+lifted drift. The physical meridional field `V=a R, W=-2a Z` is
+divergence free in three dimensions. Its lift to `(X,Z)`, X in R4,
+has divergence 2a. An exact compact product test verifies
+`integral v B.grad v = -(1/2) integral (div B) v^2` in that lift.
+The affine fields are local fixtures and may be localized outside the
+tested supports; they are not globally bounded ancient NS solutions.
+
+This step preserves the correct internal transport when passing from
+rough histories to smooth observations. The paper's use of partial
+diffusion still requires the time-dependent energy comparison. Neither
+the symbolic fixtures nor the commutator convergence provides an
+original-data reserve for an arbitrary evolving geometric defect.
+
+    python3 lean/navier-stokes/labs/civ_commutator.py

@@ -18044,6 +18044,61 @@ vorticity on $\mathbb R^2$, with radial-only diffusion and decay
 $C|\tau|^{-1-h}$. The same comparison, followed by incompressibility,
 eliminates the selected deformation. Both cases are required.
 
+\paragraph{The certified spatial commutator step.}
+For a Lipschitz drift $B$, a bounded representative $d=\operatorname{div}B$
+satisfying weak integration by parts against compactly supported $C^1$
+tests, and a locally integrable scalar $q$, put
+\[
+ q_\epsilon(x)=\int\eta_\epsilon(x-y)q(y)\,dy,
+ \qquad
+ \mathcal R_\epsilon=B\cdot\nabla q_\epsilon
+                 -\eta_\epsilon*(B\cdot\nabla q).
+\]
+Here weak transport means $\operatorname{div}(Bq)-dq$. Its convolution
+is defined by integration against the derivative of the test kernel;
+no derivative of $q$ is assumed. The two new commutator modules identify
+the actual convolution derivative with
+\[
+ \mathcal R_\epsilon(x)=\int K_\epsilon(x,y)q(y)\,dy,\qquad
+ K_\epsilon=D\eta_\epsilon(x-y)[B(x)-B(y)]
+                   +\eta_\epsilon(x-y)d(y).
+\]
+Weak integration by parts proves $\int K_\epsilon(x,y)\,dy=0$.
+For kernels supported at radius $\epsilon$, with the usual bounds on
+$|\eta_\epsilon(z)|$ and $|z|\,|D\eta_\epsilon(z)|$, Lipschitz continuity
+pays the derivative's inverse scale. Consequently
+\[
+ |\mathcal R_\epsilon(x)|
+ \le \frac{C}{|B_\epsilon(x)|}\int_{B_\epsilon(x)}|q(y)-q(x)|\,dy\longrightarrow0
+ \quad\hbox{for almost every }x.
+\]
+The bound on the complete kernel is derived from the supplied kernel
+estimates and drift bounds; its cancellation and convergence are proved,
+not additional hypotheses. For bounded $q$, the same calculation gives
+$|\mathcal R_\epsilon|\le C\|q\|_\infty$ and hence
+$\int_K|\mathcal R_\epsilon|^2\to0$ on every finite-measure region $K$.
+The Lean proofs use convolution differentiation, weak integration by
+parts, Lebesgue differentiation and dominated convergence in any finite
+dimension, including the two lifted geometries above.
+
+The divergence term is essential. In one dimension, $B(y)=ay$ and the
+compact kernel $\eta(z)=15(1-z^2)^2/16$ on $[-1,1]$ give zero
+commutator on a constant scalar. Dropping $d=a$ would instead give
+the false error $-a$. For $q(y)=y^2$ the complete commutator is
+$-2a\epsilon^2/7$, agreeing with direct convolution. These are local
+fixtures; the affine drift itself is not globally bounded.
+
+This establishes the spatial error estimate used in Lemma~3.3.
+Constructing the weak-divergence representative from the stated Sobolev
+drift, instantiating the scaled kernel bounds, deriving the smoothed weak
+time equation and its traces, and proving the positive-part comparison
+remain explicit formal obligations. No time derivative or unproved
+comparison principle is hidden in the commutator hypotheses. The limit
+does not require unit mass; recovering $q$ from its convolutions does,
+and is a separate approximation step. The convergence
+has no uniform rate over arbitrary fluid histories and supplies no
+original-data payment by itself.
+
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
 \[
@@ -18231,6 +18286,11 @@ identity exclude a nonzero radius-independent axial derivative.
 At finite distance from the axis it also proves that the radial
 velocity vanishes. Zero limiting vorticity and the actual limiting
 divergence identities remain to be derived from the PDE limits.
+\texttt{CIVTransportCommutator} and \texttt{CIVTransportConvergence}
+prove the spatial regularization step described above, including the
+actual convolution identity and local mean-square convergence. Their
+kernel bounds and $C^1$ weak-divergence identity are stated assumptions;
+the distributional time comparison is not a conclusion of these modules.
 The exact checker \path{labs/civ_geometry.py} verifies rescaling,
 incompressibility, stretching and integration-by-parts identities,
 and the angular-defect example; finite symbolic checks do not certify
@@ -18244,7 +18304,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Distributional theorem open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Spatial commutator identity and convergence in Lean; weak time comparison open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\

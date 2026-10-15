@@ -43,6 +43,12 @@ calculus that excludes axial compression in both limiting geometries,
 after their vorticity has vanished. Solution analyticity,
 weak ancient-limit compactness and the local regularity argument remain
 separate formal obligations.
+`CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
+transport/convolution error, retain the weak divergence, and prove spatial
+almost-everywhere and local mean-square convergence under the stated
+scaled-kernel bounds. The transported scalar need not be differentiable.
+The weak time equation, time traces and partial-diffusion comparison remain
+separate from this spatial regularization step.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a
