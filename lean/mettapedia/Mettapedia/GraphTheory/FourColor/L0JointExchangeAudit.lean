@@ -5,6 +5,7 @@ import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
+import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -214,7 +215,32 @@ run_cmd do
        ``L0HexagonSupplierObstruction.after3_is_actual]),
     (``L0HexagonSupplierObstruction.literal_rim_reconstruction,
       [``L0RimCoclosure.literal_rim,
-       ``L0HexagonSupplierObstruction.terminal_extension])]
+       ``L0HexagonSupplierObstruction.terminal_extension]),
+    (``L0MinimumSupplierObstruction.halfTurn_twice, []),
+    (``L0MinimumSupplierObstruction.extension_halfTurn, []),
+    (``L0MinimumSupplierObstruction.halfTurn_ready_iff,
+      [``L0MinimumSupplierObstruction.extension_halfTurn]),
+    (``L0MinimumSupplierObstruction.reversed_locked, []),
+    (``L0MinimumSupplierObstruction.reversed_extends_path, []),
+    (``L0MinimumSupplierObstruction.reversed_no_two_phases,
+      [``L0HexagonSupplierObstruction.no_two_phases,
+       ``L0MinimumSupplierObstruction.halfTurn_ready_iff]),
+    (``L0MinimumSupplierObstruction.reversed_literal_rim,
+      [``L0MinimumSupplierObstruction.extension_halfTurn,
+       ``L0RimCoclosure.literal_rim]),
+    (``L0MinimumSupplierObstruction.fixedBoundary_iff_reversed_word,
+      [``L0MinimumSupplierObstruction.fixedBoundary_iff_word,
+       ``L0MinimumSupplierObstruction.halfTurn_twice]),
+    (``L0MinimumSupplierObstruction.retained_vertex_lower_bound,
+      [``SimpleGraph.Coloring.mem_kempeComponentSet_of_adj,
+       ``Set.ncard_le_ncard]),
+    (``L0MinimumSupplierObstruction.initial_retained_vertices,
+      [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
+    (``L0MinimumSupplierObstruction.initial_size,
+      [``L0MinimumSupplierObstruction.initial_retained_vertices]),
+    (``L0MinimumSupplierObstruction.initial_globally_minimal,
+      [``L0MinimumSupplierObstruction.retained_vertex_lower_bound,
+       ``L0MinimumSupplierObstruction.initial_size])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

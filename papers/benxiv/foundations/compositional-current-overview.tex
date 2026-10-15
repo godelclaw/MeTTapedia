@@ -591,25 +591,27 @@ hypothetically blocked native class supplies a
 useful exchange or alternative. In particular, absence of an absorbed
 hexagon has not been proved to imply successful repair.
 
-The stronger short-phase supplier is false: failure of every two-phase
-finish need not supply an initial absorbed alternating hexagon. At another
-native site of the preserved forty-vertex source, all six current
-bichromatic components meet the six ports. The marked $c/b$ component
-joins ports two and three at the same path end; no wholly internal
-alternating facial cycle exists. Every two-pair-phase endpoint misses
-$\mathrm{Ready}$, with no bound on the length of either phase.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction.no_two_phases}
-No boundary-avoiding history changes this input.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction.no_boundary_avoiding_preparation}
-Yet three actual current component switches give a literal larger-rim
-colouring, retaining the shared complete intermediate fields.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction.literal_rim_reconstruction}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-supplier-measurements.json}{independent replay}
-checks both native endpoint rotations, all $176$ two-phase schedules and
-the complete larger colouring. This refutes the short-phase supplier, not
-the remaining implication about a permanently blocked native class.
-No global geometric-minimum property is asserted for this witness, and
-the proved hexagon exchange remains valid whenever its hypotheses hold.
+Geometric minimality does not rescue the initial-hexagon supplier. Reverse
+the same native path in the forty-vertex counterexample: its marked $c/b$
+component has five retained vertices. Every proper field with the same
+complete ordered boundary has at least five, so this is an absolute
+geometric minimum, including its entire physical history fibre.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction.initial_globally_minimal}
+All six initial bichromatic components meet the ports, so no wholly
+internal alternating facial cycle is available.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction.initial_transparent}
+Every two-pair-phase endpoint nevertheless misses $\mathrm{Ready}$, with no
+bound on either phase's length.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction.reversed_no_two_phases}
+Three actual current component switches still reconstruct the larger rim.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction.reversed_literal_rim}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-minimum-supplier-measurements.json}{independent geometric replay}
+checks native admission and the path reversal. The next actual return is a
+nine-edge cycle enclosing one pentagon and one hexagon. Its source cut has
+seven edges and two cyclic sides, so cyclic five-connectivity supplies no
+contradiction. This rejects the minimum-plus-short-phase supplier, not a
+statement about a permanently blocked class or unrestricted L\(_0\).
+The proved hexagon exchange remains valid where its hypotheses hold.
 
 \subsection{A complete residual history and the missing universal law}
 

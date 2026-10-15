@@ -4696,3 +4696,27 @@ This is a counterexample to the short-phase supplier, not to a claim about
 a permanently blocked class or to unrestricted L0. It does not establish
 that the displayed field is a global geometric minimum. The proved
 hexagon exchange remains valid where its hypotheses apply.
+
+The [geometric-minimum replay](l0-minimum-supplier-measurements.json)
+strengthens this counterexample by reversing the same native source path.
+The original complete shore field is retained, and the target is the same
+oriented graph up to a half-turn of its eight-vertex rim. The marked pair
+is now red/purple at the original port zero, which is port three in the
+reversed order. Its component has six physical edges and five retained
+vertices. `L0MinimumSupplierObstruction.retained_vertex_lower_bound` proves
+that every proper field with the complete fixed boundary has at least five
+vertices on that component. Twelve local uncoloured paths supply four
+internal steps using properness; no complete field is enumerated.
+`initial_globally_minimal` consequently proves the absolute minimum, hence
+the minimum in the whole physical boundary-return fibre.
+
+The exact half-turn transports Locked, Ready, the arbitrary-length
+two-phase obstruction and the literal three-switch rim reconstruction.
+Thus the initial-hexagon supplier fails even at a genuine geometric minimum.
+The next actual return is nonfacial: a nine-edge cycle bounds one pentagon
+and one hexagon. The replay identifies the seven original edges in its
+source cut; both sides are connected and have cycle ranks two and thirteen.
+This cut does not contradict cyclic five-connectivity. Run
+`python3 tools/fourcolor/classical/check_l0_minimum_supplier_obstruction.py --check`.
+This sharper witness is still explicitly repairable; no permanently
+blocked-class or universal L0 counterexample is claimed.

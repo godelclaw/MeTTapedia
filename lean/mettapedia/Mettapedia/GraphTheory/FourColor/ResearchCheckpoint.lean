@@ -171,6 +171,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0MinimumSupplierObstruction` strengthens the initial-supplier counterexample
+by reversing that same native path. Its marked component has five retained
+vertices. A lower bound over every proper field with the complete fixed
+boundary proves that it is an absolute geometric minimum, hence a minimum
+in its entire physical history fibre. The reversed input still misses Ready
+after every two-pair-phase history and has the same three-switch literal
+repair. The source replay identifies its next return as a nine-edge cycle
+around a pentagon and a hexagon; the actual source cut has seven edges and
+two cyclic sides. It is not forbidden by cyclic five-connectivity. This
+refutes the minimum-plus-short-phase supplier, not permanent blockedness.
+
 `L0HexagonSupplierObstruction` refutes the proposed implication from failure
 of every two-pair-phase finish to an initial absorbed facial hexagon. A
 literal Locked field is transparent: all current components meet its six
