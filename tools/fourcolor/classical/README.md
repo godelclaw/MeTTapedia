@@ -4720,3 +4720,23 @@ This cut does not contradict cyclic five-connectivity. Run
 `python3 tools/fourcolor/classical/check_l0_minimum_supplier_obstruction.py --check`.
 This sharper witness is still explicitly repairable; no permanently
 blocked-class or universal L0 counterexample is claimed.
+
+### From a permanent L0 trap to a pentagon trap
+
+`L0PentagonTrapExtraction.trapped_class_supplies_pentagon_trap` proves a
+class-wide extraction theorem. Physical normalization supplies the locked
+word. Its marked actual component ends at port two or five, and switching
+it constructs a proper colouring of the literal retained three-vertex path
+glued to the same complete exterior field. Every auxiliary Kempe history
+restricts to an actual exterior history. Closing the exposed pentagon then
+reconstructs the literal eight-vertex rim. Hence permanent failure of L0
+would supply permanent failure of pentagon extension in that auxiliary.
+
+The [independent replay](l0-pentagon-trap-measurements.json) checks both mate
+branches by reversing the same native source path, their complete glued
+fields, restrictions of all current components, and literal reconstruction.
+Run `python3 tools/fourcolor/classical/check_l0_pentagon_trap_extraction.py --check`.
+The universal history theorem is kernel checked; native instance admission
+in this replay is program checked. The remaining claim is exclusion of the
+extracted pentagon trap using native geometry. No successful pentagon
+choice, class exclusion, coverage saving or new reduction is established.

@@ -171,6 +171,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0PentagonTrapExtraction` proves that a permanently Ready-free six-port
+class supplies a permanently nonextendible pentagon class on the literal
+exterior with its retained three-vertex path. Physical normalization
+supplies the locked field. Its actual component at port three ends at port
+two or five; either switch supplies a proper retained-path colouring with
+the same complete changed exterior field. Every auxiliary history restricts
+to a legal exterior history, and a compatible pentagon colouring reconstructs
+all eight rim vertices. Thus the auxiliary seed is constructed, not assumed.
+Excluding that pentagon trap using native geometry remains open. This is
+neither a repair supplier nor a new strict reduction or coverage result.
+
 `L0MinimumSupplierObstruction` strengthens the initial-supplier counterexample
 by reversing that same native path. Its marked component has five retained
 vertices. A lower bound over every proper field with the complete fixed
