@@ -4415,4 +4415,35 @@ lemma norm_affine_segment_le {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ
   have h' := mul_le_mul_of_nonneg_left hv ht.1
   nlinarith
 
+/-- The observable need only be smooth around the actual integration domain. -/
+theorem euclideanBlock_variance_le_of_local_observable {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {r R : ℝ} (hr : 0<r) (hrR : 2*r<R)
+    (H F G : (ι → EuclideanSpace ℝ (Fin 3)) → ℝ)
+    (hH : ∀x,‖x‖<R→ContDiffAt ℝ 2 H x)
+    (hF : ∀x,‖x‖<R→ContDiffAt ℝ 2 F x) (hG : ContDiff ℝ 2 G)
+    {c : ℝ} (hc : 0<c)
+    (hcurv : ∀x,‖x‖≤2*r→∀w,
+      c*(∑i,‖w i‖^2)≤fderiv ℝ (fderiv ℝ H) x w w)
+    (hgrad : ∀x,‖x‖≤2*r→
+      (∑i : ι × Fin 3,(fderiv ℝ F x (blockCoordinates (Pi.single i 1)))^2)≤G x) :
+    _root_.ProbabilityTheory.variance F
+        ((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x))≤
+      (∫x,G x ∂((volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)))/c := by
+  obtain ⟨J,hJ,hJeq⟩ := exists_contDiff_extension_ball F
+    (r:=(2*r+R)/2) (R:=R) (by linarith) (by linarith) hF
+  have heq (x : ι → EuclideanSpace ℝ (Fin 3)) (hx : ‖x‖≤2*r) : J=ᶠ[𝓝 x] F :=
+    hJeq x (hx.trans_lt (by linarith))
+  have h:=euclideanBlock_variance_le hr hrR H J G hH hJ hG hc hcurv (by
+    intro x hx
+    rw [(heq x hx).fderiv_eq]
+    exact hgrad x hx)
+  have he : J=ᵐ[(volume.restrict (Metric.ball 0 r)).tilted (fun x => -H x)] F := by
+    filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
+      (ae_restrict_mem measurableSet_ball)] with x hx
+    have hx' : ‖x‖≤2*r := by
+      have hx'' : ‖x‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hx
+      linarith
+    exact (heq x hx').self_of_nhds
+  rwa [_root_.ProbabilityTheory.variance_congr he] at h
+
 end Mettapedia.ProbabilityTheory.LogConcave

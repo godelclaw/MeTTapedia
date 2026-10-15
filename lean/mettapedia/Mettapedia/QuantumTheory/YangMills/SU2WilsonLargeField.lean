@@ -5876,4 +5876,351 @@ theorem exists_averaged_conditional_plaquette_variance_pos (n : ℕ) {β : ℝ} 
 
 end OriginalCovarianceReconstruction
 
+/-! ## Joint original-measure costs at retained backgrounds -/
+
+namespace Retained
+set_option synthInstance.maxSize 512
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonAssembly
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonBlockElimination
+open CompactTransferGap Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- Rooted independent coordinates relative to the actual retained reference. -/
+def relativeField (n : ℕ) (U : FineConfig n) : Field n :=
+  fun l => gaugeFix U l.val.val*(referenceField n (blockField U) l)⁻¹
+
+lemma continuous_relativeField (n : ℕ) : Continuous (relativeField n) := by
+  have hb : Continuous (blockField (d:=4) (n:=n) (E:=SU2)) :=
+    (PairedLinks.blockMap (blockIndexEquiv 4 n)).continuous
+  have href (l : CoTreeLink n) : Continuous (fun c : CoarseConfig n => referenceField n c l) := by
+    unfold referenceField referenceLift
+    split_ifs <;> fun_prop
+  apply continuous_pi
+  intro l
+  exact ((continuous_apply l.val.val).comp continuous_gaugeFix).mul ((href l).comp hb).inv
+
+/-- The original curvature controls relative logarithmic fluctuations without
+restricting coarse links or global holonomies. -/
+lemma logarithmic_link_square_le (n : ℕ) (U : FineConfig n) (l : CoTreeLink n) :
+    ‖logChart (relativeField n U l)‖^2≤512*∑p∈linkNeighborhood l.val.val,plaquetteAction p U := by
+  have h:=gaugeFix_relative_local_le length length_conjugate U l.val.val
+  change length (relativeField n U l)^2≤
+    64*∑p∈linkNeighborhood l.val.val,length (holonomy (fun i => U (linkAt p i)))^2 at h
+  simp only [length_sq_potential,←plaquetteAction_apply,←Finset.mul_sum] at h
+  have hl:=norm_logChart_sq_le_potential (relativeField n U l)
+  nlinarith
+
+lemma logCoordinateSet_square_le (n : ℕ) (S : Finset (CoTreeLink n)) (U : FineConfig n) :
+    (∑l∈S,‖logChart (relativeField n U l)‖^2)≤
+      262144*∑p∈S.biUnion (fun l => linkNeighborhood l.val.val),plaquetteAction p U := by
+  apply (Finset.sum_le_sum (fun l _ => logarithmic_link_square_le n U l)).trans
+  rw [←Finset.mul_sum]
+  have h:=sum_neighborhoods_le_incidence (fun l : CoTreeLink n => linkNeighborhood l.val.val)
+    (fun p => plaquetteAction p U) (fun p => by rw [plaquetteAction_apply];exact (potential_bounds _).1)
+    (coTree_neighborhood_incidence_le n) S
+  apply (mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ)≤512)).trans_eq
+  ring
+
+lemma measurable_logCoordinateSet (n : ℕ) (S : Finset (CoTreeLink n)) :
+    Measurable (fun U : FineConfig n => ∑l∈S,‖logChart (relativeField n U l)‖^2) := by
+  exact Finset.measurable_sum S (fun l _ =>
+    (((measurable_logChart.comp ((continuous_apply l).comp (continuous_relativeField n)).measurable).norm).pow_const 2))
+
+lemma measurable_exp_logCoordinateSet (n : ℕ) (β t : ℝ) (S : Finset (CoTreeLink n)) :
+    Measurable (fun U : FineConfig n => Real.exp (t*β*∑l∈S,‖logChart (relativeField n U l)‖^2)) := by
+  exact ((measurable_logCoordinateSet n S).const_mul (t*β)).exp
+
+lemma integrable_exp_logCoordinateSet (n : ℕ) {β t : ℝ} (hβ : 0≤β) (ht : 0≤t)
+    (S : Finset (CoTreeLink n)) :
+    Integrable (fun U : FineConfig n => Real.exp (t*β*∑l∈S,‖logChart (relativeField n U l)‖^2)) (fineLaw n β) := by
+  have hm:=measurable_exp_logCoordinateSet n β t S
+  apply (MemLp.of_bound (p:=1) hm.aestronglyMeasurable
+    (Real.exp (t*β*((S.card:ℝ)*Real.pi^2))) (ae_of_all _ ?_)).integrable le_rfl
+  intro U
+  rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+  apply Real.exp_le_exp.mpr
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg ht hβ)
+  calc
+    _ ≤ ∑_l∈S,Real.pi^2 := Finset.sum_le_sum (fun l _ =>
+      (sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi _).le)
+    _ = _ := by simp only [Finset.sum_const,nsmul_eq_mul]
+
+/-- A simultaneous relative-coordinate source under the full Wilson law. -/
+theorem logCoordinateSet_source_le (n : ℕ) {β : ℝ} (hβ : 0<β) (S : Finset (CoTreeLink n)) :
+    (∫U,Real.exp (jointLogSourceScale*β*∑l∈S,‖logChart (relativeField n U l)‖^2) ∂fineLaw n β)≤
+      Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost)) := by
+  let T:=S.biUnion (fun l => linkNeighborhood l.val.val)
+  have hi : Integrable (fun U => Real.exp (jointSourceScale*β*∑p∈T,plaquetteAction p U)) (fineLaw n β) :=
+    IntegralKernel.integrable_continuous_fun _
+      (Real.continuous_exp.comp (continuous_const.mul (continuous_finsetSum T (fun p _ => (plaquetteAction p).continuous))))
+  have hbound : (∫U,Real.exp (jointLogSourceScale*β*∑l∈S,‖logChart (relativeField n U l)‖^2) ∂fineLaw n β)≤
+      ∫U,Real.exp (jointSourceScale*β*∑p∈T,plaquetteAction p U) ∂fineLaw n β := by
+    apply integral_mono (integrable_exp_logCoordinateSet n hβ.le jointLogSourceScale_pos.le S) hi
+    intro U
+    apply Real.exp_le_exp.mpr
+    apply (mul_le_mul_of_nonneg_left (logCoordinateSet_square_le n S U)
+      (mul_nonneg jointLogSourceScale_pos.le hβ.le)).trans_eq
+    unfold jointLogSourceScale
+    ring
+  apply hbound.trans ((FullSource.plaquette_set_source_le n hβ T).trans _)
+  apply Real.exp_le_exp.mpr
+  have hc : (T.card:ℝ)≤8*S.card := by
+    have h:=Finset.card_biUnion_le_card_mul S (fun l => linkNeighborhood l.val.val) 8
+      (fun l _ => card_linkNeighborhood_le l.val.val)
+    dsimp only [T]
+    exact_mod_cast (h.trans_eq (Nat.mul_comm _ _))
+  have h:=mul_le_mul_of_nonneg_right hc Periodic.partitionCost_pos.le
+  nlinarith only [h]
+
+/-- Joint control of relative logarithmic fluctuations and retained curvature,
+under the original Wilson law. -/
+theorem mixedCoordinate_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    (∫U,Real.exp ((jointLogSourceScale/2)*β*(∑l∈S,‖logChart (relativeField n U l)‖^2)+
+      (FullSource.coarseSourceScale/2)*β*(∑p∈T,plaquetteAction p (blockField U))) ∂fineLaw n β)≤
+      Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost)+(T.card:ℝ)*(4*Periodic.partitionCost)) := by
+  let F (U : FineConfig n) := (jointLogSourceScale/2)*β*(∑l∈S,‖logChart (relativeField n U l)‖^2)
+  let G (c : CoarseConfig n) := (FullSource.coarseSourceScale/2)*β*(∑p∈T,plaquetteAction p c)
+  have hF : Measurable F := (measurable_logCoordinateSet n S).const_mul _
+  have hG : Continuous G := by dsimp [G];fun_prop
+  have heF (U : FineConfig n) : 2*F U=jointLogSourceScale*β*(∑l∈S,‖logChart (relativeField n U l)‖^2) := by dsimp [F];ring
+  have heG (c : CoarseConfig n) : 2*G c=FullSource.coarseSourceScale*β*(∑p∈T,plaquetteAction p c) := by dsimp [G];ring
+  have hiF : Integrable (fun U => Real.exp (2*F U)) (fineLaw n β) := by
+    simp_rw [heF]
+    exact integrable_exp_logCoordinateSet n hβ.le jointLogSourceScale_pos.le S
+  have hiG : Integrable (fun U => Real.exp (2*G (blockField U))) (fineLaw n β) :=
+    (measurePreserving_blockField_coarseLaw n β).integrable_comp_of_integrable
+      (IntegralKernel.integrable_continuous_fun _ (Real.continuous_exp.comp (continuous_const.mul hG)))
+  have hbF : (∫U,Real.exp (2*F U) ∂fineLaw n β)≤Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost)) := by
+    simp_rw [heF]
+    exact logCoordinateSet_source_le n hβ S
+  have hbG : (∫U,Real.exp (2*G (blockField U)) ∂fineLaw n β)≤Real.exp ((T.card:ℝ)*(4*Periodic.partitionCost)) := by
+    have hm:=measurePreserving_blockField_coarseLaw n β
+    have hh:=integral_map_of_stronglyMeasurable (μ:=fineLaw n β) hm.measurable
+      (Real.continuous_exp.comp (hG.const_mul 2)).stronglyMeasurable
+    rw [hm.map_eq] at hh
+    simp only [Function.comp_apply] at hh
+    rw [←hh]
+    simp_rw [heG]
+    exact FullSource.coarse_plaquette_set_source_le n hβ T
+  exact integral_exp_add_le_of_sources (fineLaw n β) F (fun U => G (blockField U)) hF
+    (hG.measurable.comp (measurePreserving_blockField_coarseLaw n β).measurable) hiF hiG
+    (by positivity [Periodic.partitionCost_pos]) (by positivity [Periodic.partitionCost_pos]) hbF hbG
+
+/-- The two relative fields and their common retained curvature are controlled
+jointly. No independence after coarse averaging is used. -/
+theorem replica_mixedCoordinate_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    (∫p,Real.exp ((jointLogSourceScale/4)*β*
+      ((∑l∈S,‖logChart (relativeField n (chart n (p.1,p.2.1)) l)‖^2)+
+       (∑l∈S,‖logChart (relativeField n (chart n (p.1,p.2.2)) l)‖^2))+
+      (FullSource.coarseSourceScale/2)*β*(∑q∈T,plaquetteAction q p.1)) ∂replicaLaw n β)≤
+      Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost)+(T.card:ℝ)*(4*Periodic.partitionCost)) := by
+  let F (U : FineConfig n) := (jointLogSourceScale/4)*β*(∑l∈S,‖logChart (relativeField n U l)‖^2)+
+    (FullSource.coarseSourceScale/4)*β*(∑q∈T,plaquetteAction q (blockField U))
+  have hF : Measurable F := by
+    dsimp [F]
+    exact ((measurable_logCoordinateSet n S).const_mul _).add
+      (((continuous_finsetSum T (fun p _ => (plaquetteAction p).continuous)).measurable.comp
+        (measurePreserving_blockField_coarseLaw n β).measurable).const_mul _)
+  have he (U : FineConfig n) : 2*F U=(jointLogSourceScale/2)*β*(∑l∈S,‖logChart (relativeField n U l)‖^2)+
+    (FullSource.coarseSourceScale/2)*β*(∑q∈T,plaquetteAction q (blockField U)) := by dsimp [F];ring
+  have hiF : Integrable (fun U => Real.exp (2*F U)) (fineLaw n β) := by
+    simp_rw [he]
+    apply integrable_exp_add_of_exp_double
+    · exact (measurable_logCoordinateSet n S).const_mul _
+    · exact (((continuous_finsetSum T (fun p _ => (plaquetteAction p).continuous)).measurable.comp
+        (measurePreserving_blockField_coarseLaw n β).measurable).const_mul _)
+    · convert integrable_exp_logCoordinateSet n hβ.le jointLogSourceScale_pos.le S using 1
+      funext U;congr 1;ring
+    · have hb : Continuous (blockField (d:=4) (n:=n) (E:=SU2)) :=
+        (PairedLinks.blockMap (blockIndexEquiv 4 n)).continuous
+      exact IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have h:=integral_exp_pair_le_of_marginals (replicaLaw n β) (fineLaw n β) (fineLaw n β)
+    _ _ (measurePreserving_replica_left n β) (measurePreserving_replica_right n β) F F hF hF hiF hiF
+  have heL (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+      F (chart n (p.1,p.2.1))+F (chart n (p.1,p.2.2))=
+      (jointLogSourceScale/4)*β*((∑l∈S,‖logChart (relativeField n (chart n (p.1,p.2.1)) l)‖^2)+
+        (∑l∈S,‖logChart (relativeField n (chart n (p.1,p.2.2)) l)‖^2))+
+      (FullSource.coarseSourceScale/2)*β*(∑q∈T,plaquetteAction q p.1) := by
+    dsimp only [F];rw [block_chart,block_chart];ring
+  simp_rw [heL,he] at h
+  have hb:=mixedCoordinate_source_le n hβ S T
+  linarith
+
+def relativeReplicaSquare (n : ℕ) (l : CoTreeLink n)
+    (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) : ℝ :=
+  ‖logChart (relativeField n (chart n (p.1,p.2.1)) l)‖^2+
+    ‖logChart (relativeField n (chart n (p.1,p.2.2)) l)‖^2
+
+lemma relativeReplicaSquare_nonneg (n : ℕ) (l : CoTreeLink n)
+    (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) : 0≤relativeReplicaSquare n l p := by
+  unfold relativeReplicaSquare;positivity
+lemma relativeReplicaSquare_le (n : ℕ) (l : CoTreeLink n)
+    (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) : relativeReplicaSquare n l p≤2*Real.pi^2 := by
+  have h₁:=(sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi (relativeField n (chart n (p.1,p.2.1)) l)).le
+  have h₂:=(sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi (relativeField n (chart n (p.1,p.2.2)) l)).le
+  unfold relativeReplicaSquare
+  linarith
+lemma measurable_relativeReplicaSquare (n : ℕ) (l : CoTreeLink n) : Measurable (relativeReplicaSquare n l) := by
+  have h:=measurable_logCoordinateSet n ({l} : Finset (CoTreeLink n))
+  simp only [Finset.sum_singleton] at h
+  exact (h.comp (measurePreserving_replica_left n 0).measurable).add
+    (h.comp (measurePreserving_replica_right n 0).measurable)
+
+def mixedReplicaSource (n : ℕ) (β : ℝ) (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n))
+    (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) : ℝ :=
+  (jointLogSourceScale/4)*β*(∑l∈S,relativeReplicaSquare n l p)+
+    (FullSource.coarseSourceScale/2)*β*(∑q∈T,plaquetteAction q p.1)
+
+lemma measurable_mixedReplicaSource (n : ℕ) (β : ℝ)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) : Measurable (mixedReplicaSource n β S T) := by
+  exact ((Finset.measurable_sum S (fun l _ => measurable_relativeReplicaSquare n l)).const_mul _).add
+    (((continuous_finsetSum T (fun q _ => (plaquetteAction q).continuous)).measurable.comp measurable_fst).const_mul _)
+
+lemma integrable_exp_mixedReplicaSource (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    Integrable (fun p => Real.exp (mixedReplicaSource n β S T p)) (replicaLaw n β) := by
+  apply (MemLp.of_bound (p:=1) (measurable_mixedReplicaSource n β S T).exp.aestronglyMeasurable
+    (Real.exp ((jointLogSourceScale/4)*β*((S.card:ℝ)*(2*Real.pi^2))+
+      (FullSource.coarseSourceScale/2)*β*((T.card:ℝ)*2))) (ae_of_all _ ?_)).integrable le_rfl
+  intro p
+  rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+  apply Real.exp_le_exp.mpr
+  have hs : (∑l∈S,relativeReplicaSquare n l p)≤(S.card:ℝ)*(2*Real.pi^2) := by
+    simpa only [Finset.sum_const,nsmul_eq_mul] using Finset.sum_le_sum (s:=S) (fun l _ => relativeReplicaSquare_le n l p)
+  have ht : (∑q∈T,plaquetteAction q p.1)≤(T.card:ℝ)*2 := by
+    simpa only [Finset.sum_const,nsmul_eq_mul] using Finset.sum_le_sum (s:=T) (fun q _ => show plaquetteAction q p.1≤2 from by
+      rw [plaquetteAction_apply];exact (potential_bounds _).2)
+  exact add_le_add (mul_le_mul_of_nonneg_left hs (by positivity [jointLogSourceScale_pos]))
+    (mul_le_mul_of_nonneg_left ht (by positivity [FullSource.coarseSourceScale_pos]))
+
+lemma mixedReplicaSource_bound (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    (∫p,Real.exp (mixedReplicaSource n β S T p) ∂replicaLaw n β)≤
+      Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost)+(T.card:ℝ)*(4*Periodic.partitionCost)) := by
+  simpa only [mixedReplicaSource,relativeReplicaSquare,Finset.sum_add_distrib] using
+    replica_mixedCoordinate_source_le n hβ S T
+
+/-- Simultaneous relative-coordinate and retained-curvature tails under the
+shared-background law. The cost is local to the selected witnesses. -/
+theorem replica_mixed_bad_le (n : ℕ) {β : ℝ} (hβ : 0<β) (A B : ℝ)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    (replicaLaw n β).real {p | (∀l∈S,A≤β*relativeReplicaSquare n l p) ∧
+      (∀q∈T,B≤β*plaquetteAction q p.1)}≤
+      Real.exp ((S.card:ℝ)*(8*Periodic.partitionCost-(jointLogSourceScale/4)*A)+
+        (T.card:ℝ)*(4*Periodic.partitionCost-(FullSource.coarseSourceScale/2)*B)) := by
+  let a : ℝ := (jointLogSourceScale/4)*((S.card:ℝ)*A)+
+    (FullSource.coarseSourceScale/2)*((T.card:ℝ)*B)
+  have hi : Integrable (fun p => Real.exp (1*mixedReplicaSource n β S T p)) (replicaLaw n β) := by
+    simpa only [one_mul] using integrable_exp_mixedReplicaSource n hβ.le S T
+  have h:=_root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf a (by norm_num : (0:ℝ)≤1) hi
+  have hsub : {p | (∀l∈S,A≤β*relativeReplicaSquare n l p) ∧(∀q∈T,B≤β*plaquetteAction q p.1)}⊆
+      {p | a≤mixedReplicaSource n β S T p} := by
+    intro p hp
+    have hs:=Finset.sum_le_sum (s:=S) (fun l hl => hp.1 l hl)
+    have ht:=Finset.sum_le_sum (s:=T) (fun q hq => hp.2 q hq)
+    simp only [Finset.sum_const,nsmul_eq_mul,←Finset.mul_sum] at hs ht
+    have hh:=add_le_add (mul_le_mul_of_nonneg_left hs (by positivity [jointLogSourceScale_pos] : 0≤jointLogSourceScale/4))
+      (mul_le_mul_of_nonneg_left ht (by positivity [FullSource.coarseSourceScale_pos] : 0≤FullSource.coarseSourceScale/2))
+    simpa only [a,mixedReplicaSource,mul_assoc,Set.mem_ofPred_eq] using hh
+  apply (measureReal_mono (μ:=replicaLaw n β) hsub).trans (h.trans _)
+  unfold _root_.ProbabilityTheory.mgf
+  simp only [one_mul,neg_mul]
+  apply (mul_le_mul_of_nonneg_left (mixedReplicaSource_bound n hβ S T) (Real.exp_pos _).le).trans_eq
+  rw [←Real.exp_add]
+  congr 1
+  dsimp only [a]
+  ring
+
+def relativeThreshold (ρ : ℝ) : ℝ := (8*Periodic.partitionCost+ρ)/(jointLogSourceScale/4)
+def retainedThreshold (ρ : ℝ) : ℝ := (4*Periodic.partitionCost+ρ)/(FullSource.coarseSourceScale/2)
+
+lemma relativeThreshold_pos {ρ : ℝ} (hρ : 0<ρ) : 0<relativeThreshold ρ := by
+  unfold relativeThreshold
+  positivity [Periodic.partitionCost_pos,jointLogSourceScale_pos]
+lemma retainedThreshold_pos {ρ : ℝ} (hρ : 0<ρ) : 0<retainedThreshold ρ := by
+  unfold retainedThreshold
+  positivity [Periodic.partitionCost_pos,FullSource.coarseSourceScale_pos]
+
+/-- Any fixed exponential witness cost is available at explicit thermal
+thresholds, chosen before coupling, volume and the witness sets. -/
+theorem replica_mixed_bad_le_exp (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    (replicaLaw n β).real {p | (∀l∈S,relativeThreshold ρ≤β*relativeReplicaSquare n l p) ∧
+      (∀q∈T,retainedThreshold ρ≤β*plaquetteAction q p.1)}≤
+      Real.exp (-ρ*((S.card:ℝ)+(T.card:ℝ))) := by
+  have h:=replica_mixed_bad_le n hβ (relativeThreshold ρ) (retainedThreshold ρ) S T
+  have ha : 8*Periodic.partitionCost-(jointLogSourceScale/4)*relativeThreshold ρ= -ρ := by
+    unfold relativeThreshold
+    rw [mul_div_cancel₀ _ (div_pos jointLogSourceScale_pos (by norm_num)).ne']
+    ring
+  have hb : 4*Periodic.partitionCost-(FullSource.coarseSourceScale/2)*retainedThreshold ρ= -ρ := by
+    unfold retainedThreshold
+    rw [mul_div_cancel₀ _ (div_pos FullSource.coarseSourceScale_pos (by norm_num)).ne']
+    ring
+  rw [ha,hb] at h
+  convert h using 1
+  congr 1
+  ring
+
+def replicaPlaquetteMark (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex n)) :
+    C(CoarseConfig n × (Fluctuation n × Fluctuation n),ℝ) :=
+  ⟨fun z => (β*plaquetteAction p (chart n (z.1,z.2.1))-β*plaquetteAction p (chart n (z.1,z.2.2)))*
+    (β*plaquetteAction q (chart n (z.1,z.2.1))-β*plaquetteAction q (chart n (z.1,z.2.2))),by
+    have hc : Continuous (chart n) := PairedLinks.continuous_chart (blockIndexEquiv 4 n)
+    fun_prop⟩
+
+/-- A physical mark budget for the shared-background replica measure. -/
+def replicaMarkBudget : ℝ := 4*Real.sqrt ((24:ℝ)*Real.exp Periodic.partitionCost/jointSourceScale^4)
+lemma replicaMarkBudget_pos : 0<replicaMarkBudget := by
+  unfold replicaMarkBudget
+  positivity [jointSourceScale_pos]
+
+theorem replicaPlaquetteMark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    (∫z,(replicaPlaquetteMark n β p q z)^2 ∂replicaLaw n β)≤replicaMarkBudget^2 := by
+  have hi (p : Plaquette 4 (doubleIndex n)) : Integrable (fun U : FineConfig n => (β*plaquetteAction p U)^4) (fineLaw n β) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have h:=replica_product_second_moment_le_of_marginals (replicaLaw n β) (fineLaw n β)
+    _ _ (measurePreserving_replica_left n β) (measurePreserving_replica_right n β)
+    (fun U => β*plaquetteAction p U) (fun U => β*plaquetteAction q U) (hi p) (hi q)
+    (IntegralKernel.integrable_continuous_fun _ ((replicaPlaquetteMark n β p q)^2).continuous)
+    (FullSource.fine_plaquette_moment_le n hβ p 4) (FullSource.fine_plaquette_moment_le n hβ q 4)
+  apply h.trans_eq
+  norm_num only [Nat.factorial]
+  unfold replicaMarkBudget
+  rw [mul_pow,Real.sq_sqrt (by positivity)]
+  ring
+
+/-- Physical replica marks pay the square-root witness loss under the actual
+shared-background law, with the absolute mark retained. -/
+theorem replica_marked_mixed_bad_le (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 n)) :
+    ((replicaLaw n β).withDensity (fun z => ENNReal.ofReal |replicaPlaquetteMark n β p q z|)).real
+      {z | (∀l∈S,relativeThreshold ρ≤β*relativeReplicaSquare n l z) ∧
+        (∀v∈T,retainedThreshold ρ≤β*plaquetteAction v z.1)}≤
+      replicaMarkBudget*Real.exp (-(ρ/2)*((S.card:ℝ)+(T.card:ℝ))) := by
+  have hm : MeasurableSet {z | (∀l∈S,relativeThreshold ρ≤β*relativeReplicaSquare n l z) ∧
+      (∀v∈T,retainedThreshold ρ≤β*plaquetteAction v z.1)} := by
+    have hs:=S.measurableSet_biInter (fun l _ => measurableSet_le (measurable_const (a:=relativeThreshold ρ))
+      ((measurable_relativeReplicaSquare n l).const_mul β))
+    have hv (v : Plaquette 4 n) : Measurable (fun z : CoarseConfig n × (Fluctuation n × Fluctuation n) =>
+        β*plaquetteAction v z.1) := by fun_prop
+    have ht:=T.measurableSet_biInter (fun v _ => measurableSet_le (measurable_const (a:=retainedThreshold ρ)) (hv v))
+    simpa only [←Set.ofPred_forall,←Set.ofPred_and] using hs.inter ht
+  have hF : MemLp (replicaPlaquetteMark n β p q) 2 (replicaLaw n β) := by
+    exact MemLp.of_bound (replicaPlaquetteMark n β p q).continuous.measurable.aestronglyMeasurable
+      ‖replicaPlaquetteMark n β p q‖ (ae_of_all _ (fun z => (replicaPlaquetteMark n β p q).norm_coe_le_norm z))
+  apply abs_marked_measure_tail_le _ hF replicaMarkBudget_pos.le (Real.exp_pos _).le
+    (replicaPlaquetteMark_second_le n hβ p q) _ hm
+  apply (replica_mixed_bad_le_exp ρ n hβ S T).trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+
+end Retained
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField

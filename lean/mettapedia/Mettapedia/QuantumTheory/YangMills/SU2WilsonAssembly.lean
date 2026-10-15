@@ -734,6 +734,12 @@ lemma measurePreserving_replica_right (n : ℕ) (β : ℝ) :
   (measurePreserving_chart_fineLaw n β).comp
     (measurePreserving_sharedReplica_right volume volume (logFiberDensity n β) (continuous_logFiberDensity n β))
 
+lemma measurePreserving_replica_coarse (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun p : CoarseConfig n × (Fluctuation n × Fluctuation n) => p.1)
+      (replicaLaw n β) (coarseLaw n β) := by
+  have h:=(measurePreserving_blockField_coarseLaw n β).comp (measurePreserving_replica_left n β)
+  simpa only [Function.comp_def,block_chart] using h
+
 lemma integral_replicaLaw (n : ℕ) (β : ℝ)
     (F : CoarseConfig n × (Fluctuation n × Fluctuation n) → ℝ)
     (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
@@ -5220,6 +5226,26 @@ theorem coarse_bad_plaquettes_le_exp (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β
     ring
   rw [he] at h
   simpa only [mul_comm,mul_neg,neg_mul] using h
+
+/-- Full-Wilson moments of the physical normalized plaquette, at every order. -/
+theorem fine_plaquette_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex n)) (k : ℕ) :
+    (∫U,(β*plaquetteAction p U)^k ∂fineLaw n β)≤
+      (k.factorial:ℝ)*Real.exp Periodic.partitionCost/jointSourceScale^k := by
+  let H : C(FineConfig n,ℝ) := ⟨fun U => β*plaquetteAction p U,by fun_prop⟩
+  have hH (U : FineConfig n) : 0≤H U := by
+    change 0≤β*plaquetteAction p U
+    rw [plaquetteAction_apply]
+    exact mul_nonneg hβ.le (potential_bounds _).1
+  have hs : expectation volume (fineDensity n β) ⟨fun U => Real.exp (jointSourceScale*H U),by fun_prop⟩≤
+      Real.exp Periodic.partitionCost := by
+    rw [←integral_normalizedLaw volume _ (fineDensity_pos n β)]
+    change (∫U,Real.exp (jointSourceScale*(β*plaquetteAction p U)) ∂fineLaw n β)≤_
+    have h:=plaquette_set_source_le n hβ ({p} : Finset _)
+    simpa only [Finset.sum_singleton,Finset.card_singleton,Nat.cast_one,one_mul,mul_assoc] using h
+  have h:=expectation_pow_le_of_exp volume (fineDensity n β) H (fineDensity_pos n β) hH jointSourceScale_pos hs k
+  rw [←integral_normalizedLaw volume _ (fineDensity_pos n β)] at h
+  exact h
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
 

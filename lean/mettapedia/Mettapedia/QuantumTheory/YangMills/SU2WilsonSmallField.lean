@@ -6432,6 +6432,236 @@ theorem integral_exp_reference_curvature_le (n : ℕ) {β : ℝ} (hβ : 0<β)
   simpa only [Finset.sum_singleton,Finset.card_singleton,Nat.cast_one,one_mul] using
     coarse_plaquette_set_source_le n hβ {q}
 
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge WilsonDyadicGeometry
+open Mettapedia.ProbabilityTheory.LogConcave
+open _root_.ProbabilityTheory
+
+/-- A boundary direction sees only incident plaquettes, independently of volume. -/
+theorem translatedAction_hessian_single_bound (n : ℕ) (c : CoarseConfig n) (u : Field n)
+    {A : LogField n} (hA : ‖A‖≤1) (h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    |iteratedFDeriv ℝ 2 (translatedAction n c u) A ![h,Pi.single j v]|≤
+      (1024*Real.exp 4)*‖h‖*‖v‖ := by
+  rw [iteratedFDeriv_translatedAction]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  let f (p : Plaquette 4 (doubleIndex n)) :=
+    iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c u p)) (plaquetteField n p A)
+      (fun i => plaquetteField n p (![h,Pi.single j v] i))
+  have hz (p : Plaquette 4 (doubleIndex n)) (hp : j.val.val∉support p) : f p=0 := by
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    exact plaquetteField_single_zero n p j v hp
+  have hb (p : Plaquette 4 (doubleIndex n)) : |f p|≤(16*Real.exp 4)*‖h‖*‖v‖ := by
+    have hn : ‖iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c u p)) (plaquetteField n p A)‖≤16*Real.exp 4 := by
+      apply (norm_iteratedFDeriv_plaquette _ (by decide : 2≠0) _).trans
+      norm_num only
+      gcongr
+      linarith [(norm_plaquetteField_apply_le n p A).trans hA]
+    have hh := (iteratedFDeriv ℝ 2 (plaquette (backgroundPlaquette n c u p)) (plaquetteField n p A)).le_of_opNorm_le hn
+      (fun i : Fin 2 => plaquetteField n p (![h,Pi.single j v] i))
+    simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+    have hv : ‖plaquetteField n p (Pi.single j v)‖≤‖v‖ := by
+      simpa only [Pi.norm_single] using norm_plaquetteField_apply_le n p (Pi.single j v)
+    apply hh.trans
+    calc
+      _ ≤ (16*Real.exp 4)*(‖h‖*‖v‖) := by gcongr;exact norm_plaquetteField_apply_le n p h
+      _ = _ := by ring
+  have hs:=abs_sum_plaquette_le n j f (by positivity) hz hb
+  convert! hs using 1;ring
+
+/-- Absolute mixed Hessian control needs no curvature hypothesis on exterior links. -/
+theorem translatedHamiltonian_hessian_single_bound (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (c : CoarseConfig n) (u : Field n) {A : LogField n} (hA : ‖A‖≤chartRadius)
+    (h : LogField n) (j : CoTreeLink n) (v : Vector) :
+    |iteratedFDeriv ℝ 2 (translatedHamiltonian n β c u) A ![h,Pi.single j v]|≤
+      hessianUpperCoefficient*β*‖h‖*‖v‖ := by
+  have hβ1 : 1≤β := by
+    have he : 1≤Real.exp 2 := Real.one_le_exp (by norm_num)
+    unfold couplingThreshold at hβ
+    nlinarith
+  have hd : ∀l,‖A l‖<Real.pi := fun l =>
+    ((norm_le_pi_norm A l).trans (hA.trans chartRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_translatedHamiltonian n β c u A 2 (contDiff_translatedAction n c u).contDiffAt hd]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply]
+  have he : (∑l : CoTreeLink n,iteratedFDeriv ℝ 2 haarPotential (A l) (fun i => (![h,Pi.single j v] i) l))=
+      iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,v] := by
+    convert haar_hessian_mixed_sum n A h j v using 1
+    apply Finset.sum_congr rfl
+    intro l _
+    congr 1
+    ext i
+    fin_cases i <;> rfl
+  rw [he]
+  have ha:=translatedAction_hessian_single_bound n c u (hA.trans chartRadius_le_one) h j v
+  have hj:=haar_hessian_mixed_bound n (hA.trans chartRadius_le_one) h j v
+  have hsum:=abs_add_le (β*iteratedFDeriv ℝ 2 (translatedAction n c u) A ![h,Pi.single j v])
+    (iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,v])
+  rw [abs_mul,abs_of_nonneg (by linarith : 0≤β)] at hsum
+  have hba:=mul_le_mul_of_nonneg_left ha (by linarith : 0≤β)
+  have hjb:=mul_le_mul_of_nonneg_right hβ1 (show 0≤64*Real.exp 2*‖h‖*‖v‖ by positivity)
+  unfold hessianUpperCoefficient
+  nlinarith
+
+/-- A retained-background boundary score is local, including its Haar term. -/
+lemma translatedHamiltonian_score_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (A B : LogField n)
+    (hA : ∀l,‖A l‖<Real.pi) (hB : ∀l,‖B l‖<Real.pi)
+    (j : CoTreeLink n) (v : Vector)
+    (hne : ∀k : CoTreeLink n,dist j.val.val k.val.val≤1→A k=B k) :
+    fderiv ℝ (translatedHamiltonian n β c u) A (Pi.single j v)=
+      fderiv ℝ (translatedHamiltonian n β c u) B (Pi.single j v) := by
+  have ha : fderiv ℝ (translatedAction n c u) A (Pi.single j v)=
+      fderiv ℝ (translatedAction n c u) B (Pi.single j v) := by
+    suffices hh : iteratedFDeriv ℝ 1 (translatedAction n c u) A (fun _ => Pi.single j v)=
+        iteratedFDeriv ℝ 1 (translatedAction n c u) B (fun _ => Pi.single j v) by
+      simpa only [iteratedFDeriv_one_apply] using hh
+    rw [iteratedFDeriv_translatedAction,iteratedFDeriv_translatedAction]
+    simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+    apply Finset.sum_congr rfl
+    intro p _
+    by_cases hj : j.val.val∈support p
+    · rw [plaquetteField_congr n p A B (fun k hk => hne k (dist_coTree_le_of_common_plaquette n p j k hj hk))]
+    · simp only [plaquetteField_single_zero n p j v hj,iteratedFDeriv_one_apply,map_zero]
+  suffices hh : iteratedFDeriv ℝ 1 (translatedHamiltonian n β c u) A (fun _ => Pi.single j v)=
+      iteratedFDeriv ℝ 1 (translatedHamiltonian n β c u) B (fun _ => Pi.single j v) by
+    simpa only [iteratedFDeriv_one_apply] using hh
+  rw [iteratedFDeriv_translatedHamiltonian n β c u A 1 (contDiff_translatedAction n c u).contDiffAt hA,
+    iteratedFDeriv_translatedHamiltonian n β c u B 1 (contDiff_translatedAction n c u).contDiffAt hB]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply,
+    iteratedFDeriv_one_apply,ha]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hk : k=j
+  · subst k
+    rw [hne j (by simp)]
+  · simp only [Pi.single_eq_of_ne hk,map_zero]
+
+/-- A conservative score budget valid with curvature restricted only on
+plaquettes touching the integrated variables. -/
+def scoreVarianceCoefficient : ℝ := 26214400*hessianUpperCoefficient^2
+lemma scoreVarianceCoefficient_pos : 0<scoreVarianceCoefficient := by
+  unfold scoreVarianceCoefficient
+  exact mul_pos (by norm_num) (sq_pos_of_pos hessianUpperCoefficient_pos)
+
+lemma frozenScore_contDiffAt (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrr : 2*r<1) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖≤2*r) (j : CoTreeLink n) (v : Vector)
+    (A : s → Vector) (hA : ‖A‖<1) :
+    ContDiffAt ℝ 2 (fun X => fderiv ℝ (translatedHamiltonian n β c u)
+      (freezeCoordinates s b X) (Pi.single j v)) A := by
+  have hn : ‖freezeCoordinates s b A‖<1 := by
+    refine (norm_freezeCoordinates_le s b A (le_max_of_le_left (norm_nonneg A))
+      (le_max_left _ _) (fun l hl => (hb l hl).trans (le_max_right _ _))).trans_lt ?_
+    exact max_lt hA hrr
+  have hH := contDiffAt_translatedHamiltonian n β c u (contDiff_translatedAction n c u).contDiffAt
+    (fun l => ((norm_le_pi_norm _ l).trans_lt hn).trans (by linarith [Real.two_le_pi]))
+  exact ((hH.fderiv_right (by simp : (2:ℕ∞ω)+1≤ω)).comp A
+    (contDiff_freezeCoordinates s b).contDiffAt).clm_apply contDiffAt_const
+
+lemma fderiv_frozenScore (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (A : s → Vector)
+    (hA : ∀l,‖freezeCoordinates s b A l‖<Real.pi) (j : CoTreeLink n) (v : Vector) (w : s → Vector) :
+    fderiv ℝ (fun X => fderiv ℝ (translatedHamiltonian n β c u)
+      (freezeCoordinates s b X) (Pi.single j v)) A w=
+      iteratedFDeriv ℝ 2 (translatedHamiltonian n β c u) (freezeCoordinates s b A)
+        ![insertCoordinates s w,Pi.single j v] := by
+  have hh := ((contDiffAt_translatedHamiltonian n β c u (contDiff_translatedAction n c u).contDiffAt hA).fderiv_right (by simp : (1:ℕ∞ω)+1≤ω)).differentiableAt one_ne_zero
+  have hp : HasFDerivAt (freezeCoordinates s b) (insertCoordinates s) A :=
+    (insertCoordinates s).hasFDerivAt.add_const (fun l => if l∈s then 0 else b l)
+  have hd := ((hh.hasFDerivAt.comp A hp).clm_apply (hasFDerivAt_const (Pi.single j v : LogField n) A)).fderiv
+  simp only [Function.comp_apply] at hd
+  rw [hd,iteratedFDeriv_two_apply]
+  simp
+
+/-- Boundary score variance has the correct O(beta) scale without assuming
+joint convexity in the held coordinates. -/
+theorem frozenLaw_score_variance_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n) (u : Field n)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r)
+    (hc : CurvatureAdmissible n c u s) (j : CoTreeLink n) (v : Vector) :
+    variance (fun A => fderiv ℝ (translatedHamiltonian n β c u)
+      (freezeCoordinates s b A) (Pi.single j v)) (frozenLaw n β r c u s b)≤
+      scoreVarianceCoefficient*β*‖v‖^2 := by
+  have hβ0:=couplingThreshold_pos.trans_le hβ
+  have hr1:=hrr.trans_lt chartRadius_lt_one
+  let F (A : s → Vector) := fderiv ℝ (translatedHamiltonian n β c u) (freezeCoordinates s b A) (Pi.single j v)
+  have hgrad (A : s → Vector) (hA : ‖A‖≤2*r) :
+      (∑i : s × Fin 3,(fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤
+        (hessianUpperCoefficient*β*‖v‖)^2 := by
+    apply (sum_blockBasis_sq_le_opNorm_sq (fderiv ℝ F A)).trans
+    apply (sq_le_sq₀ (norm_nonneg _) (by positivity [hessianUpperCoefficient_pos])).mpr
+    apply ContinuousLinearMap.opNorm_le_bound _ (by positivity [hessianUpperCoefficient_pos])
+    intro w
+    rw [Real.norm_eq_abs]
+    dsimp only [F]
+    have hn := (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+    rw [fderiv_frozenScore n β c u s b A (fun l =>
+      ((norm_le_pi_norm _ l).trans (hn.trans chartRadius_le_one)).trans_lt (by linarith [Real.two_le_pi]))]
+    apply (translatedHamiltonian_hessian_single_bound n hβ c u hn (insertCoordinates s w) j v).trans
+    calc
+      _ ≤ hessianUpperCoefficient*β*‖w‖*‖v‖ := by
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (norm_insertCoordinates_le s w)
+            (mul_nonneg hessianUpperCoefficient_pos.le hβ0.le)) (norm_nonneg v)
+      _ = _ := by ring
+  have hh := euclideanBlock_variance_le_of_local_observable hr hr1
+    (fun A => translatedHamiltonian n β c u (freezeCoordinates s b A)) F
+    (fun _ => (hessianUpperCoefficient*β*‖v‖)^2)
+    (contDiffAt_frozenHamiltonian n β c u hr hr1 s b hb)
+    (frozenScore_contDiffAt n β c u hr hr1 s b hb j v) contDiff_const
+    (show 0<β/26214400 by positivity) (by
+      intro A hA w
+      rw [hessian_frozenHamiltonian n β c u hr hr1 s b hb A hA w]
+      have hd := translatedHamiltonian_hessian_coercive n hβ c u
+        ((norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr)
+        (insertCoordinates s w) (hc.insert n c u s w)
+      simpa only [sum_norm_sq_insertCoordinates] using hd) hgrad
+  have := frozenLaw_probability n β hr hrr c u s b hb
+  change variance F (frozenLaw n β r c u s b)≤
+    (∫_A,(hessianUpperCoefficient*β*‖v‖)^2 ∂frozenLaw n β r c u s b)/(β/26214400) at hh
+  simp only [integral_const,probReal_univ,smul_eq_mul,one_mul] at hh
+  apply hh.trans_eq
+  unfold scoreVarianceCoefficient
+  field_simp [hβ0.ne']
+
+theorem translatedHamiltonian_hessian_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    (A : LogField n) (hA : ∀l,‖A l‖<Real.pi) (j k : CoTreeLink n) (v w : Vector)
+    (hjk : 1<dist j.val.val k.val.val) :
+    iteratedFDeriv ℝ 2 (translatedHamiltonian n β c u) A ![Pi.single j v,Pi.single k w]=0 := by
+  have hn : j≠k := by intro h;subst k;norm_num at hjk
+  rw [iteratedFDeriv_translatedHamiltonian n β c u A 2 (contDiff_translatedAction n c u).contDiffAt hA]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,ContinuousLinearMap.proj_apply,
+    translatedAction_hessian_local n c u A j k v w hjk,mul_zero,zero_add]
+  apply Finset.sum_eq_zero
+  intro l _
+  by_cases hl : l=j
+  · subst l
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    change (Pi.single k w : LogField n) j=0
+    simp [hn]
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    change (Pi.single j v : LogField n) l=0
+    simp [hl]
+
+/-- The exact local negative logarithmic normalizer at a retained background. -/
+def frozenLogPartition (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    (s : Finset (CoTreeLink n)) (b : LogField n) : ℝ :=
+  -Real.log (∫A in Metric.ball (0 : s → Vector) r,
+    Real.exp (-translatedHamiltonian n β c u (freezeCoordinates s b A)))
+
+theorem contDiffAt_frozenLogPartition (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n) (u : Field n)
+    (s : Finset (CoTreeLink n)) (b : LogField n) (hb : ∀l∉s,‖b l‖≤2*r) :
+    ContDiffAt ℝ 2 (frozenLogPartition n β r c u s) b := by
+  have hR : max r (2*r)<Real.pi := by
+    rw [max_eq_right (by linarith)]
+    exact (hrr.trans_lt chartRadius_lt_one).trans (by linarith [Real.two_le_pi])
+  exact contDiffAt_frozen_log_partition_of_local hr hR (translatedHamiltonian n β c u)
+    (fun A hA => (contDiffAt_translatedHamiltonian n β c u (contDiff_translatedAction n c u).contDiffAt
+      (fun l => (norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)) s b hb
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.RelativeBackground
 
 end

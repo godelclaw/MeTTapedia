@@ -1592,6 +1592,34 @@ lemma replica_product_sq_le (a b c d : ℝ) : ((a-b)*(c-d))^2≤4*(a^4+b^4+c^4+d
   have h2 := sub_fourth_le c d
   nlinarith [sq_nonneg ((a-b)^2-(c-d)^2)]
 
+/-- Exact marginals suffice to bound the replica numerator; independence is
+not required. -/
+theorem replica_product_second_moment_le_of_marginals {Ω X : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace X] (π : Measure Ω) (μ : Measure X)
+    (a b : Ω → X) (ha : MeasurePreserving a π μ) (hb : MeasurePreserving b π μ)
+    (F G : X → ℝ) (hF : Integrable (fun x => (F x)^4) μ)
+    (hG : Integrable (fun x => (G x)^4) μ)
+    (hN : Integrable (fun z => ((F (a z)-F (b z))*(G (a z)-G (b z)))^2) π)
+    {B : ℝ} (hFB : (∫x,(F x)^4 ∂μ)≤B) (hGB : (∫x,(G x)^4 ∂μ)≤B) :
+    (∫z,((F (a z)-F (b z))*(G (a z)-G (b z)))^2 ∂π)≤16*B := by
+  have hf1:=ha.integrable_comp_of_integrable hF
+  have hf2:=hb.integrable_comp_of_integrable hF
+  have hg1:=ha.integrable_comp_of_integrable hG
+  have hg2:=hb.integrable_comp_of_integrable hG
+  simp only [Function.comp_def] at hf1 hf2 hg1 hg2
+  have h12 : Integrable (fun z => (F (a z))^4+(F (b z))^4) π := hf1.add hf2
+  have h123 : Integrable (fun z => (F (a z))^4+(F (b z))^4+(G (a z))^4) π := h12.add hg1
+  have hi : Integrable (fun z => (F (a z))^4+(F (b z))^4+(G (a z))^4+(G (b z))^4) π := h123.add hg2
+  have h:=integral_mono hN (hi.const_mul 4) (fun z => replica_product_sq_le (F (a z)) (F (b z)) (G (a z)) (G (b z)))
+  rw [integral_const_mul,integral_add h123 hg2,integral_add h12 hg1,integral_add hf1 hf2] at h
+  have he (f : Ω → X) (hf : MeasurePreserving f π μ) (H : X → ℝ) (hH : Integrable H μ) :
+      (∫z,H (f z) ∂π)=∫x,H x ∂μ := by
+    rw [←hf.map_eq]
+    exact (integral_map (μ:=π) hf.measurable.aemeasurable
+      (by simpa only [hf.map_eq] using hH.aestronglyMeasurable)).symm
+  rw [he a ha _ hF,he b hb _ hF,he a ha _ hG,he b hb _ hG] at h
+  linarith
+
 /-- Four original fourth moments pay the physical replica numerator. -/
 theorem replica_product_second_moment_le {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (F G : Ω → ℝ)
@@ -1599,21 +1627,9 @@ theorem replica_product_second_moment_le {Ω : Type*} [MeasurableSpace Ω]
     (hN : Integrable (fun z : Ω×Ω => ((F z.1-F z.2)*(G z.1-G z.2))^2) (μ.prod μ))
     {B : ℝ} (hFB : (∫x,(F x)^4 ∂μ)≤B) (hGB : (∫x,(G x)^4 ∂μ)≤B) :
     (∫z : Ω×Ω,((F z.1-F z.2)*(G z.1-G z.2))^2 ∂μ.prod μ)≤16*B := by
-  have hf1 := hF.comp_fst μ
-  have hf2 := hF.comp_snd μ
-  have hg1 := hG.comp_fst μ
-  have hg2 := hG.comp_snd μ
-  have h12 : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4) (μ.prod μ) := hf1.add hf2
-  have h123 : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4+(G z.1)^4) (μ.prod μ) := h12.add hg1
-  have hi : Integrable (fun z : Ω×Ω => (F z.1)^4+(F z.2)^4+(G z.1)^4+(G z.2)^4) (μ.prod μ) := h123.add hg2
-  have h := integral_mono hN (hi.const_mul 4) (fun z => replica_product_sq_le (F z.1) (F z.2) (G z.1) (G z.2))
-  rw [integral_const_mul] at h
-  rw [integral_add h123 hg2,
-    integral_add h12 hg1,integral_add hf1 hf2] at h
-  rw [integral_fun_fst (fun x => (F x)^4),integral_fun_snd (fun x => (F x)^4),
-    integral_fun_fst (fun x => (G x)^4),integral_fun_snd (fun x => (G x)^4)] at h
-  simp only [probReal_univ,one_smul] at h
-  linarith
+  exact replica_product_second_moment_le_of_marginals (μ.prod μ) μ Prod.fst Prod.snd
+    (measurePreserving_fst (μ:=μ) (ν:=μ)) (measurePreserving_snd (μ:=μ) (ν:=μ))
+    F G hF hG hN hFB hGB
 
 end
 
@@ -2020,6 +2036,32 @@ lemma exp_add_le_half_exp_double (a b : ℝ) :
   rw [Real.exp_add,ha,hb]
   nlinarith [sq_nonneg (Real.exp a-Real.exp b)]
 
+lemma integrable_exp_add_of_exp_double {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (F G : Ω → ℝ) (hF : Measurable F) (hG : Measurable G)
+    (hiF : Integrable (fun x => Real.exp (2*F x)) μ)
+    (hiG : Integrable (fun x => Real.exp (2*G x)) μ) :
+    Integrable (fun x => Real.exp (F x+G x)) μ := by
+  apply ((hiF.add hiG).div_const 2).mono' (hF.add hG).exp.aestronglyMeasurable
+  filter_upwards [] with x
+  rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+  exact exp_add_le_half_exp_double _ _
+
+lemma integral_exp_add_le_of_sources {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    (F G : Ω → ℝ) (hF : Measurable F) (hG : Measurable G)
+    (hiF : Integrable (fun x => Real.exp (2*F x)) μ)
+    (hiG : Integrable (fun x => Real.exp (2*G x)) μ)
+    {A B : ℝ} (hA : 0≤A) (hB : 0≤B)
+    (hbF : (∫x,Real.exp (2*F x) ∂μ)≤Real.exp A)
+    (hbG : (∫x,Real.exp (2*G x) ∂μ)≤Real.exp B) :
+    (∫x,Real.exp (F x+G x) ∂μ)≤Real.exp (A+B) := by
+  have h:=integral_mono (integrable_exp_add_of_exp_double μ F G hF hG hiF hiG)
+    ((hiF.add hiG).div_const 2) (fun x => exp_add_le_half_exp_double (F x) (G x))
+  simp only [Pi.add_apply] at h
+  rw [integral_div,integral_add hiF hiG] at h
+  have ha:=Real.exp_le_exp.mpr (le_add_of_nonneg_right hB : A≤A+B)
+  have hb:=Real.exp_le_exp.mpr (le_add_of_nonneg_left hA : B≤A+B)
+  linarith
+
 /-- Two exact marginals pay a joint exponential source without independence. -/
 theorem integral_exp_pair_le_of_marginals {Ω X Y : Type*}
     [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
@@ -2034,12 +2076,9 @@ theorem integral_exp_pair_le_of_marginals {Ω X Y : Type*}
   have hiB : Integrable (fun p => Real.exp (2*G (b p))) π := hb.integrable_comp_of_integrable hiG
   have hiAB : Integrable (fun p => (Real.exp (2*F (a p))+Real.exp (2*G (b p)))/2) π :=
     (hiA.add hiB).div_const 2
-  have hm : Measurable (fun p => Real.exp (F (a p)+G (b p))) :=
-    ((hF.comp ha.measurable).add (hG.comp hb.measurable)).exp
   have hi : Integrable (fun p => Real.exp (F (a p)+G (b p))) π :=
-    hiAB.mono' hm.aestronglyMeasurable (ae_of_all _ (fun p => by
-      rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
-      exact exp_add_le_half_exp_double _ _))
+    integrable_exp_add_of_exp_double π (fun p => F (a p)) (fun p => G (b p))
+      (hF.comp ha.measurable) (hG.comp hb.measurable) hiA hiB
   have h:=integral_mono hi hiAB (fun p => exp_add_le_half_exp_double (F (a p)) (G (b p)))
   rw [integral_div,integral_add hiA hiB] at h
   have hA : (∫p,Real.exp (2*F (a p)) ∂π)=∫x,Real.exp (2*F x) ∂μ := by
