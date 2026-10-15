@@ -78,7 +78,7 @@ def pathFieldBits (p : Coloring retainedPath) (pair : TaitColorPair) : Fin 7 →
     (![.inr (.inr 1),.inr (.inl 0),.inl (0,false),.inr (.inl 1),
       .inl (1,false),.inr (.inl 2),.inr (.inr 0)] i))
 
-private theorem path_rebuilt (p : Coloring retainedPath) :
+theorem path_rebuilt (p : Coloring retainedPath) :
     pathField (fun i => word p (.inl i)) (fun i => p.color (.inl (i,false)))
       (fun i => word p (.inr i)) = p := by
   apply Coloring.ext'

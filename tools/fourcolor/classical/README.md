@@ -4789,3 +4789,32 @@ an auxiliary representation premise, not the successful-choice obligation.
 The current-pair network is not asserted to determine future component
 changes or a recolouring history. Native unlocking and separator supply
 remain open.
+
+### One canonical source field in every hypothetically blocked class
+
+`L0CanonicalSourceField.trapped_class_supplies_source_field` supplies one
+complete reached exterior field with word
+`[blue,purple,purple,blue,red,red]`. The original smaller path is properly
+coloured by the explicit internal values `[purple,blue,red]`. Its actual
+mates, all in that same field, are:
+
+| Colour pair | Active port pairs |
+| --- | --- |
+| red/blue | (0,5), (3,4) |
+| red/purple | (1,5), (2,4) |
+| blue/purple | (0,1), (2,3) |
+
+Permanent avoidance forces these simultaneous readings. The canonical
+auxiliary has three proper path fields; one finishes immediately, and the
+other exceptional reading reaches the listed one by actual current
+component switches and a global palette switch. Closed components are
+included in that palette operation. The earlier path colour is not
+assumed on the input.
+
+`rim_or_source_profile` proves that every proper input reaches a genuine
+rim witness or the canonical source field. It uses classical case analysis
+on class-wide reachability and retains actual histories; it makes no
+bounded runtime claim. `first_profile_not_ready` confirms that the source
+branch is still a real obstruction to resolve. The apparent split of the
+port-pair observations into two triples is not a graph separator. Native
+geometric unlocking remains open, with no reduction or coverage credit.

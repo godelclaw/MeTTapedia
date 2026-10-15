@@ -10,6 +10,7 @@ import Mettapedia.GraphTheory.FourColor.L0PentagonTrapExtraction
 import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
 import Mettapedia.GraphTheory.FourColor.L0JunctionPlacement
 import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
+import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -318,7 +319,39 @@ run_cmd do
        ``L0JunctionPlacement.connected_unindex]),
     (``L0AuxiliaryPathTransport.trapped_L0_supplies_exterior_junction,
       [``L0AuxiliaryPathTransport.ordered_auxiliary_noncrossing,
-       ``L0JunctionPlacement.trapped_L0_supplies_exterior_junction])]
+       ``L0JunctionPlacement.trapped_L0_supplies_exterior_junction]),
+    (``L0AuxiliaryPathTransport.path_rebuilt, []),
+    (``L0CanonicalObstruction.finishingTest_iff,
+      [``FullereneL0ColourContract.extension_seed]),
+    (``L0CanonicalObstruction.canonical_path_reading,
+      [``L0AuxiliaryPathTransport.path_rebuilt,
+       ``L0PentagonTrapExtraction.pathField_proper_iff]),
+    (``L0CanonicalObstruction.word_of_path_reading, []),
+    (``L0CanonicalObstruction.canonical_field_reading,
+      [``L0CanonicalObstruction.canonical_path_reading]),
+    (``L0CanonicalObstruction.paired_closed, []),
+    (``L0CanonicalObstruction.physical_mate_forced,
+      [``PortTangleKempeHistory.boundarySwitch_word,
+       ``PortTangleKempeHistory.boundarySwitch_history,
+       ``L0CanonicalObstruction.finishingTest_iff]),
+    (``L0CanonicalObstruction.trapped_class_supplies_joint_profile,
+      [``L0AuxiliaryPathTransport.trapped_L0_supplies_exterior_junction,
+       ``L0CanonicalObstruction.canonical_field_reading,
+       ``L0CanonicalObstruction.physical_mate_forced]),
+    (``L0CanonicalSourceField.first_profile_extends_path, []),
+    (``L0CanonicalSourceField.first_profile_not_ready,
+      [``L0CanonicalObstruction.finishingTest_iff]),
+    (``L0CanonicalSourceField.second_to_first,
+      [``L0CanonicalObstruction.physical_mate_forced,
+       ``PortTangleKempeHistory.boundarySwitch_word,
+       ``PortTangleKempeHistory.globalSwitch_history]),
+    (``L0CanonicalSourceField.trapped_class_supplies_source_field,
+      [``L0CanonicalObstruction.trapped_class_supplies_joint_profile,
+       ``L0CanonicalSourceField.second_to_first,
+       ``L0CanonicalSourceField.first_profile_extends_path]),
+    (``L0CanonicalSourceField.rim_or_source_profile,
+      [``L0CanonicalSourceField.trapped_class_supplies_source_field,
+       ``L0RimCoclosure.physical_ready_repair])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

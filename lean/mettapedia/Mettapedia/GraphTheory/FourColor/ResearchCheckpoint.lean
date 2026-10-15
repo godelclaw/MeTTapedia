@@ -171,6 +171,22 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
+one original exterior field, reached in the same actual class, with word
+`[blue,purple,purple,blue,red,red]`. The original smaller path has the
+explicit internal colours `[purple,blue,red]`. All three physical mates in
+this same field are forced: red/blue pairs `(0,5),(3,4)`; red/purple pairs
+`(1,5),(2,4)`; blue/purple pairs `(0,1),(2,3)`. Inactive ports are fixed.
+The canonical auxiliary has three proper retained-path readings. One
+already finishes; the second remaining reading moves to the listed one
+by actual current-component switches followed by a global palette switch.
+No canonical input or favourable matching is assumed. `rim_or_source_profile`
+gives the corresponding dichotomy for every proper input, using the existing
+rim reconstruction on its finishing branch. The source profile itself is
+proved not Ready. This is an existence theorem with actual histories, not
+a recolouring runtime bound. A native geometric unlock from that one
+source pattern remains open. No trapped class or coverage entry is removed.
+
 `L0AuxiliaryPathTransport.boundary_path_iff` identifies the five-port
 auxiliary's current boundary connectivity with a ten-node network in both
 directions. The network uses the actual exterior mate and the literal
