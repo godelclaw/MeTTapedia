@@ -4629,11 +4629,14 @@ pair. The retained intermediate fields and actual histories compose with
 the existing finishing theorem. The unresolved pattern is itself a genuine
 smaller-path input. No repair of that remaining pattern is assumed.
 
-The normalization uses the port-tangle representation; the geometric
-minimum uses the edge-incidence exterior. Combining them into the complete
-native L0 selection consumer still requires their exact transport and the
-remaining geometric selection theorem. Absence of an absorbed hexagon has
-not been proved to imply a successful repair.
+`VertexShoreKempeTransport` now transports the actual edge-incidence
+histories to port-tangle histories, retaining every original edge colour
+and the exact induced primal two-colour graph. `L0ShoreCompletion` supplies
+the full source witness and combines normalization with minimization in one
+native history. Its guards derive the reversed exterior boundary traversal
+without renaming ports. The remaining geometric selection theorem is open;
+absence of an absorbed hexagon has not been proved to imply a successful
+repair.
 
 On the preserved native input that defeats every two-pair-phase schedule,
 one actual closed hexagon switch shortens a marked maximal component from
@@ -4662,7 +4665,34 @@ the selected three edges has exactly six degree-one vertices; all other
 degrees are two. Its forced matching and actual component sizes agree with
 the generic theorem.
 
-The sixty-one-root audit admits only standard axioms and excludes complete
+The joint-exchange audit admits only standard axioms and excludes complete
 Four Colour endpoints. Universal supply of such an exchange, global L0
 selection and coverage remain open. No catalogue entry, original certificate
 dependency or kernel-time saving is credited.
+
+### A counterexample to the initial hexagon supplier
+
+The [supplier-obstruction receipt](l0-hexagon-supplier-measurements.json)
+rejects this proposed implication: failure of every two-pair-phase finish
+forces an absorbed alternating facial hexagon on the marked component.
+A different native site on the preserved forty-vertex source supplies a
+Locked word whose six current bichromatic components all meet the ports.
+There is no wholly internal alternating facial cycle. The marked
+red/blue component joins ports 2 and 3, at the same end of the removed path.
+All 176 two-phase schedules miss `Ready`. The Lean theorem
+`L0HexagonSupplierObstruction.no_two_phases` proves the obstruction for
+arbitrary finite phase lengths, including switches of closed components.
+`initial_transparent` and `no_boundary_avoiding_preparation` prove that no
+boundary-avoiding history changes this input.
+
+Three unrestricted actual component switches nevertheless reconstruct a
+literal colouring of the larger rim. The complete intermediate fields
+are shared, and each port word still extends through the smaller path.
+The source replay independently checks both complete native rotations,
+their cyclic orders, all retained incidences and the full reconstructed
+forty-four-vertex colouring. Run
+`python3 tools/fourcolor/classical/check_l0_hexagon_supplier_obstruction.py --check`.
+This is a counterexample to the short-phase supplier, not to a claim about
+a permanently blocked class or to unrestricted L0. It does not establish
+that the displayed field is a global geometric minimum. The proved
+hexagon exchange remains valid where its hypotheses apply.

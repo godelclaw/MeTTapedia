@@ -1,0 +1,188 @@
+{
+  "description": "Counterexample to an initial absorbed-hexagon supplier for short-phase L0 repair",
+  "rejected_implication": "A native Locked field missing Ready after every two-pair-phase schedule has an absorbed alternating facial hexagon on its marked c/b component.",
+  "program_result": {
+    "native_endpoints": [
+      {
+        "vertices": 40,
+        "pentagons": 12,
+        "hexagons": 10,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      },
+      {
+        "vertices": 44,
+        "pentagons": 12,
+        "hexagons": 12,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      }
+    ],
+    "literal_rotation_replacement_checked": true,
+    "initial_components": [
+      {
+        "pair": [
+          1,
+          2
+        ],
+        "edges": 18,
+        "port_ends": [
+          1,
+          5
+        ]
+      },
+      {
+        "pair": [
+          1,
+          2
+        ],
+        "edges": 20,
+        "port_ends": [
+          2,
+          3
+        ]
+      },
+      {
+        "pair": [
+          1,
+          3
+        ],
+        "edges": 32,
+        "port_ends": [
+          4,
+          5
+        ]
+      },
+      {
+        "pair": [
+          1,
+          3
+        ],
+        "edges": 6,
+        "port_ends": [
+          0,
+          2
+        ]
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "edges": 34,
+        "port_ends": [
+          0,
+          1
+        ]
+      },
+      {
+        "pair": [
+          2,
+          3
+        ],
+        "edges": 4,
+        "port_ends": [
+          3,
+          4
+        ]
+      }
+    ],
+    "initial_closed_components": 0,
+    "initial_word": [
+      3,
+      2,
+      1,
+      2,
+      3,
+      1
+    ],
+    "marked_port_ends": [
+      2,
+      3
+    ],
+    "two_phase_schedules": 176,
+    "distinct_first_phase_fields": 10,
+    "all_two_phase_endpoints_miss_Ready": true,
+    "actual_repair_switches": 3,
+    "repair_port_words": [
+      [
+        3,
+        2,
+        1,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        1,
+        1,
+        2,
+        3,
+        2
+      ],
+      [
+        3,
+        3,
+        3,
+        2,
+        3,
+        2
+      ],
+      [
+        2,
+        3,
+        3,
+        2,
+        3,
+        3
+      ]
+    ],
+    "displayed_repair_stays_in_smaller_relation": true,
+    "literal_whole_larger_colouring_checked": true,
+    "complete_exterior_colour_space_enumerated": false,
+    "permanently_blocked_class_refuted": false,
+    "unrestricted_L0_refuted": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_hexagon_supplier_obstruction.py": "ff55ac879d165946c60af5dc49300c7a8a007d6e43c9d47aed03366d5e1ef3bb",
+      "tools/fourcolor/classical/l0-hexagon-supplier-input.json": "4578d4753e8424c3ecce40ae68f43bae94992128fe4c3859d7fe05930f15df83",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonSupplierObstruction.lean": "3cba8e9400439d1ee27862885d509835918b2869e9027e34c58efa3e1dc93554",
+      "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+      "tools/fourcolor/classical/check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed"
+    }
+  },
+  "kernel_results": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction",
+    "initial_locked_path_witness": true,
+    "all_actual_initial_components_meet_ports": true,
+    "arbitrary_boundary_avoiding_histories_frozen": true,
+    "arbitrary_finite_lengths_in_each_of_two_pair_phases_excluded": true,
+    "three_actual_current_component_switches": true,
+    "literal_rim_reconstruction": true,
+    "native_endpoint_geometry_kernel_claimed": false,
+    "audit_roots": 89,
+    "audited_declarations": 23215,
+    "permitted_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "source_bytes": 21456,
+    "olean_bytes": 1422456,
+    "fresh_module_build_seconds": 60
+  },
+  "scope": {
+    "initial_supplier_refuted": true,
+    "permanently_blocked_class_supplier_refuted": false,
+    "displayed_field_is_global_geometric_minimum_claimed": false,
+    "unrestricted_L0_refuted": false,
+    "uniform_L0_selection_proved": false,
+    "positive_native_subclass_supply_proved": false,
+    "new_source_graphs": 0,
+    "complete_exterior_class_enumeration": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  }
+}

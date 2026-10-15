@@ -4,6 +4,7 @@ import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
+import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -190,7 +191,30 @@ run_cmd do
        ``L0HexagonExchangeExample.new_marked_members]),
     (``L0HexagonExchangeExample.literal_rim_reconstruction,
       [``L0RimCoclosure.literal_rim,
-       ``L0HexagonExchangeExample.terminal_extension])]
+       ``L0HexagonExchangeExample.terminal_extension]),
+    (``L0HexagonSupplierObstruction.initial_locked, []),
+    (``L0HexagonSupplierObstruction.initial_extends_path, []),
+    (``L0HexagonSupplierObstruction.initial_transparent,
+      [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
+    (``L0HexagonSupplierObstruction.no_boundary_avoiding_preparation,
+      [``L0HexagonSupplierObstruction.initial_transparent,
+       ``SimpleGraph.Coloring.IsTransparent.eq_of_reflTransGen]),
+    (``L0HexagonSupplierObstruction.no_two_phases,
+      [``SimpleGraph.KempePairHistory.pointwise,
+       ``SimpleGraph.Coloring.changed_neighbour_of_pointwise_swap]),
+    (``L0HexagonSupplierObstruction.after1_is_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0HexagonSupplierObstruction.after2_is_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0HexagonSupplierObstruction.after3_is_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0HexagonSupplierObstruction.physical_history,
+      [``L0HexagonSupplierObstruction.after1_is_actual,
+       ``L0HexagonSupplierObstruction.after2_is_actual,
+       ``L0HexagonSupplierObstruction.after3_is_actual]),
+    (``L0HexagonSupplierObstruction.literal_rim_reconstruction,
+      [``L0RimCoclosure.literal_rim,
+       ``L0HexagonSupplierObstruction.terminal_extension])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

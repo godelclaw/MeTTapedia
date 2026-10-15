@@ -171,6 +171,16 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0HexagonSupplierObstruction` refutes the proposed implication from failure
+of every two-pair-phase finish to an initial absorbed facial hexagon. A
+literal Locked field is transparent: all current components meet its six
+ports, so no boundary-avoiding preparation can change it. Every two-phase
+endpoint misses Ready, with no bound on either phase's length, but three
+actual current component switches reconstruct the larger rim. The source
+replay checks the native 40/44-vertex endpoint geometry. This rejects that
+supplier criterion, not a theorem about a permanently blocked class or
+unrestricted L0. The geometric-minimum selection implication remains open.
+
 `L0ShoreCompletion.native_rim_or_reduced_locked` joins physical boundary
 normalization and geometric minimization at an exact four-vertex path
 occurrence. A supplied path-extension witness reconstructs the full source
