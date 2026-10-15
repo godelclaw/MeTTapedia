@@ -24,7 +24,14 @@ Current status:
   beta-normalized plaquette energies under the original Wilson identity-fiber
   law. Constants precede volume and coupling above an explicit positive
   threshold. Large fields, both means, contacts and a nonconstant observable
-  are retained; arbitrary retained backgrounds and later scales remain open.
+  are retained. The extension averaged under the actual retained coarse law
+  is also proved below; later generated scales remain open.
+- `SU2WilsonLargeField.Retained.averaged_conditional_plaquette_covariance_weighted_sum`
+  proves a spatial row bound for the absolute conditional covariance averaged
+  over the actual coarse marginal. Its constants precede volume and coupling.
+  `plaquette_covariance_transport_remainder_weighted_sum` controls the exact
+  discarded contribution for physical plaquette marks. The covariance of
+  transported means and later generated-scale estimates remain explicit.
 
 - `CompletionSteelman.lean` steelmans the five completion inputs from the
   route report.
@@ -1034,10 +1041,10 @@ integer value `-28998` for the all-ones test of `diag(Q)-|offdiag(Q)|`.
 This excludes positivity of that tested comparison matrix, not other methods;
 it is computation rather than a Lean certificate.
 
-Retained-background averaging, analytic cumulants with common radius loss,
-generated-interaction stability and the positive-time heat-kernel
-implementation remain separate. Local reconstruction under the original
-identity-fiber law is proved below.
+Local reconstruction under the original identity-fiber law and absolute
+conditional covariance averaged over the actual coarse law are proved below.
+Analytic cumulants with common radius loss, later generated-interaction
+stability and the positive-time heat-kernel implementation remain separate.
 `currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`,
 `currentYangMillsSmallFieldSpatial_packet` and `yangMillsWilsonSmallFieldNode`
 record the proved scope in `ProofState`.
@@ -1103,7 +1110,81 @@ at least one positive-variance plaquette at each volume and every `beta>0`.
 `yangMillsWilsonLocalReconstructionNode` record both results in `ProofState`.
 
 This is the complete covariance under the original identity-fiber law,
-without whole-volume small-chart conditioning. It is neither a Gaussian
-comparison error nor an estimate averaged over arbitrary retained coarse
-fields. Later generated interactions, transported marks, all-order cumulants,
+without whole-volume small-chart conditioning. The extension averaged under
+the actual retained coarse distribution follows below. Gaussian comparison,
+later generated interactions, transported marks, all-order cumulants,
 weak-to-strong entrance and continuum construction still require estimates.
+
+
+### Averaged reconstruction under the actual coarse law
+
+`SU2WilsonLargeField.Retained` extends the spatial estimate to physical
+plaquette fluctuations averaged over the retained field produced by exact
+Wilson blocking. For the ordered chart, write
+
+```
+W(c,f) = exp(-beta * S(chart(c,f))),  Z(c) = integral W(c,f) dH_f,
+Ztotal = integral Z(c) dH_c,
+dnu_c(f) = W(c,f)/Z(c) dH_f,  dmubar(c) = Z(c)/Ztotal dH_c.
+```
+
+The shared-background replica law has density
+`W(c,f)*W(c,g)/(Z(c)*Ztotal)` against `H_c*H_f*H_g`. Its two reconstructed
+fine marginals are the original Wilson law. The replicas are independent
+conditionally on `c`; that independence is used only before averaging.
+`pairEliminatedReplicaLaw_eq` preserves the inverse conditional partition
+through the protected local integration.
+
+`SU2WilsonAssembly.Periodic` proves an all-side finite-periodic partition
+comparison. `ScaleTwo.FullSource` gives physical selected-set exponential
+moments under the original Wilson law, its coarse marginal and its shared
+replicas. These pay both relative-field defects and coarse-curvature
+witnesses. The background-relative charts retain ordered products and
+periodic holonomies. Protected normalizer shells keep every action and Haar
+correction, the common pair bad mask and the coupled bad-pair reference law.
+Their complete diameter-weighted support row is at most `1/8`.
+
+`retained_disconnected_generated_integral` cancels disconnected terms at
+fixed retained field. `averaged_abs_conditional_covariance_connected_integral`
+uses the measurable sign of that field's conditional covariance, preserving
+the absolute value inside the coarse average. The surviving physical marked
+connection has prefactor `M/7`; the exact replica factor `1/2` gives `M/14`
+for separated plaquettes. The physical moment budget `M/2` covers contacts.
+
+With `lambda=RelativeBackground.boundaryRate`,
+`delta=retainedSpatialRate=lambda/16`, `R=retainedProtectionScale`,
+`M=replicaMarkBudget` and `P=4*ballCardBound(R+2)`, set
+
+```
+D = (M/2 + M*P/14) * exp(delta*(2*R+6)),
+eta = delta/2,
+C = 16*D*exponentialVolumeBound 4 eta.
+```
+
+The positive threshold is `retainedCouplingThreshold`. It includes the
+relative-chart coercivity, thermal-cutoff and coarse-curvature thresholds.
+All constants are explicit and precede volume, coupling, retained fields and
+plaquette positions. On every four-torus of side `2(n+3)`, for every
+`beta>=retainedCouplingThreshold`, the theorem
+`averaged_conditional_plaquette_covariance_weighted_sum` proves
+
+```
+sum_q exp(eta*separation(p,q)) *
+  integral |Cov_nu_c(beta V_p,beta V_q)| dmubar(c) <= C.
+```
+
+`averaged_conditional_plaquette_covariance_decay` gives the corresponding
+pointwise bound `D*exp(-delta*separation(p,q))`.
+`exists_averaged_spatial_covariance_bounds` records the quantifier order.
+`exists_averaged_conditional_plaquette_variance_pos` retains a physical
+plaquette with strictly positive averaged conditional variance in every
+volume and every `beta>0`.
+
+`plaquette_covariance_transport_remainder_weighted_sum` gives the same row
+budget for `|Cov_fine(beta V_p,beta V_q)-Cov_coarse(P(beta V_p),P(beta V_q))|`.
+Here `P` is the actual conditional expectation, with the generated density
+and its normalization unchanged. This controls the discarded part for these
+marks in one Wilson blocking step. Spatial control of transported means,
+later generated densities and general transported observables remains open.
+`currentYangMillsAveragedReconstruction_packet` and
+`yangMillsWilsonAveragedReconstructionNode` record the combined scope.
