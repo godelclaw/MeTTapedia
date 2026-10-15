@@ -26,6 +26,30 @@ The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
 records the October manuscript/formalization comparison and the retained
 formal hypotheses.
 
+The revised [Constantin--Ignatova--Vicol theorem](https://arxiv.org/abs/2609.20803v2)
+now has a detailed integration in the living overview, under
+"Anisotropic rigidity, circulation and the scope of forced constructions".
+Its proof controls complete ancient histories: radial diffusion survives
+the anisotropic zoom, bounded circulation removes the swirl source, and
+the resulting meridional smallness permits a geometric enstrophy estimate.
+The stronger version in Remark 5.2 needs anisotropic bounds on the
+meridional components only. The full PDE theorem remains an external
+analytic result. `CIVAnalyticSymmetry` certifies propagation of an analytic
+vector field's exact core symmetry and equality with the existing angular
+mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
+decay even for polynomially growing swirl profiles.
+`CIVMeridionalRigidity` proves the boundedness-and-incompressibility
+calculus that excludes axial compression in both limiting geometries,
+after their vorticity has vanished. Solution analyticity,
+weak ancient-limit compactness and the local regularity argument remain
+separate formal obligations.
+The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
+shows why small complement amplitude alone cannot replace its derivative
+control: smooth localized unforced data with zero angular mean create a
+large initial mean-vorticity source at high axial frequency. The complete
+nonlinear history still requires a viscous payment. No arbitrary-data
+regularity conclusion follows from this import.
+
 The [joint pressure selector](labs/README.md#joint-pressure-selection-with-zero-integrated-frame-work)
 now constructs one causal bounded-speed component frame on the full actual
 fluid. It moves along the observed fourth moment's level set, so its
@@ -3233,7 +3257,7 @@ These are different claims.
 The revised [Constantin--Ignatova--Vicol paper](https://arxiv.org/abs/2609.20803v2)
 supplies a geometric exclusion under its precise hypotheses; see the
 [living overview](../../papers/benxiv/goertzel_ns.pdf),
-"Analytic rigidity and the scope of forced constructions".
+"Anisotropic rigidity, circulation and the scope of forced constructions".
 `MettapediaNS.AnalyticCoreObstruction.no_exact_axial_replica` now checks the
 identity-principle component: an analytic axial velocity cannot agree on a
 connected region with a profile that vanishes on an open patch and is
@@ -3246,6 +3270,17 @@ For the parent/complement programme, the next applicable literature contract
 must retain the angular complement's derivatives and its quadratic Reynolds
 force. A bound on total energy or an exact-core identity alone supplies no
 uniform bound on those derivatives along arbitrary histories.
+
+The full proof map in the living overview also retains CIV's Proposition 1.5
+and Lemma 5.1. The four controlled meridional quantities omit the potentially
+larger derivative `∂r uz`; its stretching term is paid by integrating
+`ωr = -∂z uθ` by parts and retaining vorticity diffusion. No small supremum
+bound on the full strain is assumed. The regular-annulus constants and
+the time at which meridional smallness holds are solution-dependent in
+the cited compactness argument; the paper does not supply our desired
+uniform original-data allowance. The angular projection is distinct from
+the preceding thin-domain vertical projection. Moving the axis adds work
+which the fixed-axis theorem does not estimate.
 
 The geometric route continues to target the interaction between a coherent
 part and its complement. The common-axis estimate and mixed-axis obstruction

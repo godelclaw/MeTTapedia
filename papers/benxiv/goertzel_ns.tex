@@ -169,6 +169,19 @@ history reserve must pay for its renewal from the full original datum.
 The last implication is available. The uniform physical payment is the open
 step. A formal ledger, an initial-time sign, or a bounded comparison score
 alone does not supply it.
+
+The anisotropic theorem of Constantin--Ignatova--Vicol supplies a concrete
+geometric mechanism under its stated hypotheses; its complete proof map is
+in Section~\ref{sec:current-analytic-core}. Bounded circulation removes a
+nonlinear source from ancient histories, radial viscosity survives, and a
+vorticity identity pays a shear component that can remain large. The
+source-removal estimate, exact analytic symmetry step and final
+meridional rigidity now have Lean components. The PDE analyticity,
+weak-limit and local-regularity bridges
+remain external, and the theorem's geometric hypotheses are not proved
+for arbitrary initial data. Section~\ref{sec:current-civ-defect} gives an
+actual initial-time angular-parent test of the missing complement control.
+
 For the current direct joint velocity stock, the proposed payment allows
 renewal: it bounds the stock change plus accumulated radial diffusion from
 one original constant. Section~\ref{sec:current-cumulative-joint-payment}
@@ -17853,17 +17866,35 @@ independent symbolic bounds. The imported thin-domain inequalities,
 complete PDE argument and continuation are analytic, not newly
 Lean-certified. No Lean declaration or axiom changes.
 
-\subsection{Analytic rigidity and the scope of forced constructions}
+\subsection{Anisotropic rigidity, circulation and the scope of forced constructions}
 \label{sec:current-analytic-core}
 
-\paragraph{An external PDE theorem.}
+\paragraph{The result being imported.}
 Constantin--Ignatova--Vicol,
 \href{https://arxiv.org/abs/2609.20803v2}{arXiv:2609.20803v2},
-Theorem~1.1 and Remark~2.4, work on
+revised September 29, 2026 (CIV below), prove a geometric regularity
+theorem, not merely an obstruction from analyticity. Their argument
+has three distinct parts: propagate exact rotational symmetry; remove
+the swirl source in an anisotropic ancient limit; use the resulting
+small meridional deformation to pay the remaining stretching with
+viscosity. This section records all three parts and their relevance to
+the history question. The full PDE theorem remains an external analytic
+input; the formal components are listed separately below.
+
+\paragraph{The local hypotheses.}
+Theorem~1.1 and Remark~2.4 work on
 $Q=B(1)\times(-1,0)$ at viscosity one. For a suitable weak solution,
-smooth before zero, write $v=\mathcal P u$, $w=u-v$, with $\mathcal P$
-the angular average. Their hypotheses include, for $a+b\le2$ and
-$0<h<1/2$,
+smooth on every compact preterminal cylinder, write
+\[
+ (\mathcal R_\phi u)(x,t)=Q_\phi u(Q_\phi^{-1}x,t),\qquad
+ \mathcal P u=\frac1{2\pi}\int_0^{2\pi}\mathcal R_\phi u\,d\phi,
+ \qquad v=\mathcal P u,\quad w=u-v.
+\]
+Suitability includes $u\in L_t^\infty L_x^2\cap L_t^2H_x^1$
+and $p\in L_{x,t}^{3/2}$ on $Q$, as well as the local energy
+inequality. There is no assumed regularity at time zero.
+For a fixed $0<h<1/2$ and a constant $C$ independent of time,
+the angular mean obeys, for $a,b\ge0$, $a+b\le2$,
 \[
  \|\partial_r^a\partial_z^b v_r(t)\|_\infty
  \le C(-t)^{-1/2-a/2-(1/2-h)b},
@@ -17873,23 +17904,304 @@ $0<h<1/2$,
  +\|\partial_r^a\partial_z^b v_\theta(t)\|_\infty
  \le C(-t)^{-1/2-h-a/2-(1/2-h)b}.
 \]
-With forcing spatially analytic locally uniformly on compact preterminal
-cylinders, and uniformly bounded in $C_x^2$ up to time zero, exact
-axisymmetry on a positive-radius ball at every preterminal time implies
-regularity at $(0,0)$. Zero forcing qualifies. A second branch replaces
-both exact core symmetry and force analyticity by
+There are two entrances to the regularity argument.
+In the first, the force is uniformly bounded in $C_x^2$ up to zero
+and spatially analytic locally uniformly before zero: for every compact
+preterminal cylinder there exist $M<\infty$ and $a>0$ with
+$\|\partial_x^\alpha f\|_\infty\le Ma^{-|\alpha|}|\alpha|!$.
+The full velocity is exactly axisymmetric on a ball of radius
+$\rho(t)>0$ at every time. Neither $\rho$ nor the analyticity radius
+needs a positive lower bound at the terminal time. Interior solution
+analyticity and the identity theorem give $u=v$ on the fixed ball.
+Theorem~1.3 then gives regularity at $(0,0)$. Zero forcing qualifies.
+
+In the second entrance, Remark~2.4 replaces both exact core symmetry
+and force analyticity by
 $\sup_t\|w(t)\|_{C_x^3(B(1))}<\infty$, retaining suitability, the mean
-bounds and the force's $C_x^2$ bound. Here
+bounds and the force's $C_x^2$ bound. This complement bound need not be
+small. Rotation averaging cancels the two mixed convection terms,
+but retains the complement's joint quadratic force:
 \[
+ \partial_t v+(v\cdot\nabla)v-\Delta v+\nabla\bar p
+   =F+\mathcal P f,\qquad
  F=-\mathcal P((w\cdot\nabla)w),\qquad
  \sup_t\|F(t)\|_{C_x^2}\le C\bigl(\sup_t\|w(t)\|_{C_x^3}\bigr)^2.
 \]
-This is an external analytic result, not a Lean theorem of this development.
-It excludes the specified forced geometry; it does not settle arbitrary
-unforced histories or provide their missing derivative bounds.
-The angular projection here differs from the vertical average in
-Section~\ref{sec:current-split-release}; its hypotheses require a separate
-verification for any proposed application.
+Apply the axisymmetric theorem to $v$, then add bounded $w$.
+Remark~5.2 strengthens the axisymmetric theorem: the displayed bounds
+on $v_\theta$ and its derivatives can be omitted. The bounds on
+$v_r,v_z$ remain. This strengthens both entrances without supplying
+those meridional bounds for arbitrary flows.
+
+\paragraph{What viscosity preserves under the zoom.}
+The core of Theorem~1.3 is a contradiction argument. If the required
+smallness fails at times $t_n\uparrow0$, put
+\[
+ \lambda_n=(-t_n)^{1/2},\qquad \delta_n=(-t_n)^h,\qquad
+ \mu_n=\lambda_n/\delta_n=(-t_n)^{1/2-h}.
+\]
+Zoom radially by $\lambda_n$, axially by $\mu_n$, and in time by
+$\lambda_n^2$. In the case where the axis remains at bounded rescaled
+distance, the rescaled fields are
+\[
+ V_n=\lambda_n u_r,\qquad W_n=\lambda_n\delta_n u_z,\qquad
+ S_n=\lambda_n\delta_n u_\theta,\qquad
+ \Omega_n=\lambda_n^3\delta_n\frac{\omega_\theta}{r},
+\]
+evaluated at $(r,z,t)=(\lambda_nR,z_n+\mu_nZ,\lambda_n^2\tau)$.
+Taking curl before the limit removes pressure from the equation;
+one does not assume that the anisotropic limit solves the NS momentum
+equation. The exact rescaled identities are
+\[
+ \partial_RV_n+V_n/R+\partial_ZW_n=0,\qquad
+ \Omega_n=\frac{\delta_n^2\partial_ZV_n-\partial_RW_n}{R},
+\]
+\[
+ \partial_\tau\Omega_n+V_n\partial_R\Omega_n+W_n\partial_Z\Omega_n
+ =\left(\partial_{RR}+\frac3R\partial_R
+          +\delta_n^2\partial_{ZZ}\right)\Omega_n
+   +\partial_ZF_n+G_n,
+ \quad F_n=S_n^2/R^2.
+\]
+Here $G_n=\lambda_n^5\delta_n g$, where
+$g=(\operatorname{curl}f)_\theta/r$ is bounded by the original
+$C^2$ force assumption. Radial diffusion has coefficient one;
+axial diffusion vanishes in the limit. Dropping all diffusion would
+change the limiting problem.
+
+\paragraph{How circulation removes the nonlinear source.}
+Partial regularity supplies a regular annulus, and a maximum principle
+for $\Gamma=ru_\theta$ gives $|\Gamma|\le C_\Gamma$ on an interior
+ball up to the terminal time. Therefore $|RS_n|\le C_\Gamma\delta_n$.
+This is a resource transported by the actual equation, with the
+annulus and force terms retained.
+Under the originally stated swirl derivative bound, $|S_n/R|$ is
+also bounded. Split near and away from the axis to get
+$F_n\to0$ in local $L^1$ in the lifted variables.
+
+Remark~5.2 avoids that derivative assumption. A maximum principle
+first permits a polynomial bound $|S_n|\le K_n$. For any continuous
+radial profile $S$ with $|S(R)|\le K$ and $|RS(R)|\le D$ on $[0,L]$,
+$K,D,L>0$, split at $R=D/K$ to obtain
+\begin{equation}\label{eq:civ-radial-log}
+ \int_0^L \frac{S(R)^2}{R^2}R^3\,dR
+ =\int_0^L S(R)^2R\,dR
+ \le D^2\left(\frac12+\log^+\frac{LK}{D}\right).
+\end{equation}
+The integral is in the radial measure of $\mathbb R^4$; the omitted
+fixed angular factor is harmless. In particular, $D_n=C_\Gamma(-t_n)^h$
+and any polynomial growth of $K_n$ give a bound
+\[
+ C(-t_n)^{2h}\bigl(1+|\log(-t_n)|\bigr)\longrightarrow0.
+\]
+The Lean theorem \texttt{CIVSwirlSource.radial\_sources\_tendsto\_zero}
+proves this implication for actual continuous scalar profiles with
+eventual amplitude and circulation bounds. It does not assume the
+vanishing integral as a premise. Its measure is important: an unweighted
+pointwise bound on $F_n$ need not vanish. The condition $h>0$ is also
+substantive; at $h=0$, the admissible profile $S(R)=R$ on $[0,1]$
+has a constant source integral $1/4$. This is a test of the source
+estimate, not an NS singular solution.
+
+This convergence controls weak source tests: for a fixed compactly
+supported test function $\varphi$ in the lifted variables,
+\[
+ |\langle\partial_ZF_n,\varphi\rangle|
+ \le \|\partial_Z\varphi\|_\infty\|F_n\|_{L^1(\operatorname{supp}\varphi)}
+ \longrightarrow0.
+\]
+It does not assert $\|\partial_ZF_n\|_\infty\to0$ or pay an arbitrary
+adaptive observer whose test gradient grows with $n$. The limit is
+taken on fixed compact space-time windows before comparison is sent
+to the remote past. Interchanging these operations with a quantitative
+complete-history estimate requires additional bounds.
+
+\paragraph{Why complete limiting histories matter.}
+The potential vorticity is lifted to $X\in\mathbb R^4$, $R=|X|$,
+with $Z\in\mathbb R$. Compactness gives a strong limit for this
+scalar and only a weak-* limit for the drift. Their product must be
+passed to the limit using those distinct modes of convergence.
+The lifted drift $B=(VX/R,W)$ has
+$\operatorname{div}_{X,Z}B=2V/R$, not zero. The exact divergence term
+in the scalar equation accounts for this.
+The limiting equation is
+\[
+ \partial_\tau q+B\cdot\nabla q=\Delta_Xq,
+ \qquad |q(\tau)|\le C|\tau|^{-3/2-h}.
+\]
+CIV's Lemma~3.3 proves comparison for bounded distributional solutions
+when $B$ is spatially Lipschitz and bounded on compact time intervals.
+It uses a spatial mollifier, the transport commutator, and a barrier
+at infinity. Comparing with times tending to $-\infty$ makes $q=0$.
+The entire ancient history, not the sign at one selected time, supplies
+this rigidity. Incompressibility then gives
+\[
+ \partial_RW^0=0,\qquad V^0(R,Z)=-\tfrac R2\partial_ZW^0(Z).
+\]
+Boundedness for all $R$ forces $\partial_ZW^0=V^0=0$.
+When the axis recedes, the limiting scalar is instead the azimuthal
+vorticity on $\mathbb R^2$, with radial-only diffusion and decay
+$C|\tau|^{-1-h}$. The same comparison, followed by incompressibility,
+eliminates the selected deformation. Both cases are required.
+
+\paragraph{The resulting geometric continuation target.}
+Proposition~1.5 gives, on every smaller fixed ball,
+\[
+ (-t)G(t)\longrightarrow0,\qquad
+ G=\bigl\||\partial_ru_r|+|u_r/r|+|\partial_zu_z|
+                   +|\partial_zu_r|\bigr\|_\infty.
+\]
+It does not bound the full meridional gradient by $o((-t)^{-1})$:
+$\partial_ru_z$ can be as large as $C(-t)^{-1-h}$.
+Lemma~5.1 is a separate useful consumer. It requires this limit,
+suitability, smoothness before zero and bounded $C^2$ forcing, but
+does not require the anisotropic bounds used to establish the limit.
+The swirl equation and the small coefficient $u_r/r$ give, for each
+$\eta>0$, $W(t):=\|u_\theta(t)\|_\infty\le C_\eta(-t)^{-\eta}$
+on a smaller ball and late interval.
+
+For a cutoff $\chi$ supported across a regular annulus, let
+$Y=\|\chi\omega\|_2^2$ and $M=\|\chi\nabla\omega\|_2^2$.
+The dangerous term is handled through its geometric identity:
+\[
+ I=\int\chi^2(\partial_ru_z)\omega_r\omega_z
+   =-\int\chi^2(\partial_ru_z)(\partial_zu_\theta)\omega_z
+   =\int u_\theta\partial_z\bigl(\chi^2(\partial_ru_z)\omega_z\bigr).
+\]
+Local div--curl estimates and the cutoff bounds give
+\[
+ |I|\le\tfrac14M+C(W^2+1)(Y+1).
+\]
+The axis term $-2(u_\theta/r)\omega_r\omega_\theta$ costs a further
+$M/4+4W^2Y$; the Cartesian vorticity dissipation includes
+$\omega_r^2/r^2$. Thus the complete estimate is
+\begin{equation}\label{eq:civ-enstrophy}
+ Y'+M\le C_*(G+W^2+1)(Y+1).
+\end{equation}
+Fix $C_*\ge1$ first, then choose $\eta=1/(16C_*)$.
+Gronwall yields $Y+1\le C_\eta'(-t)^{-C_*\eta}$, hence
+$u\in L_t^4L_x^6$ locally. The local regularity criterion then
+excludes the terminal singularity. More precisely, the shrinking-cylinder
+$L_t^4L_x^6$ norm tends to zero. CIV applies
+\href{https://arxiv.org/abs/math/0607114}{Gustafson--Kang--Tsai,
+Theorem~1.1(i)}, with $(p^*,q)=(6,4)$, at the top center of the
+backward cylinder. The force is first made divergence free by shifting
+its gradient part into pressure; its remaining bounded part belongs to
+their parabolic Morrey class $M^{2,2}$. These local weak-solution and
+force hypotheses are part of the continuation bridge.
+This order of quantifiers prevents
+a constant depending on $\eta$ from invalidating its final choice.
+The condition $G=o((-t)^{-1})$ alone does not imply $\int G<\infty$;
+the geometric estimate and the integrable power in the Serrin norm
+are essential to this conclusion.
+
+There is also a direct connection to the inflow wall. In physical
+viscosity $\nu>0$, write $\sigma=T-t$. Axis regularity and the radial
+derivative bound imply $|u_r|\le rG$. Hence within
+$r\le c\sqrt{\nu\sigma}$,
+\[
+ \frac{r(-u_r)_+}{\nu}\le\frac{r^2G}{\nu}
+ \le c^2\sigma G\longrightarrow0.
+\]
+Thus the CIV conclusion excludes sustained crossings of any fixed
+positive inflow threshold in this parabolic core. It does not supply
+such a conclusion in every region of an arbitrary flow or in a
+moving-axis decomposition.
+
+\paragraph{Connection to the stochastic-geometric mechanism.}
+The comparison equation retains viscosity in exactly the directions
+where the zoom leaves it active. In the smooth setting its backward
+evolution admits a diffusion interpretation with noise in $X$ and
+transport in $Z$; this is a possible physical input to a control
+description. CIV proves the comparison directly and requires neither
+a Schr\"odinger bridge nor an optimal-control identification theorem.
+One should retain its weak-solution proof rather than replace it with
+an unproved stochastic representation.
+
+For the history programme the principal gain is a concrete alternative
+target: prove smallness of the four quantities in $G$, or establish the
+anisotropic meridional hypotheses that imply it, instead of estimating
+every strain component by its supremum. The dangerous omitted component
+is paid using the vorticity relation and diffusion. Positive stretching
+is permitted throughout. Pressure has been removed by curl in the
+limiting argument; its effects on the actual velocity have not been
+discarded. This gives a working instance of geometric depletion tied
+to complete admissible histories.
+
+It does not yet give the desired original-data reserve. The regular
+annulus constants, the late time at which $G(t)\le\eta/(-t)$ holds,
+and $C_\eta$ are obtained from the solution and a compactness argument.
+They establish conditional regularity, but are not a quantitative
+allowance $K(u_0,\nu,H)$ available before all same-datum prefixes.
+Deriving the needed hypotheses or a quantitative entry rate remains
+the physical task. Replacing them by an assumption on an unknown
+future derivative norm would move that task into the hypotheses.
+
+This suggests a more specific role for the control and composition
+layers. An observed region must retain the circulation bound, its
+meridional deformation, the joint complement force and the boundary
+terms entering its localized vorticity balance. A transition that keeps
+only the visible coherent component can lose the source that generates
+its next parent. A Bellman inequality would have to pay that source and
+the localization or moving-frame work on the actual continuation.
+CIV supplies the geometric cancellation to use within such an inequality;
+it does not prove that these few observations form a closed state space.
+In particular, the four-dimensional lift of potential vorticity is a
+device for the PDE comparison, not a new physical four-dimensional fluid.
+
+There are two concrete routes from this import. One can establish the
+meridional bounds and controlled complement for a dynamically preserved
+class, then apply the conditional theorem. Alternatively, one can prove
+a quantitative version of the source removal and geometric enstrophy
+estimate along a larger class of histories, with all constants charged
+to the full initial datum. The first route gives a new regularity class;
+the second could supply the desired reserve. Both require an actual
+evolution estimate. No change of vocabulary between trajectories,
+boundary summaries and control states supplies that estimate by itself.
+
+\paragraph{Internal forcing and imperfect geometry.}
+For an angular observation of a larger unforced fluid, $F$ above is
+an internal Reynolds force. The complete field still has zero external
+force. Remark~2.4 controls this possibility if the complement stays
+bounded in $C^3$; it does not show that every complement does so.
+Small amplitude, finite energy and spatial analyticity at each positive
+time do not give a uniform terminal $C^3$ bound. The example in
+Section~\ref{sec:current-civ-defect} separates these resources explicitly.
+
+A prospective robust extension must retain the induced source
+$g_F=(\operatorname{curl}F)_\theta/r$ and its rescaled term
+$\lambda_n^5\delta_n g_F$ (or
+$\lambda_n^4\delta_n(\operatorname{curl}F)_\theta$ in the receding-axis
+case), with enough compactness to pass to the limit. Removing that
+source from an ancient limit is only one obligation: its work in the
+localized enstrophy equation, the regular-annulus construction and the
+reconstruction $u=v+w$ also need bounds. A nonzero source in a
+drift--diffusion equation has a history cost; comparison cannot erase it.
+If an axis or averaging operator is moved with the geometry, its
+time derivative contributes additional terms. Fixed-axis CIV provides
+no cancellation of those terms.
+
+The angular projection differs from the vertical average in
+Section~\ref{sec:current-split-release}. Its derivative bounds have
+not been verified for that family. On a periodic domain the theorem
+can be considered in a local Euclidean chart; arbitrary rotations
+are not symmetries of the entire periodic lattice. A criterion at one
+candidate singular point is also distinct from a global same-datum
+continuation allowance. For general viscosity, the transformation
+$s=\nu t$, $\widetilde u=u/\nu$, $\widetilde p=p/\nu^2$,
+$\widetilde f=f/\nu^2$, evaluated at $t=s/\nu$, gives the normalized
+equation. Constants must be transformed with it.
+
+\paragraph{What an escaping mechanism would have to change.}
+Under the remaining hypotheses, an unforced singularity cannot keep
+both the stated anisotropic meridional bounds and the exact-core
+symmetry; nor can it keep those mean bounds with a bounded $C^3$
+angular complement. Possibilities outside this theorem include more
+rapid axial variation, failure of a fixed coherent axis, or unbounded
+complement derivatives and their induced force. The argument uses
+$h>0$ to remove the circulation source and $h<1/2$ to make the axial
+length shrink. It gives no assertion at either endpoint. These are
+precise limits of the theorem, not constructions of singularities.
 
 \paragraph{The checked exact-agreement obstruction.}
 The identity-principle step of their Remark~2.6 is as follows.
@@ -17905,6 +18217,49 @@ profile's values. Those bridges are not assumed to be kernel-certified.
 Approximate agreement is not excluded: the identity theorem has no
 quantitative conclusion from a merely small observation on $O$.
 
+\paragraph{Formal integration boundary.}
+\texttt{CIVAnalyticSymmetry} additionally proves the vector-field
+symmetry propagation in Section~2.2 and equality with the existing
+\texttt{AveragedSwirl.meanVel}, given spatial analyticity.
+\texttt{CIVSwirlSource} proves \eqref{eq:civ-radial-log}, power-log
+decay, and the integrated-source limit for polynomially bounded
+profiles with decaying rescaled circulation. These are proof
+components, not assumed copies of the PDE theorem.
+\texttt{CIVMeridionalRigidity} proves the final calculus in both
+ancient-limit cases: bounded radial velocity and the divergence
+identity exclude a nonzero radius-independent axial derivative.
+At finite distance from the axis it also proves that the radial
+velocity vanishes. Zero limiting vorticity and the actual limiting
+divergence identities remain to be derived from the PDE limits.
+The exact checker \path{labs/civ_geometry.py} verifies rescaling,
+incompressibility, stretching and integration-by-parts identities,
+and the angular-defect example; finite symbolic checks do not certify
+compactness, integrability of limiting products, or regularity.
+
+\begin{center}\small
+\begin{tabular}{p{.28\linewidth}p{.33\linewidth}p{.29\linewidth}}
+\toprule
+CIV component & Mathematical role & Formal status here \\
+\midrule
+Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
+Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
+Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Distributional theorem open \\
+Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
+Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
+Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
+Appendix A & Properties of the OpenAI construction & Manuscript deductions; pinned Lean witness identification open \\
+\bottomrule
+\end{tabular}
+\end{center}
+The local analysis uses Kahane's spatial analyticity theorem,
+partial regularity and interior estimates, the DiPerna--Lions
+commutator, and the local criteria of Gustafson--Kang--Tsai, as
+specified in CIV's references and proof. Existing construction-specific
+analytic profiles in the upstream library do not by themselves prove
+interior analyticity for arbitrary NS solutions. No additional axiom
+stands in for these open formal dependencies.
+
 \paragraph{Formal correspondence.}
 \href{https://arxiv.org/abs/2610.08144}{Bastounis--Circelli--Hansen}
 identify manuscript/formalization differences. The pinned source confirms
@@ -17914,6 +18269,84 @@ bound. The actual uniqueness consumer uses the latter term. The source
 map in the package README records the declarations; the audit checks their
 axioms. These discrepancies do not by themselves refute the formal forced
 theorem, and the formal proof does not certify all manuscript arguments.
+
+\subsection{An angular defect that creates a large instantaneous parent source}
+\label{sec:current-civ-defect}
+
+The complement hypothesis in CIV has a quantitative reason: angular
+averaging preserves the complement's self-interaction. The following
+localized example identifies what an amplitude-only summary misses.
+
+\begin{proposition}[Initial angular parent generation]
+Choose a fixed smooth radial cutoff $\chi(|x|^2)$, compactly supported
+and equal to one on $B(1)$. For $\epsilon,N>0$, set
+\[
+ A_{\epsilon,N}=\epsilon\chi(|x|^2)x_1x_2\sin(Nx_3)e_3,
+ \qquad u_0=\operatorname{curl}A_{\epsilon,N}.
+\]
+This datum is smooth, compactly supported and divergence free, and
+$\mathcal P u_0=0$. On $B(1)$ it equals
+$w=\epsilon\sin(Nz)(x,-y,0)$.
+Along its actual local smooth unforced NS solution, the angular
+mean $v=\mathcal P u$ has initial potential-vorticity derivative
+\[
+ \left.\partial_t\frac{(\operatorname{curl}v)_\theta}{r}\right|_{t=0}
+ =-\epsilon^2N\sin(2Nz)\qquad(r>0,\ |x|<1).
+\]
+The datum obeys $\|u_0\|_\infty+\|u_0\|_2\le C_\chi\epsilon$
+independently of $N$. For $N\ge\pi$, the magnitude of that source
+attains $\epsilon^2N$ inside $B(1/2)$.
+\end{proposition}
+
+\begin{proof}
+The axial potential has only angular modes $\pm2$, since $x_1x_2$
+has those modes and the cutoff and $\sin(Nx_3)$ are rotation invariant.
+Curl commutes with rotations, so the complete localized datum has
+zero angular mean. Its two nonzero components differentiate the
+potential in $x_1,x_2$ only; the uniform norm and energy bounds
+therefore cost no factor $N$.
+Inside $B(1)$ direct differentiation gives
+\[
+ (w\cdot\nabla)w=\epsilon^2\sin^2(Nz)(x,y,0),\qquad
+ F=-\mathcal P((w\cdot\nabla)w)
+   =-\epsilon^2\sin^2(Nz)(x,y,0).
+\]
+This force is already rotation equivariant, and
+\[
+ \operatorname{curl}F=\epsilon^2N\sin(2Nz)(y,-x,0).
+\]
+At the initial time the mean and its Laplacian vanish. Taking curl
+of the averaged actual momentum equation removes the complete
+pressure gradient and leaves $\partial_t\operatorname{curl}v
+=\operatorname{curl}F$. Evaluation at
+$(x,y,z)=(1/4,0,\pi/(4N))$ proves the last assertion.
+The local smooth solution is the standard unforced evolution of the
+localized solenoidal datum; no exterior force is used.
+\end{proof}
+
+For example, $\epsilon=N^{-1/4}$ makes the velocity amplitude and
+kinetic energy tend to zero, while the displayed source magnitude
+grows as $N^{1/2}$. This refutes a uniform instantaneous estimate
+from these low-order resources alone. Each datum still has finite
+high derivatives, and the construction neither produces an unbounded
+time history nor violates CIV's conditional theorem.
+
+Viscosity is essential to interpreting the example. The unlocalized
+polynomial field has the exact heat reference
+$w^{\rm heat}(t)=e^{-\nu N^2t}w$. Its induced source has envelope
+$\epsilon^2N e^{-2\nu N^2t}$, whose total integral is
+$\epsilon^2/(2\nu N)$. That reference is not an NS solution:
+the nonzero curl of its convection generates mean motion. It is
+also not the heat evolution of the compactly supported datum.
+Consequently its finite heat price cannot be assigned to the actual
+coupled future. It specifies the next physical comparison: whether
+generated parents can repeatedly replace the high-frequency defect
+faster than the full history's viscous payment allows.
+
+Sixteen exact symbolic checks in \path{civ_geometry.py} verify the
+local calculation and the cited CIV identities. The local PDE
+transfer in this proposition remains analytic, distinct from the
+Lean-certified radial-source and symmetry results.
 
 \section{Evidence and source map}
 \label{sec:current-evidence}
@@ -17940,6 +18373,16 @@ Exact analytic profile exclusion
  & Lean identity principle for an analytic axial component
  & PDE analyticity and target-profile identification;
    the cited anisotropic PDE theorem remains analytic \\
+CIV symmetry, circulation and meridional rigidity
+ & Lean propagation to the actual angular mean; logarithmic radial
+   integral, rescaled-source convergence and final meridional calculus
+ & Solution analyticity, ancient weak compactness and local PDE
+   continuation; original-data geometric bounds \\
+Angular parent generation
+ & Exact local force and curl; analytic realization by smooth localized
+   unforced initial data
+ & Full nonlinear history and repeatable renewal; the heat reference
+   is not a nonlinear solution \\
 Heat-adapted joint memory
  & Analytic finite original heat stock and actual Dini balance;
    exact all-amplitude phase law and full-Fourier heat shear

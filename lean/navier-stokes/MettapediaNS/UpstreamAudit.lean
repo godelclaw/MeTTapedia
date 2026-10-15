@@ -1,5 +1,8 @@
 import MettapediaNS.DistinctionHistory
 import MettapediaNS.AnalyticCoreObstruction
+import MettapediaNS.CIVAnalyticSymmetry
+import MettapediaNS.CIVMeridionalRigidity
+import MettapediaNS.CIVSwirlSource
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1628,3 +1631,12 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.zero_on_region_of_open_patch
 #print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.not_analytic_of_open_zero_nonzero
 #print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.no_exact_axial_replica
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAnalyticSymmetry.equivariant_of_open_patch
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAnalyticSymmetry.meanVel_eq_of_equivariant_at
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAnalyticSymmetry.meanVel_eq_of_analytic_core
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSwirlSource.lifted_source_density
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSwirlSource.radial_source_integral_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSwirlSource.power_log_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSwirlSource.radial_sources_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.finite_axis_rigidity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.receding_axis_rigidity

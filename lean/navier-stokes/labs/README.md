@@ -74865,3 +74865,94 @@ thin-domain inequalities, infinite sums or PDE continuation. No Lean
 declaration or axiom changes.
 
     python3 lean/navier-stokes/labs/split_carrier_release.py
+
+## CIV anisotropic rigidity and angular parent generation
+
+The source is Constantin--Ignatova--Vicol,
+[arXiv:2609.20803v2](https://arxiv.org/abs/2609.20803v2), revised September 29,
+2026. The living overview's section "Anisotropic rigidity, circulation and
+the scope of forced constructions" records its full local hypotheses,
+Theorems 1.1 and 1.3, the ancient-limit proof, the local enstrophy mechanism,
+Remarks 2.4 and 5.2, and the manuscript/formal-witness boundary in Appendix A.
+The PDE theorem is an external analytic result, not assumed as a Lean axiom.
+
+### Certified components
+
+`MettapediaNS.CIVAnalyticSymmetry` uses the existing physical rotations and
+`AveragedSwirl.meanVel`. Given an analytic vector field on a connected
+rotation-invariant region, exact equivariance on one nonempty open patch
+implies equivariance throughout the region and equality with its angular
+mean. The actual NS spatial-analyticity hypothesis remains to be supplied.
+
+`MettapediaNS.CIVSwirlSource` proves the integral estimate in (5.12):
+
+    |S(R)| <= K, |R S(R)| <= D on [0,L]
+      => integral_0^L S(R)^2 R dR <= D^2 (1/2 + log^+(LK/D)).
+
+This is the source `(S/R)^2` in the radial volume measure `R^3 dR` of the
+lifted four-dimensional space. Its theorem `radial_sources_tendsto_zero`
+allows any fixed polynomial growth bound `K t^p` on the continuous profile,
+with circulation bounded by `D t^h`, h>0, eventually as t tends to zero.
+It proves that the integral tends to zero; it does not require a bound on
+`S/R` or assume the vanishing integral. This is the source estimate used
+when CIV removes the swirl derivative hypotheses in Remark 5.2.
+
+`MettapediaNS.CIVMeridionalRigidity` certifies the concluding calculus
+of both ancient-limit cases. At finite distance from the axis, continuity
+at the axis and `(R V)' = -R c`, with bounded V on all positive radii,
+force c=0 and V=0. When the axis recedes, bounded V and `V'=-c` force
+c=0; a constant translation remains possible. Constructing these limits
+and proving that their vorticity vanishes are separate PDE steps.
+
+The construction of ancient limits, weak comparison, regular annuli,
+PDE analyticity and the full local regularity theorem are not certified by
+these components. In particular, the paper's late geometric entry time
+is not an explicit original-data reserve for arbitrary solutions.
+
+### An exact test of the angular complement
+
+Inside the unit ball take
+
+    w = epsilon sin(N z) (x,-y,0).
+    P w = 0, div w = 0,
+    F = -P((w.grad)w) = -epsilon^2 sin(N z)^2 (x,y,0),
+    (curl F)_theta / r = -epsilon^2 N sin(2 N z).
+
+To realize this as an admissible whole-space datum, use the curl of
+`epsilon chi(|x|^2) x y sin(N z) e_z`, with a fixed smooth radial cutoff
+equal to one on the unit ball and compactly supported. Its angular mean
+is zero globally, since the axial potential has angular modes ±2 and
+curl commutes with rotations. Only x/y derivatives enter this curl, so
+the initial velocity supremum and L2 norm are bounded by `C_chi epsilon`
+independently of N. At t=0 in the actual local unforced NS evolution,
+the mean convection and diffusion vanish and pressure disappears on
+taking curl. Thus the displayed `g` is the actual initial derivative of
+the mean potential vorticity on the unit ball.
+
+For N>=pi the magnitude epsilon^2 N is attained in the half-unit ball.
+Choosing epsilon=N^(-1/4) makes the initial velocity and energy small
+while this source grows. This excludes an instantaneous uniform source
+bound from these low-order observations alone. It neither violates CIV
+nor gives an infinite-history counterexample: every finite N datum has
+finite higher derivatives, and those resources are allowed in the target.
+
+The unlocalized polynomial heat reference is `exp(-nu N^2 t) w`; its
+source envelope integrates to `epsilon^2/(2 nu N)`. It is not an NS flow,
+since its convection has nonzero curl, and it is not the heat evolution
+of the compactly supported datum. That heat price cannot be assigned
+to the full nonlinear future without an additional estimate.
+
+### Exact checks and limits
+
+`civ_geometry.py` contains sixteen independent symbolic identities:
+continuous angular averaging, the localized vector potential's core,
+the complete mean force and its curl, the heat reference and its price,
+the cylindrical stretching identity (5.7), the integration-by-parts
+density (5.8), the full anisotropic potential-vorticity equation (4.7b),
+its divergence constraint, the logarithmic split, and a nonvanishing
+source example when h=0. No Galerkin truncation or numerical trajectory
+is used. The actual local PDE transfer remains analytic. The exact checks
+do not establish weak-limit compactness, the source assumptions along
+arbitrary histories, or a full PDE theorem.
+
+    python3 lean/navier-stokes/labs/civ_geometry.py

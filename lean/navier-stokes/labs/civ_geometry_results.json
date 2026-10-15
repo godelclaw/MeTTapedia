@@ -1,0 +1,35 @@
+{
+  "source": "https://arxiv.org/abs/2609.20803v2",
+  "checks": [
+    "angular mean of the solenoidal defect is zero",
+    "defect divergence",
+    "vector potential for smooth solenoidal localization",
+    "complete quadratic convection",
+    "quadratic convection is rotation equivariant",
+    "curl of the internal mean force",
+    "potential vorticity source g = -epsilon^2 N sin(2Nz)",
+    "unlocalized reference heat eigenfield",
+    "heat reference quadratic source decay",
+    "complete heat reference source price",
+    "cylindrical stretching identity (5.7)",
+    "dangerous shear integration-by-parts density (5.8)",
+    "full anisotropic potential-vorticity equation (4.7b)",
+    "rescaled incompressibility (4.7a)",
+    "exact logarithmic split for L >= D/K",
+    "nonvanishing source example at h = 0"
+  ],
+  "passed": 16,
+  "angular_defect": {
+    "velocity": "epsilon sin(N z) (x,-y,0)",
+    "mean_force": "-epsilon^2 sin(N z)^2 (x,y,0)",
+    "potential_vorticity_source": "-epsilon^2 N sin(2 N z)",
+    "localization": "curl of chi(|x|^2) epsilon x y sin(N z) e_z; chi=1 on the test ball",
+    "physical_scope": "exact initial mean-vorticity generation for the smooth localized unforced datum; no complete history estimate"
+  },
+  "heat_reference": {
+    "integrated_source_envelope": "epsilon**2/(2*N*nu)",
+    "scope": "unlocalized polynomial heat field; not a nonlinear NS solution or the heat flow of the localized datum"
+  },
+  "formal_scope": "symbolic identities only; PDE analyticity, weak compactness and local regularity are not certified by this script",
+  "source_sha256": "902e1a595b93e53af1ec396a358572c1d537e0af9afce1fb16d1ececbbf4e66e"
+}
