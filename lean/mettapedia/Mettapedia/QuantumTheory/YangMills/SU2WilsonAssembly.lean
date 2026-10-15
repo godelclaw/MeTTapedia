@@ -1221,6 +1221,24 @@ theorem sectionField_referenceField (n : ℕ) (c : CoarseConfig n) :
     · rw [rawJoin_cotree n (1,1) _ j hj]
       rfl
 
+@[simp] lemma referenceField_one (n : ℕ) : referenceField n 1=1 :=by
+  funext l
+  simp [referenceField]
+
+@[simp] lemma sectionField_one (n : ℕ) : sectionField n 1 1=1 := by
+  simpa using sectionField_referenceField n 1
+
+/-- Exact relative coordinates multiply the reference on the right. -/
+lemma sectionField_relative (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    sectionField n c (v*referenceField n c)=sectionField n 1 v*referenceLift c := by
+  funext l
+  have h:=sectionField_difference n c (v*referenceField n c) (referenceField n c) l
+  rw [mul_inv_cancel_right,sectionField_referenceField] at h
+  change _=sectionField n 1 v l*referenceLift c l
+  calc
+    _ =(sectionField n c (v*referenceField n c) l*(referenceLift c l)⁻¹)*referenceLift c l :=by group
+    _ =_ :=by rw [h]
+
 /-- The actual rooted Wilson section obeys the nonlinear two-field estimate
 at every retained coarse field, with a volume-independent constant. -/
 theorem sectionField_pair_energy_le (n : ℕ) (c : CoarseConfig n) (v w : Field n) :
@@ -2683,6 +2701,29 @@ theorem sum_section_potential (n : ℕ) (v : Field n) :
   simp only [ht,hc,potential_one,Finset.sum_const_zero,zero_add]
   rfl
 
+theorem sum_section_length_sq (n : ℕ) (v : Field n) :
+    (∑l : Link 4 (doubleIndex n),length (sectionField n 1 v l)^2)=∑l : CoTreeLink n,length (v l)^2 := by
+  simp only [length_sq_potential,←Finset.mul_sum,sum_section_potential]
+  rfl
+
+theorem sum_section_pair_length_sq (n : ℕ) (c : CoarseConfig n) (v w : Field n) :
+    (∑l : Link 4 (doubleIndex n),length (sectionField n c v l*(sectionField n c w l)⁻¹)^2)=
+      ∑l : CoTreeLink n,length (v l*(w l)⁻¹)^2 := by
+  simp only [sectionField_difference,sum_section_length_sq]
+  rfl
+
+theorem sum_section_relative_pair_length_sq (n : ℕ) (c : CoarseConfig n) (v w : Field n) :
+    (∑l : Link 4 (doubleIndex n),length (sectionField n c (v*referenceField n c) l*
+      (sectionField n c (w*referenceField n c) l)⁻¹)^2)=
+      ∑l : CoTreeLink n,length (v l*(w l)⁻¹)^2 := by
+  rw [sum_section_pair_length_sq]
+  apply Finset.sum_congr rfl
+  intro l _
+  congr 1
+  congr 1
+  change (v l*referenceField n c l)*(w l*referenceField n c l)⁻¹=v l*(w l)⁻¹
+  group
+
 def relativeCoordinateAction (n : ℕ) (c : CoarseConfig n) : C(Field n,ℝ) :=
   ⟨fun v => coordinateAction n (v*(referenceField n c)⁻¹),by fun_prop⟩
 
@@ -2815,6 +2856,106 @@ theorem twoRelativeAction_upper (n : ℕ) (c : CoarseConfig n)
     twoSectionAction_upper n c (v*referenceField n c)
       (w*referenceField (doubleIndex n) (sectionField n c (v*referenceField n c)))
 
+
+/-- The two relative fluctuations remain in their original noncommutative
+order. The reference carries precisely the twice-retained field. -/
+lemma twoRelativeSection_eq_ordered (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    twoRelativeSection n c v w=
+      sectionField (doubleIndex n) 1 w*referenceLift (sectionField n 1 v)*referenceLift (referenceLift c) := by
+  simp only [twoRelativeSection,twoSectionField,sectionField_relative,referenceLift_mul,mul_assoc]
+
+@[simp] lemma twoRelativeSection_one_one (n : ℕ) (c : CoarseConfig n) :
+    twoRelativeSection n c 1 1=referenceLift (referenceLift c) :=by
+  simp only [twoRelativeSection_eq_ordered,sectionField_one,referenceLift_one,one_mul]
+
+lemma twoRelativeSection_tree (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (w : Field (doubleIndex n)) (l : Link 4 (doubleIndex (doubleIndex n)))
+    (hl : IsTree l) : twoRelativeSection n c v w l=1 :=
+  sectionField_tree (doubleIndex n) _ _ l hl
+
+lemma block_twoRelativeSection_tree (n : ℕ) (c : CoarseConfig n) (v : Field n)
+    (w : Field (doubleIndex n)) (l : Link 4 (doubleIndex n))
+    (hl : IsTree l) : blockField (twoRelativeSection n c v w) l=1 := by
+  simp only [twoRelativeSection,twoSectionField,block_sectionField]
+  exact sectionField_tree n c _ l hl
+
+/-- Two actual scale-four section fields obey the nonlinear comparison.
+Only the reference plaquettes at changed bridges must have small curvature. -/
+theorem twoRelativeSection_pair_energy_le (n : ℕ) (c : CoarseConfig n)
+    (v v' : Field n) (w w' : Field (doubleIndex n))
+    (hcurv : ∀p : Plaquette 4 (doubleIndex n),
+      twoRelativeSection n c v w (blockPlaquetteBridge p)≠
+        twoRelativeSection n c v' w' (blockPlaquetteBridge p) →
+      length (holonomy (fun i => twoRelativeSection n c v' w'
+        (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600) :
+    (∑l,length (twoRelativeSection n c v w l*(twoRelativeSection n c v' w' l)⁻¹)^2)≤
+      2684367667200*∑p : Plaquette 4 (doubleIndex (doubleIndex n)),length
+        (holonomy (fun i => twoRelativeSection n c v w (linkAt p i))*
+          (holonomy (fun i => twoRelativeSection n c v' w' (linkAt p i)))⁻¹)^2 := by
+  exact twice_rooted_pair_energy_le n _ _
+    (twoRelativeSection_tree n c v w) (twoRelativeSection_tree n c v' w')
+    (block_twoRelativeSection_tree n c v w) (block_twoRelativeSection_tree n c v' w')
+    (by simp only [block_block_twoRelativeSection]) hcurv
+
+/-- The independent coordinates at both scales have a volume-independent
+comparison with the actual fine-field chordal distance. -/
+theorem twoRelative_coordinate_pair_energy_le (n : ℕ) (c : CoarseConfig n)
+    (v v' : Field n) (w w' : Field (doubleIndex n)) :
+    (∑l : CoTreeLink n,length (v l*(v' l)⁻¹)^2)+
+      (∑l : CoTreeLink (doubleIndex n),length (w l*(w' l)⁻¹)^2)≤
+      19*∑l : Link 4 (doubleIndex (doubleIndex n)),
+        length (twoRelativeSection n c v w l*(twoRelativeSection n c v' w' l)⁻¹)^2 := by
+  let C:=sectionField n c (v*referenceField n c)
+  let D:=sectionField n c (v'*referenceField n c)
+  let U:=twoRelativeSection n c v w
+  let V:=twoRelativeSection n c v' w'
+  have hUC : U=sectionField (doubleIndex n) 1 w*referenceLift C :=
+    sectionField_relative (doubleIndex n) C w
+  have hVD : V=sectionField (doubleIndex n) 1 w'*referenceLift D :=
+    sectionField_relative (doubleIndex n) D w'
+  have hw : sectionField (doubleIndex n) 1 w=U*(referenceLift C)⁻¹ :=by rw [hUC,mul_inv_cancel_right]
+  have hw' : sectionField (doubleIndex n) 1 w'=V*(referenceLift D)⁻¹ :=by rw [hVD,mul_inv_cancel_right]
+  have hsumw:=sum_length_quotient_pair_le U V (referenceLift C) (referenceLift D)
+  have hwAt (l : Link 4 (doubleIndex (doubleIndex n))) :
+      U l*(referenceLift C l)⁻¹=sectionField (doubleIndex n) 1 w l :=(congrFun hw l).symm
+  have hwAt' (l : Link 4 (doubleIndex (doubleIndex n))) :
+      V l*(referenceLift D l)⁻¹=sectionField (doubleIndex n) 1 w' l :=(congrFun hw' l).symm
+  simp only [hwAt,hwAt'] at hsumw
+  rw [sum_section_pair_length_sq] at hsumw
+  have href : (∑l : Link 4 (doubleIndex (doubleIndex n)),length (referenceLift C l*(referenceLift D l)⁻¹)^2)=
+      8*∑l : Link 4 (doubleIndex n),length (C l*(D l)⁻¹)^2 := by
+    have h:=sum_referenceLift (C*D⁻¹) (fun U => length U^2) (by simp)
+    simpa only [referenceLift_mul,referenceLift_inv,Pi.mul_apply,Pi.inv_apply] using h
+  rw [href] at hsumw
+  have hv : (∑l : Link 4 (doubleIndex n),length (C l*(D l)⁻¹)^2)=
+      ∑l : CoTreeLink n,length (v l*(v' l)⁻¹)^2 :=sum_section_relative_pair_length_sq n c v v'
+  have hmid :=rooted_block_energy_le (pairDifference length length_conjugate)
+    (fun l => (U l,V l))
+    (fun l hl => Prod.ext (twoRelativeSection_tree n c v w l hl) (twoRelativeSection_tree n c v' w' l hl))
+  change (∑l : Link 4 (doubleIndex n),length (blockField U l*(blockField V l)⁻¹)^2)≤
+    ∑l : Link 4 (doubleIndex (doubleIndex n)),length (U l*(V l)⁻¹)^2 at hmid
+  have hBU : blockField U=C :=block_twoSectionField n c _ _
+  have hBV : blockField V=D :=block_twoSectionField n c _ _
+  rw [hBU,hBV] at hmid
+  change _≤19*∑l : Link 4 (doubleIndex (doubleIndex n)),length (U l*(V l)⁻¹)^2
+  linarith
+
+theorem twoRelative_coordinate_curvature_energy_le (n : ℕ) (c : CoarseConfig n)
+    (v v' : Field n) (w w' : Field (doubleIndex n))
+    (hcurv : ∀p : Plaquette 4 (doubleIndex n),
+      twoRelativeSection n c v w (blockPlaquetteBridge p)≠
+        twoRelativeSection n c v' w' (blockPlaquetteBridge p) →
+      length (holonomy (fun i => twoRelativeSection n c v' w'
+        (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600) :
+    (∑l : CoTreeLink n,length (v l*(v' l)⁻¹)^2)+
+      (∑l : CoTreeLink (doubleIndex n),length (w l*(w' l)⁻¹)^2)≤
+      51002985676800*∑p : Plaquette 4 (doubleIndex (doubleIndex n)),length
+        (holonomy (fun i => twoRelativeSection n c v w (linkAt p i))*
+          (holonomy (fun i => twoRelativeSection n c v' w' (linkAt p i)))⁻¹)^2 := by
+  have h1:=twoRelative_coordinate_pair_energy_le n c v v' w w'
+  have h2:=twoRelativeSection_pair_energy_le n c v v' w w' hcurv
+  linarith
 
 /-- Both redundant gauge trees are integrated with their exact Haar factors.
 The first marginal is gauge invariant because the original integrand is. -/

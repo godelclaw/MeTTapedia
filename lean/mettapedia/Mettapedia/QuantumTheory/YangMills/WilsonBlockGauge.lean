@@ -482,49 +482,93 @@ lemma sum_cornerFace_sq_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) �
   · simp_rw [Cell.seminorm_face_swap δ _ _ ν μ]
     exact sum_cellFace_sq_le δ U _ ν μ h (hb ν) (hb μ)
 
-/-- Uniform nonlinear coercivity in the rooted sector, without requiring the
-seminorm to be invariant under conjugation. -/
-theorem rooted_energy_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
-    (hU : ∀ l, IsTree l → U l=1) (hB : ∀ l, δ (blockField U l)=0) :
-    (∑ l : Link 4 (doubleIndex n), δ (U l)^2)≤6553600*curvatureEnergy δ U := by
-  have hcell (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
-      (∑ y : Site 4 n, δ (U (embed y (WilsonMaxwellBlock.Cell.corner b),μ))^2)
-        ≤102400*curvatureEnergy δ U := by
+/-- The rooted comparison retains the coarse-link source. -/
+theorem rooted_energy_le_with_block (δ : GroupSeminorm E)
+    (U : Link 4 (doubleIndex n) → E) (hU : ∀l,IsTree l → U l=1) :
+    (∑l : Link 4 (doubleIndex n),δ (U l)^2)≤6553600*curvatureEnergy δ U+
+      25600*∑l : Link 4 n,δ (blockField U l)^2 := by
+  have hfaces : (∑y : Site 4 n,∑a : WilsonMaxwellBlock.Cell.Corner,∑ν : Fin 4,∑ρ : Fin 4,
+      δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2)≤256*curvatureEnergy δ U := by
     calc
-      _ ≤ ∑ y : Site 4 n, 400*∑ a : WilsonMaxwellBlock.Cell.Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4,
+      _ =∑a : WilsonMaxwellBlock.Cell.Corner,∑ν : Fin 4,∑ρ : Fin 4,∑y : Site 4 n,
           δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2 := by
-        apply sum_le_sum
-        intro y _
-        exact Cell.rooted_sq_le δ (cellField U y) (cellField_rooted U hU y)
-          (fun ν => by rw [cellField_block];exact hB (y,ν)) b μ
-      _ = 400*∑ a : WilsonMaxwellBlock.Cell.Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, ∑ y : Site 4 n,
-          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2 := by
-        rw [←mul_sum,sum_comm]
-        congr 1
+        rw [sum_comm]
         apply sum_congr rfl
         intro a _
         rw [sum_comm]
         apply sum_congr rfl
         intro ν _
         rw [sum_comm]
-      _ ≤400*∑ _a : WilsonMaxwellBlock.Cell.Corner, ∑ _ν : Fin 4, ∑ _ρ : Fin 4,
+      _ ≤∑_a : WilsonMaxwellBlock.Cell.Corner,∑_ν : Fin 4,∑_ρ : Fin 4,
           curvatureEnergy δ U := by
         gcongr with a _ ν _ ρ _
         exact sum_cornerFace_sq_le δ U a ν ρ
-      _ = _ := by norm_num [Fintype.card_fun];ring
+      _ =_ :=by norm_num [Fintype.card_fun];ring
+  have hblocks : (∑y : Site 4 n,∑ν : Fin 4,δ (Cell.block (cellField U y) ν)^2)=
+      ∑l : Link 4 n,δ (blockField U l)^2 :=by
+    simp only [cellField_block,Fintype.sum_prod_type]
+  have hcell (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
+      (∑y : Site 4 n,δ (U (embed y (WilsonMaxwellBlock.Cell.corner b),μ))^2)≤
+        102400*curvatureEnergy δ U+400*∑l : Link 4 n,δ (blockField U l)^2 := by
+    calc
+      _ ≤∑y : Site 4 n,400*((∑a : WilsonMaxwellBlock.Cell.Corner,∑ν : Fin 4,∑ρ : Fin 4,
+          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2)+
+          ∑ν : Fin 4,δ (Cell.block (cellField U y) ν)^2) :=
+        sum_le_sum (fun y _ => Cell.rooted_sq_le_with_block δ (cellField U y)
+          (cellField_rooted U hU y) b μ)
+      _ =400*(∑y : Site 4 n,∑a : WilsonMaxwellBlock.Cell.Corner,∑ν : Fin 4,∑ρ : Fin 4,
+          δ (Cell.face (cellField U y) (WilsonMaxwellBlock.Cell.corner a) ν ρ)^2)+
+          400*(∑y : Site 4 n,∑ν : Fin 4,δ (Cell.block (cellField U y) ν)^2) := by
+        rw [←mul_sum,sum_add_distrib,mul_add]
+      _ ≤_ :=by rw [hblocks];linarith
   rw [Fintype.sum_prod_type,←Equiv.sum_comp (siteEquiv n)]
   simp only [Fintype.sum_prod_type,siteEquiv,Equiv.coe_fn_mk]
   rw [sum_comm]
   calc
-    _ = ∑ b : WilsonMaxwellBlock.Cell.Corner, ∑ μ : Fin 4, ∑ y : Site 4 n,
+    _ =∑b : WilsonMaxwellBlock.Cell.Corner,∑μ : Fin 4,∑y : Site 4 n,
         δ (U (embed y (WilsonMaxwellBlock.Cell.corner b),μ))^2 := by
       apply sum_congr rfl
       intro b _
       rw [sum_comm]
-    _ ≤ ∑ _b : WilsonMaxwellBlock.Cell.Corner, ∑ _μ : Fin 4, 102400*curvatureEnergy δ U := by
+    _ ≤∑_b : WilsonMaxwellBlock.Cell.Corner,∑_μ : Fin 4,
+        (102400*curvatureEnergy δ U+400*∑l : Link 4 n,δ (blockField U l)^2) := by
       gcongr with b _ μ _
       exact hcell b μ
-    _ = _ := by norm_num [Fintype.card_fun];ring
+    _ =_ :=by norm_num [Fintype.card_fun,Fintype.sum_prod_type];ring
+
+theorem rooted_pair_energy_le_with_block (δ : GroupSeminorm E)
+    (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U V : Link 4 (doubleIndex n) → E)
+    (hU : ∀l,IsTree l → U l=1) (hV : ∀l,IsTree l → V l=1) :
+    (∑l,δ (U l*(V l)⁻¹)^2)≤6553600*(∑p : Plaquette 4 (doubleIndex n),
+      δ (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)^2)+
+      25600*∑l : Link 4 n,δ (blockField U l*(blockField V l)⁻¹)^2 :=
+  rooted_energy_le_with_block (pairDifference δ hc) (fun l => (U l,V l))
+    (fun l hl => Prod.ext (hU l hl) (hV l hl))
+
+/-- A rooted retained link is the second fine link of its block. -/
+theorem rooted_block_energy_le (δ : GroupSeminorm E)
+    (U : Link 4 (doubleIndex n) → E) (hU : ∀l,IsTree l → U l=1) :
+    (∑l : Link 4 n,δ (blockField U l)^2)≤∑l : Link 4 (doubleIndex n),δ (U l)^2 := by
+  have he (l : Link 4 n) : blockField U l=U (blockEdge l 1) :=by
+    change U (blockEdge l 0)*U (blockEdge l 1)=_
+    rw [hU _ (isTree_first l),one_mul]
+  simp_rw [he]
+  apply Finset.sum_le_sum_of_injOn (fun l : Link 4 n => blockEdge l 1)
+  · intro x _ y _ h
+    exact congrArg Prod.fst (@blockEdge_injective 4 n (x,1) (y,1) h)
+  · exact Finset.subset_univ _
+  · intro l _
+    exact le_rfl
+  · intro l _ _
+    exact sq_nonneg _
+
+/-- Uniform nonlinear coercivity in the rooted sector, without requiring the
+seminorm to be invariant under conjugation. -/
+theorem rooted_energy_le (δ : GroupSeminorm E) (U : Link 4 (doubleIndex n) → E)
+    (hU : ∀ l, IsTree l → U l=1) (hB : ∀ l, δ (blockField U l)=0) :
+    (∑ l : Link 4 (doubleIndex n), δ (U l)^2)≤6553600*curvatureEnergy δ U := by
+  simpa only [hB,zero_pow (by decide : 2≠0),sum_const_zero,mul_zero,add_zero] using
+    rooted_energy_le_with_block δ U hU
 
 /-- Two rooted fine configurations with identical retained links are controlled
 by the difference of their plaquette holonomies, at every background. -/
@@ -822,10 +866,197 @@ theorem potential_holonomy_blockField_le (U : Link d (doubleIndex n) → SU2) (p
 
 end CoarseCurvature
 
+section TwoScaleComparison
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1000000
+
+def blockPlaquetteBridge (p : Plaquette 4 n) : Link 4 (doubleIndex n) :=
+  (doubleSite p.1+step p.2.1.2,p.2.1.1)
+
+lemma rooted_holonomy_blockField (U : Link 4 (doubleIndex n) → E)
+    (ht : ∀l,IsTree l → U l=1) (p : Plaquette 4 n) :
+    holonomy (fun i => blockField U (linkAt p i))=
+      holonomy (fun i => U (linkAt (blockPlaquetteTile p (1,0)) i))*
+      holonomy (fun i => U (linkAt (blockPlaquetteTile p (0,0)) i))*
+      (U (blockPlaquetteBridge p)*holonomy (fun i => U (linkAt (blockPlaquetteTile p (1,1)) i))*(U (blockPlaquetteBridge p))⁻¹)*
+      holonomy (fun i => U (linkAt (blockPlaquetteTile p (0,1)) i)) := by
+  have hfirst (μ : Fin 4) : U (doubleSite p.1,μ)=1 :=by
+    exact ht _ (by simpa only [blockEdge_zero] using isTree_first (p.1,μ))
+  rw [holonomy_blockField]
+  simp only [hfirst,one_mul,inv_one,mul_one,blockPlaquetteBridge]
+
+lemma length_rooted_block_curvature_pair_le (U V : Link 4 (doubleIndex n) → SU2)
+    (hU : ∀l,IsTree l → U l=1) (hV : ∀l,IsTree l → V l=1)
+    (p : Plaquette 4 n) :
+    length (holonomy (fun i => blockField U (linkAt p i))*(holonomy (fun i => blockField V (linkAt p i)))⁻¹)≤
+      (∑j : Fin 2×Fin 2,length (holonomy (fun i => U (linkAt (blockPlaquetteTile p j) i))*
+        (holonomy (fun i => V (linkAt (blockPlaquetteTile p j) i)))⁻¹))+
+      2*length (U (blockPlaquetteBridge p)*(V (blockPlaquetteBridge p))⁻¹)*
+        length (holonomy (fun i => V (linkAt (blockPlaquetteTile p (1,1)) i))) := by
+  let H (W : Link 4 (doubleIndex n) → SU2) (j : Fin 2×Fin 2):=
+    holonomy (fun i => W (linkAt (blockPlaquetteTile p j) i))
+  let c (W : Link 4 (doubleIndex n) → SU2):=W (blockPlaquetteBridge p)
+  let δ:=pairDifference length length_conjugate
+  have h1:=map_mul_le_add δ (H U (1,0),H V (1,0)) (H U (0,0),H V (0,0))
+  have h2:=map_mul_le_add δ ((H U (1,0),H V (1,0))*(H U (0,0),H V (0,0)))
+    (c U*H U (1,1)*(c U)⁻¹,c V*H V (1,1)*(c V)⁻¹)
+  have h3:=map_mul_le_add δ
+    (((H U (1,0),H V (1,0))*(H U (0,0),H V (0,0)))*
+      (c U*H U (1,1)*(c U)⁻¹,c V*H V (1,1)*(c V)⁻¹)) (H U (0,1),H V (0,1))
+  have hc:=length_conjugation_pair_le (c U) (c V) (H U (1,1)) (H V (1,1))
+  rw [rooted_holonomy_blockField U hU,rooted_holonomy_blockField V hV]
+  change length ((H U (1,0)*H U (0,0)*(c U*H U (1,1)*(c U)⁻¹)*H U (0,1))*
+    (H V (1,0)*H V (0,0)*(c V*H V (1,1)*(c V)⁻¹)*H V (0,1))⁻¹)≤_
+  simp only [Fintype.sum_prod_type,Fin.sum_univ_two]
+  change length ((H U (1,0)*H U (0,0))*(H V (1,0)*H V (0,0))⁻¹)≤
+    length (H U (1,0)*(H V (1,0))⁻¹)+length (H U (0,0)*(H V (0,0))⁻¹) at h1
+  change length ((H U (1,0)*H U (0,0)*(c U*H U (1,1)*(c U)⁻¹))*
+    (H V (1,0)*H V (0,0)*(c V*H V (1,1)*(c V)⁻¹))⁻¹)≤
+    length ((H U (1,0)*H U (0,0))*(H V (1,0)*H V (0,0))⁻¹)+
+    length ((c U*H U (1,1)*(c U)⁻¹)*(c V*H V (1,1)*(c V)⁻¹)⁻¹) at h2
+  change length ((H U (1,0)*H U (0,0)*(c U*H U (1,1)*(c U)⁻¹)*H U (0,1))*
+    (H V (1,0)*H V (0,0)*(c V*H V (1,1)*(c V)⁻¹)*H V (0,1))⁻¹)≤
+    length ((H U (1,0)*H U (0,0)*(c U*H U (1,1)*(c U)⁻¹))*
+    (H V (1,0)*H V (0,0)*(c V*H V (1,1)*(c V)⁻¹))⁻¹)+
+    length (H U (0,1)*(H V (0,1))⁻¹) at h3
+  change _≤(length (H U (0,0)*(H V (0,0))⁻¹)+length (H U (0,1)*(H V (0,1))⁻¹)+
+    (length (H U (1,0)*(H V (1,0))⁻¹)+length (H U (1,1)*(H V (1,1))⁻¹)))+
+      2*length (c U*(c V)⁻¹)*length (H V (1,1))
+  linarith
+
+lemma blockPlaquetteBridge_eq (p : Plaquette 4 n) :
+    blockPlaquetteBridge p=linkAt (blockPlaquetteTile p (0,0)) 2 := by
+  simp [blockPlaquetteBridge,linkAt,blockPlaquetteTile]
+
+theorem sum_blockPlaquetteBridge_le (f : Link 4 (doubleIndex n) → ℝ) (hf : ∀l,0≤f l) :
+    (∑p : Plaquette 4 n,f (blockPlaquetteBridge p))≤16*∑l,f l := by
+  calc
+    _ ≤∑p : Plaquette 4 n,∑j : Fin 2×Fin 2,f (linkAt (blockPlaquetteTile p j) 2) := by
+      apply sum_le_sum
+      intro p _
+      rw [blockPlaquetteBridge_eq]
+      exact single_le_sum (fun j _ => hf (linkAt (blockPlaquetteTile p j) 2)) (mem_univ ((0,0) : Fin 2×Fin 2))
+    _ ≤∑p : Plaquette 4 (doubleIndex n),f (linkAt p 2) :=
+      sum_blockPlaquetteTile_le (fun p => f (linkAt p 2)) (fun p => hf _)
+    _ ≤_ :=by convert! sum_linkAt_weight_le f hf (2 : Fin 4) using 1; norm_num
+
+theorem rooted_block_pair_curvatureEnergy_le (U V : Link 4 (doubleIndex n) → SU2)
+    (hU : ∀l,IsTree l → U l=1) (hV : ∀l,IsTree l → V l=1) {ρ : ℝ}
+    (hρ : 0≤ρ) (hcurv : ∀p : Plaquette 4 n,
+      U (blockPlaquetteBridge p)≠V (blockPlaquetteBridge p) → length (holonomy (fun i => V (linkAt (blockPlaquetteTile p (1,1)) i)))≤ρ) :
+    (∑p : Plaquette 4 n,length
+      (holonomy (fun i => blockField U (linkAt p i))*(holonomy (fun i => blockField V (linkAt p i)))⁻¹)^2)≤
+      8*(∑p : Plaquette 4 (doubleIndex n),length
+        (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)^2)+
+      128*ρ^2*∑l : Link 4 (doubleIndex n),length (U l*(V l)⁻¹)^2 := by
+  let H (p : Plaquette 4 (doubleIndex n)):=length
+    (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)
+  let D (l : Link 4 (doubleIndex n)):=length (U l*(V l)⁻¹)
+  have hp (p : Plaquette 4 n) : length
+      (holonomy (fun i => blockField U (linkAt p i))*(holonomy (fun i => blockField V (linkAt p i)))⁻¹)^2≤
+      8*(∑j : Fin 2×Fin 2,H (blockPlaquetteTile p j)^2)+8*ρ^2*D (blockPlaquetteBridge p)^2 := by
+    let s:=∑j : Fin 2×Fin 2,H (blockPlaquetteTile p j)
+    let a:=D (blockPlaquetteBridge p)
+    have ha : 0≤a :=apply_nonneg length _
+    have hs : 0≤s :=sum_nonneg (fun j _ => apply_nonneg length _)
+    have h:=length_rooted_block_curvature_pair_le U V hU hV p
+    have hpay : a*length (holonomy (fun i => V (linkAt (blockPlaquetteTile p (1,1)) i)))≤a*ρ := by
+      by_cases he : U (blockPlaquetteBridge p)=V (blockPlaquetteBridge p)
+      · have haz : a=0 :=by
+          dsimp only [a,D]
+          rw [he,mul_inv_cancel,map_one_eq_zero]
+        rw [haz,zero_mul,zero_mul]
+      · exact mul_le_mul_of_nonneg_left (hcurv p he) ha
+    have hpay2 : 2*a*length (holonomy (fun i => V (linkAt (blockPlaquetteTile p (1,1)) i)))≤2*a*ρ := by
+      simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hpay (by norm_num : (0:ℝ)≤2)
+    have hbound : length
+        (holonomy (fun i => blockField U (linkAt p i))*(holonomy (fun i => blockField V (linkAt p i)))⁻¹)≤s+2*a*ρ :=
+      h.trans (add_le_add (le_refl s) hpay2)
+    have hn : 0≤length
+      (holonomy (fun i => blockField U (linkAt p i))*(holonomy (fun i => blockField V (linkAt p i)))⁻¹) :=apply_nonneg length _
+    have hsq:=(sq_le_sq₀ hn (add_nonneg hs
+      (mul_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤2) ha) hρ))).mpr hbound
+    have hcs:=sq_sum_le_card_mul_sum_sq (s:=Finset.univ) (f:=fun j : Fin 2×Fin 2 => H (blockPlaquetteTile p j))
+    norm_num only [Finset.card_univ,Fintype.card_prod,Fintype.card_fin,Nat.cast_mul,Nat.cast_ofNat] at hcs
+    change s^2≤4*(∑j : Fin 2×Fin 2,H (blockPlaquetteTile p j)^2) at hcs
+    nlinarith [sq_nonneg (s-2*a*ρ)]
+  calc
+    _ ≤∑p : Plaquette 4 n,(8*(∑j : Fin 2×Fin 2,H (blockPlaquetteTile p j)^2)+
+        8*ρ^2*D (blockPlaquetteBridge p)^2) :=sum_le_sum (fun p _ => hp p)
+    _ =8*(∑p : Plaquette 4 n,∑j : Fin 2×Fin 2,H (blockPlaquetteTile p j)^2)+
+        8*ρ^2*(∑p : Plaquette 4 n,D (blockPlaquetteBridge p)^2) :=by
+      rw [sum_add_distrib,←mul_sum,←mul_sum]
+    _ ≤8*(∑p : Plaquette 4 (doubleIndex n),H p^2)+
+        8*ρ^2*(16*∑l : Link 4 (doubleIndex n),D l^2) :=by
+      gcongr
+      · exact sum_blockPlaquetteTile_le (fun p => H p^2) (fun _ => sq_nonneg _)
+      · exact sum_blockPlaquetteBridge_le (fun l => D l^2) (fun _ => sq_nonneg _)
+    _ =_ :=by dsimp only [H,D];ring
+
+/-- A two-level rooted fiber is uniformly coercive near a reference whose
+relevant elementary curvature is small. All retained link values may be large. -/
+theorem twice_rooted_pair_energy_le (n : ℕ)
+    (U V : Link 4 (doubleIndex (doubleIndex n)) → SU2)
+    (hU : ∀l,IsTree l → U l=1) (hV : ∀l,IsTree l → V l=1)
+    (hBU : ∀l,IsTree l → blockField U l=1) (hBV : ∀l,IsTree l → blockField V l=1)
+    (hB : blockField (blockField U)=blockField (blockField V))
+    (hcurv : ∀p : Plaquette 4 (doubleIndex n),
+      U (blockPlaquetteBridge p)≠V (blockPlaquetteBridge p) → length
+      (holonomy (fun i => V (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600) :
+    (∑l,length (U l*(V l)⁻¹)^2)≤2684367667200*∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      length (holonomy (fun i => U (linkAt p i))*(holonomy (fun i => V (linkAt p i)))⁻¹)^2 := by
+  have h0:=rooted_pair_energy_le_with_block length length_conjugate U V hU hV
+  have h1:=rooted_pair_energy_le length length_conjugate (blockField U) (blockField V) hBU hBV hB
+  have hc:=rooted_block_pair_curvatureEnergy_le U V hU hV (by norm_num : (0:ℝ)≤1/6553600) hcurv
+  norm_num only at hc
+  linarith
+
+
+open scoped Topology in
+/-- The differential estimate retains the background-curvature requirement
+only along paths whose bridge link varies. -/
+theorem twice_rooted_tangent_energy_le (n : ℕ)
+    (U : ℝ → Link 4 (doubleIndex (doubleIndex n)) → SU2)
+    (A : Link 4 (doubleIndex (doubleIndex n)) → Matrix (Fin 2) (Fin 2) ℂ)
+    (B : Plaquette 4 (doubleIndex (doubleIndex n)) → Matrix (Fin 2) (Fin 2) ℂ)
+    (htree : ∀t l,IsTree l → U t l=1)
+    (hcoarseTree : ∀t l,IsTree l → blockField (U t) l=1)
+    (hblock : ∀t,blockField (blockField (U t))=blockField (blockField (U 0)))
+    (hcurv : ∀t,∀p : Plaquette 4 (doubleIndex n),
+      U t (blockPlaquetteBridge p)≠U 0 (blockPlaquetteBridge p) →
+      length (holonomy (fun i => U 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600)
+    (hA : ∀l,HasDerivAt (fun t => (U t l).val) (A l) 0)
+    (hB : ∀p,HasDerivAt (fun t => (holonomy (fun i => U t (linkAt p i))).val) (B p) 0) :
+    (∑l,‖A l‖^2)≤2684367667200*∑p,‖B p‖^2 := by
+  apply sum_sq_deriv_le_of_sum_sq_sub_le
+    (fun l t => (U t l).val) (fun p t => (holonomy (fun i => U t (linkAt p i))).val)
+    A B 2684367667200 hA hB
+  intro t
+  simpa only [length_mul_inv] using twice_rooted_pair_energy_le n (U t) (U 0)
+    (htree t) (htree 0) (hcoarseTree t) (hcoarseTree 0) (hblock t) (hcurv t)
+
+end TwoScaleComparison
+
 /-- A cellwise reference lift of the retained coarse links. It records the
 coarse contribution left by the ordered path comparison. -/
 def referenceLift (c : Link 4 n → E) (l : Link 4 (doubleIndex n)) : E :=
   if parity l.1 l.2 = 1 then c (lowerSite l.1,l.2) else 1
+
+@[simp] theorem referenceLift_mul (c d : Link 4 n → E) :
+    referenceLift (c*d)=referenceLift c*referenceLift d := by
+  funext l
+  simp only [referenceLift,Pi.mul_apply]
+  split_ifs <;> simp
+
+@[simp] theorem referenceLift_one : referenceLift (1 : Link 4 n → E)=1 := by
+  funext l
+  simp [referenceLift]
+
+@[simp] theorem referenceLift_inv (c : Link 4 n → E) :
+    referenceLift c⁻¹=(referenceLift c)⁻¹ := by
+  funext l
+  simp only [referenceLift,Pi.inv_apply]
+  split_ifs <;> simp
 
 @[simp] theorem referenceLift_embed (c : Link 4 n → E) (y : Site 4 n)
     (b : WilsonMaxwellBlock.Cell.Corner) (μ : Fin 4) :
@@ -901,6 +1132,24 @@ theorem sum_holonomy_referenceLift (c : Link 4 n → E) (F : E → ℝ) (hF : F 
   intro y _
   rw [Finset.sum_comm,Finset.mul_sum]
   exact Finset.sum_congr rfl (fun p _ => sum_corner_pair_ones p.1.1 p.1.2 (ne_of_lt p.2) _)
+
+lemma sum_corner_one (μ : Fin 4) (a : ℝ) :
+    (∑b : WilsonMaxwellBlock.Cell.Corner,if b μ=1 then a else 0)=8*a := by
+  have hc : (Finset.univ.filter (fun b : WilsonMaxwellBlock.Cell.Corner => b μ=1)).card=8 := by
+    fin_cases μ <;> decide
+  rw [←Finset.sum_filter]
+  simp only [Finset.sum_const,hc,nsmul_eq_mul,Nat.cast_ofNat]
+
+theorem sum_referenceLift (c : Link 4 n → E) (F : E → ℝ) (hF : F 1=0) :
+    (∑l : Link 4 (doubleIndex n),F (referenceLift c l))=8*∑l : Link 4 n,F (c l) := by
+  rw [Fintype.sum_prod_type,←Equiv.sum_comp (siteEquiv n)]
+  simp only [Fintype.sum_prod_type,siteEquiv,Equiv.coe_fn_mk,
+    referenceLift_embed,apply_ite,hF]
+  rw [Finset.mul_sum]
+  apply Finset.sum_congr rfl
+  intro y _
+  rw [Finset.sum_comm,Finset.mul_sum]
+  exact Finset.sum_congr rfl (fun μ _ => sum_corner_one μ _)
 
 /-- Arbitrary retained fields are compared with their coarse reference;
 identity-fiber coercivity is not asserted uniformly around the identity. -/

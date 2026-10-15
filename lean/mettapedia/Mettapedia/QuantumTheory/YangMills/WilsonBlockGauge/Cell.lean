@@ -115,6 +115,57 @@ def pairDifference {E : Type*} [Group E] (δ : GroupSeminorm E)
       _ = _ := by rw [hc,map_inv_eq_map]
 
 
+/-- The curvature-dependent loss in changing a conjugating path. -/
+theorem length_commutator_le (U V : SU2) :
+    length (U*V*U⁻¹*V⁻¹)≤2*length U*length V := by
+  have he : U*V*U⁻¹*V⁻¹=(U*V)*(V*U)⁻¹ :=by group
+  rw [he,length_mul_inv]
+  change ‖U.val*V.val-V.val*U.val‖≤2*‖U.val-1‖*‖V.val-1‖
+  have heq : U.val*V.val-V.val*U.val=(U.val-1)*(V.val-1)-(V.val-1)*(U.val-1) :=by noncomm_ring
+  rw [heq]
+  calc
+    _ ≤‖(U.val-1)*(V.val-1)‖+‖(V.val-1)*(U.val-1)‖ :=norm_sub_le _ _
+    _ ≤‖U.val-1‖*‖V.val-1‖+‖V.val-1‖*‖U.val-1‖ :=add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
+    _ =_ :=by ring
+
+
+/-- Changing the conjugating path pays the reference curvature explicitly. -/
+theorem length_conjugation_pair_le (g h U V : SU2) :
+    length ((g*U*g⁻¹)*(h*V*h⁻¹)⁻¹)≤
+      length (U*V⁻¹)+2*length (g*h⁻¹)*length V := by
+  have htri:=seminorm_triangle length (g*U*g⁻¹) (g*V*g⁻¹) (h*V*h⁻¹)
+  have hfirst : length ((g*U*g⁻¹)*(g*V*g⁻¹)⁻¹)=length (U*V⁻¹) := by
+    rw [show (g*U*g⁻¹)*(g*V*g⁻¹)⁻¹=g*(U*V⁻¹)*g⁻¹ by group,length_conjugate]
+  have hlast : length ((g*V*g⁻¹)*(h*V*h⁻¹)⁻¹)=
+      length ((h⁻¹*g)*V*(h⁻¹*g)⁻¹*V⁻¹) := by
+    rw [show (g*V*g⁻¹)*(h*V*h⁻¹)⁻¹=
+      h*((h⁻¹*g)*V*(h⁻¹*g)⁻¹*V⁻¹)*h⁻¹ by group,length_conjugate]
+  have hpath : length (h⁻¹*g)=length (g*h⁻¹) :=by
+    rw [show h⁻¹*g=h⁻¹*(g*h⁻¹)*(h⁻¹)⁻¹ by group,length_conjugate]
+  have hc:=length_commutator_le (h⁻¹*g) V
+  rw [hpath] at hc
+  rw [hfirst,hlast] at htri
+  linarith
+
+lemma seminorm_mul_sq_le {E : Type*} [Group E] (δ : GroupSeminorm E) (a b : E) :
+    δ (a*b)^2≤2*(δ a^2+δ b^2) := by
+  have h:=map_mul_le_add δ a b
+  have hsq:=(sq_le_sq₀ (apply_nonneg δ _) (add_nonneg (apply_nonneg δ _) (apply_nonneg δ _))).mpr h
+  nlinarith [sq_nonneg (δ a-δ b)]
+
+theorem sum_length_quotient_pair_le {I : Type*} [Fintype I]
+    (U V R S : I → SU2) :
+    (∑l,length ((U l*(R l)⁻¹)*(V l*(S l)⁻¹)⁻¹)^2)≤
+      2*(∑l,length (U l*(V l)⁻¹)^2)+2*∑l,length (R l*(S l)⁻¹)^2 := by
+  rw [Finset.mul_sum,Finset.mul_sum,←Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro l _
+  have h:=seminorm_mul_sq_le (pairDifference length length_conjugate) (U l,V l) (R l,S l)⁻¹
+  rw [map_inv_eq_map] at h
+  change length ((U l*(R l)⁻¹)*(V l*(S l)⁻¹)⁻¹)^2≤
+    2*(length (U l*(V l)⁻¹)^2+length (R l*(S l)⁻¹)^2) at h
+  nlinarith only [h]
+
 namespace Cell
 open WilsonMaxwellBlock.Cell
 
@@ -1688,10 +1739,10 @@ lemma corner_single_one (b : Corner) (μ : Fin 4) (hμ : b μ=1)
   · simp only [corner_apply,hh i hi,next_apply,ite_eq_right (Ne.symm hi)]
     fin_cases i <;> rfl
 
-/-- Rooted cell coercivity needs no conjugation invariance of the seminorm.
-This permits its use on differences of fields with the same retained links. -/
-theorem rooted_length_le_weight (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
-    (hB : ∀ μ, δ (block U μ)=0) {M : ℝ} (hM : 0≤M)
+/-- Rooted cell coercivity with the retained-link source kept explicit.
+No conjugation invariance is required of the seminorm. -/
+theorem rooted_length_le_weight_with_block (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    {M : ℝ} (hM : 0≤M) (hB : ∀ μ, δ (block U μ)≤M)
     (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
     (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤5*(cornerWeight b : ℝ)*M := by
   suffices ∀ k, ∀ b : Corner, cornerWeight b=k → ∀ μ : Fin 4,
@@ -1716,8 +1767,15 @@ theorem rooted_length_le_weight (δ : GroupSeminorm E) (U : Field E) (hU : Roote
           · intro ν _;fin_cases ν <;> decide
         rw [corner_single_one b μ hμ hh]
         have he : U (next zero μ) μ=block U μ := by simp [block,hz]
-        rw [he,hB]
-        positivity
+        rw [he]
+        have hkpos : (1:ℝ)≤k := by
+          have hh := Finset.single_le_sum (f:=fun i : Fin 4 => (b i).val)
+            (fun _ _ => Nat.zero_le _) (Finset.mem_univ μ)
+          rw [hμ] at hh
+          change 1≤cornerWeight b at hh
+          rw [hk] at hh
+          exact_mod_cast hh
+        exact (hB μ).trans (by nlinarith)
       · have hex : ∃ ν, ν≠μ ∧ b ν=1 := by
           push Not at hh
           obtain ⟨ν,hνμ,hν⟩ := hh
@@ -1760,38 +1818,67 @@ theorem rooted_length_le_weight (δ : GroupSeminorm E) (U : Field E) (hU : Roote
               add_le_add (by rw [map_inv_eq_map];exact hf a μ ν hνμ.symm) hrec
             _ ≤ 5*(k : ℝ)*M := by nlinarith
 
+theorem rooted_length_le_with_block (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    {M : ℝ} (hM : 0≤M) (hB : ∀ μ,δ (block U μ)≤M)
+    (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
+    (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤20*M := by
+  have h:=rooted_length_le_weight_with_block δ U hU hM hB hf b μ
+  have hw : (cornerWeight b : ℝ)≤4 :=by exact_mod_cast cornerWeight_le b
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+theorem rooted_sq_le_with_block (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    (b : Corner) (μ : Fin 4) :
+    δ (U (corner b) μ)^2≤400*((∑a : Corner,∑ν : Fin 4,∑ρ : Fin 4,
+      δ (face U (corner a) ν ρ)^2)+∑ν : Fin 4,δ (block U ν)^2) := by
+  let S : ℝ:=∑a : Corner,∑ν : Fin 4,∑ρ : Fin 4,δ (face U (corner a) ν ρ)^2
+  let B : ℝ:=∑ν : Fin 4,δ (block U ν)^2
+  have hS : 0≤S :=by dsimp [S];positivity
+  have hB : 0≤B :=by dsimp [B];positivity
+  have hf (a : Corner) (ν ρ : Fin 4) (_ : ν≠ρ) : δ (face U (corner a) ν ρ)≤Real.sqrt (S+B) := by
+    apply Real.le_sqrt_of_sq_le
+    apply le_trans ?_ (le_add_of_nonneg_right hB)
+    calc
+      _ ≤∑i : Fin 4,δ (face U (corner a) ν i)^2 :=
+        single_le_sum (fun i _ => sq_nonneg _) (mem_univ ρ)
+      _ ≤∑j : Fin 4,∑i : Fin 4,δ (face U (corner a) j i)^2 :=
+        single_le_sum (fun j _ => sum_nonneg (fun i _ => sq_nonneg (δ (face U (corner a) j i)))) (mem_univ ν)
+      _ ≤S :=by
+        dsimp only [S]
+        exact single_le_sum (fun a' _ => sum_nonneg (fun j _ => sum_nonneg
+          (fun i _ => sq_nonneg (δ (face U (corner a') j i))))) (mem_univ a)
+  have hb (ν : Fin 4) : δ (block U ν)≤Real.sqrt (S+B) := by
+    apply Real.le_sqrt_of_sq_le
+    exact (single_le_sum (fun i _ => sq_nonneg (δ (block U i))) (mem_univ ν)).trans (le_add_of_nonneg_left hS)
+  have h:=rooted_length_le_with_block δ U hU (Real.sqrt_nonneg (S+B)) hb hf b μ
+  have hs:=(sq_le_sq₀ (apply_nonneg δ _) (by positivity : 0≤20*Real.sqrt (S+B))).2 h
+  change _≤400*(S+B)
+  calc
+    _ ≤(20*Real.sqrt (S+B))^2 :=hs
+    _ =_ :=by rw [mul_pow,Real.sq_sqrt (add_nonneg hS hB)];norm_num
+
+/-- The zero-retained-source specialization of the rooted cell estimate. -/
+theorem rooted_length_le_weight (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
+    (hB : ∀ μ, δ (block U μ)=0) {M : ℝ} (hM : 0≤M)
+    (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
+    (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤5*(cornerWeight b : ℝ)*M := by
+  exact rooted_length_le_weight_with_block δ U hU hM
+    (fun ν => by rw [hB];exact hM) hf b μ
+
 theorem rooted_length_le (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
     (hB : ∀ μ, δ (block U μ)=0) {M : ℝ} (hM : 0≤M)
     (hf : ∀ b : Corner, ∀ μ ν : Fin 4, μ≠ν → δ (face U (corner b) μ ν)≤M)
     (b : Corner) (μ : Fin 4) : δ (U (corner b) μ)≤20*M := by
-  have h := rooted_length_le_weight δ U hU hB hM hf b μ
-  have hw : (cornerWeight b : ℝ)≤4 := by exact_mod_cast cornerWeight_le b
-  nlinarith
+  exact rooted_length_le_with_block δ U hU hM
+    (fun ν => by rw [hB];exact hM) hf b μ
 
-set_option maxHeartbeats 1000000 in
 theorem rooted_sq_le (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
     (hB : ∀ μ, δ (block U μ)=0) (b : Corner) (μ : Fin 4) :
     δ (U (corner b) μ)^2 ≤
       400*∑ a : Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (corner a) ν ρ)^2 := by
-  let S : ℝ := ∑ a : Corner, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (corner a) ν ρ)^2
-  have hS : 0≤S := by dsimp [S];positivity
-  have hf (a : Corner) (ν ρ : Fin 4) (_ : ν≠ρ) : δ (face U (corner a) ν ρ)≤Real.sqrt S := by
-    apply Real.le_sqrt_of_sq_le
-    calc
-      _ ≤ ∑ i : Fin 4, δ (face U (corner a) ν i)^2 :=
-        single_le_sum (fun i _ => sq_nonneg (δ (face U (corner a) ν i))) (mem_univ ρ)
-      _ ≤ ∑ j : Fin 4, ∑ i : Fin 4, δ (face U (corner a) j i)^2 :=
-        single_le_sum (fun j _ => sum_nonneg (fun i _ => sq_nonneg (δ (face U (corner a) j i)))) (mem_univ ν)
-      _ ≤ S := by
-        dsimp only [S]
-        exact single_le_sum (fun a' _ => sum_nonneg (fun j _ =>
-          sum_nonneg (fun i _ => sq_nonneg (δ (face U (corner a') j i))))) (mem_univ a)
-  have h := rooted_length_le δ U hU hB (Real.sqrt_nonneg S) hf b μ
-  have hs := (sq_le_sq₀ (apply_nonneg δ _) (by positivity : 0≤20*Real.sqrt S)).2 h
-  change _≤400*S
-  calc
-    _ ≤ (20*Real.sqrt S)^2 := hs
-    _ = 400*S := by rw [mul_pow,Real.sq_sqrt hS];norm_num
+  simpa only [hB,zero_pow (by decide : 2≠0),sum_const_zero,add_zero] using
+    rooted_sq_le_with_block δ U hU b μ
+
 
 end Cell
 
