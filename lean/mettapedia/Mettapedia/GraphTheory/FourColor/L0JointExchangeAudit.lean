@@ -1,4 +1,5 @@
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
+import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -39,6 +40,15 @@ run_cmd do
     (``SixPortComponentExchange.component_size_decreases,
       [``SixPortComponentExchange.component_strictly_shrinks,
        ``Set.ncard_lt_ncard]),
+    (``FacialSixPortPlanarity.off_face_dart, []),
+    (``FacialSixPortPlanarity.alternating_connections_impossible,
+      [``Mettapedia.GraphTheory.Embedding.exists_exactFaceCut_of_closedTrail,
+       ``FacialSixPortPlanarity.off_face_dart]),
+    (``FacialSixPortPlanarity.outside_matching_noncrossing,
+      [``FacialSixPortPlanarity.alternating_connections_impossible]),
+    (``FacialSixPortPlanarity.embedded_component_strictly_shrinks,
+      [``FacialSixPortPlanarity.outside_matching_noncrossing,
+       ``SixPortComponentExchange.component_strictly_shrinks]),
     (``L0HexagonComponentSupply.outside_matching, []),
     (``L0HexagonComponentSupply.old_graph, []),
     (``L0HexagonComponentSupply.new_graph, []),
@@ -98,6 +108,6 @@ run_cmd do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
   logInfo m!"L0 joint exchange: {roots.length} roots; {all.toList.length} declarations; \
-    arbitrary interior preparation obstruction, joint matching, whole-exterior shortening \
+    arbitrary interior preparation obstruction, geometric noncrossing, whole-exterior shortening \
     and literal three-component repair. \
     Universal exchange supply and unrestricted L0 selection remain open."

@@ -1,5 +1,5 @@
 {
-  "classification": "Kernel-checked uniform whole-exterior component shortening with exact native-input supply; general embedded matching extraction and universal exchange supply open",
+  "classification": "Kernel-checked spherical facial noncrossing and uniform whole-exterior component shortening; arbitrary coloured-component matching extraction and universal exchange supply open",
   "program_result": {
     "endpoint_vertices": [
       40,
@@ -82,19 +82,20 @@
     "universal_exchange_supply_proved": false,
     "unrestricted_L0_refuted": false,
     "sha256": {
-      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "e9ecf8647be92ae364ec83cc1ae0727312a941990f6e0841362a49619d33972d",
+      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "1edd90b8cec46cc5a29ff2d36ccc0158b9d55493b8670363a62926b53fa172ce",
       "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
       "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": "4b82f2165919d2126b2235a5e90f4c20a40dade97df3319f7b8e8c5d941c798a",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": "2b91511a74abfa3ca62f7cbb5dcd9b226e0a75c78492bca4b5da7eed60d00c40",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": "6f8f3bc68df25e663e0f4a64d184ecea67d96011c1f0f0df0d16ac4b3da663f9",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SixPortComponentExchange.lean": "3f7b71c6407062cc11b2a2936d5449a3fa4c947f4b69c7137db1583ff19b4906",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": "74c4a865343ac08c9202a8cefa76003bb3c1edc0549cfdb3d2e7249dae3b0472",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": "dffcd18f8054bf428acce57c5acd5a38fa228aad2a24283164a8eecb7f3beda2"
     }
   },
   "kernel_audit": {
-    "roots": 30,
-    "declarations": 11737,
+    "roots": 34,
+    "declarations": 21119,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -112,24 +113,28 @@
     "global_L0_selection": false,
     "native_endpoint_geometry": "independent program replay",
     "whole_exterior_component_shortening": true,
-    "native_input_matching_supply": true
+    "native_input_matching_supply": true,
+    "noncrossing_from_actual_spherical_facial_geometry": true,
+    "embedded_graph_exchange_from_exact_joint_linkage": true
   },
   "measurements": {
     "Lean_source_bytes": {
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": 10098,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": 3463,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": 7275,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 5316,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 5952,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SixPortComponentExchange.lean": 9265,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": 6163
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": 6163,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": 16676
     },
     "fresh_module_seconds_with_dependencies_built": {
       "boundary_obstruction": 12,
       "joint_strand_lemma": 4.6,
       "literal_repair": 28,
-      "audit": 6.9,
+      "audit": 9.3,
       "whole_exterior_theorem": 2.5,
-      "native_component_supply": 33
+      "native_component_supply": 33,
+      "facial_noncrossing": 3.8
     },
     "new_colouring_class_table_bytes": 0,
     "new_native_census_graphs": 0
@@ -148,7 +153,7 @@
         "FourColorLane",
         "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
       ],
-      "jobs": 11457,
+      "jobs": 11458,
       "exit_code": 0,
       "previous_dependencies_cached": true
     },
@@ -158,13 +163,13 @@
       "reference": "Prepared validated reference artifacts; original reference proofs not rebuilt"
     },
     "citation_ledger": {
-      "imports": 129,
-      "cited_modules": 713,
+      "imports": 130,
+      "cited_modules": 714,
       "current": true
     },
     "living_document": {
       "pages": 443,
-      "links": 564,
+      "links": 563,
       "invalid_links": 0,
       "technical_appendix_preserved": true,
       "visually_checked_pages": [
@@ -191,5 +196,15 @@
     "literal_old_and_new_graph_equalities_proved": true,
     "strict_component_inclusion_proved": true,
     "universal_native_supply_proved": false
+  },
+  "geometric_matching_theorem": {
+    "module": "FacialSixPortPlanarity",
+    "actual_face_permutation_required": true,
+    "actual_vertex_rotations_required": true,
+    "exact_closed_trail_cut_constructed": true,
+    "arbitrary_outside_component_lengths": true,
+    "supplied_noose_or_boundary_return_required": false,
+    "exact_joint_outside_relation_still_required": true,
+    "arbitrary_coloured_component_extraction_proved": false
   }
 }

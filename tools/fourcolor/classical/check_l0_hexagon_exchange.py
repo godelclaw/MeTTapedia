@@ -166,7 +166,8 @@ def replay():
     assert set(final)=={native.edge(v,u) for v,ws in new.items() for u in ws}
     assert all({final[native.edge(v,u)] for u in ws}=={1,2,3} for v,ws in new.items())
     paths=[Path(__file__).resolve(),source,fixture,proof,LEAN/'L0BoundaryMotionObstruction.lean',
-           LEAN/'HexagonExcursionExchange.lean',LEAN/'SixPortComponentExchange.lean',supplied]
+           LEAN/'HexagonExcursionExchange.lean',LEAN/'SixPortComponentExchange.lean',
+           LEAN/'FacialSixPortPlanarity.lean',supplied]
     return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
             'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
             'marked_component_edges_before':34,'marked_component_edges_after':16,

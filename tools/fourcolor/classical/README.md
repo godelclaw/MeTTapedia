@@ -4585,8 +4585,15 @@ of an exchange law. `SixPortComponentExchange` now retains an arbitrary
 whole exterior graph and proves exact terminal connectivity, then strict
 inclusion of every terminal's actual component after the exchange. For
 finite exteriors its vertex count strictly decreases. Neither strand
-length nor exterior size is bounded. Extracting the matching from arbitrary
-embedded hexagon geometry remains a separate obligation.
+length nor exterior size is bounded.
+
+`FacialSixPortPlanarity` supplies the noncrossing condition from actual
+spherical cubic rotations and a facial hexagon. If two distinct outside
+components joined alternating hexagon vertices, closing one path along a
+facial arc would give an exact face cut. The other path would join opposite
+labels while avoiding every cut edge, a contradiction. This proof derives
+the cut; it assumes no noose or boundary-return witness. Extracting the exact
+matching from arbitrary current coloured components remains separate.
 
 On the preserved native input that defeats every two-pair-phase schedule,
 one actual closed hexagon switch shortens a marked maximal component from
@@ -4606,7 +4613,7 @@ sizes 40 before and 6, 22 or 12 afterwards at the six hexagon vertices.
 These augmented geometric components are distinct from the marked physical
 edge component with sizes 34 and 16.
 
-The thirty-root audit admits only standard axioms and excludes complete
+The thirty-four-root audit admits only standard axioms and excludes complete
 Four Colour endpoints. Universal supply of such an exchange, global L0
 selection and coverage remain open. No catalogue entry, original certificate
 dependency or kernel-time saving is credited.
