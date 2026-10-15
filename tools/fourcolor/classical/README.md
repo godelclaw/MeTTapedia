@@ -4592,8 +4592,24 @@ spherical cubic rotations and a facial hexagon. If two distinct outside
 components joined alternating hexagon vertices, closing one path along a
 facial arc would give an exact face cut. The other path would join opposite
 labels while avoiding every cut edge, a contradiction. This proof derives
-the cut; it assumes no noose or boundary-return witness. Extracting the exact
-matching from arbitrary current coloured components remains separate.
+the cut; it assumes no noose or boundary-return witness.
+
+`FacialHexagonColourExchange.physical_exchange` now derives the matching
+from a proper edge colouring of the full simple cubic source map. Each
+actual two-colour graph is two-regular. Cutting the three selected hexagon
+edges gives degree one exactly at its six vertices, and degree two elsewhere.
+`DegreeOneBoundaryMatching` extracts the unique other endpoint of each
+component, for any finite boundary size. These forced partners give exact
+joint connectivity. The proof then constructs one actual maximal-component
+hexagon switch and identifies its entire new two-colour graph. If the six
+hexagon vertices initially lie in one component of that graph, every marked
+vertex component strictly shrinks. No matching, repairable colouring or
+progressing exchange is assumed as input.
+
+This theorem starts from a proper colouring of the full source. Applying it
+to native exterior histories still requires the restriction and marked-path
+bridge, including fields that leave the smaller-path domain. Independent
+supply of an eligible exchange remains open.
 
 On the preserved native input that defeats every two-pair-phase schedule,
 one actual closed hexagon switch shortens a marked maximal component from
@@ -4613,7 +4629,13 @@ sizes 40 before and 6, 22 or 12 afterwards at the six hexagon vertices.
 These augmented geometric components are distinct from the marked physical
 edge component with sizes 34 and 16.
 
-The thirty-four-root audit admits only standard axioms and excludes complete
+The source replay also checks the proper full smaller colouring supplied by
+the existing path witness and its literal hexagon transposition. Removing
+the selected three edges has exactly six degree-one vertices; all other
+degrees are two. Its forced matching and actual component sizes agree with
+the generic theorem.
+
+The forty-five-root audit admits only standard axioms and excludes complete
 Four Colour endpoints. Universal supply of such an exchange, global L0
 selection and coverage remain open. No catalogue entry, original certificate
 dependency or kernel-time saving is credited.

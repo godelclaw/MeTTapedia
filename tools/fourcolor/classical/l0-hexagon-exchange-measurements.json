@@ -1,5 +1,5 @@
 {
-  "classification": "Kernel-checked spherical facial noncrossing and uniform whole-exterior component shortening; arbitrary coloured-component matching extraction and universal exchange supply open",
+  "classification": "Kernel-checked actual full-source facial hexagon exchange with matching and noncrossing derived; native exterior marked-path transport and universal useful-exchange supply open",
   "program_result": {
     "endpoint_vertices": [
       40,
@@ -19,6 +19,19 @@
       3,
       0
     ],
+    "proper_full_source_exchange": {
+      "smaller_path_colours": [
+        2,
+        1,
+        3
+      ],
+      "initial_and_after_fields_proper": true,
+      "all_original_vertices_retained": 40,
+      "exact_degree_one_vertices_are_hexagon_ports": true,
+      "other_outside_degrees_two": true,
+      "intrinsic_matching_checked": true,
+      "current_two_colour_component_sizes_checked": true
+    },
     "whole_exterior_component_exchange": {
       "all_current_components_retained": true,
       "old_and_new_graphs_checked": true,
@@ -82,7 +95,7 @@
     "universal_exchange_supply_proved": false,
     "unrestricted_L0_refuted": false,
     "sha256": {
-      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "1edd90b8cec46cc5a29ff2d36ccc0158b9d55493b8670363a62926b53fa172ce",
+      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "c7e0efd4d455436bc1ce2af6bca4ba662611420125ea03fc36710241ff1fa950",
       "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
       "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": "4b82f2165919d2126b2235a5e90f4c20a40dade97df3319f7b8e8c5d941c798a",
@@ -90,12 +103,16 @@
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": "6f8f3bc68df25e663e0f4a64d184ecea67d96011c1f0f0df0d16ac4b3da663f9",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SixPortComponentExchange.lean": "3f7b71c6407062cc11b2a2936d5449a3fa4c947f4b69c7137db1583ff19b4906",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": "74c4a865343ac08c9202a8cefa76003bb3c1edc0549cfdb3d2e7249dae3b0472",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/DegreeOneBoundaryMatching.lean": "c7bf54d08512f60cd184bf146b5e2b4870e5bd508dea69387ae99b6bb13c0b53",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CubicTwoColourGraph.lean": "9f0de7df864cff41c9badc0d0be46faff2443d2b0f6922a3942ff243a26b97d0",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TwoRegularMatchingCut.lean": "640073fcc11f34d4bd0d4c8e35dee21e035a2d63da0deab2e6f3a3abf4d6ff40",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialHexagonColourExchange.lean": "b90401d81d1bb45831dd308ba2962e08018d9706ed85989d861a0ac58e5196a6",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": "dffcd18f8054bf428acce57c5acd5a38fa228aad2a24283164a8eecb7f3beda2"
     }
   },
   "kernel_audit": {
-    "roots": 34,
-    "declarations": 21119,
+    "roots": 45,
+    "declarations": 21253,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -108,33 +125,44 @@
     "all_current_region_unions_including_closed_components": true,
     "joint_six_port_strand_classification": true,
     "literal_current_component_repair": true,
-    "generic_embedded_shortening_theorem": false,
+    "generic_embedded_shortening_theorem": true,
     "universal_exchange_supply": false,
     "global_L0_selection": false,
     "native_endpoint_geometry": "independent program replay",
     "whole_exterior_component_shortening": true,
     "native_input_matching_supply": true,
     "noncrossing_from_actual_spherical_facial_geometry": true,
-    "embedded_graph_exchange_from_exact_joint_linkage": true
+    "embedded_graph_exchange_from_exact_joint_linkage": true,
+    "actual_full_source_component_switch": true,
+    "full_source_matching_extraction": true,
+    "native_exterior_marked_path_transport": false
   },
   "measurements": {
     "Lean_source_bytes": {
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": 10098,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": 3463,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": 7275,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 5952,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 7644,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SixPortComponentExchange.lean": 9265,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": 6163,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": 16676
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": 16676,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/DegreeOneBoundaryMatching.lean": 6249,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CubicTwoColourGraph.lean": 4021,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/TwoRegularMatchingCut.lean": 4501,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialHexagonColourExchange.lean": 20438
     },
     "fresh_module_seconds_with_dependencies_built": {
       "boundary_obstruction": 12,
       "joint_strand_lemma": 4.6,
       "literal_repair": 28,
-      "audit": 9.3,
+      "audit": 11,
       "whole_exterior_theorem": 2.5,
       "native_component_supply": 33,
-      "facial_noncrossing": 3.8
+      "facial_noncrossing": 3.8,
+      "degree_one_matching": 1.6,
+      "cubic_two_colour_degree": 1.6,
+      "two_regular_cut": 1.7,
+      "actual_full_source_exchange": 3.6
     },
     "new_colouring_class_table_bytes": 0,
     "new_native_census_graphs": 0
@@ -153,7 +181,7 @@
         "FourColorLane",
         "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
       ],
-      "jobs": 11458,
+      "jobs": 11462,
       "exit_code": 0,
       "previous_dependencies_cached": true
     },
@@ -164,7 +192,7 @@
     },
     "citation_ledger": {
       "imports": 130,
-      "cited_modules": 714,
+      "cited_modules": 716,
       "current": true
     },
     "living_document": {
@@ -173,7 +201,8 @@
       "invalid_links": 0,
       "technical_appendix_preserved": true,
       "visually_checked_pages": [
-        9
+        9,
+        10
       ]
     }
   },
@@ -185,7 +214,8 @@
     "strict_actual_vertex_component_inclusion": true,
     "finite_component_size_decreases": true,
     "matching_and_non_crossing_required": true,
-    "generic_embedded_matching_extraction_proved": false
+    "generic_embedded_matching_extraction_proved": true,
+    "matching_extraction_scope": "Proper full-source cubic edge colourings with an alternating facial hexagon"
   },
   "native_component_consumer": {
     "module": "L0HexagonComponentSupply",
@@ -205,6 +235,20 @@
     "arbitrary_outside_component_lengths": true,
     "supplied_noose_or_boundary_return_required": false,
     "exact_joint_outside_relation_still_required": true,
-    "arbitrary_coloured_component_extraction_proved": false
+    "arbitrary_coloured_component_extraction_proved": true,
+    "coloured_component_extraction_scope": "Actual full-source cubic two-colour graph, cut at the three common-colour hexagon edges"
+  },
+  "full_source_physical_exchange": {
+    "module": "FacialHexagonColourExchange",
+    "uniform_in_graph_size_and_strand_length": true,
+    "complete_proper_current_colouring_retained": true,
+    "current_maximal_component_switch_proved": true,
+    "matching_forced_by_actual_endpoint_count": true,
+    "noncrossing_derived_from_spherical_facial_geometry": true,
+    "literal_new_two_colour_graph_proved": true,
+    "strict_component_inclusion_at_each_hexagon_vertex": true,
+    "native_exterior_history_transport_proved": false,
+    "native_exterior_marked_path_progress_proved": false,
+    "useful_occurrence_supply_proved": false
   }
 }

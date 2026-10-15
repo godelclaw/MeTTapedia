@@ -31,9 +31,9 @@ import Mettapedia.GraphTheory.FourColor.FaceMatchingCapColouring
 import Mettapedia.GraphTheory.FourColor.FaceOrderExchange
 import Mettapedia.GraphTheory.FourColor.FaceRegionHullNode
 import Mettapedia.GraphTheory.FourColor.FaceSweepEdgeBudget
+import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialRollbackKempeRepair
 import Mettapedia.GraphTheory.FourColor.FacialRollbackLength
-import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Mettapedia.GraphTheory.FourColor.FiniteImageBaseAudit
 import Mettapedia.GraphTheory.FourColor.FourPortCountRewireControl
 import Mettapedia.GraphTheory.FourColor.GoertzelV24AdjacentPairCircuitKempeFacialBond

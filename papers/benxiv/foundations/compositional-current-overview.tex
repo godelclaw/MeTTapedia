@@ -524,11 +524,22 @@ matching. Closing one route along a facial arc produces an exact face cut;
 a disjoint route between alternating hexagon vertices would contradict
 transport of its face labels.
 \Sverified{Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity.outside_matching_noncrossing}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-exchange-measurements.json}{thirty-four-root audit and source replay}
+The matching is now derived from the current proper colouring of the full
+simple cubic source. Its two-colour graph is two-regular. Cutting the three
+selected hexagon edges leaves degree one exactly at the six exposed
+vertices; the endpoint theorem supplies their forced partners and exact
+joint connectivity, for any finite boundary size.
+\Sverified{Mettapedia.GraphTheory.FourColor.DegreeOneBoundaryMatching.reachable_iff}
+The hexagon switch is an actual maximal-component move on the complete
+shared field, and its new two-colour graph is identified literally. When
+the three old arcs belong to one component, that component strictly splits.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange.physical_exchange}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-exchange-measurements.json}{forty-five-root audit and source replay}
 separate the kernel histories from program-checked facial coordinates and
-native endpoint geometry. Extracting the joint matching from arbitrary
-current coloured components and independently supplying a useful exchange
-in every blocked class remain open.
+native endpoint geometry. The native exterior restriction and marked-path
+bridge remain to be connected, including histories that leave the
+smaller-path domain. Independently supplying a useful exchange in every
+blocked class remains open.
 
 \subsection{A complete residual history and the missing universal law}
 

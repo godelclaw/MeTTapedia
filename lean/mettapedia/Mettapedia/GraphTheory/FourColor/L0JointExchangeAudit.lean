@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
+import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -49,6 +50,33 @@ run_cmd do
     (``FacialSixPortPlanarity.embedded_component_strictly_shrinks,
       [``FacialSixPortPlanarity.outside_matching_noncrossing,
        ``SixPortComponentExchange.component_strictly_shrinks]),
+    (``DegreeOneBoundaryMatching.component_port_card,
+      [``GoertzelV24FinitePathEndpointCount.card_degreeOneVertices_eq_two]),
+    (``DegreeOneBoundaryMatching.existsUnique_other,
+      [``DegreeOneBoundaryMatching.component_port_card]),
+    (``DegreeOneBoundaryMatching.mate_involutive,
+      [``DegreeOneBoundaryMatching.existsUnique_other]),
+    (``DegreeOneBoundaryMatching.reachable_iff,
+      [``DegreeOneBoundaryMatching.existsUnique_other]),
+    (``CubicTwoColourGraph.degree_two,
+      [``CubicTwoColourGraph.incidentColour_injective]),
+    (``TwoRegularMatchingCut.cut_degrees,
+      [``TwoRegularMatchingCut.degree_at_port,``TwoRegularMatchingCut.degree_off_ports]),
+    (``TwoRegularMatchingCut.cut_endpoints,
+      [``TwoRegularMatchingCut.degree_at_port,``TwoRegularMatchingCut.degree_off_ports]),
+    (``FacialHexagonColourExchange.matching_exists,
+      [``DegreeOneBoundaryMatching.reachable_iff,
+       ``TwoRegularMatchingCut.cut_degrees,``CubicTwoColourGraph.degree_two]),
+    (``FacialHexagonColourExchange.exists_actual_hex_flip,
+      [``SimpleGraph.Coloring.swap_apply_of_chain,
+       ``FacialHexagonColourExchange.hexChain_saturated]),
+    (``FacialHexagonColourExchange.graph_after, []),
+    (``FacialHexagonColourExchange.physical_exchange,
+      [``FacialHexagonColourExchange.matching_exists,
+       ``FacialHexagonColourExchange.exists_actual_hex_flip,
+       ``FacialHexagonColourExchange.graph_after,
+       ``FacialHexagonColourExchange.restore_before,
+       ``FacialSixPortPlanarity.embedded_component_strictly_shrinks]),
     (``L0HexagonComponentSupply.outside_matching, []),
     (``L0HexagonComponentSupply.old_graph, []),
     (``L0HexagonComponentSupply.new_graph, []),
@@ -108,6 +136,7 @@ run_cmd do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
   logInfo m!"L0 joint exchange: {roots.length} roots; {all.toList.length} declarations; \
-    arbitrary interior preparation obstruction, geometric noncrossing, whole-exterior shortening \
+    arbitrary interior preparation obstruction, geometric noncrossing, supplied matching, \
+    actual full-source hexagon exchange, whole-exterior shortening \
     and literal three-component repair. \
     Universal exchange supply and unrestricted L0 selection remain open."

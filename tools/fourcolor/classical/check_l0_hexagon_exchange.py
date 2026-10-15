@@ -153,6 +153,30 @@ def replay():
         old_sizes.append(len(old_region));new_sizes.append(len(new_region))
     assert old_sizes==[40]*6 and new_sizes==[6,22,22,12,12,6]
 
+    # The old extension supplies a proper colouring of the entire smaller
+    # map. Its two-colour graph uses two of the three removed-path edges;
+    # the earlier uncoloured geometric closure retained all three.
+    word=initial[-6:]
+    path_colours=[word[0]^word[5],word[0]^word[5]^word[4],word[2]^word[3]]
+    full_initial=dict(zip(physical_edges,initial))
+    full_initial.update({native.edge(ambient_labels[a],ambient_labels[b]):c
+                         for (a,b),c in zip(zip(case['path'],case['path'][1:]),path_colours)})
+    full_after={e:4-c if e in {physical_edges[i] for i in hexagon} else c
+                for e,c in full_initial.items()}
+    for colouring in [full_initial,full_after]:
+        assert all({colouring[native.edge(ambient_labels[v],ambient_labels[u])] for u in ws}=={1,2,3}
+                   for v,ws in old.items())
+    full_before_graph={e for e,c in full_initial.items() if c in (1,2)}
+    full_after_graph={e for e,c in full_after.items() if c in (1,2)}
+    actual_outside=full_before_graph-{physical_edges[e] for e in hexagon}
+    endpoint_vertices={v for v in range(40) if sum(v in e for e in actual_outside)==1}
+    assert endpoint_vertices==set(terminals)
+    assert all(sum(v in e for e in actual_outside) in (1,2) for v in range(40))
+    for p,root in enumerate(terminals):
+        assert [q for q,v in enumerate(terminals) if v in region(actual_outside,root)]==sorted((p,after_pair[p]))
+        assert len(region(full_before_graph,root))==old_sizes[p]
+        assert len(region(full_after_graph,root))==new_sizes[p]
+
     completion = native.rim(current[-6:]); assert completion is not None
     owners = [new[v][old[v].index(a)] for a,v in ports]
     core=set(new)-set(retained)
@@ -167,11 +191,18 @@ def replay():
     assert all({final[native.edge(v,u)] for u in ws}=={1,2,3} for v,ws in new.items())
     paths=[Path(__file__).resolve(),source,fixture,proof,LEAN/'L0BoundaryMotionObstruction.lean',
            LEAN/'HexagonExcursionExchange.lean',LEAN/'SixPortComponentExchange.lean',
-           LEAN/'FacialSixPortPlanarity.lean',supplied]
+           LEAN/'FacialSixPortPlanarity.lean',LEAN/'DegreeOneBoundaryMatching.lean',
+           LEAN/'CubicTwoColourGraph.lean',LEAN/'TwoRegularMatchingCut.lean',
+           LEAN/'FacialHexagonColourExchange.lean',supplied]
     return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
             'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
             'marked_component_edges_before':34,'marked_component_edges_after':16,
             'joint_outside_connectors':3,'outside_matching':outside_mate,
+            'proper_full_source_exchange':{'smaller_path_colours':path_colours,
+                'initial_and_after_fields_proper':True,'all_original_vertices_retained':40,
+                'exact_degree_one_vertices_are_hexagon_ports':True,
+                'other_outside_degrees_two':True,'intrinsic_matching_checked':True,
+                'current_two_colour_component_sizes_checked':True},
             'whole_exterior_component_exchange':{
                 'all_current_components_retained':True,'old_and_new_graphs_checked':True,
                 'outside_matching_independently_checked':True,
