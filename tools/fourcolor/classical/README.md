@@ -4765,7 +4765,27 @@ on an added path edge, properness forces a shared original seam edge and
 actual component paths to it. Both restricted regions are saturated unions
 of current exterior components in the same complete field. They need not
 be individual components rooted at the original ports. Cubicity and actual
-histories are preserved through gluing and ordered-port changes. Five-port
-noncrossing is still an explicit premise; the purple meeting's useful
+histories are preserved through gluing and ordered-port changes. Its original
+five-port noncrossing premise is discharged below; the purple meeting's useful
 placement and the progressing exchange remain open. No repair, strict
 reduction, coverage or catalogue saving is credited to this bridge.
+
+`L0AuxiliaryPathTransport.boundary_path_iff` proves exact current boundary
+connectivity through the retained path. The ten network nodes represent
+six original ports, two new ends and two path edges. Each exterior path
+between ports is represented by its actual mate. Closed components remain
+in the complete field. Auxiliary paths trace into this network, and every
+network path lifts back to actual connectivity. Exterior path lengths
+remain unrestricted.
+
+`L0AuxiliaryNoncrossing.network_noncrossing` retains a finite diagram
+obligation: 51 partial noncrossing six-port mates and eight active path
+profiles. A computed label must be constant on every network edge and
+separate each possible crossing. These properties are kernel checked;
+no colouring table is stored. The resulting five-port noncrossing theorem
+is consumed by `L0AuxiliaryPathTransport.trapped_L0_supplies_exterior_junction`,
+which requires only the original six-port noncrossing guard. This removes
+an auxiliary representation premise, not the successful-choice obligation.
+The current-pair network is not asserted to determine future component
+changes or a recolouring history. Native unlocking and separator supply
+remain open.

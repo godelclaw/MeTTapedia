@@ -9,6 +9,7 @@ import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0PentagonTrapExtraction
 import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
 import Mettapedia.GraphTheory.FourColor.L0JunctionPlacement
+import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -292,7 +293,32 @@ run_cmd do
     (``L0JunctionPlacement.trapped_L0_supplies_exterior_junction,
       [``L0PentagonTrapExtraction.trapped_class_supplies_pentagon_trap,
        ``L0JunctionPlacement.trapped_auxiliary_supplies_exterior_junction,
-       ``L0PentagonTrapExtraction.exteriorView_history])]
+       ``L0PentagonTrapExtraction.exteriorView_history]),
+    (``L0AuxiliaryNoncrossing.network_noncrossing, []),
+    (``L0AuxiliaryPathTransport.pathFieldBits_good,
+      [``L0PentagonTrapExtraction.pathField_proper_iff]),
+    (``L0AuxiliaryPathTransport.old_path_lifts, []),
+    (``L0AuxiliaryPathTransport.network_edge_lifts,
+      [``L0AuxiliaryPathTransport.old_path_lifts,
+       ``GoertzelV24PortTanglePhysicalKempeClosure.physicalMate_eq_iff_of_active]),
+    (``L0AuxiliaryPathTransport.network_path_lifts,
+      [``L0AuxiliaryPathTransport.network_edge_lifts]),
+    (``L0AuxiliaryPathTransport.trace_connected,
+      [``GoertzelV24PortTanglePhysicalKempeClosure.physicalMate_eq_iff_of_active]),
+    (``L0AuxiliaryPathTransport.boundary_path_trace,
+      [``L0AuxiliaryPathTransport.trace_connected]),
+    (``L0AuxiliaryPathTransport.boundary_path_iff,
+      [``L0AuxiliaryPathTransport.boundary_path_trace,
+       ``L0AuxiliaryPathTransport.network_path_lifts]),
+    (``L0AuxiliaryPathTransport.boundary_connections_noncrossing,
+      [``L0AuxiliaryPathTransport.boundary_path_trace,
+       ``L0AuxiliaryNoncrossing.network_noncrossing]),
+    (``L0AuxiliaryPathTransport.ordered_auxiliary_noncrossing,
+      [``L0AuxiliaryPathTransport.boundary_connections_noncrossing,
+       ``L0JunctionPlacement.connected_unindex]),
+    (``L0AuxiliaryPathTransport.trapped_L0_supplies_exterior_junction,
+      [``L0AuxiliaryPathTransport.ordered_auxiliary_noncrossing,
+       ``L0JunctionPlacement.trapped_L0_supplies_exterior_junction])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

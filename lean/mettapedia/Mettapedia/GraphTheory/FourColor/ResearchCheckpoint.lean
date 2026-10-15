@@ -171,6 +171,20 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0AuxiliaryPathTransport.boundary_path_iff` identifies the five-port
+auxiliary's current boundary connectivity with a ten-node network in both
+directions. The network uses the actual exterior mate and the literal
+three path stars; exterior paths have unrestricted length. A finite
+labelling argument proves that its displayed five-port connections cannot
+cross when the six-port mate is noncrossing. The actual path transport then
+proves `ordered_auxiliary_noncrossing`. This discharges the separate
+five-port guard in the strengthened
+`L0AuxiliaryPathTransport.trapped_L0_supplies_exterior_junction` consumer.
+The finite observation describes one current pair, not future component
+interactions. Complete fields and histories remain retained. Purple
+placement, a useful exchange and a valid source separator remain open;
+this representation bridge excludes no trapped native class.
+
 `L0JunctionPlacement.trapped_L0_supplies_exterior_junction` transports the
 supplied blue meeting onto an original exterior edge. If that meeting lies
 on either added path edge, the three proper stars and their actual wires
@@ -178,8 +192,8 @@ supply a shared original seam edge instead. Cubicity, complete fields and
 histories are preserved through gluing and port reindexing. Both auxiliary
 components restrict to saturated unions of current exterior components;
 the theorem does not identify either union with a single root component.
-The five-port noncrossing premise remains explicit. The purple meeting's
-placement and a useful exchange or source separator remain open. This
+Its original five-port premise is discharged by the consumer above. The
+purple meeting's placement and a useful exchange or source separator remain open. This
 necessary placement result supplies no successful L0 repair or coverage.
 
 `PentagonLockedJunction.trapped_class_supplies_junction` supplies the
