@@ -47,6 +47,15 @@ separate formal obligations.
 transport/convolution error, retain the weak divergence, and prove spatial
 almost-everywhere and local mean-square convergence under the stated
 scaled-kernel bounds. The transported scalar need not be differentiable.
+`CIVMollifier` constructs nonnegative unit-mass smooth kernels, derives
+those scale-uniform bounds from one fixed shape, and proves recovery of
+the scalar almost everywhere and in local mean square.
+`CIVSpaceTimeSmoothing` proves joint measurability and mean-square
+convergence of both recovery and the actual commutator over finite
+space-time cylinders. These statements use chosen measurable
+representatives with uniform spatial bounds and the weak divergence
+identity at every time; their construction from the paper's
+almost-everywhere Sobolev hypotheses remains an explicit adapter.
 The weak time equation, time traces and partial-diffusion comparison remain
 separate from this spatial regularization step.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)

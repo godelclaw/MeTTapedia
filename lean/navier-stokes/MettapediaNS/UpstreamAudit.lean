@@ -4,6 +4,7 @@ import MettapediaNS.CIVAnalyticSymmetry
 import MettapediaNS.CIVMeridionalRigidity
 import MettapediaNS.CIVSwirlSource
 import MettapediaNS.CIVTransportConvergence
+import MettapediaNS.CIVSpaceTimeSmoothing
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1654,3 +1655,17 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVTransportCommutator.integral_mul_bound
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVTransportCommutator.transportCommutator_bound
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVTransportCommutator.tendsto_integral_sq_transportCommutator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.kernel_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.kernel_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.kernel_integral
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.kernel_tsupport
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.exists_scaled_bounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.ae_tendsto_convolution
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.convolution_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.tendsto_integral_sq_convolution_sub
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifier.tendsto_integral_sq_commutator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.stronglyMeasurable_convolution
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.tendsto_cylinder_integral_sq_convolution_sub
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.stronglyMeasurable_kernel_pairing
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.stronglyMeasurable_commutator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.tendsto_cylinder_integral_sq_commutator

@@ -18088,16 +18088,32 @@ the false error $-a$. For $q(y)=y^2$ the complete commutator is
 $-2a\epsilon^2/7$, agreeing with direct convolution. These are local
 fixtures; the affine drift itself is not globally bounded.
 
-This establishes the spatial error estimate used in Lemma~3.3.
-Constructing the weak-divergence representative from the stated Sobolev
-drift, instantiating the scaled kernel bounds, deriving the smoothed weak
-time equation and its traces, and proving the positive-part comparison
-remain explicit formal obligations. No time derivative or unproved
-comparison principle is hidden in the commutator hypotheses. The limit
-does not require unit mass; recovering $q$ from its convolutions does,
-and is a separate approximation step. The convergence
-has no uniform rate over arbitrary fluid histories and supplies no
-original-data payment by itself.
+The normalized family is also constructed in Lean. It uses Mathlib's
+smooth bump with inner radius $\epsilon$ and outer radius $2\epsilon$,
+divided by its positive integral. The unit bump has a bounded derivative;
+rescaling gives a derivative bound proportional to $\epsilon^{-1}$.
+On the support, multiplication by $|z|\le2\epsilon$ cancels that factor.
+The integral's lower bound supplies one constant $A$, independent of
+$\epsilon$, for both scaled kernel estimates. Positivity and unit mass
+give $\|q_\epsilon\|_\infty\le\|q\|_\infty$, and the constructed family
+recovers $q$ almost everywhere and in local mean square.
+
+For jointly measurable histories with uniform spatial bounds, Lean now
+derives measurability of the convolution and the actual commutator and
+proves, for finite time and spatial regions $J,K$,
+\[
+ \int_J\int_K|q_\epsilon-q|^2\longrightarrow0,
+ \qquad
+ \int_J\int_K|\mathcal R_\epsilon|^2\longrightarrow0.
+\]
+The statements use selected representatives satisfying the spatial bounds
+and weak divergence identity at every time. Constructing these from the
+paper's almost-everywhere Sobolev hypotheses is a remaining adapter.
+Deriving the smoothed weak time equation and its traces, and then the
+positive-part energy comparison, also remain explicit formal obligations.
+No time derivative or comparison conclusion is inserted as a hypothesis.
+These convergence results supply no rate uniform over arbitrary fluid
+histories and no original-data payment by themselves.
 
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
@@ -18304,7 +18320,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Spatial commutator identity and convergence in Lean; weak time comparison open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Concrete smoothing and space-time convergence in Lean; weak time comparison open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\

@@ -75014,3 +75014,59 @@ the symbolic fixtures nor the commutator convergence provides an
 original-data reserve for an arbitrary evolving geometric defect.
 
     python3 lean/navier-stokes/labs/civ_commutator.py
+
+
+## CIV normalized smoothing on space-time cylinders
+
+The spatial regularization in Constantin--Ignatova--Vicol,
+[arXiv:2609.20803v2, Lemma 3.3](https://arxiv.org/abs/2609.20803v2), now uses a
+constructed family of smooth kernels and controls the error over time.
+The new results are formal analytic theorems, not numerical experiments or
+a new regularity criterion.
+
+`MettapediaNS.CIVMollifier` reuses Mathlib's normalized `ContDiffBump`, with
+inner radius epsilon and outer radius 2 epsilon. It proves positivity,
+unit mass and exact compact support. One fixed bump has a finite global
+Lipschitz constant L. Rescaling and normalization give a constant A such
+that, for every positive epsilon and every center x,
+
+    |eta_epsilon(z)| <= A / measure(B(x, 2 epsilon)),
+    |z| ||D eta_epsilon(z)|| <= A / measure(B(x, 2 epsilon)).
+
+These bounds are derived, not supplied as hypotheses. The derivative's
+inverse scale is canceled by the displacement, and the normalizing
+integral is bounded below by the inner ball's volume. The family recovers
+every locally integrable scalar almost everywhere. For bounded scalars it
+preserves the uniform bound and also recovers the field in local mean
+square. Its actual transport commutator has the previously proved spatial
+mean-square convergence, now without assumed kernel estimates.
+
+`MettapediaNS.CIVSpaceTimeSmoothing` handles jointly measurable histories
+of the drift, its weak divergence and the transported scalar. It derives
+joint measurability of the actual convolution and commutator. Uniform
+spatial Lipschitz and scalar bounds then give
+
+    integral_J integral_K |q_epsilon - q|^2 -> 0,
+    integral_J integral_K |R_epsilon|^2 -> 0
+
+on every finite-measure time region J and spatial region K. The proof
+uses the spatial result at each time and dominated convergence. It does
+not require a time derivative or a spatial derivative of q. The generic
+finite-dimensional setting includes both spatial dimensions 5 and 2 used
+in CIV's ancient limits.
+
+The exact hypotheses matter. The theorems use chosen jointly measurable
+representatives with the spatial bounds and C1-test weak-divergence
+identity at every time. Constructing those representatives from CIV's
+almost-everywhere W1-infinity assumptions remains separate. The drift's
+weak divergence is retained; the lifted five-dimensional drift is not
+assumed divergence free. The scalar recovery requires unit mass, whereas
+the commutator limit uses cancellation rather than normalization.
+
+These results discharge the smoothing and space-time error part of the
+comparison proof for the stated representatives. They do not yet derive
+the weak time equation, its initial traces, the positive-part energy
+inequality or the complete comparison principle. There is no uniform
+convergence rate over arbitrary NS histories. The arbitrary-data original
+reserve, internally generated forcing and evolving symmetry defect remain
+physical obligations outside this regularization result.
