@@ -734,17 +734,8 @@ theorem iteratedFDeriv_haarPotential_proj (n : ℕ) (A : LogField n) (l : CoTree
     iteratedFDeriv ℝ k (fun B : LogField n => haarPotential (B l)) A=
       (iteratedFDeriv ℝ k haarPotential (A l)).compContinuousLinearMap
         (fun _ => (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector)) := by
-  let L : LogField n →L[ℝ] Vector := ContinuousLinearMap.proj l
-  have hs : IsOpen (Metric.ball (0:Vector) Real.pi) := Metric.isOpen_ball
-  have hc : ContDiffOn ℝ ω haarPotential (Metric.ball (0:Vector) Real.pi) := by
-    intro a ha
-    exact (contDiffAt_haarPotential (by simpa only [Metric.mem_ball,dist_zero_right] using ha)).contDiffWithinAt
-  have hp : IsOpen (L ⁻¹' Metric.ball (0:Vector) Real.pi) := hs.preimage L.continuous
-  have hm : L A∈Metric.ball (0:Vector) Real.pi := by
-    simpa only [L,ContinuousLinearMap.proj_apply,Metric.mem_ball,dist_zero_right] using hA
-  have h := L.iteratedFDerivWithin_comp_right hc hs.uniqueDiffOn hp.uniqueDiffOn hm (by simp : (k:ℕ∞ω)≤ω)
-  rw [iteratedFDerivWithin_of_isOpen k hp hm,iteratedFDerivWithin_of_isOpen k hs hm] at h
-  exact h
+  simpa only [Function.comp_def,ContinuousLinearMap.proj_apply] using
+    iteratedFDeriv_haarPotential_comp (ContinuousLinearMap.proj l : LogField n →L[ℝ] Vector) A k hA
 
 theorem iteratedFDeriv_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : LogField n) (k : ℕ)
     (hc : ContDiffAt ℝ ω (action n c) A)
@@ -5047,19 +5038,17 @@ theorem plaquette_hessian_variation (R : Fin 4 → SU2) {A : PlaquetteVector} (h
 
 /-- The complete curvature correction, with the background holonomy retained. -/
 def curvatureFunctional (R : Fin 4 → SU2) : ℍ →L[ℝ] ℝ :=
-  realCLM.comp (quaternionRightCLM (quaternion (holonomy R)⁻¹-1))
+  holonomyCurvatureFunctional (holonomy R)
 
 theorem norm_curvatureFunctional_le (R : Fin 4 → SU2) :
-    ‖curvatureFunctional R‖≤‖quaternion (holonomy R)⁻¹-1‖ := by
-  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
-    ((mul_le_mul norm_realCLM_le (norm_quaternionRightCLM_le _) (norm_nonneg (quaternionRightCLM (quaternion (holonomy R)⁻¹-1))) zero_le_one).trans_eq
-      (one_mul _))
+    ‖curvatureFunctional R‖≤‖quaternion (holonomy R)⁻¹-1‖ :=
+  norm_holonomyCurvatureFunctional_le _
 
 theorem plaquette_sub_relative (R : Fin 4 → SU2) :
     plaquette R-relativePlaquette R=curvatureFunctional R ∘ plaquetteHolonomy R := by
   funext A
   simp only [Pi.sub_apply,plaquette,relativePlaquette,Function.comp_apply,
-    curvatureFunctional,ContinuousLinearMap.comp_apply,quaternionRightCLM_apply,mul_sub,mul_one,map_sub]
+    curvatureFunctional,holonomyCurvatureFunctional,ContinuousLinearMap.comp_apply,quaternionRightCLM_apply,mul_sub,mul_one,map_sub]
   ring
 
 theorem iteratedFDeriv_curvature_correction (R : Fin 4 → SU2) (k : ℕ) (A : PlaquetteVector) :
@@ -6554,6 +6543,706 @@ lemma thermalPlaquetteBudget_nonneg {A : ℝ} (hA : 0≤A) : 0≤thermalPlaquett
 
 
 end RelativeBackground
+
+
+/-! ## The actual twice-rooted Wilson fiber
+
+The two independent co-tree fields give an exact ordered eight-factor
+plaquette chart. Incidence, background-curvature corrections and both Haar
+Jacobians yield local Hessian bounds with volume-independent constants.
+The reference curvature conditions include opposite tiles at changed bridges.
+A spatial mixing or averaged reconstruction theorem requires further estimates.
+-/
+
+namespace TwoScale
+open StrongCouplingCrossing WilsonBlockGauge WilsonMaxwellBlock
+
+abbrev LogPair (n : ℕ) := LogField n × LogField (doubleIndex n)
+abbrev PlaquetteVector := Fin 8 → Vector
+
+def wordTangent (i : Fin 8) : PlaquetteVector →L[ℝ] ℍ :=
+  imaginaryL.comp (ContinuousLinearMap.proj i)
+lemma norm_wordTangent_le (i : Fin 8) : ‖wordTangent i‖≤1 := by
+  apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+  intro A
+  simpa only [wordTangent,ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,
+    imaginaryL_apply,norm_imaginary,one_mul] using norm_le_pi_norm A i
+
+def wordHolonomy (R : Fin 8 → SU2) : PlaquetteVector → ℍ :=
+  orderedExpWord (List.ofFn (fun i => (wordTangent i,R i)))
+lemma contDiff_wordHolonomy (R : Fin 8 → SU2) : ContDiff ℝ ω (wordHolonomy R) :=
+  contDiff_orderedExpWord _
+lemma norm_iteratedFDeriv_wordHolonomy (R : Fin 8 → SU2) (A : PlaquetteVector) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (wordHolonomy R) A‖≤8^k*Real.exp (8*‖A‖) := by
+  have h:=norm_iteratedFDeriv_orderedExpWord (List.ofFn (fun i => (wordTangent i,R i)))
+    (by intro a ha;obtain ⟨i,rfl⟩:=List.mem_ofFn.mp ha;exact norm_wordTangent_le i) A k
+  simpa only [wordHolonomy,List.length_ofFn,Nat.cast_ofNat] using h
+
+def wordPotential (R : Fin 8 → SU2) (A : PlaquetteVector) : ℝ :=1-realCLM (wordHolonomy R A)
+lemma contDiff_wordPotential (R : Fin 8 → SU2) : ContDiff ℝ ω (wordPotential R) :=
+  contDiff_const.sub (realCLM.contDiff.comp (contDiff_wordHolonomy R))
+lemma norm_iteratedFDeriv_wordPotential (R : Fin 8 → SU2) {k : ℕ} (hk : k≠0) (A : PlaquetteVector) :
+    ‖iteratedFDeriv ℝ k (wordPotential R) A‖≤8^k*Real.exp (8*‖A‖) := by
+  exact (RelativeBackground.norm_iteratedFDeriv_one_sub_clm realCLM (contDiff_wordHolonomy R) hk A).trans
+    ((mul_le_mul norm_realCLM_le (norm_iteratedFDeriv_wordHolonomy R A k)
+      (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+
+lemma wordPotential_hessian_variation (R : Fin 8 → SU2) {A : PlaquetteVector} (hA : ‖A‖≤1) :
+    ‖iteratedFDeriv ℝ 2 (wordPotential R) A-iteratedFDeriv ℝ 2 (wordPotential R) 0‖≤
+      512*Real.exp 8*‖A‖ := by
+  have hd : Differentiable ℝ (iteratedFDeriv ℝ 2 (wordPotential R)) :=
+    (contDiff_wordPotential R).differentiable_iteratedFDeriv (by decide)
+  have hb : ∀B∈Metric.closedBall (0:PlaquetteVector) 1,
+      ‖fderiv ℝ (iteratedFDeriv ℝ 2 (wordPotential R)) B‖≤512*Real.exp 8 := by
+    intro B hB
+    rw [norm_fderiv_iteratedFDeriv]
+    refine (norm_iteratedFDeriv_wordPotential R (by decide : 3≠0) B).trans ?_
+    have hn : ‖B‖≤1 :=by simpa only [Metric.mem_closedBall,dist_zero_right] using hB
+    norm_num only
+    gcongr
+    linarith
+  have h:=Convex.norm_image_sub_le_of_norm_fderiv_le (fun x hx => hd x) hb
+    (convex_closedBall (0:PlaquetteVector) 1)
+    (Metric.mem_closedBall_self (by norm_num : (0:ℝ)≤1))
+    (by simpa only [Metric.mem_closedBall,dist_zero_right] using hA)
+  simpa only [sub_zero] using h
+
+def fineField (n : ℕ) : LogPair n →L[ℝ] (Link 4 (doubleIndex (doubleIndex n)) → Vector) :=
+  (extendField (doubleIndex n)).comp (ContinuousLinearMap.snd ℝ (LogField n) (LogField (doubleIndex n)))
+
+def middleField (n : ℕ) : LogPair n →L[ℝ] (Link 4 (doubleIndex (doubleIndex n)) → Vector) :=
+  ContinuousLinearMap.pi (fun l => if parity l.1 l.2=1 then
+    ((ContinuousLinearMap.proj (lowerSite l.1,l.2)).comp (extendField n)).comp
+      (ContinuousLinearMap.fst ℝ (LogField n) (LogField (doubleIndex n))) else 0)
+
+lemma norm_fineField_le (n : ℕ) (A : LogPair n) (l : Link 4 (doubleIndex (doubleIndex n))) :
+    ‖fineField n A l‖≤‖A‖ :=
+  (norm_extendField_apply_le (doubleIndex n) A.2 l).trans (norm_snd_le A)
+lemma norm_middleField_le (n : ℕ) (A : LogPair n) (l : Link 4 (doubleIndex (doubleIndex n))) :
+    ‖middleField n A l‖≤‖A‖ := by
+  simp only [middleField,ContinuousLinearMap.pi_apply]
+  split_ifs
+  · exact (norm_extendField_apply_le n A.1 _).trans (norm_fst_le A)
+  · simpa only [zero_apply,norm_zero] using norm_nonneg A
+
+def configuration (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) : FineConfig (doubleIndex n) :=
+  twoRelativeSection n c (RelativeBackground.translatedField n v A.1)
+    (RelativeBackground.translatedField (doubleIndex n) w A.2)
+
+@[simp] lemma configuration_zero (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    configuration n c v w 0=twoRelativeSection n c v w := by
+  have hz (k : ℕ) (u : Field k) : RelativeBackground.translatedField k u 0=u := by
+    funext l
+    simp only [RelativeBackground.translatedField,Pi.zero_apply,expChart_zero,one_mul]
+  simp only [configuration,Prod.fst_zero,Prod.snd_zero,hz]
+
+/-- The two fluctuation backgrounds and twice-retained reference are separate. -/
+def linkBackground (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (l : Link 4 (doubleIndex (doubleIndex n))) : Fin 3 → SU2 :=
+  ![sectionField (doubleIndex n) 1 w l,referenceLift (sectionField n 1 v) l,
+    referenceLift (referenceLift c) l]
+
+lemma configuration_eq (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) (l : Link 4 (doubleIndex (doubleIndex n))) :
+    configuration n c v w A l=expChart (fineField n A l)*linkBackground n c v w l 0*
+      expChart (middleField n A l)*linkBackground n c v w l 1*linkBackground n c v w l 2 := by
+  have hf:=RelativeBackground.translatedConfig_eq (doubleIndex n) 1 w A.2 l
+  have hm : referenceLift (sectionField n 1 (RelativeBackground.translatedField n v A.1)) l=
+      expChart (middleField n A l)*referenceLift (sectionField n 1 v) l := by
+    simp only [referenceLift,middleField,ContinuousLinearMap.pi_apply]
+    split_ifs
+    · exact RelativeBackground.translatedConfig_eq n 1 v A.1 _
+    · simp [expChart_zero]
+  simp only [configuration,twoRelativeSection_eq_ordered,Pi.mul_apply,hm]
+  change sectionField (doubleIndex n) 1 (RelativeBackground.translatedField (doubleIndex n) w A.2) l * _ * _ = _
+  rw [show sectionField (doubleIndex n) 1 (RelativeBackground.translatedField (doubleIndex n) w A.2) l=
+    expChart (fineField n A l)*linkBackground n c v w l 0 from hf]
+  simp [linkBackground,mul_assoc]
+
+def plaquetteField (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    LogPair n →L[ℝ] PlaquetteVector :=
+  ContinuousLinearMap.pi ![
+    (ContinuousLinearMap.proj (linkAt p 0)).comp (fineField n),
+    (ContinuousLinearMap.proj (linkAt p 0)).comp (middleField n),
+    (ContinuousLinearMap.proj (linkAt p 1)).comp (fineField n),
+    (ContinuousLinearMap.proj (linkAt p 1)).comp (middleField n),
+    -((ContinuousLinearMap.proj (linkAt p 2)).comp (middleField n)),
+    -((ContinuousLinearMap.proj (linkAt p 2)).comp (fineField n)),
+    -((ContinuousLinearMap.proj (linkAt p 3)).comp (middleField n)),
+    -((ContinuousLinearMap.proj (linkAt p 3)).comp (fineField n))]
+
+lemma plaquetteField_apply (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) (A : LogPair n) :
+    plaquetteField n p A=![fineField n A (linkAt p 0),middleField n A (linkAt p 0),
+      fineField n A (linkAt p 1),middleField n A (linkAt p 1),
+      -middleField n A (linkAt p 2),-fineField n A (linkAt p 2),
+      -middleField n A (linkAt p 3),-fineField n A (linkAt p 3)] := by
+  funext i
+  fin_cases i <;> rfl
+
+lemma norm_plaquetteField_le (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) (A : LogPair n) :
+    ‖plaquetteField n p A‖≤‖A‖ := by
+  rw [plaquetteField_apply]
+  apply (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr
+  intro i
+  fin_cases i
+  · exact norm_fineField_le n A (linkAt p 0)
+  · exact norm_middleField_le n A (linkAt p 0)
+  · exact norm_fineField_le n A (linkAt p 1)
+  · exact norm_middleField_le n A (linkAt p 1)
+  · change ‖-middleField n A (linkAt p 2)‖≤‖A‖
+    simpa only [norm_neg] using norm_middleField_le n A (linkAt p 2)
+  · change ‖-fineField n A (linkAt p 2)‖≤‖A‖
+    simpa only [norm_neg] using norm_fineField_le n A (linkAt p 2)
+  · change ‖-middleField n A (linkAt p 3)‖≤‖A‖
+    simpa only [norm_neg] using norm_middleField_le n A (linkAt p 3)
+  · change ‖-fineField n A (linkAt p 3)‖≤‖A‖
+    simpa only [norm_neg] using norm_fineField_le n A (linkAt p 3)
+
+def wordBackground (R : Fin 4 → Fin 3 → SU2) : Fin 8 → SU2 :=
+  ![R 0 0,R 0 1*R 0 2,R 1 0,(R 1 1*R 1 2)*(R 2 1*R 2 2)⁻¹,
+    (R 2 0)⁻¹,(R 3 1*R 3 2)⁻¹,(R 3 0)⁻¹,1]
+
+def plaquetteBackground (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) : Fin 8 → SU2 :=
+  wordBackground (fun i => linkBackground n c v w (linkAt p i))
+
+
+lemma sum_fineField_square (n : ℕ) (A : LogPair n) :
+    (∑l : Link 4 (doubleIndex (doubleIndex n)),‖fineField n A l‖^2)=
+      ∑l : CoTreeLink (doubleIndex n),‖A.2 l‖^2 := by
+  exact sum_extendField_square (doubleIndex n) A.2
+
+lemma sum_middleField_square (n : ℕ) (A : LogPair n) :
+    (∑l : Link 4 (doubleIndex (doubleIndex n)),‖middleField n A l‖^2)=
+      8*∑l : CoTreeLink n,‖A.1 l‖^2 := by
+  have ht:=sum_referenceLift (n:=doubleIndex n)
+    (fun l => Multiplicative.ofAdd (extendField n A.1 l))
+    (fun x : Multiplicative Vector => ‖x.toAdd‖^2) (by simp)
+  have he (l : Link 4 (doubleIndex (doubleIndex n))) :
+      (referenceLift (fun l => Multiplicative.ofAdd (extendField n A.1 l)) l).toAdd=
+        middleField n A l := by
+    simp only [referenceLift,middleField,ContinuousLinearMap.pi_apply]
+    split_ifs <;> rfl
+  simp only [he,toAdd_ofAdd,sum_extendField_square] at ht
+  exact ht
+
+lemma sum_plaquetteField_square_le (n : ℕ) (A : LogPair n) :
+    (∑p : Plaquette 4 (doubleIndex (doubleIndex n)),‖plaquetteField n p A‖^2)≤
+      512*((∑l : CoTreeLink n,‖A.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖A.2 l‖^2)) := by
+  have he (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      (∑i : Fin 8,‖plaquetteField n p A i‖^2)=
+        ∑i : Fin 4,(‖fineField n A (linkAt p i)‖^2+‖middleField n A (linkAt p i)‖^2) := by
+    simp [plaquetteField,Fin.sum_univ_succ,norm_neg]
+    ring
+  calc
+    _ ≤ ∑p : Plaquette 4 (doubleIndex (doubleIndex n)),∑i : Fin 8,‖plaquetteField n p A i‖^2 :=
+      Finset.sum_le_sum (fun p _ => norm_square_le_sum (plaquetteField n p A))
+    _ = ∑i : Fin 4,∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+        (‖fineField n A (linkAt p i)‖^2+‖middleField n A (linkAt p i)‖^2) := by
+      simp only [he]
+      exact Finset.sum_comm
+    _ ≤ ∑_i : Fin 4,(16:ℝ)*∑l : Link 4 (doubleIndex (doubleIndex n)),
+        (‖fineField n A l‖^2+‖middleField n A l‖^2) :=
+      Finset.sum_le_sum (fun i _ => by
+        simpa only [Nat.cast_ofNat,show (4:ℝ)*4=16 by norm_num] using sum_linkAt_weight_le
+          (d:=4) (n:=doubleIndex (doubleIndex n))
+          (fun l => ‖fineField n A l‖^2+‖middleField n A l‖^2)
+          (fun l => add_nonneg (sq_nonneg _) (sq_nonneg _)) i)
+    _ = 64*((∑l : CoTreeLink (doubleIndex n),‖A.2 l‖^2)+
+        8*(∑l : CoTreeLink n,‖A.1 l‖^2)) := by
+      rw [Finset.sum_add_distrib,sum_fineField_square,sum_middleField_square]
+      simp
+      ring
+    _ ≤ _ := by
+      have h0 : 0≤∑l : CoTreeLink (doubleIndex n),‖A.2 l‖^2 :=
+        Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+      linarith
+
+lemma wordHolonomy_eq (R : Fin 4 → Fin 3 → SU2) (X Y : Fin 4 → Vector) :
+    wordHolonomy (wordBackground R) ![X 0,Y 0,X 1,Y 1,-Y 2,-X 2,-Y 3,-X 3]=
+      quaternion (holonomy (fun i => expChart (X i)*R i 0*expChart (Y i)*R i 1*R i 2)) := by
+  have hn (q : ℍ) : NormedSpace.exp (-q)=(NormedSpace.exp q)⁻¹ :=
+    NormedSpace.exp_neg_of_mem_ball ℝ (by
+      rw [NormedSpace.expSeries_radius_eq_top]
+      exact edist_lt_top _ _)
+  have hi (A : Vector) : imaginary (-A)= -imaginary A :=imaginaryL.map_neg A
+  simp [wordHolonomy,orderedExpWord,List.ofFn_succ,wordTangent,wordBackground,
+    holonomy,quaternion_mul,quaternion_inv,quaternion_expChart,hn,hi,mul_inv_rev,mul_assoc]
+
+lemma wordHolonomy_configuration (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (A : LogPair n) :
+    wordHolonomy (plaquetteBackground n c v w p) (plaquetteField n p A)=
+      quaternion (holonomy (fun i => configuration n c v w A (linkAt p i))) := by
+  rw [plaquetteField_apply]
+  simpa only [plaquetteBackground,configuration_eq] using wordHolonomy_eq
+    (fun i => linkBackground n c v w (linkAt p i))
+    (fun i => fineField n A (linkAt p i)) (fun i => middleField n A (linkAt p i))
+
+lemma wordPotential_configuration (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (A : LogPair n) :
+    wordPotential (plaquetteBackground n c v w p) (plaquetteField n p A)=
+      SU2WilsonBlockIntegration.potential (holonomy (fun i => configuration n c v w A (linkAt p i))) := by
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [wordPotential,wordHolonomy_configuration,realCLM_apply]
+
+def action (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) : ℝ :=totalAction (doubleIndex (doubleIndex n)) (configuration n c v w A)
+lemma action_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (A : LogPair n) :
+    action n c v w A=∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      wordPotential (plaquetteBackground n c v w p) (plaquetteField n p A) := by
+  simp only [action,totalAction_apply,wordPotential_configuration]
+lemma contDiff_action (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    ContDiff ℝ ω (action n c v w) := by
+  rw [show action n c v w=(fun A => ∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+    wordPotential (plaquetteBackground n c v w p) (plaquetteField n p A)) from funext (action_eq_sum n c v w)]
+  exact ContDiff.sum (fun p _ => (contDiff_wordPotential _).comp (plaquetteField n p).contDiff)
+
+def relativeWordPotential (R : Fin 8 → SU2) (U : SU2) (A : PlaquetteVector) : ℝ :=
+  1-realCLM (quaternionRightCLM (quaternion U⁻¹) (wordHolonomy R A))
+lemma contDiff_relativeWordPotential (R : Fin 8 → SU2) (U : SU2) :
+    ContDiff ℝ ω (relativeWordPotential R U) :=
+  contDiff_const.sub (realCLM.contDiff.comp
+    ((quaternionRightCLM _).contDiff.comp (contDiff_wordHolonomy R)))
+
+lemma relativeWordPotential_configuration (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (A : LogPair n) :
+    relativeWordPotential (plaquetteBackground n c v w p)
+      (holonomy (fun i => configuration n c v w 0 (linkAt p i))) (plaquetteField n p A)=
+    SU2WilsonBlockIntegration.potential
+      (holonomy (fun i => configuration n c v w A (linkAt p i))*
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))⁻¹) := by
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  simp only [relativeWordPotential,quaternionRightCLM_apply,wordHolonomy_configuration,
+    realCLM_apply,quaternion_mul]
+
+def relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) : ℝ := ∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+    SU2WilsonBlockIntegration.potential
+      (holonomy (fun i => configuration n c v w A (linkAt p i))*
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))⁻¹)
+lemma relativeAction_eq_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (A : LogPair n) :
+    relativeAction n c v w A=∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i))) (plaquetteField n p A) := by
+  simp only [relativeAction,relativeWordPotential_configuration]
+lemma contDiff_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    ContDiff ℝ ω (relativeAction n c v w) := by
+  rw [show relativeAction n c v w=(fun A => ∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+    relativeWordPotential (plaquetteBackground n c v w p)
+      (holonomy (fun i => configuration n c v w 0 (linkAt p i))) (plaquetteField n p A)) from
+        funext (relativeAction_eq_sum n c v w)]
+  exact ContDiff.sum (fun p _ => (contDiff_relativeWordPotential _ _).comp (plaquetteField n p).contDiff)
+
+lemma relativeAction_nonneg (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) : 0≤relativeAction n c v w A :=
+  Finset.sum_nonneg (fun _ _ => (SU2WilsonBlockIntegration.potential_bounds _).1)
+@[simp] lemma relativeAction_zero (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    relativeAction n c v w 0=0 := by
+  simp only [relativeAction,mul_inv_cancel,SU2WilsonBlockIntegration.Thermal.potential_eq,
+    scalar_eq_quaternion_re,quaternion_one]
+  simp
+
+lemma coordinateAction_le_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) (hcurv : ∀p : Plaquette 4 (doubleIndex n),
+      configuration n c v w A (blockPlaquetteBridge p)≠configuration n c v w 0 (blockPlaquetteBridge p) →
+      length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600) :
+    coordinateAction n (expField n A.1)+coordinateAction (doubleIndex n) (expField (doubleIndex n) A.2)≤
+      51002985676800*relativeAction n c v w A := by
+  have hcurv' := hcurv
+  rw [configuration_zero] at hcurv'
+  dsimp only [configuration] at hcurv'
+  have h:=twoRelative_coordinate_curvature_energy_le n c
+    (RelativeBackground.translatedField n v A.1) v
+    (RelativeBackground.translatedField (doubleIndex n) w A.2) w hcurv'
+  rw [←configuration_zero n c v w] at h
+  simp only [RelativeBackground.translatedField,mul_inv_cancel_right,length_sq_potential,
+    ←Finset.mul_sum] at h
+  change 4*coordinateAction n (expField n A.1)+
+    4*coordinateAction (doubleIndex n) (expField (doubleIndex n) A.2)≤
+      51002985676800*(4*relativeAction n c v w A) at h
+  linarith
+
+open Filter
+open scoped Topology
+lemma tendsto_relativeAction_div_square (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (h : LogPair n) :
+    Tendsto (fun t : ℝ => relativeAction n c v w (t • h)/t^2) (𝓝[≠] 0)
+      (𝓝 (iteratedFDeriv ℝ 2 (relativeAction n c v w) 0 (fun _ => h)/2)) := by
+  let L : ℝ →L[ℝ] LogPair n :=(ContinuousLinearMap.id ℝ ℝ).smulRight h
+  have hf : ContDiff ℝ 2 ((relativeAction n c v w) ∘ L) :=
+    ((contDiff_relativeAction n c v w).comp L.contDiff).of_le (by simp)
+  have hm : IsLocalMin ((relativeAction n c v w) ∘ L) 0 := by
+    apply Filter.Eventually.of_forall
+    intro t
+    simpa only [Function.comp_apply,map_zero,relativeAction_zero] using relativeAction_nonneg n c v w (L t)
+  have h0 : ((relativeAction n c v w) ∘ L) 0=0 :=by simp
+  have hi : iteratedDeriv 2 ((relativeAction n c v w) ∘ L) 0=
+      iteratedFDeriv ℝ 2 (relativeAction n c v w) 0 (fun _ => h) := by
+    rw [iteratedDeriv_eq_iteratedFDeriv,L.iteratedFDeriv_comp_right (contDiff_relativeAction n c v w) 0 (by simp)]
+    simp [L]
+  have ht:=tendsto_div_square_of_contDiff hf h0 hm.deriv_eq_zero
+  rw [hi] at ht
+  exact ht
+
+/-- The comparison Hessian uses the actual two-level coordinates and the
+Wilson normalization. The actual action also has a curvature correction. -/
+theorem relativeAction_hessian_zero_coercive (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (h : LogPair n) (hcurv : ∀t : ℝ,∀p : Plaquette 4 (doubleIndex n),
+      configuration n c v w (t • h) (blockPlaquetteBridge p)≠configuration n c v w 0 (blockPlaquetteBridge p) →
+      length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600) :
+    ((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))/51002985676800≤
+      iteratedFDeriv ℝ 2 (relativeAction n c v w) 0 (fun _ => h) := by
+  have hh:=(tendsto_relativeAction_div_square n c v w h).const_mul 51002985676800
+  have hc:=(SU2WilsonSmallField.tendsto_coordinateAction_div_square n h.1).add
+    (SU2WilsonSmallField.tendsto_coordinateAction_div_square (doubleIndex n) h.2)
+  have he : ∀ᶠt : ℝ in 𝓝[≠] 0,
+      coordinateAction n (expField n (t • h.1))/t^2+
+        coordinateAction (doubleIndex n) (expField (doubleIndex n) (t • h.2))/t^2≤
+          51002985676800*(relativeAction n c v w (t • h)/t^2) := by
+    apply Filter.Eventually.of_forall
+    intro t
+    have hfst : (t • h).1=t • h.1 :=rfl
+    have hsnd : (t • h).2=t • h.2 :=rfl
+    simpa only [mul_div_assoc,add_div,hfst,hsnd] using div_le_div_of_nonneg_right
+      (coordinateAction_le_relativeAction n c v w (t • h) (hcurv t)) (sq_nonneg t)
+  have hle:=le_of_tendsto_of_tendsto hc hh he
+  linarith
+
+lemma wordPotential_sub_relative (R : Fin 8 → SU2) (U : SU2) :
+    wordPotential R-relativeWordPotential R U=holonomyCurvatureFunctional U ∘ wordHolonomy R := by
+  funext A
+  simp only [Pi.sub_apply,wordPotential,relativeWordPotential,Function.comp_apply,
+    holonomyCurvatureFunctional,ContinuousLinearMap.comp_apply,quaternionRightCLM_apply,mul_sub,mul_one,map_sub]
+  ring
+lemma iteratedFDeriv_wordCurvature_correction (R : Fin 8 → SU2) (U : SU2) (k : ℕ) (A : PlaquetteVector) :
+    iteratedFDeriv ℝ k (wordPotential R) A-iteratedFDeriv ℝ k (relativeWordPotential R U) A=
+      (holonomyCurvatureFunctional U).compContinuousMultilinearMap
+        (iteratedFDeriv ℝ k (wordHolonomy R) A) := by
+  rw [←iteratedFDeriv_sub_apply ((contDiff_wordPotential R).of_le (by simp)).contDiffAt
+    ((contDiff_relativeWordPotential R U).of_le (by simp)).contDiffAt,wordPotential_sub_relative]
+  exact (holonomyCurvatureFunctional U).iteratedFDeriv_comp_left (contDiff_wordHolonomy R).contDiffAt (by simp)
+lemma norm_wordCurvature_correction_le (R : Fin 8 → SU2) (U : SU2) (k : ℕ) (A : PlaquetteVector) :
+    ‖iteratedFDeriv ℝ k (wordPotential R) A-iteratedFDeriv ℝ k (relativeWordPotential R U) A‖≤
+      ‖quaternion U⁻¹-1‖*(8^k*Real.exp (8*‖A‖)) := by
+  rw [iteratedFDeriv_wordCurvature_correction]
+  exact ((holonomyCurvatureFunctional U).norm_compContinuousMultilinearMap_le _).trans
+    (mul_le_mul (norm_holonomyCurvatureFunctional_le U) (norm_iteratedFDeriv_wordHolonomy R A k)
+      (norm_nonneg _) (norm_nonneg _))
+theorem iteratedFDeriv_action (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (A : LogPair n) (k : ℕ) :
+    iteratedFDeriv ℝ k (action n c v w) A=
+      ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+        (iteratedFDeriv ℝ k (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A)).compContinuousLinearMap
+          (fun _ => plaquetteField n p) := by
+  rw [show action n c v w=(fun B => ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+    (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p B)) from funext (action_eq_sum n c v w)]
+  rw [iteratedFDeriv_fun_sum_apply (f := fun p B => (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p B)) (fun p _ =>
+    (((contDiff_wordPotential (plaquetteBackground n c v w p)).comp (plaquetteField n p).contDiff).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro p _
+  exact (plaquetteField n p).iteratedFDeriv_comp_right (contDiff_wordPotential (plaquetteBackground n c v w p)) A (by simp)
+
+theorem action_hessian_variation (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) {A : LogPair n} (hA : ‖A‖≤1) (h : LogPair n) :
+    |iteratedFDeriv ℝ 2 (action n c v w) A (fun _ => h)-
+      iteratedFDeriv ℝ 2 (action n c v w) 0 (fun _ => h)|≤
+      262144*Real.exp 8*‖A‖*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2)) := by
+  have hp (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0 (fun _ => plaquetteField n p h)|≤
+       (512*Real.exp 8*‖A‖)*‖plaquetteField n p h‖^2 := by
+    have hn := wordPotential_hessian_variation (plaquetteBackground n c v w p) ((norm_plaquetteField_le n p A).trans hA)
+    have hv := (iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A)-
+      iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0).le_opNorm (fun _ : Fin 2 => plaquetteField n p h)
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,
+      Finset.card_univ,Fintype.card_fin] at hv
+    refine hv.trans ?_
+    gcongr
+    exact hn.trans (by gcongr;exact norm_plaquetteField_le n p A)
+  rw [iteratedFDeriv_action,iteratedFDeriv_action]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A) (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0 (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (512*Real.exp 8*‖A‖)*∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),‖plaquetteField n p h‖^2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun p _ => hp p)
+    _ ≤ (512*Real.exp 8*‖A‖)*(512*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))) := by
+      gcongr
+      exact sum_plaquetteField_square_le n h
+    _ = _ := by ring
+
+theorem iteratedFDeriv_relativeAction (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (A : LogPair n) (k : ℕ) :
+    iteratedFDeriv ℝ k (relativeAction n c v w) A=
+      ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+        (iteratedFDeriv ℝ k (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) (plaquetteField n p A)).compContinuousLinearMap
+          (fun _ => plaquetteField n p) := by
+  rw [show relativeAction n c v w=(fun B => ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+    (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) (plaquetteField n p B)) from funext (relativeAction_eq_sum n c v w)]
+  rw [iteratedFDeriv_fun_sum_apply (f := fun p B => (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) (plaquetteField n p B)) (fun p _ =>
+    (((contDiff_relativeWordPotential (plaquetteBackground n c v w p)
+      (holonomy (fun i => configuration n c v w 0 (linkAt p i)))).comp (plaquetteField n p).contDiff).of_le (by simp)).contDiffAt)]
+  apply Finset.sum_congr rfl
+  intro p _
+  exact (plaquetteField n p).iteratedFDeriv_comp_right (contDiff_relativeWordPotential (plaquetteBackground n c v w p)
+      (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) A (by simp)
+
+def curvatureSize (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) : ℝ :=
+  ‖quaternion (holonomy (fun i => configuration n c v w 0 (linkAt p i)))⁻¹-1‖
+
+theorem action_hessian_curvature_sum (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (h : LogPair n) :
+    |iteratedFDeriv ℝ 2 (action n c v w) 0 (fun _ => h)-
+      iteratedFDeriv ℝ 2 (relativeAction n c v w) 0 (fun _ => h)|≤
+      64*∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),curvatureSize n c v w p*‖plaquetteField n p h‖^2 := by
+  have hp (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0 (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) 0 (fun _ => plaquetteField n p h)|≤
+       (64*curvatureSize n c v w p)*‖plaquetteField n p h‖^2 := by
+    have hn := norm_wordCurvature_correction_le (plaquetteBackground n c v w p)
+      (holonomy (fun i => configuration n c v w 0 (linkAt p i))) 2 0
+    norm_num only [norm_zero,mul_zero,Real.exp_zero,mul_one,pow_succ,pow_zero] at hn
+    have hv := (iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0-
+      iteratedFDeriv ℝ 2 (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) 0).le_opNorm
+      (fun _ : Fin 2 => plaquetteField n p h)
+    simp only [sub_apply,Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] at hv
+    refine hv.trans (mul_le_mul_of_nonneg_right ?_ (sq_nonneg _))
+    simpa only [curvatureSize,mul_comm] using hn
+  rw [iteratedFDeriv_action,iteratedFDeriv_relativeAction]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply,
+    map_zero,←Finset.sum_sub_distrib]
+  calc
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) 0 (fun _ => plaquetteField n p h)-
+       iteratedFDeriv ℝ 2 (relativeWordPotential (plaquetteBackground n c v w p)
+        (holonomy (fun i => configuration n c v w 0 (linkAt p i)))) 0 (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),(64*curvatureSize n c v w p)*‖plaquetteField n p h‖^2 :=
+      Finset.sum_le_sum (fun p _ => hp p)
+    _ = _ := by simp only [Finset.mul_sum,mul_assoc]
+
+/-- Only plaquettes touched by the tangent field need a curvature bound. -/
+theorem action_hessian_curvature_le (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (h : LogPair n) {δ : ℝ} (hδ : 0≤δ)
+    (hc : ∀ p,plaquetteField n p h≠0 → curvatureSize n c v w p≤δ) :
+    |iteratedFDeriv ℝ 2 (action n c v w) 0 (fun _ => h)-
+      iteratedFDeriv ℝ 2 (relativeAction n c v w) 0 (fun _ => h)|≤
+      32768*δ*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2)) := by
+  apply (action_hessian_curvature_sum n c v w h).trans
+  calc
+    _ ≤ 64*∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),δ*‖plaquetteField n p h‖^2 := by
+      apply mul_le_mul_of_nonneg_left ?_ (by norm_num)
+      apply Finset.sum_le_sum
+      intro p _
+      by_cases hp : plaquetteField n p h=0
+      · simp only [hp,norm_zero,zero_pow (by decide : 2≠0),mul_zero]
+        exact le_rfl
+      · exact mul_le_mul_of_nonneg_right (hc p hp) (sq_nonneg _)
+    _ = (64*δ)*∑ p : Plaquette 4 (doubleIndex (doubleIndex n)),‖plaquetteField n p h‖^2 := by
+      rw [←Finset.mul_sum,mul_assoc]
+    _ ≤ (64*δ)*(512*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))) :=
+      mul_le_mul_of_nonneg_left (sum_plaquetteField_square_le n h) (by positivity)
+    _ = _ := by ring
+
+def curvatureRadius : ℝ :=1/(131072*51002985676800)
+def chartRadius : ℝ :=1/(1048576*51002985676800*Real.exp 8)
+lemma curvatureRadius_pos : 0<curvatureRadius := by norm_num [curvatureRadius]
+lemma chartRadius_pos : 0<chartRadius := by unfold chartRadius;positivity
+lemma chartRadius_le_one : chartRadius≤1 := by
+  have he : 1≤Real.exp 8 :=Real.one_le_exp (by norm_num)
+  unfold chartRadius
+  exact (div_le_one (by positivity)).mpr (by nlinarith)
+
+/-- Coercivity of the actual twice-rooted Wilson action, retaining the
+changed-bridge and touched-plaquette curvature requirements separately. -/
+theorem action_hessian_coercive (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (hA : ‖A‖≤chartRadius) (h : LogPair n)
+    (hbridge : ∀t : ℝ,∀p : Plaquette 4 (doubleIndex n),
+      configuration n c v w (t • h) (blockPlaquetteBridge p)≠configuration n c v w 0 (blockPlaquetteBridge p) →
+      length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600)
+    (hc : ∀p,plaquetteField n p h≠0 → curvatureSize n c v w p≤curvatureRadius) :
+    ((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))/102005971353600≤
+      iteratedFDeriv ℝ 2 (action n c v w) A (fun _ => h) := by
+  have hz:=relativeAction_hessian_zero_coercive n c v w h hbridge
+  have hc':=action_hessian_curvature_le n c v w h curvatureRadius_pos.le hc
+  have hv:=action_hessian_variation n c v w (hA.trans chartRadius_le_one) h
+  have hr : 262144*Real.exp 8*chartRadius=(1:ℝ)/204011942707200 := by
+    unfold chartRadius
+    field_simp
+    ring
+  have hp : 262144*Real.exp 8*‖A‖*((∑l : CoTreeLink n,‖h.1 l‖^2)+
+      (∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))≤
+      ((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))/204011942707200 := by
+    calc
+      _ ≤ 262144*Real.exp 8*chartRadius*((∑l : CoTreeLink n,‖h.1 l‖^2)+
+          (∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2)) := by gcongr
+      _ = _ := by rw [hr];ring
+  have hl:=(abs_le.mp (hv.trans hp)).1
+  have hcL:=(abs_le.mp hc').1
+  norm_num only [curvatureRadius] at hcL
+  linarith
+
+
+lemma action_hessian_upper (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (hA : ‖A‖≤1) (h : LogPair n) :
+    |iteratedFDeriv ℝ 2 (action n c v w) A (fun _ => h)|≤
+      (32768*Real.exp 8)*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2)) := by
+  have hp (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p))
+        (plaquetteField n p A) (fun _ => plaquetteField n p h)|≤
+      (64*Real.exp 8)*‖plaquetteField n p h‖^2 := by
+    have hb : ‖iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p))
+        (plaquetteField n p A)‖≤64*Real.exp 8 := by
+      apply (norm_iteratedFDeriv_wordPotential _ (by decide : 2≠0) _).trans
+      norm_num only
+      gcongr
+      have hN:=(norm_plaquetteField_le n p A).trans hA
+      linarith
+    have hv:=(iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p))
+      (plaquetteField n p A)).le_of_opNorm_le hb (fun _ : Fin 2 => plaquetteField n p h)
+    simpa only [Real.norm_eq_abs,Finset.prod_const,Finset.card_univ,Fintype.card_fin] using hv
+  rw [iteratedFDeriv_action]
+  simp only [sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  calc
+    _ ≤ ∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+        |iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p))
+          (plaquetteField n p A) (fun _ => plaquetteField n p h)| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ (64*Real.exp 8)*∑p : Plaquette 4 (doubleIndex (doubleIndex n)),‖plaquetteField n p h‖^2 := by
+      rw [Finset.mul_sum]
+      exact Finset.sum_le_sum (fun p _ => hp p)
+    _ ≤ (64*Real.exp 8)*(512*((∑l : CoTreeLink n,‖h.1 l‖^2)+
+        (∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))) :=
+      mul_le_mul_of_nonneg_left (sum_plaquetteField_square_le n h) (by positivity)
+    _ = _ := by ring
+
+/-- Both normalized Haar Jacobians remain in the actual logarithmic density. -/
+def hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) : ℝ :=
+  β*action n c v w A-Real.log (productJacobian A.1)-Real.log (productJacobian A.2)
+
+lemma exp_neg_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (h1 : ∀l,‖A.1 l‖<Real.pi) (h2 : ∀l,‖A.2 l‖<Real.pi) :
+    Real.exp (-hamiltonian n β c v w A)=
+      Real.exp (-β*action n c v w A)*productJacobian A.1*productJacobian A.2 := by
+  have hm1 : A.1∈logDomain (CoTreeLink n) :=fun l _ => by
+    simpa only [Metric.mem_ball,dist_zero_right] using h1 l
+  have hm2 : A.2∈logDomain (CoTreeLink (doubleIndex n)) :=fun l _ => by
+    simpa only [Metric.mem_ball,dist_zero_right] using h2 l
+  have he : -hamiltonian n β c v w A=
+      (-β*action n c v w A+Real.log (productJacobian A.1))+Real.log (productJacobian A.2) :=by
+    unfold hamiltonian
+    ring
+  rw [he,Real.exp_add,Real.exp_add,Real.exp_log (productJacobian_pos hm1),Real.exp_log (productJacobian_pos hm2)]
+
+lemma hamiltonian_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (h1 : ∀l,‖A.1 l‖<Real.pi) (h2 : ∀l,‖A.2 l‖<Real.pi) :
+    hamiltonian n β c v w A=β*action n c v w A+
+      (∑l : CoTreeLink n,haarPotential (A.1 l))+
+      (∑l : CoTreeLink (doubleIndex n),haarPotential (A.2 l)) := by
+  have hm1 : A.1∈logDomain (CoTreeLink n) :=fun l _ => by
+    simpa only [Metric.mem_ball,dist_zero_right] using h1 l
+  have hm2 : A.2∈logDomain (CoTreeLink (doubleIndex n)) :=fun l _ => by
+    simpa only [Metric.mem_ball,dist_zero_right] using h2 l
+  rw [hamiltonian,log_productJacobian hm1,log_productJacobian hm2]
+  simp only [haarPotential,Finset.sum_neg_distrib]
+  ring
+
+lemma hamiltonian_locally_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (h1 : ∀l,‖A.1 l‖<Real.pi) (h2 : ∀l,‖A.2 l‖<Real.pi) :
+    hamiltonian n β c v w =ᶠ[𝓝 A] (fun B => β*action n c v w B+
+      (∑l : CoTreeLink n,haarPotential (B.1 l))+
+      (∑l : CoTreeLink (doubleIndex n),haarPotential (B.2 l))) := by
+  have hleft : ∀l : CoTreeLink n,∀ᶠB : LogPair n in 𝓝 A,‖B.1 l‖<Real.pi := fun l =>
+    (isOpen_lt ((continuous_apply l).comp continuous_fst).norm continuous_const).mem_nhds (h1 l)
+  have hright : ∀l : CoTreeLink (doubleIndex n),∀ᶠB : LogPair n in 𝓝 A,‖B.2 l‖<Real.pi := fun l =>
+    (isOpen_lt ((continuous_apply l).comp continuous_snd).norm continuous_const).mem_nhds (h2 l)
+  filter_upwards [Filter.eventually_all.mpr hleft,Filter.eventually_all.mpr hright] with B hB1 hB2
+  exact hamiltonian_eq_sum n β c v w hB1 hB2
+
+
+def middleProj (n : ℕ) (l : CoTreeLink n) : LogPair n →L[ℝ] Vector :=
+  (ContinuousLinearMap.proj l).comp (ContinuousLinearMap.fst ℝ (LogField n) (LogField (doubleIndex n)))
+def fineProj (n : ℕ) (l : CoTreeLink (doubleIndex n)) : LogPair n →L[ℝ] Vector :=
+  (ContinuousLinearMap.proj l).comp (ContinuousLinearMap.snd ℝ (LogField n) (LogField (doubleIndex n)))
+
+lemma iteratedFDeriv_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : LogPair n) (k : ℕ) (h1 : ∀l,‖A.1 l‖<Real.pi) (h2 : ∀l,‖A.2 l‖<Real.pi) :
+    iteratedFDeriv ℝ k (hamiltonian n β c v w) A=
+      β • iteratedFDeriv ℝ k (action n c v w) A+
+      (∑l : CoTreeLink n,(iteratedFDeriv ℝ k haarPotential (A.1 l)).compContinuousLinearMap (fun _ => middleProj n l))+
+      (∑l : CoTreeLink (doubleIndex n),(iteratedFDeriv ℝ k haarPotential (A.2 l)).compContinuousLinearMap (fun _ => fineProj n l)) := by
+  have hleft (l : CoTreeLink n) : ContDiffAt ℝ k (fun B : LogPair n => haarPotential (B.1 l)) A :=
+    ((contDiffAt_haarPotential (h1 l)).comp A (middleProj n l).contDiff.contDiffAt).of_le (by simp)
+  have hright (l : CoTreeLink (doubleIndex n)) : ContDiffAt ℝ k (fun B : LogPair n => haarPotential (B.2 l)) A :=
+    ((contDiffAt_haarPotential (h2 l)).comp A (fineProj n l).contDiff.contDiffAt).of_le (by simp)
+  have hc : ContDiffAt ℝ k (fun B : LogPair n => β • action n c v w B) A :=
+    ((contDiff_action n c v w).contDiffAt.const_smul β).of_le (by simp)
+  have hs1 : ContDiffAt ℝ k (fun B : LogPair n => ∑l : CoTreeLink n,haarPotential (B.1 l)) A :=
+    ContDiffAt.sum (fun l _ => hleft l)
+  have hs2 : ContDiffAt ℝ k (fun B : LogPair n => ∑l : CoTreeLink (doubleIndex n),haarPotential (B.2 l)) A :=
+    ContDiffAt.sum (fun l _ => hright l)
+  rw [((hamiltonian_locally_eq_sum n β c v w h1 h2).iteratedFDeriv ℝ k).eq_of_nhds]
+  change iteratedFDeriv ℝ k (((fun B : LogPair n => β • action n c v w B)+
+    (fun B : LogPair n => ∑l : CoTreeLink n,haarPotential (B.1 l)))+
+    (fun B : LogPair n => ∑l : CoTreeLink (doubleIndex n),haarPotential (B.2 l))) A=_
+  rw [iteratedFDeriv_add_apply
+    (f:=((fun B : LogPair n => β • action n c v w B)+
+      (fun B : LogPair n => ∑l : CoTreeLink n,haarPotential (B.1 l))))
+    (hc.add hs1) hs2,iteratedFDeriv_add_apply hc hs1,
+    iteratedFDeriv_const_smul_apply' (a:=β) ((contDiff_action n c v w).contDiffAt.of_le (by simp)),
+    iteratedFDeriv_fun_sum_apply (f:=fun l (B : LogPair n) => haarPotential (B.1 l)) (fun l _ => hleft l),
+    iteratedFDeriv_fun_sum_apply (f:=fun l (B : LogPair n) => haarPotential (B.2 l)) (fun l _ => hright l)]
+  congr 1
+  · congr 1
+    exact Finset.sum_congr rfl (fun l _ => iteratedFDeriv_haarPotential_comp (middleProj n l) A k (h1 l))
+  · exact Finset.sum_congr rfl (fun l _ => iteratedFDeriv_haarPotential_comp (fineProj n l) A k (h2 l))
+
+/-- The threshold absorbs both exact Haar curvature contributions. -/
+def couplingThreshold : ℝ :=13056764333260800*Real.exp 2
+lemma couplingThreshold_pos : 0<couplingThreshold := by unfold couplingThreshold;positivity
+
+lemma hamiltonian_hessian_coercive (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (hA : ‖A‖≤chartRadius) (h : LogPair n)
+    (hbridge : ∀t : ℝ,∀p : Plaquette 4 (doubleIndex n),
+      configuration n c v w (t • h) (blockPlaquetteBridge p)≠configuration n c v w 0 (blockPlaquetteBridge p) →
+      length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600)
+    (hc : ∀p,plaquetteField n p h≠0 → curvatureSize n c v w p≤curvatureRadius) :
+    (β/204011942707200)*((∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2))≤
+      iteratedFDeriv ℝ 2 (hamiltonian n β c v w) A (fun _ => h) := by
+  have hβ0 : 0<β :=couplingThreshold_pos.trans_le hβ
+  have ha:=action_hessian_coercive n c v w hA h hbridge hc
+  have hn1 : ‖A.1‖≤1 :=(norm_fst_le A).trans (hA.trans chartRadius_le_one)
+  have hn2 : ‖A.2‖≤1 :=(norm_snd_le A).trans (hA.trans chartRadius_le_one)
+  have hj1:=haar_hessian_form_bound n hn1 h.1
+  have hj2:=haar_hessian_form_bound (doubleIndex n) hn2 h.2
+  have hd1 : ∀l,‖A.1 l‖<Real.pi :=fun l =>
+    ((norm_le_pi_norm A.1 l).trans hn1).trans_lt (by linarith [Real.two_le_pi])
+  have hd2 : ∀l,‖A.2 l‖<Real.pi :=fun l =>
+    ((norm_le_pi_norm A.2 l).trans hn2).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian n β c v w A 2 hd1 hd2]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,middleProj,fineProj,
+    ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,ContinuousLinearMap.coe_fst',ContinuousLinearMap.coe_snd']
+  have hs : 0≤(∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2) :=
+    add_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+  have hb:=mul_le_mul_of_nonneg_left ha hβ0.le
+  have hjl1:=(abs_le.mp hj1).1
+  have hjl2:=(abs_le.mp hj2).1
+  have he : 64*Real.exp 2≤β/204011942707200 :=by unfold couplingThreshold at hβ;linarith
+  have hem:=mul_le_mul_of_nonneg_right he hs
+  linarith
+
+end TwoScale
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
 

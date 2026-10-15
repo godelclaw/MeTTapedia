@@ -1467,6 +1467,22 @@ theorem contDiffAt_haarPotential {a : Vector} (ha : ‖a‖<Real.pi) : ContDiffA
   have hc : ContDiff ℝ ω haarJacobian := (contDiff_sinc_norm.pow 2).div_const _
   exact (hc.contDiffAt.log (haarJacobian_pos ha).ne').neg
 
+/-- Exact derivatives after a continuous linear coordinate map, within the Haar chart. -/
+lemma iteratedFDeriv_haarPotential_comp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : E →L[ℝ] Vector) (A : E) (k : ℕ) (hA : ‖L A‖<Real.pi) :
+    iteratedFDeriv ℝ k (haarPotential ∘ L) A=
+      (iteratedFDeriv ℝ k haarPotential (L A)).compContinuousLinearMap (fun _ => L) := by
+  have hs : IsOpen (Metric.ball (0:Vector) Real.pi) :=Metric.isOpen_ball
+  have hc : ContDiffOn ℝ ω haarPotential (Metric.ball (0:Vector) Real.pi) := by
+    intro a ha
+    exact (contDiffAt_haarPotential (by simpa only [Metric.mem_ball,dist_zero_right] using ha)).contDiffWithinAt
+  have hp : IsOpen (L ⁻¹' Metric.ball (0:Vector) Real.pi) :=hs.preimage L.continuous
+  have hm : L A∈Metric.ball (0:Vector) Real.pi :=by
+    simpa only [Metric.mem_ball,dist_zero_right] using hA
+  have h:=L.iteratedFDerivWithin_comp_right hc hs.uniqueDiffOn hp.uniqueDiffOn hm (by simp : (k:ℕ∞ω)≤ω)
+  rw [iteratedFDerivWithin_of_isOpen k hp hm,iteratedFDerivWithin_of_isOpen k hs hm] at h
+  exact h
+
 theorem norm_haarPotential_hessian_le {a : Vector} (ha : ‖a‖≤1) :
     ‖iteratedFDeriv ℝ 2 haarPotential a‖≤64*Real.exp 2 := by
   have hpi : ‖a‖<Real.pi := ha.trans_lt (by linarith [Real.two_le_pi])
@@ -1845,6 +1861,15 @@ theorem norm_quaternionRightCLM_le (q : ℍ) : ‖quaternionRightCLM q‖≤‖q
   intro x
   simp only [quaternionRightCLM_apply,norm_mul,mul_comm]
   exact le_rfl
+
+/-- Full contact correction for a fixed background holonomy. -/
+def holonomyCurvatureFunctional (U : SU2) : ℍ →L[ℝ] ℝ :=
+  realCLM.comp (quaternionRightCLM (quaternion U⁻¹-1))
+lemma norm_holonomyCurvatureFunctional_le (U : SU2) :
+    ‖holonomyCurvatureFunctional U‖≤‖quaternion U⁻¹-1‖ := by
+  exact (ContinuousLinearMap.opNorm_comp_le _ _).trans
+    ((mul_le_mul norm_realCLM_le (norm_quaternionRightCLM_le _)
+      (norm_nonneg (quaternionRightCLM (quaternion U⁻¹-1))) zero_le_one).trans_eq (one_mul _))
 
 /-- Ordered exponential words with fixed unitary factors between successive
 exponentials. The list order is part of the definition. -/
