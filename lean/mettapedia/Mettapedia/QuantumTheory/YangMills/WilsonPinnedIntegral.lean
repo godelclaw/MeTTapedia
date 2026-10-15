@@ -1004,3 +1004,211 @@ lemma replica_sum_swap_of_activity {S T : Finset X} {F : (X → E) → ℝ}
 end ActiveReplicaExchange
 
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
+
+/-! ## Exact elimination on coordinate patterns
+
+The good set may live in a product coordinate space. Its complementary
+conditional law remains joint, while held moments and exact pattern masses
+are preserved by integrating only good coordinates.
+-/
+namespace Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern
+open scoped BigOperators
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open StrongCouplingCrossing WilsonLocalResponse
+
+variable {X E : Type*} [Fintype X] [DecidableEq X] [MeasurableSpace E]
+
+def bad (good : Set E) (v : X → E) : Finset X := univ.filter (fun x => v x∉good)
+def event (good : Set E) (B : Finset X) : Set (X → E) :=
+  Set.univ.pi (fun x => if x∈B then goodᶜ else good)
+omit [MeasurableSpace E] in
+lemma event_eq_bad (good : Set E) (B : Finset X) :
+    event good B={v : X → E | bad good v=B} := by
+  ext v
+  simp only [event,Set.mem_pi,Set.mem_univ,true_implies,Set.mem_ofPred_eq,
+    Finset.ext_iff,bad,Finset.mem_filter,Finset.mem_univ,true_and]
+  apply forall_congr'
+  intro x
+  by_cases hx : x∈B <;> simp [hx]
+lemma measurableSet_event {good : Set E} (hg : MeasurableSet good) (B : Finset X) :
+    MeasurableSet (event good B) := by
+  apply MeasurableSet.univ_pi
+  intro x
+  split_ifs
+  · exact hg.compl
+  · exact hg
+lemma measurableSet_bad {good : Set E} (hg : MeasurableSet good) (B : Finset X) :
+    MeasurableSet {v : X → E | bad good v=B} :=
+  (event_eq_bad good B) ▸ measurableSet_event hg B
+
+def coordinateLaw (μ : Measure E) (good : Set E) (B : Finset X) (x : X) : Measure E :=
+  ProbabilityTheory.cond μ (if x∈B then goodᶜ else good)
+def referenceLaw (μ : Measure E) (good : Set E) (B : Finset X) : Measure (X → E) :=
+  Measure.pi (coordinateLaw μ good B)
+
+variable (μ : Measure E) [IsProbabilityMeasure μ] (good : Set E)
+  [IsProbabilityMeasure (ProbabilityTheory.cond μ good)]
+  [IsProbabilityMeasure (ProbabilityTheory.cond μ goodᶜ)]
+
+instance coordinateLaw_probability (B : Finset X) (x : X) : IsProbabilityMeasure (coordinateLaw μ good B x) := by
+  unfold coordinateLaw
+  split_ifs <;> infer_instance
+instance referenceLaw_probability (B : Finset X) : IsProbabilityMeasure (referenceLaw μ good B) := by
+  unfold referenceLaw
+  infer_instance
+
+omit [IsProbabilityMeasure (ProbabilityTheory.cond μ good)]
+  [IsProbabilityMeasure (ProbabilityTheory.cond μ goodᶜ)] in
+lemma referenceLaw_eq_cond (hg : MeasurableSet good) (B : Finset X) :
+    referenceLaw μ good B=ProbabilityTheory.cond (Measure.pi (fun _ : X => μ)) (event good B) := by
+  rw [event,cond_pi_rectangle]
+  · rfl
+  · intro x
+    split_ifs
+    · exact hg.compl
+    · exact hg
+
+omit [IsProbabilityMeasure μ] in
+/-- The reference at a bad coordinate is its full conditional law, which may
+itself couple several components of the coordinate space. -/
+lemma measurePreserving_pin (B s : Finset X) (hs : Disjoint s B) :
+    MeasurePreserving (fun p : (X → E) × (X → E) => pin sᶜ p.1 p.2)
+      ((referenceLaw μ good B).prod (Measure.pi fun _ : X => ProbabilityTheory.cond μ good))
+      (referenceLaw μ good B) := by
+  have he : (fun x : X => if x∈sᶜ then coordinateLaw μ good B x else ProbabilityTheory.cond μ good)=
+      coordinateLaw μ good B := by
+    funext x
+    by_cases hx : x∈s
+    · have hB : x∉B := fun h => Finset.disjoint_left.mp hs hx h
+      simp only [Finset.mem_compl,hx,not_true_eq_false,↓reduceIte,coordinateLaw,hB]
+    · simp only [Finset.mem_compl,hx,not_false_eq_true,↓reduceIte]
+  have h:=measurePreserving_pin_pi (coordinateLaw μ good B)
+    (fun _ : X => ProbabilityTheory.cond μ good) sᶜ
+  rw [he] at h
+  exact h
+
+variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+lemma average_integral_mul (B s : Finset X) (hs : Disjoint s B)
+    (W F : C(X → E,ℝ)) (hF : DependsOn sᶜ F) :
+    (∫b,average (ProbabilityTheory.cond μ good) sᶜ W b*F b ∂referenceLaw μ good B)=
+      ∫v,W v*F v ∂referenceLaw μ good B := by
+  let ρ := (referenceLaw μ good B).prod (Measure.pi fun _ : X => ProbabilityTheory.cond μ good)
+  have hi : Integrable (fun p : (X → E) × (X → E) => W (pin sᶜ p.1 p.2)*F p.1) ρ :=
+    integrable_continuous ρ
+      ⟨_,(W.continuous.comp (pinMap sᶜ).continuous).mul (F.continuous.comp continuous_fst)⟩
+  have he (p : (X → E) × (X → E)) : W (pin sᶜ p.1 p.2)*F p.1=(W*F) (pin sᶜ p.1 p.2) := by
+    change _=W (pin sᶜ p.1 p.2)*F (pin sᶜ p.1 p.2)
+    rw [dependsOn_pin_of_subset hF (Finset.Subset.refl _) p.1 p.2]
+  have hm:=measurePreserving_pin μ good B s hs
+  have hmap:=integral_map (μ:=ρ) hm.measurable.aemeasurable (W*F).continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq] at hmap
+  simp_rw [average_apply,←integral_mul_const]
+  rw [←integral_prod _ hi]
+  simp_rw [he]
+  exact hmap.symm
+
+/-- Density obtained by eliminating only coordinates that are good in the
+actual configuration. The original reference measure is retained. -/
+def eliminatedWeight (s : Finset X → Finset X) (W : C(X → E,ℝ)) (v : X → E) : ℝ :=
+  average (ProbabilityTheory.cond μ good) (s (bad good v))ᶜ W v
+omit [IsProbabilityMeasure μ] [IsProbabilityMeasure (ProbabilityTheory.cond μ goodᶜ)] in
+lemma eliminatedWeight_pos (s : Finset X → Finset X) (W : C(X → E,ℝ)) (hW : ∀v,0<W v) (v : X → E) :
+    0<eliminatedWeight μ good s W v := average_pos _ _ _ hW v
+omit [IsProbabilityMeasure μ] [IsProbabilityMeasure (ProbabilityTheory.cond μ goodᶜ)] in
+lemma measurable_eliminatedWeight (hg : MeasurableSet good) (s : Finset X → Finset X) (W : C(X → E,ℝ)) :
+    Measurable (eliminatedWeight μ good s W) :=
+  measurable_finite_fiber_select (bad good) (measurableSet_bad hg)
+    (fun B => average (ProbabilityTheory.cond μ good) (s B)ᶜ W) (fun _ => (average _ _ _).continuous.measurable)
+omit [IsProbabilityMeasure μ] [IsProbabilityMeasure (ProbabilityTheory.cond μ goodᶜ)] in
+lemma norm_eliminatedWeight_le (s : Finset X → Finset X) (W : C(X → E,ℝ)) (v : X → E) :
+    ‖eliminatedWeight μ good s W v‖≤‖W‖ := norm_average_apply_le _ _ W v
+lemma integrable_eliminatedWeight_mul (hg : MeasurableSet good) (s : Finset X → Finset X) (W F : C(X → E,ℝ)) :
+    Integrable (fun v => eliminatedWeight μ good s W v*F v) (Measure.pi fun _ : X => μ) := by
+  apply (integrable_const (‖W‖*‖F‖)).mono'
+    ((measurable_eliminatedWeight μ good hg s W).mul F.continuous.measurable).aestronglyMeasurable
+  filter_upwards [] with v
+  rw [Pi.mul_apply,norm_mul]
+  exact mul_le_mul (norm_eliminatedWeight_le μ good s W v) (F.norm_coe_le_norm v) (norm_nonneg _) (norm_nonneg _)
+
+/-- Every retained moment agrees pattern by pattern, including the exact
+pattern mass. This permits marked costs to be transferred without conditional
+tail assumptions. -/
+theorem integral_eliminatedWeight_pattern_mul (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (hs : ∀B,Disjoint (s B) B)
+    (W F : C(X → E,ℝ)) (B : Finset X) (hF : DependsOn (s B)ᶜ F) :
+    (∫v in {v : X → E | bad good v=B},eliminatedWeight μ good s W v*F v ∂Measure.pi (fun _ : X => μ))=
+      ∫v in {v : X → E | bad good v=B},W v*F v ∂Measure.pi (fun _ : X => μ) := by
+  let P := {v : X → E | bad good v=B}
+  have hP : MeasurableSet P := measurableSet_bad hg B
+  have he : (fun v => eliminatedWeight μ good s W v*F v)=ᵐ[(Measure.pi (fun _ : X => μ)).restrict P]
+      (fun v => average (ProbabilityTheory.cond μ good) (s B)ᶜ W v*F v) := by
+    filter_upwards [ae_restrict_mem hP] with v hv
+    change bad good v=B at hv
+    simp only [eliminatedWeight,hv]
+  rw [integral_congr_ae he,←integral_cond_mul hP,←integral_cond_mul hP]
+  change (Measure.pi (fun _ : X => μ)).real P*(∫v,_ ∂ProbabilityTheory.cond (Measure.pi (fun _ : X => μ)) P)=_
+  have hcond : ProbabilityTheory.cond (Measure.pi (fun _ : X => μ)) P=referenceLaw μ good B := by
+    rw [referenceLaw_eq_cond μ good hg B,event_eq_bad]
+  rw [hcond]
+  congr 1
+  exact average_integral_mul μ good B (s B) (hs B) W F hF
+
+theorem integral_eliminatedWeight_mul (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (hs : ∀B,Disjoint (s B) B)
+    (W F : C(X → E,ℝ)) (hF : ∀B,DependsOn (s B)ᶜ F) :
+    (∫v,eliminatedWeight μ good s W v*F v ∂Measure.pi (fun _ : X => μ))=
+      ∫v,W v*F v ∂Measure.pi (fun _ : X => μ) := by
+  rw [setIntegral_finite_fibers (bad good) (measurableSet_bad hg)
+    (integrable_eliminatedWeight_mul μ good hg s W F)]
+  have hi : Integrable (fun v => W v*F v) (Measure.pi (fun _ : X => μ)) :=
+    integrable_continuous _ (W*F)
+  rw [setIntegral_finite_fibers (bad good) (measurableSet_bad hg) hi]
+  apply Finset.sum_congr rfl
+  intro B _
+  exact integral_eliminatedWeight_pattern_mul μ good hg s hs W F B (hF B)
+
+
+lemma integral_eliminatedWeight (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (hs : ∀B,Disjoint (s B) B) (W : C(X → E,ℝ)) :
+    (∫v,eliminatedWeight μ good s W v ∂Measure.pi (fun _ : X => μ))=
+      ∫v,W v ∂Measure.pi (fun _ : X => μ) := by
+  have h:=integral_eliminatedWeight_mul μ good hg s hs W (1:C(X → E,ℝ)) (fun _ _ _ _ => rfl)
+  simpa only [ContinuousMap.one_apply,mul_one] using h
+
+def eliminatedLaw (s : Finset X → Finset X) (W : C(X → E,ℝ)) : Measure (X → E) :=
+  (Measure.pi (fun _ : X => μ)).tilted (fun v => Real.log (eliminatedWeight μ good s W v))
+
+lemma eliminatedLaw_probability (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (W : C(X → E,ℝ)) (hW : ∀v,0<W v) :
+    IsProbabilityMeasure (eliminatedLaw μ good s W) := by
+  apply isProbabilityMeasure_tilted
+  have hi:=integrable_eliminatedWeight_mul μ good hg s W (1:C(X → E,ℝ))
+  simpa only [Real.exp_log (eliminatedWeight_pos μ good s W hW _),ContinuousMap.one_apply,mul_one] using hi
+
+/-- Exact normalized transport of retained moments, with no conditional
+probability estimate assumed. -/
+theorem integral_eliminatedLaw (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (hs : ∀B,Disjoint (s B) B)
+    (W F : C(X → E,ℝ)) (hW : ∀v,0<W v) (hF : ∀B,DependsOn (s B)ᶜ F) :
+    (∫v,F v ∂eliminatedLaw μ good s W)=
+      ∫v,F v ∂(Measure.pi (fun _ : X => μ)).tilted (fun v => Real.log (W v)) := by
+  rw [eliminatedLaw,integral_tilted_eq_ratio,integral_tilted_eq_ratio]
+  simp only [Real.exp_log (eliminatedWeight_pos μ good s W hW _),Real.exp_log (hW _)]
+  rw [integral_eliminatedWeight μ good hg s hs W,integral_eliminatedWeight_mul μ good hg s hs W F hF]
+
+/-- Retained marked moments agree on each exact defect pattern, before
+summing patterns or averaging any external background. -/
+theorem setIntegral_eliminatedLaw_pattern (hg : MeasurableSet good)
+    (s : Finset X → Finset X) (hs : ∀B,Disjoint (s B) B)
+    (W F : C(X → E,ℝ)) (hW : ∀v,0<W v) (B : Finset X) (hF : DependsOn (s B)ᶜ F) :
+    (∫v in {v : X → E | bad good v=B},F v ∂eliminatedLaw μ good s W)=
+      ∫v in {v : X → E | bad good v=B},F v ∂(Measure.pi (fun _ : X => μ)).tilted (fun v => Real.log (W v)) := by
+  have hP:=measurableSet_bad hg B
+  rw [eliminatedLaw,setIntegral_tilted' _ _ hP,setIntegral_tilted' _ _ hP]
+  simp only [Real.exp_log (eliminatedWeight_pos μ good s W hW _),Real.exp_log (hW _),smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div,integral_div,integral_eliminatedWeight μ good hg s hs W,
+    integral_eliminatedWeight_pattern_mul μ good hg s hs W F B hF]
+
+
+end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern

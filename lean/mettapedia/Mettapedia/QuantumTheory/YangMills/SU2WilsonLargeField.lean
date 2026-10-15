@@ -3751,23 +3751,11 @@ theorem patternHaar_average_integral_mul (n : ℕ) {r : ℝ}
     let _ := smallHaar_probability hr hrπ.le
     (∫b,average (smallHaar r) sᶜ W b*F b ∂patternHaar n r B)=
       ∫v,W v*F v ∂patternHaar n r B := by
-  have := smallHaar_probability hr hrπ.le
-  have := patternHaar_probability n hr hrπ B
-  dsimp only
-  let ρ := (patternHaar n r B).prod (Measure.pi (fun _ : CoTreeLink n => smallHaar r))
-  have hi : Integrable (fun p : Field n × Field n => W (pin sᶜ p.1 p.2)*F p.1) ρ :=
-    IntegralKernel.integrable_continuous_fun ρ
-      ((W.continuous.comp (pinMap sᶜ).continuous).mul (F.continuous.comp continuous_fst))
-  have he (p : Field n × Field n) : W (pin sᶜ p.1 p.2)*F p.1=(W*F) (pin sᶜ p.1 p.2) := by
-    change _=W (pin sᶜ p.1 p.2)*F (pin sᶜ p.1 p.2)
-    rw [dependsOn_pin_of_subset hF (Finset.Subset.refl _) p.1 p.2]
-  have hm := measurePreserving_patternHaar_pin n hr hrπ B s hsB
-  have hmap := integral_map (μ := ρ) hm.measurable.aemeasurable (W*F).continuous.measurable.aestronglyMeasurable
-  rw [hm.map_eq] at hmap
-  simp_rw [average_apply,←integral_mul_const]
-  rw [←integral_prod _ hi]
-  simp_rw [he]
-  exact hmap.symm
+  have : IsProbabilityMeasure (ProbabilityTheory.cond su2Haar (chartBall r)) :=
+    smallHaar_probability hr hrπ.le
+  have : IsProbabilityMeasure (ProbabilityTheory.cond su2Haar (chartBall r)ᶜ) :=
+    ProbabilityTheory.cond_isProbabilityMeasure (chartBall_compl_pos hr.le hrπ).ne'
+  exact CoordinatePattern.average_integral_mul su2Haar (chartBall r) B s hsB W F hF
 
 /-- Exact piecewise density after eliminating the selected good coordinates.
 The bad mask is still computed from the physical group configuration. -/
@@ -3807,19 +3795,12 @@ theorem integral_patternEliminatedWeight_mul (n : ℕ) (β : ℝ) {r : ℝ} (hr 
     (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B)
     (F : C(Field n,ℝ)) (hF : ∀B,DependsOn (s B)ᶜ F) :
     (∫v,patternEliminatedWeight n β hr hrπ s v*F v)=∫v,reducedWeight n β 1 v*F v := by
-  have := smallHaar_probability hr hrπ.le
-  have h := integral_finite_fiber_select volume (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
-    (fun B v => average (smallHaar r) (s B)ᶜ (reducedWeight n β 1) v*F v)
-    (integrable_patternEliminatedWeight_mul n β hr hrπ s F)
-  change (∫v,average (smallHaar r) (s (groupBad n r v))ᶜ (reducedWeight n β 1) v*F v)=
-    ∫v,((reducedWeight n β 1)*F) v
-  rw [h,integral_cond_finite_fibers (groupBad n r) (measurableSet_groupBad_event n hrπ.le)
-    (IntegralKernel.integrable_continuous_fun volume ((reducedWeight n β 1)*F).continuous)]
-  apply Finset.sum_congr rfl
-  intro B hB
-  congr 1
-  rw [←patternSet_eq_groupBad,←patternHaar_eq_cond n hrπ.le B]
-  exact patternHaar_average_integral_mul n hr hrπ B (s B) (hsB B) (reducedWeight n β 1) F (hF B)
+  have : IsProbabilityMeasure (ProbabilityTheory.cond su2Haar (chartBall r)) :=
+    smallHaar_probability hr hrπ.le
+  have : IsProbabilityMeasure (ProbabilityTheory.cond su2Haar (chartBall r)ᶜ) :=
+    ProbabilityTheory.cond_isProbabilityMeasure (chartBall_compl_pos hr.le hrπ).ne'
+  exact CoordinatePattern.integral_eliminatedWeight_mul su2Haar (chartBall r)
+    (measurableSet_chartBall hrπ.le) s hsB (reducedWeight n β 1) F hF
 
 theorem integral_patternEliminatedWeight (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
     (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hsB : ∀B,Disjoint (s B) B) :
@@ -6636,6 +6617,315 @@ theorem abs_maskedNormalizerShell_le (n : ℕ) {β r : ℝ} (hβ : RelativeBackg
         (RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j b-
           RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j) j b)| := by congr 1;ring
     _ ≤_ := (abs_sub _ _).trans (by nlinarith)
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge WilsonMaxwellBlock SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+def coarsePlaquetteLabel {n : ℕ} (p : Plaquette 4 (doubleIndex n)) : Plaquette 4 n := (lowerSite p.1,p.2)
+
+/-- Fine plaquette labels sharing a coarse base and orientation have at most
+sixteen parity corners, uniformly on the periodic torus. -/
+lemma card_coarsePlaquetteLabel_image (n : ℕ) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    T.card≤16*(T.image coarsePlaquetteLabel).card := by
+  let f : T → {q // q∈T.image coarsePlaquetteLabel} × Cell.Corner :=
+    fun p => (⟨coarsePlaquetteLabel p.val,Finset.mem_image.mpr ⟨p.val,p.property,rfl⟩⟩,parity p.val.1)
+  have hf : Function.Injective f := by
+    intro p q he
+    have hbase : lowerSite p.val.1=lowerSite q.val.1 := congrArg (fun z => z.1.val.1) he
+    have hplane : p.val.2=q.val.2 := congrArg (fun z => z.1.val.2) he
+    have hpar : parity p.val.1=parity q.val.1 := congrArg Prod.snd he
+    apply Subtype.ext
+    apply Prod.ext _ hplane
+    calc
+      p.val.1=embed (lowerSite p.val.1) (Cell.corner (parity p.val.1)) := (embed_lowerSite_parity _).symm
+      _=embed (lowerSite q.val.1) (Cell.corner (parity q.val.1)) := by rw [hbase,hpar]
+      _=q.val.1 := embed_lowerSite_parity _
+  have h:=Fintype.card_le_of_injective f hf
+  simpa only [Fintype.card_coe,Fintype.card_prod,Cell.Corner,Fintype.card_fun,Fintype.card_fin,
+    show (2:ℕ)^4=16 by norm_num,mul_comm] using h
+
+/-- Joint costs remain exponential when retained witnesses are labelled by
+fine plaquettes. The sixteen-fold coarse projection loss is explicit. -/
+theorem replica_fineWitness_bad_le (n : ℕ) {β ρ : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (replicaLaw n β).real {z | (∀l∈S,relativeThreshold ρ≤β*relativeReplicaSquare n l z) ∧
+      (∀p∈T,retainedThreshold ρ≤β*plaquetteAction (coarsePlaquetteLabel p) z.1)}≤
+      Real.exp (-(ρ/16)*((S.card:ℝ)+T.card)) := by
+  have h:=replica_mixed_bad_le_exp ρ n hβ S (T.image coarsePlaquetteLabel)
+  simp only [Finset.forall_mem_image] at h
+  apply h.trans
+  apply Real.exp_le_exp.mpr
+  have hc : (T.card:ℝ)≤16*((T.image coarsePlaquetteLabel).card:ℝ) := by exact_mod_cast card_coarsePlaquetteLabel_image n T
+  have hs : (0:ℝ)≤S.card := Nat.cast_nonneg _
+  nlinarith
+
+/-- Absolute physical marks retain the same original shared-background law;
+only the proved square-root and coarse-label multiplicity losses are paid. -/
+theorem replica_marked_fineWitness_bad_le (n : ℕ) {β ρ : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (p q : Plaquette 4 (doubleIndex n)) (S : Finset (CoTreeLink n))
+    (T : Finset (Plaquette 4 (doubleIndex n))) :
+    ((replicaLaw n β).withDensity (fun z => ENNReal.ofReal |replicaPlaquetteMark n β p q z|)).real
+      {z | (∀l∈S,relativeThreshold ρ≤β*relativeReplicaSquare n l z) ∧
+        (∀v∈T,retainedThreshold ρ≤β*plaquetteAction (coarsePlaquetteLabel v) z.1)}≤
+      replicaMarkBudget*Real.exp (-(ρ/32)*((S.card:ℝ)+T.card)) := by
+  have h:=replica_marked_mixed_bad_le ρ n hβ p q S (T.image coarsePlaquetteLabel)
+  simp only [Finset.forall_mem_image] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) replicaMarkBudget_pos.le
+  have hc : (T.card:ℝ)≤16*((T.image coarsePlaquetteLabel).card:ℝ) := by exact_mod_cast card_coarsePlaquetteLabel_image n T
+  have hs : (0:ℝ)≤S.card := Nat.cast_nonneg _
+  nlinarith
+
+
+
+/-! ## Exact shared-background pair reconstruction -/
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonBlockElimination CompactTransferGap WilsonBlockGauge SU2WilsonSmallField.RelativeBackground
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped ENNReal
+
+abbrev PairField (n : ℕ) := CoTreeLink n → SU2 × SU2
+
+def pairFieldEquiv (n : ℕ) : Field n × Field n ≃ᵐ PairField n :=
+  (MeasurableEquiv.arrowProdEquivProdArrow SU2 SU2 (CoTreeLink n)).symm
+lemma measurePreserving_pairFieldEquiv (n : ℕ) :
+    MeasurePreserving (fun p : Field n × Field n => pairFieldEquiv n p)
+      ((volume : Measure (Field n)).prod (volume : Measure (Field n)))
+      (Measure.pi fun _ : CoTreeLink n => (volume : Measure SU2).prod (volume : Measure SU2)) :=
+  (volume_measurePreserving_arrowProdEquivProdArrow SU2 SU2 (CoTreeLink n)).symm
+lemma continuous_pairFieldEquiv (n : ℕ) : Continuous (pairFieldEquiv n) := by
+  change Continuous (fun p : Field n × Field n => fun l => (p.1 l,p.2 l))
+  fun_prop
+
+def pairGood (r : ℝ) : Set (SU2 × SU2) := chartBall r ×ˢ chartBall r
+lemma measurableSet_pairGood {r : ℝ} (hrπ : r≤Real.pi) : MeasurableSet (pairGood r) :=
+  (measurableSet_chartBall hrπ).prod (measurableSet_chartBall hrπ)
+lemma cond_pairGood (r : ℝ) : ProbabilityTheory.cond (su2Haar.prod su2Haar) (pairGood r)=
+    (smallHaar r).prod (smallHaar r) :=
+  cond_prod_rectangle su2Haar su2Haar (chartBall r) (chartBall r)
+lemma pairGood_probability {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    IsProbabilityMeasure (ProbabilityTheory.cond (su2Haar.prod su2Haar) (pairGood r)) := by
+  rw [cond_pairGood]
+  have := smallHaar_probability hr hrπ
+  infer_instance
+lemma pairBad_probability {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) :
+    IsProbabilityMeasure (ProbabilityTheory.cond (su2Haar.prod su2Haar) (pairGood r)ᶜ) := by
+  apply ProbabilityTheory.cond_isProbabilityMeasure
+  apply ne_of_gt
+  have hsub : (chartBall r)ᶜ ×ˢ (Set.univ : Set SU2)⊆(pairGood r)ᶜ := by
+    intro p hp hg
+    exact hp.1 hg.1
+  have hpos : 0<(su2Haar.prod su2Haar) ((chartBall r)ᶜ ×ˢ (Set.univ : Set SU2)) := by
+    rw [Measure.prod_prod,measure_univ,mul_one]
+    exact chartBall_compl_pos hr.le hrπ
+  exact hpos.trans_le (measure_mono hsub)
+
+/-- Both actual Wilson factors share the same retained field. -/
+def pairWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(PairField n,ℝ) :=
+  ⟨fun v => groupWeight n β c (referenceField n c) (fun l => (v l).1)*
+    groupWeight n β c (referenceField n c) (fun l => (v l).2),by
+    apply Continuous.mul
+    · exact (groupWeight n β c (referenceField n c)).continuous.comp (by fun_prop)
+    · exact (groupWeight n β c (referenceField n c)).continuous.comp (by fun_prop)⟩
+lemma pairWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : PairField n) : 0<pairWeight n β c v :=
+  mul_pos (groupWeight_pos n β c _ _) (groupWeight_pos n β c _ _)
+
+lemma integral_pairWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    (∫v,pairWeight n β c v)=(coarseDensity n β c)^2 := by
+  change (∫v,pairWeight n β c v ∂Measure.pi fun _ : CoTreeLink n =>
+    (volume : Measure SU2).prod (volume : Measure SU2))=_
+  rw [←(measurePreserving_pairFieldEquiv n).integral_comp (pairFieldEquiv n).measurableEmbedding (pairWeight n β c)]
+  change (∫p : Field n × Field n,groupWeight n β c (referenceField n c) p.1*
+    groupWeight n β c (referenceField n c) p.2 ∂volume.prod volume)=_
+  rw [integral_prod_mul,integral_groupWeight,pow_two]
+
+def pairLogDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) : ℝ :=
+  logGroupDensity n β (p.1,fun l => (p.2 l).1)+logGroupDensity n β (p.1,fun l => (p.2 l).2)-
+    Real.log (coarseDensity n β p.1)
+lemma continuous_pairLogDensity (n : ℕ) (β : ℝ) : Continuous (pairLogDensity n β) := by
+  apply Continuous.sub
+  · apply Continuous.add
+    · exact (continuous_logGroupDensity n β).comp (by fun_prop)
+    · exact (continuous_logGroupDensity n β).comp (by fun_prop)
+  · exact ((coarseDensity n β).continuous.comp continuous_fst).log (fun p => (coarseDensity_pos n β p.1).ne')
+lemma exp_pairLogDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) :
+    Real.exp (pairLogDensity n β p)=pairWeight n β p.1 p.2/coarseDensity n β p.1 := by
+  simp only [pairLogDensity,Real.exp_sub,Real.exp_add,logGroupDensity,
+    Real.exp_log (groupWeight_pos n β _ _ _),Real.exp_log (coarseDensity_pos n β _),pairWeight,ContinuousMap.coe_mk]
+
+def pairReplicaLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × PairField n) :=
+  (volume : Measure (CoarseConfig n × PairField n)).tilted (pairLogDensity n β)
+instance pairReplicaLaw_probability (n : ℕ) (β : ℝ) : IsProbabilityMeasure (pairReplicaLaw n β) :=
+  isProbabilityMeasure_tilted (IntegralKernel.integrable_continuous_fun _ (continuous_pairLogDensity n β).rexp)
+
+lemma measurePreserving_pair_groupReplicaLaw (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun p : CoarseConfig n × (Field n × Field n) => (p.1,pairFieldEquiv n p.2))
+      (groupReplicaLaw n β) (pairReplicaLaw n β) := by
+  have hm := (MeasurePreserving.id (volume : Measure (CoarseConfig n))).prod (measurePreserving_pairFieldEquiv n)
+  have h:=measurePreserving_tilted_measurable hm (pairLogDensity n β) (continuous_pairLogDensity n β).measurable
+  have he : pairLogDensity n β ∘ Prod.map id (pairFieldEquiv n)=
+      sharedReplicaLogWeight volume (logGroupDensity n β) := by
+    funext p
+    simp only [Function.comp_apply,Prod.map_apply,id_eq,pairLogDensity,pairFieldEquiv,
+      sharedReplicaLogWeight,fiberLogPartition_logGroupDensity]
+    rfl
+  rw [he] at h
+  exact h
+
+lemma integral_exp_pairLogDensity (n : ℕ) (β : ℝ) :
+    (∫p,Real.exp (pairLogDensity n β p))=∫U,fineDensity n β U := by
+  rw [Measure.volume_eq_prod,integral_prod _
+    (IntegralKernel.integrable_continuous_fun _ (continuous_pairLogDensity n β).rexp)]
+  simp_rw [exp_pairLogDensity,integral_div,integral_pairWeight]
+  have he (c : CoarseConfig n) : (coarseDensity n β c)^2/coarseDensity n β c=coarseDensity n β c := by
+    rw [pow_two,mul_div_cancel_right₀ _ (coarseDensity_pos n β c).ne']
+  simp_rw [he]
+  exact partition_preserved n β
+
+/-- The joint law still has one inverse conditional partition, even after
+pairing coordinates and reducing redundant gauge variables. -/
+theorem pairReplicaLaw_eq (n : ℕ) (β : ℝ) :
+    pairReplicaLaw n β=volume.withDensity (fun p => ENNReal.ofReal
+      (pairWeight n β p.1 p.2/(coarseDensity n β p.1*(∫U,fineDensity n β U)))) := by
+  unfold pairReplicaLaw Measure.tilted
+  rw [integral_exp_pairLogDensity]
+  congr 1
+  funext p
+  rw [exp_pairLogDensity,div_div]
+
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+
+/-- The common mask is invariant under every coordinatewise replica exchange. -/
+def pairBad (n : ℕ) (r : ℝ) (v : PairField n) : Finset (CoTreeLink n) := CoordinatePattern.bad (pairGood r) v
+lemma pairBad_eq (n : ℕ) (r : ℝ) (v : PairField n) :
+    pairBad n r v=replicaBad n r (fun l => (v l).1,fun l => (v l).2) := by
+  ext l
+  simp only [pairBad,CoordinatePattern.bad,pairGood,Finset.mem_filter,Finset.mem_univ,true_and,
+    Set.mem_prod,not_and_or,replicaBad,Finset.mem_union,groupBad]
+
+def pairSwap (n : ℕ) (S : Finset (CoTreeLink n)) (v : PairField n) : PairField n :=
+  fun l => if l∈S then (v l).swap else v l
+lemma pairBad_swap (n : ℕ) (r : ℝ) (S : Finset (CoTreeLink n)) (v : PairField n) :
+    pairBad n r (pairSwap n S v)=pairBad n r v := by
+  ext l
+  simp only [pairBad,CoordinatePattern.bad,Finset.mem_filter,Finset.mem_univ,true_and]
+  by_cases hl : l∈S
+  · change (if l∈S then (v l).swap else v l)∉pairGood r ↔ v l∉pairGood r
+    rw [ite_eq_left hl]
+    change (¬((v l).2∈chartBall r ∧ (v l).1∈chartBall r)) ↔
+      ¬((v l).1∈chartBall r ∧ (v l).2∈chartBall r)
+    exact not_congr and_comm
+  · simp only [pairSwap,hl,↓reduceIte]
+lemma measurePreserving_pairSwap (n : ℕ) (S : Finset (CoTreeLink n)) :
+    MeasurePreserving (pairSwap n S) (volume : Measure (PairField n)) volume := by
+  change MeasurePreserving (fun v : PairField n => fun l => if l∈S then (v l).swap else v l)
+    (Measure.pi fun _ : CoTreeLink n => (su2Haar.prod su2Haar))
+    (Measure.pi fun _ : CoTreeLink n => (su2Haar.prod su2Haar))
+  apply measurePreserving_pi (fun _ : CoTreeLink n => (su2Haar.prod su2Haar))
+    (fun _ : CoTreeLink n => (su2Haar.prod su2Haar))
+    (f:=fun l (z : SU2 × SU2) => if l∈S then z.swap else z)
+  intro l
+  by_cases hl : l∈S
+  · simp only [hl,↓reduceIte]
+    exact Measure.measurePreserving_swap
+  · simp only [hl,↓reduceIte]
+    exact MeasurePreserving.id (su2Haar.prod su2Haar)
+
+/-- Conditional pair law at one fixed retained background. -/
+def pairConditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) : Measure (PairField n) :=
+  volume.tilted (fun v => Real.log (pairWeight n β c v))
+instance pairConditionalLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    IsProbabilityMeasure (pairConditionalLaw n β c) := by
+  apply isProbabilityMeasure_tilted
+  simpa only [Real.exp_log (pairWeight_pos n β c _)] using (integrable_continuous volume (pairWeight n β c))
+
+lemma measurePreserving_pair_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    MeasurePreserving (pairFieldEquiv n)
+      ((groupLaw n β c (referenceField n c)).prod (groupLaw n β c (referenceField n c)))
+      (pairConditionalLaw n β c) := by
+  have hm:=measurePreserving_pairFieldEquiv n
+  have h:=measurePreserving_tilted_measurable hm (fun v => Real.log (pairWeight n β c v))
+    (pairWeight n β c).continuous.measurable.log
+  have he : (fun v => Real.log (pairWeight n β c v)) ∘ pairFieldEquiv n=
+      (fun p : Field n × Field n => logGroupDensity n β (c,p.1)+logGroupDensity n β (c,p.2)) := by
+    funext p
+    change Real.log (groupWeight n β c (referenceField n c) p.1*groupWeight n β c (referenceField n c) p.2)=_
+    rw [Real.log_mul (groupWeight_pos n β c _ _).ne' (groupWeight_pos n β c _ _).ne']
+    rfl
+  rw [he] at h
+  have hf:=sharedReplica_fiber (volume : Measure (Field n)) (logGroupDensity n β)
+    (continuous_logGroupDensity n β) c
+  change (volume.prod volume).tilted
+    (fun p : Field n × Field n => (logGroupDensity n β (c,p.1)+logGroupDensity n β (c,p.2))+
+      (-fiberLogPartition volume (logGroupDensity n β) c))=_ at hf
+  rw [tilted_add_const,←groupLaw_eq_tilted_logGroupDensity] at hf
+  rw [hf] at h
+  exact h
+
+/-- The paired conditional representation is exact before the coarse average. -/
+theorem integral_pairReplicaLaw (n : ℕ) (β : ℝ)
+    (F : CoarseConfig n × PairField n → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂pairReplicaLaw n β)=∫c,∫v,F (c,v) ∂pairConditionalLaw n β c ∂coarseLaw n β := by
+  have hm:=measurePreserving_pair_groupReplicaLaw n β
+  have he:=integral_map (μ:=groupReplicaLaw n β) hm.measurable.aemeasurable hF.aestronglyMeasurable
+  rw [hm.map_eq] at he
+  rw [he,integral_groupReplicaLaw n β (fun p => F (p.1,pairFieldEquiv n p.2))
+    (hF.comp hm.measurable) C (fun p => hFC (p.1,pairFieldEquiv n p.2))]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro c
+  have hc:=measurePreserving_pair_conditionalLaw n β c
+  have hcF : Measurable (fun v => F (c,v)) := hF.comp (measurable_const.prodMk measurable_id)
+  have hcI:=integral_map (μ:=(groupLaw n β c (referenceField n c)).prod (groupLaw n β c (referenceField n c)))
+    hc.measurable.aemeasurable hcF.aestronglyMeasurable
+  rw [hc.map_eq] at hcI
+  exact hcI.symm
+
+/-- Exact elimination of a common good region, leaving the original pair
+pattern and all held physical coordinates available. -/
+def pairEliminatedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : PairField n) : ℝ :=
+  let _ := pairGood_probability hr hrπ.le
+  CoordinatePattern.eliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (pairWeight n β c) v
+
+def pairEliminatedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) : Measure (PairField n) :=
+  volume.tilted (fun v => Real.log (pairEliminatedWeight n β c hr hrπ s v))
+
+lemma integral_pairEliminatedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hs : ∀B,Disjoint (s B) B) :
+    (∫v,pairEliminatedWeight n β c hr hrπ s v)=(coarseDensity n β c)^2 := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_eliminatedWeight (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs (pairWeight n β c)
+  have hμ : (Measure.pi fun _ : CoTreeLink n => su2Haar.prod su2Haar)=(volume : Measure (PairField n)) := rfl
+  rw [hμ] at h
+  exact h.trans (integral_pairWeight n β c)
+
+lemma pairEliminatedLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) : IsProbabilityMeasure (pairEliminatedLaw n β c hr hrπ s) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.eliminatedLaw_probability _ _ (measurableSet_pairGood hrπ.le) s
+    (pairWeight n β c) (pairWeight_pos n β c)
+
+/-- Patternwise retained moments preserve the original conditional Wilson pair
+law; the bad-coordinate reference is not split into independent replicas. -/
+theorem setIntegral_pairEliminatedLaw_pattern (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (hs : ∀B,Disjoint (s B) B)
+    (F : C(PairField n,ℝ)) (B : Finset (CoTreeLink n)) (hF : DependsOn (s B)ᶜ F) :
+    (∫v in {v | pairBad n r v=B},F v ∂pairEliminatedLaw n β c hr hrπ s)=
+      ∫v in {v | pairBad n r v=B},F v ∂pairConditionalLaw n β c := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.setIntegral_eliminatedLaw_pattern _ _ (measurableSet_pairGood hrπ.le) s hs
+    (pairWeight n β c) F (pairWeight_pos n β c) B hF
+
 
 end Retained
 

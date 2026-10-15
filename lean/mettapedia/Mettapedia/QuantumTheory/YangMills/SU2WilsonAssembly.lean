@@ -1425,6 +1425,54 @@ theorem covariance_conditional_invariant (n : ℕ) (β : ℝ) (c : CoarseConfig 
     (fun g U => by simp only [H, ContinuousMap.mul_apply, ContinuousMap.sub_apply,
       ContinuousMap.const_apply, hF, hG])
 
+open StrongCouplingCrossing SU2WilsonBlockPilot WilsonDyadicGeometry WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Gauge-reduced coordinates, with the redundant tree variables integrated
+through the exact Haar-preserving triangular change of coordinates. -/
+def rootedCoordinates (n : ℕ) (f : Fluctuation n) : Field n :=
+  cotreeShift n ((rawJoin n).symm f).1 ((rawJoin n).symm f).2
+
+lemma continuous_rawJoin_symm (n : ℕ) : Continuous (rawJoin n).symm := by
+  change Continuous (fun f : Fluctuation n => ((f.1,fun l : TreeUnusedLink n => f.2 l.val),
+    fun l : CoTreeLink n => f.2 l.val))
+  fun_prop
+
+lemma continuous_rootedCoordinates (n : ℕ) : Continuous (rootedCoordinates n) :=
+  (continuous_cotreeShift n).comp (continuous_rawJoin_symm n)
+
+lemma measurePreserving_rootedCoordinates (n : ℕ) :
+    MeasurePreserving (rootedCoordinates n) (volume : Measure (Fluctuation n)) (volume : Measure (Field n)) := by
+  have h := ((measurePreserving_snd (μ:= (volume : Measure (Coordinates n)))
+    (ν:= (volume : Measure (Field n)))).comp (measurePreserving_shift n)).comp (measurePreserving_rawJoin n).symm
+  exact h
+
+lemma sectionField_rootedCoordinates (n : ℕ) (c : CoarseConfig n) (f : Fluctuation n) :
+    sectionField n c (rootedCoordinates n f)=gaugeFix (chart n (c,f)) := by
+  have h := gaugeFix_chart n c ((rawJoin n).symm f).1 ((rawJoin n).symm f).2
+  simpa only [rootedCoordinates,Prod.mk.eta,MeasurableEquiv.apply_symm_apply] using h.symm
+
+lemma reducedWeight_rootedCoordinates (n : ℕ) (β : ℝ) (c : CoarseConfig n) (f : Fluctuation n) :
+    reducedWeight n β c (rootedCoordinates n f)=fineDensity n β (chart n (c,f)) := by
+  change fineDensity n β (sectionField n c (rootedCoordinates n f))=_
+  rw [sectionField_rootedCoordinates]
+  exact fineDensity_gauge n β (coordinateGauge (chart n (c,f))) (chart n (c,f))
+
+/-- Exact normalized gauge reduction for every measurable field event. -/
+theorem measurePreserving_rooted_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    MeasurePreserving (rootedCoordinates n) (conditionalLaw n β c) (reducedLaw n β c) := by
+  have h := measurePreserving_tilted_measurable (measurePreserving_rootedCoordinates n)
+    (fun v => Real.log (reducedWeight n β c v)) (reducedWeight n β c).continuous.measurable.log
+  have he : (fun v => Real.log (reducedWeight n β c v)) ∘ rootedCoordinates n=
+      (fun f => logFiberDensity n β (c,f)) := by
+    funext f
+    simp only [Function.comp_apply,reducedWeight_rootedCoordinates,logFiberDensity]
+  rw [he,←conditionalLaw_eq_tilted_logFiberDensity] at h
+  rw [reducedLaw,normalizedLaw_eq_tilted_log _ _ (reducedWeight_pos n β c)]
+  exact h
+
+
 end TreeGauge
 
 namespace SkeletonGauge

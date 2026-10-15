@@ -5922,6 +5922,170 @@ lemma groupWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u v : Field n) 
   exact reducedWeight_pos n β c (v*u)
 
 
+/-! ## Exact relative-coordinate laws and shared replicas -/
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Original retained-background conditional law in relative group coordinates. -/
+def groupLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) : Measure (Field n) :=
+  normalizedLaw volume (groupWeight n β c u)
+instance groupLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) :
+    IsProbabilityMeasure (groupLaw n β c u) :=
+  isProbabilityMeasure_normalizedLaw volume _ (groupWeight_pos n β c u)
+
+def relativeCoordinates (n : ℕ) (u : Field n) (f : Fluctuation n) : Field n :=
+  rootedCoordinates n f*u⁻¹
+lemma continuous_relativeCoordinates (n : ℕ) (u : Field n) : Continuous (relativeCoordinates n u) :=
+  (continuous_rootedCoordinates n).mul continuous_const
+
+lemma measurePreserving_relativeCoordinates (n : ℕ) (u : Field n) :
+    MeasurePreserving (relativeCoordinates n u) (volume : Measure (Fluctuation n)) (volume : Measure (Field n)) :=
+  (measurePreserving_mul_right volume u⁻¹).comp (measurePreserving_rootedCoordinates n)
+
+lemma groupWeight_relativeCoordinates (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (f : Fluctuation n) :
+    groupWeight n β c u (relativeCoordinates n u f)=fineDensity n β (chart n (c,f)) := by
+  change reducedWeight n β c ((rootedCoordinates n f*u⁻¹)*u)=_
+  rw [inv_mul_cancel_right]
+  exact reducedWeight_rootedCoordinates n β c f
+
+/-- Relative translation preserves the exact conditional partition and all
+measurable events, with no small-field or curvature hypothesis. -/
+theorem measurePreserving_relative_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) :
+    MeasurePreserving (relativeCoordinates n u) (conditionalLaw n β c) (groupLaw n β c u) := by
+  have h := measurePreserving_tilted_measurable (measurePreserving_relativeCoordinates n u)
+    (fun v => Real.log (groupWeight n β c u v)) (groupWeight n β c u).continuous.measurable.log
+  have he : (fun v => Real.log (groupWeight n β c u v)) ∘ relativeCoordinates n u=
+      (fun f => logFiberDensity n β (c,f)) := by
+    funext f
+    simp only [Function.comp_apply,groupWeight_relativeCoordinates,logFiberDensity]
+  rw [he,←conditionalLaw_eq_tilted_logFiberDensity] at h
+  rw [groupLaw,normalizedLaw_eq_tilted_log _ _ (groupWeight_pos n β c u)]
+  exact h
+
+/-- Both fluctuations are reduced at the same fixed background. -/
+theorem measurePreserving_relative_replica_fiber (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) :
+    MeasurePreserving (fun p : Fluctuation n × Fluctuation n =>
+      (relativeCoordinates n u p.1,relativeCoordinates n u p.2))
+      ((conditionalLaw n β c).prod (conditionalLaw n β c))
+      ((groupLaw n β c u).prod (groupLaw n β c u)) :=
+  (measurePreserving_relative_conditionalLaw n β c u).prod
+    (measurePreserving_relative_conditionalLaw n β c u)
+
+
+lemma continuous_referenceField (n : ℕ) : Continuous (referenceField n) := by
+  apply continuous_pi
+  intro l
+  unfold referenceField referenceLift
+  split_ifs <;> fun_prop
+
+/-- Actual logarithmic Wilson density in relative rooted coordinates. -/
+def logGroupDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × Field n) : ℝ :=
+  Real.log (groupWeight n β p.1 (referenceField n p.1) p.2)
+
+lemma continuous_logGroupDensity (n : ℕ) (β : ℝ) : Continuous (logGroupDensity n β) := by
+  have hp : ∀p : CoarseConfig n × Field n,0<groupWeight n β p.1 (referenceField n p.1) p.2 :=
+    fun p => groupWeight_pos n β p.1 (referenceField n p.1) p.2
+  apply Continuous.log _ (fun p => (hp p).ne')
+  change Continuous (fun p : CoarseConfig n × Field n =>
+    fineDensity n β (sectionField n p.1 (p.2*referenceField n p.1)))
+  apply (fineDensity n β).continuous.comp
+  change Continuous (fun p : CoarseConfig n × Field n =>
+    chart n (p.1,rawJoin n ((1,1),p.2*referenceField n p.1)))
+  exact (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+    (continuous_fst.prodMk ((continuous_rawJoin n).comp
+      (continuous_const.prodMk (continuous_snd.mul ((continuous_referenceField n).comp continuous_fst)))))
+
+lemma measurable_relativeCoordinates_background (n : ℕ) :
+    Measurable (fun p : CoarseConfig n × Fluctuation n => relativeCoordinates n (referenceField n p.1) p.2) :=
+  (((continuous_rootedCoordinates n).comp continuous_snd).mul
+    (((continuous_referenceField n).comp continuous_fst).inv)).measurable
+
+def groupReplicaLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × (Field n × Field n)) :=
+  sharedReplicaLaw volume volume (logGroupDensity n β)
+instance groupReplicaLaw_probability (n : ℕ) (β : ℝ) : IsProbabilityMeasure (groupReplicaLaw n β) :=
+  isProbabilityMeasure_sharedReplicaLaw volume volume _ (continuous_logGroupDensity n β)
+
+def relativeReplicaCoordinates (n : ℕ) (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+    CoarseConfig n × (Field n × Field n) :=
+  (p.1,(relativeCoordinates n (referenceField n p.1) p.2.1,
+    relativeCoordinates n (referenceField n p.1) p.2.2))
+
+/-- The retained field keeps its actual generated distribution. -/
+theorem measurePreserving_relative_replicaLaw (n : ℕ) (β : ℝ) :
+    MeasurePreserving (relativeReplicaCoordinates n) (replicaLaw n β) (groupReplicaLaw n β) := by
+  have h:=measurePreserving_sharedReplica_fiber_map
+    (volume : Measure (CoarseConfig n)) (volume : Measure (Fluctuation n)) (volume : Measure (Field n))
+    (fun c => relativeCoordinates n (referenceField n c)) (measurable_relativeCoordinates_background n)
+    (fun c => measurePreserving_relativeCoordinates n (referenceField n c))
+    (logGroupDensity n β) (continuous_logGroupDensity n β)
+  have he : (fun p : CoarseConfig n × Fluctuation n =>
+      logGroupDensity n β (p.1,relativeCoordinates n (referenceField n p.1) p.2))=logFiberDensity n β := by
+    funext p
+    simp only [logGroupDensity,groupWeight_relativeCoordinates,logFiberDensity]
+  rw [he] at h
+  exact h
+
+open scoped ENNReal
+
+lemma integral_groupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) :
+    (∫v,groupWeight n β c u v)=coarseDensity n β c := by
+  have hm:=measurePreserving_relativeCoordinates n u
+  have h:=integral_map (μ:=(volume : Measure (Fluctuation n))) hm.measurable.aemeasurable
+    (groupWeight n β c u).continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq] at h
+  rw [h]
+  simp_rw [groupWeight_relativeCoordinates]
+  rfl
+
+lemma fiberLogPartition_logGroupDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    fiberLogPartition volume (logGroupDensity n β) c=Real.log (coarseDensity n β c) := by
+  unfold fiberLogPartition logGroupDensity
+  simp_rw [Real.exp_log (groupWeight_pos n β c _ _)]
+  rw [integral_groupWeight]
+
+lemma integral_logGroupDensity (n : ℕ) (β : ℝ) :
+    (∫p,Real.exp (logGroupDensity n β p) ∂volume.prod volume)=∫U,fineDensity n β U := by
+  rw [integral_prod _ (IntegralKernel.integrable_continuous_fun _ (continuous_logGroupDensity n β).rexp)]
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _ _),integral_groupWeight]
+  exact partition_preserved n β
+
+/-- Relative rooted coordinates preserve both exact normalizers of the
+shared-background replica density. -/
+theorem groupReplicaLaw_eq (n : ℕ) (β : ℝ) :
+    groupReplicaLaw n β=(volume.prod (volume.prod volume)).withDensity (fun p => ENNReal.ofReal
+      (groupWeight n β p.1 (referenceField n p.1) p.2.1*groupWeight n β p.1 (referenceField n p.1) p.2.2/
+        (coarseDensity n β p.1*(∫U,fineDensity n β U)))) := by
+  rw [groupReplicaLaw,sharedReplicaLaw_eq_withDensity volume volume _ (continuous_logGroupDensity n β)]
+  congr 1
+  funext p
+  rw [integral_logGroupDensity]
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _ _),integral_groupWeight]
+
+lemma groupLaw_eq_tilted_logGroupDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    groupLaw n β c (referenceField n c)=volume.tilted (fun v => logGroupDensity n β (c,v)) :=
+  normalizedLaw_eq_tilted_log _ _ (groupWeight_pos n β c _)
+
+lemma coarseLaw_eq_groupMarginal (n : ℕ) (β : ℝ) :
+    coarseLaw n β=fiberMarginal volume volume (logGroupDensity n β) := by
+  rw [coarseLaw,normalizedLaw_eq_tilted_log volume (coarseDensity n β) (coarseDensity_pos n β)]
+  unfold fiberMarginal
+  congr 1
+  funext c
+  exact (fiberLogPartition_logGroupDensity n β c).symm
+
+lemma integral_groupReplicaLaw (n : ℕ) (β : ℝ)
+    (F : CoarseConfig n × (Field n × Field n) → ℝ) (hF : Measurable F)
+    (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂groupReplicaLaw n β)=
+      ∫c,∫p,F (c,p) ∂(groupLaw n β c (referenceField n c)).prod (groupLaw n β c (referenceField n c))
+        ∂coarseLaw n β := by
+  rw [groupReplicaLaw,integral_sharedReplicaLaw_bounded volume volume _ (continuous_logGroupDensity n β) F hF C hFC]
+  simp_rw [←groupLaw_eq_tilted_logGroupDensity]
+  rw [←coarseLaw_eq_groupMarginal]
+
+
 def frozenGroupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n)
     (s : Finset (CoTreeLink n)) (b : Field n) : C(s → SU2,ℝ) :=
   ⟨fun u => reducedWeight n β c (Function.updateFinset b s u*v),

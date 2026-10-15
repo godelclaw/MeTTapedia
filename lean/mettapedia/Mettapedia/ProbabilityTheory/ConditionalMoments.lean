@@ -1277,6 +1277,15 @@ lemma cond_prod_univ {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   unfold ProbabilityTheory.cond
   rw [Measure.prod_prod,measure_univ,one_mul,←Measure.prod_restrict,Measure.restrict_univ,Measure.prod_smul_right]
 
+lemma cond_prod_rectangle {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+    (μ : Measure X) (ν : Measure Y) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (s : Set X) (t : Set Y) :
+    ProbabilityTheory.cond (μ.prod ν) (s ×ˢ t)=
+      (ProbabilityTheory.cond μ s).prod (ProbabilityTheory.cond ν t) := by
+  unfold ProbabilityTheory.cond
+  rw [Measure.prod_prod,Measure.prod_smul_left,Measure.prod_smul_right,Measure.prod_restrict,smul_smul]
+  rw [ENNReal.mul_inv (Or.inr (measure_ne_top ν t)) (Or.inl (measure_ne_top μ s))]
+
 end ConditioningProducts
 
 /-! ## Exponential moments from tilted means -/
@@ -2018,6 +2027,49 @@ lemma integral_abs_covariance_replica (H F G : X × Y → ℝ)
   rw [integral_const_mul]
 
 end SharedFibers
+
+section SharedReplicaTransport
+variable {X Y Z : Type*}
+  [TopologicalSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X] [SecondCountableTopology X]
+  [TopologicalSpace Y] [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y] [SecondCountableTopology Y]
+  [TopologicalSpace Z] [CompactSpace Z] [MeasurableSpace Z] [BorelSpace Z] [SecondCountableTopology Z]
+  (μ : Measure X) (ν : Measure Y) (ξ : Measure Z)
+  [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] [IsProbabilityMeasure ξ]
+
+omit [CompactSpace Y] [BorelSpace Y] in
+/-- A measurable family of exact fiber maps transports the shared replica
+law, including its inverse fiber partition. No injectivity is required. -/
+theorem measurePreserving_sharedReplica_fiber_map
+    (f : X → Y → Z) (hf : Measurable (Function.uncurry f))
+    (hfm : ∀x,MeasurePreserving (f x) ν ξ)
+    (H : X × Z → ℝ) (hH : Continuous H) :
+    MeasurePreserving (fun p : X × (Y × Y) => (p.1,(f p.1 p.2.1,f p.1 p.2.2)))
+      (sharedReplicaLaw μ ν (fun p => H (p.1,f p.1 p.2))) (sharedReplicaLaw μ ξ H) := by
+  let K := fun p : X × Y => H (p.1,f p.1 p.2)
+  have hpart (x : X) : fiberLogPartition ν K x=fiberLogPartition ξ H x := by
+    unfold fiberLogPartition
+    congr 1
+    have hg : Measurable (fun z => Real.exp (H (x,z))) :=
+      hH.measurable.exp.comp (measurable_const.prodMk measurable_id)
+    have he := integral_map (μ:=ν) (hfm x).measurable.aemeasurable hg.aestronglyMeasurable
+    rw [(hfm x).map_eq] at he
+    exact he.symm
+  have hp : MeasurePreserving (fun p : X × (Y × Y) => (p.1,(f p.1 p.2.1,f p.1 p.2.2)))
+      (μ.prod (ν.prod ν)) (μ.prod (ξ.prod ξ)) := by
+    apply (MeasurePreserving.id μ).skew_product (g:=fun x (p : Y × Y) => (f x p.1,f x p.2))
+    · exact (hf.comp (measurable_fst.prodMk measurable_snd.fst)).prodMk
+        (hf.comp (measurable_fst.prodMk measurable_snd.snd))
+    · exact ae_of_all _ (fun x => ((hfm x).prod (hfm x)).map_eq)
+  have he : (sharedReplicaLogWeight ξ H) ∘
+      (fun p : X × (Y × Y) => (p.1,(f p.1 p.2.1,f p.1 p.2.2)))=
+      sharedReplicaLogWeight ν K := by
+    funext p
+    simp only [Function.comp_apply,sharedReplicaLogWeight,hpart,K]
+  have h:=measurePreserving_tilted_measurable hp (sharedReplicaLogWeight ξ H)
+    (continuous_sharedReplicaLogWeight ξ H hH).measurable
+  rw [he] at h
+  exact h
+end SharedReplicaTransport
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments
 
