@@ -171,6 +171,18 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0NativeEndFaces.native_end_faces` derives two distinct source pentagons,
+each becoming a target hexagon, from native endpoint admission. All six
+ordered sectors belong to distinct actual source faces; only sectors two
+and five gain a perimeter dart. No favourable facial pattern is supplied.
+`AlternatingFaceRegionParity.cycle_encloses_another_pentagon` constructs
+both connected facial sides of any actual bichromatic source cycle and
+chooses the side containing a marked pentagon. Its pentagon count is even,
+so that side contains an actual second pentagon. The argument reuses
+facial incidence and alternating-cycle parity. An intersection of two such
+sides need not have bichromatic boundary and is not assigned this parity
+conclusion. A useful joint exchange across odd-face overlaps remains open.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the

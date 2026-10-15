@@ -40,7 +40,7 @@ variable {V I L : Type*} [Fintype V] [DecidableEq V]
   [Fintype I] [DecidableEq I] [Fintype L] [DecidableEq L]
   (outside : OpenTangleData V I L) (seam : L ≃ Fin 6)
 
-private theorem right_face_card {W J : Type*} [Fintype W] [DecidableEq W]
+theorem right_face_card {W J : Type*} [Fintype W] [DecidableEq W]
     [Fintype J] [DecidableEq J] (piece : OpenTangleData W J (Fin 6)) (p : Fin 6) :
     (Finset.univ.filter fun d : J ⊕ Fin 6 =>
       (outside.composeRotationSystem piece seam).phi.SameCycle

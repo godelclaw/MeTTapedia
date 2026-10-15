@@ -11,6 +11,8 @@ import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
 import Mettapedia.GraphTheory.FourColor.L0JunctionPlacement
 import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
 import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
+import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
+import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -351,7 +353,34 @@ run_cmd do
        ``L0CanonicalSourceField.first_profile_extends_path]),
     (``L0CanonicalSourceField.rim_or_source_profile,
       [``L0CanonicalSourceField.trapped_class_supplies_source_field,
-       ``L0RimCoclosure.physical_ready_repair])]
+       ``L0RimCoclosure.physical_ready_repair]),
+    (``L0NativeShoreGeometry.right_face_card,
+      [``OpenTangleInteriorFaces.right_sameCycle]),
+    (``L0NativeEndFaces.perimeter_change,
+      [``L0NativeShoreGeometry.right_face_card,
+       ``OpenTangleInteriorFaces.face_card_split,
+       ``OpenTanglePortReplacement.exterior_sameCycle_iff]),
+    (``L0NativeEndFaces.sector_sameCycle_iff,
+      [``OpenTangleInteriorFaces.right_sameCycle]),
+    (``L0NativeEndFaces.end_face_sizes,
+      [``L0NativeEndFaces.perimeter_change]),
+    (``L0NativeEndFaces.native_end_faces,
+      [``L0NativeEndFaces.end_face_sizes,
+       ``L0NativeEndFaces.sector_sameCycle_iff,
+       ``L0NativeShoreGeometry.connected_and_cyclic]),
+    (``AlternatingFaceRegionParity.selected_dart_sum, []),
+    (``AlternatingFaceRegionParity.perimeter_parity,
+      [``AlternatingFaceRegionParity.selected_dart_sum,
+       ``GoertzelV24KauffmanZeroFaceParity.sum_orbitFaceParityBoundary_eq_sum_darts]),
+    (``AlternatingFaceRegionParity.even_pentagons,
+      [``AlternatingFaceRegionParity.perimeter_parity,
+       ``GoertzelV24KauffmanZeroFaceParity.even_scalarSupport_of_mem_f2CycleSpace_of_colorPair]),
+    (``AlternatingFaceRegionParity.another_pentagon,
+      [``AlternatingFaceRegionParity.even_pentagons]),
+    (``AlternatingFaceRegionParity.cycle_encloses_another_pentagon,
+      [``GoertzelV24PrimalCycleFacialBond.exists_faceSet_bond_of_isCycle,
+       ``AlternatingFaceRegionParity.even_pentagons,
+       ``AlternatingFaceRegionParity.another_pentagon])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

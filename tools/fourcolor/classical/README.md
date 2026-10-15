@@ -4818,3 +4818,23 @@ bounded runtime claim. `first_profile_not_ready` confirms that the source
 branch is still a real obstruction to resolve. The apparent split of the
 port-pair observations into two triples is not a graph separator. Native
 geometric unlocking remains open, with no reduction or coverage credit.
+
+### Marked native pentagons and alternating-region parity
+
+`L0NativeEndFaces.native_end_faces` derives two distinct actual source
+pentagons from native endpoint admission, without a supplied face pattern.
+Every ordered sector belongs to its own source face. Only sectors two
+and five gain one perimeter dart, so the source/target face bounds force
+those sectors to change from five to six.
+
+`AlternatingFaceRegionParity.cycle_encloses_another_pentagon` reuses
+facial incidence and alternating-cycle parity to construct both connected
+facial sides of an actual bichromatic source cycle. The side containing
+a marked pentagon has an even pentagon count, hence contains another
+pentagon. The proof is uniform in region area and cycle length and adds
+no region or colouring table.
+
+These are necessary geometric facts, with no new repair or coverage
+credit. The intersection of two alternating pockets need not itself have
+bichromatic boundary; no parity or unlocking conclusion is inferred for
+that intersection. Joint geometric progress remains open.

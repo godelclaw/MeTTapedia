@@ -1,6 +1,7 @@
 import Mettapedia.GraphTheory.FourColor.AdjacentPairFacialTail
 import Mettapedia.GraphTheory.FourColor.AdjacentPairLockedGeometry
 import Mettapedia.GraphTheory.FourColor.AgreementHullPrismControl
+import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.BoundaryViabilityChecks
 import Mettapedia.GraphTheory.FourColor.BoundedInterfacePumpingAudit
 import Mettapedia.GraphTheory.FourColor.BranchingInterfaceObstruction
@@ -92,6 +93,7 @@ import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
+import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit
 import Mettapedia.GraphTheory.FourColor.MarkedSquareBoundaryPhysical
