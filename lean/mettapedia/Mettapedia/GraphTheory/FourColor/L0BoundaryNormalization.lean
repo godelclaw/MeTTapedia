@@ -25,6 +25,44 @@ variable {V I P : Type u} [Fintype V] [Fintype I] [Fintype P]
 
 noncomputable section
 
+/-- Reverse the traversal direction while keeping port zero fixed. -/
+def reflection : Equiv.Perm (Fin 6) where
+  toFun := ![0,5,4,3,2,1]
+  invFun := ![0,5,4,3,2,1]
+  left_inv := by decide +kernel
+  right_inv := by decide +kernel
+
+@[simp] theorem reflection_twice (p : Fin 6) : reflection (reflection p) = p :=
+  reflection.left_inv p
+
+theorem reflection_rotate : ∀ p : Fin 6,
+    reflection (finRotate 6 (reflection p)) = (finRotate 6)⁻¹ p := by
+  decide +kernel
+
+theorem reflection_crossing : ∀ a b c d : Fin 6,
+    ChordsCross a b c d →
+      ChordsCross (reflection a) (reflection b) (reflection c) (reflection d) := by
+  decide +kernel
+
+/-- Noncrossing is insensitive to the direction in which the six original
+ports are traversed. The physical field and its port names stay fixed. -/
+theorem noncrossing_of_reflected_order (T : PortTangle V I P) (order : Fin 6 ≃ P)
+    (hcubic : IsCubic T) (c : Coloring T) (proper : IsProper c) (pair : TaitColorPair)
+    (noncrossing : IsNoncrossingMatching
+      (orderedPhysicalMate (reflection.trans order) T hcubic c proper pair)) :
+    IsNoncrossingMatching (orderedPhysicalMate order T hcubic c proper pair) := by
+  have reflected (p : Fin 6) :
+      orderedPhysicalMate (reflection.trans order) T hcubic c proper pair (reflection p) =
+        reflection (orderedPhysicalMate order T hcubic c proper pair p) := by
+    change reflection (order.symm (physicalMate T hcubic c proper pair
+      (order (reflection (reflection p))))) = _
+    rw [reflection_twice]
+    rfl
+  intro p q crossing
+  apply noncrossing (reflection p) (reflection q)
+  rw [reflected,reflected]
+  exact reflection_crossing _ _ _ _ crossing
+
 /-- A current matching supplies the decreasing step on the complete field. -/
 theorem physical_progress (T : PortTangle V I P) (order : Fin 6 ≃ P)
     (hcubic : IsCubic T) (c : Coloring T) (proper : IsProper c)

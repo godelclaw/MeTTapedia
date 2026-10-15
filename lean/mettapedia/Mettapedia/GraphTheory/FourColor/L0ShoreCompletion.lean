@@ -2,6 +2,8 @@ import Mettapedia.GraphTheory.FourColor.VertexShoreKempeTransport
 import Mettapedia.GraphTheory.FourColor.OpenTangleVertexOccurrence
 import Mettapedia.GraphTheory.FourColor.FullereneL0Geometry
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
+import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometry
+import Mettapedia.GraphTheory.FourColor.OpenTangleVertexSideReturn
 
 /-! # Complete the same physical L₀ shore witness
 
@@ -21,11 +23,14 @@ open GoertzelV24RotationCutDartDecomposition GoertzelV24VertexSidePrimalKempeTra
 open GoertzelV24DeletedRegionRotationSplice GoertzelV24ComplementaryShoreBoundaryOrder
 open FullereneL0Geometry FullereneL0ColourContract
 open GoertzelV24PortTanglePhysicalKempeClosure
+open GoertzelV24PortTangleCutParity
 open GoertzelV24PhysicalKempeNoncrossingClosure
 open L0RimCoclosure
 open GoertzelV24FaceOrbitIncidence GoertzelV24FaceDualConnectedness
 open GoertzelV24OrbitFaceTwoSided GoertzelV24OrbitFaceCurvatureBulk
 open GoertzelV24TaitMatchingDecomposition PortTangleKempeHistory
+open GoertzelV24HexagonPairingTargetAwareBoundary GoertzelV24TwoEdgeCutMinimality
+open GoertzelV24RetainedRegionBoundaryOrder OpenTanglePortReplacement
 
 noncomputable section
 attribute [local instance] Classical.propDecidable
@@ -43,6 +48,62 @@ abbrev order := OpenTangleVertexOccurrence.ports data.toRotationSystem deleted i
 abbrev outer := (order data deleted inside occurrence 0).val
 
 abbrev shore := vertexSidePortTangle data (deletedRegionKeep deleted) (outer data deleted inside occurrence)
+
+abbrev exterior := OpenTangleVertexOccurrence.outside data.toRotationSystem deleted inside tree occurrence 0
+
+/-- Native endpoint geometry supplies the reversed boundary order. The
+deleted side is connected because its literal occurrence is the path tree.
+Neither guard depends on a colouring or a successful repair. -/
+theorem native_guards
+    (three : L0ShoreBoundary.ThreeConnectedSource (exterior data deleted inside occurrence)
+      (order data deleted inside occurrence).symm)
+    (small : BridgelessSphericalCubicMapData
+      ((exterior data deleted inside occurrence).composeRotationSystem tree
+        (order data deleted inside occurrence).symm))
+    (oldFaces : ∀ d, 5 ≤ (((exterior data deleted inside occurrence).composeRotationSystem tree
+      (order data deleted inside occurrence).symm).faceOrbit d).card)
+    (newFaces : ∀ d, (((exterior data deleted inside occurrence).composeRotationSystem pentagons
+      (order data deleted inside occurrence).symm).faceOrbit d).card ≤ 6) :
+    (G.induce {v | ¬deletedRegionKeep deleted v}).Connected ∧
+      ∃ boundary : SixPortCyclicBondBoundaryData data.toRotationSystem (deletedRegionKeep deleted),
+        boundary.order = L0BoundaryNormalization.reflection.trans (order data deleted inside occurrence) := by
+  have insideConnected := OpenTangleVertexSideReturn.induce_connected data.toRotationSystem
+    (deletedSideKeep deleted) inside (occurrence.connected tree_connected)
+  have complementConnected : (G.induce {v | ¬deletedRegionKeep deleted v}).Connected := by
+    simpa [GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq,
+      deletedSideKeep,deletedRegionKeep] using insideConnected
+  have code := (L0NativeShoreGeometry.connected_and_cyclic
+    (exterior data deleted inside occurrence) (order data deleted inside occurrence).symm
+    three small oldFaces newFaces).2
+  have cycle_eq : L0ShoreBoundary.cycle = finRotate 6 := by
+    apply Equiv.ext
+    intro p
+    fin_cases p <;> decide +kernel
+  rw [cycle_eq] at code
+  have returned : returnCode (exterior data deleted inside occurrence) =
+      retainedRegionBoundarySuccessor data.toRotationSystem (deletedRegionKeep deleted) :=
+    OpenTangleVertexSideReturn.returnCode_eq data.toRotationSystem
+      (deletedRegionKeep deleted) (outer data deleted inside occurrence)
+  have backwards : (order data deleted inside occurrence).permCongr (finRotate 6)⁻¹ =
+      retainedRegionBoundarySuccessor data.toRotationSystem (deletedRegionKeep deleted) := by
+    apply Equiv.ext
+    intro b
+    have point := congrArg (fun f : Equiv.Perm (Fin 6) =>
+      order data deleted inside occurrence (f ((order data deleted inside occurrence).symm b))) code
+    simpa only [L0ShoreBoundary.shoreReturn,Equiv.permCongr_apply,
+      Equiv.symm_symm,Equiv.apply_symm_apply,Equiv.symm_apply_apply,returned] using point.symm
+  have forward : (L0BoundaryNormalization.reflection.trans (order data deleted inside occurrence)).permCongr
+      (finRotate 6) = retainedRegionBoundarySuccessor data.toRotationSystem (deletedRegionKeep deleted) := by
+    rw [← backwards]
+    apply Equiv.ext
+    intro b
+    change order data deleted inside occurrence
+      (L0BoundaryNormalization.reflection (finRotate 6
+        (L0BoundaryNormalization.reflection ((order data deleted inside occurrence).symm b)))) = _
+    rw [L0BoundaryNormalization.reflection_rotate]
+    rfl
+  exact ⟨complementConnected,⟨L0BoundaryNormalization.reflection.trans
+    (order data deleted inside occurrence),forward⟩,rfl⟩
 
 /-- All exposed half-edges and all retained internal edges read back the
 supplied field. Only the literal three path-edge colours are filled in. -/
@@ -186,22 +247,54 @@ the locked geometric normal form. No rim repair is asserted for the latter. -/
 theorem rim_or_reduced_locked
     (complementConnected : (G.induce {v | ¬deletedRegionKeep deleted v}).Connected)
     (boundary : SixPortCyclicBondBoundaryData data.toRotationSystem (deletedRegionKeep deleted))
-    (ordered : boundary.order = order data deleted inside occurrence)
+    (ordered : boundary.order = L0BoundaryNormalization.reflection.trans (order data deleted inside occurrence))
     (initial : Coloring (shore data deleted inside occurrence)) (proper : IsProper initial) :
     ∃ current : Coloring (shore data deleted inside occurrence),
       History (shore data deleted inside occurrence) initial current ∧ IsProper current ∧
       (Nonempty (Col expanded (orderedWord (order data deleted inside occurrence) current)) ∨
         ReducedLocked data deleted inside occurrence current) := by
-  obtain ⟨current,history,currentProper,normal⟩ := L0BoundaryNormalization.spherical_shore_rim_or_locked
-    data twoSided dual connected sphere cubic rotation (deletedRegionKeep deleted)
-    complementConnected boundary (outer data deleted inside occurrence) initial proper
-  rw [ordered] at normal
+  have noncrossing : ∀ (c : Coloring (shore data deleted inside occurrence)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (order data deleted inside occurrence)
+        (shore data deleted inside occurrence)
+        (isCubic_vertexSidePortTangle _ _ _ cubic) c hc pair) := by
+    intro c hc pair
+    apply L0BoundaryNormalization.noncrossing_of_reflected_order
+      (shore data deleted inside occurrence) (order data deleted inside occurrence) _ c hc pair
+    rw [← ordered]
+    exact orderedPhysicalMate_isNoncrossing data twoSided dual connected sphere cubic rotation
+      (deletedRegionKeep deleted) complementConnected boundary (outer data deleted inside occurrence) c hc pair
+  obtain ⟨current,history,currentProper,normal⟩ := L0BoundaryNormalization.physical_rim_or_locked
+    (shore data deleted inside occurrence) (order data deleted inside occurrence)
+    (isCubic_vertexSidePortTangle _ _ _ cubic) initial proper noncrossing
   rcases normal with rim | locked
   · exact ⟨current,history,currentProper,Or.inl rim⟩
   · obtain ⟨last,finishing,lastProper,_fixed,reduced⟩ :=
       locked_reduced data deleted inside occurrence twoSided dual connected sphere cubic rotation
         current currentProper locked
     exact ⟨last,History.trans _ history finishing,lastProper,Or.inr reduced⟩
+
+/-- The independently admitted native endpoints supply both shore guards
+in their correct orientation. Finishing and geometric normalization retain
+the original six port names and one complete physical colouring history. -/
+theorem native_rim_or_reduced_locked
+    (three : L0ShoreBoundary.ThreeConnectedSource (exterior data deleted inside occurrence)
+      (order data deleted inside occurrence).symm)
+    (small : BridgelessSphericalCubicMapData
+      ((exterior data deleted inside occurrence).composeRotationSystem tree
+        (order data deleted inside occurrence).symm))
+    (oldFaces : ∀ d, 5 ≤ (((exterior data deleted inside occurrence).composeRotationSystem tree
+      (order data deleted inside occurrence).symm).faceOrbit d).card)
+    (newFaces : ∀ d, (((exterior data deleted inside occurrence).composeRotationSystem pentagons
+      (order data deleted inside occurrence).symm).faceOrbit d).card ≤ 6)
+    (initial : Coloring (shore data deleted inside occurrence)) (proper : IsProper initial) :
+    ∃ current : Coloring (shore data deleted inside occurrence),
+      History (shore data deleted inside occurrence) initial current ∧ IsProper current ∧
+      (Nonempty (Col expanded (orderedWord (order data deleted inside occurrence) current)) ∨
+        ReducedLocked data deleted inside occurrence current) := by
+  obtain ⟨complementConnected,boundary,ordered⟩ :=
+    native_guards data deleted inside occurrence three small oldFaces newFaces
+  exact rim_or_reduced_locked data deleted inside occurrence twoSided dual connected sphere cubic rotation
+    complementConnected boundary ordered initial proper
 
 end
 end Mettapedia.GraphTheory.FourColor.L0ShoreCompletion

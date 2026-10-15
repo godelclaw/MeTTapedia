@@ -93,6 +93,21 @@ def replay():
     old = {int(v):ws for v,ws in case['smaller_rotation'].items()}
     new = {int(v):ws for v,ws in case['larger_rotation'].items()}
     retained = sorted(set(old)-set(case['path'])); labels = {v:i for i,v in enumerate(retained)}
+    boundary_darts=[(v,a) for a,v in case['ports']]
+    first_return=[]
+    for root in boundary_darts:
+        dart=root;seen=set()
+        while True:
+            a,b=dart
+            if b in labels:a,b=b,a
+            dart=(a,old[a][(old[a].index(b)+1)%3])
+            if dart in boundary_darts:
+                first_return.append(boundary_darts.index(dart));break
+            assert dart not in seen
+            seen.add(dart)
+    assert first_return==[5,0,1,2,3,4]
+    reflection=[0,5,4,3,2,1]
+    assert [reflection[first_return[reflection[p]]] for p in range(6)]==[1,2,3,4,5,0]
     edges = sorted({native.edge(v,u) for v in retained for u in old[v] if u in labels})
     ports = list(map(tuple,case['ports']))
     incidence = [{labels[v],labels[u]} for v,u in edges]+[{labels[u]} for _,u in ports]
@@ -266,6 +281,7 @@ def replay():
             'shore_witness_transport':{'retained_original_edge_values_replayed':True,
                 'all_retained_darts_proper_at_each_history_step':True,
                 'six_ordered_ports_read_back_exactly':True,
+                'native_first_return':first_return,'reflected_cyclic_coordinates':reflection,
                 'literal_path_completion_replayed':True},
             'proper_full_source_exchange':{'smaller_path_colours':path_colours,
                 'initial_and_after_fields_proper':True,'all_original_vertices_retained':40,

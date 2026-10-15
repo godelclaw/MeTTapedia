@@ -101,6 +101,9 @@ run_cmd do
       [``FacialHexagonExteriorExchange.exists_geometric_minimum,
        ``FacialHexagonExteriorExchange.exterior_exchange]),
     (``L0BoundaryNormalization.locked_old_extension, []),
+    (``L0BoundaryNormalization.reflection_crossing, []),
+    (``L0BoundaryNormalization.noncrossing_of_reflected_order,
+      [``L0BoundaryNormalization.reflection_crossing]),
     (``L0BoundaryNormalization.code_map, []),
     (``L0BoundaryNormalization.boundary_progress,
       [``L0BoundaryNormalization.code_map]),
@@ -140,6 +143,11 @@ run_cmd do
       [``OpenTangleClosedWitness.glueOpen,
        ``OpenTangleVertexOccurrence.reassemble_colouring,
        ``VertexShoreKempeTransport.source_colour_index]),
+    (``L0ShoreCompletion.native_guards,
+      [``L0NativeShoreGeometry.connected_and_cyclic,
+       ``OpenTangleIsomorphism.Iso.connected,
+       ``OpenTangleVertexSideReturn.returnCode_eq,
+       ``L0BoundaryNormalization.reflection_rotate]),
     (``L0ShoreCompletion.complete_locked,
       [``L0ShoreCompletion.complete,``L0BoundaryNormalization.locked_old_extension]),
     (``L0ShoreCompletion.locked_reduced,
@@ -147,8 +155,11 @@ run_cmd do
        ``VertexShoreKempeTransport.exists_reduced_shore_field,
        ``VertexShoreKempeTransport.primal_graph_eq]),
     (``L0ShoreCompletion.rim_or_reduced_locked,
-      [``L0BoundaryNormalization.spherical_shore_rim_or_locked,
+      [``L0BoundaryNormalization.physical_rim_or_locked,
+       ``L0BoundaryNormalization.noncrossing_of_reflected_order,
        ``L0ShoreCompletion.locked_reduced]),
+    (``L0ShoreCompletion.native_rim_or_reduced_locked,
+      [``L0ShoreCompletion.native_guards,``L0ShoreCompletion.rim_or_reduced_locked]),
     (``L0HexagonComponentSupply.outside_matching, []),
     (``L0HexagonComponentSupply.old_graph, []),
     (``L0HexagonComponentSupply.new_graph, []),
@@ -212,5 +223,6 @@ run_cmd do
     actual full-source hexagon exchange, whole-exterior shortening \
     and literal three-component repair; cut-open exterior shortening, independently \
     supplied geometric minimum and physical normalization to one locked boundary pattern; \
-    exact native witness completion and shared shore histories to the locked geometric normal form. \
+    exact native witness completion, endpoint-supplied reversed cyclic order \
+    and shared shore histories to the locked geometric normal form. \
     Universal exchange supply and unrestricted L0 selection remain open."

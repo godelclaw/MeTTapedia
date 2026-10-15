@@ -171,13 +171,15 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
-`L0ShoreCompletion.rim_or_reduced_locked` joins physical boundary
+`L0ShoreCompletion.native_rim_or_reduced_locked` joins physical boundary
 normalization and geometric minimization at an exact four-vertex path
 occurrence. A supplied path-extension witness reconstructs the full source
 and reads back the same complete shore field. Original-edge exterior
 histories transport to actual shore histories, with pointwise port values
-and the exact induced primal two-colour graph retained. Under the existing
-spherical-shore hypotheses, the result is a literal larger-rim colouring
+and the exact induced primal two-colour graph retained. Native endpoint
+geometry supplies the reversed boundary traversal; reflection transfers
+noncrossing without renaming ports. The path occurrence supplies deleted-side
+connectedness. Under the stated spherical hypotheses, the result is a literal larger-rim colouring
 or the locked pattern with no eligible shortening hexagon on its marked
 component. The geometric implication from that normal form to successful
 repair remains open; no additional coverage or catalogue saving is claimed.
