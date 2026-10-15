@@ -3,6 +3,7 @@ import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
+import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -118,6 +119,36 @@ run_cmd do
     (``L0BoundaryNormalization.spherical_shore_rim_or_locked,
       [``L0BoundaryNormalization.physical_rim_or_locked,
        ``GoertzelV24PhysicalKempeNoncrossingClosure.orderedPhysicalMate_isNoncrossing]),
+    (``VertexShoreKempeTransport.originalEdge_injective_at_vertex, []),
+    (``VertexShoreKempeTransport.view_proper,
+      [``VertexShoreKempeTransport.originalEdge_injective_at_vertex]),
+    (``VertexShoreKempeTransport.source_colour_index, []),
+    (``VertexShoreKempeTransport.component_region, []),
+    (``VertexShoreKempeTransport.view_switch,
+      [``VertexShoreKempeTransport.component_region]),
+    (``VertexShoreKempeTransport.step_history,
+      [``VertexShoreKempeTransport.view_switch]),
+    (``VertexShoreKempeTransport.history,
+      [``VertexShoreKempeTransport.step_history]),
+    (``VertexShoreKempeTransport.word_fixed, []),
+    (``VertexShoreKempeTransport.primal_graph_eq, []),
+    (``VertexShoreKempeTransport.exists_reduced_shore_field,
+      [``VertexShoreKempeTransport.history,
+       ``VertexShoreKempeTransport.word_fixed,
+       ``FacialHexagonExteriorExchange.exists_hexagon_reduced_field]),
+    (``L0ShoreCompletion.complete,
+      [``OpenTangleClosedWitness.glueOpen,
+       ``OpenTangleVertexOccurrence.reassemble_colouring,
+       ``VertexShoreKempeTransport.source_colour_index]),
+    (``L0ShoreCompletion.complete_locked,
+      [``L0ShoreCompletion.complete,``L0BoundaryNormalization.locked_old_extension]),
+    (``L0ShoreCompletion.locked_reduced,
+      [``L0ShoreCompletion.complete_locked,
+       ``VertexShoreKempeTransport.exists_reduced_shore_field,
+       ``VertexShoreKempeTransport.primal_graph_eq]),
+    (``L0ShoreCompletion.rim_or_reduced_locked,
+      [``L0BoundaryNormalization.spherical_shore_rim_or_locked,
+       ``L0ShoreCompletion.locked_reduced]),
     (``L0HexagonComponentSupply.outside_matching, []),
     (``L0HexagonComponentSupply.old_graph, []),
     (``L0HexagonComponentSupply.new_graph, []),
@@ -180,5 +211,6 @@ run_cmd do
     arbitrary interior preparation obstruction, geometric noncrossing, supplied matching, \
     actual full-source hexagon exchange, whole-exterior shortening \
     and literal three-component repair; cut-open exterior shortening, independently \
-    supplied geometric minimum and physical normalization to one locked boundary pattern. \
+    supplied geometric minimum and physical normalization to one locked boundary pattern; \
+    exact native witness completion and shared shore histories to the locked geometric normal form. \
     Universal exchange supply and unrestricted L0 selection remain open."

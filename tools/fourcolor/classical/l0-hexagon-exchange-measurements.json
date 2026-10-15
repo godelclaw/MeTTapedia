@@ -1,5 +1,5 @@
 {
-  "classification": "Kernel-checked physical boundary normalization to one locked pattern; actual cut-open exterior hexagon shortening and independent geometric minimum; combined native transport and successful selection open",
+  "classification": "Kernel-checked shared physical history to literal rim or locked geometric normal form, with exact native path completion and component transport; successful locked selection remains open",
   "program_result": {
     "endpoint_vertices": [
       40,
@@ -93,6 +93,12 @@
       "locked_repair_proved": false,
       "new_exterior_colouring_table_bytes": 0
     },
+    "shore_witness_transport": {
+      "retained_original_edge_values_replayed": true,
+      "all_retained_darts_proper_at_each_history_step": true,
+      "six_ordered_ports_read_back_exactly": true,
+      "literal_path_completion_replayed": true
+    },
     "proper_full_source_exchange": {
       "smaller_path_colours": [
         2,
@@ -169,7 +175,7 @@
     "universal_exchange_supply_proved": false,
     "unrestricted_L0_refuted": false,
     "sha256": {
-      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "5d87801843a55c022269cc0f9ac01eb6893a9d9d2924991e2551505f57b1d4b9",
+      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "2bb4173983109de03915265bac218a52de30fccdb63501b25a9d696a12933484",
       "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
       "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": "4b82f2165919d2126b2235a5e90f4c20a40dade97df3319f7b8e8c5d941c798a",
@@ -184,12 +190,14 @@
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialHexagonExteriorExchange.lean": "1d8e64fbb547070c03af4a4a973f0ed9eb46b49580901b0fdb529fce10ee0482",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryNormalizationCases.lean": "970fb9827a9c11acc5e968702bedc32afe56de1df17346b10b18cd3e42abdaea",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryNormalization.lean": "608618c14a7430bbfc49b77aa9e6963e9bafbef525549499bbcaae3ce107c146",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/VertexShoreKempeTransport.lean": "dae0386b76ad2c61de826b2c9011733fd377c338ee69aaaa19f62533fc423e5a",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ShoreCompletion.lean": "2088deddcaaef6c76098967dc5a7800a5fe522d7d684da7fa234280c13252137",
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": "dffcd18f8054bf428acce57c5acd5a38fa228aad2a24283164a8eecb7f3beda2"
     }
   },
   "kernel_audit": {
-    "roots": 61,
-    "declarations": 21709,
+    "roots": 75,
+    "declarations": 21955,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -212,19 +220,20 @@
     "embedded_graph_exchange_from_exact_joint_linkage": true,
     "actual_full_source_component_switch": true,
     "full_source_matching_extraction": true,
-    "native_exterior_marked_path_transport": false,
+    "native_exterior_marked_path_transport": true,
     "cut_open_exterior_root_component_shortening": true,
     "geometric_minimum_independently_supplied": true,
     "boundary_normalization_to_single_locked_pattern": true,
-    "combined_native_normalization_minimum_transport": false,
-    "native_scoped_goal_success": false
+    "combined_native_normalization_minimum_transport": true,
+    "native_scoped_goal_success": false,
+    "exact_occurrence_path_witness_completion": true
   },
   "measurements": {
     "Lean_source_bytes": {
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": 10098,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": 3463,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": 7275,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 10173,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 11937,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/SixPortComponentExchange.lean": 13174,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonComponentSupply.lean": 6163,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialSixPortPlanarity.lean": 16676,
@@ -234,7 +243,9 @@
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialHexagonColourExchange.lean": 20438,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FacialHexagonExteriorExchange.lean": 15943,
       "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryNormalizationCases.lean": 10052,
-      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryNormalization.lean": 7679
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryNormalization.lean": 7679,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/VertexShoreKempeTransport.lean": 14883,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ShoreCompletion.lean": 12719
     },
     "fresh_module_seconds_with_dependencies_built": {
       "boundary_obstruction": 12,
@@ -250,14 +261,17 @@
       "actual_full_source_exchange": 3.6,
       "cut_open_exterior_and_minimum": 3.2,
       "boundary_normalization_cases": 39,
-      "boundary_normalization_physical_consumer": 2.8
+      "boundary_normalization_physical_consumer": 2.8,
+      "exact_path_completion_and_combined_consumer": 5.5
     },
     "new_colouring_class_table_bytes": 0,
     "new_native_census_graphs": 0,
     "new_olean_bytes": {
       "L0BoundaryNormalizationCases": 742208,
       "L0BoundaryNormalization": 185584,
-      "FacialHexagonExteriorExchange": 445056
+      "FacialHexagonExteriorExchange": 445056,
+      "VertexShoreKempeTransport": 387288,
+      "L0ShoreCompletion": 513528
     }
   },
   "credit": {
@@ -274,7 +288,7 @@
         "FourColorLane",
         "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
       ],
-      "jobs": 11465,
+      "jobs": 11467,
       "exit_code": 0,
       "previous_dependencies_cached": true
     },
@@ -284,18 +298,19 @@
       "reference": "Prepared validated reference artifacts; original reference proofs not rebuilt"
     },
     "citation_ledger": {
-      "imports": 131,
-      "cited_modules": 719,
+      "imports": 130,
+      "cited_modules": 721,
       "current": true
     },
     "living_document": {
       "pages": 444,
-      "links": 563,
+      "links": 564,
       "invalid_links": 0,
       "technical_appendix_preserved": true,
       "visually_checked_pages": [
         9,
-        10
+        10,
+        11
       ]
     }
   },
@@ -374,7 +389,25 @@
     "geometric_minimum_independently_supplied_in_actual_history_fibre": true,
     "minimum_excludes_absorbed_hexagon_of_stated_colour_pair": true,
     "intermediate_histories_may_leave_smaller_path_domain": true,
-    "combined_native_port_tangle_transport_proved": false,
+    "combined_native_port_tangle_transport_proved": true,
     "absence_of_absorbed_hexagon_implies_Ready_proved": false
+  },
+  "native_shore_coupling": {
+    "history_transport": "VertexShoreKempeTransport.history",
+    "primal_graph_identity": "VertexShoreKempeTransport.primal_graph_eq",
+    "exact_path_completion": "L0ShoreCompletion.complete",
+    "combined_consumer": "L0ShoreCompletion.rim_or_reduced_locked",
+    "hypotheses": [
+      "Exact four-vertex path occurrence in an actual graph-backed rotation system",
+      "Stated spherical cubic, face-incidence and cyclic-vertex-rotation geometry",
+      "Connected complementary shore and the matching cyclic six-port order",
+      "Proper complete initial shore field"
+    ],
+    "all_original_dart_values_preserved_by_completion": true,
+    "every_actual_exterior_history_maps_to_a_shore_history": true,
+    "pointwise_port_values_preserved_in_geometric_normalization": true,
+    "locked_pair_roles": "Word a,b,c,b,a,c: observe c/b at port 3; exchange c/a",
+    "new_successful_choice_assumption": false,
+    "successful_locked_repair_proved": false
   }
 }

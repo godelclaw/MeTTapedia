@@ -216,6 +216,16 @@ def replay():
     for colouring in [full_initial,full_after]:
         assert all({colouring[native.edge(ambient_labels[v],ambient_labels[u])] for u in ws}=={1,2,3}
                    for v,ws in old.items())
+    # Read the same original edge field on all retained source darts,
+    # including both halves of internal edges and every exposed half-edge.
+    for field in [initial]+[s for _,_,s in history]:
+        literal=dict(zip([native.edge(*e) for e in edges+ports],field))
+        for v in retained:
+            assert {literal[native.edge(v,u)] for u in old[v]}=={1,2,3}
+            for u in old[v]:
+                if u in labels:
+                    assert literal[native.edge(v,u)]==literal[native.edge(u,v)]
+        assert [literal[native.edge(*e)] for e in ports]==list(field[-6:])
     full_before_graph={e for e,c in full_initial.items() if c in (1,2)}
     full_after_graph={e for e,c in full_after.items() if c in (1,2)}
     actual_outside=full_before_graph-{physical_edges[e] for e in hexagon}
@@ -244,7 +254,8 @@ def replay():
            LEAN/'FacialSixPortPlanarity.lean',LEAN/'DegreeOneBoundaryMatching.lean',
            LEAN/'CubicTwoColourGraph.lean',LEAN/'TwoRegularMatchingCut.lean',
            LEAN/'FacialHexagonColourExchange.lean',LEAN/'FacialHexagonExteriorExchange.lean',
-           LEAN/'L0BoundaryNormalizationCases.lean',LEAN/'L0BoundaryNormalization.lean',supplied]
+           LEAN/'L0BoundaryNormalizationCases.lean',LEAN/'L0BoundaryNormalization.lean',
+           LEAN/'VertexShoreKempeTransport.lean',LEAN/'L0ShoreCompletion.lean',supplied]
     return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
             'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
             'marked_component_edges_before':34,'marked_component_edges_after':16,
@@ -252,6 +263,10 @@ def replay():
             'retained_marked_component':{'vertices_before':33,'vertices_after':15,
                 'strict_vertex_inclusion_checked':True,'port_endpoints_before_and_after':[3,5]},
             'boundary_normalization':normalization,
+            'shore_witness_transport':{'retained_original_edge_values_replayed':True,
+                'all_retained_darts_proper_at_each_history_step':True,
+                'six_ordered_ports_read_back_exactly':True,
+                'literal_path_completion_replayed':True},
             'proper_full_source_exchange':{'smaller_path_colours':path_colours,
                 'initial_and_after_fields_proper':True,'all_original_vertices_retained':40,
                 'exact_degree_one_vertices_are_hexagon_ports':True,
