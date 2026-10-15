@@ -921,6 +921,44 @@ lemma norm_average_apply_le (ν : Measure E) [IsProbabilityMeasure ν]
 end AverageNormBound
 
 
+section PairAverage
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1600000
+variable [TopologicalSpace E] [CompactSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+/-- Two observables evaluated on the two components of paired coordinates. -/
+def pairProduct (F G : C(X → E,ℝ)) : C(X → E × E,ℝ) :=
+  ⟨fun v => F (fun l => (v l).1)*G (fun l => (v l).2),by fun_prop⟩
+
+lemma average_pairProduct (μ ν : Measure E) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (H : Finset X) (F G : C(X → E,ℝ)) (v : X → E × E) :
+    average (μ.prod ν) H (pairProduct F G) v=
+      average μ H F (fun l => (v l).1)*average ν H G (fun l => (v l).2) := by
+  let e:=(MeasurableEquiv.arrowProdEquivProdArrow E E X).symm
+  have hm:= (measurePreserving_arrowProdEquivProdArrow E E X (fun _ => μ) (fun _ => ν)).symm
+  rw [average_apply,average_apply,average_apply]
+  rw [←hm.integral_comp e.measurableEmbedding (fun w => pairProduct F G (pin H v w))]
+  have he (w : (X → E) × (X → E)) : pairProduct F G (pin H v (e w))=
+      F (pin H (fun l => (v l).1) w.1)*G (pin H (fun l => (v l).2) w.2) := by
+    have hfst : (fun l => (pin H v (e w) l).1)=pin H (fun l => (v l).1) w.1 := by
+      funext l
+      by_cases hl : l∈H <;> simp only [pin,hl,↓reduceIte] <;> rfl
+    have hsnd : (fun l => (pin H v (e w) l).2)=pin H (fun l => (v l).2) w.2 := by
+      funext l
+      by_cases hl : l∈H <;> simp only [pin,hl,↓reduceIte] <;> rfl
+    change F (fun l => (pin H v (e w) l).1)*G (fun l => (pin H v (e w) l).2)=_
+    rw [hfst,hsnd]
+  calc
+    _ = ∫w : (X → E) × (X → E),F (pin H (fun l => (v l).1) w.1)*
+        G (pin H (fun l => (v l).2) w.2)
+        ∂(Measure.pi (fun _ : X => μ)).prod (Measure.pi (fun _ : X => ν)) :=
+      integral_congr_ae (ae_of_all _ he)
+    _ = _ := integral_prod_mul (μ:=Measure.pi (fun _ : X => μ)) (ν:=Measure.pi (fun _ : X => ν))
+      (fun w : X → E => F (pin H (fun l => (v l).1) w))
+      (fun w : X → E => G (pin H (fun l => (v l).2) w))
+
+end PairAverage
+
 section EventReplicaExchange
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1800000

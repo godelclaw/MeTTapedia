@@ -30,9 +30,11 @@ clipped bad-curvature core, with exact conversion back to the small-Haar
 integrals. Original-measure marked joint tails survive background-dependent protected
 integration with the original coarse marginal. Explicit thermal parameters
 pay the complete weighted support-incidence norm of relative defects,
-curvature witnesses and normalizer shells. The complete coarse-averaged
-covariance row still requires fixed-background disconnected cancellation;
-Gaussian comparison and repeated-scale transport remain separate.
+curvature witnesses and normalizer shells. The full selected generated density
+has an exact supported decomposition, and disconnected marked contributions
+cancel under its normalized law at each fixed retained background. Summing the
+averaged connected contribution and controlling later transported means remain
+separate obligations.
 -/
 
 set_option autoImplicit false
@@ -6454,6 +6456,17 @@ theorem log_average_smallHaar_eq_compactLogNormalizer (n : ℕ) (β : ℝ) (c : 
   unfold haarReferenceLogRatio
   linarith
 
+lemma continuous_referenceCurvature (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    Continuous (fun c : CoarseConfig n => RelativeBackground.curvatureSize n c (referenceField n c) p) := by
+  have href (k : Link 4 (doubleIndex n)) : Continuous (fun c : CoarseConfig n => WilsonBlockGauge.referenceLift c k) := by
+    unfold WilsonBlockGauge.referenceLift
+    split_ifs <;> fun_prop
+  unfold RelativeBackground.curvatureSize RelativeBackground.backgroundPlaquette
+  simp only [sectionField_referenceField]
+  unfold StrongCouplingCrossing.holonomy
+  fun_prop
+
+
 lemma measurable_referenceBadCore (n : ℕ) : Measurable (referenceBadCore n) := by
   apply measurable_to_countable'
   intro B
@@ -6463,15 +6476,8 @@ lemma measurable_referenceBadCore (n : ℕ) : Measurable (referenceBadCore n) :=
     apply MeasurableSet.iUnion
     intro p
     by_cases hp : l.val.val∈support p
-    · have href (k : Link 4 (doubleIndex n)) : Continuous (fun c : CoarseConfig n => WilsonBlockGauge.referenceLift c k) := by
-        unfold WilsonBlockGauge.referenceLift
-        split_ifs <;> fun_prop
-      have hc : Continuous (fun c : CoarseConfig n => RelativeBackground.curvatureSize n c (referenceField n c) p) := by
-        unfold RelativeBackground.curvatureSize RelativeBackground.backgroundPlaquette
-        simp only [sectionField_referenceField]
-        unfold StrongCouplingCrossing.holonomy
-        fun_prop
-      simpa only [hp,true_and] using (isOpen_lt continuous_const hc).measurableSet
+    · simpa only [hp,true_and] using
+        (isOpen_lt continuous_const (continuous_referenceCurvature n p)).measurableSet
     · simp only [hp,false_and,Set.ofPred_false]
       exact MeasurableSet.empty
   have he : {c | referenceBadCore n c=B}=⋂l : CoTreeLink n,{c | (l∈referenceBadCore n c)↔l∈B} := by
@@ -7850,6 +7856,853 @@ theorem retained_thermal_validity {β : ℝ} (hβ : retainedCouplingThreshold≤
   have h2r : 2*thermalRadius retainedThermalBudget β≤chartRadius := by
     nlinarith [chartRadius_pos]
   exact ⟨hbc,hr,hsq,h2r,by linarith [chartRadius_lt_one,Real.two_le_pi],hB⟩
+
+end Retained
+
+namespace Retained
+
+/-! ## Fixed-background selected-density cancellation -/
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry WilsonMaxwellBlock
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge WilsonLocalResponse
+open SU2WilsonSmallField SU2WilsonSmallField.RelativeBackground
+open SU2WilsonSmallField.Spatial (compactZero)
+open Mettapedia.ProbabilityTheory.LogConcave (closedBallPiInclusion)
+open Mettapedia.ProbabilityTheory.FiniteWitnesses Mettapedia.Combinatorics.PolymerGas
+
+
+lemma pairEliminatedWeight_factor (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : PairField n) :
+    let _:=smallHaar_probability hr hrπ.le
+    pairEliminatedWeight n β c hr hrπ s v=
+      average (smallHaar r) (s (pairBad n r v))ᶜ (groupWeight n β c (referenceField n c)) (fun l => (v l).1)*
+      average (smallHaar r) (s (pairBad n r v))ᶜ (groupWeight n β c (referenceField n c)) (fun l => (v l).2) := by
+  have :=smallHaar_probability hr hrπ.le
+  have :=pairGood_probability hr hrπ.le
+  dsimp only
+  change average (ProbabilityTheory.cond (su2Haar.prod su2Haar) (pairGood r))
+    (s (pairBad n r v))ᶜ (pairWeight n β c) v=_
+  simp only [average_apply]
+  rw [cond_pairGood]
+  have h:=average_pairProduct (smallHaar r) (smallHaar r) (s (pairBad n r v))ᶜ
+    (groupWeight n β c (referenceField n c)) (groupWeight n β c (referenceField n c)) v
+  simpa only [average_apply,pairProduct,pairWeight,ContinuousMap.coe_mk] using h
+
+theorem compactLogNormalizer_masked_ordered_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C T : Finset (CoTreeLink n))
+    (b : SU2WilsonSmallField.Spatial.CompactField n r)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) :
+    RelativeBackground.compactLogNormalizer n β c u hr hrπ (C∪T)ᶜ (pin C (fun _ => compactZero hr.le) b)-
+      RelativeBackground.compactLogNormalizer n β c u hr hrπ Cᶜ (fun _ => compactZero hr.le)=
+      ∑i : Fin (Fintype.card (CoTreeLink n)),if e.symm i∈T then
+        RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (orderedPrefix e i.val∩T) (e.symm i) b else 0 := by
+  have h:=sum_ordered_increments e (fun U => RelativeBackground.compactLogNormalizer n β c u hr hrπ (C∪(U∩T))ᶜ
+    (pin C (fun _ => compactZero hr.le) b))
+  simp only [Finset.univ_inter,Finset.empty_inter,Finset.union_empty,
+    compactLogNormalizer_forcedCore_baseline] at h
+  rw [←h]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases hj : e.symm i∈T
+  · simp only [hj,↓reduceIte,Finset.insert_inter_of_mem hj,RelativeBackground.maskedNormalizerAnchor,RelativeBackground.heldNormalizerAnchor,
+      Finset.union_insert]
+  · simp only [hj,↓reduceIte,Finset.insert_inter_of_notMem hj,sub_self]
+
+
+
+/-- Held coordinates outside the clipped core, in the fixed insertion order. -/
+def coreHeldPrefix (n : ℕ) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) : Finset (CoTreeLink n) :=
+  orderedPrefix e (e j).val∩(H\C)
+lemma coreHeldPrefix_not_mem (n : ℕ) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) :
+    j∉coreHeldPrefix n C H e j := by
+  intro hj
+  have h:= (Finset.mem_inter.mp hj).1
+  have hn : j∉orderedPrefix e (e j).val := by
+    simpa only [Equiv.symm_apply_apply] using orderedPrefix_not_mem e (e j)
+  exact hn h
+lemma coreHeldPrefix_disjoint (n : ℕ) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) :
+    Disjoint C (coreHeldPrefix n C H e j) := by
+  apply Finset.disjoint_left.mpr
+  intro k hk hk'
+  exact (Finset.mem_sdiff.mp (Finset.mem_inter.mp hk').2).2 hk
+
+/-- Short normalizer anchor at fixed held and clipped-core sets. -/
+def coreNearAnchor (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n)
+    (R : ℝ) (v : Field n) : ℝ :=
+  if j∈H\C then RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C
+    (coreHeldPrefix n C H e j∩coTreeBall R j) j (compactClippedField n hr hrπ.le v) else 0
+
+/-- Long normalizer shell with the retained-background core fixed. -/
+def coreNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n)
+    (R : ℝ) (m : ℕ) (v : Field n) : ℝ :=
+  if j∈H\C then maskedNormalizerShell n β c u hr hrπ C
+    (coreHeldPrefix n C H e j) j (compactClippedField n hr hrπ.le v) R m else 0
+
+/-- The held Jacobian and reference-volume correction remain explicit. -/
+def coreReferenceTerm (n : ℕ) (r : ℝ) (C H : Finset (CoTreeLink n)) (j : CoTreeLink n)
+    (v : Field n) : ℝ :=
+  if j∈H then -Real.log (haarJacobian (logChart (forcedClippedGroupField n r C v j)))-
+    Spatial.haarReferenceLogRatio r else 0
+
+/-- Every original action change caused by clipping is retained. -/
+def corePlaquetteCorrection (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    (C : Finset (CoTreeLink n)) (p : Plaquette 4 (doubleIndex n)) (v : Field n) : ℝ :=
+  -groupPlaquette n β c u p v+groupPlaquette n β c u p (forcedClippedGroupField n r C v)
+
+lemma sum_coreReferenceTerm (n : ℕ) (r : ℝ) (C H : Finset (CoTreeLink n)) (v : Field n) :
+    (∑j,coreReferenceTerm n r C H j v)=
+      -(∑j∈H,Real.log (haarJacobian (logChart (forcedClippedGroupField n r C v j))))-
+        (H.card:ℝ)*Spatial.haarReferenceLogRatio r := by
+  simp only [coreReferenceTerm,←Finset.sum_filter]
+  simp only [Finset.filter_mem_eq_inter,Finset.univ_inter,Finset.sum_sub_distrib,Finset.sum_neg_distrib,
+    Finset.sum_const,nsmul_eq_mul]
+lemma sum_corePlaquetteCorrection (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    (C : Finset (CoTreeLink n)) (v : Field n) :
+    (∑p,corePlaquetteCorrection n β r c u C p v)=
+      Real.log (groupWeight n β c u v)-Real.log (groupWeight n β c u (forcedClippedGroupField n r C v)) := by
+  simp only [corePlaquetteCorrection,Finset.sum_add_distrib,Finset.sum_neg_distrib,log_groupWeight_eq_sum]
+  ring
+
+/-- Exact normalizer decomposition around the fixed clipped core. -/
+theorem compactLogNormalizer_core_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n)) (hCH : C⊆H)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ) (N : ℕ)
+    (hcover : ∀j k : CoTreeLink n,dist j.val.val k.val.val≤R+(N:ℝ)) (v : Field n) :
+    RelativeBackground.compactLogNormalizer n β c u hr hrπ Hᶜ (forcedCompactField n hr hrπ.le C v)=
+      RelativeBackground.compactLogNormalizer n β c u hr hrπ Cᶜ (fun _ => compactZero hr.le)+
+      (∑j,coreNearAnchor n β c u hr hrπ C H e j R v)+
+      ∑j,∑m∈Finset.range N,coreNormalizerShell n β c u hr hrπ C H e j R m v := by
+  let T:=H\C
+  let b:=compactClippedField n hr hrπ.le v
+  have h:=compactLogNormalizer_masked_ordered_sum n β c u hr hrπ C T b e
+  have hCT : C∪T=H := by
+    dsimp only [T]
+    exact Finset.union_sdiff_of_subset hCH
+  rw [hCT] at h
+  let F : CoTreeLink n → ℝ := fun j => if j∈T then
+    RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (coreHeldPrefix n C H e j) j b else 0
+  have he : (∑i : Fin (Fintype.card (CoTreeLink n)),if e.symm i∈T then
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (orderedPrefix e i.val∩T) (e.symm i) b else 0)=∑j,F j := by
+    simpa only [F,coreHeldPrefix,T,Equiv.apply_symm_apply] using e.symm.sum_comp F
+  rw [he] at h
+  have hF (j : CoTreeLink n) : F j=coreNearAnchor n β c u hr hrπ C H e j R v+
+      ∑m∈Finset.range N,coreNormalizerShell n β c u hr hrπ C H e j R m v := by
+    by_cases hj : j∈T
+    · simp only [F,coreNearAnchor,coreNormalizerShell,T] at hj ⊢
+      simp only [hj,↓reduceIte]
+      exact maskedNormalizerAnchor_eq_shell_sum n β c u hr hrπ C _ j b R N (fun k _ => hcover j k)
+    · simp only [F,coreNearAnchor,coreNormalizerShell,T] at hj ⊢
+      simp only [hj,↓reduceIte,Finset.sum_const_zero,add_zero]
+  simp_rw [hF] at h
+  rw [Finset.sum_add_distrib] at h
+  change RelativeBackground.compactLogNormalizer n β c u hr hrπ Hᶜ (pin C (fun _ => compactZero hr.le) b)=_
+  linarith
+
+/-- Original action, held Jacobian, and compact normalizer for the actual
+small-Haar integral around an arbitrary retained background. -/
+theorem log_average_smallHaar_forcedCore (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C s : Finset (CoTreeLink n)) (v : Field n)
+    (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    let _:=smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (groupWeight n β c u) v)=
+      Real.log (groupWeight n β c u v)-Real.log (groupWeight n β c u (forcedClippedGroupField n r C v))+
+      RelativeBackground.compactLogNormalizer n β c u hr hrπ s (forcedCompactField n hr hrπ.le C v)-
+      (∑j∈sᶜ,Real.log (haarJacobian (logChart (forcedClippedGroupField n r C v j))))+
+      (s.card:ℝ)*Spatial.haarReferenceLogRatio r := by
+  have :=smallHaar_probability hr hrπ.le
+  dsimp only
+  rw [average_smallHaar_forcedClipped n β c u hr hrπ.le C v s hs]
+  rw [Real.log_mul (div_ne_zero (groupWeight_pos n β c u _).ne' (groupWeight_pos n β c u _).ne')
+      (average_pos (smallHaar r) _ _ (groupWeight_pos n β c u) _).ne',
+    Real.log_div (groupWeight_pos n β c u _).ne' (groupWeight_pos n β c u _).ne']
+  have hcalc:=log_average_smallHaar_eq_compactLogNormalizer n β c u hr hrπ s
+    (forcedCompactField n hr hrπ.le C v)
+  rw [expField_forcedCompactField] at hcalc
+  have he (j : CoTreeLink n) : closedBallPiInclusion r (forcedCompactField n hr hrπ.le C v) j=
+      logChart (forcedClippedGroupField n r C v j) := by
+    by_cases hj : j∈C
+    · simp [forcedCompactField,forcedClippedGroupField,pin,hj,closedBallPiInclusion,compactZero]
+    · simp only [forcedCompactField,forcedClippedGroupField,pin,hj,↓reduceIte,closedBallPiInclusion,compactClippedField]
+  simp_rw [he] at hcalc
+  rw [hcalc]
+  ring
+
+/-- Complete supported density with the background-dependent vacuum scalar
+and all finite normalizer shells retained exactly. -/
+theorem log_average_smallHaar_core_supported_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C s : Finset (CoTreeLink n)) (hCs : C⊆sᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ) (N : ℕ)
+    (hcover : ∀j k : CoTreeLink n,dist j.val.val k.val.val≤R+(N:ℝ)) (v : Field n)
+    (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    let _:=smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (groupWeight n β c u) v)=
+      RelativeBackground.compactLogNormalizer n β c u hr hrπ Cᶜ (fun _ => compactZero hr.le)+
+      (Fintype.card (CoTreeLink n):ℝ)*Spatial.haarReferenceLogRatio r+
+      (∑j,coreNearAnchor n β c u hr hrπ C sᶜ e j R v)+
+      (∑j,coreReferenceTerm n r C sᶜ j v)+
+      (∑p,corePlaquetteCorrection n β r c u C p v)+
+      ∑j,∑m∈Finset.range N,coreNormalizerShell n β c u hr hrπ C sᶜ e j R m v := by
+  have :=smallHaar_probability hr hrπ.le
+  dsimp only
+  have hnormal:=compactLogNormalizer_core_sum n β c u hr hrπ C sᶜ hCs e R N hcover v
+  simp only [compl_compl] at hnormal
+  rw [log_average_smallHaar_forcedCore n β c u hr hrπ C s v hs,hnormal,
+    sum_coreReferenceTerm,sum_corePlaquetteCorrection]
+  have hc' : (s.card:ℝ)+(sᶜ.card:ℝ)=Fintype.card (CoTreeLink n) := by
+    exact_mod_cast Finset.card_add_card_compl s
+  rw [←hc']
+  ring
+
+
+
+lemma coreNearAnchor_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r R : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (hR : 0≤R) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) :
+    DependsOn (coTreeBall R j) (coreNearAnchor n β c u hr hrπ C H e j R) := by
+  intro v w he
+  unfold coreNearAnchor
+  split_ifs
+  · apply maskedNormalizerAnchor_local
+    intro l hl
+    apply compactClippedField_congr_at
+    apply he
+    rcases Finset.mem_insert.mp hl with rfl|hl
+    · exact coTreeBall_self hR _
+    · exact (Finset.mem_inter.mp hl).2
+  · rfl
+
+lemma coreNormalizerShell_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r R : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (hR : 0≤R) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) (m : ℕ) :
+    DependsOn (coTreeBall (R+((m+1:ℕ):ℝ)) j) (coreNormalizerShell n β c u hr hrπ C H e j R m) := by
+  intro v w he
+  unfold coreNormalizerShell
+  split_ifs
+  · apply maskedNormalizerShell_local n β c u hr hrπ C _ _ j _ _ hR m rfl
+    intro l hl
+    exact compactClippedField_congr_at n hr hrπ.le v w l (he l hl)
+  · rfl
+
+lemma coreReferenceTerm_local (n : ℕ) (r : ℝ) (C H : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    DependsOn {j} (coreReferenceTerm n r C H j) := by
+  intro v w he
+  have hj:=he j (Finset.mem_singleton_self j)
+  simp only [coreReferenceTerm,forcedClippedGroupField,pin,clippedGroupField,hj]
+
+lemma corePlaquetteCorrection_local (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    (C : Finset (CoTreeLink n)) (p : Plaquette 4 (doubleIndex n)) :
+    DependsOn (coTreePlaquetteSupport p) (corePlaquetteCorrection n β r c u C p) := by
+  intro v w he
+  have hclip : ∀l∈coTreePlaquetteSupport p,forcedClippedGroupField n r C v l=forcedClippedGroupField n r C w l := by
+    intro l hl
+    simp only [forcedClippedGroupField,pin,clippedGroupField,he l hl]
+  simp only [corePlaquetteCorrection,groupPlaquette_local n β c u p v w he,
+    groupPlaquette_local n β c u p (forcedClippedGroupField n r C v) (forcedClippedGroupField n r C w) hclip]
+
+lemma corePlaquetteCorrection_zero (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    (C : Finset (CoTreeLink n)) (p : Plaquette 4 (doubleIndex n)) (v : Field n)
+    (hgood : Disjoint (coTreePlaquetteSupport p) (C∪groupBad n r v)) :
+    corePlaquetteCorrection n β r c u C p v=0 := by
+  have he : groupPlaquette n β c u p (forcedClippedGroupField n r C v)=groupPlaquette n β c u p v := by
+    apply groupPlaquette_local
+    intro l hl
+    exact forcedClippedGroupField_good n r C v l (Finset.disjoint_left.mp hgood hl)
+  simp only [corePlaquetteCorrection,he,neg_add_cancel]
+
+/-- Shell smallness requires curvature control only outside the fixed core. -/
+lemma coreNormalizerShell_bound (n : ℕ) {β r : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (C H : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u Cᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) (R : ℝ) (m : ℕ) (v : Field n) :
+    |coreNormalizerShell n β c u hr hrπ C H e j R m v|≤8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(m:ℝ)) := by
+  unfold coreNormalizerShell
+  split_ifs with hj
+  · exact abs_maskedNormalizerShell_le n hβ hr hrr hrπ c u C _ hc
+      (coreHeldPrefix_disjoint n C H e j) j (Finset.mem_sdiff.mp hj).2
+      (coreHeldPrefix_not_mem n C H e j) _ R m
+  · simp only [abs_zero]
+    exact mul_nonneg (by have hβ0 := RelativeBackground.couplingThreshold_pos.trans_le hβ;positivity)
+      (RelativeBackground.boundaryPatchDecay_pos _).le
+
+/-- The exact short part, including its background-dependent scalar. -/
+def coreReferenceLog (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ) (v : Field n) : ℝ :=
+  RelativeBackground.compactLogNormalizer n β c u hr hrπ Cᶜ (fun _ => compactZero hr.le)+
+    (Fintype.card (CoTreeLink n):ℝ)*Spatial.haarReferenceLogRatio r+
+    (∑j,coreNearAnchor n β c u hr hrπ C H e j R v)+
+    (∑j,coreReferenceTerm n r C H j v)+
+    ∑p,corePlaquetteCorrection n β r c u C p v
+
+lemma log_average_smallHaar_core_reference_shells (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r R : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (hR : 0≤R) (C s : Finset (CoTreeLink n)) (hCs : C⊆sᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (v : Field n)
+    (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    let _:=smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (groupWeight n β c u) v)=
+      coreReferenceLog n β c u hr hrπ C sᶜ e R v+
+      ∑i : ReconstructionShell n,coreNormalizerShell n β c u hr hrπ C sᶜ e i.1 R i.2.val v := by
+  have :=smallHaar_probability hr hrπ.le
+  dsimp only
+  rw [log_average_smallHaar_core_supported_sum n β c u hr hrπ C s hCs e R (n+3) (coTree_shell_cover n hR) v hs]
+  unfold coreReferenceLog
+  congr 1
+  rw [Fintype.sum_prod_type]
+  apply Finset.sum_congr rfl
+  intro j _
+  exact (Fin.sum_univ_eq_sum_range (fun m => coreNormalizerShell n β c u hr hrπ C sᶜ e j R m v) (n+3)).symm
+
+
+
+lemma patternGoodRegion_antitone (n : ℕ) {B D : Finset (CoTreeLink n)} (hBD : B⊆D) :
+    patternGoodRegion n D⊆patternGoodRegion n B := by
+  intro j hj
+  by_contra h
+  have he: j∈(patternGoodRegion n B)ᶜ:=Finset.mem_compl.mpr h
+  obtain ⟨k,hk,hkb⟩:=(mem_patternGoodRegion_compl n B j).mp he
+  have he': j∈(patternGoodRegion n D)ᶜ:=(mem_patternGoodRegion_compl n D j).mpr ⟨k,hk,hBD hkb⟩
+  exact (Finset.mem_compl.mp he') hj
+
+lemma core_subset_marked_held (n : ℕ) (C K B : Finset (CoTreeLink n)) :
+    C⊆(markedGoodRegion n K (C∪B))ᶜ := by
+  intro j hj
+  exact Finset.mem_compl.mpr (fun h =>
+    Finset.disjoint_left.mp (markedGoodRegion_disjoint n K (C∪B)) h (Finset.mem_union_left _ hj))
+
+lemma core_markedGoodRegion_subset (n : ℕ) (C K B : Finset (CoTreeLink n)) (r : ℝ) (v : Field n)
+    (hv : groupBad n r v⊆B) :
+    markedGoodRegion n K (C∪B)⊆patternGoodRegion n (C∪groupBad n r v) :=
+  (markedGoodRegion_subset n K (C∪B)).trans (patternGoodRegion_antitone n (Finset.union_subset_union_right hv))
+
+/-- Short held supports are enclosed by an active bad/core support or an
+endpoint patch. The common bad pattern is fixed in this statement. -/
+lemma core_held_support_cut (n : ℕ) (R : ℝ) (C K B S : Finset (CoTreeLink n))
+    (hbad : ∀k∈C∪B,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S)
+    (j : CoTreeLink n) (hj : j∈(markedGoodRegion n K (C∪B))ᶜ) :
+    coTreeBall (R+2) j⊆S ∨ Disjoint (coTreeBall (R+2) j) S := by
+  rw [markedGoodRegion_compl] at hj
+  rcases Finset.mem_union.mp hj with hj|hj
+  · obtain ⟨k,hk,hkb⟩:=(mem_patternGoodRegion_compl n (C∪B) j).mp hj
+    have hs : coTreeBall (R+2) j⊆coTreeBall (R+4) k := by
+      simpa only [show R+2+2=R+4 by ring] using
+        coTreeBall_translate_subset j k (Finset.mem_filter.mp hk).2 (t:=R+2)
+    rcases hbad k hkb with h|h
+    · exact Or.inl (hs.trans h)
+    · exact Or.inr (h.mono_left hs)
+  · exact hmarked j hj
+
+lemma corePlaquetteCorrection_replica_swap (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (u : Field n)
+    {R : ℝ} (hR : 0≤R) (C B S : Finset (CoTreeLink n)) (q : Plaquette 4 (doubleIndex n))
+    (p : Field n×Field n) (hB : replicaBad n r p⊆B)
+    (hbad : ∀k∈C∪B,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S) :
+    corePlaquetteCorrection n β r c u C q (replicaSwap S p).1+
+      corePlaquetteCorrection n β r c u C q (replicaSwap S p).2=
+    corePlaquetteCorrection n β r c u C q p.1+corePlaquetteCorrection n β r c u C q p.2 := by
+  let P := fun v => ¬Disjoint (coTreePlaquetteSupport q) (C∪groupBad n r v)
+  have hactivity (z : Field n×Field n) : (P z.1 ∨ P z.2) ↔
+      ¬Disjoint (coTreePlaquetteSupport q) (C∪replicaBad n r z) := by
+    simp only [P,replicaBad,Finset.disjoint_union_right]
+    tauto
+  apply replica_sum_swap_of_activity P
+    (fun v hv => corePlaquetteCorrection_zero n β r c u C q v (not_not.mp hv))
+    (corePlaquetteCorrection_local n β r c u C q) p
+  · rw [hactivity,hactivity,replicaBad_swap]
+  · intro hp
+    obtain ⟨k,hk,hkb⟩:=Finset.not_disjoint_iff.mp ((hactivity p).mp hp)
+    have hs := (coTreePlaquetteSupport_subset_ball q hk).trans
+      (coTreeBall_mono (by linarith : (1:ℝ)≤R+4) k)
+    have hkB : k∈C∪B := (Finset.union_subset_union_right hB) hkb
+    rcases hbad k hkB with h|h
+    · exact Or.inl (hs.trans h)
+    · exact Or.inr (h.mono_left hs)
+
+/-- The complete short part is replica-swap invariant without any smallness
+assumption on its action or Jacobian corrections. -/
+theorem coreReferenceLog_replica_swap (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r R : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (hR : 0≤R) (C K B S : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (p : Field n×Field n)
+    (hB : replicaBad n r p⊆B)
+    (hbad : ∀k∈C∪B,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S) :
+    coreReferenceLog n β c u hr hrπ C (markedGoodRegion n K (C∪B))ᶜ e R (replicaSwap S p).1+
+      coreReferenceLog n β c u hr hrπ C (markedGoodRegion n K (C∪B))ᶜ e R (replicaSwap S p).2=
+    coreReferenceLog n β c u hr hrπ C (markedGoodRegion n K (C∪B))ᶜ e R p.1+
+      coreReferenceLog n β c u hr hrπ C (markedGoodRegion n K (C∪B))ᶜ e R p.2 := by
+  let H:=(markedGoodRegion n K (C∪B))ᶜ
+  have hnear (j : CoTreeLink n) :
+      coreNearAnchor n β c u hr hrπ C H e j R (replicaSwap S p).1+
+        coreNearAnchor n β c u hr hrπ C H e j R (replicaSwap S p).2=
+      coreNearAnchor n β c u hr hrπ C H e j R p.1+coreNearAnchor n β c u hr hrπ C H e j R p.2 := by
+    by_cases hj : j∈H\C
+    · exact replica_sum_swap ((coreNearAnchor_local n β c u hr hrπ hR C H e j).mono
+        (coTreeBall_mono (by linarith : R≤R+2) j))
+        (core_held_support_cut n R C K B S hbad hmarked j (Finset.mem_sdiff.mp hj).1) p
+    · simp only [coreNearAnchor,hj,↓reduceIte]
+  have href (j : CoTreeLink n) :
+      coreReferenceTerm n r C H j (replicaSwap S p).1+coreReferenceTerm n r C H j (replicaSwap S p).2=
+      coreReferenceTerm n r C H j p.1+coreReferenceTerm n r C H j p.2 := by
+    by_cases hj : j∈H
+    · have hs : ({j} : Finset (CoTreeLink n))⊆coTreeBall (R+2) j :=
+        Finset.singleton_subset_iff.mpr (coTreeBall_self (by linarith : 0≤R+2) j)
+      exact replica_sum_swap ((coreReferenceTerm_local n r C H j).mono hs)
+        (core_held_support_cut n R C K B S hbad hmarked j hj) p
+    · simp only [coreReferenceTerm,hj,↓reduceIte]
+  have hn:=Finset.sum_congr (s₁:=Finset.univ) (s₂:=Finset.univ) rfl (fun j _ => hnear j)
+  have hr':=Finset.sum_congr (s₁:=Finset.univ) (s₂:=Finset.univ) rfl (fun j _ => href j)
+  have hp:=Finset.sum_congr (s₁:=Finset.univ) (s₂:=Finset.univ) rfl
+    (fun q _ => corePlaquetteCorrection_replica_swap n β r c u hR C B S q p hB hbad)
+  simp only [Finset.sum_add_distrib] at hn hr' hp
+  unfold coreReferenceLog
+  change _=_
+  dsimp only [H] at hn hr'
+  linarith
+
+
+
+/-- On an invariant common defect pattern, the complete selected density
+is preserved by exchanging any unsplit core/bad, endpoint and selected-shell
+supports. All unselected shell normalizers cancel exactly. -/
+theorem core_selected_density_swap (n : ℕ) {β r R : ℝ}
+    (hβ : RelativeBackground.couplingThreshold≤β) (hr : 0<r) (hrr : 2*r≤chartRadius)
+    (hrπ : r<Real.pi) (hR : 0≤R) (c : CoarseConfig n) (u : Field n)
+    (C K B S : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u Cᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (a : ReconstructionShell n → Bool) (p : Field n×Field n) (hB : replicaBad n r p⊆B)
+    (hbad : ∀k∈C∪B,coTreeBall (R+4) k⊆S ∨ Disjoint (coTreeBall (R+4) k) S)
+    (hmarked : ∀k∈K,coTreeBall (R+2) k⊆S ∨ Disjoint (coTreeBall (R+2) k) S)
+    (hshell : ∀i,a i=true → coTreeBall (R+(i.2.val:ℝ)+3) i.1⊆S ∨
+      Disjoint (coTreeBall (R+(i.2.val:ℝ)+3) i.1) S) :
+    let _:=smallHaar_probability hr hrπ.le
+    let H:=(markedGoodRegion n K (C∪B))ᶜ
+    let W:=average (smallHaar r) H (groupWeight n β c u)
+    let φ:=fun i : ReconstructionShell n => coreNormalizerShell n β c u hr hrπ C H e i.1 R i.2.val
+    let b:=fun i : ReconstructionShell n => 8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(i.2.val:ℝ))
+    W (replicaSwap S p).1*W (replicaSwap S p).2*
+      activationWeight (fun i => factorActivation (pairRemainder φ b i (replicaSwap S p))) a=
+    W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ b i p)) a := by
+  have :=smallHaar_probability hr hrπ.le
+  let s:=markedGoodRegion n K (C∪B)
+  let H:=sᶜ
+  let W:=average (smallHaar r) H (groupWeight n β c u)
+  let φ:=fun i : ReconstructionShell n => coreNormalizerShell n β c u hr hrπ C H e i.1 R i.2.val
+  let b:=fun i : ReconstructionShell n => 8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(i.2.val:ℝ))
+  let Q:=coreReferenceLog n β c u hr hrπ C H e R
+  have hb (i : ReconstructionShell n) (v : Field n) : |φ i v|≤b i :=
+    coreNormalizerShell_bound n hβ hr hrr hrπ c u C H hc e i.1 R i.2.val v
+  have hlog (v : Field n) (hv : groupBad n r v⊆B) : Real.log (W v)=Q v+∑i,φ i v :=
+    log_average_smallHaar_core_reference_shells n β c u hr hrπ hR C s
+      (core_subset_marked_held n C K B) e v (core_markedGoodRegion_subset n C K B r v hv)
+  have hswap : replicaBad n r (replicaSwap S p)⊆B := by rw [replicaBad_swap];exact hB
+  dsimp only
+  apply density_pair_activation_congr_at W Q
+    (fun v => average_pos (smallHaar r) H (groupWeight n β c u) (groupWeight_pos n β c u) v)
+    φ b hb a (replicaSwap S p) p
+    (hlog _ (Finset.subset_union_left.trans hswap))
+    (hlog _ (Finset.subset_union_right.trans hswap))
+    (hlog _ (Finset.subset_union_left.trans hB))
+    (hlog _ (Finset.subset_union_right.trans hB))
+  · exact coreReferenceLog_replica_swap n β c u hr hrπ hR C K B S e p hB hbad hmarked
+  · intro i hi
+    apply replica_sum_swap _ (hshell i hi) p
+    have h:=coreNormalizerShell_local n β c u hr hrπ hR C H e i.1 i.2.val
+    apply h.mono
+    apply coTreeBall_mono
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    linarith
+
+
+
+/-- Physical curvature witnesses, the common pair defects, and selected
+normalizer shells remain distinct labels. -/
+def retainedReconstructionActive (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) : RetainedReconstructionLabel n → Prop
+  | .inl j => j∈B
+  | .inr (.inl p) => curvatureRadius<curvatureSize n c (referenceField n c) p.val
+  | .inr (.inr i) => a i=true
+
+def retainedReconstructionConnection (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n)) : Prop :=
+  ∃x∈reconstructionPatch n retainedProtectionScale p,∃y∈reconstructionPatch n retainedProtectionScale q,
+    (selectedSupportGraph (retainedReconstructionSupport n) (retainedReconstructionActive n c B a)).Reachable x y
+
+def retainedReconstructionCut (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) : Finset (CoTreeLink n) :=
+  selectedSupportCut (retainedReconstructionSupport n) (retainedReconstructionActive n c B a)
+    (reconstructionPatch n retainedProtectionScale p)
+
+lemma retainedReconstructionCut_bad (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) (j : CoTreeLink n) (hj : j∈B) :
+    coTreeBall (retainedProtectionScale+4) j⊆retainedReconstructionCut n c B a p ∨
+      Disjoint (coTreeBall (retainedProtectionScale+4) j) (retainedReconstructionCut n c B a p) :=
+  selectedSupportCut_whole (retainedReconstructionSupport n) (retainedReconstructionActive n c B a)
+    (reconstructionPatch n retainedProtectionScale p) (.inl j) hj
+
+lemma retainedReconstructionCut_core (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) (j : CoTreeLink n)
+    (hj : j∈referenceBadCore n c) :
+    coTreeBall (retainedProtectionScale+4) j⊆retainedReconstructionCut n c B a p ∨
+      Disjoint (coTreeBall (retainedProtectionScale+4) j) (retainedReconstructionCut n c B a p) := by
+  obtain ⟨q,hjq,hq⟩:=(Finset.mem_filter.mp hj).2
+  have hjq' : j∈coTreePlaquetteSupport q:=Finset.mem_filter.mpr ⟨Finset.mem_univ _,hjq⟩
+  let v : CurvatureWitness n:=⟨q,⟨j,hjq'⟩⟩
+  have hs : coTreeBall (retainedProtectionScale+4) j⊆retainedReconstructionSupport n (.inr (.inl v)) := by
+    intro k hk
+    exact Finset.mem_biUnion.mpr ⟨j,hjq',hk⟩
+  have hcut:=selectedSupportCut_whole (retainedReconstructionSupport n) (retainedReconstructionActive n c B a)
+    (reconstructionPatch n retainedProtectionScale p) (.inr (.inl v)) hq
+  rcases hcut with h|h
+  · exact Or.inl (hs.trans h)
+  · exact Or.inr (h.mono_left hs)
+
+lemma retainedReconstructionCut_core_bad (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) (j : CoTreeLink n)
+    (hj : j∈referenceBadCore n c∪B) :
+    coTreeBall (retainedProtectionScale+4) j⊆retainedReconstructionCut n c B a p ∨
+      Disjoint (coTreeBall (retainedProtectionScale+4) j) (retainedReconstructionCut n c B a p) := by
+  rcases Finset.mem_union.mp hj with h|h
+  · exact retainedReconstructionCut_core n c B a p j h
+  · exact retainedReconstructionCut_bad n c B a p j h
+
+lemma retainedReconstructionCut_shell (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) (i : ReconstructionShell n)
+    (hi : a i=true) :
+    coTreeBall (retainedProtectionScale+(i.2.val:ℝ)+3) i.1⊆retainedReconstructionCut n c B a p ∨
+      Disjoint (coTreeBall (retainedProtectionScale+(i.2.val:ℝ)+3) i.1) (retainedReconstructionCut n c B a p) :=
+  selectedSupportCut_whole (retainedReconstructionSupport n) (retainedReconstructionActive n c B a)
+    (reconstructionPatch n retainedProtectionScale p) (.inr (.inr i)) hi
+
+lemma retainedReconstructionCut_source (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p : Plaquette 4 (doubleIndex n)) :
+    reconstructionPatch n retainedProtectionScale p⊆retainedReconstructionCut n c B a p :=
+  subset_selectedSupportCut _ _ _
+
+lemma retainedReconstructionCut_target (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n))
+    (hno : ¬retainedReconstructionConnection n c B a p q) :
+    Disjoint (reconstructionPatch n retainedProtectionScale q) (retainedReconstructionCut n c B a p) :=
+  selectedSupportCut_separates _ _ _ _ hno
+
+lemma retainedReconstructionCut_marked (n : ℕ) (c : CoarseConfig n) (B : Finset (CoTreeLink n))
+    (a : ReconstructionShell n → Bool) (p q : Plaquette 4 (doubleIndex n))
+    (hno : ¬retainedReconstructionConnection n c B a p q)
+    (j : CoTreeLink n) (hj : j∈coTreePlaquetteSupport p∪coTreePlaquetteSupport q) :
+    coTreeBall (retainedProtectionScale+2) j⊆retainedReconstructionCut n c B a p ∨
+      Disjoint (coTreeBall (retainedProtectionScale+2) j) (retainedReconstructionCut n c B a p) := by
+  rcases Finset.mem_union.mp hj with h|h
+  · exact Or.inl ((reconstructionPatch_ball_subset n _ p h).trans (retainedReconstructionCut_source n c B a p))
+  · exact Or.inr ((retainedReconstructionCut_target n c B a p q hno).mono_left (reconstructionPatch_ball_subset n _ q h))
+
+
+
+lemma measurable_coreNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (j : CoTreeLink n) (R : ℝ) (m : ℕ) :
+    Measurable (coreNormalizerShell n β c u hr hrπ C H e j R m) := by
+  have hpin : Measurable (fun v : Field n => pin C (fun _ => compactZero hr.le) (compactClippedField n hr hrπ.le v)) :=
+    (pinMap C).continuous.measurable.comp (measurable_const.prodMk (measurable_compactClippedField n hr hrπ.le))
+  have ha (T : Finset (CoTreeLink n)) : Measurable (fun v : Field n =>
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j (compactClippedField n hr hrπ.le v)) :=
+    ((RelativeBackground.continuous_compactLogNormalizer n β c u hr hrπ (insert j (C∪T))ᶜ).measurable.comp hpin).sub
+      ((RelativeBackground.continuous_compactLogNormalizer n β c u hr hrπ (C∪T)ᶜ).measurable.comp hpin)
+  unfold coreNormalizerShell
+  split_ifs
+  · exact (ha _).sub (ha _)
+  · exact measurable_const
+
+def coreShellActivation (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ)
+    (i : ReconstructionShell n) (z : Field n×Field n) : ℝ :=
+  factorActivation (pairRemainder
+    (fun j : ReconstructionShell n => coreNormalizerShell n β c u hr hrπ C H e j.1 R j.2.val)
+    (fun j : ReconstructionShell n => 8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(j.2.val:ℝ))) i z)
+
+lemma measurable_coreShellActivation (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C H : Finset (CoTreeLink n))
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ) (i : ReconstructionShell n) :
+    Measurable (coreShellActivation n β c u hr hrπ C H e R i) := by
+  have hm:=measurable_coreNormalizerShell n β c u hr hrπ C H e i.1 R i.2.val
+  unfold coreShellActivation factorActivation pairRemainder
+  fun_prop
+
+lemma coreShellActivation_bounds (n : ℕ) {β r : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (C H : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u Cᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ)
+    (i : ReconstructionShell n) (z : Field n×Field n) :
+    0≤coreShellActivation n β c u hr hrπ C H e R i z ∧
+    coreShellActivation n β c u hr hrπ C H e R i z≤1 ∧
+    coreShellActivation n β c u hr hrπ C H e R i z≤
+      Real.exp (4*(8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(i.2.val:ℝ))))-1 := by
+  let φ:=fun j : ReconstructionShell n => coreNormalizerShell n β c u hr hrπ C H e j.1 R j.2.val
+  let b:=fun j : ReconstructionShell n => 8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(j.2.val:ℝ))
+  have hb (j : ReconstructionShell n) (v : Field n) : |φ j v|≤b j :=
+    coreNormalizerShell_bound n hβ hr hrr hrπ c u C H hc e j.1 R j.2.val v
+  exact ⟨factorActivation_nonneg (pairRemainder_nonneg φ b hb i z),
+    factorActivation_le_one (pairRemainder_nonneg φ b hb i z),pairActivation_le φ b hb i z⟩
+
+lemma integrable_core_selected_pair (n : ℕ) {β r : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (C H : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u Cᶜ)
+    (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n))) (R : ℝ)
+    (a : ReconstructionShell n → Bool) (F : C(Field n×Field n,ℝ)) :
+    let _:=smallHaar_probability hr hrπ.le
+    let W:=average (smallHaar r) H (groupWeight n β c u)
+    Integrable (fun z => F z*(W z.1*W z.2*
+      activationWeight (fun i => coreShellActivation n β c u hr hrπ C H e R i z) a))
+      ((volume : Measure (Field n)).prod volume) := by
+  have :=smallHaar_probability hr hrπ.le
+  let W:=average (smallHaar r) H (groupWeight n β c u)
+  let w:=fun z : Field n×Field n => activationWeight (fun i => coreShellActivation n β c u hr hrπ C H e R i z) a
+  have hmw : Measurable w:=measurable_activationWeight _ (measurable_coreShellActivation n β c u hr hrπ C H e R) a
+  have hb (z : Field n×Field n) : ‖w z‖≤1 := by
+    have hn:=activationWeight_nonneg (fun i => (coreShellActivation_bounds n hβ hr hrr hrπ c u C H hc e R i z).1)
+      (fun i => (coreShellActivation_bounds n hβ hr hrr hrπ c u C H hc e R i z).2.1) a
+    have hu:=activationWeight_le_one (fun i => (coreShellActivation_bounds n hβ hr hrr hrπ c u C H hc e R i z).1)
+      (fun i => (coreShellActivation_bounds n hβ hr hrr hrπ c u C H hc e R i z).2.1) a
+    simpa only [w,Real.norm_eq_abs,abs_of_nonneg hn] using hu
+  have hi : Integrable (fun z : Field n×Field n => F z*(W z.1*W z.2))
+      ((volume : Measure (Field n)).prod volume) :=
+    IntegralKernel.integrable_continuous_fun _ (F.continuous.mul
+      ((W.continuous.comp continuous_fst).mul (W.continuous.comp continuous_snd)))
+  simpa only [mul_assoc] using hi.mul_bdd hmw.aestronglyMeasurable (ae_of_all _ hb)
+
+/-- Disconnected selected contributions cancel at each fixed retained coarse
+field, before any absolute value or coarse-field averaging. -/
+theorem retained_disconnected_pair_integral (n : ℕ) {β : ℝ} (hβ : retainedCouplingThreshold≤β)
+    (hr : 0<thermalRadius retainedThermalBudget β) (hrπ : thermalRadius retainedThermalBudget β<Real.pi)
+    (c : CoarseConfig n) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬retainedReconstructionConnection n c B a p q) :
+    let _:=smallHaar_probability hr hrπ.le
+    let C:=referenceBadCore n c
+    let K:=coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let H:=(markedGoodRegion n K (C∪B))ᶜ
+    let W:=average (smallHaar (thermalRadius retainedThermalBudget β)) H
+      (groupWeight n β c (referenceField n c))
+    (∫z in {z : Field n×Field n | replicaBad n (thermalRadius retainedThermalBudget β) z=B},
+      (groupPlaquette n β c (referenceField n c) p z.1-groupPlaquette n β c (referenceField n c) p z.2)*
+      (groupPlaquette n β c (referenceField n c) q z.1-groupPlaquette n β c (referenceField n c) q z.2)*
+      (W z.1*W z.2*activationWeight
+        (fun i => coreShellActivation n β c (referenceField n c) hr hrπ C H e retainedProtectionScale i z) a)
+      ∂(volume : Measure (Field n)).prod volume)=0 := by
+  have :=smallHaar_probability hr hrπ.le
+  let C:=referenceBadCore n c
+  let K:=coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let H:=(markedGoodRegion n K (C∪B))ᶜ
+  let S:=retainedReconstructionCut n c B a p
+  have hvalid:=retained_thermal_validity hβ
+  have hc : CurvatureAdmissible n c (referenceField n c) Cᶜ:=referenceBadCore_admissible n c
+  have hP : coTreePlaquetteSupport p⊆S :=
+    (reconstructionPatch_contains n retainedProtectionScale_pos.le p).trans
+      (retainedReconstructionCut_source n c B a p)
+  have hQ : Disjoint (coTreePlaquetteSupport q) S :=
+    (retainedReconstructionCut_target n c B a p q hno).mono_left
+      (reconstructionPatch_contains n retainedProtectionScale_pos.le q)
+  dsimp only
+  apply replica_event_cancellation (volume : Measure SU2) S (coTreePlaquetteSupport p) (coTreePlaquetteSupport q)
+    (groupPlaquette n β c (referenceField n c) p) (groupPlaquette n β c (referenceField n c) q)
+    (groupPlaquette_local n β c (referenceField n c) p) (groupPlaquette_local n β c (referenceField n c) q)
+    hP hQ _ (measurableSet_replicaBad_event n hrπ.le B)
+  · intro z
+    simp only [Set.mem_ofPred_eq,replicaBad_swap]
+  · intro z hz
+    apply core_selected_density_swap n hvalid.1 hr hvalid.2.2.2.1 hrπ retainedProtectionScale_pos.le
+      c (referenceField n c) C K B S hc e a z
+    · rw [show replicaBad n (thermalRadius retainedThermalBudget β) z=B from hz]
+    · exact retainedReconstructionCut_core_bad n c B a p
+    · exact retainedReconstructionCut_marked n c B a p q hno
+    · exact retainedReconstructionCut_shell n c B a p
+  · let F : C(Field n×Field n,ℝ) := ⟨fun z =>
+      (groupPlaquette n β c (referenceField n c) p z.1-groupPlaquette n β c (referenceField n c) p z.2)*
+      (groupPlaquette n β c (referenceField n c) q z.1-groupPlaquette n β c (referenceField n c) q z.2),by fun_prop⟩
+    exact (integrable_core_selected_pair n hvalid.1 hr hvalid.2.2.2.1 hrπ c (referenceField n c)
+      C H hc e retainedProtectionScale a F).integrableOn
+
+
+
+lemma pairBad_pairFieldEquiv (n : ℕ) (r : ℝ) (z : Field n×Field n) :
+    pairBad n r (pairFieldEquiv n z)=replicaBad n r z := by rw [pairBad_eq];rfl
+lemma pairPlaquetteMark_pairFieldEquiv (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (p q : Plaquette 4 (doubleIndex n)) (z : Field n×Field n) :
+    pairPlaquetteMark n β p q (c,pairFieldEquiv n z)=
+      (groupPlaquette n β c (referenceField n c) p z.1-groupPlaquette n β c (referenceField n c) p z.2)*
+      (groupPlaquette n β c (referenceField n c) q z.1-groupPlaquette n β c (referenceField n c) q z.2) := rfl
+
+lemma pairEliminatedWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n) → Finset (CoTreeLink n)) (v : PairField n) :
+    0<pairEliminatedWeight n β c hr hrπ s v := by
+  have :=pairGood_probability hr hrπ.le
+  exact CoordinatePattern.eliminatedWeight_pos _ _ s (pairWeight n β c) (pairWeight_pos n β c) v
+
+lemma pairEliminatedWeight_common_pattern (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (K B : Finset (CoTreeLink n)) (z : Field n×Field n)
+    (hz : replicaBad n r z=B) :
+    let _:=smallHaar_probability hr hrπ.le
+    let W:=average (smallHaar r) (relativeMarkedGoodRegion n K c B)ᶜ (groupWeight n β c (referenceField n c))
+    pairEliminatedWeight n β c hr hrπ (relativeMarkedGoodRegion n K c) (pairFieldEquiv n z)=W z.1*W z.2 := by
+  have :=smallHaar_probability hr hrπ.le
+  have h:=pairEliminatedWeight_factor n β c hr hrπ (relativeMarkedGoodRegion n K c) (pairFieldEquiv n z)
+  dsimp only at h ⊢
+  rw [pairBad_pairFieldEquiv,hz] at h
+  exact h
+
+/-- The exact generated numerator, rather than an auxiliary replacement
+weight, cancels on each disconnected common pair pattern. -/
+theorem retained_disconnected_generated_numerator (n : ℕ) {β : ℝ} (hβ : retainedCouplingThreshold≤β)
+    (hr : 0<thermalRadius retainedThermalBudget β) (hrπ : thermalRadius retainedThermalBudget β<Real.pi)
+    (c : CoarseConfig n) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬retainedReconstructionConnection n c B a p q) :
+    let K:=coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let H:=(relativeMarkedGoodRegion n K c B)ᶜ
+    (∫z in {z : Field n×Field n | replicaBad n (thermalRadius retainedThermalBudget β) z=B},
+      pairPlaquetteMark n β p q (c,pairFieldEquiv n z)*
+      (pairEliminatedWeight n β c hr hrπ (relativeMarkedGoodRegion n K c) (pairFieldEquiv n z)*
+        activationWeight (fun i => coreShellActivation n β c (referenceField n c) hr hrπ
+          (referenceBadCore n c) H e retainedProtectionScale i z) a)
+      ∂(volume : Measure (Field n)).prod volume)=0 := by
+  have :=smallHaar_probability hr hrπ.le
+  dsimp only
+  have h:=retained_disconnected_pair_integral n hβ hr hrπ c e B a p q hno
+  dsimp only at h
+  rw [←h]
+  apply setIntegral_congr_fun (measurableSet_replicaBad_event n hrπ.le B)
+  intro z hz
+  dsimp only
+  have he:=pairEliminatedWeight_common_pattern n β c hr hrπ
+    (coTreePlaquetteSupport p∪coTreePlaquetteSupport q) B z hz
+  dsimp only at he
+  rw [he,pairPlaquetteMark_pairFieldEquiv]
+  rfl
+
+/-- Normalized conditional cancellation holds for every retained background.
+The conditional partition and the shared coarse field are unchanged. -/
+theorem retained_disconnected_generated_integral (n : ℕ) {β : ℝ} (hβ : retainedCouplingThreshold≤β)
+    (hr : 0<thermalRadius retainedThermalBudget β) (hrπ : thermalRadius retainedThermalBudget β<Real.pi)
+    (c : CoarseConfig n) (e : CoTreeLink n ≃ Fin (Fintype.card (CoTreeLink n)))
+    (B : Finset (CoTreeLink n)) (a : ReconstructionShell n → Bool)
+    (p q : Plaquette 4 (doubleIndex n)) (hno : ¬retainedReconstructionConnection n c B a p q) :
+    let K:=coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+    let H:=(relativeMarkedGoodRegion n K c B)ᶜ
+    (∫v in {v : PairField n | pairBad n (thermalRadius retainedThermalBudget β) v=B},
+      pairPlaquetteMark n β p q (c,v)*activationWeight
+        (fun i => coreShellActivation n β c (referenceField n c) hr hrπ (referenceBadCore n c) H e
+          retainedProtectionScale i ((pairFieldEquiv n).symm v)) a
+      ∂pairEliminatedLaw n β c hr hrπ (relativeMarkedGoodRegion n K c))=0 := by
+  let K:=coTreePlaquetteSupport p∪coTreePlaquetteSupport q
+  let H:=(relativeMarkedGoodRegion n K c B)ᶜ
+  let W:=pairEliminatedWeight n β c hr hrπ (relativeMarkedGoodRegion n K c)
+  let w:=fun v : PairField n => activationWeight
+    (fun i => coreShellActivation n β c (referenceField n c) hr hrπ (referenceBadCore n c) H e
+      retainedProtectionScale i ((pairFieldEquiv n).symm v)) a
+  let E:={v : PairField n | pairBad n (thermalRadius retainedThermalBudget β) v=B}
+  have hE : MeasurableSet E:=CoordinatePattern.measurableSet_bad (measurableSet_pairGood hrπ.le) B
+  change (∫v in E,pairPlaquetteMark n β p q (c,v)*w v ∂(volume.tilted (fun v => Real.log (W v))))=0
+  rw [setIntegral_tilted' _ _ hE]
+  have hpos (v : PairField n) : 0<W v := pairEliminatedWeight_pos n β c hr hrπ _ v
+  have hExp (v : PairField n) : Real.exp (Real.log (W v))=W v := Real.exp_log (hpos v)
+  simp only [hExp,smul_eq_mul]
+  change (∫v in E,(W v/(∫v,W v))*((pairPlaquetteMark n β p q (c,v))*w v))=0
+  have he (v : PairField n) : (W v/(∫v,W v))*((pairPlaquetteMark n β p q (c,v))*w v)=
+      (pairPlaquetteMark n β p q (c,v)*(W v*w v))/(∫v,W v) := by ring
+  simp_rw [he]
+  rw [integral_div]
+  suffices hn : (∫v in E,pairPlaquetteMark n β p q (c,v)*(W v*w v))=0 by rw [hn,zero_div]
+  change (∫v in E,pairPlaquetteMark n β p q (c,v)*(W v*w v)
+    ∂Measure.pi (fun _ : CoTreeLink n => (volume : Measure SU2).prod volume))=0
+  have hmap:=(measurePreserving_pairFieldEquiv n).setIntegral_preimage_emb (pairFieldEquiv n).measurableEmbedding
+    (fun v : PairField n => pairPlaquetteMark n β p q (c,v)*(W v*w v)) E
+  rw [←hmap]
+  have hpre : (pairFieldEquiv n) ⁻¹' E={z : Field n×Field n | replicaBad n (thermalRadius retainedThermalBudget β) z=B} := by
+    ext z
+    exact congrArg (fun T : Finset (CoTreeLink n) => T=B) (pairBad_pairFieldEquiv n _ z) |>.to_iff
+  rw [hpre]
+  have hn:=retained_disconnected_generated_numerator n hβ hr hrπ c e B a p q hno
+  simpa only [W,w,H,K,Equiv.symm_apply_apply,MeasurableEquiv.symm_apply_apply] using hn
+
+
+
+
+/-- All nonempty physical fine-plaquette witnesses for the clipped core. -/
+def curvatureBad (n : ℕ) (c : CoarseConfig n) : Finset (CurvatureWitness n) :=
+  Finset.univ.filter (fun p => curvatureRadius<curvatureSize n c (referenceField n c) p.val)
+lemma measurable_curvatureBad (n : ℕ) : Measurable (curvatureBad n) := by
+  apply measurable_finset_iff.mpr
+  intro p
+  apply measurableSet_setOfPred.mp
+  simpa only [curvatureBad,Finset.mem_filter,Finset.mem_univ,true_and] using
+    (isOpen_lt continuous_const (continuous_referenceCurvature n p.val)).measurableSet
+
+abbrev RetainedDefect (n : ℕ) := CoTreeLink n⊕CurvatureWitness n
+def retainedDefects (n : ℕ) (r : ℝ) (z : CoarseConfig n × PairField n) : Finset (RetainedDefect n) :=
+  (pairBad n r z.2).disjSum (curvatureBad n z.1)
+lemma measurable_retainedDefects (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) : Measurable (retainedDefects n r) := by
+  have hp : Measurable (pairBad n r) := measurable_to_countable'
+    (CoordinatePattern.measurableSet_bad (measurableSet_pairGood hrπ))
+  apply measurable_finset_iff.mpr
+  intro j
+  cases j with
+  | inl l =>
+    have h : Measurable (fun z : CoarseConfig n × PairField n => l∈pairBad n r z.2) :=
+      (measurable_finset_mem l).comp (hp.comp measurable_snd)
+    simpa only [retainedDefects,Finset.inl_mem_disjSum] using h
+  | inr p =>
+    have h : Measurable (fun z : CoarseConfig n × PairField n => p∈curvatureBad n z.1) :=
+      (measurable_finset_mem p).comp ((measurable_curvatureBad n).comp measurable_fst)
+    simpa only [retainedDefects,Finset.inr_mem_disjSum] using h
+
+lemma curvatureBad_energy (n : ℕ) {β B : ℝ} (hβ : 0<β)
+    (hB : 2*B≤β*curvatureRadius^2) (c : CoarseConfig n) (p : CurvatureWitness n)
+    (hp : p∈curvatureBad n c) : B≤β*plaquetteAction (coarsePlaquetteLabel p.val) c := by
+  have hc:=(Finset.mem_filter.mp hp).2
+  have he:=curvatureSize_reference_le n c p.val
+  have hs : curvatureRadius^2≤(curvatureSize n c (referenceField n c) p.val)^2 := by
+    nlinarith [curvatureRadius_pos]
+  have hb:=mul_le_mul_of_nonneg_left (hs.trans he) hβ.le
+  change B≤β*plaquetteAction (lowerSite p.val.1,p.val.2) c
+  nlinarith
+
+/-- The complete physical defect mask has a joint exponential cost under
+the actual generated coarse/pair law, without conditional independence. -/
+theorem pairEliminatedReplicaLaw_defect_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r<Real.pi) (hthermal : relativeThreshold ρ≤β*r^2)
+    (hcurv : 2*retainedThreshold ρ≤β*curvatureRadius^2)
+    (K : Finset (CoTreeLink n)) (S : Finset (RetainedDefect n)) :
+    (pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K)).real
+      {z | S⊆retainedDefects n r z}≤(Real.exp (-(ρ/16)))^S.card := by
+  have :=pairEliminatedReplicaLaw_probability n β hr hrπ (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K)
+  let T := S.toRight.image (fun p : CurvatureWitness n => p.val)
+  have hsub : {z | S⊆retainedDefects n r z}⊆
+      retainedCurvatureEvent n β ρ T ×ˢ {v | S.toLeft⊆pairBad n r v} := by
+    intro z hz
+    have hparts : S.toLeft⊆pairBad n r z.2 ∧ S.toRight⊆curvatureBad n z.1 :=
+      Finset.subset_disjSum.mp hz
+    refine ⟨?_,hparts.1⟩
+    intro p hp
+    obtain ⟨v,hv,rfl⟩:=Finset.mem_image.mp hp
+    exact curvatureBad_energy n hβ hcurv z.1 v (hparts.2 hv)
+  have htail:=pairEliminatedReplicaLaw_bad_tail_le n hβ hρ hr hrπ hthermal (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K) (relativeMarkedGoodRegion_disjoint n K) S.toLeft T
+  apply (ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono hsub)).trans
+  apply htail.trans_eq
+  have hT : T.card=S.toRight.card := Finset.card_image_of_injective _ Subtype.val_injective
+  rw [hT,←Real.exp_nat_mul]
+  congr 1
+  have hc : (S.toLeft.card:ℝ)+(S.toRight.card:ℝ)=(S.card:ℝ) := by
+    exact_mod_cast Finset.card_toLeft_add_card_toRight (u:=S)
+  rw [hc]
+  ring
+
 
 end Retained
 

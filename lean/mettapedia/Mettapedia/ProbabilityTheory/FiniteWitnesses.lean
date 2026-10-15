@@ -663,9 +663,11 @@ variable [Fintype I] [DecidableEq I]
 
 /-- Exact positive resummation against the physical density: unselected
 interactions cancel their activation denominators, with the vacuum shift kept. -/
-theorem density_pair_activation (W H : Ω → ℝ) (hW : ∀x,0<W x)
+theorem density_pair_activation_at (W H : Ω → ℝ) (hW : ∀x,0<W x)
     (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
-    (hlog : ∀x,Real.log (W x)=H x+∑i,φ i x) (a : I → Bool) (p : Ω×Ω) :
+    (a : I → Bool) (p : Ω×Ω)
+    (hlog₁ : Real.log (W p.1)=H p.1+∑i,φ i p.1)
+    (hlog₂ : Real.log (W p.2)=H p.2+∑i,φ i p.2) :
     W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
       Real.exp (H p.1+H p.2-2*(∑i,c i))*(∏i,if a i then pairRemainder φ c i p else 1) := by
   have hprod : (∏i,(1+pairRemainder φ c i p))=Real.exp (∑i,(φ i p.1+φ i p.2+2*c i)) := by
@@ -674,15 +676,43 @@ theorem density_pair_activation (W H : Ω → ℝ) (hW : ∀x,0<W x)
   have hd : W p.1*W p.2=Real.exp (H p.1+H p.2-2*(∑i,c i))*(∏i,(1+pairRemainder φ c i p)) := by
     rw [hprod,←Real.exp_add,←Real.exp_log (hW p.1),←Real.exp_log (hW p.2),←Real.exp_add]
     congr 1
-    rw [hlog,hlog]
+    rw [hlog₁,hlog₂]
     simp only [Finset.sum_add_distrib,←Finset.mul_sum]
     ring
   rw [hd]
   rw [mul_assoc,mul_comm (∏i,(1+pairRemainder φ c i p))]
   rw [activationWeight_mul_product _ (fun i => pairRemainder_nonneg φ c hc i p) a]
 
+/-- The pointwise activation formula for a globally represented density. -/
+theorem density_pair_activation (W H : Ω → ℝ) (hW : ∀x,0<W x)
+    (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
+    (hlog : ∀x,Real.log (W x)=H x+∑i,φ i x) (a : I → Bool) (p : Ω×Ω) :
+    W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
+      Real.exp (H p.1+H p.2-2*(∑i,c i))*(∏i,if a i then pairRemainder φ c i p else 1) := by
+  exact density_pair_activation_at W H hW φ c hc a p (hlog p.1) (hlog p.2)
+
 /-- Cancellation depends only on the reference part and SELECTED supported
 interactions. Unselected interactions need not be invariant under the exchange. -/
+theorem density_pair_activation_congr_at (W H : Ω → ℝ) (hW : ∀x,0<W x)
+    (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
+    (a : I → Bool) (p q : Ω×Ω)
+    (hp₁ : Real.log (W p.1)=H p.1+∑i,φ i p.1)
+    (hp₂ : Real.log (W p.2)=H p.2+∑i,φ i p.2)
+    (hq₁ : Real.log (W q.1)=H q.1+∑i,φ i q.1)
+    (hq₂ : Real.log (W q.2)=H q.2+∑i,φ i q.2)
+    (hH : H p.1+H p.2=H q.1+H q.2)
+    (hφ : ∀i,a i=true → φ i p.1+φ i p.2=φ i q.1+φ i q.2) :
+    W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
+      W q.1*W q.2*activationWeight (fun i => factorActivation (pairRemainder φ c i q)) a := by
+  rw [density_pair_activation_at W H hW φ c hc a p hp₁ hp₂,density_pair_activation_at W H hW φ c hc a q hq₁ hq₂,hH]
+  congr 1
+  apply Finset.prod_congr rfl
+  intro i hi
+  by_cases ha : a i=true
+  · simp only [ha,↓reduceIte,pairRemainder,hφ i ha]
+  · simp only [ha,Bool.false_eq_true,↓reduceIte]
+
+/-- Global density compatibility specializes the pointwise exchange identity. -/
 theorem density_pair_activation_congr (W H : Ω → ℝ) (hW : ∀x,0<W x)
     (φ : I → Ω → ℝ) (c : I → ℝ) (hc : ∀i x,|φ i x|≤c i)
     (hlog : ∀x,Real.log (W x)=H x+∑i,φ i x) (a : I → Bool) (p q : Ω×Ω)
@@ -690,13 +720,9 @@ theorem density_pair_activation_congr (W H : Ω → ℝ) (hW : ∀x,0<W x)
     (hφ : ∀i,a i=true → φ i p.1+φ i p.2=φ i q.1+φ i q.2) :
     W p.1*W p.2*activationWeight (fun i => factorActivation (pairRemainder φ c i p)) a=
       W q.1*W q.2*activationWeight (fun i => factorActivation (pairRemainder φ c i q)) a := by
-  rw [density_pair_activation W H hW φ c hc hlog a p,density_pair_activation W H hW φ c hc hlog a q,hH]
-  congr 1
-  apply Finset.prod_congr rfl
-  intro i hi
-  by_cases ha : a i=true
-  · simp only [ha,↓reduceIte,pairRemainder,hφ i ha]
-  · simp only [ha,Bool.false_eq_true,↓reduceIte]
+  exact density_pair_activation_congr_at W H hW φ c hc a p q
+    (hlog p.1) (hlog p.2) (hlog q.1) (hlog q.2) hH hφ
+
 /-- The union of two independent replicas has an explicit joint-tail cost.
 No independence is asserted between bad sites within either replica. -/
 theorem replica_union_tail_le {Ω X : Type*} [MeasurableSpace Ω] [Fintype X] [DecidableEq X]
