@@ -1449,6 +1449,21 @@ theorem action_scaleLift (n j : ℕ) (A : InteractionState (scaleIndex n j))
     action (InteractionState.route n j A) (scaleLift n j F) = F := by
   rw [InteractionState.action_route_eq_direct, directProject_scaleLift]
 
+/-- An actual retained Wilson loop remains nonconstant under every finite
+sequence of exact conditional integrations, at every positive density. -/
+theorem directProject_retainedWilsonLoop_nonconstant (n j : ℕ)
+    (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (hW : ∀U,0<W U)
+    (p : Plaquette 4 n) (r : ℝ) :
+    directProject n j W hW (scaleLift n j (plaquetteTrace p))≠ContinuousMap.const _ r := by
+  rw [directProject_scaleLift]
+  intro h
+  have ha:=congrArg (fun F : C(Link 4 n → SU2,ℝ) => F (fun _ => 1)) h
+  have hb:=congrArg (fun F : C(Link 4 n → SU2,ℝ) => F (plaquetteFlip p*(fun _ => 1))) h
+  simp only [plaquetteTrace_one,ContinuousMap.const_apply] at ha
+  simp only [plaquetteTrace_flip,plaquetteTrace_one,ContinuousMap.const_apply,neg_neg] at hb
+  linarith
+
+
 /-- A gauge-invariant, nonzero Wilson loop survives every prescribed finite
 number of blocking steps exactly. The contracting interaction sector is
 compatible with nontrivial observables. -/

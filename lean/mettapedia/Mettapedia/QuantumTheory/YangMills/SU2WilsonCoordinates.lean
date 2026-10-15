@@ -1846,47 +1846,87 @@ theorem norm_quaternionRightCLM_le (q : ℍ) : ‖quaternionRightCLM q‖≤‖q
   simp only [quaternionRightCLM_apply,norm_mul,mul_comm]
   exact le_rfl
 
+/-- Ordered exponential words with fixed unitary factors between successive
+exponentials. The list order is part of the definition. -/
+def orderedExpWord {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (s : List ((E →L[ℝ] ℍ) × SU2)) (x : E) : ℍ :=
+  (s.map (fun a => NormedSpace.exp (a.1 x)*quaternion a.2)).prod
+
+theorem contDiff_orderedExpWord {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (s : List ((E →L[ℝ] ℍ) × SU2)) : ContDiff ℝ ω (orderedExpWord s) := by
+  induction s with
+  | nil => exact contDiff_const
+  | cons a s ih =>
+    exact ((contDiff_quaternion_exp.comp a.1.contDiff).mul contDiff_const).mul ih
+
+theorem norm_iteratedFDeriv_orderedExpWord {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (s : List ((E →L[ℝ] ℍ) × SU2)) (hL : ∀a∈s,‖a.1‖≤1) (x : E) (k : ℕ) :
+    ‖iteratedFDeriv ℝ k (orderedExpWord s) x‖≤(s.length : ℝ)^k*Real.exp (s.length*‖x‖) := by
+  induction s generalizing k with
+  | nil =>
+    cases k with
+    | zero => simp [orderedExpWord]
+    | succ k =>
+      rw [show orderedExpWord ([] : List ((E →L[ℝ] ℍ) × SU2))=(fun _ : E => (1:ℍ)) from rfl]
+      simp [iteratedFDeriv_const_of_ne (Nat.succ_ne_zero k)]
+  | cons a s ih =>
+    have ha : ‖a.1‖≤1 :=hL a (List.mem_cons_self ..)
+    have hs : ∀b∈s,‖b.1‖≤1 :=fun b hb => hL b (List.mem_cons_of_mem _ hb)
+    let f : E → ℍ :=fun y => NormedSpace.exp (a.1 y)*quaternion a.2
+    have hf : ContDiff ℝ ω f :=(contDiff_quaternion_exp.comp a.1.contDiff).mul contDiff_const
+    have he (j : ℕ) : ‖iteratedFDeriv ℝ j f x‖≤1^j*Real.exp ‖x‖ := by
+      rw [one_pow,one_mul]
+      have hr :=(quaternionRightCLM (quaternion a.2)).norm_iteratedFDeriv_comp_left (x:=x)
+        (contDiff_quaternion_exp.comp a.1.contDiff).contDiffAt (by simp : (j : WithTop ℕ∞)≤ω)
+      have hn : ‖quaternionRightCLM (quaternion a.2)‖≤1 :=
+        (norm_quaternionRightCLM_le _).trans_eq (norm_quaternion _)
+      change ‖iteratedFDeriv ℝ j ((quaternionRightCLM (quaternion a.2)) ∘
+        (fun y => NormedSpace.exp (a.1 y))) x‖≤_
+      exact hr.trans ((mul_le_mul hn
+        ((norm_iteratedFDeriv_exp_comp_le a.1 ha x j).trans (Real.exp_le_exp.mpr
+          ((a.1.le_opNorm x).trans (mul_le_of_le_one_left (norm_nonneg _) ha))))
+        (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
+    have h:=norm_iteratedFDeriv_mul_envelope hf (contDiff_orderedExpWord s)
+      zero_le_one (Nat.cast_nonneg s.length) (Real.exp_pos ‖x‖).le
+      (Real.exp_pos (s.length*‖x‖)).le x he (ih hs) k
+    have hexp : Real.exp ‖x‖*Real.exp (s.length*‖x‖)=Real.exp ((s.length+1)*‖x‖) := by
+      rw [←Real.exp_add]
+      congr 1
+      ring
+    rw [hexp] at h
+    have hw : orderedExpWord (a::s)=(fun y => f y*orderedExpWord s y) :=rfl
+    rw [hw]
+    simpa only [List.length_cons,Nat.cast_add,Nat.cast_one,add_comm] using h
+
 def orderedExpInterleave {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) (x : E) : ℍ :=
   ((NormedSpace.exp (L 0 x)*quaternion (R 0))*(NormedSpace.exp (L 1 x)*quaternion (R 1)))*
     ((NormedSpace.exp (L 2 x)*quaternion (R 2))*(NormedSpace.exp (L 3 x)*quaternion (R 3)))
 
+theorem orderedExpInterleave_eq_word {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) :
+    orderedExpInterleave L R=orderedExpWord [(L 0,R 0),(L 1,R 1),(L 2,R 2),(L 3,R 3)] := by
+  funext x
+  simp [orderedExpInterleave,orderedExpWord,mul_assoc]
+
 theorem contDiff_orderedExpInterleave {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) : ContDiff ℝ ω (orderedExpInterleave L R) :=
-  (((contDiff_quaternion_exp.comp (L 0).contDiff).mul contDiff_const).mul
-    ((contDiff_quaternion_exp.comp (L 1).contDiff).mul contDiff_const)).mul
-    (((contDiff_quaternion_exp.comp (L 2).contDiff).mul contDiff_const).mul
-      ((contDiff_quaternion_exp.comp (L 3).contDiff).mul contDiff_const))
+    (L : Fin 4 → E →L[ℝ] ℍ) (R : Fin 4 → SU2) : ContDiff ℝ ω (orderedExpInterleave L R) := by
+  rw [orderedExpInterleave_eq_word]
+  exact contDiff_orderedExpWord _
+
 
 theorem norm_iteratedFDeriv_orderedExpInterleave {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E]
     (L : Fin 4 → E →L[ℝ] ℍ) (hL : ∀ i,‖L i‖≤1) (R : Fin 4 → SU2) (x : E) (n : ℕ) :
     ‖iteratedFDeriv ℝ n (orderedExpInterleave L R) x‖≤4^n*Real.exp (4*‖x‖) := by
-  let f (i : Fin 4) := fun y => NormedSpace.exp (L i y)*quaternion (R i)
-  have hf i : ContDiff ℝ ω (f i) := (contDiff_quaternion_exp.comp (L i).contDiff).mul contDiff_const
-  have he i k : ‖iteratedFDeriv ℝ k (f i) x‖≤1^k*Real.exp ‖x‖ := by
-    rw [one_pow,one_mul]
-    have hr := (quaternionRightCLM (quaternion (R i))).norm_iteratedFDeriv_comp_left (x:=x)
-      (contDiff_quaternion_exp.comp (L i).contDiff).contDiffAt (by simp : (k : WithTop ℕ∞)≤ω)
-    have hn : ‖quaternionRightCLM (quaternion (R i))‖≤1 := (norm_quaternionRightCLM_le _).trans_eq (norm_quaternion _)
-    change ‖iteratedFDeriv ℝ k ((quaternionRightCLM (quaternion (R i))) ∘ (fun y => NormedSpace.exp (L i y))) x‖≤_
-    exact hr.trans ((mul_le_mul hn
-      ((norm_iteratedFDeriv_exp_comp_le (L i) (hL i) x k).trans (Real.exp_le_exp.mpr
-        (((L i).le_opNorm x).trans (mul_le_of_le_one_left (norm_nonneg _) (hL i)))) )
-      (norm_nonneg _) zero_le_one).trans_eq (one_mul _))
-  have h01 := norm_iteratedFDeriv_mul_envelope (hf 0) (hf 1) (by norm_num : (0:ℝ)≤1)
-    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 0) (he 1)
-  have h23 := norm_iteratedFDeriv_mul_envelope (hf 2) (hf 3) (by norm_num : (0:ℝ)≤1)
-    (by norm_num : (0:ℝ)≤1) (Real.exp_pos ‖x‖).le (Real.exp_pos ‖x‖).le x (he 2) (he 3)
-  have h := norm_iteratedFDeriv_mul_envelope ((hf 0).mul (hf 1)) ((hf 2).mul (hf 3))
-    (by norm_num : (0:ℝ)≤1+1) (by norm_num : (0:ℝ)≤1+1) (by positivity) (by positivity) x h01 h23 n
-  have hx : (Real.exp ‖x‖*Real.exp ‖x‖)*(Real.exp ‖x‖*Real.exp ‖x‖)=Real.exp (4*‖x‖) := by
-    simp only [←Real.exp_add]
-    congr 1
-    ring
-  norm_num only at h
-  rw [hx] at h
-  exact h
+  rw [orderedExpInterleave_eq_word]
+  have h:=norm_iteratedFDeriv_orderedExpWord [(L 0,R 0),(L 1,R 1),(L 2,R 2),(L 3,R 3)]
+    (by
+      intro a ha
+      simp only [List.mem_cons,List.not_mem_nil,or_false] at ha
+      rcases ha with rfl|rfl|rfl|rfl <;> exact hL _) x n
+  simpa using h
 
 /-! ## Exact angular contraction and Haar comparison -/
 

@@ -2957,6 +2957,43 @@ theorem twoRelative_coordinate_curvature_energy_le (n : ℕ) (c : CoarseConfig n
   have h2:=twoRelativeSection_pair_energy_le n c v v' w w' hcurv
   linarith
 
+/-- The true independent coordinates of the two-level section inherit the
+coercive differential estimate. This is a holonomy estimate, not yet a bound
+for the Hessian of the Wilson action. -/
+theorem twoRelative_coordinate_tangent_energy_le (n : ℕ) (c : CoarseConfig n)
+    (v : ℝ → Field n) (w : ℝ → Field (doubleIndex n))
+    (A : CoTreeLink n → Matrix (Fin 2) (Fin 2) ℂ)
+    (B : CoTreeLink (doubleIndex n) → Matrix (Fin 2) (Fin 2) ℂ)
+    (C : Plaquette 4 (doubleIndex (doubleIndex n)) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hcurv : ∀t,∀p : Plaquette 4 (doubleIndex n),
+      twoRelativeSection n c (v t) (w t) (blockPlaquetteBridge p)≠
+        twoRelativeSection n c (v 0) (w 0) (blockPlaquetteBridge p) →
+      length (holonomy (fun i => twoRelativeSection n c (v 0) (w 0)
+        (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600)
+    (hA : ∀l,HasDerivAt (fun t => (v t l).val) (A l) 0)
+    (hB : ∀l,HasDerivAt (fun t => (w t l).val) (B l) 0)
+    (hC : ∀p,HasDerivAt (fun t => (holonomy (fun i =>
+      twoRelativeSection n c (v t) (w t) (linkAt p i))).val) (C p) 0) :
+    (∑l,‖A l‖^2)+(∑l,‖B l‖^2)≤51002985676800*∑p,‖C p‖^2 := by
+  classical
+  letI : Fintype (CoTreeLink n ⊕ CoTreeLink (doubleIndex n)) :=
+    ⟨Finset.univ.disjSum Finset.univ,by rintro (i|i) <;> simp⟩
+  let f : CoTreeLink n ⊕ CoTreeLink (doubleIndex n) → ℝ → Matrix (Fin 2) (Fin 2) ℂ :=
+    Sum.elim (fun l t => (v t l).val) (fun l t => (w t l).val)
+  have hf (l : CoTreeLink n ⊕ CoTreeLink (doubleIndex n)) :
+      HasDerivAt (f l) (Sum.elim A B l) 0 := by
+    cases l with
+    | inl l => exact hA l
+    | inr l => exact hB l
+  have h:=sum_sq_deriv_le_of_sum_sq_sub_le f
+    (fun p t => (holonomy (fun i => twoRelativeSection n c (v t) (w t) (linkAt p i))).val)
+    (Sum.elim A B) C 51002985676800 hf hC (by
+      intro t
+      simpa only [f,Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,length_mul_inv] using
+        twoRelative_coordinate_curvature_energy_le n c (v t) (v 0) (w t) (w 0) (hcurv t))
+  simpa only [Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr] using h
+
+
 /-- Both redundant gauge trees are integrated with their exact Haar factors.
 The first marginal is gauge invariant because the original integrand is. -/
 theorem integral_twoSection_invariant (n : ℕ) (c : CoarseConfig n)
