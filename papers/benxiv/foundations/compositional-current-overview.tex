@@ -489,6 +489,32 @@ program checks, not an arbitrary-history obstruction. They reject the
 bounded selector and show why full fields and joint component choices
 cannot be replaced by the port word alone; unrestricted selection is open.
 
+A uniform boundary argument explains one preparation failure. For the
+proper smaller-path word $3,2,1,2,3,1$, every noncrossing current matching
+and every component-union phase miss the finishing domain. Thus an
+arbitrarily long sequence of closed-component switches cannot prepare a
+single finishing phase while preserving that boundary.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BoundaryMotionObstruction.interior_preparation_cannot_finish}
+This strengthens an earlier finite selector obstruction rather than
+refuting unrestricted repair.
+
+A joint hexagon exchange gives a constructive contrast. Closing the marked
+open ends through the removed piece retains three outside connectors at
+an alternating hexagon. If their full noncrossing matching is connected
+with the old three local arcs, it is exactly the opposite local pairing.
+\Sverified{Mettapedia.GraphTheory.FourColor.HexagonExcursionExchange.outside_matching_forced}
+The two unmarked connectors alone do not imply this conclusion. On the
+preserved two-phase obstruction, one actual closed hexagon flip shortens
+a marked maximal component from $34$ to $16$ edges.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonExchangeExample.actual_component_sizes}
+Two further current component switches reconstruct the literal larger rim;
+the first boundary-changing field leaves the smaller-path domain.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonExchangeExample.literal_rim_reconstruction}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-exchange-measurements.json}{twenty-root audit and source replay}
+separate the kernel histories from program-checked facial coordinates and
+native endpoint geometry. General embedded shortening and independent
+supply of a useful exchange in every blocked class remain open.
+
 \subsection{A complete residual history and the missing universal law}
 
 The previously preserved $228$-vertex residual now has a literal inverse

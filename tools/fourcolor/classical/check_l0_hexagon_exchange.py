@@ -1,0 +1,152 @@
+"""Replay a joint hexagon exchange on the preserved native L0 obstruction.
+
+The universal boundary obstruction and finite strand lemma are Lean proofs.
+This independent source replay checks the literal current components, facial
+hexagon, complete fields and native endpoint geometry. It does not enumerate
+colouring classes or establish universal supply of an exchange.
+"""
+from itertools import combinations
+from pathlib import Path
+import argparse
+import hashlib
+import json
+import re
+
+import check_l0_facial_history_obstruction as native
+from check_l0_two_phase_selection import ready
+from check_l0_defect_selector import matchings
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[2]
+LEAN = REPO/'lean/mettapedia/Mettapedia/GraphTheory/FourColor'
+
+
+def components(field, incidence, pair):
+    active = {i for i,c in enumerate(field) if c in pair}
+    by_vertex = {}
+    for e in active:
+        for v in incidence[e]: by_vertex.setdefault(v,set()).add(e)
+    result = []
+    while active:
+        region = {min(active)}; queue = list(region)
+        for e in queue:
+            for v in incidence[e]:
+                for f in by_vertex[v]-region:
+                    region.add(f); queue.append(f)
+        active -= region; result.append(frozenset(region))
+    return result
+
+
+def crossing(a,b,c,d):
+    a,b = sorted((a,b)); c,d = sorted((c,d))
+    return a<c<b<d or c<a<d<b
+
+
+def replay():
+    geometry = native.replay()
+    source = HERE/'l0-two-phase-selection-input.json'
+    given = json.loads(source.read_text())
+    fixture = HERE/given['source_fixture']
+    assert hashlib.sha256(fixture.read_bytes()).hexdigest() == given['source_sha256']
+    case = json.loads(fixture.read_text())
+    old = {int(v):ws for v,ws in case['smaller_rotation'].items()}
+    new = {int(v):ws for v,ws in case['larger_rotation'].items()}
+    retained = sorted(set(old)-set(case['path'])); labels = {v:i for i,v in enumerate(retained)}
+    edges = sorted({native.edge(v,u) for v in retained for u in old[v] if u in labels})
+    ports = list(map(tuple,case['ports']))
+    incidence = [{labels[v],labels[u]} for v,u in edges]+[{labels[u]} for _,u in ports]
+    stars = [{e for e,vs in enumerate(incidence) if v in vs} for v in range(len(retained))]
+    proof = LEAN/'L0HexagonExchangeExample.lean'; text = proof.read_text()
+    row = re.search(r'^def initialAssignment[^\n]+!\[([0-9, ]+)\]',text,re.MULTILINE)
+    current = tuple(1+int(c) for c in row[1].split(','))
+    assert list(current) == given['two_phase_obstruction_input']
+    assert current[-6:] == (3,2,1,2,3,1)
+    assert all({current[e] for e in star} == {1,2,3} for star in stars)
+    initial = current
+
+    boundary_plans = 0
+    for a,b in combinations((1,2,3),2):
+        active = tuple(i for i,c in enumerate(current[-6:]) if c in (a,b))
+        for matching in matchings(active):
+            for mask in range(1<<len(matching)):
+                selected = {p for j,arc in enumerate(matching) if mask>>j&1 for p in arc}
+                following = tuple(a^b^c if p in selected else c for p,c in enumerate(current[-6:]))
+                assert not ready(following)
+                boundary_plans += 1
+    assert boundary_plans == 24
+
+    history = []
+    for name,pair in [('afterHex',(1,3)),('afterPath',(1,2)),('finished',(1,3))]:
+        row = re.search(r'^def '+name+r'Chain[^\n]+\[([0-9, ]+)\]',text,re.MULTILINE)
+        selected = frozenset(map(int,row[1].split(',')))
+        assert selected in components(current,incidence,pair)
+        current = tuple(sum(pair)-c if e in selected else c for e,c in enumerate(current))
+        assert all({current[e] for e in star} == {1,2,3} for star in stars)
+        history.append((pair,selected,current))
+    assert history[0][2][-6:] == initial[-6:]
+    assert not ready(history[1][2][-6:]) and ready(current[-6:])
+
+    hexagon = history[0][1]
+    faces = native.facewalk(old)
+    face = next(f for f in faces if {native.edge(*d) for d in f} == {edges[e] for e in hexagon})
+    assert len(face) == 6 and len({u for u,_ in face}) == 6
+    while initial[edges.index(native.edge(*face[0]))] != 1: face=face[1:]+face[:1]
+    order = [u for u,_ in face]
+    assert [initial[edges.index(native.edge(*d))] for d in face] == [1,3,1,3,1,3]
+    old_path = next(c for c in components(initial,incidence,(1,2)) if 54 in c)
+    new_path = next(c for c in components(history[0][2],incidence,(1,2)) if 54 in c)
+    assert {e for e in hexagon if initial[e]==1} <= old_path
+    assert (len(old_path),len(new_path)) == (34,16)
+    assert {e for e in old_path if e>=51} == {e for e in new_path if e>=51} == {54,56}
+
+    # The third outside connector uses the actual removed four-vertex path.
+    # It is retained jointly with the two coloured excursions.
+    outer_edges = {edges[e] if e<51 else native.edge(*ports[e-51]) for e in old_path-hexagon}
+    outer_edges |= {native.edge(a,b) for a,b in zip(case['path'],case['path'][1:])}
+    adjacency = {}
+    for a,b in outer_edges: adjacency.setdefault(a,set()).add(b);adjacency.setdefault(b,set()).add(a)
+    outside_mate = []
+    for root in order:
+        visited={root}; queue=[root]
+        for a in queue:
+            for b in adjacency[a]-visited:visited.add(b);queue.append(b)
+        ends=set(order)&visited
+        assert len(ends)==2 and root in ends
+        outside_mate.append(order.index(next(iter(ends-{root}))))
+    assert all(not crossing(p,outside_mate[p],q,outside_mate[q]) for p in range(6) for q in range(6))
+    assert outside_mate == [5,2,1,4,3,0]
+
+    completion = native.rim(current[-6:]); assert completion is not None
+    owners = [new[v][old[v].index(a)] for a,v in ports]
+    core=set(new)-set(retained)
+    vertices=[owners[0],None,owners[1],owners[2],owners[3],None,owners[4],owners[5]]
+    extra=core-set(owners)
+    vertices[1]=next(v for v in extra if vertices[0] in new[v] and vertices[2] in new[v])
+    vertices[5]=next(v for v in extra if v!=vertices[1])
+    final=dict(zip(edges,current));final.update({native.edge(owners[p],v):current[51+p] for p,(_,v) in enumerate(ports)})
+    final.update({native.edge(vertices[i],vertices[(i+1)%8]):completion[i] for i in range(8)})
+    final[native.edge(vertices[1],vertices[5])]=completion[8]
+    assert set(final)=={native.edge(v,u) for v,ws in new.items() for u in ws}
+    assert all({final[native.edge(v,u)] for u in ws}=={1,2,3} for v,ws in new.items())
+    paths=[Path(__file__).resolve(),source,fixture,proof,LEAN/'L0BoundaryMotionObstruction.lean',LEAN/'HexagonExcursionExchange.lean']
+    return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
+            'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
+            'marked_component_edges_before':34,'marked_component_edges_after':16,
+            'joint_outside_connectors':3,'outside_matching':outside_mate,
+            'boundary_words':[list(initial[-6:])]+[list(s[-6:]) for _,_,s in history],
+            'literal_larger_colouring_checked':True,'native_census_inputs_added':0,
+            'colouring_space_enumerated':False,'universal_exchange_supply_proved':False,
+            'unrestricted_L0_refuted':False,
+            'sha256':{str(p.relative_to(REPO)):hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}}
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--check',action='store_true')
+    args=parser.parse_args();result=replay()
+    if args.check:
+        assert json.loads((HERE/'l0-hexagon-exchange-measurements.json').read_text())['program_result']==result
+        print('Joint hexagon exchange replay passed: native guards, three current components, 34-to-16 shortening, joint outside connectors and literal larger colouring.')
+    else: print(json.dumps(result,indent=2))
+
+
+if __name__=='__main__':main()

@@ -4565,3 +4565,36 @@ classify arbitrary six-port exteriors, prove fullerene occurrence supply,
 establish recursive class closure or reduce the classical catalogue. The
 theorem works on literal incidences without needing planar geometry; a
 geometric occurrence bridge for a proposed larger family remains separate.
+
+### Boundary motion and a joint hexagon exchange
+
+The [joint-exchange receipt](l0-hexagon-exchange-measurements.json) records
+a uniform boundary obstruction and one literal native repair. For the proper
+smaller-path word `3,2,1,2,3,1`, every noncrossing active matching and every
+one-pair component-union phase miss `Ready`. Arbitrarily many closed-component
+preparations preserve that word and cannot supply a single finishing phase.
+This strengthens an earlier finite selector failure; unrestricted repair
+remains possible.
+
+The new strand lemma retains all three outside connectors at an alternating
+hexagon, including closure of the marked open ends through the removed piece.
+When their full matching is noncrossing and connected with the old three
+local arcs, it equals the opposite three-arc pairing. Keeping only the two
+unmarked connectors loses this implication. This is the combinatorial part
+of an exchange law; general extraction of these connectors and shortening
+from actual embedded geometry remains to be proved.
+
+On the preserved native input that defeats every two-pair-phase schedule,
+one actual closed hexagon switch shortens a marked maximal component from
+34 to 16 edges. Two further actual current component switches give a literal
+larger-rim colouring. The first boundary-changing field lies outside the
+smaller-path relation. The kernel checks complete shared fields, maximal
+components, their sizes and reconstruction; the independent source replay
+checks the facial hexagon, all three connectors, cyclic stars and the 40/44
+fullerene endpoints. It adds no census graph or colouring-class table.
+
+Run `python3 tools/fourcolor/classical/check_l0_hexagon_exchange.py --check`.
+The twenty-root audit admits only standard axioms and excludes complete
+Four Colour endpoints. Universal supply of such an exchange, global L0
+selection and coverage remain open. No catalogue entry, original certificate
+dependency or kernel-time saving is credited.

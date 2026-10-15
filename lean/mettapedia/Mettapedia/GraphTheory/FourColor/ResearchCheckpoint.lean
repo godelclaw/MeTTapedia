@@ -114,6 +114,7 @@ import Mettapedia.GraphTheory.FourColor.L0RimCoclosureAudit
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstructionAudit
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemanticsAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometryAudit
+import Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit

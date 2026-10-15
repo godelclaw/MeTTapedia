@@ -1,0 +1,144 @@
+{
+  "classification": "Kernel-checked boundary obstruction, joint strand lemma and literal repair; general embedded shortening and exchange supply open",
+  "program_result": {
+    "endpoint_vertices": [
+      40,
+      44
+    ],
+    "one_phase_boundary_plans": 24,
+    "actual_component_switches": 3,
+    "first_component_is_actual_facial_hexagon": true,
+    "marked_component_edges_before": 34,
+    "marked_component_edges_after": 16,
+    "joint_outside_connectors": 3,
+    "outside_matching": [
+      5,
+      2,
+      1,
+      4,
+      3,
+      0
+    ],
+    "boundary_words": [
+      [
+        3,
+        2,
+        1,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        2,
+        3,
+        1
+      ],
+      [
+        3,
+        2,
+        1,
+        1,
+        3,
+        2
+      ],
+      [
+        3,
+        2,
+        1,
+        3,
+        1,
+        2
+      ]
+    ],
+    "literal_larger_colouring_checked": true,
+    "native_census_inputs_added": 0,
+    "colouring_space_enumerated": false,
+    "universal_exchange_supply_proved": false,
+    "unrestricted_L0_refuted": false,
+    "sha256": {
+      "tools/fourcolor/classical/check_l0_hexagon_exchange.py": "c0b2ab0a02c261de767dd5a0dbab362c7c287119e5373e67d24175bb274792a6",
+      "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
+      "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": "4b82f2165919d2126b2235a5e90f4c20a40dade97df3319f7b8e8c5d941c798a",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": "2b91511a74abfa3ca62f7cbb5dcd9b226e0a75c78492bca4b5da7eed60d00c40",
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": "6f8f3bc68df25e663e0f4a64d184ecea67d96011c1f0f0df0d16ac4b3da663f9"
+    }
+  },
+  "kernel_audit": {
+    "roots": 20,
+    "declarations": 11495,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false
+  },
+  "scope": {
+    "arbitrary_length_interior_preparation_obstruction": true,
+    "all_current_region_unions_including_closed_components": true,
+    "joint_six_port_strand_classification": true,
+    "literal_current_component_repair": true,
+    "generic_embedded_shortening_theorem": false,
+    "universal_exchange_supply": false,
+    "global_L0_selection": false,
+    "native_endpoint_geometry": "independent program replay"
+  },
+  "measurements": {
+    "Lean_source_bytes": {
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BoundaryMotionObstruction.lean": 10098,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/HexagonExcursionExchange.lean": 3463,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": 7275,
+      "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0JointExchangeAudit.lean": 4051
+    },
+    "fresh_module_seconds_with_dependencies_built": {
+      "boundary_obstruction": 12,
+      "joint_strand_lemma": 4.6,
+      "literal_repair": 28,
+      "audit": 6.5
+    },
+    "new_colouring_class_table_bytes": 0,
+    "new_native_census_graphs": 0
+  },
+  "credit": {
+    "newly_refuted_selector": false,
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "kernel_seconds_saved": 0
+  },
+  "validation": {
+    "source_replay": "python3 tools/fourcolor/classical/check_l0_hexagon_exchange.py --check",
+    "source_replay_exit": 0,
+    "full_lane": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11455,
+      "exit_code": 0,
+      "previous_dependencies_cached": true
+    },
+    "classical_regression": {
+      "target": "kernelComplete",
+      "exit_code": 0,
+      "reference": "Prepared validated reference artifacts; original reference proofs not rebuilt"
+    },
+    "citation_ledger": {
+      "imports": 129,
+      "cited_modules": 711,
+      "current": true
+    },
+    "living_document": {
+      "pages": 443,
+      "links": 564,
+      "invalid_links": 0,
+      "technical_appendix_preserved": true,
+      "visually_checked_pages": [
+        9
+      ]
+    }
+  }
+}
