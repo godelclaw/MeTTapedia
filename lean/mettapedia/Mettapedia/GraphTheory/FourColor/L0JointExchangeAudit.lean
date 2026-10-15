@@ -8,6 +8,7 @@ import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0PentagonTrapExtraction
 import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
+import Mettapedia.GraphTheory.FourColor.L0JunctionPlacement
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -267,7 +268,31 @@ run_cmd do
        ``PortTangleKempeHistory.boundarySwitch_word]),
     (``PentagonLockedJunction.trapped_class_supplies_junction,
       [``PentagonLockedJunction.canonical_field_supplied,
-       ``PentagonLockedJunction.persistent_lock_supplies_junction])]
+       ``PentagonLockedJunction.persistent_lock_supplies_junction]),
+    (``L0JunctionPlacement.proper_unindex, []),
+    (``L0JunctionPlacement.connected_unindex, []),
+    (``L0JunctionPlacement.cubic_reindexed, []),
+    (``L0JunctionPlacement.cubic_series, []),
+    (``L0JunctionPlacement.blue_junction_on_exterior, []),
+    (``L0JunctionPlacement.region_on_exterior,
+      [``PortTangleKempeRestriction.region_restrict₁,
+       ``PortTangleKempeRestriction.region_unindex]),
+    (``L0JunctionPlacement.auxiliaryView_history,
+      [``PortTangleKempeRestriction.history_unindex]),
+    (``L0JunctionPlacement.auxiliary_cubic,
+      [``L0JunctionPlacement.cubic_series,
+       ``L0JunctionPlacement.cubic_reindexed]),
+    (``L0JunctionPlacement.orderedAuxiliary_cubic,
+      [``L0JunctionPlacement.auxiliary_cubic]),
+    (``L0JunctionPlacement.trapped_auxiliary_supplies_exterior_junction,
+      [``PentagonLockedJunction.trapped_class_supplies_junction,
+       ``L0JunctionPlacement.connected_unindex,
+       ``L0JunctionPlacement.blue_junction_on_exterior,
+       ``L0JunctionPlacement.region_on_exterior]),
+    (``L0JunctionPlacement.trapped_L0_supplies_exterior_junction,
+      [``L0PentagonTrapExtraction.trapped_class_supplies_pentagon_trap,
+       ``L0JunctionPlacement.trapped_auxiliary_supplies_exterior_junction,
+       ``L0PentagonTrapExtraction.exteriorView_history])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

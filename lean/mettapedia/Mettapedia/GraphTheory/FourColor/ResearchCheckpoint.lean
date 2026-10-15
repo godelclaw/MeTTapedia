@@ -171,6 +171,17 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`L0JunctionPlacement.trapped_L0_supplies_exterior_junction` transports the
+supplied blue meeting onto an original exterior edge. If that meeting lies
+on either added path edge, the three proper stars and their actual wires
+supply a shared original seam edge instead. Cubicity, complete fields and
+histories are preserved through gluing and port reindexing. Both auxiliary
+components restrict to saturated unions of current exterior components;
+the theorem does not identify either union with a single root component.
+The five-port noncrossing premise remains explicit. The purple meeting's
+placement and a useful exchange or source separator remain open. This
+necessary placement result supplies no successful L0 repair or coverage.
+
 `PentagonLockedJunction.trapped_class_supplies_junction` supplies the
 canonical five-port field inside the same actual class, followed by two
 joint coloured meetings in that field. Global palette changes are realized
@@ -180,8 +191,9 @@ current mates and their changes after two specified switches. If an old
 connection disappears, the switched region must meet that old component.
 This supplies a blue and a purple interior edge on one blue/purple
 component, meeting the red/blue and red/purple components respectively.
-Their useful placement in the native six-port exterior, a separator and
-strict progress remain open. No pentagon trap is excluded by this theorem.
+The blue meeting has the original-edge transport above. Placement of both
+meetings for a useful geometric exchange, a separator and strict progress
+remain open. No pentagon trap is excluded by this theorem.
 
 `L0PentagonTrapExtraction` proves that a permanently Ready-free six-port
 class supplies a permanently nonextendible pentagon class on the literal

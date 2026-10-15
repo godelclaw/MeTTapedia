@@ -4755,6 +4755,17 @@ red/blue and red/purple components of the same complete field.
 The connectivity core is independent of graph size and planarity. The
 class consumer assumes cubicity and noncrossing of actual current mates.
 The joint audit checks its canonical-field supply, actual histories and
-both coloured meetings. Useful native placement, strict shortening and
-separator supply remain open; this result excludes no pentagon class.
+both coloured meetings. A progressing native exchange and separator supply
+remain open; this result excludes no pentagon class.
 Replay with `lake build Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit`.
+
+`L0JunctionPlacement.trapped_L0_supplies_exterior_junction` now places the
+blue meeting on an original exterior edge. When the supplied meeting lies
+on an added path edge, properness forces a shared original seam edge and
+actual component paths to it. Both restricted regions are saturated unions
+of current exterior components in the same complete field. They need not
+be individual components rooted at the original ports. Cubicity and actual
+histories are preserved through gluing and ordered-port changes. Five-port
+noncrossing is still an explicit premise; the purple meeting's useful
+placement and the progressing exchange remain open. No repair, strict
+reduction, coverage or catalogue saving is credited to this bridge.
