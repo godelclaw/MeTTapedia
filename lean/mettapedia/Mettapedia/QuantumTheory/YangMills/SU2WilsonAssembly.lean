@@ -4460,3 +4460,156 @@ theorem scaled_action_moment_le {β : ℝ} (hβ : 0≤β) (k : ℕ) :
   exact h
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Toron
+
+section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- The actual shared-background replica source is paid by the original fine
+Wilson source with doubled charge. Its inverse fiber normalizer is retained. -/
+theorem integral_replica_exp_pair_le (n : ℕ) (β : ℝ) (F : C(FineConfig n,ℝ)) :
+    (∫p,Real.exp (F (chart n (p.1,p.2.1))+F (chart n (p.1,p.2.2))) ∂replicaLaw n β) ≤
+      ∫U,Real.exp (2*F U) ∂fineLaw n β := by
+  have hi : Integrable (fun U => Real.exp (2*F U)) (fineLaw n β) :=
+    (Real.continuous_exp.comp (continuous_const.mul F.continuous)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have h:=integral_exp_pair_le_of_marginals (replicaLaw n β) (fineLaw n β) (fineLaw n β)
+    _ _ (measurePreserving_replica_left n β) (measurePreserving_replica_right n β)
+    F F F.continuous.measurable F.continuous.measurable hi hi
+  linarith
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Periodic
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration StrongCouplingTwist MeasureTheory
+
+
+def action (L : ℕ) (U : Link L → SU2) : ℝ :=
+  ∑p : Plaquette L,potential (face U p.1 p.2.val.1 p.2.val.2)
+
+lemma action_nonneg (L : ℕ) (U : Link L → SU2) : 0≤action L U :=
+  Finset.sum_nonneg (fun _ _ => (potential_bounds _).1)
+
+@[fun_prop] lemma continuous_action (L : ℕ) : Continuous (action L) := by
+  unfold action
+  apply continuous_finsetSum
+  intro p hp
+  unfold face
+  fun_prop
+
+lemma action_gaugeAct (L : ℕ) (g : Site L → SU2) (U : Link L → SU2) :
+    action L (gaugeAct g U)=action L U := by
+  unfold action
+  apply Finset.sum_congr rfl
+  intro p hp
+  rw [face_gaugeAct]
+  exact (specialUnitaryWilsonPotential (Fin 2)).conjugation_invariant _ _
+
+def density (L : ℕ) (β : ℝ) : C(Link L → SU2,ℝ) :=
+  ⟨fun U => Real.exp (-β*action L U),by fun_prop⟩
+
+def partition (L : ℕ) (β : ℝ) : ℝ := ∫U,density L β U
+
+lemma density_pos (L : ℕ) (β : ℝ) (U : Link L → SU2) : 0<density L β U := Real.exp_pos _
+lemma partition_pos (L : ℕ) (β : ℝ) : 0<partition L β :=
+  WilsonBlockElimination.partition_pos volume (density L β) (density_pos L β)
+
+/-- The full periodic Wilson partition has an exact rooted Haar representation,
+for every even or odd side at least two and every real coupling. -/
+theorem partition_rooted {L : ℕ} (hL : 2≤L) (β : ℝ) :
+    partition L β=∫v : (forest hL).Complement → SU2,density L β ((forest hL).sectionField v) := by
+  exact (forest hL).integral_invariant (volume : Measure SU2) (density L β) (fun U => by
+    change Real.exp (-β*action L ((forest hL).gaugeFix U))=Real.exp (-β*action L U)
+    rw [gaugeFix_eq_gaugeAct,action_gaugeAct])
+
+
+
+/-- The same conservative factor applies to the usual six-orientation Wilson
+action, including all periodic seams and arbitrary coarse holonomies. -/
+theorem action_referenceLift_le {L : ℕ} (hL : 2≤L) (C : Link (L/2) → SU2) :
+    action L (referenceLift hL C)≤81*action (L/2) C := by
+  have hterm (c : Cell L) (b : Corner c) (p : Orientation) :
+      potential (face (referenceLift hL C) (embed hL c b) p.val.1 p.val.2)≤
+        potential (face C c p.val.1 p.val.2) := by
+    have h:=face_referenceLift_sq_le hL length C c b p.val.1 p.val.2
+    simp only [length_sq_potential] at h
+    linarith
+  unfold action
+  simp only [Fintype.sum_prod_type]
+  rw [←sum_cell_corners hL (fun x => ∑p : Orientation,potential (face (referenceLift hL C) x p.val.1 p.val.2))]
+  calc
+    _ ≤ ∑c : Cell L,(Fintype.card (Corner c):ℝ)*(∑p : Orientation,potential (face C c p.val.1 p.val.2)) := by
+      apply sum_le_sum
+      intro c hc
+      calc
+        _ ≤ ∑_b : Corner c,∑p : Orientation,potential (face C c p.val.1 p.val.2) := by
+          gcongr with b hb p hp
+          exact hterm c b p
+        _ = _ := by simp
+    _ ≤ ∑c : Cell L,81*(∑p : Orientation,potential (face C c p.val.1 p.val.2)) := by
+      apply sum_le_sum
+      intro c hc
+      apply mul_le_mul_of_nonneg_right
+      · exact_mod_cast CyclicCells.local_cell_card_le L c
+      · exact sum_nonneg (fun p _ => (potential_bounds _).1)
+    _ = _ := by rw [mul_sum]
+
+
+/-- The auxiliary finite-coordinate model is exactly the original Wilson
+model, with the same plaquette normalization. -/
+theorem action_eq_totalAction (n : ℕ) (U : Link (n+3) → SU2) :
+    action (n+3) U=SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+  rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+  exact Finset.sum_congr rfl (fun p _ => congrArg potential (face_eq_holonomy n U p))
+
+lemma partition_eq_wilsonPartition (n : ℕ) (β : ℝ) :
+    partition (n+3) β=SU2WilsonAssembly.ScaleTwo.wilsonPartition n β := by
+  unfold partition SU2WilsonAssembly.ScaleTwo.wilsonPartition
+  congr 1
+  funext U
+  exact congrArg (fun t : ℝ => Real.exp (-β*t)) (action_eq_totalAction n U)
+
+
+
+open WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonBlockIntegration Finset
+
+/-- The usual Wilson action obeys the same factor-nine coarse comparison. -/
+theorem action_coarse_le {L : ℕ} (hL : 2≤L) (U : Link L → SU2)
+    (hU : ∀l,(forest hL).IsTree l → U l=1) :
+    action (L/2) (fun l => U (coarseLink hL l))≤9*action L U := by
+  have horient (p : Orientation) :
+      (∑c : Cell L,potential (face (fun l => U (coarseLink hL l)) c p.val.1 p.val.2))≤
+        9*∑x : Site L,potential (face U x p.val.1 p.val.2) := by
+    have hlocal (c : Cell L) :
+        potential (face (fun l => U (coarseLink hL l)) c p.val.1 p.val.2)≤
+          9*∑i ∈ range (CyclicCells.width L (c p.val.1)),∑j ∈ range (CyclicCells.width L (c p.val.2)),
+            potential (face U (point hL c (plane p.val.1 p.val.2 i j)) p.val.1 p.val.2) := by
+      have h:=rooted_coarse_face_sq_le hL length length_conjugate U hU c _ _ (ne_of_lt p.property)
+      simp only [length_sq_potential,←mul_sum] at h
+      linarith
+    calc
+      _ ≤ ∑c : Cell L,9*∑i ∈ range (CyclicCells.width L (c p.val.1)),∑j ∈ range (CyclicCells.width L (c p.val.2)),
+          potential (face U (point hL c (plane p.val.1 p.val.2 i j)) p.val.1 p.val.2) := sum_le_sum (fun c _ => hlocal c)
+      _ = 9*∑c : Cell L,∑i ∈ range (CyclicCells.width L (c p.val.1)),∑j ∈ range (CyclicCells.width L (c p.val.2)),
+          potential (face U (point hL c (plane p.val.1 p.val.2 i j)) p.val.1 p.val.2) := by rw [mul_sum]
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        (sum_tiles_le hL _ _ (ne_of_lt p.property) (fun x => potential (face U x p.val.1 p.val.2))
+          (fun x => (potential_bounds _).1)) (by norm_num)
+  unfold action
+  simp only [Fintype.sum_prod_type]
+  calc
+    _ = ∑p : Orientation,∑c : Cell L,potential (face (fun l => U (coarseLink hL l)) c p.val.1 p.val.2) := sum_comm
+    _ ≤ ∑p : Orientation,9*∑x : Site L,potential (face U x p.val.1 p.val.2) := sum_le_sum (fun p _ => horient p)
+    _ = _ := by rw [←mul_sum];congr 1;exact sum_comm
+
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Periodic
+
+end

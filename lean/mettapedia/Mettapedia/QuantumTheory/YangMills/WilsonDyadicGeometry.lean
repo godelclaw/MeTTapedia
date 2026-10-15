@@ -650,3 +650,163 @@ theorem dyadic_exp_sum_le (j : ℕ) {x δ : ℝ} (hδ : 0 < δ) (hx : δ ≤ x) 
     _ = _ := by rw [div_eq_mul_inv]
 
 end Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
+
+section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry.CyclicCells
+
+/-- A periodic side is split into intervals of length two, with one terminal
+interval of length three when the side is odd. -/
+def width (L : ℕ) (c : Fin (L/2)) : ℕ :=
+  if c.val+1=L/2 then L-2*c.val else 2
+
+lemma width_bounds (L : ℕ) (c : Fin (L/2)) : 2≤width L c ∧ width L c≤3 := by
+  have hc := c.isLt
+  dsimp [width]
+  split_ifs <;> omega
+
+lemma width_endpoint (L : ℕ) (c : Fin (L/2)) : 2*c.val+width L c≤L := by
+  have hc := c.isLt
+  dsimp [width]
+  split_ifs <;> omega
+
+lemma width_le_remaining (L : ℕ) (c : Fin (L/2)) : width L c≤L-2*c.val := by
+  have hc := c.isLt
+  dsimp [width]
+  split_ifs <;> omega
+
+/-- The fine coordinate corresponding to a cell and its local coordinate. -/
+def encode (L : ℕ) (x : Σ c : Fin (L/2),Fin (width L c)) : Fin L :=
+  ⟨2*x.1.val+x.2.val,by have h:=width_endpoint L x.1;have hb:=x.2.isLt;omega⟩
+
+lemma encode_injective (L : ℕ) : Function.Injective (encode L) := by
+  rintro ⟨c,b⟩ ⟨c',b'⟩ he
+  have hv : 2*c.val+b.val=2*c'.val+b'.val := congrArg Fin.val he
+  have hc:=c.isLt
+  have hc':=c'.isLt
+  have hb:=b.isLt
+  have hb':=b'.isLt
+  have hcval : c.val=c'.val := by
+    by_cases hlast : c.val+1=L/2 <;> by_cases hlast' : c'.val+1=L/2
+    · omega
+    · have hb'2 : b'.val<2 := by simpa only [width,ite_eq_right hlast'] using hb'
+      omega
+    · have hb2 : b.val<2 := by simpa only [width,ite_eq_right hlast] using hb
+      omega
+    · have hb2 : b.val<2 := by simpa only [width,ite_eq_right hlast] using hb
+      have hb'2 : b'.val<2 := by simpa only [width,ite_eq_right hlast'] using hb'
+      omega
+  have hcEq : c=c' := Fin.ext hcval
+  subst c'
+  have hbEq : b=b' := Fin.ext (by omega)
+  subst b'
+  rfl
+
+lemma encode_surjective {L : ℕ} (hL : 2≤L) : Function.Surjective (encode L) := by
+  intro x
+  let c : Fin (L/2) := ⟨min (x.val/2) (L/2-1),by have hx:=x.isLt;omega⟩
+  have hc0 : 2*c.val≤x.val := by dsimp [c];omega
+  have hb : x.val-2*c.val<width L c := by
+    have hx:=x.isLt
+    dsimp [width,c]
+    split_ifs <;> omega
+  refine ⟨⟨c,⟨x.val-2*c.val,hb⟩⟩,?_⟩
+  apply Fin.ext
+  dsimp [encode]
+  omega
+
+/-- The exact finite coordinate bijection; no padding or discarded sites. -/
+def coordinateEquiv {L : ℕ} (hL : 2≤L) :
+    (Σ c : Fin (L/2),Fin (width L c)) ≃ Fin L :=
+  Equiv.ofBijective (encode L) ⟨encode_injective L,encode_surjective hL⟩
+
+lemma sum_width {L : ℕ} (hL : 2≤L) : (∑c : Fin (L/2),width L c)=L := by
+  have h:=Fintype.card_congr (coordinateEquiv hL)
+  simpa only [Fintype.card_sigma,Fintype.card_fin] using h
+
+lemma four_dimensional_ratio {L : ℕ} (hL : 2≤L) : 16*(L/2)^4≤L^4 := by
+  have h : 2*(L/2)≤L := by omega
+  have hp:=Nat.pow_le_pow_left h 4
+  simpa only [Nat.mul_pow] using hp
+
+lemma local_cell_card_le (L : ℕ) (c : Fin 4 → Fin (L/2)) :
+    Fintype.card (∀i : Fin 4,Fin (width L (c i)))≤81 := by
+  simp only [Fintype.card_pi,Fintype.card_fin]
+  apply le_trans (Finset.prod_le_prod' (fun i _ => (width_bounds L (c i)).2))
+  norm_num
+
+lemma local_cell_card_ge (L : ℕ) (c : Fin 4 → Fin (L/2)) :
+    16≤Fintype.card (∀i : Fin 4,Fin (width L (c i))) := by
+  simp only [Fintype.card_pi,Fintype.card_fin]
+  have h:=Finset.prod_le_prod' (s:=Finset.univ) (fun i _ => (width_bounds L (c i)).1)
+  norm_num at h ⊢
+  exact h
+
+
+/-- Periodic successor, including the one-cell coarse endpoint. -/
+def next {L : ℕ} (hL : 0<L) (x : Fin L) : Fin L :=
+  ⟨(x.val+1)%L,Nat.mod_lt _ hL⟩
+
+lemma next_val {L : ℕ} (hL : 0<L) (x : Fin L) : (next hL x).val=(x.val+1)%L := rfl
+
+lemma encode_next_internal {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) (b : Fin (width L c))
+    (hb : b.val+1<width L c) :
+    next (by omega : 0<L) (encode L ⟨c,b⟩)=encode L ⟨c,⟨b.val+1,hb⟩⟩ := by
+  apply Fin.ext
+  have hw:=width_endpoint L c
+  change (2*c.val+b.val+1)%L=2*c.val+(b.val+1)
+  rw [Nat.mod_eq_of_lt (by omega)]
+  omega
+
+lemma encode_next_boundary {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) (b : Fin (width L c))
+    (hb : b.val+1=width L c) :
+    next (by omega : 0<L) (encode L ⟨c,b⟩)=
+      encode L ⟨next (by omega : 0<L/2) c,
+        ⟨0,by have h:= (width_bounds L (next (by omega : 0<L/2) c)).1;omega⟩⟩ := by
+  apply Fin.ext
+  have hc:=c.isLt
+  change (2*c.val+b.val+1)%L=2*((c.val+1)%(L/2))+0
+  by_cases hlast : c.val+1=L/2
+  · have hb' : b.val+1=L-2*c.val := by simpa only [width,ite_eq_left hlast] using hb
+    have he : 2*c.val+b.val+1=L := by omega
+    rw [he,hlast,Nat.mod_self,Nat.mod_self]
+  · have hb' : b.val+1=2 := by simpa only [width,ite_eq_right hlast] using hb
+    rw [Nat.mod_eq_of_lt (by omega : 2*c.val+b.val+1<L),
+      Nat.mod_eq_of_lt (by omega : c.val+1<L/2)]
+    omega
+
+/-- Coordinate decomposition of every site in a periodic four-dimensional lattice. -/
+def siteEquiv {L : ℕ} (hL : 2≤L) :
+    (Σ c : Fin 4 → Fin (L/2),∀i : Fin 4,Fin (width L (c i))) ≃ (Fin 4 → Fin L) where
+  toFun x i := coordinateEquiv hL ⟨x.1 i,x.2 i⟩
+  invFun x := ⟨fun i => ((coordinateEquiv hL).symm (x i)).1,
+    fun i => ((coordinateEquiv hL).symm (x i)).2⟩
+  left_inv := by
+    rintro ⟨c,b⟩
+    exact congrArg (fun X : Fin 4 → (Σ a : Fin (L/2),Fin (width L a)) =>
+      (⟨fun i => (X i).1,fun i => (X i).2⟩ :
+        Σ a : Fin 4 → Fin (L/2),∀i : Fin 4,Fin (width L (a i))))
+      (funext (fun i => (coordinateEquiv hL).symm_apply_apply ⟨c i,b i⟩))
+  right_inv := by
+    intro x
+    funext i
+    exact (coordinateEquiv hL).apply_symm_apply (x i)
+
+@[simp] lemma siteEquiv_apply {L : ℕ} (hL : 2≤L)
+    (x : Σ c : Fin 4 → Fin (L/2),∀i : Fin 4,Fin (width L (c i))) (i : Fin 4) :
+    (siteEquiv hL x i).val=2*(x.1 i).val+(x.2 i).val := rfl
+
+/-- The final cell width is the only adjustment needed for odd side lengths. -/
+lemma width_eq_two_of_even {L : ℕ} (hL : Even L) (c : Fin (L/2)) : width L c=2 := by
+  obtain ⟨k,hk⟩ := hL
+  have hc:=c.isLt
+  dsimp [width]
+  split_ifs <;> omega
+
+end Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry.CyclicCells
+
+end

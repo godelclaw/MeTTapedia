@@ -2004,3 +2004,52 @@ lemma integral_abs_covariance_replica (H F G : X × Y → ℝ)
 end SharedFibers
 
 end Mettapedia.ProbabilityTheory.ConditionalMoments
+
+section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma exp_add_le_half_exp_double (a b : ℝ) :
+    Real.exp (a+b) ≤ (Real.exp (2*a)+Real.exp (2*b))/2 := by
+  have ha : Real.exp (2*a)=Real.exp a^2 := by rw [two_mul,Real.exp_add,pow_two]
+  have hb : Real.exp (2*b)=Real.exp b^2 := by rw [two_mul,Real.exp_add,pow_two]
+  rw [Real.exp_add,ha,hb]
+  nlinarith [sq_nonneg (Real.exp a-Real.exp b)]
+
+/-- Two exact marginals pay a joint exponential source without independence. -/
+theorem integral_exp_pair_le_of_marginals {Ω X Y : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace X] [MeasurableSpace Y]
+    (π : Measure Ω) (μ : Measure X) (ν : Measure Y)
+    (a : Ω → X) (b : Ω → Y) (ha : MeasurePreserving a π μ) (hb : MeasurePreserving b π ν)
+    (F : X → ℝ) (G : Y → ℝ) (hF : Measurable F) (hG : Measurable G)
+    (hiF : Integrable (fun x => Real.exp (2*F x)) μ)
+    (hiG : Integrable (fun y => Real.exp (2*G y)) ν) :
+    (∫p,Real.exp (F (a p)+G (b p)) ∂π) ≤
+      ((∫x,Real.exp (2*F x) ∂μ)+(∫y,Real.exp (2*G y) ∂ν))/2 := by
+  have hiA : Integrable (fun p => Real.exp (2*F (a p))) π := ha.integrable_comp_of_integrable hiF
+  have hiB : Integrable (fun p => Real.exp (2*G (b p))) π := hb.integrable_comp_of_integrable hiG
+  have hiAB : Integrable (fun p => (Real.exp (2*F (a p))+Real.exp (2*G (b p)))/2) π :=
+    (hiA.add hiB).div_const 2
+  have hm : Measurable (fun p => Real.exp (F (a p)+G (b p))) :=
+    ((hF.comp ha.measurable).add (hG.comp hb.measurable)).exp
+  have hi : Integrable (fun p => Real.exp (F (a p)+G (b p))) π :=
+    hiAB.mono' hm.aestronglyMeasurable (ae_of_all _ (fun p => by
+      rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+      exact exp_add_le_half_exp_double _ _))
+  have h:=integral_mono hi hiAB (fun p => exp_add_le_half_exp_double (F (a p)) (G (b p)))
+  rw [integral_div,integral_add hiA hiB] at h
+  have hA : (∫p,Real.exp (2*F (a p)) ∂π)=∫x,Real.exp (2*F x) ∂μ := by
+    rw [←ha.map_eq]
+    exact (integral_map (μ:=π) (f:=fun x => Real.exp (2*F x)) ha.measurable.aemeasurable (by simpa only [ha.map_eq] using hiF.aestronglyMeasurable)).symm
+  have hB : (∫p,Real.exp (2*G (b p)) ∂π)=∫y,Real.exp (2*G y) ∂ν := by
+    rw [←hb.map_eq]
+    exact (integral_map (μ:=π) (f:=fun y => Real.exp (2*G y)) hb.measurable.aemeasurable (by simpa only [hb.map_eq] using hiG.aestronglyMeasurable)).symm
+  rwa [hA,hB] at h
+
+end Mettapedia.ProbabilityTheory.ConditionalMoments
+
+end

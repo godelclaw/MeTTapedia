@@ -1796,3 +1796,569 @@ theorem rooted_sq_le (δ : GroupSeminorm E) (U : Field E) (hU : Rooted U)
 end Cell
 
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
+
+section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.BoxCell
+variable {E : Type*} [Group E]
+abbrev Point := Fin 4 → ℕ
+abbrev Field (E : Type*) := Point → Fin 4 → E
+abbrev Corner (w : Fin 4 → ℕ) := ∀i,Fin (w i)
+def point {w : Fin 4 → ℕ} (b : Corner w) : Point := fun i => (b i).val
+def next (v : Point) (μ : Fin 4) : Point := Function.update v μ (v μ+1)
+def face (U : Field E) (v : Point) (μ ν : Fin 4) : E :=
+  U v μ*U (next v μ) ν*(U (next v ν) μ)⁻¹*(U v ν)⁻¹
+
+def Rooted (w : Fin 4 → ℕ) (U : Field E) : Prop :=
+  ∀v μ,(∀i,v i≤w i) → (v μ+1<w μ ∨ v μ=w μ) →
+    (∀i,μ < i → v i=0 ∨ v i=w i) → U v μ=1
+
+def axisEnd (w : Fin 4 → ℕ) (μ : Fin 4) : Point := Function.update 0 μ (w μ-1)
+def weight {w : Fin 4 → ℕ} (b : Corner w) : ℕ := ∑i,(b i).val
+
+def lower {w : Fin 4 → ℕ} (b : Corner w) (ν : Fin 4) : Corner w :=
+  Function.update b ν ⟨(b ν).val-1,(Nat.sub_le _ _).trans_lt (b ν).isLt⟩
+
+lemma weight_le {w : Fin 4 → ℕ} (hw : ∀i,w i≤3) (b : Corner w) : weight b≤8 := by
+  have h (i : Fin 4) : (b i).val≤2 := by have hb:=(b i).isLt;have hi:=hw i;omega
+  simpa only [weight,Fin.sum_univ_four] using
+    (show (b 0).val+(b 1).val+(b 2).val+(b 3).val≤8 by
+      have h0 := h 0
+      have h1 := h 1
+      have h2 := h 2
+      have h3 := h 3
+      omega)
+
+lemma weight_lower {w : Fin 4 → ℕ} (b : Corner w) (ν : Fin 4) (hν : 0<(b ν).val) :
+    weight (lower b ν)+1=weight b := by
+  fin_cases ν <;> simp_all [weight,lower,Fin.sum_univ_four,Function.update] <;> omega
+
+lemma next_lower {w : Fin 4 → ℕ} (b : Corner w) (ν : Fin 4) (hν : 0<(b ν).val) :
+    next (point (lower b ν)) ν=point b := by
+  funext i
+  by_cases hi : i=ν
+  · subst i
+    simp only [next,Function.update_self,point,lower,Function.update_self]
+    omega
+  · simp only [next,Function.update_of_ne hi,point,lower,Function.update_of_ne hi]
+
+lemma exists_highest {w : Fin 4 → ℕ} (b : Corner w) (μ : Fin 4)
+    (h : ∃ν,μ < ν ∧ 0<(b ν).val) :
+    ∃ν,μ < ν ∧ 0<(b ν).val ∧ ∀i,ν < i → (b i).val=0 := by
+  let s := Finset.univ.filter (fun i => 0<(b i).val)
+  obtain ⟨j,hμj,hj⟩:=h
+  have hj' : j∈s := by simp [s,hj]
+  have hs : s.Nonempty:=⟨j,hj'⟩
+  refine ⟨s.max' hs,lt_of_lt_of_le hμj (s.le_max' j hj'),(mem_filter.mp (s.max'_mem hs)).2,?_⟩
+  intro i hi
+  by_contra hz
+  have his : i∈s := by simp [s];omega
+  exact (not_le_of_gt hi) (s.le_max' i his)
+
+lemma exists_highest_other {w : Fin 4 → ℕ} (b : Corner w) (μ : Fin 4)
+    (h : ∃ν,ν≠μ ∧ 0<(b ν).val) :
+    ∃ν,ν≠μ ∧ 0<(b ν).val ∧ ∀i,ν < i → i≠μ → (b i).val=0 := by
+  let s := Finset.univ.filter (fun i => i≠μ ∧ 0<(b i).val)
+  obtain ⟨j,hjμ,hj⟩:=h
+  have hj' : j∈s := by simp [s,hjμ,hj]
+  have hs : s.Nonempty:=⟨j,hj'⟩
+  refine ⟨s.max' hs,(mem_filter.mp (s.max'_mem hs)).2.1,
+    (mem_filter.mp (s.max'_mem hs)).2.2,?_⟩
+  intro i hi hiμ
+  by_contra hz
+  have his : i∈s := by simp [s,hiμ];omega
+  exact (not_le_of_gt hi) (s.le_max' i his)
+
+lemma rooted_corner {w : Fin 4 → ℕ} (U : Field E) (hU : Rooted w U) (b : Corner w)
+    (μ : Fin 4) (hμ : (b μ).val+1<w μ) (hh : ∀i,μ < i → (b i).val=0) : U (point b) μ=1 :=
+  hU _ _ (fun i => (b i).isLt.le) (Or.inl hμ) (fun i hi => Or.inl (hh i hi))
+
+lemma rooted_transverse {w : Fin 4 → ℕ} (U : Field E) (hU : Rooted w U) (b : Corner w)
+    (μ ν : Fin 4) (hμν : μ < ν) (hν : 0<(b ν).val)
+    (hh : ∀i,ν < i → (b i).val=0) :
+    U (point (lower b ν)) ν=1 ∧ U (next (point (lower b ν)) μ) ν=1 := by
+  have hνw := (b ν).isLt
+  constructor
+  · apply rooted_corner U hU
+    · simp only [lower,Function.update_self];omega
+    · intro i hi
+      simp only [lower,Function.update_of_ne (ne_of_gt hi)]
+      exact hh i hi
+  · apply hU
+    · intro i
+      by_cases hi : i=μ
+      · subst i
+        simp only [next,Function.update_self,point,lower,Function.update_of_ne (ne_of_lt hμν)]
+        exact (b μ).isLt
+      · simp only [next,Function.update_of_ne hi,point]
+        exact (lower b ν i).isLt.le
+    · apply Or.inl
+      simp only [next,Function.update_of_ne (ne_of_gt hμν),point,lower,Function.update_self]
+      omega
+    · intro i hi
+      apply Or.inl
+      simp only [next,Function.update_of_ne (ne_of_gt (lt_trans hμν hi)),point,lower,
+        Function.update_of_ne (ne_of_gt hi)]
+      exact hh i hi
+
+lemma rooted_wrap_endpoint {w : Fin 4 → ℕ} (U : Field E) (hU : Rooted w U) (b : Corner w)
+    (μ ν : Fin 4) (hνμ : ν < μ) (hμ : (b μ).val+1=w μ) (hν : 0<(b ν).val)
+    (hh : ∀i,ν < i → i≠μ → (b i).val=0) :
+    U (next (point (lower b ν)) μ) ν=1 := by
+  apply hU
+  · intro i
+    by_cases hi : i=μ
+    · subst i
+      simp only [next,Function.update_self,point,lower,Function.update_of_ne (ne_of_gt hνμ)]
+      omega
+    · simp only [next,Function.update_of_ne hi,point]
+      exact (lower b ν i).isLt.le
+  · apply Or.inl
+    simp only [next,Function.update_of_ne (ne_of_lt hνμ),point,lower,Function.update_self]
+    have hνw:=(b ν).isLt
+    omega
+  · intro i hi
+    by_cases hiμ : i=μ
+    · subst i
+      apply Or.inr
+      simpa only [next,Function.update_self,point,lower,Function.update_of_ne (ne_of_gt hνμ)] using hμ
+    · apply Or.inl
+      simp only [next,Function.update_of_ne hiμ,point,lower,Function.update_of_ne (ne_of_gt hi)]
+      exact hh i hi hiμ
+
+lemma rooted_nonwrap_bound {w : Fin 4 → ℕ} (δ : GroupSeminorm E) (U : Field E) (hU : Rooted w U)
+    {M : ℝ} (hM : 0≤M)
+    (hf : ∀b : Corner w,∀μ ν : Fin 4,μ≠ν → δ (face U (point b) μ ν)≤M)
+    (b : Corner w) (μ : Fin 4) (hμ : (b μ).val+1<w μ) :
+    δ (U (point b) μ)≤(weight b:ℝ)*M := by
+  suffices ∀k,∀b : Corner w,weight b=k → ∀μ : Fin 4,(b μ).val+1<w μ →
+      δ (U (point b) μ)≤(k:ℝ)*M from this _ b rfl μ hμ
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro b hk μ hμ
+    by_cases hh : ∀ν,μ < ν → (b ν).val=0
+    · rw [rooted_corner U hU b μ hμ hh,map_one_eq_zero]
+      positivity
+    · have hex : ∃ν,μ < ν ∧ 0<(b ν).val := by
+        push Not at hh
+        obtain ⟨ν,hμν,hν⟩:=hh
+        exact ⟨ν,hμν,Nat.pos_of_ne_zero hν⟩
+      obtain ⟨ν,hμν,hν,hhigh⟩:=exists_highest b μ hex
+      let a:=lower b ν
+      have hdec:=weight_lower b ν hν
+      have hlt : weight a<k := by dsimp [a];omega
+      have hrec:=ih _ hlt a rfl μ (by simpa only [a,lower,Function.update_of_ne (ne_of_lt hμν)] using hμ)
+      obtain ⟨ht0,ht1⟩:=rooted_transverse U hU b μ ν hμν hν hhigh
+      have he : U (point b) μ=(face U (point a) μ ν)⁻¹*U (point a) μ := by
+        simp only [face,a,ht0,ht1,next_lower b ν hν,inv_one,mul_one]
+        group
+      rw [he]
+      have hr : (weight a:ℝ)+1=k := by exact_mod_cast hdec.trans hk
+      calc
+        _ ≤δ ((face U (point a) μ ν)⁻¹)+δ (U (point a) μ) := map_mul_le_add δ _ _
+        _ ≤(k:ℝ)*M := by rw [map_inv_eq_map];nlinarith [hf a μ ν (ne_of_lt hμν)]
+
+lemma point_eq_axisEnd {w : Fin 4 → ℕ} (b : Corner w) (μ : Fin 4)
+    (hμ : (b μ).val+1=w μ) (hh : ∀i,i≠μ → (b i).val=0) : point b=axisEnd w μ := by
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    simp only [axisEnd,Function.update_self,point]
+    omega
+  · simp only [axisEnd,Function.update_of_ne hi,Pi.zero_apply,point,hh i hi]
+
+/-- Rooted cell control for widths at most three, without a conjugation
+invariance assumption on the seminorm. -/
+theorem rooted_length_le_weight {w : Fin 4 → ℕ} (hw : ∀i,w i≤3)
+    (δ : GroupSeminorm E) (U : Field E) (hU : Rooted w U)
+    (hB : ∀μ,δ (U (axisEnd w μ) μ)=0) {M : ℝ} (hM : 0≤M)
+    (hf : ∀b : Corner w,∀μ ν : Fin 4,μ≠ν → δ (face U (point b) μ ν)≤M)
+    (b : Corner w) (μ : Fin 4) : δ (U (point b) μ)≤9*(weight b:ℝ)*M := by
+  suffices ∀k,∀b : Corner w,weight b=k → ∀μ : Fin 4,
+      δ (U (point b) μ)≤9*(k:ℝ)*M from this _ b rfl μ
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro b hk μ
+    by_cases hμn : (b μ).val+1<w μ
+    · have h:=rooted_nonwrap_bound δ U hU hM hf b μ hμn
+      rw [hk] at h
+      nlinarith [mul_nonneg (Nat.cast_nonneg k : (0:ℝ)≤k) hM]
+    · have hμ : (b μ).val+1=w μ := by have hb:=(b μ).isLt;omega
+      by_cases hh : ∀ν,ν≠μ → (b ν).val=0
+      · rw [point_eq_axisEnd b μ hμ hh,hB]
+        positivity
+      · have hex : ∃ν,ν≠μ ∧ 0<(b ν).val := by
+          push Not at hh
+          obtain ⟨ν,hνμ,hν⟩:=hh
+          exact ⟨ν,hνμ,Nat.pos_of_ne_zero hν⟩
+        obtain ⟨ν,hνμ,hν,hhigh⟩:=exists_highest_other b μ hex
+        let a:=lower b ν
+        have hdec:=weight_lower b ν hν
+        have hlt : weight a<k := by dsimp [a];omega
+        have hrec:=ih _ hlt a rfl μ
+        have hr : (weight a:ℝ)+1=k := by exact_mod_cast hdec.trans hk
+        rcases lt_or_gt_of_ne hνμ with hlt | hgt
+        · have ht:=rooted_wrap_endpoint U hU b μ ν hlt hμ hν hhigh
+          have he : U (point b) μ=(U (point a) ν)⁻¹*face U (point a) ν μ*U (point a) μ := by
+            simp only [face,a,ht,next_lower b ν hν,inv_one,mul_one]
+            group
+          have hn:=rooted_nonwrap_bound δ U hU hM hf a ν (by
+            dsimp [a,lower];simp only [Function.update_self];have hb:=(b ν).isLt;omega)
+          have hw' : (weight a:ℝ)≤8 := by exact_mod_cast weight_le hw a
+          rw [he]
+          have hs0:=map_mul_le_add δ ((U (point a) ν)⁻¹*face U (point a) ν μ) (U (point a) μ)
+          have hs1:=map_mul_le_add δ ((U (point a) ν)⁻¹) (face U (point a) ν μ)
+          rw [map_inv_eq_map] at hs1
+          nlinarith [hf a ν μ hνμ]
+        · have hh' : ∀i,ν < i → (b i).val=0 := fun i hi => hhigh i hi (ne_of_gt (lt_trans hgt hi))
+          obtain ⟨ht0,ht1⟩:=rooted_transverse U hU b μ ν hgt hν hh'
+          have he : U (point b) μ=(face U (point a) μ ν)⁻¹*U (point a) μ := by
+            simp only [face,a,ht0,ht1,next_lower b ν hν,inv_one,mul_one]
+            group
+          rw [he]
+          have hs:=map_mul_le_add δ ((face U (point a) μ ν)⁻¹) (U (point a) μ)
+          rw [map_inv_eq_map] at hs
+          nlinarith [hf a μ ν hνμ.symm]
+
+theorem rooted_length_le {w : Fin 4 → ℕ} (hw : ∀i,w i≤3)
+    (δ : GroupSeminorm E) (U : Field E) (hU : Rooted w U)
+    (hB : ∀μ,δ (U (axisEnd w μ) μ)=0) {M : ℝ} (hM : 0≤M)
+    (hf : ∀b : Corner w,∀μ ν : Fin 4,μ≠ν → δ (face U (point b) μ ν)≤M)
+    (b : Corner w) (μ : Fin 4) : δ (U (point b) μ)≤72*M := by
+  have h:=rooted_length_le_weight hw δ U hU hB hM hf b μ
+  have hw' : (weight b:ℝ)≤8 := by exact_mod_cast weight_le hw b
+  nlinarith
+
+/-- A uniform quadratic cell estimate for widths two or three. -/
+theorem rooted_sq_le {w : Fin 4 → ℕ} (hw : ∀ i, w i ≤ 3)
+    (δ : GroupSeminorm E) (U : Field E) (hU : Rooted w U)
+    (hB : ∀ μ, δ (U (axisEnd w μ) μ) = 0) (b : Corner w) (μ : Fin 4) :
+    δ (U (point b) μ)^2 ≤
+      5184 * ∑ a : Corner w, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (point a) ν ρ)^2 := by
+  let S : ℝ := ∑ a : Corner w, ∑ ν : Fin 4, ∑ ρ : Fin 4, δ (face U (point a) ν ρ)^2
+  have hS : 0 ≤ S := by dsimp [S]; positivity
+  have hf (a : Corner w) (ν ρ : Fin 4) (_ : ν ≠ ρ) : δ (face U (point a) ν ρ) ≤ Real.sqrt S := by
+    apply Real.le_sqrt_of_sq_le
+    calc
+      _ ≤ ∑ i : Fin 4, δ (face U (point a) ν i)^2 :=
+        single_le_sum (fun i _ => sq_nonneg (δ (face U (point a) ν i))) (mem_univ ρ)
+      _ ≤ ∑ j : Fin 4, ∑ i : Fin 4, δ (face U (point a) j i)^2 :=
+        single_le_sum (fun j _ => sum_nonneg (fun i _ => sq_nonneg (δ (face U (point a) j i)))) (mem_univ ν)
+      _ ≤ S := by
+        dsimp only [S]
+        exact single_le_sum (fun a' _ => sum_nonneg (fun j _ =>
+          sum_nonneg (fun i _ => sq_nonneg (δ (face U (point a') j i))))) (mem_univ a)
+  have h := rooted_length_le hw δ U hU hB (Real.sqrt_nonneg S) hf b μ
+  have hs := (sq_le_sq₀ (apply_nonneg δ _) (by positivity : 0 ≤ 72*Real.sqrt S)).mpr h
+  change _ ≤ 5184*S
+  calc
+    _ ≤ (72*Real.sqrt S)^2 := hs
+    _ = 5184*S := by rw [mul_pow,Real.sq_sqrt hS];norm_num
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.BoxCell
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Rectangle
+variable {E : Type*} [Group E]
+
+def path (u : ℕ → E) : ℕ → E
+  | 0 => 1
+  | n+1 => path u n * u n
+
+def face (h v : ℕ → ℕ → E) (i j : ℕ) : E :=
+  h i j * v (i+1) j * (h i (j+1))⁻¹ * (v i j)⁻¹
+
+def column (h v : ℕ → ℕ → E) (i b : ℕ) : E :=
+  h i 0 * path (v (i+1)) b * (h i b)⁻¹ * (path (v i) b)⁻¹
+
+def boundary (h v : ℕ → ℕ → E) (a b : ℕ) : E :=
+  path (fun i => h i 0) a * path (v a) b *
+    (path (fun i => h i b) a)⁻¹ * (path (v 0) b)⁻¹
+
+lemma column_succ (h v : ℕ → ℕ → E) (i b : ℕ) :
+    column h v i (b+1) =
+      (h i 0 * path (v (i+1)) b * (h i b)⁻¹) * face h v i b *
+      (h i 0 * path (v (i+1)) b * (h i b)⁻¹)⁻¹ * column h v i b := by
+  simp only [column,face,path]
+  group
+
+lemma boundary_succ (h v : ℕ → ℕ → E) (a b : ℕ) :
+    boundary h v (a+1) b =
+      path (fun i => h i 0) a * column h v a b *
+        (path (fun i => h i 0) a)⁻¹ * boundary h v a b := by
+  simp only [boundary,column,path]
+  group
+
+lemma column_length_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) (h v : ℕ → ℕ → E) (i b : ℕ) :
+    δ (column h v i b) ≤ ∑j ∈ range b,δ (face h v i j) := by
+  induction b with
+  | zero => simp [column,path]
+  | succ b ih =>
+    rw [column_succ,sum_range_succ]
+    have hs:=map_mul_le_add δ
+      ((h i 0 * path (v (i+1)) b * (h i b)⁻¹) * face h v i b *
+        (h i 0 * path (v (i+1)) b * (h i b)⁻¹)⁻¹) (column h v i b)
+    rw [hc] at hs
+    linarith
+
+/-- Every noncommutative rectangle is controlled by its ordered elementary faces. -/
+theorem boundary_length_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) (h v : ℕ → ℕ → E) (a b : ℕ) :
+    δ (boundary h v a b) ≤ ∑i ∈ range a,∑j ∈ range b,δ (face h v i j) := by
+  induction a with
+  | zero => simp [boundary,path]
+  | succ a ih =>
+    rw [boundary_succ,sum_range_succ]
+    have hs:=map_mul_le_add δ
+      (path (fun i => h i 0) a * column h v a b * (path (fun i => h i 0) a)⁻¹)
+      (boundary h v a b)
+    rw [hc] at hs
+    linarith [column_length_le δ hc h v a b]
+
+theorem boundary_sq_le (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) (h v : ℕ → ℕ → E) (a b : ℕ) :
+    δ (boundary h v a b)^2 ≤ (a*b:ℕ)*∑i ∈ range a,∑j ∈ range b,δ (face h v i j)^2 := by
+  have hl:=boundary_length_le δ hc h v a b
+  have hs:=sq_sum_le_card_mul_sum_sq (s:=range a ×ˢ range b)
+    (f:=fun ij : ℕ×ℕ => δ (face h v ij.1 ij.2))
+  simp only [sum_product,card_product,card_range,Nat.cast_mul] at hs
+  simpa only [Nat.cast_mul] using
+    ((sq_le_sq₀ (apply_nonneg δ _) (by positivity)).mpr hl).trans hs
+
+/-- Width-two or width-three rectangles cost at most nine physical plaquettes. -/
+theorem boundary_sq_le_nine (δ : GroupSeminorm E)
+    (hc : ∀ g U, δ (g*U*g⁻¹)=δ U) (h v : ℕ → ℕ → E)
+    {a b : ℕ} (ha : a≤3) (hb : b≤3) :
+    δ (boundary h v a b)^2 ≤ 9*∑i ∈ range a,∑j ∈ range b,δ (face h v i j)^2 := by
+  apply (boundary_sq_le δ hc h v a b).trans
+  have hab : (a*b:ℝ)≤9 := by exact_mod_cast (Nat.mul_le_mul ha hb)
+  simp only [Nat.cast_mul]
+  exact mul_le_mul_of_nonneg_right hab (by positivity)
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Rectangle
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
+
+/-- A directed forest with a natural height decreasing at each parent edge. -/
+structure Forest (V I : Type*) where
+  source : I → V
+  target : I → V
+  height : V → ℕ
+  parent : V → V
+  edge : V → I
+  parent_height : ∀ x, 0 < height x → height x = height (parent x) + 1
+  source_edge : ∀ x, 0 < height x → source (edge x) = parent x
+  target_edge : ∀ x, 0 < height x → target (edge x) = x
+
+namespace Forest
+variable {V I E : Type*} [Group E] (D : Forest V I)
+
+def IsTree (i : I) : Prop := ∃ x, 0 < D.height x ∧ D.edge x = i
+
+def walk (D : Forest V I) (U : I → E) : ℕ → V → E
+  | 0, _ => 1
+  | k+1, x => walk D U k (D.parent x) * U (D.edge x)
+
+def gauge (U : I → E) (x : V) : E := D.walk U (D.height x) x
+
+lemma gauge_root (U : I → E) (x : V) (hx : D.height x = 0) : D.gauge U x = 1 := by
+  simp only [gauge,hx,walk]
+
+lemma gauge_step (U : I → E) (x : V) (hx : 0 < D.height x) :
+    D.gauge U x = D.gauge U (D.parent x) * U (D.edge x) := by
+  unfold gauge
+  rw [D.parent_height x hx]
+  rfl
+
+lemma gauge_congr (U W : I → E) (h : ∀ i, D.IsTree i → U i = W i) :
+    D.gauge U = D.gauge W := by
+  funext x
+  suffices ∀ k, ∀ x, D.height x = k → D.gauge U x = D.gauge W x from this _ x rfl
+  intro k
+  induction k using Nat.strong_induction_on with
+  | h k ih =>
+    intro x hx
+    by_cases hzero : D.height x = 0
+    · rw [D.gauge_root U x hzero,D.gauge_root W x hzero]
+    · have hpos : 0 < D.height x := Nat.pos_of_ne_zero hzero
+      have hp:=D.parent_height x hpos
+      rw [D.gauge_step U x hpos,D.gauge_step W x hpos,
+        ih (D.height (D.parent x)) (by omega) (D.parent x) rfl,
+        h (D.edge x) ⟨x,hpos,rfl⟩]
+
+lemma walk_one (k : ℕ) (x : V) : D.walk (1 : I → E) k x = 1 := by
+  induction k generalizing x with
+  | zero => rfl
+  | succ k ih => simp only [walk,ih,Pi.one_apply,mul_one]
+
+lemma gauge_one : D.gauge (1 : I → E) = 1 := by
+  funext x
+  exact D.walk_one _ x
+
+lemma gauge_eq_one (U : I → E) (h : ∀ i, D.IsTree i → U i = 1) : D.gauge U = 1 := by
+  rw [D.gauge_congr U 1 h,D.gauge_one]
+
+def gaugeFix (U : I → E) (i : I) : E :=
+  D.gauge U (D.source i) * U i * (D.gauge U (D.target i))⁻¹
+
+lemma gaugeFix_tree (U : I → E) (i : I) (hi : D.IsTree i) : D.gaugeFix U i = 1 := by
+  obtain ⟨x,hx,rfl⟩:=hi
+  simp only [gaugeFix,D.source_edge x hx,D.target_edge x hx,D.gauge_step U x hx,
+    mul_inv_cancel]
+
+lemma gaugeFix_idempotent (U : I → E) : D.gaugeFix (D.gaugeFix U) = D.gaugeFix U := by
+  have hg:=D.gauge_eq_one (D.gaugeFix U) (D.gaugeFix_tree U)
+  funext i
+  simp only [gaugeFix,hg,Pi.one_apply,one_mul,inv_one,mul_one]
+
+lemma treeEdge_injective : Function.Injective (fun x : {x : V // 0 < D.height x} => D.edge x.val) := by
+  intro x y h
+  apply Subtype.ext
+  have ht:=congrArg D.target h
+  simpa only [D.target_edge x.val x.property,D.target_edge y.val y.property] using ht
+
+section Topology
+variable [TopologicalSpace E] [IsTopologicalGroup E]
+
+@[fun_prop] lemma continuous_walk (k : ℕ) (x : V) : Continuous (fun U : I → E => D.walk U k x) := by
+  induction k generalizing x with
+  | zero => exact continuous_const
+  | succ k ih => exact (ih (D.parent x)).mul (continuous_apply (D.edge x))
+
+@[fun_prop] lemma continuous_gauge : Continuous (D.gauge : (I → E) → V → E) := by
+  exact continuous_pi (fun x => D.continuous_walk (D.height x) x)
+
+@[fun_prop] lemma continuous_gaugeFix : Continuous (D.gaugeFix : (I → E) → I → E) := by
+  apply continuous_pi
+  intro i
+  exact (((continuous_apply (D.source i)).comp D.continuous_gauge).mul (continuous_apply i)).mul
+    (((continuous_apply (D.target i)).comp D.continuous_gauge).inv)
+end Topology
+
+section Haar
+variable [Fintype I] [TopologicalSpace E] [IsTopologicalGroup E]
+  [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+
+abbrev Tree := {i : I // D.IsTree i}
+abbrev Complement := {i : I // ¬D.IsTree i}
+
+/-- The full set of link variables splits into tree and independent complement coordinates. -/
+def join : ((D.Tree → E) × (D.Complement → E)) ≃ᵐ (I → E) :=
+  (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : I => E) D.IsTree).symm
+
+@[simp] lemma join_tree (t : D.Tree → E) (v : D.Complement → E) (i : I) (hi : D.IsTree i) :
+    D.join (t,v) i = t ⟨i,hi⟩ := by
+  change (if h : D.IsTree i then t ⟨i,h⟩ else v ⟨i,h⟩) = _
+  simp only [dite_eq_left hi]
+
+@[simp] lemma join_complement (t : D.Tree → E) (v : D.Complement → E) (i : I) (hi : ¬D.IsTree i) :
+    D.join (t,v) i = v ⟨i,hi⟩ := by
+  change (if h : D.IsTree i then t ⟨i,h⟩ else v ⟨i,h⟩) = _
+  simp only [dite_eq_right hi]
+
+@[fun_prop] lemma continuous_join : Continuous (D.join : ((D.Tree → E) × (D.Complement → E)) → I → E) := by
+  apply continuous_pi
+  intro i
+  change Continuous (fun p : (D.Tree → E) × (D.Complement → E) =>
+    if h : D.IsTree i then p.1 ⟨i,h⟩ else p.2 ⟨i,h⟩)
+  split_ifs <;> fun_prop
+
+def sectionField (v : D.Complement → E) : I → E := D.join (1,v)
+
+@[fun_prop] lemma continuous_sectionField : Continuous (D.sectionField : (D.Complement → E) → I → E) :=
+  D.continuous_join.comp (continuous_const.prodMk continuous_id)
+
+lemma gauge_join (t : D.Tree → E) (v : D.Complement → E) :
+    D.gauge (D.join (t,v)) = D.gauge (D.join (t,1)) := by
+  apply D.gauge_congr
+  intro i hi
+  rw [D.join_tree t v i hi,D.join_tree t 1 i hi]
+
+def complementShift (t : D.Tree → E) (v : D.Complement → E) : D.Complement → E :=
+  fun i => D.gauge (D.join (t,1)) (D.source i.val) * v i *
+    (D.gauge (D.join (t,1)) (D.target i.val))⁻¹
+
+@[fun_prop] lemma continuous_complementShift :
+    Continuous (Function.uncurry (D.complementShift : (D.Tree → E) → (D.Complement → E) → D.Complement → E)) := by
+  have hG (x : V) : Continuous (fun t : D.Tree → E => D.gauge (D.join (t,1)) x) :=
+    ((continuous_apply x).comp D.continuous_gauge).comp
+      (D.continuous_join.comp (continuous_id.prodMk continuous_const))
+  apply continuous_pi
+  intro i
+  exact (((hG (D.source i.val)).comp continuous_fst).mul
+    ((continuous_apply i).comp continuous_snd)).mul
+    (((hG (D.target i.val)).comp continuous_fst).inv)
+
+lemma gaugeFix_join (t : D.Tree → E) (v : D.Complement → E) :
+    D.gaugeFix (D.join (t,v)) = D.sectionField (D.complementShift t v) := by
+  funext i
+  by_cases hi : D.IsTree i
+  · rw [D.gaugeFix_tree _ i hi]
+    simp only [sectionField,D.join_tree 1 _ i hi,Pi.one_apply]
+  · change D.gauge (D.join (t,v)) (D.source i) * D.join (t,v) i *
+      (D.gauge (D.join (t,v)) (D.target i))⁻¹ = D.join (1,D.complementShift t v) i
+    rw [D.gauge_join,D.join_complement t v i hi,D.join_complement 1 _ i hi]
+    rfl
+
+variable (ν : Measure E) [IsProbabilityMeasure ν]
+  [Measure.IsMulLeftInvariant ν] [Measure.IsMulRightInvariant ν]
+
+lemma measurePreserving_join : MeasurePreserving (D.join : ((D.Tree → E) × (D.Complement → E)) → I → E)
+    ((Measure.pi fun _ : D.Tree => ν).prod (Measure.pi fun _ : D.Complement => ν))
+    (Measure.pi fun _ : I => ν) :=
+  (measurePreserving_piEquivPiSubtypeProd (fun _ : I => ν) D.IsTree).symm
+
+lemma measurePreserving_complementShift (t : D.Tree → E) :
+    MeasurePreserving (D.complementShift t) (Measure.pi fun _ : D.Complement => ν)
+      (Measure.pi fun _ : D.Complement => ν) :=
+  measurePreserving_pi (fun _ => ν) (fun _ => ν)
+    (fun i => (measurePreserving_mul_right ν _).comp (measurePreserving_mul_left ν _))
+
+lemma measurePreserving_shift :
+    MeasurePreserving (fun p : (D.Tree → E) × (D.Complement → E) => (p.1,D.complementShift p.1 p.2))
+      ((Measure.pi fun _ : D.Tree => ν).prod (Measure.pi fun _ : D.Complement => ν))
+      ((Measure.pi fun _ : D.Tree => ν).prod (Measure.pi fun _ : D.Complement => ν)) :=
+  (MeasurePreserving.id (Measure.pi fun _ : D.Tree => ν)).skew_product
+    D.continuous_complementShift.measurable
+    (ae_of_all _ fun t => (D.measurePreserving_complementShift ν t).map_eq)
+
+/-- Exact Haar reduction for any finite rooted forest. Tree dependence is retained
+until the complement is translated by a measure-preserving skew product. -/
+theorem integral_gaugeFix (F : C(I → E,ℝ)) :
+    (∫U,F (D.gaugeFix U) ∂Measure.pi (fun _ : I => ν)) =
+      ∫v,F (D.sectionField v) ∂Measure.pi (fun _ : D.Complement => ν) := by
+  rw [←(D.measurePreserving_join ν).integral_comp' (fun U => F (D.gaugeFix U))]
+  simp_rw [D.gaugeFix_join]
+  let H : C((D.Tree → E) × (D.Complement → E),ℝ) :=
+    ⟨fun p => F (D.sectionField p.2),F.continuous.comp (D.continuous_sectionField.comp continuous_snd)⟩
+  have hm:=D.measurePreserving_shift ν
+  have hi:=integral_map_of_stronglyMeasurable
+    (μ:=((Measure.pi fun _ : D.Tree => ν).prod (Measure.pi fun _ : D.Complement => ν)))
+    hm.measurable H.continuous.stronglyMeasurable
+  rw [hm.map_eq] at hi
+  change (∫p,H (p.1,D.complementShift p.1 p.2)
+    ∂(Measure.pi (fun _ : D.Tree => ν)).prod (Measure.pi fun _ : D.Complement => ν)) = _
+  rw [←hi]
+  change (∫p : (D.Tree → E) × (D.Complement → E),(fun v => F (D.sectionField v)) p.2
+    ∂(Measure.pi (fun _ : D.Tree => ν)).prod (Measure.pi fun _ : D.Complement => ν)) = _
+  simpa using integral_fun_snd (μ:=Measure.pi (fun _ : D.Tree => ν))
+    (ν:=Measure.pi (fun _ : D.Complement => ν)) (fun v => F (D.sectionField v))
+
+/-- Gauge-invariant integrands may include the entire original positive density. -/
+theorem integral_invariant (F : C(I → E,ℝ)) (hF : ∀ U, F (D.gaugeFix U) = F U) :
+    (∫U,F U ∂Measure.pi (fun _ : I => ν)) =
+      ∫v,F (D.sectionField v) ∂Measure.pi (fun _ : D.Complement => ν) := by
+  simpa only [hF] using D.integral_gaugeFix ν F
+end Haar
+
+end Forest
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
+
+end

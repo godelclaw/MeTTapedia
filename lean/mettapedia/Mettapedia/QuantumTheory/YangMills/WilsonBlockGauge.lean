@@ -1111,3 +1111,948 @@ theorem gaugeFix_potential_quadratic_remainder_of_reference
     (fun q hq => hsmall q (mem_plaquetteNeighborhood p i hq)) (href i)
 
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge
+
+section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1200000
+open Finset MeasureTheory
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge
+abbrev Site (L : ℕ) := Fin 4 → Fin L
+abbrev Link (L : ℕ) := Site L × Fin 4
+
+def next {L : ℕ} (x : Site L) (μ : Fin 4) : Site L :=
+  Function.update x μ (CyclicCells.next (Nat.zero_lt_of_lt (x μ).isLt) (x μ))
+
+abbrev Cell (L : ℕ) := Fin 4 → Fin (L/2)
+abbrev Corner {L : ℕ} (c : Cell L) := ∀i,Fin (CyclicCells.width L (c i))
+
+def embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) : Site L :=
+  CyclicCells.siteEquiv hL ⟨c,b⟩
+
+def decompose {L : ℕ} (hL : 2≤L) (x : Site L) : Σc : Cell L,Corner c :=
+  (CyclicCells.siteEquiv hL).symm x
+
+@[simp] lemma decompose_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    decompose hL (embed hL c b)=⟨c,b⟩ := (CyclicCells.siteEquiv hL).symm_apply_apply _
+
+@[simp] lemma embed_decompose {L : ℕ} (hL : 2≤L) (x : Site L) :
+    embed hL (decompose hL x).1 (decompose hL x).2=x := (CyclicCells.siteEquiv hL).apply_symm_apply _
+
+lemma next_embed_internal {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) (μ : Fin 4)
+    (hb : (b μ).val+1<CyclicCells.width L (c μ)) :
+    next (embed hL c b) μ=embed hL c (Function.update b μ ⟨(b μ).val+1,hb⟩) := by
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    apply Fin.ext
+    simp only [next,Function.update_self,CyclicCells.next_val,embed,CyclicCells.siteEquiv_apply]
+    have hw:=CyclicCells.width_endpoint L (c μ)
+    rw [Nat.mod_eq_of_lt (by omega)]
+    omega
+  · apply Fin.ext
+    simp only [next,Function.update_of_ne hi,embed,CyclicCells.siteEquiv_apply]
+
+lemma next_embed_lower {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) (μ : Fin 4)
+    (hb : 0<(b μ).val) :
+    next (embed hL c (BoxCell.lower b μ)) μ=embed hL c b := by
+  have hstep : (BoxCell.lower b μ μ).val+1<CyclicCells.width L (c μ) := by
+    simp only [BoxCell.lower,Function.update_self]
+    have h:=(b μ).isLt
+    omega
+  rw [next_embed_internal hL c (BoxCell.lower b μ) μ hstep]
+  congr 1
+  funext i
+  apply Fin.ext
+  by_cases hi : i=μ
+  · subst i
+    simp only [Function.update_self,BoxCell.lower,Function.update_self]
+    omega
+  · simp only [Function.update_of_ne hi,BoxCell.lower,Function.update_of_ne hi]
+
+/-- The last positive coordinate selects the parent in the increasing-coordinate tree. -/
+def direction {w : Fin 4 → ℕ} (b : BoxCell.Corner w) : Fin 4 :=
+  if h : (Finset.univ.filter (fun i => 0<(b i).val)).Nonempty then
+    (Finset.univ.filter (fun i => 0<(b i).val)).max' h else 0
+
+lemma positive_coordinates_nonempty {w : Fin 4 → ℕ} (b : BoxCell.Corner w)
+    (hb : 0<BoxCell.weight b) : (Finset.univ.filter (fun i => 0<(b i).val)).Nonempty := by
+  by_contra hn
+  have hz (i : Fin 4) : (b i).val=0 := by
+    by_contra hi
+    exact hn ⟨i,by simp [Nat.pos_of_ne_zero hi]⟩
+  simp only [BoxCell.weight,hz,Finset.sum_const_zero,lt_self_iff_false] at hb
+
+lemma direction_eq_max {w : Fin 4 → ℕ} (b : BoxCell.Corner w)
+    (hs : (Finset.univ.filter (fun i => 0<(b i).val)).Nonempty) :
+    direction b=(Finset.univ.filter (fun i => 0<(b i).val)).max' hs := by
+  rw [direction,dite_eq_left hs]
+
+lemma direction_pos {w : Fin 4 → ℕ} (b : BoxCell.Corner w) (hb : 0<BoxCell.weight b) :
+    0<(b (direction b)).val := by
+  have hs:=positive_coordinates_nonempty b hb
+  have he:=direction_eq_max b hs
+  exact Eq.mpr (congrArg (fun i : Fin 4 => 0<(b i).val) he)
+    (Finset.mem_filter.mp ((Finset.univ.filter (fun i => 0<(b i).val)).max'_mem hs)).2
+
+lemma direction_highest {w : Fin 4 → ℕ} (b : BoxCell.Corner w) (hb : 0<BoxCell.weight b)
+    (i : Fin 4) (hi : direction b < i) : (b i).val=0 := by
+  unfold direction at hi
+  split_ifs at hi with hs
+  · by_contra hn
+    have hm : i∈Finset.univ.filter (fun j => 0<(b j).val) := by simp [Nat.pos_of_ne_zero hn]
+    exact (not_le_of_gt hi) ((Finset.univ.filter (fun j => 0<(b j).val)).le_max' i hm)
+  · exact False.elim (hs (positive_coordinates_nonempty b hb))
+
+lemma direction_eq {w : Fin 4 → ℕ} (b : BoxCell.Corner w) (μ : Fin 4)
+    (hb : 0<(b μ).val) (hh : ∀i,μ < i → (b i).val=0) : direction b=μ := by
+  have hsum : 0<BoxCell.weight b :=
+    hb.trans_le (Finset.single_le_sum (f:=fun i => (b i).val) (fun i _ => Nat.zero_le _) (Finset.mem_univ μ))
+  have hs:=positive_coordinates_nonempty b hsum
+  have hlo : μ≤direction b := by
+    rw [direction_eq_max b hs]
+    exact (Finset.univ.filter (fun j => 0<(b j).val)).le_max' μ (by simp [hb])
+  apply le_antisymm _ hlo
+  by_contra hn
+  have hz:=hh (direction b) (lt_of_not_ge hn)
+  have hp:=direction_pos b hsum
+  omega
+
+def height {L : ℕ} (hL : 2≤L) (x : Site L) : ℕ := BoxCell.weight (decompose hL x).2
+
+def parent {L : ℕ} (hL : 2≤L) (x : Site L) : Site L :=
+  embed hL (decompose hL x).1 (BoxCell.lower (decompose hL x).2 (direction (decompose hL x).2))
+
+def parentEdge {L : ℕ} (hL : 2≤L) (x : Site L) : Link L :=
+  (parent hL x,direction (decompose hL x).2)
+
+@[simp] lemma height_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    height hL (embed hL c b)=BoxCell.weight b :=
+  congrArg (fun z : Σa : Cell L,Corner a => BoxCell.weight z.2) (decompose_embed hL c b)
+
+@[simp] lemma direction_decompose_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    direction (decompose hL (embed hL c b)).2=direction b :=
+  congrArg (fun z : Σa : Cell L,Corner a => direction z.2) (decompose_embed hL c b)
+
+@[simp] lemma parent_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    parent hL (embed hL c b)=embed hL c (BoxCell.lower b (direction b)) :=
+  congrArg (fun z : Σa : Cell L,Corner a => embed hL z.1 (BoxCell.lower z.2 (direction z.2)))
+    (decompose_embed hL c b)
+
+lemma parent_height {L : ℕ} (hL : 2≤L) (x : Site L) (hx : 0<height hL x) :
+    height hL x=height hL (parent hL x)+1 := by
+  obtain ⟨⟨c,b⟩,rfl⟩:=(CyclicCells.siteEquiv hL).surjective x
+  change 0<height hL (embed hL c b) at hx
+  change height hL (embed hL c b)=height hL (parent hL (embed hL c b))+1
+  simp only [height_embed,parent_embed] at hx ⊢
+  exact (BoxCell.weight_lower b (direction b) (direction_pos b hx)).symm
+
+lemma next_parentEdge {L : ℕ} (hL : 2≤L) (x : Site L) (hx : 0<height hL x) :
+    next (parentEdge hL x).1 (parentEdge hL x).2=x := by
+  obtain ⟨⟨c,b⟩,rfl⟩:=(CyclicCells.siteEquiv hL).surjective x
+  change 0<height hL (embed hL c b) at hx
+  change next (parentEdge hL (embed hL c b)).1 (parentEdge hL (embed hL c b)).2=embed hL c b
+  simp only [height_embed] at hx
+  simp only [parentEdge,parent_embed,direction_decompose_embed]
+  exact next_embed_lower hL c b _ (direction_pos b hx)
+
+/-- The exact cell forest on every finite periodic side, including odd sides. -/
+def forest {L : ℕ} (hL : 2≤L) : WilsonBlockGauge.Forest (Site L) (Link L) where
+  source:=Prod.fst
+  target:=fun l => next l.1 l.2
+  height:=height hL
+  parent:=parent hL
+  edge:=parentEdge hL
+  parent_height:=parent_height hL
+  source_edge:=fun _ _ => rfl
+  target_edge:=next_parentEdge hL
+
+lemma height_le_eight {L : ℕ} (hL : 2≤L) (x : Site L) : height hL x≤8 :=
+  BoxCell.weight_le (fun i => (CyclicCells.width_bounds L ((decompose hL x).1 i)).2) _
+
+lemma isTree_internal {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) (μ : Fin 4)
+    (hb : (b μ).val+1<CyclicCells.width L (c μ))
+    (hh : ∀i,μ < i → (b i).val=0) : (forest hL).IsTree (embed hL c b,μ) := by
+  let b' : Corner c := Function.update b μ ⟨(b μ).val+1,hb⟩
+  have hpos : 0<(b' μ).val := by simp [b']
+  have hhigh : ∀i,μ < i → (b' i).val=0 := by
+    intro i hi
+    simp only [b',Function.update_of_ne (ne_of_gt hi)]
+    exact hh i hi
+  have hdir : direction b'=μ := direction_eq b' μ hpos hhigh
+  have hlower : BoxCell.lower b' μ=b := by
+    funext i
+    by_cases hi : i=μ
+    · subst i
+      apply Fin.ext
+      simp [BoxCell.lower,b']
+    · simp only [BoxCell.lower,Function.update_of_ne hi,b',Function.update_of_ne hi]
+  refine ⟨embed hL c b',?_,?_⟩
+  · change 0<height hL (embed hL c b')
+    rw [height_embed]
+    exact hpos.trans_le (Finset.single_le_sum (f:=fun i => (b' i).val) (fun i _ => Nat.zero_le _) (Finset.mem_univ μ))
+  · change parentEdge hL (embed hL c b')=(embed hL c b,μ)
+    simp only [parentEdge,parent_embed,direction_decompose_embed,hdir,hlower]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge
+
+def localTree {L : ℕ} (z : Σc : Cell L,Corner c) (μ : Fin 4) : Prop :=
+  (z.2 μ).val+1<CyclicCells.width L (z.1 μ) ∧ ∀i,μ < i → (z.2 i).val=0
+
+@[simp] lemma localTree_decompose_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) (μ : Fin 4) :
+    localTree (decompose hL (embed hL c b)) μ=localTree ⟨c,b⟩ μ :=
+  congrArg (fun z => localTree z μ) (decompose_embed hL c b)
+
+lemma isTree_iff_local {L : ℕ} (hL : 2≤L) (l : Link L) :
+    (forest hL).IsTree l ↔ localTree (decompose hL l.1) l.2 := by
+  constructor
+  · rintro ⟨x,hx,rfl⟩
+    obtain ⟨⟨c,b⟩,rfl⟩:=(CyclicCells.siteEquiv hL).surjective x
+    change 0<height hL (embed hL c b) at hx
+    rw [height_embed] at hx
+    change localTree (decompose hL (parent hL (embed hL c b)))
+      (direction (decompose hL (embed hL c b)).2)
+    rw [parent_embed,direction_decompose_embed,localTree_decompose_embed]
+    constructor
+    · change (BoxCell.lower b (direction b) (direction b)).val+1<CyclicCells.width L (c (direction b))
+      simp only [BoxCell.lower,Function.update_self]
+      have hp:=direction_pos b hx
+      have hlt:=(b (direction b)).isLt
+      omega
+    · intro i hi
+      change (BoxCell.lower b (direction b) i).val=0
+      simp only [BoxCell.lower,Function.update_of_ne (ne_of_gt hi)]
+      exact direction_highest b hx i hi
+  · rcases l with ⟨x,μ⟩
+    obtain ⟨⟨c,b⟩,rfl⟩:=(CyclicCells.siteEquiv hL).surjective x
+    intro h
+    change localTree (decompose hL (embed hL c b)) μ at h
+    rw [localTree_decompose_embed] at h
+    exact isTree_internal hL c b μ h.1 h.2
+
+def zeroCorner {L : ℕ} (c : Cell L) : Corner c :=
+  fun i => ⟨0,by have h:=(CyclicCells.width_bounds L (c i)).1;omega⟩
+
+def axisCorner {L : ℕ} (c : Cell L) (μ : Fin 4) : Corner c :=
+  Function.update (zeroCorner c) μ
+    ⟨CyclicCells.width L (c μ)-1,by have h:=(CyclicCells.width_bounds L (c μ)).1;omega⟩
+
+def coarseLink {L : ℕ} (hL : 2≤L) (l : Link (L/2)) : Link L :=
+  (embed hL l.1 (axisCorner l.1 l.2),l.2)
+
+lemma coarseLink_injective {L : ℕ} (hL : 2≤L) : Function.Injective (coarseLink hL) := by
+  rintro ⟨c,μ⟩ ⟨c',ν⟩ h
+  have hμ : μ=ν:=congrArg Prod.snd h
+  subst ν
+  have he:=congrArg Prod.fst h
+  change CyclicCells.siteEquiv hL ⟨c,axisCorner c μ⟩=CyclicCells.siteEquiv hL ⟨c',axisCorner c' μ⟩ at he
+  have hc:=congrArg (fun z : Σa : Cell L,Corner a => z.1) ((CyclicCells.siteEquiv hL).injective he)
+  change c=c' at hc
+  subst c'
+  rfl
+
+lemma not_isTree_coarseLink {L : ℕ} (hL : 2≤L) (l : Link (L/2)) :
+    ¬(forest hL).IsTree (coarseLink hL l) := by
+  rw [isTree_iff_local]
+  change ¬localTree (decompose hL (embed hL l.1 (axisCorner l.1 l.2))) l.2
+  rw [localTree_decompose_embed]
+  intro h
+  have he:=h.1
+  simp only [axisCorner,Function.update_self] at he
+  have hw:=(CyclicCells.width_bounds L (l.1 l.2)).1
+  omega
+
+/-- An extended local cell coordinate, reduced only modulo the full fine side. -/
+def point {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ) : Site L :=
+  fun i => ⟨(2*(c i).val+v i)%L,Nat.mod_lt _ (by omega)⟩
+
+lemma point_corner {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    point hL c (BoxCell.point b)=embed hL c b := by
+  funext i
+  apply Fin.ext
+  change (2*(c i).val+(b i).val)%L=2*(c i).val+(b i).val
+  have hw:=CyclicCells.width_endpoint L (c i)
+  have hb:=(b i).isLt
+  exact Nat.mod_eq_of_lt (by omega)
+
+lemma point_next {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ) (μ : Fin 4) :
+    point hL c (BoxCell.next v μ)=next (point hL c v) μ := by
+  funext i
+  apply Fin.ext
+  by_cases hi : i=μ
+  · subst i
+    simp only [point,BoxCell.next,Function.update_self,next,CyclicCells.next_val]
+    have h:=(Nat.add_mod (2*(c μ).val+v μ) 1 L)
+    simpa only [Nat.mod_eq_of_lt (show 1<L by omega),Nat.add_assoc] using h
+  · simp only [point,BoxCell.next,Function.update_of_ne hi,next,Function.update_of_ne hi]
+
+/-- A closed-cell face at the endpoint belongs to the next rooted cell. -/
+def closedCoordinate {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) (t : ℕ) :
+    Σa : Fin (L/2),Fin (CyclicCells.width L a) :=
+  if h : t<CyclicCells.width L c then ⟨c,⟨t,h⟩⟩ else
+    ⟨CyclicCells.next (by omega : 0<L/2) c,
+      ⟨0,by have h:=(CyclicCells.width_bounds L (CyclicCells.next (by omega : 0<L/2) c)).1;omega⟩⟩
+
+lemma closedCoordinate_of_lt {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) {t : ℕ}
+    (ht : t<CyclicCells.width L c) : closedCoordinate hL c t=⟨c,⟨t,ht⟩⟩ := by
+  simp only [closedCoordinate,dite_eq_left ht]
+
+lemma closedCoordinate_boundary_eq {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) :
+    closedCoordinate hL c (CyclicCells.width L c)=
+      ⟨CyclicCells.next (by omega : 0<L/2) c,
+        ⟨0,by have h:=(CyclicCells.width_bounds L (CyclicCells.next (by omega : 0<L/2) c)).1;omega⟩⟩ := by
+  rw [closedCoordinate,dite_eq_right (lt_irrefl _)]
+
+lemma closedCoordinate_boundary {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) :
+    (closedCoordinate hL c (CyclicCells.width L c)).2.val=0 :=
+  congrArg (fun z : Σa : Fin (L/2),Fin (CyclicCells.width L a) => z.2.val)
+    (closedCoordinate_boundary_eq hL c)
+
+lemma closedCoordinate_endpoint {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) (t : ℕ)
+    (ht : t≤CyclicCells.width L c) :
+    (CyclicCells.encode L (closedCoordinate hL c t)).val=(2*c.val+t)%L := by
+  unfold closedCoordinate
+  split_ifs with h
+  · change 2*c.val+t=(2*c.val+t)%L
+    have hw:=CyclicCells.width_endpoint L c
+    exact (Nat.mod_eq_of_lt (by omega)).symm
+  · have he : t=CyclicCells.width L c:=by omega
+    rw [he]
+    change 2*((c.val+1)%(L/2))+0=(2*c.val+CyclicCells.width L c)%L
+    have hc:=c.isLt
+    by_cases hlast : c.val+1=L/2
+    · simp only [CyclicCells.width,ite_eq_left hlast]
+      have hleft : 2*c.val+(L-2*c.val)=L := by omega
+      rw [hleft,hlast,Nat.mod_self,Nat.mod_self]
+    · simp only [CyclicCells.width,ite_eq_right hlast]
+      rw [Nat.mod_eq_of_lt (by omega : c.val+1<L/2),Nat.mod_eq_of_lt (by omega : 2*c.val+2<L)]
+      omega
+
+def closedDecompose {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ) : Σa : Cell L,Corner a :=
+  ⟨fun i => (closedCoordinate hL (c i) (v i)).1,fun i => (closedCoordinate hL (c i) (v i)).2⟩
+
+lemma decompose_point {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ)
+    (hv : ∀i,v i≤CyclicCells.width L (c i)) :
+    decompose hL (point hL c v)=closedDecompose hL c v := by
+  apply (CyclicCells.siteEquiv hL).injective
+  simp only [decompose,Equiv.apply_symm_apply]
+  funext i
+  apply Fin.ext
+  exact (closedCoordinate_endpoint hL (c i) (v i) (hv i)).symm
+
+lemma closedCoordinate_zero_val {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) :
+    (closedCoordinate hL c 0).2.val=0 := by
+  have h : 0<CyclicCells.width L c := by have hw:=(CyclicCells.width_bounds L c).1;omega
+  rw [closedCoordinate_of_lt hL c h]
+
+lemma isTree_point {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ)
+    (hv : ∀i,v i≤CyclicCells.width L (c i)) (μ : Fin 4)
+    (hμ : v μ+1<CyclicCells.width L (c μ) ∨ v μ=CyclicCells.width L (c μ))
+    (hh : ∀i,μ < i → v i=0 ∨ v i=CyclicCells.width L (c i)) :
+    (forest hL).IsTree (point hL c v,μ) := by
+  rw [isTree_iff_local]
+  change localTree (decompose hL (point hL c v)) μ
+  rw [decompose_point hL c v hv]
+  constructor
+  · change (closedCoordinate hL (c μ) (v μ)).2.val+1<
+      CyclicCells.width L (closedCoordinate hL (c μ) (v μ)).1
+    rcases hμ with hμ | hμ
+    · rw [closedCoordinate_of_lt hL (c μ) (by omega : v μ<CyclicCells.width L (c μ))]
+      exact hμ
+    · rw [hμ]
+      apply Eq.mpr (congrArg (fun z : Σa : Fin (L/2),Fin (CyclicCells.width L a) =>
+        z.2.val+1<CyclicCells.width L z.1) (closedCoordinate_boundary_eq hL (c μ)))
+      change 0+1<CyclicCells.width L (CyclicCells.next (by omega : 0<L/2) (c μ))
+      have hw:=(CyclicCells.width_bounds L (CyclicCells.next (by omega : 0<L/2) (c μ))).1
+      omega
+  · intro i hi
+    change (closedCoordinate hL (c i) (v i)).2.val=0
+    rcases hh i hi with h | h
+    · rw [h,closedCoordinate_zero_val]
+    · rw [h,closedCoordinate_boundary]
+
+def cellField {L : ℕ} {E : Type*} (hL : 2≤L) (U : Link L → E) (c : Cell L) : BoxCell.Field E :=
+  fun v μ => U (point hL c v,μ)
+
+lemma cellField_rooted {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (U : Link L → E)
+    (hU : ∀l,(forest hL).IsTree l → U l=1) (c : Cell L) :
+    BoxCell.Rooted (fun i => CyclicCells.width L (c i)) (cellField hL U c) := by
+  intro v μ hv hμ hh
+  exact hU _ (isTree_point hL c v hv μ hμ hh)
+
+lemma cellField_gaugeFix_rooted {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (U : Link L → E) (c : Cell L) :
+    BoxCell.Rooted (fun i => CyclicCells.width L (c i)) (cellField hL ((forest hL).gaugeFix U) c) :=
+  cellField_rooted hL _ ((forest hL).gaugeFix_tree U) c
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open MeasureTheory
+
+lemma next_comm {L : ℕ} (x : Site L) (μ ν : Fin 4) : next (next x μ) ν=next (next x ν) μ := by
+  by_cases h : μ=ν
+  · subst ν
+    rfl
+  unfold next
+  simp only [Function.update_of_ne h,Function.update_of_ne (Ne.symm h)]
+  exact Function.update_comm h _ _ _
+
+abbrev Orientation := {p : Fin 4 × Fin 4 // p.1 < p.2}
+abbrev Plaquette (L : ℕ) := Site L × Orientation
+
+def face {L : ℕ} {E : Type*} [Group E] (U : Link L → E) (x : Site L) (μ ν : Fin 4) : E :=
+  U (x,μ) * U (next x μ,ν) * (U (next x ν,μ))⁻¹ * (U (x,ν))⁻¹
+
+def gaugeAct {L : ℕ} {E : Type*} [Group E] (g : Site L → E) (U : Link L → E) (l : Link L) : E :=
+  g l.1 * U l * (g (next l.1 l.2))⁻¹
+
+lemma face_gaugeAct {L : ℕ} {E : Type*} [Group E] (g : Site L → E) (U : Link L → E)
+    (x : Site L) (μ ν : Fin 4) :
+    face (gaugeAct g U) x μ ν=g x * face U x μ ν * (g x)⁻¹ := by
+  simp only [face,gaugeAct,next_comm x μ ν]
+  group
+
+lemma gaugeFix_eq_gaugeAct {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (U : Link L → E) :
+    (forest hL).gaugeFix U=gaugeAct ((forest hL).gauge U) U := rfl
+
+lemma cellField_face {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (U : Link L → E) (c : Cell L)
+    (v : Fin 4 → ℕ) (μ ν : Fin 4) :
+    BoxCell.face (cellField hL U c) v μ ν=face U (point hL c v) μ ν := by
+  simp only [BoxCell.face,cellField,face,point_next]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge Finset
+
+lemma sum_cell_corners {L : ℕ} (hL : 2≤L) (F : Site L → ℝ) :
+    (∑c : Cell L,∑b : Corner c,F (embed hL c b))=∑x : Site L,F x := by
+  simpa only [Fintype.sum_sigma,embed] using (CyclicCells.siteEquiv hL).sum_comp F
+
+lemma point_axisEnd {L : ℕ} (hL : 2≤L) (c : Cell L) (μ : Fin 4) :
+    point hL c (BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) μ)=
+      embed hL c (axisCorner c μ) := by
+  have he : BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) μ=BoxCell.point (axisCorner c μ) := by
+    funext i
+    by_cases hi : i=μ
+    · subst i
+      simp only [BoxCell.axisEnd,BoxCell.point,axisCorner,Function.update_self]
+    · simp only [BoxCell.axisEnd,BoxCell.point,axisCorner,Function.update_of_ne hi,zeroCorner,Pi.zero_apply]
+  rw [he,point_corner]
+
+/-- Rooted fields with the same retained axis links have a local quadratic
+comparison controlled by their ordered plaquette differences. -/
+theorem rooted_pair_link_sq_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U V : Link L → E)
+    (hU : ∀l,(forest hL).IsTree l → U l=1)
+    (hV : ∀l,(forest hL).IsTree l → V l=1)
+    (hB : ∀l : Link (L/2),U (coarseLink hL l)=V (coarseLink hL l))
+    (c : Cell L) (b : Corner c) (μ : Fin 4) :
+    δ (U (embed hL c b,μ)*(V (embed hL c b,μ))⁻¹)^2 ≤
+      5184*∑a : Corner c,∑ν : Fin 4,∑ρ : Fin 4,
+        δ (face U (embed hL c a) ν ρ*(face V (embed hL c a) ν ρ)⁻¹)^2 := by
+  let W : Link L → E×E := fun l => (U l,V l)
+  have hW : ∀l,(forest hL).IsTree l → W l=1 := by
+    intro l hl
+    exact Prod.ext (hU l hl) (hV l hl)
+  have ha (ν : Fin 4) :
+      pairDifference δ hc (cellField hL W c (BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) ν) ν)=0 := by
+    change δ (U (point hL c (BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) ν),ν)*
+      (V (point hL c (BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) ν),ν))⁻¹)=0
+    rw [point_axisEnd]
+    change δ (U (coarseLink hL (c,ν))*(V (coarseLink hL (c,ν)))⁻¹)=0
+    rw [hB,mul_inv_cancel,map_one_eq_zero]
+  have hb:=BoxCell.rooted_sq_le (fun i => (CyclicCells.width_bounds L (c i)).2)
+    (pairDifference δ hc) (cellField hL W c) (cellField_rooted hL W hW c) ha b μ
+  have hδ (x : E×E) : pairDifference δ hc x=δ (x.1*x.2⁻¹) := rfl
+  simpa only [cellField_face,point_corner,hδ,cellField,face,W,
+    Prod.fst_mul,Prod.snd_mul,Prod.fst_inv,Prod.snd_inv] using hb
+
+/-- Uniform comparison on every periodic volume, with no restriction on parity
+or on the common retained holonomies. -/
+theorem rooted_pair_energy_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U V : Link L → E)
+    (hU : ∀l,(forest hL).IsTree l → U l=1)
+    (hV : ∀l,(forest hL).IsTree l → V l=1)
+    (hB : ∀l : Link (L/2),U (coarseLink hL l)=V (coarseLink hL l)) :
+    (∑l : Link L,δ (U l*(V l)⁻¹)^2) ≤
+      1679616*∑x : Site L,∑ν : Fin 4,∑ρ : Fin 4,δ (face U x ν ρ*(face V x ν ρ)⁻¹)^2 := by
+  let Ecell (c : Cell L) : ℝ:=∑a : Corner c,∑ν : Fin 4,∑ρ : Fin 4,
+    δ (face U (embed hL c a) ν ρ*(face V (embed hL c a) ν ρ)⁻¹)^2
+  have hE (c : Cell L) : 0≤Ecell c := by dsimp [Ecell];positivity
+  have hcell (c : Cell L) :
+      (∑b : Corner c,∑μ : Fin 4,δ (U (embed hL c b,μ)*(V (embed hL c b,μ))⁻¹)^2)≤
+        1679616*Ecell c := by
+    calc
+      _ ≤ ∑_b : Corner c,∑_μ : Fin 4,5184*Ecell c := by
+        apply sum_le_sum
+        intro b hb
+        apply sum_le_sum
+        intro μ hμ
+        exact rooted_pair_link_sq_le hL δ hc U V hU hV hB c b μ
+      _ = (Fintype.card (Corner c):ℝ)*4*(5184*Ecell c) := by simp;ring
+      _ ≤ 81*4*(5184*Ecell c) := by
+        have hcard : (Fintype.card (Corner c):ℝ)≤81 := by exact_mod_cast CyclicCells.local_cell_card_le L c
+        gcongr
+      _ = _ := by ring
+  calc
+    _ = ∑c : Cell L,∑b : Corner c,∑μ : Fin 4,δ (U (embed hL c b,μ)*(V (embed hL c b,μ))⁻¹)^2 := by
+      rw [Fintype.sum_prod_type]
+      exact (sum_cell_corners hL (fun x => ∑μ : Fin 4,δ (U (x,μ)*(V (x,μ))⁻¹)^2)).symm
+    _ ≤ ∑c : Cell L,1679616*Ecell c := sum_le_sum (fun c _ => hcell c)
+    _ = 1679616*∑c : Cell L,Ecell c := by rw [mul_sum]
+    _ = _ := by
+      congr 1
+      exact sum_cell_corners hL (fun x => ∑ν : Fin 4,∑ρ : Fin 4,δ (face U x ν ρ*(face V x ν ρ)⁻¹)^2)
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge Finset
+
+lemma coordinate_decompose_next {L : ℕ} (hL : 2≤L) (c : Fin (L/2)) (b : Fin (CyclicCells.width L c)) :
+    (CyclicCells.coordinateEquiv hL).symm
+      (CyclicCells.next (by omega : 0<L) (CyclicCells.encode L ⟨c,b⟩))=
+    if hb : b.val+1<CyclicCells.width L c then ⟨c,⟨b.val+1,hb⟩⟩ else
+      ⟨CyclicCells.next (by omega : 0<L/2) c,
+        ⟨0,by have h:=(CyclicCells.width_bounds L (CyclicCells.next (by omega : 0<L/2) c)).1;omega⟩⟩ := by
+  apply (CyclicCells.coordinateEquiv hL).injective
+  simp only [Equiv.apply_symm_apply]
+  split_ifs with hb
+  · exact CyclicCells.encode_next_internal hL c b hb
+  · exact CyclicCells.encode_next_boundary hL c b (by have h:=b.isLt;omega)
+
+def index {L : ℕ} (hL : 2≤L) (x : Site L) : Cell L := (decompose hL x).1
+
+def terminal {L : ℕ} (hL : 2≤L) (x : Site L) (μ : Fin 4) : Prop :=
+  ((decompose hL x).2 μ).val+1=CyclicCells.width L (index hL x μ)
+
+@[simp] lemma index_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) :
+    index hL (embed hL c b)=c := congrArg Sigma.fst (decompose_embed hL c b)
+
+@[simp] lemma terminal_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (b : Corner c) (μ : Fin 4) :
+    terminal hL (embed hL c b) μ ↔ (b μ).val+1=CyclicCells.width L (c μ) := by
+  exact Eq.to_iff (congrArg (fun z : Σa : Cell L,Corner a =>
+    (z.2 μ).val+1=CyclicCells.width L (z.1 μ)) (decompose_embed hL c b))
+
+lemma index_next {L : ℕ} (hL : 2≤L) (x : Site L) (μ : Fin 4) :
+    index hL (next x μ)=if terminal hL x μ then next (index hL x) μ else index hL x := by
+  obtain ⟨⟨c,b⟩,rfl⟩:=(CyclicCells.siteEquiv hL).surjective x
+  change index hL (next (embed hL c b) μ)=if terminal hL (embed hL c b) μ then next (index hL (embed hL c b)) μ else index hL (embed hL c b)
+  simp only [index_embed,terminal_embed]
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    change ((CyclicCells.coordinateEquiv hL).symm (next (embed hL c b) μ μ)).1=_
+    simp only [next,Function.update_self]
+    change ((CyclicCells.coordinateEquiv hL).symm
+      (CyclicCells.next (by omega : 0<L) (CyclicCells.encode L ⟨c μ,b μ⟩))).1=_
+    rw [coordinate_decompose_next]
+    by_cases hb : (b μ).val+1<CyclicCells.width L (c μ)
+    · simp only [dite_eq_left hb,ite_eq_right (ne_of_lt hb)]
+    · have he : (b μ).val+1=CyclicCells.width L (c μ) := by have h:=(b μ).isLt;omega
+      simp only [dite_eq_right hb,ite_eq_left he,next,Function.update_self]
+  · have he : index hL (next (embed hL c b) μ) i=c i := by
+      change ((CyclicCells.coordinateEquiv hL).symm (next (embed hL c b) μ i)).1=c i
+      rw [next,Function.update_of_ne hi]
+      change ((CyclicCells.coordinateEquiv hL).symm ((CyclicCells.coordinateEquiv hL) ⟨c i,b i⟩)).1=c i
+      rw [Equiv.symm_apply_apply]
+    rw [he]
+    split_ifs <;> simp only [next,Function.update_of_ne hi]
+
+lemma terminal_next_of_ne {L : ℕ} (hL : 2≤L) (x : Site L) (μ ν : Fin 4) (h : ν≠μ) :
+    terminal hL (next x μ) ν ↔ terminal hL x ν := by
+  have he : next x μ ν=x ν := by simp only [next,Function.update_of_ne h]
+  exact Eq.to_iff (congrArg (fun t : Fin L =>
+    (((CyclicCells.coordinateEquiv hL).symm t).2).val+1=
+      CyclicCells.width L ((CyclicCells.coordinateEquiv hL).symm t).1) he)
+
+/-- A reference field carries the coarse ordered links on each terminal cell
+face and is the identity on all internal coordinate steps. -/
+def referenceLift {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (C : Link (L/2) → E) (l : Link L) : E :=
+  if terminal hL l.1 l.2 then C (index hL l.1,l.2) else 1
+
+lemma referenceLift_embed {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (C : Link (L/2) → E)
+    (c : Cell L) (b : Corner c) (μ : Fin 4) :
+    referenceLift hL C (embed hL c b,μ)=
+      if (b μ).val+1=CyclicCells.width L (c μ) then C (c,μ) else 1 := by
+  simp only [referenceLift,index_embed,terminal_embed]
+
+lemma referenceLift_rooted {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (C : Link (L/2) → E)
+    (l : Link L) (hl : (forest hL).IsTree l) : referenceLift hL C l=1 := by
+  have hi:=(isTree_iff_local hL l).mp hl
+  exact ite_eq_right (ne_of_lt hi.1)
+
+lemma referenceLift_coarseLink {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (C : Link (L/2) → E)
+    (l : Link (L/2)) : referenceLift hL C (coarseLink hL l)=C l := by
+  rw [coarseLink,referenceLift_embed]
+  have hw:=(CyclicCells.width_bounds L (l.1 l.2)).1
+  simp only [axisCorner,Function.update_self,ite_eq_left (show CyclicCells.width L (l.1 l.2)-1+1=CyclicCells.width L (l.1 l.2) by omega)]
+
+lemma face_referenceLift {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (C : Link (L/2) → E)
+    (x : Site L) (μ ν : Fin 4) (hμν : μ≠ν) :
+    face (referenceLift hL C) x μ ν=
+      if terminal hL x μ ∧ terminal hL x ν then face C (index hL x) μ ν else 1 := by
+  simp only [face,referenceLift,terminal_next_of_ne hL x μ ν hμν.symm,
+    terminal_next_of_ne hL x ν μ hμν,index_next]
+  by_cases hμ : terminal hL x μ <;> by_cases hν : terminal hL x ν <;>
+    simp only [hμ,hν,ite_true,ite_false,true_and,false_and,and_true,and_false,inv_one,mul_one,one_mul,mul_inv_cancel]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge Finset
+
+lemma path_eq_last {E : Type*} [Group E] (u : ℕ → E) (n : ℕ) (hu : ∀k,k<n → u k=1) :
+    Rectangle.path u (n+1)=u n := by
+  have hpath : Rectangle.path u n=1 := by
+    induction n with
+    | zero => rfl
+    | succ n ih =>
+      rw [Rectangle.path,ih (fun k hk => hu k (by omega)),hu n (by omega),mul_one]
+  rw [Rectangle.path,hpath,one_mul]
+
+lemma point_endpoint_shift {L : ℕ} (hL : 2≤L) (c : Cell L) (v : Fin 4 → ℕ) (μ : Fin 4) :
+    point hL c (Function.update v μ (CyclicCells.width L (c μ)))=
+      point hL (next c μ) (Function.update v μ 0) := by
+  funext i
+  apply Fin.ext
+  by_cases hi : i=μ
+  · subst i
+    simp only [point,Function.update_self,next,Function.update_self]
+    have he:=closedCoordinate_endpoint hL (c μ) (CyclicCells.width L (c μ)) le_rfl
+    rw [closedCoordinate_boundary_eq] at he
+    simpa only [CyclicCells.encode,CyclicCells.next_val,Nat.mod_mod] using
+      congrArg (fun t : ℕ => t%L) he.symm
+  · simp only [point,Function.update_of_ne hi,next,Function.update_of_ne hi]
+
+lemma rooted_axis_path {L : ℕ} {E : Type*} [Group E] (hL : 2≤L) (U : Link L → E)
+    (hU : ∀l,(forest hL).IsTree l → U l=1) (c : Cell L) (μ : Fin 4) :
+    Rectangle.path (fun k => U (point hL c (Function.update 0 μ k),μ)) (CyclicCells.width L (c μ))=
+      U (coarseLink hL (c,μ)) := by
+  have hw:=(CyclicCells.width_bounds L (c μ)).1
+  have he : CyclicCells.width L (c μ)=(CyclicCells.width L (c μ)-1)+1 := by omega
+  conv_lhs => rw [he]
+  rw [path_eq_last]
+  · change U (point hL c (BoxCell.axisEnd (fun i => CyclicCells.width L (c i)) μ),μ)=_
+    rw [point_axisEnd]
+    rfl
+  · intro k hk
+    apply hU
+    apply isTree_point
+    · intro i
+      by_cases hi : i=μ
+      · subst i;simp only [Function.update_self];omega
+      · simp only [Function.update_of_ne hi,Pi.zero_apply];omega
+    · left;simp only [Function.update_self];omega
+    · intro i hi
+      left
+      simp only [Function.update_of_ne (ne_of_gt hi),Pi.zero_apply]
+
+def plane (μ ν : Fin 4) (i j : ℕ) : Fin 4 → ℕ := Function.update (Function.update 0 μ i) ν j
+
+lemma plane_next_first (μ ν : Fin 4) (h : μ≠ν) (i j : ℕ) :
+    BoxCell.next (plane μ ν i j) μ=plane μ ν (i+1) j := by
+  unfold BoxCell.next plane
+  simp only [Function.update_of_ne h,Function.update_self]
+  rw [Function.update_comm h,Function.update_idem]
+  exact Function.update_comm h.symm _ _ _
+
+lemma plane_next_second (μ ν : Fin 4) (i j : ℕ) :
+    BoxCell.next (plane μ ν i j) ν=plane μ ν i (j+1) := by
+  simp only [BoxCell.next,plane,Function.update_self,Function.update_idem]
+
+lemma rooted_rectangle_boundary {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (U : Link L → E) (hU : ∀l,(forest hL).IsTree l → U l=1)
+    (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν) :
+    Rectangle.boundary
+      (fun i j => U (point hL c (plane μ ν i j),μ))
+      (fun i j => U (point hL c (plane μ ν i j),ν))
+      (CyclicCells.width L (c μ)) (CyclicCells.width L (c ν))=
+        face (fun l => U (coarseLink hL l)) c μ ν := by
+  have hzero (a : Fin 4) : Function.update (0 : Fin 4 → ℕ) a 0=0 := Function.update_eq_self a 0
+  have hbottom (i : ℕ) : plane μ ν i 0=Function.update (0 : Fin 4 → ℕ) μ i := by
+    unfold plane
+    rw [Function.update_comm hμν,hzero]
+  have hleft (j : ℕ) : plane μ ν 0 j=Function.update (0 : Fin 4 → ℕ) ν j := by
+    unfold plane
+    rw [hzero]
+  have htop (i : ℕ) : point hL c (plane μ ν i (CyclicCells.width L (c ν)))=
+      point hL (next c ν) (Function.update 0 μ i) := by
+    rw [plane,point_endpoint_shift]
+    change point hL (next c ν) (plane μ ν i 0)=_
+    rw [hbottom]
+  have hright (j : ℕ) : point hL c (plane μ ν (CyclicCells.width L (c μ)) j)=
+      point hL (next c μ) (Function.update 0 ν j) := by
+    rw [plane,Function.update_comm hμν,point_endpoint_shift]
+    rw [Function.update_comm hμν.symm,hzero]
+  have hwμ : CyclicCells.width L (next c ν μ)=CyclicCells.width L (c μ) := by simp only [next,Function.update_of_ne hμν]
+  have hwν : CyclicCells.width L (next c μ ν)=CyclicCells.width L (c ν) := by simp only [next,Function.update_of_ne hμν.symm]
+  simp only [Rectangle.boundary,hbottom,hleft,htop,hright]
+  have hr:=rooted_axis_path hL U hU (next c μ) ν
+  have ht:=rooted_axis_path hL U hU (next c ν) μ
+  rw [hwν] at hr
+  rw [hwμ] at ht
+  rw [rooted_axis_path hL U hU c μ,hr,ht,rooted_axis_path hL U hU c ν]
+  rfl
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonBlockIntegration Finset
+
+lemma face_self {L : ℕ} {E : Type*} [Group E] (U : Link L → E) (x : Site L) (μ : Fin 4) :
+    face U x μ μ=1 := by unfold face;group
+
+lemma face_swap {L : ℕ} {E : Type*} [Group E] (U : Link L → E) (x : Site L) (μ ν : Fin 4) :
+    face U x ν μ=(face U x μ ν)⁻¹ := by unfold face;group
+
+/-- The ordered sum includes both orientations; diagonal entries vanish. -/
+def curvatureEnergy {L : ℕ} {E : Type*} [Group E] (δ : GroupSeminorm E) (U : Link L → E) : ℝ :=
+  ∑x : Site L,∑μ : Fin 4,∑ν : Fin 4,δ (face U x μ ν)^2
+
+lemma curvatureEnergy_nonneg {L : ℕ} {E : Type*} [Group E] (δ : GroupSeminorm E) (U : Link L → E) :
+    0≤curvatureEnergy δ U := by unfold curvatureEnergy;positivity
+
+lemma face_referenceLift_sq_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (C : Link (L/2) → E) (c : Cell L) (b : Corner c) (μ ν : Fin 4) :
+    δ (face (referenceLift hL C) (embed hL c b) μ ν)^2≤δ (face C c μ ν)^2 := by
+  by_cases h : μ=ν
+  · subst ν;simp only [face_self,map_one_eq_zero,le_refl]
+  · rw [face_referenceLift hL C _ μ ν h,index_embed]
+    split_ifs
+    · exact le_rfl
+    · simpa only [map_one_eq_zero,zero_pow (by decide : 2≠0)] using sq_nonneg (δ (face C c μ ν))
+
+/-- A conservative uniform reference-action comparison, sufficient for a
+finite-volume partition recursion. -/
+theorem curvatureEnergy_referenceLift_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (C : Link (L/2) → E) :
+    curvatureEnergy δ (referenceLift hL C)≤81*curvatureEnergy δ C := by
+  unfold curvatureEnergy
+  rw [← sum_cell_corners hL (fun x => ∑μ : Fin 4,∑ν : Fin 4,δ (face (referenceLift hL C) x μ ν)^2)]
+  calc
+    _ ≤ ∑c : Cell L,(Fintype.card (Corner c):ℝ)*(∑μ : Fin 4,∑ν : Fin 4,δ (face C c μ ν)^2) := by
+      apply sum_le_sum
+      intro c hc
+      calc
+        _ ≤ ∑_b : Corner c,∑μ : Fin 4,∑ν : Fin 4,δ (face C c μ ν)^2 := by
+          apply sum_le_sum;intro b hb
+          apply sum_le_sum;intro μ hμ
+          apply sum_le_sum;intro ν hν
+          exact face_referenceLift_sq_le hL δ C c b μ ν
+        _ = _ := by simp
+    _ ≤ ∑c : Cell L,81*(∑μ : Fin 4,∑ν : Fin 4,δ (face C c μ ν)^2) := by
+      apply sum_le_sum
+      intro c hc
+      apply mul_le_mul_of_nonneg_right
+      · exact_mod_cast CyclicCells.local_cell_card_le L c
+      · positivity
+    _ = _ := by rw [mul_sum]
+
+lemma rooted_coarse_face_sq_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U)
+    (U : Link L → E) (hU : ∀l,(forest hL).IsTree l → U l=1)
+    (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν) :
+    δ (face (fun l => U (coarseLink hL l)) c μ ν)^2≤
+      9*∑i ∈ range (CyclicCells.width L (c μ)),∑j ∈ range (CyclicCells.width L (c ν)),
+        δ (face U (point hL c (plane μ ν i j)) μ ν)^2 := by
+  rw [←rooted_rectangle_boundary hL U hU c μ ν hμν]
+  have h:=Rectangle.boundary_sq_le_nine δ hc
+    (fun i j => U (point hL c (plane μ ν i j),μ))
+    (fun i j => U (point hL c (plane μ ν i j),ν))
+    (CyclicCells.width_bounds L (c μ)).2 (CyclicCells.width_bounds L (c ν)).2
+  have hface (i j : ℕ) : Rectangle.face
+      (fun i j => U (point hL c (plane μ ν i j),μ))
+      (fun i j => U (point hL c (plane μ ν i j),ν)) i j=
+        face U (point hL c (plane μ ν i j)) μ ν := by
+    simp only [Rectangle.face,face,←point_next,plane_next_first μ ν hμν,plane_next_second]
+  simpa only [hface] using h
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge Finset
+
+/-- The rectangular tile sits inside its unique half-open fine cell. -/
+def planeCorner {L : ℕ} (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν)
+    (i : Fin (CyclicCells.width L (c μ))) (j : Fin (CyclicCells.width L (c ν))) : Corner c :=
+  fun k => ⟨plane μ ν i.val j.val k,by
+    by_cases hkν : k=ν
+    · subst k;simpa only [plane,Function.update_self] using j.isLt
+    · by_cases hkμ : k=μ
+      · subst k;simpa only [plane,Function.update_of_ne hμν,Function.update_self] using i.isLt
+      · simp only [plane,Function.update_of_ne hkν,Function.update_of_ne hkμ,Pi.zero_apply]
+        have h:=(CyclicCells.width_bounds L (c k)).1;omega⟩
+
+lemma planeCorner_first {L : ℕ} (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν)
+    (i : Fin (CyclicCells.width L (c μ))) (j : Fin (CyclicCells.width L (c ν))) :
+    (planeCorner c μ ν hμν i j μ).val=i.val := by
+  simp only [planeCorner,plane,Function.update_of_ne hμν,Function.update_self]
+
+lemma planeCorner_second {L : ℕ} (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν)
+    (i : Fin (CyclicCells.width L (c μ))) (j : Fin (CyclicCells.width L (c ν))) :
+    (planeCorner c μ ν hμν i j ν).val=j.val := by
+  simp only [planeCorner,plane,Function.update_self]
+
+lemma point_plane_eq_embed {L : ℕ} (hL : 2≤L) (c : Cell L) (μ ν : Fin 4) (hμν : μ≠ν)
+    (i : Fin (CyclicCells.width L (c μ))) (j : Fin (CyclicCells.width L (c ν))) :
+    point hL c (plane μ ν i.val j.val)=embed hL c (planeCorner c μ ν hμν i j) :=
+  point_corner hL c (planeCorner c μ ν hμν i j)
+
+lemma tileSite_injective {L : ℕ} (hL : 2≤L) (μ ν : Fin 4) (hμν : μ≠ν) :
+    Function.Injective (fun z : Σc : Cell L,Fin (CyclicCells.width L (c μ))×Fin (CyclicCells.width L (c ν)) =>
+      embed hL z.1 (planeCorner z.1 μ ν hμν z.2.1 z.2.2)) := by
+  rintro ⟨c,i,j⟩ ⟨c',i',j'⟩ he
+  have hz:=(CyclicCells.siteEquiv hL).injective he
+  have hc:=congrArg Sigma.fst hz
+  change c=c' at hc
+  subst c'
+  have hb : planeCorner c μ ν hμν i j=planeCorner c μ ν hμν i' j' := eq_of_heq (Sigma.mk.inj hz).2
+  have hi:=congrArg (fun b : Corner c => (b μ).val) hb
+  have hj:=congrArg (fun b : Corner c => (b ν).val) hb
+  simp only [planeCorner_first] at hi
+  simp only [planeCorner_second] at hj
+  have hie : i=i':=Fin.ext hi
+  have hje : j=j':=Fin.ext hj
+  subst i';subst j';rfl
+
+lemma sum_tiles_le {L : ℕ} (hL : 2≤L) (μ ν : Fin 4) (hμν : μ≠ν)
+    (F : Site L → ℝ) (hF : ∀x,0≤F x) :
+    (∑c : Cell L,∑i ∈ range (CyclicCells.width L (c μ)),∑j ∈ range (CyclicCells.width L (c ν)),
+      F (point hL c (plane μ ν i j)))≤∑x : Site L,F x := by
+  let tile := fun z : Σc : Cell L,Fin (CyclicCells.width L (c μ))×Fin (CyclicCells.width L (c ν)) =>
+    embed hL z.1 (planeCorner z.1 μ ν hμν z.2.1 z.2.2)
+  have hs : (∑z,F (tile z))≤∑x : Site L,F x :=
+    sum_le_sum_of_injOn tile (tileSite_injective hL μ ν hμν).injOn
+      (subset_univ _) (fun _ _ => le_rfl) (fun x _ _ => hF x)
+  simpa only [Fintype.sum_sigma,Fintype.sum_prod_type,tile,←point_plane_eq_embed,
+    Finset.sum_range] using hs
+
+/-- Coarse curvature is controlled by the fine action with a factor nine,
+uniformly in volume and parity. Every fine tile is counted at most once
+for each orientation. -/
+theorem curvatureEnergy_coarse_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U)
+    (U : Link L → E) (hU : ∀l,(forest hL).IsTree l → U l=1) :
+    curvatureEnergy δ (fun l => U (coarseLink hL l))≤9*curvatureEnergy δ U := by
+  have horient (μ ν : Fin 4) :
+      (∑c : Cell L,δ (face (fun l => U (coarseLink hL l)) c μ ν)^2)≤
+        9*∑x : Site L,δ (face U x μ ν)^2 := by
+    by_cases h : μ=ν
+    · subst ν;simp only [face_self,map_one_eq_zero,zero_pow (by decide : 2≠0),sum_const_zero,mul_zero,le_refl]
+    · calc
+        _ ≤ ∑c : Cell L,9*∑i ∈ range (CyclicCells.width L (c μ)),∑j ∈ range (CyclicCells.width L (c ν)),
+            δ (face U (point hL c (plane μ ν i j)) μ ν)^2 :=
+          sum_le_sum (fun c _ => rooted_coarse_face_sq_le hL δ hc U hU c μ ν h)
+        _ = 9*∑c : Cell L,∑i ∈ range (CyclicCells.width L (c μ)),∑j ∈ range (CyclicCells.width L (c ν)),
+            δ (face U (point hL c (plane μ ν i j)) μ ν)^2 := by rw [mul_sum]
+        _ ≤ _ := mul_le_mul_of_nonneg_left (sum_tiles_le hL μ ν h (fun x => δ (face U x μ ν)^2) (fun _ => sq_nonneg _)) (by norm_num)
+  unfold curvatureEnergy
+  calc
+    _ = ∑μ : Fin 4,∑ν : Fin 4,∑c : Cell L,δ (face (fun l => U (coarseLink hL l)) c μ ν)^2 := by
+      rw [sum_comm]
+      apply sum_congr rfl;intro μ hμ;rw [sum_comm]
+    _ ≤ ∑μ : Fin 4,∑ν : Fin 4,9*∑x : Site L,δ (face U x μ ν)^2 := by
+      apply sum_le_sum;intro μ hμ;apply sum_le_sum;intro ν hν;exact horient μ ν
+    _ = _ := by
+      simp only [←mul_sum]
+      congr 1
+      symm
+      rw [sum_comm]
+      apply sum_congr rfl;intro μ hμ;rw [sum_comm]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge Finset
+
+lemma seminorm_difference_sq_le {E : Type*} [Group E] (δ : GroupSeminorm E) (a b : E) :
+    δ (a*b⁻¹)^2≤2*δ a^2+2*δ b^2 := by
+  have h:=map_mul_le_add δ a b⁻¹
+  rw [map_inv_eq_map] at h
+  have hs:=(sq_le_sq₀ (apply_nonneg δ _) (by positivity : 0≤δ a+δ b)).mpr h
+  nlinarith [sq_nonneg (δ a-δ b)]
+
+/-- A rooted field is controlled relative to its own retained holonomies by
+fine curvature alone. No small-link or trivial-holonomy assumption is used. -/
+theorem rooted_relative_energy_le {L : ℕ} {E : Type*} [Group E] (hL : 2≤L)
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U)
+    (U : Link L → E) (hU : ∀l,(forest hL).IsTree l → U l=1) :
+    (∑l : Link L,δ (U l*(referenceLift hL (fun k => U (coarseLink hL k)) l)⁻¹)^2)≤
+      2452239360*curvatureEnergy δ U := by
+  let C : Link (L/2) → E:=fun k => U (coarseLink hL k)
+  let V : Link L → E:=referenceLift hL C
+  have hV : ∀l,(forest hL).IsTree l → V l=1 := referenceLift_rooted hL C
+  have hB (l : Link (L/2)) : U (coarseLink hL l)=V (coarseLink hL l) :=
+    (referenceLift_coarseLink hL C l).symm
+  have hp:=rooted_pair_energy_le hL δ hc U V hU hV hB
+  have hcurv : curvatureEnergy δ V≤729*curvatureEnergy δ U := by
+    calc
+      _ ≤ 81*curvatureEnergy δ C := curvatureEnergy_referenceLift_le hL δ C
+      _ ≤ 81*(9*curvatureEnergy δ U) := mul_le_mul_of_nonneg_left (curvatureEnergy_coarse_le hL δ hc U hU) (by norm_num)
+      _ = _ := by ring
+  have hpair : (∑x : Site L,∑ν : Fin 4,∑ρ : Fin 4,δ (face U x ν ρ*(face V x ν ρ)⁻¹)^2)≤
+      2*curvatureEnergy δ U+2*curvatureEnergy δ V := by
+    calc
+      _ ≤ ∑x : Site L,∑ν : Fin 4,∑ρ : Fin 4,(2*δ (face U x ν ρ)^2+2*δ (face V x ν ρ)^2) := by
+        apply sum_le_sum;intro x hx
+        apply sum_le_sum;intro ν hν
+        apply sum_le_sum;intro ρ hρ
+        exact seminorm_difference_sq_le δ _ _
+      _ = _ := by simp only [curvatureEnergy,sum_add_distrib,←mul_sum]
+  change (∑l : Link L,δ (U l*(V l)⁻¹)^2)≤_
+  nlinarith
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+open WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonBlockIntegration StrongCouplingTwist
+
+lemma next_eq_step (n : ℕ) (x : StrongCouplingCrossing.Site 4 n) (μ : Fin 4) :
+    next x μ=(x : StrongCouplingCrossing.Site 4 n)+StrongCouplingCrossing.step (n:=n) μ := by
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    apply Fin.ext
+    simp only [next,Function.update_self,CyclicCells.next_val]
+    simp only [Pi.add_apply,StrongCouplingCrossing.step,ite_true]
+    change ((x μ).val+1)%(n+3) = (x μ+1).val
+    rw [ZMod.val_add,ZMod.val_one_eq_one_mod,Nat.mod_eq_of_lt (show 1<n+3 by omega)]
+  · simp only [next,Function.update_of_ne hi,Pi.add_apply,StrongCouplingCrossing.step,hi,ite_false,add_zero]
+
+lemma face_eq_holonomy (n : ℕ) (U : Link (n+3) → SU2) (p : Plaquette (n+3)) :
+    face U p.1 p.2.val.1 p.2.val.2=
+      holonomy (fun i => U (StrongCouplingCrossing.linkAt (n:=n) p i)) := by
+  simp [face,holonomy,StrongCouplingCrossing.linkAt,next_eq_step]
+
+
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+end
