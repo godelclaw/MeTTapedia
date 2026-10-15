@@ -2053,3 +2053,66 @@ theorem integral_exp_pair_le_of_marginals {Ω X Y : Type*}
 end Mettapedia.ProbabilityTheory.ConditionalMoments
 
 end
+
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+namespace Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Convexity combines exponential source bounds for color classes, without
+an independence assumption. The source strength pays the number of colors. -/
+theorem integral_exp_sum_le_of_color {Ω I J : Type*} [MeasurableSpace Ω]
+    [Fintype J] [Nonempty J] [DecidableEq J] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (s : Finset I) (color : I → J) (H : I → Ω → ℝ) (hH : ∀i,Measurable (H i))
+    (t K : ℝ) (hK : 0≤K)
+    (hi : ∀j,Integrable (fun ω => Real.exp (t*∑i∈s.filter (fun i => color i=j),H i ω)) μ)
+    (hbound : ∀j,(∫ω,Real.exp (t*∑i∈s.filter (fun i => color i=j),H i ω) ∂μ)≤
+      Real.exp (K*(s.filter (fun i => color i=j)).card)) :
+    (∫ω,Real.exp ((t/Fintype.card J)*∑i∈s,H i ω) ∂μ)≤Real.exp (K*s.card) := by
+  let N : ℝ:=Fintype.card J
+  have hN : 0<N := by dsimp [N];exact_mod_cast Fintype.card_pos
+  let X (j : J) (ω : Ω) := t*∑i∈s.filter (fun i => color i=j),H i ω
+  have hsum (ω : Ω) : (t/N)*∑i∈s,H i ω=∑j : J,(1/N)•X j ω := by
+    simp only [X,smul_eq_mul,←mul_sum]
+    have hp:=sum_fiberwise_of_maps_to (s:=s) (t:=univ) (g:=color)
+      (fun _ _ => mem_univ _) (fun i => H i ω)
+    rw [hp]
+    ring
+  have hj (ω : Ω) : Real.exp ((t/N)*∑i∈s,H i ω)≤∑j : J,(1/N)*Real.exp (X j ω) := by
+    rw [hsum]
+    apply convexOn_exp.map_sum_le (fun _ _ => by positivity)
+    · simp only [sum_const,card_univ,nsmul_eq_mul]
+      change N*(1/N)=1
+      exact mul_one_div_cancel hN.ne'
+    · exact fun _ _ => Set.mem_univ _
+  have hid : Integrable (fun ω => ∑j : J,(1/N)*Real.exp (X j ω)) μ :=
+    integrable_finsetSum _ (fun j _ => (hi j).const_mul (1/N))
+  have hit : Integrable (fun ω => Real.exp ((t/N)*∑i∈s,H i ω)) μ := by
+    apply hid.mono' (by fun_prop)
+    filter_upwards [] with ω
+    simpa only [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)] using hj ω
+  have hb (j : J) : (∫ω,Real.exp (X j ω) ∂μ)≤Real.exp (K*s.card) := by
+    apply (hbound j).trans
+    apply Real.exp_le_exp.mpr
+    exact mul_le_mul_of_nonneg_left
+      (by exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)) hK
+  have h:=integral_mono hit hid hj
+  rw [integral_finsetSum _ (fun j _ => (hi j).const_mul (1/N))] at h
+  simp_rw [integral_const_mul] at h
+  apply h.trans
+  calc
+    _ ≤ ∑j : J,(1/N)*Real.exp (K*s.card) :=
+      sum_le_sum (fun j _ => mul_le_mul_of_nonneg_left (hb j) (by positivity))
+    _ = _ := by
+      simp only [sum_const,card_univ,nsmul_eq_mul]
+      change N*((1/N)*Real.exp (K*s.card))=Real.exp (K*s.card)
+      field_simp
+
+end Mettapedia.ProbabilityTheory.ConditionalMoments
+
+end

@@ -3901,58 +3901,27 @@ theorem conditional_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
     (S : Finset (Plaquette 4 (doubleIndex n))) :
     (∫f,Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f))))
       ∂conditionalLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
-  have hc : Continuous (fun f : Fluctuation n => chart n (1,f)) :=
-    (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp (continuous_const.prodMk continuous_id)
-  let T (c : ReflectionClass) := S.filter (fun p => reflectionClass p=c)
-  let X (c : ReflectionClass) (f : Fluctuation n) := thermalSourceScale*β*
-    (∑p∈T c,plaquetteAction p (chart n (1,f)))
-  have hC : (Fintype.card ReflectionClass : ℝ)=256 := by norm_num
-  have hsum (f : Fluctuation n) :
-      jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f)))=
-        ∑c : ReflectionClass,(1/256:ℝ)•X c f := by
-    simp only [X,smul_eq_mul,←Finset.mul_sum]
-    have hpart := Finset.sum_fiberwise_of_maps_to (s := S) (t := Finset.univ)
-      (g := reflectionClass) (fun _ _ => Finset.mem_univ _)
-      (fun p => plaquetteAction p (chart n (1,f)))
-    dsimp only [T]
-    rw [hpart]
-    unfold jointSourceScale
-    ring
-  have hj (f : Fluctuation n) :
-      Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p (chart n (1,f))))≤
-        ∑c : ReflectionClass,(1/256:ℝ)*Real.exp (X c f) := by
-    rw [hsum]
-    exact convexOn_exp.map_sum_le (fun _ _ => by norm_num)
-      (by simpa only [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,hC] using (by norm_num : (256:ℝ)*(1/256)=1))
-      (fun _ _ => Set.mem_univ _)
-  have hi (c : ReflectionClass) : Integrable (fun f => Real.exp (X c f)) (conditionalLaw n β 1) :=
-    IntegralKernel.integrable_continuous_fun _
-      (((continuous_finsetSum (T c) (fun p _ => (plaquetteAction p).continuous.comp hc)).const_mul
-        (thermalSourceScale*β)).rexp)
-  have htop (c : ReflectionClass) :
-      (∫f,Real.exp (X c f) ∂conditionalLaw n β 1)≤Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) := by
-    rcases (T c).eq_empty_or_nonempty with he|he
-    · simp only [X,he,Finset.sum_empty,mul_zero,Real.exp_zero,integral_const,probReal_univ,one_smul]
-      exact Real.one_le_exp (by positivity)
-    · obtain ⟨p,hp⟩ := he
-      have h := conditional_sameClass_source_le n hβ (T c) p
-        (fun q hq => (Finset.mem_filter.mp hq).2.trans (Finset.mem_filter.mp hp).2.symm)
-      apply h.trans
-      apply Real.exp_le_exp.mpr
-      apply mul_le_mul_of_nonneg_right _ (by positivity)
-      exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _)
-  have h := integral_mono
-    (IntegralKernel.integrable_continuous_fun _
-      (((continuous_finsetSum S (fun p _ => (plaquetteAction p).continuous.comp hc)).const_mul
-        (jointSourceScale*β)).rexp))
-    (integrable_finsetSum _ (fun c _ => (hi c).const_mul (1/256))) hj
-  rw [integral_finsetSum _ (fun c _ => (hi c).const_mul (1/256))] at h
-  simp_rw [integral_const_mul] at h
-  apply h.trans
-  calc
-    _ ≤∑c : ReflectionClass,(1/256:ℝ)*Real.exp ((S.card:ℝ)*(32*Real.log 2097152)) :=
-      Finset.sum_le_sum (fun c _ => mul_le_mul_of_nonneg_left (htop c) (by norm_num))
-    _ = _ := by rw [Finset.sum_const,Finset.card_univ,nsmul_eq_mul,hC];ring
+  have hc (p : Plaquette 4 (doubleIndex n)) :
+      Continuous (fun f : Fluctuation n => plaquetteAction p (chart n (1,f))) :=
+    (plaquetteAction p).continuous.comp ((PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+      (continuous_const.prodMk continuous_id))
+  have h:=Mettapedia.ProbabilityTheory.ConditionalMoments.integral_exp_sum_le_of_color
+    (conditionalLaw n β 1) S (reflectionClass (n:=n))
+    (fun p f => plaquetteAction p (chart n (1,f)))
+    (fun p => (hc p).measurable) (thermalSourceScale*β) (32*Real.log 2097152) (by positivity)
+    (fun c => IntegralKernel.integrable_continuous_fun _
+      (Real.continuous_exp.comp
+        (continuous_const.mul (continuous_finsetSum _ (fun p _ => hc p))))) (fun c => by
+      rcases (S.filter (fun p => reflectionClass (n:=n) p=c)).eq_empty_or_nonempty with he|he
+      · simp [he]
+      · obtain ⟨p,hp⟩:=he
+        simpa only [mul_comm] using conditional_sameClass_source_le n hβ
+          (S.filter (fun p => reflectionClass (n:=n) p=c)) p
+          (fun q hq => (Finset.mem_filter.mp hq).2.trans (Finset.mem_filter.mp hp).2.symm))
+  have he : (thermalSourceScale*β)/(Fintype.card ReflectionClass)=jointSourceScale*β := by
+    rw [reflectionClass_card];unfold jointSourceScale;ring
+  rw [he] at h
+  simpa only [mul_comm] using h
 
 /-- Arbitrary plaquette sets inherit a joint exponential tail by selecting the
 largest of 256 reflection classes. No independence is used. -/
@@ -4611,5 +4580,647 @@ theorem action_coarse_le {L : ℕ} (hL : 2≤L) (U : Link L → SU2)
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Periodic
+
+end
+
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+/-! Exact periodic partition comparison and original-measure source costs. -/
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Periodic
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+
+/-- The retained axis links are genuine independent complement coordinates. -/
+def coarseInclusion {L : ℕ} (hL : 2≤L) : Link (L/2) → (forest hL).Complement :=
+  fun l => ⟨coarseLink hL l,not_isTree_coarseLink hL l⟩
+
+lemma coarseInclusion_injective {L : ℕ} (hL : 2≤L) : Function.Injective (coarseInclusion hL) :=
+  fun _ _ h => coarseLink_injective hL (congrArg Subtype.val h)
+
+abbrev Free {L : ℕ} (hL : 2≤L) := {i : (forest hL).Complement // i∉Set.range (coarseInclusion hL)}
+
+def complementEquiv {L : ℕ} (hL : 2≤L) : Link (L/2) ⊕ Free hL ≃ (forest hL).Complement :=
+  (Equiv.sumCongr (Equiv.ofInjective (coarseInclusion hL) (coarseInclusion_injective hL))
+    (Equiv.refl (Free hL))).trans (Equiv.sumCompl (fun i => i∈Set.range (coarseInclusion hL)))
+
+@[simp] lemma complementEquiv_coarse {L : ℕ} (hL : 2≤L) (l : Link (L/2)) :
+    complementEquiv hL (Sum.inl l)=coarseInclusion hL l := rfl
+
+@[simp] lemma complementEquiv_free {L : ℕ} (hL : 2≤L) (l : Free hL) :
+    complementEquiv hL (Sum.inr l)=l.val := rfl
+
+def coordinates {L : ℕ} (hL : 2≤L) :
+    ((Link (L/2) → SU2) × (Free hL → SU2)) ≃ᵐ ((forest hL).Complement → SU2) :=
+  (MeasurableEquiv.sumPiEquivProdPi (fun _ : Link (L/2) ⊕ Free hL => SU2)).symm.trans
+    (MeasurableEquiv.piCongrLeft (fun _ : (forest hL).Complement => SU2) (complementEquiv hL))
+
+@[simp] lemma coordinates_coarse {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2)
+    (l : Link (L/2)) : coordinates hL (c,v) (coarseInclusion hL l)=c l := by
+  rw [←complementEquiv_coarse]
+  simp only [coordinates,MeasurableEquiv.trans_apply,MeasurableEquiv.piCongrLeft_apply_apply]
+  rfl
+
+@[simp] lemma coordinates_free {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2)
+    (l : Free hL) : coordinates hL (c,v) l.val=v l := by
+  rw [←complementEquiv_free]
+  simp only [coordinates,MeasurableEquiv.trans_apply,MeasurableEquiv.piCongrLeft_apply_apply]
+  rfl
+
+@[fun_prop] lemma continuous_coordinates {L : ℕ} (hL : 2≤L) :
+    Continuous (coordinates hL : ((Link (L/2) → SU2) × (Free hL → SU2)) → (forest hL).Complement → SU2) := by
+  apply continuous_pi
+  intro i
+  obtain ⟨i,rfl⟩ := (complementEquiv hL).surjective i
+  cases i with
+  | inl l =>
+    have he : (fun p : (Link (L/2) → SU2) × (Free hL → SU2) =>
+        coordinates hL p (complementEquiv hL (Sum.inl l)))=(fun p => p.1 l) := by
+      funext ⟨c,v⟩
+      exact coordinates_coarse hL c v l
+    rw [he]
+    fun_prop
+  | inr l =>
+    have he : (fun p : (Link (L/2) → SU2) × (Free hL → SU2) =>
+        coordinates hL p (complementEquiv hL (Sum.inr l)))=(fun p => p.2 l) := by
+      funext ⟨c,v⟩
+      exact coordinates_free hL c v l
+    rw [he]
+    fun_prop
+
+lemma measurePreserving_coordinates {L : ℕ} (hL : 2≤L) :
+    MeasurePreserving (coordinates hL : ((Link (L/2) → SU2) × (Free hL → SU2)) → (forest hL).Complement → SU2) :=
+  (volume_measurePreserving_piCongrLeft (fun _ : (forest hL).Complement => SU2) (complementEquiv hL)).comp
+    (measurePreserving_sumPiEquivProdPi_symm (fun _ : Link (L/2) ⊕ Free hL => (volume : Measure SU2)))
+
+def rootedField {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) : Link L → SU2 :=
+  (forest hL).sectionField (coordinates hL (c,v))
+
+@[fun_prop] lemma continuous_rootedField {L : ℕ} (hL : 2≤L) :
+    Continuous (Function.uncurry (rootedField hL)) :=
+  (forest hL).continuous_sectionField.comp (continuous_coordinates hL)
+
+lemma rootedField_tree {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2)
+    (l : Link L) (hl : (forest hL).IsTree l) : rootedField hL c v l=1 := by
+  exact (forest hL).join_tree 1 _ l hl
+
+lemma rootedField_coarse {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2)
+    (l : Link (L/2)) : rootedField hL c v (coarseLink hL l)=c l := by
+  unfold rootedField Forest.sectionField
+  rw [(forest hL).join_complement 1 _ _ (not_isTree_coarseLink hL l)]
+  exact coordinates_coarse hL c v l
+
+lemma rootedField_free {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2)
+    (l : Free hL) : rootedField hL c v l.val.val=v l := by
+  unfold rootedField Forest.sectionField
+  rw [(forest hL).join_complement 1 _ _ l.val.property]
+  exact coordinates_free hL c v l
+
+/-- Exact coarse/free Haar splitting of the original periodic partition. -/
+theorem partition_coarse_free {L : ℕ} (hL : 2≤L) (β : ℝ) :
+    partition L β=∫c : Link (L/2) → SU2,∫v : Free hL → SU2,
+      Real.exp (-β*action L (rootedField hL c v)) := by
+  rw [partition_rooted hL]
+  rw [←(measurePreserving_coordinates hL).integral_comp' (fun w => density L β ((forest hL).sectionField w))]
+  change (∫p : (Link (L/2) → SU2) × (Free hL → SU2),Real.exp (-β*action L (rootedField hL p.1 p.2)))=_
+  exact integral_prod _ (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ (by fun_prop))
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+
+lemma sum_orientations (f : Fin 4 → Fin 4 → ℝ) :
+    (∑p : Orientation,f p.val.1 p.val.2)=f 0 1+f 0 2+f 0 3+f 1 2+f 1 3+f 2 3 := by
+  rw [←sum_subtype (univ.filter (fun p : Fin 4×Fin 4 => p.1<p.2))
+    (fun p => by simp) (fun p => f p.1 p.2)]
+  have ho : (univ.filter (fun p : Fin 4×Fin 4 => p.1<p.2))=
+      {(0,1),(0,2),(0,3),(1,2),(1,3),(2,3)} := by decide
+  rw [ho]
+  simp
+  ring
+
+lemma curvatureEnergy_length (L : ℕ) (U : Link L → SU2) :
+    WilsonBlockGauge.Periodic.curvatureEnergy length U=8*action L U := by
+  have hx (x : Site L) :
+      (∑μ : Fin 4,∑ν : Fin 4,length (face U x μ ν)^2)=
+        8*∑p : Orientation,potential (face U x p.val.1 p.val.2) := by
+    rw [sum_orientations (fun μ ν => potential (face U x μ ν))]
+    simp only [Fin.sum_univ_four,face_self,map_one_eq_zero,zero_pow (by decide : 2≠0)]
+    rw [face_swap U x 0 1,face_swap U x 0 2,face_swap U x 0 3,
+      face_swap U x 1 2,face_swap U x 1 3,face_swap U x 2 3]
+    simp only [map_inv_eq_map,length_sq_potential]
+    ring
+  unfold WilsonBlockGauge.Periodic.curvatureEnergy action
+  simp only [hx,Fintype.sum_prod_type,←mul_sum]
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+
+lemma potential_one : potential (1 : SU2)=0 := by
+  have h:=length_sq_potential (1 : SU2)
+  simp only [map_one_eq_zero,zero_pow (by decide : 2≠0)] at h
+  linarith
+
+def referenceFree {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) : Free hL → SU2 :=
+  fun l => referenceLift hL c l.val.val
+
+def relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) : ℝ :=
+  ∑l,potential (v l*(referenceFree hL c l)⁻¹)
+
+@[fun_prop] lemma continuous_relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) :
+    Continuous (relativeAction hL c) := by unfold relativeAction;fun_prop
+
+lemma relativeAction_eq_sum {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) :
+    relativeAction hL c v=∑l : Link L,potential (rootedField hL c v l*(referenceLift hL c l)⁻¹) := by
+  rw [←Fintype.sum_subtype_add_sum_subtype (fun l : Link L => (forest hL).IsTree l)]
+  have ht (l : (forest hL).Tree) : potential (rootedField hL c v l.val*(referenceLift hL c l.val)⁻¹)=0 := by
+    rw [rootedField_tree hL c v l.val l.property,referenceLift_rooted hL c l.val l.property]
+    simpa only [inv_one,mul_one] using potential_one
+  simp only [ht,sum_const_zero,zero_add]
+  rw [←(complementEquiv hL).sum_comp]
+  simp only [Fintype.sum_sum_type,complementEquiv_coarse,complementEquiv_free]
+  have hc (l : Link (L/2)) : potential (rootedField hL c v (coarseInclusion hL l).val*
+      (referenceLift hL c (coarseInclusion hL l).val)⁻¹)=0 := by
+    change potential (rootedField hL c v (coarseLink hL l)*(referenceLift hL c (coarseLink hL l))⁻¹)=0
+    rw [rootedField_coarse,referenceLift_coarseLink,mul_inv_cancel,potential_one]
+  simp only [hc,sum_const_zero,zero_add,rootedField_free]
+  rfl
+
+lemma relativeAction_le_action {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) :
+    relativeAction hL c v≤4904478720*action L (rootedField hL c v) := by
+  have h:=rooted_relative_energy_le hL length length_conjugate (rootedField hL c v) (rootedField_tree hL c v)
+  have hc : (fun l => rootedField hL c v (coarseLink hL l))=c := by funext l;exact rootedField_coarse hL c v l
+  rw [hc,curvatureEnergy_length] at h
+  simp only [length_sq_potential,←mul_sum,←relativeAction_eq_sum] at h
+  linarith
+
+lemma action_ge_coarse_relative {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) :
+    action (L/2) c/18+relativeAction hL c v/9808957440≤action L (rootedField hL c v) := by
+  have h1:=relativeAction_le_action hL c v
+  have h2:=action_coarse_le hL (rootedField hL c v) (rootedField_tree hL c v)
+  have hc : (fun l => rootedField hL c v (coarseLink hL l))=c := by funext l;exact rootedField_coarse hL c v l
+  rw [hc] at h2
+  linarith
+
+lemma action_le_coarse_relative {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (v : Free hL → SU2) :
+    action L (rootedField hL c v)≤512*relativeAction hL c v+162*action (L/2) c := by
+  let U:=rootedField hL c v
+  let R:=referenceLift hL c
+  have hp:=WilsonBlockGauge.Periodic.pair_curvatureEnergy_le_linkEnergy length length_conjugate U R
+  have hu : WilsonBlockGauge.Periodic.curvatureEnergy length U≤
+      2*(∑x : Site L,∑μ : Fin 4,∑ν : Fin 4,length (face U x μ ν*(face R x μ ν)⁻¹)^2)+
+        2*WilsonBlockGauge.Periodic.curvatureEnergy length R := by
+    unfold WilsonBlockGauge.Periodic.curvatureEnergy
+    simp only [mul_sum,←sum_add_distrib]
+    gcongr with x _ μ _ ν _
+    have h:=seminorm_triangle length (face U x μ ν) (face R x μ ν) 1
+    simp only [inv_one,mul_one] at h
+    have hsq:=(sq_le_sq₀ (apply_nonneg length _) (add_nonneg (apply_nonneg length _) (apply_nonneg length _))).mpr h
+    nlinarith [sq_nonneg (length (face U x μ ν*(face R x μ ν)⁻¹)-length (face R x μ ν))]
+  rw [curvatureEnergy_length,curvatureEnergy_length] at hu
+  simp only [length_sq_potential,←mul_sum] at hp hu
+  have he : (∑l : Link L,potential (U l*(R l)⁻¹))=relativeAction hL c v := (relativeAction_eq_sum hL c v).symm
+  rw [he] at hp
+  have href:=action_referenceLift_le hL c
+  have hr : 0≤relativeAction hL c v := sum_nonneg (fun l _ => (potential_bounds _).1)
+  change action L U≤_
+  change action L R≤_ at href
+  linarith
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open CompactTransferGap.IntegralKernel
+
+lemma integral_exp_relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (t : ℝ) :
+    (∫v : Free hL → SU2,Real.exp (-t*relativeAction hL c v))=(Thermal.laplace t)^Fintype.card (Free hL) := by
+  let F := fun v : Free hL → SU2 => Real.exp (-t*∑l,potential (v l))
+  change (∫v : Free hL → SU2,F (v*(referenceFree hL c)⁻¹))=_
+  rw [integral_mul_right_eq_self F ((referenceFree hL c)⁻¹)]
+  dsimp only [F]
+  simp_rw [mul_sum,Real.exp_sum]
+  change (∫v : Free hL → SU2,∏l,Real.exp (-t*potential (v l))
+    ∂Measure.pi (fun _ : Free hL => (volume : Measure SU2)))=_
+  simpa only [Thermal.laplace,prod_const,card_univ] using
+    integral_fintype_prod_eq_prod (μ:=fun _ : Free hL => (volume : Measure SU2))
+      (fun _ : Free hL => fun U : SU2 => Real.exp (-t*potential U))
+
+lemma integral_exp_affine_relativeAction {L : ℕ} (hL : 2≤L) (c : Link (L/2) → SU2) (t b : ℝ) :
+    (∫v : Free hL → SU2,Real.exp (-t*relativeAction hL c v-b))=
+      Real.exp (-b)*(Thermal.laplace t)^Fintype.card (Free hL) := by
+  have he (v : Free hL → SU2) : Real.exp (-t*relativeAction hL c v-b)=
+      Real.exp (-b)*Real.exp (-t*relativeAction hL c v) := by
+    rw [←Real.exp_add];congr 1;ring
+  simp_rw [he]
+  rw [integral_const_mul,integral_exp_relativeAction]
+
+lemma retained_partition_comparison {L : ℕ} (hL : 2≤L) {β : ℝ} (hβ : 0≤β) (c : Link (L/2) → SU2) :
+    Real.exp (-162*β*action (L/2) c)*(Thermal.laplace (512*β))^Fintype.card (Free hL)≤
+      (∫v : Free hL → SU2,Real.exp (-β*action L (rootedField hL c v))) ∧
+    (∫v : Free hL → SU2,Real.exp (-β*action L (rootedField hL c v)))≤
+      Real.exp (-(β/18)*action (L/2) c)*(Thermal.laplace (β/9808957440))^Fintype.card (Free hL) := by
+  have hc : Continuous (rootedField hL c) :=
+    (continuous_rootedField hL).comp (continuous_const.prodMk continuous_id)
+  have int {f : (Free hL → SU2) → ℝ} (hf : Continuous f) : Integrable f volume :=
+    integrable_continuous_fun _ hf
+  constructor
+  · calc
+      _ = ∫v : Free hL → SU2,Real.exp (-(512*β)*relativeAction hL c v-162*β*action (L/2) c) := by
+        rw [integral_exp_affine_relativeAction];congr 2;ring
+      _ ≤ _ := by
+        apply integral_mono (int (by fun_prop)) (int (by fun_prop))
+        intro v
+        apply Real.exp_le_exp.mpr
+        nlinarith [mul_le_mul_of_nonneg_left (action_le_coarse_relative hL c v) hβ]
+  · calc
+      _ ≤ ∫v : Free hL → SU2,Real.exp (-(β/9808957440)*relativeAction hL c v-(β/18)*action (L/2) c) := by
+        apply integral_mono (int (by fun_prop)) (int (by fun_prop))
+        intro v
+        apply Real.exp_le_exp.mpr
+        nlinarith [mul_le_mul_of_nonneg_left (action_ge_coarse_relative hL c v) hβ]
+      _ = _ := by simpa only [neg_mul] using
+        integral_exp_affine_relativeAction hL c (β/9808957440) ((β/18)*action (L/2) c)
+
+lemma partition_comparison {L : ℕ} (hL : 2≤L) {β : ℝ} (hβ : 0≤β) :
+    (Thermal.laplace (512*β))^Fintype.card (Free hL)*partition (L/2) (162*β)≤partition L β ∧
+    partition L β≤(Thermal.laplace (β/9808957440))^Fintype.card (Free hL)*partition (L/2) (β/18) := by
+  have hi : Integrable (fun p : (Link (L/2) → SU2) × (Free hL → SU2) =>
+      Real.exp (-β*action L (rootedField hL p.1 p.2))) volume := integrable_continuous_fun _ (by fun_prop)
+  have hi' := hi.integral_prod_left
+  rw [partition_coarse_free hL]
+  have int {f : (Link (L/2) → SU2) → ℝ} (hf : Continuous f) : Integrable f volume := integrable_continuous_fun _ hf
+  constructor
+  · have h := integral_mono (int (by fun_prop : Continuous (fun c : Link (L/2) → SU2 =>
+        Real.exp (-162*β*action (L/2) c)*(Thermal.laplace (512*β))^Fintype.card (Free hL)))) hi'
+      (fun c => (retained_partition_comparison hL hβ c).1)
+    rw [integral_mul_const] at h
+    have he : (-162)*β=-(162*β) := by ring
+    rw [he] at h
+    simpa only [mul_comm,partition,density,ContinuousMap.coe_mk] using h
+  · have h := integral_mono hi' (int (by fun_prop : Continuous (fun c : Link (L/2) → SU2 =>
+        Real.exp (-(β/18)*action (L/2) c)*(Thermal.laplace (β/9808957440))^Fintype.card (Free hL))))
+      (fun c => (retained_partition_comparison hL hβ c).2)
+    rw [integral_mul_const] at h
+    simpa only [mul_comm,partition,density,ContinuousMap.coe_mk] using h
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open CompactTransferGap.IntegralKernel
+
+def oneLinkEquiv : Fin 4 ≃ Link 1 := (Equiv.uniqueProd (Fin 4) (Site 1)).symm
+
+def oneCoordinates : Toron.Field ≃ᵐ (Link 1 → SU2) :=
+  MeasurableEquiv.piCongrLeft (fun _ : Link 1 => SU2) oneLinkEquiv
+
+lemma oneCoordinates_apply (U : Toron.Field) (l : Link 1) : oneCoordinates U l=U l.2 := by
+  rw [←oneLinkEquiv.apply_symm_apply l]
+  simp only [oneCoordinates,MeasurableEquiv.piCongrLeft_apply_apply]
+  rfl
+
+lemma action_oneCoordinates (U : Toron.Field) : action 1 (oneCoordinates U)=Toron.action U := by
+  unfold action
+  simp only [Fintype.sum_prod_type]
+  have he (x : Site 1) (p : Orientation) :
+      potential (face (oneCoordinates U) x p.val.1 p.val.2)=
+        potential (U p.val.1*U p.val.2*(U p.val.1)⁻¹*(U p.val.2)⁻¹) := by
+    simp only [face,oneCoordinates_apply]
+  simp only [he,Fintype.sum_unique]
+  rw [←sum_subtype (univ.filter (fun p : Fin 4×Fin 4 => p.1<p.2))
+    (fun p => by simp) (fun p => potential (U p.1*U p.2*(U p.1)⁻¹*(U p.2)⁻¹))]
+  simp only [sum_filter,Fintype.sum_prod_type,Toron.action]
+
+lemma partition_one (β : ℝ) : partition 1 β=Toron.partition β := by
+  have h:=volume_measurePreserving_piCongrLeft (fun _ : Link 1 => SU2) oneLinkEquiv
+  unfold partition
+  rw [←h.integral_comp' (density 1 β)]
+  change (∫U : Toron.Field,Real.exp (-β*action 1 (oneCoordinates U)))=_
+  simp only [action_oneCoordinates]
+  rfl
+
+lemma partition_antitone (L : ℕ) : Antitone (partition L) := by
+  intro a b hab
+  unfold partition
+  apply integral_mono (integrable_continuous_fun _ (density L b).continuous)
+    (integrable_continuous_fun _ (density L a).continuous)
+  intro U
+  apply Real.exp_le_exp.mpr
+  exact mul_le_mul_of_nonneg_right (neg_le_neg hab) (action_nonneg L U)
+
+lemma partition_zero (L : ℕ) : partition L 0=1 := by
+  simp [partition,density]
+
+lemma partition_one_half {β : ℝ} (hβ : 0≤β) : partition 1 (β/2)≤65536*partition 1 β := by
+  rw [partition_one,partition_one]
+  have h : partition 1 (β/2)≤partition 1 (β/4) := partition_antitone 1 (by linarith)
+  rw [partition_one,partition_one] at h
+  exact h.trans (Toron.partition_quarter_compare hβ)
+
+lemma card_free_le {L : ℕ} (hL : 2≤L) : Fintype.card (Free hL)≤4*L^4 := by
+  have h:=Fintype.card_le_of_injective (fun l : Free hL => l.val.val)
+    (Subtype.val_injective.comp Subtype.val_injective)
+  simpa only [Fintype.card_prod,Fintype.card_fun,Fintype.card_fin,Nat.mul_comm] using h
+
+open WilsonBlockGauge WilsonBlockGauge.Periodic WilsonDyadicGeometry
+open SU2WilsonBlockPilot SU2WilsonBlockIntegration
+
+lemma log_partition_ratio_le_coarse {L : ℕ} (hL : 2≤L) {β : ℝ} (hβ : 0<β) :
+    Real.log (partition L (β/2))-Real.log (partition L β)≤
+      (Fintype.card (Free hL):ℝ)*(8*Real.log 10044372418560)+
+      (Real.log (partition (L/2) (β/36))-Real.log (partition (L/2) (162*β))) := by
+  have h1:=(partition_comparison hL (show 0≤β/2 by positivity)).2
+  have h2:=(partition_comparison hL hβ.le).1
+  have h3:=Thermal.laplace_le_ratio_pow_mul (a:=(β/2)/9808957440) (b:=512*β)
+    (by positivity) (by linarith)
+  have he : (512*β)/((β/2)/9808957440)=10044372418560 := by field_simp;ring
+  rw [he] at h3
+  have hp:=pow_le_pow_left₀ (Thermal.laplace_pos _).le h3 (Fintype.card (Free hL))
+  rw [mul_pow] at hp
+  have h4:=mul_le_mul_of_nonneg_right hp (partition_pos (L/2) ((β/2)/18)).le
+  have hupper:=Real.log_le_log (partition_pos L (β/2)) (h1.trans h4)
+  have hlower:=Real.log_le_log (mul_pos (pow_pos (Thermal.laplace_pos _) _) (partition_pos (L/2) (162*β))) h2
+  have hp0 : 0<(10044372418560^8:ℝ)^Fintype.card (Free hL) := by positivity
+  have hlap : 0<(Thermal.laplace (512*β))^Fintype.card (Free hL) := pow_pos (Thermal.laplace_pos _) _
+  rw [Real.log_mul (mul_pos hp0 hlap).ne' (partition_pos _ _).ne',Real.log_mul hp0.ne' hlap.ne',
+    Real.log_pow,Real.log_pow] at hupper
+  rw [Real.log_mul (pow_pos (Thermal.laplace_pos _) _).ne' (partition_pos _ _).ne'] at hlower
+  have hd : (β/2)/18=β/36 := by ring
+  rw [hd] at hupper
+  norm_num only [Nat.cast_ofNat] at hupper
+  linarith
+
+/-- A uniform finite-volume partition cost; no coarse partition bound is assumed. -/
+def partitionCost : ℝ := (512/3)*Real.log 10044372418560
+
+lemma partitionCost_pos : 0<partitionCost := by
+  unfold partitionCost
+  exact mul_pos (by norm_num) (Real.log_pos (by norm_num))
+
+lemma log_endpoint_le_partitionCost : Real.log (65536:ℝ)≤partitionCost := by
+  have hl : Real.log (65536:ℝ)≤Real.log 10044372418560 := Real.log_le_log (by norm_num) (by norm_num)
+  have hp : 0≤Real.log (10044372418560:ℝ) := Real.log_nonneg (by norm_num)
+  unfold partitionCost
+  linarith
+
+lemma coarse_log_cost {L : ℕ} {β B : ℝ} (hβ : 0<β)
+    (hcoarse : ∀t : ℝ,0<t → Real.log (partition L (t/2))-Real.log (partition L t)≤B) :
+    Real.log (partition L (β/36))-Real.log (partition L (162*β))≤13*B := by
+  have hs:=sum_le_sum (s:=range 13) (fun i hi =>
+    hcoarse ((2:ℝ)^(i+1)*(β/36)) (by positivity))
+  have he (i : ℕ) : ((2:ℝ)^(i+1)*(β/36))/2=(2:ℝ)^i*(β/36) := by rw [pow_succ];ring
+  simp_rw [he] at hs
+  rw [sum_range_sub' (fun i : ℕ => Real.log (partition L ((2:ℝ)^i*(β/36)))) 13] at hs
+  simp only [pow_zero,one_mul,sum_const,card_range,nsmul_eq_mul,Nat.cast_ofNat] at hs
+  have hb : 162*β≤(2:ℝ)^13*(β/36) := by norm_num;linarith
+  have hm:=Real.log_le_log (partition_pos L ((2:ℝ)^13*(β/36))) (partition_antitone L hb)
+  linarith
+
+/-- Constants precede every positive finite side and every positive coupling. -/
+theorem log_partition_half_le (L : ℕ) (hL : 1≤L) {β : ℝ} (hβ : 0<β) :
+    Real.log (partition L (β/2))-Real.log (partition L β)≤partitionCost*(L:ℝ)^4 := by
+  induction L using Nat.strong_induction_on generalizing β with
+  | h L ih =>
+    by_cases h1 : L=1
+    · subst L
+      have h:=Real.log_le_log (partition_pos 1 (β/2)) (partition_one_half hβ.le)
+      rw [Real.log_mul (by norm_num : (65536:ℝ)≠0) (partition_pos 1 β).ne'] at h
+      norm_num only [Nat.cast_one,one_pow,mul_one]
+      linarith [log_endpoint_le_partitionCost]
+    · have hL2 : 2≤L := by omega
+      have hsmall : L/2<L := Nat.div_lt_self (by omega) (by omega)
+      have hhalf : 1≤L/2 := by omega
+      have hc:=coarse_log_cost (L:=L/2) (B:=partitionCost*((L/2:ℕ):ℝ)^4) hβ
+        (fun t ht => ih (L/2) hsmall hhalf ht)
+      have h:=log_partition_ratio_le_coarse hL2 hβ
+      have hcnt : (Fintype.card (Free hL2):ℝ)≤4*(L:ℝ)^4 := by exact_mod_cast card_free_le hL2
+      have hgeom : 16*((L/2:ℕ):ℝ)^4≤(L:ℝ)^4 := by exact_mod_cast CyclicCells.four_dimensional_ratio hL2
+      have hl : 0≤Real.log (10044372418560:ℝ) := Real.log_nonneg (by norm_num)
+      have hc1:=mul_le_mul_of_nonneg_right hcnt (show 0≤8*Real.log (10044372418560:ℝ) by positivity)
+      have hc2:=mul_le_mul_of_nonneg_left hgeom partitionCost_pos.le
+      unfold partitionCost at *
+      nlinarith
+
+theorem partition_half_compare (L : ℕ) (hL : 1≤L) {β : ℝ} (hβ : 0≤β) :
+    partition L (β/2)≤Real.exp (partitionCost*(L:ℝ)^4)*partition L β := by
+  rcases hβ.eq_or_lt with rfl|hβ
+  · simp only [zero_div,partition_zero,mul_one]
+    exact Real.one_le_exp (mul_nonneg partitionCost_pos.le (by positivity))
+  · have h:=log_partition_half_le L hL hβ
+    have he:=Real.exp_le_exp.mpr (show Real.log (partition L (β/2))≤
+        partitionCost*(L:ℝ)^4+Real.log (partition L β) by linarith)
+    simpa only [Real.exp_add,Real.exp_log (partition_pos _ _)] using he
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.Periodic
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open WilsonBlockElimination CompactTransferGap
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open TreeGauge WilsonReflectionPositivity
+namespace FullSource
+
+lemma source_false (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    Lattice.Dissemination.Full.sourcePartition (d:=3) (n:=n+1) volume potential β t p (fun _ => false)=
+      wilsonPartition (doubleIndex n) β := by
+  rw [Lattice.Dissemination.Full.sourcePartition_false]
+  simp only [←ReflectionSource.density_eq]
+  change (∫U : FineConfig n,fineDensity n β U)=wilsonPartition (doubleIndex n) β
+  unfold wilsonPartition
+  apply integral_congr_ae
+  filter_upwards [] with U
+  rw [←Real.exp_log (fineDensity_pos n β U),log_fineDensity_totalAction]
+
+lemma pattern_source_eq (n : ℕ) (β t : ℝ) (p : Plaquette 4 (doubleIndex n))
+    (σ : Site 4 (doubleIndex n) → Bool) :
+    (∫U,Real.exp (t*β*disseminatedAction p σ U) ∂fineLaw n β)=
+      Lattice.Dissemination.Full.sourcePartition (d:=3) (n:=n+1) volume potential β t p σ /
+      Lattice.Dissemination.Full.sourcePartition (d:=3) (n:=n+1) volume potential β t p (fun _ => false) := by
+  let F : C(FineConfig n,ℝ):=⟨fun U => Real.exp (t*β*disseminatedAction p σ U),by fun_prop⟩
+  have h:=integral_normalizedLaw volume (fineDensity n β) (fineDensity_pos n β) F
+  change (∫U,F U ∂fineLaw n β)=_ at h
+  change (∫U,F U ∂fineLaw n β)=_
+  rw [h]
+  unfold Lattice.Dissemination.Full.sourcePartition expectation
+  simp only [F,ContinuousMap.coe_mk,ReflectionSource.density_eq,disseminatedAction,
+    plaquetteAction_apply,Lattice.plaquetteValue,MeasureTheory.volume_pi,mul_comm,
+    Chessboard.weighted_false,mul_zero,Real.exp_zero,one_mul]
+  rfl
+
+lemma log_partition_per_site_le (n : ℕ) {β : ℝ} (hβ : 0<β) :
+    (Real.log (wilsonPartition (doubleIndex n) (β/2))-Real.log (wilsonPartition (doubleIndex n) β))/
+      Fintype.card (Site 4 (doubleIndex n))≤Periodic.partitionCost := by
+  have h:=Periodic.log_partition_half_le (doubleIndex n+3) (by omega) hβ
+  rw [Periodic.partition_eq_wilsonPartition,Periodic.partition_eq_wilsonPartition] at h
+  have he : (Fintype.card (Site 4 (doubleIndex n)):ℝ)=((doubleIndex n+3:ℕ):ℝ)^4 := by
+    simp [StrongCouplingCrossing.Site,Fintype.card_fun]
+  rw [he]
+  apply (div_le_iff₀ (by positivity)).mpr
+  exact h
+
+theorem pattern_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex n)) (σ : Site 4 (doubleIndex n) → Bool) :
+    (∫U,Real.exp (thermalSourceScale*β*disseminatedAction p σ U) ∂fineLaw n β)≤
+      Real.exp (Chessboard.mass σ*Periodic.partitionCost) := by
+  rw [pattern_source_eq]
+  let Z:=Lattice.Dissemination.Full.sourcePartition (d:=3) (n:=n+1)
+    volume potential β thermalSourceScale p
+  have hZ : ∀τ,0<Z τ := Lattice.Dissemination.Full.sourcePartition_pos
+    (d:=3) (n:=n+1) volume potential.continuous β thermalSourceScale p
+  apply (Real.log_le_iff_le_exp (div_pos (hZ σ) (hZ (fun _ => false)))).mp
+  rw [Real.log_div (hZ σ).ne' (hZ (fun _ => false)).ne']
+  have h:=Lattice.Dissemination.Full.log_pattern_source_le_half
+    (d:=3) (n:=n+1) (volume : Measure SU2) ReflectionSource.haar_map_inv potential.continuous
+    (specialUnitaryWilsonPotential (Fin 2)).conjugation_invariant ReflectionSource.potential_inv
+    (fun U => (potential_bounds U).1) hβ.le thermalSourceScale_pos.le (by norm_num [thermalSourceScale]) p σ
+  apply h.trans
+  rw [source_false,source_false]
+  have hb:=log_partition_per_site_le n hβ
+  have hh:=mul_le_mul_of_nonneg_left hb (show 0≤Chessboard.mass σ by unfold Chessboard.mass;positivity)
+  change Chessboard.mass σ/(Fintype.card (Site 4 (doubleIndex n)):ℝ)*
+    (Real.log (wilsonPartition (doubleIndex n) (β/2))-Real.log (wilsonPartition (doubleIndex n) β))≤_
+  simpa only [div_mul_eq_mul_div,mul_div_assoc] using hh
+
+lemma sameClass_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n))) (p : Plaquette 4 (doubleIndex n))
+    (he : ∀q∈S,reflectionClass q=reflectionClass p) :
+    (∫U,Real.exp (thermalSourceScale*β*(∑q∈S,plaquetteAction q U)) ∂fineLaw n β)≤
+      Real.exp ((S.card:ℝ)*Periodic.partitionCost) := by
+  have hi:=injOn_fst_of_reflectionClass S p he
+  have h:=pattern_source_le n hβ p (fun x => decide (x∈S.image Prod.fst))
+  simp_rw [disseminatedAction_eq_sum_sameClass n S p he] at h
+  rw [mass_selected_sites,Finset.card_image_of_injOn hi] at h
+  exact h
+
+/-- Original full-Wilson joint sources, with constants before volume, coupling
+and the selected physical plaquette set. -/
+theorem plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫U,Real.exp (jointSourceScale*β*(∑p∈S,plaquetteAction p U)) ∂fineLaw n β)≤
+      Real.exp ((S.card:ℝ)*Periodic.partitionCost) := by
+  have h:=integral_exp_sum_le_of_color (fineLaw n β) S (reflectionClass (n:=n))
+    (fun p U => plaquetteAction p U) (fun p => (plaquetteAction p).continuous.measurable)
+    (thermalSourceScale*β) Periodic.partitionCost Periodic.partitionCost_pos.le
+    (fun c => IntegralKernel.integrable_continuous_fun _ (by fun_prop)) (fun c => by
+      rcases (S.filter (fun p => (reflectionClass (n:=n)) p=c)).eq_empty_or_nonempty with he|he
+      · simp [he]
+      · obtain ⟨p,hp⟩:=he
+        simpa only [mul_comm] using sameClass_source_le n hβ (S.filter (fun p => (reflectionClass (n:=n)) p=c)) p
+          (fun q hq => (mem_filter.mp hq).2.trans (mem_filter.mp hp).2.symm))
+  have he : (thermalSourceScale*β)/(Fintype.card ReflectionClass)=jointSourceScale*β := by
+    rw [reflectionClass_card];unfold jointSourceScale;ring
+  rw [he] at h
+  simpa only [mul_comm] using h
+
+end FullSource
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonBlockIntegration WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap TreeGauge
+
+def coarseSourceScale : ℝ:=jointSourceScale/4
+lemma coarseSourceScale_pos : 0<coarseSourceScale := div_pos jointSourceScale_pos (by norm_num)
+
+/-- The ordered four-tile comparison transports the physical source bound to
+the actual generated coarse law. -/
+theorem coarse_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β) (S : Finset (Plaquette 4 n)) :
+    (∫c,Real.exp (coarseSourceScale*β*(∑p∈S,plaquetteAction p c)) ∂coarseLaw n β)≤
+      Real.exp ((S.card:ℝ)*(4*Periodic.partitionCost)) := by
+  let T:= (S×ˢ(univ : Finset (Fin 2×Fin 2))).image (fun pi => blockPlaquetteTile pi.1 pi.2)
+  have hcard : T.card=4*S.card := by
+    rw [card_image_of_injective _ blockPlaquetteTile_injective,card_product]
+    norm_num [mul_comm]
+  have hsum (U : FineConfig n) : (∑p∈S,∑i : Fin 2×Fin 2,plaquetteAction (blockPlaquetteTile p i) U)=
+      ∑q∈T,plaquetteAction q U := by
+    rw [sum_image (fun a _ b _ h => blockPlaquetteTile_injective h)]
+    rw [sum_product]
+  have hp (U : FineConfig n) : (∑p∈S,plaquetteAction p (blockField U))≤4*∑q∈T,plaquetteAction q U := by
+    have h:=sum_le_sum (s:=S) (fun p _ => plaquetteAction_blockField_le n U p)
+    simpa only [←mul_sum,hsum] using h
+  have hm:=measurePreserving_blockField_coarseLaw n β
+  have hf : StronglyMeasurable (fun c : CoarseConfig n =>
+      Real.exp (coarseSourceScale*β*(∑p∈S,plaquetteAction p c))) :=
+    (show Continuous _ by fun_prop).stronglyMeasurable
+  have hm':=integral_map_of_stronglyMeasurable (μ:=fineLaw n β) hm.measurable hf
+  rw [hm.map_eq] at hm'
+  rw [hm']
+  have hpoint (U : FineConfig n) : Real.exp (coarseSourceScale*β*(∑p∈S,plaquetteAction p (blockField U)))≤
+      Real.exp (jointSourceScale*β*(∑q∈T,plaquetteAction q U)) := by
+    apply Real.exp_le_exp.mpr
+    have h:=mul_le_mul_of_nonneg_left (hp U) (show 0≤coarseSourceScale*β from mul_nonneg coarseSourceScale_pos.le hβ.le)
+    dsimp [coarseSourceScale] at h ⊢
+    nlinarith
+  have hc : Continuous (blockField (d:=4) (n:=n) (E:=SU2)) :=
+    (PairedLinks.blockMap (blockIndexEquiv 4 n)).continuous
+  have h:=integral_mono (IntegralKernel.integrable_continuous_fun (fineLaw n β) (by fun_prop))
+    (IntegralKernel.integrable_continuous_fun (fineLaw n β) (by fun_prop)) hpoint
+  apply h.trans
+  have hs:=plaquette_set_source_le n hβ T
+  rw [hcard,Nat.cast_mul,Nat.cast_ofNat] at hs
+  convert hs using 1 <;> congr 1 <;> ring
+
+/-- The two replicas share the actual coarse background and pay doubled source
+strength through their exact marginals. -/
+theorem replica_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 (doubleIndex n))) :
+    (∫p,Real.exp ((jointSourceScale/2)*β*((∑q∈S,plaquetteAction q (chart n (p.1,p.2.1)))+
+      (∑q∈S,plaquetteAction q (chart n (p.1,p.2.2))))) ∂replicaLaw n β)≤
+      Real.exp ((S.card:ℝ)*Periodic.partitionCost) := by
+  let F : C(FineConfig n,ℝ):=⟨fun U => (jointSourceScale/2)*β*(∑q∈S,plaquetteAction q U),by fun_prop⟩
+  have h:=integral_replica_exp_pair_le n β F
+  have hl (p : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+      F (chart n (p.1,p.2.1))+F (chart n (p.1,p.2.2))=
+        (jointSourceScale/2)*β*((∑q∈S,plaquetteAction q (chart n (p.1,p.2.1)))+
+          (∑q∈S,plaquetteAction q (chart n (p.1,p.2.2)))) := by dsimp [F];ring
+  have hr (U : FineConfig n) : 2*F U=jointSourceScale*β*(∑q∈S,plaquetteAction q U) := by dsimp [F];ring
+  simp_rw [hl,hr] at h
+  exact h.trans (plaquette_set_source_le n hβ S)
+
+/-- Joint thermal-scale curvature tails under the generated coarse measure. -/
+theorem coarse_bad_plaquettes_le (n : ℕ) {β : ℝ} (hβ : 0<β) (A : ℝ) (S : Finset (Plaquette 4 n)) :
+    (coarseLaw n β).real {c | ∀p∈S,A≤β*plaquetteAction p c}≤
+      Real.exp ((S.card:ℝ)*(4*Periodic.partitionCost-coarseSourceScale*A)) := by
+  have hi : Integrable (fun c => Real.exp (coarseSourceScale*(β*∑p∈S,plaquetteAction p c))) (coarseLaw n β) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have h:=_root_.ProbabilityTheory.measure_ge_le_exp_mul_mgf ((S.card:ℝ)*A) coarseSourceScale_pos.le hi
+  have hsub : {c : CoarseConfig n | ∀p∈S,A≤β*plaquetteAction p c}⊆
+      {c | (S.card:ℝ)*A≤β*∑p∈S,plaquetteAction p c} := by
+    intro c hc
+    have hh:=sum_le_sum (s:=S) (fun p hp => hc p hp)
+    simpa only [sum_const,nsmul_eq_mul,←mul_sum,Set.mem_ofPred_eq] using hh
+  apply (measureReal_mono (μ:=coarseLaw n β) hsub).trans
+  apply h.trans
+  unfold _root_.ProbabilityTheory.mgf
+  have hs:=coarse_plaquette_set_source_le n hβ S
+  simp_rw [mul_assoc coarseSourceScale β] at hs
+  calc
+    _ ≤ Real.exp (-coarseSourceScale*((S.card:ℝ)*A))*Real.exp ((S.card:ℝ)*(4*Periodic.partitionCost)) :=
+      mul_le_mul_of_nonneg_left hs (Real.exp_pos _).le
+    _ = _ := by rw [←Real.exp_add];congr 1;ring
+
+def backgroundThreshold (ρ : ℝ) : ℝ:=(4*Periodic.partitionCost+ρ)/coarseSourceScale
+
+lemma backgroundThreshold_pos {ρ : ℝ} (hρ : 0<ρ) : 0<backgroundThreshold ρ := by
+  unfold backgroundThreshold
+  exact div_pos (add_pos (mul_pos (by norm_num) Periodic.partitionCost_pos) hρ) coarseSourceScale_pos
+
+/-- Any desired per-witness decay is paid by an explicit thermal threshold,
+chosen before the volume and coupling. -/
+theorem coarse_bad_plaquettes_le_exp (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 n)) :
+    (coarseLaw n β).real {c | ∀p∈S,backgroundThreshold ρ≤β*plaquetteAction p c}≤
+      Real.exp (-ρ*(S.card:ℝ)) := by
+  have h:=coarse_bad_plaquettes_le n hβ (backgroundThreshold ρ) S
+  have he : 4*Periodic.partitionCost-coarseSourceScale*backgroundThreshold ρ= -ρ := by
+    unfold backgroundThreshold
+    field_simp [coarseSourceScale_pos.ne']
+    ring
+  rw [he] at h
+  simpa only [mul_comm,mul_neg,neg_mul] using h
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
 
 end

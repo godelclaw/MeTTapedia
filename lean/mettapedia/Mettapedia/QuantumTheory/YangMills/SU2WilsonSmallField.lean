@@ -6376,3 +6376,62 @@ lemma thermalPlaquetteBudget_nonneg {A : ℝ} (hA : 0≤A) : 0≤thermalPlaquett
 end RelativeBackground
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField
+
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.RelativeBackground
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge WilsonMaxwellBlock
+open SU2WilsonAssembly SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonAssembly.ScaleTwo.FullSource SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open CompactTransferGap
+
+/-- The background term of the frozen covariance estimate is actual retained
+coarse curvature; nontrivial coarse holonomies are unrestricted. -/
+lemma curvatureSize_reference_le (n : ℕ) (c : CoarseConfig n) (p : Plaquette 4 (doubleIndex n)) :
+    (curvatureSize n c (referenceField n c) p)^2≤2*SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite p.1,p.2) c := by
+  rw [curvatureSize_sq]
+  unfold backgroundPlaquette
+  rw [sectionField_referenceField,holonomy_referenceLift]
+  split_ifs
+  · rw [SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+  · rw [SU2WilsonAssembly.Periodic.potential_one]
+    simpa only [mul_zero,SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply] using mul_nonneg (by norm_num : (0:ℝ)≤2) (potential_bounds _).1
+
+/-- A volume-uniform exponential moment pays the squared background curvature
+appearing in the actual local Hessian and covariance budgets. -/
+theorem integral_exp_reference_curvature_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    (∫c,Real.exp ((coarseSourceScale/2)*β*(curvatureSize n c (referenceField n c) p)^2) ∂coarseLaw n β)≤
+      Real.exp (4*Periodic.partitionCost) := by
+  let q : Plaquette 4 n:=(lowerSite p.1,p.2)
+  have hp (c : CoarseConfig n) :
+      Real.exp ((coarseSourceScale/2)*β*(curvatureSize n c (referenceField n c) p)^2)≤
+        Real.exp (coarseSourceScale*β*SU2WilsonAssembly.ScaleTwo.plaquetteAction q c) := by
+    apply Real.exp_le_exp.mpr
+    have h:=mul_le_mul_of_nonneg_left (curvatureSize_reference_le n c p)
+      (show 0≤(coarseSourceScale/2)*β from mul_nonneg (div_nonneg coarseSourceScale_pos.le (by norm_num)) hβ.le)
+    change _≤coarseSourceScale*β*SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite p.1,p.2) c
+    nlinarith
+  have href (l : Link 4 (doubleIndex n)) : Continuous (fun c : CoarseConfig n => WilsonBlockGauge.referenceLift c l) := by
+    unfold WilsonBlockGauge.referenceLift
+    split_ifs <;> fun_prop
+  have hc : Continuous (fun c : CoarseConfig n => curvatureSize n c (referenceField n c) p) := by
+    unfold curvatureSize backgroundPlaquette
+    simp only [sectionField_referenceField]
+    unfold StrongCouplingCrossing.holonomy
+    fun_prop
+  have h:=integral_mono (IntegralKernel.integrable_continuous_fun (coarseLaw n β) (by fun_prop))
+    (IntegralKernel.integrable_continuous_fun (coarseLaw n β) (by fun_prop)) hp
+  apply h.trans
+  simpa only [Finset.sum_singleton,Finset.card_singleton,Nat.cast_one,one_mul] using
+    coarse_plaquette_set_source_le n hβ {q}
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.RelativeBackground
+
+end

@@ -2056,3 +2056,75 @@ lemma face_eq_holonomy (n : ℕ) (U : Link (n+3) → SU2) (p : Plaquette (n+3)) 
 end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
 
 end
+
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+open WilsonDyadicGeometry
+lemma next_injective {L : ℕ} (μ : Fin 4) : Function.Injective (fun x : Site L => next x μ) := by
+  intro x y h
+  funext i
+  by_cases hi : i=μ
+  · subst i
+    have he := congrArg (fun z : Site L => (z μ).val) h
+    simp only [next,Function.update_self,CyclicCells.next_val] at he
+    apply Fin.ext
+    have hx := (x μ).isLt
+    have hy := (y μ).isLt
+    by_cases hxx : (x μ).val+1<L <;> by_cases hyy : (y μ).val+1<L
+    · rw [Nat.mod_eq_of_lt hxx,Nat.mod_eq_of_lt hyy] at he;omega
+    · have hh : (y μ).val+1=L := by omega
+      rw [Nat.mod_eq_of_lt hxx,hh,Nat.mod_self] at he;omega
+    · have hh : (x μ).val+1=L := by omega
+      rw [hh,Nat.mod_self,Nat.mod_eq_of_lt hyy] at he;omega
+    · omega
+  · simpa only [next,Function.update_of_ne hi] using congrArg (fun z : Site L => z i) h
+
+lemma sum_next {L : ℕ} (μ : Fin 4) (f : Site L → ℝ) :
+    (∑x : Site L,f (next x μ))=∑x : Site L,f x :=
+  Fintype.sum_bijective _ (Finite.injective_iff_bijective.mp (next_injective μ)) _ _ (fun _ => rfl)
+
+lemma face_sq_le {L : ℕ} {E : Type*} [Group E] (δ : GroupSeminorm E)
+    (U : Link L → E) (x : Site L) (μ ν : Fin 4) :
+    δ (face U x μ ν)^2≤4*(δ (U (x,μ))^2+δ (U (next x μ,ν))^2+
+      δ (U (next x ν,μ))^2+δ (U (x,ν))^2) := by
+  simpa [StrongCouplingTwist.holonomy,face,Fin.sum_univ_four] using
+    WilsonBlockGauge.seminorm_holonomy_sq_le δ ![U (x,μ),U (next x μ,ν),U (next x ν,μ),U (x,ν)]
+
+lemma curvatureEnergy_le_linkEnergy {L : ℕ} {E : Type*} [Group E] (δ : GroupSeminorm E)
+    (U : Link L → E) : curvatureEnergy δ U≤64*∑l : Link L,δ (U l)^2 := by
+  have ho (μ ν : Fin 4) : (∑x : Site L,δ (face U x μ ν)^2)≤
+      8*((∑x : Site L,δ (U (x,μ))^2)+(∑x : Site L,δ (U (x,ν))^2)) := by
+    have h:=sum_le_sum (s:=univ) (fun x _ => face_sq_le δ U x μ ν)
+    simp only [←mul_sum,sum_add_distrib] at h
+    rw [sum_next μ (fun x => δ (U (x,ν))^2),sum_next ν (fun x => δ (U (x,μ))^2)] at h
+    linarith
+  calc
+    _ = ∑μ : Fin 4,∑ν : Fin 4,∑x : Site L,δ (face U x μ ν)^2 := by
+      unfold curvatureEnergy
+      rw [sum_comm]
+      congr 1
+      funext μ
+      exact sum_comm
+    _ ≤ ∑μ : Fin 4,∑ν : Fin 4,8*((∑x : Site L,δ (U (x,μ))^2)+(∑x : Site L,δ (U (x,ν))^2)) := by
+      gcongr with μ _ ν _
+      exact ho μ ν
+    _ = _ := by
+      simp only [mul_add,sum_add_distrib,←mul_sum,sum_const,Fintype.card_fin,card_univ,nsmul_eq_mul,Nat.cast_ofNat,Fintype.sum_prod_type]
+      rw [sum_comm (f:=fun x : Site L => fun μ : Fin 4 => δ (U (x,μ))^2)]
+      ring
+
+lemma pair_curvatureEnergy_le_linkEnergy {L : ℕ} {E : Type*} [Group E]
+    (δ : GroupSeminorm E) (hc : ∀g U,δ (g*U*g⁻¹)=δ U) (U V : Link L → E) :
+    (∑x : Site L,∑μ : Fin 4,∑ν : Fin 4,δ (face U x μ ν*(face V x μ ν)⁻¹)^2)≤
+      64*∑l : Link L,δ (U l*(V l)⁻¹)^2 :=
+  curvatureEnergy_le_linkEnergy (pairDifference δ hc) (fun l => (U l,V l))
+end Mettapedia.QuantumTheory.YangMills.WilsonBlockGauge.Periodic
+
+end

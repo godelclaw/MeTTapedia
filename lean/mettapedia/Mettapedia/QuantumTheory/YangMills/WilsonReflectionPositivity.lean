@@ -2135,3 +2135,234 @@ end Lattice.Dissemination
 #print axioms Lattice.wilsonExpectation_reflection_positive
 
 end Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
+
+
+noncomputable section
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 4096
+open MeasureTheory Finset
+open scoped Classical BigOperators
+
+/-! Full Wilson sources retain every link variable and every Wilson interaction. -/
+namespace Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity.Lattice
+namespace Frame
+variable {d n : ℕ} {E : Type*} [Group E]
+  [TopologicalSpace E] [IsTopologicalGroup E] [MeasurableSpace E] [BorelSpace E]
+  [CompactSpace E] [SecondCountableTopology E]
+
+def fullAffineForm (ν : Measure E) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (ψ : E → ℝ) (β : ℝ) (F G : C(Link d n → E,ℝ)) : ℝ :=
+  ∫U,F (affineTheta e a U)*G U*density ψ β U ∂Measure.pi (fun _ : Link d n => ν)
+
+lemma fullAffineForm_eq (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hinv : ∀g,ψ g⁻¹=ψ g) (β : ℝ) (F G : C(Link d n → E,ℝ)) :
+    fullAffineForm ν e a ψ β F G=pinnedForm ν ∅ ψ β (pullMark e a F) (pullMark e a G) := by
+  have hc : Continuous (fun U : Link d n → E => F (affineTheta e a U)*G U*density ψ β U) := by fun_prop
+  have hm:=measurePreserving_inverseField (d:=d) (n:=n) ν e a
+  have he:=integral_map_of_stronglyMeasurable (μ:=Measure.pi fun _ : Link d n => ν)
+    hm.measurable hc.stronglyMeasurable
+  rw [hm.map_eq] at he
+  unfold fullAffineForm
+  rw [he]
+  simp only [affineTheta_inverseField,density_inverseField e a ψ hinv β]
+  have hp (U : Link d n → E) : pin ∅ U=U := by funext l;simp [pin]
+  simp only [pinnedForm,pullMark,ContinuousMap.coe_mk,hp]
+
+lemma fullAffineForm_sq_le (ν : Measure E) [IsProbabilityMeasure ν] (hν : ν.map Inv.inv=ν)
+    (e : Equiv.Perm (Fin (d+1))) (a : Site d n) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀g h,ψ (g*h*g⁻¹)=ψ h) (hinv : ∀g,ψ g⁻¹=ψ g) (β : ℝ)
+    (F G : C(Link d n → E,ℝ))
+    (hF : HalfLocal (pullMark e a F)) (hG : HalfLocal (pullMark e a G)) :
+    fullAffineForm ν e a ψ β F G^2≤fullAffineForm ν e a ψ β F F*fullAffineForm ν e a ψ β G G := by
+  simp only [fullAffineForm_eq ν e a hψ hinv β]
+  exact pinnedForm_sq_le ν hν ∅ (by simp) hψ β hclass hinv (pullMark e a F) (pullMark e a G) hF hG
+end Frame
+namespace Dissemination.Full
+open Chessboard
+variable {d n : ℕ} {E : Type*} [Group E]
+  [TopologicalSpace E] [IsTopologicalGroup E] [MeasurableSpace E] [BorelSpace E]
+  [CompactSpace E] [SecondCountableTopology E]
+variable (ν : Measure E) [IsProbabilityMeasure ν]
+def sourcePartition (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) (σ : Site d n → Bool) : ℝ :=
+  ∫ U : Link d n → E, Real.exp (t*β*weighted σ (fun x =>
+    plaquetteValue ψ (mark p x) U)) * density ψ β U
+      ∂Measure.pi (fun _ : Link d n => ν)
+
+theorem integrable_sourcePartition {ψ : E → ℝ} (hψ : Continuous ψ) (β t : ℝ)
+    (p : Plaquette d n) (σ : Site d n → Bool) :
+    Integrable (fun U : Link d n → E => Real.exp (t*β*weighted σ (fun x =>
+      plaquetteValue ψ (mark p x) U)) * density ψ β U)
+        (Measure.pi fun _ : Link d n => ν) := by
+  have hc : Continuous (fun U : Link d n → E => Real.exp (t*β*weighted σ (fun x =>
+      plaquetteValue ψ (mark p x) U)) * density ψ β U) := by
+    have hs : Continuous (fun U : Link d n → E => weighted σ (fun x =>
+        plaquetteValue ψ (mark p x) U)) := by
+      unfold weighted
+      apply continuous_finsetSum
+      intro x _
+      split_ifs <;> first | exact continuous_const | (unfold plaquetteValue StrongCouplingTwist.holonomy; fun_prop)
+    fun_prop
+  exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+
+theorem sourcePartition_pos {ψ : E → ℝ} (hψ : Continuous ψ) (β t : ℝ)
+    (p : Plaquette d n) (σ : Site d n → Bool) : 0 < sourcePartition ν ψ β t p σ := by
+  have hi := integrable_sourcePartition ν hψ β t p σ
+  unfold sourcePartition
+  simp only [density,← Real.exp_sum,← Real.exp_add] at hi ⊢
+  exact integral_exp_pos hi
+
+omit [BorelSpace E] [CompactSpace E] [SecondCountableTopology E] [IsProbabilityMeasure ν] in
+theorem sourcePartition_eq_form {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p σ = Frame.fullAffineForm ν e a ψ β
+      (halfMark ψ hψ β t p e a (fun x => σ (Cell.reflect (e 0) (a (e 0)) x)))
+      (halfMark ψ hψ β t p e a σ) := by
+  unfold sourcePartition Frame.fullAffineForm
+  apply integral_congr_ae
+  filter_upwards [] with U
+  simp only [halfMark,ContinuousMap.coe_mk,value_reflect p e a ψ hclass hinv]
+  have h := weighted_decomp (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0)))
+    (Cell.half_reflect (e 0) (a (e 0))) σ
+    (fun x => plaquetteValue ψ (mark p x) U)
+  rw [h,← Real.exp_add]
+  dsimp only [Cell.reflection,Equiv.coe_fn_mk]
+  congr 1
+  congr 1
+  ring
+
+omit [BorelSpace E] [CompactSpace E] [SecondCountableTopology E] [IsProbabilityMeasure ν] in
+theorem sourcePartition_fold_true {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (e : Equiv.Perm (Fin (d+1))) (a : Site d n)
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p
+      (fold (Cell.reflection (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0))) true σ) =
+      Frame.fullAffineForm ν e a ψ β (halfMark ψ hψ β t p e a σ) (halfMark ψ hψ β t p e a σ) := by
+  unfold sourcePartition Frame.fullAffineForm
+  apply integral_congr_ae
+  filter_upwards [] with U
+  simp only [halfMark,ContinuousMap.coe_mk,value_reflect p e a ψ hclass hinv]
+  have h := weighted_fold_true (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0)))
+    (Cell.half_reflect (e 0) (a (e 0))) σ
+    (fun x => plaquetteValue ψ (mark p x) U)
+  rw [h,← Real.exp_add]
+  dsimp only [Cell.reflection,Equiv.coe_fn_mk]
+  congr 1
+  congr 1
+  ring
+
+/-- The full Wilson source satisfies the reflection inequalities used
+in binary chessboard dissemination. -/
+theorem sourcePartition_fold (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g)
+    (β t : ℝ) (p : Plaquette d n) (axis : Fin (d+1)) (z : ZMod (2*n+1+3))
+    (σ : Site d n → Bool) :
+    sourcePartition ν ψ β t p σ ^ 2 ≤
+      sourcePartition ν ψ β t p (fold (Cell.reflection axis z) (Cell.half axis z) true σ) *
+      sourcePartition ν ψ β t p (fold (Cell.reflection axis z) (Cell.half axis z) false σ) := by
+  let e : Equiv.Perm (Fin (d+1)) := Equiv.swap 0 axis
+  let a : Site d n := Pi.single axis z
+  let σ' := fun x => σ (Cell.reflect (e 0) (a (e 0)) x)
+  have h := Frame.fullAffineForm_sq_le ν hν e a hψ hclass hinv β
+    (halfMark ψ hψ β t p e a σ') (halfMark ψ hψ β t p e a σ)
+    (halfMark_local ψ hψ β t p e a σ') (halfMark_local ψ hψ β t p e a σ)
+  rw [← sourcePartition_eq_form ν hψ hclass hinv β t p e a σ,
+    ← sourcePartition_fold_true ν hψ hclass hinv β t p e a σ',
+    ← sourcePartition_fold_true ν hψ hclass hinv β t p e a σ] at h
+  have he := fold_false_eq_true_reflected (Cell.reflection (e 0) (a (e 0)))
+    (Cell.reflect_involutive (e 0) (a (e 0))) (Cell.half (e 0) (a (e 0))) σ
+  change fold _ _ false σ=fold _ _ true σ' at he
+  rw [← he] at h
+  simpa [e,a,mul_comm] using h
+
+omit [TopologicalSpace E] [IsTopologicalGroup E] [BorelSpace E] [CompactSpace E] [SecondCountableTopology E] [IsProbabilityMeasure ν] in
+@[simp] theorem sourcePartition_false (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun _ => false) =
+      ∫ U : Link d n → E,density ψ β U ∂Measure.pi (fun _ : Link d n => ν) := by
+  simp only [sourcePartition,weighted_false,mul_zero,Real.exp_zero,one_mul]
+
+omit [TopologicalSpace E] [IsTopologicalGroup E] [BorelSpace E] [CompactSpace E] [SecondCountableTopology E] [IsProbabilityMeasure ν] in
+@[simp] theorem sourcePartition_single (ψ : E → ℝ) (β t : ℝ) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun x => decide (x=p.1)) =
+      ∫ U : Link d n → E,Real.exp (t*β*plaquetteValue ψ p U)*
+        density ψ β U ∂Measure.pi (fun _ : Link d n => ν) := by
+  simp [sourcePartition,Chessboard.weighted,mark_base]
+
+/-- The dissemination multiplicity is paid before the action is weakened. -/
+theorem sourcePartition_true_le_half {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hn : ∀ g, 0≤ψ g) {β t : ℝ} (hβ : 0≤β) (ht : 0≤t)
+    (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun _ => true) ≤
+      sourcePartition ν ψ (β/2) t p (fun _ => false) := by
+  have hi := integrable_sourcePartition ν hψ β t p (fun _ => true)
+  have hj := integrable_sourcePartition ν hψ (β/2) t p (fun _ => false)
+  unfold sourcePartition at *
+  simp only [weighted_true,weighted_false,mul_zero,Real.exp_zero,one_mul] at hi hj ⊢
+  apply integral_mono hi hj
+  intro U
+  have hs := sum_mark_le p ψ hn U
+  have hS : 0≤∑ q : Plaquette d n,plaquetteValue ψ q U :=
+    Finset.sum_nonneg (fun q _ => hn _)
+  have hp := mul_le_mul_of_nonneg_left hs (mul_nonneg ht hβ)
+  have hq := mul_le_mul_of_nonneg_right hsmall (mul_nonneg hβ hS)
+  simp only [density,← Real.exp_sum,← Real.exp_add,← Finset.mul_sum]
+  apply Real.exp_le_exp.mpr
+  nlinarith
+
+/-- Arbitrary finite binary source patterns retain a cost per selected cell. -/
+theorem log_pattern_source_le_half (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2)
+    (p : Plaquette d n) (σ : Site d n → Bool) :
+    Real.log (sourcePartition ν ψ β t p σ) -
+      Real.log (sourcePartition ν ψ β t p (fun _ => false)) ≤
+      mass σ / Fintype.card (Site d n) *
+        (Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+          Real.log (sourcePartition ν ψ β t p (fun _ => false))) := by
+  have h := Chessboard.log_source_le (sourcePartition ν ψ β t p)
+    (sourcePartition_pos ν hψ β t p) (sourcePartition_fold ν hν hψ hclass hinv β t p) σ
+  have hh := Real.log_le_log (sourcePartition_pos ν hψ β t p (fun _ => true))
+    (sourcePartition_true_le_half ν hψ hn hβ ht hsmall p)
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left (sub_le_sub_right hh _)
+  exact div_nonneg (by unfold mass; positivity) (by positivity)
+
+/-- A single local source is controlled by a reciprocal-volume share of an
+explicit global partition ratio, in the actual Wilson measure. -/
+theorem log_single_source_le_half (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    Real.log (sourcePartition ν ψ β t p (fun x => decide (x=p.1))) -
+      Real.log (sourcePartition ν ψ β t p (fun _ => false)) ≤
+      (Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+        Real.log (sourcePartition ν ψ β t p (fun _ => false))) / Fintype.card (Site d n) := by
+  have h := Chessboard.log_single_source_le (sourcePartition ν ψ β t p)
+    (sourcePartition_pos ν hψ β t p) (sourcePartition_fold ν hν hψ hclass hinv β t p) p.1
+  have hh := Real.log_le_log (sourcePartition_pos ν hψ β t p (fun _ => true))
+    (sourcePartition_true_le_half ν hψ hn hβ ht hsmall p)
+  exact h.trans (div_le_div_of_nonneg_right (sub_le_sub_right hh _) (by positivity))
+
+theorem single_source_ratio_le (hν : ν.map Inv.inv=ν) {ψ : E → ℝ} (hψ : Continuous ψ)
+    (hclass : ∀ g h, ψ (g*h*g⁻¹)=ψ h) (hinv : ∀ g, ψ g⁻¹=ψ g) (hn : ∀ g, 0≤ψ g)
+    {β t : ℝ} (hβ : 0≤β) (ht : 0≤t) (hsmall : t*(2:ℝ)^(d+1)≤1/2) (p : Plaquette d n) :
+    sourcePartition ν ψ β t p (fun x => decide (x=p.1)) /
+      sourcePartition ν ψ β t p (fun _ => false) ≤
+      Real.exp ((Real.log (sourcePartition ν ψ (β/2) t p (fun _ => false)) -
+        Real.log (sourcePartition ν ψ β t p (fun _ => false))) / Fintype.card (Site d n)) := by
+  apply (Real.log_le_iff_le_exp (div_pos
+    (sourcePartition_pos ν hψ β t p _) (sourcePartition_pos ν hψ β t p _))).mp
+  rw [Real.log_div (ne_of_gt (sourcePartition_pos ν hψ β t p _))
+    (ne_of_gt (sourcePartition_pos ν hψ β t p _))]
+  exact log_single_source_le_half ν hν hψ hclass hinv hn hβ ht hsmall p
+
+
+end Dissemination.Full
+end Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity.Lattice
+
+end
