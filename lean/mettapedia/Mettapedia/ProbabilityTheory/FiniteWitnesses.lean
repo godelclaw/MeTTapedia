@@ -4,6 +4,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.MeasureTheory.Measure.Real
 import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Data.Fintype.Pi
@@ -1310,5 +1311,43 @@ theorem support_patch_connection_le
 end
 
 end MarkedActivationConnections
+
+
+lemma sqrt_exp_shell_envelope {a A K R : ℝ} (ha : 0≤a) (hA : 0≤A) (hK : 0≤K)
+    (hsmall : 32*A*K*Real.exp (-a*R)≤1) (m : ℕ) :
+    Real.sqrt (Real.exp (32*A*K*Real.exp (-a*(R+(m:ℝ))))-1)≤
+      Real.sqrt (96*A*K)*Real.exp (-(a/2)*(R+(m:ℝ))) := by
+  let u := 32*A*K*Real.exp (-a*(R+(m:ℝ)))
+  have hu : 0≤u := by dsimp [u];positivity
+  have hu1 : u≤1 := by
+    apply (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_)
+      (mul_nonneg (mul_nonneg (by norm_num) hA) hK)).trans hsmall
+    nlinarith [Nat.cast_nonneg (α:=ℝ) m]
+  have he:=abs_exp_sub_one_le_abs_mul_exp_abs u
+  rw [abs_of_nonneg hu,abs_of_nonneg (sub_nonneg.mpr (Real.one_le_exp hu))] at he
+  have he3 : Real.exp u-1≤3*u := by
+    apply he.trans
+    have h:=mul_le_mul_of_nonneg_left ((Real.exp_le_exp.mpr hu1).trans Real.exp_one_lt_three.le) hu
+    simpa only [mul_comm] using h
+  apply (Real.sqrt_le_sqrt he3).trans_eq
+  have heq : 3*u=(96*A*K)*Real.exp (-a*(R+(m:ℝ))) := by dsimp [u];ring
+  rw [heq,Real.sqrt_mul (mul_nonneg (mul_nonneg (by norm_num) hA) hK),←Real.exp_half]
+  congr 2
+  ring
+
+/-- An explicit choice pays any fixed linear prefactor against the common
+exponential decay. The prefactor and exponential cost are controlled simultaneously. -/
+lemma linear_exp_budget {D ρ : ℝ} (hD : 0≤D) (hρ : 1≤ρ) (hsize : 4194304*D≤ρ) :
+    D*(1+ρ)*Real.exp (-ρ/128)≤1/64 := by
+  have hp : 0<ρ := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) hρ
+  have he := Real.pow_div_factorial_le_exp (ρ/128) (by positivity) 2
+  norm_num only [Nat.factorial_succ,Nat.factorial_zero,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_one] at he
+  have hnum : D*(1+ρ)≤ρ^2/2097152 := by
+    have h1:=mul_le_mul_of_nonneg_left (show 1+ρ≤2*ρ by linarith) hD
+    have h2:=mul_le_mul_of_nonneg_right hsize (show 0≤ρ by positivity)
+    nlinarith
+  rw [show -ρ/128=-(ρ/128) by ring,Real.exp_neg,←div_eq_mul_inv]
+  apply (div_le_iff₀ (Real.exp_pos _)).mpr
+  nlinarith
 
 end Mettapedia.ProbabilityTheory.FiniteWitnesses

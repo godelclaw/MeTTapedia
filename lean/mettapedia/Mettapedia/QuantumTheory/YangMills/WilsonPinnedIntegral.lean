@@ -1212,3 +1212,232 @@ theorem setIntegral_eliminatedLaw_pattern (hg : MeasurableSet good)
 
 
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern
+
+
+/-! Parameter-dependent protected integration preserves the original marginal,
+pattern events and every held moment. -/
+namespace Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1600000
+set_option maxRecDepth 3000
+set_option synthInstance.maxSize 512
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open WilsonLocalResponse
+open scoped BigOperators
+variable {C X E : Type*} [Fintype X] [DecidableEq X]
+  [TopologicalSpace C] [CompactSpace C] [MeasurableSpace C] [BorelSpace C] [SecondCountableTopology C]
+  [TopologicalSpace E] [CompactSpace E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
+  (μ : Measure C) (ν : Measure E) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+  (good : Set E) [IsProbabilityMeasure (ProbabilityTheory.cond ν good)]
+  [IsProbabilityMeasure (ProbabilityTheory.cond ν goodᶜ)]
+
+def fiberWeight (W : C(C × (X → E),ℝ)) (c : C) : C(X → E,ℝ) :=
+  ⟨fun v => W (c,v),W.continuous.comp (continuous_const.prodMk continuous_id)⟩
+
+def jointEliminatedWeight (s : C → Finset X → Finset X) (W : C(C × (X → E),ℝ))
+    (p : C × (X → E)) : ℝ := eliminatedWeight ν good (s p.1) (fiberWeight W p.1) p.2
+
+omit [MeasurableSpace C] [BorelSpace C] [IsProbabilityMeasure ν]
+  [IsProbabilityMeasure (ProbabilityTheory.cond ν goodᶜ)] in
+lemma continuous_jointAverage (D : Finset X) (W : C(C × (X → E),ℝ)) :
+    Continuous (fun p : C × (X → E) => average (ProbabilityTheory.cond ν good) D (fiberWeight W p.1) p.2) := by
+  change Continuous (fun p : C × (X → E) =>
+    ∫v,W (p.1,pin D p.2 v) ∂Measure.pi (fun _ : X => ProbabilityTheory.cond ν good))
+  apply continuous_integral_compact (Measure.pi fun _ : X => ProbabilityTheory.cond ν good)
+    (fun z : (C × (X → E)) × (X → E) => W (z.1.1,pin D z.1.2 z.2))
+  exact W.continuous.comp (continuous_fst.fst.prodMk
+    ((pinMap D).continuous.comp (continuous_fst.snd.prodMk continuous_snd)))
+
+lemma measurable_jointEliminatedWeight (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (W : C(C × (X → E),ℝ)) : Measurable (jointEliminatedWeight ν good s W) := by
+  apply measurable_finite_fiber_select (fun p : C × (X → E) => bad good p.2)
+    (fun B => (measurableSet_bad hg B).preimage measurable_snd)
+    (fun B p => average (ProbabilityTheory.cond ν good) (s p.1 B)ᶜ (fiberWeight W p.1) p.2)
+  intro B
+  apply measurable_finite_fiber_select (fun p : C × (X → E) => s p.1 B)
+    (fun D => (hs B D).preimage measurable_fst)
+    (fun D p => average (ProbabilityTheory.cond ν good) Dᶜ (fiberWeight W p.1) p.2)
+  intro D
+  exact (continuous_jointAverage ν good Dᶜ W).measurable
+
+omit [CompactSpace C] [MeasurableSpace C] [BorelSpace C] [SecondCountableTopology C]
+  [IsProbabilityMeasure ν] [IsProbabilityMeasure (ProbabilityTheory.cond ν goodᶜ)] in
+lemma jointEliminatedWeight_pos (s : C → Finset X → Finset X) (W : C(C × (X → E),ℝ))
+    (hW : ∀p,0<W p) (p : C × (X → E)) : 0<jointEliminatedWeight ν good s W p :=
+  eliminatedWeight_pos ν good (s p.1) (fiberWeight W p.1) (fun v => hW (p.1,v)) p.2
+
+omit [MeasurableSpace C] [BorelSpace C] [SecondCountableTopology C]
+  [IsProbabilityMeasure ν] [IsProbabilityMeasure (ProbabilityTheory.cond ν goodᶜ)] in
+lemma norm_jointEliminatedWeight_le (s : C → Finset X → Finset X) (W : C(C × (X → E),ℝ))
+    (p : C × (X → E)) : ‖jointEliminatedWeight ν good s W p‖≤‖W‖ := by
+  unfold jointEliminatedWeight eliminatedWeight
+  rw [average_apply]
+  simpa only [probReal_univ,mul_one,fiberWeight,ContinuousMap.coe_mk] using
+    norm_integral_le_of_norm_le_const (μ:=Measure.pi fun _ : X => ProbabilityTheory.cond ν good)
+      (ae_of_all _ (fun v => W.norm_coe_le_norm (p.1,pin (s p.1 (bad good p.2))ᶜ p.2 v)))
+
+lemma integrable_jointEliminatedWeight_mul (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (W F : C(C × (X → E),ℝ)) :
+    Integrable (fun p => jointEliminatedWeight ν good s W p*F p) (μ.prod (Measure.pi fun _ : X => ν)) := by
+  apply (integrable_const (‖W‖*‖F‖)).mono'
+    ((measurable_jointEliminatedWeight ν good hg s hs W).mul F.continuous.measurable).aestronglyMeasurable
+  filter_upwards [] with p
+  rw [Pi.mul_apply,norm_mul]
+  exact mul_le_mul (norm_jointEliminatedWeight_le ν good s W p) (F.norm_coe_le_norm p)
+    (norm_nonneg _) (norm_nonneg _)
+
+theorem integral_jointEliminatedWeight_pattern_mul (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W F : C(C × (X → E),ℝ))
+    (U : Set C) (B : Finset X) (hF : ∀c,DependsOn (s c B)ᶜ (fiberWeight F c)) :
+    (∫p in U ×ˢ {v : X → E | bad good v=B},jointEliminatedWeight ν good s W p*F p
+      ∂μ.prod (Measure.pi fun _ : X => ν))=
+    ∫p in U ×ˢ {v : X → E | bad good v=B},W p*F p ∂μ.prod (Measure.pi fun _ : X => ν) := by
+  have hi : Integrable (fun p => W p*F p) (μ.prod (Measure.pi fun _ : X => ν)) :=
+    integrable_continuous _ ⟨_,W.continuous.mul F.continuous⟩
+  rw [setIntegral_prod _ (integrable_jointEliminatedWeight_mul μ ν good hg s hs W F).integrableOn,
+    setIntegral_prod (fun p => W p*F p) hi.integrableOn]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun c => integral_eliminatedWeight_pattern_mul ν good hg (s c) (hsB c)
+    (fiberWeight W c) (fiberWeight F c) B (hF c))
+
+theorem integral_jointEliminatedWeight_mul (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W F : C(C × (X → E),ℝ))
+    (hF : ∀c B,DependsOn (s c B)ᶜ (fiberWeight F c)) :
+    (∫p,jointEliminatedWeight ν good s W p*F p ∂μ.prod (Measure.pi fun _ : X => ν))=
+      ∫p,W p*F p ∂μ.prod (Measure.pi fun _ : X => ν) := by
+  have hi : Integrable (fun p => W p*F p) (μ.prod (Measure.pi fun _ : X => ν)) :=
+    integrable_continuous _ ⟨_,W.continuous.mul F.continuous⟩
+  rw [integral_prod _ (integrable_jointEliminatedWeight_mul μ ν good hg s hs W F),
+    integral_prod (fun p => W p*F p) hi]
+  apply integral_congr_ae
+  exact ae_of_all _ (fun c => integral_eliminatedWeight_mul ν good hg (s c) (hsB c)
+    (fiberWeight W c) (fiberWeight F c) (hF c))
+
+lemma integral_jointEliminatedWeight (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W : C(C × (X → E),ℝ)) :
+    (∫p,jointEliminatedWeight ν good s W p ∂μ.prod (Measure.pi fun _ : X => ν))=
+      ∫p,W p ∂μ.prod (Measure.pi fun _ : X => ν) := by
+  have h:=integral_jointEliminatedWeight_mul μ ν good hg s hs hsB W (1:C(C × (X → E),ℝ))
+    (fun c B _ _ _ => rfl)
+  simpa only [ContinuousMap.one_apply,mul_one] using h
+
+def jointEliminatedLaw (s : C → Finset X → Finset X) (W : C(C × (X → E),ℝ)) :
+    Measure (C × (X → E)) :=
+  (μ.prod (Measure.pi fun _ : X => ν)).tilted (fun p => Real.log (jointEliminatedWeight ν good s W p))
+
+lemma jointEliminatedLaw_probability (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (W : C(C × (X → E),ℝ)) (hW : ∀p,0<W p) : IsProbabilityMeasure (jointEliminatedLaw μ ν good s W) := by
+  apply isProbabilityMeasure_tilted
+  have hi:=integrable_jointEliminatedWeight_mul μ ν good hg s hs W (1:C(C × (X → E),ℝ))
+  simpa only [Real.exp_log (jointEliminatedWeight_pos ν good s W hW _),ContinuousMap.one_apply,mul_one] using hi
+
+theorem setIntegral_jointEliminatedLaw_pattern (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W F : C(C × (X → E),ℝ)) (hW : ∀p,0<W p)
+    (U : Set C) (hU : MeasurableSet U) (B : Finset X) (hF : ∀c,DependsOn (s c B)ᶜ (fiberWeight F c)) :
+    (∫p in U ×ˢ {v : X → E | bad good v=B},F p ∂jointEliminatedLaw μ ν good s W)=
+      ∫p in U ×ˢ {v : X → E | bad good v=B},F p
+        ∂(μ.prod (Measure.pi fun _ : X => ν)).tilted (fun p => Real.log (W p)) := by
+  have hP:=hU.prod (measurableSet_bad hg B)
+  rw [jointEliminatedLaw,setIntegral_tilted' _ _ hP,setIntegral_tilted' _ _ hP]
+  simp only [Real.exp_log (jointEliminatedWeight_pos ν good s W hW _),Real.exp_log (hW _),
+    smul_eq_mul,div_mul_eq_mul_div]
+  rw [integral_div,integral_div,integral_jointEliminatedWeight μ ν good hg s hs hsB W,
+    integral_jointEliminatedWeight_pattern_mul μ ν good hg s hs hsB W F U B hF]
+
+lemma integral_jointEliminatedLaw_disintegration_bounded (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W : C(C × (X → E),ℝ)) (hW : ∀p,0<W p)
+    (F : C × (X → E) → ℝ) (hF : Measurable F) (K : ℝ) (hFK : ∀p,‖F p‖≤K) :
+    (∫p,F p ∂jointEliminatedLaw μ ν good s W)=
+      ∫c,∫v,F (c,v) ∂eliminatedLaw ν good (s c) (fiberWeight W c)
+        ∂fiberMarginal μ (Measure.pi fun _ : X => ν) (fun p => Real.log (W p)) := by
+  have hlog : Continuous (fun p => Real.log (W p)) := W.continuous.log (fun p => (hW p).ne')
+  have hiQ : Integrable (jointEliminatedWeight ν good s W) (μ.prod (Measure.pi fun _ : X => ν)) := by
+    have h:=integrable_jointEliminatedWeight_mul μ ν good hg s hs W (1:C(C × (X → E),ℝ))
+    simpa only [ContinuousMap.one_apply,mul_one] using h
+  have hi : Integrable (fun p => jointEliminatedWeight ν good s W p*F p)
+      (μ.prod (Measure.pi fun _ : X => ν)) :=
+    hiQ.mul_bdd hF.aestronglyMeasurable (ae_of_all _ hFK)
+  rw [jointEliminatedLaw,integral_tilted_eq_ratio,
+    integral_fiberMarginal μ (Measure.pi fun _ : X => ν) _ hlog]
+  simp only [Real.exp_log (jointEliminatedWeight_pos ν good s W hW _),Real.exp_log (hW _)]
+  rw [integral_jointEliminatedWeight μ ν good hg s hs hsB W]
+  congr 1
+  rw [integral_prod _ hi]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro c
+  have hz : 0<∫v,W (c,v) ∂Measure.pi (fun _ : X => ν) := by
+    have h:=integral_exp_pos_compact (Measure.pi fun _ : X => ν)
+      (fun v => Real.log (W (c,v))) (hlog.comp (continuous_const.prodMk continuous_id))
+    simpa only [Real.exp_log (hW _)] using h
+  dsimp only
+  rw [eliminatedLaw,integral_tilted_eq_ratio]
+  simp only [Real.exp_log (eliminatedWeight_pos ν good (s c) (fiberWeight W c) (fun v => hW (c,v)) _)]
+  rw [integral_eliminatedWeight ν good hg (s c) (hsB c) (fiberWeight W c)]
+  change (∫v,eliminatedWeight ν good (s c) (fiberWeight W c) v*F (c,v) ∂Measure.pi (fun _ : X => ν))=
+    (∫v,W (c,v) ∂Measure.pi (fun _ : X => ν))*
+      ((∫v,eliminatedWeight ν good (s c) (fiberWeight W c) v*F (c,v) ∂Measure.pi (fun _ : X => ν))/
+        (∫v,W (c,v) ∂Measure.pi (fun _ : X => ν)))
+  exact (mul_div_cancel₀ _ hz.ne').symm
+
+theorem integral_jointEliminatedLaw (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W F : C(C × (X → E),ℝ)) (hW : ∀p,0<W p)
+    (hF : ∀c B,DependsOn (s c B)ᶜ (fiberWeight F c)) :
+    (∫p,F p ∂jointEliminatedLaw μ ν good s W)=
+      ∫p,F p ∂(μ.prod (Measure.pi fun _ : X => ν)).tilted (fun p => Real.log (W p)) := by
+  rw [jointEliminatedLaw,integral_tilted_eq_ratio,integral_tilted_eq_ratio]
+  simp only [Real.exp_log (jointEliminatedWeight_pos ν good s W hW _),Real.exp_log (hW _)]
+  rw [integral_jointEliminatedWeight μ ν good hg s hs hsB W,
+    integral_jointEliminatedWeight_mul μ ν good hg s hs hsB W F hF]
+
+
+/-- Events of the exact common pattern and the retained parameter keep their
+original probabilities under parameter-dependent coordinate elimination. -/
+theorem measure_jointEliminatedLaw_event (hg : MeasurableSet good)
+    (s : C → Finset X → Finset X) (hs : ∀B D,MeasurableSet {c | s c B=D})
+    (hsB : ∀c B,Disjoint (s c B) B) (W : C(C × (X → E),ℝ)) (hW : ∀p,0<W p)
+    (U : Set C) (hU : MeasurableSet U) (Q : Finset X → Prop) :
+    jointEliminatedLaw μ ν good s W (U ×ˢ {v | Q (bad good v)})=
+      (μ.prod (Measure.pi fun _ : X => ν)).tilted (fun p => Real.log (W p)) (U ×ˢ {v | Q (bad good v)}) := by
+  let μ₁:=jointEliminatedLaw μ ν good s W
+  let μ₀:=(μ.prod (Measure.pi fun _ : X => ν)).tilted (fun p => Real.log (W p))
+  have : IsProbabilityMeasure μ₁:=jointEliminatedLaw_probability μ ν good hg s hs W hW
+  have : IsProbabilityMeasure μ₀:=by
+    apply isProbabilityMeasure_tilted
+    simpa only [Real.exp_log (hW _)] using integrable_continuous (μ.prod (Measure.pi fun _ : X => ν)) W
+  have hp (B : Finset X) : MeasurableSet {p : C × (X → E) | bad good p.2=B} :=
+    (measurableSet_bad hg B).preimage measurable_snd
+  have hpat (B : Finset X) : μ₁ (U ×ˢ {v | bad good v=B})=μ₀ (U ×ˢ {v | bad good v=B}) := by
+    have h:=setIntegral_jointEliminatedLaw_pattern μ ν good hg s hs hsB W (1:C(C × (X → E),ℝ))
+      hW U hU B (fun _ _ _ _ => rfl)
+    simp only [ContinuousMap.one_apply,setIntegral_const,smul_eq_mul,mul_one] at h
+    exact (ENNReal.toReal_eq_toReal_iff' (measure_ne_top μ₁ _) (measure_ne_top μ₀ _)).mp h
+  have he (B : Finset X) : {p : C × (X → E) | bad good p.2=B}∩(U ×ˢ Set.univ)=U ×ˢ {v | bad good v=B} := by
+    ext p
+    simp only [Set.mem_inter_iff,Set.mem_ofPred_eq,Set.mem_prod,Set.mem_univ,and_true]
+    exact and_comm
+  have hh:=measure_predicate_of_finite_fibers (μ₁.restrict (U ×ˢ Set.univ))
+    (μ₀.restrict (U ×ˢ Set.univ)) (fun p : C × (X → E) => bad good p.2) hp
+    (fun B => by rw [Measure.restrict_apply (hp B),Measure.restrict_apply (hp B),he B];exact hpat B) Q
+  have hQ : MeasurableSet {p : C × (X → E) | Q (bad good p.2)} := by
+    have hmeas : Measurable (fun p : C × (X → E) => bad good p.2) :=
+      measurable_to_countable' hp
+    exact (Set.to_countable {B : Finset X | Q B}).measurableSet.preimage hmeas
+  rw [Measure.restrict_apply hQ,Measure.restrict_apply hQ] at hh
+  have hset : {p : C × (X → E) | Q (bad good p.2)}∩(U ×ˢ Set.univ)=U ×ˢ {v | Q (bad good v)} := by
+    ext p
+    simp only [Set.mem_inter_iff,Set.mem_ofPred_eq,Set.mem_prod,Set.mem_univ,and_true]
+    exact and_comm
+  rw [hset] at hh
+  exact hh
+
+end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern

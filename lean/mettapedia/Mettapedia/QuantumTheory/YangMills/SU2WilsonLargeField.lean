@@ -27,9 +27,12 @@ small-chart conditioning remains, and a positive-variance plaquette survives.
 For general retained fields, forced clipping preserves every local action
 correction. The compact normalizer has supported shells outside a fixed,
 clipped bad-curvature core, with exact conversion back to the small-Haar
-integrals. Original-measure marked joint tails pay selected bad witnesses.
-The complete coarse-averaged covariance row, its support-counting threshold,
-Gaussian comparison and repeated-scale transport require further estimates.
+integrals. Original-measure marked joint tails survive background-dependent protected
+integration with the original coarse marginal. Explicit thermal parameters
+pay the complete weighted support-incidence norm of relative defects,
+curvature witnesses and normalizer shells. The complete coarse-averaged
+covariance row still requires fixed-background disconnected cancellation;
+Gaussian comparison and repeated-scale transport remain separate.
 -/
 
 set_option autoImplicit false
@@ -4500,6 +4503,57 @@ lemma thermalShellBound_le_zero (m : ℕ) : thermalShellBound m≤thermalShellBo
 
 /-- A geometric shell envelope pays the complete support-incidence norm,
 without any dependence on the finite truncation or torus volume. -/
+theorem shell_support_row_le_of_rate (n : ℕ) {a : ℝ} (ha : 0<a) {R H : ℝ} (hH : 0≤H) (w : ℕ → ℝ)
+    (hw : ∀m,0≤w m) (hbound : ∀m,w m≤H*Real.exp (-(a/2)*(R+(m:ℝ))))
+    (x : CoTreeLink n) (N : ℕ) :
+    (∑m∈Finset.range N,∑j : CoTreeLink n,if x∈coTreeBall (R+(m:ℝ)+3) j then
+      ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp ((a/16)*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+      H*(exponentialVolumeBound 4 (a/16))^2*Real.exp (3*a/4)*
+        Real.exp (-(a/4)*R)/(1-Real.exp (-a/4)) := by
+  let K := H*(exponentialVolumeBound 4 (a/16))^2*Real.exp (3*a/4)*
+    Real.exp (-(a/4)*R)
+  have hK : 0≤K := by dsimp [K];positivity
+  have hterm (m : ℕ) :
+      (∑j : CoTreeLink n,if x∈coTreeBall (R+(m:ℝ)+3) j then
+        ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp ((a/16)*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+        K*(Real.exp (-a/4))^m := by
+    let t := R+(m:ℝ)+3
+    have he : (∑j : CoTreeLink n,if x∈coTreeBall t j then
+        ((coTreeBall t j).card:ℝ)*Real.exp ((a/16)*(2*t))*w m else 0)=
+        (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ) else 0)*
+          (Real.exp ((a/16)*(2*t))*w m) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      split_ifs <;> ring
+    rw [he]
+    apply (mul_le_mul_of_nonneg_right (sum_coTreeBall_card_incidence_le n (div_pos ha (by norm_num : (0:ℝ)<16)) t x)
+      (mul_nonneg (Real.exp_nonneg _) (hw m))).trans
+    apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hbound m) (Real.exp_nonneg _)) (sq_nonneg _)).trans_eq
+    have hexp : (Real.exp ((a/16)*t))^2*Real.exp ((a/16)*(2*t))*
+        Real.exp (-(a/2)*(R+(m:ℝ)))=
+        Real.exp (3*a/4)*Real.exp (-(a/4)*R)*
+          (Real.exp (-a/4))^m := by
+      rw [←Real.exp_nat_mul,←Real.exp_nat_mul]
+      simp only [←Real.exp_add]
+      congr 1
+      dsimp only [t]
+      ring
+    calc
+      _ = H*(exponentialVolumeBound 4 (a/16))^2*
+        ((Real.exp ((a/16)*t))^2*Real.exp ((a/16)*(2*t))*
+          Real.exp (-(a/2)*(R+(m:ℝ)))) := by ring
+      _ = _ := by rw [hexp];dsimp only [K];ring
+  apply (Finset.sum_le_sum (fun m _ => hterm m)).trans
+  rw [←Finset.mul_sum]
+  have hq0 : 0≤Real.exp (-a/4) := (Real.exp_pos _).le
+  have hq : Real.exp (-a/4)<1 := Real.exp_lt_one_iff.mpr (by linarith [ha])
+  have hg : (∑m∈Finset.range N,(Real.exp (-a/4))^m)≤1/(1-Real.exp (-a/4)) := by
+    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+    have hh := geom_sum_mul (Real.exp (-a/4)) N
+    nlinarith [pow_nonneg hq0 N]
+  exact (mul_le_mul_of_nonneg_left hg hK).trans_eq (by dsimp [K];ring)
+
 theorem shell_support_row_le (n : ℕ) {R H : ℝ} (hH : 0≤H) (w : ℕ → ℝ)
     (hw : ∀m,0≤w m) (hbound : ∀m,w m≤H*Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ))))
     (x : CoTreeLink n) (N : ℕ) :
@@ -4507,49 +4561,7 @@ theorem shell_support_row_le (n : ℕ) {R H : ℝ} (hH : 0≤H) (w : ℕ → ℝ
       ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp (reconstructionRate*(2*(R+(m:ℝ)+3)))*w m else 0)≤
       H*(exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)*
         Real.exp (-(Spatial.spatialRate/4)*R)/(1-Real.exp (-Spatial.spatialRate/4)) := by
-  let K := H*(exponentialVolumeBound 4 reconstructionRate)^2*Real.exp (3*Spatial.spatialRate/4)*
-    Real.exp (-(Spatial.spatialRate/4)*R)
-  have hK : 0≤K := by dsimp [K];positivity
-  have hterm (m : ℕ) :
-      (∑j : CoTreeLink n,if x∈coTreeBall (R+(m:ℝ)+3) j then
-        ((coTreeBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp (reconstructionRate*(2*(R+(m:ℝ)+3)))*w m else 0)≤
-        K*(Real.exp (-Spatial.spatialRate/4))^m := by
-    let t := R+(m:ℝ)+3
-    have he : (∑j : CoTreeLink n,if x∈coTreeBall t j then
-        ((coTreeBall t j).card:ℝ)*Real.exp (reconstructionRate*(2*t))*w m else 0)=
-        (∑j : CoTreeLink n,if x∈coTreeBall t j then ((coTreeBall t j).card:ℝ) else 0)*
-          (Real.exp (reconstructionRate*(2*t))*w m) := by
-      rw [Finset.sum_mul]
-      apply Finset.sum_congr rfl
-      intro j hj
-      split_ifs <;> ring
-    rw [he]
-    apply (mul_le_mul_of_nonneg_right (sum_coTreeBall_card_incidence_le n reconstructionRate_pos t x)
-      (mul_nonneg (Real.exp_nonneg _) (hw m))).trans
-    apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hbound m) (Real.exp_nonneg _)) (sq_nonneg _)).trans_eq
-    have hexp : (Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t))*
-        Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ)))=
-        Real.exp (3*Spatial.spatialRate/4)*Real.exp (-(Spatial.spatialRate/4)*R)*
-          (Real.exp (-Spatial.spatialRate/4))^m := by
-      rw [←Real.exp_nat_mul,←Real.exp_nat_mul]
-      simp only [←Real.exp_add]
-      congr 1
-      dsimp only [t,reconstructionRate]
-      ring
-    calc
-      _ = H*(exponentialVolumeBound 4 reconstructionRate)^2*
-        ((Real.exp (reconstructionRate*t))^2*Real.exp (reconstructionRate*(2*t))*
-          Real.exp (-(Spatial.spatialRate/2)*(R+(m:ℝ)))) := by ring
-      _ = _ := by rw [hexp];dsimp only [K];ring
-  apply (Finset.sum_le_sum (fun m _ => hterm m)).trans
-  rw [←Finset.mul_sum]
-  have hq0 : 0≤Real.exp (-Spatial.spatialRate/4) := (Real.exp_pos _).le
-  have hq : Real.exp (-Spatial.spatialRate/4)<1 := Real.exp_lt_one_iff.mpr (by linarith [Spatial.spatialRate_pos])
-  have hg : (∑m∈Finset.range N,(Real.exp (-Spatial.spatialRate/4))^m)≤1/(1-Real.exp (-Spatial.spatialRate/4)) := by
-    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
-    have hh := geom_sum_mul (Real.exp (-Spatial.spatialRate/4)) N
-    nlinarith [pow_nonneg hq0 N]
-  exact (mul_le_mul_of_nonneg_left hg hK).trans_eq (by dsimp [K];ring)
+  exact shell_support_row_le_of_rate n Spatial.spatialRate_pos hH w hw hbound x N
 
 lemma exponentialVolumeBound_four_dyadic {a : ℝ} (k : ℕ)
     (hlo : 1/(2:ℝ)^k≤a) (hi : a≤1) : exponentialVolumeBound 4 a≤(2:ℝ)^(4*k+18) := by
@@ -6926,6 +6938,918 @@ theorem setIntegral_pairEliminatedLaw_pattern (n : ℕ) (β : ℝ) (c : CoarseCo
   exact CoordinatePattern.setIntegral_eliminatedLaw_pattern _ _ (measurableSet_pairGood hrπ.le) s hs
     (pairWeight n β c) F (pairWeight_pos n β c) B hF
 
+
+end Retained
+
+lemma coTreePlaquette_incidence_le (n : ℕ) (j : CoTreeLink n) :
+    Fintype.card {p : Plaquette 4 (doubleIndex n) // j∈coTreePlaquetteSupport p}≤64 := by
+  have h:=card_incident_le 4 (doubleIndex n) j.val.val
+  simpa only [Fintype.card_subtype,coTreePlaquetteSupport,Finset.mem_filter,
+    Finset.mem_univ,true_and,show 4*(4*4)=64 by norm_num] using h
+
+/-- Enlarging all plaquette supports pays both the entire enlarged support
+and the number of supports incident to the observation link. -/
+lemma sum_plaquetteBall_card_incidence_le (n : ℕ) {a : ℝ} (ha : 0<a) (t : ℝ) (x : CoTreeLink n) :
+    (∑p : Plaquette 4 (doubleIndex n),
+      if x∈(coTreePlaquetteSupport p).biUnion (coTreeBall t) then
+        (((coTreePlaquetteSupport p).biUnion (coTreeBall t)).card:ℝ) else 0)≤
+      256*(Real.exp (a*t)*exponentialVolumeBound 4 a)^2 := by
+  let C := Real.exp (a*t)*exponentialVolumeBound 4 a
+  have hC : 0≤C := by dsimp [C,exponentialVolumeBound];positivity
+  have hc (p : Plaquette 4 (doubleIndex n)) :
+      (((coTreePlaquetteSupport p).biUnion (coTreeBall t)).card:ℝ)≤4*C := by
+    calc
+      _ ≤∑j∈coTreePlaquetteSupport p,((coTreeBall t j).card:ℝ) := by
+        exact_mod_cast (Finset.card_biUnion_le :
+          ((coTreePlaquetteSupport p).biUnion (coTreeBall t)).card≤∑j∈coTreePlaquetteSupport p,(coTreeBall t j).card)
+      _ ≤∑j∈coTreePlaquetteSupport p,C :=
+        Finset.sum_le_sum (fun j _ => card_coTreeBall_le_weighted ha t j)
+      _ =((coTreePlaquetteSupport p).card:ℝ)*C := by simp
+      _ ≤4*C := mul_le_mul_of_nonneg_right (by exact_mod_cast card_coTreePlaquetteSupport_le p) hC
+  let f := fun j : CoTreeLink n => if x∈coTreeBall t j then (1:ℝ) else 0
+  have hf : ∀j,0≤f j := by intro j;dsimp [f];split_ifs <;> norm_num
+  have hs : (∑p : Plaquette 4 (doubleIndex n),∑j∈coTreePlaquetteSupport p,f j)≤64*C := by
+    have h:=Mettapedia.ProbabilityTheory.FiniteWitnesses.sum_neighborhoods_le_incidence
+      (fun p : Plaquette 4 (doubleIndex n) => coTreePlaquetteSupport p) f hf
+      (coTreePlaquette_incidence_le n) Finset.univ
+    apply h.trans
+    apply (mul_le_mul_of_nonneg_left
+      (Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun j _ _ => hf j))
+      (show (0:ℝ)≤64 by norm_num)).trans
+    apply mul_le_mul_of_nonneg_left _ (by norm_num : (0:ℝ)≤64)
+    have he : (Finset.univ.filter (fun j : CoTreeLink n => x∈coTreeBall t j))=coTreeBall t x := by
+      ext j
+      simp only [coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+    change (∑j : CoTreeLink n,if x∈coTreeBall t j then (1:ℝ) else 0)≤C
+    rw [←Finset.sum_filter,he]
+    simpa only [Finset.sum_const,nsmul_eq_mul,mul_one] using card_coTreeBall_le_weighted ha t x
+  calc
+    _ ≤∑p : Plaquette 4 (doubleIndex n),(4*C)*(∑j∈coTreePlaquetteSupport p,f j) := by
+      apply Finset.sum_le_sum
+      intro p _
+      split_ifs with hp
+      · obtain ⟨j,hj,hjx⟩:=Finset.mem_biUnion.mp hp
+        have h1 : (1:ℝ)≤∑j∈coTreePlaquetteSupport p,f j := by
+          have h:=Finset.single_le_sum (fun k _ => hf k) hj
+          simpa only [f,ite_eq_left hjx] using h
+        exact (hc p).trans (le_mul_of_one_le_right (mul_nonneg (by norm_num) hC) h1)
+      · exact mul_nonneg (mul_nonneg (by norm_num) hC) (Finset.sum_nonneg (fun j _ => hf j))
+    _ =(4*C)*(∑p : Plaquette 4 (doubleIndex n),∑j∈coTreePlaquetteSupport p,f j) := (Finset.mul_sum _ _ _).symm
+    _ ≤(4*C)*(64*C) := mul_le_mul_of_nonneg_left hs (mul_nonneg (by norm_num) hC)
+    _ =_ := by dsimp [C];ring
+
+namespace Retained
+
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+open scoped ENNReal
+
+/-- The actual unnormalized shared-background density, including one inverse
+conditional partition. -/
+def jointPairWeight (n : ℕ) (β : ℝ) : C(CoarseConfig n × PairField n,ℝ) :=
+  ⟨fun p => Real.exp (pairLogDensity n β p),(continuous_pairLogDensity n β).rexp⟩
+lemma jointPairWeight_pos (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) :
+    0<jointPairWeight n β p := Real.exp_pos _
+
+/-- A background-dependent protected region retains the physical mark support
+and a collar around both the bad reference curvature and the common pair mask. -/
+def relativeMarkedGoodRegion (n : ℕ) (K : Finset (CoTreeLink n)) (c : CoarseConfig n)
+    (B : Finset (CoTreeLink n)) : Finset (CoTreeLink n) :=
+  markedGoodRegion n K (referenceBadCore n c∪B)
+lemma relativeMarkedGoodRegion_disjoint (n : ℕ) (K : Finset (CoTreeLink n))
+    (c : CoarseConfig n) (B : Finset (CoTreeLink n)) : Disjoint (relativeMarkedGoodRegion n K c B) B :=
+  (markedGoodRegion_disjoint n K (referenceBadCore n c∪B)).mono_right Finset.subset_union_right
+lemma measurable_relativeMarkedGoodRegion (n : ℕ) (K B D : Finset (CoTreeLink n)) :
+    MeasurableSet {c | relativeMarkedGoodRegion n K c B=D} := by
+  have hm : Measurable (fun C : Finset (CoTreeLink n) => markedGoodRegion n K (C∪B)) :=
+    measurable_of_countable _
+  exact (measurableSet_singleton D).preimage (hm.comp (measurable_referenceBadCore n))
+lemma relativeMarkedGoodRegion_holds (n : ℕ) (K B : Finset (CoTreeLink n)) (c : CoarseConfig n) :
+    K⊆(relativeMarkedGoodRegion n K c B)ᶜ := by
+  intro l hl
+  exact Finset.mem_compl.mpr (fun h => (Finset.mem_sdiff.mp h).2 hl)
+
+/-- Exact joint law after the same selected good coordinates are integrated
+in both replicas. The actual coarse marginal is retained. -/
+def pairEliminatedReplicaLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n)) :
+    Measure (CoarseConfig n × PairField n) :=
+  let _ := pairGood_probability hr hrπ.le
+  let _ := pairBad_probability hr hrπ
+  CoordinatePattern.jointEliminatedLaw volume (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β)
+
+lemma pairEliminatedReplicaLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) : IsProbabilityMeasure (pairEliminatedReplicaLaw n β hr hrπ s) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.jointEliminatedLaw_probability _ _ _ (measurableSet_pairGood hrπ.le)
+    s hs (jointPairWeight n β) (jointPairWeight_pos n β)
+
+lemma jointEliminatedWeight_eq_pair (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (p : CoarseConfig n × PairField n) :
+    let _ := pairGood_probability hr hrπ.le
+    CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p=
+      pairEliminatedWeight n β p.1 hr hrπ (s p.1) p.2/coarseDensity n β p.1 := by
+  have := pairGood_probability hr hrπ.le
+  dsimp only [CoordinatePattern.jointEliminatedWeight,CoordinatePattern.eliminatedWeight]
+  simp only [average_apply,CoordinatePattern.fiberWeight,ContinuousMap.coe_mk,jointPairWeight,exp_pairLogDensity]
+  rw [integral_div]
+  rfl
+
+theorem pairEliminatedReplicaLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B) :
+    pairEliminatedReplicaLaw n β hr hrπ s=volume.withDensity (fun p => ENNReal.ofReal
+      (pairEliminatedWeight n β p.1 hr hrπ (s p.1) p.2/(coarseDensity n β p.1*(∫U,fineDensity n β U)))) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  unfold pairEliminatedReplicaLaw CoordinatePattern.jointEliminatedLaw Measure.tilted
+  simp only [Real.exp_log (CoordinatePattern.jointEliminatedWeight_pos
+    (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) (jointPairWeight_pos n β) _)]
+  rw [CoordinatePattern.integral_jointEliminatedWeight volume (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β)]
+  change volume.withDensity (fun p => ENNReal.ofReal
+    (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p/
+      (∫p,jointPairWeight n β p)))=_
+  change volume.withDensity (fun p => ENNReal.ofReal
+    (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p/
+      (∫p,Real.exp (pairLogDensity n β p))))=_
+  rw [integral_exp_pairLogDensity]
+  congr 1
+  funext p
+  rw [jointEliminatedWeight_eq_pair n β hr hrπ s p,div_div]
+
+/-- Coarse events and exact pair patterns retain every held physical moment
+under the actual generated joint law. -/
+theorem setIntegral_pairEliminatedReplicaLaw_pattern (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : C(CoarseConfig n × PairField n,ℝ)) (U : Set (CoarseConfig n)) (hU : MeasurableSet U)
+    (B : Finset (CoTreeLink n)) (hF : ∀c,DependsOn (s c B)ᶜ (fun v => F (c,v))) :
+    (∫p in U ×ˢ {v | pairBad n r v=B},F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=
+      ∫p in U ×ˢ {v | pairBad n r v=B},F p ∂pairReplicaLaw n β := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  have h:=CoordinatePattern.setIntegral_jointEliminatedLaw_pattern volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) F
+    (jointPairWeight_pos n β) U hU B hF
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma relativeCoordinates_eq_relativeField (n : ℕ) (c : CoarseConfig n) (f : Fluctuation n) :
+    relativeCoordinates n (referenceField n c) f=relativeField n (chart n (c,f)) := by
+  funext l
+  have h:=congrFun (sectionField_rootedCoordinates n c f) l.val.val
+  have he : rootedCoordinates n f l=gaugeFix (chart n (c,f)) l.val.val := by
+    simpa only [sectionField,chart_unused,rawJoin_cotree n (1,1) (rootedCoordinates n f) l.val l.property] using h
+  simp only [relativeCoordinates,relativeField,Pi.mul_apply,Pi.inv_apply,block_chart,he]
+
+lemma groupPlaquette_relativeCoordinates (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    (p : Plaquette 4 (doubleIndex n)) (f : Fluctuation n) :
+    groupPlaquette n β c u p (relativeCoordinates n u f)=β*plaquetteAction p (chart n (c,f)) := by
+  change β*plaquetteAction p (sectionField n c ((rootedCoordinates n f*u⁻¹)*u))=_
+  rw [inv_mul_cancel_right,sectionField_rootedCoordinates]
+  exact congrArg (fun a : ℝ => β*a) (plaquetteAction_gauge p (coordinateGauge (chart n (c,f))) (chart n (c,f)))
+
+lemma continuous_relativeSection (n : ℕ) :
+    Continuous (fun z : CoarseConfig n × Field n => sectionField n z.1 (z.2*referenceField n z.1)) := by
+  change Continuous (fun p : CoarseConfig n × Field n => chart n (p.1,rawJoin n ((1,1),p.2*referenceField n p.1)))
+  exact (PairedLinks.continuous_chart (blockIndexEquiv 4 n)).comp
+    (continuous_fst.prodMk ((continuous_rawJoin n).comp
+      (continuous_const.prodMk (continuous_snd.mul ((continuous_referenceField n).comp continuous_fst)))))
+
+def jointGroupPlaquette (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex n)) :
+    C(CoarseConfig n × Field n,ℝ) :=
+  (β • plaquetteAction p).comp
+    ⟨fun z => sectionField n z.1 (z.2*referenceField n z.1),continuous_relativeSection n⟩
+
+def pairPlaquetteMark (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex n)) :
+    C(CoarseConfig n × PairField n,ℝ) :=
+  ⟨fun z => (jointGroupPlaquette n β p (z.1,fun l => (z.2 l).1)-
+      jointGroupPlaquette n β p (z.1,fun l => (z.2 l).2))*
+    (jointGroupPlaquette n β q (z.1,fun l => (z.2 l).1)-
+      jointGroupPlaquette n β q (z.1,fun l => (z.2 l).2)),by fun_prop⟩
+
+def pairReplicaCoordinates (n : ℕ) (z : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+    CoarseConfig n × PairField n := (z.1,pairFieldEquiv n (relativeReplicaCoordinates n z).2)
+
+lemma measurePreserving_pairReplicaCoordinates (n : ℕ) (β : ℝ) :
+    MeasurePreserving (pairReplicaCoordinates n) (replicaLaw n β) (pairReplicaLaw n β) :=
+  (measurePreserving_pair_groupReplicaLaw n β).comp (measurePreserving_relative_replicaLaw n β)
+
+lemma pairPlaquetteMark_coordinates (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex n))
+    (z : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+    pairPlaquetteMark n β p q (pairReplicaCoordinates n z)=replicaPlaquetteMark n β p q z := by
+  change (groupPlaquette n β z.1 (referenceField n z.1) p
+      (relativeCoordinates n (referenceField n z.1) z.2.1)-
+    groupPlaquette n β z.1 (referenceField n z.1) p
+      (relativeCoordinates n (referenceField n z.1) z.2.2))*
+    (groupPlaquette n β z.1 (referenceField n z.1) q
+      (relativeCoordinates n (referenceField n z.1) z.2.1)-
+    groupPlaquette n β z.1 (referenceField n z.1) q
+      (relativeCoordinates n (referenceField n z.1) z.2.2))=_
+  simp only [groupPlaquette_relativeCoordinates]
+  rfl
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma fiberLogPartition_pairLogDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    fiberLogPartition volume (pairLogDensity n β) c=Real.log (coarseDensity n β c) := by
+  unfold fiberLogPartition
+  simp only [exp_pairLogDensity,integral_div,integral_pairWeight]
+  congr 1
+  field_simp [(coarseDensity_pos n β c).ne']
+
+lemma coarseLaw_eq_pairMarginal (n : ℕ) (β : ℝ) :
+    coarseLaw n β=fiberMarginal volume volume (pairLogDensity n β) := by
+  rw [coarseLaw,normalizedLaw_eq_tilted_log volume (coarseDensity n β) (coarseDensity_pos n β)]
+  unfold fiberMarginal
+  congr 1
+  funext c
+  exact (fiberLogPartition_pairLogDensity n β c).symm
+
+lemma pairEliminatedLaw_eq_jointFiber (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n)) (c : CoarseConfig n) :
+    let _:=pairGood_probability hr hrπ.le
+    CoordinatePattern.eliminatedLaw (su2Haar.prod su2Haar) (pairGood r) (s c)
+      (CoordinatePattern.fiberWeight (jointPairWeight n β) c)=pairEliminatedLaw n β c hr hrπ (s c) := by
+  have :=pairGood_probability hr hrπ.le
+  dsimp only
+  have hQ (v : PairField n) : 0<pairEliminatedWeight n β c hr hrπ (s c) v :=
+    CoordinatePattern.eliminatedWeight_pos (su2Haar.prod su2Haar) (pairGood r)
+      (s c) (pairWeight n β c) (pairWeight_pos n β c) v
+  have he : (fun v => Real.log (CoordinatePattern.eliminatedWeight (su2Haar.prod su2Haar)
+      (pairGood r) (s c) (CoordinatePattern.fiberWeight (jointPairWeight n β) c) v))=
+      fun v => Real.log (pairEliminatedWeight n β c hr hrπ (s c) v)+(-Real.log (coarseDensity n β c)) := by
+    funext v
+    change Real.log (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar)
+      (pairGood r) s (jointPairWeight n β) (c,v))=_
+    rw [jointEliminatedWeight_eq_pair n β hr hrπ s (c,v),Real.log_div (hQ v).ne' (coarseDensity_pos n β c).ne']
+    ring
+  rw [CoordinatePattern.eliminatedLaw,he,tilted_add_const]
+  rfl
+
+/-- The generated joint law disintegrates over the original coarse Wilson law. -/
+theorem integral_pairEliminatedReplicaLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : CoarseConfig n × PairField n → ℝ) (hF : Measurable F) (K : ℝ) (hFK : ∀p,‖F p‖≤K) :
+    (∫p,F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=
+      ∫c,∫v,F (c,v) ∂pairEliminatedLaw n β c hr hrπ (s c) ∂coarseLaw n β := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_jointEliminatedLaw_disintegration_bounded volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) (jointPairWeight_pos n β) F hF K hFK
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  calc
+    _ =(∫c,∫v,F (c,v) ∂CoordinatePattern.eliminatedLaw (su2Haar.prod su2Haar) (pairGood r)
+      (s c) (CoordinatePattern.fiberWeight (jointPairWeight n β) c)
+      ∂fiberMarginal volume volume (pairLogDensity n β)) := h
+    _ =_ := by
+      rw [coarseLaw_eq_pairMarginal]
+      apply integral_congr_ae
+      exact ae_of_all _ (fun c => congrArg (fun μ : Measure (PairField n) => ∫v,F (c,v) ∂μ)
+        (pairEliminatedLaw_eq_jointFiber n β hr hrπ s c))
+
+theorem integral_pairEliminatedReplicaLaw_retained (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : C(CoarseConfig n × PairField n,ℝ)) (hF : ∀c B,DependsOn (s c B)ᶜ (fun v => F (c,v))) :
+    (∫p,F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=∫p,F p ∂pairReplicaLaw n β := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_jointEliminatedLaw volume (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) F (jointPairWeight_pos n β) hF
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+lemma pairPlaquetteMark_local (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex n))
+    (K : Finset (CoTreeLink n)) (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K)
+    (c : CoarseConfig n) : DependsOn K (fun v => pairPlaquetteMark n β p q (c,v)) := by
+  intro v w hvw
+  have he (a : Plaquette 4 (doubleIndex n)) (ha : coTreePlaquetteSupport a⊆K) (i : Bool) :
+      groupPlaquette n β c (referenceField n c) a (fun l => if i then (v l).1 else (v l).2)=
+        groupPlaquette n β c (referenceField n c) a (fun l => if i then (w l).1 else (w l).2) := by
+    apply groupPlaquette_local n β c (referenceField n c) a
+    intro l hl
+    rw [hvw l (ha hl)]
+  have hp1:=he p hp true
+  have hp2:=he p hp false
+  have hq1:=he q hq true
+  have hq2:=he q hq false
+  simp only [↓reduceIte,Bool.false_eq_true] at hp1 hp2 hq1 hq2
+  change (groupPlaquette n β c (referenceField n c) p (fun l => (v l).1)-
+      groupPlaquette n β c (referenceField n c) p (fun l => (v l).2))*
+    (groupPlaquette n β c (referenceField n c) q (fun l => (v l).1)-
+      groupPlaquette n β c (referenceField n c) q (fun l => (v l).2))=_
+  rw [hp1,hp2,hq1,hq2]
+  rfl
+
+theorem pairPlaquetteMark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex n)) :
+    (∫z,(pairPlaquetteMark n β p q z)^2 ∂pairReplicaLaw n β)≤replicaMarkBudget^2 := by
+  have hm:=measurePreserving_pairReplicaCoordinates n β
+  have h:=integral_map (μ:=replicaLaw n β) hm.measurable.aemeasurable
+    ((pairPlaquetteMark n β p q)^2).continuous.aestronglyMeasurable
+  rw [hm.map_eq] at h
+  simp only [ContinuousMap.pow_apply,pairPlaquetteMark_coordinates] at h
+  rw [h]
+  exact replicaPlaquetteMark_second_le n hβ p q
+
+theorem pairEliminatedReplicaLaw_mark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (p q : Plaquette 4 (doubleIndex n)) (K : Finset (CoTreeLink n))
+    (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K) :
+    (∫z,(pairPlaquetteMark n β p q z)^2 ∂pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K))≤
+      replicaMarkBudget^2 := by
+  have h:=integral_pairEliminatedReplicaLaw_retained n β hr hrπ (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K) (relativeMarkedGoodRegion_disjoint n K)
+    ((pairPlaquetteMark n β p q)^2) (fun c B => ?_)
+  · simp only [ContinuousMap.pow_apply] at h
+    rw [h]
+    exact pairPlaquetteMark_second_le n hβ p q
+  · intro v w hvw
+    change (pairPlaquetteMark n β p q (c,v))^2=(pairPlaquetteMark n β p q (c,w))^2
+    exact congrArg (fun a : ℝ => a^2) ((pairPlaquetteMark_local n β p q K hp hq c).mono (relativeMarkedGoodRegion_holds n K B c) v w hvw)
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+
+theorem pairEliminatedReplicaLaw_event (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (U : Set (CoarseConfig n)) (hU : MeasurableSet U) (Q : Finset (CoTreeLink n) → Prop) :
+    pairEliminatedReplicaLaw n β hr hrπ s (U ×ˢ {v | Q (pairBad n r v)})=
+      pairReplicaLaw n β (U ×ˢ {v | Q (pairBad n r v)}) := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.measure_jointEliminatedLaw_event volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) (jointPairWeight_pos n β) U hU Q
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open SU2WilsonSmallField.RelativeBackground WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma ae_pairReplica_inverse (n : ℕ) (β : ℝ) :
+    ∀ᵐz ∂pairReplicaLaw n β,∀l : CoTreeLink n,
+      expChart (logChart (z.2 l).1)=(z.2 l).1 ∧ expChart (logChart (z.2 l).2)=(z.2 l).2 := by
+  have ha : ∀ᵐu ∂su2Haar.prod su2Haar,
+      (expChart (logChart u.1),expChart (logChart u.2))=u := by
+    filter_upwards [(measurePreserving_fst (μ:=su2Haar) (ν:=su2Haar)).quasiMeasurePreserving.ae ae_expChart_logChart,
+      (measurePreserving_snd (μ:=su2Haar) (ν:=su2Haar)).quasiMeasurePreserving.ae ae_expChart_logChart] with u hu hv
+    exact Prod.ext hu hv
+  have hp : ∀ᵐv ∂(volume : Measure (PairField n)),
+      (fun l => (expChart (logChart (v l).1),expChart (logChart (v l).2)))=v :=
+    Measure.ae_eq_pi (fun _ => ha)
+  have hj:= (measurePreserving_snd (μ:=(volume : Measure (CoarseConfig n)))
+    (ν:=(volume : Measure (PairField n)))).quasiMeasurePreserving.ae hp
+  have ht := (tilted_absolutelyContinuous volume (pairLogDensity n β)).ae_le hj
+  filter_upwards [ht] with z hz
+  intro l
+  have h:=congrFun hz l
+  exact ⟨congrArg Prod.fst h,congrArg Prod.snd h⟩
+
+def pairLogSquare (n : ℕ) (l : CoTreeLink n) (v : PairField n) : ℝ :=
+  ‖logChart (v l).1‖^2+‖logChart (v l).2‖^2
+
+lemma pairLogSquare_coordinates (n : ℕ) (l : CoTreeLink n)
+    (z : CoarseConfig n × (Fluctuation n × Fluctuation n)) :
+    pairLogSquare n l (pairReplicaCoordinates n z).2=relativeReplicaSquare n l z := by
+  change ‖logChart (relativeCoordinates n (referenceField n z.1) z.2.1 l)‖^2+
+    ‖logChart (relativeCoordinates n (referenceField n z.1) z.2.2 l)‖^2=_
+  rw [relativeCoordinates_eq_relativeField,relativeCoordinates_eq_relativeField]
+  rfl
+
+lemma pairBad_square_le (n : ℕ) {r : ℝ} (hr : 0<r) (v : PairField n) (l : CoTreeLink n)
+    (hbad : l∈pairBad n r v)
+    (hinv : expChart (logChart (v l).1)=(v l).1 ∧ expChart (logChart (v l).2)=(v l).2) :
+    r^2≤pairLogSquare n l v := by
+  have hn (u : SU2) (hu : u∉chartBall r) (hi : expChart (logChart u)=u) : r≤‖logChart u‖ := by
+    by_contra h
+    exact hu ⟨logChart u,by simpa only [Metric.mem_ball,dist_zero_right] using lt_of_not_ge h,hi⟩
+  have hb : ¬((v l).1∈chartBall r ∧ (v l).2∈chartBall r) := (Finset.mem_filter.mp hbad).2
+  by_cases h1 : (v l).1∈chartBall r
+  · have h2 : (v l).2∉chartBall r := fun h => hb ⟨h1,h⟩
+    have hsq := (sq_le_sq₀ hr.le (norm_nonneg _)).mpr (hn _ h2 hinv.2)
+    dsimp [pairLogSquare]
+    nlinarith [sq_nonneg ‖logChart (v l).1‖]
+  · have hsq := (sq_le_sq₀ hr.le (norm_nonneg _)).mpr (hn _ h1 hinv.1)
+    dsimp [pairLogSquare]
+    nlinarith [sq_nonneg ‖logChart (v l).2‖]
+
+def retainedCurvatureEvent (n : ℕ) (β ρ : ℝ) (T : Finset (Plaquette 4 (doubleIndex n))) : Set (CoarseConfig n) :=
+  {c | ∀p∈T,retainedThreshold ρ≤β*plaquetteAction (coarsePlaquetteLabel p) c}
+lemma measurableSet_retainedCurvatureEvent (n : ℕ) (β ρ : ℝ) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    MeasurableSet (retainedCurvatureEvent n β ρ T) := by
+  have hm:=T.measurableSet_biInter (fun p _ => measurableSet_le (measurable_const (a:=retainedThreshold ρ))
+    ((plaquetteAction (coarsePlaquetteLabel p)).continuous.measurable.const_mul β))
+  simpa only [retainedCurvatureEvent,←Set.ofPred_forall] using hm
+
+lemma measurableSet_pairBad_subset (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (S : Finset (CoTreeLink n)) :
+    MeasurableSet {v : PairField n | S⊆pairBad n r v} := by
+  have hm : Measurable (pairBad n r) := measurable_to_countable'
+    (CoordinatePattern.measurableSet_bad (measurableSet_pairGood hrπ))
+  exact (Set.to_countable {B : Finset (CoTreeLink n) | S⊆B}).measurableSet.preimage hm
+
+/-- Original joint costs control the exact common pair mask and retained
+curvature witnesses. The logarithmic inverse is used only almost everywhere. -/
+theorem pairReplica_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r≤Real.pi) (hthermal : relativeThreshold ρ≤β*r^2)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (pairReplicaLaw n β).real (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+      Real.exp (-(ρ/16)*((S.card:ℝ)+(T.card:ℝ))) := by
+  let E:=retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v}
+  have hE : MeasurableSet E := (measurableSet_retainedCurvatureEvent n β ρ T).prod
+    (measurableSet_pairBad_subset n hrπ S)
+  have hm:=measurePreserving_pairReplicaCoordinates n β
+  have he : (pairReplicaLaw n β).real E=(replicaLaw n β).real {z | pairReplicaCoordinates n z∈E} := by
+    rw [measureReal_def,←hm.map_eq,Measure.map_apply hm.measurable hE]
+    rfl
+  rw [he]
+  apply le_trans ?_ (replica_fineWitness_bad_le n hβ hρ S T)
+  apply ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
+  filter_upwards [hm.quasiMeasurePreserving.ae (ae_pairReplica_inverse n β)] with z hz
+  intro hze
+  refine ⟨?_,hze.1⟩
+  intro l hl
+  have hsq:=pairBad_square_le n hr (pairReplicaCoordinates n z).2 l (hze.2 hl) (hz l)
+  rw [pairLogSquare_coordinates] at hsq
+  exact hthermal.trans (mul_le_mul_of_nonneg_left hsq hβ.le)
+
+theorem pairEliminatedReplicaLaw_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r<Real.pi) (hthermal : relativeThreshold ρ≤β*r^2)
+    (s : CoarseConfig n → Finset (CoTreeLink n) → Finset (CoTreeLink n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    (pairEliminatedReplicaLaw n β hr hrπ s).real
+      (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+        Real.exp (-(ρ/16)*((S.card:ℝ)+(T.card:ℝ))) := by
+  rw [measureReal_def,pairEliminatedReplicaLaw_event n β hr hrπ s hs hsB
+    (retainedCurvatureEvent n β ρ T) (measurableSet_retainedCurvatureEvent n β ρ T) (fun B => S⊆B)]
+  exact pairReplica_bad_tail_le n hβ hρ hr hrπ.le hthermal S T
+
+/-- The actual physical mark pays the square-root cost after protected
+integration over the original generated coarse distribution. -/
+theorem pairEliminatedReplicaLaw_marked_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r<Real.pi) (hthermal : relativeThreshold ρ≤β*r^2)
+    (p q : Plaquette 4 (doubleIndex n)) (K : Finset (CoTreeLink n))
+    (hp : coTreePlaquetteSupport p⊆K) (hq : coTreePlaquetteSupport q⊆K)
+    (S : Finset (CoTreeLink n)) (T : Finset (Plaquette 4 (doubleIndex n))) :
+    ((pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K)).withDensity
+      (fun z => ENNReal.ofReal |pairPlaquetteMark n β p q z|)).real
+      (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+        replicaMarkBudget*Real.exp (-(ρ/32)*((S.card:ℝ)+(T.card:ℝ))) := by
+  have :=pairEliminatedReplicaLaw_probability n β hr hrπ (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K)
+  have hF : MemLp (pairPlaquetteMark n β p q) 2
+      (pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K)) :=
+    MemLp.of_bound (pairPlaquetteMark n β p q).continuous.measurable.aestronglyMeasurable
+      ‖pairPlaquetteMark n β p q‖ (ae_of_all _ (pairPlaquetteMark n β p q).norm_coe_le_norm)
+  apply abs_marked_measure_tail_le _ hF replicaMarkBudget_pos.le (Real.exp_pos _).le
+    (pairEliminatedReplicaLaw_mark_second_le n hβ hr hrπ p q K hp hq) _
+    ((measurableSet_retainedCurvatureEvent n β ρ T).prod (measurableSet_pairBad_subset n hrπ.le S))
+  apply (pairEliminatedReplicaLaw_bad_tail_le n hβ hρ hr hrπ hthermal (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K) (relativeMarkedGoodRegion_disjoint n K) S T).trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonSmallField.RelativeBackground
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+lemma relativeThreshold_le_linear {ρ : ℝ} (hρ : 0≤ρ) :
+    relativeThreshold ρ≤relativeThreshold 1*(1+ρ) := by
+  unfold relativeThreshold
+  rw [div_mul_eq_mul_div]
+  apply div_le_div_of_nonneg_right _ (by positivity [jointLogSourceScale_pos])
+  nlinarith [SU2WilsonAssembly.Periodic.partitionCost_pos]
+
+def retainedSpatialRate : ℝ := boundaryRate/16
+lemma retainedSpatialRate_pos : 0<retainedSpatialRate := div_pos boundaryRate_pos (by norm_num)
+def retainedVolumeBound : ℝ := exponentialVolumeBound 4 retainedSpatialRate
+lemma retainedVolumeBound_pos : 0<retainedVolumeBound := by
+  unfold retainedVolumeBound exponentialVolumeBound
+  have h : 0<1-Real.exp (-(retainedSpatialRate/4)) :=
+    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [retainedSpatialRate_pos]))
+  positivity
+
+def retainedCountingCoefficient : ℝ :=
+  1+32*relativeThreshold 1*boundaryPatchCoefficient+
+    retainedVolumeBound^2*Real.exp boundaryRate+
+    256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16)+
+    Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*retainedVolumeBound^2*
+      Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4))
+
+lemma retainedCountingCoefficient_bounds :
+    1≤retainedCountingCoefficient ∧
+    32*relativeThreshold 1*boundaryPatchCoefficient≤retainedCountingCoefficient ∧
+    retainedVolumeBound^2*Real.exp boundaryRate≤retainedCountingCoefficient ∧
+    256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16)≤retainedCountingCoefficient ∧
+    Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*retainedVolumeBound^2*
+      Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4))≤retainedCountingCoefficient := by
+  have hA := relativeThreshold_pos (by norm_num : (0:ℝ)<1)
+  have hK := boundaryPatchCoefficient_pos
+  have hd : 0<1-Real.exp (-boundaryRate/4) :=
+    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [boundaryRate_pos]))
+  have h1 : 0≤32*relativeThreshold 1*boundaryPatchCoefficient := by positivity
+  have h2 : 0≤retainedVolumeBound^2*Real.exp boundaryRate := by positivity
+  have h3 : 0≤256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16) := by positivity
+  have h4 : 0≤Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*retainedVolumeBound^2*
+      Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4)) := by positivity
+  unfold retainedCountingCoefficient
+  constructor
+  · linarith
+  constructor
+  · linarith
+  constructor
+  · linarith
+  constructor <;> linarith
+
+def retainedWitnessCost : ℝ := 4194304*retainedCountingCoefficient
+lemma retainedWitnessCost_one_le : 1≤retainedWitnessCost := by
+  unfold retainedWitnessCost
+  linarith [retainedCountingCoefficient_bounds.1]
+lemma retainedWitnessCost_pos : 0<retainedWitnessCost := zero_lt_one.trans_le retainedWitnessCost_one_le
+def retainedProtectionScale : ℝ := retainedWitnessCost/(32*boundaryRate)
+lemma retainedProtectionScale_pos : 0<retainedProtectionScale :=
+  div_pos retainedWitnessCost_pos (mul_pos (by norm_num) boundaryRate_pos)
+lemma boundaryRate_mul_retainedProtectionScale :
+    boundaryRate*retainedProtectionScale=retainedWitnessCost/32 := by
+  unfold retainedProtectionScale
+  field_simp [boundaryRate_pos.ne']
+
+def retainedThermalBudget : ℝ := relativeThreshold retainedWitnessCost
+lemma retainedThermalBudget_pos : 0<retainedThermalBudget := relativeThreshold_pos retainedWitnessCost_pos
+lemma retainedThermalBudget_le :
+    retainedThermalBudget≤relativeThreshold 1*(1+retainedWitnessCost) :=
+  relativeThreshold_le_linear retainedWitnessCost_pos.le
+
+lemma retained_prefactor_budget {P t : ℝ} (_hP : 0≤P)
+    (hPD : P≤retainedCountingCoefficient*(1+retainedWitnessCost))
+    (ht : retainedWitnessCost/128≤t) : P*Real.exp (-t)≤1/64 := by
+  apply (mul_le_mul hPD (Real.exp_le_exp.mpr (neg_le_neg ht))
+    (Real.exp_nonneg _) (by positivity [retainedCountingCoefficient_bounds.1,retainedWitnessCost_pos])).trans
+  simpa only [neg_div] using linear_exp_budget (by linarith [retainedCountingCoefficient_bounds.1]) retainedWitnessCost_one_le le_rfl
+
+lemma retained_shell_small :
+    32*retainedThermalBudget*boundaryPatchCoefficient*
+      Real.exp (-boundaryRate*retainedProtectionScale)≤1 := by
+  have hP : 32*retainedThermalBudget*boundaryPatchCoefficient≤
+      retainedCountingCoefficient*(1+retainedWitnessCost) := by
+    calc
+      _ ≤32*(relativeThreshold 1*(1+retainedWitnessCost))*boundaryPatchCoefficient :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left retainedThermalBudget_le (by norm_num))
+          boundaryPatchCoefficient_pos.le
+      _ =(32*relativeThreshold 1*boundaryPatchCoefficient)*(1+retainedWitnessCost) := by ring
+      _ ≤_ := mul_le_mul_of_nonneg_right retainedCountingCoefficient_bounds.2.1 (by positivity [retainedWitnessCost_pos])
+  have h:=retained_prefactor_budget (by positivity [retainedThermalBudget_pos,boundaryPatchCoefficient_pos])
+    hP (show retainedWitnessCost/128≤retainedWitnessCost/32 by linarith [retainedWitnessCost_pos])
+  rw [show -boundaryRate*retainedProtectionScale=-(retainedWitnessCost/32) by
+    rw [neg_mul,boundaryRate_mul_retainedProtectionScale]]
+  exact h.trans (by norm_num)
+
+lemma retained_bad_scalar_budget :
+    retainedVolumeBound^2*Real.exp boundaryRate*Real.exp (-3*retainedWitnessCost/128)≤1/64 := by
+  have h:=retained_prefactor_budget (P:=retainedVolumeBound^2*Real.exp boundaryRate)
+    (t:=3*retainedWitnessCost/128) (by positivity)
+    (retainedCountingCoefficient_bounds.2.2.1.trans
+      (le_mul_of_one_le_right (by linarith [retainedCountingCoefficient_bounds.1]) (by linarith [retainedWitnessCost_pos])))
+    (by linarith [retainedWitnessCost_pos])
+  simpa only [neg_mul,neg_div] using h
+
+lemma retained_curvature_scalar_budget :
+    256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16)*Real.exp (-3*retainedWitnessCost/128)≤1/64 := by
+  have h:=retained_prefactor_budget (P:=256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16))
+    (t:=3*retainedWitnessCost/128) (by positivity)
+    (retainedCountingCoefficient_bounds.2.2.2.1.trans
+      (le_mul_of_one_le_right (by linarith [retainedCountingCoefficient_bounds.1]) (by linarith [retainedWitnessCost_pos])))
+    (by linarith [retainedWitnessCost_pos])
+  simpa only [neg_mul,neg_div] using h
+
+lemma sqrt_retainedThermalBudget_le :
+    Real.sqrt (96*retainedThermalBudget*boundaryPatchCoefficient)≤
+      Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*(1+retainedWitnessCost) := by
+  have hA := relativeThreshold_pos (by norm_num : (0:ℝ)<1)
+  have hK := boundaryPatchCoefficient_pos
+  have hρ := retainedWitnessCost_pos
+  have hlin : 96*retainedThermalBudget*boundaryPatchCoefficient≤
+      (96*relativeThreshold 1*boundaryPatchCoefficient)*(1+retainedWitnessCost) := by
+    nlinarith [mul_le_mul_of_nonneg_right retainedThermalBudget_le hK.le]
+  have hsq : 96*retainedThermalBudget*boundaryPatchCoefficient≤
+      (96*relativeThreshold 1*boundaryPatchCoefficient)*(1+retainedWitnessCost)^2 := by
+    apply hlin.trans
+    apply mul_le_mul_of_nonneg_left _ (by positivity)
+    nlinarith
+  apply (Real.sqrt_le_sqrt hsq).trans_eq
+  rw [Real.sqrt_mul (by positivity),Real.sqrt_sq (by positivity : 0≤1+retainedWitnessCost)]
+
+lemma retained_shell_scalar_budget :
+    Real.sqrt (96*retainedThermalBudget*boundaryPatchCoefficient)*retainedVolumeBound^2*
+      Real.exp (3*boundaryRate/4)*Real.exp (-retainedWitnessCost/128)/
+        (1-Real.exp (-boundaryRate/4))≤1/64 := by
+  have hd : 0<1-Real.exp (-boundaryRate/4) :=
+    sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [boundaryRate_pos]))
+  let P := Real.sqrt (96*retainedThermalBudget*boundaryPatchCoefficient)*retainedVolumeBound^2*
+      Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4))
+  have hp : P≤retainedCountingCoefficient*(1+retainedWitnessCost) := by
+    calc
+      P ≤(Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*(1+retainedWitnessCost))*
+          retainedVolumeBound^2*Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4)) :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right sqrt_retainedThermalBudget_le (sq_nonneg _)) (Real.exp_nonneg _)) hd.le
+      _ =(Real.sqrt (96*relativeThreshold 1*boundaryPatchCoefficient)*retainedVolumeBound^2*
+          Real.exp (3*boundaryRate/4)/(1-Real.exp (-boundaryRate/4)))*(1+retainedWitnessCost) := by ring
+      _ ≤_ := mul_le_mul_of_nonneg_right retainedCountingCoefficient_bounds.2.2.2.2 (by positivity [retainedWitnessCost_pos])
+  have h:=retained_prefactor_budget (P:=P) (t:=retainedWitnessCost/128) (by dsimp [P];positivity) hp le_rfl
+  convert h using 1
+  dsimp only [P]
+  rw [neg_div]
+  ring
+
+lemma retained_plaquetteBall_dist_le (n : ℕ) (p : Plaquette 4 (doubleIndex n))
+    {t : ℝ} {x y : CoTreeLink n}
+    (hx : x∈(coTreePlaquetteSupport p).biUnion (coTreeBall t))
+    (hy : y∈(coTreePlaquetteSupport p).biUnion (coTreeBall t)) :
+    dist x.val.val y.val.val≤2*t+1 := by
+  obtain ⟨j,hj,hx⟩:=Finset.mem_biUnion.mp hx
+  obtain ⟨k,hk,hy⟩:=Finset.mem_biUnion.mp hy
+  have hjk := (Finset.mem_filter.mp (coTreePlaquetteSupport_subset_ball p hj hk)).2
+  have hxj := (Finset.mem_filter.mp hx).2
+  have hky := (Finset.mem_filter.mp hy).2
+  have htri := dist_triangle x.val.val j.val.val y.val.val
+  have htri' := dist_triangle j.val.val k.val.val y.val.val
+  rw [dist_comm x.val.val j.val.val] at htri
+  linarith
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonSmallField.RelativeBackground
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+def retainedBadActivity : ℝ := Real.exp (-retainedWitnessCost/32)
+def retainedShellBound (m : ℕ) : ℝ :=
+  8*retainedThermalBudget*boundaryPatchCoefficient*Real.exp (-boundaryRate*(retainedProtectionScale+(m:ℝ)))
+def retainedShellActivity (m : ℕ) : ℝ := Real.sqrt (Real.exp (4*retainedShellBound m)-1)
+
+lemma retainedShellActivity_envelope (m : ℕ) :
+    retainedShellActivity m≤Real.sqrt (96*retainedThermalBudget*boundaryPatchCoefficient)*
+      Real.exp (-(boundaryRate/2)*(retainedProtectionScale+(m:ℝ))) := by
+  have h:=sqrt_exp_shell_envelope boundaryRate_pos.le retainedThermalBudget_pos.le
+    boundaryPatchCoefficient_pos.le retained_shell_small m
+  convert h using 1
+  unfold retainedShellActivity retainedShellBound
+  congr 3
+  ring
+
+theorem retained_bad_support_row_le (n : ℕ) (x : CoTreeLink n) :
+    (∑j : CoTreeLink n,if x∈coTreeBall (retainedProtectionScale+4) j then
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*retainedBadActivity)*
+        ((coTreeBall (retainedProtectionScale+4) j).card:ℝ) else 0)≤1/64 := by
+  have h:=sum_coTreeBall_card_incidence_le n retainedSpatialRate_pos (retainedProtectionScale+4) x
+  have he : (∑j : CoTreeLink n,if x∈coTreeBall (retainedProtectionScale+4) j then
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*retainedBadActivity)*
+        ((coTreeBall (retainedProtectionScale+4) j).card:ℝ) else 0)=
+      (∑j : CoTreeLink n,if x∈coTreeBall (retainedProtectionScale+4) j then
+        ((coTreeBall (retainedProtectionScale+4) j).card:ℝ) else 0)*
+          (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*retainedBadActivity) := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro j _
+    split_ifs <;> ring
+  rw [he]
+  apply (mul_le_mul_of_nonneg_right h (by unfold retainedBadActivity;positivity)).trans
+  have heq : (Real.exp (retainedSpatialRate*(retainedProtectionScale+4))*retainedVolumeBound)^2*
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*retainedBadActivity)=
+      retainedVolumeBound^2*Real.exp boundaryRate*Real.exp (-3*retainedWitnessCost/128) := by
+    unfold retainedBadActivity
+    rw [mul_pow]
+    have hexp : (Real.exp (retainedSpatialRate*(retainedProtectionScale+4)))^2*
+        Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*Real.exp (-retainedWitnessCost/32)=
+        Real.exp boundaryRate*Real.exp (-3*retainedWitnessCost/128) := by
+      rw [←Real.exp_nat_mul]
+      simp only [←Real.exp_add]
+      congr 1
+      unfold retainedSpatialRate
+      nlinarith [boundaryRate_mul_retainedProtectionScale]
+    calc
+      _ =retainedVolumeBound^2*((Real.exp (retainedSpatialRate*(retainedProtectionScale+4)))^2*
+        Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)))*Real.exp (-retainedWitnessCost/32)) := by ring
+      _ =_ := by rw [hexp];ring
+  change _≤1/64
+  rw [show exponentialVolumeBound 4 retainedSpatialRate=retainedVolumeBound from rfl,heq]
+  exact retained_bad_scalar_budget
+
+theorem retained_curvature_support_row_le (n : ℕ) (x : CoTreeLink n) :
+    (∑p : Plaquette 4 (doubleIndex n),
+      if x∈(coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4)) then
+        (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*retainedBadActivity)*
+          (((coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4))).card:ℝ) else 0)≤1/64 := by
+  have h:=sum_plaquetteBall_card_incidence_le n retainedSpatialRate_pos (retainedProtectionScale+4) x
+  have he : (∑p : Plaquette 4 (doubleIndex n),
+      if x∈(coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4)) then
+        (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*retainedBadActivity)*
+          (((coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4))).card:ℝ) else 0)=
+      (∑p : Plaquette 4 (doubleIndex n),
+        if x∈(coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4)) then
+          (((coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4))).card:ℝ) else 0)*
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*retainedBadActivity) := by
+    rw [Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro p _
+    split_ifs <;> ring
+  rw [he]
+  apply (mul_le_mul_of_nonneg_right h (by unfold retainedBadActivity;positivity)).trans
+  have hexp : (Real.exp (retainedSpatialRate*(retainedProtectionScale+4)))^2*
+      Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*Real.exp (-retainedWitnessCost/32)=
+      Real.exp (17*boundaryRate/16)*Real.exp (-3*retainedWitnessCost/128) := by
+    rw [←Real.exp_nat_mul]
+    simp only [←Real.exp_add]
+    congr 1
+    unfold retainedSpatialRate
+    nlinarith [boundaryRate_mul_retainedProtectionScale]
+  have heq : 256*(Real.exp (retainedSpatialRate*(retainedProtectionScale+4))*retainedVolumeBound)^2*
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*retainedBadActivity)=
+      256*retainedVolumeBound^2*Real.exp (17*boundaryRate/16)*Real.exp (-3*retainedWitnessCost/128) := by
+    unfold retainedBadActivity
+    rw [mul_pow]
+    calc
+      _ =256*retainedVolumeBound^2*((Real.exp (retainedSpatialRate*(retainedProtectionScale+4)))^2*
+        Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*Real.exp (-retainedWitnessCost/32)) := by ring
+      _ =_ := by rw [hexp];ring
+  rw [show exponentialVolumeBound 4 retainedSpatialRate=retainedVolumeBound from rfl,heq]
+  exact retained_curvature_scalar_budget
+
+theorem retained_shell_support_row_le (n : ℕ) (x : CoTreeLink n) (N : ℕ) :
+    (∑m∈Finset.range N,∑j : CoTreeLink n,
+      if x∈coTreeBall (retainedProtectionScale+(m:ℝ)+3) j then
+        ((coTreeBall (retainedProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+          Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+(m:ℝ)+3)))*retainedShellActivity m else 0)≤1/64 := by
+  have h:=shell_support_row_le_of_rate n boundaryRate_pos
+    (Real.sqrt_nonneg (96*retainedThermalBudget*boundaryPatchCoefficient)) retainedShellActivity
+    (fun _ => Real.sqrt_nonneg _) retainedShellActivity_envelope x N
+  apply h.trans
+  change Real.sqrt (96*retainedThermalBudget*boundaryPatchCoefficient)*retainedVolumeBound^2*
+    Real.exp (3*boundaryRate/4)*Real.exp (-(boundaryRate/4)*retainedProtectionScale)/
+      (1-Real.exp (-boundaryRate/4))≤1/64
+  rw [show -(boundaryRate/4)*retainedProtectionScale= -retainedWitnessCost/128 by
+    nlinarith [boundaryRate_mul_retainedProtectionScale]]
+  exact retained_shell_scalar_budget
+
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonSmallField.RelativeBackground
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+
+/-- Empty fine supports do not create an arbitrary connecting anchor. -/
+abbrev CurvatureWitness (n : ℕ) := {p : Plaquette 4 (doubleIndex n) // (coTreePlaquetteSupport p).Nonempty}
+abbrev RetainedReconstructionLabel (n : ℕ) :=
+  CoTreeLink n⊕(CurvatureWitness n⊕(CoTreeLink n×Fin (n+3)))
+
+def retainedReconstructionSupport (n : ℕ) : RetainedReconstructionLabel n → Finset (CoTreeLink n)
+  | .inl j => coTreeBall (retainedProtectionScale+4) j
+  | .inr (.inl p) => (coTreePlaquetteSupport p.val).biUnion (coTreeBall (retainedProtectionScale+4))
+  | .inr (.inr (j,m)) => coTreeBall (retainedProtectionScale+(m.val:ℝ)+3) j
+def retainedReconstructionDiameter (n : ℕ) : RetainedReconstructionLabel n → ℝ
+  | .inl _ => 2*(retainedProtectionScale+4)
+  | .inr (.inl _) => 2*(retainedProtectionScale+4)+1
+  | .inr (.inr (_,m)) => 2*(retainedProtectionScale+(m.val:ℝ)+3)
+def retainedReconstructionActivity (n : ℕ) : RetainedReconstructionLabel n → ℝ
+  | .inl _ => retainedBadActivity
+  | .inr (.inl _) => retainedBadActivity
+  | .inr (.inr (_,m)) => retainedShellActivity m.val
+
+lemma retainedReconstructionActivity_nonneg (n : ℕ) (i : RetainedReconstructionLabel n) :
+    0≤retainedReconstructionActivity n i := by
+  rcases i with j|p|⟨j,m⟩
+  · exact Real.exp_nonneg _
+  · exact Real.exp_nonneg _
+  · exact Real.sqrt_nonneg _
+lemma retainedReconstructionSupport_nonempty (n : ℕ) (i : RetainedReconstructionLabel n) :
+    (retainedReconstructionSupport n i).Nonempty := by
+  rcases i with j|p|⟨j,m⟩
+  · exact ⟨j,coTreeBall_self (by linarith [retainedProtectionScale_pos]) j⟩
+  · obtain ⟨j,hj⟩:=p.property
+    exact ⟨j,Finset.mem_biUnion.mpr ⟨j,hj,coTreeBall_self (by linarith [retainedProtectionScale_pos]) j⟩⟩
+  · exact ⟨j,coTreeBall_self (by have :=retainedProtectionScale_pos;positivity) j⟩
+lemma retainedReconstructionSupport_dist_le (n : ℕ) (i : RetainedReconstructionLabel n)
+    {x y : CoTreeLink n} (hx : x∈retainedReconstructionSupport n i) (hy : y∈retainedReconstructionSupport n i) :
+    dist x.val.val y.val.val≤retainedReconstructionDiameter n i := by
+  rcases i with j|p|⟨j,m⟩
+  · exact coTreeBall_dist_le j hx hy
+  · exact retained_plaquetteBall_dist_le n p.val hx hy
+  · exact coTreeBall_dist_le j hx hy
+
+/-- Full support size, incidence and spatial diameter are paid for all three
+retained-background interaction classes, uniformly in the torus volume. -/
+theorem retained_reconstruction_support_row_le (n : ℕ) (x : CoTreeLink n) :
+    (∑i : RetainedReconstructionLabel n,if x∈retainedReconstructionSupport n i then
+      (Real.exp (retainedSpatialRate*retainedReconstructionDiameter n i)*retainedReconstructionActivity n i)*
+        ((retainedReconstructionSupport n i).card:ℝ) else 0)≤1/8 := by
+  have hb:=retained_bad_support_row_le n x
+  have hc:=retained_curvature_support_row_le n x
+  have hs:=retained_shell_support_row_le n x (n+3)
+  let f : Plaquette 4 (doubleIndex n) → ℝ := fun p =>
+    if x∈(coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4)) then
+      (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+4)+1))*retainedBadActivity)*
+        (((coTreePlaquetteSupport p).biUnion (coTreeBall (retainedProtectionScale+4))).card:ℝ) else 0
+  have hf : ∀p,0≤f p := by intro p;dsimp [f,retainedBadActivity];split_ifs <;> positivity
+  have hc' : (∑p : CurvatureWitness n,f p.val)≤1/64 := by
+    apply le_trans ?_ hc
+    change (∑p : CurvatureWitness n,f p.val)≤∑p : Plaquette 4 (doubleIndex n),f p
+    rw [←Fintype.sum_subtype_add_sum_subtype (fun p : Plaquette 4 (doubleIndex n) => (coTreePlaquetteSupport p).Nonempty) f]
+    exact le_add_of_nonneg_right (Finset.sum_nonneg (fun p _ => hf p.val))
+  have he : (∑j : CoTreeLink n,∑m : Fin (n+3),
+      if x∈coTreeBall (retainedProtectionScale+(m.val:ℝ)+3) j then
+        (Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+(m.val:ℝ)+3)))*retainedShellActivity m.val)*
+          ((coTreeBall (retainedProtectionScale+(m.val:ℝ)+3) j).card:ℝ) else 0)=
+      ∑m∈Finset.range (n+3),∑j : CoTreeLink n,
+        if x∈coTreeBall (retainedProtectionScale+(m:ℝ)+3) j then
+          ((coTreeBall (retainedProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+            Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+(m:ℝ)+3)))*retainedShellActivity m else 0 := by
+    rw [Finset.sum_comm]
+    rw [←Fin.sum_univ_eq_sum_range (fun m => ∑j : CoTreeLink n,
+      if x∈coTreeBall (retainedProtectionScale+(m:ℝ)+3) j then
+        ((coTreeBall (retainedProtectionScale+(m:ℝ)+3) j).card:ℝ)*
+          Real.exp (retainedSpatialRate*(2*(retainedProtectionScale+(m:ℝ)+3)))*retainedShellActivity m else 0) (n+3)]
+    apply Finset.sum_congr rfl
+    intro m _
+    apply Finset.sum_congr rfl
+    intro j _
+    split_ifs <;> ring
+  rw [Fintype.sum_sum_type,Fintype.sum_sum_type,Fintype.sum_prod_type]
+  dsimp only [retainedReconstructionSupport,retainedReconstructionDiameter,retainedReconstructionActivity]
+  rw [he]
+  change _+((∑p : CurvatureWitness n,f p.val)+_)≤_
+  linarith
+
+def retainedCouplingThreshold : ℝ :=
+  max RelativeBackground.couplingThreshold (max (4*retainedThermalBudget/chartRadius^2)
+    (2*retainedThreshold retainedWitnessCost/curvatureRadius^2))
+lemma retainedCouplingThreshold_pos : 0<retainedCouplingThreshold :=
+  RelativeBackground.couplingThreshold_pos.trans_le (le_max_left _ _)
+
+theorem retained_thermal_validity {β : ℝ} (hβ : retainedCouplingThreshold≤β) :
+    RelativeBackground.couplingThreshold≤β ∧ 0<thermalRadius retainedThermalBudget β ∧
+    β*(thermalRadius retainedThermalBudget β)^2=retainedThermalBudget ∧
+    2*thermalRadius retainedThermalBudget β≤chartRadius ∧
+    thermalRadius retainedThermalBudget β<Real.pi ∧
+    2*retainedThreshold retainedWitnessCost≤β*curvatureRadius^2 := by
+  have hb : 0<β:=retainedCouplingThreshold_pos.trans_le hβ
+  have hbc : RelativeBackground.couplingThreshold≤β:=(le_max_left _ _).trans hβ
+  have hright := (le_max_right RelativeBackground.couplingThreshold _).trans hβ
+  have hA : 4*retainedThermalBudget≤β*chartRadius^2 :=
+    (div_le_iff₀ (sq_pos_of_pos chartRadius_pos)).mp ((le_max_left _ _).trans hright)
+  have hB : 2*retainedThreshold retainedWitnessCost≤β*curvatureRadius^2 :=
+    (div_le_iff₀ (sq_pos_of_pos curvatureRadius_pos)).mp ((le_max_right _ _).trans hright)
+  have hr:=thermalRadius_pos retainedThermalBudget_pos hb
+  have hsq:=thermalRadius_scaled_sq retainedThermalBudget_pos.le hb
+  have hrr : (2*thermalRadius retainedThermalBudget β)^2≤chartRadius^2 := by
+    apply (mul_le_mul_iff_right₀ hb).mp
+    nlinarith
+  have h2r : 2*thermalRadius retainedThermalBudget β≤chartRadius := by
+    nlinarith [chartRadius_pos]
+  exact ⟨hbc,hr,hsq,h2r,by linarith [chartRadius_lt_one,Real.two_le_pi],hB⟩
 
 end Retained
 
