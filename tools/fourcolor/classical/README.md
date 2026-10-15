@@ -4606,10 +4606,34 @@ hexagon vertices initially lie in one component of that graph, every marked
 vertex component strictly shrinks. No matching, repairable colouring or
 progressing exchange is assumed as input.
 
-This theorem starts from a proper colouring of the full source. Applying it
-to native exterior histories still requires the restriction and marked-path
-bridge, including fields that leave the smaller-path domain. Independent
-supply of an eligible exchange remains open.
+`FacialHexagonExteriorExchange.exterior_exchange` carries the switch to the
+cut-open exterior: original edge identifiers meet only at retained vertices,
+so distinct ports do not acquire false adjacency through the deleted piece.
+Every edge incident with that piece retains its colour. The marked retained
+vertex component through its original root strictly shrinks, uniformly in
+graph and strand size. `exists_geometric_minimum` independently supplies a
+minimum in the actual boundary-fixed exterior history fibre;
+`exists_hexagon_reduced_field` consequently supplies a field without an
+absorbed red/purple facial hexagon on the selected red/blue root component.
+The rank counts retained
+vertices and does not mention successful repair. Histories in this fibre
+may leave the smaller-path domain before returning.
+
+`L0BoundaryNormalization.spherical_shore_rim_or_locked` reduces every proper
+field on a spherical six-port shore to a literal rim colouring or the
+single ordered equality pattern `a,b,c,b,a,c`, with three distinct nonzero
+colours. It derives current noncrossing matchings from the spherical cut
+geometry. The finite rank uses fifteen nonterminal equality cases, sharing
+one colour-renaming argument; each decreasing step uses one current mate
+pair. The retained intermediate fields and actual histories compose with
+the existing finishing theorem. The unresolved pattern is itself a genuine
+smaller-path input. No repair of that remaining pattern is assumed.
+
+The normalization uses the port-tangle representation; the geometric
+minimum uses the edge-incidence exterior. Combining them into the complete
+native L0 selection consumer still requires their exact transport and the
+remaining geometric selection theorem. Absence of an absorbed hexagon has
+not been proved to imply a successful repair.
 
 On the preserved native input that defeats every two-pair-phase schedule,
 one actual closed hexagon switch shortens a marked maximal component from
@@ -4628,6 +4652,9 @@ closing path through the removed piece. The source replay checks component
 sizes 40 before and 6, 22 or 12 afterwards at the six hexagon vertices.
 These augmented geometric components are distinct from the marked physical
 edge component with sizes 34 and 16.
+Its retained marked component has 33 vertices before and 15 afterwards,
+with the same two port endpoints. The replay checks this separately from
+the augmented forty-vertex closure.
 
 The source replay also checks the proper full smaller colouring supplied by
 the existing path witness and its literal hexagon transposition. Removing
@@ -4635,7 +4662,7 @@ the selected three edges has exactly six degree-one vertices; all other
 degrees are two. Its forced matching and actual component sizes agree with
 the generic theorem.
 
-The forty-five-root audit admits only standard axioms and excludes complete
+The sixty-one-root audit admits only standard axioms and excludes complete
 Four Colour endpoints. Universal supply of such an exchange, global L0
 selection and coverage remain open. No catalogue entry, original certificate
 dependency or kernel-time saving is credited.

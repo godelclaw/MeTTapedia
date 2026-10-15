@@ -31,7 +31,7 @@ import Mettapedia.GraphTheory.FourColor.FaceMatchingCapColouring
 import Mettapedia.GraphTheory.FourColor.FaceOrderExchange
 import Mettapedia.GraphTheory.FourColor.FaceRegionHullNode
 import Mettapedia.GraphTheory.FourColor.FaceSweepEdgeBudget
-import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
+import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.FacialRollbackKempeRepair
 import Mettapedia.GraphTheory.FourColor.FacialRollbackLength
 import Mettapedia.GraphTheory.FourColor.FiniteImageBaseAudit
@@ -87,6 +87,7 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24TargetAwareProfileErasure
 import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeActualColouringGrowth
 import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeColourOnlyPeriodicity
 import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
+import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation

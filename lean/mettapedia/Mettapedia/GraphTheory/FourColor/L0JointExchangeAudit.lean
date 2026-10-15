@@ -1,6 +1,8 @@
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
+import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
+import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -41,6 +43,12 @@ run_cmd do
     (``SixPortComponentExchange.component_size_decreases,
       [``SixPortComponentExchange.component_strictly_shrinks,
        ``Set.ncard_lt_ncard]),
+    (``SixPortComponentExchange.outside_terminal_of_reachable, []),
+    (``SixPortComponentExchange.after_reachable_implies_before, []),
+    (``SixPortComponentExchange.subexterior_component_strictly_shrinks,
+      [``SixPortComponentExchange.outside_terminal_of_reachable,
+       ``SixPortComponentExchange.after_reachable_implies_before,
+       ``SixPortComponentExchange.after_reachable_iff]),
     (``FacialSixPortPlanarity.off_face_dart, []),
     (``FacialSixPortPlanarity.alternating_connections_impossible,
       [``Mettapedia.GraphTheory.Embedding.exists_exactFaceCut_of_closedTrail,
@@ -77,6 +85,39 @@ run_cmd do
        ``FacialHexagonColourExchange.graph_after,
        ``FacialHexagonColourExchange.restore_before,
        ``FacialSixPortPlanarity.embedded_component_strictly_shrinks]),
+    (``FacialHexagonExteriorExchange.keep_splice, []),
+    (``FacialHexagonExteriorExchange.exterior_flip,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``FacialHexagonExteriorExchange.boundary_fixed, []),
+    (``FacialHexagonExteriorExchange.exterior_exchange,
+      [``FacialHexagonColourExchange.matching_exists,
+       ``FacialHexagonExteriorExchange.exterior_flip,
+       ``FacialHexagonExteriorExchange.boundary_fixed,
+       ``FacialHexagonExteriorExchange.keep_splice,
+       ``SixPortComponentExchange.subexterior_component_strictly_shrinks]),
+    (``FacialHexagonExteriorExchange.exists_geometric_minimum, []),
+    (``FacialHexagonExteriorExchange.exists_hexagon_reduced_field,
+      [``FacialHexagonExteriorExchange.exists_geometric_minimum,
+       ``FacialHexagonExteriorExchange.exterior_exchange]),
+    (``L0BoundaryNormalization.locked_old_extension, []),
+    (``L0BoundaryNormalization.code_map, []),
+    (``L0BoundaryNormalization.boundary_progress,
+      [``L0BoundaryNormalization.code_map]),
+    (``L0BoundaryNormalization.physical_progress,
+      [``L0BoundaryNormalization.boundary_progress,
+       ``PortTangleKempeHistory.boundarySwitch_word,
+       ``PortTangleKempeHistory.boundarySwitch_history]),
+    (``L0BoundaryNormalization.physical_normalization,
+      [``L0BoundaryNormalization.physical_progress,
+       ``L0BoundaryNormalization.zero_rank,
+       ``GoertzelV24PortTangleCutParity.sum_boundaryWord_eq_zero]),
+    (``L0BoundaryNormalization.physical_rim_or_locked,
+      [``L0BoundaryNormalization.physical_normalization,
+       ``L0RimCoclosure.physical_ready_repair,
+       ``L0RimCoclosure.literal_rim]),
+    (``L0BoundaryNormalization.spherical_shore_rim_or_locked,
+      [``L0BoundaryNormalization.physical_rim_or_locked,
+       ``GoertzelV24PhysicalKempeNoncrossingClosure.orderedPhysicalMate_isNoncrossing]),
     (``L0HexagonComponentSupply.outside_matching, []),
     (``L0HexagonComponentSupply.old_graph, []),
     (``L0HexagonComponentSupply.new_graph, []),
@@ -138,5 +179,6 @@ run_cmd do
   logInfo m!"L0 joint exchange: {roots.length} roots; {all.toList.length} declarations; \
     arbitrary interior preparation obstruction, geometric noncrossing, supplied matching, \
     actual full-source hexagon exchange, whole-exterior shortening \
-    and literal three-component repair. \
+    and literal three-component repair; cut-open exterior shortening, independently \
+    supplied geometric minimum and physical normalization to one locked boundary pattern. \
     Universal exchange supply and unrestricted L0 selection remain open."

@@ -198,4 +198,82 @@ theorem component_size_decreases [Finite V] (outside : SimpleGraph V)
       {x | (splice outside port before).Reachable (port p) x}.ncard :=
   Set.ncard_lt_ncard (component_strictly_shrinks outside port mate links planar oldConnected p)
 
+/-- Every vertex reached from the local patch already belongs to an
+outside component meeting one of its terminals. -/
+theorem outside_terminal_of_reachable (outside : SimpleGraph V) (port : Fin 6 → V)
+    (localMate : Fin 6 → Fin 6) (p : Fin 6) {x : V}
+    (reachable : (splice outside port localMate).Reachable (port p) x) :
+    ∃ q : Fin 6, outside.Reachable (port q) x := by
+  obtain ⟨walk⟩ := reachable
+  have carries {u v : V} (w : (splice outside port localMate).Walk u v) :
+      (∃ q : Fin 6, outside.Reachable (port q) u) →
+        ∃ q : Fin 6, outside.Reachable (port q) v := by
+    induction w with
+    | nil => exact id
+    | @cons u v w edge _ ih =>
+      intro hu
+      apply ih
+      rcases edge with edge | ⟨_,i,edge⟩
+      · obtain ⟨q,hq⟩ := hu
+        exact ⟨q,hq.trans edge.reachable⟩
+      · rcases edge with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+        · exact ⟨localMate i,.rfl⟩
+        · exact ⟨i,.rfl⟩
+  exact carries walk ⟨p,.rfl⟩
+
+/-- Replacing local arcs between terminals of one old component cannot
+merge two old components. This also applies to a cut-open exterior. -/
+theorem after_reachable_implies_before (outside : SimpleGraph V) (port : Fin 6 → V)
+    (oldConnected : ∀ p q,
+      (splice outside port before).Reachable (port p) (port q)) {x y : V}
+    (reachable : (splice outside port after).Reachable x y) :
+    (splice outside port before).Reachable x y := by
+  obtain ⟨walk⟩ := reachable
+  induction walk with
+  | nil => rfl
+  | @cons u v w edge _ ih =>
+    apply SimpleGraph.Reachable.trans ?_ ih
+    rcases edge with edge | ⟨_,i,edge⟩
+    · exact (outside_le_splice outside port before edge).reachable
+    · rcases edge with ⟨rfl,rfl⟩ | ⟨rfl,rfl⟩
+      · exact oldConnected i (after i)
+      · exact oldConnected (after i) i
+
+/-- Strict shortening survives removal of outside edges, provided the
+three old arcs still lie in the one marked component. The larger outside
+graph supplies the joint planar closure; the rank counts vertices in the
+smaller, cut-open graph through its original root. -/
+theorem subexterior_component_strictly_shrinks
+    (outside retained : SimpleGraph V) (included : retained ≤ outside)
+    (port : Fin 6 → V) (mate : Fin 6 → Fin 6)
+    (links : OutsideMatching outside port mate) (planar : L0RimCoclosure.FullMatching mate)
+    (oldConnected : ∀ p q,
+      (splice retained port before).Reachable (port p) (port q))
+    (root : V) (rootReach : (splice retained port before).Reachable (port 0) root) :
+    {x | (splice retained port after).Reachable root x} ⊂
+      {x | (splice retained port before).Reachable root x} := by
+  have spliceIncluded (localMate : Fin 6 → Fin 6) :
+      splice retained port localMate ≤ splice outside port localMate := by
+    intro x y edge
+    exact edge.elim (fun h => Or.inl (included h)) Or.inr
+  have fullConnected : ∀ p q,
+      (splice outside port before).Reachable (port p) (port q) :=
+    fun p q => (oldConnected p q).mono (spliceIncluded before)
+  have forced := matching_forced outside port mate links planar fullConnected
+  obtain ⟨p,hp⟩ := outside_terminal_of_reachable retained port before 0 rootReach
+  refine Set.ssubset_iff_subset_ne.mpr ⟨fun _ h =>
+    after_reachable_implies_before retained port oldConnected h,?_⟩
+  intro same
+  obtain ⟨q,hqp,hqm⟩ := third_terminal p
+  have newReach : (splice retained port after).Reachable root (port q) := by
+    change port q ∈ {x | (splice retained port after).Reachable root x}
+    rw [same]
+    exact rootReach.symm.trans (oldConnected 0 q)
+  have fullReach := (after_reachable_iff outside port mate links planar fullConnected
+    root (port q)).mp (newReach.mono (spliceIncluded after))
+  have outsideReach := (hp.mono included).trans fullReach
+  rcases (links p q).mp outsideReach with h | h
+  · exact hqp h
+  · exact hqm (by simpa [forced] using h)
+
 end Mettapedia.GraphTheory.FourColor.SixPortComponentExchange

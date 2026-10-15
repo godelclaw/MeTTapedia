@@ -5,7 +5,7 @@ This independent source replay checks the literal current components, facial
 hexagon, complete fields and native endpoint geometry. It does not enumerate
 colouring classes or establish universal supply of an exchange.
 """
-from itertools import combinations
+from itertools import combinations, product
 from pathlib import Path
 import argparse
 import hashlib
@@ -40,6 +40,47 @@ def components(field, incidence, pair):
 def crossing(a,b,c,d):
     a,b = sorted((a,b)); c,d = sorted((c,d))
     return a<c<b<d or c<a<d<b
+
+
+def normalization_replay(fields, incidence):
+    """Independent finite boundary co-closure and actual-field consumers."""
+    def locked(w):
+        return w[0]==w[4] and w[1]==w[3] and w[2]==w[5] and len(set(w[:3]))==3
+    words={w for w in product((1,2,3),repeat=6)
+           if all(w.count(c)%2==0 for c in (1,2,3))}
+    accepted={w for w in words if ready(w) or locked(w)}
+    ranks={w:0 for w in accepted};rules={};layer_sizes=[len(accepted)]
+    while True:
+        added={}
+        for w in words-accepted:
+            for pair in combinations((1,2,3),2):
+                possible=matchings(tuple(p for p,c in enumerate(w) if c in pair))
+                def flipped(arc):
+                    return tuple(sum(pair)-c if p in arc else c for p,c in enumerate(w))
+                if all(any(flipped(arc) in accepted for arc in mate) for mate in possible):
+                    added[w]=pair;break
+        if not added:break
+        layer_sizes.append(len(added))
+        for w,pair in added.items():ranks[w]=len(layer_sizes)-1;rules[w]=pair
+        accepted.update(added)
+    assert accepted==words and layer_sizes==[93,24,36,24,6]
+    consumers=[]
+    for initial in fields:
+        current=initial;trace=[]
+        while ranks[current[-6:]]:
+            pair=rules[current[-6:]];previous=ranks[current[-6:]]
+            for component in components(current,incidence,pair):
+                following=tuple(sum(pair)-c if e in component else c for e,c in enumerate(current))
+                if ranks[following[-6:]]<previous:
+                    trace.append([previous,ranks[following[-6:]]]);current=following;break
+            else:raise AssertionError('No actual rank-decreasing component')
+        assert ready(current[-6:]) or locked(current[-6:])
+        consumers.append({'initial_word':list(initial[-6:]),'actual_component_steps':len(trace),
+                          'rank_decreases':trace,'terminal_word':list(current[-6:]),
+                          'terminal_Ready':ready(current[-6:]),'terminal_Locked':locked(current[-6:])})
+    return {'balanced_words':len(words),'layers':layer_sizes,'nonterminal_equality_cases':15,
+            'one_locked_equality_pattern':True,'physical_consumers':consumers,
+            'locked_repair_proved':False,'new_exterior_colouring_table_bytes':0}
 
 
 def replay():
@@ -85,6 +126,15 @@ def replay():
         history.append((pair,selected,current))
     assert history[0][2][-6:] == initial[-6:]
     assert not ready(history[1][2][-6:]) and ready(current[-6:])
+    old_marked=next(c for c in components(initial,incidence,(1,2)) if 54 in c)
+    new_marked=next(c for c in components(history[0][2],incidence,(1,2)) if 54 in c)
+    old_retained_vertices=set().union(*(incidence[e] for e in old_marked))
+    new_retained_vertices=set().union(*(incidence[e] for e in new_marked))
+    assert new_retained_vertices<old_retained_vertices
+    assert (len(old_retained_vertices),len(new_retained_vertices))==(33,15)
+    assert {e-51 for e in old_marked if e>=51}=={3,5}
+    assert {e-51 for e in new_marked if e>=51}=={3,5}
+    normalization=normalization_replay([initial,history[1][2]],incidence)
 
     hexagon = history[0][1]
     faces = native.facewalk(old)
@@ -193,11 +243,15 @@ def replay():
            LEAN/'HexagonExcursionExchange.lean',LEAN/'SixPortComponentExchange.lean',
            LEAN/'FacialSixPortPlanarity.lean',LEAN/'DegreeOneBoundaryMatching.lean',
            LEAN/'CubicTwoColourGraph.lean',LEAN/'TwoRegularMatchingCut.lean',
-           LEAN/'FacialHexagonColourExchange.lean',supplied]
+           LEAN/'FacialHexagonColourExchange.lean',LEAN/'FacialHexagonExteriorExchange.lean',
+           LEAN/'L0BoundaryNormalizationCases.lean',LEAN/'L0BoundaryNormalization.lean',supplied]
     return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
             'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
             'marked_component_edges_before':34,'marked_component_edges_after':16,
             'joint_outside_connectors':3,'outside_matching':outside_mate,
+            'retained_marked_component':{'vertices_before':33,'vertices_after':15,
+                'strict_vertex_inclusion_checked':True,'port_endpoints_before_and_after':[3,5]},
+            'boundary_normalization':normalization,
             'proper_full_source_exchange':{'smaller_path_colours':path_colours,
                 'initial_and_after_fields_proper':True,'all_original_vertices_retained':40,
                 'exact_degree_one_vertices_are_hexagon_ports':True,
