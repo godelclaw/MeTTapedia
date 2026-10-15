@@ -171,6 +171,18 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`PentagonLockedJunction.trapped_class_supplies_junction` supplies the
+canonical five-port field inside the same actual class, followed by two
+joint coloured meetings in that field. Global palette changes are realized
+by histories. The boundary-language classification is applied to reachable
+fields, not to all colourings of the shore. Persistent avoidance forces the
+current mates and their changes after two specified switches. If an old
+connection disappears, the switched region must meet that old component.
+This supplies a blue and a purple interior edge on one blue/purple
+component, meeting the red/blue and red/purple components respectively.
+Their useful placement in the native six-port exterior, a separator and
+strict progress remain open. No pentagon trap is excluded by this theorem.
+
 `L0PentagonTrapExtraction` proves that a permanently Ready-free six-port
 class supplies a permanently nonextendible pentagon class on the literal
 exterior with its retained three-vertex path. Physical normalization

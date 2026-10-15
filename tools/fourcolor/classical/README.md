@@ -4740,3 +4740,21 @@ The universal history theorem is kernel checked; native instance admission
 in this replay is program checked. The remaining claim is exclusion of the
 extracted pentagon trap using native geometry. No successful pentagon
 choice, class exclusion, coverage saving or new reduction is established.
+
+### The current class supplies its shared junction
+
+`PentagonLockedJunction.trapped_class_supplies_junction` applies the existing
+five-port support classification to reachable fields in one actual class.
+It supplies the canonical boundary by actual histories, including global
+palette moves, rather than by selecting from the whole shore's support.
+Persistent failure forces both current and updated mates. A destroyed
+connection must contain a changed dart; this gives two actual interior
+edges, blue and purple, on one old blue/purple component. They meet the
+red/blue and red/purple components of the same complete field.
+
+The connectivity core is independent of graph size and planarity. The
+class consumer assumes cubicity and noncrossing of actual current mates.
+The joint audit checks its canonical-field supply, actual histories and
+both coloured meetings. Useful native placement, strict shortening and
+separator supply remain open; this result excludes no pentagon class.
+Replay with `lake build Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit`.

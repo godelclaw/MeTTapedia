@@ -98,6 +98,7 @@ import Mettapedia.GraphTheory.FourColor.MarkedSquareBoundaryPhysical
 import Mettapedia.GraphTheory.FourColor.MeshRegionOrderObstruction
 import Mettapedia.GraphTheory.FourColor.OrderedMeshCellBoundaryCounterexample
 import Mettapedia.GraphTheory.FourColor.OrderedMeshCommonCorePathSection
+import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
 import Mettapedia.GraphTheory.FourColor.PersistentWireMatchingObstruction
 import Mettapedia.GraphTheory.FourColor.PhysicalForkCodeAuditTwo
 import Mettapedia.GraphTheory.FourColor.PhysicalForkCodeFlatSplit

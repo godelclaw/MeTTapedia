@@ -7,6 +7,7 @@ import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0PentagonTrapExtraction
+import Mettapedia.GraphTheory.FourColor.PentagonLockedJunction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -252,7 +253,21 @@ run_cmd do
       [``L0BoundaryNormalization.physical_normalization,
        ``L0PentagonTrapExtraction.locked_auxiliary_supply,
        ``PortTangleKempeRestriction.second_l0_auxiliary_restriction,
-       ``L0PentagonTrapExtraction.rim_of_pentagon])]
+       ``L0PentagonTrapExtraction.rim_of_pentagon]),
+    (``PentagonLockedJunction.connected_of_agrees_on_component, []),
+    (``PentagonLockedJunction.destroyed_connection_changes_component,
+      [``PentagonLockedJunction.connected_of_agrees_on_component]),
+    (``PentagonLockedJunction.relabel_history,
+      [``PortTangleKempeHistory.globalSwitch_history]),
+    (``PentagonLockedJunction.canonical_field_supplied,
+      [``PentagonLockedJunction.relabel_history,
+       ``Compositional.PentagonKempeSupport.language_eq_rejected_of_avoids]),
+    (``PentagonLockedJunction.persistent_lock_supplies_junction,
+      [``PentagonLockedJunction.destroyed_connection_changes_component,
+       ``PortTangleKempeHistory.boundarySwitch_word]),
+    (``PentagonLockedJunction.trapped_class_supplies_junction,
+      [``PentagonLockedJunction.canonical_field_supplied,
+       ``PentagonLockedJunction.persistent_lock_supplies_junction])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -288,5 +303,6 @@ run_cmd do
     exact native witness completion, endpoint-supplied reversed cyclic order \
     and shared shore histories to the locked geometric normal form; \
     actual supplied retained-path fields and extraction of a permanent \
-    pentagon trap from a permanent six-port trap. \
+    pentagon trap from a permanent six-port trap; canonical field selection \
+    inside one physical class and jointly supplied coloured interior meetings. \
     Universal exchange supply and unrestricted L0 selection remain open."
