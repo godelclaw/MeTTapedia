@@ -510,10 +510,20 @@ a marked maximal component from $34$ to $16$ edges.
 Two further current component switches reconstruct the literal larger rim;
 the first boundary-changing field leaves the smaller-path domain.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonExchangeExample.literal_rim_reconstruction}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-exchange-measurements.json}{twenty-root audit and source replay}
+The exchange now has a whole-exterior component theorem. For an arbitrary
+graph with the stated exact joint terminal connections, replacing the old
+three arcs by the new ones strictly shrinks every marked vertex component.
+No bound on the graph or strand lengths is used.
+\Sverified{Mettapedia.GraphTheory.FourColor.SixPortComponentExchange.component_strictly_shrinks}
+The native example independently supplies this exterior relation. Literal
+graph equalities retain all forty ambient vertices, the other current
+two-colour components and the uncoloured closing path.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply.actual_closed_component_shrinks}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-hexagon-exchange-measurements.json}{thirty-root audit and source replay}
 separate the kernel histories from program-checked facial coordinates and
-native endpoint geometry. General embedded shortening and independent
-supply of a useful exchange in every blocked class remain open.
+native endpoint geometry. Extracting the joint matching from arbitrary
+embedded hexagon geometry and independently supplying a useful exchange
+in every blocked class remain open.
 
 \subsection{A complete residual history and the missing universal law}
 

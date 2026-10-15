@@ -4581,8 +4581,12 @@ hexagon, including closure of the marked open ends through the removed piece.
 When their full matching is noncrossing and connected with the old three
 local arcs, it equals the opposite three-arc pairing. Keeping only the two
 unmarked connectors loses this implication. This is the combinatorial part
-of an exchange law; general extraction of these connectors and shortening
-from actual embedded geometry remains to be proved.
+of an exchange law. `SixPortComponentExchange` now retains an arbitrary
+whole exterior graph and proves exact terminal connectivity, then strict
+inclusion of every terminal's actual component after the exchange. For
+finite exteriors its vertex count strictly decreases. Neither strand
+length nor exterior size is bounded. Extracting the matching from arbitrary
+embedded hexagon geometry remains a separate obligation.
 
 On the preserved native input that defeats every two-pair-phase schedule,
 one actual closed hexagon switch shortens a marked maximal component from
@@ -4594,7 +4598,15 @@ checks the facial hexagon, all three connectors, cyclic stars and the 40/44
 fullerene endpoints. It adds no census graph or colouring-class table.
 
 Run `python3 tools/fourcolor/classical/check_l0_hexagon_exchange.py --check`.
-The twenty-root audit admits only standard axioms and excludes complete
+`L0HexagonComponentSupply` independently supplies the generic law's exact
+exterior relation on this input. It proves literal graph equalities on all
+forty vertices, retaining the other current components and the uncoloured
+closing path through the removed piece. The source replay checks component
+sizes 40 before and 6, 22 or 12 afterwards at the six hexagon vertices.
+These augmented geometric components are distinct from the marked physical
+edge component with sizes 34 and 16.
+
+The thirty-root audit admits only standard axioms and excludes complete
 Four Colour endpoints. Universal supply of such an exchange, global L0
 selection and coverage remain open. No catalogue entry, original certificate
 dependency or kernel-time saving is credited.

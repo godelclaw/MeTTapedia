@@ -116,6 +116,43 @@ def replay():
     assert all(not crossing(p,outside_mate[p],q,outside_mate[q]) for p in range(6) for q in range(6))
     assert outside_mate == [5,2,1,4,3,0]
 
+    # Retain every current component when checking the generic graph law.
+    # The uncoloured old path may attach additional bulk to a connector.
+    core_labels = {v:len(retained)+i for i,v in enumerate(case['path'])}
+    ambient_labels = labels | core_labels
+    closing = {native.edge(ambient_labels[a],ambient_labels[b])
+               for a,b in zip(case['path'],case['path'][1:])}
+    physical_edges = [native.edge(*[ambient_labels[v] for v in e]) for e in edges+ports]
+    old_active = {physical_edges[e] for e,c in enumerate(initial) if c in (1,2)} | closing
+    new_active = {physical_edges[e] for e,c in enumerate(history[0][2]) if c in (1,2)} | closing
+    all_outside = old_active-{physical_edges[e] for e in hexagon}
+    supplied = LEAN/'L0HexagonComponentSupply.lean'
+    supplied_text = supplied.read_text()
+    terminal_row = re.search(r'^def port[^\n]+!\[([0-9, ]+)\]',supplied_text,re.MULTILINE)
+    terminals = list(map(int,terminal_row[1].split(',')))
+    observed = [labels[v] for v in order]
+    offset = observed.index(terminals[0]);observed=observed[offset:]+observed[:offset]
+    assert observed == terminals or [observed[0]]+observed[:0:-1] == terminals
+    before_pair = [1,0,3,2,5,4];after_pair = [5,2,1,4,3,0]
+    def added(pair):
+        return all_outside | {native.edge(terminals[p],terminals[pair[p]]) for p in range(6)}
+    assert added(before_pair)==old_active and added(after_pair)==new_active
+    def region(graph,root):
+        adjacency={v:set() for v in range(len(old))}
+        for a,b in graph:adjacency[a].add(b);adjacency[b].add(a)
+        visited={root};queue=[root]
+        for v in queue:
+            for w in adjacency[v]-visited:visited.add(w);queue.append(w)
+        return visited
+    old_sizes=[];new_sizes=[]
+    for p,root in enumerate(terminals):
+        outer=region(all_outside,root)
+        assert [q for q,v in enumerate(terminals) if v in outer] == sorted((p,after_pair[p]))
+        old_region=region(old_active,root);new_region=region(new_active,root)
+        assert new_region==outer and new_region<old_region
+        old_sizes.append(len(old_region));new_sizes.append(len(new_region))
+    assert old_sizes==[40]*6 and new_sizes==[6,22,22,12,12,6]
+
     completion = native.rim(current[-6:]); assert completion is not None
     owners = [new[v][old[v].index(a)] for a,v in ports]
     core=set(new)-set(retained)
@@ -128,11 +165,18 @@ def replay():
     final[native.edge(vertices[1],vertices[5])]=completion[8]
     assert set(final)=={native.edge(v,u) for v,ws in new.items() for u in ws}
     assert all({final[native.edge(v,u)] for u in ws}=={1,2,3} for v,ws in new.items())
-    paths=[Path(__file__).resolve(),source,fixture,proof,LEAN/'L0BoundaryMotionObstruction.lean',LEAN/'HexagonExcursionExchange.lean']
+    paths=[Path(__file__).resolve(),source,fixture,proof,LEAN/'L0BoundaryMotionObstruction.lean',
+           LEAN/'HexagonExcursionExchange.lean',LEAN/'SixPortComponentExchange.lean',supplied]
     return {'endpoint_vertices':geometry['endpoint_vertices'],'one_phase_boundary_plans':boundary_plans,
             'actual_component_switches':3,'first_component_is_actual_facial_hexagon':True,
             'marked_component_edges_before':34,'marked_component_edges_after':16,
             'joint_outside_connectors':3,'outside_matching':outside_mate,
+            'whole_exterior_component_exchange':{
+                'all_current_components_retained':True,'old_and_new_graphs_checked':True,
+                'outside_matching_independently_checked':True,
+                'hexagon_order_reversed':observed!=terminals,
+                'old_closed_component_vertices':old_sizes,'new_closed_component_vertices':new_sizes,
+                'strict_component_inclusion_checked':True},
             'boundary_words':[list(initial[-6:])]+[list(s[-6:]) for _,_,s in history],
             'literal_larger_colouring_checked':True,'native_census_inputs_added':0,
             'colouring_space_enumerated':False,'universal_exchange_supply_proved':False,
@@ -145,7 +189,7 @@ def main():
     args=parser.parse_args();result=replay()
     if args.check:
         assert json.loads((HERE/'l0-hexagon-exchange-measurements.json').read_text())['program_result']==result
-        print('Joint hexagon exchange replay passed: native guards, three current components, 34-to-16 shortening, joint outside connectors and literal larger colouring.')
+        print('Joint hexagon exchange replay passed: native guards, current component switches, whole-exterior shortening, joint outside connectors and literal larger colouring.')
     else: print(json.dumps(result,indent=2))
 
 

@@ -1,8 +1,9 @@
-import Mettapedia.GraphTheory.FourColor.L0HexagonExchangeExample
+import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
-hexagon matching lemma and the literal three-component repair. -/
+hexagon matching lemma, whole-exterior component shortening and the literal
+three-component repair. -/
 
 open Lean Elab Command Mettapedia.GraphTheory.FourColor
 
@@ -27,6 +28,28 @@ run_cmd do
     (``HexagonExcursionExchange.rejoined_reachable_iff,
       [``HexagonExcursionExchange.outside_matching_forced]),
     (``HexagonExcursionExchange.incomplete_outside_observation, []),
+    (``SixPortComponentExchange.terminal_reachable_iff, []),
+    (``SixPortComponentExchange.matching_forced,
+      [``HexagonExcursionExchange.outside_matching_forced,
+       ``SixPortComponentExchange.terminal_reachable_iff]),
+    (``SixPortComponentExchange.after_reachable_iff,
+      [``SixPortComponentExchange.matching_forced]),
+    (``SixPortComponentExchange.component_strictly_shrinks,
+      [``SixPortComponentExchange.after_reachable_iff]),
+    (``SixPortComponentExchange.component_size_decreases,
+      [``SixPortComponentExchange.component_strictly_shrinks,
+       ``Set.ncard_lt_ncard]),
+    (``L0HexagonComponentSupply.outside_matching, []),
+    (``L0HexagonComponentSupply.old_graph, []),
+    (``L0HexagonComponentSupply.new_graph, []),
+    (``L0HexagonComponentSupply.actual_closed_component_shrinks,
+      [``SixPortComponentExchange.component_strictly_shrinks,
+       ``L0HexagonComponentSupply.outside_matching,
+       ``L0HexagonComponentSupply.old_graph,
+       ``L0HexagonComponentSupply.new_graph]),
+    (``L0HexagonComponentSupply.actual_closed_component_size_decreases,
+      [``L0HexagonComponentSupply.actual_closed_component_shrinks,
+       ``Set.ncard_lt_ncard]),
     (``L0HexagonExchangeExample.initial_word, []),
     (``L0HexagonExchangeExample.initial_extends_path, []),
     (``L0HexagonExchangeExample.hex_preserves_boundary, []),
@@ -75,5 +98,6 @@ run_cmd do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
   logInfo m!"L0 joint exchange: {roots.length} roots; {all.toList.length} declarations; \
-    arbitrary interior preparation obstruction, joint matching and literal three-component repair. \
+    arbitrary interior preparation obstruction, joint matching, whole-exterior shortening \
+    and literal three-component repair. \
     Universal exchange supply and unrestricted L0 selection remain open."
