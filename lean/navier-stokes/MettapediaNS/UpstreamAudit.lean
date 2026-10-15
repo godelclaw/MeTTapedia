@@ -1,4 +1,5 @@
 import MettapediaNS.DistinctionHistory
+import MettapediaNS.AnalyticCoreObstruction
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -135,6 +136,9 @@ unforced Navier–Stokes solutions.
 #print axioms NavierStokesR3.Comparison.cancelledTimeKernel_integral_swap
 #print axioms NavierStokes.ViscousPropagator.high_harmonic_propagator_estimate
 #print axioms NavierStokes.PeriodicViscosityUniqueness.classical_uniqueness_on_Icc
+#print axioms NavierStokes.SmoothFamilyTorusInverse.norm_derivativeWord_inverse_le
+#print axioms NavierStokesR3.PressureFlux.exists_uniform_actual_pressure_flux_bound
+#print axioms NavierStokesR3.WholeSpaceUniqueness.classical_uniqueness_on_Icc
 #print axioms Mettapedia.GSLT.Dynamics.LinearBoundaryReduction.System.fullRelation_iff
 #print axioms Mettapedia.GSLT.Dynamics.LinearBoundaryReduction.System.contextual_elimination
 #print axioms Mettapedia.GSLT.Dynamics.LinearBoundaryReduction.System.constrained_elimination
@@ -1621,3 +1625,6 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.entryHorizon_pos
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.exists_low_enstrophy
 #print axioms Mettapedia.FluidDynamics.NavierStokes.DiffusiveTailReserve.actual_original_entry
+#print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.zero_on_region_of_open_patch
+#print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.not_analytic_of_open_zero_nonzero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.AnalyticCoreObstruction.no_exact_axial_replica

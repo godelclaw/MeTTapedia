@@ -50,7 +50,7 @@
 Three-Dimensional Navier--Stokes:\\
 Formal Results, Analytic Mechanisms and the Open Budget}
 \author{The MeTTapedia formalization effort}
-\date{October 14, 2026}
+\date{October 15, 2026}
 
 \begin{document}
 \maketitle
@@ -17853,6 +17853,68 @@ independent symbolic bounds. The imported thin-domain inequalities,
 complete PDE argument and continuation are analytic, not newly
 Lean-certified. No Lean declaration or axiom changes.
 
+\subsection{Analytic rigidity and the scope of forced constructions}
+\label{sec:current-analytic-core}
+
+\paragraph{An external PDE theorem.}
+Constantin--Ignatova--Vicol,
+\href{https://arxiv.org/abs/2609.20803v2}{arXiv:2609.20803v2},
+Theorem~1.1 and Remark~2.4, work on
+$Q=B(1)\times(-1,0)$ at viscosity one. For a suitable weak solution,
+smooth before zero, write $v=\mathcal P u$, $w=u-v$, with $\mathcal P$
+the angular average. Their hypotheses include, for $a+b\le2$ and
+$0<h<1/2$,
+\[
+ \|\partial_r^a\partial_z^b v_r(t)\|_\infty
+ \le C(-t)^{-1/2-a/2-(1/2-h)b},
+\]
+\[
+ \|\partial_r^a\partial_z^b v_z(t)\|_\infty
+ +\|\partial_r^a\partial_z^b v_\theta(t)\|_\infty
+ \le C(-t)^{-1/2-h-a/2-(1/2-h)b}.
+\]
+With forcing spatially analytic locally uniformly on compact preterminal
+cylinders, and uniformly bounded in $C_x^2$ up to time zero, exact
+axisymmetry on a positive-radius ball at every preterminal time implies
+regularity at $(0,0)$. Zero forcing qualifies. A second branch replaces
+both exact core symmetry and force analyticity by
+$\sup_t\|w(t)\|_{C_x^3(B(1))}<\infty$, retaining suitability, the mean
+bounds and the force's $C_x^2$ bound. Here
+\[
+ F=-\mathcal P((w\cdot\nabla)w),\qquad
+ \sup_t\|F(t)\|_{C_x^2}\le C\bigl(\sup_t\|w(t)\|_{C_x^3}\bigr)^2.
+\]
+This is an external analytic result, not a Lean theorem of this development.
+It excludes the specified forced geometry; it does not settle arbitrary
+unforced histories or provide their missing derivative bounds.
+The angular projection here differs from the vertical average in
+Section~\ref{sec:current-split-release}; its hypotheses require a separate
+verification for any proposed application.
+
+\paragraph{The checked exact-agreement obstruction.}
+The identity-principle step of their Remark~2.6 is as follows.
+Let $\Omega$ be connected, $O\subset\Omega$ nonempty and open, and
+$q$ analytic on $\Omega$. If $q=0$ on $O$, the analytic identity theorem
+gives $q=0$ on $\Omega$. Thus an analytic axial velocity cannot exactly
+match a target profile with a zero patch and a nonzero axial value in
+the same region. No condition outside $\Omega$ enters this argument.
+The module \texttt{AnalyticCoreObstruction} proves this implication using
+Mathlib's identity theorem. Applying it to a physical solution still
+requires the PDE analyticity theorem and verification of the target
+profile's values. Those bridges are not assumed to be kernel-certified.
+Approximate agreement is not excluded: the identity theorem has no
+quantitative conclusion from a merely small observation on $O$.
+
+\paragraph{Formal correspondence.}
+\href{https://arxiv.org/abs/2610.08144}{Bastounis--Circelli--Hansen}
+identify manuscript/formalization differences. The pinned source confirms
+five additional derivatives in the torus inverse estimate versus four in
+the manuscript, and a localized gradient term in the formal pressure-flux
+bound. The actual uniqueness consumer uses the latter term. The source
+map in the package README records the declarations; the audit checks their
+axioms. These discrepancies do not by themselves refute the formal forced
+theorem, and the formal proof does not certify all manuscript arguments.
+
 \section{Evidence and source map}
 \label{sec:current-evidence}
 
@@ -17874,6 +17936,10 @@ Local actual evolution; pressure; uniqueness
 Continuation and official statements
  & Lean implications from named finite-horizon bounds
  & Their arbitrary-data hypotheses \\
+Exact analytic profile exclusion
+ & Lean identity principle for an analytic axial component
+ & PDE analyticity and target-profile identification;
+   the cited anisotropic PDE theorem remains analytic \\
 Heat-adapted joint memory
  & Analytic finite original heat stock and actual Dini balance;
    exact all-amplitude phase law and full-Fourier heat shear

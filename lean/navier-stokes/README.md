@@ -22,6 +22,9 @@ The intended arbitrary-data global regularity proof on both R3 and T3
 remains open. The document separates Lean-certified continuation implications
 from analytic physical payments, exact calculations and enclosed individual
 histories; its appendices retain the earlier SG and microlocal derivations.
+The [upstream correspondence audit](#paper-and-formal-statement-correspondence)
+records the October manuscript/formalization comparison and the retained
+formal hypotheses.
 
 The [joint pressure selector](labs/README.md#joint-pressure-selection-with-zero-integrated-frame-work)
 now constructs one causal bounded-speed component frame on the full actual
@@ -1187,6 +1190,25 @@ periodic uniqueness theorems and prints their axioms. It also imports the
 existing coherent-pair estimate from the canonical MeTTapedia source tree.
 It does not replace their analytic hypotheses with assumptions about the
 desired global regularity conclusion.
+
+### Paper and formal statement correspondence
+
+The October 6 [Bastounis--Circelli--Hansen preprint](https://arxiv.org/abs/2610.08144)
+identifies differences between OpenAI's manuscript and its formalization.
+Direct comparison on October 15 with the pinned source confirms:
+
+| Manuscript | Actual imported declaration |
+| --- | --- |
+| Lemma 8.6, (8.19): four additional input derivatives | `SmoothFamilyTorusInverse.norm_derivativeWord_inverse_le`: five |
+| (10.19): localized pressure flux expressed using `B_R` | `NavierStokesR3.PressureFlux.exists_uniform_actual_pressure_flux_bound`: also uses the localized gradient norm `A_R` |
+
+These declarations and the latter estimate's consumer,
+`NavierStokesR3.WholeSpaceUniqueness.classical_uniqueness_on_Icc`, are in
+`UpstreamAudit`. The consumer uses the formal estimate with its gradient
+term. The comparison neither recovers the stronger manuscript estimates
+nor refutes the forced comparator theorem. A kernel check certifies the
+formal statements; it does not certify correspondence with every written
+argument. No dependency revision is changed.
 
 ## Boundary reduction and hidden histories
 
@@ -3208,18 +3230,22 @@ an effective Reynolds/subgrid force; reproducing an approximate singular
 mechanism needs quantitative control of the approximation and its history.
 These are different claims.
 
-There is an analytic obstruction to exact local reproduction of the specific
-OpenAI construction by an unforced flow: its axial component is zero on an
-open annular region and nonzero on the axis inside the same fixed ball at
-sufficiently late times. Spatial analyticity of a smooth unforced viscous
-solution and the identity theorem exclude such agreement on that ball,
-regardless of changes outside it. This inference uses Theorem 2.1,
-Remark 2.6 and Claim A.3 of
-[Constantin–Ignatova–Vicol](https://arxiv.org/pdf/2609.20803v1).
-It is not a Lean theorem here, and does not exclude approximate reproduction
-or reproduction of selected observations. Their Theorem 1.1 separately
-excludes singularity for an exact shrinking axisymmetric core with its stated
-anisotropic mean bounds and analytic forcing, including zero forcing.
+The revised [Constantin--Ignatova--Vicol paper](https://arxiv.org/abs/2609.20803v2)
+supplies a geometric exclusion under its precise hypotheses; see the
+[living overview](../../papers/benxiv/goertzel_ns.pdf),
+"Analytic rigidity and the scope of forced constructions".
+`MettapediaNS.AnalyticCoreObstruction.no_exact_axial_replica` now checks the
+identity-principle component: an analytic axial velocity cannot agree on a
+connected region with a profile that vanishes on an open patch and is
+nonzero elsewhere. It imposes no exterior conditions. Spatial analyticity
+of the actual PDE solution and the upstream profile's two observed values
+remain separate obligations; the paper's full PDE exclusion is not
+Lean-certified here. Approximate and filtered reproduction remain distinct.
+
+For the parent/complement programme, the next applicable literature contract
+must retain the angular complement's derivatives and its quadratic Reynolds
+force. A bound on total energy or an exact-core identity alone supplies no
+uniform bound on those derivatives along arbitrary histories.
 
 The geometric route continues to target the interaction between a coherent
 part and its complement. The common-axis estimate and mixed-axis obstruction
