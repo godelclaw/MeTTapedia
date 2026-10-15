@@ -5676,6 +5676,13 @@ theorem translatedHamiltonian_hessian_upper (n : ℕ) {β : ℝ} (hβ : coupling
 def CurvatureAdmissible (n : ℕ) (c : CoarseConfig n) (v : Field n) (s : Finset (CoTreeLink n)) : Prop :=
   ∀p : Plaquette 4 (doubleIndex n),(∃l∈s,l.val.val∈support p) → curvatureSize n c v p≤curvatureRadius
 
+lemma CurvatureAdmissible.mono {n : ℕ} {c : CoarseConfig n} {u : Field n}
+    {s t : Finset (CoTreeLink n)} (hs : CurvatureAdmissible n c u s) (ht : t⊆s) :
+    CurvatureAdmissible n c u t := by
+  rintro p ⟨l,hl,hp⟩
+  exact hs p ⟨l,ht hl,hp⟩
+
+
 lemma plaquetteField_insert_eq_zero (n : ℕ) (s : Finset (CoTreeLink n))
     (p : Plaquette 4 (doubleIndex n)) (hn : ¬∃l∈s,l.val.val∈support p) (h : s → Vector) :
     plaquetteField n p (insertCoordinates s h)=0 := by
@@ -5904,6 +5911,15 @@ theorem frozenLaw_link_secondMoment_le (n : ℕ) {β r : ℝ} (hβ : couplingThr
       simpa only [mul_comm] using (le_div_iff₀ hβ0).mp hh)
   norm_num only [Fintype.card_fin,Nat.cast_ofNat] at h
   exact h
+
+
+/-- The actual group density in coordinates relative to a fixed reference. -/
+def groupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) : C(Field n,ℝ) :=
+  (reducedWeight n β c).comp ⟨fun v => v*u,continuous_id.mul continuous_const⟩
+lemma groupWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u v : Field n) :
+    0<groupWeight n β c u v := by
+  change 0<reducedWeight n β c (v*u)
+  exact reducedWeight_pos n β c (v*u)
 
 
 def frozenGroupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n)

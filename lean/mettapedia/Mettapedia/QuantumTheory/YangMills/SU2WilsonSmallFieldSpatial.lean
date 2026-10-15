@@ -3950,6 +3950,370 @@ theorem abs_frozenBoundaryIncrement_thermal_le (n : ℕ) {β r A : ℝ} (hβ : c
     _ = boundaryPartitionCoefficient*(β*r^2) := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left hA hC.le
 
+
+/-! ## Exact changing-region response at retained backgrounds
+
+The actual compact Wilson-Haar normalizers have an additive spatial bound
+through every curvature-admissible intermediate domain. A fixed held core
+is set to zero before localizing anchors, so it contributes no hidden
+relative-field dependence outside their declared supports.
+-/
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Spatial
+
+
+def compactWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) : C(CompactField n r,ℝ) :=
+  ⟨fun A => Real.exp (-translatedHamiltonian n β c u (closedBallPiInclusion r A)),by
+    apply Real.continuous_exp.comp
+    apply Continuous.neg
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    apply (contDiffAt_translatedHamiltonian n β c u (contDiff_translatedAction n c u).contDiffAt
+      (fun l => ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le A)).trans_lt hrπ)).continuousAt.comp
+    exact (continuous_closedBallPiInclusion r).continuousAt⟩
+
+lemma compactWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (A : CompactField n r) :
+    0<compactWeight n β c u hr hrπ A := Real.exp_pos _
+
+lemma average_compact_eq_frozenPartition (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    average (closedBallProbability (E := Vector) r) sᶜ (compactWeight n β c u hr hrπ) b=
+      (∫A in Metric.ball (0 : s → Vector) r,
+        Real.exp (-translatedHamiltonian n β c u (freezeCoordinates s (closedBallPiInclusion r b) A)))/
+          volume.real (Metric.ball (0 : s → Vector) r) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  rw [average_apply,integral_pin_compl]
+  simp only [compactWeight,ContinuousMap.coe_mk,closedBallPiInclusion_updateFinset]
+  have hmp := measurePreserving_closedBallPiInclusion (ι := s) (V := Vector) hr
+  have hi := hmp.integral_comp (measurableEmbedding_closedBallPiInclusion r)
+    (fun A => Real.exp (-translatedHamiltonian n β c u (freezeCoordinates s (closedBallPiInclusion r b) A)))
+  rw [hi,tilted_const',integral_smul_measure]
+  simp only [ENNReal.toReal_inv,smul_eq_mul,Measure.restrict_apply_univ,measureReal_def,div_eq_mul_inv]
+  exact mul_comm _ _
+
+lemma neg_log_average_compact (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    (-Real.log (average (closedBallProbability (E := Vector) r) sᶜ (compactWeight n β c u hr hrπ) b))=
+      frozenLogPartition n β r c u s (closedBallPiInclusion r b)+
+        Real.log (volume.real (Metric.ball (0 : s → Vector) r)) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  dsimp only
+  have hvtop : volume (Metric.ball (0 : s → Vector) r)<⊤ :=
+    (measure_mono Metric.ball_subset_closedBall).trans_lt (isCompact_closedBall (0 : s → Vector) r).measure_lt_top
+  have hV : 0<volume.real (Metric.ball (0 : s → Vector) r) :=
+    ENNReal.toReal_pos (Metric.measure_ball_pos volume 0 hr).ne' hvtop.ne
+  have hZ := average_pos (closedBallProbability (E := Vector) r) sᶜ (compactWeight n β c u hr hrπ)
+    (compactWeight_pos n β c u hr hrπ) b
+  rw [average_compact_eq_frozenPartition] at hZ ⊢
+  have hZ' := mul_pos hZ hV
+  rw [div_mul_cancel₀ _ hV.ne'] at hZ'
+  rw [Real.log_div hZ'.ne' hV.ne']
+  unfold frozenLogPartition
+  ring
+
+def compactLogNormalizer (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (H : Finset (CoTreeLink n)) (b : CompactField n r) : ℝ :=
+  let _ := closedBallProbability_probability (E := Vector) hr
+  Real.log (average (closedBallProbability (E := Vector) r) Hᶜ (compactWeight n β c u hr hrπ) b)
+
+theorem compact_singleton_log_crossRatio_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (v₀ : Field n)
+    (H : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c v₀ H) (j k : CoTreeLink n) (hj : j∉H) (hk : k∉H) (hjk : j≠k)
+    (b x y : CompactField n r) :
+    let _ := closedBallProbability_probability (E := Vector) hr
+    let ν := closedBallProbability (E := Vector) r
+    let W := compactWeight n β c v₀ hr hrπ
+    let Q := patchPairWeight ν W H {j} {k} b
+    |Real.log (Q (x,y)*Q (b,b)/(Q (x,b)*Q (b,y)))|≤
+      4*β*r^2*boundaryPartitionCoefficient*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  let ν := closedBallProbability (E := Vector) r
+  let W := compactWeight n β c v₀ hr hrπ
+  let Q := patchPairWeight ν W H {j} {k} b
+  let u := closedBallPiInclusion r b
+  let v := closedBallPiInclusion r x j-u j
+  let w := closedBallPiInclusion r y k-u k
+  let F := frozenLogPartition n β r c v₀ H
+  let C := Real.log (volume.real (Metric.ball (0 : H → Vector) r))
+  have hW : ∀z,0<W z := compactWeight_pos n β c v₀ hr hrπ
+  have hQ : ∀p,0<Q p := patchPairWeight_pos ν W hW H {j} {k} b
+  have hAB : Disjoint ({j}:Finset (CoTreeLink n)) {k} := by simpa using hjk
+  have hu (l : CoTreeLink n) : ‖u l‖≤r :=
+    (norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b)
+  have hx : ‖closedBallPiInclusion r x j‖≤r :=
+    (norm_le_pi_norm _ j).trans (closedBallPiInclusion_norm_le hr.le x)
+  have hy : ‖closedBallPiInclusion r y k‖≤r :=
+    (norm_le_pi_norm _ k).trans (closedBallPiInclusion_norm_le hr.le y)
+  have hrect : ∀a∈Set.Icc (0:ℝ) 1,∀c∈Set.Icc (0:ℝ) 1,∀l∉H,
+      ‖(u+a•(Pi.single j v : LogField n)+c•(Pi.single k w : LogField n)) l‖≤2*r := by
+    intro a ha c hc l hl
+    exact (norm_replacement_rectangle_le n u hu j k hjk _ _ hx hy ha hc l).trans (by linarith)
+  have hinc := abs_frozenBoundaryIncrement_le n hβ hr hrr c v₀ H hc u j k hj hk v w hrect
+  have hv : ‖v‖≤2*r := (norm_sub_le _ _).trans (by linarith [hu j])
+  have hw : ‖w‖≤2*r := (norm_sub_le _ _).trans (by linarith [hu k])
+  have hpinx : closedBallPiInclusion r (pin ({j}:Finset (CoTreeLink n))ᶜ b x)=u+Pi.single j v := by
+    funext l
+    by_cases hl : l=j
+    · subst l;simp [pin,closedBallPiInclusion,u,v]
+    · simp [pin,closedBallPiInclusion,u,hl]
+  have hpiny : closedBallPiInclusion r (pin ({k}:Finset (CoTreeLink n))ᶜ b y)=u+Pi.single k w := by
+    funext l
+    by_cases hl : l=k
+    · subst l;simp [pin,closedBallPiInclusion,u,w]
+    · simp [pin,closedBallPiInclusion,u,hl]
+  have hpinxy : closedBallPiInclusion r (pin ({k}:Finset (CoTreeLink n))ᶜ
+      (pin ({j}:Finset (CoTreeLink n))ᶜ b x) y)=u+Pi.single j v+Pi.single k w := by
+    funext l
+    by_cases hlj : l=j
+    · subst l;simp [pin,closedBallPiInclusion,u,v,hjk]
+    · by_cases hlk : l=k
+      · subst l;simp [pin,closedBallPiInclusion,u,w,hjk.symm]
+      · simp [pin,closedBallPiInclusion,u,hlj,hlk]
+  have hqlog : -Real.log (Q (x,y))=F (u+Pi.single j v+Pi.single k w)+C := by
+    have h := neg_log_average_compact n β c v₀ hr hrπ H (pin ({k}:Finset (CoTreeLink n))ᶜ
+      (pin ({j}:Finset (CoTreeLink n))ᶜ b x) y)
+    simpa only [Q,patchPairWeight,ContinuousMap.coe_mk,ν,W,F,C,hpinxy] using h
+  have h0log : -Real.log (Q (b,b))=F u+C := by
+    change -Real.log (patchPairWeight ν W H {j} {k} b (b,b))=_
+    rw [patchPairWeight_base]
+    exact neg_log_average_compact n β c v₀ hr hrπ H b
+  have hxlog : -Real.log (Q (x,b))=F (u+Pi.single j v)+C := by
+    change -Real.log (patchPairWeight ν W H {j} {k} b (x,b))=_
+    rw [patchPairWeight_left ν W H {j} {k} hAB b x]
+    have h := neg_log_average_compact n β c v₀ hr hrπ H (pin ({j}:Finset (CoTreeLink n))ᶜ b x)
+    simpa only [patchSideWeight,ContinuousMap.coe_mk,ν,W,F,C,hpinx] using h
+  have hylog : -Real.log (Q (b,y))=F (u+Pi.single k w)+C := by
+    change -Real.log (patchPairWeight ν W H {j} {k} b (b,y))=_
+    rw [patchPairWeight_right ν W H {j} {k} b y]
+    have h := neg_log_average_compact n β c v₀ hr hrπ H (pin ({k}:Finset (CoTreeLink n))ᶜ b y)
+    simpa only [patchSideWeight,ContinuousMap.coe_mk,ν,W,F,C,hpiny] using h
+  have hlog : Real.log (Q (x,y)*Q (b,b)/(Q (x,b)*Q (b,y)))=-frozenBoundaryIncrement n β r c v₀ H u j k v w := by
+    rw [Real.log_div (mul_pos (hQ _) (hQ _)).ne' (mul_pos (hQ _) (hQ _)).ne',
+      Real.log_mul (hQ _).ne' (hQ _).ne',Real.log_mul (hQ _).ne' (hQ _).ne']
+    unfold frozenBoundaryIncrement
+    dsimp only [F] at hqlog h0log hxlog hylog
+    linarith
+  change |Real.log (Q (x,y)*Q (b,b)/(Q (x,b)*Q (b,y)))|≤_
+  rw [hlog,abs_neg]
+  apply hinc.trans
+  have hm := mul_le_mul hv hw (norm_nonneg _) (by linarith : 0≤2*r)
+  have hβ0 := (couplingThreshold_pos.trans_le hβ).le
+  have hcoef : 0≤boundaryPartitionCoefficient*β*
+      Real.exp (-covarianceRate*dist j.val.val k.val.val) := by positivity [boundaryPartitionCoefficient_pos]
+  have h := mul_le_mul_of_nonneg_left hm hcoef
+  convert h using 1 <;> ring
+
+/-- Changing two integrated coordinates has the same deterministic spatial
+bound at every admissible exterior, uniformly in the intermediate region. -/
+theorem compact_singleton_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (v₀ : Field n)
+    (H : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c v₀ H) (j k : CoTreeLink n) (hj : j∉H) (hk : k∉H) (hjk : j≠k)
+    (b : CompactField n r) :
+    |compactLogNormalizer n β c v₀ hr hrπ (insert k (insert j H)) b-
+      compactLogNormalizer n β c v₀ hr hrπ (insert j H) b-
+      compactLogNormalizer n β c v₀ hr hrπ (insert k H) b+compactLogNormalizer n β c v₀ hr hrπ H b|≤
+      4*β*r^2*boundaryPartitionCoefficient*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  let ν := closedBallProbability (E := Vector) r
+  let μ := Measure.pi (fun _ : CoTreeLink n => ν)
+  let W := compactWeight n β c v₀ hr hrπ
+  let Q := patchPairWeight ν W H {j} {k} b
+  have hW : ∀z,0<W z := compactWeight_pos n β c v₀ hr hrπ
+  have hQ : ∀p,0<Q p := patchPairWeight_pos ν W hW H {j} {k} b
+  have hAB : Disjoint ({j}:Finset (CoTreeLink n)) {k} := by simpa using hjk
+  have h := abs_log_normalizer_crossRatio_le μ μ Q hQ b b
+    (fun p => compact_singleton_log_crossRatio_le n hβ hr hrr hrπ c v₀ H hc j k hj hk hjk b p.1 p.2)
+  have hL : (∫x,Q (x,b) ∂μ)=average ν (insert j H)ᶜ W b := by
+    have he (x : CompactField n r) : Q (x,b)=patchSideWeight ν W H {j} b x :=
+      patchPairWeight_left ν W H {j} {k} hAB b x
+    simp_rw [he]
+    simpa only [Finset.union_singleton] using integral_patchSideWeight ν W H {j} b
+  have hR : (∫y,Q (b,y) ∂μ)=average ν (insert k H)ᶜ W b := by
+    have he (y : CompactField n r) : Q (b,y)=patchSideWeight ν W H {k} b y :=
+      patchPairWeight_right ν W H {j} {k} b y
+    simp_rw [he]
+    simpa only [Finset.union_singleton] using integral_patchSideWeight ν W H {k} b
+  have htot : (∫p,Q p ∂μ.prod μ)=average ν (insert k (insert j H))ᶜ W b := by
+    simpa only [Finset.union_singleton] using integral_patchPairWeight ν W H {j} {k} b
+  have hbase : Q (b,b)=average ν Hᶜ W b := patchPairWeight_base ν W H {j} {k} b
+  rw [htot,hbase,hL,hR] at h
+  have hZ (S : Finset (CoTreeLink n)) : 0<average ν Sᶜ W b := average_pos ν Sᶜ W hW b
+  rw [Real.log_div (mul_pos (hZ _) (hZ _)).ne' (mul_pos (hZ _) (hZ _)).ne',
+    Real.log_mul (hZ _).ne' (hZ _).ne',Real.log_mul (hZ _).ne' (hZ _).ne'] at h
+  unfold compactLogNormalizer
+  dsimp only [ν,W] at h
+  convert h using 1
+  congr 1
+  ring
+
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Spatial
+
+theorem compact_patch_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (H A B : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u (H∪A∪B))
+    (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (b : CompactField n r) :
+    |compactLogNormalizer n β c u hr hrπ (H∪A∪B) b-compactLogNormalizer n β c u hr hrπ (H∪A) b-
+      compactLogNormalizer n β c u hr hrπ (H∪B) b+compactLogNormalizer n β c u hr hrπ H b|≤
+      ∑j∈A,∑k∈B,4*β*r^2*boundaryPartitionCoefficient*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  apply abs_set_mixed_difference_le_sum_on
+    (fun K => compactLogNormalizer n β c u hr hrπ K b)
+    (fun j k => 4*β*r^2*boundaryPartitionCoefficient*Real.exp (-covarianceRate*dist j.val.val k.val.val))
+    (H∪A∪B) H A B
+    (fun _ hx => Finset.mem_union_left _ (Finset.mem_union_left _ hx))
+    (fun _ hx => Finset.mem_union_left _ (Finset.mem_union_right _ hx))
+    Finset.subset_union_right hHA hHB hAB
+  intro K hK j hj k hk hjK hkK
+  have hne : j≠k := by intro he;subst k;exact Finset.disjoint_left.mp hAB hj hk
+  exact compact_singleton_logNormalizer_le n hβ hr hrr hrπ c u K (hc.mono hK) j k hjK hkK hne b
+
+theorem compact_held_patch_logNormalizer_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (H A B : Finset (CoTreeLink n)) (hc : CurvatureAdmissible n c u Hᶜ)
+    (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (b : CompactField n r) :
+    |compactLogNormalizer n β c u hr hrπ (H∪A∪B)ᶜ b-compactLogNormalizer n β c u hr hrπ (H∪A)ᶜ b-
+      compactLogNormalizer n β c u hr hrπ (H∪B)ᶜ b+compactLogNormalizer n β c u hr hrπ Hᶜ b|≤
+      ∑j∈A,∑k∈B,4*β*r^2*boundaryPartitionCoefficient*
+        Real.exp (-covarianceRate*dist j.val.val k.val.val) := by
+  apply abs_compl_set_mixed_difference_le_on
+    (fun K => compactLogNormalizer n β c u hr hrπ K b) H A B hHA hHB hAB
+  intro K hKH hKA hKB
+  apply compact_patch_logNormalizer_le n hβ hr hrr hrπ c u K A B _ hKA hKB hAB b
+  apply hc.mono
+  apply Finset.union_subset
+  · apply Finset.union_subset hKH
+    intro j hj
+    exact Finset.mem_compl.mpr (fun hjH => Finset.disjoint_left.mp hHA hjH hj)
+  · intro j hj
+    exact Finset.mem_compl.mpr (fun hjH => Finset.disjoint_left.mp hHB hjH hj)
+
+lemma compactLogNormalizer_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (H : Finset (CoTreeLink n)) :
+    WilsonLocalResponse.DependsOn Hᶜ (compactLogNormalizer n β c u hr hrπ H) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  intro b b' hb
+  exact congrArg Real.log (average_local (closedBallProbability (E := Vector) r) Hᶜ
+    (compactWeight n β c u hr hrπ) b b' hb)
+
+lemma continuous_compactLogNormalizer (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (H : Finset (CoTreeLink n)) :
+    Continuous (compactLogNormalizer n β c u hr hrπ H) := by
+  have := closedBallProbability_probability (E := Vector) hr
+  exact (average (closedBallProbability (E := Vector) r) Hᶜ (compactWeight n β c u hr hrπ)).continuous.log
+    (fun b => (average_pos _ _ _ (compactWeight_pos n β c u hr hrπ) b).ne')
+
+def heldNormalizerAnchor (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (T : Finset (CoTreeLink n)) (j : CoTreeLink n)
+    (b : CompactField n r) : ℝ :=
+  compactLogNormalizer n β c u hr hrπ (insert j T)ᶜ b-compactLogNormalizer n β c u hr hrπ Tᶜ b
+
+lemma heldNormalizerAnchor_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (T : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    WilsonLocalResponse.DependsOn (insert j T) (heldNormalizerAnchor n β c u hr hrπ T j) := by
+  intro b b' hb
+  have h1 := compactLogNormalizer_local n β c u hr hrπ (insert j T)ᶜ b b'
+  have h2 := compactLogNormalizer_local n β c u hr hrπ Tᶜ b b'
+  simp only [compl_compl] at h1 h2
+  unfold heldNormalizerAnchor
+  rw [h1 hb,h2 (fun l hl => hb l (Finset.mem_insert_of_mem hl))]
+
+/-- Core coordinates are fixed to zero before the normalizer is formed. -/
+def maskedNormalizerAnchor (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C T : Finset (CoTreeLink n)) (j : CoTreeLink n)
+    (b : CompactField n r) : ℝ :=
+  heldNormalizerAnchor n β c u hr hrπ (C∪T) j (pin C (fun _ => compactZero hr.le) b)
+
+/-- The held-core baseline is independent of all relative fields after forced
+clipping. Its dependence on the retained background is preserved. -/
+theorem compactLogNormalizer_forcedCore_baseline (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C : Finset (CoTreeLink n)) (b : CompactField n r) :
+    compactLogNormalizer n β c u hr hrπ Cᶜ (pin C (fun _ => compactZero hr.le) b)=
+      compactLogNormalizer n β c u hr hrπ Cᶜ (fun _ => compactZero hr.le) := by
+  apply compactLogNormalizer_local
+  intro l hl
+  simp only [compl_compl] at hl
+  simp [pin,hl]
+
+/-- A fixed clipped core creates no hidden dependence on distant relative
+fields: only the varying held coordinates and the anchor remain. -/
+lemma maskedNormalizerAnchor_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C T : Finset (CoTreeLink n)) (j : CoTreeLink n) :
+    WilsonLocalResponse.DependsOn (insert j T) (maskedNormalizerAnchor n β c u hr hrπ C T j) := by
+  intro b b' hb
+  apply heldNormalizerAnchor_local
+  intro l hl
+  by_cases hC : l∈C
+  · simp [pin,hC]
+  · have hT : l∈insert j T := by
+      rcases Finset.mem_insert.mp hl with he|he
+      · exact Finset.mem_insert.mpr (Or.inl he)
+      · exact Finset.mem_insert_of_mem ((Finset.mem_union.mp he).resolve_left hC)
+    simpa only [pin,hC,↓reduceIte] using hb l hT
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap
+open Spatial
+
+def boundaryPatchCoefficient : ℝ := boundaryPartitionCoefficient*exponentialVolumeBound 4 boundaryRate
+lemma boundaryPatchCoefficient_pos : 0<boundaryPatchCoefficient := by
+  have h : 0<1-Real.exp (-(boundaryRate/4)) := sub_pos.mpr (Real.exp_lt_one_iff.mpr (by linarith [boundaryRate_pos]))
+  unfold boundaryPatchCoefficient exponentialVolumeBound
+  positivity [boundaryPartitionCoefficient_pos]
+def boundaryPatchDecay (R : ℝ) : ℝ := boundaryPatchCoefficient*Real.exp (-boundaryRate*R)
+lemma boundaryPatchDecay_pos (R : ℝ) : 0<boundaryPatchDecay R := mul_pos boundaryPatchCoefficient_pos (Real.exp_pos _)
+
+lemma sum_boundary_coefficient_le (n : ℕ) (j : CoTreeLink n)
+    (B : Finset (CoTreeLink n)) (R : ℝ) (hR : ∀k∈B,R≤dist j.val.val k.val.val) :
+    (∑k∈B,boundaryPartitionCoefficient*
+      Real.exp (-covarianceRate*dist j.val.val k.val.val))≤boundaryPatchDecay R := by
+  let C := boundaryPartitionCoefficient
+  have hC : 0≤C := boundaryPartitionCoefficient_pos.le
+  have he (k : CoTreeLink n) (hk : k∈B) :
+      Real.exp (-covarianceRate*dist j.val.val k.val.val)≤
+        Real.exp (-boundaryRate*R)*Real.exp (-boundaryRate*dist j.val.val k.val.val) := by
+    rw [←Real.exp_add]
+    apply Real.exp_le_exp.mpr
+    have h := mul_le_mul_of_nonneg_left (hR k hk) boundaryRate_pos.le
+    dsimp only [boundaryRate] at h ⊢
+    linarith
+  calc
+    _ ≤∑k∈B,C*(Real.exp (-boundaryRate*R)*Real.exp (-boundaryRate*dist j.val.val k.val.val)) :=
+      Finset.sum_le_sum (fun k hk => mul_le_mul_of_nonneg_left (he k hk) hC)
+    _ = (C*Real.exp (-boundaryRate*R))*(∑k∈B,Real.exp (-boundaryRate*dist j.val.val k.val.val)) := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro k hk
+      ring
+    _ ≤ (C*Real.exp (-boundaryRate*R))*exponentialVolumeBound 4 boundaryRate := by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      exact (Finset.sum_le_univ_sum_of_nonneg (fun _ => (Real.exp_pos _).le)).trans
+        (sum_exp_coTree_dist_le n boundaryRate_pos j)
+    _ =_ := by unfold boundaryPatchDecay boundaryPatchCoefficient;dsimp only [C];ring
+
+
+
 end RelativeBackground
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField

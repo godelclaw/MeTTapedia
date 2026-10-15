@@ -5,7 +5,7 @@ import Mettapedia.ProbabilityTheory.FiniteWitnesses
 import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
-# Local reconstruction for the Wilson identity fiber
+# Local reconstruction for Wilson fibers
 
 The original normalized identity-fiber law supplies joint curvature tails.
 Finite witnesses pay orientations, overlap and protective layers without an
@@ -24,8 +24,12 @@ row of beta-normalized plaquette energies under the original identity-fiber
 law, including nearby and diagonal terms. Its positive rate, finite constant
 and coupling threshold precede every volume and coupling. No whole-volume
 small-chart conditioning remains, and a positive-variance plaquette survives.
-Arbitrary retained backgrounds, Gaussian comparison and repeated-scale
-observable transport require further estimates.
+For general retained fields, forced clipping preserves every local action
+correction. The compact normalizer has supported shells outside a fixed,
+clipped bad-curvature core, with exact conversion back to the small-Haar
+integrals. Original-measure marked joint tails pay selected bad witnesses.
+The complete coarse-averaged covariance row, its support-counting threshold,
+Gaussian comparison and repeated-scale transport require further estimates.
 -/
 
 set_option autoImplicit false
@@ -6220,6 +6224,418 @@ theorem replica_marked_mixed_bad_le (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
   rw [←Real.exp_nat_mul]
   congr 1
   ring
+
+
+/-! ## Protected relative fields and generated normalizer supports -/
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open SU2WilsonSmallField SU2WilsonSmallField.Spatial WilsonMaxwellBlock
+
+/-- Physical Wilson marks in the same relative coordinates. -/
+def groupPlaquette (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    (p : Plaquette 4 (doubleIndex n)) : C(Field n,ℝ) :=
+  (β • restrictMark n c (SU2WilsonAssembly.ScaleTwo.plaquetteAction p)).comp
+    ⟨fun v => v*u,continuous_id.mul continuous_const⟩
+
+lemma groupPlaquette_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    (p : Plaquette 4 (doubleIndex n)) : DependsOn (coTreePlaquetteSupport p) (groupPlaquette n β c u p) := by
+  intro v w h
+  simp only [groupPlaquette,ContinuousMap.comp_apply,ContinuousMap.coe_mk,ContinuousMap.smul_apply,
+    smul_eq_mul,restrictMark,SU2WilsonAssembly.ScaleTwo.plaquetteAction_apply]
+  apply congrArg (fun a : Fin 4 → SU2 => β*SU2WilsonBlockIntegration.potential (holonomy a))
+  funext i
+  apply sectionField_congr_at
+  intro l hl
+  change v l*u l=w l*u l
+  rw [h l (Finset.mem_filter.mpr ⟨Finset.mem_univ _,by
+    rw [hl];exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩⟩)]
+
+lemma log_groupWeight_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u v : Field n) :
+    Real.log (RelativeBackground.groupWeight n β c u v)=-(∑p : Plaquette 4 (doubleIndex n),groupPlaquette n β c u p v) := by
+  change Real.log (reducedWeight n β c (v*u))=_
+  rw [reducedWeight_eq_exp_action,Real.log_exp]
+  simp only [totalAction,ContinuousMap.sum_apply,groupPlaquette,ContinuousMap.comp_apply,
+    ContinuousMap.smul_apply,smul_eq_mul,restrictMark,ContinuousMap.coe_mk]
+  rw [←Finset.mul_sum]
+  ring
+
+/-- Clipping includes a prescribed core as well as large relative fields. -/
+def forcedClippedGroupField (n : ℕ) (r : ℝ) (C : Finset (CoTreeLink n)) (v : Field n) : Field n :=
+  pin C 1 (clippedGroupField n r v)
+
+lemma forcedClippedGroupField_core (n : ℕ) (r : ℝ) (C : Finset (CoTreeLink n))
+    (v : Field n) (l : CoTreeLink n) (hl : l∈C) : forcedClippedGroupField n r C v l=1 := by
+  simp [forcedClippedGroupField,pin,hl]
+
+lemma forcedClippedGroupField_good (n : ℕ) (r : ℝ) (C : Finset (CoTreeLink n))
+    (v : Field n) (l : CoTreeLink n) (hl : l∉C∪groupBad n r v) :
+    forcedClippedGroupField n r C v l=v l := by
+  have hC : l∉C := fun h => hl (Finset.mem_union_left _ h)
+  have hB : l∉groupBad n r v := fun h => hl (Finset.mem_union_right _ h)
+  simp only [forcedClippedGroupField,pin,hC,↓reduceIte]
+  exact clippedGroupField_good n r v l hB
+
+lemma measurable_forcedClippedGroupField (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (C : Finset (CoTreeLink n)) : Measurable (forcedClippedGroupField n r C) := by
+  apply measurable_pi_lambda
+  intro l
+  by_cases hl : l∈C
+  · simpa only [forcedClippedGroupField,pin,hl,↓reduceIte,Pi.one_apply,Function.comp_def] using (measurable_const (a:=(1:SU2)))
+  · simpa only [forcedClippedGroupField,pin,hl,↓reduceIte,Pi.one_apply,Function.comp_def] using
+      (measurable_pi_apply l).comp (measurable_clippedGroupField n hrπ)
+
+/-- Every action change caused by forced clipping factors out of a protected
+integration region, with no restriction on distant group fields. -/
+theorem log_groupWeight_forcedClipped_difference (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
+    (u : Field n) (C : Finset (CoTreeLink n)) (v w : Field n)
+    (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    Real.log (RelativeBackground.groupWeight n β c u (pin sᶜ v w))-
+      Real.log (RelativeBackground.groupWeight n β c u (pin sᶜ (forcedClippedGroupField n r C v) w))=
+      Real.log (RelativeBackground.groupWeight n β c u v)-Real.log (RelativeBackground.groupWeight n β c u (forcedClippedGroupField n r C v)) := by
+  have h := sum_local_difference_pin s (C∪groupBad n r v) coTreePlaquetteSupport
+    (fun p => groupPlaquette n β c u p) (groupPlaquette_local n β c u)
+    (fun p hp => bad_plaquette_disjoint_goodRegion n (C∪groupBad n r v) s hs p hp)
+    v (forcedClippedGroupField n r C v) w (fun l hl => (forcedClippedGroupField_good n r C v l hl).symm)
+  simp_rw [log_groupWeight_eq_sum]
+  linarith
+
+theorem groupWeight_pin_forcedClipped (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
+    (u : Field n) (C : Finset (CoTreeLink n)) (v w : Field n)
+    (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    RelativeBackground.groupWeight n β c u (pin sᶜ v w)=
+      (RelativeBackground.groupWeight n β c u v/RelativeBackground.groupWeight n β c u (forcedClippedGroupField n r C v))*
+        RelativeBackground.groupWeight n β c u (pin sᶜ (forcedClippedGroupField n r C v) w) := by
+  have h := congrArg Real.exp (log_groupWeight_forcedClipped_difference n β r c u C v w s hs)
+  simp only [Real.exp_sub,Real.exp_log (RelativeBackground.groupWeight_pos n β c u _)] at h
+  exact (div_eq_iff (RelativeBackground.groupWeight_pos n β c u _).ne').mp h
+
+/-- Exact forced-clipping factorization of the small-Haar marginal. -/
+theorem average_smallHaar_forcedClipped (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) (C : Finset (CoTreeLink n))
+    (v : Field n) (s : Finset (CoTreeLink n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (RelativeBackground.groupWeight n β c u) v=
+      (RelativeBackground.groupWeight n β c u v/RelativeBackground.groupWeight n β c u (forcedClippedGroupField n r C v))*
+        average (smallHaar r) sᶜ (RelativeBackground.groupWeight n β c u) (forcedClippedGroupField n r C v) := by
+  have := smallHaar_probability hr hrπ
+  simp only [average_apply]
+  simp_rw [groupWeight_pin_forcedClipped n β r c u C v _ s hs]
+  exact integral_const_mul _ _
+
+def forcedCompactField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (CoTreeLink n)) (v : Field n) : Spatial.CompactField n r :=
+  pin C (fun _ => compactZero hr.le) (compactClippedField n hr hrπ v)
+
+lemma forcedCompactField_core (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (CoTreeLink n)) (v : Field n) (l : CoTreeLink n) (hl : l∈C) :
+    forcedCompactField n hr hrπ C v l=compactZero hr.le := by
+  simp [forcedCompactField,pin,hl]
+
+lemma expField_forcedCompactField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (CoTreeLink n)) (v : Field n) :
+    expField n (closedBallPiInclusion r (forcedCompactField n hr hrπ C v))=forcedClippedGroupField n r C v := by
+  funext l
+  by_cases hl : l∈C
+  · simp [forcedCompactField,forcedClippedGroupField,pin,hl,expField,closedBallPiInclusion,compactZero]
+  · have h := congrFun (expField_compactClippedField n hr hrπ v) l
+    simpa only [forcedCompactField,forcedClippedGroupField,pin,hl,↓reduceIte,expField,closedBallPiInclusion] using h
+
+/-- A background-dependent core containing every independent link of each
+reference plaquette that violates the local curvature hypothesis. -/
+def referenceBadCore (n : ℕ) (c : CoarseConfig n) : Finset (CoTreeLink n) :=
+  Finset.univ.filter (fun l => ∃p : Plaquette 4 (doubleIndex n),l.val.val∈support p ∧
+    RelativeBackground.curvatureRadius<RelativeBackground.curvatureSize n c (referenceField n c) p)
+
+lemma referenceBadCore_admissible (n : ℕ) (c : CoarseConfig n) :
+    RelativeBackground.CurvatureAdmissible n c (referenceField n c) (referenceBadCore n c)ᶜ := by
+  rintro p ⟨l,hl,hp⟩
+  apply le_of_not_gt
+  intro hc
+  exact (Finset.mem_compl.mp hl) (Finset.mem_filter.mpr ⟨Finset.mem_univ _,p,hp,hc⟩)
+
+lemma referenceBadCore_witness (n : ℕ) (c : CoarseConfig n) (l : CoTreeLink n)
+    (hl : l∈referenceBadCore n c) {β B : ℝ} (hβ : 0<β)
+    (hB : 2*B≤β*RelativeBackground.curvatureRadius^2) :
+    ∃p : Plaquette 4 (doubleIndex n),l∈coTreePlaquetteSupport p ∧
+      B≤β*SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite p.1,p.2) c := by
+  obtain ⟨p,hp,hcurv⟩ := (Finset.mem_filter.mp hl).2
+  refine ⟨p,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hp⟩,?_⟩
+  have hr := RelativeBackground.curvatureRadius_pos
+  have he := RelativeBackground.curvatureSize_reference_le n c p
+  have hs : RelativeBackground.curvatureRadius^2≤
+      (RelativeBackground.curvatureSize n c (referenceField n c) p)^2 := by nlinarith
+  have hb := mul_le_mul_of_nonneg_left (hs.trans he) hβ.le
+  nlinarith
+
+open SU2WilsonBlockPilot SU2WilsonCoordinates StrongCouplingCrossing WilsonDyadicGeometry
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open Mettapedia.ProbabilityTheory.LogConcave Mettapedia.ProbabilityTheory.ConditionalMoments
+open Mettapedia.ProbabilityTheory.FiniteWitnesses
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonLocalResponse
+open SU2WilsonSmallField SU2WilsonSmallField.Spatial WilsonMaxwellBlock
+
+theorem average_smallHaar_eq_frozenPartition (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u₀ : Field n) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (CoTreeLink n)) (b : LogField n)
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (RelativeBackground.groupWeight n β c u₀) (expField n b)=
+      Real.exp (-(∑l∈sᶜ,Real.log (haarJacobian (b l))))*
+        (∫A in Metric.ball (0 : s → Vector) r,Real.exp (-RelativeBackground.translatedHamiltonian n β c u₀ (freezeCoordinates s b A)))/
+          (∫A in Metric.ball (0 : s → Vector) r,productJacobian A) := by
+  have := smallHaar_probability hr hrπ
+  let μ : Measure (s → Vector) := volume.restrict (Metric.ball 0 r)
+  let J := ∫A in Metric.ball (0 : s → Vector) r,productJacobian A
+  let C := ∑l∈sᶜ,Real.log (haarJacobian (b l))
+  let W := RelativeBackground.frozenGroupWeight n β c u₀ s (expField n b)
+  have hm := measurePreserving_pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))
+    (fun _ : s => smallHaar r) (fun _ => measurePreserving_smallHaar hrπ)
+  have hmap := integral_map (μ := Measure.pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))) hm.measurable.aemeasurable W.continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq,pi_cond_logHaar_ball_eq hr hrπ] at hmap
+  dsimp only
+  rw [average_apply,integral_pin_compl]
+  change (∫u,W u ∂Measure.pi (fun _ : s => smallHaar r))=_
+  rw [hmap,integral_tilted]
+  have hp : ∀ᵐA ∂μ,0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  have heJ : (∫A,Real.exp (Real.log (productJacobian A)) ∂μ)=J :=
+    integral_congr_ae (hp.mono (fun A hA => Real.exp_log hA))
+  change (∫A,(Real.exp (Real.log (productJacobian A))/(∫A,Real.exp (Real.log (productJacobian A)) ∂μ))*
+    W (fun l => expChart (A l)) ∂μ)=_
+  rw [heJ]
+  have hprod : (fun A : s → Vector => (Real.exp (Real.log (productJacobian A))/J)*W (fun l => expChart (A l)))=ᵐ[μ]
+      (fun A => Real.exp (-C)*Real.exp (-RelativeBackground.translatedHamiltonian n β c u₀ (freezeCoordinates s b A))/J) := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    have ha : ∀l : s,‖A l‖<Real.pi := by
+      intro l
+      have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+      exact ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+    have hW : W (fun l => expChart (A l))=Real.exp (-β*RelativeBackground.translatedAction n c u₀ (freezeCoordinates s b A)) := by
+      change reducedWeight n β c (Function.updateFinset (expField n b) s (fun l => expChart (A l))*u₀)=_
+      rw [←expField_freeze]
+      exact reducedWeight_eq_exp_action n β c _
+    rw [hW]
+    have hexp : Real.exp (Real.log (productJacobian A))*Real.exp (-β*RelativeBackground.translatedAction n c u₀ (freezeCoordinates s b A))=
+        Real.exp (-C)*Real.exp (-RelativeBackground.translatedHamiltonian n β c u₀ (freezeCoordinates s b A)) := by
+      rw [←Real.exp_add,←Real.exp_add]
+      congr 1
+      simp only [RelativeBackground.translatedHamiltonian,log_productJacobian_freeze_finset s b hb A ha,C]
+      ring
+    calc
+      _ = (Real.exp (Real.log (productJacobian A))*Real.exp (-β*RelativeBackground.translatedAction n c u₀ (freezeCoordinates s b A)))/J := by ring
+      _ = _ := by rw [hexp]
+  rw [integral_congr_ae hprod,integral_div,integral_const_mul]
+
+/-- Exact conversion of the retained-background small-Haar integral. The held
+Jacobian and product reference-volume correction remain explicit. -/
+theorem log_average_smallHaar_eq_compactLogNormalizer (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (CoTreeLink n)) (b : CompactField n r) :
+    let _ := smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (RelativeBackground.groupWeight n β c u) (expField n (closedBallPiInclusion r b)))=
+      RelativeBackground.compactLogNormalizer n β c u hr hrπ s b-
+        ∑l∈sᶜ,Real.log (haarJacobian (closedBallPiInclusion r b l))+
+          (s.card:ℝ)*haarReferenceLogRatio r := by
+  have := smallHaar_probability hr hrπ.le
+  dsimp only
+  have hb : ∀l∉s,‖closedBallPiInclusion r b l‖<Real.pi := fun l _ =>
+    ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b)).trans_lt hrπ
+  have hJ := integral_productJacobian_ball_pos (ι:=s) hr hrπ.le
+  have hpos := average_pos (smallHaar r) sᶜ (RelativeBackground.groupWeight n β c u) (RelativeBackground.groupWeight_pos n β c u) (expField n (closedBallPiInclusion r b))
+  rw [average_smallHaar_eq_frozenPartition n β c u hr hrπ.le s _ hb] at hpos ⊢
+  have hpos' := mul_pos hpos hJ
+  rw [div_mul_cancel₀ _ hJ.ne'] at hpos'
+  have hZ := (mul_pos_iff_of_pos_left (Real.exp_pos _)).mp hpos'
+  rw [Real.log_div (mul_ne_zero (Real.exp_ne_zero _) hZ.ne') hJ.ne',
+    Real.log_mul (Real.exp_ne_zero _) hZ.ne',Real.log_exp]
+  have he := RelativeBackground.neg_log_average_compact n β c u hr hrπ s b
+  change -RelativeBackground.compactLogNormalizer n β c u hr hrπ s b=
+    RelativeBackground.frozenLogPartition n β r c u s (closedBallPiInclusion r b)+_ at he
+  simp only [RelativeBackground.frozenLogPartition,volume_real_pi_ball_eq_pow hr,Real.log_pow,Fintype.card_coe] at he
+  rw [integral_productJacobian_ball_eq_pow hr,Real.log_pow,Fintype.card_coe]
+  unfold haarReferenceLogRatio
+  linarith
+
+lemma measurable_referenceBadCore (n : ℕ) : Measurable (referenceBadCore n) := by
+  apply measurable_to_countable'
+  intro B
+  have hm (l : CoTreeLink n) : MeasurableSet {c | l∈referenceBadCore n c} := by
+    simp only [referenceBadCore,Finset.mem_filter,Finset.mem_univ,true_and]
+    rw [Set.ofPred_exists]
+    apply MeasurableSet.iUnion
+    intro p
+    by_cases hp : l.val.val∈support p
+    · have href (k : Link 4 (doubleIndex n)) : Continuous (fun c : CoarseConfig n => WilsonBlockGauge.referenceLift c k) := by
+        unfold WilsonBlockGauge.referenceLift
+        split_ifs <;> fun_prop
+      have hc : Continuous (fun c : CoarseConfig n => RelativeBackground.curvatureSize n c (referenceField n c) p) := by
+        unfold RelativeBackground.curvatureSize RelativeBackground.backgroundPlaquette
+        simp only [sectionField_referenceField]
+        unfold StrongCouplingCrossing.holonomy
+        fun_prop
+      simpa only [hp,true_and] using (isOpen_lt continuous_const hc).measurableSet
+    · simp only [hp,false_and,Set.ofPred_false]
+      exact MeasurableSet.empty
+  have he : {c | referenceBadCore n c=B}=⋂l : CoTreeLink n,{c | (l∈referenceBadCore n c)↔l∈B} := by
+    ext c
+    simp only [Set.mem_ofPred_eq,Set.mem_iInter,Finset.ext_iff]
+  change MeasurableSet {c | referenceBadCore n c=B}
+  rw [he]
+  apply MeasurableSet.iInter
+  intro l
+  by_cases hl : l∈B
+  · simpa only [hl,iff_true] using hm l
+  · simpa only [hl,iff_false,Set.compl_ofPred] using (hm l).compl
+
+theorem heldNormalizer_remote_le (n : ℕ) {β r R : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤RelativeBackground.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (H Q : Finset (CoTreeLink n)) (hc : RelativeBackground.CurvatureAdmissible n c u Hᶜ) (j : CoTreeLink n)
+    (hHQ : Disjoint H Q) (hjH : j∉H) (hjQ : j∉Q) (b : CompactField n r)
+    (hfar : ∀k∈Q,R≤dist j.val.val k.val.val) :
+    |RelativeBackground.heldNormalizerAnchor n β c u hr hrπ (H∪Q) j b-RelativeBackground.heldNormalizerAnchor n β c u hr hrπ H j b|≤
+      4*β*r^2*RelativeBackground.boundaryPatchDecay R := by
+  have h := RelativeBackground.compact_held_patch_logNormalizer_le n hβ hr hrr hrπ c u H {j} Q hc
+    (by simpa only [Finset.disjoint_singleton_right] using hjH) hHQ
+    (by simpa only [Finset.disjoint_singleton_left] using hjQ) b
+  simp only [Finset.union_singleton,Finset.insert_union,Finset.sum_singleton] at h
+  have hβ0 := (RelativeBackground.couplingThreshold_pos.trans_le hβ).le
+  have hsum : (∑k∈Q,4*β*r^2*RelativeBackground.boundaryPartitionCoefficient*Real.exp (-RelativeBackground.covarianceRate*dist j.val.val k.val.val))≤
+      4*β*r^2*RelativeBackground.boundaryPatchDecay R := by
+    simp only [mul_assoc (4*β*r^2)]
+    rw [←Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (RelativeBackground.sum_boundary_coefficient_le n j Q R hfar) (by positivity)
+  have h' := h.trans hsum
+  unfold RelativeBackground.heldNormalizerAnchor
+  convert h' using 1
+  congr 1
+  ring
+
+/-- The core is held and clipped throughout every intermediate integral. -/
+theorem maskedNormalizerAnchor_localization_le (n : ℕ) {β r R : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤RelativeBackground.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (C T : Finset (CoTreeLink n)) (hc : RelativeBackground.CurvatureAdmissible n c u Cᶜ) (hCT : Disjoint C T)
+    (j : CoTreeLink n) (hjC : j∉C) (hjT : j∉T) (b : CompactField n r) :
+    |RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j b-
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall R j) j b|≤4*β*r^2*RelativeBackground.boundaryPatchDecay R := by
+  let H := C∪(T∩SU2WilsonLargeField.coTreeBall R j)
+  let Q := T\SU2WilsonLargeField.coTreeBall R j
+  have he : H∪Q=C∪T := by
+    ext k
+    simp only [H,Q,Finset.mem_union,Finset.mem_inter,Finset.mem_sdiff]
+    constructor
+    · rintro ((hC|⟨hT,_⟩)|⟨hT,_⟩)
+      · exact Or.inl hC
+      · exact Or.inr hT
+      · exact Or.inr hT
+    · rintro (hC|hT)
+      · exact Or.inl (Or.inl hC)
+      · by_cases hk : k∈SU2WilsonLargeField.coTreeBall R j
+        · exact Or.inl (Or.inr ⟨hT,hk⟩)
+        · exact Or.inr ⟨hT,hk⟩
+  have hHQ : Disjoint H Q := by
+    apply Finset.disjoint_left.mpr
+    intro k hk hk'
+    rcases Finset.mem_union.mp hk with hC|ht
+    · exact Finset.disjoint_left.mp hCT hC (Finset.mem_sdiff.mp hk').1
+    · exact (Finset.mem_sdiff.mp hk').2 (Finset.mem_inter.mp ht).2
+  have hjH : j∉H := by
+    intro hj
+    rcases Finset.mem_union.mp hj with hj|hj
+    · exact hjC hj
+    · exact hjT (Finset.mem_inter.mp hj).1
+  have hjQ : j∉Q := fun h => hjT (Finset.mem_sdiff.mp h).1
+  have hfar : ∀k∈Q,R≤dist j.val.val k.val.val := by
+    intro k hk
+    have hn := (Finset.mem_sdiff.mp hk).2
+    have hn' : ¬dist j.val.val k.val.val≤R := by
+      intro hd
+      apply hn
+      simpa only [SU2WilsonLargeField.coTreeBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm] using hd
+    exact (lt_of_not_ge hn').le
+  have hcH : RelativeBackground.CurvatureAdmissible n c u Hᶜ := hc.mono (by
+    intro l hl
+    exact Finset.mem_compl.mpr (fun hlC => (Finset.mem_compl.mp hl) (Finset.mem_union_left _ hlC)))
+  have h := heldNormalizer_remote_le n hβ hr hrr hrπ c u H Q hcH j hHQ hjH hjQ
+    (pin C (fun _ => compactZero hr.le) b) hfar
+  simpa only [he,H,RelativeBackground.maskedNormalizerAnchor] using h
+
+/-- Supported shell with the clipped retained-background core unchanged. -/
+def maskedNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C T : Finset (CoTreeLink n))
+    (j : CoTreeLink n) (b : CompactField n r) (R : ℝ) (m : ℕ) : ℝ :=
+  RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j) j b-
+    RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j) j b
+
+theorem maskedNormalizerShell_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T T' : Finset (CoTreeLink n)) (j : CoTreeLink n) (b b' : Spatial.CompactField n r)
+    {R : ℝ} (hR : 0≤R) (m : ℕ)
+    (hmask : T∩SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j=T'∩SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j)
+    (hfield : ∀l∈SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j,b l=b' l) :
+    maskedNormalizerShell n β c u hr hrπ C T j b R m=maskedNormalizerShell n β c u hr hrπ C T' j b' R m := by
+  have hmono : SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j⊆SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j :=
+    coTreeBall_mono (by norm_num) j
+  have hmask' : T∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j=T'∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j := by
+    have h := congrArg (fun S : Finset (CoTreeLink n) => S∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j) hmask
+    simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr hmono] using h
+  have hj := coTreeBall_self (by positivity : 0≤R+((m+1:ℕ):ℝ)) j
+  have hlocal (U : Finset (CoTreeLink n)) (hU : U⊆SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j) :
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C U j b=RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C U j b' := by
+    apply RelativeBackground.maskedNormalizerAnchor_local
+    intro l hl
+    rcases Finset.mem_insert.mp hl with rfl|hl
+    · exact hfield _ hj
+    · exact hfield l (hU hl)
+  unfold maskedNormalizerShell
+  rw [hlocal _ (Finset.inter_subset_right),hlocal _ (Finset.inter_subset_right.trans hmono),hmask,hmask']
+
+theorem sum_maskedNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : Spatial.CompactField n r) (R : ℝ) (N : ℕ) :
+    (∑m∈Finset.range N,maskedNormalizerShell n β c u hr hrπ C T j b R m)=
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+(N:ℝ)) j) j b-
+        RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall R j) j b := by
+  simpa only [maskedNormalizerShell,Nat.cast_zero,add_zero] using
+    Finset.sum_range_sub (fun m : ℕ => RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j) j b) N
+
+theorem maskedNormalizerAnchor_eq_shell_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T : Finset (CoTreeLink n)) (j : CoTreeLink n) (b : Spatial.CompactField n r) (R : ℝ) (N : ℕ)
+    (hcover : ∀k∈T,dist j.val.val k.val.val≤R+(N:ℝ)) :
+    RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j b=
+      RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall R j) j b+
+        ∑m∈Finset.range N,maskedNormalizerShell n β c u hr hrπ C T j b R m := by
+  rw [sum_maskedNormalizerShell]
+  have hT : T∩SU2WilsonLargeField.coTreeBall (R+(N:ℝ)) j=T := Finset.inter_eq_left.mpr
+    (fun k hk => Finset.mem_filter.mpr ⟨Finset.mem_univ _,hcover k hk⟩)
+  rw [hT]
+  ring
+
+
+theorem abs_maskedNormalizerShell_le (n : ℕ) {β r : ℝ} (hβ : RelativeBackground.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤RelativeBackground.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n)
+    (C T : Finset (CoTreeLink n)) (hc : RelativeBackground.CurvatureAdmissible n c u Cᶜ) (hCT : Disjoint C T)
+    (j : CoTreeLink n) (hjC : j∉C) (hjT : j∉T) (b : CompactField n r) (R : ℝ) (m : ℕ) :
+    |maskedNormalizerShell n β c u hr hrπ C T j b R m|≤8*β*r^2*RelativeBackground.boundaryPatchDecay (R+(m:ℝ)) := by
+  have h1 := maskedNormalizerAnchor_localization_le n (R:=R+(m:ℝ)) hβ hr hrr hrπ c u C T hc hCT j hjC hjT b
+  have h2 := maskedNormalizerAnchor_localization_le n (R:=R+((m+1:ℕ):ℝ)) hβ hr hrr hrπ c u C T hc hCT j hjC hjT b
+  have hβ0 := (RelativeBackground.couplingThreshold_pos.trans_le hβ).le
+  have hg : RelativeBackground.boundaryPatchDecay (R+((m+1:ℕ):ℝ))≤RelativeBackground.boundaryPatchDecay (R+(m:ℝ)) := by
+    unfold RelativeBackground.boundaryPatchDecay
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) RelativeBackground.boundaryPatchCoefficient_pos.le
+    have hη := RelativeBackground.boundaryRate_pos
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    nlinarith
+  have h3 := h2.trans (mul_le_mul_of_nonneg_left hg (by positivity : 0≤4*β*r^2))
+  unfold maskedNormalizerShell
+  calc
+    _ = |(RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j b-
+          RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+(m:ℝ)) j) j b)-
+        (RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C T j b-
+          RelativeBackground.maskedNormalizerAnchor n β c u hr hrπ C (T∩SU2WilsonLargeField.coTreeBall (R+((m+1:ℕ):ℝ)) j) j b)| := by congr 1;ring
+    _ ≤_ := (abs_sub _ _).trans (by nlinarith)
 
 end Retained
 

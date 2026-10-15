@@ -327,6 +327,27 @@ lemma abs_set_mixed_difference_le_sum {ι : Type*} [DecidableEq ι]
     rw [he,Finset.sum_insert ha]
     exact (abs_add_le _ _).trans (add_le_add hs hi)
 
+
+/-- Mixed differences only require estimates on subsets of the prescribed
+admissible domain. -/
+lemma abs_set_mixed_difference_le_sum_on {ι : Type*} [DecidableEq ι]
+    (F : Finset ι → ℝ) (c : ι → ι → ℝ) (U H A B : Finset ι)
+    (hH : H⊆U) (hA : A⊆U) (hB : B⊆U)
+    (hHA : Disjoint H A) (hHB : Disjoint H B) (hAB : Disjoint A B)
+    (hstep : ∀K : Finset ι,K⊆U → ∀a∈A,∀b∈B,a∉K → b∉K →
+      |F (insert b (insert a K))-F (insert a K)-F (insert b K)+F K|≤c a b) :
+    |F (H∪A∪B)-F (H∪A)-F (H∪B)+F H|≤∑a∈A,∑b∈B,c a b := by
+  have h := abs_set_mixed_difference_le_sum (fun K => F (K∩U)) c H A B hHA hHB hAB (by
+    intro K a ha b hb haK hbK
+    have haU := hA ha
+    have hbU := hB hb
+    have hs := hstep (K∩U) Finset.inter_subset_right a ha b hb
+      (fun h => haK (Finset.mem_inter.mp h).1) (fun h => hbK (Finset.mem_inter.mp h).1)
+    simpa only [Finset.insert_inter_of_mem haU,Finset.insert_inter_of_mem hbU] using hs)
+  simpa only [Finset.union_inter_distrib_right,Finset.inter_eq_left.mpr hH,
+    Finset.inter_eq_left.mpr hA,Finset.inter_eq_left.mpr hB] using h
+
+
 lemma sum_geometric_shift_le {q : ℝ} (hq0 : 0≤q) (hq : q<1) (N : ℕ) :
     (∑k∈Finset.range N,q^(k+1))≤q/(1-q) := by
   simp only [pow_succ,←Finset.sum_mul]
@@ -438,10 +459,10 @@ section FiniteActivation
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1800000
 /-- Complementing the integration set preserves a mixed finite difference. -/
-theorem abs_compl_set_mixed_difference_le {X : Type*} [Fintype X] [DecidableEq X]
+theorem abs_compl_set_mixed_difference_le_on {X : Type*} [Fintype X] [DecidableEq X]
     (F : Finset X → ℝ) (H A B : Finset X) (hHA : Disjoint H A) (hHB : Disjoint H B)
     (hAB : Disjoint A B) {C : ℝ}
-    (hbound : ∀K,Disjoint K A → Disjoint K B → |F (K∪A∪B)-F (K∪A)-F (K∪B)+F K|≤C) :
+    (hbound : ∀K,K⊆Hᶜ → Disjoint K A → Disjoint K B → |F (K∪A∪B)-F (K∪A)-F (K∪B)+F K|≤C) :
     |F (H∪A∪B)ᶜ-F (H∪A)ᶜ-F (H∪B)ᶜ+F Hᶜ|≤C := by
   let K := (H∪A∪B)ᶜ
   have hKA : Disjoint K A := by
@@ -470,12 +491,25 @@ theorem abs_compl_set_mixed_difference_le {X : Type*} [Fintype X] [DecidableEq X
     have h2 : x∈H → x∉B := fun hx hy => Finset.disjoint_left.mp hHB hx hy
     simp only [K,Finset.mem_union,Finset.mem_compl]
     tauto
-  have h := hbound K hKA hKB
+  have hKH : K⊆Hᶜ := by
+    intro x hx
+    apply Finset.mem_compl.mpr
+    intro hxH
+    exact (Finset.mem_compl.mp hx) (Finset.mem_union_left _ (Finset.mem_union_left _ hxH))
+  have h := hbound K hKH hKA hKB
   rw [heAB,heA,heB] at h
   have he : F (H∪A∪B)ᶜ-F (H∪A)ᶜ-F (H∪B)ᶜ+F Hᶜ=
       F Hᶜ-F (H∪B)ᶜ-F (H∪A)ᶜ+F K := by dsimp only [K];ring
   rw [he]
   exact h
+
+theorem abs_compl_set_mixed_difference_le {X : Type*} [Fintype X] [DecidableEq X]
+    (F : Finset X → ℝ) (H A B : Finset X) (hHA : Disjoint H A) (hHB : Disjoint H B)
+    (hAB : Disjoint A B) {C : ℝ}
+    (hbound : ∀K,Disjoint K A → Disjoint K B → |F (K∪A∪B)-F (K∪A)-F (K∪B)+F K|≤C) :
+    |F (H∪A∪B)ᶜ-F (H∪A)ᶜ-F (H∪B)ᶜ+F Hᶜ|≤C := by
+  exact abs_compl_set_mixed_difference_le_on F H A B hHA hHB hAB
+    (fun K _ hKA hKB => hbound K hKA hKB)
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
