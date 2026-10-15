@@ -537,6 +537,72 @@ theorem expectation_directProject (n j : ℕ)
     (∫ c, directDensity n j W c) = (∫ U, (W * F) U) / (∫ U, W U)
   rw [directDensity_mul_directProject, integral_directDensity, integral_directDensity]
 
+/-- The actual normalized marginal after a finite number of lattice blocks. -/
+def directLaw (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) : Measure (Link 4 n → SU2) :=
+  normalizedLaw volume (directDensity n j W)
+
+lemma directLaw_probability (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀U,0<W U) : IsProbabilityMeasure (directLaw n j W) :=
+  isProbabilityMeasure_normalizedLaw volume _ (directDensity_pos n j W hW)
+
+/-- Every generated marginal retains the original partition function. -/
+lemma directLaw_eq (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) :
+    directLaw n j W=volume.withDensity (fun c => ENNReal.ofReal
+      (directDensity n j W c/(∫U,W U))) := by
+  simp only [directLaw,normalizedLaw,integral_directDensity]
+
+/-- The complete conditional law on the direct nested Haar fiber. -/
+def directConditionalLaw (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (c : Link 4 n → SU2) : Measure (ScaleFiber n j) :=
+  normalizedLaw (scaleFiberMeasure n j) ((W.comp (scaleAssembleMap n j)).curry c)
+
+lemma directConditionalLaw_probability (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀U,0<W U) (c : Link 4 n → SU2) : IsProbabilityMeasure (directConditionalLaw n j W c) :=
+  isProbabilityMeasure_normalizedLaw _ _ (fun f => hW (scaleAssemble n j c f))
+
+lemma integral_directConditionalLaw (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀U,0<W U) (F : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (c : Link 4 n → SU2) :
+    (∫f,F (scaleAssemble n j c f) ∂directConditionalLaw n j W c)=directProject n j W hW F c := by
+  exact integral_normalizedLaw _ _ (fun f => hW (scaleAssemble n j c f)) ((F.comp (scaleAssembleMap n j)).curry c)
+
+lemma integral_directLaw_directProject (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀U,0<W U) (F : C(Link 4 (scaleIndex n j) → SU2,ℝ)) :
+    (∫c,directProject n j W hW F c ∂directLaw n j W)=∫U,F U ∂normalizedLaw volume W := by
+  rw [directLaw,integral_normalizedLaw volume _ (directDensity_pos n j W hW),
+    integral_normalizedLaw volume W hW,expectation_directProject]
+
+lemma covariance_directConditionalLaw (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀U,0<W U) (F G : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (c : Link 4 n → SU2) :
+    _root_.ProbabilityTheory.covariance (fun f => F (scaleAssemble n j c f))
+      (fun f => G (scaleAssemble n j c f)) (directConditionalLaw n j W c)=
+        directProject n j W hW (F*G) c-directProject n j W hW F c*directProject n j W hW G c := by
+  exact covariance_normalizedLaw _ _ (fun f => hW (scaleAssemble n j c f))
+    ((F.comp (scaleAssembleMap n j)).curry c) ((G.comp (scaleAssembleMap n j)).curry c)
+
+lemma abs_directProject_le_directProject_abs (n j : ℕ)
+    (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (hW : ∀U,0<W U)
+    (F : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (c : Link 4 n → SU2) :
+    |directProject n j W hW F c|≤directProject n j W hW |F| c := by
+  exact abs_expectation_le_of_pointwise (scaleFiberMeasure n j)
+    ((W.comp (scaleAssembleMap n j)).curry c)
+    ((F.comp (scaleAssembleMap n j)).curry c)
+    ((|F|.comp (scaleAssembleMap n j)).curry c)
+    (fun f => hW (scaleAssemble n j c f)) (fun f => le_rfl)
+
+lemma integral_directLaw_abs_directProject_le (n j : ℕ)
+    (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (hW : ∀U,0<W U)
+    (F : C(Link 4 (scaleIndex n j) → SU2,ℝ)) :
+    (∫c,|directProject n j W hW F c| ∂directLaw n j W)≤
+      ∫U,|F U| ∂normalizedLaw volume W := by
+  change (∫c,(|directProject n j W hW F|) c ∂directLaw n j W)≤
+      ∫U,(|F|) U ∂normalizedLaw volume W
+  rw [directLaw,integral_normalizedLaw volume _ (directDensity_pos n j W hW),
+    integral_normalizedLaw volume W hW]
+  exact (expectation_mono volume _ _ _ (directDensity_pos n j W hW)
+    (fun c => abs_directProject_le_directProject_abs n j W hW F c)).trans_eq
+      (expectation_directProject n j W hW |F|)
+
+
 /-- Staged transport under the generated density agrees with one integral
 at every coupling; no interaction smallness is used. -/
 theorem directProject_succ (n j : ℕ)
@@ -661,6 +727,67 @@ theorem secondGeneratedCovariance_identity (n : ℕ) (β : ℝ)
     Q (P (F*G)) - Q (P F) * Q (P G)
   rw [map_sub]
   ring
+
+set_option backward.isDefEq.respectTransparency false in
+lemma secondGeneratedCovariance_eq_covariance (n : ℕ) (β : ℝ)
+    (F G : C(FineConfig (doubleIndex n),ℝ)) (c : CoarseConfig n) :
+    secondGeneratedCovariance n β F G c=
+      _root_.ProbabilityTheory.covariance
+        (fun f => projected (doubleIndex n) β F (scaleAssemble n 1 c f))
+        (fun f => projected (doubleIndex n) β G (scaleAssemble n 1 c f))
+        (directConditionalLaw n 1 (coarseDensity (doubleIndex n) β) c) := by
+  have h:=covariance_directConditionalLaw n 1 (coarseDensity (doubleIndex n) β)
+    (coarseDensity_pos (doubleIndex n) β) (projected (doubleIndex n) β F)
+    (projected (doubleIndex n) β G) c
+  convert! h.symm using 1
+  simp only [directProject_one,secondGeneratedCovariance,ContinuousMap.sub_apply,
+    ContinuousMap.mul_apply]
+
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Absolute averaging preserves the full second generated measure. The
+transported first remainder costs its original absolute coarse average. -/
+theorem expectation_abs_secondGeneratedCovariance_le (n : ℕ) (β : ℝ)
+    (F G : C(FineConfig (doubleIndex n),ℝ)) :
+    expectation volume (directDensity n 2 (fineDensity (doubleIndex n) β))
+      |secondGeneratedCovariance n β F G|≤
+    expectation volume (directDensity n 2 (fineDensity (doubleIndex n) β))
+      |directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) (F*G)-
+        directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F*
+        directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) G|+
+    expectation volume (coarseDensity (doubleIndex n) β)
+      |conditionalCovariance (doubleIndex n) β F G| := by
+  let W:=fineDensity (doubleIndex n) β
+  let V:=coarseDensity (doubleIndex n) β
+  let hW:=fineDensity_pos (doubleIndex n) β
+  let hV:=coarseDensity_pos (doubleIndex n) β
+  let P:=directProject n 2 W hW
+  let Q:=PairedLinks.blockedProject volume (blockIndexEquiv 4 n) V hV
+  let R:=conditionalCovariance (doubleIndex n) β F G
+  let A:=P (F*G)-P F*P G
+  have he (c : CoarseConfig n) : secondGeneratedCovariance n β F G c+Q R c=A c :=
+    congrArg (fun H : C(CoarseConfig n,ℝ) => H c) (secondGeneratedCovariance_identity n β F G)
+  have hQ (c : CoarseConfig n) : |Q R c|≤Q |R| c := by
+    exact abs_expectation_le_of_pointwise _
+      ((V.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+      ((R.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+      ((|R|.comp (PairedLinks.chartMap (blockIndexEquiv 4 n))).curry c)
+      (fun f => hV _) (fun f => le_rfl)
+  have hp (c : CoarseConfig n) : |secondGeneratedCovariance n β F G c|≤(|A|+Q |R|) c := by
+    change |secondGeneratedCovariance n β F G c|≤|A c|+Q |R| c
+    calc
+      _ =|A c-Q R c| :=by rw [←he];ring_nf
+      _ ≤|A c|+|Q R c| :=abs_sub _ _
+      _ ≤_ :=add_le_add_right (hQ c) _
+  have h:=expectation_mono volume (directDensity n 2 W)
+    |secondGeneratedCovariance n β F G| (|A|+Q |R|) (directDensity_pos n 2 W hW) hp
+  rw [expectation_add] at h
+  have htransport : expectation volume (directDensity n 2 W) (Q |R|)=expectation volume V |R| := by
+    simp only [directDensity_succ,directDensity_zero]
+    exact PairedLinks.expectation_blockedProject volume (blockIndexEquiv 4 n) V hV |R|
+  rw [htransport] at h
+  exact h
+
 
 set_option backward.isDefEq.respectTransparency false in
 theorem covariance_twoFluctuationMark_eq_direct (n : ℕ) (β : ℝ)

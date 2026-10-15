@@ -2743,6 +2743,125 @@ theorem totalAction_ge_coarse_relative (n : ℕ) (c : CoarseConfig n) (v : Field
   rw [block_sectionField] at h2
   linarith
 
+/-- Two rooted sections retain the ordered products at both lattice scales. -/
+def twoSectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    FineConfig (doubleIndex n) := sectionField (doubleIndex n) (sectionField n c v) w
+
+@[simp] lemma block_twoSectionField (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    blockField (twoSectionField n c v w)=sectionField n c v :=
+  block_sectionField (doubleIndex n) _ w
+
+@[simp] lemma block_block_twoSectionField (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    blockField (blockField (twoSectionField n c v w))=c := by
+  rw [block_twoSectionField,block_sectionField]
+
+/-- The actual nonlinear fine action pays both relative coordinate energies
+and the final coarse action, uniformly in volume and retained field. -/
+theorem twoSectionAction_lower (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    totalAction n c/64+relativeCoordinateAction n c v/65536+
+      relativeCoordinateAction (doubleIndex n) (sectionField n c v) w/8192≤
+        totalAction (doubleIndex (doubleIndex n)) (twoSectionField n c v w) := by
+  have h1:=totalAction_ge_coarse_relative n c v
+  have h0:=totalAction_ge_coarse_relative (doubleIndex n) (sectionField n c v) w
+  dsimp only [twoSectionField]
+  linarith
+
+/-- The matching upper comparison keeps the coarse action explicitly. -/
+theorem twoSectionAction_upper (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    totalAction (doubleIndex (doubleIndex n)) (twoSectionField n c v w)≤
+      512*relativeCoordinateAction (doubleIndex n) (sectionField n c v) w+
+        4096*relativeCoordinateAction n c v+64*totalAction n c := by
+  have h1:=totalAction_le_relativeCoordinateAction n c v
+  have h0:=totalAction_le_relativeCoordinateAction (doubleIndex n) (sectionField n c v) w
+  dsimp only [twoSectionField]
+  linarith
+
+/-- Reference-relative co-tree coordinates at both actual scales. -/
+def twoRelativeSection (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) :
+    FineConfig (doubleIndex n) :=
+  let v':=v*referenceField n c
+  let c':=sectionField n c v'
+  twoSectionField n c v' (w*referenceField (doubleIndex n) c')
+
+@[simp] lemma block_block_twoRelativeSection (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    blockField (blockField (twoRelativeSection n c v w))=c := by
+  simp only [twoRelativeSection,block_block_twoSectionField]
+
+@[simp] lemma relativeCoordinateAction_mul_reference (n : ℕ) (c : CoarseConfig n) (v : Field n) :
+    relativeCoordinateAction n c (v*referenceField n c)=coordinateAction n v := by
+  change coordinateAction n ((v*referenceField n c)*(referenceField n c)⁻¹)=_
+  rw [mul_inv_cancel_right]
+
+/-- Translation separates the two coordinate energies without changing
+any noncommutative multiplication order in the Wilson field. -/
+theorem twoRelativeAction_lower (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    totalAction n c/64+coordinateAction n v/65536+coordinateAction (doubleIndex n) w/8192≤
+      totalAction (doubleIndex (doubleIndex n)) (twoRelativeSection n c v w) := by
+  simpa only [twoRelativeSection,relativeCoordinateAction_mul_reference] using
+    twoSectionAction_lower n c (v*referenceField n c)
+      (w*referenceField (doubleIndex n) (sectionField n c (v*referenceField n c)))
+
+theorem twoRelativeAction_upper (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    totalAction (doubleIndex (doubleIndex n)) (twoRelativeSection n c v w)≤
+      512*coordinateAction (doubleIndex n) w+4096*coordinateAction n v+64*totalAction n c := by
+  simpa only [twoRelativeSection,relativeCoordinateAction_mul_reference] using
+    twoSectionAction_upper n c (v*referenceField n c)
+      (w*referenceField (doubleIndex n) (sectionField n c (v*referenceField n c)))
+
+
+/-- Both redundant gauge trees are integrated with their exact Haar factors.
+The first marginal is gauge invariant because the original integrand is. -/
+theorem integral_twoSection_invariant (n : ℕ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,
+      F (gaugeAct g U)=F U) :
+    (∫f : Fluctuation n,∫g : Fluctuation (doubleIndex n),
+      F (chart (doubleIndex n) (chart n (c,f),g)))=
+    ∫v : Field n,∫w : Field (doubleIndex n),F (twoSectionField n c v w) := by
+  let D:=PairedLinks.blockedDensity volume (blockIndexEquiv 4 (doubleIndex n)) F
+  have hD : ∀(g : Site 4 (doubleIndex n) → SU2) U,D (gaugeAct g U)=D U :=
+    blockedDensity_gauge (doubleIndex n) F hF
+  change (∫f : Fluctuation n,D (chart n (c,f)))=_
+  rw [integral_invariant n c D hD]
+  apply integral_congr_ae
+  filter_upwards [] with v
+  exact integral_invariant (doubleIndex n) (sectionField n c v) F hF
+
+/-- The background-dependent triangular translations retain product Haar;
+the finer reference is allowed to depend on the coarser fluctuation. -/
+theorem integral_twoRelativeSection (n : ℕ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ)) :
+    (∫v : Field n,∫w : Field (doubleIndex n),F (twoRelativeSection n c v w))=
+    ∫v : Field n,∫w : Field (doubleIndex n),F (twoSectionField n c v w) := by
+  have hinner (v : Field n) :
+      (∫w : Field (doubleIndex n),F (twoRelativeSection n c v w))=
+      ∫w : Field (doubleIndex n),F (twoSectionField n c (v*referenceField n c) w) := by
+    exact integral_mul_right_eq_self
+      (fun w : Field (doubleIndex n) => F (twoSectionField n c (v*referenceField n c) w))
+      (referenceField (doubleIndex n) (sectionField n c (v*referenceField n c)))
+  simp_rw [hinner]
+  exact integral_mul_right_eq_self
+    (fun v : Field n => ∫w : Field (doubleIndex n),F (twoSectionField n c v w))
+    (referenceField n c)
+
+theorem integral_twoRelativeSection_invariant (n : ℕ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,
+      F (gaugeAct g U)=F U) :
+    (∫f : Fluctuation n,∫g : Fluctuation (doubleIndex n),
+      F (chart (doubleIndex n) (chart n (c,f),g)))=
+    ∫v : Field n,∫w : Field (doubleIndex n),F (twoRelativeSection n c v w) := by
+  rw [integral_twoRelativeSection]
+  exact integral_twoSection_invariant n c F hF
+
+
 theorem coordinateAction_le_totalAction (n : ℕ) (v : Field n) :
     coordinateAction n v ≤ 4096*totalAction (doubleIndex n) (sectionField n 1 v) := by
   have h := gaugeFix_energy_le length length_conjugate (sectionField n 1 v) (block_sectionField n 1 v)
