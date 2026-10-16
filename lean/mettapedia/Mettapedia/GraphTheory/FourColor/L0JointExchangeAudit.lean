@@ -42,6 +42,27 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``ClosedComponentRegionPartition.partitionEquiv, []),
+    (``ClosedComponentRegionPartition.card_partition,
+      [``ClosedComponentRegionPartition.partitionEquiv]),
+    (``L0EssentialClosedComponent.inside_count_eq,
+      [``ComponentSupportTransport.closedComponentEquiv]),
+    (``L0EssentialClosedComponent.outside_count_eq,
+      [``ComponentSupportTransport.closedComponentEquiv]),
+    (``L0EssentialClosedComponent.closed_count_partition,
+      [``ClosedComponentRegionPartition.card_partition]),
+    (``L0EssentialClosedComponent.marked_star_inside, []),
+    (``L0EssentialClosedComponent.source_exchange_supplies_essential,
+      [``L0EssentialClosedComponent.inside_count_eq,
+       ``L0EssentialClosedComponent.outside_count_eq,
+       ``L0EssentialClosedComponent.closed_count_partition,
+       ``L0HiddenCircuitParity.exterior_parity_changes]),
+    (``L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange,
+      [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
+       ``L0MinimumMarkedRegion.marked_partner,
+       ``L0EssentialClosedComponent.source_exchange_supplies_essential,
+       ``L0MinimumMarkedRegion.minimum_rejects_nested_exchange,
+       ``L0MinimumMarkedRegion.marked_exchange_boundary_even]),
     (``JointMatchingPhase.closed_pair_sum, []),
     (``JointMatchingPhase.two_boundary_transport,
       [``JointMatchingPhase.closed_pair_sum]),
@@ -319,11 +340,7 @@ run_cmd do
        ``NestedKempeRegionExchange.confined_recolouring_decreases,
        ``KempeFaceRegionConnectivity.both_sides_connected]),
     (``L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange,
-      [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
-       ``L0MinimumMarkedRegion.marked_partner,
-       ``L0AffectedClosedComponent.source_exchange_supplies_affected,
-       ``L0MinimumMarkedRegion.minimum_rejects_nested_exchange,
-       ``L0MinimumMarkedRegion.marked_exchange_boundary_even]),
+      [``L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange]),
     (``NestedKempeRegionExchange.outside_active_untouched, []),
     (``NestedKempeRegionExchange.component_stays_inside,
       [``NestedKempeRegionExchange.outside_active_untouched]),
@@ -901,6 +918,10 @@ run_cmd do
     an exact nonempty set of original source faces, retaining every other circuit. \
     Strict facial descent holds under nesting. The actual class independently \
     supplies a least-area marked side, and its marked partner preserves it. \
+    Components wholly on its marked exterior chain cancel across conjugate \
+    colour pairs; wholly off-chain components retain their original pairs. \
+    Canonical parity therefore supplies a closed cross-pair component with \
+    an actual vertex off that chain, retained at the same class minimum. \
     At that minimum, the supplied closed exchange escapes the side. \
     The actual common-vertex shore omits the shared colour and has an even \
     primal cut, so it is never a five-cut. With two cyclic shores, cyclic \

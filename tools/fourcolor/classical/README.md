@@ -1,5 +1,19 @@
 # Classical Four Colour sources and compression baseline
 
+`L0EssentialClosedComponent.source_exchange_supplies_essential` strengthens
+the component supplied by canonical parity. Closed components wholly on
+the marked exterior chain cancel after interchanging the red/purple and
+blue/purple labels; those wholly off it retain their labels. Consequently
+the actual joint count change supplies a closed cross-pair component with
+both a marked-chain vertex and a vertex off the entire chain.
+`L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange`
+retains that vertex at the independently supplied whole-class minimum,
+together with the complete reached colouring, actual source switch and
+escaping facial side. The old escape theorem follows by projection.
+These are uniform counting and witness-supply laws, with no colouring
+table. They do not yet supply a finishing exchange, strict facial descent,
+forbidden small cut or native selection subclass.
+
 `FacialMatchingFlipLift.matching_flip_reachable` lifts every valid single
 facial hexagon matching flip on a finite simple spherical cubic map to the
 exact supplied second proper colouring. A joint binary cancellation law

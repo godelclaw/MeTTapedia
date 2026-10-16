@@ -854,6 +854,24 @@ the obstruction. Escape itself is not a contradiction or a small primal
 edge cut. The pentagonal/hexagonal geometry still has to resolve this case
 and its returns. No native subclass or coverage branch is declared closed.
 
+The supplied component can now be chosen to contain a vertex off the
+entire marked exterior chain. The proof retains the joint closed-component
+count across the red/blue switch. Components wholly on the chain transport
+with the red/purple and blue/purple pairs interchanged; those wholly off it
+retain their original pairs. If these exhausted the closed components,
+their joint total would be unchanged, contradicting the already proved
+canonical parity change. The component partition and transport have no
+size or length bound.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0EssentialClosedComponent.source_exchange_supplies_essential}
+The same whole-class minimum supplies this off-chain vertex together with
+the reached complete field, shared interior edge, literal source switch
+and escaping facial side. No favourable meeting is supplied as an extra
+hypothesis.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange}
+This excludes a rearrangement supported entirely on the marked chain from
+being the only witness. An off-chain vertex still does not supply a
+finishing exchange, strict facial descent or a forbidden small edge cut.
+
 A boundary-changing exchange can leave this minimum's witness domain.
 Its intermediate E word is neither C nor D; a smaller region there is
 not yet a smaller canonical witness. One native replay makes this

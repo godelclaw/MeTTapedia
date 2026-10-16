@@ -297,6 +297,20 @@ boundary contained in one Kempe component saturates along that component;
 splitting a shore into dual components would give the same whole boundary
 for each piece and hence the same shore. Original source faces are retained.
 
+`L0EssentialClosedComponent.source_exchange_supplies_essential` strengthens
+the supplied meeting. Components wholly on the marked exterior chain
+transport with the red/purple and blue/purple pairs interchanged; components
+wholly off it retain their original pairs. If every closed component were
+of one of these two kinds, their joint total would be unchanged, contrary
+to the proved canonical parity change. Thus a supplied closed cross-pair
+component contains both a marked-chain vertex and a vertex off that chain.
+`L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange`
+retains this off-chain vertex in the same actual class-minimum consumer,
+with its literal source colouring, source switch and escaping facial side.
+The earlier escape theorem is a projection of this stronger result.
+No successful exchange, forbidden small cut or native selection subclass
+is supplied by the off-chain vertex alone.
+
 `L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange` supplies
 a least-area marked side over all genuinely reachable canonical fields,
 an actual closed cross-pair component meeting it, and that component's

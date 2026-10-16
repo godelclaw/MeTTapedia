@@ -3,6 +3,7 @@ import Mettapedia.GraphTheory.FourColor.L0ClosedCycleSourceLift
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity
 import Mettapedia.GraphTheory.FourColor.KempeBoundaryRigidity
+import Mettapedia.GraphTheory.FourColor.L0EssentialClosedComponent
 
 /-! # A minimum marked side in the actual exterior Kempe class
 
@@ -23,6 +24,7 @@ open L0PhysicalCircuitCount PortTangleKempeHistory NestedKempeRegionExchange
 open L0CanonicalObstruction L0RimCoclosure
 open L0SewnCircuitCount (source outside pathColors)
 open L0ClosedCycleSourceLift (observedEdge)
+open PortTangleCircuitMultigraph GoertzelV24PortTanglePrimalKempeGraph
 
 noncomputable section
 set_option autoImplicit false
@@ -411,10 +413,10 @@ theorem minimum_rejects_nested_exchange
   exact (Nat.not_le_of_gt card) (minimal smaller)
 
 /-- The permanent class supplies a least-area marked witness and an
-actual closed cross-pair exchange meeting it. Every facial side of that
-same exchange escapes the minimum. This locates the unresolved geometric
-case without postulating a favourable minimum or a progressing exchange. -/
-theorem trapped_class_supplies_escaping_exchange
+actual closed cross-pair exchange with a vertex off the entire marked
+chain. Every facial side of that same exchange escapes the minimum.
+Neither the minimum nor the off-chain meeting is an extra hypothesis. -/
+theorem trapped_class_supplies_essential_escaping_exchange
     (injective : Function.Injective (source O).endpoints)
     (sphere : BridgelessSphericalCubicMapData (source O))
     (two : OrbitFacesTwoSided (source O)) (proper : IsProper initial)
@@ -428,6 +430,8 @@ theorem trapped_class_supplies_escaping_exchange
         pair ≠ .redBlue ∧
         (∀ p, ¬ KempeConnected (outside O) w.field pair (.inl i) (.inr p)) ∧
         observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component ∧
+        (∃ off : V, (circuit (outside O) w.field pair).Reach ((outside O).vert (.inl i)) off ∧
+          ¬ L0MarkedSwitchSupport.markedVertices (outside O) w.field off) ∧
         ∃ Y : (w.full.bicoloredSubgraph pair.colors.1 pair.colors.2).ConnectedComponent,
           (∀ x, (w.full.swapOnKempeComponent pair.colors.1 pair.colors.2 Y)
             ((source O).edgeOf (composeDartEquiv x)) =
@@ -470,30 +474,66 @@ theorem trapped_class_supplies_escaping_exchange
     intro next
     rw [facesV]
     exact minC next
-  obtain ⟨after,pair,root,cross,active,noPort,marked⟩ :=
-    L0AffectedClosedComponent.source_exchange_supplies_affected O injective sphere two
+  obtain ⟨after,pair,junction,off,cross,closedAt,offReach,markedJ,offOutside⟩ :=
+    L0EssentialClosedComponent.source_exchange_supplies_essential O injective sphere two
       c.field c.proper shapeC matesC dp wordD matesD
-  obtain ⟨w,minW,rootActive,rootClosed,markedNow⟩ : ∃ w : Witness O initial base,
+  have currentProper : IsProper (L0AffectedClosedComponent.exchangeField
+      (outside O) cubic c.field c.proper after) := by
+    cases after
+    · exact c.proper
+    · exact dp
+  obtain ⟨root,active,based⟩ := PortTangleCircuitLocality.active_at_vertex (outside O) cubic
+    _ currentProper pair junction
+  have noPort := (PortTangleCircuitLocality.closedAt_iff_no_port (outside O) _ pair root active).mp
+    (by simpa only [based] using closedAt)
+  have marked : L0MarkedSwitchSupport.markedVertices (outside O) c.field ((outside O).vert root) :=
+    based ▸ markedJ
+  have offReachRoot : (circuit (outside O)
+      (L0AffectedClosedComponent.exchangeField (outside O) cubic c.field c.proper after) pair).Reach
+      ((outside O).vert root) off := based ▸ offReach
+  obtain ⟨w,minW,rootActive,rootClosed,markedNow,offReachNow,offOutsideNow⟩ : ∃ w : Witness O initial base,
       (∀ next : Witness O initial base, w.faces.card ≤ next.faces.card) ∧
       pairActiveDart w.field pair root ∧
       (∀ p, ¬ KempeConnected (outside O) w.field pair root (.inr p)) ∧
       (PortTangleCircuitMultigraph.circuit (outside O) w.field .redBlue).Reach
-        ((outside O).vert (.inr 0)) ((outside O).vert root) := by
+        ((outside O).vert (.inr 0)) ((outside O).vert root) ∧
+      (circuit (outside O) w.field pair).Reach ((outside O).vert root) off ∧
+      ¬ L0MarkedSwitchSupport.markedVertices (outside O) w.field off := by
     cases after
-    · exact ⟨c,minC,active,noPort,marked⟩
-    · refine ⟨v,minV,?_,?_,?_⟩
+    · exact ⟨c,minC,active,noPort,marked,offReachRoot,offOutside⟩
+    · refine ⟨v,minV,?_,?_,?_,?_,?_⟩
       · simpa only [L0AffectedClosedComponent.exchangeField,ite_true,fieldV] using active
       · simpa only [L0AffectedClosedComponent.exchangeField,ite_true,fieldV] using noPort
       · rw [fieldV]
         exact (L0MarkedSwitchSupport.rb_reach_iff (outside O) cubic c.field c.proper _ _).mp marked
+      · rw [fieldV]
+        exact offReachRoot
+      · rw [fieldV]
+        exact fun inside => offOutside
+          ((L0MarkedSwitchSupport.rb_reach_iff (outside O) cubic c.field c.proper _ _).mpr inside)
   have zero : pairActiveDart w.field .redBlue (.inr 0) := by
     change pairActiveColor .redBlue (word w.field 0)
     rw [w.shape]
     cases w.after
     · exact .inr rfl
     · exact .inl rfl
-  obtain ⟨i,activeI,_,markedI,closedI⟩ := L0JointCycleSupply.shared_interior_dart
-    (outside O) cubic w.field w.proper pair root rootActive rootClosed zero markedNow
+  obtain ⟨i,activeI,rbActiveI,markedI,closedI,sameVertex⟩ : ∃ i : I,
+      pairActiveDart w.field pair (.inl i) ∧ pairActiveDart w.field .redBlue (.inl i) ∧
+      KempeConnected (outside O) w.field .redBlue (.inr 0) (.inl i) ∧
+      (∀ p, ¬ KempeConnected (outside O) w.field pair (.inl i) (.inr p)) ∧
+      (outside O).vert (.inl i) = (outside O).vert root := by
+    obtain ⟨dart,hv,activeDart,rbActiveDart⟩ := PortTangleCircuitLocality.exists_shared_dart
+      (outside O) cubic w.field w.proper pair .redBlue ((outside O).vert root)
+    have joined := kempeConnected_of_active_of_vert_eq (outside O) w.field pair
+      rootActive activeDart hv.symm
+    have boundaryFree (p) : ¬ KempeConnected (outside O) w.field pair dart (.inr p) :=
+      fun path => rootClosed p (Relation.EqvGen.trans _ _ _ joined path)
+    have inMarked : KempeConnected (outside O) w.field .redBlue (.inr 0) dart := by
+      apply (PortTangleCircuitMultigraph.dart_reach_iff (outside O) w.field .redBlue zero rbActiveDart).mp
+      rwa [hv]
+    rcases dart with i | p
+    · exact ⟨i,activeDart,rbActiveDart,inMarked,boundaryFree,hv⟩
+    · exact (boundaryFree p (.refl _)).elim
   have shared : observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component := by
     have lifted := L0ClosedCycleSourceLift.connected_maps_to_one_source_component
       O w.field w.after w.full w.read .redBlue (.inr 0) zero (.inl i) markedI
@@ -511,8 +551,44 @@ theorem trapped_class_supplies_escaping_exchange
        KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ≠ 5 := by
     obtain ⟨n,size⟩ := evenCut
     omega
-  exact ⟨w,minW,pair,i,activeI,cross,closedI,shared,Y,read,F,nonemptyF,outsideF,
+  exact ⟨w,minW,pair,i,activeI,cross,closedI,shared,
+    ⟨off,sameVertex ▸ offReachNow,offOutsideNow⟩,Y,read,F,nonemptyF,outsideF,
     boundaryF,noNesting F boundaryF,evenCut,notFive⟩
+
+/-- Forgetting the off-chain vertex recovers the earlier escape theorem. -/
+theorem trapped_class_supplies_escaping_exchange
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O)) (proper : IsProper initial)
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last)) :
+    ∃ w : Witness O initial base,
+      (∀ next : Witness O initial base, w.faces.card ≤ next.faces.card) ∧
+      ∃ pair : TaitColorPair, ∃ i : I, ∃ active : pairActiveDart w.field pair (.inl i),
+        pair ≠ .redBlue ∧
+        (∀ p, ¬ KempeConnected (outside O) w.field pair (.inl i) (.inr p)) ∧
+        observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component ∧
+        ∃ Y : (w.full.bicoloredSubgraph pair.colors.1 pair.colors.2).ConnectedComponent,
+          (∀ x, (w.full.swapOnKempeComponent pair.colors.1 pair.colors.2 Y)
+            ((source O).edgeOf (composeDartEquiv x)) =
+            Sum.elim (L0JointCycleSwitch.componentSwitch (outside O) w.field pair (.inl i) active).color
+              (FullereneL0ColourContract.oldField (fieldWord w.after) pathColors).color x) ∧
+          ∃ F : Finset (OrbitFace (source O)),
+            F.Nonempty ∧ base ∉ F ∧
+            (∀ d, (source O).edgeOf d ∈ w.full.kempeComponentSet pair.colors.1 pair.colors.2 Y ↔
+              Separates (source O) F d) ∧ ¬ F ⊆ w.faces ∧
+            Even ((source O).vertexSideEdgeBoundary
+              (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+               KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ∧
+            ((source O).vertexSideEdgeBoundary
+              (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+               KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ≠ 5 := by
+  obtain ⟨w,minW,pair,i,active,cross,closed,shared,_,rest⟩ :=
+    trapped_class_supplies_essential_escaping_exchange O initial base
+      injective sphere two proper noncrossing trapped
+  exact ⟨w,minW,pair,i,active,cross,closed,shared,rest⟩
 
 end
 end Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
