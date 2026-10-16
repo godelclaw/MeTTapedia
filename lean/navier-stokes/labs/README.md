@@ -75216,8 +75216,57 @@ all-space time-derivative statement is not claimed. Spatial smoothing is
 smooth at the common good times; the theorem asserts joint Lipschitz
 regularity, not all-time smooth spatial derivatives of the representative.
 
-The next physical consumer is the positive-part energy estimate with
-partial diffusion, nonzero drift divergence and the growing barrier at
-infinity. That estimate, Gronwall and removal of the smoothing and barrier
-remain open. No original-data NS reserve is obtained from the fixed-kernel
-constants in these two modules.
+The following initial-bound and time-energy steps prepare the positive-part
+comparison. Spatial energy integration, Gronwall and removal of the smoothing
+and barrier remain open. No original-data NS reserve is obtained from the
+fixed-kernel constants in these modules.
+
+
+## CIV essential initial bounds and positive-excess time identity
+
+`MettapediaNS.CIVComparisonTrace` uses the actual nonnegative normalized
+kernel to prove
+
+    |q| <= M almost everywhere  =>  |q * eta_epsilon| <= M everywhere.
+
+Changing q on a null spatial set therefore cannot inflate the smoothed
+initial bound. At a common good initial time t0, the representative has
+this same bound, so its positive excess above M + sigma phi is zero
+whenever sigma and phi are nonnegative. The initial M can be the sharp
+essential bound of q(t0); it need not be replaced by the larger bound U
+over the whole time cylinder.
+
+The module separately transfers that uniform bound U to the continuous
+time representative at every time in the nondegenerate closed interval.
+For a coercive barrier
+
+    Psi(t,x) = M + sigma (phi(x) + K (t-t0)),
+    phi(x) >= ||x||,  sigma > 0,  M,K >= 0,
+
+the positive excess has support in the closed ball of radius U/sigma at
+every forward time. This is one explicit spatial region for time-space
+integration. The barrier's differential supersolution inequality is a
+separate obligation.
+
+`MettapediaNS.CIVPositivePartTime` reuses Mathlib's fundamental theorem
+for absolutely continuous functions. If f is Lipschitz and its derivative
+is the actual g almost everywhere, it derives integrability of the rate
+and the exact identity
+
+    (f(t)_+)^2 - (f(s)_+)^2 = integral_s^t 2 f(u)_+ g(u) du.
+
+At a crossing f=0, the positive-part function need not be differentiable;
+the zero factor in the squared-energy identity handles that case. For an
+affine barrier c*t+e, the integrand retains g-c. The combined weak-PDE
+consumer constructs the compatible field F and gives this identity at
+every spatial observation with
+
+    g = Delta_V(q * eta) - smoothedTransport(B,d,eta,q).
+
+It does not assume the time-energy identity on the weak solution. The
+pointwise identities have not yet been integrated in space to obtain the
+comparison energy inequality. That step must retain nonzero drift
+divergence, the partial-diffusion directions, and the actual commutator.
+The bounded chosen-representative assumptions of the preceding PDE
+consumer remain explicit. The full weak comparison and its adaptation to
+the paper's almost-everywhere Sobolev formulation are still open.

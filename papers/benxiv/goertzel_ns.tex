@@ -18196,6 +18196,36 @@ positive-part energy comparison remain formal obligations. The constants
 $C_\eta$ can grow like $\epsilon^{-2}$; they construct representatives
 and identify their evolution, and are not a uniform history budget.
 
+\paragraph{Initial essential bounds and the time-energy identity.}
+Normalized smoothing now preserves an almost-everywhere bound:
+$|q|\leq M$ almost everywhere implies $|q*\eta_\epsilon|\leq M$
+at every spatial point. Thus a common good initial time supplies the
+sharp essential initial bound, unaffected by values on null sets.
+Separately, time continuity transfers the cylinder's uniform bound $U$
+to the compatible representative at every time. For
+\[
+ \Psi(t,x)=M+\sigma\bigl(\phi(x)+K(t-t_0)\bigr),\qquad
+ \phi(x)\geq|x|,\quad \sigma>0,\quad M,K\geq0,
+\]
+the excess $(F-\Psi)_+$ vanishes initially and has support in
+$\overline B(U/\sigma)$ at every forward time. These initial and support
+statements are Lean-certified; the differential supersolution inequality
+for the particular choice $\phi(x)=\langle x\rangle$ remains separate.
+
+The actual weak equation also supplies the exact time-energy identity
+at every spatial observation:
+\[
+ \bigl(F(t,x)-ct-e\bigr)_+^2-
+ \bigl(F(s,x)-cs-e\bigr)_+^2
+ =2\int_s^t \bigl(F(u,x)-cu-e\bigr)_+\bigl(g_x(u)-c\bigr)\,du.
+\]
+The proof uses the fundamental theorem for absolutely continuous
+functions and allows crossings of the barrier. It retains the actual
+smoothed right-hand side and the barrier's time speed; no time-energy
+identity is assumed. Spatial energy integration with partial diffusion
+and nonzero drift divergence remains open, followed by Gronwall and
+removal of the regularization and barrier.
+
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
 \[
@@ -18401,7 +18431,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, compatible time representatives and their actual evolution in Lean; weak comparison open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, compatible evolution, initial bounds and time-energy identity in Lean; spatial comparison open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\

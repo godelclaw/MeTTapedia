@@ -73,9 +73,15 @@ convolution for almost every time and every spatial point.
 actual right-hand side and its time derivative almost everywhere at each
 spatial observation. A countable family of kernels admits common good
 times for all its observations; this is the trace compatibility needed
-for a sequential smoothing limit. Localization to the paper's
-almost-everywhere Sobolev hypotheses, the positive-part energy estimate,
-and the complete weak comparison remain explicit obligations.
+for a sequential smoothing limit.
+`CIVComparisonTrace` preserves sharp essential bounds through normalized
+smoothing, transfers the uniform bound to the representative, and proves
+initial vanishing and a uniform compact support for the positive excess.
+`CIVPositivePartTime` derives its exact squared-excess time identity from
+the actual weak PDE, retaining the moving barrier's speed and allowing
+crossings. Localization to the paper's almost-everywhere Sobolev
+hypotheses, spatial energy integration and the complete weak comparison
+remain explicit obligations.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a
