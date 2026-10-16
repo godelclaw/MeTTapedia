@@ -11,6 +11,7 @@ import MettapediaNS.CIVComparisonTrace
 import MettapediaNS.CIVPositivePartTime
 import MettapediaNS.CIVCubicTime
 import MettapediaNS.CIVMollifiedEnergy
+import MettapediaNS.CIVSpaceTimeEnergy
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1749,3 +1750,7 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpatialEnergy.cubic_spatial_energy_le
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifiedEnergy.growing_barrier_defect_nonneg
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifiedEnergy.mollified_cubic_energy_le
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeEnergy.stronglyMeasurable_rhs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeEnergy.integrate_cubic_increment
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeEnergy.weak_solution_has_integrated_cubic_identity

@@ -93,9 +93,13 @@ growing barrier, with the same right-hand side as the certified time
 equation. The barrier defect, commutator integrability and fixed excess
 support are derived from the stated drift and scalar bounds. Its error
 coefficient and support radius do not depend on the smoothing scale.
-Integrating this spatial estimate in time, removing the
-smoothing, and adapting the paper's almost-everywhere Sobolev hypotheses
-remain explicit obligations. These comparison ingredients do not supply
+`CIVSpaceTimeEnergy` derives integrability of the complete cubic time
+rate on the fixed cylinder and its exact space-time increment from the
+actual weak equation. Fubini uses the pointwise integral identity, without
+assuming one derivative exceptional set for all spatial points.
+Combining this increment with the spatial estimate, applying Gronwall,
+removing the smoothing, and adapting the paper's almost-everywhere Sobolev
+hypotheses remain explicit obligations. These comparison ingredients do not supply
 an original-data bound for arbitrary Navier--Stokes histories.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
