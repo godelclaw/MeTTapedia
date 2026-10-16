@@ -311,6 +311,21 @@ The earlier escape theorem is a projection of this stronger result.
 No successful exchange, forbidden small cut or native selection subclass
 is supplied by the off-chain vertex alone.
 
+`L0ClosedPhaseExchangeCuts.boundary_paths_contact_connected` uses the full
+red/blue phase freedom. Any red/blue-saturated vertex cut separating the
+two boundary-bearing paths can itself be switched: the root path and
+arbitrary closed components change while the other boundary path stays
+fixed. Permanent avoidance supplies the canonical packet in that complete
+phase. The joint count argument then forces an actual closed cross-pair
+component across the cut, in the seed or its cut phase. Consequently such
+components, over the actual canonical phases, connect the two boundary
+paths in their joint incidence relation. The independently supplied
+whole-class minimum retains this contact connection and reconstructs
+every complete phase with the same marked facial shore. The phases and
+components remain labelled by their complete fields. Incidence across
+different fields is not yet one compatible progressing exchange history;
+the useful-choice implication remains open.
+
 `L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange` supplies
 a least-area marked side over all genuinely reachable canonical fields,
 an actual closed cross-pair component meeting it, and that component's

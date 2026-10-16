@@ -29,6 +29,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
+import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
 import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
 import Mettapedia.GraphTheory.FourColor.L0SourceParityReturnObstruction
 import Lean.Util.CollectAxioms
@@ -42,6 +43,31 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0EssentialClosedComponent.star_swap_supplies_crossing,
+      [``L0EssentialClosedComponent.inside_count_eq,
+       ``L0EssentialClosedComponent.outside_count_eq,
+       ``L0EssentialClosedComponent.closed_count_partition,
+       ``L0HiddenCircuitParity.exterior_parity_changes]),
+    (``L0ClosedPhaseExchangeCuts.CanonicalPhase.history, []),
+    (``L0ClosedPhaseExchangeCuts.CanonicalPhase.proper,
+      [``L0ClosedPhaseExchangeCuts.CanonicalPhase.history]),
+    (``L0ClosedPhaseExchangeCuts.CanonicalPhase.rb_activity,
+      [``GoertzelV24PortTangleCommonKempeWeb.pairActiveDart_switchRegion_iff]),
+    (``L0ClosedPhaseExchangeCuts.CanonicalPhase.partialSwap, []),
+    (``L0ClosedPhaseExchangeCuts.cutPhase, []),
+    (``L0ClosedPhaseExchangeCuts.phase_cut_supplies_crossing,
+      [``L0ClosedPhaseExchangeCuts.cutPhase,
+       ``L0EssentialClosedComponent.star_swap_supplies_crossing,
+       ``L0CanonicalExchangeLocks.exchange_mate_forced]),
+    (``L0ClosedPhaseExchangeCuts.boundary_paths_contact_connected,
+      [``L0ClosedPhaseExchangeCuts.phase_cut_supplies_crossing]),
+    (``L0ClosedPhaseExchangeCuts.phase_witness,
+      [``L0MinimumMarkedRegion.transport_same_pair,
+       ``L0ClosedPhaseExchangeCuts.CanonicalPhase.partialSwap]),
+    (``L0ClosedPhaseExchangeCuts.trapped_class_supplies_minimum_contacts,
+      [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
+       ``L0ClosedPhaseExchangeCuts.boundary_paths_contact_connected,
+       ``L0ClosedPhaseExchangeCuts.phase_witness]),
     (``ClosedComponentRegionPartition.partitionEquiv, []),
     (``ClosedComponentRegionPartition.card_partition,
       [``ClosedComponentRegionPartition.partitionEquiv]),
@@ -922,6 +948,11 @@ run_cmd do
     colour pairs; wholly off-chain components retain their original pairs. \
     Canonical parity therefore supplies a closed cross-pair component with \
     an actual vertex off that chain, retained at the same class minimum. \
+    The parity cut argument extends to any saturated red/blue vertex region. \
+    Closed cross-pair components across actual canonical red/blue phases \
+    connect the two boundary-bearing paths in their joint incidence relation. \
+    Each phase reconstructs the same least-area marked shore. This incidence \
+    connection is not asserted to be a successful compatible exchange history. \
     At that minimum, the supplied closed exchange escapes the side. \
     The actual common-vertex shore omits the shared colour and has an even \
     primal cut, so it is never a five-cut. With two cyclic shores, cyclic \

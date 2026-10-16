@@ -1,5 +1,20 @@
 # Classical Four Colour sources and compression baseline
 
+`L0ClosedPhaseExchangeCuts.boundary_paths_contact_connected` proves a
+stronger necessary interaction than one off-chain meeting. Any vertex cut
+saturated under red/blue reachability that separates the two boundary
+paths can be switched without selecting the other boundary path.
+Permanent avoidance forces the complete canonical boundary packet after
+that phase; parity then supplies a closed cross-pair component across the
+cut in one of the two actual fields. These components across canonical
+red/blue phases therefore connect the two boundary paths in their joint
+incidence relation. `trapped_class_supplies_minimum_contacts` independently
+supplies the connection at the same whole-class minimum. Every phase
+retains its complete colouring and reconstructs that same marked shore.
+The incidence connection is not a compatible finishing history: joining
+contacts observed in different complete fields still needs a proved
+exchange argument. No native selection or compression credit is claimed.
+
 `L0EssentialClosedComponent.source_exchange_supplies_essential` strengthens
 the component supplied by canonical parity. Closed components wholly on
 the marked exterior chain cancel after interchanging the red/purple and

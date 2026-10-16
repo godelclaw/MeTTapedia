@@ -138,81 +138,64 @@ theorem marked_star_inside (cubic : GoertzelV24PortTangleCutParity.IsCubic E)
 
 variable (O : OpenTangleData V I (Fin 6))
 
-/-- The closed component forced by canonical parity can be chosen to
-contain both a marked-chain vertex and a vertex off that entire chain.
-Components supported wholly on the chain cancel across conjugate pairs. -/
-theorem source_exchange_supplies_essential
+/-- A red/blue phase changing any saturated vertex region with the
+canonical boundary change forces a closed cross-pair component across
+that region. Closed components on either side cancel with their actual
+palette transport. The region need not be one marked component. -/
+theorem star_swap_supplies_crossing
     (injective : Function.Injective (source O).endpoints)
     (sphere : BridgelessSphericalCubicMapData (source O))
     (two : OrbitFacesTwoSided (source O))
-    (c : Coloring (outside O)) (cp : IsProper c)
-    (wordC : word c = fieldWord false)
+    (c d : Coloring (outside O)) (cp : IsProper c) (dp : IsProper d)
+    (wordC : word c = fieldWord false) (wordD : word d = fieldWord true)
     (matesC : ∀ pair, physicalMate (outside O) (exteriorCubic O sphere) c cp pair = fieldMate false pair)
-    (dp : IsProper (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false))
-    (wordD : word (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false) = fieldWord true)
-    (matesD : ∀ pair, physicalMate (outside O) (exteriorCubic O sphere)
-      (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false) dp pair = fieldMate true pair) :
+    (matesD : ∀ pair, physicalMate (outside O) (exteriorCubic O sphere) d dp pair = fieldMate true pair)
+    (S : V → Prop)
+    (saturated : ∀ v w, (circuit (outside O) c .redBlue).Reach v w → (S v ↔ S w))
+    (changed : ∀ x, S ((outside O).vert x) → d.color x = Color.swap red blue (c.color x))
+    (unchanged : ∀ x, ¬ S ((outside O).vert x) → d.color x = c.color x) :
     ∃ after : Bool, ∃ pair : TaitColorPair, ∃ v w : V,
       pair ≠ .redBlue ∧
-      ClosedAt (circuit (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair)
-        (BoundaryAt (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair) v ∧
-      (circuit (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair).Reach v w ∧
-      markedVertices (outside O) c v ∧ ¬ markedVertices (outside O) c w := by
+      ClosedAt (circuit (outside O) (if after then d else c) pair)
+        (BoundaryAt (outside O) (if after then d else c) pair) v ∧
+      (circuit (outside O) (if after then d else c) pair).Reach v w ∧ S v ∧ ¬ S w := by
   classical
   let T := outside O
-  let cubic := exteriorCubic O sphere
-  let d := sourceSwitch T cubic c cp false
-  let S := markedVertices T c
-  have zero : pairActiveDart c .redBlue (.inr 0) := by
-    change pairActiveColor .redBlue (word c 0)
-    rw [wordC]
-    exact .inr rfl
-  have zeroD : pairActiveDart d .redBlue (.inr 0) := (rb_activity T cubic c cp _).mp zero
+  have rbActive (x) : pairActiveDart c .redBlue x ↔ pairActiveDart d .redBlue x := by
+    change pairActiveColor .redBlue (c.color x) ↔ pairActiveColor .redBlue (d.color x)
+    by_cases hx : S (T.vert x)
+    · rw [changed x hx]
+      exact (pairActiveColor_swap_iff .redBlue (c.color x)).symm
+    · rw [unchanged x hx]
+  have rbReach := reach_iff_of_activity T c d .redBlue rbActive
   by_contra none
   have pure (after : Bool) (pair : TaitColorPair) (v : V)
-      (closed : ClosedAt (circuit T (exchangeField T cubic c cp after) pair)
-        (BoundaryAt T (exchangeField T cubic c cp after) pair) v)
-      (w : V) (path : (circuit T (exchangeField T cubic c cp after) pair).Reach v w) : S v ↔ S w := by
-    have avoidRB : pair = .redBlue → ¬ S v := by
-      rintro rfl inside
-      have reached : (circuit T (exchangeField T cubic c cp after) .redBlue).Reach v (T.vert (.inr 0)) := by
-        cases after
-        · exact GoertzelV24BoundaryEssentialGluing.Multigraph.reach_symm inside
-        · exact (rb_reach_iff T cubic c cp _ _).mp
-            (GoertzelV24BoundaryEssentialGluing.Multigraph.reach_symm inside)
-      exact closed _ reached ⟨0,by cases after <;> assumption,rfl⟩
-    constructor
-    · intro inside
-      by_contra outside
-      exact none ⟨after,pair,v,w,fun eq => avoidRB eq inside,closed,path,inside,outside⟩
-    · intro inside
-      by_contra outside
-      have closedW : ClosedAt (circuit T (exchangeField T cubic c cp after) pair)
-          (BoundaryAt T (exchangeField T cubic c cp after) pair) w :=
-        fun u tail => closed u (path.trans tail)
-      have reverse := GoertzelV24BoundaryEssentialGluing.Multigraph.reach_symm path
-      have notRB : pair ≠ .redBlue := by
-        intro eq
-        subst pair
-        have reached : (circuit T (exchangeField T cubic c cp after) .redBlue).Reach w (T.vert (.inr 0)) := by
-          cases after
-          · exact GoertzelV24BoundaryEssentialGluing.Multigraph.reach_symm inside
-          · exact (rb_reach_iff T cubic c cp _ _).mp
-              (GoertzelV24BoundaryEssentialGluing.Multigraph.reach_symm inside)
-        exact closedW _ reached ⟨0,by cases after <;> assumption,rfl⟩
-      exact none ⟨after,pair,w,v,notRB,closedW,reverse,inside,outside⟩
+      (closed : ClosedAt (circuit T (if after then d else c) pair)
+        (BoundaryAt T (if after then d else c) pair) v)
+      (w : V) (path : (circuit T (if after then d else c) pair).Reach v w) : S v ↔ S w := by
+    by_cases same : pair = .redBlue
+    · subst pair
+      cases after
+      · exact saturated v w path
+      · exact saturated v w ((rbReach v w).mpr path)
+    · constructor
+      · intro inside
+        by_contra outside
+        exact none ⟨after,pair,v,w,same,closed,path,inside,outside⟩
+      · intro inside
+        by_contra outside
+        exact none ⟨after,pair,w,v,same,
+          (fun u tail => closed u (path.trans tail)),reach_symm path,inside,outside⟩
   have before (pair : TaitColorPair) := closed_count_partition T c S pair (pure false pair)
   have after (pair : TaitColorPair) := closed_count_partition T d S pair (pure true pair)
-  have ins (pair : TaitColorPair) := inside_count_eq T c d S
-    (marked_star_inside T cubic c cp zero) pair
-  have outs (pair : TaitColorPair) := outside_count_eq T c d S
-    (unchanged_outside T cubic c cp zero) pair
-  have bc0 := L0BoundaryFreeComponentCount.count_with_closed T c false cubic cp wordC matesC 0
-  have bc1 := L0BoundaryFreeComponentCount.count_with_closed T c false cubic cp wordC matesC 1
-  have bc2 := L0BoundaryFreeComponentCount.count_with_closed T c false cubic cp wordC matesC 2
-  have ad0 := L0BoundaryFreeComponentCount.count_with_closed T d true cubic dp wordD matesD 0
-  have ad1 := L0BoundaryFreeComponentCount.count_with_closed T d true cubic dp wordD matesD 1
-  have ad2 := L0BoundaryFreeComponentCount.count_with_closed T d true cubic dp wordD matesD 2
+  have ins (pair : TaitColorPair) := inside_count_eq T c d S changed pair
+  have outs (pair : TaitColorPair) := outside_count_eq T c d S unchanged pair
+  have bc0 := L0BoundaryFreeComponentCount.count_with_closed T c false (exteriorCubic O sphere) cp wordC matesC 0
+  have bc1 := L0BoundaryFreeComponentCount.count_with_closed T c false (exteriorCubic O sphere) cp wordC matesC 1
+  have bc2 := L0BoundaryFreeComponentCount.count_with_closed T c false (exteriorCubic O sphere) cp wordC matesC 2
+  have ad0 := L0BoundaryFreeComponentCount.count_with_closed T d true (exteriorCubic O sphere) dp wordD matesD 0
+  have ad1 := L0BoundaryFreeComponentCount.count_with_closed T d true (exteriorCubic O sphere) dp wordD matesD 1
+  have ad2 := L0BoundaryFreeComponentCount.count_with_closed T d true (exteriorCubic O sphere) dp wordD matesD 2
   have before0 := before .redBlue
   have before1 := before .redPurple
   have before2 := before .bluePurple
@@ -235,8 +218,48 @@ theorem source_exchange_supplies_essential
   have total : exteriorTotal T d = exteriorTotal T c := by
     unfold exteriorTotal
     omega
+  have swapEquiv : ∀ a : Color, Color.swap red blue a = Equiv.swap red blue a := by decide +kernel
+  have partialSwap : ∀ x, d.color x = c.color x ∨ d.color x = Equiv.swap red blue (c.color x) := by
+    intro x
+    by_cases hx : S (T.vert x)
+    · exact .inr ((changed x hx).trans (swapEquiv _))
+    · exact .inl (unchanged x hx)
   exact exterior_parity_changes O injective sphere two c d cp dp wordC wordD matesC matesD
-    (L0ClosedComponentSupply.source_switch_pointwise O cubic c cp) (congrArg (fun n => n % 2) total)
+    partialSwap (congrArg (fun n => n % 2) total)
+
+/-- The closed component forced by canonical parity can be chosen to
+contain both a marked-chain vertex and a vertex off that entire chain.
+Components supported wholly on the chain cancel across conjugate pairs. -/
+theorem source_exchange_supplies_essential
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O))
+    (c : Coloring (outside O)) (cp : IsProper c)
+    (wordC : word c = fieldWord false)
+    (matesC : ∀ pair, physicalMate (outside O) (exteriorCubic O sphere) c cp pair = fieldMate false pair)
+    (dp : IsProper (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false))
+    (wordD : word (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false) = fieldWord true)
+    (matesD : ∀ pair, physicalMate (outside O) (exteriorCubic O sphere)
+      (sourceSwitch (outside O) (exteriorCubic O sphere) c cp false) dp pair = fieldMate true pair) :
+    ∃ after : Bool, ∃ pair : TaitColorPair, ∃ v w : V,
+      pair ≠ .redBlue ∧
+      ClosedAt (circuit (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair)
+        (BoundaryAt (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair) v ∧
+      (circuit (outside O) (exchangeField (outside O) (exteriorCubic O sphere) c cp after) pair).Reach v w ∧
+      markedVertices (outside O) c v ∧ ¬ markedVertices (outside O) c w := by
+  let T := outside O
+  let cubic := exteriorCubic O sphere
+  have zero : pairActiveDart c .redBlue (.inr 0) := by
+    change pairActiveColor .redBlue (word c 0)
+    rw [wordC]
+    exact .inr rfl
+  have saturated (v w : V) (path : (circuit T c .redBlue).Reach v w) :
+      markedVertices T c v ↔ markedVertices T c w :=
+    ⟨fun h => h.trans path,fun h => h.trans (reach_symm path)⟩
+  simpa only [exchangeField] using star_swap_supplies_crossing O injective sphere two
+    c (sourceSwitch T cubic c cp false) cp dp wordC wordD matesC matesD
+    (markedVertices T c) saturated (marked_star_inside T cubic c cp zero)
+    (unchanged_outside T cubic c cp zero)
 
 end Six
 end

@@ -91,6 +91,7 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
 import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
+import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
