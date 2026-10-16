@@ -29,12 +29,14 @@ def Separates (A : Finset (OrbitFace RS)) (d : RS.D) : Prop :=
 
 variable {RS}
 
+variable {α : Type*}
+
 /-- A two-colour edge outside a region bounded by one component has no
 endpoint incident with a selected face. A second circuit cannot enter at a
 boundary vertex, since the two active edges there already belong to the
 marked component. -/
 theorem outside_active_untouched (cubic : Cubic3 RS)
-    (C : RS.EdgeColoring Color) (a b : Color)
+    (C : RS.EdgeColoring α) (a b : α)
     (K : (C.bicoloredSubgraph a b).ConnectedComponent)
     (A : Finset (OrbitFace RS))
     (boundary : ∀ d, RS.edgeOf d ∈ C.kempeComponentSet a b K ↔ Separates RS A d)
@@ -67,7 +69,7 @@ theorem outside_active_untouched (cubic : Cubic3 RS)
 take a marked component outside that shore. The conclusion concerns the
 whole new component, rather than a chosen subpath. -/
 theorem component_stays_inside (cubic : Cubic3 RS)
-    (C D : RS.EdgeColoring Color) (a b : Color)
+    (C D : RS.EdgeColoring α) (a b : α)
     (K : (C.bicoloredSubgraph a b).ConnectedComponent)
     (A : Finset (OrbitFace RS))
     (boundary : ∀ d, RS.edgeOf d ∈ C.kempeComponentSet a b K ↔ Separates RS A d)

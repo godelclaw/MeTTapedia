@@ -2,6 +2,7 @@ import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
+import Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
@@ -33,6 +34,34 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``EvenFaceRegionBipartition.walk_parity_sum,
+      [``GoertzelV24WalkCycleParity.walkEdgeParity_cons]),
+    (``EvenFaceRegionBipartition.all_closed_walks_even,
+      [``GoertzelV24WalkFaceParityCut.exists_orbitFaceLabeling_eq_walkEdgeParity,
+       ``NestedKempeRegionExchange.face_side_subset,
+       ``EvenFaceRegionBipartition.walk_parity_sum]),
+    (``FacialMatchingPreparation.endpoint_colours,
+      [``FacialMatchingPreparation.endpoint_tags]),
+    (``FacialMatchingPreparation.face_component_colours,
+      [``FacialSixPortPlanarity.outside_matching_noncrossing,
+       ``FacialMatchingPreparation.primal_colours]),
+    (``FacialMatchingPreparation.preparation_or_odd_walk,
+      [``SimpleGraph.two_colorable_iff_forall_loop_even,
+       ``FacialMatchingPreparation.prepared_pattern]),
+    (``FacialMatchingPreparation.even_region_matching_flip,
+      [``EvenFaceRegionBipartition.colorable,
+       ``FacialMatchingPreparation.closure_contained,
+       ``NestedKempeRegionExchange.outside_active_untouched,
+       ``FacialMatchingPreparation.matching_flip,
+       ``FacialHexagonColourExchange.exists_actual_hex_flip]),
+    (``FacialMatchingPreparation.even_region_exterior_matching_flip,
+      [``FacialMatchingPreparation.even_region_matching_flip,
+       ``SimpleGraph.kempe_path_comp]),
+    (``FacialMatchingOddCycleObstruction.flipped_matching_one_per_vertex, []),
+    (``FacialMatchingOddCycleObstruction.no_source_field,
+      [``FacialMatchingOddCycleObstruction.oddCycleHom,
+       ``FacialMatchingOddCycleObstruction.cycle_avoids_matching,
+       ``SimpleGraph.chromaticNumber_cycleGraph_of_odd]),
     (``SimpleGraph.Coloring.componentCount_eq_of_chains,
       [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
     (``L0SourceParityReturnObstruction.actual_step,
@@ -712,5 +741,13 @@ run_cmd do
     Another literal native incidence admits a seven-component Ready-free \
     return between smaller-path fields with opposite sewn-source circuit \
     parities. A separate two-component history colours its larger rim. \
+    An even-faced region independently supplies bipartite facial support \
+    and compatible whole-component preparation for a matching-alternating \
+    hexagon. Its matching flip projects to the cut-open exterior, fixing \
+    every edge outside the region and retaining literal port colours. \
+    One preserved native incidence also has a genuine facial matching flip \
+    whose complement contains an odd nine-cycle; no proper source field \
+    realizes that matching. Zero discharging charge is not assumed to \
+    supply an even-faced region. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

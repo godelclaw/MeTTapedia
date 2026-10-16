@@ -347,6 +347,37 @@ The whole class is not permanently blocked. This rejects an unrestricted
 return-parity argument, not the stronger whole-class minimum strategy or
 unrestricted L0. The missing escaping-progress implication remains open.
 
+`FacialMatchingPreparation.even_region_exterior_matching_flip` supplies
+compatible preparation from a precise geometric domain. Three alternating
+edges of an actual facial hexagon have one colour. The surrounding region
+has connected facial exterior, even-length facial walks and boundary equal
+to a whole component of the other colour pair. Geometry supplies a
+bipartition of the relevant support and proves that shared components
+cannot receive contradictory preparation choices. An actual preparation
+history followed by the checked facial switch flips that one-colour
+matching on the face and preserves its membership on every other edge.
+Projection gives a genuine cut-open exterior history fixing every edge
+outside the region, including literal ports incident with the removed
+piece. Region and component sizes are unrestricted. In a fullerene, the
+even-face premise means all selected faces are hexagons; zero discharging
+charge does not supply it. This is a uniform local exchange with geometric
+supply of its colouring choices, not a proof of occurrence supply, marked
+facial descent or the L0 classwise selection theorem.
+
+`FacialMatchingOddCycleObstruction.flipped_matching_one_per_vertex` and
+`no_source_field` expose the genuine odd-face alternative. On the already
+preserved 58-vertex incidence, flipping one matching-alternating hexagon
+keeps exactly one matching edge at every vertex, but its complementary
+factor contains an odd nine-cycle. No proper source field realizes that
+matching, regardless of history length. The independent solver-free replay
+finds complementary circuit lengths 25, 9 and 24 and an odd facial-support
+cycle with a three-face shore containing one pentagon. Native rotations and
+these facial shores are program evidence; the perfect-matching incidence
+and universal colouring obstruction are kernel checked. Other exterior
+matching changes are permitted by L0, so this does not refute L0. No
+configuration certificate, coverage entry or global selection dependency
+has been removed.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

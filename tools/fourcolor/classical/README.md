@@ -1,5 +1,28 @@
 # Classical Four Colour sources and compression baseline
 
+`FacialMatchingPreparation.even_region_exterior_matching_flip` proves a
+uniform preparation and face exchange on an explicit even-faced region.
+Its boundary is a whole component of two colours, and three alternating
+edges of the selected hexagon have the third colour. Spherical geometry
+supplies the compatible shared component choices. The resulting actual
+exterior history fixes every edge outside the region and retains the same
+complete source witnesses. This holds without a region-size or chain-length
+bound. In a fullerene, the region must contain only hexagons; zero final
+discharging charge does not establish that premise. Occurrence supply,
+strict marked-side progress and L0 selection remain open.
+
+The [facial matching replay](facial-matching-preparation-replay.json) uses
+the existing 58-vertex source to show why the odd-face alternative matters.
+A single facial matching flip remains a perfect matching, but its complement
+has circuits of lengths 25, 9 and 24. `FacialMatchingOddCycleObstruction`
+kernel-checks one matching edge per source vertex and proves that no proper
+source field realizes it. The solver-free replay also extracts an odd
+support cycle with a connected three-face shore containing one pentagon.
+The native rotations and facial geometry are program checked. This
+obstructs that matching change, not unrestricted exterior L0 repair.
+No new native graph input or colouring table is added. Replay:
+`python3 tools/fourcolor/classical/check_facial_matching_preparation.py --check`.
+
 The [source-parity return replay](l0-source-parity-return-replay.json)
 rejects a proposed invariant for unrestricted excursions. One native
 58/62-vertex L0 occurrence has a seven-component exterior history avoiding

@@ -891,6 +891,39 @@ Ready-free returns, not a permanently blocked class or the class-minimum
 argument. Source parity still applies to histories admitting compatible
 smaller-source witnesses throughout.
 
+A uniform preparation law now applies to an explicit even-faced region.
+The map is finite, simple, spherical and cubic. The region has connected
+facial exterior and boundary equal to one whole red/purple component.
+Inside it, three alternating edges of a facial hexagon are blue; the
+other three may be red or purple. Geometry supplies a bipartition of
+the face and every relevant whole component. It then proves that two
+edges in the same preparation component cannot request contradictory
+switches. A genuine shared-component preparation makes the face
+bichromatic, and its facial switch flips the blue matching on those six
+edges. The same complete source witnesses project to an actual cut-open
+exterior history fixing every edge outside the region, including all
+ports of a removed piece outside it.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialMatchingPreparation.even_region_exterior_matching_flip}
+There is no bound on region size or component length. In a fullerene the
+even-face premise means that all selected faces are hexagons; zero final
+discharging charge does not supply it. This law does not prove that an
+eligible face occurs or that the marked region decreases.
+
+The odd-face alternative can obstruct the matching change itself. On
+the preserved $58$-vertex source, flipping one matching-alternating
+hexagon keeps exactly one matching edge at every vertex.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction.flipped_matching_one_per_vertex}
+Its complement acquires an odd nine-cycle. No proper source colouring can
+realize that matching, whatever recolouring history is allowed.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction.no_source_field}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/facial-matching-preparation-replay.json}{solver-free replay}
+checks residual circuit lengths $25,9,24$ and an odd support cycle with
+a connected three-face shore containing one pentagon. Its facial geometry
+is program checked; the incidence obstruction is kernel checked. This
+does not refute $L_0$, whose exterior repairs may change matching edges
+elsewhere. A useful coupled exchange across pentagonal regions, with
+proved classwise supply and strict progress, remains open.
+
 A solver-free replay checks an actual nested exchange with face counts
 $11\to6$. On a separate native $58/62$-vertex occurrence, both complete
 canonical packets coexist before and after the marked switch. One
