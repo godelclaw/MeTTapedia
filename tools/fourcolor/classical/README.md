@@ -4944,3 +4944,30 @@ length: the new marked component can acquire other darts.
 Geometric descent, a forbidden source separator, successful unrestricted
 L0 selection and native coverage remain open. This necessary supply and
 exchange add no colouring table, graph fixture or catalogue reduction.
+
+### Exact face translation of the supplied source exchange
+
+`L0ClosedCycleSourceLift.closed_component_is_single_source_switch` identifies
+the supplied exterior flip with one ordinary full-source Kempe switch.
+Its two complete readings use the same path witness. Properness forces
+every edge of the rooted source component to change, while connectivity
+of the original exterior component prevents the changed set from being
+several unrelated source components.
+
+`RotationKempeFaceTranslation.source_face_translation` transports the
+existing spherical face-potential theorem through faithful graph backing,
+including the actual component, edge identifiers and quotient faces.
+It fixes the complementary ambiguity by excluding a chosen base face.
+`L0JointFaceExchange.trapped_class_supplies_face_exchange` consumes both
+this bridge and the independently supplied joint cycle. It returns two
+complete source face potentials, related by adding the missing colour
+on a nonempty face set whose boundary is precisely the changed component.
+The shared actual edge lies on that boundary. Both source witnesses and
+the complete physical exterior histories remain retained.
+
+The red/blue support toggles along the entire switched cycle. Other
+red/blue circuits can merge into or split from the marked one; a formula
+for only that marked region would omit these changes. The exact face-set
+interface does not yet assert connected shores, useful descent or a small
+primal edge cut. This reuses the existing Tutte--Kauffman mathematics; it
+adds no new reduction, colouring table, graph fixture or coverage credit.

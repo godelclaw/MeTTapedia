@@ -244,6 +244,24 @@ new darts can enter the marked component. Geometric descent, a forbidden
 source separator and successful L0 selection remain open. No positive
 native-subclass goal success or catalogue reduction is credited.
 
+`L0ClosedCycleSourceLift.closed_component_is_single_source_switch` proves
+that this closed exterior operation is exactly one actual source Kempe
+component switch, rather than only a pointwise partial transposition.
+Properness forces the whole source component to change; connectivity of
+the original exterior component prevents several source components from
+being combined. The two full readings retain the actual changed edges.
+
+`L0JointFaceExchange.trapped_class_supplies_face_exchange` now applies the
+existing spherical face-potential theory to that same supplied operation.
+It returns a nonempty set of original source faces, excluding any chosen
+base face, and complete old/new potentials with the exact translation by
+the missing colour on that set. Its boundary consists precisely of the
+changed source edges, including the supplied shared dart. Every red/blue
+edge on the boundary toggles activity; every other edge keeps it. This
+retains all affected circuits when the marked curve merges or splits.
+The face-set interface does not assert connected shores, strict region
+descent or a small primal edge cut. The universal selection gap remains.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the

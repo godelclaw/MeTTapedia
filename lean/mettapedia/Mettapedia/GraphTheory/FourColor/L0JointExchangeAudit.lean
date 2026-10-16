@@ -17,6 +17,7 @@ import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
 import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
 import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
+import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -531,7 +532,23 @@ run_cmd do
        ``L0JointCycleSwitch.componentSwitch_history,
        ``L0JointCycleSwitch.componentSwitch_boundary,
        ``L0JointCycleSwitch.shared_dart_removed,
-       ``L0ClosedComponentSupply.complete])]
+       ``L0ClosedComponentSupply.complete]),
+    (``L0ClosedCycleSourceLift.connected_maps_to_one_source_component, []),
+    (``L0ClosedCycleSourceLift.closed_component_is_single_source_switch,
+      [``L0ClosedCycleSourceLift.connected_maps_to_one_source_component,
+       ``_root_.SimpleGraph.Coloring.component_changed_of_pointwise_swap]),
+    (``RotationKempeFaceTranslation.source_face_translation,
+      [``GoertzelV24KauffmanFacePotential.exists_colorFacePotential_of_tait,
+       ``GoertzelV24KauffmanFacePotential.exists_faceSet_separates_iff_mem_kempeComponent,
+       ``GoertzelV24KauffmanFacePotential.ColorFacePotential.translate,
+       ``GoertzelV24RotationSystemPrimalFaceTransport.graphFaceEquiv,
+       ``GoertzelV24RotationSystemKauffmanParity.graphEdgeColoring_swapOnKempeComponent]),
+    (``L0JointFaceExchange.cross_pair_toggle, []),
+    (``L0JointFaceExchange.trapped_class_supplies_face_exchange,
+      [``L0JointCycleSwitch.trapped_class_supplies_rerouting,
+       ``L0ClosedCycleSourceLift.closed_component_is_single_source_switch,
+       ``RotationKempeFaceTranslation.source_face_translation,
+       ``L0JointFaceExchange.cross_pair_toggle])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -572,5 +589,8 @@ run_cmd do
     literal sewn-source circuit counts, hidden-component transport and a \
     parity-supplied closed cross-pair cycle sharing an actual marked interior dart; \
     its actual boundary-neutral switch removes that dart from the marked component \
-    and retains both complete source colourings. No strict shortening is inferred. \
+    and retains both complete source colourings. That exterior operation lifts to \
+    exactly one source component and translates one complete face potential on \
+    an exact nonempty set of original source faces, retaining every other circuit. \
+    No strict shortening or small primal edge cut is inferred. \
     Universal exchange supply and unrestricted L0 selection remain open."
