@@ -1,5 +1,19 @@
 # Classical Four Colour sources and compression baseline
 
+The [native union-confinement replay](l0-union-confinement-replay.json)
+shows why the nested-region proof cannot simply use the union of two shores.
+An actual closed cross-pair switch is supported in that union and preserves
+all edges outside it. Its new marked component nevertheless leaves the union
+along a five-edge active path. `L0UnionConfinementObstruction` checks both
+actual component operations, complete source/exterior agreement and literal
+ports. Native rotation replay gives areas `8, 9, 15 → 20`. A different
+two-component history in the same union reaches marked area 2. This rejects
+confinement for the selected exchange, not existence of a useful exchange,
+whole-class minimality or unrestricted L0. Geometry and the alternative
+history are program checked; the component escape is kernel proved. No new
+graph or initial colouring data are added. Replay:
+`python3 tools/fourcolor/classical/check_l0_union_confinement.py --check`.
+
 The [seven-hexagon replay](hexagonal-patch-boundary-replay.json) rejects
 boundary-fixed mixing even in a connected bipartite hexagonal plane patch.
 Two proper edge colourings agree on all twelve ordered cofacial ports,

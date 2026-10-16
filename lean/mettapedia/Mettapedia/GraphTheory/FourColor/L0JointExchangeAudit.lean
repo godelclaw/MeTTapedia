@@ -5,6 +5,7 @@ import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction
 import Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction
 import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
+import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
@@ -36,6 +37,22 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0UnionConfinementObstruction.escapes_union,
+      [``SimpleGraph.Coloring.mem_component_along_chain,
+       ``L0UnionConfinementObstruction.after_apply,
+       ``L0UnionConfinementObstruction.exchange_iff]),
+    (``L0UnionConfinementObstruction.marked_inside_union,
+      [``L0UnionConfinementObstruction.marked_iff,
+       ``SimpleGraph.Coloring.kempeComponentSet_mk_eq_of_bicoloredSet_eq]),
+    (``L0UnionConfinementObstruction.exchange_inside_union, []),
+    (``L0UnionConfinementObstruction.unchanged_outside_union,
+      [``L0UnionConfinementObstruction.exchange_inside_union]),
+    (``L0UnionConfinementObstruction.before_reads_exterior, []),
+    (``L0UnionConfinementObstruction.after_reads_exterior,
+      [``L0UnionConfinementObstruction.before_reads_exterior,
+       ``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0UnionConfinementObstruction.actual_exterior_step, []),
+    (``L0UnionConfinementObstruction.ports_unchanged, []),
     (``HexagonalPatchBoundaryObstruction.transparent,
       [``SimpleGraph.Coloring.isTransparent_of_chains,
        ``HexagonalPatchBoundaryObstruction.chains_connected,
@@ -793,5 +810,9 @@ run_cmd do
     Kempe history joins them; all current components of the initial field \
     meet a port. Its literal rotations, hexagonal faces, incidence bridge \
     and ordered boundary are kernel checked. \
+    On the preserved native incidence, one closed cross-pair switch is \
+    supported in the union of two original shores but its new marked \
+    component leaves that union along a five-edge active path. Source and \
+    exterior histories share the same complete readings and port colours. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

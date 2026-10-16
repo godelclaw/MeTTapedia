@@ -407,6 +407,20 @@ on hexagonal patches, not unrestricted L0 reachability or the stronger
 whole-class minimum argument. A useful exchange may have to move the
 boundary and preserve the same complete exterior witnesses jointly.
 
+`L0UnionConfinementObstruction.escapes_union` rejects a direct extension of
+the nested-region argument. On the already preserved native incidence and
+field, both the marked component and a closed cross-pair component lie in
+the union of their two shores. Switching the latter changes nothing outside
+that union, but the new marked component leaves it along a five-edge active
+path. Source and exterior component operations, identical complete readings
+and fixed literal port colours are kernel checked. Independent native
+rotation replay gives shore areas 8 and 9, union area 15 and new marked area
+20. No graph or initial colouring data are added. The same union also supports a
+different two-component history reaching marked area 2; that control is
+program checked. Thus an arbitrary supplied cycle does not supply local
+confinement, while the existence of a useful joint choice is not refuted.
+Neither a permanently blocked class nor a whole-class minimum is exhibited.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One
