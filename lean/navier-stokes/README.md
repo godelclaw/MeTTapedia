@@ -56,8 +56,19 @@ space-time cylinders. These statements use chosen measurable
 representatives with uniform spatial bounds and the weak divergence
 identity at every time; their construction from the paper's
 almost-everywhere Sobolev hypotheses remains an explicit adapter.
-The weak time equation, time traces and partial-diffusion comparison remain
-separate from this spatial regularization step.
+`CIVPartialDiffusion` differentiates the genuine convolution in a selected
+family of directions. `CIVWeakTimeEquation` derives its weak time equation
+by testing the distributional PDE against a temporal test times a spatial
+kernel. `CIVTimeRegularization` then constructs a time-Lipschitz
+representative for each spatial observation from a bounded weak derivative.
+`CIVSmoothedTimeBound` supplies that bound from the complete PDE terms,
+including weak divergence, uniformly in the observation point. This last
+adapter uses bounded chosen representatives on the real time line and the
+weak equation on a larger interval. Its kernel-dependent constant can
+diverge as the smoothing radius tends to zero. Common spatial
+representatives, identification of their derivative and initial traces,
+localization to the paper's almost-everywhere hypotheses, and the
+positive-part comparison remain explicit obligations.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a

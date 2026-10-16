@@ -1,0 +1,32 @@
+{
+  "source": "https://arxiv.org/abs/2609.20803v2",
+  "checks": [
+    "kernel unit mass",
+    "kernel first moment",
+    "kernel second moment",
+    "affine actual scalar PDE",
+    "complete weak transport equals actual transport",
+    "omitting divergence adds a*q_epsilon",
+    "omitted divergence is a nonzero error",
+    "complete affine commutator",
+    "smoothed weak time equation sign",
+    "smoothed commutator equation sign",
+    "compact product test has zero weak PDE pairing",
+    "moving step left value",
+    "moving step right value",
+    "moving step first derivative at -1",
+    "moving step second derivative at -1",
+    "moving step first derivative at 1",
+    "moving step second derivative at 1",
+    "moving step solves the partially diffusive equation",
+    "partial diffusion retains only x derivatives",
+    "adding z diffusion would change the equation"
+  ],
+  "passed": 20,
+  "kernel": "rho(w)=15/16*(1-w^2)^2 on [-1,1], zero elsewhere; C1",
+  "affine_solution": "q(t,x)=exp(-2*a*t)*x^2+(1-exp(-2*a*t))/a; a>0",
+  "affine_commutator": "-2*a*epsilon**2*exp(-2*a*t)/7",
+  "moving_step": "q(t,x,z)=exp(-t)*cos(x)*H(z-c*t); diffusion in x only",
+  "scope": "exact scalar PDE fixtures; not Lean certification, NS histories or weak comparison",
+  "source_sha256": "60d262d72521f7304381d9c03bf204257fbd11b0e61e08519df6c0e3095cd7b4"
+}

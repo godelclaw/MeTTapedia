@@ -75064,9 +75064,96 @@ assumed divergence free. The scalar recovery requires unit mass, whereas
 the commutator limit uses cancellation rather than normalization.
 
 These results discharge the smoothing and space-time error part of the
-comparison proof for the stated representatives. They do not yet derive
-the weak time equation, its initial traces, the positive-part energy
-inequality or the complete comparison principle. There is no uniform
+comparison proof for the stated representatives. The weak time equation
+and its fixed-observation representative are developed in the next
+section. Initial traces, the positive-part energy inequality and the
+complete comparison principle remain open. There is no uniform
 convergence rate over arbitrary NS histories. The arbitrary-data original
 reserve, internally generated forcing and evolving symmetry defect remain
 physical obligations outside this regularization result.
+
+
+## CIV weak time equation and fixed-scale representatives
+
+The next part of [CIV Lemma 3.3](https://arxiv.org/abs/2609.20803v2)
+starts from the actual distributional equation, with diffusion in a
+specified subset of directions:
+
+    q_t + B.grad q = Delta_V q,
+    weak transport = div(B q) - d q,  d = div B.
+
+`MettapediaNS.CIVPartialDiffusion` defines Delta_V as a finite sum of genuine
+second directional derivatives. It proves compact support and smoothness
+of differentiated kernels, the reflection signs, and commutation with
+convolution. No spatial derivative of q is assumed. The paper uses an
+orthonormal coordinate subset; the convolution identities allow any fixed
+finite family of directions. Later barrier constants must respect that
+normalization.
+
+`MettapediaNS.CIVWeakTimeEquation` defines a weak solution through local
+integrability of the scalar, flux and divergence correction and tests
+against all compact smooth space-time functions. Inserting the actual
+product test zeta(t) eta(x-y) yields
+
+    integral [f_x(t) zeta'(t) + g_x(t) zeta(t)] dt = 0,
+    f_x = q * eta,
+    g_x = Delta_V(q * eta) - smoothedTransport(B,d,eta,q)
+        = Delta_V(q * eta) - B.grad(q * eta) + R_eta.
+
+Both equalities are Lean-certified for the stated spatial representatives.
+The weak solution definition assumes neither a time derivative nor a
+trace, energy inequality or comparison principle.
+
+`MettapediaNS.CIVTimeRegularization` mollifies this scalar equation in time.
+A translated test identifies the actual derivative of the time
+convolution. Positive unit-mass kernels preserve a bound |g_x| <= C;
+the resulting time smoothings are uniformly C-Lipschitz. Almost-everywhere
+convergence and a Lipschitz extension then give a representative F_x on
+each interval with a positive margin inside the equation domain.
+
+`MettapediaNS.CIVSmoothedTimeBound` derives the necessary derivative bound:
+
+    |g_x(t)| <= M (||Delta_V eta||_1 + L ||D eta||_1 + D ||eta||_1),
+    |q| <= M,  ||B|| <= L,  |d| <= D.
+
+It also derives measurability and local time integrability of the actual
+terms. The combined theorem supplies one Lipschitz constant for all x.
+Its present statement uses jointly measurable chosen representatives,
+globally bounded in time and space, continuous spatial B, spatial local
+integrability, and the weak equation on a larger open time interval. For
+each x it constructs F_x equal almost everywhere in time to q * eta.
+
+This is a fixed-kernel regularity statement. Its constant may grow like
+epsilon^(-2); it is neither a bound uniform in the smoothing radius nor an
+original-data NS allowance. The independent choices of F_x do not yet
+constitute a common smooth spatial representative. Identifying its weak
+derivative almost everywhere, initial traces, and adaptation to CIV's
+almost-everywhere, locally bounded hypotheses remain explicit tasks.
+The positive-part energy comparison and ancient-limit application remain
+unproved by these modules.
+
+`civ_weak_time.py` supplies twenty exact algebraic fixtures. For the local
+affine-drift solution
+
+    q(t,x) = exp(-2 a t) x^2 + (1-exp(-2 a t))/a,  a > 0,
+    B(x) = a x,  d = a,
+
+the actual weak transport equals the smoothed classical transport. The
+commutator is -2 a exp(-2 a t) epsilon^2/7. Omitting the divergence
+correction adds the false term a q_epsilon. An independently integrated
+compact product test verifies the adjoint time, transport, divergence
+and diffusion signs together. This affine solution and drift are not
+globally bounded; they test local identities only.
+
+A second fixture uses the bounded distributional solution
+
+    q(t,x,z) = exp(-t) cos(x) H(z-c t)
+
+on finite time intervals, with diffusion only in x. The transported jump
+in z is allowed. Its smoothed step solves the same equation, while adding
+z diffusion changes that equation. Endpoint checks justify gluing the
+polynomial transition to its constant exterior values. The explicit
+compact kernel is C1 and used for algebra only; the formal theorems use
+smooth compact kernels. These scalar fixtures are not NS evolutions.
+
+    python3 lean/navier-stokes/labs/civ_weak_time.py
