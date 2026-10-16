@@ -171,6 +171,22 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 /-!
 # Supplemental research checkpoint
 
+`FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
+law on finite simple spherical cubic maps. If two proper complete fields
+have passive matchings differing by one facial hexagon, they belong to the
+same physical Kempe class. Both fields read the same outside excursions.
+`JointMatchingPhase.two_boundary_transport` cancels paired binary readings
+on regions of arbitrary size; the hexagon adapter checks only the existing
+five noncrossing matchings and their interval geometry. Compatible whole
+components prepare the face, its actual switch flips the matching, and a
+final whole-component phase reaches the exact supplied endpoint. Restriction
+projects this history to the cut-open exterior. The other colours can change
+globally; fixed exterior colours are not asserted. The even-faced-region
+premise of the earlier protected-region preparation is unnecessary for this
+transport law. A valid flip or sequence reaching the L0 finishing domain
+still requires independent supply. No native selection or compression
+credit follows from the transport theorem alone.
+
 `L0NativeEndFaces.native_end_faces` derives two distinct source pentagons,
 each becoming a target hexagon, from native endpoint admission. All six
 ordered sectors belong to distinct actual source faces; only sectors two

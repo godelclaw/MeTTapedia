@@ -20,6 +20,7 @@ import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
+import Mettapedia.GraphTheory.FourColor.FacialMatchingFlipLift
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
@@ -41,6 +42,29 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``JointMatchingPhase.closed_pair_sum, []),
+    (``JointMatchingPhase.two_boundary_transport,
+      [``JointMatchingPhase.closed_pair_sum]),
+    (``FacialMatchingFlipLift.endpoint_phase, []),
+    (``FacialMatchingFlipLift.terminal_phase_law,
+      [``JointMatchingPhase.two_boundary_transport]),
+    (``FacialMatchingFlipLift.outside_phase,
+      [``FacialMatchingFlipLift.endpoint_phase]),
+    (``FacialMatchingFlipLift.outside_colours_second,
+      [``FacialMatchingFlipLift.outside_phase,
+       ``FacialMatchingFlipLift.terminal_phase_law]),
+    (``FacialMatchingFlipLift.component_colours,
+      [``FacialSixPortPlanarity.outside_matching_noncrossing,
+       ``FacialMatchingFlipLift.outside_colours_second]),
+    (``FacialMatchingFlipLift.prepared_pattern_second,
+      [``FacialMatchingFlipLift.component_colours]),
+    (``FacialMatchingFlipLift.matching_flip_reachable,
+      [``FacialMatchingFlipLift.prepared_pattern_second,
+       ``FacialHexagonColourExchange.exists_actual_hex_flip,
+       ``SimpleGraph.Coloring.mem_kempeClosure_of_pointwise_swap]),
+    (``FacialMatchingFlipLift.exterior_matching_flip_reachable,
+      [``FacialMatchingFlipLift.matching_flip_reachable,
+       ``SimpleGraph.kempe_path_comp]),
     (``L0LockedDiagonalBridge.initial_gradient, []),
     (``L0LockedDiagonalBridge.repaired_gradient,
       [``L0PathPreservationObstruction.repair_read]),
@@ -928,5 +952,12 @@ run_cmd do
     instead becomes equal, while the literal larger rim is coloured. \
     The embedded dual and its six-state vertex-colouring class are \
     independent program checks; no unrestricted selection follows. \
+    Any valid single facial hexagon flip of a passive matching now lifts \
+    to the complete supplied second proper field. The outside matching \
+    is derived from the same actual excursions; uniform binary region \
+    cancellation supplies compatible whole-component preparation. \
+    The history also projects to the cut-open exterior. No even-faced \
+    support region is required; the other colours can change globally. \
+    This supplies transport of valid flips, not a useful-flip selector. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

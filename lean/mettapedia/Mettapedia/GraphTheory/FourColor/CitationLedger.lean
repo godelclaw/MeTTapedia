@@ -32,6 +32,7 @@ import Mettapedia.GraphTheory.FourColor.FaceOrderExchange
 import Mettapedia.GraphTheory.FourColor.FaceRegionHullNode
 import Mettapedia.GraphTheory.FourColor.FaceSweepEdgeBudget
 import Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction
+import Mettapedia.GraphTheory.FourColor.FacialMatchingFlipLift
 import Mettapedia.GraphTheory.FourColor.FacialRollbackKempeRepair
 import Mettapedia.GraphTheory.FourColor.FacialRollbackLength
 import Mettapedia.GraphTheory.FourColor.FiniteImageBaseAudit

@@ -1,5 +1,22 @@
 # Classical Four Colour sources and compression baseline
 
+`FacialMatchingFlipLift.matching_flip_reachable` lifts every valid single
+facial hexagon matching flip on a finite simple spherical cubic map to the
+exact supplied second proper colouring. A joint binary cancellation law
+works on paired regions of arbitrary size; the six-port adapter retains
+only the five noncrossing matchings and their interval geometry. Actual
+outside paths supply the shared phases, and whole current components make
+the preparation, face flip and final transport. The history also projects
+to the cut-open exterior. This does not require an even-faced support
+region, but the other two colours can change globally. Supplying a valid
+flip that leads to L0 finishing remains open. The
+[deterministic replay](facial-matching-flip-lift-replay.json) reuses one
+existing native field: four matching-alternating face flips have proper
+endpoints and complete source/exterior histories; four others acquire odd
+complementary circuits and are rejected. No class census or colouring
+table is added. Replay:
+`python3 tools/fourcolor/classical/check_facial_matching_flip_lift.py --check`.
+
 `L0MinimumMarkedRegion.closed_phase_and_partner_at_minimum` derives an
 unbounded phase condition from permanent failure: every boundary-free
 red/blue component union and its actual marked partner retain the same

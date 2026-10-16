@@ -4897,6 +4897,71 @@
       "original_certificate_dependencies_removed": 0,
       "kernel_seconds_saved_credited": 0,
       "interpretation": "Necessary uniform information for the joint-exchange argument. Neither a disappearing shared dart nor the derived phase constraints supply strict facial descent or a useful choice by themselves."
+    },
+    {
+      "name": "Every valid facial hexagon matching flip lifts to the exact complete proper endpoint",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.JointMatchingPhase",
+        "Mettapedia.GraphTheory.FourColor.FacialMatchingFlipLift"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "uniform_laws": [
+        "Paired binary readings cancel on finite closed regions of arbitrary size, forcing compatible boundary phases.",
+        "Two proper complete fields on a finite simple spherical cubic map whose passive matchings differ on exactly one facial hexagon are physically Kempe-equivalent.",
+        "The same complete fields and a genuine component history restrict to the cut-open exterior."
+      ],
+      "proof_mechanism": "The actual cut supplies a noncrossing outside matching. Both complete fields transport their relative phase along its same actual excursions. Uniform paired-region cancellation supplies compatible original-component choices. Preparation, one facial switch and a final whole-component phase reach the exact endpoint.",
+      "remaining_finite_check": "The existing five noncrossing six-port matchings and their closed interval geometry; no binary-field or colouring table.",
+      "scope_limit": "A valid second matching and proper complete endpoint are required. No even-faced supporting region is required, and the other colours may change globally. This does not independently supply a valid or useful flip, strict marked-side descent, or native L0 selection.",
+      "receipt": "tools/fourcolor/classical/facial-matching-flip-lift-replay.json",
+      "program_replay": {
+        "existing_native_source_vertices": 58,
+        "existing_native_larger_vertices": 62,
+        "matching_alternating_faces": 8,
+        "valid_flips_lifted_to_complete_source_and_exterior_endpoints": 4,
+        "odd_complements_rejected": 4,
+        "new_graph_inputs": 0,
+        "new_initial_fields": 0,
+        "new_class_tables": 0
+      },
+      "new_source_bytes": {
+        "JointMatchingPhase": 3044,
+        "FacialMatchingFlipLift": 21272
+      },
+      "new_olean_bytes": {
+        "JointMatchingPhase": 74504,
+        "FacialMatchingFlipLift": 801624
+      },
+      "module_frontend_seconds": {
+        "JointMatchingPhase": 1.8,
+        "FacialMatchingFlipLift": 6.6
+      },
+      "audit_roots": 349,
+      "audit_dependency_declarations": 27131,
+      "allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "complete_Four_Colour_dependency": false,
+      "full_lane_jobs": 11530,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0,
+      "positive_native_L0_subclass_goal_success": false,
+      "universal_L0_selection_proved": false,
+      "universal_L0_refuted": false,
+      "headline_counts_unchanged": {
+        "configurations": 633,
+        "original_certificate_dependencies": 629,
+        "member_checks_replaced": 336,
+        "rule_labels": 32
+      },
+      "classical_regression": {
+        "passed": true,
+        "fresh_assembly_audit_modules": 7,
+        "scope": "Fresh seven-module assembly and audit replay using validated prepared pinned reference artifacts; not a full external-catalogue rebuild."
+      }
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",
