@@ -115,12 +115,24 @@ Applying the actual weak equation to the negative scalar then proves the
 two-sided comparison: for almost every initial time, every essential
 initial bound controls almost every later slice. The constant in the
 conclusion is the initial bound, not the larger assumed uniform bound.
-These statements still use bounded chosen representatives on the real
-time line and spatially Lipschitz drift. Adapting the paper's
-almost-everywhere Sobolev hypotheses, localizing the representatives in
-time, and deriving the ancient-decay consequence remain explicit
-obligations. The comparison does not supply an original-data bound for
-arbitrary Navier--Stokes histories.
+`CIVLocalComparison` removes the global-time bound requirement. It proves
+locality of the complete adjoint test operator and extends fields by zero
+outside the working interval without altering the weak equation there.
+The required spatial integrability follows from the measurable bounds.
+`CIVAncientComparison` then proves that an actual ancient weak solution
+with locally bounded chosen Lipschitz representatives vanishes if its
+uniform size tends to zero in the remote past. This includes the paper's
+polynomial decay condition. Good initial times are selected from
+positive-measure intervals, and a countable exhaustion covers the ancient
+domain. Continuous representatives and their continuous boundary traces
+also vanish. The local bounds may depend on the compact time interval.
+Constructing jointly measurable representatives from the paper's
+almost-everywhere Sobolev and essential-bound hypotheses remains an
+explicit adapter; these results do not yet certify all hypotheses of
+Lemma 3.3 as printed. The scalar equation has no stretching source. In
+the CIV application that simplification comes from its geometric limiting
+argument, which remains a separate obligation. The comparison does not
+supply an original-data bound for arbitrary Navier--Stokes histories.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a

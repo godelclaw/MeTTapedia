@@ -14,6 +14,8 @@ import MettapediaNS.CIVMollifiedEnergy
 import MettapediaNS.CIVSpaceTimeEnergy
 import MettapediaNS.CIVIntegratedComparison
 import MettapediaNS.CIVComparisonLimit
+import MettapediaNS.CIVLocalComparison
+import MettapediaNS.CIVAncientComparison
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1766,3 +1768,11 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_upper_comparison
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_neg
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_abs_comparison
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalComparison.testOperator_eq_zero_outside
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalComparison.weak_solution_restrict
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalComparison.weak_solution_abs_comparison_local
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientComparison.HasLocalBounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientComparison.weak_ancient_solution_eq_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientComparison.weak_ancient_solution_eq_zero_of_polynomial_decay
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientComparison.continuous_representative_eq_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientComparison.continuous_trace_eq_zero

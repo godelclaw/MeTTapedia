@@ -18106,9 +18106,10 @@ proves, for finite time and spatial regions $J,K$,
  \qquad
  \int_J\int_K|\mathcal R_\epsilon|^2\longrightarrow0.
 \]
-The statements use selected representatives satisfying the spatial bounds
-and weak divergence identity at every time. Constructing these from the
-paper's almost-everywhere Sobolev hypotheses is a remaining adapter.
+The statements use selected measurable representatives satisfying the
+spatial bounds. Weak divergence is needed only almost everywhere on the
+equation's time domain. Constructing the representatives from the paper's
+almost-everywhere Sobolev hypotheses is a remaining adapter.
 These convergence results supply no rate uniform over arbitrary fluid
 histories and no original-data payment by themselves.
 
@@ -18141,8 +18142,9 @@ time identifies the derivative of that convolution and bounds it by
 $C_\eta$. Passing the uniform Lipschitz bound to the almost-everywhere
 limit supplies, for each $x$, a $C_\eta$-Lipschitz representative on
 every strictly interior time interval. All these steps are certified
-for the stated representatives; the current combined theorem uses
-global time bounds and the weak equation on a larger open interval.
+for the stated representatives. This intermediate theorem uses global
+time bounds and the weak equation on a larger open interval; the local
+comparison below removes the bounds outside that interval.
 
 The exact checker \path{labs/civ_weak_time.py} tests the signs on
 $q=e^{-2at}x^2+(1-e^{-2at})/a$, $B=ax$, $d=a$, with $a>0$.
@@ -18191,10 +18193,10 @@ is smooth at the common good times. Its joint Lipschitz regularity does
 not assert all-time smooth spatial derivatives or one exceptional set
 for the time derivative at every spatial point.
 
-Localization to the paper's almost-everywhere Sobolev hypotheses and the
-positive-part energy comparison remain formal obligations. The constants
-$C_\eta$ can grow like $\epsilon^{-2}$; they construct representatives
-and identify their evolution, and are not a uniform history budget.
+Adaptation to the paper's almost-everywhere Sobolev hypotheses remains a
+formal obligation. The constants $C_\eta$ can grow like $\epsilon^{-2}$;
+they construct representatives and identify their evolution, and are not
+a uniform history budget.
 
 \paragraph{Initial essential bounds and the time-energy identity.}
 Normalized smoothing now preserves an almost-everywhere bound:
@@ -18209,8 +18211,10 @@ to the compatible representative at every time. For
 \]
 the excess $(F-\Psi)_+$ vanishes initially and has support in
 $\overline B(U/\sigma)$ at every forward time. These initial and support
-statements are Lean-certified; the differential supersolution inequality
-for the particular choice $\phi(x)=\langle x\rangle$ remains separate.
+statements are Lean-certified. For $\phi(x)=\langle x\rangle$, the
+certified gradient and directional Hessian bounds also prove the
+supersolution inequality when $K\ge P+\sum_j|V_j|^2$, where $|B|\le P$
+and the $V_j$ are the selected diffusion directions.
 
 The actual weak equation also supplies the exact time-energy identity
 at every spatial observation:
@@ -18222,9 +18226,61 @@ at every spatial observation:
 The proof uses the fundamental theorem for absolutely continuous
 functions and allows crossings of the barrier. It retains the actual
 smoothed right-hand side and the barrier's time speed; no time-energy
-identity is assumed. Spatial energy integration with partial diffusion
-and nonzero drift divergence remains open, followed by Gronwall and
-removal of the regularization and barrier.
+identity is assumed.
+
+\paragraph{Certified comparison and ancient vanishing.}
+The spatial comparison uses the cubic excess
+$E_3(t)=\int(F-\Psi)_+^3$. Its multiplier $(F-\Psi)_+^2$ is $C^1$
+through zero, so integration by parts retains the selected diffusion
+directions and the weak drift divergence. With $|d|\le D$, $|q|\le U$
+and $J_\epsilon(t)=\int_{\overline B(U/\sigma)}|\mathcal R_\epsilon|^2$,
+the actual weak equation gives
+\[
+ E_3(t)\le E_3(s)+(D+3U/2)\int_s^tE_3(u)\,du
+                    +\tfrac32\int_s^tJ_\epsilon(u)\,du.
+\]
+Continuity and integrability needed by Gronwall are derived from the
+identified evolution and fixed compact excess support. Since $E_3(s)=0$,
+\[
+ E_3(t)\le\tfrac32\exp\bigl((D+3U/2)(t-s)\bigr)
+                    \int_s^bJ_\epsilon(u)\,du,\qquad s\le t\le b.
+\]
+The coefficient and error ball are independent of $\epsilon$.
+Mean-square commutator convergence makes the right side vanish.
+Dominated convergence transfers the cubic excess to the original scalar;
+a countable sequence $\sigma\downarrow0$ removes the growing barrier.
+Applying the same weak equation to $-q$ yields sharp absolute comparison:
+for almost every initial time $s$, every essential bound $M\ge0$ on
+$|q(s)|$ bounds $|q(t)|$ for almost every later time and spatial point.
+The assumed cylinder bound $U$ does not replace $M$ in this conclusion.
+
+Bounds outside the working time interval are unnecessary. The complete
+adjoint test operator vanishes outside the time support of its compact
+test, including its time derivative. Extending the fields by zero
+therefore leaves the actual weak equation inside the interval unchanged.
+The local consumer derives the required spatial integrability directly
+from measurable bounds.
+
+For an ancient solution, the constants may vary with each compact time
+interval. Suppose its spatial essential bound tends to zero as
+$t\to-\infty$. A positive-measure early interval contains an initial
+time at which both this smallness and comparison hold. Comparison then
+bounds every prescribed later compact interval by that small value.
+Countable exhaustion in time and a countable sequence of bounds tending
+to zero prove $q=0$ almost everywhere. In particular, the polynomial
+decay in Lemma~3.3 suffices. Continuous representatives vanish on their
+open domains, as do their continuous traces on the closure. These
+conclusions are Lean-certified for the chosen Lipschitz representatives.
+
+Uniform spatial decay is essential. In an undiffused axial coordinate,
+$q(X,Z,t)=\varphi(Z-t)$ with smooth compactly supported nonzero
+$\varphi$ solves $\partial_tq+\partial_Zq=\Delta_Xq$.
+It tends to zero in the remote past at each fixed point, but its spatial
+supremum is constant. This scalar example rules out replacing uniform
+past decay by pointwise decay; it is not an NS blowup construction.
+The scalar comparison has no stretching source. CIV obtains that
+equation from its geometric ancient-limit argument, whereas arbitrary
+NS histories still require a payment for the retained source.
 
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
@@ -18411,13 +18467,23 @@ components, not assumed copies of the PDE theorem.
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
 At finite distance from the axis it also proves that the radial
-velocity vanishes. Zero limiting vorticity and the actual limiting
-divergence identities remain to be derived from the PDE limits.
+velocity vanishes. The actual weak limiting equations, their uniform
+past decay and the limiting divergence identities still have to be
+derived from the NS rescalings.
 \texttt{CIVTransportCommutator} and \texttt{CIVTransportConvergence}
 prove the spatial regularization step described above, including the
 actual convolution identity and local mean-square convergence. Their
-kernel bounds and $C^1$ weak-divergence identity are stated assumptions;
-the distributional time comparison is not a conclusion of these modules.
+kernel bounds and $C^1$ weak-divergence identity are stated assumptions.
+The subsequent mollifier, time, entropy and limit modules derive
+distributional comparison from the actual weak equation.
+\texttt{CIVLocalComparison} localizes its hypotheses in time, and
+\texttt{CIVAncientComparison} derives ancient vanishing, including
+continuous representatives and traces. Their bounds use chosen jointly
+measurable, spatially Lipschitz representatives. The adapter from the
+paper's almost-everywhere Sobolev and essential-bound assumptions is
+still open, so the complete printed hypotheses of Lemma~3.3 are not
+yet certified. None of these scalar bounds is an original-data reserve
+for arbitrary NS histories.
 The exact checker \path{labs/civ_geometry.py} verifies rescaling,
 incompressibility, stretching and integration-by-parts identities,
 and the angular-defect example; finite symbolic checks do not certify
@@ -18431,7 +18497,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, compatible evolution, initial bounds and time-energy identity in Lean; spatial comparison open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Comparison, ancient vanishing and continuous traces in Lean for chosen Lipschitz fields; Sobolev adapter open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
