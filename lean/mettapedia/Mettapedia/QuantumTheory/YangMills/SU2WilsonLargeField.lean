@@ -10489,3 +10489,1386 @@ theorem replicaBad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hr : 0<r)
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+
+/-! ## Protected two-scale integration and spatial counting -/
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonCoordinates WilsonPatchGeometry
+open SU2WilsonAssembly SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open CompactTransferGap WilsonBlockElimination WilsonPinnedIntegral WilsonLocalResponse
+open Mettapedia.ProbabilityTheory.ConditionalMoments Mettapedia.ProbabilityTheory.FiniteWitnesses
+open SU2WilsonSmallField.TwoScale
+open SU2WilsonSmallField.Spatial (compactZero)
+local instance (n : ℕ) : Fintype (Coordinate n) :=
+  ⟨Finset.univ.disjSum Finset.univ,by rintro (i|i) <;> simp⟩
+
+open Mettapedia.ProbabilityTheory.LogConcave
+open SU2WilsonSmallField (log_productJacobian_freeze_finset)
+open SU2WilsonSmallField.Spatial (haarReferenceLogRatio)
+open Retained (pairGood measurableSet_pairGood cond_pairGood pairGood_probability pairBad_probability)
+
+/-- Original physical plaquettes in the ordered composite group chart. -/
+def groupPlaquette (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) : C(GroupField n,ℝ):=
+  ⟨fun a=>β*plaquetteAction p (groupConfiguration n c a),by
+    have hp : Continuous (fun a : GroupField n=>(c,a)):=continuous_const.prodMk continuous_id
+    have hg:=(continuous_groupConfiguration n).comp hp
+    exact continuous_const.mul ((plaquetteAction p).continuous.comp hg)⟩
+
+lemma groupPlaquette_local (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    DependsOn (coordinateSupport n p) (groupPlaquette n β c p) :=by
+  intro a b hab
+  have he (i : Fin 4) : groupConfiguration n c a (linkAt p i)=groupConfiguration n c b (linkAt p i):=by
+    have hf:=sectionField_congr_at (doubleIndex n) 1 (fun l=>a (.inr l)) (fun l=>b (.inr l)) (linkAt p i) (by
+      intro j hj
+      apply hab (.inr j)
+      simp only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and]
+      rw [hj]
+      exact Finset.mem_image.mpr ⟨i,Finset.mem_univ _,rfl⟩)
+    have hm:=sectionField_congr_at n 1 (fun l=>a (.inl l)) (fun l=>b (.inl l))
+      (WilsonMaxwellBlock.lowerSite (linkAt p i).1,(linkAt p i).2) (by
+        intro j hj
+        apply hab (.inl j)
+        simp only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and]
+        rw [hj]
+        exact lower_linkAt_mem_support p i)
+    simp only [groupConfiguration,twoRelativeSection_eq_ordered,Pi.mul_apply,hf,referenceLift]
+    split_ifs <;> simp only [hm]
+  change β*plaquetteAction p (groupConfiguration n c a)=β*plaquetteAction p (groupConfiguration n c b)
+  simp only [plaquetteAction_apply]
+  rw [show (fun i=>groupConfiguration n c a (linkAt p i))=(fun i=>groupConfiguration n c b (linkAt p i)) from funext he]
+
+lemma log_groupWeight_eq_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (a : GroupField n) :
+    Real.log (groupWeight n β c a)= -∑p,groupPlaquette n β c p a :=by
+  change Real.log (fineDensity (doubleIndex n) β (groupConfiguration n c a))=_
+  rw [log_fineDensity_totalAction,totalAction_apply]
+  simp only [groupPlaquette,ContinuousMap.coe_mk,plaquetteAction_apply,←Finset.mul_sum]
+  ring
+
+/-- Coordinates outside the interaction collar of an arbitrary held set. -/
+def patternGoodRegion (n : ℕ) (B : Finset (Coordinate n)) : Finset (Coordinate n):=
+  Finset.univ.filter (fun j=>∀k∈B,10<dist (coordinatePosition n j) (coordinatePosition n k))
+
+lemma patternGoodRegion_disjoint (n : ℕ) (B : Finset (Coordinate n)) :
+    Disjoint (patternGoodRegion n B) B:=by
+  apply Finset.disjoint_left.mpr
+  intro j hj hB
+  have h:=(Finset.mem_filter.mp hj).2 j hB
+  norm_num only [dist_self] at h
+
+lemma bad_plaquette_disjoint_goodRegion (n : ℕ) (B s : Finset (Coordinate n)) (hs : s⊆patternGoodRegion n B)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (hp : ¬Disjoint (coordinateSupport n p) B) :
+    Disjoint (coordinateSupport n p) s :=by
+  obtain ⟨k,hkp,hkB⟩:=Finset.not_disjoint_iff.mp hp
+  apply Finset.disjoint_left.mpr
+  intro j hjp hjs
+  have h:=(Finset.mem_filter.mp (hs hjs)).2 k hkB
+  exact (not_lt_of_ge (coordinateSupport_dist_le n p hjp hkp)) h
+
+abbrev CurvatureWitness (n : ℕ):=
+  Plaquette 4 (doubleIndex (doubleIndex n)) ⊕ Plaquette 4 (doubleIndex n)
+
+def witnessFinePlaquette {n : ℕ} : CurvatureWitness n → Plaquette 4 (doubleIndex (doubleIndex n))
+  | .inl p=>p
+  | .inr p=>blockPlaquetteTile p (1,1)
+def witnessCoarseLabel {n : ℕ} (w : CurvatureWitness n) : Plaquette 4 n:=
+  secondCoarsePlaquetteLabel (witnessFinePlaquette w)
+
+def curvatureSupport (n : ℕ) : CurvatureWitness n → Finset (Coordinate n)
+  | .inl p=>coordinateSupport n p
+  | .inr p=>Finset.univ.filter (fun j=>dist (coordinatePosition n j) (blockPlaquetteBridge p)≤2)
+
+def curvatureBad (n : ℕ) (c : CoarseConfig n) : Finset (CurvatureWitness n):=
+  Finset.univ.filter (fun w=>referenceActionThreshold<plaquetteAction (witnessCoarseLabel w) c)
+def referenceBadCore (n : ℕ) (c : CoarseConfig n) : Finset (Coordinate n):=
+  (curvatureBad n c).biUnion (curvatureSupport n)
+
+/-- Both original action curvature and the changed middle-bridge correction
+are protected by one retained-background core. -/
+lemma referenceBadCore_admissible (n : ℕ) (c : CoarseConfig n) :
+    CurvatureAdmissible n c 1 1 (referenceBadCore n c)ᶜ :=by
+  apply curvatureAdmissible_reference_of_action_le
+  · intro p hp
+    obtain ⟨j,hj,hp⟩:=hp
+    apply le_of_not_gt
+    intro h
+    apply (Finset.mem_compl.mp hj)
+    apply Finset.mem_biUnion.mpr
+    refine ⟨.inl p,?_,hp⟩
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩
+  · intro p hp
+    obtain ⟨j,hj,hp⟩:=hp
+    apply le_of_not_gt
+    intro h
+    apply (Finset.mem_compl.mp hj)
+    apply Finset.mem_biUnion.mpr
+    exact ⟨.inr p,Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩,
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _,hp⟩⟩
+
+lemma card_witnessFinePlaquette_image (n : ℕ) (T : Finset (CurvatureWitness n)) :
+    T.card≤2*(T.image witnessFinePlaquette).card :=by
+  let f : T → {p // p∈T.image witnessFinePlaquette} × Bool:=
+    fun w=>(⟨witnessFinePlaquette w.val,Finset.mem_image.mpr ⟨w.val,w.property,rfl⟩⟩,
+      match w.val with | .inl _=>false | .inr _=>true)
+  have hf : Function.Injective f:=by
+    intro w z h
+    have he:=congrArg (fun x=>x.1.val) h
+    have hb:=congrArg Prod.snd h
+    apply Subtype.ext
+    rcases w with ⟨p,hp⟩
+    rcases z with ⟨q,hq⟩
+    cases p with
+    | inl p=>cases q with
+      | inl q=>exact congrArg Sum.inl he
+      | inr q=>simp [f] at hb
+    | inr p=>cases q with
+      | inl q=>simp [f] at hb
+      | inr q=>
+        apply congrArg Sum.inr
+        change blockPlaquetteTile p (1,1)=blockPlaquetteTile q (1,1) at he
+        have hh : (p,((1,1) : Fin 2 × Fin 2))=(q,((1,1) : Fin 2 × Fin 2)) :=
+          @blockPlaquetteTile_injective (doubleIndex n) (p,(1,1)) (q,(1,1)) he
+        exact congrArg Prod.fst hh
+  have h:=Fintype.card_le_of_injective f hf
+  simpa only [Fintype.card_prod,Fintype.card_coe,Fintype.card_bool,mul_comm] using h
+
+/-- Curvature and bridge witnesses have a controlled retained-label overlap. -/
+lemma card_witnessCoarseLabel_image (n : ℕ) (T : Finset (CurvatureWitness n)) :
+    T.card≤512*(T.image witnessCoarseLabel).card :=by
+  have h0:=card_witnessFinePlaquette_image n T
+  have h1:=card_secondCoarsePlaquetteLabel_image n (T.image witnessFinePlaquette)
+  rw [Finset.image_image] at h1
+  change (T.image witnessFinePlaquette).card≤256*(T.image witnessCoarseLabel).card at h1
+  omega
+
+
+
+def coordinateBall {n : ℕ} (t : ℝ) (j : Coordinate n) : Finset (Coordinate n):=
+  Finset.univ.filter (fun k=>dist (coordinatePosition n j) (coordinatePosition n k)≤t)
+lemma card_coordinateBall_bound {n : ℕ} (t : ℝ) (j : Coordinate n) :
+    (coordinateBall t j).card≤ballCardBound t:=by
+  let e : Coordinate n ↪ Link 4 (doubleIndex (doubleIndex n)):=⟨coordinatePosition n,coordinatePosition_injective n⟩
+  have hs : (coordinateBall t j).map e⊆linkBall t (coordinatePosition n j):=by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩:=Finset.mem_map.mp hk
+    exact mem_linkBall.mpr (Finset.mem_filter.mp hl).2
+  have h:=(Finset.card_le_card hs).trans (card_linkBall_bound t (coordinatePosition n j))
+  simpa only [Finset.card_map] using h
+lemma coordinateBall_mono {n : ℕ} {R R' : ℝ} (h : R≤R') (j : Coordinate n) :
+    coordinateBall R j⊆coordinateBall R' j:=by
+  intro k hk
+  exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,(Finset.mem_filter.mp hk).2.trans h⟩
+lemma coordinateBall_self {n : ℕ} {R : ℝ} (hR : 0≤R) (j : Coordinate n) : j∈coordinateBall R j:=by
+  simpa only [coordinateBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_self] using hR
+
+theorem heldNormalizer_remote_le (n : ℕ) {β r R : ℝ} (hβ : SU2WilsonSmallField.TwoScale.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤SU2WilsonSmallField.TwoScale.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n))
+    (H Q : Finset (Coordinate n)) (hc : SU2WilsonSmallField.TwoScale.CurvatureAdmissible n c u w₀ Hᶜ) (j : Coordinate n)
+    (hHQ : Disjoint H Q) (hjH : j∉H) (hjQ : j∉Q) (b : CompactField n r)
+    (hfar : ∀k∈Q,R≤dist (coordinatePosition n j) (coordinatePosition n k)) :
+    |SU2WilsonSmallField.TwoScale.heldNormalizerAnchor n β c u w₀ hr hrπ (H∪Q) j b-SU2WilsonSmallField.TwoScale.heldNormalizerAnchor n β c u w₀ hr hrπ H j b|≤
+      4*β*r^2*SU2WilsonSmallField.TwoScale.boundaryPatchDecay R := by
+  have h := SU2WilsonSmallField.TwoScale.compact_held_patch_logNormalizer_le n hβ hr hrr hrπ c u w₀ H {j} Q hc
+    (by simpa only [Finset.disjoint_singleton_right] using hjH) hHQ
+    (by simpa only [Finset.disjoint_singleton_left] using hjQ) b
+  simp only [Finset.union_singleton,Finset.insert_union,Finset.sum_singleton] at h
+  have hβ0 := (SU2WilsonSmallField.TwoScale.couplingThreshold_pos.trans_le hβ).le
+  have hsum : (∑k∈Q,4*β*r^2*SU2WilsonSmallField.TwoScale.boundaryPartitionCoefficient*Real.exp (-SU2WilsonSmallField.TwoScale.covarianceRate*dist (coordinatePosition n j) (coordinatePosition n k)))≤
+      4*β*r^2*SU2WilsonSmallField.TwoScale.boundaryPatchDecay R := by
+    simp only [mul_assoc (4*β*r^2)]
+    rw [←Finset.mul_sum]
+    exact mul_le_mul_of_nonneg_left (SU2WilsonSmallField.TwoScale.sum_boundary_coefficient_le n j Q R hfar) (by positivity)
+  have h' := h.trans hsum
+  unfold SU2WilsonSmallField.TwoScale.heldNormalizerAnchor
+  convert h' using 1
+  congr 1
+  ring
+
+/-- The core is held and clipped throughout every intermediate integral. -/
+theorem maskedNormalizerAnchor_localization_le (n : ℕ) {β r R : ℝ} (hβ : SU2WilsonSmallField.TwoScale.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤SU2WilsonSmallField.TwoScale.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n))
+    (C T : Finset (Coordinate n)) (hc : SU2WilsonSmallField.TwoScale.CurvatureAdmissible n c u w₀ Cᶜ) (hCT : Disjoint C T)
+    (j : Coordinate n) (hjC : j∉C) (hjT : j∉T) (b : CompactField n r) :
+    |SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C T j b-
+      SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall R j) j b|≤4*β*r^2*SU2WilsonSmallField.TwoScale.boundaryPatchDecay R := by
+  let H := C∪(T∩coordinateBall R j)
+  let Q := T\coordinateBall R j
+  have he : H∪Q=C∪T := by
+    ext k
+    simp only [H,Q,Finset.mem_union,Finset.mem_inter,Finset.mem_sdiff]
+    constructor
+    · rintro ((hC|⟨hT,_⟩)|⟨hT,_⟩)
+      · exact Or.inl hC
+      · exact Or.inr hT
+      · exact Or.inr hT
+    · rintro (hC|hT)
+      · exact Or.inl (Or.inl hC)
+      · by_cases hk : k∈coordinateBall R j
+        · exact Or.inl (Or.inr ⟨hT,hk⟩)
+        · exact Or.inr ⟨hT,hk⟩
+  have hHQ : Disjoint H Q := by
+    apply Finset.disjoint_left.mpr
+    intro k hk hk'
+    rcases Finset.mem_union.mp hk with hC|ht
+    · exact Finset.disjoint_left.mp hCT hC (Finset.mem_sdiff.mp hk').1
+    · exact (Finset.mem_sdiff.mp hk').2 (Finset.mem_inter.mp ht).2
+  have hjH : j∉H := by
+    intro hj
+    rcases Finset.mem_union.mp hj with hj|hj
+    · exact hjC hj
+    · exact hjT (Finset.mem_inter.mp hj).1
+  have hjQ : j∉Q := fun h => hjT (Finset.mem_sdiff.mp h).1
+  have hfar : ∀k∈Q,R≤dist (coordinatePosition n j) (coordinatePosition n k) := by
+    intro k hk
+    have hn := (Finset.mem_sdiff.mp hk).2
+    have hn' : ¬dist (coordinatePosition n j) (coordinatePosition n k)≤R := by
+      intro hd
+      apply hn
+      simpa only [coordinateBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm] using hd
+    exact (lt_of_not_ge hn').le
+  have hcH : SU2WilsonSmallField.TwoScale.CurvatureAdmissible n c u w₀ Hᶜ := hc.mono (by
+    intro l hl
+    exact Finset.mem_compl.mpr (fun hlC => (Finset.mem_compl.mp hl) (Finset.mem_union_left _ hlC)))
+  have h := heldNormalizer_remote_le n hβ hr hrr hrπ c u w₀ H Q hcH j hHQ hjH hjQ
+    (pin C (fun _ => compactZero hr.le) b) hfar
+  simpa only [he,H,SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor] using h
+
+/-- Supported shell with the clipped retained-background core unchanged. -/
+def maskedNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n))
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (C T : Finset (Coordinate n))
+    (j : Coordinate n) (b : CompactField n r) (R : ℝ) (m : ℕ) : ℝ :=
+  SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+((m+1:ℕ):ℝ)) j) j b-
+    SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+(m:ℝ)) j) j b
+
+theorem maskedNormalizerShell_local (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n)) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T T' : Finset (Coordinate n)) (j : Coordinate n) (b b' : SU2WilsonSmallField.TwoScale.CompactField n r)
+    {R : ℝ} (hR : 0≤R) (m : ℕ)
+    (hmask : T∩coordinateBall (R+((m+1:ℕ):ℝ)) j=T'∩coordinateBall (R+((m+1:ℕ):ℝ)) j)
+    (hfield : ∀l∈coordinateBall (R+((m+1:ℕ):ℝ)) j,b l=b' l) :
+    maskedNormalizerShell n β c u w₀ hr hrπ C T j b R m=maskedNormalizerShell n β c u w₀ hr hrπ C T' j b' R m := by
+  have hmono : coordinateBall (R+(m:ℝ)) j⊆coordinateBall (R+((m+1:ℕ):ℝ)) j :=
+    coordinateBall_mono (by norm_num) j
+  have hmask' : T∩coordinateBall (R+(m:ℝ)) j=T'∩coordinateBall (R+(m:ℝ)) j := by
+    have h := congrArg (fun S : Finset (Coordinate n) => S∩coordinateBall (R+(m:ℝ)) j) hmask
+    simpa only [Finset.inter_assoc,Finset.inter_eq_right.mpr hmono] using h
+  have hj := coordinateBall_self (by positivity : 0≤R+((m+1:ℕ):ℝ)) j
+  have hlocal (U : Finset (Coordinate n)) (hU : U⊆coordinateBall (R+((m+1:ℕ):ℝ)) j) :
+      SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C U j b=SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C U j b' := by
+    apply SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor_local
+    intro l hl
+    rcases Finset.mem_insert.mp hl with rfl|hl
+    · exact hfield _ hj
+    · exact hfield l (hU hl)
+  unfold maskedNormalizerShell
+  rw [hlocal _ (Finset.inter_subset_right),hlocal _ (Finset.inter_subset_right.trans hmono),hmask,hmask']
+
+theorem sum_maskedNormalizerShell (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n)) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T : Finset (Coordinate n)) (j : Coordinate n) (b : SU2WilsonSmallField.TwoScale.CompactField n r) (R : ℝ) (N : ℕ) :
+    (∑m∈Finset.range N,maskedNormalizerShell n β c u w₀ hr hrπ C T j b R m)=
+      SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+(N:ℝ)) j) j b-
+        SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall R j) j b := by
+  simpa only [maskedNormalizerShell,Nat.cast_zero,add_zero] using
+    Finset.sum_range_sub (fun m : ℕ => SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+(m:ℝ)) j) j b) N
+
+theorem maskedNormalizerAnchor_eq_shell_sum (n : ℕ) (β : ℝ) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n)) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (C T : Finset (Coordinate n)) (j : Coordinate n) (b : SU2WilsonSmallField.TwoScale.CompactField n r) (R : ℝ) (N : ℕ)
+    (hcover : ∀k∈T,dist (coordinatePosition n j) (coordinatePosition n k)≤R+(N:ℝ)) :
+    SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C T j b=
+      SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall R j) j b+
+        ∑m∈Finset.range N,maskedNormalizerShell n β c u w₀ hr hrπ C T j b R m := by
+  rw [sum_maskedNormalizerShell]
+  have hT : T∩coordinateBall (R+(N:ℝ)) j=T := Finset.inter_eq_left.mpr
+    (fun k hk => Finset.mem_filter.mpr ⟨Finset.mem_univ _,hcover k hk⟩)
+  rw [hT]
+  ring
+
+
+theorem abs_maskedNormalizerShell_le (n : ℕ) {β r : ℝ} (hβ : SU2WilsonSmallField.TwoScale.couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤SU2WilsonSmallField.TwoScale.chartRadius) (hrπ : r<Real.pi) (c : CoarseConfig n) (u : Field n) (w₀ : Field (doubleIndex n))
+    (C T : Finset (Coordinate n)) (hc : SU2WilsonSmallField.TwoScale.CurvatureAdmissible n c u w₀ Cᶜ) (hCT : Disjoint C T)
+    (j : Coordinate n) (hjC : j∉C) (hjT : j∉T) (b : CompactField n r) (R : ℝ) (m : ℕ) :
+    |maskedNormalizerShell n β c u w₀ hr hrπ C T j b R m|≤8*β*r^2*SU2WilsonSmallField.TwoScale.boundaryPatchDecay (R+(m:ℝ)) := by
+  have h1 := maskedNormalizerAnchor_localization_le n (R:=R+(m:ℝ)) hβ hr hrr hrπ c u w₀ C T hc hCT j hjC hjT b
+  have h2 := maskedNormalizerAnchor_localization_le n (R:=R+((m+1:ℕ):ℝ)) hβ hr hrr hrπ c u w₀ C T hc hCT j hjC hjT b
+  have hβ0 := (SU2WilsonSmallField.TwoScale.couplingThreshold_pos.trans_le hβ).le
+  have hg : SU2WilsonSmallField.TwoScale.boundaryPatchDecay (R+((m+1:ℕ):ℝ))≤SU2WilsonSmallField.TwoScale.boundaryPatchDecay (R+(m:ℝ)) := by
+    unfold SU2WilsonSmallField.TwoScale.boundaryPatchDecay
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) SU2WilsonSmallField.TwoScale.boundaryPatchCoefficient_pos.le
+    have hη := SU2WilsonSmallField.TwoScale.boundaryRate_pos
+    norm_num only [Nat.cast_add,Nat.cast_one]
+    nlinarith
+  have h3 := h2.trans (mul_le_mul_of_nonneg_left hg (by positivity : 0≤4*β*r^2))
+  unfold maskedNormalizerShell
+  calc
+    _ = |(SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C T j b-
+          SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+(m:ℝ)) j) j b)-
+        (SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C T j b-
+          SU2WilsonSmallField.TwoScale.maskedNormalizerAnchor n β c u w₀ hr hrπ C (T∩coordinateBall (R+((m+1:ℕ):ℝ)) j) j b)| := by congr 1;ring
+    _ ≤_ := (abs_sub _ _).trans (by nlinarith)
+
+
+def expCoordinates (n : ℕ) (A : Coordinate n → Vector) : GroupField n:=fun l=>expChart (A l)
+lemma expCoordinates_freeze (n : ℕ) (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (A : s → Vector) :
+    expCoordinates n (freezeCoordinates s b A)=Function.updateFinset (expCoordinates n b) s (fun l=>expChart (A l)):=by
+  funext l
+  by_cases hl : l∈s <;> simp only [expCoordinates,freezeCoordinates_apply,Function.updateFinset,hl,↓reduceDIte]
+
+theorem average_smallHaar_eq_frozenPartition (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (s : Finset (Coordinate n)) (b : (Coordinate n → Vector))
+    (hb : ∀l∉s,‖b l‖<Real.pi) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (groupWeight n β c) (expCoordinates n b)=
+      Real.exp (-(∑l∈sᶜ,Real.log (haarJacobian (b l))))*
+        (∫A in Metric.ball (0 : s → Vector) r,Real.exp (-coordinateHamiltonian n β c 1 1 (freezeCoordinates s b A)))/
+          (∫A in Metric.ball (0 : s → Vector) r,productJacobian A) := by
+  have := smallHaar_probability hr hrπ
+  let μ : Measure (s → Vector) := volume.restrict (Metric.ball 0 r)
+  let J := ∫A in Metric.ball (0 : s → Vector) r,productJacobian A
+  let C := ∑l∈sᶜ,Real.log (haarJacobian (b l))
+  let W := frozenGroupWeight n β c s (expCoordinates n b)
+  have hm := measurePreserving_pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))
+    (fun _ : s => smallHaar r) (fun _ => measurePreserving_smallHaar hrπ)
+  have hmap := integral_map (μ := Measure.pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))) hm.measurable.aemeasurable W.continuous.measurable.aestronglyMeasurable
+  rw [hm.map_eq,pi_cond_logHaar_ball_eq hr hrπ] at hmap
+  dsimp only
+  rw [average_apply,integral_pin_compl]
+  change (∫u,W u ∂Measure.pi (fun _ : s => smallHaar r))=_
+  rw [hmap,integral_tilted]
+  have hp : ∀ᵐA ∂μ,0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  have heJ : (∫A,Real.exp (Real.log (productJacobian A)) ∂μ)=J :=
+    integral_congr_ae (hp.mono (fun A hA => Real.exp_log hA))
+  change (∫A,(Real.exp (Real.log (productJacobian A))/(∫A,Real.exp (Real.log (productJacobian A)) ∂μ))*
+    W (fun l => expChart (A l)) ∂μ)=_
+  rw [heJ]
+  have hprod : (fun A : s → Vector => (Real.exp (Real.log (productJacobian A))/J)*W (fun l => expChart (A l)))=ᵐ[μ]
+      (fun A => Real.exp (-C)*Real.exp (-coordinateHamiltonian n β c 1 1 (freezeCoordinates s b A))/J) := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    have ha : ∀l : s,‖A l‖<Real.pi := by
+      intro l
+      have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+      exact ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+    have hW : W (fun l => expChart (A l))=Real.exp (-β*SU2WilsonSmallField.TwoScale.action n c 1 1 (coordinatePair n (freezeCoordinates s b A))) := by
+      change groupWeight n β c (Function.updateFinset (expCoordinates n b) s (fun l=>expChart (A l)))=_
+      rw [←expCoordinates_freeze]
+      exact groupWeight_exp n β c _
+    rw [hW]
+    have hexp : Real.exp (Real.log (productJacobian A))*Real.exp (-β*SU2WilsonSmallField.TwoScale.action n c 1 1 (coordinatePair n (freezeCoordinates s b A)))=
+        Real.exp (-C)*Real.exp (-coordinateHamiltonian n β c 1 1 (freezeCoordinates s b A)) := by
+      rw [←Real.exp_add,←Real.exp_add]
+      congr 1
+      have hall : ∀l,‖freezeCoordinates s b A l‖<Real.pi:=by
+        intro l
+        by_cases hl : l∈s
+        · simpa only [freezeCoordinates_apply,dite_eq_left hl] using ha ⟨l,hl⟩
+        · simpa only [freezeCoordinates_apply,dite_eq_right hl] using hb l hl
+      rw [coordinateHamiltonian_eq n β c 1 1 _ hall,
+        SU2WilsonSmallField.log_productJacobian_freeze_finset s b hb A ha]
+      dsimp only [C]
+      ring
+    calc
+      _ = (Real.exp (Real.log (productJacobian A))*Real.exp (-β*SU2WilsonSmallField.TwoScale.action n c 1 1 (coordinatePair n (freezeCoordinates s b A))))/J := by ring
+      _ = _ := by rw [hexp]
+  rw [integral_congr_ae hprod,integral_div,integral_const_mul]
+
+/-- Exact conversion of the retained-background small-Haar integral. The held
+Jacobian and product reference-volume correction remain explicit. -/
+theorem log_average_smallHaar_eq_compactLogNormalizer (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi) (s : Finset (Coordinate n)) (b : CompactField n r) :
+    let _ := smallHaar_probability hr hrπ.le
+    Real.log (average (smallHaar r) sᶜ (groupWeight n β c) (expCoordinates n (closedBallPiInclusion r b)))=
+      SU2WilsonSmallField.TwoScale.compactLogNormalizer n β c 1 1 hr hrπ s b-
+        ∑l∈sᶜ,Real.log (haarJacobian (closedBallPiInclusion r b l))+
+          (s.card:ℝ)*haarReferenceLogRatio r := by
+  have := smallHaar_probability hr hrπ.le
+  dsimp only
+  have hb : ∀l∉s,‖closedBallPiInclusion r b l‖<Real.pi := fun l _ =>
+    ((norm_le_pi_norm _ l).trans (closedBallPiInclusion_norm_le hr.le b)).trans_lt hrπ
+  have hJ := integral_productJacobian_ball_pos (ι:=s) hr hrπ.le
+  have hpos := average_pos (smallHaar r) sᶜ (groupWeight n β c) (groupWeight_pos n β c) (expCoordinates n (closedBallPiInclusion r b))
+  rw [average_smallHaar_eq_frozenPartition n β c hr hrπ.le s _ hb] at hpos ⊢
+  have hpos' := mul_pos hpos hJ
+  rw [div_mul_cancel₀ _ hJ.ne'] at hpos'
+  have hZ := (mul_pos_iff_of_pos_left (Real.exp_pos _)).mp hpos'
+  rw [Real.log_div (mul_ne_zero (Real.exp_ne_zero _) hZ.ne') hJ.ne',
+    Real.log_mul (Real.exp_ne_zero _) hZ.ne',Real.log_exp]
+  have he := SU2WilsonSmallField.TwoScale.neg_log_average_compact n β c 1 1 hr hrπ s b
+  change -SU2WilsonSmallField.TwoScale.compactLogNormalizer n β c 1 1 hr hrπ s b=
+    SU2WilsonSmallField.TwoScale.frozenLogPartition n β r c 1 1 s (closedBallPiInclusion r b)+_ at he
+  simp only [SU2WilsonSmallField.TwoScale.frozenLogPartition,volume_real_pi_ball_eq_pow hr,Real.log_pow,Fintype.card_coe] at he
+  rw [integral_productJacobian_ball_eq_pow hr,Real.log_pow,Fintype.card_coe]
+  unfold haarReferenceLogRatio
+  linarith
+
+
+def groupBad (n : ℕ) (r : ℝ) (v : GroupField n) : Finset (Coordinate n):=
+  Finset.univ.filter (fun l=>v l∉chartBall r)
+
+def clippedGroupField (n : ℕ) (r : ℝ) (v : GroupField n) : GroupField n :=
+  fun l => if v l∈chartBall r then v l else 1
+lemma clippedGroupField_good (n : ℕ) (r : ℝ) (v : GroupField n) (l : Coordinate n)
+    (hl : l∉groupBad n r v) : clippedGroupField n r v l=v l := by
+  have hv : v l∈chartBall r := by simpa only [groupBad,Finset.mem_filter,Finset.mem_univ,true_and,not_not] using hl
+  simp only [clippedGroupField,hv,↓reduceIte]
+
+lemma measurable_clippedGroupField (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) :
+    Measurable (clippedGroupField n r) := by
+  apply measurable_pi_lambda
+  intro l
+  exact Measurable.ite ((measurableSet_chartBall hrπ).preimage (measurable_pi_apply l))
+    (measurable_pi_apply l) measurable_const
+
+lemma norm_logChart_clippedGroupField_lt (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v : GroupField n) (l : Coordinate n) : ‖logChart (clippedGroupField n r v l)‖<r := by
+  by_cases hl : v l∈chartBall r
+  · simpa only [clippedGroupField,hl,↓reduceIte] using norm_logChart_lt_of_mem_chartBall hrπ hl
+  · simpa only [clippedGroupField,hl,↓reduceIte,logChart_one,norm_zero] using hr
+
+/-- A pointwise compact logarithmic representative obtained by replacing only
+bad coordinates by the identity. The original group field is unrestricted. -/
+def compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v : GroupField n) : SU2WilsonSmallField.TwoScale.CompactField n r := fun l =>
+  ⟨logChart (clippedGroupField n r v l),by
+    simpa only [Metric.mem_closedBall,dist_zero_right] using (norm_logChart_clippedGroupField_lt n hr hrπ v l).le⟩
+
+lemma measurable_compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) :
+    Measurable (compactClippedField n hr hrπ) := by
+  apply measurable_pi_lambda
+  intro l
+  exact (measurable_logChart.comp ((measurable_pi_apply l).comp (measurable_clippedGroupField n hrπ))).subtype_mk
+
+lemma expCoordinates_compactClippedField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) (v : GroupField n) :
+    expCoordinates n (closedBallPiInclusion r (compactClippedField n hr hrπ v))=clippedGroupField n r v := by
+  funext l
+  change expChart (logChart (clippedGroupField n r v l))=clippedGroupField n r v l
+  by_cases hl : v l∈chartBall r
+  · simp only [clippedGroupField,hl,↓reduceIte]
+    obtain ⟨a,ha,hea⟩ := hl
+    rw [←hea,logChart_expChart (by
+      exact (show ‖a‖<r by simpa only [Metric.mem_ball,dist_zero_right] using ha).trans_le hrπ)]
+  · simp only [clippedGroupField,hl,↓reduceIte,logChart_one,expChart_zero]
+
+lemma compactClippedField_congr_at (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (v w : GroupField n) (l : Coordinate n) (hl : v l=w l) :
+    compactClippedField n hr hrπ v l=compactClippedField n hr hrπ w l := by
+  apply Subtype.ext
+  change logChart (if v l∈chartBall r then v l else 1)=logChart (if w l∈chartBall r then w l else 1)
+  rw [hl]
+
+def forcedClippedGroupField (n : ℕ) (r : ℝ) (C : Finset (Coordinate n)) (v : GroupField n) : GroupField n :=
+  pin C 1 (clippedGroupField n r v)
+
+lemma forcedClippedGroupField_core (n : ℕ) (r : ℝ) (C : Finset (Coordinate n))
+    (v : GroupField n) (l : Coordinate n) (hl : l∈C) : forcedClippedGroupField n r C v l=1 := by
+  simp [forcedClippedGroupField,pin,hl]
+
+lemma forcedClippedGroupField_good (n : ℕ) (r : ℝ) (C : Finset (Coordinate n))
+    (v : GroupField n) (l : Coordinate n) (hl : l∉C∪groupBad n r v) :
+    forcedClippedGroupField n r C v l=v l := by
+  have hC : l∉C := fun h => hl (Finset.mem_union_left _ h)
+  have hB : l∉groupBad n r v := fun h => hl (Finset.mem_union_right _ h)
+  simp only [forcedClippedGroupField,pin,hC,↓reduceIte]
+  exact clippedGroupField_good n r v l hB
+
+lemma measurable_forcedClippedGroupField (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi)
+    (C : Finset (Coordinate n)) : Measurable (forcedClippedGroupField n r C) := by
+  apply measurable_pi_lambda
+  intro l
+  by_cases hl : l∈C
+  · simpa only [forcedClippedGroupField,pin,hl,↓reduceIte,Pi.one_apply,Function.comp_def] using (measurable_const (a:=(1:SU2)))
+  · simpa only [forcedClippedGroupField,pin,hl,↓reduceIte,Pi.one_apply,Function.comp_def] using
+      (measurable_pi_apply l).comp (measurable_clippedGroupField n hrπ)
+
+/-- Every action change caused by forced clipping factors out of a protected
+integration region, with no restriction on distant group fields. -/
+theorem log_groupWeight_forcedClipped_difference (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
+    (C : Finset (Coordinate n)) (v w : GroupField n)
+    (s : Finset (Coordinate n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    Real.log (groupWeight n β c (pin sᶜ v w))-
+      Real.log (groupWeight n β c (pin sᶜ (forcedClippedGroupField n r C v) w))=
+      Real.log (groupWeight n β c v)-Real.log (groupWeight n β c (forcedClippedGroupField n r C v)) := by
+  have h := sum_local_difference_pin s (C∪groupBad n r v) (coordinateSupport n)
+    (fun p => groupPlaquette n β c p) (groupPlaquette_local n β c)
+    (fun p hp => bad_plaquette_disjoint_goodRegion n (C∪groupBad n r v) s hs p (Finset.not_disjoint_iff.mpr hp))
+    v (forcedClippedGroupField n r C v) w (fun l hl => (forcedClippedGroupField_good n r C v l hl).symm)
+  simp_rw [log_groupWeight_eq_sum]
+  linarith
+
+theorem groupWeight_pin_forcedClipped (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
+    (C : Finset (Coordinate n)) (v w : GroupField n)
+    (s : Finset (Coordinate n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    groupWeight n β c (pin sᶜ v w)=
+      (groupWeight n β c v/groupWeight n β c (forcedClippedGroupField n r C v))*
+        groupWeight n β c (pin sᶜ (forcedClippedGroupField n r C v) w) := by
+  have h := congrArg Real.exp (log_groupWeight_forcedClipped_difference n β r c C v w s hs)
+  simp only [Real.exp_sub,Real.exp_log (groupWeight_pos n β c _)] at h
+  exact (div_eq_iff (groupWeight_pos n β c _).ne').mp h
+
+/-- Exact forced-clipping factorization of the small-Haar marginal. -/
+theorem average_smallHaar_forcedClipped (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi) (C : Finset (Coordinate n))
+    (v : GroupField n) (s : Finset (Coordinate n)) (hs : s⊆patternGoodRegion n (C∪groupBad n r v)) :
+    let _ := smallHaar_probability hr hrπ
+    average (smallHaar r) sᶜ (groupWeight n β c) v=
+      (groupWeight n β c v/groupWeight n β c (forcedClippedGroupField n r C v))*
+        average (smallHaar r) sᶜ (groupWeight n β c) (forcedClippedGroupField n r C v) := by
+  have := smallHaar_probability hr hrπ
+  simp only [average_apply]
+  simp_rw [groupWeight_pin_forcedClipped n β r c C v _ s hs]
+  exact integral_const_mul _ _
+
+def forcedCompactField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (Coordinate n)) (v : GroupField n) : SU2WilsonSmallField.TwoScale.CompactField n r :=
+  pin C (fun _ => compactZero hr.le) (compactClippedField n hr hrπ v)
+
+lemma forcedCompactField_core (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (Coordinate n)) (v : GroupField n) (l : Coordinate n) (hl : l∈C) :
+    forcedCompactField n hr hrπ C v l=compactZero hr.le := by
+  simp [forcedCompactField,pin,hl]
+
+lemma expCoordinates_forcedCompactField (n : ℕ) {r : ℝ} (hr : 0<r) (hrπ : r≤Real.pi)
+    (C : Finset (Coordinate n)) (v : GroupField n) :
+    expCoordinates n (closedBallPiInclusion r (forcedCompactField n hr hrπ C v))=forcedClippedGroupField n r C v := by
+  funext l
+  by_cases hl : l∈C
+  · simp [forcedCompactField,forcedClippedGroupField,pin,hl,expCoordinates,closedBallPiInclusion,compactZero]
+  · have h := congrFun (expCoordinates_compactClippedField n hr hrπ v) l
+    simpa only [forcedCompactField,forcedClippedGroupField,pin,hl,↓reduceIte,expCoordinates,closedBallPiInclusion] using h
+
+
+
+lemma measurable_curvatureBad (n : ℕ) : Measurable (curvatureBad n):=by
+  apply measurable_to_countable'
+  intro B
+  have he : {c | curvatureBad n c=B}=⋂w : CurvatureWitness n,
+      {c | (referenceActionThreshold<plaquetteAction (witnessCoarseLabel w) c)↔w∈B}:=by
+    ext c
+    simp only [Set.mem_ofPred_eq,Set.mem_iInter,Finset.ext_iff,curvatureBad,Finset.mem_filter,Finset.mem_univ,true_and]
+  change MeasurableSet {c | curvatureBad n c=B}
+  rw [he]
+  apply MeasurableSet.iInter
+  intro w
+  by_cases hw : w∈B
+  · simpa only [hw,iff_true] using
+      (isOpen_lt continuous_const (plaquetteAction (witnessCoarseLabel w)).continuous).measurableSet
+  · simpa only [hw,iff_false,Set.compl_ofPred] using
+      (isOpen_lt continuous_const (plaquetteAction (witnessCoarseLabel w)).continuous).measurableSet.compl
+
+lemma measurable_referenceBadCore (n : ℕ) : Measurable (referenceBadCore n):=
+  (measurable_of_countable (fun B : Finset (CurvatureWitness n)=>B.biUnion (curvatureSupport n))).comp
+    (measurable_curvatureBad n)
+
+def markedGoodRegion (n : ℕ) (K B : Finset (Coordinate n)) : Finset (Coordinate n):=
+  patternGoodRegion n B\K
+lemma markedGoodRegion_disjoint (n : ℕ) (K B : Finset (Coordinate n)) :
+    Disjoint (markedGoodRegion n K B) B:=
+  (patternGoodRegion_disjoint n B).mono_left Finset.sdiff_subset
+
+def relativeMarkedGoodRegion (n : ℕ) (K : Finset (Coordinate n)) (c : CoarseConfig n)
+    (B : Finset (Coordinate n)) : Finset (Coordinate n):=
+  markedGoodRegion n K (referenceBadCore n c∪B)
+lemma relativeMarkedGoodRegion_disjoint (n : ℕ) (K : Finset (Coordinate n))
+    (c : CoarseConfig n) (B : Finset (Coordinate n)) : Disjoint (relativeMarkedGoodRegion n K c B) B:=
+  (markedGoodRegion_disjoint n K (referenceBadCore n c∪B)).mono_right Finset.subset_union_right
+lemma measurable_relativeMarkedGoodRegion (n : ℕ) (K B D : Finset (Coordinate n)) :
+    MeasurableSet {c | relativeMarkedGoodRegion n K c B=D}:=by
+  have hm : Measurable (fun C : Finset (Coordinate n)=>markedGoodRegion n K (C∪B)):=measurable_of_countable _
+  exact (measurableSet_singleton D).preimage (hm.comp (measurable_referenceBadCore n))
+lemma relativeMarkedGoodRegion_holds (n : ℕ) (K B : Finset (Coordinate n)) (c : CoarseConfig n) :
+    K⊆(relativeMarkedGoodRegion n K c B)ᶜ:=by
+  intro l hl
+  exact Finset.mem_compl.mpr (fun h=>(Finset.mem_sdiff.mp h).2 hl)
+lemma relativeMarkedGoodRegion_admissible (n : ℕ) (K B : Finset (Coordinate n)) (c : CoarseConfig n) :
+    CurvatureAdmissible n c 1 1 (relativeMarkedGoodRegion n K c B):=by
+  apply (referenceBadCore_admissible n c).mono
+  intro l hl
+  exact Finset.mem_compl.mpr (fun h=>Finset.disjoint_left.mp
+    (markedGoodRegion_disjoint n K (referenceBadCore n c∪B)) hl (Finset.mem_union_left _ h))
+
+abbrev secondDensity (n : ℕ) (β : ℝ) : C(CoarseConfig n,ℝ):=
+  directDensity n 2 (fineDensity (doubleIndex n) β)
+lemma secondDensity_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) : 0<secondDensity n β c:=
+  directDensity_pos n 2 _ (fineDensity_pos (doubleIndex n) β) c
+
+lemma integral_groupReplicaLaw (n : ℕ) (β : ℝ)
+    (F : ReplicaSpace n → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂groupReplicaLaw n β)=∫c,∫v,F (c,v) ∂(groupConditionalLaw n β c).prod (groupConditionalLaw n β c)
+      ∂directLaw n 2 (fineDensity (doubleIndex n) β) :=by
+  rw [directLaw_eq_groupMarginal]
+  exact integral_sharedReplicaLaw_bounded volume volume _ (continuous_logGroupDensity n β) F hF C hFC
+
+abbrev PairField (n : ℕ) := Coordinate n → SU2 × SU2
+
+def pairFieldEquiv (n : ℕ) : GroupField n × GroupField n ≃ᵐ PairField n :=
+  (MeasurableEquiv.arrowProdEquivProdArrow SU2 SU2 (Coordinate n)).symm
+lemma measurePreserving_pairFieldEquiv (n : ℕ) :
+    MeasurePreserving (fun p : GroupField n × GroupField n => pairFieldEquiv n p)
+      ((volume : Measure (GroupField n)).prod (volume : Measure (GroupField n)))
+      (Measure.pi fun _ : Coordinate n => (volume : Measure SU2).prod (volume : Measure SU2)) :=
+  (volume_measurePreserving_arrowProdEquivProdArrow SU2 SU2 (Coordinate n)).symm
+lemma continuous_pairFieldEquiv (n : ℕ) : Continuous (pairFieldEquiv n) := by
+  change Continuous (fun p : GroupField n × GroupField n => fun l => (p.1 l,p.2 l))
+  fun_prop
+
+/-- Both actual Wilson factors share the same retained field. -/
+def pairWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(PairField n,ℝ) :=
+  ⟨fun v => groupWeight n β c (fun l => (v l).1)*
+    groupWeight n β c (fun l => (v l).2),by
+    apply Continuous.mul
+    · exact (groupWeight n β c).continuous.comp (by fun_prop)
+    · exact (groupWeight n β c).continuous.comp (by fun_prop)⟩
+lemma pairWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : PairField n) : 0<pairWeight n β c v :=
+  mul_pos (groupWeight_pos n β c _) (groupWeight_pos n β c _)
+
+lemma integral_pairWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    (∫v,pairWeight n β c v)=(secondDensity n β c)^2 := by
+  change (∫v,pairWeight n β c v ∂Measure.pi fun _ : Coordinate n =>
+    (volume : Measure SU2).prod (volume : Measure SU2))=_
+  rw [←(measurePreserving_pairFieldEquiv n).integral_comp (pairFieldEquiv n).measurableEmbedding (pairWeight n β c)]
+  change (∫p : GroupField n × GroupField n,groupWeight n β c p.1*
+    groupWeight n β c p.2 ∂volume.prod volume)=_
+  rw [integral_prod_mul,integral_groupWeight,pow_two]
+
+def pairLogDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) : ℝ :=
+  logGroupDensity n β (p.1,fun l => (p.2 l).1)+logGroupDensity n β (p.1,fun l => (p.2 l).2)-
+    Real.log (secondDensity n β p.1)
+lemma continuous_pairLogDensity (n : ℕ) (β : ℝ) : Continuous (pairLogDensity n β) := by
+  apply Continuous.sub
+  · apply Continuous.add
+    · exact (continuous_logGroupDensity n β).comp (by fun_prop)
+    · exact (continuous_logGroupDensity n β).comp (by fun_prop)
+  · exact ((secondDensity n β).continuous.comp continuous_fst).log (fun p => (secondDensity_pos n β p.1).ne')
+lemma exp_pairLogDensity (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) :
+    Real.exp (pairLogDensity n β p)=pairWeight n β p.1 p.2/secondDensity n β p.1 := by
+  simp only [pairLogDensity,Real.exp_sub,Real.exp_add,logGroupDensity,
+    Real.exp_log (groupWeight_pos n β _ _),Real.exp_log (secondDensity_pos n β _),pairWeight,ContinuousMap.coe_mk]
+
+def pairReplicaLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × PairField n) :=
+  (volume : Measure (CoarseConfig n × PairField n)).tilted (pairLogDensity n β)
+instance pairReplicaLaw_probability (n : ℕ) (β : ℝ) : IsProbabilityMeasure (pairReplicaLaw n β) :=
+  isProbabilityMeasure_tilted (IntegralKernel.integrable_continuous_fun _ (continuous_pairLogDensity n β).rexp)
+
+lemma measurePreserving_pair_groupReplicaLaw (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun p : CoarseConfig n × (GroupField n × GroupField n) => (p.1,pairFieldEquiv n p.2))
+      (groupReplicaLaw n β) (pairReplicaLaw n β) := by
+  have hm := (MeasurePreserving.id (volume : Measure (CoarseConfig n))).prod (measurePreserving_pairFieldEquiv n)
+  have h:=measurePreserving_tilted_measurable hm (pairLogDensity n β) (continuous_pairLogDensity n β).measurable
+  have he : pairLogDensity n β ∘ Prod.map id (pairFieldEquiv n)=
+      sharedReplicaLogWeight volume (logGroupDensity n β) := by
+    funext p
+    simp only [Function.comp_apply,pairLogDensity,pairFieldEquiv,
+      sharedReplicaLogWeight,fiberLogPartition_logGroupDensity]
+    rfl
+  rw [he] at h
+  exact h
+
+lemma integral_exp_pairLogDensity (n : ℕ) (β : ℝ) :
+    (∫p,Real.exp (pairLogDensity n β p))=∫U,fineDensity (doubleIndex n) β U := by
+  rw [Measure.volume_eq_prod,integral_prod _
+    (IntegralKernel.integrable_continuous_fun _ (continuous_pairLogDensity n β).rexp)]
+  simp_rw [exp_pairLogDensity,integral_div,integral_pairWeight]
+  have he (c : CoarseConfig n) : (secondDensity n β c)^2/secondDensity n β c=secondDensity n β c := by
+    rw [pow_two,mul_div_cancel_right₀ _ (secondDensity_pos n β c).ne']
+  simp_rw [he]
+  exact integral_directDensity n 2 (fineDensity (doubleIndex n) β)
+
+/-- The joint law still has one inverse conditional partition, even after
+pairing coordinates and reducing redundant gauge variables. -/
+theorem pairReplicaLaw_eq (n : ℕ) (β : ℝ) :
+    pairReplicaLaw n β=volume.withDensity (fun p => ENNReal.ofReal
+      (pairWeight n β p.1 p.2/(secondDensity n β p.1*(∫U,fineDensity (doubleIndex n) β U)))) := by
+  unfold pairReplicaLaw Measure.tilted
+  rw [integral_exp_pairLogDensity]
+  congr 1
+  funext p
+  rw [exp_pairLogDensity,div_div]
+
+open WilsonPinnedIntegral WilsonBlockElimination CompactTransferGap WilsonBlockGauge
+open WilsonLocalResponse
+
+/-- The common mask is invariant under every coordinatewise replica exchange. -/
+def pairBad (n : ℕ) (r : ℝ) (v : PairField n) : Finset (Coordinate n) := CoordinatePattern.bad (pairGood r) v
+lemma pairBad_eq (n : ℕ) (r : ℝ) (c : CoarseConfig n) (v : PairField n) :
+    pairBad n r v=replicaBad n r (c,((fun l=>(v l).1),(fun l=>(v l).2))) :=by
+  ext l
+  simp only [pairBad,replicaBad,CoordinatePattern.bad,Retained.pairGood,Finset.mem_filter,Finset.mem_univ,true_and,Set.mem_prod]
+
+def pairSwap (n : ℕ) (S : Finset (Coordinate n)) (v : PairField n) : PairField n :=
+  fun l => if l∈S then (v l).swap else v l
+lemma pairBad_swap (n : ℕ) (r : ℝ) (S : Finset (Coordinate n)) (v : PairField n) :
+    pairBad n r (pairSwap n S v)=pairBad n r v := by
+  ext l
+  simp only [pairBad,CoordinatePattern.bad,Finset.mem_filter,Finset.mem_univ,true_and]
+  by_cases hl : l∈S
+  · change (if l∈S then (v l).swap else v l)∉pairGood r ↔ v l∉pairGood r
+    rw [ite_eq_left hl]
+    change (¬((v l).2∈chartBall r ∧ (v l).1∈chartBall r)) ↔
+      ¬((v l).1∈chartBall r ∧ (v l).2∈chartBall r)
+    exact not_congr and_comm
+  · simp only [pairSwap,hl,↓reduceIte]
+lemma measurePreserving_pairSwap (n : ℕ) (S : Finset (Coordinate n)) :
+    MeasurePreserving (pairSwap n S) (volume : Measure (PairField n)) volume := by
+  change MeasurePreserving (fun v : PairField n => fun l => if l∈S then (v l).swap else v l)
+    (Measure.pi fun _ : Coordinate n => (su2Haar.prod su2Haar))
+    (Measure.pi fun _ : Coordinate n => (su2Haar.prod su2Haar))
+  apply measurePreserving_pi (fun _ : Coordinate n => (su2Haar.prod su2Haar))
+    (fun _ : Coordinate n => (su2Haar.prod su2Haar))
+    (f:=fun l (z : SU2 × SU2) => if l∈S then z.swap else z)
+  intro l
+  by_cases hl : l∈S
+  · simp only [hl,↓reduceIte]
+    exact Measure.measurePreserving_swap
+  · simp only [hl,↓reduceIte]
+    exact MeasurePreserving.id (su2Haar.prod su2Haar)
+
+/-- Conditional pair law at one fixed retained background. -/
+def pairConditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) : Measure (PairField n) :=
+  volume.tilted (fun v => Real.log (pairWeight n β c v))
+instance pairConditionalLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    IsProbabilityMeasure (pairConditionalLaw n β c) := by
+  apply isProbabilityMeasure_tilted
+  simpa only [Real.exp_log (pairWeight_pos n β c _)] using (integrable_continuous volume (pairWeight n β c))
+
+lemma measurePreserving_pair_conditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    MeasurePreserving (pairFieldEquiv n)
+      ((groupConditionalLaw n β c).prod (groupConditionalLaw n β c))
+      (pairConditionalLaw n β c) := by
+  have hm:=measurePreserving_pairFieldEquiv n
+  have h:=measurePreserving_tilted_measurable hm (fun v => Real.log (pairWeight n β c v))
+    (pairWeight n β c).continuous.measurable.log
+  have he : (fun v => Real.log (pairWeight n β c v)) ∘ pairFieldEquiv n=
+      (fun p : GroupField n × GroupField n => logGroupDensity n β (c,p.1)+logGroupDensity n β (c,p.2)) := by
+    funext p
+    change Real.log (groupWeight n β c p.1*groupWeight n β c p.2)=_
+    rw [Real.log_mul (groupWeight_pos n β c _).ne' (groupWeight_pos n β c _).ne']
+    rfl
+  rw [he] at h
+  have hf:=sharedReplica_fiber (volume : Measure (GroupField n)) (logGroupDensity n β)
+    (continuous_logGroupDensity n β) c
+  change (volume.prod volume).tilted
+    (fun p : GroupField n × GroupField n => (logGroupDensity n β (c,p.1)+logGroupDensity n β (c,p.2))+
+      (-fiberLogPartition volume (logGroupDensity n β) c))=_ at hf
+  rw [tilted_add_const] at hf
+  rw [hf] at h
+  exact h
+
+/-- The paired conditional representation is exact before the coarse average. -/
+theorem integral_pairReplicaLaw (n : ℕ) (β : ℝ)
+    (F : CoarseConfig n × PairField n → ℝ) (hF : Measurable F) (C : ℝ) (hFC : ∀p,‖F p‖≤C) :
+    (∫p,F p ∂pairReplicaLaw n β)=∫c,∫v,F (c,v) ∂pairConditionalLaw n β c ∂directLaw n 2 (fineDensity (doubleIndex n) β) := by
+  have hm:=measurePreserving_pair_groupReplicaLaw n β
+  have he:=integral_map (μ:=groupReplicaLaw n β) hm.measurable.aemeasurable hF.aestronglyMeasurable
+  rw [hm.map_eq] at he
+  rw [he,integral_groupReplicaLaw n β (fun p => F (p.1,pairFieldEquiv n p.2))
+    (hF.comp hm.measurable) C (fun p => hFC (p.1,pairFieldEquiv n p.2))]
+  apply integral_congr_ae
+  apply ae_of_all
+  intro c
+  have hc:=measurePreserving_pair_conditionalLaw n β c
+  have hcF : Measurable (fun v => F (c,v)) := hF.comp (measurable_const.prodMk measurable_id)
+  have hcI:=integral_map (μ:=(groupConditionalLaw n β c).prod (groupConditionalLaw n β c))
+    hc.measurable.aemeasurable hcF.aestronglyMeasurable
+  rw [hc.map_eq] at hcI
+  exact hcI.symm
+
+
+/-- Exact elimination of a common good region, leaving the original pair
+pattern and all held physical coordinates available. -/
+def pairEliminatedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (Coordinate n) → Finset (Coordinate n)) (v : PairField n) : ℝ :=
+  let _ := pairGood_probability hr hrπ.le
+  CoordinatePattern.eliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (pairWeight n β c) v
+
+def pairEliminatedLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (Coordinate n) → Finset (Coordinate n)) : Measure (PairField n) :=
+  volume.tilted (fun v => Real.log (pairEliminatedWeight n β c hr hrπ s v))
+
+lemma integral_pairEliminatedWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (Coordinate n) → Finset (Coordinate n)) (hs : ∀B,Disjoint (s B) B) :
+    (∫v,pairEliminatedWeight n β c hr hrπ s v)=(secondDensity n β c)^2 := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_eliminatedWeight (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs (pairWeight n β c)
+  have hμ : (Measure.pi fun _ : Coordinate n => su2Haar.prod su2Haar)=(volume : Measure (PairField n)) := rfl
+  rw [hμ] at h
+  exact h.trans (integral_pairWeight n β c)
+
+lemma pairEliminatedLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (Coordinate n) → Finset (Coordinate n)) : IsProbabilityMeasure (pairEliminatedLaw n β c hr hrπ s) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.eliminatedLaw_probability _ _ (measurableSet_pairGood hrπ.le) s
+    (pairWeight n β c) (pairWeight_pos n β c)
+
+/-- Patternwise retained moments preserve the original conditional Wilson pair
+law; the bad-coordinate reference is not split into independent replicas. -/
+theorem setIntegral_pairEliminatedLaw_pattern (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : Finset (Coordinate n) → Finset (Coordinate n)) (hs : ∀B,Disjoint (s B) B)
+    (F : C(PairField n,ℝ)) (B : Finset (Coordinate n)) (hF : DependsOn (s B)ᶜ F) :
+    (∫v in {v | pairBad n r v=B},F v ∂pairEliminatedLaw n β c hr hrπ s)=
+      ∫v in {v | pairBad n r v=B},F v ∂pairConditionalLaw n β c := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.setIntegral_eliminatedLaw_pattern _ _ (measurableSet_pairGood hrπ.le) s hs
+    (pairWeight n β c) F (pairWeight_pos n β c) B hF
+/-- The actual unnormalized shared-background density, including one inverse
+conditional partition. -/
+def jointPairWeight (n : ℕ) (β : ℝ) : C(CoarseConfig n × PairField n,ℝ) :=
+  ⟨fun p => Real.exp (pairLogDensity n β p),(continuous_pairLogDensity n β).rexp⟩
+lemma jointPairWeight_pos (n : ℕ) (β : ℝ) (p : CoarseConfig n × PairField n) :
+    0<jointPairWeight n β p := Real.exp_pos _
+
+/-- Exact joint law after the same selected good coordinates are integrated
+in both replicas. The actual coarse marginal is retained. -/
+def pairEliminatedReplicaLaw (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n)) :
+    Measure (CoarseConfig n × PairField n) :=
+  let _ := pairGood_probability hr hrπ.le
+  let _ := pairBad_probability hr hrπ
+  CoordinatePattern.jointEliminatedLaw volume (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β)
+
+lemma pairEliminatedReplicaLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) : IsProbabilityMeasure (pairEliminatedReplicaLaw n β hr hrπ s) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  exact CoordinatePattern.jointEliminatedLaw_probability _ _ _ (measurableSet_pairGood hrπ.le)
+    s hs (jointPairWeight n β) (jointPairWeight_pos n β)
+
+lemma jointEliminatedWeight_eq_pair (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (p : CoarseConfig n × PairField n) :
+    let _ := pairGood_probability hr hrπ.le
+    CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p=
+      pairEliminatedWeight n β p.1 hr hrπ (s p.1) p.2/secondDensity n β p.1 := by
+  have := pairGood_probability hr hrπ.le
+  dsimp only [CoordinatePattern.jointEliminatedWeight,CoordinatePattern.eliminatedWeight]
+  simp only [average_apply,CoordinatePattern.fiberWeight,ContinuousMap.coe_mk,jointPairWeight,exp_pairLogDensity]
+  rw [integral_div]
+  rfl
+
+theorem pairEliminatedReplicaLaw_eq (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B) :
+    pairEliminatedReplicaLaw n β hr hrπ s=volume.withDensity (fun p => ENNReal.ofReal
+      (pairEliminatedWeight n β p.1 hr hrπ (s p.1) p.2/(secondDensity n β p.1*(∫U,fineDensity (doubleIndex n) β U)))) := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  unfold pairEliminatedReplicaLaw CoordinatePattern.jointEliminatedLaw Measure.tilted
+  simp only [Real.exp_log (CoordinatePattern.jointEliminatedWeight_pos
+    (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) (jointPairWeight_pos n β) _)]
+  rw [CoordinatePattern.integral_jointEliminatedWeight volume (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β)]
+  change volume.withDensity (fun p => ENNReal.ofReal
+    (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p/
+      (∫p,jointPairWeight n β p)))=_
+  change volume.withDensity (fun p => ENNReal.ofReal
+    (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar) (pairGood r) s (jointPairWeight n β) p/
+      (∫p,Real.exp (pairLogDensity n β p))))=_
+  rw [integral_exp_pairLogDensity]
+  congr 1
+  funext p
+  rw [jointEliminatedWeight_eq_pair n β hr hrπ s p,div_div]
+
+/-- Coarse events and exact pair patterns retain every held physical moment
+under the actual generated joint law. -/
+theorem setIntegral_pairEliminatedReplicaLaw_pattern (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : C(CoarseConfig n × PairField n,ℝ)) (U : Set (CoarseConfig n)) (hU : MeasurableSet U)
+    (B : Finset (Coordinate n)) (hF : ∀c,DependsOn (s c B)ᶜ (fun v => F (c,v))) :
+    (∫p in U ×ˢ {v | pairBad n r v=B},F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=
+      ∫p in U ×ˢ {v | pairBad n r v=B},F p ∂pairReplicaLaw n β := by
+  have := pairGood_probability hr hrπ.le
+  have := pairBad_probability hr hrπ
+  have h:=CoordinatePattern.setIntegral_jointEliminatedLaw_pattern volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) F
+    (jointPairWeight_pos n β) U hU B hF
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+def pairPlaquetteMark (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    C(CoarseConfig n × PairField n,ℝ):=
+  ⟨fun z=>(jointPlaquette n β p (z.1,fun l=>(z.2 l).1)-jointPlaquette n β p (z.1,fun l=>(z.2 l).2))*
+    (jointPlaquette n β q (z.1,fun l=>(z.2 l).1)-jointPlaquette n β q (z.1,fun l=>(z.2 l).2)),by fun_prop⟩
+lemma pairPlaquetteMark_coordinates (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (z : ReplicaSpace n) :
+    pairPlaquetteMark n β p q (z.1,pairFieldEquiv n z.2)=replicaPlaquetteMark n β p q z:=rfl
+lemma fiberLogPartition_pairLogDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    fiberLogPartition volume (pairLogDensity n β) c=Real.log (secondDensity n β c) := by
+  unfold fiberLogPartition
+  simp only [exp_pairLogDensity,integral_div,integral_pairWeight]
+  congr 1
+  field_simp [(secondDensity_pos n β c).ne']
+
+lemma directLaw_eq_pairMarginal (n : ℕ) (β : ℝ) :
+    directLaw n 2 (fineDensity (doubleIndex n) β)=fiberMarginal volume volume (pairLogDensity n β) := by
+  rw [directLaw,normalizedLaw_eq_tilted_log volume (secondDensity n β) (secondDensity_pos n β)]
+  unfold fiberMarginal
+  congr 1
+  funext c
+  exact (fiberLogPartition_pairLogDensity n β c).symm
+
+lemma pairEliminatedLaw_eq_jointFiber (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n)) (c : CoarseConfig n) :
+    let _:=pairGood_probability hr hrπ.le
+    CoordinatePattern.eliminatedLaw (su2Haar.prod su2Haar) (pairGood r) (s c)
+      (CoordinatePattern.fiberWeight (jointPairWeight n β) c)=pairEliminatedLaw n β c hr hrπ (s c) := by
+  have :=pairGood_probability hr hrπ.le
+  dsimp only
+  have hQ (v : PairField n) : 0<pairEliminatedWeight n β c hr hrπ (s c) v :=
+    CoordinatePattern.eliminatedWeight_pos (su2Haar.prod su2Haar) (pairGood r)
+      (s c) (pairWeight n β c) (pairWeight_pos n β c) v
+  have he : (fun v => Real.log (CoordinatePattern.eliminatedWeight (su2Haar.prod su2Haar)
+      (pairGood r) (s c) (CoordinatePattern.fiberWeight (jointPairWeight n β) c) v))=
+      fun v => Real.log (pairEliminatedWeight n β c hr hrπ (s c) v)+(-Real.log (secondDensity n β c)) := by
+    funext v
+    change Real.log (CoordinatePattern.jointEliminatedWeight (su2Haar.prod su2Haar)
+      (pairGood r) s (jointPairWeight n β) (c,v))=_
+    rw [jointEliminatedWeight_eq_pair n β hr hrπ s (c,v),Real.log_div (hQ v).ne' (secondDensity_pos n β c).ne']
+    ring
+  rw [CoordinatePattern.eliminatedLaw,he,tilted_add_const]
+  rfl
+
+/-- The generated joint law disintegrates over the original coarse Wilson law. -/
+theorem integral_pairEliminatedReplicaLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : CoarseConfig n × PairField n → ℝ) (hF : Measurable F) (K : ℝ) (hFK : ∀p,‖F p‖≤K) :
+    (∫p,F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=
+      ∫c,∫v,F (c,v) ∂pairEliminatedLaw n β c hr hrπ (s c) ∂directLaw n 2 (fineDensity (doubleIndex n) β) := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_jointEliminatedLaw_disintegration_bounded volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) (jointPairWeight_pos n β) F hF K hFK
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  calc
+    _ =(∫c,∫v,F (c,v) ∂CoordinatePattern.eliminatedLaw (su2Haar.prod su2Haar) (pairGood r)
+      (s c) (CoordinatePattern.fiberWeight (jointPairWeight n β) c)
+      ∂fiberMarginal volume volume (pairLogDensity n β)) := h
+    _ =_ := by
+      rw [directLaw_eq_pairMarginal]
+      apply integral_congr_ae
+      exact ae_of_all _ (fun c => congrArg (fun μ : Measure (PairField n) => ∫v,F (c,v) ∂μ)
+        (pairEliminatedLaw_eq_jointFiber n β hr hrπ s c))
+
+theorem integral_pairEliminatedReplicaLaw_retained (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (F : C(CoarseConfig n × PairField n,ℝ)) (hF : ∀c B,DependsOn (s c B)ᶜ (fun v => F (c,v))) :
+    (∫p,F p ∂pairEliminatedReplicaLaw n β hr hrπ s)=∫p,F p ∂pairReplicaLaw n β := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.integral_jointEliminatedLaw volume (su2Haar.prod su2Haar) (pairGood r)
+    (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) F (jointPairWeight_pos n β) hF
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+lemma pairPlaquetteMark_local (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (K : Finset (Coordinate n)) (hp : coordinateSupport n p⊆K) (hq : coordinateSupport n q⊆K)
+    (c : CoarseConfig n) : DependsOn K (fun v => pairPlaquetteMark n β p q (c,v)) := by
+  intro v w hvw
+  have he (a : Plaquette 4 (doubleIndex (doubleIndex n))) (ha : coordinateSupport n a⊆K) (i : Bool) :
+      groupPlaquette n β c a (fun l => if i then (v l).1 else (v l).2)=
+        groupPlaquette n β c a (fun l => if i then (w l).1 else (w l).2) := by
+    apply groupPlaquette_local n β c a
+    intro l hl
+    rw [hvw l (ha hl)]
+  have hp1:=he p hp true
+  have hp2:=he p hp false
+  have hq1:=he q hq true
+  have hq2:=he q hq false
+  simp only [↓reduceIte,Bool.false_eq_true] at hp1 hp2 hq1 hq2
+  change (groupPlaquette n β c p (fun l => (v l).1)-
+      groupPlaquette n β c p (fun l => (v l).2))*
+    (groupPlaquette n β c q (fun l => (v l).1)-
+      groupPlaquette n β c q (fun l => (v l).2))=_
+  rw [hp1,hp2,hq1,hq2]
+  rfl
+
+theorem pairPlaquetteMark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    (∫z,(pairPlaquetteMark n β p q z)^2 ∂pairReplicaLaw n β)≤Retained.replicaMarkBudget^2 := by
+  have hm:=measurePreserving_pair_groupReplicaLaw n β
+  have h:=integral_map (μ:=groupReplicaLaw n β) hm.measurable.aemeasurable
+    ((pairPlaquetteMark n β p q)^2).continuous.aestronglyMeasurable
+  rw [hm.map_eq] at h
+  simp only [ContinuousMap.pow_apply,pairPlaquetteMark_coordinates] at h
+  rw [h]
+  exact replicaPlaquetteMark_second_le n hβ p q
+
+theorem pairEliminatedReplicaLaw_mark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β) {r : ℝ}
+    (hr : 0<r) (hrπ : r<Real.pi) (p q : Plaquette 4 (doubleIndex (doubleIndex n))) (K : Finset (Coordinate n))
+    (hp : coordinateSupport n p⊆K) (hq : coordinateSupport n q⊆K) :
+    (∫z,(pairPlaquetteMark n β p q z)^2 ∂pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K))≤
+      Retained.replicaMarkBudget^2 := by
+  have h:=integral_pairEliminatedReplicaLaw_retained n β hr hrπ (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K) (relativeMarkedGoodRegion_disjoint n K)
+    ((pairPlaquetteMark n β p q)^2) (fun c B => ?_)
+  · simp only [ContinuousMap.pow_apply] at h
+    rw [h]
+    exact pairPlaquetteMark_second_le n hβ p q
+  · intro v w hvw
+    change (pairPlaquetteMark n β p q (c,v))^2=(pairPlaquetteMark n β p q (c,w))^2
+    exact congrArg (fun a : ℝ => a^2) ((pairPlaquetteMark_local n β p q K hp hq c).mono (relativeMarkedGoodRegion_holds n K B c) v w hvw)
+
+theorem pairEliminatedReplicaLaw_event (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrπ : r<Real.pi)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (U : Set (CoarseConfig n)) (hU : MeasurableSet U) (Q : Finset (Coordinate n) → Prop) :
+    pairEliminatedReplicaLaw n β hr hrπ s (U ×ˢ {v | Q (pairBad n r v)})=
+      pairReplicaLaw n β (U ×ˢ {v | Q (pairBad n r v)}) := by
+  have :=pairGood_probability hr hrπ.le
+  have :=pairBad_probability hr hrπ
+  have h:=CoordinatePattern.measure_jointEliminatedLaw_event volume (su2Haar.prod su2Haar)
+    (pairGood r) (measurableSet_pairGood hrπ.le) s hs hsB (jointPairWeight n β) (jointPairWeight_pos n β) U hU Q
+  have he : (fun p => Real.log (jointPairWeight n β p))=pairLogDensity n β := by
+    funext p
+    exact Real.log_exp _
+  rw [he] at h
+  exact h
+
+
+def retainedCurvatureEvent (n : ℕ) (β ρ : ℝ) (T : Finset (CurvatureWitness n)) : Set (CoarseConfig n):=
+  {c | ∀w∈T,curvatureThreshold ρ≤β*plaquetteAction (witnessCoarseLabel w) c}
+lemma measurableSet_retainedCurvatureEvent (n : ℕ) (β ρ : ℝ) (T : Finset (CurvatureWitness n)) :
+    MeasurableSet (retainedCurvatureEvent n β ρ T):=by
+  have hm:=T.measurableSet_biInter (fun w _=>measurableSet_le (measurable_const (a:=curvatureThreshold ρ))
+    ((plaquetteAction (witnessCoarseLabel w)).continuous.measurable.const_mul β))
+  simpa only [retainedCurvatureEvent,←Set.ofPred_forall] using hm
+
+lemma measurableSet_pairBad_subset (n : ℕ) {r : ℝ} (hrπ : r≤Real.pi) (S : Finset (Coordinate n)) :
+    MeasurableSet {v : PairField n | S⊆pairBad n r v} :=by
+  have hm : Measurable (pairBad n r):=measurable_to_countable'
+    (CoordinatePattern.measurableSet_bad (measurableSet_pairGood hrπ))
+  exact (Set.to_countable {B : Finset (Coordinate n) | S⊆B}).measurableSet.preimage hm
+
+/-- The common pair mask and both curvature witness families are paid under
+one exact coarse average. The factor 512 records the retained-label overlap. -/
+theorem pairReplica_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r≤Real.pi) (hthermal : coordinateThreshold ρ≤β*r^2)
+    (S : Finset (Coordinate n)) (T : Finset (CurvatureWitness n)) :
+    (pairReplicaLaw n β).real (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+      Real.exp (-(ρ/512)*((S.card:ℝ)+(T.card:ℝ))) :=by
+  let E:=retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v}
+  have hE : MeasurableSet E:=(measurableSet_retainedCurvatureEvent n β ρ T).prod
+    (measurableSet_pairBad_subset n hrπ S)
+  have hm:=measurePreserving_pair_groupReplicaLaw n β
+  have he : (pairReplicaLaw n β).real E=(groupReplicaLaw n β).real
+      {z | (z.1,pairFieldEquiv n z.2)∈E}:=by
+    rw [measureReal_def,←hm.map_eq,Measure.map_apply hm.measurable hE]
+    rfl
+  change (pairReplicaLaw n β).real E≤_
+  rw [he]
+  have htail:=replicaBad_tail_le n hβ hr hthermal S.toLeft S.toRight (T.image witnessCoarseLabel)
+  apply le_trans ?_ (htail.trans ?_)
+  · apply ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono ?_)
+    intro z hz
+    have hbad : S⊆replicaBad n r z:=by
+      have hh:=hz.2
+      change S⊆pairBad n r (pairFieldEquiv n z.2) at hh
+      rw [pairBad_eq n r z.1 (pairFieldEquiv n z.2)] at hh
+      exact hh
+    refine ⟨?_,?_,?_⟩
+    · intro l hl
+      exact hbad (Finset.mem_toLeft.mp hl)
+    · intro l hl
+      exact hbad (Finset.mem_toRight.mp hl)
+    · intro p hp
+      obtain ⟨w,hw,rfl⟩:=Finset.mem_image.mp hp
+      exact hz.1 w hw
+  · apply Real.exp_le_exp.mpr
+    have hST : (S.card:ℝ)+(T.card:ℝ)≤512*((S.toLeft.card:ℝ)+S.toRight.card+(T.image witnessCoarseLabel).card):=by
+      have hT:=card_witnessCoarseLabel_image n T
+      have hS:=Finset.card_toLeft_add_card_toRight (u:=S)
+      exact_mod_cast (show S.card+T.card≤512*(S.toLeft.card+S.toRight.card+(T.image witnessCoarseLabel).card) by omega)
+    nlinarith [mul_nonneg hρ (sub_nonneg.mpr hST)]
+
+theorem pairEliminatedReplicaLaw_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r<Real.pi) (hthermal : coordinateThreshold ρ≤β*r^2)
+    (s : CoarseConfig n → Finset (Coordinate n) → Finset (Coordinate n))
+    (hs : ∀B D,MeasurableSet {c | s c B=D}) (hsB : ∀c B,Disjoint (s c B) B)
+    (S : Finset (Coordinate n)) (T : Finset (CurvatureWitness n)) :
+    (pairEliminatedReplicaLaw n β hr hrπ s).real
+      (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+        Real.exp (-(ρ/512)*((S.card:ℝ)+(T.card:ℝ))) :=by
+  rw [measureReal_def,pairEliminatedReplicaLaw_event n β hr hrπ s hs hsB
+    (retainedCurvatureEvent n β ρ T) (measurableSet_retainedCurvatureEvent n β ρ T) (fun B=>S⊆B)]
+  exact pairReplica_bad_tail_le n hβ hρ hr hrπ.le hthermal S T
+
+/-- Protected integration preserves the physical fourth-moment payment.
+The absolute mark therefore pays the square-root witness tail. -/
+theorem pairEliminatedReplicaLaw_marked_bad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hρ : 0≤ρ)
+    (hr : 0<r) (hrπ : r<Real.pi) (hthermal : coordinateThreshold ρ≤β*r^2)
+    (p q : Plaquette 4 (doubleIndex (doubleIndex n))) (K : Finset (Coordinate n))
+    (hp : coordinateSupport n p⊆K) (hq : coordinateSupport n q⊆K)
+    (S : Finset (Coordinate n)) (T : Finset (CurvatureWitness n)) :
+    ((pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K)).withDensity
+      (fun z=>ENNReal.ofReal |pairPlaquetteMark n β p q z|)).real
+      (retainedCurvatureEvent n β ρ T ×ˢ {v | S⊆pairBad n r v})≤
+        Retained.replicaMarkBudget*Real.exp (-(ρ/1024)*((S.card:ℝ)+(T.card:ℝ))) :=by
+  have :=pairEliminatedReplicaLaw_probability n β hr hrπ (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K)
+  have hF : MemLp (pairPlaquetteMark n β p q) 2
+      (pairEliminatedReplicaLaw n β hr hrπ (relativeMarkedGoodRegion n K)):=
+    MemLp.of_bound (pairPlaquetteMark n β p q).continuous.measurable.aestronglyMeasurable
+      ‖pairPlaquetteMark n β p q‖ (ae_of_all _ (pairPlaquetteMark n β p q).norm_coe_le_norm)
+  apply abs_marked_measure_tail_le _ hF Retained.replicaMarkBudget_pos.le (Real.exp_pos _).le
+    (pairEliminatedReplicaLaw_mark_second_le n hβ hr hrπ p q K hp hq) _
+    ((measurableSet_retainedCurvatureEvent n β ρ T).prod (measurableSet_pairBad_subset n hrπ.le S))
+  apply (pairEliminatedReplicaLaw_bad_tail_le n hβ hρ hr hrπ hthermal (relativeMarkedGoodRegion n K)
+    (measurable_relativeMarkedGoodRegion n K) (relativeMarkedGoodRegion_disjoint n K) S T).trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+
+
+lemma card_coordinateBall_le_weighted {n : ℕ} {a : ℝ} (ha : 0<a) (t : ℝ) (j : Coordinate n) :
+    ((coordinateBall t j).card:ℝ)≤Real.exp (a*t)*exponentialVolumeBound 4 a := by
+  calc
+    _ =∑k∈coordinateBall t j,(1:ℝ) := by simp
+    _ ≤∑k∈coordinateBall t j,Real.exp (a*t)*Real.exp (-a*dist (coordinatePosition n j) (coordinatePosition n k)) := by
+      apply Finset.sum_le_sum
+      intro k hk
+      rw [←Real.exp_add]
+      exact Real.one_le_exp (by nlinarith [(Finset.mem_filter.mp hk).2])
+    _ ≤∑k : Coordinate n,Real.exp (a*t)*Real.exp (-a*dist (coordinatePosition n j) (coordinatePosition n k)) :=
+      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => by positivity)
+    _ =Real.exp (a*t)*(∑k : Coordinate n,Real.exp (-a*dist (coordinatePosition n j) (coordinatePosition n k))) := (Finset.mul_sum _ _ _).symm
+    _ ≤_ := mul_le_mul_of_nonneg_left (sum_exp_coordinate_dist_le n ha j) (Real.exp_nonneg _)
+
+/-- Both the number of centers touching a link and the full hyperedge sizes
+are paid in a spatial row norm. -/
+lemma sum_coordinateBall_card_incidence_le (n : ℕ) {a : ℝ} (ha : 0<a) (t : ℝ) (x : Coordinate n) :
+    (∑j : Coordinate n,if x∈coordinateBall t j then ((coordinateBall t j).card:ℝ) else 0)≤
+      (Real.exp (a*t)*exponentialVolumeBound 4 a)^2 := by
+  let C := Real.exp (a*t)*exponentialVolumeBound 4 a
+  have hC : 0≤C := by
+    dsimp only [C,exponentialVolumeBound];positivity
+  have he : (Finset.univ.filter (fun j : Coordinate n => x∈coordinateBall t j))=coordinateBall t x := by
+    ext j
+    simp only [coordinateBall,Finset.mem_filter,Finset.mem_univ,true_and,dist_comm]
+  calc
+    _ ≤∑j : Coordinate n,if x∈coordinateBall t j then C else 0 := by
+      apply Finset.sum_le_sum
+      intro j hj
+      split_ifs
+      · exact card_coordinateBall_le_weighted ha t j
+      · exact le_rfl
+    _ =((coordinateBall t x).card:ℝ)*C := by rw [←Finset.sum_filter,he];simp
+    _ ≤C*C := mul_le_mul_of_nonneg_right (card_coordinateBall_le_weighted ha t x) hC
+    _ =_ := by ring
+
+/-- A geometric shell envelope pays the complete support-incidence norm,
+without any dependence on the finite truncation or torus volume. -/
+theorem shell_support_row_le_of_rate (n : ℕ) {a : ℝ} (ha : 0<a) {R H : ℝ} (hH : 0≤H) (w : ℕ → ℝ)
+    (hw : ∀m,0≤w m) (hbound : ∀m,w m≤H*Real.exp (-(a/2)*(R+(m:ℝ))))
+    (x : Coordinate n) (N : ℕ) :
+    (∑m∈Finset.range N,∑j : Coordinate n,if x∈coordinateBall (R+(m:ℝ)+3) j then
+      ((coordinateBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp ((a/16)*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+      H*(exponentialVolumeBound 4 (a/16))^2*Real.exp (3*a/4)*
+        Real.exp (-(a/4)*R)/(1-Real.exp (-a/4)) := by
+  let K := H*(exponentialVolumeBound 4 (a/16))^2*Real.exp (3*a/4)*
+    Real.exp (-(a/4)*R)
+  have hK : 0≤K := by dsimp [K];positivity
+  have hterm (m : ℕ) :
+      (∑j : Coordinate n,if x∈coordinateBall (R+(m:ℝ)+3) j then
+        ((coordinateBall (R+(m:ℝ)+3) j).card:ℝ)*Real.exp ((a/16)*(2*(R+(m:ℝ)+3)))*w m else 0)≤
+        K*(Real.exp (-a/4))^m := by
+    let t := R+(m:ℝ)+3
+    have he : (∑j : Coordinate n,if x∈coordinateBall t j then
+        ((coordinateBall t j).card:ℝ)*Real.exp ((a/16)*(2*t))*w m else 0)=
+        (∑j : Coordinate n,if x∈coordinateBall t j then ((coordinateBall t j).card:ℝ) else 0)*
+          (Real.exp ((a/16)*(2*t))*w m) := by
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro j hj
+      split_ifs <;> ring
+    rw [he]
+    apply (mul_le_mul_of_nonneg_right (sum_coordinateBall_card_incidence_le n (div_pos ha (by norm_num : (0:ℝ)<16)) t x)
+      (mul_nonneg (Real.exp_nonneg _) (hw m))).trans
+    apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left (hbound m) (Real.exp_nonneg _)) (sq_nonneg _)).trans_eq
+    have hexp : (Real.exp ((a/16)*t))^2*Real.exp ((a/16)*(2*t))*
+        Real.exp (-(a/2)*(R+(m:ℝ)))=
+        Real.exp (3*a/4)*Real.exp (-(a/4)*R)*
+          (Real.exp (-a/4))^m := by
+      rw [←Real.exp_nat_mul,←Real.exp_nat_mul]
+      simp only [←Real.exp_add]
+      congr 1
+      dsimp only [t]
+      ring
+    calc
+      _ = H*(exponentialVolumeBound 4 (a/16))^2*
+        ((Real.exp ((a/16)*t))^2*Real.exp ((a/16)*(2*t))*
+          Real.exp (-(a/2)*(R+(m:ℝ)))) := by ring
+      _ = _ := by rw [hexp];dsimp only [K];ring
+  apply (Finset.sum_le_sum (fun m _ => hterm m)).trans
+  rw [←Finset.mul_sum]
+  have hq0 : 0≤Real.exp (-a/4) := (Real.exp_pos _).le
+  have hq : Real.exp (-a/4)<1 := Real.exp_lt_one_iff.mpr (by linarith [ha])
+  have hg : (∑m∈Finset.range N,(Real.exp (-a/4))^m)≤1/(1-Real.exp (-a/4)) := by
+    apply (le_div_iff₀ (sub_pos.mpr hq)).mpr
+    have hh := geom_sum_mul (Real.exp (-a/4)) N
+    nlinarith [pow_nonneg hq0 N]
+  exact (mul_le_mul_of_nonneg_left hg hK).trans_eq (by dsimp [K];ring)
+
+
+lemma coordinateBall_dist_le {n : ℕ} {t : ℝ} (j : Coordinate n) {x y : Coordinate n}
+    (hx : x∈coordinateBall t j) (hy : y∈coordinateBall t j) :
+    dist (coordinatePosition n x) (coordinatePosition n y)≤2*t:=by
+  have h1:=(Finset.mem_filter.mp hx).2
+  have h2:=(Finset.mem_filter.mp hy).2
+  have h:=dist_triangle (coordinatePosition n x) (coordinatePosition n j) (coordinatePosition n y)
+  rw [dist_comm (coordinatePosition n j) (coordinatePosition n x)] at h1
+  linarith
+lemma coordinate_shell_cover (n : ℕ) {R : ℝ} (hR : 0≤R) (j k : Coordinate n) :
+    dist (coordinatePosition n j) (coordinatePosition n k)≤R+((2*(n+3):ℕ):ℝ):=by
+  have h:=dist_link_le_half_period (coordinatePosition n j) (coordinatePosition n k)
+  norm_num only [doubleIndex,Nat.cast_add,Nat.cast_mul,Nat.cast_ofNat] at h ⊢
+  linarith
+
+lemma coordinateSupport_eq (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    coordinateSupport n p=(coTreePlaquetteSupport (lowerPlaquette p)).disjSum (coTreePlaquetteSupport p):=by
+  ext j
+  cases j <;> simp [coordinateSupport,coTreePlaquetteSupport]
+lemma card_coordinateSupport_le (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    (coordinateSupport n p).card≤8:=by
+  rw [coordinateSupport_eq,Finset.card_disjSum]
+  have h1:=card_coTreePlaquetteSupport_le (lowerPlaquette p)
+  have h2:=card_coTreePlaquetteSupport_le p
+  omega
+
+lemma bridge_tile_dist_le (n : ℕ) (p : Plaquette 4 (doubleIndex n)) :
+    dist (blockPlaquetteBridge p) (linkAt (blockPlaquetteTile p (1,1)) 0)≤2:=by
+  have he : blockPlaquetteBridge p=linkAt (blockPlaquetteTile p (0,1)) 0:=by
+    simp [blockPlaquetteBridge,linkAt,blockPlaquetteTile]
+  rw [he]
+  change dist ((blockPlaquetteTile p (0,1)).1,p.2.1.1) ((blockPlaquetteTile p (1,1)).1,p.2.1.1)≤2
+  rw [blockPlaquetteTile_eq_embed,blockPlaquetteTile_eq_embed]
+  exact dist_embed_le_two _ _ _ _ _
+lemma curvatureSupport_position_dist_le (n : ℕ) (w : CurvatureWitness n) (j : Coordinate n)
+    (hj : j∈curvatureSupport n w) :
+    dist (coordinatePosition n j) (linkAt (witnessFinePlaquette w) 0)≤5:=by
+  cases w with
+  | inl p=>exact coordinateSupport_position_dist_le n p j hj
+  | inr p=>
+    have h1:=(Finset.mem_filter.mp hj).2
+    have h2:=bridge_tile_dist_le n p
+    have h:=dist_triangle (coordinatePosition n j) (blockPlaquetteBridge p) (linkAt (blockPlaquetteTile p (1,1)) 0)
+    change dist (coordinatePosition n j) (linkAt (blockPlaquetteTile p (1,1)) 0)≤5
+    linarith
+lemma curvatureSupport_dist_le (n : ℕ) (w : CurvatureWitness n) {j k : Coordinate n}
+    (hj : j∈curvatureSupport n w) (hk : k∈curvatureSupport n w) :
+    dist (coordinatePosition n j) (coordinatePosition n k)≤10:=by
+  have h1:=curvatureSupport_position_dist_le n w j hj
+  have h2:=curvatureSupport_position_dist_le n w k hk
+  have h:=dist_triangle (coordinatePosition n j) (linkAt (witnessFinePlaquette w) 0) (coordinatePosition n k)
+  rw [dist_comm (linkAt (witnessFinePlaquette w) 0)] at h
+  linarith
+
+lemma sum_witnessFinePlaquette_le (n : ℕ)
+    (f : Plaquette 4 (doubleIndex (doubleIndex n)) → ℝ) (hf : ∀p,0≤f p) :
+    (∑w : CurvatureWitness n,f (witnessFinePlaquette w))≤2*∑p,f p:=by
+  let g : Plaquette 4 (doubleIndex n) → Plaquette 4 (doubleIndex (doubleIndex n)):=fun p=>blockPlaquetteTile p (1,1)
+  have hg : Function.Injective g:=by
+    intro p q he
+    have hh : (p,((1,1):Fin 2 × Fin 2))=(q,((1,1):Fin 2 × Fin 2)):=
+      @blockPlaquetteTile_injective (doubleIndex n) (p,(1,1)) (q,(1,1)) he
+    exact congrArg Prod.fst hh
+  have hs : (∑p : Plaquette 4 (doubleIndex n),f (g p))≤∑p,f p:=by
+    rw [←Finset.sum_image (fun p _ q _ he=>hg he)]
+    exact Finset.sum_le_univ_sum_of_nonneg hf
+  rw [Fintype.sum_sum_type]
+  change (∑p : Plaquette 4 (doubleIndex (doubleIndex n)),f p)+(∑p : Plaquette 4 (doubleIndex n),f (g p))≤_
+  linarith
+
+lemma sum_exp_witness_dist_le (n : ℕ) {a : ℝ} (ha : 0<a) (x : Link 4 (doubleIndex (doubleIndex n))) :
+    (∑w : CurvatureWitness n,Real.exp (-a*dist x (linkAt (witnessFinePlaquette w) 0)))≤32*exponentialVolumeBound 4 a:=by
+  have hw:=sum_witnessFinePlaquette_le n (fun p=>Real.exp (-a*dist x (linkAt p 0))) (fun _=>Real.exp_nonneg _)
+  have hp:=sum_linkAt_weight_le (fun l : Link 4 (doubleIndex (doubleIndex n))=>Real.exp (-a*dist x l))
+    (fun _=>Real.exp_nonneg _) (0:Fin 4)
+  norm_num only [Nat.cast_ofNat] at hp
+  have hx:=sum_exp_dist_le (by norm_num : 0<4) ha x
+  linarith
+
+lemma sum_exp_position_dist_le (n : ℕ) {a : ℝ} (ha : 0<a) (x : Link 4 (doubleIndex (doubleIndex n))) :
+    (∑j : Coordinate n,Real.exp (-a*dist x (coordinatePosition n j)))≤exponentialVolumeBound 4 a:=by
+  apply le_trans _ (sum_exp_dist_le (by norm_num : 0<4) ha x)
+  exact Finset.sum_le_sum_of_injOn (coordinatePosition n)
+    (fun j _ k _ he=>coordinatePosition_injective n he) (Finset.subset_univ _)
+    (fun _ _=>le_rfl) (fun _ _ _=>Real.exp_nonneg _)
+
+lemma card_coordinate_set_le {n : ℕ} {a : ℝ} (ha : 0<a) (t : ℝ)
+    (x : Link 4 (doubleIndex (doubleIndex n))) (S : Finset (Coordinate n))
+    (hS : ∀j∈S,dist x (coordinatePosition n j)≤t) :
+    (S.card:ℝ)≤Real.exp (a*t)*exponentialVolumeBound 4 a:=by
+  calc
+    _ =∑j∈S,(1:ℝ):=by simp
+    _ ≤∑j∈S,Real.exp (a*t)*Real.exp (-a*dist x (coordinatePosition n j)):=by
+      apply Finset.sum_le_sum
+      intro j hj
+      rw [←Real.exp_add]
+      exact Real.one_le_exp (by nlinarith [hS j hj])
+    _ ≤∑j : Coordinate n,Real.exp (a*t)*Real.exp (-a*dist x (coordinatePosition n j)):=
+      Finset.sum_le_univ_sum_of_nonneg (fun j=>by positivity)
+    _ =Real.exp (a*t)*(∑j : Coordinate n,Real.exp (-a*dist x (coordinatePosition n j))):=
+      (Finset.mul_sum _ _ _).symm
+    _ ≤_:=mul_le_mul_of_nonneg_left (sum_exp_position_dist_le n ha x) (Real.exp_nonneg _)
+
+lemma curvatureBall_position_dist_le (n : ℕ) (w : CurvatureWitness n) {t : ℝ} {j : Coordinate n}
+    (hj : j∈(curvatureSupport n w).biUnion (coordinateBall t)) :
+    dist (linkAt (witnessFinePlaquette w) 0) (coordinatePosition n j)≤t+5:=by
+  obtain ⟨k,hk,hj⟩:=Finset.mem_biUnion.mp hj
+  have hd:=curvatureSupport_position_dist_le n w k hk
+  have hb:=(Finset.mem_filter.mp hj).2
+  have ht:=dist_triangle (linkAt (witnessFinePlaquette w) 0) (coordinatePosition n k) (coordinatePosition n j)
+  rw [dist_comm (coordinatePosition n k) (linkAt (witnessFinePlaquette w) 0)] at hd
+  linarith
+
+lemma sum_curvatureBall_card_incidence_le (n : ℕ) {a : ℝ} (ha : 0<a) (t : ℝ) (x : Coordinate n) :
+    (∑w : CurvatureWitness n,if x∈(curvatureSupport n w).biUnion (coordinateBall t) then
+      (((curvatureSupport n w).biUnion (coordinateBall t)).card:ℝ) else 0)≤
+      32*(Real.exp (a*(t+5))*exponentialVolumeBound 4 a)^2:=by
+  let C:=Real.exp (a*(t+5))*exponentialVolumeBound 4 a
+  have hC : 0≤C:=by dsimp [C,exponentialVolumeBound];positivity
+  have hc (w : CurvatureWitness n) : (((curvatureSupport n w).biUnion (coordinateBall t)).card:ℝ)≤C:=
+    card_coordinate_set_le ha (t+5) _ _ (fun j hj=>curvatureBall_position_dist_le n w hj)
+  calc
+    _ ≤∑w : CurvatureWitness n,C*(Real.exp (a*(t+5))*Real.exp (-a*dist (coordinatePosition n x) (linkAt (witnessFinePlaquette w) 0))):=by
+      apply Finset.sum_le_sum
+      intro w _
+      split_ifs with hw
+      · have hd:=curvatureBall_position_dist_le n w hw
+        rw [dist_comm] at hd
+        have he : 1≤Real.exp (a*(t+5))*Real.exp (-a*dist (coordinatePosition n x) (linkAt (witnessFinePlaquette w) 0)):=by
+          rw [←Real.exp_add]
+          exact Real.one_le_exp (by nlinarith)
+        exact (hc w).trans (le_mul_of_one_le_right hC he)
+      · positivity
+    _ =(C*Real.exp (a*(t+5)))*(∑w : CurvatureWitness n,Real.exp (-a*dist (coordinatePosition n x) (linkAt (witnessFinePlaquette w) 0))):=by
+      rw [Finset.mul_sum];apply Finset.sum_congr rfl;intro w _;ring
+    _ ≤(C*Real.exp (a*(t+5)))*(32*exponentialVolumeBound 4 a):=
+      mul_le_mul_of_nonneg_left (sum_exp_witness_dist_le n ha _) (by positivity)
+    _ =_:=by dsimp only [C];ring
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
