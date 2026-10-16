@@ -326,6 +326,18 @@ components remain labelled by their complete fields. Incidence across
 different fields is not yet one compatible progressing exchange history;
 the useful-choice implication remains open.
 
+`L0PhaseContactSynchronizationObstruction.Example.no_common_field` makes
+one limitation of this incidence relation concrete. Two actual closed
+contacts in the retained initial field and its marked successor share a
+non-purple edge, but use different incident edges elsewhere. A uniform
+shared-edge fork argument excludes every proper common field retaining
+the purple edges. Both contacts are individually reached and certified
+as whole current components. This rejects synchronizing arbitrary retained
+contacts into one phase; it does not reject a carefully selected contact
+path or a sequential exchange. The separate literal rim repair remains
+proved. Native rotations and ordered ports of the existing input are
+independently program checked; no new native-selection theorem is claimed.
+
 `L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange` supplies
 a least-area marked side over all genuinely reachable canonical fields,
 an actual closed cross-pair component meeting it, and that component's

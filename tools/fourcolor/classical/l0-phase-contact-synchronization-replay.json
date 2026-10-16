@@ -1,0 +1,111 @@
+{
+  "native_endpoints": [
+    {
+      "vertices": 58,
+      "pentagons": 12,
+      "hexagons": 19,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 62,
+      "pentagons": 12,
+      "hexagons": 21,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "ordered_six_distinct_sectors": true,
+  "retained_whole_closed_contacts": 2,
+  "contacts_meet_both_boundary_red_blue_paths": true,
+  "required_phase_bits_up_to_common_complement": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "all_red_blue_phase_checks": [
+    {
+      "bits": [
+        0,
+        0
+      ],
+      "eligible_pairs": [
+        [
+          [
+            2,
+            3
+          ]
+        ],
+        []
+      ]
+    },
+    {
+      "bits": [
+        0,
+        1
+      ],
+      "eligible_pairs": [
+        [],
+        [
+          [
+            2,
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "bits": [
+        1,
+        0
+      ],
+      "eligible_pairs": [
+        [],
+        [
+          [
+            1,
+            3
+          ]
+        ]
+      ]
+    },
+    {
+      "bits": [
+        1,
+        1
+      ],
+      "eligible_pairs": [
+        [
+          [
+            1,
+            3
+          ]
+        ],
+        []
+      ]
+    }
+  ],
+  "incompatible_fork_edge_indices": [
+    1,
+    3,
+    5
+  ],
+  "common_phase_for_these_contacts_exists": false,
+  "new_graph_inputs": 0,
+  "new_initial_fields": 0,
+  "colouring_or_history_search_used": false,
+  "native_geometry_kernel_certified": false,
+  "separate_literal_rim_repair_retained": true,
+  "shortest_contact_path_fusion_refuted": false,
+  "unrestricted_L0_or_permanently_trapped_class_refuted": false,
+  "source_hashes": {
+    "tools/fourcolor/classical/check_l0_phase_contact_synchronization.py": "caa483c61a36df26dc57b4d55773d83134b3b296dbd29a3543c4b50f6b648097",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0PhaseContactSynchronizationObstruction.lean": "cb10ed33227690c89e2b4a87d9dcc7f446c7c706f1c93ae3ab7dbcf875c21f52",
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109"
+  }
+}

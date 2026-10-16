@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+`L0PhaseContactSynchronizationObstruction` rules out treating arbitrary
+phase-labelled contacts as simultaneous choices. In the existing native
+58-vertex source, two closed contacts are individually reached before and
+after the marked red/blue switch. They share a non-purple edge but choose
+different incident edges elsewhere. A uniform fork lemma proves that no
+proper common field retaining the purple edges makes both supports
+bichromatic. The component certificates and this incompatibility are
+kernel checked; native rotations and ordered ports are independently
+replayed by `check_l0_phase_contact_synchronization.py`. The two contacts
+form a return, not a shortest required contact path. Alternative contacts
+and sequential exchanges remain possible, including the existing literal
+rim repair. No L0 refutation or native-selection credit follows.
+
 `L0ClosedPhaseExchangeCuts.boundary_paths_contact_connected` proves a
 stronger necessary interaction than one off-chain meeting. Any vertex cut
 saturated under red/blue reachability that separates the two boundary

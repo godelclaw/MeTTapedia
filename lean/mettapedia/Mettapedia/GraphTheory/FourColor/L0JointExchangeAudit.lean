@@ -30,6 +30,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
+import Mettapedia.GraphTheory.FourColor.L0PhaseContactSynchronizationObstruction
 import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
 import Mettapedia.GraphTheory.FourColor.L0SourceParityReturnObstruction
 import Lean.Util.CollectAxioms
@@ -43,6 +44,20 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0PhaseContactSynchronizationObstruction.shared_edge_fork, []),
+    (``L0PhaseContactSynchronizationObstruction.Example.contact_membership,
+      [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
+    (``L0PhaseContactSynchronizationObstruction.Example.contact_closed,
+      [``L0PhaseContactSynchronizationObstruction.Example.contact_membership]),
+    (``L0PhaseContactSynchronizationObstruction.Example.actual_bichromatic, []),
+    (``L0PhaseContactSynchronizationObstruction.Example.no_common_field,
+      [``L0PhaseContactSynchronizationObstruction.shared_edge_fork]),
+    (``L0PhaseContactSynchronizationObstruction.Example.individually_reachable,
+      [``L0SourceParityReturnObstruction.actual_step,
+       ``L0PhaseContactSynchronizationObstruction.Example.actual_bichromatic]),
+    (``L0PhaseContactSynchronizationObstruction.Example.separate_repair_retained,
+      [``L0SourceParityReturnObstruction.separate_repair_history,
+       ``L0SourceParityReturnObstruction.separate_literal_reconstruction]),
     (``L0EssentialClosedComponent.star_swap_supplies_crossing,
       [``L0EssentialClosedComponent.inside_count_eq,
        ``L0EssentialClosedComponent.outside_count_eq,
