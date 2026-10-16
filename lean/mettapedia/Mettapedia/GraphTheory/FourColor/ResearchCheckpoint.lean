@@ -195,6 +195,16 @@ the complete incidence fields, maximal current components, persistent
 connections and reconstruction are kernel checked. Permanent-class
 selection and geometric progress remain open.
 
+`L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks` derives
+the missing third-pair constraints in both branches from permanent
+avoidance itself. The common source field is independently supplied in
+the same class; each branch uses its current marked component. All three
+mates are forced in each complete intermediate field. For the red/blue
+branch, red/purple must pair `(0,4),(1,2)`; for the blue/purple branch it
+must pair `(1,3),(4,5)`. A geometric contradiction must account for these
+additional conditions. They are necessary conditions, with no asserted
+bounded-phase repair, region descent or exclusion of a native class.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the

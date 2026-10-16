@@ -14,6 +14,7 @@ import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
+import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -404,7 +405,20 @@ run_cmd do
        ``L0TwoCurveExchangeObstruction.finished_actual]),
     (``L0TwoCurveExchangeObstruction.literal_rim_reconstruction,
       [``L0RimCoclosure.literal_rim,
-       ``L0TwoCurveExchangeObstruction.terminal_extension])]
+       ``L0TwoCurveExchangeObstruction.terminal_extension]),
+    (``L0CanonicalExchangeLocks.exchange_mate_forced,
+      [``PortTangleKempeHistory.boundarySwitch_history,
+       ``PortTangleKempeHistory.boundarySwitch_word,
+       ``L0CanonicalObstruction.finishingTest_iff]),
+    (``L0CanonicalExchangeLocks.source_switch_history,
+      [``PortTangleKempeHistory.boundarySwitch_history]),
+    (``L0CanonicalExchangeLocks.source_exchange_locks,
+      [``L0CanonicalExchangeLocks.exchange_mate_forced,
+       ``L0CanonicalObstruction.physical_mate_forced,
+       ``L0CanonicalExchangeLocks.source_switch_history]),
+    (``L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks,
+      [``L0CanonicalSourceField.trapped_class_supplies_source_field,
+       ``L0CanonicalExchangeLocks.source_exchange_locks])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

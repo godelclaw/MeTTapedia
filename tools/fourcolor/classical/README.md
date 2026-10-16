@@ -4867,3 +4867,18 @@ no graph fixture, large colouring table or coverage credit.
 ```sh
 python3 tools/fourcolor/classical/check_l0_two_curve_exchange.py --check
 ```
+
+`L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks` supplies
+the stronger necessary joint conditions uniformly in exterior size.
+Permanent avoidance independently supplies the common canonical source
+field and forces all three mates after each of the two marked component
+switches. In particular, red/purple must pair `(0,4),(1,2)` after the
+red/blue branch and `(1,3),(4,5)` after the blue/purple branch. These
+observations concern their complete respective fields and actual histories,
+not independent possibilities attached to the ports.
+
+The counterexample's third-pair repair explains why retaining just the
+other marked connection was insufficient. The stronger joint conditions
+are now proved consequences of permanent failure. A geometric argument
+excluding them throughout a native class remains open; no bound on the
+number of repair phases or positive family-supply result is inferred.
