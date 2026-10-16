@@ -5207,3 +5207,22 @@ intermediate region decrease. The intermediate E word is outside the
 existing C/D minimum domain. The example is not a whole-class minimum or
 a permanently blocked class, and does not refute unrestricted L0 repair.
 Catalogue, certificate and coverage credits are unchanged.
+
+### A published opposite-pair lock survives the literal L0 repair
+
+`L0LockedDiagonalBridge` reads two complete dual potentials from the same
+preserved dodecahedral exterior fields. Both are proper on the a-graph in
+[Tilley, Figure 6.1](https://arxiv.org/abs/1511.06872v7), and retain equality
+on its designated opposite pair. The actual component repair instead
+identifies the middle deleted diagonal and colours the larger L0 rim.
+The potential equations, properness and existing actual repair are kernel
+checked. This is reuse of the existing repair, not an additional reduction.
+
+Run `python3 tools/fourcolor/classical/check_l0_locked_diagonal_bridge.py --check`.
+The compact receipt pins the existing input and new proof. It checks the
+native endpoints, embedded icosahedral dual, deleted diagonals and the
+single six-state vertex-colouring class modulo global palette. Both
+potentials belong to that class, which keeps the designated pair equal.
+The class and geometry checks remain independent program evidence; no
+orbit table is stored. The published lock therefore obstructs a different
+reconstruction, not this literal L0 rim. Universal selection remains open.

@@ -483,6 +483,19 @@ minimum over canonical C/D witnesses, and this return does not preserve
 that intermediate gain. This is not a permanently blocked class or a
 counterexample to unrestricted L0. No compression credit is claimed.
 
+`L0LockedDiagonalBridge.repair_retains_opposite_pair` connects the preserved
+dodecahedral repair with the a-graph of Tilley, arXiv:1511.06872v7, Figure 6.1.
+Its two complete dual potentials read the same actual exterior fields. Both
+are proper on the a-graph and identify its designated opposite pair (1,4).
+The repaired potential instead identifies the middle deleted diagonal
+(0,3), while the existing actual component switch colours the literal L0
+rim. These potential equations and the colouring repair are kernel checked.
+The native geometry, exact embedded dual and exhaustive six-state a-graph
+Kempe class modulo palette are independently replayed. That class retains
+equality on (1,4), and both displayed potentials belong to it. Thus this
+published opposite-pair lock does not obstruct the actual L0 finishing
+relation. It is not a general successful-choice theorem or a new reduction.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

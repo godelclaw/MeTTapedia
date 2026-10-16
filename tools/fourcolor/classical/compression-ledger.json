@@ -57,6 +57,33 @@
   },
   "experiments": [
     {
+      "name": "Published opposite-pair Kempe lock retained by the existing literal native L0 repair",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge",
+      "reused_repair": "L0PathPreservationObstruction.actual_repair",
+      "primary_source": "https://arxiv.org/abs/1511.06872v7",
+      "source_location": "Section6, Figure6.1",
+      "replay": "l0-locked-diagonal-bridge-replay.json",
+      "kernel_checked": [
+        "Two complete facial potentials read the same actual before/after exterior fields",
+        "Both potentials are proper on the literal a-graph and retain its designated opposite-pair equality",
+        "The middle deleted diagonal becomes equal",
+        "The existing actual component switch reconstructs the literal larger L0 rim"
+      ],
+      "program_checked": [
+        "Native20/24 endpoints and exact embedded icosahedral dual",
+        "Single reached a-graph class has six states modulo palette",
+        "Both potentials belong to that class; its designated pair stays equal"
+      ],
+      "scope": "This published lock obstructs a different target and survives the actual literal L0 repair. It is not a counterexample to L0, a new reduction or a universal successful-choice theorem. The existing repair is not credited twice.",
+      "new_graph_inputs": 0,
+      "new_initial_fields": 0,
+      "new_orbit_tables": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "A canonical return restores the identical colouring after an intermediate marked-region decrease",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction",
       "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",

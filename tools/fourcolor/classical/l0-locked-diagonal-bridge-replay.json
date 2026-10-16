@@ -1,0 +1,168 @@
+{
+  "paper": "https://arxiv.org/abs/1511.06872v7",
+  "paper_location": "Section6, Figure6.1",
+  "input_sha256": "728cda97f57267f0676537333d027cd2578a1f2266191f5eca42b15855e7b936",
+  "proof_sha256": "9668f688a4d08a594faa58b7246e3d9b7fde4dad99c79c013d10910c850fdf1a",
+  "native_endpoints": [
+    {
+      "vertices": 20,
+      "pentagons": 12,
+      "hexagons": 0,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 24,
+      "pentagons": 12,
+      "hexagons": 2,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "removed_dual_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      3,
+      4
+    ]
+  ],
+  "dual_edge_order": [
+    [
+      4,
+      5
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      6,
+      7
+    ],
+    [
+      3,
+      8
+    ],
+    [
+      7,
+      8
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      1,
+      9
+    ],
+    [
+      8,
+      9
+    ],
+    [
+      2,
+      9
+    ],
+    [
+      9,
+      10
+    ],
+    [
+      2,
+      10
+    ],
+    [
+      9,
+      11
+    ],
+    [
+      10,
+      11
+    ],
+    [
+      8,
+      11
+    ],
+    [
+      7,
+      11
+    ],
+    [
+      6,
+      11
+    ],
+    [
+      6,
+      10
+    ],
+    [
+      5,
+      10
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      3,
+      7
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      2
+    ]
+  ],
+  "a_graph_deleted_diagonal": [
+    0,
+    3
+  ],
+  "designated_opposite_pair": [
+    1,
+    4
+  ],
+  "a_graph_reached_states_modulo_palette": 6,
+  "designated_pair_equal_in_every_reached_state": true,
+  "actual_exterior_repair_switches": 1,
+  "actual_repair_remains_in_same_a_graph_class": true,
+  "deleted_diagonal_equal_after_repair": true,
+  "literal_larger_rim_colouring": true,
+  "kernel_scope": "Both complete potentials read the actual before/after exterior fields. Both are proper on the literal a-graph edge set and retain equality on the designated opposite pair. The existing actual component switch supplies the literal L0 rim.",
+  "program_scope": "Native geometry, exact embedded dual identification, and exhaustive closure of this single six-state vertex-colouring class modulo palette.",
+  "rejected_claim": "This published opposite-pair Kempe lock obstructs the literal larger L0 rim.",
+  "new_graph_inputs": 0,
+  "new_initial_fields": 0,
+  "new_orbit_tables": 0,
+  "uniform_selection_proved": false,
+  "universal_L0_refuted": false
+}

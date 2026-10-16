@@ -19,6 +19,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
+import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
@@ -40,6 +41,15 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0LockedDiagonalBridge.initial_gradient, []),
+    (``L0LockedDiagonalBridge.repaired_gradient,
+      [``L0PathPreservationObstruction.repair_read]),
+    (``L0LockedDiagonalBridge.proper_a_graph, []),
+    (``L0LockedDiagonalBridge.opposite_pair_equal, []),
+    (``L0LockedDiagonalBridge.middle_diagonal_changes, []),
+    (``L0LockedDiagonalBridge.repair_retains_opposite_pair,
+      [``L0PathPreservationObstruction.actual_repair,
+       ``L0LockedDiagonalBridge.repaired_gradient]),
     (``L0BoundaryRoundTripObstruction.actual_switch,
       [``SimpleGraph.Coloring.swap_apply_of_chain]),
     (``L0BoundaryRoundTripObstruction.normalized_eq_original, []),
@@ -912,5 +922,11 @@ run_cmd do
     From the same complete intermediate field a different actual \
     red/purple component instead supplies a literal larger-rim witness. \
     The native face-count comparison is independently replayed. \
+    On the preserved dodecahedral exterior, the same actual repair reads \
+    two proper dual potentials retaining the designated opposite-pair \
+    equality of a published a-graph lock. The middle deleted diagonal \
+    instead becomes equal, while the literal larger rim is coloured. \
+    The embedded dual and its six-state vertex-colouring class are \
+    independent program checks; no unrestricted selection follows. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."
