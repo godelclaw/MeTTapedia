@@ -92,9 +92,9 @@ import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
+import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
-import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction

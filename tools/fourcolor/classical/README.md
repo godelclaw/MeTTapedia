@@ -5133,3 +5133,21 @@ contradiction, a small primal edge cut, or successful colouring selection.
 The pentagonal/hexagonal hypotheses have not yet forced a useful exchange
 or resolved its returns. No native subclass, universal L0 repair, coverage
 entry or certificate dependency is discharged by this necessary condition.
+
+### Interior pentagons and the scope of mixing theorems
+
+`L0InteriorPentagons.native_not_three_colourable` proves that the literal
+retained facial dual of a native L0 exterior has no proper three-colouring.
+It keeps the original source faces and precisely those source edges with
+an exterior dart, deleting the three internal path edges. Sphere curvature
+supplies twelve pentagons. Every face meeting the removed path belongs to
+one of the six ordered sectors, so at least six pentagons remain wholly
+interior. Each retains the actual neighbouring odd wheel, obstructing a
+three-colouring.
+
+Thus [Mohar's Corollary 4.5](https://users.fmf.uni-lj.si/mohar/Reprints/2006/BM06_GTP06_Bondy_KempeEquivalence.pdf),
+which gives connectivity of four-colourings for three-colourable planar
+graphs, cannot be applied directly to these duals. No mixing theorem is
+imported as a Lean axiom. The obstruction does not establish distinct
+Kempe classes, failed L0 repair, or a useful joint exchange. It earns no
+catalogue, certificate or coverage reduction.

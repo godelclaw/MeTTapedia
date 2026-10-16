@@ -16,6 +16,7 @@ import Mettapedia.GraphTheory.FourColor.L0JunctionPlacement
 import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
 import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
+import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
@@ -37,6 +38,20 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0InteriorPentagons.retained_source_edges,
+      [``RotationFaceDual.alpha_adj]),
+    (``L0InteriorPentagons.interior_dart,
+      [``L0InteriorPentagons.piece_face_mem_boundary]),
+    (``L0InteriorPentagons.at_least_six_interior_pentagons,
+      [``L0InteriorPentagons.pentagonFaces_card,
+       ``GoertzelV24OrbitFaceCurvatureBulk.orbitFaceDefectSet_card_eq_twelve_of_fullerene]),
+    (``L0InteriorPentagons.interior_pentagon_obstructs_three_colouring,
+      [``L0InteriorPentagons.interior_dart,
+       ``L0InteriorPentagons.outside_adj]),
+    (``L0InteriorPentagons.native_not_three_colourable,
+      [``L0NativeShoreGeometry.connected_and_cyclic,
+       ``L0InteriorPentagons.at_least_six_interior_pentagons,
+       ``L0InteriorPentagons.interior_pentagon_obstructs_three_colouring]),
     (``ComponentSupportTransport.meets_region_iff,
       [``ComponentSupportTransport.reach_iff_of_avoiding]),
     (``L0JointCycleSwitch.componentSwitch_activity, []),
@@ -832,5 +847,7 @@ run_cmd do
     supported in the union of two original shores but its new marked \
     component leaves that union along a five-edge active path. Source and \
     exterior histories share the same complete readings and port colours. \
+    Every native exterior retains at least six interior pentagons and \
+    its actual retained facial dual has no proper three-colouring. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

@@ -426,6 +426,20 @@ and a branched current face-colour component. These are program checks;
 they exclude direct two-ring normalization and degree-three peeling on
 this input, not more general geometric exchange.
 
+A different mixing shortcut is excluded uniformly. To obtain connectivity
+of four-colourings from
+\href{https://users.fmf.uni-lj.si/mohar/Reprints/2006/BM06_GTP06_Bondy_KempeEquivalence.pdf}{Mohar's Corollary 4.5},
+the planar dual would have to be three-colourable. A native sphere has
+twelve pentagons; the six ordered sectors contain every face meeting the
+removed path, leaving at least six pentagons wholly in the exterior.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0InteriorPentagons.at_least_six_interior_pentagons}
+Each retains its surrounding odd wheel in the dual after the three path
+diagonals are deleted. That actual retained dual has no proper
+three-colouring.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0InteriorPentagons.native_not_three_colourable}
+This rejects that direct hypothesis transfer. It proves neither multiple
+Kempe classes nor failure of the unrestricted repair contract.
+
 The boundary translation itself is now exact. Write $b_0,\ldots,b_5$ for
 the ordered face-sector colours, with port colour $b_i+b_{i+1}$ in
 $\mathbb F_2^2$. The smaller path consists of four triangles, and its two

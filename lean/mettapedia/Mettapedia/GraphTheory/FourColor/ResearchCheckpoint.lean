@@ -438,6 +438,16 @@ inactive before it. Thus removing an old shared dart cannot by itself be
 used as a decreasing measure. Planarity is unnecessary for this theorem.
 The native geometric implication selecting a useful exchange remains open.
 
+`L0InteriorPentagons.native_not_three_colourable` rules out a direct
+three-colourable-dual mixing hypothesis uniformly on native exteriors.
+Sphere curvature supplies twelve pentagons, and the six ordered sectors
+account for every face meeting the removed path. At least six pentagons
+remain interior. Each retains the actual neighbouring odd wheel in the
+dual after deleting the path's three internal edges, precluding a proper
+three-colouring. The dual uses original source faces and retained source
+edges; neither an abstract replacement graph nor a selected colouring is
+assumed. This does not prove distinct Kempe classes or disprove L0 repair.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

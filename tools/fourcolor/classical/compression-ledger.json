@@ -57,6 +57,16 @@
   },
   "experiments": [
     {
+      "name": "native L0 retained dual excludes three-colourable mixing premise",
+      "status": "Kernel checked: native_not_three_colourable derives the retained odd wheel from source curvature and exact ordered sewing.",
+      "evidence": "At least six of the twelve source pentagons remain interior. Actual retained source edges contain their odd dual wheels; no colouring table or Kempe-connectivity theorem is assumed.",
+      "scope": "This excludes a direct use of the three-colourable planar mixing theorem. It does not show multiple Kempe classes, unsuccessful repair, useful exchange supply, or closed coverage.",
+      "new_colour_table_bytes": 0,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "credited_compression": false
+    },
+    {
       "name": "persistent facial shared-corner constraint on Kempe repair",
       "record": "shared-corner-guard-measurements.json",
       "status": "Kernel checked: the literal pentagonal closing supplies the corner; its physical-mate restriction holds for every proper exterior field.",
