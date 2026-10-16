@@ -20,7 +20,16 @@ source field realizes it. The solver-free replay also extracts an odd
 support cycle with a connected three-face shore containing one pentagon.
 The native rotations and facial geometry are program checked. This
 obstructs that matching change, not unrestricted exterior L0 repair.
-No new native graph input or colouring table is added. Replay:
+Both odd circuits lie wholly in the exterior.
+`FacialMatchingExteriorObstruction` proves that no proper exterior field
+realizes the isolated flip, without requiring a smaller-path completion.
+Performing the face change requires passive-colour additions on both
+disjoint circuits. The three component lists in the
+[compensating history](facial-matching-compensation-history.json) give an
+actual exterior control making those additional changes. Its endpoint is
+outside both the path relation and Ready. The history is program replayed,
+not kernel certified; the two universal endpoint obstructions are kernel
+proved. No new native graph input or colouring table is added. Replay:
 `python3 tools/fourcolor/classical/check_facial_matching_preparation.py --check`.
 
 The [source-parity return replay](l0-source-parity-return-replay.json)

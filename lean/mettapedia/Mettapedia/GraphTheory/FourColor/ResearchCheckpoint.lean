@@ -378,6 +378,20 @@ matching changes are permitted by L0, so this does not refute L0. No
 configuration certificate, coverage entry or global selection dependency
 has been removed.
 
+`FacialMatchingExteriorObstruction.no_exterior_field` strengthens this
+obstruction to the exterior itself, without a path completion: both odd
+circuits, of lengths 9 and 25, avoid the removed vertices. The uniform
+`SimpleGraph.Coloring.odd_cycle_colour_hit` theorem proves that a proper
+three-colouring uses every colour on either odd circuit.
+`FacialMatchingExteriorObstruction.two_exterior_compensations` consequently
+forces two distinct passive-colour additions outside the face, one on each
+circuit, in any proper endpoint performing the prescribed face change.
+The same native incidence has a solver-free three-switch control performing
+that change with compensations elsewhere. Its endpoint misses both the
+path relation and Ready; this history is program checked, not kernel
+certified. Neither necessary compensation nor the control supplies the
+missing classwise progress theorem.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

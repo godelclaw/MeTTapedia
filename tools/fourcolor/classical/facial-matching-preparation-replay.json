@@ -55,6 +55,59 @@
     5
   ],
   "no_source_field_theorem": "FacialMatchingOddCycleObstruction.no_source_field",
+  "both_odd_circuits_wholly_in_retained_exterior": true,
+  "odd_twenty_five_cycle_source_edge_identifiers": [
+    1,
+    67,
+    65,
+    63,
+    53,
+    52,
+    10,
+    9,
+    33,
+    34,
+    42,
+    13,
+    11,
+    14,
+    44,
+    29,
+    28,
+    32,
+    55,
+    75,
+    74,
+    72,
+    71,
+    69,
+    2
+  ],
+  "no_exterior_field_theorem": "FacialMatchingExteriorObstruction.no_exterior_field",
+  "compensation_theorem": "FacialMatchingExteriorObstruction.two_exterior_compensations",
+  "compensating_history": "facial-matching-compensation-history.json",
+  "compensating_history_sha256": "f3972208b2a89cb3a4890d925bbd38d3de3eba00da9898e8e7bc39433d4c74b5",
+  "actual_compensating_switches": 3,
+  "passive_additions_on_disjoint_circuits": [
+    [
+      4,
+      37,
+      47
+    ],
+    [
+      65,
+      9,
+      34,
+      13,
+      44,
+      28,
+      72,
+      69
+    ]
+  ],
+  "compensating_endpoint_in_path_domain": false,
+  "compensating_endpoint_in_Ready": false,
+  "compensating_history_kernel_certified": false,
   "odd_cycle_vertices": [
     20,
     19,
@@ -97,5 +150,5 @@
   "source_component_partition_already_kernel_checked": true,
   "new_native_graph_inputs": 0,
   "L0_refuted": false,
-  "scope": "A hexagonal face alone does not supply source preparation. Its relevant support contains an actual odd cycle with odd pentagon counts on both connected facial shores. Flipping its passive matching gives odd residual circuits, so no proper source field realizes that matching. This does not obstruct all exterior histories, which can change other matching edges; restriction can also split a source component."
+  "scope": "A hexagonal face alone does not supply source preparation. Its relevant support contains an actual odd cycle with odd pentagon counts on both connected facial shores. Flipping its passive matching gives odd residual circuits, so no proper source field realizes that matching, even on the exterior alone. A proper exterior field performing the face change must add passive edges on both disjoint exterior odd circuits. A three-switch physical control performs that change with compensations; its endpoint still misses both S and Ready. This does not obstruct all exterior histories or prove a progressing selector."
 }

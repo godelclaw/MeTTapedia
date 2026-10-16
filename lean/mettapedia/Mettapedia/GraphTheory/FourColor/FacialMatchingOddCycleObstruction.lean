@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.FourColor.FacialMatchingPreparation
 import Mettapedia.GraphTheory.FourColor.L0SourceParityReturnObstruction
+import Mettapedia.GraphTheory.Kempe.OddCycleColourHit
 
 /-! # A facial matching flip can destroy colourability of the complement
 
@@ -48,20 +49,7 @@ theorem cycle_avoids_matching : ∀ i, ¬ flippedPassive (oddEdges i) := by deci
 matching. The argument quantifies over colourings, not search depth. -/
 theorem no_source_field (D : sewn.Coloring (Fin 3))
     (matching : ∀ e, D e = 1 ↔ flippedPassive e) : False := by
-  have nonpassive (i : Fin 9) : D (oddEdges i) ≠ 1 :=
-    fun h => cycle_avoids_matching i ((matching _).mp h)
-  have active (i : Fin 9) : D (oddEdges i) = 0 ∨ D (oddEdges i) = 2 := by
-    have three : ∀ x : Fin 3, x ≠ 1 → x = 0 ∨ x = 2 := by decide +kernel
-    exact three _ (nonpassive i)
-  let two : (_root_.SimpleGraph.cycleGraph 9).Coloring Bool := .mk
-    (fun i => decide (D (oddEdges i) = 0)) (by
-      intro i j h same
-      have different : D (oddEdges i) ≠ D (oddEdges j) := D.valid (oddCycleHom.map_adj h)
-      rcases active i with hi | hi <;> rcases active j with hj | hj <;> simp_all)
-  have colourable : (_root_.SimpleGraph.cycleGraph 9).Colorable 2 := by
-    simpa using two.colorable
-  have bound := colourable.chromaticNumber_le
-  rw [_root_.SimpleGraph.chromaticNumber_cycleGraph_of_odd 9 (by omega) (by decide)] at bound
-  norm_num at bound
+  obtain ⟨i,hit⟩ := D.odd_cycle_colour_hit (by decide) (by decide) oddCycleHom 1
+  exact cycle_avoids_matching i ((matching _).mp hit)
 
 end Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction

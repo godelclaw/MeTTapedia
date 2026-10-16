@@ -919,9 +919,18 @@ realize that matching, whatever recolouring history is allowed.
 The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/facial-matching-preparation-replay.json}{solver-free replay}
 checks residual circuit lengths $25,9,24$ and an odd support cycle with
 a connected three-face shore containing one pentagon. Its facial geometry
-is program checked; the incidence obstruction is kernel checked. This
-does not refute $L_0$, whose exterior repairs may change matching edges
-elsewhere. A useful coupled exchange across pentagonal regions, with
+is program checked; the incidence obstruction is kernel checked. Both odd
+circuits lie wholly in the exterior. No proper exterior colouring realizes
+the isolated flip, even without a smaller-path completion.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction.no_exterior_field}
+Any proper endpoint that performs the face change must add passive-colour
+edges elsewhere on both disjoint odd circuits.
+\Sverified{Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction.two_exterior_compensations}
+A program-checked three-switch control makes those compensations and
+performs the face change; its endpoint still misses both the path relation
+and Ready. Thus leaving the path domain does not suffice to justify an
+isolated flip, and a feasible compensated flip need not finish $L_0$.
+Unrestricted $L_0$ remains open. A useful coupled exchange across pentagonal regions, with
 proved classwise supply and strict progress, remains open.
 
 A solver-free replay checks an actual nested exchange with face counts

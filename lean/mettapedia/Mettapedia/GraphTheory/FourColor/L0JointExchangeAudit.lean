@@ -3,6 +3,7 @@ import Mettapedia.GraphTheory.FourColor.FacialSixPortPlanarity
 import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction
+import Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
@@ -34,6 +35,19 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``SimpleGraph.Coloring.odd_cycle_colour_hit,
+      [``SimpleGraph.chromaticNumber_cycleGraph_of_odd]),
+    (``FacialMatchingExteriorObstruction.no_exterior_field,
+      [``SimpleGraph.Coloring.odd_cycle_colour_hit,
+       ``FacialMatchingExteriorObstruction.flipped_matching_reads_source,
+       ``FacialMatchingExteriorObstruction.nineHom,
+       ``FacialMatchingExteriorObstruction.nine_avoids_matching]),
+    (``FacialMatchingExteriorObstruction.two_exterior_compensations,
+      [``SimpleGraph.Coloring.odd_cycle_colour_hit,
+       ``FacialMatchingExteriorObstruction.nineHom,
+       ``FacialMatchingExteriorObstruction.twentyFiveHom,
+       ``FacialMatchingExteriorObstruction.cycles_disjoint,
+       ``FacialMatchingExteriorObstruction.twenty_five_avoids_matching]),
     (``EvenFaceRegionBipartition.walk_parity_sum,
       [``GoertzelV24WalkCycleParity.walkEdgeParity_cons]),
     (``EvenFaceRegionBipartition.all_closed_walks_even,
