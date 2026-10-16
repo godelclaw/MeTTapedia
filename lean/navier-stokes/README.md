@@ -38,6 +38,18 @@ analytic result. `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
 decay even for polynomially growing swirl profiles.
+`CIVLiftedSwirlSource` identifies the full four-dimensional spatial
+integral, including the axis, and derives integrability and local L1
+convergence on finite time/axial cylinders. `CIVSwirlSourcePairing` proves
+vanishing against the actual axial derivative of compact smooth tests.
+`CIVSwirlRescaling` applies these results to the prescribed anisotropic
+rescaling of one original swirl field: bounded original circulation
+becomes `|R S| ≤ D ε^h`, while polynomial velocity growth is allowed.
+The resulting source price is `C ε^(2h) (1 + |log ε|)`, with `h > 0`.
+The original circulation and polynomial velocity estimates remain
+hypotheses. They are not obtained for arbitrary NS histories here.
+A fixed linear profile has strictly positive lifted source mass, so the
+decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
 after their vorticity has vanished. Solution analyticity,

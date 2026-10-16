@@ -114,6 +114,61 @@ theorem power_log_tendsto_zero {a : ℝ} (ha : 0 < a) :
   rw [abs_mul, abs_of_nonneg (Real.rpow_nonneg (le_of_lt ht) a)]
   ring
 
+/-- The explicit logarithmic price allows arbitrary polynomial velocity
+growth. Its decay exponent comes only from the circulation. -/
+theorem scaled_radial_price_le {K D L h p t : ℝ}
+    (hK : 0 < K) (hD : 0 < D) (hL : 0 < L) (ht : 0 < t) :
+    (D * t ^ h) ^ 2 * (1 / 2 + max 0 (Real.log (L * (K * t ^ p) / (D * t ^ h)))) ≤
+      (D ^ 2 * (1 / 2 + |Real.log (L * K / D)| + |p - h|)) *
+        (t ^ (2 * h) * (1 + |Real.log t|)) := by
+  let A := Real.log (L * K / D)
+  have htp := Real.rpow_pos_of_pos ht p
+  have hth := Real.rpow_pos_of_pos ht h
+  have hlog : Real.log (L * (K * t ^ p) / (D * t ^ h)) =
+      A + (p - h) * Real.log t := by
+    dsimp [A]
+    rw [Real.log_div (by positivity) (by positivity),
+      Real.log_mul hL.ne' (by positivity), Real.log_mul hK.ne' htp.ne',
+      Real.log_mul hD.ne' hth.ne', Real.log_rpow ht,
+      Real.log_rpow ht, Real.log_div (by positivity) hD.ne',
+      Real.log_mul hL.ne' hK.ne']
+    ring
+  have hsquare : (D * t ^ h) ^ 2 = D ^ 2 * t ^ (2 * h) := by
+    rw [mul_pow, mul_comm (2 : ℝ) h, Real.rpow_mul ht.le]
+    norm_num
+  rw [hlog, hsquare]
+  have habs : max 0 (A + (p - h) * Real.log t) ≤
+      |A| + |p - h| * |Real.log t| := by
+    apply max_le
+    · positivity
+    · calc
+        _ ≤ |A| + |(p - h) * Real.log t| :=
+          add_le_add (le_abs_self _) (le_abs_self _)
+        _ = _ := by rw [abs_mul]
+  have hc : 1 / 2 + max 0 (A + (p - h) * Real.log t) ≤
+      (1 / 2 + |A| + |p - h|) * (1 + |Real.log t|) := by
+    nlinarith [abs_nonneg A, abs_nonneg (p - h), abs_nonneg (Real.log t),
+      mul_nonneg (abs_nonneg A) (abs_nonneg (Real.log t))]
+  calc
+    _ ≤ (D ^ 2 * t ^ (2 * h)) *
+        ((1 / 2 + |A| + |p - h|) * (1 + |Real.log t|)) :=
+      mul_le_mul_of_nonneg_left hc (by positivity)
+    _ = _ := by dsimp [A]; ring
+
+/-- The scalar price itself vanishes, so it also controls integrals
+over additional finite-measure parameters with uniform profile bounds. -/
+theorem scaled_radial_price_tendsto_zero {K D L h p : ℝ}
+    (hK : 0 < K) (hD : 0 < D) (hL : 0 < L) (hh : 0 < h) :
+    Tendsto (fun t : ℝ => (D * t ^ h) ^ 2 *
+      (1 / 2 + max 0 (Real.log (L * (K * t ^ p) / (D * t ^ h)))))
+      (𝓝[>] 0) (𝓝 0) := by
+  have hl := (power_log_tendsto_zero (by positivity : 0 < 2 * h)).const_mul
+    (D ^ 2 * (1 / 2 + |Real.log (L * K / D)| + |p - h|))
+  simp only [mul_zero] at hl
+  apply squeeze_zero' (Eventually.of_forall fun _ => by positivity) ?_ hl
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  exact scaled_radial_price_le hK hD hL ht
+
 /-- Polynomial growth of the velocity profile is allowed: a positive power
 of decay in the rescaled circulation still removes its integrated source.
 The bounds need hold only eventually as the scale parameter tends to zero. -/
@@ -123,51 +178,13 @@ theorem radial_sources_tendsto_zero {S : ℝ → ℝ → ℝ} {K D L h p : ℝ}
       (∀ R ∈ Icc 0 L, |S t R| ≤ K * t ^ p) ∧
       (∀ R ∈ Icc 0 L, |R * S t R| ≤ D * t ^ h)) :
     Tendsto (fun t => ∫ R in (0 : ℝ)..L, S t R ^ 2 * R) (𝓝[>] 0) (𝓝 0) := by
-  let A := Real.log (L * K / D)
-  let C := D ^ 2 * (1 / 2 + |A| + |p - h|)
-  have hlim : Tendsto (fun t : ℝ => C * (t ^ (2 * h) * (1 + |Real.log t|)))
-      (𝓝[>] 0) (𝓝 0) := by
-    simpa using (power_log_tendsto_zero (by positivity : 0 < 2 * h)).const_mul C
-  apply squeeze_zero' ?_ ?_ hlim
+  apply squeeze_zero' ?_ ?_ (scaled_radial_price_tendsto_zero (p := p) hK hD hL hh)
   · filter_upwards with t
     exact intervalIntegral.integral_nonneg hL.le
       (fun R hR => mul_nonneg (sq_nonneg _) hR.1)
   · filter_upwards [hprofiles, self_mem_nhdsWithin] with t ht htpos
-    have ht0 : 0 < t := htpos
-    have htp := Real.rpow_pos_of_pos ht0 p
-    have hth := Real.rpow_pos_of_pos ht0 h
-    have hbound := radial_source_integral_le ht.1 (mul_pos hK htp)
-      (mul_pos hD hth) hL.le ht.2.1 ht.2.2
-    have hlog : Real.log (L * (K * t ^ p) / (D * t ^ h)) =
-        A + (p - h) * Real.log t := by
-      dsimp [A]
-      rw [Real.log_div (by positivity) (by positivity),
-        Real.log_mul hL.ne' (by positivity), Real.log_mul hK.ne' htp.ne',
-        Real.log_mul hD.ne' hth.ne', Real.log_rpow ht0,
-        Real.log_rpow ht0, Real.log_div (by positivity) hD.ne',
-        Real.log_mul hL.ne' hK.ne']
-      ring
-    have hsquare : (D * t ^ h) ^ 2 = D ^ 2 * t ^ (2 * h) := by
-      rw [mul_pow, mul_comm (2 : ℝ) h, Real.rpow_mul ht0.le]
-      norm_num
-    rw [hlog, hsquare] at hbound
-    have habs : max 0 (A + (p - h) * Real.log t) ≤
-        |A| + |p - h| * |Real.log t| := by
-      apply max_le
-      · positivity
-      · calc
-          _ ≤ |A| + |(p - h) * Real.log t| :=
-            add_le_add (le_abs_self _) (le_abs_self _)
-          _ = _ := by rw [abs_mul]
-    have hcoefficient : 1 / 2 + max 0 (A + (p - h) * Real.log t) ≤
-        (1 / 2 + |A| + |p - h|) * (1 + |Real.log t|) := by
-      nlinarith [abs_nonneg A, abs_nonneg (p - h), abs_nonneg (Real.log t),
-        mul_nonneg (abs_nonneg A) (abs_nonneg (Real.log t))]
-    have hfinal := mul_le_mul_of_nonneg_left hcoefficient
-      (show 0 ≤ D ^ 2 * t ^ (2 * h) by positivity)
-    calc
-      _ ≤ D ^ 2 * t ^ (2 * h) *
-          ((1 / 2 + |A| + |p - h|) * (1 + |Real.log t|)) := hbound.trans hfinal
-      _ = _ := by dsimp [C]; ring
+    exact radial_source_integral_le ht.1
+      (mul_pos hK (Real.rpow_pos_of_pos htpos p))
+      (mul_pos hD (Real.rpow_pos_of_pos htpos h)) hL.le ht.2.1 ht.2.2
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVSwirlSource

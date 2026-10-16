@@ -17988,20 +17988,42 @@ $K,D,L>0$, split at $R=D/K$ to obtain
  =\int_0^L S(R)^2R\,dR
  \le D^2\left(\frac12+\log^+\frac{LK}{D}\right).
 \end{equation}
-The integral is in the radial measure of $\mathbb R^4$; the omitted
-fixed angular factor is harmless. In particular, $D_n=C_\Gamma(-t_n)^h$
+The integral is in the radial measure of $\mathbb R^4$. For Haar
+measure $\mu$ on a four-dimensional real normed space, the exact
+angular factor is $4\mu(B(0,1))$. In particular, $D_n=C_\Gamma(-t_n)^h$
 and any polynomial growth of $K_n$ give a bound
 \[
  C(-t_n)^{2h}\bigl(1+|\log(-t_n)|\bigr)\longrightarrow0.
 \]
-The Lean theorem \texttt{CIVSwirlSource.radial\_sources\_tendsto\_zero}
-proves this implication for actual continuous scalar profiles with
-eventual amplitude and circulation bounds. It does not assume the
-vanishing integral as a premise. Its measure is important: an unweighted
-pointwise bound on $F_n$ need not vanish. The condition $h>0$ is also
-substantive; at $h=0$, the admissible profile $S(R)=R$ on $[0,1]$
-has a constant source integral $1/4$. This is a test of the source
-estimate, not an NS singular solution.
+\texttt{CIVSwirlSource} proves the radial estimate and this decay;
+\texttt{CIVLiftedSwirlSource} identifies the actual lifted integral,
+derives integrability on finite time/axial cylinders, and proves its
+local $L^1$ convergence. The estimates include the axis, whose assigned
+source value does not affect the integral. No vanishing integral is a
+premise, and no uniform bound on $S_n/R$ is required. The condition
+$h>0$ is substantive: the fixed profile $S(R)=R$ has unit lifted source
+off the axis and strictly positive source mass on every ball of
+positive radius. Lean certifies this limitation; it is a test of the
+source estimate, not an NS singular solution.
+
+\texttt{CIVSwirlRescaling} connects the estimate to a single original
+swirl field. With $\varepsilon_n=-t_n$ and the sampling coordinates
+above, it proves the exact identity
+\begin{align*}
+ R S_n(R,Z,\tau)
+   &=\varepsilon_n^h\,
+     \bigl(r u_\theta(r,z,t)\bigr), \\
+ |u_\theta(r,z,t)|\le K\varepsilon_n^{-N}
+ &\ \Longrightarrow\quad
+ |S_n|\le K\varepsilon_n^{1/2+h-N}.
+\end{align*}
+Joint measurability of the rescaled field is derived from the original
+field. Continuous radial profiles and the original circulation and
+polynomial velocity estimates on the sampled cylinders imply the full
+lifted source convergence. The theorem assumes those original estimates;
+it does not construct them from arbitrary NS data. This source step
+uses $h>0$, whereas the complete anisotropic limiting argument also
+requires $h<1/2$.
 
 This convergence controls weak source tests: for a fixed compactly
 supported test function $\varphi$ in the lifted variables,
@@ -18010,6 +18032,10 @@ supported test function $\varphi$ in the lifted variables,
  \le \|\partial_Z\varphi\|_\infty\|F_n\|_{L^1(\operatorname{supp}\varphi)}
  \longrightarrow0.
 \]
+\texttt{CIVSwirlSourcePairing} derives integrability and vanishing of
+these signed pairings with the actual axial derivative. The formal
+integrals are on fixed finite cylinders; their distributional use takes
+Lebesgue measure and tests supported inside the working cylinder.
 It does not assert $\|\partial_ZF_n\|_\infty\to0$ or pay an arbitrary
 adaptive observer whose test gradient grows with $n$. The limit is
 taken on fixed compact space-time windows before comparison is sent
@@ -18510,8 +18536,12 @@ symmetry propagation in Section~2.2 and equality with the existing
 \texttt{AveragedSwirl.meanVel}, given spatial analyticity.
 \texttt{CIVSwirlSource} proves \eqref{eq:civ-radial-log}, power-log
 decay, and the integrated-source limit for polynomially bounded
-profiles with decaying rescaled circulation. These are proof
-components, not assumed copies of the PDE theorem.
+profiles with decaying rescaled circulation. The lifted-source and
+weak-pairing modules extend this to the full local space-time integral,
+and \texttt{CIVSwirlRescaling} supplies the exact coordinate and
+circulation connection to an original swirl field. These are proof
+components, not assumed copies of the PDE theorem. The local circulation
+and polynomial velocity bounds remain PDE obligations.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
@@ -18559,7 +18589,7 @@ Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
 Lemma 3.3 & Weak comparison with partial diffusion & Sobolev-data open-interval comparison, ancient vanishing and continuous traces in Lean; application to NS limits open \\
-Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
+Section 4; Remark 5.2 & Ancient limits; source removal & Actual rescaling, lifted L1 source decay, axial weak pairings and final meridional calculus in Lean; original bounds and PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
 Appendix A & Properties of the OpenAI construction & Manuscript deductions; pinned Lean witness identification open \\
@@ -18689,7 +18719,8 @@ Exact analytic profile exclusion
    the cited anisotropic PDE theorem remains analytic \\
 CIV symmetry, circulation and meridional rigidity
  & Lean propagation to the actual angular mean; logarithmic radial
-   integral, rescaled-source convergence and final meridional calculus
+   integral, actual rescaling, lifted source convergence, axial weak
+   pairings and final meridional calculus
  & Solution analyticity, ancient weak compactness and local PDE
    continuation; original-data geometric bounds \\
 Angular parent generation
