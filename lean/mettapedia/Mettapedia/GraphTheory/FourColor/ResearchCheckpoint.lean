@@ -225,6 +225,25 @@ Its length, faciality and usefulness for an unlocking exchange remain
 unproved. This is necessary geometric supply, not a successful reduction,
 a native coverage theorem or exclusion of a permanently blocked class.
 
+The stronger `L0JointCycleSupply.trapped_class_supplies_joint_cycle` locates
+an affected closed component. It is a red/purple or blue/purple component
+sharing an actual interior dart with the current marked red/blue component.
+Hidden components are retained in the full sewing count. A closed component
+avoiding the switched vertex support transports unchanged; if every closed
+cross-pair component avoided that support before and after, their counts
+would agree, contradicting the spherical parity change. Cubic stars supply
+the common actual dart, with a simple cycle and the same complete field.
+Neither a loop nor a favourable junction is assumed on the input.
+
+`L0JointCycleSwitch.trapped_class_supplies_rerouting` switches that supplied
+actual component, fixes every port colour and removes the shared dart from
+the marked red/blue component. Both fields remain in the initial physical
+class and reconstruct complete source colourings with the same three path
+colours. This proves a boundary-neutral change, not strict shortening:
+new darts can enter the marked component. Geometric descent, a forbidden
+source separator and successful L0 selection remain open. No positive
+native-subclass goal success or catalogue reduction is credited.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the

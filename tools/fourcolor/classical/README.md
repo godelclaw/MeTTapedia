@@ -4913,3 +4913,34 @@ The loop-bearing field still extends through the smaller path.
 `trapped_class_supplies_completed_cycle` retains both the cycle and a
 literal full-source colouring agreeing with that same exterior on every
 dart; no separate marginal witness is substituted.
+
+### The supplied closed cycle meets the marked component
+
+`L0JointCycleSupply.trapped_class_supplies_joint_cycle` strengthens this
+necessary supply. In the canonical field or its actual marked red/blue
+branch, a closed red/purple or blue/purple component shares an interior
+dart with the current marked red/blue component. The hypotheses are the
+same source geometry and permanent avoidance used above. A favourable
+loop or junction is not an additional input.
+
+`FourPortHiddenCircuitGluing.component_count` retains every hidden exterior
+component in the sewing formula. `ComponentSupportTransport` transports
+complete components avoiding a changed region, including their boundary
+status. Applied to the actual marked switch, these laws show that if every
+closed cross-pair component avoided its vertex support before and after,
+all exterior component counts would agree. The full spherical source count
+forces the opposite parity. The affected component therefore exists;
+proper cubic stars supply its shared actual dart. The result also retains
+a simple primal cycle and one complete source colouring reading the same
+exterior field on every dart.
+
+`L0JointCycleSwitch.trapped_class_supplies_rerouting` performs the supplied
+single-component switch. Every boundary colour stays fixed and the shared
+dart leaves the marked red/blue component. Both fields remain reachable
+from the initial field and reconstruct with the same internal path colours.
+This proves actual component change, not a strict inclusion or decrease in
+length: the new marked component can acquire other darts.
+
+Geometric descent, a forbidden source separator, successful unrestricted
+L0 selection and native coverage remain open. This necessary supply and
+exchange add no colouring table, graph fixture or catalogue reduction.

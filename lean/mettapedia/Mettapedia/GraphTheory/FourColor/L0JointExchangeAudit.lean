@@ -16,6 +16,7 @@ import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
 import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
+import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -464,6 +465,72 @@ run_cmd do
        ``L0ClosedCircuitGeometry.boundary_free_cycle]),
     (``L0ClosedCircuitGeometry.trapped_class_supplies_completed_cycle,
       [``L0ClosedCircuitGeometry.trapped_class_supplies_cycle,
+       ``L0ClosedComponentSupply.complete]),
+    (``FourPortHiddenCircuitGluing.equal_count, []),
+    (``FourPortHiddenCircuitGluing.distinct_star_count, []),
+    (``FourPortHiddenCircuitGluing.touched_count, []),
+    (``FourPortHiddenCircuitGluing.component_count,
+      [``FourPortHiddenCircuitGluing.equal_count,
+       ``FourPortHiddenCircuitGluing.distinct_star_count,
+       ``FourPortHiddenCircuitGluing.touched_count]),
+    (``ComponentSupportTransport.reach_iff_of_avoiding, []),
+    (``ComponentSupportTransport.closedAt_of_avoiding,
+      [``ComponentSupportTransport.reach_iff_of_avoiding]),
+    (``ComponentSupportTransport.closedComponentEquiv,
+      [``ComponentSupportTransport.closedAt_of_avoiding]),
+    (``ComponentSupportTransport.closed_count_eq,
+      [``ComponentSupportTransport.closedComponentEquiv]),
+    (``PortTangleCircuitLocality.active_at_vertex, []),
+    (``PortTangleCircuitLocality.closedAt_iff_no_port,
+      [``PortTangleCircuitMultigraph.dart_reach_iff]),
+    (``PortTangleCircuitLocality.local_steps, []),
+    (``PortTangleCircuitLocality.local_boundary, []),
+    (``PortTangleCircuitLocality.closed_count_eq,
+      [``ComponentSupportTransport.closed_count_eq,
+       ``PortTangleCircuitLocality.local_steps,
+       ``PortTangleCircuitLocality.local_boundary]),
+    (``PortTangleCircuitLocality.exists_shared_dart, []),
+    (``L0HiddenCircuitParity.source_pair_count,
+      [``FourPortHiddenCircuitGluing.component_count,
+       ``L0SewnCircuitCount.source_count]),
+    (``L0HiddenCircuitParity.source_total_count,
+      [``L0HiddenCircuitParity.source_pair_count]),
+    (``L0HiddenCircuitParity.exterior_parity_changes,
+      [``L0HiddenCircuitParity.source_total_count,
+       ``RotationPartialSwapParity.pointwise]),
+    (``L0BoundaryFreeComponentCount.closed_iff_untouched, []),
+    (``L0BoundaryFreeComponentCount.count_with_closed,
+      [``L0BoundaryFreeComponentCount.closed_iff_untouched,
+       ``FourPortHiddenCircuitGluing.touched_count]),
+    (``L0MarkedSwitchSupport.selected_inside, []),
+    (``L0MarkedSwitchSupport.unchanged_outside,
+      [``L0MarkedSwitchSupport.selected_inside]),
+    (``L0MarkedSwitchSupport.rb_reach_iff,
+      [``PortTangleCircuitLocality.reach_iff_of_activity]),
+    (``L0AffectedClosedComponent.source_exchange_supplies_affected,
+      [``L0HiddenCircuitParity.exterior_parity_changes,
+       ``L0BoundaryFreeComponentCount.count_with_closed,
+       ``PortTangleCircuitLocality.closed_count_eq,
+       ``L0MarkedSwitchSupport.unchanged_outside]),
+    (``L0AffectedClosedComponent.trapped_class_supplies_affected_closed_component,
+      [``L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks,
+       ``L0AffectedClosedComponent.source_exchange_supplies_affected]),
+    (``L0JointCycleSupply.shared_interior_dart,
+      [``PortTangleCircuitLocality.exists_shared_dart]),
+    (``L0JointCycleSupply.trapped_class_supplies_joint_cycle,
+      [``L0AffectedClosedComponent.trapped_class_supplies_affected_closed_component,
+       ``L0JointCycleSupply.shared_interior_dart,
+       ``L0ClosedCircuitGeometry.boundary_free_cycle,
+       ``L0ClosedComponentSupply.complete]),
+    (``L0JointCycleSwitch.componentSwitch_history,
+      [``GoertzelV24PortTangleCommonKempeWeb.component_kempeRegion]),
+    (``L0JointCycleSwitch.componentSwitch_boundary, []),
+    (``L0JointCycleSwitch.shared_dart_removed, []),
+    (``L0JointCycleSwitch.trapped_class_supplies_rerouting,
+      [``L0JointCycleSupply.trapped_class_supplies_joint_cycle,
+       ``L0JointCycleSwitch.componentSwitch_history,
+       ``L0JointCycleSwitch.componentSwitch_boundary,
+       ``L0JointCycleSwitch.shared_dart_removed,
        ``L0ClosedComponentSupply.complete])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
@@ -502,5 +569,8 @@ run_cmd do
     actual supplied retained-path fields and extraction of a permanent \
     pentagon trap from a permanent six-port trap; canonical field selection \
     inside one physical class, jointly supplied coloured interior meetings, \
-    literal sewn-source circuit counts and a parity-supplied closed exterior cycle. \
+    literal sewn-source circuit counts, hidden-component transport and a \
+    parity-supplied closed cross-pair cycle sharing an actual marked interior dart; \
+    its actual boundary-neutral switch removes that dart from the marked component \
+    and retains both complete source colourings. No strict shortening is inferred. \
     Universal exchange supply and unrestricted L0 selection remain open."

@@ -762,9 +762,28 @@ exterior dart.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry.trapped_class_supplies_completed_cycle}
 This is uniform in exterior size and uses no colouring table. The cycle
 need not occur in the initial field; no bound on its length or assertion
-that it is facial is made. The remaining task is to show that the supplied
-loop participates in a useful joint exchange or geometric descent.
-Existence of an interior loop alone does not prove repair.
+that it is facial is made.
+
+The stronger supply law locates a red/purple or blue/purple closed component
+sharing an actual interior edge with the marked red/blue component, before
+or after its switch.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0JointCycleSupply.trapped_class_supplies_joint_cycle}
+The full sewing formula counts hidden components as well as the two
+boundary-visible components of each pair. Every closed component avoiding
+the changed vertex support transports unchanged. If none of the closed
+cross-pair components met that support in either field, all exterior counts
+would agree, contrary to the required parity change. Proper cubic stars
+turn the resulting vertex meeting into one common actual interior dart.
+
+Switching the supplied closed component fixes every port colour and removes
+that dart from the marked red/blue component. Both reached fields retain
+the same internal path colours and literal complete source witnesses.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch.trapped_class_supplies_rerouting}
+This supplies an actual exchange without assuming a favourable junction.
+It does not imply shortening: a new detour can enter the marked component.
+The remaining task is a geometrically justified progress argument or a
+genuine forbidden separator. The exchange alone excludes no permanently
+blocked class and supplies no new native coverage.
 
 \subsection{A complete residual history and the missing universal law}
 

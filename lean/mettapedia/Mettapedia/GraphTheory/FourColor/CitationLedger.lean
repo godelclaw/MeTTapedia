@@ -88,10 +88,10 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeActualColouringGrowth
 import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeColourOnlyPeriodicity
 import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
-import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
+import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
