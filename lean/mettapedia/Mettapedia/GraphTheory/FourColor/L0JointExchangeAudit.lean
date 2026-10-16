@@ -31,6 +31,21 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``KempeJunctionCutParity.common_colour_closed, []),
+    (``KempeJunctionCutParity.boundary_omits_common_colour,
+      [``KempeJunctionCutParity.common_colour_closed]),
+    (``KempeJunctionCutParity.even_boundary_of_missing_colour,
+      [``RotationSystem.vertexSideEdgeBoundary_colorSum_eq_zero_of_isTaitEdgeColoring]),
+    (``KempeJunctionCutParity.even_common_boundary,
+      [``KempeJunctionCutParity.boundary_omits_common_colour,
+       ``KempeJunctionCutParity.even_boundary_of_missing_colour]),
+    (``KempeJunctionCutParity.common_boundary_ne_five,
+      [``KempeJunctionCutParity.even_common_boundary]),
+    (``KempeJunctionCutParity.six_le_common_boundary,
+      [``KempeJunctionCutParity.common_boundary_ne_five,
+       ``GoertzelV24RotationVertexCutProfile.five_le_card_vertexSetCrossingEdges_of_cycles]),
+    (``L0MinimumMarkedRegion.marked_exchange_boundary_even,
+      [``KempeJunctionCutParity.even_common_boundary]),
     (``RotationFaceDual.connected, []),
     (``RotationFaceDual.alpha_adj, []),
     (``RotationFaceDual.dart_of_adj, []),
@@ -57,7 +72,8 @@ run_cmd do
       [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
        ``L0MinimumMarkedRegion.marked_partner,
        ``L0AffectedClosedComponent.source_exchange_supplies_affected,
-       ``L0MinimumMarkedRegion.minimum_rejects_nested_exchange]),
+       ``L0MinimumMarkedRegion.minimum_rejects_nested_exchange,
+       ``L0MinimumMarkedRegion.marked_exchange_boundary_even]),
     (``NestedKempeRegionExchange.outside_active_untouched, []),
     (``NestedKempeRegionExchange.component_stays_inside,
       [``NestedKempeRegionExchange.outside_active_untouched]),
@@ -636,5 +652,8 @@ run_cmd do
     Strict facial descent holds under nesting. The actual class independently \
     supplies a least-area marked side, and its marked partner preserves it. \
     At that minimum, the supplied closed exchange escapes the side. \
+    The actual common-vertex shore omits the shared colour and has an even \
+    primal cut, so it is never a five-cut. With two cyclic shores, cyclic \
+    five-edge-connectivity forces at least six edges. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

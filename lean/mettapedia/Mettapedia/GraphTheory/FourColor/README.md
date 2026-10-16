@@ -1,5 +1,14 @@
 # FourColor
 
+The [joint-component cut law](KempeJunctionCutParity.lean) reuses Tait cut
+conservation to show that the common vertex support of two actual Kempe
+components has an even primal boundary. If both shores contain cycles,
+cyclic five-edge-connectivity forces at least six cut edges. The
+[supplied minimum and exchange](L0MinimumMarkedRegion.lean) retains this
+same cut, excluding a direct cyclic-five-cut classification argument.
+Progress for the escaping exchange and unrestricted L0 selection remain
+open; no coverage or certificate dependency is removed.
+
 [Physical history restriction](PortTangleKempeRestriction.lean) transports
 complete recolouring histories through serial gluing and ordered port
 reindexing. A composite component can meet several components of a side;

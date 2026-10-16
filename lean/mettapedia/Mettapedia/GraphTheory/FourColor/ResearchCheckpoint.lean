@@ -293,6 +293,16 @@ an independently supplied necessary obstruction shape, not a geometric
 contradiction or a repair. Pentagonal/hexagonal geometry has not yet
 resolved the escaping case or produced a forbidden small primal edge cut.
 
+`KempeJunctionCutParity.even_common_boundary` limits one proposed separator
+argument. The common original vertex support of two whole components is
+closed under their shared colour. Its actual primal boundary omits that
+colour and therefore has even size, by the existing Tait cut conservation
+law. In the graph-backed cyclically five-edge-connected setting, two
+cyclic shores force at least six edges. The minimum's supplied exchange
+retains this same even cut, explicitly excluding size five. This rules
+out directly applying a cyclic-five-cut classification to that shore;
+it neither rules out other separators nor supplies an unlocking history.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

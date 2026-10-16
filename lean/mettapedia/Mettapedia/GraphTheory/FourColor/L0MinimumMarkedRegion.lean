@@ -1,6 +1,7 @@
 import Mettapedia.GraphTheory.FourColor.KempeFaceRegionConnectivity
 import Mettapedia.GraphTheory.FourColor.L0ClosedCycleSourceLift
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
+import Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity
 
 /-! # A minimum marked side in the actual exterior Kempe class
 
@@ -52,6 +53,24 @@ structure Witness where
     Separates (source O) faces d
   inside : ((RotationFaceDual.graph (source O)).induce {f | f ∈ faces}).Connected
   outside : ((RotationFaceDual.graph (source O)).induce {f | f ∉ faces}).Connected
+
+/-- The primal cut at the common vertices of the marked component and
+any cross-pair component has even size. These are whole actual components
+of the same complete source field. -/
+theorem marked_exchange_boundary_even (cubic : (source O).IsCubic)
+    (w : Witness O initial base) (pair : TaitColorPair) (cross : pair ≠ .redBlue)
+    (Y : (w.full.bicoloredSubgraph pair.colors.1 pair.colors.2).ConnectedComponent) :
+    Even ((source O).vertexSideEdgeBoundary
+      (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+       KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card := by
+  cases pair with
+  | redBlue => exact (cross rfl).elim
+  | redPurple =>
+    exact KempeJunctionCutParity.even_common_boundary (source O) cubic w.full w.tait
+      red blue red purple red red_ne_zero w.component Y (.inl rfl) (.inl rfl)
+  | bluePurple =>
+    exact KempeJunctionCutParity.even_common_boundary (source O) cubic w.full w.tait
+      red blue blue purple blue blue_ne_zero w.component Y (.inr rfl) (.inl rfl)
 
 private theorem rb_valid : ValidColorPair red blue := by
   unfold ValidColorPair
@@ -303,7 +322,13 @@ theorem trapped_class_supplies_escaping_exchange
           ∃ F : Finset (OrbitFace (source O)),
             F.Nonempty ∧ base ∉ F ∧
             (∀ d, (source O).edgeOf d ∈ w.full.kempeComponentSet pair.colors.1 pair.colors.2 Y ↔
-              Separates (source O) F d) ∧ ¬ F ⊆ w.faces := by
+              Separates (source O) F d) ∧ ¬ F ⊆ w.faces ∧
+            Even ((source O).vertexSideEdgeBoundary
+              (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+               KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ∧
+            ((source O).vertexSideEdgeBoundary
+              (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+               KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ≠ 5 := by
   classical
   let cubic := L0AffectedClosedComponent.exteriorCubic O sphere
   obtain ⟨seed,smallest⟩ := trapped_class_supplies_minimum O initial base
@@ -366,8 +391,14 @@ theorem trapped_class_supplies_escaping_exchange
     cases pair <;> decide +kernel
   obtain ⟨F,outsideF,nonemptyF,boundaryF,_,_⟩ :=
     KempeFaceRegionConnectivity.exists_component_region injective sphere two w.full w.tait valid Y base
+  have evenCut := marked_exchange_boundary_even O initial base sphere.spherical.cubic w pair cross Y
+  have notFive : ((source O).vertexSideEdgeBoundary
+      (KempeJunctionCutParity.vertices (source O) w.full red blue w.component ∩
+       KempeJunctionCutParity.vertices (source O) w.full pair.colors.1 pair.colors.2 Y)).card ≠ 5 := by
+    obtain ⟨n,size⟩ := evenCut
+    omega
   exact ⟨w,minW,pair,i,activeI,cross,closedI,shared,Y,read,F,nonemptyF,outsideF,
-    boundaryF,noNesting F boundaryF⟩
+    boundaryF,noNesting F boundaryF,evenCut,notFive⟩
 
 end
 end Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion

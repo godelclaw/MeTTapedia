@@ -800,7 +800,7 @@ This is a representation bridge using the existing face-potential results.
 It does not add a new reduction. For a red/purple or blue/purple switch,
 the red/blue support toggles on the whole boundary of $F$. Tracking just
 the marked region discards the other circuits that can merge into it or
-split off. The face-set interface does not yet assert connected shores,
+split off. This translation alone does not supply strict descent,
 and a facial boundary is not a small primal edge cut. The missing progress
 argument must retain these joint geometric changes; successful classwise
 selection remains unproved.
@@ -839,6 +839,18 @@ This supplies the minimum independently and isolates a necessary shape of
 the obstruction. Escape itself is not a contradiction or a small primal
 edge cut. The pentagonal/hexagonal geometry still has to resolve this case
 and its returns. No native subclass or coverage branch is declared closed.
+
+One proposed separator argument has a precise limitation. The common
+original vertex support of two actual Kempe components is closed under
+their shared colour. Its primal edge cut omits that colour; the Tait
+cut conservation law makes its size even, hence never five.
+\Sverified{Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity.even_common_boundary}
+If both shores contain cycles, cyclic five-edge-connectivity instead
+forces at least six edges.
+\Sverified{Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity.six_le_common_boundary}
+The supplied minimum and exchange retain this same even cut. A
+classification of cyclic five-edge cuts therefore does not apply directly
+to this shore. Other separators and unlocking exchanges remain open.
 
 A solver-free replay checks an actual nested exchange with face counts
 $11\to6$. On a separate native $58/62$-vertex occurrence, both complete
