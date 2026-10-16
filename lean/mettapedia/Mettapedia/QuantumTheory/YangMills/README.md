@@ -25,13 +25,21 @@ Current status:
   law. Constants precede volume and coupling above an explicit positive
   threshold. Large fields, both means, contacts and a nonconstant observable
   are retained. The extension averaged under the actual retained coarse law
-  is also proved below; later generated scales remain open.
+  and its second generated-scale extension are also proved below.
 - `SU2WilsonLargeField.Retained.averaged_conditional_plaquette_covariance_weighted_sum`
   proves a spatial row bound for the absolute conditional covariance averaged
   over the actual coarse marginal. Its constants precede volume and coupling.
   `plaquette_covariance_transport_remainder_weighted_sum` controls the exact
   discarded contribution for physical plaquette marks. The covariance of
-  transported means and later generated-scale estimates remain explicit.
+  transported means remains explicit.
+- `SU2WilsonLargeField.TwoScale.secondGenerated_conditional_covariance_weighted_sum`
+  bounds the second discarded covariance under the actual generated law, with
+  both original plaquette marks transported through the first step. Constants
+  precede volume and every coupling above an explicit positive threshold.
+  `plaquette_covariance_twoStep_remainder_weighted_sum` bounds the total
+  two-step covariance change. A separate nonconstant gauge-invariant coarse
+  loop survives both integrations. Transported means, the third and later
+  scales, and arbitrary-depth stability remain open.
 
 - `CompletionSteelman.lean` steelmans the five completion inputs from the
   route report.
@@ -1042,8 +1050,9 @@ This excludes positivity of that tested comparison matrix, not other methods;
 it is computation rather than a Lean certificate.
 
 Local reconstruction under the original identity-fiber law and absolute
-conditional covariance averaged over the actual coarse law are proved below.
-Analytic cumulants with common radius loss, later generated-interaction
+conditional covariance averaged over the actual coarse law, including the
+second generated scale, are proved below.
+Analytic cumulants with common radius loss, arbitrary-depth generated-interaction
 stability and the positive-time heat-kernel implementation remain separate.
 `currentYangMillsSmallField_packet`, `currentYangMillsSmallFieldFluctuation_packet`,
 `currentYangMillsSmallFieldSpatial_packet` and `yangMillsWilsonSmallFieldNode`
@@ -1111,9 +1120,10 @@ at least one positive-variance plaquette at each volume and every `beta>0`.
 
 This is the complete covariance under the original identity-fiber law,
 without whole-volume small-chart conditioning. The extension averaged under
-the actual retained coarse distribution follows below. Gaussian comparison,
-later generated interactions, transported marks, all-order cumulants,
-weak-to-strong entrance and continuum construction still require estimates.
+the actual retained coarse distribution and the second generated scale follow
+below. Gaussian comparison, arbitrary-depth stability, transported means,
+all-order cumulants, weak-to-strong entrance and continuum construction still
+require estimates.
 
 
 ### Averaged reconstruction under the actual coarse law
@@ -1184,7 +1194,91 @@ volume and every `beta>0`.
 budget for `|Cov_fine(beta V_p,beta V_q)-Cov_coarse(P(beta V_p),P(beta V_q))|`.
 Here `P` is the actual conditional expectation, with the generated density
 and its normalization unchanged. This controls the discarded part for these
-marks in one Wilson blocking step. Spatial control of transported means,
-later generated densities and general transported observables remains open.
+marks in one Wilson blocking step. The following result controls the second
+discarded contribution for the transported original marks. Spatial control of
+transported means and general transported observables remains open.
 `currentYangMillsAveragedReconstruction_packet` and
 `yangMillsWilsonAveragedReconstructionNode` record the combined scope.
+
+### Spatial control at the second generated scale
+
+`SU2WilsonLargeField.TwoScale` treats the actual two-step problem on four-tori
+of original side `4(n+3)`. With successive ordered-product blocks, set
+
+```
+W0 = exp(-beta*S),
+Wi+1(c) = integral Wi(chart_i(c,f)) dH_f,
+dmu_i = Wi/Z0 dH_i,
+F0_p = beta V_p,  F1_p = P0 F0_p,  F2_p = P1 F1_p.
+```
+
+Every `Pi` is the actual normalized conditional expectation. The second
+conditional law is `dnu1_c(f) = W1(chart_1(c,f))/W2(c) dH_f`; all generated
+interactions and inverse conditional normalizers remain. The main theorem
+`secondGenerated_conditional_covariance_weighted_sum` proves
+
+```
+sum_q exp(eta2*d0(p,q)) * integral |Cov_nu1_c(F1_p,F1_q)| dmu2(c) <= C2.
+```
+
+The marks are evaluated on the second chart, and `d0` is original fine-lattice
+separation. The positive rate, finite positive budget and positive threshold
+precede every volume, coupling `beta>=beta2`, and original insertion pair.
+Nearby and coincident marks are included; there is no whole-volume small-field
+condition or uniform-in-coarse-field claim.
+
+The proof first reconstructs the composite scale-four fiber. The local
+`TwoScale` results in `SU2WilsonSmallField` and `SU2WilsonSmallFieldSpatial`
+retain both eliminated coordinate families and the changed middle-reference
+bridges. Original plaquette dependencies have at most eight coordinates and
+diameter at most ten. Joint physical sources pay the retained witness
+multiplicity of `512`. Protected action corrections, Haar factors and
+normalizer shells have a combined weighted support row at most `1/8`.
+Disconnected terms cancel at each fixed final coarse field before taking the
+absolute average. Physical moments pay the near and diagonal terms.
+
+Write `etaComposite,CComposite,betaComposite` for the explicit constants in
+`TwoScale.averaged_conditional_plaquette_covariance_weighted_sum`, and
+`etaFirst,CFirst,betaFirst` for those of the preceding `Retained` theorem.
+The conditional-covariance tower gives
+
+```
+eta2 = min(etaComposite,etaFirst),
+C2 = CComposite+CFirst,
+beta2 = max(betaComposite,betaFirst).
+```
+
+`exists_secondGenerated_spatial_covariance_bounds` records the quantifier
+order. The budget increases, the rate is no larger and the threshold no smaller
+than at the first step; no contraction is proved by this envelope.
+
+`covariance_twoStep_decomposition` in `WilsonDyadicObservableFlow`, namespace
+`SU2WilsonAssembly.ScaleTwo`, retains both discarded terms exactly:
+
+```
+Cov_mu0(F,G) = Cov_mu2(P1 P0 F,P1 P0 G)
+  + integral Cov_nu1_c(P0 F,P0 G) dmu2(c)
+  + integral Cov_nu0_b(F,G) dmu1(b).
+```
+
+Direct and staged integration agree. For the original physical plaquette
+family, `plaquette_covariance_twoStep_remainder_weighted_sum` bounds the
+weighted row of the absolute fine-to-final covariance difference by
+`CComposite` at rate `etaComposite` for `beta>=betaComposite`. It leaves the
+covariance of the final transported means explicit.
+
+`twoStep_retainedWilsonLoop` separately proves that the fine pullback of each
+coarse plaquette trace is gauge invariant, projects exactly to that trace, and
+remains nonconstant at every real coupling. This is a different family from
+the original fine plaquette energies in the spatial estimate.
+`currentYangMillsSecondGeneratedReconstruction_packet` and
+`yangMillsWilsonSecondGeneratedReconstructionNode` record the result.
+
+The next discarded term uses `F2_p` under
+`dnu2_c(f)=W2(chart_2(c,f))/W3(c) dH_f`, averaged against `mu3`. In the same
+composite approach, the first missing local estimate is coercivity on the
+three-level background-relative Haar chart, including changes in both nested
+reference bridges. Its source multiplicities and normalizer shells need
+payment under that actual measure. Arbitrary-depth rates, budgets and
+thresholds, localization of transported means, all-order analytic control,
+weak-to-strong entrance and continuum construction remain separate.

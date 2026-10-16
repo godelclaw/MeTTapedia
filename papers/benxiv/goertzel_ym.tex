@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{15 October 2026}
+\date{16 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f47fb089636c4ff3158f8262d27de9f9d984e3ec/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f47fb089636c4ff3158f8262d27de9f9d984e3ec/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -76,10 +76,12 @@ Large fields, the inverse conditional partition, both means, contacts and a
 nonconstant physical plaquette are retained. No whole-volume chart
 conditioning or Gaussian replacement is used.
 
-Exact covariance transport therefore has a proved spatial budget for its
-first discarded plaquette contribution. The covariance of transported means
-and stability for later generated interactions and transported original
-observables remain open, as does weak-to-strong entrance. Gaussian comparison,
+The first two discarded plaquette contributions now have proved spatial
+budgets. The second estimate uses the actual generated action and transported
+original marks, via a composite scale-four reconstruction and the exact
+covariance tower. A nonconstant gauge-invariant coarse Wilson loop also
+survives both integrations. The covariance of transported means, third and
+later generated scales, and weak-to-strong entrance remain open. Gaussian comparison,
 all-order analytic cumulants, a nontrivial continuum limit and quantum-field
 reconstruction remain separate. Earlier extraction audits and numerical
 diagnostics are retained in appendices. No continuum Yang--Mills construction
@@ -146,9 +148,11 @@ volume-uniform scalar and spatial fluctuation bounds, proved through exact
 local conditional laws and an eight-colour contraction. Local reconstruction
 extends spatial covariance to the original identity-fiber law and now to
 absolute conditional covariances averaged under the actual coarse marginal.
-Large fields and conditional means are retained. The first discarded
-plaquette contribution is thus controlled; transported means and later
-generated scales still require spatial estimates.
+Large fields and conditional means are retained. Composite scale-four
+reconstruction and the exact covariance tower now control the second
+discarded contribution under its actual generated law. These fixed two-step
+bounds retain the original plaquette marks. Transported means and the third
+and later generated scales still require spatial estimates.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -1398,10 +1402,179 @@ For the certified physical plaquette marks, the identity
 now has a spatially summable discarded term. In particular, the same
 $C_{\rm av}$ bounds the weighted row of the absolute difference between
 the fine covariance and covariance of the conditional expectations.
-The covariance of transported means remains explicit. This is one exact
-Wilson blocking step, not a stability theorem for later non-Wilson generated
-densities or arbitrary transported observables. Weak-to-strong entrance and
-continuum construction require further estimates.
+The covariance of transported means remains explicit. This theorem covers
+one exact Wilson blocking step. The next section extends the discarded
+covariance estimate to the second generated scale with the actually
+transported original marks. Arbitrary-depth stability, weak-to-strong
+entrance and continuum construction require further estimates.
+
+\section{A spatial bound at the second generated scale}
+\label{sec:second-generated}
+
+The next step acts on a generated action and on observables already changed
+by integration. The proof treats these objects exactly. On a torus of side
+$4(n+3)$, let $B_0,B_1$ be the successive ordered-product blocks. Write
+\[
+ W_0=e^{-\beta S},\qquad
+ W_{i+1}(c)=\int W_i(\operatorname{chart}_i(c,f))\,dH_f,
+ \qquad d\mu_i=\frac{W_i}{Z_0}\,dH_i,
+\]
+where every partition equals $Z_0=\int W_0\,dH_0$. For an original fine
+plaquette set $F_p^0=\beta V_p$, $F_p^1=P_0F_p^0$ and
+$F_p^2=P_1F_p^1$. Each $P_i$ is conditional expectation under $W_i$.
+In particular $W_1$ contains all generated interactions, and $F_p^1$ is not
+replaced by a plaquette potential on the intermediate lattice. The second
+conditional law is
+\[
+ d\nu_c^1(f)=\frac{W_1(\operatorname{chart}_1(c,f))}{W_2(c)}\,dH_f.
+\]
+
+\begin{theorem}[Second generated-scale fluctuation bound; Lean]
+\label{thm:second-generated-spatial}
+There are explicit $\eta_2,C_2,\beta_2>0$, chosen before volume and coupling,
+such that for all $n\in\mathbb N$ and $\beta\geq\beta_2$,
+\begin{equation}\label{eq:second-generated-row}
+ \sup_p\sum_q e^{\eta_2d_0(p,q)}
+ \int\!\left|\operatorname{Cov}_{\nu_c^1}(F_p^1,F_q^1)\right|
+       \,d\mu_2(c)\leq C_2.
+\end{equation}
+Here $d_0$ is separation in the original fine-lattice metric; the marks in
+the conditional covariance are evaluated on $\operatorname{chart}_1(c,f)$.
+Nearby and coincident pairs are included. There is no whole-volume chart
+restriction, coarse-field supremum, or restriction on periodic holonomies.
+\end{theorem}
+
+\paragraph{The composite fiber and its exact covariance tower.}
+The proof first controls both eliminated coordinate families together. Let
+$\nu_c^{[2]}$ be the exact conditional law of the original fine field given
+$B_1B_0=c$, and set
+\[
+ D_{pq}^{[2]}(c)=\operatorname{Cov}_{\nu_c^{[2]}}(F_p^0,F_q^0),
+ \qquad D_{pq}^0(b)=\operatorname{Cov}_{\nu_b^0}(F_p^0,F_q^0),
+ \qquad D_{pq}^1(c)=\operatorname{Cov}_{\nu_c^1}(F_p^1,F_q^1).
+\]
+The covariance tower gives the pointwise identity
+\begin{equation}\label{eq:second-generated-tower}
+ D_{pq}^{[2]}=D_{pq}^1+P_1D_{pq}^0.
+\end{equation}
+Consequently,
+\[
+ \int|D_{pq}^1|\,d\mu_2
+ \leq\int|D_{pq}^{[2]}|\,d\mu_2+
+       \int|D_{pq}^0|\,d\mu_1.
+\]
+The second term is supplied by Theorem~\ref{thm:averaged-spatial} at the
+appropriate fine volume. The new estimate is the composite-fiber row.
+Its gauge-reduced chart contains both middle and fine Haar coordinates.
+Changes in the middle reference bridges enter the actual action Hessian;
+keeping only direct coarse curvature would omit these terms.
+
+The composite proof repeats the supported-density reconstruction with these
+larger dependency sets. Original plaquette marks depend on at most eight
+coordinates, of diameter at most ten in the original metric. The bad core
+includes direct reference curvature and changed-reference bridge witnesses.
+At most $512$ witnesses share a retained plaquette label. Actual joint
+physical sources pay this multiplicity. Protected integration retains the
+original physical mark moments, inverse conditional normalizer, action
+corrections, held Haar factors and every normalizer shell.
+
+For each fixed final coarse field, disconnected terms cancel by a replica
+swap. Multiplication by the measurable sign of $D_{pq}^{[2]}(c)$ preserves
+that cancellation. The absolute value therefore stays inside the actual
+$\mu_2$ average. The replicas share this coarse field; unconditional
+independence is not used.
+
+\paragraph{Explicit constants and the size of the loss.}
+Let $\lambda_\mathrm{c}>0$ and $K_\mathrm{c}>0$ denote
+\path{TwoScale.boundaryRate} and \path{TwoScale.boundaryPatchCoefficient}.
+Retain the original physical moment budget $M$ and periodic source constant
+$B$ from Section~\ref{sec:averaged-reconstruction}. Define
+\[
+ s_\mathrm{c}=2^{-35},\quad
+ A(x)=\frac{32B+x}{s_\mathrm{c}/2},\quad
+ T(x)=\frac{16B+x}{s_\mathrm{c}},\quad
+ A_0=A(32),\quad \delta_\mathrm{c}=\lambda_\mathrm{c}/16,
+ \quad V_\mathrm{c}=B_4(\delta_\mathrm{c}).
+\]
+The counting choice is
+\begin{align*}
+ D_\mathrm{c}={}&1+32A_0K_\mathrm{c}
+   +V_\mathrm{c}^2e^{3\lambda_\mathrm{c}}
+   +32V_\mathrm{c}^2e^{17\lambda_\mathrm{c}/4}\\
+   &+\frac{\sqrt{96A_0K_\mathrm{c}}\,V_\mathrm{c}^2
+                   e^{3\lambda_\mathrm{c}/4}}{1-e^{-\lambda_\mathrm{c}/4}},
+ \qquad
+ \rho_\mathrm{c}=2^{22}D_\mathrm{c},\quad
+ R_\mathrm{c}=\frac{\rho_\mathrm{c}}{32\lambda_\mathrm{c}}.
+\end{align*}
+Use thermal radius $r_\beta=\sqrt{A(32\rho_\mathrm{c})/\beta}$. The source
+parameter $32\rho_\mathrm{c}$ pays the $512$-fold overlap, leaving combined
+defect cost $e^{-\rho_\mathrm{c}|S|/16}$. The physical second-moment bound
+then gives marked cost $e^{-\rho_\mathrm{c}|S|/32}$. The short protective
+collars have radius $R_\mathrm{c}+12$; selected normalizer shells have radius
+$R_\mathrm{c}+m+3$ and bound
+$8A(32\rho_\mathrm{c})K_\mathrm{c}e^{-\lambda_\mathrm{c}(R_\mathrm{c}+m)}$.
+The combined weighted support-incidence row is at most $1/8$.
+
+Let
+\begin{gather*}
+ r_\mathrm{chart}=\frac1{1048576\cdot51002985676800\,e^8},\qquad
+ r_\mathrm{curv}=\frac1{131072\cdot51002985676800},\\
+ \theta=\min\left\{\frac{r_\mathrm{curv}^2}{2},
+                         \frac1{4\cdot6553600^2}\right\}.
+\end{gather*}
+The composite threshold and endpoint budgets are
+\begin{gather*}
+ \beta_\mathrm{c}=\max\left\{
+  13056764333260800e^2,\frac{4A(32\rho_\mathrm{c})}{r_\mathrm{chart}^2},
+  \frac{T(32\rho_\mathrm{c})}{\theta}\right\},\qquad
+ H_\mathrm{c}=2R_\mathrm{c}+14,\quad P_\mathrm{c}=8b(R_\mathrm{c}+2),\\
+ \eta_\mathrm{c}=\lambda_\mathrm{c}/32,\qquad
+ C_\mathrm{c}=16\left(\frac M2+\frac{MP_\mathrm{c}}{14}\right)
+              e^{\delta_\mathrm{c}H_\mathrm{c}}B_4(\eta_\mathrm{c}).
+\end{gather*}
+These give the composite row
+$\sup_p\sum_q e^{\eta_\mathrm{c}d_0(p,q)}
+\int|D_{pq}^{[2]}|\,d\mu_2\leq C_\mathrm{c}$.
+Theorem~\ref{thm:second-generated-spatial} uses
+\[
+ \eta_2=\min\{\eta_\mathrm{c},\eta_\mathrm{av}\},\qquad
+ C_2=C_\mathrm{c}+C_\mathrm{av},\qquad
+ \beta_2=\max\{\beta_\mathrm{c},\beta_\mathrm{av}\}.
+\]
+All constants are finite and positive, though deliberately loose. This
+choice adds a positive budget and takes a no-larger rate and a no-smaller
+threshold than the first-step estimate. It supplies no contraction gain.
+
+\paragraph{Exact two-step transport and its remaining boundary.}
+At every real coupling the full identity is
+\begin{align*}
+ \operatorname{Cov}_{\mu_0}(F_p^0,F_q^0)
+  ={}&\operatorname{Cov}_{\mu_2}(F_p^2,F_q^2)\\
+    &+\int D_{pq}^1\,d\mu_2+\int D_{pq}^0\,d\mu_1.
+\end{align*}
+Direct and staged integration agree. At $\beta\geq\beta_\mathrm{c}$,
+the weighted row of the absolute difference between the two displayed
+unconditional covariances is bounded by $C_\mathrm{c}$ at rate
+$\eta_\mathrm{c}$. The covariance of the final transported means remains
+explicit. Separately, the fine pullback of a coarse Wilson-loop trace is
+gauge invariant, projects exactly to that trace after both steps, and is
+nonconstant at every coupling. This retained-loop witness is a different
+observable family from the original fine plaquette energies in
+\eqref{eq:second-generated-row}.
+
+A third step would act under
+$\nu_c^2(df)=W_2(\operatorname{chart}_2(c,f))W_3(c)^{-1}dH_f$
+on $F_p^2$, with outer law $\mu_3$. In the same composite approach, the
+first unproved local estimate is coercivity of the actual three-level
+relative Haar chart, including changes in both nested reference bridges.
+Its new source multiplicities and normalizer-shell budgets would also need
+payment under the actual law. Repeating fixed-depth estimates does not give
+rates, thresholds or budgets uniform in arbitrary depth. The present proof
+uses second-response stiffness, physical fourth moments and exponential
+sources; it asserts no all-order cumulant contract. Control of transported
+means, weak-to-strong entrance and continuum reconstruction remain open.
+
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -1483,10 +1656,12 @@ identity chart. Theorem~\ref{thm:original-spatial} now reconstructs the
 complete spatial covariance under the original identity-fiber law.
 Theorem~\ref{thm:averaged-spatial} proves the required absolute average over
 the original coarse marginal for the first physical plaquette marks.
-The remaining task is spatial control for the later generated densities
-and actually transported original marks, together with their transported
-means. Both reconstruction theorems retain large fields, normalization and
-conditional means.
+Theorem~\ref{thm:second-generated-spatial} controls the second discarded
+contribution under the actual first generated density, using the transported
+original marks. The remaining task is spatial control at the third and later
+generated scales, together with the covariance of transported means.
+These fixed-depth reconstruction theorems retain large fields, normalization
+and conditional means. No constants uniform in elimination depth are established.
 Theorem~\ref{thm:thermal-remainder} also pays the normalized
 local cubic remainder and compares its energy covariance under one nonlinear
 law. It gives no summable spatial factor. Summing that pointwise envelope
@@ -1606,7 +1781,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/f47fb089636c4ff3158f8262d27de9f9d984e3ec/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{f47fb0896}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{61fc0964f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -1639,7 +1814,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f47fb089636c4ff3158f8262d27de9f9d984e3ec/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -1747,6 +1922,24 @@ discarded-covariance consequence. The existing
 \path{yangMillsWilsonAveragedReconstructionNode} in \ymlean{ProofState}
 record the combined statement and remaining scope.
 
+\item[Second generated-scale reconstruction.]
+Namespaces \path{TwoScale} in \ymlean{SU2WilsonSmallField} and
+\ymlean{SU2WilsonSmallFieldSpatial} prove the local two-family coercivity,
+boundary response and supported normalizer bounds. In
+\ymlean{SU2WilsonLargeField}, namespace \path{TwoScale},
+\path{secondGenerated_conditional_covariance_weighted_sum} and
+\path{exists_secondGenerated_spatial_covariance_bounds} prove
+Theorem~\ref{thm:second-generated-spatial}.
+\path{compositePlaquetteCovariance_tower} identifies the actual conditional
+covariance tower; \path{plaquette_covariance_twoStep_remainder_weighted_sum}
+bounds the total covariance change. \path{twoStep_retainedWilsonLoop}
+supplies the separate nonconstant gauge-invariant retained witness.
+\path{covariance_twoStep_decomposition} in \ymlean{WilsonDyadicObservableFlow}
+keeps both discarded terms and the final transported covariance.
+\path{currentYangMillsSecondGeneratedReconstruction_packet} and
+\path{yangMillsWilsonSecondGeneratedReconstructionNode} in \ymlean{ProofState}
+record the statement and the remaining third-scale obligations.
+
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
 \ymlean{TwistDiagnostic}, \ymlean{StrongCouplingTwist},
@@ -1761,7 +1954,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $6729$ declarations in sixteen affected
+An exhaustive audit of $8175$ declarations in seventeen affected
 mathematical and proof-state modules
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
@@ -1822,9 +2015,25 @@ Condition~2.1 requires an exact, consistent good-region log-partition
 expansion with a uniform exponentially tree-weighted norm. Theorem~2.5 adds
 quantitative separation and gentle-disintegration hypotheses; Theorem~2.6
 also separates observable supports and excludes a shared enlarged bad atom.
-Our compact Haar reconstruction is independently proved. Its single-scale
-shell and joint-tail estimates do not establish those all-order or multiscale
+Our compact Haar reconstruction is independently proved. Its fixed two-step
+shell and joint-tail estimates do not establish those all-order or arbitrary-depth
 hypotheses.
+Bertini, Cirillo and Olivieri's block-averaging theorem \cite{bco-block}
+treats finite-range binary lattice gases. Theorem~2.2 requires GMUSM,
+mixing uniform over blockwise activities, volumes and boundary conditions,
+and sufficiently large blocks. It proves decay of the long-range interaction
+norm; short-range Gaussian convergence requires a growing field cutoff.
+The implication from ordinary to multigrandcanonical uniform mixing is
+proved in dimension two and has a counterexample in dimension three.
+Our averaged covariance row does not supply these hypotheses for compact
+$\mathrm{SU}(2)$ or for the ordered-path block.
+Balaban, Imbrie and Jaffe's exact RG overview \cite{bij-exact} develops
+periodic compact Abelian Higgs theory in dimensions two and three, with
+small couplings. Its gauge block averages parallel-transported paths,
+whereas ours retains a single ordered product. The source motivates exact
+generated densities, background fields and local large-field payments;
+its setting and reported unfinished parts preclude importing a
+four-dimensional pure-$\mathrm{SU}(2)$ iteration theorem.
 Faria da Veiga and O'Carroll \cite{veiga-ocarroll} provide partition and
 source bounds with a different finite-periodic comparison: their displayed
 lower and upper powers differ by boundary terms, whose cancellation uses
@@ -1837,6 +2046,15 @@ nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
 
 \begin{thebibliography}{99}
+\bibitem{bco-block} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
+\emph{Renormalization Group Transformations under Strong Mixing Conditions:
+Gibbsianness and Convergence of Renormalized Interactions} (1999),
+Sections~2.6--2.9, Theorems~2.1--2.3 and Appendix~A.2.
+\url{https://arxiv.org/abs/cond-mat/9905434v1}.
+\bibitem{bij-exact} T.~Balaban, J.~Imbrie and A.~Jaffe,
+\emph{Exact Renormalization Group for Gauge Theories}, in
+\emph{Progress in Gauge Field Theory} (1984), 79--103, Sections~1--2.4.
+\url{https://uva.theopenscholar.com/files/john-imbrie/files/exactrg.pdf}.
 \bibitem{bco-graded} L.~Bertini, E.~N.~M.~Cirillo and E.~Olivieri,
 \emph{Graded cluster expansion for lattice systems}, Communications in
 Mathematical Physics \textbf{258} (2005), 405--443, Sections~2.2--2.6.
