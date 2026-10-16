@@ -17,6 +17,20 @@ complementary circuits and are rejected. No class census or colouring
 table is added. Replay:
 `python3 tools/fourcolor/classical/check_facial_matching_flip_lift.py --check`.
 
+The [single-flip selector replay](l0-valid-flip-selection-replay.json)
+tests the resulting choice obligation on the preserved native 40/44 input.
+All four matching-alternating face/colour choices are considered. Three
+have proper endpoints: their complementary even circuits give 20 phase
+choices, or 18 distinct complete fields. The fourth has odd residual
+circuits. All 18 proper endpoints are physically reached by the shared
+lift; all 616 choices of a subsequent colour-pair phase miss `Ready`
+(288 distinct final fields). A phase may switch any subset of current
+components, including closed ones. The existing three-component rim
+repair still succeeds. This is a program-checked refutation of this
+single-flip selector, not of arbitrary histories or the whole-class
+minimum argument. No new graph, initial field or colouring table is added.
+Replay: `python3 tools/fourcolor/classical/check_l0_valid_flip_selection.py --check`.
+
 `L0MinimumMarkedRegion.closed_phase_and_partner_at_minimum` derives an
 unbounded phase condition from permanent failure: every boundary-free
 red/blue component union and its actual marked partner retain the same

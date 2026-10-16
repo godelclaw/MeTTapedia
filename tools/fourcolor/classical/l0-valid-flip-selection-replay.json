@@ -1,0 +1,86 @@
+{
+  "kind": "exhaustive single-valid-facial-matching-flip selector obstruction",
+  "native_endpoint_vertices": [
+    40,
+    44
+  ],
+  "rows": [
+    {
+      "passive_colour": 1,
+      "face": 3,
+      "complement_lengths": [
+        9,
+        9,
+        22
+      ],
+      "valid": false,
+      "proper_endpoints": 0
+    },
+    {
+      "passive_colour": 1,
+      "face": 18,
+      "complement_lengths": [
+        8,
+        12,
+        20
+      ],
+      "valid": true,
+      "proper_endpoints": 8,
+      "final_pair_phase_choices": 200,
+      "distinct_final_fields": 128,
+      "source_switches_replayed": 28,
+      "exterior_switches_replayed": 36,
+      "every_endpoint_and_final_phase_misses_Ready": true
+    },
+    {
+      "passive_colour": 2,
+      "face": 7,
+      "complement_lengths": [
+        18,
+        22
+      ],
+      "valid": true,
+      "proper_endpoints": 4,
+      "final_pair_phase_choices": 128,
+      "distinct_final_fields": 96,
+      "source_switches_replayed": 12,
+      "exterior_switches_replayed": 14,
+      "every_endpoint_and_final_phase_misses_Ready": true
+    },
+    {
+      "passive_colour": 3,
+      "face": 18,
+      "complement_lengths": [
+        6,
+        12,
+        22
+      ],
+      "valid": true,
+      "proper_endpoints": 8,
+      "final_pair_phase_choices": 288,
+      "distinct_final_fields": 160,
+      "source_switches_replayed": 20,
+      "exterior_switches_replayed": 24,
+      "every_endpoint_and_final_phase_misses_Ready": true
+    }
+  ],
+  "distinct_proper_flip_endpoints": 18,
+  "distinct_final_phase_fields": 288,
+  "existing_literal_repair_actual_switches": 3,
+  "new_graph_inputs": 0,
+  "new_initial_fields": 0,
+  "stored_colouring_table_bytes": 0,
+  "exterior_class_enumerated": false,
+  "kernel_obstruction_claimed": false,
+  "universal_L0_refuted": false,
+  "whole_class_minimum_refuted": false,
+  "scope": "Refutes selection by one isolated valid facial hexagon matching flip, any proper complete endpoint, then one arbitrary-length colour-pair phase. Every endpoint is physically reachable, but all these final phases miss Ready. The existing unrestricted repair succeeds.",
+  "sha256": {
+    "tools/fourcolor/classical/check_l0_valid_flip_selection.py": "0a68c6ffe8bc04f21f49d276c79f5cea9ef957046d5c9de6d278edd2a5471ec6",
+    "tools/fourcolor/classical/l0-two-phase-selection-input.json": "948ca34fc27feb6831fc66dbd73970860f34a4f7bb8e2339fb8134da8c60cec2",
+    "tools/fourcolor/classical/l0-neutral-minimum-input.json": "064581d39b197b2531bc39f348d6de5b32e5c6df98e2386218580d0ec59d3362",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0HexagonExchangeExample.lean": "4b82f2165919d2126b2235a5e90f4c20a40dade97df3319f7b8e8c5d941c798a",
+    "tools/fourcolor/classical/check_facial_matching_flip_lift.py": "7150e36731c140210201704ac6bce8fbd06b4b30c72a3e092b5783f11168f2a4",
+    "tools/fourcolor/classical/check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed"
+  }
+}

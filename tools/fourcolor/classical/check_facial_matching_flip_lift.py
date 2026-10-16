@@ -41,6 +41,69 @@ def complementary_cycles(rotation, matching):
     return cycles
 
 
+def lift(rotation, path, physical, initial, passive, hexagon, endpoint):
+    """Reach this complete endpoint and replay its literal restriction."""
+    ports = [(v, w) if v in path else (w, v) for v, w in physical[-6:]]
+    source = dict(zip(physical, initial)) | old_path_field(path, ports, initial[-6:])
+    edges = physical + [edge(a, b) for a, b in zip(path, path[1:])]
+    indices = {e: i for i, e in enumerate(edges)}
+    assert len(indices) == len(edges)
+    assert set(edges) == {edge(v, w) for v, ws in rotation.items() for w in ws}
+    full, target = (tuple(c[e] for e in edges) for c in (source, endpoint))
+    incidence = list(map(set, edges))
+    kept = set(rotation) - set(path)
+    exterior_incidence = [set(e) & kept for e in physical]
+    r, p = [a for a in (1, 2, 3) if a != passive]
+
+    def proper(c):
+        return all({c[indices[edge(v, w)]] for w in ws} == {1, 2, 3}
+                   for v, ws in rotation.items())
+
+    assert proper(full) and proper(target)
+    assert hexagon in [{edge(*d) for d in f} for f in facewalk(rotation) if len(f) == 6]
+    matching = {e for e, a in source.items() if a == passive}
+    flipped = matching ^ hexagon
+    assert len(hexagon & matching) == 3
+    assert {e for e, a in endpoint.items() if a == passive} == flipped
+    current, projected = full, initial
+    source_steps = exterior_steps = 0
+
+    def switch(pair, chosen):
+        nonlocal current, projected, source_steps, exterior_steps
+        chosen = set(chosen)
+        assert chosen in list(map(set, components(current, incidence, pair)))
+        visible = chosen & set(range(len(physical)))
+        pieces = [set(c) for c in components(projected, exterior_incidence, pair)
+                  if set(c) & visible]
+        assert set().union(*pieces) == visible
+        for piece in pieces:
+            assert piece in list(map(set, components(projected, exterior_incidence, pair)))
+            projected = tuple(sum(pair)-a if i in piece else a for i, a in enumerate(projected))
+            exterior_steps += 1
+        current = tuple(sum(pair)-a if i in chosen else a for i, a in enumerate(current))
+        assert proper(current) and current[:len(physical)] == projected
+        source_steps += 1
+
+    face_indices = {indices[e] for e in hexagon}
+    pair = (r, p)
+    for component in list(map(set, components(current, incidence, pair))):
+        meeting = component & face_indices
+        if not meeting:
+            continue
+        assert len({current[e] for e in meeting}) == 1
+        if current[min(meeting)] == p:
+            switch(pair, component)
+    assert {current[e] for e in face_indices} == {r, passive}
+    switch((r, passive), face_indices)
+    assert {edges[i] for i, a in enumerate(current) if a == passive} == flipped
+    for component in list(map(set, components(current, incidence, pair))):
+        if any(current[e] != target[e] for e in component):
+            assert all(target[e] == sum(pair)-current[e] for e in component)
+            switch(pair, component)
+    assert current == target and projected == target[:len(physical)]
+    return source_steps, exterior_steps
+
+
 def replay():
     native = source_replay()
     raw = json.loads(INPUT.read_text())
@@ -49,18 +112,6 @@ def replay():
     path, ports = raw['path'], raw['ports']
     initial = tuple(raw['initial_field'])
     source = dict(zip(physical, initial)) | old_path_field(path, ports, initial[-6:])
-    edges = physical + [edge(a, b) for a, b in zip(path, path[1:])]
-    indices = {e: i for i, e in enumerate(edges)}
-    full = tuple(source[e] for e in edges)
-    incidence = list(map(set, edges))
-    kept = set(rotation) - set(path)
-    exterior_incidence = [set(e) & kept for e in physical]
-
-    def proper(c):
-        return all({c[indices[edge(v, w)]] for w in ws} == {1, 2, 3}
-                   for v, ws in rotation.items())
-
-    assert proper(full)
     rows = []
     for passive in (1, 2, 3):
         r, p = [a for a in (1, 2, 3) if a != passive]
@@ -83,45 +134,8 @@ def replay():
             for circuit in cycles:
                 for i, (a, b) in enumerate(zip(circuit, circuit[1:] + circuit[:1])):
                     endpoint[edge(a, b)] = (r, p)[i % 2]
-            target = tuple(endpoint[e] for e in edges)
-            assert proper(target)
-            current, projected = full, initial
-            source_steps = exterior_steps = 0
-
-            def switch(pair, chosen):
-                nonlocal current, projected, source_steps, exterior_steps
-                chosen = set(chosen)
-                assert chosen in list(map(set, components(current, incidence, pair)))
-                visible = chosen & set(range(len(physical)))
-                pieces = [set(c) for c in components(projected, exterior_incidence, pair)
-                          if set(c) & visible]
-                assert set().union(*pieces) == visible
-                for piece in pieces:
-                    assert piece in list(map(set, components(projected, exterior_incidence, pair)))
-                    projected = tuple(sum(pair)-a if i in piece else a for i, a in enumerate(projected))
-                    exterior_steps += 1
-                current = tuple(sum(pair)-a if i in chosen else a for i, a in enumerate(current))
-                assert proper(current) and current[:len(physical)] == projected
-                source_steps += 1
-
-            face_indices = {indices[e] for e in hexagon}
-            pair = (r, p)
-            old = list(map(set, components(current, incidence, pair)))
-            for component in old:
-                meeting = component & face_indices
-                if not meeting:
-                    continue
-                assert len({current[e] for e in meeting}) == 1
-                if current[min(meeting)] == p:
-                    switch(pair, component)
-            assert {current[e] for e in face_indices} == {r, passive}
-            switch((r, passive), face_indices)
-            assert {edges[i] for i, a in enumerate(current) if a == passive} == flipped
-            for component in list(map(set, components(current, incidence, pair))):
-                if any(current[e] != target[e] for e in component):
-                    assert all(target[e] == sum(pair)-current[e] for e in component)
-                    switch(pair, component)
-            assert current == target and projected == target[:len(physical)]
+            source_steps, exterior_steps = lift(rotation, path, physical, initial,
+                                                passive, hexagon, endpoint)
             row.update(valid_endpoint=True, source_switches=source_steps,
                        projected_exterior_switches=exterior_steps,
                        exact_complete_endpoint=True)
