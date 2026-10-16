@@ -5654,4 +5654,23 @@ theorem twoBlocks_plaquette_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
 
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge WilsonMaxwellBlock SU2WilsonBlockPilot SU2WilsonBlockIntegration
+
+lemma plaquetteAction_referenceLift_le (n : ℕ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex n)) :
+    plaquetteAction p (referenceLift c)≤plaquetteAction (lowerSite p.1,p.2) c :=by
+  rw [plaquetteAction_apply,holonomy_referenceLift]
+  split_ifs
+  · rw [plaquetteAction_apply]
+  · rw [Periodic.potential_one,plaquetteAction_apply]
+    exact (potential_bounds _).1
+
+lemma plaquetteAction_twoReferenceLift_le (n : ℕ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    plaquetteAction p (referenceLift (referenceLift c))≤plaquetteAction (lowerSite (lowerSite p.1),p.2) c:=
+  (plaquetteAction_referenceLift_le (doubleIndex n) (referenceLift c) p).trans
+    (plaquetteAction_referenceLift_le n c (lowerSite p.1,p.2))
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.TreeGauge
+
 end

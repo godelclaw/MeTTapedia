@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
+import Mettapedia.QuantumTheory.YangMills.WilsonDyadicObservableFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonPatchGeometry
 import Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
 import Mettapedia.ProbabilityTheory.FiniteWitnesses
@@ -9712,3 +9713,779 @@ end AveragedSpatialReconstruction
 end Retained
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
+
+open scoped Classical BigOperators ENNReal
+open MeasureTheory Set
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonCoordinates
+open SU2WilsonAssembly SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open CompactTransferGap WilsonBlockElimination Mettapedia.ProbabilityTheory.ConditionalMoments
+
+abbrev GroupField (n : ℕ):=SU2WilsonSmallField.TwoScale.Coordinate n → SU2
+
+def groupConfiguration (n : ℕ) (c : CoarseConfig n) (a : GroupField n) : FineConfig (doubleIndex n):=
+  twoRelativeSection n c (fun l=>a (.inl l)) (fun l=>a (.inr l))
+
+lemma continuous_groupConfiguration (n : ℕ) :
+    Continuous (fun z : CoarseConfig n × GroupField n=>groupConfiguration n z.1 z.2) :=by
+  have hl : Continuous (fun z : CoarseConfig n × GroupField n=>(fun l : CoTreeLink n=>z.2 (.inl l))):=
+    continuous_pi (fun l=>(continuous_apply (Sum.inl l : SU2WilsonSmallField.TwoScale.Coordinate n)).comp continuous_snd)
+  have hr : Continuous (fun z : CoarseConfig n × GroupField n=>(fun l : CoTreeLink (doubleIndex n)=>z.2 (.inr l))):=
+    continuous_pi (fun l=>(continuous_apply (Sum.inr l : SU2WilsonSmallField.TwoScale.Coordinate n)).comp continuous_snd)
+  have hpm : Continuous (fun z : CoarseConfig n × GroupField n=>
+      ((z.1,(fun l : CoTreeLink n=>z.2 (Sum.inl l))) : CoarseConfig n × Field n)) :=
+    continuous_fst.prodMk hl
+  have hm := (Retained.continuous_relativeSection n).comp hpm
+
+  change Continuous (fun z : CoarseConfig n × GroupField n=>
+    sectionField (doubleIndex n) (sectionField n z.1 ((fun l=>z.2 (.inl l))*referenceField n z.1))
+      ((fun l=>z.2 (.inr l))*referenceField (doubleIndex n)
+        (sectionField n z.1 ((fun l=>z.2 (.inl l))*referenceField n z.1))))
+  have hpf : Continuous (fun z : CoarseConfig n × GroupField n=>
+      ((sectionField n z.1 ((fun l=>z.2 (Sum.inl l))*referenceField n z.1),
+       (fun l : CoTreeLink (doubleIndex n)=>z.2 (Sum.inr l))) :
+        CoarseConfig (doubleIndex n) × Field (doubleIndex n))) :=hm.prodMk hr
+  have hf := (Retained.continuous_relativeSection (doubleIndex n)).comp hpf
+  simpa only [Function.comp_def] using hf
+
+
+lemma integral_groupConfiguration (n : ℕ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ)) :
+    (∫a : GroupField n,F (groupConfiguration n c a))=
+      ∫v : Field n,∫w : Field (doubleIndex n),F (twoRelativeSection n c v w) :=by
+  let e:=MeasurableEquiv.sumPiEquivProdPi (fun _ : SU2WilsonSmallField.TwoScale.Coordinate n=>SU2)
+  have hm:=volume_measurePreserving_sumPiEquivProdPi (fun _ : SU2WilsonSmallField.TwoScale.Coordinate n=>SU2)
+  have he:=hm.integral_comp e.measurableEmbedding
+    (fun z : Field n × Field (doubleIndex n)=>F (twoRelativeSection n c z.1 z.2))
+  have hs : Continuous (fun z : Field n × Field (doubleIndex n)=>Sum.elim z.1 z.2) :=by
+    apply continuous_pi
+    rintro (l|l)
+    · exact (continuous_apply l).comp continuous_fst
+    · exact (continuous_apply l).comp continuous_snd
+  have hc : Continuous (fun z : Field n × Field (doubleIndex n)=>F (twoRelativeSection n c z.1 z.2)) :=by
+    change Continuous (fun z : Field n × Field (doubleIndex n)=>F (groupConfiguration n c (Sum.elim z.1 z.2)))
+    have hp : Continuous (fun z : Field n × Field (doubleIndex n)=>
+        ((c,Sum.elim z.1 z.2) : CoarseConfig n × GroupField n)):=continuous_const.prodMk hs
+    have hg := (continuous_groupConfiguration n).comp hp
+    simpa only [Function.comp_def] using F.continuous.comp hg
+
+  exact he.trans (integral_prod _ (IntegralKernel.integrable_continuous_fun _ hc))
+
+/-- The rooted joint fiber has exactly the two-block physical integrals. -/
+theorem integral_groupConfiguration_invariant (n : ℕ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,F (gaugeAct g U)=F U) :
+    (∫a : GroupField n,F (groupConfiguration n c a))=directDensity n 2 F c :=by
+  rw [integral_groupConfiguration,←integral_twoRelativeSection_invariant n c F hF]
+  rw [directDensity_succ,directDensity_succ,directDensity_zero]
+  rfl
+
+def groupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) : C(GroupField n,ℝ):=
+  ⟨fun a=>fineDensity (doubleIndex n) β (groupConfiguration n c a),by
+    apply (fineDensity (doubleIndex n) β).continuous.comp
+    have hp : Continuous (fun a : GroupField n=>(c,a)):=continuous_const.prodMk continuous_id
+    have hc := (continuous_groupConfiguration n).comp hp
+    simpa only [Function.comp_def] using hc⟩
+
+lemma groupWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n) (a : GroupField n) :
+    0<groupWeight n β c a:=fineDensity_pos (doubleIndex n) β _
+
+lemma integral_groupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    (∫a,groupWeight n β c a)=directDensity n 2 (fineDensity (doubleIndex n) β) c :=by
+  exact integral_groupConfiguration_invariant n c _ (fineDensity_gauge (doubleIndex n) β)
+
+def logGroupDensity (n : ℕ) (β : ℝ) (z : CoarseConfig n × GroupField n) : ℝ:=
+  Real.log (groupWeight n β z.1 z.2)
+lemma continuous_logGroupDensity (n : ℕ) (β : ℝ) : Continuous (logGroupDensity n β):=
+  ((fineDensity (doubleIndex n) β).continuous.comp (continuous_groupConfiguration n)).log
+    (fun z=>(groupWeight_pos n β z.1 z.2).ne')
+
+lemma fiberLogPartition_logGroupDensity (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    fiberLogPartition volume (logGroupDensity n β) c=
+      Real.log (directDensity n 2 (fineDensity (doubleIndex n) β) c) :=by
+  unfold fiberLogPartition logGroupDensity
+  simp_rw [Real.exp_log (groupWeight_pos n β c _)]
+  rw [integral_groupWeight]
+
+lemma integral_logGroupDensity (n : ℕ) (β : ℝ) :
+    (∫z,Real.exp (logGroupDensity n β z) ∂volume.prod volume)=∫U,fineDensity (doubleIndex n) β U :=by
+  rw [integral_prod _ (IntegralKernel.integrable_continuous_fun _ (continuous_logGroupDensity n β).rexp)]
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _),integral_groupWeight]
+  exact integral_directDensity n 2 _
+
+lemma directLaw_eq_groupMarginal (n : ℕ) (β : ℝ) :
+    directLaw n 2 (fineDensity (doubleIndex n) β)=fiberMarginal volume volume (logGroupDensity n β) :=by
+  rw [directLaw,normalizedLaw_eq_tilted_log volume _ (directDensity_pos n 2 _ (fineDensity_pos (doubleIndex n) β))]
+  unfold fiberMarginal
+  congr 1
+  funext c
+  exact (fiberLogPartition_logGroupDensity n β c).symm
+
+/-- Both replicas share the actual twice-generated coarse field. -/
+def groupReplicaLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × (GroupField n × GroupField n)):=
+  sharedReplicaLaw volume volume (logGroupDensity n β)
+instance groupReplicaLaw_probability (n : ℕ) (β : ℝ) : IsProbabilityMeasure (groupReplicaLaw n β):=
+  isProbabilityMeasure_sharedReplicaLaw volume volume _ (continuous_logGroupDensity n β)
+
+/-- The coarse-dependent inverse partition and original partition are explicit. -/
+theorem groupReplicaLaw_eq (n : ℕ) (β : ℝ) :
+    groupReplicaLaw n β=(volume.prod (volume.prod volume)).withDensity (fun z=>ENNReal.ofReal
+      (groupWeight n β z.1 z.2.1*groupWeight n β z.1 z.2.2/
+        (directDensity n 2 (fineDensity (doubleIndex n) β) z.1*(∫U,fineDensity (doubleIndex n) β U)))) :=by
+  rw [groupReplicaLaw,sharedReplicaLaw_eq_withDensity volume volume _ (continuous_logGroupDensity n β)]
+  congr 1
+  funext z
+  rw [integral_logGroupDensity]
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _),integral_groupWeight]
+
+
+/-- The exact physical joint law in the two independent rooted Haar families. -/
+def groupJointLaw (n : ℕ) (β : ℝ) : Measure (CoarseConfig n × GroupField n):=
+  (volume.prod volume).tilted (logGroupDensity n β)
+instance groupJointLaw_probability (n : ℕ) (β : ℝ) : IsProbabilityMeasure (groupJointLaw n β):=
+  isProbabilityMeasure_tilted (IntegralKernel.integrable_continuous_fun _ (continuous_logGroupDensity n β).rexp)
+
+lemma integral_jointGroupConfiguration_invariant (n : ℕ)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,F (gaugeAct g U)=F U) :
+    (∫z : CoarseConfig n × GroupField n,F (groupConfiguration n z.1 z.2) ∂volume.prod volume)=∫U,F U :=by
+  have hc : Continuous (fun z : CoarseConfig n × GroupField n=>F (groupConfiguration n z.1 z.2)):=
+    F.continuous.comp (continuous_groupConfiguration n)
+  rw [integral_prod _ (IntegralKernel.integrable_continuous_fun _ hc)]
+  simp_rw [integral_groupConfiguration_invariant n _ F hF]
+  exact integral_directDensity n 2 F
+
+/-- Continuous gauge-invariant physical integrals agree with the original Wilson law. -/
+theorem integral_groupJointLaw_invariant (n : ℕ) (β : ℝ)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,F (gaugeAct g U)=F U) :
+    (∫z : CoarseConfig n × GroupField n,F (groupConfiguration n z.1 z.2) ∂groupJointLaw n β)=
+      ∫U,F U ∂SU2WilsonAssembly.ScaleTwo.fineLaw (doubleIndex n) β :=by
+  rw [groupJointLaw,integral_tilted_eq_ratio,integral_logGroupDensity,
+    SU2WilsonAssembly.ScaleTwo.fineLaw,integral_normalizedLaw volume _ (fineDensity_pos (doubleIndex n) β)]
+  change _=(∫U,(fineDensity (doubleIndex n) β*F) U)/(∫U,fineDensity (doubleIndex n) β U)
+  congr 1
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _)]
+  exact integral_jointGroupConfiguration_invariant n (fineDensity (doubleIndex n) β*F) (by
+    intro g U
+    simp only [ContinuousMap.mul_apply,fineDensity_gauge,hF])
+
+/-- The exact normalized composite fiber before averaging over retained fields. -/
+def groupConditionalLaw (n : ℕ) (β : ℝ) (c : CoarseConfig n) : Measure (GroupField n):=
+  volume.tilted (fun a=>logGroupDensity n β (c,a))
+instance groupConditionalLaw_probability (n : ℕ) (β : ℝ) (c : CoarseConfig n) :
+    IsProbabilityMeasure (groupConditionalLaw n β c):=
+  isProbabilityMeasure_tilted (IntegralKernel.integrable_continuous_fun _
+    ((continuous_logGroupDensity n β).comp (continuous_const.prodMk continuous_id)).rexp)
+
+theorem integral_groupConditionalLaw_invariant (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (F : C(FineConfig (doubleIndex n),ℝ))
+    (hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,F (gaugeAct g U)=F U) :
+    (∫a,F (groupConfiguration n c a) ∂groupConditionalLaw n β c)=
+      directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F c :=by
+  rw [groupConditionalLaw,integral_tilted_eq_ratio]
+  simp only [logGroupDensity,Real.exp_log (groupWeight_pos n β _ _),integral_groupWeight]
+  have he:=integral_groupConfiguration_invariant n c (fineDensity (doubleIndex n) β*F) (by
+    intro g U
+    simp only [ContinuousMap.mul_apply,fineDensity_gauge,hF])
+  change (∫a,(fineDensity (doubleIndex n) β*F) (groupConfiguration n c a))/_=_
+  rw [he]
+  rfl
+
+lemma groupConfiguration_twoBlocks (n : ℕ) (c : CoarseConfig n) (a : GroupField n) :
+    blockField (blockField (groupConfiguration n c a))=c :=by
+  simp only [groupConfiguration,twoRelativeSection,twoSectionField,block_sectionField]
+
+lemma measurePreserving_groupReplica_left (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun z : CoarseConfig n × (GroupField n × GroupField n)=>(z.1,z.2.1))
+      (groupReplicaLaw n β) (groupJointLaw n β):=
+  measurePreserving_sharedReplica_left volume volume _ (continuous_logGroupDensity n β)
+lemma measurePreserving_groupReplica_right (n : ℕ) (β : ℝ) :
+    MeasurePreserving (fun z : CoarseConfig n × (GroupField n × GroupField n)=>(z.1,z.2.2))
+      (groupReplicaLaw n β) (groupJointLaw n β):=
+  measurePreserving_sharedReplica_right volume volume _ (continuous_logGroupDensity n β)
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonAssembly
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+open SU2WilsonAssembly.ScaleTwo.FullSource
+open Retained CompactTransferGap Mettapedia.ProbabilityTheory.ConditionalMoments
+
+lemma sectionField_cotree (n : ℕ) (c : CoarseConfig n) (v : Field n) (l : CoTreeLink n) :
+    sectionField n c v l.val.val=v l :=by
+  change chart n (c,rawJoin n ((1,1),v)) l.val.val=v l
+  rw [chart_unused,rawJoin_cotree n (1,1) v l.val l.property]
+
+/-- Fine relative coordinates of the rooted two-step section are literally its
+fine independent coordinates. -/
+lemma relativeField_twoRelativeSection (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    relativeField (doubleIndex n) (twoRelativeSection n c v w)=w :=by
+  funext l
+  simp only [relativeField,twoRelativeSection,twoSectionField,gaugeFix_sectionField,
+    block_sectionField,sectionField_cotree,Pi.mul_apply,mul_inv_cancel_right]
+
+/-- The same exact identification holds for the middle independent coordinates. -/
+lemma relativeField_block_twoRelativeSection (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) :
+    relativeField n (blockField (twoRelativeSection n c v w))=v :=by
+  funext l
+  simp only [twoRelativeSection,twoSectionField,block_sectionField,relativeField,
+    gaugeFix_sectionField,sectionField_cotree,Pi.mul_apply,mul_inv_cancel_right]
+
+lemma fine_logCoordinateSet_square_le (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (S : Finset (CoTreeLink (doubleIndex n))) :
+    (∑l∈S,‖logChart (w l)‖^2)≤
+      262144*∑p∈S.biUnion (fun l=>linkNeighborhood l.val.val),plaquetteAction p (twoRelativeSection n c v w) :=by
+  simpa only [relativeField_twoRelativeSection] using
+    logCoordinateSet_square_le (doubleIndex n) S (twoRelativeSection n c v w)
+
+/-- The middle coordinate cost is paid by local original plaquettes. The
+factor four is the exact two-link block's ordered four-tile comparison. -/
+lemma middle_logCoordinateSet_square_le (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (S : Finset (CoTreeLink n)) :
+    (∑l∈S,‖logChart (v l)‖^2)≤
+      1048576*∑p∈plaquetteTileSet (S.biUnion (fun l=>linkNeighborhood l.val.val)),
+        plaquetteAction p (twoRelativeSection n c v w) :=by
+  have h1:=logCoordinateSet_square_le n S (blockField (twoRelativeSection n c v w))
+  rw [relativeField_block_twoRelativeSection] at h1
+  have h0:=sum_plaquetteAction_blockField_le (doubleIndex n)
+    (S.biUnion (fun l=>linkNeighborhood l.val.val)) (twoRelativeSection n c v w)
+  linarith
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot
+open SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonAssembly
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge SU2WilsonAssembly.ScaleTwo.FullSource
+open Retained CompactTransferGap Mettapedia.ProbabilityTheory.ConditionalMoments
+
+open SU2WilsonAssembly.ScaleTwo.FullSource
+
+/-- Original physical plaquettes that pay the two coordinate families and
+second-coarse curvature. Overlaps are retained through a union. -/
+def sourceFootprint (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    Finset (Plaquette 4 (doubleIndex (doubleIndex n))) :=
+  (T.biUnion (fun l=>linkNeighborhood l.val.val))∪
+    plaquetteTileSet (S.biUnion (fun l=>linkNeighborhood l.val.val))∪
+      plaquetteTileSet (plaquetteTileSet P)
+
+lemma card_sourceFootprint_le (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    (sourceFootprint n S T P).card≤32*S.card+8*T.card+16*P.card :=by
+  have hs:=Finset.card_biUnion_le_card_mul S (fun l=>linkNeighborhood l.val.val) 8
+    (fun l _=>card_linkNeighborhood_le l.val.val)
+  have ht:=Finset.card_biUnion_le_card_mul T (fun l=>linkNeighborhood l.val.val) 8
+    (fun l _=>card_linkNeighborhood_le l.val.val)
+  have h1:=Finset.card_union_le (T.biUnion (fun l=>linkNeighborhood l.val.val))
+    (plaquetteTileSet (S.biUnion (fun l=>linkNeighborhood l.val.val)))
+  have h2:=Finset.card_union_le
+    ((T.biUnion (fun l=>linkNeighborhood l.val.val))∪plaquetteTileSet (S.biUnion (fun l=>linkNeighborhood l.val.val)))
+    (plaquetteTileSet (plaquetteTileSet P))
+  rw [card_plaquetteTileSet] at h1
+  rw [card_plaquetteTileSet,card_plaquetteTileSet] at h2
+  unfold sourceFootprint
+  omega
+
+/-- The cost contains both logarithmic families and actual retained curvature. -/
+def coordinateCurvatureCost (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n))
+    (z : CoarseConfig n × GroupField n) : ℝ:=
+  (∑l∈S,‖logChart (z.2 (.inl l))‖^2)+(∑l∈T,‖logChart (z.2 (.inr l))‖^2)+
+    ∑p∈P,plaquetteAction p z.1
+
+lemma coordinateCurvatureCost_nonneg (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n))
+    (z : CoarseConfig n × GroupField n) : 0≤coordinateCurvatureCost n S T P z :=by
+  unfold coordinateCurvatureCost
+  have h : 0≤∑p∈P,plaquetteAction p z.1:=Finset.sum_nonneg (fun p _=>by
+    rw [plaquetteAction_apply];exact (potential_bounds _).1)
+  positivity
+
+lemma measurable_coordinateCurvatureCost (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    Measurable (coordinateCurvatureCost n S T P) :=by
+  apply Measurable.add
+  · apply Measurable.add
+    · exact Finset.measurable_sum S (fun l _=>
+        ((measurable_logChart.comp ((measurable_pi_apply (Sum.inl l : SU2WilsonSmallField.TwoScale.Coordinate n)).comp measurable_snd)).norm).pow_const 2)
+    · exact Finset.measurable_sum T (fun l _=>
+        ((measurable_logChart.comp ((measurable_pi_apply (Sum.inr l : SU2WilsonSmallField.TwoScale.Coordinate n)).comp measurable_snd)).norm).pow_const 2)
+  · exact Finset.measurable_sum P (fun p _=>(plaquetteAction p).continuous.measurable.comp measurable_fst)
+
+lemma coordinateCurvatureCost_le (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n))
+    (z : CoarseConfig n × GroupField n) :
+    coordinateCurvatureCost n S T P z≤((S.card:ℝ)+T.card)*Real.pi^2+2*P.card :=by
+  have hs:=Finset.sum_le_sum (s:=S) (fun l _=>
+    (sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi (z.2 (.inl l))).le)
+  have ht:=Finset.sum_le_sum (s:=T) (fun l _=>
+    (sq_le_sq₀ (norm_nonneg _) Real.pi_pos.le).mpr (norm_logChart_lt_pi (z.2 (.inr l))).le)
+  have hp:=Finset.sum_le_sum (s:=P) (fun p _=>show plaquetteAction p z.1≤2 by
+    rw [plaquetteAction_apply];exact (potential_bounds _).2)
+  simp only [Finset.sum_const,nsmul_eq_mul] at hs ht hp
+  unfold coordinateCurvatureCost
+  nlinarith only [hs,ht,hp]
+
+/-- The local physical energy pays all three costs simultaneously. -/
+theorem coordinateCurvatureCost_le_source (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n))
+    (z : CoarseConfig n × GroupField n) :
+    coordinateCurvatureCost n S T P z≤4194304*
+      ∑p∈sourceFootprint n S T P,plaquetteAction p (groupConfiguration n z.1 z.2) :=by
+  let U:=groupConfiguration n z.1 z.2
+  have hp (p : Plaquette 4 (doubleIndex (doubleIndex n))) : 0≤plaquetteAction p U:=by
+    rw [plaquetteAction_apply];exact (potential_bounds _).1
+  have hsum (A : Finset (Plaquette 4 (doubleIndex (doubleIndex n))))
+      (hA : A⊆sourceFootprint n S T P) :
+      (∑p∈A,plaquetteAction p U)≤∑p∈sourceFootprint n S T P,plaquetteAction p U:=
+    Finset.sum_le_sum_of_subset_of_nonneg hA (fun p _ _=>hp p)
+  have ht:=fine_logCoordinateSet_square_le n z.1 (fun l=>z.2 (.inl l)) (fun l=>z.2 (.inr l)) T
+  have hs:=middle_logCoordinateSet_square_le n z.1 (fun l=>z.2 (.inl l)) (fun l=>z.2 (.inr l)) S
+  have hc:=sum_plaquetteAction_twoBlocks_le n P U
+  have he : blockField (blockField U)=z.1:=groupConfiguration_twoBlocks n z.1 z.2
+  rw [he] at hc
+  have hst:=hsum _ (Finset.Subset.trans Finset.subset_union_left Finset.subset_union_left)
+  have hss:=hsum _ (Finset.Subset.trans Finset.subset_union_right Finset.subset_union_left)
+  have hsc:=hsum _ Finset.subset_union_right
+  have hN : 0≤∑p∈sourceFootprint n S T P,plaquetteAction p U:=Finset.sum_nonneg (fun p _=>hp p)
+  change (∑l∈S,‖logChart (z.2 (.inl l))‖^2)+(∑l∈T,‖logChart (z.2 (.inr l))‖^2)+
+    (∑p∈P,plaquetteAction p z.1)≤4194304*∑p∈sourceFootprint n S T P,plaquetteAction p U
+  change (∑l∈T,‖logChart (z.2 (.inr l))‖^2)≤262144*∑p∈_,plaquetteAction p U at ht
+  change (∑l∈S,‖logChart (z.2 (.inl l))‖^2)≤1048576*∑p∈_,plaquetteAction p U at hs
+  nlinarith only [ht,hs,hc,hst,hss,hsc,hN]
+
+def jointCostSourceScale : ℝ:=jointSourceScale/4194304
+lemma jointCostSourceScale_pos : 0<jointCostSourceScale:=div_pos jointSourceScale_pos (by norm_num)
+
+lemma integrable_exp_coordinateCurvatureCost (n : ℕ) (β : ℝ) {t : ℝ} (ht : 0≤t)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    Integrable (fun z=>Real.exp (t*coordinateCurvatureCost n S T P z)) (groupJointLaw n β) :=by
+  apply (MemLp.of_bound (p:=1) ((measurable_coordinateCurvatureCost n S T P).const_mul t).exp.aestronglyMeasurable
+    (Real.exp (t*(((S.card:ℝ)+T.card)*Real.pi^2+2*P.card))) (ae_of_all _ ?_)).integrable le_rfl
+  intro z
+  rw [Real.norm_eq_abs,abs_of_pos (Real.exp_pos _)]
+  exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (coordinateCurvatureCost_le n S T P z) ht)
+
+/-- An actual joint-law source, uniform in volume and all selected supports. -/
+theorem joint_coordinateCurvature_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    (∫z,Real.exp (jointCostSourceScale*β*coordinateCurvatureCost n S T P z) ∂groupJointLaw n β)≤
+      Real.exp ((32*(S.card:ℝ)+8*T.card+16*P.card)*Periodic.partitionCost) :=by
+  let Q:=sourceFootprint n S T P
+  let F : C(FineConfig (doubleIndex n),ℝ):=
+    ⟨fun U=>Real.exp (jointSourceScale*β*∑p∈Q,plaquetteAction p U),by fun_prop⟩
+  have hF : ∀(g : Site 4 (doubleIndex (doubleIndex n)) → SU2) U,F (gaugeAct g U)=F U:=by
+    intro g U
+    dsimp only [F,ContinuousMap.coe_mk]
+    simp_rw [plaquetteAction_gauge]
+  have hcont : Continuous (fun z : CoarseConfig n × GroupField n=>F (groupConfiguration n z.1 z.2)):=
+    F.continuous.comp (continuous_groupConfiguration n)
+  have hi:=IntegralKernel.integrable_continuous_fun (groupJointLaw n β) hcont
+  have hm:=integral_mono (integrable_exp_coordinateCurvatureCost n β
+      (show 0≤jointCostSourceScale*β by positivity [jointCostSourceScale_pos]) S T P) hi (fun z=>by
+    apply Real.exp_le_exp.mpr
+    have h:=mul_le_mul_of_nonneg_left (coordinateCurvatureCost_le_source n S T P z)
+      (show 0≤jointCostSourceScale*β by positivity [jointCostSourceScale_pos])
+    exact h.trans_eq (by unfold jointCostSourceScale;ring))
+  rw [integral_groupJointLaw_invariant n β F hF] at hm
+  apply hm.trans ((plaquette_set_source_le (doubleIndex n) hβ Q).trans _)
+  apply Real.exp_le_exp.mpr
+  apply mul_le_mul_of_nonneg_right _ Periodic.partitionCost_pos.le
+  exact_mod_cast card_sourceFootprint_le n S T P
+
+/-- Exact replica marginals pay the joint cost without independence after
+coarse averaging. Each cost includes the same retained curvature. -/
+theorem replica_coordinateCurvature_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    (∫z : CoarseConfig n × (GroupField n × GroupField n),
+      Real.exp ((jointCostSourceScale/2)*β*(coordinateCurvatureCost n S T P (z.1,z.2.1)+
+        coordinateCurvatureCost n S T P (z.1,z.2.2))) ∂groupReplicaLaw n β)≤
+      Real.exp ((32*(S.card:ℝ)+8*T.card+16*P.card)*Periodic.partitionCost) :=by
+  let F (z : CoarseConfig n × GroupField n):=(jointCostSourceScale/2)*β*coordinateCurvatureCost n S T P z
+  have hF : Measurable F:=(measurable_coordinateCurvatureCost n S T P).const_mul _
+  have he (z : CoarseConfig n × GroupField n) : 2*F z=jointCostSourceScale*β*coordinateCurvatureCost n S T P z:=by
+    dsimp only [F];ring
+  have hi : Integrable (fun z=>Real.exp (2*F z)) (groupJointLaw n β):=by
+    simp_rw [he]
+    exact integrable_exp_coordinateCurvatureCost n β (by positivity [jointCostSourceScale_pos]) S T P
+  have h:=integral_exp_pair_le_of_marginals (groupReplicaLaw n β) (groupJointLaw n β) (groupJointLaw n β)
+    _ _ (measurePreserving_groupReplica_left n β) (measurePreserving_groupReplica_right n β) F F hF hF hi hi
+  have he' (z : CoarseConfig n × (GroupField n × GroupField n)) :
+      F (z.1,z.2.1)+F (z.1,z.2.2)=(jointCostSourceScale/2)*β*
+        (coordinateCurvatureCost n S T P (z.1,z.2.1)+coordinateCurvatureCost n S T P (z.1,z.2.2)):=by
+    dsimp only [F];ring
+  simp_rw [he,he'] at h
+  have hb:=joint_coordinateCurvature_source_le n hβ S T P
+  linarith
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge WilsonMaxwellBlock SU2WilsonBlockPilot
+open SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+
+def secondCoarsePlaquetteLabel {n : ℕ} (p : Plaquette 4 (doubleIndex (doubleIndex n))) : Plaquette 4 n:=
+  Retained.coarsePlaquetteLabel (Retained.coarsePlaquetteLabel p)
+
+/-- The periodic two-level label has at most 256 parity preimages. -/
+lemma card_secondCoarsePlaquetteLabel_image (n : ℕ)
+    (T : Finset (Plaquette 4 (doubleIndex (doubleIndex n)))) :
+    T.card≤256*(T.image secondCoarsePlaquetteLabel).card :=by
+  have h0:=Retained.card_coarsePlaquetteLabel_image (doubleIndex n) T
+  have h1:=Retained.card_coarsePlaquetteLabel_image n (T.image Retained.coarsePlaquetteLabel)
+  rw [Finset.image_image] at h1
+  change (T.image Retained.coarsePlaquetteLabel).card≤16*(T.image secondCoarsePlaquetteLabel).card at h1
+  omega
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonCoordinates
+open SU2WilsonAssembly SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge SU2WilsonAssembly.ScaleTwo.FullSource
+open CompactTransferGap WilsonBlockElimination Mettapedia.ProbabilityTheory.ConditionalMoments
+
+open Mettapedia.ProbabilityTheory.LogConcave WilsonPinnedIntegral
+open SU2WilsonSmallField.TwoScale
+local instance (n : ℕ) : Fintype (Coordinate n) :=
+  ⟨Finset.univ.disjSum Finset.univ,by rintro (i|i) <;> simp⟩
+
+lemma groupWeight_exp (n : ℕ) (β : ℝ) (c : CoarseConfig n) (A : Coordinate n → Vector) :
+    groupWeight n β c (fun l=>expChart (A l))=
+      Real.exp (-β*SU2WilsonSmallField.TwoScale.action n c 1 1 (coordinatePair n A)) :=by
+  have he : configuration n c 1 1 (coordinatePair n A)=groupConfiguration n c (fun l=>expChart (A l)):=by
+    unfold configuration groupConfiguration
+    congr 1 <;> funext l <;> simp only [SU2WilsonSmallField.RelativeBackground.translatedField,
+      coordinatePair_fst,coordinatePair_snd,Pi.one_apply,mul_one]
+  change fineDensity (doubleIndex n) β (groupConfiguration n c (fun l=>expChart (A l)))=_
+  rw [SU2WilsonSmallField.TwoScale.action,he,←log_fineDensity_totalAction,Real.exp_log (fineDensity_pos _ _ _)]
+
+def frozenGroupWeight (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (s : Finset (Coordinate n)) (b : GroupField n) : C(s → SU2,ℝ):=
+  ⟨fun a=>groupWeight n β c (Function.updateFinset b s a),
+    (groupWeight n β c).continuous.comp (continuous_updateFinset b s)⟩
+lemma frozenGroupWeight_pos (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (s : Finset (Coordinate n)) (b : GroupField n) (a : s → SU2) :
+    0<frozenGroupWeight n β c s b a:=groupWeight_pos n β c _
+
+/-- Exact conditional Haar identification for the composite chart. The held
+Jacobian is an explicit constant and cancels only after normalization. -/
+theorem measurePreserving_frozenLaw (n : ℕ) (β : ℝ) {r : ℝ}
+    (hr : 0<r) (hrπ : r≤Real.pi) (c : CoarseConfig n)
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖<Real.pi) :
+    MeasurePreserving (fun A : s → Vector => fun l => expChart (A l))
+      (SU2WilsonSmallField.TwoScale.frozenLaw n β r c 1 1 s b)
+      (normalizedLaw (Measure.pi (fun _ : s => smallHaar r))
+        (frozenGroupWeight n β c s (fun l=>expChart (b l)))) := by
+  have := smallHaar_probability hr hrπ
+  have hm := measurePreserving_pi (fun _ : s => ProbabilityTheory.cond logHaar (Metric.ball (0:Vector) r))
+    (fun _ : s => smallHaar r) (fun _ => measurePreserving_smallHaar hrπ)
+  let W := frozenGroupWeight n β c s (fun l=>expChart (b l))
+  have hw := frozenGroupWeight_pos n β c s (fun l=>expChart (b l))
+  have h := measurePreserving_tilted_measurable hm (fun u => Real.log (W u)) W.continuous.measurable.log
+  rw [pi_cond_logHaar_ball_eq hr hrπ] at h
+  have hj : Continuous (productJacobian (ι := s)) := by unfold productJacobian;fun_prop
+  have hp : ∀ᵐA ∂volume.restrict (Metric.ball (0:s→Vector) r),0<productJacobian A := by
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    apply productJacobian_pos
+    intro l hl
+    have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+    simpa only [Metric.mem_ball,dist_zero_right] using ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+  have hi : Integrable (fun A : s → Vector => Real.exp (Real.log (productJacobian A)))
+      (volume.restrict (Metric.ball 0 r)) :=
+    ((hj.continuousOn.integrableOn_compact (isCompact_closedBall (0:s→Vector) r)).mono_set
+      Metric.ball_subset_closedBall).congr (hp.mono (fun A hA => (Real.exp_log hA).symm))
+  rw [tilted_tilted hi] at h
+  have he : (volume.restrict (Metric.ball (0:s→Vector) r)).tilted
+      ((fun A => Real.log (productJacobian A))+(fun u => Real.log (W u)) ∘ (fun A l => expChart (A l)))=
+      SU2WilsonSmallField.TwoScale.frozenLaw n β r c 1 1 s b := by
+    rw [SU2WilsonSmallField.TwoScale.frozenLaw,←tilted_add_const _
+      (fun A => -hamiltonian n β c 1 1 (coordinatePair n (freezeCoordinates s b A)))
+      (-(∑l : {l : Coordinate n // l∉s},Real.log (haarJacobian (b l))))]
+    apply tilted_congr
+    filter_upwards [ae_restrict_mem measurableSet_ball] with A hA
+    have ha : ∀l : s,‖A l‖<Real.pi := by
+      intro l
+      have hn : ‖A‖<r := by simpa only [Metric.mem_ball,dist_zero_right] using hA
+      exact ((norm_le_pi_norm A l).trans_lt hn).trans_le hrπ
+    have hall : ∀l,‖freezeCoordinates s b A l‖<Real.pi:=by
+      intro l
+      by_cases hl : l∈s
+      · simpa only [freezeCoordinates_apply,dite_eq_left hl] using ha ⟨l,hl⟩
+      · simpa only [freezeCoordinates_apply,dite_eq_right hl] using hb l hl
+    have hW : W (fun l=>expChart (A l))=
+        Real.exp (-β*SU2WilsonSmallField.TwoScale.action n c 1 1 (coordinatePair n (freezeCoordinates s b A))) :=by
+      change groupWeight n β c (Function.updateFinset (fun l=>expChart (b l)) s (fun l=>expChart (A l)))=_
+      rw [show Function.updateFinset (fun l=>expChart (b l)) s (fun l=>expChart (A l))=
+        (fun l=>expChart (freezeCoordinates s b A l)) by
+          funext l
+          by_cases hl : l∈s <;> simp only [Function.updateFinset,freezeCoordinates_apply,hl,↓reduceDIte]]
+      exact groupWeight_exp n β c _
+    have hH:=coordinateHamiltonian_eq n β c 1 1 (freezeCoordinates s b A) hall
+    change hamiltonian n β c 1 1 (coordinatePair n (freezeCoordinates s b A))=_ at hH
+    simp only [Pi.add_apply,Function.comp_apply,hW,Real.log_exp,hH,
+      SU2WilsonSmallField.log_productJacobian_freeze s b hb A ha]
+    ring
+  rw [he] at h
+  rw [normalizedLaw_eq_tilted_log _ _ hw]
+  exact h
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge SU2WilsonBlockPilot SU2WilsonCoordinates
+open SU2WilsonAssembly SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge SU2WilsonAssembly.ScaleTwo.FullSource
+open CompactTransferGap WilsonBlockElimination Mettapedia.ProbabilityTheory.ConditionalMoments
+open _root_.ProbabilityTheory
+open SU2WilsonSmallField.TwoScale
+local instance (n : ℕ) : Fintype (Coordinate n) :=
+  ⟨Finset.univ.disjSum Finset.univ,by rintro (i|i) <;> simp⟩
+
+abbrev ReplicaSpace (n : ℕ):=CoarseConfig n × (GroupField n × GroupField n)
+
+def replicaCost (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) (z : ReplicaSpace n) : ℝ:=
+  coordinateCurvatureCost n S T P (z.1,z.2.1)+coordinateCurvatureCost n S T P (z.1,z.2.2)
+
+lemma measurable_replicaCost (n : ℕ) (S : Finset (CoTreeLink n))
+    (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    Measurable (replicaCost n S T P):=
+  ((measurable_coordinateCurvatureCost n S T P).comp (measurable_fst.prodMk measurable_snd.fst)).add
+    ((measurable_coordinateCurvatureCost n S T P).comp (measurable_fst.prodMk measurable_snd.snd))
+
+lemma integrable_exp_replicaCost (n : ℕ) {β : ℝ} (hβ : 0≤β)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    Integrable (fun z=>Real.exp ((jointCostSourceScale/2)*β*replicaCost n S T P z)) (groupReplicaLaw n β) :=by
+  let F:=fun z=> (jointCostSourceScale/2)*β*coordinateCurvatureCost n S T P z
+  have he (z : CoarseConfig n × GroupField n) : 2*F z=jointCostSourceScale*β*coordinateCurvatureCost n S T P z:=by
+    dsimp only [F];ring
+  have hi : Integrable (fun z=>Real.exp (2*F z)) (groupJointLaw n β):=by
+    simp_rw [he]
+    exact integrable_exp_coordinateCurvatureCost n β (by positivity [jointCostSourceScale_pos]) S T P
+  have hF : Measurable F:=(measurable_coordinateCurvatureCost n S T P).const_mul _
+  have ha:=measurePreserving_groupReplica_left n β
+  have hb:=measurePreserving_groupReplica_right n β
+  have hh:=integrable_exp_add_of_exp_double (groupReplicaLaw n β)
+    (fun z=>F (z.1,z.2.1)) (fun z=>F (z.1,z.2.2)) (hF.comp ha.measurable) (hF.comp hb.measurable)
+    (ha.integrable_comp_of_integrable hi) (hb.integrable_comp_of_integrable hi)
+  convert! hh using 1
+  funext z
+  congr 1
+  dsimp only [F,replicaCost]
+  ring
+
+/-- The tail retains all coordinate and retained-curvature costs in the exact
+shared-background law. No coarse-field supremum is inserted. -/
+theorem replica_cost_tail_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n))
+    (A : ℝ) :
+    (groupReplicaLaw n β).real {z | A≤β*replicaCost n S T P z}≤
+      Real.exp ((32*(S.card:ℝ)+8*T.card+16*P.card)*Periodic.partitionCost-(jointCostSourceScale/2)*A) :=by
+  let F:=fun z=>β*replicaCost n S T P z
+  have hi : Integrable (fun z=>Real.exp ((jointCostSourceScale/2)*F z)) (groupReplicaLaw n β):=by
+    simpa only [F,mul_assoc] using integrable_exp_replicaCost n hβ.le S T P
+  have h:=measure_ge_le_exp_mul_mgf A (by positivity [jointCostSourceScale_pos] : 0≤jointCostSourceScale/2) hi
+  apply h.trans
+  unfold mgf
+  have hb:=replica_coordinateCurvature_source_le n hβ S T P
+  change (∫z,Real.exp ((jointCostSourceScale/2)*β*replicaCost n S T P z) ∂groupReplicaLaw n β)≤_ at hb
+  dsimp only [F]
+  simp only [←mul_assoc]
+  apply (mul_le_mul_of_nonneg_left hb (Real.exp_nonneg _)).trans_eq
+  rw [←Real.exp_add]
+  congr 1
+  ring
+
+def coordinateThreshold (ρ : ℝ) : ℝ:=(32*Periodic.partitionCost+ρ)/(jointCostSourceScale/2)
+def curvatureThreshold (ρ : ℝ) : ℝ:=(16*Periodic.partitionCost+ρ)/jointCostSourceScale
+lemma coordinateThreshold_pos {ρ : ℝ} (hρ : 0<ρ) : 0<coordinateThreshold ρ:=by
+  unfold coordinateThreshold
+  positivity [Periodic.partitionCost_pos,jointCostSourceScale_pos]
+lemma curvatureThreshold_pos {ρ : ℝ} (hρ : 0<ρ) : 0<curvatureThreshold ρ:=by
+  unfold curvatureThreshold
+  positivity [Periodic.partitionCost_pos,jointCostSourceScale_pos]
+
+def replicaSquare (n : ℕ) (l : Coordinate n) (z : ReplicaSpace n) : ℝ:=
+  ‖logChart (z.2.1 l)‖^2+‖logChart (z.2.2 l)‖^2
+lemma measurable_replicaSquare (n : ℕ) (l : Coordinate n) : Measurable (replicaSquare n l):=
+  (((measurable_logChart.comp ((measurable_pi_apply l).comp measurable_snd.fst)).norm).pow_const 2).add
+    (((measurable_logChart.comp ((measurable_pi_apply l).comp measurable_snd.snd)).norm).pow_const 2)
+
+/-- Arbitrary requested per-witness decay is paid at an explicit thermal
+threshold chosen before volume, coupling and witness sets. -/
+theorem replica_mixed_bad_le_exp (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    (groupReplicaLaw n β).real {z | (∀l∈S,coordinateThreshold ρ≤β*replicaSquare n (.inl l) z) ∧
+      (∀l∈T,coordinateThreshold ρ≤β*replicaSquare n (.inr l) z) ∧
+      (∀p∈P,curvatureThreshold ρ≤β*plaquetteAction p z.1)}≤
+      Real.exp (-ρ*((S.card:ℝ)+T.card+P.card)) :=by
+  let A:=coordinateThreshold ρ*((S.card:ℝ)+T.card)+2*curvatureThreshold ρ*P.card
+  have hsub : {z : ReplicaSpace n | (∀l∈S,coordinateThreshold ρ≤β*replicaSquare n (.inl l) z) ∧
+      (∀l∈T,coordinateThreshold ρ≤β*replicaSquare n (.inr l) z) ∧
+      (∀p∈P,curvatureThreshold ρ≤β*plaquetteAction p z.1)}⊆{z | A≤β*replicaCost n S T P z}:=by
+    intro z hz
+    have hs:=Finset.sum_le_sum (s:=S) (fun l hl=>hz.1 l hl)
+    have ht:=Finset.sum_le_sum (s:=T) (fun l hl=>hz.2.1 l hl)
+    have hp:=Finset.sum_le_sum (s:=P) (fun l hl=>hz.2.2 l hl)
+    simp only [Finset.sum_const,nsmul_eq_mul,←Finset.mul_sum] at hs ht hp
+    have he : replicaCost n S T P z=(∑l∈S,replicaSquare n (.inl l) z)+
+        (∑l∈T,replicaSquare n (.inr l) z)+2*∑p∈P,plaquetteAction p z.1:=by
+      simp only [replicaCost,coordinateCurvatureCost,replicaSquare,Finset.sum_add_distrib]
+      ring
+    change A≤β*replicaCost n S T P z
+    rw [he]
+    dsimp only [A]
+    nlinarith only [hs,ht,hp]
+  apply (measureReal_mono (μ:=groupReplicaLaw n β) hsub).trans ((replica_cost_tail_le n hβ S T P A).trans _)
+  apply Real.exp_le_exp.mpr
+  have hc : (jointCostSourceScale/2)*coordinateThreshold ρ=32*Periodic.partitionCost+ρ:=by
+    unfold coordinateThreshold
+    field_simp [jointCostSourceScale_pos.ne']
+  have hp : jointCostSourceScale*curvatureThreshold ρ=16*Periodic.partitionCost+ρ:=by
+    unfold curvatureThreshold
+    field_simp [jointCostSourceScale_pos.ne']
+  have he : (jointCostSourceScale/2)*A=(32*Periodic.partitionCost+ρ)*((S.card:ℝ)+T.card)+
+      (16*Periodic.partitionCost+ρ)*P.card:=by
+    dsimp only [A]
+    rw [mul_add]
+    calc
+      _ = ((jointCostSourceScale/2)*coordinateThreshold ρ)*((S.card:ℝ)+T.card)+
+        (jointCostSourceScale*curvatureThreshold ρ)*P.card:=by ring
+      _ = _:=by rw [hc,hp]
+  rw [he]
+  have :=Periodic.partitionCost_pos
+  have ht : 0≤(T.card:ℝ):=Nat.cast_nonneg _
+  nlinarith
+
+/-- The mark is the difference product of actual original plaquette energies. -/
+def jointPlaquette (n : ℕ) (β : ℝ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) : C(CoarseConfig n × GroupField n,ℝ):=
+  ⟨fun z=>β*plaquetteAction p (groupConfiguration n z.1 z.2),
+    continuous_const.mul ((plaquetteAction p).continuous.comp (continuous_groupConfiguration n))⟩
+
+def replicaPlaquetteMark (n : ℕ) (β : ℝ) (p q : Plaquette 4 (doubleIndex (doubleIndex n))) : C(ReplicaSpace n,ℝ):=
+  ⟨fun z=>(jointPlaquette n β p (z.1,z.2.1)-jointPlaquette n β p (z.1,z.2.2))*
+    (jointPlaquette n β q (z.1,z.2.1)-jointPlaquette n β q (z.1,z.2.2)),by fun_prop⟩
+
+theorem jointPlaquette_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (k : ℕ) :
+    (∫z,(jointPlaquette n β p z)^k ∂groupJointLaw n β)≤
+      (k.factorial:ℝ)*Real.exp Periodic.partitionCost/jointSourceScale^k :=by
+  let F : C(FineConfig (doubleIndex n),ℝ):=⟨fun U=>(β*plaquetteAction p U)^k,by fun_prop⟩
+  have he:=integral_groupJointLaw_invariant n β F (by
+    intro g U;change (β*plaquetteAction p (gaugeAct g U))^k=_;rw [plaquetteAction_gauge];rfl)
+  change (∫z,F (groupConfiguration n z.1 z.2) ∂groupJointLaw n β)≤_
+  rw [he]
+  exact fine_plaquette_moment_le (doubleIndex n) hβ p k
+
+theorem replicaPlaquetteMark_second_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    (∫z,(replicaPlaquetteMark n β p q z)^2 ∂groupReplicaLaw n β)≤Retained.replicaMarkBudget^2 :=by
+  have hi (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      Integrable (fun z=>(jointPlaquette n β p z)^4) (groupJointLaw n β):=
+    IntegralKernel.integrable_continuous_fun _ ((jointPlaquette n β p)^4).continuous
+  have h:=replica_product_second_moment_le_of_marginals (groupReplicaLaw n β) (groupJointLaw n β)
+    _ _ (measurePreserving_groupReplica_left n β) (measurePreserving_groupReplica_right n β)
+    (jointPlaquette n β p) (jointPlaquette n β q) (hi p) (hi q)
+    (IntegralKernel.integrable_continuous_fun _ ((replicaPlaquetteMark n β p q)^2).continuous)
+    (jointPlaquette_moment_le n hβ p 4) (jointPlaquette_moment_le n hβ q 4)
+  apply h.trans_eq
+  norm_num only [Nat.factorial]
+  unfold Retained.replicaMarkBudget
+  rw [mul_pow,Real.sq_sqrt (by positivity)]
+  ring
+
+
+
+/-- Physical marks pay the square-root tail cost under the actual shared law. -/
+theorem replica_marked_mixed_bad_le (ρ : ℝ) (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (p q : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    ((groupReplicaLaw n β).withDensity (fun z=>ENNReal.ofReal |replicaPlaquetteMark n β p q z|)).real
+      {z | (∀l∈S,coordinateThreshold ρ≤β*replicaSquare n (.inl l) z) ∧
+        (∀l∈T,coordinateThreshold ρ≤β*replicaSquare n (.inr l) z) ∧
+        (∀p∈P,curvatureThreshold ρ≤β*plaquetteAction p z.1)}≤
+      Retained.replicaMarkBudget*Real.exp (-(ρ/2)*((S.card:ℝ)+T.card+P.card)) :=by
+  have hm : MeasurableSet {z : ReplicaSpace n | (∀l∈S,coordinateThreshold ρ≤β*replicaSquare n (.inl l) z) ∧
+      (∀l∈T,coordinateThreshold ρ≤β*replicaSquare n (.inr l) z) ∧
+      (∀p∈P,curvatureThreshold ρ≤β*plaquetteAction p z.1)}:=by
+    have hs:=S.measurableSet_biInter (fun l _=>measurableSet_le (measurable_const (a:=coordinateThreshold ρ))
+      ((measurable_replicaSquare n (.inl l)).const_mul β))
+    have ht:=T.measurableSet_biInter (fun l _=>measurableSet_le (measurable_const (a:=coordinateThreshold ρ))
+      ((measurable_replicaSquare n (.inr l)).const_mul β))
+    have hv (p : Plaquette 4 n) : Measurable (fun z : ReplicaSpace n=>β*plaquetteAction p z.1):=by fun_prop
+    have hp:=P.measurableSet_biInter (fun p _=>measurableSet_le (measurable_const (a:=curvatureThreshold ρ)) (hv p))
+    simpa only [←Set.ofPred_forall,←Set.ofPred_and] using hs.inter (ht.inter hp)
+  have hF : MemLp (replicaPlaquetteMark n β p q) 2 (groupReplicaLaw n β):=
+    MemLp.of_bound (replicaPlaquetteMark n β p q).continuous.measurable.aestronglyMeasurable
+      ‖replicaPlaquetteMark n β p q‖ (ae_of_all _ (replicaPlaquetteMark n β p q).norm_coe_le_norm)
+  apply abs_marked_measure_tail_le _ hF Retained.replicaMarkBudget_pos.le (Real.exp_pos _).le
+    (replicaPlaquetteMark_second_le n hβ p q) _ hm
+  apply (replica_mixed_bad_le_exp ρ n hβ S T P).trans_eq
+  rw [←Real.exp_nat_mul]
+  congr 1
+  ring
+
+lemma ae_groupJoint_inverse (n : ℕ) (β : ℝ) :
+    ∀ᵐz ∂groupJointLaw n β,∀l : Coordinate n,expChart (logChart (z.2 l))=z.2 l :=by
+  have hp := (measurePreserving_snd (μ:=(volume : Measure (CoarseConfig n)))
+    (ν:=(volume : Measure (GroupField n)))).quasiMeasurePreserving.ae (ae_pi_expChart_logChart (ι:=Coordinate n))
+  have ht := (tilted_absolutelyContinuous (volume.prod volume) (logGroupDensity n β)).ae_le hp
+  filter_upwards [ht] with z hz
+  exact fun l=>congrFun hz l
+
+lemma ae_groupReplica_inverse (n : ℕ) (β : ℝ) :
+    ∀ᵐz ∂groupReplicaLaw n β,∀l : Coordinate n,
+      expChart (logChart (z.2.1 l))=z.2.1 l ∧ expChart (logChart (z.2.2 l))=z.2.2 l :=by
+  filter_upwards [(measurePreserving_groupReplica_left n β).quasiMeasurePreserving.ae (ae_groupJoint_inverse n β),
+    (measurePreserving_groupReplica_right n β).quasiMeasurePreserving.ae (ae_groupJoint_inverse n β)] with z h1 h2
+  exact fun l=>⟨h1 l,h2 l⟩
+
+def replicaBad (n : ℕ) (r : ℝ) (z : ReplicaSpace n) : Finset (Coordinate n):=
+  Finset.univ.filter (fun l=>¬(z.2.1 l∈chartBall r ∧ z.2.2 l∈chartBall r))
+
+lemma replicaBad_square_le (n : ℕ) {r : ℝ} (hr : 0<r) (z : ReplicaSpace n)
+    (l : Coordinate n) (hl : l∈replicaBad n r z)
+    (hi : expChart (logChart (z.2.1 l))=z.2.1 l ∧ expChart (logChart (z.2.2 l))=z.2.2 l) :
+    r^2≤replicaSquare n l z :=by
+  have hn (u : SU2) (hu : u∉chartBall r) (hu' : expChart (logChart u)=u) : r≤‖logChart u‖ :=by
+    by_contra h
+    exact hu ⟨logChart u,by simpa only [Metric.mem_ball,dist_zero_right] using lt_of_not_ge h,hu'⟩
+  have hb:=(Finset.mem_filter.mp hl).2
+  by_cases h1 : z.2.1 l∈chartBall r
+  · have h2 : z.2.2 l∉chartBall r:=fun h=>hb ⟨h1,h⟩
+    have hsq:=(sq_le_sq₀ hr.le (norm_nonneg _)).mpr (hn _ h2 hi.2)
+    dsimp only [replicaSquare]
+    nlinarith [sq_nonneg ‖logChart (z.2.1 l)‖]
+  · have hsq:=(sq_le_sq₀ hr.le (norm_nonneg _)).mpr (hn _ h1 hi.1)
+    dsimp only [replicaSquare]
+    nlinarith [sq_nonneg ‖logChart (z.2.2 l)‖]
+
+/-- The true two-family chart mask has the paid simultaneous tail. The chart
+inverse is required only almost everywhere under the exact replica law. -/
+theorem replicaBad_tail_le (n : ℕ) {β ρ r : ℝ} (hβ : 0<β) (hr : 0<r)
+    (hthermal : coordinateThreshold ρ≤β*r^2)
+    (S : Finset (CoTreeLink n)) (T : Finset (CoTreeLink (doubleIndex n))) (P : Finset (Plaquette 4 n)) :
+    (groupReplicaLaw n β).real {z | (∀l∈S,Sum.inl l∈replicaBad n r z) ∧
+      (∀l∈T,Sum.inr l∈replicaBad n r z) ∧ (∀p∈P,curvatureThreshold ρ≤β*plaquetteAction p z.1)}≤
+      Real.exp (-ρ*((S.card:ℝ)+T.card+P.card)) :=by
+  apply le_trans ?_ (replica_mixed_bad_le_exp ρ n hβ S T P)
+  apply ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
+  filter_upwards [ae_groupReplica_inverse n β] with z hz
+  intro he
+  refine ⟨?_,?_,he.2.2⟩
+  · intro l hl
+    exact hthermal.trans (mul_le_mul_of_nonneg_left (replicaBad_square_le n hr z (.inl l) (he.1 l hl) (hz _)) hβ.le)
+  · intro l hl
+    exact hthermal.trans (mul_le_mul_of_nonneg_left (replicaBad_square_le n hr z (.inr l) (he.2.1 l hl) (hz _)) hβ.le)
+
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField.TwoScale

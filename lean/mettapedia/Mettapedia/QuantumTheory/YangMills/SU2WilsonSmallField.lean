@@ -8471,6 +8471,68 @@ def frozenLogPartition (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
     Real.exp (-coordinateHamiltonian n β c v w (freezeCoordinates s b A)))
 
 
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge WilsonMaxwellBlock SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo SU2WilsonAssembly.ScaleTwo.TreeGauge
+
+lemma productJacobian_coordinatePair (n : ℕ) (A : Coordinate n → Vector) :
+    productJacobian A=productJacobian (coordinatePair n A).1*productJacobian (coordinatePair n A).2 :=by
+  simp only [productJacobian,Fintype.prod_sum_type,coordinatePair_fst,coordinatePair_snd]
+
+lemma coordinateHamiltonian_eq (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A : Coordinate n → Vector) (hA : ∀l,‖A l‖<Real.pi) :
+    coordinateHamiltonian n β c v w A=β*SU2WilsonSmallField.TwoScale.action n c v w (coordinatePair n A)-
+      Real.log (productJacobian A) :=by
+  rw [productJacobian_coordinatePair,Real.log_mul]
+  · unfold coordinateHamiltonian hamiltonian
+    ring
+  · exact (productJacobian_pos (fun l _=>by
+      simpa only [Metric.mem_ball,dist_zero_right,coordinatePair_fst] using hA (.inl l))).ne'
+  · exact (productJacobian_pos (fun l _=>by
+      simpa only [Metric.mem_ball,dist_zero_right,coordinatePair_snd] using hA (.inr l))).ne'
+
+
+/-- The genuine two-level reference curvature is paid by the retained
+second-coarse action, without any restriction on retained holonomies. -/
+lemma curvatureSize_reference_le (n : ℕ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    (curvatureSize n c 1 1 p)^2≤2*SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite (lowerSite p.1),p.2) c :=by
+  rw [curvatureSize,RelativeBackground.norm_quaternion_inv_sub_one_sq,configuration_zero,twoRelativeSection_one_one]
+  simpa only [plaquetteAction_apply] using mul_le_mul_of_nonneg_left
+    (plaquetteAction_twoReferenceLift_le n c p) (by norm_num : (0:ℝ)≤2)
+
+lemma reference_holonomy_length_square_le (n : ℕ) (c : CoarseConfig n)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    length (holonomy (fun i=>configuration n c 1 1 0 (linkAt p i)))^2≤
+      4*SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite (lowerSite p.1),p.2) c :=by
+  rw [length_sq_potential,configuration_zero,twoRelativeSection_one_one]
+  simpa only [plaquetteAction_apply] using mul_le_mul_of_nonneg_left
+    (plaquetteAction_twoReferenceLift_le n c p) (by norm_num : (0:ℝ)≤4)
+
+def referenceActionThreshold : ℝ:=min (curvatureRadius^2/2) ((1/6553600:ℝ)^2/4)
+lemma referenceActionThreshold_pos : 0<referenceActionThreshold:=by
+  unfold referenceActionThreshold
+  exact lt_min (by positivity [curvatureRadius_pos]) (by norm_num)
+
+lemma curvatureAdmissible_reference_of_action_le (n : ℕ) (c : CoarseConfig n)
+    (s : Finset (Coordinate n))
+    (hp : ∀p,(∃j∈s,j∈coordinateSupport n p)→
+      SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite (lowerSite p.1),p.2) c≤referenceActionThreshold)
+    (hb : ∀p : Plaquette 4 (doubleIndex n),
+      (∃j∈s,dist (coordinatePosition n j) (blockPlaquetteBridge p)≤2)→
+      let q:=blockPlaquetteTile p (1,1)
+      SU2WilsonAssembly.ScaleTwo.plaquetteAction (lowerSite (lowerSite q.1),q.2) c≤referenceActionThreshold) :
+    CurvatureAdmissible n c 1 1 s :=by
+  constructor
+  · intro p hps
+    have h1:=curvatureSize_reference_le n c p
+    have h2:=(hp p hps).trans (min_le_left _ _ : referenceActionThreshold≤curvatureRadius^2/2)
+    nlinarith [curvatureRadius_pos]
+  · intro p hps
+    have h1:=reference_holonomy_length_square_le n c (blockPlaquetteTile p (1,1))
+    have h2:=(hb p hps).trans (min_le_right _ _ : referenceActionThreshold≤(1/6553600:ℝ)^2/4)
+    nlinarith
+
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.TwoScale
 
 end
