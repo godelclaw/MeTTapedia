@@ -205,6 +205,26 @@ must pair `(1,3),(4,5)`. A geometric contradiction must account for these
 additional conditions. They are necessary conditions, with no asserted
 bounded-phase repair, region descent or exclusion of a native class.
 
+`L0ClosedComponentSupply.trapped_class_supplies_closed_component` now
+derives an actual boundary-free component in a reachable proper field.
+Its source is an endpoint-simple bridgeless spherical cubic closure of
+the original four-vertex path, with two-sided faces and the established
+six-port noncrossing guard. Both canonical branch fields reconstruct with
+the same three path-edge colours. If every exterior component met a port,
+their actual sewn-source formation counts would be five and six.
+`RotationPartialSwapParity.pointwise` decomposes the proper partial
+red/blue transposition into real fixed-pair switches and applies spherical
+formation parity, ruling out that odd change.
+`L0ClosedCircuitGeometry.trapped_class_supplies_cycle` reflects endpoint
+simplicity into the exterior and supplies a genuine simple primal cycle
+in that physical component. The loop is not assumed on the initial field.
+Its returned boundary word still extends through the smaller path;
+`trapped_class_supplies_completed_cycle` retains a literal full-source
+colouring reading that same loop-bearing exterior field on every dart.
+Its length, faciality and usefulness for an unlocking exchange remain
+unproved. This is necessary geometric supply, not a successful reduction,
+a native coverage theorem or exclusion of a permanently blocked class.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the

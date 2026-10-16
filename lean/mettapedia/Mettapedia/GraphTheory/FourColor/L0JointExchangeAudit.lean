@@ -15,6 +15,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
+import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -418,7 +419,52 @@ run_cmd do
        ``L0CanonicalExchangeLocks.source_switch_history]),
     (``L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks,
       [``L0CanonicalSourceField.trapped_class_supplies_source_field,
-       ``L0CanonicalExchangeLocks.source_exchange_locks])]
+       ``L0CanonicalExchangeLocks.source_exchange_locks]),
+    (``FourPortCircuitGluing.component_count, []),
+    (``L0PathCircuitCount.three_pair_sum,
+      [``FourPortCircuitGluing.component_count]),
+    (``PortTangleCircuitMultigraph.dart_reach_iff,
+      [``GoertzelV24PortTanglePrimalKempeGraph.kempeConnected_iff_primal_reachable]),
+    (``PortTangleCircuitMultigraph.visible_of_allMeetBoundary,
+      [``PortTangleCircuitMultigraph.dart_reach_iff]),
+    (``PortTangleCircuitMultigraph.port_reach_iff,
+      [``GoertzelV24PortTanglePhysicalKempeClosure.physicalMate_eq_iff_of_active]),
+    (``IncidenceComponentCount.componentEquiv, []),
+    (``RotationCircuitComponents.count_eq_of_step_iff,
+      [``IncidenceComponentCount.componentEquiv]),
+    (``_root_.SimpleGraph.KempePairHistory.of_pointwise,
+      [``_root_.SimpleGraph.Coloring.component_changed_of_pointwise_swap]),
+    (``RotationPartialSwapParity.pointwise,
+      [``_root_.SimpleGraph.KempePairHistory.of_pointwise,
+       ``GoertzelV24RotationSystemKauffmanParity.formationParity_swapOnKempeComponent_spherical]),
+    (``L0PhysicalCircuitCount.physical_port_profile,
+      [``PortTangleCircuitMultigraph.port_reach_iff]),
+    (``L0PhysicalCircuitCount.source_count,
+      [``FourPortCircuitGluing.component_count,
+       ``PortTangleCircuitMultigraph.visible_of_allMeetBoundary]),
+    (``L0SewnCircuitCount.selected_steps, []),
+    (``L0SewnCircuitCount.source_count,
+      [``L0SewnCircuitCount.selected_steps,``RotationCircuitComponents.count_eq_of_step_iff]),
+    (``OpenTangleClosedWitness.glueOpen_full, []),
+    (``L0ClosedComponentSupply.complete,
+      [``OpenTangleClosedWitness.glueOpen_full]),
+    (``L0ClosedComponentSupply.transparent_formation_count,
+      [``L0SewnCircuitCount.source_count,``L0PhysicalCircuitCount.source_count]),
+    (``L0ClosedComponentSupply.completed_partial_swap,
+      [``RotationPartialSwapParity.partialSwap_of_readings]),
+    (``L0ClosedComponentSupply.trapped_class_supplies_closed_component,
+      [``L0CanonicalExchangeLocks.trapped_class_supplies_exchange_locks,
+       ``L0ClosedComponentSupply.complete,``L0ClosedComponentSupply.completed_partial_swap,
+       ``L0ClosedComponentSupply.transparent_formation_count,``RotationPartialSwapParity.pointwise]),
+    (``L0ClosedCircuitGeometry.interior_endpoint_injective, []),
+    (``L0ClosedCircuitGeometry.boundary_free_cycle,
+      [``GoertzelV24PortTanglePrimalKempeGraph.exists_primalKempeCycle_of_boundaryFree]),
+    (``L0ClosedCircuitGeometry.trapped_class_supplies_cycle,
+      [``L0ClosedComponentSupply.trapped_class_supplies_closed_component,
+       ``L0ClosedCircuitGeometry.boundary_free_cycle]),
+    (``L0ClosedCircuitGeometry.trapped_class_supplies_completed_cycle,
+      [``L0ClosedCircuitGeometry.trapped_class_supplies_cycle,
+       ``L0ClosedComponentSupply.complete])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -455,5 +501,6 @@ run_cmd do
     and shared shore histories to the locked geometric normal form; \
     actual supplied retained-path fields and extraction of a permanent \
     pentagon trap from a permanent six-port trap; canonical field selection \
-    inside one physical class and jointly supplied coloured interior meetings. \
+    inside one physical class, jointly supplied coloured interior meetings, \
+    literal sewn-source circuit counts and a parity-supplied closed exterior cycle. \
     Universal exchange supply and unrestricted L0 selection remain open."

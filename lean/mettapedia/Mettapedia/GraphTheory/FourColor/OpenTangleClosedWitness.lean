@@ -87,14 +87,14 @@ theorem restrictOpen (c : (sewnOpen O Q s).EdgeColoring Color)
   · intro b
     exact (congrArg c ((sewnOpen O Q s).edge_alpha (.inr (.inl b)))).symm
 
-/-- Compatible witnesses reconstruct a physical colouring. Every exterior
-dart reads back its original colour, including darts meeting the seam. -/
-theorem glueOpen (l : I ⊕ B → Color) (r : J ⊕ C → Color)
+/-- Compatible witnesses reconstruct a physical colouring, reading back
+both complete fields on all darts, including the matched seam. -/
+theorem glueOpen_full (l : I ⊕ B → Color) (r : J ⊕ C → Color)
     (hl : IsColor O l) (hr : IsColor Q r)
     (hm : ∀ b, l (.inr b) = r (.inr (s b))) :
     ∃ c : (sewnOpen O Q s).EdgeColoring Color,
       (sewnOpen O Q s).IsTaitEdgeColoring c ∧
-      ∀ d, c ((sewnOpen O Q s).edgeOf (composeDartEquiv (.inl d))) = l d := by
+      ∀ d, c ((sewnOpen O Q s).edgeOf (composeDartEquiv d)) = Sum.elim l r d := by
   let f : (sewnOpen O Q s).D → Color := Sum.elim l r ∘ composeDartEquiv.symm
   have hf (x) : f (composeDartEquiv x) = Sum.elim l r x :=
     congrArg (Sum.elim l r) (composeDartEquiv.symm_apply_apply x)
@@ -129,7 +129,18 @@ theorem glueOpen (l : I ⊕ B → Color) (r : J ⊕ C → Color)
       exact hr.2.2 x
   · intro d
     rw [edgeColoringOfDartColor_edgeOf]
-    exact hf (.inl d)
+    exact hf d
+
+/-- Compatible witnesses reconstruct a physical colouring. Every exterior
+dart reads back its original colour, including darts meeting the seam. -/
+theorem glueOpen (l : I ⊕ B → Color) (r : J ⊕ C → Color)
+    (hl : IsColor O l) (hr : IsColor Q r)
+    (hm : ∀ b, l (.inr b) = r (.inr (s b))) :
+    ∃ c : (sewnOpen O Q s).EdgeColoring Color,
+      (sewnOpen O Q s).IsTaitEdgeColoring c ∧
+      ∀ d, c ((sewnOpen O Q s).edgeOf (composeDartEquiv (.inl d))) = l d := by
+  obtain ⟨c,hc,read⟩ := glueOpen_full O Q s l r hl hr hm
+  exact ⟨c,hc,fun d => read (.inl d)⟩
 
 end Open
 

@@ -4882,3 +4882,34 @@ other marked connection was insufficient. The stronger joint conditions
 are now proved consequences of permanent failure. A geometric argument
 excluding them throughout a native class remains open; no bound on the
 number of repair phases or positive family-supply result is inferred.
+
+### Spherical parity supplies a closed exterior component
+
+`L0ClosedComponentSupply.trapped_class_supplies_closed_component` proves
+that a permanently avoiding physical class supplies a reachable proper
+field with a boundary-free bichromatic component. The hypotheses retain
+the endpoint-simple, bridgeless spherical cubic source obtained by sewing
+the four-vertex path, two-sided faces and the independently established
+six-port noncrossing guard. No favourable initial field or loop is assumed.
+
+Both canonical branch fields complete with the same three internal path
+colours. If all exterior components met the ports, the forced matching
+packet would give actual source counts `(2,1,2)` before the marked
+red/blue switch and `(2,2,2)` afterward. `L0SewnCircuitCount` identifies
+these with genuine Kempe components of the sewn source.
+`RotationPartialSwapParity.pointwise` uses a finite history of the same
+colour pair to compare the two proper completions. Spherical formation
+parity forbids the odd total change from five to six.
+
+`L0ClosedCircuitGeometry.trapped_class_supplies_cycle` reflects the source's
+endpoint simplicity into the exterior and supplies an actual simple primal
+cycle in the boundary-free component. It need not be short or facial,
+present initially, or useful for repair. This closes a necessary supply
+step; it does not yet supply an unlocking exchange, strict region descent,
+universal L0 repair or a coverage replacement. All catalogue counts remain
+unchanged. The new proof contains no colouring table.
+
+The loop-bearing field still extends through the smaller path.
+`trapped_class_supplies_completed_cycle` retains both the cycle and a
+literal full-source colouring agreeing with that same exterior on every
+dart; no separate marginal witness is substituted.
