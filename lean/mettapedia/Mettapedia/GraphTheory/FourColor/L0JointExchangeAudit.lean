@@ -21,6 +21,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
+import Mettapedia.GraphTheory.FourColor.L0SourceParityReturnObstruction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -32,6 +33,22 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``SimpleGraph.Coloring.componentCount_eq_of_chains,
+      [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
+    (``L0SourceParityReturnObstruction.actual_step,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0SourceParityReturnObstruction.source_circuit_counts,
+      [``SimpleGraph.Coloring.componentCount_eq_of_chains]),
+    (``L0SourceParityReturnObstruction.ready_free_return_changes_parity,
+      [``L0SourceParityReturnObstruction.ready_free_history,
+       ``L0SourceParityReturnObstruction.actual_step,
+       ``L0SourceParityReturnObstruction.source_reads_exterior,
+       ``L0SourceParityReturnObstruction.source_circuit_counts,
+       ``L0PathKempeLift.admitsPath_iff]),
+    (``L0SourceParityReturnObstruction.separate_literal_reconstruction,
+      [``L0RimCoclosure.literal_rim]),
+    (``L0SourceParityReturnObstruction.separate_repair_history,
+      [``L0SourceParityReturnObstruction.actual_repair_step]),
     (``KempeBoundaryRigidity.edge_fixed_at_component_vertex,
       [``KempeJunctionCutParity.incident_active_mem,
        ``RotationSystem.vertexColorSum_eq_zero_of_isCubic_of_isTaitEdgeColoring]),
@@ -692,5 +709,8 @@ run_cmd do
     histories, although a genuine one-component exit colours the larger rim. \
     A boundary-spanned marked region has no alternative proper source field \
     fixing both its boundary colours and exterior. \
+    Another literal native incidence admits a seven-component Ready-free \
+    return between smaller-path fields with opposite sewn-source circuit \
+    parities. A separate two-component history colours its larger rim. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

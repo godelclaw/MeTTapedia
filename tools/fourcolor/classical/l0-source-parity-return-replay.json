@@ -1,0 +1,54 @@
+{
+  "kind": "solver-free literal geometry and component-history replay",
+  "native_endpoints": [
+    {
+      "vertices": 58,
+      "pentagons": 12,
+      "hexagons": 19,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 62,
+      "pentagons": 12,
+      "hexagons": 21,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "ordered_six_distinct_sectors": true,
+  "exterior_vertices": 54,
+  "exterior_edges": 84,
+  "initial_fields": 1,
+  "actual_current_component_return_switches": 7,
+  "all_eight_recorded_fields_avoid_Ready": true,
+  "both_endpoint_fields_admit_smaller_path": true,
+  "source_pair_circuit_counts": [
+    [
+      2,
+      1,
+      3
+    ],
+    [
+      3,
+      2,
+      2
+    ]
+  ],
+  "source_curve_totals": [
+    6,
+    7
+  ],
+  "same_literal_source_incidence": true,
+  "separate_literal_rim_repair_switches": 2,
+  "target_colouring_checked_at_every_vertex": true,
+  "history_or_colouring_search_used": false,
+  "native_geometry_kernel_certified": false,
+  "unrestricted_L0_or_permanently_trapped_class_refuted": false,
+  "source_hashes": {
+    "tools/fourcolor/classical/check_l0_source_parity_return.py": "a6eb92af98073d2781ddcdffcbe484370fc7f172e086556d08e414038d5eb023",
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SourceParityReturnObstruction.lean": "17a1f41e3ed06340606cb27fc560bf6a0f465fa450bd93389f6cd0991e42ff07",
+    "lean/mettapedia/Mettapedia/GraphTheory/Kempe/ChainCount.lean": "97ce4dfb76071556bf39d12760f81c4dd192847fcfe61ef94524880431aa7d1f"
+  }
+}

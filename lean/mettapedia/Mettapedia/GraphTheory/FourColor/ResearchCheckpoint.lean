@@ -332,6 +332,21 @@ refutes universal path-preserving repair, not unrestricted L0, the
 whole-class minimum, or preparation in the path domain followed by a final
 exit. No catalogue or certificate dependency is removed.
 
+`L0SourceParityReturnObstruction.ready_free_return_changes_parity` rules
+out preserving sewn-source formation parity merely from path witnesses
+at the endpoints of a Ready-free exterior history. A literal seven-switch
+history has no Ready field; its two endpoint path completions on the same
+source incidence have circuit counts `(2,1,3)` and `(3,2,2)`, hence opposite
+parities. Each selected list is its whole actual current component; a
+partition into saturated chains checks every source circuit, including
+closed ones. The exterior and source fields read the same seam edges.
+A separate two-switch history on the same initial field reconstructs
+the larger rim. Native 58/62-vertex geometry and ordered attachment are
+independently program-replayed, not kernel-certified in this fixture.
+The whole class is not permanently blocked. This rejects an unrestricted
+return-parity argument, not the stronger whole-class minimum strategy or
+unrestricted L0. The missing escaping-progress implication remains open.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

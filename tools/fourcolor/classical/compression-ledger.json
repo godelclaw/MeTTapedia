@@ -4491,6 +4491,58 @@
       "all_modules_built": true,
       "audit_roots": 264,
       "audit_dependency_declarations": 25767
+    },
+    {
+      "name": "Ready-free returns need not preserve the sewn source formation parity",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.L0SourceParityReturnObstruction",
+        "Mettapedia.GraphTheory.Kempe.ChainCount"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "scope": "One literal incidence has seven actual whole-current-component switches, all eight recorded fields avoiding Ready. Both endpoints admit the smaller path; their source completions on the same incidence read the same exterior fields and have circuit counts (2,1,3) and (3,2,2), hence opposite parities. Source counts use connected, saturated, disjoint, covering chain partitions. A separate two-switch history from the same initial field reconstructs the larger rim. Native 58/62 geometry and ordered six-sector attachment are independently program replayed, not kernel certified here.",
+      "receipt": "tools/fourcolor/classical/l0-source-parity-return-replay.json",
+      "return_component_switches": 7,
+      "source_pair_circuit_counts": [
+        [
+          2,
+          1,
+          3
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      "all_recorded_fields_avoid_Ready": true,
+      "both_endpoints_admit_path": true,
+      "source_completions_read_same_exterior_fields": true,
+      "new_graphs_generated": 0,
+      "public_literal_replay_inputs": 1,
+      "colouring_or_history_search_needed_for_replay": false,
+      "history_search_used_for_discovery": true,
+      "source_geometry_kernel_certified": false,
+      "separate_rim_repair_switches": 2,
+      "permanently_blocked_class_refuted": false,
+      "unrestricted_L0_refuted": false,
+      "universal_L0_selection_proved": false,
+      "native_scoped_goal_positive_success": false,
+      "progress_for_escaping_exchange_proved": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0,
+      "module_source_bytes": {
+        "L0SourceParityReturnObstruction": 24537
+      },
+      "module_olean_bytes": {
+        "L0SourceParityReturnObstruction": 3854736
+      },
+      "module_frontend_seconds": {
+        "L0SourceParityReturnObstruction": 82
+      },
+      "all_modules_built": true,
+      "audit_roots": 270,
+      "audit_dependency_declarations": 25873
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

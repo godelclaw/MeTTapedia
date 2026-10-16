@@ -1,5 +1,20 @@
 # Classical Four Colour sources and compression baseline
 
+The [source-parity return replay](l0-source-parity-return-replay.json)
+rejects a proposed invariant for unrestricted excursions. One native
+58/62-vertex L0 occurrence has a seven-component exterior history avoiding
+Ready at all eight fields. Both endpoints admit the smaller path on the
+same literal source incidence, but their three circuit counts are
+`(2,1,3)` and `(3,2,2)`: totals six and seven. Each whole current component,
+the source circuit partitions and shared exterior readings are kernel
+checked in `L0SourceParityReturnObstruction`. A separate two-switch history
+from that same input reconstructs the literal rim. The independent replay
+checks the native rotations and ordered six-sector attachment; that geometry
+is program evidence, not part of the kernel-certified fixture. No colouring
+or history search is needed for replay. This rejects endpoint-only source
+parity control; it does not refute a permanently blocked class or L0.
+Replay: `python3 tools/fourcolor/classical/check_l0_source_parity_return.py --check`.
+
 The [native L0 shore geometry](l0-native-shore-geometry-measurements.json)
 now derives two previously explicit guards: the exterior is connected and
 its six ordered ports have reversed cyclic first return. The kernel proof
