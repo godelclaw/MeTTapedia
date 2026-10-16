@@ -303,6 +303,17 @@ retains this same even cut, explicitly excluding size five. This rules
 out directly applying a cyclic-five-cut classification to that shore;
 it neither rules out other separators nor supplies an unlocking history.
 
+`KempeBoundaryRigidity.patch_field_unique` proves a limitation of local
+rechoice: if every patch edge touches a whole bichromatic boundary
+component, fixing that component and all exterior edges fixes the entire
+proper Tait field. The marked-region consumer is
+`L0MinimumMarkedRegion.boundary_spanning_rechoice_eq`. An independent
+program replay of the preserved eight-face, 58-vertex packet minimum
+checks the spanning condition and seven forced chords. Its two-switch
+62-vertex rim repair changes colours outside that rigid interior.
+The fixture is not a minimum in a permanently blocked class; neither
+unrestricted L0 nor the escaping-progress implication is resolved.
+
 `L0PathKempeLift.PathHistory.lift` identifies a limit of treating a repair
 as a continuous history of complete smaller-source colourings. The path
 interior is forced by its six ports. If both endpoint fields still admit

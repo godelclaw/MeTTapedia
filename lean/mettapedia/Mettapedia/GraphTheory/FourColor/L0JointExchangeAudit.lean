@@ -32,6 +32,13 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``KempeBoundaryRigidity.edge_fixed_at_component_vertex,
+      [``KempeJunctionCutParity.incident_active_mem,
+       ``RotationSystem.vertexColorSum_eq_zero_of_isCubic_of_isTaitEdgeColoring]),
+    (``KempeBoundaryRigidity.patch_field_unique,
+      [``KempeBoundaryRigidity.edge_fixed_at_component_vertex]),
+    (``L0MinimumMarkedRegion.boundary_spanning_rechoice_eq,
+      [``KempeBoundaryRigidity.patch_field_unique]),
     (``L0PathKempeLift.extension_eq_forced,
       [``L0PathKempeLift.path_equations]),
     (``L0PathKempeLift.admitsPath_iff,
@@ -683,5 +690,7 @@ run_cmd do
     Smaller-path-preserving histories lift through their unique source \
     witnesses. One literal incidence input cannot reach Ready through such \
     histories, although a genuine one-component exit colours the larger rim. \
+    A boundary-spanned marked region has no alternative proper source field \
+    fixing both its boundary colours and exterior. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

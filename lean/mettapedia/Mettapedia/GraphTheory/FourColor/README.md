@@ -1,5 +1,11 @@
 # FourColor
 
+The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
+rechoice when every patch edge touches a fixed bichromatic boundary:
+the boundary and exterior determine the complete proper field. Its
+[marked-region consumer](L0MinimumMarkedRegion.lean) does not assert that
+every native minimum has this shape or supply a successful exchange.
+
 The [path-history lifting law](L0PathKempeLift.lean) proves that exterior
 histories which remain extendible through the smaller path lift through
 its unique colouring witnesses to genuine source Kempe histories. A

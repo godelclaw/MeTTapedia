@@ -2,6 +2,7 @@ import Mettapedia.GraphTheory.FourColor.KempeFaceRegionConnectivity
 import Mettapedia.GraphTheory.FourColor.L0ClosedCycleSourceLift
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity
+import Mettapedia.GraphTheory.FourColor.KempeBoundaryRigidity
 
 /-! # A minimum marked side in the actual exterior Kempe class
 
@@ -53,6 +54,23 @@ structure Witness where
     Separates (source O) faces d
   inside : ((RotationFaceDual.graph (source O)).induce {f | f ∈ faces}).Connected
   outside : ((RotationFaceDual.graph (source O)).induce {f | f ∉ faces}).Connected
+
+/-- If every region edge has an endpoint on the marked component, fixing
+its colours and the exterior leaves no alternative proper source field. This applies
+to arbitrary recolouring histories through their endpoints. Spanning is a
+geometric condition on this particular witness, not supplied for every
+minimum by the native hypotheses. -/
+theorem boundary_spanning_rechoice_eq (cubic : (source O).IsCubic)
+    (w : Witness O initial base)
+    (spanning : ∀ e ∈ FaceRegionDegree.edges (source O) w.faces,
+      ∃ v ∈ (source O).endpoints e,
+        v ∈ KempeJunctionCutParity.vertices (source O) w.full red blue w.component)
+    (D : (source O).EdgeColoring Color) (taitD : (source O).IsTaitEdgeColoring D)
+    (fixedBoundary : ∀ e ∈ w.full.kempeComponentSet red blue w.component, D e = w.full e)
+    (fixedOutside : ∀ e, e ∉ FaceRegionDegree.edges (source O) w.faces → D e = w.full e) :
+    D = w.full :=
+  KempeBoundaryRigidity.patch_field_unique (source O) cubic w.full D w.tait taitD
+    w.component _ spanning fixedBoundary fixedOutside
 
 /-- The primal cut at the common vertices of the marked component and
 any cross-pair component has even size. These are whole actual components
