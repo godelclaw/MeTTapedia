@@ -94,6 +94,7 @@ import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
+import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit

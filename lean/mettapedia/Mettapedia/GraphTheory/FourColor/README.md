@@ -1,5 +1,17 @@
 # FourColor
 
+The [path-history lifting law](L0PathKempeLift.lean) proves that exterior
+histories which remain extendible through the smaller path lift through
+its unique colouring witnesses to genuine source Kempe histories. A
+[literal obstruction](L0PathPreservationObstruction.lean) shows why that
+restriction cannot be imposed on every repair: six palette renamings form
+a path-preserving invariant, yet a single actual component switch exits
+it and colours the larger rim. The
+[native replay](../../../../../tools/fourcolor/classical/l0-path-preservation-replay.json)
+checks the 20/24-vertex endpoint geometry and exact ordered ports; those
+geometry checks remain program evidence. The exit can be the finishing
+step. Unrestricted L0 and the escaping-exchange progress law remain open.
+
 The [joint-component cut law](KempeJunctionCutParity.lean) reuses Tait cut
 conservation to show that the common vertex support of two actual Kempe
 components has an even primal boundary. If both shores contain cycles,

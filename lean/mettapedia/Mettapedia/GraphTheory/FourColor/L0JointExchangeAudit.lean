@@ -20,6 +20,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
+import Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -31,6 +32,30 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0PathKempeLift.extension_eq_forced,
+      [``L0PathKempeLift.path_equations]),
+    (``L0PathKempeLift.admitsPath_iff,
+      [``L0PathKempeLift.extension_eq_forced]),
+    (``L0PathKempeLift.path_partial_swap,
+      [``L0PathKempeLift.path_equations]),
+    (``L0PathKempeLift.completed_partial_swap,
+      [``L0PathKempeLift.path_partial_swap,
+       ``SimpleGraph.KempePairHistory.of_pointwise]),
+    (``L0PathKempeLift.PathHistory.lift,
+      [``L0PathKempeLift.completed_partial_swap,
+       ``L0PathKempeLift.complete]),
+    (``L0PathPreservationObstruction.trapped_partial,
+      [``SimpleGraph.Coloring.changed_neighbour_of_pointwise_swap]),
+    (``L0PathPreservationObstruction.preserving_history_not_ready,
+      [``L0PathPreservationObstruction.trapped_partial,
+       ``L0CanonicalObstruction.finishingTest_iff]),
+    (``L0PathPreservationObstruction.ready_history_has_no_path_witness,
+      [``L0PathPreservationObstruction.preserving_history_not_ready,
+       ``L0PathKempeLift.admitsPath_iff]),
+    (``L0PathPreservationObstruction.actual_repair,
+      [``L0PathPreservationObstruction.repair_component_members,
+       ``L0PathPreservationObstruction.repair_leaves_path,
+       ``L0PathPreservationObstruction.repair_rim]),
     (``KempeJunctionCutParity.common_colour_closed, []),
     (``KempeJunctionCutParity.boundary_omits_common_colour,
       [``KempeJunctionCutParity.common_colour_closed]),
@@ -655,5 +680,8 @@ run_cmd do
     The actual common-vertex shore omits the shared colour and has an even \
     primal cut, so it is never a five-cut. With two cyclic shores, cyclic \
     five-edge-connectivity forces at least six edges. \
+    Smaller-path-preserving histories lift through their unique source \
+    witnesses. One literal incidence input cannot reach Ready through such \
+    histories, although a genuine one-component exit colours the larger rim. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

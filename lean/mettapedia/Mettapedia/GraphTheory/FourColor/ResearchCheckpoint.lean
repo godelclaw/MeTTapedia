@@ -303,6 +303,24 @@ retains this same even cut, explicitly excluding size five. This rules
 out directly applying a cyclic-five-cut classification to that shore;
 it neither rules out other separators nor supplies an unlocking history.
 
+`L0PathKempeLift.PathHistory.lift` identifies a limit of treating a repair
+as a continuous history of complete smaller-source colourings. The path
+interior is forced by its six ports. If both endpoint fields still admit
+that path, each exterior pair change lifts to an actual same-pair source
+history. Consecutive phases retain the same complete source witness.
+
+`L0PathPreservationObstruction.ready_history_has_no_path_witness` proves
+that a literal incidence input must nevertheless leave this path domain
+at some reached field, possibly its finishing field. Its six palette
+renamings form an invariant under every proper partial transposition with
+an admitted endpoint, and all fail Ready. One actual component switch
+leaves the domain and colours the larger rim. The independent native
+20/24-vertex replay checks both rotations and the exact ordered attachment;
+native geometry itself is not kernel certified in this fixture. This
+refutes universal path-preserving repair, not unrestricted L0, the
+whole-class minimum, or preparation in the path domain followed by a final
+exit. No catalogue or certificate dependency is removed.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

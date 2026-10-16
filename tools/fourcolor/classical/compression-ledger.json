@@ -4411,6 +4411,53 @@
       "all_modules_built": true,
       "audit_roots": 252,
       "audit_dependency_declarations": 25662
+    },
+    {
+      "name": "Path-preserving source history lift and an all-length native incidence obstruction",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.L0PathKempeLift",
+        "Mettapedia.GraphTheory.FourColor.L0PathPreservationObstruction"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "scope": "Every exterior fixed-pair change whose endpoints both admit the smaller path lifts through its unique interior witnesses to an actual source history of the same genuine colour pair. Such histories compose with complete shared source witnesses. For one literal exterior incidence input, its six palette fields form an invariant under every proper partial transposition whose endpoint admits the path. No such field reaches Ready. Every actual successful history therefore has a reached field with no smaller-path witness; this can be the finishing field. One actual component switch leaves the path domain and colours the literal larger rim.",
+      "unique_smaller_path_witness_proved": true,
+      "actual_source_history_lift_uniform_in_exterior_size": true,
+      "shared_complete_source_fields_retained_between_phases": true,
+      "all_length_path_preserving_incidence_obstruction_proved": true,
+      "all_three_colour_pairs_and_arbitrary_component_unions_covered": true,
+      "one_actual_current_component_supplies_literal_rim": true,
+      "native_endpoint_rotations_and_ordered_ports_program_checked": true,
+      "native_endpoint_rotation_geometry_kernel_certified": false,
+      "program_replay": "tools/fourcolor/classical/l0-path-preservation-replay.json",
+      "program_input_bytes": 6130,
+      "base_fields": 1,
+      "active_path_certificates": 6,
+      "unrestricted_L0_refuted": false,
+      "universal_L0_selection_proved": false,
+      "native_scoped_goal_positive_success": false,
+      "strict_nonfinishing_exit_required_proved": false,
+      "S_preparation_then_final_exit_refuted": false,
+      "whole_class_minimum_refuted": false,
+      "progress_for_escaping_exchange_proved": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0,
+      "new_colour_census_or_orbit_table_bytes": 0,
+      "module_source_bytes": {
+        "L0PathKempeLift": 11986,
+        "L0PathPreservationObstruction": 13702
+      },
+      "module_olean_bytes": {
+        "L0PathKempeLift": 581576,
+        "L0PathPreservationObstruction": 667976
+      },
+      "module_frontend_seconds": {
+        "L0PathKempeLift": 3.7,
+        "L0PathPreservationObstruction": 8.6
+      },
+      "all_modules_built": true,
+      "audit_roots": 261,
+      "audit_dependency_declarations": 25763
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

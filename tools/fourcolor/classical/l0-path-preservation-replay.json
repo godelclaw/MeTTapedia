@@ -1,0 +1,45 @@
+{
+  "kind": "independent finite program replay",
+  "native_endpoints": [
+    {
+      "vertices": 20,
+      "pentagons": 12,
+      "hexagons": 0,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 24,
+      "pentagons": 12,
+      "hexagons": 2,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "ordered_source_path_and_six_distinct_sectors": true,
+  "literal_exterior_vertices": 16,
+  "literal_exterior_edges": 27,
+  "same_incidence_and_initial_field_as_Lean": true,
+  "one_base_field": true,
+  "active_chain_certificates": 6,
+  "palette_invariant_size": 6,
+  "path_preserving_component_unions_checked": 36,
+  "path_leaving_component_unions_checked": 36,
+  "initial_complete_source_component_sizes": [
+    20,
+    20,
+    20
+  ],
+  "unrestricted_literal_repair_switches": 1,
+  "repair_exits_smaller_path_domain": true,
+  "literal_target_colouring_checked_at_all_vertices": true,
+  "native_rotation_geometry_kernel_certified": false,
+  "history_search_or_colour_census_used": false,
+  "permanently_trapped_class_or_L0_refutation": false,
+  "source_hashes": {
+    "tools/fourcolor/classical/l0-path-preservation-input.json": "728cda97f57267f0676537333d027cd2578a1f2266191f5eca42b15855e7b936",
+    "tools/fourcolor/classical/check_l0_path_preservation.py": "8ca55a77e633f56acc592b91d635e4c74c5543cba3a141f6f0b7312bf4ad0370",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0PathPreservationObstruction.lean": "ddbc1c6f29125d913688c3330d23ab48cb89ad6c974a2353b2f96a495bfb62ad",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0PathKempeLift.lean": "89f2f8273084f39d351cf8a6bcf6e164adb77711912c8a51a8a0c5e1f1adcbbe"
+  }
+}
