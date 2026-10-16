@@ -141,11 +141,23 @@ original scalar on a compact interval. Its final consumer assumes jointly
 measurable drift, weak derivative and scalar, with essential bounds and
 weak derivative identities at almost every time. It constructs the
 Lipschitz representative and the weak divergence instead of assuming them.
-The remaining correspondence work is to obtain a jointly measurable weak
-derivative from unchosen Sobolev slices and apply these local consumers
-through the open-interval and ancient-domain exhaustions. The chosen-field
-ancient results above remain separate consumers. The complete printed
-hypotheses of Lemma 3.3 are therefore not yet certified.
+`CIVWeakDerivativeSelection` constructs a jointly measurable weak
+derivative directly from the drift's differentiated spatial smoothings.
+On each Sobolev slice it agrees almost everywhere with every locally
+integrable weak derivative. No measurable choice of slice derivatives is
+supplied. `CIVComparisonOn` derives comparison on any open time interval
+from the actual weak PDE and local essential bounds, with constants
+allowed to vary by compact interval. Rational intervals provide a common
+full-measure set of initial times; every essential initial bound controls
+almost every later slice. Its ancient consumers prove vanishing under
+uniform past decay, including polynomial decay, and feed the existing
+continuous-representative and boundary-trace results. This completes the
+scalar comparison endpoint of Lemma 3.3 in compact-test Sobolev form.
+The divergence is the trace of the constructed weak derivative; no
+comparison inequality, scalar differentiability or initial trace is a
+premise. The full CIV Navier--Stokes theorem remains an external result:
+its analyticity, ancient-limit compactness and local regularity bridges
+are not supplied by this comparison theorem.
 The scalar equation has no stretching source. In
 the CIV application that simplification comes from its geometric limiting
 argument, which remains a separate obligation. The comparison does not

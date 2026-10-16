@@ -59,7 +59,10 @@ private theorem small_on_interval {q : ℝ → E → ℝ} {T a b ε : ℝ}
   exact ae_restrict_of_ae_restrict_of_subset
     (Icc_subset_Icc_left (show s ≤ a by linarith [hs.2])) (hcs ε hε.le hss)
 
-private theorem ancient_zero_of_comparison {q : ℝ → E → ℝ} {T : ℝ}
+/-- Compact-interval comparison and uniform smallness in the remote past
+force vanishing on the whole ancient domain. This time argument is shared
+by the chosen-field and Sobolev-data PDE consumers. -/
+theorem ancient_zero_of_comparison {q : ℝ → E → ℝ} {T : ℝ}
     (hcomp : ∀ a b : ℝ, a < b → b < T →
       ∀ᵐ s ∂volume.restrict (Icc a b), ∀ M : ℝ, 0 ≤ M →
         (∀ᵐ x ∂μ, |q s x| ≤ M) →
@@ -103,6 +106,37 @@ private theorem ancient_zero_of_comparison {q : ℝ → E → ℝ} {T : ℝ}
   have hz : |q t x| ≤ 0 :=
     ge_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat (Eventually.of_forall hx)
   exact abs_eq_zero.mp (le_antisymm hz (abs_nonneg _))
+
+/-- Uniform polynomial decay in the remote past supplies arbitrarily
+small spatial bounds at almost every sufficiently early time. -/
+theorem uniform_past_smallness_of_polynomial_decay {q : ℝ → E → ℝ} {T C κ : ℝ}
+    (hκ : 0 < κ)
+    (hdecay : ∀ᵐ s ∂volume.restrict (Iio (min (-1) T)), ∀ᵐ x ∂μ,
+      |q s x| ≤ C * |s| ^ (-κ)) :
+    ∀ ε : ℝ, 0 < ε → ∃ c : ℝ,
+      ∀ᵐ s ∂volume.restrict (Iio c), ∀ᵐ x ∂μ, |q s x| ≤ ε := by
+  intro ε hε
+  have hlim : Tendsto (fun s : ℝ => C * (-s) ^ (-κ)) atBot (𝓝 0) := by
+    simpa only [Function.comp_def, mul_zero] using
+      ((tendsto_rpow_neg_atTop hκ).comp tendsto_neg_atBot_atTop).const_mul C
+  obtain ⟨c, hc⟩ := eventually_atBot.mp (hlim.eventually (gt_mem_nhds hε))
+  let k := min c (min (-1) (T - 1))
+  have hkC : k ≤ c := min_le_left _ _
+  have hkneg : k ≤ -1 := (min_le_right _ _).trans (min_le_left _ _)
+  have hkT : k ≤ T - 1 := (min_le_right _ _).trans (min_le_right _ _)
+  have hsub : Iio k ⊆ Iio (min (-1) T) := by
+    intro s hs
+    change s < k at hs
+    exact lt_min (hs.trans_le hkneg) (by linarith)
+  refine ⟨k, ?_⟩
+  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hdecay,
+    ae_restrict_mem measurableSet_Iio] with s hs hsk
+  change s < k at hsk
+  have hsn : s < 0 := by linarith
+  have hsC := hc s (hsk.le.trans hkC)
+  filter_upwards [hs] with x hx
+  rw [abs_of_neg hsn] at hx
+  exact hx.trans hsC.le
 
 end TimeArgument
 
@@ -157,28 +191,7 @@ theorem weak_ancient_solution_eq_zero_of_polynomial_decay
       |q s x| ≤ C * |s| ^ (-κ)) :
     ∀ᵐ t ∂volume.restrict (Iio T), ∀ᵐ x ∂μ, q t x = 0 := by
   apply weak_ancient_solution_eq_zero hweak hBm hdm hqm hlocal
-  intro ε hε
-  have hlim : Tendsto (fun s : ℝ => C * (-s) ^ (-κ)) atBot (𝓝 0) := by
-    simpa only [Function.comp_def, mul_zero] using
-      ((tendsto_rpow_neg_atTop hκ).comp tendsto_neg_atBot_atTop).const_mul C
-  obtain ⟨c, hc⟩ := eventually_atBot.mp (hlim.eventually (gt_mem_nhds hε))
-  let k := min c (min (-1) (T - 1))
-  have hkC : k ≤ c := min_le_left _ _
-  have hkneg : k ≤ -1 := (min_le_right _ _).trans (min_le_left _ _)
-  have hkT : k ≤ T - 1 := (min_le_right _ _).trans (min_le_right _ _)
-  have hsub : Iio k ⊆ Iio (min (-1) T) := by
-    intro s hs
-    change s < k at hs
-    exact lt_min (hs.trans_le hkneg) (by linarith)
-  refine ⟨k, ?_⟩
-  filter_upwards [ae_restrict_of_ae_restrict_of_subset hsub hdecay,
-    ae_restrict_mem measurableSet_Iio] with s hs hsk
-  change s < k at hsk
-  have hsn : s < 0 := by linarith
-  have hsC := hc s (hsk.le.trans hkC)
-  filter_upwards [hs] with x hx
-  rw [abs_of_neg hsn] at hx
-  exact hx.trans hsC.le
+  exact uniform_past_smallness_of_polynomial_decay hκ hdecay
 
 omit [BorelSpace E] in
 /-- Almost-everywhere ancient vanishing also kills a continuous
