@@ -467,6 +467,22 @@ outside base face. This supplies an internal path with unbounded length;
 it does not prove bounded width, a useful exchange, strict descent, or
 unrestricted L0 selection. No reduction or coverage credit is claimed.
 
+`L0BoundaryRoundTripObstruction.shared_intermediate_fork` isolates a
+limitation of using boundary normalization for descent. The literal
+exterior reuses the source-parity-return incidence. Its two blue/purple
+boundary components cover every active edge, so switching them and then
+globally permuting those colours restores the identical complete field.
+All three specified component switches and absence of closed blue/purple
+components are kernel checked. A different red/purple component from the
+same intermediate field instead supplies a literal larger-rim colouring.
+The independent native replay gives marked areas 13, 2, 13 for the original,
+intermediate and normalized fields, with the same original root faces.
+Those native rotations and face counts remain program checks. A smaller
+region at the intermediate E word cannot be compared directly with the
+minimum over canonical C/D witnesses, and this return does not preserve
+that intermediate gain. This is not a permanently blocked class or a
+counterexample to unrestricted L0. No compression credit is claimed.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

@@ -57,6 +57,35 @@
   },
   "experiments": [
     {
+      "name": "A canonical return restores the identical colouring after an intermediate marked-region decrease",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "replay": "l0-boundary-round-trip-replay.json",
+      "kernel_checked": [
+        "Three specified actual current whole-component switches",
+        "Literal port footprints and absence of closed blue/purple components",
+        "The normalized complete field equals the original complete field",
+        "A physically reachable global palette permutation",
+        "An alternative two-component history and a literal larger-rim witness sharing the same complete intermediate field"
+      ],
+      "program_checked": [
+        "Native source58 and replacement62 spherical cubic rotations, three-vertex-connectivity and five/six-face geometry",
+        "Marked areas13,2,13 with fixed original root faces",
+        "Complete reconstructed62vertex colouring"
+      ],
+      "rejected_claim": "The specified canonical normalization preserves a strict intermediate marked-region decrease.",
+      "scope": "An intermediate E word is outside the existing C/D minimum domain. The normalization returns to C but can restore the original entire field. The example is neither a whole-class minimum nor a permanently blocked class; unrestricted L0 is not refuted.",
+      "stored_initial_colour_fields": 1,
+      "stored_derived_colour_fields": 3,
+      "stored_actual_component_traces": 3,
+      "new_graph_inputs": 0,
+      "new_colouring_orbit_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Nonsingular pentagon-to-pentagon strand supplied inside the native class minimum",
       "kernel_modules": [
         "RotationNonsingularStrands",

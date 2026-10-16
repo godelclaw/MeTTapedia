@@ -5178,3 +5178,32 @@ strand intersections remain unrestricted, and no bounded-width strip or
 compatible strand exchange follows from this supply theorem alone.
 Successful selection, descent and unrestricted L0 remain open. Catalogue,
 certificate, coverage and kernel-savings credits are unchanged.
+
+### A canonical return can lose an intermediate region decrease
+
+`L0BoundaryRoundTripObstruction` reuses the literal source-parity-return
+incidence. Two actual blue/purple boundary components cover every active
+edge. Switching both and globally permuting those colours restores the
+identical complete field. The component identities, exact port footprints,
+absence of a closed blue/purple component and physical palette history are
+kernel proved. From the same complete intermediate field a different
+red/purple component instead produces a literal larger-rim witness.
+
+The independent native replay has marked areas **13 → 2 → 13**, anchored
+at the same original root faces. Both source and replacement are spherical,
+three-vertex-connected cubic rotations with twelve pentagons and remaining
+faces hexagonal. Geometry and face counts are program checks; they are
+kept distinct from the kernel colouring statements. The replay also checks
+the complete reconstructed 62-vertex colouring.
+
+Run `python3 tools/fourcolor/classical/check_l0_boundary_round_trip.py --check`.
+The input and receipt are `l0-boundary-round-trip-input.json` and
+`l0-boundary-round-trip-replay.json`. One initial field, three derived
+cached fields and three actual component traces are stored; no colouring
+orbit census is added.
+
+The rejected claim is that this canonical normalization preserves a strict
+intermediate region decrease. The intermediate E word is outside the
+existing C/D minimum domain. The example is not a whole-class minimum or
+a permanently blocked class, and does not refute unrestricted L0 repair.
+Catalogue, certificate and coverage credits are unchanged.

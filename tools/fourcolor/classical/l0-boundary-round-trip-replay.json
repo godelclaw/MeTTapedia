@@ -1,0 +1,116 @@
+{
+  "input_sha256": "5ddeaa27c5a92e7e0fe9940769a1d7089b35acc74be8171701a82165ea0ffa14",
+  "proof_sha256": "83e788533f1960148bd2bc1fe60f7e4f664a496680b1220b87d4e563bf19a1fe",
+  "source_incidence_proof_sha256": "17a1f41e3ed06340606cb27fc560bf6a0f465fa450bd93389f6cd0991e42ff07",
+  "source_sha256": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+  "native_geometry": [
+    {
+      "vertices": 58,
+      "pentagons": 12,
+      "hexagons": 19,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 62,
+      "pentagons": 12,
+      "hexagons": 21,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "ordered_ports": [
+    [
+      28,
+      39
+    ],
+    [
+      54,
+      40
+    ],
+    [
+      53,
+      52
+    ],
+    [
+      53,
+      49
+    ],
+    [
+      55,
+      56
+    ],
+    [
+      28,
+      10
+    ]
+  ],
+  "fixed_original_root_darts": [
+    [
+      28,
+      39
+    ],
+    [
+      39,
+      28
+    ]
+  ],
+  "marked_areas_original_intermediate_returned": [
+    13,
+    2,
+    13
+  ],
+  "original_marked_faces": [
+    3,
+    4,
+    6,
+    9,
+    11,
+    12,
+    13,
+    15,
+    17,
+    18,
+    19,
+    24,
+    26
+  ],
+  "intermediate_marked_faces": [
+    15,
+    26
+  ],
+  "returned_marked_faces": [
+    3,
+    4,
+    6,
+    9,
+    11,
+    12,
+    13,
+    15,
+    17,
+    18,
+    19,
+    24,
+    26
+  ],
+  "same_complete_returned_field": true,
+  "all_blue_purple_components_meet_ports": true,
+  "physical_component_sizes": [
+    42,
+    14,
+    14
+  ],
+  "global_permutation_physical_components": 2,
+  "alternative_two_component_rim_reconstruction": true,
+  "rejected_assertion": "The specified canonical return preserves a strict intermediate decrease of the marked shore.",
+  "geometry_scope": "Independent program check of native rotations, ordered sewing, fixed original root faces and exact facial shores.",
+  "kernel_scope": "Literal proper fields, three actual current component switches, no closed blue/purple component, identical returned complete field, and the alternative literal rim witness.",
+  "new_graph_inputs": 0,
+  "new_colouring_orbit_tables": 0,
+  "stored_initial_colour_fields": 1,
+  "stored_derived_colour_fields": 3,
+  "stored_actual_component_traces": 3,
+  "permanently_blocked_class_exhibited": false,
+  "universal_L0_refuted": false
+}

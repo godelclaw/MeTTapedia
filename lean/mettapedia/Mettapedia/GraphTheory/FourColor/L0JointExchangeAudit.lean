@@ -18,6 +18,7 @@ import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
+import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
@@ -39,6 +40,22 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``L0BoundaryRoundTripObstruction.actual_switch,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0BoundaryRoundTripObstruction.normalized_eq_original, []),
+    (``L0BoundaryRoundTripObstruction.palette_history,
+      [``SimpleGraph.KempeStep.symm,
+       ``L0BoundaryRoundTripObstruction.actual_switch]),
+    (``L0BoundaryRoundTripObstruction.boundary_footprints, []),
+    (``L0BoundaryRoundTripObstruction.no_closed_blue_purple,
+      [``SimpleGraph.Coloring.mem_component_along_chain]),
+    (``L0BoundaryRoundTripObstruction.rim_colouring,
+      [``FullereneL0ColourContract.new_proper_iff]),
+    (``L0BoundaryRoundTripObstruction.repair_history,
+      [``L0BoundaryRoundTripObstruction.actual_switch]),
+    (``L0BoundaryRoundTripObstruction.shared_intermediate_fork,
+      [``L0BoundaryRoundTripObstruction.normalized_eq_original,
+       ``L0BoundaryRoundTripObstruction.rim_colouring]),
     (``RotationNonsingularStrands.nonsingular_orientation, []),
     (``RotationNonsingularStrands.pentagon_degree,
       [``RotationNonsingularStrands.pentagon_colour_count,
@@ -889,5 +906,11 @@ run_cmd do
     one of its edges has a literal retained exterior dart. \
     This is independently supplied geometry, not a useful exchange or \
     a bounded-width strip. \
+    A specified canonical return on the preserved incidence restores the \
+    identical complete field. Its two blue/purple boundary components \
+    cover every active edge, and no blue/purple component is closed. \
+    From the same complete intermediate field a different actual \
+    red/purple component instead supplies a literal larger-rim witness. \
+    The native face-count comparison is independently replayed. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."
