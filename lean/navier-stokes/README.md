@@ -54,9 +54,8 @@ the scalar almost everywhere and in local mean square.
 convergence of both recovery and the actual commutator over finite
 space-time cylinders. These statements use chosen measurable
 representatives with uniform spatial bounds and the weak divergence
-identity almost everywhere on the cylinder's time domain. Constructing
-these representatives from the paper's almost-everywhere Sobolev
-hypotheses remains an explicit adapter.
+identity almost everywhere on the cylinder's time domain. The Sobolev
+representative and essential-bound adapters are described below.
 `CIVPartialDiffusion` differentiates the genuine convolution in a selected
 family of directions. `CIVWeakTimeEquation` derives its weak time equation
 by testing the distributional PDE against a temporal test times a spatial
@@ -126,10 +125,28 @@ polynomial decay condition. Good initial times are selected from
 positive-measure intervals, and a countable exhaustion covers the ancient
 domain. Continuous representatives and their continuous boundary traces
 also vanish. The local bounds may depend on the compact time interval.
-Constructing jointly measurable representatives from the paper's
-almost-everywhere Sobolev and essential-bound hypotheses remains an
-explicit adapter; these results do not yet certify all hypotheses of
-Lemma 3.3 as printed. The scalar equation has no stretching source. In
+`CIVSobolevRepresentative` constructs jointly measurable, spatially
+Lipschitz representatives from compact-test weak derivative data and
+essential derivative bounds, including exceptional times. The actual
+normalized smoothings have the same Lipschitz bound; their limits yield
+the representatives and prove joint measurability. Essential bounds
+are preserved. `CIVSobolevComparison` preserves the weak divergence and
+actual PDE under spatial almost-everywhere drift replacement.
+`CIVSobolevDivergence` extends the weak derivative identity from smooth
+tests to compact C1 tests, identifies its trace with weak divergence,
+and derives the bound `|div B| ≤ dim(E) ‖∇B‖`.
+`CIVEssentialComparison` repairs exceptional times and spatial values,
+preserves the complete weak PDE, and proves sharp comparison for the
+original scalar on a compact interval. Its final consumer assumes jointly
+measurable drift, weak derivative and scalar, with essential bounds and
+weak derivative identities at almost every time. It constructs the
+Lipschitz representative and the weak divergence instead of assuming them.
+The remaining correspondence work is to obtain a jointly measurable weak
+derivative from unchosen Sobolev slices and apply these local consumers
+through the open-interval and ancient-domain exhaustions. The chosen-field
+ancient results above remain separate consumers. The complete printed
+hypotheses of Lemma 3.3 are therefore not yet certified.
+The scalar equation has no stretching source. In
 the CIV application that simplification comes from its geometric limiting
 argument, which remains a separate obligation. The comparison does not
 supply an original-data bound for arbitrary Navier--Stokes histories.
