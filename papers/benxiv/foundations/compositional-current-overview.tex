@@ -805,6 +805,34 @@ and a facial boundary is not a small primal edge cut. The missing progress
 argument must retain these joint geometric changes; successful classwise
 selection remains unproved.
 
+One strict geometric branch is now proved uniformly. Suppose a face side
+$A$ is bounded by the marked two-colour component and its facial exterior
+is connected. A cross-pair component bounds a face set $F\subseteq A$,
+meets the marked component and avoids its retained root edge. Switching
+that actual component supplies a new marked side $B$ with
+\[
+             B\subsetneq A,\qquad |B|<|A|.
+\]
+\Sverified{Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange.nested_exchange_decreases}
+The whole new marked component stays in the old face-generated edge shore;
+outside circuits cannot enter it. Connectedness of the old exterior then
+keeps every old outside face outside the new side. Removing the shared
+edge exposes at least one old inside face. This accounts for the other
+circuits that can merge or split, without assuming a marked-only XOR law
+or a bound on cycle length. Nesting remains an explicit premise: the
+missing native supply theorem must produce it at a whole-class minimum,
+or resolve the straddling and return cases. No native subclass or coverage
+branch is declared closed.
+
+A solver-free replay checks an actual nested exchange with face counts
+$11\to6$. On a separate native $58/62$-vertex occurrence, both complete
+canonical packets coexist before and after the marked switch. One
+prescribed closed/marked/return sequence misses Ready at every prefix,
+although a different second move finishes immediately. Thus an exchange
+must retain useful intermediate choices; blindly completing that sequence
+is insufficient. These finite witnesses have program-checked native
+geometry and actual component histories, not kernel-certified fixtures.
+
 \subsection{A complete residual history and the missing universal law}
 
 The previously preserved $228$-vertex residual now has a literal inverse

@@ -1,0 +1,79 @@
+{
+  "scope": "Two exact native occurrences, no solver, graph census or orbit search.",
+  "conjugate": {
+    "native_endpoints": [
+      {
+        "vertices": 58,
+        "pentagons": 12,
+        "hexagons": 19,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      },
+      {
+        "vertices": 62,
+        "pentagons": 12,
+        "hexagons": 21,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      }
+    ],
+    "full_matching_packets_before_and_after_marked_switch": true,
+    "actual_conjugate_component_sizes": [
+      34,
+      8,
+      38
+    ],
+    "conjugate_prefixes_reaching_Ready": 0,
+    "finishing_history_component_sizes": [
+      34,
+      19
+    ],
+    "immediate_finishing_choices_after_preparation_and_return": [
+      2,
+      0
+    ],
+    "literal_terminal_rim": true,
+    "source_shared_field_retained": true,
+    "whole_class_minimality_supplied": false,
+    "geometric_or_incidence_witness_kernel_certified": false
+  },
+  "nested": {
+    "native_endpoints": [
+      {
+        "vertices": 40,
+        "pentagons": 12,
+        "hexagons": 10,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      },
+      {
+        "vertices": 44,
+        "pentagons": 12,
+        "hexagons": 12,
+        "three_vertex_connected": true,
+        "spherical_rotation": true
+      }
+    ],
+    "actual_nested_exchanges": [
+      {
+        "old_faces": 11,
+        "new_faces": 6,
+        "old_marked_edges": 40,
+        "new_marked_edges": 22,
+        "exchange_faces": 1,
+        "root_retained": true
+      }
+    ],
+    "universal_nesting_supply_proved": false,
+    "witness_kernel_certified": false
+  },
+  "uniform_kernel_theorem": "NestedKempeRegionExchange.nested_exchange_decreases",
+  "uniform_theorem_assumes_actual_nesting_and_connected_old_exterior": true,
+  "universal_L0_selection_proved": false,
+  "permanent_native_trap_proved": false,
+  "sha256": {
+    "input": "63ba48c838ab35d9f297ac09b39b27678c1f98fb385aa8992dd743ee1c24bca5",
+    "replay": "62de845c7f407bd354e7bb28ab257238e115a1798c4cfc56f8151783542c4ded",
+    "uniform_proof": "76ee19151a1d08910506f941b7a24b4a37331f6fa497b488419f73a41e4350cd"
+  }
+}

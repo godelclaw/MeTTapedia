@@ -4971,3 +4971,46 @@ for only that marked region would omit these changes. The exact face-set
 interface does not yet assert connected shores, useful descent or a small
 primal edge cut. This reuses the existing Tutte--Kauffman mathematics; it
 adds no new reduction, colouring table, graph fixture or coverage credit.
+
+### Strict face descent for an actually nested exchange
+
+`NestedKempeRegionExchange.nested_exchange_decreases` proves a uniform
+geometric step. Let `A` be an exact facial side bounded by a marked
+two-colour component, with connected old exterior. A second actual
+component, using one of those colours and the third colour, bounds a face
+set `F` contained in `A`. It meets the marked component and avoids the
+retained root edge. After its switch, the new marked side `B`, anchored
+away from the same outside base face, satisfies `B ⊂ A` and
+`B.card < A.card`.
+
+The argument first proves that an old active edge outside the retained
+face shore cannot touch that shore. Recolouring inside it therefore keeps
+the complete new marked component inside. Connectedness of the old facial
+exterior forces that exterior to remain outside the new boundary. The
+shared edge is removed from the marked colour pair, exposing a face of
+`A` to the exterior and making containment strict. Other interior circuits
+may merge or split; none are dropped from the proof. There is no bound on
+the exchanged component's length and no colouring table in this theorem.
+
+Nesting is an explicit geometric premise, not an independently proved
+consequence of permanent native locking. This is a proved descent branch,
+not the universal L0 selection theorem or a solved native subclass. Supply
+at a minimum over the physical class and straddling/return cases remain
+open. Catalogue and certificate counts are unchanged.
+
+The [solver-free replay](check_l0_nested_exchange.py) checks a contained
+exchange on the preserved native source: its marked side decreases from
+11 faces to 6. It also checks one
+[58/62-vertex occurrence](l0-conjugate-exchange-input.json) with both full
+canonical packets before and after the marked switch. A prescribed joint
+sequence uses components of sizes `34, 8, 38` and misses Ready at every
+prefix. Its first move instead admits a finishing component of size 19,
+which reconstructs the literal rim. At the prescribed sequence's endpoint
+no single component switch reaches Ready. This rejects unconditionally
+following that sequence, not selecting an alternative junction, a
+whole-class minimum or L0 itself.
+
+These literal geometry and history witnesses are independent program
+checks, not kernel-certified fixtures. The
+[receipt](l0-nested-exchange-replay.json) keeps that distinction explicit.
+Replay with `python3 tools/fourcolor/classical/check_l0_nested_exchange.py --check`.

@@ -21,7 +21,7 @@ open GoertzelV24RotationSystemKauffmanParity
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
-variable {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+variable {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
   (RS : RotationSystem V E) (injective : Function.Injective RS.endpoints)
   (sphere : BridgelessSphericalCubicMapData RS) (twoSided : OrbitFacesTwoSided RS)
   (C : RS.EdgeColoring Color) (proper : RS.IsTaitEdgeColoring C)

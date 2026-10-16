@@ -4254,6 +4254,68 @@
       "catalogue_entries_removed": 0,
       "original_certificate_dependencies_removed": 0,
       "kernel_seconds_saved": 0
+    },
+    {
+      "name": "An actually nested joint Kempe exchange strictly decreases the marked facial side",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "scope": "Graph-backed endpoint-simple bridgeless spherical cubic map, proper nonzero complete field, exact marked-component facial boundary with connected exterior. An actual cross-pair component bounds a face set contained in that side, shares an actual marked edge and avoids its root. Its actual switch confines the complete new marked component to the old face-generated edge shore and supplies a strictly smaller exact marked facial side anchored outside the old side. Other circuits may merge or split. Native supply of nesting at a whole-class minimum is unproved.",
+      "uniform_strict_face_descent_under_actual_nesting": true,
+      "whole_new_component_confined_not_only_chosen_subpath": true,
+      "other_closed_and_visible_circuits_retained": true,
+      "actual_single_component_switch": true,
+      "cycle_length_bound_required": false,
+      "bare_marked_region_xor_assumed": false,
+      "nesting_is_explicit_geometric_hypothesis": true,
+      "connected_old_facial_exterior_is_explicit": true,
+      "native_nesting_supply_proved": false,
+      "whole_class_minimum_supplied_and_consumed": false,
+      "straddling_exchange_progress_proved": false,
+      "source_replay": "check_l0_nested_exchange.py",
+      "replay_receipt": "l0-nested-exchange-replay.json",
+      "program_checked_nested_face_counts": [
+        11,
+        6
+      ],
+      "program_checked_conjugate_source_target_vertices": [
+        58,
+        62
+      ],
+      "program_checked_actual_conjugate_component_sizes": [
+        34,
+        8,
+        38
+      ],
+      "program_checked_alternative_finishing_component_sizes": [
+        34,
+        19
+      ],
+      "program_checked_conjugate_prefixes_in_Ready": 0,
+      "program_checked_finishing_choices_after_preparation_and_return": [
+        2,
+        0
+      ],
+      "literal_native_witnesses_kernel_certified": false,
+      "fixed_conjugate_sequence_refuted_as_unconditional_repair_rule": true,
+      "independently_supplied_both_canonical_field_packets_replayed": true,
+      "universal_L0_selection_proved": false,
+      "permanent_class_excluded": false,
+      "native_scoped_goal_positive_success": false,
+      "new_colour_table_bytes": 0,
+      "new_graph_fixtures": 1,
+      "new_fixture_is_preserved_review_source": true,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0,
+      "new_lean_source_bytes": 15073,
+      "new_olean_bytes": 538760,
+      "module_frontend_seconds": 3.7,
+      "audit_roots": 234,
+      "audit_dependency_declarations": 25491,
+      "physical_witness_input_bytes": 9794,
+      "source_replay_seconds_approx": 0.2
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

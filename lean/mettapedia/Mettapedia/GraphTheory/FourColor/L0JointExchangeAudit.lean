@@ -18,6 +18,7 @@ import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
 import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
 import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
+import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -29,6 +30,18 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``NestedKempeRegionExchange.outside_active_untouched, []),
+    (``NestedKempeRegionExchange.component_stays_inside,
+      [``NestedKempeRegionExchange.outside_active_untouched]),
+    (``NestedKempeRegionExchange.nested_switch_stays_inside,
+      [``NestedKempeRegionExchange.component_stays_inside]),
+    (``NestedKempeRegionExchange.face_side_subset, []),
+    (``NestedKempeRegionExchange.face_side_strict, []),
+    (``NestedKempeRegionExchange.nested_exchange_decreases,
+      [``NestedKempeRegionExchange.nested_switch_stays_inside,
+       ``NestedKempeRegionExchange.face_side_subset,
+       ``NestedKempeRegionExchange.face_side_strict,
+       ``RotationKempeFaceTranslation.source_face_translation]),
     (``L0BoundaryMotionObstruction.locked_extends_path, []),
     (``L0BoundaryMotionObstruction.no_ready_phase,
       [``L0BoundaryMotionObstruction.locked_matching_exhaustive]),

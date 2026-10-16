@@ -262,6 +262,28 @@ retains all affected circuits when the marked curve merges or splits.
 The face-set interface does not assert connected shores, strict region
 descent or a small primal edge cut. The universal selection gap remains.
 
+`NestedKempeRegionExchange.nested_exchange_decreases` proves a strict
+geometric step under an explicit nesting hypothesis. In a graph-backed
+spherical cubic map, the old marked-component boundary has a connected
+facial exterior. Another actual component has its face set contained in
+that side, shares an edge with the marked component and avoids its root.
+After switching it, the entire new marked component remains in the old
+face-generated edge shore. An original outside base face stays outside;
+the new marked side is a strict subset and has fewer faces. This includes
+all other circuits, without assuming that the marked side is a bare XOR
+of the old side and the exchanged face set. The exchanged cycle has no
+length bound. Native supply of nesting, and straddling exchanges at a
+whole-class minimum, remain open; no native subclass is declared solved.
+
+The solver-free native replay checks an 11-to-6 face decrease on the
+preserved source and a distinct 58/62-vertex occurrence realizing both
+canonical matching packets before and after its marked switch. One
+prescribed closed/marked/return sequence misses Ready at all four stages,
+although switching differently after its first move reconstructs the rim.
+The program checks the literal native rotations and current components;
+this finite witness is not kernel certified. It rejects following that
+sequence unconditionally, not whole-class minimality or unrestricted L0.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the
