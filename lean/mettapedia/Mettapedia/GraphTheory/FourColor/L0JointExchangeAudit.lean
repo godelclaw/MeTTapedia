@@ -17,6 +17,7 @@ import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
 import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
+import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0CanonicalExchangeLocks
@@ -38,6 +39,37 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``RotationNonsingularStrands.nonsingular_orientation, []),
+    (``RotationNonsingularStrands.pentagon_degree,
+      [``RotationNonsingularStrands.pentagon_colour_count,
+       ``RotationNonsingularStrands.degree_eq_colourCount]),
+    (``RotationNonsingularStrands.hexagon_degree,
+      [``RotationNonsingularStrands.hexagon_colour_count,
+       ``RotationNonsingularStrands.degree_eq_colourCount]),
+    (``PairedDartStrands.degree_eq_fibre, []),
+    (``PairedDartStrands.existsUnique_other, []),
+    (``FullereneNonsingularStrands.pentagon_supplies_strand,
+      [``PairedDartStrands.existsUnique_other,
+       ``FullereneNonsingularStrands.pentagon_endpoint,
+       ``FullereneNonsingularStrands.occupied]),
+    (``FullereneNonsingularStrands.endpoint_card_twelve,
+      [``FullereneNonsingularStrands.endpoint_equiv_pentagon,
+       ``GoertzelV24OrbitFaceCurvatureBulk.orbitFaceDefectSet_card_eq_twelve_of_fullerene]),
+    (``L0NonsingularStrandSupply.threeColouring_read, []),
+    (``L0NonsingularStrandSupply.passive_dart_same_shore,
+      [``L0NonsingularStrandSupply.passive_colour]),
+    (``L0NonsingularStrandSupply.passive_inside_retained,
+      [``L0NonsingularStrandSupply.passive_dart_same_shore]),
+    (``L0NonsingularStrandSupply.trapped_class_supplies_strands,
+      [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
+       ``L0NativeEndFaces.native_end_faces,
+       ``FullereneNonsingularStrands.pentagon_supplies_strand,
+       ``FullereneNonsingularStrands.endpoint_card_twelve]),
+    (``L0NonsingularStrandSupply.trapped_class_supplies_internal_strand,
+      [``L0NonsingularStrandSupply.trapped_class_supplies_strands,
+       ``L0NonsingularStrandSupply.marked_end_inside,
+       ``L0NonsingularStrandSupply.passive_strand_same_shore,
+       ``L0NonsingularStrandSupply.passive_inside_retained]),
     (``L0InteriorPentagons.retained_source_edges,
       [``RotationFaceDual.alpha_adj]),
     (``L0InteriorPentagons.interior_dart,
@@ -849,5 +881,13 @@ run_cmd do
     exterior histories share the same complete readings and port colours. \
     Every native exterior retains at least six interior pentagons and \
     its actual retained facial dual has no proper three-colouring. \
+    Every prescribed pentagon supplies a nonsingular dual strand of each \
+    colour to a different pentagon, with only hexagonal intermediate faces. \
+    Curvature gives twelve literal endpoint darts for each colour. \
+    At the supplied root-anchored whole-class minimum, the purple strand \
+    from the marked end pentagon stays inside the same shore and every \
+    one of its edges has a literal retained exterior dart. \
+    This is independently supplied geometry, not a useful exchange or \
+    a bounded-width strip. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

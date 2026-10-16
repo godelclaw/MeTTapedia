@@ -448,6 +448,25 @@ three-colouring. The dual uses original source faces and retained source
 edges; neither an abstract replacement graph nor a selected colouring is
 assumed. This does not prove distinct Kempe classes or disprove L0 repair.
 
+`FullereneNonsingularStrands.pentagon_supplies_strand` supplies an actual
+nonsingular dual path of each edge colour from every prescribed pentagon
+to a different pentagon. The local pentagonal word has exactly one selected
+edge of each colour; a hexagonal word has zero or two. The dart graph retains
+the original edge involution and source quotient faces, including parallel
+dual edges. Degree-one endpoint matching gives the path and hexagonal
+intermediate faces. Curvature gives twelve endpoint darts per colour.
+
+`L0NonsingularStrandSupply.trapped_class_supplies_internal_strand` consumes
+that law in the same reached complete field as the independently supplied
+whole-class minimum. Fixing the base face at ordered sector zero before
+minimizing puts the opposite root-end pentagon in the marked side. Its
+purple strand cannot cross the red/blue boundary, so it reaches a different
+pentagon inside that same side. Every strand edge has a literal retained
+exterior dart: the only purple edge of the removed path borders the fixed
+outside base face. This supplies an internal path with unbounded length;
+it does not prove bounded width, a useful exchange, strict descent, or
+unrestricted L0 selection. No reduction or coverage credit is claimed.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

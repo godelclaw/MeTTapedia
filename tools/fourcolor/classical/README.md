@@ -5151,3 +5151,30 @@ graphs, cannot be applied directly to these duals. No mixing theorem is
 imported as a Lean axiom. The obstruction does not establish distinct
 Kempe classes, failed L0 repair, or a useful joint exchange. It earns no
 catalogue, certificate or coverage reduction.
+
+### Nonsingular strands supplied inside the class minimum
+
+`RotationNonsingularStrands` proves the local counting law on actual
+source-face rotations: for each edge colour a pentagon has one nonsingular
+incident edge and a hexagon has zero or two. `PairedDartStrands` preserves
+the original edge involution and face incidences in a graph on selected
+darts. `FullereneNonsingularStrands.pentagon_supplies_strand` uses its
+degree-one endpoint matching to supply a path from every prescribed
+pentagon to a different pentagon, through hexagonal intermediate faces.
+Curvature gives twelve endpoint darts for each colour. Parallel dual
+edges retain separate darts.
+
+`L0NonsingularStrandSupply.trapped_class_supplies_internal_strand` supplies
+one such purple path inside the same reached whole-class minimum used by
+the joint-exchange argument. The base face is fixed at ordered sector zero
+before minimizing. The opposite root-end pentagon is inside, and a purple
+strand cannot cross its red/blue boundary. Every strand edge has a literal
+retained exterior dart; the only purple edge of the removed path borders
+the fixed outside base face.
+
+The source field has an exact three-colour encoding and decoder. No
+colouring is selected for its repair effect. The path length and mutual
+strand intersections remain unrestricted, and no bounded-width strip or
+compatible strand exchange follows from this supply theorem alone.
+Successful selection, descent and unrestricted L0 remain open. Catalogue,
+certificate, coverage and kernel-savings credits are unchanged.

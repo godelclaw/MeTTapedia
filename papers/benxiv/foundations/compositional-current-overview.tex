@@ -868,6 +868,30 @@ switched cycle before and after, and was previously red/blue inactive.
 This law needs no planarity. The pentagonal/hexagonal geometry must still
 select an exchange that finishes or defeats the whole-class minimum.
 
+There is now an independently supplied path inside this minimum. Mark an
+edge nonsingular when the preceding and succeeding edge colours along a
+facial boundary differ. Around a pentagon exactly one edge of each colour
+is nonsingular; around a hexagon there are zero or two. Thus, for each
+colour, the selected dual edges form nonbranching strands. Every prescribed
+pentagon starts an actual path to a different pentagon, with only hexagonal
+intermediate faces. Curvature gives twelve endpoint darts per colour.
+\Sverified{Mettapedia.GraphTheory.FourColor.FullereneNonsingularStrands.pentagon_supplies_strand}
+\Sverified{Mettapedia.GraphTheory.FourColor.FullereneNonsingularStrands.endpoint_card_twelve}
+The proof keeps the original darts, edge partners and quotient faces, so
+parallel dual edges are retained.
+
+Fix the outside base face beside the marked root edge before minimizing.
+The opposite root face is a native end pentagon inside the minimum.
+Its purple strand cannot cross the red/blue boundary and therefore reaches
+a second pentagon inside the same side. Every edge along this path belongs
+to the actual exterior; the sole purple edge of the removed path borders
+the fixed outside base face and cannot occur inside.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply.trapped_class_supplies_internal_strand}
+All observations use the same reached complete colouring. This supplies
+geometry for the exchange argument, not a useful recolouring. Path length
+and mutual strand intersections remain unrestricted; no bounded-width
+strip or finite interface is inferred. Selection and descent remain open.
+
 One proposed separator argument has a precise limitation. The common
 original vertex support of two actual Kempe components is closed under
 their shared colour. Its primal edge cut omits that colour; the Tait
