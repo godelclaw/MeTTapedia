@@ -421,6 +421,23 @@ program checked. Thus an arbitrary supplied cycle does not supply local
 confinement, while the existence of a useful joint choice is not refuted.
 Neither a permanently blocked class nor a whole-class minimum is exhibited.
 
+`L0MinimumMarkedRegion.closed_phase_and_partner_at_minimum` proves the
+whole-phase condition forced by permanent avoidance. Every boundary-free
+union of current red/blue components, and its actual marked partner,
+retains the same literal marked shore and its minimum. Both fields inherit
+all three forced matchings. The number and length of selected components
+are unrestricted, and their complete source colourings and histories are
+reconstructed. This supplies necessary constraints for the geometric
+argument; it does not assert that any cross-pair exchange makes progress.
+
+`L0JointCycleSwitch.shared_dart_replaced` proves a complementary uniform
+fact: an actual closed cross-pair switch meeting the marked component
+necessarily puts a new shared dart into it. That dart belongs to the same
+whole switched component before and after the move, and was red/blue
+inactive before it. Thus removing an old shared dart cannot by itself be
+used as a decreasing measure. Planarity is unnecessary for this theorem.
+The native geometric implication selecting a useful exchange remains open.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One

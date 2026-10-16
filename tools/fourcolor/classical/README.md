@@ -1,5 +1,17 @@
 # Classical Four Colour sources and compression baseline
 
+`L0MinimumMarkedRegion.closed_phase_and_partner_at_minimum` derives an
+unbounded phase condition from permanent failure: every boundary-free
+red/blue component union and its actual marked partner retain the same
+minimum facial shore and all three forced matching packets. Complete
+fields, source readings and histories are retained; the hypotheses do not
+select a favourable phase. `L0JointCycleSwitch.shared_dart_replaced`
+also proves that every closed cross-pair exchange meeting the marked
+component introduces a new shared dart which was previously red/blue
+inactive. Removing a shared dart alone is therefore not progress. These
+are uniform necessary laws, not a successful-choice or coverage theorem.
+They add no colouring tables and remove no catalogue dependencies.
+
 The [native union-confinement replay](l0-union-confinement-replay.json)
 shows why the nested-region proof cannot simply use the union of two shores.
 An actual closed cross-pair switch is supported in that union and preserves

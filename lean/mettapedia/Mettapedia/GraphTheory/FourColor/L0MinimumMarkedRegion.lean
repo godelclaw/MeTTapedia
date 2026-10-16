@@ -175,6 +175,73 @@ theorem transport_same_pair (w : Witness O initial base)
   exact ⟨⟨after,next,proper,reached,shape,D,tait,read,L,rootIn,w.faces,w.baseOutside,
     w.nonempty,boundary,w.inside,w.outside⟩,rfl,rfl,rfl⟩
 
+/-- Any boundary-free union of current red/blue components can be switched
+without moving the marked component or either of its facial shores. The
+complete source colouring is reconstructed from the same literal path.
+There is no restriction on the number or length of selected components. -/
+theorem closed_phase (w : Witness O initial base)
+    (selected : I ⊕ Fin 6 → Prop) [DecidablePred selected]
+    (region : KempeRegion (outside O) w.field .redBlue selected)
+    (closed : ∀ p, ¬ selected (.inr p)) :
+    ∃ v : Witness O initial base,
+      v.field = switchRegion (outside O) w.field .redBlue selected region ∧
+      v.after = w.after ∧ v.faces = w.faces := by
+  let next := switchRegion (outside O) w.field .redBlue selected region
+  have proper : IsProper next :=
+    switchRegion_isProper (outside O) w.field w.proper .redBlue selected region
+  have step : History (outside O) w.field next := .step (.nil w.field) .redBlue selected region
+  have reached := History.trans (outside O) w.reached step
+  have shape : word next = fieldWord w.after := by
+    have same : word next = word w.field := by
+      funext p
+      exact switchRegion_color_of_not_mem (outside O) w.field .redBlue selected region (closed p)
+    exact same.trans w.shape
+  obtain ⟨D,tait,read⟩ := L0ClosedComponentSupply.complete O next proper w.after shape
+  have exterior : ∀ x, next.color x = w.field.color x ∨
+      next.color x = Equiv.swap red blue (w.field.color x) := by
+    intro x
+    by_cases hx : selected x
+    · refine .inr ?_
+      rw [show next = switchRegion (outside O) w.field .redBlue selected region from rfl,
+        switchRegion_color_of_mem (outside O) w.field .redBlue selected region hx]
+      change Color.swap red blue (w.field.color x) = Equiv.swap red blue (w.field.color x)
+      by_cases ha : w.field.color x = red
+      · simp [ha]
+      · by_cases hb : w.field.color x = blue
+        · simp [hb]
+        · simp [Color.swap,Equiv.swap_apply_def,ha,hb]
+    · exact .inl (switchRegion_color_of_not_mem (outside O) w.field .redBlue selected region hx)
+  have partialSwap : ∀ e, D e = w.full e ∨ D e = Equiv.swap red blue (w.full e) :=
+    RotationPartialSwapParity.partialSwap_of_readings _ (L0ClosedComponentSupply.source_edge_surjective O)
+      w.full D _ _ red blue w.read read
+      (RotationPartialSwapParity.sum_partialSwap _ _ _ _ red blue exterior (fun _ => .inl rfl))
+  exact transport_same_pair O initial base w next proper reached w.after shape D tait read partialSwap
+
+/-- Permanent avoidance forces the actual three matchings in every
+canonical witness. The matching is observed in its complete reached field. -/
+theorem forced_mates
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last))
+    (w : Witness O initial base) (pair : TaitColorPair) :
+    physicalMate (outside O) (L0AffectedClosedComponent.exteriorCubic O sphere)
+      w.field w.proper pair = fieldMate w.after pair := by
+  have avoids : ∀ last, History (outside O) w.field last → ¬ L0RimCoclosure.Ready (word last) :=
+    fun last tail => trapped last (History.trans (outside O) w.reached tail)
+  cases afterEq : w.after
+  · have shape : word w.field = L0CanonicalObstruction.exteriorWord false := by
+      simpa only [afterEq,fieldWord,Bool.false_eq_true,ite_false] using w.shape
+    exact L0CanonicalObstruction.physical_mate_forced (outside O)
+      (L0AffectedClosedComponent.exteriorCubic O sphere) w.field w.proper false shape pair
+      (noncrossing w.field w.proper pair) avoids
+  · have shape : word w.field = L0CanonicalExchangeLocks.exchangeWord false := by
+      simpa only [afterEq,fieldWord,ite_true] using w.shape
+    exact L0CanonicalExchangeLocks.exchange_mate_forced (outside O)
+      (L0AffectedClosedComponent.exteriorCubic O sphere) w.field w.proper false shape pair
+      (noncrossing w.field w.proper pair) avoids
+
 private theorem path_partial : ∀ after x,
     (FullereneL0ColourContract.oldField (fieldWord (!after)) pathColors).color x =
         (FullereneL0ColourContract.oldField (fieldWord after) pathColors).color x ∨
@@ -196,20 +263,10 @@ theorem marked_partner
         (L0AffectedClosedComponent.exteriorCubic O sphere) w.field w.proper false ∧
       v.after = !w.after ∧ v.faces = w.faces := by
   let cubic := L0AffectedClosedComponent.exteriorCubic O sphere
-  have avoids : ∀ last, History (outside O) w.field last → ¬ L0RimCoclosure.Ready (word last) :=
-    fun last tail => trapped last (History.trans (outside O) w.reached tail)
   have mate : physicalMate (outside O) cubic w.field w.proper .redBlue 0 = 5 := by
-    cases afterEq : w.after
-    · have shape : word w.field = L0CanonicalObstruction.exteriorWord false := by
-        simpa only [afterEq,fieldWord,Bool.false_eq_true,ite_false] using w.shape
-      have forced := L0CanonicalObstruction.physical_mate_forced (outside O) cubic w.field w.proper
-        false shape .redBlue (noncrossing w.field w.proper .redBlue) avoids
-      exact congrFun forced 0
-    · have shape : word w.field = L0CanonicalExchangeLocks.exchangeWord false := by
-        simpa only [afterEq,fieldWord,ite_true] using w.shape
-      have forced := L0CanonicalExchangeLocks.exchange_mate_forced (outside O) cubic w.field w.proper
-        false shape .redBlue (noncrossing w.field w.proper .redBlue) avoids
-      exact congrFun forced 0
+    have forced := congrFun (forced_mates O initial base sphere noncrossing trapped w .redBlue) 0
+    have atZero : fieldMate w.after .redBlue 0 = 5 := by cases w.after <;> rfl
+    exact forced.trans atZero
   let next := L0CanonicalExchangeLocks.sourceSwitch (outside O) cubic w.field w.proper false
   have step := L0CanonicalExchangeLocks.source_switch_history (outside O) cubic w.field w.proper false
   have reached := History.trans (outside O) w.reached step
@@ -230,6 +287,45 @@ theorem marked_partner
       (RotationPartialSwapParity.sum_partialSwap _ _ _ _ red blue
         (L0ClosedComponentSupply.source_switch_pointwise O cubic w.field w.proper) (path_partial w.after))
   exact transport_same_pair O initial base w next proper reached (!w.after) shape D tait read partialSwap
+
+/-- Every boundary-free red/blue phase and its marked partner retain the
+same minimum. Permanent avoidance supplies all three matching constraints
+in both complete fields; none is an independently selected boundary option. -/
+theorem closed_phase_and_partner_at_minimum
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last))
+    (w : Witness O initial base)
+    (minimal : ∀ next : Witness O initial base, w.faces.card ≤ next.faces.card)
+    (selected : I ⊕ Fin 6 → Prop) [DecidablePred selected]
+    (region : KempeRegion (outside O) w.field .redBlue selected)
+    (closed : ∀ p, ¬ selected (.inr p)) :
+    ∃ v u : Witness O initial base,
+      v.field = switchRegion (outside O) w.field .redBlue selected region ∧
+      u.field = L0CanonicalExchangeLocks.sourceSwitch (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) v.field v.proper false ∧
+      v.after = w.after ∧ u.after = !w.after ∧
+      v.faces = w.faces ∧ u.faces = w.faces ∧
+      (∀ next : Witness O initial base, v.faces.card ≤ next.faces.card) ∧
+      (∀ next : Witness O initial base, u.faces.card ≤ next.faces.card) ∧
+      (∀ pair, physicalMate (outside O) (L0AffectedClosedComponent.exteriorCubic O sphere)
+        v.field v.proper pair = fieldMate v.after pair) ∧
+      (∀ pair, physicalMate (outside O) (L0AffectedClosedComponent.exteriorCubic O sphere)
+        u.field u.proper pair = fieldMate u.after pair) := by
+  obtain ⟨v,fieldV,afterV,facesV⟩ := closed_phase O initial base w selected region closed
+  obtain ⟨u,fieldU,afterU,facesU⟩ := marked_partner O initial base sphere noncrossing trapped v
+  have sameU : u.faces = w.faces := facesU.trans facesV
+  refine ⟨v,u,fieldV,fieldU,afterV,afterU.trans (congrArg Bool.not afterV),facesV,sameU,
+    ?_,?_,forced_mates O initial base sphere noncrossing trapped v,
+    forced_mates O initial base sphere noncrossing trapped u⟩
+  · intro next
+    rw [facesV]
+    exact minimal next
+  · intro next
+    rw [sameU]
+    exact minimal next
 
 /-- At a class minimum, every actual boundary-neutral cross-pair component
 meeting the marked component must escape its selected facial side. The

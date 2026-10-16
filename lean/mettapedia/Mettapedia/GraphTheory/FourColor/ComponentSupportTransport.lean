@@ -48,6 +48,29 @@ theorem closedAt_of_avoiding (v : V) (closed : ClosedAt G B v)
   have original := (reach_iff_of_avoiding G H S v avoids localSteps w).mpr path
   exact closed w original ((localBoundary w (avoids w original)).mpr boundary)
 
+/-- A component meets the changed region before a local modification
+exactly when its component at the same root meets it afterwards. This
+does not assert that the components have the same vertices in the region. -/
+theorem meets_region_iff (v : V)
+    (localSteps : ∀ u, ¬ S u → ∀ w, G.Step u w ↔ H.Step u w) :
+    (∃ w, G.Reach v w ∧ S w) ↔ (∃ w, H.Reach v w ∧ S w) := by
+  constructor
+  · rintro ⟨w,path,inside⟩
+    by_contra none
+    have avoids : ∀ u, H.Reach v u → ¬ S u := by
+      intro u reached member
+      exact none ⟨u,reached,member⟩
+    have reached := (reach_iff_of_avoiding H G S v avoids
+      (fun u hu z => (localSteps u hu z).symm) w).mpr path
+    exact avoids w reached inside
+  · rintro ⟨w,path,inside⟩
+    by_contra none
+    have avoids : ∀ u, G.Reach v u → ¬ S u := by
+      intro u reached member
+      exact none ⟨u,reached,member⟩
+    have reached := (reach_iff_of_avoiding G H S v avoids localSteps w).mpr path
+    exact avoids w reached inside
+
 /-- The equivalence is on complete boundary-free components. The only
 excluded cases are precisely components touching the changed region. -/
 def closedComponentEquiv
