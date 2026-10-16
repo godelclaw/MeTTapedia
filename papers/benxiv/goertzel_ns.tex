@@ -18109,11 +18109,57 @@ proves, for finite time and spatial regions $J,K$,
 The statements use selected representatives satisfying the spatial bounds
 and weak divergence identity at every time. Constructing these from the
 paper's almost-everywhere Sobolev hypotheses is a remaining adapter.
-Deriving the smoothed weak time equation and its traces, and then the
-positive-part energy comparison, also remain explicit formal obligations.
-No time derivative or comparison conclusion is inserted as a hypothesis.
 These convergence results supply no rate uniform over arbitrary fluid
 histories and no original-data payment by themselves.
+
+\paragraph{The certified weak time equation.}
+The partial Laplacian is now defined as a sum of genuine second
+directional derivatives. Compact-kernel differentiation proves
+$\Delta_V(q*\eta)=q*(\Delta_V\eta)$, without differentiating $q$.
+Testing the actual distributional PDE against
+$\zeta(t)\eta(x-y)$ gives, for every fixed spatial observation $x$,
+\[
+ \int\bigl(f_x\zeta'+g_x\zeta\bigr)\,dt=0,\qquad
+ f_x=q*\eta,\qquad
+ g_x=\Delta_V(q*\eta)-B\cdot\nabla(q*\eta)+\mathcal R_\eta.
+\]
+The complete weak transport uses $\operatorname{div}(Bq)-dq$.
+In particular the nonzero divergence in the five-dimensional lift is
+retained. The definition assumes local integrability of the scalar,
+flux and divergence correction, and the equation against all compact
+smooth space-time tests. It assumes no time derivative, trace,
+energy inequality or comparison conclusion.
+
+For bounded representatives $|q|\le M$, $|B|\le L$ and $|d|\le D$,
+Lean derives measurability and the actual right-hand-side bound
+\[
+ |g_x(t)|\le C_\eta:=M\bigl(\|\Delta_V\eta\|_1
+              +L\|D\eta\|_1+D\|\eta\|_1\bigr).
+\]
+This constant is independent of $x$. Mollifying the weak equation in
+time identifies the derivative of that convolution and bounds it by
+$C_\eta$. Passing the uniform Lipschitz bound to the almost-everywhere
+limit supplies, for each $x$, a $C_\eta$-Lipschitz representative on
+every strictly interior time interval. All these steps are certified
+for the stated representatives; the current combined theorem uses
+global time bounds and the weak equation on a larger open interval.
+
+The exact checker \path{labs/civ_weak_time.py} tests the signs on
+$q=e^{-2at}x^2+(1-e^{-2at})/a$, $B=ax$, $d=a$, with $a>0$.
+The complete commutator is $-2ae^{-2at}\epsilon^2/7$; omitting
+divergence adds the false transport term $a q_\epsilon$.
+The affine fixture is local and unbounded. A separate bounded weak
+example, $e^{-t}\cos X\,H(Z-ct)$, retains a jump in the undiffused
+coordinate and verifies why $\Delta_X$ cannot be replaced by the full
+Laplacian. Its compact polynomial kernel is used only for algebra;
+the formal results use smooth kernels.
+
+Independent scalar representatives do not yet supply a common smooth
+spatial representative, its almost-everywhere derivative or initial
+trace. Those compatibility steps, localization to the paper's weak
+hypotheses, and the positive-part energy comparison remain formal
+obligations. Moreover $C_\eta$ can grow like $\epsilon^{-2}$.
+It constructs time representatives and is not a uniform history budget.
 
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
@@ -18320,7 +18366,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Concrete smoothing and space-time convergence in Lean; weak time comparison open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, weak time equation and fixed-observation time representatives in Lean; traces and comparison open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
