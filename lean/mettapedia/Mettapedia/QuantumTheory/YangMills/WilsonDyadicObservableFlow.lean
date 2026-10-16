@@ -789,6 +789,86 @@ theorem expectation_abs_secondGeneratedCovariance_le (n : ℕ) (β : ℝ)
   exact h
 
 
+section ActualMeasureCovarianceTransport
+set_option backward.isDefEq.respectTransparency false
+
+/-- Absolute averaging of the second discarded covariance uses the actual
+second marginal and the original first marginal. -/
+theorem integral_abs_secondGeneratedCovariance_le (n : ℕ) (β : ℝ)
+    (F G : C(FineConfig (doubleIndex n),ℝ)) :
+    (∫c,|secondGeneratedCovariance n β F G c| ∂directLaw n 2 (fineDensity (doubleIndex n) β))≤
+      (∫c,|directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) (F*G) c-
+        directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F c*
+        directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) G c|
+          ∂directLaw n 2 (fineDensity (doubleIndex n) β))+
+      ∫c,|conditionalCovariance (doubleIndex n) β F G c| ∂coarseLaw (doubleIndex n) β:=by
+  change (∫c,(|secondGeneratedCovariance n β F G|) c ∂directLaw n 2 (fineDensity (doubleIndex n) β))≤
+    (∫c,(|directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) (F*G)-
+      directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F*
+      directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) G|) c
+        ∂directLaw n 2 (fineDensity (doubleIndex n) β))+
+    ∫c,(|conditionalCovariance (doubleIndex n) β F G|) c ∂coarseLaw (doubleIndex n) β
+  simp only [directLaw,coarseLaw,integral_normalizedLaw volume _
+    (directDensity_pos n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β)),
+    integral_normalizedLaw volume _ (coarseDensity_pos (doubleIndex n) β)]
+  exact expectation_abs_secondGeneratedCovariance_le n β F G
+
+/-- Total covariance for the actual direct nested Haar law. The discarded
+term retains its pointwise conditional normalization. -/
+theorem covariance_directLaw_decomposition (n j : ℕ)
+    (W : C(Link 4 (scaleIndex n j) → SU2,ℝ)) (hW : ∀U,0<W U)
+    (F G : C(Link 4 (scaleIndex n j) → SU2,ℝ)) :
+    _root_.ProbabilityTheory.covariance F G (normalizedLaw volume W)=
+      _root_.ProbabilityTheory.covariance (directProject n j W hW F)
+        (directProject n j W hW G) (directLaw n j W)+
+      ∫c,(directProject n j W hW (F*G) c-directProject n j W hW F c*directProject n j W hW G c)
+        ∂directLaw n j W:=by
+  change _root_.ProbabilityTheory.covariance F G (normalizedLaw volume W)=
+    _root_.ProbabilityTheory.covariance (directProject n j W hW F)
+      (directProject n j W hW G) (directLaw n j W)+
+    ∫c,(directProject n j W hW (F*G)-directProject n j W hW F*directProject n j W hW G) c
+      ∂directLaw n j W
+  rw [covariance_normalizedLaw volume W hW,directLaw,
+    covariance_normalizedLaw volume _ (directDensity_pos n j W hW),
+    integral_normalizedLaw volume _ (directDensity_pos n j W hW)]
+  exact covariance_directProject n j W hW F G
+
+/-- Exact two-step transport retains both discarded covariances and the
+covariance of the final conditional means under their actual marginal laws. -/
+theorem covariance_twoStep_decomposition (n : ℕ) (β : ℝ)
+    (F G : C(FineConfig (doubleIndex n),ℝ)) :
+    _root_.ProbabilityTheory.covariance F G (fineLaw (doubleIndex n) β)=
+      _root_.ProbabilityTheory.covariance
+        (directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F)
+        (directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) G)
+        (directLaw n 2 (fineDensity (doubleIndex n) β))+
+      (∫c,secondGeneratedCovariance n β F G c ∂directLaw n 2 (fineDensity (doubleIndex n) β))+
+      ∫b,conditionalCovariance (doubleIndex n) β F G b ∂coarseLaw (doubleIndex n) β:=by
+  let W:=fineDensity (doubleIndex n) β
+  let V:=coarseDensity (doubleIndex n) β
+  let hW:=fineDensity_pos (doubleIndex n) β
+  let hV:=coarseDensity_pos (doubleIndex n) β
+  let R:=conditionalCovariance (doubleIndex n) β F G
+  let Q:=PairedLinks.blockedProject volume (blockIndexEquiv 4 n) V hV
+  have he:=covariance_directProject n 2 W hW F G
+  rw [←secondGeneratedCovariance_identity n β F G,expectation_add] at he
+  have ht : expectation volume (directDensity n 2 W) (Q R)=expectation volume V R:=by
+    simp only [directDensity_succ,directDensity_zero]
+    exact PairedLinks.expectation_blockedProject volume (blockIndexEquiv 4 n) V hV R
+  change covariance volume W F G=covariance volume (directDensity n 2 W)
+    (directProject n 2 W hW F) (directProject n 2 W hW G)+
+    (expectation volume (directDensity n 2 W) (secondGeneratedCovariance n β F G)+
+      expectation volume (directDensity n 2 W) (Q R)) at he
+  rw [ht] at he
+  rw [fineLaw,covariance_normalizedLaw volume W hW,directLaw,
+    covariance_normalizedLaw volume _ (directDensity_pos n 2 W hW),
+    integral_normalizedLaw volume _ (directDensity_pos n 2 W hW),coarseLaw,
+    integral_normalizedLaw volume V hV]
+  exact he.trans (add_assoc _ _ _).symm
+
+end ActualMeasureCovarianceTransport
+
+
 set_option backward.isDefEq.respectTransparency false in
 theorem covariance_twoFluctuationMark_eq_direct (n : ℕ) (β : ℝ)
     (F G : C(FineConfig (doubleIndex n), ℝ)) (c : CoarseConfig n) :
