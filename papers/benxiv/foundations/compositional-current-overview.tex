@@ -933,6 +933,23 @@ isolated flip, and a feasible compensated flip need not finish $L_0$.
 Unrestricted $L_0$ remains open. A useful coupled exchange across pentagonal regions, with
 proved classwise supply and strict progress, remains open.
 
+Flat patches do not automatically supply boundary-fixed mixing either.
+One connected bipartite plane patch consists of seven hexagons, with
+$24$ retained vertices, $30$ internal edges and twelve ordered cofacial
+dangling ports. Two proper colourings agree on every port. Yet every
+bichromatic component of the first colouring reaches a port. Any Kempe
+history keeping every port fixed at every intermediate step is stationary,
+so it cannot reach the second colouring, regardless of history length or
+colour-pair choices.
+\Sverified{Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryObstruction.no_boundary_fixed_history}
+The literal rotation, simple facial cycles, bipartition, completed cubic
+stars, incidence correspondence and ordered boundary are checked in Lean.
+\Sverified{Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry.plane_hexagonal_counterexample}
+This is a synthetic open patch, not a native $L_0$ counterexample. It rules
+out general relative mixing as a shortcut for flat regions. A joint repair
+may need to change boundary colours during its preparation and coordinate
+those changes with the same surrounding colouring.
+
 A solver-free replay checks an actual nested exchange with face counts
 $11\to6$. On a separate native $58/62$-vertex occurrence, both complete
 canonical packets coexist before and after the marked switch. One

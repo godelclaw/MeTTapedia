@@ -4634,6 +4634,73 @@
       "full_lane_jobs": 11518,
       "all_modules_built": true,
       "classical_regression": "Seven assembly/audit modules kernel-replayed with validated prepared pinned reference dependencies; not a fresh full external-catalogue rebuild."
+    },
+    {
+      "name": "Boundary-fixed mixing fails on a seven-hexagon plane cubic open patch",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryObstruction",
+        "Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "scope": "One connected bipartite plane open patch has 24 retained vertices, 30 internal edges, seven simple hexagonal inner faces and twelve cofacial dangling ports in literal outer order. Two proper complete fields agree at every port. Every bichromatic component of the initial field reaches a port, so any history preserving the boundary at every step is stationary and cannot reach the other field. This covers all colour pairs and arbitrary history length.",
+      "kernel_geometry": [
+        "connected spherical rotation",
+        "simple inner and outer facial cycles",
+        "seven inner faces of length six",
+        "outer length eighteen",
+        "bipartition",
+        "completed cubic stars",
+        "same rotation and colouring incidence",
+        "simple internal edge endpoints",
+        "cyclic port order and exact degree-two owners"
+      ],
+      "rejected_claim": "All connected bipartite hexagonal plane cubic open patches are Kempe connected relative to fixed port colours.",
+      "not_rejected": [
+        "Unrestricted exterior Kempe reachability",
+        "The native L0 contract",
+        "The whole-class minimum argument",
+        "A native escaping-lobe exchange with independently supplied extra hypotheses"
+      ],
+      "primary_native_geometric_progress_proved": false,
+      "new_synthetic_open_patch_inputs": 1,
+      "new_native_graph_inputs": 0,
+      "literal_proper_colour_fields": 2,
+      "literal_colour_entries": 84,
+      "new_colouring_orbit_table_bytes": 0,
+      "receipt": "tools/fourcolor/classical/hexagonal-patch-boundary-replay.json",
+      "new_source_bytes": {
+        "HexagonalPatchBoundaryObstruction": 5994,
+        "HexagonalPatchBoundaryGeometry": 9669
+      },
+      "new_olean_bytes": {
+        "HexagonalPatchBoundaryObstruction": 663608,
+        "HexagonalPatchBoundaryGeometry": 1083248
+      },
+      "module_frontend_seconds": {
+        "HexagonalPatchBoundaryObstruction": 8.2,
+        "HexagonalPatchBoundaryGeometry": 15
+      },
+      "audit_roots": 294,
+      "audit_dependency_declarations": 26546,
+      "audit_allowed_axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "full_lane_jobs": 11520,
+      "complete_Four_Colour_dependency": false,
+      "independent_configuration_certificates_removed": 0,
+      "catalogue_entries_removed": 0,
+      "positive_native_L0_subclass_goal_success": false,
+      "universal_L0_selection_proved": false,
+      "permanent_native_trap_exhibited": false,
+      "headline_counts_unchanged": {
+        "configurations": 633,
+        "original_certificate_dependencies": 629,
+        "local_discharging_checks_replaced": 336,
+        "published_discharging_rule_labels": 32
+      },
+      "classical_regression": "kernelComplete passed as a cached one-job regression with validated prepared reference artifacts; no fresh external-catalogue or assembly replay in this step."
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

@@ -1,0 +1,60 @@
+{
+  "input_sha256": "94b4e64302689f0b2e5a5c3c1c2a9b344f807f32cdebcd195aadd7a6cad13935",
+  "lean_sha256": {
+    "HexagonalPatchBoundaryObstruction.lean": "ccdc2f11a6b93af322a3246a064e0c003c55e90fbadbcb2ce6a587e788200cca",
+    "HexagonalPatchBoundaryGeometry.lean": "1e7de509f12a26993cf225dfffa27236f99bc7ea0f29945f9b3adcd4a00b8c0e"
+  },
+  "retained_vertices": 24,
+  "internal_edges": 30,
+  "dangling_ports": 12,
+  "bounded_face_lengths": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "outer_face_length": 18,
+  "straight_line_integer_embedding": true,
+  "connected": true,
+  "bipartite": true,
+  "complete_cubic_stars": true,
+  "ports_in_actual_outer_order": true,
+  "proper_fields": 2,
+  "same_boundary_word": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2,
+    2,
+    0,
+    0
+  ],
+  "initial_maximal_bichromatic_components": 12,
+  "initial_closed_bichromatic_components": 0,
+  "component_chain_lengths": [
+    7,
+    3,
+    15,
+    3,
+    3,
+    7,
+    7,
+    3,
+    7,
+    3,
+    23,
+    3
+  ],
+  "rejected_claim": "Hexagonal plane cubic open patches mix by boundary-fixed Kempe steps.",
+  "history_length_bound": null,
+  "an_unrestricted_L0_counterexample": false,
+  "scope": "Independent program replay; kernel theorems are in the two named Lean modules."
+}

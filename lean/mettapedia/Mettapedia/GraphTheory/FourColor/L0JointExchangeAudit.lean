@@ -4,6 +4,7 @@ import Mettapedia.GraphTheory.FourColor.FacialHexagonColourExchange
 import Mettapedia.GraphTheory.FourColor.FacialHexagonExteriorExchange
 import Mettapedia.GraphTheory.FourColor.FacialMatchingOddCycleObstruction
 import Mettapedia.GraphTheory.FourColor.FacialMatchingExteriorObstruction
+import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
 import Mettapedia.GraphTheory.FourColor.L0BoundaryNormalization
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0HexagonSupplierObstruction
@@ -35,6 +36,30 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``HexagonalPatchBoundaryObstruction.transparent,
+      [``SimpleGraph.Coloring.isTransparent_of_chains,
+       ``HexagonalPatchBoundaryObstruction.chains_connected,
+       ``HexagonalPatchBoundaryObstruction.chains_cover]),
+    (``HexagonalPatchBoundaryObstruction.no_boundary_fixed_history,
+      [``SimpleGraph.Coloring.IsTransparent.eq_of_boundary_fixed_history,
+       ``HexagonalPatchBoundaryObstruction.different]),
+    (``HexagonalPatchBoundaryGeometry.plane_hexagonal_counterexample,
+      [``HexagonalPatchBoundaryObstruction.counterexample,
+       ``HexagonalPatchBoundaryGeometry.patch,
+       ``HexagonalPatchBoundaryGeometry.inner_hexagons]),
+    (``HexagonalPatchBoundaryGeometry.patch,
+      [``HexagonalPatchBoundaryGeometry.connected,
+       ``HexagonalPatchBoundaryGeometry.rotation_cyclic,
+       ``HexagonalPatchBoundaryGeometry.face_count,
+       ``HexagonalPatchBoundaryGeometry.all_faces_simple]),
+    (``HexagonalPatchBoundaryGeometry.bipartite, []),
+    (``HexagonalPatchBoundaryGeometry.same_incidence, []),
+    (``HexagonalPatchBoundaryGeometry.internal_simple, []),
+    (``HexagonalPatchBoundaryGeometry.ports_in_order, []),
+    (``HexagonalPatchBoundaryGeometry.outer_walk_complete, []),
+    (``HexagonalPatchBoundaryGeometry.port_slots_increasing, []),
+    (``HexagonalPatchBoundaryGeometry.ports_exactly_degree_two, []),
+    (``HexagonalPatchBoundaryObstruction.complete_stars, []),
     (``SimpleGraph.Coloring.odd_cycle_colour_hit,
       [``SimpleGraph.chromaticNumber_cycleGraph_of_odd]),
     (``FacialMatchingExteriorObstruction.no_exterior_field,
@@ -763,5 +788,10 @@ run_cmd do
     whose complement contains an odd nine-cycle; no proper source field \
     realizes that matching. Zero discharging charge is not assumed to \
     supply an even-faced region. \
+    A connected bipartite seven-hexagon plane patch has two proper fields \
+    agreeing on all twelve cofacial ordered ports but no boundary-fixed \
+    Kempe history joins them; all current components of the initial field \
+    meet a port. Its literal rotations, hexagonal faces, incidence bridge \
+    and ordered boundary are kernel checked. \
     Progress for escaping exchanges, small primal edge cuts and unrestricted \
     L0 selection remain open."

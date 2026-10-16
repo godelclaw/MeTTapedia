@@ -1,5 +1,19 @@
 # Classical Four Colour sources and compression baseline
 
+The [seven-hexagon replay](hexagonal-patch-boundary-replay.json) rejects
+boundary-fixed mixing even in a connected bipartite hexagonal plane patch.
+Two proper edge colourings agree on all twelve ordered cofacial ports,
+but every bichromatic component of the initial colouring reaches a port.
+Any Kempe history keeping all port colours fixed at every step is therefore
+stationary. `HexagonalPatchBoundaryObstruction` proves this for arbitrary
+history length. `HexagonalPatchBoundaryGeometry` checks the same incidence,
+connected spherical rotation, seven simple hexagonal inner faces,
+bipartition and actual outer port order. This synthetic open patch is not
+a native L0 exterior. The result rejects a relative-mixing proof bridge,
+not unrestricted exterior repair or the classwise minimum argument. Replay
+uses no solver or history search:
+`python3 tools/fourcolor/classical/check_hexagonal_patch_boundary_obstruction.py --check`.
+
 `FacialMatchingPreparation.even_region_exterior_matching_flip` proves a
 uniform preparation and face exchange on an explicit even-faced region.
 Its boundary is a whole component of two colours, and three alternating

@@ -392,6 +392,21 @@ path relation and Ready; this history is program checked, not kernel
 certified. Neither necessary compensation nor the control supplies the
 missing classwise progress theorem.
 
+`HexagonalPatchBoundaryGeometry.plane_hexagonal_counterexample` rejects a
+relative-mixing shortcut even when no pentagon is present. One connected
+bipartite plane patch consists of seven hexagons, with 24 retained vertices,
+30 internal edges and twelve cofacial dangling ports. Two proper fields
+agree on the entire ordered boundary. Every actual bichromatic component
+of the initial field reaches a port, so `history_fixed` proves that any
+history fixing those ports at every step is stationary. It cannot reach
+the other field, at any length and with any colour-pair choices. Rotations,
+all facial cycles, cubic completed stars, bipartition, incidence readback
+and cyclic port order are kernel checked. This is a single synthetic open
+patch, not an admitted native L0 exterior. It refutes boundary-fixed mixing
+on hexagonal patches, not unrestricted L0 reachability or the stronger
+whole-class minimum argument. A useful exchange may have to move the
+boundary and preserve the same complete exterior witnesses jointly.
+
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both
 canonical matching packets before and after its marked switch. One
