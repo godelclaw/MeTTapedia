@@ -1,0 +1,373 @@
+import Mettapedia.GraphTheory.FourColor.KempeFaceRegionConnectivity
+import Mettapedia.GraphTheory.FourColor.L0ClosedCycleSourceLift
+import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
+
+/-! # A minimum marked side in the actual exterior Kempe class
+
+Permanent avoidance supplies a canonical reached field. Its complete source
+colouring supplies the marked component and its connected facial shores.
+Natural-number minimization ranges over all physically reachable canonical
+fields, retaining the actual histories and complete source readings.
+-/
+
+namespace Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
+
+open GoertzelV24OpenTangleComposition GoertzelV24PortTangleGluing
+open GoertzelV24PortTangleGluing.PortTangle GoertzelV24PortTangleCutParity
+open GoertzelV24PortTangleCommonKempeWeb GoertzelV24HexagonPairingTargetAwareBoundary
+open GoertzelV24PhysicalKempeNoncrossingClosure GoertzelV24PortTanglePhysicalKempeClosure
+open GoertzelV24FaceOrbitIncidence GoertzelV24TwoEdgeCutMinimality GoertzelV24OrbitFaceTwoSided
+open L0PhysicalCircuitCount PortTangleKempeHistory NestedKempeRegionExchange
+open L0CanonicalObstruction L0RimCoclosure
+open L0SewnCircuitCount (source outside pathColors)
+open L0ClosedCycleSourceLift (observedEdge)
+
+noncomputable section
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+
+variable {V I : Type} [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
+  (O : OpenTangleData V I (Fin 6))
+  (initial : Coloring (outside O)) (base : OrbitFace (source O))
+
+/-- A literal reached field, its compatible source witness and one exact
+marked side. The colouring history may use all pairs, leave the smaller
+path domain and pass through arbitrary intermediate boundary words. -/
+structure Witness where
+  after : Bool
+  field : Coloring (outside O)
+  proper : IsProper field
+  reached : History (outside O) initial field
+  shape : word field = fieldWord after
+  full : (source O).EdgeColoring Color
+  tait : (source O).IsTaitEdgeColoring full
+  read : ∀ x, full ((source O).edgeOf (composeDartEquiv x)) =
+    Sum.elim field.color (FullereneL0ColourContract.oldField (fieldWord after) pathColors).color x
+  component : (full.bicoloredSubgraph red blue).ConnectedComponent
+  rootIn : observedEdge O (.inr 0) ∈ full.kempeComponentSet red blue component
+  faces : Finset (OrbitFace (source O))
+  baseOutside : base ∉ faces
+  nonempty : faces.Nonempty
+  boundary : ∀ d, (source O).edgeOf d ∈ full.kempeComponentSet red blue component ↔
+    Separates (source O) faces d
+  inside : ((RotationFaceDual.graph (source O)).induce {f | f ∈ faces}).Connected
+  outside : ((RotationFaceDual.graph (source O)).induce {f | f ∉ faces}).Connected
+
+private theorem rb_valid : ValidColorPair red blue := by
+  unfold ValidColorPair
+  decide +kernel
+
+/-- Every reached canonical field supplies a witness; the component and
+both connected sides are reconstructed from its actual source colouring. -/
+theorem of_reached_canonical
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O))
+    (c : Coloring (outside O)) (cp : IsProper c)
+    (reached : History (outside O) initial c) (after : Bool)
+    (shape : word c = fieldWord after) : Nonempty (Witness O initial base) := by
+  obtain ⟨C,hC,read⟩ := L0ClosedComponentSupply.complete O c cp after shape
+  have active : C (observedEdge O (.inr 0)) = red ∨ C (observedEdge O (.inr 0)) = blue := by
+    rw [read (.inl (.inr 0))]
+    change word c 0 = red ∨ word c 0 = blue
+    rw [shape]
+    cases after
+    · exact .inr rfl
+    · exact .inl rfl
+  let K := (C.bicoloredSubgraph red blue).connectedComponentMk ⟨observedEdge O (.inr 0),active⟩
+  have rootIn : observedEdge O (.inr 0) ∈ C.kempeComponentSet red blue K :=
+    C.mem_kempeComponentSet_self active
+  obtain ⟨A,baseOutside,nonempty,boundary,inside,outside⟩ :=
+    KempeFaceRegionConnectivity.exists_component_region injective sphere two C hC rb_valid K base
+  exact ⟨⟨after,c,cp,reached,shape,C,hC,read,K,rootIn,A,baseOutside,nonempty,boundary,inside,outside⟩⟩
+
+/-- Minimization is over complete witnesses in the actual exterior class,
+not over independent boundary possibilities or successful repairs. -/
+theorem minimum_of_nonempty (inhabited : Nonempty (Witness O initial base)) :
+    ∃ w : Witness O initial base, ∀ next : Witness O initial base,
+      w.faces.card ≤ next.faces.card := by
+  classical
+  have existsSize : ∃ n : Nat, ∃ w : Witness O initial base, w.faces.card = n := by
+    obtain ⟨w⟩ := inhabited
+    exact ⟨w.faces.card,w,rfl⟩
+  obtain ⟨w,size⟩ := Nat.find_spec existsSize
+  refine ⟨w,fun next => ?_⟩
+  rw [size]
+  exact Nat.find_min' existsSize ⟨next,rfl⟩
+
+/-- No minimum or favourable field is assumed. The allegedly blocked
+class itself supplies the canonical seed and the geometric minimum. -/
+theorem trapped_class_supplies_minimum
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O)) (proper : IsProper initial)
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last)) :
+    ∃ w : Witness O initial base, ∀ next : Witness O initial base,
+      w.faces.card ≤ next.faces.card := by
+  obtain ⟨c,cp,reached,shape,_,_⟩ := L0CanonicalSourceField.trapped_class_supplies_source_field
+    (outside O) (L0AffectedClosedComponent.exteriorCubic O sphere) initial proper noncrossing trapped
+  exact minimum_of_nonempty O initial base
+    (of_reached_canonical O initial base injective sphere two c cp reached false shape)
+
+/-- A marked-pair recolouring preserves the whole marked component and
+its original facial shores, even when the canonical boundary word changes. -/
+theorem transport_same_pair (w : Witness O initial base)
+    (next : Coloring (outside O)) (proper : IsProper next)
+    (reached : History (outside O) initial next) (after : Bool)
+    (shape : word next = fieldWord after)
+    (D : (source O).EdgeColoring Color) (tait : (source O).IsTaitEdgeColoring D)
+    (read : ∀ x, D ((source O).edgeOf (composeDartEquiv x)) =
+      Sum.elim next.color (FullereneL0ColourContract.oldField (fieldWord after) pathColors).color x)
+    (partialSwap : ∀ e, D e = w.full e ∨ D e = Equiv.swap red blue (w.full e)) :
+    ∃ v : Witness O initial base, v.field = next ∧ v.after = after ∧ v.faces = w.faces := by
+  have activeSet : w.full.bicoloredSet red blue = D.bicoloredSet red blue := by
+    ext e
+    change (w.full e = red ∨ w.full e = blue) ↔ (D e = red ∨ D e = blue)
+    rcases partialSwap e with h | h
+    · rw [h]
+    · rw [h]
+      simp only [Equiv.swap_apply_eq_iff,Equiv.swap_apply_left,Equiv.swap_apply_right]
+      exact Or.comm
+  obtain ⟨L,same⟩ := w.full.exists_kempeComponentSet_eq_of_bicoloredSet_eq D activeSet w.component
+  have rootIn : observedEdge O (.inr 0) ∈ D.kempeComponentSet red blue L := same.symm ▸ w.rootIn
+  have boundary : ∀ d, (source O).edgeOf d ∈ D.kempeComponentSet red blue L ↔
+      Separates (source O) w.faces d := by rw [same]; exact w.boundary
+  exact ⟨⟨after,next,proper,reached,shape,D,tait,read,L,rootIn,w.faces,w.baseOutside,
+    w.nonempty,boundary,w.inside,w.outside⟩,rfl,rfl,rfl⟩
+
+private theorem path_partial : ∀ after x,
+    (FullereneL0ColourContract.oldField (fieldWord (!after)) pathColors).color x =
+        (FullereneL0ColourContract.oldField (fieldWord after) pathColors).color x ∨
+    (FullereneL0ColourContract.oldField (fieldWord (!after)) pathColors).color x =
+      Equiv.swap red blue ((FullereneL0ColourContract.oldField (fieldWord after) pathColors).color x) := by
+  decide +kernel
+
+/-- The marked switch supplies the opposite canonical reading with the
+same marked side. Thus it preserves a minimum chosen over both readings. -/
+theorem marked_partner
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last))
+    (w : Witness O initial base) :
+    ∃ v : Witness O initial base,
+      v.field = L0CanonicalExchangeLocks.sourceSwitch (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) w.field w.proper false ∧
+      v.after = !w.after ∧ v.faces = w.faces := by
+  let cubic := L0AffectedClosedComponent.exteriorCubic O sphere
+  have avoids : ∀ last, History (outside O) w.field last → ¬ L0RimCoclosure.Ready (word last) :=
+    fun last tail => trapped last (History.trans (outside O) w.reached tail)
+  have mate : physicalMate (outside O) cubic w.field w.proper .redBlue 0 = 5 := by
+    cases afterEq : w.after
+    · have shape : word w.field = L0CanonicalObstruction.exteriorWord false := by
+        simpa only [afterEq,fieldWord,Bool.false_eq_true,ite_false] using w.shape
+      have forced := L0CanonicalObstruction.physical_mate_forced (outside O) cubic w.field w.proper
+        false shape .redBlue (noncrossing w.field w.proper .redBlue) avoids
+      exact congrFun forced 0
+    · have shape : word w.field = L0CanonicalExchangeLocks.exchangeWord false := by
+        simpa only [afterEq,fieldWord,ite_true] using w.shape
+      have forced := L0CanonicalExchangeLocks.exchange_mate_forced (outside O) cubic w.field w.proper
+        false shape .redBlue (noncrossing w.field w.proper .redBlue) avoids
+      exact congrFun forced 0
+  let next := L0CanonicalExchangeLocks.sourceSwitch (outside O) cubic w.field w.proper false
+  have step := L0CanonicalExchangeLocks.source_switch_history (outside O) cubic w.field w.proper false
+  have reached := History.trans (outside O) w.reached step
+  have proper := History.isProper (outside O) step w.proper
+  have shape : word next = fieldWord (!w.after) := by
+    change word (boundarySwitch (outside O) w.field .redBlue
+      {0,physicalMate (outside O) cubic w.field w.proper .redBlue 0}) = _
+    rw [boundarySwitch_word (outside O) cubic w.field w.proper .redBlue _
+      (paired_closed _ (physicalMate_involutive (outside O) cubic w.field w.proper .redBlue) 0),
+      w.shape,mate]
+    have finite : ∀ after, rawSwap (fieldWord after) .redBlue {0,5} = fieldWord (!after) := by
+      decide +kernel
+    exact finite w.after
+  obtain ⟨D,tait,read⟩ := L0ClosedComponentSupply.complete O next proper (!w.after) shape
+  have partialSwap : ∀ e, D e = w.full e ∨ D e = Equiv.swap red blue (w.full e) :=
+    RotationPartialSwapParity.partialSwap_of_readings _ (L0ClosedComponentSupply.source_edge_surjective O)
+      w.full D _ _ red blue w.read read
+      (RotationPartialSwapParity.sum_partialSwap _ _ _ _ red blue
+        (L0ClosedComponentSupply.source_switch_pointwise O cubic w.field w.proper) (path_partial w.after))
+  exact transport_same_pair O initial base w next proper reached (!w.after) shape D tait read partialSwap
+
+/-- At a class minimum, every actual boundary-neutral cross-pair component
+meeting the marked component must escape its selected facial side. The
+source switch, next complete field and its history are all reconstructed
+from that exterior operation. No progressing exchange is assumed. -/
+theorem minimum_rejects_nested_exchange
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O))
+    (w : Witness O initial base)
+    (minimal : ∀ next : Witness O initial base, w.faces.card ≤ next.faces.card)
+    (pair : TaitColorPair) (cross : pair ≠ .redBlue) (i : I)
+    (active : pairActiveDart w.field pair (.inl i))
+    (noPort : ∀ p, ¬ KempeConnected (outside O) w.field pair (.inl i) (.inr p))
+    (shared : observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component) :
+    ∃ Y : (w.full.bicoloredSubgraph pair.colors.1 pair.colors.2).ConnectedComponent,
+      (∀ x, (w.full.swapOnKempeComponent pair.colors.1 pair.colors.2 Y)
+        ((source O).edgeOf (composeDartEquiv x)) =
+        Sum.elim (L0JointCycleSwitch.componentSwitch (outside O) w.field pair (.inl i) active).color
+          (FullereneL0ColourContract.oldField (fieldWord w.after) pathColors).color x) ∧
+      ∀ F : Finset (OrbitFace (source O)),
+        (∀ d, (source O).edgeOf d ∈ w.full.kempeComponentSet pair.colors.1 pair.colors.2 Y ↔
+          Separates (source O) F d) → ¬ F ⊆ w.faces := by
+  classical
+  let next := L0JointCycleSwitch.componentSwitch (outside O) w.field pair (.inl i) active
+  have step := L0JointCycleSwitch.componentSwitch_history (outside O) w.field pair (.inl i) active
+  have reached := History.trans (outside O) w.reached step
+  have proper := History.isProper (outside O) step w.proper
+  have wordFixed : word next = word w.field :=
+    L0JointCycleSwitch.componentSwitch_boundary (outside O) w.field pair (.inl i) active noPort
+  have shape : word next = fieldWord w.after := wordFixed.trans w.shape
+  obtain ⟨D,taitD,readD⟩ := L0ClosedComponentSupply.complete O next proper w.after shape
+  obtain ⟨Y,changed,swapped⟩ := L0ClosedCycleSourceLift.closed_component_is_single_source_switch
+    O w.field w.after w.full w.read pair (.inl i) active noPort D readD
+  refine ⟨Y,?_,fun F boundary nested => ?_⟩
+  · rw [← swapped]
+    exact readD
+  have rootFixed : D (observedEdge O (.inr 0)) = w.full (observedEdge O (.inr 0)) := by
+    rw [readD (.inl (.inr 0)),w.read (.inl (.inr 0))]
+    exact congrFun wordFixed 0
+  have atShared : D (observedEdge O (.inl i)) ≠ w.full (observedEdge O (.inl i)) := by
+    rw [readD (.inl (.inl i)),w.read (.inl (.inl i))]
+    change next.color (.inl i) ≠ w.field.color (.inl i)
+    rw [show next.color (.inl i) = Color.swap pair.colors.1 pair.colors.2 (w.field.color (.inl i)) from
+      switchRegion_color_of_mem _ w.field pair _ _ (Relation.EqvGen.refl _)]
+    have ne : pair.colors.1 ≠ pair.colors.2 := by cases pair <;> decide +kernel
+    rcases active with h | h
+    · rw [h,Color.swap_eq_left]; exact ne.symm
+    · rw [h,Color.swap_eq_right]; exact ne
+  have inactive : ¬ pairActiveColor .redBlue (D (observedEdge O (.inl i))) := by
+    have toggle := L0JointFaceExchange.cross_pair_toggle (source O) w.full pair cross Y
+      (observedEdge O (.inl i))
+    rw [← swapped,ite_eq_left ((changed _).mpr atShared)] at toggle
+    have oldActive : pairActiveColor .redBlue (w.full (observedEdge O (.inl i))) :=
+      w.full.mem_bicoloredSet_of_mem_kempeComponentSet shared
+    exact fun newActive => (toggle.mp newActive) oldActive
+  have unchanged : ∀ e, e ∉ FaceRegionDegree.edges (source O) w.faces → D e = w.full e := by
+    intro e notInside
+    by_contra differs
+    let d := GoertzelV24RotationCycleSpace.chosenDart (source O) e
+    have edge : (source O).edgeOf d = e :=
+      GoertzelV24RotationCycleSpace.chosenDart_edgeOf (source O) e
+    have cut := (boundary d).mp (edge.symm ▸ (changed e).mpr differs)
+    apply notInside
+    rw [← edge,FaceRegionDegree.edge_mem_iff]
+    exact cut.elim (fun h => .inl (nested h.1)) (fun h => .inr (nested h.2))
+  have lost : D (observedEdge O (.inl i)) ≠ red ∧ D (observedEdge O (.inl i)) ≠ blue := by
+    exact not_or.mp inactive
+  obtain ⟨L,rootIn,B,baseOutside,boundaryB,strict,card⟩ :=
+    confined_recolouring_decreases (source O) injective sphere two w.full D taitD
+      red blue rb_valid w.component w.faces w.outside w.boundary unchanged
+      (observedEdge O (.inr 0)) w.rootIn rootFixed
+      (composeDartEquiv (.inl (.inl i))) shared lost base w.baseOutside
+  have shores := KempeFaceRegionConnectivity.both_sides_connected
+    (PhysicalForkCodeFaces.cubic3_of _ sphere.spherical.cubic sphere.vertexRotationCyclic)
+    two (RotationFaceDual.connected (source O) sphere) D red blue L B boundaryB
+  have nonempty : B.Nonempty := by
+    obtain ⟨f⟩ := shores.1.nonempty
+    exact ⟨f.val,f.property⟩
+  let smaller : Witness O initial base :=
+    ⟨w.after,next,proper,reached,shape,D,taitD,readD,L,rootIn,B,baseOutside,
+      nonempty,boundaryB,shores.1,shores.2⟩
+  exact (Nat.not_le_of_gt card) (minimal smaller)
+
+/-- The permanent class supplies a least-area marked witness and an
+actual closed cross-pair exchange meeting it. Every facial side of that
+same exchange escapes the minimum. This locates the unresolved geometric
+case without postulating a favourable minimum or a progressing exchange. -/
+theorem trapped_class_supplies_escaping_exchange
+    (injective : Function.Injective (source O).endpoints)
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (two : OrbitFacesTwoSided (source O)) (proper : IsProper initial)
+    (noncrossing : ∀ (c : Coloring (outside O)) (hc : IsProper c) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (Equiv.refl _) (outside O)
+        (L0AffectedClosedComponent.exteriorCubic O sphere) c hc pair))
+    (trapped : ∀ last, History (outside O) initial last → ¬ L0RimCoclosure.Ready (word last)) :
+    ∃ w : Witness O initial base,
+      (∀ next : Witness O initial base, w.faces.card ≤ next.faces.card) ∧
+      ∃ pair : TaitColorPair, ∃ i : I, ∃ active : pairActiveDart w.field pair (.inl i),
+        pair ≠ .redBlue ∧
+        (∀ p, ¬ KempeConnected (outside O) w.field pair (.inl i) (.inr p)) ∧
+        observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component ∧
+        ∃ Y : (w.full.bicoloredSubgraph pair.colors.1 pair.colors.2).ConnectedComponent,
+          (∀ x, (w.full.swapOnKempeComponent pair.colors.1 pair.colors.2 Y)
+            ((source O).edgeOf (composeDartEquiv x)) =
+            Sum.elim (L0JointCycleSwitch.componentSwitch (outside O) w.field pair (.inl i) active).color
+              (FullereneL0ColourContract.oldField (fieldWord w.after) pathColors).color x) ∧
+          ∃ F : Finset (OrbitFace (source O)),
+            F.Nonempty ∧ base ∉ F ∧
+            (∀ d, (source O).edgeOf d ∈ w.full.kempeComponentSet pair.colors.1 pair.colors.2 Y ↔
+              Separates (source O) F d) ∧ ¬ F ⊆ w.faces := by
+  classical
+  let cubic := L0AffectedClosedComponent.exteriorCubic O sphere
+  obtain ⟨seed,smallest⟩ := trapped_class_supplies_minimum O initial base
+    injective sphere two proper noncrossing trapped
+  obtain ⟨c,afterC,minC⟩ : ∃ c : Witness O initial base, c.after = false ∧
+      ∀ next : Witness O initial base, c.faces.card ≤ next.faces.card := by
+    cases afterEq : seed.after
+    · exact ⟨seed,afterEq,smallest⟩
+    · obtain ⟨v,_,afterV,facesV⟩ := marked_partner O initial base sphere noncrossing trapped seed
+      refine ⟨v,by simpa only [afterEq,Bool.not_true] using afterV,?_⟩
+      intro next
+      rw [facesV]
+      exact smallest next
+  have shapeC : word c.field = fieldWord false := afterC ▸ c.shape
+  have avoidsC : ∀ last, History (outside O) c.field last → ¬ Ready (word last) :=
+    fun last tail => trapped last (History.trans (outside O) c.reached tail)
+  have matesC : ∀ pair, physicalMate (outside O) cubic c.field c.proper pair = fieldMate false pair := by
+    intro pair
+    exact physical_mate_forced (outside O) cubic c.field c.proper false shapeC pair
+      (noncrossing c.field c.proper pair) avoidsC
+  obtain ⟨dp,_,wordD,matesD⟩ := L0CanonicalExchangeLocks.source_exchange_locks
+    (outside O) cubic c.field c.proper shapeC noncrossing avoidsC false
+  obtain ⟨v,fieldV,_,facesV⟩ := marked_partner O initial base sphere noncrossing trapped c
+  have minV : ∀ next : Witness O initial base, v.faces.card ≤ next.faces.card := by
+    intro next
+    rw [facesV]
+    exact minC next
+  obtain ⟨after,pair,root,cross,active,noPort,marked⟩ :=
+    L0AffectedClosedComponent.source_exchange_supplies_affected O injective sphere two
+      c.field c.proper shapeC matesC dp wordD matesD
+  obtain ⟨w,minW,rootActive,rootClosed,markedNow⟩ : ∃ w : Witness O initial base,
+      (∀ next : Witness O initial base, w.faces.card ≤ next.faces.card) ∧
+      pairActiveDart w.field pair root ∧
+      (∀ p, ¬ KempeConnected (outside O) w.field pair root (.inr p)) ∧
+      (PortTangleCircuitMultigraph.circuit (outside O) w.field .redBlue).Reach
+        ((outside O).vert (.inr 0)) ((outside O).vert root) := by
+    cases after
+    · exact ⟨c,minC,active,noPort,marked⟩
+    · refine ⟨v,minV,?_,?_,?_⟩
+      · simpa only [L0AffectedClosedComponent.exchangeField,ite_true,fieldV] using active
+      · simpa only [L0AffectedClosedComponent.exchangeField,ite_true,fieldV] using noPort
+      · rw [fieldV]
+        exact (L0MarkedSwitchSupport.rb_reach_iff (outside O) cubic c.field c.proper _ _).mp marked
+  have zero : pairActiveDart w.field .redBlue (.inr 0) := by
+    change pairActiveColor .redBlue (word w.field 0)
+    rw [w.shape]
+    cases w.after
+    · exact .inr rfl
+    · exact .inl rfl
+  obtain ⟨i,activeI,_,markedI,closedI⟩ := L0JointCycleSupply.shared_interior_dart
+    (outside O) cubic w.field w.proper pair root rootActive rootClosed zero markedNow
+  have shared : observedEdge O (.inl i) ∈ w.full.kempeComponentSet red blue w.component := by
+    have lifted := L0ClosedCycleSourceLift.connected_maps_to_one_source_component
+      O w.field w.after w.full w.read .redBlue (.inr 0) zero (.inl i) markedI
+    exact ⟨lifted.1,lifted.2.trans w.rootIn.2⟩
+  obtain ⟨Y,read,noNesting⟩ := minimum_rejects_nested_exchange O initial base injective sphere two
+    w minW pair cross i activeI closedI shared
+  have valid : ValidColorPair pair.colors.1 pair.colors.2 := by
+    unfold ValidColorPair
+    cases pair <;> decide +kernel
+  obtain ⟨F,outsideF,nonemptyF,boundaryF,_,_⟩ :=
+    KempeFaceRegionConnectivity.exists_component_region injective sphere two w.full w.tait valid Y base
+  exact ⟨w,minW,pair,i,activeI,cross,closedI,shared,Y,read,F,nonemptyF,outsideF,
+    boundaryF,noNesting F boundaryF⟩
+
+end
+end Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion

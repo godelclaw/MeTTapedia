@@ -263,7 +263,7 @@ The face-set interface does not assert connected shores, strict region
 descent or a small primal edge cut. The universal selection gap remains.
 
 `NestedKempeRegionExchange.nested_exchange_decreases` proves a strict
-geometric step under an explicit nesting hypothesis. In a graph-backed
+geometric step under an explicit nesting hypothesis. In a literal
 spherical cubic map, the old marked-component boundary has a connected
 facial exterior. Another actual component has its face set contained in
 that side, shares an edge with the marked component and avoids its root.
@@ -272,8 +272,26 @@ face-generated edge shore. An original outside base face stays outside;
 the new marked side is a strict subset and has fewer faces. This includes
 all other circuits, without assuming that the marked side is a bare XOR
 of the old side and the exchanged face set. The exchanged cycle has no
-length bound. Native supply of nesting, and straddling exchanges at a
-whole-class minimum, remain open; no native subclass is declared solved.
+length bound. Native progress for escaping exchanges remains open; no
+native subclass is declared solved.
+
+`KempeFaceRegionConnectivity.exists_component_region` now supplies both
+connected facial shores for the whole actual component. A nonempty facial
+boundary contained in one Kempe component saturates along that component;
+splitting a shore into dual components would give the same whole boundary
+for each piece and hence the same shore. Original source faces are retained.
+
+`L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange` supplies
+a least-area marked side over all genuinely reachable canonical fields,
+an actual closed cross-pair component meeting it, and that component's
+exact facial side. The marked red/blue partner preserves the whole marked
+support, hence the same minimum. A nested boundary-neutral switch would
+reconstruct a smaller reached witness, contradicting this minimum.
+Consequently the supplied exchange must escape the minimum. Both complete
+source readings and the actual exterior component are retained. This is
+an independently supplied necessary obstruction shape, not a geometric
+contradiction or a repair. Pentagonal/hexagonal geometry has not yet
+resolved the escaping case or produced a forbidden small primal edge cut.
 
 The solver-free native replay checks an 11-to-6 face decrease on the
 preserved source and a distinct 58/62-vertex occurrence realizing both

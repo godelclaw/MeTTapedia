@@ -4316,6 +4316,61 @@
       "audit_dependency_declarations": 25491,
       "physical_witness_input_bytes": 9794,
       "source_replay_seconds_approx": 0.2
+    },
+    {
+      "name": "A permanently avoiding class supplies a minimum marked facial side and an actual escaping exchange",
+      "kernel_modules": [
+        "Mettapedia.GraphTheory.FourColor.RotationFaceDual",
+        "Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange",
+        "Mettapedia.GraphTheory.FourColor.KempeFaceRegionConnectivity",
+        "Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion"
+      ],
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit",
+      "scope": "Literal endpoint-simple bridgeless spherical cubic source with two-sided faces, a proper exterior field and the six-port noncrossing guard. Hypothetical permanent avoidance independently supplies a least-area marked side among compatible complete source witnesses of all reachable canonical fields. Both facial shores are connected. The marked red/blue partner preserves the whole marked support and the same side. A nested boundary-neutral cross-pair exchange meeting it would produce a smaller reached witness. The parity supplier therefore supplies an actual closed cross-pair exchange whose exact source facial side is not contained in the minimum. Escaping the minimum is a necessary obstruction shape, not a geometric contradiction, forbidden primal cut or colouring repair.",
+      "original_rotation_edges_and_faces_retained": true,
+      "both_connected_component_shores_independently_supplied": true,
+      "whole_physical_class_minimum_independently_supplied": true,
+      "minimum_ranges_over_actual_complete_reached_witnesses": true,
+      "all_three_pairs_and_closed_components_allowed_in_histories": true,
+      "intermediate_boundary_words_unrestricted": true,
+      "marked_partner_preserves_same_whole_component_and_faces": true,
+      "actual_nested_exchange_consumed_by_minimality": true,
+      "supplied_cycle_meets_actual_marked_component_at_minimum_or_equal_area_partner": true,
+      "source_switch_reads_literal_exterior_component_operation": true,
+      "exchange_face_set_not_contained_in_minimum_proved": true,
+      "escaping_face_set_assumed_to_have_faces_on_both_sides": false,
+      "progress_for_escaping_exchange_proved": false,
+      "native_five_six_face_geometry_supplies_progress": false,
+      "forbidden_source_separator_proved": false,
+      "permanent_class_excluded": false,
+      "universal_L0_selection_proved": false,
+      "native_scoped_goal_positive_success": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved": 0,
+      "new_colour_table_bytes": 0,
+      "new_graph_fixtures": 0,
+      "module_source_bytes": {
+        "RotationFaceDual": 2792,
+        "NestedKempeRegionExchange": 16443,
+        "KempeFaceRegionConnectivity": 14114,
+        "L0MinimumMarkedRegion": 22389
+      },
+      "module_olean_bytes": {
+        "RotationFaceDual": 121248,
+        "NestedKempeRegionExchange": 492920,
+        "KempeFaceRegionConnectivity": 528256,
+        "L0MinimumMarkedRegion": 1708992
+      },
+      "module_frontend_seconds": {
+        "RotationFaceDual": 2.7,
+        "NestedKempeRegionExchange": 3.3,
+        "KempeFaceRegionConnectivity": 3.9,
+        "L0MinimumMarkedRegion": 18
+      },
+      "all_modules_built": true,
+      "audit_roots": 245,
+      "audit_dependency_declarations": 25561
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

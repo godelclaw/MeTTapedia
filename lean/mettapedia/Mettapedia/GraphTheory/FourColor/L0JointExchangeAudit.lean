@@ -19,6 +19,7 @@ import Mettapedia.GraphTheory.FourColor.L0ClosedCircuitGeometry
 import Mettapedia.GraphTheory.FourColor.L0JointCycleSwitch
 import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
+import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -30,6 +31,33 @@ open Lean Elab Command Mettapedia.GraphTheory.FourColor
 run_cmd do
   let env ← getEnv
   let roots : List (Name × List Name) := [
+    (``RotationFaceDual.connected, []),
+    (``RotationFaceDual.alpha_adj, []),
+    (``RotationFaceDual.dart_of_adj, []),
+    (``KempeFaceRegionConnectivity.boundary_saturates_component, []),
+    (``KempeFaceRegionConnectivity.both_sides_connected,
+      [``KempeFaceRegionConnectivity.boundary_saturates_component]),
+    (``KempeFaceRegionConnectivity.exists_component_region,
+      [``KempeFaceRegionConnectivity.both_sides_connected,
+       ``RotationKempeFaceTranslation.source_face_translation]),
+    (``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
+      [``L0CanonicalSourceField.trapped_class_supplies_source_field,
+       ``KempeFaceRegionConnectivity.exists_component_region]),
+    (``L0MinimumMarkedRegion.marked_partner,
+      [``L0MinimumMarkedRegion.transport_same_pair,
+       ``L0ClosedComponentSupply.source_switch_pointwise]),
+    (``NestedKempeRegionExchange.confined_recolouring_decreases,
+      [``NestedKempeRegionExchange.component_stays_inside,
+       ``NestedKempeRegionExchange.face_side_strict]),
+    (``L0MinimumMarkedRegion.minimum_rejects_nested_exchange,
+      [``L0ClosedCycleSourceLift.closed_component_is_single_source_switch,
+       ``NestedKempeRegionExchange.confined_recolouring_decreases,
+       ``KempeFaceRegionConnectivity.both_sides_connected]),
+    (``L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange,
+      [``L0MinimumMarkedRegion.trapped_class_supplies_minimum,
+       ``L0MinimumMarkedRegion.marked_partner,
+       ``L0AffectedClosedComponent.source_exchange_supplies_affected,
+       ``L0MinimumMarkedRegion.minimum_rejects_nested_exchange]),
     (``NestedKempeRegionExchange.outside_active_untouched, []),
     (``NestedKempeRegionExchange.component_stays_inside,
       [``NestedKempeRegionExchange.outside_active_untouched]),
@@ -605,5 +633,8 @@ run_cmd do
     and retains both complete source colourings. That exterior operation lifts to \
     exactly one source component and translates one complete face potential on \
     an exact nonempty set of original source faces, retaining every other circuit. \
-    No strict shortening or small primal edge cut is inferred. \
-    Universal exchange supply and unrestricted L0 selection remain open."
+    Strict facial descent holds under nesting. The actual class independently \
+    supplies a least-area marked side, and its marked partner preserves it. \
+    At that minimum, the supplied closed exchange escapes the side. \
+    Progress for escaping exchanges, small primal edge cuts and unrestricted \
+    L0 selection remain open."

@@ -91,7 +91,7 @@ import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
-import Mettapedia.GraphTheory.FourColor.L0JointFaceExchange
+import Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
@@ -99,7 +99,6 @@ import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit
 import Mettapedia.GraphTheory.FourColor.MarkedSquareBoundaryPhysical
 import Mettapedia.GraphTheory.FourColor.MeshRegionOrderObstruction
-import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange
 import Mettapedia.GraphTheory.FourColor.OrderedMeshCellBoundaryCounterexample
 import Mettapedia.GraphTheory.FourColor.OrderedMeshCommonCorePathSection
 import Mettapedia.GraphTheory.FourColor.PersistentWireMatchingObstruction

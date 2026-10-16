@@ -4994,9 +4994,9 @@ the exchanged component's length and no colouring table in this theorem.
 
 Nesting is an explicit geometric premise, not an independently proved
 consequence of permanent native locking. This is a proved descent branch,
-not the universal L0 selection theorem or a solved native subclass. Supply
-at a minimum over the physical class and straddling/return cases remain
-open. Catalogue and certificate counts are unchanged.
+not the universal L0 selection theorem or a solved native subclass. Progress
+for escaping exchanges and returns remains open. Catalogue and certificate
+counts are unchanged.
 
 The [solver-free replay](check_l0_nested_exchange.py) checks a contained
 exchange on the preserved native source: its marked side decreases from
@@ -5014,3 +5014,35 @@ These literal geometry and history witnesses are independent program
 checks, not kernel-certified fixtures. The
 [receipt](l0-nested-exchange-replay.json) keeps that distinction explicit.
 Replay with `python3 tools/fourcolor/classical/check_l0_nested_exchange.py --check`.
+
+### A supplied class minimum and its escaping exchange
+
+`KempeFaceRegionConnectivity.exists_component_region` supplies both connected
+facial shores of a whole actual Kempe component in the literal spherical
+rotation system. The argument uses boundary saturation: a nonempty facial
+boundary contained in one component must contain the entire component.
+Dual connectivity then identifies each putative shore piece with the whole
+shore. It retains the original quotient faces and all component edges.
+
+`L0MinimumMarkedRegion.trapped_class_supplies_minimum` selects a least-area
+side over complete source witnesses of all physically reachable canonical
+fields. Their histories may use all three pairs and closed components,
+leave the smaller-path domain and increase intermediate defects. The
+hypothetically blocked class supplies the initial canonical field; neither
+a favourable colouring nor a minimum is assumed.
+
+`marked_partner` preserves this same facial side under the marked red/blue
+switch. `minimum_rejects_nested_exchange` consumes strict descent: an actual
+boundary-neutral cross-pair exchange contained in the side and meeting the
+marked component would reconstruct a smaller reached witness. Finally,
+`trapped_class_supplies_escaping_exchange` applies the existing parity-based
+joint-cycle supplier at that minimum or its equal-area partner. It supplies
+an actual closed cross-pair component meeting the marked one, an exact
+source switch reading the literal exterior operation, and a nonempty
+facial side that is not contained in the minimum.
+
+This isolates the remaining geometry. Escaping the minimum is not a
+contradiction, a small primal edge cut, or successful colouring selection.
+The pentagonal/hexagonal hypotheses have not yet forced a useful exchange
+or resolved its returns. No native subclass, universal L0 repair, coverage
+entry or certificate dependency is discharged by this necessary condition.
