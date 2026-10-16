@@ -1036,7 +1036,7 @@ def yangMillsWilsonLocalReconstructionNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "SU2WilsonLargeField.conditional_plaquette_covariance_weighted_sum proves the full exp(eta dist)-weighted row bound for Cov(beta Vp,beta Vq) under ScaleTwo.conditionalLaw n beta 1 on four-dimensional tori of side 2(n+3). eta=originalPlaquetteSpatialRate, C=originalPlaquetteSpatialConstant and betaLF=thermalCouplingThreshold thermalReconstructionAmplitude are explicit positive constants before volume, beta>=betaLF and both plaquettes. The outer working radius is fixed; an auxiliary thermal cutoff sqrt(A/beta), A=2^1100, is contained in it. Exact pattern-dependent Haar elimination preserves the marks and physical bad-mask law, with generated normalizers and conditional means retained. Supported normalizer shells and the replica bad union give a combined weighted activity row at most 1/8. Disconnected replica terms cancel exactly; distinct-label support paths bound the connected contribution using original fourth moments. Nearby and diagonal terms use the original physical moment bound. exists_original_spatial_covariance_bounds records the quantifier order, and exists_conditional_plaquette_variance_pos supplies a positive-variance plaquette in every volume at beta>0. The measure is the original identity-fiber law, without whole-volume small-chart conditioning or Gaussian substitution."
-  nextObligation := "The retained-background average is now proved in SU2WilsonLargeField.Retained for the physical first-step plaquette marks. Control the covariance of transported means and extend these spatial estimates to actual generated densities and transported original observables at later scales. A vanishing spatially weighted Gaussian comparison error, positive-time heat-kernel implementation, all-order cumulants, weak-to-strong entrance and continuum construction remain separate."
+  nextObligation := "The retained-background average is now proved in SU2WilsonLargeField.Retained for the physical first-step plaquette marks. The second generated scale is now controlled in SU2WilsonLargeField.TwoScale. Control the covariance of transported means and extend the estimates to the third and later generated scales. A vanishing spatially weighted Gaussian comparison error, positive-time heat-kernel implementation, all-order cumulants, weak-to-strong entrance and continuum construction remain separate."
 
 /-- Spatial fluctuation reconstruction under the actual generated coarse law,
 with the absolute value inside the average and exact observable transport. -/
@@ -1045,7 +1045,16 @@ def yangMillsWilsonAveragedReconstructionNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "SU2WilsonLargeField.Retained.averaged_conditional_plaquette_covariance_weighted_sum proves the exp(eta dist)-weighted row of the coarse average of absolute Cov_conditional(beta Vp,beta Vq), for every four-dimensional torus of side 2(n+3) and beta>=retainedCouplingThreshold. The explicit positive rate averagedPlaquetteSpatialRate, finite constant averagedPlaquetteSpatialConstant and positive threshold precede volume, coupling and plaquette positions. The shared-background replica law is W(c,f)W(c,g)/(Z(c)Ztotal), preserving both original fine marginals and the inverse conditional partition. Actual full-Wilson source estimates pay physical fourth moments, relative defects and retained curvature witnesses. Protected good-region integration retains the common bad-pair reference, all local action and Haar corrections and generated normalizer shells. Their complete spatial support row is at most1/8. Disconnected selected terms cancel at each fixed retained background. A measurable sign of that fiber's covariance therefore retains the absolute value inside the coarse average. The marked connection estimate and near/diagonal moment bound give the full weighted row without global chart conditioning. exists_averaged_spatial_covariance_bounds records the quantifier order; exists_averaged_conditional_plaquette_variance_pos supplies a positive averaged variance in every volume at beta>0. plaquette_covariance_transport_remainder_weighted_sum bounds the exact difference between original fine covariance and covariance of the conditional expectations under the actual coarse law."
-  nextObligation := "Control covariance and spatial localization of the transported means, and prove stability for later generated non-Wilson densities with the actually transported original marks. The first-step averaged plaquette estimate is not a uniform-in-background bound or an arbitrary-observable estimate. Vanishing Gaussian comparison errors, positive-time heat-kernel blocking, all-order analytic cumulants, weak-to-strong entrance and nontrivial continuum reconstruction remain separate."
+  nextObligation := "The actual second-generated plaquette estimate is now proved in SU2WilsonLargeField.TwoScale. Control covariance and spatial localization of transported means and stability at the third and later generated scales. The first-step averaged plaquette estimate is not a uniform-in-background bound or an arbitrary-observable estimate. Vanishing Gaussian comparison errors, positive-time heat-kernel blocking, all-order analytic cumulants, weak-to-strong entrance and nontrivial continuum reconstruction remain separate."
+
+/-- Spatial control of the actual second discarded covariance at large beta,
+with exact two-step transport and a nonconstant gauge-invariant retained loop. -/
+def yangMillsWilsonSecondGeneratedReconstructionNode : YangMillsProofNode where
+  id := "yang-mills.rg.wilson-second-generated-reconstruction"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonLargeField.TwoScale.secondGenerated_conditional_covariance_weighted_sum proves a volume-uniform exp(eta2*d0)-weighted row for the absolute second discarded covariance of the actually transported original beta*Vp marks. The conditional law uses the full first generated Wilson density and the outer average is the exact second marginal, on four-dimensional tori of original side4(n+3). Explicit eta2>0, C2>0 and beta2>0 precede every volume, beta>=beta2 and insertion. The proof reconstructs the composite scale-four fiber, retaining direct reference curvature and changed-middle-bridge witnesses, compact holonomies, actual source costs, physical fourth moments and inverse conditional partitions. Disconnected replica contributions cancel at fixed coarse field before taking absolute averages. The exact conditional-covariance tower then gives eta2=min(compositeRate,firstRate), C2=compositeBudget+firstBudget and beta2=max(compositeThreshold,firstThreshold). Nearby and coincident insertions are included. plaquette_covariance_twoStep_remainder_weighted_sum bounds the total fine-to-second-coarse covariance change; covariance_twoStep_decomposition retains both discarded terms and the final transported covariance. twoStep_retainedWilsonLoop preserves an actual gauge-invariant nonconstant coarse Wilson-loop pullback at every coupling. This witness family is separate from the original fine plaquette family in the spatial row."
+  nextObligation := "Prove the third generated-scale spatial estimate with its actual transported marks and generated conditional measure, and control the covariance of transported means. The present envelope increases the budget and takes a no-larger rate and a no-smaller threshold; it gives no contraction or uniformity in elimination depth. A new composite three-level local coercivity estimate must include changes in both nested reference bridges, with its source and normalizer-shell costs paid under the actual law. Arbitrary-depth stability, vanishing Gaussian comparison errors, all-order response closure, weak-to-strong entrance and nontrivial continuum reconstruction remain separate."
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -1053,7 +1062,7 @@ def yangMillsStoppingScaleBridgeNode : YangMillsProofNode where
   id := "yang-mills.rg.physical-stopping-scale-bridge"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "SU2WilsonAssembly.ScaleTwo.StoppingScaleEntrance in WilsonDyadicObservableFlow fixes eta > 0 and 0 < rMin <= 2^j(k) a(k) <= rMax before cutoff and volume. The depth j(k) is independent of volume, and the certified small interaction reconstructs the actual integrated fine Wilson density including vacuum normalization. AnchoredObservableBound records exact local decompositions of projected marks with weighted support and anchor-distance budgets B,C. StoppingScaleEntrance.TransportControl additionally bounds their averaged conditional covariance by epsilon exp(-m D), with physical anchor separation at least D-delta and m = eta/rMax. uniform_transport_clustering proves |Cov_original(F,G)| <= (3 B C exp(m delta) + epsilon) exp(-m D), uniformly in cutoff and volume. Exact pullbacks have conditional-covariance error zero; general marks retain that term. covariance_eq_direct_add_scaleContributions exposes every discarded contribution at finite depth with its generated law and transported original marks. Centered gauge-invariant Wilson plaquettes have an explicit normalization z. At |beta| <= 1/(256 exp(32+12 eta)), conditionalCovariance_wilsonPlaquette_le bounds the first-step conditional covariance by 12 |z| |w| exp(24) exp(-eta(dist-2)), uniformly in volume and retained fields. This includes nearby and coincident plaquettes. covarianceRemainder_le_of_scaleBounds sums actual per-scale bounds A exp(-eta D/(2^i a)) independently of depth at bounded stopping spacing, with uniform original amplitude bounds handling contacts. The second generated law now has a proved bound on the actually transported original plaquettes: at |beta| <= beta2(eta) = 1/(256 exp(64+56 eta)), expectation_secondGeneratedCovariance_wilsonPlaquette_le gives 24 |z| |w| exp(48) exp(-eta(dist-6)). The full first logarithm includes every effectiveInteraction term and its vacuum, and the signed two-step identity retains the transported first remainder. twoScaleCovariance_wilsonPlaquette_physical_le supplies the same per-scale amplitude 24 |z| |w| exp(48+6 eta) for both steps; twoStepRemainder_wilsonPlaquette_physical_le instantiates the physical depth-sum theorem at depth two. Independently, sum_abs_wilsonPlaquette_scales_le proves an absolute budget at most (z^2+w^2)/2 at every real beta and every finite depth, without spatial decay. Uniform spatial estimates at later generated scales and the final anchored budgets remain hypotheses; none of these results gives them along a beta-to-infinity trajectory. strongCouplingEntrance constructs a nonempty example with fixed small beta, a(k)=2^(-k), depth k, and stopping spacing one. WeakCouplingEntranceObligation separately requires a(k) to tend to zero and beta(k) to infinity; its existence is not proved."
+  evidence := "SU2WilsonAssembly.ScaleTwo.StoppingScaleEntrance in WilsonDyadicObservableFlow fixes eta > 0 and 0 < rMin <= 2^j(k) a(k) <= rMax before cutoff and volume. The depth j(k) is independent of volume, and the certified small interaction reconstructs the actual integrated fine Wilson density including vacuum normalization. AnchoredObservableBound records exact local decompositions of projected marks with weighted support and anchor-distance budgets B,C. StoppingScaleEntrance.TransportControl additionally bounds their averaged conditional covariance by epsilon exp(-m D), with physical anchor separation at least D-delta and m = eta/rMax. uniform_transport_clustering proves |Cov_original(F,G)| <= (3 B C exp(m delta) + epsilon) exp(-m D), uniformly in cutoff and volume. Exact pullbacks have conditional-covariance error zero; general marks retain that term. covariance_eq_direct_add_scaleContributions exposes every discarded contribution at finite depth with its generated law and transported original marks. Centered gauge-invariant Wilson plaquettes have an explicit normalization z. At |beta| <= 1/(256 exp(32+12 eta)), conditionalCovariance_wilsonPlaquette_le bounds the first-step conditional covariance by 12 |z| |w| exp(24) exp(-eta(dist-2)), uniformly in volume and retained fields. This includes nearby and coincident plaquettes. covarianceRemainder_le_of_scaleBounds sums actual per-scale bounds A exp(-eta D/(2^i a)) independently of depth at bounded stopping spacing, with uniform original amplitude bounds handling contacts. The second generated law now has a proved bound on the actually transported original plaquettes: at |beta| <= beta2(eta) = 1/(256 exp(64+56 eta)), expectation_secondGeneratedCovariance_wilsonPlaquette_le gives 24 |z| |w| exp(48) exp(-eta(dist-6)). The full first logarithm includes every effectiveInteraction term and its vacuum, and the signed two-step identity retains the transported first remainder. twoScaleCovariance_wilsonPlaquette_physical_le supplies the same per-scale amplitude 24 |z| |w| exp(48+6 eta) for both steps; twoStepRemainder_wilsonPlaquette_physical_le instantiates the physical depth-sum theorem at depth two. Independently, sum_abs_wilsonPlaquette_scales_le proves an absolute budget at most (z^2+w^2)/2 at every real beta and every finite depth, without spatial decay. Independent large-beta reconstruction now controls the first two discarded physical plaquette contributions, including their actually transported original marks, in SU2WilsonLargeField.TwoScale. Uniform spatial estimates at arbitrary generated depth and the final anchored budgets remain hypotheses; a fixed two-step result does not supply a complete beta-to-infinity trajectory. strongCouplingEntrance constructs a nonempty example with fixed small beta, a(k)=2^(-k), depth k, and stopping spacing one. WeakCouplingEntranceObligation separately requires a(k) to tend to zero and beta(k) to infinity; its existence is not proved."
   nextObligation := "Supply weak-coupling entrance and uniform anchored budgets for the transported original marks. On every actual generated conditional law, prove a volume- and cutoff-uniform averaged covariance estimate at that scale, sufficient for directRemainder_le_of_physicalScaleBounds. The final marginal alone does not supply it. Keep cutoff-dependent observable normalization and ultraviolet contacts explicit. Prove a nontrivial continuum limit and reconstruction; finite-cutoff nonzero observables and physical clustering alone do not establish them."
 
 /-- OUR lattice reflection positivity of the Wilson-type measure (site
@@ -1166,6 +1175,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsWilsonSmallFieldNode
   , yangMillsWilsonLocalReconstructionNode
   , yangMillsWilsonAveragedReconstructionNode
+  , yangMillsWilsonSecondGeneratedReconstructionNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
   , yangMillsStrongCouplingTransferGapNode
@@ -2366,6 +2376,47 @@ theorem currentYangMillsAveragedReconstruction_packet :
 #print axioms currentYangMillsAveragedReconstruction_packet
 
 end AveragedReconstruction
+
+section SecondGeneratedReconstruction
+open SU2WilsonLargeField.TwoScale SU2WilsonAssembly.ScaleTwo WilsonDyadicGeometry StrongCouplingCrossing MeasureTheory
+open scoped BigOperators Classical
+set_option backward.isDefEq.respectTransparency false
+
+/-- The actual second discarded covariance, total two-step covariance change
+and a nonconstant retained loop, with all constants independent of volume. -/
+theorem currentYangMillsSecondGeneratedReconstruction_packet :
+    (0<secondGeneratedSpatialRate ∧ 0<secondGeneratedSpatialConstant ∧
+      0<secondGeneratedCouplingThreshold) ∧
+    (∀β : ℝ,secondGeneratedCouplingThreshold≤β → ∀n : ℕ,
+      ∀p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      (∑q : Plaquette 4 (doubleIndex (doubleIndex n)),
+        Real.exp (secondGeneratedSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+          (∫c,|_root_.ProbabilityTheory.covariance
+            (fun f=>projected (doubleIndex n) β (β • plaquetteAction p) (scaleAssemble n 1 c f))
+            (fun f=>projected (doubleIndex n) β (β • plaquetteAction q) (scaleAssemble n 1 c f))
+            (directConditionalLaw n 1 (coarseDensity (doubleIndex n) β) c)|
+            ∂directLaw n 2 (fineDensity (doubleIndex n) β)))≤secondGeneratedSpatialConstant) ∧
+    (∀β : ℝ,retainedCouplingThreshold≤β → ∀n : ℕ,
+      ∀p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      (∑q : Plaquette 4 (doubleIndex (doubleIndex n)),
+        Real.exp (averagedPlaquetteSpatialRate*WilsonMaxwellBlock.Spatial.separation p q)*
+          |_root_.ProbabilityTheory.covariance (β • plaquetteAction p : C(FineConfig (doubleIndex n),ℝ))
+              (β • plaquetteAction q : C(FineConfig (doubleIndex n),ℝ)) (fineLaw (doubleIndex n) β)-
+            _root_.ProbabilityTheory.covariance
+              (directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) (β • plaquetteAction p))
+              (directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) (β • plaquetteAction q))
+              (directLaw n 2 (fineDensity (doubleIndex n) β))|)≤averagedPlaquetteSpatialConstant) ∧
+    (∀β : ℝ,∀n : ℕ,∀p : Plaquette 4 n,∀r : ℝ,
+      directProject n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β)
+        (scaleLift n 2 (SU2BoundaryResponse.plaquetteTrace p))≠ContinuousMap.const _ r):=by
+  exact ⟨⟨secondGeneratedSpatialRate_pos,secondGeneratedSpatialConstant_pos,
+    secondGeneratedCouplingThreshold_pos⟩,
+    fun _ hβ n p=>secondGenerated_conditional_covariance_weighted_sum n hβ p,
+    fun _ hβ n p=>plaquette_covariance_twoStep_remainder_weighted_sum n hβ p,
+    fun β n p r=>(twoStep_retainedWilsonLoop n β p).2.2 r⟩
+
+#print axioms currentYangMillsSecondGeneratedReconstruction_packet
+end SecondGeneratedReconstruction
 
 end YangMills
 end QuantumTheory
