@@ -54,8 +54,9 @@ the scalar almost everywhere and in local mean square.
 convergence of both recovery and the actual commutator over finite
 space-time cylinders. These statements use chosen measurable
 representatives with uniform spatial bounds and the weak divergence
-identity at every time; their construction from the paper's
-almost-everywhere Sobolev hypotheses remains an explicit adapter.
+identity almost everywhere on the cylinder's time domain. Constructing
+these representatives from the paper's almost-everywhere Sobolev
+hypotheses remains an explicit adapter.
 `CIVPartialDiffusion` differentiates the genuine convolution in a selected
 family of directions. `CIVWeakTimeEquation` derives its weak time equation
 by testing the distributional PDE against a temporal test times a spatial
@@ -105,9 +106,21 @@ the complete commutator bill, times an exponential. Its coefficient is
 `D + 3 U / 2`, where `D` bounds the weak drift divergence and `U` bounds
 the scalar. Both this coefficient and the error ball of radius `U / σ`
 are independent of the smoothing radius. No energy inequality is assumed.
-Removing the smoothing and adapting the paper's almost-everywhere Sobolev
-hypotheses remain explicit obligations. These comparison ingredients do
-not supply an original-data bound for arbitrary Navier--Stokes histories.
+`CIVComparisonLimit` removes the smoothing using almost-everywhere
+convolution recovery and dominated convergence on that fixed error ball.
+The commutator bill vanishes using weak divergence only on the equation's
+time domain. A countable family of kernels supplies common initial traces;
+a countable sequence of positive slopes removes the growing barrier.
+Applying the actual weak equation to the negative scalar then proves the
+two-sided comparison: for almost every initial time, every essential
+initial bound controls almost every later slice. The constant in the
+conclusion is the initial bound, not the larger assumed uniform bound.
+These statements still use bounded chosen representatives on the real
+time line and spatially Lipschitz drift. Adapting the paper's
+almost-everywhere Sobolev hypotheses, localizing the representatives in
+time, and deriving the ancient-decay consequence remain explicit
+obligations. The comparison does not supply an original-data bound for
+arbitrary Navier--Stokes histories.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a

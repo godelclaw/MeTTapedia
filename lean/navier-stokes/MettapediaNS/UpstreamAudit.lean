@@ -13,6 +13,7 @@ import MettapediaNS.CIVCubicTime
 import MettapediaNS.CIVMollifiedEnergy
 import MettapediaNS.CIVSpaceTimeEnergy
 import MettapediaNS.CIVIntegratedComparison
+import MettapediaNS.CIVComparisonLimit
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1677,6 +1678,7 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.stronglyMeasurable_kernel_pairing
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.stronglyMeasurable_commutator
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.tendsto_cylinder_integral_sq_commutator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing.tendsto_cylinder_integral_sq_commutator_of_ae_divergence
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPartialDiffusion.directional_smooth
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPartialDiffusion.directional_compact
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPartialDiffusion.partialLaplacian_smooth
@@ -1759,3 +1761,8 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVIntegratedComparison.continuousOn_cubic_excess
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVIntegratedComparison.commutator_square_intervalIntegrable
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVIntegratedComparison.weak_solution_has_integrated_comparison
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.growing_excess_convolution_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_growing_comparison
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_upper_comparison
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_neg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonLimit.weak_solution_abs_comparison

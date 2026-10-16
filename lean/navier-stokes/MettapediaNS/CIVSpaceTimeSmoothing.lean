@@ -34,7 +34,8 @@ private theorem cylinder_convergence {ι : Type*} {l : Filter ι}
     {ρ : Measure T} {J : Set T} {s : Set E}
     (hFm : ∀ i, StronglyMeasurable (uncurry (F i)))
     (hFb : ∀ i t x, |F i t x| ≤ K)
-    (hlim : ∀ t, Tendsto (fun i => ∫ x in s, (F i t x)^2 ∂μ) l (𝓝 0))
+    (hlim : ∀ᵐ t ∂ρ.restrict J,
+      Tendsto (fun i => ∫ x in s, (F i t x)^2 ∂μ) l (𝓝 0))
     (hJ : ρ J ≠ ⊤) (hs : μ s ≠ ⊤) :
     Tendsto (fun i => ∫ t in J, ∫ x in s, (F i t x)^2 ∂μ ∂ρ) l (𝓝 0) := by
   have hGm : ∀ i, StronglyMeasurable (fun t => ∫ x in s, (F i t x)^2 ∂μ) :=
@@ -57,7 +58,7 @@ private theorem cylinder_convergence {ι : Type*} {l : Filter ι}
     (fun _ => μ.real s * K^2)
     (Eventually.of_forall fun i => (hGm i).aestronglyMeasurable)
     (Eventually.of_forall fun i => Eventually.of_forall (hGb i))
-    (integrableOn_const (C := μ.real s * K^2) hJ) (Eventually.of_forall hlim)
+    (integrableOn_const (C := μ.real s * K^2) hJ) hlim
   simpa only [integral_zero] using h
 
 /-- Spatial smoothing preserves joint measurability of a scalar history. -/
@@ -91,8 +92,8 @@ theorem tendsto_cylinder_integral_sq_convolution_sub
     exact (abs_sub _ _).trans (by
       have hk := convolution_bound (r i) (hrpos i) (hq t) hM (hqb t) x
       linarith [hqb t x])
-  · intro t
-    exact tendsto_integral_sq_convolution_sub hrpos hr (hq t) hM (hqb t) hs
+  · exact Eventually.of_forall fun t =>
+      tendsto_integral_sq_convolution_sub hrpos hr (hq t) hM (hqb t) hs
   · exact hJ
   · exact hs
 
@@ -152,10 +153,10 @@ theorem stronglyMeasurable_commutator
   rw [he]
   exact stronglyMeasurable_kernel_pairing hBm hdm hqm hη
 
-/-- The concrete spatial commutator vanishes in squared integral over
-every finite time-space cylinder, with uniform drift and scalar bounds.
-No time-regularity assumption or convergence hypothesis is supplied. -/
-theorem tendsto_cylinder_integral_sq_commutator
+/-- The concrete commutator vanishes on a finite cylinder when the weak
+divergence identity holds almost everywhere on its time domain. No
+divergence identity outside that time domain is required. -/
+theorem tendsto_cylinder_integral_sq_commutator_of_ae_divergence
     {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated] {r : ι → ℝ}
     (hrpos : ∀ i, 0 < r i) (hr : Tendsto r l (𝓝 0))
     {B : T → E → E} {d q : T → E → ℝ} {L : ℝ≥0} {D M : ℝ}
@@ -164,7 +165,7 @@ theorem tendsto_cylinder_integral_sq_commutator
     (hqm : Measurable (uncurry q))
     (hB : ∀ t, LipschitzWith L (B t)) (hD : 0 ≤ D) (hM : 0 ≤ M)
     (hd : ∀ t, LocallyIntegrable (d t) μ) (hdb : ∀ t y, |d t y| ≤ D)
-    (hdiv : ∀ t, HasWeakDivergence (B t) (d t) μ)
+    (hdiv : ∀ᵐ t ∂ρ.restrict J, HasWeakDivergence (B t) (d t) μ)
     (hq : ∀ t, LocallyIntegrable (q t) μ) (hqb : ∀ t y, |q t y| ≤ M)
     (hJ : ρ J ≠ ⊤) (hs : μ s ≠ ⊤) :
     Tendsto (fun i => ∫ t in J, ∫ x in s,
@@ -185,9 +186,30 @@ theorem tendsto_cylinder_integral_sq_commutator
       (kernel_tsupport (μ := μ) (r i) (hrpos i)).subset
       (fun x z => (ha (r i) (hrpos i) x z).1)
       (fun x z => (ha (r i) (hrpos i) x z).2) x
-  have hlim : ∀ t, Tendsto (fun i => ∫ x in s, (F i t x)^2 ∂μ) l (𝓝 0) := fun t =>
-    tendsto_integral_sq_commutator hrpos hr (hB t) hD hM (hd t) (hdb t)
-      (hdiv t) (hq t) (hqb t) hs
+  have hlim : ∀ᵐ t ∂ρ.restrict J,
+      Tendsto (fun i => ∫ x in s, (F i t x)^2 ∂μ) l (𝓝 0) :=
+    hdiv.mono fun t ht => tendsto_integral_sq_commutator hrpos hr (hB t) hD hM
+      (hd t) (hdb t) ht (hq t) (hqb t) hs
   exact cylinder_convergence hFm hFb hlim hJ hs
+
+/-- The global-divergence formulation is a specialization of the local
+time-domain result. Existing callers retain their interface. -/
+theorem tendsto_cylinder_integral_sq_commutator
+    {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated] {r : ι → ℝ}
+    (hrpos : ∀ i, 0 < r i) (hr : Tendsto r l (𝓝 0))
+    {B : T → E → E} {d q : T → E → ℝ} {L : ℝ≥0} {D M : ℝ}
+    {ρ : Measure T} {J : Set T} {s : Set E}
+    (hBm : Measurable (uncurry B)) (hdm : Measurable (uncurry d))
+    (hqm : Measurable (uncurry q))
+    (hB : ∀ t, LipschitzWith L (B t)) (hD : 0 ≤ D) (hM : 0 ≤ M)
+    (hd : ∀ t, LocallyIntegrable (d t) μ) (hdb : ∀ t y, |d t y| ≤ D)
+    (hdiv : ∀ t, HasWeakDivergence (B t) (d t) μ)
+    (hq : ∀ t, LocallyIntegrable (q t) μ) (hqb : ∀ t y, |q t y| ≤ M)
+    (hJ : ρ J ≠ ⊤) (hs : μ s ≠ ⊤) :
+    Tendsto (fun i => ∫ t in J, ∫ x in s,
+      (transportCommutator (μ := μ) (B t) (d t)
+        (kernel μ (r i) (hrpos i)) (q t) x)^2 ∂μ ∂ρ) l (𝓝 0) :=
+  tendsto_cylinder_integral_sq_commutator_of_ae_divergence hrpos hr hBm hdm hqm
+    hB hD hM hd hdb (Eventually.of_forall hdiv) hq hqb hJ hs
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVSpaceTimeSmoothing
