@@ -79,9 +79,15 @@ smoothing, transfers the uniform bound to the representative, and proves
 initial vanishing and a uniform compact support for the positive excess.
 `CIVPositivePartTime` derives its exact squared-excess time identity from
 the actual weak PDE, retaining the moving barrier's speed and allowing
-crossings. Localization to the paper's almost-everywhere Sobolev
-hypotheses, spatial energy integration and the complete weak comparison
-remain explicit obligations.
+crossings. `CIVCubicTime` gives the corresponding cubic identity.
+`CIVCubicEntropy` proves the C1 multiplier calculus through zero excess,
+spatial integration by parts for the selected diffusion directions, and
+the exact transport contribution of the weak drift divergence. Its
+pointwise commutator price uses the supplied uniform scalar bound.
+Combining these ingredients into the space-time comparison, removing the
+smoothing, and adapting the paper's almost-everywhere Sobolev hypotheses
+remain explicit obligations. These comparison ingredients do not supply
+an original-data bound for arbitrary Navier--Stokes histories.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a

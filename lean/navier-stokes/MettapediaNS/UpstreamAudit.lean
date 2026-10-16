@@ -9,6 +9,7 @@ import MettapediaNS.CIVSmoothedTimeBound
 import MettapediaNS.CIVCommonTimeRepresentative
 import MettapediaNS.CIVComparisonTrace
 import MettapediaNS.CIVPositivePartTime
+import MettapediaNS.CIVCubicTime
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1715,3 +1716,18 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPositivePartTime.positive_square_increment
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPositivePartTime.affine_barrier_increment
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPositivePartTime.weak_solution_has_excess_time_identity
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.hasDerivAt_positive_square
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.contDiff_positive_square
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.hasDerivAt_positive_cube
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.contDiff_positive_cube
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.fderiv_positive_square
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.fderiv_positive_cube
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.integral_positive_square_second_directional
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.integral_positive_square_partialLaplacian
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.integral_cubic_transport
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicEntropy.cubic_error_price
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.positive_cube_rate_intervalIntegrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.positive_cube_increment
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.affine_barrier_increment
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.weak_solution_has_cubic_time_identity
