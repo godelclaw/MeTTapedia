@@ -7534,3 +7534,533 @@ theorem contDiffAt_frozenLogPartition (n : ℕ) (β : ℝ) {r : ℝ}
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.RelativeBackground
 
 end
+
+
+/-! ## Local geometry and mixing of the joint two-scale chart
+
+Both coordinate families retain their original fine-lattice positions.
+Local reference curvature suffices for the frozen-region estimates; no
+whole-volume small-field event is assumed.
+-/
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1800000
+set_option maxRecDepth 3000
+set_option synthInstance.maxSize 512
+noncomputable section
+open scoped BigOperators Classical Quaternion ContDiff
+open MeasureTheory Set
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.TwoScale
+open SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonAssembly.ScaleTwo
+open SU2WilsonAssembly.ScaleTwo.TreeGauge WilsonDyadicGeometry StrongCouplingCrossing WilsonBlockGauge WilsonMaxwellBlock
+
+abbrev Coordinate (n : ℕ) :=CoTreeLink n ⊕ CoTreeLink (doubleIndex n)
+local instance (n : ℕ) : Fintype (Coordinate n) :=
+  ⟨Finset.univ.disjSum Finset.univ,by rintro (i|i) <;> simp⟩
+
+def coordinatePosition (n : ℕ) : Coordinate n → Link 4 (doubleIndex (doubleIndex n)) :=
+  Sum.elim (fun l => blockEdge l.val.val 1) (fun l => l.val.val)
+
+lemma coordinatePosition_injective (n : ℕ) : Function.Injective (coordinatePosition n) := by
+  intro i j hij
+  cases i with
+  | inl l =>
+    cases j with
+    | inl k =>
+      have h:=congrArg Prod.fst (@blockEdge_injective 4 (doubleIndex n)
+        (l.val.val,1) (k.val.val,1) hij)
+      exact congrArg Sum.inl (Subtype.ext (Subtype.ext h))
+    | inr k =>
+      have h : k.val.val∈Set.range (blockPair (d:=4) (n:=doubleIndex n)) :=
+        ⟨Sum.inr l.val.val,hij⟩
+      exact (k.val.property h).elim
+  | inr l =>
+    cases j with
+    | inl k =>
+      have h : l.val.val∈Set.range (blockPair (d:=4) (n:=doubleIndex n)) :=
+        ⟨Sum.inr k.val.val,hij.symm⟩
+      exact (l.val.property h).elim
+    | inr k => exact congrArg Sum.inr (Subtype.ext (Subtype.ext hij))
+
+def lowerPlaquette {n : ℕ} (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+    Plaquette 4 (doubleIndex n) := (lowerSite p.1,p.2)
+
+lemma lower_linkAt_mem_support {n : ℕ} (p : Plaquette 4 (doubleIndex (doubleIndex n))) (i : Fin 4) :
+    (lowerSite (linkAt p i).1,(linkAt p i).2)∈support (lowerPlaquette p) := by
+  apply Finset.mem_image.mpr
+  have he : ∃j : Fin 4,(lowerSite (linkAt p i).1,(linkAt p i).2)=linkAt (lowerPlaquette p) j := by
+    fin_cases i
+    · exact ⟨0,rfl⟩
+    · by_cases h : parity p.1 p.2.1.1=1
+      · exact ⟨1,by simp [linkAt,lowerPlaquette,lowerSite_add_step,h]⟩
+      · exact ⟨3,by simp [linkAt,lowerPlaquette,lowerSite_add_step,h]⟩
+    · by_cases h : parity p.1 p.2.1.2=1
+      · exact ⟨2,by simp [linkAt,lowerPlaquette,lowerSite_add_step,h]⟩
+      · exact ⟨0,by simp [linkAt,lowerPlaquette,lowerSite_add_step,h]⟩
+    · exact ⟨3,rfl⟩
+  obtain ⟨j,hj⟩:=he
+  exact ⟨j,Finset.mem_univ _,hj.symm⟩
+
+def coordinateColour (n : ℕ) : Coordinate n → Fin 2 × (Fin 4 × ZMod 2) :=
+  Sum.elim (fun l => (0,linkColour l.val.val)) (fun l => (1,linkColour l.val.val))
+
+def coordinateSupport (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n))) : Finset (Coordinate n) :=
+  Finset.univ.filter (fun j => match j with
+    | Sum.inl l => l.val.val∈support (lowerPlaquette p)
+    | Sum.inr l => l.val.val∈support p)
+
+lemma coordinate_eq_of_colour_eq_of_mem_support (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n)))
+    {i j : Coordinate n} (hi : i∈coordinateSupport n p) (hj : j∈coordinateSupport n p)
+    (hcol : coordinateColour n i=coordinateColour n j) : i=j := by
+  cases i with
+  | inl l =>
+    cases j with
+    | inl k =>
+      apply congrArg Sum.inl
+      apply coTree_eq_of_colour_eq_of_mem_support n (lowerPlaquette p)
+      · simpa only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and] using hi
+      · simpa only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and] using hj
+      · exact congrArg Prod.snd hcol
+    | inr k =>
+      have h : (0 : Fin 2)=1 :=congrArg Prod.fst hcol
+      exact (by decide : (0:Fin 2)≠1) h |>.elim
+  | inr l =>
+    cases j with
+    | inl k =>
+      have h : (1 : Fin 2)=0 :=congrArg Prod.fst hcol
+      exact (by decide : (1:Fin 2)≠0) h |>.elim
+    | inr k =>
+      apply congrArg Sum.inr
+      apply coTree_eq_of_colour_eq_of_mem_support (doubleIndex n) p
+      · simpa only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and] using hi
+      · simpa only [coordinateSupport,Finset.mem_filter,Finset.mem_univ,true_and] using hj
+      · exact congrArg Prod.snd hcol
+
+lemma card_coordinateColours : Fintype.card (Fin 2 × (Fin 4 × ZMod 2))=16 :=by
+  simp
+
+lemma plaquetteField_congr (n : ℕ) (p : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (A B : LogPair n)
+    (hAB : ∀j∈coordinateSupport n p,Sum.elim A.1 A.2 j=Sum.elim B.1 B.2 j) :
+    plaquetteField n p A=plaquetteField n p B := by
+  have h1 : SU2WilsonSmallField.plaquetteField n (lowerPlaquette p) A.1=
+      SU2WilsonSmallField.plaquetteField n (lowerPlaquette p) B.1 := by
+    apply SU2WilsonSmallField.plaquetteField_congr
+    intro l hl
+    exact hAB (Sum.inl l) (by simp [coordinateSupport,hl])
+  have h2 : SU2WilsonSmallField.plaquetteField (doubleIndex n) p A.2=
+      SU2WilsonSmallField.plaquetteField (doubleIndex n) p B.2 := by
+    apply SU2WilsonSmallField.plaquetteField_congr
+    intro l hl
+    exact hAB (Sum.inr l) (by simp [coordinateSupport,hl])
+  have hf (i : Fin 4) : fineField n A (linkAt p i)=fineField n B (linkAt p i) :=
+    congrFun h2 i
+  have hm (i : Fin 4) : middleField n A (linkAt p i)=middleField n B (linkAt p i) := by
+    obtain ⟨j,_,hj⟩:=Finset.mem_image.mp (lower_linkAt_mem_support p i)
+    have he:=congrFun h1 j
+    simp only [SU2WilsonSmallField.plaquetteField_apply,hj] at he
+    simp only [middleField,ContinuousLinearMap.pi_apply]
+    split_ifs
+    · exact he
+    · rfl
+  rw [plaquetteField_apply,plaquetteField_apply]
+  simp only [hf,hm]
+
+lemma dist_parent_anchor_le (n : ℕ) (l : Link 4 (doubleIndex (doubleIndex n))) :
+    dist l (blockEdge (lowerSite l.1,l.2) 1)≤2 := by
+  have ha : blockEdge (lowerSite l.1,l.2) 1=
+      (embed (lowerSite l.1) (WilsonMaxwellBlock.Cell.corner (Pi.single l.2 (1:Fin 2))),l.2) := by
+    rw [blockEdge_one]
+    apply Prod.ext
+    · funext i
+      by_cases hi : i=l.2
+      · subst i
+        simp [embed,WilsonMaxwellBlock.Cell.corner_apply,doubleSite,step]
+      · simp [embed,WilsonMaxwellBlock.Cell.corner_apply,doubleSite,step,hi]
+    · rfl
+  rw [ha]
+  simpa only [embed_lowerSite_parity] using
+    dist_embed_le_two (lowerSite l.1) (WilsonMaxwellBlock.Cell.corner (parity l.1))
+      (WilsonMaxwellBlock.Cell.corner (Pi.single l.2 (1:Fin 2))) l.2 l.2
+
+
+lemma dist_parent_zero_le (n : ℕ) (l : Link 4 (doubleIndex (doubleIndex n))) :
+    dist l (blockEdge (lowerSite l.1,l.2) 0)≤2 := by
+  have h := dist_embed_le_two (lowerSite l.1)
+    (WilsonMaxwellBlock.Cell.corner (parity l.1)) (0 : Fin 4 → Fin 3) l.2 l.2
+  have hz : embed (lowerSite l.1) (0 : Fin 4 → Fin 3)=doubleSite (lowerSite l.1) :=by
+    funext i
+    simp [embed,doubleSite]
+  rw [hz] at h
+  simpa only [embed_lowerSite_parity,blockEdge_zero] using h
+
+lemma coordinateSupport_position_dist_le (n : ℕ)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (j : Coordinate n)
+    (hj : j∈coordinateSupport n p) :
+    dist (coordinatePosition n j) (linkAt p 0)≤5 := by
+  cases j with
+  | inl l =>
+    have hl : l.val.val∈support (lowerPlaquette p) :=by simpa [coordinateSupport] using hj
+    obtain ⟨i,_,hi⟩:=Finset.mem_image.mp hl
+    have h1:=dist_blockEdge_halves_le l.val.val
+    have h2:=dist_blockEdge_zero l.val.val (linkAt (lowerPlaquette p) 0)
+    have h3:=WilsonMaxwellBlock.Spatial.dist_boundary_le (lowerPlaquette p) i 0
+    rw [hi] at h3
+    have h4:=dist_parent_zero_le n (linkAt p 0)
+    have he : (lowerSite (linkAt p 0).1,(linkAt p 0).2)=linkAt (lowerPlaquette p) 0:=rfl
+    rw [he] at h4
+    have ht:=dist_triangle4 (blockEdge l.val.val 1) (blockEdge l.val.val 0)
+      (blockEdge (linkAt (lowerPlaquette p) 0) 0) (linkAt p 0)
+    rw [dist_comm (blockEdge l.val.val 0) (blockEdge l.val.val 1)] at h1
+    rw [dist_comm (linkAt p 0) (blockEdge (linkAt (lowerPlaquette p) 0) 0)] at h4
+    change dist (blockEdge l.val.val 1) (linkAt p 0)≤5
+    linarith
+  | inr l =>
+    have hl : l.val.val∈support p :=by simpa [coordinateSupport] using hj
+    obtain ⟨i,_,hi⟩:=Finset.mem_image.mp hl
+    have hd:=WilsonMaxwellBlock.Spatial.dist_boundary_le p i 0
+    rw [hi] at hd
+    exact hd.trans (by norm_num)
+
+lemma coordinateSupport_dist_le (n : ℕ)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) {i j : Coordinate n}
+    (hi : i∈coordinateSupport n p) (hj : j∈coordinateSupport n p) :
+    dist (coordinatePosition n i) (coordinatePosition n j)≤10 := by
+  have ht:=dist_triangle (coordinatePosition n i) (linkAt p 0) (coordinatePosition n j)
+  rw [dist_comm (linkAt p 0)] at ht
+  linarith [coordinateSupport_position_dist_le n p i hi,coordinateSupport_position_dist_le n p j hj]
+
+open Mettapedia.ProbabilityTheory.LogConcave
+
+def coordinatePair (n : ℕ) : (Coordinate n → Vector) ≃L[ℝ] LogPair n :=
+  ContinuousLinearEquiv.sumPiEquivProdPi ℝ _ _ (fun _ => Vector)
+
+@[simp] lemma coordinatePair_fst (n : ℕ) (A : Coordinate n → Vector) (l : CoTreeLink n) :
+    (coordinatePair n A).1 l=A (Sum.inl l) :=rfl
+@[simp] lemma coordinatePair_snd (n : ℕ) (A : Coordinate n → Vector) (l : CoTreeLink (doubleIndex n)) :
+    (coordinatePair n A).2 l=A (Sum.inr l) :=rfl
+
+lemma norm_coordinatePair (n : ℕ) (A : Coordinate n → Vector) : ‖coordinatePair n A‖=‖A‖ :=by
+  apply le_antisymm
+  · rw [Prod.norm_def]
+    apply max_le
+    · exact (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr (fun l => norm_le_pi_norm A (Sum.inl l))
+    · exact (pi_norm_le_iff_of_nonneg (norm_nonneg A)).mpr (fun l => norm_le_pi_norm A (Sum.inr l))
+  · apply (pi_norm_le_iff_of_nonneg (norm_nonneg (coordinatePair n A))).mpr
+    rintro (l|l)
+    · exact (norm_le_pi_norm (coordinatePair n A).1 l).trans (norm_fst_le _)
+    · exact (norm_le_pi_norm (coordinatePair n A).2 l).trans (norm_snd_le _)
+
+lemma coordinatePair_energy (n : ℕ) (A : Coordinate n → Vector) :
+    (∑l : CoTreeLink n,‖(coordinatePair n A).1 l‖^2)+
+      (∑l : CoTreeLink (doubleIndex n),‖(coordinatePair n A).2 l‖^2)=∑j,‖A j‖^2 :=by
+  simp only [Fintype.sum_sum_type,coordinatePair_fst,coordinatePair_snd]
+
+lemma plaquetteField_insert_eq_zero (n : ℕ) (s : Finset (Coordinate n))
+    (p : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (hn : ¬∃j∈s,j∈coordinateSupport n p) (h : s → Vector) :
+    plaquetteField n p (coordinatePair n (insertCoordinates s h))=0 :=by
+  apply (plaquetteField_congr n p (coordinatePair n (insertCoordinates s h)) 0 ?_).trans (map_zero _)
+  intro j hj
+  have hs : j∉s:=fun hs => hn ⟨j,hs,hj⟩
+  cases j <;> simp [insertCoordinates_apply,hs]
+
+lemma configuration_eq_of_near (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (A B : Coordinate n → Vector) (l : Link 4 (doubleIndex (doubleIndex n)))
+    (hAB : ∀j : Coordinate n,dist (coordinatePosition n j) l≤2→A j=B j) :
+    configuration n c v w (coordinatePair n A) l=configuration n c v w (coordinatePair n B) l :=by
+  have hf : fineField n (coordinatePair n A) l=fineField n (coordinatePair n B) l :=by
+    apply extendField_congr_at
+    intro j hj
+    exact hAB (Sum.inr j) (by simp [coordinatePosition,hj])
+  have hm : middleField n (coordinatePair n A) l=middleField n (coordinatePair n B) l :=by
+    simp only [middleField,ContinuousLinearMap.pi_apply]
+    split_ifs
+    · apply extendField_congr_at
+      intro j hj
+      apply hAB (Sum.inl j)
+      change dist (blockEdge j.val.val 1) l≤2
+      rw [hj,dist_comm]
+      exact dist_parent_anchor_le n l
+    · rfl
+  simp only [configuration_eq,hf,hm]
+
+/-- The reference need only have small curvature near the integrated coordinates. -/
+structure CurvatureAdmissible (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) : Prop where
+  plaquette : ∀p,(∃j∈s,j∈coordinateSupport n p)→curvatureSize n c v w p≤curvatureRadius
+  bridge : ∀p : Plaquette 4 (doubleIndex n),
+    (∃j∈s,dist (coordinatePosition n j) (blockPlaquetteBridge p)≤2)→
+      length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600
+
+lemma CurvatureAdmissible.mono {n : ℕ} {c : CoarseConfig n} {v : Field n} {w : Field (doubleIndex n)}
+    {s t : Finset (Coordinate n)} (hc : CurvatureAdmissible n c v w s) (ht : t⊆s) :
+    CurvatureAdmissible n c v w t :=by
+  constructor
+  · rintro p ⟨j,hj,hp⟩
+    exact hc.plaquette p ⟨j,ht hj,hp⟩
+  · rintro p ⟨j,hj,hp⟩
+    exact hc.bridge p ⟨j,ht hj,hp⟩
+
+lemma CurvatureAdmissible.insert (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (hc : CurvatureAdmissible n c v w s) (h : s → Vector)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n)))
+    (hp : plaquetteField n p (coordinatePair n (insertCoordinates s h))≠0) :
+    curvatureSize n c v w p≤curvatureRadius :=by
+  apply hc.plaquette p
+  by_contra hn
+  exact hp (plaquetteField_insert_eq_zero n s p hn h)
+
+lemma CurvatureAdmissible.bridge_insert (n : ℕ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (hc : CurvatureAdmissible n c v w s) (h : s → Vector)
+    (t : ℝ) (p : Plaquette 4 (doubleIndex n))
+    (hp : configuration n c v w (t • coordinatePair n (insertCoordinates s h)) (blockPlaquetteBridge p)≠
+      configuration n c v w 0 (blockPlaquetteBridge p)) :
+    length (holonomy (fun i => configuration n c v w 0 (linkAt (blockPlaquetteTile p (1,1)) i)))≤1/6553600 :=by
+  apply hc.bridge p
+  by_contra hn
+  apply hp
+  have he := configuration_eq_of_near n c v w (t • insertCoordinates s h) 0 (blockPlaquetteBridge p) (by
+    intro j hj
+    have hs : j∉s:=fun hs => hn ⟨j,hs,hj⟩
+    simp only [Pi.smul_apply,insertCoordinates_apply,dite_eq_right hs,smul_zero,Pi.zero_apply])
+  simpa only [map_smul,map_zero] using he
+
+
+open _root_.ProbabilityTheory
+open scoped Topology ENNReal
+
+lemma contDiffAt_hamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (h1 : ∀l,‖A.1 l‖<Real.pi) (h2 : ∀l,‖A.2 l‖<Real.pi) :
+    ContDiffAt ℝ ω (hamiltonian n β c v w) A :=by
+  have hj1 : ContDiffAt ℝ ω (fun B : LogPair n => ∑l : CoTreeLink n,haarPotential (B.1 l)) A :=
+    ContDiffAt.sum (fun l _ => (ContDiffAt.comp (g:=haarPotential) (f:=middleProj n l) A (contDiffAt_haarPotential (h1 l))
+      (middleProj n l).contDiff.contDiffAt))
+  have hj2 : ContDiffAt ℝ ω (fun B : LogPair n => ∑l : CoTreeLink (doubleIndex n),haarPotential (B.2 l)) A :=
+    ContDiffAt.sum (fun l _ => (ContDiffAt.comp (g:=haarPotential) (f:=fineProj n l) A (contDiffAt_haarPotential (h2 l))
+      (fineProj n l).contDiff.contDiffAt))
+  exact (((contDiffAt_const.mul (contDiff_action n c v w).contDiffAt).add hj1).add hj2).congr_of_eventuallyEq
+    (hamiltonian_locally_eq_sum n β c v w h1 h2)
+
+def hessianUpperCoefficient : ℝ :=32768*Real.exp 8+64*Real.exp 2
+lemma hessianUpperCoefficient_pos : 0<hessianUpperCoefficient :=by unfold hessianUpperCoefficient;positivity
+
+lemma hamiltonian_hessian_upper (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : LogPair n} (hA : ‖A‖≤chartRadius) (h : LogPair n) :
+    iteratedFDeriv ℝ 2 (hamiltonian n β c v w) A (fun _ => h)≤
+      (hessianUpperCoefficient*β)*((∑l : CoTreeLink n,‖h.1 l‖^2)+
+        (∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2)) :=by
+  have hβ1 : 1≤β :=by
+    have he : 1≤Real.exp 2:=Real.one_le_exp (by norm_num)
+    unfold couplingThreshold at hβ
+    nlinarith
+  have ha:=(abs_le.mp (action_hessian_upper n c v w (hA.trans chartRadius_le_one) h)).2
+  have hn1 : ‖A.1‖≤1:=(norm_fst_le A).trans (hA.trans chartRadius_le_one)
+  have hn2 : ‖A.2‖≤1:=(norm_snd_le A).trans (hA.trans chartRadius_le_one)
+  have hj1:=(abs_le.mp (haar_hessian_form_bound n hn1 h.1)).2
+  have hj2:=(abs_le.mp (haar_hessian_form_bound (doubleIndex n) hn2 h.2)).2
+  have hd1 : ∀l,‖A.1 l‖<Real.pi:=fun l =>
+    ((norm_le_pi_norm A.1 l).trans hn1).trans_lt (by linarith [Real.two_le_pi])
+  have hd2 : ∀l,‖A.2 l‖<Real.pi:=fun l =>
+    ((norm_le_pi_norm A.2 l).trans hn2).trans_lt (by linarith [Real.two_le_pi])
+  rw [iteratedFDeriv_hamiltonian n β c v w A 2 hd1 hd2]
+  simp only [add_apply,smul_apply,smul_eq_mul,sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,middleProj,fineProj,
+    ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,ContinuousLinearMap.coe_fst',ContinuousLinearMap.coe_snd']
+  have hs : 0≤(∑l : CoTreeLink n,‖h.1 l‖^2)+(∑l : CoTreeLink (doubleIndex n),‖h.2 l‖^2):=
+    add_nonneg (Finset.sum_nonneg (fun _ _=>sq_nonneg _)) (Finset.sum_nonneg (fun _ _=>sq_nonneg _))
+  have hba:=mul_le_mul_of_nonneg_left ha (by linarith : 0≤β)
+  have hjb:=mul_le_mul_of_nonneg_right hβ1 (mul_nonneg (by positivity : 0≤64*Real.exp 2) hs)
+  unfold hessianUpperCoefficient
+  nlinarith
+
+lemma chartRadius_lt_one : chartRadius<1 :=by
+  have he:=Real.one_le_exp (by norm_num : (0:ℝ)≤8)
+  unfold chartRadius
+  apply (div_lt_one (by positivity)).mpr
+  nlinarith
+
+def frozenLaw (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) : Measure (s → Vector) :=
+  (volume.restrict (Metric.ball 0 r)).tilted
+    (fun A => -hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b A)))
+
+lemma contDiffAt_frozenHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {r : ℝ} (hrr : 2*r<1) (s : Finset (Coordinate n)) (b : Coordinate n → Vector)
+    (hb : ∀l∉s,‖b l‖≤2*r) (A : s → Vector) (hA : ‖A‖<1) :
+    ContDiffAt ℝ 2 (fun X => hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b X))) A :=by
+  have hn : ‖coordinatePair n (freezeCoordinates s b A)‖<1 :=by
+    rw [norm_coordinatePair]
+    refine (norm_freezeCoordinates_le s b A (le_max_of_le_left (norm_nonneg A))
+      (le_max_left _ _) (fun l hl => (hb l hl).trans (le_max_right _ _))).trans_lt ?_
+    exact max_lt hA hrr
+  have hp1 : ∀l,‖(coordinatePair n (freezeCoordinates s b A)).1 l‖<Real.pi:=fun l =>
+    (((norm_le_pi_norm _ l).trans (norm_fst_le _)).trans_lt hn).trans (by linarith [Real.two_le_pi])
+  have hp2 : ∀l,‖(coordinatePair n (freezeCoordinates s b A)).2 l‖<Real.pi:=fun l =>
+    (((norm_le_pi_norm _ l).trans (norm_snd_le _)).trans_lt hn).trans (by linarith [Real.two_le_pi])
+  exact ((contDiffAt_hamiltonian n β c v w hp1 hp2).of_le (by simp)).comp A
+    ((coordinatePair n).contDiff.comp (contDiff_freezeCoordinates s b)).contDiffAt
+
+lemma hessian_frozenHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {r : ℝ} (hr : 0<r) (hrr : 2*r<1) (s : Finset (Coordinate n)) (b : Coordinate n → Vector)
+    (hb : ∀l∉s,‖b l‖≤2*r) (A : s → Vector) (hA : ‖A‖≤2*r) (h : s → Vector) :
+    fderiv ℝ (fderiv ℝ (fun X => hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b X)))) A h h=
+      iteratedFDeriv ℝ 2 (hamiltonian n β c v w) (coordinatePair n (freezeCoordinates s b A))
+        (fun _ => coordinatePair n (insertCoordinates s h)) :=by
+  have hH : ContDiffOn ℝ 2 (hamiltonian n β c v w) (Metric.ball 0 1) :=by
+    intro X hX
+    have hx : ‖X‖<1:=by simpa only [Metric.mem_ball,dist_zero_right] using hX
+    exact ((contDiffAt_hamiltonian n β c v w
+      (fun l => (((norm_le_pi_norm X.1 l).trans (norm_fst_le X)).trans_lt hx).trans (by linarith [Real.two_le_pi]))
+      (fun l => (((norm_le_pi_norm X.2 l).trans (norm_snd_le X)).trans_lt hx).trans (by linarith [Real.two_le_pi]))).of_le (by simp)).contDiffWithinAt
+  have hn : ‖coordinatePair n (freezeCoordinates s b A)‖<1:=by
+    rw [norm_coordinatePair]
+    exact (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans_lt hrr
+  have he : (fun X => hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b X)))=
+      (fun X => hamiltonian n β c v w
+        (((coordinatePair n).toContinuousLinearMap.comp (insertCoordinates s)) X+
+          coordinatePair n (fun l => if l∈s then 0 else b l))) :=by
+    funext X
+    simp only [freezeCoordinates,map_add,ContinuousLinearMap.comp_apply,ContinuousLinearEquiv.coe_coe]
+  rw [he,hessian_comp_affine_apply_on_open (hamiltonian n β c v w)
+    ((coordinatePair n).toContinuousLinearMap.comp (insertCoordinates s)) _ Metric.isOpen_ball hH A h h (by
+      simpa only [Metric.mem_ball,dist_zero_right,ContinuousLinearMap.comp_apply,
+        ContinuousLinearEquiv.coe_coe,←map_add,freezeCoordinates] using hn)]
+  simp only [iteratedFDeriv_two_apply,ContinuousLinearMap.comp_apply,ContinuousLinearEquiv.coe_coe,
+    ←map_add,freezeCoordinates]
+
+lemma frozenLaw_probability (n : ℕ) (β : ℝ) {r : ℝ} (hr : 0<r) (hrr : 2*r≤chartRadius)
+    (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n)) (s : Finset (Coordinate n))
+    (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r) :
+    IsProbabilityMeasure (frozenLaw n β r c v w s b) :=by
+  apply ball_tilted_probability _ hr
+  intro A hA
+  have hn : ‖A‖<1:=by
+    have hAr : ‖A‖≤r:=by simpa only [Metric.mem_closedBall,dist_zero_right] using hA
+    linarith [hrr.trans_lt chartRadius_lt_one]
+  exact (contDiffAt_frozenHamiltonian n β c v w (hrr.trans_lt chartRadius_lt_one) s b hb A hn).continuousAt.continuousWithinAt
+
+def tensorizationConstant : ℝ :=(3+2*hessianUpperCoefficient*204011942707200)^4
+lemma tensorizationConstant_pos : 0<tensorizationConstant :=by
+  have :=hessianUpperCoefficient_pos
+  unfold tensorizationConstant
+  positivity
+
+abbrev colourOutside (n : ℕ) (s : Finset (Coordinate n)) (a : Fin 2 × (Fin 4 × ZMod 2)) :
+    MeasurableSpace (s → Vector) :=
+  MeasurableSpace.comap (fun b (i : {i : s // coordinateColour n i.val≠a}) => b i) inferInstance
+lemma colourOutside_le (n : ℕ) (s : Finset (Coordinate n)) (a : Fin 2 × (Fin 4 × ZMod 2)) :
+    colourOutside n s a≤(inferInstance : MeasurableSpace (s → Vector)) :=
+  (show Measurable (fun (b : s → Vector) (i : {i : s // coordinateColour n i.val≠a}) => b i) by fun_prop).comap_le
+
+theorem frozenLaw_approximate_tensorization (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r)
+    (hc : CurvatureAdmissible n c v w s)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenLaw n β r c v w s b)) :
+    variance F (frozenLaw n β r c v w s b)≤tensorizationConstant*
+      (∑a : Fin 2 × (Fin 4 × ZMod 2),variance
+        (F-MeasureTheory.condExp (colourOutside n s a) (frozenLaw n β r c v w s b) F)
+        (frozenLaw n β r c v w s b)) :=by
+  have hβ0 : 0<β:=couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1:=hrr.trans_lt chartRadius_lt_one
+  have hh:=euclideanBlock_variance_colours_le hr hr1
+    (fun A => hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b A)))
+    (contDiffAt_frozenHamiltonian n β c v w hr1 s b hb)
+    (show 0<β/204011942707200 by positivity)
+    (show 0≤hessianUpperCoefficient*β by have :=hessianUpperCoefficient_pos;positivity)
+    (by
+      intro A hA h
+      rw [hessian_frozenHamiltonian n β c v w hr hr1 s b hb A hA h]
+      have hn : ‖coordinatePair n (freezeCoordinates s b A)‖≤chartRadius:=by
+        rw [norm_coordinatePair]
+        exact (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+      have hd:=hamiltonian_hessian_coercive n hβ c v w hn (coordinatePair n (insertCoordinates s h))
+        (hc.bridge_insert n c v w s h) (hc.insert n c v w s h)
+      simpa only [coordinatePair_energy,sum_norm_sq_insertCoordinates] using hd)
+    (by
+      intro A hA h
+      rw [hessian_frozenHamiltonian n β c v w hr hr1 s b hb A hA h]
+      have hn : ‖coordinatePair n (freezeCoordinates s b A)‖≤chartRadius:=by
+        rw [norm_coordinatePair]
+        exact (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+      have hd:=hamiltonian_hessian_upper n hβ c v w hn (coordinatePair n (insertCoordinates s h))
+      simpa only [coordinatePair_energy,sum_norm_sq_insertCoordinates] using hd)
+    4 (κ:=Fin 2 × (Fin 4 × ZMod 2)) (by norm_num) (fun j => coordinateColour n j.val) F hF
+  have he : (3+2*(hessianUpperCoefficient*β)/(β/204011942707200))^4=tensorizationConstant:=by
+    unfold tensorizationConstant
+    field_simp [hβ0.ne']
+  dsimp only at hh
+  rw [he] at hh
+  have hm (a : Fin 2 × (Fin 4 × ZMod 2)):=
+    Mettapedia.ProbabilityTheory.ConditionalMoments.comap_subtype_restrict_congr (E:=Vector)
+      (fun j : s => j∉Finset.univ.filter (fun j : s => coordinateColour n j.val=a))
+      (fun j : s => coordinateColour n j.val≠a) (fun _ => by simp)
+  simp_rw [hm] at hh
+  exact hh
+
+
+theorem frozenLaw_variance_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r)
+    (hc : CurvatureAdmissible n c v w s)
+    (F G : (s → Vector) → ℝ) (hF : ContDiff ℝ 2 F) (hG : ContDiff ℝ 2 G)
+    (hgrad : ∀A,‖A‖≤2*r→
+      (∑i : s × Fin 3,(fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤G A) :
+    variance F (frozenLaw n β r c v w s b)≤
+      (204011942707200/β)*(∫A,G A ∂frozenLaw n β r c v w s b) :=by
+  have hβ0 : 0<β:=couplingThreshold_pos.trans_le hβ
+  have hr1 : 2*r<1:=hrr.trans_lt chartRadius_lt_one
+  have hh:=euclideanBlock_variance_le hr hr1
+    (fun A => hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b A))) F G
+    (contDiffAt_frozenHamiltonian n β c v w hr1 s b hb) hF hG
+    (show 0<β/204011942707200 by positivity) (by
+      intro A hA h
+      rw [hessian_frozenHamiltonian n β c v w hr hr1 s b hb A hA h]
+      have hn : ‖coordinatePair n (freezeCoordinates s b A)‖≤chartRadius:=by
+        rw [norm_coordinatePair]
+        exact (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+      have hd:=hamiltonian_hessian_coercive n hβ c v w hn (coordinatePair n (insertCoordinates s h))
+        (hc.bridge_insert n c v w s h) (hc.insert n c v w s h)
+      simpa only [coordinatePair_energy,sum_norm_sq_insertCoordinates] using hd) (by
+      intro A hA
+      convert! hgrad A hA using 1
+      apply Finset.sum_congr rfl
+      intro i hi
+      congr 3
+      ext j
+      by_cases hij : j=i <;> simp [hij])
+  change variance F (frozenLaw n β r c v w s b)≤
+    (∫A,G A ∂frozenLaw n β r c v w s b)/(β/204011942707200) at hh
+  convert! hh using 1
+  ring
+
+def heatBathRate : ℝ :=1/(16*tensorizationConstant)
+lemma heatBathRate_pos : 0<heatBathRate :=by
+  have :=tensorizationConstant_pos
+  unfold heatBathRate
+  positivity
+
+def frozenHeatBath (n : ℕ) (β r : ℝ) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (F : (s → Vector) → ℝ) : (s → Vector) → ℝ :=
+  Mettapedia.ProbabilityTheory.ConditionalMoments.averageCondExp
+    (μ:=frozenLaw n β r c v w s b) (colourOutside n s) F
+
+theorem variance_frozenHeatBath_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r)
+    (hc : CurvatureAdmissible n c v w s)
+    (F : (s → Vector) → ℝ) (hF : MemLp F 2 (frozenLaw n β r c v w s b)) :
+    variance (frozenHeatBath n β r c v w s b F) (frozenLaw n β r c v w s b)≤
+      Real.exp (-heatBathRate)*variance F (frozenLaw n β r c v w s b) :=by
+  have :=frozenLaw_probability n β hr hrr c v w s b hb
+  have hh:=Mettapedia.ProbabilityTheory.ConditionalMoments.variance_averageCondExp_le_exp
+    (colourOutside n s) (colourOutside_le n s) F hF tensorizationConstant_pos
+    (frozenLaw_approximate_tensorization n hβ hr hrr c v w s b hb hc F hF)
+  norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at hh
+  simpa only [frozenHeatBath,heatBathRate,neg_div] using hh
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.TwoScale
+
+end
