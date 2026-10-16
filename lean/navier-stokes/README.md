@@ -97,10 +97,17 @@ coefficient and support radius do not depend on the smoothing scale.
 rate on the fixed cylinder and its exact space-time increment from the
 actual weak equation. Fubini uses the pointwise integral identity, without
 assuming one derivative exceptional set for all spatial points.
-Combining this increment with the spatial estimate, applying Gronwall,
-removing the smoothing, and adapting the paper's almost-everywhere Sobolev
-hypotheses remain explicit obligations. These comparison ingredients do not supply
-an original-data bound for arbitrary Navier--Stokes histories.
+`CIVIntegratedComparison` combines that identity with the spatial estimate
+at common good times and derives continuity of the cubic energy and time
+integrability of the actual squared error. The existing Gronwall theorem
+bounds the excess throughout a forward interval by its initial value plus
+the complete commutator bill, times an exponential. Its coefficient is
+`D + 3 U / 2`, where `D` bounds the weak drift divergence and `U` bounds
+the scalar. Both this coefficient and the error ball of radius `U / σ`
+are independent of the smoothing radius. No energy inequality is assumed.
+Removing the smoothing and adapting the paper's almost-everywhere Sobolev
+hypotheses remain explicit obligations. These comparison ingredients do
+not supply an original-data bound for arbitrary Navier--Stokes histories.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a
