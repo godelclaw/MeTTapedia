@@ -4838,3 +4838,32 @@ These are necessary geometric facts, with no new repair or coverage
 credit. The intersection of two alternating pockets need not itself have
 bichromatic boundary; no parity or unlocking conclusion is inferred for
 that intersection. Joint geometric progress remains open.
+
+### Two marked connections can persist across a pentagon overlap
+
+`L0TwoCurveExchangeObstruction` retains one complete proper canonical
+field on the existing native incidence. All three initial matchings have
+the forced source pattern. The actual red/blue component at port zero
+has eight edges; the blue/purple component at port two has twenty-four.
+Switching the first leaves the second's port pair `(2,3)` intact.
+Switching the second instead leaves the first's port pair `(0,5)` intact.
+Both components are recomputed in their respective intermediate fields.
+
+The solver-free replay checks the same admitted forty-vertex source and
+forty-four-vertex target, the ordered ports and complete source colouring.
+The marked cycle pockets intersect in exactly one pentagon. Thus the
+native geometry and three initial matchings do not force one of these
+two selected cross-connections to change. These geometric facts are
+program checked; the literal incidence fields, maximal components and
+persistent port pairs are kernel checked.
+
+The third colour pair repairs this field: after the red/blue move, an
+actual four-edge red/purple component reaches a literal rim colouring.
+`physical_repair` and `literal_rim_reconstruction` certify this history
+without further search. The example rejects the proposed two-connection
+implication, not unrestricted L₀ or a permanently blocked class. It adds
+no graph fixture, large colouring table or coverage credit.
+
+```sh
+python3 tools/fourcolor/classical/check_l0_two_curve_exchange.py --check
+```

@@ -13,6 +13,7 @@ import Mettapedia.GraphTheory.FourColor.L0AuxiliaryPathTransport
 import Mettapedia.GraphTheory.FourColor.L0CanonicalSourceField
 import Mettapedia.GraphTheory.FourColor.L0NativeEndFaces
 import Mettapedia.GraphTheory.FourColor.AlternatingFaceRegionParity
+import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Lean.Util.CollectAxioms
 
 /-! Dependency audit of the uniform boundary obstruction, the joint
@@ -380,7 +381,30 @@ run_cmd do
     (``AlternatingFaceRegionParity.cycle_encloses_another_pentagon,
       [``GoertzelV24PrimalCycleFacialBond.exists_faceSet_bond_of_isCycle,
        ``AlternatingFaceRegionParity.even_pentagons,
-       ``AlternatingFaceRegionParity.another_pentagon])]
+       ``AlternatingFaceRegionParity.another_pentagon]),
+    (``L0TwoCurveExchangeObstruction.initial_members,
+      [``SimpleGraph.Coloring.kempe_component_iff_mem_chain]),
+    (``L0TwoCurveExchangeObstruction.initial_joint_ports,
+      [``L0TwoCurveExchangeObstruction.initial_members]),
+    (``L0TwoCurveExchangeObstruction.afterX_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0TwoCurveExchangeObstruction.afterY_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0TwoCurveExchangeObstruction.both_cross_connections_persist,
+      [``L0TwoCurveExchangeObstruction.afterX_other_members,
+       ``L0TwoCurveExchangeObstruction.afterY_other_members]),
+    (``L0TwoCurveExchangeObstruction.initial_extends_path,
+      [``L0CanonicalSourceField.first_profile_extends_path]),
+    (``L0TwoCurveExchangeObstruction.initial_not_ready,
+      [``L0CanonicalSourceField.first_profile_not_ready]),
+    (``L0TwoCurveExchangeObstruction.finished_actual,
+      [``SimpleGraph.Coloring.swap_apply_of_chain]),
+    (``L0TwoCurveExchangeObstruction.physical_repair,
+      [``L0TwoCurveExchangeObstruction.afterX_actual,
+       ``L0TwoCurveExchangeObstruction.finished_actual]),
+    (``L0TwoCurveExchangeObstruction.literal_rim_reconstruction,
+      [``L0RimCoclosure.literal_rim,
+       ``L0TwoCurveExchangeObstruction.terminal_extension])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,

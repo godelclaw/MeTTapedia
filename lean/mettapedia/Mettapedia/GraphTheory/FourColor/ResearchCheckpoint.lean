@@ -183,6 +183,18 @@ facial incidence and alternating-cycle parity. An intersection of two such
 sides need not have bichromatic boundary and is not assigned this parity
 conclusion. A useful joint exchange across odd-face overlaps remains open.
 
+`L0TwoCurveExchangeObstruction` checks a proper canonical field on the
+preserved native incidence, with all three initial port matchings. Both
+selected cross-connections persist after switching the opposite marked
+component. A third-pair switch after the red/blue branch reconstructs the
+literal rim. The independent source replay verifies the native 40/44
+rotations and a single pentagon in the marked pocket intersection.
+This rejects forced change of those two selected connections, not L₀:
+the field has an actual two-switch repair. Geometry is program checked;
+the complete incidence fields, maximal current components, persistent
+connections and reconstruction are kernel checked. Permanent-class
+selection and geometric progress remain open.
+
 `L0CanonicalSourceField.trapped_class_supplies_source_field` now supplies
 one original exterior field, reached in the same actual class, with word
 `[blue,purple,purple,blue,red,red]`. The original smaller path has the
