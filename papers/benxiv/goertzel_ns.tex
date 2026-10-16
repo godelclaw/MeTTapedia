@@ -18154,12 +18154,47 @@ coordinate and verifies why $\Delta_X$ cannot be replaced by the full
 Laplacian. Its compact polynomial kernel is used only for algebra;
 the formal results use smooth kernels.
 
-Independent scalar representatives do not yet supply a common smooth
-spatial representative, its almost-everywhere derivative or initial
-trace. Those compatibility steps, localization to the paper's weak
-hypotheses, and the positive-part energy comparison remain formal
-obligations. Moreover $C_\eta$ can grow like $\epsilon^{-2}$.
-It constructs time representatives and is not a uniform history budget.
+\paragraph{Compatible representatives and their identified evolution.}
+The separate time observations now assemble into one field. The actual
+convolution has spatial Lipschitz constant
+$A_\eta=M\|D\eta\|_1$, derived by differentiating the compact kernel.
+For each pair of spatial points, time continuity transfers this bound
+from their common good times to the entire nondegenerate closed interval.
+Intersecting the good-time sets for a countable dense spatial set, then
+using spatial continuity, gives
+\[
+ \text{for almost every }t,\quad
+ F(t,x)=(q(t)*\eta)(x)\quad\text{for every }x.
+\]
+The resulting field is jointly Lipschitz on the space-time cylinder.
+This conclusion uses no uncountable intersection of exceptional sets.
+
+The genuine time convolutions also identify the evolution. Their
+classical fundamental-theorem identities pass to the limit by dominated
+convergence; continuity extends the result to all $s,t$ in the interior
+closed interval:
+\[
+ F(t,x)-F(s,x)=\int_s^t g_x(u)\,du.
+\]
+Lebesgue differentiation identifies $\partial_tF(t,x)=g_x(t)$ for
+almost every time at each fixed $x$. Both identities are Lean-certified
+with the actual smoothed PDE right-hand side, including the divergence
+correction; neither is assumed in the weak solution definition.
+
+For a countable kernel family, a further compatibility lemma gives one
+common set of good times for every kernel and spatial observation.
+Choosing a sequence of normalized radii tending to zero therefore
+provides common initial times for that sequence. This suffices for the
+sequential smoothing limit in the almost-everywhere comparison statement;
+no trace assertion for every possible kernel is made. The spatial field
+is smooth at the common good times. Its joint Lipschitz regularity does
+not assert all-time smooth spatial derivatives or one exceptional set
+for the time derivative at every spatial point.
+
+Localization to the paper's almost-everywhere Sobolev hypotheses and the
+positive-part energy comparison remain formal obligations. The constants
+$C_\eta$ can grow like $\epsilon^{-2}$; they construct representatives
+and identify their evolution, and are not a uniform history budget.
 
 \paragraph{The resulting geometric continuation target.}
 Proposition~1.5 gives, on every smaller fixed ball,
@@ -18366,7 +18401,7 @@ CIV component & Mathematical role & Formal status here \\
 Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \\
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
-Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, weak time equation and fixed-observation time representatives in Lean; traces and comparison open \\
+Lemma 3.3 & Weak comparison with partial diffusion & Smoothing, compatible time representatives and their actual evolution in Lean; weak comparison open \\
 Section 4; Remark 5.2 & Ancient limits; source removal & Radial integral, source decay and final meridional calculus in Lean; PDE compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\

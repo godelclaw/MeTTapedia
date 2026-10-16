@@ -65,10 +65,17 @@ representative for each spatial observation from a bounded weak derivative.
 including weak divergence, uniformly in the observation point. This last
 adapter uses bounded chosen representatives on the real time line and the
 weak equation on a larger interval. Its kernel-dependent constant can
-diverge as the smoothing radius tends to zero. Common spatial
-representatives, identification of their derivative and initial traces,
-localization to the paper's almost-everywhere hypotheses, and the
-positive-part comparison remain explicit obligations.
+diverge as the smoothing radius tends to zero.
+`CIVCommonTimeRepresentative` derives spatial Lipschitz bounds from the
+kernel and constructs one jointly Lipschitz field, equal to the actual
+convolution for almost every time and every spatial point.
+`CIVTimePrimitive` identifies its increments with the integral of the
+actual right-hand side and its time derivative almost everywhere at each
+spatial observation. A countable family of kernels admits common good
+times for all its observations; this is the trace compatibility needed
+for a sequential smoothing limit. Localization to the paper's
+almost-everywhere Sobolev hypotheses, the positive-part energy estimate,
+and the complete weak comparison remain explicit obligations.
 The [angular-defect calculation](labs/README.md#civ-anisotropic-rigidity-and-angular-parent-generation)
 shows why small complement amplitude alone cannot replace its derivative
 control: smooth localized unforced data with zero angular mean create a

@@ -75125,12 +75125,10 @@ each x it constructs F_x equal almost everywhere in time to q * eta.
 
 This is a fixed-kernel regularity statement. Its constant may grow like
 epsilon^(-2); it is neither a bound uniform in the smoothing radius nor an
-original-data NS allowance. The independent choices of F_x do not yet
-constitute a common smooth spatial representative. Identifying its weak
-derivative almost everywhere, initial traces, and adaptation to CIV's
-almost-everywhere, locally bounded hypotheses remain explicit tasks.
-The positive-part energy comparison and ancient-limit application remain
-unproved by these modules.
+original-data NS allowance. The next section makes the time representatives
+compatible and identifies their derivative. Adaptation to CIV's
+almost-everywhere, locally bounded hypotheses, the positive-part energy
+comparison and the ancient-limit application remain separate tasks.
 
 `civ_weak_time.py` supplies twenty exact algebraic fixtures. For the local
 affine-drift solution
@@ -75157,3 +75155,69 @@ compact kernel is C1 and used for algebra only; the formal theorems use
 smooth compact kernels. These scalar fixtures are not NS evolutions.
 
     python3 lean/navier-stokes/labs/civ_weak_time.py
+
+
+## CIV compatible representatives and identified time evolution
+
+`MettapediaNS.CIVCommonTimeRepresentative` closes the distinction between
+separate time observations and one spatial field. For a bounded scalar,
+the actual spatial convolution has the uniform spatial Lipschitz constant
+
+    A_eta = M ||D eta||_1.
+
+This estimate is derived by differentiating the compact kernel, without a
+derivative of q. For each pair x,y, their time representatives agree with
+the original convolution on a common full-measure set of times. Time
+continuity transfers the spatial Lipschitz inequality to every point of
+a nondegenerate closed interval. A countable dense spatial set then gives
+one common good-time set; spatial continuity extends agreement from that
+dense set to every x. The resulting representative is jointly Lipschitz
+on the space-time cylinder.
+
+The quantifiers are now
+
+    for almost every t, for every x: F(t,x) = (q(t) * eta)(x).
+
+No uncountable intersection of full-measure sets is used. The
+nondegenerate interval assumption is explicit. The final PDE theorem
+derives all these properties from the actual weak equation and its
+bounded chosen representatives.
+
+`MettapediaNS.CIVTimePrimitive` supplies the missing evolution identity:
+
+    F(t,x) - F(s,x) = integral_s^t g(u,x) du,
+    g = Delta_V(q * eta) - smoothedTransport(B,d,eta,q).
+
+It holds at all s,t in the interior closed interval and every x. The
+proof applies the classical fundamental theorem to the genuine time
+convolutions, then passes their integrals to the limit by bounded
+dominated convergence. Equality on a full-measure set extends to the
+entire interval by continuity. Lebesgue differentiation then identifies
+the derivative as g for almost every time at each fixed x. The combined
+PDE consumer retains the complete divergence correction and does not
+assume the time derivative or the primitive identity.
+
+For a countable family of spatial kernels, the compatibility lemma
+provides one common set of good times for every kernel and spatial
+observation. Applied to the normalized kernels along a sequence of radii
+tending to zero, it allows the comparison argument to choose an initial
+time common to that sequence. The formal statement does not assert a
+single exceptional set valid for every possible kernel. This sequential
+form is sufficient for the smoothing limit in CIV's almost-everywhere
+comparison conclusion.
+
+The original assumptions remain visible: chosen jointly measurable
+representatives, uniform global time and spatial bounds for q, B and d,
+continuous spatial B, the local-integrability conditions, and the weak
+equation on a larger time interval. Adapting the paper's almost-everywhere
+Sobolev data to these representatives remains separate. The derivative
+identity is almost everywhere in time for each fixed x; a simultaneous
+all-space time-derivative statement is not claimed. Spatial smoothing is
+smooth at the common good times; the theorem asserts joint Lipschitz
+regularity, not all-time smooth spatial derivatives of the representative.
+
+The next physical consumer is the positive-part energy estimate with
+partial diffusion, nonzero drift divergence and the growing barrier at
+infinity. That estimate, Gronwall and removal of the smoothing and barrier
+remain open. No original-data NS reserve is obtained from the fixed-kernel
+constants in these two modules.
