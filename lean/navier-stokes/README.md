@@ -84,7 +84,16 @@ crossings. `CIVCubicTime` gives the corresponding cubic identity.
 spatial integration by parts for the selected diffusion directions, and
 the exact transport contribution of the weak drift divergence. Its
 pointwise commutator price uses the supplied uniform scalar bound.
-Combining these ingredients into the space-time comparison, removing the
+`CIVGrowingBarrier` computes the gradient and directional Hessian of
+the growing height, retaining only the chosen diffusion directions.
+`CIVSpatialEnergy` combines spatial diffusion, weak drift divergence and
+the local mean-square error into the cubic energy inequality.
+`CIVMollifiedEnergy` applies it to the actual normalized convolution and
+growing barrier, with the same right-hand side as the certified time
+equation. The barrier defect, commutator integrability and fixed excess
+support are derived from the stated drift and scalar bounds. Its error
+coefficient and support radius do not depend on the smoothing scale.
+Integrating this spatial estimate in time, removing the
 smoothing, and adapting the paper's almost-everywhere Sobolev hypotheses
 remain explicit obligations. These comparison ingredients do not supply
 an original-data bound for arbitrary Navier--Stokes histories.

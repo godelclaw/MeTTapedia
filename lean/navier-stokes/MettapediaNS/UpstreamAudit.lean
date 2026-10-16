@@ -10,6 +10,7 @@ import MettapediaNS.CIVCommonTimeRepresentative
 import MettapediaNS.CIVComparisonTrace
 import MettapediaNS.CIVPositivePartTime
 import MettapediaNS.CIVCubicTime
+import MettapediaNS.CIVMollifiedEnergy
 import MettapediaNS.DiffusiveTailReserve
 import MettapediaNS.EnergyCubeReceiverReserve
 import MettapediaNS.WholeSpaceParentFeedback
@@ -1731,3 +1732,20 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.positive_cube_increment
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.affine_barrier_increment
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCubicTime.weak_solution_has_cubic_time_identity
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.height_sq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.one_le_height
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.height_pos
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.norm_le_height
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.height_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.fderiv_height
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.abs_fderiv_height_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.second_directional_height
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.second_directional_height_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.partialLaplacian_height_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVGrowingBarrier.height_supersolution
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpatialEnergy.cubic_spatial_balance
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpatialEnergy.integrated_error_price_local
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSpatialEnergy.cubic_spatial_energy_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifiedEnergy.growing_barrier_defect_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMollifiedEnergy.mollified_cubic_energy_le
