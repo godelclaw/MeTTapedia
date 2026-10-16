@@ -8061,6 +8061,416 @@ theorem variance_frozenHeatBath_le (n : ℕ) {β r : ℝ} (hβ : couplingThresho
   norm_num only [Fintype.card_prod,Fintype.card_fin,ZMod.card,Nat.cast_mul,Nat.cast_ofNat] at hh
   simpa only [frozenHeatBath,heatBathRate,neg_div] using hh
 
+/-- A volume-independent incidence envelope from the original-lattice geometry. -/
+def coordinateIncidenceEnvelope : ℝ:=16*Real.exp 5*exponentialVolumeBound 4 1
+lemma coordinateIncidenceEnvelope_pos : 0<coordinateIncidenceEnvelope :=by
+  have h : 0<1-Real.exp (-((1:ℝ)/4)):=sub_pos.mpr (Real.exp_lt_one_iff.mpr (by norm_num))
+  unfold coordinateIncidenceEnvelope exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
+  positivity
+
+lemma sum_exp_coordinate_plaquette_le (n : ℕ) (j : Coordinate n) :
+    (∑p : Plaquette 4 (doubleIndex (doubleIndex n)),
+      Real.exp (-dist (coordinatePosition n j) (linkAt p 0)))≤16*exponentialVolumeBound 4 1 :=by
+  have h:=sum_linkAt_weight_le
+    (fun l : Link 4 (doubleIndex (doubleIndex n))=>Real.exp (-dist (coordinatePosition n j) l))
+    (fun _=>(Real.exp_pos _).le) (0:Fin 4)
+  norm_num only [Nat.cast_ofNat] at h
+  apply h.trans
+  apply mul_le_mul_of_nonneg_left _ (by norm_num : (0:ℝ)≤16)
+  simpa only [neg_mul,one_mul] using sum_exp_dist_le (by norm_num : 0<4) (by norm_num : (0:ℝ)<1) (coordinatePosition n j)
+
+lemma abs_sum_coordinateSupport_le (n : ℕ) (j : Coordinate n)
+    (f : Plaquette 4 (doubleIndex (doubleIndex n)) → ℝ) {C : ℝ} (hC : 0≤C)
+    (hz : ∀p,j∉coordinateSupport n p→f p=0) (hb : ∀p,|f p|≤C) :
+    |∑p,f p|≤coordinateIncidenceEnvelope*C :=by
+  have hp (p : Plaquette 4 (doubleIndex (doubleIndex n))) :
+      |f p|≤(C*Real.exp 5)*Real.exp (-dist (coordinatePosition n j) (linkAt p 0)) :=by
+    by_cases hj : j∈coordinateSupport n p
+    · have hd:=coordinateSupport_position_dist_le n p j hj
+      have he : 1≤Real.exp 5*Real.exp (-dist (coordinatePosition n j) (linkAt p 0)) :=by
+        rw [←Real.exp_add]
+        exact Real.one_le_exp (by linarith)
+      apply (hb p).trans
+      simpa only [mul_assoc,mul_one] using mul_le_mul_of_nonneg_left he hC
+    · rw [hz p hj,abs_zero]
+      positivity
+  apply (Finset.abs_sum_le_sum_abs _ _).trans
+  apply (Finset.sum_le_sum (fun p _=>hp p)).trans
+  rw [←Finset.mul_sum]
+  apply (mul_le_mul_of_nonneg_left (sum_exp_coordinate_plaquette_le n j) (by positivity : 0≤C*Real.exp 5)).trans_eq
+  unfold coordinateIncidenceEnvelope
+  ring
+
+lemma plaquetteField_coordinateSingle_zero (n : ℕ)
+    (p : Plaquette 4 (doubleIndex (doubleIndex n))) (j : Coordinate n) (v : Vector)
+    (hj : j∉coordinateSupport n p) :
+    plaquetteField n p (coordinatePair n (Pi.single j v))=0 :=by
+  apply (plaquetteField_congr n p (coordinatePair n (Pi.single j v)) 0 ?_).trans (map_zero _)
+  intro k hk
+  have hkj : k≠j:=fun h=>hj (h ▸ hk)
+  cases k <;> change (Pi.single j v : Coordinate n → Vector) _=0 <;> simp only [Pi.single_eq_of_ne hkj]
+
+/-- A boundary direction sees only an explicitly bounded local set of original
+plaquettes; the estimate is independent of both reference fields. -/
+theorem action_hessian_coordinateSingle_bound (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) {A : LogPair n} (hA : ‖A‖≤1)
+    (h : LogPair n) (j : Coordinate n) (u : Vector) :
+    |iteratedFDeriv ℝ 2 (action n c v w) A ![h,coordinatePair n (Pi.single j u)]|≤
+      (coordinateIncidenceEnvelope*(64*Real.exp 8))*‖h‖*‖u‖ :=by
+  rw [iteratedFDeriv_action]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  let f (p : Plaquette 4 (doubleIndex (doubleIndex n))) :=
+    iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A)
+      (fun i=>plaquetteField n p (![h,coordinatePair n (Pi.single j u)] i))
+  have hz (p : Plaquette 4 (doubleIndex (doubleIndex n))) (hp : j∉coordinateSupport n p) : f p=0 :=by
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    exact plaquetteField_coordinateSingle_zero n p j u hp
+  have hb (p : Plaquette 4 (doubleIndex (doubleIndex n))) : |f p|≤(64*Real.exp 8)*‖h‖*‖u‖ :=by
+    have hn : ‖iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A)‖≤64*Real.exp 8 :=by
+      apply (norm_iteratedFDeriv_wordPotential _ (by decide : 2≠0) _).trans
+      norm_num only
+      gcongr
+      linarith [(norm_plaquetteField_le n p A).trans hA]
+    have hh:=(iteratedFDeriv ℝ 2 (wordPotential (plaquetteBackground n c v w p)) (plaquetteField n p A)).le_of_opNorm_le hn
+      (fun i : Fin 2=>plaquetteField n p (![h,coordinatePair n (Pi.single j u)] i))
+    simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+    have hu : ‖plaquetteField n p (coordinatePair n (Pi.single j u))‖≤‖u‖ :=by
+      simpa only [norm_coordinatePair,Pi.norm_single] using norm_plaquetteField_le n p (coordinatePair n (Pi.single j u))
+    apply hh.trans
+    calc
+      _ ≤ (64*Real.exp 8)*(‖h‖*‖u‖) :=by gcongr; exact norm_plaquetteField_le n p h
+      _ = _ :=by ring
+  have hs:=abs_sum_coordinateSupport_le n j f (by positivity) hz hb
+  convert! hs using 1
+  ring
+
+
+open Mettapedia.ProbabilityTheory.LogConcave
+open _root_.ProbabilityTheory
+
+/-- Both Haar families in the common independent-coordinate indexing. -/
+lemma iteratedFDeriv_hamiltonian_coordinate (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (A : Coordinate n → Vector)
+    (hA : ∀j,‖A j‖<Real.pi) (k : ℕ) (D : Fin k → Coordinate n → Vector) :
+    iteratedFDeriv ℝ k (hamiltonian n β c v w) (coordinatePair n A) (fun i=>coordinatePair n (D i))=
+      β*iteratedFDeriv ℝ k (action n c v w) (coordinatePair n A) (fun i=>coordinatePair n (D i))+
+        ∑j : Coordinate n,iteratedFDeriv ℝ k haarPotential (A j) (fun i=>D i j) :=by
+  rw [iteratedFDeriv_hamiltonian n β c v w (coordinatePair n A) k
+    (fun l=>hA (.inl l)) (fun l=>hA (.inr l))]
+  simp only [add_apply,smul_apply,smul_eq_mul,_root_.sum_apply,
+    ContinuousMultilinearMap.compContinuousLinearMap_apply,middleProj,fineProj,
+    ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,
+    ContinuousLinearMap.coe_fst',ContinuousLinearMap.coe_snd',coordinatePair_fst,coordinatePair_snd,
+    Fintype.sum_sum_type]
+  ring
+
+def boundaryHessianCoefficient : ℝ:=coordinateIncidenceEnvelope*(64*Real.exp 8)+64*Real.exp 2
+lemma boundaryHessianCoefficient_pos : 0<boundaryHessianCoefficient :=by
+  have :=coordinateIncidenceEnvelope_pos
+  unfold boundaryHessianCoefficient
+  positivity
+
+/-- A mixed boundary Hessian has a volume-independent absolute bound. No
+curvature premise is imposed on the held coordinate. -/
+theorem hamiltonian_hessian_coordinateSingle_bound (n : ℕ) {β : ℝ} (hβ : couplingThreshold≤β)
+    (c : CoarseConfig n) (v : Field n) (w : Field (doubleIndex n))
+    {A : Coordinate n → Vector} (hA : ‖A‖≤chartRadius)
+    (h : Coordinate n → Vector) (j : Coordinate n) (u : Vector) :
+    |iteratedFDeriv ℝ 2 (hamiltonian n β c v w) (coordinatePair n A)
+      ![coordinatePair n h,coordinatePair n (Pi.single j u)]|≤
+        boundaryHessianCoefficient*β*‖h‖*‖u‖ :=by
+  have hβ1 : 1≤β :=by
+    have he:=Real.one_le_exp (by norm_num : (0:ℝ)≤2)
+    unfold couplingThreshold at hβ
+    nlinarith
+  have hd : ∀l,‖A l‖<Real.pi:=fun l=>
+    ((norm_le_pi_norm A l).trans (hA.trans chartRadius_le_one)).trans_lt (by linarith [Real.two_le_pi])
+  have he : (fun i : Fin 2=>coordinatePair n (![h,Pi.single j u] i))=
+      ![coordinatePair n h,coordinatePair n (Pi.single j u)] :=by
+    funext i
+    fin_cases i <;> rfl
+  have hid:=iteratedFDeriv_hamiltonian_coordinate n β c v w A hd 2 ![h,Pi.single j u]
+  rw [he] at hid
+  rw [hid]
+  have hj : (∑l : Coordinate n,iteratedFDeriv ℝ 2 haarPotential (A l)
+      (fun i : Fin 2=>(![h,Pi.single j u] i) l))=iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,u] :=by
+    rw [Finset.sum_eq_single j]
+    · congr 1
+      ext i
+      fin_cases i <;> simp
+    · intro k _ hkj
+      apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+      change (Pi.single j u : Coordinate n → Vector) k=0
+      simp only [Pi.single_eq_of_ne hkj]
+    · simp
+  rw [hj]
+  have ha:=action_hessian_coordinateSingle_bound n c v w
+    (A:=coordinatePair n A) (by simpa only [norm_coordinatePair] using hA.trans chartRadius_le_one)
+    (coordinatePair n h) j u
+  rw [norm_coordinatePair] at ha
+  have hh:=(iteratedFDeriv ℝ 2 haarPotential (A j)).le_of_opNorm_le
+    (norm_haarPotential_hessian_le ((norm_le_pi_norm A j).trans (hA.trans chartRadius_le_one))) ![h j,u]
+  simp only [Real.norm_eq_abs,Fin.prod_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one] at hh
+  have hh' : |iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,u]|≤64*Real.exp 2*‖h‖*‖u‖ :=by
+    apply hh.trans
+    calc
+      _ ≤(64*Real.exp 2)*(‖h‖*‖u‖) :=by gcongr;exact norm_le_pi_norm h j
+      _ =_ :=by ring
+  have hsum:=abs_add_le
+    (β*iteratedFDeriv ℝ 2 (action n c v w) (coordinatePair n A)
+      ![coordinatePair n h,coordinatePair n (Pi.single j u)])
+    (iteratedFDeriv ℝ 2 haarPotential (A j) ![h j,u])
+  rw [abs_mul,abs_of_nonneg (by linarith : 0≤β)] at hsum
+  have hba:=mul_le_mul_of_nonneg_left ha (by linarith : 0≤β)
+  have hjb:=mul_le_mul_of_nonneg_right hβ1 (show 0≤64*Real.exp 2*‖h‖*‖u‖ by positivity)
+  unfold boundaryHessianCoefficient
+  nlinarith
+
+
+open scoped ContDiff Topology
+
+def scoreVarianceCoefficient : ℝ:=204011942707200*boundaryHessianCoefficient^2
+lemma scoreVarianceCoefficient_pos : 0<scoreVarianceCoefficient :=by
+  unfold scoreVarianceCoefficient
+  exact mul_pos (by norm_num) (sq_pos_of_pos boundaryHessianCoefficient_pos)
+
+lemma frozenScore_contDiffAt (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) {r : ℝ} (hrr : 2*r<1)
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r)
+    (j : Coordinate n) (u : Vector) (A : s → Vector) (hA : ‖A‖<1) :
+    ContDiffAt ℝ 2 (fun X=>fderiv ℝ (hamiltonian n β c v w)
+      (coordinatePair n (freezeCoordinates s b X)) (coordinatePair n (Pi.single j u))) A :=by
+  have hn : ‖freezeCoordinates s b A‖<1 :=by
+    refine (norm_freezeCoordinates_le s b A (le_max_of_le_left (norm_nonneg A))
+      (le_max_left _ _) (fun l hl=>(hb l hl).trans (le_max_right _ _))).trans_lt ?_
+    exact max_lt hA hrr
+  have hd (l : Coordinate n) : ‖freezeCoordinates s b A l‖<Real.pi:=
+    ((norm_le_pi_norm _ l).trans_lt hn).trans (by linarith [Real.two_le_pi])
+  have hH:=contDiffAt_hamiltonian n β c v w (A:=coordinatePair n (freezeCoordinates s b A))
+    (fun l=>hd (.inl l)) (fun l=>hd (.inr l))
+  exact ((hH.fderiv_right (by simp : (2:ℕ∞ω)+1≤ω)).comp A
+    ((coordinatePair n).contDiff.comp (contDiff_freezeCoordinates s b)).contDiffAt).clm_apply contDiffAt_const
+
+lemma fderiv_frozenScore (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (s : Finset (Coordinate n))
+    (b : Coordinate n → Vector) (A : s → Vector)
+    (hA : ∀l,‖freezeCoordinates s b A l‖<Real.pi)
+    (j : Coordinate n) (u : Vector) (h : s → Vector) :
+    fderiv ℝ (fun X=>fderiv ℝ (hamiltonian n β c v w)
+      (coordinatePair n (freezeCoordinates s b X)) (coordinatePair n (Pi.single j u))) A h=
+        iteratedFDeriv ℝ 2 (hamiltonian n β c v w) (coordinatePair n (freezeCoordinates s b A))
+          ![coordinatePair n (insertCoordinates s h),coordinatePair n (Pi.single j u)] :=by
+  have hh:=((contDiffAt_hamiltonian n β c v w
+    (A:=coordinatePair n (freezeCoordinates s b A)) (fun l=>hA (.inl l)) (fun l=>hA (.inr l))).fderiv_right
+      (by simp : (1:ℕ∞ω)+1≤ω)).differentiableAt one_ne_zero
+  have hp : HasFDerivAt (fun X=>coordinatePair n (freezeCoordinates s b X))
+      ((coordinatePair n).toContinuousLinearMap.comp (insertCoordinates s)) A:=
+    (coordinatePair n).toContinuousLinearMap.hasFDerivAt.comp A
+      ((insertCoordinates s).hasFDerivAt.add_const (fun l=>if l∈s then 0 else b l))
+  have hd:=((hh.hasFDerivAt.comp A hp).clm_apply
+    (hasFDerivAt_const (coordinatePair n (Pi.single j u)) A)).fderiv
+  simp only [Function.comp_apply] at hd
+  rw [hd,iteratedFDeriv_two_apply]
+  simp
+
+/-- The actual two-scale boundary score has O(beta) variance. Curvature is
+required only near integrated variables, with the held-coordinate contact retained. -/
+theorem frozenLaw_score_variance_le (n : ℕ) {β r : ℝ} (hβ : couplingThreshold≤β)
+    (hr : 0<r) (hrr : 2*r≤chartRadius) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (s : Finset (Coordinate n))
+    (b : Coordinate n → Vector) (hb : ∀l∉s,‖b l‖≤2*r)
+    (hc : CurvatureAdmissible n c v w s) (j : Coordinate n) (u : Vector) :
+    variance (fun A=>fderiv ℝ (hamiltonian n β c v w)
+      (coordinatePair n (freezeCoordinates s b A)) (coordinatePair n (Pi.single j u)))
+        (frozenLaw n β r c v w s b)≤scoreVarianceCoefficient*β*‖u‖^2 :=by
+  have hβ0:=couplingThreshold_pos.trans_le hβ
+  have hr1:=hrr.trans_lt chartRadius_lt_one
+  let F (A : s → Vector):=fderiv ℝ (hamiltonian n β c v w)
+    (coordinatePair n (freezeCoordinates s b A)) (coordinatePair n (Pi.single j u))
+  have hgrad (A : s → Vector) (hA : ‖A‖≤2*r) :
+      (∑i : s × Fin 3,(fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤
+        (boundaryHessianCoefficient*β*‖u‖)^2 :=by
+    have hs : (∑i : s × Fin 3,(fderiv ℝ F A (blockCoordinates (Pi.single i 1)))^2)≤‖fderiv ℝ F A‖^2 :=by
+      convert! sum_blockBasis_sq_le_opNorm_sq (fderiv ℝ F A) using 1
+      apply Finset.sum_congr rfl
+      intro i hi
+      congr 3
+      ext k
+      by_cases hik : k=i <;> simp [hik]
+    apply hs.trans
+    apply (sq_le_sq₀ (norm_nonneg _) (by positivity [boundaryHessianCoefficient_pos])).mpr
+    apply ContinuousLinearMap.opNorm_le_bound _ (by positivity [boundaryHessianCoefficient_pos])
+    intro h
+    rw [Real.norm_eq_abs]
+    dsimp only [F]
+    have hn:=(norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+    rw [fderiv_frozenScore n β c v w s b A (fun l=>
+      ((norm_le_pi_norm _ l).trans (hn.trans chartRadius_le_one)).trans_lt (by linarith [Real.two_le_pi]))]
+    apply (hamiltonian_hessian_coordinateSingle_bound n hβ c v w hn (insertCoordinates s h) j u).trans
+    calc
+      _ ≤boundaryHessianCoefficient*β*‖h‖*‖u‖ :=by
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left (norm_insertCoordinates_le s h)
+            (mul_nonneg boundaryHessianCoefficient_pos.le hβ0.le)) (norm_nonneg u)
+      _ =_ :=by ring
+  have hh:=euclideanBlock_variance_le_of_local_observable hr hr1
+    (fun A=>hamiltonian n β c v w (coordinatePair n (freezeCoordinates s b A))) F
+    (fun _=>(boundaryHessianCoefficient*β*‖u‖)^2)
+    (contDiffAt_frozenHamiltonian n β c v w hr1 s b hb)
+    (frozenScore_contDiffAt n β c v w hr1 s b hb j u) contDiff_const
+    (show 0<β/204011942707200 by positivity) (by
+      intro A hA h
+      rw [hessian_frozenHamiltonian n β c v w hr hr1 s b hb A hA h]
+      have hn : ‖coordinatePair n (freezeCoordinates s b A)‖≤chartRadius:=by
+        rw [norm_coordinatePair]
+        exact (norm_freezeCoordinates_le s b A (by positivity) hA hb).trans hrr
+      have hd:=hamiltonian_hessian_coercive n hβ c v w hn (coordinatePair n (insertCoordinates s h))
+        (hc.bridge_insert n c v w s h) (hc.insert n c v w s h)
+      simpa only [coordinatePair_energy,sum_norm_sq_insertCoordinates] using hd) (by
+      intro A hA
+      convert! hgrad A hA using 1
+      apply Finset.sum_congr rfl
+      intro i hi
+      congr 3
+      ext k
+      by_cases hik : k=i <;> simp [hik])
+  have :=frozenLaw_probability n β hr hrr c v w s b hb
+  change variance F (frozenLaw n β r c v w s b)≤
+    (∫_A,(boundaryHessianCoefficient*β*‖u‖)^2 ∂frozenLaw n β r c v w s b)/(β/204011942707200) at hh
+  simp only [integral_const,probReal_univ,smul_eq_mul,one_mul] at hh
+  apply hh.trans_eq
+  unfold scoreVarianceCoefficient
+  field_simp [hβ0.ne']
+
+
+
+/-- Boundary scores depend only on the actual range-ten interaction collar. -/
+theorem hamiltonian_score_local (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (A B : Coordinate n → Vector)
+    (hA : ∀l,‖A l‖<Real.pi) (hB : ∀l,‖B l‖<Real.pi) (j : Coordinate n) (u : Vector)
+    (hne : ∀k,dist (coordinatePosition n j) (coordinatePosition n k)≤10→A k=B k) :
+    fderiv ℝ (hamiltonian n β c v w) (coordinatePair n A) (coordinatePair n (Pi.single j u))=
+      fderiv ℝ (hamiltonian n β c v w) (coordinatePair n B) (coordinatePair n (Pi.single j u)) :=by
+  have ha : iteratedFDeriv ℝ 1 (action n c v w) (coordinatePair n A) (fun _=>coordinatePair n (Pi.single j u))=
+      iteratedFDeriv ℝ 1 (action n c v w) (coordinatePair n B) (fun _=>coordinatePair n (Pi.single j u)) :=by
+    rw [iteratedFDeriv_action,iteratedFDeriv_action]
+    simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+    apply Finset.sum_congr rfl
+    intro p _
+    by_cases hj : j∈coordinateSupport n p
+    · have he : plaquetteField n p (coordinatePair n A)=plaquetteField n p (coordinatePair n B) :=by
+        apply plaquetteField_congr
+        intro k hk
+        have h:=hne k (coordinateSupport_dist_le n p hj hk)
+        cases k <;> exact h
+      rw [he]
+    · simp only [plaquetteField_coordinateSingle_zero n p j u hj,iteratedFDeriv_one_apply,map_zero]
+  suffices hh : iteratedFDeriv ℝ 1 (hamiltonian n β c v w) (coordinatePair n A) (fun _=>coordinatePair n (Pi.single j u))=
+      iteratedFDeriv ℝ 1 (hamiltonian n β c v w) (coordinatePair n B) (fun _=>coordinatePair n (Pi.single j u)) by
+    simpa only [iteratedFDeriv_one_apply] using hh
+  rw [iteratedFDeriv_hamiltonian_coordinate n β c v w A hA 1 (fun _=>Pi.single j u),
+    iteratedFDeriv_hamiltonian_coordinate n β c v w B hB 1 (fun _=>Pi.single j u),ha]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro k _
+  by_cases hk : k=j
+  · subst k
+    rw [hne j (by simp)]
+  · simp only [Pi.single_eq_of_ne hk,iteratedFDeriv_one_apply,map_zero]
+
+theorem action_hessian_coordinate_local (n : ℕ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (A : Coordinate n → Vector)
+    (j k : Coordinate n) (u z : Vector)
+    (hjk : 10<dist (coordinatePosition n j) (coordinatePosition n k)) :
+    iteratedFDeriv ℝ 2 (action n c v w) (coordinatePair n A)
+      ![coordinatePair n (Pi.single j u),coordinatePair n (Pi.single k z)]=0 :=by
+  rw [iteratedFDeriv_action]
+  simp only [_root_.sum_apply,ContinuousMultilinearMap.compContinuousLinearMap_apply]
+  apply Finset.sum_eq_zero
+  intro p _
+  by_cases hj : j∈coordinateSupport n p
+  · have hk : k∉coordinateSupport n p:=fun hk=>not_le_of_gt hjk (coordinateSupport_dist_le n p hj hk)
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    exact plaquetteField_coordinateSingle_zero n p k z hk
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    exact plaquetteField_coordinateSingle_zero n p j u hj
+
+/-- The direct Hessian contact vanishes outside the actual interaction range. -/
+theorem hamiltonian_hessian_coordinate_local (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (A : Coordinate n → Vector)
+    (hA : ∀l,‖A l‖<Real.pi) (j k : Coordinate n) (u z : Vector)
+    (hjk : 10<dist (coordinatePosition n j) (coordinatePosition n k)) :
+    iteratedFDeriv ℝ 2 (hamiltonian n β c v w) (coordinatePair n A)
+      ![coordinatePair n (Pi.single j u),coordinatePair n (Pi.single k z)]=0 :=by
+  have hjk' : j≠k:=by intro he;subst k;norm_num at hjk
+  have he : (fun i : Fin 2=>coordinatePair n (![Pi.single j u,Pi.single k z] i))=
+      ![coordinatePair n (Pi.single j u),coordinatePair n (Pi.single k z)] :=by
+    funext i
+    fin_cases i <;> rfl
+  have hid:=iteratedFDeriv_hamiltonian_coordinate n β c v w A hA 2 ![Pi.single j u,Pi.single k z]
+  rw [he,action_hessian_coordinate_local n c v w A j k u z hjk,mul_zero,zero_add] at hid
+  rw [hid]
+  apply Finset.sum_eq_zero
+  intro l _
+  by_cases hl : l=j
+  · subst l
+    apply ContinuousMultilinearMap.map_coord_zero _ (1:Fin 2)
+    change (Pi.single k z : Coordinate n → Vector) j=0
+    simp only [Pi.single_eq_of_ne hjk']
+  · apply ContinuousMultilinearMap.map_coord_zero _ (0:Fin 2)
+    change (Pi.single j u : Coordinate n → Vector) l=0
+    simp only [Pi.single_eq_of_ne hl]
+
+/-- The same actual Hamiltonian written on the single independent-coordinate type. -/
+def coordinateHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) (A : Coordinate n → Vector) : ℝ:=
+  hamiltonian n β c v w (coordinatePair n A)
+
+lemma contDiffAt_coordinateHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) {A : Coordinate n → Vector}
+    (hA : ∀l,‖A l‖<Real.pi) : ContDiffAt ℝ ω (coordinateHamiltonian n β c v w) A:=
+  (contDiffAt_hamiltonian n β c v w (A:=coordinatePair n A)
+    (fun l=>hA (.inl l)) (fun l=>hA (.inr l))).comp A (coordinatePair n).contDiff.contDiffAt
+
+lemma fderiv_coordinateHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) {A : Coordinate n → Vector}
+    (hA : ∀l,‖A l‖<Real.pi) (h : Coordinate n → Vector) :
+    fderiv ℝ (coordinateHamiltonian n β c v w) A h=
+      fderiv ℝ (hamiltonian n β c v w) (coordinatePair n A) (coordinatePair n h) :=by
+  have hh:=((contDiffAt_hamiltonian n β c v w (A:=coordinatePair n A)
+    (fun l=>hA (.inl l)) (fun l=>hA (.inr l))).differentiableAt (by simp)).hasFDerivAt
+  exact congrArg (fun L=>L h) (hh.comp A (coordinatePair n).toContinuousLinearMap.hasFDerivAt).fderiv
+
+lemma hessian_coordinateHamiltonian (n : ℕ) (β : ℝ) (c : CoarseConfig n)
+    (v : Field n) (w : Field (doubleIndex n)) {A : Coordinate n → Vector}
+    (hA : ‖A‖<Real.pi) (h k : Coordinate n → Vector) :
+    fderiv ℝ (fderiv ℝ (coordinateHamiltonian n β c v w)) A h k=
+      iteratedFDeriv ℝ 2 (hamiltonian n β c v w) (coordinatePair n A)
+        ![coordinatePair n h,coordinatePair n k] :=by
+  have hH : ContDiffOn ℝ 2 (hamiltonian n β c v w) (Metric.ball 0 Real.pi) :=by
+    intro X hX
+    have hx : ‖X‖<Real.pi:=by simpa only [Metric.mem_ball,dist_zero_right] using hX
+    exact ((contDiffAt_hamiltonian n β c v w
+      (fun l=>((norm_le_pi_norm X.1 l).trans (norm_fst_le X)).trans_lt hx)
+      (fun l=>((norm_le_pi_norm X.2 l).trans (norm_snd_le X)).trans_lt hx)).of_le (by simp)).contDiffWithinAt
+  have hp : (coordinatePair n).toContinuousLinearMap A+0∈Metric.ball 0 Real.pi:=by
+    simpa only [add_zero,Metric.mem_ball,dist_zero_right,ContinuousLinearEquiv.coe_coe,norm_coordinatePair] using hA
+  have he:=hessian_comp_affine_apply_on_open (hamiltonian n β c v w) (coordinatePair n).toContinuousLinearMap 0
+    Metric.isOpen_ball hH A h k hp
+  change fderiv ℝ (fderiv ℝ (fun B : Coordinate n → Vector=>hamiltonian n β c v w (coordinatePair n B))) A h k=_
+  simpa only [add_zero,iteratedFDeriv_two_apply,
+    ContinuousLinearEquiv.coe_coe,Matrix.cons_val_zero,Matrix.cons_val_one] using he
+
+
+
+def frozenLogPartition (n : ℕ) (β r : ℝ) (c : CoarseConfig n)
+    (v : TreeGauge.Field n) (w : TreeGauge.Field (doubleIndex n))
+    (s : Finset (Coordinate n)) (b : Coordinate n → Vector) : ℝ:=
+  -Real.log (∫A in Metric.ball (0 : s → Vector) r,
+    Real.exp (-coordinateHamiltonian n β c v w (freezeCoordinates s b A)))
+
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.TwoScale
 
 end

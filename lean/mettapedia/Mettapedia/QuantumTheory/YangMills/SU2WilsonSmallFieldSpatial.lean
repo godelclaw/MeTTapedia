@@ -4827,6 +4827,185 @@ theorem covariance_decay_two_budgets
       l k F G hF hG hA hB hVF hVG
 
 end FrozenChart
+open Mettapedia.ProbabilityTheory.ConditionalMoments
+
+def covarianceRate : ℝ:=heatBathRate/80
+lemma covarianceRate_pos : 0<covarianceRate:=div_pos heatBathRate_pos (by norm_num)
+
+
+namespace FrozenChart
+variable (R : FrozenChart)
+
+def coordinates (A : R.Field) : Coordinate R.n → Vector:=
+  freezeCoordinates R.links R.exterior (closedBallPiInclusion R.r A)
+lemma continuous_coordinates : Continuous R.coordinates:=
+  (contDiff_freezeCoordinates R.links R.exterior (k:=2)).continuous.comp (continuous_closedBallPiInclusion R.r)
+lemma coordinates_norm_le (A : R.Field) : ‖R.coordinates A‖≤2*R.r:=by
+  simpa only [coordinates,field,norm_coordinatePair] using R.field_norm_le A
+lemma coordinates_pi (A : R.Field) : ‖R.coordinates A‖<Real.pi:=
+  (R.coordinates_norm_le A).trans_lt ((R.radius_le.trans_lt chartRadius_lt_one).trans (by linarith [Real.two_le_pi]))
+lemma coordinates_chart (A : R.Field) (j : Coordinate R.n) : ‖R.coordinates A j‖<Real.pi:=
+  (norm_le_pi_norm _ j).trans_lt (R.coordinates_pi A)
+
+def score (j : Coordinate R.n) (u : Vector) : C(R.Field,ℝ):=
+  ⟨fun A=>fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine) (R.coordinates A) (Pi.single j u),by
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    have hc:=(contDiffAt_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine
+      (R.coordinates_chart A)).continuousAt_fderiv (by simp)
+    exact (hc.comp R.continuous_coordinates.continuousAt).clm_apply continuousAt_const⟩
+
+lemma score_ball (j : Coordinate R.n) (u : Vector) :
+    WilsonLocalResponse.DependsOn (R.kernel.ball 10 (coordinatePosition R.n j)) (R.score j u) :=by
+  intro A B hAB
+  change fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine) (R.coordinates A) (Pi.single j u)=
+    fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine) (R.coordinates B) (Pi.single j u)
+  rw [fderiv_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine (R.coordinates_chart A),
+    fderiv_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine (R.coordinates_chart B)]
+  apply hamiltonian_score_local R.n R.β R.coarse R.middle R.fine (R.coordinates A) (R.coordinates B)
+    (R.coordinates_chart A) (R.coordinates_chart B) j u
+  intro k hk
+  by_cases hs : k∈R.links
+  · have he:=hAB ⟨k,hs⟩ ((R.kernel.mem_ball 10 (coordinatePosition R.n j) ⟨k,hs⟩).mpr hk)
+    simpa only [coordinates,freezeCoordinates_apply,dite_eq_left hs,closedBallPiInclusion] using congrArg Subtype.val he
+  · simp only [coordinates,freezeCoordinates_apply,dite_eq_right hs]
+
+lemma score_variance_le (j : Coordinate R.n) (u : Vector) :
+    variance (R.score j u) R.kernel.law≤scoreVarianceCoefficient*R.β*‖u‖^2 :=by
+  let F (A : R.links → Vector):=fderiv ℝ (hamiltonian R.n R.β R.coarse R.middle R.fine)
+    (coordinatePair R.n (freezeCoordinates R.links R.exterior A)) (coordinatePair R.n (Pi.single j u))
+  have hF : Measurable F:=
+    (ContinuousLinearMap.apply ℝ ℝ (coordinatePair R.n (Pi.single j u))).continuous.measurable.comp
+      ((measurable_fderiv (𝕜:=ℝ) (f:=hamiltonian R.n R.β R.coarse R.middle R.fine)).comp
+        ((coordinatePair R.n).continuous.comp (contDiff_freezeCoordinates R.links R.exterior (k:=2)).continuous).measurable)
+  have hm:=R.measurePreserving_kernel.variance_fun_comp hF.aemeasurable
+  have he : (R.score j u : R.Field → ℝ)=fun A=>F (closedBallPiInclusion R.r A):=by
+    funext A
+    exact fderiv_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine (R.coordinates_chart A) (Pi.single j u)
+  rw [he,hm]
+  exact frozenLaw_score_variance_le R.n R.coupling R.radius_pos R.radius_le R.coarse R.middle R.fine
+    R.links R.exterior R.exterior_le R.curvature j u
+
+theorem score_covariance_decay (j k : Coordinate R.n) (u z : Vector) :
+    |covariance (R.score j u) (R.score k z) R.kernel.law|≤
+      ((scoreVarianceCoefficient*R.β*‖u‖*‖z‖)*Real.exp (heatBathRate/2))*
+        Real.exp (-covarianceRate*dist (coordinatePosition R.n j) (coordinatePosition R.n k)) :=by
+  have hβ:=couplingThreshold_pos.trans_le R.coupling
+  have hC:=scoreVarianceCoefficient_pos
+  have h:=R.covariance_decay_two_budgets (coordinatePosition R.n j) (coordinatePosition R.n k)
+    (R.score j u) (R.score k z) (R.score_ball j u) (R.score_ball k z)
+    (by positivity) (by positivity) (R.score_variance_le j u) (R.score_variance_le k z)
+  have he : (scoreVarianceCoefficient*R.β*‖u‖^2)*(scoreVarianceCoefficient*R.β*‖z‖^2)=
+      (scoreVarianceCoefficient*R.β*‖u‖*‖z‖)^2:=by ring
+  rw [he,Real.sqrt_sq (by positivity)] at h
+  exact h
+
+def hessianContact (j k : Coordinate R.n) (u z : Vector) : C(R.Field,ℝ):=
+  ⟨fun A=>fderiv ℝ (fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine))
+    (R.coordinates A) (Pi.single j u) (Pi.single k z),by
+    apply continuous_iff_continuousAt.mpr
+    intro A
+    have hc:=((contDiffAt_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine
+      (R.coordinates_chart A)).fderiv_right (by simp : (2:ℕ∞ω)+1≤ω)).continuousAt_fderiv (by norm_num)
+    exact ((hc.comp R.continuous_coordinates.continuousAt).clm_apply continuousAt_const).clm_apply continuousAt_const⟩
+
+lemma abs_hessianContact_le (j k : Coordinate R.n) (u z : Vector) (A : R.Field) :
+    |R.hessianContact j k u z A|≤boundaryHessianCoefficient*R.β*‖u‖*‖z‖ :=by
+  change |fderiv ℝ (fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine))
+    (R.coordinates A) (Pi.single j u) (Pi.single k z)|≤_
+  rw [hessian_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine (R.coordinates_pi A)]
+  simpa only [Pi.norm_single] using hamiltonian_hessian_coordinateSingle_bound R.n R.coupling
+    R.coarse R.middle R.fine ((R.coordinates_norm_le A).trans R.radius_le) (Pi.single j u) k z
+
+lemma hessianContact_eq_zero (j k : Coordinate R.n) (u z : Vector) (A : R.Field)
+    (hjk : 10<dist (coordinatePosition R.n j) (coordinatePosition R.n k)) :
+    R.hessianContact j k u z A=0 :=by
+  change fderiv ℝ (fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine))
+    (R.coordinates A) (Pi.single j u) (Pi.single k z)=0
+  rw [hessian_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine (R.coordinates_pi A)]
+  exact hamiltonian_hessian_coordinate_local R.n R.β R.coarse R.middle R.fine
+    (R.coordinates A) (R.coordinates_chart A) j k u z hjk
+
+lemma abs_hessianContact_decay (j k : Coordinate R.n) (u z : Vector) (A : R.Field) :
+    |R.hessianContact j k u z A|≤
+      (boundaryHessianCoefficient*R.β*‖u‖*‖z‖*Real.exp (10*covarianceRate))*
+        Real.exp (-covarianceRate*dist (coordinatePosition R.n j) (coordinatePosition R.n k)) :=by
+  have hβ:=couplingThreshold_pos.trans_le R.coupling
+  have hC:=boundaryHessianCoefficient_pos
+  by_cases hd : 10<dist (coordinatePosition R.n j) (coordinatePosition R.n k)
+  · rw [R.hessianContact_eq_zero j k u z A hd,abs_zero]
+    positivity
+  · apply (R.abs_hessianContact_le j k u z A).trans
+    rw [mul_assoc (boundaryHessianCoefficient*R.β*‖u‖*‖z‖),←Real.exp_add]
+    have he : 1≤Real.exp (10*covarianceRate+-covarianceRate*dist (coordinatePosition R.n j) (coordinatePosition R.n k)):=
+      Real.one_le_exp_iff.mpr (by have h:=covarianceRate_pos;push Not at hd;nlinarith)
+    exact le_mul_of_one_le_right (by positivity) he
+
+/-- The actual negative-log normalizer keeps both the direct action contact
+and the covariance of the two boundary scores. -/
+theorem hessian_frozenLogPartition (j k : Coordinate R.n) (hj : j∉R.links) (hk : k∉R.links)
+    (u z : Vector) :
+    fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.coarse R.middle R.fine R.links)) R.exterior
+      (Pi.single j u) (Pi.single k z)=
+        (∫A,R.hessianContact j k u z A ∂R.kernel.law)-covariance (R.score j u) (R.score k z) R.kernel.law :=by
+  have hH : ∀A : Coordinate R.n → Vector,‖A‖<Real.pi→
+      ContDiffAt ℝ 2 (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine) A:=by
+    intro A hA
+    exact (contDiffAt_coordinateHamiltonian R.n R.β R.coarse R.middle R.fine
+      (fun l=>(norm_le_pi_norm A l).trans_lt hA)).of_le (by simp)
+  have hBR : max R.r (2*R.r)<Real.pi:=by
+    rw [max_eq_right (by linarith [R.radius_pos])]
+    exact (R.radius_le.trans_lt chartRadius_lt_one).trans (by linarith [Real.two_le_pi])
+  have h:=hessian_frozen_log_partition_of_local R.radius_pos hBR
+    (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine) hH R.links R.exterior R.exterior_le
+    (Pi.single j u) (Pi.single k z)
+  have he (l : Coordinate R.n) (hl : l∉R.links) (a : Vector) :
+      freezeCoordinates R.links (Pi.single l a : Coordinate R.n → Vector) 0=Pi.single l a:=by
+    funext i
+    by_cases hi : i∈R.links
+    · have hil : i≠l:=by rintro rfl;exact hl hi
+      simp [freezeCoordinates_apply,hi,Pi.single_eq_of_ne hil]
+    · simp [freezeCoordinates_apply,hi]
+  simp only [he j hj u,he k hk z] at h
+  have hi:=R.measurePreserving_kernel.integral_comp (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A=>fderiv ℝ (fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine))
+      (freezeCoordinates R.links R.exterior A) (Pi.single j u) (Pi.single k z))
+  have hc:=covariance_comp_embedding R.measurePreserving_kernel (measurableEmbedding_closedBallPiInclusion R.r)
+    (fun A=>fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine)
+      (freezeCoordinates R.links R.exterior A) (Pi.single j u))
+    (fun A=>fderiv ℝ (coordinateHamiltonian R.n R.β R.coarse R.middle R.fine)
+      (freezeCoordinates R.links R.exterior A) (Pi.single k z))
+  change fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.coarse R.middle R.fine R.links)) R.exterior
+    (Pi.single j u) (Pi.single k z)=_ at h
+  have hμ : frozenLaw R.n R.β R.r R.coarse R.middle R.fine R.links R.exterior=
+      (volume.restrict (Metric.ball (0 : R.links → Vector) R.r)).tilted
+        (fun A=>-coordinateHamiltonian R.n R.β R.coarse R.middle R.fine
+          (freezeCoordinates R.links R.exterior A)):=rfl
+  rw [←hμ,←hi,←hc] at h
+  exact h
+
+/-- Uniform spatial response of the actual conditional normalizer, including
+near and coincident boundary insertions. -/
+theorem abs_hessian_frozenLogPartition_le (j k : Coordinate R.n) (hj : j∉R.links) (hk : k∉R.links)
+    (u z : Vector) :
+    |fderiv ℝ (fderiv ℝ (frozenLogPartition R.n R.β R.r R.coarse R.middle R.fine R.links)) R.exterior
+      (Pi.single j u) (Pi.single k z)|≤
+        ((boundaryHessianCoefficient*Real.exp (10*covarianceRate)+scoreVarianceCoefficient*Real.exp (heatBathRate/2))*
+          R.β*‖u‖*‖z‖)*Real.exp (-covarianceRate*dist (coordinatePosition R.n j) (coordinatePosition R.n k)) :=by
+  have :=R.kernel.probability
+  rw [R.hessian_frozenLogPartition j k hj hk u z]
+  have hi : |∫A,R.hessianContact j k u z A ∂R.kernel.law|≤
+      (boundaryHessianCoefficient*R.β*‖u‖*‖z‖*Real.exp (10*covarianceRate))*
+        Real.exp (-covarianceRate*dist (coordinatePosition R.n j) (coordinatePosition R.n k)) :=by
+    apply abs_integral_le_integral_abs.trans
+    apply (integral_mono_of_nonneg (ae_of_all _ (fun _=>abs_nonneg _)) (integrable_const _)
+      (ae_of_all _ (R.abs_hessianContact_decay j k u z))).trans_eq
+    simp
+  exact (abs_sub _ _).trans ((add_le_add hi (R.score_covariance_decay j k u z)).trans_eq (by ring))
+
+end FrozenChart
+
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallField.TwoScale
 
 

@@ -1,4 +1,5 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonSeparatedBoundaryResponse
+import Mettapedia.ProbabilityTheory.ConditionalMoments
 
 /-!
 # Fixed-boundary integrals without dummy variables
@@ -1479,3 +1480,52 @@ theorem measure_jointEliminatedLaw_event (hg : MeasurableSet good)
   exact hh
 
 end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral.CoordinatePattern
+
+
+open scoped BigOperators
+namespace Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral
+open WilsonLocalResponse Mettapedia.ProbabilityTheory.ConditionalMoments
+
+/-- Matching the exterior on every interaction touching a region preserves
+all energy increments inside that region. Distant exterior values are arbitrary. -/
+theorem sum_increment_updateFinset_of_collar
+    {X E P : Type*} [DecidableEq X] [Fintype P]
+    (φ : P → (X → E) → ℝ) (support : P → Finset X)
+    (hφ : ∀p,DependsOn (support p) (φ p)) (s : Finset X) (b b' : X → E)
+    (hcollar : ∀p,(∃i∈s,i∈support p)→∀j∈support p,j∉s→b j=b' j)
+    (A A₀ : s → E) :
+    (∑p,φ p (Function.updateFinset b s A))-(∑p,φ p (Function.updateFinset b s A₀))=
+      (∑p,φ p (Function.updateFinset b' s A))-(∑p,φ p (Function.updateFinset b' s A₀)) :=by
+  simp only [←Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro p _
+  by_cases hp : ∃i∈s,i∈support p
+  · have he (B : s → E) : φ p (Function.updateFinset b s B)=φ p (Function.updateFinset b' s B) :=by
+      apply hφ p
+      intro j hj
+      by_cases hs : j∈s
+      · simp only [Function.updateFinset,dite_eq_left hs]
+      · simp only [Function.updateFinset,dite_eq_right hs]
+        exact hcollar p hp j hj hs
+    rw [he A,he A₀]
+  · have he (d : X → E) : φ p (Function.updateFinset d s A)=φ p (Function.updateFinset d s A₀) :=by
+      apply hφ p
+      intro j hj
+      have hs : j∉s:=fun hs=>hp ⟨j,hs,hj⟩
+      simp only [Function.updateFinset,dite_eq_right hs]
+    rw [he b,he b',sub_self,sub_self]
+
+/-- The exact normalized conditional laws agree when their exterior fields
+agree on the interaction collar. Every outside-only contribution cancels. -/
+theorem tilted_sum_updateFinset_eq_of_collar
+    {X E P : Type*} [DecidableEq X] [Fintype P] [MeasurableSpace E]
+    (φ : P → (X → E) → ℝ) (support : P → Finset X)
+    (hφ : ∀p,DependsOn (support p) (φ p)) (s : Finset X) (b b' : X → E)
+    (hcollar : ∀p,(∃i∈s,i∈support p)→∀j∈support p,j∉s→b j=b' j)
+    (A₀ : s → E) (μ : Measure (s → E)) :
+    μ.tilted (fun A=> -(∑p,φ p (Function.updateFinset b s A)))=
+      μ.tilted (fun A=> -(∑p,φ p (Function.updateFinset b' s A))) :=by
+  apply tilted_neg_eq_of_sub_eq μ _ _ A₀
+  exact ae_of_all _ (fun A=>sum_increment_updateFinset_of_collar φ support hφ s b b' hcollar A A₀)
+
+end Mettapedia.QuantumTheory.YangMills.WilsonPinnedIntegral

@@ -5592,6 +5592,66 @@ theorem fine_plaquette_moment_le (n : ℕ) {β : ℝ} (hβ : 0<β)
   rw [←integral_normalizedLaw volume _ (fineDensity_pos n β)] at h
   exact h
 
+/-- The four ordered physical tiles for each selected coarse plaquette. -/
+def plaquetteTileSet {n : ℕ} (S : Finset (Plaquette 4 n)) : Finset (Plaquette 4 (doubleIndex n)) :=
+  (S×ˢ(univ : Finset (Fin 2×Fin 2))).image (fun pi => blockPlaquetteTile pi.1 pi.2)
+
+lemma card_plaquetteTileSet {n : ℕ} (S : Finset (Plaquette 4 n)) :
+    (plaquetteTileSet S).card=4*S.card :=by
+  rw [plaquetteTileSet,card_image_of_injective _ blockPlaquetteTile_injective,card_product]
+  norm_num [mul_comm]
+
+lemma sum_plaquetteTileSet {n : ℕ} (S : Finset (Plaquette 4 n)) (U : FineConfig n) :
+    (∑p∈S,∑i : Fin 2×Fin 2,plaquetteAction (blockPlaquetteTile p i) U)=
+      ∑q∈plaquetteTileSet S,plaquetteAction q U :=by
+  rw [plaquetteTileSet,sum_image (fun a _ b _ h=>blockPlaquetteTile_injective h),sum_product]
+
+lemma sum_plaquetteAction_blockField_le (n : ℕ) (S : Finset (Plaquette 4 n)) (U : FineConfig n) :
+    (∑p∈S,plaquetteAction p (blockField U))≤4*∑q∈plaquetteTileSet S,plaquetteAction q U :=by
+  have h:=sum_le_sum (s:=S) (fun p _=>plaquetteAction_blockField_le n U p)
+  simpa only [←mul_sum,sum_plaquetteTileSet] using h
+
+/-- Exact finite support and ordered action comparison across two real blocks. -/
+lemma sum_plaquetteAction_twoBlocks_le (n : ℕ) (S : Finset (Plaquette 4 n))
+    (U : FineConfig (doubleIndex n)) :
+    (∑p∈S,plaquetteAction p (blockField (blockField U)))≤
+      16*∑q∈plaquetteTileSet (plaquetteTileSet S),plaquetteAction q U :=by
+  have h1:=sum_plaquetteAction_blockField_le n S (blockField U)
+  have h0:=sum_plaquetteAction_blockField_le (doubleIndex n) (plaquetteTileSet S) U
+  linarith
+
+/-- A bounded physical plaquette source after two blocks, on the original law. -/
+theorem twoBlocks_plaquette_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 n)) :
+    (∫U,Real.exp ((jointSourceScale/16)*β*(∑p∈S,plaquetteAction p (blockField (blockField U))))
+      ∂fineLaw (doubleIndex n) β)≤Real.exp ((S.card:ℝ)*(16*Periodic.partitionCost)) :=by
+  let T:=plaquetteTileSet (plaquetteTileSet S)
+  have hcard : (T.card:ℝ)=16*S.card :=by
+    dsimp only [T]
+    rw [card_plaquetteTileSet,card_plaquetteTileSet]
+    norm_num
+    ring
+  have hc1 : Continuous (blockField (d:=4) (n:=n) (E:=SU2)) :=
+    (PairedLinks.blockMap (blockIndexEquiv 4 n)).continuous
+  have hc0 : Continuous (blockField (d:=4) (n:=doubleIndex n) (E:=SU2)) :=
+    (PairedLinks.blockMap (blockIndexEquiv 4 (doubleIndex n))).continuous
+  have hl : Integrable (fun U : FineConfig (doubleIndex n)=>
+      Real.exp ((jointSourceScale/16)*β*(∑p∈S,plaquetteAction p (blockField (blockField U)))))
+      (fineLaw (doubleIndex n) β) :=IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hr : Integrable (fun U : FineConfig (doubleIndex n)=>
+      Real.exp (jointSourceScale*β*(∑p∈T,plaquetteAction p U))) (fineLaw (doubleIndex n) β) :=
+    IntegralKernel.integrable_continuous_fun _ (by fun_prop)
+  have hm:=integral_mono hl hr (fun U=>Real.exp_le_exp.mpr (by
+    have hh:=mul_le_mul_of_nonneg_left (sum_plaquetteAction_twoBlocks_le n S U)
+      (show 0≤(jointSourceScale/16)*β by positivity [jointSourceScale_pos])
+    dsimp only [T]
+    nlinarith only [hh]))
+  apply hm.trans ((plaquette_set_source_le (doubleIndex n) hβ T).trans_eq _)
+  rw [hcard]
+  congr 1
+  ring
+
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
 
 end

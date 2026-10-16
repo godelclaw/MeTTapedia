@@ -2009,3 +2009,31 @@ theorem haarDiamond_spatialInteractionContract {ι : Type} {n : ℕ} {η R : ℝ
   exact coordinateState_congr volume _ _ _ _ A.density_block
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo
+
+noncomputable section
+open scoped Classical BigOperators
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonBlockIntegration WilsonBlockGauge
+open WilsonBlockElimination CompactTransferGap TreeGauge MeasureTheory
+set_option backward.isDefEq.respectTransparency false in
+/-- The second generated density pays the same source through exact observable
+transport; the original partition and all generated interactions are retained. -/
+theorem secondGenerated_plaquette_set_source_le (n : ℕ) {β : ℝ} (hβ : 0<β)
+    (S : Finset (Plaquette 4 n)) :
+    (∫c,Real.exp ((jointSourceScale/16)*β*(∑p∈S,plaquetteAction p c))
+      ∂directLaw n 2 (fineDensity (doubleIndex n) β))≤
+        Real.exp ((S.card:ℝ)*(16*Periodic.partitionCost)) :=by
+  let F : C(CoarseConfig n,ℝ):=⟨fun c=>Real.exp ((jointSourceScale/16)*β*(∑p∈S,plaquetteAction p c)),by fun_prop⟩
+  have he:=expectation_scaleLift n 2 (fineDensity (doubleIndex n) β) (fineDensity_pos (doubleIndex n) β) F
+  change (∫c,F c ∂directLaw n 2 (fineDensity (doubleIndex n) β))≤_
+  rw [directLaw,integral_normalizedLaw volume _ (directDensity_pos n 2 _ (fineDensity_pos (doubleIndex n) β)),←he]
+  rw [←integral_normalizedLaw volume _ (fineDensity_pos (doubleIndex n) β)]
+  simpa only [scaleLift,F,ContinuousMap.comp_apply,ContinuousMap.coe_mk, fineLaw,
+    scaleIndex, PairedLinks.blockMap, paired_block_eq] using
+    twoBlocks_plaquette_source_le n hβ S
+
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAssembly.ScaleTwo.FullSource
+
+end
