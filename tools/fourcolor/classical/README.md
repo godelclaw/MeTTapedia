@@ -5345,7 +5345,7 @@ not supply single contacts after subsequent moves or treat multiple contacts.
 `L0SingleContactGrowthExample` applies the law to the retained blue source.
 Lean checks the actual eight-edge cycles, their sole contact, the fixed
 original path including its ports, and exact marked-component growth
-from eight to forty edges. The forty-five-root audit permits only standard
+from eight to forty edges. The fifty-three-root audit permits only standard
 axioms and excludes repair tables and the complete Four Colour theorem.
 Run `python3 tools/fourcolor/classical/check_l0_blue_junction.py --check`.
 The replay matches the literal Lean incidence and field, checks the native
@@ -5384,6 +5384,25 @@ The enlarged component need not bound two pentagons. Continued supply for
 larger marked regions and multiple-contact exchanges remain open.
 The input is reused; no new graph, colouring census or repair table is added.
 Universal native selection and all classical counts remain unchanged.
+
+`L0BlueClosingPreparation.repairs_or_middle` gives a further native
+classification. The current red/blue source component at the closing
+hexagon edge is defined from the same complete field. If it misses the
+old path's middle edge, the corresponding whole native component has no
+original ports. Switching it fixes the cap and path and gives every
+reading of the red closing profile. The existing red repair then
+reconstructs the literal rim through that identical intermediate field.
+`indexed_trapped_forces_middle` consequently forces the closing and middle
+source edges into the same actual component in every permanently blocked
+blue input. The connected-middle branch is not resolved by this argument.
+
+Run `python3 tools/fourcolor/classical/check_l0_blue_preparation.py --check`.
+One switch of the existing red fixture derives the blue input; preparation
+returns the exact original red field. The three actual native components
+have 20, 8 and 4 edges. The final literal colouring is checked on the
+complete larger map. No graph or literal field is added. This replay is
+program evidence; the uniform dichotomy, source-profile transport and
+composed reconstruction are kernel checked.
 
 `check_l0_larger_contacts.py --check` replays a precise failure of extending
 the supplier using only the two complete local boundary-lock packets.

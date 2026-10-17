@@ -1,9 +1,9 @@
 {
-  "status": "KERNEL_CHECKED_NATIVE_BLUE_EXCHANGE_LIFTS_AND_STRICTLY_GROWS_THE_SAME_SOURCE",
+  "status": "KERNEL_CHECKED_SOURCE_GROWTH_AND_BLUE_REPAIR_OR_MIDDLE_CONNECTION",
   "base_revision": "1f288738ba72a80a7f17ed22e1282065969d48d4",
   "audit": {
-    "roots": 45,
-    "declarations": 23310,
+    "roots": 53,
+    "declarations": 23426,
     "axioms": [
       "propext",
       "Classical.choice",
@@ -60,10 +60,10 @@
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean",
-      "source_bytes": 9787,
-      "source_sha256": "c0eb02b7cda4ad077eb00c9e8aa95d448f24910185cc1fd97aff7c76407bd03d",
-      "olean_bytes": 4136,
-      "observed_source_frontend_seconds": 19.0
+      "source_bytes": 11350,
+      "source_sha256": "bf40cf9e314bff0bd25c942a2f7f865585f7d6d1061ee55166bff0881ee3727a",
+      "olean_bytes": 4368,
+      "observed_source_frontend_seconds": 20.0
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicFiveEightPortConnectivity.lean",
@@ -155,10 +155,17 @@
       "source_sha256": "68eb24d5f232645923de94cef62238511c842e96376a8d10dabb3db8ac33f321",
       "olean_bytes": 593552,
       "observed_source_frontend_seconds": 6.8
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingPreparation.lean",
+      "observed_source_frontend_seconds": 7.1,
+      "source_bytes": 20366,
+      "source_sha256": "b44b4681675f6cbaf067a9d9886391b29da9812747ce6453c7ad61ef4480889e",
+      "olean_bytes": 869440
     }
   ],
-  "total_source_bytes": 219067,
-  "total_olean_bytes": 11802136,
+  "total_source_bytes": 240996,
+  "total_olean_bytes": 12671808,
   "new_repair_table_bytes": 0,
   "matching_basis": {
     "perfect_matchings": 105,
@@ -174,18 +181,28 @@
     "native_geometry_kernel_fixture": false,
     "final_fixture_rim_reconstruction_kernel_checked": false,
     "core_script": "check_l0_blue_core.py",
-    "core_receipt": "l0-blue-core-replay.json"
+    "core_receipt": "l0-blue-core-replay.json",
+    "preparation_script": "check_l0_blue_preparation.py",
+    "preparation_receipt": "l0-blue-preparation-replay.json",
+    "preparation_input": "l0-red-closing-input.json",
+    "preparation_colour_field": "Derived by one whole20edge source component switch from the existing red field; no new literal field or orbit table retained.",
+    "preparation_history_edges": [
+      20,
+      8,
+      4
+    ],
+    "complete_preparation_fixture_larger_colour_checked": true
   },
   "validation": {
-    "source_and_consumer": "L0BlueJunctionAudit;45roots;23310declarations;standard axioms only",
-    "main_lane": "FourColorLane and ResearchCheckpoint;11609jobs;exit0",
+    "source_and_consumer": "L0BlueJunctionAudit;53roots;23426declarations;standard axioms only",
+    "main_lane": "FourColorLane and ResearchCheckpoint;11610jobs;exit0",
     "classical": "Unchanged kernelComplete cached regression against prepared pinned reference artifacts;1job;exit0;not a fresh port rebuild.",
     "citation_imports": 143,
-    "cited_modules": 775,
-    "overview_verified_markers": 111,
+    "cited_modules": 776,
+    "overview_verified_markers": 114,
     "document": {
-      "pages": 452,
-      "pdf_links": 579,
+      "pages": 453,
+      "pdf_links": 580,
       "bad_internal_targets": 0,
       "new_result_pages_visually_checked": [
         7,
@@ -194,6 +211,7 @@
     }
   },
   "open": [
+    "Blue closing edge in the same actual red/blue source component as the old path middle",
     "Continued independent exchange supply after enlargement",
     "Multiple-contact exchanges and larger marked regions",
     "Universal native L0 classwise selection"
@@ -238,5 +256,11 @@
     "new_graph_inputs": 0,
     "new_colouring_models": 0,
     "new_repair_table_bytes": 0
-  }
+  },
+  "blue_preparation_base_revision": "5548b9780ad48a782308b985ec6449aeb8442694",
+  "native_preparation_supplier": "L0BlueClosingPreparation.repairs_or_middle",
+  "native_preparation_domain": "Same complete source blue13vertex profile and source Tait field, cubic rotation, trace closings, distinct source vertices and no triangles or squares. The actual red/blue closing component is defined from the current field; no later colouring or favourable supplied component is assumed.",
+  "native_preparation_conclusion": "Either the old middle edge is in the actual closing red/blue component, or that whole native component is boundary-free and fixes the cap and old path. Its source switch gives every exact red-profile reading, followed by the existing two-component red repair through the identical complete field and a literal larger rim.",
+  "native_blocked_connection_supplier": "L0BlueClosingPreparation.indexed_trapped_forces_middle",
+  "native_blocked_connection_conclusion": "Permanent avoidance in the original ordered six-port physical class forces the closing hexagon edge and the old middle path edge into the same actual source red/blue component."
 }

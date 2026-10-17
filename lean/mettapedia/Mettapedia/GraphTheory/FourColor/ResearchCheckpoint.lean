@@ -338,10 +338,21 @@ its contact is a connected seven-edge path. The two new local edges and
 every surviving old edge lie in one strictly larger current source
 component. Its complete colouring is Tait, and its restriction is exactly
 the native exchange. Every edge touching the original path stays fixed.
-The forty-five-root audit excludes repair tables and complete Four Colour.
+The dependency audit excludes repair tables and complete Four Colour.
 The enlarged marked boundary need not bound two pentagons. Continued
 exchange supply, multiple contacts and universal classwise selection remain
 open. These results earn no coverage or catalogue credit.
+
+`L0BlueClosingPreparation.repairs_or_middle` isolates a further blue case.
+The actual red/blue source component at the closing hexagon edge either
+contains the old path's middle edge or supplies a boundary-free native
+switch. In the latter branch the old cap and path remain fixed, every
+source reading becomes exactly the red profile, and the existing red
+repair reconstructs the literal rim through the same complete field.
+`indexed_trapped_forces_middle` therefore forces these two source edges
+into the same actual component under the original six-port blocking
+contract. It assumes neither a future field nor a favourable component.
+The connected-middle branch remains open.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

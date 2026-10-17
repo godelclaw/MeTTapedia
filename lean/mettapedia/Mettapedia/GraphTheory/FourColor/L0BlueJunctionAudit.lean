@@ -3,13 +3,16 @@ import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingNative
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent
 import Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth
+import Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation
 import Lean.Util.CollectAxioms
 
 /-! Audit the shared outside lens, native blue-core geometry and the
 single-contact growth law. Original six-port locks supply a boundary-free
 single-contact component in the blue two-pentagon branch and a strict
 whole-source growth step fixing every edge touching the original path.
-Repeated supply and multiple contacts remain open. -/
+A closing component missing the old path middle also supplies the red
+profile and a literal rim repair. Repeated supply and multiple contacts
+remain open. -/
 
 open Lean Elab Command
 open Mettapedia.GraphTheory.FourColor
@@ -140,7 +143,29 @@ run_cmd do
       [``L0BlueClosingComponent.permanent_exchange,
        ``L0BlueSourceGrowth.strict_growth,
        ``L0BlueSourceGrowth.swapped_tait,
-       ``L0BlueSourceComponents.cross_lift])]
+       ``L0BlueSourceComponents.cross_lift]),
+    (``L0BlueClosingPreparation.cap_not_chosen,
+      [``L0BlueSourceComponents.marked_component,
+       ``L0BlueSourceComponents.edge_eq_iff]),
+    (``L0BlueClosingPreparation.no_port,
+      [``L0BlueClosingPreparation.native_to_source,
+       ``L0BlueClosingPreparation.cap_not_chosen]),
+    (``L0BlueClosingPreparation.transport,
+      [``RotationShoreKempeLift.switch_commutes,
+       ``L0BlueClosingPreparation.no_port]),
+    (``L0BlueClosingPreparation.prepared_profile,
+      [``L0BlueClosingPreparation.transport,
+       ``L0BlueClosingPreparation.cap_not_chosen]),
+    (``L0BlueClosingPreparation.repairs_of_separate,
+      [``L0BlueClosingPreparation.prepared_profile,
+       ``L0RedClosingExchange.repairs]),
+    (``L0BlueClosingPreparation.repairs_or_middle,
+      [``L0BlueClosingPreparation.repairs_of_separate]),
+    (``L0BlueClosingPreparation.trapped_forces_middle,
+      [``L0BlueClosingPreparation.repairs_of_separate]),
+    (``L0BlueClosingPreparation.indexed_trapped_forces_middle,
+      [``L0BlueClosingPreparation.trapped_forces_middle,
+       ``PortTangleKempeIsomorphism.Iso.history])]
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
   let forbidden : List Name := [
     `sorryAx,`Lean.ofReduceBool,`FourColor,`MettapediaFourColor,
@@ -182,4 +207,7 @@ run_cmd do
     This result is uniform in outside path length and permits returns at the retained tip. \
     The supplied exchange lifts to exactly one whole source component, and its actual switch \
     strictly grows the marked component while fixing every edge touching the original path. \
+    A closing red/blue component missing the old middle edge transports the entire blue profile \
+    to the red profile and composes with its literal rim reconstruction. Permanent blocking \
+    therefore forces the closing and middle source edges into the same actual component. \
     Repeated supply, multiple contacts and classwise selection remain open."

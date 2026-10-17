@@ -57,6 +57,33 @@
   },
   "experiments": [
     {
+      "name": "Blue closing-cycle preparation composes with the exact red repair, forcing a joint connection in every blocked class",
+      "classification": "KERNEL_CHECKED_NATIVE_BLUE_REPAIR_OR_MIDDLE_CONNECTION",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit",
+      "measurements": "l0-blue-junction-measurements.json",
+      "replay": "l0-blue-preparation-replay.json",
+      "kernel_checked": [
+        "The actual closing red/blue component missing the old middle path edge has no original native port",
+        "Its whole source switch fixes the cap and every source edge incident to the old path",
+        "Every source reading becomes the exact red closing profile",
+        "The red repair composes through the identical complete intermediate field and reconstructs a literal larger rim",
+        "Permanent avoidance in the original ordered six-port class therefore forces the closing and middle source edges into one actual component"
+      ],
+      "open": [
+        "The connected-middle blue case",
+        "Continued supply, multiple contacts and universal native classwise selection"
+      ],
+      "program_checked": "One derived blue input from the existing native40vertex red fixture; actual20/8/4edge component history and complete44vertex larger colouring. No new graph or literal field.",
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Native blue exchange lifts to one whole source component and strictly grows its marked cycle",
       "classification": "KERNEL_CHECKED_UNIFORM_SOURCE_LIFT_WITH_NATIVE_SUPPLIER_AND_GROWTH_CONSUMER",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth",

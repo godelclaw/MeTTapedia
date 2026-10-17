@@ -376,6 +376,21 @@ belong to one strictly larger current source component after the actual
 switch. The source remains Tait and every edge touching the original path
 stays fixed.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth.permanent_growth}
+There is also a repair-or-connection dichotomy in the blue profile.
+Inspect the actual red/blue component at the closing hexagon edge. If it
+misses the old path's middle edge, its whole native switch fixes the cap
+and path and produces exactly the red profile.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation.prepared_profile}
+The existing red repair then composes through this same complete field
+to reconstruct the literal larger rim. No bound on the outside is used.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation.repairs_or_middle}
+Consequently permanent blocking in the original ordered six-port class
+forces the closing and middle source edges into the same actual component.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation.indexed_trapped_forces_middle}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-blue-preparation-replay.json}{physical replay}
+derives a blue input from the existing red fixture; its preparatory switch
+returns that identical complete red field, whose two repair components
+colour the complete larger map. The connected-middle case is unresolved.
 The enlarged marked boundary need not bound two pentagons. Continued
 supply for larger regions, multiple-contact exchanges and universal
 classwise selection do not follow from this growth step. A discriminating

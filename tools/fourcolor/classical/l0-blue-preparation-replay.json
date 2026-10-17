@@ -1,0 +1,92 @@
+{
+  "source_fixture": "l0-red-closing-input.json",
+  "source_vertices": 40,
+  "larger_vertices": 44,
+  "source_geometry": [
+    {
+      "vertices": 40,
+      "pentagons": 12,
+      "hexagons": 10,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 44,
+      "pentagons": 12,
+      "hexagons": 12,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "blue_profile_source_edges": 24,
+  "closing_edge": [
+    44,
+    51
+  ],
+  "middle_edge": [
+    12,
+    23
+  ],
+  "closing_component_misses_middle": true,
+  "all_source_edges_touching_old_path_fixed": true,
+  "preparation_returns_identical_existing_red_field": true,
+  "actual_native_component_history": [
+    {
+      "pair": [
+        1,
+        2
+      ],
+      "edges": 20,
+      "ports": []
+    },
+    {
+      "pair": [
+        1,
+        2
+      ],
+      "edges": 8,
+      "ports": [
+        0,
+        5
+      ]
+    },
+    {
+      "pair": [
+        1,
+        3
+      ],
+      "edges": 4,
+      "ports": [
+        0,
+        1
+      ]
+    }
+  ],
+  "terminal_word": [
+    3,
+    1,
+    3,
+    2,
+    1,
+    2
+  ],
+  "literal_rim_edges": [
+    2,
+    3,
+    2,
+    1,
+    3,
+    2,
+    3,
+    1,
+    1
+  ],
+  "complete_larger_colouring_checked": true,
+  "new_graph_inputs": 0,
+  "new_literal_colour_fields": 0,
+  "new_colouring_orbit_table_bytes": 0,
+  "scope": "Independent physical replay of one derived input on the existing native geometry. Uniform preparation, exact red-profile transport, repair-or-connection dichotomy and its blocked-class consumer are separate Lean theorems. The connected-middle branch remains unresolved.",
+  "input_sha256": "4d70c667be9c5f0e27fc7041997132fa3dff5a9271784ecaa9b30fe1c5e33932",
+  "proof_sha256": "b44b4681675f6cbaf067a9d9886391b29da9812747ce6453c7ad61ef4480889e",
+  "script_sha256": "c24d3ecbf818cf40e3fd84c62f242c1658b811be069aed7947c05fb2f5dbdb57"
+}
