@@ -155,7 +155,8 @@ force a literal missing wire. A three-edge arc instead forces a hexagon.
 [Spherical outside transport](L0WiredCapSphericalOutside.lean) supplies the
 universal outside matching guard from actual spherical geometry and the
 retained seven-port cyclic order. Recognizing the entire cap decomposition
-and supplying this order in the native L₀ minimum remain open.
+and supplying this order from the stated native face readings are now
+proved below. Supply of that face pattern in a native L₀ minimum remains open.
 
 This is a local successful-choice theorem, not universal native L₀ selection,
 native occurrence coverage, or a smaller unavoidable set. A permanently
@@ -176,7 +177,35 @@ of the original graph, with cycles on both sides. Such a cut remains to be
 handled. Under the explicitly stronger internal-six hypothesis, all seven
 ports leave. The eight-root [recognition audit](L0WiredCapRecognitionAudit.lean)
 excludes colouring-repair tables. Native ordered decomposition and general
-occurrence supply remain separate obligations.
+occurrence supply are distinguished in the following native consumer.
+
+[The native selection theorem](L0WiredCapNative.lean) now transports the
+repair to the original path exterior. The [exact decomposition](L0WiredCapDecomposition.lean)
+accounts for every vertex and dart, including both halves of all four
+cap joins. The [path occurrence](L0WiredCapPath.lean) proves the six ports
+are the literal original path ports in their original cyclic order.
+[Incidence transport](PortTangleKempeIsomorphism.lean) carries each whole
+colouring and saturated selection through every step of its actual history.
+The supplied starting colouring is recovered exactly.
+
+[The seven-port counting law](CyclicFiveSevenPortConnectivity.lean) removes
+the complementary-shore connectedness hypothesis: opposite a known cycle,
+each separate component costs at least five boundary edges or two more
+edges than vertices. A seven-edge boundary cannot separate two components
+containing at least four vertices in total. The
+[boundary consumer](L0WiredCapBoundary.lean) derives connectedness, reversed
+port order and noncrossing for every current outside field from the same
+spherical occurrence. No favourable matching is supplied.
+
+[Face-conditioned native supply](L0WiredCapNativeRecognition.lean) combines
+the actual facial readings, source properness and internal-six hypothesis
+with this repair. The [sixteen-root audit](L0WiredCapNativeAudit.lean) checks
+23,593 dependencies using only the three standard axioms; it excludes the
+complete Four Colour theorem and unrelated wheel/exceptional tables.
+The [measurement record](../../../../../tools/fourcolor/classical/l0-wired-cap-native-measurements.json)
+records source sizes and build costs. These bridges add no repair data.
+The five-cut alternative, other root placements and supply of the face
+pattern and alternating boundary in every native class remain open.
 
 ## Current proof plan — 1 October 2026
 

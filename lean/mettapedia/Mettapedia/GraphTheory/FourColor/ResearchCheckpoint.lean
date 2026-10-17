@@ -117,6 +117,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometryAudit
 import Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit
+import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -188,8 +189,9 @@ wire from actual rotations, properness and five/six facial lengths.
 `L0WiredCapSphericalOutside.outside_noncrossing` supplies the universal
 matching guard from spherical separation and actual seven-port boundary
 coordinates, retaining physical mates through their change of names.
-Native cap-decomposition recognition, supply of that seven-port order,
-the other root placements and larger minimum regions remain open.
+The exact native cap decomposition and that order are derived for the
+stated face pattern below. The other root placements and larger minimum
+regions remain open.
 This local selection law removes no coverage or certificate dependency
 and does not close the native L0 classwise contract.
 
@@ -203,9 +205,35 @@ then supplies either all seven genuine outgoing incidences or an exact
 ambient cyclic five-edge cut, retaining its actual vertex side and cycles
 on both sides. A five-cut is a remaining alternative, not a contradiction.
 The explicitly stronger internal-six domain supplies all seven ports.
-No colouring-repair table is used by these geometric roots. The ordered
-native decomposition, useful treatment of the five-cut, and supply of
-the facial input in arbitrary minimum regions remain open.
+No colouring-repair table is used by these geometric roots. Useful
+treatment of the five-cut and supply of the facial input in arbitrary
+minimum regions remain open.
+
+`CyclicFiveSevenPortConnectivity.complement_connected` proves that a
+cyclic shore with at most seven outgoing edges has connected complement
+once at least four vertices remain, in a cyclically five-edge-connected
+simple cubic graph. The forest boundary law and actual component cuts
+prove this without an embedding or colouring. Its cap consumer derives
+the exterior connectedness formerly needed by the spherical adapter.
+`L0WiredCapPatch.occurrence` constructs the exact eleven-vertex open
+piece from the face-derived trace and exposed ports. The actual return
+permutation, spherical bond law and reflection derive the outside's
+seven-port matching guard for every current proper field.
+`L0WiredCapDecomposition.isomorphism` identifies the actual four-vertex
+path exterior with the cap composed with its literal complementary
+shore. `L0WiredCapPath.ordered_ports` proves that its six ports are the
+original path ports, in their original order. Incidence isomorphisms
+transport saturated selections and complete Kempe histories, not only
+boundary possibilities. `L0WiredCapNative.reaches_ready` now proves an
+actual native preparation history; `rim_repair` consumes the independently
+admitted endpoint geometry and reconstructs a literal larger rim.
+`L0WiredCapNativeRecognition.face_readings_supply_native_selection`
+combines independent facial recognition on the explicit internal-six
+domain with that selection consumer. It does not supply the stated
+face readings or alternating initial boundary in every native class.
+The sixteen-root audit excludes complete Four Colour endpoints and
+unrelated repair tables. No new finite repair data is introduced, and
+no coverage or classical certificate dependency is removed.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

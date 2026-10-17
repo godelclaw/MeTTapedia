@@ -24,9 +24,9 @@ the complete intermediate field is retained through the 36-profile closing
 base. The final physical history reaches the existing rim-finishing domain.
 The [spherical adapter](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapSphericalOutside.lean)
 derives that matching guard from actual spherical shores and their retained
-seven-port order. Native geometry must still supply the exact cap
-decomposition and that order. The other root placements and larger minimum
-regions remain open. This result uses an 8,538-byte local data source; it
+seven-port order. The exact cap decomposition and that order are now
+derived from the stated native facial readings. The other root placements
+and larger minimum regions remain open. This result uses an 8,538-byte local data source; it
 removes no coverage entry or classical certificate dependency. The
 [replay receipt](../../../tools/fourcolor/classical/l0-alternating-cap-check.json)
 records the finite obligations separately from native occurrence supply.
@@ -37,8 +37,26 @@ from the facial periods and the same source colouring. An unexpected
 internal pairing among the seven candidate ports yields an exact cyclic
 five-edge cut in the original graph; it is not declared impossible.
 The stronger internal-six domain supplies all seven outgoing ports.
-These geometric roots use no repair table. Ordered native decomposition,
-the five-cut continuation and supply in larger minimum regions remain open.
+These geometric roots use no repair table. The five-cut continuation and
+supply in larger minimum regions remain open.
+
+The [native repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNative.lean)
+now acts on the original path exterior. Its eleven-vertex recognition
+constructs the exact cap decomposition, proves the order of every original
+port, and derives outside connectedness and noncrossing from spherical
+geometry and actual cut counting. The history transports whole colourings
+and actual component selections; it starts from the exact supplied native
+field. Under the independently admitted endpoint conditions, it reconstructs
+the literal larger rim. The
+[face-conditioned supplier](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNativeRecognition.lean)
+joins recognition and selection on the explicit internal-six domain.
+It assumes no occurrence, accepted profile or successful intermediate field.
+The [sixteen-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNativeAudit.lean)
+uses only standard axioms and excludes the complete Four Colour theorem.
+No new repair table or catalogue dependency is added. The remaining universal
+obligation is to supply this source pattern and alternating boundary in
+every trapped native class, or to repair the remaining alternatives.
+
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-17",
+  "classification": "KERNEL_CHECKED_FACE_CONDITIONED_NATIVE_SELECTION_AND_LITERAL_RIM_REPAIR; UNIVERSAL_NATIVE_L0_SELECTION_OPEN",
+  "scope": {
+    "native_shore": "The literal complementary vertex shore of the original four-vertex path in the same finite simple cubic source graph.",
+    "decomposition": "The seven actual cap vertices composed with the literal complement of the eleven-vertex face-derived trace. Every source dart is retained.",
+    "ordered_boundary": "All six original path ports and the reversed seven-port outside boundary are derived from actual rotations and first return.",
+    "recognition_input": "The stated actual facial periods and source-colour readings, proper source colouring, absence of triangles and squares, explicit internal-six cut condition, and at least seventeen vertices.",
+    "selection_input": "The observed alternating eight-edge cap boundary and literal smaller-path extension on the same supplied native field.",
+    "matching_guard": "Spherical geometry supplies noncrossing for every current proper complementary-shore field; no matching or useful next field is an input.",
+    "history": "Actual saturated component selections and all complete intermediate colourings transport through an exact incidence isomorphism; inverse transport recovers the supplied starting field.",
+    "finishing": "Independently admitted native endpoint geometry supplies the original six-port matching guard; the existing Ready consumer reconstructs a literal larger-rim witness.",
+    "complement_connectivity_law": "In a cyclically five-edge-connected finite simple cubic graph, a side containing a cycle with at most seven outgoing edges has connected complement whenever that complement contains at least four vertices.",
+    "complement_connectivity_supplied_as_hypothesis": false,
+    "occurrence_isomorphism_supplied_as_hypothesis": false,
+    "successful_profile_supplied_as_hypothesis": false,
+    "complete_four_colour_theorem_used_for_selection": false,
+    "arbitrary_native_minimum_supplies_this_pattern": false,
+    "five_cut_continuation_proved": false,
+    "other_root_placements_proved": false,
+    "universal_native_class_selection_proved": false
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
+    "roots": 16,
+    "dependency_declarations": 23593,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_used": false,
+    "unrelated_wheel_or_exceptional_repair_tables_used": false
+  },
+  "data": {
+    "new_repair_data_bytes": 0,
+    "retained_fixed_cap_policy_source_bytes": 8538,
+    "new_graph_inputs": 0,
+    "new_colouring_census_inputs": 0
+  },
+  "frontend_build_seconds": {
+    "PortTangleKempeIsomorphism": 2.7,
+    "CyclicFiveSevenPortConnectivity": 3.1,
+    "L0WiredCapPatch": 3.3,
+    "L0WiredCapBoundary": 3.4,
+    "L0WiredCapDecomposition": 4.4,
+    "L0WiredCapPath": 3.8,
+    "L0WiredCapNative": 6.6,
+    "L0WiredCapNativeRecognition": 5.9,
+    "L0WiredCapNativeAudit": 11.0
+  },
+  "source_bytes": 71663,
+  "olean_bytes": 3325504,
+  "gates": {
+    "FourColorLane and ResearchCheckpoint": "passed;11572 jobs",
+    "classical_complete": "passed;seven assembly/audit modules replayed against the pinned prepared reference dependencies;not a fresh rebuild of the external port"
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "files": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.CyclicFiveSevenPortConnectivity",
+      "source_bytes": 6415,
+      "source_sha256": "b1ee5fb1739146bbd64f2b00ec61acfc21ff0bda80eb394c1131f76508400a21",
+      "olean_bytes": 261472,
+      "olean_sha256": "f021f54d336b7844d945860b79d4f240b51e3ed8eb040e553d5615cc7d24cd10"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPatch",
+      "source_bytes": 9683,
+      "source_sha256": "48be3c3a88761bae59a88f7e9cbbc4dceb9b9724a57a57aa4f684f39757e48c5",
+      "olean_bytes": 689168,
+      "olean_sha256": "754a96991388a89e20d93795753964650c21ddfef0511d3a6a7433057c49ea03"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapBoundary",
+      "source_bytes": 9954,
+      "source_sha256": "ac4a72d9453d1af39183a98748e20623876d9f3ec1dd71a23fc394504ed52747",
+      "olean_bytes": 364456,
+      "olean_sha256": "fd93dec90e3b81307278ae757ec28bc6a0c98308fe797b52bb62276a3bf32a41"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.PortTangleKempeIsomorphism",
+      "source_bytes": 5039,
+      "source_sha256": "b176054f57d7b2adb44e9038a1a2cc1ff75ff08083ed8354d364bf46b05c63b7",
+      "olean_bytes": 387352,
+      "olean_sha256": "96b157e450ad61cbd3f6c741b8054e17ac0a1d96a07eda6a436f7c0d7a5438a7"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapDecomposition",
+      "source_bytes": 15356,
+      "source_sha256": "74f5023857266c1dafc614f2d6aead54fbaa58948bc534bc61fb68889f507378",
+      "olean_bytes": 769672,
+      "olean_sha256": "a385ee6449130192a7d83184d9d7326eb845921a3e86fd5d023d12aba194009d"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPath",
+      "source_bytes": 7462,
+      "source_sha256": "125cda8e27f00aaf1ba869c2de87e790821bc2e012a1abb01e12df432d29aded",
+      "olean_bytes": 431176,
+      "olean_sha256": "d5092cea85bfdce0aba256503125c4917084c89f08393e64fed6e01912abebea"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNative",
+      "source_bytes": 9999,
+      "source_sha256": "ba59aac9253443b24df34cc0040e7c581f0bde15419a1ae7c00638265a841b1c",
+      "olean_bytes": 305688,
+      "olean_sha256": "2085b2a2a1696fca26f4aab87008355ce0a33c87be8d980973cdcf2a84f6e564"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition",
+      "source_bytes": 3827,
+      "source_sha256": "06eb93372cf2c38f973764767d2a9847716508ede75b35f68c0c129232350da0",
+      "olean_bytes": 113064,
+      "olean_sha256": "e515db2c5db4a0d43f9629e6fb2068c38a1eb2b2b1af276b09dbdd6212a16bf4"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
+      "source_bytes": 3928,
+      "source_sha256": "7b6801402aad181b265641cd786a44d34d16a98030d2d2c621366cbe882a6db3",
+      "olean_bytes": 3456,
+      "olean_sha256": "5aad68bdfb9e0c2a4e6e4a46f1179e952f2aae4487921b89aaaafa70d39e696f"
+    }
+  ]
+}
