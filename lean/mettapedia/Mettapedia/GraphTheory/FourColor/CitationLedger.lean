@@ -95,6 +95,7 @@ import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
 import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
+import Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepair
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource

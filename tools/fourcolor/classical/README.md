@@ -1,5 +1,19 @@
 # Classical Four Colour sources and compression baseline
 
+The [far-placement replay](l0-far-pair-replay.json) checks a direct
+repair on the preserved native 40/44 graph. Its one actual outside
+red/purple matching selects a local eight-edge red/blue component,
+followed by a current twenty-edge red/purple component. Every outside
+dart survives the first move unchanged; the second uses the original
+matching and produces a literal larger-rim colouring.
+`L0FarPairNativeRepair.clean_marked_pair_rim_repair` proves the uniform
+law for all clean sources of this shape, with arbitrary finite outside
+size. Source separation and nine-contact exposure are explicit geometric
+scope. Fourteen matching plans are kernel checked; no exterior colouring
+census or class-count cancellation is consumed. The program example's
+native admission remains separate from the general Lean theorem.
+Replay: `python3 tools/fourcolor/classical/check_l0_far_pair_repair.py --check`.
+
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
 checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.
 Its canonical proper smaller-path field is outside Ready, and the source

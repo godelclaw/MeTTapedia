@@ -125,6 +125,7 @@ import Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSourceAudit
+import Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -383,6 +384,24 @@ Supplying this marked two-face source, or an alternative successful exchange,
 in every relevant smaller-path class remains open. Larger marked regions and
 other canonical path readings are not covered. No global coverage entry or
 classical certificate dependency is removed.
+
+`L0FarPairNativeRepair.clean_marked_pair_rim_repair` handles the far
+original-path placement in a marked pentagon pair. This source subclass
+has eleven distinct observed vertices and all nine candidate contacts
+leave the patch. Two actual pentagonal periods and the same marked source
+field supply the local profile. The exact occurrence supplies the cyclic
+outside order and noncrossing of the initial red/purple matching. Fourteen
+possible matchings choose a direct sewn exchange or a wholly local
+red/blue preparation followed by a sewn exchange. Preparation preserves
+every outside dart; the second phase uses that same observed matching.
+Every endpoint has a literal larger-rim colouring. Histories refine to
+single current maximal-component switches in the original native exterior.
+No class-count cancellation or complete Four Colour theorem is used.
+Separation and contact exposure remain explicit initial geometric scope;
+returning-contact cases and universal source supply are not claimed.
+The preserved native 40/44 program replay uses two actual components,
+containing eight and twenty edges, and reconstructs the literal target.
+No configuration, coverage entry or classical certificate is removed.
 
 `L0IsolatedPentagonSource.canonical_field_without_marked_source` rejects
 unconditional supply of the adjacent-pentagon source. The saved 78-vertex

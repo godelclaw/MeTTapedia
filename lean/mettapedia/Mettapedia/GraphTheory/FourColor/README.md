@@ -1,7 +1,8 @@
 # FourColor
 
 The [marked two-pentagon repair](L0MarkedPairNativeRepair.lean) now handles
-both possible closing-edge colours with no bound on exterior size. Native
+both possible closing-edge colours at the first nonshared corner, with no
+bound on exterior size. Native
 rotations supply the injective patch, all nine exposed contacts and
 noncrossing for every current outside field. Exact vertex, dart and
 ordered-port isomorphisms transport the joint class-count argument back
@@ -14,6 +15,22 @@ the stated canonical original path readings, spherical cyclic-five
 geometry and the adjacent five/six face bound. Independent supply of this
 source in every relevant class remains open. The classical counts stay
 633 configurations, 629 original certificate dependencies and 32 rules.
+
+The [far-placement repair](L0FarPairNativeRepair.lean) has a direct plan
+for a second source subclass: eleven distinct observed vertices, nine
+exposed contacts and the stated canonical original path readings. Actual
+face periods and the marked source component supply its field; spherical
+geometry supplies the initial noncrossing outside matching. Only fourteen
+matchings are possible. Either one sewn red/purple phase finishes, or a
+local red/blue phase prepares it while preserving the entire outside.
+The second phase uses that same observed matching. Every case reconstructs
+a literal rim in the original exterior class. The
+[audit](L0FarPairNativeRepairAudit.lean) excludes class-count cancellation
+and complete Four Colour results. The
+[physical replay](../../../../../tools/fourcolor/classical/l0-far-pair-replay.json)
+checks two actual current components on the preserved native 40/44 source.
+Returning contacts and universal source supply remain open. Exterior size
+is unrestricted; no classical dependency or coverage credit is claimed.
 
 The [isolated-pentagon source](L0IsolatedPentagonSource.lean) gives a precise
 limit on that recognition strategy. Its proper canonical smaller-path field
