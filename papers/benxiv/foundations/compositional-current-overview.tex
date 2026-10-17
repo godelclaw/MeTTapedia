@@ -287,6 +287,25 @@ native admission in this Lean bridge. Useful exchanges for larger sides
 and general classwise selection remain unresolved. The 33-root dependency
 audit excludes complete Four Colour and large legacy colouring tables.
 
+An unbounded geometric restriction now rules out one proposed source of
+recolouring freedom. Suppose the selected faces of the actual marked
+region induce a tree in the facial dual. Three selected sectors at a cubic
+vertex would form a dual triangle, so every vertex of the region lies on
+the marked boundary. Fixing that complete boundary and the exterior
+therefore fixes the whole proper source field, regardless of the number
+of faces.
+\Sverified{Mettapedia.GraphTheory.FourColor.KempeTreeRegionRigidity.field_unique}
+Every whole current Kempe component confined to the region must share a
+literal source edge with its marked boundary. This includes closed
+components and all three colour pairs in the native marked witness.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0TreeMinimumRigidity.confined_component_meets_boundary}
+Thus an interior-only exchange cannot unlock this branch while leaving
+the boundary fixed. The result constrains the needed joint exchange; it
+neither supplies tree geometry for every minimum nor proves that a
+boundary-changing exchange makes progress. An eight-root dependency audit
+uses only the standard axioms and excludes complete Four Colour and large
+legacy colouring tables.
+
 A native cap branch now supplies actual successful exchanges. Two
 pentagonal periods, a five/six bound on the closing face and observations
 of one proper source colouring determine an eleven-vertex partial patch.

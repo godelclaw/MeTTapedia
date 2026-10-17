@@ -39,6 +39,16 @@ audit excludes complete Four Colour and large legacy tables. A derivation
 of cyclic-five connectivity from native admission and a larger-region
 exchange remain open. No catalogue or dependency credit is claimed.
 
+The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
+records a uniform obstruction to an interior-only exchange. If the actual
+selected-face dual is acyclic, every touched vertex lies on the marked
+component. Fixing that boundary and the outside fixes the entire proper
+field. Every whole current component confined to the shore must meet the
+boundary, including closed components. The native consumer retains the
+same source witness; no colouring table or bound on the number of faces
+is used. The theorem supplies no successful exchange and does not assert
+that every blocked minimum is a tree.
+
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
 checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.
 Its canonical proper smaller-path field is outside Ready, and the source

@@ -129,6 +129,7 @@ import Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.L0MinimumEndFacesAudit
 import Mettapedia.GraphTheory.FourColor.L0MinimumGraphPathAudit
 import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumAudit
+import Mettapedia.GraphTheory.FourColor.L0TreeMinimumAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1514,4 +1515,17 @@ reconstruction image. These are necessary conditions; neither the existence
 of a useful short rollback nor progress of repeated rollback is established.
 This build root does not establish either decomposition supply or finite-base
 verification, and is deliberately separate from `FourColorLane`.
+-/
+
+/-!
+The actual facial-forest branch now supplies the spanning premise of
+boundary rigidity. At a cubic vertex, three selected face sectors form
+a triangle in the induced actual dual; acyclicity therefore puts every
+selected-shore vertex on the marked component. Fixing that component
+and all outside edges fixes the whole proper source field. Any current
+whole Kempe component confined to the shore must share a boundary edge,
+including closed components and all three colour pairs. The native
+consumer retains the same marked witness. No bound on the number of faces
+is used. Forest geometry is not supplied for every minimum, and this
+obstruction to an interior-only exchange proves no successful L0 selection.
 -/

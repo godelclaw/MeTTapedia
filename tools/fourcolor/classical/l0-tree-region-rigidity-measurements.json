@@ -1,0 +1,53 @@
+{
+  "classification": "Kernel-checked unbounded facial-forest rigidity and actual native component consumer; mechanism restriction, not successful selection",
+  "kernel_theorems": [
+    "KempeTreeRegionRigidity.field_unique",
+    "KempeTreeRegionRigidity.confined_component_meets_boundary",
+    "L0TreeMinimumRigidity.rechoice_eq",
+    "L0TreeMinimumRigidity.confined_component_meets_boundary"
+  ],
+  "kernel_audit": "L0TreeMinimumAudit",
+  "kernel_audit_roots": 8,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "source_scope": [
+    "Literal cubic rotation system with cyclic three-dart stars and two-sided quotient faces",
+    "Selected actual quotient faces induce an acyclic facial dual",
+    "Selected shore is bounded by the whole actual marked red/blue component",
+    "Proper complete nonzero Tait source fields"
+  ],
+  "face_count_bound": null,
+  "new_colouring_tables": 0,
+  "same_actual_source_field_and_component_retained": true,
+  "native_witness_consumer": true,
+  "all_three_colour_pairs_included": true,
+  "closed_components_included": true,
+  "future_successful_field_assumed": false,
+  "forest_supply_for_every_minimum_proved": false,
+  "complete_four_colour_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "conclusion": "A proper field fixing the marked boundary and all outside edges equals the original field. Every whole current component confined to this shore shares a literal boundary edge.",
+  "open": [
+    "Useful compatible boundary-changing exchange or strict progress for larger minima",
+    "Forest supply or an alternative treatment of cyclic selected-face duals",
+    "Universal native classwise L0 contract"
+  ],
+  "universal_L0_proved": false,
+  "audited_declarations": 8972,
+  "fresh_build_seconds": {
+    "uniform_rigidity_and_actual_component": 3.3,
+    "native_consumer": 3.4,
+    "dependency_audit": 4.7
+  },
+  "lean_source_bytes": 16503,
+  "full_lane": "PASS11673jobs; current proofs, audit and citation consumer elaborated",
+  "document": "455pages;changedpages6and7visuallychecked;zero broken internal links",
+  "current_verified_citations": 153,
+  "classical_regression": "PASSsevenfreshendpoint/auditmoduleelaborations"
+}

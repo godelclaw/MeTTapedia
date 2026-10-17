@@ -103,6 +103,7 @@ import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
+import Mettapedia.GraphTheory.FourColor.L0TreeMinimumRigidity
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumRepair
 import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction

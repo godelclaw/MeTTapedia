@@ -85,6 +85,18 @@ rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its
 [marked-region consumer](L0MinimumMarkedRegion.lean) does not assert that
 every native minimum has this shape or supply a successful exchange.
+The [facial-forest theorem](KempeTreeRegionRigidity.lean) now derives that
+spanning condition from acyclicity of the induced actual facial dual:
+three selected sectors at a cubic vertex would form a dual triangle.
+Thus every region vertex lies on its marked boundary, for any number of
+selected faces. Every whole current Kempe component confined to this shore
+must share a literal boundary edge. The
+[native consumer](L0TreeMinimumRigidity.lean) applies this to the retained
+source witness and all three colour pairs, including closed components.
+The [eight-root audit](L0TreeMinimumAudit.lean) excludes complete Four Colour
+and large legacy tables. This rules out a nonidentity interior-only exchange
+with fixed boundary in the forest branch; forest supply and a successful
+boundary-changing exchange remain open.
 
 The [path-history lifting law](L0PathKempeLift.lean) proves that exterior
 histories which remain extendible through the smaller path lift through
