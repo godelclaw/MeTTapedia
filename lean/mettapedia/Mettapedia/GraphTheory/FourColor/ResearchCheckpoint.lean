@@ -134,7 +134,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
 import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundaryAudit
-import Mettapedia.GraphTheory.FourColor.L0NativeMinimumPerimeterAudit
+import Mettapedia.GraphTheory.FourColor.NativeCyclicFiveAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit

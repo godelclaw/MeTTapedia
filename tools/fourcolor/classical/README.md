@@ -33,11 +33,13 @@ The same complete source colouring is transported. The
 completed history bridge: all three source positions consume existing
 native repairs, with the same actual component, full starting field,
 complementary shore and ordered ports. Euler supplies the size guard.
-In the explicit cyclic-five source domain, permanent avoidance now forces
+In the admitted native source domain, permanent avoidance now forces
 a minimum with at least three faces and two distinct pentagons. The 33-root
-audit excludes complete Four Colour and large legacy tables. A derivation
-of cyclic-five connectivity from native admission and a larger-region
-exchange remain open. No catalogue or dependency credit is claimed.
+audit excludes complete Four Colour and large legacy tables. The newer
+[native cyclic-five receipt](l0-native-cyclic-five-measurements.json) records
+the geometric derivation that removes the extra connectivity premise from
+these same two-face consumers. A larger-region exchange remains open.
+No catalogue or dependency credit is claimed.
 
 The [native small-cut receipt](l0-native-cyclic-cut-measurements.json)
 records direct cyclic-three supply from native three-vertex connectivity.
@@ -45,16 +47,16 @@ A hypothetical small cyclic cut supplies an actual minimum of size three
 or four with connected shores and distinct endpoints. Strict vertex
 toggling proves the matching condition while retaining both cycle
 witnesses. No noncolourable-minimality premise or colouring table is used.
-The facial exclusion of the remaining sizes is open, so this earns no
-cyclic-five, successful-selection or coverage credit.
+The newer native cyclic-five theorem excludes the remaining sizes using
+the source faces; this earlier receipt records the cyclic-three rung.
 
 The [cut face-budget receipt](l0-cyclic-cut-face-budget-measurements.json)
 records exact counting on that actual native minimum. A width-k connected
 cut touches k faces, each crossed twice. Total perimeter plus the number
 of touched pentagons is 6k; after subtracting two per face, the corresponding
 sum plus that pentagon count is 4k. The native source supplies all
-observations. Constructing an inward cyclic cut and proving descent remain
-open.
+observations. The native cyclic-five receipt records their subsequent use
+in an actual inward cyclic cut and finite descent.
 
 The [minimum-shore receipt](l0-native-cyclic-shore-measurements.json)
 records bridge-free actual shores for the same native minimum. The uniform
@@ -79,8 +81,12 @@ The [joint perimeter receipt](l0-native-minimum-perimeter-measurements.json)
 records the direct source-dart injection for both actual boundary cycles:
 their combined length is at most four times the cut width, and one is at
 most twice that width. No facial-arc classification or new colouring table
-is used. Constructing the inward cyclic cut remains open; no successful
-L0 selection is claimed.
+is used. The subsequent [native cyclic-five receipt](l0-native-cyclic-five-measurements.json)
+records original-face inheritance, an actual interior cycle, the exact
+inward source cut and strict descent in width or chosen-shore size.
+Its 29-root audit uses only standard axioms. All three two-face repair
+positions consume this geometry without an added cyclic-five premise.
+No new colouring table, catalogue removal or general L0 selection is claimed.
 
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual

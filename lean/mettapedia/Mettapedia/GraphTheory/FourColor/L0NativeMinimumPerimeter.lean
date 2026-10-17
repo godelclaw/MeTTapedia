@@ -98,15 +98,14 @@ local instance sourceEdges : Fintype (rotationPrimalGraph (source O)).edgeSet :=
 /-- The same independently supplied native minimum has two actual simple
 port-boundary cycles with joint length at most the exact source-face
 excess and hence at most four times its cut width. -/
-theorem minimum_perimeters
+theorem minimum_perimeters_of_minimum
     (three : ThreeConnectedSource O (Equiv.refl (Fin 6)))
     (sphere : BridgelessSphericalCubicMapData (source O))
     (simple : Function.Injective (source O).endpoints)
     (lengths : ∀ d, ((source O).faceOrbit d).card ≤ 6)
-    (given : SmallCyclicEdgeCut (rotationPrimalGraph (source O))) :
-    ∃ cut : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
-      (∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
-        cut.edgeCut.card ≤ other.edgeCut.card) ∧
+    (cut : SmallCyclicEdgeCut (rotationPrimalGraph (source O)))
+    (minimum : ∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
+      cut.edgeCut.card ≤ other.edgeCut.card) :
       (cut.edgeCut.card = 3 ∨ cut.edgeCut.card = 4) ∧
       ∃ left : BoundaryCycle (sourceData O simple) {v | cut.side v},
         ∃ right : BoundaryCycle (sourceData O simple) {v | ¬ cut.side v},
@@ -118,8 +117,8 @@ theorem minimum_perimeters
             4 * cut.edgeCut.card ∧
           (left.walk.length ≤ 2 * cut.edgeCut.card ∨
             right.walk.length ≤ 2 * cut.edgeCut.card) := by
-  obtain ⟨cut, minimum, size, inside, outside, outsidePaths, insidePaths⟩ :=
-    L0NativeCyclicShoreGeometry.minimum_bridge_free_shores O three sphere simple given
+  obtain ⟨size, inside, outside, outsidePaths, insidePaths⟩ :=
+    L0NativeCyclicShoreGeometry.minimum_bridge_free_shores_of_minimum O three sphere simple cut minimum
   have insidePaths' : ∀ d : ((rotationPrimalGraph (source O)).induce {v | cut.side v}).Dart,
       (((rotationPrimalGraph (source O)).induce {v | cut.side v}).deleteEdges
         {d.edge}).Reachable d.fst d.snd := by
@@ -166,9 +165,35 @@ theorem minimum_perimeters
     backed.vertexRotationCyclic backed.edgeBridgeFree
   have excess :=
     (CyclicCutFaceBudget.perimeter_budget data backed two backedLengths cut inside outside).2.2
-  refine ⟨cut, minimum, size, left, right, comparison, excess, ?_⟩
+  refine ⟨size, left, right, comparison, excess, ?_⟩
   have sumBound := comparison.trans excess
   omega
+
+/-- An arbitrary given cut supplies an edge-cardinality minimum; the
+same-cut geometric theorem then retains all its observations. -/
+theorem minimum_perimeters
+    (three : ThreeConnectedSource O (Equiv.refl (Fin 6)))
+    (sphere : BridgelessSphericalCubicMapData (source O))
+    (simple : Function.Injective (source O).endpoints)
+    (lengths : ∀ d, ((source O).faceOrbit d).card ≤ 6)
+    (given : SmallCyclicEdgeCut (rotationPrimalGraph (source O))) :
+    ∃ cut : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
+      (∀ other : SmallCyclicEdgeCut (rotationPrimalGraph (source O)),
+        cut.edgeCut.card ≤ other.edgeCut.card) ∧
+      (cut.edgeCut.card = 3 ∨ cut.edgeCut.card = 4) ∧
+      ∃ left : BoundaryCycle (sourceData O simple) {v | cut.side v},
+        ∃ right : BoundaryCycle (sourceData O simple) {v | ¬ cut.side v},
+          left.walk.length + right.walk.length ≤
+            ∑ face ∈ CyclicCutFaceBudget.faces (sourceData O simple) cut,
+              ((orbitFaceDarts (sourceData O simple).toRotationSystem face).card - 2) ∧
+          (∑ face ∈ CyclicCutFaceBudget.faces (sourceData O simple) cut,
+              ((orbitFaceDarts (sourceData O simple).toRotationSystem face).card - 2)) ≤
+            4 * cut.edgeCut.card ∧
+          (left.walk.length ≤ 2 * cut.edgeCut.card ∨
+            right.walk.length ≤ 2 * cut.edgeCut.card) := by
+  obtain ⟨cut, minimum, _⟩ :=
+    L0NativeCyclicCutLowerBound.minimum_cut_geometry O three sphere simple given
+  exact ⟨cut, minimum, minimum_perimeters_of_minimum O three sphere simple lengths cut minimum⟩
 
 end Native
 end

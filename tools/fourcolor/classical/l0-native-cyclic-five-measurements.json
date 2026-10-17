@@ -1,0 +1,139 @@
+{
+  "classification": "KERNEL_CHECKED_NATIVE_CYCLIC_FIVE_WITH_ACTUAL_TWO_FACE_REPAIR_CONSUMER",
+  "kernel_theorems": [
+    "ShoreInnerFaceTransport.boundary_induced_face_length",
+    "NativeShorePlanePatch.portsEquivDegreeTwo",
+    "NativeShoreGraphPatch.native_minimum_graph_patches_of_minimum",
+    "PatchInteriorDensity.has_cycle_interior",
+    "PatchInteriorDensity.interior_port_bound",
+    "PlanePatchInwardCut.smaller_cut",
+    "NativeCyclicFive.cyclic_five",
+    "L0NativeTwoFaceRepair.canonical_pair_literal_rim",
+    "L0NativeTwoFaceRepair.trapped_class_supplies_larger_minimum"
+  ],
+  "audit_module": "NativeCyclicFiveAudit",
+  "kernel_audit_roots": 29,
+  "audited_declarations": 28547,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "scope": "Original finite native L0 source; connectivity after deletion of at most two vertices, endpoint simplicity, bridgeless spherical cubic rotation, all original facial periods five or six",
+  "independent_source_supply": [
+    "Both bridge-free shores and canonical port boundaries for the same explicitly supplied edge-cardinality minimum",
+    "Exact retained original inner faces and rerooted actual graph-backed plane patches",
+    "One degree-two vertex per original cut port",
+    "Joint boundary lengths at most four times the actual minimum cut width"
+  ],
+  "symbolic_interior_cycle_proof": [
+    "Actual Euler and inner-face lower bound give m+10<=n+3k",
+    "The actual outer cycle supplies at least m distinct boundary edges",
+    "Joint incidence conservation gives more interior edges than vertices when k<=4",
+    "A finite forest has at most as many edges as vertices; an actual induced interior cycle therefore survives"
+  ],
+  "strict_descent": [
+    "Every original crossing port is based on the deleted outer boundary",
+    "The actual inward source edge boundary satisfies new_width+k<=m",
+    "The original opposite cycle survives; the chosen shore strictly loses vertices",
+    "Choose minimum edge width and then minimum chosen-shore size independently of colours",
+    "A short chosen shore contradicts one of those minima; otherwise the strictly shorter opposite boundary contradicts edge-width minimality"
+  ],
+  "actual_source_edge_identity_retained": true,
+  "actual_cycles_on_both_sides": true,
+  "cyclic_five_supplied_from_native_geometry": true,
+  "two_sided_incidence_supplied_from_native_geometry": true,
+  "actual_colouring_consumers": [
+    "All three two-face minimum positions repair in the original exterior class",
+    "The literal larger-rim reconstruction retains the actual full field, current components and ordered ports",
+    "Permanent blocking in the stated native domain supplies a minimum of at least three faces with two distinct pentagons"
+  ],
+  "literature": {
+    "source": "https://arxiv.org/abs/math/0702511v1",
+    "scope": "Known cyclic-five geometry of fullerenes, recalled in the introduction; the present result supplies the exact native Lean bridge and repair consumer"
+  },
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "new_colouring_tables": 0,
+  "universal_L0_proved": false,
+  "physical_counterexample_to_universal_L0": false,
+  "open": [
+    "Successful selection in actual native classes with a minimum region of at least three faces",
+    "Universal native classwise L0 contract",
+    "General coverage and termination of the full compositional programme"
+  ],
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "new_lean_modules": {
+    "ShoreInnerFaceTransport.lean": {
+      "bytes": 12752,
+      "sha256": "3428716d8742f6cf9eba84e597e2ba31f605b6786808604859ba7b9e694d323b"
+    },
+    "NativeShorePlanePatch.lean": {
+      "bytes": 22898,
+      "sha256": "1315f418f694cc22bb042ed636a5b15b4eac9c9e32e14c0e046e0238a2cd686b"
+    },
+    "PlanePatchExactTransport.lean": {
+      "bytes": 4768,
+      "sha256": "1645e7dbcbcb72f42982c22c16b6602b0a96b2d2729f134566c2bc17c7b150c8"
+    },
+    "NativeShoreGraphPatch.lean": {
+      "bytes": 11577,
+      "sha256": "fbd409cd2145755073d91cea93720bed3ee26a0d6e7b7959efcc3227fd14f63d"
+    },
+    "GraphShoreIncidenceCount.lean": {
+      "bytes": 7092,
+      "sha256": "ffc59e595c4feab44277dd68b9afc291d1a64c1ef84e4d2c8a58602cafcb3074"
+    },
+    "PatchInteriorDensity.lean": {
+      "bytes": 15170,
+      "sha256": "83e162628ce8fa112f6d4da01c70e179fe5c86746309ced21b5380df1463d448"
+    },
+    "PlanePatchInwardCut.lean": {
+      "bytes": 7876,
+      "sha256": "1168d286fdccf63488158151b5d95751939dc7731e8dd1f83381f029f28a838e"
+    },
+    "NativeCyclicFive.lean": {
+      "bytes": 6398,
+      "sha256": "d834de9f80d39f7931c05e9854ce93be5a084902f588a252b131c23b196a8eaf"
+    },
+    "L0NativeTwoFaceRepair.lean": {
+      "bytes": 5559,
+      "sha256": "ca231e53c76064833431b93058b91fa4c1663e18ca0e0c9fc1ecb1fae6bf675c"
+    },
+    "NativeCyclicFiveAudit.lean": {
+      "bytes": 6125,
+      "sha256": "56a14994724b8f15e4ebe36ebc8a3aa88674095c3acedf32bfc1063ded26e344"
+    }
+  },
+  "new_lean_module_bytes": 100215,
+  "main_lane": {
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "result": "PASS",
+    "jobs": 11704,
+    "completed_utc": "2026-10-17T16:47:44Z"
+  },
+  "classical_regression": {
+    "result": "PASS",
+    "fresh_endpoint_and_audit_modules": 7,
+    "completed_utc": "2026-10-17T16:45:29Z",
+    "classical_sources_changed_by_this_step": false,
+    "reference_dependencies": "Prepared reference artifacts with validated source and dependency hashes; not a fresh full external replay"
+  },
+  "citation_ledger_check": {
+    "result": "PASS",
+    "imports": 143,
+    "cited_modules": 811
+  },
+  "living_document": {
+    "pages": 456,
+    "links": 584,
+    "broken_internal_links": 0,
+    "changed_content_pages_visually_checked": [
+      6,
+      7,
+      8
+    ]
+  }
+}

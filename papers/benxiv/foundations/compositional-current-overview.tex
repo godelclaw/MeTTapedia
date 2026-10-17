@@ -276,18 +276,18 @@ exterior, its starting field and all six ordered ports through the whole
 history. The actual marked partner supplies the canonical source reading;
 no future field is chosen. Euler, cubic incidence and facial length at
 least five supply at least twenty source vertices.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumRepair.canonical_pair_literal_rim}
-On the explicit cyclic-five source domain, permanent avoidance therefore
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeTwoFaceRepair.canonical_pair_literal_rim}
+On the admitted native source domain, permanent avoidance therefore
 supplies a whole-class minimum with at least three faces, containing the
 original end pentagon and another distinct pentagon.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumRepair.trapped_class_supplies_larger_minimum}
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeTwoFaceRepair.trapped_class_supplies_larger_minimum}
 This removes the two-face alternative; it does not bound or repair the
-remaining region. Cyclic-five connectivity has not been derived from
-native admission in this Lean bridge. Useful exchanges for larger sides
-and general classwise selection remain unresolved. The 33-root dependency
-audit excludes complete Four Colour and large legacy colouring tables.
+remaining region. Native geometry now supplies cyclic-five connectivity
+and two-sided facial incidence, so neither is an extra assumption of this
+consumer. Useful exchanges for larger sides and general classwise
+selection remain unresolved.
 
-Native geometry is progressively removing the extra cyclic-five premise.
+The source itself excludes cyclic cuts of fewer than five edges.
 Connectivity after deleting at most two source vertices excludes cyclic
 edge cuts of size zero, one or two. Any remaining small cyclic cut supplies
 an actual minimum of size three or four, with connected shores and distinct
@@ -338,12 +338,41 @@ Consequently their lengths $m_1,m_2$ satisfy
 Both simple cycles and all port incidences belong to the same native
 minimum; no boundary is guessed or assumed cofacial.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumPerimeter.minimum_perimeters}
-The fifteen-root dependency audit uses only standard axioms and excludes
+Away from the chosen port face, every capped facial step remains an
+original source step. Thus the actual induced shore is a plane patch
+with unchanged pentagonal or hexagonal inner periods, and exactly $k$
+degree-two vertices. Let $m$ be its boundary length and $n$ its number
+of interior vertices. Euler and the inner-face lower bound give
+\[
+ m+10\le n+3k.
+\]
+The actual outer cycle supplies at least $m$ boundary edges. Joint degree
+conservation then forces more than $n$ interior edges when $k\le4$.
+A finite forest has at most as many edges as vertices, so an actual cycle
+survives after all boundary vertices are removed. No forest shape or
+component count is assumed.
+\Sverified{Mettapedia.GraphTheory.FourColor.PatchInteriorDensity.has_cycle_interior}
+Every old exit is based on the deleted boundary. The new interior therefore
+has no hidden exits beyond the original shore, and its exact source cut
+has width $k'$ satisfying $k'+k\le m$. The original opposite cycle survives,
+while the selected shore strictly loses vertices.
+\Sverified{Mettapedia.GraphTheory.FourColor.PlanePatchInwardCut.smaller_cut}
+
+Choose a cyclic cut minimizing first edge width and then the size of its
+chosen shore. All geometry above is proved for that same supplied minimum.
+If its chosen boundary has $m\le2k$, peeling reduces width or strictly
+reduces shore size. If $m>2k$, the opposite boundary is strictly shorter
+than $2k$ by the joint budget, so peeling that side strictly reduces width.
+Both contradict the chosen minimum. This proves native cyclic-five
+connectivity and supplies the missing guard to the actual two-face repairs.
+\Sverified{Mettapedia.GraphTheory.FourColor.NativeCyclicFive.cyclic_five}
+The 29-root dependency audit uses only standard axioms and excludes
 noncolourable minimality, complete Four Colour and large colouring tables.
-The remaining geometric step is to delete the shorter boundary, prove a
-cycle survives inside, and construct an inward cut with strict
-lexicographic descent. Native cyclic-five connectivity and general
-successful colouring selection remain open.
+Cyclic-five connectivity is known fullerene geometry, recalled in
+\href{https://arxiv.org/abs/math/0702511v1}{Kutnar and Maru\v{s}i\v{c}'s account};
+the present contribution is its exact Lean source bridge and reconstruction
+consumer. General successful colouring selection for larger marked regions
+remains open.
 
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked

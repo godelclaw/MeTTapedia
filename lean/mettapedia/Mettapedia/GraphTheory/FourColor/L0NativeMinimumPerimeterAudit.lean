@@ -26,7 +26,7 @@ run_cmd do
     (``RetainedShoreFaceReturn.port_boundary_cycle_on_face,[``RetainedShoreFaceReturn.capped_ports_cofacial,``RetainedShoreFaceReturn.port_reaches_internal,``InducedShoreRotation.rooted_cycle]),
     (``L0NativeMinimumPerimeter.boundary_exists,[``RetainedShoreFaceReturn.port_boundary_cycle_on_face]),
     (``L0NativeMinimumPerimeter.BoundaryCycle.length_eq,[``CappedPortFaceIncidence.port_face_card,``RotationSystemExactTransport.faceOrbit_card]),
-    (``L0NativeMinimumPerimeter.minimum_perimeters,[``L0NativeCyclicShoreGeometry.minimum_bridge_free_shores,``L0NativeMinimumPerimeter.boundary_exists,``L0NativeMinimumPerimeter.BoundaryCycle.length_eq,``CappedPortFaceIncidence.cut_port_dart_budget,``CyclicCutFaceBudget.perimeter_budget])]
+    (``L0NativeMinimumPerimeter.minimum_perimeters,[``L0NativeCyclicShoreGeometry.minimum_bridge_free_shores_of_minimum,``L0NativeMinimumPerimeter.boundary_exists,``L0NativeMinimumPerimeter.BoundaryCycle.length_eq,``CappedPortFaceIncidence.cut_port_dart_budget,``CyclicCutFaceBudget.perimeter_budget])]
 
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
   let forbidden : List Name := [
@@ -69,5 +69,5 @@ run_cmd do
     the source-face excess, hence at most four times cut width. One boundary \
     has length at most twice that width. No complete Four Colour theorem, \
     noncolourable minimality, assumed cofaciality, cyclic-five premise or \
-    new colouring table is used. Inward-cut cycle supply, strict descent \
-    and universal L0 selection remain open."
+    new colouring table is used. This layer supplies actual boundary \
+    lengths for subsequent inward-cut geometry."

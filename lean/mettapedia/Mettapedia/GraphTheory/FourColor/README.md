@@ -1,5 +1,12 @@
 # FourColor
 
+The [native source theorem](NativeCyclicFive.lean) now derives cyclic-five
+connectivity from the original geometric admission. Its
+[two-face repair consumer](L0NativeTwoFaceRepair.lean) preserves actual
+colouring histories and reconstructs the larger rim without that extra
+connectivity premise. General successful selection for minimum regions
+with at least three faces remains open.
+
 The [marked two-pentagon repair](L0MarkedPairNativeRepair.lean) now handles
 both possible closing-edge colours at the first nonshared corner, with no
 bound on exterior size. Native
@@ -64,7 +71,7 @@ uses the reversed shared dart. No alternative path or colouring is
 chosen. The [20-root audit](L0MinimumGraphPathAudit.lean) excludes
 complete Four Colour and the scoped repair consumers.
 
-The [two-face consumer](L0TwoFaceMinimumRepair.lean) now applies all three
+The [two-face consumer](L0NativeTwoFaceRepair.lean) now applies all three
 existing native repair laws and returns their whole histories to the
 original exterior. Canonical graph backing retains the same actual marked
 component; the [shore isomorphism](L0MinimumRepairShore.lean) retains every
@@ -72,13 +79,28 @@ exterior dart and all six ordered ports. The actual marked partner supplies
 the canonical source reading when needed. Euler supplies at least twenty
 source vertices, discharging the former size guard. The existing Ready
 consumer then reconstructs a literal larger rim. Consequently, on the
-explicit cyclic-five source domain, a permanently blocked class has a
+admitted native source domain, a permanently blocked class has a
 minimum with at least three faces, containing the original end pentagon
-and another distinct pentagon. The [33-root audit](L0TwoFaceMinimumAudit.lean)
-excludes complete Four Colour and large legacy colouring tables. Deriving
-cyclic-five connectivity from native admission in Lean, and a useful
-exchange or strict progress for larger regions, remain open. No universal
-L0 selection or classical coverage credit is claimed.
+and another distinct pentagon. Native source geometry supplies cyclic-five
+connectivity and two-sided facial incidence; neither is an extra premise
+of this consumer. A useful exchange or strict progress for larger regions
+remains open. No universal L0 selection or classical coverage credit is claimed.
+
+The [native cyclic-five theorem](NativeCyclicFive.lean) closes that geometric
+guard by finite descent. Both actual shore boundaries of a minimum width-k
+cyclic cut have combined length at most 4k. All other shore faces retain
+their original periods. Euler and degree conservation force an actual
+cycle after deleting the boundary when k is at most four; the new original
+edge cut has width at most m-k, where m is boundary length. If the chosen
+minimum shore has m at most 2k, peeling reduces width or strictly reduces
+shore size. Otherwise the opposite boundary is strictly shorter than 2k
+and peeling it reduces width. Both contradict the independently chosen
+minimum. The [29-root audit](NativeCyclicFiveAudit.lean) excludes complete
+Four Colour, noncolourable minimality and legacy colouring tables. This
+formalizes known fullerene geometry, as recalled by
+[Kutnar and Marušič](https://arxiv.org/abs/math/0702511v1), with no new
+colouring table. It removes an extra geometric premise from the two-face
+repair; it does not establish general successful colouring selection.
 
 The [native small-cut supplier](L0NativeCyclicCutLowerBound.lean) now
 derives cyclic connectivity at least three from the admitted
@@ -89,8 +111,8 @@ backing. The [minimum matching law](CyclicMinimumMatching.lean) proves
 strict boundary descent by moving a shared endpoint across the cut while
 preserving both cycle witnesses. The [nine-root audit](L0NativeCyclicCutAudit.lean)
 excludes noncolourable-minimality assumptions, complete Four Colour and
-legacy tables. Excluding the remaining sizes three and four using the
-source faces is still required for cyclic-five connectivity.
+legacy tables. The native cyclic-five theorem above excludes the remaining
+sizes three and four using the original source faces.
 
 The [face-budget theorem](CyclicCutFaceBudget.lean) now counts exactly one
 touched quotient face per cut edge and two crossing dart occurrences per
@@ -100,8 +122,8 @@ face gives a sum whose value plus p equals 4k. The native minimum consumer
 retains the same cut and actual source observations; the
 [six-root audit](L0NativeCutFaceBudgetAudit.lean) excludes complete Four
 Colour, noncolourable minimality and legacy tables. These perimeter
-identities do not construct an inward cut or prove that peeling preserves
-both cyclic shores.
+identities feed the actual inward-cut and surviving-cycle construction in
+[PlanePatchInwardCut](PlanePatchInwardCut.lean).
 
 The [minimum-shore theorem](CyclicMinimumShoreBridge.lean) now proves the
 required bridge-free property on both shores. A deletion component has
@@ -113,7 +135,8 @@ the independently supplied minimum and an alternate path for every
 deleted internal edge on both shores. The
 [three-root audit](L0NativeCyclicShoreAudit.lean) excludes complete Four
 Colour, noncolourable minimality and legacy tables. The required boundary
-cycles and port placement are supplied below; the inward cut remains open.
+cycles and port placement are supplied below; the native cyclic-five
+theorem consumes them in the exact inward cut.
 
 The [shore boundary law](SubcubicShoreBoundary.lean) extracts simple
 facial cycles on connected bridge-free literal edge shores, including
@@ -141,8 +164,8 @@ both simple cycles of the same minimum. Their combined length is at most
 the exact touched-face excess, hence at most four times cut width; one
 boundary has length at most twice that width. The
 [15-root audit](L0NativeMinimumPerimeterAudit.lean) uses only standard axioms.
-Constructing the inward cyclic cut, proving strict descent and universal
-L0 selection remain open.
+The native cyclic-five theorem above now constructs the inward cyclic cut
+and proves strict geometric descent. Universal L0 selection remains open.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
@@ -317,8 +340,10 @@ proved below. Supply of that face pattern in a native L₀ minimum remains open.
 This is a local successful-choice theorem, not universal native L₀ selection,
 native occurrence coverage, or a smaller unavoidable set. A permanently
 blocked class cannot contain this cap state once its geometric hypotheses
-are met. The two other root placements and larger marked regions remain
-unresolved. No classical configuration or certificate dependency is removed.
+are met. The cap law alone handles one placement; the two-face consumers
+above cover all three positions through the corresponding repair laws.
+Larger marked regions remain unresolved. No classical configuration or
+certificate dependency is removed.
 
 [The face-derived trace](L0WiredCapSeparation.lean) now removes the vertex
 injection premise from one recognition step. Two actual pentagonal periods,
