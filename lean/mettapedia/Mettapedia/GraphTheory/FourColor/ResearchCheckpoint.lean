@@ -124,6 +124,7 @@ import Mettapedia.GraphTheory.FourColor.L0RedClosingAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueNativeRepairAudit
+import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSourceAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -382,6 +383,17 @@ Supplying this marked two-face source, or an alternative successful exchange,
 in every relevant smaller-path class remains open. Larger marked regions and
 other canonical path readings are not covered. No global coverage entry or
 classical certificate dependency is removed.
+
+`L0IsolatedPentagonSource.canonical_field_without_marked_source` rejects
+unconditional supply of the adjacent-pentagon source. The saved 78-vertex
+rotation has a proper canonical smaller-path field outside Ready, but no
+root has two incident pentagonal faces. Its actual facial cycles, spherical
+Euler count, face sizes and source field are kernel checked; the nine-root
+audit finds only standard axioms. The independent source replay verifies
+the native 78/82-vertex endpoints, ordered L0 operation and a one-component
+literal rim repair. Recolouring cannot change the source's absent facial
+pattern. This does not refute supply under hypothetical permanent blocking:
+the preserved field repairs without that source. Universal L0 remains open.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

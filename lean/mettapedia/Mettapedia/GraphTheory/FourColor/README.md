@@ -15,6 +15,15 @@ geometry and the adjacent five/six face bound. Independent supply of this
 source in every relevant class remains open. The classical counts stay
 633 configurations, 629 original certificate dependencies and 32 rules.
 
+The [isolated-pentagon source](L0IsolatedPentagonSource.lean) gives a precise
+limit on that recognition strategy. Its proper canonical smaller-path field
+misses Ready, but the literal 78-vertex rotation has no adjacent pentagons
+at any root. Source facial geometry and the field are kernel checked.
+The [independent replay](../../../../../tools/fourcolor/classical/l0-isolated-pentagon-source-replay.json)
+checks the native 78/82 endpoints, exact ordered L0 site and a one-component
+rim repair. Thus unconditional marked-pair supply fails; supply under
+hypothetical permanent blocking and unrestricted L0 remain open.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

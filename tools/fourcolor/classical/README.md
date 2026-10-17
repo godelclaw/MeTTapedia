@@ -1,5 +1,16 @@
 # Classical Four Colour sources and compression baseline
 
+The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
+checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.
+Its canonical proper smaller-path field is outside Ready, and the source
+has no adjacent pentagons at any root. The source's actual facial geometry
+and proper field are kernel checked in `L0IsolatedPentagonSource`; native
+endpoint admission and an explicit one-current-component rim repair are
+independent program checks. This rejects unconditional adjacent-pentagon
+source supply, not supply under permanent blocking or unrestricted L0.
+There is no graph census, class enumeration or new colouring table.
+Replay: `python3 tools/fourcolor/classical/check_l0_isolated_pentagon_source.py --check`.
+
 `L0PhaseContactSynchronizationObstruction` rules out treating arbitrary
 phase-labelled contacts as simultaneous choices. In the existing native
 58-vertex source, two closed contacts are individually reached before and

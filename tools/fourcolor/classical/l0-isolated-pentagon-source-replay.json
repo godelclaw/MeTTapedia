@@ -1,0 +1,97 @@
+{
+  "classification": "NATIVE_SITE_OUTSIDE_UNCONDITIONAL_MARKED_PAIR_SUPPLY",
+  "source_id": "IPR-C78-fullgen-0000",
+  "native_endpoints": [
+    {
+      "vertices": 78,
+      "pentagons": 12,
+      "hexagons": 29,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 82,
+      "pentagons": 12,
+      "hexagons": 31,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "source_faces": {
+    "pentagons": 12,
+    "hexagons": 29
+  },
+  "source_adjacent_pentagon_pairs": 0,
+  "ordered_path": [
+    3,
+    4,
+    32,
+    31
+  ],
+  "ordered_ports": [
+    [
+      3,
+      2
+    ],
+    [
+      32,
+      33
+    ],
+    [
+      31,
+      47
+    ],
+    [
+      31,
+      30
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      3,
+      58
+    ]
+  ],
+  "exterior_vertices": 74,
+  "exterior_edges_including_ports": 114,
+  "initial_in_smaller_path": true,
+  "initial_in_finishing_domain": false,
+  "actual_current_component_switches": 1,
+  "literal_larger_rim_coloured": true,
+  "kernel_scope": "Source rotation and edge identities, actual face orbits, spherical Euler count, all face sizes, absence of every adjacent-pentagon root, proper source field.",
+  "kernel_audit": {
+    "module": "L0IsolatedPentagonSourceAudit",
+    "roots": 9,
+    "declarations": 7949,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "finite_source_reading_bytes": 550,
+  "proper_source_field_bytes": 117,
+  "program_scope": "Native 3-connected spherical 5/6 endpoints, literal ordered L0 replacement, exact current-component switch and compatible target colouring.",
+  "rejected_claim": "Every native smaller-path field outside Ready can acquire an adjacent-pentagon source by recolouring or changing its root.",
+  "not_refuted": [
+    "Supply under hypothetical permanent blocking",
+    "Unrestricted L0 classwise repair",
+    "A larger-region compositional proof"
+  ],
+  "new_source_maps": 0,
+  "class_enumeration": false,
+  "sha256": {
+    "check_l0_isolated_pentagon_source.py": "81e126d1b053d78912c7f1aecb7ac6509b95513cb528d05d6b298f5f019c5234",
+    "l0-isolated-pentagon-source-input.json": "bfb84d8c7cea02695c9f6f8458c885d0844e24d03620d01cd64541cd18614213",
+    "family-supply-fixtures.json": "791169d2f8d8d63d24fc410615eb811fc487cd46a3a483c013f239e99f796dd2",
+    "L0IsolatedPentagonSource.lean": "26a9e04dbfa761496d9ecc6d2cc547538e13510dac4bc7ab2fee236f7ba9b64c",
+    "DualTruncateResidualCertificate3.lean": "9eb31c6cf5274f93e8fbd5ce8bc33fcd5bd58b052975359c38008ed3e03c75a0",
+    "L0IsolatedPentagonSourceAudit.lean": "90225e3d88d5811f3edbf7e634ae8ea97fbbeb0e7c47e4a488e0020fd4d4503a",
+    "check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "check_l0_hexagon_supplier_obstruction.py": "ff55ac879d165946c60af5dc49300c7a8a007d6e43c9d47aed03366d5e1ef3bb",
+    "check_l0_pentagon_trap_extraction.py": "85b948cc0fde126dac848e05ab11ea36884727872399ce3053732ddfb323b50a",
+    "check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed"
+  }
+}

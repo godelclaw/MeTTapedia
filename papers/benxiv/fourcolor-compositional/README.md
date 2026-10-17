@@ -33,6 +33,16 @@ keeps the geometry, finite base and scope separate. Supplying this marked
 source or another valid exchange in every relevant class remains open;
 no classical coverage entry or certificate dependency is removed.
 
+The [isolated-pentagon source](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0IsolatedPentagonSource.lean)
+rules out unconditional supply of that marked facial pattern. A canonical
+proper smaller-path field outside Ready occurs on the saved 78-vertex
+rotation, yet no root has two incident pentagons. Source facial geometry
+and the field are kernel checked; the
+[native replay](../../../tools/fourcolor/classical/l0-isolated-pentagon-source-replay.json)
+checks the 78/82 endpoints and a one-component literal rim repair.
+This distinguishes repair from this particular recognition mechanism.
+Supply under hypothetical permanent blocking remains open.
+
 The [alternating-cap repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapPhysical.lean)
 now supplies actual successful choices for a literal seven-vertex cap with
 an arbitrary attached cubic outside piece. The alternating boundary and

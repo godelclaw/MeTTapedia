@@ -97,6 +97,7 @@ import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstruction
 import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
+import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MarkedPairNativeRepair
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative
@@ -124,7 +125,6 @@ import Mettapedia.GraphTheory.FourColor.RefinedIcosahedralRow
 import Mettapedia.GraphTheory.FourColor.SeparatedDeletionBoundary
 import Mettapedia.GraphTheory.FourColor.ShortStepKempeCounterexample
 import Mettapedia.GraphTheory.FourColor.SmoothingCycleObstruction
-import Mettapedia.GraphTheory.FourColor.SourceConstructionGSLT
 import Mettapedia.GraphTheory.FourColor.SphericalBoundedFaceReduction
 import Mettapedia.GraphTheory.FourColor.SphericalCofacialReduction
 import Mettapedia.GraphTheory.FourColor.SphericalFrozenFaceReduction
