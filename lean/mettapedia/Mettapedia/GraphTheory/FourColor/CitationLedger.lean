@@ -99,6 +99,7 @@ import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
+import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit

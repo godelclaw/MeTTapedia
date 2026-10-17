@@ -119,6 +119,7 @@ import Mettapedia.GraphTheory.FourColor.L0WiredCapAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit
+import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -256,6 +257,23 @@ The eleven-root audit excludes complete Four Colour endpoints and the
 stronger internal-six recognition route. The native 58-to-62 replay is one
 existing-graph applicability control, not evidence for universal class
 supply. Other placements and larger marked regions remain open.
+
+`L0RootedExchangeForkObstruction` rejects a specific root-one shortcut.
+On a separately replayed site of the retained 58-vertex source, the
+canonical field has an actual two-pentagon marked side. Every initial
+fixed-pair phase misses Ready, including arbitrarily many switches and
+closed components. Both rooted orders, red/blue at original port zero then
+blue/purple at port two, and the reverse order, also miss Ready. All four
+operations use their actual current maximal components. All five complete
+fields retain the same literal smaller-path witness. The two endpoints
+share their six-port word but differ on twenty-eight exterior edges.
+At the identical first intermediate field, a different red/purple component
+instead gives a literal larger-rim witness. The eleven-root audit checks
+both the failed rule and this successful alternative. The native 58/62
+rotations, ordered path and marked face pair are independent program checks
+matched to the literal Lean data. No permanently avoided class or
+unrestricted L0 counterexample is claimed. The remaining geometric
+progress law is open.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

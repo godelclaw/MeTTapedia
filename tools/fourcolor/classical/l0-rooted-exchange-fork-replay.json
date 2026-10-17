@@ -1,0 +1,156 @@
+{
+  "native_endpoints": [
+    {
+      "vertices": 58,
+      "pentagons": 12,
+      "hexagons": 19,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    },
+    {
+      "vertices": 62,
+      "pentagons": 12,
+      "hexagons": 21,
+      "three_vertex_connected": true,
+      "spherical_rotation": true
+    }
+  ],
+  "source_path": [
+    31,
+    32,
+    41,
+    50
+  ],
+  "source_field_proper": true,
+  "original_smaller_path_colours": [
+    3,
+    2,
+    1
+  ],
+  "marked_faces": [
+    4,
+    5
+  ],
+  "marked_face_lengths": [
+    5,
+    5
+  ],
+  "actual_marked_component_equals_face_boundary": true,
+  "root_position": 1,
+  "all_initial_fixed_pair_phase_words_nonfinishing": true,
+  "initial_component_union_cases_checked": 16,
+  "rooted_orders": [
+    {
+      "order": "XY",
+      "steps": [
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root_port": 0,
+          "word": [
+            1,
+            3,
+            3,
+            2,
+            1,
+            2
+          ],
+          "component_edges": 8,
+          "ready": false
+        },
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root_port": 2,
+          "word": [
+            1,
+            3,
+            2,
+            3,
+            1,
+            2
+          ],
+          "component_edges": 34,
+          "ready": false
+        }
+      ]
+    },
+    {
+      "order": "YX",
+      "steps": [
+        {
+          "pair": [
+            2,
+            3
+          ],
+          "root_port": 2,
+          "word": [
+            2,
+            3,
+            2,
+            3,
+            1,
+            1
+          ],
+          "component_edges": 52,
+          "ready": false
+        },
+        {
+          "pair": [
+            1,
+            2
+          ],
+          "root_port": 0,
+          "word": [
+            1,
+            3,
+            2,
+            3,
+            1,
+            2
+          ],
+          "component_edges": 16,
+          "ready": false
+        }
+      ]
+    }
+  ],
+  "same_final_six_port_word": true,
+  "different_final_exterior_edges": 28,
+  "literal_lean_fields_and_chain_data_match": true,
+  "alternate_repair": {
+    "same_complete_intermediate_field": "after_X",
+    "pair": [
+      1,
+      3
+    ],
+    "root_port": 0,
+    "component_edges": 24,
+    "final_word": [
+      3,
+      1,
+      3,
+      2,
+      1,
+      2
+    ],
+    "literal_larger_colouring_proper": true,
+    "every_exterior_edge_value_retained": true
+  },
+  "native_geometry_kernel_certified": false,
+  "permanent_class_avoidance_asserted": false,
+  "universal_l0_refuted": false,
+  "new_source_graphs": 0,
+  "new_initial_field_models": 1,
+  "field_origin": "One targeted countermodel query on a geometrically selected site of the retained graph; no colouring census.",
+  "sha256": {
+    "l0-rooted-exchange-fork-input.json": "9a3ed189afb8af8e348b1dea5cd17f48a84042a64629f7da4575fea46fa1c047",
+    "l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+    "L0RootedExchangeForkObstruction.lean": "a3199cfec50fdb057374d71ef68cd9aa55e92ce807acab33d300cff4c6d21a61",
+    "check_l0_rooted_exchange_fork.py": "0bad2f5b354c8565efc41ed3939c93d2be973098741165c0645a59035c4c3cb3"
+  }
+}

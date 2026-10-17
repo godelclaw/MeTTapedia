@@ -241,6 +241,24 @@ cyclic stars up to the global mirror. Thus recolouring or reversing this
 same site cannot supply this particular cap. This is an independent program
 check limiting the family; it does not refute unrestricted L0 selection.
 
+The [rooted exchange fork](L0RootedExchangeForkObstruction.lean) also fails
+on a separately admitted site of the retained 58-vertex graph. Its marked
+side is exactly two pentagons. Every initial fixed-pair phase misses Ready,
+and neither order of the two specified rooted exchanges reaches Ready.
+The four operations use actual current maximal components, and all five
+fields retain the same smaller-path witness. The endpoints have equal
+port words but differ on twenty-eight exterior edges. The
+[eleven-root audit](L0RootedExchangeForkAudit.lean) checks the incidence-level
+statements using standard axioms. The
+[physical replay](../../../../../tools/fourcolor/classical/l0-rooted-exchange-fork-replay.json)
+checks both native endpoints, the original ordered path and the actual
+marked region, and matches the literal Lean fields and chains.
+This refutes the two-order shortcut, leaving longer mixed-pair histories
+and the universal L0 contract open. On this particular field a different
+red/purple component at the identical first intermediate field already
+gives a literal larger-rim witness. Both choices and their shared full
+intermediate colouring are checked.
+
 ## Current proof plan — 1 October 2026
 
 Start with the [compositional proof-plan guide](../../../../../papers/benxiv/fourcolor-compositional/README.md).

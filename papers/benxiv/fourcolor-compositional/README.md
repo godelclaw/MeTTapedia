@@ -81,6 +81,21 @@ The target correspondence fixes the entire exterior. This failure is
 independent of colouring; it rules out covering all native sites with this
 cap alone, while leaving the global L0 contract open.
 
+There is a further [root-one exchange obstruction](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RootedExchangeForkObstruction.lean).
+At an independently replayed native site with a two-pentagon marked side,
+both orders of the two rooted exchanges miss the finishing domain. The
+endpoints have the same six port colours while differing on twenty-eight
+exterior edges. Lean verifies all four actual component moves, all five
+smaller-path witnesses, and failure of every initial fixed-pair phase.
+The [replay](../../../tools/fourcolor/classical/l0-rooted-exchange-fork-replay.json)
+checks the native geometry and exact correspondence with those fields;
+the [audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RootedExchangeForkAudit.lean)
+checks the proof dependencies. This excludes that two-order argument,
+without asserting that the class permanently avoids repair. Indeed, a
+different red/purple component at the same first intermediate field
+reconstructs the literal larger rim. That alternative is checked in the
+same module and replay.
+
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

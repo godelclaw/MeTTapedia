@@ -1,0 +1,90 @@
+{
+  "date": "2026-10-17",
+  "classification": "KERNEL_CHECKED_REJECTION_OF_TWO_SPECIFIED_ROOTED_ORDERS_AND_SUCCESSFUL_ALTERNATIVE; NATIVE_GEOMETRY_PROGRAM_REPLAY",
+  "scope": {
+    "source": "The retained 58-vertex graph at original path (31, 32, 41, 50), with an independently replayed native 62-vertex replacement.",
+    "initial": "One explicit proper canonical smaller-path field; its actual marked red/blue component bounds exactly two pentagonal faces in root-one placement.",
+    "initial_phase_obstruction": "Every arbitrary finite fixed-pair history from that field misses Ready, including closed components; the theorem ranges over all three colours and all pairs.",
+    "rejected_rule": "The two specified rooted orders XY and YX both miss Ready, where X is red/blue at original port0 and Y blue/purple at original port2, recomputed in the current field.",
+    "joint_information": "Both endpoints share the six port colours but differ on 28 literal exterior edges.",
+    "same_path_witness": "All five fork fields retain the literal smaller-path witness purple,blue,red.",
+    "successful_choice": "After the same complete first X field, a different red/purple component at original port0 supplies a literal larger-rim witness.",
+    "original_class_permanently_blocked": false,
+    "universal_native_l0_refuted": false,
+    "all_two_phase_choices_obstructed": false,
+    "uniform_root_one_repair_law_proved": false
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit",
+    "roots": 11,
+    "dependency_declarations": 6184,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "unrelated_large_repair_table_dependencies": false,
+    "native_rotation_and_geometric_hypotheses_kernel_certified": false
+  },
+  "cost": {
+    "proof_and_audit_source_bytes": 21325,
+    "olean_bytes": 2519504,
+    "proof_frontend_seconds": 41.0,
+    "audit_frontend_seconds": 4.8,
+    "literal_input_bytes": 4023,
+    "explicit_fork_fields": 5,
+    "additional_repaired_field": 1,
+    "actual_component_switches_certified": 5,
+    "new_uniform_repair_table_bytes": 0
+  },
+  "files": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction",
+      "source_bytes": 17965,
+      "source_sha256": "a3199cfec50fdb057374d71ef68cd9aa55e92ce807acab33d300cff4c6d21a61",
+      "olean_bytes": 2515960,
+      "olean_sha256": "139ed2154f298a475d37fbfc9ad2da2491c0564abe1ec5fa412dc196705fb5ad"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit",
+      "source_bytes": 3360,
+      "source_sha256": "bc850ad29bd8e1f8672bc7f277049c89e50bf7999d23ed29499021e90638d751",
+      "olean_bytes": 3544,
+      "olean_sha256": "bdf08fd535c0b1d9a40f631636da5258ab78a75489fc3439081c59706b5f7b4a"
+    }
+  ],
+  "physical_replay": {
+    "script": "check_l0_rooted_exchange_fork.py",
+    "input": "l0-rooted-exchange-fork-input.json",
+    "receipt": "l0-rooted-exchange-fork-replay.json",
+    "native_endpoints": "Simple three-connected spherical cubic rotations; all faces length five or six, with 58 and 62 vertices.",
+    "source_path_and_order": true,
+    "same_full_source_field_and_exact_marked_region": true,
+    "all_current_components_recomputed": true,
+    "literal_larger_colouring_checked": true,
+    "literal_lean_data_correspondence_checked": true,
+    "new_source_graphs": 0,
+    "new_initial_field_models": 1,
+    "initial_field_origin": "One targeted countermodel query; the replay requires no SAT solver or colouring search."
+  },
+  "gates": {
+    "FourColorLane and ResearchCheckpoint": "passed; 11581 jobs",
+    "classical_complete": "passed;seven assembly/audit modules replayed against pinned prepared reference dependencies, not a fresh external-port build",
+    "citation_ledger": "current; 139 imports covering 765 cited modules",
+    "physical_replay": "passed"
+  },
+  "document": {
+    "pages": 451,
+    "changed_pages_visually_checked": [
+      6,
+      7
+    ],
+    "links": 575,
+    "invalid_internal_links": []
+  },
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0
+}
