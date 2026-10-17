@@ -1,0 +1,61 @@
+{
+  "classification": "Kernel-checked compatible repair of all three actual two-face positions, literal rim reconstruction and independent blocked-class minimum consumer",
+  "kernel_theorems": [
+    "L0TwoFaceMinimumRepair.canonical_pair_literal_rim",
+    "L0TwoFaceMinimumRepair.trapped_class_supplies_larger_minimum"
+  ],
+  "kernel_audit": "L0TwoFaceMinimumAudit",
+  "kernel_audit_roots": 33,
+  "audited_declarations": 27074,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "existing_family_repairs_consumed": [
+    "L0MarkedPentagonNative.marked_pair_reaches_ready",
+    "L0FarPairNativeRepair.marked_pair_rim_repair",
+    "L0MarkedPairNativeRepair.marked_pair_rim_repair"
+  ],
+  "same_full_source_field_retained": true,
+  "same_actual_marked_component_retained": true,
+  "entire_complementary_exterior_retained": true,
+  "whole_history_returned_to_original_exterior": true,
+  "ordered_original_ports_retained": 6,
+  "original_path_darts_retained": 12,
+  "canonical_initial_reading_assumed": false,
+  "canonical_source_reading_supplied_by_actual_marked_partner": true,
+  "small_minimum_assumed": false,
+  "future_successful_choice_assumed": false,
+  "source_size_guard": "Derived at least20vertices from spherical Euler, cubic incidence and facial dart lengths at least5",
+  "cyclic_five_connectivity": "Explicit independent source hypothesis; not derived from native admission in this Lean bridge",
+  "remaining_minimum": "At least3faces; same original end pentagon and another distinct pentagon",
+  "source_scope": [
+    "Native literal six-port L0 sewing",
+    "Endpoint-simple bridgeless spherical cubic smaller source with cyclic vertex rotations and two-sided faces",
+    "Three-connected smaller source",
+    "Smaller faces pentagonal or hexagonal; larger faces at most6",
+    "Every current exterior matching noncrossing",
+    "Cyclically five-edge-connected source primal graph"
+  ],
+  "fresh_build_seconds": {
+    "sewn_shore_field_and_history": 7.0,
+    "two_face_repair_and_minimum_consumer": 7.4,
+    "audit": 15.0
+  },
+  "lean_source_bytes": 46340,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "open": [
+    "Lean derivation of cyclic-five connectivity from native admission",
+    "Useful compatible exchange or strict reached progress for larger marked regions",
+    "Universal native classwise L0 contract"
+  ],
+  "universal_L0_proved": false,
+  "full_lane": "PASS11670jobs; all current source/audit modules elaborated",
+  "classical_regression": "PASSsevenfreshendpoint/auditmoduleelaborations"
+}

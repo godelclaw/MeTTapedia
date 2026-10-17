@@ -128,6 +128,7 @@ import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSourceAudit
 import Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.L0MinimumEndFacesAudit
 import Mettapedia.GraphTheory.FourColor.L0MinimumGraphPathAudit
+import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit

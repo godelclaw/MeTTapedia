@@ -62,10 +62,23 @@ original path darts, all six ordered ports and the same proper source
 field in the last, middle or first repair trace. The middle placement
 uses the reversed shared dart. No alternative path or colouring is
 chosen. The [20-root audit](L0MinimumGraphPathAudit.lean) excludes
-complete Four Colour and the scoped repair consumers. Transporting an
-entire repair history through the complementary shore, deriving the
-remaining native geometric repair guards, and exchanges for larger
-sides remain open; this necessary supply is not universal L0 selection.
+complete Four Colour and the scoped repair consumers.
+
+The [two-face consumer](L0TwoFaceMinimumRepair.lean) now applies all three
+existing native repair laws and returns their whole histories to the
+original exterior. Canonical graph backing retains the same actual marked
+component; the [shore isomorphism](L0MinimumRepairShore.lean) retains every
+exterior dart and all six ordered ports. The actual marked partner supplies
+the canonical source reading when needed. Euler supplies at least twenty
+source vertices, discharging the former size guard. The existing Ready
+consumer then reconstructs a literal larger rim. Consequently, on the
+explicit cyclic-five source domain, a permanently blocked class has a
+minimum with at least three faces, containing the original end pentagon
+and another distinct pentagon. The [33-root audit](L0TwoFaceMinimumAudit.lean)
+excludes complete Four Colour and large legacy colouring tables. Deriving
+cyclic-five connectivity from native admission in Lean, and a useful
+exchange or strict progress for larger regions, remain open. No universal
+L0 selection or classical coverage credit is claimed.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:

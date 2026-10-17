@@ -28,9 +28,16 @@ Literal signed incidence counting proves parity without a colouring
 table. The [path-alignment receipt](l0-minimum-path-alignment-measurements.json)
 now records all three possible shared-edge positions and the literal
 original path and six ordered ports in the corresponding repair traces.
-The same complete source colouring is transported. Entire repair-history
-transfer, the remaining native geometric repair guards and the larger-region
-branch remain open. No catalogue or dependency credit is claimed.
+The same complete source colouring is transported. The
+[two-face repair receipt](l0-two-face-minimum-measurements.json) records the
+completed history bridge: all three source positions consume existing
+native repairs, with the same actual component, full starting field,
+complementary shore and ordered ports. Euler supplies the size guard.
+In the explicit cyclic-five source domain, permanent avoidance now forces
+a minimum with at least three faces and two distinct pentagons. The 33-root
+audit excludes complete Four Colour and large legacy tables. A derivation
+of cyclic-five connectivity from native admission and a larger-region
+exchange remain open. No catalogue or dependency credit is claimed.
 
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
 checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.
