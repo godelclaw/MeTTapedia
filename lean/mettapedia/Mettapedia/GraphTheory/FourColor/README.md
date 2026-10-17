@@ -103,6 +103,18 @@ Colour, noncolourable minimality and legacy tables. These perimeter
 identities do not construct an inward cut or prove that peeling preserves
 both cyclic shores.
 
+The [minimum-shore theorem](CyclicMinimumShoreBridge.lean) now proves the
+required bridge-free property on both shores. A deletion component has
+an actual cycle because a cubic tree would need more boundary ports than
+the matching cut permits. A hypothetical bridge then forces at least k-1
+disjoint original ports on each side, contradicting a minimum width k at
+least three. The [native consumer](L0NativeCyclicShoreGeometry.lean) retains
+the independently supplied minimum and an alternate path for every
+deleted internal edge on both shores. The
+[three-root audit](L0NativeCyclicShoreAudit.lean) excludes complete Four
+Colour, noncolourable minimality and legacy tables. Boundary cycles and
+actual inward peeling are still to be constructed.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

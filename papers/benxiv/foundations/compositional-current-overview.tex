@@ -315,6 +315,19 @@ A six-root audit uses only the standard axioms. The balances constrain
 a possible inward-peeling argument; they do not construct its new cut,
 preserve its cyclic shores, or establish strict descent.
 
+Both shores of that minimum are now proved bridge-free. If an internal
+edge were a bridge, the two resulting pieces would each contain an actual
+cycle: the matching cut supplies too few ports for either piece to be a
+cubic tree. Minimum width $k$ would then force at least $k-1$ disjoint
+original ports on each piece, more than the available $k$ when $k\ge3$.
+The native consumer retains the same minimum and supplies an alternate
+endpoint path after deletion of every internal edge on either shore.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry.minimum_bridge_free_shores}
+The three-root audit uses only standard axioms and excludes noncolourable
+minimality. Actual boundary-cycle extraction and inward peeling remain
+open; bridge-free shores are not themselves the required contradiction.
+
+
 
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked

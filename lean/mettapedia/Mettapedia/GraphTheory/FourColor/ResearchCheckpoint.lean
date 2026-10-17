@@ -132,6 +132,7 @@ import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0TreeMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1554,4 +1555,16 @@ is four times the width. The native minimum supplier retains this same
 cut and all observations. These exact balances do not construct an
 inward peeled cut or prove its cycle witnesses; cyclic-five and general
 successful L0 selection remain open.
+-/
+
+/-!
+The native minimum small cyclic cut now supplies two connected bridge-free
+shores. Removing an internal shore edge leaves each deletion component
+with an actual cycle, by matching-port counting and the cubic tree
+identity. Minimum cut cardinality then forces at least k-1 disjoint
+original ports on each side of a hypothetical bridge, contradicting
+k >= 3. This cardinality-uniform argument reuses the four-cut deletion
+component construction without a cyclic-four premise or noncolourable
+minimality. Native source reconstruction retains the same minimum cut.
+Actual boundary-cycle and inward-peeling constructions remain open.
 -/

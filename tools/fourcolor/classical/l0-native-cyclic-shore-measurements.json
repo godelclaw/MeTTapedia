@@ -1,0 +1,78 @@
+{
+  "classification": "Kernel-checked uniform bridge-free minimum shores and independent native source consumer",
+  "kernel_theorems": [
+    "CyclicMinimumShoreBridge.deletion_component_cycle",
+    "CyclicMinimumShoreBridge.shore_bridge_free",
+    "L0NativeCyclicShoreGeometry.minimum_bridge_free_shores"
+  ],
+  "kernel_audit": "L0NativeCyclicShoreAudit",
+  "kernel_audit_roots": 3,
+  "audited_declarations": 10288,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "cyclic_four_assumed": false,
+  "cyclic_five_assumed": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "scope": [
+    "Minimum actual small cyclic cut of a bridgeless cubic graph, with width at least3",
+    "Native consumer independently supplies the minimum3or4cut and connected shores from original three-vertex connectivity and endpoint-simple bridgeless spherical cubic source"
+  ],
+  "mechanism": "Matching ports and the cubic tree identity force actual cycles in both components behind a hypothetical internal bridge. Minimum cardinality then forces at leastk-1disjointoriginalports on each side, contradicting onlykavailableports for k>=3.",
+  "same_minimum_cut_and_source_retained": true,
+  "both_shores_connected": true,
+  "both_shores_bridge_free": true,
+  "actual_alternate_endpoint_paths_after_each_edge_deletion": true,
+  "actual_boundary_cycles_supplied": false,
+  "inward_peeled_cut_supplied": false,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "fresh_build_seconds": {
+    "general_minimum_shore": 3.5,
+    "native_consumer": 3.2,
+    "three_root_audit": 3.7
+  },
+  "open": [
+    "Actual boundary-cycle extraction and inward cut with cyclic witnesses and strict descent or terminal contradiction",
+    "Native cyclic-five connectivity",
+    "Universal native classwise L0 selection"
+  ],
+  "lean_source_bytes": 23938,
+  "builds": {
+    "main_lane": {
+      "targets": [
+        "FourColorLane",
+        "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+      ],
+      "jobs": 11683,
+      "result": "PASS",
+      "completed_utc": "2026-10-17T14:06:52Z"
+    },
+    "classical_kernel_complete": {
+      "result": "PASS",
+      "fresh_modules": 7,
+      "completed_utc": "2026-10-17T14:07:22Z"
+    },
+    "citation_check": {
+      "result": "PASS",
+      "verified_declarations": 156
+    }
+  },
+  "living_document": {
+    "pages": 455,
+    "changed_pages_visually_checked": [
+      7
+    ],
+    "broken_internal_links": 0,
+    "citation_ledger_imports": 145,
+    "cited_modules": 802
+  }
+}

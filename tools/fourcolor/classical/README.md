@@ -56,6 +56,14 @@ sum plus that pentagon count is 4k. The native source supplies all
 observations. Constructing an inward cyclic cut and proving descent remain
 open.
 
+The [minimum-shore receipt](l0-native-cyclic-shore-measurements.json)
+records bridge-free actual shores for the same native minimum. The uniform
+argument counts actual cycles and disjoint original ports, and applies to
+both remaining cut cardinalities. Every internal edge retains an alternate
+endpoint path after its own deletion. This supplies geometry needed for
+boundary-cycle extraction; no boundary cycle, inward cut or successful
+L0 exchange is claimed.
+
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual
 selected-face dual is acyclic, every touched vertex lies on the marked

@@ -101,6 +101,7 @@ import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
+import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
