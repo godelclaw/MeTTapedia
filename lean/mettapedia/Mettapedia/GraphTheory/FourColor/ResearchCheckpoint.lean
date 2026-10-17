@@ -126,6 +126,7 @@ import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSourceAudit
 import Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepairAudit
+import Mettapedia.GraphTheory.FourColor.L0MinimumEndFacesAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -597,6 +598,24 @@ source readings and the actual exterior component are retained. This is
 an independently supplied necessary obstruction shape, not a geometric
 contradiction or a repair. Pentagonal/hexagonal geometry has not yet
 resolved the escaping case or produced a forbidden small primal edge cut.
+
+`L0MinimumEndFaces.trapped_class_supplies_pair_or_larger_minimum`
+strengthens the independent native minimum supplier. The actual marked
+partner changes original port zero while fixing ports one through four.
+A changed source edge forces its whole original component to change;
+those fixed ports are therefore unmarked. Exact cyclic face returns put
+only end sector five in the marked side when end sector two is the base.
+Native endpoint bounds make it a pentagon. The literal-carrier
+`RotationAlternatingFaceParity.even_pentagons` uses signed edge weights
+and double-counted endpoints to supply another pentagon in that same
+minimum, retaining arbitrary parallel edge identities and facial dart
+multiplicity. A two-face minimum gives an actual shared dart and two
+pentagonal periods; otherwise its area is at least three. All canonical
+fields, histories and the minimum are independently supplied from
+hypothetical permanent avoidance. No small minimum, adjacent pentagon,
+successful exchange or scoped family repair is an input. Pair-path
+alignment and larger-region progress remain open, so this does not close
+unrestricted L0 or remove a classical coverage obligation.
 
 `KempeJunctionCutParity.even_common_boundary` limits one proposed separator
 argument. The common original vertex support of two whole components is

@@ -1,0 +1,52 @@
+{
+  "adjacent_pentagons_assumed": false,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "audited_declarations": 22765,
+  "canonical_initial_reading_assumed": false,
+  "catalogue_entries_removed": 0,
+  "classification": "Kernel-checked necessary geometric shape supplied in every hypothetically permanently avoiding native exterior class",
+  "complete_four_colour_used": false,
+  "facial_dart_multiplicity_preserved": true,
+  "fresh_build_seconds": {
+    "audit": 7.9,
+    "literal_carrier_parity": 3.5,
+    "native_minimum_supply": 5.1
+  },
+  "kernel_audit": "L0MinimumEndFacesAudit",
+  "kernel_audit_roots": 11,
+  "kernel_seconds_saved_credited": 0,
+  "kernel_theorem": "L0MinimumEndFaces.trapped_class_supplies_pair_or_larger_minimum",
+  "lean_source_bytes": 26181,
+  "new_colouring_tables": 0,
+  "open": [
+    "Original-path alignment needed to consume the existing pair repair laws",
+    "Successful compatible exchange or strict reached progress for the larger-region branch",
+    "Universal classwise L0 contract"
+  ],
+  "original_certificate_dependencies_removed": 0,
+  "parallel_edge_identity_preserved": true,
+  "parity_mechanism": "Signed integer weights on the literal binary red/blue facial boundary; cubic properness cancels at each vertex, double-counting literal endpoints cancels the total; reduction modulo two gives pentagon parity",
+  "same_whole_class_minimum_retained": true,
+  "scoped_family_repair_consumers_used": false,
+  "small_minimum_assumed": false,
+  "source_scope": [
+    "Native literal six-port L0 sewing",
+    "Endpoint-simple bridgeless spherical cubic smaller source",
+    "Three-connected smaller source",
+    "Smaller faces pentagonal or hexagonal; larger faces at most six",
+    "Every current outside matching noncrossing",
+    "Hypothetical permanent avoidance of Ready"
+  ],
+  "successful_exchange_assumed": false,
+  "supplied": [
+    "A minimum over all actual reached canonical source fields",
+    "Only original end sector five belongs to that marked side; end sector two is the base",
+    "That same side contains the original end pentagon and another distinct pentagon",
+    "A two-face side supplies an actual shared dart and two pentagonal periods, or area is at least three"
+  ],
+  "universal_L0_proved": false
+}

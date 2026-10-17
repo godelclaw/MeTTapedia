@@ -45,6 +45,21 @@ checks the native 78/82 endpoints, exact ordered L0 site and a one-component
 rim repair. Thus unconditional marked-pair supply fails; supply under
 hypothetical permanent blocking and unrestricted L0 remain open.
 
+The [native minimum supplier](L0MinimumEndFaces.lean) now locates the
+original end pentagon in the same whole-class minimum supplied by
+hypothetical permanent avoidance. The actual marked switch changes port
+zero and fixes the other four ports, which therefore lie outside that
+source component. Exact face returns put only end sector five inside the
+marked side when sector two is the base. Native endpoint lengths make it
+a pentagon. A signed incidence argument on the literal edge carrier then
+forces another pentagon in that same side. A two-face side supplies an
+actual adjacent pentagon pair and shared dart; otherwise at least three
+faces remain. No small minimum or favourable source colouring is assumed.
+Original-path alignment with the pair repair laws and useful exchanges
+for larger sides remain open. The [audit](L0MinimumEndFacesAudit.lean)
+excludes complete Four Colour and the scoped family repair consumers;
+this is a general necessary shape, not universal L0 selection.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

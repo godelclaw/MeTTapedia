@@ -18,6 +18,17 @@ The program example's native admission remains separate from the general
 Lean theorem.
 Replay: `python3 tools/fourcolor/classical/check_l0_far_pair_repair.py --check`.
 
+The [minimum-supply receipt](l0-minimum-end-faces-measurements.json)
+records a necessary shape derived for every hypothetically blocked native
+class. Its actual whole-class minimum contains the original end pentagon
+and another pentagon in the same facial side. A two-face side gives an
+actual shared dart and adjacent pentagons; otherwise at least three faces
+remain. The proof uses the same marked partner and exact face returns.
+Literal signed incidence counting proves parity without a colouring
+table. This supplies no successful exchange: original-path alignment and
+the larger-region branch remain open. No catalogue or dependency credit
+is claimed.
+
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
 checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.
 Its canonical proper smaller-path field is outside Ready, and the source

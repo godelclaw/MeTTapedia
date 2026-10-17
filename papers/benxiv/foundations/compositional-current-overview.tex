@@ -238,6 +238,31 @@ may cease to extend through the removed path. The broad planar domain and
 the narrower domain with three-connected spherical cubic endpoints and
 only pentagonal or hexagonal faces have independently stated guards.
 
+Permanent avoidance now supplies a more specific native minimum.
+Choose end sector two as the exterior base face. The actual marked
+red/blue partner changes port zero while leaving ports one through four
+fixed. Proper partial transposition forces every edge of the original
+marked source component to change, so those four fixed ports are not on
+that component. Exact cyclic face returns then put only end sector five
+inside the marked side. Native endpoint lengths make it an actual pentagon.
+Neither that face's membership nor a small minimum is assumed.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumEndFaces.trapped_class_supplies_end_pentagon_minimum}
+A single signed incidence argument retains literal edge identities:
+red boundary edges contribute $1$, blue edges $-1$, and every vertex
+has signed sum zero. Counting each edge at its two distinct endpoints
+gives zero total. Reducing modulo two, with facial dart multiplicities,
+forces an even number of pentagons in the marked side.
+\Sverified{Mettapedia.GraphTheory.FourColor.RotationAlternatingFaceParity.even_pentagons}
+Thus the very same whole-class minimum contains a second distinct pentagon.
+If it has two faces, connectedness supplies an actual shared dart and
+two pentagonal face periods; otherwise at least three faces remain.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0MinimumEndFaces.trapped_class_supplies_pair_or_larger_minimum}
+This excludes a hexagon-only minimum. It supplies no bound of two faces:
+original-path alignment with the pair repair laws and useful exchanges
+for larger sides remain open. The dependency audit excludes complete
+Four Colour and the scoped family repair consumers. General classwise
+selection is still unresolved.
+
 A native cap branch now supplies actual successful exchanges. Two
 pentagonal periods, a five/six bound on the closing face and observations
 of one proper source colouring determine an eleven-vertex partial patch.
