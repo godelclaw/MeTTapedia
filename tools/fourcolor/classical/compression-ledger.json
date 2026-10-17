@@ -57,6 +57,37 @@
   },
   "experiments": [
     {
+      "name": "Native blue-core geometry supplies the actual ordered8port outside",
+      "classification": "KERNEL_CHECKED_GEOMETRIC_SOURCE_SUPPLIER",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingNative",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit",
+      "measurements": "l0-blue-junction-measurements.json",
+      "replay": "l0-blue-core-replay.json",
+      "domain": "Actual marked pair of pentagons at the first nonshared root, canonical same-source original path readings, blue closing edge, spherical simple cubic cyclic-five source with at least17vertices. No bounded outside or successful matching is assumed.",
+      "kernel_checked": [
+        "Same-source colours and joint rotations separate all13readings",
+        "Twelve-vertex core is exposed, retaining the last original path vertex outside",
+        "Closed blue matching and8port cyclic-cut bound prove complement connectedness",
+        "Complete dart occurrence derives exact cyclic boundary order",
+        "Source field restricts properly and every proper outside field has a noncrossing actual matching"
+      ],
+      "open": [
+        "Original six-port permanent blocking implies the two actual joined8port lock readings",
+        "Uniformly consume the forced lens as a native single-contact progress step",
+        "Continued exchange supply",
+        "Multiple contacts and larger marked regions",
+        "Universal native L0 classwise selection"
+      ],
+      "program_checked": "One retained40/44source;every literalcore dart,8port return,closedblue matching,connectedoutside,bothjoinedpathreadings;no new graph/model.",
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Shared blue-window lens and strict single-contact component growth",
       "classification": "KERNEL_CHECKED_EXPLICIT_WINDOW_LENS_AND_UNIFORM_SINGLE_CONTACT_GROWTH",
       "kernel_module": "Mettapedia.GraphTheory.Kempe.SingleContactGrowth",

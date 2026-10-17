@@ -5320,7 +5320,19 @@ remain open. Catalogue and certificate counts are unchanged.
 outside field for both local attachments. Four locked connections and
 noncrossing force a particular red/purple lens. The transport preserves
 exact joint reachability, allows coincident contacts and places no bound
-on outside path length. Its native window supplier remains open.
+on outside path length.
+
+`L0BlueClosingNative.marked_pair_outside` derives an alternative native
+interface: twelve core vertices and eight exposed ports, retaining the
+last original path vertex outside the core. Thus extra returns at that
+vertex are retained. The marked pentagons, canonical original path colours
+and blue closing edge supply all thirteen distinct readings. Cap exposure,
+colour and girth exclude every additional core edge. Blue matching edges
+stay on their own side; the eight-port cut bound then supplies a connected
+complement. The complete dart occurrence derives its literal boundary
+return and spherical noncrossing for every proper current outside field.
+The same source field restricts to a proper word with four purple and four
+red ports. No matching or successful future field is an input.
 
 `SimpleGraph.Coloring.single_contact_cycle_grows` proves a uniform exchange
 law. When two actual colour-pair cycles share exactly one edge, the
@@ -5333,13 +5345,19 @@ not supply single contacts after subsequent moves or treat multiple contacts.
 `L0SingleContactGrowthExample` applies the law to the retained blue source.
 Lean checks the actual eight-edge cycles, their sole contact, the fixed
 original path including its ports, and exact marked-component growth
-from eight to forty edges. The thirteen-root audit permits only standard
+from eight to forty edges. The twenty-seven-root audit permits only standard
 axioms and excludes repair tables and the complete Four Colour theorem.
 Run `python3 tools/fourcolor/classical/check_l0_blue_junction.py --check`.
 The replay matches the literal Lean incidence and field, checks the native
 40/44 geometry and both attached readings, then reconstructs the larger
 rim after the closed switch and a current thirteen-edge red/blue component.
-Native geometry and that final fixture reconstruction are program checks.
+Native fixture geometry and that final fixture reconstruction are program checks.
+Run `python3 tools/fourcolor/classical/check_l0_blue_core.py --check` for
+the core's literal source correspondence, closed blue matching, actual
+eight-port cyclic return and both joined path readings. The geometric
+source theorem is kernel checked. Transporting permanent blocking in the
+original six-port exterior into the four joint locks, and consuming the
+forced lens as an unrestricted native progress step, remain open.
 The input is reused; no new graph, colouring census or repair table is added.
 Universal native selection and all classical counts remain unchanged.
 

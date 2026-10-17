@@ -300,8 +300,19 @@ remain open. No coverage or classical certificate count changes.
 nine-port outside field for the two local wirings. The four locked
 endpoint connections force its red/purple lens through one specified
 contact. Actual outside paths may have arbitrary length and the boundary
-contacts may coincide. The complete native supplier of this window is
-still open; the retained blue fixture checks the correspondence by program.
+contacts may coincide. A separate native twelve-vertex core now supplies
+an actual eight-port outside without assuming a nine-port exposure.
+`L0BlueClosingNative.marked_pair_outside` derives all thirteen distinct
+readings, the exposed core, the exact cyclic return and connected complement
+from the marked pentagons and canonical same-source blue closing readings.
+The last original path vertex stays outside, retaining possible returns.
+The core's closed blue matching and the eight-port cut bound supply outside
+connectedness. The source restriction is proper with four purple and four
+red ports; every proper future outside field has a noncrossing matching.
+`L0BlueClosingBoundary.locks_supply_lens` consumes this actual geometry.
+Transport from permanently blocked original six-port fields to its four
+joint lock hypotheses remains open. The retained fixture checks both
+local readings against the actual source paths by program.
 `SimpleGraph.Coloring.single_contact_cycle_grows` proves a separate
 uniform progress law: two actual colour-pair cycles sharing exactly one
 edge permit a switch that retains every other marked edge and gains at
@@ -311,7 +322,7 @@ The local incidence hypotheses are explicit; no later colouring is supplied.
 proving whole current components, a fixed original path including its
 ports, and an exact marked-component increase from eight to forty edges.
 The replay then checks the larger-rim reconstruction on that source.
-The thirteen-root audit excludes repair tables and complete Four Colour.
+The twenty-seven-root audit excludes repair tables and complete Four Colour.
 Multiple contacts, continued exchange supply and universal classwise
 selection remain open. These results earn no coverage or catalogue credit.
 

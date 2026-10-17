@@ -103,8 +103,21 @@ edge of the marked cycle and two new edges in one strictly larger component.
 The [blue-window lens](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingLens.lean)
 retains the same actual outside field in two local attachments and forces
 one such junction under its explicit window hypotheses. Outside paths
-have arbitrary length. Supplying that window for every native occurrence
-and handling multiple contacts remain open.
+have arbitrary length.
+
+The [native blue source theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingNative.lean)
+now derives a twelve-vertex core and its eight-port outside from the marked
+pentagons, canonical original path colours and blue closing edge. All
+thirteen readings are distinct. The last old-path vertex stays outside;
+possible return attachments at that vertex are retained. Girth, cap
+exposure and colour exclude extra core edges. The blue matching stays on
+its own side and the eight-port cut bound proves the complement connected.
+The complete dart occurrence derives the literal cyclic order, proper
+source restriction and noncrossing for every proper future outside field.
+The [core replay](../../../tools/fourcolor/classical/l0-blue-core-replay.json)
+checks that source correspondence and both local attachments. Transporting
+permanent blocking in the original six-port exterior into the four joint
+locks remains open, as does handling multiple contacts.
 
 The [retained example](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SingleContactGrowthExample.lean)
 kernel-checks the whole components, fixes the original path including its
@@ -113,7 +126,7 @@ The [replay](../../../tools/fourcolor/classical/l0-blue-junction-replay.json)
 checks its native 40/44 geometry, correspondence with both attachments,
 and subsequent literal larger-rim reconstruction. These fixture geometry
 and reconstruction checks remain program evidence. The
-[thirteen-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean)
+[twenty-seven-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean)
 uses only standard axioms, with no repair table or complete Four Colour
 dependency. Repeated exchange supply and universal classwise selection
 are still unproved; no coverage entry or certificate dependency is removed.

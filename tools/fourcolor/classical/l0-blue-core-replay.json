@@ -1,0 +1,95 @@
+{
+  "blue_matching_closed_on_both_sides": true,
+  "both_joint_readings_match_actual_source_paths": true,
+  "boundary_return": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    0
+  ],
+  "core_vertices": [
+    12,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    25,
+    26,
+    27,
+    44,
+    51
+  ],
+  "fixture_geometry_and_reading_checks": "independent program checks",
+  "input_sha256": "4d70c667be9c5f0e27fc7041997132fa3dff5a9271784ecaa9b30fe1c5e33932",
+  "internal_edges": 14,
+  "new_colouring_models": 0,
+  "new_graph_inputs": 0,
+  "old_tip_retained_outside": 13,
+  "ordered_ports": [
+    [
+      25,
+      24
+    ],
+    [
+      26,
+      5
+    ],
+    [
+      27,
+      35
+    ],
+    [
+      19,
+      33
+    ],
+    [
+      44,
+      45
+    ],
+    [
+      51,
+      55
+    ],
+    [
+      12,
+      13
+    ],
+    [
+      23,
+      24
+    ]
+  ],
+  "original_six_port_lock_transport_kernel_proved": false,
+  "outside_connected": true,
+  "outside_vertices": 28,
+  "rp_mate": [
+    7,
+    6,
+    5,
+    4,
+    3,
+    2,
+    1,
+    0
+  ],
+  "script_sha256": "23744a6641a70835bb7aba70b64cfc90ea20e123609bc091f69de0713a91220a",
+  "source_vertices": 40,
+  "source_word": [
+    3,
+    3,
+    3,
+    3,
+    1,
+    1,
+    1,
+    1
+  ],
+  "uniform_source_theorem": "L0BlueClosingNative.marked_pair_outside",
+  "universal_L0_proved_or_refuted": false
+}
