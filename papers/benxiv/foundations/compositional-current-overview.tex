@@ -365,11 +365,29 @@ boundary colour. The source profile, geometric guards and original
 six-port noncrossing remain explicit; a favourable cross component is
 not an input.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent.permanent_exchange}
-Transport to full-source growth for this supplied exchange remains open.
-Continued single-contact supply,
-multiple-contact exchanges and universal classwise selection do not
-follow from component growth alone. No repair table or classical coverage
-saving is added.
+The native component now lifts to exactly one whole component of the
+same complete source. The source switch restricts to the original native
+switch and fixes every source edge incident to the deleted side. This
+transport places no bound on either region.
+\Sverified{Mettapedia.GraphTheory.FourColor.RotationShoreKempeLift.switch_commutes}
+For the supplied blue exchange, the marked source cycle minus its sole
+contact is a connected seven-edge path. All its edges and two new edges
+belong to one strictly larger current source component after the actual
+switch. The source remains Tait and every edge touching the original path
+stays fixed.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth.permanent_growth}
+The enlarged marked boundary need not bound two pentagons. Continued
+supply for larger regions, multiple-contact exchanges and universal
+classwise selection do not follow from this growth step. A discriminating
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/l0-larger-contacts-replay.json}{program replay}
+on the preserved 58-vertex source rejects one proposed extension: the
+complete local boundary-lock packets in both marked phases do not force
+a single-contact exchange. Every closed cross component meeting the
+marked cycle in those phases has nine or ten contacts. Nevertheless one
+nine-contact switch grows the actual source component from 30 to 42
+edges, with the original path and ports fixed. This refutes the stated
+local supplier; it neither exhibits a permanently blocked class nor
+refutes L$_0$. No repair table or classical coverage saving is added.
 
 One transport obstruction has a uniform Lean solution. Replacing a vertex
 by any properly coloured finite cubic three-port piece preserves the exact

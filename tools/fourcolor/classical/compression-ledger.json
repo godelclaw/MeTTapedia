@@ -57,6 +57,59 @@
   },
   "experiments": [
     {
+      "name": "Native blue exchange lifts to one whole source component and strictly grows its marked cycle",
+      "classification": "KERNEL_CHECKED_UNIFORM_SOURCE_LIFT_WITH_NATIVE_SUPPLIER_AND_GROWTH_CONSUMER",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit",
+      "measurements": "l0-blue-junction-measurements.json",
+      "kernel_checked": [
+        "Any boundary-free shore component lifts to exactly one whole source component, with no size bound",
+        "The actual source switch restricts pointwise to the native switch and fixes every source edge touching the deleted side",
+        "Permanent blocking in the blue two-pentagon branch supplies this whole source exchange",
+        "The marked cycle minus the sole contact is a connected seven-edge path",
+        "The actual switch puts every surviving edge and two new edges in one strictly larger source component",
+        "The source remains Tait and the reached native restriction lies in the original physical Kempe class"
+      ],
+      "open": [
+        "Continued independent exchange supply after enlargement",
+        "Multiple-contact exchanges and larger marked regions",
+        "Universal native L0 classwise selection"
+      ],
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
+      "name": "Two local lock packets do not supply a single-contact exchange on a larger marked cycle",
+      "classification": "INDEPENDENT_PROGRAM_REFUTATION_OF_THE_SPECIFIED_LOCAL_SUPPLIER",
+      "replay": "l0-larger-contacts-replay.json",
+      "script": "check_l0_larger_contacts.py",
+      "scope": "One preserved admitted58vertex source and its two specified actual C/D fields. All closed cross components meeting the marked30edge cycle are recomputed. Other phases, histories and stronger whole-class hypotheses are not excluded.",
+      "contact_counts": {
+        "C": [
+          10
+        ],
+        "D": [
+          10,
+          9
+        ]
+      },
+      "positive_control": "An actual nine-contact switch grows the marked source component from30to42edges and fixes all source edges touching the original path. A separate literal rim repair remains available.",
+      "permanent_blocking_exhibited": false,
+      "universal_L0_refuted": false,
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Permanent native blocking supplies the blue boundary-free single-contact exchange",
       "classification": "KERNEL_CHECKED_NATIVE_JOINT_LOCK_TRANSPORT_AND_SINGLE_CONTACT_SUPPLIER",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent",
@@ -72,7 +125,6 @@
         "Its actual legal switch preserves properness and all six original boundary colours"
       ],
       "open": [
-        "Full-source component-growth transport for the uniformly supplied native exchange",
         "Continued exchange supply",
         "Multiple contacts and larger marked regions",
         "Universal native L0 classwise selection"
@@ -101,7 +153,6 @@
         "Source field restricts properly and every proper outside field has a noncrossing actual matching"
       ],
       "open": [
-        "Full-source component-growth transport for the uniformly supplied native exchange",
         "Continued exchange supply",
         "Multiple contacts and larger marked regions",
         "Universal native L0 classwise selection"
@@ -130,7 +181,6 @@
       ],
       "program_checked": "Native40/44 geometry, thirteen-vertex trace, nine ordered ports, both actual attached readings, matching with all literal Lean inputs, current13-edge finishing component and literal larger rim. One already retained source/field; no new model or census.",
       "open": [
-        "Full-source component-growth transport for the uniformly supplied native exchange",
         "Continued exchange supply",
         "Multiple contacts and larger marked regions",
         "Universal native L0 classwise selection"

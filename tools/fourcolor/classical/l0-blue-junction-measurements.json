@@ -1,9 +1,9 @@
 {
-  "status": "KERNEL_CHECKED_NATIVE_PERMANENT_BLOCKING_SUPPLIES_BOUNDARY_FREE_SINGLE_CONTACT_EXCHANGE",
+  "status": "KERNEL_CHECKED_NATIVE_BLUE_EXCHANGE_LIFTS_AND_STRICTLY_GROWS_THE_SAME_SOURCE",
   "base_revision": "1f288738ba72a80a7f17ed22e1282065969d48d4",
   "audit": {
-    "roots": 37,
-    "declarations": 23224,
+    "roots": 45,
+    "declarations": 23310,
     "axioms": [
       "propext",
       "Classical.choice",
@@ -60,10 +60,10 @@
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean",
-      "source_bytes": 8292,
-      "source_sha256": "da1ad03249e829cf46199f080729bc1e9f2c41aa4dd36bac754bf4df6ae23ac8",
-      "olean_bytes": 3960,
-      "observed_source_frontend_seconds": 17.0
+      "source_bytes": 9787,
+      "source_sha256": "c0eb02b7cda4ad077eb00c9e8aa95d448f24910185cc1fd97aff7c76407bd03d",
+      "olean_bytes": 4136,
+      "observed_source_frontend_seconds": 19.0
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicFiveEightPortConnectivity.lean",
@@ -134,10 +134,31 @@
       "source_bytes": 15285,
       "source_sha256": "b7d6ec7e3baaf66d6c9faa378c92005185efe4ac680e184cd53d1dd24a5efd7a",
       "olean_bytes": 381872
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/RotationShoreKempeLift.lean",
+      "source_bytes": 11423,
+      "source_sha256": "67192eea560fb92ecbd0aacaeb640f4e34ecd4eab62e44347aac99eb9f901a29",
+      "olean_bytes": 320792,
+      "observed_source_frontend_seconds": 3.1
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourceComponents.lean",
+      "source_bytes": 14576,
+      "source_sha256": "8af8334da73dbaeea3323683dc4d31f15e0a777b725efcb684f09215f33dd93e",
+      "olean_bytes": 527104,
+      "observed_source_frontend_seconds": 6.1
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourceGrowth.lean",
+      "source_bytes": 15531,
+      "source_sha256": "68eb24d5f232645923de94cef62238511c842e96376a8d10dabb3db8ac33f321",
+      "olean_bytes": 593552,
+      "observed_source_frontend_seconds": 6.8
     }
   ],
-  "total_source_bytes": 176042,
-  "total_olean_bytes": 10360512,
+  "total_source_bytes": 219067,
+  "total_olean_bytes": 11802136,
   "new_repair_table_bytes": 0,
   "matching_basis": {
     "perfect_matchings": 105,
@@ -156,23 +177,25 @@
     "core_receipt": "l0-blue-core-replay.json"
   },
   "validation": {
-    "source_and_consumer": "L0BlueJunctionAudit;37roots;23224declarations;standard axioms only",
-    "main_lane": "FourColorLane and ResearchCheckpoint;11606jobs;exit0",
+    "source_and_consumer": "L0BlueJunctionAudit;45roots;23310declarations;standard axioms only",
+    "main_lane": "FourColorLane and ResearchCheckpoint;11609jobs;exit0",
     "classical": "Unchanged kernelComplete cached regression against prepared pinned reference artifacts;1job;exit0;not a fresh port rebuild.",
     "citation_imports": 143,
-    "cited_modules": 773,
+    "cited_modules": 775,
+    "overview_verified_markers": 111,
     "document": {
       "pages": 452,
-      "pdf_links": 578,
+      "pdf_links": 579,
       "bad_internal_targets": 0,
-      "new_result_page_visually_checked": 7
-    },
-    "overview_verified_markers": 109
+      "new_result_pages_visually_checked": [
+        7,
+        8
+      ]
+    }
   },
   "open": [
-    "Full-source component-growth transport for the uniformly supplied native exchange",
-    "Continued exchange supply",
-    "Multiple contacts and larger marked regions",
+    "Continued independent exchange supply after enlargement",
+    "Multiple-contact exchanges and larger marked regions",
     "Universal native L0 classwise selection"
   ],
   "credit": {
@@ -187,5 +210,33 @@
   "component_base_revision": "3311ad2326f92a666b3775ed3c27d35bd28518c1",
   "native_exchange_supplier": "L0BlueClosingComponent.permanent_exchange",
   "native_exchange_domain": "Same original native exterior in the blue two-pentagon source profile; geometric injectivity, exposure, spherical guards, connected eight-port outside, all-current-field original six-port noncrossing and hypothetical permanent avoidance. No successful future field or favourable cross-component is supplied.",
-  "native_exchange_conclusion": "The actual first marked switch retains every outside dart; C/D native connections transport to the same eight-port outside, including possible tip returns; permanent avoidance forces a whole boundary-free red/purple component intersecting the marked red/blue component in exactly two halves of one original edge. Its legal switch preserves properness and every original port colour."
+  "native_exchange_conclusion": "The actual first marked switch retains every outside dart; C/D native connections transport to the same eight-port outside, including possible tip returns; permanent avoidance forces a whole boundary-free red/purple component intersecting the marked red/blue component in exactly two halves of one original edge. Its legal switch preserves properness and every original port colour.",
+  "source_growth_base_revision": "ec1837d6845f370705e96a0a5fcc65d144d52eab",
+  "native_source_growth_supplier": "L0BlueSourceGrowth.permanent_growth",
+  "native_source_growth_conclusion": "The supplied actual native component is exactly one whole source red/purple component; its legal switch restricts to that native exchange and fixes every edge incident to the original path. The old marked component minus its contact is connected; all seven surviving edges and two distinct new edges lie in one strictly larger source red/blue component. The source remains Tait and its native restriction lies in the original physical Kempe class. No future blue profile or repeated supply is claimed.",
+  "generic_source_lift": "RotationShoreKempeLift.closed_component and switch_commutes; arbitrary finite rotation system and retained vertex side; no bound on either region.",
+  "larger_contact_test": {
+    "script": "check_l0_larger_contacts.py",
+    "receipt": "l0-larger-contacts-replay.json",
+    "classification": "INDEPENDENT_PROGRAM_REFUTATION_OF_LOCAL_TWO_PHASE_SINGLE_CONTACT_SUPPLY",
+    "source_vertices": 58,
+    "marked_source_edges": 30,
+    "phase_C_contact_counts": [
+      10
+    ],
+    "phase_D_contact_counts": [
+      10,
+      9
+    ],
+    "growing_exchange": {
+      "contacts": 9,
+      "before": 30,
+      "after": 42
+    },
+    "permanent_blocking_exhibited": false,
+    "L0_refuted": false,
+    "new_graph_inputs": 0,
+    "new_colouring_models": 0,
+    "new_repair_table_bytes": 0
+  }
 }

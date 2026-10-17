@@ -2,12 +2,14 @@ import Mettapedia.GraphTheory.FourColor.L0BlueClosingLens
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingNative
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent
+import Mettapedia.GraphTheory.FourColor.L0BlueSourceGrowth
 import Lean.Util.CollectAxioms
 
 /-! Audit the shared outside lens, native blue-core geometry and the
 single-contact growth law. Original six-port locks supply a boundary-free
-single-contact component in the blue two-pentagon branch. Global growth
-transport, repeated supply and multiple contacts remain open. -/
+single-contact component in the blue two-pentagon branch and a strict
+whole-source growth step fixing every edge touching the original path.
+Repeated supply and multiple contacts remain open. -/
 
 open Lean Elab Command
 open Mettapedia.GraphTheory.FourColor
@@ -113,7 +115,32 @@ run_cmd do
        ``L0BlueClosingComponent.single_contact,
        ``L0BlueClosingComponent.no_port,
        ``L0BlueClosingComponent.exchange_history,
-       ``L0BlueClosingComponent.boundary_fixed])]
+       ``L0BlueClosingComponent.boundary_fixed]),
+    (``RotationShoreKempeLift.closed_component,
+      [``RotationShoreKempeLift.connected_maps_to_source,
+       ``RotationShoreKempeLift.same_edge_connected]),
+    (``RotationShoreKempeLift.switch_commutes,
+      [``RotationShoreKempeLift.closed_component]),
+    (``L0BlueSourceComponents.marked_component,
+      [``RotationShoreKempeLift.closed_component,
+       ``PartialCubicShoreRegion.chain_component]),
+    (``L0BlueSourceComponents.cross_lift,
+      [``RotationShoreKempeLift.switch_commutes]),
+    (``L0BlueSourceComponents.only_contact,
+      [``L0BlueSourceComponents.cross_lift,
+       ``L0BlueSourceComponents.marked_component]),
+    (``L0BlueSourceGrowth.surviving_connected,
+      [``L0BlueSourceComponents.marked_component,
+       ``L0BlueSourceComponents.edge_eq_iff]),
+    (``L0BlueSourceGrowth.strict_growth,
+      [``SimpleGraph.Coloring.single_contact_component_grows,
+       ``L0BlueSourceComponents.only_contact,
+       ``L0BlueSourceGrowth.surviving_connected]),
+    (``L0BlueSourceGrowth.permanent_growth,
+      [``L0BlueClosingComponent.permanent_exchange,
+       ``L0BlueSourceGrowth.strict_growth,
+       ``L0BlueSourceGrowth.swapped_tait,
+       ``L0BlueSourceComponents.cross_lift])]
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
   let forbidden : List Name := [
     `sorryAx,`Lean.ofReduceBool,`FourColor,`MettapediaFourColor,
@@ -153,4 +180,6 @@ run_cmd do
     Permanent original six-port blocking supplies the shared lens and a whole boundary-free \
     red/purple component meeting the marked component in exactly one original edge. \
     This result is uniform in outside path length and permits returns at the retained tip. \
-    Global growth transport, repeated supply, multiple contacts and classwise selection remain open."
+    The supplied exchange lifts to exactly one whole source component, and its actual switch \
+    strictly grows the marked component while fixing every edge touching the original path. \
+    Repeated supply, multiple contacts and classwise selection remain open."

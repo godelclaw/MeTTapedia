@@ -5345,7 +5345,7 @@ not supply single contacts after subsequent moves or treat multiple contacts.
 `L0SingleContactGrowthExample` applies the law to the retained blue source.
 Lean checks the actual eight-edge cycles, their sole contact, the fixed
 original path including its ports, and exact marked-component growth
-from eight to forty edges. The thirty-seven-root audit permits only standard
+from eight to forty edges. The forty-five-root audit permits only standard
 axioms and excludes repair tables and the complete Four Colour theorem.
 Run `python3 tools/fourcolor/classical/check_l0_blue_junction.py --check`.
 The replay matches the literal Lean incidence and field, checks the native
@@ -5370,10 +5370,34 @@ is derived from the blocked branch, rather than selected as a premise.
 The native source profile, geometric guards and noncrossing of all
 original six-port fields remain explicit hypotheses. Existing native
 geometry supplies the core profile and exposure under its stated scope.
-Full-source growth transport for this supplied component, subsequent
-exchange supply and multiple contacts remain open.
+`RotationShoreKempeLift.closed_component` lifts a boundary-free shore
+component to exactly one whole source component, with no bound on the
+source or deleted region. `switch_commutes` retains the complete field on
+every native dart and fixes every source edge incident to the deleted side.
+`L0BlueSourceGrowth.permanent_growth` consumes this lift and the native
+supplier. Deleting the sole contact from the marked source cycle leaves
+a connected seven-edge path. Its surviving edges and two new edges join
+one strictly larger current source component under the actual switch.
+The source remains Tait and its restriction is exactly the native exchange.
+Every edge touching the original four-vertex path stays fixed.
+The enlarged component need not bound two pentagons. Continued supply for
+larger marked regions and multiple-contact exchanges remain open.
 The input is reused; no new graph, colouring census or repair table is added.
 Universal native selection and all classical counts remain unchanged.
+
+`check_l0_larger_contacts.py --check` replays a precise failure of extending
+the supplier using only the two complete local boundary-lock packets.
+It uses the preserved 58-vertex source and its recorded marked switch;
+all current components are recomputed. Every closed cross component
+meeting the marked thirty-edge source cycle in either of these two fields
+has nine or ten contacts. Thus these packets and native geometry do not
+force a one-contact component in either phase. A nine-contact switch
+nevertheless grows the source component from thirty to forty-two edges,
+fixing every edge touching the old path. The compact receipt is
+`l0-larger-contacts-replay.json`. This is independent program evidence
+about these two fields, not a kernel-certified obstruction or a claim
+about every history in their Kempe class. A literal rim repair remains
+available; permanent blocking and failure of L0 are not exhibited.
 
 ### A published opposite-pair lock survives the literal L0 repair
 

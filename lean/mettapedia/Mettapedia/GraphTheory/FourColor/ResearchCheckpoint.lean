@@ -328,10 +328,20 @@ The local incidence hypotheses are explicit; no later colouring is supplied.
 proving whole current components, a fixed original path including its
 ports, and an exact marked-component increase from eight to forty edges.
 The replay then checks the larger-rim reconstruction on that source.
-The thirty-seven-root audit excludes repair tables and complete Four Colour.
-Transporting the supplied native exchange to full-source component growth
-remains open. Multiple contacts, continued exchange supply and universal classwise
-selection remain open. These results earn no coverage or catalogue credit.
+`RotationShoreKempeLift.closed_component` proves that any boundary-free
+shore component is exactly one whole source component. Its source switch
+restricts pointwise to the native switch and fixes every source edge
+incident to the deleted side. No bound on either region is used.
+`L0BlueSourceGrowth.permanent_growth` now consumes the independently
+supplied native blue exchange. The original marked source cycle minus
+its contact is a connected seven-edge path. The two new local edges and
+every surviving old edge lie in one strictly larger current source
+component. Its complete colouring is Tait, and its restriction is exactly
+the native exchange. Every edge touching the original path stays fixed.
+The forty-five-root audit excludes repair tables and complete Four Colour.
+The enlarged marked boundary need not bound two pentagons. Continued
+exchange supply, multiple contacts and universal classwise selection remain
+open. These results earn no coverage or catalogue credit.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields
