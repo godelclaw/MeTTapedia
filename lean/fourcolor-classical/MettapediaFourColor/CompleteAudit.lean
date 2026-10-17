@@ -49,6 +49,9 @@ run_cmd do
     ``FourColor.CompositionalComplete.reducibility,
     ``FourColor.exclude5, ``FourColor.exclude6, ``FourColor.Sector7Coverage.exclude7,
     ``FourColor.Sector7Region.step, ``FourColor.Sector7Region.fit,
+    ``FourColor.Sector7Run.checked, ``FourColor.Sector7Run.fourth_spoke,
+    ``FourColor.Sector7RunCoverage.s7_step5918,
+    ``FourColor.Sector7RunCoverage.s7_step5936,
     ``FourColor.exclude8, ``FourColor.Orbit9.exclude9, ``FourColor.Orbit10.exclude10,
     ``FourColor.Orbit11.exclude11, ``FourColor.ClassicalAssembly.no_embedded_reduction,
     ``FourColor.PeriodicHubcap.fit, ``FourColor.ReflectedHubcap.succeeds,
@@ -77,6 +80,10 @@ run_cmd do
         ``FourColor.s7_step6046] do
       if seen.contains name then
         throwError m!"Superseded degree-seven ancestor in {rootName}: {name}"
+    for i in [5906,5907,5909,5911,5915,5928,5929,5933] do
+      for name in [Name.str `FourColor s!"c7_{i}_4", Name.str `FourColor s!"f7_{i}"] do
+        if seen.contains name then
+          throwError m!"Superseded shared-run check in {rootName}: {name}"
     for i in [5844, 5845, 5847, 5851, 5852, 5854, 5858, 5859,
         5861, 5866, 5867, 5869, 5873, 5874, 5876, 5879] do
       let fit := Name.str `FourColor s!"f7_{i}"
@@ -293,7 +300,9 @@ run_cmd do
     from all endpoint closures."
   logInfo "All three endpoint closures consume the shared charge proofs \
     and geometric reconstruction."
-  logInfo "All three endpoint closures replace 112 original degree-seven member \
-    checks and 16 fits with seven regional checks and one fit."
+  logInfo "All three endpoint closures replace 120 original degree-seven member \
+    checks with six regional checks and one shared run check. The earlier \
+    sixteen regional fits become one semantic assembly; eight further \
+    Boolean fits become eight semantic assemblies using that same run law."
   logInfo "All 236 superseded checker declarations and the original unconditional \
     theorem are absent."

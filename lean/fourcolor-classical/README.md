@@ -1,5 +1,20 @@
 # Classical Four Colour and compositional reconstruction
 
+The [shared degree-seven run law](MettapediaFourColor/Sector7Run.lean)
+now supplies the fourth-spoke charge bound for the cyclic pattern
+`5,5,5,>=7,>=7,6,6`, with every intervening hat unrestricted in the
+classical discharging domain. Part refinement transports the same law to
+the original region and eight leaves in two sibling branches. All three
+complete endpoints consume it. Eight additional recursive member checks
+are absent, bringing the shared charge-check saving to 344; nine new
+part-inclusion checks and the arity/cover side conditions remain.
+The [measurement receipt](../../tools/fourcolor/classical/sector7-run-measurements.json)
+records mixed costs: the same nine local charge conclusions take 3.8 to
+2.4 seconds in three paired controls, with a larger compiled artifact.
+Fresh endpoint replay also grows because of the added integration. No
+whole-replay speedup or artifact-size saving is claimed. Catalogue counts
+remain 633 configurations and 629 original certificate dependencies.
+
 ## Joint boundary geometry and actual retained colourings
 
 [FacialArcSeparation](MettapediaFourColor/FacialArcSeparation.lean) and
@@ -49,7 +64,8 @@ three-query bound nor a repair selector for arbitrary induction colourings.
 The 22-root audit excludes the complete Four Colour theorem and bulk repair
 tables. One literal history uses three compact connected-component
 certificates; no strategy table is added. A varying internal family and
-independent geometric supply remain open. Counts remain 633 / 629 / 336.
+independent geometric supply remain open. The current ledger is
+633 configurations / 629 original certificates / 344 shared charge checks.
 
 ```sh
 lake build MettapediaFourColor.StripHoleInputAudit
@@ -700,15 +716,18 @@ records the common elimination law and its integrated reconstruction.
 The [split repair record](../../tools/fourcolor/classical/diamond-split-measurements.json)
 records the subsequent configuration-2-to-1 transfer and dependency replacement.
 The [degree-seven regional receipt](../../tools/fourcolor/classical/sector7-region-measurements.json)
-records the replacement of sixteen hubcap fits by one. `Sector7Region`
-checks the seven signed bounds `4,5,3,-2,-1,0,1` on `p7_5836r`;
+records the earlier replacement of sixteen hubcap fits by one. `Sector7Region`
+now combines six local checks with the shared run law on `p7_5836r`;
 `Sector7Coverage` rebuilds eight ancestors while reusing unchanged branches.
-The complete endpoint audit requires all seven new bounds and excludes the
-112 original member checks, sixteen fits and superseded ancestors from its
-proof dependencies. The old declarations remain imported by shared modules.
-This saves 105 member-check obligations; the recursive checker and all
-catalogue soundness obligations remain. Replay the local comparison with
-`lake build kernelSector7`.
+The complete endpoint audit requires all seven bounds and additionally
+excludes eight sibling member checks through the same law. In total, 120
+original member checks become six local checks and one shared run check.
+Sixteen regional fits become one semantic assembly; eight sibling Boolean
+fits become eight semantic assemblies. The old declarations remain imported
+by shared modules. This saves 113 recursive member-check dependencies;
+part-inclusion checks and all catalogue soundness obligations remain.
+`lake build kernelComplete` freshly replays the shared law, both branches
+and their complete consumers.
 The reference replay, shared-presentation builds and final adapter audit are
 distinct measurements; imported dependencies are reused by the final gate.
 
@@ -1208,10 +1227,12 @@ The complete assembly additionally consumes the arity-nine sharing, where
 11,363 checks become 11,132, with 218 separate finite identity or classification
 checks. The unconditional endpoints consume all 231 replacements.
 
-The degree-seven regional replacement separately changes 112 member checks
-to seven, bringing the complete proof's net saving to 336. Its sixteen fit
-theorems become one. These are counts of proof obligations, not primitive
-recursive checker operations or a measured whole-build speedup.
+The degree-seven sharing changes 120 recursive member checks to seven,
+bringing the complete proof's net saving to 344. Nine additional finite
+part-inclusion checks remain. The earlier sixteen regional fits become
+one; the eight new sibling fits are assembled semantically. These counts
+do not establish a reduction in all primitive finite checks or a measured
+whole-build speedup.
 
 All 633 configurations and all 32 discharging-rule labels remain. The shared
 joint-profile certificate supplies configuration 2 and configuration 4;

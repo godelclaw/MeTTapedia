@@ -1,5 +1,6 @@
 import FourColor.Present7
 import MettapediaFourColor.Sector7Region
+import MettapediaFourColor.Sector7RunCoverage
 
 /-!
 # Degree-seven coverage with the shared regional hubcap
@@ -46,7 +47,7 @@ theorem s7_step5919 (hred : RedpartSound theRedpart) :
     refine succeed_by_split .fan1 6 5 true (by decide +kernel) ?_ ?_
     · exact succeed_by_reducibility hred (by decide +kernel)
     intro _
-    exact s7_step5918 hred
+    exact Sector7RunCoverage.s7_step5918 hred
   intro _
   refine succeed_by_split .spoke 5 6 false (by decide +kernel) ?_ ?_
   · exact s7_step5896 hred
@@ -65,7 +66,7 @@ theorem s7_step5937 (hred : RedpartSound theRedpart) :
     refine succeed_by_split .hat 3 5 true (by decide +kernel) ?_ ?_
     · exact succeed_by_reducibility hred (by decide +kernel)
     intro _
-    exact s7_step5936 hred
+    exact Sector7RunCoverage.s7_step5936 hred
   intro _
   refine succeed_by_split .hat 2 6 true (by decide +kernel) ?_ ?_
   · exact succeed_by_hubcap7 hred

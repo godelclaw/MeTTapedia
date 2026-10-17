@@ -26,6 +26,12 @@ run_cmd do
     let name := Name.str `FourColor.Sector7Region s!"m{i}"
     unless fresh.contains name do
       throwError m!"Missing shared spoke bound: {name}"
+  unless fresh.contains ``Sector7Run.checked && fresh.contains ``Sector7Run.fourth_spoke do
+    throwError "The unrestricted-hat run law is not consumed"
+  for i in [5906,5907,5909,5911,5915,5928,5929,5933] do
+    for name in [Name.str `FourColor s!"c7_{i}_4", Name.str `FourColor s!"f7_{i}"] do
+      if fresh.contains name then
+        throwError m!"Superseded sibling check remains: {name}"
   for name in [``FourColor.exclude7, ``FourColor.s7_step5880,
       ``FourColor.s7_step5882, ``FourColor.s7_step5919, ``FourColor.s7_step5937,
       ``FourColor.s7_step5941, ``FourColor.s7_step6044, ``FourColor.s7_step6045,
@@ -46,12 +52,14 @@ run_cmd do
   let removedFits := (fits old).filter fun n => !fresh.contains n
   unless added.isEmpty do
     throwError m!"New original check dependencies: {added}"
-  unless removed.length == 112 && removedFits.length == 16 do
+  unless removed.length == 120 && removedFits.length == 24 do
     throwError m!"Unexpected replacement counts: {removed.length} checks, {removedFits.length} fits"
   logInfo m!"Degree-seven original member checks: {(checks old).length} -> \
-    {(checks fresh).length}; seven shared regional checks added."
+    {(checks fresh).length}; six regional checks and one shared run check added."
   logInfo m!"Removed original member checks ({removed.length}): {removed}"
   logInfo m!"Removed original hubcap fits ({removedFits.length}): {removedFits}"
   logInfo m!"Sector coverage audit passed: the rebuilt degree-seven endpoint \
-    consumes all seven shared bounds and no superseded ancestor. \
+    consumes the same run law in the region and both sibling branches. \
+    Eight more original member checks are absent beyond the earlier 112. \
+    Part-inclusion checks and semantic hubcap assembly remain explicit. \
     Catalogue soundness remains an explicit input."

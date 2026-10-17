@@ -1,0 +1,227 @@
+{
+  "classification": "KERNEL_CHECKED_SHARED_RUN_CHARGE_LAW_CONSUMED_BY_ALL_COMPLETE_ENDPOINTS",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "provenance": "RSST discharging rules and catalogue; Gonthier and Werner formalization; Chris Emery Lean port. Existing reducibility soundness is retained.",
+  "theorems": [
+    "FourColor.ChargeBound.restrict",
+    "FourColor.Sector7Run.fourth_spoke",
+    "FourColor.Sector7RunCoverage.s7_step5918",
+    "FourColor.Sector7RunCoverage.s7_step5936",
+    "FourColor.Sector7Coverage.exclude7"
+  ],
+  "domain": {
+    "hub_arity": 7,
+    "cyclic_spoke_degrees": [
+      "5",
+      "5",
+      "5",
+      ">=7",
+      ">=7",
+      "6",
+      "6"
+    ],
+    "hats": "Unrestricted within the classical minimum-counterexample discharging domain",
+    "other_graph_size": "Unrestricted finite",
+    "actual_fourth_edge_charge_upper_bound": -2,
+    "all_part_refinements": "Same arity and kernel-checked Part.cmp subset",
+    "catalogue_soundness": "An explicit premise of the shared semantic law, supplied by the existing complete assembly"
+  },
+  "replacement": {
+    "reference_arity7_member_dependencies": 11763,
+    "previous_original_arity7_member_dependencies": 11651,
+    "current_original_arity7_member_dependencies": 11643,
+    "additional_original_recursive_members_removed": 8,
+    "original_regional_members_replaced": 112,
+    "total_original_members_replaced": 120,
+    "retained_regional_recursive_checks": 6,
+    "shared_run_recursive_checks": 1,
+    "total_net_arity7_recursive_checks_saved": 113,
+    "whole_assembly_recursive_checks_saved": 344,
+    "new_part_inclusion_checks": 9,
+    "arity_cover_and_signed_weakening_side_conditions_retained": true,
+    "net_reduction_in_all_primitive_finite_checks_claimed": false
+  },
+  "removed_sibling_member_checks": [
+    "FourColor.c7_5906_4",
+    "FourColor.c7_5907_4",
+    "FourColor.c7_5909_4",
+    "FourColor.c7_5911_4",
+    "FourColor.c7_5915_4",
+    "FourColor.c7_5928_4",
+    "FourColor.c7_5929_4",
+    "FourColor.c7_5933_4"
+  ],
+  "fits": {
+    "regional_boolean_fits_removed_at_earlier_checkpoint": 16,
+    "regional_semantic_assemblies": 1,
+    "additional_sibling_boolean_fits_replaced": 8,
+    "additional_sibling_semantic_assemblies": 8,
+    "additional_net_fit_obligation_reduction": 0
+  },
+  "all_three_endpoints_consume_shared_law": true,
+  "all_superseded_sibling_members_absent_from_endpoint_dependencies": true,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "cost_controls": {
+    "scope": "Same nine actual ChargeBound statements. Baseline freshly checks nine specialized Boolean bounds; shared freshly checks one unrestricted-hat bound and transports it through nine part inclusions. Lean module frontend includes elaboration, kernel checking and module generation. This is not a whole classical proof replay speedup.",
+    "records": [
+      {
+        "kind": "Baseline",
+        "trial": 1,
+        "exit_code": 0,
+        "wrapper_seconds": 5.234,
+        "source_sha256": "7c46f7be2e90fff9174b4520927ddfa11311095c5c13dae4a3faccf7ade73219",
+        "lean_frontend_seconds": 3.8,
+        "olean_bytes": 43144
+      },
+      {
+        "kind": "Shared",
+        "trial": 1,
+        "exit_code": 0,
+        "wrapper_seconds": 3.525,
+        "source_sha256": "f4e3ccc84fefedd1c5de50380e9184a86bc976bff87c6fc52f638d5baacc0abb",
+        "lean_frontend_seconds": 2.4,
+        "olean_bytes": 75032
+      },
+      {
+        "kind": "Shared",
+        "trial": 2,
+        "exit_code": 0,
+        "wrapper_seconds": 3.756,
+        "source_sha256": "1982fca601210b3a654fc95ba393cfcd1814d9fe0c8723a9a667bfbf8a9adaaf",
+        "lean_frontend_seconds": 2.4,
+        "olean_bytes": 75032
+      },
+      {
+        "kind": "Baseline",
+        "trial": 2,
+        "exit_code": 0,
+        "wrapper_seconds": 5.295,
+        "source_sha256": "7edf1c9c15377db2f1f433fbbeb1fac4c4458dc3fe18b6812f50e871c44abc0c",
+        "lean_frontend_seconds": 3.8,
+        "olean_bytes": 43144
+      },
+      {
+        "kind": "Baseline",
+        "trial": 3,
+        "exit_code": 0,
+        "wrapper_seconds": 5.1,
+        "source_sha256": "f6ca1a92970e90bbb06bdf0cbb7de00504e298628edc3835cb9f99e5f99cc202",
+        "lean_frontend_seconds": 3.8,
+        "olean_bytes": 43144
+      },
+      {
+        "kind": "Shared",
+        "trial": 3,
+        "exit_code": 0,
+        "wrapper_seconds": 3.67,
+        "source_sha256": "437df14b435748147a7d6cd1ff46e3300a2216622caca86ad8220d97d37b44bc",
+        "lean_frontend_seconds": 2.4,
+        "olean_bytes": 75032
+      }
+    ],
+    "median_lean_frontend_seconds": {
+      "Baseline": 3.8,
+      "Shared": 2.4
+    },
+    "full_replay_speedup_claimed": false
+  },
+  "cost_control_base_source_sha256": {
+    "Sector7RunCostBaseline": "71ffa5f99e14d2ab641ab96805be0e2ed9a67868117c291d17255cb6e0a3bed9",
+    "Sector7RunCostShared": "d231e3b2a55274fc583b4650bd3536dbfbcbaa853d84cccb4e268dcce1796d08"
+  },
+  "measured_control_sizes": {
+    "baseline_olean_bytes": 43144,
+    "shared_olean_bytes": 75032,
+    "compiled_artifact_size_saving_claimed": false
+  },
+  "fresh_changed_endpoint_layer": {
+    "before_modules": 7,
+    "after_modules": 9,
+    "before_frontend_seconds": 43.578,
+    "first_after_frontend_seconds": 47.987,
+    "final_after_frontend_seconds": 47.932,
+    "scope": "Fresh listed local endpoint and audit modules against source/hash-validated prepared reference, adapter and presentation artifacts; not a fresh full upstream replay",
+    "speedup_claimed": false,
+    "result": "PASS",
+    "completed_utc": "2026-10-17T17:15:28Z"
+  },
+  "measurements": {
+    "Sector7Run": {
+      "source_bytes": 2201,
+      "source_sha256": "e830d176a2cbc82fd1f2288c1531c2cd5c1faec048c0efa2975b0e3a8efba50b",
+      "olean_bytes": 46560,
+      "olean_sha256": "8705d8963f701b03837ed0a676e358cee36173543f07ad638d11584f683de8b2"
+    },
+    "Sector7RunCoverage": {
+      "source_bytes": 12258,
+      "source_sha256": "7c856985a7d7c27c7e7f3e9a0d5491a0ae68925761da3658747289f94de344c5",
+      "olean_bytes": 182488,
+      "olean_sha256": "e47d56cb5b5dfd7eaaf5bce4c7de05c78200433fa2ccc909409266750f8ba294"
+    },
+    "Sector7Region": {
+      "source_bytes": 2500,
+      "source_sha256": "f1c98a47bf9c2c4de36d6f436ac1452e4bf24d0aea85731886b47fe4677341d1",
+      "olean_bytes": 43072,
+      "olean_sha256": "ff5dd0aaf0d348c7542a9551e819b7e1ac00d36e3aa287b7ae16b70c245b030f"
+    },
+    "Sector7Coverage": {
+      "source_bytes": 6020,
+      "source_sha256": "426da31a7fc435b9d4882de1c18f9a39bb8f5ae1847077f8a16e352019bf7f32",
+      "olean_bytes": 92736,
+      "olean_sha256": "f1d76da6320337bd93c1f176b93fbc8c018a27701fe064c5e3b73fb001027d0d"
+    },
+    "Sector7Audit": {
+      "source_bytes": 3445,
+      "source_sha256": "4a107902a57993f2f026be5d58e0afdb37f2e81a6f65cb2f8d9c9c53adb2d5a4",
+      "olean_bytes": 2776,
+      "olean_sha256": "35c7bcd4dd1463d9abe523a45c6c0e06ca7001146537ceb7d21a61c75a91c0f6"
+    },
+    "CompleteAudit": {
+      "source_bytes": 15178,
+      "source_sha256": "464d37f7e00fd60d17ceb60ba7b883d999c411d56c474cd7eec4b199138ae93a",
+      "olean_bytes": 5816,
+      "olean_sha256": "78b529ce00c952392e35299d1950beffdf4b92a1e57cfee1f8632d8bd3c56274"
+    }
+  },
+  "all_configurations_retained": 633,
+  "original_configuration_certificates_retained": 629,
+  "published_discharging_rules_retained": 32,
+  "new_colouring_tables": 0,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "certificate_bytes_saved_credited": 0,
+  "native_L0_selection_proved": false,
+  "native_occurrence_or_coverage_credit": false,
+  "limits": [
+    "This is shared classical charge reasoning, not a new reducibility law or native successful-choice theorem.",
+    "Local recursive-check reuse improves the matched control time but increases compiled control size.",
+    "Added source integration and audits make this fresh endpoint-layer replay slower; no whole-replay performance saving is credited.",
+    "Original upstream declarations remain imported but the endpoint dependency audit excludes the eight superseded sibling checks."
+  ],
+  "main_lane": {
+    "result": "PASS",
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11704,
+    "completed_utc": "2026-10-17T17:20:01Z",
+    "scope": "Cached validation of the unchanged main-lane proof sources; changed classical endpoint modules separately replayed fresh"
+  },
+  "citation_ledger": {
+    "result": "PASS",
+    "imports": 143,
+    "cited_modules": 811
+  },
+  "living_document": {
+    "pages": 456,
+    "links": 585,
+    "broken_internal_links": 0,
+    "changed_content_pages_visually_checked": [
+      3,
+      31
+    ]
+  }
+}

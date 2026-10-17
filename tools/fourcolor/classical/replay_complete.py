@@ -18,8 +18,9 @@ import time
 
 from replay_adapters import OPTIONS, REFERENCE_REVISION, capture
 
-MODULES = ["ReferenceBaselineAudit", "DiamondFamilyReducibility", "Sector7Region",
-           "Sector7Coverage", "Sector7Audit", "Complete", "CompleteAudit"]
+MODULES = ["ReferenceBaselineAudit", "DiamondFamilyReducibility", "Sector7Run",
+           "Sector7RunCoverage", "Sector7Region", "Sector7Coverage", "Sector7Audit",
+           "Complete", "CompleteAudit"]
 
 
 def digest(path):

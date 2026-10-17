@@ -21,8 +21,8 @@
     "discharging_rules_removed": 0,
     "certificate_bytes_saved": 0,
     "kernel_seconds_saved": 0,
-    "local_discharging_computations_replaced": 336,
-    "whole_assembly_discharging_computations_replaced": 336,
+    "local_discharging_computations_replaced": 344,
+    "whole_assembly_discharging_computations_replaced": 344,
     "arity10_coverage_checker_obligations_replaced": 82,
     "conditional_assembly_checker_obligations_replaced": 231,
     "arity11_coverage_checker_obligations_replaced": 62,
@@ -51,11 +51,42 @@
     "uniform_alternating_source_geometric_repair_schemes": 1,
     "arity7_regional_original_checks_replaced": 112,
     "arity7_regional_new_checks": 7,
-    "arity7_net_member_checks_saved": 105,
+    "arity7_net_member_checks_saved": 113,
     "arity7_regional_original_fits_replaced": 16,
-    "arity7_regional_new_fits": 1
+    "arity7_regional_new_fits": 1,
+    "arity7_sibling_original_checks_replaced": 8,
+    "arity7_total_original_checks_replaced": 120,
+    "arity7_retained_regional_checks": 6,
+    "arity7_shared_run_checks": 1,
+    "arity7_shared_run_part_inclusion_checks": 9
   },
   "experiments": [
+    {
+      "name": "Shared degree-seven run charge with unrestricted hats",
+      "classification": "KERNEL_CHECKED_SHARED_RUN_CHARGE_LAW_CONSUMED_BY_ALL_COMPLETE_ENDPOINTS",
+      "kernel_module": "MettapediaFourColor.Sector7Run",
+      "measurements": "sector7-run-measurements.json",
+      "actual_consumers": [
+        "FourColor.Sector7RunCoverage.s7_step5918",
+        "FourColor.Sector7RunCoverage.s7_step5936",
+        "FourColor.Sector7Coverage.exclude7"
+      ],
+      "additional_recursive_charge_checks_removed": 8,
+      "new_part_inclusion_checks": 9,
+      "all_three_complete_endpoints_verified": true,
+      "matched_local_frontend_seconds": {
+        "before": 3.8,
+        "after": 2.4
+      },
+      "matched_local_olean_bytes": {
+        "before": 43144,
+        "after": 75032
+      },
+      "whole_replay_speedup_claimed": false,
+      "credited_catalogue_compression": false,
+      "new_colouring_tables": 0,
+      "native_L0_selection_proved": false
+    },
     {
       "name": "Native cyclic-five source geometry supplied to all three two-face repairs",
       "classification": "KERNEL_CHECKED_NATIVE_CYCLIC_FIVE_WITH_ACTUAL_TWO_FACE_REPAIR_CONSUMER",
@@ -5773,7 +5804,7 @@
       "receipt": "tools/fourcolor/classical/l0-native-minimum-perimeter-measurements.json"
     }
   ],
-  "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",
+  "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region and its two sibling branches replace 120 original member checks with six regional checks and one shared run check, saving a further 113, for 344 fewer recursive member-check dependencies in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. The earlier symmetry layer retains 218 separate input-identity or classification checks; the shared run adds nine part-inclusion checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values. The shared degree-seven run additionally removes eight sibling recursive checks while retaining nine new part inclusions, arity/cover side conditions and eight semantic sibling fit assemblies. Its local nine-bound control is faster but has a larger compiled artifact; the added integration makes the measured endpoint-layer replay slower. No runtime or size saving is credited for that pilot. Historical 112-to-seven regional and 336-total receipts remain checkpoint records and must not be added to the newer totals.",
   "local_certificates": [
     {
       "reference_obligation": "FourColor.f10_128",

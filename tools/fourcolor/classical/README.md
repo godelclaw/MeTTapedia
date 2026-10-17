@@ -1,5 +1,18 @@
 # Classical Four Colour sources and compression baseline
 
+The [shared run receipt](sector7-run-measurements.json) records one
+degree-seven fourth-spoke bound for `5,5,5,>=7,>=7,6,6` with unrestricted
+hats. The same semantic law supplies the existing region and eight leaves
+in two sibling branches of the complete proof. All three endpoints lose
+those eight original recursive member checks, with nine part-inclusion
+checks retained. The whole shared charge-check saving is now 344; all
+633 configurations, 629 original configuration certificates and 32 rules
+remain. For the same nine semantic conclusions, three paired controls
+measure 3.8 to 2.4 seconds, while compiled size grows from 43,144 to 75,032
+bytes. Fresh endpoint replay also grows; no overall runtime or size saving
+is credited. The [cost-source generator](generate_sector7_run_costs.py)
+reproduces both checked control bodies without new colouring data.
+
 The [far-placement replay](l0-far-pair-replay.json) checks a direct
 repair on the preserved native 40/44 graph. Its one actual outside
 red/purple matching selects a local eight-edge red/blue component,
