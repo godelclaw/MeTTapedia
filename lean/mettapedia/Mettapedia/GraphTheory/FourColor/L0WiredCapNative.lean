@@ -115,6 +115,50 @@ abbrev sourceOutside := L0ShoreCompletion.exterior data (pathDeleted data root)
   (L0WiredCapPath.inside data root cubic closing injective)
   (L0WiredCapPath.occurrence data root cubic closing injective exposed)
 
+include sphere two connected rotation dual in
+/-- Independent native endpoint guards finish any supplied actual
+preparation into Ready, retaining its complete initial colouring. -/
+theorem finish_ready
+    (three : L0ShoreBoundary.ThreeConnectedSource
+      (sourceOutside data root cubic closing injective exposed)
+      (order data root cubic closing injective exposed).symm)
+    (small : BridgelessSphericalCubicMapData
+      ((sourceOutside data root cubic closing injective exposed).composeRotationSystem
+        FullereneL0Geometry.tree (order data root cubic closing injective exposed).symm))
+    (oldFaces : ∀ d, 5 ≤ (((sourceOutside data root cubic closing injective exposed).composeRotationSystem
+      FullereneL0Geometry.tree (order data root cubic closing injective exposed).symm).faceOrbit d).card)
+    (newFaces : ∀ d, (((sourceOutside data root cubic closing injective exposed).composeRotationSystem
+      FullereneL0Geometry.pentagons (order data root cubic closing injective exposed).symm).faceOrbit d).card ≤ 6)
+    (c : Coloring (native data root cubic closing injective exposed)) (proper : IsProper c)
+    (preparation : ∃ current : Coloring (native data root cubic closing injective exposed),
+      History (native data root cubic closing injective exposed) c current ∧ IsProper current ∧
+        L0RimCoclosure.Ready
+          (L0RimCoclosure.orderedWord (order data root cubic closing injective exposed) current)) :
+    ∃ d : Coloring (native data root cubic closing injective exposed),
+      History (native data root cubic closing injective exposed) c d ∧ IsProper d ∧
+        Nonempty (Col FullereneL0ColourContract.expanded
+          (L0RimCoclosure.orderedWord (order data root cubic closing injective exposed) d)) := by
+  obtain ⟨complementConnected,boundary,ordered⟩ := L0ShoreCompletion.native_guards data
+    (pathDeleted data root) (L0WiredCapPath.inside data root cubic closing injective)
+    (L0WiredCapPath.occurrence data root cubic closing injective exposed) three small oldFaces newFaces
+  let cubicNative := isCubic_vertexSidePortTangle data (nativeKeep data root)
+    (nativeRoot data root cubic closing injective exposed) sphere.cubic
+  have nc : ∀ (d : Coloring (native data root cubic closing injective exposed))
+      (hd : IsProper d) pair,
+      IsNoncrossingMatching (orderedPhysicalMate (order data root cubic closing injective exposed)
+        (native data root cubic closing injective exposed) cubicNative d hd pair) := by
+    intro d hd pair
+    apply L0BoundaryNormalization.noncrossing_of_reflected_order
+      (native data root cubic closing injective exposed) (order data root cubic closing injective exposed)
+      cubicNative d hd pair
+    rw [← ordered]
+    exact orderedPhysicalMate_isNoncrossing data two dual connected sphere sphere.cubic rotation
+      (nativeKeep data root) complementConnected boundary
+      (nativeRoot data root cubic closing injective exposed) d hd pair
+  obtain ⟨current,preparation,currentProper,ready⟩ := preparation
+  exact L0RimCoclosure.prefix_ready_repair (native data root cubic closing injective exposed)
+    (order data root cubic closing injective exposed) cubicNative c current proper preparation ready nc
+
 include sphere two connected rotation regular cyclic space dual in
 /-- Independently admitted native endpoints supply the final six-port
 guard. The actual preparation and existing rim finishing compose into
@@ -141,27 +185,10 @@ theorem rim_repair
       History (native data root cubic closing injective exposed) c d ∧ IsProper d ∧
         Nonempty (Col FullereneL0ColourContract.expanded
           (L0RimCoclosure.orderedWord (order data root cubic closing injective exposed) d)) := by
-  obtain ⟨complementConnected,boundary,ordered⟩ := L0ShoreCompletion.native_guards data
-    (pathDeleted data root) (L0WiredCapPath.inside data root cubic closing injective)
-    (L0WiredCapPath.occurrence data root cubic closing injective exposed) three small oldFaces newFaces
-  let cubicNative := isCubic_vertexSidePortTangle data (nativeKeep data root)
-    (nativeRoot data root cubic closing injective exposed) sphere.cubic
-  have nc : ∀ (d : Coloring (native data root cubic closing injective exposed))
-      (hd : IsProper d) pair,
-      IsNoncrossingMatching (orderedPhysicalMate (order data root cubic closing injective exposed)
-        (native data root cubic closing injective exposed) cubicNative d hd pair) := by
-    intro d hd pair
-    apply L0BoundaryNormalization.noncrossing_of_reflected_order
-      (native data root cubic closing injective exposed) (order data root cubic closing injective exposed)
-      cubicNative d hd pair
-    rw [← ordered]
-    exact orderedPhysicalMate_isNoncrossing data two dual connected sphere sphere.cubic rotation
-      (nativeKeep data root) complementConnected boundary
-      (nativeRoot data root cubic closing injective exposed) d hd pair
-  obtain ⟨current,preparation,currentProper,ready⟩ := reaches_ready data root cubic closing injective exposed
-    sphere two connected rotation regular cyclic space dual c proper alternating path
-  exact L0RimCoclosure.prefix_ready_repair (native data root cubic closing injective exposed)
-    (order data root cubic closing injective exposed) cubicNative c current proper preparation ready nc
+  apply finish_ready data root cubic closing injective exposed sphere two connected rotation
+    dual three small oldFaces newFaces c proper
+  exact reaches_ready data root cubic closing injective exposed sphere two connected rotation
+    regular cyclic space dual c proper alternating path
 
 end
 end Mettapedia.GraphTheory.FourColor.L0WiredCapNative

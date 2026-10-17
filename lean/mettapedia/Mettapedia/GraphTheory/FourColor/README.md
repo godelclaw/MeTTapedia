@@ -205,13 +205,32 @@ spherical occurrence. No favourable matching is supplied.
 [Face-conditioned native supply](L0WiredCapNativeRecognition.lean) combines
 the actual facial readings, source properness and spherical cyclic-five
 geometry with this repair. The [nineteen-root audit](L0WiredCapNativeAudit.lean) checks
-23,824 dependencies using only the three standard axioms; it excludes the
+23,825 dependencies using only the three standard axioms; it excludes the
 complete Four Colour theorem and unrelated wheel/exceptional tables.
 The [measurement record](../../../../../tools/fourcolor/classical/l0-wired-cap-native-measurements.json)
 records source sizes and build costs. These bridges add no repair data.
 The other root placements and supply of the face pattern and alternating
 boundary in every native class remain open. No stronger internal-six
 condition is needed for this cap recognition.
+
+[An actual marked pair](L0MarkedPentagonPair.lean) now supplies the required
+colours in the aligned two-pentagon branch. Two quotient faces share only
+their common edge; every perimeter edge therefore lies on the same actual
+marked red/blue component. Properness and the canonical original path-port
+reading force alternation. The same source field supplies the remaining
+facial readings, rather than assuming them independently.
+[The native consumer](L0MarkedPentagonNative.lean) starts with its literal
+exterior restriction, derives the smaller-path witness from the three
+original path edges, and reaches the finishing domain through complete
+current-field histories. Its second consumer reconstructs the larger rim
+under the existing independent endpoint conditions. The eleven-root
+[audit](L0MarkedPentagonAudit.lean) retains 24,022 declarations and only the
+three standard axioms. No new repair table is introduced.
+The [physical replay](../../../../../tools/fourcolor/classical/l0-marked-pentagon-replay.json)
+checks one retained 58-to-62 source, its exact two-face marked region and
+two current component switches. It performs no colouring or history search
+and claims no kernel certification of that literal fixture. Classifying
+all minima into this branch or another successful branch remains open.
 
 ## Current proof plan — 1 October 2026
 

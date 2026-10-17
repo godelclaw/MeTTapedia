@@ -102,6 +102,28 @@ theorem view_proper (C : Field (G := G) keep) : IsProper (view data keep outer C
     fun h => different (originalEdge_injective_at_vertex data keep outer vertex h)
   exact taitColor_injective.ne (C.valid (exterior_adjacent data keep outer vertex edges))
 
+/-- Restriction of the supplied original source colouring, without a
+palette reindexing or a choice of another field. -/
+def sourceView (C : data.toRotationSystem.EdgeColoring Color) :
+    Coloring (vertexSidePortTangle data keep outer) where
+  color d := C (originalEdge data keep d)
+  invariant i := congrArg C (originalEdge_alpha data keep outer i)
+
+theorem sourceView_proper (C : data.toRotationSystem.EdgeColoring Color)
+    (proper : data.toRotationSystem.IsTaitEdgeColoring C) :
+    IsProper (sourceView data keep outer C) := by
+  refine ⟨fun d => proper _,?_⟩
+  intro d e sameVertex different
+  have edges : originalEdge data keep d ≠ originalEdge data keep e :=
+    fun same => different (originalEdge_injective_at_vertex data keep outer sameVertex same)
+  apply C.valid
+  apply data.toRotationSystem.edgeAdjacencyGraph_adj_of_mem_incidentEdges edges
+  · exact data.toRotationSystem.mem_incidentEdges_iff.mpr
+      ⟨ambientDart data keep d,rfl,(shore_vertex data keep outer d).symm⟩
+  · apply data.toRotationSystem.mem_incidentEdges_iff.mpr
+    refine ⟨ambientDart data keep e,rfl,?_⟩
+    exact (shore_vertex data keep outer e).symm.trans (congrArg Subtype.val sameVertex).symm
+
 omit keep outer in
 /-- Index a supplied nonzero source witness by the same three colours,
 retaining its value on every original edge. -/

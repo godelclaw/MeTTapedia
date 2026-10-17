@@ -5221,6 +5221,27 @@
       "credited_compression": false,
       "catalogue_entries_removed": 0,
       "original_certificate_dependencies_removed": 0
+    },
+    {
+      "name": "Actual marked two-pentagon region supplies same-source native repair",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit",
+      "measurements": "l0-marked-pentagon-measurements.json",
+      "kernel_checked": [
+        "Cyclic-five face intersection proves every nonshared edge separates the actual two-face region",
+        "The exact actual marked component supplies all eight active perimeter edges",
+        "Source properness and the canonical path-port colour force the alternating cap boundary",
+        "The same complete source field restricts to the actual native shore with all original ordered ports",
+        "Its actual path-edge colours derive the literal smaller-path witness",
+        "The supplied marked source branch reaches Ready and reconstructs a literal larger rim under independent endpoint conditions"
+      ],
+      "scope": "The aligned two-pentagon branch with arbitrary finite exterior size. Other root placements, larger marked regions and supply in every native class remain open.",
+      "physical_control": "One reused native58-to62 graph, program-checked exact region and two actual current-component phases; no new graph or history search.",
+      "new_repair_data_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
     }
   ],
   "limits": "Baseline uniform techniques belong to the reference. A smaller unavoidable catalogue requires a new coverage proof; sharing certificates alone does not establish that. The arity-nine through eleven sharing saves 231 member checks (87 plus 82 plus 62). The integrated degree-seven region replaces 112 original member checks with seven, saving a further 105, for 336 fewer independent member-check obligations in the complete proof. Local and whole-assembly savings overlap and must not be added. The earlier conditional Orbit9 assembly still has only the 231 savings. Sixteen degree-seven fits become one; fit and member counts are separate metrics. There are 218 separate input-identity or classification checks. All 633 catalogue entries remain. The complete endpoints use 629 original reference configuration certificates, a finite joint-profile certificate for the diamond cores, and the general boundary-split transfer from configuration 2 to 1 and configuration 6 to 3. The profile certificate supplies configuration 2 and configuration 4; it also checks configuration 1 directly. The uniform-lemma counter counts the transferred target only. The common rank retains boundary length and finite partner targets. The structural chord law replaces 71 local original cover obligations; the coupled six-active-port rule replaces 24 more, and joint anchor projection handles the final five. The local profile proof no longer depends on coversRec or coversRec_sound. It retains 216 ear-pair classifications, one shared finite planar fact, and 44 joint-anchor classifications; this does not remove any further whole configuration certificate. The finite joint-profile core proof is not credited as a case-free theorem. The separate general split-transfer law now replaces two target certificates, retaining the respective finite base proofs. Historical diamond experiment counts overlap and must not be added. Shared reference modules still load superseded declarations, but the endpoint audit excludes their proof dependencies. Runtime and artifact-size savings are unclaimed. Joint signatures are computed by enumerating balanced unsigned skeletons and identifying equal projections. No net reduction in total primitive finite checks is claimed. Shared-tip double-diamond elimination preserves complete colouring witnesses and arbitrary exterior predicates. Configuration 6 retains its original rank certificate; an additional 6561-code check confirms its coverage of all proper nine-port inputs. The newly removed configuration 3 certificate does not remove its coverage entry. Earlier experiment and receipt counts retain their historical checkpoint values.",

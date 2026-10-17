@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-17",
+  "classification": "KERNEL_CHECKED_ALIGNED_MARKED_TWO_PENTAGON_NATIVE_REPAIR; UNIVERSAL_CLASSWISE_SELECTION_OPEN",
+  "scope": {
+    "actual_graph": "Finite simple cubic source with spherical rotation, two-sided faces, connected facial dual, cyclic-five edge connectivity and at least seventeen vertices.",
+    "marked_region": "The two specified pentagonal quotient faces; their separating edges are exactly one actual red/blue component of the supplied complete source field.",
+    "path_placement": "The aligned original four-vertex path at trace positions 3,8,9,10. Its three source edges have canonical colours purple, blue, red, and its designated original port is red.",
+    "closing_face": "The stated closing face has length five or six.",
+    "colour_supply": "Actual face boundaries force all eight perimeter edges active; cubic properness and the original path-port colour force alternation. No alternating field is supplied separately.",
+    "native_initial": "Literal restriction of this same full source field, with the same six original ordered ports. The smaller-path witness follows from actual source properness and its three path-edge colours.",
+    "repair": "The existing compact alternating-cap law supplies current maximal-component histories through the exact native incidence isomorphism, for arbitrary finite attached exterior.",
+    "finishing": "The same independent native endpoint conditions as the existing Ready consumer reconstruct a literal larger-rim colouring.",
+    "other_root_placements_proved": false,
+    "every_native_class_supplies_this_marked_pair": false,
+    "larger_minimum_region_supply_proved": false,
+    "universal_native_l0_selection_proved": false,
+    "complete_four_colour_used_for_selection": false
+  },
+  "audit": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit",
+    "roots": 11,
+    "dependency_declarations": 24022,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependencies": false,
+    "unrelated_large_repair_table_dependencies": false,
+    "internal_six_recognition_dependencies": false
+  },
+  "source_restriction": {
+    "module": "Mettapedia.GraphTheory.FourColor.VertexShoreKempeTransport",
+    "source_bytes": 16087,
+    "source_sha256": "61289b723a76e8763f6d9c3c0ce637df763a848e1e01c2d03ea3fbc2be54c5d0",
+    "olean_bytes": 403224,
+    "olean_sha256": "88c4120548c0ea4662ad7a23caa054a213c411a64218ce791018ebcf7162e96b"
+  },
+  "shared_native_finishing": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNative",
+    "source_bytes": 11931,
+    "source_sha256": "0e3e6ccd8b4314c9901ba23d5845d2638222ab5b2aa115c717304c0caa63f0a1",
+    "olean_bytes": 346656,
+    "olean_sha256": "e4931407f3f650e2a30a4f27eaf6481aeee6437cf4fc4e6a347e7dd0c18bae36"
+  },
+  "frontend_build_seconds": {
+    "L0MarkedPentagonPair": 6.4,
+    "L0MarkedPentagonNative": 6.9,
+    "L0MarkedPentagonAudit": 12.0
+  },
+  "source_bytes": 38410,
+  "olean_bytes": 1494360,
+  "files": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonPair",
+      "source_bytes": 17933,
+      "source_sha256": "e79cb0c46132433d7df74ffb1381ad68c4c50c0c3848eab7174c3411475da1f4",
+      "olean_bytes": 843392,
+      "olean_sha256": "1474fcace31469e3bfbc9a05110ecfb4347a5eeb8e0fb41bf31073f8d0908ce5"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative",
+      "source_bytes": 16442,
+      "source_sha256": "215f550ca8af27ba7431f246fa6f6b166510ceac8a97723727c6d961ee2b0528",
+      "olean_bytes": 647504,
+      "olean_sha256": "03c4dc692a6a07d8f7e8b37a9e24653647ccf7ea9545d9c29fcb1d3c82aa0ee0"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit",
+      "source_bytes": 4035,
+      "source_sha256": "4b62aa882e07f7a41ff50b1b83282fa213d719a8a2c657855f629ed95b0dd3e3",
+      "olean_bytes": 3464,
+      "olean_sha256": "a2f670674ec23d258403685cdcde648e47026cdd3606c9e6103c09b7dfb3d43c"
+    }
+  ],
+  "data": {
+    "new_repair_data_bytes": 0,
+    "retained_fixed_cap_policy_source_bytes": 8538,
+    "new_graph_inputs": 0,
+    "one_reused_physical_graph_applicability_control": true,
+    "fixture_source": "l0-source-parity-return-input.json",
+    "fixture_measurements": "l0-marked-pentagon-replay.json",
+    "literal_fixture_endpoint_and_history_checks": "independent program replay; not a kernel-certified literal graph",
+    "new_initial_field_origin": "One previously obtained SAT model on the retained source graph; not an additional class-coverage sample.",
+    "history_search_in_replay": false
+  },
+  "gates": {
+    "FourColorLane and ResearchCheckpoint": "passed;11579 jobs",
+    "classical_complete": "passed;seven assembly/audit modules replayed against pinned prepared reference dependencies; not a fresh external-port build",
+    "citation_ledger": "current;138 imports covering764 cited modules",
+    "physical_replay": "passed; actual region, source colours, two current-component phases and complete larger-rim colouring"
+  },
+  "document": {
+    "pages": 451,
+    "new_section_pages": [
+      6
+    ],
+    "new_page_visually_checked": 6,
+    "links": 575,
+    "invalid_internal_links": []
+  },
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0
+}

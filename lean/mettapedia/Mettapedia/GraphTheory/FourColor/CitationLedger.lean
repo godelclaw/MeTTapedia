@@ -96,11 +96,11 @@ import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
+import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction
-import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit
 import Mettapedia.GraphTheory.FourColor.MarkedSquareBoundaryPhysical
 import Mettapedia.GraphTheory.FourColor.MeshRegionOrderObstruction

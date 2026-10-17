@@ -60,6 +60,20 @@ No new repair table or catalogue dependency is added. The remaining universal
 obligation is to supply this source pattern and alternating boundary in
 every trapped native class, or to repair the remaining alternatives.
 
+For the aligned two-pentagon branch, the
+[marked-region supplier](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MarkedPentagonPair.lean)
+now derives the alternating boundary from the actual marked component and
+the same canonical source colouring. The
+[native consumer](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MarkedPentagonNative.lean)
+derives the original path witness and constructs a physical repair from
+the literal restriction of that field, followed by larger-rim reconstruction.
+The [eleven-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MarkedPentagonAudit.lean)
+uses only standard axioms and excludes the complete Four Colour theorem.
+The [58-to-62 replay](../../../tools/fourcolor/classical/l0-marked-pentagon-replay.json)
+checks one retained graph and two actual switches, without a colouring or
+history search. The other root placements and larger marked regions remain
+the coverage obligation; no catalogue entry is removed.
+
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

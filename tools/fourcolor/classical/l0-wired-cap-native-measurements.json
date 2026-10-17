@@ -25,7 +25,7 @@
   "audit": {
     "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
     "roots": 19,
-    "dependency_declarations": 23824,
+    "dependency_declarations": 23825,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
@@ -48,18 +48,18 @@
     "L0WiredCapBoundary": 3.4,
     "L0WiredCapDecomposition": 4.4,
     "L0WiredCapPath": 3.8,
-    "L0WiredCapNative": 6.6,
-    "L0WiredCapNativeRecognition": 5.1,
-    "L0WiredCapNativeAudit": 13.0,
+    "L0WiredCapNative": 6.5,
+    "L0WiredCapNativeRecognition": 5.6,
+    "L0WiredCapNativeAudit": 14.0,
     "L0WiredCapChordSplit": 4.1,
     "L0WiredCapCyclicFiveExposure": 3.3
   },
-  "source_bytes": 92653,
-  "olean_bytes": 3962680,
+  "source_bytes": 94585,
+  "olean_bytes": 4003712,
   "gates": {
-    "FourColorLane and ResearchCheckpoint": "passed;11576 jobs",
+    "FourColorLane and ResearchCheckpoint": "passed;11579 jobs",
     "classical_complete": "passed;seven assembly/audit modules replayed against the pinned prepared reference dependencies;not a fresh rebuild of the external port",
-    "citation_ledger": "current;138 imports covering762 cited modules"
+    "citation_ledger": "current;138 imports covering764 cited modules"
   },
   "catalogue_entries_removed": 0,
   "original_certificate_dependencies_removed": 0,
@@ -108,17 +108,17 @@
     },
     {
       "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNative",
-      "source_bytes": 9999,
-      "source_sha256": "ba59aac9253443b24df34cc0040e7c581f0bde15419a1ae7c00638265a841b1c",
-      "olean_bytes": 305688,
-      "olean_sha256": "2085b2a2a1696fca26f4aab87008355ce0a33c87be8d980973cdcf2a84f6e564"
+      "source_bytes": 11931,
+      "source_sha256": "0e3e6ccd8b4314c9901ba23d5845d2638222ab5b2aa115c717304c0caa63f0a1",
+      "olean_bytes": 346656,
+      "olean_sha256": "e4931407f3f650e2a30a4f27eaf6481aeee6437cf4fc4e6a347e7dd0c18bae36"
     },
     {
       "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition",
       "source_bytes": 3757,
       "source_sha256": "295e0c513683b045a03f296b93110afe358a412eff02c82f9865839ea27594e1",
-      "olean_bytes": 110400,
-      "olean_sha256": "2688a3b54bc4cd42a13a436bf699c355778091448e5b18b4ac7af5bffed7aa4c"
+      "olean_bytes": 110464,
+      "olean_sha256": "443a8c92eb89f88de64d603c69f523155ea51465ba2af23499df4d51981d42a5"
     },
     {
       "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
@@ -147,8 +147,9 @@
     "new_section_pages": [
       6
     ],
-    "links": 574,
+    "links": 575,
     "invalid_internal_links": [],
     "new_page_visually_checked": 6
-  }
+  },
+  "artifact_refresh": "Native Ready finishing was factored for its marked-pair consumer; the original face-conditioned theorem keeps its contract. This receipt records the current artifacts."
 }

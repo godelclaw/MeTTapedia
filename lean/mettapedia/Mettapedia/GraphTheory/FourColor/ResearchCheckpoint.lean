@@ -118,6 +118,7 @@ import Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit
+import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -237,6 +238,24 @@ face readings or alternating initial boundary in every native class.
 The nineteen-root audit excludes complete Four Colour endpoints and
 unrelated repair tables. No new finite repair data is introduced, and
 no coverage or classical certificate dependency is removed.
+
+`L0MarkedPentagonPair.alternating_of_marked_pair` now derives the cap's
+alternating boundary from the actual marked component enclosing the two
+specified pentagonal quotient faces. Spherical cyclic-five geometry gives
+at most one shared edge, so every other edge of either pentagon is an
+actual marked boundary edge. Source properness and the canonical original
+path-port reading force all eight colours. The same field supplies the
+facial observations used by the cap geometry producer.
+`L0MarkedPentagonNative.marked_pair_reaches_ready` starts with the literal
+restriction of that source field; all three original path-edge colours
+derive its smaller-path witness. Its native component history reaches
+Ready. `marked_pair_rim_repair` consumes the existing independent endpoint
+guards and reconstructs the literal larger rim. No alternating field,
+accepted profile or favourable intermediate colouring is a hypothesis.
+The eleven-root audit excludes complete Four Colour endpoints and the
+stronger internal-six recognition route. The native 58-to-62 replay is one
+existing-graph applicability control, not evidence for universal class
+supply. Other placements and larger marked regions remain open.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields
