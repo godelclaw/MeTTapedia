@@ -21,6 +21,7 @@ import Mettapedia.GraphTheory.FourColor.Compositional.ResidualMeshCircuitMonoton
 import Mettapedia.GraphTheory.FourColor.Compositional.ResidualReturnInnermostChordDrainage
 import Mettapedia.GraphTheory.FourColor.Compositional.ResidualReturnTransversal
 import Mettapedia.GraphTheory.FourColor.Compositional.StrictFamilyGeometricAlternative
+import Mettapedia.GraphTheory.FourColor.CyclicCutFaceBudget
 import Mettapedia.GraphTheory.FourColor.DeferredFaceChoiceExample
 import Mettapedia.GraphTheory.FourColor.DeletionDisagreementSpanning
 import Mettapedia.GraphTheory.FourColor.DiskExchangeBoundaryControl
@@ -100,7 +101,6 @@ import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
-import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutLowerBound
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample

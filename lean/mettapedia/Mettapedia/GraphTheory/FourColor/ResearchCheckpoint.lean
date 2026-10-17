@@ -131,6 +131,7 @@ import Mettapedia.GraphTheory.FourColor.L0MinimumGraphPathAudit
 import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0TreeMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1541,4 +1542,16 @@ The matching property follows by strict vertex toggling while preserving
 both cycle witnesses. Excluding the remaining three- and four-edge cuts
 from pentagonal/hexagonal geometry is still open in this bridge; neither
 cyclic-five connectivity nor general L0 selection is claimed here.
+-/
+
+/-!
+The actual connected-shore cyclic cut now touches exactly one quotient
+face per cut edge, with exactly two crossing dart occurrences in each
+touched face. In the pentagonal/hexagonal source, perimeter plus the
+number of touched pentagons is six times the literal cut width. The sum
+after subtracting two crossings per face plus that same pentagon count
+is four times the width. The native minimum supplier retains this same
+cut and all observations. These exact balances do not construct an
+inward peeled cut or prove its cycle witnesses; cyclic-five and general
+successful L0 selection remain open.
 -/

@@ -92,6 +92,17 @@ excludes noncolourable-minimality assumptions, complete Four Colour and
 legacy tables. Excluding the remaining sizes three and four using the
 source faces is still required for cyclic-five connectivity.
 
+The [face-budget theorem](CyclicCutFaceBudget.lean) now counts exactly one
+touched quotient face per cut edge and two crossing dart occurrences per
+touched face. If the cut has width k and touches p pentagons, its total
+facial perimeter plus p equals 6k. Subtracting two crossings per touched
+face gives a sum whose value plus p equals 4k. The native minimum consumer
+retains the same cut and actual source observations; the
+[six-root audit](L0NativeCutFaceBudgetAudit.lean) excludes complete Four
+Colour, noncolourable minimality and legacy tables. These perimeter
+identities do not construct an inward cut or prove that peeling preserves
+both cyclic shores.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

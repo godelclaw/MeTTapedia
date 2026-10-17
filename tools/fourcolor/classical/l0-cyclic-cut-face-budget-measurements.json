@@ -1,0 +1,54 @@
+{
+  "classification": "Kernel-checked exact touched-face and pentagon-charged perimeter balances on an independently supplied native minimum cut",
+  "kernel_theorems": [
+    "CyclicCutFaceBudget.face_count",
+    "CyclicCutFaceBudget.face_crossings",
+    "CyclicCutFaceBudget.pentagon_balance",
+    "CyclicCutFaceBudget.native_minimum_budget"
+  ],
+  "kernel_audit": "L0NativeCutFaceBudgetAudit",
+  "kernel_audit_roots": 6,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "scope": [
+    "Literal endpoint-simple bridgeless spherical cubic smaller L0 source with native three-vertex connectivity and two-sided quotient faces",
+    "Actual source facial dart periods5or6",
+    "Hypothetical small cyclic cut: the theorem independently supplies its minimum, size3or4 and facial observations"
+  ],
+  "same_cut_and_source_observations_retained": true,
+  "identities": [
+    "Number of touched faces equals literal cut width k",
+    "Exactly2crossingdartoccurrences on each touched face",
+    "Total touched-face perimeter plus number of touched pentagons equals6k",
+    "Sum of face lengths minus2each plus number of touched pentagons equals4k"
+  ],
+  "inward_peeled_cut_supplied": false,
+  "inward_cycle_witnesses_supplied": false,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "open": [
+    "Literal inward-cut construction, preservation of cyclic shores and strict descent or terminal contradiction",
+    "Cyclic-five source connectivity from native admission",
+    "Universal native classwise L0 selection"
+  ],
+  "audited_declarations": 20747,
+  "lean_source_bytes": 16419,
+  "fresh_build_seconds": {
+    "actual_face_budget_and_native_consumer": 3.5,
+    "six_root_audit": 7.0
+  },
+  "full_lane": "PASS11680jobs17Oct13:55:40UTC",
+  "document": "455pages;changedpage7visuallychecked;zero broken internal links",
+  "current_verified_citations": 155,
+  "classical_regression": "PASSsevenfreshendpoint/auditmoduleelaborations17Oct13:44:49UTC; classical sources unchanged"
+}

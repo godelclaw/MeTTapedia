@@ -300,6 +300,22 @@ as complete Four Colour and large legacy tables. The pentagonal/hexagonal
 exclusion of the remaining sizes three and four is still required;
 cyclic-five connectivity is not claimed by this partial bridge.
 
+The actual minimum now supplies an exact facial budget. Its connected
+shores touch exactly one quotient face per cut edge, and every touched
+face contains exactly two crossing dart occurrences. Let $k$ be the cut
+width and $p$ the number of touched pentagons. Then
+\[
+ \sum_{f\text{ touched}} |f|+p=6k,
+ \qquad
+ \sum_{f\text{ touched}}(|f|-2)+p=4k.
+\]
+These are observations of the same actual source and minimum cut.
+\Sverified{Mettapedia.GraphTheory.FourColor.CyclicCutFaceBudget.native_minimum_budget}
+A six-root audit uses only the standard axioms. The balances constrain
+a possible inward-peeling argument; they do not construct its new cut,
+preserve its cyclic shores, or establish strict descent.
+
+
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked
 region induce a tree in the facial dual. Three selected sectors at a cubic

@@ -48,6 +48,14 @@ witnesses. No noncolourable-minimality premise or colouring table is used.
 The facial exclusion of the remaining sizes is open, so this earns no
 cyclic-five, successful-selection or coverage credit.
 
+The [cut face-budget receipt](l0-cyclic-cut-face-budget-measurements.json)
+records exact counting on that actual native minimum. A width-k connected
+cut touches k faces, each crossed twice. Total perimeter plus the number
+of touched pentagons is 6k; after subtracting two per face, the corresponding
+sum plus that pentagon count is 4k. The native source supplies all
+observations. Constructing an inward cyclic cut and proving descent remain
+open.
+
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual
 selected-face dual is acyclic, every touched vertex lies on the marked
