@@ -1,0 +1,92 @@
+{
+  "classification": "Kernel-checked uniform joint source-dart incidence bound consumed by both actual simple native minimum shore cycles",
+  "kernel_theorems": [
+    "CappedPortFaceIncidence.touches_original_boundary",
+    "CappedPortFaceIncidence.two_port_faces_bound",
+    "CappedPortFaceIncidence.port_face_card",
+    "CappedPortFaceIncidence.cut_port_dart_budget",
+    "RetainedShoreFaceReturn.port_boundary_cycle_on_face",
+    "L0NativeMinimumPerimeter.boundary_exists",
+    "L0NativeMinimumPerimeter.BoundaryCycle.length_eq",
+    "L0NativeMinimumPerimeter.minimum_perimeters"
+  ],
+  "kernel_audit_roots": 15,
+  "audited_declarations": 22519,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "scope": "Same hypothetical minimum cyclic cut of an independently admitted native three-connected endpoint-simple bridgeless spherical cubic source with face lengths at most six",
+  "independent_supply": [
+    "Actual common native minimum of width three or four",
+    "Both connected bridge-free induced shores",
+    "Actual boundary ports, canonical simple cycles and their complete dart lists",
+    "Actual capped root face retained along with all original port vertices"
+  ],
+  "joint_injection": {
+    "domain": "Internal actual dart occurrences in the two opposite capped port faces",
+    "codomain": "Noncrossing actual occurrences in original source faces touched by this same cut",
+    "disjointness": "Actual based vertices lie on opposite sides",
+    "source_multiplicities_retained": true
+  },
+  "proved_bounds": [
+    "m_left + m_right <= sum_touched_faces(length - 2)",
+    "sum_touched_faces(length - 2) <= 4 * cut_width",
+    "m_left <= 2 * cut_width or m_right <= 2 * cut_width"
+  ],
+  "actual_cycle_lengths_counted": true,
+  "both_shores_of_same_minimum": true,
+  "extra_cofaciality_premise": false,
+  "favourable_colouring_choice_used": false,
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "cyclic_four_assumed": false,
+  "cyclic_five_assumed": false,
+  "new_colouring_tables": 0,
+  "inward_cut_proved": false,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "new_lean_module_bytes": 26003,
+  "existing_lean_refinement_bytes": 1857,
+  "open": [
+    "Actual surviving cycle after deleting the short shore boundary",
+    "Actual inward cut with both cyclic witnesses and strict lexicographic descent",
+    "Native cyclic-five source theorem",
+    "Universal larger-region classwise L0 selection"
+  ],
+  "main_lane": {
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "result": "PASS",
+    "jobs": 11694,
+    "completed_utc": "2026-10-17T15:49:13Z"
+  },
+  "classical_regression": {
+    "result": "PASS",
+    "fresh_endpoint_and_audit_modules": 7,
+    "completed_utc": "2026-10-17T15:33:27Z",
+    "classical_sources_changed_by_this_step": false,
+    "reference_dependencies": "Prepared reference artifacts with validated source and dependency hashes; not a fresh full external replay"
+  },
+  "citation_ledger_check": {
+    "result": "PASS",
+    "imports": 144,
+    "cited_modules": 808
+  },
+  "living_document": {
+    "pages": 455,
+    "links": 583,
+    "broken_internal_links": 0,
+    "changed_pages": [
+      6,
+      7
+    ],
+    "changed_pages_visually_checked": [
+      6,
+      7
+    ]
+  }
+}

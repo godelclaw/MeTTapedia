@@ -75,7 +75,12 @@ graphs. The [all-port boundary receipt](l0-native-minimum-port-boundary-measurem
 now records exact suppression of fixed stubs and independently supplied
 cofaciality. Every cut-port vertex lies on one canonical simple cycle on
 either side of the same minimum, with ordered darts and complete edges.
-Constructing the inward cut remains open; no successful L0 selection is claimed.
+The [joint perimeter receipt](l0-native-minimum-perimeter-measurements.json)
+records the direct source-dart injection for both actual boundary cycles:
+their combined length is at most four times the cut width, and one is at
+most twice that width. No facial-arc classification or new colouring table
+is used. Constructing the inward cyclic cut remains open; no successful
+L0 selection is claimed.
 
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual

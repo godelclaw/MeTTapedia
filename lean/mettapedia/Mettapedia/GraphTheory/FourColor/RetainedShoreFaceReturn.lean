@@ -241,7 +241,7 @@ theorem capped_ports_cofacial
 cycle of the induced shore. Its dart sequence and complete edge support
 are retained, and each port incidence has its original ambient vertex.
 The reference port selects a root only; no cofaciality premise is added. -/
-theorem port_boundary_cycle
+theorem port_boundary_cycle_on_face
     (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
     (connected : (G.induce side).Connected)
     (complement : (G.induce {v | v ∉ side}).Connected)
@@ -253,6 +253,9 @@ theorem port_boundary_cycle
       ∃ p : (G.induce side).Walk root.fst root.fst,
         p.IsCycle ∧ p.darts = GoertzelV24OrbitFaceWalk.faceOrbitDarts
           (inducedData data side outer) root ∧
+        (∀ port : BoundaryDart data.toRotationSystem side,
+          (retainedCappedFacePerm data.toRotationSystem side).SameCycle port.val
+            (internalEquiv data side ((dartEquiv data side).symm root)).val) ∧
         (∀ port : BoundaryDart data.toRotationSystem side,
           ∃ d ∈ p.darts, d.fst.val = port.val.val.fst) ∧
         (∀ edge : (G.induce side).edgeSet,
@@ -266,7 +269,11 @@ theorem port_boundary_cycle
   let root := dartEquiv data side first
   obtain ⟨p, cycle, darts, edges⟩ :=
     rooted_cycle data side outer sphere connected cyclic paths root
-  refine ⟨root, p, cycle, darts, ?_, edges⟩
+  refine ⟨root, p, cycle, darts, ?_, ?_, edges⟩
+  · intro port
+    have reached := (capped_ports_cofacial data side sphere connected complement port reference).trans
+      fromReference
+    simpa only [root, first, Equiv.symm_apply_apply, Equiv.apply_symm_apply] using reached
   intro port
   obtain ⟨i, fromPort, vertex⟩ :=
     port_reaches_internal data side sphere.vertexRotationCyclic noIsolated port
@@ -286,6 +293,30 @@ theorem port_boundary_cycle
     exact (GoertzelV24OrbitFaceWalk.mem_faceOrbitDarts_iff _ root _).mpr
       (Quotient.sound inducedFace.symm)
   · exact vertex
+
+/-- The port-bearing canonical cycle, forgetting only the additional
+root-face observation retained by `port_boundary_cycle_on_face`. -/
+theorem port_boundary_cycle
+    (sphere : GoertzelV24TwoEdgeCutMinimality.BridgelessSphericalCubicMapData data.toRotationSystem)
+    (connected : (G.induce side).Connected)
+    (complement : (G.induce {v | v ∉ side}).Connected)
+    (cyclic : HasCycleOnSide G (fun v => v ∈ side))
+    (paths : ∀ d : (G.induce side).Dart,
+      ((G.induce side).deleteEdges {d.edge}).Reachable d.fst d.snd)
+    (reference : BoundaryDart data.toRotationSystem side) :
+    ∃ root : (G.induce side).Dart,
+      ∃ p : (G.induce side).Walk root.fst root.fst,
+        p.IsCycle ∧ p.darts = GoertzelV24OrbitFaceWalk.faceOrbitDarts
+          (inducedData data side outer) root ∧
+        (∀ port : BoundaryDart data.toRotationSystem side,
+          ∃ d ∈ p.darts, d.fst.val = port.val.val.fst) ∧
+        (∀ edge : (G.induce side).edgeSet,
+          edge.val ∈ p.edges ↔ edge ∈ orbitFaceBoundary
+            (inducedData data side outer).toRotationSystem
+            (dartOrbitFace (inducedData data side outer).toRotationSystem root)) := by
+  obtain ⟨root, p, cycle, darts, _face, ports, edges⟩ :=
+    port_boundary_cycle_on_face data side outer sphere connected complement cyclic paths reference
+  exact ⟨root, p, cycle, darts, ports, edges⟩
 
 /-- A nonempty actual cut supplies a boundary port on its chosen side.
 This uses the cut's literal endpoint witnesses, independent of colouring. -/

@@ -134,7 +134,15 @@ the planar-bond theorem. The [native boundary consumer](L0NativeMinimumPortBound
 therefore places every cut port on one canonical simple cycle on each
 side of the same minimum. Its [11-root audit](L0NativeMinimumPortBoundaryAudit.lean)
 uses only standard axioms, with no added cofaciality or colouring premise.
-Constructing the inward cyclic cut and universal L0 selection remain open.
+The [joint incidence law](CappedPortFaceIncidence.lean) now injects both
+actual boundary-dart sets into noncrossing occurrences of touched source
+faces. The [native perimeter theorem](L0NativeMinimumPerimeter.lean) retains
+both simple cycles of the same minimum. Their combined length is at most
+the exact touched-face excess, hence at most four times cut width; one
+boundary has length at most twice that width. The
+[15-root audit](L0NativeMinimumPerimeterAudit.lean) uses only standard axioms.
+Constructing the inward cyclic cut, proving strict descent and universal
+L0 selection remain open.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:

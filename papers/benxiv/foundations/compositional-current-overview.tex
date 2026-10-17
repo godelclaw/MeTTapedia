@@ -287,73 +287,63 @@ native admission in this Lean bridge. Useful exchanges for larger sides
 and general classwise selection remain unresolved. The 33-root dependency
 audit excludes complete Four Colour and large legacy colouring tables.
 
-The native connectivity bridge now has a proved first rung. Connectivity
-after deleting at most two source vertices rules out cyclic edge cuts of
-size zero, one or two. Any hypothetical remaining small cyclic cut supplies
+Native geometry is progressively removing the extra cyclic-five premise.
+Connectivity after deleting at most two source vertices excludes cyclic
+edge cuts of size zero, one or two. Any remaining small cyclic cut supplies
 an actual minimum of size three or four, with connected shores and distinct
-cut endpoints. If two cut edges shared an endpoint, moving that cubic
-vertex across the cut would preserve both cycle witnesses and strictly
-shrink the boundary, contradicting minimum cardinality.
+cut endpoints. Moving a shared cubic endpoint across the cut would preserve
+both cycle witnesses and strictly lower width, contradicting minimality.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutLowerBound.minimum_cut_geometry}
-The nine-root audit excludes a noncolourable-minimality assumption as well
-as complete Four Colour and large legacy tables. The pentagonal/hexagonal
-exclusion of the remaining sizes three and four is still required;
-cyclic-five connectivity is not claimed by this partial bridge.
+Each shore is also bridge-free: a hypothetical bridge leaves two cyclic
+pieces, each requiring at least $k-1$ disjoint original ports when only
+$k$ are available. The native consumer supplies an alternate endpoint path
+after every internal-edge deletion, on both shores of the same cut.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry.minimum_bridge_free_shores}
 
-The actual minimum now supplies an exact facial budget. Its connected
-shores touch exactly one quotient face per cut edge, and every touched
-face contains exactly two crossing dart occurrences. Let $k$ be the cut
-width and $p$ the number of touched pentagons. Then
+That same minimum has an exact source-face budget. It touches $k$ quotient
+faces, each with precisely two crossing dart occurrences. If $p$ of these
+faces are pentagons, then
 \[
  \sum_{f\text{ touched}} |f|+p=6k,
  \qquad
  \sum_{f\text{ touched}}(|f|-2)+p=4k.
 \]
-These are observations of the same actual source and minimum cut.
 \Sverified{Mettapedia.GraphTheory.FourColor.CyclicCutFaceBudget.native_minimum_budget}
-A six-root audit uses only the standard axioms. The balances constrain
-a possible inward-peeling argument; they do not construct its new cut,
-preserve its cyclic shores, or establish strict descent.
-
-Both shores of that minimum are now proved bridge-free. If an internal
-edge were a bridge, the two resulting pieces would each contain an actual
-cycle: the matching cut supplies too few ports for either piece to be a
-cubic tree. Minimum width $k$ would then force at least $k-1$ disjoint
-original ports on each piece, more than the available $k$ when $k\ge3$.
-The native consumer retains the same minimum and supplies an alternate
-endpoint path after deletion of every internal edge on either shore.
-\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry.minimum_bridge_free_shores}
-The three-root audit uses only standard axioms and excludes noncolourable
-minimality. These paths supply the exact boundary construction below;
-the inward peeling contradiction remains open.
-
-The facial-cycle law handles the degree-two boundary vertices of a
-retained shore: its binary-flow proof requires only degree at most three.
-The original cubic interfaces reuse that stronger argument.
+The retained shores include degree-two boundary vertices. The facial-cycle
+law applies at degree at most three, and the exact induced-graph backing
+preserves original vertices, darts, reversal, rotation and ambient edges.
 \Sverified{Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundary.rooted_cycle}
-The exact native representation bridge is now proved. Explicit vertex and
-dart equivalences preserve original labels, reversal and the retained
-first-return rotation. On both shores of the same minimum cut, original
-source connectedness and cycle witnesses exclude isolated vertices;
-the already supplied edge-deletion paths prove bridge-freeness on that
-exact carrier. The resulting simple facial cycles lie in the original
-induced graphs, with exactly their ordered darts and full edge support.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumFaceCycles.minimum_face_cycles}
-Fixed boundary stubs do not alter the retained facial return: taking
-first return to internal darts gives exactly the induced-shore face
-permutation. Cyclic vertex stars force every port to reach an internal
-incidence at its own original vertex.
+Suppressing fixed boundary stubs preserves facial first return. Cyclic
+stars supply an internal incidence at each original port vertex, while
+connected complementary shores put all ports on one open face. Each
+shore therefore has one canonical simple facial cycle containing every
+cut-port vertex, with its actual root face and ordered darts retained.
 \Sverified{Mettapedia.GraphTheory.FourColor.RetainedShoreFaceReturn.face_return_eq}
-Connected complementary shores independently put all stubs on one open
-face. Suppression therefore places every cut-port vertex on one canonical
-simple facial cycle, on each side of the same native minimum, with the
-original ordered darts and complete edges retained.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumPortBoundary.minimum_port_boundaries}
-The eleven-root audit uses only standard axioms and excludes noncolourable
-minimality, complete Four Colour and an added cofaciality premise.
-Identifying the two boundary lengths with the touched-face budget and
-constructing an inward cyclic cut remain open. These geometric results
-do not supply a successful colouring choice.
+
+The numerical budget now controls these actual cycles. Every dart on a
+capped port face belongs to an original face that crosses the cut: if
+that original face had no boundary exit, the capped steps would remain
+ordinary source-face steps and could not reach a port. The two shore
+dart sets inject jointly into the noncrossing occurrences of touched
+faces; their images are disjoint because their based vertices lie on
+opposite sides.
+\Sverified{Mettapedia.GraphTheory.FourColor.CappedPortFaceIncidence.two_port_faces_bound}
+Consequently their lengths $m_1,m_2$ satisfy
+\[
+ m_1+m_2\le\sum_{f\text{ touched}}(|f|-2)\le4k,
+ \qquad \min(m_1,m_2)\le2k.
+\]
+Both simple cycles and all port incidences belong to the same native
+minimum; no boundary is guessed or assumed cofacial.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumPerimeter.minimum_perimeters}
+The fifteen-root dependency audit uses only standard axioms and excludes
+noncolourable minimality, complete Four Colour and large colouring tables.
+The remaining geometric step is to delete the shorter boundary, prove a
+cycle survives inside, and construct an inward cut with strict
+lexicographic descent. Native cyclic-five connectivity and general
+successful colouring selection remain open.
 
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked

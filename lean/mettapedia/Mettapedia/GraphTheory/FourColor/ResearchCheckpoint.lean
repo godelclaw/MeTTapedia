@@ -134,7 +134,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
 import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundaryAudit
-import Mettapedia.GraphTheory.FourColor.L0NativeMinimumPortBoundaryAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeMinimumPerimeterAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1593,6 +1593,11 @@ now preserves the retained facial return. Every port reaches an internal
 incidence at its own original vertex, and independently supplied planar
 bond geometry places all ports on one canonical simple induced-shore
 cycle on either side of the same minimum. Ordered facial darts and full
-edge support remain literal. Actual inward peeling and universal L0
-selection remain open.
+edge support remain literal. Their actual root faces now support a joint
+injection into noncrossing original touched-face incidences. Exact first
+return identifies those cardinalities with the two simple cycle lengths.
+The same native minimum supplies both cycles; their combined length is
+at most the exact source-face excess, hence at most four times cut width.
+One boundary has length at most twice that width. Actual inward-cut cycle
+supply, strict descent and universal L0 selection remain open.
 -/
