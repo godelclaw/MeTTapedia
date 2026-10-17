@@ -1,5 +1,12 @@
 # FourColor
 
+The [native selection status](../../../../../tools/fourcolor/classical/l0-native-selection-status.json)
+connects the exact remaining L0 statement to its checked consumers and
+obstructions. The universal contract is neither proved nor physically
+refuted. In particular, uncoloured cut descent does not establish useful
+progress of a colouring history, and contacts from different reached
+fields need not coexist in one field.
+
 The [native source theorem](NativeCyclicFive.lean) now derives cyclic-five
 connectivity from the original geometric admission. Its
 [two-face repair consumer](L0NativeTwoFaceRepair.lean) preserves actual

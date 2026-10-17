@@ -1,6 +1,9 @@
 # Compositional Four Colour: proof plan and current results
 
 Updated 17 October 2026. Original complete assembly: `b99eaf006`.
+The [native selection audit](../../../tools/fourcolor/classical/l0-native-selection-status.json)
+records the exact open statement, supplied geometry, scoped repairs and
+the limits of the saved counterexamples and literature results.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The immediate unresolved target is the six-port L0 class-selection law:

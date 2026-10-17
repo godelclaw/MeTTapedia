@@ -10570,5 +10570,16 @@
     "original_certificate_dependencies_removed": 0,
     "kernel_seconds_saved_credited": 0,
     "receipt": "even-port-strip-kempe-normalization-measurements.json"
+  },
+  "native_L0_decision": {
+    "status": "UNRESOLVED",
+    "measurement": "l0-native-selection-status.json",
+    "proved_contract": false,
+    "physical_counterexample": false,
+    "supplied_geometry": "Native connected exterior, ordered return and cyclic-five source connectivity",
+    "scoped_repair": "All three actual canonical two-face positions, with literal same-class rim reconstruction",
+    "missing": "Compatible successful exchange or strict reached canonical progress for true class minima with at least three faces",
+    "classical_fallback": "Completed and measured separately in charge-cap-measurements.json",
+    "additional_native_coverage_or_compression_credit": false
   }
 }

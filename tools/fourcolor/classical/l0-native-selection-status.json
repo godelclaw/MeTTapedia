@@ -1,0 +1,240 @@
+{
+  "classification": "UNRESOLVED_UNIVERSAL_NATIVE_L0_WITH_CHECKED_SCOPED_REPAIR",
+  "reviewed_commit": "dd0bf3ee9903b53ae5bfa13148f943cf12c7efaf",
+  "universal_target": "For every independently admitted native exterior E and actual physical Kempe class K, observation(K) intersects the literal smaller-path relation S implies observation(K) intersects Ready.",
+  "universal_target_proved": false,
+  "universal_target_physically_refuted": false,
+  "native_domain": "Finite literal six-port L0 exterior; the original sewn source is simple, three-vertex-connected, bridgeless spherical cubic, with all facial periods five or six. The expanded endpoint has the stated native face bounds and geometry. Ordered ports, exact incidence and original source/replacement correspondence are retained.",
+  "history_semantics": {
+    "all_three_colour_pairs": true,
+    "closed_components": true,
+    "complete_intermediate_fields": true,
+    "may_leave_smaller_path_relation": true,
+    "may_increase_defects": true,
+    "region_phases_refine_to_atomic_components": true,
+    "phase_count_not_atomic_switch_count": true
+  },
+  "checked_theorems": [
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0RimCoclosure.class_ready_iff_rim",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean",
+      "source_sha256": "fa40e8302c927fdb9484250bf12a3aac2969e3aedc19bbff2bcecaa1d52426a4",
+      "meaning": "Reaching Ready is equivalent to literal larger-rim repair in the same physical class, under the explicit all-current-fields noncrossing premise."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.PortTangleKempeAtomicHistory.History.toAtomic",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeAtomicHistory.lean",
+      "source_sha256": "fb7c1295e9ba7ac524155f928f3c3334c5d8bbac31d4cc4fbd9f5ce02b91f739",
+      "meaning": "Saturated-region histories refine to histories of actual current maximal components with the same endpoints."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometry.connected_and_cyclic",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeShoreGeometry.lean",
+      "source_sha256": "1297ae1245e648b9ac5ae806c5f6c854a1b362f287fdc5c63d72599c2e2f36d2",
+      "meaning": "Native endpoint face bounds and three-connectivity supply connected exterior and the exact ordered return."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometry.reduction_geometry",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeShoreGeometry.lean",
+      "source_sha256": "1297ae1245e648b9ac5ae806c5f6c854a1b362f287fdc5c63d72599c2e2f36d2",
+      "meaning": "The original geometry supplies the connected shore guard for the existing smaller-map construction; four internal vertices replace eight, giving a strict vertex decrease independently of colouring selection."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion.trapped_class_supplies_minimum",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MinimumMarkedRegion.lean",
+      "source_sha256": "c37f7c5ebd24eadd70cc63d1a78edff8ca2fac8caaf50ec64c50ca6696c835ae",
+      "meaning": "A hypothetical permanently avoiding class independently supplies a least facial marked witness over reached complete fields."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts.trapped_class_supplies_minimum_contacts",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ClosedPhaseExchangeCuts.lean",
+      "source_sha256": "902ab7dfce206d56510f289f7c413d37cd45bd7db23ab8acb87e0ddc414caa6f",
+      "meaning": "The same minimum supplies phase-labelled contact incidence and all marked-pair phase witnesses; it does not supply a common useful phase."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0MinimumMarkedRegion.trapped_class_supplies_essential_escaping_exchange",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MinimumMarkedRegion.lean",
+      "source_sha256": "c37f7c5ebd24eadd70cc63d1a78edff8ca2fac8caaf50ec64c50ca6696c835ae",
+      "meaning": "An actual closed cross-pair exchange has an off-marked-chain vertex and escapes the chosen facial region; escaping does not imply reaching Ready or decreasing the next canonical minimum."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.NativeCyclicFive.cyclic_five",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/NativeCyclicFive.lean",
+      "source_sha256": "d834de9f80d39f7931c05e9854ce93be5a084902f588a252b131c23b196a8eaf",
+      "meaning": "Native source geometry excludes cuts with at most four edges and cycles on both shores, without noncolourable minimality."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0NativeTwoFaceRepair.canonical_pair_literal_rim",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeTwoFaceRepair.lean",
+      "source_sha256": "ca231e53c76064833431b93058b91fa4c1663e18ca0e0c9fc1ecb1fae6bf675c",
+      "meaning": "All three canonical two-face path positions reconstruct a literal larger rim in the original exterior class. Native cyclic-five geometry is derived; the generic literal-rim consumer retains its all-current-fields noncrossing premise."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.L0NativeTwoFaceRepair.trapped_class_supplies_larger_minimum",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0NativeTwoFaceRepair.lean",
+      "source_sha256": "ca231e53c76064833431b93058b91fa4c1663e18ca0e0c9fc1ecb1fae6bf675c",
+      "meaning": "Permanent avoidance in the stated native domain forces a minimum of at least three faces containing two distinct pentagons."
+    },
+    {
+      "theorem": "Mettapedia.GraphTheory.FourColor.KempeJunctionCutParity.six_le_common_boundary",
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/KempeJunctionCutParity.lean",
+      "source_sha256": "a2c8cdeb7684a6d55213704421b040876bdea635fa2bf0c340a046b45cd3d781",
+      "meaning": "If both actual common-support shores contain cycles, the even primal cut has at least six edges. This is a lower bound, not a forbidden small cut."
+    }
+  ],
+  "noncrossing_scope": "Generic minimum and rim consumers explicitly quantify over noncrossing matchings of every proper current field. Graph-backed suppliers are L0ShoreCompletion.native_guards and GoertzelV24PhysicalKempeNoncrossingClosure.orderedPhysicalMate_isNoncrossing; Independent boundary matchings are not an equivalent input.",
+  "remaining_implication": {
+    "given": "An independently admitted native exterior, a proper initial field, permanent avoidance, and the supplied true whole-class least facial marked witness with at least three faces.",
+    "needed": "A compatible actual finite history reaching Ready, or a reached canonical marked witness with strictly fewer faces. Alternatively, a sound independently admitted physical class containing a proper S-input and disjoint from Ready would refute the contract.",
+    "not_supplied_by_current_proofs": "Phase-labelled contact connectivity, existence of an escaping cross component, and source cyclic-five connectivity do not establish this implication."
+  },
+  "distinct_descent_arguments": {
+    "proved_geometry_descent": "NativeCyclicFive minimizes cut width and then uncoloured shore size to rule out small source cuts.",
+    "unproved_colouring_progress": "The classwise attack needs successful reachable exchange or strict reduction of a coloured canonical witness. The geometry descent does not establish that colour-history progress."
+  },
+  "rejected_mechanisms": [
+    {
+      "claim": "Boundary-fixed preparation of arbitrary length followed by one component-union phase always reaches Ready.",
+      "verdict": "REFUTED",
+      "kernel_theorem": "L0BoundaryMotionObstruction.interior_preparation_cannot_finish",
+      "limit": "The obstruction permits unrestricted histories that move the boundary; it refutes the proposed schedule only."
+    },
+    {
+      "claim": "Two arbitrary current colour-pair phases always suffice.",
+      "verdict": "REFUTED_BY_REPLAY",
+      "replay": "l0-two-phase-selection-measurements.json",
+      "schedules": 352,
+      "native_endpoints": [
+        40,
+        44
+      ],
+      "limit": "All tested schedules are exhausted on one admitted input; longer unrestricted repair is retained."
+    },
+    {
+      "claim": "Total defects can remain nonincreasing throughout every successful repair.",
+      "verdict": "REFUTED",
+      "kernel_theorem": "L0DefectMonotoneTrap.no_total_nonincreasing_history_repair",
+      "replay": "l0-monotone-trap-replay.json",
+      "limit": "The same incidence admits an unrestricted repair with an initial defect increase."
+    },
+    {
+      "claim": "Current maximal switches confined to individual facial boundaries always suffice.",
+      "verdict": "REFUTED",
+      "kernel_theorem": "L0FacialHistoryObstruction.no_facial_history_finishes",
+      "replay": "l0-facial-history-obstruction-measurements.json",
+      "limit": "Two unrestricted switches repair the same input. Native endpoint geometry in this receipt is program checked."
+    },
+    {
+      "claim": "These two individually reachable retained contacts can always be synchronized while keeping the passive-colour edges fixed.",
+      "verdict": "REFUTED",
+      "kernel_theorem": "L0PhaseContactSynchronizationObstruction.no_common_field",
+      "replay": "l0-phase-contact-synchronization-replay.json",
+      "native_geometry_kernel_certified": false,
+      "limit": "This concerns the two retained supports. It does not refute shortest-contact selection, different contacts, sequential exchanges changing passive edges, true whole-class minimum progress or unrestricted L0."
+    },
+    {
+      "claim": "The common-support cut contradicts cyclic-five connectivity.",
+      "verdict": "PROPOSED_CONTRADICTION_UNSUPPORTED",
+      "kernel_theorem": "KempeJunctionCutParity.six_le_common_boundary",
+      "limit": "Cyclic shores and evenness imply a cut of at least six. Acyclic shores do not satisfy the cyclic-cut premise."
+    }
+  ],
+  "saved_replays_rechecked": [
+    {
+      "command": "python3 tools/fourcolor/classical/check_l0_two_phase_selection.py --check",
+      "exit_code": 0,
+      "script_sha256": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed",
+      "log_sha256": "2de5f920ed63ee21543887f14ec2cdeb329505f0bb54ee28ccbbc772f0d05349",
+      "native_geometry_tier": "independent finite program replay, not a new kernel certificate"
+    },
+    {
+      "command": "python3 tools/fourcolor/classical/check_l0_monotone_trap.py --check",
+      "exit_code": 0,
+      "script_sha256": "3f210de5dda488f12abe54b813d85aa9312262cc889aa7cf777998ae5912a875",
+      "log_sha256": "8b064edddfc6361a7ec3365199c6371b4f10a8445d6db721eb462fcc5f7efcda",
+      "native_geometry_tier": "independent finite program replay, not a new kernel certificate"
+    },
+    {
+      "command": "python3 tools/fourcolor/classical/check_l0_facial_history_obstruction.py --check",
+      "exit_code": 0,
+      "script_sha256": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+      "log_sha256": "677815d8ba812823fee0c06dd43925f89fd66bf5d8fa49ee61402ecf8b957137",
+      "native_geometry_tier": "independent finite program replay, not a new kernel certificate"
+    },
+    {
+      "command": "python3 tools/fourcolor/classical/check_l0_phase_contact_synchronization.py --check",
+      "exit_code": 0,
+      "script_sha256": "caa483c61a36df26dc57b4d55773d83134b3b296dbd29a3543c4b50f6b648097",
+      "log_sha256": "8b34bf793fb15183e8512767f12e742fdfea4d06265369e7bc8af9e877dcff77",
+      "native_geometry_tier": "independent finite program replay, not a new kernel certificate"
+    }
+  ],
+  "literature_review": [
+    {
+      "url": "https://arxiv.org/html/math/0702511v1",
+      "scope": "Introduction and Theorem2.4: known cyclic-five connectivity and structure of nontrivial five-edge cuts in fullerenes.",
+      "mismatch": "It supplies neither a contradiction for a six-edge cut nor compatible Kempe-history lifting."
+    },
+    {
+      "url": "https://arxiv.org/html/1209.1730v1",
+      "scope": "Theorems3.8/4.1 compose edge-Kempe class counts across nontrivial two- and three-edge cuts; Corollary4.3 concerns planar bipartite cubic graphs.",
+      "mismatch": "No six-port native exterior selection theorem follows without additional hypotheses and a faithful transport."
+    },
+    {
+      "url": "https://arxiv.org/html/2105.01363v1",
+      "scope": "Three-edge-colouring reconfiguration and computations on closed cubic graphs.",
+      "mismatch": "Closed-graph class counts are not an open six-port classwise repair law."
+    },
+    {
+      "url": "https://arxiv.org/html/1907.04066v2",
+      "scope": "Section3,Lemma7 relates exceptional five-port count-ray exclusion to Four Colour; Conjecture8 is explicitly a stronger proposed cone statement.",
+      "mismatch": "Neither all-colouring count information nor an unproved cone exclusion supplies selection in the specified physical class."
+    }
+  ],
+  "literature_review_scope": "The listed primary sources were inspected; no exhaustive absence theorem for the literature is claimed.",
+  "classical_fallback": {
+    "measurement": "charge-cap-measurements.json",
+    "scope": "Existing universal reference charge cap reused in the unchanged degree-eleven coverage presentation. It does not prove native L0 selection.",
+    "additional_recursive_checks_removed": 275,
+    "total_recursive_charge_checks_replaced": 619,
+    "coverage_configurations_retained": 633,
+    "original_configuration_certificates_retained": 629,
+    "rules_retained": 32
+  },
+  "current_validation": {
+    "main_lane": "PASS11704cachedjobs17Oct17:43:39UTC; unchanged main Lean sources",
+    "classical": "PASS12freshdegree11modules and11freshcompleteendpoint/auditmodules; standard axioms only",
+    "new_Lean_sources_in_this_review": 0,
+    "new_colouring_tables": 0,
+    "new_graph_or_initial_field_inputs": 0
+  },
+  "conclusions": [
+    "The universal native contract remains mathematically unresolved.",
+    "The scoped native repairs and the classical compression are valid separate results.",
+    "No permanent physical lock or impossibility theorem for compositional Four Colour has been established.",
+    "General compositional coverage and termination remain separate obligations."
+  ],
+  "literal_patch_representation": {
+    "ports": 6,
+    "smaller_vertices": 4,
+    "smaller_internal_edges": 3,
+    "larger_vertices": 8,
+    "larger_internal_edges": 9,
+    "larger_shape": "eight-cycle with chord1--5",
+    "sources": [
+      {
+        "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneL0ColourContract.lean",
+        "sha256": "2fd9bd6486bf0baed1e8d0b77527edb5b5d6d32fee6e2f0d569b41e19aa5552a"
+      },
+      {
+        "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/FullereneL0Geometry.lean",
+        "sha256": "561feb6cd62a2ab2d9830fc004b229d5c568ff8422fdc3c94d6799e9f6224083"
+      },
+      {
+        "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeHistory.lean",
+        "sha256": "8771cd82fe5714a50abbcbb19c41184019fc5afc54d0bd9c9d99f67c6a4d9150"
+      }
+    ]
+  },
+  "positive_controls_are_not_general_supply": "A repairable input, a single-class exterior or a successful canonical field does not establish the universal geometric selection implication. Existence of some colouring and reachability inside the specified actual class are different obligations."
+}

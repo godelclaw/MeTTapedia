@@ -1,5 +1,13 @@
 # Classical Four Colour sources and compression baseline
 
+The [native selection audit](l0-native-selection-status.json) records the
+unresolved universal L0 contract separately from the completed classical
+proof and its compression. Eleven named theorem bindings and four saved
+obstruction replays distinguish independent source geometry, actual
+class-minimum supply, compatible two-face repairs and the missing useful
+exchange for larger regions. Restricted-schedule counterexamples retain
+unrestricted repairs; none is a permanent physical lock.
+
 The [universal transfer-cap receipt](charge-cap-measurements.json) records
 reuse of Gonthier and Werner's existing five-unit charge theorem through
 Emery's Lean port. Its semantic bridge supplies all such entries in the
