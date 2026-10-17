@@ -133,6 +133,7 @@ import Mettapedia.GraphTheory.FourColor.SphericalFrozenFaceReduction
 import Mettapedia.GraphTheory.FourColor.SphericalPathCountSweep
 import Mettapedia.GraphTheory.FourColor.StateCompression
 import Mettapedia.GraphTheory.FourColor.StoppedRowColourTransport
+import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundary
 import Mettapedia.GraphTheory.FourColor.ThreeTwoChoiceKempe
 import Mettapedia.GraphTheory.FourColor.ThreeTwoFaceRepair
 import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination

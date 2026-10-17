@@ -133,6 +133,7 @@ import Mettapedia.GraphTheory.FourColor.L0TreeMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
+import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundaryAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1567,4 +1568,14 @@ k >= 3. This cardinality-uniform argument reuses the four-cut deletion
 component construction without a cyclic-four premise or noncolourable
 minimality. Native source reconstruction retains the same minimum cut.
 Actual boundary-cycle and inward-peeling constructions remain open.
+-/
+
+/-!
+Facial-cycle rigidity now applies to degree at most three. The original
+cubic interfaces consume this more general parity proof. A connected
+bridge-free literal edge shore inherits Euler and endpoint simplicity,
+so its actual facial trails are simple cycles, with exact ordered darts
+and edge supports. The shore need not be cubic. Transporting the native
+minimum cut to this exact carrier, placing all its ports on the required
+boundary and constructing the inward cut remain open.
 -/

@@ -61,8 +61,15 @@ records bridge-free actual shores for the same native minimum. The uniform
 argument counts actual cycles and disjoint original ports, and applies to
 both remaining cut cardinalities. Every internal edge retains an alternate
 endpoint path after its own deletion. This supplies geometry needed for
-boundary-cycle extraction; no boundary cycle, inward cut or successful
-L0 exchange is claimed.
+boundary-cycle extraction. That theorem alone supplies no boundary
+cycle, inward cut or successful L0 exchange.
+
+The [subcubic boundary receipt](subcubic-shore-boundary-measurements.json)
+records simple cycles for the actual facial trails of a connected
+bridge-free first-return shore. No cubicity is imposed on its boundary
+vertices. Ordered darts, full edge support and original cubic consumers
+are retained. The native minimum-to-this-carrier bridge, placement of all
+cut ports on one boundary and inward peeling remain separate obligations.
 
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual

@@ -112,8 +112,20 @@ least three. The [native consumer](L0NativeCyclicShoreGeometry.lean) retains
 the independently supplied minimum and an alternate path for every
 deleted internal edge on both shores. The
 [three-root audit](L0NativeCyclicShoreAudit.lean) excludes complete Four
-Colour, noncolourable minimality and legacy tables. Boundary cycles and
-actual inward peeling are still to be constructed.
+Colour, noncolourable minimality and legacy tables. Identifying the
+minimum cut's required outer boundaries and constructing its inward cut
+remain open.
+
+The [shore boundary law](SubcubicShoreBoundary.lean) now extracts simple
+facial cycles on any connected bridge-free literal edge shore of a cubic
+spherical source. It retains the exact ordered facial darts and complete
+edge support. Binary-flow parity only requires degree at most three;
+Euler supplies two-sidedness without assuming the shore itself is cubic.
+The original cubic APIs reuse these stronger proofs. The
+[eight-root audit](SubcubicShoreBoundaryAudit.lean) excludes noncolourable
+minimality, complete Four Colour and legacy tables. Identifying the native
+minimum's induced shores with this exact first-return carrier and placing
+all cut ports on the required boundary remain open, as does inward peeling.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:

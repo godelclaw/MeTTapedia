@@ -1,0 +1,81 @@
+{
+  "classification": "Kernel-checked simple facial cycles on connected bridge-free actual edge shores",
+  "kernel_theorems": [
+    "scalarSupportGraph_isCycles_of_degree_le_three",
+    "exists_rootedFaceCycle_of_degree_le_three",
+    "GoertzelV24BridgelessFaceTwoSided.orbitFacesTwoSided_of_euler_edgeBridgeFree",
+    "SubcubicShoreBoundary.endpoints_injective",
+    "SubcubicShoreBoundary.two_sided",
+    "SubcubicShoreBoundary.rooted_cycle"
+  ],
+  "kernel_audit_roots": 8,
+  "audited_declarations": 12813,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "scope": "Literal connected bridge-free edge shore of an endpoint-simple cubic spherical source with cyclic vertex rotations; its boundary vertices may have degree two.",
+  "proved": [
+    "Endpoint simplicity inherited by the exact retained edge carrier",
+    "Euler and bridge-freeness imply two-sided faces without cubicity of the shore",
+    "Binary-flow parity gives disjoint cycles for degree at most three",
+    "Every actual facial trail is a simple cycle with exactly its ordered dart list and complete boundary edge set",
+    "Original cubic APIs consume the same generalized proofs"
+  ],
+  "explicit_shore_bridge_free_premise": true,
+  "native_minimum_to_exact_carrier_transport_proved": false,
+  "all_native_cut_ports_on_required_boundary_proved": false,
+  "inward_cut_proved": false,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "fresh_build_seconds": {
+    "literal_shore_consumer": 3.1,
+    "eight_root_audit": 5.1
+  },
+  "open": [
+    "Transport independently proved bridge-free native induced shores to this exact first-return carrier",
+    "Identify the required boundary with all cut ports",
+    "Construct inward cut with actual cyclic witnesses and descent",
+    "Universal native classwise successful colouring choice"
+  ],
+  "new_lean_source_bytes": 9011,
+  "shared_generalization_files": [
+    "GoertzelV24AdjacentPairAmbientClosureCrossFacePairDifferenceCycle.lean",
+    "GoertzelV24CubicFaceBoundaryCycleRigidity.lean",
+    "GoertzelV24BridgelessFaceTwoSided.lean"
+  ],
+  "citation_check": {
+    "result": "PASS",
+    "verified_declarations": 157
+  },
+  "living_document": {
+    "pages": 455,
+    "changed_pages_visually_checked": [
+      7,
+      8
+    ],
+    "broken_internal_links": 0,
+    "citation_ledger_imports": 146,
+    "cited_modules": 803
+  },
+  "classical_regression": {
+    "result": "PASS",
+    "fresh_modules": 7,
+    "completed_utc": "2026-10-17T14:07:22Z",
+    "classical_sources_changed_since": false
+  },
+  "main_lane": {
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "jobs": 11685,
+    "result": "PASS",
+    "completed_utc": "2026-10-17T14:45:40+00:00"
+  }
+}

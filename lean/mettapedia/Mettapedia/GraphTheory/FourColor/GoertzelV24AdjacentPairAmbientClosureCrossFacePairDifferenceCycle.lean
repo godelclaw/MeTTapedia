@@ -98,12 +98,12 @@ theorem filter_ne_zero_card_even_of_f2_sum_eq_zero
   rw [even_iff_two_dvd]
   exact (ZMod.natCast_eq_zero_iff _ 2).mp hsum
 
-/-- In a cubic graph, the support of a binary Kirchhoff flow is a disjoint
-union of cycles. -/
-theorem scalarSupportGraph_isCycles
+/-- In a graph of maximum degree three, the support of a binary Kirchhoff
+flow is a disjoint union of cycles. -/
+theorem scalarSupportGraph_isCycles_of_degree_le_three
     (f : G.edgeSet → F2)
     (hflow : ∀ vertex : V, scalarVertexKirchhoffSum G f vertex = 0)
-    (hcubic : ∀ vertex : V, (incidentEdgeFinset G vertex).card = 3) :
+    (hdegree : ∀ vertex : V, (incidentEdgeFinset G vertex).card ≤ 3) :
     (scalarSupportGraph f).IsCycles := by
   intro vertex hnonempty
   have heven : Even
@@ -115,7 +115,7 @@ theorem scalarSupportGraph_isCycles
     calc
       ((incidentEdgeFinset G vertex).filter fun edge => f edge ≠ 0).card ≤
           (incidentEdgeFinset G vertex).card := Finset.card_filter_le _ _
-      _ = 3 := hcubic vertex
+      _ ≤ 3 := hdegree vertex
   have hpositive :
       0 < ((incidentEdgeFinset G vertex).filter fun edge => f edge ≠ 0).card := by
     rw [← scalarSupportGraph_incidentEdgeFinset_card]
@@ -131,6 +131,15 @@ theorem scalarSupportGraph_isCycles
     exact hcard
   rw [Set.ncard_eq_toFinset_card']
   exact hdegree
+
+/-- The cubic specialization of binary-flow support rigidity. -/
+theorem scalarSupportGraph_isCycles
+    (f : G.edgeSet → F2)
+    (hflow : ∀ vertex : V, scalarVertexKirchhoffSum G f vertex = 0)
+    (hcubic : ∀ vertex : V, (incidentEdgeFinset G vertex).card = 3) :
+    (scalarSupportGraph f).IsCycles :=
+  scalarSupportGraph_isCycles_of_degree_le_three f hflow
+    (fun vertex => (hcubic vertex).le)
 
 /-- Every nonzero edge of a binary Kirchhoff flow on a finite cubic graph
 lies on an ambient simple cycle entirely contained in that coordinate's

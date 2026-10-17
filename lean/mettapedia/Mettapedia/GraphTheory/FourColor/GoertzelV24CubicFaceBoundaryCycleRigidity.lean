@@ -22,11 +22,11 @@ local instance cubicFaceBoundaryCycleRigidityGraphEdgeSetDecidableEq :
     DecidableEq G.edgeSet :=
   Subtype.instDecidableEq
 
-/-- In a cubic two-sided rotation map, a simple cycle supported by one
-facial boundary occupies that entire boundary. -/
-theorem isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset
+/-- In a two-sided rotation map of maximum degree three, a simple cycle
+supported by one facial boundary occupies that entire boundary. -/
+theorem isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset_of_degree_le_three
     (graphData : Data G)
-    (hcubic : graphData.toRotationSystem.IsCubic)
+    (hdegree : ∀ vertex : V, (incidentEdgeFinset G vertex).card ≤ 3)
     (htwoSided : OrbitFacesTwoSided graphData.toRotationSystem)
     (face : OrbitFace graphData.toRotationSystem)
     {root : V} (cycle : G.Walk root root) (hcycle : cycle.IsCycle)
@@ -62,12 +62,8 @@ theorem isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset
     intro vertex
     exact scalarVertexKirchhoffSum_eq_zero_of_mem_f2CycleSpace
       hindicatorCycle vertex
-  have hcubicEdges : ∀ vertex : V,
-      (incidentEdgeFinset G vertex).card = 3 :=
-    incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic
-      graphData hcubic
   have hboundaryCycles : boundaryGraph.IsCycles := by
-    exact scalarSupportGraph_isCycles indicator hflow hcubicEdges
+    exact scalarSupportGraph_isCycles_of_degree_le_three indicator hflow hdegree
   have hcycleBoundary : ∀ edge, edge ∈ cycle.edges →
       edge ∈ boundaryGraph.edgeSet := by
     intro edge hedge
@@ -154,12 +150,12 @@ theorem isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset
         cycle.edges := hmemAmbient
     exact hedgeValue ▸ hmemAmbientRaw
 
-/-- In a cubic two-sided rotation map, the canonical rooted facial trail is
-already a simple cycle: a cycle bypass would have the same exact edge support
+/-- In a two-sided rotation map of maximum degree three, the canonical rooted
+facial trail is already a simple cycle: a cycle bypass would have the same exact edge support
 and hence could not be shorter. -/
-theorem exists_rootedFaceCycle
+theorem exists_rootedFaceCycle_of_degree_le_three
     (graphData : Data G)
-    (hcubic : graphData.toRotationSystem.IsCubic)
+    (hdegree : ∀ vertex : V, (incidentEdgeFinset G vertex).card ≤ 3)
     (htwoSided : OrbitFacesTwoSided graphData.toRotationSystem)
     (root : G.Dart) :
     ∃ cycle : G.Walk root.fst root.fst,
@@ -198,8 +194,8 @@ theorem exists_rootedFaceCycle
   have hanchor : anchor.1 ∈ trail.cycleBypass.edges :=
     hanchorValue
   have hbypassExact :=
-    isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset graphData
-      hcubic htwoSided (dartOrbitFace graphData.toRotationSystem root)
+    isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset_of_degree_le_three graphData
+      hdegree htwoSided (dartOrbitFace graphData.toRotationSystem root)
       trail.cycleBypass hbypassCycle hbypassFace anchor hanchor
   have htrailSubsetBypass : trail.edges ⊆ trail.cycleBypass.edges := by
     intro edge hedge
@@ -231,6 +227,44 @@ theorem exists_rootedFaceCycle
       trail.support_cycleBypass_sublist_support.eq_of_length_le (by
         simpa using hlength)
   exact ⟨trail, hself ▸ hbypassCycle, hdarts, hedgeExact⟩
+
+/-- The original cubic specialization uses the same general proof. -/
+theorem isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset
+    (graphData : Data G)
+    (hcubic : graphData.toRotationSystem.IsCubic)
+    (htwoSided : OrbitFacesTwoSided graphData.toRotationSystem)
+    (face : OrbitFace graphData.toRotationSystem)
+    {root : V} (cycle : G.Walk root root) (hcycle : cycle.IsCycle)
+    (hsubset : ∀ edge : G.edgeSet, edge.1 ∈ cycle.edges →
+      edge ∈ orbitFaceBoundary graphData.toRotationSystem face)
+    (anchor : G.edgeSet) (hanchor : anchor.1 ∈ cycle.edges) :
+    ∀ edge : G.edgeSet,
+      edge.1 ∈ cycle.edges ↔
+        edge ∈ orbitFaceBoundary graphData.toRotationSystem face := by
+  have hdegree : ∀ vertex : V, (incidentEdgeFinset G vertex).card ≤ 3 :=
+    fun vertex => (incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic
+      graphData hcubic vertex).le
+  exact isCycle_mem_edges_iff_mem_orbitFaceBoundary_of_subset_of_degree_le_three
+    graphData hdegree htwoSided
+    face cycle hcycle hsubset anchor hanchor
+
+/-- The original cubic specialization uses the same general proof. -/
+theorem exists_rootedFaceCycle
+    (graphData : Data G)
+    (hcubic : graphData.toRotationSystem.IsCubic)
+    (htwoSided : OrbitFacesTwoSided graphData.toRotationSystem)
+    (root : G.Dart) :
+    ∃ cycle : G.Walk root.fst root.fst,
+      cycle.IsCycle ∧
+        cycle.darts = faceOrbitDarts graphData root ∧
+        (∀ edge : G.edgeSet,
+          edge.1 ∈ cycle.edges ↔
+            edge ∈ orbitFaceBoundary graphData.toRotationSystem
+              (dartOrbitFace graphData.toRotationSystem root)) := by
+  have hdegree : ∀ vertex : V, (incidentEdgeFinset G vertex).card ≤ 3 :=
+    fun vertex => (incidentEdgeFinset_card_eq_three_of_toRotationSystem_isCubic
+      graphData hcubic vertex).le
+  exact exists_rootedFaceCycle_of_degree_le_three graphData hdegree htwoSided root
 
 /-- In the cubic setting, splitting a rooted facial bypass at a second edge
 produces two pieces whose concatenation through that edge is a simple path. -/

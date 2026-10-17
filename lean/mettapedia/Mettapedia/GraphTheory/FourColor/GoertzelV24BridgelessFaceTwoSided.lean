@@ -197,9 +197,10 @@ theorem length_edgeList_strip_add_one
 
 /-- **Bridgeless spherical maps have two-sided faces.**  This is the
 rotation-system consumer form of the permutation bridge theorem. -/
-theorem orbitFacesTwoSided_of_edgeBridgeFree
+theorem orbitFacesTwoSided_of_euler_edgeBridgeFree
     (RS : RotationSystem V E)
-    (hspherical : OrbitSphericalCubicMapData RS)
+    (hsurjective : Function.Surjective RS.vertOf)
+    (heulerNat : Fintype.card V + Fintype.card (OrbitFace RS) = Fintype.card E + 2)
     (hconnected : (rotationPrimalGraph RS).Connected)
     (hrotation : VertexRotationCyclic RS)
     (hfree : EdgeBridgeFree RS) :
@@ -219,23 +220,9 @@ theorem orbitFacesTwoSided_of_edgeBridgeFree
       RS.alpha := by
     rw [swapProduct_edgeList stripped hstripInv]
     simp [stripped]
-  have hsurjective : Function.Surjective RS.vertOf := by
-    intro vertex
-    have hcard := hspherical.cubic vertex
-    have hnonempty : (RS.dartsAt vertex).Nonempty := by
-      rw [Finset.nonempty_iff_ne_empty]
-      intro hempty
-      rw [hempty, Finset.card_empty] at hcard
-      omega
-    obtain ⟨located, hlocated⟩ := hnonempty
-    exact ⟨located, (Finset.mem_filter.1 hlocated).2⟩
   have hrho := orbitCount_rho_eq_card_vertex RS hrotation hsurjective
   have hphi := orbitCount_phi_eq_card_orbitFace RS
   have hrest := length_edgeList_strip_add_one RS dart
-  have heulerNat :
-      Fintype.card V + Fintype.card (OrbitFace RS) = Fintype.card E + 2 := by
-    have := hspherical.euler
-    omega
   have hsphere :
       orbitCount RS.rho +
           orbitCount (RS.rho *
@@ -257,6 +244,29 @@ theorem orbitFacesTwoSided_of_edgeBridgeFree
   change 2 ≤ wordOrbitCount
     (RS.rho :: swapGenerators (edgeList stripped)) at hcomponents
   rw [hone] at hcomponents
+  omega
+
+/-- The spherical cubic map class supplies the general Euler premises. -/
+theorem orbitFacesTwoSided_of_edgeBridgeFree
+    (RS : RotationSystem V E)
+    (hspherical : OrbitSphericalCubicMapData RS)
+    (hconnected : (rotationPrimalGraph RS).Connected)
+    (hrotation : VertexRotationCyclic RS)
+    (hfree : EdgeBridgeFree RS) :
+    OrbitFacesTwoSided RS := by
+  have hsurjective : Function.Surjective RS.vertOf := by
+    intro vertex
+    have hcard := hspherical.cubic vertex
+    have hnonempty : (RS.dartsAt vertex).Nonempty := by
+      rw [Finset.nonempty_iff_ne_empty]
+      intro hempty
+      rw [hempty, Finset.card_empty] at hcard
+      omega
+    obtain ⟨located, hlocated⟩ := hnonempty
+    exact ⟨located, (Finset.mem_filter.1 hlocated).2⟩
+  apply orbitFacesTwoSided_of_euler_edgeBridgeFree RS hsurjective
+    _ hconnected hrotation hfree
+  have := hspherical.euler
   omega
 
 /-- The complete cap-stable class supplies two-sidedness with no additional
