@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 13 October 2026. Original complete assembly: `b99eaf006`.
+Updated 17 October 2026. Original complete assembly: `b99eaf006`.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
 The immediate unresolved target is the six-port L0 class-selection law:
@@ -14,6 +14,22 @@ rejects one-phase escape from minimum-defect fields, and unlimited closed
 preparation followed by one escape phase, on a genuine fullerene pair.
 Both supplied inputs still have actual two-switch repairs. Global L0 repair
 remains open.
+
+The [alternating-cap repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapPhysical.lean)
+now supplies actual successful choices for a literal seven-vertex cap with
+an arbitrary attached cubic outside piece. The alternating boundary and
+literal smaller path force its two starting joint observations. Every
+current noncrossing outside matching supplies a compatible exchange, and
+the complete intermediate field is retained through the 36-profile closing
+base. The final physical history reaches the existing rim-finishing domain.
+The [spherical adapter](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapSphericalOutside.lean)
+derives that matching guard from actual spherical shores and their retained
+seven-port order. Native geometry must still supply the exact cap
+decomposition and that order. The other root placements and larger minimum
+regions remain open. This result uses an 8,538-byte local data source; it
+removes no coverage entry or classical certificate dependency. The
+[replay receipt](../../../tools/fourcolor/classical/l0-alternating-cap-check.json)
+records the finite obligations separately from native occurrence supply.
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

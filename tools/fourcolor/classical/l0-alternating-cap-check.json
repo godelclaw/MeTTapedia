@@ -1,0 +1,49 @@
+{
+  "scope": "Local diagram and joint closing policy; ambient native admission and coverage are separate.",
+  "data_sha256": "77e1bee5fac9a964f7c9af0f6133bc29c6d57d938608f716d20839665b0b2017",
+  "data_source_bytes": 8538,
+  "profiles": 36,
+  "starting_profiles": 2,
+  "terminal_profiles": 16,
+  "checked_move_records": 100,
+  "checked_active_matching_cases": 58,
+  "maximum_finite_layer": 8,
+  "complete_four_colour_theorem_used": false,
+  "diagram": {
+    "inner_face_lengths": [
+      5,
+      5,
+      5
+    ],
+    "ordered_outside_ports": [
+      [
+        7,
+        107
+      ],
+      [
+        6,
+        106
+      ],
+      [
+        10,
+        112
+      ],
+      [
+        10,
+        113
+      ],
+      [
+        8,
+        104
+      ],
+      [
+        2,
+        102
+      ],
+      [
+        1,
+        101
+      ]
+    ]
+  }
+}

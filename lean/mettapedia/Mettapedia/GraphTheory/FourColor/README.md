@@ -124,6 +124,45 @@ an initial colouring or the remaining exterior-closure theorem.
 
 This is the canonical modern Lean home for the godelclaw Four Color work.
 
+## Alternating-cap repair — 17 October 2026
+
+[The cap repair](L0WiredCapPhysical.lean) proves successful physical colouring
+selection for a fixed retained seven-vertex cap attached to an arbitrary
+finite cubic exterior. Its hypotheses are an alternating eight-edge boundary,
+the literal smaller-path colouring, and noncrossing of every current physical
+outside matching in the specified seven-port order. The starting colours of
+the whole cap are derived from properness. A shared field retains all cap
+edges and seam colours through successive exchanges; the outside size and
+component lengths are unrestricted. The conclusion is an actual Kempe history
+to the existing finishing domain. With the six-port spherical matching guard,
+the checked finishing theorem reconstructs a literal larger-rim colouring.
+
+The fixed closing base has 36 joint profiles, two derived starting profiles,
+and 100 move records. The compact data source is 8,538 bytes. All admissible
+current noncrossing matchings are covered; no favourable matching or successful
+intermediate colouring is assumed. The finite layer closes this particular
+cap and is not a geometric progress measure for arbitrary native maps.
+[Cubic-star parity](CubicStarKempeParity.lean) proves selection saturation once,
+and [component gluing](PortTangleKempeGluing.lean) joins cap and exterior
+selections into legal switches of the same complete colouring. The
+[independent replay](../../../../../tools/fourcolor/classical/check_l0_alternating_cap.py)
+checks the local rotation, all updates, and all seven-port noncrossing
+involutions separately from Lean's matching classification.
+
+[Facial closure](L0ForcedCapFace.lean) proves that four actual consecutive
+corner readings with equally coloured continuations in a five/six-face map
+force a literal missing wire. A three-edge arc instead forces a hexagon.
+[Spherical outside transport](L0WiredCapSphericalOutside.lean) supplies the
+universal outside matching guard from actual spherical geometry and the
+retained seven-port cyclic order. Recognizing the entire cap decomposition
+and supplying this order in the native L₀ minimum remain open.
+
+This is a local successful-choice theorem, not universal native L₀ selection,
+native occurrence coverage, or a smaller unavoidable set. A permanently
+blocked class cannot contain this cap state once its geometric hypotheses
+are met. The two other root placements and larger marked regions remain
+unresolved. No classical configuration or certificate dependency is removed.
+
 ## Current proof plan — 1 October 2026
 
 Start with the [compositional proof-plan guide](../../../../../papers/benxiv/fourcolor-compositional/README.md).

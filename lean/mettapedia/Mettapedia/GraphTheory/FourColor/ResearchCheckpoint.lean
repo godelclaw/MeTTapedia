@@ -115,6 +115,7 @@ import Mettapedia.GraphTheory.FourColor.L0FacialHistoryObstructionAudit
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemanticsAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometryAudit
 import Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit
+import Mettapedia.GraphTheory.FourColor.L0WiredCapAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -170,6 +171,26 @@ import Mettapedia.GraphTheory.FourColor.DiamondBoundaryElimination
 
 /-!
 # Supplemental research checkpoint
+
+`L0WiredCapPhysical.alternating_cap_reaches_ready` supplies an actual
+physical repair for the literal seven-vertex cap and an arbitrary finite
+cubic outside tangle with noncrossing current matchings. Properness and
+the alternating boundary force the complete initial cap field. The
+smaller path then supplies two joint starting profiles. The 36-profile
+closing base retains every cap colour, seam and outside port; each chosen
+selection is saturated at the actual cubic stars and joins actual outside
+components. Successive stages share the complete intermediate colouring.
+The literal rim consumer reconstructs the larger piece. The decreasing
+finite layer closes this cap only, with no global progress claim.
+`L0ForcedCapFace.four_corner_wiring` independently derives the missing
+wire from actual rotations, properness and five/six facial lengths.
+`L0WiredCapSphericalOutside.outside_noncrossing` supplies the universal
+matching guard from spherical separation and actual seven-port boundary
+coordinates, retaining physical mates through their change of names.
+Native cap-decomposition recognition, supply of that seven-port order,
+the other root placements and larger minimum regions remain open.
+This local selection law removes no coverage or certificate dependency
+and does not close the native L0 classwise contract.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

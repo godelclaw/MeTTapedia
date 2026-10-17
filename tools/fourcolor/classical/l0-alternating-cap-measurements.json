@@ -1,0 +1,200 @@
+{
+  "date": "2026-10-17",
+  "classification": "KERNEL_CHECKED_LOCAL_SUCCESSFUL_CHOICE; UNIVERSAL_NATIVE_SELECTION_OPEN",
+  "policy_receipt": "l0-alternating-cap-check.json",
+  "source_bytes": 95738,
+  "compiled_olean_bytes": 20724408,
+  "kernel_frontend_seconds": {
+    "L0WiredCapMoveCheck": 512,
+    "L0WiredCapMatchingCheck": 103,
+    "L0WiredCapPhysical": 2.7,
+    "L0WiredCapSphericalOutside": 3.2,
+    "L0WiredCapAudit": 10.0,
+    "ResearchCheckpoint": 4.8
+  },
+  "timing_scope": "Per-module reported frontend times, with prepared imports; not a fresh full dependency rebuild or an aggregate speedup claim.",
+  "audit": {
+    "roots": 28,
+    "dependency_declarations": 21348,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_endpoint_in_audited_closure": false,
+    "original_configuration_certificates_in_audited_closure": false
+  },
+  "gates": {
+    "FourColorLane and ResearchCheckpoint": "passed;11557 jobs",
+    "kernelComplete": "passed;seven complete assembly modules replayed using pinned prepared reference dependencies"
+  },
+  "universal_native_selection_proved": false,
+  "native_cap_recognition_proved": false,
+  "native_scope_acceptance_met": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "files": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.CubicStarKempeParity",
+      "source_bytes": 3679,
+      "source_sha256": "e21ee13a2d68c3af01754892b0277d51e86f4ef388f02ed9a49159750f2c0002",
+      "olean_bytes": 164936,
+      "olean_sha256": "7386f9ffc6052af8b6c1a4e30054cf9733cf0e65b875cb0455ccf2ac798ac786"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0ForcedCapFace",
+      "source_bytes": 5689,
+      "source_sha256": "f8054508849eb9cb09c44d478365b59c0d29a5775effb123088ad252b29f48ac",
+      "olean_bytes": 181080,
+      "olean_sha256": "07458a11626075d7686effd409dd55939b955a6c87ececccc35ff94de92b49f7"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0SevenPortMatchings",
+      "source_bytes": 1719,
+      "source_sha256": "f815b576930502568657c636cd991818558ca174afde79d0c94e4eab11065cb8",
+      "olean_bytes": 106544,
+      "olean_sha256": "e5b95d216243173518fa4c13aa1697b96250ef09cbc79feffc548d3d9fde2baa"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0SevenPortRestoration",
+      "source_bytes": 3108,
+      "source_sha256": "e9a4feea99e54ac56403de13ed24bb8c48fcb2c845820dd408d0205048166f91",
+      "olean_bytes": 76280,
+      "olean_sha256": "2a362e3aab035643f1bdd01d0713c973986e5f55b7e8bd17b28ba20a79f9debb"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapAudit",
+      "source_bytes": 4657,
+      "source_sha256": "8e35cd9c12ca0381dac177c35821300aa8fe0ce9419f8b85925c11b89390a4f1",
+      "olean_bytes": 3824,
+      "olean_sha256": "f595290b616e9b30d1183d6a4c496d13a98f06f7c759e8501b1af0f4e1408a7b"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapData",
+      "source_bytes": 8538,
+      "source_sha256": "77e1bee5fac9a964f7c9af0f6133bc29c6d57d938608f716d20839665b0b2017",
+      "olean_bytes": 3086664,
+      "olean_sha256": "e6ca2acb36de02c61d22e7d689c8881c8417942cb8b797e9715e79596cfc7f50"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapExchange",
+      "source_bytes": 989,
+      "source_sha256": "01f859e1fa4abdc3c7e7f3baeba1f0b22cb5f71349e997cbecc5c8423404b217",
+      "olean_bytes": 28864,
+      "olean_sha256": "dee098b8565eda9c98e5f36b9d818cd93783005d58f6d902ea78c988a4db6c88"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapFinite",
+      "source_bytes": 2234,
+      "source_sha256": "58d1fe7db024d21796ceb35e35635091e1faf264771244a3c9cd24d0ead6a143",
+      "olean_bytes": 221600,
+      "olean_sha256": "3d47db5f01d7e651911128bedffef14d24a991252d111d01b00d2999f0f6e6b1"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapMatchingCheck",
+      "source_bytes": 2695,
+      "source_sha256": "b4b64774452531273eeac1279a05a5747fe5718c5b8e77145257e799d0bb90a3",
+      "olean_bytes": 142392,
+      "olean_sha256": "6d747a4b11210cd16dd0c9188acf8ec307227740e285566e8331a174d3342946"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapMoveCheck",
+      "source_bytes": 750,
+      "source_sha256": "b1af9f9ae662048f77b098a9dbf9b23cac6eb5099182487051d2b579ef587c80",
+      "olean_bytes": 2023320,
+      "olean_sha256": "2510e18ca08cce9e62a26c2fe1a23f134c8a89d21d12bead635060b2133adfdf"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPalette",
+      "source_bytes": 2350,
+      "source_sha256": "dd18db1e47190a9def4097cebbf66246e81dd6bdc21efe58b6805fe60a95ed91",
+      "olean_bytes": 124296,
+      "olean_sha256": "a0bed93c5fd08c4f962164767b3f75c7142273bfd51d481da50ab91ae11ce587"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapParitySafe",
+      "source_bytes": 806,
+      "source_sha256": "049737625bd7cd76e973309f16e5142d27a2e16e59f010e19983cc1c6b0b3fa9",
+      "olean_bytes": 42264,
+      "olean_sha256": "6ce1990396209a1cfad492150c6d05832e27ba75cdabb9513a017f1cfd285b4e"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPhysical",
+      "source_bytes": 7264,
+      "source_sha256": "0195a4e090c6baf2aa9206ac17fb3f39788b37ac0b24699ed3610acc1511bc37",
+      "olean_bytes": 136552,
+      "olean_sha256": "0173ba5bdbc33b762dc6447263814a2de3e08c95c9d1d4a480bdb944623d1050"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPhysicalStep",
+      "source_bytes": 10343,
+      "source_sha256": "d8bea05ebac429b2146ee02421b2b98c1190388cd0f778bae2b2ecc45f487a34",
+      "olean_bytes": 616696,
+      "olean_sha256": "222232d43925191f55099c441e77b7f61cfa875e3580a13bccfab222a6a0a55d"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapPolicy",
+      "source_bytes": 3276,
+      "source_sha256": "f5e77be5c66cd12dbc97619cccf7da49e31f4e41042a1e7dd0a1b1b3d23f3c12",
+      "olean_bytes": 243112,
+      "olean_sha256": "6ee57485ae5257ce5aad21eb0767f81174dbdad0b6649509b4adf7fe7c649863"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapSource",
+      "source_bytes": 6048,
+      "source_sha256": "4b38afae72ac03fb7b5c11cded4ce7c88ce34895e456198965938a7f679c9948",
+      "olean_bytes": 603536,
+      "olean_sha256": "fe1223772e0c0c5b5f740b97857c9df724f1ac85a24ae99a601d34e3070ac50d"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapSphericalOutside",
+      "source_bytes": 5547,
+      "source_sha256": "b9088a00ac0549423702e7aa9c738ca58e5f947509ef060512b97bbd90da6cf6",
+      "olean_bytes": 140432,
+      "olean_sha256": "b9b8d2607de65bbd1b5b788040d44a856ff911d402f0d56604bebeefbe4defe1"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapTangle",
+      "source_bytes": 5028,
+      "source_sha256": "56b7e795c7ad43cd75654c9d3cdc9d9b90ab3c2c65270fb8907bcfd96352e04c",
+      "olean_bytes": 531792,
+      "olean_sha256": "ec53d2e1af2b168693eb51e59acae701846ca3f41a0b5cc63c3f39dc270a758f"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapTerminalCheck",
+      "source_bytes": 424,
+      "source_sha256": "205a14c535ccfc4af506d2f3578a0ac0866a2b6c99f91f903792d3e1054660ec",
+      "olean_bytes": 9440,
+      "olean_sha256": "4aa2823ff95013639494d4317083493c638098e8919ccb047e6b57bbb6db81a2"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapTerminalPaletteCheck",
+      "source_bytes": 505,
+      "source_sha256": "503109371e372512558e29fbbbd4582ac749cf2ee518638e75e0574502be0543",
+      "olean_bytes": 10464,
+      "olean_sha256": "f16a3e9d6446b196910b17aa9757f044907fa0ad77312e02e28b1178de29ab1b"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.PortTangleKempeGluing",
+      "source_bytes": 3616,
+      "source_sha256": "2453b8520d8055da005877cb1bf17df7e939c0f3ed483977fab64bbe9bfcec86",
+      "olean_bytes": 98496,
+      "olean_sha256": "d5155758ac0a6bd86c122cafb9069c0583d0b7e247aef55f9e67427a6b32ac20"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.PortTanglePhysicalReindex",
+      "source_bytes": 2322,
+      "source_sha256": "2284846ec9b6695f05ecbd87bbaf0d05b62effaaf6c85a629f5f3594ae10b0d5",
+      "olean_bytes": 47760,
+      "olean_sha256": "6d0114953abe29681f8588e011060e57c131bc3064eecb52f3675ae30ecc0d15"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.SevenPortPhysicalNoncrossing",
+      "source_bytes": 14151,
+      "source_sha256": "a5b312a95931ac6e99923a2340ca48b1c524677408b524ad92b316e4fdc7f818",
+      "olean_bytes": 12084064,
+      "olean_sha256": "b56cbe367351ce70f62b00f4c64a964afcd083c8697dbdf6c4aa65877f5bae50"
+    }
+  ]
+}
