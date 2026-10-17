@@ -57,6 +57,31 @@
   },
   "experiments": [
     {
+      "name": "Uniform native repair at a red closing hexagon",
+      "classification": "KERNEL_CHECKED_GEOMETRIC_SUPPLIER_AND_NATIVE_RECONSTRUCTION",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0RedClosingNative",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0RedClosingAudit",
+      "measurements": "l0-red-closing-measurements.json",
+      "kernel_checked": [
+        "Actual marked pair and canonical same-source path readings force the local colours",
+        "Native five/six facial alternatives force the literal closing hexagon",
+        "Girth, cyclic five-edge connectivity and cubic degree parity supply exposure and injective vertices",
+        "Exact original path occurrence, rotations and six ordered exterior ports",
+        "Eight-edge cap and four-edge closing path are whole current components in one shared history",
+        "Literal larger-rim reconstruction and unchanged colours outside the two regions"
+      ],
+      "domain": "First non-shared cap corner, two actual marked pentagons, canonical source path readings, red opposite edge of the forced closing hexagon, spherical cubic cyclic-five source with at least17vertices; arbitrary exterior size.",
+      "program_checked": "One reused native40/44 source, two preserved fields, exact source cut test and red repair with contrasting blue control; no new graph/model census.",
+      "open": "Blue closing edge, other root placements, larger marked regions and universal native classwise choice.",
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_uniform_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Published opposite-pair Kempe lock retained by the existing literal native L0 repair",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge",
       "reused_repair": "L0PathPreservationObstruction.actual_repair",

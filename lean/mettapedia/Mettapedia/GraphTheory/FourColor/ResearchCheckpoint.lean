@@ -120,6 +120,7 @@ import Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit
+import Mettapedia.GraphTheory.FourColor.L0RedClosingAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -274,6 +275,25 @@ rotations, ordered path and marked face pair are independent program checks
 matched to the literal Lean data. No permanently avoided class or
 unrestricted L0 counterexample is claimed. The remaining geometric
 progress law is open.
+
+`L0RedClosingNative.marked_pair_rim_repair` now supplies a uniform
+root-one repair when the opposite edge of the forced hexagon is red.
+The actual marked two-pentagon boundary and canonical original path
+readings force all thirteen local stars. Facial lengths supply the
+hexagon; girth, ordinary cyclic-five connectivity and cubic degree parity
+exclude collisions and expose the six passive cap slots. The literal
+original path occurrence and six ordered ports are derived.
+The marked eight-edge red/blue switch leaves the rest of the exterior
+unchanged. In that same complete intermediate field, the hexagon supplies
+a four-edge red/purple path. Both selected regions are proved to be whole
+current components. Their final word has an explicit larger-rim witness.
+The outside has arbitrary size; there is no new repair table or use of
+the complete Four Colour theorem. The fifteen-root audit checks the
+geometric producer and native consumer. A preserved 40-to-44 input
+replays the repair; its contrasting blue field does not satisfy this
+branch and its analogous second component does not finish. The blue
+closing-edge case, larger marked sides and universal classwise supply
+remain open. No coverage or classical certificate count changes.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

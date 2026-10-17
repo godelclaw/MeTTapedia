@@ -1,0 +1,91 @@
+{
+  "cap_six_passive_slots_exposed": true,
+  "closing_face_length": 6,
+  "geometry_kernel_fixture": false,
+  "input_sha256": "4d70c667be9c5f0e27fc7041997132fa3dff5a9271784ecaa9b30fe1c5e33932",
+  "marked_faces": [
+    9,
+    12
+  ],
+  "native_endpoints": [
+    {
+      "hexagons": 10,
+      "pentagons": 12,
+      "spherical_rotation": true,
+      "three_vertex_connected": true,
+      "vertices": 40
+    },
+    {
+      "hexagons": 12,
+      "pentagons": 12,
+      "spherical_rotation": true,
+      "three_vertex_connected": true,
+      "vertices": 44
+    }
+  ],
+  "new_colouring_models": 0,
+  "new_graph_inputs": 0,
+  "records": [
+    {
+      "closing_colour": "red",
+      "final_word": [
+        3,
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      "first_edges": 8,
+      "literal_rim_reconstructed": true,
+      "ready": true,
+      "second_edges": 4
+    },
+    {
+      "closing_colour": "blue",
+      "final_word": [
+        3,
+        3,
+        3,
+        2,
+        3,
+        2
+      ],
+      "first_edges": 8,
+      "literal_rim_reconstructed": false,
+      "ready": false,
+      "second_edges": 13
+    }
+  ],
+  "script_sha256": "1288962a659654e769a0c3791d9ed77dff5e6e4c343f31f3e0cd44d056470a39",
+  "source_cyclic_five_cut_check": {
+    "cyclic_cuts_of_size_at_most_four": [],
+    "edge_sets_checked": 523685
+  },
+  "source_path": [
+    22,
+    23,
+    12,
+    13
+  ],
+  "trace_root": [
+    21,
+    20
+  ],
+  "trace_vertices": [
+    21,
+    22,
+    18,
+    19,
+    20,
+    27,
+    26,
+    25,
+    23,
+    12,
+    13,
+    44,
+    51
+  ],
+  "universal_L0_proved_or_refuted": false
+}

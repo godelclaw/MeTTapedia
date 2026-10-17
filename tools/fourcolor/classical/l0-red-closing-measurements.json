@@ -1,0 +1,111 @@
+{
+  "status": "KERNEL_CHECKED_UNIFORM_SCOPED_NATIVE_REPAIR",
+  "base_revision": "c0b892f4781585ae968f595a944ebc1a01f1ea19",
+  "audit": {
+    "roots": 15,
+    "declarations": 20863,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false,
+    "repair_table_dependency": false
+  },
+  "domain": "Actual root-one marked pair of pentagons, canonical same-source smaller-path readings, red opposite edge of the forced closing hexagon, spherical cubic cyclic-five source with at least17vertices; arbitrary exterior size.",
+  "conclusion": "Geometrically supplied exact native path and ports; two whole current-component switches sharing the complete intermediate field; final word purple,red,purple,blue,red,blue and literal larger-rim reconstruction.",
+  "kernel_sources": [
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingAudit.lean",
+      "source_bytes": 4047,
+      "source_sha256": "f1f5a03426808201b02c74d239a691f3c5c756527f00bc2f3d35daef62c90f09",
+      "olean_bytes": 3448,
+      "observed_source_frontend_seconds": 8.9
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingColours.lean",
+      "source_bytes": 10300,
+      "source_sha256": "6d1e7e23f55e23abcf6ebca22168fd362b64a23f27f10f04df9ef8eac60aecc5",
+      "olean_bytes": 1713992,
+      "observed_source_frontend_seconds": 25.0
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingExchange.lean",
+      "source_bytes": 18926,
+      "source_sha256": "b3f803caccc9ca5b6a5c5eea45a42f0d0196ad70d8e08ed7d87bc99d2c2d70a8",
+      "olean_bytes": 706800,
+      "observed_source_frontend_seconds": 6.5
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingNative.lean",
+      "source_bytes": 4818,
+      "source_sha256": "3547e08b17faf1aa234c550913b33fd8293bd267becee89d2f3cd7473a0ca8b7",
+      "olean_bytes": 177968,
+      "observed_source_frontend_seconds": 5.4
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingPath.lean",
+      "source_bytes": 9986,
+      "source_sha256": "da56d7e7983558e2065e334b75908a4a90b1b36b8b7de7921900df9e6a24b8c0",
+      "olean_bytes": 434376,
+      "observed_source_frontend_seconds": 5.7
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingSeparation.lean",
+      "source_bytes": 6129,
+      "source_sha256": "e1ed48d505c759eef5b224875406dc44ab69076ff1109412157c7605fb64a1ce",
+      "olean_bytes": 390952,
+      "observed_source_frontend_seconds": 6.5
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RedClosingTrace.lean",
+      "source_bytes": 8625,
+      "source_sha256": "3d7a6c87b33a97e2f12b00021d89bdd0e533e644d7f96a763e42245ce0c000b6",
+      "olean_bytes": 2021664,
+      "observed_source_frontend_seconds": 62.0
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialCubicShoreRegion.lean",
+      "source_bytes": 9387,
+      "source_sha256": "1cff55c5097f6a6fe63aab9c064760dbb882787a4cbb7deb2445325552a6bacc",
+      "olean_bytes": 258304,
+      "observed_source_frontend_seconds": 5.5
+    }
+  ],
+  "total_source_bytes": 72218,
+  "total_olean_bytes": 5707504,
+  "new_uniform_repair_table_bytes": 0,
+  "replay": {
+    "input": "l0-red-closing-input.json",
+    "input_bytes": 1648,
+    "receipt": "l0-red-closing-replay.json",
+    "native_geometry_program_checked": true,
+    "native_literal_fixture_kernel_checked": false,
+    "new_graph_inputs": 0,
+    "new_colouring_models": 0
+  },
+  "validation": {
+    "source_supplier_and_consumer": "L0RedClosingAudit",
+    "main_lane": "FourColorLane and ResearchCheckpoint;11589jobs;exit0",
+    "classical": "kernelComplete;seven assembly/audit modules against prepared pinned reference artifacts;exit0;not a fresh port rebuild",
+    "citation_imports": 140,
+    "cited_modules": 767,
+    "document": {
+      "pages": 452,
+      "pdf_links": 576,
+      "bad_internal_targets": 0,
+      "new_result_page_visually_checked": 7
+    }
+  },
+  "open": [
+    "Blue closing-edge branch",
+    "Other placements and larger marked regions",
+    "Universal native classwise selection"
+  ],
+  "credit": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "new_coverage_credit": 0,
+    "kernel_seconds_saved_credited": 0
+  }
+}

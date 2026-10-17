@@ -5281,6 +5281,39 @@ existing C/D minimum domain. The example is not a whole-class minimum or
 a permanently blocked class, and does not refute unrestricted L0 repair.
 Catalogue, certificate and coverage credits are unchanged.
 
+### A uniform repair for the red closing hexagon
+
+`L0RedClosingNative.marked_pair_rim_repair` handles the first non-shared
+corner of an actual marked pair of pentagons. The source field has the
+canonical smaller-path readings, and the opposite edge of its forced
+closing hexagon is red. The exterior has arbitrary finite size.
+
+Facial periods derive the closing edge. Properness propagates the same
+source colours through the thirteen local stars. Girth separates the
+eight cap vertices; cubic parity and cyclic five-edge connectivity expose
+all six passive slots. This excludes the remaining potential collisions
+and supplies the exact original path occurrence and ordered ports.
+
+The actual repair is two component switches: the eight-edge red/blue cap
+perimeter, followed by the four-edge red/purple path through the closing
+hexagon. `first_component` and `second_component` prove that these are
+whole current exterior components. The second uses the complete field
+produced by the first. The final word `(purple,red,purple,blue,red,blue)`
+has an explicit nine-edge larger-rim witness. All other exterior darts
+retain their values. There is no new repair table or complete Four Colour
+dependency. The source supplier and consumer have a fifteen-root audit.
+
+Run `python3 tools/fourcolor/classical/check_l0_red_closing.py --check`.
+The input and receipt are `l0-red-closing-input.json` and
+`l0-red-closing-replay.json`. They reuse one native 40/44 source and two
+previously retained fields, checking the exact rotation trace, every
+possible source cyclic cut of at most four edges, actual current
+components and literal reconstruction. The blue control's analogous
+second component has thirteen edges and does not finish. These fixture
+checks are independent program evidence; the uniform theorem is Lean
+checked. The blue branch, larger marked regions and classwise supply
+remain open. Catalogue and certificate counts are unchanged.
+
 ### A published opposite-pair lock survives the literal L0 repair
 
 `L0LockedDiagonalBridge` reads two complete dual potentials from the same
