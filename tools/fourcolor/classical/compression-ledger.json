@@ -57,6 +57,35 @@
   },
   "experiments": [
     {
+      "name": "Permanent native blocking supplies the blue boundary-free single-contact exchange",
+      "classification": "KERNEL_CHECKED_NATIVE_JOINT_LOCK_TRANSPORT_AND_SINGLE_CONTACT_SUPPLIER",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit",
+      "measurements": "l0-blue-junction-measurements.json",
+      "domain": "Same original native exterior in the blue two-pentagon source profile; geometric injectivity, exposure, spherical guards, connected eight-port outside, all-current-field original six-port noncrossing and hypothetical permanent avoidance. No successful future field or favourable cross-component is supplied.",
+      "kernel_checked": [
+        "The marked native phase is the whole actual component and fixes the entire eight-port outside",
+        "Both original six-port C/D connection pairs transport through actual paths to one shared eight-port graph",
+        "The retained tip may have return attachments; no injective contact assumption is added",
+        "Permanent avoidance supplies the lens and a whole current component meeting no original port",
+        "That component intersects the marked component in exactly one original edge",
+        "Its actual legal switch preserves properness and all six original boundary colours"
+      ],
+      "open": [
+        "Full-source component-growth transport for the uniformly supplied native exchange",
+        "Continued exchange supply",
+        "Multiple contacts and larger marked regions",
+        "Universal native L0 classwise selection"
+      ],
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Native blue-core geometry supplies the actual ordered8port outside",
       "classification": "KERNEL_CHECKED_GEOMETRIC_SOURCE_SUPPLIER",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingNative",
@@ -72,8 +101,7 @@
         "Source field restricts properly and every proper outside field has a noncrossing actual matching"
       ],
       "open": [
-        "Original six-port permanent blocking implies the two actual joined8port lock readings",
-        "Uniformly consume the forced lens as a native single-contact progress step",
+        "Full-source component-growth transport for the uniformly supplied native exchange",
         "Continued exchange supply",
         "Multiple contacts and larger marked regions",
         "Universal native L0 classwise selection"
@@ -102,10 +130,9 @@
       ],
       "program_checked": "Native40/44 geometry, thirteen-vertex trace, nine ordered ports, both actual attached readings, matching with all literal Lean inputs, current13-edge finishing component and literal larger rim. One already retained source/field; no new model or census.",
       "open": [
-        "Universal native blue-window supplier",
-        "Connection from permanent classwise blocking to these window lock hypotheses",
-        "Single-contact supply after every relevant exchange",
-        "Multiple-contact exchanges",
+        "Full-source component-growth transport for the uniformly supplied native exchange",
+        "Continued exchange supply",
+        "Multiple contacts and larger marked regions",
         "Universal native L0 classwise selection"
       ],
       "new_graph_inputs": 0,

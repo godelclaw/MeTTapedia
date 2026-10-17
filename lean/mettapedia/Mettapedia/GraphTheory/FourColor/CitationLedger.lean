@@ -88,6 +88,7 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeActualColouringGrowth
 import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeColourOnlyPeriodicity
 import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
 import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
+import Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingNative
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics

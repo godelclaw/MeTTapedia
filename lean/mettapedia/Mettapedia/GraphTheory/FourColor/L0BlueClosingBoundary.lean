@@ -178,6 +178,11 @@ def initial (C : data.toRotationSystem.EdgeColoring Color) :
   invariant i := (VertexShoreKempeTransport.sourceView data (outsideKeep data root)
     (outer data root cubic closing injective exposed) C).invariant i
 
+theorem initial_internal (C : data.toRotationSystem.EdgeColoring Color)
+    (i : InternalDart data.toRotationSystem (outsideKeep data root)) :
+    (initial data root cubic closing injective exposed C).color (.inl i) =
+      C (data.toRotationSystem.edgeOf i.val.val) := rfl
+
 theorem initial_proper (C : data.toRotationSystem.EdgeColoring Color)
     (tait : data.toRotationSystem.IsTaitEdgeColoring C) :
     IsProper (initial data root cubic closing injective exposed C) := by

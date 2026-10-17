@@ -1,9 +1,9 @@
 {
-  "status": "KERNEL_CHECKED_NATIVE_BLUE_CORE_OUTSIDE_AND_UNIFORM_SINGLE_CONTACT_GROWTH",
+  "status": "KERNEL_CHECKED_NATIVE_PERMANENT_BLOCKING_SUPPLIES_BOUNDARY_FREE_SINGLE_CONTACT_EXCHANGE",
   "base_revision": "1f288738ba72a80a7f17ed22e1282065969d48d4",
   "audit": {
-    "roots": 27,
-    "declarations": 22827,
+    "roots": 37,
+    "declarations": 23224,
     "axioms": [
       "propext",
       "Classical.choice",
@@ -60,10 +60,10 @@
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean",
-      "source_bytes": 6300,
-      "source_sha256": "c9bf9f0e1e17dde6ad8f0e638b21ff08abc904784722692dec2d566445e7e243",
-      "olean_bytes": 3768,
-      "observed_source_frontend_seconds": 13.0
+      "source_bytes": 8292,
+      "source_sha256": "da1ad03249e829cf46199f080729bc1e9f2c41aa4dd36bac754bf4df6ae23ac8",
+      "olean_bytes": 3960,
+      "observed_source_frontend_seconds": 17.0
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicFiveEightPortConnectivity.lean",
@@ -95,21 +95,49 @@
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingBoundary.lean",
-      "source_bytes": 14490,
-      "source_sha256": "2325bd4b9278a7a4f821c1d72820fb04e7ebd2ca17814f6f1a2d044b35bdf5e8",
-      "olean_bytes": 4164952,
-      "observed_source_frontend_seconds": 9.0
+      "source_bytes": 14765,
+      "source_sha256": "248277ffe1dd3738b23ea45ccd072809b596116bb563f15aa19df4da807af38d",
+      "olean_bytes": 4170280,
+      "observed_source_frontend_seconds": 11.0
     },
     {
       "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingNative.lean",
       "source_bytes": 4809,
       "source_sha256": "a8c65efecc4f1b7102f90ba347084a12d5ec8615d75d7dd5cc38eb0194f7aff8",
-      "olean_bytes": 196624,
+      "olean_bytes": 196688,
       "observed_source_frontend_seconds": 5.3
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingExchange.lean",
+      "observed_source_frontend_seconds": 6.3,
+      "source_bytes": 14494,
+      "source_sha256": "e1d2d9fbaa008916b9c5761a5fca0467b5395b4fa57ad5e93ba6c6b27a6f31ae",
+      "olean_bytes": 433568
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingRetraction.lean",
+      "observed_source_frontend_seconds": 6.2,
+      "source_bytes": 18856,
+      "source_sha256": "890fe83a32033c27a2599762e019d9710bcd9ba424c14d8efb37d91566b8f9d2",
+      "olean_bytes": 550360
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingLockTransport.lean",
+      "observed_source_frontend_seconds": 21.0,
+      "source_bytes": 19413,
+      "source_sha256": "c480af899adcfbc422c42b148fa5745e0e545bb58ca682c9b55cd0f1ae5fe850",
+      "olean_bytes": 685456
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingComponent.lean",
+      "observed_source_frontend_seconds": 7.8,
+      "source_bytes": 15285,
+      "source_sha256": "b7d6ec7e3baaf66d6c9faa378c92005185efe4ac680e184cd53d1dd24a5efd7a",
+      "olean_bytes": 381872
     }
   ],
-  "total_source_bytes": 105727,
-  "total_olean_bytes": 8303672,
+  "total_source_bytes": 176042,
+  "total_olean_bytes": 10360512,
   "new_repair_table_bytes": 0,
   "matching_basis": {
     "perfect_matchings": 105,
@@ -128,21 +156,21 @@
     "core_receipt": "l0-blue-core-replay.json"
   },
   "validation": {
-    "source_and_consumer": "L0BlueJunctionAudit;27roots;standard axioms only",
-    "main_lane": "FourColorLane and ResearchCheckpoint;11602jobs;exit0",
-    "classical": "Unchanged classical endpoint;seven assembly/audit modules checked through kernelComplete during this work, against prepared pinned reference artifacts;exit0;not a fresh port rebuild.",
-    "citation_imports": 142,
-    "cited_modules": 771,
+    "source_and_consumer": "L0BlueJunctionAudit;37roots;23224declarations;standard axioms only",
+    "main_lane": "FourColorLane and ResearchCheckpoint;11606jobs;exit0",
+    "classical": "Unchanged kernelComplete cached regression against prepared pinned reference artifacts;1job;exit0;not a fresh port rebuild.",
+    "citation_imports": 143,
+    "cited_modules": 773,
     "document": {
       "pages": 452,
       "pdf_links": 578,
       "bad_internal_targets": 0,
       "new_result_page_visually_checked": 7
-    }
+    },
+    "overview_verified_markers": 109
   },
   "open": [
-    "Original six-port permanent blocking implies the two actual joined8port lock readings",
-    "Uniformly consume the forced lens as a native single-contact progress step",
+    "Full-source component-growth transport for the uniformly supplied native exchange",
     "Continued exchange supply",
     "Multiple contacts and larger marked regions",
     "Universal native L0 classwise selection"
@@ -155,5 +183,9 @@
   },
   "native_source_supplier": "L0BlueClosingNative.marked_pair_outside",
   "native_source_domain": "Actual marked pair of pentagons at the first nonshared root, canonical same-source original path readings, blue closing edge, spherical simple cubic cyclic-five source with at least17vertices. No bounded outside or successful matching is assumed.",
-  "native_source_conclusion": "Thirteen distinct readings; exposed12vertex core; original path tip retained outside; connected complement via a closed blue matching and8port cut; complete dart occurrence; exact boundary return; proper source restriction with4purple/4red ports; noncrossing of every proper future outside field."
+  "native_source_conclusion": "Thirteen distinct readings; exposed12vertex core; original path tip retained outside; connected complement via a closed blue matching and8port cut; complete dart occurrence; exact boundary return; proper source restriction with4purple/4red ports; noncrossing of every proper future outside field.",
+  "component_base_revision": "3311ad2326f92a666b3775ed3c27d35bd28518c1",
+  "native_exchange_supplier": "L0BlueClosingComponent.permanent_exchange",
+  "native_exchange_domain": "Same original native exterior in the blue two-pentagon source profile; geometric injectivity, exposure, spherical guards, connected eight-port outside, all-current-field original six-port noncrossing and hypothetical permanent avoidance. No successful future field or favourable cross-component is supplied.",
+  "native_exchange_conclusion": "The actual first marked switch retains every outside dart; C/D native connections transport to the same eight-port outside, including possible tip returns; permanent avoidance forces a whole boundary-free red/purple component intersecting the marked red/blue component in exactly two halves of one original edge. Its legal switch preserves properness and every original port colour."
 }

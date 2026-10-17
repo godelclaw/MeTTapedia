@@ -310,9 +310,15 @@ The core's closed blue matching and the eight-port cut bound supply outside
 connectedness. The source restriction is proper with four purple and four
 red ports; every proper future outside field has a noncrossing matching.
 `L0BlueClosingBoundary.locks_supply_lens` consumes this actual geometry.
-Transport from permanently blocked original six-port fields to its four
-joint lock hypotheses remains open. The retained fixture checks both
-local readings against the actual source paths by program.
+`L0BlueClosingLockTransport.permanent_supplies_lens` now derives all four
+joint locks from permanent avoidance in the original six-port exterior.
+Both complete native fields are retained; actual path contraction handles
+arbitrary outside excursions and return attachments at the retained tip.
+`L0BlueClosingComponent.permanent_exchange` supplies the whole current
+red/purple component through the specified contact. It meets no original
+port and intersects the marked red/blue component in exactly the two
+halves of one original edge. Its legal switch preserves properness and
+all six boundary colours. No favourable cross component is an input.
 `SimpleGraph.Coloring.single_contact_cycle_grows` proves a separate
 uniform progress law: two actual colour-pair cycles sharing exactly one
 edge permit a switch that retains every other marked edge and gains at
@@ -322,8 +328,9 @@ The local incidence hypotheses are explicit; no later colouring is supplied.
 proving whole current components, a fixed original path including its
 ports, and an exact marked-component increase from eight to forty edges.
 The replay then checks the larger-rim reconstruction on that source.
-The twenty-seven-root audit excludes repair tables and complete Four Colour.
-Multiple contacts, continued exchange supply and universal classwise
+The thirty-seven-root audit excludes repair tables and complete Four Colour.
+Transporting the supplied native exchange to full-source component growth
+remains open. Multiple contacts, continued exchange supply and universal classwise
 selection remain open. These results earn no coverage or catalogue credit.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange

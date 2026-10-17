@@ -1,11 +1,13 @@
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingLens
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingNative
+import Mettapedia.GraphTheory.FourColor.L0BlueClosingComponent
 import Lean.Util.CollectAxioms
 
 /-! Audit the shared outside lens, native blue-core geometry and the
-single-contact growth law. Original six-port lock transport, repeated
-exchange supply and the treatment of multiple contacts remain open. -/
+single-contact growth law. Original six-port locks supply a boundary-free
+single-contact component in the blue two-pentagon branch. Global growth
+transport, repeated supply and multiple contacts remain open. -/
 
 open Lean Elab Command
 open Mettapedia.GraphTheory.FourColor
@@ -80,7 +82,38 @@ run_cmd do
       [``L0BlueClosingCore.marked_pair_core,
        ``L0BlueClosingBoundary.outside_noncrossing,
        ``L0BlueClosingBoundary.initial_proper,
-       ``L0BlueClosingBoundary.initial_word])]
+       ``L0BlueClosingBoundary.initial_word]),
+    (``L0BlueClosingExchange.first_component,
+      [``PartialCubicShoreRegion.chain_component]),
+    (``L0BlueClosingExchange.current_outside_fixed,[]),
+    (``L0BlueClosingRetraction.native_reach,
+      [``L0BlueClosingRetraction.core_edge,
+       ``L0BlueClosingRetraction.native_edge]),
+    (``L0BlueClosingRetraction.dart_to_outside,
+      [``L0BlueClosingExchange.current_outside_fixed]),
+    (``L0BlueClosingLockTransport.permanent_connections,
+      [``L0CanonicalObstruction.physical_mate_forced,
+       ``L0CanonicalExchangeLocks.exchange_mate_forced,
+       ``L0BlueClosingExchange.indexed_history]),
+    (``L0BlueClosingLockTransport.permanent_joined_locks,
+      [``L0BlueClosingLockTransport.connection_transports,
+       ``L0BlueClosingRetraction.native_reach,
+       ``L0BlueClosingLockTransport.port_anchor]),
+    (``L0BlueClosingLockTransport.permanent_supplies_lens,
+      [``L0BlueClosingLockTransport.permanent_joined_locks,
+       ``L0BlueClosingBoundary.locks_supply_lens]),
+    (``L0BlueClosingComponent.no_port,
+      [``L0BlueClosingLockTransport.port_anchor,
+       ``L0BlueClosingRetraction.native_reach]),
+    (``L0BlueClosingComponent.single_contact,
+      [``L0BlueClosingRetraction.native_reach,
+       ``PartialCubicShoreRegion.reversal_step]),
+    (``L0BlueClosingComponent.permanent_exchange,
+      [``L0BlueClosingLockTransport.permanent_supplies_lens,
+       ``L0BlueClosingComponent.single_contact,
+       ``L0BlueClosingComponent.no_port,
+       ``L0BlueClosingComponent.exchange_history,
+       ``L0BlueClosingComponent.boundary_fixed])]
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
   let forbidden : List Name := [
     `sorryAx,`Lean.ofReduceBool,`FourColor,`MettapediaFourColor,
@@ -117,4 +150,7 @@ run_cmd do
     one actual cross-component switch strictly grows a marked two-factor cycle. \
     The retained source example fixes the original path and grows from 8 to 40 edges. \
     No repair table or complete Four Colour theorem. \
-    Original six-port lock transport, multiple contacts and classwise selection remain open."
+    Permanent original six-port blocking supplies the shared lens and a whole boundary-free \
+    red/purple component meeting the marked component in exactly one original edge. \
+    This result is uniform in outside path length and permits returns at the retained tip. \
+    Global growth transport, repeated supply, multiple contacts and classwise selection remain open."

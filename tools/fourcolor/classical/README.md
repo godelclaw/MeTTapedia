@@ -5345,7 +5345,7 @@ not supply single contacts after subsequent moves or treat multiple contacts.
 `L0SingleContactGrowthExample` applies the law to the retained blue source.
 Lean checks the actual eight-edge cycles, their sole contact, the fixed
 original path including its ports, and exact marked-component growth
-from eight to forty edges. The twenty-seven-root audit permits only standard
+from eight to forty edges. The thirty-seven-root audit permits only standard
 axioms and excludes repair tables and the complete Four Colour theorem.
 Run `python3 tools/fourcolor/classical/check_l0_blue_junction.py --check`.
 The replay matches the literal Lean incidence and field, checks the native
@@ -5355,9 +5355,23 @@ Native fixture geometry and that final fixture reconstruction are program checks
 Run `python3 tools/fourcolor/classical/check_l0_blue_core.py --check` for
 the core's literal source correspondence, closed blue matching, actual
 eight-port cyclic return and both joined path readings. The geometric
-source theorem is kernel checked. Transporting permanent blocking in the
-original six-port exterior into the four joint locks, and consuming the
-forced lens as an unrestricted native progress step, remain open.
+source theorem is kernel checked.
+
+`L0BlueClosingLockTransport.permanent_supplies_lens` derives the four
+joint connections from permanent avoidance in the original six-port
+exterior. The two readings use actual complete fields linked by the
+marked switch. The path contraction retains arbitrary outside excursions,
+coincident contacts and returns at the old tip.
+`L0BlueClosingComponent.permanent_exchange` then supplies a whole current
+red/purple component meeting no original port and intersecting the marked
+red/blue component in exactly one original edge. Its actual switch
+preserves properness and every original boundary colour. The component
+is derived from the blocked branch, rather than selected as a premise.
+The native source profile, geometric guards and noncrossing of all
+original six-port fields remain explicit hypotheses. Existing native
+geometry supplies the core profile and exposure under its stated scope.
+Full-source growth transport for this supplied component, subsequent
+exchange supply and multiple contacts remain open.
 The input is reused; no new graph, colouring census or repair table is added.
 Universal native selection and all classical counts remain unchanged.
 
