@@ -122,6 +122,7 @@ import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit
 import Mettapedia.GraphTheory.FourColor.L0RedClosingAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit
+import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -352,7 +353,21 @@ repair reconstructs the literal rim through the same complete field.
 `indexed_trapped_forces_middle` therefore forces these two source edges
 into the same actual component under the original six-port blocking
 contract. It assumes neither a future field nor a favourable component.
-The connected-middle branch remains open.
+The connected-middle branch remains open under the unrestricted native
+source hypotheses. A separate class-selection theorem now closes its
+literal nine-contact sewn window: `L0BlueWindowSelection.reachable_ready`
+proves that every proper blue input reaches Ready in the same actual
+physical Kempe class, for every finite cubic outside whose current
+nine-contact matchings are noncrossing. The outside size is unrestricted.
+Counts refer to complete fields in one class. Sewn exchanges, wholly local
+exchanges retaining the complete outside, and common palette changes are
+proved fibre bijections. Twenty partitions and 82 exchange/zero laws,
+on sixteen local profiles and 194 counts, give an exact nonnegative
+cancellation contradicting the positive blue input count. All 102 local
+descriptions are kernel checked; no exterior colouring enumeration or
+complete Four Colour theorem is used. The actual native factorisation,
+including possible return wires, is not a premise supplied by this theorem.
+It remains to be proved before this earns native coverage credit.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

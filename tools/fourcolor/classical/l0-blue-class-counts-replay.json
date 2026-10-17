@@ -1,0 +1,81 @@
+{
+  "actual_input_outside_mates": [
+    [
+      7,
+      6,
+      3,
+      2,
+      4,
+      5,
+      1,
+      0,
+      8
+    ],
+    [
+      0,
+      1,
+      2,
+      3,
+      8,
+      7,
+      6,
+      5,
+      4
+    ],
+    [
+      8,
+      6,
+      5,
+      4,
+      3,
+      2,
+      1,
+      7,
+      0
+    ]
+  ],
+  "balance_rows": 102,
+  "blue_profile": 9,
+  "certificate_source_sha256": "a706672a769c2ed80a95f6a5c9e48c9cda5f134af0e5a4a21624ce451c829f75",
+  "classification": "EXACT_STATIC_COUNT_ARITHMETIC_AND_LITERAL_SOURCE_REPLAY",
+  "count_variables": 194,
+  "distinguished_variable": 7,
+  "exact_nonnegative_cancellation": true,
+  "input_sha256": "4d70c667be9c5f0e27fc7041997132fa3dff5a9271784ecaa9b30fe1c5e33932",
+  "instruction_source_sha256": "356603e6407d550a9d45faad096665b4a1a0eafe67d725459df54318981a44c8",
+  "kernel_selection_theorem": "L0BlueWindowSelection.reachable_ready",
+  "local_native_vertices": 9,
+  "local_profiles": 16,
+  "native_series_incidence_equality": true,
+  "native_source_factorisation_kernel_checked": false,
+  "new_colouring_models": 0,
+  "new_colouring_orbit_tables": 0,
+  "new_graph_inputs": 0,
+  "nonnegative_slack_terms": 69,
+  "ordered_nine_contact_return": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    0
+  ],
+  "outside_connected": true,
+  "outside_vertices": 27,
+  "row_kinds": {
+    "local_equal": 4,
+    "local_ready": 3,
+    "partition": 20,
+    "sewn_equal": 34,
+    "sewn_ready": 41
+  },
+  "same_source_field_supplies_blue_input": true,
+  "script_sha256": "ce0c98d23834ba627e9a0444169d0290e5cd1725514581bd2e9fd675e061a0e3",
+  "source_patch_ports_exposed": true,
+  "source_patch_vertices": 13,
+  "source_vertices": 40,
+  "universal_native_L0_proved": false
+}

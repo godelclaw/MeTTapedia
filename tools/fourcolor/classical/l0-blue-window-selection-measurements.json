@@ -1,0 +1,183 @@
+{
+  "classification": "KERNEL_CHECKED_UNIFORM_CLASS_SELECTION_FOR_LITERAL_NINE_CONTACT_SEWN_BLUE_WINDOW",
+  "theorem": "L0BlueWindowSelection.reachable_ready",
+  "audit": "L0BlueWindowSelectionAudit",
+  "scope": {
+    "local_vertices": 9,
+    "seam_contacts": 6,
+    "outside_contacts": 9,
+    "native_boundary_ports": 6,
+    "outside_size_bound": null,
+    "outside_hypotheses": [
+      "finite cubic port tangle",
+      "actual nine-contact matching noncrossing for every proper current outside field"
+    ],
+    "input": "one complete proper field with the exact literal blue local and outside observations",
+    "output": "proper finishing field and physical history from that same input",
+    "native_source_factorisation_kernel_checked": false,
+    "universal_native_L0_proved": false
+  },
+  "proof_schemes": [
+    "partition one physical class by its actual outside matching",
+    "compatible sewn-region exchange fibre bijection",
+    "wholly local exchange retaining the entire outside",
+    "common-palette exchange preserving actual matching under pair conjugacy",
+    "nonnegative finite-count cancellation"
+  ],
+  "finite_base": {
+    "profiles": 16,
+    "count_variables": 194,
+    "balance_rows": 102,
+    "partition_rows": 20,
+    "sewn_equal_rows": 34,
+    "local_equal_rows": 4,
+    "sewn_ready_zero_rows": 41,
+    "local_ready_zero_rows": 3,
+    "data_encoding": "flat packed Nat arrays; checked descriptions and arithmetic"
+  },
+  "audit_result": {
+    "roots": 25,
+    "declarations": 11543,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false,
+    "old_repair_table_dependency": false
+  },
+  "measured_frontend_seconds": {
+    "exact_count_arithmetic": 2.5,
+    "local_patch_profiles": 4.7,
+    "all102local_descriptions": 60,
+    "selection_assembly": 2.9,
+    "audit": 9
+  },
+  "local_description_peak_lean_RSS_MiB": 3811,
+  "sources": [
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeClassCounting.lean",
+      "bytes": 15334,
+      "sha256": "c360e03daf46aedad9d8821d47293677610aa928d0fcbef2b2532b7aa941606a",
+      "olean_bytes": 310008
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeSewnCount.lean",
+      "bytes": 16976,
+      "sha256": "c8898ee28d4d10726a2150b8b1566be34399a8badff1e53c5199bad009829f80",
+      "olean_bytes": 802928
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeLocalCount.lean",
+      "bytes": 7216,
+      "sha256": "12c47e5794e8f8411fd399a3a4557b6103443082e85ca5b375ed9a4b1564d0e2",
+      "olean_bytes": 239512
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempePaletteCount.lean",
+      "bytes": 6803,
+      "sha256": "33af550cf4effc17dc4f1ea088b76b96f277ca9d803146511ea7f6142c40c33a",
+      "olean_bytes": 222272
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/FiniteObservationCount.lean",
+      "bytes": 1079,
+      "sha256": "7e62655a13428c6e9d86474b3fd54bd36d6a44c4d2df27b824da4fe104ce7ca5",
+      "olean_bytes": 26376
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/FiniteCountCancellation.lean",
+      "bytes": 2311,
+      "sha256": "e8a9110c70b6eb193b8512a92fb2d912fdd99e5547d44117c4e0bd8d74c0b462",
+      "olean_bytes": 100288
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/BoundaryMatchingEnumeration.lean",
+      "bytes": 5298,
+      "sha256": "2793f31f2e067d7c1d03f6a53bd5c8e13e3fb10917f07d5b71df27a725b515d6",
+      "olean_bytes": 322832
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueCountCertificate.lean",
+      "bytes": 6493,
+      "sha256": "a706672a769c2ed80a95f6a5c9e48c9cda5f134af0e5a4a21624ce451c829f75",
+      "olean_bytes": 916848
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueWindow.lean",
+      "bytes": 5701,
+      "sha256": "170036d68fe9068b9b373888c5ad1715fe07ebcc7072612ff343d864068f733a",
+      "olean_bytes": 492920
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueCountRows.lean",
+      "bytes": 10158,
+      "sha256": "356603e6407d550a9d45faad096665b4a1a0eafe67d725459df54318981a44c8",
+      "olean_bytes": 1464176
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BluePhysicalCounts.lean",
+      "bytes": 10906,
+      "sha256": "315dabd6e69bdbcde3f3a64aed2da531b718ae6c43ccc593337689fa1fb9c9dc",
+      "olean_bytes": 612168
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueCountTransport.lean",
+      "bytes": 5830,
+      "sha256": "20c13af1d5f74cb70bbf702b3aea90835f04d4b71e5b0b7ca33a504fcdfde749",
+      "olean_bytes": 190328
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueCountExchangeLaws.lean",
+      "bytes": 8632,
+      "sha256": "e78e83cfc325fd92fef3c5688506a367bd88424a07ceeddb2286f6ed9f76f1bc",
+      "olean_bytes": 168384
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueWindowSelection.lean",
+      "bytes": 5731,
+      "sha256": "a7618c3359a1cf34c372e5afb8c4e9c056514efe6af1235279ea6fb9394ad4f2",
+      "olean_bytes": 161104
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueWindowSelectionAudit.lean",
+      "bytes": 5473,
+      "sha256": "a44521c29d842bed984dc03c9a3813f844f05829ca86c6b6cc5a1d34f5a9d0c6",
+      "olean_bytes": 3568
+    }
+  ],
+  "total_source_bytes": 113941,
+  "total_olean_bytes": 6033712,
+  "replay": "l0-blue-class-counts-replay.json",
+  "new_graph_inputs": 0,
+  "new_colouring_models": 0,
+  "new_colouring_orbit_tables": 0,
+  "credited_compression": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "classical_counts": {
+    "configurations": 633,
+    "original_certificate_dependencies": 629,
+    "independent_member_checks_replaced": 336,
+    "rules": 32
+  },
+  "method_reference": {
+    "title": "Coloring count cones of planar graphs",
+    "authors": [
+      "Zdenek Dvorak",
+      "Bernard Lidicky"
+    ],
+    "version": "arXiv:1907.04066v2",
+    "section": "2",
+    "url": "https://arxiv.org/html/1907.04066v2#S2",
+    "use": "Established block-count principle; no conjectural cone exclusion imported."
+  },
+  "integration_checks": {
+    "full_lane": "FourColorLane and ResearchCheckpoint passed; 11625 jobs",
+    "document_status": "118 verified citations; citation ledger current",
+    "living_pdf": "454 pages; new result visually checked; zero broken internal links",
+    "classical_regression": "kernelComplete stopped before proof replay: prepared FourColor.Complete artifact missing",
+    "classical_sources_changed": false
+  }
+}

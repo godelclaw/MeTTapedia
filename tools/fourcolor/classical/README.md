@@ -5418,6 +5418,43 @@ about these two fields, not a kernel-certified obstruction or a claim
 about every history in their Kempe class. A literal rim repair remains
 available; permanent blocking and failure of L0 are not exhibited.
 
+### One blue window reaches finishing within its own physical class
+
+`L0BlueWindowSelection.reachable_ready` proves a class-selection law for
+the literal nine-vertex native patch sewn to a finite cubic outside with
+nine ordered contacts. Every proper blue input reaches `L0RimCoclosure.Ready`
+in its original physical Kempe class. The outside can have arbitrary size;
+its actual matching must be noncrossing for every current proper field.
+No favourable future colouring or independent matching is assumed.
+
+The argument uses the established
+[block-count reducibility principle](https://arxiv.org/html/1907.04066v2#S2),
+refining counts by the local field and one original Kempe class. The
+sewn, wholly local and common-palette exchanges are actual fibre
+bijections. Wholly local exchanges preserve the complete outside, including
+observations of other colour pairs. Twenty partitions and 82 exchange or
+zero-count laws force the blue input count to vanish in a permanently
+blocked class. A literal blue input gives a positive count.
+
+The finite base consists of sixteen local profiles, 194 count variables
+and 102 balance descriptions. Their arithmetic checks in 2.5 seconds;
+all local descriptions check in about one minute. The source descriptions
+are flat packed natural-number arrays. This proof enumerates neither the
+outside's colourings nor its Kempe classes. Applications reuse the theorem
+without rerunning the discovery linear programme.
+
+Run `python3 tools/fourcolor/classical/check_l0_blue_class_counts.py --check`.
+The replay independently checks exact count cancellation and the preserved
+source's complete nine-contact decomposition and same blue input field.
+It adds no graph, colouring model or colouring orbit table. The
+25-root dependency audit finds only standard axioms and excludes complete
+Four Colour, old repair tables and the earlier blue preparation theorem.
+
+The theorem concerns actual sewn port tangles. Transport from the original
+native geometry, including return wires, remains open. It proves no new
+global occurrence supply, strict reduction or runtime bound. The
+633/629/336/32 ledger is unchanged.
+
 ### A published opposite-pair lock survives the literal L0 repair
 
 `L0LockedDiagonalBridge` reads two complete dual potentials from the same

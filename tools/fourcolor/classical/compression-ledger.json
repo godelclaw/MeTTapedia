@@ -57,6 +57,43 @@
   },
   "experiments": [
     {
+      "name": "Blue-window selection by reversible counts in one actual Kempe class",
+      "classification": "KERNEL_CHECKED_UNIFORM_CLASS_SELECTION_FOR_LITERAL_NINE_CONTACT_SEWN_BLUE_WINDOW",
+      "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueWindowSelection",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit",
+      "measurements": "l0-blue-window-selection-measurements.json",
+      "replay": "l0-blue-class-counts-replay.json",
+      "kernel_checked": [
+        "Exact complete-field fibre bijections for sewn, local and common-palette exchanges",
+        "Twenty actual-observation partitions and82exchange or zero-count laws",
+        "All102local descriptions and nonnegative count cancellation",
+        "Every literal blue input in the stated nine-contact sewn class reaches finishing with an actual same-class history"
+      ],
+      "finite_base": {
+        "profiles": 16,
+        "count_variables": 194,
+        "balance_rows": 102,
+        "partition_rows": 20,
+        "sewn_equal_rows": 34,
+        "local_equal_rows": 4,
+        "sewn_ready_zero_rows": 41,
+        "local_ready_zero_rows": 3,
+        "data_encoding": "flat packed Nat arrays; checked descriptions and arithmetic"
+      },
+      "open": [
+        "Native geometric factorisation, including returning contacts",
+        "Independent occurrence supply beyond this blue window",
+        "Universal native L0 selection, coverage and termination"
+      ],
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0,
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_colouring_orbit_tables": 0
+    },
+    {
       "name": "Blue closing-cycle preparation composes with the exact red repair, forcing a joint connection in every blocked class",
       "classification": "KERNEL_CHECKED_NATIVE_BLUE_REPAIR_OR_MIDDLE_CONNECTION",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation",
