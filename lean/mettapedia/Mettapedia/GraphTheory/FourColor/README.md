@@ -232,6 +232,15 @@ two current component switches. It performs no colouring or history search
 and claims no kernel certification of that literal fixture. Classifying
 all minima into this branch or another successful branch remains open.
 
+The [orientation replay](../../../../../tools/fourcolor/classical/l0-cap-orientation-obstruction.json)
+also checks the retained 40-to-44 site in both path directions and both
+global embedding orientations. No exact cap is present: the required
+joining edge is missing at each possible aligned root. The larger targets
+are explicitly isomorphic while fixing every outside vertex and retaining
+cyclic stars up to the global mirror. Thus recolouring or reversing this
+same site cannot supply this particular cap. This is an independent program
+check limiting the family; it does not refute unrestricted L0 selection.
+
 ## Current proof plan — 1 October 2026
 
 Start with the [compositional proof-plan guide](../../../../../papers/benxiv/fourcolor-compositional/README.md).

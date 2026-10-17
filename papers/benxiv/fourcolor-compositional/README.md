@@ -74,6 +74,13 @@ checks one retained graph and two actual switches, without a colouring or
 history search. The other root placements and larger marked regions remain
 the coverage obligation; no catalogue entry is removed.
 
+The [exact orientation check](../../../tools/fourcolor/classical/l0-cap-orientation-obstruction.json)
+shows why another branch is necessary. On the retained 40-to-44 site,
+neither path direction nor a global mirror supplies the cap's joining edge.
+The target correspondence fixes the entire exterior. This failure is
+independent of colouring; it rules out covering all native sites with this
+cap alone, while leaving the global L0 contract open.
+
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the
