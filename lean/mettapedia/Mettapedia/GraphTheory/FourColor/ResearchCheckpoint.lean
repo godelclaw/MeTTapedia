@@ -134,6 +134,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
 import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundaryAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeMinimumFaceCyclesAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1578,4 +1579,15 @@ so its actual facial trails are simple cycles, with exact ordered darts
 and edge supports. The shore need not be cubic. Transporting the native
 minimum cut to this exact carrier, placing all its ports on the required
 boundary and constructing the inward cut remain open.
+-/
+
+/-!
+Both native minimum induced shores now inherit the exact first-return
+rotation and canonical simple facial cycles. Original vertex labels,
+darts, reversal, rotation and ambient edge labels are preserved by explicit
+equivalences. Connectedness and cycle witnesses independently exclude
+isolated vertices; the already supplied actual edge-deletion paths give
+bridge-freeness on the retained carrier. No extra embedding or favourable
+colouring premise is introduced. The all-cut-port boundary and actual
+inward peeling remain open, as does universal L0 selection.
 -/

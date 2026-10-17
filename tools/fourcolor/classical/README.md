@@ -65,11 +65,14 @@ boundary-cycle extraction. That theorem alone supplies no boundary
 cycle, inward cut or successful L0 exchange.
 
 The [subcubic boundary receipt](subcubic-shore-boundary-measurements.json)
-records simple cycles for the actual facial trails of a connected
-bridge-free first-return shore. No cubicity is imposed on its boundary
-vertices. Ordered darts, full edge support and original cubic consumers
-are retained. The native minimum-to-this-carrier bridge, placement of all
-cut ports on one boundary and inward peeling remain separate obligations.
+records the shared degree-at-most-three facial-cycle law. The
+[native induced-shore receipt](l0-native-minimum-face-cycles-measurements.json)
+now discharges its carrier and bridge-free premises on both minimum
+shores. Explicit vertex/dart equivalences retain original labels, reversal
+and first-return rotation. The source supplies nonempty cycles and all
+consumed geometry, returning exact canonical facial cycles on its induced
+graphs. Placing all cut ports on the required boundary and constructing
+the inward cut remain open; no successful L0 selection is claimed.
 
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual

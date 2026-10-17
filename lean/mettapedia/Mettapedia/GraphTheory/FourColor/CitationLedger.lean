@@ -101,7 +101,7 @@ import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
-import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry
+import Mettapedia.GraphTheory.FourColor.L0NativeMinimumFaceCycles
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
@@ -133,7 +133,6 @@ import Mettapedia.GraphTheory.FourColor.SphericalFrozenFaceReduction
 import Mettapedia.GraphTheory.FourColor.SphericalPathCountSweep
 import Mettapedia.GraphTheory.FourColor.StateCompression
 import Mettapedia.GraphTheory.FourColor.StoppedRowColourTransport
-import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundary
 import Mettapedia.GraphTheory.FourColor.ThreeTwoChoiceKempe
 import Mettapedia.GraphTheory.FourColor.ThreeTwoFaceRepair
 import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination
