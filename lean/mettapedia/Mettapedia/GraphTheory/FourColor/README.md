@@ -55,10 +55,17 @@ a pentagon. A signed incidence argument on the literal edge carrier then
 forces another pentagon in that same side. A two-face side supplies an
 actual adjacent pentagon pair and shared dart; otherwise at least three
 faces remain. No small minimum or favourable source colouring is assumed.
-Original-path alignment with the pair repair laws and useful exchanges
-for larger sides remain open. The [audit](L0MinimumEndFacesAudit.lean)
-excludes complete Four Colour and the scoped family repair consumers;
-this is a general necessary shape, not universal L0 selection.
+The [three-position theorem](L0MinimumPairPositions.lean) locates the
+shared edge away from the two edges at the original path end. Its
+[graph-backed consumer](L0MinimumGraphPath.lean) retains all twelve
+original path darts, all six ordered ports and the same proper source
+field in the last, middle or first repair trace. The middle placement
+uses the reversed shared dart. No alternative path or colouring is
+chosen. The [20-root audit](L0MinimumGraphPathAudit.lean) excludes
+complete Four Colour and the scoped repair consumers. Transporting an
+entire repair history through the complementary shore, deriving the
+remaining native geometric repair guards, and exchanges for larger
+sides remain open; this necessary supply is not universal L0 selection.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:

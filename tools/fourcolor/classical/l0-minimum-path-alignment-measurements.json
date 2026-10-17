@@ -1,0 +1,39 @@
+{
+  "classification": "Kernel-checked source-relative pair positions, exact original path and same-field transport, with independent native minimum supplier",
+  "kernel_theorem": "L0MinimumGraphPath.trapped_class_supplies_aligned_pair_or_larger_minimum",
+  "kernel_audit": "L0MinimumGraphPathAudit",
+  "kernel_audit_roots": 20,
+  "audited_declarations": 22866,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "scoped_repair_consumers_used": false,
+  "new_colouring_tables": 0,
+  "shared_edge_positions": 3,
+  "original_path_darts_retained": 12,
+  "ordered_ports_retained": 6,
+  "same_full_source_field_retained": true,
+  "small_minimum_assumed": false,
+  "successful_choice_assumed": false,
+  "lean_source_bytes": 32756,
+  "fresh_build_seconds": {
+    "position_supplier": 3.7,
+    "original_path_alignment": 3.5,
+    "repair_trace_alignment": 9.9,
+    "graph_backing_and_native_supplier": 6.3,
+    "audit": 9.7
+  },
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "open": [
+    "Entire compatible repair-history transport through the complementary shore",
+    "Remaining native geometric repair guards",
+    "Useful compatible exchange or strict reached progress for a minimum with at least three faces",
+    "Universal native classwise L0 contract"
+  ],
+  "universal_L0_proved": false
+}

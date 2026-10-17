@@ -102,7 +102,7 @@ import Mettapedia.GraphTheory.FourColor.L0IsolatedPentagonSource
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MarkedPairNativeRepair
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative
-import Mettapedia.GraphTheory.FourColor.L0MinimumEndFaces
+import Mettapedia.GraphTheory.FourColor.L0MinimumGraphPath
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction

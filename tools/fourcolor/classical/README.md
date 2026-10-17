@@ -25,9 +25,12 @@ and another pentagon in the same facial side. A two-face side gives an
 actual shared dart and adjacent pentagons; otherwise at least three faces
 remain. The proof uses the same marked partner and exact face returns.
 Literal signed incidence counting proves parity without a colouring
-table. This supplies no successful exchange: original-path alignment and
-the larger-region branch remain open. No catalogue or dependency credit
-is claimed.
+table. The [path-alignment receipt](l0-minimum-path-alignment-measurements.json)
+now records all three possible shared-edge positions and the literal
+original path and six ordered ports in the corresponding repair traces.
+The same complete source colouring is transported. Entire repair-history
+transfer, the remaining native geometric repair guards and the larger-region
+branch remain open. No catalogue or dependency credit is claimed.
 
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)
 checks a native 78-to-82 L0 site in an existing isolated-pentagon fixture.

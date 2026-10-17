@@ -195,17 +195,15 @@ theorem trapped_class_supplies_two_pentagon_minimum
     RotationAlternatingFaceParity.another_pentagon (source O) sphere.spherical.cubic w.full w.faces lengths active
       (sector O 5) ((membership 5).mpr rfl) pentagon⟩
 
-/-- A connected two-face marked side is an actual adjacent pentagon pair.
-The shared dart and both facial lengths are reconstructed from its faces. -/
-theorem pair_root_of_two_faces (w : Witness O initial base)
+/-- Connectivity of a literal two-face side supplies an oriented shared
+dart with the requested two actual face readings. -/
+theorem shared_dart_of_two_faces (w : Witness O initial base)
     (f g : OrbitFace (source O)) (insideF : f∈w.faces) (insideG : g∈w.faces)
-    (different : f≠g) (small : w.faces.card=2)
-    (fiveF : (orbitFaceDarts (source O) f).card=5)
-    (fiveG : (orbitFaceDarts (source O) g).card=5) :
+    (different : f≠g) (small : w.faces.card=2) :
     ∃ root : (source O).D,
-      w.faces={dartOrbitFace (source O) ((source O).rho root),dartOrbitFace (source O) root} ∧
-      ((source O).faceOrbit ((source O).rho root)).card=5 ∧
-      ((source O).faceOrbit root).card=5 := by
+      dartOrbitFace (source O) root=f ∧
+      dartOrbitFace (source O) ((source O).alpha root)=g ∧
+      w.faces={dartOrbitFace (source O) ((source O).rho root),dartOrbitFace (source O) root} := by
   classical
   have subset : ({f,g} : Finset _)⊆w.faces := by
     intro h hh
@@ -230,9 +228,26 @@ theorem pair_root_of_two_faces (w : Witness O initial base)
   obtain ⟨root,left,right⟩ := RotationFaceDual.dart_of_adj (source O) adjacent
   have rotated : dartOrbitFace (source O) ((source O).rho root)=g :=
     (GoertzelV24FaceDualConnectedness.dartOrbitFace_alpha_eq_dartOrbitFace_rho (source O) root).symm.trans right
-  refine ⟨root,?_,?_,?_⟩
-  · rw [rotated,left,Finset.pair_comm]
-    exact pairEquals.symm
+  refine ⟨root,left,right,?_⟩
+  rw [rotated,left,Finset.pair_comm]
+  exact pairEquals.symm
+
+/-- A connected two-face marked side is an actual adjacent pentagon pair.
+The shared dart and both facial lengths are reconstructed from its faces. -/
+theorem pair_root_of_two_faces (w : Witness O initial base)
+    (f g : OrbitFace (source O)) (insideF : f∈w.faces) (insideG : g∈w.faces)
+    (different : f≠g) (small : w.faces.card=2)
+    (fiveF : (orbitFaceDarts (source O) f).card=5)
+    (fiveG : (orbitFaceDarts (source O) g).card=5) :
+    ∃ root : (source O).D,
+      w.faces={dartOrbitFace (source O) ((source O).rho root),dartOrbitFace (source O) root} ∧
+      ((source O).faceOrbit ((source O).rho root)).card=5 ∧
+      ((source O).faceOrbit root).card=5 := by
+  obtain ⟨root,left,right,pair⟩ := shared_dart_of_two_faces O initial base w
+    f g insideF insideG different small
+  have rotated : dartOrbitFace (source O) ((source O).rho root)=g :=
+    (GoertzelV24FaceDualConnectedness.dartOrbitFace_alpha_eq_dartOrbitFace_rho (source O) root).symm.trans right
+  refine ⟨root,pair,?_,?_⟩
   · rw [← orbitFaceDarts_dartOrbitFace_eq_faceOrbit,rotated]
     exact fiveG
   · rw [← orbitFaceDarts_dartOrbitFace_eq_faceOrbit,left]
