@@ -88,6 +88,7 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeActualColouringGrowth
 import Mettapedia.GraphTheory.FourColor.GoertzelV24TubeColourOnlyPeriodicity
 import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
 import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
+import Mettapedia.GraphTheory.FourColor.L0BlueClosingLens
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
@@ -101,6 +102,7 @@ import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
 import Mettapedia.GraphTheory.FourColor.L0RedClosingNative
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
+import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit

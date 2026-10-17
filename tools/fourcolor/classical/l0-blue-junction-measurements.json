@@ -1,0 +1,112 @@
+{
+  "status": "KERNEL_CHECKED_EXPLICIT_WINDOW_LENS_AND_UNIFORM_SINGLE_CONTACT_GROWTH",
+  "base_revision": "1f288738ba72a80a7f17ed22e1282065969d48d4",
+  "audit": {
+    "roots": 13,
+    "declarations": 11856,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false,
+    "repair_table_dependency": false
+  },
+  "uniform_law": "A whole cross-colour component sharing exactly one edge with a marked two-factor cycle strictly grows its marked component after the switch, preserving every other old edge and adding two distinct new edges. Cycle deletion supplies connectivity; local star incidences remain explicit.",
+  "lens_domain": "One actual proper cubic nine-port field, stated ordered word, same actual outside paths in both specified local attachments, noncrossing and four locked endpoint connections. Outside size and path lengths are unrestricted; contacts need not be injective.",
+  "kernel_fixture": "Whole source eight-edge cycles, unique contact, actual cross-component switch, fixed old path including cut edges, and exact marked-component cardinalities 8 and40.",
+  "program_fixture": "Native40/44 geometry, thirteen-vertex trace, nine ordered ports, both actual attached readings, matching with all literal Lean inputs, current13-edge finishing component and literal larger rim. One already retained source/field; no new model or census.",
+  "kernel_sources": [
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/CycleVertexDeletion.lean",
+      "source_bytes": 1867,
+      "source_sha256": "0ce9fdc340df376f120a643ea0ab75a12bf924933d7be207b16663a25ec22638",
+      "olean_bytes": 99232,
+      "observed_source_frontend_seconds": 1.5
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/Kempe/SingleContactGrowth.lean",
+      "source_bytes": 10147,
+      "source_sha256": "50698245cf38227510cef31a5216f63c7a54ee9195541b235db768c23a468fe3",
+      "olean_bytes": 245144,
+      "observed_source_frontend_seconds": 2.0
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/AlternatingLens.lean",
+      "source_bytes": 6818,
+      "source_sha256": "681e8774d06ab29057baeb6e53e38e90e7c08bd98392f5ccd2fcbcaf2fc104db",
+      "olean_bytes": 425280
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/AlternatingLensTransport.lean",
+      "source_bytes": 6217,
+      "source_sha256": "4d30a0471c86b1d3cffdc02d28bb6ce7a413b05f1f5a9e6b7ed7477475f436d0",
+      "olean_bytes": 106920,
+      "observed_source_frontend_seconds": 2.9
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingLens.lean",
+      "source_bytes": 7003,
+      "source_sha256": "104c3b335ef9ee30e8508f9c3dd5ac0307c91dbb17091eba3664e00074fa1a30",
+      "olean_bytes": 197720,
+      "observed_source_frontend_seconds": 4.2
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SingleContactGrowthExample.lean",
+      "source_bytes": 10089,
+      "source_sha256": "80b67fed606652157af6be1ae39828ece5defda761a684b8c0fe49d821412add",
+      "olean_bytes": 982392,
+      "observed_source_frontend_seconds": 14.0
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean",
+      "source_bytes": 3990,
+      "source_sha256": "5be37c9eab1823d558737c0d8109f5164265945bda292b6cb7dccb2c501a8716",
+      "olean_bytes": 3632,
+      "observed_source_frontend_seconds": 5.1
+    }
+  ],
+  "total_source_bytes": 46131,
+  "total_olean_bytes": 2060320,
+  "new_repair_table_bytes": 0,
+  "matching_basis": {
+    "perfect_matchings": 105,
+    "generator_completeness_kernel_proved": true,
+    "scope": "Eight active boundary contacts; no claim of bounded whole-map state."
+  },
+  "replay": {
+    "script": "check_l0_blue_junction.py",
+    "receipt": "l0-blue-junction-replay.json",
+    "reused_input": "l0-red-closing-input.json",
+    "new_graph_inputs": 0,
+    "new_colouring_models": 0,
+    "native_geometry_kernel_fixture": false,
+    "final_fixture_rim_reconstruction_kernel_checked": false
+  },
+  "validation": {
+    "source_and_consumer": "L0BlueJunctionAudit;13 roots;standard axioms only",
+    "main_lane": "FourColorLane and ResearchCheckpoint;11596jobs;exit0",
+    "classical": "kernelComplete;seven assembly/audit modules against prepared pinned reference artifacts;exit0;not a fresh port rebuild",
+    "citation_imports": 142,
+    "cited_modules": 770,
+    "document": {
+      "pages": 452,
+      "pdf_links": 578,
+      "bad_internal_targets": 0,
+      "new_result_page_visually_checked": 7
+    }
+  },
+  "open": [
+    "Universal native blue-window supplier",
+    "Connection from permanent classwise blocking to these window lock hypotheses",
+    "Single-contact supply after every relevant exchange",
+    "Multiple-contact exchanges",
+    "Universal native L0 classwise selection"
+  ],
+  "credit": {
+    "catalogue_entries_removed": 0,
+    "original_certificate_dependencies_removed": 0,
+    "new_coverage_credit": 0,
+    "kernel_seconds_saved_credited": 0
+  }
+}

@@ -5314,6 +5314,35 @@ checks are independent program evidence; the uniform theorem is Lean
 checked. The blue branch, larger marked regions and classwise supply
 remain open. Catalogue and certificate counts are unchanged.
 
+### A shared blue-window lens and single-contact growth
+
+`L0BlueClosingLens.locked_readings_supply_lens` uses one actual nine-port
+outside field for both local attachments. Four locked connections and
+noncrossing force a particular red/purple lens. The transport preserves
+exact joint reachability, allows coincident contacts and places no bound
+on outside path length. Its native window supplier remains open.
+
+`SimpleGraph.Coloring.single_contact_cycle_grows` proves a uniform exchange
+law. When two actual colour-pair cycles share exactly one edge, the
+cross-component switch puts every other marked edge and two new edges
+in one strictly larger component. Removing a vertex from the old cycle
+supplies connectedness; the local star hypotheses are explicit. There is
+no assumed future colouring or progressing component. The theorem does
+not supply single contacts after subsequent moves or treat multiple contacts.
+
+`L0SingleContactGrowthExample` applies the law to the retained blue source.
+Lean checks the actual eight-edge cycles, their sole contact, the fixed
+original path including its ports, and exact marked-component growth
+from eight to forty edges. The thirteen-root audit permits only standard
+axioms and excludes repair tables and the complete Four Colour theorem.
+Run `python3 tools/fourcolor/classical/check_l0_blue_junction.py --check`.
+The replay matches the literal Lean incidence and field, checks the native
+40/44 geometry and both attached readings, then reconstructs the larger
+rim after the closed switch and a current thirteen-edge red/blue component.
+Native geometry and that final fixture reconstruction are program checks.
+The input is reused; no new graph, colouring census or repair table is added.
+Universal native selection and all classical counts remain unchanged.
+
 ### A published opposite-pair lock survives the literal L0 repair
 
 `L0LockedDiagonalBridge` reads two complete dual potentials from the same

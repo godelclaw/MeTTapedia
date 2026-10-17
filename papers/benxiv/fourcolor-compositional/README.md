@@ -96,6 +96,28 @@ different red/purple component at the same first intermediate field
 reconstructs the literal larger rim. That alternative is checked in the
 same module and replay.
 
+The [single-contact law](../../../lean/mettapedia/Mettapedia/GraphTheory/Kempe/SingleContactGrowth.lean)
+gives a uniform progress mechanism for interacting cycles. If two actual
+colour-pair cycles share exactly one edge, switching one puts every other
+edge of the marked cycle and two new edges in one strictly larger component.
+The [blue-window lens](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueClosingLens.lean)
+retains the same actual outside field in two local attachments and forces
+one such junction under its explicit window hypotheses. Outside paths
+have arbitrary length. Supplying that window for every native occurrence
+and handling multiple contacts remain open.
+
+The [retained example](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SingleContactGrowthExample.lean)
+kernel-checks the whole components, fixes the original path including its
+ports, and enlarges the marked component from eight to forty edges.
+The [replay](../../../tools/fourcolor/classical/l0-blue-junction-replay.json)
+checks its native 40/44 geometry, correspondence with both attachments,
+and subsequent literal larger-rim reconstruction. These fixture geometry
+and reconstruction checks remain program evidence. The
+[thirteen-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueJunctionAudit.lean)
+uses only standard axioms, with no repair table or complete Four Colour
+dependency. Repeated exchange supply and universal classwise selection
+are still unproved; no coverage entry or certificate dependency is removed.
+
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

@@ -57,6 +57,35 @@
   },
   "experiments": [
     {
+      "name": "Shared blue-window lens and strict single-contact component growth",
+      "classification": "KERNEL_CHECKED_EXPLICIT_WINDOW_LENS_AND_UNIFORM_SINGLE_CONTACT_GROWTH",
+      "kernel_module": "Mettapedia.GraphTheory.Kempe.SingleContactGrowth",
+      "audit_module": "Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit",
+      "measurements": "l0-blue-junction-measurements.json",
+      "replay": "l0-blue-junction-replay.json",
+      "kernel_checked": [
+        "Shared actual outside paths force a unique noncrossing lens under explicit window locks",
+        "Actual whole-component switch with one contact strictly enlarges a marked cycle",
+        "Cycle deletion derives the required connectedness at arbitrary length",
+        "Retained source consumer fixes the old path and ports and proves exact8-to40growth"
+      ],
+      "program_checked": "Native40/44 geometry, thirteen-vertex trace, nine ordered ports, both actual attached readings, matching with all literal Lean inputs, current13-edge finishing component and literal larger rim. One already retained source/field; no new model or census.",
+      "open": [
+        "Universal native blue-window supplier",
+        "Connection from permanent classwise blocking to these window lock hypotheses",
+        "Single-contact supply after every relevant exchange",
+        "Multiple-contact exchanges",
+        "Universal native L0 classwise selection"
+      ],
+      "new_graph_inputs": 0,
+      "new_colouring_models": 0,
+      "new_repair_table_bytes": 0,
+      "credited_compression": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Uniform native repair at a red closing hexagon",
       "classification": "KERNEL_CHECKED_GEOMETRIC_SUPPLIER_AND_NATIVE_RECONSTRUCTION",
       "kernel_module": "Mettapedia.GraphTheory.FourColor.L0RedClosingNative",

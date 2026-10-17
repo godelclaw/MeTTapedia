@@ -121,6 +121,7 @@ import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonAudit
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit
 import Mettapedia.GraphTheory.FourColor.L0RedClosingAudit
+import Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -294,6 +295,25 @@ replays the repair; its contrasting blue field does not satisfy this
 branch and its analogous second component does not finish. The blue
 closing-edge case, larger marked sides and universal classwise supply
 remain open. No coverage or classical certificate count changes.
+
+`L0BlueClosingLens.locked_readings_supply_lens` retains one actual
+nine-port outside field for the two local wirings. The four locked
+endpoint connections force its red/purple lens through one specified
+contact. Actual outside paths may have arbitrary length and the boundary
+contacts may coincide. The complete native supplier of this window is
+still open; the retained blue fixture checks the correspondence by program.
+`SimpleGraph.Coloring.single_contact_cycle_grows` proves a separate
+uniform progress law: two actual colour-pair cycles sharing exactly one
+edge permit a switch that retains every other marked edge and gains at
+least two new edges. Cycle deletion supplies the required connectedness.
+The local incidence hypotheses are explicit; no later colouring is supplied.
+`L0SingleContactGrowthExample` consumes it on the same retained source,
+proving whole current components, a fixed original path including its
+ports, and an exact marked-component increase from eight to forty edges.
+The replay then checks the larger-rim reconstruction on that source.
+The thirteen-root audit excludes repair tables and complete Four Colour.
+Multiple contacts, continued exchange supply and universal classwise
+selection remain open. These results earn no coverage or catalogue credit.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields
