@@ -130,6 +130,7 @@ import Mettapedia.GraphTheory.FourColor.L0MinimumEndFacesAudit
 import Mettapedia.GraphTheory.FourColor.L0MinimumGraphPathAudit
 import Mettapedia.GraphTheory.FourColor.L0TwoFaceMinimumAudit
 import Mettapedia.GraphTheory.FourColor.L0TreeMinimumAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1528,4 +1529,16 @@ including closed components and all three colour pairs. The native
 consumer retains the same marked witness. No bound on the number of faces
 is used. Forest geometry is not supplied for every minimum, and this
 obstruction to an interior-only exchange proves no successful L0 selection.
+-/
+
+/-!
+Native admission now supplies cyclic edge-connectivity at least three
+directly from three-vertex connectivity, independently of colouring or
+noncolourable minimality. Any hypothetical small cyclic cut supplies an
+actual minimum of size three or four with connected shores and distinct
+cut endpoints. Exact graph backing derives the cubic incident degree.
+The matching property follows by strict vertex toggling while preserving
+both cycle witnesses. Excluding the remaining three- and four-edge cuts
+from pentagonal/hexagonal geometry is still open in this bridge; neither
+cyclic-five connectivity nor general L0 selection is claimed here.
 -/

@@ -39,6 +39,15 @@ audit excludes complete Four Colour and large legacy tables. A derivation
 of cyclic-five connectivity from native admission and a larger-region
 exchange remain open. No catalogue or dependency credit is claimed.
 
+The [native small-cut receipt](l0-native-cyclic-cut-measurements.json)
+records direct cyclic-three supply from native three-vertex connectivity.
+A hypothetical small cyclic cut supplies an actual minimum of size three
+or four with connected shores and distinct endpoints. Strict vertex
+toggling proves the matching condition while retaining both cycle
+witnesses. No noncolourable-minimality premise or colouring table is used.
+The facial exclusion of the remaining sizes is open, so this earns no
+cyclic-five, successful-selection or coverage credit.
+
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual
 selected-face dual is acyclic, every touched vertex lies on the marked

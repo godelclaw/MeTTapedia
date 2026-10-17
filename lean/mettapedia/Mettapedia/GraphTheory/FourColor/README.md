@@ -80,6 +80,18 @@ cyclic-five connectivity from native admission in Lean, and a useful
 exchange or strict progress for larger regions, remain open. No universal
 L0 selection or classical coverage credit is claimed.
 
+The [native small-cut supplier](L0NativeCyclicCutLowerBound.lean) now
+derives cyclic connectivity at least three from the admitted
+three-vertex connectivity. Any hypothetical small cyclic cut supplies an
+actual minimum of size three or four, two connected shores and distinct
+cut endpoints. Cubic degree comes from the same source through exact graph
+backing. The [minimum matching law](CyclicMinimumMatching.lean) proves
+strict boundary descent by moving a shared endpoint across the cut while
+preserving both cycle witnesses. The [nine-root audit](L0NativeCyclicCutAudit.lean)
+excludes noncolourable-minimality assumptions, complete Four Colour and
+legacy tables. Excluding the remaining sizes three and four using the
+source faces is still required for cyclic-five connectivity.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

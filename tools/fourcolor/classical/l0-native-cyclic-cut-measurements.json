@@ -1,0 +1,52 @@
+{
+  "classification": "Kernel-checked native cyclic-three supply and actual minimum small-cut geometry; partial cyclic-five bridge",
+  "kernel_theorems": [
+    "ThreeVertexCyclicCuts.cyclic_three",
+    "CyclicMinimumMatching.toggle_strict",
+    "CyclicMinimumMatching.endpoint_unique",
+    "L0NativeCyclicCutLowerBound.minimum_cut_geometry"
+  ],
+  "kernel_audit": "L0NativeCyclicCutAudit",
+  "kernel_audit_roots": 9,
+  "audited_declarations": 7165,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "scope": [
+    "ThreeConnectedSource for the literal smaller L0 source",
+    "Endpoint-simple bridgeless spherical cubic source for the complete minimum-cut consumer"
+  ],
+  "derived": [
+    "Cyclic edge-connectivity at least3",
+    "Any hypothetical small cyclic cut supplies a minimum of cardinality3or4",
+    "Both actual induced shores of the supplied minimum are connected",
+    "Distinct cut edges have no common original endpoint",
+    "Incident cubic degree derived through exact graph backing"
+  ],
+  "fixed_source_and_literal_edges_retained": true,
+  "minimum_rank": "Actual edge-cut cardinality, over all small cyclic cuts of the same graph",
+  "cycle_witnesses_preserved_under_strict_vertex_toggle": true,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "remaining_geometry": "Exclude cyclic cuts of sizes3and4 using actual pentagonal/hexagonal source faces",
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "fresh_build_seconds": {
+    "three_vertex_to_cyclic_three": 1.7,
+    "general_minimum_cut_matching": 2.9,
+    "native_minimum_cut_consumer": 3.2,
+    "audit": 4.3
+  },
+  "lean_source_bytes": 18885,
+  "full_lane": "PASS11677jobs; current supplier, audit and citation consumer elaborated",
+  "document": "455pages;changedpages6and7visuallychecked;zero broken internal links",
+  "current_verified_citations": 154,
+  "classical_regression": "PASSsevenfreshendpoint/auditmoduleelaborations17Oct13:44:49UTC"
+}

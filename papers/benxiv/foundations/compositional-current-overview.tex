@@ -287,6 +287,19 @@ native admission in this Lean bridge. Useful exchanges for larger sides
 and general classwise selection remain unresolved. The 33-root dependency
 audit excludes complete Four Colour and large legacy colouring tables.
 
+The native connectivity bridge now has a proved first rung. Connectivity
+after deleting at most two source vertices rules out cyclic edge cuts of
+size zero, one or two. Any hypothetical remaining small cyclic cut supplies
+an actual minimum of size three or four, with connected shores and distinct
+cut endpoints. If two cut edges shared an endpoint, moving that cubic
+vertex across the cut would preserve both cycle witnesses and strictly
+shrink the boundary, contradicting minimum cardinality.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutLowerBound.minimum_cut_geometry}
+The nine-root audit excludes a noncolourable-minimality assumption as well
+as complete Four Colour and large legacy tables. The pentagonal/hexagonal
+exclusion of the remaining sizes three and four is still required;
+cyclic-five connectivity is not claimed by this partial bridge.
+
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked
 region induce a tree in the facial dual. Three selected sectors at a cubic
