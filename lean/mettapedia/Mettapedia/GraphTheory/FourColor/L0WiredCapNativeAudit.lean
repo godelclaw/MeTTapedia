@@ -47,8 +47,18 @@ run_cmd do
       [``L0WiredCapNative.reaches_ready,
        ``L0ShoreCompletion.native_guards,
        ``L0RimCoclosure.prefix_ready_repair]),
+    (``L0WiredCapChordSplit.different_orbits,
+      [``L0WiredCapChordSplit.checked]),
+    (``L0WiredCapCyclicFiveExposure.seven_ports_leave,
+      [``L0WiredCapChordSplit.different_orbits,
+       ``L0WiredCapCyclicFiveExposure.phi_with_chord,
+       ``L0WiredCapBoundary.outside_connected,
+       ``GoertzelV24CanonicalHubCyclicity.canonicalHubRotation_isCycle_of_planarBond]),
+    (``L0WiredCapCyclicFiveExposure.face_geometry,
+      [``L0WiredCapCyclicFiveExposure.seven_ports_leave,
+       ``L0WiredCapTrace.face_readings_supply_injective_trace]),
     (``L0WiredCapNativeRecognition.face_readings_supply_native_selection,
-      [``L0WiredCapTrace.face_geometry_internal_six,
+      [``L0WiredCapCyclicFiveExposure.face_geometry,
        ``L0WiredCapNative.reaches_ready])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
@@ -74,9 +84,17 @@ run_cmd do
     for name in required do
       unless seen.contains name do
         throwError m!"Missing load-bearing dependency in {root}: {name}"
+    if root == ``L0WiredCapCyclicFiveExposure.face_geometry ||
+        root == ``L0WiredCapNativeRecognition.face_readings_supply_native_selection then
+      for excluded in [``L0WiredCapTrace.face_geometry_internal_six,
+          ``L0WiredCapTrace.seven_ports_leave,
+          ``PartialCubicDartSeparation.Realization.unpaired_leaves_of_internalSix] do
+        if seen.contains excluded then
+          throwError m!"Stronger internal-six recognition dependency in {root}: {excluded}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
   logInfo m!"Native alternating-cap repair: {roots.length} roots; {all.toList.length} declarations; \
     exact native path, original ordered ports, spherical matching guards and actual \
-    complete-field repair checked. Universal pattern supply and five-cut continuation remain open."
+    complete-field repair checked; cyclic-five geometry supplies every port. \
+    Universal pattern and initial-colouring supply remain open."

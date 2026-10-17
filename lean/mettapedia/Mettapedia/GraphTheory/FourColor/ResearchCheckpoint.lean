@@ -203,11 +203,14 @@ actual path colours exclude every vertex collision. The uniform
 `PartialCubicDartSeparation.Realization.seven_ports_or_five_cut` theorem
 then supplies either all seven genuine outgoing incidences or an exact
 ambient cyclic five-edge cut, retaining its actual vertex side and cycles
-on both sides. A five-cut is a remaining alternative, not a contradiction.
-The explicitly stronger internal-six domain supplies all seven ports.
-No colouring-repair table is used by these geometric roots. Useful
-treatment of the five-cut and supply of the facial input in arbitrary
-minimum regions remain open.
+on both sides. This uniform abstract alternative is not itself a contradiction.
+For the concrete cap, `L0WiredCapCyclicFiveExposure.seven_ports_leave`
+now excludes extra edges using spherical cyclic-five geometry. Thirteen
+candidate pairs are forbidden by short paths; each of the other eight
+splits the five remaining ports between two capped facial orbits.
+The already derived connected complement forces a single boundary orbit.
+No internal-six premise or colouring-repair table is needed. Supply of
+the facial input in arbitrary minimum regions remains open.
 
 `CyclicFiveSevenPortConnectivity.complement_connected` proves that a
 cyclic shore with at most seven outgoing edges has connected complement
@@ -228,10 +231,10 @@ boundary possibilities. `L0WiredCapNative.reaches_ready` now proves an
 actual native preparation history; `rim_repair` consumes the independently
 admitted endpoint geometry and reconstructs a literal larger rim.
 `L0WiredCapNativeRecognition.face_readings_supply_native_selection`
-combines independent facial recognition on the explicit internal-six
+combines independent facial recognition on the spherical cyclic-five
 domain with that selection consumer. It does not supply the stated
 face readings or alternating initial boundary in every native class.
-The sixteen-root audit excludes complete Four Colour endpoints and
+The nineteen-root audit excludes complete Four Colour endpoints and
 unrelated repair tables. No new finite repair data is introduced, and
 no coverage or classical certificate dependency is removed.
 

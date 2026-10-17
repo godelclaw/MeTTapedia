@@ -173,9 +173,14 @@ short joint-operation check is excluded using the same path colours.
 The [uniform seven-port alternative](PartialCubicSevenPortAlternative.lean)
 proves that every odd partial cubic diagram in its stated cut domain either
 exposes all seven candidate ports or supplies an exact cyclic five-edge cut
-of the original graph, with cycles on both sides. Such a cut remains to be
-handled. Under the explicitly stronger internal-six hypothesis, all seven
-ports leave. The eight-root [recognition audit](L0WiredCapRecognitionAudit.lean)
+of the original graph, with cycles on both sides. For this particular cap,
+the [spherical exposure theorem](L0WiredCapCyclicFiveExposure.lean) now
+excludes the extra-edge alternative using ordinary cyclic-five connectivity.
+An extra edge would either close a forbidden short path or split the
+remaining boundary between two capped facial orbits. The independently
+derived connected complement forces one boundary orbit. The small
+[chord check](L0WiredCapChordSplit.lean) covers all twenty-one candidate
+pairs, without a colouring table. The eight-root [recognition audit](L0WiredCapRecognitionAudit.lean)
 excludes colouring-repair tables. Native ordered decomposition and general
 occurrence supply are distinguished in the following native consumer.
 
@@ -198,14 +203,15 @@ port order and noncrossing for every current outside field from the same
 spherical occurrence. No favourable matching is supplied.
 
 [Face-conditioned native supply](L0WiredCapNativeRecognition.lean) combines
-the actual facial readings, source properness and internal-six hypothesis
-with this repair. The [sixteen-root audit](L0WiredCapNativeAudit.lean) checks
-23,593 dependencies using only the three standard axioms; it excludes the
+the actual facial readings, source properness and spherical cyclic-five
+geometry with this repair. The [nineteen-root audit](L0WiredCapNativeAudit.lean) checks
+23,824 dependencies using only the three standard axioms; it excludes the
 complete Four Colour theorem and unrelated wheel/exceptional tables.
 The [measurement record](../../../../../tools/fourcolor/classical/l0-wired-cap-native-measurements.json)
 records source sizes and build costs. These bridges add no repair data.
-The five-cut alternative, other root placements and supply of the face
-pattern and alternating boundary in every native class remain open.
+The other root placements and supply of the face pattern and alternating
+boundary in every native class remain open. No stronger internal-six
+condition is needed for this cap recognition.
 
 ## Current proof plan — 1 October 2026
 

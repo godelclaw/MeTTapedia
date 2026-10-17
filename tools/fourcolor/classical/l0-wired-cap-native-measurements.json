@@ -5,7 +5,7 @@
     "native_shore": "The literal complementary vertex shore of the original four-vertex path in the same finite simple cubic source graph.",
     "decomposition": "The seven actual cap vertices composed with the literal complement of the eleven-vertex face-derived trace. Every source dart is retained.",
     "ordered_boundary": "All six original path ports and the reversed seven-port outside boundary are derived from actual rotations and first return.",
-    "recognition_input": "The stated actual facial periods and source-colour readings, proper source colouring, absence of triangles and squares, explicit internal-six cut condition, and at least seventeen vertices.",
+    "recognition_input": "Actual facial periods and source-colour readings, proper source colouring, spherical cyclic-five connectivity, and at least seventeen vertices. Short-cycle exclusions and all seven exposed ports are derived.",
     "selection_input": "The observed alternating eight-edge cap boundary and literal smaller-path extension on the same supplied native field.",
     "matching_guard": "Spherical geometry supplies noncrossing for every current proper complementary-shore field; no matching or useful next field is an input.",
     "history": "Actual saturated component selections and all complete intermediate colourings transport through an exact incidence isomorphism; inverse transport recovers the supplied starting field.",
@@ -16,21 +16,24 @@
     "successful_profile_supplied_as_hypothesis": false,
     "complete_four_colour_theorem_used_for_selection": false,
     "arbitrary_native_minimum_supplies_this_pattern": false,
-    "five_cut_continuation_proved": false,
     "other_root_placements_proved": false,
-    "universal_native_class_selection_proved": false
+    "universal_native_class_selection_proved": false,
+    "extra_internal_edge_alternative": "Excluded for the concrete eleven-vertex cap by short-path constraints and single-orbit boundary geometry; no general assertion that every cyclic five-cut is impossible.",
+    "internal_six_required": false,
+    "arbitrary_cyclic_five_cut_lifting_proved": false
   },
   "audit": {
     "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
-    "roots": 16,
-    "dependency_declarations": 23593,
+    "roots": 19,
+    "dependency_declarations": 23824,
     "allowed_axioms": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
     "complete_four_colour_endpoint_used": false,
-    "unrelated_wheel_or_exceptional_repair_tables_used": false
+    "unrelated_wheel_or_exceptional_repair_tables_used": false,
+    "stronger_internal_six_recognition_dependencies_excluded": true
   },
   "data": {
     "new_repair_data_bytes": 0,
@@ -46,14 +49,17 @@
     "L0WiredCapDecomposition": 4.4,
     "L0WiredCapPath": 3.8,
     "L0WiredCapNative": 6.6,
-    "L0WiredCapNativeRecognition": 5.9,
-    "L0WiredCapNativeAudit": 11.0
+    "L0WiredCapNativeRecognition": 5.1,
+    "L0WiredCapNativeAudit": 13.0,
+    "L0WiredCapChordSplit": 4.1,
+    "L0WiredCapCyclicFiveExposure": 3.3
   },
-  "source_bytes": 71663,
-  "olean_bytes": 3325504,
+  "source_bytes": 92653,
+  "olean_bytes": 3962680,
   "gates": {
-    "FourColorLane and ResearchCheckpoint": "passed;11572 jobs",
-    "classical_complete": "passed;seven assembly/audit modules replayed against the pinned prepared reference dependencies;not a fresh rebuild of the external port"
+    "FourColorLane and ResearchCheckpoint": "passed;11576 jobs",
+    "classical_complete": "passed;seven assembly/audit modules replayed against the pinned prepared reference dependencies;not a fresh rebuild of the external port",
+    "citation_ledger": "current;138 imports covering762 cited modules"
   },
   "catalogue_entries_removed": 0,
   "original_certificate_dependencies_removed": 0,
@@ -109,17 +115,40 @@
     },
     {
       "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition",
-      "source_bytes": 3827,
-      "source_sha256": "06eb93372cf2c38f973764767d2a9847716508ede75b35f68c0c129232350da0",
-      "olean_bytes": 113064,
-      "olean_sha256": "e515db2c5db4a0d43f9629e6fb2068c38a1eb2b2b1af276b09dbdd6212a16bf4"
+      "source_bytes": 3757,
+      "source_sha256": "295e0c513683b045a03f296b93110afe358a412eff02c82f9865839ea27594e1",
+      "olean_bytes": 110400,
+      "olean_sha256": "2688a3b54bc4cd42a13a436bf699c355778091448e5b18b4ac7af5bffed7aa4c"
     },
     {
       "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapNativeAudit",
-      "source_bytes": 3928,
-      "source_sha256": "7b6801402aad181b265641cd786a44d34d16a98030d2d2c621366cbe882a6db3",
+      "source_bytes": 5009,
+      "source_sha256": "f821aa43076b2d571f5bf8d342723ef323c9a3503594e8501f46610f2ecbd258",
       "olean_bytes": 3456,
       "olean_sha256": "5aad68bdfb9e0c2a4e6e4a46f1179e952f2aae4487921b89aaaafa70d39e696f"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapChordSplit",
+      "source_bytes": 2588,
+      "source_sha256": "2cd78e74820d76f79e297d979434e7f5475285a6487fed1f0cff472f5bcfa94f",
+      "olean_bytes": 164800,
+      "olean_sha256": "ca1014651b06f2cf647fb82b83a172f0c7411b61ce2ddbe244d7485f91f19d54"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapCyclicFiveExposure",
+      "source_bytes": 17391,
+      "source_sha256": "7dd2c5e023a2464d55ca26797515ba49a5de145b25c31d5c3cff8daab1a21132",
+      "olean_bytes": 475040,
+      "olean_sha256": "4b8e8e2876362c47a023481c93aa42cc41abd9f1682d58695912697b7b3016fe"
     }
-  ]
+  ],
+  "document": {
+    "pages": 451,
+    "new_section_pages": [
+      6
+    ],
+    "links": 574,
+    "invalid_internal_links": [],
+    "new_page_visually_checked": 6
+  }
 }

@@ -21,7 +21,6 @@ import Mettapedia.GraphTheory.FourColor.Compositional.ResidualMeshCircuitMonoton
 import Mettapedia.GraphTheory.FourColor.Compositional.ResidualReturnInnermostChordDrainage
 import Mettapedia.GraphTheory.FourColor.Compositional.ResidualReturnTransversal
 import Mettapedia.GraphTheory.FourColor.Compositional.StrictFamilyGeometricAlternative
-import Mettapedia.GraphTheory.FourColor.CubicDualInternalSixConnectivity
 import Mettapedia.GraphTheory.FourColor.DeferredFaceChoiceExample
 import Mettapedia.GraphTheory.FourColor.DeletionDisagreementSpanning
 import Mettapedia.GraphTheory.FourColor.DiskExchangeBoundaryControl
@@ -99,10 +98,9 @@ import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
-import Mettapedia.GraphTheory.FourColor.L0PhaseContactSynchronizationObstruction
-import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
 import Mettapedia.GraphTheory.FourColor.L0UnionConfinementObstruction
+import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition
 import Mettapedia.GraphTheory.FourColor.LeastSizeBoundAudit
 import Mettapedia.GraphTheory.FourColor.MarkedSquareBoundaryPhysical
 import Mettapedia.GraphTheory.FourColor.MeshRegionOrderObstruction
@@ -128,7 +126,6 @@ import Mettapedia.GraphTheory.FourColor.SphericalFrozenFaceReduction
 import Mettapedia.GraphTheory.FourColor.SphericalPathCountSweep
 import Mettapedia.GraphTheory.FourColor.StateCompression
 import Mettapedia.GraphTheory.FourColor.StoppedRowColourTransport
-import Mettapedia.GraphTheory.FourColor.StructuralCutPlanarBondPatch
 import Mettapedia.GraphTheory.FourColor.ThreeTwoChoiceKempe
 import Mettapedia.GraphTheory.FourColor.ThreeTwoFaceRepair
 import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination

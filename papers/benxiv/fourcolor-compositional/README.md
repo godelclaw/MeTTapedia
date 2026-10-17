@@ -34,11 +34,14 @@ records the finite obligations separately from native occurrence supply.
 The [geometric trace theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapSeparation.lean)
 now derives thirteen actual internal edges and eleven distinct vertices
 from the facial periods and the same source colouring. An unexpected
-internal pairing among the seven candidate ports yields an exact cyclic
-five-edge cut in the original graph; it is not declared impossible.
-The stronger internal-six domain supplies all seven outgoing ports.
-These geometric roots use no repair table. The five-cut continuation and
-supply in larger minimum regions remain open.
+internal pairing among the seven candidate ports initially yields an exact
+cyclic five-edge cut in the original graph. The
+[spherical exposure theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapCyclicFiveExposure.lean)
+now excludes it for this concrete cap: every extra edge either closes a
+forbidden short path or splits the remaining boundary into two orbits,
+whereas the independently derived connected complement forces one orbit.
+Ordinary cyclic-five connectivity suffices. These geometric roots use no
+repair table. Source-pattern supply in larger minimum regions remains open.
 
 The [native repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNative.lean)
 now acts on the original path exterior. Its eleven-vertex recognition
@@ -49,9 +52,9 @@ and actual component selections; it starts from the exact supplied native
 field. Under the independently admitted endpoint conditions, it reconstructs
 the literal larger rim. The
 [face-conditioned supplier](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNativeRecognition.lean)
-joins recognition and selection on the explicit internal-six domain.
+joins recognition and selection on the spherical cyclic-five domain.
 It assumes no occurrence, accepted profile or successful intermediate field.
-The [sixteen-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNativeAudit.lean)
+The [nineteen-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapNativeAudit.lean)
 uses only standard axioms and excludes the complete Four Colour theorem.
 No new repair table or catalogue dependency is added. The remaining universal
 obligation is to supply this source pattern and alternating boundary in
