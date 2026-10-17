@@ -1,13 +1,16 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-10.
+Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
 mechanism, an unbounded capped-corridor induction with independently proved
 geometric guards, growing-cap reductions with independently derived source
 topology, the open universal coverage theorem and the latest
-distinction-interface results. Earlier derivations and
+distinction-interface results. A native marked two-pentagon subclass now
+has classwise repair for both closing colours, with arbitrary finite
+exterior size, actual component histories and literal larger-rim witnesses.
+Universal supply of that subclass remains open. Earlier derivations and
 dated route audits remain in appendices. The [source](goertzel_4cp.tex) and
 [proof-plan guide](fourcolor-compositional/README.md) link this account to
 the exact formal statements and compression ledger.

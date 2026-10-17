@@ -1,5 +1,20 @@
 # FourColor
 
+The [marked two-pentagon repair](L0MarkedPairNativeRepair.lean) now handles
+both possible closing-edge colours with no bound on exterior size. Native
+rotations supply the injective patch, all nine exposed contacts and
+noncrossing for every current outside field. Exact vertex, dart and
+ordered-port isomorphisms transport the joint class-count argument back
+to the original exterior. The result is a literal larger-rim colouring
+and a finite history of single current maximal-component switches,
+including closed components. The [31-root audit](L0BlueNativeRepairAudit.lean)
+finds only standard axioms and excludes the complete Four Colour theorem
+and old repair tables. This is a source subclass: two marked pentagons,
+the stated canonical original path readings, spherical cyclic-five
+geometry and the adjacent five/six face bound. Independent supply of this
+source in every relevant class remains open. The classical counts stay
+633 configurations, 629 original certificate dependencies and 32 rules.
+
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:
 the boundary and exterior determine the complete proper field. Its

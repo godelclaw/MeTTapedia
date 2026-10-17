@@ -15,6 +15,24 @@ preparation followed by one escape phase, on a genuine fullerene pair.
 Both supplied inputs still have actual two-switch repairs. Global L0 repair
 remains open.
 
+The [native marked-pair law](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MarkedPairNativeRepair.lean)
+now closes both possible closing-edge colours for two marked pentagons
+with the stated canonical original path readings and adjacent five/six
+face bound. Spherical cyclic-five geometry supplies the injective source,
+all nine exposed contacts and noncrossing for every current outside field.
+The blue branch uses 102 exact class-count balances, with arbitrary finite
+exterior size. Exact vertex, dart and six-port isomorphisms carry the
+selected history back to the original exterior, and the finishing law
+reconstructs a literal larger-rim witness. A general refinement turns the
+whole history into single current maximal-component switches, including
+closed components. The
+[31-root audit](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueNativeRepairAudit.lean)
+uses only standard axioms and excludes complete Four Colour and old repair
+tables. The [receipt](../../../tools/fourcolor/classical/l0-blue-native-repair-measurements.json)
+keeps the geometry, finite base and scope separate. Supplying this marked
+source or another valid exchange in every relevant class remains open;
+no classical coverage entry or certificate dependency is removed.
+
 The [alternating-cap repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapPhysical.lean)
 now supplies actual successful choices for a literal seven-vertex cap with
 an arbitrary attached cubic outside piece. The alternating boundary and
@@ -115,9 +133,10 @@ its own side and the eight-port cut bound proves the complement connected.
 The complete dart occurrence derives the literal cyclic order, proper
 source restriction and noncrossing for every proper future outside field.
 The [core replay](../../../tools/fourcolor/classical/l0-blue-core-replay.json)
-checks that source correspondence and both local attachments. Transporting
-permanent blocking in the original six-port exterior into the four joint
-locks remains open, as does handling multiple contacts.
+checks that source correspondence and both local attachments. The native
+class-count law above now supplies blue selection for this marked source.
+Continued geometric supply after growth, larger marked regions and
+unrestricted L0 remain open.
 
 The [retained example](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SingleContactGrowthExample.lean)
 kernel-checks the whole components, fixes the original path including its

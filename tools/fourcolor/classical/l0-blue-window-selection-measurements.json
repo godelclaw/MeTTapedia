@@ -14,8 +14,9 @@
     ],
     "input": "one complete proper field with the exact literal blue local and outside observations",
     "output": "proper finishing field and physical history from that same input",
-    "native_source_factorisation_kernel_checked": false,
-    "universal_native_L0_proved": false
+    "native_source_factorisation_kernel_checked": true,
+    "universal_native_L0_proved": false,
+    "native_source_scope": "marked two-pentagon source with the stated canonical original path readings and spherical cyclic-five geometry"
   },
   "proof_schemes": [
     "partition one physical class by its actual outside matching",
@@ -177,7 +178,9 @@
     "full_lane": "FourColorLane and ResearchCheckpoint passed; 11625 jobs",
     "document_status": "118 verified citations; citation ledger current",
     "living_pdf": "454 pages; new result visually checked; zero broken internal links",
-    "classical_regression": "kernelComplete stopped before proof replay: prepared FourColor.Complete artifact missing",
+    "classical_regression": "kernelComplete passed against the preserved, pinned prepared reference library; seven endpoint/audit modules freshly replayed",
     "classical_sources_changed": false
-  }
+  },
+  "native_consumer": "L0MarkedPairNativeRepair.marked_pair_rim_repair",
+  "native_receipt": "l0-blue-native-repair-measurements.json"
 }

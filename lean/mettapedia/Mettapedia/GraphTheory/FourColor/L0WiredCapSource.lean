@@ -1,4 +1,5 @@
 import Mettapedia.GraphTheory.FourColor.L0WiredCapPhysicalStep
+import Mettapedia.GraphTheory.FourColor.L0AlternatingPentagonPair
 
 /-! # The alternating cap supplies the two starting observations
 
@@ -21,7 +22,6 @@ set_option maxHeartbeats 1000000
 set_option backward.isDefEq.respectTransparency false
 
 def boundaryEdge : Fin 8 → Fin 14 := ![0,3,5,7,8,9,11,2]
-def alternating : Fin 8 → Color := ![red,blue,red,blue,red,blue,red,blue]
 def sourceField : Fin 14 → Color :=
   ![red,purple,blue,blue,purple,red,purple,blue,red,blue,purple,red,purple,purple]
 def freeWord (k : Fin 2) : Fin 3 → Color :=

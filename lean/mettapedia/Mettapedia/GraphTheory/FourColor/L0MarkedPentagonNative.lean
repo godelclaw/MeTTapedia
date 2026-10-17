@@ -1,4 +1,5 @@
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonPair
+import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition
 
 /-! # The marked two-pentagon source supplies an actual native repair
 

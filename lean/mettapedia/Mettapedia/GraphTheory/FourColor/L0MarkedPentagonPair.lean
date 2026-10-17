@@ -1,4 +1,5 @@
-import Mettapedia.GraphTheory.FourColor.L0WiredCapNativeRecognition
+import Mettapedia.GraphTheory.FourColor.L0WiredCapSeparation
+import Mettapedia.GraphTheory.FourColor.L0AlternatingPentagonPair
 import Mettapedia.GraphTheory.FourColor.GoertzelV24CyclicFiveFaceIntersections
 import Mettapedia.GraphTheory.FourColor.GoertzelV24OrbitFaceCyclicOrder
 import Mettapedia.GraphTheory.FourColor.NestedKempeRegionExchange

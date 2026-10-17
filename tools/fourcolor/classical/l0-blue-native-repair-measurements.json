@@ -1,0 +1,205 @@
+{
+  "classification": "KERNEL_CHECKED_NATIVE_MARKED_TWO_PENTAGON_REPAIR_WITH_JOINT_CLASS_SELECTION",
+  "theorem": "L0MarkedPairNativeRepair.marked_pair_rim_repair",
+  "blue_theorem": "L0BlueNativeRepair.marked_pair_rim_repair",
+  "audit": "L0BlueNativeRepairAudit",
+  "scope": {
+    "outside_size_bound": null,
+    "source_hypotheses": [
+      "finite simple connected cubic graph with spherical cyclic vertex rotations and two-sided faces",
+      "cyclically five-edge-connected; at least17vertices",
+      "two root pentagons bounding the stated actual marked red-blue component",
+      "adjacent closing face has length5or6",
+      "four stated canonical original path readings from the same complete source field"
+    ],
+    "closing_colours": [
+      "red",
+      "blue"
+    ],
+    "supplied_geometry": [
+      "source injectivity",
+      "all nine exposed contacts",
+      "correct cyclic boundary return",
+      "noncrossing actual outside matchings for every current proper field",
+      "exact vertices,darts,edge mates and original six ordered ports"
+    ],
+    "output": [
+      "same original native exterior Kempe class",
+      "finite history of single current maximal components including closed components",
+      "proper complete final exterior",
+      "literal larger rim agreeing on the same six ordered ports"
+    ],
+    "universal_native_L0_proved": false
+  },
+  "proof_schemes": [
+    "connected shore remains connected after leaf deletion",
+    "return chord forces distinct facial boundary orbits",
+    "spherical connected-shore bond geometry excludes return",
+    "complementary-shore noncrossing without complementary connectedness",
+    "exact sewn/native incidence isomorphism",
+    "reversible one-class fibre counts and nonnegative cancellation",
+    "saturated-region history refines to actual maximal-component history"
+  ],
+  "finite_base": {
+    "new_colouring_tables": 0,
+    "new_graph_inputs": 0,
+    "new_colouring_models": 0,
+    "new_colouring_orbit_tables": 0,
+    "class_count_base_reused": "l0-blue-window-selection-measurements.json",
+    "profiles": 16,
+    "count_variables": 194,
+    "balance_rows": 102,
+    "return_chord_cases": 4,
+    "source_patch_darts": 39
+  },
+  "audit_result": {
+    "roots": 31,
+    "declarations": 23796,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "complete_four_colour_dependency": false,
+    "old_repair_table_dependency": false,
+    "favourable_future_field_dependency": false
+  },
+  "checked_frontend_seconds": {
+    "native_incidence_isomorphism": 6.7,
+    "native_selection": 5.9,
+    "blue_source_consumer": 5.5,
+    "both_closing_colours_consumer": 10,
+    "native_dependency_audit": 19,
+    "atomic_history_refinement": 2
+  },
+  "preserved_discriminators": {
+    "rooted_order_failure_58_vertex_source": "independent program check: exact blue13profile and all nine contacts exposed",
+    "all_two_phase_failure_40_vertex_source": "independent program check: thirteen-vertex trace exists but canonical marked blue profile fails; not claimed covered"
+  },
+  "sources": [
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/Compositional/ConnectedShoreLeafDeletion.lean",
+      "bytes": 1573,
+      "sha256": "45d573767f6534df5fe9fb8469920b932db9841af6a49f10c35990bcb05e64f7",
+      "olean_bytes": 38880
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicBoundaryGeneralTrail.lean",
+      "bytes": 8353,
+      "sha256": "db9780dc91a0d2b64e78eedb2af72bf962b11474c1581406cbab03f12d411be4",
+      "olean_bytes": 250672
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/ComplementaryShoreKempeNoncrossing.lean",
+      "bytes": 19662,
+      "sha256": "c74f2e8294ec38569bbb8962e621e50d3d65c973fd9d41565f4ae52f69c82cca",
+      "olean_bytes": 614088
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0AlternatingPentagonPair.lean",
+      "bytes": 377,
+      "sha256": "17847cf01d40713f39dbc301d30ebfb29ba48288fa25ec3dae24b6c5b96c7603",
+      "olean_bytes": 30800
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourcePatch.lean",
+      "bytes": 9079,
+      "sha256": "ddd96d83b7e420eb8bfd2fbca34e807edde1465c544cbf5e1016f773090fb324",
+      "olean_bytes": 745808
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourceChord.lean",
+      "bytes": 1621,
+      "sha256": "32167f9de870fa6ca477db9458e659832f3ec30cc32fa65a318097930d12cea1",
+      "olean_bytes": 99680
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourceExposure.lean",
+      "bytes": 21077,
+      "sha256": "e8fca5f117f0a6b4713fde8d0debd0d68108be74d45a8b1a758b1488f82a0929",
+      "olean_bytes": 1434600
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueSourceNative.lean",
+      "bytes": 12130,
+      "sha256": "191b0ca48fdc1626ae4104b8f63b4f2ebff1336dc0bb9689490e1017391e934a",
+      "olean_bytes": 426896
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueWindowNativeIso.lean",
+      "bytes": 20798,
+      "sha256": "ef6d325193c740e8a43b49725b967c7f66ef192ba607384d1ed85029a097aa32",
+      "olean_bytes": 618632
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueWindowNativeSelection.lean",
+      "bytes": 11262,
+      "sha256": "ed355ba25a20b1803330def2b9b4e738430e16b1c309daa78e2bb4cd00b9e693",
+      "olean_bytes": 321904
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleKempeAtomicHistory.lean",
+      "bytes": 7118,
+      "sha256": "fb7c1295e9ba7ac524155f928f3c3334c5d8bbac31d4cc4fbd9f5ce02b91f739",
+      "olean_bytes": 192328
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueNativeRepair.lean",
+      "bytes": 4882,
+      "sha256": "ca14b61cb9d7ef5f6fd7524eb84efd88cd4e8a8ef6fab0c11196cbd6704d680e",
+      "olean_bytes": 293872
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0MarkedPairNativeRepair.lean",
+      "bytes": 5894,
+      "sha256": "1cc8a407c8e24cf6d296b9df9ea0fae3fc928385f662e4a87ffc55fdae203dd3",
+      "olean_bytes": 236176
+    },
+    {
+      "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0BlueNativeRepairAudit.lean",
+      "bytes": 5890,
+      "sha256": "a102bbf392e441f86a58dcaab3dd8a7f3519739dc9639828fda541285f9cdace",
+      "olean_bytes": 3552
+    }
+  ],
+  "total_source_bytes": 129716,
+  "total_olean_bytes": 5307888,
+  "new_coverage_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "classical_counts": {
+    "configurations": 633,
+    "original_certificate_dependencies": 629,
+    "independent_member_checks_replaced": 336,
+    "rules": 32
+  },
+  "remaining": [
+    "independent supply of the marked source or another successful exchange in every admitted smaller-path class",
+    "other canonical path readings and larger marked regions",
+    "global recursive coverage and termination"
+  ],
+  "integration_checks": {
+    "native_audit": "passed",
+    "full_lane": "FourColorLane and ResearchCheckpoint passed;11639jobs; native31root audit standard axioms only.",
+    "classical_regression": "Fresh seven endpoint/audit modules passed against the preserved pinned reference library; current classical sources unchanged.",
+    "living_document": "453pages; updated abstract and native-bridge page visually checked; zero broken internal links.",
+    "document_status": "137verified citation markers passed; generated ledger current:143imports covering786cited modules."
+  },
+  "residual_count_discriminator": {
+    "preserved_input": "l0-two-phase-selection-input.json:two_phase_obstruction_input",
+    "source_vertices": 40,
+    "path": [
+      24,
+      40,
+      41,
+      42
+    ],
+    "distinct_source_trace_vertices": 13,
+    "all_nine_contacts_exposed_program_checked": true,
+    "canonical_marked_profile_satisfied": false,
+    "all20893necessary_count_balances_have_exact_nonnegative_integer_model": true,
+    "model_total_profile_mass": 36,
+    "model_input_profile_mass": 2,
+    "interpretation": "The present one-pair count identities do not force this other starting profile to vanish. This is an abstract count model, not a physical permanently blocked class or a refutation of L0."
+  }
+}

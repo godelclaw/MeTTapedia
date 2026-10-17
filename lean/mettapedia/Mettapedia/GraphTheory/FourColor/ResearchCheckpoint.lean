@@ -123,6 +123,7 @@ import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkAudit
 import Mettapedia.GraphTheory.FourColor.L0RedClosingAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueJunctionAudit
 import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelectionAudit
+import Mettapedia.GraphTheory.FourColor.L0BlueNativeRepairAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -353,9 +354,9 @@ repair reconstructs the literal rim through the same complete field.
 `indexed_trapped_forces_middle` therefore forces these two source edges
 into the same actual component under the original six-port blocking
 contract. It assumes neither a future field nor a favourable component.
-The connected-middle branch remains open under the unrestricted native
-source hypotheses. A separate class-selection theorem now closes its
-literal nine-contact sewn window: `L0BlueWindowSelection.reachable_ready`
+The connected-middle branch is now closed for the marked two-pentagon
+source with canonical original path readings. The underlying class law,
+`L0BlueWindowSelection.reachable_ready`,
 proves that every proper blue input reaches Ready in the same actual
 physical Kempe class, for every finite cubic outside whose current
 nine-contact matchings are noncrossing. The outside size is unrestricted.
@@ -365,9 +366,22 @@ proved fibre bijections. Twenty partitions and 82 exchange/zero laws,
 on sixteen local profiles and 194 counts, give an exact nonnegative
 cancellation contradicting the positive blue input count. All 102 local
 descriptions are kernel checked; no exterior colouring enumeration or
-complete Four Colour theorem is used. The actual native factorisation,
-including possible return wires, is not a premise supplied by this theorem.
-It remains to be proved before this earns native coverage credit.
+complete Four Colour theorem is used. `L0BlueSourceExposure.nine_ports_leave`
+excludes all return wires using colour compatibility, connected-shore leaf
+deletion and spherical bond geometry. Complementary-shore noncrossing is
+proved for every proper current outside field, including disconnected
+complements. `L0BlueWindowNativeIso.iso` retains all vertices, darts, edge
+mates and the six original ordered ports. The native source consumer
+`L0BlueNativeRepair.marked_pair_rim_repair` derives these guards and yields
+a literal larger-rim colouring from the same exterior class. Region histories
+refine to finite single current maximal-component histories, including closed
+components. `L0MarkedPairNativeRepair.marked_pair_rim_repair` combines this
+with the direct red repair; the source itself forces those two closing colours.
+The 31-root native audit excludes complete Four Colour and old repair tables.
+Supplying this marked two-face source, or an alternative successful exchange,
+in every relevant smaller-path class remains open. Larger marked regions and
+other canonical path readings are not covered. No global coverage entry or
+classical certificate dependency is removed.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

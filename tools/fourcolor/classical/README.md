@@ -5450,10 +5450,32 @@ It adds no graph, colouring model or colouring orbit table. The
 25-root dependency audit finds only standard axioms and excludes complete
 Four Colour, old repair tables and the earlier blue preparation theorem.
 
-The theorem concerns actual sewn port tangles. Transport from the original
-native geometry, including return wires, remains open. It proves no new
-global occurrence supply, strict reduction or runtime bound. The
-633/629/336/32 ledger is unchanged.
+`L0BlueNativeRepair.marked_pair_rim_repair` now supplies the native bridge.
+Two marked pentagons and the canonical original path readings determine
+the thirteen source stars. All nine candidate contacts leave: a return
+would delete a leaf from a connected complementary shore while creating
+two facial boundary orbits, contrary to spherical bond geometry. A general
+complementary-shore theorem supplies noncrossing for every proper outside
+field, without assuming that this complement is connected. The exact sewn
+isomorphism retains all vertices, dart mates and six original ordered
+ports. Selection and the existing finishing phase share the complete
+intermediate exterior; the reconstructed larger rim is a literal witness.
+
+`PortTangleKempeAtomicHistory.History.toAtomic` refines every saturated-region
+history into finite single current maximal-component switches. Closed
+components are included. `L0MarkedPairNativeRepair.marked_pair_rim_repair`
+combines the blue count argument and direct red repair: proper source stars
+force exactly those two closing colours. No later matching, embedding or
+successful colouring is supplied as a hypothesis. The source must have
+the stated marked component, canonical path readings, spherical cyclic-five
+geometry and adjacent five/six face bound; its exterior has no size bound.
+The 31-root native audit finds only standard axioms and excludes complete
+Four Colour and old repair tables.
+
+This proves a source-subclass repair, not universal occurrence supply.
+Other path readings and larger marked regions remain open. No new strict
+reduction or runtime bound is established; the 633/629/336/32 ledger is
+unchanged.
 
 ### A published opposite-pair lock survives the literal L0 repair
 

@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.FourColor.L0RedClosingSeparation
 import Mettapedia.GraphTheory.FourColor.L0ShoreCompletion
+import Mettapedia.GraphTheory.FourColor.OpenTangleDartRecognition
 
 /-! # The original path and its exact exterior in the red trace
 

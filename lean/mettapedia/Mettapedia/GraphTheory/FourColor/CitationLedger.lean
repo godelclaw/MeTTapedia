@@ -90,7 +90,6 @@ import Mettapedia.GraphTheory.FourColor.GoertzelV24WeakPlanarityRefutation
 import Mettapedia.GraphTheory.FourColor.HexagonalPatchBoundaryGeometry
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingNative
 import Mettapedia.GraphTheory.FourColor.L0BlueClosingPreparation
-import Mettapedia.GraphTheory.FourColor.L0BlueWindowSelection
 import Mettapedia.GraphTheory.FourColor.L0BoundaryRoundTripObstruction
 import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemantics
 import Mettapedia.GraphTheory.FourColor.L0ClosedPhaseExchangeCuts
@@ -99,10 +98,10 @@ import Mettapedia.GraphTheory.FourColor.L0FacialPreparation
 import Mettapedia.GraphTheory.FourColor.L0HexagonComponentSupply
 import Mettapedia.GraphTheory.FourColor.L0InteriorPentagons
 import Mettapedia.GraphTheory.FourColor.L0LockedDiagonalBridge
+import Mettapedia.GraphTheory.FourColor.L0MarkedPairNativeRepair
 import Mettapedia.GraphTheory.FourColor.L0MarkedPentagonNative
 import Mettapedia.GraphTheory.FourColor.L0MinimumSupplierObstruction
 import Mettapedia.GraphTheory.FourColor.L0NonsingularStrandSupply
-import Mettapedia.GraphTheory.FourColor.L0RedClosingNative
 import Mettapedia.GraphTheory.FourColor.L0RootedExchangeForkObstruction
 import Mettapedia.GraphTheory.FourColor.L0SingleContactGrowthExample
 import Mettapedia.GraphTheory.FourColor.L0TwoCurveExchangeObstruction
