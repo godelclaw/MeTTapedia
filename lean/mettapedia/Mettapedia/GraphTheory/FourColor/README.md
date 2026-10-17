@@ -112,9 +112,8 @@ least three. The [native consumer](L0NativeCyclicShoreGeometry.lean) retains
 the independently supplied minimum and an alternate path for every
 deleted internal edge on both shores. The
 [three-root audit](L0NativeCyclicShoreAudit.lean) excludes complete Four
-Colour, noncolourable minimality and legacy tables. Identifying the
-minimum cut's required outer boundaries and constructing its inward cut
-remain open.
+Colour, noncolourable minimality and legacy tables. The required boundary
+cycles and port placement are supplied below; the inward cut remains open.
 
 The [shore boundary law](SubcubicShoreBoundary.lean) extracts simple
 facial cycles on connected bridge-free literal edge shores, including
@@ -128,8 +127,14 @@ shores of the same minimum. It returns canonical facial cycles in the
 original induced graphs without an added embedding or bridge-free shore
 premise. The [15-root audit](L0NativeMinimumFaceCyclesAudit.lean) excludes
 complete Four Colour, noncolourable minimality and legacy tables.
-Placing all cut ports on the required outer boundary and constructing an
-inward cyclic cut remain open.
+The [exact stub-suppression law](RetainedShoreFaceReturn.lean) now preserves
+facial first return and derives an internal incidence at every original
+port vertex. Connected complementary shores supply cofaciality through
+the planar-bond theorem. The [native boundary consumer](L0NativeMinimumPortBoundary.lean)
+therefore places every cut port on one canonical simple cycle on each
+side of the same minimum. Its [11-root audit](L0NativeMinimumPortBoundaryAudit.lean)
+uses only standard axioms, with no added cofaciality or colouring premise.
+Constructing the inward cyclic cut and universal L0 selection remain open.
 
 The [boundary rigidity law](KempeBoundaryRigidity.lean) rules out local
 rechoice when every patch edge touches a fixed bichromatic boundary:

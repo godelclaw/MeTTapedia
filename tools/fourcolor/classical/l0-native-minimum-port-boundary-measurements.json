@@ -1,0 +1,94 @@
+{
+  "classification": "Kernel-checked exact stub suppression and independently supplied canonical simple port-bearing cycles on both native minimum shores",
+  "kernel_theorems": [
+    "RetainedShoreFaceReturn.capped_alpha_eq_extension",
+    "RetainedShoreFaceReturn.rho_return_eq",
+    "RetainedShoreFaceReturn.face_return_eq",
+    "RetainedShoreFaceReturn.same_face_iff",
+    "RetainedShoreFaceReturn.port_reaches_internal",
+    "RetainedShoreFaceReturn.capped_ports_cofacial",
+    "RetainedShoreFaceReturn.port_boundary_cycle",
+    "RetainedShoreFaceReturn.cut_ports_nonempty",
+    "L0NativeMinimumPortBoundary.minimum_port_boundaries"
+  ],
+  "kernel_audit_roots": 11,
+  "audited_declarations": 22395,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "scope": "Both shores of the same hypothetical minimum small cyclic cut of an independently admitted native three-connected endpoint-simple bridgeless spherical cubic source",
+  "supplied_from_original_source": [
+    "The same minimum cut of size three or four",
+    "Both connected complementary induced shores and actual bridge-free paths",
+    "Nonempty cycle carriers and actual boundary ports",
+    "Cofaciality from the planar-bond theorem",
+    "Internal incidence at every original port vertex",
+    "One canonical simple facial cycle containing every cut-port vertex on each shore"
+  ],
+  "retained_observations": [
+    "Original source and same actual minimum cut",
+    "Original port vertices",
+    "Exact first-return face permutation and orientation",
+    "Ordered induced facial dart lists",
+    "Complete facial edge supports and original ambient edge identities"
+  ],
+  "complete_four_colour_used": false,
+  "noncolourable_minimality_used": false,
+  "cyclic_four_assumed": false,
+  "cyclic_five_assumed": false,
+  "extra_cofaciality_premise": false,
+  "favourable_colouring_choice_used": false,
+  "large_legacy_colouring_tables_used": false,
+  "new_colouring_tables": 0,
+  "all_cut_ports_on_required_boundary_proved": true,
+  "inward_cut_proved": false,
+  "cyclic_five_proved": false,
+  "universal_L0_proved": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0,
+  "lean_source_bytes": 24999,
+  "open": [
+    "Actual boundary-length comparison with the touched-face budget",
+    "Actual inward cut, cyclic witnesses and lexicographic descent",
+    "Native cyclic-five source theorem",
+    "Universal larger-region classwise L0 selection"
+  ],
+  "main_lane": {
+    "command": "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "result": "PASS",
+    "jobs": 11691,
+    "completed_utc": "2026-10-17T15:34:45Z"
+  },
+  "classical_regression": {
+    "result": "PASS",
+    "fresh_endpoint_and_audit_modules": 7,
+    "completed_utc": "2026-10-17T15:33:27Z",
+    "reference_dependencies": "Existing prepared reference artifacts with validated source and dependency hashes; not a fresh full external replay"
+  },
+  "citation_ledger_check": {
+    "result": "PASS",
+    "imports": 145,
+    "cited_modules": 806
+  },
+  "living_document": {
+    "pages": 456,
+    "links": 583,
+    "broken_internal_links": 0,
+    "changed_pages": [
+      7,
+      8
+    ],
+    "changed_pages_visually_checked": [
+      7,
+      8
+    ]
+  },
+  "fresh_build_seconds": {
+    "stub_suppression": 3.5,
+    "native_consumer": 3.5,
+    "eleven_root_audit": 6.8
+  }
+}

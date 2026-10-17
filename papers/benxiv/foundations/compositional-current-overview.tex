@@ -324,8 +324,8 @@ The native consumer retains the same minimum and supplies an alternate
 endpoint path after deletion of every internal edge on either shore.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreGeometry.minimum_bridge_free_shores}
 The three-root audit uses only standard axioms and excludes noncolourable
-minimality. Using these shores in a peeling contradiction still requires
-their exact outer boundaries.
+minimality. These paths supply the exact boundary construction below;
+the inward peeling contradiction remains open.
 
 The facial-cycle law handles the degree-two boundary vertices of a
 retained shore: its binary-flow proof requires only degree at most three.
@@ -339,9 +339,21 @@ the already supplied edge-deletion paths prove bridge-freeness on that
 exact carrier. The resulting simple facial cycles lie in the original
 induced graphs, with exactly their ordered darts and full edge support.
 \Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumFaceCycles.minimum_face_cycles}
-The fifteen-root audit uses only standard axioms and excludes noncolourable
-minimality. Placing all cut ports on the required outer boundary and
-constructing an inward cyclic cut remain open.
+Fixed boundary stubs do not alter the retained facial return: taking
+first return to internal darts gives exactly the induced-shore face
+permutation. Cyclic vertex stars force every port to reach an internal
+incidence at its own original vertex.
+\Sverified{Mettapedia.GraphTheory.FourColor.RetainedShoreFaceReturn.face_return_eq}
+Connected complementary shores independently put all stubs on one open
+face. Suppression therefore places every cut-port vertex on one canonical
+simple facial cycle, on each side of the same native minimum, with the
+original ordered darts and complete edges retained.
+\Sverified{Mettapedia.GraphTheory.FourColor.L0NativeMinimumPortBoundary.minimum_port_boundaries}
+The eleven-root audit uses only standard axioms and excludes noncolourable
+minimality, complete Four Colour and an added cofaciality premise.
+Identifying the two boundary lengths with the touched-face budget and
+constructing an inward cyclic cut remain open. These geometric results
+do not supply a successful colouring choice.
 
 An unbounded geometric restriction now rules out one proposed source of
 recolouring freedom. Suppose the selected faces of the actual marked

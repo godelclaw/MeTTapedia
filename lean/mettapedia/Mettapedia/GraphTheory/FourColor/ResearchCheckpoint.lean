@@ -134,7 +134,7 @@ import Mettapedia.GraphTheory.FourColor.L0NativeCyclicCutAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCutFaceBudgetAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeCyclicShoreAudit
 import Mettapedia.GraphTheory.FourColor.SubcubicShoreBoundaryAudit
-import Mettapedia.GraphTheory.FourColor.L0NativeMinimumFaceCyclesAudit
+import Mettapedia.GraphTheory.FourColor.L0NativeMinimumPortBoundaryAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -1588,6 +1588,11 @@ darts, reversal, rotation and ambient edge labels are preserved by explicit
 equivalences. Connectedness and cycle witnesses independently exclude
 isolated vertices; the already supplied actual edge-deletion paths give
 bridge-freeness on the retained carrier. No extra embedding or favourable
-colouring premise is introduced. The all-cut-port boundary and actual
-inward peeling remain open, as does universal L0 selection.
+colouring premise is introduced. Exact suppression of fixed boundary stubs
+now preserves the retained facial return. Every port reaches an internal
+incidence at its own original vertex, and independently supplied planar
+bond geometry places all ports on one canonical simple induced-shore
+cycle on either side of the same minimum. Ordered facial darts and full
+edge support remain literal. Actual inward peeling and universal L0
+selection remain open.
 -/

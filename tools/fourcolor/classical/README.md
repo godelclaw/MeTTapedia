@@ -71,8 +71,11 @@ now discharges its carrier and bridge-free premises on both minimum
 shores. Explicit vertex/dart equivalences retain original labels, reversal
 and first-return rotation. The source supplies nonempty cycles and all
 consumed geometry, returning exact canonical facial cycles on its induced
-graphs. Placing all cut ports on the required boundary and constructing
-the inward cut remain open; no successful L0 selection is claimed.
+graphs. The [all-port boundary receipt](l0-native-minimum-port-boundary-measurements.json)
+now records exact suppression of fixed stubs and independently supplied
+cofaciality. Every cut-port vertex lies on one canonical simple cycle on
+either side of the same minimum, with ordered darts and complete edges.
+Constructing the inward cut remains open; no successful L0 selection is claimed.
 
 The [facial-forest receipt](l0-tree-region-rigidity-measurements.json)
 records a uniform obstruction to an interior-only exchange. If the actual
