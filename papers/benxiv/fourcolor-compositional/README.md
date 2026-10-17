@@ -30,6 +30,15 @@ regions remain open. This result uses an 8,538-byte local data source; it
 removes no coverage entry or classical certificate dependency. The
 [replay receipt](../../../tools/fourcolor/classical/l0-alternating-cap-check.json)
 records the finite obligations separately from native occurrence supply.
+
+The [geometric trace theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredCapSeparation.lean)
+now derives thirteen actual internal edges and eleven distinct vertices
+from the facial periods and the same source colouring. An unexpected
+internal pairing among the seven candidate ports yields an exact cyclic
+five-edge cut in the original graph; it is not declared impossible.
+The stronger internal-six domain supplies all seven outgoing ports.
+These geometric roots use no repair table. Ordered native decomposition,
+the five-cut continuation and supply in larger minimum regions remain open.
 The [Hamiltonian input replay](../../../tools/fourcolor/classical/l0-hamiltonian-replay.json)
 adds a native 46-to-50 pair with three Hamiltonian colour-pair factors.
 It has no closed exterior component, and all current pair phases miss the

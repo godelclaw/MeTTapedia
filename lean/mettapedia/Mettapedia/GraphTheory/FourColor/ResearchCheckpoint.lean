@@ -116,6 +116,7 @@ import Mettapedia.GraphTheory.FourColor.L0BoundarySectorSemanticsAudit
 import Mettapedia.GraphTheory.FourColor.L0NativeShoreGeometryAudit
 import Mettapedia.GraphTheory.FourColor.L0JointExchangeAudit
 import Mettapedia.GraphTheory.FourColor.L0WiredCapAudit
+import Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.IndependentBoundaryRepairAudit
 import Mettapedia.GraphTheory.FourColor.AdjacentHiddenObstructionAudit
 import Mettapedia.GraphTheory.FourColor.BoundaryCooperationAudit
@@ -191,6 +192,20 @@ Native cap-decomposition recognition, supply of that seven-port order,
 the other root placements and larger minimum regions remain open.
 This local selection law removes no coverage or certificate dependency
 and does not close the native L0 classwise contract.
+
+`L0WiredCapTrace.face_geometry_or_five_cut` supplies the eleven-vertex
+partial cap trace from two actual pentagonal periods, a five/six face
+bound and the same source colouring. Cubic properness forces the purple
+continuations and hence the third wire. Joint dart operations and the
+actual path colours exclude every vertex collision. The uniform
+`PartialCubicDartSeparation.Realization.seven_ports_or_five_cut` theorem
+then supplies either all seven genuine outgoing incidences or an exact
+ambient cyclic five-edge cut, retaining its actual vertex side and cycles
+on both sides. A five-cut is a remaining alternative, not a contradiction.
+The explicitly stronger internal-six domain supplies all seven ports.
+No colouring-repair table is used by these geometric roots. The ordered
+native decomposition, useful treatment of the five-cut, and supply of
+the facial input in arbitrary minimum regions remain open.
 
 `FacialMatchingFlipLift.matching_flip_reachable` proves a uniform exchange
 law on finite simple spherical cubic maps. If two proper complete fields

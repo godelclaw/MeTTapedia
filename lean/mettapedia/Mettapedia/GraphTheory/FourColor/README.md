@@ -163,6 +163,21 @@ blocked class cannot contain this cap state once its geometric hypotheses
 are met. The two other root placements and larger marked regions remain
 unresolved. No classical configuration or certificate dependency is removed.
 
+[The face-derived trace](L0WiredCapSeparation.lean) now removes the vertex
+injection premise from one recognition step. Two actual pentagonal periods,
+a five/six bound on the closing face, and retained source-colour readings
+construct all thirteen known internal edges and eleven distinct vertices.
+The wire is forced by properness; the remaining collision left by the
+short joint-operation check is excluded using the same path colours.
+The [uniform seven-port alternative](PartialCubicSevenPortAlternative.lean)
+proves that every odd partial cubic diagram in its stated cut domain either
+exposes all seven candidate ports or supplies an exact cyclic five-edge cut
+of the original graph, with cycles on both sides. Such a cut remains to be
+handled. Under the explicitly stronger internal-six hypothesis, all seven
+ports leave. The eight-root [recognition audit](L0WiredCapRecognitionAudit.lean)
+excludes colouring-repair tables. Native ordered decomposition and general
+occurrence supply remain separate obligations.
+
 ## Current proof plan — 1 October 2026
 
 Start with the [compositional proof-plan guide](../../../../../papers/benxiv/fourcolor-compositional/README.md).

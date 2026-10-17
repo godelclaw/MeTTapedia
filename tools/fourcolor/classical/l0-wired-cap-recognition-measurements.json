@@ -1,0 +1,84 @@
+{
+  "date": "2026-10-17",
+  "classification": "KERNEL_CHECKED_FACE_TRACE_AND_EXACT_FIVE_CUT_ALTERNATIVE; NATIVE_CLASS_SELECTION_OPEN",
+  "audit": {
+    "roots": 8,
+    "dependency_declarations": 11203,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "colouring_repair_tables_used": false,
+    "complete_four_colour_endpoint_used": false
+  },
+  "scope": {
+    "trace_vertices": 11,
+    "known_internal_edges": 13,
+    "candidate_ports": 7,
+    "face_input": "Two actual pentagonal periods;five/six length bound at the closing face;proper complete source colouring with the retained star readings.",
+    "injective_vertices_supplied_as_hypothesis": false,
+    "unexpected_internal_edge_conclusion": "Either every candidate leaves, or the original graph has an exact cyclic five-edge cut on the same realized vertex side.",
+    "five_cut_treated_as_contradiction": false,
+    "all_ports_leave_under": "Explicit internal-six connectivity and at least six vertices outside the trace.",
+    "universal_alternative_domain": "Every injectively realized odd partial cubic diagram with seven unpaired slots, at least six vertices on each side and cyclic five-edge connectivity.",
+    "native_ordered_decomposition_proved": false,
+    "useful_five_cut_repair_proved": false,
+    "facial_input_supplied_in_every_native_minimum": false
+  },
+  "retained_finite_geometry_check": {
+    "pair_slot_queries": 330,
+    "maximum_simultaneous_operations": 2,
+    "residual_queries": 2,
+    "residual_vertex_pair": [
+      1,
+      10
+    ],
+    "residual_closed_by": "The same actual source colouring;no newly selected field.",
+    "new_geometry_table_bytes": 0
+  },
+  "kernel_frontend_seconds": {
+    "L0WiredCapTrace": 10.0,
+    "L0WiredCapSeparation": 3.6,
+    "PartialCubicSevenPortAlternative": 2.8,
+    "L0WiredCapRecognitionAudit": 4.3
+  },
+  "gates": {
+    "FourColorLane and ResearchCheckpoint": "passed;11563 jobs",
+    "classical_complete": "Unchanged;seven-module prepared-dependency regression passed for the preceding repair milestone."
+  },
+  "source_bytes": 27035,
+  "olean_bytes": 1824240,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "files": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapTrace",
+      "source_bytes": 10717,
+      "source_sha256": "f8a63e1e2b7adc7bb1fab614b040a3b374c775503f0293f7c35b30597a88a355",
+      "olean_bytes": 1297568,
+      "olean_sha256": "6176c7a77e6046e0c86645bdffb56e61957c41d444b5fa75d11a706e09ba23a5"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapSeparation",
+      "source_bytes": 9884,
+      "source_sha256": "88df456708bfb3a9a1237c40eb9a0a4d1e8970d0d9bace1e2d8284ca021b6bdd",
+      "olean_bytes": 199704,
+      "olean_sha256": "ec719efbc51e5a99e92a29b43bb89f5582e6ac516104f1b6877a82a30636ccf2"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0WiredCapRecognitionAudit",
+      "source_bytes": 2798,
+      "source_sha256": "6b3b076ab3dd988d792922b4f49562b066e5555035faedb2c47269dc0fcf3c71",
+      "olean_bytes": 3440,
+      "olean_sha256": "f9dca6f95f36c0f08e9001dd7a73c7d614a4afcce48d92df5f48f18e7945fdd8"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.PartialCubicSevenPortAlternative",
+      "source_bytes": 3636,
+      "source_sha256": "d5222e39cdbe3abd448d497739f8fa3d2157cec18eb0158c899c08731647a379",
+      "olean_bytes": 323528,
+      "olean_sha256": "3254efcd4d330b3461a25fb64f97f154a11af7771fa54a45413ea4eb430de0bf"
+    }
+  ]
+}
