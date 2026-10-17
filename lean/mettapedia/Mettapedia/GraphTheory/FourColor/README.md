@@ -16,21 +16,25 @@ geometry and the adjacent five/six face bound. Independent supply of this
 source in every relevant class remains open. The classical counts stay
 633 configurations, 629 original certificate dependencies and 32 rules.
 
-The [far-placement repair](L0FarPairNativeRepair.lean) has a direct plan
-for a second source subclass: eleven distinct observed vertices, nine
-exposed contacts and the stated canonical original path readings. Actual
-face periods and the marked source component supply its field; spherical
-geometry supplies the initial noncrossing outside matching. Only fourteen
-matchings are possible. Either one sewn red/purple phase finishes, or a
-local red/blue phase prepares it while preserving the entire outside.
-The second phase uses that same observed matching. Every case reconstructs
-a literal rim in the original exterior class. The
-[audit](L0FarPairNativeRepairAudit.lean) excludes class-count cancellation
-and complete Four Colour results. The
+The [far-placement repair](L0FarPairNativeRepair.lean) gives a direct law
+for a second source subclass with the stated canonical original path
+readings. Source colours and short-cycle exclusions separate all eleven
+observed vertices. A single shared face potential restricts possible
+returning contacts to three pairs; actual facial incidence excludes all
+three and supplies the nine exposed contacts. These guards are proved,
+not inputs to the final source theorem. Actual face periods and the marked
+source component supply the field; spherical geometry supplies the initial
+noncrossing outside matching. Only fourteen matchings are possible. Either
+one sewn red/purple phase finishes, or a local red/blue phase prepares it
+while preserving the entire outside. The second phase uses that same
+observed matching. Every case reconstructs a literal rim in the original
+exterior class. The [32-root audit](L0FarPairNativeRepairAudit.lean) excludes
+class-count cancellation, minimal-counterexample assumptions and complete
+Four Colour results. The
 [physical replay](../../../../../tools/fourcolor/classical/l0-far-pair-replay.json)
 checks two actual current components on the preserved native 40/44 source.
-Returning contacts and universal source supply remain open. Exterior size
-is unrestricted; no classical dependency or coverage credit is claimed.
+Exterior size is unrestricted. Universal source supply remains open;
+no classical dependency or coverage credit is claimed.
 
 The [isolated-pentagon source](L0IsolatedPentagonSource.lean) gives a precise
 limit on that recognition strategy. Its proper canonical smaller-path field

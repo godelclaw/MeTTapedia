@@ -6,12 +6,16 @@ red/purple matching selects a local eight-edge red/blue component,
 followed by a current twenty-edge red/purple component. Every outside
 dart survives the first move unchanged; the second uses the original
 matching and produces a literal larger-rim colouring.
-`L0FarPairNativeRepair.clean_marked_pair_rim_repair` proves the uniform
-law for all clean sources of this shape, with arbitrary finite outside
-size. Source separation and nine-contact exposure are explicit geometric
-scope. Fourteen matching plans are kernel checked; no exterior colouring
-census or class-count cancellation is consumed. The program example's
-native admission remains separate from the general Lean theorem.
+`L0FarPairNativeRepair.marked_pair_rim_repair` proves the uniform
+law with arbitrary finite outside size. It derives source separation and
+all nine exposed contacts from the actual source field, spherical cubic
+geometry and cyclic five-edge-connectivity. One shared face potential
+leaves three possible return pairs; literal facial incidence excludes
+each. Fourteen matching plans are kernel checked. The 32-root audit
+excludes class-count cancellation, minimal-counterexample assumptions and
+complete Four Colour results. Universal marked-source supply remains open.
+The program example's native admission remains separate from the general
+Lean theorem.
 Replay: `python3 tools/fourcolor/classical/check_l0_far_pair_repair.py --check`.
 
 The [isolated-pentagon source replay](l0-isolated-pentagon-source-replay.json)

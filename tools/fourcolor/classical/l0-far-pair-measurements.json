@@ -4,10 +4,17 @@
     "Classical.choice",
     "Quot.sound"
   ],
-  "audited_declarations": 21748,
+  "audited_declarations": 22155,
+  "candidate_contact_return_pairs_before_facial_exclusion": 3,
   "catalogue_entries_removed": 0,
   "class_count_cancellation_used": false,
-  "classification": "Kernel-checked direct native repair for a clean far marked-pentagon-pair subclass",
+  "classification": "Kernel-checked direct native far marked-pentagon-pair repair with derived source separation and contact exposure",
+  "corner_label_count": 33,
+  "derived_geometric_guards": [
+    "All eleven observed source vertices are distinct",
+    "All nine candidate contacts leave the patch",
+    "Exact cyclic contact order and initial outside noncrossing"
+  ],
   "direct_cases": 8,
   "entire_outside_preserved_through_preparation": true,
   "finite_plan_definition_bytes": 447,
@@ -15,17 +22,18 @@
   "independent_native_replay": "l0-far-pair-replay.json",
   "initial_matching_plans": 14,
   "kernel_audit": "L0FarPairNativeRepairAudit",
-  "kernel_audit_roots": 21,
+  "kernel_audit_roots": 32,
   "kernel_seconds_saved_credited": 0,
-  "kernel_theorem": "L0FarPairNativeRepair.clean_marked_pair_rim_repair",
+  "kernel_theorem": "L0FarPairNativeRepair.marked_pair_rim_repair",
   "local_original_ports": 2,
   "local_source_vertices": 11,
   "maximum_saturated_region_phases": 2,
+  "minimal_counterexample_hypothesis_used": false,
   "new_exterior_colouring_tables": 0,
-  "new_lean_source_bytes": 98598,
+  "new_lean_source_bytes": 147604,
   "open": [
-    "Returning contacts and vertex collisions outside the clean source class",
     "Supply of a usable marked source or an alternative exchange in every relevant native class",
+    "Larger marked regions and other original path readings",
     "Universal L0 selection, recognition and complete compositional coverage"
   ],
   "original_certificate_dependencies_removed": 0,
@@ -36,12 +44,13 @@
   "retained_local_internal_edges": 7,
   "retained_local_vertices": 7,
   "seam_contacts": 5,
+  "source_exposure_assumed": false,
+  "source_injectivity_assumed": false,
   "source_scope": [
-    "Two actual marked pentagonal faces",
+    "Two actual pentagonal faces bounded together by the same marked red/blue source component",
     "Stated canonical observations of the same proper source field",
-    "Eleven distinct observed source vertices",
-    "Every one of the nine candidate source contacts leaves the patch",
-    "Spherical simple cubic cyclic-five source, at least seventeen vertices"
+    "Spherical simple cubic cyclic-five source, at least seventeen vertices",
+    "Connected source, two-sided faces and cyclic vertex rotations"
   ],
   "uniform_bound_on_atomic_component_count_claimed": false,
   "whole_class_enumeration_used": false

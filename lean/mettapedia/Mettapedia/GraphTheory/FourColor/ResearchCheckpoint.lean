@@ -385,23 +385,28 @@ in every relevant smaller-path class remains open. Larger marked regions and
 other canonical path readings are not covered. No global coverage entry or
 classical certificate dependency is removed.
 
-`L0FarPairNativeRepair.clean_marked_pair_rim_repair` handles the far
-original-path placement in a marked pentagon pair. This source subclass
-has eleven distinct observed vertices and all nine candidate contacts
-leave the patch. Two actual pentagonal periods and the same marked source
-field supply the local profile. The exact occurrence supplies the cyclic
-outside order and noncrossing of the initial red/purple matching. Fourteen
-possible matchings choose a direct sewn exchange or a wholly local
-red/blue preparation followed by a sewn exchange. Preparation preserves
-every outside dart; the second phase uses that same observed matching.
-Every endpoint has a literal larger-rim colouring. Histories refine to
-single current maximal-component switches in the original native exterior.
-No class-count cancellation or complete Four Colour theorem is used.
-Separation and contact exposure remain explicit initial geometric scope;
-returning-contact cases and universal source supply are not claimed.
-The preserved native 40/44 program replay uses two actual components,
-containing eight and twenty edges, and reconstructs the literal target.
-No configuration, coverage entry or classical certificate is removed.
+`L0FarPairNativeRepair.marked_pair_rim_repair` handles the far
+original-path placement in a marked pentagon pair. The actual source field
+and short-cycle exclusions separate all eleven observed vertices. One
+shared face potential leaves three candidate returning-contact pairs.
+Two would identify distinct edges sharing both actual faces; the third
+would create a facial-dual triangle whose common primal endpoint closes
+a forbidden four-cycle. Thus all nine contacts leave the source patch.
+Source injection and contact exposure are conclusions of the final theorem.
+Two actual pentagonal periods and the same marked source field supply the
+local profile. The exact occurrence supplies cyclic outside order and
+noncrossing of the initial red/purple matching. Fourteen possible matchings
+choose a direct sewn exchange or a wholly local red/blue preparation
+followed by a sewn exchange. Preparation preserves every outside dart;
+the second phase uses that same observed matching. Every endpoint has a
+literal larger-rim colouring. Histories refine to single current maximal
+component switches in the original native exterior. The 32-root audit
+excludes class-count cancellation, minimal-counterexample assumptions and
+complete Four Colour results. Universal marked-source supply, larger marked
+regions and other original path readings remain open. The preserved native
+40/44 program replay uses two actual components, containing eight and
+twenty edges, and reconstructs the literal target. No configuration,
+coverage entry or classical certificate is removed.
 
 `L0IsolatedPentagonSource.canonical_field_without_marked_source` rejects
 unconditional supply of the adjacent-pentagon source. The saved 78-vertex

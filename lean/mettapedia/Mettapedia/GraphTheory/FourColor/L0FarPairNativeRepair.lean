@@ -2,17 +2,18 @@ import Mettapedia.GraphTheory.FourColor.L0FarPairNativeIso
 import Mettapedia.GraphTheory.FourColor.L0FarPairRepair
 import Mettapedia.GraphTheory.FourColor.L0FarPairColours
 import Mettapedia.GraphTheory.FourColor.PartialCubicDartNormalForm
+import Mettapedia.GraphTheory.FourColor.L0FarPairExposure
 
-/-! # Direct native repair at a clean far pentagon-pair placement
+/-! # Direct native repair at the far pentagon-pair placement
 
-The native source class has eleven distinct observed vertices and all
-nine candidate contacts leave that source patch. Actual pentagonal
-periods and marked component readings supply its field. Spherical
-geometry supplies the one outside matching; the direct plan chooses
-compatible exchanges and a literal larger-rim colouring.
+Actual pentagonal periods and the marked source field determine the
+local stars. Their colours and girth separate eleven source vertices.
+Shared face potentials and cyclic-five facial incidence exclude returning
+contacts. Spherical geometry then supplies the one outside matching, and
+the direct plan chooses compatible exchanges and a literal rim witness.
 
-Vertex separation and contact exposure remain explicit geometric scope.
-Universal supply of this clean source is not asserted.
+The final source theorem derives vertex separation and all contact exposure.
+Universal supply of this marked source remains separate.
 -/
 namespace Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepair
 
@@ -197,6 +198,56 @@ theorem clean_marked_pair_rim_repair
   obtain ⟨last,history,proper,rim⟩ := repairs data root cubic closing separated exposure triangles squares
     C sourceTait colours sphere two connected rotation dual
   exact ⟨closing,triangles,squares,last,history,proper,rim⟩
+
+omit closing injective exposed triangles squares tait profile sphere two connected rotation dual in
+/-- Actual source geometry and the same marked field supply every guard.
+There is no source-injection, exposure, future-matching or repair premise. -/
+theorem marked_pair_rim_repair
+    (component : (C.bicoloredSubgraph red blue).ConnectedComponent)
+    (boundary : ∀ d, data.toRotationSystem.edgeOf d ∈ C.kempeComponentSet red blue component ↔
+      NestedKempeRegionExchange.Separates data.toRotationSystem (L0MarkedPentagonPair.faces data root) d)
+    (regular : G.IsRegularOfDegree 3) (cyclic : CyclicallyFiveEdgeConnected G)
+    (space : 17 ≤ Fintype.card V)
+    (sphere : OrbitSphericalCubicMapData data.toRotationSystem)
+    (two : OrbitFacesTwoSided data.toRotationSystem) (connected : G.Connected)
+    (rotation : VertexRotationCyclic data.toRotationSystem)
+    (first : (data.toRotationSystem.faceOrbit (data.vertexRotation root)).card=5)
+    (second : (data.toRotationSystem.faceOrbit root).card=5)
+    (sourceTait : data.toRotationSystem.IsTaitEdgeColoring C)
+    (pathPort : reading data root C (6,1)=blue)
+    (pathBlue : reading data root C (8,2)=blue)
+    (pathRed : reading data root C (9,2)=red)
+    (lastPort : reading data root C (10,1)=purple) :
+    ∃ closing : Closings data root,
+    ∃ separated : Function.Injective (vertex data root),
+    ∃ triangles : Realization.TriangleFree (G := G),
+    ∃ squares : Realization.FourCycleFree (G := G),
+    ∃ last : Coloring (L0FarPairPath.native data root cubic closing separated triangles squares),
+      PortTangleKempeAtomicHistory.AtomicHistory
+        (L0FarPairPath.native data root cubic closing separated triangles squares)
+        (L0FarPairSourceField.initial data root cubic closing separated triangles squares C) last ∧ IsProper last ∧
+      Nonempty (Col FullereneL0ColourContract.expanded
+        (L0RimCoclosure.orderedWord (L0FarPairPath.ports data root cubic closing separated triangles squares) last)) := by
+  let closing : Closings data root := pentagonal_closings data root cubic
+    (L0MarkedPentagonPair.period_five data _ first)
+    (L0MarkedPentagonPair.period_five data _ second)
+  have perimeter := L0FarPairColours.marked_perimeter data root C component boundary two connected sphere
+    rotation cyclic first second cubic pathPort
+  have colours := L0FarPairColours.supplied_colours data root cubic C sourceTait closing
+    perimeter pathBlue pathRed lastPort
+  obtain ⟨triangles,squares⟩ := Realization.girth_of_cyclicallyFive data regular cyclic (by omega)
+  have separated : Function.Injective (vertex data root) :=
+    L0FarPairSeparation.vertex_injective (realization data root cubic closing)
+      (fun d => C (data.toRotationSystem.edgeOf d)) colours triangles squares
+  obtain ⟨potential,hp⟩ := L0FarPairCornerPotential.exists_potential data sphere two connected rotation C sourceTait
+  have exposure := L0FarPairExposure.nine_ports_leave data root cubic closing separated triangles squares
+    cyclic sphere two connected rotation C potential hp colours regular
+  have primal : (rotationPrimalGraph data.toRotationSystem).Connected := by
+    rwa [GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq]
+  have dual := orbitFaceInteriorDual_connected data.toRotationSystem sphere.cubic primal rotation
+  obtain ⟨last,history,proper,rim⟩ := repairs data root cubic closing separated exposure triangles squares
+    C sourceTait colours sphere two connected rotation dual
+  exact ⟨closing,separated,triangles,squares,last,history,proper,rim⟩
 
 end
 end Mettapedia.GraphTheory.FourColor.L0FarPairNativeRepair

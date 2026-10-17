@@ -31,9 +31,38 @@ run_cmd do
     (``L0FarPairNativeRepair.pulled_local,[]),
     (``L0FarPairNativeRepair.pulled_word,[]),
     (``L0FarPairNativeRepair.repairs,[``L0FarPairRepair.reconstructs,``L0FarPairSourceNative.outside_noncrossing,``L0FarPairNativeIso.iso_ordered_word]),
-    (``L0FarPairNativeRepair.clean_marked_pair_rim_repair,[``L0FarPairTrace.pentagonal_closings,``L0FarPairColours.marked_perimeter,``L0FarPairColours.supplied_colours,``L0FarPairNativeRepair.repairs])]
+    (``L0FarPairNativeRepair.clean_marked_pair_rim_repair,[``L0FarPairTrace.pentagonal_closings,``L0FarPairColours.marked_perimeter,``L0FarPairColours.supplied_colours,``L0FarPairNativeRepair.repairs]),
+    (``L0FarPairSeparation.vertex_injective,[``L0FarPairSeparation.terminal_sound]),
+    (``L0FarPairCornerPotential.constant_delta,[]),
+    (``L0FarPairCornerPotential.return_labels,[``L0FarPairCornerPotential.constant_delta]),
+    (``L0FarPairCornerPotential.exists_potential,[``RotationConservedFacePotential.exists_facePotential]),
+    (``CyclicFiveDualTriangle.common_vertex,[``CyclicFiveDualTriangle.exists_vertex_mem_three_shared_edges_of_dual_triangle]),
+    (``L0FarPairReturnFaces.actual_return_cases,[``L0FarPairCornerPotential.return_labels]),
+    (``L0FarPairExposure.return25_impossible,[``GoertzelV24CyclicFiveFaceIntersections.edge_eq_of_mem_distinct_orbitFace_pair_of_vertexRotation]),
+    (``L0FarPairExposure.return36_impossible,[``GoertzelV24CyclicFiveFaceIntersections.edge_eq_of_mem_distinct_orbitFace_pair_of_vertexRotation]),
+    (``L0FarPairExposure.return16_impossible,[``CyclicFiveDualTriangle.common_vertex]),
+    (``L0FarPairExposure.nine_ports_leave,[``L0FarPairReturnFaces.actual_return_cases,``L0FarPairExposure.return25_impossible,``L0FarPairExposure.return36_impossible,``L0FarPairExposure.return16_impossible]),
+    (``L0FarPairNativeRepair.marked_pair_rim_repair,[``L0FarPairSeparation.vertex_injective,``L0FarPairCornerPotential.exists_potential,``L0FarPairExposure.nine_ports_leave,``L0FarPairNativeRepair.repairs])]
   let allowed : List Name := [``propext,``Classical.choice,``Quot.sound]
-  let forbidden : List Name := [`sorryAx,`Lean.ofReduceBool,`FourColor,`MettapediaFourColor,`Mettapedia.GraphTheory.Basic,`Mettapedia.GraphTheory.FourColor.SourceReconstructionClassical,`Mettapedia.GraphTheory.FourColor.WheelRepairData,`Mettapedia.GraphTheory.FourColor.ExceptionalRepairData,`Mettapedia.GraphTheory.FourColor.L0WiredCapPolicy,`Mettapedia.GraphTheory.FourColor.L0SignedCountObstruction,`Mettapedia.GraphTheory.FourColor.L0BlueWindowCountData,`Mettapedia.GraphTheory.FourColor.L0BlueWindowSelection,`Mettapedia.GraphTheory.FourColor.PortTangleKempeLocalCount.physical_class_counts,`Mettapedia.GraphTheory.FourColor.PortTangleKempeSewnCount.physical_class_counts,`Mettapedia.GraphTheory.FourColor.PortTangleKempeFiniteCount]
+  let forbidden : List Name := [
+    `sorryAx,
+    `Lean.ofReduceBool,
+    `FourColor,
+    `MettapediaFourColor,
+    `Mettapedia.GraphTheory.Basic,
+    `Mettapedia.GraphTheory.FourColor.SourceReconstructionClassical,
+    `Mettapedia.GraphTheory.FourColor.WheelRepairData,
+    `Mettapedia.GraphTheory.FourColor.ExceptionalRepairData,
+    `Mettapedia.GraphTheory.FourColor.L0WiredCapPolicy,
+    `Mettapedia.GraphTheory.FourColor.L0SignedCountObstruction,
+    `Mettapedia.GraphTheory.FourColor.L0BlueWindowCountData,
+    `Mettapedia.GraphTheory.FourColor.L0BlueWindowSelection,
+    `Mettapedia.GraphTheory.FourColor.PortTangleKempeLocalCount.physical_class_counts,
+    `Mettapedia.GraphTheory.FourColor.PortTangleKempeSewnCount.physical_class_counts,
+    `Mettapedia.GraphTheory.FourColor.PortTangleKempeFiniteCount,
+    `Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalDualTriangleClassification.exists_singleton_primalCut_of_dual_triangle,
+    `Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalDualTriangleClassification.exists_vertex_mem_all_crossed_edges_of_dual_triangle,
+    `Mettapedia.GraphTheory.FourColor.GoertzelV24MinimalDualTriangleClassification.exists_vertex_mem_three_shared_edges_of_dual_triangle]
   let mut all : NameSet := {}
   for (root,required) in roots do
     let mut seen : NameSet := {}
@@ -54,10 +83,13 @@ run_cmd do
     for axiomName in (← liftCoreM <| collectAxioms root) do
       unless allowed.contains axiomName do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
-  logInfo m!"Direct native far-pair repair: {roots.length} roots; {all.toList.length} declarations; \
-    standard axioms only. Fourteen initial matchings select at most two saturated \
-    region phases; preparation preserves the entire outside field. Exact source \
-    occurrence supplies noncrossing and the original six-port correspondence. \
-    The result is a literal rim in the same physical exterior class. No class-count \
-    cancellation or complete Four Colour theorem is consumed. Clean-source vertex \
-    separation and exposure remain explicit; universal source supply remains open."
+  logInfo m!"Native far-pair repair with supplied geometry: {roots.length} roots; \
+    {all.toList.length} declarations; standard axioms only. Actual source colours \
+    and girth separate all eleven vertices. One shared face potential leaves three \
+    possible returns; cyclic-five facial incidence excludes each and supplies \
+    all nine exposed contacts. Fourteen initial matchings select at most two \
+    saturated region phases and reconstruct a literal rim in the same native \
+    exterior class. No injection, exposure or favourable future field is an \
+    input to the final source theorem. No minimal-counterexample hypothesis, \
+    class-count cancellation or complete Four Colour theorem is consumed. \
+    Universal marked-source supply remains open."
