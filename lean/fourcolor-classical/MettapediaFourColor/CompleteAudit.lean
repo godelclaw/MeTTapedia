@@ -27,6 +27,20 @@ run_cmd do
   let roots := [``FourColor.CompositionalComplete.colorable_of_planeDrawing,
     ``FourColor.CompositionalComplete.supported_source_construction,
     ``FourColor.CompositionalComplete.supported_source_sweep]
+  let mut capSeen : NameSet := {}
+  let mut capTodo := [``FourColor.ChargeBound.five]
+  while !capTodo.isEmpty do
+    let name := capTodo.head!
+    capTodo := capTodo.tail!
+    if !capSeen.contains name then
+      capSeen := capSeen.insert name
+      if let some info := env.find? name then
+        capTodo := info.getUsedConstantsAsSet.toList ++ capTodo
+  for name in capSeen.toList do
+    if (`FourColor.CompositionalComplete).isPrefixOf name ||
+        name == `FourColor.fourColorTheorem ||
+        name == `FourColor.Hypermap.not_minimalCounterExample then
+      throwError m!"The transfer cap depends on a complete colouring argument: {name}"
   let common := [``FourColor.DiamondFamilyReducibility.reducible_all,
     ``FourColor.DiamondProfileReducibility.reducible001,
     ``FourColor.DiamondProfileReducibility.reducible002,
@@ -56,7 +70,8 @@ run_cmd do
     ``FourColor.Orbit11.exclude11, ``FourColor.ClassicalAssembly.no_embedded_reduction,
     ``FourColor.PeriodicHubcap.fit, ``FourColor.ReflectedHubcap.succeeds,
     ``FourColor.ChargeBound.reflect, ``FourColor.PairChargeBound.reflect_swap,
-    ``FourColor.Hubcap.charge_le]
+    ``FourColor.Hubcap.charge_le, ``FourColor.ChargeBound.five,
+    ``FourColor.Hypermap.dscore1_le_five]
   for rootName in roots do
     let mut seen : NameSet := {}
     let mut todo := [rootName]
@@ -70,6 +85,18 @@ run_cmd do
     for name in common do
       unless seen.contains name do
         throwError m!"Required dependency {name} is missing from {rootName}"
+    let capChecks := seen.toList.filter fun name =>
+      match name with
+      | .str `FourColor.Orbit11 stem => stem.startsWith "c11_"
+      | _ => false
+    unless capChecks.length == 234 do
+      throwError m!"Expected 234 retained arity-eleven checks in {rootName}, got {capChecks.length}"
+    for name in seen.toList do
+      match name with
+      | .str `FourColor stem =>
+          if stem.startsWith "c11_" then
+            throwError m!"Original arity-eleven check remains in {rootName}: {name}"
+      | _ => pure ()
     for i in List.range 7 do
       let name := Name.str `FourColor.Sector7Region s!"m{i}"
       unless seen.contains name do
@@ -304,5 +331,7 @@ run_cmd do
     checks with six regional checks and one shared run check. The earlier \
     sixteen regional fits become one semantic assembly; eight further \
     Boolean fits become eight semantic assemblies using that same run law."
-  logInfo "All 236 superseded checker declarations and the original unconditional \
+  logInfo "All three endpoint closures retain 234 arity-eleven member checks \
+    and consume the reference's universal five-unit transfer cap."
+  logInfo "All 511 superseded checker declarations and the original unconditional \
     theorem are absent."

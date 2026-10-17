@@ -15,8 +15,8 @@ from paired_charge_candidates import pair_orbit, read_paired_queries
 
 
 @lru_cache(maxsize=None)
-def selected_cases(reference, n=10):
-    """The remaining reflection candidates within individual hubcaps."""
+def selected_cases(reference, n=10, cap_five=False):
+    """Reflection sharing, optionally including every five-unit cap entry."""
     inventories = [inspect_arity(reference, n), inspect_pairs(reference, n)]
     selected = set()
     for inventory in inventories:
@@ -32,6 +32,12 @@ def selected_cases(reference, n=10):
     parts = {name: parse_part(body) for name, body in
              re.findall(r"^def (\w+) : Part := (.*)$", data, re.M)}
     rows, _ = read_queries(reference, n)
+    if cap_five:
+        for row in rows:
+            expression = " ".join(row["expression"].split())
+            if re.fullmatch(rf"checkDbound2 theRedpart rf{n} "
+                            rf"\(hubcapRot {n} \d+ \w+\) 5", expression):
+                selected.add(int(row["name"].split("_")[1]))
     pair_rows, _, _ = read_paired_queries(reference, n)
     pairs = {row["name"]: row for row in pair_rows}
     by_case = defaultdict(list)
@@ -51,6 +57,8 @@ def selected_cases(reference, n=10):
                     index=int(j))
         if kind == "checkDbound2":
             item["bound"] = int(tail.strip("()"))
+            if cap_five and item["bound"] == 5:
+                item["universal_cap"] = True
             part = rotate(parts[part_name], int(j) - 2 if int(j) >= 2 else n + int(j) - 2)
             item["part"] = part
             item["key"] = ("single", min(part, reflect(part)), item["bound"])
@@ -79,7 +87,8 @@ def selected_cases(reference, n=10):
                     rep["part"], rep["offset"]).items() if value == (q["part"], q["offset"])), None)
                 if q["transport"] is None:
                     raise ValueError("The proposed pair transport does not match")
-        kept = [q for q in queries if q["representative"] == q["name"]]
+        kept = [q for q in queries if q["representative"] == q["name"]
+                and not q.get("universal_cap", False)]
         result[case] = dict(queries=queries, kept=kept, before=len(queries),
                             after=len(kept), part=queries[0]["part_name"])
     return result
@@ -116,7 +125,9 @@ def replace_checks(source, cases, n=10):
                  "  refine ⟨" + ", ".join(["?_"] * len(data["queries"]) + ["trivial"]) + "⟩"]
         for q in data["queries"]:
             rep = q["representative"]
-            if q["kind"] == "check2Dbound2":
+            if q.get("universal_cap", False):
+                proof.append("  · exact ChargeBound.five hred _")
+            elif q["kind"] == "check2Dbound2":
                 if rep == q["name"]:
                     proof.append(f"  · exact PairChargeBound.of_check hred rf{n} rfl (by decide) {rep}")
                     continue
@@ -147,6 +158,9 @@ def replace_checks(source, cases, n=10):
         used.append(case)
     if used:
         source = "import MettapediaFourColor.PairChargeTransport\n" + source
+        if any(q.get("universal_cap", False) for case in used
+               for q in cases[case]["queries"]):
+            source = "import MettapediaFourColor.ChargeCapFive\n" + source
     return source, used
 
 
@@ -173,7 +187,8 @@ def replace_consumers(source, cases, n=10):
 def audit_source(cases, n=10):
     """Require every replacement in the endpoint and exclude each removed check."""
     removed = [q["name"] for data in cases.values() for q in data["queries"]
-               if q["name"] != q["representative"]]
+               if q.get("universal_cap", False) or
+               q["name"] != q["representative"]]
     lines = ["import MettapediaFourColor.OrbitAssemblyAudit", "", "open Lean Elab Command in",
              "run_cmd do", "  let env ← getEnv",
              "  for rootName in [``FourColor.OrbitAssembly.colorable_of_planeDrawing,",

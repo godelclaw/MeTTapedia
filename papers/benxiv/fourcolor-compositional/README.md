@@ -253,7 +253,7 @@ remain open.
 ## Current account
 
 - The audited classical endpoint retains 633 coverage configurations and 629
-  original certificate dependencies. Four dependencies and 336 independent
+  original certificate dependencies. Four dependencies and 619 independent
   discharging computations have shared replacements; no coverage entry has
   been removed.
 - Actual colouring witnesses compose on a common seam. Uniform tube, cap,
@@ -1733,7 +1733,7 @@ choices by calling the system a fibration.
 | **Goertzel/Fable: corridors, Count and pumping** | Exact gluing, support composition, physical splicing and finite reflection at a supplied width are reusable. Global corridor or bounded-width supply was not established by the proposed defect argument. |
 | **Literal constructions and geometry** | Source traces actually construct the given map. Facial sweeps, contour boundaries, curvature laws and tube replacements connect semantic operations to embedded graphs. |
 | **GSLT witnesses and representation transport** | Colouring choices compose along routes, survive certified replacements and transfer between graph layouts. A MeTTa premise-engine application uses the same theorem. |
-| **Classical reconstruction and compression** | The complete theorem consumes the classical catalogue through witness reconstruction. Shared charge arguments save 336 independent member-check obligations: 231 at arities 9–11 and 105 in a degree-seven region. |
+| **Classical reconstruction and compression** | The complete theorem consumes the classical catalogue through witness reconstruction. Shared charge arguments save 619 independent member-check obligations: 506 at arities 9–11 and 113 across a degree-seven region and siblings. This includes reuse of the reference's universal transfer cap throughout degree eleven. |
 
 This changes the original playbook's last two phases. The transfer engine
 remains useful, but universal corridor supply is no longer a premise of the
@@ -1788,9 +1788,10 @@ They specify hypotheses that a shorter proof must supply or replace.
 | Quantity | Current checked result |
 | --- | --- |
 | Catalogue entries retained / removed | 633 / 0 |
-| Independent discharging checks at arities 9–11 | 11,363 → 11,132: 231 replaced |
-| Degree-seven regional member checks | 112 → 7: 105 fewer, integrated into the complete endpoints; sixteen fits become one |
-| Separate finite input identities or classifications | 218, counted separately |
+| Independent discharging checks at arities 9–11 | 11,363 → 10,857: 506 replaced |
+| Degree-seven regional and sibling member checks | 120 → 7: 113 fewer; nine part inclusions remain. Sixteen regional fits become one; eight sibling fits use semantic assemblies |
+| Separate symmetry input identities or classifications | 187, counted separately from the nine part inclusions |
+| Degree-eleven transfer cap | One existing universal bound removes 275 further recursive checks without new inclusion tests or configuration certificates; fresh presentation replay takes 121.59 → 86.84 seconds and 2,267,200 → 2,001,040 compiled bytes |
 | Discharging-rule labels retained | 32 |
 | Reference configuration certificate dependencies retained / replaced | 629 / 4 |
 | Uniform repair transport | One split law: configuration 2 supplies configuration 1's repair, and configuration 6 supplies configuration 3's; one arbitrary-width matching codec reconstructs all chromogram answers through the same physical components |

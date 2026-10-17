@@ -1,11 +1,24 @@
 # Classical Four Colour sources and compression baseline
 
+The [universal transfer-cap receipt](charge-cap-measurements.json) records
+reuse of Gonthier and Werner's existing five-unit charge theorem through
+Emery's Lean port. Its semantic bridge supplies all such entries in the
+54 degree-eleven hubcaps. No new inclusion test or configuration certificate
+is needed. Recursive member checks fall from 509 to 234, raising the total
+shared charge-check saving from 344 to 619. Fresh presentation replay falls
+from 121.59 to 86.84 frontend seconds; compiled artifacts fall from 2,267,200
+to 2,001,040 bytes. These measurements cover that presentation and its audit,
+not the whole reference proof. All three complete endpoints consume it.
+The [matched cost generator](generate_charge_cap_costs.py) emits the same
+275 semantic conclusions for independent-check and shared-cap controls.
+Native L0 successful-choice selection remains open.
+
 The [shared run receipt](sector7-run-measurements.json) records one
 degree-seven fourth-spoke bound for `5,5,5,>=7,>=7,6,6` with unrestricted
 hats. The same semantic law supplies the existing region and eight leaves
 in two sibling branches of the complete proof. All three endpoints lose
 those eight original recursive member checks, with nine part-inclusion
-checks retained. The whole shared charge-check saving is now 344; all
+checks retained. That step brought the shared charge-check saving to 344; all
 633 configurations, 629 original configuration certificates and 32 rules
 remain. For the same nine semantic conclusions, three paired controls
 measure 3.8 to 2.4 seconds, while compiled size grows from 43,144 to 75,032
@@ -1994,9 +2007,10 @@ retain literal source vertices, edges and cyclic order. These conclusions
 assert successful choices along the whole route.
 
 The complete assembly consumes every catalogue certificate and all seven
-arity proofs, with 231 independent discharging computations replaced through
-semantic transport. Its audit checks each endpoint's dependencies and rejects
-the original unconditional theorem and the 236 superseded declarations.
+arity proofs. Shared semantic charge laws replace 619 independent recursive
+computations, including the degree-seven region and degree-eleven transfer
+cap. Its audit checks each endpoint's dependencies and rejects the original
+unconditional theorem and 511 superseded arity-nine through eleven declarations.
 The reference theorem is audited separately. Only `propext`, `Classical.choice`
 and `Quot.sound` occur in the audited declarations.
 
@@ -2500,8 +2514,10 @@ obligations become 2,498, with 69 separate finite checks classifying or
 identifying boundary inputs. These are counts of independent checker proof obligations, not
 all reductions performed by the kernel. All 633 configurations remain.
 The complete `CompositionalComplete` endpoints consume this result and the
-additional arity-nine and arity-eleven sharing: 231 independent computations
-are replaced in total, with 218 finite input identities counted separately.
+additional arity-nine and arity-eleven sharing: 506 independent computations
+are replaced across those arities, with 187 finite input identities counted
+separately. The degree-seven laws add 113 further recursive-check replacements
+and retain nine part-inclusion checks.
 Fewer separate checks, fewer distinct arguments, and a smaller unavoidable
 set are different results. Removing a configuration from the unavoidable set
 also requires a new coverage proof.

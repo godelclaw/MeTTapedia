@@ -1,0 +1,329 @@
+{
+  "classification": "KERNEL_CHECKED_EXISTING_CAP_REUSED_IN_ALL_COMPLETE_ENDPOINTS",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "provenance": "Robertson, Sanders, Seymour and Thomas discharging; Gonthier and Werner formalization; Chris Emery Lean port. The five-unit cap is existing reference mathematics.",
+  "domain": "ChargeBound quantifies over ValidHub: the original minimal-counterexample and positive-charge hypotheses are retained. This is a classical discharging theorem, not an assertion about every coloured native exterior.",
+  "theorems": {
+    "existing_cap": "FourColor.Hypermap.dscore1_le_five",
+    "semantic_bridge": "FourColor.ChargeBound.five"
+  },
+  "semantic_bridge": "At the selected actual edge, net incoming transfer is incoming minus nonnegative outgoing transfer. The existing cap bounds incoming by five, independently of the fitted part.",
+  "reference_member_checks": 571,
+  "previous_shared_member_checks": 509,
+  "current_shared_member_checks": 234,
+  "previous_reflection_checks_removed": 62,
+  "total_recursive_checks_removed": 337,
+  "additional_recursive_checks_removed": 275,
+  "cap_conclusions": 306,
+  "previous_five_unit_reflection_identities_removed": 31,
+  "remaining_reflection_identities": 31,
+  "semantic_hubcaps": 54,
+  "same_case_splits_and_weighted_covers": true,
+  "new_part_inclusion_checks": 0,
+  "new_base_certificates": 0,
+  "existing_reference_cap_certificate_retained": true,
+  "all_three_complete_endpoints_consume_cap": true,
+  "all_three_endpoints_retain_exactly_234_degree11_checks": true,
+  "cap_dependency_closure_excludes_complete_colour_theorems": true,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "fresh_presentation_costs": {
+    "scope": "Complete arity-eleven presentation, its conditional colouring/construction assembly and dependency audit. Both builds use the same prepared reference and arity-ten dependencies; the replacement includes the new semantic cap module. This is not a whole reference-proof benchmark.",
+    "before_modules": 11,
+    "after_modules": 12,
+    "before_frontend_seconds": 121.594,
+    "after_frontend_seconds": 86.842,
+    "before_olean_bytes": 2267200,
+    "after_olean_bytes": 2001040,
+    "replicates": 1
+  },
+  "matched_275_conclusion_controls": {
+    "scope": "Same 275 actual ChargeBound conclusions and identical prepared imports. Baseline freshly checks the 275 specialized Boolean bounds; shared applies the already proved universal transfer cap with no inclusion checks or new base certificates. This module control is separate from the fresh complete arity-eleven presentation comparison.",
+    "records": [
+      {
+        "kind": "Baseline",
+        "trial": 1,
+        "exit_code": 0,
+        "wrapper_seconds": 44.607,
+        "source_sha256": "87f9cebe7579766e4f2eeb1b90d8aa55b965f11af7c44ce22eb5f8aaba39078c",
+        "lean_frontend_seconds": 39.0,
+        "olean_bytes": 822336
+      },
+      {
+        "kind": "Shared",
+        "trial": 1,
+        "exit_code": 0,
+        "wrapper_seconds": 3.642,
+        "source_sha256": "71e4aee1714f1c11eb680237835e32934ee011f88da3a7173c66f23f0b6f345e",
+        "lean_frontend_seconds": 2.3,
+        "olean_bytes": 417024
+      },
+      {
+        "kind": "Shared",
+        "trial": 2,
+        "exit_code": 0,
+        "wrapper_seconds": 3.661,
+        "source_sha256": "33ed87e4e1f90663aa66e85d61b086e8c519c2651e972e509baec5a782892d87",
+        "lean_frontend_seconds": 2.2,
+        "olean_bytes": 417024
+      },
+      {
+        "kind": "Baseline",
+        "trial": 2,
+        "exit_code": 0,
+        "wrapper_seconds": 39.165,
+        "source_sha256": "be25d494a219571879950c3e5b5e6b427aa0b87cc3cf15ce727760cb67209790",
+        "lean_frontend_seconds": 37.0,
+        "olean_bytes": 822336
+      },
+      {
+        "kind": "Baseline",
+        "trial": 3,
+        "exit_code": 0,
+        "wrapper_seconds": 39.637,
+        "source_sha256": "fa87ae8ccc046814ad85d1f33a5f5f6f22cd4cbbbe8de51c058ab4cd383950cc",
+        "lean_frontend_seconds": 38.0,
+        "olean_bytes": 822336
+      },
+      {
+        "kind": "Shared",
+        "trial": 3,
+        "exit_code": 0,
+        "wrapper_seconds": 3.599,
+        "source_sha256": "3996446e8c8922e9ec6adf905a744d8caf306a187ff1b4bcfd93255a8bb84b53",
+        "lean_frontend_seconds": 2.3,
+        "olean_bytes": 417024
+      }
+    ],
+    "median_lean_frontend_seconds": {
+      "Baseline": 38.0,
+      "Shared": 2.3
+    },
+    "full_replay_speedup_claimed": false
+  },
+  "generated_control_sources": [
+    {
+      "kind": "Baseline",
+      "source_sha256": "e040da98f13c7e6900ea2ff00a8bbbaa563c92410d1db6fff4329e7e0e409e5c",
+      "semantic_conclusions": 275
+    },
+    {
+      "kind": "Shared",
+      "source_sha256": "a88053b3a348ffdbcfe5ac264c6195b8f6f3c9804fe5f1beaf09ecb97e7e2788",
+      "semantic_conclusions": 275
+    }
+  ],
+  "cost_scopes_overlap_do_not_sum": true,
+  "fresh_changed_complete_endpoint_modules": 11,
+  "fresh_complete_frontend_seconds": 61.432,
+  "fresh_complete_pass": true,
+  "fresh_complete_pass_utc": "2026-10-17T17:39:12Z",
+  "fresh_proof_modules": [
+    {
+      "module": "MettapediaFourColor.ChargeCapFive",
+      "source_sha256": "7d8b8b2ac72b823c91b9ba1d07415c5c8797cdfc3089d29a6edbae25f7632513",
+      "exit_code": 0,
+      "olean_sha256": "6cf7b825dbdc68e1487424e0e4b6266b12c76447ea0ef536c635e5f92148b39e"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks1",
+      "source_sha256": "3eb3a13228e557a7b208b1971f6874e645936aa1535d06177d5e00d60f81ec3a",
+      "exit_code": 0,
+      "olean_sha256": "996d4abce2cb4d5743b4976fa8fc8b0ba1ab13617fa845f5cba039a1b7246144"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks2",
+      "source_sha256": "f7100a04ef5960274186ab13b0559e43f386681699545ec16464c5e91026e597",
+      "exit_code": 0,
+      "olean_sha256": "d929229899296d081e28315a498109a2153771840ee25992f71f707a0d6a22cd"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks3",
+      "source_sha256": "a5bd9ccf8bb16cecf66e160c2ec986f304bb666a922b26c1f88f298701118116",
+      "exit_code": 0,
+      "olean_sha256": "60bfd06b92223fb50c732a4a196aa1bf4344c5514855b583b651a52cb10fbcc9"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks4",
+      "source_sha256": "4474ba89a070b7ae43e6a4b1c620fbae9d651c5086b43e2c779ff1ba73e78566",
+      "exit_code": 0,
+      "olean_sha256": "b3cb72f1b3c9e2f72b40b067a2b717fb972c0cf12b9a8954163a3f93ea6937e9"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks5",
+      "source_sha256": "301bf33bad424c3b788cdd8c8aae87252475d6e54b401711e0ead93ded422b07",
+      "exit_code": 0,
+      "olean_sha256": "103046260b054a2115cbeddec8cb199529e642219d9e81bdcd1acd25a199d744"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Checks6",
+      "source_sha256": "dfce38305b5e3d9dd4b21b317a796798eea42aa276222ae6c9cef766a3fccef6",
+      "exit_code": 0,
+      "olean_sha256": "5ba1d1fa92e85ae112898c6783a1c1b0103ed3d2bc0671a4d7829558b714fb48"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Hub1",
+      "source_sha256": "b49ce6e266816dc04e43fe5a345b46dec0ff6c31af9407c68202a31d13e53a00",
+      "exit_code": 0,
+      "olean_sha256": "f7c31ba12412491017af934b3bd126ac847e633d683ac0fc4a92bd55a59b1f6b"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Step1",
+      "source_sha256": "114bbdeca706b7f892094e1fd810696b13a64a8d135c741cf3bd153e7fe763a8",
+      "exit_code": 0,
+      "olean_sha256": "7e971f1cdc2515553c9c9915416616728ea96bac259c5b1b9e8f9cedc3be1714"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11.Coverage",
+      "source_sha256": "f4eaf0a73726eb9c73d2cc5191c98d08d6e816e7e92b092a0aec31e41babfa2f",
+      "exit_code": 0,
+      "olean_sha256": "a743c276f6db4aae5b11ed84e81ae1d5ad0e82cd4941b3ef2afe5818b0ea654c"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11Assembly",
+      "source_sha256": "8f05677db6f1faee58842b0273e38ff76e6f1a62b9868d763206963197c83a08",
+      "exit_code": 0,
+      "olean_sha256": "5e71480bf487a2ed512b6cdd835ff086791471c5aff75fdc0c4f6f8ef47793a3"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit11Audit",
+      "source_sha256": "2314a5aae35901bfa2071757ef38adce1d63fc59a9b991633665fc01e32810ae",
+      "exit_code": 0,
+      "olean_sha256": "c7e69d49a70688cb88ab74123648721ceb9a23ad335a066a55f0e862a33ec688"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceBaselineAudit",
+      "source_sha256": "95412f4aa82f40309bf66a1bdba19cadd026320e3742a178e64e794e72882c6f",
+      "exit_code": 0,
+      "olean_sha256": "67bb9d1c136c6fc217aa56556ba5bd89420ba2545c946ef822644e69dde36e1e"
+    },
+    {
+      "module": "MettapediaFourColor.DiamondFamilyReducibility",
+      "source_sha256": "6a5a1eb129358975165f6bc29823ba0f45b89b9f51a5206421d9becfbe0fefe5",
+      "exit_code": 0,
+      "olean_sha256": "e00d325ba3e9a6ba2f123873686b22b052c7b67c6ad97cd4d4a88518fd6959b6"
+    },
+    {
+      "module": "MettapediaFourColor.Sector7Run",
+      "source_sha256": "e830d176a2cbc82fd1f2288c1531c2cd5c1faec048c0efa2975b0e3a8efba50b",
+      "exit_code": 0,
+      "olean_sha256": "8705d8963f701b03837ed0a676e358cee36173543f07ad638d11584f683de8b2"
+    },
+    {
+      "module": "MettapediaFourColor.Sector7RunCoverage",
+      "source_sha256": "7c856985a7d7c27c7e7f3e9a0d5491a0ae68925761da3658747289f94de344c5",
+      "exit_code": 0,
+      "olean_sha256": "e47d56cb5b5dfd7eaaf5bce4c7de05c78200433fa2ccc909409266750f8ba294"
+    },
+    {
+      "module": "MettapediaFourColor.Sector7Region",
+      "source_sha256": "f1c98a47bf9c2c4de36d6f436ac1452e4bf24d0aea85731886b47fe4677341d1",
+      "exit_code": 0,
+      "olean_sha256": "ff5dd0aaf0d348c7542a9551e819b7e1ac00d36e3aa287b7ae16b70c245b030f"
+    },
+    {
+      "module": "MettapediaFourColor.Sector7Coverage",
+      "source_sha256": "426da31a7fc435b9d4882de1c18f9a39bb8f5ae1847077f8a16e352019bf7f32",
+      "exit_code": 0,
+      "olean_sha256": "f1d76da6320337bd93c1f176b93fbc8c018a27701fe064c5e3b73fb001027d0d"
+    },
+    {
+      "module": "MettapediaFourColor.Sector7Audit",
+      "source_sha256": "4a107902a57993f2f026be5d58e0afdb37f2e81a6f65cb2f8d9c9c53adb2d5a4",
+      "exit_code": 0,
+      "olean_sha256": "35c7bcd4dd1463d9abe523a45c6c0e06ca7001146537ceb7d21a61c75a91c0f6"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit9Assembly",
+      "source_sha256": "a88051a8b2b5aeeaf941ef855e394895eac8bacc96e7ce767e7d6e990278cc68",
+      "exit_code": 0,
+      "olean_sha256": "0676f68542673ef38306304abf603bf1f1ee7f6df2f5cd4ee32a9469ef2a5b4e"
+    },
+    {
+      "module": "MettapediaFourColor.Orbit9Audit",
+      "source_sha256": "8ba65709101ef889f1972c73bd8267b75b31bea57488f049e57ffefa98ef8e68",
+      "exit_code": 0,
+      "olean_sha256": "04a73d3e7a86733de5c5b3d3c5a44b9c22e55942b80f03201d8bf62a1bd22105"
+    },
+    {
+      "module": "MettapediaFourColor.Complete",
+      "source_sha256": "f3cd30798af90eaa0fa0dc19d1b32602aa7d5d58065d3bce6b867877d945cf18",
+      "exit_code": 0,
+      "olean_sha256": "9739ad65f63105157f07fde0d0a2d67a5db1c317ae962757c25bef1bcff39618"
+    },
+    {
+      "module": "MettapediaFourColor.CompleteAudit",
+      "source_sha256": "a277228b9686df9c5802e72ff39f8b4dfb65410bc4906e3e64500cc44bbe1943",
+      "exit_code": 0,
+      "olean_sha256": "1d551a3543806c5c74840aa3d38c4ceda24e26a2799f5e0afe0bfce3a0cdd653"
+    }
+  ],
+  "source_generators": [
+    {
+      "file": "tools/fourcolor/classical/semantic_hubcaps.py",
+      "sha256": "7d9a776f61daec579a5b08ff69419853372ebcad3ef0a5281cb9c7de53bc9d9f"
+    },
+    {
+      "file": "tools/fourcolor/classical/orbit11_presentation.py",
+      "sha256": "5742905260cc61c6a5ab447b62a722ee7f0e1ce38e8ea3d9ae3076a1aa54f574"
+    },
+    {
+      "file": "tools/fourcolor/classical/replay_complete.py",
+      "sha256": "3b584f2913d6133eabc8d4923ed207cc5e12cbd5ab0efc634ebdde1f13d60482"
+    },
+    {
+      "file": "tools/fourcolor/classical/generate_charge_cap_costs.py",
+      "sha256": "50b50a3693cb1fb4dc1924abec2e9887943a87111082508353bb1442f0627eb8"
+    }
+  ],
+  "configurations_retained": 633,
+  "original_configuration_certificates_retained": 629,
+  "published_discharging_rules_retained": 32,
+  "new_colouring_tables": 0,
+  "catalogue_entries_removed": 0,
+  "original_configuration_certificate_dependencies_removed": 0,
+  "native_L0_selection_proved": false,
+  "native_coverage_credit": false,
+  "whole_reference_speedup_claimed": false,
+  "whole_reference_artifact_size_saving_claimed": false,
+  "limits": [
+    "The charge cap and catalogue soundness come from the existing classical proof. No new reducibility law or unavoidable set is claimed.",
+    "The 275 new removals overlap the 306 cap consequences: 31 cap reflection identities were already shared. Count additional recursive-check removal as 275.",
+    "Independent member checks, reflection identities, weighted covers, configuration certificates, proof-artifact bytes and measured frontend time are different quantities.",
+    "The universal native L0 selection theorem and general compositional supply/termination remain open."
+  ],
+  "main_lane": {
+    "targets": [
+      "FourColorLane",
+      "Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+    ],
+    "exit_code": 0,
+    "jobs": 11704,
+    "scope": "Cached validation of unchanged main-lane Lean sources; the changed classical sources were separately replayed fresh.",
+    "completed_utc": "2026-10-17T17:43:39Z"
+  },
+  "citation_ledger": {
+    "imports": 143,
+    "cited_modules": 811,
+    "check": "current"
+  },
+  "living_document": {
+    "pages": 456,
+    "links": 586,
+    "bad_internal_links": 0,
+    "visually_checked_content_pages": [
+      3,
+      31
+    ],
+    "pdf_sha256": "2bcde4e97473ca2db290c994416260dd197c150e13565b35f9608b4f74a4646f"
+  },
+  "replay_commands": [
+    "cd lean/fourcolor-classical && lake build kernelOrbit11Presentation",
+    "cd lean/fourcolor-classical && lake build kernelComplete",
+    "cd lean/mettapedia && lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  ],
+  "replay_command_note": "Run these sequentially with the prepared reference artifacts configured as in the package README."
+}

@@ -8,6 +8,7 @@ import Lean.Util.FoldConsts
 #check @FourColor.Orbit11Assembly.supported_source_construction_of_checks
 #print axioms FourColor.Orbit11Assembly.colorable_of_planeDrawing
 #print axioms FourColor.Orbit11Assembly.supported_source_construction_of_checks
+#print axioms FourColor.ChargeBound.five
 
 open Lean Elab Command in
 run_cmd do
@@ -24,12 +25,31 @@ run_cmd do
         if let some info := env.find? name then
           todo := info.getUsedConstantsAsSet.toList ++ todo
     for name in [``FourColor.Orbit11.exclude11, ``FourColor.Orbit10.exclude10,
+        ``FourColor.ChargeBound.five, ``FourColor.Hypermap.dscore1_le_five,
         ``FourColor.ChargeBound.reflect, ``FourColor.PairChargeBound.reflect_swap,
         ``FourColor.Hubcap.charge_le, ``FourColor.PeriodicHubcap.fit,
         ``FourColor.ReflectedHubcap.succeeds,
         ``FourColor.ClassicalAssembly.no_embedded_reduction] do
       unless seen.contains name do
         throwError m!"Required dependency {name} is missing from {rootName}"
+    let checks := seen.toList.filter fun name =>
+      match name with
+      | .str `FourColor.Orbit11 stem => stem.startsWith "c11_"
+      | _ => false
+    unless checks.length == 234 do
+      throwError m!"Expected 234 retained arity-eleven checks in {rootName}, got {checks.length}"
+    let fits := seen.toList.filter fun name =>
+      match name with
+      | .str `FourColor.Orbit11 stem => stem.startsWith "f11_"
+      | _ => false
+    unless fits.length == 54 do
+      throwError m!"Expected 54 semantic arity-eleven hubcaps in {rootName}, got {fits.length}"
+    for name in seen.toList do
+      match name with
+      | .str `FourColor stem =>
+          if stem.startsWith "c11_" then
+            throwError m!"Original arity-eleven check remains in {rootName}: {name}"
+      | _ => pure ()
     unless seen.contains ``FourColor.Orbit11.f11_76 do
       throwError m!"Shared hubcap f11_76 is missing from {rootName}"
     unless seen.contains ``FourColor.Orbit11.f11_81 do
@@ -451,4 +471,5 @@ run_cmd do
         unless allowed.contains axiomName do
           throwError m!"Unexpected axiom in {name}: {axiomName}"
   logInfo m!"Arity-eleven integration: audited {count} imported public declarations."
-  logInfo "Both endpoints consume 13 new shared hubcaps; 62 arity-eleven checks are absent."
+  logInfo "Both endpoints consume 54 semantic hubcaps and the universal transfer cap; \
+    337 arity-eleven checks are absent and 234 are retained."

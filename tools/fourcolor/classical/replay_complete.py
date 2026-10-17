@@ -20,7 +20,7 @@ from replay_adapters import OPTIONS, REFERENCE_REVISION, capture
 
 MODULES = ["ReferenceBaselineAudit", "DiamondFamilyReducibility", "Sector7Run",
            "Sector7RunCoverage", "Sector7Region", "Sector7Coverage", "Sector7Audit",
-           "Complete", "CompleteAudit"]
+           "Orbit9Assembly", "Orbit9Audit", "Complete", "CompleteAudit"]
 
 
 def digest(path):
@@ -56,7 +56,8 @@ def main():
 
     adapters = package / ".lake/build/lib/lean"
     prepared = []
-    for kind, expected_count in (("adapter", 21), ("orbit", 18), ("orbit11", 11),
+    fresh_modules = {"MettapediaFourColor." + name for name in MODULES}
+    for kind, expected_count in (("adapter", 21), ("orbit", 18), ("orbit11", 12),
                                  ("orbit9", 37), ("family", 39)):
         receipt = json.loads((package / f".lake/{kind}-audit/{kind}-results.json").read_text())
         if receipt["reference_revision"] != REFERENCE_REVISION:
@@ -69,6 +70,10 @@ def main():
         if len(receipt["modules"]) != expected_count:
             raise SystemExit("Unexpected prepared module count")
         for record in receipt["modules"]:
+            # The arity-nine endpoint wrappers are rechecked below against
+            # the changed arity-eleven proof; their finite checks are reused.
+            if record["module"] in fresh_modules:
+                continue
             relative = record["module"].replace(".", "/")
             source = package / (relative + ".lean")
             if not source.is_file():

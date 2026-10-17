@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Rebuild arity eleven with semantic reflection sharing and audited consumers.
+"""Rebuild arity eleven with shared transfer caps and audited consumers.
 
-The pinned case splits, parts and weighted covers are preserved. Thirteen
-hubcaps use the existing semantic transport lemma to share 62 checks. The
-result composes with the already checked arity-ten presentation.
+The pinned case splits, parts and weighted covers are preserved. All 54
+hubcaps reuse the reference's universal five-unit transfer bound. Other
+entries retain semantic reflection sharing. The result composes with the
+already checked arity-ten presentation.
 """
 
 import argparse
@@ -52,13 +53,19 @@ def main():
     for name, expected in pin["sources"].items():
         if digest((reference / "FourColor" / (name + ".lean")).read_bytes()) != expected:
             raise SystemExit("Reference source differs from the pin: " + name)
-    cases = selected_cases(reference, 11)
-    if len(cases) != 13 or sum(c["before"] - c["after"] for c in cases.values()) != 62:
+    cases = selected_cases(reference, 11, cap_five=True)
+    if len(cases) != 54 or sum(c["before"] - c["after"] for c in cases.values()) != 337:
         raise SystemExit("The selected sharing differs from the audited inventory")
     source_root = output / "src"
     source_root.mkdir(parents=True, exist_ok=True)
     (source_root / "LICENSE").write_bytes((package / "LICENSE").read_bytes())
     generated, replaced, consumed = [], [], []
+    cap_module = "MettapediaFourColor.ChargeCapFive"
+    cap_relative = Path(cap_module.replace(".", "/") + ".lean")
+    cap_data = (package / cap_relative).read_bytes()
+    (source_root / cap_relative).parent.mkdir(parents=True, exist_ok=True)
+    (source_root / cap_relative).write_bytes(cap_data)
+    generated.append(dict(module=cap_module, source_sha256=digest(cap_data)))
     for old, new in MODULES.items():
         original = (reference / "FourColor" / (old + ".lean")).read_bytes()
         text = original.decode()
@@ -89,7 +96,8 @@ def main():
             if len(re.findall(pattern, presentation)) != 1:
                 raise SystemExit("Expected one semantic certificate and consumer: " + str(case))
         for query in row["queries"]:
-            if (query["name"] != query["representative"] and
+            if ((query.get("universal_cap", False) or
+                 query["name"] != query["representative"]) and
                     re.search(rf"\b{query['name']}\b", presentation)):
                 raise SystemExit("Removed check remains in the presentation: " + query["name"])
     for name in ("Orbit11Assembly", "Orbit11Audit"):
@@ -101,7 +109,8 @@ def main():
     report = dict(reference_revision=REFERENCE_REVISION, generated=generated, completed=False,
                   sharing=[dict(case=i, part=r["part"], before=r["before"], after=r["after"],
                                 removed_checks=[q["name"] for q in r["queries"]
-                                                if q["name"] != q["representative"]])
+                                                if q.get("universal_cap", False) or
+                                                q["name"] != q["representative"]])
                            for i, r in cases.items()],
                   compiler_options=OPTIONS, native_code_generation=False, modules=[])
     receipt = output / "orbit11-results.json"

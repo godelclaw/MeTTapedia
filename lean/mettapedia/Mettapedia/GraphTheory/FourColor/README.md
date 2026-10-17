@@ -456,7 +456,9 @@ configuration certificate dependencies. A shared finite joint-profile repair
 supplies configurations 2 and 4, and a general boundary-split law transfers
 repair from configuration 2 to configuration 1 and configuration 6 to
 configuration 3. Shared proofs also replace
-231 independent discharging computations.
+619 independent discharging computations. The newer transfer-cap reuse
+removes 275 specialized degree-eleven checks by applying the reference's
+existing universal charge bound. Coverage remains unchanged.
 
 This completes the classical reconstruction. The diamond cores now share
 boundary laws for all their local cover obligations, retaining finite profile

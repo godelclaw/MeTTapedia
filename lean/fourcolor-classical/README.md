@@ -1,12 +1,25 @@
 # Classical Four Colour and compositional reconstruction
 
+The [universal transfer cap](MettapediaFourColor/ChargeCapFive.lean) now
+supplies every five-unit single-edge bound in the degree-eleven presentation.
+This reuses the reference's existing theorem: incoming charge is at most
+five and outgoing charge is nonnegative. All 54 hubcaps retain their parts,
+case splits and weighted covers. Recursive member checks fall from 509 to
+234, with no new inclusion tests or configuration certificates. The three
+complete endpoints consume the shared cap. Fresh presentation replay takes
+121.59 seconds before and 86.84 after; compiled artifacts fall from 2,267,200
+to 2,001,040 bytes. These are presentation costs, not a full reference-proof
+benchmark. The [receipt](../../tools/fourcolor/classical/charge-cap-measurements.json)
+separates these results from native L0 selection, which remains open.
+The total shared charge-check saving is now 619.
+
 The [shared degree-seven run law](MettapediaFourColor/Sector7Run.lean)
 now supplies the fourth-spoke charge bound for the cyclic pattern
 `5,5,5,>=7,>=7,6,6`, with every intervening hat unrestricted in the
 classical discharging domain. Part refinement transports the same law to
 the original region and eight leaves in two sibling branches. All three
 complete endpoints consume it. Eight additional recursive member checks
-are absent, bringing the shared charge-check saving to 344; nine new
+are absent; that step brought the shared charge-check saving to 344. Nine new
 part-inclusion checks and the arity/cover side conditions remain.
 The [measurement receipt](../../tools/fourcolor/classical/sector7-run-measurements.json)
 records mixed costs: the same nine local charge conclusions take 3.8 to
@@ -65,7 +78,7 @@ The 22-root audit excludes the complete Four Colour theorem and bulk repair
 tables. One literal history uses three compact connected-component
 certificates; no strategy table is added. A varying internal family and
 independent geometric supply remain open. The current ledger is
-633 configurations / 629 original certificates / 344 shared charge checks.
+633 configurations / 629 original certificates / 619 shared charge checks.
 
 ```sh
 lake build MettapediaFourColor.StripHoleInputAudit
@@ -654,11 +667,13 @@ lake build kernelOrbit11Presentation
 ```
 
 It requires the reference's `Present11Defs` artifact and the shared arity-ten
-package. It reconstructs all nine arity-eleven presentation modules, followed
+package. It checks the semantic transfer cap and reconstructs all nine
+arity-eleven presentation modules, followed
 by `Orbit11Assembly` and `Orbit11Audit`. Its generated sources and receipts are
 in `.lake/orbit11-audit`. Both the graph-colouring and exact source-construction
-endpoints consume all thirteen new semantic hubcaps. The audit excludes all
-62 replaced arity-eleven checks, the 87 superseded arity-ten declarations and
+endpoints consume all 54 semantic hubcaps and the existing universal
+five-unit transfer bound. The audit excludes all 337 replaced arity-eleven
+checks, the 87 superseded arity-ten declarations and
 both original arity coverage theorems.
 
 Arity nine uses the same semantic transport and weighted-cover theorems:
@@ -672,8 +687,9 @@ first. The target rebuilds 35 affected presentation modules and reuses 57
 unchanged ones. `Orbit9Assembly` and its audit complete the 37-module gate.
 The 32 selected hubcaps use 150 independent checks in place of 237, with
 87 separate boundary-identity checks. Both colouring endpoints consume every
-replacement. Across all three arities, 231 independent checks are replaced;
-the configuration catalogue and discharging rules are unchanged.
+replacement. The original symmetry layer replaced 231 independent checks;
+the universal transfer cap raises this to 506 across all three arities.
+The configuration catalogue and discharging rules are unchanged.
 The source pin is `orbit9-presentation-sources.json` in the measurement tools;
 generated sources and receipts are in `.lake/orbit9-audit`.
 
@@ -1215,20 +1231,19 @@ complete arity-ten coverage proof and the conditional `OrbitAssembly` endpoint.
 Its 2,580 explicit checker obligations become 2,498, with 69 separate finite
 checks of boundary-input identities or classifications.
 
-`Orbit11Assembly` composes that result with thirteen arity-eleven hubcaps whose
-140 computations become 78. The entire arity-eleven presentation goes from
-571 to 509 independent checks, with 62 separate full-input reflection identities.
-Across both arities, 3,151 checks become 3,007: 144 independent computations
-are replaced, and 131 identity or classification checks are counted separately.
-Both colouring endpoints consume all replacements.
+`Orbit11Assembly` composes that result with all 54 arity-eleven hubcaps.
+The universal transfer cap and remaining reflection laws replace 337 of
+571 independent checks, leaving 234. Thirty-one full-input reflection
+identities remain; the 31 identities formerly transporting five-unit
+bounds are also unnecessary. Both colouring endpoints consume the result.
 
 The complete assembly additionally consumes the arity-nine sharing, where
 8,212 independent checks become 8,125. Across arities nine through eleven,
-11,363 checks become 11,132, with 218 separate finite identity or classification
-checks. The unconditional endpoints consume all 231 replacements.
+11,363 checks become 10,857, with 187 separate finite identity or classification
+checks. The unconditional endpoints consume all 506 replacements.
 
 The degree-seven sharing changes 120 recursive member checks to seven,
-bringing the complete proof's net saving to 344. Nine additional finite
+bringing the complete proof's net saving to 619. Nine additional finite
 part-inclusion checks remain. The earlier sixteen regional fits become
 one; the eight new sibling fits are assembled semantically. These counts
 do not establish a reduction in all primitive finite checks or a measured
