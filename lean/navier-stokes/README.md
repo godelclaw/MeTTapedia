@@ -87,10 +87,28 @@ region. Closed time intervals and their endpoints are included. The
 unforced consumer uses the original Cartesian equations at the sampled
 times and the potential vorticity of that same velocity. The local CIV
 bounds, including spatial Lipschitz control, remain hypotheses; they are
-not arbitrary-data estimates. Local profile construction, their derivation
-from the original component bounds, common subsequence extraction, the
-axis passage and convergence of drift--scalar products remain open formal
-steps. No limiting weak equation is assumed to follow already.
+not arbitrary-data estimates.
+`CIVScalarCompactness` uses the resulting joint equicontinuity and Mathlib's
+compact-open Arzela--Ascoli theorem to extract one continuous scalar limit
+on the off-axis ancient domain. One strictly increasing subsequence works
+on every compact subset, including the closed terminal time.
+`CIVRescaledCompactness` applies this to the potential vorticity of the
+original unforced velocity. Its Cartesian equations need hold only
+eventually on each sampled compact time interval. Smooth extensions bound
+the finitely many earlier residuals; they need not be ancient solutions.
+`CIVScalarAxisLimit` extends the limit by zero on the null spatial axis.
+A uniform scalar bound up to the axis gives local L1 and mean-square
+convergence, and more generally convergence of each positive integer
+power of the absolute error. It does not assert axis continuity.
+`CIVScalarProductLimit` then passes products with uniformly bounded weakly
+converging observations: the strong scalar convergence controls the error,
+and weak convergence handles the fixed limiting scalar. This is the
+product step needed for drift and divergence observations in the adjoint
+equation. Their weak convergence remains a hypothesis of that step.
+Local profile construction, the original component bounds, simultaneous
+weak drift/derivative extraction, and assembly of the limiting equation
+remain open formal steps. No limiting weak PDE is assumed or concluded
+by scalar compactness alone.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

@@ -18067,10 +18067,63 @@ actual rescaled potential vorticity.
 
 The local bounds, including spatial Lipschitz control, remain
 hypotheses of this consumer. Their derivation from CIV's component
-estimates, common subsequence extraction, convergence across the axis
-and passage to the drift--scalar products remain distinct formal
-obligations. This compactness input is not an arbitrary-data renewal
-estimate or a completed ancient-limit construction.
+estimates is a separate obligation. This compactness input is not
+an arbitrary-data renewal estimate.
+
+\paragraph{One scalar subsequence and its products.}
+\texttt{CIVScalarCompactness} now combines the time modulus with
+spatial Lipschitz control and applies Mathlib's compact-open
+Arzel\`a--Ascoli theorem. On
+\[
+ \mathcal D_T=\{(\tau,X,Z):\tau\le T,\ X\ne0\},
+\]
+it extracts a continuous $q_\infty$ and one strictly increasing
+subsequence $n_j$ such that
+\[
+ q_{n_j}\longrightarrow q_\infty
+ \quad\hbox{uniformly on every compact subset of }\mathcal D_T.
+\]
+The same subsequence works for all observation regions and retains
+$\tau=T$. Local compactness and a countable exhaustion of this locally
+closed Euclidean domain supply the sequential compactness used here.
+The local constants may vary between regions; no time-derivative bound
+on $q_n$ is added.
+
+The physical consumer in \texttt{CIVRescaledCompactness} starts from
+the original Cartesian unforced equation and its rescaled potential
+vorticity. The equation is required only eventually on each sampled
+compact time interval. Smooth global profile extensions bound the
+finitely many preceding residuals on that region. Thus the original
+solution need not already exist on an ancient time interval. Constructing
+those extensions from local physical fields remains an obligation.
+
+Extend $q_\infty$ by zero on the axis. Under a uniform bound
+$|q_n|\le M_K$ on a compact space-time set $K\subset\{\tau\le T\}$,
+including its axis points, \texttt{CIVScalarAxisLimit} proves
+\[
+ \int_K |q_{n_j}-q_\infty|^m\longrightarrow0
+ \qquad(m\in\mathbb N,\ m\ge1).
+\]
+The axis has zero space-time measure, and dominated convergence uses
+the bound $(2M_K)^m$. This gives both local $L^1$ and mean-square
+convergence without asserting continuity at the axis.
+
+For a uniformly bounded observable $a_n$ converging weakly against
+integrable tests to $a$, \texttt{CIVScalarProductLimit} proves
+\[
+ \int_K q_{n_j}a_{n_j}\longrightarrow\int_K q_\infty a.
+\]
+Indeed the changing-scalar part has the explicit price
+\[
+ \left|\int_K(q_{n_j}-q_\infty)a_{n_j}\right|
+ \le C_K\int_K|q_{n_j}-q_\infty|\longrightarrow0,
+\]
+and the remaining term tests weak convergence against the integrable
+fixed scalar $q_\infty$. Drift and divergence observations in the
+adjoint equation require exactly this product passage. Their common
+weak limits and derivative identities have not yet been extracted.
+Together with the source and vanishing-viscosity limits, those are
+still needed to obtain the complete ancient weak equation.
 
 \paragraph{How circulation removes the nonlinear source.}
 Partial regularity supplies a regular annulus, and a maximum principle
@@ -18666,10 +18719,17 @@ The profiles have supplied global smooth extensions; constructing them
 from local physical fields remains a separate obligation.
 \texttt{CIVPrelimitContinuity} now derives a uniform time modulus from
 the complete observation equation and local field and spatial Lipschitz
-bounds, with an actual Cartesian unforced consumer. Subsequence
-extraction, convergence across the axis and convergence of the
-drift--scalar products remain separate obligations; the limiting
-equation is not supplied as a premise of the time-continuity argument.
+bounds, with an actual Cartesian unforced consumer.
+\texttt{CIVScalarCompactness} and \texttt{CIVRescaledCompactness}
+extract a common scalar subsequence, including the terminal time,
+from these bounds and the original unforced equations on their
+eventually valid sampled intervals. \texttt{CIVScalarAxisLimit}
+proves strong local convergence across the null axis under uniform
+scalar bounds there. \texttt{CIVScalarProductLimit} passes the scalar
+products against bounded weakly convergent observations. The common
+weak drift and derivative limits still have to be constructed and
+identified; a limiting weak equation is not supplied as a premise
+or already concluded by the scalar extraction.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
@@ -18717,7 +18777,7 @@ Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
 Lemma 3.3 & Weak comparison with partial diffusion & Sobolev-data open-interval comparison, ancient vanishing and continuous traces in Lean; application to NS limits open \\
-Section 4; Remark 5.2 & Ancient limits; source removal & Cartesian profile equation, scaling, actual weak lift, source decay and meridional calculus in Lean; local profiles, original bounds and compactness open \\
+Section 4; Remark 5.2 & Ancient limits; source removal & Equation, scaling, weak lift, scalar compactness, product passage, source decay and meridional calculus in Lean; original bounds and complete weak limit open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
 Appendix A & Properties of the OpenAI construction & Manuscript deductions; pinned Lean witness identification open \\

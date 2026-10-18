@@ -7,6 +7,7 @@ import MettapediaNS.CIVSwirlRescaling
 import MettapediaNS.CIVPotentialRescaling
 import MettapediaNS.CIVLiftedWeakEquation
 import MettapediaNS.CIVPrelimitContinuity
+import MettapediaNS.CIVScalarProductLimit
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
 import MettapediaNS.CIVSmoothedTimeBound
@@ -1743,6 +1744,19 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitContinuity.lifted_time_increment
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitContinuity.uniform_time_equicontinuity
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitContinuity.rescaled_unforced_time_equicontinuity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitObservations.residual_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarCompactness.AncientDomain
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarCompactness.exists_common_subsequence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarCompactness.LocalBounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarCompactness.exists_lifted_subsequence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarCompactness.limit_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRescaledCompactness.exists_unforced_rescaled_subsequence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarAxisLimit.zeroExtension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarAxisLimit.ae_off_axis
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarAxisLimit.ae_tendsto_zeroExtension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarAxisLimit.integrable_zeroExtension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarAxisLimit.tendsto_integral_pow_error
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScalarProductLimit.tendsto_observation_product
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.finite_axis_rigidity
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.receding_axis_rigidity
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVTransportCommutator.transportCommutator_eq_integral

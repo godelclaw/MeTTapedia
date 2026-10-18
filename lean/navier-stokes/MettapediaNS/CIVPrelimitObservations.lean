@@ -23,7 +23,8 @@ open _root_.NavierStokes.AxisymmetricFields (Profile ProfilePoint partialS parti
 open _root_.NavierStokes.AxisymmetricResidual (partialT)
 open scoped Topology ContDiff NNReal
 
-private theorem residual_smooth {B F U Q : Profile}
+/-- Smooth profiles give a smooth full anisotropic equation residual. -/
+theorem residual_smooth {B F U Q : Profile}
     (hB : ContDiff ℝ ∞ B) (hF : ContDiff ℝ ∞ F)
     (hU : ContDiff ℝ ∞ U) (hQ : ContDiff ℝ ∞ Q) (δ : ℝ) :
     ContDiff ℝ ∞ (anisotropicResidual δ B F U Q) := by
