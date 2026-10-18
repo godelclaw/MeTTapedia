@@ -2105,6 +2105,7 @@ target kernelReferenceP2Structural pkg : Unit := do
         "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
         "--package", ".", "--output", ".lake/reference-p2-structural",
         "--library-output", ".lake/build/lib/lean", "--modules",
-        "ReferenceP2Structural", "ReferenceP2StructuralAudit"]
+        "ReferenceP2Structural", "ReferenceP2StructuralAudit",
+        "ReferenceP2EvenEnd", "ReferenceP2EvenEndAudit"]
       cwd := pkg.dir
       env := env }

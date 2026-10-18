@@ -172,6 +172,44 @@ including the possibility of longer successful preparations. Neither the
 existence of a useful exchange nor P2 is supplied; no unconditional
 catalogue or kernel-time saving is credited.
 
+The [alternating-end repair](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0EvenEndRepair.lean)
+is uniform over an unbounded family. An end cycle of length `2k+2` in the
+smaller piece becomes a face of length `2k+3` beside the two pentagons.
+The interface has `2k+5` ports and retains the joint word
+`purple, purple, blue, red, purple, …, purple`. The actual red/purple
+mate of port three cuts off a whole interval of complete components.
+Switching that interval admits one of two fixed rim colourings and an
+alternating path of arbitrary length. Exact gluing reconstructs the
+whole larger piece. Both canonical smaller witnesses are constructed,
+and the literal vertex difference is four.
+
+This is a repair for that particular joint word, rather than for every
+colouring of the smaller piece. Its width grows with the end face. The
+[quadrilateral instance](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0QuadrilateralEndGeometry.lean)
+has a further actual-map bridge: a reduced end of length four becomes an
+original pentagon. Its facial period and internal-six geometry force
+eleven distinct vertices, rule out every extra internal edge, and supply
+the exact seven-port open-tangle occurrence with its cyclic rotation.
+The bridge does not assume an embedding or independently chosen ports.
+Connectedness and spherical Euler data determine the exterior boundary
+order; no additional connectivity of the smaller map is assumed. The
+[reference consumer](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2EvenEnd.lean)
+supplies this order and the complete occurrence in the actual original
+minimal counterexample, using no original configuration repair.
+Transporting a minimum obstruction's actual colouring to the required
+seven-port word remains open. Longer ends also require their actual
+attachment geometry; neither universal P2 supply nor general strict
+descent is supplied by this family theorem.
+
+Run `lake build Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit`
+and `python3 tools/fourcolor/classical/check_p2_even_end_repair.py --check`.
+The nineteen-root audit excludes original configuration certificates,
+complete Four Colour and bulk repair data. The
+[bounded receipt](p2-even-end-repair-measurements.json) independently checks
+seven literal patch pairs and all 2,054 noncrossing matchings at those
+widths. The unbounded assertion comes from the symbolic Lean proof.
+No exterior census, coverage removal or whole-proof speedup is credited.
+
 The [joint-state probe](check_p2_joint_cube.py) stops with a 108-state
 abstract countermodel to the tested boundary axioms. The three pair actions
 use the same states and exact target profiles. Every pair has commuting
