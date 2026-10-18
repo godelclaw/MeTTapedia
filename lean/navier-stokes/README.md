@@ -150,11 +150,19 @@ derivative tests. Fubini supplies L2 slices and integrable observations;
 genuine product tests supply their weak time identity. The drift extraction
 now returns the resulting spatial coordinate tests on common good-time sets,
 retaining the same fields, subsequence, sharp bounds and scalar products.
-Reconstructing the full vector weak derivative, its global spatial domain,
-and the Hilbert-coordinate transfer remain separate. Local profile
-construction, the original component bounds and assembly of the limiting
-equation also remain open formal steps. No limiting weak PDE is
-assumed or concluded by this compactness result alone.
+`CIVDriftReconstruction` assembles those same five scalar velocity fields
+and 25 derivative fields into a measurable vector and continuous linear
+matrix. It recovers the genuine prelimit velocity and derivative, and
+identifies the diagonal sum with the matrix's basis-independent trace.
+The actual limit's cylinder bounds and space-time identities imply the
+vector weak derivative for every direction on common good-time sets.
+A countable cylinder cover extends that identity to the full spatial
+domain, with each test's entire support contained at the same time.
+The product-max norm and its dimension constants remain explicit.
+The Hilbert-coordinate transfer, local profile construction, original
+component bounds and assembly of the limiting equation remain separate
+formal steps. No limiting weak PDE is assumed or concluded by this
+compactness result alone.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
