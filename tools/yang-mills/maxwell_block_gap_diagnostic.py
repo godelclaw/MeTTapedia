@@ -252,6 +252,84 @@ def rooted_comparison_diagnostic(side):
     }
 
 
+def path_depth_diagnostic(depths):
+    """Sparse exact lifts of a fixed physical coarse mode through path blocks.
+
+    Only direction-zero links are nonzero, and they are independent of x0.
+    Three-dimensional arrays therefore encode the full four-dimensional field.
+    Integer curl counts and block identities are exact finite computations;
+    trigonometric Wilson actions and matrix residuals use floating point.
+    This does not numerically integrate a generated density or test a cutoff
+    trajectory. The comparison with spatial averaging concerns its linearization.
+    """
+    coarse_side = 6
+    profile = np.zeros((coarse_side,)*3, dtype=np.int64)
+    profile[1, 0, 0], profile[5, 0, 0] = 1, -1
+    assert int(profile.sum()) == 0
+    assert not profile[::2, ::2, ::2].any()
+    rows = []
+    for depth in depths:
+        length = 2**depth
+        side = length*coarse_side
+        sparse = np.zeros((side,)*3, dtype=np.int64)
+        sparse[::length, ::length, ::length] = profile
+        differences = [np.roll(sparse, -1, axis=mu)-sparse for mu in range(3)]
+        curl_count = sum(int(np.sum(diff*diff)) for diff in differences)
+        assert curl_count == 12
+        assert int(np.sum(sparse*sparse)) == 2
+        assert int(sparse.sum()) == 0
+        for angle in [0.1, 0.25, 1.0]:
+            fine = (angle/length)*sparse
+            direct = length*fine[::length, ::length, ::length]
+            staged = fine
+            for _ in range(depth):
+                staged = 2*staged[::2, ::2, ::2]
+            # Average all transverse translates of the length-L path.
+            averaged = length*fine.reshape(
+                coarse_side, length, coarse_side, length, coarse_side, length
+            ).mean(axis=(1, 3, 5))
+            coarse_mass = coarse_side*angle**2*int(np.sum(profile*profile))
+            energy = side*(angle/length)**2*curl_count
+            action = side*sum(float(np.sum(2*np.sin(angle*diff/(2*length))**2))
+                              for diff in differences)
+            action_formula = 144*length*math.sin(angle/(2*length))**2
+            rotation = lambda t: np.array([[math.cos(t), math.sin(t)],
+                                          [-math.sin(t), math.cos(t)]])
+            residuals = {
+                'direct_block': float(np.max(np.abs(direct-angle*profile))),
+                'staged_block': float(np.max(np.abs(staged-direct))),
+                'averaged_block': float(np.max(np.abs(averaged-angle*profile/length**3))),
+                'cartan_group_block': float(np.linalg.norm(
+                    np.linalg.matrix_power(rotation(angle/length), length)-rotation(angle))),
+                'wilson_action_formula': abs(action-action_formula),
+            }
+            assert max(residuals.values()) < 1.e-10
+            assert energy <= (12/length)*coarse_mass + 1.e-12
+            assert action <= (6/length)*coarse_mass + 1.e-12
+            rows.append({
+                'depth': depth, 'path_length': length, 'fine_side': side,
+                'fine_spacing': 1/length, 'coarse_spacing': 1,
+                'physical_torus_side': coarse_side, 'angle': angle,
+                'integer_curl_count': curl_count,
+                'coarse_link_mass': coarse_mass,
+                'fine_maxwell_energy': energy,
+                'fine_wilson_action': action,
+                'variational_maxwell_ratio': energy/coarse_mass,
+                'averaged_to_anchored_response': 1/length**3,
+                'residuals': residuals,
+            })
+    return {
+        'model': '4D SU(2) Cartan fields on side 6*2^J, fixed coarse physical side 6',
+        'block': 'actual ordered path; coarse field supported on two odd transverse lines',
+        'gauge': 'divergence zero, zero mean, nonzero curl; next anchored block is zero',
+        'normalization': 'Wilson potential 1-cos(theta); quadratic term beta*curl_energy/2',
+        'scope': 'finite exact counts and floating-point checks, not a generated-law or uniform-gap certificate',
+        'averaging_scope': 'linear average of translated paths only; no nonlinear SU(2) replacement is claimed',
+        'versions': {'python': platform.python_version(), 'numpy': np.__version__},
+        'rows': rows,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--grid', type=int, default=4)
@@ -259,7 +337,14 @@ def main():
     parser.add_argument('--spatial', action='store_true', help='check the local spectral projector and Fourier decay')
     parser.add_argument('--comparison-side', type=int, metavar='L',
                         help='test the rooted absolute comparison matrix with exact integer arithmetic')
+    parser.add_argument('--path-depth', type=int, nargs='+', metavar='J',
+                        help='test sparse lifts through J ordered blocks at fixed coarse physical spacing')
     args = parser.parse_args()
+    if args.path_depth is not None:
+        if min(args.path_depth) < 1 or args.spatial or args.comparison_side is not None:
+            parser.error('path-depth values must be positive; select this mode on its own')
+        print(json.dumps(path_depth_diagnostic(args.path_depth), indent=2))
+        return
     if args.comparison_side is not None:
         if args.comparison_side < 6 or args.comparison_side % 2 or args.spatial:
             parser.error('comparison-side must be even and at least 6; select it without --spatial')

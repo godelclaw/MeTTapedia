@@ -443,6 +443,22 @@ instance scaleFiberProbability (n : ℕ) : (j : ℕ) → IsProbabilityMeasure (s
     let := scaleFiberProbability n j
     exact inferInstanceAs (IsProbabilityMeasure ((scaleFiberMeasure n j).prod (volume : Measure (Fluctuation (scaleIndex n j)))))
 
+instance scaleFiberOpenPos (n : ℕ) : (j : ℕ) → Measure.IsOpenPosMeasure (scaleFiberMeasure n j)
+  | 0 => by
+    change Measure.IsOpenPosMeasure (Measure.dirac (PUnit.unit : PUnit))
+    refine ⟨fun U hU hne => ?_⟩
+    have h : U=Set.univ := by
+      apply Set.eq_univ_of_forall
+      intro x
+      obtain ⟨y,hy⟩ := hne
+      simpa only [Subsingleton.elim x y] using hy
+    rw [h,measure_univ]
+    norm_num
+  | j+1 => by
+    let := scaleFiberOpenPos n j
+    exact inferInstanceAs (Measure.IsOpenPosMeasure ((scaleFiberMeasure n j).prod
+      (volume : Measure (Fluctuation (scaleIndex n j)))))
+
 /-- Ordered reconstruction of the original fine configuration from the final
 coarse links and all independent Haar fluctuations. -/
 def scaleAssemble (n : ℕ) : (j : ℕ) → (Link 4 n → SU2) → ScaleFiber n j → (Link 4 (scaleIndex n j) → SU2)
@@ -459,6 +475,24 @@ theorem continuous_scaleAssemble (n : ℕ) : ∀ j,
       chart (scaleIndex n j) (scaleAssemble n j p.1 p.2.1, p.2.2))
     exact (PairedLinks.continuous_chart (blockIndexEquiv 4 (scaleIndex n j))).comp
       ((ih.comp (continuous_fst.prodMk continuous_snd.fst)).prodMk continuous_snd.snd)
+
+theorem exists_scaleAssemble (n : ℕ) : ∀ j (U : Link 4 (scaleIndex n j) → SU2),
+    ∃ f : ScaleFiber n j, scaleAssemble n j (iteratedBlock n j U) f=U := by
+  intro j
+  induction j with
+  | zero => intro U; exact ⟨PUnit.unit,rfl⟩
+  | succ j ih =>
+    intro U
+    dsimp only [scaleIndex] at U ⊢
+    obtain ⟨f,hf⟩ := ih (blockField U)
+    have hp : ((chart (scaleIndex n j)).symm U).1=blockField U := by
+      simpa only [MeasurableEquiv.apply_symm_apply] using
+        (block_chart (scaleIndex n j) ((chart (scaleIndex n j)).symm U)).symm
+    refine ⟨(f,((chart (scaleIndex n j)).symm U).2),?_⟩
+    change chart (scaleIndex n j) (scaleAssemble n j (iteratedBlock n j (blockField U)) f,
+      ((chart (scaleIndex n j)).symm U).2)=U
+    rw [hf,←hp]
+    exact (chart (scaleIndex n j)).apply_symm_apply U
 
 /-- A single integral over the complete product of all scale fluctuations. -/
 def directDensity (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) : C(Link 4 n → SU2, ℝ) :=
@@ -499,6 +533,205 @@ def scaleAssembleMap (n j : ℕ) : C((Link 4 n → SU2) × ScaleFiber n j, Link 
 theorem directDensity_pos (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2, ℝ))
     (hW : ∀ U, 0 < W U) (c : Link 4 n → SU2) : 0 < directDensity n j W c :=
   marginal_pos (scaleFiberMeasure n j) (W.comp (scaleAssembleMap n j)) (fun _ ↦ hW _) c
+
+theorem directDensity_le_one (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2,ℝ))
+    (hW : ∀ U,W U≤1) (c : Link 4 n → SU2) : directDensity n j W c≤1 := by
+  change (∫ f,W (scaleAssemble n j c f) ∂scaleFiberMeasure n j)≤1
+  have hc : Continuous (fun f=>W (scaleAssemble n j c f)) :=
+    W.continuous.comp ((continuous_scaleAssemble n j).comp (continuous_const.prodMk continuous_id))
+  have h := integral_mono (CompactTransferGap.IntegralKernel.integrable_continuous_fun _ hc)
+    (integrable_const (μ:=scaleFiberMeasure n j) (1:ℝ)) (fun f=>hW (scaleAssemble n j c f))
+  simpa using h
+
+/-! ## A depth obstruction for the actual generated action -/
+
+section GeneratedAction
+open WilsonMaxwellBlock WilsonMaxwellBlock.PathBlock SU2WilsonBlockIntegration WilsonBlockGauge
+
+/-- The exact ratio of generated Wilson densities, normalized at the identity field. -/
+def generatedFreeEnergy (n j : ℕ) (β : ℝ) (c : Link 4 n → SU2) : ℝ :=
+  -Real.log (directDensity n (j+1) (fineDensity (scaleIndex n j) β) c /
+    directDensity n (j+1) (fineDensity (scaleIndex n j) β) 1)
+
+/-- A concrete fine configuration bounds the low-temperature generated action.
+The threshold can depend on the depth and the chosen configuration. -/
+theorem exists_threshold_generatedFreeEnergy_le (n j : ℕ)
+    (U : Link 4 (scaleIndex n (j+1)) → SU2) {ε : ℝ} (hε : 0<ε) :
+    ∃ B : ℝ, ∀ β : ℝ,B≤β → 0<β ∧
+      generatedFreeEnergy n j β (iteratedBlock n (j+1) U)/β≤
+        totalAction (scaleIndex n (j+1)) U+ε := by
+  let c := iteratedBlock n (j+1) U
+  obtain ⟨f,hf⟩ := exists_scaleAssemble n (j+1) U
+  let S : C(ScaleFiber n (j+1),ℝ) :=
+    ((totalAction (scaleIndex n (j+1))).comp (scaleAssembleMap n (j+1))).curry c
+  obtain ⟨B,hB⟩ := exists_threshold_neg_log_integral_exp_le (scaleFiberMeasure n (j+1)) S f hε
+  refine ⟨B,fun β hβ=>?_⟩
+  obtain ⟨hb,h⟩ := hB β hβ
+  have hS : S f=totalAction (scaleIndex n (j+1)) U := by
+    change totalAction _ (scaleAssemble n (j+1) c f)=_
+    rw [hf]
+  have hd : (∫ y,Real.exp (-β*S y) ∂scaleFiberMeasure n (j+1))=
+      directDensity n (j+1) (fineDensity (scaleIndex n j) β) c := by
+    apply integral_congr_ae
+    filter_upwards [] with y
+    change Real.exp (-β*totalAction _ (scaleAssemble n (j+1) c y))=
+      fineDensity (scaleIndex n j) β (scaleAssemble n (j+1) c y)
+    exact (congrArg Real.exp (log_fineDensity_totalAction (scaleIndex n j) β
+      (scaleAssemble n (j+1) c y)).symm).trans (Real.exp_log (fineDensity_pos _ _ _))
+  rw [hd,hS] at h
+  refine ⟨hb,le_trans ?_ h⟩
+  exact neg_log_ratio_le_neg_log hb
+    (directDensity_pos n (j+1) _ (fineDensity_pos _ _) c)
+    (directDensity_pos n (j+1) _ (fineDensity_pos _ _) 1)
+    (directDensity_le_one n (j+1) _ (fineDensity_le_one _ hb.le) 1)
+
+/-- The sparse axial lift is an exact nonlinear SU(2) lift with a decaying
+Wilson action cost. No Gaussian approximation is used in this inequality. -/
+theorem exists_sparse_wilson_lift (n j : ℕ) (f : Site 3 n → ℝ) :
+    ∃ U : Link 4 (scaleIndex n j) → SU2,
+      iteratedBlock n j U=cartanConnection (axialField f) ∧
+      totalAction (scaleIndex n j) U≤(6/(2:ℝ)^j)*(∑ l : Link 4 n,axialField f l^2) := by
+  refine ⟨cartanConnection (sparseLift j f),?_,?_⟩
+  · rw [iteratedBlock_cartanConnection,iteratedLinearBlock_sparseLift]
+  · have h := (totalAction_cartanConnection_le _ (sparseLift j f)).trans
+      (div_le_div_of_nonneg_right (curlEnergy_sparseLift_le j f) (by norm_num : (0:ℝ)≤2))
+    exact h.trans_eq (by ring)
+
+/-- The coefficient is fixed before volume, coarse profile and coupling.
+The low-temperature threshold is still allowed to depend on those data. -/
+theorem exists_threshold_generatedFreeEnergy_axial_le (n j : ℕ) (f : Site 3 n → ℝ)
+    {ε : ℝ} (hε : 0<ε) :
+    ∃ B : ℝ,∀ β : ℝ,B≤β → 0<β ∧
+      generatedFreeEnergy n j β (cartanConnection (axialField f))/β≤
+        (6/(2:ℝ)^(j+1))*(∑ l : Link 4 n,axialField f l^2)+ε := by
+  obtain ⟨U,hU,hS⟩ := exists_sparse_wilson_lift n (j+1) f
+  obtain ⟨B,hB⟩ := exists_threshold_generatedFreeEnergy_le n j U hε
+  refine ⟨B,fun β hb=>?_⟩
+  obtain ⟨hβ,h⟩ := hB β hb
+  rw [hU] at h
+  exact ⟨hβ,by linarith⟩
+
+/-- At fixed coarse volume and profile, no positive action cost survives
+uniformly in depth and all sufficiently large couplings. -/
+theorem exists_depth_eventually_generatedFreeEnergy_lt (n : ℕ) (f : Site 3 n → ℝ)
+    {δ : ℝ} (hδ : 0<δ) :
+    ∃ j : ℕ,∃ B : ℝ,∀ β : ℝ,B≤β → 0<β ∧
+      generatedFreeEnergy n j β (cartanConnection (axialField f))/β<δ := by
+  let M := ∑ l : Link 4 n,axialField f l^2
+  have hM : 0≤M := sum_nonneg fun l _=>sq_nonneg _
+  obtain ⟨j,hj⟩ := pow_unbounded_of_one_lt (12*M/δ) (by norm_num : (1:ℝ)<2)
+  have hp : 0<(2:ℝ)^j := by positivity
+  have hj' : 12*M<δ*(2:ℝ)^(j+1) := by
+    have h := (div_lt_iff₀ hδ).mp hj
+    rw [pow_succ]
+    nlinarith
+  have he : (6/(2:ℝ)^(j+1))*M<δ/2 := by
+    have hq : 12*M/(2:ℝ)^(j+1)<δ := (div_lt_iff₀ (by positivity : 0<(2:ℝ)^(j+1))).mpr hj'
+    calc
+      _ = (12*M/(2:ℝ)^(j+1))/2 := by ring
+      _ < δ/2 := div_lt_div_of_pos_right hq (by norm_num : (0:ℝ)<2)
+  obtain ⟨B,hB⟩ := exists_threshold_generatedFreeEnergy_axial_le n j f (half_pos hδ)
+  refine ⟨j,B,fun β hb=>?_⟩
+  obtain ⟨hβ,h⟩ := hB β hb
+  refine ⟨hβ,?_⟩
+  change generatedFreeEnergy n j β (cartanConnection (axialField f))/β≤(6/(2:ℝ)^(j+1))*M+δ/2 at h
+  linarith
+
+/-- This rules out a depth-uniform comparison with the coarse Wilson action
+on any axial profile carrying nonzero curvature. -/
+theorem not_uniform_generatedFreeEnergy_coercivity (n : ℕ) (f : Site 3 n → ℝ)
+    (hf : 0<totalAction n (cartanConnection (axialField f))) :
+    ¬∃ κ : ℝ,0<κ ∧ ∃ B : ℕ → ℝ,∀ j : ℕ,∀ β : ℝ,B j≤β → 0<β →
+      κ*totalAction n (cartanConnection (axialField f))≤
+        generatedFreeEnergy n j β (cartanConnection (axialField f))/β := by
+  rintro ⟨κ,hκ,B,hB⟩
+  obtain ⟨j,B',h⟩ := exists_depth_eventually_generatedFreeEnergy_lt n f (mul_pos hκ hf)
+  obtain ⟨hb,hlt⟩ := h (max (B j) B') (le_max_right _ _)
+  exact (not_lt_of_ge (hB j (max (B j) B') (le_max_left _ _) hb)) hlt
+
+theorem totalAction_oddProfile_lower (t : ℝ) :
+    1-Real.cos t≤totalAction 3 (cartanConnection (axialField (oddProfile t))) := by
+  let p : Plaquette 4 3 := (0,⟨(0,1),by decide⟩)
+  have he : potential (holonomy (fun i=>cartanConnection (axialField (oddProfile t)) (linkAt p i)))=1-Real.cos t := by
+    rw [holonomy_cartanConnection]
+    change potential (su2CartanElement (curlAt (axialField (oddProfile t)) 0 0 1))=_
+    rw [curl_oddProfile,potential_cartan,Real.cos_neg]
+  have h := plaquette_potential_le_totalAction 3 (cartanConnection (axialField (oddProfile t))) p
+  rw [he] at h
+  exact h
+
+theorem totalAction_oddProfile_pos {t : ℝ} (ht : 0<t) (hpi : t≤Real.pi) :
+    0<totalAction 3 (cartanConnection (axialField (oddProfile t))) := by
+  have hc := Real.cos_lt_cos_of_nonneg_of_le_pi (show (0:ℝ)≤0 from le_rfl) hpi ht
+  rw [Real.cos_zero] at hc
+  exact lt_of_lt_of_le (by linarith) (totalAction_oddProfile_lower t)
+
+theorem block_oddProfile (t : ℝ) : blockField (n:=0) (cartanConnection (axialField (oddProfile t)))=1 := by
+  rw [blockField_cartanConnection,linearBlock_oddProfile]
+  funext l
+  exact su2CartanElement_zero
+
+theorem continuous_oddProfile_connection :
+    Continuous (fun t : ℝ=>cartanConnection (axialField (oddProfile t))) := by
+  unfold cartanConnection axialField oddProfile
+  apply continuous_pi
+  intro l
+  split_ifs <;> fun_prop
+
+theorem oddProfile_connection_zero : cartanConnection (axialField (oddProfile 0))=1 := by
+  funext l
+  simp [cartanConnection,axialField,oddProfile]
+
+theorem not_uniform_oddProfile_coercivity {t : ℝ} (ht : 0<t) (hpi : t≤Real.pi) :
+    ¬∃ κ : ℝ,0<κ ∧ ∃ B : ℕ → ℝ,∀ j : ℕ,∀ β : ℝ,B j≤β → 0<β →
+      κ*totalAction 3 (cartanConnection (axialField (oddProfile t)))≤
+        generatedFreeEnergy 3 j β (cartanConnection (axialField (oddProfile t)))/β :=
+  not_uniform_generatedFreeEnergy_coercivity 3 (oddProfile t) (totalAction_oddProfile_pos ht hpi)
+
+theorem coarseSpacing_inverse_pow (J : ℕ) : coarseSpacing (1/(2:ℝ)^J) J=1 := by
+  unfold coarseSpacing
+  field_simp
+
+/-- The obstruction persists with fixed coarse spacing and physical torus size.
+The fine spacing shrinks; no change of units repairs the uniform comparison. -/
+theorem exists_physical_depth_small_generatedFreeEnergy (t : ℝ) {δ : ℝ} (hδ : 0<δ) :
+    ∃ j : ℕ,∃ a : ℝ,0<a ∧ coarseSpacing a (j+1)=1 ∧ ∃ B : ℝ,∀ β : ℝ,B≤β → 0<β ∧
+      generatedFreeEnergy 3 j β (cartanConnection (axialField (oddProfile t)))/β<δ := by
+  obtain ⟨j,B,h⟩ := exists_depth_eventually_generatedFreeEnergy_lt 3 (oddProfile t) hδ
+  exact ⟨j,1/(2:ℝ)^(j+1),by positivity,coarseSpacing_inverse_pow (j+1),B,h⟩
+
+theorem oddProfile_tree (t : ℝ) (l : Link 4 3) (hl : IsTree (n:=0) l) :
+    cartanConnection (axialField (oddProfile t)) l=1 := by
+  by_cases hd : l.2=0
+  · have hp := hl.2 (1:Fin 4) (by rw [hd];decide)
+    have hv := congrArg Fin.val hp
+    change (l.1 1).val%2=0 at hv
+    have ha : transverseSite l.1≠oddLine := by
+      intro h
+      have h1 : l.1 1=(1:ZMod 6) := by
+        simpa [transverseSite,oddLine,step] using congrFun h (0:Fin 3)
+      rw [h1] at hv
+      norm_num [ZMod.val_one_eq_one_mod] at hv
+    have hb : transverseSite l.1≠oppositeOddLine := by
+      intro h
+      have h1 : l.1 1=(-1:ZMod 6) := by
+        simpa [transverseSite,oppositeOddLine,step] using congrFun h (0:Fin 3)
+      rw [h1] at hv
+      change 5%2=0 at hv
+      norm_num at hv
+    simp [cartanConnection,axialField,hd,oddProfile,ha,hb]
+  · simp [cartanConnection,axialField,hd]
+
+theorem oddProfile_in_actual_tree_section (t : ℝ) :
+    TreeGauge.sectionField 0 1 (fun l : TreeGauge.CoTreeLink 0=>
+      cartanConnection (axialField (oddProfile t)) l.val.val)=
+        cartanConnection (axialField (oddProfile t)) := by
+  have h := TreeGauge.sectionField_restrict_of_tree 0
+    (cartanConnection (axialField (oddProfile t))) (oddProfile_tree t)
+  rw [block_oddProfile] at h
+  exact h
+
+end GeneratedAction
 
 def directProject (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2, ℝ))
     (hW : ∀ U, 0 < W U) (F : C(Link 4 (scaleIndex n j) → SU2, ℝ)) : C(Link 4 n → SU2, ℝ) :=

@@ -154,6 +154,32 @@ theorem iteratedLinearBlock_axialField {V : Type*} [AddMonoid V] (n : ℕ) : ∀
         rw [pow_succ, mul_comm (2^j) 2]
 
 
+/-- Embed a real bond field in a fixed SU(2) one-parameter subgroup. -/
+def cartanConnection {d n : ℕ} (A : Link d n → ℝ) : Link d n → SU2 := fun l=>su2CartanElement (A l)
+
+theorem holonomy_cartanConnection {d n : ℕ} (A : Link d n → ℝ) (p : Plaquette d n) :
+    holonomy (fun i=>cartanConnection A (linkAt p i))=su2CartanElement (curl A p) := by
+  simp only [cartanConnection,holonomy,←su2CartanElement_neg,←su2CartanElement_add]
+  simp only [curl,curlAt,linkAt,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val,sub_eq_add_neg]
+
+theorem blockField_cartanConnection {d n : ℕ} (A : Link d (doubleIndex n) → ℝ) :
+    blockField (cartanConnection A)=cartanConnection (linearBlock A) := by
+  funext l
+  exact (su2CartanElement_add _ _).symm
+
+theorem iteratedBlock_cartanConnection {d n : ℕ} : ∀ j (A : Link d (scaleIndex n j) → ℝ),
+    iteratedBlock n j (cartanConnection A)=cartanConnection (iteratedLinearBlock n j A) := by
+  intro j
+  induction j with
+  | zero => intro A; rfl
+  | succ j ih =>
+    intro A
+    dsimp only [scaleIndex] at A ⊢
+    change iteratedBlock n j (blockField (cartanConnection A))=_
+    rw [blockField_cartanConnection,ih]
+    rfl
+
 /-- The finite-depth linear map is the genuine derivative of the nonlinear
 SU(2) ordered-product map, with no abelian replacement of the group law. -/
 theorem hasDerivAt_iteratedBlock (n : ℕ) : ∀ j
@@ -175,6 +201,225 @@ theorem hasDerivAt_iteratedBlock (n : ℕ) : ∀ j
 /-- Infinitesimal gauge motions which leave the retained links fixed. -/
 def FiberGauge (n : ℕ) (φ : Site 4 (doubleIndex n) → ℝ) : Prop :=
   linearBlock (gradient φ) = 0
+
+/-! ## Sparse lifts through repeated anchored paths -/
+
+namespace PathBlock
+def scalarEnergy {M d : ℕ} [NeZero M] (f : (Fin d → ZMod M) → ℝ) : ℝ :=
+  ∑ μ, ∑ x, (f (x+Pi.single μ 1)-f x)^2
+
+theorem scalarEnergy_le_four_mass {M d : ℕ} [NeZero M] (f : (Fin d → ZMod M) → ℝ) :
+    scalarEnergy f ≤ 4*(d:ℝ)*∑ x,f x^2 := by
+  have hμ (μ : Fin d) : (∑ x,(f (x+Pi.single μ 1)-f x)^2) ≤ 4*∑ x,f x^2 := by
+    calc
+      _ ≤ ∑ x, (2*f (x+Pi.single μ 1)^2+2*f x^2) := by
+        apply sum_le_sum
+        intro x _
+        nlinarith [sq_nonneg (f (x+Pi.single μ 1)+f x)]
+      _ = _ := by
+        have hs := Equiv.sum_comp (Equiv.addRight (Pi.single μ (1:ZMod M) : Fin d → ZMod M)) (fun x => f x^2)
+        change (∑ x : Fin d → ZMod M,f (x+(Pi.single μ (1:ZMod M) : Fin d → ZMod M))^2)=∑ x,f x^2 at hs
+        rw [sum_add_distrib, ← mul_sum, ← mul_sum, hs]
+        ring
+  calc
+    _ ≤ ∑ μ : Fin d, 4*∑ x,f x^2 := sum_le_sum fun μ _ => hμ μ
+    _ = _ := by simp; ring
+
+lemma sum_tuple_cons {M k : ℕ} [NeZero M] (f : (Fin (k+1) → ZMod M) → ℝ) :
+    ∑ x,f x = ∑ a : ZMod M, ∑ y : Fin k → ZMod M,f (Fin.cons a y) := by
+  rw [← Equiv.sum_comp (Fin.consEquiv (fun _ : Fin (k+1) => ZMod M))]
+  rw [Fintype.sum_prod_type]
+  rfl
+
+lemma sum_tail {M k : ℕ} [NeZero M] (f : (Fin k → ZMod M) → ℝ) :
+    ∑ x : Fin (k+1) → ZMod M, f (Fin.tail x) = (M:ℝ)*∑ y,f y := by
+  rw [sum_tuple_cons]
+  simp only [Fin.tail_cons, sum_const, card_univ, ZMod.card, nsmul_eq_mul]
+
+
+open StrongCouplingCrossing WilsonDyadicGeometry
+
+lemma sum_axialField_sq {n : ℕ} (f : Site 3 n → ℝ) :
+    ∑ l : Link 4 n,axialField f l^2 = (n+3:ℝ)*∑ x,f x^2 := by
+  rw [Fintype.sum_prod_type]
+  simp only [axialField, ite_pow, zero_pow (by decide : 2≠0), sum_ite_eq', mem_univ,
+    ite_eq_left]
+  change (∑ x : Site 4 n,f (Fin.tail x)^2)=(n+3:ℝ)*∑ x,f x^2
+  simpa only [Nat.cast_add, Nat.cast_ofNat] using sum_tail (fun x : Site 3 n => f x^2)
+
+theorem axialField_orthogonal_gradient {n : ℕ} (f : Site 3 n → ℝ) (φ : Site 4 n → ℝ) :
+    ∑ l : Link 4 n,axialField f l*gradient φ l = 0 := by
+  rw [Fintype.sum_prod_type]
+  simp only [axialField, ite_mul, zero_mul, sum_ite_eq', mem_univ, ite_eq_left, gradient]
+  simp_rw [mul_sub]
+  rw [sum_sub_distrib]
+  have h := Equiv.sum_comp (Equiv.addRight (step (n:=n) (0:Fin 4)))
+    (fun x : Site 4 n => f (transverseSite x)*φ x)
+  change (∑ x,f (transverseSite (x+step (n:=n) (0:Fin 4)))*φ (x+step 0))=
+    ∑ x,f (transverseSite x)*φ x at h
+  simp only [transverseSite_add_step_zero] at h
+  rw [h, sub_self]
+
+lemma transverseSite_add_step_succ {n : ℕ} (x : Site 4 n) (μ : Fin 3) :
+    transverseSite (x+step μ.succ) = transverseSite x+Pi.single μ 1 := by
+  funext ν
+  by_cases h : ν=μ
+  · subst ν
+    simp [transverseSite, step]
+  · simp [transverseSite, step, h]
+
+lemma curlAt_axial_zero_succ {n : ℕ} (f : Site 3 n → ℝ) (x : Site 4 n) (μ : Fin 3) :
+    curlAt (axialField f) x 0 μ.succ = f (transverseSite x)-f (transverseSite x+Pi.single μ 1) := by
+  simp [curlAt, axialField, transverseSite_add_step_succ]
+
+lemma curlAt_axial_succ_succ {n : ℕ} (f : Site 3 n → ℝ) (x : Site 4 n) (μ ν : Fin 3) :
+    curlAt (axialField f) x μ.succ ν.succ = 0 := by
+  simp [curlAt, axialField]
+
+lemma sum_plane_four (f : Plane 4 → ℝ) :
+    ∑ p,f p = f ⟨(0,1),by decide⟩ + f ⟨(0,2),by decide⟩ + f ⟨(0,3),by decide⟩ +
+      f ⟨(1,2),by decide⟩ + f ⟨(1,3),by decide⟩ + f ⟨(2,3),by decide⟩ := by
+  have h : (univ : Finset (Plane 4)) =
+      {⟨(0,1),by decide⟩, ⟨(0,2),by decide⟩, ⟨(0,3),by decide⟩,
+       ⟨(1,2),by decide⟩, ⟨(1,3),by decide⟩, ⟨(2,3),by decide⟩} := by decide
+  rw [h]
+  simp [add_assoc]
+
+set_option maxHeartbeats 1200000 in
+theorem sum_curl_axialField_sq {n : ℕ} (f : Site 3 n → ℝ) :
+    ∑ p : Plaquette 4 n,curl (axialField f) p^2 = (n+3:ℝ)*scalarEnergy f := by
+  have hp (x : Site 4 n) : (∑ p : Plane 4,curlAt (axialField f) x p.1.1 p.1.2^2) =
+      ∑ μ : Fin 3,(f (transverseSite x+Pi.single μ 1)-f (transverseSite x))^2 := by
+    rw [sum_plane_four, Fin.sum_univ_three]
+    simp only [show (1:Fin 4)=(0:Fin 3).succ from rfl,
+      show (2:Fin 4)=(1:Fin 3).succ from rfl, show (3:Fin 4)=(2:Fin 3).succ from rfl,
+      curlAt_axial_zero_succ, curlAt_axial_succ_succ, zero_pow (by decide : 2≠0), add_zero]
+    ring
+  rw [Fintype.sum_prod_type]
+  change (∑ x,∑ p : Plane 4,curlAt (axialField f) x p.1.1 p.1.2^2)=_
+  simp_rw [hp]
+  change (∑ x : Site 4 n,(fun y : Site 3 n => ∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2) (Fin.tail x))=_
+  calc
+    _ = ((n+3:ℕ):ℝ)*(∑ y : Site 3 n,∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2) :=
+      sum_tail (M:=n+3) (k:=3) (fun y : Site 3 n => ∑ μ : Fin 3,(f (y+Pi.single μ 1)-f y)^2)
+    _ = _ := by rw [sum_comm]; simp only [Nat.cast_add, Nat.cast_ofNat, scalarEnergy]
+
+
+
+/-- A fine axial field supported only on the transverse anchors sampled by the block. -/
+def sparseLift {n : ℕ} (j : ℕ) (f : Site 3 n → ℝ) : Link 4 (scaleIndex n j) → ℝ :=
+  axialField (fun x => sparseScale j f x/(2:ℝ)^j)
+
+theorem iteratedLinearBlock_sparseLift {n : ℕ} (j : ℕ) (f : Site 3 n → ℝ) :
+    iteratedLinearBlock n j (sparseLift j f) = axialField f := by
+  rw [sparseLift,iteratedLinearBlock_axialField]
+  congr 1
+  funext x
+  simp only [sparseScale_anchor]
+  simp only [nsmul_eq_mul,Nat.cast_pow,Nat.cast_ofNat]
+  field_simp
+
+theorem curlEnergy_sparseLift_le {n : ℕ} (j : ℕ) (f : Site 3 n → ℝ) :
+    (∑ p : Plaquette 4 (scaleIndex n j), curl (sparseLift j f) p^2) ≤
+      (12/(2:ℝ)^j)*(∑ l : Link 4 n,axialField f l^2) := by
+  have hm : (∑ x : Site 3 (scaleIndex n j),(sparseScale j f x/(2:ℝ)^j)^2)=
+      (∑ x : Site 3 n,f x^2)/((2:ℝ)^j)^2 := by
+    simp_rw [div_pow]
+    rw [←sum_div, sum_sparseScale_sq]
+  have he := scalarEnergy_le_four_mass (fun x : Site 3 (scaleIndex n j) => sparseScale j f x/(2:ℝ)^j)
+  rw [hm] at he
+  norm_num only [Nat.cast_ofNat] at he
+  rw [sparseLift,sum_curl_axialField_sq,sum_axialField_sq]
+  have hside : (scaleIndex n j:ℝ)+3=(2:ℝ)^j*(n+3) := by
+    exact_mod_cast scaleIndex_side n j
+  rw [hside]
+  calc
+    _ ≤ ((2:ℝ)^j*(n+3))*(12*((∑ x : Site 3 n,f x^2)/((2:ℝ)^j)^2)) :=
+      mul_le_mul_of_nonneg_left he (by positivity)
+    _ = _ := by field_simp
+
+/-- Two opposite transverse lines on the fixed coarse torus of side six. -/
+def oddLine : Site 3 3 := step 0
+
+def oppositeOddLine : Site 3 3 := -step 0
+
+lemma oddLine_ne_opposite : oddLine≠oppositeOddLine := by
+  intro h
+  have h0 := congrFun h 0
+  change (1:ZMod 6) = -1 at h0
+  exact (by decide : (1:ZMod 6)≠-1) h0
+
+lemma oddLine_ne_zero : oddLine≠0 := by
+  intro h
+  have h0 := congrFun h 0
+  change (1:ZMod 6) = 0 at h0
+  exact (by decide : (1:ZMod 6)≠0) h0
+
+lemma oppositeOddLine_ne_zero : oppositeOddLine≠0 := by
+  intro h
+  have h0 := congrFun h 0
+  change (-1:ZMod 6) = 0 at h0
+  exact (by decide : (-1:ZMod 6)≠0) h0
+
+def oddProfile (t : ℝ) (x : Site 3 3) : ℝ :=
+  (if x=oddLine then t else 0)-(if x=oppositeOddLine then t else 0)
+
+lemma oddProfile_sq (t : ℝ) (x : Site 3 3) :
+    oddProfile t x^2=(if x=oddLine then t^2 else 0)+(if x=oppositeOddLine then t^2 else 0) := by
+  by_cases ha : x=oddLine
+  · have hb : x≠oppositeOddLine := fun hb=>oddLine_ne_opposite (ha.symm.trans hb)
+    simp [oddProfile,ha,oddLine_ne_opposite]
+  · by_cases hb : x=oppositeOddLine <;>
+      simp [oddProfile,ha,hb,oddLine_ne_opposite,Ne.symm oddLine_ne_opposite]
+
+lemma sum_oddProfile_sq (t : ℝ) : ∑ x,oddProfile t x^2=2*t^2 := by
+  simp_rw [oddProfile_sq]
+  rw [sum_add_distrib]
+  simp
+  ring
+
+lemma sum_oddProfile (t : ℝ) : ∑ x,oddProfile t x=0 := by
+  simp [oddProfile,sum_sub_distrib]
+
+lemma oddProfile_doubleSite (t : ℝ) (x : Site 3 0) : oddProfile t (doubleSite x)=0 := by
+  have ha : doubleSite x≠oddLine := by
+    intro h
+    have hv := congrArg (fun y=> (y 0).val) h
+    change (doubleCoordinate 0 (x 0)).val=(oddLine 0).val at hv
+    rw [val_doubleCoordinate] at hv
+    change 2*(x 0).val=1 at hv
+    omega
+  have hb : doubleSite x≠oppositeOddLine := by
+    intro h
+    have hv := congrArg (fun y=> (y 0).val) h
+    change (doubleCoordinate 0 (x 0)).val=(oppositeOddLine 0).val at hv
+    rw [val_doubleCoordinate] at hv
+    change 2*(x 0).val=5 at hv
+    omega
+  simp [oddProfile,ha,hb]
+
+theorem linearBlock_oddProfile (t : ℝ) : linearBlock (n:=0) (axialField (oddProfile t))=0 := by
+  rw [linearBlock_axialField]
+  funext l
+  simp [oddProfile_doubleSite,axialField]
+
+theorem curl_oddProfile (t : ℝ) : curlAt (axialField (oddProfile t)) 0 0 1=-t := by
+  change curlAt (axialField (oddProfile t)) 0 0 (0:Fin 3).succ=-t
+  rw [curlAt_axial_zero_succ]
+  have he : transverseSite (0 : Site 4 3)+(Pi.single (0:Fin 3) (1:ZMod 6) : Site 3 3)=oddLine := by
+    ext μ
+    by_cases h : μ=0 <;> simp [transverseSite,oddLine,step,h]
+  rw [he]
+  have hz : transverseSite (0 : Site 4 3)=(0 : Site 3 3) := rfl
+  rw [hz]
+  simp [oddProfile,oddLine_ne_opposite,Ne.symm oddLine_ne_zero,
+    Ne.symm oppositeOddLine_ne_zero]
+
+theorem sum_axial_oddProfile_sq (t : ℝ) : ∑ l : Link 4 3,axialField (oddProfile t) l^2=12*t^2 := by
+  rw [sum_axialField_sq,sum_oddProfile_sq]
+  ring
+
+end PathBlock
 
 namespace Cell
 

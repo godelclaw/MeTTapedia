@@ -1185,6 +1185,24 @@ def sectionField (n : ℕ) (c : CoarseConfig n) (v : Field n) : FineConfig n :=
   simp only [WilsonDyadicGeometry.gaugeAct, Pi.one_apply,one_mul,inv_one,mul_one]
 
 
+/-- Every tree-fixed configuration is recovered from its actual block and
+its own co-tree coordinates. -/
+theorem sectionField_restrict_of_tree (n : ℕ) (U : FineConfig n)
+    (hU : ∀ l,IsTree l → U l=1) :
+    sectionField n (blockField U) (fun l : CoTreeLink n=>U l.val.val)=U := by
+  funext l
+  obtain ⟨s,rfl⟩ := (blockIndexEquiv 4 n).surjective l
+  rcases s with (i|i)|k
+  · rw [blockIndexEquiv_first,hU _ (isTree_first i)]
+    simp only [sectionField,chart_first,rawJoin_first,Pi.one_apply]
+  · rw [blockIndexEquiv_second]
+    simp only [sectionField,chart_second,rawJoin_first,Pi.one_apply,inv_one,one_mul,blockField]
+    rw [hU _ (isTree_first i),one_mul]
+  · rw [blockIndexEquiv_unused]
+    by_cases hk : IsTree k.val
+    · rw [sectionField_tree _ _ _ _ hk,hU _ hk]
+    · simp only [sectionField,chart_unused,rawJoin_cotree n (1,1) _ k hk]
+
 theorem sectionField_difference (n : ℕ) (c : CoarseConfig n) (v w : Field n)
     (l : Link 4 (doubleIndex n)) :
     sectionField n c v l*(sectionField n c w l)⁻¹=sectionField n 1 (v*w⁻¹) l := by
@@ -2362,10 +2380,35 @@ theorem totalAction_nonneg (n : ℕ) (U : Link 4 n → SU2) : 0 ≤ totalAction 
   rw [totalAction_apply]
   exact Finset.sum_nonneg fun p _ => (SU2WilsonBlockIntegration.potential_bounds _).1
 
+section CartanAction
+open SU2WilsonBlockIntegration WilsonMaxwellBlock
+
+theorem totalAction_cartanConnection_le (n : ℕ) (A : Link 4 n → ℝ) :
+    totalAction n (cartanConnection A)≤(∑ p : Plaquette 4 n,curl A p^2)/2 := by
+  rw [totalAction_apply]
+  simp_rw [holonomy_cartanConnection]
+  rw [sum_div]
+  exact sum_le_sum fun p _ => potential_cartan_le _
+
+theorem plaquette_potential_le_totalAction (n : ℕ) (U : Link 4 n → SU2) (p : Plaquette 4 n) :
+    potential (holonomy (fun i=>U (linkAt p i)))≤totalAction n U := by
+  rw [totalAction_apply]
+  exact Finset.single_le_sum
+    (f:=fun q : Plaquette 4 n=>potential (holonomy (fun i=>U (linkAt q i))))
+    (s:=univ) (a:=p)
+    (fun q _=>(potential_bounds (holonomy (fun i=>U (linkAt q i)))).1) (mem_univ p)
+
+end CartanAction
+
 theorem log_fineDensity_totalAction (n : ℕ) (β : ℝ) (U : FineConfig n) :
     Real.log (fineDensity n β U) = -β * totalAction (doubleIndex n) U := by
   rw [totalAction_apply]
   linarith [neg_log_fineDensity n β U]
+
+theorem fineDensity_le_one (n : ℕ) {β : ℝ} (hβ : 0≤β) (U : FineConfig n) : fineDensity n β U≤1 := by
+  rw [←Real.exp_log (fineDensity_pos n β U),log_fineDensity_totalAction]
+  exact Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hβ) (totalAction_nonneg _ _))
+
 theorem totalAction_gauge (n : ℕ) (g : Site 4 n → SU2) (U : Link 4 n → SU2) :
     totalAction n (WilsonDyadicGeometry.gaugeAct g U) = totalAction n U := by
   simp only [totalAction, plaquetteAction, ContinuousMap.sum_apply, ContinuousMap.add_apply,

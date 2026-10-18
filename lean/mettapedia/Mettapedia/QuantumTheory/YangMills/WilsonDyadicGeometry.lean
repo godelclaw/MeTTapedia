@@ -422,6 +422,39 @@ def scaleSite (n j : ℕ) (x : Site d n) : Site d (scaleIndex n j) :=
 @[simp] theorem scaleSite_succ (j : ℕ) (x : Site d n) :
     scaleSite n (j+1) x = doubleSite (scaleSite n j x) := rfl
 
+theorem scaleCoordinate_injective (n j : ℕ) : Function.Injective (scaleCoordinate n j) := by
+  intro x y h
+  apply ZMod.val_injective (n+3)
+  have hv := congrArg ZMod.val h
+  simp only [val_scaleCoordinate] at hv
+  exact Nat.eq_of_mul_eq_mul_left (by positivity : 0<2^j) hv
+
+theorem scaleSite_injective (d n j : ℕ) : Function.Injective (scaleSite (d:=d) n j) := by
+  intro x y h
+  funext μ
+  exact scaleCoordinate_injective n j (congrFun h μ)
+
+/-- Extend a coarse field by zero away from the embedded coarse sites. -/
+def sparseScale {V : Type*} [Zero V] {d n : ℕ} (j : ℕ) (f : Site d n → V) :
+    Site d (scaleIndex n j) → V := Function.extend (scaleSite n j) f 0
+
+@[simp] theorem sparseScale_anchor {V : Type*} [Zero V] {d n : ℕ} (j : ℕ)
+    (f : Site d n → V) (x : Site d n) : sparseScale j f (scaleSite n j x)=f x :=
+  (scaleSite_injective d n j).extend_apply f 0 x
+
+@[simp] theorem sparseScale_off {V : Type*} [Zero V] {d n : ℕ} (j : ℕ)
+    (f : Site d n → V) (x : Site d (scaleIndex n j)) (hx : x∉Set.range (scaleSite (d:=d) n j)) :
+    sparseScale j f x=0 := Function.extend_apply' f (fun _ : Site d (scaleIndex n j) => (0:V)) x hx
+
+theorem sum_sparseScale_sq {d n : ℕ} (j : ℕ) (f : Site d n → ℝ) :
+    ∑ x,sparseScale j f x^2 = ∑ x,f x^2 := by
+  symm
+  apply Fintype.sum_of_injective (scaleSite n j) (scaleSite_injective d n j)
+  · intro x hx
+    rw [sparseScale_off j f x hx, zero_pow (by decide : 2≠0)]
+  · intro x
+    rw [sparseScale_anchor]
+
 theorem scaleAnchor_eq_scaleSite (j : ℕ) (l : Link d n) :
     scaleAnchor j l = (scaleSite n j l.1, l.2) := by
   induction j with

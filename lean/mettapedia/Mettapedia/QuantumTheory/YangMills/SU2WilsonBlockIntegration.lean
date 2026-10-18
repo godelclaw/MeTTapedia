@@ -1,6 +1,7 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonBlockPilot
 import Mettapedia.QuantumTheory.YangMills.WilsonSeparator
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingCrossing
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mettapedia.Analysis.CompactMeanContinuousRate
 
 /-!
@@ -46,6 +47,14 @@ theorem potential_bounds (U : SU2) : 0 ≤ potential U ∧ potential U ≤ 2 := 
     1 - (Matrix.trace U.1).re / Fintype.card (Fin 2) ≤ 2
   simp only [Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply, Complex.add_re, Fintype.card_fin, Nat.cast_ofNat]
   constructor <;> linarith
+
+@[simp] theorem potential_cartan (t : ℝ) : potential (su2CartanElement t)=1-Real.cos t := by
+  change 1-(Matrix.trace (su2CartanMatrix t)).re/(Fintype.card (Fin 2):ℝ)=_
+  simp [Matrix.trace,Fin.sum_univ_two,su2CartanMatrix,-Complex.ofReal_cos,-Complex.ofReal_sin]
+
+theorem potential_cartan_le (t : ℝ) : potential (su2CartanElement t)≤t^2/2 := by
+  rw [potential_cartan]
+  linarith [Real.one_sub_sq_div_two_le_cos (x:=t)]
 
 /-! ## Local derivatives of the Wilson plaquette -/
 

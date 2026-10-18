@@ -1,3 +1,4 @@
+import Mathlib.MeasureTheory.Measure.OpenPos
 import Mettapedia.QuantumTheory.YangMills.CompactTransferGap
 import Mettapedia.ProbabilityTheory.ConditionalMoments
 import Mettapedia.GSLT.Core.Ultrainfinite
@@ -34,6 +35,50 @@ open scoped Topology
 namespace Mettapedia.QuantumTheory.YangMills.WilsonBlockElimination
 
 open CompactTransferGap
+
+section LaplaceBound
+variable {X : Type*} [TopologicalSpace X] [CompactSpace X]
+  [MeasurableSpace X] [BorelSpace X]
+  (μ : Measure X) [IsProbabilityMeasure μ] [Measure.IsOpenPosMeasure μ]
+
+/-- A pointwise action witness yields an eventual upper bound for the exact
+free energy. The threshold retains the measure of its open sublevel set. -/
+theorem exists_threshold_neg_log_integral_exp_le (S : C(X,ℝ)) (x : X) {ε : ℝ} (hε : 0<ε) :
+    ∃ B : ℝ, ∀ β : ℝ, B≤β → 0<β ∧
+      -(Real.log (∫ y,Real.exp (-β*S y) ∂μ))/β ≤ S x+ε := by
+  let δ := ε/2
+  have hδ : 0<δ := half_pos hε
+  let O := {y : X | S y<S x+δ}
+  have hO : IsOpen O := isOpen_lt S.continuous continuous_const
+  have hOx : x∈O := by change S x<S x+δ; linarith
+  let c := μ.real O
+  have hc : 0<c := ENNReal.toReal_pos (hO.measure_pos μ ⟨x,hOx⟩).ne' (measure_ne_top μ O)
+  refine ⟨max 1 (|Real.log c|/δ),?_⟩
+  intro β hβ
+  have hb : 0<β := lt_of_lt_of_le (by norm_num : (0:ℝ)<1) ((le_max_left _ _).trans hβ)
+  have hcost : |Real.log c|≤β*δ := (div_le_iff₀ hδ).mp ((le_max_right _ _).trans hβ)
+  have hi : Integrable (fun y => Real.exp (-β*S y)) μ :=
+    IntegralKernel.integrable_continuous_fun μ (by fun_prop)
+  have hlower : c*Real.exp (-β*(S x+δ)) ≤ ∫ y,Real.exp (-β*S y) ∂μ := by
+    have h := setIntegral_mono_on (integrable_const _).integrableOn hi.integrableOn hO.measurableSet
+      (fun y hy => Real.exp_le_exp.mpr (mul_le_mul_of_nonpos_left (show S y≤S x+δ from le_of_lt hy) (by linarith : -β≤0)))
+    rw [setIntegral_const, smul_eq_mul] at h
+    exact h.trans (setIntegral_le_integral hi (ae_of_all _ (fun y => (Real.exp_pos _).le)))
+  have hlog := Real.log_le_log (mul_pos hc (Real.exp_pos _)) hlower
+  rw [Real.log_mul hc.ne' (Real.exp_pos _).ne', Real.log_exp] at hlog
+  refine ⟨hb,(div_le_iff₀ hb).mpr ?_⟩
+  have hn := neg_le_abs (Real.log c)
+  dsimp [δ] at hlog hcost
+  nlinarith
+
+theorem neg_log_ratio_le_neg_log {β A B : ℝ} (hβ : 0<β) (hA : 0<A) (hB : 0<B) (hB1 : B≤1) :
+    -(Real.log (A/B))/β ≤ -(Real.log A)/β := by
+  rw [Real.log_div hA.ne' hB.ne']
+  apply div_le_div_of_nonneg_right _ hβ.le
+  have hlog := Real.log_nonpos hB.le hB1
+  linarith
+
+end LaplaceBound
 
 /-- The third connected-moment polynomial of a normalized moment map. The
 definition also makes sense for linear projections with function-valued output. -/

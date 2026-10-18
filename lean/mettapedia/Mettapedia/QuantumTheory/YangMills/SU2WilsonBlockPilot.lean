@@ -176,6 +176,23 @@ def su2CartanElement (theta : ℝ) : SU2 :=
   ext i j
   fin_cases i <;> fin_cases j <;> simp [su2CartanElement, su2CartanMatrix]
 
+theorem su2CartanElement_add (s t : ℝ) : su2CartanElement (s+t)=su2CartanElement s*su2CartanElement t := by
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;> apply Complex.ext <;>
+    simp [su2CartanElement,su2CartanMatrix,
+      Real.cos_add,Real.sin_add,-Complex.ofReal_cos,-Complex.ofReal_sin] <;> ring
+
+@[simp] theorem su2CartanElement_neg (t : ℝ) : su2CartanElement (-t)=(su2CartanElement t)⁻¹ := by
+  apply eq_inv_iff_mul_eq_one.mpr
+  rw [←su2CartanElement_add,neg_add_cancel,su2CartanElement_zero]
+
+theorem su2CartanElement_nat_mul (k : ℕ) (t : ℝ) : su2CartanElement ((k:ℝ)*t)=su2CartanElement t^k := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.cast_add,Nat.cast_one,add_mul,one_mul,su2CartanElement_add,ih,pow_succ]
+
 @[fun_prop] theorem continuous_su2CartanElement : Continuous su2CartanElement := by
   apply continuous_induced_rng.mpr
   change Continuous su2CartanMatrix
