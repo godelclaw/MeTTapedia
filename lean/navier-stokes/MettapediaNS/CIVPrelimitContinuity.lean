@@ -46,7 +46,8 @@ theorem observationCost_translate {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
   simp_rw [he]
   exact integral_sub_right_eq_self _ x
 
-private theorem average_error {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
+/-- A nonnegative unit-mass observation retains a local pointwise error. -/
+theorem average_error {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
     {ψ q : LiftSpace → ℝ} (hψ : Continuous ψ) (hc : HasCompactSupport ψ)
     (hq : Continuous q) (hn : ∀ y, 0 ≤ ψ y) (h1 : (∫ y, ψ y ∂μ) = 1)
     {a e : ℝ} (hb : ∀ y ∈ tsupport ψ, |q y - a| ≤ e) :
@@ -117,7 +118,8 @@ theorem lifted_time_increment {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
       add_le_add ht' (add_le_add hi hs')
     _ = _ := by ring
 
-private theorem translated_kernel_support {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
+/-- The support of the genuine translated normalized mollifier. -/
+theorem translated_kernel_support {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
     (r : ℝ) (hr : 0 < r) (x : LiftSpace) :
     tsupport (fun y => kernel μ r hr (y - x)) ⊆ closedBall x (2 * r) := by
   intro y hy

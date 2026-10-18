@@ -198,6 +198,15 @@ bounded only on each test's support; no uniform space or time derivative
 bound on the force family is used. Uniform test costs follow from common
 compact support and derivative bounds, with the weights anchored to the
 physical axis.
+`CIVCurlForceCompactness` turns the force-inclusive observation bound into
+time equicontinuity and one compact-uniform scalar subsequence on the
+off-axis ancient domain, including its terminal time. Each cylinder may
+discard a different finite initial prefix; those early smooth fields need
+not satisfy an ancient equation. No pointwise bound on the curled force
+or uniform force derivative is required. The same existing normalized
+mollifiers and compact-open extraction are reused. The resulting scalar
+and subsequence have the interface used by the existing strong/weak
+product limits; identifying their actual limiting PDE remains separate.
 For the robust criterion, the full fluid's angular-mean Reynolds force
 and its amplitude bounds still need formal identification. The prelimit
 circulation barrier and full-fluid local regularity closure also remain

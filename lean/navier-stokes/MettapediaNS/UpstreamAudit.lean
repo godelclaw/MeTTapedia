@@ -15,6 +15,7 @@ import MettapediaNS.CIVDriftSobolevLimit
 import MettapediaNS.CIVCurlForcePairing
 import MettapediaNS.CIVCurlForceObservations
 import MettapediaNS.CIVCurlForceRescaling
+import MettapediaNS.CIVCurlForceCompactness
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2080,3 +2081,13 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitObservations.spatialPairing_integrable
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.ds_scaled
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.dz_scaled
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.uniformCost
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.uniformCost_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.cost_le_uniformCost
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.lifted_time_increment_of_force
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.time_equicontinuity_at
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.LocalForceBounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCurlForceCompactness.exists_lifted_subsequence_of_eventual_force
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitContinuity.average_error
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitContinuity.translated_kernel_support
