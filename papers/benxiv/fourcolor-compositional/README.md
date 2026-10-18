@@ -19,6 +19,22 @@ The [bounded replay](../../../tools/fourcolor/classical/p2-internal6-stress-meas
 checks exact geometry and one complete 84,214-field exterior orbit in that
 domain. Its single-class success is not a universal selection theorem.
 
+The [reference realization](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceRotationMinimal.lean)
+now derives the actual spherical cubic map class, endpoint simplicity,
+cyclic-five connectivity and strict smaller-colouring witnesses directly
+from a reference minimal counterexample, preserving its original darts
+and facial lengths. The
+[original-geometry supplier](../../../tools/fourcolor/classical/p2-original-geometry-measurements.json)
+also removes the smaller map's five/six face restriction from the existing
+least-area escaping-exchange argument. The
+[reference P2 consumer](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2Exterior.lean)
+now supplies literal six-port recognition, strict reduction and an actual
+smaller colouring for every adjacent pentagon pair. It reaches the existing
+essential escaping exchange from a hypothetical minimal counterexample.
+The implication from escape to successful selection or a smaller witness
+remains open. These are geometric and reconstruction theorems, separate
+from the conditional certificate count.
+
 The [native selection audit](../../../tools/fourcolor/classical/l0-native-selection-status.json)
 records the exact open statement, supplied geometry, scoped repairs and
 the limits of the saved counterexamples and literature results.

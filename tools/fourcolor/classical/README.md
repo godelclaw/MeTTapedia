@@ -44,6 +44,65 @@ Only the cut cardinality is transferred; cyclic shores and successful
 selection remain separate obligations. The
 [receipt](p2-cut-transfer-measurements.json) records the checked scope.
 
+The [original-geometry supplier](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0OriginalMinimumSupply.lean)
+now derives the least-area argument's guards from the literal expanded
+map alone. Endpoint simplicity, spherical cubic geometry and cyclic-five
+connectivity force a connected exterior. The four-vertex replacement is
+again simple, bridgeless and spherical. Exact tree recognition and whole
+component transport derive noncrossing for every proper exterior field.
+No five/six face bound on the smaller map is assumed.
+
+Every permanently blocked class therefore supplies the existing essential
+escaping exchange under these broader original-map hypotheses. Proving
+that this exchange finishes or yields a strictly smaller witness remains
+open. The literal occurrence is now supplied from the reference's
+arbitrary minimal-hypermap data by the realization below. The
+[receipt](p2-original-geometry-measurements.json) separates both scoped audits
+and the actual strict-reduction and exchange consumers.
+
+The [reference realization](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceRotationMinimal.lean)
+now closes the map-class bridge. Vertices and edges are actual node and edge
+orbits of the original darts; the face permutation and every face length
+are preserved exactly. Sphere geometry and facial lengths derive endpoint
+simplicity. Reference minimality supplies actual smaller-map Tait witnesses,
+and compatible small-cut reconstruction derives cyclic-five connectivity.
+Euler's identity gives at least 20 vertices, so the size guard for six-port
+exposure is available. The [sixteen-root audit](p2-reference-rotation-measurements.json)
+excludes every catalogue repair certificate and the complete Four Colour
+theorem. Run `lake build kernelReferenceRotation` in the classical package.
+
+The [pentagon-pair recognizer](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0PentagonPairRecognition.lean)
+derives all eight distinct vertices, nine internal edges and six exposed
+ports from the actual two facial lengths. It preserves cyclic order and
+reassembles the original source exactly. The
+[reference consumer](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2Exterior.lean)
+supplies the smaller map's actual Tait colouring and both complete open
+pieces with their shared boundary equation. If the source were a minimal
+counterexample, every actual exterior class would avoid finishing; the
+existing least-area theorem supplies an essential escaping exchange.
+Only the implication from that escape to finishing or a smaller canonical
+witness remains open in this contradiction argument. No P2 law or
+unconditional certificate saving is claimed.
+
+The [small-fillings test](p2_small_fillings_probe.py) rules out a specific
+shortcut: none of the 124 enumerated planar replacements has its entire
+ordered boundary relation inside the rim or the checked finishing domain.
+The connected cases exhaust simple hexagonal triangulated discs with zero
+or one interior vertex; 26 additional disconnected or wire fillings are
+listed explicitly. Independent direct Tait-star enumeration checks all
+98 connected relations.
+
+A 28-term nonnegative integral model satisfies all three signed
+noncrossing count identities from
+[Dvořák and Lidický, Section 2](https://arxiv.org/html/1907.04066v2#S2).
+It gives positive mass to every tested replacement and zero mass to the
+rim and finishing domain. Thus those identities and these smaller-filling
+existence tests do not imply successful selection. No physical realization
+or trapped Kempe class is asserted; a proof retaining geometry and shared
+component histories remains possible. The
+[receipt](p2-small-fillings-measurements.json) records exact scope and hashes.
+Run `python3 tools/fourcolor/classical/p2_small_fillings_probe.py --check`.
+
 The [native selection audit](l0-native-selection-status.json) records the
 unresolved universal L0 contract separately from the completed classical
 proof and its compression. Eleven named theorem bindings and four saved

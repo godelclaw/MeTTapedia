@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "evidence": "KERNEL_CHECKED_ORIGINAL_GEOMETRY_SUPPLY; P2_SELECTION_OPEN",
+  "source_domain": "Any finite literal six-port exterior sewn to the eight-vertex adjacent-pentagon core.",
+  "original_hypotheses": [
+    "Injective endpoint sets (no parallel source edges).",
+    "Bridgeless spherical cubic map data.",
+    "Cyclic-five edge connectivity of the original simple primal graph."
+  ],
+  "supplied": [
+    "Connected exterior derived from original geometry.",
+    "Literal four-vertex replacement: simple, bridgeless, spherical and strictly four vertices smaller.",
+    "Exact tree-core recognition and six ordered boundary ports.",
+    "Actual complete-field/component/mate transport through a tangle isomorphism.",
+    "Noncrossing for every proper exterior field.",
+    "Every permanently blocked actual exterior class supplies the existing least-area witness and essential escaping exchange."
+  ],
+  "finite_base": "Only the six-port owner packing and repeated-owner adjacency checks; no colouring or graph-family tables.",
+  "consumers": [
+    "L0ExteriorConnectivity.smaller_geometry",
+    "L0OriginalMinimumSupply.original_trapped_class_supplies_essential_escaping_exchange"
+  ],
+  "smaller_face_length_assumption": false,
+  "successful_choice_hypothesis": false,
+  "audits": [
+    {
+      "module": "L0ExteriorConnectivityAudit",
+      "roots": 14,
+      "declarations": 11936,
+      "frontend_seconds": 5.3
+    },
+    {
+      "module": "L0OriginalMinimumSupplyAudit",
+      "roots": 10,
+      "declarations": 24190,
+      "frontend_seconds": 9.2
+    }
+  ],
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "new_proof_frontend_seconds": {
+    "L0ExteriorConnectivity": 3.7,
+    "L0OriginalMinimumSupply": 8.5
+  },
+  "gates": [
+    "lake build Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivityAudit",
+    "lake build Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  ],
+  "limitations": [
+    "The essential escaping exchange is not proved to finish or produce a smaller canonical witness.",
+    "The exact reference minimal-map realization and arbitrary literal P2 occurrence are now supplied in p2-reference-rotation-measurements.json.",
+    "No universal P2 repair, unconditional catalogue reduction or colouring-algorithm bound is established."
+  ],
+  "sources": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivity",
+      "bytes": 19183,
+      "sha256": "00096eb8f4d7aed5fe48b2981edae2f019504d6bef8a77f8484361543767b26a"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivityAudit",
+      "bytes": 4132,
+      "sha256": "ffbdf6cb58bfd9ede2a6139aec40384e93784d78f0ea5d2418b3c906db6be126"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupply",
+      "bytes": 19754,
+      "sha256": "77c895f9fd2a95edcd97e08c48fc710bf12035b6ed3a3406cbc0183c0ff50eb4"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit",
+      "bytes": 4257,
+      "sha256": "21375743ba3c17625bda11c5098ddfa1052beafdaeed6f130eb3909a2085f64d"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicity",
+      "bytes": 6857,
+      "sha256": "71b260cd96bb3969ee2f354c132fc29018aecd8e5620d7e80dd1a954c3b42320"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicityAudit",
+      "bytes": 2965,
+      "sha256": "2eb01fc14ce76a040a0c21ad407c1e741feee3fe7785f3d1fda232cc71fe14f4"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognition",
+      "bytes": 23220,
+      "sha256": "8f5f6203890f97169107cab94a326a311dc0ee4d475a6ae704c2025424932e60"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognitionAudit",
+      "bytes": 4632,
+      "sha256": "263fc0cbccfde0a4b6e5c73b1fcb888d3ba8365f841ee77f110cf19ab90c264e"
+    }
+  ],
+  "endpoint_simplicity": {
+    "input": "Any bridgeless spherical cubic map with every face orbit of length at least3.",
+    "theorem": "SphericalCubicEndpointSimplicity.endpoints_injective",
+    "roots": 3,
+    "declarations": 7407,
+    "main_frontend_seconds": 2.8,
+    "audit_frontend_seconds": 3.1,
+    "actual_consumer": "FourColor.ReferenceRotationRealization.minimal_simple"
+  },
+  "full_lane_gate": {
+    "result": "PASS",
+    "jobs": 11714,
+    "research_checkpoint_frontend_seconds": 5.5
+  }
+}

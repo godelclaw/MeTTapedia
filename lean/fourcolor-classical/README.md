@@ -29,6 +29,24 @@ checked again by the kernel; a negative control rejects the insufficient
 seven-presentation replay is separate work, with its cost exposed in the
 [receipt](../../tools/fourcolor/classical/p2-replay-prototype-measurements.json).
 
+The [reference-map realization](MettapediaFourColor/ReferenceRotationMinimal.lean)
+uses the original darts and their actual node and edge orbits. It preserves
+all three map permutations and every facial length. For a reference minimal
+counterexample it derives the spherical cubic class, endpoint simplicity,
+at least 20 vertices and cyclic-five edge connectivity. Every strictly
+smaller admitted cubic map receives an actual Tait colouring from the
+reference's own dart-count minimality. This bridge uses no configuration
+certificate or complete Four Colour theorem; its
+[receipt](../../tools/fourcolor/classical/p2-reference-rotation-measurements.json)
+records sixteen audited roots. Run `lake build kernelReferenceRotation`.
+The [actual P2 exterior](MettapediaFourColor/ReferenceP2Exterior.lean)
+recognizes every adjacent pentagon pair, supplies the strict smaller
+colouring and retains both full pieces and their common six-port equation.
+A hypothetical reference counterexample supplies the existing least-area
+witness and essential escaping exchange without an extra geometric or
+successful-choice hypothesis. Proving that this exchange finishes or gives
+a smaller genuine witness remains open; P2 is not proved.
+
 The [universal transfer cap](MettapediaFourColor/ChargeCapFive.lean) now
 supplies every five-unit single-edge bound in the degree-eleven presentation.
 This reuses the reference's existing theorem: incoming charge is at most

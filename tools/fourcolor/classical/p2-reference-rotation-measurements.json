@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "KERNEL_CHECKED_REFERENCE_P2_EXTERIOR_AND_STARTING_FIELD_SUPPLY; P2_SELECTION_OPEN",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorems": [
+    "FourColor.ReferenceRotationRealization.minimal_realization",
+    "FourColor.ReferenceRotationRealization.minimal_mapClass",
+    "FourColor.ReferenceRotationRealization.faceOrbit_card",
+    "FourColor.ReferenceRotationRealization.minimal_twenty_vertices",
+    "FourColor.ReferenceRotationRealization.minimal_simple",
+    "FourColor.ReferenceRotationRealization.minimal_graphbacked",
+    "FourColor.ReferenceRotationRealization.minimal_cyclic_five",
+    "FourColor.ReferenceP2Exterior.backed_face_card",
+    "FourColor.ReferenceP2Exterior.smaller_coloured",
+    "FourColor.ReferenceP2Exterior.joint_starting_field",
+    "FourColor.ReferenceP2Exterior.no_rim",
+    "FourColor.ReferenceP2Exterior.no_ready",
+    "FourColor.ReferenceP2Exterior.reference_pair_supplies_escaping_exchange"
+  ],
+  "input": "A finite pointed reference Hypermap minimal counterexample.",
+  "exact_observations": [
+    "Identical dart carrier, actual node and edge orbits.",
+    "All three source permutations recovered exactly; phi equals the original face permutation.",
+    "Every actual face length equals its reference arity.",
+    "No parallel source edge is dropped by the primal graph backing.",
+    "All eight distinct pentagon-core vertices, nine internal edges and six exposed ports are recognized from the two actual face periods.",
+    "The complementary exterior is normalized on Fin6 in the literal core boundary order.",
+    "Exact source sewing preserves alpha, vertex incidence, rho and every reconstructed edge colour."
+  ],
+  "supplied_geometry": [
+    "Connected bridgeless spherical cubic rotation system.",
+    "Endpoint simplicity from original facial lengths, through the uniform parallel-edge/digon argument.",
+    "At least20 original vertices from Euler, cubic incidence and the exact face partition.",
+    "Cyclic-five edge connectivity from compatible smaller two/three/four-cut reconstruction.",
+    "Complete arbitrary-adjacent-pentagon recognition, source sewing and four-vertex strict reduction."
+  ],
+  "strict_descent": "Three darts per cubic vertex; any strict vertex decrease gives the original reference strict dart-count decrease.",
+  "witness_transport": "Reference minimality supplies an actual Tait colouring of every strictly smaller admitted physical cubic map.",
+  "audit": {
+    "roots": 16,
+    "declarations": 31539,
+    "forbids": [
+      "Complete Four Colour endpoints",
+      "All individual Bulk Cfg/Hyb repair certificates",
+      "Whole catalogue reducibility",
+      "New bulk repair data"
+    ]
+  },
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "native_code_generation": false,
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "build_command": "lake build kernelReferenceRotation",
+  "fresh_frontend_seconds": 46.279,
+  "source_bytes": 43252,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.ReferenceRotationRealization",
+      "source_sha256": "9081aaf55e75f7d276445c41cd49411528f9d9d5dfa6e8f3a2e40cc3bb11b8de",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.691,
+      "olean_bytes": 202880,
+      "olean_sha256": "fa9898d317d794f283e3c4670752b0b5d7e232f44e3e598d80c607f761f75bcf"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceRotationGeometry",
+      "source_sha256": "70f1f9149aacd8b0ac688b90a22ebe5d19db01566dee2b7442d9df669a18afcb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.661,
+      "olean_bytes": 238032,
+      "olean_sha256": "c1f78f3ad1cab78c4bafa54e1892e2f51db1a339e6de20ef19287b92fb018ea5"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceRotationMinimal",
+      "source_sha256": "1d11d8550a1b947bfae4079105684472bfb7e2e119277dcda5d3431897e5216f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.097,
+      "olean_bytes": 179760,
+      "olean_sha256": "e5ce4fb599dc83155f0bb14d211a547ac15996a53c8b13607dc9066b088ab186"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceP2Exterior",
+      "source_sha256": "76902f49b1a3f1b4aed53a43f170b77c1208ed240100a1b7a86a98a8e2ec3b35",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.661,
+      "olean_bytes": 659696,
+      "olean_sha256": "a93a7a0ac28947b878d7acbee742b501e40e4286e7d4bc031bd6116f2c65b4a1"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceRotationAudit",
+      "source_sha256": "9ab2b02b1cb7d2c003b1eb66020d762effa12c8bf26d263ed82b6a7c5f31f135",
+      "exit_code": 0,
+      "frontend_wall_seconds": 23.169,
+      "olean_bytes": 3320,
+      "olean_sha256": "497c3b2bce20eb919a1478a025efd54ee578f9fd2222e59440daaca92328b3f6"
+    }
+  ],
+  "limitations": [
+    "The escaping exchange is not proved to reach Ready or yield a strictly smaller true canonical witness in the same actual class with the same base face.",
+    "Neither the universal classwise repair law nor the weaker P2 exclusion is proved.",
+    "No unconditional certificate, coverage or runtime saving is credited."
+  ],
+  "pair_input": "For the P2 consumer, the two literal reference arities across the same original edge are5.",
+  "joint_starting_fields": "One actual strictly smaller colouring restricts to both complete open pieces with their single shared boundary equation; no independent marginal witness substitution.",
+  "counterexample_consumer": "Under the reference minimal-counterexample hypothesis, actual proper exterior fields avoid Ready. The existing least-area argument then supplies an essential escaping cross-pair component exchange.",
+  "literal_occurrence_bridge_proved": true,
+  "uniform_recognizer": {
+    "module": "Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognition",
+    "input": "Original graph-backed bridgeless spherical cubic map, cyclic-five connectivity, at least11vertices, and the two adjacent face lengths5.",
+    "roots": 14,
+    "declarations": 11730,
+    "main_frontend_seconds": 8.7,
+    "audit_frontend_seconds": 7.0,
+    "supplied_coordinates_or_colouring": false,
+    "other_face_length_hypothesis": false,
+    "finite_base": "The fixed24slots, two face-derived closing reversals, girth separation routes and orientation-preserving coordinate map."
+  }
+}

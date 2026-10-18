@@ -1,0 +1,99 @@
+{
+  "schema": 1,
+  "evidence": "FINITE_PROGRAM_OBSTRUCTION_TO_THE_STATED_INFORMATION_TESTS",
+  "scope": "All simple six-boundary triangulated discs with zero or one interior vertex (98), plus26 explicitly enumerated disconnected or wire fillings. Not all conceivable replacements.",
+  "source": "https://arxiv.org/pdf/1907.04066v2",
+  "attribution": "Signed noncrossing count identities: Dvorak and Lidicky, Section2. Literal L0 relations follow the HFM/BGM construction and are computed by check_fullerene_l0_contract.py.",
+  "joint_boundary_words_checked": 729,
+  "parity_words": 183,
+  "rim_words": 75,
+  "checked_finishing_words": 87,
+  "independent_direct_star_checks": 98,
+  "total_fillings": 124,
+  "direct_or_checked_finishing_inclusions": 0,
+  "model": {
+    "signed_terms": 28,
+    "positive_words": 96,
+    "maximum_word_weight": 2,
+    "all_three_pair_identities": true,
+    "positive_only_on_parity_words": true,
+    "rim_mass": 0,
+    "finishing_mass": 0,
+    "smaller_path_mass": 54,
+    "example_path_word": [
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+    ],
+    "minimum_filling_mass": 6
+  },
+  "summary": {
+    "tree4": {
+      "fillings": 14,
+      "minimum_bad_words": 18,
+      "minimum_not_ready_words": 12,
+      "minimum_model_mass": 12
+    },
+    "one_cycle6_length3": {
+      "fillings": 56,
+      "minimum_bad_words": 18,
+      "minimum_not_ready_words": 12,
+      "minimum_model_mass": 12
+    },
+    "one_cycle6_length4": {
+      "fillings": 21,
+      "minimum_bad_words": 30,
+      "minimum_not_ready_words": 24,
+      "minimum_model_mass": 24
+    },
+    "one_cycle6_length5": {
+      "fillings": 6,
+      "minimum_bad_words": 42,
+      "minimum_not_ready_words": 36,
+      "minimum_model_mass": 36
+    },
+    "one_cycle6_length6": {
+      "fillings": 1,
+      "minimum_bad_words": 36,
+      "minimum_not_ready_words": 36,
+      "minimum_model_mass": 36
+    },
+    "three_wires0": {
+      "fillings": 5,
+      "minimum_bad_words": 6,
+      "minimum_not_ready_words": 6,
+      "minimum_model_mass": 6
+    },
+    "two_disjoint_stars2": {
+      "fillings": 3,
+      "minimum_bad_words": 12,
+      "minimum_not_ready_words": 12,
+      "minimum_model_mass": 12
+    },
+    "edge2_plus_wire": {
+      "fillings": 12,
+      "minimum_bad_words": 12,
+      "minimum_not_ready_words": 12,
+      "minimum_model_mass": 12
+    },
+    "square4_plus_wire": {
+      "fillings": 6,
+      "minimum_bad_words": 12,
+      "minimum_not_ready_words": 12,
+      "minimum_model_mass": 12
+    }
+  },
+  "witness_rows_sha256": "05bd919a84234bfa6eb7a9ad911145a53d32c6d05fe579bd43faa09f43d23f21",
+  "source_sha256": {
+    "p2_small_fillings_probe.py": "ed70c49804e0d40ef5aab466096d2ab6c0144d1f4b1e7e7d709a00d8a880c461",
+    "check_fullerene_l0_contract.py": "22bfc651cf18504a0db1e1bf6729c410eb353d194110e009e84b0359d14612c4"
+  },
+  "limitations": [
+    "No physical realization of the abstract model is asserted.",
+    "No impossibility of a geometry-sensitive or joint-component proof follows.",
+    "No P2 repair, catalogue reduction or runtime saving is established."
+  ]
+}

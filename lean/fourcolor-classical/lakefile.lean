@@ -1970,3 +1970,18 @@ target kernelP2ReplayPrototype pkg : Unit := do
         "--library-output", ".lake/build/lib/lean", "--modules", "P2ReplayPrototype"]
       cwd := pkg.dir
       env := env }
+
+/-- Check the faithful original-dart realization of reference minimal maps. -/
+target kernelReferenceRotation pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/reference-rotation",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "ReferenceRotationRealization", "ReferenceRotationGeometry", "ReferenceRotationMinimal",
+        "ReferenceP2Exterior", "ReferenceRotationAudit"]
+      cwd := pkg.dir
+      env := env }

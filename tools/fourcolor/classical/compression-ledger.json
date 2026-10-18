@@ -10604,6 +10604,8 @@
     "unconditional_original_certificate_dependencies_removed": 0,
     "whole_proof_kernel_seconds_saved_credited": 0,
     "universal_physical_classwise_repair_proved": false,
-    "general_geometric_P2_occurrence_bridge_proved": false
+    "general_geometric_P2_occurrence_bridge_proved": true,
+    "reference_geometric_supply_receipt": "p2-reference-rotation-measurements.json",
+    "reference_adjacent_pair_starting_field_and_essential_escape_supplied": true
   }
 }
