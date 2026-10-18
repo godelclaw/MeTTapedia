@@ -104,11 +104,24 @@ power of the absolute error. It does not assert axis continuity.
 converging observations: the strong scalar convergence controls the error,
 and weak convergence handles the fixed limiting scalar. This is the
 product step needed for drift and divergence observations in the adjoint
-equation. Their weak convergence remains a hypothesis of that step.
-Local profile construction, the original component bounds, simultaneous
-weak drift/derivative extraction, and assembly of the limiting equation
-remain open formal steps. No limiting weak PDE is assumed or concluded
-by scalar compactness alone.
+equation; bounded test weights and weak L2 convergence suffice.
+`CIVWeakCompactness` and `CIVWeakFieldLimit` extract actual L2 limits for
+countably many fields on one subsequence, retain sharp eventual bounds,
+identify their distributional directional derivatives and glue compatible
+local representatives into globally measurable fields.
+`CIVDriftBounds` derives the complete spatial derivative of the actual
+lifted drift from the cylindrical profiles. Its sufficient operator bound
+is `4 L` in the product-max norm, uniformly up to the axis.
+`CIVDriftCompactness` applies the common extraction to all five velocity
+components and their 25 spatial derivatives, refining the already chosen
+scalar subsequence. It passes their weighted scalar products and identifies
+the five diagonal observations with the actual lifted divergence.
+Finitely many early rescalings enter only an auxiliary extraction bound;
+the limits retain the original eventual constants.
+Local profile construction, the original component bounds, identification
+of the spatial weak derivative on common time slices, and assembly of the
+limiting equation remain open formal steps. No limiting weak PDE is
+assumed or concluded by this compactness result alone.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

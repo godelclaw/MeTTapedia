@@ -27,6 +27,24 @@ def zeroExtension {T : ℝ} (q : C(AncientDomain T, ℝ)) (p : ℝ × LiftSpace)
   classical
   exact if h : p.1 ≤ T ∧ p.2.1 ≠ 0 then q ⟨p, h⟩ else 0
 
+/-- The zero extension is globally measurable, even though continuity at
+the axis is neither assumed nor concluded. -/
+theorem measurable_zeroExtension {T : ℝ} (q : C(AncientDomain T, ℝ)) :
+    Measurable (zeroExtension q) := by
+  classical
+  have hs : MeasurableSet {p : ℝ × LiftSpace | p.1 ≤ T ∧ p.2.1 ≠ 0} :=
+    (isClosed_le continuous_fst continuous_const).measurableSet.inter
+      (isOpen_ne_fun continuous_snd.fst continuous_const).measurableSet
+  change Measurable (fun p : ℝ × LiftSpace =>
+    if h : p.1 ≤ T ∧ p.2.1 ≠ 0 then q ⟨p, h⟩ else 0)
+  convert q.continuous.measurable.dite (measurable_const (a := (0 : ℝ))) hs using 1
+  funext p
+  split_ifs with h₁ h₂ h₂
+  · rfl
+  · exact False.elim (h₂ h₁)
+  · exact False.elim (h₁ h₂)
+  · rfl
+
 /-- The lifted spatial axis has zero space-time measure. -/
 theorem ae_off_axis : ∀ᵐ p : ℝ × LiftSpace, p.2.1 ≠ 0 := by
   apply (Measure.ae_prod_iff_ae_ae
@@ -68,6 +86,22 @@ theorem integrable_zeroExtension {T : ℝ} {Q : ℕ → Profile}
       (fun n => (lift_smooth (hQ (σ n))).continuous.aestronglyMeasurable) hp
   apply (integrable_const (M : ℝ)).mono' hm
   filter_upwards [hp, ae_restrict_mem hK.measurableSet] with p hp hk
+  simpa only [Real.norm_eq_abs] using
+    (le_of_tendsto hp.abs (Eventually.of_forall fun n => hb (σ n) p hk))
+
+/-- The same scalar limit is in L2 on compact sets meeting the axis. This
+allows it to test weak L2 drift limits, without assuming weak-star convergence. -/
+theorem memLp_zeroExtension {T : ℝ} {Q : ℕ → Profile}
+    (hQ : ∀ n, ContDiff ℝ ∞ (Q n)) {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ}
+    (hlim : ∀ K, IsCompact K →
+      TendstoUniformlyOn (fun n p => lift (Q (σ n)) p.1.1 p.1.2) q atTop K)
+    {K : Set (ℝ × LiftSpace)} (hK : IsCompact K) (hKT : ∀ p ∈ K, p.1 ≤ T)
+    (M : ℝ≥0) (hb : ∀ n p, p ∈ K → |lift (Q n) p.1 p.2| ≤ M) :
+    MemLp (zeroExtension q) 2 (volume.restrict K) := by
+  let : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
+  apply MemLp.of_bound (integrable_zeroExtension hQ hlim hK hKT M hb).1 (M : ℝ)
+  filter_upwards [ae_tendsto_zeroExtension hlim hK hKT,
+    ae_restrict_mem hK.measurableSet] with p hp hk
   simpa only [Real.norm_eq_abs] using
     (le_of_tendsto hp.abs (Eventually.of_forall fun n => hb (σ n) p hk))
 

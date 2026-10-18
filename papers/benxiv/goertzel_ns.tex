@@ -18119,11 +18119,47 @@ Indeed the changing-scalar part has the explicit price
  \le C_K\int_K|q_{n_j}-q_\infty|\longrightarrow0,
 \]
 and the remaining term tests weak convergence against the integrable
-fixed scalar $q_\infty$. Drift and divergence observations in the
-adjoint equation require exactly this product passage. Their common
-weak limits and derivative identities have not yet been extracted.
-Together with the source and vanishing-viscosity limits, those are
-still needed to obtain the complete ancient weak equation.
+fixed scalar $q_\infty$. The local $L^2$ bound on that scalar also permits
+the same passage using only weak $L^2$ convergence of the observable.
+Bounded test weights are retained, as required by the adjoint equation.
+
+\paragraph{Compatible drift and derivative limits.}
+\texttt{CIVWeakCompactness} applies sequential Banach--Alaoglu and
+Riesz representation to a countable product of bounded Hilbert-space
+sequences. \texttt{CIVWeakFieldLimit} retains the sharp essential bounds
+and the integration-by-parts identities of actual smooth prelimit
+fields. Limits extracted from the same sequence agree almost everywhere
+on overlapping regions, so they glue into globally measurable fields.
+
+For the actual lifted drift $\mathcal B_n=(-B_nX,U_n)$,
+\texttt{CIVDriftCompactness} extracts all five components and their
+25 spatial derivatives together, on a refinement of the scalar
+subsequence. On each compact region $K$ it proves
+\[
+ \int_K q_{n_j}a_{n_j}\varphi
+       \longrightarrow\int_K q_\infty a_\infty\varphi
+\]
+for every one of these observations and every bounded measurable
+weight $\varphi$. The five diagonal observations sum to the actual
+lifted divergence, so its scalar product converges as well. In
+particular the lifted divergence is not set to zero by physical
+incompressibility.
+
+The input bounds need hold only eventually on each compact region.
+Smooth earlier extensions supply a finite auxiliary bound for
+extraction; the limiting fields retain the original eventual constants.
+\texttt{CIVDriftBounds} derives a sufficient bound
+$\|D\mathcal B_n\|\le4L$ in the product-max norm from the cylindrical
+first-derivative hypotheses, including their weighted radial terms.
+It uses no positive lower bound on the radius.
+
+These results establish joint space-time distributional derivative
+identities. Identification of the spatial weak derivative for all tests
+on common time slices remains a separate step. Together with the
+source and vanishing-viscosity limits, it is still needed to obtain
+the complete ancient weak equation and apply comparison. The original
+physical component bounds and local profile extensions remain
+hypotheses of the compactness construction.
 
 \paragraph{How circulation removes the nonlinear source.}
 Partial regularity supplies a regular annulus, and a maximum principle
@@ -18726,10 +18762,15 @@ from these bounds and the original unforced equations on their
 eventually valid sampled intervals. \texttt{CIVScalarAxisLimit}
 proves strong local convergence across the null axis under uniform
 scalar bounds there. \texttt{CIVScalarProductLimit} passes the scalar
-products against bounded weakly convergent observations. The common
-weak drift and derivative limits still have to be constructed and
-identified; a limiting weak equation is not supplied as a premise
-or already concluded by the scalar extraction.
+products against bounded weakly convergent observations.
+\texttt{CIVWeakCompactness}, \texttt{CIVWeakFieldLimit} and
+\texttt{CIVDriftCompactness} now construct the common weak drift and
+derivative limits, their compatible measurable representatives and
+their weighted scalar products. \texttt{CIVDriftBounds} derives the
+required observation bounds from cylindrical first-derivative data.
+The joint distributional derivative identities still have to be
+transferred to common time slices. A limiting weak equation is neither
+supplied as a premise nor already concluded by this extraction.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.

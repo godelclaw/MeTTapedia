@@ -80,4 +80,72 @@ theorem tendsto_observation_product {T : ℝ} {Q : ℕ → Profile}
       tendsto_integral_pow_error hQ hlim hK hKT M hq 1 (by norm_num)
   · exact hweak (zeroExtension q) hi
 
+/-- Weak L2 observation limits suffice for the actual scalar product.
+The limiting scalar is an L2 test by its retained local bound. This
+consumer therefore applies directly to Hilbert-space weak extraction. -/
+theorem tendsto_observation_product_L2 {T : ℝ} {Q : ℕ → Profile}
+    (hQ : ∀ n, ContDiff ℝ ∞ (Q n)) {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ}
+    (hlim : ∀ K, IsCompact K →
+      TendstoUniformlyOn (fun n p => lift (Q (σ n)) p.1.1 p.1.2) q atTop K)
+    {K : Set (ℝ × LiftSpace)} (hK : IsCompact K) (hKT : ∀ p ∈ K, p.1 ≤ T)
+    (M C : ℝ≥0) (hq : ∀ n p, p ∈ K → |lift (Q n) p.1 p.2| ≤ M)
+    {a : ℕ → (ℝ × LiftSpace) → ℝ} {b : (ℝ × LiftSpace) → ℝ}
+    (ha : ∀ n, AEStronglyMeasurable (a n) (volume.restrict K))
+    (hab : ∀ n, ∀ᵐ p ∂volume.restrict K, |a n p| ≤ C)
+    (hb : AEStronglyMeasurable b (volume.restrict K))
+    (hbb : ∀ᵐ p ∂volume.restrict K, |b p| ≤ C)
+    (hweak : ∀ v : (ℝ × LiftSpace) → ℝ, MemLp v 2 (volume.restrict K) →
+      Tendsto (fun n => ∫ p in K, v p * a (σ n) p) atTop (𝓝 (∫ p in K, v p * b p))) :
+    IntegrableOn (fun p => zeroExtension q p * b p) K ∧
+    Tendsto (fun n => ∫ p in K, lift (Q (σ n)) p.1 p.2 * a (σ n) p)
+      atTop (𝓝 (∫ p in K, zeroExtension q p * b p)) := by
+  have hi := integrable_zeroExtension hQ hlim hK hKT M hq
+  refine ⟨hi.mul_bdd hb (by simpa only [Real.norm_eq_abs] using hbb), ?_⟩
+  apply pairing_of_strong C
+    (fun n => (lift_smooth (hQ (σ n))).continuous.continuousOn.integrableOn_compact hK)
+    hi (fun n => ha (σ n)) (fun n => hab (σ n))
+  · simpa only [pow_one, Function.uncurry] using!
+      tendsto_integral_pow_error hQ hlim hK hKT M hq 1 (by norm_num)
+  · exact hweak (zeroExtension q) (memLp_zeroExtension hQ hlim hK hKT M hq)
+
+/-- Bounded test weights can be retained in the scalar--observation
+product passage. Compact smooth test derivatives in the adjoint PDE are
+instances of these weights. No upgrade from weak L2 to weak-star
+convergence is needed. -/
+theorem tendsto_weighted_observation_product_L2 {T : ℝ} {Q : ℕ → Profile}
+    (hQ : ∀ n, ContDiff ℝ ∞ (Q n)) {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ}
+    (hlim : ∀ K, IsCompact K →
+      TendstoUniformlyOn (fun n p => lift (Q (σ n)) p.1.1 p.1.2) q atTop K)
+    {K : Set (ℝ × LiftSpace)} (hK : IsCompact K) (hKT : ∀ p ∈ K, p.1 ≤ T)
+    (M C L : ℝ≥0) (hq : ∀ n p, p ∈ K → |lift (Q n) p.1 p.2| ≤ M)
+    {a : ℕ → (ℝ × LiftSpace) → ℝ} {b φ : (ℝ × LiftSpace) → ℝ}
+    (ha : ∀ n, AEStronglyMeasurable (a n) (volume.restrict K))
+    (hab : ∀ n, ∀ᵐ p ∂volume.restrict K, |a n p| ≤ C)
+    (hb : AEStronglyMeasurable b (volume.restrict K))
+    (hbb : ∀ᵐ p ∂volume.restrict K, |b p| ≤ C)
+    (hφ : AEStronglyMeasurable φ (volume.restrict K))
+    (hφb : ∀ᵐ p ∂volume.restrict K, |φ p| ≤ L)
+    (hweak : ∀ v : (ℝ × LiftSpace) → ℝ, MemLp v 2 (volume.restrict K) →
+      Tendsto (fun n => ∫ p in K, v p * a (σ n) p) atTop (𝓝 (∫ p in K, v p * b p))) :
+    Tendsto (fun n => ∫ p in K, lift (Q (σ n)) p.1 p.2 * a (σ n) p * φ p)
+      atTop (𝓝 (∫ p in K, zeroExtension q p * b p * φ p)) := by
+  have hab' (n : ℕ) : ∀ᵐ p ∂volume.restrict K, |a n p * φ p| ≤ (C * L : ℝ≥0) := by
+    filter_upwards [hab n, hφb] with p hp hfp
+    rw [abs_mul, NNReal.coe_mul]
+    exact mul_le_mul hp hfp (abs_nonneg _) C.coe_nonneg
+  have hbb' : ∀ᵐ p ∂volume.restrict K, |b p * φ p| ≤ (C * L : ℝ≥0) := by
+    filter_upwards [hbb, hφb] with p hp hfp
+    rw [abs_mul, NNReal.coe_mul]
+    exact mul_le_mul hp hfp (abs_nonneg _) C.coe_nonneg
+  have hp := tendsto_observation_product_L2 hQ hlim hK hKT M (C * L) hq
+    (fun n => (ha n).mul hφ) hab' (hb.mul hφ) hbb' (fun v hv => by
+      have hmem : MemLp (fun p => v p * φ p) 2 (volume.restrict K) := by
+        apply (hv.norm.const_mul (L : ℝ)).mono' (hv.1.mul hφ)
+        filter_upwards [hφb] with p hfp
+        simpa only [Pi.mul_apply, norm_mul, Real.norm_eq_abs, mul_comm] using
+          mul_le_mul_of_nonneg_left hfp (abs_nonneg (v p))
+      simpa only [Pi.mul_apply, mul_assoc, mul_comm, mul_left_comm] using
+        hweak (fun p => v p * φ p) hmem)
+  simpa only [Pi.mul_apply, mul_assoc] using hp.2
+
 end Mettapedia.FluidDynamics.NavierStokes.CIVScalarProductLimit
