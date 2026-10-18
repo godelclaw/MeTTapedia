@@ -242,7 +242,9 @@ private theorem apply_decomposition (L : LiftSpace →L[ℝ] ℝ) (v : LiftSpace
   conv_lhs => rw [vector_decomposition v]
   simp only [map_add, map_sum, map_smul, smul_eq_mul]
 
-private theorem compact_product_ibp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+/-- Compact scalar tests justify integration by parts for an actual smooth
+field, without a global bound on that field or its derivative. -/
+theorem compact_product_ibp {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
     {μ : Measure E} [μ.IsAddHaarMeasure] {φ f : E → ℝ}
     (hφ : ContDiff ℝ 1 φ) (hφc : HasCompactSupport φ) (hf : ContDiff ℝ 1 f) (v : E) :

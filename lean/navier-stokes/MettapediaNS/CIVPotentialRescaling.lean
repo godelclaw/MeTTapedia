@@ -76,7 +76,9 @@ private theorem dt_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : 
   simp [scaledProfile, directional, dt, smul_eq_mul]
   ring
 
-private theorem ds_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
+/-- The radial-energy derivative of the actual anisotropically sampled
+profile retains its amplitude and squared radial scale. -/
+theorem ds_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
     partialS (scaledProfile ℓ δ c a f) = scaledProfile ℓ δ c (a * ℓ ^ 2) (partialS f) := by
   funext p
   rw [show partialS = directional ds from rfl, d_scaled hf]
@@ -86,7 +88,9 @@ private theorem ds_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : 
   simp [scaledProfile, directional, ds, smul_eq_mul]
   ring
 
-private theorem dz_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
+/-- The axial derivative of the sampled profile retains the actual
+axial scale, including its anisotropy parameter. -/
+theorem dz_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
     partialZ (scaledProfile ℓ δ c a f) = scaledProfile ℓ δ c (a * (ℓ / δ)) (partialZ f) := by
   funext p
   rw [show partialZ = directional dz from rfl, d_scaled hf]

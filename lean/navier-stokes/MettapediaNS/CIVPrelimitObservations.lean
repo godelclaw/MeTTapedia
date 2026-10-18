@@ -47,7 +47,9 @@ def spatialPairing (δ : ℝ) (B F U Q : Profile) (ψ : LiftSpace → ℝ)
     δ ^ 2 * directional axialDirection (directional axialDirection ψ) y) -
     (lift F t y) ^ 2 * directional axialDirection ψ y
 
-private theorem spatialPairing_integrable {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
+/-- The actual spatial adjoint terms are integrable against a compact
+test, independently of any pointwise residual bound. -/
+theorem spatialPairing_integrable {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
     {B F U Q : Profile} {ψ : LiftSpace → ℝ}
     (hB : ContDiff ℝ ∞ B) (hF : ContDiff ℝ ∞ F)
     (hU : ContDiff ℝ ∞ U) (hQ : ContDiff ℝ ∞ Q)

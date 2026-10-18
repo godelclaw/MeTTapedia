@@ -176,9 +176,33 @@ Sobolev-data hypothesis in the transported Hilbert space. No independent
 weak derivative witness or global spatial bound is assumed instead.
 Local profile construction, the original component estimates and assembly
 of the actual limiting scalar equation remain separate formal steps.
-For the robust criterion, the weak price of the internally generated
-force and the prelimit circulation barrier also remain analytic, as does
-the full-fluid local regularity closure beyond the components above.
+`CIVCurlForcePairing` now certifies the amplitude-only price for the
+normalized curl source. For radial force `R B` and axial force `U`,
+`|R B| <= K` and `|U| <= delta K` give
+`|integral G phi| <= K (delta^2 C1(phi) + delta C2(phi))`.
+The inverse-radius costs are integrable through the lifted axis, and the
+test need not be radial. A smooth regularization proves the exact radial
+integration-by-parts identity; it does not assume absence of an axis
+source. The two adjoint terms cancel for a constant axial force.
+`CIVCurlForceRescaling` identifies this source with `lambda^5 delta`
+times the actual Cartesian azimuthal curl divided by radius. The original
+Cartesian momentum residual and incompressibility at the constructed
+sampled points produce the almost-everywhere force matching needed by
+the observation consumer. Smooth cylindrical profile extensions and the
+local momentum identities remain explicit hypotheses.
+`CIVCurlForceObservations` replaces a pointwise bound on the curled
+residual with this weak price in the actual observation derivative and
+increment estimates. It also proves vanishing of the complete space-time
+force distribution as `delta` tends to zero. Force amplitudes need be
+bounded only on each test's support; no uniform space or time derivative
+bound on the force family is used. Uniform test costs follow from common
+compact support and derivative bounds, with the weights anchored to the
+physical axis.
+For the robust criterion, the full fluid's angular-mean Reynolds force
+and its amplitude bounds still need formal identification. The prelimit
+circulation barrier and full-fluid local regularity closure also remain
+analytic beyond the components above. The conditional robust criterion
+itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
