@@ -123,7 +123,9 @@ def run():
     paths = [LEAN / "Compositional/NoncrossingInterval.lean",
              LEAN / "CubicPathTangle.lean", LEAN / "L0EvenEndRepair.lean",
              LEAN / "L0QuadrilateralEndRepair.lean", LEAN / "L0QuadrilateralEndGeometry.lean",
-             LEAN / "L0ConnectedBoundary.lean"]
+             LEAN / "L0ConnectedBoundary.lean", LEAN / "L0SingleFaceEndWord.lean",
+             LEAN / "L0QuadrilateralEndField.lean", LEAN / "L0QuadrilateralEndFinish.lean",
+             LEAN / "OpenTanglePrimalShore.lean", LEAN / "OpenOccurrenceNoncrossing.lean"]
     return dict(schema=1, claim="bounded literal replay of an unbounded Lean repair law",
                 sources={str(p): hashlib.sha256((ROOT / p).read_bytes()).hexdigest()
                          for p in paths}, rows=rows, physical_exteriors_enumerated=0,

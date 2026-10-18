@@ -8,7 +8,8 @@ open Lean Elab Command FourColor
 run_cmd do
   let env ← getEnv
   let roots := [``ReferenceP2EvenEnd.boundary_return,
-    ``ReferenceP2EvenEnd.end_period_from_four, ``ReferenceP2EvenEnd.quadrilateral_end_occurrence]
+    ``ReferenceP2EvenEnd.end_period_from_four, ``ReferenceP2EvenEnd.quadrilateral_end_occurrence,
+    ``ReferenceP2EvenEnd.no_single_quadrilateral]
   let closure := P2Replay62.dependencyGraph env roots
   let forbidden := [`FourColor.P2Conditional.P2Law, `FourColor.P2Conditional.no_adjacent,
     `FourColor.fourColorTheorem, `FourColor.fourColorTheorem_of_checks,
@@ -25,6 +26,7 @@ run_cmd do
       throwError m!"Forbidden end-geometry dependency {name}"
   for required in [``Mettapedia.GraphTheory.FourColor.L0ConnectedBoundary.reversed_return,
       ``Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndGeometry.actual_occurrence,
+      ``Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndFinish.single_face_reconstructs,
       ``ReferenceP2Structural.expanded_internal_six] do
     unless closure.contains required do
       throwError m!"Missing end-geometry dependency {required}"
@@ -36,4 +38,6 @@ run_cmd do
     {closure.size} declarations; standard axioms only; no original \
     configuration repairs or complete Four Colour theorem. A reduced \
     quadrilateral end supplies the exact embedded eleven-vertex patch. \
-    Required colouring-word supply and general P2 remain open."
+    A single marked quadrilateral face reconstructs a colouring and is \
+    excluded in the actual reference counterexample. Longer single-face \
+    ends and general finish-or-strict-descent remain open."

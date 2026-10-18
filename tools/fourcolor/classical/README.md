@@ -196,14 +196,23 @@ order; no additional connectivity of the smaller map is assumed. The
 [reference consumer](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2EvenEnd.lean)
 supplies this order and the complete occurrence in the actual original
 minimal counterexample, using no original configuration repair.
-Transporting a minimum obstruction's actual colouring to the required
-seven-port word remains open. Longer ends also require their actual
-attachment geometry; neither universal P2 supply nor general strict
-descent is supplied by this family theorem.
+If the marked region consists of this quadrilateral alone, its red/blue
+boundary forces purple on all three third edges. The
+[exact field restriction](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0QuadrilateralEndField.lean)
+then supplies the entire seven-port word from the same source colouring.
+Planarity supplies the actual component matching, and the
+[reconstruction theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0QuadrilateralEndFinish.lean)
+sews a complete colouring of the original larger map. The reference
+consumer excludes this single-face quadrilateral branch in the actual
+minimal counterexample, with no favourable colouring input or original
+repair certificate. This does not force a general minimum to be a single
+quadrilateral. Longer single-face ends still need their actual attachment
+geometry; larger marked regions and general finish-or-strict-descent
+remain open.
 
 Run `lake build Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit`
 and `python3 tools/fourcolor/classical/check_p2_even_end_repair.py --check`.
-The nineteen-root audit excludes original configuration certificates,
+The thirty-root audit excludes original configuration certificates,
 complete Four Colour and bulk repair data. The
 [bounded receipt](p2-even-end-repair-measurements.json) independently checks
 seven literal patch pairs and all 2,054 noncrossing matchings at those

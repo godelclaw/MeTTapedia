@@ -10728,12 +10728,21 @@
     "larger_vertices": "2k+9",
     "uniform_schemes": 1,
     "finite_base": "two fixed nine-edge rim colourings; two canonical smaller path readings",
+    "finite_recognition_base": [
+      "330 distinct-vertex slot comparisons in the eleven-vertex diagram at depth three",
+      "seven literal first-return arcs bounded by five steps",
+      "ten internal spanning-tree edge steps"
+    ],
     "matching_enumeration_needed_by_uniform_proof": false,
     "discovery_search_repeated_on_application": false,
     "exact_joint_colouring_witnesses_preserved": true,
     "actual_current_component_union_history": true,
     "strict_vertex_difference": 4,
     "minimum_obstruction_supplies_required_word": false,
+    "single_marked_quadrilateral_supplies_word": true,
+    "single_marked_quadrilateral_actual_reconstruction_proved": true,
+    "single_marked_quadrilateral_reference_exclusion_proved": true,
+    "noncrossing_supplied_by_actual_occurrence": true,
     "quadrilateral_ambient_occurrence_and_cyclic_order_proved": true,
     "general_even_end_ambient_attachment_classification_proved": false,
     "original_configuration_certificates_used": 0,
@@ -10744,18 +10753,18 @@
     "near_linear_runtime_preservation_proved": false,
     "P2_law_proved": false,
     "conditional_endpoint_retained_original_certificates": 62,
-    "audit_roots": 19,
-    "audit_declarations": 13919,
-    "reference_geometry_audit_roots": 3,
-    "reference_geometry_audit_declarations": 30895,
-    "reference_geometry_fresh_frontend_seconds": 8.319,
-    "reference_geometry_audit_fresh_frontend_seconds": 9.16,
+    "audit_roots": 30,
+    "audit_declarations": 22844,
+    "reference_geometry_audit_roots": 4,
+    "reference_geometry_audit_declarations": 31596,
+    "reference_geometry_fresh_frontend_seconds": 8.484,
+    "reference_geometry_audit_fresh_frontend_seconds": 9.785,
     "axioms": [
       "propext",
       "Classical.choice",
       "Quot.sound"
     ],
-    "scope": "A particular complete ordered word repairs uniformly. The quadrilateral branch has exact embedded recognition under original internal-six geometry. Minimum-trap word supply, longer-end attachments, coverage and global finish-or-strict-descent remain open.",
+    "scope": "A particular complete ordered word repairs uniformly. The quadrilateral branch has exact embedded recognition under original internal-six geometry. A single marked quadrilateral supplies the joint word and reconstructs the actual source, excluding that branch in a reference counterexample. Longer single-face attachments, larger marked regions, coverage and global finish-or-strict-descent remain open.",
     "all_smaller_colourings_repair_proved": false
   }
 }

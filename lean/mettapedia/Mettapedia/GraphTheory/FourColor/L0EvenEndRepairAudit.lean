@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndGeometry
 import Mettapedia.GraphTheory.FourColor.L0ConnectedBoundary
+import Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndFinish
 import Lean.Util.CollectAxioms
 
 /-! Audit of the uniform alternating-end repair, its literal smaller
@@ -46,7 +47,30 @@ run_cmd do
     (``L0QuadrilateralEndGeometry.period_of_reduced_end_four,
       [``L0NativeEndFaces.perimeter_change]),
     (``L0ConnectedBoundary.reversed_return,
-      [``OpenTangleEulerPresentation.defect_nonneg, ``L0ShoreBoundary.spherical_mass])]
+      [``OpenTangleEulerPresentation.defect_nonneg, ``L0ShoreBoundary.spherical_mass]),
+    (``OpenTanglePrimalShore.iso,
+      [``OpenTangleIsomorphism.ofRetainedDarts]),
+    (``OpenOccurrenceNoncrossing.physical_noncrossing,
+      [``OpenTanglePrimalShore.iso, ``OpenTanglePrimalShore.compose,
+       ``ComplementaryShoreKempeNoncrossing.physical_mate_in_opposite_coordinates,
+       ``L0OriginalMinimumSupply.physical_mate_map]),
+    (``L0SingleFaceEndWord.single_face_word,
+      [``L0SingleFaceEndWord.outgoing_purple]),
+    (``L0QuadrilateralEndField.field_proper, []),
+    (``L0QuadrilateralEndField.common_bases, []),
+    (``L0QuadrilateralEndField.raw_port_reading,
+      [``L0QuadrilateralEndField.common_bases]),
+    (``L0QuadrilateralEndField.supplied_word,
+      [``L0QuadrilateralEndField.raw_port_reading, ``L0SingleFaceEndWord.single_face_word]),
+    (``L0QuadrilateralEndFinish.patch_return, []),
+    (``L0QuadrilateralEndFinish.patch_connected, []),
+    (``L0QuadrilateralEndFinish.noncrossing,
+      [``OpenOccurrenceNoncrossing.physical_noncrossing,
+       ``PortTangleKempeRestriction.mate_unindex]),
+    (``L0QuadrilateralEndFinish.single_face_reconstructs,
+      [``L0QuadrilateralEndRepair.physical_repair, ``L0QuadrilateralEndField.supplied_word,
+       ``L0QuadrilateralEndField.field_proper, ``L0QuadrilateralEndFinish.noncrossing,
+       ``OpenTangleClosedWitness.glueOpen_full, ``OpenTangleVertexOccurrence.colorable_iff])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -80,6 +104,7 @@ run_cmd do
     colourings reconstruct an unbounded path family. Both smaller canonical \
     fields and the four-vertex difference are checked. The quadrilateral \
     end has an exact eleven-vertex, seven-port embedded occurrence under \
-    internal-six geometry. No original configuration repairs, complete Four \
+    internal-six geometry. A single marked quadrilateral face supplies its \
+    actual word and reconstructs the original larger map. No original configuration repairs, complete Four \
     Colour theorem or bulk repair table is used. General minimum-obstruction \
     supply and finish-or-strict-descent remain open."
