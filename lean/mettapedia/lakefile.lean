@@ -41,6 +41,16 @@ require lean4lean from "../externals/lean4lean"
 -- Replaces the previously embedded copy at `Mettapedia/ProbabilityTheory/KnuthSkilling/`.
 require «ks-foundations-of-inference-lean» from "../standalone/ks-foundations-of-inference"
 
+-- Navier–Stokes lane dependencies, pinned. EulerBlowup carries the reviewed Lean 4.34
+-- compatibility patches replayed by `../navier-stokes/scripts/prepare-upstreams.sh`.
+require NavierStokesAndEuler from git
+  "https://github.com/openai/NavierStokesAndEuler.git" @
+  "f9e8bc5b38b6e212696e8a30e3e91517af887bbd"
+
+require EulerBlowup from git
+  "https://github.com/tristanbuckmaster/fluid_lean.git" @
+  "d0124689230b58b4f86e7b90ac59de06404b3b6b" / "euler-blowup"
+
 @[default_target] lean_lib Mettapedia
 
 /-- The Four-Colour lane is a declared target so that it has a build gate of
@@ -49,6 +59,12 @@ lane is large, and forcing it into every build would make ordinary work on the
 rest of the library expensive.  Build it by name. -/
 lean_lib FourColorLane where
   roots := #[`Mettapedia.GraphTheory.FourColor]
+
+/-- The Navier–Stokes lane, built in this one project. Its sources stay in
+`../navier-stokes`; like the Four-Colour lane it is built by name. -/
+lean_lib MettapediaNS where
+  srcDir := "../navier-stokes"
+  roots := #[`MettapediaNS]
 
 lean_exe mettapedia where root := `Main
 
