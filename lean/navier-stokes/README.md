@@ -1,15 +1,17 @@
 # Navier–Stokes upstream integration
 
-This package uses Lean 4.34.0-rc2 to import the existing OpenAI and
+This source directory uses Lean 4.34.0-rc2 to import the existing OpenAI and
 Alpöge–Buckmaster fluid-analysis libraries directly. It is a migration and
 integration surface, not another copy of their mathematical developments
 and not a completed regularity proof.
 
-The existing MeTTapedia sources are available through `MettapediaFluid` with
-`srcDir = ../mettapedia`. The repository's other Lean packages keep their own
-toolchains. Compatibility of an existing module with this package must be
-checked explicitly; adding the source root does not certify its migration.
-The shared library also includes the existing Markov-category kernel interface
+The `MettapediaNS` library is declared in the shared project at
+[`lean/mettapedia`](../mettapedia/lakefile.lean), with
+`srcDir = ../navier-stokes`. Build it from that project; this directory no
+longer has a separate Lake configuration, manifest or toolchain. The NS
+library shares dependencies and build outputs with the existing MeTTapedia
+sources. Compatibility of a previously unchecked module still requires a
+successful build. The shared sources include the Markov-category kernel interface
 imported by the Navier–Stokes semigroup module, and the GSLT linear boundary
 reduction and compatibility theorems in `Mettapedia.GSLT.Dynamics`. Its costed
 history interface uses the existing `GSLT.Core.LooseRelationEquipment`.
@@ -5896,15 +5898,19 @@ physical-time budget estimates.
 
 ## Build
 
+From the repository root, after setting up the shared project's dependencies:
+
 ```sh
-lake update
+cd lean/mettapedia
 lake exe cache get
-bash scripts/prepare-upstreams.sh
-lake build MettapediaNS
-lake env lean MettapediaNS/UpstreamAudit.lean
+bash ../navier-stokes/scripts/prepare-upstreams.sh
+lake build MettapediaNS Mettapedia.FluidDynamics.NavierStokes.Live
 ```
 
-This target checks the imported theorem surface and adapters listed above. The
+`MettapediaNS` includes `UpstreamAudit`, which reports the axioms of the
+imported theorem surface and adapters listed above. The additional `Live`
+target checks the broader fluid-dynamics integration. Individual
+`MettapediaNS.*` modules can also be built by name from the same project. The
 arbitrary-data dynamical budget and unconditional continuation theorem remain
 separate mathematical obligations.
 
@@ -5918,7 +5924,8 @@ chain additionally needs one scoped elaboration setting around the existing
 `Cm24.L2_6_III_Fc` proof in `Cm24/S2/Master.lean`, recorded in
 `patches/euler-blowup-potential-lean-4.34.patch`. No statement or mathematical
 argument is changed. `scripts/prepare-upstreams.sh` checks the pinned
-revision and applies these patches idempotently, refusing a conflicting patch.
+revision in `lean/mettapedia/.lake/packages/EulerBlowup` and applies these
+patches idempotently, refusing a conflicting patch.
 Run it after dependency setup; it never resets upstream files. The upstream
 files and their Apache-2.0 license remain in their original package.
 This does not certify the entire EulerBlowup development.

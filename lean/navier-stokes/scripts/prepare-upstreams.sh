@@ -3,7 +3,8 @@
 set -euo pipefail
 
 ns_package_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-ns_upstream_dir="$ns_package_dir/.lake/packages/EulerBlowup"
+ns_project_dir="$(cd -- "$ns_package_dir/../mettapedia" && pwd)"
+ns_upstream_dir="$ns_project_dir/.lake/packages/EulerBlowup"
 ns_expected_rev=d0124689230b58b4f86e7b90ac59de06404b3b6b
 
 if [[ "$(git -C "$ns_upstream_dir" rev-parse HEAD)" != "$ns_expected_rev" ]]; then
