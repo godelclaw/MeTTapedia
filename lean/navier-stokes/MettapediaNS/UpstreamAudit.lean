@@ -9,6 +9,7 @@ import MettapediaNS.CIVLiftedWeakEquation
 import MettapediaNS.CIVPrelimitContinuity
 import MettapediaNS.CIVScalarProductLimit
 import MettapediaNS.CIVDriftCompactness
+import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
 import MettapediaNS.CIVSmoothedTimeBound
@@ -1955,3 +1956,9 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonOn.weak_solution_abs_comparison_on
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonOn.weak_ancient_solution_eq_zero_of_sobolev_data
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVComparisonOn.weak_ancient_solution_eq_zero_of_sobolev_polynomial_decay
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_continuous_tests
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_L2_pairings
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_integral_pairings
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_directional_tests
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_directional_tests_of_time_pairings

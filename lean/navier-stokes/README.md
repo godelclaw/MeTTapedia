@@ -139,9 +139,16 @@ scalar subsequence. It passes their weighted scalar products and identifies
 the five diagonal observations with the actual lifted divergence.
 Finitely many early rescalings enter only an auxiliary extraction bound;
 the limits retain the original eventual constants.
-Local profile construction, the original component bounds, identification
-of the spatial weak derivative on common time slices, and assembly of the
-limiting equation remain open formal steps. No limiting weak PDE is
+`CIVWeakSliceTests` constructs one good-time set for all smooth compact
+spatial directional tests. Its consumer starts from the actual time-tested
+pairings, local integrability of those observations and L2-valid field
+slices. A countable dense subset of the L2 test-pair range removes the
+test-dependent exceptional times, without assuming time continuity of the
+drift. Deriving these observation hypotheses from the glued space-time
+limits and assembling their full vector weak derivative remain separate.
+Local profile construction, the original component bounds, the complete
+common-time spatial derivative bridge, and assembly of the limiting
+equation remain open formal steps. No limiting weak PDE is
 assumed or concluded by this compactness result alone.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
