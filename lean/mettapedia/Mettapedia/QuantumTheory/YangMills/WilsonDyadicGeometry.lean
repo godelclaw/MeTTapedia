@@ -397,6 +397,127 @@ theorem dist_scaleAnchor (j : ℕ) (l k : Link d n) :
     ring
 
 
+/-- The additive coordinate embedding after finitely many actual scale changes. -/
+def scaleCoordinate (n : ℕ) : (j : ℕ) → ZMod (n+3) →+ ZMod (scaleIndex n j+3)
+  | 0 => AddMonoidHom.id _
+  | j+1 => (doubleCoordinate (scaleIndex n j)).comp (scaleCoordinate n j)
+
+@[simp] theorem val_scaleCoordinate (n j : ℕ) (x : ZMod (n+3)) :
+    (scaleCoordinate n j x).val = 2^j*x.val := by
+  induction j with
+  | zero =>
+    change x.val=1*x.val
+    exact (one_mul _).symm
+  | succ j ih =>
+    change (doubleCoordinate _ (scaleCoordinate n j x)).val = _
+    rw [val_doubleCoordinate, ih, pow_succ]
+    ring
+
+/-- The simultaneous coordinate embedding, including periodic seams. -/
+def scaleSite (n j : ℕ) (x : Site d n) : Site d (scaleIndex n j) :=
+  fun μ => scaleCoordinate n j (x μ)
+
+@[simp] theorem scaleSite_zero (x : Site d n) : scaleSite n 0 x = x := rfl
+
+@[simp] theorem scaleSite_succ (j : ℕ) (x : Site d n) :
+    scaleSite n (j+1) x = doubleSite (scaleSite n j x) := rfl
+
+theorem scaleAnchor_eq_scaleSite (j : ℕ) (l : Link d n) :
+    scaleAnchor j l = (scaleSite n j l.1, l.2) := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    change blockEdge (scaleAnchor j l) 0 = _
+    rw [ih]
+    exact (blockEdge_zero _).trans rfl
+
+/-- Successive ordered link products; no regrouping or commutation is imposed. -/
+def iteratedBlock {E : Type*} [Mul E] (n : ℕ) :
+    (j : ℕ) → (Link d (scaleIndex n j) → E) → Link d n → E
+  | 0, U => U
+  | j+1, U => iteratedBlock n j (blockField U)
+
+@[simp] theorem iteratedBlock_one {E : Type*} [MulOneClass E] (n j : ℕ) :
+    iteratedBlock (d:=d) (E:=E) n j 1 = 1 := by
+  induction j with
+  | zero => rfl
+  | succ j ih =>
+    have h : blockField (1 : Link d (doubleIndex (scaleIndex n j)) → E) = 1 := by
+      funext l
+      exact one_mul 1
+    change iteratedBlock n j (blockField 1)=1
+    exact (congrArg (iteratedBlock (d:=d) n j) h).trans ih
+
+/-- All intermediate gauge factors cancel; only the embedded coarse vertices remain. -/
+theorem iteratedBlock_gaugeAct {E : Type*} [Group E] (n : ℕ) : ∀ j
+    (g : Site d (scaleIndex n j) → E) (U : Link d (scaleIndex n j) → E),
+    iteratedBlock n j (gaugeAct g U) = gaugeAct (fun x => g (scaleSite n j x)) (iteratedBlock n j U) := by
+  intro j
+  induction j with
+  | zero => intro g U; rfl
+  | succ j ih =>
+    intro g U
+    dsimp only [scaleIndex] at g U ⊢
+    change iteratedBlock n j (blockField (gaugeAct g U)) = _
+    rw [blockField_gaugeAct, ih]
+    rfl
+
+/-- Drop the direction-zero coordinate. -/
+def transverseSite (x : Site (d+1) n) : Site d n := fun μ => x μ.succ
+
+@[simp] theorem transverseSite_doubleSite (x : Site (d+1) n) :
+    transverseSite (doubleSite x) = doubleSite (transverseSite x) := rfl
+
+@[simp] theorem transverseSite_scaleSite (j : ℕ) (x : Site (d+1) n) :
+    transverseSite (scaleSite n j x) = scaleSite n j (transverseSite x) := rfl
+
+@[simp] theorem transverseSite_add_step_zero (x : Site (d+1) n) :
+    transverseSite (x+step 0) = transverseSite x := by
+  funext μ
+  simp [transverseSite, step, Fin.succ_ne_zero]
+
+/-- A connection supported in direction zero, constant along that direction. -/
+def axialConnection {E : Type*} [One E] (f : Site d n → E) : Link (d+1) n → E :=
+  fun l => if l.2 = 0 then f (transverseSite l.1) else 1
+
+theorem blockField_axialConnection {E : Type*} [MulOneClass E]
+    (f : Site d (doubleIndex n) → E) :
+    blockField (axialConnection f) = axialConnection (fun x => f (doubleSite x)*f (doubleSite x)) := by
+  funext l
+  by_cases h : l.2=0
+  · simp [blockField, axialConnection, blockEdge_zero, blockEdge_one, h]
+  · simp [blockField, axialConnection, blockEdge_zero, blockEdge_one, h]
+
+/-- On an axial connection, the composite block samples one transverse site
+and raises its link to the ordered-path length. -/
+theorem iteratedBlock_axialConnection {E : Type*} [Monoid E] (n : ℕ) : ∀ j
+    (f : Site d (scaleIndex n j) → E),
+    iteratedBlock n j (axialConnection f) = axialConnection (fun x => f (scaleSite n j x)^(2^j)) := by
+  intro j
+  induction j with
+  | zero =>
+    intro f
+    dsimp only [scaleIndex] at f ⊢
+    simp only [iteratedBlock, scaleSite_zero, pow_zero, pow_one]
+  | succ j ih =>
+    intro f
+    dsimp only [scaleIndex] at f ⊢
+    change iteratedBlock n j (blockField (axialConnection f)) = _
+    calc
+      _ = iteratedBlock n j (axialConnection (fun x => f (doubleSite x)*f (doubleSite x))) :=
+        congrArg (iteratedBlock n j) (blockField_axialConnection f)
+      _ = axialConnection (fun x => (f (doubleSite (scaleSite n j x))*f (doubleSite (scaleSite n j x)))^(2^j)) := ih _
+      _ = _ := by
+        congr 1
+        funext x
+        rw [← pow_two, ← pow_mul]
+        change _ = f (doubleSite (scaleSite n j x))^(2^(j+1))
+        congr 1
+        rw [pow_succ]
+        omega
+
+
+
 #print axioms coarse_retained_fine
 #print axioms internal_link_cell
 #print axioms internal_support_same_cell

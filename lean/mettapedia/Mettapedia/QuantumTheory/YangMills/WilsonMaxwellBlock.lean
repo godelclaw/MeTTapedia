@@ -96,6 +96,82 @@ theorem linearBlock_eq_zero_of_constant_block (U : ℝ → Link d (doubleIndex n
   rw [hf] at h
   exact h.unique (hasDerivAt_const_matrix 1 0)
 
+/-- The derivative of all successive ordered blocks at the trivial connection. -/
+def iteratedLinearBlock {V : Type*} [Add V] (n : ℕ) :
+    (j : ℕ) → (Link d (scaleIndex n j) → V) → Link d n → V
+  | 0, A => A
+  | j+1, A => iteratedLinearBlock n j (linearBlock A)
+
+/-- The composite linear block transports exact gauge gradients to the
+gradient of the restricted coarse gauge potential. -/
+theorem iteratedLinearBlock_gradient {V : Type*} [AddCommGroup V] (n : ℕ) : ∀ j
+    (φ : Site d (scaleIndex n j) → V),
+    iteratedLinearBlock n j (gradient φ) = gradient (fun x => φ (scaleSite n j x)) := by
+  intro j
+  induction j with
+  | zero => intro φ; rfl
+  | succ j ih =>
+    intro φ
+    dsimp only [scaleIndex] at φ ⊢
+    change iteratedLinearBlock n j (linearBlock (gradient φ)) = _
+    rw [linearBlock_gradient, ih]
+    rfl
+
+/-- A transverse vector potential carried only by direction-zero links. -/
+def axialField {V : Type*} [Zero V] (f : Site d n → V) : Link (d+1) n → V :=
+  fun l => if l.2=0 then f (transverseSite l.1) else 0
+
+theorem linearBlock_axialField {V : Type*} [AddZeroClass V]
+    (f : Site d (doubleIndex n) → V) :
+    linearBlock (axialField f) = axialField (fun x => f (doubleSite x)+f (doubleSite x)) := by
+  funext l
+  by_cases h : l.2=0
+  · simp [linearBlock, axialField, blockEdge_zero, blockEdge_one, h]
+  · simp [linearBlock, axialField, blockEdge_zero, blockEdge_one, h]
+
+theorem iteratedLinearBlock_axialField {V : Type*} [AddMonoid V] (n : ℕ) : ∀ j
+    (f : Site d (scaleIndex n j) → V),
+    iteratedLinearBlock n j (axialField f) = axialField (fun x => (2^j) • f (scaleSite n j x)) := by
+  intro j
+  induction j with
+  | zero =>
+    intro f
+    dsimp only [scaleIndex] at f ⊢
+    simp only [iteratedLinearBlock, scaleSite_zero, pow_zero, one_nsmul]
+  | succ j ih =>
+    intro f
+    dsimp only [scaleIndex] at f ⊢
+    change iteratedLinearBlock n j (linearBlock (axialField f)) = _
+    calc
+      _ = iteratedLinearBlock n j (axialField (fun x => f (doubleSite x)+f (doubleSite x))) :=
+        congrArg (iteratedLinearBlock n j) (linearBlock_axialField f)
+      _ = axialField (fun x => (2^j) • (f (doubleSite (scaleSite n j x))+f (doubleSite (scaleSite n j x)))) := ih _
+      _ = _ := by
+        congr 1
+        funext x
+        rw [← two_nsmul, ← mul_nsmul]
+        change _ = (2^(j+1)) • f (doubleSite (scaleSite n j x))
+        rw [pow_succ, mul_comm (2^j) 2]
+
+
+/-- The finite-depth linear map is the genuine derivative of the nonlinear
+SU(2) ordered-product map, with no abelian replacement of the group law. -/
+theorem hasDerivAt_iteratedBlock (n : ℕ) : ∀ j
+    (U : ℝ → Link d (scaleIndex n j) → SU2)
+    (A : Link d (scaleIndex n j) → Matrix (Fin 2) (Fin 2) ℂ)
+    (hzero : ∀ l, U 0 l=1)
+    (hderiv : ∀ l, HasDerivAt (fun t => (U t l).val) (A l) 0) (l : Link d n),
+    HasDerivAt (fun t => (iteratedBlock n j (U t) l).val) (iteratedLinearBlock n j A l) 0 := by
+  intro j
+  induction j with
+  | zero => intro U A hzero hderiv l; exact hderiv l
+  | succ j ih =>
+    intro U A hzero hderiv l
+    dsimp only [scaleIndex] at U A hzero hderiv ⊢
+    exact ih (fun t => blockField (U t)) (linearBlock A)
+      (fun l => by simp [blockField, hzero]) (hasDerivAt_blockField U A hzero hderiv) l
+
+
 /-- Infinitesimal gauge motions which leave the retained links fixed. -/
 def FiberGauge (n : ℕ) (φ : Site 4 (doubleIndex n) → ℝ) : Prop :=
   linearBlock (gradient φ) = 0

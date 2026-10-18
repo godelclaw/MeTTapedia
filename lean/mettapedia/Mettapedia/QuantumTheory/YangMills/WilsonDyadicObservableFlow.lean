@@ -994,13 +994,55 @@ theorem covariance_eq_direct_add_scaleContributions (n : ℕ) : ∀ j
     simp only [scaleCovarianceContribution, Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ]
     ring
 
-/-- Absolute discarded covariances have a depth-independent variance budget
-under any strictly positive continuous density. This is a summability result;
-it supplies no decay with spatial separation. -/
-theorem sum_abs_scaleCovarianceContribution_le (n : ℕ) : ∀ j
+/-- At each actual Haar step, average the absolute conditional covariance
+of the transported original marks. Indices start at the finest eliminated
+scale; the density and both marks are generated recursively. -/
+def scaleAbsoluteCovariance (n : ℕ) : (j : ℕ) →
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) → (∀ U, 0 < W U) →
+    C(Link 4 (scaleIndex n j) → SU2, ℝ) → C(Link 4 (scaleIndex n j) → SU2, ℝ) → Fin j → ℝ
+  | 0, _, _, _, _ => Fin.elim0
+  | j+1, W, hW, F, G =>
+      let e := blockIndexEquiv 4 (scaleIndex n j)
+      let V := PairedLinks.blockedDensity volume e W
+      let hV := PairedLinks.blockedDensity_pos volume e W hW
+      let P := PairedLinks.blockedProject volume e W hW
+      Fin.cases (expectation volume V |P (F*G) - P F * P G|)
+        (scaleAbsoluteCovariance n j V hV (P F) (P G))
+
+theorem scaleAbsoluteCovariance_nonneg (n : ℕ) : ∀ j
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
+    (F G : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (i : Fin j),
+    0 ≤ scaleAbsoluteCovariance n j W hW F G i := by
+  intro j
+  induction j with
+  | zero => intro W hW F G i; exact Fin.elim0 i
+  | succ j ih =>
+    intro W hW F G i
+    refine Fin.cases ?_ (fun k => ?_) i
+    · exact expectation_nonneg _ _ _ (PairedLinks.blockedDensity_pos volume _ W hW)
+        (fun c => abs_nonneg _)
+    · exact ih _ _ _ _ k
+
+theorem abs_scaleContribution_le_scaleAbsoluteCovariance (n : ℕ) : ∀ j
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
+    (F G : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (i : Fin j),
+    |scaleCovarianceContribution n j W hW F G i| ≤ scaleAbsoluteCovariance n j W hW F G i := by
+  intro j
+  induction j with
+  | zero => intro W hW F G i; exact Fin.elim0 i
+  | succ j ih =>
+    intro W hW F G i
+    refine Fin.cases ?_ (fun k => ?_) i
+    · exact abs_expectation_le_of_pointwise _ _ _ _
+        (PairedLinks.blockedDensity_pos volume _ W hW) (fun c => le_rfl)
+    · exact ih _ _ _ _ k
+
+/-- The total absolute conditional covariance has a depth-independent
+variance budget. No spatial decay is inferred from this estimate. -/
+theorem sum_scaleAbsoluteCovariance_le (n : ℕ) : ∀ j
     (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
     (F G : C(Link 4 (scaleIndex n j) → SU2, ℝ)),
-    ∑ i, |scaleCovarianceContribution n j W hW F G i| ≤
+    ∑ i, scaleAbsoluteCovariance n j W hW F G i ≤
       (covariance volume W F F + covariance volume W G G)/2 := by
   intro j
   induction j with
@@ -1016,7 +1058,7 @@ theorem sum_abs_scaleCovarianceContribution_le (n : ℕ) : ∀ j
     let hV := PairedLinks.blockedDensity_pos volume e W hW
     let P := PairedLinks.blockedProject volume e W hW
     have hi := ih V hV (P F) (P G)
-    have hs := PairedLinks.averaged_fluctuationCovariance_le_variances volume e W hW F G
+    have hs := PairedLinks.averaged_abs_fluctuationCovariance_le_variances volume e W hW F G
     have hf := covariance_action (.cons
       (WilsonProjectionComposition.blockedStep volume e W hW) (.refl _)) F F
     have hg := covariance_action (.cons
@@ -1025,12 +1067,88 @@ theorem sum_abs_scaleCovarianceContribution_le (n : ℕ) : ∀ j
       expectation volume V (P (F*F) - P F * P F) at hf
     change covariance volume W G G = covariance volume V (P G) (P G) +
       expectation volume V (P (G*G) - P G * P G) at hg
-    change |expectation volume V (P (F*G) - P F * P G)| ≤
+    change expectation volume V |P (F*G) - P F * P G| ≤
       (expectation volume V (P (F*F) - P F * P F) + expectation volume V (P (G*G) - P G * P G))/2 at hs
-    simp only [scaleCovarianceContribution, Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ]
-    change |expectation volume V (P (F*G) - P F * P G)| +
-      ∑ i, |scaleCovarianceContribution n j V hV (P F) (P G) i| ≤ _
+    simp only [scaleAbsoluteCovariance, Fin.sum_univ_succ, Fin.cases_zero, Fin.cases_succ]
+    change expectation volume V |P (F*G) - P F * P G| +
+      ∑ i, scaleAbsoluteCovariance n j V hV (P F) (P G) i ≤ _
     linarith
+
+theorem scaleAbsoluteCovariance_self (n : ℕ) : ∀ j
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (i : Fin j),
+    scaleAbsoluteCovariance n j W hW F F i = scaleCovarianceContribution n j W hW F F i := by
+  intro j
+  induction j with
+  | zero => intro W hW F i; exact Fin.elim0 i
+  | succ j ih =>
+    intro W hW F i
+    refine Fin.cases ?_ (fun k => ?_) i
+    · change expectation _ _ |PairedLinks.blockedProject volume _ W hW (F*F) -
+        PairedLinks.blockedProject volume _ W hW F * PairedLinks.blockedProject volume _ W hW F| = _
+      congr 1
+      ext c
+      exact abs_of_nonneg (PairedLinks.fluctuationVariance_nonneg volume _ W hW F c)
+    · exact ih _ _ _ k
+
+/-- For a mark paired with itself, the budget is exactly the variance lost
+to all eliminated scales; the final variance remains explicit. -/
+theorem sum_scaleAbsoluteCovariance_self (n j : ℕ)
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(Link 4 (scaleIndex n j) → SU2, ℝ)) :
+    ∑ i, scaleAbsoluteCovariance n j W hW F F i = covariance volume W F F -
+      covariance volume (directDensity n j W) (directProject n j W hW F) (directProject n j W hW F) := by
+  simp_rw [scaleAbsoluteCovariance_self]
+  linarith [covariance_eq_direct_add_scaleContributions n j W hW F F]
+
+
+/-- The original physical plaquette normalization has a uniform second moment. -/
+theorem covariance_physicalPlaquette_self_le (n : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p : Plaquette 4 (doubleIndex n)) :
+    covariance volume (fineDensity n β) (β • plaquetteAction p) (β • plaquetteAction p) ≤
+      2 * Real.exp Periodic.partitionCost / TreeGauge.jointSourceScale^2 := by
+  have hm := FullSource.fine_plaquette_moment_le n hβ p 2
+  have he : expectation volume (fineDensity n β) ((β • plaquetteAction p)*(β • plaquetteAction p)) =
+      ∫U, (β * plaquetteAction p U)^2 ∂fineLaw n β := by
+    rw [← integral_normalizedLaw volume _ (fineDensity_pos n β)]
+    apply integral_congr_ae
+    filter_upwards [] with U
+    simp only [ContinuousMap.mul_apply, ContinuousMap.smul_apply, smul_eq_mul, pow_two]
+  unfold covariance
+  rw [he]
+  norm_num only [Nat.factorial_succ, Nat.factorial_zero, Nat.cast_mul, Nat.cast_one, Nat.cast_ofNat,
+    mul_one] at hm
+  nlinarith [sq_nonneg (expectation volume (fineDensity n β) (β • plaquetteAction p))]
+
+/-- The absolute value stays inside each generated-law average. The budget
+is independent of depth, volume and positive coupling, but is not spatial. -/
+theorem sum_scaleAbsoluteCovariance_physicalPlaquettes_le (n j : ℕ) {β : ℝ} (hβ : 0 < β)
+    (p q : Plaquette 4 (scaleIndex n (j+1))) :
+    ∑ i, scaleAbsoluteCovariance n (j+1) (fineDensity (scaleIndex n j) β)
+      (fineDensity_pos _ β) (β • plaquetteAction p) (β • plaquetteAction q) i ≤
+        2 * Real.exp Periodic.partitionCost / TreeGauge.jointSourceScale^2 := by
+  dsimp only [scaleIndex] at p q ⊢
+  apply (sum_scaleAbsoluteCovariance_le n (j+1) _ _ _ _).trans
+  have hp := covariance_physicalPlaquette_self_le (scaleIndex n j) hβ p
+  have hq := covariance_physicalPlaquette_self_le (scaleIndex n j) hβ q
+  calc
+    _ ≤ (2 * Real.exp Periodic.partitionCost / TreeGauge.jointSourceScale^2 +
+          2 * Real.exp Periodic.partitionCost / TreeGauge.jointSourceScale^2)/2 :=
+      div_le_div_of_nonneg_right (add_le_add hp hq) (by norm_num)
+    _ = _ := by ring
+
+
+/-- Absolute discarded covariances have a depth-independent variance budget
+under any strictly positive continuous density. This is a summability result;
+it supplies no decay with spatial separation. -/
+theorem sum_abs_scaleCovarianceContribution_le (n : ℕ) : ∀ j
+    (W : C(Link 4 (scaleIndex n j) → SU2, ℝ)) (hW : ∀ U, 0 < W U)
+    (F G : C(Link 4 (scaleIndex n j) → SU2, ℝ)),
+    ∑ i, |scaleCovarianceContribution n j W hW F G i| ≤
+      (covariance volume W F F + covariance volume W G G)/2 := by
+  intro j W hW F G
+  exact (sum_le_sum fun i _ => abs_scaleContribution_le_scaleAbsoluteCovariance n j W hW F G i).trans
+    (sum_scaleAbsoluteCovariance_le n j W hW F G)
 
 /-- Scalar spatial budgets compose by summing the scale contributions.
 A uniform depth bound requires controlling this sum, not only its entries. -/
@@ -1468,6 +1586,20 @@ def scaleLift (n : ℕ) : (j : ℕ) → C(Link 4 n → SU2, ℝ) → C(Link 4 (s
   | 0, F => F
   | j + 1, F => (scaleLift n j F).comp (PairedLinks.blockMap (blockIndexEquiv 4 (scaleIndex n j)))
 
+/-- The existing observable pullback uses exactly the recursive ordered block map. -/
+theorem scaleLift_eq_iteratedBlock (n : ℕ) : ∀ j (F : C(Link 4 n → SU2, ℝ)) U,
+    scaleLift n j F U = F (iteratedBlock n j U) := by
+  intro j
+  induction j with
+  | zero => intro F U; rfl
+  | succ j ih =>
+    intro F U
+    dsimp only [scaleIndex] at U ⊢
+    change scaleLift n j F (WilsonBlockElimination.PairedLinks.block (blockIndexEquiv 4 _) U) = _
+    rw [paired_block_eq, ih]
+    rfl
+
+
 theorem scaleLift_assemble (n : ℕ) : ∀ j (F : C(Link 4 n → SU2, ℝ)) c f,
     scaleLift n j F (scaleAssemble n j c f) = F c := by
   intro j
@@ -1484,16 +1616,9 @@ theorem scaleLift_gauge (n : ℕ) : ∀ j (F : C(Link 4 n → SU2, ℝ)),
     (∀ (g : Site 4 n → SU2) U, F (gaugeAct g U) = F U) →
     ∀ (g : Site 4 (scaleIndex n j) → SU2) U,
       scaleLift n j F (gaugeAct g U) = scaleLift n j F U := by
-  intro j
-  induction j with
-  | zero => intro F hF; exact hF
-  | succ j ih =>
-    intro F hF g U
-    change scaleLift n j F (PairedLinks.block (blockIndexEquiv 4 (scaleIndex n j)) (gaugeAct g U)) =
-      scaleLift n j F (PairedLinks.block (blockIndexEquiv 4 (scaleIndex n j)) U)
-    dsimp only [scaleIndex] at g U ⊢
-    rw [paired_block_eq, paired_block_eq, blockField_gaugeAct]
-    exact ih F hF _ _
+  intro j F hF g U
+  rw [scaleLift_eq_iteratedBlock, iteratedBlock_gaugeAct, scaleLift_eq_iteratedBlock]
+  exact hF _ _
 
 theorem directProject_scaleLift (n j : ℕ) (W : C(Link 4 (scaleIndex n j) → SU2, ℝ))
     (hW : ∀ U, 0 < W U) (F : C(Link 4 n → SU2, ℝ)) :

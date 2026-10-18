@@ -1683,14 +1683,15 @@ theorem covariance_fluctuationMark (ν : Measure E) [IsProbabilityMeasure ν]
   rw [covariance, hmul, expectation_fluctuationMark, expectation_fluctuationMark,
     expectation_fluctuationMark]
 
-/-- Each averaged discarded covariance is bounded by the variances discarded
-at that same step, under that step's generated density. -/
-theorem averaged_fluctuationCovariance_le_variances (ν : Measure E) [IsProbabilityMeasure ν]
+/-- Conditional Cauchy--Schwarz in arithmetic-mean form, with the absolute
+value inside the retained-law average. The density is the complete generated
+weight, without a supremum over retained fields. -/
+theorem averaged_abs_fluctuationCovariance_le_variances (ν : Measure E) [IsProbabilityMeasure ν]
     (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
     (F G : C(X → E, ℝ)) :
     let P := blockedProject ν e W hW
     let V := blockedDensity ν e W
-    |expectation (Measure.pi fun _ : I => ν) V (P (F*G) - P F * P G)| ≤
+    expectation (Measure.pi fun _ : I => ν) V |P (F*G) - P F * P G| ≤
       (expectation (Measure.pi fun _ : I => ν) V (P (F*F) - P F * P F) +
         expectation (Measure.pi fun _ : I => ν) V (P (G*G) - P G * P G))/2 := by
   let P := blockedProject ν e W hW
@@ -1703,13 +1704,110 @@ theorem averaged_fluctuationCovariance_le_variances (ν : Measure E) [IsProbabil
       covariance_fluctuationMark ν e W hW] at h
     dsimp only [H, P, ContinuousMap.smul_apply, ContinuousMap.add_apply,
       ContinuousMap.sub_apply, ContinuousMap.mul_apply, smul_eq_mul]
-    convert h using 1 <;> ring
-  have h := abs_expectation_le_of_pointwise (Measure.pi fun _ : I => ν) V
-    (P (F*G) - P F * P G) H (blockedDensity_pos ν e W hW) hp
-  change |expectation _ V _| ≤ (expectationLinear _ V) ((1/2 : ℝ) • (_+_)) at h
+    convert h using 1; ring
+  have h := expectation_mono (Measure.pi fun _ : I => ν) V
+    |P (F*G) - P F * P G| H (blockedDensity_pos ν e W hW) hp
+  change expectation _ V _ ≤ (expectationLinear _ V) ((1/2 : ℝ) • (_+_)) at h
   rw [map_smul, map_add] at h
-  change |expectation _ V _| ≤ (1/2 : ℝ) * (expectation _ V _ + expectation _ V _) at h
-  convert h using 1 <;> dsimp only [P, V] <;> ring
+  change expectation _ V _ ≤ (1/2 : ℝ) * (expectation _ V _ + expectation _ V _) at h
+  convert h using 1; dsimp only [P, V]; ring
+
+/-- Pointwise variance under the normalized conditional fluctuation law. -/
+theorem fluctuationVariance_nonneg (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(X → E, ℝ)) (c : I → E) :
+    0 ≤ (blockedProject ν e W hW (F*F) -
+      blockedProject ν e W hW F * blockedProject ν e W hW F) c := by
+  rw [ContinuousMap.sub_apply, ContinuousMap.mul_apply, ← covariance_fluctuationMark]
+  exact covariance_self_nonneg _ _ _ (fun _ => hW _)
+
+
+omit [Fintype X] in
+/-- Conditional integration is a module map over retained observables. -/
+theorem blockedProject_mul_lift (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(X → E, ℝ)) (G : C(I → E, ℝ)) :
+    blockedProject ν e W hW (F * G.comp (blockMap e)) = blockedProject ν e W hW F * G := by
+  ext c
+  have he : ((F * G.comp (blockMap e)).comp (chartMap e)).curry c =
+      G c • (F.comp (chartMap e)).curry c := by
+    ext f
+    change F (chart e (c,f)) * G (block e (chart e (c,f))) = G c * F (chart e (c,f))
+    rw [block_chart]
+    ring
+  change expectation ((Measure.pi fun _ : I => ν).prod (Measure.pi fun _ : J => ν))
+    ((W.comp (chartMap e)).curry c) (((F * G.comp (blockMap e)).comp (chartMap e)).curry c) =
+      expectation ((Measure.pi fun _ : I => ν).prod (Measure.pi fun _ : J => ν))
+        ((W.comp (chartMap e)).curry c) ((F.comp (chartMap e)).curry c) * G c
+  rw [he]
+  change (expectationLinear _ _) (G c • _) = (expectationLinear _ _) _ * G c
+  rw [map_smul]
+  exact mul_comm _ _
+
+/-- The discarded part of a mark, centered at its actual retained products. -/
+def centeredFluctuation (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(X → E, ℝ)) : C(X → E, ℝ) :=
+  F - (blockedProject ν e W hW F).comp (blockMap e)
+
+/-- The discarded increment has zero conditional mean at every retained field. -/
+theorem blockedProject_centeredFluctuation (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(X → E, ℝ)) : blockedProject ν e W hW (centeredFluctuation ν e W hW F) = 0 := by
+  change blockedProjectLinear ν e W hW (_ - _) = 0
+  rw [map_sub]
+  change blockedProject ν e W hW F - blockedProject ν e W hW
+    ((blockedProject ν e W hW F).comp (blockMap e)) = 0
+  rw [blockedProject_lift, sub_self]
+
+/-- The conditional covariance is the conditional product of the centered increments. -/
+theorem blockedProject_centeredFluctuation_mul (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F G : C(X → E, ℝ)) :
+    blockedProject ν e W hW (centeredFluctuation ν e W hW F * centeredFluctuation ν e W hW G) =
+      blockedProject ν e W hW (F*G) - blockedProject ν e W hW F * blockedProject ν e W hW G := by
+  let P := blockedProjectLinear ν e W hW
+  have hh : (blockedProject ν e W hW F).comp (blockMap e) *
+      (blockedProject ν e W hW G).comp (blockMap e) =
+      (blockedProject ν e W hW F * blockedProject ν e W hW G).comp (blockMap e) := rfl
+  unfold centeredFluctuation
+  rw [sub_mul, mul_sub, mul_sub]
+  change P ((F*G - F*_) - (_*G - _*_)) = _
+  rw [map_sub, map_sub, map_sub]
+  change blockedProject ν e W hW (F*G) - blockedProject ν e W hW (F*_) -
+    (blockedProject ν e W hW (_*G) - blockedProject ν e W hW (_*_)) = _
+  rw [hh, blockedProject_lift, blockedProject_mul_lift,
+    mul_comm ((blockedProject ν e W hW F).comp (blockMap e)) G, blockedProject_mul_lift]
+  ring
+
+/-- Centered discarded marks are orthogonal to all retained marks under the original law. -/
+theorem centeredFluctuation_retained_orthogonal (ν : Measure E) [IsProbabilityMeasure ν]
+    [Measure.IsMulLeftInvariant ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F : C(X → E, ℝ)) (G : C(I → E, ℝ)) :
+    expectation (Measure.pi fun _ : X => ν) W
+      (centeredFluctuation ν e W hW F * G.comp (blockMap e)) = 0 := by
+  rw [← expectation_blockedProject ν e W hW, blockedProject_mul_lift,
+    blockedProject_centeredFluctuation, zero_mul]
+  exact map_zero (expectationLinear _ _)
+
+
+/-- Each averaged discarded covariance is bounded by the variances discarded
+at that same step, under that step's generated density. -/
+theorem averaged_fluctuationCovariance_le_variances (ν : Measure E) [IsProbabilityMeasure ν]
+    (e : ((I ⊕ I) ⊕ J) ≃ X) (W : C(X → E, ℝ)) (hW : ∀ U, 0 < W U)
+    (F G : C(X → E, ℝ)) :
+    let P := blockedProject ν e W hW
+    let V := blockedDensity ν e W
+    |expectation (Measure.pi fun _ : I => ν) V (P (F*G) - P F * P G)| ≤
+      (expectation (Measure.pi fun _ : I => ν) V (P (F*F) - P F * P F) +
+        expectation (Measure.pi fun _ : I => ν) V (P (G*G) - P G * P G))/2 := by
+  let P := blockedProject ν e W hW
+  let V := blockedDensity ν e W
+  have h := abs_expectation_le_of_pointwise (Measure.pi fun _ : I => ν) V
+    (P (F*G) - P F * P G) |P (F*G) - P F * P G|
+    (blockedDensity_pos ν e W hW) (fun _ => le_rfl)
+  exact h.trans (averaged_abs_fluctuationCovariance_le_variances ν e W hW F G)
 
 end PairedLinks
 
