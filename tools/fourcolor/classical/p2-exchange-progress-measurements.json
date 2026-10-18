@@ -1,0 +1,150 @@
+{
+  "classification": "KERNEL_CHECKED_UNLOCK_CONSUMERS_AND_SAVED_PHYSICAL_CONTINUATION",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "audit_roots": 14,
+  "audit_dependencies": 11677,
+  "original_configuration_certificate_dependencies": 0,
+  "complete_four_colour_used": false,
+  "P2Law_used": false,
+  "P2Law_proved": false,
+  "P2Law_refuted": false,
+  "uniform": {
+    "four_middle_ports_fixed_implies_not_ready": true,
+    "interior_rechoice_unrestricted": true,
+    "successful_history_changes_a_middle_port": true,
+    "actual_mate_mismatch_supplies_one_ready_switch": true,
+    "preparation_and_literal_rim_reconstruction_compose": true,
+    "actual_canonical_witness_consumer": true,
+    "supply_of_mismatch_from_escape": false,
+    "strict_descent_for_locked_escaping_exchange": false
+  },
+  "saved_physical_continuation": {
+    "source_vertices": 58,
+    "larger_vertices": 62,
+    "actual_current_component_switches": 3,
+    "marked_area_before_after_program_checked": [
+      8,
+      20
+    ],
+    "last_component_edges": 12,
+    "last_component_ports": [
+      4,
+      5
+    ],
+    "final_word": [
+      1,
+      3,
+      3,
+      2,
+      2,
+      1
+    ],
+    "all_larger_vertices_have_three_different_colours": true,
+    "native_geometry_kernel_proved": false,
+    "whole_class_minimum_exhibited": false,
+    "retained62_absence_claimed": false,
+    "minimal_counterexample_claimed": false
+  },
+  "joint_witness_probe": "Completed negative; stopped; see p2-joint-cube-measurements.json.",
+  "new_graph_inputs": 0,
+  "new_literal_exterior_colour_fields": 0,
+  "new_component_lists": 1,
+  "new_colouring_or_history_search": false,
+  "new_colouring_tables": 0,
+  "new_original_certificates": 0,
+  "interfaces_and_bases": {
+    "ordered_boundary_width": 6,
+    "full_fields_and_actual_current_components_retained": true,
+    "existing_finite_mate_classifications_reused": 2,
+    "new_nonzero_endpoint_pairs_checked": 9,
+    "new_canonical_words_checked_outside_ready": 2,
+    "new_literal_component_edges": 12,
+    "new_rim_witness_edges": 9,
+    "geometric_coverage_obligations_discharged": 0
+  },
+  "fresh_frontend_seconds_rounded_from_build_log": {
+    "L0EndPortRigidity": 9.2,
+    "L0ExchangeProgress": 18.0,
+    "L0ExchangeProgressAudit": 6.0
+  },
+  "regression": {
+    "full_lane": "PASS: 11719 jobs; changed dependencies and ResearchCheckpoint rebuilt.",
+    "full_lane_wall_seconds": 746,
+    "unconditional_classical": "PASS: kernelComplete; 11 fresh module replays.",
+    "unconditional_classical_wall_seconds": 66,
+    "complete_classical_theorem_is_not_used_in_new_proofs": true
+  },
+  "credited_catalogue_entries_removed": 0,
+  "credited_kernel_seconds_saved": 0,
+  "build_commands": [
+    "lake build Mettapedia.GraphTheory.FourColor.L0ExchangeProgressAudit",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint",
+    "lake build kernelComplete"
+  ],
+  "sources": {
+    "tools/fourcolor/classical/check_p2_exchange_progress.py": {
+      "sha256": "113e0d6eefbbf90543c708253fdbf9a6a235b6329f51d29420f73a64929ad93b",
+      "bytes": 8295
+    },
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": {
+      "sha256": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+      "bytes": 17818
+    },
+    "tools/fourcolor/classical/l0-union-confinement-input.json": {
+      "sha256": "52f4d51bcaf2191d7232a90e92829b186e3d523e0cd6f6c134f27bd2ecd939b2",
+      "bytes": 2117
+    },
+    "tools/fourcolor/classical/check_l0_union_confinement.py": {
+      "sha256": "f776e2b861435e3d4be46d56d4877fe01b03a9acc833cca094b1ac62c493a800",
+      "bytes": 9928
+    },
+    "tools/fourcolor/classical/check_l0_source_parity_return.py": {
+      "sha256": "a6eb92af98073d2781ddcdffcbe484370fc7f172e086556d08e414038d5eb023",
+      "bytes": 8877
+    },
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": {
+      "sha256": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+      "bytes": 18954
+    },
+    "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": {
+      "sha256": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+      "bytes": 9917
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SourceParityReturnObstruction.lean": {
+      "sha256": "17a1f41e3ed06340606cb27fc560bf6a0f465fa450bd93389f6cd0991e42ff07",
+      "bytes": 24537
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0UnionConfinementObstruction.lean": {
+      "sha256": "156cca033b4c403e8c395407d894a70e025c6aa90c8ca50beb095559498c3d53",
+      "bytes": 8602
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean": {
+      "sha256": "fa40e8302c927fdb9484250bf12a3aac2969e3aedc19bbff2bcecaa1d52426a4",
+      "bytes": 12206
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0CanonicalObstruction.lean": {
+      "sha256": "aed1ebfe7060672b43f5faae0e0b0563ad24c6ab50392a4bf3bfa99a7b26601c",
+      "bytes": 12342
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0CanonicalExchangeLocks.lean": {
+      "sha256": "0be2804a2880862f81735d1cc1417dac729976b3d41afa1f07a276aabc989c69",
+      "bytes": 9496
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0EndPortRigidity.lean": {
+      "sha256": "a57b44fbdb406d2a6d2b1b926882db81bf0eaddfde0f18d33d729477fa1aa22a",
+      "bytes": 6343
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean": {
+      "sha256": "86f7585f0750a2ddae0f78edabfd049daf96dc216bf5cf5ee8ebdd50664dbf20",
+      "bytes": 7899
+    },
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgressAudit.lean": {
+      "sha256": "cfdc1799c3041166ad026fbc669a4fc6c70c30c568b9a600b245a69ed21304e3",
+      "bytes": 3964
+    }
+  }
+}

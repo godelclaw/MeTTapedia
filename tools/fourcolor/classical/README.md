@@ -144,6 +144,34 @@ do not imply a six-edge boundary. No least-obstruction, canonical L0 lock
 packet or permanently trapped class is asserted. This rejects the stated
 structural shortcut, not P2 or progress from whole-class minimality.
 
+The [exchange-progress consumers](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean)
+separate two requirements. First, arbitrary proper interior recolouring
+cannot finish while all four middle ports keep their canonical colours:
+cut parity leaves just the two canonical endpoint assignments. Second,
+if an exchange changes an actual mate away from its locked pattern, one
+further actual component switch reaches Ready. The existing finishing
+theorem then reconstructs a compatible literal rim, preserving the whole
+preparatory history. An actual canonical-witness consumer is included.
+
+The saved exchange whose marked area grows from eight faces to twenty
+has such a continuation. Its new red/blue component connects ports four
+and five. Switching that component yields a literal rim colouring. Lean
+checks the complete three-component history, maximality of the final
+component and the shared rim witness; the program replay also verifies
+the native larger map at every vertex. The area change and native geometry
+remain program checks. No new graph or exterior field table is added.
+
+Run `lake build Mettapedia.GraphTheory.FourColor.L0ExchangeProgressAudit`
+and `python3 tools/fourcolor/classical/check_p2_exchange_progress.py --check`.
+The [receipt](p2-exchange-progress-measurements.json) records fourteen audited
+roots with no original configuration certificate or complete theorem.
+An unlocked actual mate or a strictly smaller genuine witness would
+suffice for progress. These consumers settle the unlocked case of that
+criterion. The general finish-or-strict-descent implication remains open,
+including the possibility of longer successful preparations. Neither the
+existence of a useful exchange nor P2 is supplied; no unconditional
+catalogue or kernel-time saving is credited.
+
 The [joint-state probe](check_p2_joint_cube.py) stops with a 108-state
 abstract countermodel to the tested boundary axioms. The three pair actions
 use the same states and exact target profiles. Every pair has commuting

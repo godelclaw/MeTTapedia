@@ -183,13 +183,14 @@ section Physical
 variable {V I : Type} (E : PortTangle V I (Fin 6))
   [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
 
-/-- Permanent avoidance forces the actual mate for each colour pair on
-either canonical exterior word. A wrong mate supplies an actual finishing
-switch; no independent choice of a matching is used. -/
-theorem physical_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+/-- Avoiding the six actual component switches already forces the mate;
+no assertion about arbitrary later histories is required. -/
+theorem physical_mate_forced_of_no_single_switch
+    (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
     (kind : Bool) (shape : word c = exteriorWord kind) (pair : TaitColorPair)
     (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
-    (trapped : ∀ last, History E c last → ¬ Ready (word last)) :
+    (avoidSwitch : ∀ p, ¬ Ready (word (boundarySwitch E c pair
+      {p,physicalMate E cubic c proper pair p}))) :
     physicalMate E cubic c proper pair = boundaryMate kind pair := by
   let m := physicalMate E cubic c proper pair
   have inv : Function.Involutive m := physicalMate_involutive E cubic c proper pair
@@ -208,10 +209,34 @@ theorem physical_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsPr
     simp [pairActiveColor,Color.twoColor]
   have avoid (p : Fin 6) : ¬ FinishingTest (rawSwap (exteriorWord kind) pair {p,m p}) := by
     intro ready
-    have h := trapped (boundarySwitch E c pair {p,m p}) (boundarySwitch_history E c pair {p,m p})
+    have h := avoidSwitch p
     rw [boundarySwitch_word E cubic c proper pair {p,m p} (paired_closed m inv p),shape] at h
     exact h ((finishingTest_iff _).mp ready)
   exact funext (finite_mate kind pair permutation inv active noncrossing avoid)
+
+/-- A different actual mate supplies one actual finishing switch, including
+its selected current component. Independent matching choices are not used. -/
+theorem physical_mate_mismatch_ready
+    (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+    (kind : Bool) (shape : word c = exteriorWord kind) (pair : TaitColorPair)
+    (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
+    (mismatch : physicalMate E cubic c proper pair ≠ boundaryMate kind pair) :
+    ∃ p, Ready (word (boundarySwitch E c pair
+      {p,physicalMate E cubic c proper pair p})) := by
+  by_contra none
+  push Not at none
+  exact mismatch (physical_mate_forced_of_no_single_switch E cubic c proper
+    kind shape pair noncrossing none)
+
+/-- Permanent avoidance forces the actual mate for each colour pair on
+either canonical exterior word. -/
+theorem physical_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+    (kind : Bool) (shape : word c = exteriorWord kind) (pair : TaitColorPair)
+    (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
+    (trapped : ∀ last, History E c last → ¬ Ready (word last)) :
+    physicalMate E cubic c proper pair = boundaryMate kind pair :=
+  physical_mate_forced_of_no_single_switch E cubic c proper kind shape pair noncrossing
+    (fun p => trapped _ (boundarySwitch_history E c pair _))
 
 /-- One actual class supplies one whole canonical field, its proper path
 reading and all three forced exterior mates simultaneously. -/

@@ -9,6 +9,7 @@ import Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransferAudit
 import Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivityAudit
 import Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit
 import Mettapedia.GraphTheory.FourColor.CyclicSixCutLeafAudit
+import Mettapedia.GraphTheory.FourColor.L0ExchangeProgressAudit
 import Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicityAudit
 import Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.PaddedCycleCapAudit
@@ -600,6 +601,29 @@ contacts into one phase; it does not reject a carefully selected contact
 path or a sequential exchange. The separate literal rim repair remains
 proved. Native rotations and ordered ports of the existing input are
 independently program checked; no new native-selection theorem is claimed.
+
+`L0EndPortRigidity.proper_rechoice_not_ready` excludes direct finishing
+when the four middle ports retain their canonical colours, even if the
+interior is recoloured arbitrarily. Cut parity leaves only the two
+canonical endpoint assignments. A successful actual history must change
+at least one of those four observations.
+
+`L0ExchangeProgress.mate_mismatch_ready` strengthens the existing forced
+mate calculation: a wrong actual mate supplies one physical component
+switch into Ready. `unlocked_repair` composes that switch with the same
+preparatory field and literal rim reconstruction; `witness_unlocked_repair`
+consumes an actual canonical witness. No escaping-exchange supplier is
+assumed or proved by these consumers. The saved union-escape example now
+has a checked successful continuation: its current red/blue component
+pairs ports four and five, and switching it reconstructs the literal rim.
+The complete three-component history retains every intermediate field.
+Its previously observed area growth is independently program checked.
+Such an unlock or a strictly smaller genuine witness would suffice for
+progress. Geometric supply of either remains open; the more general
+finish-or-strict-descent target also permits longer preparations.
+The fourteen-root audit uses no original configuration certificates,
+complete Four Colour theorem or bulk repair data. No P2 proof or
+unconditional compression is credited.
 
 `L0MinimumMarkedRegion.trapped_class_supplies_escaping_exchange` supplies
 a least-area marked side over all genuinely reachable canonical fields,

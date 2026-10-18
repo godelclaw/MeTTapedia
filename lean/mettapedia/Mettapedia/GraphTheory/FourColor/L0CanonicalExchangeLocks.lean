@@ -64,12 +64,13 @@ section Physical
 variable {V I : Type} (E : PortTangle V I (Fin 6))
   [Fintype V] [Fintype I] [DecidableEq V] [DecidableEq I]
 
-/-- No matching is selected favourably: avoiding every legal continuation
-forces the actual matching of each colour pair in this complete field. -/
-theorem exchange_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+/-- The six actual component switches suffice to force the exchange mate. -/
+theorem exchange_mate_forced_of_no_single_switch
+    (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
     (right : Bool) (shape : word c = exchangeWord right) (pair : TaitColorPair)
     (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
-    (trapped : ∀ last, History E c last → ¬ Ready (word last)) :
+    (avoidSwitch : ∀ p, ¬ Ready (word (boundarySwitch E c pair
+      {p,physicalMate E cubic c proper pair p}))) :
     physicalMate E cubic c proper pair = exchangeMate right pair := by
   let m := physicalMate E cubic c proper pair
   have inv : Function.Involutive m := physicalMate_involutive E cubic c proper pair
@@ -88,11 +89,34 @@ theorem exchange_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsPr
     simp [pairActiveColor,Color.twoColor]
   have avoid (p : Fin 6) : ¬ FinishingTest (rawSwap (exchangeWord right) pair {p,m p}) := by
     intro ready
-    have h := trapped (boundarySwitch E c pair {p,m p})
-      (boundarySwitch_history E c pair {p,m p})
+    have h := avoidSwitch p
     rw [boundarySwitch_word E cubic c proper pair {p,m p} (paired_closed m inv p),shape] at h
     exact h ((finishingTest_iff _).mp ready)
   exact funext (finite_mates right pair permutation inv active noncrossing avoid)
+
+/-- An unlocked actual exchange mate gives a finishing switch at one of
+the six ordered ports. -/
+theorem exchange_mate_mismatch_ready
+    (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+    (right : Bool) (shape : word c = exchangeWord right) (pair : TaitColorPair)
+    (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
+    (mismatch : physicalMate E cubic c proper pair ≠ exchangeMate right pair) :
+    ∃ p, Ready (word (boundarySwitch E c pair
+      {p,physicalMate E cubic c proper pair p})) := by
+  by_contra none
+  push Not at none
+  exact mismatch (exchange_mate_forced_of_no_single_switch E cubic c proper
+    right shape pair noncrossing none)
+
+/-- No matching is selected favourably: avoiding every legal continuation
+forces the actual matching of each colour pair in this complete field. -/
+theorem exchange_mate_forced (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
+    (right : Bool) (shape : word c = exchangeWord right) (pair : TaitColorPair)
+    (noncrossing : IsNoncrossingMatching (physicalMate E cubic c proper pair))
+    (trapped : ∀ last, History E c last → ¬ Ready (word last)) :
+    physicalMate E cubic c proper pair = exchangeMate right pair :=
+  exchange_mate_forced_of_no_single_switch E cubic c proper right shape pair noncrossing
+    (fun p => trapped _ (boundarySwitch_history E c pair _))
 
 noncomputable def sourceSwitch (cubic : IsCubic E) (c : Coloring E) (proper : IsProper c)
     (right : Bool) : Coloring E :=

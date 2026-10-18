@@ -67,6 +67,26 @@
   },
   "experiments": [
     {
+      "name": "Actual mate unlock gives a finishing switch; saved growing exchange repairs",
+      "classification": "KERNEL_CHECKED_UNLOCK_CONSUMERS_AND_SAVED_PHYSICAL_CONTINUATION",
+      "measurements": "p2-exchange-progress-measurements.json",
+      "audit_roots": 14,
+      "audit_dependencies": 11677,
+      "original_configuration_certificate_dependencies": 0,
+      "new_graph_inputs": 0,
+      "new_component_lists": 1,
+      "new_colouring_tables": 0,
+      "uniform_endpoint_rigidity_for_arbitrary_interior_rechoice": true,
+      "actual_mate_mismatch_supplies_one_ready_switch": true,
+      "saved_growing_exchange_has_literal_rim_continuation": true,
+      "whole_class_minimum_exhibited": false,
+      "geometric_unlock_or_descent_supply_proved": false,
+      "P2Law_proved": false,
+      "P2Law_refuted": false,
+      "credited_catalogue_compression": false,
+      "credited_kernel_seconds_saved": 0
+    },
+    {
       "name": "Reference Birkhoff structure and exact retained exclusions, with six-cut leaf consumer",
       "classification": "KERNEL_CHECKED_STRUCTURAL_INPUTS_AND_SIX_TO_FIVE_LEAF_ARGUMENT",
       "measurements": "p2-structural-measurements.json",
