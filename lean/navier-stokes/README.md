@@ -35,8 +35,27 @@ Its proof controls complete ancient histories: radial diffusion survives
 the anisotropic zoom, bounded circulation removes the swirl source, and
 the resulting meridional smallness permits a geometric enstrophy estimate.
 The stronger version in Remark 5.2 needs anisotropic bounds on the
-meridional components only. The full PDE theorem remains an external
-analytic result. `CIVAnalyticSymmetry` certifies propagation of an analytic
+meridional components only. The full PDE theorem remains external to this
+project's certified chain.
+The [Armstrong--Vicol formalization](https://github.com/scottnarmstrong/CIVAxisymmetric)
+is a separate reuse source; it is not yet a dependency here.
+
+The living overview now proves an **analytic weighted angular-defect
+criterion** for the unforced problem. Retain the full CIV angular-mean
+bounds through order two, including swirl, and fixed `0 < h < 1/2`.
+If `w = u - P_ang u` and
+`esssup_Qr [sqrt(-t)|w| + (-t)||grad w||op]` tends to zero, the candidate
+point is regular. A sufficiently small universal bound at one scale also
+suffices. The actual mean force is `-P_ang((w.grad)w)`; the proof uses its
+amplitude and weak curl price, without a uniform force-derivative bound.
+It retains both axis geometries, the nonzero lifted divergence and the
+full fluid's localized stretching. This conditional exclusion is not
+arbitrary-data regularity and is **not Lean-certified**. Its weighted
+condition and vanishing `L-infinity_t L3_x` asymmetry are incomparable.
+The [exact checker and fixtures](labs/README.md#weighted-angular-defect-criterion-and-rough-internal-forcing)
+check finite identities rather than the PDE theorem.
+
+`CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
 decay even for polynomially growing swirl profiles.

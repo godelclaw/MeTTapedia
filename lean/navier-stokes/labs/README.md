@@ -75270,3 +75270,71 @@ divergence, the partial-diffusion directions, and the actual commutator.
 The bounded chosen-representative assumptions of the preceding PDE
 consumer remain explicit. The full weak comparison and its adaptation to
 the paper's almost-everywhere Sobolev formulation are still open.
+
+
+## Weighted angular-defect criterion and rough internal forcing
+
+The living overview's section "A weighted angular-defect regularity
+criterion" extends the analytic Constantin--Ignatova--Vicol argument
+([v2](https://arxiv.org/abs/2609.20803v2)) in a conditional unforced setting.
+For a suitable weak solution on `B1 × (-1,0)`, smooth before time zero,
+retain the full mean component/derivative bounds through order two,
+including swirl, with fixed `0 < h < 1/2`. The whole-cylinder kinetic,
+gradient-energy and pressure integrability up to zero are explicit.
+For `w = u - P_ang u`, put
+
+    E(r) = esssup_Qr [sqrt(-t)|w| + (-t)||grad w||op].
+
+A sufficiently small universal one-scale bound, hence `E(r) -> 0`, implies
+regularity at the candidate point. This is an analytic conditional criterion,
+not a Lean theorem or a bound for arbitrary initial data.
+
+The proof keeps the exact force `F = -P_ang((w.grad)w)`. Its amplitude is
+bounded by `epsilon²*(-t)^(-3/2)`. A direct prelimit circulation barrier
+removes swirl in the anisotropic zoom. The normalized curl force has a
+vanishing weak price even across the four-dimensional radial lift: its
+test costs use `1/R` and `1/R²`, both locally integrable there. No uniform
+force derivative is needed. Strong scalar/common weak drift compactness
+retains the actual divergence and the terminal velocity slice. The full
+fluid's stretching, including the complement terms, is then absorbed into
+localized diffusion with a universal principal constant. Its finite
+annular stock contains all cutoff dependence. The resulting enstrophy
+power has exponent below `1/16`, so scaled local dissipation tends to zero.
+
+`civ_weighted_defect.py` checks 38 exact identities, scaling exponents and
+bookkeeping inequalities. The checked [result](civ_weighted_defect_results.json)
+contains the source hash. It builds on the cylindrical identities already
+checked by `civ_geometry.py`; neither script certifies PDE compactness,
+comparison or partial regularity.
+
+### Adversarial fixtures
+
+A bounded-C1, solenoidal zero-angular-mean core field is
+
+    W_N = (2x sin(Nz)/N, -2y sin(Nz)/N, x²-y²), N >= 1.
+
+Its exact mean force has
+
+    F_r = -r³ cos(Nz) - 4r sin(Nz)²/N²,
+    F_z = -4r² sin(Nz)/N,
+    (curl F)_theta at r=1/2, z=pi/(2N) = N/8 + 4/N.
+
+The force amplitude is uniformly bounded while its curl grows. A compact
+smooth solenoidal extension uses curls of a fixed radial cutoff times the
+potentials `(0, x³/3-xy², 0)` and `(0,0,2xy sin(Nz)/N)`, followed by
+angular-mean subtraction. This preserves the displayed core and uniform
+C1 bound. Each snapshot is admissible local unforced initial data; the
+calculation does not assert a subsequent singular history or uniform
+future mean bounds. It strengthens the earlier amplitude-only fixture by
+retaining a uniform first-derivative bound.
+
+The weighted-C1 and vanishing `L-infinity_t L3_x` assumptions are
+incomparable. With a fixed compact smooth solenoidal zero-mean profile,
+`w=s^(-a)W(x/s^b)` has weighted velocity/gradient powers `1/2-a` and
+`1-a-b`, and L3 power `b-a`. The choices `(a,b)=(2/5,3/10)` and
+`(2/5,7/10)` separate the two directions while retaining bounded energy
+and time-integrable gradient energy. These are kinematic examples,
+not claimed NS solutions. Neither norm can silently replace the fixed
+criterion in the proof.
+
+    python3 lean/navier-stokes/labs/civ_weighted_defect.py
