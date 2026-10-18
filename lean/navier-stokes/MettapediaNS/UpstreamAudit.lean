@@ -11,6 +11,7 @@ import MettapediaNS.CIVScalarProductLimit
 import MettapediaNS.CIVDriftCompactness
 import MettapediaNS.CIVDriftReconstruction
 import MettapediaNS.CIVHilbertCoordinates
+import MettapediaNS.CIVDriftSobolevLimit
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2022,3 +2023,8 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVHilbertCoordinates.hasWeakDivergence_push
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVHilbertCoordinates.selectedDivergence_push_ae_eq
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVHilbertCoordinates.weak_equation_push_selected
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftSobolevLimit.ae_slice_bounds_of_cylinders
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftSobolevLimit.reconstructed_bounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftSobolevLimit.ae_sobolev_slices_of_drift_limits
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftSobolevLimit.hasLocalSobolevBounds_of_drift_limits

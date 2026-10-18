@@ -168,11 +168,17 @@ selected divergence agrees almost everywhere with the original matrix
 trace on every valid slice. No axial diffusion or zero-divergence
 assumption is added. The equation-transport consumer requires the source
 weak equation explicitly; compactness alone does not supply it.
-Global spatial bounds from the cylinder exhaustion, local profile
-construction, original component bounds and assembly of the limiting
-equation remain separate formal steps. The robust rough-force estimate,
-prelimit circulation barrier and full-fluid local regularity closure
-also remain analytic beyond the components identified above.
+`CIVDriftSobolevLimit` derives global spatial slice bounds from the same
+countable cylinder cover, provided the inherited constants are uniform
+in the spatial boxes. It derives local integrability of the reconstructed
+vector and matrix and supplies the existing comparison theorem's local
+Sobolev-data hypothesis in the transported Hilbert space. No independent
+weak derivative witness or global spatial bound is assumed instead.
+Local profile construction, the original component estimates and assembly
+of the actual limiting scalar equation remain separate formal steps.
+For the robust criterion, the weak price of the internally generated
+force and the prelimit circulation barrier also remain analytic, as does
+the full-fluid local regularity closure beyond the components above.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
