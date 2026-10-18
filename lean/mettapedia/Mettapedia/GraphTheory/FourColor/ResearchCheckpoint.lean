@@ -8,6 +8,7 @@ import Mettapedia.GraphTheory.FourColor.OpenTangleBoundaryHub
 import Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransferAudit
 import Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivityAudit
 import Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit
+import Mettapedia.GraphTheory.FourColor.CyclicSixCutLeafAudit
 import Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicityAudit
 import Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognitionAudit
 import Mettapedia.GraphTheory.FourColor.PaddedCycleCapAudit

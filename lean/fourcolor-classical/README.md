@@ -63,6 +63,37 @@ witness and essential escaping exchange without an extra geometric or
 successful-choice hypothesis. Proving that this exchange finishes or gives
 a smaller genuine witness remains open; P2 is not proved.
 
+The [structural supplier](MettapediaFourColor/ReferenceP2Structural.lean)
+also derives Birkhoff's full internal-six condition on the original source
+and its exact eight-vertex sewing. Exactly the 62 retained repairs exclude
+their quizzes everywhere, including reflected readings. Its geometric
+subproofs use no original configuration certificate. Run
+`lake build kernelReferenceP2Structural`; the
+[receipt](../../tools/fourcolor/classical/p2-structural-measurements.json)
+records the separate audits and the actual sewing consumer.
+
+One uniform cut argument is now available: removing an induced leaf from
+a cyclic six-edge shore makes a five-edge cut and preserves its cycle.
+If the complement has at least seven vertices, Birkhoff's theorem forces
+the original shore to be a five-cycle with the leaf attached. This is
+consumed on the actual reference sewing. An escaping exchange has not
+been shown to supply that six-edge shore or leaf.
+An [explicit program countermodel](../../tools/fourcolor/classical/p2-hexagon-free-junction-input.json)
+has minimum face size five, internal-six geometry and no retained
+configuration, yet an actual escaping Kempe junction has a twelve-edge
+boundary and no induced leaf. It has a proper colouring and no asserted
+least-obstruction or trapped-class property. Thus those structural inputs
+alone do not supply the small cut; progress from whole-class minimality
+remains the missing step.
+
+The bounded [joint-state probe](../../tools/fourcolor/classical/check_p2_joint_cube.py)
+has a 108-state abstract blocking system with coherent switches for all
+three colour pairs, commuting component switches within each pair and
+palette symmetry. It includes all 42 path words which do not directly
+extend, but no rim or finishing word. It has no proved physical planar
+realization. This rules out deriving repair from those boundary laws alone;
+it refutes neither P2 nor a geometry-sensitive proof.
+
 The [universal transfer cap](MettapediaFourColor/ChargeCapFive.lean) now
 supplies every five-unit single-edge bound in the degree-eleven presentation.
 This reuses the reference's existing theorem: incoming charge is at most

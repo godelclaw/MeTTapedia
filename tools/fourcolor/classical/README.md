@@ -105,6 +105,61 @@ Only the implication from that escape to finishing or a smaller canonical
 witness remains open in this contradiction argument. No P2 law or
 unconditional certificate saving is claimed.
 
+The [reference structural supplier](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2Structural.lean)
+derives Birkhoff's internal-six condition on that same source and its exact
+eight-vertex sewing. The retained quizzes are excluded in both orientations
+using exactly the 62 original repair roots. The geometric roots use none
+of those certificates. Run `lake build kernelReferenceP2Structural`;
+the [receipt](p2-structural-measurements.json) records its eight-root audit.
+
+The [six-cut leaf theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicSixCutLeaf.lean)
+proves that deleting an induced leaf decreases a cubic shore's boundary by
+one and preserves every contained cycle. At a cyclic six-edge cut with
+complement size at least seven, Birkhoff forces the shore to be a five-cycle
+with one attached leaf. Its six-root audit uses no reference configuration
+certificate or complete theorem. The reference sewing is an actual consumer;
+the hypotheses of this cut theorem are not supplied by escape alone.
+
+The [structural-input replay](check_p2_structural_inputs.py) checks two
+previous obstruction sources against the new restrictions. They satisfy
+the geometric internal-six tests but contain nine and seven retained
+configurations respectively. Thus they do not refute an implication that
+assumes all 62 exclusions. Complete adjacency, interior degrees, cyclic
+orders and inner facial triangles are checked by the existing program
+mirror, whose equality to the Lean decoder is not proved here. All 62
+cores require a degree-six vertex, so their absence alone gives no
+restriction on a hexagon-free source. These are program checks recorded
+in the [receipt](p2-structural-inputs-measurements.json), not new Lean
+occurrence theorems. Run `python3 tools/fourcolor/classical/check_p2_structural_inputs.py --check`.
+
+One [explicit structural countermodel](p2-hexagon-free-junction-input.json)
+also passes those internal-six checks. Its 140-vertex cubic source has 52
+pentagons and 20 octagons, no hexagons and no retained configuration. One
+literal proper field has an actual cross-pair component escaping a marked
+facial side; their connected cyclic junction has 20 vertices, a twelve-edge
+boundary and no induced leaf. The same replay reconstructs the field from
+its vertex-four witness and verifies both component maximality and the
+switch. Thus the structural restrictions and an actual escaping junction
+do not imply a six-edge boundary. No least-obstruction, canonical L0 lock
+packet or permanently trapped class is asserted. This rejects the stated
+structural shortcut, not P2 or progress from whole-class minimality.
+
+The [joint-state probe](check_p2_joint_cube.py) stops with a 108-state
+abstract countermodel to the tested boundary axioms. The three pair actions
+use the same states and exact target profiles. Every pair has commuting
+involutive component switches and retained noncrossing matchings; all six
+palette permutations act equivariantly. The model contains all 42 path
+words which do not directly extend and no rim or finishing word. Equal
+word-count fibres glue the three signed matching-cube decompositions onto
+one state set, so consistent shared states alone add no exclusion principle
+to those integer count identities. The program constructs and independently
+checks the transitions and literal path/rim relations without storing a
+state table. It does not realize an embedded exterior, shared interior
+components or a trapped physical class. No P2 refutation or impossibility
+of geometric composition is claimed. See the
+[receipt](p2-joint-cube-measurements.json) and run
+`python3 tools/fourcolor/classical/check_p2_joint_cube.py --check`.
+
 The [small-fillings test](p2_small_fillings_probe.py) rules out a specific
 shortcut: none of the 124 enumerated planar replacements has its entire
 ordered boundary relation inside the rim or the checked finishing domain.

@@ -1,0 +1,92 @@
+{
+  "classification": "KERNEL_CHECKED_STRUCTURAL_INPUTS_AND_SIX_TO_FIVE_LEAF_ARGUMENT",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "reference_audit": {
+    "roots": 8,
+    "dependencies": 45900,
+    "individual_original_repair_roots": 62,
+    "geometry_original_repair_roots": 0
+  },
+  "six_cut_leaf_audit": {
+    "roots": 6,
+    "dependencies": 25853,
+    "individual_original_repair_roots": 0
+  },
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "complete_four_colour_used": false,
+  "P2Law_used": false,
+  "P2Law_proved": false,
+  "joint_witness_probe": "p2-joint-cube-measurements.json",
+  "actual_consumer": "FourColor.ReferenceP2Structural.expanded_six_cut_leaf",
+  "proved": [
+    "Birkhoff internal-six and pentagonal cycle-shore alternative on the reference minimal-counterexample realization.",
+    "Exact retained-62 quiz exclusions at every dart and in both orientations.",
+    "Graph-backed minimality and Birkhoff structure on the literal eight-vertex sewing.",
+    "Deleting an induced leaf changes a cubic shore boundary by exactly minus one; every cycle survives.",
+    "A cyclic six-edge shore with an induced leaf and complement size at least seven has six vertices and a pentagonal cycle after deleting that leaf."
+  ],
+  "not_proved": [
+    "An escaping exchange supplies a six-edge cyclic shore or an induced leaf.",
+    "The pentagonal cycle support is a specified quotient face.",
+    "An escaping exchange finishes or strictly shrinks a genuine reachable canonical witness.",
+    "Weak P2, a physical trapped class, unconditional catalogue reduction or a colouring-algorithm cost bound."
+  ],
+  "new_original_certificates": 0,
+  "new_colouring_tables": 0,
+  "credited_catalogue_entries_removed": 0,
+  "credited_kernel_seconds_saved": 0,
+  "fresh_reference_frontends": [
+    {
+      "module": "MettapediaFourColor.ReferenceP2Structural",
+      "frontend_wall_seconds": 28.53,
+      "olean_bytes": 330440,
+      "source_sha256": "8b40860a470dfe863c6405ff77955f50b4ccdce0828212f8572f8dfe0375a53c",
+      "olean_sha256": "5a86796db61958823d7a08fd50fa69da9d2e703401b3eebcd6b1c34b8a06a979"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceP2StructuralAudit",
+      "frontend_wall_seconds": 26.267,
+      "olean_bytes": 3152,
+      "source_sha256": "8df7b9fc0ba75d0be5102c2b098a598c2cca78816901072465d9ba374d358951",
+      "olean_sha256": "60f04d43c3cc908ff779559b4ac13827b2ee234ae4b7396751ef8671d133b810"
+    }
+  ],
+  "fresh_leaf_build_seconds": {
+    "theorem": 3.3,
+    "audit": 6.0
+  },
+  "build_commands": [
+    "lake build Mettapedia.GraphTheory.FourColor.CyclicSixCutLeafAudit",
+    "lake build kernelReferenceP2Structural",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  ],
+  "sources": [
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/ReferenceP2Structural.lean",
+      "bytes": 8330,
+      "sha256": "8b40860a470dfe863c6405ff77955f50b4ccdce0828212f8572f8dfe0375a53c"
+    },
+    {
+      "path": "lean/fourcolor-classical/MettapediaFourColor/ReferenceP2StructuralAudit.lean",
+      "bytes": 3517,
+      "sha256": "8df7b9fc0ba75d0be5102c2b098a598c2cca78816901072465d9ba374d358951"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicSixCutLeaf.lean",
+      "bytes": 10165,
+      "sha256": "3bc37c0e8f7033cca706f4314cd5db57dcadffd732682d9b6ea42156445123fe"
+    },
+    {
+      "path": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicSixCutLeafAudit.lean",
+      "bytes": 2839,
+      "sha256": "eb4fa9642aa7776ca99a7dd16902cec45c6ad8d56d9f1c55b1f43a9c9956d0af"
+    }
+  ],
+  "attribution": "Birkhoff small-cut structure, Robertson\u2013Sanders\u2013Seymour\u2013Thomas configurations, Gonthier\u2013Werner hypermap mathematics and Chris Emery\u2019s Lean port.",
+  "full_lane": "PASS 11716 jobs, including the six-cut audit in ResearchCheckpoint.",
+  "unconditional_classical_regression": "PASS kernelComplete; original baseline and all existing complete endpoints retained."
+}

@@ -2093,3 +2093,18 @@ target kernelP2Replay62Complete pkg : Unit := do
         "P2Replay62Certificates", "P2Replay62Complete", "P2Replay62Audit"]
       cwd := pkg.dir
       env := env }
+
+/-- Check Birkhoff structure and the exact retained exclusions independently
+of the conditional Four Colour endpoint. -/
+target kernelReferenceP2Structural pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/reference-p2-structural",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "ReferenceP2Structural", "ReferenceP2StructuralAudit"]
+      cwd := pkg.dir
+      env := env }

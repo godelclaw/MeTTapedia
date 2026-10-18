@@ -67,6 +67,66 @@
   },
   "experiments": [
     {
+      "name": "Reference Birkhoff structure and exact retained exclusions, with six-cut leaf consumer",
+      "classification": "KERNEL_CHECKED_STRUCTURAL_INPUTS_AND_SIX_TO_FIVE_LEAF_ARGUMENT",
+      "measurements": "p2-structural-measurements.json",
+      "reference_audit_roots": 8,
+      "leaf_audit_roots": 6,
+      "original_repair_roots": 62,
+      "geometry_original_repair_roots": 0,
+      "actual_eight_vertex_sewing_consumer": true,
+      "escaping_exchange_progress_proved": false,
+      "P2Law_proved": false,
+      "credited_catalogue_compression": false,
+      "new_colouring_tables": 0
+    },
+    {
+      "name": "Shared-state Kempe cube abstraction admits a blocking system",
+      "classification": "PROGRAM_CHECKED_ABSTRACT_JOINT_COUNTERMODEL_NOT_PHYSICAL_P2_REFUTATION",
+      "measurements": "p2-joint-cube-measurements.json",
+      "states": 108,
+      "joint_profiles": 108,
+      "path_words": 42,
+      "rim_words": 0,
+      "three_pair_actions_share_states": true,
+      "within_pair_commuting_involutions": true,
+      "physical_realization_proved": false,
+      "P2Law_refuted": false,
+      "probe_stopped": true,
+      "credited_catalogue_compression": false,
+      "committed_state_tables": 0
+    },
+    {
+      "name": "Retained exclusions separate old failures; structural small-cut shortcut is refuted",
+      "classification": "PROGRAM_CHECKED_EXACT_CONFIG_OCCURRENCES_NOT_LEAN_GEOMETRIC_SUPPLY",
+      "measurements": "p2-structural-inputs-measurements.json",
+      "geometrically_admitted_sources": 2,
+      "retained_occurrences": [
+        9,
+        7
+      ],
+      "every_retained_core_requires_degree_six": true,
+      "new_graph_inputs": 1,
+      "new_colouring_enumeration": false,
+      "physical_trapped_class": false,
+      "credited_catalogue_compression": false,
+      "structural_countermodel": {
+        "cubic_vertices": 140,
+        "face_sizes": [
+          5,
+          8
+        ],
+        "retained_occurrences": 0,
+        "junction_boundary": 12,
+        "junction_induced_leaves": 0,
+        "actual_facial_escape": true,
+        "least_obstruction_assumed": false,
+        "canonical_L0_packet_assumed": false,
+        "trapped_class_claimed": false
+      },
+      "failed_implication": "The new structural restrictions and an actual essential escaping cross-pair component force junction boundary at most six."
+    },
+    {
       "name": "Universal transfer cap reused throughout the degree-eleven presentation",
       "classification": "KERNEL_CHECKED_EXISTING_CAP_REUSED_IN_ALL_COMPLETE_ENDPOINTS",
       "kernel_module": "MettapediaFourColor.ChargeCapFive",

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "evidence": "COMPLETE_FINITE_ABSTRACT_JOINT_CUBE_COUNTERMODEL",
+  "scope": "Necessary boundary laws with shared states and all three pair actions; no physical planar realization.",
+  "source": "https://arxiv.org/pdf/1907.04066v2",
+  "attribution": "Dvorak and Lidicky, Section 2: signed noncrossing count identities. Coefficients reused from p2_small_fillings_probe.py.",
+  "model": {
+    "states": 108,
+    "joint_profiles": 108,
+    "positive_words": 96,
+    "kempe_components": 1,
+    "elementary_directed_moves": 648,
+    "component_subset_moves": 1392,
+    "literal_path_words": 48,
+    "literal_rim_words": 75,
+    "direct_path_rim_words": 6,
+    "path_words_in_model": 42,
+    "path_states": 54,
+    "rim_states": 0,
+    "ready_states": 0,
+    "signed_terms": 28,
+    "pair_cube_counts": [
+      29,
+      29,
+      29
+    ],
+    "cube_dimensions": [
+      {
+        "1": 8,
+        "2": 19,
+        "3": 2
+      },
+      {
+        "1": 8,
+        "2": 19,
+        "3": 2
+      },
+      {
+        "1": 8,
+        "2": 19,
+        "3": 2
+      }
+    ],
+    "noncrossing": true,
+    "exact_boundary_updates": true,
+    "commuting_involutions_within_pairs": true,
+    "all_six_colour_permutations_equivariant": true,
+    "path_witness": [
+      1,
+      1,
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  "state_rows_sha256": "62fafae8bbd1a3ffc615845378e76fc59be9b03af549c916342572b3a4055b09",
+  "source_sha256": {
+    "check_p2_joint_cube.py": "3e9cffd07af0252309098913600428c44d10cd03cb5d9ef5501d0e97fc2fae7b",
+    "p2_small_fillings_probe.py": "ed70c49804e0d40ef5aab466096d2ab6c0144d1f4b1e7e7d709a00d8a880c461"
+  },
+  "limitations": [
+    "The atoms are shared abstract states, not reconstructed graph colourings.",
+    "No physical trapped class, P2 refutation or unconditional compaction is established.",
+    "Shared interior components, facial geometry and minimal-counterexample constraints are not encoded.",
+    "This is a program replay, not a kernel certificate or a proof that geometry-sensitive composition is impossible."
+  ]
+}
