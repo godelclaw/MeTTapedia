@@ -437,6 +437,19 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonLargeField.TwoScale.twoStep_retainedWilsonLoop
 #check SU2WilsonAssembly.ScaleTwo.covariance_twoStep_decomposition
 
+#check yangMillsWilsonDepthObstructionNode
+#check currentYangMillsDepthBudget_packet
+#check currentYangMillsAnchoredDepthObstruction_packet
+#check WilsonBlockElimination.PairedLinks.centeredFluctuation
+#check SU2WilsonAssembly.ScaleTwo.sum_scaleAbsoluteCovariance_physicalPlaquettes_le
+#check SU2WilsonAssembly.ScaleTwo.sum_scaleAbsoluteCovariance_self
+#check WilsonMaxwellBlock.PathBlock.curlEnergy_sparseLift_le
+#check WilsonMaxwellBlock.PathBlock.axialField_orthogonal_gradient
+#check SU2WilsonAssembly.ScaleTwo.exists_sparse_wilson_lift
+#check SU2WilsonAssembly.ScaleTwo.not_uniform_oddProfile_coercivity
+#check SU2WilsonAssembly.ScaleTwo.exists_physical_depth_small_generatedFreeEnergy
+#check SU2WilsonAssembly.ScaleTwo.oddProfile_in_actual_tree_section
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

@@ -321,7 +321,7 @@ def path_depth_diagnostic(depths):
     return {
         'model': '4D SU(2) Cartan fields on side 6*2^J, fixed coarse physical side 6',
         'block': 'actual ordered path; coarse field supported on two odd transverse lines',
-        'gauge': 'divergence zero, zero mean, nonzero curl; next anchored block is zero',
+        'gauge': 'coarse witness: real divergence zero, zero mean, nonzero curl, next linear block zero; next actual SU(2) block identity',
         'normalization': 'Wilson potential 1-cos(theta); quadratic term beta*curl_energy/2',
         'scope': 'finite exact counts and floating-point checks, not a generated-law or uniform-gap certificate',
         'averaging_scope': 'linear average of translated paths only; no nonlinear SU(2) replacement is claimed',
