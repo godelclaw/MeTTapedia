@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "measured_at_utc": "2026-10-18T18:47:17.469315+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "attribution": "Robertson, Sanders, Seymour and Thomas; Gonthier and Werner; Lean port by Chris Emery.",
+  "status": "Kernel-checked conditional Four Colour theorem with exactly 62 original repair certificates.",
+  "endpoint": "FourColor.P2Replay62.fourColorTheorem_of_P2",
+  "type": "FourColor.P2Conditional.P2Law \u2192 FourColor.FourColorTheorem",
+  "p2_law_proved": false,
+  "unproved_uniform_law_inputs": 1,
+  "new_uniform_repair_laws_proved": 0,
+  "p2_law_scope": "No adjacent arity-five faces in any reference minimal counterexample.",
+  "retained_configuration_indices_zero_based": [
+    3,
+    6,
+    12,
+    13,
+    16,
+    17,
+    20,
+    21,
+    22,
+    35,
+    36,
+    46,
+    48,
+    49,
+    57,
+    58,
+    72,
+    73,
+    74,
+    75,
+    94,
+    95,
+    96,
+    97,
+    100,
+    101,
+    102,
+    103,
+    109,
+    115,
+    136,
+    140,
+    141,
+    142,
+    144,
+    151,
+    177,
+    182,
+    183,
+    184,
+    186,
+    188,
+    189,
+    191,
+    197,
+    199,
+    217,
+    218,
+    222,
+    223,
+    228,
+    255,
+    280,
+    297,
+    333,
+    355,
+    358,
+    379,
+    380,
+    381,
+    393,
+    457
+  ],
+  "retained_certificate_count": 62,
+  "independent_new_configuration_certificates": 0,
+  "unconditional_catalogue_entries_removed": 0,
+  "certificate_set_comparison": {
+    "reference_633": {
+      "absent_original_roots": 571
+    },
+    "existing_629_original_root_assembly": {
+      "common_original_roots": 61,
+      "absent_original_roots": 568,
+      "reintroduced_original_roots": [
+        3
+      ],
+      "net_original_root_count_decrease": 567
+    },
+    "scope": "Conditional endpoint comparison; the unproved P2 law remains an input."
+  },
+  "recognition_accounting": {
+    "selected_configuration_quiz_inputs": 62,
+    "p2_quiz_inputs": 7,
+    "storage": "Normal arity indexing, rotations and symmetry handling are retained.",
+    "imported_source_catalogue_entries": 633,
+    "source_quiz_correspondence_scope": "The selected-sublist equality reuses the original all-633 theQuizzes_eq proof; its finite source-decoding checks have not been pruned.",
+    "original_presentation_trees_retained": 7,
+    "original_discharging_rules_retained": 32,
+    "existing_619_shared_charge_check_assembly_reused": false
+  },
+  "presentation_arities_checked": [
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "fresh_member_checks_in_endpoint": 35412,
+  "proof_transport": {
+    "dependency_scope": "Both declaration types and complete values, recursively.",
+    "new_checker": "redpart preparedTree",
+    "checked_tree_equality": "FourColor.P2Replay62.preparedTree_eq",
+    "checked_solver_equality": "FourColor.P2Replay62.checker_eq_solver",
+    "declaration_insertion": "Synchronous Lean.addDecl with kernel checking enabled.",
+    "failed_declarations_admitted": false,
+    "native_code_generation": false,
+    "kernel_skip_option_rejected": true,
+    "copied_declarations_total": 82174,
+    "module_replays": [
+      {
+        "arities": [
+          5,
+          6
+        ],
+        "copied_declarations": 1914,
+        "replay_wall_milliseconds": 48301
+      },
+      {
+        "arities": [
+          7
+        ],
+        "copied_declarations": 27403,
+        "replay_wall_milliseconds": 1741039
+      },
+      {
+        "arities": [
+          8
+        ],
+        "copied_declarations": 26713,
+        "replay_wall_milliseconds": 2279587
+      },
+      {
+        "arities": [
+          9
+        ],
+        "copied_declarations": 18915,
+        "replay_wall_milliseconds": 1681289
+      },
+      {
+        "arities": [
+          10
+        ],
+        "copied_declarations": 5911,
+        "replay_wall_milliseconds": 526801
+      },
+      {
+        "arities": [
+          11
+        ],
+        "copied_declarations": 1318,
+        "replay_wall_milliseconds": 80385
+      }
+    ]
+  },
+  "endpoint_audit": {
+    "exact_retained_certificate_names_checked": true,
+    "all_seven_replayed_arity_roots_required": true,
+    "original_checker_or_checker_dependent_facts": false,
+    "original_complete_four_colour_or_reducibility_shortcut": false,
+    "prior_118_certificate_endpoint_dependency": false,
+    "imported_individual_certificate_bodies": 226,
+    "imported_but_logically_unused_individual_certificate_bodies": 164,
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.P2Replay62Base",
+      "source_sha256": "c25d77d522f176e154639e51a47b30a450a8c59df72b38c53b7cd0e8d21d4bbe",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.014,
+      "olean_bytes": 746152,
+      "olean_sha256": "a97a3d2544a7617e997e82ea12507f0473b8f785b325b018269e8dc5017039ac",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Base.lean",
+      "source_bytes": 7977,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62Low",
+      "source_sha256": "b41620007ee3d4491eb747ebcb8c3e902aec1ecabdc58594f6051bfeee5d65c0",
+      "exit_code": 0,
+      "frontend_wall_seconds": 50.805,
+      "olean_bytes": 2293376,
+      "olean_sha256": "ce70a11a0b6bf06b0a9811af981d830f270d69927de239092faba47112e63bfc",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Low.lean",
+      "source_bytes": 785,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62High7",
+      "source_sha256": "a73a83d6f98241189960f56f5c1cb4033de1b9a6bebf77e6b9a53b8d5b5e5e1f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1747.066,
+      "olean_bytes": 28242704,
+      "olean_sha256": "f608b86a033c80010a3cec62f9015314914178b82e422a82a6cebfdca91b2c09",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62High7.lean",
+      "source_bytes": 570,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62High8",
+      "source_sha256": "a3d9d130b408c60f94e2b1bfbdfc3c072656d999e2a34de1deb015be3e232005",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2285.436,
+      "olean_bytes": 26591856,
+      "olean_sha256": "fa4a226c99ef485ad589aa4acc52f46104d5fe00d98970e337510b7c810a8682",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62High8.lean",
+      "source_bytes": 809,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62High9",
+      "source_sha256": "6a4134b36c45e91de5d2566d09531f54833f0e2fc523d36e188f02a433721d60",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1685.776,
+      "olean_bytes": 18428808,
+      "olean_sha256": "eae78068f08e6f551898e3a56ab2ab082b53a1c6cff3848427dec495d9a43550",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62High9.lean",
+      "source_bytes": 809,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62High10",
+      "source_sha256": "0f6c3b797206dbfe143165ca33c60e7a9e45f1651f1b39d7999e2a6e4268d61d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 529.753,
+      "olean_bytes": 5799472,
+      "olean_sha256": "008b1b6e9a210a0289869173b099a492eb9048eee1b7195340a734dc4a3bc951",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62High10.lean",
+      "source_bytes": 816,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62High11",
+      "source_sha256": "8784aed40cbf8d3cd0ab7adfe06a8e3a2cb4c537a585ebd02211c9e6231f9995",
+      "exit_code": 0,
+      "frontend_wall_seconds": 82.868,
+      "olean_bytes": 1458448,
+      "olean_sha256": "7f1873e9a197cbd1e201ab85551bd6074ea8ceea0bf8d5f55ca0538887ae5233",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62High11.lean",
+      "source_bytes": 817,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62Certificates",
+      "source_sha256": "36d6d746e5343a12c8c00b850b4acf08b114be70f14d591955f894bce19d225d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.979,
+      "olean_bytes": 406232,
+      "olean_sha256": "ef80a296a06faff9a7b068ee31f92bd7dac818c52f75a2f6c7c312cd5ac4e507",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Certificates.lean",
+      "source_bytes": 7226,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62Complete",
+      "source_sha256": "a6e94030dba6191759cd33aa58e287a36d9805937750515e3a1a05a2c8cdf8ad",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.077,
+      "olean_bytes": 26544,
+      "olean_sha256": "215359a34fcffbb26a0aa4bde441f14d05f4addd1ec102aa2feff44ed371c466",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Complete.lean",
+      "source_bytes": 990,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62Audit",
+      "source_sha256": "6bc74a90b481f66fc3748d811327057c38284b124edb5a6965569b3c5685dfff",
+      "exit_code": 0,
+      "frontend_wall_seconds": 13.756,
+      "olean_bytes": 3336,
+      "olean_sha256": "534ce212fe485417519a6015f011c0d9905120d7ba75e5685325c39230704401",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Audit.lean",
+      "source_bytes": 4111,
+      "evidence": "fresh kernel checking"
+    },
+    {
+      "module": "MettapediaFourColor.P2Replay62Disjoint",
+      "source_sha256": "0aaa716b242dc98573a6898d9bfb3b63cc081f20ed892e405abff82a3068c72e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.289,
+      "olean_bytes": 3776,
+      "olean_sha256": "21030cff1c89abc696ff934ca0c5ef4a8be1c539479bd3f5772bcc47262ef26f",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Disjoint.lean",
+      "source_bytes": 1299,
+      "evidence": "dependency metadata"
+    }
+  ],
+  "new_lean_source_bytes": 26209,
+  "new_olean_bytes": 84000704,
+  "sum_frontend_seconds": 6414.819,
+  "sampled_process_highwater_kib": {
+    "P2Replay62High7.lean": 3985176,
+    "P2Replay62High9.lean": 3433172,
+    "P2Replay62High8.lean": 4149376,
+    "P2Replay62High10.lean": 3797120,
+    "P2Replay62High11.lean": 3130132
+  },
+  "replay_targets_in_order": [
+    [
+      "kernelP2Replay62Low"
+    ],
+    [
+      "kernelP2Replay62High7"
+    ],
+    [
+      "kernelP2Replay62Disjoint"
+    ],
+    [
+      "kernelP2Replay62High8",
+      "kernelP2Replay62Later"
+    ],
+    [
+      "kernelP2Replay62Complete"
+    ]
+  ],
+  "remaining_obligations": [
+    "Prove the physical P2 repair law and its exact selection contract.",
+    "The original finite discharging and coverage case analysis remains.",
+    "The full original quiz table is imported for the exact selected-sublist equality.",
+    "This conditional endpoint does not establish general compact compositional coverage."
+  ],
+  "cost_scope": "Fresh frontend timings use already prepared pinned reference artifacts. Independent high-arity groups were checked concurrently. Source bytes and cached proof artifact bytes are separate; no checking-cost saving is claimed."
+}

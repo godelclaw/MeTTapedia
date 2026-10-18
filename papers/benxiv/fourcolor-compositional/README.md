@@ -1,23 +1,28 @@
 # Compositional Four Colour: proof plan and current results
 
 Updated 18 October 2026. Original complete assembly: `b99eaf006`.
-The [conditional P2 theorem](../../../lean/fourcolor-classical/MettapediaFourColor/P2ConditionalCertificates.lean)
+The [conditional P2 theorem](../../../lean/fourcolor-classical/MettapediaFourColor/P2Replay62Complete.lean)
 now proves the real-plane Four Colour statement from the explicit,
-unproved adjacent-pentagon exclusion law. One structural recognition
-argument handles 515 quizzes; exactly 118 independent reference repair
-certificates remain in its logical dependency closure. All 633 recognition
-entries and the original discharging presentations remain. The
-[receipt](../../../tools/fourcolor/classical/p2-conditional-measurements.json)
-separates those dependencies from the grouped imports still loaded and
-from the unchanged unconditional proof. A prospective 62-certificate
-checker passes the original Boolean obligations in a separate program
-replay; its complete Lean assembly remains open.
+unproved adjacent-pentagon exclusion law using exactly 62 original repair
+certificates. All seven changed-checker presentations are kernel-replayed.
+The checker uses 62 configuration-quiz inputs plus seven P2 inputs; the
+633-entry source catalogue and original decoding equality remain imported.
+The [receipt](../../../tools/fourcolor/classical/p2-replay62-measurements.json)
+separates the logical dependencies, imported unused certificates and proof
+cost. This does not prove P2 or alter the unconditional assembly's 629
+original repair dependencies. The earlier structural 118-certificate
+assembly remains checked and available separately.
 
 The stronger physical L0 law is being tested on the exteriors of internally
 six-connected triangulations, allowing larger faces in the cubic dual.
 The [bounded replay](../../../tools/fourcolor/classical/p2-internal6-stress-measurements.json)
 checks exact geometry and one complete 84,214-field exterior orbit in that
 domain. Its single-class success is not a universal selection theorem.
+The [persistent-core replay](../../../tools/fourcolor/classical/p2-persistent-core-measurements.json)
+also retains minimum degree five at every one of the 40 vertices after
+opening. Its 68,618 complete fields form one class reaching the rim.
+An independent vertex-four calculation confirms field and boundary counts;
+it does not independently certify the class partition or prove general repair.
 
 The [reference realization](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceRotationMinimal.lean)
 now derives the actual spherical cubic map class, endpoint simplicity,

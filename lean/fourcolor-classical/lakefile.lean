@@ -1971,6 +1971,20 @@ target kernelP2ReplayPrototype pkg : Unit := do
       cwd := pkg.dir
       env := env }
 
+/-- Replay the original low-arity proofs with the exact restricted checker. -/
+target kernelP2Replay62Low pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-low",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "P2Replay62Base", "P2Replay62Low"]
+      cwd := pkg.dir
+      env := env }
+
 /-- Check the faithful original-dart realization of reference minimal maps. -/
 target kernelReferenceRotation pkg : Unit := do
   let env ← getAugmentedEnv
@@ -1983,5 +1997,99 @@ target kernelReferenceRotation pkg : Unit := do
         "--library-output", ".lake/build/lib/lean", "--modules",
         "ReferenceRotationRealization", "ReferenceRotationGeometry", "ReferenceRotationMinimal",
         "ReferenceP2Exterior", "ReferenceRotationAudit"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay degree seven after the checked low-arity checkpoint. -/
+target kernelP2Replay62High7 pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-high7",
+        "--library-output", ".lake/build/lib/lean", "--modules", "P2Replay62High7"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay the four remaining hub arities with the same restricted checker. -/
+target kernelP2Replay62High pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-high",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "P2Replay62High8", "P2Replay62High9", "P2Replay62High10", "P2Replay62High11"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Check that two independently replayed presentation groups share no new names. -/
+target kernelP2Replay62Disjoint pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-disjoint",
+        "--library-output", ".lake/build/lib/lean", "--modules", "P2Replay62Disjoint"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay degree eight independently of the higher-degree presentations. -/
+target kernelP2Replay62High8 pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-high8",
+        "--library-output", ".lake/build/lib/lean", "--modules", "P2Replay62High8"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Replay degrees nine through eleven after the shared degree-seven checkpoint. -/
+target kernelP2Replay62Later pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-later",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "P2Replay62High9", "P2Replay62High10", "P2Replay62High11"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Check the 62 repair witnesses independently of the pending presentations. -/
+target kernelP2Replay62Certificates pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-certificates",
+        "--library-output", ".lake/build/lib/lean", "--modules", "P2Replay62Certificates"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Assemble and audit the complete conditional proof with 62 repair inputs. -/
+target kernelP2Replay62Complete pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay62-complete",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "P2Replay62Certificates", "P2Replay62Complete", "P2Replay62Audit"]
       cwd := pkg.dir
       env := env }

@@ -1,32 +1,48 @@
 # Classical Four Colour and compositional reconstruction
 
-The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2ConditionalCertificates.lean)
+The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2Replay62Complete.lean)
 proves `P2Law → FourColorTheorem`. Here `P2Law` is the explicit, unproved
 claim that a minimal counterexample has no adjacent pentagonal faces.
-One [structural question law](MettapediaFourColor/P2ConditionalQuestion.lean)
-handles 515 of the reference's 633 configuration quizzes. The theorem's
-logical dependency closure uses exactly 118 individual classical repair
-certificates; all 633 recognition entries and the original discharging
-presentations remain. Existing upstream grouped imports still contain
-other certificates, so this is not a package-size or full-replay saving.
-The unconditional complete assembly remains separate, with 629 original
-certificate dependencies. Run `lake build kernelP2Conditional` for the
-conditional theorem and its dependency audits.
+All seven original arity presentations are freshly kernel-checked against
+the changed solver, including 35,412 member checks. Its logical dependency
+closure uses exactly 62 individual classical repair certificates. The
+checker has 62 configuration-quiz inputs and seven arity-indexed P2 inputs;
+the 633-entry source catalogue and its original decoding equality remain
+imported. The seven case trees and 32 discharging rules remain.
+
+The [receipt](../../tools/fourcolor/classical/p2-replay62-measurements.json)
+separates 26,209 new Lean source bytes from 84,000,704 compiled proof bytes
+and 6,414.819 summed fresh frontend seconds. Prepared upstream artifacts
+are excluded from that timing, and independent groups ran concurrently.
+Of 226 imported individual certificate bodies, 164 are unused by this
+endpoint. No checking-cost or unconditional saving is claimed. The
+unconditional complete assembly remains separate, with 629 original
+certificate dependencies and 619 shared charge checks; those shared
+presentation improvements have not been transported into the 62-input
+endpoint. Run the ordered replay targets in the receipt before
+`lake build kernelP2Replay62Complete`.
+
+The earlier [structural question law](MettapediaFourColor/P2ConditionalQuestion.lean)
+handles 515 of the reference's 633 quizzes by one induction over arbitrary
+question syntax. Its separate conditional assembly uses 118 individual
+certificates and the unchanged recognition tree. It remains available via
+`lake build kernelP2Conditional`.
 
 The [pipeline probe](../../tools/fourcolor/classical/p2_pipeline_probe.py)
-checks a prospective smaller retained set: 60 configurations for hubs 7–11,
+checks the retained set: 60 configurations for hubs 7–11,
 and two additional configurations for hubs 5–6. These are program checks
 of the original presentation's Boolean obligations, with separate small
-kernel controls; a full conditional 62-certificate assembly is not yet
-claimed. Run `lake build p2PipelineProbe`. The stronger classwise six-port
-L0 repair law and its general geometric recognition bridge remain open.
+kernel controls, distinct from the complete kernel replay above. Run
+`lake build p2PipelineProbe`. The stronger classwise six-port L0 repair
+law remains open; its general geometric recognition bridge is proved below.
 
 The [bounded proof-term replay](MettapediaFourColor/P2ReplayPrototype.lean)
 checks one degree-six member and one complete degree-seven presentation
 step against that exact 62-entry solver. Fifteen dependent declarations are
 checked again by the kernel; a negative control rejects the insufficient
 64-entry proposal. Run `lake build kernelP2ReplayPrototype`. The complete
-seven-presentation replay is separate work, with its cost exposed in the
+seven-presentation replay now has its own audited endpoint above; the prototype's
+cost is exposed in the
 [receipt](../../tools/fourcolor/classical/p2-replay-prototype-measurements.json).
 
 The [reference-map realization](MettapediaFourColor/ReferenceRotationMinimal.lean)

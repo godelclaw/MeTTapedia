@@ -79,24 +79,29 @@ triangulated dual. Lean proves
                      \mathrm{P2Law}\ \Longrightarrow\ \mathrm{FourColorTheorem}.
 \]
 The declaration is
-\path{P2ConditionalCatalogue.fourColorTheorem_of_P2}.\par
+\path{P2Replay62.fourColorTheorem_of_P2}.\par
 \end{samepage}
-P2 remains an explicit unproved hypothesis. One structural theorem for
-arbitrarily nested recognition questions excludes 515 of the reference's
-633 quizzes under P2. The conclusion then uses exactly 118 individual
-classical repair certificates, with their dependencies audited separately
-from the unchanged 633 recognition entries and seven hub presentations.
-The upstream grouped certificate imports remain; no package-size or
-whole-proof replay saving is claimed. The existing unconditional assembly
-still retains its 629 original certificate dependencies.
+P2 remains an explicit unproved hypothesis. The audited conclusion uses
+exactly 62 individual original repair certificates. All seven presentations
+are freshly kernel-checked against the changed solver, including 35,412
+member facts. Their proof types and complete values are transported
+together; no fact about the original checker is silently reused after
+changing it. Sixty configurations suffice for hubs seven through eleven,
+and two further configurations supply the lower arities. The original
+seven case trees and 32 discharging rules remain.
 
-A separate program replay gives a sharper prospective target. With P2
-available as a closer, 60 configurations suffice for the original hub
-presentations of degrees seven through eleven. Adding two configurations
-closes all Boolean obligations for degrees five and six as well. All
-35,412 member checks and 1,324 direct reducibility leaves pass in the
-Gonthier--Emery pipeline. These native evaluations and small kernel
-controls are not the full conditional 62-certificate Lean assembly.
+The new checker has 62 configuration-quiz inputs and seven arity-indexed
+P2 inputs. The 633-entry source catalogue and its finite decoding equality
+remain imported. Of 226 imported certificate bodies, 164 are logically
+unused by this endpoint. No package-size or checking-cost saving is
+claimed. The existing unconditional assembly still retains 629 original
+certificate dependencies and its separate 619 shared charge checks.
+
+An earlier, independent structural theorem handles arbitrarily nested
+recognition questions. It excludes 515 of the reference's 633 quizzes
+under P2 and yields a conditional theorem with 118 original repairs while
+retaining the full recognition tree. Both checked assemblies are retained;
+neither proves P2.
 
 The geometric domain matters. Internally six-connected triangulations can
 have vertices of degree greater than six; their cubic duals need not be
@@ -110,6 +115,16 @@ class, which reaches the rim. This is finite program evidence, not a
 universal selection theorem. None of the 1,561 saved general-planar
 multi-class examples satisfies the new domain's minimum-degree condition
 after literal expansion.
+
+A second source was selected to prevent low-degree peeling: deleting the
+adjacent degree-five pair leaves all 40 remaining triangulation vertices
+at degree at least five. Both internal-six admission tests and the literal
+six-port rotation roundtrip pass. Its 68,618 complete exterior fields form
+one Kempe class reaching the rim. Independent vertex-four backtracking,
+using the same anchored star and XOR edge observations, confirms the
+total field count, 22,247 path fields and 28,822 rim fields. This checks
+counts independently, not the class partition. It is one targeted finite
+test and supplies no universal repair theorem.
 
 The reference-to-geometry bridge is now proved. Lean uses the original
 darts, taking their actual node and edge orbits as vertices and edges.
@@ -141,6 +156,12 @@ same actual class with the same base face. That would contradict
 the minimum and prove P2; it is not established here. A trapped exterior
 class would refute the stronger classwise law, while leaving possible
 minimal-counterexample arguments for P2 open.
+
+There is additional freedom in the weaker P2 target. Counterexample
+avoidance holds for every proper exterior field, so another strict
+recapping may supply a field from a different Kempe class. Such a field
+still needs an explicit geometric comparison; changing class alone proves
+neither successful selection nor a smaller marked region.
 
 \section{What composition already proves}
 \label{sec:current-witnesses}
@@ -2284,6 +2305,9 @@ baseline while these independent obligations remain open.
 \section{Evidence, accounting and source map}
 \label{sec:current-evidence}
 
+The following counts describe the unconditional assembly. The conditional
+P2 endpoint is accounted for separately below.
+
 \begin{center}
 \small
 \begin{tabular}{@{}p{0.58\linewidth}p{0.32\linewidth}@{}}
@@ -2306,6 +2330,18 @@ three base forms and nine further inputs have shared repairs \\
 \bottomrule
 \end{tabular}
 \end{center}
+
+The conditional P2 endpoint uses 62 original repairs. Relative to the
+unconditional assembly's 629 original roots, 61 are shared, 568 are absent
+and one previously displaced root is reintroduced: the net count decrease
+is 567, conditional on P2. This is not an additional unconditional
+replacement. The eleven new modules contain $26\,209$ source bytes;
+their compiled proof artifacts occupy $84\,000\,704$ bytes. Fresh frontend
+times sum to $6414.819$ seconds using prepared upstream artifacts, with
+independent high-arity groups checked concurrently. These figures describe
+the cost of the changed presentation replay, not a whole-proof speedup.
+The exact source hashes and logical exclusions are in the
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/p2-replay62-measurements.json}{conditional replay receipt}.
 
 The shared run is declared by \path{FourColor.Sector7Run.fourth_spoke}.
 For the same nine actual charge conclusions, three paired compilation

@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "evidence": "Independent finite program replay; no Lean P2 or coverage theorem.",
+  "scope": "One deliberately selected internally-six source whose entire opened dual has minimum degree five.",
+  "admission": {
+    "admitted": true,
+    "vertices": 42,
+    "edges": 120,
+    "degree_counts": {
+      "5": 23,
+      "6": 12,
+      "7": 4,
+      "8": 2,
+      "9": 1
+    },
+    "short_cycles_checked": {
+      "3": 80,
+      "4": 120,
+      "5": 263
+    },
+    "embedded_side_counts": [
+      {
+        "length": 3,
+        "smaller_side_vertices": 0,
+        "cycles": 80
+      },
+      {
+        "length": 4,
+        "smaller_side_vertices": 0,
+        "cycles": 120
+      },
+      {
+        "length": 5,
+        "smaller_side_vertices": 0,
+        "cycles": 240
+      },
+      {
+        "length": 5,
+        "smaller_side_vertices": 1,
+        "cycles": 23
+      }
+    ],
+    "allowed_singleton_five_separators": 23,
+    "vertex_deletion_forbidden_cycles": 0,
+    "embedded_forbidden_cycles": 0,
+    "first_forbidden": null
+  },
+  "geometry": {
+    "source_cubic_vertices": 80,
+    "selected_primal_pair": [
+      3,
+      25
+    ],
+    "recognized_p2_sites": 23,
+    "selected_inside_vertices": 8,
+    "selected_ordered_ports": [
+      [
+        20,
+        72
+      ],
+      [
+        53,
+        55
+      ],
+      [
+        54,
+        56
+      ],
+      [
+        73,
+        74
+      ],
+      [
+        16,
+        34
+      ],
+      [
+        17,
+        14
+      ]
+    ],
+    "selected_smaller_cubic_vertices": 76,
+    "strict_vertex_decrease": 4,
+    "opened_dual_vertices": 40,
+    "opened_dual_minimum_degree": 5,
+    "opened_dual_five_core_vertices": 40,
+    "opened_dual_degree_counts": {
+      "5": 25,
+      "6": 11,
+      "7": 2,
+      "8": 1,
+      "9": 1
+    },
+    "literal_inverse_rotation_checked": true
+  },
+  "independent_vertex_four_counts": {
+    "fields": 68618,
+    "path_fields": 22247,
+    "rim_fields": 28822
+  },
+  "selected_exterior": {
+    "complete": true,
+    "palette_normalized": true,
+    "exterior_vertices": 72,
+    "internal_edges": 105,
+    "ports": 6,
+    "fields": 68618,
+    "component_moves": 731198,
+    "nontrivial_moves": 727972,
+    "classes": 1,
+    "path_fields": 22247,
+    "rim_fields": 28822,
+    "classes_meeting_path": 1,
+    "failed_classes": 0,
+    "path_words": 48,
+    "rim_words": 75,
+    "common_words": 6
+  },
+  "exterior_sha256": "3e39d9fe045da0e1f87c67fe62f840f51e47a6fbc160c551203eedc3a5fca9be",
+  "source_sha256": {
+    "check_p2_persistent_core.py": "84563ae900a263a3b9105f0d5d4d6ff5af74c4f785447a6e8c1d9af97ce0110b",
+    "p2-persistent-core-input.json": "4756e621a9e1c220665eaf75d21d12ab2b3c77873ca65e9e1a26c40ebafeaf54",
+    "p2_kempe_classes.c": "c37e6c48ed44df3a108aa78d4dce728175604f2831c3d79cea6a3d01afd7bd79",
+    "check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "check_branched_corner_supply.py": "9089f34eb6de799f0b56f346856d2ff641c62d2ff525af2e37d80c099989b243",
+    "check_fullerene_l0_contract.py": "22bfc651cf18504a0db1e1bf6729c410eb353d194110e009e84b0359d14612c4",
+    "fullerene_patch_replacements.py": "e5a7eff337ec0e4a5310f174bf3674a586ad90a9ca2a85c7382bb31d9ff2902e",
+    "check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",
+    "check_stopped_six_port_geometry.py": "73a326670253a85cdb7457a5a184ae14555295fe25a7b249a60f4b53e51c76c7",
+    "check_stopped_row_c32_selector.py": "ab18bb167e3d844e91bc458e027b70beace14870594a843128ecea1d92cf87a8"
+  },
+  "limitations": [
+    "Only one selected exterior has its actual Kempe classes exhausted.",
+    "Vertex-four backtracking independently checks field and boundary-support counts, not the class partition.",
+    "Single-class success is not a proof of classwise repair or weaker P2 exclusion.",
+    "No unconditional catalogue removal or kernel-cost saving is claimed."
+  ]
+}

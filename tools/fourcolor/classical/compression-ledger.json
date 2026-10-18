@@ -10584,19 +10584,17 @@
   },
   "conditional_p2_law": {
     "status": "KERNEL_CHECKED_CONDITIONAL_P2_IMPLICATION; P2_LAW_OPEN",
-    "receipt": "p2-conditional-measurements.json",
-    "theorem": "FourColor.P2ConditionalCatalogue.fourColorTheorem_of_P2",
+    "receipt": "p2-replay62-measurements.json",
+    "theorem": "FourColor.P2Replay62.fourColorTheorem_of_P2",
     "unproved_hypothesis": "No minimal counterexample has adjacent pentagonal faces, read across the same actual edge.",
-    "reference_repair_certificates_retained_conditionally": 118,
-    "reference_repair_certificates_absent_conditionally": 515,
-    "recognition_entries_retained": 633,
+    "reference_repair_certificates_retained_conditionally": 62,
+    "reference_repair_certificates_absent_conditionally": 571,
+    "recognition_entries_retained": 69,
     "coverage_presentations_retained": 7,
     "rules_retained": 32,
-    "uniform_question_recognition_schemes": 1,
     "classification_checks_retained": 633,
-    "selected_grouped_imports": 65,
-    "certificate_bodies_in_selected_grouped_imports": 381,
-    "prospective_program_checked_certificate_target": 62,
+    "selected_grouped_imports": 35,
+    "certificate_bodies_in_selected_grouped_imports": 226,
     "prospective_program_receipt": "p2-pipeline-measurements.json",
     "internal_six_program_replay": "p2-internal6-stress-measurements.json",
     "unconditional_compression_credited": false,
@@ -10606,6 +10604,35 @@
     "universal_physical_classwise_repair_proved": false,
     "general_geometric_P2_occurrence_bridge_proved": true,
     "reference_geometric_supply_receipt": "p2-reference-rotation-measurements.json",
-    "reference_adjacent_pair_starting_field_and_essential_escape_supplied": true
+    "reference_adjacent_pair_starting_field_and_essential_escape_supplied": true,
+    "recognition_count_scope": "62 selected configuration-quiz inputs plus7 arity-indexed P2 inputs; ordinary rotations and symmetry storage remain.",
+    "imported_source_catalogue_entries": 633,
+    "original_all_633_quiz_correspondence_proof_retained": true,
+    "imported_but_logically_unused_certificate_bodies": 164,
+    "complete_62_conditional_kernel_assembly_proved": true,
+    "fresh_member_checks_in_conditional_endpoint": 35412,
+    "conditional_endpoint_uses_existing_619_shared_charge_checks": false,
+    "new_lean_source_bytes": 26209,
+    "compiled_proof_artifact_bytes": 84000704,
+    "sum_fresh_frontend_seconds_with_prepared_upstream": 6414.819,
+    "conditional_original_root_set_comparison": {
+      "existing_unconditional_original_roots": 629,
+      "common": 61,
+      "absent": 568,
+      "reintroduced_zero_based_indices": [
+        3
+      ],
+      "net_count_decrease": 567
+    },
+    "structural_recognition_scheme_endpoint": {
+      "theorem": "FourColor.P2ConditionalCatalogue.fourColorTheorem_of_P2",
+      "receipt": "p2-conditional-measurements.json",
+      "original_repair_roots": 118,
+      "reference_repair_roots_absent": 515,
+      "recognition_entries": 633,
+      "uniform_arbitrary_question_schemes": 1
+    },
+    "persistent_core_program_replay": "p2-persistent-core-measurements.json",
+    "program_checked_certificate_target": 62
   }
 }

@@ -1,19 +1,28 @@
 # Classical Four Colour sources and compression baseline
 
 The conditional P2 development separates a checked payoff from the open
-repair law. `P2ConditionalCatalogue.fourColorTheorem_of_P2` proves the
+repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
-that minimal counterexamples have no adjacent pentagonal faces. One uniform
-recognition-question argument excludes 515 catalogue quizzes under that
-hypothesis; the proof uses 118 independent classical repair certificates.
-The 633 recognition entries, 32 rules and original presentations remain.
-The selected upstream grouped imports still load other certificate bodies;
-no unconditional certificate or whole-proof kernel saving is credited.
+that minimal counterexamples have no adjacent pentagonal faces. Its exact
+logical closure has 62 original repair certificates. All seven changed
+presentations and 35,412 member checks have been kernel-replayed. The
+checker selects 62 configuration quizzes plus seven P2 quizzes; the source
+catalogue's 633 entries and decoding equality are still imported. The
+[receipt](p2-replay62-measurements.json) records proof transport, exact
+dependencies, imported-but-unused bodies, bytes and fresh frontend costs.
+No unconditional saving or whole-proof speedup is credited.
+
+The earlier `P2ConditionalCatalogue.fourColorTheorem_of_P2` remains a
+separate result: one uniform recognition-question argument excludes 515
+quizzes, leaving 118 original repairs while retaining the full recognition
+tree. Both conditional results leave P2 unproved. The unconditional
+assembly retains 629 original repair roots and its 619 shared charge checks;
+the latter sharing is not included in the 62-certificate replay.
 
 The [restricted-pipeline probe](p2_pipeline_probe.py) independently checks
 60 retained configurations for hubs 7–11 and the corrected 62-entry set for
 all seven hub arities. Its native Boolean evaluations are distinct from
-the small kernel controls and the conditional 118-certificate theorem.
+the small kernel controls and the complete conditional Lean theorems.
 Run `lake build p2PipelineProbe` in the classical package; the
 [receipt](p2-pipeline-measurements.json) records the exact selected indices
 and original-proof queries.
@@ -36,6 +45,18 @@ class and no failed repair; this does not establish universal classwise
 selection. A negative geometric control and independent Python/C colour
 controls are retained in the [receipt](p2-internal6-stress-measurements.json).
 Run `python3 tools/fourcolor/classical/check_p2_internal_six.py --check`.
+
+The [persistent-core test](check_p2_persistent_core.py) selects a more
+constrained admitted source: deleting its adjacent degree-five pair leaves
+all 40 remaining triangulation vertices at degree at least five. Literal
+opening and inverse rotation checks retain the six ordered ports. The
+exterior has 68,618 palette-normalized complete fields and one actual Kempe
+class, which meets the rim. Independent vertex-four backtracking, through
+the same anchored star and XOR edge observations, reproduces the total,
+22,247 path fields and 28,822 rim fields. It independently checks counts,
+not the class partition. This is one targeted finite test, with no universal
+repair claim. Run `python3 tools/fourcolor/classical/check_p2_persistent_core.py --check`;
+the [receipt](p2-persistent-core-measurements.json) pins its input and sources.
 
 The [exterior-cut law](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenTangleExteriorCutTransfer.lean)
 also applies to arbitrary sewn replacement cores. Its literal L0 consumer
