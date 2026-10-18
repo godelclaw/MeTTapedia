@@ -17992,6 +17992,35 @@ ordinary potential vorticity of the rescaled velocity. Smooth
 profile representation remains an assumption; constructing the
 weak ancient limit is a further obligation.
 
+The actual four-dimensional radial lift and its weak equation are
+checked in \texttt{CIVPotentialLift} and
+\texttt{CIVLiftedWeakEquation}. Set $s=|X|^2/2$, $X\in\mathbb R^4$,
+$q=\widetilde Q(s,Z,\tau)$ and
+$\mathcal B=(-X\widetilde b,\widetilde w)$. Then
+\[
+ \Delta_Xq=2s\widetilde Q_{ss}+4\widetilde Q_s,\qquad
+ d:=\operatorname{div}_{X,Z}\mathcal B
+ =\bigl(\widetilde w_Z-2\widetilde b
+           -2s\widetilde b_s\bigr)-2\widetilde b.
+\]
+Physical incompressibility removes the parenthesized defect, leaving
+$d=-2\widetilde b$. For every compact smooth test $\phi$,
+with no radial restriction on its angular dependence, the checked identity is
+\[
+ \int\Bigl[q\bigl(\phi_\tau+\mathcal B\cdot\nabla\phi+d\phi
+                   +\Delta_X\phi+\delta^2\phi_{ZZ}\bigr)
+       -\widetilde a^{\,2}\phi_Z\Bigr]
+ =-\int\phi\,\mathcal R,
+\]
+where $\mathcal R$ is the complete rescaled scalar residual.
+Both integrals use space-time measure. In a forced solution this residual
+retains the force; it has not been discarded by integration by parts.
+The unforced consumer derives $\mathcal R=0$ from the original Cartesian
+momentum and divergence equations on the test's time domain. The lift
+is smooth across the axis under the supplied globally smooth profile
+extensions, so there is no unaccounted axis boundary term. These statements
+do not construct local profile extensions or an ancient limit.
+
 \paragraph{How circulation removes the nonlinear source.}
 Partial regularity supplies a regular annulus, and a maximum principle
 for $\Gamma=ru_\theta$ gives $|\Gamma|\le C_\Gamma$ on an interior
@@ -18079,7 +18108,7 @@ with $Z\in\mathbb R$. Compactness gives a strong limit for this
 scalar and only a weak-* limit for the drift. Their product must be
 passed to the limit using those distinct modes of convergence.
 The lifted drift $B=(VX/R,W)$ has
-$\operatorname{div}_{X,Z}B=2V/R$, not zero. The exact divergence term
+$\operatorname{div}_{X,Z}B=2V/R$. The exact divergence term
 in the scalar equation accounts for this.
 The limiting equation is
 \[
@@ -18577,9 +18606,14 @@ and polynomial velocity bounds remain PDE obligations.
 the Cartesian residual for smooth profiles. \texttt{CIVPotentialRescaling}
 proves the exact derivative and diffusion scaling, an actual unforced
 equation consumer including the axis, and agreement with the controlled
-swirl source almost everywhere. The four-dimensional weak-equation
-lift, compactness and convergence of the drift--scalar products are
-not conclusions of these profile identities.
+swirl source almost everywhere. \texttt{CIVPotentialLift} constructs
+the four-dimensional radial lift, its genuine differential operators
+and its weak divergence. \texttt{CIVLiftedWeakEquation} derives the
+complete weak residual identity for arbitrary compact smooth tests
+and an actual Cartesian unforced equation consumer on a time domain.
+The profiles have supplied global smooth extensions; constructing them
+from local physical fields, ancient compactness and convergence of the
+drift--scalar products remain separate obligations.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
@@ -18627,7 +18661,7 @@ Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
 Lemma 3.3 & Weak comparison with partial diffusion & Sobolev-data open-interval comparison, ancient vanishing and continuous traces in Lean; application to NS limits open \\
-Section 4; Remark 5.2 & Ancient limits; source removal & Cartesian profile equation, anisotropic scaling, lifted source decay and final meridional calculus in Lean; original bounds, weak lift and compactness open \\
+Section 4; Remark 5.2 & Ancient limits; source removal & Cartesian profile equation, scaling, actual weak lift, source decay and meridional calculus in Lean; local profiles, original bounds and compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
 Appendix A & Properties of the OpenAI construction & Manuscript deductions; pinned Lean witness identification open \\

@@ -5,6 +5,7 @@ import MettapediaNS.CIVMeridionalRigidity
 import MettapediaNS.CIVSwirlSource
 import MettapediaNS.CIVSwirlRescaling
 import MettapediaNS.CIVPotentialRescaling
+import MettapediaNS.CIVLiftedWeakEquation
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
 import MettapediaNS.CIVSmoothedTimeBound
@@ -1698,6 +1699,30 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.rescaled_swirl_eq_profile
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.lifted_source_eq_profile_sq
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.lifted_source_ae_eq_profile_sq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.LiftSpace
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.radialEnergy
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.profileAt
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.radialDirection
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.axialDirection
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.lift_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.lift_slice_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.fderiv_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.radial_directional_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.axial_directional_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.deriv_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.radial_second_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.radial_laplacian_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.drift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.drift_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.drift_transport_lift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.lifted_residual_eq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.drift_divergence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialLift.hasWeakDivergence_drift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.liftedDivergence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.weakIntegrand
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.weak_residual_identity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.rescaled_unforced_weak_equation
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.finite_axis_rigidity
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalRigidity.receding_axis_rigidity
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVTransportCommutator.transportCommutator_eq_integral

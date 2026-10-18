@@ -59,8 +59,19 @@ coefficient `δ²`, and the residual scales by `λ⁵ δ`. The rescaled scalar i
 `-δ² ∂Z B̃ - ∂s Ũ`, with `s = R²/2`; it is not the ordinary vorticity of
 the rescaled velocity. Its quadratic swirl source equals the previously
 controlled lifted source almost everywhere, including the axis as a null
-set. Smooth profile representation is a hypothesis. The four-dimensional
-weak-equation lift and the passage to ancient limits remain separate steps.
+set. `CIVPotentialLift` constructs the actual smooth lift across the axis
+and proves its radial Laplacian and weak drift divergence against all
+compact C1 tests. The lifted divergence is the physical divergence defect
+minus `2 B`; physical incompressibility retains the latter term.
+`CIVLiftedWeakEquation` derives the complete adjoint identity against
+arbitrary compact smooth space-time tests, retaining axial viscosity and
+the quadratic swirl source. Its unforced consumer starts from the
+Cartesian momentum and divergence equations on the prescribed time
+domain. Viscosity one and globally smooth profile extensions are explicit
+hypotheses. The residual identity retains a nonzero force as a residual;
+the physical zero-residual consumer is unforced. Local profile construction,
+ancient compactness and convergence of drift--scalar products remain open
+formal steps. No limiting weak equation is assumed to follow already.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
