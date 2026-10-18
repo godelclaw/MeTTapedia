@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "evidence": "Independent finite program replay; no Lean P2 or coverage theorem.",
+  "scope": "All short cycles and all P2 geometries in one input; exact Kempe classes at one selected site.",
+  "sources": [
+    {
+      "work": "Robertson, Sanders, Seymour and Thomas, The Four-Colour Theorem (1997)",
+      "location": "Section 2: internal six-connectivity",
+      "url": "https://thomas.math.gatech.edu/PAP/fc.pdf"
+    },
+    {
+      "work": "Brinkmann, Goedgebeur and McKay, The Generation of Fullerenes",
+      "location": "arXiv:1207.7010v2, Figures 1 and 2; following Hasheminezhad, Fleischner and McKay (2008)",
+      "url": "https://arxiv.org/abs/1207.7010v2"
+    }
+  ],
+  "admission": {
+    "icosahedron": {
+      "admitted": true,
+      "vertices": 12,
+      "edges": 30,
+      "degree_counts": {
+        "5": 12
+      },
+      "short_cycles_checked": {
+        "3": 20,
+        "4": 30,
+        "5": 72
+      },
+      "embedded_side_counts": [
+        {
+          "length": 3,
+          "smaller_side_vertices": 0,
+          "cycles": 20
+        },
+        {
+          "length": 4,
+          "smaller_side_vertices": 0,
+          "cycles": 30
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 0,
+          "cycles": 60
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 1,
+          "cycles": 12
+        }
+      ],
+      "allowed_singleton_five_separators": 12,
+      "vertex_deletion_forbidden_cycles": 0,
+      "embedded_forbidden_cycles": 0,
+      "first_forbidden": null
+    },
+    "degree_eight_control": {
+      "admitted": true,
+      "vertices": 42,
+      "edges": 120,
+      "degree_counts": {
+        "5": 23,
+        "6": 11,
+        "7": 5,
+        "8": 3
+      },
+      "short_cycles_checked": {
+        "3": 80,
+        "4": 120,
+        "5": 263
+      },
+      "embedded_side_counts": [
+        {
+          "length": 3,
+          "smaller_side_vertices": 0,
+          "cycles": 80
+        },
+        {
+          "length": 4,
+          "smaller_side_vertices": 0,
+          "cycles": 120
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 0,
+          "cycles": 240
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 1,
+          "cycles": 23
+        }
+      ],
+      "allowed_singleton_five_separators": 23,
+      "vertex_deletion_forbidden_cycles": 0,
+      "embedded_forbidden_cycles": 0,
+      "first_forbidden": null
+    },
+    "separating_five_negative_control": {
+      "admitted": false,
+      "vertices": 17,
+      "edges": 45,
+      "degree_counts": {
+        "5": 12,
+        "6": 5
+      },
+      "short_cycles_checked": {
+        "3": 30,
+        "4": 45,
+        "5": 103
+      },
+      "embedded_side_counts": [
+        {
+          "length": 3,
+          "smaller_side_vertices": 0,
+          "cycles": 30
+        },
+        {
+          "length": 4,
+          "smaller_side_vertices": 0,
+          "cycles": 45
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 0,
+          "cycles": 90
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 1,
+          "cycles": 12
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 6,
+          "cycles": 1
+        }
+      ],
+      "allowed_singleton_five_separators": 12,
+      "vertex_deletion_forbidden_cycles": 1,
+      "embedded_forbidden_cycles": 1,
+      "first_forbidden": {
+        "cycle": [
+          0,
+          4,
+          10,
+          6,
+          7
+        ],
+        "side_vertices": [
+          6,
+          6
+        ]
+      }
+    }
+  },
+  "geometry": {
+    "source_cubic_vertices": 80,
+    "source_face_counts": {
+      "5": 23,
+      "6": 11,
+      "7": 5,
+      "8": 3
+    },
+    "recognized_p2_sites": 25,
+    "all_complete_rotations_roundtrip": true,
+    "all_exteriors_connected": true,
+    "strict_vertex_decrease_per_site": 4,
+    "selected_primal_pair": [
+      3,
+      25
+    ],
+    "selected_smaller_cubic_vertices": 76,
+    "selected_exterior_vertices": 72,
+    "selected_vertex_four_core_size": 39
+  },
+  "normalization_control": {
+    "python": {
+      "palette_normalized_fields": 24,
+      "classes": [
+        {
+          "fields": 24,
+          "meets_path": true,
+          "meets_rim": true
+        }
+      ],
+      "nontrivial_normalized_moves": 148
+    },
+    "c_normalized": {
+      "complete": true,
+      "palette_normalized": true,
+      "exterior_vertices": 12,
+      "internal_edges": 15,
+      "ports": 6,
+      "fields": 24,
+      "component_moves": 156,
+      "nontrivial_moves": 148,
+      "classes": 1,
+      "path_fields": 8,
+      "rim_fields": 10,
+      "classes_meeting_path": 1,
+      "failed_classes": 0,
+      "path_words": 48,
+      "rim_words": 75,
+      "common_words": 6
+    },
+    "c_labelled": {
+      "complete": true,
+      "palette_normalized": false,
+      "exterior_vertices": 12,
+      "internal_edges": 15,
+      "ports": 6,
+      "fields": 144,
+      "component_moves": 936,
+      "nontrivial_moves": 936,
+      "classes": 1,
+      "path_fields": 48,
+      "rim_fields": 60,
+      "classes_meeting_path": 1,
+      "failed_classes": 0,
+      "path_words": 48,
+      "rim_words": 75,
+      "common_words": 6
+    },
+    "incomplete_cap_rejected": true
+  },
+  "selected_exterior": {
+    "complete": true,
+    "palette_normalized": true,
+    "exterior_vertices": 72,
+    "internal_edges": 105,
+    "ports": 6,
+    "fields": 84214,
+    "component_moves": 934208,
+    "nontrivial_moves": 931220,
+    "classes": 1,
+    "path_fields": 23732,
+    "rim_fields": 31246,
+    "classes_meeting_path": 1,
+    "failed_classes": 0,
+    "path_words": 48,
+    "rim_words": 75,
+    "common_words": 6
+  },
+  "limitations": [
+    "Only one of the 25 admitted P2 sites has its colouring classes enumerated.",
+    "One observed exterior class does not prove classwise repair in other exteriors.",
+    "No universal repair, configuration removal or kernel-cost saving is claimed."
+  ],
+  "source_sha256": {
+    "check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "p2_kempe_classes.c": "c37e6c48ed44df3a108aa78d4dce728175604f2831c3d79cea6a3d01afd7bd79",
+    "p2-internal6-stress-input.json": "570a9bfb04e9f4202477195bff42f69e9d2670c5d4e73c4d2e419c0950d4e4be",
+    "check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "check_branched_corner_supply.py": "9089f34eb6de799f0b56f346856d2ff641c62d2ff525af2e37d80c099989b243",
+    "check_fullerene_l0_contract.py": "22bfc651cf18504a0db1e1bf6729c410eb353d194110e009e84b0359d14612c4",
+    "fullerene_patch_replacements.py": "e5a7eff337ec0e4a5310f174bf3674a586ad90a9ca2a85c7382bb31d9ff2902e",
+    "check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",
+    "check_stopped_six_port_geometry.py": "73a326670253a85cdb7457a5a184ae14555295fe25a7b249a60f4b53e51c76c7",
+    "check_stopped_row_c32_selector.py": "ab18bb167e3d844e91bc458e027b70beace14870594a843128ecea1d92cf87a8"
+  }
+}

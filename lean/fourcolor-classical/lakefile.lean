@@ -1929,3 +1929,44 @@ target kernelCapEdgeWitnesses pkg : Unit := do
         "StripCapEdgeAudit"]
       cwd := pkg.dir
       env := env }
+
+/-- Replay adjacent-pentagon recognition and its conditional exclusion consumer. -/
+target kernelP2Conditional pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-conditional",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "P2Conditional", "P2ConditionalQuestion", "P2ConditionalKernel",
+        "P2ConditionalAudit", "P2ConditionalCatalogue", "P2ConditionalCertificates",
+        "P2ConditionalCatalogueAudit"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Reproduce the restricted-checker measurements and small kernel controls. -/
+target p2PipelineProbe pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/p2_pipeline_probe.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-pipeline-probe"]
+      cwd := pkg.dir
+      env := env }
+
+/-- Benchmark checked proof-term transport to the restricted P2 checker. -/
+target kernelP2ReplayPrototype pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/p2-replay-prototype",
+        "--library-output", ".lake/build/lib/lean", "--modules", "P2ReplayPrototype"]
+      cwd := pkg.dir
+      env := env }

@@ -5,6 +5,7 @@ import Mettapedia.GraphTheory.FourColor.OpenTangleVertexOccurrence
 import Mettapedia.GraphTheory.FourColor.TwoDiamondBoundaryElimination
 import Mettapedia.GraphTheory.FourColor.RotationConservedFacePotential
 import Mettapedia.GraphTheory.FourColor.OpenTangleBoundaryHub
+import Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransferAudit
 import Mettapedia.GraphTheory.FourColor.PaddedCycleCapAudit
 import Mettapedia.GraphTheory.FourColor.PaddedCycleCapPhysicalAudit
 import Mettapedia.GraphTheory.FourColor.PaddedCycleCapRecognitionAudit

@@ -1,5 +1,49 @@
 # Classical Four Colour sources and compression baseline
 
+The conditional P2 development separates a checked payoff from the open
+repair law. `P2ConditionalCatalogue.fourColorTheorem_of_P2` proves the
+reference's real-plane Four Colour statement under the explicit hypothesis
+that minimal counterexamples have no adjacent pentagonal faces. One uniform
+recognition-question argument excludes 515 catalogue quizzes under that
+hypothesis; the proof uses 118 independent classical repair certificates.
+The 633 recognition entries, 32 rules and original presentations remain.
+The selected upstream grouped imports still load other certificate bodies;
+no unconditional certificate or whole-proof kernel saving is credited.
+
+The [restricted-pipeline probe](p2_pipeline_probe.py) independently checks
+60 retained configurations for hubs 7–11 and the corrected 62-entry set for
+all seven hub arities. Its native Boolean evaluations are distinct from
+the small kernel controls and the conditional 118-certificate theorem.
+Run `lake build p2PipelineProbe` in the classical package; the
+[receipt](p2-pipeline-measurements.json) records the exact selected indices
+and original-proof queries.
+
+The [bounded replay prototype](../../../lean/fourcolor-classical/MettapediaFourColor/P2ReplayPrototype.lean)
+rechecks actual source proof terms after substituting the exact 62-entry
+checker. It retains all checker-dependent type and value dependencies,
+with synchronous kernel checking and a rejected wrong-checker control.
+Only two small roots were replayed; the
+[cost receipt](p2-replay-prototype-measurements.json) separates those checks
+from metadata-only estimates for the complete presentations.
+
+The [internal-six replay](check_p2_internal_six.py) checks geometric admission
+by both short-cycle deletion and actual embedded sides. All 25 adjacent
+pentagon occurrences in its 80-vertex cubic input have complete rotation
+roundtrips and strict four-vertex reduction. At one selected site it checks
+all 84,214 exterior colourings modulo palette renaming and every current
+two-colour component, including closed components. The exterior has one
+class and no failed repair; this does not establish universal classwise
+selection. A negative geometric control and independent Python/C colour
+controls are retained in the [receipt](p2-internal6-stress-measurements.json).
+Run `python3 tools/fourcolor/classical/check_p2_internal_six.py --check`.
+
+The [exterior-cut law](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenTangleExteriorCutTransfer.lean)
+also applies to arbitrary sewn replacement cores. Its literal L0 consumer
+retains one actual complete colouring and the shared component junction.
+Only the cut cardinality is transferred; cyclic shores and successful
+selection remain separate obligations. The
+[receipt](p2-cut-transfer-measurements.json) records the checked scope.
+
 The [native selection audit](l0-native-selection-status.json) records the
 unresolved universal L0 contract separately from the completed classical
 proof and its compression. Eleven named theorem bindings and four saved

@@ -1,0 +1,52 @@
+{
+  "schema": 1,
+  "evidence": "KERNEL_CHECKED_EXTERIOR_CUT_TRANSPORT; P2_SELECTION_OPEN",
+  "theorem": "Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransfer.exterior_boundary_card_eq",
+  "statement": "For any two open cores sewn to the same exterior, every vertex shore wholly in that exterior has the same edge-boundary cardinality.",
+  "formula": "Exterior interior-edge cut plus the number of exterior ports based in the shore.",
+  "core_carriers_may_differ": true,
+  "parallel_edge_identities_preserved": true,
+  "face_length_hypotheses": false,
+  "planarity_hypothesis_for_identity": false,
+  "literal_consumer": "OpenTangleExteriorCutTransfer.l0_exterior_boundary_card_eq",
+  "actual_shared_component_consumer": "OpenTangleExteriorCutTransfer.closed_component_junction_cut_transfer",
+  "shared_witness": "The same complete source colouring, the actual closed exterior switch component, and any second component of that colouring; the after-field is the actual switch.",
+  "reused_laws": [
+    "BoundarySmallCutProfile.cutSize_glue",
+    "GoertzelV24CompositeSeamMultigraph.compositeIso",
+    "L0ClosedCycleSourceLift.closed_component_is_single_source_switch"
+  ],
+  "audit": {
+    "roots": 8,
+    "declarations": 7097,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "gates": [
+    "lake build Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransferAudit",
+    "lake build FourColorLane Mettapedia.GraphTheory.FourColor.ResearchCheckpoint"
+  ],
+  "new_module_frontend_seconds": 3.6,
+  "new_audit_frontend_seconds": 8.3,
+  "limitations": [
+    "Only exterior-supported shores transfer by this theorem.",
+    "Cyclicity of either shore is not established.",
+    "A transferred even cut of size six does not contradict internal six-connectivity.",
+    "No successful selection, catalogue reduction or runtime saving is claimed."
+  ],
+  "sources": [
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransfer",
+      "bytes": 11018,
+      "sha256": "750fa776188f3657908cd7a351cc397e47e82fa8b0f042a99ef73bc67888a013"
+    },
+    {
+      "module": "Mettapedia.GraphTheory.FourColor.OpenTangleExteriorCutTransferAudit",
+      "bytes": 3163,
+      "sha256": "531e32d62dfebdd6cb24335945cc43ec1e0469d33f734f1749face134a915fba"
+    }
+  ]
+}

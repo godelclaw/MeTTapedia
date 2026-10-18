@@ -1,6 +1,24 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 17 October 2026. Original complete assembly: `b99eaf006`.
+Updated 18 October 2026. Original complete assembly: `b99eaf006`.
+The [conditional P2 theorem](../../../lean/fourcolor-classical/MettapediaFourColor/P2ConditionalCertificates.lean)
+now proves the real-plane Four Colour statement from the explicit,
+unproved adjacent-pentagon exclusion law. One structural recognition
+argument handles 515 quizzes; exactly 118 independent reference repair
+certificates remain in its logical dependency closure. All 633 recognition
+entries and the original discharging presentations remain. The
+[receipt](../../../tools/fourcolor/classical/p2-conditional-measurements.json)
+separates those dependencies from the grouped imports still loaded and
+from the unchanged unconditional proof. A prospective 62-certificate
+checker passes the original Boolean obligations in a separate program
+replay; its complete Lean assembly remains open.
+
+The stronger physical L0 law is being tested on the exteriors of internally
+six-connected triangulations, allowing larger faces in the cubic dual.
+The [bounded replay](../../../tools/fourcolor/classical/p2-internal6-stress-measurements.json)
+checks exact geometry and one complete 84,214-field exterior orbit in that
+domain. Its single-class success is not a universal selection theorem.
+
 The [native selection audit](../../../tools/fourcolor/classical/l0-native-selection-status.json)
 records the exact open statement, supplied geometry, scoped repairs and
 the limits of the saved counterexamples and literature results.

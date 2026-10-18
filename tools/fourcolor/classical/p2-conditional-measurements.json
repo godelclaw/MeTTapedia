@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "KERNEL_CHECKED_CONDITIONAL_P2_IMPLICATION; P2_LAW_OPEN",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorem": "FourColor.P2ConditionalCatalogue.fourColorTheorem_of_P2",
+  "statement": "P2Conditional.P2Law \u2192 FourColorTheorem",
+  "unproved_hypothesis": "No minimal counterexample has adjacent pentagonal faces, read across the same actual edge.",
+  "stronger_classwise_L0_law_proved": false,
+  "strong_classwise_to_weak_P2_recognition_bridge_proved": false,
+  "logical_dependency_counts": {
+    "individual_reference_repair_certificates": 118,
+    "reference_repair_certificates_absent": 515,
+    "reference_configuration_recognition_entries_retained": 633,
+    "original_hub_presentations_retained": 7,
+    "published_rule_labels_retained": 32,
+    "whole_reference_catalogue_reducibility_theorem_used": false,
+    "complete_unconditional_four_colour_theorem_used": false
+  },
+  "uniform_argument": "Structural recursion on arbitrarily nested complete recognition questions; every accepted pair transports actual common fitted observations.",
+  "retained_finite_obligations": [
+    "One kernel-checked classification of all633 existing recognition quizzes",
+    "118explicit reference repair witnesses and index/identity checks",
+    "All original recognition correctness and coverage presentations"
+  ],
+  "import_scope": {
+    "direct_upstream_repair_group_imports": 65,
+    "original_direct_group_imports": 172,
+    "independent_repair_bodies_in_selected_groups": 381,
+    "logically_unused_bodies_loaded_in_selected_groups": 263,
+    "physical_import_pruning_complete": false
+  },
+  "unconditional_assembly": {
+    "configurations": 633,
+    "original_repair_certificate_dependencies": 629,
+    "charge_checks_replaced": 619,
+    "published_rule_labels": 32,
+    "additional_certificate_or_configuration_removal_credited": 0
+  },
+  "prospective_smaller_checker": {
+    "conditional_certificate_target": 62,
+    "kernel_assembled": false,
+    "program_receipt": "p2-pipeline-measurements.json"
+  },
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "native_code_generation": false,
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "build_command": "lake build kernelP2Conditional",
+  "fresh_module_frontend_seconds": 56.049,
+  "new_module_source_bytes": 45359,
+  "new_module_olean_bytes": 2050264,
+  "whole_proof_kernel_seconds_saved_credited": 0,
+  "whole_proof_source_or_artifact_bytes_saved_credited": 0,
+  "modules": [
+    {
+      "module": "MettapediaFourColor.P2Conditional",
+      "source_sha256": "6532c53e7f74ee9c5f1868680760ea9707e4902162a12e267f2adcf219494b85",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.62,
+      "olean_bytes": 225936,
+      "olean_sha256": "d52e222f5c43ccf67610c3de07f31c1992a6757d16255da24020839e85f285f4"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalQuestion",
+      "source_sha256": "6ab6c8bd5f255311abe0cff2a3cd0f5c28b5d7a60879c411e0e5820beece2ffa",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.347,
+      "olean_bytes": 315448,
+      "olean_sha256": "04f544e6d2c4b992bfd74940e1187cbd84f6d8712a3295ad294992dfe72a54f8"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalKernel",
+      "source_sha256": "296b4191d2663bd828a46e87994955e96d0162d5f38fc6548e70931a969f0345",
+      "exit_code": 0,
+      "frontend_wall_seconds": 2.417,
+      "olean_bytes": 86912,
+      "olean_sha256": "3b1fb2e12baae2e547b8fb5a024362f383ad2e22899626db0dbaccf6732872e5"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalAudit",
+      "source_sha256": "e11cdc435b452a111d141edd20f6dbef0ef25b025e0db38caf031d9ffc033a87",
+      "exit_code": 0,
+      "frontend_wall_seconds": 9.88,
+      "olean_bytes": 34616,
+      "olean_sha256": "4875336444a74ae2466c65d889f5c0339ea24d5da2ad5bd2a7691825dec0ab12"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalCatalogue",
+      "source_sha256": "db6c7236cc4494b0dd257a49d8c4707f962575fbfa61fa7e1c19b7e2ff3080a3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 12.93,
+      "olean_bytes": 312376,
+      "olean_sha256": "d54df8088aa61a37f433981b05dcab1baa60be962fa0e8aef25804eb71b992fe"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalCertificates",
+      "source_sha256": "b428caaf06378b0213026a84c21958ca750511c1fa3c04758a05271c79270919",
+      "exit_code": 0,
+      "frontend_wall_seconds": 16.097,
+      "olean_bytes": 1071792,
+      "olean_sha256": "2ea7bee7c00267802504245c2308b03b4ce78712a26639aad7e3eb1491d293eb"
+    },
+    {
+      "module": "MettapediaFourColor.P2ConditionalCatalogueAudit",
+      "source_sha256": "dd24331d46b3f26d10d0eb31d62e5bf811fb27e45cf1d09481d7a8a0f986d7f4",
+      "exit_code": 0,
+      "frontend_wall_seconds": 7.758,
+      "olean_bytes": 3184,
+      "olean_sha256": "bc2085ef5f786cf095e7d7f3da9d7781d8188b7be9f2bdc42427856f5763b540"
+    }
+  ],
+  "limitations": [
+    "The conditional theorem does not proveP2 or the strong classwise repair law.",
+    "All633recognition entries and original coverage mathematics remain.",
+    "The existing unconditional classical theorem is unchanged.",
+    "Freshmodule times use prepared upstream artifacts; no whole-proof benchmark is claimed."
+  ]
+}

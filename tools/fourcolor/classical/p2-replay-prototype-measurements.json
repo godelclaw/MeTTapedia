@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "module": {
+    "module": "MettapediaFourColor.P2ReplayPrototype",
+    "source_sha256": "f12b27b85f708c5b75332ffa25e28b60f9b7918c23dfef555893ecb9d0bf57bc",
+    "exit_code": 0,
+    "frontend_wall_seconds": 15.303,
+    "olean_bytes": 546624,
+    "olean_sha256": "8453c7d2032638ee2f8e5a8eee4ebc8f885adb3c65a0e403157c032f6f55b9a3"
+  },
+  "source": "lean/fourcolor-classical/MettapediaFourColor/P2ReplayPrototype.lean",
+  "build_target": "kernelP2ReplayPrototype",
+  "native_code_generation": false,
+  "status": "bounded checked proof-term transport; complete 62-certificate endpoint not assembled",
+  "retained_configuration_indices_zero_based": [
+    3,
+    6,
+    12,
+    13,
+    16,
+    17,
+    20,
+    21,
+    22,
+    35,
+    36,
+    46,
+    48,
+    49,
+    57,
+    58,
+    72,
+    73,
+    74,
+    75,
+    94,
+    95,
+    96,
+    97,
+    100,
+    101,
+    102,
+    103,
+    109,
+    115,
+    136,
+    140,
+    141,
+    142,
+    144,
+    151,
+    177,
+    182,
+    183,
+    184,
+    186,
+    188,
+    189,
+    191,
+    197,
+    199,
+    217,
+    218,
+    222,
+    223,
+    228,
+    255,
+    280,
+    297,
+    333,
+    355,
+    358,
+    379,
+    380,
+    381,
+    393,
+    457
+  ],
+  "semantic_solver": "FourColor.P2Conditional.solver FourColor.P2ReplayPrototype.retained",
+  "kernel_checked_roots": [
+    "FourColor.c6_28_2",
+    "FourColor.s7_step23"
+  ],
+  "changed_declarations_including_checker_seed": 16,
+  "copied_and_rechecked_declarations": 15,
+  "dependency_scope": "Both type and value dependencies, recursively, with full opaque theorem values",
+  "synchronous_kernel_checking": true,
+  "kernel_skip_option_rejected": true,
+  "exact_solver_equality_proved": true,
+  "retained_count_and_strict_index_order_proved": true,
+  "copied_declaration_times": [
+    {
+      "declaration": "FourColor.c6_28_2._proof_1",
+      "kernel_wall_milliseconds": 2436
+    },
+    {
+      "declaration": "FourColor.c6_28_2",
+      "kernel_wall_milliseconds": 1
+    },
+    {
+      "declaration": "FourColor.c7_22_2._proof_1",
+      "kernel_wall_milliseconds": 17
+    },
+    {
+      "declaration": "FourColor.c7_22_2",
+      "kernel_wall_milliseconds": 1
+    },
+    {
+      "declaration": "FourColor.c7_22_5._proof_1",
+      "kernel_wall_milliseconds": 670
+    },
+    {
+      "declaration": "FourColor.c7_22_5",
+      "kernel_wall_milliseconds": 0
+    },
+    {
+      "declaration": "FourColor.c7_22_1._proof_1",
+      "kernel_wall_milliseconds": 18
+    },
+    {
+      "declaration": "FourColor.c7_22_1",
+      "kernel_wall_milliseconds": 0
+    },
+    {
+      "declaration": "FourColor.c7_22_4._proof_1",
+      "kernel_wall_milliseconds": 693
+    },
+    {
+      "declaration": "FourColor.c7_22_4",
+      "kernel_wall_milliseconds": 0
+    },
+    {
+      "declaration": "FourColor.c7_22_3._proof_1",
+      "kernel_wall_milliseconds": 18
+    },
+    {
+      "declaration": "FourColor.c7_22_3",
+      "kernel_wall_milliseconds": 0
+    },
+    {
+      "declaration": "FourColor.f7_22",
+      "kernel_wall_milliseconds": 1
+    },
+    {
+      "declaration": "FourColor.succeed_by_hubcap7",
+      "kernel_wall_milliseconds": 0
+    },
+    {
+      "declaration": "FourColor.s7_step23",
+      "kernel_wall_milliseconds": 2
+    }
+  ],
+  "audited_exports": {
+    "degree6_member": [
+      "propext",
+      "Quot.sound"
+    ],
+    "degree7_step": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "degree7_step_of_law": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "forbidden_dependency_audit": [
+    "original checker",
+    "original checker-dependent facts",
+    "original complete Four Colour theorem",
+    "original complete reducibility proof"
+  ],
+  "negative_control": {
+    "proposal_certificate_count": 64,
+    "source_root": "FourColor.c6_28_2",
+    "result": "kernel_type_mismatch",
+    "rejected_declarations_installed": false
+  },
+  "projection_profiles": [
+    {
+      "root": "FourColor.exclude5",
+      "mode": "dependency_metadata_only",
+      "reachable_declarations": 11500,
+      "changed_declarations_including_checker_seed": 87,
+      "member_checks": 30,
+      "member_proof_auxiliaries": 30,
+      "fit_theorems": 10,
+      "presentation_steps": 14,
+      "root_replayed": false
+    },
+    {
+      "root": "FourColor.exclude6",
+      "mode": "dependency_metadata_only",
+      "reachable_declarations": 14606,
+      "changed_declarations_including_checker_seed": 1829,
+      "member_checks": 708,
+      "member_proof_auxiliaries": 708,
+      "fit_theorems": 236,
+      "presentation_steps": 174,
+      "root_replayed": false
+    },
+    {
+      "root": "FourColor.exclude7",
+      "mode": "dependency_metadata_only",
+      "reachable_declarations": 49699,
+      "changed_declarations_including_checker_seed": 27404,
+      "member_checks": 11763,
+      "member_proof_auxiliaries": 11763,
+      "fit_theorems": 1991,
+      "presentation_steps": 1878,
+      "root_replayed": false
+    }
+  ],
+  "unproved": [
+    "P2 repair law",
+    "all seven presentations for the 62-certificate solver",
+    "complete conditional Four Colour endpoint using only these 62 certificates"
+  ]
+}

@@ -1,5 +1,34 @@
 # Classical Four Colour and compositional reconstruction
 
+The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2ConditionalCertificates.lean)
+proves `P2Law → FourColorTheorem`. Here `P2Law` is the explicit, unproved
+claim that a minimal counterexample has no adjacent pentagonal faces.
+One [structural question law](MettapediaFourColor/P2ConditionalQuestion.lean)
+handles 515 of the reference's 633 configuration quizzes. The theorem's
+logical dependency closure uses exactly 118 individual classical repair
+certificates; all 633 recognition entries and the original discharging
+presentations remain. Existing upstream grouped imports still contain
+other certificates, so this is not a package-size or full-replay saving.
+The unconditional complete assembly remains separate, with 629 original
+certificate dependencies. Run `lake build kernelP2Conditional` for the
+conditional theorem and its dependency audits.
+
+The [pipeline probe](../../tools/fourcolor/classical/p2_pipeline_probe.py)
+checks a prospective smaller retained set: 60 configurations for hubs 7–11,
+and two additional configurations for hubs 5–6. These are program checks
+of the original presentation's Boolean obligations, with separate small
+kernel controls; a full conditional 62-certificate assembly is not yet
+claimed. Run `lake build p2PipelineProbe`. The stronger classwise six-port
+L0 repair law and its general geometric recognition bridge remain open.
+
+The [bounded proof-term replay](MettapediaFourColor/P2ReplayPrototype.lean)
+checks one degree-six member and one complete degree-seven presentation
+step against that exact 62-entry solver. Fifteen dependent declarations are
+checked again by the kernel; a negative control rejects the insufficient
+64-entry proposal. Run `lake build kernelP2ReplayPrototype`. The complete
+seven-presentation replay is separate work, with its cost exposed in the
+[receipt](../../tools/fourcolor/classical/p2-replay-prototype-measurements.json).
+
 The [universal transfer cap](MettapediaFourColor/ChargeCapFive.lean) now
 supplies every five-unit single-edge bound in the degree-eleven presentation.
 This reuses the reference's existing theorem: incoming charge is at most

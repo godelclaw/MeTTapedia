@@ -61,12 +61,62 @@ member checks fall from $509$ to $234$. Together the classical shared laws
 now replace $619$ independent charge computations. All $633$ coverage
 configurations remain.
 
-The immediate unresolved step is a global colouring-repair statement for
-the six-port $L_0$ construction. One must choose a successful colouring
-inside the \emph{given} exterior Kempe class, while retaining the actual
-shared witness. Section~\ref{sec:current-l0-class-selection} states that
-contract, the new uniform transport theorem and the failed selectors.
-Proving transport through a piece does not supply that successful choice.
+\begin{samepage}
+The open six-port $L_0$ step is to find a successful colouring in the
+\emph{given} exterior Kempe class, retaining its actual witness.
+Section~\ref{sec:current-l0-class-selection} states the exact contract,
+transport results and failed selectors. Transport alone does not supply
+a successful choice.\par
+\end{samepage}
+
+\begin{samepage}
+\subsection{The adjacent-pentagon law has a verified conditional payoff}
+
+Write P2 for the claim that a minimal counterexample contains no adjacent
+pentagonal faces, equivalently no adjacent degree-five vertices in its
+triangulated dual. Lean proves
+\[
+                     \mathrm{P2Law}\ \Longrightarrow\ \mathrm{FourColorTheorem}.
+\]
+The declaration is
+\path{P2ConditionalCatalogue.fourColorTheorem_of_P2}.\par
+\end{samepage}
+P2 remains an explicit unproved hypothesis. One structural theorem for
+arbitrarily nested recognition questions excludes 515 of the reference's
+633 quizzes under P2. The conclusion then uses exactly 118 individual
+classical repair certificates, with their dependencies audited separately
+from the unchanged 633 recognition entries and seven hub presentations.
+The upstream grouped certificate imports remain; no package-size or
+whole-proof replay saving is claimed. The existing unconditional assembly
+still retains its 629 original certificate dependencies.
+
+A separate program replay gives a sharper prospective target. With P2
+available as a closer, 60 configurations suffice for the original hub
+presentations of degrees seven through eleven. Adding two configurations
+closes all Boolean obligations for degrees five and six as well. All
+35,412 member checks and 1,324 direct reducibility leaves pass in the
+Gonthier--Emery pipeline. These native evaluations and small kernel
+controls are not the full conditional 62-certificate Lean assembly.
+
+The geometric domain matters. Internally six-connected triangulations can
+have vertices of degree greater than six; their cubic duals need not be
+fullerenes. Even the two-pentagon reduction of a dodecahedron creates
+quadrilateral faces in the smaller map. The earlier native hypotheses
+cannot simply be reused. A bounded independent replay checks all short
+cycles, both embedded sides and every P2 occurrence in an admitted
+80-vertex cubic map with faces of lengths five through eight. Its selected
+exterior has 84,214 colourings modulo palette renaming and one Kempe
+class, which reaches the rim. This is finite program evidence, not a
+universal selection theorem. None of the 1,561 saved general-planar
+multi-class examples satisfies the new domain's minimum-degree condition
+after literal expansion.
+
+The remaining mathematical task is therefore exact: supply the general
+geometric occurrence bridge and prove successful selection, or prove the
+weaker P2 exclusion using only the retained classical certificates and
+minimality. A trapped exterior class would refute the stronger classwise
+law; it would not by itself refute every possible minimal-counterexample
+argument for P2.
 
 \section{What composition already proves}
 \label{sec:current-witnesses}
@@ -257,6 +307,18 @@ Here $K$ uses all three colour pairs and maximal components of the
 may cease to extend through the removed path. The broad planar domain and
 the narrower domain with three-connected spherical cubic endpoints and
 only pentagonal or hexagonal faces have independently stated guards.
+
+For the broader domain, an exterior-supported cut now has an exact transport
+law. Sewing any two cores into the same open exterior preserves the edge
+boundary of every vertex set contained entirely in that exterior. The count
+is the old exterior cut plus one seam edge for each port based in the set.
+The literal $L_0$ consumer retains the actual closed exterior Kempe component
+and its junction with another component of the same complete colouring.
+\path{OpenTangleExteriorCutTransfer.closed_component_junction_cut_transfer}
+transports that junction's cut cardinality to the expanded map without any
+five/six face assumption. This does not show that either shore is cyclic;
+even a cyclic cut of size six is allowed by internal six-connectivity and
+does not supply the missing progress contradiction.
 
 Permanent avoidance now supplies a more specific native minimum.
 Choose end sector two as the exterior base face. The actual marked

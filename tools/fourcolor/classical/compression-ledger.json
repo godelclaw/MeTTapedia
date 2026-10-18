@@ -10581,5 +10581,29 @@
     "missing": "Compatible successful exchange or strict reached canonical progress for true class minima with at least three faces",
     "classical_fallback": "Completed and measured separately in charge-cap-measurements.json",
     "additional_native_coverage_or_compression_credit": false
+  },
+  "conditional_p2_law": {
+    "status": "KERNEL_CHECKED_CONDITIONAL_P2_IMPLICATION; P2_LAW_OPEN",
+    "receipt": "p2-conditional-measurements.json",
+    "theorem": "FourColor.P2ConditionalCatalogue.fourColorTheorem_of_P2",
+    "unproved_hypothesis": "No minimal counterexample has adjacent pentagonal faces, read across the same actual edge.",
+    "reference_repair_certificates_retained_conditionally": 118,
+    "reference_repair_certificates_absent_conditionally": 515,
+    "recognition_entries_retained": 633,
+    "coverage_presentations_retained": 7,
+    "rules_retained": 32,
+    "uniform_question_recognition_schemes": 1,
+    "classification_checks_retained": 633,
+    "selected_grouped_imports": 65,
+    "certificate_bodies_in_selected_grouped_imports": 381,
+    "prospective_program_checked_certificate_target": 62,
+    "prospective_program_receipt": "p2-pipeline-measurements.json",
+    "internal_six_program_replay": "p2-internal6-stress-measurements.json",
+    "unconditional_compression_credited": false,
+    "unconditional_configuration_entries_removed": 0,
+    "unconditional_original_certificate_dependencies_removed": 0,
+    "whole_proof_kernel_seconds_saved_credited": 0,
+    "universal_physical_classwise_repair_proved": false,
+    "general_geometric_P2_occurrence_bridge_proved": false
   }
 }
