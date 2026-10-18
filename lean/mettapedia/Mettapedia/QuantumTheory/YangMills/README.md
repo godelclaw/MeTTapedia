@@ -38,8 +38,21 @@ Current status:
   precede volume and every coupling above an explicit positive threshold.
   `plaquette_covariance_twoStep_remainder_weighted_sum` bounds the total
   two-step covariance change. A separate nonconstant gauge-invariant coarse
-  loop survives both integrations. Transported means, the third and later
-  scales, and arbitrary-depth stability remain open.
+  loop survives both integrations. Spatial control of transported means and
+  third and later scales remains open.
+- `SU2WilsonAssembly.ScaleTwo.sum_scaleAbsoluteCovariance_physicalPlaquettes_le`
+  bounds the sum of retained-law averages of absolute discarded covariances
+  by `2 exp(Periodic.partitionCost) / TreeGauge.jointSourceScale^2`, before
+  volume, depth and every positive beta. This is a nonspatial estimate.
+- `SU2WilsonAssembly.ScaleTwo.not_uniform_oddProfile_coercivity` proves an
+  actual generated-action obstruction for the anchored ordered block. A
+  nonzero coarse field in the next identity fiber has exact fine lifts with
+  action cost decreasing as `2^(-J)`, at fixed physical coarse spacing.
+  Consequently no positive depth-uniform lower comparison of generated free
+  energy divided by beta with coarse Wilson action holds at all sufficiently
+  large couplings, even with depth-dependent thresholds. This does not refute
+  spatial covariance bounds for transported original marks or a prescribed
+  cutoff trajectory.
 
 - `CompletionSteelman.lean` steelmans the five completion inputs from the
   route report.
@@ -1275,10 +1288,79 @@ the original fine plaquette energies in the spatial estimate.
 `yangMillsWilsonSecondGeneratedReconstructionNode` record the result.
 
 The next discarded term uses `F2_p` under
-`dnu2_c(f)=W2(chart_2(c,f))/W3(c) dH_f`, averaged against `mu3`. In the same
-composite approach, the first missing local estimate is coercivity on the
-three-level background-relative Haar chart, including changes in both nested
-reference bridges. Its source multiplicities and normalizer shells need
-payment under that actual measure. Arbitrary-depth rates, budgets and
-thresholds, localization of transported means, all-order analytic control,
-weak-to-strong entrance and continuum construction remain separate.
+`dnu2_c(f)=W2(chart_2(c,f))/W3(c) dH_f`, averaged against `mu3`. A further
+composite-chart estimate must retain both changed nested reference bridges,
+source multiplicities and normalizer shells. Repeating fixed-depth bounds
+alone supplies no spatial rates or budgets uniform in depth. The obstruction
+below also rules out one proposed uniform action comparison. Spatial
+localization of transported means, all-order analytic control, weak-to-strong
+entrance and continuum construction remain separate.
+
+### Arbitrary-depth budget and anchored-block obstruction
+
+The density is strictly positive and continuous, and the real marks are
+continuous.
+
+In `WilsonBlockElimination.PairedLinks`, the actual increment
+`centeredFluctuation F = F - (P F) ∘ block` has conditional mean zero and is
+orthogonal to retained marks. In `WilsonDyadicObservableFlow`, namespace
+`SU2WilsonAssembly.ScaleTwo`, `scaleAbsoluteCovariance` recursively carries
+both the generated density and the transported original marks, with the
+absolute value inside the retained-field average:
+
+```
+Ai(F,G) = integral |Cov_nu_i(Fi,Gi)| dmu_i+1,
+sum_i Ai(F,G) <= (Var_mu0 F + Var_mu0 G)/2,
+sum_i Ai(F,F) = Var_mu0 F - Var_muJ(FJ).
+```
+
+For original physical marks `beta Vp`, every positive beta, every volume and
+all positive finite depths, the sum is at most
+`2 exp(Periodic.partitionCost) / TreeGauge.jointSourceScale^2`.
+`currentYangMillsDepthBudget_packet` records this nonspatial budget and the
+exact final-variance term. It does not give a weighted sum over partner
+plaquettes or spatial decay.
+
+The repeated anchored block has a distinct obstruction.
+`WilsonMaxwellBlock.PathBlock.sparseLift` extends a coarse axial field by
+zero off the embedded transverse anchors and divides its amplitude by
+`L=2^J`. Its exact block is the prescribed coarse axial field. The fine curl
+energy is at most `12/L` times the coarse link-square mass. Exact Cartan SU(2)
+holonomies and `1-cos(theta)<=theta^2/2` then give an actual fine Wilson lift
+with action at most `6/L` times that mass.
+
+`generatedFreeEnergy n j beta c` is `-log(WJ(c)/WJ(1))` for the exact generated
+Wilson density at depth `J=j+1`. Full support of the complete Haar fiber and
+a compact Laplace upper bound prove, for each volume, depth, profile and
+positive epsilon, an eventual-coupling bound
+
+```
+generatedFreeEnergy / beta <= (6/2^(j+1))*coarseLinkMass + epsilon.
+```
+
+The threshold depends on those data; no uniform entropy or cutoff-trajectory
+estimate is assumed. On the coarse side-six torus, `oddProfile t` places
+opposite signs on two transverse lines. For `0<t<=pi` its Wilson action is
+positive, its next ordered block is identity, and it lies in the actual
+rooted-tree section. It approaches identity continuously as `t` tends to
+zero. `not_uniform_oddProfile_coercivity` rules out a coefficient `kappa>0`
+valid at every depth and every positive `beta>=B(j)`, even for an arbitrary
+depth-dependent threshold sequence `B`.
+
+`exists_physical_depth_small_generatedFreeEnergy` keeps coarse spacing one
+and physical torus side six by taking `a=2^(-(j+1))`. The loss therefore
+persists in fixed coarse physical units. Weighting a tangent norm by `2^(-J)`
+alone loses its uniform comparison to coarse curvature.
+`currentYangMillsAnchoredDepthObstruction_packet` and
+`yangMillsWilsonDepthObstructionNode` record the exact conclusion.
+
+This is an action-comparison obstruction, not a general Hessian theorem or a
+refutation of spatial rows for the transported original `beta Vp` marks.
+A neighbourhood shrinking with beta requires a separate comparison with the
+eventual-coupling threshold. Those marks are not generally coarse Wilson plaquette energies. A prescribed
+`beta(a)` might also stay below the depth-dependent thresholds. Two plausible
+repairs remain: a spatially averaged gauge-compatible block with exact
+compact-group transport, or a physical-mark covariance estimate that avoids
+the failed comparison. Neither repair is supplied by the obstruction. The
+existing strong-coupling contraction and fixed two-step reconstruction remain
+valid; no new weak-coupling OSLF predicate is discharged by this negative result.

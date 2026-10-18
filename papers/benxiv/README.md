@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-08. Four Colour entry updated: 2026-10-17.
+Yang–Mills entry updated: 2026-10-18. Four Colour entry updated: 2026-10-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
@@ -33,7 +33,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. An unbounded capped-corridor family has a native base, literal local shortening, independent facial recognition, universal compatible reconstruction and proved termination. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination for the full graph class remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Actual SU(2) scale-two Haar blocking, finite-depth composition and spatial contraction are checked on an explicit strong-coupling interval. Eliminated Maxwell fluctuations have a volume-independent gap `1/4096` modulo gauge, with the Wilson normalization, spatial Gaussian curvature decay and a normalized quadratic-energy covariance row sum at most `3/2`. The actual nonlinear identity fiber has exact Haar reduction, uniform physical moments of every positive integer order, an integrated cubic remainder and same-law energy-covariance error of order beta^(-1/2), and exponential costs for specified reflected families of bad cells. Exact logarithmic Haar coordinates give nonlinear small-chart coercivity, weighted inverse-Hessian decay and an interior analytic center for small retained-link backgrounds. A reusable bounded-domain tensorization theorem and exact eight-colour updates now give exponential spatial covariance and a weighted row sum for the actual nonlinear identity-background chart law, with constants fixed before volume, coupling and chart radius. The nonconstant plaquette and exact conditional transport are retained; admissible frozen exteriors have the same update contraction with shifted means. Exact local reconstruction now gives the complete spatial covariance row under the original identity-fiber law at an explicit large-beta threshold, retaining large fields, both means and contacts. The absolute conditional covariance now also has a uniform spatial row bound averaged under the actual retained coarse law, with the inverse conditional normalizer intact. Composite scale-four reconstruction and the exact covariance tower also bound the second discarded contribution under the actual generated action, using transported original marks. The total two-step covariance change has a spatial row budget; a separate nonconstant gauge-invariant coarse loop survives both integrations. Third and later scales, transported means and a vanishing Gaussian comparison error remain open. Exact transport retains discarded covariances: their spatial control along the weak-coupling trajectory, entrance, and the nontrivial continuum construction remain open. Detailed extraction audits and numerical diagnostics are retained in appendices. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, finite-depth observable transport and spatial contraction on an explicit strong-coupling interval are checked. Maxwell, nonlinear moment and local reconstruction estimates give spatial covariance budgets for the first two actual discarded steps at large beta. At arbitrary depth, the sum of averages of absolute discarded covariances has a uniform nonspatial budget. An actual Wilson counterexample refutes a depth-uniform lower comparison of generated free energy divided by beta with coarse Wilson action for the anchored block, at fixed physical coarse spacing, even with depth-dependent coupling thresholds. This does not refute spatial rows for transported original marks or a prescribed cutoff trajectory. A block repair or a direct physical-mark estimate is needed; later spatial control, transported means, entrance, all-order analytic closure and continuum reconstruction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -460,8 +460,12 @@ For the actual SU(2) ordered-product block map, the formalization proves:
   explicit Wilson entry threshold `1 / (128 exp(32 + 4η))`, uniformly in
   volume and depth for fixed `η > 0`.
 - The complete covariance transport identity, including discarded scale
-  contributions, and a depth-independent total variance budget. Fixed-depth
-  conditional spatial estimates are also available at strong coupling.
+  contributions. At every finite depth, the sum of retained-law averages of
+  absolute conditional covariances is at most the original variance half-sum.
+  For physical `beta Vp` marks it is at most
+  `2 exp(Periodic.partitionCost) / TreeGauge.jointSourceScale^2`, before
+  volume, depth and positive beta. This budget is nonspatial; the final
+  transported variance remains explicit in the self-pair identity.
 - A volume-uniform gap `1/4096` for the Maxwell quadratic form on eliminated
   fields modulo fiber-preserving gauge transformations, together with its
   actual Wilson action normalization and spatial Gaussian curvature decay
@@ -525,6 +529,15 @@ For the actual SU(2) ordered-product block map, the formalization proves:
   Exact transport bounds the total two-step covariance change and keeps the
   final transported covariance explicit. A separate gauge-invariant coarse
   Wilson-loop pullback is nonconstant and projects exactly after both steps.
+- An actual generated-action obstruction for the anchored block: sparse
+  Cartan lifts preserve a curved coarse field while their fine Wilson action
+  is at most `6/2^J` times its link-square mass. A compact Laplace bound
+  transfers this to the exact vacuum-normalized generated density. On a
+  nonzero coarse field in the next rooted-tree identity fiber, no positive
+  lower comparison of generated free energy divided by beta with coarse
+  Wilson action works uniformly in depth at all sufficiently large beta,
+  even with depth-dependent thresholds. Fine spacing `2^(-J)`
+  fixes coarse spacing one and physical torus side six.
 - A conditional stopping-scale bridge giving physical decay rate
   `m = η / rMax`, with entrance and observable transport as separate inputs.
 
@@ -538,7 +551,11 @@ its actual coarse marginal. The second discarded contribution now has its
 own spatial estimate under the actual first generated density. The constants
 are uniform in volume at this fixed depth; their envelope gives no contraction.
 Spatial estimates for transported means and third and later generated scales
-remain obligations.
+remain obligations. The uniform action comparison refuted above cannot
+supply them. A spatially averaged compact-group block, with its exact measure
+transport established, or a direct physical-mark estimate avoiding that
+comparison is needed. The obstruction is not a general Hessian theorem and
+does not refute a specified `beta(a)` trajectory.
 Uniform analytic cumulant control is also open. The reconstruction uses
 exact normalizer factorization and replica cancellation as well as joint
 tail bounds.

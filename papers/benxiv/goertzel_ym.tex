@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{16 October 2026}
+\date{18 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -76,16 +76,22 @@ Large fields, the inverse conditional partition, both means, contacts and a
 nonconstant physical plaquette are retained. No whole-volume chart
 conditioning or Gaussian replacement is used.
 
-The first two discarded plaquette contributions now have proved spatial
-budgets. The second estimate uses the actual generated action and transported
-original marks, via a composite scale-four reconstruction and the exact
-covariance tower. A nonconstant gauge-invariant coarse Wilson loop also
-survives both integrations. The covariance of transported means, third and
-later generated scales, and weak-to-strong entrance remain open. Gaussian comparison,
-all-order analytic cumulants, a nontrivial continuum limit and quantum-field
+The first two discarded plaquette contributions have proved spatial
+budgets under the actual generated laws. At arbitrary finite depth, the sum
+of averages of absolute discarded covariances has a uniform physical-moment
+budget, without spatial decay. A separate exact Wilson theorem identifies
+an obstruction: repeated anchored paths admit fine lifts of a curved coarse
+field whose action cost tends to zero at fixed coarse physical spacing.
+Thus no positive depth-uniform lower comparison of the generated free
+energy divided by $\beta$ with coarse Wilson action holds at all sufficiently
+large couplings.
+This excludes one proposed stability estimate for this implementing block;
+it does not refute spatial covariance estimates for transported original
+marks or a prescribed cutoff trajectory. Spatial control beyond two steps,
+transported means and weak-to-strong entrance remain open. Gaussian comparison,
+all-order analytic closure, a nontrivial continuum limit and quantum-field
 reconstruction remain separate. Earlier extraction audits and numerical
-diagnostics are retained in appendices. No continuum Yang--Mills construction
-or mass-gap theorem is claimed.
+diagnostics are retained in appendices. No continuum mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -137,8 +143,8 @@ The current dependency chain is
  \text{nontrivial continuum limit and OS reconstruction}\quad\text{(open).}
 \end{gathered}
 \]
-The quadratic fluctuation results support the second line: eliminated
-physical modes have a uniform gap, their curvature covariance decays
+For a single scale-two block, the quadratic fluctuation results support the
+second line: eliminated physical modes have a volume-uniform gap, their curvature covariance decays
 spatially, and correctly normalized quadratic energy marks have a uniform
 covariance budget. The actual nonlinear identity fiber now has uniform
 physical moments, an integrated local action comparison, exact logarithmic
@@ -151,8 +157,12 @@ absolute conditional covariances averaged under the actual coarse marginal.
 Large fields and conditional means are retained. Composite scale-four
 reconstruction and the exact covariance tower now control the second
 discarded contribution under its actual generated law. These fixed two-step
-bounds retain the original plaquette marks. Transported means and the third
-and later generated scales still require spatial estimates.
+bounds retain the original plaquette marks. The total absolute discarded
+covariance also has a depth-independent, nonspatial budget. A new obstruction
+rules out a depth-uniform lower comparison of generated free energy divided
+by $\beta$ with coarse Wilson action for this anchored block
+(Section~\ref{sec:depth-obstruction}). Transported means and later generated
+scales still require spatial estimates.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -183,7 +193,8 @@ the other fine links are additional eliminated coordinates. The chart is
 measure preserving, and the block map is gauge equivariant with coarse gauge
 transformation $g(2x)$.
 
-For an actual positive continuous density $W$, define
+For an actual positive continuous density $W$ and continuous real
+observables, define
 \begin{equation}\label{eq:weighted-step}
  \overline W(c)=\int W(\operatorname{chart}(c,f))\,dH(f),\qquad
  PF(c)=\frac{\int W(\operatorname{chart}(c,f))F(\operatorname{chart}(c,f))\,dH(f)}
@@ -206,16 +217,33 @@ The essential two-point identity is
 The last term records correlations carried by the discarded variables. It
 vanishes for exact pullbacks of coarse observables. For general original
 observables, iteration gives the final coarse covariance plus a sum of scale
-contributions $c_i(F,G)$ under the successive generated laws. Lean proves
+contributions $c_i(F,G)$ under the successive generated laws. Write
+$F^{i+1}=P_iF^i$, and define
+\[
+ A_i(F,G)=\int\!|P_i(F^iG^i)-(P_iF^i)(P_iG^i)|\,d\mu_{i+1}.
+\]
+The absolute value stays inside the retained-field average. The increment
+$\Delta_iF=F^i-F^{i+1}\circ B_i$ has conditional mean zero and is orthogonal
+to retained observables. Lean proves the stronger budget
 \begin{equation}\label{eq:variance-budget}
- \sum_{i=0}^{j-1}|c_i(F,G)|
+ \sum_{i=0}^{j-1}|c_i(F,G)|\leq\sum_{i=0}^{j-1}A_i(F,G)
  \leq\tfrac12\left(\operatorname{Var}_{\mu_W}F+
-                         \operatorname{Var}_{\mu_W}G\right).
+                         \operatorname{Var}_{\mu_W}G\right),
 \end{equation}
-This bound has no depth factor, but also no spatial decay. For centered
-Wilson plaquette marks with explicit normalization factors $z,w$, the
-right-hand side is at most $(z^2+w^2)/2$, for every real $\beta$. A
-cutoff-dependent normalization must therefore stay in the estimate.
+and, for a self-pair,
+\[
+ \sum_{i=0}^{j-1}A_i(F,F)
+   =\operatorname{Var}_{\mu_W}F-\operatorname{Var}_{\mu_j}F^j.
+\]
+For original physical plaquette marks $F=\beta V_p$, $G=\beta V_q$, the
+right-hand side of \eqref{eq:variance-budget} is at most
+$2e^{B_{\rm per}}/s^2$, with $B_{\rm per}=(512/3)\log(10044372418560)$
+and $s=1/8192$. These are \path{Periodic.partitionCost} and
+\path{TreeGauge.jointSourceScale}. The constant precedes volume,
+positive coupling and every finite depth. It supplies no spatial decay or
+sum over partner plaquettes. The earlier centered-mark bound
+$(z^2+w^2)/2$, with explicit normalizations $z,w$, remains valid for all
+real $\beta$. Cutoff-dependent observable normalizations must stay explicit.
 
 There is a formal reason to keep the remainder. A positive gauge-invariant
 family of the form $W=1+\varepsilon FG$, with separated Haar-centered
@@ -1565,16 +1593,128 @@ observable family from the original fine plaquette energies in
 
 A third step would act under
 $\nu_c^2(df)=W_2(\operatorname{chart}_2(c,f))W_3(c)^{-1}dH_f$
-on $F_p^2$, with outer law $\mu_3$. In the same composite approach, the
-first unproved local estimate is coercivity of the actual three-level
-relative Haar chart, including changes in both nested reference bridges.
-Its new source multiplicities and normalizer-shell budgets would also need
-payment under the actual law. Repeating fixed-depth estimates does not give
-rates, thresholds or budgets uniform in arbitrary depth. The present proof
-uses second-response stiffness, physical fourth moments and exponential
-sources; it asserts no all-order cumulant contract. Control of transported
-means, weak-to-strong entrance and continuum reconstruction remain open.
+on $F_p^2$, with outer law $\mu_3$. A further composite-chart proof must
+retain both changed nested reference bridges and pay its source multiplicities
+and normalizer shells under this law. Repeating fixed-depth estimates does
+not establish uniform spatial rates or budgets. The following obstruction
+also excludes one natural uniform action comparison. The fixed two-step
+proof uses second-response stiffness, physical fourth moments and
+exponential sources; it asserts no all-order cumulant contract.
 
+
+\section{An obstruction to uniform action comparison}
+\label{sec:depth-obstruction}
+
+Exact integration does not guarantee that a chosen block retains a uniform
+energy cost for its coarse variables. For the anchored paths in
+\eqref{eq:block}, a sparse fine field can reproduce a curved coarse field
+at a cost decreasing with depth. This is a theorem about the actual
+nonlinear Wilson-generated density.
+
+Let $L=2^J$ and fix a coarse torus of side $n+3$. For a real transverse
+profile $f$, put $b(x,0)=f(x_1,x_2,x_3)$ and $b(x,\mu)=0$ for $\mu\ne0$.
+Extend $f$ by zero off the transverse sites embedded by $y\mapsto Ly$;
+divide the fine link amplitude by $L$, keeping it independent of $x_0$.
+The resulting fine field $A_J$ satisfies
+\begin{equation}\label{eq:sparse-wilson-lift}
+ Q_JA_J=b,\qquad
+ \sum_p|\operatorname{curl}A_J(p)|^2
+       \leq\frac{12}{L}\sum_\ell|b(\ell)|^2.
+\end{equation}
+All sums use positive oriented links and plaquettes. Embed $A_J$ in the
+fixed SU(2) one-parameter subgroup $R(t)$ used by the formal Cartan curve.
+Products and inverses are exact: $R(s)R(t)=R(s+t)$ and
+$V(R(t))=1-\cos t\leq t^2/2$. Thus $U_J=R(A_J)$ obeys
+\[
+ B^{[J]}U_J=R(b)=:c_f,\qquad
+ S(U_J)\leq\frac6L\sum_\ell|b(\ell)|^2,
+ \quad S(U)=\sum_pV(U_p).
+\]
+The factor $6$ precedes depth, volume and profile. The Wilson quadratic
+normalization is $\beta\sum|\operatorname{curl}A|^2/2$.
+
+For $J\geq1$, let $W_{J,\beta}$ be the actual density obtained from
+$e^{-\beta S}$ by these $J$ Haar eliminations, and write
+\[
+ G_{J,\beta}(c)=-\log\frac{W_{J,\beta}(c)}{W_{J,\beta}(1)}.
+\]
+Direct and staged densities agree. The complete Haar fiber has full support,
+and every fine lift is represented in its exact fiber chart. Integrating
+an open sublevel neighbourhood of $U_J$ gives, for every $\varepsilon>0$,
+\begin{equation}\label{eq:sparse-free-energy}
+ \exists B_{n,J,f,\varepsilon}\quad\forall\beta\geq B_{n,J,f,\varepsilon}:
+ \quad\beta>0,\qquad
+ \frac{G_{J,\beta}(c_f)}\beta
+       \leq\frac6{2^J}\sum_\ell|b(\ell)|^2+\varepsilon.
+\end{equation}
+The neighbourhood is measured in the full SU(2) Haar fiber, not only the
+Cartan subgroup. Its logarithmic measure cost enters the threshold, which
+is not uniform in depth. The reference density is positive and at most
+one, so its vacuum normalization preserves this upper bound.
+
+\begin{theorem}[Anchored-depth action obstruction; Lean]
+\label{thm:anchored-depth-obstruction}
+On the coarse torus of side six, take
+$f_t(y)=t\mathbf1_{y=(1,0,0)}-t\mathbf1_{y=(-1,0,0)}$ and $c_t=R(b_t)$.
+For every fixed $0<t\leq\pi$, one has $S(c_t)\geq1-\cos t>0$ and
+$B(c_t)=1$, but
+\[
+ \neg\exists\kappa>0\ \exists(B_J)_{J\geq1}\ \forall J\geq1\
+ \forall\beta>0:\quad
+ \beta\geq B_J\ \Longrightarrow\
+ \kappa S(c_t)\leq G_{J,\beta}(c_t)/\beta.
+\]
+The field $c_t$ is in the actual rooted-tree section of the next identity
+fiber and tends continuously to identity as $t\to0$.
+\end{theorem}
+
+\begin{proof}
+The coarse link-square mass is $12t^2$. Given $\kappa>0$, choose
+$2^J>144t^2/(\kappa S(c_t))$ and
+$\varepsilon=\kappa S(c_t)/2$. Equation~\eqref{eq:sparse-free-energy}
+then contradicts the proposed lower bound at any positive coupling above
+both thresholds. The thresholds may depend on depth; they are still finite
+at this chosen depth.
+\end{proof}
+
+The associated real link field has zero mean and nonzero curl, and is
+orthogonal to all periodic gauge gradients. This removes a gauge or harmonic explanation of
+the witness. Set fine spacing $a=2^{-J}$. Coarse spacing is then one and
+the physical torus side remains six. In four dimensions the link-angle
+Wilson quadratic action acquires no additional power of $a$; the action
+loss persists in these fixed physical units. Multiplying a comparison norm
+by $2^{-J}$ alone weakens its comparison to coarse curvature.
+
+The theorem excludes the displayed uniform action lower bound for our
+anchored implementing block. It is not a general Hessian obstruction:
+that implication would also need a common local domain, control of the
+linear term and the relevant norm comparison. A neighbourhood shrinking
+with $\beta$ also requires a separate comparison with the eventual-coupling
+threshold. It does not refute the desired spatial row for $P_{J-1}\cdots P_0(\beta V_p)$; these marks are generally
+different from coarse Wilson plaquette energies. Nor does it refute a
+prescribed $\beta(a)$, which might not reach the thresholds in
+\eqref{eq:sparse-free-energy}.
+
+Two repairs remain plausible. A spatially averaged gauge-compatible block
+could prevent the sparse lift, but requires its own exact compact-group
+measure transport, Jacobians and locality estimates. Alternatively, one
+could retain the present block and prove a physical-mark covariance estimate
+that avoids this coarse-action comparison. Dimock's Abelian generated-form
+bound uses translated-path averaging and axial constraints; it is a useful
+comparison, not a theorem for our map \cite{dimock}. Neither repair, nor
+arbitrary-depth spatial reconstruction, is proved here. The remaining
+physical-mark estimate is
+\[
+ \sup_p\sum_{q\text{ original}}e^{\eta_i d_0(p,q)/2^i}
+    A_i(\beta V_p,\beta V_q)\leq C_i,
+\]
+with rates, budgets and coupling thresholds specified before volume, and
+with depth dependence sufficient for physical scale summation. Grouping
+original marks into coarse marks would require a new multiplicity account.
+The nonspatial budget alone pays a naive partner sum proportional to the
+number of original plaquettes, so it cannot supply this estimate.
+The strong-coupling contraction and the fixed two-step spatial theorems
+remain valid.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -1661,7 +1801,13 @@ contribution under the actual first generated density, using the transported
 original marks. The remaining task is spatial control at the third and later
 generated scales, together with the covariance of transported means.
 These fixed-depth reconstruction theorems retain large fields, normalization
-and conditional means. No constants uniform in elimination depth are established.
+and conditional means. The nonspatial absolute budget
+\eqref{eq:variance-budget} is uniform in depth; uniform spatial row constants
+have not been proved. Theorem~\ref{thm:anchored-depth-obstruction} rules out a
+depth-uniform lower comparison of generated free energy divided by $\beta$
+with coarse Wilson action for the anchored block. A recursive spatial argument must avoid that inequality or change
+the block and re-establish exact transport. It must also compare any
+depth-dependent coupling thresholds with the proposed cutoff trajectory.
 Theorem~\ref{thm:thermal-remainder} also pays the normalized
 local cubic remainder and compares its energy covariance under one nonlinear
 law. It gives no summable spatial factor. Summing that pointwise envelope
@@ -1781,7 +1927,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/61fc0964f126ae96badde2002f6242a2ae205ff3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{61fc0964f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e14679be6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -1795,7 +1941,8 @@ The following short map identifies the principal current claims.
 \ymlean{WilsonDyadicObservableFlow}, especially
 \path{wilson_spatial_iteration_bound},
 \path{covariance_eq_direct_add_scaleContributions},
-\path{sum_abs_scaleCovarianceContribution_le} and
+\path{sum_scaleAbsoluteCovariance_le},
+\path{sum_scaleAbsoluteCovariance_physicalPlaquettes_le} and
 \path{StoppingScaleEntrance.uniform_transport_clustering}.
 
 \item[Conditional observables and responses.]
@@ -1814,7 +1961,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/61fc0964f126ae96badde2002f6242a2ae205ff3/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -1938,7 +2085,23 @@ supplies the separate nonconstant gauge-invariant retained witness.
 keeps both discarded terms and the final transported covariance.
 \path{currentYangMillsSecondGeneratedReconstruction_packet} and
 \path{yangMillsWilsonSecondGeneratedReconstructionNode} in \ymlean{ProofState}
-record the statement and the remaining third-scale obligations.
+record the statement and the remaining spatial obligations.
+
+\item[Depth budget and anchored-block obstruction.]
+\ymlean{WilsonBlockElimination} proves conditional centering and a compact
+Laplace upper bound. In \ymlean{WilsonMaxwellBlock},
+\path{PathBlock.curlEnergy_sparseLift_le} proves
+\eqref{eq:sparse-wilson-lift}; exact Cartan holonomies link it to the Wilson
+action. In \ymlean{WilsonDyadicObservableFlow}, namespace
+\path{SU2WilsonAssembly.ScaleTwo},
+\path{exists_threshold_generatedFreeEnergy_axial_le},
+\path{not_uniform_oddProfile_coercivity},
+\path{exists_physical_depth_small_generatedFreeEnergy} and
+\path{oddProfile_in_actual_tree_section} give the actual density,
+quantifiers, physical units and nonvacuous fiber witness.
+\path{currentYangMillsDepthBudget_packet} and
+\path{currentYangMillsAnchoredDepthObstruction_packet} in \ymlean{ProofState}
+keep the positive nonspatial budget separate from the negative action comparison.
 
 \item[Lattice clustering, twists and spectral statements.]
 \ymlean{CrossingInput}, \ymlean{StrongCouplingCrossing},
@@ -1954,8 +2117,8 @@ trace-order and quotient certificates.
 \end{description}
 
 The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $8175$ declarations in seventeen affected
-mathematical and proof-state modules
+An exhaustive audit of $3127$ declarations in the nine mathematical
+and proof-state modules affected by this update
 finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This states the audit scope; it is not an independent re-audit of every
 historical certificate. The snapshot uses Lean~4.34.0-rc2 and
@@ -1964,9 +2127,15 @@ floating-point experiments
 remain distinguished from checked formal statements.
 
 \paragraph{Primary literature and applicability.}
-Dimock's constrained Abelian fluctuation estimates \cite{dimock} use
-translated path averages, axial constraints and odd blocking; no constants
-are imported into our anchored scale-two map. Balaban's four-dimensional
+Dimock's Abelian analysis \cite{dimock}, Section~3.2, obtains positivity
+of the composite original-field form without a uniform constant.
+Proposition~6 instead bounds the generated quadratic form $\Delta_k$ on
+$QA=0$, $\tau A=0$, independently of volume and scale index, with a constant depending on the
+fixed odd block side. It uses translated-path averaging and a proof
+specialized to three dimensions. Equation~(25) averages path sums with factor $L^{-4}$;
+field rescaling is specified separately. These are different operators and
+normalizations from our four-dimensional compact link-angle block; no
+constants are imported. Balaban's four-dimensional
 small-field programme \cite{balaban} motivates the nonlinear analysis but
 does not discharge its remainder or large-field hypotheses here. Benzi,
 Boito and Razouk \cite{benzi} study spectral-projector decay for Hermitian
@@ -3131,6 +3300,24 @@ The continuum endpoint is gated \texttt{openGoal} with no claimed support, and
 the constructive-QFT prerequisites are all marked unrepresented. The
 formalization makes no claim, in either direction, about the existence of a
 continuum Yang--Mills mass gap.
+
+\section{The anchored-depth diagnostic}\label{app:depth-diagnostic}
+
+The existing Maxwell diagnostic's \verb|--path-depth 1 2 3 4| mode uses
+four-dimensional Cartan configurations represented by three transverse
+arrays. At angles $0.1,0.25,1$, integer counts verify the two-line support,
+zero mean and transverse curl count $12$. Floating-point checks compare
+direct and staged blocks, actual SU(2) matrix products and Wilson actions;
+the largest residual is $1.20\times10^{-15}$. With $L=2^J$, the checked
+Maxwell energy divided by coarse link-square mass is $6/L$, and the action
+agrees with the direct count $144L\sin^2(t/(2L))$.
+
+A linear average of all transverse translates reduces this witness's
+anchored response by $L^{-3}$. That comparison suggests a repair but does
+not construct a nonlinear SU(2) averaging map or prove its gap. The
+experiment neither integrates a generated density nor tests a prescribed
+cutoff trajectory. The all-depth upper bound and actual generated-action
+obstruction in Section~\ref{sec:depth-obstruction} are separate Lean proofs.
 
 \section{The stopping-scale step: numerical evidence}\label{sec:stopping}
 
