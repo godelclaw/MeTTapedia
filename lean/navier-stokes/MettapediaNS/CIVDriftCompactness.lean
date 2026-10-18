@@ -1,6 +1,7 @@
 import MettapediaNS.CIVWeakFieldLimit
 import MettapediaNS.CIVScalarProductLimit
 import MettapediaNS.CIVDriftBounds
+import MettapediaNS.CIVWeakSliceFields
 
 /-!
 # Simultaneous compactness of the actual lifted drift and its derivatives
@@ -11,9 +12,9 @@ Every extraction refines the prescribed scalar subsequence. The limit
 retains the original essential bounds and the spatial derivative identities.
 
 The scalar-product consumer glues the compatible local representatives
-into globally measurable fields. Passing their space-time derivative
-identities to time slices and assembling the limiting PDE remain separate
-steps.
+into globally measurable fields. Their space-time derivative identities supply common-time scalar
+coordinate tests on finite cylinders. Reconstructing the complete vector
+weak derivative and assembling the limiting PDE remain separate steps.
 -/
 
 set_option autoImplicit false
@@ -432,5 +433,104 @@ theorem tendsto_liftedDivergence_product {B U Q : ℕ → Profile}
     simpa only [Finset.mul_sum, Finset.sum_mul] using
       integral_finsetSum Finset.univ (fun i _ => hpost i)
   simpa only [hp, hl] using hs
+
+
+/-- The actual drift and derivative fields returned by common extraction
+have one good-time set for all their spatial coordinate tests on a finite
+cylinder. No slice derivative, L2-slice bound or time-observation equation
+is an extra premise: these follow from the returned measurability,
+essential bounds and space-time derivative identities. -/
+theorem spatial_tests_of_drift_limit {I J : Set ℝ} {K : Set LiftSpace}
+    (hI : IsOpen I) (hJ : IsCompact J) (hK : IsCompact K) (hIJ : I ⊆ J)
+    (v : Coordinate × Option Coordinate → (ℝ × LiftSpace) → ℝ)
+    (hm : ∀ i, Measurable (v i)) (C : Coordinate × Option Coordinate → ℝ≥0)
+    (hb : ∀ i, ∀ᵐ p ∂volume.restrict (J ×ˢ K), |v i p| ≤ C i)
+    (hw : ∀ i j (Φ : ℝ × LiftSpace → ℝ), ContDiff ℝ ∞ Φ → HasCompactSupport Φ →
+      tsupport Φ ⊆ J ×ˢ K →
+        (∫ p in J ×ˢ K, v (i, none) p * directional (direction j) Φ p) =
+          -(∫ p in J ×ˢ K, v (i, some j) p * Φ p)) :
+    ∀ᵐ t ∂volume.restrict I, ∀ i j (φ : LiftSpace → ℝ),
+      ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ K →
+        (∫ x in K, v (i, none) (t, x) * directional (direction j).2 φ x) +
+          (∫ x in K, v (i, some j) (t, x) * φ x) = 0 := by
+  let : (volume : Measure LiftSpace).IsAddHaarMeasure := by
+    change Measure.IsAddHaarMeasure
+      ((volume : Measure (EuclideanSpace ℝ (Fin 4))).prod (volume : Measure ℝ))
+    infer_instance
+  let : IsFiniteMeasure ((volume : Measure LiftSpace).restrict K) :=
+    isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
+  let : IsSeparable ((volume : Measure LiftSpace).restrict K) := inferInstance
+  have hprod : (volume.restrict J).prod ((volume : Measure LiftSpace).restrict K) =
+      (volume : Measure (ℝ × LiftSpace)).restrict (J ×ˢ K) :=
+    Measure.prod_restrict J K
+  apply ae_all_iff.2
+  intro i
+  apply ae_all_iff.2
+  intro j
+  apply CIVWeakSliceFields.ae_all_directional_tests_of_spacetime
+    (μ := (volume : Measure LiftSpace)) hI hJ hK hIJ
+    (hm (i, none)) (hm (i, some j)) (C (i, none)) (C (i, some j))
+    ?_ (direction j).2 ?_
+  · rw [hprod]
+    filter_upwards [hb (i, none), hb (i, some j)] with p h1 h2
+    exact ⟨h1, h2⟩
+  · intro Φ hΦ hc hΦK
+    rw [hprod]
+    have hj : direction j = (0, (direction j).2) := by cases j <;> rfl
+    rw [← hj]
+    exact hw i j Φ hΦ hc (hΦK.trans (Set.prod_mono hIJ Subset.rfl))
+
+
+/-- The same scalar/drift extraction also supplies common-time spatial
+tests on compact product cylinders. All weighted scalar products and the
+original limiting bounds are retained on the SAME fields and subsequence.
+No weak drift or spatial slice is supplied as an independent witness. -/
+theorem exists_scalar_drift_products_with_spatial_tests {B U Q : ℕ → Profile}
+    (hB : ∀ n, ContDiff ℝ ∞ (B n)) (hU : ∀ n, ContDiff ℝ ∞ (U n))
+    (hQ : ∀ n, ContDiff ℝ ∞ (Q n)) {T : ℝ} {q : C(AncientDomain T, ℝ)}
+    (J : ℕ → Set ℝ) (Kx : ℕ → Set LiftSpace)
+    (hJ : ∀ k, IsCompact (J k)) (hL : ∀ k, IsCompact (Kx k))
+    (I : ℕ → Set ℝ) (hI : ∀ k, IsOpen (I k)) (hIJ : ∀ k, I k ⊆ J k)
+    (hJT : ∀ k t, t ∈ J k → t ≤ T)
+    (C : ℕ → Coordinate × Option Coordinate → ℝ≥0) (M : ℕ → ℝ≥0)
+    (hb : ∀ k i, ∀ᶠ n in atTop, ∀ p ∈ (J k ×ˢ Kx k),
+      |observation (B n) (U n) i p| ≤ C k i)
+    (hq : ∀ k, ∀ᶠ n in atTop, ∀ p ∈ (J k ×ˢ Kx k), |lift (Q n) p.1 p.2| ≤ M k)
+    (τ : ℕ → ℕ) (hτ : StrictMono τ)
+    (hlim : ∀ S, IsCompact S →
+      TendstoUniformlyOn (fun n p => lift (Q (τ n)) p.1.1 p.1.2) q atTop S) :
+    ∃ v : Coordinate × Option Coordinate → (ℝ × LiftSpace) → ℝ,
+      ∃ σ : ℕ → ℕ, StrictMono σ ∧
+      (∀ i, Measurable (v i)) ∧
+      (∀ k i, MemLp (v i) 2 (volume.restrict ((J k ×ˢ Kx k)))) ∧
+      (∀ k i, ∀ᵐ p ∂volume.restrict ((J k ×ˢ Kx k)), |v i p| ≤ C k i) ∧
+      (∀ k i w, MemLp w 2 (volume.restrict ((J k ×ˢ Kx k))) →
+        Tendsto (fun n => ∫ p in (J k ×ˢ Kx k), observation (B (τ (σ n))) (U (τ (σ n))) i p * w p)
+          atTop (𝓝 (∫ p in (J k ×ˢ Kx k), v i p * w p))) ∧
+      (∀ k i j (φ : (ℝ × LiftSpace) → ℝ), ContDiff ℝ ∞ φ → HasCompactSupport φ →
+        tsupport φ ⊆ (J k ×ˢ Kx k) →
+        (∫ p in (J k ×ˢ Kx k), v (i, none) p * directional (direction j) φ p) =
+          -(∫ p in (J k ×ˢ Kx k), v (i, some j) p * φ p)) ∧
+      (∀ k, ∀ᵐ p ∂volume.restrict ((J k ×ˢ Kx k)),
+        |CIVScalarAxisLimit.zeroExtension q p| ≤ M k) ∧
+      (∀ k i (φ : (ℝ × LiftSpace) → ℝ) (L : ℝ≥0),
+        AEStronglyMeasurable φ (volume.restrict ((J k ×ˢ Kx k))) →
+        (∀ᵐ p ∂volume.restrict ((J k ×ˢ Kx k)), |φ p| ≤ L) →
+        Tendsto (fun n => ∫ p in (J k ×ˢ Kx k), lift (Q (τ (σ n))) p.1 p.2 *
+          observation (B (τ (σ n))) (U (τ (σ n))) i p * φ p) atTop
+          (𝓝 (∫ p in (J k ×ˢ Kx k), CIVScalarAxisLimit.zeroExtension q p * v i p * φ p))) ∧
+      (∀ k, ∀ᵐ t ∂volume.restrict (I k), ∀ i j (φ : LiftSpace → ℝ),
+        ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Kx k →
+          (∫ x in Kx k, v (i, none) (t, x) * directional (direction j).2 φ x) +
+            (∫ x in Kx k, v (i, some j) (t, x) * φ x) = 0) := by
+  obtain ⟨v, σ, hσ, hm, hv, hb', hw, hd, hqs, hp⟩ :=
+    exists_scalar_drift_products hB hU hQ (fun k => J k ×ˢ Kx k)
+      (fun k => (hJ k).prod (hL k)) (fun k p hp => hJT k p.1 hp.1)
+      C M hb hq τ hτ hlim
+  refine ⟨v, σ, hσ, hm, hv, hb', hw, hd, hqs, hp, ?_⟩
+  intro k
+  exact spatial_tests_of_drift_limit (hI k) (hJ k) (hL k) (hIJ k)
+    v hm (C k) (hb' k) (hd k)
+
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVDriftCompactness

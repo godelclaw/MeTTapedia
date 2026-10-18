@@ -144,11 +144,16 @@ spatial directional tests. Its consumer starts from the actual time-tested
 pairings, local integrability of those observations and L2-valid field
 slices. A countable dense subset of the L2 test-pair range removes the
 test-dependent exceptional times, without assuming time continuity of the
-drift. Deriving these observation hypotheses from the glued space-time
-limits and assembling their full vector weak derivative remain separate.
-Local profile construction, the original component bounds, the complete
-common-time spatial derivative bridge, and assembly of the limiting
-equation remain open formal steps. No limiting weak PDE is
+drift. `CIVWeakSliceFields` derives all these hypotheses from the actual
+jointly measurable fields, inherited cylinder bounds and space-time weak
+derivative tests. Fubini supplies L2 slices and integrable observations;
+genuine product tests supply their weak time identity. The drift extraction
+now returns the resulting spatial coordinate tests on common good-time sets,
+retaining the same fields, subsequence, sharp bounds and scalar products.
+Reconstructing the full vector weak derivative, its global spatial domain,
+and the Hilbert-coordinate transfer remain separate. Local profile
+construction, the original component bounds and assembly of the limiting
+equation also remain open formal steps. No limiting weak PDE is
 assumed or concluded by this compactness result alone.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.

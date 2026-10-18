@@ -1962,3 +1962,9 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_integral_pairings
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_directional_tests
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceTests.ae_all_directional_tests_of_time_pairings
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceFields.slices_memLp_of_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceFields.spatial_observation_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVWeakSliceFields.ae_all_directional_tests_of_spacetime
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftCompactness.spatial_tests_of_drift_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVDriftCompactness.exists_scalar_drift_products_with_spatial_tests
