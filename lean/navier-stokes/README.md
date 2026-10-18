@@ -69,9 +69,28 @@ the quadratic swirl source. Its unforced consumer starts from the
 Cartesian momentum and divergence equations on the prescribed time
 domain. Viscosity one and globally smooth profile extensions are explicit
 hypotheses. The residual identity retains a nonzero force as a residual;
-the physical zero-residual consumer is unforced. Local profile construction,
-ancient compactness and convergence of drift--scalar products remain open
-formal steps. No limiting weak equation is assumed to follow already.
+the physical zero-residual consumer is unforced.
+`CIVLiftedTimeControl`, `CIVObservationCost` and `CIVPrelimitObservations`
+derive the genuine time derivative of a compact spatial observation and
+bound it using only field bounds on the test's support. The bound retains
+transport, lifted divergence, radial diffusion, axial viscosity, quadratic
+swirl and the equation residual. It requires no uniform time derivative
+or second spatial derivative of the scalar.
+`CIVPrelimitContinuity` combines that bound with the existing normalized
+mollifiers and a local spatial Lipschitz bound. An observation supported
+in a ball of radius `r` gives
+`|q(t,x)-q(s,x)| ≤ 2 Lq r + Cψ |t-s|`.
+Translation leaves the test cost unchanged. Choosing the radius before
+the time increment gives one time modulus for the entire rescaled family,
+uniform over observation points with a fixed margin inside the bounded
+region. Closed time intervals and their endpoints are included. The
+unforced consumer uses the original Cartesian equations at the sampled
+times and the potential vorticity of that same velocity. The local CIV
+bounds, including spatial Lipschitz control, remain hypotheses; they are
+not arbitrary-data estimates. Local profile construction, their derivation
+from the original component bounds, common subsequence extraction, the
+axis passage and convergence of drift--scalar products remain open formal
+steps. No limiting weak equation is assumed to follow already.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

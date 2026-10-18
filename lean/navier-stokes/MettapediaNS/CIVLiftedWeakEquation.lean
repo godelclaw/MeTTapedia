@@ -174,6 +174,27 @@ private theorem adjoint_identity {φ q H d : E → ℝ} {B : E → E}
   rw [hj0, hj1, hj2, integral_add jT jB, integral_const_mul]
   ring
 
+/- The time direction can be suppressed without discarding any spatial
+term. This identity is also used for time-dependent spatial observations. -/
+theorem spatial_adjoint_identity {φ q H d : E → ℝ} {B : E → E}
+    (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
+    (hq : ContDiff ℝ ∞ q) (hH : ContDiff ℝ ∞ H)
+    (hB : Continuous B) (hd : Continuous d) (hdiv : HasWeakDivergence B d μ)
+    {n : ℕ} (V : Fin n → E) (vZ : E) (δ : ℝ) :
+    (∫ x, q x * (fderiv ℝ φ x (B x) + d x * φ x +
+        partialLaplacian V φ x + δ ^ 2 * directional vZ (directional vZ φ) x) -
+      H x * directional vZ φ x ∂μ) =
+    ∫ x, φ x * (-fderiv ℝ q x (B x) + partialLaplacian V q x +
+      δ ^ 2 * directional vZ (directional vZ q) x + directional vZ H x) ∂μ := by
+  have h := adjoint_identity hφ hc hq hH hB hd hdiv V 0 vZ δ
+  simp only [directional, map_zero, zero_add] at h
+  rw [← integral_neg] at h
+  refine h.trans ?_
+  apply integral_congr_ae
+  filter_upwards [] with x
+  dsimp [directional]
+  ring
+
 omit [FiniteDimensional ℝ E] in
 private theorem adjoint_integrable {φ q H d : E → ℝ} {B : E → E}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
@@ -265,7 +286,7 @@ end Calculus
 def liftedDivergence (B U : Profile) (t : ℝ) (y : LiftSpace) : ℝ :=
   lift (profileDivergence B U) t y - 2 * lift B t y
 
-private theorem liftedDivergence_smooth {B U : Profile}
+theorem liftedDivergence_smooth {B U : Profile}
     (hB : ContDiff ℝ ∞ B) (hU : ContDiff ℝ ∞ U) :
     ContDiff ℝ ∞ (uncurry (liftedDivergence B U)) := by
   have hsB : ContDiff ℝ ∞ (partialS B) := directional_smooth hB (0, (1, 0))
@@ -349,7 +370,7 @@ theorem weak_residual_identity {B F U Q : Profile}
   rw [integral_prod _ hi] at h
   exact h
 
-private theorem scaledProfile_smooth {f : Profile} (hf : ContDiff ℝ ∞ f)
+theorem scaledProfile_smooth {f : Profile} (hf : ContDiff ℝ ∞ f)
     (ℓ δ c a : ℝ) : ContDiff ℝ ∞ (scaledProfile ℓ δ c a f) := by
   change ProfilePoint → ℝ at f
   unfold scaledProfile sample

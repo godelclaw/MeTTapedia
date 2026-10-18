@@ -18021,6 +18021,57 @@ is smooth across the axis under the supplied globally smooth profile
 extensions, so there is no unaccounted axis boundary term. These statements
 do not construct local profile extensions or an ancient limit.
 
+\paragraph{Time compactness from local spatial observations.}
+The time-continuity input can be obtained directly from the complete
+equation, using the existing normalized mollifiers. For a compact smooth
+spatial test $\psi$, the checked observation derivative is
+\[
+ \frac{d}{d\tau}\int\psi q
+ =\int\left[q\bigl(\mathcal B\cdot\nabla\psi+d\psi
+                +\Delta_X\psi+\delta^2\psi_{ZZ}\bigr)
+       -\widetilde a^{\,2}\psi_Z+\psi\mathcal R\right].
+\]
+Suppose, on the support of $\psi$, that
+$|q|\le M$, $|\mathcal B|\le L$, $|d|\le D$,
+$\delta^2\le A$, $|\widetilde a|^2\le S$ and
+$|\mathcal R|\le G$, with nonnegative constants uniform in the
+rescaling index and on the chosen time interval. Then the derivative
+has absolute value at most
+\[
+ C_\psi=\int\left[
+ M\bigl(L|\nabla\psi|+D|\psi|+|\Delta_X\psi|
+                    +A|\psi_{ZZ}|\bigr)
+             +S|\psi_Z|+G|\psi|\right].
+\]
+Here the derivative norm is the dual norm for the chosen spatial norm.
+All field bounds are local to the test support. Smoothness justifies
+differentiation of the integral; no bound for $q_\tau$ enters $C_\psi$.
+The source and residual have not been removed before their limits.
+
+For a nonnegative unit-mass $\psi$ supported in a ball of radius $r$
+around $x$, a spatial Lipschitz bound $L_q$ gives
+\[
+ |q(\tau,x)-q(\sigma,x)|
+       \le 2L_qr+C_\psi|\tau-\sigma|.
+\]
+Translation leaves $C_\psi$ unchanged. Choosing $r$ first, then the
+time increment, gives one modulus of time continuity for the whole
+rescaled family and all observation points with a fixed margin inside
+the region of the bounds. The cost need not stay bounded as $r\to0$.
+The argument includes the endpoints of closed time intervals.
+\texttt{CIVLiftedTimeControl}, \texttt{CIVObservationCost},
+\texttt{CIVPrelimitObservations} and \texttt{CIVPrelimitContinuity}
+certify this construction. The unforced consumer derives
+$\mathcal R=0$ from the original Cartesian equations and uses their
+actual rescaled potential vorticity.
+
+The local bounds, including spatial Lipschitz control, remain
+hypotheses of this consumer. Their derivation from CIV's component
+estimates, common subsequence extraction, convergence across the axis
+and passage to the drift--scalar products remain distinct formal
+obligations. This compactness input is not an arbitrary-data renewal
+estimate or a completed ancient-limit construction.
+
 \paragraph{How circulation removes the nonlinear source.}
 Partial regularity supplies a regular annulus, and a maximum principle
 for $\Gamma=ru_\theta$ gives $|\Gamma|\le C_\Gamma$ on an interior
@@ -18612,8 +18663,13 @@ and its weak divergence. \texttt{CIVLiftedWeakEquation} derives the
 complete weak residual identity for arbitrary compact smooth tests
 and an actual Cartesian unforced equation consumer on a time domain.
 The profiles have supplied global smooth extensions; constructing them
-from local physical fields, ancient compactness and convergence of the
-drift--scalar products remain separate obligations.
+from local physical fields remains a separate obligation.
+\texttt{CIVPrelimitContinuity} now derives a uniform time modulus from
+the complete observation equation and local field and spatial Lipschitz
+bounds, with an actual Cartesian unforced consumer. Subsequence
+extraction, convergence across the axis and convergence of the
+drift--scalar products remain separate obligations; the limiting
+equation is not supplied as a premise of the time-continuity argument.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
