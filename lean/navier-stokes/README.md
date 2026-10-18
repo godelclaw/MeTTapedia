@@ -48,6 +48,19 @@ becomes `|R S| ≤ D ε^h`, while polynomial velocity growth is allowed.
 The resulting source price is `C ε^(2h) (1 + |log ε|)`, with `h > 0`.
 The original circulation and polynomial velocity estimates remain
 hypotheses. They are not obtained for arbitrary NS histories here.
+`CIVAxisymmetricVorticity` derives the potential-vorticity equation from
+the existing Cartesian momentum residual at viscosity one. Pressure
+cancels, the incompressibility defect is retained, and a locally identified
+force contributes its actual curl. For smooth axisymmetric profiles solving
+the unforced equation on a spatial slice, the scalar equation extends to
+the axis by continuity. `CIVPotentialRescaling` proves its exact anisotropic
+scaling: radial diffusion retains coefficient one, axial diffusion has
+coefficient `δ²`, and the residual scales by `λ⁵ δ`. The rescaled scalar is
+`-δ² ∂Z B̃ - ∂s Ũ`, with `s = R²/2`; it is not the ordinary vorticity of
+the rescaled velocity. Its quadratic swirl source equals the previously
+controlled lifted source almost everywhere, including the axis as a null
+set. Smooth profile representation is a hypothesis. The four-dimensional
+weak-equation lift and the passage to ancient limits remain separate steps.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

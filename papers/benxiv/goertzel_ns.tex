@@ -17969,6 +17969,29 @@ $C^2$ force assumption. Radial diffusion has coefficient one;
 axial diffusion vanishes in the limit. Dropping all diffusion would
 change the limiting problem.
 
+The equation and its change of coordinates are now checked in
+\texttt{CIVAxisymmetricVorticity} and \texttt{CIVPotentialRescaling}.
+They use the upstream Cartesian momentum residual at viscosity one
+and smooth profiles in $s=r^2/2$, with velocity $(-rb,ra,w)$ and
+$Q=-\partial_z b-\partial_s w$. Taking the actual curl retains
+$Q(\partial_z w-2b-2s\partial_s b)$ until incompressibility removes
+it. A force identified on a spatial neighbourhood contributes its
+actual curl; it is not an independently postulated scalar source.
+For an unforced spatial slice the smooth profile equation extends
+to $s=0$ by continuity. Under the zoom,
+\[
+ \widetilde b=\lambda^2b,\quad
+ \widetilde a=\lambda^2\delta a,\quad
+ \widetilde w=\lambda\delta w,\quad
+ \widetilde Q=-\delta^2\partial_Z\widetilde b
+                  -\partial_s\widetilde w.
+\]
+The complete scalar residual scales by $\lambda^5\delta$.
+The last identity prevents identifying $\widetilde Q$ with the
+ordinary potential vorticity of the rescaled velocity. Smooth
+profile representation remains an assumption; constructing the
+weak ancient limit is a further obligation.
+
 \paragraph{How circulation removes the nonlinear source.}
 Partial regularity supplies a regular annulus, and a maximum principle
 for $\Gamma=ru_\theta$ gives $|\Gamma|\le C_\Gamma$ on an interior
@@ -18024,6 +18047,14 @@ lifted source convergence. The theorem assumes those original estimates;
 it does not construct them from arbitrary NS data. This source step
 uses $h>0$, whereas the complete anisotropic limiting argument also
 requires $h<1/2$.
+
+\texttt{CIVPotentialRescaling} identifies $S_n=R\widetilde a$ with
+this same normalization. Consequently $F_n=S_n^2/R^2$ equals
+$\widetilde a^2$ away from the axis and almost everywhere in the
+lifted measure. This connects the source in the checked equation
+to the source controlled above. The smooth profile's axis value
+need not equal the zero value assigned by division at $R=0$;
+weak integrals are unchanged because the axis is a null set.
 
 This convergence controls weak source tests: for a fixed compactly
 supported test function $\varphi$ in the lifted variables,
@@ -18542,6 +18573,13 @@ and \texttt{CIVSwirlRescaling} supplies the exact coordinate and
 circulation connection to an original swirl field. These are proof
 components, not assumed copies of the PDE theorem. The local circulation
 and polynomial velocity bounds remain PDE obligations.
+\texttt{CIVAxisymmetricVorticity} derives the scalar equation from
+the Cartesian residual for smooth profiles. \texttt{CIVPotentialRescaling}
+proves the exact derivative and diffusion scaling, an actual unforced
+equation consumer including the axis, and agreement with the controlled
+swirl source almost everywhere. The four-dimensional weak-equation
+lift, compactness and convergence of the drift--scalar products are
+not conclusions of these profile identities.
 \texttt{CIVMeridionalRigidity} proves the final calculus in both
 ancient-limit cases: bounded radial velocity and the divergence
 identity exclude a nonzero radius-independent axial derivative.
@@ -18589,7 +18627,7 @@ Theorem 2.1; Corollary 2.2 & Interior NS spatial analyticity & PDE bridge open \
 Section 2.2; Remark 2.6 & Propagation of exact symmetry or zeros & Identity and actual angular-mean steps in Lean; analyticity supplied \\
 Lemmas 3.1--3.2 & Maximum principle, regular annulus, circulation & Existing global swirl tools; local partial-regularity bridge open \\
 Lemma 3.3 & Weak comparison with partial diffusion & Sobolev-data open-interval comparison, ancient vanishing and continuous traces in Lean; application to NS limits open \\
-Section 4; Remark 5.2 & Ancient limits; source removal & Actual rescaling, lifted L1 source decay, axial weak pairings and final meridional calculus in Lean; original bounds and PDE compactness open \\
+Section 4; Remark 5.2 & Ancient limits; source removal & Cartesian profile equation, anisotropic scaling, lifted source decay and final meridional calculus in Lean; original bounds, weak lift and compactness open \\
 Lemma 5.1 & Geometric shear payment; local Serrin criterion & Analytic import; full local PDE proof open \\
 Remark 2.4 & Internal Reynolds force from complement & Exact analytic use contract; complete angular PDE adapter open \\
 Appendix A & Properties of the OpenAI construction & Manuscript deductions; pinned Lean witness identification open \\
