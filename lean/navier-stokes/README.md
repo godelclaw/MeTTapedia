@@ -159,10 +159,20 @@ vector weak derivative for every direction on common good-time sets.
 A countable cylinder cover extends that identity to the full spatial
 domain, with each test's entire support contained at the same time.
 The product-max norm and its dimension constants remain explicit.
-The Hilbert-coordinate transfer, local profile construction, original
-component bounds and assembly of the limiting equation remain separate
-formal steps. No limiting weak PDE is assumed or concluded by this
-compactness result alone.
+`CIVHilbertCoordinates` transports that same vector and derivative into
+an actual Hilbert product, with the pushed-forward original Haar measure
+and both norm-equivalence constants. It preserves the matrix trace, the
+weak derivative, the compact-C1 divergence identity and the adjoint scalar
+equation with its selected diffusion directions. The comparison theorem's
+selected divergence agrees almost everywhere with the original matrix
+trace on every valid slice. No axial diffusion or zero-divergence
+assumption is added. The equation-transport consumer requires the source
+weak equation explicitly; compactness alone does not supply it.
+Global spatial bounds from the cylinder exhaustion, local profile
+construction, original component bounds and assembly of the limiting
+equation remain separate formal steps. The robust rough-force estimate,
+prelimit circulation barrier and full-fluid local regularity closure
+also remain analytic beyond the components identified above.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
