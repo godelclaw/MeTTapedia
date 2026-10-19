@@ -757,4 +757,46 @@ theorem action_block_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
   rwa [mul_pow,Real.sq_sqrt (SU2WilsonAssembly.ScaleTwo.totalAction_nonneg n _),
     Real.sq_sqrt (SU2WilsonAssembly.ScaleTwo.totalAction_nonneg (doubleIndex n) U)] at hs
 
+lemma norm_coherent_loop_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 n) (b : PathIndex) :
+    ‖quaternion (coherentLoop U p b)-1‖^2≤8*∑i : Fin 4,
+      potential (holonomy (fun j => U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j))) := by
+  have h := WilsonBianchi.norm_product_sub_one_le (List.ofFn (transportedFace U p b))
+  rw [←coherentLoop_eq_product,List.map_ofFn,List.sum_ofFn] at h
+  simp only [Function.comp_apply] at h
+  have hs := sq_sum_le_card_mul_sum_sq (s:=univ)
+    (f:=fun i : Fin 4 => ‖quaternion (transportedFace U p b i)-1‖)
+  norm_num only [card_univ,Fintype.card_fin,Nat.cast_ofNat] at hs
+  have hh := (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans h)).mpr h
+  simp_rw [norm_quaternion_sub_one_sq,potential_transportedFace] at hs
+  rw [←mul_sum] at hs
+  linarith
+
+def coherentChord {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) : ℍ :=
+  average (fun b => quaternion (coherentLoop U p b))-1
+
+lemma norm_coherentChord_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    ‖coherentChord U p‖^2≤8*sourceBudget U p := by
+  have hv := SU2WilsonAveragedHessian.variance_nonneg (fun b => quaternion (coherentLoop U p b)-1)
+  have he : average (fun b => quaternion (coherentLoop U p b)-1)=coherentChord U p := by
+    rw [average_sub,average_const]
+    rfl
+  change 0≤(1/16:ℝ)*∑b,‖quaternion (coherentLoop U p b)-1‖^2-
+    ‖average (fun b => quaternion (coherentLoop U p b)-1)‖^2 at hv
+  rw [he] at hv
+  have hs := sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex)) => norm_coherent_loop_sq_le U p b)
+  rw [←mul_sum] at hs
+  unfold sourceBudget
+  linarith
+
+/-- The quaternion mean of complete translated plaquette holonomies has
+contracting chord energy. This proxy is not a coarse SU(2) connection;
+comparison with the polar link block still requires its covariance and
+normalization corrections. No small-field premise is used. -/
+theorem coherent_energy_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (1/2:ℝ)*(∑p,‖coherentChord U p‖^2)≤SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U := by
+  have h := sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n))) => norm_coherentChord_sq_le U p)
+  rw [←mul_sum,sum_sourceBudget] at h
+  linarith
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCurvature
