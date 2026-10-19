@@ -35,7 +35,7 @@ theorem cylinder_rot {a b r : ℝ} {q : SpaceTime} (hq : q ∈ cylinder a b r) (
 on an open rotation-invariant neighbourhood of the whole observation
 orbit. The neighbourhood remains inside the original physical cylinder. -/
 theorem exists_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (n : ℕ) {f : SpaceTime → F} {a b r t : ℝ} {x : Space}
+    (n : ℕ∞) {f : SpaceTime → F} {a b r t : ℝ} {x : Space}
     (hf : ContDiffOn ℝ n f (cylinder a b r)) (ht : t ∈ Ioo a b) (hx : ‖x‖ < r) :
     ∃ Ω : Set SpaceTime, IsOpen Ω ∧ (t, x) ∈ Ω ∧ Ω ⊆ cylinder a b r ∧
       (∀ q ∈ Ω, ∀ θ, (q.1, rot θ q.2) ∈ Ω) ∧

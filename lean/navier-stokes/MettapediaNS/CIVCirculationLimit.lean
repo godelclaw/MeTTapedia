@@ -97,6 +97,67 @@ normalized force amplitude on each eventual sampled rectangle imply
 vanishing circulation. Each fixed rectangle may discard its own finite
 prefix. No equation is assumed on an entire ancient domain at finite
 index, and no force derivative enters the conclusion. -/
+theorem circulation_tendsto_zero_of_cartesian_family
+    {B F U P : ℕ → Profile} (hB : ∀ n, ContDiff ℝ ∞ (B n)) (hF : ∀ n, ContDiff ℝ ∞ (F n))
+    (hU : ∀ n, ContDiff ℝ ∞ (U n)) (hP : ∀ n, ContDiff ℝ ∞ (P n)) (Bf Ff Uf : ℕ → Profile)
+    (ℓ δ c : ℕ → ℝ) (hℓ : ∀ n, 0 < ℓ n) (hδ : ∀ n, 0 < δ n)
+    (hδ0 : Tendsto δ atTop (𝓝 0))
+    (C h Cv MV MW K Db b : ℝ) (hC : 0 ≤ C) (hh : 0 < h) (hCv : 0 ≤ Cv)
+    (hDb : 0 ≤ Db) (hb : 0 < b)
+    (hrect : ∀ T, 1 ≤ T → ∀ L, 0 < L → ∀ᶠ n in atTop,
+      (∀ x ∈ box L,
+        |circulation (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2 * δ n) (F n)) (-T, x)| ≤
+          initialCoefficient C h T * x.1) ∧
+      (∀ t ∈ Icc (-T) (-b), ∀ x ∈ box L,
+        |circulation (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2 * δ n) (F n)) (t, x)| ≤ Db * x.1) ∧
+      (∀ t ∈ Ioc (-T) (-b), ∀ x ∈ innerBox L,
+        -Cv / Real.sqrt (-t) ≤ radialVelocity (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2) (B n)) (t, x) ∧
+        |radialVelocity (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2) (B n)) (t, x)| ≤ MV ∧
+        |axialVelocity (scaledProfile (ℓ n) (δ n) (c n) (ℓ n * δ n) (U n)) (t, x)| ≤ MW) ∧
+      (∀ t ∈ Ioc (-T) (-b), ∀ x ∈ innerBox L,
+        navierStokesResidual (velocity (B n) (F n) (U n)) (pressure (P n))
+          ((ℓ n) ^ 2 * t) (physicalSample (ℓ n) (δ n) (c n) x) =
+        velocity (Bf n) (Ff n) (Uf n) ((ℓ n) ^ 2 * t, physicalSample (ℓ n) (δ n) (c n) x)) ∧
+      (∀ t ∈ Ioc (-T) (-b), ∀ x ∈ innerBox L,
+        (ℓ n) ^ 3 * ‖velocity (Bf n) (Ff n) (Uf n)
+          ((ℓ n) ^ 2 * t, physicalSample (ℓ n) (δ n) (c n) x)‖ ≤ K))
+    (t : ℝ) (ht : t ≤ -b) (x : Plane) (hx : 0 ≤ x.1) :
+    Tendsto (fun n => circulation
+      (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2 * δ n) (F n)) (t, x)) atTop (𝓝 0) := by
+  apply tendsto_zero_of_eventual_barriers (Cv := Cv) (k := MV ^ 2 + MW ^ 2 + 4)
+    (a := initialCoefficient C h) t x hCv
+    (fun T hT => initialCoefficient_nonneg hC (by linarith))
+    (initialCoefficient_tendsto_zero C hh) (initialCoefficient_sqrt_tendsto_zero C hh)
+  intro T hT hTt α hα
+  let L := |x.1| + |x.2| + Db / α + 1
+  have hdiv : 0 ≤ Db / α := div_nonneg hDb hα.le
+  have hL0 : 0 < L := by dsimp [L]; positivity
+  have hcover : x ∈ box L := by
+    have hR := le_abs_self x.1
+    have hZ := abs_le.mp (le_refl |x.2|)
+    exact ⟨⟨hx, by dsimp [L]; linarith [abs_nonneg x.2]⟩,
+      ⟨by dsimp [L]; linarith [abs_nonneg x.1], by dsimp [L]; linarith [abs_nonneg x.1]⟩⟩
+  have hL : Db ≤ α * L := by
+    have hd : α * (Db / α) = Db := by field_simp
+    dsimp [L]
+    nlinarith [mul_nonneg hα.le (abs_nonneg x.1), mul_nonneg hα.le (abs_nonneg x.2)]
+  have hδ1 : ∀ᶠ n in atTop, δ n < 1 := hδ0.eventually (gt_mem_nhds (by norm_num))
+  have hsmall : ∀ᶠ n in atTop, δ n * K < α := by
+    have hlim : Tendsto (fun n => δ n * K) atTop (𝓝 0) := by simpa using hδ0.mul_const K
+    exact hlim.eventually (gt_mem_nhds hα)
+  filter_upwards [hrect T hT L hL0, hδ1, hsmall] with n hn hnδ hnα
+  have hδsq : (δ n) ^ 2 ≤ 1 := by nlinarith [hδ n]
+  have hcomp := abs_rescaled_circulation_le_barrier_of_cartesian
+    (hB n) (hF n) (hU n) (hP n) (Bf n) (Ff n) (Uf n)
+    (ℓ n) (δ n) (c n) (initialCoefficient C h T) Cv T α MV MW b L Db (hℓ n) (hδ n)
+    (initialCoefficient_nonneg hC (by linarith)) hCv hα.le hb hDb hL hδsq
+    hn.1 hn.2.1 hn.2.2.1 hn.2.2.2.1
+    (fun s hs y hy => (mul_le_mul_of_nonneg_left (hn.2.2.2.2 s hs y hy) (hδ n).le).trans hnα.le)
+  exact hcomp t ⟨hTt, ht⟩ x hcover
+
+/-- Fixed global profiles are a special case. For a local fluid whose terminal
+regularity is unknown, use the indexed-family consumer: its smooth extensions
+may depend on the finite rescaling and need not cross the terminal time. -/
 theorem circulation_tendsto_zero_of_cartesian_rectangles
     {B F U P : Profile} (hB : ContDiff ℝ ∞ B) (hF : ContDiff ℝ ∞ F)
     (hU : ContDiff ℝ ∞ U) (hP : ContDiff ℝ ∞ P) (Bf Ff Uf : Profile)
@@ -124,35 +185,11 @@ theorem circulation_tendsto_zero_of_cartesian_rectangles
     (t : ℝ) (ht : t ≤ -b) (x : Plane) (hx : 0 ≤ x.1) :
     Tendsto (fun n => circulation
       (scaledProfile (ℓ n) (δ n) (c n) ((ℓ n) ^ 2 * δ n) F) (t, x)) atTop (𝓝 0) := by
-  apply tendsto_zero_of_eventual_barriers (Cv := Cv) (k := MV ^ 2 + MW ^ 2 + 4)
-    (a := initialCoefficient C h) t x hCv
-    (fun T hT => initialCoefficient_nonneg hC (by linarith))
-    (initialCoefficient_tendsto_zero C hh) (initialCoefficient_sqrt_tendsto_zero C hh)
-  intro T hT hTt α hα
-  let L := |x.1| + |x.2| + Db / α + 1
-  have hdiv : 0 ≤ Db / α := div_nonneg hDb hα.le
-  have hL0 : 0 < L := by dsimp [L]; positivity
-  have hcover : x ∈ box L := by
-    have hR := le_abs_self x.1
-    have hZ := abs_le.mp (le_refl |x.2|)
-    exact ⟨⟨hx, by dsimp [L]; linarith [abs_nonneg x.2]⟩,
-      ⟨by dsimp [L]; linarith [abs_nonneg x.1], by dsimp [L]; linarith [abs_nonneg x.1]⟩⟩
-  have hL : Db ≤ α * L := by
-    have hd : α * (Db / α) = Db := by field_simp
-    dsimp [L]
-    nlinarith [mul_nonneg hα.le (abs_nonneg x.1), mul_nonneg hα.le (abs_nonneg x.2)]
-  have hδ1 : ∀ᶠ n in atTop, δ n < 1 := hδ0.eventually (gt_mem_nhds (by norm_num))
-  have hsmall : ∀ᶠ n in atTop, δ n * K < α := by
-    have hlim : Tendsto (fun n => δ n * K) atTop (𝓝 0) := by simpa using hδ0.mul_const K
-    exact hlim.eventually (gt_mem_nhds hα)
-  filter_upwards [hrect T hT L hL0, hδ1, hsmall] with n hn hnδ hnα
-  have hδsq : (δ n) ^ 2 ≤ 1 := by nlinarith [hδ n]
-  have hcomp := abs_rescaled_circulation_le_barrier_of_cartesian hB hF hU hP Bf Ff Uf
-    (ℓ n) (δ n) (c n) (initialCoefficient C h T) Cv T α MV MW b L Db (hℓ n) (hδ n)
-    (initialCoefficient_nonneg hC (by linarith)) hCv hα.le hb hDb hL hδsq
-    hn.1 hn.2.1 hn.2.2.1 hn.2.2.2.1
-    (fun s hs y hy => (mul_le_mul_of_nonneg_left (hn.2.2.2.2 s hs y hy) (hδ n).le).trans hnα.le)
-  exact hcomp t ⟨hTt, ht⟩ x hcover
+  exact circulation_tendsto_zero_of_cartesian_family
+    (B := fun _ => B) (F := fun _ => F) (U := fun _ => U) (P := fun _ => P)
+    (fun _ => hB) (fun _ => hF) (fun _ => hU) (fun _ => hP)
+    (fun _ => Bf) (fun _ => Ff) (fun _ => Uf) ℓ δ c hℓ hδ hδ0
+    C h Cv MV MW K Db b hC hh hCv hDb hb hrect t ht x hx
 
 /-- The plane circulation and the actual four-dimensional lifted
 circulation use the same profile and radial weight, including the axis. -/

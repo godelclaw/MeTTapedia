@@ -236,7 +236,10 @@ remote-past linear barrier with a growing quadratic barrier. It proves
 comparison for both signs and provides a consumer starting from the actual
 sampled Cartesian momentum equation and force amplitude.
 `CIVCirculationLimit` derives pointwise circulation decay from these actual
-finite-cylinder estimates. Each fixed rectangle may discard its own finite
+finite-cylinder estimates. The velocity, pressure and force profiles may
+depend on the rescaling index. A single globally smooth extension across
+the candidate singular time is not required. The fixed-profile theorem is
+retained as a corollary. Each fixed rectangle may discard its own finite
 prefix; no finite-index ancient equation is assumed. The remote time and
 positive quadratic parameter are fixed before taking the rescaling limit.
 Their subsequent removal uses the strict gain `T^(-h) -> 0`. The same
@@ -294,9 +297,32 @@ bound, including the axis, consumed by the existing quadratic swirl-source
 limit. The reconstruction must agree with the actual swirl on a
 neighbourhood; pointwise value matching alone is insufficient.
 
-Local smooth cylindrical profile reconstruction, its equation and germ
-matching, both limiting-geometry comparison applications and full-fluid
-local regularity remain separate formal steps. The conditional robust
+`CIVCompactIntegral` adapts the compact-parameter integration lemmas from
+Armstrong--Vicol's [angular-mean smoothness proof](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Setting/AngularMeanSmooth.lean),
+with attribution and the [Apache license](licenses/CIVAxisymmetric-LICENSE).
+It imports no external CIV or CKN solution predicate. `CIVAngularSmooth`
+uses these lemmas to derive local smoothness of the SAME angular mean and
+nonlinear internal force from smooth original velocity. The actual local
+momentum equation identifies the force on an open neighbourhood, retaining
+the derivatives needed by curl matching. Spatial C1 pressure on each slice
+suffices; no time regularity of its gauge is required.
+`CIVSmoothAxisDivision` constructs smooth division by signed radius by
+integrating an actual radial derivative. It reconstructs the original
+component, agrees with its derivative on the axis and preserves the
+evenness of the quotient of an odd component.
+`CIVMeridianProfiles` applies it to the original local equivariant fields.
+Equivariant smooth extensions are constructed by a physical cutoff and the
+existing mean; no extension is assumed to satisfy NS outside its original
+domain. The radial and swirl coefficients of the actual mean and force
+are smooth through the axis, even in signed radius, and reconstruct the
+Cartesian meridian components. All three original components retain local
+smoothness. This supplies local regularity, not a uniform bound on higher
+derivatives of the internally generated force.
+
+Transport from these even signed-radius coefficients to the existing
+radial-energy or lifted PDE interface, both limiting-geometry comparison
+applications and full-fluid local regularity remain formal steps. Smooth
+composition with a square root at zero is not asserted. The conditional robust
 criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
