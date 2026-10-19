@@ -336,6 +336,22 @@ or across the candidate singular time.
 bounds to this SAME supplied family, using the actual normalized germs
 and their derivatives. Swirl, both mixed derivative orders and the original
 constant are retained. It does not select a separate family for geometry.
+`CIVPressureGauge` constructs a smooth pressure from the velocity's
+negative zero-pressure momentum residual, by a spatial line integral.
+On an actual unforced ball it equals the original pressure minus its
+value at the centre, requiring only spatial C1 regularity of that original
+pressure. Its harmonic part is retained. The scalar angular mean is
+smooth and rotation invariant.
+`CIVPrelimitPressure` applies this construction to the same supplied
+velocity family, using its whole inner physical-cylinder coverage. The
+full and mean momentum equations hold on eventual sampled neighbourhoods;
+the mean force remains that family's actual internal force. The pressure
+construction supplies no additional terminal suitability or integrability
+claim for the new gauge.
+`CIVHarmonicPressureExample` certifies the local unforced, incompressible
+history `u = t^2 e_z`, with pressure `-2 t z + a(t)` for any time-only gauge.
+The constructed pressure retains `-2 t z`. This spatially uniform example
+has infinite whole-space energy; it tests the pressure reconstruction.
 
 Transport from these even signed-radius coefficients to the existing
 radial-energy or lifted PDE interface, both limiting-geometry comparison
