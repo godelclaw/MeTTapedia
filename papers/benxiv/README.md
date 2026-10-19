@@ -559,8 +559,13 @@ all-depth nonspatial physical variance budget. The reverse Haar-reference
 interaction remains explicit, with `abs I_ref<=2*s*card(links)` for `s>=0`;
 this gives no spatial bound. The actual three-color path derivative and
 a volume-uniform quadratic gap are proved, with rate min(1,alpha)/40960.
-The complete finite-s Hessian, nonlinear classical stability and reflection
-compatibility require their own proofs.
+One-step nonlinear estimates give `sum meanDefect<=1024*Sfine` and a bare
+fine-action cost at least `1/1024` at a zero center. Exact product-Haar
+histories retain all normalizers and give an eventual classical trial upper
+bound for the actual generated free energy. Its threshold may depend on
+volume and depth; it does not provide a uniform lower barrier.
+The complete finite-s Hessian, depth-uniform nonlinear stability and
+reflection compatibility require their own proofs.
 The old pivot chart's conditional estimates and strong-coupling constants
 do not transfer automatically.
 

@@ -1526,3 +1526,29 @@ and [results](../../../../../tools/yang-mills/averaged_nonlinear_results.json)
 record twenty-one initial Cartan-subgroup searches, explicit transverse
 multiplicities, optimizer residuals and smoothing errors. They compute a
 classical functional and give no finite-beta integration or uniform theorem.
+
+### Averaged nonlinear costs and classical trial histories
+
+[SU2WilsonAveragedClassical.lean](SU2WilsonAveragedClassical.lean) proves the
+one-step volume-uniform bounds `sum meanDefect<=1024*Sfine` and
+`sum(1-norm(mean)^2)<=2048*Sfine`. One zero center forces fine action at
+least `1/1024`. The relative actual kernel logarithm lies between
+`s*(norm(M)-pairing(V,M))` and that quantity plus `b(s)=s-log Z(s,1)`.
+The field-uniform correction satisfies `b(s)<=2+16*sqrt(s)` for nonnegative
+s, and `b(s)<=2+8*log(s)` for s>=1.
+
+[SU2WilsonAveragedLaplace.lean](SU2WilsonAveragedLaplace.lean) unrolls each
+actual finite chain over its full product-Haar history. Its joint cost is
+between `beta*H` and `beta*H+N*b(alpha*beta)`, retaining every soft mismatch
+and normalizer; N is the total link count of all kernel factors. The exact
+history integral equals the existing generated density divided by its
+aligned-kernel baseline. `exists_threshold_generatedFreeEnergy_le` gives
+an eventual upper bound `G(V)/beta<=H(V,h)+epsilon` for each supplied trial
+history. The threshold may depend on volume, depth, field and history.
+`not_uniform_barrier_of_cheap_history` is a negative-test criterion if an
+arbitrarily cheap history family is supplied; no such family is constructed.
+
+The consumer packets are `currentYangMillsAveragedZeroCenter_packet`,
+`currentYangMillsAveragedHistoryCost_packet` and
+`currentYangMillsAveragedHistoryWitness_packet`. These results do not prove
+depth-uniform nonlinear stability or a volume-uniform coupling threshold.

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -82,8 +82,10 @@ partitions and transported expectations, retaining the full conditional
 covariance and a depth-independent nonspatial variance budget. The
 field-dependent normalizer and the generated Haar-reference interaction
 remain explicit. Lean also computes the actual three-color path derivative
-and proves a volume-uniform Maxwell-plus-block gap. Depth-uniform nonlinear
-stability and spatial control under these new laws remain analytic tasks,
+and proves a volume-uniform Maxwell-plus-block gap. Nonlinear one-step
+zero-center costs and exact finite-history classical witnesses are checked;
+they do not supply depth-uniform stability or spatial control under the new laws.
+These remain analytic tasks,
 followed by weak-to-strong entrance, all-order closure and continuum construction.
 Earlier extraction audits and numerical diagnostics remain in appendices.
 No continuum mass-gap theorem is claimed.
@@ -1971,6 +1973,92 @@ over; the old conditional chart, tensorization constants and fixed two-step
 reconstruction do not carry over automatically. Weak-to-strong entrance
 and continuum construction remain separate.
 
+\subsection{Nonlinear costs and exact classical histories}
+\label{sec:averaged-classical-cost}
+
+The zero-center region has a quantitative one-step cost. Write $B(U)$ for
+the ordered two-link reference and $S(U)$ for the full fine Wilson action.
+For the actual sixteen-path mean, Lean proves
+\[
+ D_\ell=1-\operatorname{Re}(B_\ell M_\ell^*)\geq0,\qquad
+ \sum_\ell D_\ell\leq1024S(U),\qquad
+ \sum_\ell(1-|M_\ell|^2)\leq2048S(U).
+\]
+Consequently $M_\ell=0$ forces $S(U)\geq1/1024$, uniformly in volume.
+This is a bare-action estimate for one step. It is not a barrier uniform
+in the number of generated scales.
+
+Define $p(V,M)=|M|-\operatorname{Re}(VM^*)\geq0$ and the relative kernel cost
+\[
+ c_s(M,V)=-\log\rho_s(V\mid M)+\log\rho_s(1\mid1),\qquad
+ b(s)=s-\log Z_s(1).
+\]
+For $s\geq0$ and $|M|\leq1$, the exact normalizer gives
+\begin{equation}\label{eq:averaged-relative-cost}
+ sp(V,M)\leq c_s(M,V)\leq sp(V,M)+b(s).
+\end{equation}
+Radial Haar invariance proves these inequalities even at $M=0$; no polar
+coordinate is assigned there. The existing one-link thermal estimate gives
+\[
+ 0\leq b(s)\leq2+16\sqrt{s}\quad(s\geq0),\qquad
+ b(s)\leq2+8\log s\quad(s\geq1).
+\]
+In particular, $b(\alpha\beta)\leq\delta\beta$ for $\alpha\geq0$,
+$\delta>0$ and
+\[
+ \beta\geq\max\!\left\{1,
+       \left(\frac{2+16\sqrt\alpha}{\delta}\right)^2\right\}.
+\]
+This single-link threshold is independent of volume and center. The total
+history correction below still contains the number of links.
+
+A history $h=(U_J,\ldots,U_1)$ ends at the prescribed field $U_0=V$;
+each $U_i$ lives on the lattice twice as fine as $U_{i-1}$. Retain the
+actual product Haar law over every intermediate field, and put
+\[
+ H_J(V,h)=S(U_J)+\alpha\sum_{i=1}^{J}\sum_\ell
+                      p(U_{i-1,\ell},M_\ell(U_i)).
+\]
+Let $N_J$ be the total number of coarse links in these $J$ kernel factors,
+$W_J(V)$ the actual iterated generated Wilson density, and
+\[
+ R_J(V)=\frac{W_J(V)}{\rho_{\alpha\beta}(1\mid1)^{N_J}},\qquad
+ G_{J,\beta}(V)=-\log\frac{W_J(V)}{W_J(1)}.
+\]
+In \ymlean{SU2WilsonAveragedLaplace}, Lean identifies $R_J(V)$ exactly with
+the history integral of $e^{-C_J(V,h)}$, where the full normalized joint
+logarithm satisfies
+\begin{equation}\label{eq:averaged-history-sandwich}
+ \beta H_J(V,h)\leq C_J(V,h)
+        \leq\beta H_J(V,h)+N_Jb(\alpha\beta).
+\end{equation}
+No intermediate Wilson action is added twice. The density in this identity
+is the existing stochastic chain, rather than a direct large-cell average.
+The one-step estimates and logarithmic correction are in
+\ymlean{SU2WilsonAveragedClassical}.
+
+\begin{theorem}[Classical trial histories for the actual generated law; Lean]
+Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
+$h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
+data, such that for every $\beta\geq B$,
+\[
+ \beta>0,\qquad
+ \frac{G_{J,\beta}(V)}\beta\leq H_J(V,h)+\varepsilon.
+\]
+If, for a fixed volume and terminal field, histories of arbitrarily small
+$H_J$ exist at increasing depths, then no positive depth-uniform eventual
+lower barrier for $G_{J,\beta}(V)/\beta$ exists, even allowing arbitrary
+depth-dependent coupling thresholds.
+\end{theorem}
+
+Compactness, full support of product Haar and the exact normalizer bound
+prove the trial-history estimate. This is an upper bound and a test for a
+supplied cheap-history family. It supplies neither such a family nor the
+positive coercive lower bound. In particular, its volume-dependent threshold
+cannot replace a threshold chosen before volume in a nonlinear stability
+theorem. Uniform control of minimizing histories and of the entropy relative
+to $W_J(1)$ remains necessary.
+
 \section{The stopping scale in physical units}\label{sec:physical}
 
 Fix a cutoff label $k$, spacing $a_k>0$, coupling $\beta_k\geq0$ and finite
@@ -2191,7 +2279,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d651819eb}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2225,7 +2313,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2381,7 +2469,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2407,6 +2495,15 @@ and \path{uniform_color_gap}. The matching ProofState node and packets
 retain the explicit coefficient and distinguish it from the full
 finite-$s$ Hessian identification.
 
+\item[Averaged nonlinear costs and finite histories.]
+\ymlean{SU2WilsonAveragedClassical} proves \path{action_ge_of_mean_zero},
+\path{relativeKernelCost_ge}, \path{relativeKernelCost_le} and the explicit
+logarithmic normalizer correction. \ymlean{SU2WilsonAveragedLaplace} proves
+\path{integral_historyKernel}, \path{historyCost_bounds} and
+\path{exists_threshold_generatedFreeEnergy_le}. Its
+\path{not_uniform_barrier_of_cheap_history} requires a supplied cheap family.
+The three corresponding ProofState packets preserve this quantifier order.
+
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
 \ymlean{WilsonExtractionRecombinationConstant} and
@@ -2415,9 +2512,10 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $930$ declarations
-originating in the five kernel/transport modules, the two derivative/gap
-modules and the two proof-state modules. Their recursive axiom union is exactly \path{propext},
+pass. The latest exhaustive audit inspected all $757$ declarations
+originating in the two nonlinear cost/history modules and the two affected
+proof-state modules. The preceding kernel and derivative/gap update audited
+$930$ declarations in its nine modules. The recursive axiom union is exactly \path{propext},
 \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
 decision audited $747$ declarations in five affected modules; the earlier
 anchored-depth update audited $3127$ declarations in nine modules.
@@ -3685,7 +3783,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{First nonlinear soft-kernel search.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the classical functional
 \[
  S(U_0)+\alpha\sum_{i<J}\sum_\ell
