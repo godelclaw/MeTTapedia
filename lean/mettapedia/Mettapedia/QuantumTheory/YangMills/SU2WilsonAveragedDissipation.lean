@@ -23,6 +23,14 @@ potentials are at most one. Its exact cancellation with the remaining
 covariance has not been estimated with a contracting coefficient. The
 quaternion coherent energy is a proxy, not a coarse connection or a new
 probability law; every existing stochastic kernel remains unchanged.
+
+The covariant curvature divergence is identified with the actual Wilson
+first derivative under arbitrary left Lie rotations, including all four
+plaquette contacts. Its squared norm plus twelve times the quartic fine
+curvature is at most forty-eight times the rectangle loss. This is a
+fine-field score bound; the corresponding actual coarse-force descent
+inequality is not proved. Covariant translations preserve action exactly,
+before averaging. Their identity does not imply polar-block monotonicity.
 -/
 
 set_option autoImplicit false
@@ -639,6 +647,292 @@ theorem covariant_quartic_energy_le_rectangle_loss {n : ℕ}
   have h := covariant_curvature_budget U
   rw [coherentLoopAction_eq_rectangles]
   linarith only [h]
+
+
+/-- Covariant backward difference in the frame of the current link vertex. -/
+def backwardCurvatureDifference {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν δ : Fin 4) : ℍ :=
+  (quaternion (faceAlong U x μ ν)).im-
+    (quaternion ((U (x-step δ,δ))⁻¹*faceAlong U (x-step δ) μ ν*U (x-step δ,δ))).im
+
+lemma backwardCurvatureDifference_norm_sq {n : ℕ} (U : Link 4 n → SU2)
+    (x : Site 4 n) (μ ν δ : Fin 4) :
+    ‖backwardCurvatureDifference U x μ ν δ‖^2=
+      ‖covariantCurvatureDifference U (x-step δ) μ ν δ‖^2 := by
+  have h := im_difference_sq_conjugate (U (x-step δ,δ))
+    (faceAlong U x μ ν) ((U (x-step δ,δ))⁻¹*faceAlong U (x-step δ) μ ν*U (x-step δ,δ))
+  have he : U (x-step δ,δ)*((U (x-step δ,δ))⁻¹*faceAlong U (x-step δ) μ ν*U (x-step δ,δ))*
+      (U (x-step δ,δ))⁻¹=faceAlong U (x-step δ) μ ν := by group
+  rw [he] at h
+  simpa only [backwardCurvatureDifference,covariantCurvatureDifference,sub_add_cancel] using h.symm
+
+lemma backwardCurvatureDifference_swap {n : ℕ} (U : Link 4 n → SU2)
+    (x : Site 4 n) (μ ν δ : Fin 4) :
+    backwardCurvatureDifference U x ν μ δ= -backwardCurvatureDifference U x μ ν δ := by
+  have he : (U (x-step δ,δ))⁻¹*(faceAlong U (x-step δ) μ ν)⁻¹*U (x-step δ,δ)=
+      ((U (x-step δ,δ))⁻¹*faceAlong U (x-step δ) μ ν*U (x-step δ,δ))⁻¹ := by group
+  unfold backwardCurvatureDifference
+  rw [faceAlong_swap U x μ ν,faceAlong_swap U (x-step δ) μ ν,he]
+  simp only [SU2WilsonAveragedLinearization.quaternion_inv_star,Quaternion.im_star]
+  abel
+
+/-- Covariant divergence of the actual imaginary plaquette curvature. -/
+def wilsonForce {n : ℕ} (U : Link 4 n → SU2) (l : Link 4 n) : ℍ :=
+  ∑ν∈univ.erase l.2,backwardCurvatureDifference U l.1 l.2 ν ν
+
+def wilsonForceEnergy {n : ℕ} (U : Link 4 n → SU2) : ℝ := ∑l : Link 4 n,‖wilsonForce U l‖^2
+
+lemma wilsonForce_sq_le {n : ℕ} (U : Link 4 n → SU2) (l : Link 4 n) :
+    ‖wilsonForce U l‖^2≤3*∑ν∈univ.erase l.2,‖backwardCurvatureDifference U l.1 l.2 ν ν‖^2 := by
+  have h0 := norm_sum_le (univ.erase l.2) (fun ν => backwardCurvatureDifference U l.1 l.2 ν ν)
+  have h := sq_sum_le_card_mul_sum_sq (s:=univ.erase l.2)
+    (f:=fun ν => ‖backwardCurvatureDifference U l.1 l.2 ν ν‖)
+  have hc : ((univ.erase l.2 : Finset (Fin 4)).card:ℝ)=3 := by simp
+  rw [hc] at h
+  exact ((sq_le_sq₀ (norm_nonneg _) (sum_nonneg (fun _ _=>norm_nonneg _))).mpr h0).trans h
+
+lemma sum_ordered_plane (f : Fin 4 → Fin 4 → ℝ) :
+    (∑μ : Fin 4,∑ν∈univ.erase μ,f μ ν)=
+      ∑a : Plane 4,(f a.1.1 a.1.2+f a.1.2 a.1.1) := by
+  rw [PathBlock.sum_plane_four]
+  simp only [Fin.sum_univ_four]
+  have he (μ : Fin 4) : (∑ν∈univ.erase μ,f μ ν)=∑ν : Fin 4,if ν=μ then 0 else f μ ν := by
+    rw [sum_ite]
+    simp only [sum_const_zero,zero_add]
+    congr 1
+    ext ν
+    simp [eq_comm]
+  simp_rw [he]
+  simp only [Fin.sum_univ_four]
+  simp only [Fin.reduceEq,if_true,if_false,add_zero,zero_add]
+  ring
+
+lemma sum_backwardCurvatureDifference_sq {n : ℕ} (U : Link 4 n → SU2) :
+    (∑l : Link 4 n,∑ν∈univ.erase l.2,‖backwardCurvatureDifference U l.1 l.2 ν ν‖^2)=
+      covariantCurvatureEnergy U := by
+  simp_rw [backwardCurvatureDifference_norm_sq]
+  rw [Fintype.sum_prod_type]
+  have h := sum_ordered_plane (fun μ ν => ∑x : Site 4 n,
+    ‖covariantCurvatureDifference U (x-step ν) μ ν ν‖^2)
+  have ht (μ ν : Fin 4) : (∑x : Site 4 n,‖covariantCurvatureDifference U (x-step ν) μ ν ν‖^2)=
+      ∑x : Site 4 n,‖covariantCurvatureDifference U x μ ν ν‖^2 := by
+    simpa only [sub_eq_add_neg,Equiv.coe_addRight] using Equiv.sum_comp (Equiv.addRight (-step ν))
+      (fun x : Site 4 n => ‖covariantCurvatureDifference U x μ ν ν‖^2)
+  simp_rw [ht,covariantCurvatureDifference_swap_norm] at h
+  rw [sum_comm]
+  simp_rw [sum_comm (s:=univ) (t:=univ.erase _)]
+  simp_rw [ht]
+  rw [h]
+  unfold covariantCurvatureEnergy
+  rw [Fintype.sum_prod_type,sum_comm]
+  simp only [sum_add_distrib]
+  ring
+
+lemma wilsonForceEnergy_le_covariantCurvature {n : ℕ} (U : Link 4 n → SU2) :
+    wilsonForceEnergy U≤3*covariantCurvatureEnergy U := by
+  have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n))) => wilsonForce_sq_le U l)
+  rw [←mul_sum,sum_backwardCurvatureDifference_sq] at h
+  exact h
+
+lemma wilsonForce_quartic_le_rectangle_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    wilsonForceEnergy U+12*(∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))^2)≤
+      48*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentLoopAction U) := by
+  have h := covariant_quartic_energy_le_rectangle_loss U
+  have hf := wilsonForceEnergy_le_covariantCurvature U
+  linarith only [h,hf]
+
+
+local instance quaternionRealStarModule : StarModule ℝ ℍ where
+  star_smul r q := by simpa only [star_trivial] using Quaternion.star_smul r q
+
+lemma neg_real_mul_pure (q r : ℍ) (hq : q.re=0) :
+    -(q*r).re=inner ℝ q r.im := by
+  simp only [Quaternion.inner_def,Quaternion.re_mul,Quaternion.re_im,Quaternion.imI_im,
+    Quaternion.imJ_im,Quaternion.imK_im,Quaternion.re_star,Quaternion.imI_star,
+    Quaternion.imJ_star,Quaternion.imK_star,hq]
+  ring
+
+lemma real_mul_cycle (q r : ℍ) : (q*r).re=(r*q).re := by
+  simp only [Quaternion.re_mul]
+  ring
+
+/-- The four exact left-link plaquette scores, in their own vertex frames. -/
+def plaquetteLeftDerivative (v : Fin 4 → SU2) (ξ : Fin 4 → ℍ) : ℝ :=
+  inner ℝ (ξ 0) (quaternion (holonomy v)).im+
+    inner ℝ (ξ 1) (quaternion ((v 0)⁻¹*holonomy v*v 0)).im-
+    inner ℝ (ξ 2) (quaternion ((v 3)⁻¹*holonomy v*v 3)).im-
+    inner ℝ (ξ 3) (quaternion (holonomy v)).im
+
+lemma plaquetteLeftDerivative_eq (v : Fin 4 → SU2) (ξ : Fin 4 → ℍ) (hξ : ∀i,(ξ i).re=0) :
+    plaquetteLeftDerivative v ξ= -(
+      (((ξ 0*quaternion (v 0))*quaternion (v 1)+quaternion (v 0)*(ξ 1*quaternion (v 1)))*
+        star (quaternion (v 2))+quaternion (v 0)*quaternion (v 1)*star (ξ 2*quaternion (v 2)))*
+          star (quaternion (v 3))+
+      quaternion (v 0)*quaternion (v 1)*star (quaternion (v 2))*star (ξ 3*quaternion (v 3))).re := by
+  have he0 : (v 0)⁻¹*holonomy v*v 0=v 1*(v 2)⁻¹*(v 3)⁻¹*v 0 := by unfold holonomy;group
+  have he3 : (v 3)⁻¹*holonomy v*v 3=(v 3)⁻¹*v 0*v 1*(v 2)⁻¹ := by unfold holonomy;group
+  unfold plaquetteLeftDerivative
+  rw [he0,he3]
+  simp_rw [←neg_real_mul_pure _ _ (hξ _)]
+  simp only [holonomy,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,
+    star_mul,Quaternion.star_eq_neg.mpr (hξ 2),Quaternion.star_eq_neg.mpr (hξ 3),
+    mul_neg,neg_mul,mul_add,add_mul,Quaternion.re_add,Quaternion.re_neg,mul_assoc]
+  have hr1 := real_mul_cycle (quaternion (v 0))
+    (ξ 1*quaternion (v 1)*star (quaternion (v 2))*star (quaternion (v 3)))
+  have hr2 := real_mul_cycle (quaternion (v 0)*quaternion (v 1)*star (quaternion (v 2)))
+    (ξ 2*star (quaternion (v 3)))
+  have hr3 := real_mul_cycle (quaternion (v 0)*quaternion (v 1)*star (quaternion (v 2))*star (quaternion (v 3))) (ξ 3)
+  simp only [mul_assoc] at hr1 hr2 hr3
+  linarith only [hr1,hr2,hr3]
+
+/-- Differentiation of the actual unitary plaquette under arbitrary pure
+left Lie tangents, including all four oriented contacts. -/
+lemma hasDerivAt_plaquette_left (v : ℝ → Fin 4 → SU2) (ξ : Fin 4 → ℍ) (t : ℝ)
+    (hξ : ∀i,(ξ i).re=0)
+    (hv : ∀i,HasDerivAt (fun s=>quaternion (v s i)) (ξ i*quaternion (v t i)) t) :
+    HasDerivAt (fun s=>potential (holonomy (v s))) (plaquetteLeftDerivative (v t) ξ) t := by
+  have hp := (((hv 0).mul (hv 1)).mul (hv 2).star).mul (hv 3).star
+  have h := (hasDerivAt_const t (1:ℝ)).sub (realCLM.hasFDerivAt.comp_hasDerivAt t hp)
+  have he (s : ℝ) : potential (holonomy (v s))=
+      1-realCLM (quaternion (v s 0)*quaternion (v s 1)*star (quaternion (v s 2))*star (quaternion (v s 3))) := by
+    simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,
+      holonomy,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,realCLM_apply]
+  simp_rw [he]
+  convert! h using 1
+  simpa only [realCLM_apply,zero_sub,Pi.mul_apply] using plaquetteLeftDerivative_eq (v t) ξ hξ
+
+
+lemma sum_shifted_pair {n : ℕ} (f : Site 4 n → Site 4 n → ℝ) (δ : Site 4 n) :
+    (∑x : Site 4 n,f (x+δ) x)=∑x : Site 4 n,f x (x-δ) := by
+  simpa only [Equiv.coe_addRight,add_sub_cancel_right] using
+    Equiv.sum_comp (Equiv.addRight δ) (fun x : Site 4 n => f x (x-δ))
+
+lemma sum_plaquetteLeftDerivative_plane {n : ℕ} (U : Link 4 n → SU2)
+    (ξ : Link 4 n → ℍ) (a : Plane 4) :
+    (∑x : Site 4 n,plaquetteLeftDerivative (fun i => U (linkAt (x,a) i))
+      (fun i=>ξ (linkAt (x,a) i)))=
+      (∑x : Site 4 n,inner ℝ (ξ (x,a.1.1)) (backwardCurvatureDifference U x a.1.1 a.1.2 a.1.2))+
+      (∑x : Site 4 n,inner ℝ (ξ (x,a.1.2)) (backwardCurvatureDifference U x a.1.2 a.1.1 a.1.1)) := by
+  have he (x : Site 4 n) : plaquetteLeftDerivative (fun i => U (linkAt (x,a) i))
+      (fun i=>ξ (linkAt (x,a) i))=
+      inner ℝ (ξ (x,a.1.1)) (quaternion (faceAlong U x a.1.1 a.1.2)).im+
+      inner ℝ (ξ (x+step a.1.1,a.1.2))
+        (quaternion ((U (x,a.1.1))⁻¹*faceAlong U x a.1.1 a.1.2*U (x,a.1.1))).im-
+      inner ℝ (ξ (x+step a.1.2,a.1.1))
+        (quaternion ((U (x,a.1.2))⁻¹*faceAlong U x a.1.1 a.1.2*U (x,a.1.2))).im-
+      inner ℝ (ξ (x,a.1.2)) (quaternion (faceAlong U x a.1.1 a.1.2)).im := rfl
+  simp_rw [he]
+  rw [sum_sub_distrib,sum_sub_distrib,sum_add_distrib,
+    sum_shifted_pair (fun y x : Site 4 n => inner ℝ (ξ (y,a.1.2))
+      (quaternion ((U (x,a.1.1))⁻¹*faceAlong U x a.1.1 a.1.2*U (x,a.1.1))).im) (step a.1.1),
+    sum_shifted_pair (fun y x : Site 4 n => inner ℝ (ξ (y,a.1.1))
+      (quaternion ((U (x,a.1.2))⁻¹*faceAlong U x a.1.1 a.1.2*U (x,a.1.2))).im) (step a.1.2)]
+  simp_rw [backwardCurvatureDifference_swap U _ a.1.1 a.1.2 a.1.1]
+  simp only [backwardCurvatureDifference,inner_neg_right,inner_sub_right,sum_sub_distrib,sum_neg_distrib]
+  ring
+
+lemma sum_plaquetteLeftDerivative {n : ℕ} (U : Link 4 n → SU2) (ξ : Link 4 n → ℍ) :
+    (∑p : Plaquette 4 n,plaquetteLeftDerivative (fun i => U (linkAt p i))
+      (fun i => ξ (linkAt p i)))=∑l : Link 4 n,inner ℝ (ξ l) (wilsonForce U l) := by
+  rw [Fintype.sum_prod_type,sum_comm]
+  simp_rw [sum_plaquetteLeftDerivative_plane]
+  have h := sum_ordered_plane (fun μ ν => ∑x : Site 4 n,
+    inner ℝ (ξ (x,μ)) (backwardCurvatureDifference U x μ ν ν))
+  rw [←h]
+  simp only [wilsonForce,Fintype.sum_prod_type,inner_sum]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro μ _
+  rw [sum_comm]
+
+/-- The divergence above is exactly the first derivative of the Wilson
+action for arbitrary actual unitary curves and pure left Lie tangents. -/
+theorem hasDerivAt_totalAction_left {n : ℕ} (U : ℝ → Link 4 n → SU2)
+    (ξ : Link 4 n → ℍ) (t : ℝ) (hξ : ∀l,(ξ l).re=0)
+    (hU : ∀l,HasDerivAt (fun s=>quaternion (U s l)) (ξ l*quaternion (U t l)) t) :
+    HasDerivAt (fun s=>SU2WilsonAssembly.ScaleTwo.totalAction n (U s))
+      (∑l : Link 4 n,inner ℝ (ξ l) (wilsonForce (U t) l)) t := by
+  have h := HasDerivAt.fun_sum (u:=univ) (fun p (_ : p∈(univ : Finset (Plaquette 4 n))) =>
+    hasDerivAt_plaquette_left (fun s i=>U s (linkAt p i)) (fun i=>ξ (linkAt p i)) t
+      (fun i => hξ (linkAt p i)) (fun i=>hU (linkAt p i)))
+  rw [sum_plaquetteLeftDerivative] at h
+  simpa only [SU2WilsonAssembly.ScaleTwo.totalAction_apply] using h
+
+
+lemma wilsonForce_re_zero {n : ℕ} (U : Link 4 n → SU2) (l : Link 4 n) : (wilsonForce U l).re=0 := by
+  change (QuaternionAlgebra.reₗ _ _ _ : ℍ →ₗ[ℝ] ℝ) (∑ν∈univ.erase l.2,
+    backwardCurvatureDifference U l.1 l.2 ν ν)=0
+  rw [map_sum]
+  change (∑ν∈univ.erase l.2,(backwardCurvatureDifference U l.1 l.2 ν ν).re)=0
+  simp only [backwardCurvatureDifference,Quaternion.re_sub,Quaternion.re_im,sub_self,sum_const_zero]
+
+/-- The directional derivative is realized by the actual SU(2) exponential
+curves; no abstract tangent-existence premise remains. -/
+theorem hasDerivAt_totalAction_exp_left {n : ℕ} (U : Link 4 n → SU2)
+    (A : Link 4 n → Vector) :
+    HasDerivAt (fun t : ℝ=>SU2WilsonAssembly.ScaleTwo.totalAction n
+      (fun l=>expChart (t • A l)*U l))
+      (∑l : Link 4 n,inner ℝ (imaginary (A l)) (wilsonForce U l)) 0 := by
+  have hd (l : Link 4 n) : HasDerivAt
+      (fun t : ℝ=>quaternion (expChart (t • A l)*U l)) (imaginary (A l)*quaternion (U l)) 0 := by
+    have hi : HasDerivAt (fun t : ℝ=>t • imaginary (A l)) (imaginary (A l)) 0 := by
+      simpa only [id_eq,one_smul] using (hasDerivAt_id (0:ℝ)).smul_const (imaginary (A l))
+    have he : HasFDerivAt (NormedSpace.exp : ℍ → ℍ) (1 : ℍ →L[ℝ] ℍ)
+        ((fun t : ℝ=>t • imaginary (A l)) 0) := by
+      simpa only [zero_smul] using hasFDerivAt_exp_zero (𝕂:=ℝ) (𝔸:=ℍ)
+    have h := (he.comp_hasDerivAt 0 hi).mul_const (quaternion (U l))
+    convert! h using 1 <;>
+      simp only [quaternion_mul,quaternion_expChart,map_smul,one_apply_eq_self,Function.comp_apply]
+  have h := hasDerivAt_totalAction_left (fun t l=>expChart (t • A l)*U l)
+    (fun l=>imaginary (A l)) 0 (fun l=>imaginary_re (A l)) (fun l=>by simpa using hd l)
+  simpa only [zero_smul,expChart_zero,one_mul] using h
+
+/-- In particular the divergence norm is the actual Wilson gradient norm,
+with unit quaternion generators fixing its normalization. -/
+theorem hasDerivAt_totalAction_wilsonForce {n : ℕ} (U : Link 4 n → SU2) :
+    HasDerivAt (fun t : ℝ=>SU2WilsonAssembly.ScaleTwo.totalAction n
+      (fun l=>expChart (t • vectorL (wilsonForce U l))*U l)) (wilsonForceEnergy U) 0 := by
+  have he (l : Link 4 n) : imaginary (vectorL (wilsonForce U l))=wilsonForce U l := by
+    rw [imaginary_vectorL]
+    apply Quaternion.ext <;> simp [wilsonForce_re_zero U l]
+  have h := hasDerivAt_totalAction_exp_left U (fun l=>vectorL (wilsonForce U l))
+  simpa only [he,real_inner_self_eq_norm_sq,wilsonForceEnergy] using h
+
+/-- A fine translation with its actual field-dependent endpoint gauge. -/
+def covariantTranslate {n : ℕ} {E : Type*} [Group E]
+    (U : Link 4 n → E) (δ : Fin 4) : Link 4 n → E :=
+  WilsonDyadicGeometry.gaugeAct (fun x=>U (x,δ)) (fun l=>U (l.1+step δ,l.2))
+
+lemma faceAlong_translate {n : ℕ} {E : Type*} [Group E]
+    (U : Link 4 n → E) (t x : Site 4 n) (μ ν : Fin 4) :
+    faceAlong (fun l=>U (l.1+t,l.2)) x μ ν=faceAlong U (x+t) μ ν := by
+  simp only [faceAlong]
+  congr 3 <;> abel
+
+lemma totalAction_translate {n : ℕ} (U : Link 4 n → SU2) (t : Site 4 n) :
+    SU2WilsonAssembly.ScaleTwo.totalAction n (fun l=>U (l.1+t,l.2))=
+      SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+  simp only [SU2WilsonAssembly.ScaleTwo.totalAction_apply,Fintype.sum_prod_type]
+  have he (x : Site 4 n) (a : Plane 4) :
+      potential (holonomy (fun i=>U ((linkAt (x,a) i).1+t,(linkAt (x,a) i).2)))=
+      potential (holonomy (fun i=>U (linkAt (x+t,a) i))) := by
+    calc
+      _ = potential (faceAlong (fun l=>U (l.1+t,l.2)) x a.1.1 a.1.2) :=
+        congrArg SU2WilsonBlockIntegration.potential
+          (faceAlong_eq_holonomy (fun l=>U (l.1+t,l.2)) (x,a)).symm
+      _ = potential (faceAlong U (x+t) a.1.1 a.1.2) := by rw [faceAlong_translate]
+      _ = _ := congrArg SU2WilsonBlockIntegration.potential (faceAlong_eq_holonomy U (x+t,a))
+  simp_rw [he]
+  rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Plane 4)))]
+  apply sum_congr rfl
+  intro a _
+  exact Equiv.sum_comp (Equiv.addRight t) (fun x=>potential (holonomy (fun i=>U (linkAt (x,a) i))))
+
+/-- Exact finite-lattice symmetry, before any averaging or approximation.
+It does not assert monotonicity of the polar average. -/
+theorem totalAction_covariantTranslate {n : ℕ} (U : Link 4 n → SU2) (δ : Fin 4) :
+    SU2WilsonAssembly.ScaleTwo.totalAction n (covariantTranslate U δ)=
+      SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+  rw [covariantTranslate,SU2WilsonAssembly.ScaleTwo.totalAction_gauge,totalAction_translate]
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedDissipation
