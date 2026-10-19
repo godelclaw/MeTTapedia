@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -77,9 +77,9 @@ this block decision.
 
 Complete-cell SU(2) path averages now have an exact normalized stochastic
 transport, including generated measures, all finite histories and every
-conditional-covariance term. Lean proves the actual path derivative, its
-volume-uniform Maxwell-plus-block gap and a soft Gaussian history estimate
-uniform in depth. The nonlinear theory retains the field-dependent
+conditional-covariance term. Lean proves the actual path derivative, the full normalized Hessian at
+the trivial background, its volume-uniform quotient gap and a soft
+Gaussian history estimate uniform in depth. The nonlinear theory retains the field-dependent
 normalizers. A constant noncommuting example rules out a Maxwell-only
 upper comparison; an exact homogeneous construction instead retains its
 quartic Wilson action between depth-independent factors $19/24$ and $1$.
@@ -1948,8 +1948,9 @@ inverse connectors; it is not a commuting-field replacement.
 The coupling convention is $s=\alpha\beta$. At $\alpha=64/3$ the proved
 rate is $1/40960$, and the analytic soft-comparison factor
 $[1+64/(3\alpha)]^{-1}$ is $1/2$. The Wilson quadratic action has prefactor
-$\beta/2$ in the stated quaternion convention. The following finite-$s$
-expansion is an analytic calculation, not part of the Lean gap theorem.
+$\beta/2$ in the stated quaternion convention.
+\ymlean{SU2WilsonAveragedHessian} now proves the complete finite-$s$
+second variation at the trivial fine/coarse background.
 If the sixteen path tangents are $p_\varepsilon$, their mean is $q$ and
 the coarse tangent is $b$, then the coefficient of $t^2$ in the relative
 single-link negative log kernel is
@@ -1961,10 +1962,35 @@ single-link negative log kernel is
  c_s=\frac{\int\operatorname{Re}(v)e^{s\operatorname{Re}(v)}dH(v)}
               {\int e^{s\operatorname{Re}(v)}dH(v)}.
 \]
-Since $c_s\leq1$, the second term is nonnegative for $s\geq0$.
-Thus Maxwell plus the block penalty is not the complete finite-$s$
-conditional Hessian. A checked identification of that full Hessian and
-uniform nonlinear remainder bounds remain separate obligations.
+The exact Ward estimate proves
+$0\leq s(1-c_s)\leq8$ for $s\geq0$; the finite-$s$ normalizer term is
+retained. Summing its path variances gives the volume-independent bound
+\[
+ \sum_\ell\left(\frac1{16}\sum_\varepsilon|p_{\ell,\varepsilon}|^2
+                       -|Q_aA_\ell|^2\right)\leq1024E(A),\qquad
+ E(A)=\sum_p|\operatorname{curl}A_p|^2.
+\]
+Here $E$ is the sum of the three color energies. For the actual relative
+joint cost $C(t)$ along fine fields $\exp(tA)$ and coarse fields $\exp(tB)$,
+put $Q_\alpha(A,B)=E(A)+\alpha\sum_\ell|B_\ell-Q_aA_\ell|^2$.
+Lean proves
+\begin{equation}\label{eq:averaged-full-hessian}
+ 0\leq C''(0)-\beta Q_\alpha(A,B)\leq8192E(A)
+ \qquad(\alpha\beta\geq0).
+\end{equation}
+Thus for $\beta>0$ its normalized Hessian correction is at most
+$8192E(A)/\beta$, before volume and fields. At fixed coarse identity and
+$\alpha>0$, $\beta\geq0$, the actual cost also satisfies
+\[
+ \beta\gamma(\alpha)\sum_{c=1}^3
+       \operatorname{dist}(A^c,\mathcal G_a)^2\leq C''(0).
+\]
+The conditional Haar normalizer at fixed coarse identity is constant in
+the fine field, so it leaves this Hessian unchanged. No logarithmic-chart
+Jacobian is added to this Haar-density statement. The result is a
+trivial-background Hessian comparison, not a covariance comparison or a
+nonlinear chart bound. Uniform remainder and nontrivial-background
+control remain separate obligations.
 
 Depth-uniform nonlinear small-field coercivity, a large-field barrier
 including the zero-center region, and spatial estimates under the new
@@ -2208,8 +2234,9 @@ The normalized compact-group kernel, path gauge covariance, exact joint-law
 transport, finite chains and explicit reference interaction are proved.
 The actual three-color path derivative and the volume-uniform quadratic
 gap with its correct gauge kernel are proved in
-Theorem~\ref{thm:averaged-conditional-gap}. Identify the complete finite-$s$
-Hessian, then establish depth-uniform classical
+Theorem~\ref{thm:averaged-conditional-gap}. The complete normalized
+trivial-background Hessian and its volume-uniform correction are now
+\eqref{eq:averaged-full-hessian}. Establish depth-uniform classical
 stability for small and large coarse fields, controlling the normalizer,
 backgrounds and the zero-average region. The soft Gaussian history bound
 \eqref{eq:averaged-soft-history} and the constructed nonlinear homogeneous
@@ -2359,7 +2386,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2393,7 +2420,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2549,7 +2576,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2572,8 +2599,12 @@ ProofState packets retain the coupling $s=\alpha\beta$ and actual density.
 \ymlean{SU2WilsonAveragedLinearization} proves the actual ordered-path
 Jacobian, \path{block_gradient_zero_iff}, \path{hasDerivAt_mean_expChart}
 and \path{uniform_color_gap}. The matching ProofState node and packets
-retain the explicit coefficient and distinguish it from the full
-finite-$s$ Hessian identification.
+retain the explicit coefficient. \ymlean{SU2WilsonAveragedHessian} proves
+\path{actual_kernel_hessian}, \path{actual_joint_hessian},
+\path{normalizer_coefficient_le}, \path{sum_pathVariance_le},
+\path{actual_conditional_hessian_gap} and \path{actual_joint_hessian_error}.
+The matching two packets distinguish its full finite-$s$, trivial-background
+cost statement from nonlinear and covariance estimates.
 
 \item[Averaged nonlinear costs and finite histories.]
 \ymlean{SU2WilsonAveragedClassical} proves \path{action_ge_of_mean_zero},
@@ -2600,12 +2631,12 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $829$ declarations
-originating in the soft Maxwell, quartic calibration and homogeneous
-history leaves and both affected proof-state modules. The preceding exact
-cost/history update audited $757$ declarations in four modules; the kernel
-and derivative/gap update audited $930$ in nine. The recursive axiom union
-is exactly \path{propext}, \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
+pass. The latest exhaustive audit inspected all $671$ declarations
+originating in the full-Hessian leaf and both affected proof-state modules.
+The preceding soft Maxwell/quartic/homogeneous update audited $829$ in five
+modules, the exact cost/history update $757$ in four, and the kernel and
+derivative/gap update $930$ in nine. The recursive axiom union is exactly
+\path{propext}, \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
 decision audited $747$ declarations in five affected modules; the earlier
 anchored-depth update audited $3127$ declarations in nine modules.
 These are stated audit scopes, not a new audit of every historical
@@ -3904,7 +3935,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

@@ -1514,17 +1514,20 @@ All declarations originating in these seven modules, ProofState and regression
 pass an exhaustive 930-declaration audit using only the three standard axioms.
 The new consumer packets are `currentYangMillsAveragedGaussianGap_packet`
 and `currentYangMillsAveragedLinearization_packet`. This is a gap for the
-specified Maxwell-plus-block quadratic form. The field-dependent kernel
-normalizer also contributes to the complete finite-s Hessian; that
-identification and nonlinear remainder control remain separate.
+specified Maxwell-plus-block quadratic form. The complete normalized
+trivial-background Hessian is now identified in
+[SU2WilsonAveragedHessian.lean](SU2WilsonAveragedHessian.lean), with its
+nonnegative, volume-uniform correction. Nonlinear remainder control and
+nontrivial backgrounds remain separate.
 Depth-uniform nonlinear classical stability, reflection compatibility and
 spatial estimates under the new laws remain obligations. Weak-to-strong
 entrance and continuum reconstruction remain open.
 
 The [nonlinear diagnostic](../../../../../tools/yang-mills/averaged_nonlinear_diagnostic.py)
 and [results](../../../../../tools/yang-mills/averaged_nonlinear_results.json)
-record twenty-one initial Cartan-subgroup searches, explicit transverse
-multiplicities, optimizer residuals and smoothing errors. They compute a
+record forty-five Cartan and full SU(2) trial searches, explicit transverse
+multiplicities, original source hashes, optimizer residuals and smoothing
+errors. They compute a
 classical functional and give no finite-beta integration or uniform theorem.
 
 ### Averaged nonlinear costs and classical trial histories
@@ -1587,3 +1590,29 @@ they do not cover all prescribed small-plaquette terminal fields or arbitrary
 spatial histories. The homogeneous family has Haar measure zero. Its zero
 leading soft penalty does not remove finite-beta kernel corrections, prove
 a generated free-energy lower bound or supply a volume-uniform threshold.
+
+
+### The complete normalized averaged Hessian
+
+[SU2WilsonAveragedHessian.lean](SU2WilsonAveragedHessian.lean) identifies the
+full second derivative of the actual normalized path kernel at the trivial
+background. With actual ordered path tangents p, mean q and coarse tangent b,
+it equals `s*norm(b-q)^2+s*(1-c_s)*Var(p)`. The radial Haar mean c_s is
+explicit. For s>=0 the Ward bound gives `0<=s*(1-c_s)<=8`, and the complete
+path-variance sum is at most `1024*E(A)`, uniformly in volume.
+
+For the actual relative joint cost C along fine `exp(t*A)` and coarse
+`exp(t*B)`, `actual_joint_hessian_error` proves
+`0<=C''(0)-beta*quadraticAction(alpha,A,B)<=8192*E(A)` when alpha*beta>=0.
+The classical form is `E(A)+alpha*sum(norm(B-Qa*A)^2)`, so its leading Taylor
+coefficient is beta/2, with the separate finite-s correction retained.
+For alpha>0 and beta>=0, `actual_conditional_hessian_gap` gives the actual
+fixed-coarse quotient gap `beta*min(1,alpha)/40960` before volume and field.
+The statement concerns the Haar density; conditioning changes its cost by
+a fine-field-independent constant. No chart Jacobian is silently included.
+
+The consumer packets are `currentYangMillsAveragedFullHessianGap_packet`
+and `currentYangMillsAveragedHessianComparison_packet`. The beta-normalized
+curvature error is at most `8192/beta` for beta>0. This is not a covariance
+comparison, nonlinear convexity on a chart, a nontrivial-background estimate
+or a depth-uniform classical/generated-law barrier.
