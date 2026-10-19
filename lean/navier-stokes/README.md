@@ -749,6 +749,22 @@ the original mean on every closed inner ball. Its actual late-point
 contradiction uses the square-root time scale and adds no terminal
 extension, regular surrounding annulus or point-regularity hypothesis.
 
+`CIVAngularCurl` identifies the curl of the actual vector mean with the
+mean of the original curl, rotating both derivative indices.
+`CIVAngularStretching` cancels the two linear vorticity cross terms
+while retaining the quadratic fluctuation term and the full
+fluctuation-strain term. `CIVAngularIntegral` proves preservation of
+physical ball integrals and the weighted enstrophy contractions using
+volume-preserving rotations and Fubini. The spatial cubic decomposition
+has coefficient one for every continuous rotation-invariant cutoff.
+`CIVLocalAngularStretching.weighted_stretching_integral_split_on_cylinder`
+returns that exact identity to the original locally smooth velocity,
+its own angular mean and its genuine vorticities on every inner ball.
+The extension used for differentiation is not a global fluid solution.
+Individual fixed coordinate derivatives are not commuted with the mean.
+These are spatial identities; the diffusion absorption and every
+annular cutoff term still need their quantitative estimates.
+
 Cutoff-independent localized stretching and full-fluid local regularity
 remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
