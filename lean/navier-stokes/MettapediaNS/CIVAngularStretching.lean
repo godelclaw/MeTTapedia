@@ -41,7 +41,7 @@ private theorem orbit_integrable {f : Space → ℝ} (hf : Continuous f) (x : Sp
   apply Continuous.intervalIntegrable
   fun_prop
 
-private theorem scalarMean_add {f g : Space → ℝ} (hf : Continuous f) (hg : Continuous g)
+theorem scalarMean_add {f g : Space → ℝ} (hf : Continuous f) (hg : Continuous g)
     (x : Space) : scalarMean (fun y => f y + g y) x = scalarMean f x + scalarMean g x := by
   simp only [scalarMean, circleInt]
   rw [intervalIntegral.integral_add (orbit_integrable hf x) (orbit_integrable hg x), mul_add]
@@ -51,7 +51,7 @@ private theorem scalarMean_of_invariant {f : Space → ℝ} {x : Space}
   simp only [scalarMean, circleInt, hf, intervalIntegral.integral_const, sub_zero, smul_eq_mul]
   field_simp
 
-private theorem scalarMean_const_mul (c : ℝ) (f : Space → ℝ) (x : Space) :
+theorem scalarMean_const_mul (c : ℝ) (f : Space → ℝ) (x : Space) :
     scalarMean (fun y => c * f y) x = c * scalarMean f x := by
   simp only [scalarMean, circleInt, intervalIntegral.integral_const_mul]
   ring

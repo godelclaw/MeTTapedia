@@ -762,6 +762,17 @@ returns that exact identity to the original locally smooth velocity,
 its own angular mean and its genuine vorticities on every inner ball.
 The extension used for differentiation is not a global fluid solution.
 Individual fixed coordinate derivatives are not commuted with the mean.
+`CIVAngularTensor` proves exact orthogonality of the complete derivative
+tensors, retaining both rotating indices in their physical Frobenius
+pairing. `CIVWeightedAngularTensor` carries this identity through
+weighted spatial integration.
+`CIVLocalAngularTensor.vorticityGradient_contractions_on_cylinder`
+then gives both mean and fluctuation vorticity-gradient energies at most
+the original energy on every inner ball of the actual locally C2 fluid.
+The coefficient is one for every continuous invariant cutoff; no
+independent tensor or global fluid solution is supplied. These
+contractions compare the parts at a fixed time, rather than asserting
+temporal decay of the derivative energy.
 These are spatial identities; the diffusion absorption and every
 annular cutoff term still need their quantitative estimates.
 
