@@ -1,5 +1,6 @@
 import Mettapedia.GraphTheory.FourColor.OpenTanglePrimalShore
 import Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupply
+import Mettapedia.GraphTheory.FourColor.PartialPortKempeRoutes
 
 /-! # Actual noncrossing mates outside an exact open-piece occurrence
 
@@ -66,34 +67,30 @@ theorem physical_noncrossing
     (proper : IsProper c) (pair : TaitColorPair) :
     IsNoncrossingMatching (physicalMateInCoordinates order
       (ofOpenTangleData (ofVertexSide RS outsideKeep outer)) cubic c proper pair) := by
+  cases complement
   let data := graphData RS simple
   let rs := data.toRotationSystem
-  let e := portIso (iso RS simple outsideKeep outer)
+  let e := portIso (iso RS simple (fun v => ¬keep v) outer)
   have geometry : BridgelessSphericalCubicMapData rs :=
     RotationSystemExactTransport.mapClass RS rs (primalDartEquiv RS simple) (Equiv.refl _)
       (primalDartEquiv_alpha RS simple) (fun _ => rfl) (primalDartEquiv_rho RS simple) sphere
   have facesTwo := GoertzelV24BridgelessFaceTwoSided.BridgelessSphericalCubicMapData.orbitFacesTwoSided
     rs geometry
-  have connected := OpenTangleVertexSideReturn.induce_connected rs keep
-    (retained RS simple keep inside) ((insideIso RS simple keep inside P occ).connected connectedP)
-  have connectedOriginal : ((rotationPrimalGraph RS).induce {v | keep v}).Connected := by
-    have same := GoertzelV24SimpleGraphFaceDualConnectedness.rotationPrimalGraph_toRotationSystem_eq
-      (rotationPrimalGraph RS) data
-    rwa [same] at connected
-  let bd := boundaryData RS simple keep inside P occ two returns
   have across (p : Fin n) :
-      ((order.trans e.boundary) p).val.val=rs.alpha (bd.order p).val.val := by
-    change ((iso RS simple outsideKeep outer).boundary (order p)).val.val=_
+      ((order.trans e.boundary) p).val.val=
+        rs.alpha ((insideIso RS simple keep inside P occ).boundary p).val.val := by
+    change ((iso RS simple (fun v => ¬keep v) outer).boundary (order p)).val.val=_
     rw [OpenTanglePrimalShore.boundary,reading,primalDartEquiv_alpha]
     rfl
-  have result := ComplementaryShoreKempeNoncrossing.physical_mate_in_opposite_coordinates data keep
+  let cu := isCubic_vertexSidePortTangle data (fun v => ¬keep v)
+    (retained RS simple (fun v => ¬keep v) outer) geometry.spherical.cubic
+  have result := PartialPortKempeRoutes.exposed_noncrossing data P keep
+    (retained RS simple keep inside) (insideIso RS simple keep inside P occ)
+    (order.trans e.boundary) across (retained RS simple (fun v => ¬keep v) outer)
+    cu (e.map c) (e.proper c proper) pair connectedP returns
     facesTwo (orbitFaceInteriorDual_connected rs geometry.spherical.cubic
       geometry.primalConnected geometry.vertexRotationCyclic)
     sphere.primalConnected geometry.spherical geometry.spherical.cubic geometry.vertexRotationCyclic
-    connectedOriginal bd outsideKeep complement (order.trans e.boundary) across
-    (retained RS simple outsideKeep outer) (e.map c) (e.proper c proper) pair
-  let cu := isCubic_vertexSidePortTangle data outsideKeep (retained RS simple outsideKeep outer)
-    geometry.spherical.cubic
   have matchingEq : physicalMateInCoordinates (order.trans e.boundary) _ cu
       (e.map c) (e.proper c proper) pair=
       physicalMateInCoordinates order _ cubic c proper pair := by

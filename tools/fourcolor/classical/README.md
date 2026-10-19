@@ -212,7 +212,7 @@ remain open.
 
 Run `lake build Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit`
 and `python3 tools/fourcolor/classical/check_p2_even_end_repair.py --check`.
-The forty-four-root audit excludes original configuration certificates,
+The fifty-five-root audit excludes original configuration certificates,
 complete Four Colour and bulk repair data. The
 [bounded receipt](p2-even-end-repair-measurements.json) independently checks
 seven literal patch pairs and all 2,054 noncrossing matchings at those
@@ -239,8 +239,24 @@ physical class. The
 [partial facial-return law](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenFaceReturn.lean)
 and [trail separation lemma](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortFaceReturnSeparation.lean)
 remove the assumption that every recorded port leaves a vertex shore.
-Extracting the complete wired interface and its actual joint matching
-from an arbitrary minimum remains open.
+
+[Partial occurrences](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenTangleOccurrence.lean)
+now retain all actual vertex stars, rotations and known internal reversals.
+Ambient reversal recovers the missing wire involution and the exact exposed
+ports. The [joint route theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialPortKempeRoutes.lean)
+derives noncrossing of the combined matching. Each wire supplies its actual
+edge, and each exterior pair supplies a path in its current Kempe component.
+Distinct pairs have disjoint routes. Connecting one route through the
+recorded patch gives a separating trail, which excludes an interleaved
+second route by its actual face labels. No noncrossing premise or exterior
+connectivity is assumed. The existing actual quadrilateral consumer now
+uses this shared geometry; its audit excludes the previous exposed-shore
+noncrossing proof.
+
+Extracting such a complete partial occurrence from every longer minimum
+end face remains open. Larger marked regions still require a finishing
+exchange or a proved strict decrease; these geometric laws do not supply
+that global step.
 
 Run `python3 tools/fourcolor/classical/check_p2_wired_end_repair.py --check`.
 The [wired receipt](p2-wired-end-repair-measurements.json) checks one simple,

@@ -18,6 +18,7 @@ run_cmd do
     `FourColor.redpartSound_theRedpart, `FourColor.theRedpart,
     `sorryAx, `Lean.ofReduceBool,
     `Mettapedia.GraphTheory.FourColor.L0EvenEndRepair.physical_repair,
+    `Mettapedia.GraphTheory.FourColor.ComplementaryShoreKempeNoncrossing.physical_mate_noncrossing,
     `Mettapedia.GraphTheory.FourColor.WheelRepairData,
     `Mettapedia.GraphTheory.FourColor.ExceptionalRepairData,
     `Mettapedia.GraphTheory.FourColor.L0WiredCapData]
@@ -29,6 +30,7 @@ run_cmd do
       ``Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndGeometry.actual_occurrence,
       ``Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndFinish.single_face_reconstructs,
       ``Mettapedia.GraphTheory.FourColor.L0WiredEvenEndRepair.physical_repair,
+      ``Mettapedia.GraphTheory.FourColor.PartialPortKempeRoutes.noncrossing,
       ``ReferenceP2Structural.expanded_internal_six] do
     unless closure.contains required do
       throwError m!"Missing end-geometry dependency {required}"

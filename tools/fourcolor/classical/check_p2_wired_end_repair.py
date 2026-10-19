@@ -190,7 +190,10 @@ def run():
     paths = [Path("lean/mettapedia/Mettapedia/GraphTheory/FourColor") / (s+".lean")
              for s in ["PortTangleWireClosure", "L0WiredEvenEndRepair",
                        "PartialOpenFaceReturn", "PortFaceReturnSeparation",
-                       "JointWireMatchingObstruction"]]
+                       "JointWireMatchingObstruction", "PortRoutedMatching",
+                       "PartialOpenTangleOccurrence", "PartialOpenTanglePrimalFrame",
+                       "PartialPortRouteGeometry", "PartialPortKempeMatching",
+                       "PartialPortKempeRoutes", "OpenOccurrenceNoncrossing"]]
     return dict(schema=1, claim="one literal wired patch pair with shared actual exterior components",
                 sources={str(p): hashlib.sha256((ROOT/p).read_bytes()).hexdigest() for p in paths},
                 patches=reports, strict_vertex_difference=4, wire_endpoints_updated_together=True,

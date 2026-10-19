@@ -10753,12 +10753,12 @@
     "near_linear_runtime_preservation_proved": false,
     "P2_law_proved": false,
     "conditional_endpoint_retained_original_certificates": 62,
-    "audit_roots": 44,
-    "audit_declarations": 22961,
+    "audit_roots": 55,
+    "audit_declarations": 22988,
     "reference_geometry_audit_roots": 4,
-    "reference_geometry_audit_declarations": 31650,
-    "reference_geometry_fresh_frontend_seconds": 8.744,
-    "reference_geometry_audit_fresh_frontend_seconds": 9.62,
+    "reference_geometry_audit_declarations": 31743,
+    "reference_geometry_fresh_frontend_seconds": 8.321,
+    "reference_geometry_audit_fresh_frontend_seconds": 9.146,
     "axioms": [
       "propext",
       "Classical.choice",
@@ -10793,7 +10793,15 @@
       "new_bulk_repair_tables": 0,
       "original_certificate_dependencies_removed": 0,
       "kernel_seconds_saved_credited": 0,
-      "near_linear_runtime_preservation_proved": false
+      "near_linear_runtime_preservation_proved": false,
+      "exact_partial_occurrence_recovers_wire_involution": true,
+      "exact_partial_occurrence_recovers_exposed_ports": true,
+      "exact_partial_occurrence_supplies_actual_joint_noncrossing": true,
+      "joint_matching_uses_same_current_exterior_field": true,
+      "direct_wire_routes_and_actual_component_paths_proved": true,
+      "quadrilateral_reference_consumer_uses_joint_route_geometry": true,
+      "previous_exposed_shore_noncrossing_forbidden_in_reference_audit": true,
+      "arbitrary_minimum_partial_occurrence_supply_proved": false
     }
   }
 }

@@ -6,7 +6,14 @@
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredEvenEndRepair.lean": "233623bf8f2ec6418f4bb5db21e5f77e3ae05bf5d498cbed093769afd797b3ff",
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenFaceReturn.lean": "9d319d2833306f29a49a66fd69b61bfca053a06877d31f18e7300185f525b562",
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortFaceReturnSeparation.lean": "6e4de1bd6f5e3786595c1e695b9b9cfda6086aff8ebb9890091865becef5e1ac",
-    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/JointWireMatchingObstruction.lean": "2b900d887dd286f04466e2dc110a073baa760c82f518433a9993847eb95d9cdc"
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/JointWireMatchingObstruction.lean": "2b900d887dd286f04466e2dc110a073baa760c82f518433a9993847eb95d9cdc",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortRoutedMatching.lean": "3fe01f60e69f8e59f3dc674af32988a6888be41f28845e4badbefe1c0027b086",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenTangleOccurrence.lean": "ad59e47fcea00e1c74e08dea9aefde0311deb3ea8d2e69584b2fa98fd322e5b2",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenTanglePrimalFrame.lean": "aed2781670cbe3638bd95b8f17d1d2bf013f0e5eafad7ae4555335e1966d0287",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialPortRouteGeometry.lean": "be1cbd671d19ef8cc0c50202c8b404c9bcf3445999cdafaae38293a9fa1dcd7c",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialPortKempeMatching.lean": "ecfd8933caa5f0d237ea234fecf8317efff299aa27df9b19109a333f28c84fa9",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialPortKempeRoutes.lean": "7eb24368ec3a83038c95ef56c082c18689b0a32ec7793b439ea81f3d468cc414",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/OpenOccurrenceNoncrossing.lean": "9d5219a76d2708254d03c7877f02c319a734bf198584948c2db84ab96659e87b"
   },
   "patches": [
     {

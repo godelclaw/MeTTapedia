@@ -56,7 +56,8 @@ run_cmd do
       [``OpenTangleIsomorphism.ofRetainedDarts]),
     (``OpenOccurrenceNoncrossing.physical_noncrossing,
       [``OpenTanglePrimalShore.iso, ``OpenTanglePrimalShore.compose,
-       ``ComplementaryShoreKempeNoncrossing.physical_mate_in_opposite_coordinates,
+       ``PartialPortKempeRoutes.exposed_noncrossing,
+       ``PartialPortKempeRoutes.noncrossing,
        ``L0OriginalMinimumSupply.physical_mate_map]),
     (``L0SingleFaceEndWord.single_face_word,
       [``L0SingleFaceEndWord.outgoing_purple]),
@@ -101,7 +102,29 @@ run_cmd do
     (``JointWireMatchingObstruction.countermodel,
       [``JointWireMatchingObstruction.involutions, ``JointWireMatchingObstruction.exact_union,
        ``JointWireMatchingObstruction.disjoint_domains, ``JointWireMatchingObstruction.separate_noncrossing,
-       ``JointWireMatchingObstruction.joint_crosses, ``JointWireMatchingObstruction.retained_word])]
+       ``JointWireMatchingObstruction.joint_crosses, ``JointWireMatchingObstruction.retained_word]),
+    (``PartialOpenTangleOccurrence.Frame.wire_exists, []),
+    (``PartialOpenTangleOccurrence.Frame.wireMate_involutive,
+      [``PartialOpenTangleOccurrence.Frame.wireMate_eq]),
+    (``PartialOpenTangleOccurrence.Frame.exposed, []),
+    (``PartialOpenTangleOccurrence.Frame.opposite_face_next,
+      [``PartialOpenFaceReturn.opposite_face_next]),
+    (``PartialOpenTanglePrimalFrame.inside_paths,
+      [``PartialOpenTanglePrimalFrame.reachable, ``PartialOpenTanglePrimalFrame.mapped_edges_recorded]),
+    (``PartialPortKempeMatching.sidePaths_disjoint,
+      [``GoertzelV24PortTanglePrimalKempeGraph.walk_edges_disjoint_of_not_kempeConnected]),
+    (``PartialPortKempeRoutes.disjoint,
+      [``PartialPortKempeMatching.sidePaths_disjoint, ``PartialPortKempeRoutes.port_edges]),
+    (``PartialPortKempeRoutes.routes,
+      [``PartialPortKempeRoutes.trail, ``PartialPortKempeRoutes.disjoint]),
+    (``PortRoutedMatching.noncrossing,
+      [``PortFaceReturnSeparation.no_disjoint_trail]),
+    (``PartialPortKempeRoutes.noncrossing,
+      [``PortRoutedMatching.noncrossing, ``PartialPortKempeRoutes.routes,
+       ``PartialOpenTangleOccurrence.Frame.opposite_face_next,
+       ``PartialOpenTanglePrimalFrame.inside_paths]),
+    (``PartialPortKempeRoutes.exposed_noncrossing,
+      [``PartialPortKempeRoutes.noncrossing, ``PartialOpenTangleOccurrence.ofIso])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -109,7 +132,8 @@ run_cmd do
     `Mettapedia.GraphTheory.FourColor.SourceReconstructionClassical,
     `Mettapedia.GraphTheory.FourColor.WheelRepairData,
     `Mettapedia.GraphTheory.FourColor.ExceptionalRepairData,
-    `Mettapedia.GraphTheory.FourColor.L0WiredCapData]
+    `Mettapedia.GraphTheory.FourColor.L0WiredCapData,
+    `Mettapedia.GraphTheory.FourColor.ComplementaryShoreKempeNoncrossing.physical_mate_noncrossing]
   let mut all : NameSet := {}
   for (root, required) in roots do
     let mut seen : NameSet := {}
@@ -133,7 +157,9 @@ run_cmd do
   logInfo m!"Alternating-end repair: {roots.length} roots; {all.toList.length} declarations; \
     standard axioms only. One noncrossing interval exchange and two rim \
     colourings reconstruct an unbounded path family, including arbitrary \
-    finite retained wire sets with their joint equalities. Both smaller canonical \
+    finite retained wire sets with their joint equalities. Actual partial \
+    embedded frames supply the joint matching and its noncrossing law \
+    through disjoint current routes. Both smaller canonical \
     fields and the four-vertex difference are checked. The quadrilateral \
     end has an exact eleven-vertex, seven-port embedded occurrence under \
     internal-six geometry. A single marked quadrilateral face supplies its \
