@@ -547,9 +547,25 @@ radial-velocity trace pays `B = -V/R`. One eventual prefix covers all
 of radius. Its companion `actual_derivative_identity` concludes their
 genuine spatial weak derivative identities through the axis.
 
-Compatible extraction of these actual spatial derivative observations
-on a refinement of the same scalar/drift sequence, limiting curl relations,
-common good-time representatives for comparison, both limiting-geometry
+`CIVRawDerivativeCompactness` extracts all 25 measurable derivative
+observations on one refinement, simultaneously over countably many compact
+regions. Fixed-representative compact bounds control the finite early
+prefix; the glued limits retain the sharper eventual bounds.
+`CIVRawDerivativeLimit` passes the actual row identities to the existing
+drift and this constructed matrix, with integrability of both summands.
+The strengthened `actual_joint_compactness_of_extensions` constructs this
+matrix on the **same final subsequence** as its scalar, drift, trace and
+products. All previous convergence and both tested equations are retained.
+The derivative bound is independent of the spatial compact region.
+
+`CIVRawDriftSobolevLimit.ae_hasWeakFDeriv_of_joint_limits` connects these
+joint identities to the existing countable-test reconstruction. Under its
+explicit cylinder-cover hypotheses, one set of good times handles every
+spatial direction and every supported smooth test for this same drift and
+matrix. It does not select unrelated derivative fields or time slices.
+
+Limiting trace and scalar-curl compatibility, the complete comparison
+hypotheses on a suitable cylinder exhaustion, both limiting-geometry
 comparison applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.

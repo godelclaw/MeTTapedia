@@ -72,6 +72,9 @@ import MettapediaNS.CIVRawDriftDerivative
 import MettapediaNS.CIVRawDerivativeObservations
 import MettapediaNS.CIVRawDerivativeWeak
 import MettapediaNS.CIVActualDriftDerivative
+import MettapediaNS.CIVRawDerivativeCompactness
+import MettapediaNS.CIVRawDerivativeLimit
+import MettapediaNS.CIVRawDriftSobolevLimit
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2752,3 +2755,10 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDerivativeWeak.integral_eq_zero
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualDriftDerivative.actual_drift_derivative_bound_of_mean_germs
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualDriftDerivative.actual_derivative_identity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDerivativeCompactness.exists_uniform_bound_of_eventual
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDerivativeCompactness.exists_subsequence_eventual
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDerivativeLimit.identity_of_weak_limits
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDerivativeLimit.exists_refinement_with_derivatives
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.observations
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.observations_measurable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.ae_hasWeakFDeriv_of_joint_limits
