@@ -14,6 +14,14 @@
     "potential_force_test_smooth_at_axis": true,
     "lifted_force_divergence_identity_4d": true,
     "lifted_force_weights_below_dimension": true,
+    "steady_fixture_physical_divergence": true,
+    "steady_fixture_unforced_momentum_0": true,
+    "steady_fixture_unforced_momentum_1": true,
+    "steady_fixture_unforced_momentum_2": true,
+    "steady_fixture_potential_vorticity": true,
+    "steady_fixture_lifted_divergence": true,
+    "steady_fixture_missing_divergence_source": true,
+    "steady_fixture_zero_divergence_shortcut_fails": true,
     "linear_circulation_barrier": true,
     "linear_initial_bound": true,
     "quadratic_barrier_operator": true,
@@ -40,9 +48,18 @@
     "scaled_gradient_CKN_power": true,
     "scaled_gradient_CKN_vanishes": true
   },
-  "check_count": 38,
+  "check_count": 46,
   "kinematic_profile_is_not_claimed_NS": true,
   "kinematic_force_fixture_is_not_claimed_NS_history": true,
+  "steady_unforced_fixture": {
+    "velocity": [
+      "-beta0*x",
+      "-beta0*y",
+      "2*beta0*z-q0*(x*x+y*y)/2"
+    ],
+    "pressure": "-beta0**2*(x*x+y*y)/2-2*beta0**2*z*z-2*nu*q0*z",
+    "scope": "Exact smooth steady unforced NS identity for positive viscosity. Nontrivial members have infinite whole-space energy; this is a local divergence check, not global regularity data."
+  },
   "kinematic_scaling_exponents": {
     "velocity": "-1/4",
     "gradient": "-3/4",
@@ -52,6 +69,6 @@
     "weighted_defect": "1/4"
   },
   "conditional_exponent_upper": "197121/8388608",
-  "checker_sha256": "413ab2842b6ae03bd3804aeec69ab3f56dcf07eedec0b9421631953b974a367e",
+  "checker_sha256": "a7b7b7c241ebd015965112b1cfc0ee12bcc9aed796ed9038ace4b7402e6e1f81",
   "formal_scope": "Exact finite identities only. The PDE argument is analytic; no Lean certificate for the weighted-defect criterion."
 }

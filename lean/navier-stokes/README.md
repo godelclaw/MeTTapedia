@@ -174,8 +174,8 @@ in the spatial boxes. It derives local integrability of the reconstructed
 vector and matrix and supplies the existing comparison theorem's local
 Sobolev-data hypothesis in the transported Hilbert space. No independent
 weak derivative witness or global spatial bound is assumed instead.
-Local profile construction, the original component estimates and assembly
-of the actual limiting scalar equation remain separate formal steps.
+Local profile construction and the original component estimates remain
+separate formal steps.
 `CIVCurlForcePairing` now certifies the amplitude-only price for the
 normalized curl source. For radial force `R B` and axial force `U`,
 `|R B| <= K` and `|U| <= delta K` give
@@ -206,7 +206,33 @@ not satisfy an ancient equation. No pointwise bound on the curled force
 or uniform force derivative is required. The same existing normalized
 mollifiers and compact-open extraction are reused. The resulting scalar
 and subsequence have the interface used by the existing strong/weak
-product limits; identifying their actual limiting PDE remains separate.
+product limits.
+`CIVScalarWeakLimit` derives convergence of the complete surviving adjoint
+integrand from those same weak L2 observations and the strong scalar
+limit. Its velocity and divergence use the same five velocity and 25
+derivative components, with the divergence identified as the actual
+matrix trace. All prelimit and limiting tested integrals are finite;
+independent flux limits are not assumed.
+`CIVScalarSourceLimit` splits the literal tested equation into the
+surviving terms, axial viscosity, quadratic swirl flux and computed
+residual, with their actual signs. Axial viscosity disappears with
+`delta^2`; force amplitudes remove the residual even if force matching
+and bounds hold only eventually on each test support. Decay of the
+normalized circulation `R^2 F`, together with the stated local swirl
+bound, removes the swirl flux. The circulation decay is an explicit
+physical input here; the robust prelimit barrier is not proved by this
+consumer or replaced by an unforced circulation assumption.
+`CIVActualScalarEquation` derives the limiting tested equation, rather
+than assuming it as a compactness input:
+`q_t + div(B q) = Delta_X q + d q`.
+Radial diffusion survives and the actual lifted divergence `d` is retained.
+Cartesian force norms produce the normalized amplitude bounds, and
+literal Cartesian momentum identities produce joint almost-everywhere
+force matching at the constructed anisotropic samples. The equation is
+proved for the same selected scalar and drift observations under the
+component, circulation-decay and force hypotheses above. These are the
+source equation data needed by the existing Hilbert-coordinate and
+comparison consumers; their remaining physical producers are separate.
 For the robust criterion, the full fluid's angular-mean Reynolds force
 and its amplitude bounds still need formal identification. The prelimit
 circulation barrier and full-fluid local regularity closure also remain

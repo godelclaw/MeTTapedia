@@ -75301,11 +75301,25 @@ localized diffusion with a universal principal constant. Its finite
 annular stock contains all cutoff dependence. The resulting enstrophy
 power has exponent below `1/16`, so scaled local dissipation tends to zero.
 
-`civ_weighted_defect.py` checks 38 exact identities, scaling exponents and
+`civ_weighted_defect.py` checks 46 exact identities, scaling exponents and
 bookkeeping inequalities. The checked [result](civ_weighted_defect_results.json)
 contains the source hash. It builds on the cylindrical identities already
 checked by `civ_geometry.py`; neither script certifies PDE compactness,
 comparison or partial regularity.
+
+The checker also retains the exact steady unforced family
+
+    u = (-b x, -b y, 2b z - q(x²+y²)/2),
+    p = -b²(x²+y²)/2 - 2b²z² - 2νqz.
+
+For every positive viscosity it verifies the physical divergence and all
+three momentum components. The potential vorticity is `q`, while the
+five-dimensional lifted drift has divergence `-2b`. Thus incompressibility
+of the physical fluid does not justify dropping the lifted divergence
+correction. Omitting it gives a weak-equation error `2bq integral phi`.
+Nontrivial members have infinite whole-space energy; this is an actual
+local smooth-flow check, not admissible global regularity data or a
+singularity construction.
 
 ### Adversarial fixtures
 

@@ -217,7 +217,9 @@ private theorem adjoint_integrable {φ q H d : E → ℝ} {B : E → E}
       (hc.fderiv_apply ℝ vZ).mul_left
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem space_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
+/-- The actual joint derivative along a spatial vector equals the slice
+derivative used by the weak equation. -/
+theorem space_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
     (t : ℝ) (x v : E) :
     fderiv ℝ f (t, x) (0, v) = fderiv ℝ (fun y => f (t, y)) x v := by
   have h := ((hf.differentiable one_ne_zero (t, x)).hasFDerivAt).comp x
@@ -225,7 +227,9 @@ private theorem space_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
   exact (congrArg (fun L => L v) h.fderiv).symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem time_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
+/-- The joint time-direction derivative is the genuine time derivative
+of the corresponding fixed-space observation. -/
+theorem time_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
     (t : ℝ) (x : E) :
     fderiv ℝ f (t, x) (1, 0) = deriv (fun a => f (a, x)) t := by
   have h := ((hf.differentiable one_ne_zero (t, x)).hasFDerivAt).comp_hasDerivAt t
@@ -233,7 +237,9 @@ private theorem time_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ 1 f)
   exact h.deriv.symm
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem space_second_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ ∞ f)
+/-- Repeated joint spatial differentiation preserves the actual slice
+second derivative. -/
+theorem space_second_derivative {f : ℝ × E → ℝ} (hf : ContDiff ℝ ∞ f)
     (t : ℝ) (x v : E) :
     directional (0, v) (directional (0, v) f) (t, x) =
       directional v (directional v (fun y => f (t, y))) x := by
@@ -246,7 +252,9 @@ private theorem space_second_derivative {f : ℝ × E → ℝ} (hf : ContDiff �
   rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private theorem space_laplacian {f : ℝ × E → ℝ} (hf : ContDiff ℝ ∞ f)
+/-- The joint selected Laplacian is precisely the selected spatial
+Laplacian on each time slice. -/
+theorem space_laplacian {f : ℝ × E → ℝ} (hf : ContDiff ℝ ∞ f)
     {n : ℕ} (V : Fin n → E) (t : ℝ) (x : E) :
     partialLaplacian (fun j => (0, V j)) f (t, x) =
       partialLaplacian V (fun y => f (t, y)) x := by

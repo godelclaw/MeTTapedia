@@ -69,6 +69,33 @@ def run():
     assert s.Rational(-1)>-4 and s.Rational(-2)>-4
     checks['lifted_force_weights_below_dimension']=True
 
+    # An exact steady unforced flow distinguishes physical and lifted divergence.
+    # Nontrivial members have infinite whole-space energy: this is a local
+    # smooth-flow fixture, not admissible data for the global regularity problem.
+    beta0, q0 = s.symbols('beta0 q0', real=True)
+    nu = s.symbols('nu', positive=True)
+    coords = (x, y, z)
+    steady = s.Matrix([-beta0*x, -beta0*y, 2*beta0*z-q0*(x*x+y*y)/2])
+    pressure = -beta0**2*(x*x+y*y)/2-2*beta0**2*z*z-2*nu*q0*z
+    jacobian = steady.jacobian(coords)
+    laplacian = s.Matrix([sum(s.diff(component, coordinate, 2) for coordinate in coords)
+                          for component in steady])
+    momentum = jacobian*steady+s.Matrix([s.diff(pressure, coordinate) for coordinate in coords])-nu*laplacian
+    check('steady_fixture_physical_divergence', s.trace(jacobian))
+    for i in range(3):
+        check(f'steady_fixture_unforced_momentum_{i}', momentum[i])
+    curl = s.Matrix([jacobian[2,1]-jacobian[1,2],
+                     jacobian[0,2]-jacobian[2,0],
+                     jacobian[1,0]-jacobian[0,1]])
+    check('steady_fixture_potential_vorticity', x*curl[1]-y*curl[0]-q0*(x*x+y*y))
+    lifted = [-beta0*coordinate for coordinate in x4]+[2*beta0*z-q0*rad2/2]
+    lifted_divergence = sum(s.diff(lifted[i], x4[i]) for i in range(4))+s.diff(lifted[4], z)
+    check('steady_fixture_lifted_divergence', lifted_divergence+2*beta0)
+    missing_correction = -q0*lifted_divergence
+    check('steady_fixture_missing_divergence_source', missing_correction-2*beta0*q0)
+    assert missing_correction.subs({beta0: 1, q0: 1}) == 2
+    checks['steady_fixture_zero_divergence_shortcut_fails'] = True
+
     # Direct PRELIMIT circulation barrier: no comparison for an unknown weak limit.
     T, Cv, Cw, C, hp = s.symbols('T Cv Cw C hp', positive=True)
     V, W = s.symbols('V W', real=True)
@@ -210,6 +237,13 @@ def run():
         'check_count': len(checks),
         'kinematic_profile_is_not_claimed_NS': True,
         'kinematic_force_fixture_is_not_claimed_NS_history': True,
+        'steady_unforced_fixture': {
+            'velocity': ['-beta0*x', '-beta0*y', '2*beta0*z-q0*(x*x+y*y)/2'],
+            'pressure': '-beta0**2*(x*x+y*y)/2-2*beta0**2*z*z-2*nu*q0*z',
+            'scope': ('Exact smooth steady unforced NS identity for positive viscosity. '
+                      'Nontrivial members have infinite whole-space energy; '
+                      'this is a local divergence check, not global regularity data.'),
+        },
         'kinematic_scaling_exponents': {k:str(v) for k,v in exponents.items()},
         'conditional_exponent_upper': str(coefficient_upper),
         'checker_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
