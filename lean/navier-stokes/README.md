@@ -386,14 +386,35 @@ decay and a first radial derivative to dominate swirl divided by radius,
 with bounds allowed to hold only eventually on each fixed compact set.
 No global smooth radial-energy representation is assumed.
 
-Deriving the tested scalar equation from actual momentum, retaining its
-internally generated curl force through the axis, both limiting-geometry
-comparison applications and full-fluid local regularity remain formal
-steps. The scalar and source bounds alone do not prove that equation.
-The lifted drift has divergence `2 V/R`; radial diffusion survives while
-axial diffusion vanishes. The limit is not an ancient NS momentum solution.
-Smooth composition with a square root at zero is not asserted. The
-conditional robust criterion itself is not yet Lean-certified.
+`CIVActualMeridianMomentum` differentiates the actual rotation-generator
+identity to determine the angular Hessian. It derives both meridional
+momentum components, retaining centrifugal swirl, pressure and the
+curvature terms in the vector Laplacian. `CIVRawMeridionalCurl` takes
+their genuine curl in smooth signed-radius coefficients. Pressure cancels
+by Schwarz's theorem, and the physical divergence defect remains visible.
+`CIVActualPotentialEquation` identifies those coefficients and Q with the
+same Cartesian velocity and derives its classical potential-vorticity
+equation off axis from actual momentum and incompressibility.
+`CIVRawPotentialRescaling` transports that equation through the raw
+anisotropic sample. Radial viscosity stays one; axial viscosity is
+`delta^2`. The force is exactly `lambda^5 delta curl(F)_theta/r` at the
+physical sample, not an independently prescribed scalar source.
+`CIVPrelimitPotentialEquation` supplies the equation, physical cylindrical
+incompressibility and force-amplitude price together for the SAME
+exhausting family, from the original local unforced fluid and its exact
+essential weighted defect. Canonical mean pressure and the actual internal
+Reynolds force are retained. No uniform force-derivative bound is assumed
+or concluded. A finite defect bound suffices for this preterminal step;
+the separate full-fluid regularity target retains its smallness condition.
+
+Lifting the actual off-axis equation into the tested weak interface,
+removing the axis with its internally generated curl force, both
+limiting-geometry comparison applications and full-fluid local regularity
+remain formal steps. The lifted drift has divergence `2 V/R`; radial
+diffusion survives while axial diffusion vanishes. The limit is not an
+ancient NS momentum solution. Smooth composition with a square root at zero
+is not asserted. The conditional robust criterion itself is not yet
+Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

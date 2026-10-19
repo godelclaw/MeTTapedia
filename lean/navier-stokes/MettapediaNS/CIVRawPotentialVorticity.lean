@@ -189,7 +189,7 @@ theorem actualPotential_smooth {v : VelocityField} (hv : ContDiff ℝ ∞ v)
   · intro p; simpa using component_parity hrot p 0
   · intro p; simpa using component_parity hrot p 2
 
-private theorem component_space_derivative {v : VelocityField} (hv : ContDiff ℝ ∞ v)
+theorem component_space_derivative {v : VelocityField} (hv : ContDiff ℝ ∞ v)
     (p : ProfilePoint) (i : Fin 3) (a : CIVCirculation.Plane) :
     directional (0, a) (component v i) p =
       (fderiv ℝ (fun y => v (p.1, y)) (CIVActualCirculation.meridian p.2)
