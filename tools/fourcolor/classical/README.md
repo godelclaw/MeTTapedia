@@ -6223,3 +6223,71 @@ potentials belong to that class, which keeps the designated pair equal.
 The class and geometry checks remain independent program evidence; no
 orbit table is stored. The published lock therefore obstructs a different
 reconstruction, not this literal L0 rim. Universal selection remains open.
+
+
+## Capped triangle strips: exact scope and failed transport
+
+The [focused geometry audit](capped-triangle-strip-audit.json) identifies
+configurations 4, 7, 13 and 17 with one explicit structural domain. The core
+is the square of a path on `q` vertices: two core positions are adjacent
+exactly when their path distance is one or two. The two ends have prescribed
+degree five and all other core vertices have prescribed degree six. The
+complete ordered ring has length `q+4`.
+
+| Configuration | Core vertices | Ring | Current repair dependency |
+|---|---:|---:|---|
+| 4 | 4 | 8 | Existing coupled diamond profile |
+| 7 | 5 | 9 | Original configuration certificate |
+| 13 | 6 | 10 | Original configuration certificate |
+| 17 | 7 | 11 | Original configuration certificate |
+
+All adjacencies, prescribed degrees, cyclic stars and ordered rings are
+checked against the pinned RSST free completions and the pinned Lean
+construction programs. A corrupted boundary order is rejected. These
+representation checks are independent program evidence. Complete tubular
+rows and the expanded capped-ladder family are different geometries; their
+existing reduction theorems do not automatically cover this open chain.
+
+There is one actual end-extension operation for the three successive
+catalogue members. Subdivide a boundary triangle at a pentagonal end, then
+insert a three-neighbour fan that moves the old boundary vertex inside.
+Complete rotation isomorphisms identify the outputs with configurations 7,
+13 and 17. The colouring correspondence retains both the ordinary-parent
+branch and the equal-endpoint contracted-parent branch, together with the
+old cap colour and the fan's fresh colour. Independent enumeration verifies
+the correspondence in both directions. This is a construction and joint
+witness recurrence; it is not yet a repair-preserving recurrence.
+
+The audit also distinguishes the degree-seven hub with **four** consecutive
+pentagons (configuration 24) from the four-vertex `(7,5,5,5)` diamond. The
+latter retains its previously checked 882-word abstract Kempe obstruction.
+That predicate is not asserted to be a physical exterior. Existing
+pentagonal/mixed diamond reductions cover the `(5,5,5,5)` and `(6,5,5,5)`
+patterns under their proved embedded-map hypotheses; neither the longer fan
+summary nor the new degree-seven representation is an unbounded repair law.
+
+[TriangleStripTransportObstruction](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleStripTransportObstruction.lean)
+proves a concrete failure of the proposed pointwise transfer. Start from a
+proper colouring of configuration 7's generated free completion. Add a
+retained-edge boundary ear and a three-neighbour fan, using the existing
+witness constructors. The resulting joint trace cannot colour the generated
+configuration 13: two adjacent target vertices would be forced to the same
+colour. The proof also supplies a complete target colouring after changing
+the boundary. The program verifies that this change is one actual component
+switch in the exterior ten-cycle. Thus the failure concerns the specified
+pointwise reconstruction, not either configuration's reducibility or a
+trapped Kempe class.
+
+The five-root dependency audit uses only standard axioms and excludes the
+complete theorem, original configuration repair roots and bulk repair data.
+No coverage entry or original certificate is removed. Uniform strip repair,
+its geometric supply and a successful repair-preserving extension remain open.
+
+```sh
+python3 tools/fourcolor/classical/audit_capped_triangle_strip.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/capped-triangle-strip-audit.json
+```
+
+The separate Lean leaf gate is
+`lake build MettapediaFourColor.TriangleStripTransportObstructionAudit`.
