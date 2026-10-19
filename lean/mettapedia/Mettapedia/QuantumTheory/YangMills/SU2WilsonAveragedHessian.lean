@@ -802,8 +802,8 @@ theorem sum_pathVariance_le {n : ℕ} (A : Link 4 (doubleIndex n) → Vector) :
   rw [sum_comm,curl_color_sum,mul_sum]
   exact sum_le_sum (fun c _ => sum_scalar_variance_le (fun e => A e c))
 
-/-- The classical tangent action; its coefficient in the Taylor expansion
-of the joint cost is beta/2. -/
+/-- The classical quadratic part of the joint Taylor expansion is beta/2
+times this form. The finite-s normalizer supplies its separate correction. -/
 def quadraticAction {n : ℕ} (α : ℝ) (A : Link 4 (doubleIndex n) → Vector)
     (B : Link 4 n → Vector) : ℝ :=
   (∑ p : Plaquette 4 (doubleIndex n), ‖WilsonMaxwellBlock.curl A p‖^2) +

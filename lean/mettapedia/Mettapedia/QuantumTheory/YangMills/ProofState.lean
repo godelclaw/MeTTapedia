@@ -35,6 +35,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLinearization
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLaplace
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1094,8 +1095,8 @@ def yangMillsAveragedGaussianGapNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-conditional-maxwell-gap"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. This gap concerns the specified Maxwell-plus-block quadratic form, not an asserted formula for the complete finite-s conditional Hessian. MaxwellAveragedSoft controls every finite soft history of the actual anchored linear block: alpha/(alpha+32) times final Maxwell energy is bounded by finest energy plus alpha times the sum of all squared block mismatches. The rate is 2/5 at alpha=64/3 and precedes volume and depth; the same rate holds for all three colors. Every transported connector correction remains an explicit coarse gradient. This is a quadratic history estimate, not nonlinear Wilson coercivity."
-  nextObligation := "Retain the field-dependent kernel normalizer when passing to the nonlinear conditional Hamiltonian. Prove depth-uniform nonlinear small-field coercivity and a large-field barrier, or exhibit a nonlinear cheap-lift family, before seeking new-law spatial estimates. A trivial-background quadratic gap alone gives neither background-uniform nonlinear convexity nor weak-to-strong entrance."
+  evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. SU2WilsonAveragedHessian now identifies the full finite-s normalized joint-cost Hessian at the trivial background. Each actual path kernel contributes s*norm(b-Qa A)^2+s*(1-c_s)*pathVariance(A), with the radial Haar mean c_s explicit. The Ward estimate gives 0<=s*(1-c_s)<=8 for s>=0, and the total path variance is at most 1024 times the three-color Maxwell energy. Therefore the complete joint Hessian differs from beta times its classical tangent form by a nonnegative error at most 8192*E(A), uniformly in volume; its beta-normalized error tends to zero at rate 8192/beta in this curvature bound. actual_conditional_hessian_gap proves beta*gamma(alpha) times the squared quotient distance is bounded by the actual joint-cost second derivative with the coarse field fixed at identity. The Haar density is retained; no Lebesgue-chart Jacobian or nontrivial-background estimate is silently included. MaxwellAveragedSoft controls every finite soft history of the actual anchored linear block: alpha/(alpha+32) times final Maxwell energy is bounded by finest energy plus alpha times the sum of all squared block mismatches. The rate is 2/5 at alpha=64/3 and precedes volume and depth; the same rate holds for all three colors. Every transported connector correction remains an explicit coarse gradient. This is a quadratic history estimate, not nonlinear Wilson coercivity."
+  nextObligation := "Extend the identified normalized Hamiltonian beyond its trivial-background Hessian: prove nonlinear remainder and background-uniform control, then depth-uniform small-field coercivity and a large-field barrier, or exhibit a nonlinear cheap-history family. The vanishing normalized Hessian correction is not a covariance comparison, a uniform history barrier or weak-to-strong entrance. New-law spatial estimates remain separate."
 
 /-- Nonlinear one-step costs and finite-history witnesses, without an
 assertion of depth-uniform stability. -/
@@ -2637,6 +2638,39 @@ theorem currentYangMillsAveragedSoftHistory_packet :
   fun _ hα => MaxwellAveragedSoft.actual_uniform_history_coercivity hα
 
 #print axioms currentYangMillsAveragedSoftHistory_packet
+
+/-- The full normalized joint cost retains the quotient gap at its trivial
+background, with the coupling coefficient fixed before volume. -/
+theorem currentYangMillsAveragedFullHessianGap_packet :
+    ∀ (α β : ℝ), 0 < α → 0 ≤ β → ∀ (n : ℕ)
+      (A : Link 4 (doubleIndex n) → SU2WilsonCoordinates.Vector),
+      β*MaxwellAveragedGap.gapRate α *
+        (∑ c : Fin 3, (Metric.infDist (WithLp.toLp 2 (fun e => A e c))
+          (gaugeSubspace n : Set (LinkSpace n)))^2) ≤
+        deriv (deriv (fun t : ℝ => SU2WilsonAveragedClassical.jointCost β α
+          (1 : SU2WilsonAveragedBlock.Field n)
+          (fun e => SU2WilsonCoordinates.expChart (t • A e)))) 0 :=
+  fun _ _ hα hβ _ A => SU2WilsonAveragedHessian.actual_conditional_hessian_gap hα hβ A
+
+/-- The finite-temperature Hessian correction has an explicit curvature
+budget independent of volume and of the nonnegative kernel parameter. -/
+theorem currentYangMillsAveragedHessianComparison_packet :
+    ∀ (α β : ℝ), 0 ≤ α*β → ∀ (n : ℕ)
+      (A : Link 4 (doubleIndex n) → SU2WilsonCoordinates.Vector)
+      (B : Link 4 n → SU2WilsonCoordinates.Vector),
+      0 ≤ deriv (deriv (fun t : ℝ => SU2WilsonAveragedClassical.jointCost β α
+        (fun l => SU2WilsonCoordinates.expChart (t • B l))
+        (fun e => SU2WilsonCoordinates.expChart (t • A e)))) 0 -
+          β*SU2WilsonAveragedHessian.quadraticAction α A B ∧
+      deriv (deriv (fun t : ℝ => SU2WilsonAveragedClassical.jointCost β α
+        (fun l => SU2WilsonCoordinates.expChart (t • B l))
+        (fun e => SU2WilsonCoordinates.expChart (t • A e)))) 0 -
+          β*SU2WilsonAveragedHessian.quadraticAction α A B ≤
+            8192*(∑ p : Plaquette 4 (doubleIndex n), ‖curl A p‖^2) :=
+  fun _ _ hs _ A B => SU2WilsonAveragedHessian.actual_joint_hessian_error A B hs
+
+#print axioms currentYangMillsAveragedFullHessianGap_packet
+#print axioms currentYangMillsAveragedHessianComparison_packet
 
 end AveragedGaussianGap
 

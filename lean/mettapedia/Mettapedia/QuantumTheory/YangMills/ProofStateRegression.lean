@@ -511,6 +511,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedHomogeneous.exists_uniform_aligned_history
 #check SU2WilsonAveragedHomogeneous.exists_nonzero_uniform_history
 
+#check currentYangMillsAveragedFullHessianGap_packet
+#check currentYangMillsAveragedHessianComparison_packet
+#check SU2WilsonAveragedHessian.actual_kernel_hessian
+#check SU2WilsonAveragedHessian.actual_joint_hessian
+#check SU2WilsonAveragedHessian.normalizer_coefficient_le
+#check SU2WilsonAveragedHessian.sum_pathVariance_le
+#check SU2WilsonAveragedHessian.actual_conditional_hessian_gap
+#check SU2WilsonAveragedHessian.actual_joint_hessian_error
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
