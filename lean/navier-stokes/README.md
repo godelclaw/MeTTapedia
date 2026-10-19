@@ -739,8 +739,17 @@ on every fixed translated rectangle and one strict subsequence. Its
 original-fluid hypotheses are unchanged; neighbourhood agreement
 preserves the genuine physical derivatives.
 
-Combining the two geometries into the full smallness statement,
-cutoff-independent localized stretching, and full-fluid local regularity
+`CIVMeridionalPointLimits` preserves the same physical centers while
+splitting their normalized axis distances into a bounded subsequence
+or a receding sequence. The finite-axis identity includes the true axis
+coefficient and matches the receding physical observer.
+`CIVMeridionalSmallness.original_uniform_meridional_smallness` then gives
+uniform o(1/(-t)) decay of the four physical compression quantities of
+the original mean on every closed inner ball. Its actual late-point
+contradiction uses the square-root time scale and adds no terminal
+extension, regular surrounding annulus or point-regularity hypothesis.
+
+Cutoff-independent localized stretching and full-fluid local regularity
 remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
 the global continuation results do not supply those local contracts.

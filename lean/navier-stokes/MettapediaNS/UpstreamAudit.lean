@@ -89,6 +89,7 @@ import MettapediaNS.CIVActualRecedingCompactness
 import MettapediaNS.CIVActualRecedingLimit
 import MettapediaNS.CIVActualRecedingComparison
 import MettapediaNS.CIVActualRecedingDepletion
+import MettapediaNS.CIVMeridionalSmallness
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -3024,3 +3025,6 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRecedingPhysicalObservers.physicalMeridionalSize_congr
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRecedingPhysicalObservers.normalizedMeridionalSize_eq_scaled
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualRecedingDepletion.original_receding_meridional_depletion_subsequence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalPointLimits.bounded_subsequence_or_receding
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalPointLimits.original_point_depletion_subsequence
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridionalSmallness.original_uniform_meridional_smallness
