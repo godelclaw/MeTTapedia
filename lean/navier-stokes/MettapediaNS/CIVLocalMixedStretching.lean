@@ -27,7 +27,10 @@ open CIVLocalQuadraticBound CIVMixedStretchingIBP CIVMixedStretchingYoung
 open EulerSmoothLimit EulerMeanVectorIdentities EulerVectorCalculus
 open scoped Topology ContDiff InnerProductSpace
 
-private theorem exists_extension {u : VelocityField} {a b r t R : ℝ}
+/-- A common physical neighbourhood preserves the original mean and
+its swirl, while the constructed extension has exact global rotation
+covariance. No equation outside the physical cylinder is required. -/
+theorem exists_extension {u : VelocityField} {a b r t R : ℝ}
     (hu : ContDiffOn ℝ ∞ u (CIVLocalCutoff.cylinder a b r))
     (ht : t ∈ Ioo a b) (hR : 0 < R) (hRr : R < r) :
     let V := meanVel (fun y => u (t, y))

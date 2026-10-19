@@ -240,6 +240,9 @@ import MettapediaNS.CIVMixedStretchingIBP
 import MettapediaNS.CIVMixedStretchingYoung
 import MettapediaNS.CIVLocalMixedStretching
 import MettapediaNS.CIVMixedAnnularPayment
+import MettapediaNS.CIVMeanRotationObservations
+import MettapediaNS.CIVMeanPointwise
+import MettapediaNS.CIVMeanStretchingPayment
 
 /-!
 # Direct upstream dependency audit
@@ -3248,3 +3251,17 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisStretchingBound.actual_mean_stretching_bound_signed
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualMeridianMomentum.component_first_radial
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualMeridianMomentum.component_first_axial
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanRotationObservations.curl_equivariant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanRotationObservations.derivativeSq_equivariant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanRotationObservations.swirl_equivariant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanRotationObservations.stretching_equivariant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanRotationObservations.mixed_point_equivariant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanPointwise.axis_observations
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanPointwise.pointwise_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanStretchingPayment.observations_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanStretchingPayment.mean_stretching_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanStretchingPayment.mean_stretching_with_annular_allowance
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanMeridionalSize.axial_derivative_le_size_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalMixedStretching.exists_extension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAnnularPerturbation.scalar_bundle

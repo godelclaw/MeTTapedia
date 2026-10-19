@@ -880,11 +880,32 @@ of the cutoff and of `K`. No favorable mixed-stretching sign is assumed.
 The [exact fixtures](labs/README.md#signed-mixed-stretching-and-cutoff-work)
 retain the factor-two boundary work and a counterexample to interchanging
 signed integration with pointwise absolute value.
-The signed meridian stretching law still needs transport to the complete
-three-dimensional localized mean estimate. The forced-mean swirl
-comparison and the full-fluid time-energy argument also remain.
+`CIVMeanRotationObservations` proves the actual derivative-tensor and
+curl-gradient rotation laws, retaining both indices. The full stretching
+and signed mixed observation are scalar invariants. `CIVMeanPointwise`
+transports the original mean's signed law to every physical point. At
+the axis, horizontal vorticity vanishes; axial stretching is paid by the
+same meridional-size observer. No axis points are discarded.
 
-Uniform terminal annulus selection, the remaining localized mean stretching and
+`CIVMeanStretchingPayment` proves integrability and the complete spatial
+estimate, with `G` bounding that physical observer on the inner ball:
+
+    g_chi(v) <= alpha*M_v + (G + 29/(2*alpha)*m^2)*Y_v
+                + (20/alpha)*m^2*R0_v + (4*alpha/5)*R1_v + 2*|B_mixed|.
+
+Its `mean_stretching_with_annular_allowance` uses the same original
+full-fluid annular bound and the already constructed `A_chi` to obtain
+
+    g_chi(v) <= alpha*M_v + C_alpha*(G+m^2)*(Y_v+A_chi) + C_alpha*A_chi.
+
+The common `C_alpha = 49 + 720/alpha + 24*alpha/5` is independent of the
+cutoff and annular bound. `m` bounds the actual swirl on cutoff support.
+This completes the fixed-time spatial mean estimate. The earlier
+uniform meridional smallness controls `G`; the actual forced-mean swirl
+comparison still needs to supply the required time-dependent bound on
+`m`. The original full fluid's time-energy argument also remains.
+
+Uniform terminal annulus selection, the forced-mean swirl comparison and
 full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
 the global continuation results do not supply those local contracts.

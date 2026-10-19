@@ -44,7 +44,9 @@ private theorem constant_bounds {α : ℝ} (hα : 0 < α) :
   dsimp [principalConstant]
   exact ⟨by linarith, by linarith, by linarith, by linarith, by linarith⟩
 
-private theorem scalar_bundle {T M Y X Z m d α : ℝ}
+/-- A common scalar allowance absorbs the explicitly priced annular
+terms for both the mean and angular-complement estimates. -/
+theorem scalar_bundle {T M Y X Z m d α : ℝ}
     (hY : 0 ≤ Y) (hX : 0 ≤ X) (hZ : 0 ≤ Z) (hd : 0 ≤ d) (hα : 0 < α)
     (h : T ≤ α * M + (d + (450 / α) * m ^ 2) * Y +
       (720 / α) * m ^ 2 * X + (24 * α / 5) * X + 48 * Z) :
