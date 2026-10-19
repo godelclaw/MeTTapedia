@@ -259,6 +259,109 @@ theorem relativeKernelCost_ge {s : ℝ} (hs : 0≤s) {q : ℍ} (hq : ‖q‖≤1
   simp only [weight,ContinuousMap.coe_mk,Real.log_exp,pairing_one,quaternion_one,QuaternionAlgebra.re_one]
   linarith
 
+/-- The aligned-kernel correction is independent of the field center. -/
+def kernelCorrection (s : ℝ) : ℝ := s-Real.log (Z s (1:ℍ))
+
+lemma log_Z_le {s : ℝ} (hs : 0≤s) (q : ℍ) : Real.log (Z s q)≤s*‖q‖ := by
+  have hw (v : SU2) : weight s q v≤Real.exp (s*‖q‖) :=
+    Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left (abs_le.mp (abs_pairing_le v q)).2 hs)
+  have hi := MeasureTheory.integral_mono
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun MeasureTheory.volume (weight s q).continuous)
+    (MeasureTheory.integrable_const (Real.exp (s*‖q‖))) hw
+  simp only [MeasureTheory.integral_const,MeasureTheory.probReal_univ,smul_eq_mul,one_mul] at hi
+  simpa only [Real.log_exp] using Real.log_le_log (Z_pos s q) hi
+
+lemma kernelCorrection_nonneg {s : ℝ} (hs : 0≤s) : 0≤kernelCorrection s := by
+  have h := log_Z_le hs (1:ℍ)
+  simp only [norm_one,mul_one] at h
+  exact sub_nonneg.mpr h
+
+/-- A field-uniform upper bound, complementary to the lower bound above. -/
+theorem relativeKernelCost_le {s : ℝ} (hs : 0≤s) (q : ℍ) (v : SU2) :
+    relativeKernelCost s q v≤s*(‖q‖-pairing v q)+kernelCorrection s := by
+  have hz := log_Z_le hs q
+  unfold relativeKernelCost kernelCorrection rho
+  rw [Real.log_div (weight_pos s q v).ne' (Z_pos s q).ne',
+    Real.log_div (weight_pos s (1:ℍ) 1).ne' (Z_pos s (1:ℍ)).ne']
+  simp only [weight,ContinuousMap.coe_mk,Real.log_exp,pairing_one,quaternion_one,QuaternionAlgebra.re_one]
+  linarith
+
+lemma kernelCorrection_eq_neg_log_laplace (s : ℝ) :
+    kernelCorrection s = -Real.log (SU2WilsonBlockIntegration.Thermal.laplace s) := by
+  have he : SU2WilsonBlockIntegration.Thermal.laplace s=Real.exp (-s)*Z s (1:ℍ) := by
+    unfold SU2WilsonBlockIntegration.Thermal.laplace Z
+    rw [← MeasureTheory.integral_const_mul]
+    apply MeasureTheory.integral_congr_ae
+    filter_upwards [] with v
+    simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,
+      ← pairing_one,weight,ContinuousMap.coe_mk,← Real.exp_add]
+    congr 1
+    ring
+  rw [he,Real.log_mul (Real.exp_ne_zero _) (Z_pos _ _).ne',Real.log_exp,kernelCorrection]
+  ring
+
+lemma laplace_lower (s : ℝ) (hs : 0≤s) :
+    Real.exp (-2*s)≤SU2WilsonBlockIntegration.Thermal.laplace s := by
+  have hi := MeasureTheory.integral_mono (MeasureTheory.integrable_const (Real.exp (-2*s)))
+    (CompactTransferGap.IntegralKernel.integrable_continuous_fun MeasureTheory.volume
+      (by fun_prop : Continuous (fun v : SU2 => Real.exp (-s*SU2WilsonBlockIntegration.potential v))))
+    (fun v : SU2 => Real.exp_le_exp.mpr (by nlinarith [(SU2WilsonBlockIntegration.potential_bounds v).2]))
+  simpa only [MeasureTheory.integral_const,MeasureTheory.probReal_univ,smul_eq_mul,one_mul,
+    SU2WilsonBlockIntegration.Thermal.laplace] using hi
+
+/-- An explicit logarithmic correction from the proved one-link thermal bound. -/
+theorem kernelCorrection_le_log {s : ℝ} (hs : 1≤s) :
+    kernelCorrection s≤2+8*Real.log s := by
+  have hp : 0<s := lt_of_lt_of_le (by norm_num) hs
+  have ht := SU2WilsonBlockIntegration.Thermal.laplace_le_ratio_pow_mul (a := 1) (b := s) (by norm_num) hs
+  simp only [div_one] at ht
+  have hl := (laplace_lower 1 (by norm_num)).trans ht
+  have hlog := Real.log_le_log (Real.exp_pos _) hl
+  rw [Real.log_exp,Real.log_mul (pow_ne_zero _ hp.ne')
+    (SU2WilsonBlockIntegration.Thermal.laplace_pos s).ne',Real.log_pow] at hlog
+  rw [kernelCorrection_eq_neg_log_laplace]
+  norm_num only [Nat.cast_ofNat,mul_one] at hlog
+  linarith
+
+/-- A sublinear bound uniform over the entire closed ball of centers. -/
+theorem kernelCorrection_le_sqrt {s : ℝ} (hs : 0≤s) :
+    kernelCorrection s≤2+16*Real.sqrt s := by
+  by_cases hsmall : s≤1
+  · have hl := Real.log_le_log (Real.exp_pos _) (laplace_lower s hs)
+    rw [Real.log_exp] at hl
+    rw [kernelCorrection_eq_neg_log_laplace]
+    nlinarith [Real.sqrt_nonneg s]
+  · have hp : 0<s := lt_of_lt_of_le (by norm_num) (le_of_not_ge hsmall)
+    have hlog := Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hp)
+    rw [Real.log_sqrt hs] at hlog
+    have hc := kernelCorrection_le_log (le_of_not_ge hsmall)
+    linarith
+
+def correctionThreshold (α δ : ℝ) : ℝ := max 1 (((2+16*Real.sqrt α)/δ)^2)
+
+/-- The field-uniform normalizer correction is negligible compared with beta
+at an explicit threshold, with no lattice-volume dependence. -/
+theorem kernelCorrection_le_of_threshold {α δ β : ℝ} (hα : 0≤α) (hδ : 0<δ)
+    (hβ : correctionThreshold α δ≤β) : 0<β ∧ kernelCorrection (α*β)≤β*δ := by
+  have hb1 : 1≤β := (le_max_left _ _).trans hβ
+  have hb : 0<β := lt_of_lt_of_le (by norm_num) hb1
+  have hc : 0≤2+16*Real.sqrt α := by positivity
+  have hs : 1≤Real.sqrt β := by simpa only [Real.sqrt_one] using Real.sqrt_le_sqrt hb1
+  have hquad : ((2+16*Real.sqrt α)/δ)^2≤β := (le_max_right _ _).trans hβ
+  have hroot : (2+16*Real.sqrt α)/δ≤Real.sqrt β :=
+    (sq_le_sq₀ (div_nonneg hc hδ.le) (Real.sqrt_nonneg β)).mp (by rwa [Real.sq_sqrt hb.le])
+  have hm := mul_le_mul_of_nonneg_right ((div_le_iff₀ hδ).mp hroot) (Real.sqrt_nonneg β)
+  have he : Real.sqrt β*δ*Real.sqrt β=δ*β := by
+    calc
+      _ = δ*(Real.sqrt β)^2 := by ring
+      _ = δ*β := by rw [Real.sq_sqrt hb.le]
+  rw [he] at hm
+  refine ⟨hb,?_⟩
+  calc
+    kernelCorrection (α*β)≤2+16*Real.sqrt (α*β) := kernelCorrection_le_sqrt (mul_nonneg hα hb.le)
+    _ ≤ (2+16*Real.sqrt α)*Real.sqrt β := by rw [Real.sqrt_mul hα]; nlinarith
+    _ ≤ β*δ := by linarith
+
 /-- The leading soft penalty retains the full unnormalized quaternion mean. -/
 def softPenalty (V : SU2WilsonAveragedBlock.Field n)
     (U : SU2WilsonAveragedBlock.Field (doubleIndex n)) : ℝ :=
@@ -287,6 +390,29 @@ theorem classicalAction_ge_of_mean_zero {α : ℝ} (hα : 0≤α)
     (l : Link 4 n) (hM : mean U l=0) : (1/1024:ℝ)≤classicalAction α V U :=
   (action_ge_of_mean_zero U l hM).trans (action_le_classicalAction hα V U)
 
+lemma sum_relativeKernelCost_eq_log_density (s : ℝ) (V : SU2WilsonAveragedBlock.Field n)
+    (U : SU2WilsonAveragedBlock.Field (doubleIndex n)) :
+    (∑ l : Link 4 n, relativeKernelCost s (mean U l) (V l)) =
+      -Real.log (SU2WilsonAveragedBlock.density n s (V,U))+
+        (Fintype.card (Link 4 n):ℝ)*Real.log (rho s (1:ℍ) 1) := by
+  unfold relativeKernelCost
+  change (∑ l : Link 4 n, (-Real.log (rho s (mean U l) (V l))+Real.log (rho s (1:ℍ) 1))) =
+    -Real.log (∏ l : Link 4 n, rho s (mean U l) (V l))+_
+  rw [Real.log_prod (fun l _ => (rho_pos s (mean U l) (V l)).ne')]
+  simp only [sum_add_distrib,sum_neg_distrib,sum_const,card_univ,nsmul_eq_mul]
+
+@[fun_prop] lemma continuous_softPenalty :
+    Continuous (fun p : SU2WilsonAveragedBlock.Field n × SU2WilsonAveragedBlock.Field (doubleIndex n) =>
+      softPenalty p.1 p.2) := by
+  unfold softPenalty
+  apply continuous_finsetSum
+  intro l _
+  have hm : Continuous (fun p : SU2WilsonAveragedBlock.Field n × SU2WilsonAveragedBlock.Field (doubleIndex n) =>
+      mean p.2 l) := (continuous_mean l).comp continuous_snd
+  have hv : Continuous (fun p : SU2WilsonAveragedBlock.Field n × SU2WilsonAveragedBlock.Field (doubleIndex n) =>
+      p.1 l) := (continuous_apply l).comp continuous_fst
+  convert! hm.norm.sub (continuous_pairing.comp (hv.prodMk hm)) using 1
+
 /-- The exact relative joint Hamiltonian includes every kernel normalizer. -/
 def jointCost (β α : ℝ) (V : SU2WilsonAveragedBlock.Field n)
     (U : SU2WilsonAveragedBlock.Field (doubleIndex n)) : ℝ :=
@@ -306,14 +432,8 @@ theorem jointCost_eq_log_density (β α : ℝ) (V : SU2WilsonAveragedBlock.Field
     SU2WilsonAssembly.ScaleTwo.log_fineDensity_totalAction n β U
   rw [Real.log_mul (SU2WilsonAveragedBlock.wilsonDensity_pos n β U).ne'
     (SU2WilsonAveragedBlock.density_pos n (α*β) (V,U)).ne',hw]
-  unfold jointCost relativeKernelCost
-  change β*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+
-      (∑ l : Link 4 n, (-Real.log (rho (α*β) (mean U l) (V l))+
-        Real.log (rho (α*β) (1:ℍ) 1))) =
-    -(-β*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+
-      Real.log (∏ l : Link 4 n, rho (α*β) (mean U l) (V l)))+_
-  rw [Real.log_prod (fun l _ => (rho_pos (α*β) (mean U l) (V l)).ne')]
-  simp only [sum_add_distrib,sum_neg_distrib,sum_const,card_univ,nsmul_eq_mul]
+  unfold jointCost
+  rw [sum_relativeKernelCost_eq_log_density]
   ring
 
 theorem jointCost_ge_classicalAction {β α : ℝ} (hβ : 0≤β) (hα : 0≤α)
@@ -322,6 +442,16 @@ theorem jointCost_ge_classicalAction {β α : ℝ} (hβ : 0≤β) (hα : 0≤α)
   have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n))) =>
     relativeKernelCost_ge (mul_nonneg hα hβ) (norm_mean_le U l) (V l))
   rw [← mul_sum] at h
+  unfold classicalAction jointCost softPenalty
+  nlinarith
+
+theorem jointCost_le_classicalAction_add {β α : ℝ} (hβ : 0≤β) (hα : 0≤α)
+    (V : SU2WilsonAveragedBlock.Field n) (U : SU2WilsonAveragedBlock.Field (doubleIndex n)) :
+    jointCost β α V U≤β*classicalAction α V U+
+      (Fintype.card (Link 4 n):ℝ)*kernelCorrection (α*β) := by
+  have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n))) =>
+    relativeKernelCost_le (mul_nonneg hα hβ) (mean U l) (V l))
+  simp only [sum_add_distrib,← mul_sum,sum_const,card_univ,nsmul_eq_mul] at h
   unfold classicalAction jointCost softPenalty
   nlinarith
 
