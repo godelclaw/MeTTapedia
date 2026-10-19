@@ -195,6 +195,70 @@ theorem exists_measurable_gluing {X : Type*} [MeasurableSpace X] {μ : Measure X
   filter_upwards [ae_restrict_of_ae hG, ae_restrict_mem (hK k), he k] with x hx hk heq
   exact (hv k ⟨hk, hx⟩).trans heq.symm
 
+/-- A common refinement extracts countably many actual continuous observations
+on compact regions, glues their limits and retains the sharp eventual
+bounds. Finite early prefixes enter only the extraction constants. -/
+theorem exists_common_eventual_subsequence {ι X : Type*} [Countable ι]
+    [TopologicalSpace X] [T2Space X] [MeasurableSpace X] [BorelSpace X] {μ : Measure X}
+    [IsFiniteMeasureOnCompacts μ]
+    (K : ℕ → Set X) (hK : ∀ k, IsCompact (K k))
+    [∀ k, IsSeparable (μ.restrict (K k))]
+    (u : ι → ℕ → X → ℝ) (hc : ∀ i n, Continuous (u i n))
+    (C : ℕ → ι → ℝ≥0)
+    (hb : ∀ k i, ∀ᶠ n in atTop, ∀ x ∈ K k, |u i n x| ≤ C k i)
+    (τ : ℕ → ℕ) (hτ : StrictMono τ) :
+    ∃ v : ι → X → ℝ, ∃ σ : ℕ → ℕ, StrictMono σ ∧
+      (∀ i, Measurable (v i)) ∧
+      (∀ k i, MemLp (v i) 2 (μ.restrict (K k))) ∧
+      (∀ k i, ∀ᵐ x ∂μ.restrict (K k), |v i x| ≤ C k i) ∧
+      ∀ k i w, MemLp w 2 (μ.restrict (K k)) →
+        Tendsto (fun n => ∫ x in K k, u i (τ (σ n)) x * w x ∂μ)
+          atTop (𝓝 (∫ x in K k, v i x * w x ∂μ)) := by
+  choose D hD using fun k i => exists_uniform_bound_of_eventual (hK k)
+    (fun n => (hc i n).continuousOn) (C k i) (hb k i)
+  let ν (i : ℕ × ι) : Measure X := μ.restrict (K i.1)
+  let : ∀ i : ℕ × ι, IsFiniteMeasure (ν i) :=
+    fun i => isFiniteMeasure_restrict.mpr (hK i.1).measure_lt_top.ne
+  let (i : ℕ × ι) : IsSeparable (ν i) := inferInstance
+  have hm (i : ℕ × ι) (n : ℕ) : AEStronglyMeasurable (u i.2 (τ n)) (ν i) :=
+    (hc i.2 (τ n)).aestronglyMeasurable
+  have hbound (i : ℕ × ι) (n : ℕ) : ∀ᵐ x ∂ν i, |u i.2 (τ n) x| ≤ D i.1 i.2 := by
+    filter_upwards [ae_restrict_mem (hK i.1).measurableSet] with x hx
+    exact hD i.1 i.2 (τ n) x hx
+  obtain ⟨z, σ, hσ, hz, _, hw⟩ := exists_common_bounded_subsequence ν
+    (fun i n => u i.2 (τ n)) (fun i => D i.1 i.2) hm hbound
+  have hzb (k : ℕ) (i : ι) : ∀ᵐ x ∂μ.restrict (K k), |z (k, i) x| ≤ C k i := by
+    let : IsFiniteMeasure (μ.restrict (K k)) :=
+      isFiniteMeasure_restrict.mpr (hK k).measure_lt_top.ne
+    apply ae_abs_le_of_eventual_weak_L2 (C k i)
+      (fun n => MemLp.of_bound (hm (k, i) (σ n)) (D k i)
+        (by simpa only [Real.norm_eq_abs] using hbound (k, i) (σ n))) (hz (k, i)) ?_ (hw (k, i))
+    filter_upwards [(hτ.comp hσ).tendsto_atTop.eventually (hb k i)] with n hn
+    filter_upwards [ae_restrict_mem (hK k).measurableSet] with x hx
+    exact hn x hx
+  have hcompat (i : ι) (k l : ℕ) :
+      z (k, i) =ᵐ[μ.restrict (K k ∩ K l)] z (l, i) := by
+    let : IsFiniteMeasure (μ.restrict (K k)) :=
+      isFiniteMeasure_restrict.mpr (hK k).measure_lt_top.ne
+    let : IsFiniteMeasure (μ.restrict (K l)) :=
+      isFiniteMeasure_restrict.mpr (hK l).measure_lt_top.ne
+    exact ae_eq_on_overlap (hK k).measurableSet (hK l).measurableSet
+      (hz (k, i)) (hz (l, i)) (hw (k, i)) (hw (l, i))
+  choose v hvm hve using fun i => exists_measurable_gluing K
+    (fun k => (hK k).measurableSet) (fun k => z (k, i)) (fun k => (hz (k, i)).1) (hcompat i)
+  refine ⟨v, σ, hσ, hvm, ?_, ?_, ?_⟩
+  · exact fun k i => (memLp_congr_ae (hve i k)).mpr (hz (k, i))
+  · intro k i
+    filter_upwards [hve i k, hzb k i] with x hx hx'
+    rwa [hx]
+  · intro k i w hwm
+    have he : (∫ x in K k, v i x * w x ∂μ) = ∫ x in K k, z (k, i) x * w x ∂μ := by
+      apply integral_congr_ae
+      filter_upwards [hve i k] with x hx
+      rw [hx]
+    rw [he]
+    exact hw (k, i) w hwm
+
 section Derivatives
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]

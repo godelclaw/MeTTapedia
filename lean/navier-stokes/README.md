@@ -678,9 +678,31 @@ the coarse compactness bound would not provide that decay.
 `CIVActualRecedingCompactness.original_receding_scalar_compactness` derives
 this scalar limit, its uniform past-smallness and the vanishing tested
 residual from the original unforced fluid. Source data and scalar limit
-use the same representative family and subsequence. A limiting scalar
-equation still requires compatible drift and derivative extraction and
-transport-product convergence.
+use the same representative family and subsequence.
+`CIVRecedingDriftCompactness` extracts both actual drift components and
+all four first spatial derivatives together on a refinement of that
+scalar subsequence. Compatible local representatives are glued before
+forming products. Finite early prefixes affect extraction bounds only;
+the limit retains the sharp eventual original-field bounds.
+`CIVRecedingScalarProducts` proves strong local scalar convergence in
+every positive integer moment and its joint products with the weak drift,
+including bounded measurable weights. Its extension changes only times
+above the chosen terminal time; no spatial axis is removed.
+`CIVRecedingJointLimits` retains these choices on one common refinement.
+Actual integration by parts identifies all four derivative rows.
+`CIVRecedingDivergence` derives the actual correction
+`V_xi + W_Z = -V/(a_n+xi)`, pays it on each fixed cylinder, and proves that
+the same limiting rows have zero trace and the same drift has zero weak
+divergence.
+`CIVRecedingScalarEquation` passes the complete actual residual to the
+weak equation `Theta_t + div((V,W) Theta) - Theta_xixi = 0`, retaining only
+radial diffusion. `CIVActualRecedingLimit.original_receding_joint_limit`
+obtains that equation, compatible drift and rows, compact scalar limit
+and uniform remote-past decay from the original unforced fluid with the
+same source hypotheses. No independent limiting equation or derivative
+matrix is supplied. Spatial Sobolev reconstruction on common time slices
+and application of comparison are still required before scalar vanishing
+can be concluded.
 
 The receding-axis comparison and reconstruction, conversion to the full
 geometric smallness statement, and full-fluid local regularity remain.
