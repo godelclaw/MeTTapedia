@@ -6,7 +6,9 @@ three boundary matchings at all four stages. The new site is still inside
 the old marked region, with the same seven-edge ear, but area increases
 from eight to twelve. One further actual closed component reduces the
 target to seven or four faces. These are independent checks on actual
-rotations, not new Lean theorems or trapped minimal counterexamples.
+rotations. Three saved source variants resist this closed output phase,
+but all four have an actual Ready exit and reconstruct the whole original
+colouring. These are not new Lean theorems or trapped counterexamples.
 """
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,7 +22,7 @@ import check_p2_defect_relocation as fixed
 from check_branched_constructor_repair import edge, class_check, old_path_field, insert, expanded_layout
 from check_branched_corner_supply import identify
 from check_l0_facial_history_obstruction import components
-from check_l0_two_phase_selection import ready
+from check_l0_two_phase_selection import ready, rim_colours
 from check_p2_internal_six import admission_checks
 from check_p2_structural_inputs import occurrence, patterns
 from fullerene_patch_replacements import same_rotation
@@ -330,6 +332,93 @@ def output_normalizations(p, source, target, patch_vertices):
     return rows
 
 
+def closed_output_phase(p, source, target):
+    """All closed RP unions in the actual shared exterior, fixing both caps."""
+    edges, incidence, _ = common_data(p, p.G)
+    seams = {edge(*a): edge(*b) for a, b in zip(p.target_ports, p.target_small_ports)}
+    initial = tuple(target[seams.get(e, e)] for e in edges)
+    contacts = [edges.index(e) for e in p.old_ports+p.new_ports]
+    parts = [set(c) for c in components(initial, incidence, (1, 3))]
+    loops, terminal_pairs = [], []
+    for part in parts:
+        active = [i for i, e in enumerate(contacts) if e in part]
+        assert len(active) in (0, 2)
+        if active:
+            terminal_pairs.append(active)
+        else:
+            loops.append(part)
+    assert len(loops) <= 2
+    rows = []
+    for flags in range(1 << len(loops)):
+        chosen = set().union(*(part for i, part in enumerate(loops) if flags >> i & 1))
+        # No selected edge is a port. Its identity and both endpoints are
+        # unchanged by either cap reconstruction.
+        assert not chosen & set(contacts)
+        values = dict(target)
+        for i in chosen:
+            e = edges[i]
+            assert e not in seams and not set(e) & (p.S | p.T)
+            values[e] = 4-values[e]
+        assert all(values[e] == c for e, c in target.items()
+                   if set(e) & (p.S | set(p.target_path)))
+        assert all({values[edge(v, w)] for w in ns} == {1, 2, 3}
+                   for v, ns in p.Ht.items())
+        rank, _ = marked_data(p, source, values)
+        rows.append(dict(closed_union=flags, target_rank=rank['target_rank']))
+    return dict(actual_closed_component_lengths=list(map(len, loops)),
+                all_other_component_terminal_pairs=terminal_pairs, unions=rows,
+                least_target_rank=min(r['target_rank'] for r in rows))
+
+
+def finishing_output(p, target):
+    """Replay the existing Ready plan on the same complete current field."""
+    local = set(p.target_path)
+    outside = set(p.Ht)-local
+    edges = sorted(e for e in target if not set(e) <= local)
+    incidence = [set(e)-local for e in edges]
+    ports = [edges.index(edge(*e)) for e in p.target_small_ports]
+    field = tuple(target[e] for e in edges)
+    chosen, = [set(c) for c in components(field, incidence, (1, 3)) if ports[0] in c]
+    assert [i for i, e in enumerate(ports) if e in chosen] == [0, 2]
+    field = tuple(4-c if i in chosen else c for i, c in enumerate(field))
+    assert tuple(field[e] for e in ports) == (3, 2, 3, 2, 3, 3)
+    assert ready(tuple(field[e] for e in ports))
+    # These five mates and their selected-port plans are precisely the
+    # kind=false branch of L0RimCoclosure.physical_pattern_repair.
+    plans = [([1, 0, 3, 2, 5, 4], {0, 1}), ([1, 0, 5, 4, 3, 2], {0, 1}),
+             ([3, 2, 1, 0, 5, 4], {1, 2}), ([5, 2, 1, 4, 3, 0], {1, 2}),
+             ([5, 4, 3, 2, 1, 0], {2, 3})]
+    mate = list(range(6))
+    parts = [set(c) for c in components(field, incidence, (2, 3))]
+    for part in parts:
+        active = [i for i, e in enumerate(ports) if e in part]
+        assert len(active) in (0, 2)
+        if active:
+            a, b = active
+            mate[a], mate[b] = b, a
+    plan, = [selected for m, selected in plans if m == mate]
+    selected_edges = set().union(*(part for part in parts if any(ports[i] in part for i in plan)))
+    assert {i for i, e in enumerate(ports) if e in selected_edges} == plan
+    field = tuple(5-c if i in selected_edges else c for i, c in enumerate(field))
+    assert all({field[i] for i, e in enumerate(incidence) if v in e} == {1, 2, 3}
+               for v in outside)
+    word = tuple(field[e] for e in ports)
+    rim = rim_colours(word)
+    assert rim is not None
+    inverse = {edge(*b): edge(*a) for a, b in zip(p.target_ports, p.target_small_ports)}
+    complete = {inverse.get(e, e): c for e, c in zip(edges, field)}
+    vs = p.reading['vertices']
+    complete.update({edge(vs[i], vs[(i+1) % 8]): rim[i] for i in range(8)})
+    complete[edge(vs[1], vs[5])] = rim[8]
+    assert set(complete) == {edge(v, w) for v, ns in p.G.items() for w in ns}
+    assert all({complete[edge(v, w)] for w in ns} == {1, 2, 3} for v, ns in p.G.items())
+    return dict(first_actual_RP_component_contacts=[0, 2], Ready_word=[3, 2, 3, 2, 3, 3],
+                current_full_BP_mate=mate, matching_plan_selected_ports=sorted(plan),
+                final_direct_extension_word=word, whole_original_colouring_reconstructed=True,
+                finishing_domain_kernel_consumer='L0RimCoclosure.physical_pattern_repair',
+                new_Lean_proof_claimed=False)
+
+
 def replay():
     p = packet()
     edges, _, _ = common_data(p, p.G)
@@ -398,13 +487,23 @@ def replay():
         whole.update({e: altered[e] for e in patch})
         next_target = complete_fields(q, next_stages, whole)
         next_rank, _ = marked_data(q, whole, next_target)
-        alternatives.append(dict(closed_component_union=flags, **next_rank))
+        source_profile, _ = profile(Hs, set(Hs)-set(p.source_path), p.source_small_ports, whole)
+        assert source_profile['matchings'] == [
+            [5, 1, 2, 4, 3, 0], [4, 2, 1, 3, 0, 5], [0, 5, 3, 2, 4, 1]]
+        alternatives.append(dict(closed_component_union=flags, **next_rank,
+            source_all_three_forced_D_mates=True,
+            closed_output_RP_phase=closed_output_phase(q, whole, next_target),
+            existing_ready_finishing_exit=finishing_output(q, next_target)))
     assert [r['source_rank'] for r in alternatives] == [8]*4
     assert sorted(r['target_rank'] for r in alternatives) == [12, 13, 16, 18]
+    assert [r['closed_output_RP_phase']['least_target_rank'] for r in alternatives] == [4, 11, 16, 11]
+    no_closed, = [r for r in alternatives if r['target_rank'] == 16]
+    assert no_closed['closed_output_RP_phase']['actual_closed_component_lengths'] == []
     normalized = output_normalizations(q, source, target, V)
     files = [Path(__file__), fixed.INPUT, fixed.PROOF, Path(fixed.__file__),
         HERE/'check_branched_constructor_repair.py', HERE/'check_branched_corner_supply.py',
         HERE/'check_l0_facial_history_obstruction.py', HERE/'check_l0_two_phase_selection.py',
+        ROOT/'lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean',
         HERE/'check_p2_internal_six.py', HERE/'check_p2_structural_inputs.py',
         HERE/'check_stopped_residual_corridor.py', HERE/'fullerene_patch_replacements.py']
     return dict(classification='Independent physical immediate-rank obstruction with successful actual output normalization',
@@ -426,11 +525,17 @@ def replay():
         actual_output_closed_component_normalizations=normalized,
         one_extra_component_gives_strict_descent=True,
         facial_hexagon_extra_step_rank=7, best_single_extra_component_rank=4,
+        arbitrary_source_then_closed_output_phase_suffices=False,
+        failed_source_union_leaves_no_closed_output_RP_component=True,
+        failed_source_can_return_to_successful_source_by_zero_cost_RB_phase=True,
+        all_four_sources_have_actual_existing_Ready_exit=True,
+        all_four_original_colourings_reconstructed=True,
+        target_permanent_avoidance_hypothesis_false_in_all_four_cases=True,
         universal_output_normalization_supply_proved=False,
         failure='An inside seven-edge P2 ear and compatible actual three-switch transport do not alone imply immediate strict marked-area descent',
         existential_relocation_refuted=False,
         full_MCE_and_retained62_progress_implication_refuted=False,
-        supplier_status='STOPPED: assuming immediate area decrease; actual output normalization succeeds here',
+        supplier_status='STOPPED: assuming immediate descent or arbitrary-source closed-RP normalization; all four inputs instead have an actual Ready exit',
         P2_proved=False, P2_refuted=False, new_generated_graphs=1,
         colour_or_class_census=False, discovery_search_repeated_by_replay=False,
         all_possible_continuations_or_recappings_tested=False,
@@ -448,7 +553,7 @@ def main():
         assert result == json.loads(RECEIPT.read_text())
     else:
         RECEIPT.write_text(json.dumps(result, indent=2)+'\n')
-    print('P2 transport rank: immediate area8->12; one actual output component gives8->7 or8->4; universal supply open.')
+    print('P2 transport rank: immediate8->12; closed normalization can fail, but all four sources have an actual Ready exit and full original colouring; universal supply open.')
 
 
 if __name__ == '__main__':

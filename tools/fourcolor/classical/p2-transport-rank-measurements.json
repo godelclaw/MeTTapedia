@@ -184,7 +184,84 @@
       "removed_other_than_target_pair": 5,
       "nonlocal_rank_term": 6,
       "target_pair_inside_old_region": true,
-      "same_seven_edge_ear": true
+      "same_seven_edge_ear": true,
+      "source_all_three_forced_D_mates": true,
+      "closed_output_RP_phase": {
+        "actual_closed_component_lengths": [
+          6,
+          8
+        ],
+        "all_other_component_terminal_pairs": [
+          [
+            4,
+            8
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            1,
+            6
+          ]
+        ],
+        "unions": [
+          {
+            "closed_union": 0,
+            "target_rank": 12
+          },
+          {
+            "closed_union": 1,
+            "target_rank": 7
+          },
+          {
+            "closed_union": 2,
+            "target_rank": 4
+          },
+          {
+            "closed_union": 3,
+            "target_rank": 4
+          }
+        ],
+        "least_target_rank": 4
+      },
+      "existing_ready_finishing_exit": {
+        "first_actual_RP_component_contacts": [
+          0,
+          2
+        ],
+        "Ready_word": [
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "current_full_BP_mate": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "matching_plan_selected_ports": [
+          2,
+          3
+        ],
+        "final_direct_extension_word": [
+          3,
+          2,
+          2,
+          3,
+          3,
+          3
+        ],
+        "whole_original_colouring_reconstructed": true,
+        "finishing_domain_kernel_consumer": "L0RimCoclosure.physical_pattern_repair",
+        "new_Lean_proof_claimed": false
+      }
     },
     {
       "closed_component_union": 1,
@@ -195,7 +272,75 @@
       "removed_other_than_target_pair": 3,
       "nonlocal_rank_term": 7,
       "target_pair_inside_old_region": true,
-      "same_seven_edge_ear": true
+      "same_seven_edge_ear": true,
+      "source_all_three_forced_D_mates": true,
+      "closed_output_RP_phase": {
+        "actual_closed_component_lengths": [
+          12
+        ],
+        "all_other_component_terminal_pairs": [
+          [
+            1,
+            6
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "unions": [
+          {
+            "closed_union": 0,
+            "target_rank": 13
+          },
+          {
+            "closed_union": 1,
+            "target_rank": 11
+          }
+        ],
+        "least_target_rank": 11
+      },
+      "existing_ready_finishing_exit": {
+        "first_actual_RP_component_contacts": [
+          0,
+          2
+        ],
+        "Ready_word": [
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "current_full_BP_mate": [
+          5,
+          2,
+          1,
+          4,
+          3,
+          0
+        ],
+        "matching_plan_selected_ports": [
+          1,
+          2
+        ],
+        "final_direct_extension_word": [
+          3,
+          3,
+          2,
+          2,
+          3,
+          3
+        ],
+        "whole_original_colouring_reconstructed": true,
+        "finishing_domain_kernel_consumer": "L0RimCoclosure.physical_pattern_repair",
+        "new_Lean_proof_claimed": false
+      }
     },
     {
       "closed_component_union": 2,
@@ -206,7 +351,69 @@
       "removed_other_than_target_pair": 3,
       "nonlocal_rank_term": 10,
       "target_pair_inside_old_region": true,
-      "same_seven_edge_ear": true
+      "same_seven_edge_ear": true,
+      "source_all_three_forced_D_mates": true,
+      "closed_output_RP_phase": {
+        "actual_closed_component_lengths": [],
+        "all_other_component_terminal_pairs": [
+          [
+            1,
+            6
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "unions": [
+          {
+            "closed_union": 0,
+            "target_rank": 16
+          }
+        ],
+        "least_target_rank": 16
+      },
+      "existing_ready_finishing_exit": {
+        "first_actual_RP_component_contacts": [
+          0,
+          2
+        ],
+        "Ready_word": [
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "current_full_BP_mate": [
+          5,
+          2,
+          1,
+          4,
+          3,
+          0
+        ],
+        "matching_plan_selected_ports": [
+          1,
+          2
+        ],
+        "final_direct_extension_word": [
+          3,
+          3,
+          2,
+          2,
+          3,
+          3
+        ],
+        "whole_original_colouring_reconstructed": true,
+        "finishing_domain_kernel_consumer": "L0RimCoclosure.physical_pattern_repair",
+        "new_Lean_proof_claimed": false
+      }
     },
     {
       "closed_component_union": 3,
@@ -217,7 +424,84 @@
       "removed_other_than_target_pair": 3,
       "nonlocal_rank_term": 12,
       "target_pair_inside_old_region": true,
-      "same_seven_edge_ear": true
+      "same_seven_edge_ear": true,
+      "source_all_three_forced_D_mates": true,
+      "closed_output_RP_phase": {
+        "actual_closed_component_lengths": [
+          6,
+          12
+        ],
+        "all_other_component_terminal_pairs": [
+          [
+            1,
+            6
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            10,
+            11
+          ]
+        ],
+        "unions": [
+          {
+            "closed_union": 0,
+            "target_rank": 18
+          },
+          {
+            "closed_union": 1,
+            "target_rank": 11
+          },
+          {
+            "closed_union": 2,
+            "target_rank": 16
+          },
+          {
+            "closed_union": 3,
+            "target_rank": 11
+          }
+        ],
+        "least_target_rank": 11
+      },
+      "existing_ready_finishing_exit": {
+        "first_actual_RP_component_contacts": [
+          0,
+          2
+        ],
+        "Ready_word": [
+          3,
+          2,
+          3,
+          2,
+          3,
+          3
+        ],
+        "current_full_BP_mate": [
+          5,
+          2,
+          1,
+          4,
+          3,
+          0
+        ],
+        "matching_plan_selected_ports": [
+          1,
+          2
+        ],
+        "final_direct_extension_word": [
+          3,
+          3,
+          2,
+          2,
+          3,
+          3
+        ],
+        "whole_original_colouring_reconstructed": true,
+        "finishing_domain_kernel_consumer": "L0RimCoclosure.physical_pattern_repair",
+        "new_Lean_proof_claimed": false
+      }
     }
   ],
   "actual_output_closed_component_normalizations": [
@@ -343,11 +627,17 @@
   "one_extra_component_gives_strict_descent": true,
   "facial_hexagon_extra_step_rank": 7,
   "best_single_extra_component_rank": 4,
+  "arbitrary_source_then_closed_output_phase_suffices": false,
+  "failed_source_union_leaves_no_closed_output_RP_component": true,
+  "failed_source_can_return_to_successful_source_by_zero_cost_RB_phase": true,
+  "all_four_sources_have_actual_existing_Ready_exit": true,
+  "all_four_original_colourings_reconstructed": true,
+  "target_permanent_avoidance_hypothesis_false_in_all_four_cases": true,
   "universal_output_normalization_supply_proved": false,
   "failure": "An inside seven-edge P2 ear and compatible actual three-switch transport do not alone imply immediate strict marked-area descent",
   "existential_relocation_refuted": false,
   "full_MCE_and_retained62_progress_implication_refuted": false,
-  "supplier_status": "STOPPED: assuming immediate area decrease; actual output normalization succeeds here",
+  "supplier_status": "STOPPED: assuming immediate descent or arbitrary-source closed-RP normalization; all four inputs instead have an actual Ready exit",
   "P2_proved": false,
   "P2_refuted": false,
   "new_generated_graphs": 1,
@@ -356,7 +646,7 @@
   "all_possible_continuations_or_recappings_tested": false,
   "evidence": "Independent exact program checks; no new Lean theorem claimed",
   "source_sha256": {
-    "tools/fourcolor/classical/check_p2_transport_rank.py": "174e97e8bbd7764279bafd5049a0537d53829bae02bee9bbc514c987388effd7",
+    "tools/fourcolor/classical/check_p2_transport_rank.py": "b1861020f41c1af5d08f2a7b199240c76d04d2cadc4fab67adccda0f28e82891",
     "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
     "lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2DefectRelocation.lean": "97728664ab23b13473042ac542274324e80a704b02ca5d3c906b6af020cc7ae9",
     "tools/fourcolor/classical/check_p2_defect_relocation.py": "e720ab487d9cd7065c004ea51d037d5b981259b07cc1d1702e082155f2ec91a2",
@@ -364,6 +654,7 @@
     "tools/fourcolor/classical/check_branched_corner_supply.py": "9089f34eb6de799f0b56f346856d2ff641c62d2ff525af2e37d80c099989b243",
     "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
     "tools/fourcolor/classical/check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0RimCoclosure.lean": "fa40e8302c927fdb9484250bf12a3aac2969e3aedc19bbff2bcecaa1d52426a4",
     "tools/fourcolor/classical/check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
     "tools/fourcolor/classical/check_p2_structural_inputs.py": "9ca3eb896c85d8c813fc3a9ab1319cfac34451a9d0267b2f91cd6f31bdc15f85",
     "tools/fourcolor/classical/check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",

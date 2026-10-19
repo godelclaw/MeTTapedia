@@ -314,6 +314,25 @@ retain the old rim and new path witnesses. Switching the available closed
 components before the transport gives target areas 12, 13, 16 and 18;
 their timing matters. Boundary matchings alone omit these internal choices.
 
+The stronger claim that this closed output phase works from an arbitrary
+source also fails. Starting with each of the four saved boundary-free
+red/blue source choices, the best target areas after every closed
+red/purple output union are 4, 11, 16 and 11. The area-16 field has no
+closed red/purple component in the common exterior. All four sources
+nevertheless have the three global mates required of a canonical trapped
+input, so those initial matching constraints alone do not select a useful
+area-normalization history.
+
+Crucially, all four transported outputs have an **existing finishing
+exit**. The replay switches the actual red/purple component at new port
+zero, reads the resulting blue/purple matching, and follows the already
+proved `L0RimCoclosure.physical_pattern_repair` plan. It reconstructs and
+checks a complete proper colouring of the original 86-vertex map in every
+case. This refutes neither `finish OR shrink` nor a descent theorem whose
+output must remain permanently locked. No longer-schedule or colouring
+class search is used. General supply from a minimal counterexample remains
+unproved.
+
 The [receipt](p2-transport-rank-measurements.json) checks native rotations,
 both literal reductions, original internal-six connectivity, minimum face
 length five, actual escaping-cycle geometry, full proper fields, face
