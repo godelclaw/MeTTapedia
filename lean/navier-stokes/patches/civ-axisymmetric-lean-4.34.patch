@@ -1,0 +1,146 @@
+diff --git a/CIV/Analysis/AxisDerivProductRule.lean b/CIV/Analysis/AxisDerivProductRule.lean
+index af44452..a21689d 100644
+--- a/CIV/Analysis/AxisDerivProductRule.lean
++++ b/CIV/Analysis/AxisDerivProductRule.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -90,9 +91,7 @@ theorem axisDeriv_sum_mul_of_contDiffOn {ι : Type*} [DecidableEq ι] (u : Finse
+             (hG i (Finset.mem_insert_of_mem hi)).contDiffAt (hs.mem_nhds hx) |>.differentiableAt
+               (by norm_num)
+           exact DifferentiableAt.mul hFi hGi
+-        convert h using 1
+-        ext y
+-        simp
++        convert! h using 1; ext y ; simp
+       simp [Finset.sum_insert ha]
+       have h_add : axisDeriv k (fun y => F a y * G a y + ∑ i ∈ u, F i y * G i y) x =
+           axisDeriv k (fun y => F a y * G a y) x +
+diff --git a/CIV/Prerequisites/Serrin/EllipticLocal.lean b/CIV/Prerequisites/Serrin/EllipticLocal.lean
+index a49d4d2..32a3a53 100644
+--- a/CIV/Prerequisites/Serrin/EllipticLocal.lean
++++ b/CIV/Prerequisites/Serrin/EllipticLocal.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -15,6 +16,8 @@ public import Mathlib.Geometry.Manifold.PartitionOfUnity
+ 
+ @[expose] public section
+ 
++open scoped Manifold
++
+ open MeasureTheory Set Filter Topology
+ open CKN.Foundation.Parabolic CKN CKN.Foundation.Heat
+ 
+@@ -66,9 +69,10 @@ private theorem exists_smooth_slice_extension {u : ParabolicPoint → Vec3}
+   obtain ⟨L₁, hL₁c, hKL₁, hL₁O⟩ :=
+     exists_compact_between (isCompact_closedEuclideanBall x hρ) hOtopen hball
+   obtain ⟨L₂, hL₂c, hL₁L₂, hL₂O⟩ := exists_compact_between hL₁c hOtopen hL₁O
+-  obtain ⟨ψ, hψ, -, hψsupp, hψone⟩ : ∃ f : Vec3 → ℝ, ContDiff ℝ (⊤ : ℕ∞) f ∧
+-      range f ⊆ Icc 0 1 ∧ Function.support f = interior L₂ ∧ (∀ y, y ∈ L₁ ↔ f y = 1) :=
+-    exists_contDiff_support_eq_eq_one_iff isOpen_interior hL₁c.isClosed hL₁L₂
++  obtain ⟨ψ, hψmd, -, hψsupp, hψone⟩ :=
++    exists_contMDiff_support_eq_eq_one_iff (𝓘(ℝ, Vec3))
++      (n := (⊤ : ℕ∞)) isOpen_interior hL₁c.isClosed hL₁L₂
++  have hψ : ContDiff ℝ (⊤ : ℕ∞) ψ := hψmd.contDiff
+   have hts : tsupport ψ ⊆ Ot := by
+     unfold tsupport
+     rw [hψsupp]
+diff --git a/CIV/Prerequisites/Serrin/HeatCommutatorIntegral.lean b/CIV/Prerequisites/Serrin/HeatCommutatorIntegral.lean
+index ef548c5..d945a4e 100644
+--- a/CIV/Prerequisites/Serrin/HeatCommutatorIntegral.lean
++++ b/CIV/Prerequisites/Serrin/HeatCommutatorIntegral.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -218,7 +219,7 @@ theorem fderiv_heatKernelSpaceDerivative_apply {t : ℝ} (ht : 0 < t) (y₀ : Ve
+         ((-(1 / (2 * t))) • (ContinuousLinearMap.proj i : Vec3 →L[ℝ] ℝ)) y₀ := by
+       have := ((ContinuousLinearMap.proj i : Vec3 →L[ℝ] ℝ).hasFDerivAt (x := y₀)).const_smul
+         (-(1 / (2 * t)))
+-      convert this using 1
++      convert! this using 1
+       funext y
+       simp only [Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.proj_apply]
+       ring
+diff --git a/CIV/Prerequisites/Serrin/HeatKernelIntegrals.lean b/CIV/Prerequisites/Serrin/HeatKernelIntegrals.lean
+index 410d2fe..4638c92 100644
+--- a/CIV/Prerequisites/Serrin/HeatKernelIntegrals.lean
++++ b/CIV/Prerequisites/Serrin/HeatKernelIntegrals.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -41,9 +42,7 @@ theorem measurePreserving_sub_left_prod (a : Vec3 × ℝ) :
+     funext z; rfl
+   have hadd := measurePreserving_add_left ((volume : Measure Vec3).prod (volume : Measure ℝ)) a
+   have := hadd.comp hneg
+-  convert this using 1
+-  funext z
+-  simp [sub_eq_add_neg]
++  convert! this using 1
+ 
+ /-- Reflection-translation invariance of Lebesgue measure on `Vec3 × ℝ`. -/
+ theorem integral_comp_sub_left_prod (g : Vec3 × ℝ → ℝ) (a : Vec3 × ℝ) :
+diff --git a/CIV/Prerequisites/Serrin/SingularIBP.lean b/CIV/Prerequisites/Serrin/SingularIBP.lean
+index 31f53a3..f6a3d83 100644
+--- a/CIV/Prerequisites/Serrin/SingularIBP.lean
++++ b/CIV/Prerequisites/Serrin/SingularIBP.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -65,7 +66,7 @@ private theorem hasFDerivAt_sumSq (z : Vec3) :
+   apply HasFDerivAt.sum
+   intro i _
+   have hprod := (hasFDerivAt_apply (𝕜 := ℝ) i z).mul (hasFDerivAt_apply (𝕜 := ℝ) i z)
+-  convert hprod using 1
++  convert! hprod using 1
+   ext v
+   simp [smul_eq_mul]
+   ring
+diff --git a/CIV/Prerequisites/Serrin/WeakGradientPairing.lean b/CIV/Prerequisites/Serrin/WeakGradientPairing.lean
+index 5b62b95..5961a8b 100644
+--- a/CIV/Prerequisites/Serrin/WeakGradientPairing.lean
++++ b/CIV/Prerequisites/Serrin/WeakGradientPairing.lean
+@@ -1,5 +1,6 @@
+ -- Copyright (c) 2026 Scott Armstrong and Vlad Vicol.
+ -- Released under Apache 2.0 license.
++-- Lean 4.34 compatibility changes by MeTTapedia contributors.
+ 
+ module
+ 
+@@ -161,12 +162,14 @@ theorem integrable_and_integral_weakGradient_mul_spatialPartial {q : ℝ}
+   have hDum' : AEStronglyMeasurable (fun z : Vec3 × ℝ => Du z) μB := by rw [hμB']; exact hDum
+   have hum' : AEStronglyMeasurable (fun z : Vec3 × ℝ => u z) μB := by rw [hμB']; exact hum
+   have hDu2 : MemLp (fun z : Vec3 × ℝ => Du z) 2 μB := by
+-    rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num) hDum', hμB']
++    refine ⟨hDum', ?_⟩
++    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num), hμB']
+     refine lt_of_le_of_lt (lintegral_mono (fun z => ?_)) hL2'
+     simp only [ENNReal.toReal_ofNat]
+     exact le_add_self
+   have hu2 : MemLp (fun z : Vec3 × ℝ => u z) 2 μB := by
+-    rw [MemLp, eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num) hum', hμB']
++    refine ⟨hum', ?_⟩
++    rw [eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top (by norm_num) (by norm_num), hμB']
+     refine lt_of_le_of_lt (lintegral_mono (fun z => ?_)) hL2'
+     simp only [ENNReal.toReal_ofNat]
+     exact le_self_add

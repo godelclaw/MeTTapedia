@@ -38,7 +38,10 @@ The stronger version in Remark 5.2 needs anisotropic bounds on the
 meridional components only. The full PDE theorem remains external to this
 project's certified chain.
 The [Armstrong--Vicol formalization](https://github.com/scottnarmstrong/CIVAxisymmetric)
-is a separate reuse source; it is not yet a dependency here.
+and its [CKN dependency](https://github.com/scottnarmstrong/CaffarelliKohnNirenberg)
+are pinned dependencies of the shared project. The selected imports supply
+full-fluid local regularity and annulus consumers; this does not import a
+proof of the robust angular-defect criterion or certify every upstream module.
 
 The living overview now proves an **analytic weighted angular-defect
 criterion** for the unforced problem. Retain the full CIV angular-mean
@@ -1035,26 +1038,52 @@ and their physical ball energies agree. Its
 with native matrix `L2` control and the actual almost-everywhere slice
 test identities. Joint density integrability, slice local integrability
 and Fubini are proved before this transfer; gradient equality is not an
-additional premise. The test convention matches the external CKN
-weak-gradient interface. The full suitable-class adapter, regular
-annulus selection, terminal energy and pressure interfaces, and local
-regularity conclusion remain separate obligations. The
+additional premise. `CIVImportedWeakGradient` identifies these tests with
+the actual imported `CKN.HasWeakGradientOn` predicate.
+`CIVImportedSuitableGradient` obtains the tests and joint measurability
+from the suitable solution's interior boxes, exhausting the entire late
+interval. Its matrix `L2` bound uses the separate terminal
+`CIV.GlobalEnergyClass`; compact interior boxes alone do not supply it.
+
+`CIVImportedGradientIntegral` converts the real physical integral into
+the precise nonnegative scaled Dirichlet integral used by CKN, with the
+same derivative and no norm-equivalence loss. Open-top and closed-top
+integrals agree without a terminal extension. For the original suitable
+unforced fluid at unit viscosity, its
+`original_suitable_bounded_of_ball_decay` concludes `CIV.IsBoundedNear`
+from the physical ball-energy decay, terminal energy and preterminal
+continuity. `physical_bound_of_coordinate_bound` transports this conclusion
+back to a bound on the original velocity on a backward physical cylinder.
+The full suitable-solution predicate and terminal energy remain explicit
+hypotheses; these adapters do not construct them from another solution
+representation. The
 [history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
 test viscous decay, positive stretching and nonzero cutoff diffusion
 without asserting finite-energy whole-space singularities.
 
-Uniform terminal annulus selection and full-fluid local regularity
-remain. The analytic closure uses a regular surrounding annulus and the
-CKN scaled-gradient criterion for the original suitable weak fluid;
-the global continuation results do not supply those local contracts.
-The external CIV library supplies matching source-level consumers:
+The remaining geometric assembly must produce the annular derivative
+bound used by the original-fluid decay estimate. The imported CIV
+consumers are:
 [`RegularSphereFull`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/RegularSphereFull.lean)
 selects a bounded annulus without assuming axisymmetry of the full fluid;
 [`SingularGradientLimsup`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/SingularGradientLimsup.lean)
-gives the top-time scaled-gradient threshold. They require the CKN
-suitable weak-solution class and energy and pressure control up to the
-terminal time. These consumers and the annular derivative estimates
-remain external to the certified chain here.
+gives the top-time scaled-gradient threshold. Their exact imported
+declarations, `CIV.serrinInteriorEstimates` and
+`CIV.timeZeroSingularSetNull` are included in `UpstreamAudit`.
+They retain the CKN suitable weak-solution class and the separate energy
+and pressure control up to the terminal time. Their stated annulus and
+derivative consumers also retain preterminal pressure smoothness.
+`CIVImportedAnnulus` reuses the underlying covering and regular-sphere
+proofs to derive terminal singular-set nullity and a bounded annulus for
+the same unforced fluid from suitability, terminal energy and preterminal
+velocity continuity. These two consumers require no pressure smoothness
+or full-fluid axisymmetry. The derivative estimate still retains its
+pressure hypotheses. Constructing a jointly smooth spatial-mean pressure
+gauge, supplying the same annular derivative constant to the geometric
+estimate, and exact viscosity/rescaling assembly remain obligations.
+`CIVImportedEndpoint.zero_force_c2` applies
+to the full unforced fluid; it imposes no derivative bound on the rough
+internally generated angular-mean force.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
@@ -6865,6 +6894,27 @@ files and their Apache-2.0 license remain in their original package.
 This does not certify the entire EulerBlowup development.
 Upstream and existing local sources emit deprecation/unused-variable
 warnings; these are not proof failures.
+
+The selected Armstrong--Vicol imports are pinned at
+`CIVAxisymmetric` revision `9f539dc7bf7ddd414d3ef81df539e1bef229f681`
+and `CKN` revision `381d658ead0f03a18361965cc0427ce3fa5844ab`.
+Their Lean 4.34 compatibility changes are recorded in
+`patches/civ-axisymmetric-lean-4.34.patch` and
+`patches/ckn-lean-4.34.patch`. The same preparation script checks both
+pins and replays these patches without resetting either package.
+The selected three-root closure contains 901 modules; 198 source files
+carry compatibility changes. The upstream warning-as-error policy is
+retained. Original copyright and Apache-2.0 notices are preserved, with
+modification notices on the changed files.
+
+This port includes fourteen generic helper contracts that explicitly
+require measurability or containment of the integration domains. Their
+concrete consumers derive those hypotheses from actual fields or Lp data;
+the final selected physical endpoint statements are unchanged.
+The sole changed data-valued definition, `l2ExtensionInput`, changes its
+proof-field construction. The theorem
+`CIVImportedEndpoint.l2ExtensionInput_operator_preserved` certifies that
+its operator field is exactly the original supplied operator.
 
 The shared `SpatialBKMIntegrand` source needs only a compatibility adjustment
 to six continuity/measurability applications. Its mathematical statements

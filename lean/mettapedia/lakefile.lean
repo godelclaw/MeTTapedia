@@ -41,8 +41,8 @@ require lean4lean from "../externals/lean4lean"
 -- Replaces the previously embedded copy at `Mettapedia/ProbabilityTheory/KnuthSkilling/`.
 require «ks-foundations-of-inference-lean» from "../standalone/ks-foundations-of-inference"
 
--- Navier–Stokes lane dependencies, pinned. EulerBlowup carries the reviewed Lean 4.34
--- compatibility patches replayed by `../navier-stokes/scripts/prepare-upstreams.sh`.
+-- Navier–Stokes lane dependencies, pinned. The reviewed Lean 4.34 compatibility
+-- patches are replayed by `../navier-stokes/scripts/prepare-upstreams.sh`.
 require NavierStokesAndEuler from git
   "https://github.com/openai/NavierStokesAndEuler.git" @
   "f9e8bc5b38b6e212696e8a30e3e91517af887bbd"
@@ -50,6 +50,14 @@ require NavierStokesAndEuler from git
 require EulerBlowup from git
   "https://github.com/tristanbuckmaster/fluid_lean.git" @
   "d0124689230b58b4f86e7b90ac59de06404b3b6b" / "euler-blowup"
+
+require CKN from git
+  "https://github.com/scottnarmstrong/CaffarelliKohnNirenberg.git" @
+  "381d658ead0f03a18361965cc0427ce3fa5844ab"
+
+require CIVAxisymmetric from git
+  "https://github.com/scottnarmstrong/CIVAxisymmetric.git" @
+  "9f539dc7bf7ddd414d3ef81df539e1bef229f681"
 
 @[default_target] lean_lib Mettapedia
 
