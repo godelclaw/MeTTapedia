@@ -520,6 +520,16 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedHessian.actual_conditional_hessian_gap
 #check SU2WilsonAveragedHessian.actual_joint_hessian_error
 
+#check currentYangMillsAveragedFlatResponse_packet
+#check currentYangMillsAveragedFlatAction_packet
+#check currentYangMillsAveragedFlatHistory_packet
+#check MaxwellAveragedBackground.energy_iterate_le
+#check MaxwellAveragedBackground.energy_history_le
+#check SU2WilsonAveragedFlat.block_eq_sub_gradient
+#check SU2WilsonAveragedFlat.hasDerivAt_mean_variation
+#check SU2WilsonAveragedFlat.wilson_action_hessian
+#check SU2WilsonAveragedFlat.energy_history_le
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
