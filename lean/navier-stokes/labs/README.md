@@ -75512,7 +75512,14 @@ vorticity equation, and `CIVFullStretchingPayment` certifies its actual
 stretching bound under the stated geometric and annular hypotheses.
 `CIVEnstrophyBalance`, `CIVEnstrophyFluxPayment` and
 `CIVEnstrophyTimePayment` certify the local time-energy identity, its
-complete cutoff prices and the resulting differential estimate. The
-Gronwall and local regularity conclusions remain separate obligations.
+complete cutoff prices and the resulting differential estimate.
+`CIVEnstrophyGronwall` and `CIVEnstrophyGradient` certify one finite
+terminal growth allowance for the actual energy and velocity gradient,
+with the required continuity and integrability.
+`CIVScaledGradientTime` certifies the normalized terminal time-integral
+decay for the fixed spatial cutoff, with a universal angular-defect
+threshold. These are kernel-checked estimates, rather than consequences
+of the symbolic fixtures. The local regularity interfaces and conclusion
+remain separate obligations.
 
     python3 lean/navier-stokes/labs/civ_full_enstrophy.py

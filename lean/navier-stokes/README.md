@@ -983,7 +983,32 @@ identities with `alpha=1/4` and `delta=1/2`. With the same all-prefix
 
 This is derived from the actual original equation and geometric and
 annular inputs, without an additional scalar energy-budget hypothesis.
-The uniform-in-prefix Gronwall bound remains to be certified. The
+`CIVEnstrophyGronwall.original_power_bound` certifies a single finite
+terminal-independent allowance `B` with
+
+    Y(t) + A_chi <= B*(-t)^(-beta_e), beta_e=2*beta.
+
+The proof uses an explicit integrating factor. The integrable
+`s^(-2*eta)` coefficient enters the finite initial allowance, while the
+terminal power stays `beta_e`. `CIVEnstrophyGradient` recovers the true
+spatial gradient by compact div-curl, proves its spatial integrability
+and time continuity, and bounds its cutoff energy by `8*(Y+A_chi)`.
+Its `original_CIV_gradient_power_bound` derives the required meridional
+smallness from the full original CIV bounds, including swirl and both
+second mixed derivative orders, on one late interval.
+
+`CIVScaledGradientTime.exists_universal_cutoff_time_decay` fixes a
+positive angular-defect threshold before the fluid, cutoff, annular
+price and anisotropic constants. Under the same full CIV and actual
+uniform annular C1 inputs, it proves genuine terminal time integrability
+of the original gradient observation `G_chi` and
+
+    ell^(-1) * integral_{-ell^2}^0 G_chi(t) dt -> 0,
+    G_chi(t) = integral chi^2*|Du(t)|_F^2.
+
+The spatial cutoff stays fixed in this statement. The inner-ball,
+weak-gradient and measure interfaces to the local regularity criterion
+remain separate obligations. The
 [history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
 test viscous decay, positive stretching and nonzero cutoff diffusion
 without asserting finite-energy whole-space singularities.

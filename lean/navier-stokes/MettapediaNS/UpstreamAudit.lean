@@ -253,6 +253,9 @@ import MettapediaNS.CIVLocalVorticityEquation
 import MettapediaNS.CIVEnstrophyBalance
 import MettapediaNS.CIVEnstrophyFluxPayment
 import MettapediaNS.CIVEnstrophyTimePayment
+import MettapediaNS.CIVEnstrophyGronwall
+import MettapediaNS.CIVEnstrophyGradient
+import MettapediaNS.CIVScaledGradientTime
 
 /-!
 # Direct upstream dependency audit
@@ -3325,3 +3328,13 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.transportWork_bound
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.original_flux_bounds
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyTimePayment.original_differential_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGronwall.power_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGronwall.original_power_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGradient.gradientEnergy
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGradient.original_gradientEnergy_continuousAt
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGradient.original_gradient_estimate
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGradient.original_gradient_power_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyGradient.original_CIV_gradient_power_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScaledGradientTime.scaled_time_integral_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScaledGradientTime.original_CIV_cutoff_time_decay
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVScaledGradientTime.exists_universal_cutoff_time_decay
