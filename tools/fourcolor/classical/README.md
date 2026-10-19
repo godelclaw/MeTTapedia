@@ -133,6 +133,28 @@ while the existing two-hole transport requires disjoint cores. Compatible
 relocation and strict marked-area decrease remain open. No coverage or
 certificate saving is credited.
 
+An [overlap-transfer counterexample](check_p2_overlap_transfer.py) tests the
+missing interface directly on one preserved source. Two P2 sites share a
+pentagon and six core vertices. Their union has six contacts with the
+common exterior. The existing complete source colouring gives the joint
+word `(3,1,3,2,1,2)`. None of the four valid cyclic readings at the new site
+extends that same field, including after global palette renaming.
+
+The [receipt](p2-overlap-transfer-measurements.json) records a short
+obstruction instead of a colouring search. Each target contains a
+pentagonal cycle with one attached leaf. Vertex colour-conservation
+equations force the cycle's partial potentials to meet all four elements
+of the colour group. Whatever nonzero initial edge colour is chosen, one
+cycle edge would have colour zero. Every target remains simple,
+bridgeless and spherical and reconstructs the original rotation exactly;
+some have a quadrilateral, which is allowed in the smaller-map class.
+These are independent program checks. The original source satisfies the
+internal-six and minimum-face-five tests, but contains a retained
+configuration and is not a global minimum or trapped class. This stops
+unconditional transfer with the common exterior fixed. It does not refute
+relocation that recolours that exterior or uses the full minimality
+hypotheses. Run `python3 tools/fourcolor/classical/check_p2_overlap_transfer.py --check`.
+
 The [six-cut leaf theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicSixCutLeaf.lean)
 proves that deleting an induced leaf decreases a cubic shore's boundary by
 one and preserves every contained cycle. At a cyclic six-edge cut with
