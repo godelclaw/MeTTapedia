@@ -75519,7 +75519,12 @@ with the required continuity and integrability.
 `CIVScaledGradientTime` certifies the normalized terminal time-integral
 decay for the fixed spatial cutoff, with a universal angular-defect
 threshold. These are kernel-checked estimates, rather than consequences
-of the symbolic fixtures. The local regularity interfaces and conclusion
-remain separate obligations.
+of the symbolic fixtures. `CIVRadialCutoff` and `CIVInnerBallGradient`
+construct the inner cutoff and certify the original shrinking-cylinder
+gradient decay with actual joint integrability and Fubini.
+`CIVCoordinateGradient` identifies the classical derivative entries,
+physical Euclidean balls, product volume, time order and the native
+supremum/Frobenius norm constants. Weak-gradient identification and the
+local regularity conclusion remain separate obligations.
 
     python3 lean/navier-stokes/labs/civ_full_enstrophy.py

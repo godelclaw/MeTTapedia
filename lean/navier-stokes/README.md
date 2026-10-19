@@ -1006,9 +1006,31 @@ of the original gradient observation `G_chi` and
     ell^(-1) * integral_{-ell^2}^0 G_chi(t) dt -> 0,
     G_chi(t) = integral chi^2*|Du(t)|_F^2.
 
-The spatial cutoff stays fixed in this statement. The inner-ball,
-weak-gradient and measure interfaces to the local regularity criterion
-remain separate obligations. The
+`CIVRadialCutoff.exists_cutoff` constructs an actual smooth rotationally
+invariant cutoff equal to one on a closed inner ball. It composes a real
+bump with the squared Euclidean norm. `CIVInnerBallGradient` proves
+continuity of the actual ball-gradient energy, spatial and terminal time
+integrability, and genuine joint space-time integrability. Its
+`exists_universal_inner_ball_decay` transfers the same universal defect
+threshold to the original shrinking cylinders:
+
+    ell^(-1) * integral_{B_ell x (-ell^2,0)} |Du|_F^2 -> 0.
+
+The statement retains the full CIV bounds and the supplied original
+uniform annular C1 bound. Fubini identifies the iterated observation with
+the physical product-volume integral after joint integrability is proved.
+`CIVCoordinateGradient` transports Euclidean balls, product volume and
+time/space order to `Fin 3 -> R` coordinates. Its derivative matrix has
+the velocity component first and derivative direction second, with an
+exact Frobenius-density identity and the explicit native norm bounds
+
+    ||Du||_sup^2 <= |Du|_F^2 <= 9*||Du||_sup^2.
+
+Open-top and closed-top cylinder integrals agree for the actual product
+measure. These maps concern the genuine classical derivative. Its
+identification with the suitable solution's weak gradient, the regular
+annulus selection and the local regularity conclusion remain separate
+obligations. The
 [history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
 test viscous decay, positive stretching and nonzero cutoff diffusion
 without asserting finite-energy whole-space singularities.
