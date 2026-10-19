@@ -1,0 +1,150 @@
+{
+  "consumers": [
+    {
+      "hub_degree": 6,
+      "pentagon_pairs": [
+        0
+      ],
+      "target_vertices": 18,
+      "source_vertices": 7,
+      "strict_decrease": 11,
+      "smaller_fields_up_to_palette": 32,
+      "branches": {
+        "constant-alternation": 2,
+        "first-change-greedy": 30
+      },
+      "ring": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "cluster": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "source_bridge": {
+        "orientation": 1,
+        "offset": 0,
+        "vertex_map": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ]
+      }
+    },
+    {
+      "hub_degree": 8,
+      "pentagon_pairs": [],
+      "target_vertices": 26,
+      "source_vertices": 10,
+      "strict_decrease": 16,
+      "smaller_fields_up_to_palette": 256,
+      "branches": {
+        "constant-alternation": 2,
+        "first-change-greedy": 254
+      },
+      "ring": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cluster": [
+        0,
+        2,
+        4,
+        6,
+        8,
+        10,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ],
+      "source_bridge": null
+    }
+  ],
+  "controls": [
+    {
+      "length": 4,
+      "branches": {
+        "constant-alternation": 3,
+        "first-change-greedy": 78
+      }
+    },
+    {
+      "length": 6,
+      "branches": {
+        "constant-alternation": 3,
+        "first-change-greedy": 726
+      }
+    },
+    {
+      "length": 8,
+      "branches": {
+        "constant-alternation": 3,
+        "first-change-greedy": 6558
+      }
+    }
+  ],
+  "lean_sources_sha256": {
+    "EvenWheelListRepair.lean": "7e1a44df0494ff5113a134473d6b9c246a22593aa4e5011d2c15b75cf698ab6a",
+    "EvenWheelJointRepair.lean": "7b13a944a0e0c41e478f4fdfd11ec542fc5058db64a70e7846d006bd56b67c34",
+    "EvenWheelConsumers.lean": "48680beaa31c57db4028158f5d53bf8aa8a91ca183588e630e350edcfaf64ed4"
+  },
+  "catalogue_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
+  "provenance": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225\u2013236, pp.231\u2013232; Robertson\u2013Sanders\u2013Seymour\u2013Thomas; Gonthier/Werner; Chris Emery.",
+  "primary_source": "https://doi.org/10.2307/2370527",
+  "scope": "Program-checked reconstruction and exact R019 plane-map bridge. General law has the explicit geometric nonadjacency condition on retained contracted hats. Minimal-counterexample supply of that condition, uniform planar-minor transport and classical integration remain open.",
+  "independent_dependencies_removed": 0
+}

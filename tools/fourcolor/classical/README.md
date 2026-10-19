@@ -6470,3 +6470,50 @@ python3 tools/fourcolor/classical/audit_pentagon_weakening.py \
 
 The corresponding leaf gate is
 `lake build MettapediaFourColor.PentagonDiagonalWeakeningAudit`.
+
+### Uniform reconstruction around an even wheel
+
+[Franklin's 1922 even-wheel argument](https://doi.org/10.2307/2370527)
+has a shared reconstruction in `EvenWheelListRepair` and
+`EvenWheelJointRepair`. The circumference is any even integer at least two;
+the plane-wheel applications have circumference at least six. The exterior
+is an arbitrary graph. Each petal's exterior neighbours lie in a shared set
+of hats together with one designated free neighbour; the hats are independent.
+Every smaller-graph colouring reconstructs, retaining the same complete exterior
+colouring. No exterior Kempe-class or favourable-colouring hypothesis is used.
+
+The source is the explicit graph quotient identifying the hub, petals and
+hats. When every hat meets a petal, its collapsed fibre is connected. Finite
+vertex cardinality strictly decreases. The common list proof uses
+alternation when the forbidden colours are constant and a cut followed by
+greedy colouring otherwise. It has no circumference-dependent certificate.
+The colour representation is reused from Gonthier/Werner and Emery.
+
+`EvenWheelConsumers` supplies the incidence and independence hypotheses for
+two different wheels and proves their degrees, reconstruction for every
+source colouring, connected contraction fibres and strict decreases
+**18→7** and **26→10**. The first has a degree-six hub, two adjacent pentagons
+and four hexagons; the second has a degree-eight hub and eight hexagons.
+The [small replay receipt](even-wheel-repair.json) checks the complete
+adjacency, cyclic orders and ordered ring correspondence of the first disk
+with **R019**, and program-checks planarity of both sources and targets.
+
+The bridge from an arbitrary minimal-map occurrence to the independent-hat
+domain, the uniform Lean planar-quotient theorem and the replacement in the
+classical assembly remain open. The R019 representation bridge is program
+evidence. No additional original dependency has yet disappeared; the ledger
+remains **633 / 629 / 32**. This is a uniform reconstruction argument with
+geometric hypotheses, not a completed general coverage theorem.
+
+```sh
+python3 tools/fourcolor/classical/audit_even_wheel_repair.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/even-wheel-repair.json
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules EvenWheelListRepair EvenWheelJointRepair EvenWheelConsumers EvenWheelRepairAudit
+```
+
+The corresponding leaf gate is
+`lake build MettapediaFourColor.EvenWheelRepairAudit`.
