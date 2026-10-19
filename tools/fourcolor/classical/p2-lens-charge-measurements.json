@@ -1,0 +1,213 @@
+{
+  "rule_variants": 71,
+  "global_charge_histogram": {
+    "0": 40,
+    "6": 4,
+    "4": 8,
+    "5": 6,
+    "3": 6,
+    "2": 8
+  },
+  "mirror_charge_readback": true,
+  "whole_marked": {
+    "faces": [
+      6,
+      7,
+      9,
+      10,
+      18
+    ],
+    "lengths": {
+      "5": 4,
+      "8": 1
+    },
+    "curvature": 2,
+    "n2": 12,
+    "n3": 8,
+    "euler_characteristic": 1,
+    "two_simple_boundary_arcs_cover": null,
+    "adjacent_pentagon_pairs": [
+      [
+        9,
+        10
+      ]
+    ],
+    "initial": 20,
+    "incoming": 17,
+    "outgoing": 30,
+    "total": 7,
+    "positive_hubs": [
+      6,
+      10
+    ],
+    "scores": {
+      "6": 5,
+      "7": 0,
+      "9": 0,
+      "10": 2,
+      "18": 0
+    },
+    "radius_two_contained_hubs": [],
+    "positive_hubs_whose_full_radius_two_is_contained": []
+  },
+  "overlap_disks": [
+    {
+      "faces": [
+        18
+      ],
+      "lengths": {
+        "5": 1
+      },
+      "curvature": 1,
+      "n2": 5,
+      "n3": 0,
+      "euler_characteristic": 1,
+      "two_simple_boundary_arcs_cover": true,
+      "adjacent_pentagon_pairs": [],
+      "initial": 10,
+      "incoming": 0,
+      "outgoing": 10,
+      "total": 0,
+      "positive_hubs": [],
+      "scores": {
+        "18": 0
+      },
+      "radius_two_contained_hubs": [],
+      "positive_hubs_whose_full_radius_two_is_contained": []
+    },
+    {
+      "faces": [
+        10
+      ],
+      "lengths": {
+        "5": 1
+      },
+      "curvature": 1,
+      "n2": 5,
+      "n3": 0,
+      "euler_characteristic": 1,
+      "two_simple_boundary_arcs_cover": false,
+      "adjacent_pentagon_pairs": [],
+      "initial": 10,
+      "incoming": 0,
+      "outgoing": 8,
+      "total": 2,
+      "positive_hubs": [
+        10
+      ],
+      "scores": {
+        "10": 2
+      },
+      "radius_two_contained_hubs": [],
+      "positive_hubs_whose_full_radius_two_is_contained": []
+    },
+    {
+      "faces": [
+        7
+      ],
+      "lengths": {
+        "5": 1
+      },
+      "curvature": 1,
+      "n2": 5,
+      "n3": 0,
+      "euler_characteristic": 1,
+      "two_simple_boundary_arcs_cover": true,
+      "adjacent_pentagon_pairs": [],
+      "initial": 10,
+      "incoming": 0,
+      "outgoing": 10,
+      "total": 0,
+      "positive_hubs": [],
+      "scores": {
+        "7": 0
+      },
+      "radius_two_contained_hubs": [],
+      "positive_hubs_whose_full_radius_two_is_contained": []
+    },
+    {
+      "faces": [
+        9
+      ],
+      "lengths": {
+        "5": 1
+      },
+      "curvature": 1,
+      "n2": 5,
+      "n3": 0,
+      "euler_characteristic": 1,
+      "two_simple_boundary_arcs_cover": true,
+      "adjacent_pentagon_pairs": [],
+      "initial": 10,
+      "incoming": 0,
+      "outgoing": 10,
+      "total": 0,
+      "positive_hubs": [],
+      "scores": {
+        "9": 0
+      },
+      "radius_two_contained_hubs": [],
+      "positive_hubs_whose_full_radius_two_is_contained": []
+    },
+    {
+      "faces": [
+        6
+      ],
+      "lengths": {
+        "8": 1
+      },
+      "curvature": -2,
+      "n2": 8,
+      "n3": 0,
+      "euler_characteristic": 1,
+      "two_simple_boundary_arcs_cover": false,
+      "adjacent_pentagon_pairs": [],
+      "initial": -20,
+      "incoming": 28,
+      "outgoing": 3,
+      "total": 5,
+      "positive_hubs": [
+        6
+      ],
+      "scores": {
+        "6": 5
+      },
+      "radius_two_contained_hubs": [],
+      "positive_hubs_whose_full_radius_two_is_contained": []
+    }
+  ],
+  "charge_formula": "Q(D)=10*(6-n2+n3)+incoming(D)-outgoing(D)",
+  "structural_inputs": "same internal-six, minimum-five, no62 saved map",
+  "original_cubic_vertices": 140,
+  "original_internal_six": true,
+  "original_retained62_absence": true,
+  "actual_exchange_has_vertex_off_marked_cycle": true,
+  "failed_local_assertions": [
+    "Positive curvature in a two-arc lens forces positive final charge there",
+    "Positive marked-side charge forces positive charge in a two-arc lens",
+    "Positive final overlap-disk charge forces a P2 site contained in that disk"
+  ],
+  "candidate_radius_two_localization_bridge_proved": false,
+  "global_minimum": false,
+  "trapped": false,
+  "canonical_L0_packet": false,
+  "all_previously_proved_family_exclusions": false,
+  "source_colourable": true,
+  "full_minimum_constrained_progress_refuted": false,
+  "P2_proved": false,
+  "P2_refuted": false,
+  "new_Lean": false,
+  "new_ambient_graphs": 0,
+  "new_colour_or_class_census": false,
+  "source_sha256": {
+    "tools/fourcolor/classical/check_p2_lens_charge.py": "265acdb476b308b0311ce47f5a3e3201b67da87f8b6abb745dce2db45f972c00",
+    "tools/fourcolor/classical/reflection_candidates.py": "216c07d6c6557cc01633d38187938dde0392c60725cd99e4232a5489a2a7a261",
+    "lean/externals/fourcolor/FourColor/Discharge.lean": "82d17b8c2478381bfa30e4f636c9a965e17e21f863e7a701c1882ad0bae1f252",
+    "lean/externals/fourcolor/FourColor/Part.lean": "9dc4bf25c1518c4c43a522124f10aaa7366c0f629c18711a5da8bed5b0c1eb98",
+    "tools/fourcolor/classical/p2-hexagon-free-junction-input.json": "fee822a00679a9eaa9210ab16ba47e221450276788bc9efef63fc946ee69a417",
+    "tools/fourcolor/classical/check_p2_relocation_geometry.py": "d927f7a9ff628741858e8f4c7d1384fb66be472dd8adc9a2214860715dd53df4",
+    "tools/fourcolor/classical/check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "tools/fourcolor/classical/check_p2_structural_inputs.py": "9ca3eb896c85d8c813fc3a9ab1319cfac34451a9d0267b2f91cd6f31bdc15f85",
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f"
+  }
+}

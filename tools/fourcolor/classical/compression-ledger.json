@@ -67,6 +67,52 @@
   },
   "experiments": [
     {
+      "name": "Exact boundary charge defeats the contained-lens supplier",
+      "classification": "Independent program mirror of original discharge rules on preserved geometry",
+      "receipt": "p2-lens-charge-measurements.json",
+      "published_rules": 32,
+      "symmetrized_Lean_variants_with_multiplicity": 71,
+      "original_cubic_vertices": 140,
+      "internal_six": true,
+      "retained62_absence": true,
+      "two_arc_lenses": 3,
+      "two_arc_lens_initial_charges": [
+        10,
+        10,
+        10
+      ],
+      "two_arc_lens_outgoing_charges": [
+        10,
+        10,
+        10
+      ],
+      "two_arc_lens_final_charges": [
+        0,
+        0,
+        0
+      ],
+      "whole_marked_final_charge": 7,
+      "positive_other_cell_final_charges": [
+        2,
+        5
+      ],
+      "all_cells_contain_no_P2": true,
+      "both_orientations_and_global_charge_checked": true,
+      "source_canonical_L0_packet": false,
+      "source_global_minimum": false,
+      "source_trapped": false,
+      "full_minimum_constrained_supplier_refuted": false,
+      "program_mirror_equivalence_kernel_proved": false,
+      "new_graphs": 0,
+      "new_colouring_or_class_census": false,
+      "new_Lean_proofs": 0,
+      "P2_proved": false,
+      "P2_refuted": false,
+      "configurations_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Actual large-face diamond bridge and existing fan obstruction",
       "classification": "Independent exact program bridge; no new reduction or physical trapped class",
       "receipt": "p2-large-face-bridge-measurements.json",

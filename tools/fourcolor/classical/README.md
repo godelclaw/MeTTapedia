@@ -112,6 +112,29 @@ using exactly the 62 original repair roots. The geometric roots use none
 of those certificates. Run `lake build kernelReferenceP2Structural`;
 the [receipt](p2-structural-measurements.json) records its eight-root audit.
 
+The [lens charge replay](check_p2_lens_charge.py) tests localization of that
+coverage argument using the original discharge rules. For an actual disk,
+internal transfers cancel and its final charge is
+`10*(6-n2+n3) + incoming - outgoing`. In the preserved internal-six/no-62
+source, all three overlap disks bounded by two simple arcs are individual
+pentagons: each starts with charge ten and sends all ten out. Their final
+charges are zero. The whole marked side has final charge seven, carried by
+the other two intersection cells, which have more complicated boundaries.
+Neither positive-charge cell contains a P2 site. Thus positive marked-side
+charge does not supply positive charge in a two-arc lens, and positive
+overlap-disk charge does not by itself locate a P2 inside that disk.
+
+This is an independent program mirror of the pinned Lean `Fitp` and rule
+definitions, including all 71 symmetrized rule variants and multiplicities.
+The replay checks both orientations, total charge 120 and every disk's exact
+boundary balance. No equivalence theorem for this mirror is asserted.
+The source is colourable and has another proved family reduction; it is
+neither a canonical L0 packet nor a globally minimum trapped witness. The
+minimum-dependent supplier therefore remains open. No new graph or
+colouring-class census, Lean proof or certificate saving is claimed. Run
+`python3 tools/fourcolor/classical/check_p2_lens_charge.py --check`;
+see the [receipt](p2-lens-charge-measurements.json).
+
 The [hexagonal-collar law](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2HexSupply.lean)
 now supplies a limited geometric alternative on the actual reference map.
 Consider a hexagon with a pentagonal neighbour. If all six neighbours have
