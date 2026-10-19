@@ -1,0 +1,560 @@
+{
+  "scope": "Classical leading soft-block functional in an exact Cartan subgroup of SU(2); no finite-beta integration, global optimization or uniform certificate.",
+  "normalization": "Four-dimensional counting action; two-coordinate subfamilies retain transverse multiplicities. s=alpha*beta, alpha=64/3.",
+  "diagnostic_sha256": "7d6ac90aa21479081c34bcb31fff924e78171c7019ae590d17027074ca4ba4e9",
+  "checks": {
+    "gauge_residual": 2.7755575615628914e-16,
+    "directional_gradient_residual": 7.929656931082718e-12,
+    "constant_path_residual": 0.0,
+    "objective": 353.31792751257905
+  },
+  "runs": [
+    {
+      "versions": {
+        "python": "3.10.12",
+        "numpy": "1.21.5",
+        "scipy": "1.8.0"
+      },
+      "arguments": {
+        "self_check": false,
+        "dim": 2,
+        "side": 3,
+        "depths": [
+          1,
+          2,
+          3
+        ],
+        "angles": [
+          0.1,
+          0.5,
+          2.5
+        ],
+        "initial": [
+          "smooth",
+          "random"
+        ],
+        "alpha": 21.333333333333332,
+        "smoothing": 1e-09,
+        "iterations": 150,
+        "seed": 1902026
+      },
+      "rows": [
+        {
+          "depth": 1,
+          "angle": 0.1,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 1.0577321380318625,
+          "ratio": 1.3091109257626148,
+          "smoothed_cost": 1.0577286820319602,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            0.9991670391247187
+          ],
+          "gradient_infinity_norm": 1.2257497750134405e-06,
+          "iterations": 12,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 0.07249434012919664
+        },
+        {
+          "depth": 1,
+          "angle": 0.1,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 526.1682795289585,
+          "ratio": 651.2165214179469,
+          "smoothed_cost": 526.1682760729594,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            0.00014248092491759093
+          ],
+          "gradient_infinity_norm": 146.55181639810786,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 0.9351092618890107
+        },
+        {
+          "depth": 1,
+          "angle": 0.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 26.306954944635102,
+          "ratio": 1.3829476529815246,
+          "smoothed_cost": 26.3069514886352,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            0.9791904493827284
+          ],
+          "gradient_infinity_norm": 2.0858054837979978e-05,
+          "iterations": 13,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 0.04621361708268523
+        },
+        {
+          "depth": 1,
+          "angle": 0.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 157.20083296769877,
+          "ratio": 8.263994196856112,
+          "smoothed_cost": 157.2008295120304,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            2.9173953558027585e-07
+          ],
+          "gradient_infinity_norm": 99.5780084445389,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 0.7523263501934707
+        },
+        {
+          "depth": 1,
+          "angle": 2.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 312.5969232551273,
+          "ratio": 2.680868031360502,
+          "smoothed_cost": 312.59692012797865,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            1.3998601181829682e-09
+          ],
+          "gradient_infinity_norm": 0.994306565080367,
+          "iterations": 92,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 1.2928787437267601
+        },
+        {
+          "depth": 1,
+          "angle": 2.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 419.8360498961489,
+          "ratio": 3.6005634120098367,
+          "smoothed_cost": 419.8360464475595,
+          "smoothing_error_bound": 3.456e-06,
+          "minimum_mean_norm": [
+            1.2960889310943612e-08
+          ],
+          "gradient_infinity_norm": 294.8762080908888,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.4419601010158658
+        },
+        {
+          "depth": 2,
+          "angle": 0.1,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 1.1455789534197525,
+          "ratio": 1.4178352631281435,
+          "smoothed_cost": 1.145520201421414,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            0.9998968455982993,
+            0.9991979457732905
+          ],
+          "gradient_infinity_norm": 5.378528946553551e-06,
+          "iterations": 55,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 0.3966166437603533
+        },
+        {
+          "depth": 2,
+          "angle": 0.1,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 2959.273595544849,
+          "ratio": 3662.56943223548,
+          "smoothed_cost": 2959.273536792902,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            1.148133527997175e-05,
+            0.0003286894982044054
+          ],
+          "gradient_infinity_norm": 844.820750113078,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.3156722281128168
+        },
+        {
+          "depth": 2,
+          "angle": 0.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 28.605511037805094,
+          "ratio": 1.5037819631852634,
+          "smoothed_cost": 28.605452285806756,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            0.9974315296211146,
+            0.9800426510456989
+          ],
+          "gradient_infinity_norm": 3.2965906202164774e-05,
+          "iterations": 54,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 0.38521053176373243
+        },
+        {
+          "depth": 2,
+          "angle": 0.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 2275.806823506453,
+          "ratio": 119.63838885311336,
+          "smoothed_cost": 2275.8067647544576,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            0.00022328004273521664,
+            0.0025364781336930046
+          ],
+          "gradient_infinity_norm": 719.9718003145259,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.2077037491835654
+        },
+        {
+          "depth": 2,
+          "angle": 2.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 691.177151826299,
+          "ratio": 5.927616660595319,
+          "smoothed_cost": 691.1770930743006,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            0.944529888179852,
+            0.5627851174536536
+          ],
+          "gradient_infinity_norm": 0.0006733438478354614,
+          "iterations": 86,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 0.5230347067117691
+        },
+        {
+          "depth": 2,
+          "angle": 2.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 1773.790284372116,
+          "ratio": 15.21223439499436,
+          "smoothed_cost": 1773.790225620123,
+          "smoothing_error_bound": 5.8751999999999996e-05,
+          "minimum_mean_norm": [
+            7.764005157968747e-05,
+            0.0005978238403331565
+          ],
+          "gradient_infinity_norm": 269.6600058704636,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.1865844689309597
+        },
+        {
+          "depth": 3,
+          "angle": 0.1,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 1.1698234466586044,
+          "ratio": 1.4478416606340523,
+          "smoothed_cost": 1.168879958685288,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            0.9999916367422881,
+            0.9999000545462977,
+            0.9992063577497576
+          ],
+          "gradient_infinity_norm": 1.42681201800157e-05,
+          "iterations": 126,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 1.2422485938295722
+        },
+        {
+          "depth": 3,
+          "angle": 0.1,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 40302.014668576936,
+          "ratio": 49880.12166393107,
+          "smoothed_cost": 40302.01372508897,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            0.0003467465331959403,
+            8.828698800549828e-05,
+            0.0033553769691572906
+          ],
+          "gradient_infinity_norm": 3135.005767556002,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.4312288989312947
+        },
+        {
+          "depth": 3,
+          "angle": 0.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 29.215643900673655,
+          "ratio": 1.5358564397822994,
+          "smoothed_cost": 29.21470041270034,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            0.9997920696904148,
+            0.9975129955136481,
+            0.980257690744992
+          ],
+          "gradient_infinity_norm": 4.348908245133121e-05,
+          "iterations": 135,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 1.2591878017410636
+        },
+        {
+          "depth": 3,
+          "angle": 0.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.022379399480098,
+          "exact_classical_cost": 39633.90154519731,
+          "ratio": 2083.540692405733,
+          "smoothed_cost": 39633.900601709356,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            0.00011462640752266069,
+            0.0020941413813425416,
+            0.004420445724085163
+          ],
+          "gradient_infinity_norm": 2836.7277445806303,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.4482772457413375
+        },
+        {
+          "depth": 3,
+          "angle": 2.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 707.9339767836088,
+          "ratio": 6.071325165040489,
+          "smoothed_cost": 707.9330332956356,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            0.9957339918479854,
+            0.9471056200804728,
+            0.5710733177630661
+          ],
+          "gradient_infinity_norm": 0.020463779938722837,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.4757286878302693
+        },
+        {
+          "depth": 3,
+          "angle": 2.5,
+          "initial": "random",
+          "coarse_side": 3,
+          "dependent_coordinates": 2,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.6028762320273,
+          "exact_classical_cost": 38680.3563573303,
+          "ratio": 331.72729187537806,
+          "smoothed_cost": 38680.355413842364,
+          "smoothing_error_bound": 0.0009434879999999999,
+          "minimum_mean_norm": [
+            9.160151491385445e-05,
+            0.0002655192901249332,
+            0.000892274172181933
+          ],
+          "gradient_infinity_norm": 2747.8532431288454,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 1.5345768150873482
+        }
+      ]
+    },
+    {
+      "versions": {
+        "python": "3.10.12",
+        "numpy": "1.21.5",
+        "scipy": "1.8.0"
+      },
+      "arguments": {
+        "self_check": false,
+        "dim": 4,
+        "side": 3,
+        "depths": [
+          1
+        ],
+        "angles": [
+          0.1,
+          0.5,
+          2.5
+        ],
+        "initial": [
+          "smooth"
+        ],
+        "alpha": 21.333333333333332,
+        "smoothing": 1e-09,
+        "iterations": 150,
+        "seed": 1902026
+      },
+      "rows": [
+        {
+          "depth": 1,
+          "angle": 0.1,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 4,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 0.8079774732730818,
+          "exact_classical_cost": 1.0577321380318114,
+          "ratio": 1.3091109257625517,
+          "smoothed_cost": 1.057725226032007,
+          "smoothing_error_bound": 6.912e-06,
+          "minimum_mean_norm": [
+            0.999167039670418
+          ],
+          "gradient_infinity_norm": 4.150748901532442e-08,
+          "iterations": 21,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 1.1921481471508741
+        },
+        {
+          "depth": 1,
+          "angle": 0.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 4,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 19.0223793994801,
+          "exact_classical_cost": 26.306954944641127,
+          "ratio": 1.382947652981841,
+          "smoothed_cost": 26.306948032641323,
+          "smoothing_error_bound": 6.912e-06,
+          "minimum_mean_norm": [
+            0.9791904923698577
+          ],
+          "gradient_infinity_norm": 8.692730536358217e-07,
+          "iterations": 25,
+          "optimizer_success": true,
+          "optimizer_message": "CONVERGENCE: REL_REDUCTION_OF_F_<=_FACTR*EPSMCH",
+          "elapsed_seconds": 1.3236830062232912
+        },
+        {
+          "depth": 1,
+          "angle": 2.5,
+          "initial": "smooth",
+          "coarse_side": 3,
+          "dependent_coordinates": 4,
+          "embedded_dimension": 4,
+          "alpha": 21.333333333333332,
+          "coarse_action": 116.60287623202733,
+          "exact_classical_cost": 289.2260397446295,
+          "ratio": 2.4804365817623606,
+          "smoothed_cost": 289.22603283311236,
+          "smoothing_error_bound": 6.912e-06,
+          "minimum_mean_norm": [
+            5.966419279048969e-07
+          ],
+          "gradient_infinity_norm": 11.460248513508905,
+          "iterations": 150,
+          "optimizer_success": false,
+          "optimizer_message": "STOP: TOTAL NO. of ITERATIONS REACHED LIMIT",
+          "elapsed_seconds": 10.668212714139372
+        }
+      ]
+    }
+  ],
+  "commands": [
+    "python3 tools/yang-mills/averaged_nonlinear_diagnostic.py --self-check",
+    "python3 tools/yang-mills/averaged_nonlinear_diagnostic.py --dim 2 --depths 1 2 3 --angles 0.1 0.5 2.5 --initial smooth random --iterations 150",
+    "python3 tools/yang-mills/averaged_nonlinear_diagnostic.py --dim 4 --depths 1 --angles 0.1 0.5 2.5 --initial smooth --iterations 150"
+  ],
+  "interpretation": "No cheap-lift family established. Random starts near zero path means retain high costs and poor residuals. Every optimizer status and smoothing error bound is recorded."
+}

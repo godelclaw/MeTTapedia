@@ -470,6 +470,20 @@ theorem small_field_node_checked_regression :
 #check MaxwellPivotBlock.energy_iterateLift_le
 #check MaxwellPivotBlock.not_uniform_oddProfile_coercivity
 
+#check yangMillsAveragedKernelTransportNode
+#check currentYangMillsAveragedKernel_packet
+#check currentYangMillsAveragedKernelTransport_packet
+#check currentYangMillsAveragedKernelChain_packet
+#check SU2WilsonAveragedKernel.Z_pos
+#check SU2WilsonAveragedKernel.continuous_rho
+#check SU2WilsonAveragedKernel.rho_frame
+#check SU2WilsonAveragedPaths.path_gauge
+#check SU2WilsonAveragedBlock.map_snd_jointLaw
+#check SU2WilsonAveragedBlock.map_fst_jointLaw
+#check SU2WilsonAveragedBlock.abs_referenceInteraction_le
+#check SU2WilsonAveragedChain.covariance_ledger
+#check SU2WilsonAveragedChain.sum_absoluteContribution_physicalPlaquettes_le
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

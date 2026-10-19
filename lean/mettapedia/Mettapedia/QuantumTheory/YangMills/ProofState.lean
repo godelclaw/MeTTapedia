@@ -30,6 +30,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedAnchors
 import Mettapedia.QuantumTheory.YangMills.MaxwellPivotBlock
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1074,7 +1075,15 @@ def yangMillsMaxwellAveragedStabilityNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "MaxwellAveragedBlock.block averages each complete two-link path over all sixteen translations in its four-dimensional cell. energy_block_le proves E(QA)<=E(A) with counting-sum Maxwell energies. energy_iterate_le retains the constant one at every finite depth and every torus volume. block_gradient and iterate_gradient transport gauge potentials by the corresponding cell averages. An explicit odd-link lift gives block_lift, iterate_iterateLift and surjectivity, so every coarse field has a nonempty fine fiber. generatedEnergy is the infimum of the fine Maxwell energy over all fine fields whose iterated block lies in the prescribed coarse gauge class. energy_le_generatedEnergy gives E(B)<=generatedEnergy n j B for every n, j and B. The constant kappa=1 precedes volume, depth and field. MaxwellAveragedAnchors proves the same coefficient one for common-endpoint connectors, at every depth, with a nonempty fine fiber modulo coarse gradients. This covers any real connector data, including field-dependent choices: the anchored block differs from the full-cell average by a coarse gradient. MaxwellPivotBlock separately refutes the four-rest pivot candidate. This is a variational quadratic theorem at the trivial background; it does not identify a nonlinear Wilson density or prove a Gaussian integral formula."
-  nextObligation := "Define a compact-group averaged block with exact or controlled measure and observable transport, including its normalization. Transfer the quadratic stability to background-uniform nonlinear estimates and control generated spatial covariances. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+  nextObligation := "The normalized compact-group kernel now has exact measure and observable transport in SU2WilsonAveragedBlock and SU2WilsonAveragedChain. Prove the conditional Gaussian gap for its actual anchored path derivative, then depth-uniform nonlinear classical stability and spatial covariance estimates. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+
+/-- Actual normalized full-cell SU(2) kernels preserve exact weighted transport. -/
+def yangMillsAveragedKernelTransportNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-kernel-transport"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedKernel defines the positive quaternion-center Haar density, retaining its exact field-dependent normalizer Z. Positivity, joint continuity, normalization and left/right frame covariance hold even at center zero. SU2WilsonAveragedPaths supplies coordinate-ordered common-endpoint paths, their exact group gauge covariance and a continuous sixteen-path quaternion mean of norm at most one. SU2WilsonAveragedBlock normalizes the product kernel against actual product Haar, fixes s=alpha*beta for the Wilson instance, defines the fine, coarse, joint and conditional probability laws, and proves that the two joint-law marginals are exactly the original fine and generated coarse measures. covariance_laws and wilson_covariance_tower retain the full conditional covariance, including the block noise. Reverse Haar normalization is kept as an explicit generated reference interaction with absolute bound 2*s*card(links), for nonnegative s. SU2WilsonAveragedChain defines every finite chain as a route of actual weighted-state maps, preserves partitions and transported expectations, and proves its signed covariance ledger and all-depth absolute covariance budget. The original physical beta*Vp marks retain the existing volume-independent nonspatial Wilson moment budget."
+  nextObligation := "Prove the conditional Gaussian gap for the actual anchored path linearization, using its correct gauge kernel. Transfer the full-cell Maxwell comparison to depth-uniform nonlinear classical stability, retaining the normalizer and zero-center region. The reference-interaction bound is extensive and supplies no spatial mixing estimate. Spatial control under the new conditional laws, weak-to-strong entrance and continuum construction remain separate."
 
 /-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
 def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
@@ -1082,7 +1091,7 @@ def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "MaxwellPivotBlock.block_stencil identifies the pivot plus the mean of one straight rest path and three negative-transverse detours, retaining both transverse links in each detour. block_gradient gives exact anchor gauge transport. block_lift is an explicit right inverse, and mass_lift proves its counting-sum squared norm equals (2/3)*mass B-(1/24)*siteMass(backwardSum B), hence is at most (2/3)*mass B. Iterated lifts reproduce every coarse B exactly and have Maxwell energy at most 256*(2/3)^(j+1)*mass B. generatedEnergy is the infimum over fine fields projecting to the coarse gauge class. not_uniform_coercivity refutes every positive comparison coefficient uniform in depth for any fixed coarse field of positive Maxwell energy. oddProfile_energy_pos and not_uniform_oddProfile_coercivity supply a concrete curved witness on the fixed side-six torus. The coefficients precede volume, depth and field. This is a Maxwell variational obstruction, not a theorem about the nonlinear generated Wilson free energy for this new candidate, and not a universal no-go for every exact pivot chart."
-  nextObligation := "Use a block with proved depth-uniform stiffness, such as full-cell averaging. A universal statement about exact pivot charts requires additional hypotheses or a further proof; the numerical examples alone do not supply it. Exact nonlinear normalized-kernel transport, spatial covariance control under its actual generated measures, weak-to-strong entrance and continuum reconstruction remain separate."
+  nextObligation := "Use a block with proved depth-uniform stiffness, such as full-cell averaging. A universal statement about exact pivot charts requires additional hypotheses or a further proof; the numerical examples alone do not supply it. The normalized full-cell kernel now has exact transport; its conditional gap, nonlinear stability, spatial covariance control, weak-to-strong entrance and continuum reconstruction remain separate."
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -1206,6 +1215,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsWilsonSecondGeneratedReconstructionNode
   , yangMillsWilsonDepthObstructionNode
   , yangMillsMaxwellAveragedStabilityNode
+  , yangMillsAveragedKernelTransportNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
@@ -2533,6 +2543,40 @@ theorem currentYangMillsFourRestPivotObstruction_packet :
 #print axioms currentYangMillsAveragedAnchors_packet
 #print axioms currentYangMillsFourRestPivotObstruction_packet
 end AveragedMaxwellStability
+
+section AveragedKernelTransport
+open MeasureTheory StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
+
+/-- Product normalization and positivity for the actual full-cell kernel. -/
+theorem currentYangMillsAveragedKernel_packet :
+    ∀ (n : ℕ) (s : ℝ) (U : Field (doubleIndex n)),
+      (∫ V : Field n, density n s (V,U)) = 1 ∧ ∀ V, 0 < density n s (V,U) :=
+  fun n s U => ⟨integral_density n s U,fun V => density_pos n s (V,U)⟩
+
+/-- Exact Wilson covariance transport with the actual coupling-dependent noise. -/
+theorem currentYangMillsAveragedKernelTransport_packet :
+    ∀ (n : ℕ) (α β : ℝ) (F G : C(Field (doubleIndex n), ℝ)),
+      WilsonBlockElimination.covariance volume (wilsonDensity n β) F G =
+        WilsonBlockElimination.covariance volume (coupledDensity n α β)
+          (project n (α*β) _ (wilsonDensity_pos n β) F)
+          (project n (α*β) _ (wilsonDensity_pos n β) G) +
+        WilsonBlockElimination.expectation volume (coupledDensity n α β)
+          (conditionalCovariance n (α*β) _ (wilsonDensity_pos n β) F G) :=
+  wilson_covariance_tower
+
+/-- All finite stochastic chains retain the original nonspatial variance budget. -/
+theorem currentYangMillsAveragedKernelChain_packet :
+    ∀ (n : ℕ) (s : ℝ) (j : ℕ) (W : C(Field (scaleIndex n j), ℝ))
+      (hW : ∀ U, 0 < W U) (F G : C(Field (scaleIndex n j), ℝ)),
+      ∑ i, SU2WilsonAveragedChain.absoluteContribution n s j W hW F G i ≤
+        (WilsonBlockElimination.covariance volume W F F +
+          WilsonBlockElimination.covariance volume W G G)/2 :=
+  SU2WilsonAveragedChain.sum_absoluteContribution_le
+
+#print axioms currentYangMillsAveragedKernel_packet
+#print axioms currentYangMillsAveragedKernelTransport_packet
+#print axioms currentYangMillsAveragedKernelChain_packet
+end AveragedKernelTransport
 
 end YangMills
 end QuantumTheory
