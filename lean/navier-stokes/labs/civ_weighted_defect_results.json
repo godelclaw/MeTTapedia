@@ -38,9 +38,14 @@
     "L3_fixture_nonzero_mean_torque": true,
     "L3_fixed_norm_force_concentration_exponent": true,
     "fast_force_fixture_divergence": true,
+    "fast_force_actual_vector_mean_zero_0": true,
+    "fast_force_actual_vector_mean_zero_1": true,
+    "fast_force_actual_vector_mean_zero_2": true,
     "fast_force_exact_radial_mean": true,
     "fast_force_exact_axial_mean": true,
     "fast_force_unbounded_curl_at_core": true,
+    "fast_force_naive_component_mean_zero": true,
+    "fast_force_component_average_loses_actual_radial_source": true,
     "conditional_enstrophy_exponent_arithmetic": true,
     "weighted_C1_without_LinfL3": true,
     "LinfL3_without_weighted_C1": true,
@@ -48,7 +53,7 @@
     "scaled_gradient_CKN_power": true,
     "scaled_gradient_CKN_vanishes": true
   },
-  "check_count": 46,
+  "check_count": 51,
   "kinematic_profile_is_not_claimed_NS": true,
   "kinematic_force_fixture_is_not_claimed_NS_history": true,
   "steady_unforced_fixture": {
@@ -69,6 +74,6 @@
     "weighted_defect": "1/4"
   },
   "conditional_exponent_upper": "197121/8388608",
-  "checker_sha256": "a7b7b7c241ebd015965112b1cfc0ee12bcc9aed796ed9038ace4b7402e6e1f81",
+  "checker_sha256": "5ae99d28f8ed8f466af161aa030b3bacab4166f6f85d005444e79d348f6c57b8",
   "formal_scope": "Exact finite identities only. The PDE argument is analytic; no Lean certificate for the weighted-defect criterion."
 }

@@ -75301,7 +75301,7 @@ localized diffusion with a universal principal constant. Its finite
 annular stock contains all cutoff dependence. The resulting enstrophy
 power has exponent below `1/16`, so scaled local dissipation tends to zero.
 
-`civ_weighted_defect.py` checks 46 exact identities, scaling exponents and
+`civ_weighted_defect.py` checks 51 exact identities, scaling exponents and
 bookkeeping inequalities. The checked [result](civ_weighted_defect_results.json)
 contains the source hash. It builds on the cylindrical identities already
 checked by `civ_geometry.py`; neither script certifies PDE compactness,
@@ -75326,6 +75326,12 @@ singularity construction.
 A bounded-C1, solenoidal zero-angular-mean core field is
 
     W_N = (2x sin(Nz)/N, -2y sin(Nz)/N, x²-y²), N >= 1.
+
+The checker verifies all three components of its co-rotating vector
+mean are zero. Its nonlinear interaction nevertheless has a nonzero
+mean radial force. A plain average of Cartesian components misses that
+radial source; the retained vector rotation is essential. These are
+kinematic snapshots, not newly constructed NS histories.
 
 Its exact mean force has
 

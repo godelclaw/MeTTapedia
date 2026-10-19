@@ -254,12 +254,28 @@ proved for the same selected scalar and drift observations under the
 component, circulation-decay and force hypotheses above. These are the
 source equation data needed by the existing Hilbert-coordinate and
 comparison consumers; their remaining physical producers are separate.
-For the robust criterion, the full fluid's angular-mean Reynolds force
-and its amplitude bounds still need formal identification. Local smooth
-profile construction, transfer of the original CIV estimates to the
-sampled rectangles, both limiting-geometry comparison applications and
-the full-fluid local regularity closure also remain separate formal steps.
-The conditional robust criterion itself is not yet Lean-certified.
+`CIVAngularMean` proves the exact convective decomposition for the existing
+co-rotating vector mean. The same derivative conjugation removes both mixed
+terms and retains the joint fluctuation interaction. `CIVAngularEquation`
+identifies the time, viscosity and pressure terms of that same mean and
+its actual force `-P_ang((w.grad)w)`. Physical three-dimensional divergence
+commutes with the mean; this does not set the later lifted divergence to zero.
+`CIVLocalCutoff` constructs smooth extensions supported inside the original
+open cylinder. `CIVAngularLocal` transfers the actual equation and force
+back to the original local flow, requiring spatial C1 pressure only on
+the current slice, with no time derivative of pressure. Its consumer starts
+from original local momentum and an almost-everywhere bound on the exact
+weighted C1 sum. Local continuity justifies the pointwise force price
+`|F| <= epsilon^2/(s sqrt(s))`, `s=-t`. At a parabolic time sample the same
+force has the cubic normalization required above. The original mean and
+its force are locally equivariant, and original incompressibility gives
+incompressibility of this same mean. Viscosity is normalized to one.
+
+Local cylindrical profile construction, transfer of the original CIV
+component bounds and physical-domain membership to sampled rectangles,
+both limiting-geometry comparison applications and full-fluid local
+regularity remain separate formal steps. The conditional robust
+criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

@@ -182,6 +182,11 @@ def run():
     check('fast_force_fixture_divergence',sum(s.diff(Wfast[i],coords[i]) for i in range(3)))
     adv=s.Matrix([sum(Wfast[j]*s.diff(Wfast[i],coords[j]) for j in range(3)) for i in range(3)])
     subs_circle={x:r*s.cos(th),y:r*s.sin(th)}
+    rotate_back=s.Matrix([[s.cos(th),s.sin(th),0],[-s.sin(th),s.cos(th),0],[0,0,1]])
+    rotated_W=rotate_back*Wfast.subs(subs_circle,simultaneous=True)
+    for i in range(3):
+        mean_W=s.integrate(s.expand_trig(s.expand(rotated_W[i])),(th,0,2*s.pi))/(2*s.pi)
+        check(f'fast_force_actual_vector_mean_zero_{i}',mean_W)
     rad_adv=(adv[0]*s.cos(th)+adv[1]*s.sin(th)).subs(subs_circle,simultaneous=True)
     ax_adv=adv[2].subs(subs_circle,simultaneous=True)
     mean_Fr=-s.integrate(s.expand_trig(s.expand(rad_adv)),(th,0,2*s.pi))/(2*s.pi)
@@ -190,6 +195,11 @@ def run():
     check('fast_force_exact_axial_mean',mean_Fz-(-4*r**2*s.sin(N*z)/N))
     mean_curl=s.diff(mean_Fr,z)-s.diff(mean_Fz,r)
     check('fast_force_unbounded_curl_at_core',mean_curl.subs({r:s.Rational(1,2),z:s.pi/(2*N)})-(N/s.Integer(8)+4/N))
+    naive_horizontal=s.integrate(s.expand_trig(s.expand(adv[0].subs(subs_circle,simultaneous=True))),
+                                 (th,0,2*s.pi))/(2*s.pi)
+    check('fast_force_naive_component_mean_zero',naive_horizontal)
+    assert mean_Fr.subs({r:s.Rational(1,2),z:0,N:1}) == -s.Rational(1,8)
+    checks['fast_force_component_average_loses_actual_radial_source'] = True
 
     # Conditional bookkeeping, contingent on a universal principal enstrophy constant.
     coefficient_upper=s.Rational(1,64)+s.Rational(1,128)+s.Rational(1,128**2)+s.Rational(32,128**4)
