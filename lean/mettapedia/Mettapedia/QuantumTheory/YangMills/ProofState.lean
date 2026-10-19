@@ -29,10 +29,12 @@ import Mettapedia.QuantumTheory.YangMills.WilsonDyadicObservableFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedAnchors
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedSoft
 import Mettapedia.QuantumTheory.YangMills.MaxwellPivotBlock
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLinearization
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLaplace
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1092,7 +1094,7 @@ def yangMillsAveragedGaussianGapNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-conditional-maxwell-gap"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. This gap concerns the specified Maxwell-plus-block quadratic form, not an asserted formula for the complete finite-s conditional Hessian."
+  evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. This gap concerns the specified Maxwell-plus-block quadratic form, not an asserted formula for the complete finite-s conditional Hessian. MaxwellAveragedSoft controls every finite soft history of the actual anchored linear block: alpha/(alpha+32) times final Maxwell energy is bounded by finest energy plus alpha times the sum of all squared block mismatches. The rate is 2/5 at alpha=64/3 and precedes volume and depth; the same rate holds for all three colors. Every transported connector correction remains an explicit coarse gradient. This is a quadratic history estimate, not nonlinear Wilson coercivity."
   nextObligation := "Retain the field-dependent kernel normalizer when passing to the nonlinear conditional Hamiltonian. Prove depth-uniform nonlinear small-field coercivity and a large-field barrier, or exhibit a nonlinear cheap-lift family, before seeking new-law spatial estimates. A trivial-background quadratic gap alone gives neither background-uniform nonlinear convexity nor weak-to-strong entrance."
 
 /-- Nonlinear one-step costs and finite-history witnesses, without an
@@ -1101,7 +1103,7 @@ def yangMillsAveragedClassicalCostNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-classical-cost-witnesses"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "SU2WilsonAveragedClassical proves sum meanDefect<=1024*Sfine and sum(1-norm(mean)^2)<=2048*Sfine. One zero quaternion center forces Sfine>=1/1024, uniformly in volume, for one integration step. The actual relative kernel logarithm lies between s*(norm(q)-pairing(v,q)) and this quantity plus c(s)=s-log Z(s,1), for nonnegative s and centers in the unit ball. The proved one-link thermal bound gives c(s)<=2+8*log(s) for s>=1 and c(s)<=2+16*sqrt(s) for s>=0. SU2WilsonAveragedLaplace integrates the actual normalized kernels over every finite product-Haar history, exactly recovering the existing generated chain density. Its normalized joint cost lies between beta*H and beta*H+N*c(alpha*beta), with H the finest Wilson action plus every intermediate soft mismatch and N the explicit total number of coarse links. Every supplied history gives G(V)/beta<=H(V,h)+epsilon at sufficiently large beta. This threshold may depend on volume, depth, terminal field and history. Arbitrarily cheap histories for a fixed terminal field would refute any positive all-depth eventual free-energy barrier; the theorem does not supply such histories."
+  evidence := "SU2WilsonAveragedClassical proves sum meanDefect<=1024*Sfine and sum(1-norm(mean)^2)<=2048*Sfine. One zero quaternion center forces Sfine>=1/1024, uniformly in volume, for one integration step. The actual relative kernel logarithm lies between s*(norm(q)-pairing(v,q)) and this quantity plus c(s)=s-log Z(s,1), for nonnegative s and centers in the unit ball. The proved one-link thermal bound gives c(s)<=2+8*log(s) for s>=1 and c(s)<=2+16*sqrt(s) for s>=0. SU2WilsonAveragedLaplace integrates the actual normalized kernels over every finite product-Haar history, exactly recovering the existing generated chain density. Its normalized joint cost lies between beta*H and beta*H+N*c(alpha*beta), with H the finest Wilson action plus every intermediate soft mismatch and N the explicit total number of coarse links. Every supplied history gives G(V)/beta<=H(V,h)+epsilon at sufficiently large beta. This threshold may depend on volume, depth, terminal field and history. Arbitrarily cheap histories for a fixed terminal field would refute any positive all-depth eventual free-energy barrier; the theorem does not supply such histories. SU2WilsonQuarticModes refutes a local upper bound of Wilson action by linear Maxwell curl energy alone: arbitrarily small constant noncommuting logarithms have zero linear curl but positive quartic action. SU2WilsonAveragedHomogeneous retains that sector in the actual ordered mean. For finest homogeneous link potentials at most 4^(-J)/32 it constructs an actual depth-J Haar-history configuration with zero leading soft mismatch and 19/24*Sfinest<=Scoarse<=Sfinest. An explicit noncommuting family has Scoarse>=19*card(Site 4 n)/49152 at every depth. The constants precede volume and depth, while the required finest input radius shrinks with depth. These are constructed classical histories, not a lower bound after Haar integration; finite-beta normalizer corrections remain explicit."
   nextObligation := "Prove a positive depth-uniform lower comparison or construct an actual nonlinear cheap-history family. The one-step zero-center bound cannot be iterated with a fixed loss and called uniform. The finite-history upper witness theorem neither proves the requested coercive lower bound nor supplies a volume-uniform coupling threshold. Control minimizing histories, nonlinear scale errors and entropy under the actual kernel law. Spatial estimates, weak-to-strong entrance and continuum construction remain separate."
 
 /-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
@@ -2622,11 +2624,25 @@ theorem currentYangMillsAveragedLinearization_packet :
 
 #print axioms currentYangMillsAveragedGaussianGap_packet
 #print axioms currentYangMillsAveragedLinearization_packet
+
+/-- Every soft error in the actual linear history is paid with a rate
+chosen before volume and depth. This is a quadratic statement. -/
+theorem currentYangMillsAveragedSoftHistory_packet :
+    ∀ (α : ℝ), 0 < α → ∀ (n j : ℕ) (h : MaxwellAveragedSoft.History n j),
+      MaxwellAveragedSoft.softRate α * MaxwellAveragedBlock.energy
+          (MaxwellAveragedSoft.coarse n j h) ≤
+        MaxwellAveragedBlock.energy (MaxwellAveragedSoft.finest n j h) +
+          α * MaxwellAveragedSoft.penalty
+            (fun _ A => MaxwellAveragedGap.block A) n j h :=
+  fun _ hα => MaxwellAveragedSoft.actual_uniform_history_coercivity hα
+
+#print axioms currentYangMillsAveragedSoftHistory_packet
+
 end AveragedGaussianGap
 
 
 section AveragedClassicalCost
-open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedBlock SU2WilsonBlockPilot
 
 /-- A one-step bare-action cost at a vanishing full-cell mean. -/
 theorem currentYangMillsAveragedZeroCenter_packet :
@@ -2659,6 +2675,43 @@ theorem currentYangMillsAveragedHistoryWitness_packet :
 #print axioms currentYangMillsAveragedZeroCenter_packet
 #print axioms currentYangMillsAveragedHistoryCost_packet
 #print axioms currentYangMillsAveragedHistoryWitness_packet
+
+/-- An actual homogeneous history retains its quartic Wilson sector.
+The input condition is on fine links, with an explicit depth-dependent radius. -/
+theorem currentYangMillsAveragedHomogeneous_packet :
+    ∀ (n j : ℕ) (U : Fin 4 → SU2),
+      (∀ μ, SU2WilsonBlockIntegration.potential (U μ) ≤
+        SU2WilsonAveragedHomogeneous.inputRadius (j+1)) →
+      ∃ (V : Fin 4 → SU2) (h : SU2WilsonAveragedLaplace.History n j),
+        SU2WilsonAveragedLaplace.finestField n j h = (fun l => U l.2) ∧
+        (∀ α : ℝ, SU2WilsonAveragedLaplace.historyAction n j α ((fun l => V l.2),h) =
+          SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (fun l => U l.2)) ∧
+        (19/24:ℝ) * SU2WilsonAssembly.ScaleTwo.totalAction
+          (scaleIndex n (j+1)) (fun l => U l.2) ≤
+            SU2WilsonAssembly.ScaleTwo.totalAction n (fun l => V l.2) ∧
+        SU2WilsonAssembly.ScaleTwo.totalAction n (fun l => V l.2) ≤
+          SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (fun l => U l.2) :=
+  SU2WilsonAveragedHomogeneous.exists_uniform_aligned_history
+
+/-- This classical witness is nonzero uniformly in volume and depth;
+its existence does not give an integrated free-energy lower bound. -/
+theorem currentYangMillsAveragedNonzeroHistory_packet :
+    ∀ (n j : ℕ), ∃ (V : Fin 4 → SU2) (h : SU2WilsonAveragedLaplace.History n j),
+      SU2WilsonAveragedLaplace.finestField n j h = (fun l =>
+        SU2WilsonAveragedHomogeneous.colorMode
+          (SU2WilsonAveragedHomogeneous.modeAngle (j+1)) l.2) ∧
+      (∀ α : ℝ, SU2WilsonAveragedLaplace.historyAction n j α ((fun l => V l.2),h) =
+        SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (fun l =>
+          SU2WilsonAveragedHomogeneous.colorMode
+            (SU2WilsonAveragedHomogeneous.modeAngle (j+1)) l.2)) ∧
+      (19/49152:ℝ) * (Fintype.card (Site 4 n):ℝ) ≤
+        SU2WilsonAssembly.ScaleTwo.totalAction n (fun l => V l.2) ∧
+      0 < SU2WilsonAssembly.ScaleTwo.totalAction n (fun l => V l.2) :=
+  SU2WilsonAveragedHomogeneous.exists_nonzero_uniform_history
+
+#print axioms currentYangMillsAveragedHomogeneous_packet
+#print axioms currentYangMillsAveragedNonzeroHistory_packet
+
 end AveragedClassicalCost
 
 end YangMills

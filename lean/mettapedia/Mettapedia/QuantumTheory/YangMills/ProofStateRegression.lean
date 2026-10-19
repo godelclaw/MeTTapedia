@@ -502,6 +502,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedLaplace.integral_historyKernel
 #check SU2WilsonAveragedLaplace.not_uniform_barrier_of_cheap_history
 
+#check currentYangMillsAveragedSoftHistory_packet
+#check currentYangMillsAveragedHomogeneous_packet
+#check currentYangMillsAveragedNonzeroHistory_packet
+#check MaxwellAveragedSoft.softRate_choice
+#check SU2WilsonQuarticModes.not_maxwell_upper_comparison
+#check SU2WilsonAveragedHomogeneous.mean_constant
+#check SU2WilsonAveragedHomogeneous.exists_uniform_aligned_history
+#check SU2WilsonAveragedHomogeneous.exists_nonzero_uniform_history
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
