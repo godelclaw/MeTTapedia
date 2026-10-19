@@ -75,6 +75,8 @@ import MettapediaNS.CIVActualDriftDerivative
 import MettapediaNS.CIVRawDerivativeCompactness
 import MettapediaNS.CIVRawDerivativeLimit
 import MettapediaNS.CIVRawDriftSobolevLimit
+import MettapediaNS.CIVRawObservationRelations
+import MettapediaNS.CIVRawLimitCompatibility
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2762,3 +2764,12 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.observations
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.observations_measurable
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawDriftSobolevLimit.ae_hasWeakFDeriv_of_joint_limits
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.radial_observation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.sum_diagonal
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.normalized_trace
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.radius_mul_axial_radial_observation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.scalar_curl_identity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawObservationRelations.scalar_curl_error_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.radial_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.trace_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.curl_limit

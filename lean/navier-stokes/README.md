@@ -564,8 +564,22 @@ explicit cylinder-cover hypotheses, one set of good times handles every
 spatial direction and every supported smooth test for this same drift and
 matrix. It does not select unrelated derivative fields or time slices.
 
-Limiting trace and scalar-curl compatibility, the complete comparison
-hypotheses on a suitable cylinder exhaustion, both limiting-geometry
+`CIVRawObservationRelations` retains the exact radial drift relation,
+identifies the full diagonal derivative sum with actual lifted divergence
+off axis, and keeps the scalar-curl error `delta^2 V_Z X/R`. Since
+`|X_i|/R <= 1`, its bound has no inverse-radius loss. The original normalized
+component bounds pay `V_Z`, so the error vanishes on every fixed cylinder.
+The axis is used as a null set in the limit passage, rather than assigned
+pointwise derivative or trace identities there.
+`CIVRawLimitCompatibility` passes these relations to the same weak limits;
+strong L1 scalar convergence suffices for its curl passage. The strengthened
+original-fluid constructor now also concludes, locally almost everywhere
+on every prescribed compact set, `b_X = (d/2)X`, `trace(g) = d` and
+`D_X W = -X q`. Original incompressibility is used only on the representatives'
+actual matching neighbourhoods. All previous outputs and hypotheses are
+retained; no independent trace, curl relation or derivative matrix is assumed.
+
+The complete comparison hypotheses on a suitable cylinder exhaustion, both limiting-geometry
 comparison applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.

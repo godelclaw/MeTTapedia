@@ -2,6 +2,7 @@ import MettapediaNS.CIVActualScalarCompactness
 import MettapediaNS.CIVRawScalarWeakLimit
 import MettapediaNS.CIVActualDriftDerivative
 import MettapediaNS.CIVRawDerivativeLimit
+import MettapediaNS.CIVRawLimitCompatibility
 
 /-!
 # Joint scalar, drift and trace limits from the original fluid
@@ -16,7 +17,8 @@ limiting space-time weak-divergence identity. The original vanishing
 residual identifies the same scalar's partial-diffusion equation. The
 actual 25 spatial derivative observations are extracted on the same
 final subsequence and their row identities identify the existing drift's
-derivative matrix. Scalar-curl and comparison-slice compatibility remain
+derivative matrix. The same limits retain the radial drift, the genuine
+trace and the scalar-curl relation. Complete comparison assembly remains
 separate.
 -/
 
@@ -36,6 +38,7 @@ open CIVPotentialLift CIVActualLiftBounds CIVAngularEquation CIVAngularSmooth CI
 open CIVOriginalScalarResidual CIVActualScalarCompactness CIVRawDriftCompactness
 open CIVDriftCompactness (Coordinate)
 open CIVScalarCompactness CIVPrelimitExtensions
+open CIVPrelimitComponentBounds CIVActualScalarLipschitz
 open CIVScalarAxisLimit (zeroExtension)
 open scoped Topology ContDiff NNReal
 
@@ -69,7 +72,9 @@ observations and their scalar products use its SAME refinement. Through-
 axis strong scalar convergence is preserved on every compact set, not
 only the prescribed countable family. The SAME final subsequence also
 extracts all 25 spatial derivative observations, whose genuine row
-identities identify the derivative of the existing limiting drift. -/
+identities identify the derivative of the existing limiting drift. Its
+trace and radial scalar-curl relation are conclusions for these same
+fields, locally almost everywhere through the axis. -/
 theorem actual_joint_compactness_of_extensions
     {u : VelocityField} {p : PressureField} {G : ℕ → VelocityField} {Ω : ℕ → Set SpaceTime}
     {ℓ c : ℕ → ℝ} {r M C h ε : ℝ}
@@ -142,12 +147,18 @@ theorem actual_joint_compactness_of_extensions
         (∀ k i j w, MemLp w 2 (volume.restrict (K k)) →
           Tendsto (fun n => ∫ z in K k, CIVRawDerivativeObservations.observation
             (B (σ n)) (W (σ n)) i j z * w z) atTop (𝓝 (∫ z in K k, g i j z * w z))) ∧
-        ∀ k i j (Φ : (ℝ × LiftSpace) → ℝ), ContDiff ℝ ∞ Φ → HasCompactSupport Φ →
+        (∀ k i j (Φ : (ℝ × LiftSpace) → ℝ), ContDiff ℝ ∞ Φ → HasCompactSupport Φ →
           tsupport Φ ⊆ K k →
           IntegrableOn (fun z => a (some i) z * directional (CIVDriftCompactness.direction j) Φ z) (K k) ∧
             IntegrableOn (fun z => g i j z * Φ z) (K k) ∧
             (∫ z in K k, a (some i) z * directional (CIVDriftCompactness.direction j) Φ z) =
-              -(∫ z in K k, g i j z * Φ z) := by
+              -(∫ z in K k, g i j z * Φ z)) ∧
+        (∀ (k : ℕ) (i : Fin 4), ∀ᵐ z ∂volume.restrict (K k),
+          a (some (.inl i)) z = (a none z / 2) * z.2.1 i) ∧
+        (∀ k, ∀ᵐ z ∂volume.restrict (K k),
+          (∑ i : Coordinate, g i i z) = a none z) ∧
+        ∀ (k : ℕ) (i : Fin 4), ∀ᵐ z ∂volume.restrict (K k),
+          g (.inr ()) (.inl i) z = -z.2.1 i * zeroExtension q z := by
   dsimp only
   let δ : ℕ → ℝ := fun n => (ℓ n) ^ (2 * h)
   let B : ℕ → Profile := fun n => normalizedRadial (meanVelocity (G n)) (ℓ n) (δ n) (c n)
@@ -214,8 +225,73 @@ theorem actual_joint_compactness_of_extensions
         observation (B (τ (σ (κ n)))) (W (τ (σ (κ n)))) i z * φ z) atTop
         (𝓝 (∫ z in K k, zeroExtension q z * a i z * φ z)) := by
     simpa only [Function.comp_def] using (hprod k i φ L hφ hφb).comp hκ.tendsto_atTop
+  have hfinalMono : StrictMono (fun n => τ (σ (κ n))) := hτ.comp (hσ.comp hκ)
+  have hradial (k : ℕ) (i : Fin 4) : ∀ᵐ z ∂volume.restrict (K k),
+      a (some (.inl i)) z = (a none z / 2) * z.2.1 i :=
+    CIVRawLimitCompatibility.radial_limit (hK k) (ha k) (hfinalWeak k) i
+  have hpretrace (k : ℕ) : ∀ᶠ n in atTop, ∀ᵐ z ∂volume.restrict (K k),
+      (∑ i : Coordinate, CIVRawDerivativeObservations.observation (B n) (W n) i i z) =
+        observation (B n) (W n) none z := by
+    obtain ⟨L, hL⟩ := compact_cylinder (hK k) (hKT k)
+    filter_upwards [hcover L L (-T) (neg_pos.mpr hT)] with n hn
+    filter_upwards [ae_restrict_of_ae CIVScalarAxisLimit.ae_off_axis,
+      ae_restrict_mem (hK k).measurableSet] with z hzaxis hzK
+    let x : SpaceTime := ((ℓ n) ^ 2 * z.1,
+      physicalSample (ℓ n) (δ n) (c n) (‖z.2.1‖, z.2.2))
+    have hxΩ : x ∈ Ω n := hn z.1 (hL z hzK).1 _ (hL z hzK).2
+    have hx := (hdata n).2.2.1 hxΩ
+    have hmg := mean_force_germs_of_extension (hdata n).2.1
+      (hdata n).2.2.2.1 (hdata n).2.2.2.2.1 hxΩ
+    have hd : spatialDivergence (meanVelocity u) x.1 x.2 = 0 :=
+      CIVAngularLocal.mean_incompressible_on_cylinder (hu.of_le (by simp)) hx.1
+        (mem_ball_zero_iff.mp hx.2) (fun y hy => hdiv (x.1, y) ⟨hx.1, hy⟩)
+    exact CIVRawObservationRelations.normalized_trace
+      (meanVelocity_contDiff (hG n)) (mean_equivariant (hG n)) (ne_of_gt (hℓ n))
+      (ne_of_gt (Real.rpow_pos_of_pos (hℓ n) (2 * h))) (norm_pos_iff.mpr hzaxis)
+      ((CIVAngularLocal.divergence_congr_of_eventuallyEq hmg.2.1).symm.trans hd)
+  have htrace (k : ℕ) : ∀ᵐ z ∂volume.restrict (K k),
+      (∑ i : Coordinate, g i i z) = a none z :=
+    CIVRawLimitCompatibility.trace_limit hBs hWs (hK k) hfinalMono (ha k none)
+      (hg k) (hfinalWeak k none) (hgw k) (hpretrace k)
+  let V : ℕ → Profile := fun n => scaled (ℓ n) (δ n) (c n) (ℓ n)
+    (component (meanVelocity (G n)) 0)
+  have hcomponents := component_bounds_of_actual_mean_germs hu hbound hℓ hℓ0
+    hh hhhalf hmargin hc hmatch
+  have hVz (k : ℕ) : ∀ᶠ n in atTop, ∀ z ∈ K k,
+      |rawLift (directional (spaceDirection 1) (V n)) z| ≤ jetConstant C (-T) := by
+    obtain ⟨L, hL⟩ := compact_cylinder (hK k) (hKT k)
+    filter_upwards [hcomponents L L (-T) (neg_pos.mpr hT)] with n hn z hz
+    have he := first_exponent_bounds hh.le hhhalf.le 0 1
+    have hp := ((hn z.1 (hL z hz).1 _ (hL z hz).2 0).2.1 1).trans
+      (time_power_le_jetConstant hC (neg_pos.mpr hT) (hL z hz).1.2 he.1 he.2)
+    simpa only [V, δ, rawLift, component_amplitude (hℓ n) h 0, ite_true] using hp
+  let e : ℕ → ℝ := fun n => (δ n) ^ 2 * jetConstant C (-T)
+  have he : ∀ n, 0 ≤ e n := fun n => mul_nonneg (sq_nonneg _)
+    (jetConstant_nonneg hC (neg_pos.mpr hT))
+  have hδ0 : Tendsto δ atTop (𝓝 0) :=
+    (CIVOriginalRescaling.anisotropic_scales_tendsto_zero hℓ hℓ0 hh hhhalf).1
+  have he0 : Tendsto e atTop (𝓝 0) := by
+    simpa only [e, zero_pow (by decide : (2 : ℕ) ≠ 0), zero_mul]
+      using (hδ0.pow 2).mul_const (jetConstant C (-T))
+  have herror (k : ℕ) (i : Fin 4) : ∀ᶠ n in atTop, ∀ᵐ z ∂volume.restrict (K k),
+      |CIVRawDerivativeObservations.observation (B n) (W n) (.inr ()) (.inl i) z +
+        z.2.1 i * rawLift (Q n) z| ≤ e n := by
+    filter_upwards [hVz k] with n hn
+    filter_upwards [ae_restrict_of_ae CIVScalarAxisLimit.ae_off_axis,
+      ae_restrict_mem (hK k).measurableSet] with z hzaxis hzK
+    exact CIVRawObservationRelations.scalar_curl_error_abs_le (hBs n) (hWs n)
+      (V n) (δ n) (norm_pos_iff.mpr hzaxis) (jetConstant_nonneg hC (neg_pos.mpr hT))
+      (hn z hzK) i
+  have hcurl (k : ℕ) (i : Fin 4) : ∀ᵐ z ∂volume.restrict (K k),
+      g (.inr ()) (.inl i) z = -z.2.1 i * zeroExtension q z := by
+    apply CIVRawLimitCompatibility.curl_limit hBs hWs hQ (hK k) hfinalMono i
+      (hstrong (K k) (hK k) (hKT k)).1 (hg k (.inr ()) (.inl i)) _
+      (hgw k (.inr ()) (.inl i)) e he he0 (herror k i)
+    simpa only [Function.comp_def, scalarObservation, pow_one] using
+      ((hstrong (K k) (hK k) (hKT k)).2 1 (by decide)).comp (hσ.comp hκ).tendsto_atTop
   refine ⟨q, a, fun n => τ (σ (κ n)), hτ.comp (hσ.comp hκ), hfinalScalar,
-    ?_, ham, ha, hab, hfinalWeak, hfinalProd, ?_, ?_, g, hgm, hg, hgb, hgw, hrow⟩
+    ?_, ham, ha, hab, hfinalWeak, hfinalProd, ?_, ?_, g, hgm, hg, hgb, hgw, hrow,
+    hradial, htrace, hcurl⟩
   · intro S hS hST
     refine ⟨(hstrong S hS hST).1, ?_⟩
     intro m hm
