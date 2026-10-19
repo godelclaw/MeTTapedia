@@ -173,6 +173,41 @@ move to another site therefore still needs compatible seam recolouring
 and strict descent; changing the root alone supplies neither. P2 remains
 open, and the 62-certificate endpoint remains conditional.
 
+The [defect relocation](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2DefectRelocation.lean)
+now gives one concrete transport through two disjoint actual P2 sites in
+the preserved nonmonotone source. The second site's two pentagons lie
+inside the old marked region and have a seven-edge arc on its boundary.
+Removing both cores exposes twelve ordered contacts on one shared
+46-vertex exterior. Three switches use its current maximal red/blue,
+blue/purple and red/purple components. Their colour-group transfers cancel;
+the intermediate nonzero transfer at each hole prevents premature filling.
+The final common field fills the old rim and the new four-vertex path.
+
+`P2DefectRelocation.actual_relocation` supplies the three-step history,
+compatible local witnesses and a proper complete target incidence map.
+Reversing the target path and applying one global palette permutation
+gives its canonical second word. Its twenty-two-root audit finds only standard
+axioms and excludes original repair certificates and complete Four Colour.
+The kernel also checks the vertex bijection and every reconstructed
+incidence against the formal rim and path definitions. The new proof checks
+in about 46 seconds and the audit in five seconds. Replaying the witness
+uses its three specified current components without a discovery search.
+
+Run `python3 tools/fourcolor/classical/check_p2_defect_relocation.py --check`.
+The [receipt](p2-defect-relocation-measurements.json) independently checks
+the complete cyclic recognition, inverse surgery, all shared observations
+and both face projections to the same original graph. The new map has 58
+vertices compared with the original 62, and the canonical marked area drops
+from eight faces to six. This decrease is a program check; the new region
+is not contained in the old one. No colouring-class or history search is
+run by the replay, and no new graph input or exterior field table is added.
+
+This is a checked example of actual relocation. The source is colourable
+and contains retained configurations, and the starting field is not a
+global minimum or trapped witness. Uniform supply of the second site and
+the three routes, and a general strict-descent law, remain open. No new
+unconditional coverage or certificate saving is credited.
+
 The [exchange-progress consumers](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean)
 separate two requirements. First, arbitrary proper interior recolouring
 cannot finish while all four middle ports keep their canonical colours:

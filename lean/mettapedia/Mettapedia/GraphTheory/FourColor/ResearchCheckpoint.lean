@@ -10,6 +10,7 @@ import Mettapedia.GraphTheory.FourColor.L0ExteriorConnectivityAudit
 import Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit
 import Mettapedia.GraphTheory.FourColor.CyclicSixCutLeafAudit
 import Mettapedia.GraphTheory.FourColor.L0ExchangeProgressAudit
+import Mettapedia.GraphTheory.FourColor.P2DefectRelocationAudit
 import Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit
 import Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicityAudit
 import Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognitionAudit
@@ -1631,4 +1632,16 @@ The same native minimum supplies both cycles; their combined length is
 at most the exact source-face excess, hence at most four times cut width.
 One boundary has length at most twice that width. Actual inward-cut cycle
 supply, strict descent and universal L0 selection remain open.
+
+One concrete defect relocation now uses the preserved nonmonotone source.
+Deleting two disjoint P2 cores retains one common twelve-contact exterior.
+Three current maximal component switches fill the old rim and the new
+smaller path. Lean checks the shared complete field, both local witnesses,
+the proper cubic target incidence map and its canonical target word. The
+native cyclic surgery and marked-area decrease from eight faces to six are
+independent program checks. The target region is not contained in the
+source region. The example contains retained configurations and is not a
+minimum or trapped witness. No universal site supply, route supply or
+strict-descent theorem is asserted; the 62-certificate endpoint remains
+conditional on weak P2.
 -/
