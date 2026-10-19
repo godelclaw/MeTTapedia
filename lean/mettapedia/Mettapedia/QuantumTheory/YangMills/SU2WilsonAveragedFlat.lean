@@ -9,6 +9,8 @@ complex field. Constant commuting links act by their squared complex phases.
 The ordered connectors, actual sixteen-path quaternion mean and Wilson
 plaquette action are differentiated explicitly. Their quadratic curvature
 energy obeys the sharp complete-cell comparison at every finite depth.
+The full finite-parameter single-link kernel Hessian retains its positive
+radial-normalizer correction explicitly.
 
 These are flat-background tangent statements. They do not assert a nonlinear
 small-field neighborhood, an all-background conditional gap, a Haar entropy
@@ -466,5 +468,122 @@ theorem energy_history_le (n : ℕ) (u : ℕ → Fin 4 → ℂ)
       ring
     rw [hp,←hA j (Nat.lt_succ_self j)] at he
     exact (ih (fun i hi => hA i (Nat.lt_succ_of_lt hi))).trans he
+
+/-! ## The normalized kernel in the same flat background -/
+
+open SU2WilsonAveragedHessian (PathIndex meanCurve squareMean)
+open SU2WilsonAveragedKernel
+
+lemma unit_square (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1) (μ : Fin 4) : ‖(u μ)^2‖=1 := by
+  rw [norm_pow,hu];norm_num
+
+def centeredPath {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (ε : Cell 4) (t : ℝ) : ℍ :=
+  quaternion (path (variation u hu A t) l ε*(cartan ((u l.2)^2) (unit_square u hu l.2))⁻¹)
+
+lemma centeredPath_zero {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (ε : Cell 4) :
+    centeredPath u hu A l ε 0=1 := by
+  rw [centeredPath,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,
+    path_background u hu _ (variation_zero u hu A),quaternion_cartan]
+  exact complex_mul_star _ (unit_square u hu l.2)
+
+lemma contDiff_centeredPath {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (ε : Cell 4) :
+    ContDiff ℝ 2 (centeredPath u hu A l ε) := by
+  change ContDiff ℝ 2 (fun t => quaternion (path (variation u hu A t) l ε*
+    (cartan ((u l.2)^2) (unit_square u hu l.2))⁻¹))
+  simpa only [centeredPath,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,quaternion_cartan] using
+    (SU2WilsonAveragedHessian.contDiff_path (variation u hu A) (contDiff_variation u hu A) l ε).mul
+      (contDiff_const : ContDiff ℝ 2 (fun _ : ℝ => star (((u l.2)^2:ℂ):ℍ)))
+
+lemma deriv_centeredPath {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (ε : Cell 4) :
+    deriv (centeredPath u hu A l ε) 0=charged (pathSum u A l ε) := by
+  have h := (hasDerivAt_path u hu (variation u hu A) A (variation_zero u hu A)
+    (hasDerivAt_variation u hu A) l ε).mul_const
+      (star (((u l.2)^2:ℂ):ℍ))
+  simp only [mul_assoc,
+    complex_mul_star _ (unit_square u hu l.2),mul_one] at h
+  convert! h.deriv using 1
+  congr 1
+  funext t
+  simp only [centeredPath,quaternion_mul,SU2WilsonAveragedLinearization.quaternion_inv_star,quaternion_cartan]
+
+lemma centered_mean_eq {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) (t : ℝ) :
+    meanCurve (centeredPath u hu A l) t=
+      frame 1 (cartan ((u l.2)^2) (unit_square u hu l.2)) (mean (variation u hu A t) l) := by
+  simp only [meanCurve,centeredPath,quaternion_mul,frame_apply,quaternion_one,one_mul,mean,
+    Finset.sum_mul,smul_mul_assoc,quaternion_inv]
+
+lemma deriv_centered_mean {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) :
+    deriv (meanCurve (centeredPath u hu A l)) 0=charged (block u A l) := by
+  rw [SU2WilsonAveragedHessian.deriv_meanCurve _ (fun ε => (contDiff_centeredPath u hu A l ε).differentiable (by norm_num))]
+  simp only [deriv_centeredPath,←map_sum,←map_smul]
+  congr 1
+  simp only [block,Complex.real_smul]
+  norm_num
+
+def chargedPathVariance {n : ℕ} (u : Fin 4 → ℂ) (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) : ℝ :=
+  (1/16:ℝ)*∑ ε : Cell 4, ‖pathSum u A l ε‖^2-‖block u A l‖^2
+
+/-- The full finite-s normalized path-kernel Hessian about any constant
+Cartan background. The radial Haar normalizer remains explicit. -/
+theorem actual_kernel_hessian {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (B : Link 4 n → ℂ) (s : ℝ) (l : Link 4 n) :
+    HasDerivAt (deriv (fun t => -Real.log (rho s (mean (variation u hu A t) l)
+      (variation (fun μ => (u μ)^2) (unit_square u hu) B t l))))
+      (s*‖B l-block u A l‖^2+s*(1-SU2WilsonAveragedHessian.radialMean s 1)*chargedPathVariance u A l) 0 := by
+  let v : ℝ → SU2 := fun t => expChart (t • chargedVector (B l))
+  have h := SU2WilsonAveragedHessian.mean_kernel_hessian (centeredPath u hu A l)
+    (contDiff_centeredPath u hu A l) (fun ε t => norm_quaternion _)
+    (centeredPath_zero u hu A l) v (SU2WilsonAveragedHessian.contDiff_expChart _)
+    (by simp [v]) s
+  have hvar : squareMean (fun ε => deriv (centeredPath u hu A l ε) 0)-
+      ‖deriv (meanCurve (centeredPath u hu A l)) 0‖^2=chargedPathVariance u A l := by
+    simp only [squareMean,deriv_centeredPath,deriv_centered_mean,norm_charged,chargedPathVariance]
+  rw [hvar,deriv_centered_mean] at h
+  have hv : deriv (fun t => quaternion (v t)) 0=charged (B l) := by
+    simpa only [v,imaginary_chargedVector] using
+      (SU2WilsonAveragedHessian.hasDerivAt_expChart (chargedVector (B l))).deriv
+  rw [hv,←map_sub,norm_charged] at h
+  have he (t : ℝ) : rho s (meanCurve (centeredPath u hu A l) t) (v t)=
+      rho s (mean (variation u hu A t) l)
+        (variation (fun μ => (u μ)^2) (unit_square u hu) B t l) := by
+    rw [centered_mean_eq]
+    have hframe := rho_frame s 1 (cartan ((u l.2)^2) (unit_square u hu l.2))
+      (variation (fun μ => (u μ)^2) (unit_square u hu) B t l) (mean (variation u hu A t) l)
+    simpa only [one_mul,variation,v,mul_inv_cancel_right] using hframe
+  simp_rw [he] at h
+  exact h
+
+
+lemma chargedPathVariance_nonneg {n : ℕ} (u : Fin 4 → ℂ)
+    (A : Link 4 (doubleIndex n) → ℂ) (l : Link 4 n) : 0≤chargedPathVariance u A l := by
+  have h := MaxwellAveragedBackground.norm_sum_sq_le_card (fun ε : Cell 4 => pathSum u A l ε)
+  norm_num only [Fintype.card_fun,Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat] at h
+  rw [chargedPathVariance,block,norm_mul,mul_pow]
+  norm_num
+  nlinarith
+
+/-- The additional finite-s correction is a bounded positive path variance.
+This identifies the leading Gaussian kernel without discarding its normalizer. -/
+theorem actual_kernel_hessian_error {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀ μ, ‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (B : Link 4 n → ℂ) {s : ℝ} (hs : 0≤s) (l : Link 4 n) :
+    0≤deriv (deriv (fun t => -Real.log (rho s (mean (variation u hu A t) l)
+      (variation (fun μ => (u μ)^2) (unit_square u hu) B t l)))) 0-s*‖B l-block u A l‖^2 ∧
+    deriv (deriv (fun t => -Real.log (rho s (mean (variation u hu A t) l)
+      (variation (fun μ => (u μ)^2) (unit_square u hu) B t l)))) 0-s*‖B l-block u A l‖^2 ≤
+        8*chargedPathVariance u A l := by
+  rw [(actual_kernel_hessian u hu A B s l).deriv]
+  have hn := chargedPathVariance_nonneg u A l
+  have hlo := mul_nonneg hs (sub_nonneg.mpr (SU2WilsonAveragedHessian.radialMean_le_one s 1))
+  have hhi := SU2WilsonAveragedHessian.normalizer_coefficient_le hs
+  constructor
+  · nlinarith [mul_nonneg hlo hn]
+  · nlinarith [mul_le_mul_of_nonneg_right hhi hn]
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFlat

@@ -530,6 +530,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedFlat.wilson_action_hessian
 #check SU2WilsonAveragedFlat.energy_history_le
 
+#check currentYangMillsAveragedFlatKernel_packet
+#check currentYangMillsAveragedNormalizerCurvature_packet
+#check currentYangMillsAveragedNormalizerHistory_packet
+#check SU2WilsonAveragedFlat.actual_kernel_hessian
+#check SU2WilsonAveragedNormalizer.radialRemainder_le
+#check SU2WilsonAveragedNormalizer.jointCost_error_of_action_le
+#check SU2WilsonAveragedNormalizer.historyCost_error
+#check SU2WilsonAveragedNormalizer.tendsto_kernel_correction_zero
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
