@@ -112,6 +112,27 @@ using exactly the 62 original repair roots. The geometric roots use none
 of those certificates. Run `lake build kernelReferenceP2Structural`;
 the [receipt](p2-structural-measurements.json) records its eight-root audit.
 
+The [hexagonal-collar law](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2HexSupply.lean)
+now supplies a limited geometric alternative on the actual reference map.
+Consider a hexagon with a pentagonal neighbour. If all six neighbours have
+degree at most six, that pentagon has a pentagonal partner in one of the
+two consecutive collar positions. The proof reads the retained quizzes
+3, 6 and 20 from their literal cyclic dart operations. It returns the
+actual common edge, so the conclusion meets the existing P2 recognizer's
+interface. Otherwise it retains a specified neighbour of degree at least
+seven. These degree conditions do not mean zero final discharging charge.
+
+The generic cyclic argument uses no repair certificate. Its minimal-map
+consumer uses exactly those three certificates, all already retained in
+the 62-certificate endpoint; it uses neither P2 nor a complete Four Colour
+theorem. Run `lake build kernelReferenceP2HexSupply`; the
+[receipt](p2-hex-collar-supply-measurements.json) records its thirteen-root audit.
+This supplies an edge near the chosen hexagon, not a new disjoint core inside
+the marked region. Its pair may reproduce or overlap the original one,
+while the existing two-hole transport requires disjoint cores. Compatible
+relocation and strict marked-area decrease remain open. No coverage or
+certificate saving is credited.
+
 The [six-cut leaf theorem](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/CyclicSixCutLeaf.lean)
 proves that deleting an induced leaf decreases a cubic shore's boundary by
 one and preserves every contained cycle. At a cyclic six-edge cut with

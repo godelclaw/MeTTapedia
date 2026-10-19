@@ -16,6 +16,20 @@ require FourColor from "../externals/fourcolor"
 
 lean_lib MettapediaFourColor
 
+/-- Replay the retained-quiz supply law for degree-six neighbourhoods. -/
+target kernelReferenceP2HexSupply pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/reference-p2-hex-supply",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "ReferenceP2HexSupply", "ReferenceP2HexSupplyAudit"]
+      cwd := pkg.dir
+      env := env }
+
 /-- Replay uniform exterior repair and its consumer at a previously trapped seam. -/
 target kernelFiveTrianglePuncturedRepair pkg : Unit := do
   let env ← getAugmentedEnv

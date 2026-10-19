@@ -67,6 +67,34 @@
   },
   "experiments": [
     {
+      "name": "Actual hexagonal-collar P2 supply using three retained exclusions",
+      "classification": "Kernel-checked local geometric supply alternative; weak P2 unresolved",
+      "theorem": "FourColor.ReferenceP2HexSupply.minimal_hexagon_pair",
+      "receipt": "p2-hex-collar-supply-measurements.json",
+      "audit_roots": 13,
+      "audited_declarations": 18727,
+      "original_repair_roots": [
+        3,
+        6,
+        20
+      ],
+      "generic_geometry_uses_original_repairs": false,
+      "literal_cyclic_quiz_readings_and_common_edge_proved": true,
+      "large_neighbour_alternative_explicit": true,
+      "pair_may_reproduce_or_overlap_original": true,
+      "new_disjoint_site_inside_marked_region_supplied": false,
+      "universal_strict_descent_proved": false,
+      "proof_frontend_seconds": 3.343,
+      "audit_frontend_seconds": 3.896,
+      "new_graph_inputs": 0,
+      "new_colouring_class_or_history_search": false,
+      "P2_proved": false,
+      "P2_refuted": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Parity-only P2 transport supply fails on one saved second choice",
       "classification": "Independent physical program replay; not a counterexample to existential or minimum-constrained relocation",
       "receipt": "p2-relocation-supply-measurements.json",

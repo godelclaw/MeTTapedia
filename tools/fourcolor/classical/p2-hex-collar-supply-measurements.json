@@ -1,0 +1,87 @@
+{
+  "classification": "Kernel-checked local geometric supply alternative; weak P2 unresolved",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "theorems": {
+    "generic": "FourColor.ReferenceP2HexSupply.pentagon_has_partner",
+    "literal_actual_edge": "FourColor.ReferenceP2HexSupply.minimal_hexagon_pair",
+    "larger_face_alternative": "FourColor.ReferenceP2HexSupply.minimal_site_or_large"
+  },
+  "statement": "In a reference minimal counterexample, a pentagonal neighbour of a hexagon whose six neighbours have degree at most six has a pentagonal partner in a consecutive collar position. The proof returns the actual common edge. Failure of the degree bound supplies a specific neighbour of degree at least seven.",
+  "generic_collar_assumptions": [
+    "plain cubic hypermap",
+    "central arity six",
+    "six cyclic neighbour arities five or six",
+    "specified pentagonal neighbour",
+    "quizzes 3,6,20 absent at every dart"
+  ],
+  "minimal_map_hypotheses_supplied": [
+    "plain",
+    "cubic",
+    "minimum face arity five",
+    "three actual retained-quiz exclusions"
+  ],
+  "original_repair_roots": [
+    3,
+    6,
+    20
+  ],
+  "all_original_repair_roots_already_retained": true,
+  "generic_geometry_uses_original_repairs": false,
+  "recognition_metadata": "Existing theQuizzes_eq retains the full source catalogue correspondence; no metadata compression claimed",
+  "audit": {
+    "roots": 13,
+    "declarations": 18727,
+    "standard_axioms_only": true,
+    "P2_law_dependency": false,
+    "complete_four_colour_dependency": false,
+    "unretained_repair_dependency": false
+  },
+  "kernel_replay": {
+    "target": "kernelReferenceP2HexSupply",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.ReferenceP2HexSupply",
+        "source_sha256": "dbe898acf0468f5f8551b418538bb2fc48d5a5bc302575458c6b0e3d1ad4a6bd",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.343,
+        "olean_bytes": 298400,
+        "olean_sha256": "81f9100e34583ce062b2ae07813ee8b6b58877d820c273a8df0649ebfd652e9f"
+      },
+      {
+        "module": "MettapediaFourColor.ReferenceP2HexSupplyAudit",
+        "source_sha256": "c01ffbcc3e660bbaa4ff4d05e784ac294dc50266f3bbb4567ee9d8d4d04f48b5",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.896,
+        "olean_bytes": 3336,
+        "olean_sha256": "a096713ce9f3e53f84be27be080a4a5780e9b750cc481bef44b98cb1a29180e5"
+      }
+    ]
+  },
+  "scope": {
+    "requires_zero_final_discharging_charge": false,
+    "new_site_distinct_from_original_supplied": false,
+    "site_inside_marked_region_supplied": false,
+    "disjoint_eight_vertex_cores_supplied": false,
+    "intermediate_shared_colouring_word_supplied": false,
+    "within_old_matching_residual_excluded": false,
+    "compatible_relocation_supplied_by_this_law": false,
+    "universal_strict_descent_proved": false
+  },
+  "consumer_mismatch": "The supplied P2 may reproduce or overlap an old pair. The existing twelve-contact transport requires disjoint cores and its actual intermediate field.",
+  "new_graph_inputs": 0,
+  "new_colouring_class_or_history_search": false,
+  "new_large_data_table": false,
+  "P2_proved": false,
+  "P2_refuted": false,
+  "catalogue_entries_removed": 0,
+  "original_certificate_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0
+}
