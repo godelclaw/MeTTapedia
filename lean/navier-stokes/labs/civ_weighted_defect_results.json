@@ -22,6 +22,14 @@
     "steady_fixture_lifted_divergence": true,
     "steady_fixture_missing_divergence_source": true,
     "steady_fixture_zero_divergence_shortcut_fails": true,
+    "gaussian_swirl_physical_divergence": true,
+    "gaussian_swirl_unforced_momentum_0": true,
+    "gaussian_swirl_unforced_momentum_1": true,
+    "gaussian_swirl_unforced_momentum_2": true,
+    "gaussian_swirl_initial_axis_coefficient": true,
+    "gaussian_swirl_initial_axis_derivative": true,
+    "gaussian_swirl_initial_critical_radius": true,
+    "gaussian_swirl_initial_speed_at_critical_radius": true,
     "linear_circulation_barrier": true,
     "linear_initial_bound": true,
     "quadratic_barrier_operator": true,
@@ -53,7 +61,7 @@
     "scaled_gradient_CKN_power": true,
     "scaled_gradient_CKN_vanishes": true
   },
-  "check_count": 51,
+  "check_count": 59,
   "kinematic_profile_is_not_claimed_NS": true,
   "kinematic_force_fixture_is_not_claimed_NS_history": true,
   "steady_unforced_fixture": {
@@ -65,6 +73,16 @@
     "pressure": "-beta0**2*(x*x+y*y)/2-2*beta0**2*z*z-2*nu*q0*z",
     "scope": "Exact smooth steady unforced NS identity for positive viscosity. Nontrivial members have infinite whole-space energy; this is a local divergence check, not global regularity data."
   },
+  "gaussian_swirl_unforced_fixture": {
+    "width": "1+4*nu*Ng**2*tg",
+    "velocity": [
+      "-Ng*y*exp(-Ng**2*(x*x+y*y)/width)/width**2",
+      "Ng*x*exp(-Ng**2*(x*x+y*y)/width)/width**2",
+      "0"
+    ],
+    "pressure": "-exp(-2*Ng**2*(x*x+y*y)/width)/(4*width**3)",
+    "scope": "Actual smooth unforced viscous NS column for tg>=0 and nu>0. The z-independent column has infinite whole-space energy. Uniform initial speed does not bound initial swirl/r at the axis. This tests the need for a radial derivative, not the full CIV criterion."
+  },
   "kinematic_scaling_exponents": {
     "velocity": "-1/4",
     "gradient": "-3/4",
@@ -74,6 +92,6 @@
     "weighted_defect": "1/4"
   },
   "conditional_exponent_upper": "197121/8388608",
-  "checker_sha256": "5ae99d28f8ed8f466af161aa030b3bacab4166f6f85d005444e79d348f6c57b8",
+  "checker_sha256": "4921531ef1f0a8d183946215c5ab53f2701e70ac978f963bc25bb18b3b85ba53",
   "formal_scope": "Exact finite identities only. The PDE argument is analytic; no Lean certificate for the weighted-defect criterion."
 }

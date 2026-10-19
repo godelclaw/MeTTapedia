@@ -271,10 +271,32 @@ force has the cubic normalization required above. The original mean and
 its force are locally equivariant, and original incompressibility gives
 incompressibility of this same mean. Viscosity is normalized to one.
 
-Local cylindrical profile construction, transfer of the original CIV
-component bounds and physical-domain membership to sampled rectangles,
-both limiting-geometry comparison applications and full-fluid local
-regularity remain separate formal steps. The conditional robust
+`CIVOriginalRescaling` puts every fixed closed rescaled rectangle inside
+the original physical cylinder eventually, with the rectangle fixed
+before the index is chosen and with a positive boundary margin for its
+centres. Both strict inequalities `0 < h < 1/2` have distinct roles:
+`delta` and the physical axial scale must tend to zero. The SAME local
+unforced equation and exact essential weighted-defect bound then give
+`lambda^3 |F| <= epsilon^2/(b sqrt(b))` throughout that rectangle.
+The constant is independent of its radius and time depth. The lifted
+weak-force sample is identified with that same physical sample.
+`CIVComponentRescaling` transfers genuine component derivatives through
+order two, including both mixed orders and swirl. Its inputs are the
+original local Cartesian C2 field and the full anisotropic component
+bounds; radial velocity has amplitude `lambda`, axial velocity and swirl
+have amplitude `lambda delta`. No derivative array is postulated for a
+separately chosen rescaled field. Local equivariance supplies the actual
+mean swirl's zero trace on the axis.
+`CIVSwirlAxisBound` derives the required coefficient bound for swirl
+divided by radius from its first radial derivative and zero axis trace.
+For reconstructed smooth profiles it gives the local squared-coefficient
+bound, including the axis, consumed by the existing quadratic swirl-source
+limit. The reconstruction must agree with the actual swirl on a
+neighbourhood; pointwise value matching alone is insufficient.
+
+Local smooth cylindrical profile reconstruction, its equation and germ
+matching, both limiting-geometry comparison applications and full-fluid
+local regularity remain separate formal steps. The conditional robust
 criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.

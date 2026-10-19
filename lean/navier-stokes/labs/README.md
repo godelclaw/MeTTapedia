@@ -75301,7 +75301,7 @@ localized diffusion with a universal principal constant. Its finite
 annular stock contains all cutoff dependence. The resulting enstrophy
 power has exponent below `1/16`, so scaled local dissipation tends to zero.
 
-`civ_weighted_defect.py` checks 51 exact identities, scaling exponents and
+`civ_weighted_defect.py` checks 59 exact identities, scaling exponents and
 bookkeeping inequalities. The checked [result](civ_weighted_defect_results.json)
 contains the source hash. It builds on the cylindrical identities already
 checked by `civ_geometry.py`; neither script certifies PDE compactness,
@@ -75320,6 +75320,25 @@ correction. Omitting it gives a weak-equation error `2bq integral phi`.
 Nontrivial members have infinite whole-space energy; this is an actual
 local smooth-flow check, not admissible global regularity data or a
 singularity construction.
+
+An additional actual unforced viscous history tests the axis estimate.
+For `N>0`, `nu>0`, `t>=0`, write
+
+    d = 1 + 4 nu N² t,
+    u = N d^(-2) exp(-N²(x²+y²)/d) (-y, x, 0),
+    p = -exp(-2N²(x²+y²)/d)/(4d³).
+
+The checker verifies divergence and all three unforced momentum equations.
+Initially its maximum speed is `exp(-1/2)/sqrt(2)`, independent of `N`,
+but swirl divided by radius at the axis and its first radial derivative
+equal `N`. Thus a uniform swirl-velocity bound cannot replace the radial
+derivative input used in `CIVSwirlAxisBound`. Diffusion subsequently
+decreases this coefficient. The column is independent of the axial
+coordinate and has infinite whole-space energy. It is a local smooth-flow
+check, not admissible global regularity data, a singularity construction,
+or a counterexample to the full weighted-defect criterion. These
+time-dependent NS identities are symbolically checked, not newly
+Lean-certified.
 
 ### Adversarial fixtures
 

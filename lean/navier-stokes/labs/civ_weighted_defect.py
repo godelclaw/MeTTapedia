@@ -96,6 +96,39 @@ def run():
     assert missing_correction.subs({beta0: 1, q0: 1}) == 2
     checks['steady_fixture_zero_divergence_shortcut_fails'] = True
 
+    # An actual unforced viscous Gaussian swirl column. Its initial speed
+    # has a maximum independent of Ng, while swirl/r and its radial
+    # derivative at the axis equal Ng. Thus velocity amplitude alone
+    # cannot replace the first-derivative input of the swirl-source price.
+    # The column is independent of z and has infinite whole-space energy;
+    # these are local smooth NS identities, not global regularity data.
+    tg, Ng = s.symbols('tg Ng', positive=True)
+    width = 1 + 4*nu*Ng**2*tg
+    ga = Ng/width**2
+    gq = Ng**2/width
+    factor = ga*s.exp(-gq*(x*x+y*y))
+    gaussian_swirl = s.Matrix([-y*factor, x*factor, 0])
+    gaussian_pressure = -ga**2*s.exp(-2*gq*(x*x+y*y))/(4*gq)
+    gaussian_jacobian = gaussian_swirl.jacobian(coords)
+    gaussian_laplacian = s.Matrix([
+        sum(s.diff(component, coordinate, 2) for coordinate in coords)
+        for component in gaussian_swirl
+    ])
+    gaussian_momentum = (gaussian_swirl.diff(tg)
+                         + gaussian_jacobian*gaussian_swirl
+                         - nu*gaussian_laplacian
+                         + s.Matrix([s.diff(gaussian_pressure, coordinate) for coordinate in coords]))
+    check('gaussian_swirl_physical_divergence', s.trace(gaussian_jacobian))
+    for i in range(3):
+        check(f'gaussian_swirl_unforced_momentum_{i}', gaussian_momentum[i])
+    initial_swirl = Ng*R*s.exp(-Ng**2*R**2)
+    check('gaussian_swirl_initial_axis_coefficient', s.limit(initial_swirl/R, R, 0)-Ng)
+    check('gaussian_swirl_initial_axis_derivative', s.diff(initial_swirl,R).subs(R,0)-Ng)
+    critical_radius = 1/(s.sqrt(2)*Ng)
+    check('gaussian_swirl_initial_critical_radius', s.diff(initial_swirl,R).subs(R,critical_radius))
+    check('gaussian_swirl_initial_speed_at_critical_radius',
+          initial_swirl.subs(R,critical_radius)-s.exp(-s.Rational(1,2))/s.sqrt(2))
+
     # Direct PRELIMIT circulation barrier: no comparison for an unknown weak limit.
     T, Cv, Cw, C, hp = s.symbols('T Cv Cw C hp', positive=True)
     V, W = s.symbols('V W', real=True)
@@ -253,6 +286,16 @@ def run():
             'scope': ('Exact smooth steady unforced NS identity for positive viscosity. '
                       'Nontrivial members have infinite whole-space energy; '
                       'this is a local divergence check, not global regularity data.'),
+        },
+        'gaussian_swirl_unforced_fixture': {
+            'width': '1+4*nu*Ng**2*tg',
+            'velocity': ['-Ng*y*exp(-Ng**2*(x*x+y*y)/width)/width**2',
+                         'Ng*x*exp(-Ng**2*(x*x+y*y)/width)/width**2', '0'],
+            'pressure': '-exp(-2*Ng**2*(x*x+y*y)/width)/(4*width**3)',
+            'scope': ('Actual smooth unforced viscous NS column for tg>=0 and nu>0. '
+                      'The z-independent column has infinite whole-space energy. '
+                      'Uniform initial speed does not bound initial swirl/r at the axis. '
+                      'This tests the need for a radial derivative, not the full CIV criterion.'),
         },
         'kinematic_scaling_exponents': {k:str(v) for k,v in exponents.items()},
         'conditional_exponent_upper': str(coefficient_upper),
