@@ -208,6 +208,28 @@ global minimum or trapped witness. Uniform supply of the second site and
 the three routes, and a general strict-descent law, remain open. No new
 unconditional coverage or certificate saving is credited.
 
+The [cross-hole selector](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2CrossHoleExchange.lean)
+extends the last exchange to arbitrary finite cubic twelve-port tangles
+with the same intermediate boundary word. The two old active contacts have
+distinct partners. If they meet the new hole, selecting between them avoids
+its terminal contact and fills the old rim. The new site is then in the
+checked finishing domain or has a canonical path word under one of two
+explicit port readings. Otherwise their old-to-old pairing is retained as
+an unresolved branch. The proof switches one whole current component and
+keeps the shared final field; it does not select independent marginals.
+
+The [native consumer](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2CrossHoleNative.lean)
+checks all 75 common edges, their incidences, the current proper field and
+the actual crossing. Its fifteen-root audit checks 10,920 declarations,
+with standard axioms and no original repair certificate or complete Four
+Colour dependency. The uniform theorem checks in about four seconds, the
+native representation in fifteen seconds and its audit in five seconds.
+The [replay](check_p2_cross_hole_exchange.py) checks the same source and final
+field without a colouring-class search. Geometric supply of the second
+site and intermediate word, admission of the alternative reflected reading,
+and universal strict descent are still unproved. No coverage saving is
+credited by this transport law.
+
 The [exchange-progress consumers](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean)
 separate two requirements. First, arbitrary proper interior recolouring
 cannot finish while all four middle ports keep their canonical colours:

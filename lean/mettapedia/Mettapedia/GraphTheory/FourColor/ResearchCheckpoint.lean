@@ -11,6 +11,7 @@ import Mettapedia.GraphTheory.FourColor.L0OriginalMinimumSupplyAudit
 import Mettapedia.GraphTheory.FourColor.CyclicSixCutLeafAudit
 import Mettapedia.GraphTheory.FourColor.L0ExchangeProgressAudit
 import Mettapedia.GraphTheory.FourColor.P2DefectRelocationAudit
+import Mettapedia.GraphTheory.FourColor.P2CrossHoleExchangeAudit
 import Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit
 import Mettapedia.GraphTheory.FourColor.SphericalCubicEndpointSimplicityAudit
 import Mettapedia.GraphTheory.FourColor.L0PentagonPairRecognitionAudit
@@ -1644,4 +1645,14 @@ source region. The example contains retained configurations and is not a
 minimum or trapped witness. No universal site supply, route supply or
 strict-descent theorem is asserted; the 62-certificate endpoint remains
 conditional on weak P2.
+
+The cross-hole selector now applies to arbitrary finite cubic twelve-port
+tangles with the specified intermediate word. It reads the one current
+red/purple mate. Either that mate pairs the two old contacts together, an
+explicit residual, or one selected maximal component fills the old rim
+and makes the new site Ready or canonically path-colourable in one of two
+ordered readings. The native consumer supplies the word and crossing from
+the complete shared incidence field; every retained edge and incidence is
+checked. General geometric admission of the alternative reading, supply
+of the intermediate word and strict marked-area descent remain open.
 -/
