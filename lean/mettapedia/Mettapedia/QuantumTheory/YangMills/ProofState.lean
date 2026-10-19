@@ -38,6 +38,9 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFlat
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizer
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGauge
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLimit
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCurvature
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1089,7 +1092,7 @@ def yangMillsAveragedKernelTransportNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-kernel-transport"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "SU2WilsonAveragedKernel defines the positive quaternion-center Haar density, retaining its exact field-dependent normalizer Z. Positivity, joint continuity, normalization and left/right frame covariance hold even at center zero. SU2WilsonAveragedPaths supplies coordinate-ordered common-endpoint paths, their exact group gauge covariance and a continuous sixteen-path quaternion mean of norm at most one. SU2WilsonAveragedBlock normalizes the product kernel against actual product Haar, fixes s=alpha*beta for the Wilson instance, defines the fine, coarse, joint and conditional probability laws, and proves that the two joint-law marginals are exactly the original fine and generated coarse measures. covariance_laws and wilson_covariance_tower retain the full conditional covariance, including the block noise. Reverse Haar normalization is kept as an explicit generated reference interaction with absolute bound 2*s*card(links), for nonnegative s. SU2WilsonAveragedChain defines every finite chain as a route of actual weighted-state maps, preserves partitions and transported expectations, and proves its signed covariance ledger and all-depth absolute covariance budget. The original physical beta*Vp marks retain the existing volume-independent nonspatial Wilson moment budget."
+  evidence := "SU2WilsonAveragedKernel defines the positive quaternion-center Haar density, retaining its exact field-dependent normalizer Z. Positivity, joint continuity, normalization and left/right frame covariance hold even at center zero. SU2WilsonAveragedPaths supplies coordinate-ordered common-endpoint paths, their exact group gauge covariance and a continuous sixteen-path quaternion mean of norm at most one. SU2WilsonAveragedBlock normalizes the product kernel against actual product Haar, fixes s=alpha*beta for the Wilson instance, defines the fine, coarse, joint and conditional probability laws, and proves that the two joint-law marginals are exactly the original fine and generated coarse measures. covariance_laws and wilson_covariance_tower retain the full conditional covariance, including the block noise. Reverse Haar normalization is kept as an explicit generated reference interaction with absolute bound 2*s*card(links), for nonnegative s. SU2WilsonAveragedChain defines every finite chain as a route of actual weighted-state maps, preserves partitions and transported expectations, and proves its signed covariance ledger and all-depth absolute covariance budget. The original physical beta*Vp marks retain the existing volume-independent nonspatial Wilson moment budget. SU2WilsonAveragedGauge proves exact rooted product-Haar reduction for the actual averaged density and full gauge invariance of every finite generated chain. Four auxiliary ordered products and forty-five co-tree links per cell remain integrated; the auxiliary products are not the prescribed averaged field."
   nextObligation := "The actual path linearization and its volume-uniform Maxwell-plus-block gap are now proved. Transfer the full-cell Maxwell comparison to depth-uniform nonlinear classical stability, retaining the normalizer and zero-center region. The reference-interaction bound is extensive and supplies no spatial mixing estimate. Spatial control under the new conditional laws, weak-to-strong entrance and continuum construction remain separate."
 
 /-- A volume-independent gap for the actual common-endpoint path derivative. -/
@@ -1106,8 +1109,8 @@ def yangMillsAveragedClassicalCostNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-classical-cost-witnesses"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "SU2WilsonAveragedClassical proves sum meanDefect<=1024*Sfine and sum(1-norm(mean)^2)<=2048*Sfine. One zero quaternion center forces Sfine>=1/1024, uniformly in volume, for one integration step. The actual relative kernel logarithm lies between s*(norm(q)-pairing(v,q)) and this quantity plus c(s)=s-log Z(s,1), for nonnegative s and centers in the unit ball. The proved one-link thermal bound gives c(s)<=2+8*log(s) for s>=1 and c(s)<=2+16*sqrt(s) for s>=0. SU2WilsonAveragedLaplace integrates the actual normalized kernels over every finite product-Haar history, exactly recovering the existing generated chain density. Its normalized joint cost lies between beta*H and beta*H+N*c(alpha*beta), with H the finest Wilson action plus every intermediate soft mismatch and N the explicit total number of coarse links. Every supplied history gives G(V)/beta<=H(V,h)+epsilon at sufficiently large beta. This threshold may depend on volume, depth, terminal field and history. Arbitrarily cheap histories for a fixed terminal field would refute any positive all-depth eventual free-energy barrier; the theorem does not supply such histories. SU2WilsonQuarticModes refutes a local upper bound of Wilson action by linear Maxwell curl energy alone: arbitrarily small constant noncommuting logarithms have zero linear curl but positive quartic action. SU2WilsonAveragedHomogeneous retains that sector in the actual ordered mean. For finest homogeneous link potentials at most 4^(-J)/32 it constructs an actual depth-J Haar-history configuration with zero leading soft mismatch and 19/24*Sfinest<=Scoarse<=Sfinest. An explicit noncommuting family has Scoarse>=19*card(Site 4 n)/49152 at every depth. The constants precede volume and depth, while the required finest input radius shrinks with depth. These are constructed classical histories, not a lower bound after Haar integration; finite-beta normalizer corrections remain explicit."
-  nextObligation := "Prove a positive depth-uniform lower comparison or construct an actual nonlinear cheap-history family. The one-step zero-center bound cannot be iterated with a fixed loss and called uniform. The finite-history upper witness theorem neither proves the requested coercive lower bound nor supplies a volume-uniform coupling threshold. Control minimizing histories, nonlinear scale errors and entropy under the actual kernel law. Spatial estimates, weak-to-strong entrance and continuum construction remain separate."
+  evidence := "SU2WilsonAveragedClassical proves sum meanDefect<=1024*Sfine and sum(1-norm(mean)^2)<=2048*Sfine. One zero quaternion center forces Sfine>=1/1024, uniformly in volume, for one integration step. The actual relative kernel logarithm lies between s*(norm(q)-pairing(v,q)) and this quantity plus c(s)=s-log Z(s,1), for nonnegative s and centers in the unit ball. The proved one-link thermal bound gives c(s)<=2+8*log(s) for s>=1 and c(s)<=2+16*sqrt(s) for s>=0. SU2WilsonAveragedLaplace integrates the actual normalized kernels over every finite product-Haar history, exactly recovering the existing generated chain density. Its normalized joint cost lies between beta*H and beta*H+N*c(alpha*beta), with H the finest Wilson action plus every intermediate soft mismatch and N the explicit total number of coarse links. Every supplied history gives G(V)/beta<=H(V,h)+epsilon at sufficiently large beta. This threshold may depend on volume, depth, terminal field and history. Arbitrarily cheap histories for a fixed terminal field would refute any positive all-depth eventual free-energy barrier; the theorem does not supply such histories. SU2WilsonQuarticModes refutes a local upper bound of Wilson action by linear Maxwell curl energy alone: arbitrarily small constant noncommuting logarithms have zero linear curl but positive quartic action. SU2WilsonAveragedHomogeneous retains that sector in the actual ordered mean. For finest homogeneous link potentials at most 4^(-J)/32 it constructs an actual depth-J Haar-history configuration with zero leading soft mismatch and 19/24*Sfinest<=Scoarse<=Sfinest. An explicit noncommuting family has Scoarse>=19*card(Site 4 n)/49152 at every depth. The constants precede volume and depth, while the required finest input radius shrinks with depth. These are constructed classical histories, not a lower bound after Haar integration; finite-beta normalizer corrections remain explicit. SU2WilsonAveragedLimit proves G(V)/beta tends to the attained minimum of the actual history cost for each fixed finite volume, depth and terminal field, with alpha>=0. This is a pointwise limit, without a volume-uniform threshold or a Haar prefactor. WilsonBianchi proves the exact ordered six-face identity, norm(skew(q))^2=V(q)*(2-V(q)), and a relative compatibility error at most 1296*epsilon times the actual imaginary-curvature energy under 0<=epsilon<=1. SU2WilsonAveragedJets identifies the leading actual polar-block and soft-history response, with rate alpha/(alpha+32) before volume and depth; the limits follow the fixed finite geometry and tangent data. Its pure-gradient quartic commutator witness is nonzero on the fine lattice, without a uniform finite-radius remainder claim. SU2WilsonAveragedCurvature.action_comparison proves sqrt(Scoarse(V))<=(1+65536*sqrt(epsilon))*sqrt(Sfine(U))+8*sqrt(softPenalty(V,U)) whenever all fine plaquette potentials are at most epsilon>=0, with constants before volume and both fields. It uses every actual ordered path, all six centered pair terms and the exact four-face rectangle. The actual polar block has zero soft penalty. Local epsilon<=1/4096 also keeps every mean norm at least one half and gives the actual joint-cost error 0<=C-beta*H<=16384*Sfine for alpha*beta>=0, without a small total-action premise. These are one-step finite-field bounds. Summability along minimizing histories, the deep zero-center barrier and relative integrated Haar entropy remain open."
+  nextObligation := "Prove a positive depth-uniform lower comparison or construct an actual nonlinear cheap-history family. The proved one-step curvature bound has factor 1+65536*sqrt(epsilon); control a summable sequence of local curvature radii or prove a cancellation that pays this loss. A fixed per-level loss cannot be called uniform. The finite-history upper witness theorem neither proves the requested coercive lower bound nor supplies a volume-uniform coupling threshold. Control minimizing histories, nonlinear scale errors and entropy under the actual kernel law. Spatial estimates, weak-to-strong entrance and continuum construction remain separate."
 
 /-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
 def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
@@ -2830,6 +2833,42 @@ theorem currentYangMillsAveragedNonzeroHistory_packet :
 
 #print axioms currentYangMillsAveragedHomogeneous_packet
 #print axioms currentYangMillsAveragedNonzeroHistory_packet
+
+/-- The actual finite-field curvature comparison, with constants before volume. -/
+theorem currentYangMillsAveragedCurvature_packet :
+    ∀ (n : ℕ) (ε : ℝ), 0≤ε → ∀ (U : Field (doubleIndex n)),
+      (∀ p : Plaquette 4 (doubleIndex n),
+        SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i)))≤ε) →
+      ∀ V : Field n,
+        Real.sqrt (SU2WilsonAssembly.ScaleTwo.totalAction n V)≤
+          (1+65536*Real.sqrt ε)*Real.sqrt (SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U)+
+            8*Real.sqrt (SU2WilsonAveragedClassical.softPenalty V U) :=
+  fun _ _ hε U hU => SU2WilsonAveragedCurvature.action_comparison U hε hU
+
+/-- Local plaquette control suffices for the actual normalized joint-cost budget. -/
+theorem currentYangMillsAveragedLocalNormalizer_packet :
+    ∀ (α β ε : ℝ), 0≤α*β → 0≤ε → ε≤1/4096 →
+      ∀ (n : ℕ) (V : Field n) (U : Field (doubleIndex n)),
+        (∀ p : Plaquette 4 (doubleIndex n),
+          SU2WilsonBlockIntegration.potential (holonomy (fun i => U (linkAt p i)))≤ε) →
+        0≤SU2WilsonAveragedClassical.jointCost β α V U-
+            β*SU2WilsonAveragedClassical.classicalAction α V U ∧
+          SU2WilsonAveragedClassical.jointCost β α V U-
+            β*SU2WilsonAveragedClassical.classicalAction α V U≤
+              16384*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U :=
+  fun _ _ _ hs hε hε1 _ V U hU =>
+    SU2WilsonAveragedCurvature.jointCost_error_of_plaquette_le hs hε hε1 V U hU
+
+/-- The zero-temperature limit follows each fixed finite geometry and field. -/
+theorem currentYangMillsAveragedVariationalLimit_packet :
+    ∀ (n j : ℕ) (α : ℝ), 0≤α → ∀ V : Field n,
+      Filter.Tendsto (fun β : ℝ => SU2WilsonAveragedLaplace.generatedFreeEnergy n j β α V/β)
+        Filter.atTop (nhds (SU2WilsonAveragedLimit.minimumAction n j α V)) :=
+  fun n j _ hα V => SU2WilsonAveragedLimit.tendsto_generatedFreeEnergy_div n j hα V
+
+#print axioms currentYangMillsAveragedCurvature_packet
+#print axioms currentYangMillsAveragedLocalNormalizer_packet
+#print axioms currentYangMillsAveragedVariationalLimit_packet
 
 end AveragedClassicalCost
 

@@ -539,6 +539,23 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedNormalizer.historyCost_error
 #check SU2WilsonAveragedNormalizer.tendsto_kernel_correction_zero
 
+#check currentYangMillsAveragedCurvature_packet
+#check currentYangMillsAveragedLocalNormalizer_packet
+#check currentYangMillsAveragedVariationalLimit_packet
+#check SU2WilsonAveragedGauge.integral_rooted
+#check SU2WilsonAveragedGauge.chain_density_gauge
+#check SU2WilsonAveragedLimit.tendsto_generatedFreeEnergy_div
+#check WilsonBianchi.product_orientedFaces
+#check WilsonBianchi.norm_skew_potential
+#check WilsonBianchi.covariant_bianchi_relative
+#check SU2WilsonAveragedJets.gradient_quartic_limit
+#check SU2WilsonAveragedJets.gradient_quartic_transport
+#check SU2WilsonAveragedJets.history_scaled_coercivity
+#check SU2WilsonAveragedCurvature.action_comparison
+#check SU2WilsonAveragedCurvature.action_block_le
+#check SU2WilsonAveragedCurvature.norm_mean_ge_half
+#check SU2WilsonAveragedCurvature.jointCost_error_of_plaquette_le
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
