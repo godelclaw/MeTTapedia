@@ -407,14 +407,41 @@ Reynolds force are retained. No uniform force-derivative bound is assumed
 or concluded. A finite defect bound suffices for this preterminal step;
 the separate full-fluid regularity target retains its smallness condition.
 
-Lifting the actual off-axis equation into the tested weak interface,
-removing the axis with its internally generated curl force, both
-limiting-geometry comparison applications and full-fluid local regularity
-remain formal steps. The lifted drift has divergence `2 V/R`; radial
-diffusion survives while axial diffusion vanishes. The limit is not an
-ancient NS momentum solution. Smooth composition with a square root at zero
-is not asserted. The conditional robust criterion itself is not yet
-Lean-certified.
+`CIVOffAxisProfiles` constructs a common smooth radial-energy extension
+for each fixed compact off-axis test. It reconstructs the actual raw
+observations on open neighbourhoods of that support; no smooth square-root
+composition at zero or cutoff-independent extension derivatives are
+assumed. Every compact off-axis support supplies a strict positive
+threshold. `CIVOffAxisTransport` proves that genuine first and second
+derivatives, the complete scalar operator and physical cylindrical
+divergence commute with this construction.
+`CIVRawLiftEquation` identifies the trace of the actual lifted drift's
+derivatives and derives the tested weak identity for arbitrary compact
+off-axis tests. Physical incompressibility leaves divergence `2 V/R`.
+`CIVActualMeanWeakEquation` obtains that identity from the same actual
+mean velocity, canonical mean pressure and internal Reynolds force.
+
+`CIVRawCurlForce` reconstructs both force components from one Cartesian
+force and identifies their source with the actual normalized curl. The
+weak price is `K (delta^2 axialCost + delta radialCost)` from the cubic
+amplitude `lambda^3 |F| <= K`; no force-derivative bound appears.
+`CIVActualCurlForceLimit` proves vanishing of the normalized curl-force
+distribution in space-time on each fixed off-axis test. Bounds may hold only eventually,
+and all prelimit source pairings are finite. It derives smoothness and
+equivariance for the internally generated force from the same velocity.
+`CIVPrelimitWeakEquation` combines these results for the SAME supplied
+exhausting representatives of the original local unforced fluid, using
+its original spatial pressure regularity, incompressibility and exact
+essential weighted defect. Its tested PDE and actual curl-force limit are
+conclusions, not independent scalar or force histories.
+
+Uniform removal of the axis cutoff, both limiting-geometry comparison
+applications and full-fluid local regularity remain formal steps. The
+index limit is taken first with the cutoff fixed; extension derivatives
+may depend on that cutoff. The next axis estimate must use the original
+cutoff-independent scalar and drift bounds. Radial diffusion survives
+while axial diffusion vanishes. The limit is not an ancient NS momentum
+solution. The conditional robust criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
