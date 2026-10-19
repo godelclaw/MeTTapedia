@@ -67,6 +67,30 @@
   },
   "experiments": [
     {
+      "name": "Local pentagonal density with the actual large-face alternative",
+      "classification": "Kernel-checked geometric supply on reference minimal maps; no P2 closure",
+      "receipt": "p2-density-supply-measurements.json",
+      "central_face_lengths": [
+        5,
+        6
+      ],
+      "pentagonal_incidence_threshold": 3,
+      "global_five_six_assumption_removed": true,
+      "chosen_face_shared_dart_and_both_flanks_retained": true,
+      "large_adjacent_face_lower_bound": 7,
+      "original_configuration_repair_roots": 0,
+      "shared_diamond_profile_retained": true,
+      "audit_roots": 9,
+      "audit_declarations": 32955,
+      "new_finite_certificates": 0,
+      "new_disjoint_site_supplied": false,
+      "uniform_strict_descent_proved": false,
+      "P2_proved": false,
+      "catalogue_entries_removed": 0,
+      "original_certificate_dependencies_removed": 0,
+      "kernel_seconds_saved_credited": 0
+    },
+    {
       "name": "Adversarial P2 transport rank and compatible output-component normalization",
       "classification": "Independent native program checks; immediate descent fails but a supplied extra actual component restores strict descent",
       "receipt": "p2-transport-rank-measurements.json",
@@ -97,7 +121,12 @@
         4,
         4
       ],
-      "least_closed_RP_output_ranks_over_four_source_choices": [4, 11, 16, 11],
+      "least_closed_RP_output_ranks_over_four_source_choices": [
+        4,
+        11,
+        16,
+        11
+      ],
       "all_four_sources_have_forced_canonical_input_mates": true,
       "one_output_has_no_closed_RP_component": true,
       "arbitrary_source_closed_output_normalization_refuted": true,

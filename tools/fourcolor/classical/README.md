@@ -133,6 +133,24 @@ while the existing two-hole transport requires disjoint cores. Compatible
 relocation and strict marked-area decrease remain open. No coverage or
 certificate saving is credited.
 
+The [local density alternative](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceP2DensitySupply.lean)
+removes a separate global five/six assumption. Three pentagonal incidences
+at one five- or six-sided face supply a flanked edge on that same face.
+If its opposite face has length five or six, one of the existing diamond
+reductions applies. Otherwise the proof retains that actual opposite face
+of length at least seven and its two pentagonal flanks. Minimality supplies
+the face lower bound and excludes the reduction branch on the original
+reference map; no catalogue repair or complete Four Colour endpoint is used.
+
+The corresponding density bound now needs only a bound of six on the
+chosen face's neighbours. Faces elsewhere may be arbitrarily long.
+The old global supplier and classifier reuse these local arguments.
+The [receipt](p2-density-supply-measurements.json) records the nine-root
+audit and complete classical regression. Run
+`lake build kernelReferenceP2DensitySupply`. The large-face branch remains
+an obstruction: it gives neither a new P2 site nor compatible transport or
+strict marked-area descent. No configuration saving is credited.
+
 An [overlap-transfer counterexample](check_p2_overlap_transfer.py) tests the
 missing interface directly on one preserved source. Two P2 sites share a
 pentagon and six core vertices. Their union has six contacts with the

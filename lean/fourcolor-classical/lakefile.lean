@@ -16,6 +16,21 @@ require FourColor from "../externals/fourcolor"
 
 lean_lib MettapediaFourColor
 
+/-- Replay the local density law and its actual large-face alternative. -/
+target kernelReferenceP2DensitySupply pkg : Unit := do
+  let env ← getAugmentedEnv
+  Job.async do
+    proc {
+      cmd := "python3"
+      args := #["../../tools/fourcolor/classical/replay_family.py",
+        "--reference", "../externals/fourcolor", "--mettapedia", "../mettapedia",
+        "--package", ".", "--output", ".lake/reference-p2-density-supply",
+        "--library-output", ".lake/build/lib/lean", "--modules",
+        "DiamondGeometricSupply", "DiamondGeometricSupplyAudit",
+        "ReferenceP2DensitySupply", "ReferenceP2DensitySupplyAudit"]
+      cwd := pkg.dir
+      env := env }
+
 /-- Replay the retained-quiz supply law for degree-six neighbourhoods. -/
 target kernelReferenceP2HexSupply pkg : Unit := do
   let env ← getAugmentedEnv

@@ -1,0 +1,110 @@
+{
+  "status": "Kernel-checked local density alternative on actual reference minimal maps",
+  "completed_utc": "2026-10-19T13:59:56.734811+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "modules": [
+    {
+      "module": "MettapediaFourColor.DiamondGeometricSupply",
+      "source_sha256": "fbf67a745e343f27a2c0fac4d550a0912e000da0b92448b591e2c5fdc78e1a36",
+      "exit_code": 0,
+      "frontend_wall_seconds": 50.625,
+      "olean_bytes": 411256,
+      "olean_sha256": "19f49c50b2b41ff59224278fa1f982749ee670260e64167a7e468f89cfa060ac"
+    },
+    {
+      "module": "MettapediaFourColor.DiamondGeometricSupplyAudit",
+      "source_sha256": "3cd6d4c103eef0898089ef99630687758dbb2c0f15ddb5d8950b44af2035e6e8",
+      "exit_code": 0,
+      "frontend_wall_seconds": 12.734,
+      "olean_bytes": 5120,
+      "olean_sha256": "048f5fecfd8af36bef22aea6b5b433ebb35746aaf796ec7d93d242ae87d61332"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceP2DensitySupply",
+      "source_sha256": "7000be026096ffe91672d8b0438109cac03c0fe20768186225695999be1a9da9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.211,
+      "olean_bytes": 39824,
+      "olean_sha256": "ac40ed36d3d0693de15d5e7aa15da477ae1a13e5dcf780283f72617c1681cd20"
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceP2DensitySupplyAudit",
+      "source_sha256": "bf4b64936941579cf9c2c5dcb9a302df175b2be2b0fc9bfdd5bd24f630651dfe",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.972,
+      "olean_bytes": 3272,
+      "olean_sha256": "53ad43511c10ab4630d5ea40564681d2f707cffd6b439b32d961d28461f1e0ac"
+    }
+  ],
+  "primitive": {
+    "module": "Mettapedia.GraphTheory.FourColor.PentagonalNeighbourSupply",
+    "source": "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalNeighbourSupply.lean",
+    "source_sha256": "24feca4363cf9fd5705c38d35ba43a3c842c3026a50750b203064ac5e6475a45",
+    "frontend_wall_seconds": 3.5
+  },
+  "theorem": "FourColor.ReferenceP2DensitySupply.large_neighbour_at_root",
+  "scope": {
+    "central_face_lengths": [
+      5,
+      6
+    ],
+    "pentagonal_incidence_threshold": 3,
+    "original_minimum_face_length": 5,
+    "all_other_face_lengths_globally_bounded": false,
+    "reduction_alternative": "One of the three existing physical diamond reductions",
+    "obstruction_alternative": "Actual shared dart on the chosen face, opposite face length >=7, both flanks pentagonal",
+    "minimal_map_consumer": "Minimality supplies the original face lower bound and eliminates the physical-reduction branch",
+    "local_bound_corollary": "If all neighbours of this face have length <=6, its pentagonal incidence count is <=2; other faces remain unrestricted",
+    "original_chosen_face_and_cyclic_positions_retained": true,
+    "large_neighbour_supplies_new_P2_site": false,
+    "compatible_relocation_supplied": false,
+    "strict_marked_descent_supplied": false,
+    "zero_final_discharge_charge_claimed": false
+  },
+  "audit": {
+    "roots": 9,
+    "declarations": 32955,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_repair_roots": 0,
+    "shared_diamond_profile_certificate_retained": true,
+    "original_complete_or_conditional_P2_endpoint_used": false
+  },
+  "proof_sharing": {
+    "old_global_flank_supplier_uses_new_local_supplier": true,
+    "old_global_classification_uses_new_local_classifier": true,
+    "new_finite_colour_certificates": 0,
+    "new_geometric_tables": 0,
+    "existing_cyclic_laws_reused": [
+      5,
+      6
+    ]
+  },
+  "checks": [
+    "kernelReferenceP2DensitySupply: four fresh module replays PASS",
+    "Existing eleven-root DiamondGeometricSupplyAudit PASS",
+    "New nine-root ReferenceP2DensitySupplyAudit PASS",
+    "FourColorLane ResearchCheckpoint PASS11747 jobs",
+    "kernelComplete fresh eleven-module replay PASS"
+  ],
+  "limitations": [
+    "The central-face density hypothesis is not supplied at every P2 obstruction.",
+    "No large-face elimination, new disjoint P2 core, route selection, locked-output rank bound or universal P2 law is proved."
+  ],
+  "baseline": {
+    "configurations": 633,
+    "original_repair_dependencies": 629,
+    "rules": 32
+  },
+  "conditional_consumer": {
+    "theorem": "FourColor.P2Replay62.fourColorTheorem_of_P2",
+    "repairs_retained": 62,
+    "P2_proved": false
+  },
+  "catalogue_entries_removed": 0,
+  "original_repair_dependencies_removed": 0,
+  "kernel_seconds_saved_credited": 0
+}

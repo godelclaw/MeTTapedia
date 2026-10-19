@@ -111,13 +111,26 @@ theorem neighbours_card_index (root : RS.D) (n : ℕ) (hn : size RS root = n) :
     refine ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, hv⟩
     simpa only [← indexEquiv_val RS root n hn, hv] using (Finset.mem_filter.mp hd).2
 
-/-- Local supply from three incidences. Distinct neighbouring faces are not
-assumed: the observation retains the actual positions on the facial cycle. -/
-theorem exists_flanked_of_three (hC : Cubic3 RS) (hs : ShortFaces RS)
-    (face : OrbitFace RS) (hthree : 2 < (neighbours RS face).card) :
-    ∃ d : RS.D, Flanked RS d := by
+private theorem face_pow (root : RS.D) (k : Nat) :
+    dartOrbitFace RS ((RS.phi ^ k) root) = dartOrbitFace RS root := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simpa only [pow_succ', Equiv.Perm.mul_apply] using
+      (dartOrbitFace_phi_eq RS ((RS.phi ^ k) root)).trans ih
+
+/-- Three incidences at one short face supply a flanked edge on that same
+face. All other face lengths are unrestricted; repeated incidences retain
+their actual cyclic positions. -/
+theorem exists_flanked_at_face (hC : Cubic3 RS)
+    (face : OrbitFace RS)
+    (short : (orbitFaceDarts RS face).card = 5 ∨ (orbitFaceDarts RS face).card = 6)
+    (hthree : 2 < (neighbours RS face).card) :
+    ∃ d : RS.D, dartOrbitFace RS d = face ∧ Flanked RS d := by
   obtain ⟨root, rfl⟩ := exists_dartOrbitFace_eq RS face
-  rcases hs root with h5 | h6
+  have localShort : size RS root = 5 ∨ size RS root = 6 := by
+    simpa only [orbitFaceDarts_dartOrbitFace_eq_faceOrbit, size] using short
+  rcases localShort with h5 | h6
   · let p (i : Fin 5) := (RS.phi ^ i.val) root
     have hp : (RS.phi ^ 5) root = root := by
       have hp := (phi_isCycleOn_faceOrbit RS root).pow_card_apply (RS.mem_faceOrbit_self root)
@@ -130,7 +143,7 @@ theorem exists_flanked_of_three (hC : Cubic3 RS) (hs : ShortFaces RS)
       simpa only [decide_eq_true_eq, p, neighbours_card_index RS root 5 h5] using hthree
     obtain ⟨i, hi, hj⟩ := gap_five _ hc
     simp only [decide_eq_true_eq] at hi hj
-    refine ⟨p (i + 1), ?_, ?_⟩
+    refine ⟨p (i + 1), face_pow RS root (i + 1).val, ?_, ?_⟩
     · simpa only [step, previous_flank RS hC] using hi
     · rw [← next_flank, ← step]
       simpa only [add_assoc, show (1 : Fin 5) + 1 = 2 from rfl] using hj
@@ -146,10 +159,20 @@ theorem exists_flanked_of_three (hC : Cubic3 RS) (hs : ShortFaces RS)
       simpa only [decide_eq_true_eq, p, neighbours_card_index RS root 6 h6] using hthree
     obtain ⟨i, hi, hj⟩ := gap_six _ hc
     simp only [decide_eq_true_eq] at hi hj
-    refine ⟨p (i + 1), ?_, ?_⟩
+    refine ⟨p (i + 1), face_pow RS root (i + 1).val, ?_, ?_⟩
     · simpa only [step, previous_flank RS hC] using hi
     · rw [← next_flank, ← step]
       simpa only [add_assoc, show (1 : Fin 6) + 1 = 2 from rfl] using hj
+
+/-- The global five/six hypothesis is a consumer of the local face law. -/
+theorem exists_flanked_of_three (hC : Cubic3 RS) (hs : ShortFaces RS)
+    (face : OrbitFace RS) (hthree : 2 < (neighbours RS face).card) :
+    ∃ d : RS.D, Flanked RS d := by
+  have short : (orbitFaceDarts RS face).card = 5 ∨ (orbitFaceDarts RS face).card = 6 := by
+    obtain ⟨root, rfl⟩ := exists_dartOrbitFace_eq RS face
+    simpa only [orbitFaceDarts_dartOrbitFace_eq_faceOrbit, size] using hs root
+  obtain ⟨d, _, flanked⟩ := exists_flanked_at_face RS hC face short hthree
+  exact ⟨d, flanked⟩
 
 /-- Reversing every dart counts the same pentagonal incidences at their
 opposite ends. Repeated incidences are counted, rather than discarded. -/

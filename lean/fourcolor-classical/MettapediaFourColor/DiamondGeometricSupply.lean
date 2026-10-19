@@ -63,11 +63,14 @@ private theorem mixed (hC : Cubic3 rotation.toRotationSystem) (d : G.Dart)
   · exact (next_flank rotation.toRotationSystem d).trans hf.2
   · exact (last_flank rotation.toRotationSystem hC d 4 (period rotation d 5 h5)).trans hf.1
 
-theorem classify_flanked (hC : Cubic3 rotation.toRotationSystem)
-    (hs : ShortFaces rotation.toRotationSystem) (d : G.Dart)
+/-- Classification uses only the two incident face lengths. -/
+theorem classify_flanked_at_edge (hC : Cubic3 rotation.toRotationSystem) (d : G.Dart)
+    (hfirst : size rotation.toRotationSystem d = 5 ∨ size rotation.toRotationSystem d = 6)
+    (hsecond : size rotation.toRotationSystem d.symm = 5 ∨
+      size rotation.toRotationSystem d.symm = 6)
     (hf : Flanked rotation.toRotationSystem d) : HasDiamond rotation := by
-  rcases hs d with h5 | h6
-  · rcases hs d.symm with ha5 | ha6
+  rcases hfirst with h5 | h6
+  · rcases hsecond with ha5 | ha6
     · refine Or.inl ⟨(rotation.toRotationSystem.phi ^ 3) d, ?_⟩
       refine ⟨(size_pow rotation.toRotationSystem d 3).trans h5, ?_⟩
       intro i hlo hhi
@@ -86,7 +89,7 @@ theorem classify_flanked (hC : Cubic3 rotation.toRotationSystem)
         exact (next_flank rotation.toRotationSystem d).trans hf.2
       · norm_num at hhi
     · exact Or.inr (Or.inl ⟨d, mixed rotation hC d h5 ha6 hf⟩)
-  · rcases hs d.symm with ha5 | ha6
+  · rcases hsecond with ha5 | ha6
     · exact Or.inr (Or.inl ⟨d.symm, mixed rotation hC d.symm ha5 h6
         ((flanked_flip rotation.toRotationSystem d).mpr hf)⟩)
     · refine Or.inr (Or.inr ⟨d, h6, ha6, ?_⟩)
@@ -94,6 +97,40 @@ theorem classify_flanked (hC : Cubic3 rotation.toRotationSystem)
       rcases hi with rfl | rfl
       · exact (next_flank rotation.toRotationSystem d).trans hf.2
       · exact (last_flank rotation.toRotationSystem hC d 5 (period rotation d 6 h6)).trans hf.1
+
+theorem classify_flanked (hC : Cubic3 rotation.toRotationSystem)
+    (hs : ShortFaces rotation.toRotationSystem) (d : G.Dart)
+    (hf : Flanked rotation.toRotationSystem d) : HasDiamond rotation :=
+  classify_flanked_at_edge rotation hC d (hs d) (hs d.symm) hf
+
+/-- A short face with three pentagonal incidences supplies a reduction or
+an actual adjacent face of length at least seven, between the two retained
+pentagonal flanks. No global face-size bound is imposed. -/
+theorem of_three_neighbours_or_large (hC : Cubic3 rotation.toRotationSystem)
+    (lower : ∀ d, 5 ≤ size rotation.toRotationSystem d)
+    (face : OrbitFace rotation.toRotationSystem)
+    (short : (orbitFaceDarts rotation.toRotationSystem face).card = 5 ∨
+      (orbitFaceDarts rotation.toRotationSystem face).card = 6)
+    (three : 2 < (neighbours rotation.toRotationSystem face).card) :
+    HasDiamond rotation ∨ ∃ d : G.Dart,
+      dartOrbitFace rotation.toRotationSystem d = face ∧
+      7 ≤ size rotation.toRotationSystem d.symm ∧ Flanked rotation.toRotationSystem d := by
+  obtain ⟨d, onFace, flanked⟩ :=
+    exists_flanked_at_face rotation.toRotationSystem hC face short three
+  by_cases large : 7 ≤ size rotation.toRotationSystem d.symm
+  · exact Or.inr ⟨d, onFace, large, flanked⟩
+  · have hfirst : size rotation.toRotationSystem d = 5 ∨
+        size rotation.toRotationSystem d = 6 := by
+      have same : size rotation.toRotationSystem d =
+          (orbitFaceDarts rotation.toRotationSystem face).card := by
+        rw [← onFace, orbitFaceDarts_dartOrbitFace_eq_faceOrbit]
+        rfl
+      simpa only [same] using short
+    have hsecond : size rotation.toRotationSystem d.symm = 5 ∨
+        size rotation.toRotationSystem d.symm = 6 := by
+      have := lower d.symm
+      omega
+    exact Or.inl (classify_flanked_at_edge rotation hC d hfirst hsecond flanked)
 
 /-- A density condition at any face supplies one of the three recognized
 strict reductions. There is no specified closing seam or starting colouring. -/
@@ -121,6 +158,41 @@ theorem not_in_minimal (minimal : GraphBackedVertexMinimalTaitCounterexample rot
       rotation d hd minimal
   · exact JointDiamondPatch.Tangle.FaceClearance.not_in_minimal_counterexample_of_face_pattern
       rotation d hd minimal
+
+/-- Minimality eliminates the reducible branch; the actual large neighbour
+and both pentagonal flanks are retained as geometric observations. -/
+theorem large_neighbour_of_three_minimal
+    (minimal : GraphBackedVertexMinimalTaitCounterexample rotation)
+    (lower : ∀ d, 5 ≤ size rotation.toRotationSystem d)
+    (face : OrbitFace rotation.toRotationSystem)
+    (short : (orbitFaceDarts rotation.toRotationSystem face).card = 5 ∨
+      (orbitFaceDarts rotation.toRotationSystem face).card = 6)
+    (three : 2 < (neighbours rotation.toRotationSystem face).card) :
+    ∃ d : G.Dart, dartOrbitFace rotation.toRotationSystem d = face ∧
+      7 ≤ size rotation.toRotationSystem d.symm ∧ Flanked rotation.toRotationSystem d := by
+  let ambient := minimal.toBridgelessSphericalCubicMapData
+  rcases of_three_neighbours_or_large rotation
+    (cubic3_of _ ambient.spherical.cubic ambient.vertexRotationCyclic)
+    lower face short three with h | h
+  · exact (not_in_minimal rotation minimal h).elim
+  · exact h
+
+/-- The density bound only needs a bound on the chosen face's neighbours.
+Faces elsewhere may be arbitrarily long. -/
+theorem neighbours_le_two_of_local_bound
+    (minimal : GraphBackedVertexMinimalTaitCounterexample rotation)
+    (lower : ∀ d, 5 ≤ size rotation.toRotationSystem d)
+    (face : OrbitFace rotation.toRotationSystem)
+    (short : (orbitFaceDarts rotation.toRotationSystem face).card = 5 ∨
+      (orbitFaceDarts rotation.toRotationSystem face).card = 6)
+    (near : ∀ d, dartOrbitFace rotation.toRotationSystem d = face →
+      size rotation.toRotationSystem d.symm ≤ 6) :
+    (neighbours rotation.toRotationSystem face).card ≤ 2 := by
+  by_contra many
+  obtain ⟨d, same, large, _⟩ :=
+    large_neighbour_of_three_minimal rotation minimal lower face short (by omega)
+  have := near d same
+  omega
 
 theorem neighbours_le_two_of_minimal
     (minimal : GraphBackedVertexMinimalTaitCounterexample rotation)
