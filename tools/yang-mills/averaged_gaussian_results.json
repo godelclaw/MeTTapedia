@@ -1,0 +1,140 @@
+{
+  "scope": "Verified Gaussian normalization diagnostic for the averaged SU(2) block.\n\nEvery phase is exp(i*pi*r) for an exact rational r. Determinants, Schur solves\nand logarithms use verified Arb/Acb enclosures. There are no sampled moments,\nrounded matrix inputs or discarded small entries. This certifies a Gaussian\ncoefficient, not a nonlinear Haar-integral asymptotic theorem.\n\nThe retained torus has side three. Its direction-zero link is exp(i*pi/6),\nwith the other three directions equal to one; all plaquettes are the identity.\nThe neutral Lie color cancels between this background and the identity.\nFor the two charged real colors, one complex determinant carries their full\nreal Gaussian half-log-determinant. The coarse-density ratio would be exp(-D)\nif the separate finite-dimensional nonlinear Haar Laplace limit is proved.\n\nFixing the fifteen coordinate-tree links removes within-cell gauge redundancy;\nall forty-nine free group directions per cell remain. No small physical\neigenvalues are deleted. Every earlier determinant factor is retained in the\nrecursive Schur complement. The hard-constraint mode takes the coefficient\nof alpha^4 in det(M+alpha Q*Q), retaining the linear coarea Jacobian.\n\nRequires python-flint. Example:\n  python3 averaged_gaussian_diagnostic.py --mode all --output averaged_gaussian_results.json\n\nThe output is a program-checked interval certificate, not a Lean theorem.\n\n",
+  "schema_version": 1,
+  "versions": {
+    "python": "3.10.12",
+    "python_flint": "0.9.0"
+  },
+  "source_sha256": "05e754607314ffc4ff33430e889cb22abf8fdac1a14ecd3ece3e47a1fd05148a",
+  "rows": [
+    {
+      "mode": "soft",
+      "precision_bits": 192,
+      "side": 3,
+      "depth": 2,
+      "alpha": "64/3",
+      "toron_angles_in_pi": [
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "charged_logdet_difference": "[-0.0430305579389088965413492334494908770279778691 +/- 3.58e-47]",
+      "per_level_differences": [
+        "[6.3670928271526267116183220917946048041047575e-5 +/- 2.01e-49]",
+        "[-0.0430942288671804228084654166704088230760189167 +/- 2.33e-47]"
+      ],
+      "gaussian_density_ratio": "[1.0439697959284412244948414853026024889288051412 +/- 5.75e-47]",
+      "certified_rational_bracket": [
+        "-11/250",
+        "-1/25"
+      ],
+      "reference_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "toron_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "elapsed_seconds": 138.52722084289417
+    },
+    {
+      "mode": "soft",
+      "precision_bits": 256,
+      "side": 3,
+      "depth": 2,
+      "alpha": "64/3",
+      "toron_angles_in_pi": [
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "charged_logdet_difference": "[-0.04303055793890889654134923344949087702797786911865719800845416256 +/- 4.33e-66]",
+      "per_level_differences": [
+        "[6.367092827152626711618322091794604804104757513409333873438065585e-5 +/- 4.13e-69]",
+        "[-0.04309422886718042280846541667040882307601891669379129134718854322 +/- 1.68e-66]"
+      ],
+      "gaussian_density_ratio": "[1.04396979592844122449484148530260248892880514116042956685431445248 +/- 5.95e-66]",
+      "certified_rational_bracket": [
+        "-11/250",
+        "-1/25"
+      ],
+      "reference_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "toron_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "elapsed_seconds": 152.45459962403402
+    },
+    {
+      "mode": "soft",
+      "precision_bits": 192,
+      "side": 3,
+      "depth": 2,
+      "alpha": "4",
+      "toron_angles_in_pi": [
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "charged_logdet_difference": "[0.08366508078588477762149521050900192790159738266 +/- 6.73e-48]",
+      "per_level_differences": [
+        "[0.0004127254726463042385213616420712847706059858536 +/- 6.26e-50]",
+        "[0.0832523553132384733829738488669306431309913968 +/- 1.05e-47]"
+      ],
+      "gaussian_density_ratio": "[0.91973924286131294063427918684113703711902383906 +/- 7.92e-48]",
+      "certified_rational_bracket": [
+        "2/25",
+        "9/100"
+      ],
+      "reference_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "toron_diagnostics": {
+        "conditional_matrices": 1377
+      },
+      "elapsed_seconds": 137.89814535807818
+    },
+    {
+      "mode": "hard",
+      "precision_bits": 160,
+      "side": 3,
+      "depth": 1,
+      "toron_angles_in_pi": [
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "hard_charged_logdet_difference": "[-0.71143123875224383471161682055329219 +/- 4.08e-36]",
+      "gaussian_coarea_density_ratio": "[2.03690447001105415488415348976005402 +/- 4.47e-36]",
+      "certified_rational_bracket": [
+        "-4/5",
+        "-3/5"
+      ],
+      "elapsed_seconds": 16.250379604753107
+    },
+    {
+      "mode": "hard",
+      "precision_bits": 224,
+      "side": 3,
+      "depth": 1,
+      "toron_angles_in_pi": [
+        "1/2",
+        "0",
+        "0",
+        "0"
+      ],
+      "hard_charged_logdet_difference": "[-0.7114312387522438347116168205532921868972031514833989521 +/- 5.52e-56]",
+      "gaussian_coarea_density_ratio": "[2.036904470011054154884153489760054017507198413064890967 +/- 2.14e-55]",
+      "certified_rational_bracket": [
+        "-4/5",
+        "-3/5"
+      ],
+      "elapsed_seconds": 17.686612989753485
+    }
+  ],
+  "elapsed_seconds": 462.8216598969884
+}
