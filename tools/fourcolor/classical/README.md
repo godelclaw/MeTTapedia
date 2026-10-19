@@ -6374,3 +6374,47 @@ python3 tools/fourcolor/classical/audit_strip_partial_repair.py \
 
 The corresponding leaf gate is
 `lake build MettapediaFourColor.TriangleStripPartialRepairAudit`.
+
+### A strict strip reduction with degree-five and degree-six ambient vertices
+
+[TriangleStripStrictRepair](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleStripStrictRepair.lean)
+strengthens the whole-colouring obstruction to a genuine strict reduction.
+The target is a 34-vertex spherical triangulation with twelve degree-five
+and twenty-two degree-six vertices. It contains configuration 7, with core
+degree word `5,6,6,6,5`. Delete its new pentagonal end and add the two
+diagonals triangulating the hole: the source has 33 vertices and contains
+configuration 4, with core degree word `5,6,6,5`.
+
+Six connected walks certify that every whole-source Kempe history from the
+displayed colouring only renames colours. All four colours remain around
+the missing vertex, preventing reconstruction from that whole-source class.
+This includes arbitrary finite adaptive histories. It does not refute a
+repair that temporarily removes interior vertices or discards the auxiliary
+diagonals. The same fixture has such a repair: delete the neighbouring cap,
+discard both diagonals, switch one saturated component, and restore the two
+caps. Lean retains that history and its complete target witness together.
+
+The seventeen-root audit proves planarity, ambient degrees, exact adjacency
+changes, strict descent, the whole-history obstruction and the partial
+reconstruction. It excludes the complete theorem and original repair
+certificates. The [small receipt](strip-strict-repair.json) additionally
+checks the full source and target occurrences, cyclic stars, ordered rings
+and all cycles of lengths three through five. There are no separating
+triangles or quadrilaterals; each separating 5-cycle isolates one vertex.
+These last short-cycle assertions are program checks, not a Lean theorem
+of internal 6-connectivity. Replay performs no colouring search or class
+enumeration.
+
+The obstruction concerns the specified whole-source repair contract. A
+uniform strip repair with supplied compatible choices remains open; no
+additional independent certificate is removed. The ledger stays
+**633 / 629 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_strip_strict_repair.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/strip-strict-repair.json
+```
+
+The corresponding leaf gate is
+`lake build MettapediaFourColor.TriangleStripStrictRepairAudit`.
