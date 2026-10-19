@@ -10,7 +10,9 @@ then compares this action with the chord energy of their quaternion mean.
 All constants precede volume and field, including vanishing path means.
 
 The full squared polar-rounding error is paid by the same coherent loss,
-with explicit constant 2^26. A mean norm at most one half forces at least
+with explicit constant 2^26. The same loss also controls squared covariant
+curvature differences in both directions of every plaquette plane, with
+coefficient 1/16 and no small-field assumption. A mean norm at most one half forces at least
 2^(-26) of that loss. These are one-step dissipation statements, not a
 positive lower bound on full history cost independent of depth.
 
@@ -425,5 +427,218 @@ theorem signed_loss_identity {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
     covarianceAction U-radialDiscount U at h
   unfold coherentVariance
   linarith only [h]
+
+lemma im_difference_sq_conjugate (g U V : SU2) :
+    ‖(quaternion (g*U*g⁻¹)).im-(quaternion (g*V*g⁻¹)).im‖^2=
+      ‖(quaternion U).im-(quaternion V).im‖^2 := by
+  have h := potential_mul_gap (g*U*g⁻¹) (g*V*g⁻¹)
+  have h0 := potential_mul_gap U V
+  have he : (g*U*g⁻¹)*(g*V*g⁻¹)=g*(U*V)*g⁻¹ := by group
+  rw [he] at h
+  simp only [WilsonBianchi.potential_conjugate] at h
+  linarith only [h,h0]
+
+lemma im_difference_sq_inverse (U V : SU2) :
+    ‖(quaternion U⁻¹).im-(quaternion V⁻¹).im‖^2=
+      ‖(quaternion U).im-(quaternion V).im‖^2 := by
+  rw [SU2WilsonAveragedLinearization.quaternion_inv_star,
+    SU2WilsonAveragedLinearization.quaternion_inv_star,Quaternion.im_star,Quaternion.im_star,
+    neg_sub_neg,norm_sub_rev]
+
+section Group
+variable {E : Type*} [Group E]
+
+def faceAlong {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) : E :=
+  U (x,μ)*U (x+step μ,ν)*(U (x+step ν,μ))⁻¹*(U (x,ν))⁻¹
+
+def rectangleAlong {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) : E :=
+  segment U x μ*segment U (x+step μ+step μ) ν*
+    (segment U (x+step ν+step ν) μ)⁻¹*(segment U x ν)⁻¹
+
+def faceSitesAlong {n : ℕ} (x : Site 4 n) (μ ν : Fin 4) : Fin 4 → Site 4 n :=
+  ![x+step μ,x,x+step μ+step ν,x+step ν]
+
+def faceFramesAlong {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) : Fin 4 → E :=
+  ![U (x,μ),1,U (x,ν)*U (x+step ν,μ),U (x,ν)]
+
+def facesAlong {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) (i : Fin 4) : E :=
+  faceFramesAlong U x μ ν i*faceAlong U (faceSitesAlong x μ ν i) μ ν*(faceFramesAlong U x μ ν i)⁻¹
+
+lemma faceAlong_swap {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) :
+    faceAlong U x ν μ=(faceAlong U x μ ν)⁻¹ := by unfold faceAlong;group
+
+lemma rectangleAlong_swap {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) :
+    rectangleAlong U x ν μ=(rectangleAlong U x μ ν)⁻¹ := by unfold rectangleAlong;group
+
+lemma rectangleAlong_eq_product {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (μ ν : Fin 4) :
+    rectangleAlong U x μ ν=(List.ofFn (facesAlong U x μ ν)).prod := by
+  simp only [rectangleAlong,SU2WilsonAveragedCurvature.segment,facesAlong,faceFramesAlong,faceSitesAlong,
+    List.ofFn_succ,List.ofFn_zero,List.prod_cons,List.prod_nil,
+    Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
+    Matrix.vecHead,Matrix.vecTail,Function.comp_apply,faceAlong,mul_one,one_mul,inv_one]
+  simp only [add_comm,add_left_comm]
+  group
+
+lemma faceAlong_eq_holonomy {n : ℕ} (U : Link 4 n → E) (p : Plaquette 4 n) :
+    faceAlong U p.1 p.2.1.1 p.2.1.2=holonomy (fun i=>U (linkAt p i)) := by
+  simp only [faceAlong,holonomy,linkAt,
+    Matrix.cons_val_zero,Matrix.cons_val_succ,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
+    Matrix.vecHead,Matrix.vecTail,Function.comp_apply]
+
+lemma rectangleAlong_eq_rectangle {n : ℕ} (U : Link 4 n → E) (x : Site 4 n) (p : Plane 4) :
+    rectangleAlong U x p.1.1 p.1.2=rectangle U x p := rfl
+end Group
+
+/-- Forward covariant difference of the actual imaginary plaquette curvature. -/
+def covariantCurvatureDifference {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν δ : Fin 4) : ℍ :=
+  (quaternion (U (x,δ)*faceAlong U (x+step δ) μ ν*(U (x,δ))⁻¹)).im-
+    (quaternion (faceAlong U x μ ν)).im
+
+lemma covariantCurvatureDifference_swap_norm {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν δ : Fin 4) :
+    ‖covariantCurvatureDifference U x ν μ δ‖^2=‖covariantCurvatureDifference U x μ ν δ‖^2 := by
+  have he : U (x,δ)*(faceAlong U (x+step δ) μ ν)⁻¹*(U (x,δ))⁻¹=
+      (U (x,δ)*faceAlong U (x+step δ) μ ν*(U (x,δ))⁻¹)⁻¹ := by group
+  dsimp only [covariantCurvatureDifference]
+  rw [faceAlong_swap U (x+step δ) μ ν,faceAlong_swap U x μ ν,he,im_difference_sq_inverse]
+
+lemma facesAlong_tangent_first {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν : Fin 4) :
+    ‖(quaternion (facesAlong U x μ ν 0)).im-(quaternion (facesAlong U x μ ν 1)).im‖^2=
+      ‖covariantCurvatureDifference U x μ ν μ‖^2 := by
+  simp only [facesAlong,faceSitesAlong,faceFramesAlong,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val_succ,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,one_mul,inv_one,mul_one,covariantCurvatureDifference]
+
+lemma facesAlong_tangent_second {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν : Fin 4) :
+    ‖(quaternion (facesAlong U x μ ν 2)).im-(quaternion (facesAlong U x μ ν 3)).im‖^2=
+      ‖covariantCurvatureDifference U (x+step ν) μ ν μ‖^2 := by
+  have hx : x+step μ+step ν=x+step ν+step μ := by abel
+  have he2 : facesAlong U x μ ν 2=U (x,ν)*
+      (U (x+step ν,μ)*faceAlong U (x+step ν+step μ) μ ν*(U (x+step ν,μ))⁻¹)*(U (x,ν))⁻¹ := by
+    simp only [facesAlong,faceSitesAlong,faceFramesAlong,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,
+      Matrix.cons_val_succ,Matrix.vecHead,Matrix.vecTail,Function.comp_apply,hx]
+    group
+  have he3 : facesAlong U x μ ν 3=U (x,ν)*faceAlong U (x+step ν) μ ν*(U (x,ν))⁻¹ := by
+    simp only [facesAlong,faceSitesAlong,faceFramesAlong,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_three,
+      Matrix.cons_val_succ,Matrix.vecHead,Matrix.vecTail,Function.comp_apply]
+  rw [he2,he3,im_difference_sq_conjugate]
+  rfl
+
+lemma potential_facesAlong {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν : Fin 4) (i : Fin 4) :
+    potential (facesAlong U x μ ν i)=potential (faceAlong U (faceSitesAlong x μ ν i) μ ν) := by
+  simp only [facesAlong,WilsonBianchi.potential_conjugate]
+
+lemma rectangle_tangent_along {n : ℕ} (U : Link 4 n → SU2) (x : Site 4 n) (μ ν : Fin 4) :
+    potential (rectangleAlong U x μ ν)+
+      (∑i : Fin 4,potential (faceAlong U (faceSitesAlong x μ ν i) μ ν)^2)+
+      ‖covariantCurvatureDifference U x μ ν μ‖^2+‖covariantCurvatureDifference U (x+step ν) μ ν μ‖^2≤
+      4*∑i : Fin 4,potential (faceAlong U (faceSitesAlong x μ ν i) μ ν) := by
+  have h := potential_product_four_tangent_refined (facesAlong U x μ ν)
+  rw [←rectangleAlong_eq_product,facesAlong_tangent_first,facesAlong_tangent_second] at h
+  simpa only [potential_facesAlong] using h
+
+
+lemma sum_faceSitesAlong {n : ℕ} (f : Site 4 n → ℝ) (μ ν : Fin 4) :
+    (∑x : Site 4 n,∑i : Fin 4,f (faceSitesAlong x μ ν i))=4*∑x,f x := by
+  have ht (t : Site 4 n) : (∑x : Site 4 n,f (x+t))=∑x,f x :=
+    Equiv.sum_comp (Equiv.addRight t) f
+  simp only [Fin.sum_univ_four]
+  change (∑x : Site 4 n,(f (x+step μ)+f x+f (x+step μ+step ν)+f (x+step ν)))=_
+  simp only [sum_add_distrib,add_assoc,ht]
+  ring
+
+lemma covariantCurvatureDifference_plane_budget_one {n : ℕ} (U : Link 4 n → SU2) (μ ν : Fin 4) :
+    (∑x : Site 4 n,potential (rectangleAlong U x μ ν))+
+      4*(∑x : Site 4 n,potential (faceAlong U x μ ν)^2)+
+      2*(∑x : Site 4 n,‖covariantCurvatureDifference U x μ ν μ‖^2)≤
+      16*∑x : Site 4 n,potential (faceAlong U x μ ν) := by
+  have h := sum_le_sum (fun x (_ : x∈(univ : Finset (Site 4 n))) => rectangle_tangent_along U x μ ν)
+  simp only [sum_add_distrib,←mul_sum] at h
+  rw [sum_faceSitesAlong (fun x : Site 4 n => potential (faceAlong U x μ ν)^2) μ ν,
+    sum_faceSitesAlong (fun x : Site 4 n => potential (faceAlong U x μ ν)) μ ν] at h
+  have ht : (∑x : Site 4 n,‖covariantCurvatureDifference U (x+step ν) μ ν μ‖^2)=
+      ∑x : Site 4 n,‖covariantCurvatureDifference U x μ ν μ‖^2 :=
+    Equiv.sum_comp (Equiv.addRight (step ν)) (fun x => ‖covariantCurvatureDifference U x μ ν μ‖^2)
+  rw [ht] at h
+  linarith only [h]
+
+/-- Both directions of each plane, without changing the noncommutative trace order. -/
+lemma covariantCurvatureDifference_plane_budget {n : ℕ} (U : Link 4 n → SU2) (μ ν : Fin 4) :
+    (∑x : Site 4 n,potential (rectangleAlong U x μ ν))+
+      4*(∑x : Site 4 n,potential (faceAlong U x μ ν)^2)+
+      (∑x : Site 4 n,(‖covariantCurvatureDifference U x μ ν μ‖^2+
+        ‖covariantCurvatureDifference U x μ ν ν‖^2))≤
+      16*∑x : Site 4 n,potential (faceAlong U x μ ν) := by
+  have hμ := covariantCurvatureDifference_plane_budget_one U μ ν
+  have hν := covariantCurvatureDifference_plane_budget_one U ν μ
+  have hf (x : Site 4 n) : potential (faceAlong U x ν μ)=potential (faceAlong U x μ ν) := by
+    rw [faceAlong_swap U x μ ν,WilsonBianchi.potential_inverse]
+  have hr (x : Site 4 n) : potential (rectangleAlong U x ν μ)=potential (rectangleAlong U x μ ν) := by
+    rw [rectangleAlong_swap U x μ ν,WilsonBianchi.potential_inverse]
+  simp_rw [hf,hr,covariantCurvatureDifference_swap_norm U _ μ ν ν] at hν
+  rw [sum_add_distrib]
+  linarith only [hμ,hν]
+
+
+/-- Squared covariant differences of imaginary plaquette curvature, along
+both directions of each plaquette plane. Counting measure is explicit. -/
+def covariantCurvatureEnergy {n : ℕ} (U : Link 4 n → SU2) : ℝ :=
+  ∑p : Plaquette 4 n,(‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖^2+
+    ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖^2)
+
+lemma covariantCurvatureEnergy_nonneg {n : ℕ} (U : Link 4 n → SU2) :
+    0≤covariantCurvatureEnergy U := sum_nonneg (fun _ _ => by positivity)
+
+lemma sum_plane_sites {n : ℕ} (f : Plaquette 4 n → ℝ) :
+    (∑a : Plane 4,∑x : Site 4 n,f (x,a))=∑p,f p := by
+  rw [Fintype.sum_prod_type,sum_comm]
+
+lemma covariant_curvature_budget {n : ℕ} (U : Link 4 n → SU2) :
+    4*(∑p : Plaquette 4 n,potential (holonomy (fun i=>U (linkAt p i)))^2)+
+      covariantCurvatureEnergy U≤16*SU2WilsonAssembly.ScaleTwo.totalAction n U-
+        ∑p : Plaquette 4 n,potential (rectangleAlong U p.1 p.2.1.1 p.2.1.2) := by
+  have h := sum_le_sum (fun a (_ : a∈(univ : Finset (Plane 4))) =>
+    covariantCurvatureDifference_plane_budget U a.1.1 a.1.2)
+  have hf (x : Site 4 n) (a : Plane 4) :
+      potential (faceAlong U x a.1.1 a.1.2)=potential (holonomy (fun i=>U (linkAt (x,a) i))) :=
+    congrArg SU2WilsonBlockIntegration.potential (faceAlong_eq_holonomy U (x,a))
+  simp_rw [hf] at h
+  simp only [sum_add_distrib,←mul_sum] at h
+  rw [sum_plane_sites (fun p : Plaquette 4 n => potential (rectangleAlong U p.1 p.2.1.1 p.2.1.2)),
+    sum_plane_sites (fun p : Plaquette 4 n => potential (holonomy (fun i=>U (linkAt p i)))^2),
+    sum_plane_sites (fun p : Plaquette 4 n => ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖^2),
+    sum_plane_sites (fun p : Plaquette 4 n => ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖^2),
+    sum_plane_sites (fun p : Plaquette 4 n => potential (holonomy (fun i=>U (linkAt p i)))),
+    ←SU2WilsonAssembly.ScaleTwo.totalAction_apply] at h
+  unfold covariantCurvatureEnergy
+  rw [sum_add_distrib]
+  linarith only [h]
+
+lemma sum_cells_plaquettes {n : ℕ} (f : Plaquette 4 (doubleIndex n) → ℝ) :
+    (∑p : Plaquette 4 n,∑b : PathIndex,f (MaxwellAveragedBlock.cellPoint p.1 b,p.2))=∑p,f p := by
+  simp only [Fintype.sum_prod_type]
+  rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Plane 4)))]
+  apply sum_congr rfl
+  intro a _
+  exact MaxwellAveragedBlock.sum_cells (fun z => f (z,a))
+
+lemma coherentLoopAction_eq_rectangles {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    coherentLoopAction U=(1/16:ℝ)*∑p : Plaquette 4 (doubleIndex n),
+      potential (rectangleAlong U p.1 p.2.1.1 p.2.1.2) := by
+  unfold coherentLoopAction
+  simp_rw [coherentLoop_eq_rectangle,WilsonBianchi.potential_conjugate]
+  congr 1
+  simpa only [rectangleAlong,rectangle] using
+    sum_cells_plaquettes (fun p => potential (rectangle U p.1 p.2))
+
+/-- A volume-independent nonlinear spatial dissipation budget for every
+actual fine field, with both covariant directions and quartic curvature. -/
+theorem covariant_quartic_energy_le_rectangle_loss {n : ℕ}
+    (U : Link 4 (doubleIndex n) → SU2) :
+    (1/4:ℝ)*(∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun i=>U (linkAt p i)))^2)+
+      (1/16:ℝ)*covariantCurvatureEnergy U≤
+      SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentLoopAction U := by
+  have h := covariant_curvature_budget U
+  rw [coherentLoopAction_eq_rectangles]
+  linarith only [h]
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedDissipation
