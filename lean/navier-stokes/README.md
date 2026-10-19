@@ -787,12 +787,31 @@ original locally smooth solenoidal velocity and its own angular mean.
 The principal coefficients are independent of the cutoff, radius and
 annular bounds. The estimates retain the actual Euclidean derivatives;
 the extension needs no fluid equation outside the original domain.
-These are fixed-time spatial bounds. Uniform terminal bounds on their
-literal cutoff remainders, integration by parts of the retained quadratic
-stretching term, and diffusion absorption still need their consumers.
+`CIVWeightedCurlIBP` transfers the true fluctuation curl and retains both
+cutoff contributions, including their factor two.
+`CIVQuadraticReceiverBound` keeps both product derivatives of
+`Dv (curl w)` and proves a universal Young bound.
+`CIVQuadraticIntegralBound` integrates that payment and uses the div-curl
+estimates. `CIVLocalQuadraticBound` returns it to the same original local
+mean and fluctuation. `CIVQuadraticAbsorption` pays their derivative
+energies from the original vorticity-gradient energy.
+`CIVQuadraticPerturbation.full_stretching_perturbation_on_cylinder`
+then bounds the full stretching difference by
+`alpha*M + (d + 450*m^2/alpha)*Y + (720*m^2/alpha)*R0 + (8*alpha/5)*R1 + 2*|B|`.
+Here `alpha > 0` is arbitrary, `m` bounds the actual fluctuation velocity
+on the cutoff support, and `d` bounds its actual operator derivative.
+`Y` and `M` are the original vorticity and vorticity-gradient energies.
+`R0` and `R1` are the literal cutoff-gradient energies of the mean
+velocity and derivative; `B` is its exact cutoff curl work. The theorem
+uses an invariant cutoff and proves integrability of the original local
+weighted vorticity energy. All principal coefficients are independent of
+the cutoff and its annular bounds.
+These are fixed-time spatial bounds. Uniform terminal payment of `R0`,
+`R1` and `B`, mean-swirl stretching and the full differential vorticity
+energy estimate remain separate obligations.
 
-Cutoff-independent localized stretching and full-fluid local regularity
-remain. The analytic closure uses a regular surrounding annulus and the
+Uniform annular payment, the remaining localized mean stretching and
+full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
 the global continuation results do not supply those local contracts.
 The external CIV library supplies matching source-level consumers:
