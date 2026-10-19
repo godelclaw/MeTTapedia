@@ -31,32 +31,35 @@ theorem cylinder_rot {a b r : ℝ} {q : SpaceTime} (hq : q ∈ cylinder a b r) (
   refine ⟨hq.1, ?_⟩
   simpa only [mem_ball, dist_zero_right, norm_rot] using hq.2
 
-/-- A local smooth field admits a globally smooth extension agreeing
-on an open rotation-invariant neighbourhood of the whole observation
-orbit. The neighbourhood remains inside the original physical cylinder. -/
-theorem exists_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (n : ℕ∞) {f : SpaceTime → F} {a b r t : ℝ} {x : Space}
-    (hf : ContDiffOn ℝ n f (cylinder a b r)) (ht : t ∈ Ioo a b) (hx : ‖x‖ < r) :
-    ∃ Ω : Set SpaceTime, IsOpen Ω ∧ (t, x) ∈ Ω ∧ Ω ⊆ cylinder a b r ∧
+/-- A compact inner cylinder admits a smooth extension agreeing on a
+larger OPEN rotation-invariant neighbourhood. Its time depth need not
+be comparable to its distance from either outer time boundary. -/
+theorem exists_inner_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (n : ℕ∞) {f : SpaceTime → F} {a b r α β ρ : ℝ}
+    (hf : ContDiffOn ℝ n f (cylinder a b r))
+    (ha : a < α) (hαβ : α < β) (hb : β < b) (hρ : 0 < ρ) (hρr : ρ < r) :
+    ∃ Ω : Set SpaceTime, IsOpen Ω ∧
+      (Icc α β ×ˢ closedBall (0 : Space) ρ) ⊆ Ω ∧ Ω ⊆ cylinder a b r ∧
       (∀ q ∈ Ω, ∀ θ, (q.1, rot θ q.2) ∈ Ω) ∧
       ∃ g : SpaceTime → F, ContDiff ℝ n g ∧ EqOn f g Ω := by
-  let ρ := min (t - a) (b - t) / 4
-  have hleft : 0 < t - a := sub_pos.mpr ht.1
-  have hright : 0 < b - t := sub_pos.mpr ht.2
-  have hρ : 0 < ρ := div_pos (lt_min hleft hright) (by norm_num)
-  have hρa : 2 * ρ < t - a := by dsimp [ρ]; linarith [min_le_left (t - a) (b - t)]
-  have hρb : 2 * ρ < b - t := by dsimp [ρ]; linarith [min_le_right (t - a) (b - t)]
-  let ri := (‖x‖ + r) / 2
+  let ε := min (α - a) (b - β) / 4
+  let t := (α + β) / 2
+  let d := (β - α) / 2
+  have hε : 0 < ε := div_pos (lt_min (sub_pos.mpr ha) (sub_pos.mpr hb)) (by norm_num)
+  have hεa : 2 * ε < α - a := by dsimp [ε]; linarith [min_le_left (α - a) (b - β)]
+  have hεb : 2 * ε < b - β := by dsimp [ε]; linarith [min_le_right (α - a) (b - β)]
+  have hd : 0 < d := by dsimp [d]; linarith
+  let ri := (ρ + r) / 2
   let ro := (ri + r) / 2
-  have hri : 0 < ri := by dsimp [ri]; linarith [norm_nonneg x]
-  have hxri : ‖x‖ < ri := by dsimp [ri]; linarith
+  have hri : 0 < ri := by dsimp [ri]; linarith
+  have hρri : ρ < ri := by dsimp [ri]; linarith
   have hriro : ri < ro := by dsimp [ri, ro]; linarith
   have hror : ro < r := by dsimp [ri, ro]; linarith
-  let ψ : ContDiffBump t := ⟨ρ, 2 * ρ, hρ, by linarith⟩
+  let ψ : ContDiffBump t := ⟨d + ε, d + 2 * ε, by positivity, by linarith⟩
   let η : ContDiffBump (0 : Space) := ⟨ri, ro, hri, hriro⟩
   let χ : SpaceTime → ℝ := fun q => ψ q.1 * η q.2
   have hχ : ContDiff ℝ n χ := (ψ.contDiff.comp contDiff_fst).mul (η.contDiff.comp contDiff_snd)
-  let K : Set SpaceTime := closedBall t (2 * ρ) ×ˢ closedBall (0 : Space) ro
+  let K : Set SpaceTime := closedBall t (d + 2 * ε) ×ˢ closedBall (0 : Space) ro
   have hs : support χ ⊆ K := by
     intro q hq
     change ψ q.1 * η q.2 ≠ 0 at hq
@@ -73,18 +76,22 @@ theorem exists_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpac
   have hts : tsupport χ ⊆ K := closure_minimal hs (isClosed_closedBall.prod isClosed_closedBall)
   have hK : K ⊆ cylinder a b r := by
     intro q hq
-    have hh : |q.1 - t| ≤ 2 * ρ := by simpa only [mem_closedBall, Real.dist_eq] using hq.1
+    have hh : |q.1 - t| ≤ d + 2 * ε := by simpa only [mem_closedBall, Real.dist_eq] using hq.1
     have hh' := abs_le.mp hh
-    refine ⟨⟨by linarith, by linarith⟩, ?_⟩
+    have hta : a < q.1 := by dsimp [t, d] at hh'; linarith
+    have htb : q.1 < b := by dsimp [t, d] at hh'; linarith
+    refine ⟨⟨hta, htb⟩, ?_⟩
     have hn : ‖q.2‖ ≤ ro := by simpa only [mem_closedBall, dist_zero_right] using hq.2
-    exact (mem_ball_zero_iff).mpr (hn.trans_lt hror)
-  let Ω := cylinder (t - ρ) (t + ρ) ri
+    exact mem_ball_zero_iff.mpr (hn.trans_lt hror)
+  let Ω := cylinder (α - ε) (β + ε) ri
   have hΩ : IsOpen Ω := cylinder_isOpen _ _ _
   have hone : ∀ q ∈ Ω, χ q = 1 := by
     intro q hq
     have hqt : q.1 ∈ closedBall t ψ.rIn := by
-      change |q.1 - t| ≤ ρ
-      exact (abs_le).mpr ⟨by linarith [hq.1.1], by linarith [hq.1.2]⟩
+      change |q.1 - t| ≤ d + ε
+      apply abs_le.mpr
+      dsimp [t, d]
+      constructor <;> linarith [hq.1.1, hq.1.2]
     have hqx : q.2 ∈ closedBall (0 : Space) η.rIn := ball_subset_closedBall hq.2
     exact (congrArg₂ (· * ·) (ψ.one_of_mem_closedBall hqt) (η.one_of_mem_closedBall hqx)).trans (mul_one 1)
   let g : SpaceTime → F := fun q => χ q • f q
@@ -96,12 +103,38 @@ theorem exists_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpac
     · have he : χ =ᶠ[𝓝 q] (fun _ => 0) := notMem_tsupport_iff_eventuallyEq.mp hq
       have he' : g =ᶠ[𝓝 q] (fun _ => 0) := he.mono (fun y hy => by simp [g, hy])
       exact contDiffAt_const.congr_of_eventuallyEq he'
-  refine ⟨Ω, hΩ, ⟨⟨by linarith, by linarith⟩, mem_ball_zero_iff.mpr hxri⟩,
-    ?_, (fun q hq θ => cylinder_rot hq θ), g, hg, ?_⟩
+  refine ⟨Ω, hΩ, ?_, ?_, (fun q hq θ => cylinder_rot hq θ), g, hg, ?_⟩
+  · intro q hq
+    refine ⟨⟨by linarith [hq.1.1], by linarith [hq.1.2]⟩, ?_⟩
+    exact mem_ball_zero_iff.mpr ((mem_closedBall_zero_iff.mp hq.2).trans_lt hρri)
   · intro q hq
     have hχq : q ∈ support χ := by rw [mem_support, hone q hq]; norm_num
     exact hK (subset_closure hχq |> hts)
   · intro q hq
     simp [g, hone q hq]
+
+/-- A local smooth field admits a globally smooth extension agreeing
+on an open rotation-invariant neighbourhood of the whole observation
+orbit. The neighbourhood remains inside the original physical cylinder. -/
+theorem exists_cylinder_extension {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    (n : ℕ∞) {f : SpaceTime → F} {a b r t : ℝ} {x : Space}
+    (hf : ContDiffOn ℝ n f (cylinder a b r)) (ht : t ∈ Ioo a b) (hx : ‖x‖ < r) :
+    ∃ Ω : Set SpaceTime, IsOpen Ω ∧ (t, x) ∈ Ω ∧ Ω ⊆ cylinder a b r ∧
+      (∀ q ∈ Ω, ∀ θ, (q.1, rot θ q.2) ∈ Ω) ∧
+      ∃ g : SpaceTime → F, ContDiff ℝ n g ∧ EqOn f g Ω := by
+  let α := (a + t) / 2
+  let β := (t + b) / 2
+  let ρ := (‖x‖ + r) / 2
+  have ha : a < α := by dsimp [α]; linarith [ht.1]
+  have hαβ : α < β := by dsimp [α, β]; linarith [ht.1, ht.2]
+  have hb : β < b := by dsimp [β]; linarith [ht.2]
+  have hρ : 0 < ρ := by dsimp [ρ]; linarith [norm_nonneg x]
+  have hρr : ρ < r := by dsimp [ρ]; linarith
+  obtain ⟨Ω, ho, hi, hs, hr, g, hg, he⟩ := exists_inner_cylinder_extension n hf ha hαβ hb hρ hρr
+  refine ⟨Ω, ho, hi ?_, hs, hr, g, hg, he⟩
+  refine ⟨⟨by dsimp [α]; linarith [ht.1], by dsimp [β]; linarith [ht.2]⟩, ?_⟩
+  apply mem_closedBall_zero_iff.mpr
+  dsimp [ρ]
+  linarith
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVLocalCutoff

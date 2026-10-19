@@ -318,6 +318,24 @@ are smooth through the axis, even in signed radius, and reconstruct the
 Cartesian meridian components. All three original components retain local
 smoothness. This supplies local regularity, not a uniform bound on higher
 derivatives of the internally generated force.
+`CIVLocalCutoff` also constructs an extension on a whole compact inner
+time cylinder, with agreement on a larger open neighbourhood. The original
+point-neighbourhood constructor is retained as a corollary.
+`CIVPrelimitExtensions` uses physical windows
+`[-r^2/2, -lambda_n^4]` and a fixed inner spatial ball to construct one
+sequence of globally smooth representatives. Every fixed rescaled
+rectangle eventually lies in their agreement regions, including all
+boundary faces. The theorem retains the whole inner physical-cylinder
+coverage. Original velocity, its angular mean and its internally generated
+force agree on neighbourhoods. Actual unforced momentum and physical
+incompressibility transfer there, and the same force has cubic price
+`epsilon^2/(b sqrt(b))`. Pressure remains the original spatially C1 pressure
+on each time slice. No equation is imposed outside those agreement regions
+or across the candidate singular time.
+`CIVPrelimitComponentBounds` transfers the full original CIV C2 component
+bounds to this SAME supplied family, using the actual normalized germs
+and their derivatives. Swirl, both mixed derivative orders and the original
+constant are retained. It does not select a separate family for geometry.
 
 Transport from these even signed-radius coefficients to the existing
 radial-energy or lifted PDE interface, both limiting-geometry comparison

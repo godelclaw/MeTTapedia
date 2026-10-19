@@ -26,6 +26,8 @@ import MettapediaNS.CIVCompactIntegral
 import MettapediaNS.CIVAngularSmooth
 import MettapediaNS.CIVSmoothAxisDivision
 import MettapediaNS.CIVMeridianProfiles
+import MettapediaNS.CIVPrelimitExtensions
+import MettapediaNS.CIVPrelimitComponentBounds
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2346,3 +2348,14 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeridianProfiles.actual_mean_force_components_smooth
 
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.circulation_tendsto_zero_of_cartesian_family
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalCutoff.exists_inner_cylinder_extension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.exists_exhausting_extensions
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.mean_force_germs_of_extension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.exists_exhausting_fluid_germs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.residual_eventuallyEq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.divergence_eventuallyEq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitExtensions.exists_exhausting_unforced_fluid_fields
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitComponentBounds.scaled_component_eventuallyEq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitComponentBounds.directional_eventuallyEq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitComponentBounds.component_bounds_of_actual_mean_germs
