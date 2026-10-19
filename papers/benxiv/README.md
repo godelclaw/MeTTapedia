@@ -622,6 +622,14 @@ bound with half the coefficient, a threshold before the retained field,
 and explicit dependence on volume and depth. The polynomial loss and this
 volume dependence still fall short of depth-independent nonlinear stability.
 
+An exact nonlinear dissipation theorem pays one quarter of squared fine
+plaquette potentials and one sixteenth of both covariant curvature differences
+by the loss to the mean complete-rectangle action. The same coherent loss
+bounds polar rounding by `2^26`, including zero path means. The actual polar
+energy correction retains covariance, a radial discount and coherent variance.
+A contracting bound on that signed correction remains open; these are
+one-step field estimates rather than a bound under the generated measure.
+
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the

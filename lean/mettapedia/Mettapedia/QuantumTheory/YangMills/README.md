@@ -1723,8 +1723,26 @@ The packets are `currentYangMillsAveragedCurvature_packet` and
 The same curvature module proves `coherent_energy_le`: the quaternion mean
 of complete translated holonomies has chord energy at most fine Wilson
 action, with coefficient one and no small-field premise. It is a proxy;
-the signed correction from polar link normalization has not been controlled
-by the dissipated energy.
+the signed correction from polar link normalization is kept explicit.
+
+[SU2WilsonAveragedDissipation.lean](SU2WilsonAveragedDissipation.lean) proves,
+for every actual fine field and volume,
+
+```
+1/4*sum_p V_p^2 +1/16*covariantCurvatureEnergy <= Sfine-Erectangle
+sum_links |polarBlock-mean|^2 <= 2^26*(Sfine-Ecoherent)
+```
+
+The covariant term retains both directions of every plaquette plane.
+No small-field or nonzero-center premise is used. A center norm at most
+one half forces coherent loss at least `2^(-26)`. The exact signed identity
+is `S(polarBlock)-Ecoherent = Covariance-RadialDiscount+CoherentVariance`;
+the discount is nonnegative when each polar coarse plaquette potential
+is at most one. A contracting estimate on that signed correction remains
+open. Neither coherent proxy is the actual coarse connection or a new law,
+and the weak-center dissipation is not a depth-uniform history barrier.
+The packets are `currentYangMillsAveragedDissipation_packet` and
+`currentYangMillsAveragedSignedCorrection_packet`.
 
 [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean) gives an
 unconditional nonlinear all-history bound. With J=j+1 kernels, alpha>0,

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -82,7 +82,9 @@ history-cost bound: at fixed positive retained action, every depth-$J$ history
 costs at least an explicit volume-independent constant divided by $J^3$.
 Thus the exponential collapse of the old block cannot recur in this form.
 The proof retains ordered non-Abelian curvature, all soft mismatches and zero
-path averages. The depth loss remains: this is not uniform nonlinear stability.
+path averages. An exact spatial dissipation identity also pays quartic fine curvature and
+covariant curvature differences, including polar rounding. The remaining
+signed correction and depth loss are not yet controlled uniformly.
 At fixed volume and depth, the actual generated free energy converges to the
 classical history minimum. Its finite-temperature identity-reference entropy
 still needs volume-uniform control; a certified Gaussian flat-holonomy test
@@ -2189,7 +2191,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2291,19 +2293,81 @@ Neither minimizing-history regularity, a deep zero-center barrier nor a
 relative integrated Haar-entropy bound follows from the one-step theorem.
 
 
-\paragraph{Coherent energy and the remaining signed correction.}
-Let $\overline H_p(U)$ be the quaternion mean of the sixteen complete
+\paragraph{Nonlinear spatial dissipation and the signed correction.}
+Identify SU(2) with unit quaternions here. Let $\overline H_p(U)$ be the
+mean of the sixteen complete
 translated $2\times2$ holonomies, each transported to the coarse plaquette
-base point. Without any small-field hypothesis, Lean proves
+base point, and put
 \[
- E_{\rm coh}(U):=\frac12\sum_p\|\overline H_p(U)-1\|^2\leq S(U).
+ E_{\rm rect}(U)=\frac1{16}\sum_p\sum_bV(H_{p,b}(U)),\qquad
+ E_{\rm coh}(U)=\frac12\sum_p\|\overline H_p(U)-1\|^2.
 \]
-The group triangle bound, Jensen's inequality and complete-cell counting
-suffice. This is a quaternion proxy, not a coarse SU(2) connection or a new
-probability law. The signed correction
-$S(\widehat B U)-E_{\rm coh}(U)$ has not been paid by the dissipation
-$S(U)-E_{\rm coh}(U)$. Establishing that payment would improve the
-absolute-value error in \eqref{eq:averaged-finite-curvature}.
+Here $p$ ranges over coarse plaquettes and $b$ over the complete cell.
+Both are proxies, rather than actions of a coarse connection or a new law.
+Jensen and complete-cell counting give $E_{\rm coh}\leq E_{\rm rect}\leq S(U)$.
+
+\begin{theorem}[Ordered covariant dissipation; Lean]
+\label{thm:averaged-covariant-dissipation}
+Write $F_{\mu\nu}(x)$ for the actual fine plaquette holonomy and
+\[
+ D_\delta\operatorname{Im}F_{\mu\nu}(x)=
+ \operatorname{Im}\!\left(U_{x,\delta}F_{\mu\nu}(x+e_\delta)
+                    U_{x,\delta}^{-1}\right)
+ -\operatorname{Im}F_{\mu\nu}(x).
+\]
+For every volume and fine SU(2) field, without a small-field or
+nonzero-center hypothesis,
+\begin{align}\label{eq:averaged-covariant-dissipation}
+ &\frac14\sum_{x,\,\mu<\nu}V(F_{\mu\nu}(x))^2\\[-2mm]
+ &\quad+\frac1{16}\sum_{x,\,\mu<\nu}
+    \left(\|D_\mu\operatorname{Im}F_{\mu\nu}(x)\|^2+
+          \|D_\nu\operatorname{Im}F_{\mu\nu}(x)\|^2\right)
+ \leq S(U)-E_{\rm rect}(U).\notag
+\end{align}
+Moreover, with $\widehat B$ the actual polar-link map,
+\[
+ \sum_\ell\|(\widehat B U)_\ell-M_\ell(U)\|^2
+       \leq2^{26}\bigl(S(U)-E_{\rm coh}(U)\bigr).
+\]
+A single $\|M_\ell(U)\|\leq1/2$ forces
+$S(U)-E_{\rm coh}(U)\geq2^{-26}$. The constants precede volume and field.
+\end{theorem}
+The proof in \ymlean{SU2WilsonAveragedDissipation} starts with the exact
+unit-quaternion identity
+\[
+ 2(V(A)+V(B))-V(AB)
+   =\tfrac12(V(A)+V(B))^2+
+     \tfrac12\|\operatorname{Im}A-\operatorname{Im}B\|^2.
+\]
+Apply it to the ordered four-face rectangle. Reversing its orientation
+retains the same action and supplies the other covariant direction;
+complete-cell counting gives \eqref{eq:averaged-covariant-dissipation}.
+
+The remaining polar correction has an exact signed decomposition.
+Let $A_p$ be the product of four oriented link means, $H_p$ the polar
+coarse holonomy and $r_p$ the product of those four mean norms. Then
+$A_p=r_pH_p$, including zero means. Define
+\[
+ \mathcal C=\sum_p\operatorname{Re}(\overline H_p-A_p),\qquad
+ \mathcal D=\sum_p(1-r_p)\operatorname{Re}H_p,\qquad
+ \mathcal V=E_{\rm rect}-E_{\rm coh}\geq0.
+\]
+Lean proves
+\[
+ S(\widehat B U)-E_{\rm coh}(U)=\mathcal C-\mathcal D+\mathcal V.
+\]
+The radial discount $\mathcal D$ is nonnegative if every polar coarse
+plaquette potential is at most one. A uniform bound
+$\mathcal C+\mathcal V\leq\mathcal D+q(S-E_{\rm coh})$ with $q<1$
+is still unproved. The large polar-rounding constant does not supply it.
+Nor does the weak-center dissipation bound itself give a depth-independent
+lower bound on history cost: the coherent proxy does not compose as the
+actual polar connection.
+
+For comparison, the continuous-time Wilson gradient flow decreases the
+Wilson action by its defining Lie-group gradient equation
+\cite{luscher-flow}, Section~1. The averaged polar-link map is a different
+map; no flow monotonicity is assumed for it.
 
 \begin{theorem}[Polynomial nonlinear history barrier; Lean]
 \label{thm:averaged-polynomial-barrier}
@@ -2688,7 +2752,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5c7cf0c78}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e6775da481ebfadf0188fe3f20f0bec037e42d4c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e6775da48}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2722,7 +2786,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2878,7 +2942,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2956,6 +3020,12 @@ program checked and is not part of the Lean axiom audit.
 \path{exists_threshold_generatedFreeEnergy_polynomial_lower}.
 Its two ProofState packets retain the cubic depth loss and put the
 normalized free-energy threshold after volume and depth, before the field.
+\ymlean{SU2WilsonAveragedDissipation} proves
+\path{covariant_quartic_energy_le_rectangle_loss},
+\path{polar_rounding_sq_le_coherent_loss},
+\path{coherent_loss_ge_of_weak_center} and \path{signed_loss_identity}.
+Its two packets retain the one-step scope and the exact signed correction;
+they assert no depth-uniform or integrated-history bound.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -2965,11 +3035,11 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest combined exhaustive audit inspected $1033$ originating
-declarations in eight affected modules: rooted Haar reduction ($9$),
+pass. The latest combined exhaustive audit inspected $1162$ originating
+declarations in nine affected modules: rooted Haar reduction ($9$),
 variational limit ($32$), Bianchi compatibility ($45$), leading response
 ($144$), finite-field curvature ($133$), nonlinear coercivity ($83$),
-proof state ($541$) and its regression module ($46$). The recursive axiom union is exactly
+nonlinear dissipation ($127$), proof state ($543$) and its regression module ($46$). The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This is the stated snapshot scope, not a new audit of every historical
 certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
@@ -3189,6 +3259,11 @@ T.~DeGrand, A.~Hasenfratz and D.~Zhu,
 W.~Dybalski, A.~Stottmeister and Y.~Tanimoto,
 \emph{The Balaban variational problem in the non-linear sigma model},
 \href{https://arxiv.org/abs/2403.09800}{arXiv:2403.09800} (2024).
+
+\bibitem{luscher-flow}
+M.~L\"uscher, \emph{Properties and uses of the Wilson flow in lattice QCD},
+JHEP \textbf{08} (2010), 071; corrected version,
+\href{https://arxiv.org/abs/1006.4518v3}{arXiv:1006.4518v3}.
 
 \end{thebibliography}
 
@@ -4285,7 +4360,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/5c7cf0c78d55ff03cb2092380b97d1c3da0cc69e/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/e6775da481ebfadf0188fe3f20f0bec037e42d4c/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
