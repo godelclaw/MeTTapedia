@@ -151,6 +151,37 @@ audit and complete classical regression. Run
 an obstruction: it gives neither a new P2 site nor compatible transport or
 strict marked-area descent. No configuration saving is credited.
 
+The [large-face bridge](check_p2_large_face_bridge.py) identifies this
+obstruction with the previously tested four-vertex diamond family of
+prescribed degrees `(n,5,5,5)`, whose ordered boundary has length `n+1`.
+It checks an actual `n=8` occurrence in the saved internal-six/no-62 map:
+all core degrees and cyclic stars, facial triangles, an injective boundary,
+and the native fifteen-vertex cubic patch with nine ordered ports. The
+central pentagon has neighbour lengths `5,5,8,5,8`, so it satisfies the
+three-pentagon density hypothesis. The corresponding wrong degree-seven
+pattern is rejected on the same map.
+
+The first larger member, `n=7`, already has a saved 882-word abstract
+Kempe-closed obstruction. The new replay checks its chromograms and colour
+permutations and verifies that none of these words extends inside the
+literal patch. It also verifies a particular side-contraction colouring
+whose trace lies in that obstruction. This stops the unconditional fan
+repair extension; it is not a result excluding every possible contraction.
+The triangular fan insertion also erases an old edge, whereas the proved
+boundary-ear law retains it. An explicit proper fan colouring fails to
+restrict to the old graph, so the ear law cannot be substituted here.
+
+These are independent program checks, reusing saved witnesses without
+repeating closure discovery. The structural source has a checked complete
+colouring and another reducible family patch; it is not a minimum or a
+trapped class. No physical exterior realizing the abstract obstruction is
+asserted. Thus the test rejects eliminating the large-face branch from
+internal-six/no-62 alone, and rejects the stated unconditional repair
+extension; MCE-dependent relocation remains open. No certificate saving is
+credited. Run
+`python3 tools/fourcolor/classical/check_p2_large_face_bridge.py --check`;
+see the [receipt](p2-large-face-bridge-measurements.json).
+
 An [overlap-transfer counterexample](check_p2_overlap_transfer.py) tests the
 missing interface directly on one preserved source. Two P2 sites share a
 pentagon and six core vertices. Their union has six contacts with the

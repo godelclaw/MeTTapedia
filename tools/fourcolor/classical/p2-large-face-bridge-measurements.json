@@ -1,0 +1,186 @@
+{
+  "geometric_family": "Four internal vertices inducing a diamond; prescribed degrees(n,5,5,5), boundary n+1",
+  "first_large_member": {
+    "n": 7,
+    "boundary": [
+      4,
+      5,
+      0,
+      11,
+      10,
+      1,
+      2,
+      3
+    ],
+    "internal_degrees": {
+      "8": 5,
+      "9": 5,
+      "6": 7,
+      "7": 5
+    },
+    "verified_saved_abstract_closed_words": 882,
+    "saved_inserted_side_contract_blocked": 144,
+    "example_word": [
+      1,
+      1,
+      1,
+      2,
+      3,
+      1,
+      2,
+      3
+    ],
+    "positive_extension_control": [
+      3,
+      2,
+      3,
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    "subdivision_erases_old_boundary_edge": true,
+    "proper_fan_colour_witness_does_not_restrict_to_base": true,
+    "verified_actual_side_contract_word": [
+      3,
+      2,
+      2,
+      3,
+      1,
+      1,
+      1,
+      1
+    ],
+    "new_closure_search": false,
+    "physical_exterior_for_bad_set_claimed": false,
+    "general_Lean_ValidContract_bridge_claimed": false
+  },
+  "actual_structural_control": {
+    "triangulation_vertices": 72,
+    "cubic_vertices": 140,
+    "internal_six": true,
+    "retained62_absence": true,
+    "core_vertices": {
+      "high": 1,
+      "central": 6,
+      "tips": [
+        4,
+        7
+      ]
+    },
+    "central_neighbour_lengths": [
+      5,
+      5,
+      8,
+      5,
+      8
+    ],
+    "central_pentagonal_incidences": 3,
+    "complete_core_degrees_and_cyclic_orders": true,
+    "wrong_prescribed_degree_rejected": true,
+    "all_inner_triangles_facial": true,
+    "ordered_boundary": [
+      8,
+      23,
+      5,
+      2,
+      34,
+      36,
+      0,
+      11,
+      13
+    ],
+    "injective_boundary": true,
+    "native_cubic_core_vertices": [
+      0,
+      1,
+      2,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      17,
+      18,
+      19,
+      23,
+      24,
+      25
+    ],
+    "native_internal_edges": 18,
+    "native_ordered_ports": [
+      [
+        25,
+        27
+      ],
+      [
+        19,
+        20
+      ],
+      [
+        5,
+        11
+      ],
+      [
+        6,
+        13
+      ],
+      [
+        10,
+        84
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        2,
+        3
+      ],
+      [
+        18,
+        33
+      ],
+      [
+        24,
+        26
+      ]
+    ],
+    "exact_native_port_return": [
+      8,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "complete_original_colouring_witness_checked": true,
+    "MCE_claimed": false,
+    "global_minimum_claimed": false,
+    "trapped_class_claimed": false
+  },
+  "no_new_ambient_graphs": true,
+  "no_colour_or_Kempe_class_census": true,
+  "new_closure_search": false,
+  "saved_four_internal_variable_verification": true,
+  "new_Lean": false,
+  "scope": "The structural large-face alternative is a genuine already-tested fan family. Its n7 abstract obstruction rejects the old unconditional fan repair, not MCE-dependent physical relocation.",
+  "source_sha256": {
+    "tools/fourcolor/classical/check_p2_large_face_bridge.py": "2e48cdf6bc8f6f6b9e8f3d7650377b8d1573222f004cf6df7fc25c240691912b",
+    "tools/fourcolor/classical/p2-hexagon-free-junction-input.json": "fee822a00679a9eaa9210ab16ba47e221450276788bc9efef63fc946ee69a417",
+    "tools/fourcolor/classical/diamond-contract-family-probe.json": "f433ff1d9ea981baf86eff76d87b8ec753b4649c3403aa9ce1b72fc9c7d9214e",
+    "lean/fourcolor-classical/MettapediaFourColor/DiamondConfigurations.lean": "25566f331b8ef7c2eefaf24942523970fdd934e169fc4c647ea3cf194bb4412e",
+    "tools/fourcolor/classical/probe_diamond_contract_family.py": "1e07e3e7ca0936093aaac76d0701362d94ff33182d25bccddbac42d9a01b3f72",
+    "tools/fourcolor/classical/probe_diamond_joint_repair.py": "2969b597a97e6a562cf844aeb2bf402583fb3d401ad6beb74bfe1f678139257c",
+    "tools/fourcolor/classical/probe_diamond_kempe.py": "754bf3477e722bb6591209f359c4ff9333fc6563f28b9290a50992f7fd7d5b7d",
+    "tools/fourcolor/classical/diamond_coloring_alternatives.py": "0075009196d573a65d0516ccba101b6c81528678c4babadda86c00372bdc2970",
+    "tools/fourcolor/classical/check_p2_structural_inputs.py": "9ca3eb896c85d8c813fc3a9ab1319cfac34451a9d0267b2f91cd6f31bdc15f85",
+    "tools/fourcolor/classical/check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f"
+  }
+}
