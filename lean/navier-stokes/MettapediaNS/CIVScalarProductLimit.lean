@@ -21,7 +21,7 @@ open CIVPotentialLift CIVScalarCompactness CIVScalarAxisLimit
 open _root_.NavierStokes.AxisymmetricFields (Profile)
 open scoped Topology ContDiff NNReal
 
-private theorem pairing_of_strong {X : Type*} [MeasurableSpace X] {μ : Measure X}
+theorem pairing_of_strong {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {u a : ℕ → X → ℝ} {v b : X → ℝ} (C : ℝ≥0)
     (hu : ∀ n, Integrable (u n) μ) (hv : Integrable v μ)
     (ha : ∀ n, AEStronglyMeasurable (a n) μ)

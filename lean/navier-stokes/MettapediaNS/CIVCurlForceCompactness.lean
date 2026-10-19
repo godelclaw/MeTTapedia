@@ -183,7 +183,7 @@ def LocalForceBounds (B F U Q Bf Uf : ℕ → Profile) (δ : ℕ → ℝ)
       lift (anisotropicResidual (δ n) (B n) (F n) (U n) (Q n)) t y =
         normalizedForceSource (δ n) (Bf n) (Uf n) t y)
 
-private theorem equicontinuousAt_nat_of_tail {X : Type*} [PseudoMetricSpace X]
+theorem equicontinuousAt_nat_of_tail {X : Type*} [PseudoMetricSpace X]
     (f : ℕ → C(X, ℝ)) (N : ℕ) {p : X}
     (htail : EquicontinuousAt (fun n x => f (N + n) x) p) :
     EquicontinuousAt (fun n x => f n x) p := by

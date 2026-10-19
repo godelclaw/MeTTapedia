@@ -475,9 +475,37 @@ fixed cylinder. Fubini is applied only after proving integrability.
 These identities are localized to the original-fluid agreement region;
 the representatives need not be incompressible outside it.
 
-Identification of compatible actual compactness limits and their products,
-the limiting weak-divergence identity, both limiting-geometry comparison
-applications and full-fluid local regularity remain formal steps.
+`CIVRawScalarLipschitz` adapts the quotient and coordinate-edge argument
+from the pinned [Armstrong--Vicol source](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Zoom/OmegaLipschitz.lean),
+with attribution. `CIVActualScalarLipschitz` derives its inputs from the
+same original mean's full C2 bounds, retaining both mixed derivative
+orders. On `t <= -b` and `R >= rho > 0`, the eventual scalar Lipschitz
+constant is `2 C (1+b^(-2)) (2/rho+1/rho^2)`. The actual radius map is
+one-Lipschitz, so this also controls the four-dimensional radial lift.
+No uniform third derivative or scalar gradient at the axis is assumed.
+
+`CIVRawScalarCompactness` transports the complete raw equation and its
+amplitude-priced force into the existing time-control interface using a
+constructed common coordinate extension on each observation ball. The
+extension may vary between balls; the observed scalar sequence does not.
+`CIVActualScalarCompactness.actual_scalar_compactness_of_extensions`
+supplies every input from original local unforced NS, the exact essential
+weighted defect, the full CIV C2 bounds and the same exhausting family.
+For each fixed negative terminal time it extracts one subsequence on
+**all** off-axis compact sets, including that terminal time. It also
+concludes local L2 membership of the same scalar limit and vanishing
+of every positive integer error moment on compact sets crossing the axis.
+`CIVRawScalarAxisLimit` proves that passage using original bounds through
+the axis and compact domination of the finite early prefix; it asserts
+no continuity of the limit on the axis.
+`CIVRawScalarProductLimit` reuses the existing strong/weak argument for
+bounded observations converging weakly in L2 on the **same** subsequence.
+The original CIV constant remains an assumed evolving-mean bound.
+
+Construction of compatible actual drift and trace limits, their products
+with this same scalar and identification of the limiting scalar and weak-
+divergence equations remain formal steps. Both limiting-geometry comparison
+applications and full-fluid local regularity also remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
