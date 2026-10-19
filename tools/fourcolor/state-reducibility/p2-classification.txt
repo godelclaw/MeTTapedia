@@ -1,0 +1,159 @@
+P2: the scope and classification behind the finite decision
+
+This is an elementary classification argument with independent program checks,
+not a Lean kernel theorem. State-reducibility and its intended application are
+due to Scott Baldridge and Ben McCarty, arXiv:2412.18558v1. No homology or
+relative gluing theorem is assumed by the negative computations here.
+
+Domain and quantifiers
+
+P2 is the eight-vertex disk patch consisting of two adjacent pentagonal faces,
+with six ordered boundary spokes. A fixed Type-C reducer is a cubic plane disk
+patch with those same six ordered spokes, strictly fewer internal vertices,
+and no closed component disconnected from the exterior. The full sewn graph
+must be connected and bridgeless. Bare edges joining pairs of spokes and
+parallel edges are allowed, as in the paper's Birkhoff reducer.
+
+The result has the quantifier order:
+
+  for every such reducer with a nonempty Tait boundary relation,
+  there exists an actual plane exterior and a properly three-face-coloured
+  source ribbon state for which no four-face-coloured P2 target state has
+  that outside ribbon state.
+
+The exterior can depend on the reducer. This excludes a uniform disk-reducer
+law in the stated class. It does not exclude a reducer selected using extra
+information about the whole exterior, nor minimal-counterexample-specific
+arguments. It is not a refutation of weak P2 or of the Four Colour theorem.
+
+Why there is a finite boundary-relation classification
+
+For a connected component with n cubic vertices and k ports, the number of
+cycles is b=(n-k+2)/2. Thus n and k have the same parity. A component without
+ports disconnects the sewn graph. A component with one port cannot admit a
+Tait colouring. Indeed, summing the nonzero Klein-group labels at its vertices
+gives zero, whereas the one boundary edge has a nonzero label.
+
+The possible port partitions are therefore 6, 4+2, 3+3 and 2+2+2. A component
+with two ports has equal boundary labels, and one with three ports has all
+three distinct labels, by the same group sum. If the component has one Tait
+colouring, global palette permutations realize every such assignment. Hence
+it can be replaced, for EXACT boundary feasibility, by a bare edge or a star.
+No claim is made that this replacement transports its internal ribbon state.
+That is unnecessary: a cap is chosen through its feasible boundary word, and
+the realization construction can sew the original component back unchanged.
+
+A connected six-port component with fewer than eight vertices has either:
+  n=4, b=0: a plane binary tree; or
+  n=6, b=1: a cycle with attached plane binary trees.
+
+A four-port component, with the other two ports assigned to a bypass, has:
+  n=2, b=0: a tree;
+  n=4, b=1: a cycle with attached trees; or
+  n=6, b=2: a theta or dumbbell core after pruning trees and suppressing
+             degree-two core vertices, with subdivisions and attached trees.
+
+These core types exhaust connected graphs with at most two independent cycles
+and maximum degree three. A literal loop has no Tait colouring; a subdivided
+loop is included. The generator enumerates every positive ordered leaf-count
+composition, every plane binary tree, every subdivision length, every cyclic
+vertex orientation, and every cyclic boundary labelling. It retains precisely
+the plane maps with all ports on their outer face. A bypass paired with a
+connected four-port piece must join consecutive ports by planarity. In the
+remaining two partitions, component port sets must not interleave.
+
+After exact canonicalization this gives 1,174 representatives: 14 six-port
+trees, 210 six-port one-cycle maps, 942 four-port-plus-bypass maps, and eight
+maps from the last two port partitions. These count boundary representatives,
+not all possible original embedded patch shapes or distinct boundary relations.
+Different representatives can have the same boundary relation. Exactly 120
+have no Tait colouring; they cannot supply the nonempty source-state premise.
+Every one of the remaining 1,054 has a feasible word in the 96-word obstruction set.
+
+Sixteen failed caps and why their failure is physical
+
+The finite file p2-failed-caps.json retains sixteen actual joint arc patterns,
+three-colourings and required contacts. Palette permutations account for 96
+Tait boundary words. The corner solver allows ANY subset of arcs to change
+to the fourth colour, not merely the paper's Birkhoff bound of two arcs.
+Each pattern fails that unrestricted extension test.
+
+Each is also constructed as a plane arc diagram. Insert all arcs of the first
+colour without crossings. Insert arcs of the next colour one at a time,
+avoiding their own colour, and make each contact every differently coloured
+arc already present. A missing contact is created by a thin finger and two
+Reidemeister-II crossings. Previously created contacts are preserved. The
+same procedure inserts the third colour.
+
+The reason a finger can reach its target is an invariant, not a random search:
+arcs of one colour are disjoint properly embedded arcs, whose complementary
+region graph is a tree. An already present arc meeting every one of those
+barriers visits every complementary region. Thus the new arc and each target
+have segments in the same own-colour region. A finite dual path within that
+region supplies successive fingers. The implementation checks the actual
+plane rotations, opposite strand continuations and all resulting contacts.
+
+Sew this diagram to the chosen reducer's medial disk. A feasible Tait boundary
+word supplies the reducer's three-coloured corner triples; each edge twist
+is determined by the two side colours. Use the black checkerboard regions to
+recover a plane graph. Its reducer vertices and ports are retained literally.
+Outside vertices of degree greater than three are split along three distinct
+successive corner colours. An alternating two-colour vertex is replaced by a
+cycle whose new inner face uses the third colour. A degree-two vertex uses a
+bigon. These operations preserve all old strand pairings and contacts; new
+closed circles are retained. The reducer itself is never altered.
+
+The program constructs connected cubic bridgeless plane source/target pairs
+for all 1,054 representatives. It checks the exact reducer involution, cyclic
+rotations and ordered ports, the complete proper source three-colouring,
+the two literal target pentagons, and a strict drop of 8-n vertices.
+For a component suppressed only in the boundary classification, use its own
+Tait witness in this same sewing construction; boundary compatibility is
+exactly the same missing-side-colour condition. Thus the argument applies to
+the whole classified domain, rather than to the representatives alone.
+
+Validity after restoring such a component also has a direct argument. The
+proper source three-colouring supplies a nonzero Klein-group Tait flow, so
+the connected source has no bridge. Each component of its outside has at
+least two ports, by the one-port sum argument. Replacing the reducer by the
+connected P2 core preserves all outside alternate paths through the ports;
+the internal P2 edges themselves lie on cycles. The target is therefore
+bridgeless too. Integrating the source Tait flow in the plane dual explicitly
+reconstructs its proper plane four-colouring, without using the Four Colour
+theorem.
+
+Why arbitrary fixed-state recolouring cannot escape
+
+The constructed outside contacts include the complete tripartite graph on the
+three nonempty original arc-colour classes. Any proper four-colouring uses
+disjoint colour sets on those three parts. At most one part can split into two
+colours. After one common palette permutation, every arc therefore keeps its
+original colour or takes the fourth colour. The unrestricted failed-cap test
+already excludes every such assignment.
+
+The Python replay checks a self-adjacent face or a literal five-clique for
+every target twist mask. Across sixteen patterns only 76 masks need a
+five-clique. Thus this replay requires no general graph-colouring solver for
+its absolute obstruction; the independent solver is a cross-check.
+
+As an independent check, the C program enumerates all 32,768 P2 twist masks
+for each of the sixteen realized interface patterns and searches every proper
+four-face-colouring, with all outside colours free. Every case fails. Removing
+the outside contact constraints supplies an extendable positive control.
+Additional closed outside circles can be ignored for this negative check:
+deleting their inequalities can only make extension easier.
+
+An ordinary face Kempe switch is sound on any fixed surface. Exchange two
+colours on an ACTUAL connected component of their induced face-adjacency
+graph. An edge inside that component retains unequal colours; one outside it
+is unchanged. A boundary edge cannot have the other endpoint in the selected
+two colours, since that would put it in the same component. This proves
+properness without a planar assumption. It uses the full graph, including
+closed exterior circles, rather than an independently guessed cap component.
+
+Every finite sequence of these switches still gives a proper colouring of the
+same outside ribbon state. The absolute no-four-colouring result therefore
+also excludes this fixed-state Kempe augmentation. A process changing outside
+twists is an additional operation, not an ordinary face Kempe switch; it is
+not decided here. The disjunction in Conjecture 3 remains open because its
+other proposed configurations and broader interpretations are not all settled.

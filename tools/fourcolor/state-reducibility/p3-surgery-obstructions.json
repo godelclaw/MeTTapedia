@@ -1,0 +1,162 @@
+{
+  "schema": 1,
+  "evidence": "CONSTRUCTIVE_FINITE_PROGRAM_REDUCER_FAMILY_OBSTRUCTION",
+  "configuration": "three pairwise-adjacent pentagons",
+  "ordered_spokes": 6,
+  "target_internal_vertices": 10,
+  "target_ribbon_states": 262144,
+  "admitted_local_surgery_reducers": 362,
+  "empty_boundary_relations": 3,
+  "physical_obstructed_reducers": 359,
+  "physical_by_reducer_vertices": {
+    "0": 5,
+    "2": 30,
+    "4": 155,
+    "6": 145,
+    "8": 24
+  },
+  "shared_coloured_cap_patterns": 13,
+  "bad_Tait_boundary_words": 75,
+  "all_sources_proper_three_coloured": true,
+  "all_source_plane_four_colourings_reconstructed": true,
+  "all_graphs_connected_cubic_bridgeless_plane": true,
+  "literal_reducers_and_ordered_ports_retained": true,
+  "strict_descent_checked": true,
+  "physical_construction_sha256": "10e253614f15523d0ed57e6482572afd23ce90b7f73b5f582778f2870f8e4d87",
+  "independent_C": [
+    {
+      "cap": 0,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 96,
+      "outside_topological_bridges": 78,
+      "free_exterior_colours": true,
+      "visits": 1482,
+      "positive_control": true
+    },
+    {
+      "cap": 1,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 32,
+      "outside_topological_bridges": 19,
+      "free_exterior_colours": true,
+      "visits": 941,
+      "positive_control": true
+    },
+    {
+      "cap": 2,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 32,
+      "outside_topological_bridges": 18,
+      "free_exterior_colours": true,
+      "visits": 1030,
+      "positive_control": true
+    },
+    {
+      "cap": 3,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 98,
+      "outside_topological_bridges": 80,
+      "free_exterior_colours": true,
+      "visits": 1290,
+      "positive_control": true
+    },
+    {
+      "cap": 4,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 96,
+      "outside_topological_bridges": 78,
+      "free_exterior_colours": true,
+      "visits": 1386,
+      "positive_control": true
+    },
+    {
+      "cap": 5,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 198,
+      "outside_topological_bridges": 157,
+      "free_exterior_colours": true,
+      "visits": 2713,
+      "positive_control": true
+    },
+    {
+      "cap": 6,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 137,
+      "outside_topological_bridges": 115,
+      "free_exterior_colours": true,
+      "visits": 1478,
+      "positive_control": true
+    },
+    {
+      "cap": 7,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 148,
+      "outside_topological_bridges": 105,
+      "free_exterior_colours": true,
+      "visits": 2867,
+      "positive_control": true
+    },
+    {
+      "cap": 8,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 32,
+      "outside_topological_bridges": 18,
+      "free_exterior_colours": true,
+      "visits": 1006,
+      "positive_control": true
+    },
+    {
+      "cap": 9,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 137,
+      "outside_topological_bridges": 115,
+      "free_exterior_colours": true,
+      "visits": 1454,
+      "positive_control": true
+    },
+    {
+      "cap": 10,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 148,
+      "outside_topological_bridges": 105,
+      "free_exterior_colours": true,
+      "visits": 2987,
+      "positive_control": true
+    },
+    {
+      "cap": 11,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 32,
+      "outside_topological_bridges": 18,
+      "free_exterior_colours": true,
+      "visits": 1078,
+      "positive_control": true
+    },
+    {
+      "cap": 12,
+      "extension": false,
+      "examined": 262144,
+      "states_without_topological_bridge": 128,
+      "outside_topological_bridges": 82,
+      "free_exterior_colours": true,
+      "visits": 3230,
+      "positive_control": true
+    }
+  ],
+  "every_possible_smaller_reducer_classified": false,
+  "P3_universally_state_reducible_refuted": false,
+  "Conjecture_3_disjunction_refuted": false,
+  "Lean_kernel_certificate": false
+}

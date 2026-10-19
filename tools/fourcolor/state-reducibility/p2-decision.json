@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "evidence": "CONSTRUCTIVE_FINITE_PROGRAM_DECISION_WITH_CLASSIFICATION_ARGUMENT",
+  "domain": "Uniform six-ordered-port cubic plane Type-C disk reducers with fewer than eight internal vertices; nonempty Tait boundary relation.",
+  "plain_state_reducible_in_this_domain": false,
+  "fixed_outside_Kempe_state_reducible_in_this_domain": false,
+  "boundary_relation_representatives": 1174,
+  "family_counts": {
+    "connected_six_tree": 14,
+    "connected_six_one_cycle": 210,
+    "four_port_plus_bypass": 942,
+    "three_plus_three_and_three_bypasses": 8
+  },
+  "empty_boundary_relations": 120,
+  "physical_obstructed_representatives": 1054,
+  "physical_by_reducer_vertices": {
+    "0": 5,
+    "2": 15,
+    "4": 104,
+    "6": 930
+  },
+  "shared_coloured_cap_patterns": 16,
+  "bad_Tait_boundary_words": 96,
+  "retained_reducer_rotations_and_ports_checked": true,
+  "all_sources_proper_three_coloured": true,
+  "all_source_plane_four_colourings_reconstructed": true,
+  "all_graphs_connected_cubic_bridgeless_plane": true,
+  "all_target_internal_faces": [
+    5,
+    5
+  ],
+  "strict_vertex_drop_range": [
+    2,
+    8
+  ],
+  "source_vertex_range": [
+    34,
+    52
+  ],
+  "target_vertex_range": [
+    40,
+    54
+  ],
+  "physical_construction_sha256": "3e8c070f27b2f96275aadbbba8c30648b49b856549645cc95fd4bf27a595ae23",
+  "literal_obstruction_classifications": {
+    "0": {
+      "classification": {
+        "literal_K5": 5,
+        "internal_topological_bridge": 32720,
+        "outside_topological_bridge": 43
+      },
+      "clique_witness_sha256": "a2bfbe6f57951c71c77511aa1d58cccf76296765b454e8315ae0ea2a4ef818d4"
+    },
+    "1": {
+      "classification": {
+        "outside_topological_bridge": 43,
+        "internal_topological_bridge": 32720,
+        "literal_K5": 5
+      },
+      "clique_witness_sha256": "cb42d4edc54b3e07bc1a5cbbe5aaa35a2a4e3d6266efcc698847824c2113c8ff"
+    },
+    "2": {
+      "classification": {
+        "outside_topological_bridge": 57,
+        "internal_topological_bridge": 32704,
+        "literal_K5": 7
+      },
+      "clique_witness_sha256": "2a031430069e8793d5bf871d2f68462da85ecc56165e778e86ff1614cc29a3db"
+    },
+    "3": {
+      "classification": {
+        "literal_K5": 5,
+        "internal_topological_bridge": 32752,
+        "outside_topological_bridge": 11
+      },
+      "clique_witness_sha256": "0f68e0e92e59a2b75f8d95dce8c0e7ef3cae363449aa04e95cac59fee03d61bb"
+    },
+    "4": {
+      "classification": {
+        "outside_topological_bridge": 11,
+        "internal_topological_bridge": 32752,
+        "literal_K5": 5
+      },
+      "clique_witness_sha256": "e224fdd8912422946460cbbc035ae63911edac3995077b2bb80f4e8a3e6ff460"
+    },
+    "5": {
+      "classification": {
+        "internal_topological_bridge": 32728,
+        "outside_topological_bridge": 33,
+        "literal_K5": 7
+      },
+      "clique_witness_sha256": "9c2c24d93306733f269ec0545e8b6dd0152217ff6be47779cfa18dfa9d59d7f4"
+    },
+    "6": {
+      "classification": {
+        "literal_K5": 7,
+        "internal_topological_bridge": 32701,
+        "outside_topological_bridge": 60
+      },
+      "clique_witness_sha256": "daa2b8608ed282df2e4616f10ca6247b601537ce1e41800122aa8d9959097cc5"
+    },
+    "7": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "dd94e1f9717658c35ee95df06b96834e5ea439d676a4cfd49b44e2382361cb5f"
+    },
+    "8": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "8e10912f3aa343267c727d06b2decd7075256e2b32eb10eb165202b9a23d5f39"
+    },
+    "9": {
+      "classification": {
+        "outside_topological_bridge": 43,
+        "internal_topological_bridge": 32720,
+        "literal_K5": 5
+      },
+      "clique_witness_sha256": "5bc03eaeede62a837e1874e18b48f76fb2295834abe610c20568386f30a5f421"
+    },
+    "10": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "39d2a25706ad4243b60ffc81f0bf7bd87c7fafa0b1c6ac379c0474bd18061314"
+    },
+    "11": {
+      "classification": {
+        "literal_K5": 5,
+        "internal_topological_bridge": 32752,
+        "outside_topological_bridge": 11
+      },
+      "clique_witness_sha256": "bb6d6ee22df2b358bf9374083692af393ac09fa693b04137154448248af27602"
+    },
+    "12": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "a51307f54cfad7cf8f61874bfe7652e26c647985582438c33bf407b5233dbfee"
+    },
+    "13": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "f0b511614b56715eb405a04bd4aed8bb91dbfa204e75419076f341b1f4951eb4"
+    },
+    "14": {
+      "classification": {
+        "internal_topological_bridge": 32728,
+        "outside_topological_bridge": 33,
+        "literal_K5": 7
+      },
+      "clique_witness_sha256": "c66f78665b3ab55edd1c63752d13a2354b7d212917f8e0110751f43806786f57"
+    },
+    "15": {
+      "classification": {
+        "internal_topological_bridge": 32740,
+        "outside_topological_bridge": 25,
+        "literal_K5": 3
+      },
+      "clique_witness_sha256": "de282fb0a4877692b2f445da553c466d9b16ec8d9bbf50fa0109f74d10646efa"
+    }
+  },
+  "total_literal_K5_states": 76,
+  "independent_C": [
+    {
+      "cap": 0,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 48,
+      "outside_topological_bridges": 43,
+      "free_exterior_colours": true,
+      "visits": 325,
+      "positive_control": true
+    },
+    {
+      "cap": 1,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 48,
+      "outside_topological_bridges": 43,
+      "free_exterior_colours": true,
+      "visits": 325,
+      "positive_control": true
+    },
+    {
+      "cap": 2,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 64,
+      "outside_topological_bridges": 57,
+      "free_exterior_colours": true,
+      "visits": 455,
+      "positive_control": true
+    },
+    {
+      "cap": 3,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 16,
+      "outside_topological_bridges": 11,
+      "free_exterior_colours": true,
+      "visits": 349,
+      "positive_control": true
+    },
+    {
+      "cap": 4,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 16,
+      "outside_topological_bridges": 11,
+      "free_exterior_colours": true,
+      "visits": 325,
+      "positive_control": true
+    },
+    {
+      "cap": 5,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 40,
+      "outside_topological_bridges": 33,
+      "free_exterior_colours": true,
+      "visits": 479,
+      "positive_control": true
+    },
+    {
+      "cap": 6,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 67,
+      "outside_topological_bridges": 60,
+      "free_exterior_colours": true,
+      "visits": 455,
+      "positive_control": true
+    },
+    {
+      "cap": 7,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 219,
+      "positive_control": true
+    },
+    {
+      "cap": 8,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 219,
+      "positive_control": true
+    },
+    {
+      "cap": 9,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 48,
+      "outside_topological_bridges": 43,
+      "free_exterior_colours": true,
+      "visits": 373,
+      "positive_control": true
+    },
+    {
+      "cap": 10,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 195,
+      "positive_control": true
+    },
+    {
+      "cap": 11,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 16,
+      "outside_topological_bridges": 11,
+      "free_exterior_colours": true,
+      "visits": 349,
+      "positive_control": true
+    },
+    {
+      "cap": 12,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 339,
+      "positive_control": true
+    },
+    {
+      "cap": 13,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 195,
+      "positive_control": true
+    },
+    {
+      "cap": 14,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 40,
+      "outside_topological_bridges": 33,
+      "free_exterior_colours": true,
+      "visits": 479,
+      "positive_control": true
+    },
+    {
+      "cap": 15,
+      "extension": false,
+      "examined": 32768,
+      "states_without_topological_bridge": 28,
+      "outside_topological_bridges": 25,
+      "free_exterior_colours": true,
+      "visits": 219,
+      "positive_control": true
+    }
+  ],
+  "classification_kernel_formalized": false,
+  "weak_P2_refuted": false,
+  "Conjecture_3_disjunction_refuted": false,
+  "unconditional_catalogue_entries_removed": 0
+}

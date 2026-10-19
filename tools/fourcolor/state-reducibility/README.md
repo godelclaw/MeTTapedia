@@ -6,7 +6,8 @@ of Scott Baldridge and Ben McCarty,
 Proposition 5.1. The paper and ancillary files are pinned in
 [source-pins.json](source-pins.json). Their arXiv distribution licence does not
 grant a general software licence; no upstream notebook or binary dataset is
-redistributed here. The Python implementation was written independently.
+redistributed here. The Python implementation was written independently. The
+same state semantics also support the P2 decision and P3 tests below.
 
 Run from the repository root:
 
@@ -65,7 +66,100 @@ This is **program-checked finite mathematics**, not a Lean kernel certificate,
 a new P2 reduction, or a reduction in the unconditional catalogue. Exact
 soundness obligations appear in [soundness-audit.txt](soundness-audit.txt).
 
-## Physical P2 and P3 obstructions
+## P2 decision
+
+The **uniform smaller cubic disk-reducer law fails** for P2, in the exact
+domain stated in [p2-classification.txt](p2-classification.txt). The finite
+classification has 1,174 boundary-relation representatives. Exactly 120 have
+no source Tait colouring. Every remaining representative has a constructed
+actual exterior obstruction; sixteen shared joint cap patterns suffice.
+
+The construction checks the complete source and target plane maps, their
+connectedness and absence of bridges, the literal reducer and ordered ports,
+proper source three-coloured ribbon states, reconstructed source plane
+four-colourings, the two pentagonal target faces and strict size reduction.
+The examples have 34–52 source vertices and 40–54 target vertices. This uses
+no Four Colour theorem.
+
+```sh
+python3 tools/fourcolor/state-reducibility/decide_p2.py \
+  --independent-c /tmp/p2-state-verifier \
+  --check tools/fourcolor/state-reducibility/p2-decision.json
+```
+
+The independent C check enumerates all 32,768 target twist masks for each of
+the sixteen shared patterns, allowing all exterior colours to vary. Every
+case fails. Removing the contact constraints gives an extendable positive
+control. A separate Python check supplies an elementary obstruction for
+every mask: a self-adjacent face or a literal five-clique. Across the sixteen
+patterns, only 76 masks need the five-clique argument. The Python cap test
+also allows any number of changes to the fourth colour; its failure is not
+an artifact of limiting changes to two arcs.
+
+The uniform mechanism behind the negative result is constructive. Build a
+plane arc diagram in which every differently coloured pair of arcs meets.
+Sew it to the actual reducer and refine only the exterior to make the map
+cubic, preserving its strands. The resulting complete tripartite contact
+graph forces any four-colouring, after one common palette permutation, to
+keep each arc's original colour or use the fourth colour. The failed joint
+cap relation already excludes every such assignment.
+
+This also excludes ordinary face Kempe switches **while the outside ribbon
+state stays fixed**: there is no possible exterior four-colouring that could
+finish. Soundness of switching an actual component is proved directly in
+the classification note; no cap-only approximation is used.
+
+The quantifiers matter. For each fixed smaller reducer, an obstructing
+exterior is constructed; the exterior may depend on the reducer. This does
+not refute a globally selected reducer, weak P2 under minimal-counterexample
+hypotheses, or operations that change the outside twists. The classification
+argument and computations are not yet Lean kernel proofs. The completed
+classical theorem and its 62-certificate conditional P2 consumer are unchanged.
+
+## P3 test and conditional leverage
+
+The same construction has a second consumer: three **pairwise-adjacent**
+pentagons, with six ports and 262,144 local twist states. Applying the two
+noncrossing deletion/suppression operations generates 362 admitted smaller
+reducers. Three have no source Tait colouring; all 359 nonempty cases have
+physical obstructions. Thirteen joint patterns suffice. One pattern requires
+retaining a genuine closed outside circle of the third colour; omitting it
+would invalidate the recolouring argument.
+
+```sh
+python3 tools/fourcolor/state-reducibility/probe_p3.py \
+  --independent-c /tmp/p3-state-verifier \
+  --check tools/fourcolor/state-reducibility/p3-surgery-obstructions.json
+```
+
+This P3 reducer family is **not** a classification of every possible smaller
+reducer. Its failures therefore do not settle the whole P3 case of Conjecture
+3. The single-pentagon and single-hexagon cases were not decided, and the
+conjecture's disjunction is not refuted.
+
+A separate, explicitly hypothetical P3 closer was measured in the unchanged
+1997 discharging presentations. Fresh changed-checker replay for every hub
+degree 7–11 succeeds with **462 classical configurations plus P3**, versus
+629 configurations in the baseline. All 462 are actually selected in the new
+replay. This is a feasible conditional cover, not a minimum claim, a verified
+P3 law, or a Lean endpoint. Degrees 5 and 6 were not included in that experiment.
+
+Given separately obtained original research-use sources, replay with:
+
+```sh
+python3 tools/fourcolor/state-reducibility/replay_p3_leverage.py \
+  --source-dir SOURCE_DIRECTORY --output OUTPUT_DIRECTORY \
+  --check tools/fourcolor/state-reducibility/p3-leverage.json
+```
+
+Only independently written instrumentation and hashes are distributed here.
+The original RSST program, configurations and generated derivatives are not
+redistributed. Every run checks the terminal verification message as well as
+the exit code, and a hypothetical P3 success closes only its current axle,
+preserving all pending stack obligations. The unconditional catalogue count
+has not changed.
+
+## The original native P2 and P3 obstructions
 
 The native 58/62-vertex fixture already stored in the classical tools also
 supplies explicit failures of fixed-outside state extension. These are actual
