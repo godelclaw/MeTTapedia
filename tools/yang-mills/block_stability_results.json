@@ -1,0 +1,201 @@
+{
+  "description": "Generated Maxwell comparison diagnostic in four-dimensional link-angle coordinates.",
+  "status": "Floating-point evidence. Sample minima are not minima over all momenta. Lean stability and obstruction theorems are independent.",
+  "normalization": "link angles, E=sum_(positive plaquettes) curl^2; Wilson quadratic action beta E/2; alias covariance multiplied by b^(-4J)",
+  "gauge_and_harmonics": "fine gauge gradients removed; k=0 harmonic sector is distinguished and not assigned a ratio to the zero coarse Maxwell form",
+  "model_distinction": "cell2/cell3 average complete paths over all four cell coordinates; transverse2/transverse3 average only three transverse coordinates and use ordered connectors",
+  "depths": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "corner_momentum": [
+    "pi",
+    "pi",
+    "pi",
+    "pi"
+  ],
+  "corner_ratios": {
+    "anchored2": [
+      0.25000000000199973,
+      0.08974358974361721,
+      0.038101793726383906,
+      0.017396998871970788,
+      0.008260438731100802,
+      0.004010682754683414
+    ],
+    "anchored3": [
+      0.13323572474392703,
+      0.033221392886262954,
+      0.009889672328275206,
+      0.0031476718244215253,
+      0.0010298735346181654,
+      0.00034077955424898583
+    ],
+    "cell2": [
+      4.000000000511994,
+      8.090293454989826,
+      10.766975750494703,
+      11.79659062002963,
+      12.094971598880385,
+      12.172899465778043
+    ],
+    "cell3": [
+      6.4530008763655,
+      11.03262576860051,
+      12.05352009666702,
+      12.182765924640663,
+      12.197386636696029,
+      12.199014896315887
+    ],
+    "pivot3": [
+      0.11512282415193033,
+      0.0391541212586858,
+      0.013353527435263315,
+      0.004769791630322496,
+      0.0016986047712786517,
+      0.0006109929872492038
+    ],
+    "pivot4": [
+      0.33333333333333304,
+      0.16491809313454817,
+      0.09684320159513918,
+      0.060234206607740065,
+      0.03847426387468719,
+      0.024956516124092016
+    ],
+    "transverse2": [
+      0.3232753147626359,
+      0.28475348228712866,
+      0.2963071108288941,
+      0.31334089121429715,
+      0.32659708255795855,
+      0.33493762475398065
+    ],
+    "transverse3": [
+      0.4051538163825875,
+      0.40131513480590586,
+      0.4514858571915654,
+      0.5110127936596845,
+      0.5651319419956712,
+      0.6078254049500343
+    ]
+  },
+  "corner_per_level_factors": {
+    "anchored2": [
+      0.3589743589715974,
+      0.4245628443795765,
+      0.4565926474984848,
+      0.47481975436634793,
+      0.48552902397097525
+    ],
+    "anchored3": [
+      0.24934298177244094,
+      0.29768987598243013,
+      0.31827867698125145,
+      0.32718580336990316,
+      0.3308945640353141
+    ],
+    "cell2": [
+      2.0225733634885703,
+      1.3308510760946486,
+      1.0956271188302453,
+      1.025293831791037,
+      1.006442997096816
+    ],
+    "cell3": [
+      1.7096891787211994,
+      1.0925341210223982,
+      1.010722662503328,
+      1.0012001143374014,
+      1.0001334924987095
+    ],
+    "pivot3": [
+      0.34010737268756697,
+      0.3410503672662816,
+      0.3571933823063615,
+      0.356117185597855,
+      0.359702855885227
+    ],
+    "pivot4": [
+      0.4947542794036449,
+      0.5872199936008828,
+      0.6219766139037206,
+      0.6387444284813285,
+      0.6486548048164552
+    ],
+    "transverse2": [
+      0.8808389298026303,
+      1.0405741431113227,
+      1.0574869105832543,
+      1.0423059731919744,
+      1.0255377118824751
+    ],
+    "transverse3": [
+      0.9905253722871099,
+      1.1250157744734057,
+      1.1318467356616706,
+      1.1059056622602446,
+      1.0755460093152727
+    ]
+  },
+  "methods": {
+    "anchored2_anchored3_cell2_cell3": "All aliases via separable Laplace quadrature, tolerance2e-10, plus explicit exponential tail estimate; no interval certificate.",
+    "pivot4_transverse2": "Complete finite alias enumeration through depth6 in floating point.",
+    "pivot3_transverse3": "Complete finite alias enumeration through depth3; shell-stratified scrambled Sobol at depths4-6, 2^16 points per shell, eight independent replicates."
+  },
+  "factor3_depth6_replicate_spreads": {
+    "pivot3": 1.5796359489797193e-05,
+    "transverse3": 0.023671753877687163
+  },
+  "momentum_search": {
+    "rows": 1212,
+    "points_per_model_depth": 101,
+    "depths": [
+      1,
+      3,
+      6
+    ],
+    "grid": "all 80 nonzero momenta of side-three coarse torus, plus 5 probes and 16 seeded random points",
+    "reported_minimum": "smallest sampled value; rough scrambled-Sobol screening only at high depth; corner refined independently",
+    "no_continuous_global_minimum_certificate": true
+  },
+  "cell_infrared_probe": {
+    "momentum": [
+      0.0001,
+      0,
+      0,
+      0
+    ],
+    "ratio_approximately": 1.0,
+    "scope": "Smallest sampled cell-block ratios; corner ratios are not the cell minima."
+  },
+  "self_check_max_residuals": {
+    "stencil_residual": 1.3368855554576669e-15,
+    "gauge_residual": 1.5582722720639764e-15,
+    "constant_field_residual": 0.0,
+    "alias_vs_cell_covariance": 4.449557262054371e-16,
+    "fine_gauge_orthogonality": 1.360085434734164e-15,
+    "curl_gradient_residual": 1.1102230246251565e-16,
+    "inverse_residual": 7.2377686124476805e-16
+  },
+  "rational_stencil_identity": {
+    "arithmetic": "exact Python Fraction coefficient comparison",
+    "identity": "Q Q* = (3/2) I + (1/8) T T*, (T phi)_mu(x)=phi(x+e_mu)",
+    "stencil_terms": 44,
+    "gram_terms": 16,
+    "lean_verified": false
+  },
+  "diagnostic_sha256": "f6f016079302a4a8f01223d6c7c0b942aff388c01c9ecaa76c627f9eaa9ac943",
+  "seed": 1902026,
+  "commands": [
+    "python3 tools/yang-mills/block_stability_diagnostic.py --self-check",
+    "python3 tools/yang-mills/block_stability_diagnostic.py --models anchored2,anchored3,cell2,cell3 --depths 1 2 3 4 5 6 --grid 2",
+    "python3 tools/yang-mills/block_stability_diagnostic.py --models pivot4,transverse2 --depths 1 2 3 4 5 6 --exact-alias-limit 16777216",
+    "python3 tools/yang-mills/block_stability_diagnostic.py --models pivot3,transverse3 --depths 1 2 3 4 5 6 --samples-log2 16 --replicas 8",
+    "python3 tools/yang-mills/block_stability_diagnostic.py --models pivot4,pivot3,transverse2,transverse3 --depths 1 3 6 --grid 3 --random 16 --samples-log2 10 --replicas 2 --exact-alias-limit 65536"
+  ]
+}

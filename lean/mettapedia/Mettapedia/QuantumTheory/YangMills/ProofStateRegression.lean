@@ -457,6 +457,18 @@ theorem small_field_node_checked_regression :
 #check MaxwellAveragedBlock.iterate_gradient
 #check MaxwellAveragedBlock.iterate_iterateLift
 #check MaxwellAveragedBlock.energy_le_generatedEnergy
+#check MaxwellAveragedAnchors.block_eq
+#check MaxwellAveragedAnchors.iterate_eq_mod_gradient
+#check MaxwellAveragedAnchors.energy_le_generatedEnergy
+#check currentYangMillsAveragedAnchors_packet
+#check yangMillsMaxwellPivotObstructionNode
+#check currentYangMillsFourRestPivotObstruction_packet
+#check MaxwellPivotBlock.block_stencil
+#check MaxwellPivotBlock.block_gradient
+#check MaxwellPivotBlock.block_lift
+#check MaxwellPivotBlock.mass_lift
+#check MaxwellPivotBlock.energy_iterateLift_le
+#check MaxwellPivotBlock.not_uniform_oddProfile_coercivity
 
 end ProofStateRegression
 end YangMills

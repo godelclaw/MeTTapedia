@@ -28,6 +28,8 @@ import Mettapedia.QuantumTheory.YangMills.StrongCouplingTransferGap
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicObservableFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedBlock
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedAnchors
+import Mettapedia.QuantumTheory.YangMills.MaxwellPivotBlock
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1071,8 +1073,16 @@ def yangMillsMaxwellAveragedStabilityNode : YangMillsProofNode where
   id := "yang-mills.rg.maxwell-averaged-stability"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "MaxwellAveragedBlock.block averages each complete two-link path over all sixteen translations in its four-dimensional cell. energy_block_le proves E(QA)<=E(A) with counting-sum Maxwell energies. energy_iterate_le retains the constant one at every finite depth and every torus volume. block_gradient and iterate_gradient transport gauge potentials by the corresponding cell averages. An explicit odd-link lift gives block_lift, iterate_iterateLift and surjectivity, so every coarse field has a nonempty fine fiber. generatedEnergy is the infimum of the fine Maxwell energy over all fine fields whose iterated block lies in the prescribed coarse gauge class. energy_le_generatedEnergy gives E(B)<=generatedEnergy n j B for every n, j and B. The constant kappa=1 precedes volume, depth and field. This is a variational quadratic theorem at the trivial background; it does not identify a nonlinear Wilson density or prove a Gaussian integral formula."
-  nextObligation := "Compare the rejected four-rest pivot block by a concrete cheap-lift theorem. Define a compact-group averaged block with exact or controlled measure and observable transport, including its normalization. Transfer the Gaussian stability to background-uniform nonlinear estimates and control generated spatial covariances. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+  evidence := "MaxwellAveragedBlock.block averages each complete two-link path over all sixteen translations in its four-dimensional cell. energy_block_le proves E(QA)<=E(A) with counting-sum Maxwell energies. energy_iterate_le retains the constant one at every finite depth and every torus volume. block_gradient and iterate_gradient transport gauge potentials by the corresponding cell averages. An explicit odd-link lift gives block_lift, iterate_iterateLift and surjectivity, so every coarse field has a nonempty fine fiber. generatedEnergy is the infimum of the fine Maxwell energy over all fine fields whose iterated block lies in the prescribed coarse gauge class. energy_le_generatedEnergy gives E(B)<=generatedEnergy n j B for every n, j and B. The constant kappa=1 precedes volume, depth and field. MaxwellAveragedAnchors proves the same coefficient one for common-endpoint connectors, at every depth, with a nonempty fine fiber modulo coarse gradients. This covers any real connector data, including field-dependent choices: the anchored block differs from the full-cell average by a coarse gradient. MaxwellPivotBlock separately refutes the four-rest pivot candidate. This is a variational quadratic theorem at the trivial background; it does not identify a nonlinear Wilson density or prove a Gaussian integral formula."
+  nextObligation := "Define a compact-group averaged block with exact or controlled measure and observable transport, including its normalization. Transfer the quadratic stability to background-uniform nonlinear estimates and control generated spatial covariances. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+
+/-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
+def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
+  id := "yang-mills.rg.maxwell-four-rest-pivot-obstruction"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "MaxwellPivotBlock.block_stencil identifies the pivot plus the mean of one straight rest path and three negative-transverse detours, retaining both transverse links in each detour. block_gradient gives exact anchor gauge transport. block_lift is an explicit right inverse, and mass_lift proves its counting-sum squared norm equals (2/3)*mass B-(1/24)*siteMass(backwardSum B), hence is at most (2/3)*mass B. Iterated lifts reproduce every coarse B exactly and have Maxwell energy at most 256*(2/3)^(j+1)*mass B. generatedEnergy is the infimum over fine fields projecting to the coarse gauge class. not_uniform_coercivity refutes every positive comparison coefficient uniform in depth for any fixed coarse field of positive Maxwell energy. oddProfile_energy_pos and not_uniform_oddProfile_coercivity supply a concrete curved witness on the fixed side-six torus. The coefficients precede volume, depth and field. This is a Maxwell variational obstruction, not a theorem about the nonlinear generated Wilson free energy for this new candidate, and not a universal no-go for every exact pivot chart."
+  nextObligation := "Use a block with proved depth-uniform stiffness, such as full-cell averaging. A universal statement about exact pivot charts requires additional hypotheses or a further proof; the numerical examples alone do not supply it. Exact nonlinear normalized-kernel transport, spatial covariance control under its actual generated measures, weak-to-strong entrance and continuum reconstruction remain separate."
 
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
@@ -1196,6 +1206,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsWilsonSecondGeneratedReconstructionNode
   , yangMillsWilsonDepthObstructionNode
   , yangMillsMaxwellAveragedStabilityNode
+  , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
   , yangMillsStrongCouplingTransferGapNode
@@ -2496,6 +2507,31 @@ theorem currentYangMillsAveragedMaxwellStability_packet :
   ⟨energy_le_generatedEnergy, iterate_surjective, iterate_gradient⟩
 
 #print axioms currentYangMillsAveragedMaxwellStability_packet
+
+/-- Common-endpoint anchoring preserves the same uniform comparison. -/
+theorem currentYangMillsAveragedAnchors_packet :
+    ∀ (C : ∀ n, MaxwellAveragedAnchors.Connector n) (n j : ℕ) (B : Link 4 n → ℝ),
+      energy B ≤ MaxwellAveragedAnchors.generatedEnergy C n j B ∧
+      ∃ A : Link 4 (scaleIndex n j) → ℝ, ∃ φ : Site 4 n → ℝ,
+        MaxwellAveragedAnchors.iterate C n j A = B + WilsonMaxwellBlock.gradient φ :=
+  fun C n j B => ⟨MaxwellAveragedAnchors.energy_le_generatedEnergy C n j B,
+    MaxwellAveragedAnchors.exists_lift C n j B⟩
+
+/-- A concrete cheap lift and the resulting fixed-volume Maxwell obstruction. -/
+theorem currentYangMillsFourRestPivotObstruction_packet :
+    (∀ n j (B : Link 4 n → ℝ),
+      MaxwellPivotBlock.iterate n (j+1) (MaxwellPivotBlock.iterateLift n (j+1) B) = B ∧
+      energy (MaxwellPivotBlock.iterateLift n (j+1) B) ≤
+        256 * (2/3:ℝ)^(j+1) * MaxwellPivotBlock.mass B) ∧
+    (∀ n (B : Link 4 n → ℝ), 0 < energy B →
+      ¬∃ κ : ℝ, 0 < κ ∧ ∀ j : ℕ,
+        κ * energy B ≤ MaxwellPivotBlock.generatedEnergy n (j+1) B) :=
+  ⟨fun n j B => ⟨MaxwellPivotBlock.iterate_iterateLift n (j+1) B,
+    MaxwellPivotBlock.energy_iterateLift_le n j B⟩,
+    fun _ B hB => MaxwellPivotBlock.not_uniform_coercivity B hB⟩
+
+#print axioms currentYangMillsAveragedAnchors_packet
+#print axioms currentYangMillsFourRestPivotObstruction_packet
 end AveragedMaxwellStability
 
 end YangMills
