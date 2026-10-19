@@ -75455,3 +75455,45 @@ The symbolic tests do not certify the remaining full-fluid energy
 argument or conditional regularity theorem.
 
     python3 lean/navier-stokes/labs/civ_mean_swirl.py
+
+## Local unforced vorticity and enstrophy histories
+
+`civ_full_enstrophy.py` checks the actual momentum, incompressibility,
+vorticity and pointwise enstrophy equations on two local histories. Both
+have infinite whole-space energy. They test equations and signs rather
+than admissible finite-energy singularities.
+
+The first is the positive-viscosity decaying swirl column above. Its
+gradient of vorticity is nonzero, and the check detects omission of the
+factor-two diffusion cost in the squared-vorticity balance.
+
+The second is an affine unforced flow, with `a>0`, `b0>0` and
+`b(t)=b0*exp(a*t)`:
+
+    u = (-a*x/2-b*y, -a*y/2+b*x, a*z),
+    p = -((a^2/4-b^2)*(x^2+y^2) + a^2*z^2)/2,
+    omega = (0,0,2*b),
+    <omega,Du*omega> = 4*a*b^2 > 0.
+
+Its velocity Laplacian is zero, so the momentum and vorticity identities
+hold at every positive viscosity. With
+`chi=(1-|x|^2)^4` on the unit ball and zero outside, exact physical-volume
+integration gives
+
+    integral chi^2*|omega|^2 = 524288*pi*b^2/2078505,
+    integral grad(chi^2).u*|omega|^2 = 0,
+    d/dt integral chi^2*|omega|^2
+      = 2*integral chi^2*<omega,Du*omega>.
+
+This particular compact cutoff is C3; it tests the integral identity
+without claiming to instantiate a theorem requiring a C-infinity cutoff.
+The example retains positive stretching and the original pressure. It
+does not supply a finite global energy reserve.
+
+`CIVLocalVorticityEquation` certifies the original local unforced
+vorticity equation, and `CIVFullStretchingPayment` certifies its actual
+stretching bound under the stated geometric and annular hypotheses.
+The localized time-energy balance and local regularity conclusion are
+separate remaining obligations.
+
+    python3 lean/navier-stokes/labs/civ_full_enstrophy.py

@@ -247,6 +247,9 @@ import MettapediaNS.CIVMeanSwirlEquation
 import MettapediaNS.CIVLocalMeanSwirlEquation
 import MettapediaNS.CIVMeanSwirlComparison
 import MettapediaNS.CIVMeanSwirlBarrier
+import MettapediaNS.CIVCartesianSwirl
+import MettapediaNS.CIVFullStretchingPayment
+import MettapediaNS.CIVLocalVorticityEquation
 
 /-!
 # Direct upstream dependency audit
@@ -3293,3 +3296,15 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.timeBarrier_hasDerivAt
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.abs_le_power_barrier
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.original_swirl_all_prefixes
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCartesianSwirl.norm_swirl_meridian
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCartesianSwirl.norm_swirl_le_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCartesianSwirl.original_swirl_norm_all_prefixes
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVFullStretchingPayment.full_stretching_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVFullStretchingPayment.timeBarrier_sq_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVFullStretchingPayment.original_stretching_all_prefixes
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVFullStretchingPayment.exists_universal_time_threshold
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.curlVelocity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.curlVelocity_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.vorticity_equation_at
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.original_vorticity_equation

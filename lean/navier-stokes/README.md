@@ -926,11 +926,42 @@ It is constructed from one actual smooth initial slice and a supplied
 uniform outer-sphere bound. The meridional hypothesis uses the same
 Cartesian physical observer controlled by geometric rigidity, including
 the explicit nonnegative-radius adapter. The source is not set to zero,
-and no force derivative bound is assumed. The corresponding Cartesian
-swirl-norm adapter and original full-fluid time-energy argument remain.
+and no force derivative bound is assumed. `CIVCartesianSwirl` identifies
+this scalar with the norm of the same reflection-defined Cartesian swirl
+on every physical rotation orbit, including the axis.
 The [exact fixtures](labs/README.md#actual-mean-swirl-and-one-barrier-for-every-prefix)
 separate an actual local viscous swirl column from kinematic phase and
 force-derivative tests.
+
+`CIVFullStretchingPayment.original_stretching_all_prefixes` combines the
+actual swirl evolution, mean stretching, angular-complement estimate and
+coefficient-one vorticity-energy projections. For `0 <= eta <= 1/4`, it
+constructs one finite `C_eta` and proves for the original full fluid:
+
+    g_chi(u) <= alpha*M_u
+                + (beta/s + L*s^(-2*eta))*(Y_u + A_chi) + 2*C0*A_chi,
+    s = -t,
+    C0 = 49 + 720/(alpha/2) + 24*(alpha/2)/5,
+    beta = C0*(eta + epsilon + epsilon^2 + 32*epsilon^4),
+    L = 2*C0*C_eta^2.
+
+The same original annular bound supplies both the swirl comparison's
+outer sphere and every displayed cutoff allowance. Positive universal
+thresholds for `eta` and `epsilon` make `beta` as small as prescribed,
+independently of the cutoff, annulus and solution. No extra future
+interior bound is assumed.
+
+`CIVLocalVorticityEquation.original_vorticity_equation` derives the full
+three-dimensional viscous vorticity equation from the original local
+unforced momentum equation. Mixed derivatives, the Laplacian and pressure
+cancellation are identified on the same velocity germ. Spatial C1
+pressure on each observed slice suffices. This is the original fluid's
+equation, separate from the partially diffusive blow-up limits.
+The differentiated localized energy balance, its remaining cutoff flux
+prices and Gronwall argument still require formalization. The
+[history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
+test both viscous decay and positive stretching without asserting
+finite-energy whole-space singularities.
 
 Uniform terminal annulus selection and full-fluid local regularity
 remain. The analytic closure uses a regular surrounding annulus and the
