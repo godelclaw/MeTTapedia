@@ -35,28 +35,38 @@ Its proof controls complete ancient histories: radial diffusion survives
 the anisotropic zoom, bounded circulation removes the swirl source, and
 the resulting meridional smallness permits a geometric enstrophy estimate.
 The stronger version in Remark 5.2 needs anisotropic bounds on the
-meridional components only. The full PDE theorem remains external to this
-project's certified chain.
+meridional components only. The general analytic-force theorem and that
+refinement are separate from the unforced criterion below, which retains
+the full mean bounds, including swirl.
 The [Armstrong--Vicol formalization](https://github.com/scottnarmstrong/CIVAxisymmetric)
 and its [CKN dependency](https://github.com/scottnarmstrong/CaffarelliKohnNirenberg)
 are pinned dependencies of the shared project. The selected imports supply
-full-fluid local regularity and annulus consumers; this does not import a
-proof of the robust angular-defect criterion or certify every upstream module.
+full-fluid local regularity and annulus consumers. The local modules join
+those consumers to the robust angular-defect proof; this does not certify
+every upstream module.
 
-The living overview now proves an **analytic weighted angular-defect
-criterion** for the unforced problem. Retain the full CIV angular-mean
-bounds through order two, including swirl, and fixed `0 < h < 1/2`.
+The **weighted angular-defect criterion is now Lean-certified** for the
+unforced problem at viscosity one on the unit backward cylinder, with
+the fixed third axis. Retain the full CIV angular-mean bounds through
+order two, including swirl, and fixed `0 < h < 1/2`.
 If `w = u - P_ang u` and
 `esssup_Qr [sqrt(-t)|w| + (-t)||grad w||op]` tends to zero, the candidate
 point is regular. A sufficiently small universal bound at one scale also
 suffices. The actual mean force is `-P_ang((w.grad)w)`; the proof uses its
 amplitude and weak curl price, without a uniform force-derivative bound.
 It retains both axis geometries, the nonzero lifted divergence and the
-full fluid's localized stretching. This conditional exclusion is not
-arbitrary-data regularity and is **not Lean-certified**. Its weighted
+full fluid's localized stretching. The solution, pointwise preterminal
+equations, suitable weak gradient and whole-cylinder terminal energy and
+pressure classes are explicit hypotheses. The resulting local bound is
+on the original fluid. This conditional exclusion is not arbitrary-data
+regularity and does not produce an original-data renewal reserve. Its weighted
 condition and vanishing `L-infinity_t L3_x` asymmetry are incomparable.
 The [exact checker and fixtures](labs/README.md#weighted-angular-defect-criterion-and-rough-internal-forcing)
-check finite identities rather than the PDE theorem.
+check finite identities rather than the PDE theorem; the theorem's
+certificate is [`CIVRobustCriterion`](MettapediaNS/CIVRobustCriterion.lean).
+[`CIVStandardMeanBounds`](MettapediaNS/CIVStandardMeanBounds.lean) accepts the
+exact pinned `CIV.AnisotropicBounds`, deriving both mixed orders from the
+same smooth mean with unchanged constants.
 
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
@@ -1061,9 +1071,8 @@ representation. The
 test viscous decay, positive stretching and nonzero cutoff diffusion
 without asserting finite-energy whole-space singularities.
 
-The remaining geometric assembly must produce the annular derivative
-bound used by the original-fluid decay estimate. The imported CIV
-consumers are:
+The annular derivative bound and the final geometric assembly are now
+certified. The imported CIV consumers are:
 [`RegularSphereFull`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/RegularSphereFull.lean)
 selects a bounded annulus without assuming axisymmetry of the full fluid;
 [`SingularGradientLimsup`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/SingularGradientLimsup.lean)
@@ -1077,23 +1086,59 @@ derivative consumers also retain preterminal pressure smoothness.
 proofs to derive terminal singular-set nullity and a bounded annulus for
 the same unforced fluid from suitability, terminal energy and preterminal
 velocity continuity. These two consumers require no pressure smoothness
-or full-fluid axisymmetry. The derivative estimate still retains its
-pressure hypotheses. Constructing a jointly smooth spatial-mean pressure
-gauge, supplying the same annular derivative constant to the geometric
-estimate, and exact viscosity/rescaling assembly remain obligations.
+or full-fluid axisymmetry.
+
+`CIVLocalPressureGauge.centeredPressure_contDiffOn_cylinder` constructs a
+jointly smooth preterminal pressure `p(t,x)-p(t,0)` from the same smooth
+velocity, its actual unforced equation and spatial C1 pressure. No bound
+or time regularity of `p(t,0)` is assumed. The centred gauge is used only
+for classical interior estimates; the original pressure stays in the
+suitable solution and terminal energy class. No terminal norm or suitability
+is claimed for the auxiliary gauge.
+`CIVCoordinateMomentum` identifies the actual momentum equation in the
+imported coordinates, retaining advection, pressure and both Laplacian
+indices. Its physical operator derivative is at most the native absolute
+coordinate sum, with constant one. `CIVClassicalAnnulus` reuses the three
+Armstrong--Vicol interior levels on nested annuli and time intervals.
+`CIVOriginalAnnulus.original_unforced_annulus_C1_bound` therefore supplies
+the actual original fluid's uniform C1 bound on a smaller closed annulus
+up to the candidate time, without an additional pressure norm or an
+assumed derivative price.
+
+`CIVRobustCriterion.exists_universal_regular_scale` joins this produced
+annular constant to the localized geometric estimate, physical gradient
+decay and imported CKN criterion. Its positive threshold is quantified
+before the fluid, radius, anisotropic constants, annulus and cutoff.
+`defectEssSup` is exactly the extended essential supremum of
+`sqrt(-t)*||u-P_ang u|| + (-t)*||D(u-P_ang u)||op` on the physical `Q_r`.
+`regular_of_defectEssSup_vanishing` proves local boundedness when this
+quantity tends to zero. `physical_bound_of_defectEssSup_vanishing` returns
+the bound on an actual backward cylinder in the original coordinates.
+
+`CIVStandardMeanBounds.fullMeanCIVBounds_of_anisotropicBounds` transports
+the published full bounds on `nativeVelocity (meanVelocity u)` to the
+physical meridian, for all three components and all four ordered second
+derivatives. The same `C` and `h` suffice; actual smoothness identifies the
+two mixed orders. Its `regular_of_anisotropicBounds_and_defect_vanishing`
+is the endpoint using the exact pinned CIV predicate.
+These assembled theorems are normalized to viscosity one, the unit
+cylinder and the fixed third axis. A generic positive-viscosity or
+moving-frame adapter is not asserted by these declarations. The full
+mean bounds and vanishing defect remain assumptions, rather than
+consequences for arbitrary initial data.
 `CIVImportedEndpoint.zero_force_c2` applies
 to the full unforced fluid; it imposes no derivative bound on the rough
 internally generated angular-mean force.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
-The conditional robust criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
 once its classical hypotheses have been derived. The actual receding
 application now uses the quantitative prelimit estimate above. The
-full local regularity argument remains a separate formal obligation.
+fixed-geometry application feeds the assembled local regularity criterion
+above. Removing its geometric hypotheses remains open.
 `CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
 transport/convolution error, retain the weak divergence, and prove spatial
 almost-everywhere and local mean-square convergence under the stated
