@@ -629,6 +629,11 @@ bounds polar rounding by `2^26`, including zero path means. The actual polar
 energy correction retains covariance, a radial discount and coherent variance.
 A contracting bound on that signed correction remains open; these are
 one-step field estimates rather than a bound under the generated measure.
+The actual fine Wilson force is identified and paid by that same rectangle
+loss. An explicit periodic SU(2) family rules out a fixed quartic-only bound
+for the polar correction, even with arbitrarily small total action and
+regular path means. This does not construct a cheap history; the spatial
+and coupled field estimates needed for depth-uniform stability remain open.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference

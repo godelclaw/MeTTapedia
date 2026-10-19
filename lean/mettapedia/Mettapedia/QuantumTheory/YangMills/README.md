@@ -1744,6 +1744,31 @@ and the weak-center dissipation is not a depth-uniform history barrier.
 The packets are `currentYangMillsAveragedDissipation_packet` and
 `currentYangMillsAveragedSignedCorrection_packet`.
 
+The same dissipation module identifies every ordered left-link derivative
+with the actual fine Wilson force, in unit quaternion Lie generators:
+
+```
+forceEnergy <= 3*covariantCurvatureEnergy
+forceEnergy +12*sum_p V_p^2 <= 48*(Sfine-Erectangle)
+```
+
+Covariant translations preserve the Wilson action exactly before averaging.
+The coarse polar force and monotonicity of the averaged map remain unproved.
+
+[SU2WilsonAveragedCoherence.lean](SU2WilsonAveragedCoherence.lean) gives an
+explicit periodic SU(2) field with arbitrarily small total fine action and
+every mean norm greater than one half. The correction
+`S(polarBlock)-Erectangle` has leading order `1024*card(Site 4 n)*s^10`,
+while `sum_p V_p^2` has leading order `2048*card(Site 4 n)*s^12`.
+For every finite K and every positive radius, even on a fixed volume, the
+correction therefore exceeds K times that quartic budget. Theorems
+`correction_scaled_limit`, `quartic_scaled_limit` and
+`no_uniform_quartic_payment` use the actual sixteen ordered paths and polar
+normalization. This rules out a quartic-only estimate; it supplies no cheap
+history or depth-uniform stability result. The packets are
+`currentYangMillsAveragedForce_packet` and
+`currentYangMillsAveragedQuarticCorrectionObstruction_packet`.
+
 [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean) gives an
 unconditional nonlinear all-history bound. With J=j+1 kernels, alpha>0,
 theta>0 and retained action at least theta,
