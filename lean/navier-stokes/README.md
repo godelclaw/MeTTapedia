@@ -957,11 +957,36 @@ unforced momentum equation. Mixed derivatives, the Laplacian and pressure
 cancellation are identified on the same velocity germ. Spatial C1
 pressure on each observed slice suffices. This is the original fluid's
 equation, separate from the partially diffusive blow-up limits.
-The differentiated localized energy balance, its remaining cutoff flux
-prices and Gronwall argument still require formalization. The
+`CIVEnstrophyBalance.original_enstrophy_hasDerivAt` now certifies the
+actual localized time-energy identity, including both cutoff terms:
+
+    Y' = 2*g - 2*M - 2*D + T,
+    D = sum_i integral partial_i(chi^2)*<omega,partial_i omega>,
+    T = integral grad(chi^2).u*|omega|^2.
+
+Incompressibility is used only on the cutoff support. One common smooth
+extension matches the original energy curves at nearby times; it need
+not solve a fluid equation outside the physical neighbourhood.
+`CIVEnstrophyFluxPayment.original_flux_bounds` proves, for every `delta>0`,
+
+    2*|D| <= delta*M + (24/delta)*K^2*S_chi,
+    |T| <= 12*K^3*L_chi.
+
+The same original annular C1 bound supplies `K`. No annular second
+derivative bound is assumed: viscosity pays the vorticity derivative.
+`CIVEnstrophyTimePayment.original_differential_bound` combines these
+identities with `alpha=1/4` and `delta=1/2`. With the same all-prefix
+`C_eta`, `C0=principalConstant(1/8)` and `L=2*C0*C_eta^2`, it yields
+
+    Y' + M <= (2*beta/s + 2*L*s^(-2*eta))*(Y + A_chi)
+                 + (4*C0 + 48)*A_chi.
+
+This is derived from the actual original equation and geometric and
+annular inputs, without an additional scalar energy-budget hypothesis.
+The uniform-in-prefix Gronwall bound remains to be certified. The
 [history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
-test both viscous decay and positive stretching without asserting
-finite-energy whole-space singularities.
+test viscous decay, positive stretching and nonzero cutoff diffusion
+without asserting finite-energy whole-space singularities.
 
 Uniform terminal annulus selection and full-fluid local regularity
 remain. The analytic closure uses a regular surrounding annulus and the

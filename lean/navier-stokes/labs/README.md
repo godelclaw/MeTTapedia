@@ -75459,7 +75459,7 @@ argument or conditional regularity theorem.
 ## Local unforced vorticity and enstrophy histories
 
 `civ_full_enstrophy.py` checks the actual momentum, incompressibility,
-vorticity and pointwise enstrophy equations on two local histories. Both
+vorticity and pointwise enstrophy equations on three local histories. All
 have infinite whole-space energy. They test equations and signs rather
 than admissible finite-energy singularities.
 
@@ -75490,10 +75490,29 @@ without claiming to instantiate a theorem requiring a C-infinity cutoff.
 The example retains positive stretching and the original pressure. It
 does not supply a finite global energy reserve.
 
+The third history is an exact polynomial heat shear,
+
+    u = (y^3 + 6*nu*t*y, 0, 0), p = 0,
+    omega = (0, 0, -3*y^2-6*nu*t).
+
+It has zero stretching but positive localized enstrophy growth at
+`nu=1,t=0`. With the same compact cutoff, exact ball moments verify
+
+    Y' = -2*nu*M - 2*nu*D + T,
+    D = integral sum_i partial_i(chi^2)*<omega,partial_i omega> < 0,
+    T = 0.
+
+The displayed sign of `D` holds for `t>=0`. Diffusion brings vorticity
+energy into the observed region; dropping this cutoff term gives the
+wrong energy balance. The checker also verifies the diffusion Young
+bound at `nu=1,t=0,delta=1/2,K=3`, with the actual square cutoff cost.
+
 `CIVLocalVorticityEquation` certifies the original local unforced
 vorticity equation, and `CIVFullStretchingPayment` certifies its actual
 stretching bound under the stated geometric and annular hypotheses.
-The localized time-energy balance and local regularity conclusion are
-separate remaining obligations.
+`CIVEnstrophyBalance`, `CIVEnstrophyFluxPayment` and
+`CIVEnstrophyTimePayment` certify the local time-energy identity, its
+complete cutoff prices and the resulting differential estimate. The
+Gronwall and local regularity conclusions remain separate obligations.
 
     python3 lean/navier-stokes/labs/civ_full_enstrophy.py

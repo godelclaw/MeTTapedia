@@ -101,7 +101,9 @@ theorem vorticity_equation_at {u : VelocityField} {p : PressureField} {t : ℝ} 
   rw [hcurlT, hsplit, hcurlL, hrhs] at ht
   simpa only [U, curlVelocity, add_sub_assoc] using ht
 
-private theorem curlVelocity_eqOn {u g : VelocityField} {O : Set (ℝ × Space)}
+/-- A common open velocity neighbourhood preserves the actual joint
+curl field, including its spatial and time germs. -/
+theorem curlVelocity_eqOn {u g : VelocityField} {O : Set (ℝ × Space)}
     (ho : IsOpen O) (hug : EqOn u g O) : EqOn (curlVelocity u) (curlVelocity g) O := by
   intro q hq
   have hs : (fun y => u (q.1, y)) =ᶠ[𝓝 q.2] fun y => g (q.1, y) :=

@@ -1,6 +1,6 @@
 """Actual local unforced histories testing vorticity and energy signs.
 
-Both fields have infinite whole-space energy. They test local identities,
+These fields have infinite whole-space energy. They test local identities,
 not admissible whole-space singularities or arbitrary-data regularity.
 """
 
@@ -94,6 +94,31 @@ def main():
     assert zero(s.diff(local_energy, t) - 2 * local_stretching)
     assert not zero(s.diff(local_energy, t))
 
+    # Polynomial heat shear: diffusion imports enstrophy through the cutoff.
+    # This is an exact unforced history, not a finite-energy whole-space datum.
+    shear = s.Matrix([y**3 + 6*nu*t*y, 0, 0])
+    sh_omega, sh_energy, sh_dissipation, sh_stretching = check_history(shear, 0, nu)
+    assert zero(sh_stretching)
+    sh_local_energy = unit_ball_integral(chi**2 * sh_energy)
+    sh_local_dissipation = unit_ball_integral(chi**2 * sh_dissipation)
+    sh_diffusion_work = unit_ball_integral(sum(
+        s.diff(chi**2, q) * (sh_omega.T * sh_omega.diff(q))[0] for q in xyz))
+    sh_transport_work = unit_ball_integral((gradient(chi**2).T * shear)[0] * sh_energy)
+    sh_energy_rate = s.diff(sh_local_energy, t)
+    assert zero(sh_transport_work)
+    assert zero(sh_energy_rate + 2*nu*sh_local_dissipation
+                + 2*nu*sh_diffusion_work - sh_transport_work)
+    sh_initial = {nu: 1, t: 0}
+    assert sh_energy_rate.subs(sh_initial) > 0
+    assert sh_local_dissipation.subs(sh_initial) > 0
+    assert sh_diffusion_work.subs(sh_initial) < 0
+    assert not zero((sh_energy_rate + 2*nu*sh_local_dissipation).subs(sh_initial))
+    # At nu=1,t=0, the original annular C1 bound K=3 holds on the unit ball.
+    square_cost = unit_ball_integral((gradient(chi).T * gradient(chi))[0])
+    sh_young_slack = (sh_local_dissipation/2 + 48*3**2*square_cost
+                      - 2*abs(sh_diffusion_work.subs(sh_initial)))
+    assert s.simplify(sh_young_slack) > 0
+
     print(json.dumps({
         "status": "pass",
         "source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
@@ -109,6 +134,14 @@ def main():
         "affine_local_energy": str(local_energy),
         "affine_integrated_transport_flux": str(transport_flux),
         "affine_local_energy_derivative_equals_twice_stretching": True,
+        "heat_shear_domain": "nu>0, all real times and spatial points",
+        "heat_shear_momentum_and_vorticity_equations": True,
+        "heat_shear_local_energy_rate": str(sh_energy_rate),
+        "heat_shear_dissipation": str(sh_local_dissipation),
+        "heat_shear_diffusion_work": str(sh_diffusion_work),
+        "heat_shear_transport_work": str(sh_transport_work),
+        "heat_shear_full_local_energy_identity": True,
+        "heat_shear_diffusion_young_slack_at_nu_one_t_zero_K_three": str(sh_young_slack),
         "no_finite_energy_singularity_claim": True,
     }, indent=2))
 

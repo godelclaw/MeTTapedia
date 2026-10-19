@@ -250,6 +250,9 @@ import MettapediaNS.CIVMeanSwirlBarrier
 import MettapediaNS.CIVCartesianSwirl
 import MettapediaNS.CIVFullStretchingPayment
 import MettapediaNS.CIVLocalVorticityEquation
+import MettapediaNS.CIVEnstrophyBalance
+import MettapediaNS.CIVEnstrophyFluxPayment
+import MettapediaNS.CIVEnstrophyTimePayment
 
 /-!
 # Direct upstream dependency audit
@@ -3308,3 +3311,17 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.curlVelocity_smooth
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.vorticity_equation_at
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.original_vorticity_equation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalVorticityEquation.curlVelocity_eqOn
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.diffusionWork
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.transportWork
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.weighted_transport_on_support
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.enstrophy_hasDerivAt_on_support
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.cutoff_square_fderiv
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.diffusionWork_congr
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.transportWork_congr
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyBalance.original_enstrophy_hasDerivAt
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.curl_sq_le_six_opNorm_sq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.diffusionWork_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.transportWork_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyFluxPayment.original_flux_bounds
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVEnstrophyTimePayment.original_differential_bound
