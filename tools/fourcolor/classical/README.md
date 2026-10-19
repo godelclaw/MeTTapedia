@@ -230,6 +230,37 @@ site and intermediate word, admission of the alternative reflected reading,
 and universal strict descent are still unproved. No coverage saving is
 credited by this transport law.
 
+The [supply diagnostic](check_p2_relocation_supply.py) separates parity
+from successful selection. After the specified first exchange, five ports
+on each hole are blue/purple-active. This forces some crossing. One actual
+second crossing, rooted at old port one, leaves all red/purple components
+within individual holes. Every union of those components preserves the
+nonzero flux at each hole. Its actual original-map separator has eleven
+blue edges and two connected cyclic shores, so five-cut triviality does
+not exclude it. Another second choice on the same source succeeds.
+The source is internally six-connected and has minimum face length five,
+but contains retained configurations and is not a global minimum. This
+refutes the weaker arbitrary-second-choice rule, not the uniform selector,
+minimum-constrained selection or weak P2. The parity-only supplier is stopped.
+
+The same [receipt](p2-relocation-supply-measurements.json) retains the
+nonlocal term in the rank comparison. On the common original face indexing,
+`target = source - 2 + added - removed_other_than_target_pair`.
+The successful example removes seven faces and adds five; after separating
+the two deleted pentagons, the remaining terms cancel. No general bound
+on those terms is proved. Zero flux alone also loses extension information:
+the original and successfully relocated fields have equal zero fluxes,
+but only the latter fills the old rim. The complete joint word and field
+remain necessary observations.
+
+Known Kempe connectivity results do not supply the missing selection law.
+[Feghali's theorem](https://arxiv.org/html/2101.04065v3)
+requires a 4-critical planar graph; a proper four-colouring of the smaller
+map does not establish that hypothesis. The assertion that Kempe locking
+requires a Birkhoff diamond is explicitly a conjecture in
+[Tilley's account](https://arxiv.org/pdf/1809.02807v2), rather than an available
+classification theorem. Neither supplies a proved P2 bridge.
+
 The [exchange-progress consumers](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean)
 separate two requirements. First, arbitrary proper interior recolouring
 cannot finish while all four middle ports keep their canonical colours:

@@ -1,0 +1,187 @@
+{
+  "classification": "Independent physical replay of one bad second choice; existential relocation and weak P2 remain open",
+  "first_BP_active_ports_per_hole": [
+    5,
+    5
+  ],
+  "parity_guarantees_some_BP_crossing": true,
+  "parity_supplies_required_endpoint": false,
+  "equal_zero_flux_fields_have_different_old_rim_extension": true,
+  "flux_observation_reflects_compatible_cap_witnesses": false,
+  "first_component_edges": [
+    12,
+    15,
+    16,
+    18,
+    20,
+    24,
+    25,
+    26,
+    58,
+    59,
+    60,
+    62,
+    78
+  ],
+  "second_component_edges": [
+    29,
+    30,
+    56,
+    59,
+    79
+  ],
+  "second_contacts": [
+    1,
+    10
+  ],
+  "old_word": [
+    2,
+    2,
+    3,
+    2,
+    1,
+    2
+  ],
+  "new_word": [
+    3,
+    2,
+    1,
+    3,
+    2,
+    3
+  ],
+  "RP_boundary_components": [
+    [
+      9,
+      11
+    ],
+    [
+      6,
+      8
+    ],
+    [
+      2,
+      4
+    ]
+  ],
+  "RP_cross_hole_components": 0,
+  "every_RP_component_union_preserves_nonzero_hole_flux": true,
+  "original_vertices": 62,
+  "minimum_face_length": 5,
+  "original_internal_six": true,
+  "original_vertex_side": [
+    15,
+    16,
+    34,
+    35,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63,
+    64,
+    65
+  ],
+  "original_edge_cut": [
+    [
+      0,
+      46
+    ],
+    [
+      9,
+      57
+    ],
+    [
+      10,
+      65
+    ],
+    [
+      15,
+      26
+    ],
+    [
+      16,
+      17
+    ],
+    [
+      33,
+      34
+    ],
+    [
+      35,
+      36
+    ],
+    [
+      39,
+      58
+    ],
+    [
+      40,
+      60
+    ],
+    [
+      41,
+      50
+    ],
+    [
+      42,
+      47
+    ]
+  ],
+  "cyclic_separator_edges": 11,
+  "cut_colour": 2,
+  "both_shores_connected_and_cyclic": true,
+  "five_cut_triviality_does_not_exclude_this_separator": true,
+  "retained62_absence": false,
+  "globally_minimum_P2_witness": false,
+  "successful_alternative_second_choice_exists": true,
+  "existing_uniform_selector_refuted": false,
+  "full_minimum_constrained_supplier_refuted": false,
+  "failed_weaker_implication": "Any second cross-hole choice permits an annihilating third-pair crossing",
+  "good_transport_source_faces": 8,
+  "good_transport_target_faces": 6,
+  "good_transport_removed_faces": [
+    2,
+    8,
+    10,
+    11,
+    13,
+    15,
+    25
+  ],
+  "good_transport_added_faces": [
+    3,
+    4,
+    19,
+    21,
+    22
+  ],
+  "rank_identity": "target = source - 2 + added - removed_other_than_target_pair",
+  "good_transport_nonlocal_rank_term": 0,
+  "general_nonlocal_rank_bound_proved": false,
+  "new_graph_inputs": 0,
+  "new_literal_exterior_field_tables": 0,
+  "colouring_class_or_history_search": false,
+  "P2_proved": false,
+  "P2_refuted": false,
+  "unconditional_certificate_saving": 0,
+  "source_sha256": {
+    "tools/fourcolor/classical/check_p2_relocation_supply.py": "88b035b8cbf0aaf449cc0b9291beb518adbefcf76b94bdbfd8a12e6b4e3f1b57",
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2DefectRelocation.lean": "97728664ab23b13473042ac542274324e80a704b02ca5d3c906b6af020cc7ae9",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0SourceParityReturnObstruction.lean": "17a1f41e3ed06340606cb27fc560bf6a0f465fa450bd93389f6cd0991e42ff07",
+    "tools/fourcolor/classical/check_p2_defect_relocation.py": "e720ab487d9cd7065c004ea51d037d5b981259b07cc1d1702e082155f2ec91a2",
+    "tools/fourcolor/classical/p2-defect-relocation-measurements.json": "5f8f312c5cd2d6b72779c1db54f9b1b5a3139903792595194e6ea2bb67bed3a3",
+    "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c"
+  }
+}
