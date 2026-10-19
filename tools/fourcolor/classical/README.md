@@ -296,6 +296,36 @@ the original and successfully relocated fields have equal zero fluxes,
 but only the latter fills the old rim. The complete joint word and field
 remain necessary observations.
 
+The [rank and normalization replay](check_p2_transport_rank.py) tests this
+term on an adversarial enlargement of the same source. One annulus and its
+reflected colour witness preserve all boundary colours and all three
+matchings at each of the four recorded stages. The two actual sites remain
+disjoint, the second pair stays inside the old marked region with its
+seven-edge ear, and the same three current switches reconstruct a proper
+target. Nevertheless, marked area changes from `8 -> 12`, compared with
+`8 -> 6` before enlargement. The nonlocal term is six instead of zero.
+
+This is an obstruction to assuming immediate descent, and also a successful
+test of retaining the actual closed components. One further output
+component fixes both local boundary words and restores strict descent:
+the six-edge facial component gives `8 -> 7`, while the eight-edge
+component gives `8 -> 4`. Both use the same complete shared field and
+retain the old rim and new path witnesses. Switching the available closed
+components before the transport gives target areas 12, 13, 16 and 18;
+their timing matters. Boundary matchings alone omit these internal choices.
+
+The [receipt](p2-transport-rank-measurements.json) checks native rotations,
+both literal reductions, original internal-six connectivity, minimum face
+length five, actual escaping-cycle geometry, full proper fields, face
+projection and patch Euler identities. The replay uses an explicit
+colour formula and prescribed current components, without repeating its
+discovery search. These are independent program checks, not new Lean
+theorems. The 86-vertex source contains retained configuration 3, and the
+area-eight input is not globally least because the checked output has area
+four. No trapped class or universal normalization supplier is asserted.
+The weak P2 law and its 62-certificate endpoint remain conditional.
+Run `python3 tools/fourcolor/classical/check_p2_transport_rank.py --check`.
+
 Known Kempe connectivity results do not supply the missing selection law.
 [Feghali's theorem](https://arxiv.org/html/2101.04065v3)
 requires a 4-critical planar graph; a proper four-colouring of the smaller

@@ -1,0 +1,372 @@
+{
+  "classification": "Independent physical immediate-rank obstruction with successful actual output normalization",
+  "construction": "One annulus, a reflected copy, and the rotated original cap witness; fixed split choice 3",
+  "original_vertices": 86,
+  "smaller_vertices": 82,
+  "minimum_original_face_length": 5,
+  "original_internal_six": {
+    "admitted": true,
+    "vertices": 45,
+    "edges": 129,
+    "degree_counts": {
+      "5": 15,
+      "6": 27,
+      "7": 3
+    },
+    "short_cycles_checked": {
+      "3": 86,
+      "4": 129,
+      "5": 273
+    },
+    "embedded_side_counts": [
+      {
+        "length": 3,
+        "smaller_side_vertices": 0,
+        "cycles": 86
+      },
+      {
+        "length": 4,
+        "smaller_side_vertices": 0,
+        "cycles": 129
+      },
+      {
+        "length": 5,
+        "smaller_side_vertices": 0,
+        "cycles": 258
+      },
+      {
+        "length": 5,
+        "smaller_side_vertices": 1,
+        "cycles": 15
+      }
+    ],
+    "allowed_singleton_five_separators": 15,
+    "vertex_deletion_forbidden_cycles": 0,
+    "embedded_forbidden_cycles": 0,
+    "first_forbidden": null
+  },
+  "original_retained62_absence": false,
+  "retained_index_3_present": true,
+  "global_minimum_hypothesis_verified": false,
+  "global_minimum_refuted_by_smaller_output_witness": true,
+  "trapped_class_hypothesis_verified": false,
+  "reference_minimal_counterexample_asserted": false,
+  "old_core_and_new_core_disjoint": true,
+  "native_reductions_and_rotations_read_back": true,
+  "complete_source_and_target_fields_proper": true,
+  "baseline": {
+    "source_rank": 8,
+    "target_rank": 6,
+    "added_faces": 5,
+    "removed_faces": 7,
+    "removed_other_than_target_pair": 5,
+    "nonlocal_rank_term": 0,
+    "target_pair_inside_old_region": true,
+    "same_seven_edge_ear": true
+  },
+  "enlarged": {
+    "source_rank": 8,
+    "target_rank": 12,
+    "added_faces": 11,
+    "removed_faces": 7,
+    "removed_other_than_target_pair": 5,
+    "nonlocal_rank_term": 6,
+    "target_pair_inside_old_region": true,
+    "same_seven_edge_ear": true
+  },
+  "escaping_exchange": {
+    "closed_current_exterior_component": true,
+    "intersects_marked_cycle": true,
+    "nonempty_side_avoids_base_and_escapes": true,
+    "escaping_side_faces": 13,
+    "original_junction_cut_edges": 12,
+    "marked_rank_after_that_escape": 28
+  },
+  "actual_current_component_history": [
+    {
+      "pair": [
+        1,
+        2
+      ],
+      "old_contact": [
+        0
+      ],
+      "new_contact": [
+        1
+      ]
+    },
+    {
+      "pair": [
+        2,
+        3
+      ],
+      "old_contact": [
+        2
+      ],
+      "new_contact": [
+        3
+      ]
+    },
+    {
+      "pair": [
+        1,
+        3
+      ],
+      "old_contact": [
+        1
+      ],
+      "new_contact": [
+        0
+      ]
+    }
+  ],
+  "all_four_stages_retain_original_edge_colours_outside_cap": true,
+  "all_three_cap_boundary_matchings_preserved_at_every_stage": true,
+  "joint_observations_sha256": "dc42da58e9c7c02f6f606a046c19701f9e1b5547ac11c5b6d0ecb81b623a5eba",
+  "cap_closed_component_counts": [
+    {
+      "original": [
+        0,
+        0,
+        0
+      ],
+      "enlarged": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "original": [
+        0,
+        0,
+        0
+      ],
+      "enlarged": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "original": [
+        0,
+        0,
+        0
+      ],
+      "enlarged": [
+        0,
+        2,
+        0
+      ]
+    },
+    {
+      "original": [
+        0,
+        0,
+        0
+      ],
+      "enlarged": [
+        0,
+        2,
+        0
+      ]
+    }
+  ],
+  "whole_future_behaviour_equivalence_claimed": false,
+  "zero_cost_source_closed_component_alternatives": [
+    {
+      "closed_component_union": 0,
+      "source_rank": 8,
+      "target_rank": 12,
+      "added_faces": 11,
+      "removed_faces": 7,
+      "removed_other_than_target_pair": 5,
+      "nonlocal_rank_term": 6,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    },
+    {
+      "closed_component_union": 1,
+      "source_rank": 8,
+      "target_rank": 13,
+      "added_faces": 10,
+      "removed_faces": 5,
+      "removed_other_than_target_pair": 3,
+      "nonlocal_rank_term": 7,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    },
+    {
+      "closed_component_union": 2,
+      "source_rank": 8,
+      "target_rank": 16,
+      "added_faces": 13,
+      "removed_faces": 5,
+      "removed_other_than_target_pair": 3,
+      "nonlocal_rank_term": 10,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    },
+    {
+      "closed_component_union": 3,
+      "source_rank": 8,
+      "target_rank": 18,
+      "added_faces": 15,
+      "removed_faces": 5,
+      "removed_other_than_target_pair": 3,
+      "nonlocal_rank_term": 12,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    }
+  ],
+  "actual_output_closed_component_normalizations": [
+    {
+      "closed_component_union": 0,
+      "output_marked_region_contained": true,
+      "same_actual_component_in_common_exterior": true,
+      "source_rank": 8,
+      "target_rank": 12,
+      "added_faces": 11,
+      "removed_faces": 7,
+      "removed_other_than_target_pair": 5,
+      "nonlocal_rank_term": 6,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    },
+    {
+      "closed_component_union": 1,
+      "output_marked_region_contained": true,
+      "same_actual_component_in_common_exterior": true,
+      "source_rank": 8,
+      "target_rank": 7,
+      "added_faces": 7,
+      "removed_faces": 8,
+      "removed_other_than_target_pair": 6,
+      "nonlocal_rank_term": 1,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true,
+      "component_edges": 6,
+      "current_component": [
+        [
+          75,
+          80
+        ],
+        [
+          75,
+          81
+        ],
+        [
+          80,
+          86
+        ],
+        [
+          81,
+          87
+        ],
+        [
+          86,
+          92
+        ],
+        [
+          87,
+          92
+        ]
+      ],
+      "side_faces": 1,
+      "side_inside_old_marked_region": true
+    },
+    {
+      "closed_component_union": 2,
+      "output_marked_region_contained": true,
+      "same_actual_component_in_common_exterior": true,
+      "source_rank": 8,
+      "target_rank": 4,
+      "added_faces": 4,
+      "removed_faces": 8,
+      "removed_other_than_target_pair": 6,
+      "nonlocal_rank_term": -2,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true,
+      "component_edges": 8,
+      "current_component": [
+        [
+          83,
+          88
+        ],
+        [
+          83,
+          89
+        ],
+        [
+          84,
+          89
+        ],
+        [
+          84,
+          90
+        ],
+        [
+          88,
+          94
+        ],
+        [
+          90,
+          96
+        ],
+        [
+          94,
+          95
+        ],
+        [
+          95,
+          96
+        ]
+      ],
+      "side_faces": 2,
+      "side_inside_old_marked_region": false
+    },
+    {
+      "closed_component_union": 3,
+      "output_marked_region_contained": true,
+      "same_actual_component_in_common_exterior": true,
+      "source_rank": 8,
+      "target_rank": 4,
+      "added_faces": 4,
+      "removed_faces": 8,
+      "removed_other_than_target_pair": 6,
+      "nonlocal_rank_term": -2,
+      "target_pair_inside_old_region": true,
+      "same_seven_edge_ear": true
+    }
+  ],
+  "one_extra_component_gives_strict_descent": true,
+  "facial_hexagon_extra_step_rank": 7,
+  "best_single_extra_component_rank": 4,
+  "universal_output_normalization_supply_proved": false,
+  "failure": "An inside seven-edge P2 ear and compatible actual three-switch transport do not alone imply immediate strict marked-area descent",
+  "existential_relocation_refuted": false,
+  "full_MCE_and_retained62_progress_implication_refuted": false,
+  "supplier_status": "STOPPED: assuming immediate area decrease; actual output normalization succeeds here",
+  "P2_proved": false,
+  "P2_refuted": false,
+  "new_generated_graphs": 1,
+  "colour_or_class_census": false,
+  "discovery_search_repeated_by_replay": false,
+  "all_possible_continuations_or_recappings_tested": false,
+  "evidence": "Independent exact program checks; no new Lean theorem claimed",
+  "source_sha256": {
+    "tools/fourcolor/classical/check_p2_transport_rank.py": "174e97e8bbd7764279bafd5049a0537d53829bae02bee9bbc514c987388effd7",
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/P2DefectRelocation.lean": "97728664ab23b13473042ac542274324e80a704b02ca5d3c906b6af020cc7ae9",
+    "tools/fourcolor/classical/check_p2_defect_relocation.py": "e720ab487d9cd7065c004ea51d037d5b981259b07cc1d1702e082155f2ec91a2",
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "tools/fourcolor/classical/check_branched_corner_supply.py": "9089f34eb6de799f0b56f346856d2ff641c62d2ff525af2e37d80c099989b243",
+    "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+    "tools/fourcolor/classical/check_l0_two_phase_selection.py": "3b0f6f474934a03500fec94ea7fcae91b5de468a5ebdc8a4358c74d437645aed",
+    "tools/fourcolor/classical/check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "tools/fourcolor/classical/check_p2_structural_inputs.py": "9ca3eb896c85d8c813fc3a9ab1319cfac34451a9d0267b2f91cd6f31bdc15f85",
+    "tools/fourcolor/classical/check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",
+    "tools/fourcolor/classical/fullerene_patch_replacements.py": "e5a7eff337ec0e4a5310f174bf3674a586ad90a9ca2a85c7382bb31d9ff2902e"
+  }
+}
