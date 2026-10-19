@@ -1,0 +1,93 @@
+Baldridge--McCarty 2412.18558v1: hypotheses and dependency audit
+
+Theorem 1
+
+Gamma is a connected trivalent plane graph. A configuration is replaced by a
+plane trivalent patch with the same boundary spokes, sewn to the same exterior.
+The resulting Gamma' is connected and trivalent and is a reducer: its total
+number of vertices and edges is strictly smaller. The introductory setup uses
+a bridgeless graph. Four-face-colourability of Gamma' is a premise, not an
+output of the finite computation. It excludes bridges automatically.
+
+The state-reducibility premise quantifies over EVERY enhanced three-coloured
+edge-twist state of the reducer, a nonempty collection. For each it requires a
+four-coloured state of Gamma with the same state graph outside the patch. The
+finite sufficient condition in Proposition 5.1 preserves all external closed
+circles and all cap arc colours except at most two noninteracting arcs changed
+to the fourth colour. Changing arbitrary old arc colours is not allowed by the
+checked finite sufficient condition. Strict descent, geometric occurrence and
+valid sewing are separate obligations for any minimal-counterexample consumer.
+
+The proof chain in the paper is:
+
+  Four-face-coloured plane Gamma'
+    -> three-face-coloured twist state of Gamma'       Theorem 2.1
+    -> four-face-coloured twist state of Gamma          state-reducibility
+    -> four-face-coloured plane Gamma                  Theorem 2.4.
+
+Theorem 2.1 counts labelled colourings, with a factor of four. Its stated proof
+uses the earlier paper A Topological Quantum Field Theory Approach to Graph
+Coloring, arXiv:2303.12010: Theorems F.3, D.1, D.2 and 6.11; Proposition 6.8;
+and planar Tait/Penrose correspondences. Theorem 2.4 cites F.2, D.1 and D.2
+of that paper, with its Section 8.5 for the underlying Tait argument. These
+citations are dependencies as stated by 2412.18558v1; they are not imported
+Lean axioms or claimed complete Lean implementations.
+
+An elementary combinatorial replacement is available as a proof plan. At every
+trivalent vertex of a properly coloured state the three corner colours are
+distinct. With three colours, assign to an edge the third colour missing from
+its two sides. The assignment agrees at the two ends of every ribbon and gives
+a Tait colouring. Conversely a Tait colouring assigns each corner the opposite
+edge's colour and uniquely selects every twist. With four colours identified
+with the Klein four-group, assign an edge the sum of its side colours. This
+again gives three distinct nonzero labels at a vertex. For the underlying
+plane graph, integrate this flow into face potentials. These constructions
+suggest a short route to the two soundness arrows without formalizing all
+filtered homology. Their representation and planar integration obligations
+still require proofs before any Lean certificate can consume them.
+
+Finite cap interpretation
+
+Section 4, Theorem 4.1 removes outside closed circles from consideration but
+retains exact endpoint pairings and arc interactions. The removed circles keep
+their original three colours. Recolouring an allowed cap arc to the fourth
+colour cannot conflict with one of those circles. Equalities and inequalities
+among all retained arcs must still be checked jointly. Spoke twists are kept
+inside the configuration's cube. Choosing a cycle orientation normalizes the
+cap representative; it does not bound the graph's width or size.
+
+The independent implementation reproduces the six-spoke cap enumeration and
+checks all compatible coloured caps by actual strand tracing. A geometric
+completeness proof of that decoder and a sewing/reconstruction theorem are
+still needed in Lean. Necessary separation tests on more spokes must not be
+advertised as sufficient realizability tests. A successful check over an
+overapproximation is safe; a failing cap requires a realizability audit.
+
+Gluing theorem 3.2
+
+The paper explicitly defers the general relative filtered-homology gluing
+theorem to later work and assumes the required relative theory in stating it.
+It then says that this theorem is not needed for the paper's computation,
+which works with concrete enhanced states. Consequently the general TQFT
+gluing theorem is not a proved black box in this project. Concrete coloured
+strand gluing, with preserved outside circles and shared boundary witnesses,
+is the relevant obligation for an independent formalization.
+
+Code scope
+
+The supplied third notebook checks colours and cap restrictions in an imported
+table. It does not supply the search producing that table. This implementation
+constructs its own patch states, searches for witnesses and checks their actual
+strand connectivity, rather than trusting the imported binary table. The
+upstream source/notebooks remain unredistributed under their arXiv licence.
+
+Kempe-augmented state reducibility
+
+Theorem 1 proves the plain notion. A proper face-colouring Kempe switch on a
+FULL state graph is sound on any surface: switch an actual connected component
+of the two selected colours. But a switch inferred from the arc-only cap graph
+need not be an actual exterior component; removed circles may connect arcs.
+Thus Theorem 1 alone does not justify a finite cap-only Kempe closure. Before
+such a computation is called a reduction, it must transport actual components
+or prove a universally valid finite interface theorem. No such augmented
+finite checker or Conjecture-3 result is asserted by the reproduction.

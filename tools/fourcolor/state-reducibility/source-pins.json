@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "source": "https://arxiv.org/abs/2412.18558v1",
+  "authors": [
+    "Scott Baldridge",
+    "Ben McCarty"
+  ],
+  "licence": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+  "redistributed_upstream_files": false,
+  "files": [
+    {
+      "file": "paper.html",
+      "url": "https://arxiv.org/html/2412.18558v1",
+      "bytes": 354876,
+      "sha256": "60832232da09394009bb5900c04102033c2e73390ee855c8b7146aa483e55fd4"
+    },
+    {
+      "file": "abstract.html",
+      "url": "https://arxiv.org/abs/2412.18558v1",
+      "bytes": 42489,
+      "sha256": "68e669ff7f872bb9565ccf4722289d8d16fd0c61b205cc836d9fe031ccb5c8d3"
+    },
+    {
+      "file": "paper.pdf",
+      "url": "https://arxiv.org/pdf/2412.18558v1",
+      "bytes": 747724,
+      "sha256": "1f8232714df1c66a8550b8a5503c4d5d18f98b75697c102a8b4b80c1afa00432"
+    },
+    {
+      "file": "source.tar",
+      "url": "https://arxiv.org/src/2412.18558v1",
+      "bytes": 1866547,
+      "sha256": "3d3410fee90ded5245790957cc96b05ebecae8890585c75f7ad08bea387f433f"
+    }
+  ],
+  "ancillary_files": {
+    "PlanarSixCaps.mx": {
+      "bytes": 2212406,
+      "sha256": "2fe492371fcd04a3d95e8060cd2fe0104bed16d7793321334f36eea886b4fef4"
+    },
+    "ProofCode2-ColoredCapsOnReducer.nb": {
+      "bytes": 186728,
+      "sha256": "844958613328b655b3e40f5723f852e113d60396d5b8ead7cdda562f696c44c2"
+    },
+    "BirkhoffResults.mx": {
+      "bytes": 54125,
+      "sha256": "d489a44a2d633f59feca85c4b3a1c381e3aa42e029248e7d5aaec8af3e0f228e"
+    },
+    "ProofCode1-6CapGenerator.nb": {
+      "bytes": 1033287,
+      "sha256": "91af0fc1f329b96dfb69fb10d8725ab1ef2abb0d8a0990830ed46f6a8f2934e7"
+    },
+    "README.rtf": {
+      "bytes": 3389,
+      "sha256": "124cd4be1632cf870658626e4f2fcaa12aaeef4614f5c0941fa67e6725f12643"
+    },
+    "ReducerColoredCaps.mx": {
+      "bytes": 310191,
+      "sha256": "36f2a9de09a6be1432db3f95a240a02c21f56929a84e48510a966365554c0100"
+    },
+    "ProofCode3-ColoringTable.nb": {
+      "bytes": 479801,
+      "sha256": "f7030ef0d4f405b67c8da26d12be2fe60a68433cf4d687d02731ea9fc3fc18e7"
+    }
+  },
+  "tex_sha256": "f2440549d530d4e2ed0a4f0c464f09330f6e02856bb06920cbd8a772c3af3245"
+}

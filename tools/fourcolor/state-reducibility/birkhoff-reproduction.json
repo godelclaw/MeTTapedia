@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "evidence": "INDEPENDENT_FINITE_PROGRAM_REPRODUCTION",
+  "source": "https://arxiv.org/abs/2412.18558v1",
+  "attribution": "Scott Baldridge and Ben McCarty, Proposition 5.1 and ancillary notebooks.",
+  "cap_counts": {
+    "basic_caps": 130,
+    "candidate_caps": 43707,
+    "filtered_caps": 34179
+  },
+  "three_colourable_caps": 14602,
+  "reducer_compatible_caps": 3744,
+  "coloured_reducer_caps": 7210,
+  "diamond_geometry": {
+    "vertices": 12,
+    "edges": 21,
+    "spokes": 6,
+    "state_space": 2097152
+  },
+  "reducer_geometry": {
+    "vertices": 2,
+    "edges": 6,
+    "spokes": 6,
+    "state_space": 64
+  },
+  "diamond_internal_face_lengths": [
+    5,
+    5,
+    5,
+    5
+  ],
+  "verified_extension_witnesses": 7210,
+  "distinct_shared_witnesses": 62,
+  "changed_arc_histogram": {
+    "0": 4010,
+    "1": 3200
+  },
+  "corrupted_twist_rejected": true,
+  "geometric_filter_caps": 34017,
+  "notebook_extra_caps": 162,
+  "extra_caps_used_by_reducer": 0,
+  "case_sha256": "12f26117247c3389b88c5064d23e3c1eb9258315b80ea2cc4f4dd50a87f54a25",
+  "certificate_sha256": "7d0db6d4e7279978c7d48c06c7fbe8e85f1e50c9e7ed6c8dae666ddfee76316c",
+  "enumeration_method": "130 normalized cap shapes; all 64 reducer states; complete corner-domain search over the 21-bit diamond cube, with literal witness verification.",
+  "all_2097152_states_materialized": false,
+  "Lean_kernel_certificate": false,
+  "P2_test": false,
+  "unconditional_catalogue_entries_removed": 0
+}
