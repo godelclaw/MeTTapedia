@@ -601,6 +601,18 @@ quadratic compatibility bound and the volume-uniform squared error
 `1296*epsilon*S(U)` per ordered direction triple when all plaquette potentials
 are at most epsilon. Neither result proves depth-uniform nonlinear stability.
 
+The actual finite-field averaged block now satisfies
+`sqrt(Scoarse(V))<=(1+65536*sqrt(epsilon))*sqrt(Sfine(U))+8*sqrt(softPenalty(V,U))`
+when every fine plaquette potential is at most epsilon>=0, uniformly in
+volume and both fields. The polar block has zero soft penalty. Local
+epsilon<=1/4096 keeps every mean norm at least one half and pays the actual
+joint normalizer by `16384*Sfine` without requiring small total action.
+The proof retains all ordered products and commutators. Exact leading
+soft-history response and a nonzero fine pure-gradient quartic witness are
+also checked, with limits after fixing finite geometry and tangent data.
+Depth-uniform stability still needs summable nonlinear errors, control of
+deep near-zero centers and a relative integrated Haar-entropy estimate.
+
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the

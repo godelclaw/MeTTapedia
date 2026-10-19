@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -80,7 +80,8 @@ transport, including generated measures, all finite histories and every
 conditional-covariance term. Its actual path derivative, normalized quadratic
 gap and soft Gaussian history comparison are checked. Nonlinear estimates
 retain the field-dependent normalizers and the ordered cube Bianchi
-constraint. At each fixed volume and depth, the normalized generated free
+constraint. A finite-field comparison preserves the leading curvature
+coefficient one, with explicit local-curvature and soft-kernel errors. At each fixed volume and depth, the normalized generated free
 energy converges to the exact classical history minimum. A verified Gaussian
 flat-holonomy calculation nevertheless warns that identity-reference entropy
 needs separate control. Selected nonlinear homogeneous histories retain
@@ -2189,7 +2190,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2237,6 +2238,59 @@ from the symbolic Bianchi rows in the appendices. It does not assert a
 curvature-response contraction or show that minimizing histories satisfy
 the small-plaquette premise.
 
+
+The exact quaternion identity
+\[
+ \|\operatorname{Im}q\|^2=V(q)(2-V(q))
+\]
+also gives $(2-\varepsilon)S(U)\leq E_{\rm im}(U)\leq2S(U)$
+when every plaquette potential is at most $\varepsilon$.
+For $0\leq\varepsilon\leq1$, this implies $S(U)\leq E_{\rm im}(U)$;
+the relative squared Bianchi error is at most
+$1296\varepsilon E_{\rm im}(U)$. The small-field condition is essential:
+the central quaternion $-1$ has zero imaginary part and Wilson potential two.
+
+\begin{theorem}[Finite-field averaged curvature comparison; Lean]
+\label{thm:averaged-finite-curvature}
+Let $U$ be any fine SU(2) link field on the doubled four-dimensional torus
+and $V$ any coarse field. For every $\varepsilon\geq0$, if every fine
+plaquette potential is at most $\varepsilon$, then
+\begin{equation}\label{eq:averaged-finite-curvature}
+ \sqrt{S(V)}\leq
+   (1+65536\sqrt\varepsilon)\sqrt{S(U)}
+       +8\sqrt{\mathcal P(V,U)},\qquad
+ \mathcal P(V,U)=\sum_\ell
+   \bigl(\|M_\ell(U)\|-\langle V_\ell,M_\ell(U)\rangle\bigr).
+\end{equation}
+The constants precede volume and both fields. Let $\widehat B U$ normalize
+each nonzero path mean, with identity assigned when that mean is zero.
+This associated deterministic map leaves the stochastic kernel unchanged;
+its gauge covariance is asserted on the nonzero-center sector.
+It has $\mathcal P(\widehat B U,U)=0$, so
+\[
+ S(\widehat B U)\leq(1+65536\sqrt\varepsilon)^2S(U).
+\]
+If also $\varepsilon\leq1/4096$, every center norm is at least $1/2$.
+Consequently, for $\alpha\beta\geq0$, the actual normalized one-step
+joint cost satisfies $0\leq C-\beta H\leq16384S(U)$ under this local
+hypothesis, without requiring small total action.
+\end{theorem}
+
+In \ymlean{SU2WilsonAveragedCurvature}, the average of four ordered path
+products differs from the product of their averages by six centered pair
+terms. Their norm is at most three times the sum of the four mean defects.
+The common-endpoint connectors cancel in every coherent loop, leaving an
+exact ordered tiling by four transported fine plaquettes. Complete-cell
+counting gives the leading coefficient one in \eqref{eq:averaged-finite-curvature};
+all six plaquette orientations and all four boundary positions are included.
+The proof uses the actual group variables, including their commutator terms.
+
+This is a finite-field estimate. Iterating its aligned form multiplies
+factors $1+65536\sqrt{\varepsilon_i}$, so a depth-uniform consequence needs
+control of $\sum_i\sqrt{\varepsilon_i}$ or an additional cancellation.
+Neither minimizing-history regularity, a deep zero-center barrier nor a
+relative integrated Haar-entropy bound follows from the one-step theorem.
+
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
 
@@ -2264,6 +2318,27 @@ $(0,1)$ Wilson plaquette has potential $2\sin^4t>0$ for $0<t<\pi$.
 link-logarithm ball, any finite upper comparison of Wilson action with the
 sum of the three linear Maxwell energies. Noncommutative contact terms
 cannot be discarded from a nonlinear argument.
+
+\paragraph{Actual leading response and the quartic sector.}
+\ymlean{SU2WilsonAveragedJets} relates the actual polar block to the anchored
+linear block at any common vanishing scale $r$. If each rescaled quaternion
+increment tends to its stated imaginary tangent, then the fine and coarse
+Wilson actions divided by $r^2$ tend to one half their three-color Maxwell
+energies. For every fixed finite actual history the same identification
+retains all soft mismatches:
+\[
+ H_J/r^2\longrightarrow
+ \tfrac12\bigl(E(A_J)+\alpha\sum_i\|A_{i-1}-Q_aA_i\|_2^2\bigr).
+\]
+The rate $\alpha/(\alpha+32)$ in \eqref{eq:averaged-soft-history} therefore
+controls its leading coefficient. Constants precede volume and depth;
+the limits are taken after fixing the finite geometry and tangent data.
+For raw exponential gradient links, exact gauge recentering retains the
+quadratic commutator tangent and identifies the genuine quartic Wilson
+coefficient. Its transport through every fixed finite polar history is
+bounded by the fine coefficient, and an explicit fine-lattice witness is
+nonzero. These statements do not give a finite-radius uniform remainder
+or infer higher cumulant bounds from finitely many response identities.
 
 The homogeneous part admits an exact positive benchmark. Write
 $u_\mu$ for four constant unit quaternions and
@@ -2396,9 +2471,11 @@ family of Theorem~\ref{thm:averaged-homogeneous} do not discharge that
 general spatial-history obligation. Reflection compatibility and
 spatial reference-interaction bounds remain separate. The exact covariance
 tower supplies no analytic spatial bound by itself.
-The pointwise limit \eqref{eq:averaged-variational-limit} and the curvature
-compatibility bound \eqref{eq:nonlinear-bianchi-budget} do not supply
-these uniform estimates. Flat-holonomy entropy, including the calibrated
+The pointwise limit \eqref{eq:averaged-variational-limit}, compatibility
+bound \eqref{eq:nonlinear-bianchi-budget} and finite-field comparison
+\eqref{eq:averaged-finite-curvature} do not supply these uniform estimates.
+The latter isolates a concrete summability obligation on local curvature
+along the actual minimizing histories. Flat-holonomy entropy, including the calibrated
 Gaussian warning above, must be controlled rather than absorbed into an
 unstated constant.
 
@@ -2543,7 +2620,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{bbf2ce07a}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/98d1b0fc10fedf5009746241df65dec351fd8aa8/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{98d1b0fc1}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2577,7 +2654,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2733,7 +2810,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2810,20 +2887,13 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audits inspected all $32$ declarations in the
-variational-limit leaf and all $37$ in the Bianchi leaf. The preceding
-audits inspected all $718$ declarations
-originating in the normalizer and expanded flat-background leaves and both
-affected proof-state modules, and all $9$ in the rooted gauge reduction.
-The preceding flat-background update inspected $721$ in four modules;
-the full-Hessian update inspected $671$ in three modules;
-the soft Maxwell/quartic/homogeneous update audited $829$ in five
-modules, the exact cost/history update $757$ in four, and the kernel and
-derivative/gap update $930$ in nine. The recursive axiom union is exactly
-\path{propext}, \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
-decision audited $747$ declarations in five affected modules; the earlier
-anchored-depth update audited $3127$ declarations in nine modules.
-These are stated audit scopes, not a new audit of every historical
+pass. The latest combined exhaustive audit inspected $944$ originating
+declarations in seven affected modules: rooted Haar reduction ($9$),
+variational limit ($32$), Bianchi compatibility ($45$), leading response
+($144$), finite-field curvature ($129$), proof state ($539$) and its
+regression module ($46$). The recursive axiom union is exactly
+\path{propext}, \path{Classical.choice} and \path{Quot.sound}.
+This is the stated snapshot scope, not a new audit of every historical
 certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
 Analytic arguments, exact rational computations and floating-point experiments
 remain distinguished from checked formal statements.
@@ -4137,7 +4207,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/98d1b0fc10fedf5009746241df65dec351fd8aa8/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

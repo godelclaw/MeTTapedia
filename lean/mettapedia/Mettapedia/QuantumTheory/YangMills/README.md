@@ -1694,6 +1694,47 @@ precedes volume and field. The transports use U itself; no logarithm or
 commuting substitution is made. This is a nonlinear compatibility estimate,
 not a curvature-response contraction or a lower bound on history action.
 
+The exact identity `norm(skew(q))^2=V(q)*(2-V(q))` also compares the actual
+three-color curvature with Wilson action: `(2-epsilon)*S<=E_im<=2*S` under
+the local bound, and `S<=E_im` when `0<=epsilon<=1`. The relative squared
+Bianchi error is then at most `1296*epsilon*E_im`. No reverse comparison
+holds at the central element -1 without a small-field premise.
+
+[SU2WilsonAveragedCurvature.lean](SU2WilsonAveragedCurvature.lean) proves the
+actual finite-field estimate, with constants before volume and both fields:
+
+```
+sqrt(Scoarse(V)) <= (1+65536*sqrt(epsilon))*sqrt(Sfine(U))
+                    +8*sqrt(softPenalty(V,U))
+```
+
+Its hypothesis is that every fine plaquette potential is at most epsilon>=0.
+All sixteen ordered paths and their common-endpoint connectors are retained.
+The six centered pair terms in the product-of-means error, exact four-face
+rectangle, and full incidence counts are proved. The actual polar block has
+zero soft penalty, hence action at most `(1+65536*sqrt(epsilon))^2*Sfine`.
+At zero mean it uses an identity fallback; its gauge covariance is asserted
+in the nonzero-center sector. The actual stochastic kernel is unchanged.
+Local epsilon<=1/4096 keeps all center norms at least one half and gives
+`0<=C-beta*H<=16384*Sfine` for alpha*beta>=0, without small total action.
+The packets are `currentYangMillsAveragedCurvature_packet` and
+`currentYangMillsAveragedLocalNormalizer_packet`.
+
+[SU2WilsonAveragedJets.lean](SU2WilsonAveragedJets.lean) identifies actual
+rescaled polar-path tangents and the leading classical cost of every fixed
+finite soft history, with the Gaussian rate alpha/(alpha+32). An exact
+pure-gradient gauge recentering retains its commutator tangent; actual
+Wilson action has the stated quartic limit and an explicit nonzero fine
+witness. Every fixed finite polar iteration preserves the leading energy
+comparison. These limits follow the fixed volume, depth and tangent data;
+they give no uniform finite-radius remainder or all-order cumulant bound.
+
+Iteration of the finite-field estimate needs a summable sequence
+`sum_j sqrt(epsilon_j)`, or a proved cancellation paying that loss.
+Minimizing-history regularity, the deep zero-center barrier and relative
+integrated Haar entropy remain open. The pointwise variational-limit packet
+is `currentYangMillsAveragedVariationalLimit_packet`.
+
 ### The Gaussian normalization diagnostic
 
 The [interval program](../../../../../tools/yang-mills/averaged_gaussian_diagnostic.py)
