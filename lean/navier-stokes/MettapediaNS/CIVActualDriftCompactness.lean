@@ -19,7 +19,7 @@ actual 25 spatial derivative observations are extracted on the same
 final subsequence and their row identities identify the existing drift's
 derivative matrix. The same limits retain the radial drift, the genuine
 trace and the scalar-curl relation. Complete comparison assembly remains
-separate.
+separate. The scalar's sharp eventual essential bound is also retained.
 -/
 
 set_option autoImplicit false
@@ -157,8 +157,9 @@ theorem actual_joint_compactness_of_extensions
           a (some (.inl i)) z = (a none z / 2) * z.2.1 i) ∧
         (∀ k, ∀ᵐ z ∂volume.restrict (K k),
           (∑ i : Coordinate, g i i z) = a none z) ∧
-        ∀ (k : ℕ) (i : Fin 4), ∀ᵐ z ∂volume.restrict (K k),
-          g (.inr ()) (.inl i) z = -z.2.1 i * zeroExtension q z := by
+        (∀ (k : ℕ) (i : Fin 4), ∀ᵐ z ∂volume.restrict (K k),
+          g (.inr ()) (.inl i) z = -z.2.1 i * zeroExtension q z) ∧
+        ∀ k, ∀ᵐ z ∂volume.restrict (K k), |zeroExtension q z| ≤ D := by
   dsimp only
   let δ : ℕ → ℝ := fun n => (ℓ n) ^ (2 * h)
   let B : ℕ → Profile := fun n => normalizedRadial (meanVelocity (G n)) (ℓ n) (δ n) (c n)
@@ -291,7 +292,7 @@ theorem actual_joint_compactness_of_extensions
       ((hstrong (K k) (hK k) (hKT k)).2 1 (by decide)).comp (hσ.comp hκ).tendsto_atTop
   refine ⟨q, a, fun n => τ (σ (κ n)), hτ.comp (hσ.comp hκ), hfinalScalar,
     ?_, ham, ha, hab, hfinalWeak, hfinalProd, ?_, ?_, g, hgm, hg, hgb, hgw, hrow,
-    hradial, htrace, hcurl⟩
+    hradial, htrace, hcurl, ?_⟩
   · intro S hS hST
     refine ⟨(hstrong S hS hST).1, ?_⟩
     intro m hm
@@ -315,5 +316,8 @@ theorem actual_joint_compactness_of_extensions
     exact CIVRawScalarWeakLimit.integral_eq_zero_of_residual hB hW hQ (hτ.comp hσ)
       hlim' (hK k) (hKT k) D ((hb k).mono (fun n hn z hz => (hn z hz).1))
       (ha k) (hprod k) hΦ hΦc hs hres.2
+  · intro k
+    exact CIVRawScalarAxisLimit.ae_abs_le_zeroExtension hτ hlim (hK k) (hKT k) D
+      ((hb k).mono fun n hn z hz => (hn z hz).1)
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVActualDriftCompactness

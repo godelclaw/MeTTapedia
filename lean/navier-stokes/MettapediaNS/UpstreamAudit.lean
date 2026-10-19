@@ -77,6 +77,9 @@ import MettapediaNS.CIVRawDerivativeLimit
 import MettapediaNS.CIVRawDriftSobolevLimit
 import MettapediaNS.CIVRawObservationRelations
 import MettapediaNS.CIVRawLimitCompatibility
+import MettapediaNS.CIVAncientCylinders
+import MettapediaNS.CIVRawComparisonInputs
+import MettapediaNS.CIVActualComparison
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2773,3 +2776,21 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.radial_limit
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.trace_limit
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawLimitCompatibility.curl_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawScalarAxisLimit.ae_abs_le_zeroExtension
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.time
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.interiorTime
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.spatial
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.time_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.spatial_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.cylinder_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.interiorTime_open
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.interiorTime_subset
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.cylinder_time_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.cover_time_compacts
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAncientCylinders.compact_subset_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.comparison_data
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.pairing_testOperator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.weak_equation_with_trace
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.weak_equation_selected
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualComparison.actual_scalar_abs_comparison

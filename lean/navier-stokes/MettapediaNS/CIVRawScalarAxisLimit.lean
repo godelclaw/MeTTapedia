@@ -35,8 +35,23 @@ theorem ae_tendsto_zeroExtension {T : ℝ} {Q : ℕ → Profile}
   have ha := (hlim {a} isCompact_singleton).tendsto_at (mem_singleton a)
   simpa [zeroExtension, hKT p hk, hp, a] using ha
 
-/-- The same limit retains the sharp eventual scalar bound. Thus it is
-an L2 test for the subsequent common weak-drift extraction. -/
+/-- The same limit retains the original eventual essential bound,
+including on compact sets crossing the null axis. -/
+theorem ae_abs_le_zeroExtension {T : ℝ} {Q : ℕ → Profile}
+    {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ} (hσ : StrictMono σ)
+    (hlim : ∀ S, IsCompact S →
+      TendstoUniformlyOn (fun n p => rawLift (Q (σ n)) p.1) q atTop S)
+    {K : Set (ℝ × LiftSpace)} (hK : IsCompact K) (hKT : ∀ p ∈ K, p.1 ≤ T)
+    (M : ℝ≥0) (hb : ∀ᶠ n in atTop, ∀ p ∈ K, |rawLift (Q n) p| ≤ M) :
+    ∀ᵐ p ∂volume.restrict K, |zeroExtension q p| ≤ M := by
+  filter_upwards [ae_tendsto_zeroExtension hlim hK hKT,
+    ae_restrict_mem hK.measurableSet] with p hp hk
+  have hbound : ∀ᶠ n in atTop, |rawLift (Q (σ n)) p| ≤ M :=
+    (hσ.tendsto_atTop.eventually hb).mono (fun n hn => hn p hk)
+  exact le_of_tendsto hp.abs hbound
+
+/-- The sharp bound makes this SAME scalar an L2 test for the common
+weak-drift extraction. -/
 theorem memLp_zeroExtension {T : ℝ} {Q : ℕ → Profile}
     {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ} (hσ : StrictMono σ)
     (hlim : ∀ S, IsCompact S →
@@ -46,11 +61,7 @@ theorem memLp_zeroExtension {T : ℝ} {Q : ℕ → Profile}
     MemLp (zeroExtension q) 2 (volume.restrict K) := by
   let : IsFiniteMeasure (volume.restrict K) := isFiniteMeasure_restrict.mpr hK.measure_lt_top.ne
   apply MemLp.of_bound (measurable_zeroExtension q).aestronglyMeasurable.restrict (M : ℝ)
-  filter_upwards [ae_tendsto_zeroExtension hlim hK hKT,
-    ae_restrict_mem hK.measurableSet] with p hp hk
-  have hbound : ∀ᶠ n in atTop, |rawLift (Q (σ n)) p| ≤ M :=
-    (hσ.tendsto_atTop.eventually hb).mono (fun n hn => hn p hk)
-  simpa only [Real.norm_eq_abs] using le_of_tendsto hp.abs hbound
+  simpa only [Real.norm_eq_abs] using ae_abs_le_zeroExtension hσ hlim hK hKT M hb
 
 /-- Original eventual scalar bounds and actual off-axis convergence
 control every positive integer moment of the error, even on compact

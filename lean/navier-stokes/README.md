@@ -579,8 +579,31 @@ on every prescribed compact set, `b_X = (d/2)X`, `trace(g) = d` and
 actual matching neighbourhoods. All previous outputs and hypotheses are
 retained; no independent trace, curl relation or derivative matrix is assumed.
 
-The complete comparison hypotheses on a suitable cylinder exhaustion, both limiting-geometry
-comparison applications and full-fluid local regularity remain.
+`CIVRawScalarAxisLimit.ae_abs_le_zeroExtension` exposes the sharp essential
+scalar bound inherited from the actual eventual bounds. The joint constructor
+retains this bound as well as its earlier L2 conclusions.
+`CIVAncientCylinders` constructs compact observation cylinders exhausting
+all space below a fixed terminal time, with open time interiors covering
+every strictly earlier time and compact spatial set.
+`CIVRawComparisonInputs` obtains the comparison theorem's global spatial
+Sobolev data on common good-time slices. Its selected divergence equals
+the same retained trace. The actual space-time scalar equation is changed
+to iterated integrals using its proved integrability, then transported
+with the same spatial measure and the four radial diffusion directions.
+
+`CIVActualComparison.actual_scalar_abs_comparison` constructs the exhausting
+representatives and this entire comparison package directly from the
+original local unforced fluid, full CIV mean C2 bounds and exact essential
+weighted defect. No independent cylinder cover, scalar equation or derivative
+bound is supplied. The actual scalar's compact-uniform convergence and both
+drift/derivative weak observations use one subsequence; the radial, trace and
+curl relations remain. Its limiting potential scalar satisfies sharp
+essential comparison from almost every earlier time to almost every later
+time. This is comparison for the partially diffusive limit, not a maximum
+principle for the original fluid's vorticity.
+
+Remote-time decay of that actual scalar, both limiting-geometry rigidity
+applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
