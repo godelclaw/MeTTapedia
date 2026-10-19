@@ -493,6 +493,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart
 #check SU2WilsonAveragedLinearization.uniform_color_gap
 
+
+#check yangMillsAveragedClassicalCostNode
+#check currentYangMillsAveragedZeroCenter_packet
+#check currentYangMillsAveragedHistoryCost_packet
+#check currentYangMillsAveragedHistoryWitness_packet
+#check SU2WilsonAveragedClassical.kernelCorrection_le_log
+#check SU2WilsonAveragedLaplace.integral_historyKernel
+#check SU2WilsonAveragedLaplace.not_uniform_barrier_of_cheap_history
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
