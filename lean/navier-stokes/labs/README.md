@@ -75524,7 +75524,12 @@ construct the inner cutoff and certify the original shrinking-cylinder
 gradient decay with actual joint integrability and Fubini.
 `CIVCoordinateGradient` identifies the classical derivative entries,
 physical Euclidean balls, product volume, time order and the native
-supremum/Frobenius norm constants. Weak-gradient identification and the
-local regularity conclusion remain separate obligations.
+supremum/Frobenius norm constants. `CIVWeakCoordinateGradient` derives
+the actual spatial test law, almost-everywhere identification with any
+locally integrable weak gradient of the same velocity, and equality of
+the physical ball energies. Native matrix `L2` control and the actual
+almost-everywhere slice tests transfer the shrinking-cylinder decay to
+that weak gradient. The full suitable-class adapter, terminal annulus
+and local regularity conclusion remain separate obligations.
 
     python3 lean/navier-stokes/labs/civ_full_enstrophy.py

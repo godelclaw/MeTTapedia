@@ -1027,10 +1027,18 @@ exact Frobenius-density identity and the explicit native norm bounds
     ||Du||_sup^2 <= |Du|_F^2 <= 9*||Du||_sup^2.
 
 Open-top and closed-top cylinder integrals agree for the actual product
-measure. These maps concern the genuine classical derivative. Its
-identification with the suitable solution's weak gradient, the regular
-annulus selection and the local regularity conclusion remain separate
-obligations. The
+measure. `CIVWeakCoordinateGradient` derives the compact spatial test law
+from this same original velocity. Locally integrable weak gradients
+satisfying that law agree with its classical derivative almost everywhere,
+and their physical ball energies agree. Its
+`original_weak_gradient_cylinder_decay` transfers the decay to a gradient
+with native matrix `L2` control and the actual almost-everywhere slice
+test identities. Joint density integrability, slice local integrability
+and Fubini are proved before this transfer; gradient equality is not an
+additional premise. The test convention matches the external CKN
+weak-gradient interface. The full suitable-class adapter, regular
+annulus selection, terminal energy and pressure interfaces, and local
+regularity conclusion remain separate obligations. The
 [history checks](labs/README.md#local-unforced-vorticity-and-enstrophy-histories)
 test viscous decay, positive stretching and nonzero cutoff diffusion
 without asserting finite-energy whole-space singularities.
