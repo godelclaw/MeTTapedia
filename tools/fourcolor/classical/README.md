@@ -6418,3 +6418,47 @@ python3 tools/fourcolor/classical/audit_strip_strict_repair.py \
 
 The corresponding leaf gate is
 `lake build MettapediaFourColor.TriangleStripStrictRepairAudit`.
+
+### One forest argument repairs both strict strip examples
+
+[PentagonDiagonalWeakening](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonDiagonalWeakening.lean)
+proves a conditional repair law for arbitrary surrounding graphs. Triangulate
+a five-sided hole with two diagonals from one port. If the source colouring's
+two relevant bichromatic graphs are forests, deleting the diagonals separates
+an actual component. One switch, or none when a colour is already free,
+prepares a colouring of the weakened graph that extends across the hole.
+The proof supplies the component and handles every local palette case; it
+does not assume that the desired exchange is already available.
+
+The theorem retains a physical GSLT history of length at most one, a shared
+colouring on every retained vertex, and the reconstructed full colouring.
+Adding the missing vertex is a strict increase in vertex count, so the
+reverse operation strictly reduces the graph. There is no restriction on
+the surrounding graph's size or on the component's size. The five observed
+ports do not bound the information carried by that entire component.
+
+[PentagonWeakeningConsumers](../../../lean/fourcolor-classical/MettapediaFourColor/PentagonWeakeningConsumers.lean)
+uses this one theorem for the 33→34 example above and a different 15→16
+example, corresponding to `R004→R007` and `R007→R013`. Four independent
+elimination orders supply the two forest hypotheses in each example.
+The second consumer includes complete adjacency, exact deletion and both
+prescribed core degree words. The [replay receipt](pentagon-weakening-consumers.json)
+also checks planar cyclic stars and complete ordered-ring occurrences
+against the pinned source configurations. Replay uses neither a colouring
+search nor a class table.
+
+This establishes a shared conditional repair argument. It does **not** show
+that every strip occurrence, or every relevant source colouring class,
+supplies those forests. That supply theorem remains open. No additional
+independent configuration certificate is replaced: the ledger remains
+**633 / 629 / 32**. The fourteen-root audit excludes the complete theorem,
+original repair certificates and the earlier literal repaired witness.
+
+```sh
+python3 tools/fourcolor/classical/audit_pentagon_weakening.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/pentagon-weakening-consumers.json
+```
+
+The corresponding leaf gate is
+`lake build MettapediaFourColor.PentagonDiagonalWeakeningAudit`.
