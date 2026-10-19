@@ -1,0 +1,429 @@
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCurvature
+/-!
+# Nonlinear dissipation of the actual averaged Wilson block
+
+An exact two-factor quaternion identity retains the negative quadratic
+Wilson-potential correction. Its four-face consequence pays quartic fine
+curvature and transported tangent differences by the loss from fine action
+to the mean action of complete translated rectangle holonomies. Jensen
+then compares this action with the chord energy of their quaternion mean.
+All constants precede volume and field, including vanishing path means.
+
+The full squared polar-rounding error is paid by the same coherent loss,
+with explicit constant 2^26. A mean norm at most one half forces at least
+2^(-26) of that loss. These are one-step dissipation statements, not a
+positive lower bound on full history cost independent of depth.
+
+The final identity separates the actual polar block's energy correction
+into a real product-of-means covariance, a favorable radial discount and
+coherent-loop variance. The discount is nonnegative when coarse plaquette
+potentials are at most one. Its exact cancellation with the remaining
+covariance has not been estimated with a contracting coefficient. The
+quaternion coherent energy is a proxy, not a coarse connection or a new
+probability law; every existing stochastic kernel remains unchanged.
+-/
+
+set_option autoImplicit false
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 1400000
+noncomputable section
+open Finset
+open scoped Quaternion Classical
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedDissipation
+open SU2WilsonAveragedCurvature
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonMaxwellBlock
+open SU2WilsonBlockPilot SU2WilsonCoordinates SU2WilsonBlockIntegration SU2WilsonAveragedPaths
+
+lemma norm_im_sub_sq (q r : ℍ) :
+    ‖q.im-r.im‖^2=(q.imI-r.imI)^2+(q.imJ-r.imJ)^2+(q.imK-r.imK)^2 := by
+  rw [pow_two,←Quaternion.normSq_eq_norm_mul_self]
+  simp only [Quaternion.normSq_def',Quaternion.re_sub,Quaternion.imI_sub,Quaternion.imJ_sub,
+    Quaternion.imK_sub,Quaternion.re_im,Quaternion.imI_im,Quaternion.imJ_im,Quaternion.imK_im]
+  ring
+
+/-- Exact two-factor dissipation, including the covariant tangent difference. -/
+lemma potential_mul_gap (U V : SU2) :
+    2*(potential U+potential V)-potential (U*V)=
+      (1/2:ℝ)*(potential U+potential V)^2+
+        (1/2:ℝ)*‖(quaternion U).im-(quaternion V).im‖^2 := by
+  have hu := normSq_quaternion U
+  have hv := normSq_quaternion V
+  simp only [Quaternion.normSq_def'] at hu hv
+  rw [norm_im_sub_sq]
+  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,
+    quaternion_mul,Quaternion.re_mul]
+  nlinarith only [hu,hv]
+
+lemma potential_mul_refined (U V : SU2) :
+    potential (U*V)≤2*(potential U+potential V)-(1/2:ℝ)*(potential U+potential V)^2 := by
+  have h := potential_mul_gap U V
+  nlinarith only [h,sq_nonneg ‖(quaternion U).im-(quaternion V).im‖]
+
+lemma potential_mul_triangle (U V : SU2) : potential (U*V)≤2*(potential U+potential V) := by
+  have h := potential_mul_refined U V
+  nlinarith only [h,sq_nonneg (potential U+potential V)]
+
+/-- Two actual transported tangent differences and the quartic curvature
+share one four-face dissipation budget. -/
+lemma potential_product_four_tangent_refined (F : Fin 4 → SU2) :
+    potential ((List.ofFn F).prod)+(∑i : Fin 4,potential (F i)^2)+
+      ‖(quaternion (F 0)).im-(quaternion (F 1)).im‖^2+
+      ‖(quaternion (F 2)).im-(quaternion (F 3)).im‖^2≤4*∑i : Fin 4,potential (F i) := by
+  have h01 := potential_mul_gap (F 0) (F 1)
+  have h23 := potential_mul_gap (F 2) (F 3)
+  have ho := potential_mul_triangle (F 0*F 1) (F 2*F 3)
+  have hn01 := mul_nonneg (potential_bounds (F 0)).1 (potential_bounds (F 1)).1
+  have hn23 := mul_nonneg (potential_bounds (F 2)).1 (potential_bounds (F 3)).1
+  simp only [List.ofFn_succ,List.ofFn_zero,List.prod_cons,List.prod_nil,mul_one,
+    Fin.sum_univ_four] at ⊢
+  change potential (F 0*(F 1*(F 2*F 3)))+
+    (potential (F 0)^2+potential (F 1)^2+potential (F 2)^2+potential (F 3)^2)+
+      ‖(quaternion (F 0)).im-(quaternion (F 1)).im‖^2+
+      ‖(quaternion (F 2)).im-(quaternion (F 3)).im‖^2≤
+      4*(potential (F 0)+potential (F 1)+potential (F 2)+potential (F 3))
+  simp only [mul_assoc] at ho
+  nlinarith only [h01,h23,ho,hn01,hn23]
+
+/-- The mean action of the actual complete translated rectangle holonomies. -/
+def coherentLoopAction {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  (1/16:ℝ)*∑p : Plaquette 4 n,∑b : PathIndex,potential (coherentLoop U p b)
+
+/-- The chord energy of their quaternion mean, rather than a polar connection. -/
+def coherentAction {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  (1/2:ℝ)*∑p : Plaquette 4 n,‖coherentChord U p‖^2
+
+def tangentDissipation {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  (1/16:ℝ)*∑p : Plaquette 4 n,∑b : PathIndex,
+    (‖(quaternion (transportedFace U p b 0)).im-(quaternion (transportedFace U p b 1)).im‖^2+
+      ‖(quaternion (transportedFace U p b 2)).im-(quaternion (transportedFace U p b 3)).im‖^2)
+
+lemma tangentDissipation_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    0≤tangentDissipation U := by
+  unfold tangentDissipation
+  positivity
+
+lemma coherentAction_le_loopAction {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    coherentAction U≤coherentLoopAction U := by
+  have hp (p : Plaquette 4 n) :
+      (1/2:ℝ)*‖coherentChord U p‖^2≤(1/16:ℝ)*∑b : PathIndex,potential (coherentLoop U p b) := by
+    have hv := SU2WilsonAveragedHessian.variance_nonneg (fun b => quaternion (coherentLoop U p b)-1)
+    have he : average (fun b => quaternion (coherentLoop U p b)-1)=coherentChord U p := by
+      rw [average_sub,average_const]
+      rfl
+    change 0≤(1/16:ℝ)*∑b,‖quaternion (coherentLoop U p b)-1‖^2-
+      ‖average (fun b => quaternion (coherentLoop U p b)-1)‖^2 at hv
+    rw [he] at hv
+    simp_rw [norm_quaternion_sub_one_sq] at hv
+    rw [←mul_sum] at hv
+    linarith
+  have h := sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n))) => hp p)
+  simpa only [coherentAction,coherentLoopAction,←mul_sum] using h
+
+lemma rectangle_tangent_quartic_slack {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 n) (b : PathIndex) :
+    potential (coherentLoop U p b)+
+      (∑i : Fin 4,potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j)))^2)+
+      ‖(quaternion (transportedFace U p b 0)).im-(quaternion (transportedFace U p b 1)).im‖^2+
+      ‖(quaternion (transportedFace U p b 2)).im-(quaternion (transportedFace U p b 3)).im‖^2≤
+      4*∑i : Fin 4,potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j))) := by
+  have h := potential_product_four_tangent_refined (transportedFace U p b)
+  rw [←coherentLoop_eq_product] at h
+  simpa only [potential_transportedFace] using h
+
+/-- An exact volume-independent joint budget for quartic curvature and its
+actual ordered, parallel-transported variation. -/
+theorem tangent_quartic_energy_le_rectangle_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (1/4:ℝ)*(∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun j=>U (linkAt p j)))^2)+
+      tangentDissipation U≤SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentLoopAction U := by
+  have h := sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n))) =>
+    sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex)) => rectangle_tangent_quartic_slack U p b))
+  simp only [sum_add_distrib,←mul_sum] at h
+  rw [sum_rectangleSources (fun p => potential (holonomy (fun j=>U (linkAt p j)))^2),
+    sum_rectangleSources (fun p => potential (holonomy (fun j=>U (linkAt p j)))),
+    ←SU2WilsonAssembly.ScaleTwo.totalAction_apply] at h
+  unfold coherentLoopAction tangentDissipation
+  simp only [sum_add_distrib]
+  nlinarith only [h]
+
+/-- Quartic fine curvature is paid by the exact four-face tiling loss. -/
+theorem quartic_energy_le_rectangle_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun j=>U (linkAt p j)))^2)≤
+      4*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentLoopAction U) := by
+  have h := tangent_quartic_energy_le_rectangle_loss U
+  have ht := tangentDissipation_nonneg U
+  linarith only [h,ht]
+
+/-- All fields and volumes, with no small-field or nonzero-center premise. -/
+theorem quartic_energy_le_coherent_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun j=>U (linkAt p j)))^2)≤
+      4*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentAction U) := by
+  have h := quartic_energy_le_rectangle_loss U
+  have hc := coherentAction_le_loopAction U
+  linarith
+
+lemma center_defect_sq_le_coherent_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 n) :
+    (1-‖mean U l‖)^2≤16777216*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentAction U) := by
+  let Q : ℝ := ∑p : Plaquette 4 (doubleIndex n),potential (holonomy (fun j=>U (linkAt p j)))^2
+  have hQ : 0≤Q := sum_nonneg (fun _ _ => sq_nonneg _)
+  have hUp (p : Plaquette 4 (doubleIndex n)) :
+      potential (holonomy (fun j=>U (linkAt p j)))≤Real.sqrt Q := by
+    have hs : potential (holonomy (fun j=>U (linkAt p j)))^2≤Q :=
+      single_le_sum (f:=fun q : Plaquette 4 (doubleIndex n) => potential (holonomy (fun j=>U (linkAt q j)))^2)
+        (fun _ _ => sq_nonneg _) (mem_univ p)
+    exact (sq_le_sq₀ (potential_bounds _).1 (Real.sqrt_nonneg Q)).mp (by rwa [Real.sq_sqrt hQ])
+  have hm := meanDefect_le U (Real.sqrt_nonneg Q) hUp l
+  have hd := SU2WilsonAveragedNormalizer.norm_defect_le_meanDefect U l
+  have hn : 0≤1-‖mean U l‖ := sub_nonneg.mpr (norm_mean_le U l)
+  have hb : 1-‖mean U l‖≤2048*Real.sqrt Q := hd.trans hm
+  have hs := (sq_le_sq₀ hn (by positivity : 0≤2048*Real.sqrt Q)).mpr hb
+  rw [mul_pow,Real.sq_sqrt hQ] at hs
+  have hD := quartic_energy_le_coherent_loss U
+  change Q≤4*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentAction U) at hD
+  nlinarith only [hs,hD]
+
+/-- A single weak center forces a positive coherent-energy loss, before
+volume and field. This is not a lower bound on full history cost. -/
+theorem coherent_loss_ge_of_weak_center {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 n) (hM : ‖mean U l‖≤(1/2:ℝ)) :
+    (1/67108864:ℝ)≤SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentAction U := by
+  have h := center_defect_sq_le_coherent_loss U l
+  have hs : (1/2:ℝ)≤1-‖mean U l‖ := by linarith
+  have hp := mul_nonneg (sub_nonneg.mpr hs) (by positivity : 0≤(1-‖mean U l‖)+(1/2:ℝ))
+  nlinarith only [h,hp]
+
+open WilsonBlockGauge SU2WilsonAveragedClassical
+
+lemma sum_linkNeighborhood_le {n : ℕ} (f : Plaquette 4 (doubleIndex n) → ℝ)
+    (hf : ∀p,0≤f p) :
+    (∑l : Link 4 (doubleIndex n),∑p∈linkNeighborhood l,f p)≤512*∑p,f p := by
+  have he (l : Link 4 (doubleIndex n)) :
+      (∑p∈linkNeighborhood l,f p)=∑p,if p∈linkNeighborhood l then f p else 0 := by
+    rw [←sum_filter]
+    congr 1
+    ext p
+    simp
+  simp_rw [he]
+  rw [sum_comm,Finset.mul_sum]
+  apply sum_le_sum
+  intro p _
+  rw [←sum_filter]
+  simp only [sum_const,nsmul_eq_mul]
+  have hc : ((univ.filter (fun l : Link 4 (doubleIndex n) => p∈linkNeighborhood l)).card:ℝ)≤512 := by
+    exact_mod_cast (by simpa only [Fintype.card_subtype] using neighborhood_incidence_le p)
+  exact mul_le_mul_of_nonneg_right hc (hf p)
+
+lemma relativeLink_sq_local {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 (doubleIndex n)) :
+    relativeLink U l^2≤32768*∑p∈linkNeighborhood l,
+      potential (holonomy (fun i=>U (linkAt p i)))^2 := by
+  have hr := gaugeFix_relative_local_le length length_conjugate U l
+  simp_rw [length_sq_potential] at hr
+  rw [←mul_sum] at hr
+  have hb : relativeLink U l≤64*∑p∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt p i))) := by
+    change 4*relativeLink U l≤_ at hr
+    linarith only [hr]
+  have hs := sq_sum_le_card_mul_sum_sq (s:=linkNeighborhood l)
+    (f:=fun p => potential (holonomy (fun i=>U (linkAt p i))))
+  have hc : ((linkNeighborhood l).card:ℝ)≤8 := by exact_mod_cast card_linkNeighborhood_le l
+  have hp : 0≤∑p∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt p i)))^2 :=
+    sum_nonneg (fun _ _ => sq_nonneg _)
+  have hs' := hs.trans (mul_le_mul_of_nonneg_right hc hp)
+  have hn : 0≤64*∑p∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt p i))) :=
+    mul_nonneg (by norm_num) (sum_nonneg (fun p _ => (potential_bounds _).1))
+  have hsq := (sq_le_sq₀ (relativeLink_nonneg U l) hn).mpr hb
+  rw [mul_pow] at hsq
+  nlinarith only [hsq,hs']
+
+lemma sum_relativeLink_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑l,relativeLink U l^2)≤16777216*∑p : Plaquette 4 (doubleIndex n),
+      potential (holonomy (fun i=>U (linkAt p i)))^2 := by
+  have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 (doubleIndex n)))) => relativeLink_sq_local U l)
+  rw [←mul_sum] at h
+  have hc := sum_linkNeighborhood_le
+    (fun p : Plaquette 4 (doubleIndex n) => potential (holonomy (fun i=>U (linkAt p i)))^2)
+    (fun _ => sq_nonneg _)
+  nlinarith only [h,hc]
+
+lemma sum_paths_potential_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑l : Link 4 n,∑b : PathIndex,potential (path U l b*(blockField U l)⁻¹)^2)≤16*∑e,relativeLink U e^2 := by
+  have hp (l : Link 4 n) (b : PathIndex) :
+      potential (path U l b*(blockField U l)⁻¹)^2≤
+      8*(relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)^2+
+        relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)^2) := by
+    have h := path_potential_le U l b
+    have hn := add_nonneg
+      (relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b,l.2))
+      (relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))
+    have hs := (sq_le_sq₀ (potential_bounds _).1 (mul_nonneg (by norm_num) hn)).mpr h
+    nlinarith only [hs,sq_nonneg (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)-
+      relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))]
+  have hfirst : (∑l : Link 4 n,∑b : PathIndex,
+      relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)^2)=∑e,relativeLink U e^2 := by
+    simp only [Fintype.sum_prod_type]
+    rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Fin 4)))]
+    apply sum_congr rfl
+    intro μ _
+    exact MaxwellAveragedBlock.sum_cells (fun z => relativeLink U (z,μ)^2)
+  have hsecond : (∑l : Link 4 n,∑b : PathIndex,
+      relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)^2)=∑e,relativeLink U e^2 := by
+    simp only [Fintype.sum_prod_type]
+    rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Fin 4)))]
+    apply sum_congr rfl
+    intro μ _
+    exact MaxwellAveragedBlock.sum_cells_shift (fun z => relativeLink U (z,μ)^2) (step μ)
+  have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n))) =>
+    sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex)) => hp l b))
+  simp only [←mul_sum,sum_add_distrib] at h
+  rw [hfirst,hsecond] at h
+  linarith
+
+lemma meanDefect_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) :
+    meanDefect U l^2≤(1/16:ℝ)*∑b : PathIndex,potential (path U l b*(blockField U l)⁻¹)^2 := by
+  have h := sq_sum_le_card_mul_sum_sq (s:=univ)
+    (f:=fun b : PathIndex => potential (path U l b*(blockField U l)⁻¹))
+  norm_num only [card_univ,PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,
+    Nat.cast_ofNat,Nat.cast_pow] at h
+  rw [meanDefect_eq]
+  nlinarith only [h]
+
+theorem sum_meanDefect_sq_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑l,meanDefect U l^2)≤16777216*∑p : Plaquette 4 (doubleIndex n),
+      potential (holonomy (fun i=>U (linkAt p i)))^2 := by
+  have h := sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n))) => meanDefect_sq_le U l)
+  rw [←mul_sum] at h
+  have hp := sum_paths_potential_sq_le U
+  have hr := sum_relativeLink_sq_le U
+  nlinarith only [h,hp,hr]
+
+lemma norm_polar_rounding {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) :
+    ‖quaternion (SU2WilsonAveragedJets.block U l)-mean U l‖=1-‖mean U l‖ := by
+  have he : quaternion (SU2WilsonAveragedJets.block U l)-mean U l=
+      (1-‖mean U l‖) • quaternion (SU2WilsonAveragedJets.block U l) := by
+    nth_rw 1 [SU2WilsonAveragedJets.mean_eq_norm_smul_block U l]
+    module
+  rw [he,norm_smul,norm_quaternion,Real.norm_eq_abs,mul_one,abs_of_nonneg
+    (sub_nonneg.mpr (norm_mean_le U l))]
+
+/-- The full L2 polar-rounding error is paid by coherent curvature loss.
+No volume factor, small-field hypothesis or nonzero-center restriction. -/
+theorem polar_rounding_sq_le_coherent_loss {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    (∑l : Link 4 n,‖quaternion (SU2WilsonAveragedJets.block U l)-mean U l‖^2)≤
+      67108864*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U-coherentAction U) := by
+  have h0 : (∑l : Link 4 n,‖quaternion (SU2WilsonAveragedJets.block U l)-mean U l‖^2)≤∑l,meanDefect U l^2 := by
+    apply sum_le_sum
+    intro l _
+    rw [norm_polar_rounding]
+    exact (sq_le_sq₀ (sub_nonneg.mpr (norm_mean_le U l)) (meanDefect_nonneg U l)).mpr
+      (SU2WilsonAveragedNormalizer.norm_defect_le_meanDefect U l)
+  have h1 := sum_meanDefect_sq_le U
+  have h2 := quartic_energy_le_coherent_loss U
+  nlinarith only [h0,h1,h2]
+
+lemma product4_oriented_radial (r : Fin 4 → ℝ) (v : Fin 4 → SU2) :
+    product4 (oriented (fun i => r i • quaternion (v i)))=
+      (∏i : Fin 4,r i) • quaternion (holonomy v) := by
+  rw [←product4_oriented v]
+  simp only [product4,oriented,Fin.prod_univ_four,
+    Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
+    Matrix.vecHead,Matrix.vecTail,Function.comp_apply,Matrix.cons_val_succ,
+    Quaternion.star_smul,smul_mul_assoc,mul_smul_comm,smul_smul]
+  congr 1
+  ring
+
+def radialFactor {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) : ℝ :=
+  ∏i : Fin 4,‖mean U (linkAt p i)‖
+
+lemma radialFactor_bounds {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    0≤radialFactor U p ∧ radialFactor U p≤1 :=
+  ⟨prod_nonneg (fun _ _ => norm_nonneg _),prod_le_one (fun _ _ => norm_nonneg _)
+    (fun _ _ => norm_mean_le U _)⟩
+
+lemma meanLoop_eq_radial_block {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    meanLoop U p=radialFactor U p •
+      quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i))) := by
+  have he : (fun i => mean U (linkAt p i))=(fun i => ‖mean U (linkAt p i)‖ •
+      quaternion (SU2WilsonAveragedJets.block U (linkAt p i))) := by
+    funext i
+    exact SU2WilsonAveragedJets.mean_eq_norm_smul_block U _
+  rw [meanLoop,he,product4_oriented_radial]
+  rfl
+
+/-- Polar normalization is favorable in the positive-real-part sector.
+The exact identity remains valid when some center vanishes. -/
+lemma polar_potential_identity {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))=
+      1-(meanLoop U p).re-(1-radialFactor U p)*
+        (quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))).re := by
+  rw [meanLoop_eq_radial_block,Quaternion.re_smul]
+  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,smul_eq_mul]
+  ring
+
+lemma polar_potential_le_meanLoop {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n)
+    (hB : potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))≤1) :
+    potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))≤1-(meanLoop U p).re := by
+  have hr : 0≤(quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))).re := by
+    simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re] at hB
+    linarith only [hB]
+  rw [polar_potential_identity]
+  exact sub_le_self _ (mul_nonneg (sub_nonneg.mpr (radialFactor_bounds U p).2) hr)
+
+lemma average_potential_eq {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    (1/16:ℝ)*∑b : PathIndex,potential (coherentLoop U p b)=
+      1-(average (fun b => quaternion (coherentLoop U p b))).re := by
+  have he : (∑b : PathIndex,quaternion (coherentLoop U p b)).re=
+      ∑b : PathIndex,(quaternion (coherentLoop U p b)).re :=
+    map_sum (QuaternionAlgebra.reₗ _ _ _ : ℍ →ₗ[ℝ] ℝ)
+      (fun b : PathIndex => quaternion (coherentLoop U p b)) univ
+  simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re,
+    average,Quaternion.re_smul,he,smul_eq_mul,sum_sub_distrib,sum_const,card_univ,nsmul_eq_mul]
+  norm_num only [PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat]
+  ring
+
+/-- The real product-of-means covariance keeps the actual trace order. -/
+def covarianceAction {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  ∑p : Plaquette 4 n,((average (fun b => quaternion (coherentLoop U p b)))-meanLoop U p).re
+
+/-- The favorable radial term is not replaced by an absolute-value envelope. -/
+def radialDiscount {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  ∑p : Plaquette 4 n,(1-radialFactor U p)*
+    (quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))).re
+
+def coherentVariance {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  coherentLoopAction U-coherentAction U
+
+lemma coherentVariance_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    0≤coherentVariance U := sub_nonneg.mpr (coherentAction_le_loopAction U)
+
+lemma radialDiscount_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (hB : ∀p : Plaquette 4 n,potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))≤1) :
+    0≤radialDiscount U := by
+  apply sum_nonneg
+  intro p _
+  have hb := hB p
+  have hr : 0≤(quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))).re := by
+    simp only [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re] at hb
+    linarith only [hb]
+  exact mul_nonneg (sub_nonneg.mpr (radialFactor_bounds U p).2) hr
+
+/-- The exact signed energy correction. A small covariance-discount bound
+is still needed; no contracting coefficient is asserted by this identity. -/
+theorem signed_loss_identity {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
+    SU2WilsonAssembly.ScaleTwo.totalAction n (SU2WilsonAveragedJets.block U)-coherentAction U=
+      covarianceAction U-radialDiscount U+coherentVariance U := by
+  have hp (p : Plaquette 4 n) :
+      potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-
+        (1/16:ℝ)*∑b : PathIndex,potential (coherentLoop U p b)=
+      ((average (fun b=>quaternion (coherentLoop U p b)))-meanLoop U p).re-
+        (1-radialFactor U p)*(quaternion (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))).re := by
+    rw [average_potential_eq,polar_potential_identity,Quaternion.re_sub]
+    ring
+  have h := sum_congr rfl (fun p (_ : p∈(univ : Finset (Plaquette 4 n))) => hp p)
+  simp only [sum_sub_distrib,←mul_sum] at h
+  rw [←SU2WilsonAssembly.ScaleTwo.totalAction_apply] at h
+  change SU2WilsonAssembly.ScaleTwo.totalAction n (SU2WilsonAveragedJets.block U)-coherentLoopAction U=
+    covarianceAction U-radialDiscount U at h
+  unfold coherentVariance
+  linarith only [h]
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedDissipation
