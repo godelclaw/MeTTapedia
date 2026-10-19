@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -1989,8 +1989,40 @@ The conditional Haar normalizer at fixed coarse identity is constant in
 the fine field, so it leaves this Hessian unchanged. No logarithmic-chart
 Jacobian is added to this Haar-density statement. The result is a
 trivial-background Hessian comparison, not a covariance comparison or a
-nonlinear chart bound. Uniform remainder and nontrivial-background
+nonlinear chart bound. Uniform nonlinear remainders and non-flat-background
 control remain separate obligations.
+
+\paragraph{Charged modes about noncentral flat backgrounds.}
+\ymlean{MaxwellAveragedBackground} and \ymlean{SU2WilsonAveragedFlat}
+remove a separate flat-holonomy restriction from the sharp hard comparison.
+The Hamiltonian zero-magnetic-flux $T^3$ analysis of
+\cite{vanbaal-koller} explains why flat holonomies and quartic constant
+modes must be retained. No conditional-kernel bound is imported from it.
+Let $u_\mu\in\mathrm U(1)\subset\mathrm{SU}(2)$ be constant links and
+$\zeta_\mu=u_\mu^2$ their adjoint phases on the two charged Lie directions.
+For a complex charged link field put
+\[
+ (D_\zeta\phi)_{x,\mu}=\zeta_\mu\phi_{x+e_\mu}-\phi_x,\qquad
+ E_\zeta(A)=\sum_{x,\,\mu<\nu}
+ |A_{x,\mu}+\zeta_\mu A_{x+e_\mu,\nu}
+      -\zeta_\nu A_{x+e_\nu,\mu}-A_{x,\nu}|^2.
+\]
+Lean computes the derivative of the actual ordered quaternion mean and
+identifies its charged block as
+$Q_{a,u}A=Q_\zeta A-D_{\zeta^2}\bar c_A$, where $\bar c_A$ is the
+explicit mean of the ordered connector tangents. The covariant gradient
+has zero curvature. For the actual Wilson exponential variation about $u$,
+the action's second derivative is $E_\zeta(A)$, so its quadratic Taylor
+coefficient remains one half. The sharp comparison is
+\begin{equation}\label{eq:flat-charged-averaged}
+ E_{\zeta^2}(Q_{a,u}A)\leq E_\zeta(A).
+\end{equation}
+It retains coefficient one along every finite hard derivative history,
+with background links squaring at each scale. This constant precedes
+volume, depth and every constant unit phase, including noncentral torus
+holonomies. The statement covers the two charged Lie directions. It is not
+a normalized-kernel Hessian or soft quotient-gap theorem at these
+backgrounds, nor a nonlinear neighborhood or integrated lower barrier.
 
 Depth-uniform nonlinear small-field coercivity, a large-field barrier
 including the zero-center region, and spatial estimates under the new
@@ -2386,7 +2418,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/f96568aa03a405321f33cc5d8533222b2493637c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d768b904f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2420,7 +2452,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2576,7 +2608,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2605,6 +2637,12 @@ retain the explicit coefficient. \ymlean{SU2WilsonAveragedHessian} proves
 \path{actual_conditional_hessian_gap} and \path{actual_joint_hessian_error}.
 The matching two packets distinguish its full finite-$s$, trivial-background
 cost statement from nonlinear and covariance estimates.
+\ymlean{SU2WilsonAveragedFlat} proves \path{hasDerivAt_mean_variation},
+\path{wilson_action_hessian} and \path{energy_history_le}; the latter
+retains coefficient one in the charged sector at every constant Cartan
+background. \ymlean{MaxwellAveragedBackground} supplies the phase-weighted
+cell identity and covariant-gradient cancellation. The three matching
+packets preserve the tangent scope and squaring background phases.
 
 \item[Averaged nonlinear costs and finite histories.]
 \ymlean{SU2WilsonAveragedClassical} proves \path{action_ge_of_mean_zero},
@@ -2631,9 +2669,10 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $671$ declarations
-originating in the full-Hessian leaf and both affected proof-state modules.
-The preceding soft Maxwell/quartic/homogeneous update audited $829$ in five
+pass. The latest exhaustive audit inspected all $721$ declarations
+originating in both flat-background leaves and both affected proof-state
+modules. The preceding full-Hessian update inspected $671$ in three modules;
+the soft Maxwell/quartic/homogeneous update audited $829$ in five
 modules, the exact cost/history update $757$ in four, and the kernel and
 derivative/gap update $930$ in nine. The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
@@ -2825,6 +2864,11 @@ Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
 Biometrika \textbf{12} (1918), 134--139.
 \url{https://doi.org/10.1093/biomet/12.1-2.134}.
+\bibitem{vanbaal-koller}
+P.~van Baal and J.~Koller, \emph{QCD on a torus, and electric flux energies
+from tunneling}, Ann. Phys. \textbf{174} (1987), 299--371.
+\href{https://doi.org/10.1016/0003-4916(87)90032-7}{doi:10.1016/0003-4916(87)90032-7}.
+
 \bibitem{degrand-perfect}
 T.~DeGrand, A.~Hasenfratz, P.~Hasenfratz and F.~Niedermayer,
 \emph{The classically perfect fixed point action for SU(3) gauge theory},
@@ -3935,7 +3979,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/f96568aa03a405321f33cc5d8533222b2493637c/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

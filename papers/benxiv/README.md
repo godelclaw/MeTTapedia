@@ -575,8 +575,13 @@ background is now identified, including a nonnegative normalizer correction
 at most `8192*E(A)`, before volume and fields. The actual fixed-coarse
 Hessian retains the gap `beta*min(1,alpha)/40960`; its beta-normalized
 curvature error is at most `8192/beta`. These Haar-density statements include
-no Lebesgue-chart Jacobian. Nontrivial-background control, nonlinear history
-stability and reflection compatibility remain separate.
+no Lebesgue-chart Jacobian. A separate charged-sector theorem identifies
+the actual path response and Wilson Hessian about every constant Cartan
+background, including noncentral flat torus holonomies. Its phase-weighted
+hard Maxwell comparison retains coefficient one at every finite depth.
+This does not extend the full normalized conditional gap or prove nonlinear
+history stability; non-flat backgrounds and reflection compatibility remain
+separate.
 The old pivot chart's conditional estimates and strong-coupling constants
 do not transfer automatically.
 

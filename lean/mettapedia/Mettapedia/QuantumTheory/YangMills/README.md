@@ -1616,3 +1616,30 @@ and `currentYangMillsAveragedHessianComparison_packet`. The beta-normalized
 curvature error is at most `8192/beta` for beta>0. This is not a covariance
 comparison, nonlinear convexity on a chart, a nontrivial-background estimate
 or a depth-uniform classical/generated-law barrier.
+
+
+### Charged response about constant flat backgrounds
+
+[MaxwellAveragedBackground.lean](MaxwellAveragedBackground.lean) proves the
+sharp four-dimensional complete-cell comparison for complex covariant
+Maxwell fields with arbitrary constant unit phases. The phases square at
+scale two; coarse covariant gradients leave the energy unchanged. The
+coefficient is one before volume, depth and phases, and remains one along
+any finite hard history.
+
+[SU2WilsonAveragedFlat.lean](SU2WilsonAveragedFlat.lean) identifies this
+operator with the actual charged derivative of the ordered SU(2) mean about
+constant Cartan links u. The two transverse Lie directions form one complex
+field, with adjoint phase `zeta=u^2`. Shared connectors contribute exactly
+`-gradient(zeta^2,connectorMean)` to the connector-free phased block.
+`hasDerivAt_mean_variation` differentiates the actual exponential Wilson
+variation; `wilson_action_hessian` identifies its action Hessian with the
+phased Maxwell energy, retaining the one-half Taylor coefficient.
+`energy_history_le` certifies every finite chain of these actual derivatives.
+
+The corresponding packets are `currentYangMillsAveragedFlatResponse_packet`,
+`currentYangMillsAveragedFlatAction_packet` and
+`currentYangMillsAveragedFlatHistory_packet`. Noncentral torus holonomies are
+allowed. The statements concern the charged tangent sector of constant flat
+backgrounds; they do not extend the full finite-s normalized conditional gap,
+prove a nonlinear neighborhood or establish an integrated history barrier.
