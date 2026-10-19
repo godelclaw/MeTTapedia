@@ -502,10 +502,34 @@ no continuity of the limit on the axis.
 bounded observations converging weakly in L2 on the **same** subsequence.
 The original CIV constant remains an assumed evolving-mean bound.
 
-Construction of compatible actual drift and trace limits, their products
-with this same scalar and identification of the limiting scalar and weak-
-divergence equations remain formal steps. Both limiting-geometry comparison
-applications and full-fluid local regularity also remain.
+`CIVRawDriftCompactness` extracts the five actual raw drift coordinates
+and the correction `d = -2B = 2V/R` together, on one refinement of the
+scalar subsequence. The raw observations are continuous through the axis;
+the earlier representatives enter a finite extraction bound. The limits
+retain the sharper eventual original bounds. Local representatives agree
+almost everywhere on overlaps and are glued into measurable fields before
+forming products. The weighted raw scalar-product consumer retains bounded
+measurable test weights on this same refinement.
+
+`CIVRawDriftWeakLimit` passes actual incompressibility to the limiting
+space-time identity against compact C1 tests through the axis. Its correction
+is the same sixth observation. `CIVRawScalarWeakLimit` combines strong scalar
+convergence with all six joint products to identify every surviving adjoint
+term. Integrability is proved before exchanging sums, integrals or limits.
+`CIVActualDriftCompactness.actual_joint_compactness_of_extensions` constructs
+these limits, products and both tested equations directly from the original
+local unforced fluid and the same exhausting representatives. For any
+prescribed countable family of compact sets below a fixed negative terminal
+time, one joint subsequence works for all observations and tests. Their
+coefficient bound is independent of the spatial compact region. The scalar's
+compact-uniform convergence off the axis and strong integral convergence
+through it are preserved on every compact set below that terminal time.
+No independent force, scalar PDE, global energy-profile representation or
+derivative bound for an auxiliary axis-cutoff extension is assumed.
+
+Identification of the actual spatial weak derivatives and limiting curl
+relations, common good-time representatives for comparison, both limiting-
+geometry comparison applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
@@ -514,7 +538,7 @@ decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
 after their vorticity has vanished. Solution analyticity,
-weak ancient-limit compactness and the local regularity argument remain
+the full ancient-limit comparison package and the local regularity argument remain
 separate formal obligations.
 `CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
 transport/convolution error, retain the weak divergence, and prove spatial
