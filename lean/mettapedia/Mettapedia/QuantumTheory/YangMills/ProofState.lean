@@ -27,6 +27,7 @@ import Mettapedia.QuantumTheory.YangMills.WilsonReflectionPositivity
 import Mettapedia.QuantumTheory.YangMills.StrongCouplingTransferGap
 import Mettapedia.QuantumTheory.YangMills.WilsonDyadicObservableFlow
 import Mettapedia.QuantumTheory.YangMills.WilsonMaxwellBlock
+import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedBlock
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1065,6 +1066,14 @@ def yangMillsWilsonDepthObstructionNode : YangMillsProofNode where
   evidence := "WilsonMaxwellBlock.PathBlock constructs exact sparse lifts through the existing iterated ordered block. Their curl energy is at most 12/2^J times the coarse link-square mass; the exact Cartan SU(2) embedding gives Wilson action at most 6/2^J times that mass. SU2WilsonAssembly.ScaleTwo.generatedFreeEnergy is the negative logarithm of the actual generated density divided by its value at identity. exists_threshold_generatedFreeEnergy_axial_le proves its ratio to beta is at most 6/2^(j+1) times the coarse mass plus any positive epsilon, for all sufficiently large beta. This threshold may depend on volume, depth, profile and epsilon. At fixed coarse side 6, oddProfile t has zero mean, nonzero curl, positive action for 0<t<=pi, next block 1 and all rooted-tree links 1. It is continuous through identity and is recovered by the actual tree section. not_uniform_oddProfile_coercivity rules out one positive coefficient comparing the generated free energy/beta from below with this coarse Wilson action at every depth, even allowing depth-dependent coupling thresholds. exists_physical_depth_small_generatedFreeEnergy fixes coarse spacing 1 by a=2^(-(j+1)); the physical torus side stays 6."
   nextObligation := "Either construct a spatially averaged gauge-compatible compact-group block with exact measure and observable transport, or prove a curvature/physical-mark covariance estimate avoiding the refuted action comparison. The negative theorem is not a general Hessian no-go: that would also need a common local domain, control of the linear term and an appropriate norm comparison. Shrinking thermal neighborhoods need a separate threshold comparison. It does not refute the averaged spatial covariance bound for transported original beta*Vp marks or a particular beta(a), since the eventual-coupling threshold depends on depth. Existing fixed two-step reconstruction, exact integration and strong-coupling contraction remain valid. Arbitrary-depth spatial control, all-order analytic closure, weak-to-strong entrance and continuum reconstruction remain open."
 
+/-- Complete-cell averaging has a depth-uniform variational Maxwell bound. -/
+def yangMillsMaxwellAveragedStabilityNode : YangMillsProofNode where
+  id := "yang-mills.rg.maxwell-averaged-stability"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "MaxwellAveragedBlock.block averages each complete two-link path over all sixteen translations in its four-dimensional cell. energy_block_le proves E(QA)<=E(A) with counting-sum Maxwell energies. energy_iterate_le retains the constant one at every finite depth and every torus volume. block_gradient and iterate_gradient transport gauge potentials by the corresponding cell averages. An explicit odd-link lift gives block_lift, iterate_iterateLift and surjectivity, so every coarse field has a nonempty fine fiber. generatedEnergy is the infimum of the fine Maxwell energy over all fine fields whose iterated block lies in the prescribed coarse gauge class. energy_le_generatedEnergy gives E(B)<=generatedEnergy n j B for every n, j and B. The constant kappa=1 precedes volume, depth and field. This is a variational quadratic theorem at the trivial background; it does not identify a nonlinear Wilson density or prove a Gaussian integral formula."
+  nextObligation := "Compare the rejected four-rest pivot block by a concrete cheap-lift theorem. Define a compact-group averaged block with exact or controlled measure and observable transport, including its normalization. Transfer the Gaussian stability to background-uniform nonlinear estimates and control generated spatial covariances. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+
 /-- A conditional physical clustering bridge with the entrance and discarded
 covariance obligations stated on the actual generated measures. -/
 def yangMillsStoppingScaleBridgeNode : YangMillsProofNode where
@@ -1186,6 +1195,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsWilsonAveragedReconstructionNode
   , yangMillsWilsonSecondGeneratedReconstructionNode
   , yangMillsWilsonDepthObstructionNode
+  , yangMillsMaxwellAveragedStabilityNode
   , yangMillsStoppingScaleBridgeNode
   , yangMillsWilsonReflectionPositivityNode
   , yangMillsStrongCouplingTransferGapNode
@@ -2472,6 +2482,21 @@ theorem currentYangMillsAnchoredDepthObstruction_packet :
 #print axioms currentYangMillsDepthBudget_packet
 #print axioms currentYangMillsAnchoredDepthObstruction_packet
 end DepthBudgetAndObstruction
+
+section AveragedMaxwellStability
+open StrongCouplingCrossing WilsonDyadicGeometry MaxwellAveragedBlock
+
+/-- A nonvacuous, gauge-compatible Maxwell comparison, uniform in volume and depth. -/
+theorem currentYangMillsAveragedMaxwellStability_packet :
+    (∀ n j (B : Link 4 n → ℝ), energy B ≤ generatedEnergy n j B) ∧
+    (∀ n j, Function.Surjective (iterate n j)) ∧
+    (∀ n j (φ : Site 4 (scaleIndex n j) → ℝ),
+      iterate n j (WilsonMaxwellBlock.gradient φ) =
+        WilsonMaxwellBlock.gradient (iterateSite n j φ)) :=
+  ⟨energy_le_generatedEnergy, iterate_surjective, iterate_gradient⟩
+
+#print axioms currentYangMillsAveragedMaxwellStability_packet
+end AveragedMaxwellStability
 
 end YangMills
 end QuantumTheory

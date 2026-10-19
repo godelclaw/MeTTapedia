@@ -450,6 +450,14 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAssembly.ScaleTwo.exists_physical_depth_small_generatedFreeEnergy
 #check SU2WilsonAssembly.ScaleTwo.oddProfile_in_actual_tree_section
 
+#check yangMillsMaxwellAveragedStabilityNode
+#check currentYangMillsAveragedMaxwellStability_packet
+#check MaxwellAveragedBlock.energy_block_le
+#check MaxwellAveragedBlock.energy_iterate_le
+#check MaxwellAveragedBlock.iterate_gradient
+#check MaxwellAveragedBlock.iterate_iterateLift
+#check MaxwellAveragedBlock.energy_le_generatedEnergy
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
