@@ -212,12 +212,43 @@ remain open.
 
 Run `lake build Mettapedia.GraphTheory.FourColor.L0EvenEndRepairAudit`
 and `python3 tools/fourcolor/classical/check_p2_even_end_repair.py --check`.
-The thirty-root audit excludes original configuration certificates,
+The forty-four-root audit excludes original configuration certificates,
 complete Four Colour and bulk repair data. The
 [bounded receipt](p2-even-end-repair-measurements.json) independently checks
 seven literal patch pairs and all 2,054 noncrossing matchings at those
 widths. The unbounded assertion comes from the symbolic Lean proof.
 No exterior census, coverage removal or whole-proof speedup is credited.
+
+The [wire-aware extension](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredEvenEndRepair.lean)
+allows arbitrary finite sets of actual edges joining two patch ports.
+[Wire closure](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleWireClosure.lean)
+promotes both half-edges to one internal edge, with no added vertices.
+Its exact colouring equivalence retains their common colour. The full
+matching combines current exterior components and the wire pairs. A
+closed interval selects complete components and either both wire ends or
+neither. Both canonical smaller colourings and a complete wire-closed
+larger colouring are proved uniformly. The reference quadrilateral
+consumer now uses the empty-wire instance of this shared argument.
+
+Joint noncrossing is essential. A
+[five-port countermodel](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/JointWireMatchingObstruction.lean)
+has individually noncrossing exterior and wire matchings whose union
+crosses, even with disjoint active domains and the retained word's wire
+equality. This refutes that representation shortcut; it is not a trapped
+physical class. The
+[partial facial-return law](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenFaceReturn.lean)
+and [trail separation lemma](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortFaceReturnSeparation.lean)
+remove the assumption that every recorded port leaves a vertex shore.
+Extracting the complete wired interface and its actual joint matching
+from an arbitrary minimum remains open.
+
+Run `python3 tools/fourcolor/classical/check_p2_wired_end_repair.py --check`.
+The [wired receipt](p2-wired-end-repair-measurements.json) checks one simple,
+bridgeless spherical graph pair, with 42 and 46 vertices and the same
+complete starting exterior. Six actual components switch together, and
+both ends of its retained wire change from purple to red. Every complete
+cubic star and all ordered opposite-face returns are checked. The example
+has triangles and makes no minimal-counterexample admission claim.
 
 The [joint-state probe](check_p2_joint_cube.py) stops with a 108-state
 abstract countermodel to the tested boundary axioms. The three pair actions

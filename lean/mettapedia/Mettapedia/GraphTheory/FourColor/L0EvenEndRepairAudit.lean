@@ -1,6 +1,9 @@
 import Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndGeometry
 import Mettapedia.GraphTheory.FourColor.L0ConnectedBoundary
 import Mettapedia.GraphTheory.FourColor.L0QuadrilateralEndFinish
+import Mettapedia.GraphTheory.FourColor.PartialOpenFaceReturn
+import Mettapedia.GraphTheory.FourColor.PortFaceReturnSeparation
+import Mettapedia.GraphTheory.FourColor.JointWireMatchingObstruction
 import Lean.Util.CollectAxioms
 
 /-! Audit of the uniform alternating-end repair, its literal smaller
@@ -33,7 +36,8 @@ run_cmd do
        ``PortTangleKempeHistory.boundarySwitch_history]),
     (``L0QuadrilateralEndRepair.familyIso, []),
     (``L0QuadrilateralEndRepair.physical_repair,
-      [``L0EvenEndRepair.physical_repair, ``L0QuadrilateralEndRepair.familyIso]),
+      [``L0WiredEvenEndRepair.unwired_repair, ``L0WiredEvenEndRepair.physical_repair,
+       ``L0QuadrilateralEndRepair.familyIso]),
     (``L0QuadrilateralEndGeometry.closing, []),
     (``L0QuadrilateralEndGeometry.vertex_injective,
       [``PartialCubicDartSeparation.Realization.separatesWith_sound]),
@@ -70,7 +74,34 @@ run_cmd do
     (``L0QuadrilateralEndFinish.single_face_reconstructs,
       [``L0QuadrilateralEndRepair.physical_repair, ``L0QuadrilateralEndField.supplied_word,
        ``L0QuadrilateralEndField.field_proper, ``L0QuadrilateralEndFinish.noncrossing,
-       ``OpenTangleClosedWitness.glueOpen_full, ``OpenTangleVertexOccurrence.colorable_iff])]
+       ``OpenTangleClosedWitness.glueOpen_full, ``OpenTangleVertexOccurrence.colorable_iff]),
+    (``PortTangleWireClosure.coloringEquiv,
+      [``PortTangleWireClosure.expose_close, ``PortTangleWireClosure.close_expose]),
+    (``L0WiredEvenEndRepair.equal_initial_ports, []),
+    (``L0WiredEvenEndRepair.boundary_injective, []),
+    (``L0WiredEvenEndRepair.mate_involutive,
+      [``GoertzelV24PortTanglePhysicalKempeClosure.physicalMate_involutive]),
+    (``L0WiredEvenEndRepair.mate_active, [``L0WiredEvenEndRepair.wire_purple]),
+    (``L0WiredEvenEndRepair.exterior_selection_closed, []),
+    (``L0WiredEvenEndRepair.wire_after, []),
+    (``L0WiredEvenEndRepair.smaller_wire_separated,
+      [``L0EvenEndRepair.canonical_smaller_witness]),
+    (``L0WiredEvenEndRepair.canonical_closed_smaller_witness,
+      [``PortTangleWireClosure.close_proper, ``L0EvenEndRepair.canonical_smaller_witness]),
+    (``L0WiredEvenEndRepair.physical_repair,
+      [``PortTangleWireClosure.close_proper, ``L0EvenEndRepair.literal_extension,
+       ``L0EvenEndRepair.selection_closed, ``L0WiredEvenEndRepair.wire_after,
+       ``PortTangleKempeHistory.boundarySwitch_history]),
+    (``L0WiredEvenEndRepair.unwired_repair,
+      [``L0WiredEvenEndRepair.physical_repair]),
+    (``PartialOpenFaceReturn.opposite_face_next,
+      [``PartialOpenFaceReturn.interior_step, ``PartialOpenFaceReturn.boundary_step]),
+    (``PortFaceReturnSeparation.no_disjoint_trail,
+      [``PortFaceReturnSeparation.labels_iterate]),
+    (``JointWireMatchingObstruction.countermodel,
+      [``JointWireMatchingObstruction.involutions, ``JointWireMatchingObstruction.exact_union,
+       ``JointWireMatchingObstruction.disjoint_domains, ``JointWireMatchingObstruction.separate_noncrossing,
+       ``JointWireMatchingObstruction.joint_crosses, ``JointWireMatchingObstruction.retained_word])]
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
   let forbidden : List Name := [
     `sorryAx, `Lean.ofReduceBool, `FourColor, `MettapediaFourColor,
@@ -101,7 +132,8 @@ run_cmd do
         throwError m!"Unexpected axiom in {root}: {axiomName}"
   logInfo m!"Alternating-end repair: {roots.length} roots; {all.toList.length} declarations; \
     standard axioms only. One noncrossing interval exchange and two rim \
-    colourings reconstruct an unbounded path family. Both smaller canonical \
+    colourings reconstruct an unbounded path family, including arbitrary \
+    finite retained wire sets with their joint equalities. Both smaller canonical \
     fields and the four-vertex difference are checked. The quadrilateral \
     end has an exact eleven-vertex, seven-port embedded occurrence under \
     internal-six geometry. A single marked quadrilateral face supplies its \

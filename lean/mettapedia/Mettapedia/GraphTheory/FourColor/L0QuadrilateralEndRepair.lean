@@ -1,4 +1,4 @@
-import Mettapedia.GraphTheory.FourColor.L0EvenEndRepair
+import Mettapedia.GraphTheory.FourColor.L0WiredEvenEndRepair
 
 /-! # Repair at an alternating quadrilateral end
 
@@ -141,7 +141,7 @@ theorem physical_repair (cubic : IsCubic T) (c : Coloring T) (proper : IsProper 
       (physicalMate T cubic c proper .redPurple)) :
     ∃ d : Coloring T, History T c d ∧ IsProper d ∧ Nonempty (Col piece (word d)) := by
   have same : squareWord=L0EvenEndRepair.initialWord 1 := by decide +kernel
-  obtain ⟨d,history,hd,⟨x⟩⟩ := L0EvenEndRepair.physical_repair 1 T cubic c proper
+  obtain ⟨d,history,hd,⟨x⟩⟩ := L0WiredEvenEndRepair.unwired_repair 1 T cubic c proper
     (shape.trans same) noncrossing
   exact ⟨d,history,hd,⟨⟨familyIso.map x.val,familyIso.proper _ x.property.1,x.property.2⟩⟩⟩
 

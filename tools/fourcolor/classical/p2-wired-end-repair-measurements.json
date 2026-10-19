@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "claim": "one literal wired patch pair with shared actual exterior components",
+  "sources": {
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortTangleWireClosure.lean": "7a9d9580c5ad1651ff62d039c981a8fdbf4894c1855bcb72fb3890d9ad6249fe",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0WiredEvenEndRepair.lean": "233623bf8f2ec6418f4bb5db21e5f77e3ae05bf5d498cbed093769afd797b3ff",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PartialOpenFaceReturn.lean": "9d319d2833306f29a49a66fd69b61bfca053a06877d31f18e7300185f525b562",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PortFaceReturnSeparation.lean": "6e4de1bd6f5e3786595c1e695b9b9cfda6086aff8ebb9890091865becef5e1ac",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/JointWireMatchingObstruction.lean": "2b900d887dd286f04466e2dc110a073baa760c82f518433a9993847eb95d9cdc"
+  },
+  "patches": [
+    {
+      "larger": false,
+      "vertices": 42,
+      "edges": 63,
+      "face_lengths": {
+        "3": 12,
+        "4": 1,
+        "5": 6,
+        "9": 1,
+        "14": 1,
+        "16": 1,
+        "17": 1
+      },
+      "boundary_width": 17,
+      "wire": [
+        4,
+        11
+      ],
+      "wire_colour": 3,
+      "red_purple_mate_three": 16,
+      "actual_exterior_components": 7,
+      "switched_components": 0,
+      "all_cubic_stars_proper": true,
+      "endpoint_simple": true,
+      "connected": true,
+      "bridgeless": true,
+      "spherical_rotation": true,
+      "opposite_face_return_checked": true
+    },
+    {
+      "larger": true,
+      "vertices": 46,
+      "edges": 69,
+      "face_lengths": {
+        "3": 12,
+        "4": 1,
+        "5": 8,
+        "10": 1,
+        "15": 1,
+        "16": 1,
+        "17": 1
+      },
+      "boundary_width": 17,
+      "wire": [
+        4,
+        11
+      ],
+      "wire_colour": 1,
+      "red_purple_mate_three": 16,
+      "actual_exterior_components": 7,
+      "switched_components": 6,
+      "all_cubic_stars_proper": true,
+      "endpoint_simple": true,
+      "connected": true,
+      "bridgeless": true,
+      "spherical_rotation": true,
+      "opposite_face_return_checked": true
+    }
+  ],
+  "strict_vertex_difference": 4,
+  "wire_endpoints_updated_together": true,
+  "same_complete_starting_exterior_checked": true,
+  "exterior_class_censuses": 0,
+  "minimal_counterexample_admission_claimed": false,
+  "universal_P2_claimed": false
+}
