@@ -602,8 +602,21 @@ essential comparison from almost every earlier time to almost every later
 time. This is comparison for the partially diffusive limit, not a maximum
 principle for the original fluid's vorticity.
 
-Remote-time decay of that actual scalar, both limiting-geometry rigidity
-applications and full-fluid local regularity remain.
+`CIVActualScalarDecay` passes the original spatially uniform coefficient
+bound to this same scalar on singleton compact observations. The finite
+discarded prefix may depend on the point; the limiting bound has no
+spatial-radius parameter. All its time powers decay under `0 < h < 1/2`,
+giving uniform spatial smallness in the remote past. The source index
+limit is taken first at each fixed ancient time.
+The strengthened `actual_scalar_abs_comparison` now combines this produced
+decay with the existing ancient comparison theorem and concludes that the
+same scalar vanishes. Continuity is used only off the spatial axis; a
+sequence approaching the retained upper time from below proves its zero
+trace there. No independent past-decay norm or new subsequence is assumed.
+All previous actual source, comparison, trace and curl outputs remain.
+
+Meridional reconstruction from this vanishing scalar, both limiting-geometry
+rigidity applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
@@ -611,8 +624,8 @@ A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
-after their vorticity has vanished. Solution analyticity,
-the full ancient-limit comparison package and the local regularity argument remain
+once its classical hypotheses have been derived. Applying those laws to
+the actual limits and completing the local regularity argument remain
 separate formal obligations.
 `CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
 transport/convolution error, retain the weak divergence, and prove spatial

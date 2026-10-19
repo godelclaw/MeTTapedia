@@ -80,6 +80,7 @@ import MettapediaNS.CIVRawLimitCompatibility
 import MettapediaNS.CIVAncientCylinders
 import MettapediaNS.CIVRawComparisonInputs
 import MettapediaNS.CIVActualComparison
+import MettapediaNS.CIVActualScalarDecay
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2794,3 +2795,8 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.weak_equation_with_trace
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVRawComparisonInputs.weak_equation_selected
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualComparison.actual_scalar_abs_comparison
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualScalarDecay.coefficientBound_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualScalarDecay.bound_of_compact_limit
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualScalarDecay.zeroExtension_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualScalarDecay.uniform_past_smallness
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualScalarDecay.eq_zero_of_ae_time
