@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -1881,6 +1881,19 @@ particular SU(2) kernel. Fubini gives the marginal equalities; the actual
 conditional variance inequalities telescope along the weighted-state route.
 The additional stochastic noise remains inside each discarded covariance.
 
+The actual averaged law also admits an exact rooted gauge reduction.
+Within-cell tree gauges fix every coarse anchor, so they leave all
+common-endpoint means and the kernel unchanged. For every continuous
+root-gauge-invariant integrand, \ymlean{SU2WilsonAveragedGauge} replaces
+the fine product-Haar integral by product Haar over the auxiliary ordered
+products and the co-tree links. These auxiliary products remain integrated;
+they are not the prescribed averaged field $V$. Thus $15$ redundant group
+coordinates per cell are removed and $49$ remain, without dropping a
+Jacobian or a generated interaction. The same module proves full gauge
+invariance of every finite generated density. Arbitrary marks still use
+the unreduced law; a mark enters this reduction only when it has the stated
+gauge invariance.
+
 The new interaction includes $\log Z_s(M_\ell(U))$. Omitting this term changes
 the fine marginal. Preserving that marginal does not prove
 $T_s1(V)=\int K_s(V\mid U)dH(U)=1$. The generated reference interaction
@@ -2020,9 +2033,18 @@ coefficient remains one half. The sharp comparison is
 It retains coefficient one along every finite hard derivative history,
 with background links squaring at each scale. This constant precedes
 volume, depth and every constant unit phase, including noncentral torus
-holonomies. The statement covers the two charged Lie directions. It is not
-a normalized-kernel Hessian or soft quotient-gap theorem at these
-backgrounds, nor a nonlinear neighborhood or integrated lower barrier.
+holonomies. The statement covers the two charged Lie directions.
+The same module identifies the full finite-$s$ single-link kernel Hessian
+at these backgrounds:
+\[
+ c''(0)=s|B-Q_{a,u}A|^2+s(1-c_s)\operatorname{Var}(p_u),\qquad
+ 0\leq c''(0)-s|B-Q_{a,u}A|^2\leq8\operatorname{Var}(p_u)
+ \quad(s\geq0).
+\]
+Here $c(t)$ is the actual relative single-link cost; the scalar $c_s$ and
+the exact charged path variance are as above.
+This is not yet a summed variance bound or a soft quotient-gap theorem at
+these backgrounds, nor a nonlinear neighborhood or integrated lower barrier.
 
 Depth-uniform nonlinear small-field coercivity, a large-field barrier
 including the zero-center region, and spatial estimates under the new
@@ -2068,7 +2090,25 @@ $\delta>0$ and
        \left(\frac{2+16\sqrt\alpha}{\delta}\right)^2\right\}.
 \]
 This single-link threshold is independent of volume and center. The total
-history correction below still contains the number of links.
+unrestricted history correction below still contains the number of links.
+
+There is a sharper curvature budget away from zero centers.
+\ymlean{SU2WilsonAveragedNormalizer} defines
+\[
+ r_s(r)=\log Z_s(r)-sr-\bigl(\log Z_s(1)-s\bigr)
+\]
+and proves $0\leq r_s(r)\leq16(1-r)$ whenever $s\geq0$ and
+$1/2\leq r\leq1$. The exact cost is
+$c_s(M,V)=sp(V,M)+r_s(|M|)$. Consequently the actual one-step joint cost
+satisfies
+\[
+ 0\leq C-\beta H\leq16384S(U)
+ \quad\text{if }\alpha\beta\geq0,\quad |M_\ell(U)|\geq1/2\text{ for all }\ell.
+\]
+The sufficient fine-action condition $S(U)\leq1/2048$ guarantees every
+center-length condition. All constants precede volume and the kernel
+parameter. Moreover $r_{s_i}(r_i)\to0$ whenever $r_i\to1$, $r_i\leq1$ and
+$s_i\geq0$ eventually, even for unbounded $s_i$.
 
 A history $h=(U_J,\ldots,U_1)$ ends at the prescribed field $U_0=V$;
 each $U_i$ lives on the lattice twice as fine as $U_{i-1}$. Retain the
@@ -2094,6 +2134,16 @@ No intermediate Wilson action is added twice. The density in this identity
 is the existing stochastic chain, rather than a direct large-cell average.
 The one-step estimates and logarithmic correction are in
 \ymlean{SU2WilsonAveragedClassical}.
+If every intermediate center has norm at least $1/2$, the sharper
+normalizer theorem gives
+\begin{equation}\label{eq:averaged-history-curvature-budget}
+ 0\leq C_J-\beta H_J\leq16384\sum_{i=1}^J S(U_i)
+ \qquad(\alpha\beta\geq0).
+\end{equation}
+The intermediate actions on the right are an explicit error budget; they
+are not extra terms in $H_J$. Their sum has not been bounded independently
+of depth. Neither cost comparison controls the entropy between different
+terminal fields.
 
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
@@ -2418,7 +2468,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/d768b904f4a58bd4b82b53944718b00309238377/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d768b904f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{abdac59a7}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2452,7 +2502,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2608,7 +2658,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2624,6 +2674,9 @@ and the extensive reference-interaction bound.
 \path{covariance_ledger} and \path{sum_absoluteContribution_le}; its physical
 Wilson specialization keeps the original moment constant. The matching
 ProofState packets retain the coupling $s=\alpha\beta$ and actual density.
+\ymlean{SU2WilsonAveragedGauge} proves \path{integral_rooted},
+\path{wilson_coarseDensity_rooted} and \path{chain_density_gauge} for the
+actual kernel, retaining every auxiliary Haar variable and generated density.
 
 \item[Actual averaged-path derivative and gap.]
 \ymlean{MaxwellAveragedGap}, especially \path{mass_rooted_le} and
@@ -2643,6 +2696,9 @@ retains coefficient one in the charged sector at every constant Cartan
 background. \ymlean{MaxwellAveragedBackground} supplies the phase-weighted
 cell identity and covariant-gradient cancellation. The three matching
 packets preserve the tangent scope and squaring background phases.
+Its \path{actual_kernel_hessian} and \path{actual_kernel_hessian_error}
+retain the complete finite-$s$ charged single-link correction; a fourth
+packet records that formula without asserting a flat-background quotient gap.
 
 \item[Averaged nonlinear costs and finite histories.]
 \ymlean{SU2WilsonAveragedClassical} proves \path{action_ge_of_mean_zero},
@@ -2660,6 +2716,10 @@ proves \path{not_maxwell_upper_comparison}.
 \path{exists_nonzero_uniform_history}. Its two packets retain the shrinking
 finest input radius and the constructed, rather than prescribed, terminal
 field.
+\ymlean{SU2WilsonAveragedNormalizer} proves \path{radialRemainder_le},
+\path{jointCost_error}, \path{historyCost_error} and
+\path{tendsto_kernel_correction_zero}. The matching packets retain every
+intermediate curvature cost and the center-length hypothesis.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -2669,9 +2729,11 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $721$ declarations
-originating in both flat-background leaves and both affected proof-state
-modules. The preceding full-Hessian update inspected $671$ in three modules;
+pass. The latest exhaustive audits inspected all $718$ declarations
+originating in the normalizer and expanded flat-background leaves and both
+affected proof-state modules, and all $9$ in the rooted gauge reduction.
+The preceding flat-background update inspected $721$ in four modules;
+the full-Hessian update inspected $671$ in three modules;
 the soft Maxwell/quartic/homogeneous update audited $829$ in five
 modules, the exact cost/history update $757$ in four, and the kernel and
 derivative/gap update $930$ in nine. The recursive axiom union is exactly
@@ -3979,7 +4041,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/d768b904f4a58bd4b82b53944718b00309238377/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

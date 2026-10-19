@@ -1556,6 +1556,30 @@ The consumer packets are `currentYangMillsAveragedZeroCenter_packet`,
 `currentYangMillsAveragedHistoryWitness_packet`. These results do not prove
 depth-uniform nonlinear stability or a volume-uniform coupling threshold.
 
+[SU2WilsonAveragedNormalizer.lean](SU2WilsonAveragedNormalizer.lean) replaces
+the extensive normalizer error by a curvature budget when every path center
+has norm at least `1/2`. For every nonnegative s and `1/2<=r<=1`, the exact
+radial remainder obeys `0<=r_s(r)<=16*(1-r)`, independently of s. The actual
+one-step joint cost therefore satisfies `0<=C-beta*H<=16384*Sfine` for
+alpha*beta>=0; `Sfine<=1/2048` suffices for all center-length conditions.
+Every finite well-centered history satisfies the same bound against the
+explicit sum of the intermediate bare Wilson actions. Those actions are an
+error budget, not added terms in H. Their sum has not been controlled
+uniformly in depth, and the comparison does not control relative entropy
+between terminal fields. Unit-center limits have vanishing corrections even
+when s diverges. The packets are
+`currentYangMillsAveragedNormalizerCurvature_packet` and
+`currentYangMillsAveragedNormalizerHistory_packet`.
+
+[SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
+Haar integration for continuous root-gauge-invariant integrands of the actual
+averaged kernel. The auxiliary ordered products remain integrated alongside
+the co-tree links; they are not the prescribed averaged field. This removes
+only the fifteen redundant tree coordinates per cell, retaining forty-nine
+free group variables and every generated interaction. Gauge invariance of
+the generated density persists at every finite iteration. Marks enter the
+reduced integral only when they satisfy its invariance hypothesis.
+
 
 ### Soft averaged histories and the nonlinear homogeneous sector
 
@@ -1636,10 +1660,16 @@ field, with adjoint phase `zeta=u^2`. Shared connectors contribute exactly
 variation; `wilson_action_hessian` identifies its action Hessian with the
 phased Maxwell energy, retaining the one-half Taylor coefficient.
 `energy_history_le` certifies every finite chain of these actual derivatives.
+`actual_kernel_hessian` identifies the full finite-s single-link Hessian as
+`s*norm(B-Qa_u*A)^2+s*(1-c_s)*chargedPathVariance`. For s>=0, the correction
+lies between zero and eight times that exact path variance. This extends
+the charged kernel formula, while its summed curvature comparison and flat
+quotient gap remain separate obligations.
 
 The corresponding packets are `currentYangMillsAveragedFlatResponse_packet`,
 `currentYangMillsAveragedFlatAction_packet` and
 `currentYangMillsAveragedFlatHistory_packet`. Noncentral torus holonomies are
-allowed. The statements concern the charged tangent sector of constant flat
+allowed; `currentYangMillsAveragedFlatKernel_packet` records the finite-s
+formula. The statements concern the charged tangent sector of constant flat
 backgrounds; they do not extend the full finite-s normalized conditional gap,
 prove a nonlinear neighborhood or establish an integrated history barrier.

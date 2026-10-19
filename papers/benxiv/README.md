@@ -579,6 +579,14 @@ no Lebesgue-chart Jacobian. A separate charged-sector theorem identifies
 the actual path response and Wilson Hessian about every constant Cartan
 background, including noncentral flat torus holonomies. Its phase-weighted
 hard Maxwell comparison retains coefficient one at every finite depth.
+The charged single-link kernel Hessian retains its full finite-s path-variance
+correction, bounded by eight times that variance. Away from zero path centers,
+the actual nonlinear normalizer correction is at most `16384*Sfine` in one
+step and `16384*sum(intermediate Wilson actions)` along a finite history.
+The center threshold is `1/2`, and `Sfine<=1/2048` guarantees it in one step.
+The sum remains an explicit budget, with no depth-uniform bound yet.
+Exact rooted Haar reduction removes only within-cell gauge redundancy;
+auxiliary ordered products and all generated interactions remain integrated.
 This does not extend the full normalized conditional gap or prove nonlinear
 history stability; non-flat backgrounds and reflection compatibility remain
 separate.
