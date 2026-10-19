@@ -69,6 +69,62 @@ structure SampleData (u g : VelocityField) (ℓ δ a c r C h b ε t : ℝ) (x : 
       (∀ j k : Fin 2, |directional (spaceDirection j) (directional (spaceDirection k) f) (t, x)| ≤
         jetConstant C b)
 
+private theorem raw_fields_smooth {g : VelocityField} (hg : ContDiff ℝ ∞ g)
+    {ℓ δ c : ℝ} (hℓ : ℓ ≠ 0) :
+    ContDiff ℝ ∞ (radiusProduct (normalizedPotential (meanVelocity g) ℓ δ c)) ∧
+      ContDiff ℝ ∞ (radialFlux (scaled ℓ δ c ℓ (component (meanVelocity g) 0))
+        (normalizedPotential (meanVelocity g) ℓ δ c) (axialForce (internalForce g) ℓ δ c)) ∧
+      ContDiff ℝ ∞ (axialFlux δ (scaled ℓ δ c (ℓ * δ) (component (meanVelocity g) 2))
+        (swirlCoefficient (meanVelocity g) ℓ δ c) (radialForce (internalForce g) ℓ δ c)
+        (normalizedPotential (meanVelocity g) ℓ δ c)) := by
+  have hv := meanVelocity_contDiff hg
+  have hrot : ∀ x : SpaceTime, ∀ θ, meanVelocity g (x.1, SwirlBudget.rot θ x.2) =
+      SwirlBudget.rot θ (meanVelocity g x) := by
+    intro x θ
+    exact AveragedSwirl.meanVel_rot (hg.continuous.comp (continuous_const.prodMk continuous_id)) θ x.2
+  have hF := CIVActualCurlForceLimit.internalForce_smooth hg
+  have hFr := CIVActualCurlForceLimit.internalForce_equivariant hg
+  have hQ := normalizedPotential_smooth hv hrot ℓ δ c
+  exact ⟨radiusProduct_smooth hQ,
+    radialFlux_smooth (U := axialForce (internalForce g) ℓ δ c)
+      (CIVRawCirculationRescaling.scaled_smooth (CIVMeridianProfiles.component_smooth hv 0) _ _ _ _) hQ
+      (CIVRawCirculationRescaling.scaled_smooth (CIVMeridianProfiles.component_smooth hF 2) _ _ _ _),
+    axialFlux_smooth (A := swirlCoefficient (meanVelocity g) ℓ δ c)
+      (B := radialForce (internalForce g) ℓ δ c) (Q := normalizedPotential (meanVelocity g) ℓ δ c) δ
+      (CIVRawCirculationRescaling.scaled_smooth (CIVMeridianProfiles.component_smooth hv 2) _ _ _ _)
+      (swirlCoefficient_smooth hv hrot hℓ)
+      (CIVRawCirculationRescaling.scaled_smooth
+        (CIVActualPotentialEquation.radialCoefficient_smooth hF hFr) _ _ _ _) hQ⟩
+
+/-- Qualitative smoothness of each actual representative is distinct
+from uniform bounds on its time or force derivatives. -/
+theorem actual_fields_smooth {g : VelocityField} (hg : ContDiff ℝ ∞ g)
+    {ℓ δ a c : ℝ} (hℓ : ℓ ≠ 0) :
+    ContDiff ℝ ∞ (actualScalar g ℓ δ a c) ∧
+      ContDiff ℝ ∞ (actualRadialFlux g ℓ δ a c) ∧ ContDiff ℝ ∞ (actualAxialFlux g ℓ δ a c) := by
+  obtain ⟨hΘ, hR, hZ⟩ := raw_fields_smooth (δ := δ) (c := c) hg hℓ
+  exact ⟨translate_smooth hΘ a, translate_smooth hR a, translate_smooth hZ a⟩
+
+/-- The pointwise density equation is derived from the same source
+germs as its weak equation, on the actual positive-radius domain. -/
+theorem densityResidual_of_source {u g : VelocityField} (hg : ContDiff ℝ ∞ g)
+    {ℓ δ a c r C h b ε t : ℝ} {x : Plane} (hℓ : ℓ ≠ 0) (hδ : δ ≠ 0)
+    (D : SampleData u g ℓ δ a c r C h b ε t x) :
+    densityResidual δ (actualScalar g ℓ δ a c) (actualRadialFlux g ℓ δ a c)
+      (actualAxialFlux g ℓ δ a c) (t, x) = 0 := by
+  obtain ⟨hΘ, hR, hZ⟩ := raw_fields_smooth (δ := δ) (c := c) hg hℓ
+  unfold actualScalar actualRadialFlux actualAxialFlux
+  rw [densityResidual_translate hΘ hR hZ]
+  have hshift : (t, x) + (0, (a, 0)) = (t, (x.1 + a, x.2)) := by ext <;> simp
+  unfold translate
+  rw [hshift]
+  apply actual_mean_density_equation (p := (t, (x.1 + a, x.2))) (c := c)
+    hg hℓ hδ D.positive_radius.ne' D.divergence
+  have hs : Tendsto (fun y : Space => (ℓ ^ 2 * t, y))
+      (𝓝 (movingSample ℓ δ a c x)) (𝓝 (ℓ ^ 2 * t, movingSample ℓ δ a c x)) :=
+    (continuous_const.prodMk continuous_id).continuousAt.tendsto
+  simpa only [Function.comp_def, movingSample] using D.momentum_germ.comp_tendsto hs
+
 /-- The complete receding source is produced from original local NS.
 Every prefix is chosen after its fixed cylinder and before its tests;
 the same internally generated force pays all of them. -/

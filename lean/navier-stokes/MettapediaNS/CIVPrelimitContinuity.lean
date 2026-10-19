@@ -47,8 +47,10 @@ theorem observationCost_translate {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
   exact integral_sub_right_eq_self _ x
 
 /-- A nonnegative unit-mass observation retains a local pointwise error. -/
-theorem average_error {μ : Measure LiftSpace} [μ.IsAddHaarMeasure]
-    {ψ q : LiftSpace → ℝ} (hψ : Continuous ψ) (hc : HasCompactSupport ψ)
+theorem average_error {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {μ : Measure E} [μ.IsAddHaarMeasure]
+    {ψ q : E → ℝ} (hψ : Continuous ψ) (hc : HasCompactSupport ψ)
     (hq : Continuous q) (hn : ∀ y, 0 ≤ ψ y) (h1 : (∫ y, ψ y ∂μ) = 1)
     {a e : ℝ} (hb : ∀ y ∈ tsupport ψ, |q y - a| ≤ e) :
     |(∫ y, ψ y * q y ∂μ) - a| ≤ e := by

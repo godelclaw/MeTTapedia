@@ -658,8 +658,29 @@ obtains the domain, full component bounds and this vanishing weak residual
 directly from one original local unforced fluid, with one family of smooth
 representatives. Each compact cylinder is fixed before its index prefix,
 which works for all tests supported there. No independent scalar equation,
-force or uniform force-derivative estimate is an input. Passing the scalar
-and transport products to compatible limits remains a separate step.
+force or uniform force-derivative estimate is an input.
+
+`CIVRecedingTimeControl` differentiates compact spatial observations in
+ordinary meridional measure. `CIVRecedingObservations` pays their complete
+time rates from the same scalar and flux amplitudes. No uniform scalar
+time derivative or force derivative is assumed.
+`CIVRecedingContinuity` combines those rates with the original spatial C2
+bounds and the existing normalized mollifiers. A fixed observation point
+has one time modulus for the whole retained source tail, including closed
+time endpoints.
+`CIVRecedingScalarCompactness` extracts one strict scalar subsequence on
+every compact subset of the full translated ancient domain, including its
+negative terminal time. Each finite early prefix uses smoothness only.
+`CIVRecedingScalarDecay` retains the actual derivative weights: the same
+limit is bounded by `C [(-t)^(-(1-h)) + (-t)^(-(1+h))]`, uniformly in space.
+Both powers decay in the remote past under the stated anisotropy range;
+the coarse compactness bound would not provide that decay.
+`CIVActualRecedingCompactness.original_receding_scalar_compactness` derives
+this scalar limit, its uniform past-smallness and the vanishing tested
+residual from the original unforced fluid. Source data and scalar limit
+use the same representative family and subsequence. A limiting scalar
+equation still requires compatible drift and derivative extraction and
+transport-product convergence.
 
 The receding-axis comparison and reconstruction, conversion to the full
 geometric smallness statement, and full-fluid local regularity remain.
