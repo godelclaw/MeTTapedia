@@ -210,6 +210,35 @@ private theorem good_terms_bound (v : Space) (a b c d : ℝ) :
       _ ≤ _ := mul_le_mul_of_nonneg_left hp (abs_nonneg d)
   nlinarith
 
+/-- The mixed radial--axial term retains its sign so that its spatial
+integral can subsequently use integration by parts. Taking its absolute
+value pointwise would discard the cancellation needed by that argument. -/
+theorem actual_mean_stretching_bound_signed {u : VelocityField} {a b r t R Z p : ℝ}
+    (hu : ContDiffOn ℝ 2 u (CIVLocalCutoff.cylinder a b r))
+    (ht : t ∈ Ioo a b) (hR : 0 < R) (hx : ‖!₂[R, 0, Z]‖ < r) (hp : 0 < p) :
+    let V := meanVel (fun y => u (t, y))
+    let x : Space := !₂[R, 0, Z]
+    let Ω := curlField V x
+    let A := fderiv ℝ V x
+    ⟪Ω, A Ω⟫_ℝ ≤ p * derivativeSq (curlField V) x +
+      (|(A (e 0)) 0| + |(V x) 0 / R| + |(A (e 2)) 2| + |(A (e 2)) 0| +
+        ((V x) 1) ^ 2 / p) * ‖Ω‖ ^ 2 + (A (e 0)) 2 * (Ω 0) * (Ω 2) := by
+  let V := meanVel (fun y => u (t, y))
+  let x : Space := !₂[R, 0, Z]
+  let Ω := curlField V x
+  let A := fderiv ℝ V x
+  have hi := actual_mean_meridian_stretching_identity (hu.of_le (by norm_num)) ht hR.ne' hx
+  have hs := actual_mean_axis_stretching_young hu ht hR hx hp
+  change ⟪Ω, A Ω⟫_ℝ = (A (e 0)) 0 * (Ω 0) ^ 2 + ((V x) 0 / R) * (Ω 1) ^ 2 +
+    (A (e 2)) 2 * (Ω 2) ^ 2 + ((A (e 2)) 0 + (A (e 0)) 2) * (Ω 0) * (Ω 2) -
+      2 * ((V x) 1 / R) * (Ω 0) * (Ω 1) at hi
+  change |2 * ((V x) 1 / R) * (Ω 0) * (Ω 1)| ≤
+    p * derivativeSq (curlField V) x + ((V x) 1) ^ 2 / p * ‖Ω‖ ^ 2 at hs
+  have hg := good_terms_bound Ω ((A (e 0)) 0) ((V x) 0 / R) ((A (e 2)) 2) ((A (e 2)) 0)
+  have ha := neg_le_abs (2 * ((V x) 1 / R) * (Ω 0) * (Ω 1))
+  change ⟪Ω, A Ω⟫_ℝ ≤ _
+  nlinarith
+
 /-- Only the radial derivative of axial velocity paired with radial
 and axial vorticity remains unpaid in this pointwise estimate. The four
 other meridional coefficients and the actual swirl stay explicit. -/

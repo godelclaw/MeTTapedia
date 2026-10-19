@@ -158,14 +158,14 @@ theorem meridian_angular_first {v : VelocityField} (hv : ContDiff ℝ ∞ v) {t 
     have hz' := (mul_eq_zero.mp hz).resolve_left hx
     simpa [pack, e_apply] using hz'
 
-private theorem component_first_radial {v : VelocityField} (hv : ContDiff ℝ ∞ v)
+theorem component_first_radial {v : VelocityField} (hv : ContDiff ℝ ∞ v)
     (p : ProfilePoint) (i : Fin 3) :
     directional (spaceDirection 0) (component v i) p =
       (fderiv ℝ (fun z => v (p.1, z)) (meridian p.2) (e 0)) i := by
   simpa only [spaceDirection, ite_true, meridian, pack, one_smul, zero_smul, add_zero] using
     component_space_derivative hv p i (1, 0)
 
-private theorem component_first_axial {v : VelocityField} (hv : ContDiff ℝ ∞ v)
+theorem component_first_axial {v : VelocityField} (hv : ContDiff ℝ ∞ v)
     (p : ProfilePoint) (i : Fin 3) :
     directional (spaceDirection 1) (component v i) p =
       (fderiv ℝ (fun z => v (p.1, z)) (meridian p.2) (e 2)) i := by

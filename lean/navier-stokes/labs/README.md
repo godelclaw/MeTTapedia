@@ -75377,3 +75377,37 @@ not claimed NS solutions. Neither norm can silently replace the fixed
 criterion in the proof.
 
     python3 lean/navier-stokes/labs/civ_weighted_defect.py
+
+## Signed mixed stretching and cutoff work
+
+`civ_mixed_stretching.py` checks the mixed radial--axial stretching of
+four smooth solenoidal axisymmetric polynomial fields. The receiver is
+the actual `H = curl(v_z e_z)`, with its own axial derivative. Both bulk
+pairings retain only the same velocity's swirl. A radial C2 cutoff is
+one on the ball of radius `1/2` and zero outside the unit ball; its
+physical three-dimensional integrals use exact ball moments. The fields
+are kinematic fixtures, not constructed NS histories or asserted
+finite-energy whole-space data.
+
+The checked identity keeps the complete boundary work:
+
+    integral chi^2*Omega_z*<partial_z v,H>
+      = -integral chi^2*(Omega_z*<v,partial_z H>
+                         + partial_z Omega_z*<v,H>)
+        -2*integral chi*partial_z chi*Omega_z*<v,H>.
+
+Omitting that boundary term fails on the fixtures. A separate exact
+field `v = (-y(1+z^2), x(1+z^2), 4(x^2+y^2))` has mixed integrand
+`-32(x^2+y^2)z(1+z^2)`. With the same cutoff, its signed integral is
+zero while the integral of its absolute value is `(2777/2464)*pi`.
+Thus an estimate for the absolute value of the signed integral does
+not pay the integral of pointwise absolute mixed stretching.
+
+`CIVMixedStretchingIBP`, `CIVMixedStretchingYoung`,
+`CIVLocalMixedStretching` and `CIVMixedAnnularPayment` certify the
+corresponding spatial identities and payments for smooth compact
+cutoffs, including the original local angular mean and its original
+full-fluid annular costs. The symbolic fixtures do not certify the
+remaining time evolution or conditional regularity theorem.
+
+    python3 lean/navier-stokes/labs/civ_mixed_stretching.py

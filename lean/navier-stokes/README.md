@@ -845,12 +845,44 @@ needed vorticity equivariance and regularity for the original local mean.
 Its `actual_mean_axis_stretching_young` bounds the absolute swirl-axis
 term by `p*|D Omega|_F^2 + (v_theta^2/p)*|Omega|^2` for every `p > 0`.
 The undivided horizontal-vorticity bound also includes the axis.
-`actual_mean_stretching_bound` keeps the four other meridional
-coefficients explicit and isolates the remaining term
-`|(partial_r v_z)*Omega_r*Omega_z|`. Its spatial integration by parts,
-the connection to the uniform meridional-size observer, and the complete
-localized mean-stretching estimate remain to be certified. No favorable
-sign is assigned to either mixed stretching or swirl.
+`actual_mean_stretching_bound_signed` retains the signed mixed term
+`(partial_r v_z)*Omega_r*Omega_z`. The earlier pointwise absolute-value
+bound remains valid, but integration by parts must precede taking the
+absolute value of this mixed integral. `CIVMeanMeridionalSize` identifies
+its four good coefficients with the same physical meridional-size
+observer already controlled by rigidity.
+
+`CIVAxialCurl` constructs the actual receiver `H = curl(v_z e_z)` and
+bounds its value and axial derivative by the same velocity's derivative
+and Hessian. `CIVMixedSwirlPairing` proves, including on the axis, that
+both pairings with `v` retain only its own swirl. For
+`I = integral chi^2*Omega_z*<partial_z v,H>`,
+`CIVMixedStretchingIBP` proves the physical three-dimensional identity
+
+    I = - integral chi^2*(Omega_z*<v,partial_z H>
+                          + partial_z Omega_z*<v,H>) - 2*B_mixed,
+    B_mixed = integral chi*partial_z chi*Omega_z*<v,H>.
+
+`CIVMixedStretchingYoung` then obtains, for every `alpha > 0` and a
+swirl-amplitude bound `m` on the cutoff support,
+
+    |I| <= alpha*M_v + (25/(4*alpha))*m^2*Y_v
+           + (10/alpha)*m^2*R0_v + (8*alpha/5)*R1_v + 2*|B_mixed|.
+
+`CIVLocalMixedStretching` transfers this estimate to the original local
+angular mean, proves integrability of its actual observations, and
+requires no equation outside the physical cylinder.
+`CIVMixedAnnularPayment` pays the remaining boundary work from the same
+original full-fluid annular C1 bound: `|B_mixed| <= 4*K^3*L`.
+Together with the earlier literal `R0_v` and `R1_v` prices, this pays all
+the mixed term's cutoff work. Its principal coefficients are independent
+of the cutoff and of `K`. No favorable mixed-stretching sign is assumed.
+The [exact fixtures](labs/README.md#signed-mixed-stretching-and-cutoff-work)
+retain the factor-two boundary work and a counterexample to interchanging
+signed integration with pointwise absolute value.
+The signed meridian stretching law still needs transport to the complete
+three-dimensional localized mean estimate. The forced-mean swirl
+comparison and the full-fluid time-energy argument also remain.
 
 Uniform terminal annulus selection, the remaining localized mean stretching and
 full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
