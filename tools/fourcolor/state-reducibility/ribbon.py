@@ -201,7 +201,7 @@ class CornerSolver:
         return state, tuple(labels)
 
 
-def verify_witness(edges, arcs, interactions, before, state, labels):
+def verify_witness(edges, arcs, interactions, before, state, labels, *, max_changed=2):
     """Reconstruct all circles, edge inequalities and exterior arc changes."""
     roots, adjacency = face_components(edges, state, arcs)
     assert len(labels) == len(roots) and all(c in range(4) for c in labels[1:])
@@ -220,16 +220,17 @@ def verify_witness(edges, arcs, interactions, before, state, labels):
         if colour != before[i]:
             assert colour == 3
             changed.append(i)
-    assert len(changed) <= 2
+    assert max_changed is None or len(changed) <= max_changed
     for bit, (i, j) in enumerate(combinations(range(len(arcs)), 2)):
         if interactions >> bit & 1:
             assert after[i] != after[j]
     return tuple(changed)
 
 
-def find_extension(solver, arcs, interactions, before):
+def find_extension(solver, arcs, interactions, before, *, max_changed=2):
     pairs = tuple(combinations(range(len(arcs)), 2))
-    for count in range(3):
+    limit = len(arcs) if max_changed is None else max_changed
+    for count in range(limit+1):
         for changed in combinations(range(len(arcs)), count):
             after = tuple(3 if i in changed else c for i, c in enumerate(before))
             if any((interactions >> bit & 1) and after[i] == after[j]
@@ -242,6 +243,6 @@ def find_extension(solver, arcs, interactions, before):
             if result is not None:
                 state, labels = result
                 assert verify_witness(solver.edges, arcs, interactions, before,
-                                      state, labels) == changed
+                                      state, labels, max_changed=max_changed) == changed
                 return result
     return None

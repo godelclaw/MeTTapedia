@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "evidence": "ACTUAL_FIXED_EXTERIOR_STATE_OBSTRUCTION",
+  "configuration": "P2",
+  "reducer": "four-vertex zigzag path",
+  "source_reducer_vertices": 4,
+  "fixture_sha256": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+  "smaller_vertices": 58,
+  "larger_vertices": 62,
+  "original_minimum_face": 5,
+  "source_plane_faces": 31,
+  "source_surface_faces": 8,
+  "source_state_mask_hex": "0x41e87387efbffd735154d6",
+  "outside_state_mask_hex": "0x2e8770fddffeb95154d6",
+  "arcs": [
+    [
+      0,
+      9
+    ],
+    [
+      1,
+      10
+    ],
+    [
+      2,
+      11
+    ],
+    [
+      3,
+      4
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      8
+    ]
+  ],
+  "outside_adjacency": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      1,
+      2
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      7
+    ],
+    [
+      3,
+      5
+    ],
+    [
+      3,
+      6
+    ],
+    [
+      4,
+      5
+    ],
+    [
+      4,
+      7
+    ],
+    [
+      5,
+      6
+    ],
+    [
+      5,
+      7
+    ],
+    [
+      6,
+      7
+    ]
+  ],
+  "outside_three_colouring": [
+    1,
+    2,
+    0,
+    1,
+    0,
+    2,
+    0,
+    1
+  ],
+  "closed_outside_circles": 2,
+  "target_ribbons": [
+    [
+      2,
+      1,
+      13,
+      14
+    ],
+    [
+      4,
+      3,
+      19,
+      20
+    ],
+    [
+      6,
+      5,
+      22,
+      23
+    ],
+    [
+      8,
+      7,
+      25,
+      26
+    ],
+    [
+      10,
+      9,
+      31,
+      32
+    ],
+    [
+      12,
+      11,
+      34,
+      35
+    ],
+    [
+      13,
+      15,
+      36,
+      35
+    ],
+    [
+      15,
+      14,
+      16,
+      18
+    ],
+    [
+      17,
+      16,
+      19,
+      21
+    ],
+    [
+      18,
+      17,
+      30,
+      29
+    ],
+    [
+      21,
+      20,
+      22,
+      24
+    ],
+    [
+      24,
+      23,
+      25,
+      27
+    ],
+    [
+      27,
+      26,
+      28,
+      30
+    ],
+    [
+      29,
+      28,
+      31,
+      33
+    ],
+    [
+      33,
+      32,
+      34,
+      36
+    ]
+  ],
+  "states_examined": 32768,
+  "classification": {
+    "internal_topological_bridge": 32740,
+    "outside_topological_bridge": 20,
+    "literal_K5": 8
+  },
+  "K5_witnesses": [
+    {
+      "state": 4409,
+      "clique": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "state": 7223,
+      "clique": [
+        1,
+        2,
+        3,
+        6,
+        15
+      ]
+    },
+    {
+      "state": 11703,
+      "clique": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "state": 12729,
+      "clique": [
+        1,
+        2,
+        3,
+        6,
+        15
+      ]
+    },
+    {
+      "state": 15543,
+      "clique": [
+        1,
+        2,
+        3,
+        4,
+        6
+      ]
+    },
+    {
+      "state": 16584,
+      "clique": [
+        2,
+        4,
+        6,
+        7,
+        17
+      ]
+    },
+    {
+      "state": 21305,
+      "clique": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ]
+    },
+    {
+      "state": 27063,
+      "clique": [
+        1,
+        2,
+        3,
+        4,
+        7
+      ]
+    }
+  ],
+  "all_exterior_four_colourings_excluded": true,
+  "scope": "Specified reducer and actual fixed outside ribbon state; no minimal-counterexample exclusion or exclusion of every other reducer.",
+  "Lean_kernel_certificate": false
+}

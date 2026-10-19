@@ -65,6 +65,46 @@ This is **program-checked finite mathematics**, not a Lean kernel certificate,
 a new P2 reduction, or a reduction in the unconditional catalogue. Exact
 soundness obligations appear in [soundness-audit.txt](soundness-audit.txt).
 
+## Physical P2 and P3 obstructions
+
+The native 58/62-vertex fixture already stored in the classical tools also
+supplies explicit failures of fixed-outside state extension. These are actual
+plane graphs and proper three-coloured source ribbon states, rather than
+unrealized arc diagrams. Run:
+
+```sh
+python3 tools/fourcolor/state-reducibility/check_p2_state_obstruction.py \
+  --configuration P2 \
+  --check tools/fourcolor/state-reducibility/p2-state-obstruction.json
+python3 tools/fourcolor/state-reducibility/check_p2_state_obstruction.py \
+  --configuration P3 \
+  --check tools/fourcolor/state-reducibility/p3-state-obstruction.json
+```
+
+An optional `--independent-c DIRECTORY` compiles the separate exhaustive C
+verifier there and checks the obstruction and an extendable positive control.
+Both implementations allow **all outside face colours to vary**. They retain
+the actual outside strand connectivity and contacts, including two closed
+outside circles omitted by an arc-only cap.
+
+| Patch | Specified reducer | Target states | Internal topological bridge | Outside topological bridge | Literal five-clique |
+|---|---|---:|---:|---:|---:|
+| Two adjacent pentagons, P2 | Four-vertex zigzag path | 32,768 | 32,740 | 20 | 8 |
+| Three pairwise-adjacent pentagons, P3 | Pentagon with an attached leaf | 262,144 | 262,007 | 97 | 40 |
+
+Every target twist mask has a face adjacent to itself or a five-clique in its
+full face-adjacency graph. Thus no proper four-face-colouring exists with this
+outside ribbon state fixed, irrespective of the source colours. In particular,
+Kempe face recolouring that keeps that outside state fixed cannot repair these
+specified reducers. The receipts retain the source masks, ordered arcs,
+outside contacts and the explicit five-cliques.
+
+Both patches have **six spokes**. Three pentagons joined in a path have seven;
+that is a different configuration from the pairwise-adjacent P3 case in
+Conjecture 3. These obstructions do not exclude every other smaller reducer,
+weak P2, or a procedure that changes the outside ribbon state itself. No Lean
+statement or unconditional catalogue reduction is claimed here.
+
 ## The preceding P2 argument
 
 The extremal relocation argument remains open. An essential escaping exchange

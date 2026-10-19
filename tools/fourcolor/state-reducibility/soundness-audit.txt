@@ -91,3 +91,17 @@ Thus Theorem 1 alone does not justify a finite cap-only Kempe closure. Before
 such a computation is called a reduction, it must transport actual components
 or prove a universally valid finite interface theorem. No such augmented
 finite checker or Conjecture-3 result is asserted by the reproduction.
+
+Physical fixed-outside obstructions
+
+The separate P2/P3 replay sews actual exterior arcs and closed outside circles
+from a connected plane cubic fixture. Its source state is explicitly properly
+three-coloured. Every target mask is rejected by a self-adjacent face or a
+literal five-clique, even when all exterior four-colours are free. Hence no
+sequence of proper face Kempe switches on that fixed outside ribbon state
+can provide an extension. This argument covers the specified four-vertex
+zigzag reducer for P2 and the specified pentagon-with-leaf reducer for P3.
+It does not exclude all reducers or an augmented operation that changes the
+outside twist state. The latter operation would need its own precise
+definition and soundness proof. P3 here has three pairwise-adjacent pentagons
+and six boundary spokes; a three-pentagon chain has seven spokes instead.
