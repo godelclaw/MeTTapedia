@@ -368,11 +368,32 @@ of the original mean's normalized circulation along every admissible
 anisotropic zoom. This circulation step needs a finite defect bound;
 smallness is reserved for the separate return to full-fluid regularity.
 
-Transport from these even signed-radius coefficients to the existing
-radial-energy or lifted PDE interface, both limiting-geometry comparison
-applications and full-fluid local regularity remain formal steps. Smooth
-composition with a square root at zero is not asserted. The conditional robust
-criterion itself is not yet Lean-certified.
+`CIVRawPotentialVorticity` constructs the actual scalar directly in
+signed-radius coordinates. If `V = lambda v_r` and `W = lambda delta v_z`
+at the physical sample, then
+`q = (delta^2 partial_Z V - partial_R W)/R` has the actual derivative-valued
+axis trace and equals `lambda^3 delta (omega_theta/r)` at that sample.
+Parity and the full second derivatives control division by radius.
+`CIVActualPotentialBounds` transfers the original full CIV bounds to this
+SAME supplied family, including its axis values. On every fixed strip
+`t <= -b`, the eventual scalar bound is
+`C [b^(-(3/2-h)) + b^(-(3/2+h))]`, independent of the chosen spatial radius.
+Neighbourhood agreement preserves the scalar and its axis trace.
+`CIVRawScalarSources` uses continuous raw-radius lifts to prove vanishing
+of the compact axial-viscosity and quadratic swirl pairings. The first
+retains the actual `delta^2` factor. The second uses actual circulation
+decay and a first radial derivative to dominate swirl divided by radius,
+with bounds allowed to hold only eventually on each fixed compact set.
+No global smooth radial-energy representation is assumed.
+
+Deriving the tested scalar equation from actual momentum, retaining its
+internally generated curl force through the axis, both limiting-geometry
+comparison applications and full-fluid local regularity remain formal
+steps. The scalar and source bounds alone do not prove that equation.
+The lifted drift has divergence `2 V/R`; radial diffusion survives while
+axial diffusion vanishes. The limit is not an ancient NS momentum solution.
+Smooth composition with a square root at zero is not asserted. The
+conditional robust criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
