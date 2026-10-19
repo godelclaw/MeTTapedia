@@ -42,10 +42,10 @@
 \title{Exact Wilson Blocking and the Yang--Mills Route\\
 Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
-\date{18 October 2026}
+\date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -54,44 +54,35 @@ Formal Estimates and the Weak-Coupling Bridge}
 \begin{abstract}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
 renormalization, a stopping-scale polymer expansion, observable transport and
-Osterwalder--Schrader reconstruction. This report separates the mechanism from
-its proved estimates and remaining analytic inputs. For the actual
+Osterwalder--Schrader reconstruction. This report separates the mechanism,
+its formal estimates and the remaining analytic inputs. For an actual
 $\mathrm{SU}(2)$ ordered-product block, Lean verifies exact Haar integration,
-generated interaction functions, finite-depth composition and a
-volume-uniform contraction in a spatially weighted norm on an explicit
-strong-coupling interval.
+finite-depth observable transport and volume-uniform spatial contraction on
+an explicit strong-coupling interval. At large $\beta$, spatial covariance
+budgets are proved for the first two discarded plaquette contributions under
+the actual generated laws. The arbitrary-depth absolute covariance budget
+is nonspatial.
 
-The weak-coupling analysis concerns the eliminated fluctuations. Their
-Maxwell quadratic form has a uniform gap $1/4096$ modulo gauge, with
-exponential curvature decay and a physically normalized quadratic-energy
-covariance row sum at most $3/2$. For the nonlinear identity fiber, exact
-Haar reduction, reflection estimates and logarithmic coordinates give
-physical moments, local large-field costs, nonlinear stiffness and spatial
-mixing on the small chart. Exact local integration and a two-replica
-cancellation extend this to the original identity-fiber law. The estimate now
-also holds for the absolute conditional covariance averaged over the actual
-retained coarse-field distribution. Its positive spatial rate, finite row
-bound and explicit large-$\beta$ threshold precede volume and coupling.
-Large fields, the inverse conditional partition, both means, contacts and a
-nonconstant physical plaquette are retained. No whole-volume chart
-conditioning or Gaussian replacement is used.
+The choice of block has a decisive quadratic test. Repeated anchored paths
+admit increasingly cheap lifts of a curved coarse field; an actual Wilson
+theorem excludes a depth-uniform generated-action comparison for that map.
+A proposed four-rest-path pivot repair also fails: Lean constructs exact
+Maxwell lifts with energy at most $256(2/3)^J$ times the coarse squared
+link norm. Complete four-dimensional cell averaging instead satisfies
+$E(B)\leq G_J(B)$, uniformly in volume and depth, where $G_J$ is the
+variational generated Maxwell energy modulo gauge. Common-endpoint
+connectors preserve the coefficient one and every coarse gauge-class fiber
+is nonempty. Independent Fourier diagnostics through depth six agree with
+this block decision.
 
-The first two discarded plaquette contributions have proved spatial
-budgets under the actual generated laws. At arbitrary finite depth, the sum
-of averages of absolute discarded covariances has a uniform physical-moment
-budget, without spatial decay. A separate exact Wilson theorem identifies
-an obstruction: repeated anchored paths admit fine lifts of a curved coarse
-field whose action cost tends to zero at fixed coarse physical spacing.
-Thus no positive depth-uniform lower comparison of the generated free
-energy divided by $\beta$ with coarse Wilson action holds at all sufficiently
-large couplings.
-This excludes one proposed stability estimate for this implementing block;
-it does not refute spatial covariance estimates for transported original
-marks or a prescribed cutoff trajectory. Spatial control beyond two steps,
-transported means and weak-to-strong entrance remain open. Gaussian comparison,
-all-order analytic closure, a nontrivial continuum limit and quantum-field
-reconstruction remain separate. Earlier extraction audits and numerical
-diagnostics are retained in appendices. No continuum mass-gap theorem is claimed.
+A normalized positive compact-group kernel provides an explicit design for
+exact transport without a pivot chart. Its field-dependent normalizer and
+discarded covariance remain in the formulas; the SU(2) kernel and its
+nonlinear quantitative estimates are not yet formalized. The quadratic
+theorems do not establish background-uniform spatial control, weak-to-strong
+entrance, all-order analytic closure or a nontrivial continuum theory.
+Earlier extraction audits and numerical diagnostics remain in appendices.
+No continuum mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -133,36 +124,32 @@ $a\to0$ and a weak-coupling starting sequence $\beta\to\infty$.
 The current dependency chain is
 \[
 \begin{gathered}
- \text{Wilson density and exact block integration}\quad\text{(proved)}\\
+ \text{Wilson measure and an averaged block}\\
  \downarrow\\[-3pt]
- \text{weak-coupling entrance and spatial observable transport}
-       \quad\text{(open)}\\
+ \text{quadratic depth stability (proved); nonlinear control (open)}\\
  \downarrow\\[-3pt]
- \text{small spatial interaction norm and clustering}\quad\text{(proved)}\\
+ \text{weak-coupling entrance and spatial observable transport (open)}\\
  \downarrow\\[-3pt]
- \text{nontrivial continuum limit and OS reconstruction}\quad\text{(open).}
+ \text{small spatial interaction norm and clustering (proved under its bounds)}\\
+ \downarrow\\[-3pt]
+ \text{nontrivial continuum limit and OS reconstruction (open).}
 \end{gathered}
 \]
-For a single scale-two block, the quadratic fluctuation results support the
-second line: eliminated physical modes have a volume-uniform gap, their curvature covariance decays
-spatially, and correctly normalized quadratic energy marks have a uniform
-covariance budget. The actual nonlinear identity fiber now has uniform
-physical moments, an integrated local action comparison, exact logarithmic
-coordinates and nonlinear small-chart stiffness. A small retained-link chart
-admits an actual analytic center. The original product-ball chart now has
-volume-uniform scalar and spatial fluctuation bounds, proved through exact
-local conditional laws and an eight-colour contraction. Local reconstruction
-extends spatial covariance to the original identity-fiber law and now to
-absolute conditional covariances averaged under the actual coarse marginal.
-Large fields and conditional means are retained. Composite scale-four
-reconstruction and the exact covariance tower now control the second
-discarded contribution under its actual generated law. These fixed two-step
-bounds retain the original plaquette marks. The total absolute discarded
-covariance also has a depth-independent, nonspatial budget. A new obstruction
-rules out a depth-uniform lower comparison of generated free energy divided
-by $\beta$ with coarse Wilson action for this anchored block
-(Section~\ref{sec:depth-obstruction}). Transported means and later generated
-scales still require spatial estimates.
+The ordered-product block supplies a substantial tested branch: exact
+integration, a constrained Maxwell gap, nonlinear chart and large-field
+estimates, and spatial bounds for two actual discarded steps. Those results
+remain valid for that map. They do not become estimates for a different
+block by changing its name.
+
+Section~\ref{sec:averaged-decision} makes the implementing choice at the
+quadratic level. The four-rest pivot admits geometrically cheap lifts;
+complete-cell averaging has a uniform coefficient one, including common
+connectors that put all paths between the same coarse endpoints. The next
+construction is exact compact-group transport for this averaged block,
+followed by estimates for its actual conditional laws. A normalized positive
+kernel retains the covariance tower, but its new normalizer, reference
+measure and spatial estimates must be accounted for. The earlier arbitrary-depth
+variance budget supplies no spatial decay.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -1701,8 +1688,9 @@ measure transport, Jacobians and locality estimates. Alternatively, one
 could retain the present block and prove a physical-mark covariance estimate
 that avoids this coarse-action comparison. Dimock's Abelian generated-form
 bound uses translated-path averaging and axial constraints; it is a useful
-comparison, not a theorem for our map \cite{dimock}. Neither repair, nor
-arbitrary-depth spatial reconstruction, is proved here. The remaining
+comparison, not a theorem for our map \cite{dimock}. The Gaussian part of the averaged repair is proved in
+Section~\ref{sec:averaged-decision}; compact nonlinear transport and
+arbitrary-depth spatial reconstruction still require their own estimates. The remaining
 physical-mark estimate is
 \[
  \sup_p\sum_{q\text{ original}}e^{\eta_i d_0(p,q)/2^i}
@@ -1715,6 +1703,171 @@ The nonspatial budget alone pays a naive partner sum proportional to the
 number of original plaquettes, so it cannot supply this estimate.
 The strong-coupling contraction and the fixed two-step spatial theorems
 remain valid.
+
+\section{Choosing a block that retains Maxwell stiffness}
+\label{sec:averaged-decision}
+
+Here $E(A)=\sum_p|\operatorname{curl}A(p)|^2$ and
+$\|A\|_2^2=\sum_\ell|A(\ell)|^2$ are counting sums for real link angles.
+The torus has coarse side $n+3$ and fine side $2^J(n+3)$.
+For a block $Q$ define its variational generated energy by
+\begin{equation}\label{eq:variational-generated}
+ G_J(B)=\inf\{E(A):Q^{[J]}A=B+\nabla\phi
+                     \text{ for some coarse }\phi\}.
+\end{equation}
+The statements below concern this explicit infimum. After fixing the
+Gaussian zero modes it is the usual constrained-minimum formula for the
+generated quadratic form; the Gaussian integral identification is an
+analytic interpretation, not an additional Lean theorem here. Zero-momentum
+harmonic fields are distinct from gauge gradients and have zero Maxwell
+energy. The Fourier ratios below are restricted to nonzero momenta.
+
+\subsection{The four-rest pivot fails}
+
+The proposed repair keeps $A(2x,\mu)$ as a pivot and averages the rest of the
+path over one straight path and three negative-transverse detours. Its full
+linear stencil is
+\[
+\begin{split}
+ (Q_{\mathrm p}A)(x,\mu)={}&A(2x,\mu)+\tfrac14 A(2x+e_\mu,\mu)\\
+ &+\tfrac14\sum_{\nu\ne\mu}\bigl[-A(2x+e_\mu-e_\nu,\nu)
+       +A(2x+e_\mu-e_\nu,\mu)\\
+ &\hspace{42mm}+A(2x+2e_\mu-e_\nu,\nu)\bigr].
+\end{split}
+\]
+Both transverse links in each detour matter. The operator carries fine
+periodic gradients to gradients of the potential restricted to even anchors.
+
+\begin{theorem}[Four-rest pivot obstruction; Lean]
+\label{thm:four-rest-obstruction}
+There is an explicit right inverse $R$ with
+\[
+ Q_{\mathrm p}RB=B,\qquad
+ \|RB\|_2^2=\tfrac23\|B\|_2^2
+   -\tfrac1{24}\sum_x\left|\sum_\nu B(x-e_\nu,\nu)\right|^2
+ \leq\tfrac23\|B\|_2^2.
+\]
+At every depth $J\geq1$, its iterated lift obeys
+\[
+ Q_{\mathrm p}^{[J]}R^{[J]}B=B,\qquad
+ G_J^{\mathrm p}(B)\leq E(R^{[J]}B)
+       \leq256(2/3)^J\|B\|_2^2.
+\]
+Consequently, for any fixed coarse field with $E(B)>0$, no $\kappa>0$
+satisfies $\kappa E(B)\leq G_J^{\mathrm p}(B)$ at every depth. A concrete
+witness is the side-six field $b_1$ of
+Theorem~\ref{thm:anchored-depth-obstruction}, before its SU(2) embedding.
+\end{theorem}
+
+\begin{proof}
+Write $h_B(x)=\sum_\nu B(x-e_\nu,\nu)$. In cell coordinates the nonzero
+entries of the lift are
+\[
+\begin{aligned}
+ RB(2x,\mu)&=\tfrac23 B(x,\mu)-\tfrac1{24}h_B(x+e_\mu),\\
+ RB(2x+e_\mu,\mu)&=\tfrac18 h_B(x+e_\mu),\\
+ RB(2x+e_\mu+e_\nu,\mu)&=
+     \tfrac16[B(x+e_\nu,\mu)-B(x+e_\mu,\nu)]\quad(\nu\ne\mu).
+\end{aligned}
+\]
+All other entries vanish. Substitution proves the right-inverse identity;
+translation of the counting sums gives the displayed squared norm.
+Iteration and $E(A)\leq256\|A\|_2^2$ give the energy bound. Its right side
+tends to zero at fixed $B$, contradicting any positive uniform comparison.
+\end{proof}
+
+This theorem concerns the concrete linear candidate. It does not claim the
+corresponding nonlinear Wilson free-energy theorem, nor that every possible
+exact pivot chart fails. A mass-contracting right inverse is a sufficient
+no-go criterion; deriving it from the existence of an exact Haar chart alone
+remains open.
+
+\subsection{Full-cell averaging passes}
+
+Average the complete path over every coordinate of its sixteen-site cell:
+\begin{equation}\label{eq:full-cell-block}
+ (QA)(x,\mu)=\frac1{16}\sum_{\varepsilon\in\{0,1\}^4}
+       [A(2x+\varepsilon,\mu)+A(2x+\varepsilon+e_\mu,\mu)].
+\end{equation}
+This differs from averaging only the eight transverse translates.
+Gauge potentials are averaged over the same full cell.
+
+\begin{theorem}[Uniform averaged Maxwell comparison; Lean]
+\label{thm:averaged-maxwell-stability}
+For every volume, every finite depth and every real coarse field,
+\[
+ E(QA)\leq E(A),\qquad E(Q^{[J]}A)\leq E(A),\qquad E(B)\leq G_J(B).
+\]
+Every fiber in \eqref{eq:variational-generated} is nonempty. The coefficient
+$\kappa=1$ is independent of volume, depth and field.
+The same conclusion holds when common-endpoint connectors are added to
+all the translated paths, using the same connector at a site for every
+outgoing direction.
+\end{theorem}
+
+\begin{proof}
+Each coarse curl is $1/16$ times a sum of $64$ fine curls: sixteen
+translations of a four-plaquette square. Cauchy--Schwarz bounds its square
+by $1/4$ times the sum of those squares. Summing over coarse cells counts
+each fine plaquette four times, so the factors cancel. The one-step lift
+$A(z,\mu)=B(\lfloor z/2\rfloor,\mu)$ on links with odd $z_\mu$, and zero
+otherwise, gives $QA=B$; iteration supplies every fiber.
+
+For connector line integrals $C_A(x,\varepsilon)$, the anchored average is
+$QA-\nabla\overline C_A$, where
+$\overline C_A(x)=\frac1{16}\sum_\varepsilon C_A(x,\varepsilon)$.
+The formal proof allows arbitrary real connector data. Gauge transport of
+$Q$ shows that iteration preserves this equality modulo coarse gradients.
+Curl energy is unchanged, and the gauge-class fibers remain nonempty.
+\end{proof}
+
+The proof is an elementary four-dimensional variational comparison. It is
+not the full propagator-locality theorem or a nonlinear version of Balaban's
+RG estimates. The old constrained fluctuation gap $1/4096$ is a theorem
+for the ordered-product block and is not asserted for this new block.
+
+\subsection{Exact compact transport without a pivot: a design}
+\label{sec:averaged-transport-design}
+
+An explicit stochastic construction avoids choosing a group element when
+an average vanishes. For the common-endpoint SU(2) paths above, let $M_\ell(U)$
+be the mean of their unit-quaternion holonomies. It lies in the closed unit
+ball and transforms by the gauge factors at the coarse endpoints. Put
+\[
+ Z_s(M)=\int_{\mathrm{SU}(2)}e^{s\operatorname{Re}(vM^*)}\,dH(v),\qquad
+ K_s(V\mid U)=\prod_\ell
+       \frac{e^{s\operatorname{Re}(V_\ell M_\ell(U)^*)}}{Z_s(M_\ell(U))}.
+\]
+For $s\geq0$ this is a positive continuous gauge-covariant kernel, including
+$M=0$, and $\int K_s(V\mid U)dH(V)=1$. Define
+\[
+ \overline W(V)=\int W(U)K_s(V\mid U)\,dH(U),\qquad
+ PF(V)=\frac{\int W(U)K_s(V\mid U)F(U)\,dH(U)}{\overline W(V)}.
+\]
+The joint density $W(U)K_s(V\mid U)$ has exactly the original fine marginal.
+Fubini preserves its partition function and expectations, and the covariance
+tower \eqref{eq:covariance-tower} retains the entire conditional covariance.
+The general compact-space marginal and projection theorems already support
+this argument; the particular SU(2) kernel has not been formalized here.
+This is stochastic blocking, with its noise inside the discarded covariance.
+
+The new interaction includes $\log Z_s(M_\ell(U))$. Omitting this term changes
+the fine marginal. Preserving that marginal does not prove
+$T_s1(V)=\int K_s(V\mid U)dH(U)=1$: preservation of the coarse product-Haar
+reference is a separate obligation, except at $s=0$. The old chart's
+strong-coupling constants cannot therefore be reused without a new argument.
+There is no coordinate change in this joint-law construction. A deterministic
+coarea alternative would instead require the normal Jacobian, regular-fiber
+hypotheses and treatment of critical fibers; a delta symbol does not supply them.
+
+At the trivial background, path differentiation gives the anchored version
+of \eqref{eq:full-cell-block}. The normalizer contributes to its finite-$s$
+quadratic expansion. Controlling this expansion uniformly, the new constrained
+fluctuation gap, background and large-field costs, reflection compatibility
+and the generated spatial interactions remain analytic tasks. General moment
+and cumulant towers carry over; the old conditional chart, tensorization
+constants and fixed two-step reconstruction do not carry over automatically.
+Weak-to-strong entrance and continuum construction remain separate.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -1769,23 +1922,28 @@ cutoff-growing field normalizations uniformly bounded.
 
 \section{What remains to connect weak coupling to the continuum}\label{sec:remains}
 
-The exact integration and strong-coupling contraction are established. The
-next analytic target is \eqref{eq:missing-scale} for the actual generated
-Wilson trajectory, together with spatial budgets for its transported means.
-At scale $i$, the relevant conditional law is explicitly
+Exact integration and strong-coupling contraction are established for the
+ordered-product map. The averaged replacement has the quadratic comparison
+of Theorem~\ref{thm:averaged-maxwell-stability}. Its proposed actual conditional
+law is
 \[
- d\nu_i(f\mid c)=
- \frac{W_i(\operatorname{chart}(c,f))}{W_{i+1}(c)}\,dH(f),
- \qquad
- d\mu_{i+1}(c)=\frac{W_{i+1}(c)}{\int W_{i+1}\,dH}\,dH(c).
+ d\nu_i(U\mid V)=\frac{W_i(U)K_i(V\mid U)}{W_{i+1}(V)}\,dH(U),\qquad
+ d\mu_{i+1}(V)=\frac{W_{i+1}(V)}{\int W_{i+1}\,dH}\,dH(V).
 \]
-The scale contribution averages a conditional covariance under $\nu_i$
-against $\mu_{i+1}$, using the correctly transported original marks. This
-formulation permits an averaged large-field estimate; it does not require a
-false uniform quadratic approximation at every retained configuration.
+Spatial scale contributions must use this law and the transported original
+marks. A bound for the old pivot fiber is not a bound for this conditional
+law.
 
-Four distinct obligations remain.
+Five distinct obligations remain.
 \begin{enumerate}
+\item \textbf{Exact and quantitative averaged-block implementation.}
+Formalize the normalized compact-group kernel, its gauge and reflection
+compatibility, and its generated reference density. Prove its precise
+Gaussian identification and a volume-uniform eliminated-mode estimate,
+then control its nonlinear normalizer, backgrounds and large fields.
+The covariance tower is exact at the design level; its analytic spatial
+bounds are not supplied by that identity.
+
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial bounds, actual identity-fiber physical moments and
 nonlinear small-chart stiffness are proved. Theorem~\ref{thm:small-field-hessian}
@@ -1798,8 +1956,9 @@ Theorem~\ref{thm:averaged-spatial} proves the required absolute average over
 the original coarse marginal for the first physical plaquette marks.
 Theorem~\ref{thm:second-generated-spatial} controls the second discarded
 contribution under the actual first generated density, using the transported
-original marks. The remaining task is spatial control at the third and later
-generated scales, together with the covariance of transported means.
+original marks. These are results for the ordered-product branch. The
+averaged replacement needs its own spatial estimates at every generated
+scale and for the covariance of transported means.
 These fixed-depth reconstruction theorems retain large fields, normalization
 and conditional means. The nonspatial absolute budget
 \eqref{eq:variance-budget} is uniform in depth; uniform spatial row constants
@@ -1897,11 +2056,10 @@ not a completed reconstruction.
 The most plausible failure of the proposed bridge is loss of quantitative
 control of physically normalized observables under repeated weak-coupling
 integration, even when the final marginal density looks harmless. The exact
-covariance identity exposes this possibility. The Maxwell gap is encouraging
-because the chosen block does not leave arbitrarily soft physical
-fluctuations in its eliminated quadratic sector. Deciding whether the
-nonlinear generated measures retain useful spatial control is the substantive
-next test.
+covariance identity exposes this possibility. The full-cell comparison removes the specific generated-stiffness failure
+of the anchored paths and the four-rest candidate. It does not yet bound
+the new conditional fluctuations. The next substantive test is spatial
+control under the explicitly normalized averaged-block law.
 
 \paragraph{Calibration and extraction audits.}
 The crossing criterion is calibrated against the free Maxwell field:
@@ -1927,7 +2085,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/e14679be6392de836431291b1018dd4645be08ff/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{e14679be6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0acef839c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -1961,7 +2119,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/e14679be6392de836431291b1018dd4645be08ff/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2109,6 +2267,18 @@ keep the positive nonspatial budget separate from the negative action comparison
 \ymlean{WilsonReflectionPositivity}, \ymlean{CompactTransferGap},
 \ymlean{CalibrationSeparation} and \ymlean{FreeFieldNoCrossing}.
 
+\item[The Gaussian block decision.]
+\ymlean{MaxwellAveragedBlock}, especially
+\path{energy_le_generatedEnergy}, proves the full-cell comparison;
+\ymlean{MaxwellAveragedAnchors} proves its common-connector extension.
+\ymlean{MaxwellPivotBlock}, especially \path{mass_lift},
+\path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
+proves the concrete four-rest obstruction. The generated energies in these
+modules are explicit variational infima. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+and its adjacent \path{block_stability_results.json} record separate
+numerical evidence.
+
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
 \ymlean{WilsonExtractionRecombinationConstant} and
@@ -2116,14 +2286,15 @@ keep the positive nonspatial budget separate from the negative action comparison
 trace-order and quotient certificates.
 \end{description}
 
-The Yang--Mills aggregate and \path{ProofStateRegression} builds pass.
-An exhaustive audit of $3127$ declarations in the nine mathematical
-and proof-state modules affected by this update
-finds only \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
-This states the audit scope; it is not an independent re-audit of every
-historical certificate. The snapshot uses Lean~4.34.0-rc2 and
-Mathlib~\texttt{85e3a25}. Analytic arguments, exact integer computations and
-floating-point experiments
+The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
+pass. The latest exhaustive audit inspected all $747$ declarations
+originating in the three new Maxwell modules and the two proof-state
+modules. Their recursive axiom union is exactly \path{propext},
+\path{Classical.choice} and \path{Quot.sound}. The preceding anchored-depth
+update separately audited $3127$ declarations in nine affected modules.
+These are stated audit scopes, not a new audit of every historical
+certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
+Analytic arguments, exact rational computations and floating-point experiments
 remain distinguished from checked formal statements.
 
 \paragraph{Primary literature and applicability.}
@@ -2134,7 +2305,8 @@ $QA=0$, $\tau A=0$, independently of volume and scale index, with a constant dep
 fixed odd block side. It uses translated-path averaging and a proof
 specialized to three dimensions. Equation~(25) averages path sums with factor $L^{-4}$;
 field rescaling is specified separately. These are different operators and
-normalizations from our four-dimensional compact link-angle block; no
+normalizations from the original anchored block. The new full-cell
+four-dimensional link-angle comparison is independently proved; no
 constants are imported. Balaban's four-dimensional
 small-field programme \cite{balaban} motivates the nonlinear analysis but
 does not discharge its remainder or large-field hypotheses here. Benzi,
@@ -2199,7 +2371,9 @@ $\mathrm{SU}(2)$ or for the ordered-path block.
 Balaban, Imbrie and Jaffe's exact RG overview \cite{bij-exact} develops
 periodic compact Abelian Higgs theory in dimensions two and three, with
 small couplings. Its gauge block averages parallel-transported paths,
-whereas ours retains a single ordered product. The source motivates exact
+whereas the original implementation retains a single ordered product.
+Its gauge constraint and scalar Gaussian smoothing differ from the proposed
+SU(2) kernel in Section~\ref{sec:averaged-transport-design}. The source motivates exact
 generated densities, background fields and local large-field payments;
 its setting and reported unfinished parts preclude importing a
 four-dimensional pure-$\mathrm{SU}(2)$ iteration theorem.
@@ -3318,6 +3492,68 @@ not construct a nonlinear SU(2) averaging map or prove its gap. The
 experiment neither integrates a generated density nor tests a prescribed
 cutoff trajectory. The all-depth upper bound and actual generated-action
 obstruction in Section~\ref{sec:depth-obstruction} are separate Lean proofs.
+
+\section{Generated Maxwell forms through depth six}
+\label{app:generated-block-diagnostic}
+
+The independent diagnostic uses the full vector field modulo gauge.
+For nonzero coarse momentum $k$, put $D_\mu(q)=e^{iq_\mu}-1$ and
+$P_T(q)=I-D(q)D(q)^*/|D(q)|^2$. With $L=b^J$, the generated covariance on
+the coarse transverse space is
+\[
+ K_J(k)=L^{-4}\sum_{m\bmod L}
+  \frac{P_T(k)Q_J(q_m)P_T(q_m)Q_J(q_m)^*P_T(k)}{|D(q_m)|^2},
+ \qquad q_m=(k+2\pi m)/L.
+\]
+The reported ratio is the smallest eigenvalue of
+$K_J(k)^{-1}/|D(k)|^2$ on that three-dimensional space. All formulas use
+link angles and Wilson quadratic normalization $\beta E/2$.
+A separate real-cell Bloch matrix and constrained inverse agree with the
+alias calculation to $4.45\times10^{-16}$; the largest inverse residual is
+$7.24\times10^{-16}$ and the gauge residual is below $1.56\times10^{-15}$.
+
+The table reports the refined values at $k=(\pi,\pi,\pi,\pi)$.
+A screening search used all $80$ nonzero momenta on a side-three coarse
+torus, five specified probes and sixteen seeded random momenta at depths
+$1,3,6$. For the pivot and transverse controls its smallest sampled values
+occurred at this corner; the high-depth screen was approximate and the
+corner was then recomputed. No global momentum minimum is certified by
+sampling. The full-cell blocks instead have sampled infrared ratios near
+one; their corner ratios in the last row are not their minima.
+
+\begin{center}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+Block & $J=1$ & $2$ & $3$ & $4$ & $5$ & $6$\\
+\midrule
+Anchored, $b=2$ & .2500 & .08974 & .03810 & .01740 & .008260 & .004011\\
+Four-rest pivot & .3333 & .1649 & .09684 & .06023 & .03847 & .02496\\
+Pivot, $b=3$ & .1151 & .03915 & .01335 & .004770 & .001699 & .000611\\
+Transverse average, $b=2$ & .3233 & .2848 & .2963 & .3133 & .3266 & .3349\\
+Transverse average, $b=3$ & .4052 & .4013 & .4515 & .5110 & .5651 & .6078\\
+Full-cell average, $b=2$ & 4.000 & 8.090 & 10.77 & 11.80 & 12.09 & 12.17\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The last per-level factor is $.4855$ for the anchored dyadic map, consistent
+with its proved $2^{-J}$ obstruction, and $.6487$ for the four-rest candidate.
+The factor-three pivot gives approximately $.3597$; its high-depth entries
+are numerical estimates, not exact asymptotics.
+
+The dyadic pivot and transverse corner values enumerate all $16{,}777{,}216$
+aliases at depth six. Separable Laplace quadrature sums every alias for the
+anchored and full-cell blocks, with reported quadrature errors and an
+exponential tail estimate. The factor-three controls enumerate all aliases
+through depth three and use eight independently scrambled Sobol replicates,
+$2^{16}$ points per shell, thereafter. At depth six the replicate ranges
+have widths $1.58\times10^{-5}$ for the pivot and $.0237$ for the transverse
+average; these are convergence diagnostics, not rigorous confidence bounds.
+The JSON record gives the intermediate factors, normalization, seed, residuals
+and reproduction commands. The Lean theorems in
+Section~\ref{sec:averaged-decision} establish the deciding inequalities
+without using these floating-point values.
 
 \section{The stopping-scale step: numerical evidence}\label{sec:stopping}
 

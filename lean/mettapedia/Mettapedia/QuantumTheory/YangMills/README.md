@@ -19,6 +19,17 @@ present in v14.
 
 Current status:
 
+- `MaxwellAveragedBlock.energy_le_generatedEnergy` proves a variational
+  Maxwell comparison with coefficient one for complete four-dimensional cell
+  averaging, before every volume, depth and coarse field. The fine fibers
+  are nonempty and gauge transport is explicit. `MaxwellAveragedAnchors`
+  preserves the comparison with common-endpoint connectors at every depth.
+- `MaxwellPivotBlock.not_uniform_coercivity` rejects the four-rest-path pivot
+  repair. Its explicit right inverse has squared mass at most `2/3` of the
+  coarse mass per step, giving an energy bound `256*(2/3)^J*mass B` for every
+  coarse field. A fixed side-six curved field witnesses the obstruction.
+  These are quadratic variational theorems; the replacement compact-group
+  transport and nonlinear estimates are still separate obligations.
 - `SU2WilsonLargeField.conditional_plaquette_covariance_weighted_sum` proves
   a volume-uniform spatial row bound for the complete covariance of
   beta-normalized plaquette energies under the original Wilson identity-fiber
@@ -1361,6 +1372,71 @@ eventual-coupling threshold. Those marks are not generally coarse Wilson plaquet
 `beta(a)` might also stay below the depth-dependent thresholds. Two plausible
 repairs remain: a spatially averaged gauge-compatible block with exact
 compact-group transport, or a physical-mark covariance estimate that avoids
-the failed comparison. Neither repair is supplied by the obstruction. The
+the failed comparison. The averaged block's Gaussian comparison is proved
+below; its nonlinear transport estimates remain open. The
 existing strong-coupling contraction and fixed two-step reconstruction remain
 valid; no new weak-coupling OSLF predicate is discharged by this negative result.
+
+
+### Gaussian block decision and common-endpoint averaging
+
+[MaxwellAveragedBlock.lean](MaxwellAveragedBlock.lean) uses all sixteen sites
+of each four-dimensional dyadic cell to average complete two-link paths:
+
+```
+Q A(x,mu) = (1/16) sum_epsilon [A(2x+epsilon,mu)+A(2x+epsilon+e_mu,mu)].
+```
+
+`energy_block_le` proves `E(Q A)<=E(A)` for counting-sum curl energy.
+`energy_iterate_le` retains coefficient one at every finite depth.
+`block_gradient` and `iterate_gradient` transport the actual gauge potentials.
+`block_lift` and `iterate_iterateLift` give explicit right inverses.
+`generatedEnergy n j B` is the infimum of fine energy over fields whose
+iterated block equals `B+gradient phi`; `energy_le_generatedEnergy` proves
+`E(B)<=generatedEnergy n j B` with coefficient one before n, j and B.
+
+[MaxwellAveragedAnchors.lean](MaxwellAveragedAnchors.lean) carries arbitrary
+real common-connector data. Its outgoing and reversed endpoint connectors
+change the cell average by a coarse gradient. `iterate_eq_mod_gradient`,
+`exists_lift` and `energy_le_generatedEnergy` prove the same nonvacuous
+comparison at every depth. The same connector must serve all outgoing
+directions at each site; direction-dependent connector choices are not
+silently treated as one common gradient.
+
+[MaxwellPivotBlock.lean](MaxwellPivotBlock.lean) retains the exact four-rest
+stencil, including the two transverse links of each detour. `block_gradient`
+proves anchor gauge transport. Its explicit right inverse satisfies
+
+```
+Q_p (R B) = B,
+mass(R B) = (2/3)*mass B - (1/24)*sum_x (sum_nu B(x-e_nu,nu))^2,
+E(R^[J] B) <= 256*(2/3)^J*mass B  (J>=1).
+```
+
+`not_uniform_coercivity` applies to any fixed B of positive Maxwell energy.
+`not_uniform_oddProfile_coercivity` supplies a curved side-six witness. It is
+not a universal theorem about every exact pivot chart or a nonlinear Wilson
+free-energy theorem for the four-rest candidate.
+
+The three ProofState packets are `currentYangMillsAveragedMaxwellStability_packet`,
+`currentYangMillsAveragedAnchors_packet` and
+`currentYangMillsFourRestPivotObstruction_packet`. The generated-energy
+objects here are variational infima; the Gaussian integral identification
+and compact SU(2) replacement are not formalized by those packets.
+
+The [generated-form diagnostic](../../../../../tools/yang-mills/block_stability_diagnostic.py)
+and [results](../../../../../tools/yang-mills/block_stability_results.json)
+compare complete fine-alias sums with an independent gauge-reduced Bloch
+matrix, and extend the spectral screen through depth six. Floating-point
+errors, approximate factor-three alias sums and sampled momentum minima
+are explicitly distinguished from uniform theorems. The full-cell and
+transverse-only controls are different operators.
+
+A normalized positive kernel built from averaged SU(2) path holonomies is
+specified in the living paper. It retains the exact covariance tower through
+its joint density, including its field-dependent normalizer and the added
+noise. Its concrete Lean implementation, coarse reference density,
+reflection compatibility and nonlinear spatial bounds remain tasks.
+The old product-Haar chart and its conditional constants are not estimates
+for this new kernel. Weak-to-strong entrance and continuum reconstruction
+remain open.

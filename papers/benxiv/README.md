@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-18. Four Colour entry updated: 2026-10-17.
+Yang–Mills entry updated: 2026-10-19. Four Colour entry updated: 2026-10-17.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
@@ -33,7 +33,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. An unbounded capped-corridor family has a native base, literal local shortening, independent facial recognition, universal compatible reconstruction and proved termination. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination for the full graph class remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration of short-distance fluctuations; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, finite-depth observable transport and spatial contraction on an explicit strong-coupling interval are checked. Maxwell, nonlinear moment and local reconstruction estimates give spatial covariance budgets for the first two actual discarded steps at large beta. At arbitrary depth, the sum of averages of absolute discarded covariances has a uniform nonspatial budget. An actual Wilson counterexample refutes a depth-uniform lower comparison of generated free energy divided by beta with coarse Wilson action for the anchored block, at fixed physical coarse spacing, even with depth-dependent coupling thresholds. This does not refute spatial rows for transported original marks or a prescribed cutoff trajectory. A block repair or a direct physical-mark estimate is needed; later spatial control, transported means, entrance, all-order analytic closure and continuum reconstruction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its arbitrary-depth variance budget is nonspatial and its uniform action comparison fails. A new Gaussian block decision is proved: the four-rest pivot has geometrically cheap lifts, while full-cell averaging retains Maxwell stiffness with coefficient one at every volume and depth, including common-endpoint connectors. A normalized positive-kernel transport is designed; its nonlinear estimates, entrance, all-order closure and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -541,28 +541,32 @@ For the actual SU(2) ordered-product block map, the formalization proves:
 - A conditional stopping-scale bridge giving physical decay rate
   `m = η / rMax`, with entrance and observable transport as separate inputs.
 
-The current crux is spatial control of discarded covariances and transported
-means under the actual generated measures at weak coupling. The exact
-logarithmic law and its coercive, local Hessian now supply nonlinear inputs
-to v14 Appendix F.3 B2/J.6, including a proved spatial covariance budget on
-the original identity-fiber law through local small-field/large-field
-reconstruction and for its absolute conditional covariance averaged under
-its actual coarse marginal. The second discarded contribution now has its
-own spatial estimate under the actual first generated density. The constants
-are uniform in volume at this fixed depth; their envelope gives no contraction.
-Spatial estimates for transported means and third and later generated scales
-remain obligations. The uniform action comparison refuted above cannot
-supply them. A spatially averaged compact-group block, with its exact measure
-transport established, or a direct physical-mark estimate avoiding that
-comparison is needed. The obstruction is not a general Hessian theorem and
-does not refute a specified `beta(a)` trajectory.
-Uniform analytic cumulant control is also open. The reconstruction uses
-exact normalizer factorization and replica cancellation as well as joint
-tail bounds.
-Nontrivial backgrounds also require control of the quadratic operator. Entrance
-from a weak-coupling cutoff sequence and a nontrivial continuum/OS
-construction remain open. Compact-group strong-coupling transfer gaps and
-site reflection positivity are proved lattice inputs, not a continuum gap.
+The Gaussian block decision is now formal. The four-rest pivot has an exact
+right inverse with squared mass at most `2/3` of the coarse mass per step;
+its generated Maxwell energy cannot dominate a curved coarse field uniformly
+in depth. Full four-dimensional cell averaging instead gives `E(B)<=G_J(B)`
+with coefficient one before volume, depth and field. Every gauge-class fiber
+is nonempty, and common-endpoint connectors preserve the comparison. These
+are variational Maxwell statements. They do not identify a new nonlinear
+Wilson density with a Gaussian.
+
+The next implementation uses a proposed positive normalized SU(2) blocking
+kernel built from full-cell path averages. Its joint law preserves the fine
+marginal and the covariance tower exactly, retaining the field-dependent
+normalizer and conditional covariance. This construction is an analytic
+design, not a new Lean theorem about that kernel. Preservation of the coarse
+Haar reference and reflection positivity require separate checks. The old
+pivot chart's conditional estimates and numerical strong-coupling constants
+do not transfer automatically.
+
+The crux remains spatial control of discarded covariances and transported
+means under actual generated weak-coupling measures, followed by entrance at
+a controlled physical scale. The new Gaussian comparison removes a specific
+block failure. It supplies neither nonlinear iteration nor the weak-to-strong
+trajectory, all-order closure or a nontrivial continuum/OS construction.
+The anchored obstruction does not refute a prescribed `beta(a)` trajectory;
+compact-group strong-coupling gaps and site reflection positivity remain
+proved lattice inputs.
 
 The v14 extraction audit remains relevant: the advertised factor ledgers
 disagree, range alone does not bound an extraction projection, and the
