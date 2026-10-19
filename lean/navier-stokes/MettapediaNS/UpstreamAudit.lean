@@ -50,6 +50,12 @@ import MettapediaNS.CIVActualMeanWeakEquation
 import MettapediaNS.CIVRawCurlForce
 import MettapediaNS.CIVActualCurlForceLimit
 import MettapediaNS.CIVPrelimitWeakEquation
+import MettapediaNS.CIVAxisCutoff
+import MettapediaNS.CIVAxisResidual
+import MettapediaNS.CIVActualLiftBounds
+import MettapediaNS.CIVPrelimitScalarSources
+import MettapediaNS.CIVAxisRemoval
+import MettapediaNS.CIVOriginalScalarResidual
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2569,3 +2575,73 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualCurlForceLimit.actual_force_pairing_tendsto_zero
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualCurlForceLimit.internal_force_pairing_tendsto_zero
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitWeakEquation.weak_equation_and_force_limit_of_actual_extensions
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.Radial
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.Point
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.radialProjection
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.radialProjection_apply
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.radialProjection_norm_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.axisBump
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_le_one
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.scaled_projection_norm
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_eq_one
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_eq_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.tsupport_nearCutoff
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.tsupport_offCutoff
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.exists_jet_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.axisBump_jet_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearCutoff_jet_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.product_jet_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearTest
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.offTest
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearTest_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.offTest_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearTest_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.offTest_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.tsupport_nearTest
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.tsupport_offTest
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.test_split
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisCutoff.nearTest_jet_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.pairing
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.pairing_eq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.pairing_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.second_directional_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.radial_laplacian_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.adjoint_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.pairing_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.axisTube
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.unitVolume
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.unitVolume_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.axisTube_compact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.volume_axisTube
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.integral_abs_le_on_support
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.nearConstant
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.nearConstant_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.near_axis_pairing_abs_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisResidual.uniform_near_axis_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.normalizedRadial_eq_neg_quotient
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.rawDrift_continuous
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.rawDrift_norm
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.coefficientBound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.coefficientBound_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.bounds_of_actual_mean_germs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualLiftBounds.near_axis_bound_of_actual_mean_germs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitScalarSources.axialPairing_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitScalarSources.swirlPairing_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitScalarSources.source_limits_of_actual_mean_germs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisRemoval.pairing_add
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisRemoval.pairing_split
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisRemoval.integral_pairing_split
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAxisRemoval.pairing_tendsto_zero_of_cutoffs
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.scalarObservation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.driftObservation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.divergenceObservation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.scalarObservation_continuous
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.driftObservation_continuous
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.divergenceObservation_continuous
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.joint_source_split
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.through_axis_residual_of_actual_extensions
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVOriginalScalarResidual.exists_original_scalar_residual_family
