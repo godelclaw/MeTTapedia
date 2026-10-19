@@ -527,9 +527,30 @@ through it are preserved on every compact set below that terminal time.
 No independent force, scalar PDE, global energy-profile representation or
 derivative bound for an auxiliary axis-cutoff extension is assumed.
 
-Identification of the actual spatial weak derivatives and limiting curl
-relations, common good-time representatives for comparison, both limiting-
-geometry comparison applications and full-fluid local regularity remain.
+`CIVRawDriftDerivative` transports the actual first spatial jets through
+one local coordinate extension and reuses the existing `4M` operator bound.
+The resulting bound contains no extension threshold or lower radius.
+`CIVRawDerivativeObservations` defines the 25 genuine off-axis derivative
+observations, with measurable zero values on the axis. A continuous
+fixed-representative price gives their finite compact bounds without
+assuming continuity of these derivative observations on the axis.
+`CIVRawDerivativeWeak` proves integration by parts through the axis for
+each coordinate and derivative. The differentiated cutoff is paid by the
+four-dimensional radial tube volume, giving a sufficient `O(epsilon^2)`
+near-axis estimate. Integrability is proved before removing that cutoff.
+
+`CIVActualDriftDerivative.actual_drift_derivative_bound_of_mean_germs`
+derives the bound `4 C (1+b^(-2))` on `t <= -b < 0` from the original
+mean's full C2 data and the same representative germs. The actual zero
+radial-velocity trace pays `B = -V/R`. One eventual prefix covers all
+25 observations, points and times on the fixed cylinder, independently
+of radius. Its companion `actual_derivative_identity` concludes their
+genuine spatial weak derivative identities through the axis.
+
+Compatible extraction of these actual spatial derivative observations
+on a refinement of the same scalar/drift sequence, limiting curl relations,
+common good-time representatives for comparison, both limiting-geometry
+comparison applications and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
