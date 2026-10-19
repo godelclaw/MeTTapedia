@@ -6291,3 +6291,43 @@ python3 tools/fourcolor/classical/audit_capped_triangle_strip.py \
 
 The separate Lean leaf gate is
 `lake build MettapediaFourColor.TriangleStripTransportObstructionAudit`.
+
+### Retaining the cap choice does not make both choices available
+
+[TriangleStripCapSelectionObstruction](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleStripCapSelectionObstruction.lean)
+rules out a stronger repair premise: reaching a boundary that admits two
+different cap colours. One colour-counting argument works for any graph
+whose cap meets the first three consecutive boundary vertices. Two cap
+choices require the first and third boundary colours to agree. An exterior
+chord between those vertices prevents this in every exterior colouring.
+Both source presentations, configurations 7 and 13, consume this argument.
+
+The nine-port example is an actual planar triangulated disk. Its cyclic
+rotation, facial boundary, triangular inner faces and Kempe closure are
+proved in Lean. It has a complete colouring compatible with configuration 7.
+Nevertheless, no repair against that exterior reaches the stronger domain,
+even if the entire exterior colouring changes. The obstruction is therefore
+not a failure of one arbitrary colour choice. It does not refute full strip
+repair, end-extension with coupled choices, or a theorem with stronger
+minimal-counterexample hypotheses.
+
+The [small replay receipt](strip-cap-selection-obstruction.json) also retains
+two parent witnesses with the same whole boundary and different cap colours.
+Their possible ordinary-growth output traces are disjoint. This prevents
+reconstructing a selected parent witness from its boundary alone; it does
+not prevent an exact boundary relation from retaining all witness fibres.
+The source bridge, gluing into a triangulated sphere and this memory test
+are independent program checks. No colouring or matching table is stored.
+
+The nine-root audit excludes the complete theorem and original repair
+certificates. The unconditional ledger remains **633 / 629 / 32**. This is
+a counterexample to the stronger premise, not a new family reduction.
+
+```sh
+python3 tools/fourcolor/classical/audit_strip_cap_selection.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/strip-cap-selection-obstruction.json
+```
+
+The corresponding leaf gate is
+`lake build MettapediaFourColor.TriangleStripCapSelectionObstructionAudit`.
