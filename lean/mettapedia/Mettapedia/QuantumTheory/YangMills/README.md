@@ -1720,6 +1720,31 @@ Local epsilon<=1/4096 keeps all center norms at least one half and gives
 The packets are `currentYangMillsAveragedCurvature_packet` and
 `currentYangMillsAveragedLocalNormalizer_packet`.
 
+The same curvature module proves `coherent_energy_le`: the quaternion mean
+of complete translated holonomies has chord energy at most fine Wilson
+action, with coefficient one and no small-field premise. It is a proxy;
+the signed correction from polar link normalization has not been controlled
+by the dissipated energy.
+
+[SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean) gives an
+unconditional nonlinear all-history bound. With J=j+1 kernels, alpha>0,
+theta>0 and retained action at least theta,
+
+```
+c(alpha,theta) = alpha/(alpha+64)*min(theta/4,2^(-34)) > 0
+H_J >= c(alpha,theta)/J^3
+```
+
+The coefficient precedes volume, depth, both fields and every actual soft
+history. Vanishing path means are included. The actual attained minimum
+has the same bound, and `not_exponentially_cheap` excludes R*q^j histories
+for 0<q<1 even when volume varies with depth. For the actual generated
+ratio there exists B(alpha,theta,n,j), before every retained field V, with
+`G_beta(V)/beta>=c/(2*J^3)` for beta>=B and S(V)>=theta. B still follows
+volume and depth. The cubic loss does not give depth-independent stability.
+The packets are `currentYangMillsAveragedCoercivity_packet` and
+`currentYangMillsAveragedPolynomialFreeEnergy_packet`.
+
 [SU2WilsonAveragedJets.lean](SU2WilsonAveragedJets.lean) identifies actual
 rescaled polar-path tangents and the leading classical cost of every fixed
 finite soft history, with the Gaussian rate alpha/(alpha+32). An exact
