@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -77,14 +77,15 @@ this block decision.
 
 Complete-cell SU(2) path averages now have an exact normalized stochastic
 transport, including generated measures, all finite histories and every
-conditional-covariance term. Lean proves the actual path derivative, the full normalized Hessian at
-the trivial background, its volume-uniform quotient gap and a soft
-Gaussian history estimate uniform in depth. The nonlinear theory retains the field-dependent
-normalizers. A constant noncommuting example rules out a Maxwell-only
-upper comparison; an exact homogeneous construction instead retains its
-quartic Wilson action between depth-independent factors $19/24$ and $1$.
-That construction is nonzero at every depth, but concerns selected classical
-histories, not the integrated generated law. General nonlinear stability
+conditional-covariance term. Its actual path derivative, normalized quadratic
+gap and soft Gaussian history comparison are checked. Nonlinear estimates
+retain the field-dependent normalizers and the ordered cube Bianchi
+constraint. At each fixed volume and depth, the normalized generated free
+energy converges to the exact classical history minimum. A verified Gaussian
+flat-holonomy calculation nevertheless warns that identity-reference entropy
+needs separate control. Selected nonlinear homogeneous histories retain
+their quartic Wilson action, while a noncommuting example rules out a
+Maxwell-only upper comparison. General nonlinear stability
 and spatial estimates under the new conditional laws remain open, followed
 by weak-to-strong entrance, all-order closure and continuum construction.
 Earlier extraction audits and numerical diagnostics remain in appendices.
@@ -2167,6 +2168,75 @@ cannot replace a threshold chosen before volume in a nonlinear stability
 theorem. Uniform control of minimizing histories and of the entropy relative
 to $W_J(1)$ remains necessary.
 
+\paragraph{The exact pointwise variational limit.}
+Let $F_J(V)=\min_h H_J(V,h)$. Compactness gives an actual minimizing
+history. In \ymlean{SU2WilsonAveragedLimit}, Lean proves, for each fixed
+volume, positive depth, $\alpha\geq0$ and terminal field,
+\begin{equation}\label{eq:averaged-variational-limit}
+ \lim_{\beta\to\infty}\frac{G_{J,\beta}(V)}\beta=F_J(V),\qquad
+ F_J(1)=0,\qquad F_J(V)\geq0.
+\end{equation}
+Both the finite-temperature generated free energy and the minimum are
+gauge invariant. The proof bounds the full relative partition function
+above by $e^{-\beta F_J(V)}$ and below by the integral on a neighborhood of
+a minimizing history, retaining the exact kernel correction. Its thresholds
+come after volume, depth and field. This limit supplies neither a
+volume-uniform threshold nor the order-one Haar entropy prefactor.
+
+\paragraph{A Gaussian warning about identity-reference entropy.}
+On the coarse torus of side three, set $V_0=e^{\mathbf i\pi/6}$ and
+$V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
+the constant direction-zero links $e^{\mathbf i\pi/12}$ and
+$e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
+aligned flat history of zero classical cost. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+retains all generated Schur complements and all $49$ free group directions
+per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
+rational multiples of $\pi$ as inputs, certifies the charged Gaussian
+log-determinant difference
+\[
+ -\frac{11}{250}<D_{2,64/3}<-\frac1{25},\qquad
+ D_{2,64/3}=-0.0430305579389\ldots .
+\]
+The result is reproduced at $192$ and $256$ bits. The neutral color cancels.
+If the separate nonlinear Haar Laplace prefactor is identified with this
+Gaussian coefficient, the density ratio tends to $e^{-D}>1$. Since
+$S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
+at this calibration, despite the zero leading variational limit.
+Its analytic identification for this nonlinear history law and its formal
+proof remain separate obligations.
+
+The same certified example at $\alpha=4$ instead gives
+$2/25<D_{2,4}<9/100$. Thus this test does not reject the kernel family.
+Taking the hard constraint at depth one, while retaining its linear coarea
+Jacobian, gives $-4/5<D_{1,\mathrm{hard}}<-3/5$ at $160$ and $224$ bits;
+that Jacobian does not remove this Gaussian correction. These are verified
+finite Gaussian calculations, not a nonlinear cheap-history family or a
+uniform nonlinear theorem. The source and adjacent result file give the
+complete calculation and its scope.
+
+\paragraph{Nonlinear curvature compatibility.}
+\ymlean{WilsonBianchi} uses the six actual cube plaquettes, parallel
+transported to a common vertex and with explicit orientations. Their
+ordered group product is exactly one. Let $\mathcal B_U(x;\mu,\nu,\rho)$
+be the sum of their imaginary quaternion parts, with inverse faces carrying
+the opposite sign. Lean proves
+\[
+ \|\mathcal B_U(x;\mu,\nu,\rho)\|
+       \leq6\sum_{p\in\partial\mathrm{cube}}V_p(U).
+\]
+For every $\varepsilon\geq0$, before volume and field, if every plaquette
+potential is at most $\varepsilon$, then for each $\mu<\nu<\rho$,
+\begin{equation}\label{eq:nonlinear-bianchi-budget}
+ \sum_x\|\mathcal B_U(x;\mu,\nu,\rho)\|^2
+       \leq1296\varepsilon S(U).
+\end{equation}
+The transports use $U$ itself, without a logarithm or a commuting-field
+substitution. This is an actual lattice compatibility estimate, distinct
+from the symbolic Bianchi rows in the appendices. It does not assert a
+curvature-response contraction or show that minimizing histories satisfy
+the small-plaquette premise.
+
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
 
@@ -2326,6 +2396,11 @@ family of Theorem~\ref{thm:averaged-homogeneous} do not discharge that
 general spatial-history obligation. Reflection compatibility and
 spatial reference-interaction bounds remain separate. The exact covariance
 tower supplies no analytic spatial bound by itself.
+The pointwise limit \eqref{eq:averaged-variational-limit} and the curvature
+compatibility bound \eqref{eq:nonlinear-bianchi-budget} do not supply
+these uniform estimates. Flat-holonomy entropy, including the calibrated
+Gaussian warning above, must be controlled rather than absorbed into an
+unstated constant.
 
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial bounds, actual identity-fiber physical moments and
@@ -2468,7 +2543,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/abdac59a74240151d2b845a250b04b12d2197fa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{abdac59a7}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{bbf2ce07a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2502,7 +2577,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2658,7 +2733,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2720,6 +2795,12 @@ field.
 \path{jointCost_error}, \path{historyCost_error} and
 \path{tendsto_kernel_correction_zero}. The matching packets retain every
 intermediate curvature cost and the center-length hypothesis.
+\ymlean{SU2WilsonAveragedLimit} proves \path{tendsto_generatedFreeEnergy_div},
+\path{minimumAction_one} and \path{minimumAction_gauge} for the attained
+classical minimum. \ymlean{WilsonBianchi} proves \path{product_orientedFaces},
+\path{covariant_bianchi_error} and \path{covariant_bianchi_squared_sum_le}
+for actual transported plaquettes. The interval diagnostic above is
+program checked and is not part of the Lean axiom audit.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -2729,7 +2810,9 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audits inspected all $718$ declarations
+pass. The latest exhaustive audits inspected all $32$ declarations in the
+variational-limit leaf and all $37$ in the Bianchi leaf. The preceding
+audits inspected all $718$ declarations
 originating in the normalizer and expanded flat-background leaves and both
 affected proof-state modules, and all $9$ in the rooted gauge reduction.
 The preceding flat-background update inspected $721$ in four modules;
@@ -2839,6 +2922,13 @@ Haar normalizer of a soft gauge kernel. Their type-I central-path/staple
 and type-II smeared averages differ from the sixteen-path mean here.
 Their classical fixed-point equation assumes the fixed-point action;
 it does not prove uniform convergence from Wilson action.
+Bietenholz and Wiese \cite{bietenholz-wiese}, Section~3, derive free-gluon
+covariances and their gauge projection for averaged straight paths with
+Gaussian auxiliary constraints. Their optimized two-dimensional locality
+uses two noise parameters; at block factor two these are $1/8$ and
+$-1/128$. Their noise covariance parameter is not the precision $\alpha$
+used here. The free theory and its numerical four-dimensional locality
+comparison supply no compact nonlinear stability or Haar prefactor theorem.
 DeGrand, Hasenfratz and Zhu \cite{degrand-instantons}, equation~(4), use
 the same norm-minus-pairing classical penalty for a different block.
 A topological instanton bound for a presumed fixed-point action is not a
@@ -2935,6 +3025,12 @@ from tunneling}, Ann. Phys. \textbf{174} (1987), 299--371.
 T.~DeGrand, A.~Hasenfratz, P.~Hasenfratz and F.~Niedermayer,
 \emph{The classically perfect fixed point action for SU(3) gauge theory},
 \href{https://arxiv.org/abs/hep-lat/9506030}{hep-lat/9506030} (1995).
+
+\bibitem{bietenholz-wiese}
+W.~Bietenholz and U.-J.~Wiese,
+\emph{Perfect Lattice Actions for Quarks and Gluons},
+Nucl. Phys. B \textbf{464} (1996), 319--352,
+\href{https://arxiv.org/abs/hep-lat/9510026v2}{hep-lat/9510026v2}.
 
 \bibitem{degrand-instantons}
 T.~DeGrand, A.~Hasenfratz and D.~Zhu,
@@ -4041,7 +4137,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/abdac59a74240151d2b845a250b04b12d2197fa0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/bbf2ce07a05cc64f79e38240e864cf99dfac39f7/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

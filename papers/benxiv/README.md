@@ -593,6 +593,23 @@ separate.
 The old pivot chart's conditional estimates and strong-coupling constants
 do not transfer automatically.
 
+The actual averaged chain now has a proved pointwise zero-temperature limit:
+at each fixed finite volume, depth and retained field, `G_beta/beta` tends
+to the attained nonlinear history minimum. Its thresholds remain dependent
+on those data. An actual ordered cube Bianchi identity gives the local
+quadratic compatibility bound and the volume-uniform squared error
+`1296*epsilon*S(U)` per ordered direction triple when all plaquette potentials
+are at most epsilon. Neither result proves depth-uniform nonlinear stability.
+
+A reproducible Arb/Acb Gaussian calculation identifies a separate
+normalization warning at a flat toron: the charged log-determinant difference
+at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the
+same alpha=4 case is in `(2/25,9/100)`. The hard Gaussian constraint retains
+its coarea Jacobian and has a negative correction as well. Identifying these
+coefficients with nonlinear Haar prefactors remains an analytic and formal
+obligation. These tests do not supply a nonlinear counterexample or a
+uniform positive theorem.
+
 The crux remains spatial control of discarded covariances and transported
 means under actual generated weak-coupling measures, followed by entrance at
 a controlled physical scale. The new Gaussian comparison removes a specific

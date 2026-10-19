@@ -1580,6 +1580,14 @@ free group variables and every generated interaction. Gauge invariance of
 the generated density persists at every finite iteration. Marks enter the
 reduced integral only when they satisfy its invariance hypothesis.
 
+[SU2WilsonAveragedLimit.lean](SU2WilsonAveragedLimit.lean) proves the exact
+leading variational limit of the actual normalized chain. For alpha>=0,
+each fixed finite volume, positive depth and retained field satisfy
+`G_beta(V)/beta -> min_h H(V,h)`. The minimum is attained, nonnegative,
+zero at the identity and gauge invariant. Finite-temperature free energy is
+also gauge invariant. The thresholds in this limit come after volume, depth
+and field; there is no volume-uniform threshold or Haar entropy prefactor.
+
 
 ### Soft averaged histories and the nonlinear homogeneous sector
 
@@ -1673,3 +1681,33 @@ allowed; `currentYangMillsAveragedFlatKernel_packet` records the finite-s
 formula. The statements concern the charged tangent sector of constant flat
 backgrounds; they do not extend the full finite-s normalized conditional gap,
 prove a nonlinear neighborhood or establish an integrated history barrier.
+
+### Nonlinear lattice curvature compatibility
+
+[WilsonBianchi.lean](WilsonBianchi.lean) proves that the six oriented actual
+cube plaquettes, transported to a common vertex in the specified order,
+have product one. Their summed imaginary quaternion parts have norm at most
+six times the sum of the six original Wilson potentials. If every plaquette
+potential is at most epsilon>=0, then for every fixed ordered direction
+triple, `sum_x norm(covariantDefect U x)^2<=1296*epsilon*S(U)`. The constant
+precedes volume and field. The transports use U itself; no logarithm or
+commuting substitution is made. This is a nonlinear compatibility estimate,
+not a curvature-response contraction or a lower bound on history action.
+
+### The Gaussian normalization diagnostic
+
+The [interval program](../../../../../tools/yang-mills/averaged_gaussian_diagnostic.py)
+and [results](../../../../../tools/yang-mills/averaged_gaussian_results.json)
+retain every generated Gaussian Schur complement and all forty-nine free
+directions per cell. At depth two and coarse side three, the flat toron
+with direction-zero link exp(i*pi/6) has charged log-determinant difference
+`-11/250<D<-1/25` from the identity at alpha=64/3. Arb/Acb reproduces this
+bracket at 192 and 256 bits from exact rational multiples of pi. The same
+example at alpha=4 has `2/25<D<9/100`, certified at 192 bits.
+
+The hard-constraint one-step calculation retains its linear coarea Jacobian
+and gives `-4/5<D<-3/5` at 160 and 224 bits. These are finite Gaussian
+coefficients. The nonlinear Haar Laplace prefactor, a uniform statement over
+flat fields and a nonlinear cheap-history family are not supplied. In
+particular the negative calibration test does not reject every alpha, and
+the positive alpha=4 example does not prove nonlinear stability.
