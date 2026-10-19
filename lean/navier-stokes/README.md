@@ -462,9 +462,23 @@ representative family before any test or cutoff is chosen. All prelimit
 pairings are finite. No independent scalar equation, prescribed force,
 terminal extension or global energy-coordinate representation is assumed.
 
-Identification of actual compactness limits and their weak divergence,
-both limiting-geometry comparison applications and full-fluid local
-regularity remain formal steps. Radial diffusion survives while axial
+`CIVRawWeakDivergence` removes the axis for the actual spatial
+weak-divergence identity against compact C1 tests. The cutoff derivative
+sees only the radial drift `-B X`: its factor `X` pays the inverse cutoff
+scale, giving the bound `2 C_bump |B|`. A compact continuous majorant
+justifies dominated convergence. No additional fluid or force derivative
+is required.
+`CIVPrelimitWeakDivergence` derives both spatial and space-time identities
+for the same original-fluid representatives and the same trace `-2B`.
+One eventual index prefix covers all times and compact C1 tests in a
+fixed cylinder. Fubini is applied only after proving integrability.
+These identities are localized to the original-fluid agreement region;
+the representatives need not be incompressible outside it.
+
+Identification of compatible actual compactness limits and their products,
+the limiting weak-divergence identity, both limiting-geometry comparison
+applications and full-fluid local regularity remain formal steps.
+Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
