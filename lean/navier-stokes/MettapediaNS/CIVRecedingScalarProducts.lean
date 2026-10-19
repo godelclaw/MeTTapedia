@@ -53,6 +53,20 @@ theorem ae_tendsto_timeExtension {T : ℝ} {f : ℕ → Profile}
   have hz := (hlim {z} isCompact_singleton).tendsto_at (mem_singleton z)
   simpa [timeExtension, hKT p hp, z] using hz
 
+/-- The same compact scalar limit retains the sharp original eventual
+bound, with no increase caused by the discarded finite prefix. -/
+theorem ae_abs_le_timeExtension {T : ℝ} {f : ℕ → Profile}
+    {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ} (hσ : StrictMono σ)
+    (hlim : ∀ S, IsCompact S →
+      TendstoUniformlyOn (fun n p => f (σ n) p.1) q atTop S)
+    {K : Set ProfilePoint} (hK : IsCompact K) (hKT : ∀ p ∈ K, p.1 ≤ T)
+    (M : ℝ≥0) (hb : ∀ᶠ n in atTop, ∀ p ∈ K, |f n p| ≤ M) :
+    ∀ᵐ p ∂volume.restrict K, |timeExtension q p| ≤ M := by
+  filter_upwards [ae_tendsto_timeExtension hlim hK hKT,
+    ae_restrict_mem hK.measurableSet] with p hp hk
+  exact le_of_tendsto hp.abs
+    ((hσ.tendsto_atTop.eventually hb).mono (fun n hn => hn p hk))
+
 theorem memLp_timeExtension {T : ℝ} {f : ℕ → Profile}
     {q : C(AncientDomain T, ℝ)} {σ : ℕ → ℕ} (hσ : StrictMono σ)
     (hlim : ∀ S, IsCompact S →

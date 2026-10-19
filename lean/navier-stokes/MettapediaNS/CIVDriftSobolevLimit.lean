@@ -22,19 +22,20 @@ open scoped Topology ContDiff NNReal
 
 /-- Countably many cylinder bounds with the SAME constants give global
 spatial slice bounds. Fubini retains all observation indices at once. -/
-theorem ae_slice_bounds_of_cylinders {ι : Type*} [Countable ι]
+theorem ae_slice_bounds_of_cylinders {ι E : Type*} [Countable ι]
+    [MeasurableSpace E] {μ : Measure E} [SFinite μ]
     {I : Set ℝ} (hI : MeasurableSet I)
-    (J : ℕ → Set ℝ) (K : ℕ → Set LiftSpace)
-    (hcover : ∀ t ∈ I, ∀ x : LiftSpace, ∃ k, t ∈ J k ∧ x ∈ K k)
-    (v : ι → (ℝ × LiftSpace) → ℝ) (C : ι → ℝ≥0)
-    (hb : ∀ k i, ∀ᵐ p ∂volume.restrict (J k ×ˢ K k), |v i p| ≤ C i) :
-    ∀ᵐ t ∂volume.restrict I, ∀ᵐ x : LiftSpace, ∀ i, |v i (t, x)| ≤ C i := by
-  have hk (k : ℕ) (i : ι) : ∀ᵐ p : ℝ × LiftSpace,
+    (J : ℕ → Set ℝ) (K : ℕ → Set E)
+    (hcover : ∀ t ∈ I, ∀ x : E, ∃ k, t ∈ J k ∧ x ∈ K k)
+    (v : ι → (ℝ × E) → ℝ) (C : ι → ℝ≥0)
+    (hb : ∀ k i, ∀ᵐ p ∂((volume : Measure ℝ).prod μ).restrict (J k ×ˢ K k), |v i p| ≤ C i) :
+    ∀ᵐ t ∂volume.restrict I, ∀ᵐ x ∂μ, ∀ i, |v i (t, x)| ≤ C i := by
+  have hk (k : ℕ) (i : ι) : ∀ᵐ p ∂(volume : Measure ℝ).prod μ,
       p ∈ J k ×ˢ K k → |v i p| ≤ C i := ae_imp_of_ae_restrict (hb k i)
-  have hall : ∀ᵐ p : ℝ × LiftSpace, ∀ k i,
+  have hall : ∀ᵐ p ∂(volume : Measure ℝ).prod μ, ∀ k i,
       p ∈ J k ×ˢ K k → |v i p| ≤ C i :=
     ae_all_iff.2 fun k => ae_all_iff.2 (hk k)
-  change ∀ᵐ p ∂(volume : Measure ℝ).prod (volume : Measure LiftSpace),
+  change ∀ᵐ p ∂(volume : Measure ℝ).prod μ,
     ∀ k i, p ∈ J k ×ˢ K k → |v i p| ≤ C i at hall
   filter_upwards [ae_restrict_of_ae (Measure.ae_ae_of_ae_prod hall),
     ae_restrict_mem hI] with t ht htI

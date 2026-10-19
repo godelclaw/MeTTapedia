@@ -700,11 +700,31 @@ radial diffusion. `CIVActualRecedingLimit.original_receding_joint_limit`
 obtains that equation, compatible drift and rows, compact scalar limit
 and uniform remote-past decay from the original unforced fluid with the
 same source hypotheses. No independent limiting equation or derivative
-matrix is supplied. Spatial Sobolev reconstruction on common time slices
-and application of comparison are still required before scalar vanishing
-can be concluded.
+matrix is supplied.
+`CIVRecedingDriftReconstruction` reconstructs the two components and the
+actual derivative matrix, retaining finite operator bounds and its true
+trace. `CIVRecedingSobolevSlices` derives one common set of Sobolev time
+slices for every spatial direction and test. A countable cylinder cover
+retains these rows on the full translated plane.
+`CIVRecedingHilbertCoordinates` transports those same fields and the
+actual Haar measure to a two-dimensional Hilbert space. The matrix is
+conjugated, its trace is preserved, and only the single radial diffusion
+vector is transported.
+`CIVRecedingComparisonInputs` supplies the existing Sobolev comparison
+contract and proves that its selected divergence is zero from the same
+actual rows. `CIVRecedingComparisonEquation` establishes integrability
+of the compact pairings before Fubini and identifies the transported
+adjoint equation with that selected divergence.
+`CIVRecedingScalarVanishing` applies partial-diffusion comparison and the
+original uniform past-smallness to the same scalar; continuity recovers
+all spatial points and the negative upper-time trace.
+`CIVActualRecedingComparison.original_receding_scalar_vanishes` derives
+compact-uniform convergence of the actual translated numerators to zero
+from the unchanged original-fluid hypotheses. No comparison inequality,
+independent drift, assigned matrix, scalar equation or extra decay is
+assumed.
 
-The receding-axis comparison and reconstruction, conversion to the full
+Quantitative receding meridional reconstruction, conversion to the full
 geometric smallness statement, and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
