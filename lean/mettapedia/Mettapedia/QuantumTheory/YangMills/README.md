@@ -1552,3 +1552,38 @@ The consumer packets are `currentYangMillsAveragedZeroCenter_packet`,
 `currentYangMillsAveragedHistoryCost_packet` and
 `currentYangMillsAveragedHistoryWitness_packet`. These results do not prove
 depth-uniform nonlinear stability or a volume-uniform coupling threshold.
+
+
+### Soft averaged histories and the nonlinear homogeneous sector
+
+[MaxwellAveragedSoft.lean](MaxwellAveragedSoft.lean) pays every squared
+block mismatch in an arbitrary finite real anchored-path history:
+`alpha/(alpha+32)*E(coarse)<=E(finest)+alpha*sum(mismatch^2)` for alpha>0.
+The coefficient precedes volume, depth and history, and is `2/5` at
+alpha=64/3. All three linearized colors have the same rate. The proof keeps
+coarse connector gradients explicit and uses the full-cell mass contraction
+`1/4`, the geometric error budget `4/3` and `E<=24*mass`.
+
+[SU2WilsonQuarticModes.lean](SU2WilsonQuarticModes.lean) proves
+`not_maxwell_upper_comparison`: every positive link-logarithm ball contains
+constant noncommuting fields with zero linear Maxwell curl and positive
+Wilson action. Their `(0,1)` plaquette potential is exactly `2*sin(t)^4`.
+A nonlinear proof must retain this quartic sector.
+
+[SU2WilsonAveragedHomogeneous.lean](SU2WilsonAveragedHomogeneous.lean)
+computes the actual ordered sixteen-path mean on homogeneous fields as four
+shared conjugation averages applied to `u_mu^2`. It constructs actual
+Haar-history configurations for every positive depth J when the finest
+link potentials are at most `4^(-J)/32`. All leading soft penalties vanish,
+and `19/24*Sfinest<=Scoarse<=Sfinest`. Both constants precede volume and
+depth; every intermediate small-link condition is proved. An explicit
+noncommuting family retains `Scoarse>=19*card(Site 4 n)/49152>0` uniformly.
+
+The matching packets are `currentYangMillsAveragedSoftHistory_packet`,
+`currentYangMillsAveragedHomogeneous_packet` and
+`currentYangMillsAveragedNonzeroHistory_packet`. The nonlinear statements
+construct a terminal field and require a depth-dependent fine-link radius;
+they do not cover all prescribed small-plaquette terminal fields or arbitrary
+spatial histories. The homogeneous family has Haar measure zero. Its zero
+leading soft penalty does not remove finite-beta kernel corrections, prove
+a generated free-energy lower bound or supply a volume-uniform threshold.

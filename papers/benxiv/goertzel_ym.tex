@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -75,18 +75,18 @@ connectors preserve the coefficient one and every coarse gauge-class fiber
 is nonempty. Independent Fourier diagnostics through depth six agree with
 this block decision.
 
-For complete-cell SU(2) path averages, Lean now verifies a normalized
-positive kernel, its gauge covariance, the joint probability law and its
-exact fine and coarse marginals. Every finite stochastic chain preserves
-partitions and transported expectations, retaining the full conditional
-covariance and a depth-independent nonspatial variance budget. The
-field-dependent normalizer and the generated Haar-reference interaction
-remain explicit. Lean also computes the actual three-color path derivative
-and proves a volume-uniform Maxwell-plus-block gap. Nonlinear one-step
-zero-center costs and exact finite-history classical witnesses are checked;
-they do not supply depth-uniform stability or spatial control under the new laws.
-These remain analytic tasks,
-followed by weak-to-strong entrance, all-order closure and continuum construction.
+Complete-cell SU(2) path averages now have an exact normalized stochastic
+transport, including generated measures, all finite histories and every
+conditional-covariance term. Lean proves the actual path derivative, its
+volume-uniform Maxwell-plus-block gap and a soft Gaussian history estimate
+uniform in depth. The nonlinear theory retains the field-dependent
+normalizers. A constant noncommuting example rules out a Maxwell-only
+upper comparison; an exact homogeneous construction instead retains its
+quartic Wilson action between depth-independent factors $19/24$ and $1$.
+That construction is nonzero at every depth, but concerns selected classical
+histories, not the integrated generated law. General nonlinear stability
+and spatial estimates under the new conditional laws remain open, followed
+by weak-to-strong entrance, all-order closure and continuum construction.
 Earlier extraction audits and numerical diagnostics remain in appendices.
 No continuum mass-gap theorem is claimed.
 \end{abstract}
@@ -2059,6 +2059,83 @@ cannot replace a threshold chosen before volume in a nonlinear stability
 theorem. Uniform control of minimizing histories and of the entropy relative
 to $W_J(1)$ remains necessary.
 
+\subsection{Soft Gaussian histories and a nonlinear benchmark}
+\label{sec:averaged-homogeneous}
+
+The quadratic comparison also tolerates soft errors at every scale.
+For a real anchored-path history $A_J,\ldots,A_0$, let
+$e_i=A_{i-1}-Q_aA_i$. For every $\alpha>0$,
+\begin{equation}\label{eq:averaged-soft-history}
+ \frac{\alpha}{\alpha+32}E(A_0)
+ \leq E(A_J)+\alpha\sum_{i=1}^J\|e_i\|_2^2.
+\end{equation}
+The rate precedes volume, depth and history; at $\alpha=64/3$ it is $2/5$.
+The statement holds simultaneously for the three linearized colors.
+In \ymlean{MaxwellAveragedSoft}, the complete-cell average contracts link
+squared mass by $1/4$. Thus propagated errors have mass at most
+$(\sum_{k<J}4^{-k})\sum_i\|e_i\|_2^2\leq(4/3)\sum_i\|e_i\|_2^2$.
+Coarse connector terms remain explicit gradients and do not change curl.
+The counting bound $E(A)\leq24\|A\|_2^2$ completes the proof.
+This is a quadratic theorem; it does not bound nonlinear Wilson histories.
+
+That distinction is necessary even arbitrarily near the identity.
+Take spatially constant logarithms $A_0=t\mathbf i$, $A_1=t\mathbf j$,
+$A_2=A_3=0$. Every linear Maxwell curl vanishes, whereas an actual
+$(0,1)$ Wilson plaquette has potential $2\sin^4t>0$ for $0<t<\pi$.
+\ymlean{SU2WilsonQuarticModes} therefore refutes, on every positive-radius
+link-logarithm ball, any finite upper comparison of Wilson action with the
+sum of the three linear Maxwell energies. Noncommutative contact terms
+cannot be discarded from a nonlinear argument.
+
+The homogeneous part admits an exact positive benchmark. Write
+$u_\mu$ for four constant unit quaternions and
+\[
+ \mathcal E_u(p)=\tfrac12(p+upu^*),\qquad
+ \mathcal F=\mathcal E_{u_0}\circ\mathcal E_{u_1}
+             \circ\mathcal E_{u_2}\circ\mathcal E_{u_3},\qquad
+ P=\prod_{\mu=0}^3(\operatorname{Re}u_\mu)^2.
+\]
+The actual ordered sixteen-path mean is $M_\mu=\mathcal F(u_\mu^2)$.
+Quaternion algebra, without rearranging the frame order, proves
+\[
+ P^2|[p,q]|^2\leq|[\mathcal Fp,\mathcal Fq]|^2\leq P|[p,q]|^2.
+\]
+For fine link potentials at most $\varepsilon\leq1/32$, normalization of
+$M_\mu$ gives an aligned homogeneous output with link potentials at most
+$4\varepsilon$ and four-dimensional action ratio between
+$1-20\varepsilon$ and $1$.
+
+\begin{theorem}[Constructed homogeneous histories; Lean]
+\label{thm:averaged-homogeneous}
+Fix a positive depth $J$ and any coarse torus. Every homogeneous finest
+field with $V(u_\mu)\leq4^{-J}/32$ has an actual aligned history ending at
+a homogeneous field $v$ such that
+\[
+ H_J(v,h)=S(u)\quad\hbox{for every real }\alpha,\qquad
+ \frac{19}{24}S(u)\leq S(v)\leq S(u).
+\]
+All intermediate link potentials are at most $1/32$, and every leading
+soft mismatch is zero. For the explicit finest family
+$u_0=\exp(2^{-J}\mathbf i/4)$, $u_1=\exp(2^{-J}\mathbf j/4)$,
+$u_2=u_3=1$, the constructed output satisfies
+\[
+ S(v)\geq\frac{19}{49152}|\Lambda_{\mathrm{coarse}}|>0.
+\]
+The energy constants are independent of volume and depth.
+\end{theorem}
+
+The proof in \ymlean{SU2WilsonAveragedHomogeneous} constructs every
+intermediate field in the existing Haar-history space. The one-step losses
+sum to at most $20(1/32)\sum_{i\geq1}4^{-i}=5/24$; they are not replaced
+by a fixed factor raised to the depth. The finest input radius shrinks
+with the physical scale. The result constructs a terminal field; it does
+not prescribe every small-plaquette terminal field or control arbitrary
+spatial histories. This homogeneous family has Haar measure zero.
+Its zero leading soft cost does not remove the finite-$\beta$ normalizer
+correction in \eqref{eq:averaged-history-sandwich}, and supplies no
+integrated free-energy lower bound. General minimizing-history regularity
+and relative entropy control remain the nonlinear stability problem.
+
 \section{The stopping scale in physical units}\label{sec:physical}
 
 Fix a cutoff label $k$, spacing $a_k>0$, coupling $\beta_k\geq0$ and finite
@@ -2134,7 +2211,10 @@ gap with its correct gauge kernel are proved in
 Theorem~\ref{thm:averaged-conditional-gap}. Identify the complete finite-$s$
 Hessian, then establish depth-uniform classical
 stability for small and large coarse fields, controlling the normalizer,
-backgrounds and the zero-average region. Reflection compatibility and
+backgrounds and the zero-average region. The soft Gaussian history bound
+\eqref{eq:averaged-soft-history} and the constructed nonlinear homogeneous
+family of Theorem~\ref{thm:averaged-homogeneous} do not discharge that
+general spatial-history obligation. Reflection compatibility and
 spatial reference-interaction bounds remain separate. The exact covariance
 tower supplies no analytic spatial bound by itself.
 
@@ -2279,7 +2359,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/043bf2a2c234591cf5239c261295dddb51c83d8d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b7d2bd099}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2313,7 +2393,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2469,7 +2549,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2502,7 +2582,15 @@ logarithmic normalizer correction. \ymlean{SU2WilsonAveragedLaplace} proves
 \path{integral_historyKernel}, \path{historyCost_bounds} and
 \path{exists_threshold_generatedFreeEnergy_le}. Its
 \path{not_uniform_barrier_of_cheap_history} requires a supplied cheap family.
-The three corresponding ProofState packets preserve this quantifier order.
+The corresponding ProofState packets preserve this quantifier order.
+\ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
+including all intermediate soft errors. \ymlean{SU2WilsonQuarticModes}
+proves \path{not_maxwell_upper_comparison}.
+\ymlean{SU2WilsonAveragedHomogeneous} proves \path{mean_constant},
+\path{exists_uniform_aligned_history} and
+\path{exists_nonzero_uniform_history}. Its two packets retain the shrinking
+finest input radius and the constructed, rather than prescribed, terminal
+field.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -2512,11 +2600,12 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $757$ declarations
-originating in the two nonlinear cost/history modules and the two affected
-proof-state modules. The preceding kernel and derivative/gap update audited
-$930$ declarations in its nine modules. The recursive axiom union is exactly \path{propext},
-\path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
+pass. The latest exhaustive audit inspected all $829$ declarations
+originating in the soft Maxwell, quartic calibration and homogeneous
+history leaves and both affected proof-state modules. The preceding exact
+cost/history update audited $757$ declarations in four modules; the kernel
+and derivative/gap update audited $930$ in nine. The recursive axiom union
+is exactly \path{propext}, \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
 decision audited $747$ declarations in five affected modules; the earlier
 anchored-depth update audited $3127$ declarations in nine modules.
 These are stated audit scopes, not a new audit of every historical
@@ -2612,7 +2701,24 @@ proved separately with volume preceding arbitrarily large coupling. Their
 traced imaginary-plaquette source also differs from our real Wilson energy;
 for fundamental $\mathrm{SU}(2)$ that traced imaginary observable vanishes.
 Isserlis' pairings \cite{isserlis} concern jointly Gaussian moments, not
-nonlinear Wilson cumulants. Goertzel's v14 remains the proposal audited in
+nonlinear Wilson cumulants. DeGrand, Hasenfratz, Hasenfratz and Niedermayer
+\cite{degrand-perfect}, equations~(5)--(6), retain the exact finite-coupling
+Haar normalizer of a soft gauge kernel. Their type-I central-path/staple
+and type-II smeared averages differ from the sixteen-path mean here.
+Their classical fixed-point equation assumes the fixed-point action;
+it does not prove uniform convergence from Wilson action.
+DeGrand, Hasenfratz and Zhu \cite{degrand-instantons}, equation~(4), use
+the same norm-minus-pairing classical penalty for a different block.
+A topological instanton bound for a presumed fixed-point action is not a
+barrier for every curved zero-charge field. Finest bare action tending to
+zero does not make the accumulated kernel penalties vanish.
+Dybalski, Stottmeister and Tanimoto \cite{dst-variational}, Theorem~A,
+prove one-step uniqueness in a small-field sector for a two-dimensional
+site-valued SU(2) sigma model with Neumann geometry and an odd block factor.
+Their fine-neighbor and coarse-neighbor smallness assumptions do not
+supply the four-dimensional link-gauge, all-depth or large-field estimates
+required here. No quantitative constant is imported from these sources.
+Goertzel's v14 remains the proposal audited in
 the appendices, with these new estimates located inside its Wilson/RG route.
 
 \begin{thebibliography}{99}
@@ -2688,6 +2794,21 @@ Section~2. \url{https://arxiv.org/abs/chao-dyn/9504015}.
 \emph{On a Formula for the Product-Moment Coefficient of Any Order of a Normal Frequency Distribution in Any Number of Variables},
 Biometrika \textbf{12} (1918), 134--139.
 \url{https://doi.org/10.1093/biomet/12.1-2.134}.
+\bibitem{degrand-perfect}
+T.~DeGrand, A.~Hasenfratz, P.~Hasenfratz and F.~Niedermayer,
+\emph{The classically perfect fixed point action for SU(3) gauge theory},
+\href{https://arxiv.org/abs/hep-lat/9506030}{hep-lat/9506030} (1995).
+
+\bibitem{degrand-instantons}
+T.~DeGrand, A.~Hasenfratz and D.~Zhu,
+\emph{Instantons and Fixed Point Actions in SU(2) Gauge Theory},
+\href{https://arxiv.org/abs/hep-lat/9603015}{hep-lat/9603015} (1996).
+
+\bibitem{dst-variational}
+W.~Dybalski, A.~Stottmeister and Y.~Tanimoto,
+\emph{The Balaban variational problem in the non-linear sigma model},
+\href{https://arxiv.org/abs/2403.09800}{arXiv:2403.09800} (2024).
+
 \end{thebibliography}
 
 \clearpage
@@ -3782,34 +3903,39 @@ and reproduction commands. The Lean theorems in
 Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
-\paragraph{First nonlinear soft-kernel search.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/b7d2bd0996f6f9e3ae9bf4b017eea1e5f05fa821/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
-searches the classical functional
-\[
- S(U_0)+\alpha\sum_{i<J}\sum_\ell
-   \left(|M_\ell(U_i)|-
-       \operatorname{Re}(U_{i+1,\ell}M_\ell(U_i)^*)\right)
-\]
-in an exact Cartan subgroup of SU(2), with $U_J$ fixed and $\alpha=64/3$.
+\paragraph{Nonlinear soft-kernel searches.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/043bf2a2c234591cf5239c261295dddb51c83d8d/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+searches the exact leading classical functional $H_J$ of
+Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
-Eighteen runs at depths one through three use fields depending on two
-coordinates, retaining every four-dimensional transverse multiplicity.
-Three further runs vary every four-dimensional Cartan link at depth one.
-The targets have a curved axial profile at angles $.1,.5,2.5$.
-For angle $.1$, smooth starts give cost ratios $1.3091,1.4178,1.4478$;
-the four-dimensional first-depth run agrees. These are local optimization
-results, not lower bounds or a uniform stability certificate.
+The record contains twenty-one Cartan runs, twenty noncommuting SU(2)
+runs and four fully four-dimensional localized-profile runs.
+Two-coordinate subfamilies retain all four-dimensional transverse
+multiplicities. Full SU(2) runs use ordered quaternion products and
+stereographic coordinates; they preserve unitarity.
 
-Large-angle and random starts can approach zero path means, but retain
-large cost or poor stationarity residuals. No cheap-lift family is established.
-A smoothed absolute value is used only in optimization; the reported final
-cost uses the unsmoothed norm and retains its explicit smoothing-error
-budget. The directional derivative check has residual $7.93\times10^{-12}$
-and path gauge covariance $2.78\times10^{-16}$. The adjacent
-\path{averaged_nonlinear_results.json} records all twenty-one outcomes,
-including unsuccessful optimizer statuses and gradient residuals. Neither
-finite sampling nor these restricted fields control the full non-Abelian
-conditional law.
+For a smooth small Cartan target at angle $.1$, the depth-one through
+three trial-cost ratios are $1.3091,1.4178,1.4478$.
+The full four-dimensional localized SU(2) target instead gives ratios
+$1.1817$ and $1.2658$ at depths one and two. Its angle-$\pi$ trials approach
+zero means and have ratios $.7343$ and $1.0575$, but their coordinate
+gradient residuals are $16.2$ and $10.2$: neither has converged.
+No cheap-lift family or positive uniform lower bound follows.
+
+The optimizer uses a smoothed norm; each final cost uses the unsmoothed
+norm and retains its smoothing-error budget. The current full-dimensional
+self-check has Haar-quadrature discrepancy $3.95\times10^{-13}$,
+path-gauge residual $3.89\times10^{-16}$, action-gauge discrepancy
+$1.82\times10^{-12}$ and directional-gradient discrepancy
+$1.50\times10^{-8}$.
+The adjacent \path{averaged_nonlinear_results.json} retains all forty-five
+outcomes, original source hashes, reproduction arguments, unsuccessful
+statuses and recorded gradient residuals. The faster cell-grid path
+implementation agrees with its predecessor in values and in automatic
+gradients to $5.69\times10^{-14}$ on the checked two- and four-coordinate
+examples. These are floating-point consistency checks and trial upper
+costs, not rigorous integration errors, global minima or bounds uniform
+in volume and depth.
 
 \section{The stopping-scale step: numerical evidence}\label{sec:stopping}
 

@@ -564,8 +564,14 @@ fine-action cost at least `1/1024` at a zero center. Exact product-Haar
 histories retain all normalizers and give an eventual classical trial upper
 bound for the actual generated free energy. Its threshold may depend on
 volume and depth; it does not provide a uniform lower barrier.
-The complete finite-s Hessian, depth-uniform nonlinear stability and
-reflection compatibility require their own proofs.
+All finite soft Gaussian histories have the rate `alpha/(alpha+32)` before
+volume and depth (`2/5` at `alpha=64/3`). A quartic noncommuting example
+rules out a Maxwell-only upper comparison. For homogeneous finest link
+potentials at most `4^(-J)/32`, an actual aligned history retains Wilson
+action between factors `19/24` and `1`; an explicit family remains nonzero
+uniformly in depth. These constructed classical histories do not give an
+integrated lower barrier. The complete finite-s Hessian, general nonlinear
+stability and reflection compatibility require their own proofs.
 The old pivot chart's conditional estimates and strong-coupling constants
 do not transfer automatically.
 
