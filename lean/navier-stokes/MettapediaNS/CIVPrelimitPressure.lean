@@ -49,6 +49,70 @@ theorem eventually_sample_mem_inner_cylinder {ℓ δ c : ℕ → ℝ} {r M : ℝ
     nlinarith [mul_pos (sq_pos_of_pos (hℓ n)) (sub_pos.mpr hncut)]
   exact ⟨⟨by nlinarith, by nlinarith⟩, (hsp t ht x hx).2⟩
 
+/-- The existing pressure reconstruction holds at every point of the
+retained physical inner cylinder, including moving observation centers.
+No normalized fixed-box cover is used in this local statement. -/
+theorem pressure_germs_on_inner_cylinder {u g : VelocityField} {p : PressureField}
+    {Ω : Set SpaceTime} {ℓ r M : ℝ}
+    (hp : ∀ t ∈ Ioo (-(r ^ 2)) 0,
+      ContDiffOn ℝ 1 (fun y : Space => p (t, y)) (ball (0 : Space) r))
+    (heq : ∀ t ∈ Ioo (-(r ^ 2)) 0, ∀ y ∈ ball (0 : Space) r,
+      navierStokesResidual u p t y = 0)
+    (hg : ContDiff ℝ ∞ g) (ho : IsOpen Ω)
+    (hΩ : Ω ⊆ CIVLocalCutoff.cylinder (-(r ^ 2)) 0 r) (huv : EqOn u g Ω)
+    (hclosed : Icc (-(r ^ 2) / 2) (-(ℓ ^ 4)) ×ˢ
+      closedBall (0 : Space) ((M + r) / 2) ⊆ Ω)
+    (hℓ : 0 < ℓ) (hmargin : M < r) {q : SpaceTime}
+    (hq : q ∈ CIVLocalCutoff.cylinder (-(r ^ 2) / 2) (-(ℓ ^ 4)) ((M + r) / 2)) :
+    (canonicalPressure g =ᶠ[𝓝 q] (fun z => p z - p (z.1, 0))) ∧
+      ((fun z : SpaceTime => pressureGradient (canonicalPressure g) z.1 z.2)
+        =ᶠ[𝓝 q] (fun z => pressureGradient p z.1 z.2)) ∧
+      ((fun z : SpaceTime => navierStokesResidual g (canonicalPressure g) z.1 z.2)
+        =ᶠ[𝓝 q] (fun _ => 0)) ∧
+      ((fun z : SpaceTime => navierStokesResidual (meanVelocity g)
+        (meanPressure (canonicalPressure g)) z.1 z.2) =ᶠ[𝓝 q] internalForce g) := by
+  let I := CIVLocalCutoff.cylinder (-(r ^ 2) / 2) (-(ℓ ^ 4)) ((M + r) / 2)
+  have hsub : I ⊆ Ω := fun z hz =>
+    hclosed ⟨⟨hz.1.1.le, hz.1.2.le⟩, ball_subset_closedBall hz.2⟩
+  have horig : I ⊆ CIVLocalCutoff.cylinder (-(r ^ 2)) 0 r := hsub.trans hΩ
+  have hG (z : SpaceTime) (hz : z ∈ I) : u =ᶠ[𝓝 z] g :=
+    Filter.mem_of_superset (ho.mem_nhds (hsub hz)) (fun a ha => huv ha)
+  have hlocal : ∀ z ∈ I, navierStokesResidual g p z.1 z.2 = 0 := by
+    intro z hz
+    rw [← CIVAngularLocal.residual_congr_of_eventuallyEq (hG z hz) Filter.EventuallyEq.rfl]
+    exact heq z.1 (horig hz).1 z.2 (horig hz).2
+  have hball : ball (0 : Space) ((M + r) / 2) ⊆ ball (0 : Space) r := by
+    apply ball_subset_ball
+    linarith
+  have hpI (s : ℝ) (hs : s ∈ Ioo (-(r ^ 2) / 2) (-(ℓ ^ 4))) :
+      ContDiffOn ℝ 1 (fun y : Space => p (s, y)) (ball (0 : Space) ((M + r) / 2)) := by
+    have hsorig : s ∈ Ioo (-(r ^ 2)) 0 := by
+      constructor
+      · linarith [sq_nonneg r, hs.1]
+      · linarith [pow_pos hℓ 4, hs.2]
+    exact (hp s hsorig).mono hball
+  have hproperties : ∀ z ∈ I,
+      canonicalPressure g z = p z - p (z.1, 0) ∧
+      pressureGradient (canonicalPressure g) z.1 z.2 = pressureGradient p z.1 z.2 ∧
+      navierStokesResidual g (canonicalPressure g) z.1 z.2 = 0 := by
+    intro z hz
+    have hslice := fun y hy => hlocal (z.1, y) ⟨hz.1, hy⟩
+    exact ⟨canonicalPressure_eq_sub hg (hpI z.1 hz.1) hslice hz.2,
+      canonicalPressure_gradient hg (hpI z.1 hz.1) hslice hz.2,
+      canonicalPressure_momentum hg (hpI z.1 hz.1) hslice hz.2⟩
+  have hmean : ∀ z ∈ I, navierStokesResidual (meanVelocity g)
+      (meanPressure (canonicalPressure g)) z.1 z.2 = internalForce g z := by
+    intro z hz
+    apply averaged_equation_of_unforced (hg.of_le (by simp))
+      ((canonicalPressure_smooth hg).of_le (by simp))
+    intro θ _
+    exact (hproperties _ (CIVLocalCutoff.cylinder_rot hz θ)).2.2
+  have hnhood := (CIVLocalCutoff.cylinder_isOpen _ _ _).mem_nhds hq
+  exact ⟨Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).1),
+    Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).2.1),
+    Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).2.2),
+    Filter.mem_of_superset hnhood (fun z hz => hmean z hz)⟩
+
 /-- This is a consumer of the already chosen original-fluid extension
 family. The pressure is constructed from that same velocity, and both
 the full and averaged momentum equations hold as actual germs. -/
@@ -82,51 +146,10 @@ theorem pressure_fields_of_actual_extensions {u : VelocityField} {p : PressureFi
   intro T L b hb
   filter_upwards [eventually_sample_mem_inner_cylinder hℓ hℓ0 hμ0 hmargin hc hb]
     with n hn t ht x hx
-  let I := CIVLocalCutoff.cylinder (-(r ^ 2) / 2) (-((ℓ n) ^ 4)) ((M + r) / 2)
-  let q : SpaceTime := ((ℓ n) ^ 2 * t, physicalSample (ℓ n) (δ n) (c n) x)
-  have hq : q ∈ I := hn t ht x hx
+  have hq := hn t ht x hx
   have hgood : (ℓ n) ^ 4 < r ^ 2 / 2 := by linarith [hq.1.1, hq.1.2]
-  have hsub : I ⊆ Ω n := fun z hz =>
-    (hdata n).2.2.2.2.2 hgood ⟨⟨hz.1.1.le, hz.1.2.le⟩, ball_subset_closedBall hz.2⟩
-  have horig : I ⊆ CIVLocalCutoff.cylinder (-(r ^ 2)) 0 r :=
-    hsub.trans (hdata n).2.2.1
-  have hG (z : SpaceTime) (hz : z ∈ I) : u =ᶠ[𝓝 z] G n :=
-    Filter.mem_of_superset ((hdata n).2.1.mem_nhds (hsub hz))
-      (fun a ha => (hdata n).2.2.2.2.1 ha)
-  have hlocal : ∀ z ∈ I, navierStokesResidual (G n) p z.1 z.2 = 0 := by
-    intro z hz
-    rw [← CIVAngularLocal.residual_congr_of_eventuallyEq (hG z hz) Filter.EventuallyEq.rfl]
-    exact heq z.1 (horig hz).1 z.2 (horig hz).2
-  have hball : ball (0 : Space) ((M + r) / 2) ⊆ ball (0 : Space) r := by
-    apply ball_subset_ball
-    linarith
-  have hpI (s : ℝ) (hs : s ∈ Ioo (-(r ^ 2) / 2) (-((ℓ n) ^ 4))) :
-      ContDiffOn ℝ 1 (fun y : Space => p (s, y)) (ball (0 : Space) ((M + r) / 2)) := by
-    have hsorig : s ∈ Ioo (-(r ^ 2)) 0 := by
-      constructor
-      · linarith [sq_nonneg r, hs.1]
-      · linarith [pow_pos (hℓ n) 4, hs.2]
-    exact (hp s hsorig).mono hball
-  have hproperties : ∀ z ∈ I,
-      canonicalPressure (G n) z = p z - p (z.1, 0) ∧
-      pressureGradient (canonicalPressure (G n)) z.1 z.2 = pressureGradient p z.1 z.2 ∧
-      navierStokesResidual (G n) (canonicalPressure (G n)) z.1 z.2 = 0 := by
-    intro z hz
-    have hslice := fun y hy => hlocal (z.1, y) ⟨hz.1, hy⟩
-    exact ⟨canonicalPressure_eq_sub (hdata n).1 (hpI z.1 hz.1) hslice hz.2,
-      canonicalPressure_gradient (hdata n).1 (hpI z.1 hz.1) hslice hz.2,
-      canonicalPressure_momentum (hdata n).1 (hpI z.1 hz.1) hslice hz.2⟩
-  have hmean : ∀ z ∈ I, navierStokesResidual (meanVelocity (G n))
-      (meanPressure (canonicalPressure (G n))) z.1 z.2 = internalForce (G n) z := by
-    intro z hz
-    apply averaged_equation_of_unforced ((hdata n).1.of_le (by simp))
-      ((canonicalPressure_smooth (hdata n).1).of_le (by simp))
-    intro θ _
-    exact (hproperties _ (CIVLocalCutoff.cylinder_rot hz θ)).2.2
-  have hnhood := (CIVLocalCutoff.cylinder_isOpen _ _ _).mem_nhds hq
-  exact ⟨Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).1),
-    Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).2.1),
-    Filter.mem_of_superset hnhood (fun z hz => (hproperties z hz).2.2),
-    Filter.mem_of_superset hnhood (fun z hz => hmean z hz)⟩
+  exact pressure_germs_on_inner_cylinder hp heq (hdata n).1 (hdata n).2.1
+    (hdata n).2.2.1 (hdata n).2.2.2.2.1 ((hdata n).2.2.2.2.2 hgood)
+    (hℓ n) hmargin hq
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVPrelimitPressure

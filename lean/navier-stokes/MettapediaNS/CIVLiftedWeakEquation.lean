@@ -33,7 +33,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
   {μ : Measure E} [μ.IsAddHaarMeasure]
 
-private theorem compact_ibp {φ f : E → ℝ}
+theorem compact_ibp {φ f : E → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (hf : ContDiff ℝ ∞ f) (v : E) :
     (∫ x, f x * directional v φ x ∂μ) =
@@ -51,7 +51,7 @@ private theorem compact_ibp {φ f : E → ℝ}
     (fun _ _ => hφ.differentiable (by simp) |>.differentiableAt)
   simpa only [directional, mul_comm] using h
 
-private theorem compact_second_ibp {φ f : E → ℝ}
+theorem compact_second_ibp {φ f : E → ℝ}
     (hφ : ContDiff ℝ ∞ φ) (hc : HasCompactSupport φ)
     (hf : ContDiff ℝ ∞ f) (v : E) :
     (∫ x, f x * directional v (directional v φ) x ∂μ) =

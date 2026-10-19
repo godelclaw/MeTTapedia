@@ -636,6 +636,31 @@ times the physical axial derivative, radial coefficient, radial derivative
 and axial derivative of radial velocity at the sampled point. The latter
 term retains its additional axial scale factor before this identification.
 
+`CIVRecedingEquation` derives the receding-axis density equation from the
+same mean momentum, actual internal force and physical incompressibility.
+Its scalar is the translated numerator `Theta = delta^2 V_Z - W_R`,
+not the finite-axis potential scalar evaluated on a fixed-radius box.
+`CIVRecedingGeometry` proves the moving physical-domain cover from a
+Cartesian bound on the full center and the shrinking physical offsets.
+`CIVPrelimitPressure` reconstructs the canonical pressure on that same
+inner domain, including moving observation points.
+`CIVRecedingWeakEquation` tests the equation in ordinary two-dimensional
+meridional measure. Radial diffusion has coefficient one; axial diffusion
+retains `delta^2`. The curvature flux, swirl flux and both internal-force
+components remain explicit before taking limits.
+`CIVRecedingPrices` bounds the same scalar and its first spatial
+derivatives using only the original mean C2 bounds. Curvature and swirl
+have inverse-distance prices as the axis recedes; the curl force needs
+only its actual amplitude.
+`CIVRecedingWeakPrices` assembles all five error terms into a compact-test
+price tending to zero. `CIVRecedingWeakSource.exists_actual_receding_weak_source`
+obtains the domain, full component bounds and this vanishing weak residual
+directly from one original local unforced fluid, with one family of smooth
+representatives. Each compact cylinder is fixed before its index prefix,
+which works for all tests supported there. No independent scalar equation,
+force or uniform force-derivative estimate is an input. Passing the scalar
+and transport products to compatible limits remains a separate step.
+
 The receding-axis comparison and reconstruction, conversion to the full
 geometric smallness statement, and full-fluid local regularity remain.
 Radial diffusion survives while axial
