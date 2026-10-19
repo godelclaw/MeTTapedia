@@ -6331,3 +6331,46 @@ python3 tools/fourcolor/classical/audit_strip_cap_selection.py \
 
 The corresponding leaf gate is
 `lake build MettapediaFourColor.TriangleStripCapSelectionObstructionAudit`.
+
+### Deleting a cap can cross a whole-source Kempe class
+
+[TriangleStripPartialRepair](../../../lean/fourcolor-classical/MettapediaFourColor/TriangleStripPartialRepair.lean)
+tests the actual end growth from configuration 7 to configuration 13.
+The intermediate graph retains the old boundary edge, adds the ear and fan,
+and uses a fan-triangulated exterior on ten distinct ports. The end flip
+deletes edge 0--1 and adds edge 9--14. Both resulting sixteen-vertex graphs
+are connected planar triangulations. The complete core stars of the source
+and target presentations are retained, including the target degree word
+`5,6,6,6,6,5`.
+
+For the displayed source colouring, each pair of colours has one connected
+support. The existing palette-rigidity theorem therefore proves that every
+finite whole-source Kempe history preserves equality of colours at 9 and 14.
+Such a history cannot supply the new diagonal. This is an obstruction to
+transporting that supplied whole witness while keeping every source vertex
+properly coloured throughout. It is not a trapped class of the exterior, or
+a refutation of strip reducibility or existential joint-witness transport.
+
+Deleting precisely cap 9 permits three actual component switches. Each
+component is reread in the resulting state and certified saturated. The
+cap is then restored with a missing neighbour colour. The reconstructed
+colouring works on both full graphs, although it is outside the initial
+whole-source Kempe class. The proof retains this partial history and the
+complete target colouring together.
+
+The [replay receipt](strip-partial-repair.json) checks the pinned source
+bridges, cyclic stars, diagonal flip, six connected supports and three
+switches. Replay performs no colouring search or class enumeration. The
+sixteen-root Lean audit uses only standard axioms and excludes original
+repair certificates and the complete theorem. This test changes the allowed
+reconstruction operation; a uniform strip repair and its geometric supply
+remain open. The unconditional ledger remains **633 / 629 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/audit_strip_partial_repair.py \
+  --configurations CONFIGURATION_SOURCE \
+  --check tools/fourcolor/classical/strip-partial-repair.json
+```
+
+The corresponding leaf gate is
+`lake build MettapediaFourColor.TriangleStripPartialRepairAudit`.
