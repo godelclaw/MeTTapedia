@@ -243,6 +243,10 @@ import MettapediaNS.CIVMixedAnnularPayment
 import MettapediaNS.CIVMeanRotationObservations
 import MettapediaNS.CIVMeanPointwise
 import MettapediaNS.CIVMeanStretchingPayment
+import MettapediaNS.CIVMeanSwirlEquation
+import MettapediaNS.CIVLocalMeanSwirlEquation
+import MettapediaNS.CIVMeanSwirlComparison
+import MettapediaNS.CIVMeanSwirlBarrier
 
 /-!
 # Direct upstream dependency audit
@@ -3265,3 +3269,27 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanMeridionalSize.axial_derivative_le_size_on_cylinder
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalMixedStretching.exists_extension
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAnnularPerturbation.scalar_bundle
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVActualCirculation.operator_actualCirculation_of_pressure_torque_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.operator_sub_at
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.nonpos_of_operator_nonpos_on_positive
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlEquation.swirlOperator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlEquation.radius_mul_operator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlEquation.actual_swirl_equation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlEquation.swirlOperator_congr
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalMeanSwirlEquation.original_swirl_equation_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalMeanSwirlEquation.original_swirl_source_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalMeanSwirlEquation.original_swirl_axis_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.halfDisk
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.innerHalfDisk
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.halfDisk_isCompact
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.innerHalfDisk_isOpen
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.innerHalfDisk_subset
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.halfDisk_boundary
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.le_time_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlComparison.abs_le_time_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.timeBarrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.timeBarrier_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.timeBarrier_hasDerivAt
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.abs_le_power_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVMeanSwirlBarrier.original_swirl_all_prefixes

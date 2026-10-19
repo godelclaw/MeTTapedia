@@ -901,12 +901,39 @@ full-fluid annular bound and the already constructed `A_chi` to obtain
 The common `C_alpha = 49 + 720/alpha + 24*alpha/5` is independent of the
 cutoff and annular bound. `m` bounds the actual swirl on cutoff support.
 This completes the fixed-time spatial mean estimate. The earlier
-uniform meridional smallness controls `G`; the actual forced-mean swirl
-comparison still needs to supply the required time-dependent bound on
-`m`. The original full fluid's time-energy argument also remains.
+uniform meridional smallness controls `G`.
 
-Uniform terminal annulus selection, the forced-mean swirl comparison and
-full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
+At unit viscosity, `CIVMeanSwirlEquation` and `CIVLocalMeanSwirlEquation`
+derive the swirl equation for the original local unforced fluid's own
+angular mean. The radial drift is `v_r - 1/r`, and the reaction is
+`v_r/r + 1/r^2`.
+The source is the exact angular component of
+`-P_ang((w.grad)w)`, with amplitude at most
+`epsilon^2 / ((-t)*sqrt(-t))`. Pressure needs only spatial C1 regularity
+on each observed slice. A constructed pressure is used for local
+momentum, without a terminal pressure-integrability claim.
+
+`CIVMeanSwirlComparison` compares both signs on the physical half-disk,
+retaining the axis and outer sphere as separate boundary pieces.
+`CIVMeanSwirlBarrier.original_swirl_all_prefixes` proves, for
+`0 <= eta < 1/2`,
+
+    |v_theta(t,r,z)| <= C_eta*(-t)^(-eta)
+                        + epsilon^2/(1/2-eta)*(-t)^(-1/2).
+
+The same finite `C_eta` works on every compact prefix before time zero.
+It is constructed from one actual smooth initial slice and a supplied
+uniform outer-sphere bound. The meridional hypothesis uses the same
+Cartesian physical observer controlled by geometric rigidity, including
+the explicit nonnegative-radius adapter. The source is not set to zero,
+and no force derivative bound is assumed. The corresponding Cartesian
+swirl-norm adapter and original full-fluid time-energy argument remain.
+The [exact fixtures](labs/README.md#actual-mean-swirl-and-one-barrier-for-every-prefix)
+separate an actual local viscous swirl column from kinematic phase and
+force-derivative tests.
+
+Uniform terminal annulus selection and full-fluid local regularity
+remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
 the global continuation results do not supply those local contracts.
 The external CIV library supplies matching source-level consumers:

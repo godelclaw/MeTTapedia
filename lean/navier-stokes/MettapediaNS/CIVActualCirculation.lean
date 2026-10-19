@@ -136,10 +136,9 @@ theorem swirlSlice_smooth {v : VelocityField} (hv : ContDiff ℝ ∞ v) (t : ℝ
 
 /-- Cartesian momentum gives the actual raw meridian circulation
 equation off the axis. The only forcing is the torque of that equation. -/
-theorem operator_actualCirculation {v : VelocityField} {p : PressureField} {F : VelocityField}
+theorem operator_actualCirculation_of_pressure_torque_zero {v : VelocityField} {p : PressureField} {F : VelocityField}
     (hv : ContDiff ℝ ∞ v) {t : ℝ} (hrot : AxisymmetricVelocity v t)
-    (hpr : AxisymmetricPressure p t) (hp : Differentiable ℝ (fun y => p (t, y)))
-    {x : Plane} (hx : x.1 ≠ 0)
+    {x : Plane} (hpress : angularDerivative p t (meridian x) = 0) (hx : x.1 ≠ 0)
     (heq : navierStokesResidual v p t (meridian x) = F (t, meridian x)) :
     operator 1 (component v 0) (component v 2) (actualCirculation v) t x =
       torque F t (meridian x) := by
@@ -179,7 +178,7 @@ theorem operator_actualCirculation {v : VelocityField} {p : PressureField} {F : 
   have hsw := swirl_identity
     ((hv.comp (contDiff_const.prodMk contDiff_id)).of_le (by simp)).contDiffAt
     ((hv.comp (contDiff_id.prodMk contDiff_const)).differentiable (by simp) t) hres
-  rw [angularDerivative_eq_zero hpr (hp y), sub_zero, one_mul] at hsw
+  rw [hpress, sub_zero, one_mul] at hsw
   change deriv (fun s => actualCirculation v (s, x)) t + fderiv ℝ g y (v (t, y)) =
     (∑ i : Fin 3, fderiv ℝ (fun z => fderiv ℝ g z (e i)) y (e i)) -
       2 * axialVorticity v t y + torque F t y at hsw
@@ -208,5 +207,17 @@ theorem operator_actualCirculation {v : VelocityField} {p : PressureField} {F : 
     fderiv ℝ (fun z => fderiv ℝ g z (e 0)) y (e 0) -
     1 ^ 2 * fderiv ℝ (fun z => fderiv ℝ g z (e 2)) y (e 2) = torque F t y
   linear_combination hsw
+
+/-- Axisymmetric pressure supplies the vanishing torque in the same
+actual circulation equation. -/
+theorem operator_actualCirculation {v : VelocityField} {p : PressureField} {F : VelocityField}
+    (hv : ContDiff ℝ ∞ v) {t : ℝ} (hrot : AxisymmetricVelocity v t)
+    (hpr : AxisymmetricPressure p t) (hp : Differentiable ℝ (fun y => p (t, y)))
+    {x : Plane} (hx : x.1 ≠ 0)
+    (heq : navierStokesResidual v p t (meridian x) = F (t, meridian x)) :
+    operator 1 (component v 0) (component v 2) (actualCirculation v) t x =
+      torque F t (meridian x) :=
+  operator_actualCirculation_of_pressure_torque_zero hv hrot
+    (angularDerivative_eq_zero hpr (hp (meridian x))) hx heq
 
 end Mettapedia.FluidDynamics.NavierStokes.CIVActualCirculation

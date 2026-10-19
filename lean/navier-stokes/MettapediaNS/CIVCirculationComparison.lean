@@ -28,30 +28,45 @@ def innerBox (L : ℝ) : Set Plane := Ioo 0 L ×ˢ Ioo (-L) L
 
 /-- Linearity uses derivatives of the genuine spatial slices and time
 curves. Twice spatial differentiability justifies the second derivatives. -/
+theorem operator_sub_at {J K : ℝ × Plane → ℝ} (δ : ℝ) (V W : ℝ × Plane → ℝ)
+    (t : ℝ) (x : Plane) (hJ : ContDiffAt ℝ 2 (fun y => J (t, y)) x)
+    (hK : ContDiffAt ℝ 2 (fun y => K (t, y)) x)
+    (hJt : DifferentiableAt ℝ (fun s => J (s, x)) t)
+    (hKt : DifferentiableAt ℝ (fun s => K (s, x)) t) :
+    operator δ V W (fun p => J p - K p) t x =
+      operator δ V W J t x - operator δ V W K t x := by
+  have hd : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (fun z => J (t, z)) y ∧
+      DifferentiableAt ℝ (fun z => K (t, z)) y := by
+    filter_upwards [hJ.eventually (by simp), hK.eventually (by simp)] with y hyJ hyK
+    exact ⟨hyJ.differentiableAt (by norm_num), hyK.differentiableAt (by norm_num)⟩
+  have he (v : Plane) : (fun y => fderiv ℝ (fun z => J (t, z) - K (t, z)) y v)
+      =ᶠ[𝓝 x] (fun y => fderiv ℝ (fun z => J (t, z)) y v - fderiv ℝ (fun z => K (t, z)) y v) := by
+    filter_upwards [hd] with y hy
+    rw [fderiv_fun_sub hy.1 hy.2]
+    rfl
+  have hD (g : Plane → ℝ) (hg : ContDiffAt ℝ 2 g x) (v : Plane) :
+      DifferentiableAt ℝ (fun y => fderiv ℝ g y v) x :=
+    ((hg.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)).clm_apply
+      (differentiableAt_const _)
+  unfold operator
+  rw [deriv_fun_sub hJt hKt,
+    fderiv_fun_sub (hJ.differentiableAt (by norm_num)) (hK.differentiableAt (by norm_num)),
+    (he (1, 0)).fderiv_eq, (he (0, 1)).fderiv_eq,
+    fderiv_fun_sub (hD _ hJ (1, 0)) (hD _ hK (1, 0)),
+    fderiv_fun_sub (hD _ hJ (0, 1)) (hD _ hK (0, 1))]
+  simp only [sub_apply]
+  ring
+
+/-- The global-slice statement is retained as a wrapper around local
+calculus; no exterior smoothness is needed by the new consumer. -/
 theorem operator_sub {J K : ℝ × Plane → ℝ} (δ : ℝ) (V W : ℝ × Plane → ℝ)
     (t : ℝ) (x : Plane) (hJ : ContDiff ℝ 2 (fun y => J (t, y)))
     (hK : ContDiff ℝ 2 (fun y => K (t, y)))
     (hJt : DifferentiableAt ℝ (fun s => J (s, x)) t)
     (hKt : DifferentiableAt ℝ (fun s => K (s, x)) t) :
     operator δ V W (fun p => J p - K p) t x =
-      operator δ V W J t x - operator δ V W K t x := by
-  have he (v : Plane) : (fun y => fderiv ℝ (fun z => J (t, z) - K (t, z)) y v) =
-      fun y => fderiv ℝ (fun z => J (t, z)) y v - fderiv ℝ (fun z => K (t, z)) y v := by
-    funext y
-    rw [fderiv_fun_sub (hJ.differentiable (by norm_num) y) (hK.differentiable (by norm_num) y)]
-    rfl
-  have hD (g : Plane → ℝ) (hg : ContDiff ℝ 2 g) (v : Plane) :
-      DifferentiableAt ℝ (fun y => fderiv ℝ g y v) x :=
-    ((hg.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num) x).clm_apply
-      (differentiableAt_const _)
-  unfold operator
-  rw [deriv_fun_sub hJt hKt,
-    fderiv_fun_sub (hJ.differentiable (by norm_num) x) (hK.differentiable (by norm_num) x),
-    he (1, 0), he (0, 1),
-    fderiv_fun_sub (hD _ hJ (1, 0)) (hD _ hK (1, 0)),
-    fderiv_fun_sub (hD _ hJ (0, 1)) (hD _ hK (0, 1))]
-  simp only [sub_apply]
-  ring
+      operator δ V W J t x - operator δ V W K t x :=
+  operator_sub_at δ V W t x hJ.contDiffAt hK.contDiffAt hJt hKt
 
 theorem operator_zero (δ : ℝ) (V W : ℝ × Plane → ℝ) (t : ℝ) (x : Plane) :
     operator δ V W (fun _ => 0) t x = 0 := by
@@ -101,14 +116,15 @@ private theorem second_nonpos {g : Plane → ℝ} {x : Plane}
 /-- A genuine subsolution of the circulation operator cannot exceed
 zero inside a finite cylinder if its initial, axis and outer faces do
 not. The top time face is included. -/
-theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ)
-    (hc : ContinuousOn w (Icc a b ×ˢ box L))
-    (hi : ∀ x ∈ box L, w (a, x) ≤ 0)
-    (hb : ∀ t ∈ Icc a b, ∀ x ∈ box L, x ∉ innerBox L → w (t, x) ≤ 0)
-    (hr : ∀ t ∈ Ioc a b, ∀ x ∈ innerBox L,
+theorem nonpos_of_operator_nonpos_on_positive {w V W : ℝ × Plane → ℝ} (δ a b : ℝ)
+    {K O : Set Plane} (hK : IsCompact K) (hO : IsOpen O) (hOK : O ⊆ K)
+    (hc : ContinuousOn w (Icc a b ×ˢ K))
+    (hi : ∀ x ∈ K, w (a, x) ≤ 0)
+    (hb : ∀ t ∈ Icc a b, ∀ x ∈ K, x ∉ O → w (t, x) ≤ 0)
+    (hr : ∀ t ∈ Ioc a b, ∀ x ∈ O,
       ContDiffAt ℝ 2 (fun y => w (t, y)) x ∧ DifferentiableAt ℝ (fun s => w (s, x)) t)
-    (hop : ∀ t ∈ Ioc a b, ∀ x ∈ innerBox L, operator δ V W w t x ≤ 0) :
-    ∀ t ∈ Icc a b, ∀ x ∈ box L, w (t, x) ≤ 0 := by
+    (hop : ∀ t ∈ Ioc a b, ∀ x ∈ O, 0 < w (t, x) → operator δ V W w t x ≤ 0) :
+    ∀ t ∈ Icc a b, ∀ x ∈ K, w (t, x) ≤ 0 := by
   intro t ht x hx
   by_contra hpos
   push Not at hpos
@@ -116,7 +132,7 @@ theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ
   let ε := w (t, x) / (2 * (b - a + 1))
   have hε : 0 < ε := div_pos hpos (by positivity)
   let G : ℝ × Plane → ℝ := fun p => w p - ε * (p.1 - a)
-  have hGc : ContinuousOn G (Icc a b ×ˢ box L) :=
+  have hGc : ContinuousOn G (Icc a b ×ˢ K) :=
     hc.sub ((continuous_const.mul (continuous_fst.sub continuous_const)).continuousOn)
   have hGtx : 0 < G (t, x) := by
     have hh : ε * (t - a) ≤ w (t, x) / 2 := by
@@ -125,12 +141,11 @@ theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ
       nlinarith [ht.1, ht.2]
     dsimp only [G]
     linarith
-  have hK : IsCompact (Icc a b ×ˢ box L) :=
-    isCompact_Icc.prod (isCompact_Icc.prod isCompact_Icc)
-  obtain ⟨p, hp, hm⟩ := hK.exists_isMaxOn ⟨(t, x), ht, hx⟩ hGc
+  have hcompact : IsCompact (Icc a b ×ˢ K) := isCompact_Icc.prod hK
+  obtain ⟨p, hp, hm⟩ := hcompact.exists_isMaxOn ⟨(t, x), ht, hx⟩ hGc
   rcases p with ⟨s, y⟩
   have hs : s ∈ Icc a b := hp.1
-  have hy : y ∈ box L := hp.2
+  have hy : y ∈ K := hp.2
   have hGsy : 0 < G (s, y) := hGtx.trans_le (hm ⟨ht, hx⟩)
   have htilt : 0 ≤ ε * (s - a) := mul_nonneg hε.le (sub_nonneg.mpr hs.1)
   have hsa : a < s := by
@@ -140,26 +155,25 @@ theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ
       linarith
     · exact he
   have hsi : s ∈ Ioc a b := ⟨hsa, hs.2⟩
-  have hyi : y ∈ innerBox L := by
+  have hyi : y ∈ O := by
     by_contra hn
     have hh := hb s hs y hy hn
     dsimp only [G] at hGsy
     linarith
-  have hyn : box L ∈ 𝓝 y :=
-    Filter.mem_of_superset ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds hyi)
-      (Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self)
+  have hyn : K ∈ 𝓝 y :=
+    Filter.mem_of_superset (hO.mem_nhds hyi) hOK
   have hmax : IsLocalMax (fun z => w (s, z)) y := by
-    apply IsMaxOn.isLocalMax (s := box L) _ hyn
+    apply IsMaxOn.isLocalMax (s := K) _ hyn
     intro z hz
     change w (s, z) ≤ w (s, y)
-    have hh : G (s, z) ≤ G (s, y) := hm (show (s, z) ∈ Icc a b ×ˢ box L from ⟨hs, hz⟩)
+    have hh : G (s, z) ≤ G (s, y) := hm (show (s, z) ∈ Icc a b ×ˢ K from ⟨hs, hz⟩)
     dsimp only [G] at hh
     linarith
   obtain ⟨hspace, htime⟩ := hr s hsi y hyi
   have hcrit : fderiv ℝ (fun z => w (s, z)) y = 0 := hmax.fderiv_eq_zero
   have hRR := second_nonpos hspace hmax (1, 0)
   have hZZ := second_nonpos hspace hmax (0, 1)
-  have hop' := hop s hsi y hyi
+  have hop' := hop s hsi y hyi (by dsimp only [G] at hGsy; linarith)
   have hdt : deriv (fun r => w (r, y)) s ≤ 0 := by
     dsimp only [operator] at hop'
     rw [hcrit] at hop'
@@ -173,7 +187,7 @@ theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ
     filter_upwards [hmem] with r hrr
     have hs' : s + r ∈ Icc a b := ⟨by linarith [hrr.1], by linarith [hrr.2, hs.2]⟩
     have hh : G (s + r, y) ≤ G (s, y) :=
-      hm (show (s + r, y) ∈ Icc a b ×ˢ box L from ⟨hs', hy⟩)
+      hm (show (s + r, y) ∈ Icc a b ×ˢ K from ⟨hs', hy⟩)
     have he1 : G (s + r, y) = g (s + r) - ε * (s + r - a) := rfl
     have he2 : G (s, y) = g s - ε * (s - a) := rfl
     have hdiff : g (s + r) - g s ≤ ε * r := by linarith
@@ -182,6 +196,21 @@ theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ
   have hge : ε ≤ deriv g s := ge_of_tendsto hlim hev
   change ε ≤ deriv (fun r => w (r, y)) s at hge
   linarith
+
+/-- The circulation comparison on its original rectangle is the
+special case where the operator inequality holds at every value. -/
+theorem nonpos_of_operator_nonpos {w V W : ℝ × Plane → ℝ} (δ a b L : ℝ)
+    (hc : ContinuousOn w (Icc a b ×ˢ box L))
+    (hi : ∀ x ∈ box L, w (a, x) ≤ 0)
+    (hb : ∀ t ∈ Icc a b, ∀ x ∈ box L, x ∉ innerBox L → w (t, x) ≤ 0)
+    (hr : ∀ t ∈ Ioc a b, ∀ x ∈ innerBox L,
+      ContDiffAt ℝ 2 (fun y => w (t, y)) x ∧ DifferentiableAt ℝ (fun s => w (s, x)) t)
+    (hop : ∀ t ∈ Ioc a b, ∀ x ∈ innerBox L, operator δ V W w t x ≤ 0) :
+    ∀ t ∈ Icc a b, ∀ x ∈ box L, w (t, x) ≤ 0 := by
+  apply nonpos_of_operator_nonpos_on_positive δ a b
+    (isCompact_Icc.prod isCompact_Icc) (isOpen_Ioo.prod isOpen_Ioo)
+    (Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self) hc hi hb hr
+  exact fun t ht x hx _ => hop t ht x hx
 
 /-- Comparison with a genuine supersolution, retaining all initial,
 axis and outer-face hypotheses on the same finite cylinder. -/

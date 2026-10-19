@@ -75411,3 +75411,47 @@ full-fluid annular costs. The symbolic fixtures do not certify the
 remaining time evolution or conditional regularity theorem.
 
     python3 lean/navier-stokes/labs/civ_mixed_stretching.py
+
+## Actual mean swirl and one barrier for every prefix
+
+`civ_mean_swirl.py` checks the exact substitution `Gamma=r*S` from
+circulation to swirl. It detects both an incorrect radial drift and an
+omitted positive `1/r^2` reaction. It also checks an actual local
+unforced positive-viscosity swirl column:
+
+    d = 1 + 4*nu*N^2*t,
+    v_theta = N*r*exp(-N^2*r^2/d)/d^2,
+    p = -exp(-2*N^2*r^2/d)/(4*d^3).
+
+Here `nu>0`, `N>0` and `t>=0`. This column is independent of the axial
+coordinate and has infinite whole-space energy. It is a local equation
+test, not admissible finite-energy whole-space data or a singularity.
+
+A separate kinematic solenoidal defect is
+
+    w_sigma = (a(z)*x, -a(z)*y, x^2-y^2+sigma*x*y),
+    a(z) = 2*sin(N*z)/N,  sigma = +/-1.
+
+Its angular vector-field mean is zero. The two signs have equal angular
+kinetic and derivative energies but opposite nonzero angular mean force:
+
+    F_theta = sigma*r^3*cos(N*z)/2.
+
+For `N>=1` the core force amplitudes are uniformly bounded, while
+`partial_z F_theta = -sigma*N/16` at
+`r=1/2, z=pi/(2*N)`. Thus a force-derivative bound cannot be inferred
+from the available velocity and first-derivative bounds. These are
+kinematic fields, not constructed NS histories.
+
+The checker verifies the time-barrier identity
+
+    y = C*(-t)^(-eta) + K/(1/2-eta)*(-t)^(-1/2),
+    y' - eta/(-t)*y = K/((-t)*sqrt(-t)),
+
+for `t<0` and `0<eta<1/2`. `CIVMeanSwirlBarrier` certifies its use on
+the original unforced fluid's actual mean, with `K=epsilon^2`. One
+initial-slice and outer-sphere allowance works on every finite prefix.
+The symbolic tests do not certify the remaining full-fluid energy
+argument or conditional regularity theorem.
+
+    python3 lean/navier-stokes/labs/civ_mean_swirl.py
