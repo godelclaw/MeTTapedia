@@ -23,7 +23,7 @@ open CIVPotentialLift CIVRawScalarSources CIVScalarCompactness CIVActualMeridian
 open CIVFiniteRadiusRigidity
 open scoped Topology ContDiff
 
-private theorem exists_small_positive (A : ℝ) {b ε : ℝ} (hb : 0 < b) (hε : 0 < ε) :
+theorem exists_small_positive (A : ℝ) {b ε : ℝ} (hb : 0 < b) (hε : 0 < ε) :
     ∃ x : ℝ, 0 < x ∧ x < b ∧ A * x < ε := by
   have hc : Continuous (fun x : ℝ => A * x) := by fun_prop
   have hl : Tendsto (fun x : ℝ => A * x) (𝓝 0) (𝓝 0) := by

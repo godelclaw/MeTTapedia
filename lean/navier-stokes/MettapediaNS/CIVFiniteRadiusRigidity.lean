@@ -24,7 +24,7 @@ open CIVCirculation CIVComponentRescaling CIVPartialDiffusion CIVRawPotentialVor
 open CIVRawScalarLipschitz CIVActualMeridianMomentum
 open scoped Topology ContDiff
 
-private theorem image_sub_bound {f d : ℝ → ℝ} {a b x y K : ℝ}
+theorem image_sub_bound {f d : ℝ → ℝ} {a b x y K : ℝ}
     (hd : ∀ z, HasDerivAt f (d z) z)
     (hb : ∀ z ∈ Icc a b, |d z| ≤ K) (hx : x ∈ Icc a b) (hy : y ∈ Icc a b) :
     |f y - f x| ≤ K * |y - x| := by

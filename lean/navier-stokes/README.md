@@ -724,8 +724,34 @@ from the unchanged original-fluid hypotheses. No comparison inequality,
 independent drift, assigned matrix, scalar equation or extra decay is
 assumed.
 
-Quantitative receding meridional reconstruction, conversion to the full
-geometric smallness statement, and full-fluid local regularity remain.
+`CIVRecedingFiniteRigidity` uses a mean-value point of the bounded radial
+velocity on a long fixed interval, the true cylindrical divergence and
+an axial finite difference to control compression across that interval.
+`CIVRecedingCompressionLimit` combines that estimate with the same
+vanishing numerator and original C2 bounds. The interval and axial
+increment are fixed before taking the source limit.
+`CIVRecedingPhysicalObservers` identifies all four resulting observers
+with ell squared times the original physical meridional quantities.
+The last observer retains its axial scale factor, delta times V_Z.
+`CIVActualRecedingDepletion.original_receding_meridional_depletion_subsequence`
+returns this uniform four-term smallness to the original angular mean,
+on every fixed translated rectangle and one strict subsequence. Its
+original-fluid hypotheses are unchanged; neighbourhood agreement
+preserves the genuine physical derivatives.
+
+Combining the two geometries into the full smallness statement,
+cutoff-independent localized stretching, and full-fluid local regularity
+remain. The analytic closure uses a regular surrounding annulus and the
+CKN scaled-gradient criterion for the original suitable weak fluid;
+the global continuation results do not supply those local contracts.
+The external CIV library supplies matching source-level consumers:
+[`RegularSphereFull`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/RegularSphereFull.lean)
+selects a bounded annulus without assuming axisymmetry of the full fluid;
+[`SingularGradientLimsup`](https://github.com/scottnarmstrong/CIVAxisymmetric/blob/9f539dc7bf7ddd414d3ef81df539e1bef229f681/CIV/Regularity/SingularGradientLimsup.lean)
+gives the top-time scaled-gradient threshold. They require the CKN
+suitable weak-solution class and energy and pressure control up to the
+terminal time. These consumers and the annular derivative estimates
+remain external to the certified chain here.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
@@ -733,9 +759,9 @@ A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
-once its classical hypotheses have been derived. The receding-axis
-application and the local regularity argument remain
-separate formal obligations.
+once its classical hypotheses have been derived. The actual receding
+application now uses the quantitative prelimit estimate above. The
+full local regularity argument remains a separate formal obligation.
 `CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
 transport/convolution error, retain the weak divergence, and prove spatial
 almost-everywhere and local mean-square convergence under the stated
