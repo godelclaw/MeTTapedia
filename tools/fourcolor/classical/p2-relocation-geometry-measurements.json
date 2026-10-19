@@ -1,0 +1,811 @@
+{
+  "classification": "Independent exact geometry replay; no new Lean statement.",
+  "disk_formula": "sum(6-length(face)) = 6 - n2 + n3",
+  "failed_structural_implication": "Internal-six, minimum face five, retained62 absence and an essential escape force a P2 site contained in one overlap disk.",
+  "boundary_term_not_supplied": "No bound forcing 6-n2+n3 to be positive; positive curvature does not force adjacent pentagons.",
+  "transport_obstruction": "Filling the old rim while preserving its four canonical middle colours is impossible; moving to a disjoint site does not remove that local constraint.",
+  "transport_proof": "L0EndPortRigidity.proper_rechoice_not_ready; no new proof or universal relocation supplied.",
+  "native": [
+    {
+      "phase": 0,
+      "exchange_pair": [
+        2,
+        3
+      ],
+      "marked_faces": 8,
+      "exchange_faces": 9,
+      "overlap_disks": [
+        {
+          "faces": [
+            0
+          ],
+          "face_lengths": {
+            "6": 1
+          },
+          "vertices": 6,
+          "edges": 6,
+          "boundary_edges": 6,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 6,
+          "n3": 0,
+          "curvature": 0,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            15,
+            17,
+            41,
+            72,
+            1,
+            0
+          ],
+          "boundary_cycle_signature": [
+            "both",
+            "Y",
+            "both",
+            "K",
+            "both",
+            "Y"
+          ],
+          "two_simple_boundary_arcs_cover": true,
+          "additional_shared_boundary_edges": 3,
+          "unchanged_original_faces": [
+            0
+          ]
+        },
+        {
+          "faces": [
+            10
+          ],
+          "face_lengths": {
+            "5": 1
+          },
+          "vertices": 5,
+          "edges": 5,
+          "boundary_edges": 5,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 5,
+          "n3": 0,
+          "curvature": 1,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            14,
+            44,
+            43,
+            13,
+            11
+          ],
+          "boundary_cycle_signature": [
+            "Y",
+            "both",
+            "K",
+            "Y",
+            "K"
+          ],
+          "two_simple_boundary_arcs_cover": false,
+          "additional_shared_boundary_edges": 1,
+          "unchanged_original_faces": [
+            10
+          ]
+        },
+        {
+          "faces": [
+            13
+          ],
+          "face_lengths": {
+            "6": 1
+          },
+          "vertices": 6,
+          "edges": 6,
+          "boundary_edges": 6,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 6,
+          "n3": 0,
+          "curvature": 0,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            21,
+            23,
+            25,
+            27,
+            20,
+            19
+          ],
+          "boundary_cycle_signature": [
+            "both",
+            "Y",
+            "both",
+            "K",
+            "both",
+            "Y"
+          ],
+          "two_simple_boundary_arcs_cover": true,
+          "additional_shared_boundary_edges": 3,
+          "unchanged_original_faces": [
+            13
+          ]
+        }
+      ],
+      "original_internal_six": {
+        "admitted": true,
+        "vertices": 33,
+        "edges": 93,
+        "degree_counts": {
+          "5": 12,
+          "6": 21
+        },
+        "short_cycles_checked": {
+          "3": 62,
+          "4": 93,
+          "5": 198
+        },
+        "embedded_side_counts": [
+          {
+            "length": 3,
+            "smaller_side_vertices": 0,
+            "cycles": 62
+          },
+          {
+            "length": 4,
+            "smaller_side_vertices": 0,
+            "cycles": 93
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 0,
+            "cycles": 186
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 1,
+            "cycles": 12
+          }
+        ],
+        "allowed_singleton_five_separators": 12,
+        "vertex_deletion_forbidden_cycles": 0,
+        "embedded_forbidden_cycles": 0,
+        "first_forbidden": null
+      },
+      "retained_index_3_present": true,
+      "retained62_absence": false,
+      "whole_class_minimum": false,
+      "globally_minimum_P2_witness": false,
+      "trapped_class": false
+    },
+    {
+      "phase": 1,
+      "exchange_pair": [
+        1,
+        3
+      ],
+      "marked_faces": 8,
+      "exchange_faces": 9,
+      "overlap_disks": [
+        {
+          "faces": [
+            0
+          ],
+          "face_lengths": {
+            "6": 1
+          },
+          "vertices": 6,
+          "edges": 6,
+          "boundary_edges": 6,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 6,
+          "n3": 0,
+          "curvature": 0,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            15,
+            17,
+            41,
+            72,
+            1,
+            0
+          ],
+          "boundary_cycle_signature": [
+            "both",
+            "Y",
+            "both",
+            "K",
+            "both",
+            "Y"
+          ],
+          "two_simple_boundary_arcs_cover": true,
+          "additional_shared_boundary_edges": 3,
+          "unchanged_original_faces": [
+            0
+          ]
+        },
+        {
+          "faces": [
+            10
+          ],
+          "face_lengths": {
+            "5": 1
+          },
+          "vertices": 5,
+          "edges": 5,
+          "boundary_edges": 5,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 5,
+          "n3": 0,
+          "curvature": 1,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            14,
+            44,
+            43,
+            13,
+            11
+          ],
+          "boundary_cycle_signature": [
+            "Y",
+            "both",
+            "K",
+            "Y",
+            "K"
+          ],
+          "two_simple_boundary_arcs_cover": false,
+          "additional_shared_boundary_edges": 1,
+          "unchanged_original_faces": [
+            10
+          ]
+        },
+        {
+          "faces": [
+            13
+          ],
+          "face_lengths": {
+            "6": 1
+          },
+          "vertices": 6,
+          "edges": 6,
+          "boundary_edges": 6,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 6,
+          "n3": 0,
+          "curvature": 0,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            21,
+            23,
+            25,
+            27,
+            20,
+            19
+          ],
+          "boundary_cycle_signature": [
+            "both",
+            "Y",
+            "both",
+            "K",
+            "both",
+            "Y"
+          ],
+          "two_simple_boundary_arcs_cover": true,
+          "additional_shared_boundary_edges": 3,
+          "unchanged_original_faces": [
+            13
+          ]
+        }
+      ],
+      "original_internal_six": {
+        "admitted": true,
+        "vertices": 33,
+        "edges": 93,
+        "degree_counts": {
+          "5": 12,
+          "6": 21
+        },
+        "short_cycles_checked": {
+          "3": 62,
+          "4": 93,
+          "5": 198
+        },
+        "embedded_side_counts": [
+          {
+            "length": 3,
+            "smaller_side_vertices": 0,
+            "cycles": 62
+          },
+          {
+            "length": 4,
+            "smaller_side_vertices": 0,
+            "cycles": 93
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 0,
+            "cycles": 186
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 1,
+            "cycles": 12
+          }
+        ],
+        "allowed_singleton_five_separators": 12,
+        "vertex_deletion_forbidden_cycles": 0,
+        "embedded_forbidden_cycles": 0,
+        "first_forbidden": null
+      },
+      "retained_index_3_present": true,
+      "retained62_absence": false,
+      "whole_class_minimum": false,
+      "globally_minimum_P2_witness": false,
+      "trapped_class": false
+    },
+    {
+      "phase": 1,
+      "exchange_pair": [
+        2,
+        3
+      ],
+      "marked_faces": 8,
+      "exchange_faces": 9,
+      "overlap_disks": [
+        {
+          "faces": [
+            8
+          ],
+          "face_lengths": {
+            "5": 1
+          },
+          "vertices": 5,
+          "edges": 5,
+          "boundary_edges": 5,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 5,
+          "n3": 0,
+          "curvature": 1,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            14,
+            45,
+            46,
+            8,
+            6
+          ],
+          "boundary_cycle_signature": [
+            "Y",
+            "both",
+            "K",
+            "both",
+            "K"
+          ],
+          "two_simple_boundary_arcs_cover": true,
+          "additional_shared_boundary_edges": 2,
+          "unchanged_original_faces": [
+            8
+          ]
+        },
+        {
+          "faces": [
+            11
+          ],
+          "face_lengths": {
+            "6": 1
+          },
+          "vertices": 6,
+          "edges": 6,
+          "boundary_edges": 6,
+          "boundary_cycles": 1,
+          "euler_characteristic": 1,
+          "n2": 6,
+          "n3": 0,
+          "curvature": 0,
+          "adjacent_pentagon_pairs": [],
+          "boundary_edge_order": [
+            16,
+            17,
+            40,
+            42,
+            13,
+            12
+          ],
+          "boundary_cycle_signature": [
+            "both",
+            "Y",
+            "both",
+            "K",
+            "Y",
+            "K"
+          ],
+          "two_simple_boundary_arcs_cover": false,
+          "additional_shared_boundary_edges": 2,
+          "unchanged_original_faces": [
+            11
+          ]
+        }
+      ],
+      "original_internal_six": {
+        "admitted": true,
+        "vertices": 33,
+        "edges": 93,
+        "degree_counts": {
+          "5": 12,
+          "6": 21
+        },
+        "short_cycles_checked": {
+          "3": 62,
+          "4": 93,
+          "5": 198
+        },
+        "embedded_side_counts": [
+          {
+            "length": 3,
+            "smaller_side_vertices": 0,
+            "cycles": 62
+          },
+          {
+            "length": 4,
+            "smaller_side_vertices": 0,
+            "cycles": 93
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 0,
+            "cycles": 186
+          },
+          {
+            "length": 5,
+            "smaller_side_vertices": 1,
+            "cycles": 12
+          }
+        ],
+        "allowed_singleton_five_separators": 12,
+        "vertex_deletion_forbidden_cycles": 0,
+        "embedded_forbidden_cycles": 0,
+        "first_forbidden": null
+      },
+      "retained_index_3_present": true,
+      "retained62_absence": false,
+      "whole_class_minimum": false,
+      "globally_minimum_P2_witness": false,
+      "trapped_class": false
+    }
+  ],
+  "structural": {
+    "cubic_vertices": 140,
+    "internal_six": {
+      "admitted": true,
+      "vertices": 72,
+      "edges": 210,
+      "degree_counts": {
+        "5": 52,
+        "8": 20
+      },
+      "short_cycles_checked": {
+        "3": 140,
+        "4": 210,
+        "5": 472
+      },
+      "embedded_side_counts": [
+        {
+          "length": 3,
+          "smaller_side_vertices": 0,
+          "cycles": 140
+        },
+        {
+          "length": 4,
+          "smaller_side_vertices": 0,
+          "cycles": 210
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 0,
+          "cycles": 420
+        },
+        {
+          "length": 5,
+          "smaller_side_vertices": 1,
+          "cycles": 52
+        }
+      ],
+      "allowed_singleton_five_separators": 52,
+      "vertex_deletion_forbidden_cycles": 0,
+      "embedded_forbidden_cycles": 0,
+      "first_forbidden": null
+    },
+    "no_hexagons": true,
+    "retained62_absence": true,
+    "reason_for_absence": "Every decoded retained core requires an internal degree-six vertex.",
+    "marked_region": {
+      "faces": [
+        6,
+        7,
+        9,
+        10,
+        18
+      ],
+      "face_lengths": {
+        "5": 4,
+        "8": 1
+      },
+      "vertices": 20,
+      "edges": 24,
+      "boundary_edges": 20,
+      "boundary_cycles": 1,
+      "euler_characteristic": 1,
+      "n2": 12,
+      "n3": 8,
+      "curvature": 2,
+      "adjacent_pentagon_pairs": [
+        [
+          9,
+          10
+        ]
+      ]
+    },
+    "overlap_disks": [
+      {
+        "faces": [
+          18
+        ],
+        "face_lengths": {
+          "5": 1
+        },
+        "vertices": 5,
+        "edges": 5,
+        "boundary_edges": 5,
+        "boundary_cycles": 1,
+        "euler_characteristic": 1,
+        "n2": 5,
+        "n3": 0,
+        "curvature": 1,
+        "adjacent_pentagon_pairs": [],
+        "boundary_edge_order": [
+          40,
+          94,
+          92,
+          39,
+          38
+        ],
+        "boundary_cycle_signature": [
+          "K",
+          "both",
+          "K",
+          "both",
+          "Y"
+        ],
+        "two_simple_boundary_arcs_cover": true,
+        "additional_shared_boundary_edges": 2
+      },
+      {
+        "faces": [
+          10
+        ],
+        "face_lengths": {
+          "5": 1
+        },
+        "vertices": 5,
+        "edges": 5,
+        "boundary_edges": 5,
+        "boundary_cycles": 1,
+        "euler_characteristic": 1,
+        "n2": 5,
+        "n3": 0,
+        "curvature": 1,
+        "adjacent_pentagon_pairs": [],
+        "boundary_edge_order": [
+          19,
+          42,
+          35,
+          18,
+          17
+        ],
+        "boundary_cycle_signature": [
+          "Y",
+          "both",
+          "K",
+          "Y",
+          "K"
+        ],
+        "two_simple_boundary_arcs_cover": false,
+        "additional_shared_boundary_edges": 1
+      },
+      {
+        "faces": [
+          7
+        ],
+        "face_lengths": {
+          "5": 1
+        },
+        "vertices": 5,
+        "edges": 5,
+        "boundary_edges": 5,
+        "boundary_cycles": 1,
+        "euler_characteristic": 1,
+        "n2": 5,
+        "n3": 0,
+        "curvature": 1,
+        "adjacent_pentagon_pairs": [],
+        "boundary_edge_order": [
+          14,
+          23,
+          21,
+          12,
+          10
+        ],
+        "boundary_cycle_signature": [
+          "both",
+          "K",
+          "both",
+          "Y",
+          "K"
+        ],
+        "two_simple_boundary_arcs_cover": true,
+        "additional_shared_boundary_edges": 2
+      },
+      {
+        "faces": [
+          9
+        ],
+        "face_lengths": {
+          "5": 1
+        },
+        "vertices": 5,
+        "edges": 5,
+        "boundary_edges": 5,
+        "boundary_cycles": 1,
+        "euler_characteristic": 1,
+        "n2": 5,
+        "n3": 0,
+        "curvature": 1,
+        "adjacent_pentagon_pairs": [],
+        "boundary_edge_order": [
+          19,
+          41,
+          32,
+          16,
+          15
+        ],
+        "boundary_cycle_signature": [
+          "Y",
+          "K",
+          "both",
+          "K",
+          "both"
+        ],
+        "two_simple_boundary_arcs_cover": true,
+        "additional_shared_boundary_edges": 2
+      },
+      {
+        "faces": [
+          6
+        ],
+        "face_lengths": {
+          "8": 1
+        },
+        "vertices": 8,
+        "edges": 8,
+        "boundary_edges": 8,
+        "boundary_cycles": 1,
+        "euler_characteristic": 1,
+        "n2": 8,
+        "n3": 0,
+        "curvature": -2,
+        "adjacent_pentagon_pairs": [],
+        "boundary_edge_order": [
+          18,
+          34,
+          36,
+          38,
+          27,
+          22,
+          12,
+          11
+        ],
+        "boundary_cycle_signature": [
+          "Y",
+          "both",
+          "K",
+          "Y",
+          "both",
+          "K",
+          "Y",
+          "both"
+        ],
+        "two_simple_boundary_arcs_cover": false,
+        "additional_shared_boundary_edges": 3
+      }
+    ],
+    "marked_P2_pair_straddles_exchange_boundary": true,
+    "crossing_site": {
+      "original_dual_vertices": [
+        6,
+        7
+      ],
+      "inside_vertices": [
+        7,
+        8,
+        9,
+        17,
+        19,
+        23,
+        24,
+        25
+      ],
+      "ordered_ports": [
+        [
+          8,
+          5
+        ],
+        [
+          7,
+          0
+        ],
+        [
+          17,
+          18
+        ],
+        [
+          24,
+          26
+        ],
+        [
+          25,
+          27
+        ],
+        [
+          19,
+          20
+        ]
+      ],
+      "smaller_vertices": 136,
+      "complete_cyclic_reading_and_inverse_checked": true,
+      "vertex_decrease": 4,
+      "transported_colouring_supplied": false,
+      "marked_rank_decrease_supplied": false
+    },
+    "minimum_over_sides_of_this_fixed_cycle_only": true,
+    "whole_class_minimum": false,
+    "globally_minimum_P2_witness": false,
+    "canonical_L0_packet": false,
+    "trapped_class": false,
+    "all_previously_proved_family_exclusions": false,
+    "existing_four_pentagon_family_hypotheses": {
+      "girth_at_least_five": true,
+      "central_face": 10,
+      "three_consecutive_pentagonal_neighbours": [
+        9,
+        19,
+        16
+      ]
+    },
+    "scope": "No overlap disk contains a P2 site; one site exists across the exchange boundary. The source is colourable and has other reducible patches."
+  },
+  "new_graphs": 0,
+  "colouring_or_class_or_history_search": false,
+  "P2_proved": false,
+  "P2_refuted": false,
+  "full_minimum_implication_tested": false,
+  "source_sha256": {
+    "tools/fourcolor/classical/check_p2_relocation_geometry.py": "d927f7a9ff628741858e8f4c7d1384fb66be472dd8adc9a2214860715dd53df4",
+    "tools/fourcolor/classical/l0-source-parity-return-input.json": "970d76eb819fdb9c791b029e31e798e6e4918a55e361fb8d7d979efaa76c1109",
+    "tools/fourcolor/classical/p2-hexagon-free-junction-input.json": "fee822a00679a9eaa9210ab16ba47e221450276788bc9efef63fc946ee69a417",
+    "tools/fourcolor/classical/check_branched_constructor_repair.py": "cf6d8562cebdc181db2549cdb34f6f88727cb7d7d36f03b029601657fc057e0f",
+    "tools/fourcolor/classical/check_stopped_residual_corridor.py": "bc22f749eae7b56ab04f137bff7fc9a635d7b33fdf074cd56888131296e28d03",
+    "tools/fourcolor/classical/check_stopped_six_port_geometry.py": "73a326670253a85cdb7457a5a184ae14555295fe25a7b249a60f4b53e51c76c7",
+    "tools/fourcolor/classical/check_l0_facial_history_obstruction.py": "8e8175d8b4ac2cee0f637a908917f72d30986e324ba13f218337675b61ff8d8c",
+    "tools/fourcolor/classical/check_p2_structural_inputs.py": "9ca3eb896c85d8c813fc3a9ab1319cfac34451a9d0267b2f91cd6f31bdc15f85",
+    "tools/fourcolor/classical/check_p2_internal_six.py": "906a23b74c4d0c099abe98e3275e0601ada78e1bcaf7b64e2c3d5a169abe32f6",
+    "tools/fourcolor/classical/check_branched_corner_supply.py": "9089f34eb6de799f0b56f346856d2ff641c62d2ff525af2e37d80c099989b243",
+    "tools/fourcolor/classical/fullerene_patch_replacements.py": "e5a7eff337ec0e4a5310f174bf3674a586ad90a9ca2a85c7382bb31d9ff2902e",
+    "tools/fourcolor/classical/configuration_map_isomorphism.py": "0a13ca6e636f79ce8a38ab6b40ee406f0ce68d6cbe6748c9a37e6253fbaf6fe8",
+    "tools/fourcolor/classical_source_inventory.py": "54505d34c179ae322a5eb874fd5259315cab833c43529f9b973deaff653853f2",
+    "lean/externals/fourcolor/FourColor/Configurations.lean": "7a05039e76944dd51616721039edb872ccb2f1a6d90fa8b93ef4834095760966",
+    "lean/fourcolor-classical/MettapediaFourColor/P2Replay62Base.lean": "c25d77d522f176e154639e51a47b30a450a8c59df72b38c53b7cd0e8d21d4bbe",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PlanePatchCurvature.lean": "e58a4153046f01bb39f26e8c4f601782bdb49161389d5c0002a71b4d170f1cdd",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0EndPortRigidity.lean": "a57b44fbdb406d2a6d2b1b926882db81bf0eaddfde0f18d33d729477fa1aa22a",
+    "lean/mettapedia/Mettapedia/GraphTheory/FourColor/PentagonalDiamondGeometry.lean": "9ea8b82b0459a4daf9ba083446ec76f00fb511b261d2679ac1d84e4bcae361e5"
+  }
+}

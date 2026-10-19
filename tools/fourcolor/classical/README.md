@@ -144,6 +144,35 @@ do not imply a six-edge boundary. No least-obstruction, canonical L0 lock
 packet or permanently trapped class is asserted. This rejects the stated
 structural shortcut, not P2 or progress from whole-class minimality.
 
+The [relocation geometry replay](check_p2_relocation_geometry.py) tests
+whether an overlapping disk supplies another adjacent-pentagon site.
+It uses only preserved graphs and fields, with no class or history search.
+For every connected overlap it checks the actual facial boundary and
+Euler identity `curvature = 6 - n2 + n3`. In the three canonical escape
+profiles, the overlaps are individual pentagons or hexagons. Every such
+face is mapped back to the unchanged original face; none contains a P2
+site. The boundary contribution can exhaust the Euler contribution.
+
+On the internal-six, no-hexagon/no-62 source, the smaller side of the
+fixed marked cycle has four pentagons and one octagon, with curvature two.
+Its overlaps with either side of the escaping cycle are single faces.
+One actual P2 site straddles the exchange boundary rather than lying in
+an individual overlap. Its complete cyclic reading, six ordered ports,
+strict 140-to-136 reduction and inverse surgery are checked. Compatible
+colour transport and a smaller marked witness are not supplied. This
+rejects the inference of a site *inside one overlap* from the stated
+structural restrictions; it does not test the global-minimum implication.
+The source is colourable and has another already-reducible family patch.
+
+Run `python3 tools/fourcolor/classical/check_p2_relocation_geometry.py --check`.
+The [receipt](p2-relocation-geometry-measurements.json) retains the exact
+boundary terms and hypothesis scope. The existing
+`L0EndPortRigidity.proper_rechoice_not_ready` also prevents filling the
+old rim while preserving its four canonical middle colours. A successful
+move to another site therefore still needs compatible seam recolouring
+and strict descent; changing the root alone supplies neither. P2 remains
+open, and the 62-certificate endpoint remains conditional.
+
 The [exchange-progress consumers](../../../lean/mettapedia/Mettapedia/GraphTheory/FourColor/L0ExchangeProgress.lean)
 separate two requirements. First, arbitrary proper interior recolouring
 cannot finish while all four middle ports keep their canonical colours:
