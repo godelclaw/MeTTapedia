@@ -222,6 +222,27 @@ normalized circulation `R^2 F`, together with the stated local swirl
 bound, removes the swirl flux. The circulation decay is an explicit
 physical input here; the robust prelimit barrier is not proved by this
 consumer or replaced by an unforced circulation assumption.
+`CIVCirculation` derives the actual angular equation from Cartesian
+momentum at the constructed physical sample. Axisymmetric pressure cancels.
+The normalized circulation is `R^2 F`, exactly `delta` times the original
+Cartesian angular momentum. Its operator has radial diffusion, axial
+coefficient `delta^2` and the singular radial drift `1/R`; its torque source
+is bounded by `delta lambda^3 |force| R`, with no force derivatives.
+`CIVCirculationComparison` proves comparison on a finite radial--axial
+rectangle, including its axis and terminal-time faces. The singular radial
+coefficient is evaluated only at an interior positive maximum, where the
+first derivative is zero. `CIVCirculationBarrier` combines a decaying
+remote-past linear barrier with a growing quadratic barrier. It proves
+comparison for both signs and provides a consumer starting from the actual
+sampled Cartesian momentum equation and force amplitude.
+`CIVCirculationLimit` derives pointwise circulation decay from these actual
+finite-cylinder estimates. Each fixed rectangle may discard its own finite
+prefix; no finite-index ancient equation is assumed. The remote time and
+positive quadratic parameter are fixed before taking the rescaling limit.
+Their subsequent removal uses the strict gain `T^(-h) -> 0`. The same
+profile and radial weight supply the existing lifted swirl-flux consumer,
+including tests crossing the axis. The full swirl and drift bounds and
+eventual sampled-domain momentum/force bounds remain explicit inputs.
 `CIVActualScalarEquation` derives the limiting tested equation, rather
 than assuming it as a compactness input:
 `q_t + div(B q) = Delta_X q + d q`.
@@ -234,10 +255,11 @@ component, circulation-decay and force hypotheses above. These are the
 source equation data needed by the existing Hilbert-coordinate and
 comparison consumers; their remaining physical producers are separate.
 For the robust criterion, the full fluid's angular-mean Reynolds force
-and its amplitude bounds still need formal identification. The prelimit
-circulation barrier and full-fluid local regularity closure also remain
-analytic beyond the components above. The conditional robust criterion
-itself is not yet Lean-certified.
+and its amplitude bounds still need formal identification. Local smooth
+profile construction, transfer of the original CIV estimates to the
+sampled rectangles, both limiting-geometry comparison applications and
+the full-fluid local regularity closure also remain separate formal steps.
+The conditional robust criterion itself is not yet Lean-certified.
 A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility

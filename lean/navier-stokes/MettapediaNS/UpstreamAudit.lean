@@ -17,6 +17,7 @@ import MettapediaNS.CIVCurlForceObservations
 import MettapediaNS.CIVCurlForceRescaling
 import MettapediaNS.CIVCurlForceCompactness
 import MettapediaNS.CIVActualScalarEquation
+import MettapediaNS.CIVCirculationLimit
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -2122,3 +2123,62 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.time_derivative
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.space_second_derivative
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLiftedWeakEquation.space_laplacian
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVPotentialRescaling.dt_scaled
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.Plane
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.planePoint
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.planeLift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.planeLift_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.planeLift_slice_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.fderiv_planeLift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.deriv_planeLift
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.physicalSample
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.profilePoint_physicalSample
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.angularResidual
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.angularResidual_one
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.angularResidual_eq_force
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.rescaled_angularResidual
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.rescaled_angularResidual_eq_force
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.circulation_axis
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.rescaled_circulation_eq_original
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.circulation_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.deriv_circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.fderiv_circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.radial_second_circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.axial_second_circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.radialVelocity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.axialVelocity
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.operator
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.operator_circulation
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.operator_rescaled_circulation_eq_force
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculation.rescaled_torque_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.box
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.innerBox
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.operator_sub
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.operator_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.operator_neg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.nonpos_of_operator_nonpos
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationComparison.le_of_operator_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.quadratic
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.barrier_slice_smooth
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.barrier_continuous
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.barrier_time_differentiable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.operator_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.quadratic_margin
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.source_le_operator_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.radial_le_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.quadratic_le_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.abs_le_barrier
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationBarrier.abs_rescaled_circulation_le_barrier_of_cartesian
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.tendsto_zero_of_eventual_barriers
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.initialCoefficient
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.initialCoefficient_nonneg
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.initialCoefficient_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.initialCoefficient_mul_sqrt
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.initialCoefficient_sqrt_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.circulation_tendsto_zero_of_cartesian_rectangles
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.circulation_eq_lifted
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.lifted_circulation_tendsto_zero
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCirculationLimit.swirl_pairing_tendsto_zero_of_plane_circulation

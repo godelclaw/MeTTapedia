@@ -66,7 +66,9 @@ private theorem d_scaled {f : Profile} (hf : ContDiff ℝ ∞ f)
     (sample_hasFDerivAt ℓ δ c p)).const_mul a
   exact congrArg (fun L => L v) h.fderiv
 
-private theorem dt_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
+/-- Time differentiation of the actual sampled profile retains its
+amplitude and the common squared time scale. -/
+theorem dt_scaled {f : Profile} (hf : ContDiff ℝ ∞ f) (ℓ δ c a : ℝ) :
     partialT (scaledProfile ℓ δ c a f) = scaledProfile ℓ δ c (a * ℓ ^ 2) (partialT f) := by
   funext p
   rw [show partialT = directional dt from rfl, d_scaled hf]
