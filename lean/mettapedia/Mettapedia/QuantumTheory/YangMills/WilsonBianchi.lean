@@ -13,6 +13,8 @@ bounded by six times the sum of the six original Wilson potentials.
 If every fine plaquette potential is at most epsilon, the squared errors
 summed over all cubes of any fixed ordered orientation are at most
 1296 * epsilon * S(U). The constant precedes volume, orientation and field.
+The exact identity `norm(skew q)^2=V(q)*(2-V(q))` compares this actual
+three-color energy with the Wilson action in a stated small-field sector.
 This retains non-Abelian compatibility in a local analytic estimate; it is
 not a curvature-response contraction or an integrated-history lower barrier.
 -/
@@ -113,6 +115,23 @@ lemma skew_sub_one (q : ℍ) : skew (q-1)=skew q := by
   rw [star_sub,star_one]
   abel
 
+lemma norm_skew_sq (q : ℍ) : ‖skew q‖^2=Quaternion.normSq q-q.re^2 := by
+  rw [pow_two,←Quaternion.normSq_eq_norm_mul_self]
+  simp only [Quaternion.normSq_def',skew,Quaternion.re_smul,Quaternion.re_sub,
+    Quaternion.re_star,Quaternion.imI_smul,Quaternion.imI_sub,Quaternion.imI_star,
+    Quaternion.imJ_smul,Quaternion.imJ_sub,Quaternion.imJ_star,Quaternion.imK_smul,
+    Quaternion.imK_sub,Quaternion.imK_star]
+  ring
+
+/-- The Lie curvature retains the quadratic Wilson term exactly. At the
+central element -1 it vanishes, so a small-field premise is essential for
+the reverse comparison. -/
+lemma norm_skew_potential (q : SU2) :
+    ‖skew (quaternion q)‖^2=potential q*(2-potential q) := by
+  rw [norm_skew_sq,normSq_quaternion]
+  rw [SU2WilsonBlockIntegration.Thermal.potential_eq,scalar_eq_quaternion_re]
+  ring
+
 /-- The exact Bianchi compatibility defect is second order in curvature. -/
 theorem skew_face_sum_le (q : Fin 6 → SU2) (hq : (List.ofFn q).prod=1) :
     ‖∑i,skew (quaternion (q i))‖≤6*∑i,potential (q i) := by
@@ -159,6 +178,44 @@ theorem covariant_bianchi_error {L : ℕ} (U : Link L → SU2) (x : Site L) (μ 
 
 section Wilson
 open StrongCouplingCrossing
+
+/-- Counting-sum energy of the three actual imaginary curvature colors. -/
+def curvatureEnergy {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2) : ℝ :=
+  ∑p : StrongCouplingCrossing.Plaquette 4 n,
+    ‖skew (quaternion (holonomy (fun i => U (linkAt p i))))‖^2
+
+lemma curvatureEnergy_nonneg {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2) :
+    0≤curvatureEnergy U := sum_nonneg (fun _ _ => sq_nonneg _)
+
+/-- Volume-independent identification of the actual Wilson and Lie
+curvature norms, with the local potential radius explicit. -/
+theorem curvatureEnergy_comparison {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2)
+    {ε : ℝ} (hU : ∀ p : StrongCouplingCrossing.Plaquette 4 n,
+      potential (holonomy (fun i => U (linkAt p i)))≤ε) :
+    (2-ε)*SU2WilsonAssembly.ScaleTwo.totalAction n U≤curvatureEnergy U ∧
+      curvatureEnergy U≤2*SU2WilsonAssembly.ScaleTwo.totalAction n U := by
+  rw [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+  unfold curvatureEnergy
+  simp_rw [norm_skew_potential]
+  constructor
+  · rw [mul_sum]
+    apply sum_le_sum
+    intro p _
+    have h := (potential_bounds (holonomy (fun i => U (linkAt p i)))).1
+    nlinarith [mul_nonneg h (sub_nonneg.mpr (hU p))]
+  · rw [mul_sum]
+    apply sum_le_sum
+    intro p _
+    nlinarith [sq_nonneg (potential (holonomy (fun i => U (linkAt p i))))]
+
+theorem action_le_curvatureEnergy {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2)
+    {ε : ℝ} (hε : ε≤1) (hU : ∀ p : StrongCouplingCrossing.Plaquette 4 n,
+      potential (holonomy (fun i => U (linkAt p i)))≤ε) :
+    SU2WilsonAssembly.ScaleTwo.totalAction n U≤curvatureEnergy U := by
+  have h := (curvatureEnergy_comparison U hU).1
+  have hn := SU2WilsonAssembly.ScaleTwo.totalAction_nonneg n U
+  nlinarith [mul_nonneg hn (sub_nonneg.mpr hε)]
+
 lemma face_potential_le {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2)
     {ε : ℝ} (hU : ∀ p : StrongCouplingCrossing.Plaquette 4 n,
       potential (holonomy (fun i => U (linkAt p i)))≤ε)
@@ -240,6 +297,18 @@ theorem covariant_bianchi_squared_sum_le {n : ℕ} (U : StrongCouplingCrossing.L
     _ ≤ _ := by
       have h := mul_le_mul_of_nonneg_left (sum_cubeSourceCost_le U μ ν ρ hμν hνρ) (by positivity : 0≤216*ε)
       nlinarith
+
+/-- In the potential-one sector, the actual covariant compatibility error
+is small relative to the complete three-color curvature energy. -/
+theorem covariant_bianchi_relative {n : ℕ} (U : StrongCouplingCrossing.Link 4 n → SU2)
+    {ε : ℝ} (hε : 0≤ε) (hε1 : ε≤1)
+    (hU : ∀ p : StrongCouplingCrossing.Plaquette 4 n,
+      potential (holonomy (fun i => U (linkAt p i)))≤ε)
+    (μ ν ρ : Fin 4) (hμν : μ<ν) (hνρ : ν<ρ) :
+    (∑x : StrongCouplingCrossing.Site 4 n,‖covariantDefect U x μ ν ρ‖^2)≤
+      1296*ε*curvatureEnergy U :=
+  (covariant_bianchi_squared_sum_le U hε hU μ ν ρ hμν hνρ).trans
+    (mul_le_mul_of_nonneg_left (action_le_curvatureEnergy U hε1 hU) (by positivity))
 end Wilson
 
 end Mettapedia.QuantumTheory.YangMills.WilsonBianchi
