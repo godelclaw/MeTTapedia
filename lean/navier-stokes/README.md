@@ -615,8 +615,29 @@ sequence approaching the retained upper time from below proves its zero
 trace there. No independent past-decay norm or new subsequence is assumed.
 All previous actual source, comparison, trace and curl outputs remain.
 
-Meridional reconstruction from this vanishing scalar, both limiting-geometry
-rigidity applications and full-fluid local regularity remain.
+`CIVFiniteRadiusRigidity` gives a quantitative prelimit form of the
+meridional rigidity step. Small radial variation and a second axial
+derivative bound control the axial derivative; actual incompressibility
+and bounded radial velocity supply the remaining constant. Its price
+retains an inverse outer radius, as required by affine compressing fields
+on a finite tube. No uniform third derivative enters.
+`CIVCompressionLimit` fixes the outer radius, axial interval and inner
+axis cutoff before using the same scalar subsequence. No velocity limit
+or pointwise upgrade of weak derivative convergence is needed.
+`CIVActualCompression.original_meridional_depletion_subsequence` obtains
+uniform depletion of all four normalized meridional quantities for the
+original angular mean on every fixed finite radial interval, at the
+specified negative time. Original fluid, full CIV C2 and exact weighted-C1
+defect hypotheses are unchanged. One subsequence works for all those
+radius intervals, including the axis. Neighbourhood agreement retains
+the actual radial-coefficient derivative there.
+`normalizedMeridionalSize_eq_scaled` identifies the observer as ell squared
+times the physical axial derivative, radial coefficient, radial derivative
+and axial derivative of radial velocity at the sampled point. The latter
+term retains its additional axial scale factor before this identification.
+
+The receding-axis comparison and reconstruction, conversion to the full
+geometric smallness statement, and full-fluid local regularity remain.
 Radial diffusion survives while axial
 diffusion vanishes. The limit is not an ancient NS momentum solution.
 The conditional robust criterion itself is not yet Lean-certified.
@@ -624,8 +645,8 @@ A fixed linear profile has strictly positive lifted source mass, so the
 decay hypothesis cannot be replaced by bounded profiles alone.
 `CIVMeridionalRigidity` proves the boundedness-and-incompressibility
 calculus that excludes axial compression in both limiting geometries,
-once its classical hypotheses have been derived. Applying those laws to
-the actual limits and completing the local regularity argument remain
+once its classical hypotheses have been derived. The receding-axis
+application and the local regularity argument remain
 separate formal obligations.
 `CIVTransportCommutator` and `CIVTransportConvergence` identify the actual
 transport/convolution error, retain the weak divergence, and prove spatial
