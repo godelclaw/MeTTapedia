@@ -773,8 +773,23 @@ The coefficient is one for every continuous invariant cutoff; no
 independent tensor or global fluid solution is supplied. These
 contractions compare the parts at a fixed time, rather than asserting
 temporal decay of the derivative energy.
-These are spatial identities; the diffusion absorption and every
-annular cutoff term still need their quantitative estimates.
+`CIVCompactDivCurl` assembles the exact compact Green and div-curl energy
+identities from the installed upstream integration-by-parts results.
+`CIVCutoffDivCurl` recovers the weighted derivative energy with principal
+coefficient four and the explicit remainder
+`8 * integral |grad chi|^2 |V|^2`. Solenoidality is needed only on the
+cutoff support. `CIVSecondDivCurl` commutes the actual derivatives and
+obtains the same coefficients for the Hessian, with remainder
+`8 * integral |grad chi|^2 |DV|^2`.
+`CIVLocalDivCurl.recovery_on_cylinder` and
+`CIVLocalDivCurl.mean_recovery_on_cylinder` return both estimates to the
+original locally smooth solenoidal velocity and its own angular mean.
+The principal coefficients are independent of the cutoff, radius and
+annular bounds. The estimates retain the actual Euclidean derivatives;
+the extension needs no fluid equation outside the original domain.
+These are fixed-time spatial bounds. Uniform terminal bounds on their
+literal cutoff remainders, integration by parts of the retained quadratic
+stretching term, and diffusion absorption still need their consumers.
 
 Cutoff-independent localized stretching and full-fluid local regularity
 remain. The analytic closure uses a regular surrounding annulus and the

@@ -92,6 +92,7 @@ import MettapediaNS.CIVActualRecedingDepletion
 import MettapediaNS.CIVMeridionalSmallness
 import MettapediaNS.CIVLocalAngularStretching
 import MettapediaNS.CIVLocalAngularTensor
+import MettapediaNS.CIVLocalDivCurl
 import MettapediaNS.CIVWeakSliceTests
 import MettapediaNS.CIVTransportConvergence
 import MettapediaNS.CIVSpaceTimeSmoothing
@@ -3076,3 +3077,25 @@ unforced Navier–Stokes solutions.
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalAngularTensor.vorticityGradient_contractions_on_cylinder
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAngularStretching.scalarMean_add
 #print axioms Mettapedia.FluidDynamics.NavierStokes.CIVAngularStretching.scalarMean_const_mul
+
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCompactDivCurl.derivativeSq_integral_eq_neg_laplacian
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCompactDivCurl.curl_energy_eq_curl_curl
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCompactDivCurl.vector_sq_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCompactDivCurl.scalar_sq_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCompactDivCurl.derivativeSq_integral_eq_curl_div
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.gradient_sq_eq_sum
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.curl_cutoff
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.divergence_cutoff
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.derivativeSq_cutoff_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.curl_sq_cutoff_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.divergence_sq_cutoff_bound
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.weighted_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.remainder_integrable
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVCutoffDivCurl.weighted_derivativeSq_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSecondDivCurl.hessianSq
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSecondDivCurl.fderiv_vectorPartial
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSecondDivCurl.curlField_vectorPartial
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSecondDivCurl.divergence_vectorPartial
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVSecondDivCurl.weighted_hessianSq_le
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalDivCurl.recovery_on_cylinder
+#print axioms Mettapedia.FluidDynamics.NavierStokes.CIVLocalDivCurl.mean_recovery_on_cylinder
