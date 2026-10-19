@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -75,12 +75,15 @@ connectors preserve the coefficient one and every coarse gauge-class fiber
 is nonempty. Independent Fourier diagnostics through depth six agree with
 this block decision.
 
-A normalized positive compact-group kernel provides an explicit design for
-exact transport without a pivot chart. Its field-dependent normalizer and
-discarded covariance remain in the formulas; the SU(2) kernel and its
-nonlinear quantitative estimates are not yet formalized. The quadratic
-theorems do not establish background-uniform spatial control, weak-to-strong
-entrance, all-order analytic closure or a nontrivial continuum theory.
+For complete-cell SU(2) path averages, Lean now verifies a normalized
+positive kernel, its gauge covariance, the joint probability law and its
+exact fine and coarse marginals. Every finite stochastic chain preserves
+partitions and transported expectations, retaining the full conditional
+covariance and a depth-independent nonspatial variance budget. The
+field-dependent normalizer and the generated Haar-reference interaction
+remain explicit. The conditional Gaussian gap, depth-uniform nonlinear
+stability and spatial control under these new laws remain analytic tasks,
+followed by weak-to-strong entrance, all-order closure and continuum construction.
 Earlier extraction audits and numerical diagnostics remain in appendices.
 No continuum mass-gap theorem is claimed.
 \end{abstract}
@@ -144,12 +147,12 @@ block by changing its name.
 Section~\ref{sec:averaged-decision} makes the implementing choice at the
 quadratic level. The four-rest pivot admits geometrically cheap lifts;
 complete-cell averaging has a uniform coefficient one, including common
-connectors that put all paths between the same coarse endpoints. The next
-construction is exact compact-group transport for this averaged block,
-followed by estimates for its actual conditional laws. A normalized positive
-kernel retains the covariance tower, but its new normalizer, reference
-measure and spatial estimates must be accounted for. The earlier arbitrary-depth
-variance budget supplies no spatial decay.
+connectors that put all paths between the same coarse endpoints. The normalized compact-group kernel and every finite chain now have exact
+measure and observable transport. Its generated reference interaction is
+retained with an explicit extensive bound. The next estimates concern its
+actual conditional fluctuations and nonlinear stability at arbitrary depth.
+The covariance tower, including its additional noise, is exact; the
+nonspatial variance budget supplies no spatial decay.
 
 In the v14 factor ledger, the new estimates address fluctuation control
 and a specific second cumulant of physically normalized local energies.
@@ -1826,7 +1829,7 @@ not the full propagator-locality theorem or a nonlinear version of Balaban's
 RG estimates. The old constrained fluctuation gap $1/4096$ is a theorem
 for the ordered-product block and is not asserted for this new block.
 
-\subsection{Exact compact transport without a pivot: a design}
+\subsection{Exact normalized compact transport}
 \label{sec:averaged-transport-design}
 
 An explicit stochastic construction avoids choosing a group element when
@@ -1844,24 +1847,56 @@ $M=0$, and $\int K_s(V\mid U)dH(V)=1$. Define
  \overline W(V)=\int W(U)K_s(V\mid U)\,dH(U),\qquad
  PF(V)=\frac{\int W(U)K_s(V\mid U)F(U)\,dH(U)}{\overline W(V)}.
 \]
-The joint density $W(U)K_s(V\mid U)$ has exactly the original fine marginal.
-Fubini preserves its partition function and expectations, and the covariance
-tower \eqref{eq:covariance-tower} retains the entire conditional covariance.
-The general compact-space marginal and projection theorems already support
-this argument; the particular SU(2) kernel has not been formalized here.
-This is stochastic blocking, with its noise inside the discarded covariance.
+\begin{theorem}[Normalized SU(2) transport and finite chains; Lean]
+For every torus volume and every real $s$, the displayed normalizer and
+density are positive and continuous, and the product kernel integrates to
+one in $V$ for every $U$. Both endpoint Haar transformations preserve the
+normalizer and density. The ordered common-endpoint paths give the exact
+lattice gauge covariance.
+
+For every strictly positive continuous $W$, the normalized joint density
+$W(U)K_s(V\mid U)$ has fine marginal $W/\int W$ and coarse marginal
+$\overline W/\int\overline W$, as equalities of measures. Its conditional
+expectations are $PF$, and its covariance obeys
+\eqref{eq:covariance-tower}. Every finite iterated chain preserves the
+partition function and every transported continuous expectation. For
+continuous original marks $F,G$, its discarded contributions satisfy
+\[
+ \sum_{i<J}\mathbb E_{i+1}
+   \left|\operatorname{Cov}_{\nu_i}(P_iF,P_iG)\right|
+ \leq\tfrac12(\operatorname{Var}_{\mu_0}F+
+                         \operatorname{Var}_{\mu_0}G).
+\]
+Each conditional law and both marks are generated by the actual kernels.
+For original Wilson marks $\beta V_p$, $\beta>0$, the same nonspatial
+physical-moment constant as in \eqref{eq:variance-budget} applies before
+volume, depth and coupling. The Wilson specialization fixes $s=\alpha\beta$.
+\end{theorem}
+
+The proof instantiates normalized compact weighted integration with this
+particular SU(2) kernel. Fubini gives the marginal equalities; the actual
+conditional variance inequalities telescope along the weighted-state route.
+The additional stochastic noise remains inside each discarded covariance.
 
 The new interaction includes $\log Z_s(M_\ell(U))$. Omitting this term changes
 the fine marginal. Preserving that marginal does not prove
-$T_s1(V)=\int K_s(V\mid U)dH(U)=1$: preservation of the coarse product-Haar
-reference is a separate obligation, except at $s=0$. The old chart's
+$T_s1(V)=\int K_s(V\mid U)dH(U)=1$. The generated reference interaction
+$I_{\rm ref}(V)=-\log T_s1(V)$ is retained explicitly. Lean proves
+\[
+ |I_{\rm ref}(V)|\leq2s N_{\rm links}\quad(s\geq0),\qquad T_0 1=1.
+\]
+The bound is extensive; it is not a spatial mixing estimate. The old chart's
 strong-coupling constants cannot therefore be reused without a new argument.
 There is no coordinate change in this joint-law construction. A deterministic
 coarea alternative would instead require the normal Jacobian, regular-fiber
 hypotheses and treatment of critical fibers; a delta symbol does not supply them.
 
 At the trivial background, path differentiation gives the anchored version
-of \eqref{eq:full-cell-block}. The normalizer contributes to its finite-$s$
+of \eqref{eq:full-cell-block}. Common-endpoint paths carry gauge
+potentials restricted to the coarse anchors; the connector-free average
+instead carries cell-averaged potentials. Their linear blocks agree modulo
+a coarse gradient, but their gauge kernels must be related explicitly in
+a conditional-gap proof. The normalizer contributes to the finite-$s$
 quadratic expansion. Controlling this expansion uniformly, the new constrained
 fluctuation gap, background and large-field costs, reflection compatibility
 and the generated spatial interactions remain analytic tasks. General moment
@@ -1924,7 +1959,7 @@ cutoff-growing field normalizations uniformly bounded.
 
 Exact integration and strong-coupling contraction are established for the
 ordered-product map. The averaged replacement has the quadratic comparison
-of Theorem~\ref{thm:averaged-maxwell-stability}. Its proposed actual conditional
+of Theorem~\ref{thm:averaged-maxwell-stability}. Its actual conditional
 law is
 \[
  d\nu_i(U\mid V)=\frac{W_i(U)K_i(V\mid U)}{W_{i+1}(V)}\,dH(U),\qquad
@@ -1936,13 +1971,15 @@ law.
 
 Five distinct obligations remain.
 \begin{enumerate}
-\item \textbf{Exact and quantitative averaged-block implementation.}
-Formalize the normalized compact-group kernel, its gauge and reflection
-compatibility, and its generated reference density. Prove its precise
-Gaussian identification and a volume-uniform eliminated-mode estimate,
-then control its nonlinear normalizer, backgrounds and large fields.
-The covariance tower is exact at the design level; its analytic spatial
-bounds are not supplied by that identity.
+\item \textbf{Conditional gap and nonlinear averaged-block stability.}
+The normalized compact-group kernel, path gauge covariance, exact joint-law
+transport, finite chains and explicit reference interaction are proved.
+Prove its precise Gaussian identification and a volume-uniform conditional
+gap with the correct gauge kernel. Then establish depth-uniform classical
+stability for small and large coarse fields, controlling the normalizer,
+backgrounds and the zero-average region. Reflection compatibility and
+spatial reference-interaction bounds remain separate. The exact covariance
+tower supplies no analytic spatial bound by itself.
 
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial bounds, actual identity-fiber physical moments and
@@ -2085,7 +2122,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/0acef839cc594443a2c52116da7a3a3c65b641f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0acef839c}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{794e3e444}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2119,7 +2156,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2275,9 +2312,22 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/0acef839cc594443a2c52116da7a3a3c65b641f9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
+
+\item[Actual averaged-kernel transport.]
+\ymlean{SU2WilsonAveragedKernel} proves positivity, continuity,
+normalization and both Haar frame covariances.
+\ymlean{SU2WilsonAveragedPaths} proves the ordered paths and quaternion mean.
+\ymlean{WilsonKernelTransport} supplies the exact joint-density transport.
+\ymlean{SU2WilsonAveragedBlock} proves the actual product kernel,
+\path{map_snd_jointLaw}, \path{map_fst_jointLaw}, \path{covariance_laws}
+and the extensive reference-interaction bound.
+\ymlean{SU2WilsonAveragedChain} proves finite weighted-state routes,
+\path{covariance_ledger} and \path{sum_absoluteContribution_le}; its physical
+Wilson specialization keeps the original moment constant. The matching
+ProofState packets retain the coupling $s=\alpha\beta$ and actual density.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -2287,11 +2337,12 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $747$ declarations
-originating in the three new Maxwell modules and the two proof-state
+pass. The latest exhaustive audit inspected all $851$ declarations
+originating in the five kernel/transport modules and the two proof-state
 modules. Their recursive axiom union is exactly \path{propext},
-\path{Classical.choice} and \path{Quot.sound}. The preceding anchored-depth
-update separately audited $3127$ declarations in nine affected modules.
+\path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
+decision audited $747$ declarations in five affected modules; the earlier
+anchored-depth update audited $3127$ declarations in nine modules.
 These are stated audit scopes, not a new audit of every historical
 certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
 Analytic arguments, exact rational computations and floating-point experiments
@@ -2373,7 +2424,7 @@ periodic compact Abelian Higgs theory in dimensions two and three, with
 small couplings. Its gauge block averages parallel-transported paths,
 whereas the original implementation retains a single ordered product.
 Its gauge constraint and scalar Gaussian smoothing differ from the proposed
-SU(2) kernel in Section~\ref{sec:averaged-transport-design}. The source motivates exact
+normalized SU(2) kernel in Section~\ref{sec:averaged-transport-design}. The source motivates exact
 generated densities, background fields and local large-field payments;
 its setting and reported unfinished parts preclude importing a
 four-dimensional pure-$\mathrm{SU}(2)$ iteration theorem.
@@ -3554,6 +3605,35 @@ The JSON record gives the intermediate factors, normalization, seed, residuals
 and reproduction commands. The Lean theorems in
 Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
+
+\paragraph{First nonlinear soft-kernel search.}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+searches the classical functional
+\[
+ S(U_0)+\alpha\sum_{i<J}\sum_\ell
+   \left(|M_\ell(U_i)|-
+       \operatorname{Re}(U_{i+1,\ell}M_\ell(U_i)^*)\right)
+\]
+in an exact Cartan subgroup of SU(2), with $U_J$ fixed and $\alpha=64/3$.
+It does not integrate the finite-$\beta$ generated density.
+Eighteen runs at depths one through three use fields depending on two
+coordinates, retaining every four-dimensional transverse multiplicity.
+Three further runs vary every four-dimensional Cartan link at depth one.
+The targets have a curved axial profile at angles $.1,.5,2.5$.
+For angle $.1$, smooth starts give cost ratios $1.3091,1.4178,1.4478$;
+the four-dimensional first-depth run agrees. These are local optimization
+results, not lower bounds or a uniform stability certificate.
+
+Large-angle and random starts can approach zero path means, but retain
+large cost or poor stationarity residuals. No cheap-lift family is established.
+A smoothed absolute value is used only in optimization; the reported final
+cost uses the unsmoothed norm and retains its explicit smoothing-error
+budget. The directional derivative check has residual $7.93\times10^{-12}$
+and path gauge covariance $2.78\times10^{-16}$. The adjacent
+\path{averaged_nonlinear_results.json} records all twenty-one outcomes,
+including unsuccessful optimizer statuses and gradient residuals. Neither
+finite sampling nor these restricted fields control the full non-Abelian
+conditional law.
 
 \section{The stopping-scale step: numerical evidence}\label{sec:stopping}
 

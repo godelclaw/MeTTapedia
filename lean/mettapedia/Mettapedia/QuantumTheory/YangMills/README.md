@@ -19,6 +19,13 @@ present in v14.
 
 Current status:
 
+- The actual full-cell SU(2) kernel now has proved positive continuous
+  normalization, Haar and path gauge covariance, exact joint-law marginals,
+  covariance transport and every finite weighted-state chain. Its all-depth
+  absolute covariance budget retains the original physical Wilson moment
+  constant. Reverse Haar normalization remains an explicit reference
+  interaction, bounded by `2*s*card(links)` for `s>=0`. The conditional gap,
+  depth-uniform nonlinear stability and spatial estimates remain open.
 - `MaxwellAveragedBlock.energy_le_generatedEnergy` proves a variational
   Maxwell comparison with coefficient one for complete four-dimensional cell
   averaging, before every volume, depth and coarse field. The fine fibers
@@ -28,8 +35,8 @@ Current status:
   repair. Its explicit right inverse has squared mass at most `2/3` of the
   coarse mass per step, giving an energy bound `256*(2/3)^J*mass B` for every
   coarse field. A fixed side-six curved field witnesses the obstruction.
-  These are quadratic variational theorems; the replacement compact-group
-  transport and nonlinear estimates are still separate obligations.
+  These are quadratic variational theorems. The replacement kernel now has
+  exact compact-group transport; its nonlinear estimates remain obligations.
 - `SU2WilsonLargeField.conditional_plaquette_covariance_weighted_sum` proves
   a volume-uniform spatial row bound for the complete covariance of
   beta-normalized plaquette energies under the original Wilson identity-fiber
@@ -1432,11 +1439,60 @@ errors, approximate factor-three alias sums and sampled momentum minima
 are explicitly distinguished from uniform theorems. The full-cell and
 transverse-only controls are different operators.
 
-A normalized positive kernel built from averaged SU(2) path holonomies is
-specified in the living paper. It retains the exact covariance tower through
-its joint density, including its field-dependent normalizer and the added
-noise. Its concrete Lean implementation, coarse reference density,
-reflection compatibility and nonlinear spatial bounds remain tasks.
-The old product-Haar chart and its conditional constants are not estimates
-for this new kernel. Weak-to-strong entrance and continuum reconstruction
-remain open.
+The actual normalized positive kernel and its complete joint-density
+transport are now proved in the modules below. The old product-Haar chart
+and its conditional constants are not estimates for this new kernel.
+
+### Normalized full-cell SU(2) transport
+
+[SU2WilsonAveragedKernel.lean](SU2WilsonAveragedKernel.lean) defines
+`Z s q` and `rho s q v` for arbitrary quaternion centers, including zero.
+`Z_pos`, `continuous_Z`, `continuous_rho`, `integral_rho`, `Z_frame` and
+`rho_frame` prove the complete normalization and both endpoint Haar
+covariances. For nonnegative s and `norm q<=1`, `rho_bounds` gives
+`exp(-2*s)<=rho<=exp(2*s)`.
+
+[SU2WilsonAveragedPaths.lean](SU2WilsonAveragedPaths.lean) uses ordered
+coordinate connectors shared by every outgoing direction at a site.
+`path_gauge`, `mean_gauge` and `norm_mean_le` prove the actual group action
+and the sixteen-path quaternion mean. Its infinitesimal gauge action is
+anchored at the coarse sites; it must be related explicitly to the
+connector-free average's gauge action in a conditional-gap proof.
+
+[WilsonKernelTransport.lean](WilsonKernelTransport.lean) supplies reusable
+positive normalized-kernel transport under the joint density `W(x)K(y,x)`.
+It proves partitions, expectations, the full covariance tower and a concrete
+step of the existing weighted-state route semantics.
+
+[SU2WilsonAveragedBlock.lean](SU2WilsonAveragedBlock.lean) instantiates these
+results with actual product Haar and the path mean. `map_snd_jointLaw` and
+`map_fst_jointLaw` identify both marginals as equalities of measures;
+`covariance_laws` retains the complete conditional covariance. The actual
+Wilson instance fixes `s=alpha*beta`. `referenceInteraction` keeps the
+reverse Haar density explicitly and `abs_referenceInteraction_le` bounds
+it by `2*s*card(links)`. It is extensive, with no spatial conclusion;
+reverse normalization is proved to be one at s=0 only.
+
+[SU2WilsonAveragedChain.lean](SU2WilsonAveragedChain.lean) defines the actual
+generated density, marks and weighted-state route at every finite depth.
+`expectation_mark` and `partition_density` preserve exact transport;
+`covariance_ledger` retains every signed contribution. The sum of
+`absoluteContribution` is at most `(Var F+Var G)/2`, with absolute value
+inside each generated-law average. The physical-plaquette specialization
+retains the original nonspatial Wilson moment constant at every positive
+beta, volume and depth, including all additional block noise.
+
+The three consumer packets are `currentYangMillsAveragedKernel_packet`,
+`currentYangMillsAveragedKernelTransport_packet` and
+`currentYangMillsAveragedKernelChain_packet`. The five new modules plus
+ProofState and regression have an exhaustive 851-declaration audit, with
+only the three standard axioms. The conditional Gaussian gap, nonlinear
+classical stability, reflection compatibility and spatial estimates under
+these new laws remain obligations. Weak-to-strong entrance and continuum
+reconstruction remain open.
+
+The [nonlinear diagnostic](../../../../../tools/yang-mills/averaged_nonlinear_diagnostic.py)
+and [results](../../../../../tools/yang-mills/averaged_nonlinear_results.json)
+record twenty-one initial Cartan-subgroup searches, explicit transverse
+multiplicities, optimizer residuals and smoothing errors. They compute a
+classical functional and give no finite-beta integration or uniform theorem.
