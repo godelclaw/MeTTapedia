@@ -826,6 +826,32 @@ narrowing a cutoff need not preserve its allowance. A uniform terminal
 bound `K` is still a hypothesis of these spatial estimates, rather than
 a consequence proved here.
 
+`CIVMeridionalReflection` constructs the meridional component by reflection
+in a meridian plane. It proves smoothness through the axis, the negative
+orientation sign for curl, and the actual reconstruction on every rotation
+orbit. Angular invariance already implies the required reflection
+invariance of the cutoff. `CIVMeridionalEnergy` splits the same physical
+curl and curl-derivative energies, retaining both derivative indices.
+`CIVLocalMeridional.vorticity_contractions_on_cylinder` returns the
+coefficient-one contractions to the original local mean.
+`CIVLocalMeridional.recovery_on_cylinder` then bounds its meridional
+derivative energy by `4*Y_v + 8*R0_b`, and its Hessian energy by
+`4*M_v + 8*R1_b`. The remainders are the actual cutoff-gradient costs of
+that meridional component. No independent meridional evolution or
+exterior equation is supplied.
+`CIVMeanStretchingIdentity` proves the cylindrical stretching identity
+from the actual angular derivative. `CIVAxisStretchingBound` derives the
+needed vorticity equivariance and regularity for the original local mean.
+Its `actual_mean_axis_stretching_young` bounds the absolute swirl-axis
+term by `p*|D Omega|_F^2 + (v_theta^2/p)*|Omega|^2` for every `p > 0`.
+The undivided horizontal-vorticity bound also includes the axis.
+`actual_mean_stretching_bound` keeps the four other meridional
+coefficients explicit and isolates the remaining term
+`|(partial_r v_z)*Omega_r*Omega_z|`. Its spatial integration by parts,
+the connection to the uniform meridional-size observer, and the complete
+localized mean-stretching estimate remain to be certified. No favorable
+sign is assigned to either mixed stretching or swirl.
+
 Uniform terminal annulus selection, the remaining localized mean stretching and
 full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
