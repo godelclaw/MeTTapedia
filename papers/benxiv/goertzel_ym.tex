@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{19 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -81,7 +81,8 @@ exact fine and coarse marginals. Every finite stochastic chain preserves
 partitions and transported expectations, retaining the full conditional
 covariance and a depth-independent nonspatial variance budget. The
 field-dependent normalizer and the generated Haar-reference interaction
-remain explicit. The conditional Gaussian gap, depth-uniform nonlinear
+remain explicit. Lean also computes the actual three-color path derivative
+and proves a volume-uniform Maxwell-plus-block gap. Depth-uniform nonlinear
 stability and spatial control under these new laws remain analytic tasks,
 followed by weak-to-strong entrance, all-order closure and continuum construction.
 Earlier extraction audits and numerical diagnostics remain in appendices.
@@ -1891,18 +1892,84 @@ There is no coordinate change in this joint-law construction. A deterministic
 coarea alternative would instead require the normal Jacobian, regular-fiber
 hypotheses and treatment of critical fibers; a delta symbol does not supply them.
 
-At the trivial background, path differentiation gives the anchored version
-of \eqref{eq:full-cell-block}. Common-endpoint paths carry gauge
-potentials restricted to the coarse anchors; the connector-free average
-instead carries cell-averaged potentials. Their linear blocks agree modulo
-a coarse gradient, but their gauge kernels must be related explicitly in
-a conditional-gap proof. The normalizer contributes to the finite-$s$
-quadratic expansion. Controlling this expansion uniformly, the new constrained
-fluctuation gap, background and large-field costs, reflection compatibility
-and the generated spatial interactions remain analytic tasks. General moment
-and cumulant towers carry over; the old conditional chart, tensorization
-constants and fixed two-step reconstruction do not carry over automatically.
-Weak-to-strong entrance and continuum construction remain separate.
+\subsection{The actual path derivative and a conditional quadratic gap}
+\label{sec:averaged-conditional-gap}
+
+Let $\chi_A$ be the coordinate-ordered fine path sum from each coarse anchor
+and put $Q_aA=Q(A-\nabla\chi_A)$, with $Q$ the complete-cell average in
+\eqref{eq:full-cell-block}. Common-endpoint paths carry gauge potentials
+restricted to the coarse anchors:
+\[
+ Q_a\nabla\phi=\nabla_{\rm coarse}(\phi|_{\rm anchors}).
+\]
+The connector-free $Q$ instead carries cell-averaged potentials. These
+operators agree modulo a coarse gradient, but their gauge kernels differ.
+Write $\mathcal G_a=\{\nabla\phi:\nabla_{\rm coarse}
+(\phi|_{\rm anchors})=0\}$ and use counting-sum squared link norms.
+
+\begin{theorem}[Anchored averaged quadratic gap; Lean]
+\label{thm:averaged-conditional-gap}
+For every $\alpha>0$, choose
+\[
+ \gamma(\alpha)=\frac{\min(1,\alpha)}{40960}>0.
+\]
+Then, for every torus volume and every real fine link field $A$,
+\[
+ \gamma(\alpha)\operatorname{dist}(A,\mathcal G_a)^2
+ \leq E(A)+\alpha\|Q_aA\|_2^2.
+\]
+The actual ordered SU(2) mean satisfies
+\[
+ \left.\frac{d}{dt}M_\ell(\{\exp(tA_e)\})\right|_{t=0}
+       =i(Q_aA)_\ell,
+\]
+where $i$ denotes the fixed isometric identification of the three real
+Lie-algebra colors with imaginary quaternions. The same coefficient
+$\gamma(\alpha)$ controls the sum of all three color quadratic forms.
+All constants precede volume and field.
+\end{theorem}
+
+The proof constructs the rooted representative
+$A-\nabla\chi_A=L B+T$, where $B$ is the ordered two-link sum,
+$L$ is the full-cell odd-link lift and $\|T\|_2^2\leq4096E(A)$.
+Counting gives $\|LB\|_2^2=8\|B\|_2^2$ and
+$\|QT\|_2^2\leq\|T\|_2^2/4$. Since $Q_aA=B+QT$,
+\[
+ \|A-\nabla\chi_A\|_2^2
+ \leq40960E(A)+32\|Q_aA\|_2^2.
+\]
+The removed gradient belongs to $\mathcal G_a$, proving the quotient bound.
+The derivative theorem differentiates the actual ordered products and
+inverse connectors; it is not a commuting-field replacement.
+
+\paragraph{Quadratic normalization and the kernel normalizer.}
+The coupling convention is $s=\alpha\beta$. At $\alpha=64/3$ the proved
+rate is $1/40960$, and the analytic soft-comparison factor
+$[1+64/(3\alpha)]^{-1}$ is $1/2$. The Wilson quadratic action has prefactor
+$\beta/2$ in the stated quaternion convention. The following finite-$s$
+expansion is an analytic calculation, not part of the Lean gap theorem.
+If the sixteen path tangents are $p_\varepsilon$, their mean is $q$ and
+the coarse tangent is $b$, then the coefficient of $t^2$ in the relative
+single-link negative log kernel is
+\[
+ \frac{s}{2}|b-q|^2+
+ \frac{s}{2}(1-c_s)
+       \left(\frac1{16}\sum_\varepsilon|p_\varepsilon|^2-|q|^2\right),
+ \qquad
+ c_s=\frac{\int\operatorname{Re}(v)e^{s\operatorname{Re}(v)}dH(v)}
+              {\int e^{s\operatorname{Re}(v)}dH(v)}.
+\]
+Since $c_s\leq1$, the second term is nonnegative for $s\geq0$.
+Thus Maxwell plus the block penalty is not the complete finite-$s$
+conditional Hessian. A checked identification of that full Hessian and
+uniform nonlinear remainder bounds remain separate obligations.
+
+Depth-uniform nonlinear small-field coercivity, a large-field barrier
+including the zero-center region, and spatial estimates under the new
+conditional laws remain open. General moment and cumulant towers carry
+over; the old conditional chart, tensorization constants and fixed two-step
+reconstruction do not carry over automatically. Weak-to-strong entrance
+and continuum construction remain separate.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -1971,11 +2038,13 @@ law.
 
 Five distinct obligations remain.
 \begin{enumerate}
-\item \textbf{Conditional gap and nonlinear averaged-block stability.}
+\item \textbf{Nonlinear averaged-block stability.}
 The normalized compact-group kernel, path gauge covariance, exact joint-law
 transport, finite chains and explicit reference interaction are proved.
-Prove its precise Gaussian identification and a volume-uniform conditional
-gap with the correct gauge kernel. Then establish depth-uniform classical
+The actual three-color path derivative and the volume-uniform quadratic
+gap with its correct gauge kernel are proved in
+Theorem~\ref{thm:averaged-conditional-gap}. Identify the complete finite-$s$
+Hessian, then establish depth-uniform classical
 stability for small and large coarse fields, controlling the normalizer,
 backgrounds and the zero-average region. Reflection compatibility and
 spatial reference-interaction bounds remain separate. The exact covariance
@@ -2122,7 +2191,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/794e3e444bde8340dd5de91150c30eaffa7f3cd3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{794e3e444}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/d651819ebd76d8b9de75f1570a2f5289cbc7b869/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{d651819eb}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2156,7 +2225,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -2312,7 +2381,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -2329,6 +2398,15 @@ and the extensive reference-interaction bound.
 Wilson specialization keeps the original moment constant. The matching
 ProofState packets retain the coupling $s=\alpha\beta$ and actual density.
 
+\item[Actual averaged-path derivative and gap.]
+\ymlean{MaxwellAveragedGap}, especially \path{mass_rooted_le} and
+\path{uniform_conditional_gap}, proves the explicit quotient gap.
+\ymlean{SU2WilsonAveragedLinearization} proves the actual ordered-path
+Jacobian, \path{block_gradient_zero_iff}, \path{hasDerivAt_mean_expChart}
+and \path{uniform_color_gap}. The matching ProofState node and packets
+retain the explicit coefficient and distinguish it from the full
+finite-$s$ Hessian identification.
+
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
 \ymlean{WilsonExtractionRecombinationConstant} and
@@ -2337,9 +2415,9 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest exhaustive audit inspected all $851$ declarations
-originating in the five kernel/transport modules and the two proof-state
-modules. Their recursive axiom union is exactly \path{propext},
+pass. The latest exhaustive audit inspected all $930$ declarations
+originating in the five kernel/transport modules, the two derivative/gap
+modules and the two proof-state modules. Their recursive axiom union is exactly \path{propext},
 \path{Classical.choice} and \path{Quot.sound}. The preceding Gaussian block
 decision audited $747$ declarations in five affected modules; the earlier
 anchored-depth update audited $3127$ declarations in nine modules.
@@ -3607,7 +3685,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{First nonlinear soft-kernel search.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/794e3e444bde8340dd5de91150c30eaffa7f3cd3/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/d651819ebd76d8b9de75f1570a2f5289cbc7b869/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the classical functional
 \[
  S(U_0)+\alpha\sum_{i<J}\sum_\ell

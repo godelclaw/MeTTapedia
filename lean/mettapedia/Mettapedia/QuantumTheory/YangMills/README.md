@@ -1456,8 +1456,8 @@ covariances. For nonnegative s and `norm q<=1`, `rho_bounds` gives
 coordinate connectors shared by every outgoing direction at a site.
 `path_gauge`, `mean_gauge` and `norm_mean_le` prove the actual group action
 and the sixteen-path quaternion mean. Its infinitesimal gauge action is
-anchored at the coarse sites; it must be related explicitly to the
-connector-free average's gauge action in a conditional-gap proof.
+anchored at the coarse sites; the derivative and gauge kernel are
+identified explicitly in SU2WilsonAveragedLinearization below.
 
 [WilsonKernelTransport.lean](WilsonKernelTransport.lean) supplies reusable
 positive normalized-kernel transport under the joint density `W(x)K(y,x)`.
@@ -1482,14 +1482,44 @@ inside each generated-law average. The physical-plaquette specialization
 retains the original nonspatial Wilson moment constant at every positive
 beta, volume and depth, including all additional block noise.
 
-The three consumer packets are `currentYangMillsAveragedKernel_packet`,
+The transport consumer packets are `currentYangMillsAveragedKernel_packet`,
 `currentYangMillsAveragedKernelTransport_packet` and
-`currentYangMillsAveragedKernelChain_packet`. The five new modules plus
-ProofState and regression have an exhaustive 851-declaration audit, with
-only the three standard axioms. The conditional Gaussian gap, nonlinear
-classical stability, reflection compatibility and spatial estimates under
-these new laws remain obligations. Weak-to-strong entrance and continuum
-reconstruction remain open.
+`currentYangMillsAveragedKernelChain_packet`.
+
+### Actual averaged-path derivative and conditional quadratic gap
+
+[MaxwellAveragedGap.lean](MaxwellAveragedGap.lean) defines the actual anchored
+linear block `Qa A=Q(A-gradient(gaugePotential A))`. For every alpha>0,
+`gapRate alpha=min(1,alpha)/40960` is positive and
+`uniform_conditional_gap` proves
+
+```
+gapRate alpha * dist(A,gaugeSubspace)^2
+  <= curlEnergy A + alpha*mass(Qa A).
+```
+
+The rate precedes volume and field. `mass_rooted_le` supplies the constructive
+bound `mass(rooted A)<=40960*curlEnergy A+32*mass(Qa A)`.
+
+[SU2WilsonAveragedLinearization.lean](SU2WilsonAveragedLinearization.lean)
+computes the derivative of the actual ordered SU(2) mean in all three colors.
+`hasDerivAt_mean_expChart` identifies it with the imaginary quaternion of
+`colorBlock A`; `uniform_color_gap` retains the same rate. The actual gauge
+kernel consists of gradients whose anchor restriction has zero coarse
+gradient (`block_gradient_zero_iff`), rather than the connector-free block's
+cell-average condition. The coupling convention remains `s=alpha*beta`.
+At alpha=64/3, the rate is 1/40960.
+
+All declarations originating in these seven modules, ProofState and regression
+pass an exhaustive 930-declaration audit using only the three standard axioms.
+The new consumer packets are `currentYangMillsAveragedGaussianGap_packet`
+and `currentYangMillsAveragedLinearization_packet`. This is a gap for the
+specified Maxwell-plus-block quadratic form. The field-dependent kernel
+normalizer also contributes to the complete finite-s Hessian; that
+identification and nonlinear remainder control remain separate.
+Depth-uniform nonlinear classical stability, reflection compatibility and
+spatial estimates under the new laws remain obligations. Weak-to-strong
+entrance and continuum reconstruction remain open.
 
 The [nonlinear diagnostic](../../../../../tools/yang-mills/averaged_nonlinear_diagnostic.py)
 and [results](../../../../../tools/yang-mills/averaged_nonlinear_results.json)
