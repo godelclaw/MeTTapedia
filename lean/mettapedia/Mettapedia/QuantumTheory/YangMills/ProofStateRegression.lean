@@ -484,6 +484,15 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedChain.covariance_ledger
 #check SU2WilsonAveragedChain.sum_absoluteContribution_physicalPlaquettes_le
 
+#check yangMillsAveragedGaussianGapNode
+#check currentYangMillsAveragedGaussianGap_packet
+#check currentYangMillsAveragedLinearization_packet
+#check MaxwellAveragedGap.mass_rooted_le
+#check MaxwellAveragedGap.uniform_conditional_gap
+#check SU2WilsonAveragedLinearization.block_gradient_zero_iff
+#check SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart
+#check SU2WilsonAveragedLinearization.uniform_color_gap
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

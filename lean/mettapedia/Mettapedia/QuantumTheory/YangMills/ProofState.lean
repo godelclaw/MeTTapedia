@@ -31,6 +31,7 @@ import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedBlock
 import Mettapedia.QuantumTheory.YangMills.MaxwellAveragedAnchors
 import Mettapedia.QuantumTheory.YangMills.MaxwellPivotBlock
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedChain
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLinearization
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1075,7 +1076,7 @@ def yangMillsMaxwellAveragedStabilityNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "MaxwellAveragedBlock.block averages each complete two-link path over all sixteen translations in its four-dimensional cell. energy_block_le proves E(QA)<=E(A) with counting-sum Maxwell energies. energy_iterate_le retains the constant one at every finite depth and every torus volume. block_gradient and iterate_gradient transport gauge potentials by the corresponding cell averages. An explicit odd-link lift gives block_lift, iterate_iterateLift and surjectivity, so every coarse field has a nonempty fine fiber. generatedEnergy is the infimum of the fine Maxwell energy over all fine fields whose iterated block lies in the prescribed coarse gauge class. energy_le_generatedEnergy gives E(B)<=generatedEnergy n j B for every n, j and B. The constant kappa=1 precedes volume, depth and field. MaxwellAveragedAnchors proves the same coefficient one for common-endpoint connectors, at every depth, with a nonempty fine fiber modulo coarse gradients. This covers any real connector data, including field-dependent choices: the anchored block differs from the full-cell average by a coarse gradient. MaxwellPivotBlock separately refutes the four-rest pivot candidate. This is a variational quadratic theorem at the trivial background; it does not identify a nonlinear Wilson density or prove a Gaussian integral formula."
-  nextObligation := "The normalized compact-group kernel now has exact measure and observable transport in SU2WilsonAveragedBlock and SU2WilsonAveragedChain. Prove the conditional Gaussian gap for its actual anchored path derivative, then depth-uniform nonlinear classical stability and spatial covariance estimates. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
+  nextObligation := "The normalized compact-group kernel now has exact measure and observable transport in SU2WilsonAveragedBlock and SU2WilsonAveragedChain. MaxwellAveragedGap and SU2WilsonAveragedLinearization prove a volume-uniform Maxwell-plus-block gap for its actual anchored path derivative. Depth-uniform nonlinear classical stability and spatial covariance estimates remain open. The old anchored Haar chart does not implement this complete-cell average. Weak-to-strong entrance and continuum reconstruction remain open."
 
 /-- Actual normalized full-cell SU(2) kernels preserve exact weighted transport. -/
 def yangMillsAveragedKernelTransportNode : YangMillsProofNode where
@@ -1083,7 +1084,15 @@ def yangMillsAveragedKernelTransportNode : YangMillsProofNode where
   status := .checked
   truthValue := ⟨100, 99⟩
   evidence := "SU2WilsonAveragedKernel defines the positive quaternion-center Haar density, retaining its exact field-dependent normalizer Z. Positivity, joint continuity, normalization and left/right frame covariance hold even at center zero. SU2WilsonAveragedPaths supplies coordinate-ordered common-endpoint paths, their exact group gauge covariance and a continuous sixteen-path quaternion mean of norm at most one. SU2WilsonAveragedBlock normalizes the product kernel against actual product Haar, fixes s=alpha*beta for the Wilson instance, defines the fine, coarse, joint and conditional probability laws, and proves that the two joint-law marginals are exactly the original fine and generated coarse measures. covariance_laws and wilson_covariance_tower retain the full conditional covariance, including the block noise. Reverse Haar normalization is kept as an explicit generated reference interaction with absolute bound 2*s*card(links), for nonnegative s. SU2WilsonAveragedChain defines every finite chain as a route of actual weighted-state maps, preserves partitions and transported expectations, and proves its signed covariance ledger and all-depth absolute covariance budget. The original physical beta*Vp marks retain the existing volume-independent nonspatial Wilson moment budget."
-  nextObligation := "Prove the conditional Gaussian gap for the actual anchored path linearization, using its correct gauge kernel. Transfer the full-cell Maxwell comparison to depth-uniform nonlinear classical stability, retaining the normalizer and zero-center region. The reference-interaction bound is extensive and supplies no spatial mixing estimate. Spatial control under the new conditional laws, weak-to-strong entrance and continuum construction remain separate."
+  nextObligation := "The actual path linearization and its volume-uniform Maxwell-plus-block gap are now proved. Transfer the full-cell Maxwell comparison to depth-uniform nonlinear classical stability, retaining the normalizer and zero-center region. The reference-interaction bound is extensive and supplies no spatial mixing estimate. Spatial control under the new conditional laws, weak-to-strong entrance and continuum construction remain separate."
+
+/-- A volume-independent gap for the actual common-endpoint path derivative. -/
+def yangMillsAveragedGaussianGapNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-conditional-maxwell-gap"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. This gap concerns the specified Maxwell-plus-block quadratic form, not an asserted formula for the complete finite-s conditional Hessian."
+  nextObligation := "Retain the field-dependent kernel normalizer when passing to the nonlinear conditional Hamiltonian. Prove depth-uniform nonlinear small-field coercivity and a large-field barrier, or exhibit a nonlinear cheap-lift family, before seeking new-law spatial estimates. A trivial-background quadratic gap alone gives neither background-uniform nonlinear convexity nor weak-to-strong entrance."
 
 /-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
 def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
@@ -2577,6 +2586,31 @@ theorem currentYangMillsAveragedKernelChain_packet :
 #print axioms currentYangMillsAveragedKernelTransport_packet
 #print axioms currentYangMillsAveragedKernelChain_packet
 end AveragedKernelTransport
+
+section AveragedGaussianGap
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonMaxwellBlock
+
+/-- The explicit positive coefficient is fixed before the volume and field. -/
+theorem currentYangMillsAveragedGaussianGap_packet :
+    ∀ α : ℝ, 0 < α → 0 < MaxwellAveragedGap.gapRate α ∧
+      ∀ (n : ℕ) (A : Link 4 (doubleIndex n) → ℝ),
+        MaxwellAveragedGap.gapRate α *
+          (Metric.infDist (WithLp.toLp 2 A) (gaugeSubspace n : Set (LinkSpace n)))^2 ≤
+          curlEnergy A+α*MaxwellAveragedGap.mass (MaxwellAveragedGap.block A) :=
+  fun _ hα => ⟨MaxwellAveragedGap.gapRate_pos hα,
+    fun _ A => MaxwellAveragedGap.uniform_conditional_gap hα A⟩
+
+/-- The actual SU(2) path mean has the certified three-color derivative. -/
+theorem currentYangMillsAveragedLinearization_packet :
+    ∀ (n : ℕ) (A : Link 4 (doubleIndex n) → SU2WilsonCoordinates.Vector) (l : Link 4 n),
+      HasDerivAt (fun t : ℝ => SU2WilsonAveragedPaths.mean
+        (fun e => SU2WilsonCoordinates.expChart (t • A e)) l)
+        (SU2WilsonCoordinates.imaginary (SU2WilsonAveragedLinearization.colorBlock A l)) 0 :=
+  fun _ A l => SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart A l
+
+#print axioms currentYangMillsAveragedGaussianGap_packet
+#print axioms currentYangMillsAveragedLinearization_packet
+end AveragedGaussianGap
 
 end YangMills
 end QuantumTheory
