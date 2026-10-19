@@ -352,6 +352,21 @@ claim for the new gauge.
 history `u = t^2 e_z`, with pressure `-2 t z + a(t)` for any time-only gauge.
 The constructed pressure retains `-2 t z`. This spatially uniform example
 has infinite whole-space energy; it tests the pressure reconstruction.
+`CIVActualCirculation` derives the raw meridian equation from the existing
+Cartesian swirl identity and the actual rotation-generator identities.
+`CIVRawCirculationRescaling` identifies its normalized source with the
+same Cartesian torque: a bound `lambda^3 |F| <= K` gives source at most
+`delta K R`. Neither step assumes a global smooth radial-energy profile.
+`CIVActualCirculationLimit` applies the finite-cylinder barrier to these
+actual mean fields, retaining both signs, the axis trace, all boundary
+faces and the fixed-cylinder order of limits.
+`CIVOriginalCirculation.original_mean_circulation_tendsto_zero` supplies
+every premise from the original local unforced velocity, spatially C1
+pressure, full CIV component bounds and exact essential weighted defect.
+It constructs the shared prelimit family and proves pointwise vanishing
+of the original mean's normalized circulation along every admissible
+anisotropic zoom. This circulation step needs a finite defect bound;
+smallness is reserved for the separate return to full-fluid regularity.
 
 Transport from these even signed-radius coefficients to the existing
 radial-energy or lifted PDE interface, both limiting-geometry comparison
