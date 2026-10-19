@@ -556,6 +556,16 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedCurvature.norm_mean_ge_half
 #check SU2WilsonAveragedCurvature.jointCost_error_of_plaquette_le
 
+
+#check currentYangMillsAveragedCoercivity_packet
+#check currentYangMillsAveragedPolynomialFreeEnergy_packet
+#check SU2WilsonAveragedCurvature.coherent_energy_le
+#check SU2WilsonAveragedCoercivity.historyAction_lower
+#check SU2WilsonAveragedCoercivity.historyAction_polynomial_lower
+#check SU2WilsonAveragedCoercivity.minimumAction_polynomial_lower
+#check SU2WilsonAveragedCoercivity.exists_threshold_generatedFreeEnergy_polynomial_lower
+#check SU2WilsonAveragedCoercivity.not_exponentially_cheap
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
