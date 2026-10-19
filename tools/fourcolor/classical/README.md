@@ -6451,8 +6451,16 @@ This establishes a shared conditional repair argument. It does **not** show
 that every strip occurrence, or every relevant source colouring class,
 supplies those forests. That supply theorem remains open. No additional
 independent configuration certificate is replaced: the ledger remains
-**633 / 629 / 32**. The fourteen-root audit excludes the complete theorem,
+**633 / 629 / 32**. The seventeen-root audit excludes the complete theorem,
 original repair certificates and the earlier literal repaired witness.
+
+The core argument now uses only the actual deleted diagonal's bichromatic
+bridge property. Cycles elsewhere in the graph are allowed. The theorem
+`reconstruct_of_bridge` works for an arbitrary ordered port list when the
+two endpoint colours are unique on that interface. Both pentagon palette
+cases use this same `release` argument; forests are a sufficient way to
+supply its hypothesis. This strengthens the conditional repair domain
+without asserting that geometric occurrence supplies a usable bridge.
 
 ```sh
 python3 tools/fourcolor/classical/audit_pentagon_weakening.py \

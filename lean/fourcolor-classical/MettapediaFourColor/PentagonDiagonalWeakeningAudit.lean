@@ -5,7 +5,8 @@ open Lean Elab Command FourColor.PentagonDiagonalWeakening
 
 run_cmd do
   let env ← getEnv
-  let roots := [``separated_of_acyclic, ``fourth_guard, ``repeated_guard,
+  let roots := [``separated_of_bridge, ``release, ``reconstruct_of_bridge,
+    ``separated_of_acyclic, ``fourth_guard, ``repeated_guard,
     ``normalized_repair, ``repair, ``reconstruct, ``strict_descent,
     ``FourColor.PentagonWeakeningConsumers.First.forestFD,
     ``FourColor.PentagonWeakeningConsumers.First.forestFU,
@@ -37,7 +38,7 @@ run_cmd do
           todo := info.getUsedConstantsAsSet.toList ++ todo
     if root == ``FourColor.PentagonWeakeningConsumers.First.repairs ||
         root == ``FourColor.PentagonWeakeningConsumers.Second.repairs then
-      for needed in [``reconstruct, ``repair, ``separated_of_acyclic] do
+      for needed in [``reconstruct, ``repair, ``separated_of_bridge, ``release] do
         unless seen.contains needed do
           throwError m!"Missing shared repair argument in {root}: {needed}"
     for axiomName in (← liftCoreM <| collectAxioms root) do
