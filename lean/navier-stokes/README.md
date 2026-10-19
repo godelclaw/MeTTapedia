@@ -807,10 +807,26 @@ uses an invariant cutoff and proves integrability of the original local
 weighted vorticity energy. All principal coefficients are independent of
 the cutoff and its annular bounds.
 These are fixed-time spatial bounds. Uniform terminal payment of `R0`,
-`R1` and `B`, mean-swirl stretching and the full differential vorticity
-energy estimate remain separate obligations.
+`R1` and `B` requires control of the original fluid on the surrounding
+annulus. `CIVWeightedPerturbation` inserts the exact almost-everywhere
+weighted defect without changing its operator norm: at negative time,
+`m = epsilon/sqrt(-t)` and `d = epsilon/(-t)`. Its bulk coefficient is
+`(epsilon + 450*epsilon^2/alpha)/(-t)`.
+`CIVAnnularFieldBounds` transfers an original velocity and operator
+derivative bound `K` to its own mean and fluctuation on the same annulus.
+`CIVAnnularCutoffCosts` proves integrability and the literal prices
+`R0 <= K^2*S`, `R1 <= 3*K^2*S` and `|B| <= 24*K^3*L`, where
+`S = integral |grad chi|^2` and `L = integral |chi| |grad chi|`.
+`CIVAnnularPerturbation` constructs `A = 1 + K^2*S + K^3*L` and obtains
+`|g_chi(u)-g_chi(v)| <= alpha*M + C_alpha*(epsilon+epsilon^2)/(-t)*(Y+A) + C_alpha*A`,
+with `C_alpha = 49 + 720/alpha + 24*alpha/5`. This principal constant and
+the resulting positive defect threshold are independent of the cutoff
+and annular bound. The allowance retains the actual cutoff costs;
+narrowing a cutoff need not preserve its allowance. A uniform terminal
+bound `K` is still a hypothesis of these spatial estimates, rather than
+a consequence proved here.
 
-Uniform annular payment, the remaining localized mean stretching and
+Uniform terminal annulus selection, the remaining localized mean stretching and
 full-fluid local regularity remain. The analytic closure uses a regular surrounding annulus and the
 CKN scaled-gradient criterion for the original suitable weak fluid;
 the global continuation results do not supply those local contracts.
