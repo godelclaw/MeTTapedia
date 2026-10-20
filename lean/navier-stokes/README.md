@@ -68,6 +68,17 @@ certificate is [`CIVRobustCriterion`](MettapediaNS/CIVRobustCriterion.lean).
 exact pinned `CIV.AnisotropicBounds`, deriving both mixed orders from the
 same smooth mean with unchanged constants.
 
+The [positive Green-potential test](labs/README.md#positive-green-potential-and-the-cost-of-following-vorticity)
+examines a possible arbitrary-data reserve using the classical
+vorticity--energy balance. Its full evolution retains signed pressure and
+transport flux and the cost of changing observation points. An explicit
+three-dimensional unforced datum makes even the discounted spatial maximum
+increase; the opposite shared phase has the same initial energy and
+isometric potential but the opposite initial trend. These are analytic
+short-time conclusions with exact Fourier checks, not new Lean theorems.
+The calculation rules out bare-potential monotonicity. Original-data payment
+for the complete flux and the moving observation remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

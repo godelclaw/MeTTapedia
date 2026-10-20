@@ -75533,3 +75533,491 @@ that weak gradient. The full suitable-class adapter, terminal annulus
 and local regularity conclusion remain separate obligations.
 
     python3 lean/navier-stokes/labs/civ_full_enstrophy.py
+
+## Positive Green potential and the cost of following vorticity
+
+`green_history_payment.py` examines a positive spatial potential of the
+[Qian vorticity--energy balance](#vorticity-direction-payment-and-the-concentration-obstruction).
+The starting global estimate is classical; see
+[Qian, *An estimate for the vorticity of the Navier--Stokes equation*](https://www.numdam.org/item/10.1016/j.crma.2008.11.007.pdf).
+The potential identity and the short-time tests below are analytic. The
+program checks the underlying finite algebra, including complete NS
+pressure and all generated Fourier outputs. It supplies no new Lean theorem
+or original-data payment for arbitrary histories.
+
+### A positive potential with the correct scaling
+
+Let u be an actual smooth unforced NS solution on an available compact
+prefix, with viscosity nu>0. The domain is R3 with smooth finite-energy
+Sobolev data, or the flat periodic torus. Set omega=curl u and fix delta>0.
+Use the quantities A_delta and J_delta in the earlier Qian calculation:
+
+```text
+rho = sqrt(|omega|^2+delta)-sqrt(delta)+|u|^2/(2sqrt(2)nu),
+j = u rho + p u/(sqrt(2)nu),
+mu = nu A_delta+J_delta >= 0,
+partial_t rho + div j - nu Delta rho = -mu.
+```
+
+Choose kappa>0 and hold it fixed. Let G=(kappa^2-Delta)^(-1), with its
+positive kernel. On R3 that kernel is
+`exp(-kappa|x|)/(4pi|x|)`; on the torus it is the positive heat-resolvent
+kernel with Fourier multiplier `(kappa^2+|k|^2)^(-1)`. Put
+
+```text
+R=G*rho,
+F=-sum_j (partial_j G)*j_j.
+```
+
+The complete evolution, with the original pressure, is
+
+```text
+partial_t R + nu rho + G*mu = nu kappa^2 R + F.
+```
+
+A spatially constant pressure gauge changes F by zero, since div u=0.
+The positivity is genuine: R>=0 and G*mu>=0. Its initial value is finite
+without requiring integrable whole-space vorticity. Indeed
+
+```text
+||G||_2^2 = 1/(8pi kappa),
+||R(0)||_infty <= (8pi kappa)^(-1/2)
+    [||omega0||_2+||u0||_infty ||u0||_2/(2sqrt(2)nu)]
+```
+
+on R3; the periodic L2 kernel gives the analogous estimate. Smooth Sobolev
+data make these initial norms finite. The bounds use
+`sqrt(r^2+delta)-sqrt(delta)<=r` and hold uniformly in delta. On every
+available smooth prefix the convolution identities follow by cutoffs and
+the corresponding Sobolev bounds; those temporary prefix norms are not
+being asserted to have an original-data allowance. Under the whole-space
+NS rescaling, take delta to lambda^4 delta and kappa to lambda kappa.
+Then R has scale zero. Scaling alone supplies no history estimate.
+
+For any absolutely continuous observation path gamma, the exact identity is
+
+```text
+e^(-nu kappa^2 t) R(t,gamma(t))
+ + integral_0^t e^(-nu kappa^2 s) [nu rho+G*mu](s,gamma(s)) ds
+ = R(0,gamma(0))
+ + integral_0^t e^(-nu kappa^2 s) [F+gamma_dot.grad R](s,gamma(s)) ds.
+```
+
+Thus diffusion produces the desired pointwise vorticity occupation, while
+signed flux and observer motion remain on the bill. A bound for these
+complete bills on paths approaching instantaneous vorticity maxima, uniform
+in delta and all same-datum prefixes up to a prescribed horizon, would
+control BKM. No such original-data bound is proved here. Integrals along a
+fixed observation point cannot silently replace the integral of the
+instantaneous spatial maximum.
+
+### Actual coupled parents defeat monotonicity of the spatial maximum
+
+The torus in this calculation has period 2pi and normalized volume. Let
+
+```text
+U_c=(cos y+cos z, 0, cos x+c sin x cos y),  c in {-1,1},
+u0=a U_c,  a>0.
+```
+
+These are smooth, mean-zero, divergence-free data with genuinely
+three-dimensional spatial dependence. Define N(U)=-P_sol((U.grad)U).
+Their complete initial nonlinear source and canonical pressure are
+
+```text
+N(U_c) = ( c sin x sin z cos y/3,
+          -2c sin y sin z cos x/3,
+           sin x cos y-c cos x cos^2 y-c cos x cos y cos z/3 ),
+p_c=(sin x-2c cos x cos y/3) sin z,
+u_t(0)=a^2 N(U_c)+nu a Delta U_c,  p(0)=a^2 p_c.
+```
+
+The program retains 10 initial velocity modes, 22 first-derivative modes
+and 74 second-derivative modes, with 12 and 52 modes in the two pressure
+jets. These are full PDE derivatives, not a closed Galerkin evolution.
+Local smooth NS existence identifies them with actual unforced histories.
+
+Take kappa=1 and write
+`K_c=G*|U_c|^2`, `T_c=G*(2 U_c.N(U_c))`. Direct calculation gives
+
+```text
+K_c=7/4+cos(2x)/20+3cos(2y)/20+cos(2z)/10
+       +2cos y cos z/3+c sin(2x)cos y/6-cos(2x)cos(2y)/36.
+```
+
+For fixed x this is strictly convex separately in Y=cos y and Z=cos z,
+so its maximum occurs at Y=Z=epsilon in {-1,1}. There
+
+```text
+K_c=8/3+cos(2x)/45+c epsilon sin(2x)/6,
+max K_c=8/3+sqrt(229)/90,
+cos(2x)=2/sqrt(229),  sin(2x)=15c epsilon/sqrt(229).
+```
+
+At either corner, the complete source restricts to
+
+```text
+T_c=-13epsilon sin(2x)/630-113c cos(2x)/315-c/9.
+```
+
+Consequently at EVERY global maximum of K_c,
+
+```text
+T_c=-c [1/9+647/(630sqrt(229))].
+```
+
+The sign persists at maxima of the FULL regularized potential, rather than
+only at maxima of its kinetic part. Here are explicit conservative bounds.
+Choose delta=a^2. The regularized-vorticity contribution to R(0) is between
+0 and 5a. If x_a maximizes R(0), comparison with a maximizer of K_c gives
+
+```text
+d=max K_c-K_c(x_a) <= 10sqrt(2)nu/a < 15nu/a.
+```
+
+For c=-1, set X=cos(2x), S=sin(2x), Y=cos y, Z=cos z and
+`L=sqrt(229)/90`. The exact gap decomposition is
+
+```text
+d = [L-X/45+Y S/6]
+    +(3/10-X/18)(1-Y^2)+(1-Z^2)/5+2(1-Y Z)/3.
+```
+
+Every summand is nonnegative. If d<1/10, Y and Z have the same sign
+epsilon, and
+
+```text
+1-Y^2 <= 45d/11,  1-Z^2 <= 5d,
+L-X/45+epsilon S/6 <= 37d/22.
+```
+
+The corresponding unit-circle chord bound and `pi<22/7` put x_a within
+coordinate-distance sum `12sqrt(d)` of a maximizer of K_-1. The c=1
+calculation follows by reflection. Each partial derivative of T_c has
+supremum less than 2, checked by the exact Fourier coefficient sums
+`713/630,137/210,16/35`. If `a/nu>=10^8`, then `sqrt(d)<1/2500`, so T_-1
+is greater than 1/10 at every maximizer of the full R(0). T_1 is less than
+-1/10 there.
+
+The other complete initial derivative terms have the uniform bounds
+
+```text
+||curl U_c||_infty <=5,
+||curl N(U_c)||_infty <=6,
+||Delta curl U_c||_infty <=7,
+||G*(U_c.Delta U_c)||_infty <=589/180.
+```
+
+Therefore for c=-1, at any maximizer of R(0),
+
+```text
+partial_t R(0) > a^3/(30nu)-9a^2-7nu a >0.
+```
+
+Also `R(0)<=5a+3a^2/(2sqrt(2)nu)`, so even the derivative after multiplying
+by `exp(-nu t)` is greater than
+`a^3/(30nu)-11a^2-12nu a>0`. For c=1 the corresponding derivatives at every
+maximizer are negative. Compactness and smooth dependence on time give
+actual short intervals of increasing and decreasing discounted spatial
+maxima, respectively. The amplitude threshold is an explicit sufficient
+bound, not a numerical estimate of a sharp threshold.
+
+The two initial regularized potentials are isometric under
+`(x,y,z)->(-x,y,-z)`. Both data have normalized squared norms
+`||u0||_2^2=7a^2/4` and `||omega0||_2^2=2a^2`. Their signed stretching
+integrals are `c a^3/4`. The actual initial vorticity-norm derivative is
+`d/dt ||omega||_2^2=c a^3/2-5nu a^2`, including full viscous dissipation.
+Thus the positive phase has genuine initial enstrophy growth for a>10nu.
+In particular, the potential increases in the example with NEGATIVE total
+stretching, while the positive-stretching phase has an initially decreasing
+potential at sufficiently large a/nu. This refutes monotonicity of the
+bare positive potential, including its discounted spatial maximum.
+It does not refute other reserves with an additional correctly priced signed
+history, or regularity. The potential can respond to redistribution as well
+as dangerous stretching.
+
+### Fixed-point occupation cannot replace the BKM quantifiers
+
+An independent test uses exact global unforced solutions, at every nu>0:
+
+```text
+u(t,x,y,z)=(M,V(t,x-Mt),0),  p=0,
+partial_t V=nu partial_xx V,
+partial_x V(0,x)=F_N(x)-1,
+F_N(x)=(1/N)|sum_(j=0)^(N-1) exp(i j x)|^2.
+```
+
+V is the mean-zero periodic primitive. The vorticity is
+`(0,0,f(t,x-Mt))`, where
+`f(t,x)=sum_(0<|k|<N)(1-|k|/N)exp(-nu k^2 t)exp(i k x)`.
+All its nonzero Fourier coefficients are positive, so
+`||f(t)||_infty=f(t,0)`. Heat positivity and conservation of the mass of
+F_N give `||f(t)||_1<=2`, with normalized circle measure. Put
+`H=1/(nu N^2)` and `M=nu N^4`, N>=2. Then
+
+```text
+integral_0^H ||omega(t)||_infty dt >= (N-1)/(3nu N^2).
+```
+
+For a fixed spatial observer, partition time into complete sweep periods
+`P=2pi/M` and one remainder. Freezing f at the start of each period costs
+at most `P integral_0^H ||partial_t f||_infty dt <= P(N-1)`.
+Each frozen full period costs at most 2P, and the remainder at most P(N-1).
+Thus, uniformly in the observation point,
+
+```text
+integral_0^H |omega(t,x)| dt <= 2H+4pi(N-1)/M <=9/(nu N^2).
+```
+
+The ratio between the BKM integral and the supremum of the fixed-point
+occupations is at least `(N-1)/27`, hence unbounded across these actual
+viscous solutions. The moving path gamma(t)=(Mt,0,0) sees the instantaneous
+maximum exactly. Its motion term cannot be dropped.
+
+This example uses a large constant mean. It refutes a frame-independent
+comparison of the two orders of supremum and integration. It does not
+refute a bound depending on the full datum or a theorem in a prescribed
+mean-zero Galilean frame. No conclusion about singularities or recurrent
+nonperturbative parent amplification follows from it.
+
+The remaining physical estimate is payment for signed flux and observation
+motion, with one finite original-data resource and no reset between segments.
+A transported kernel may remove passive translation, but any pressure work,
+relative deformation and kernel-evolution defects it introduces must also
+be priced. The conditional angular-defect theorem supplies a separate
+regularity branch; the Green calculation does not derive that branch's
+hypotheses for arbitrary data.
+
+    python3 lean/navier-stokes/labs/green_history_payment.py
+
+### A transported occupation kernel leaves one signed pressure bill
+
+The passive-transport part can be removed exactly. This produces a precise
+next estimate, rather than a monotonicity theorem. Work on an actual smooth
+prefix [0,S], S<=H, and fix a smooth observation path gamma and a nonnegative
+spatial mollifier phi(t,y)=eta_epsilon(y-gamma(t)) of mass one. Let W solve
+the backward adjoint equation of the SAME actual fluid:
+
+```text
+-partial_t W-u.grad W-nu Delta W=phi,  W(S)=0.
+```
+
+Classical parabolic theory on the available smooth prefix gives W>=0.
+Incompressibility gives `integral W(t)=S-t`, independently of the size of
+u. Equivalently, W is the expected future occupation of phi by the diffusion
+with drift u and diffusivity nu. The diffusion is auxiliary; no control force
+is added to the fluid. The actual drift cannot be replaced by an arbitrary
+control while retaining the same physical conclusions.
+
+Testing the complete local rho equation against W gives
+
+```text
+integral_0^S integral phi rho + integral_0^S integral W mu
+ = integral W(0)rho0
+      + 1/(sqrt(2)nu) integral_0^S integral p u.grad W.
+```
+
+The terminal term vanishes, transport and diffusion cancel by adjointness,
+and pressure retains its sign. A spatially constant pressure gauge again
+contributes zero. This duality uses no estimates on force derivatives and
+no invented independent forcing in an angular mean equation. On R3 the
+integrations follow by spatial cutoffs on each available smooth Sobolev
+prefix. No bound for an unknown future prefix is used to construct a final
+allowance.
+
+The initial term has an original-data bound uniform in the path, mollifier,
+prefix and delta, even though W depends on the actual solution:
+
+```text
+integral W(0)rho0 <= H A0,
+A0=||omega0||_infty+||u0||_infty^2/(2sqrt(2)nu).
+```
+
+A concrete sufficient estimate for continuation is therefore
+
+```text
+1/(sqrt(2)nu) integral_0^S integral p u.grad W
+ <= (1/2) integral_0^S integral W mu + B_D(u0,nu,H),
+```
+
+with one finite nonnegative original-data B, chosen before the future
+solution and UNIFORM over every same-datum smooth prefix, observation path,
+nonnegative normalized mollifier and delta>0. If proved, the exact identity
+would give
+
+```text
+integral_0^S ||omega(t)||_infty dt <= H A0+B_D(u0,nu,H).
+```
+
+For this implication, first approximate point observations by mollifiers,
+then use monotone convergence as delta decreases to zero, and approximate
+instantaneous maxima by smooth paths on a compact available prefix. No
+bound on the speed of these observing paths is needed in the dual identity:
+their changing positions enter phi and the actual W. They are observations,
+not independent fluid trajectories. This does not allow their signed
+pressure bills to be forgotten or freely restarted.
+
+**The pressure estimate is open.** The initial-term bound and the adjoint
+identity are not a construction of B. Defining B as a supremum over unknown
+future solutions would not establish the desired theorem. Nor does local
+existence of the kernel establish that its gradients have a uniform
+original-data bound. The approach keeps signed pressure work and weighted
+geometric dissipation together, so they can be tested before replacing them
+by separate absolute bounds.
+
+[Chen--Qian, *New Approach for Vorticity Estimates of Solutions of the
+Navier--Stokes Equations*](https://arxiv.org/abs/2210.04129), develops actual
+drift-diffusion kernels and Feynman--Kac estimates for periodic NS. Its
+Theorem 1.1 supplies an explicit local time, not the arbitrary-horizon
+pressure payment required here. That distinction remains in force when
+reusing its stochastic tools.
+
+The doubled-flow test is explicit. For `u_d=2u(2x)`, the full nonlinear
+source is `8N(u)(2x)`. The resolvent with kappa=2 applied to the doubled
+quadratic density is exactly the kappa=1 potential pulled back by x->2x.
+The actual space-time correspondence is `u_d(t,x)=2u(4t,2x)`.
+The transformation retains the complete nonlinear equation; no claim that
+it reduces the arbitrary-data problem follows from this scaling identity.
+
+Finally, replacing the physical nonlinearity by another energy-conserving
+operator changes the local balance. If its difference is represented as f,
+the exact additional source is
+
+```text
+omega.curl f/sqrt(|omega|^2+delta)+u.f/(sqrt(2)nu).
+```
+
+The dual identity retains its integral against W. It cannot be dropped
+because global kinetic work is zero. As an exact diagnostic, adding
+f=N(U_-1) once more gives zero global kinetic work but source
+`1/(3sqrt(2))` at the origin when nu=delta=1. This is a finite operator
+check, not a claimed solution of Tao's averaged equation. It identifies the
+local curl and pressure-work identities that an averaged nonlinearity does
+not inherit merely from its global energy cancellation.
+
+### The pressure source is controlled; its transport potential is not yet paid
+
+The nonnegative local cost retains a useful geometric coercivity. For
+`q=tr((grad u)^2)=|S|_F^2-|omega|^2/2=-Delta p`, one has, pointwise,
+
+```text
+|q| <= sqrt(6) J_delta <= sqrt(6) mu.
+```
+
+To see this, put `sigma=|S|_F`, `r=|omega|`. Trace-free strain gives
+`n.S n<=sqrt(2/3)sigma`, since `|n tensor n-I/3|_F=sqrt(2/3)`.
+The regularized stretching term is at most `sqrt(2/3) r sigma`. With
+`x=sigma`, `y=r/sqrt(2)`, `c=sqrt(2/3)` and
+`P=x^2+y^2-2cxy>=0`, the exact identity
+
+```text
+P^2-(1-c^2)(x^2-y^2)^2=[c(x^2+y^2)-2xy]^2
+```
+
+implies `J_delta>=|q|/sqrt(6)`. The coefficient is sharp in the limit
+delta->0 for aligned trace-free strains. This is a pointwise geometric
+estimate on every smooth incompressible field. Its algebra is checked;
+no new arbitrary-history bound follows from it alone.
+
+On the torus take the mean-zero inverse Laplacian; on R3 use the canonical
+Newtonian inverse. Self-adjointness gives the signed rewriting
+
+```text
+Z=(-Delta)^(-1)div(u W),
+integral p u.grad W = integral q Z.
+```
+
+Thus the exact unpaid estimate can be expressed as
+
+```text
+integral_0^S integral [q Z/(sqrt(2)nu)-(1/2)mu W]
+                                      <= B_D(u0,nu,H).
+```
+
+Retain the sign of qZ. In particular the region qZ<=0 needs no positive
+payment. The pointwise bound `|Z|<=nu W/(2sqrt(3))` would also pay the
+pressure work there from half the local cost. No such bound is assumed
+globally. Nonlocal pressure, small W, changing geometry and the actual
+advection of W can defeat this naive comparison. The remaining task is a
+finite original-data price for the signed excess over the complete actual
+history, with the same W and u throughout. Replacing Z and W by separate
+arbitrary functions would lose the physical constraint that might supply it.
+
+### A finite allowance is needed even for the transported kernel
+
+The coupled family gives an exact low-cost test of the proposed pressure
+absorption. Take u0=a U_-1, delta=a^2 and the observation point
+`x*=(-pi/4,0,0)`. The complete physical quantities there satisfy
+
+```text
+grad U_-1=0,  curl U_-1=0,  |grad curl U_-1|_F^2=9/2,
+U_-1.grad p_-1=-1/3,
+mu(0,x*)=9nu a/2,
+-u0.grad p(0,x*)/(sqrt(2)nu)=a^3/(3sqrt(2)nu).
+```
+
+For a=4nu the pressure production minus half the local cost is
+`(32sqrt(2)/3-9)nu^2>0`. Choose a fixed nonnegative normalized smooth test
+phi supported sufficiently close to x*. Continuity makes the corresponding
+spatially integrated excess positive. Along the actual short smooth NS
+history, the backward solution has
+`W(s)=(S-s)phi+O(S^2)` in the required spatial norms as S decreases to zero.
+Consequently
+
+```text
+1/(sqrt(2)nu) integral_0^S integral p u.grad W
+          -(1/2) integral_0^S integral mu W
+ = (S^2/2) integral phi [-u0.grad p0/(sqrt(2)nu)-mu0/2]+o(S^2)>0.
+```
+
+Thus B=0 is false for the transported-kernel estimate on an actual smooth
+unforced three-dimensional history, already at a/nu=4. This is an analytic
+short-time conclusion; the checker verifies its complete initial pressure,
+velocity gradient, vorticity derivative and constants. The nonzero pressure
+gradient comes from the surrounding fluid even though the local velocity
+gradient and vorticity vanish. No external force is supplied.
+
+The example requires a finite original-data allowance. It does not rule
+out such an allowance or exhibit repeated amplification. In particular,
+this positive local pressure work coexists with negative total initial
+stretching in this phase of the family. Both the finite-burst cost and the
+distinction between kinetic redistribution and dangerous renewed vorticity
+must remain in any subsequent history estimate.
+
+### Nonlocal pressure tails rule out the pointwise comparison
+
+There is also an actual-kernel obstruction to bounding Z pointwise by a
+universal multiple of nu W. Take u0=U_-1, nu=delta=1, and the time-independent
+nonnegative periodic observation density
+
+```text
+phi(x,y,z)=(2/3)(1-cos x)^2(1+sin x),  integral phi=1.
+```
+
+This test concerns general normalized observation densities. At
+`y*=(0,0,pi/2)`, the complete initial pressure source is q=2, the vorticity
+vanishes and `mu=2+sqrt(2)>0`. For the actual drift generator
+`L(t)=u(t).grad+Delta`, exact initial jets give
+
+```text
+phi(y*)=0,  L(0)phi(y*)=0,
+[L(0)^2+partial_t L(0)]phi(y*)=4,
+[(-Delta)^(-1)div(u0 phi)](y*)=1/5.
+```
+
+The time derivative of L uses the full NS tangent, including pressure.
+The actual backward kernel and its transport potential therefore satisfy
+
+```text
+W(0,y*)=2S^3/3+o(S^3),
+Z(0,y*)=S/5+o(S),
+Z(0,y*)/W(0,y*) ~ 3/(10S^2) -> infinity.
+```
+
+This occurs at a positive actual pressure source and a positive local cost,
+with no external forcing. It rules out the proposed universal pointwise
+comparison for these actual occupation kernels. It does not refute a signed
+space-time estimate with a finite original-data allowance. Any such estimate
+must retain the nonlocal tails and their correlations with the SAME physical
+pressure sources. Removing these correlations before estimating would discard
+precisely the remaining history question.
