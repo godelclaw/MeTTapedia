@@ -252,6 +252,20 @@ transverse frames. Physical decay and growth of auxiliary fluctuations
 are distinct. These conclusions are analytic with exact checks, not new
 Lean proofs.
 
+The [material-vorticity comparison](labs/README.md#material-vorticity-covariance-and-the-cost-of-changing-its-noise-frame)
+now orders an entire mean-preserving noise family over complete histories.
+Transverse phase-pair noise adds a positive source to the material
+vorticity's second moment. For the same actual fluid and original law,
+that moment dominates the additive-noise one at every time. This concerns
+vorticity second moments, a different observation from velocity L4.
+A partial covariance correction retains half the memory and restores a
+positive share of actual vorticity diffusion. Its nonnegative tensor
+stock controls physical enstrophy and has an explicit finite initial bound.
+The complete signed strain production is still unpaid for arbitrary data.
+An exact coherent history pays both physical and geometric diffusion from
+one original stock; it does not settle interacting-parent renewal. These
+periodic stochastic and PDE conclusions remain analytic with exact checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

@@ -79707,3 +79707,283 @@ from the original datum; the example does not rule that out. It rules out
 universal monotonicity of this initially sharp convex observation. The
 required theorem must bound accumulated bursts, as the original-data
 history target explicitly allows.
+
+## Material vorticity covariance and the cost of changing its noise frame
+
+The stochastic representation supplies a complete-history comparison for
+a whole noise family and a partial covariance correction with a concrete
+enstrophy consumer. It does not yet supply the original-data price for
+arbitrary histories. The mean/fluctuation distinction reuses
+[Drivas--Holm--Leahy, Sections 2.3 and 3.1](https://arxiv.org/abs/1908.11481),
+and the material construction uses the preceding
+[Fang--Luo framework](https://arxiv.org/abs/1508.06387).
+The operator and covariance calculations below concern the specified
+ordinary-NS generator, not arbitrary Lie-transport noise.
+
+### An exact second-moment equation on actual unforced prefixes
+
+Work on the normalized period-2pi torus, with an actual smooth unforced
+solution u on any supplied prefix. Set `A=grad u`, `S=(A+A^T)/2` and
+`omega=curl u`. The curl z of the same stochastic material covector m obeys
+
+```text
+dz=(nu Delta z-u.grad z+A z)dt
+   -sqrt(2nu)sum_l[(sigma_l.grad)z-(z.grad)sigma_l]dW_l,
+E z=omega.
+```
+
+The equality of means uses the ACTUAL unforced vorticity equation.
+Pressure cancels from its curl exactly; it still determines the evolving
+velocity gradient. An independently prescribed strain is not substituted.
+An applied force or averaged-model residual requires its curl source in
+the identification; omitting it would break the physical comparison.
+
+The noise family is larger than linear Fourier phases. Choose constant
+vectors a_l with `sum_l a_l tensor a_l=I` and smooth phases theta_l such
+that their cosine/sine fields are periodic and `a_l.grad theta_l=0`.
+The two fields for each l are
+
+```text
+sigma_(l,c)=a_l cos(theta_l), sigma_(l,s)=a_l sin(theta_l).
+```
+
+Each preserves volume, and the complete Lie squares on both covectors
+and vorticity sum to the ordinary Laplacian. Curved transverse phases
+are allowed. Both phase squares retain and cancel their gradient and
+curvature terms; no large-frequency approximation is used.
+
+Define the raw second moment and centered covariance separately:
+
+```text
+C=E(z tensor z), M=C-omega tensor omega>=0,
+Q_theta(C)=sum_l[(grad theta_l)^T C(grad theta_l)] a_l tensor a_l>=0.
+```
+
+The phase-pair quadratic variation cancels the diffusion product rule's
+gradient covariance. With `L_u=partial_t+u.grad-nu Delta`, the EXACT
+closed second-moment equation is
+
+```text
+L_u C=A C+C A^T+2nu Q_theta(C).
+```
+
+For additive common Brownian translations it becomes
+`L_u C_add=A C_add+C_add A^T`. This closure determines the named
+second-moment observation given the actual u and original law. It does
+not reconstruct other moments or eliminate the full fluid dynamics.
+Classical smoothness on a supplied compact prefix justifies the local
+moments and differentiation; it is not an original-data bound.
+
+### Whole-history comparison, including changes of the noise frame
+
+The additive matrix propagator T_u(t,s) is positive: it carries positive
+semidefinite initial tensors and sources to positive tensors. At a first
+zero eigenvalue of a candidate lower comparison, its reaction
+`A C+C A^T` vanishes in that null direction; diffusion and a positive
+source preserve the inequality. A strict barrier on each smooth prefix
+justifies the non-strict comparison. Equivalently, use the positive
+matrix parabolic propagator and Duhamel's formula.
+
+For the SAME actual u and SAME original second moment,
+
+```text
+C_theta(t)-C_add(t)
+ =2nu integral_0^t T_u(t,s)[Q_theta(C_theta(s))]ds >=0.
+```
+
+This is pointwise matrix order over the ENTIRE history, at every actual
+amplitude. Deterministic smooth phase feedback may be included while
+the stated generator identities remain valid. Arbitrary random feedback
+would require its additional stochastic defects to be checked.
+Changing a control later does not erase covariance created earlier.
+Both the original law and accumulated state are retained at every seam.
+
+Consequently this phase family cannot lower material-vorticity second
+moments below the additive representation. This is not an ordering of the
+preceding velocity L4 moments. A larger tensor can still be useful as a
+priced comparison object, but mixing alone is not free physical damping.
+Its zero-production condition is exact: for nonzero a_l, `trace Q=0`
+precisely when `C grad theta_l=0` for every l. The full reached covariance
+nullspace matters, not just the visible physical vorticity direction.
+
+### The normalization bill cannot be discarded
+
+For the preceding cyclic linear phases at frequency N,
+
+```text
+Q(C)=N^2 diag(C22,C33,C11),
+W2=E||curl m||_2^2,
+W2prime=2 E integral z.S(u)z+2nu N^2 W2.
+```
+
+Removing the last source by `R=exp(-Gamma)C`, `Gamma=2nu N^2t`, produces
+a trace-preserving matrix mixing generator. Its anisotropy damping is
+real, but the physical comparison still costs
+`||omega||_2^2<=exp(Gamma)integral trace R`.
+
+This cost is visible along one uninterrupted EXACT global unforced fluid:
+`u=a exp(-nu t)U`, a>0, where U is the Beltrami field in the preceding section,
+with its full canonical pressure. Its strain obeys
+`||S(u)||op<=2a exp(-nu t)`, so the complete history gives
+
+```text
+W2(t)>=3a^2 exp[2nu N^2t-(4a/nu)(1-exp(-nu t))].
+```
+
+At a=nu=t=1,N=8 this is at least `3exp(124)`, while physical enstrophy
+is `3exp(-2)`. The growing field is the auxiliary material curl, not an
+unforced NS singularity. Product volume remains preserved. A zero density
+or entropy cost does not pay this deformation cost.
+
+The scale filter also retains the bill. At fixed N, periodic dilation
+`u_L=L u(L^2t,Lx)` leaves mixing rate `2nu N^2/L^2` in rescaled variables.
+Following N~L gives a nonzero Gamma charge on every critical-duration
+episode. Requiring pointwise `nu N(t)^2>=||S(t)||infinity` forces
+`Gamma>=2 integral||S||infinity`; that rule repackages a continuation
+criterion until its action is paid from original data. This is a statement
+about this control design, not every possible control or an actual cascade.
+There is no discrete-frequency escape: the periodic curved phases
+`N(t)sin(x_(j+1))` and `N(t)cos(x_(j+1))`, each with carrier
+`e_j/sqrt(2)`, permit continuous N(t) and give
+`Q=(N(t)^2/2)diag(C22,C33,C11)`. Their bill has the corresponding factor.
+
+### A partial correction retains physical diffusion and covariance memory
+
+Use the additive representation and define
+
+```text
+T=(C_add+omega tensor omega)/2
+ =omega tensor omega+(1/2)M,
+G=sum_j partial_j omega tensor partial_j omega,
+L_u T=A T+T A^T-nu G.
+```
+
+Only half of the auxiliary covariance is removed. The remaining memory
+is carried forward. The negative term is actual physical vorticity
+diffusion; it is not independently assigned forcing or a discarded cost.
+
+To keep the tensor trace positive at zeros, add a centered auxiliary seed
+ONCE at the original time. Let
+`h_(j,c)=e_j cos(x_(j+1))`, `h_(j,s)=e_j sin(x_(j+1))`.
+Each is the curl of `curl h_l`, and `sum h_l tensor h_l=I`.
+The original random covector
+`m0=u0+sqrt(delta)sum xi_l curl h_l`, with independent centered unit-variance
+xi_l, has mean u0 and `C0=omega0 tensor omega0+delta I`.
+The physical initial fluid is unchanged. This finite original auxiliary
+variance is included in the stock; it is never renewed at later seams.
+The construction and the constants below use normalized torus volume.
+
+For `r=trace T`, `D=T-rI/3`, define
+
+```text
+Phi(T)=r+|D|_F^2/(2r), J=integral Phi(T),
+D Phi(T)=(5/6-|T|_F^2/(2r^2))I+T/r.
+```
+
+For `T>=0` with r>0, its exact derivative satisfies
+`I/3<=D Phi(T)<=4I/3`. Thus Phi preserves matrix order, and
+
+```text
+(4/3)|omega|^2<=Phi(T),
+J0<=(4/3)||omega0||_2^2+(3/2)delta.
+```
+
+The whole-history noise comparison also orders this partial stock.
+Its full evolution retains actual strain and two distinct positive
+diffusion payments:
+
+```text
+Jprime+d=Pi,
+Pi=integral[(8/3-|D|^2/r^2)S:D+2 S:D^2/r],
+d=nu integral D Phi(T):G
+  +nu integral (1/r)sum_j|partial_j D-(D/r)partial_j r|_F^2,
+d>= (nu/3)||grad omega||_2^2
+    +nu integral r sum_j|partial_j(D/r)|_F^2.
+```
+
+Transport integrates to zero by actual incompressibility. Rotation drops
+out of the scalar reaction by matrix symmetry; its effect on subsequent
+geometry stays in the full tensor evolution. No sign of Pi is assumed.
+Pressure, joint phases and generated parents remain in the actual u and
+its evolving strain. In particular, replacing Pi by an unsigned future
+gradient bound would not pay this history.
+
+The missing estimate is now explicit. Fix `0<=theta<1` before the unknown
+future and obtain a finite ORIGINAL-DATA B such that, on every same-datum
+smooth unforced prefix and every time t<=S<=H,
+
+```text
+spent(t)=integral_0^t[Pi-theta d]<=B(u0,nu,H).
+```
+
+Then `J+B-spent` is nonnegative and has derivative `-(1-theta)d`.
+Physical enstrophy is bounded by
+`Z0+(9/8)delta+(3/4)B`, with delta chosen from the prescribed horizon.
+The finiteness of this B is NOT proved. A correct tensor balance and its
+positive stock are not yet a payment theorem.
+
+A more specific sufficient test would pay the complete production from
+the ORIGINAL kinetic-energy account. With E=`||u||_2^2`, Z=`||omega||_2^2`
+and `Eprime=-2nu Z`, the candidate
+`R=exp(kappa_init E/(2nu))J` has exact rate
+`Rprime=exp(kappa_init E/(2nu))[Pi-d-kappa_init Z J]`.
+An original-data kappa_init satisfying `Pi<=d/2+kappa_init Z J` would give
+`Z(t)<=(3/4)J0 exp(kappa_init E0/(2nu))` on every prefix. That inequality
+is OPEN. A coefficient chosen from the uncontrolled future gradient
+would leave the original-data obligation unresolved.
+
+The forced filter retains a separate bill. If a force f is added, the
+tensor equation gains `curl(f) tensor omega+omega tensor curl(f)`,
+and the scalar production gains `2curl(f).D Phi(T)omega`.
+The kinetic-energy equation also gains `2 integral u.f`. Zero kinetic
+force work does not remove the first term. An averaged-model residual
+likewise changes the mean-vorticity identification. Energy cancellation
+alone cannot transfer this proposed unforced estimate to those models.
+
+### A complete actual history checks both diffusion accounts
+
+For every finite a, positive nu and positive integer k use
+
+```text
+u=a exp(-nu k^2t)(sin(kz),cos(kz),0), p=0.
+```
+
+The original material curl is deterministic. The exact additive tensor
+is the heat evolution of `omega0 tensor omega0`; its reaction with the
+actual shear vanishes. Its trace stays positive, so no auxiliary seed is
+needed in this calibration. For `s=exp(-2nu k^2t)`, the partial stock and
+its TWO payments over the entire evolution are
+
+```text
+J=(a^2 k^2/24)(1+s)(13+3s^2),
+d_physical=nu a^2 k^4 s(13/12-s/2-s^2/4),
+d_shape=nu a^2 k^4(1+s)s^2,
+Jprime+d_physical+d_shape=0.
+```
+
+Both costs are paid from `J0=(4/3)a^2 k^2`, with B=0, without restarting
+or discarding old covariance. This checks the proposed stock along a
+complete actual history at every amplitude and frequency. The class is
+already regular and has no mutually renewing parents; its success does
+not pay Pi for arbitrary data.
+
+The periodic continuation endpoint is
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne`: it requires
+one finite K per horizon, controlling EVERY finite-set order-one Fourier
+energy of every tame solution from the SAME real, solenoidal, mean-zero
+datum, with the original higher-order initial bound and m>=2 retained.
+The mean-zero Galilean frame is fixed by u0. The physical Parseval/curl
+identification and period conversion remain analytic adapters here.
+`WholeSpaceEnstrophyContinuation.hasNSEvolution_of_orderOne_bound` supplies
+the corresponding existing R3 consumer; this periodic auxiliary seed does
+not furnish an integrable whole-space regularization or its missing price.
+
+`material_vorticity_covariance.py` checks both curved-phase Lie generators,
+the complete covariance closure, positive source algebra, the stock's full
+matrix derivative and diffusion coefficient, original seed curls, all nine
+matrix entries on a nonlinear actual NS jet with its full pressure, and
+the complete coherent-history payment. Positive parabolic comparison,
+stochastic identification and all-history PDE conclusions are analytic,
+not new Lean-certified theorems. No new global regularity result is claimed.
+
+    python3 lean/navier-stokes/labs/material_vorticity_covariance.py
