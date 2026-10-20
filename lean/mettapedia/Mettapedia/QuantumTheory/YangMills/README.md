@@ -1892,6 +1892,35 @@ integrated Haar-entropy bound. The exact packets are
 `currentYangMillsWilsonLocalGradient_packet` and
 `currentYangMillsAveragedLocalSoftStep_packet`.
 
+[WilsonCovariantCutoff.lean](WilsonCovariantCutoff.lean) localizes the
+actual Wilson curvature estimate to one cutoff support and its eight
+adjacent translates. At per-plane action `0<=delta<=2^(-40)`,
+
+```
+G(chi*F) <= 8*Force_chi+2^16*Boundary_chi+2^18*sqrt(delta)*Mass_chi/L^2
+```
+
+The exact covariant product rules keep all boundary contacts. For a
+normalized radius-R tent with `0<R<=L`, `Boundary_chi<=2*OuterAction/R^2`, with the
+outer action explicitly on those nine supports. Weighted cubic and
+quartic potential moments have the same local force and boundary control.
+No assumption concerns distant fields.
+
+[SU2WilsonAveragedSpatialWeights.lean](SU2WilsonAveragedSpatialWeights.lean)
+constructs the positive adjoint of the actual rectangle stencil. It
+preserves the constant weight one and a weighted coherent reserve with
+leading action coefficient one. Iterated rooted weights and the actual
+six-plaquette link incidence give, for `alpha>=0`, nonnegative local classical costs whose
+sum equals the original finest action plus every soft mismatch, exactly
+at every depth. Assigned finest-action support lies within radius less
+than two in original lattice units. This is a cost partition, not yet a
+local coercivity bound: the actual polar correction needs neighboring
+plaquette planes and spatial buffers. Uniform local exit prices and the
+relative integrated Haar entropy remain open. The packets are
+`currentYangMillsWilsonCutoff_packet`,
+`currentYangMillsAveragedSpatialCost_packet` and
+`currentYangMillsAveragedSpatialSupport_packet`.
+
 The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
 polynomial bound and its two packets remain checked. Their classical
 `c(alpha,theta)/J^3` lower bound is strengthened by the uniform barrier
