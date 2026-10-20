@@ -77020,3 +77020,199 @@ curl/work defects and any change to the energy identity; this partial
 bank alone does not exclude those dynamics. No new Lean declarations,
 axioms, stochastic-control identification or general reduction framework
 is introduced.
+
+## Zero-net-work steering is not unforced renewal
+
+`zero_work_steering.py` checks finite identities for the following analytic
+adversarial test. On R3 at viscosity one there are a fixed smooth compactly
+supported divergence-free initial datum and a smooth FORCED solution on
+`0<=t<T<1` with the following energy identities and terminal-time integrals:
+
+```text
+div f=0, integral u.f=0, E'=-2D,
+integral_0^T integral |u.f|<infinity,
+integral_0^T ||omega||_infty=infinity,
+integral_0^T M D=infinity.
+```
+
+Here E=||u||_2^2, D=||grad u||_2^2 and M=||u||_infty. The pressure is the
+canonical pressure of the full velocity. The same flow has infinite
+positive cost for the high-speed policy diagnostic defined above, with
+its inherited scalar retained and any fixed regularizer delta>0.
+Consequently the exact kinetic-energy law and canonical pressure alone
+cannot imply its original-data price. This DOES NOT refute the proposed
+price along unforced histories. The force is not required to satisfy the
+terminal regularity or geometric hypotheses of any imported forced
+construction or conditional regularity theorem.
+
+### A positive complete pressure response, including diffusion
+
+Start with the full periodic profile
+
+```text
+U=(cos y+cos z,0,cos x-sin x cos y),
+p=(sin x+(2/3)cos x cos y)sin z.
+```
+
+At x=-pi/4, y=0, sin z=1/10 with cos z>0, its vorticity is
+`(0,-1/10,0)`, not zero. The exact values are
+
+```text
+-U.grad p=(12sqrt(11)-10sqrt(2)-3sqrt(22))/120 >12/125,
+|grad omega|^2=449/100, A_0=15, J_0=1/(100sqrt(2)).
+```
+
+For u=20U the full source `F_delta=-u.grad p/sqrt(2)-mu_delta/2`
+at delta=0 is `400sqrt(22)-200sqrt(11)-2450/3-sqrt(2)>390`.
+More importantly, `A_delta<=|grad omega|^2/|omega|` bounds that source
+below by `383sqrt(2)-449>90` for EVERY delta>0 at this receiver.
+The estimate includes the entire diffusion cost and all pressure modes.
+
+To obtain a finite-energy datum, let A_per=(-Delta)^(-1)curl U and
+`U_R=curl(chi(x/R) A_per)`, where chi is smooth, one on B1 and zero
+outside B2. Then U_R equals U on B_R and is globally bounded uniformly
+in R>=1. Its canonical pressure gradient converges to the periodic one
+on a fixed interior ball: the third Newtonian derivative is O(|z|^-4)
+and its far integral is O(1/R). Choose one sufficiently large finite R.
+The strict source inequality persists near the receiver for the actual
+local unforced solution v from 20U_R, on one fixed short interval.
+
+The fresh causal response `L_v Z_delta=F_delta`, starting at zero at a
+time tau_a>0, is positive at the receiver during a shorter interval
+`[tau_a,tau_b]`. This conclusion is uniform in delta>0. Indeed,
+`integral A_delta<=||Delta omega||_1`, `J_delta<=C|grad v|^2`, and
+`||v.grad p||_1<=||v||_2||grad p||_2` give a uniform L1 bound for the
+source. The needed L1 vorticity derivatives persist on this fixed local
+interval from the compact datum and the differentiated vorticity equation.
+On a small receiver ball the source is uniformly positive. For its bounded
+smooth drift, classical Gaussian upper estimates make the negative
+off-ball contribution o(t-tau_a), while the positive local contribution
+is at least c(t-tau_a). These estimates use only this fixed reference
+interval, not an arbitrary-data bound on future drift; see
+[Aronson's account](https://arxiv.org/abs/1707.04620).
+Thus the positive response cost of a fresh reference window has a fixed
+lower bound c0>0, uniform in its regularizer.
+
+### Smooth forced joins with exactly zero total kinetic work
+
+Insert copies of this actual UNFORCED reference window at scales
+`lambda_(k+1)=lambda_k^4`. On each such window use
+`u(t,x)=lambda_k v(tau_a+lambda_k^2(t-t_k),lambda_k x)`.
+Its energy is O(lambda_k^-1), duration O(lambda_k^-2), and each of
+its BKM, M D and positive response costs is bounded below by a fixed
+positive constant. The first window can begin at reference time zero,
+so the initial datum remains compactly supported.
+
+Between the windows prescribe a smooth solenoidal normalized shape
+V(t), ||V(t)||_2=1, and set
+
+```text
+u=a(t)V(t), a'=-||grad V||_2^2 a,
+f=u_t+(u.grad)u-Delta u+grad p.
+```
+
+Canonical pressure makes div f=0. Integration by parts gives
+`integral u.f=a a'+a^2||grad V||_2^2=0` EXACTLY. The shape path is
+unrestricted by this scalar identity; it is maintained by the force.
+
+After each unforced window, smoothly freeze its normalized shape over
+O(lambda_k^-8) time. Wait at this old shape until its energy is the
+amount needed for the next window. Then transfer to the next normalized
+shape in time O(lambda_(k+1)^-8). A normalized quarter-circle combination
+of the two shapes works: their L2 correlation tends to zero under the
+separated dilations, so its norm stays bounded below. All spatial
+Sobolev bounds have the expected new-scale bounds, and the normalized
+path has uniformly bounded L2 length. Choose the waiting energy to
+include the known, small energy loss during the prescribed transfer.
+The wait lasts O(log(lambda_(k+1))/lambda_k^2).
+
+There is no backward NS existence assumption at the joins. At the exit,
+use a smooth reparametrization of the known forward reference that
+becomes constant. At the entry, tau_a>0 leaves a known reference interval
+on both sides of tau_a; interpolate to that curve with a flat cutoff.
+Solving the amplitude equation matches the actual reference amplitude
+and every time derivative at each unforced seam. The same construction
+in all Sobolev norms gives a smooth solution and force on every compact
+preterminal interval. The sum of all durations is finite; choosing the
+first scale large enough makes T<1.
+
+On a wait, the L2 bounds for `u_t`, Delta u and the full nonlinear
+pressure give `integral ||u||_2||f||_2<=C/lambda_k`. On a rapid transfer,
+the normalized path length gives C/lambda_(k+1), and the nonlinear and
+viscous contributions are smaller. The smooth exits have the same
+summable bounds. Hence the asserted absolute kinetic forcing work is
+finite. Energy decreases throughout, and `integral D=E(0)/2<infinity`.
+The divergent critical costs require no replenished kinetic-energy bank.
+
+### The pressure observer is carried, never restarted
+
+Let `L_u Xi_full=F_delta`, Xi_full(0)=0 along the COMPLETE forced history.
+At a fixed delta>0, spatial source bounds at scale lambda are
+O_delta(lambda^6), including at vorticity zeros. Claiming a uniform
+O(lambda^4) bound there would be incorrect. The inherited sup norm
+before the next burst is at most
+
+```text
+C_delta lambda_k^4 log(lambda_(k+1)) plus dominated earlier terms.
+```
+
+After dividing by the next scalar amplitude lambda_(k+1)^2, this tends
+to zero. The rapid transfer contributes only
+`O_delta(lambda_(k+1)^(-4))` after the same division. The exact scalar
+rescaling changes its regularizer to delta/lambda_(k+1)^4. The reference
+response lower bound was uniform in that regularizer. The maximum
+principle controls the propagated incoming field by its actual sup norm.
+Consequently each sufficiently late window contributes at least c0/2
+to `integral ||(Xi_full)_+||_infty`, even including all old negative
+memory. The sum diverges.
+
+The preceding bounded-carrier bank also applies to this forced flow:
+its proof uses canonical pressure, solenoidality and the exact energy
+identity, all of which hold here. Thus
+`Xi_full=Xi_policy+Y_b_policy`, with `integral ||Y_b_policy||_infty<infinity`.
+The positive policy cost diverges as well. All initial quantities in Q0
+are finite for this one fixed datum and the prescribed horizon H=1.
+This is an analytic construction, not a numerical evolution or newly
+Lean-certified result.
+
+### What forbids this particular reset without forcing
+
+There is also an explicit UNFORCED obstruction to this construction.
+Just before a late rapid transfer, the ENTIRE fluid still has the old
+shape, but its energy has already fallen to O(lambda_(k+1)^-1). Thus
+
+```text
+E D=O((lambda_k/lambda_(k+1))^2)->0.
+```
+
+For the actual unforced equation on R3, Sobolev and interpolation give
+`|integral (u.grad)u.Delta u|<=C6||u||_3||Delta u||_2^2`
+and `||u||_3<=C3(E D)^(1/4)`. If
+`C3 C6(E D)^(1/4)<=nu/2`, the complete enstrophy equation yields
+`D'+nu||Delta u||_2^2<=0`. E and D then decrease, preserving this
+threshold; bounded D gives the standard continuation conclusion.
+This uses the COMPLETE field, not the visible core with hidden parents
+discarded. Such an unforced continuation cannot make the proposed jump
+from D=O(lambda_k^2/lambda_(k+1)) to D=O(lambda_(k+1)).
+
+The force pays precisely at that jump. Integrating the vorticity equation
+over a rapid transfer gives
+`integral omega.curl f=(D_end-D_start)/2+integral |Delta u|^2-integral omega.S omega`.
+The stretching integral during that short transfer is O(lambda_(k+1)^-6),
+whereas D_end-D_start is comparable to lambda_(k+1). Its positive
+vorticity-forcing work is therefore unbounded across the transfers,
+despite zero net kinetic work and finite absolute kinetic work.
+
+For general forced dynamics the exact recent source is N(u)+f and the
+caloric renewal retains DN[f]. The physical density balance additionally
+contains `omega.curl f/r_delta+u.f/(sqrt(2)nu)`; a zero spatial integral
+of u.f removes neither term. The checker includes a solenoidal fixture
+with zero total kinetic work but `||DN[f]||_2^2=1/2`.
+
+This excludes this specific zero-work reset as an unforced continuation
+after its complete-field small state. It does not exclude other renewal
+histories, in particular those with interacting parents that keep the
+whole fluid outside the small-data regime. The unpaid problem is to
+control their signed high-speed pressure history using the absence of
+forcing in the full momentum equation. No such original-data estimate
+is asserted here.

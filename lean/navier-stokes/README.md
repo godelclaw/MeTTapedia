@@ -106,6 +106,18 @@ The remaining recent-history diagnostic is active above a fixed
 original-data speed budget. It is equivalent to the previous unpaid
 diagnostic up to an explicitly paid corrector; its complete payment is open.
 
+The [zero-net-work steering test](labs/README.md#zero-net-work-steering-is-not-unforced-renewal)
+shows why that remaining price must use the unforced momentum equation.
+An analytic construction of a smooth preterminal FORCED flow obeys the
+exact unforced kinetic-energy identity, with finite absolute kinetic
+forcing work, while its high-speed pressure-history cost diverges.
+Its transfers require unbounded vorticity forcing. For this construction,
+the complete flow becomes small in a critical norm before each late
+transfer; ordinary unforced enstrophy absorption then prohibits that reset.
+This is a test of weaker energy-based hypotheses, not an unforced
+counterexample or a new Lean-certified theorem. Renewal with interacting
+parents outside that small-data regime remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
