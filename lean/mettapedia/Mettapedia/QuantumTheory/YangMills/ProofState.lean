@@ -45,6 +45,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPressure
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedResolvent
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSeamLocality
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -3556,6 +3557,29 @@ theorem currentYangMillsAveragedPositiveDensity_packet :
 #print axioms currentYangMillsAveragedCoarseForce_packet
 #print axioms currentYangMillsAveragedUniformClassical_packet
 #print axioms currentYangMillsAveragedNormalizedBarrier_packet
+
+set_option synthInstance.maxSize 512 in
+/-- Exact all-depth Gaussian diagonal recursion for nonzero coarse covariant
+modes, and the actual fixed-volume normalized Haar limit. The identity
+reference determinant remains explicit; no sign or uniform finite-beta
+relative-entropy estimate follows from this packet. -/
+theorem currentYangMillsAveragedNonzeroDiagonal_packet :
+    ∀α : ℝ,0<α →∀(n j : ℕ) (b : ℕ → Fin 4 → Circle),
+      (∀k μ,(b (k+1) μ)^2=b k μ) →
+      (∀ψ : AddChar (StrongCouplingCrossing.Site 4 n) ℂ,
+        SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0) →
+      SU2WilsonAveragedSchur.chargedDeterminant n j α (fun k μ=>(b k μ:ℂ))=
+        SU2WilsonAveragedPropagatorChain.diagonalDeterminant n α (fun k μ=>(b k μ:ℂ)) j ∧
+      Tendsto (fun t : ℝ=>SU2WilsonAveragedLaplace.generatedFreeEnergy n j ((t^2)⁻¹) α
+        (SU2WilsonAveragedCartanJets.circleFamily n b 0)) (𝓝[Set.Ioi (0:ℝ)] 0)
+        (𝓝 (Real.log (SU2WilsonAveragedPropagatorChain.diagonalDeterminant n α
+            (fun k μ=>(b k μ:ℂ)) j).re-
+          Real.log (SU2WilsonAveragedSchur.chargedDeterminant n j α (fun _ _=>1)).re)) := by
+  intro α hα n j b hb h0
+  exact ⟨SU2WilsonAveragedPropagatorChain.chargedDeterminant_diagonalFlow hα n j b hb h0,
+    SU2WilsonAveragedPropagatorChain.tendsto_generatedFreeEnergy_diagonal hα n j b hb h0⟩
+
+#print axioms currentYangMillsAveragedNonzeroDiagonal_packet
 
 end AveragedClassicalCost
 

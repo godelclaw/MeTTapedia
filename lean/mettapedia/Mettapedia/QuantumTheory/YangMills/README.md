@@ -25,9 +25,10 @@ Current status:
   absolute covariance budget retains the original physical Wilson moment
   constant. Reverse Haar normalization remains an explicit reference
   interaction, bounded by `2*s*card(links)` for `s>=0`. The actual quadratic
-  gap and a truncated classical history barrier are uniform in volume and
-  depth. Extensive local-field coercivity, a volume-independent relative
-  free-energy threshold and the new spatial estimates remain open.
+  gap and complete classical action comparison are uniform in volume and
+  depth. The finite-temperature pressure estimate has volume-independent
+  thresholds with an extensive additive error. Curvature-relative entropy
+  and nonlinear spatial covariance remain open.
 - `MaxwellAveragedBlock.energy_le_generatedEnergy` proves a variational
   Maxwell comparison with coefficient one for complete four-dimensional cell
   averaging, before every volume, depth and coarse field. The fine fibers
@@ -2285,6 +2286,42 @@ volume first. Depth dependence, the determinant sign and uniform
 nonlinear finite-beta errors remain separate. This is a magnitude bound;
 it does not permit exchanging the beta and volume limits.
 
+[SU2WilsonAveragedGaugeCoordinates.lean](SU2WilsonAveragedGaugeCoordinates.lean)
+constructs the exact Gaussian cell gauge coordinates. All 49 free link
+coordinates and all 16 scalar gauge coordinates are retained. The augmented
+65-dimensional change of variables has determinant modulus one, and the
+raw complete path average has the exact compensated gauge transport.
+This is a Gaussian coordinate choice; the nonlinear block remains the
+normalized full-cell SU(2) kernel.
+
+[SU2WilsonAveragedGaugePropagator.lean](SU2WilsonAveragedGaugePropagator.lean)
+proves the complete unitary alias transform, including its coefficient
+`1/4`. The smoothed diagonal propagator has
+`Dnext_mu=1/alpha+(1/16)*sum_alias |qraw_mu|^2*Dfine_mu`. Its weighted
+gauge projection is exactly the actual generated precision. The actual
+49-direction conditional determinant retains every fine and coarse gauge
+factor. Matrix invertibility and transport identities are discharged from
+positive fine weights, unit phases and a nonzero coarse covariant gradient.
+The reusable algebra is
+[GaussianGaugeElimination.lean](../../ProbabilityTheory/GaussianGaugeElimination.lean).
+These are precision identities; a complex Gaussian with density
+`exp(-(z^* H z)/2)` has covariance `2*H^-1`.
+
+[SU2WilsonAveragedPropagatorChain.lean](SU2WilsonAveragedPropagatorChain.lean)
+proves exact finite-depth recursion and determinant telescoping, with every
+fine character counted once. Put `F(D,d)=product(D)*sum_mu |d_mu|^2/D_mu`.
+At a single conditional cell, `det(H)*product_alias(Ffine)=alpha^4*Fnext`.
+Starting from the actual Maxwell symbol gives the complete determinant
+`alpha^(4*N)*product_finest(lambda^2)*product_coarse(Ffinal)`, where
+`N=sum_{k=0}^j card(Site(4,scaleIndex(n,k)))` and `lambda=sum_mu |d_mu|^2`.
+The theorem assumes every coarse covariant mode is nonzero. A nontrivial
+global charged holonomy suffices and the existing side-three calibration
+satisfies it. The actual normalized Haar free energy has the corresponding
+Gaussian limit at fixed finite volume and depth. The identity reference
+determinant remains explicit; its zero mode is not inverted. No determinant
+sign, uniform nonlinear finite-beta error, or exchange of limits is asserted.
+The packet is `currentYangMillsAveragedNonzeroDiagonal_packet`.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
@@ -2358,7 +2395,10 @@ example at alpha=4 has `2/25<D<9/100`, certified at 192 bits.
 
 The hard-constraint one-step calculation retains its linear coarea Jacobian
 and gives `-4/5<D<-3/5` at 160 and 224 bits. These are finite Gaussian
-coefficients. The nonlinear Haar Laplace prefactor, a uniform statement over
-flat fields and a nonlinear cheap-history family are not supplied. In
-particular the negative calibration test does not reject every alpha, and
-the positive alpha=4 example does not prove nonlinear stability.
+coefficients. For the soft kernel, equality with the actual normalized
+nonlinear Haar limit is proved at each fixed finite volume and depth. The
+hard-constraint coefficient remains a separate Gaussian calculation. The
+interval sign tests remain separate program-checked facts. Uniform nonlinear finite-beta relative
+entropy and a nonlinear cheap-history family are not supplied. The negative
+calibration does not reject every alpha, and the positive alpha=4 example
+does not prove nonlinear stability.
