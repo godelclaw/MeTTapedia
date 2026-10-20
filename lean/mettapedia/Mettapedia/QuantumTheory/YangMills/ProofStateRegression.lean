@@ -585,6 +585,20 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedCoherence.quartic_scaled_limit
 #check SU2WilsonAveragedCoherence.no_uniform_quartic_payment
 
+#check currentYangMillsWilsonCovariantIdentity_packet
+#check currentYangMillsWilsonCriticalGradient_packet
+#check currentYangMillsAveragedSmallAction_packet
+#check WilsonCovariantEnergy.wilson_hodge_identity
+#check WilsonCovariantEnergy.bianchiEnergy_le_quartic
+#check WilsonCovariantEnergy.wilson_commutator_cubic_remainder
+#check WilsonCovariantEnergy.wilson_weitzenbock_remainder
+#check WilsonLatticeSobolev.critical_sobolev
+#check WilsonCovariantEnergy.covariant_sobolev
+#check WilsonCovariantEnergy.cubicEnergy_abs_le_gradient
+#check WilsonCovariantEnergy.small_action_gradient
+#check SU2WilsonAveragedStability.polar_error_cubic_quartic
+#check SU2WilsonAveragedStability.small_action_hard_descent
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
