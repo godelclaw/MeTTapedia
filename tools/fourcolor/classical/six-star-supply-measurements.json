@@ -1,0 +1,165 @@
+{
+  "completed": true,
+  "measured_utc": "2026-10-20T07:18:19.902758+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "general_graph": {
+    "defect_set": "B = {v | degree(v) != 6}",
+    "weight": "sum over v in B of (degree(v) + 1)",
+    "cover": "FourColor.SixStarCounting.cover",
+    "counting": "FourColor.SixStarCounting.card_le_defect_budget",
+    "supply": "FourColor.SixStarCounting.exists_of_budget_lt",
+    "scope": "Every finite simple graph; no embedding, connectedness or colouring assumption.",
+    "conclusion": "If the vertex count exceeds the actual defect budget, some degree-six vertex has only degree-six neighbours."
+  },
+  "spherical_triangulation": {
+    "representation": "FourColor.SphericalSixStarSupply.Sphere on SimpleGraphDartRotation.Data of the given simple graph.",
+    "geometric_inputs": [
+      "connected graph",
+      "cyclic rotations on complete outgoing graph-dart stars",
+      "three darts in each actual facial orbit",
+      "sphere Euler identity on the actual vertices, edges and facial orbits"
+    ],
+    "degree_domain": "Every vertex has degree 5 or 6.",
+    "curvature": "FourColor.SphericalSixStarSupply.curvature",
+    "pentagon_count": "FourColor.SphericalSixStarSupply.defects_twelve",
+    "pentagon_count_interpretation": "With degrees restricted to 5 or 6, the non-six defect set is precisely the degree-five vertices.",
+    "pentagons": 12,
+    "closed_neighbourhood_size_per_pentagon": 6,
+    "threshold": 72,
+    "theorem": "FourColor.SphericalSixStarSupply.small_or_star",
+    "conclusion": "At most 72 vertices, or an actual degree-six centre with six degree-six neighbours.",
+    "twelve_pentagons_assumed": false,
+    "derived_from": [
+      "actual edge/dart partition",
+      "actual face/dart partition with triangular facial orbits",
+      "graph dart/degree sum",
+      "sphere Euler identity"
+    ]
+  },
+  "native_reference_consumer": {
+    "degree_transport": "FourColor.ReferenceSixStarSupply.degree_eq_face_darts",
+    "boundary_transport": "FourColor.ReferenceSixStarSupply.degree_eq_face_boundary",
+    "native_curvature": "FourColor.ReferenceSixStarSupply.curvature",
+    "existing_Euler_theorem": "Mettapedia.GraphTheory.FourColor.GoertzelV24OrbitFaceCurvatureBulk.orbitFaceTotalCurvature_eq_twelve",
+    "supplied_occurrence_consumer": "FourColor.ReferenceSixStarSupply.no_all_six_star",
+    "wheel_law": "FourColor.ReferenceEvenWheelExclusion.exclude",
+    "hub_degree": 6,
+    "pentagon_pair_starts": [],
+    "weighted_bound": "FourColor.ReferenceSixStarSupply.card_le_defect_budget",
+    "dual_vertex_bound": "FourColor.ReferenceSixStarSupply.at_most_seventy_two",
+    "reference_arity_transport": "FourColor.ReferenceSixStarSupply.native_degrees_of_arities",
+    "reference_arity_consumer": "FourColor.ReferenceSixStarSupply.at_most_seventy_two_of_arities",
+    "counted_vertices": "Actual quotient faces of the native cubic map, equivalently its facial-dual vertices; not original cubic vertices or darts.",
+    "strict_measure": "Actual retained-dart cardinality, consumed by full reference planar minimality.",
+    "shared_witness": "Existing EvenWheelCarrierRepair.reconstruct and EvenWheelListRepair.repair retain the same complete quotient and exterior colouring.",
+    "planar_smaller_map_proved": true,
+    "smaller_map_required_to_remain_in_degree_five_six_subclass": false,
+    "new_configuration_certificate_dependencies": 0,
+    "completed_Four_Colour_theorem_used": false
+  },
+  "audit": {
+    "module": "MettapediaFourColor.SixStarSupplyAudit",
+    "roots": 18,
+    "declarations": 31511,
+    "original_configuration_certificates_absent": true,
+    "complete_theorems_absent": true,
+    "large_repair_tables_absent": true,
+    "required_native_dependencies": [
+      "FourColor.SixStarCounting.exists_of_budget_lt",
+      "FourColor.SixStarCounting.cover",
+      "FourColor.SphericalSixStarSupply.defects_twelve_of_curvature",
+      "FourColor.ReferenceSixStarSupply.degree_eq_face_darts",
+      "FourColor.ReferenceEvenWheelExclusion.exclude",
+      "FourColor.EvenWheelCarrierRepair.reconstruct",
+      "FourColor.EvenWheelListRepair.repair",
+      "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
+      "FourColor.EvenWheelDartCarrier.strict_darts"
+    ]
+  },
+  "gate": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.SixStarCounting",
+        "source_sha256": "55880ebfd2cacaae125c804fe1294bc174839a20529439c48deb58161cec6ff1",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.806,
+        "olean_bytes": 93008,
+        "olean_sha256": "7504ce8c6e1df223642e4ae80514ff3fccdb0abef944e08a0fba832779351abd"
+      },
+      {
+        "module": "MettapediaFourColor.SphericalSixStarSupply",
+        "source_sha256": "4c50fba401cf38e448c9e542644da33e71a40ed70da50c62c9e8bb79ad6d3167",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.819,
+        "olean_bytes": 244472,
+        "olean_sha256": "369940081735467baedd0e8a9222e2b359c03131585192f5665b39728be881e7"
+      },
+      {
+        "module": "MettapediaFourColor.ReferenceSixStarSupply",
+        "source_sha256": "c3eb46bca272b0165308793c26de9ea166c1cde0f07323962a6f0d3f37fe74d6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.121,
+        "olean_bytes": 195616,
+        "olean_sha256": "71005f089bca6969d0df2c52af426452614e4e6324c99b532d33c7184d6f3ca9"
+      },
+      {
+        "module": "MettapediaFourColor.SixStarSupplyAudit",
+        "source_sha256": "0fbea59397067ee3d7d8add24cd7457177b672b5e2fbaa6c1c1c1057ac41c5e8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 22.423,
+        "olean_bytes": 3472,
+        "olean_sha256": "5a897180faa27b5fcc2ffbecd7b54354948aec0a42878c12030ef883829cef76"
+      }
+    ]
+  },
+  "baseline_preservation": {
+    "measurement": "matched-wheel-assembly-measurements.json",
+    "measurement_sha256": "5c583995827df6a85886b5945460a8df63a13e8fe77857922261ee9d810c730b",
+    "all_eight_recorded_integration_sources_unchanged": true,
+    "complete_proof_source": "MettapediaFourColor/WheelComplete.lean",
+    "coverage_entries": 633,
+    "original_configuration_certificates": 628,
+    "published_discharging_rules": 32,
+    "additional_certificate_removals_credited": 0,
+    "kernel_seconds_saved_credited": 0
+  },
+  "cost": {
+    "final_four_module_frontend_seconds": 38.169,
+    "includes_import_cost": true,
+    "new_colouring_tables": 0,
+    "maps_enumerated": 0,
+    "configuration_certificates_replayed": 0,
+    "near_linear_runtime_bound_proved": false
+  },
+  "remaining": {
+    "small_residual": "At most 72 dual vertices; neither enumerated nor coloured by this result.",
+    "higher_degree_maps": "Use the actual weighted defect sum; no constant 72 bound is asserted.",
+    "closed_fullerene_induction_proved": false,
+    "full_compositional_coverage_proved": false
+  },
+  "provenance": "Elementary closed-neighbourhood counting and Euler curvature; Franklin even-wheel reconstruction, Gonthier/Werner reference map and minimality mathematics, Chris Emery pinned Lean port, and the existing native rotation-system geometry."
+}

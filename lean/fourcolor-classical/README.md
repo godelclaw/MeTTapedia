@@ -21,6 +21,23 @@ relevant map remains open. The
 separates this proved replacement from the retained recognition and base
 work; it claims no whole-proof speedup.
 
+The [geometric supply theorem](MettapediaFourColor/SphericalSixStarSupply.lean)
+now derives a usable all-six star in every connected simple spherical
+triangulation with degrees five or six and more than **72 vertices**.
+Euler and the actual dart partitions give exactly twelve degree-five
+vertices. Each covers at most six vertices together with its neighbours;
+above 72, some degree-six vertex has only degree-six neighbours.
+
+The [native consumer](MettapediaFourColor/ReferenceSixStarSupply.lean)
+transports these same counted vertices to the empty-pair wheel law.
+Consequently a reference minimal counterexample in this degree-five/six
+subclass has at most **72 dual vertices**. Full planar minimality supplies
+the smaller colouring; the contracted graph need not remain in the
+subclass. The finite residual is neither enumerated nor coloured here,
+and vertices of degree seven or more remain outside this constant bound.
+The [receipt](../../tools/fourcolor/classical/six-star-supply-measurements.json)
+records the proof and dependency audit. The ledger stays **633 / 628 / 32**.
+
 The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2Replay62Complete.lean)
 proves `P2Law → FourColorTheorem`. Here `P2Law` is the explicit, unproved
 claim that a minimal counterexample has no adjacent pentagonal faces.

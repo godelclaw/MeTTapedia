@@ -9,6 +9,15 @@ the exact difference from the preserved 629-certificate fallback. Coverage
 remains 633 configurations and 32 rules. This is a shared reduction law
 with native geometric recognition, not universal coverage by such laws.
 
+The [six-star supply theorem](../../../lean/fourcolor-classical/MettapediaFourColor/SphericalSixStarSupply.lean)
+adds a geometric occurrence guarantee for the degree-five/six spherical
+subclass. More than 72 triangulation vertices force a degree-six hub with
+six degree-six neighbours. The actual reference consumer therefore bounds
+a minimal counterexample in this subclass by 72 dual vertices. The
+[measurement](six-star-supply-measurements.json) separates this coverage
+branch from certificate compression; the complete ledger remains
+**633 / 628 / 32**.
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
@@ -6867,3 +6876,82 @@ are due to Robertson–Sanders–Seymour–Thomas, Gonthier–Werner and Chris
 Emery's pinned Lean port. The new integration supplies the native
 geometry, exact witness transport, reference recognition and audited
 consumer; it does not claim a new classical wheel argument.
+
+### Geometric supply of the all-six wheel
+
+`SixStarCounting.cover` proves a graph counting law with no embedding or
+colouring hypotheses. Write `B = {v : degree(v) ≠ 6}`. If there is no
+all-six star, every vertex belongs to the closed neighbourhood of some
+vertex in `B`. Consequently,
+
+```text
+|V| ≤ Σ(v ∈ B) (degree(v) + 1).
+```
+
+The contrapositive supplies a genuine centre and its complete neighbour
+condition. It does not ask for a favourable colouring or an already
+supplied reducible configuration.
+
+`SphericalSixStarSupply.Sphere` uses the given simple graph's actual
+darts and edges, connectedness, cyclic vertex rotations, triangular
+facial orbits and the sphere Euler identity. Edge and face dart partitions
+and the degree sum derive total curvature twelve. With degrees restricted
+to five or six, this gives exactly twelve degree-five vertices. Their
+closed-neighbourhood budget is `12 * (5 + 1) = 72`.
+`small_or_star` therefore proves the full alternative: at most 72 vertices,
+or an actual degree-six vertex with only degree-six neighbours.
+
+`ReferenceSixStarSupply.degree_eq_face_darts` uses the actual native dart
+equivalence to identify graph degree with the cardinality of the same
+facial orbit used by Euler. Two-sidedness identifies this with the facial
+edge boundary. The native curvature theorem consumes the existing
+`orbitFaceTotalCurvature_eq_twelve`, rather than assuming a pentagon count.
+
+A supplied centre gives an actual outgoing dart. Its cyclic petals have
+degree six, so the pair-start set is empty. `no_all_six_star` consumes
+`ReferenceEvenWheelExclusion.exclude` at hub degree six. The existing
+smaller planar carrier, strict dart decrease and reconstruction from the
+same complete exterior colouring remain in the proof. The reference's
+full planar minimality supplies colourability of the smaller map; no
+closure of the degree-five/six subclass under contraction is assumed.
+
+`at_most_seventy_two` bounds the native dual vertex count of a reference
+minimal counterexample whose native degrees are five or six.
+`at_most_seventy_two_of_arities` supplies those native degrees from the
+original reference face arities, preserving the actual face labels.
+The same argument also proves `card_le_defect_budget` for unrestricted
+native degrees, using their actual degree-plus-one weights.
+
+The remaining **at most 72 dual vertices** are an unclassified residual.
+This result neither enumerates nor colours those maps. It also does not
+put a constant bound on maps with degrees seven or more: their actual
+defects remain in the weighted sum. Thus this is a proved geometric
+coverage branch, not a closed fullerene induction or universal coverage
+by a few families.
+
+`SixStarSupplyAudit` checks all eighteen counting, curvature, transport
+and exclusion roots. It requires actual Euler-count lemmas in the sphere
+proof and the shared wheel reconstruction, planar carrier and strict
+native dart descent in the reference consumer. It excludes all original
+configuration certificates, large repair tables and completed Four Colour
+theorems; only the three standard axioms are permitted. The
+[receipt](six-star-supply-measurements.json) binds the source and compiled
+artifacts to the replay. No new certificate removal, checking-time saving
+or algorithmic runtime bound is credited; the complete ledger stays
+**633 / 628 / 32**.
+
+With the existing native wheel and reference artifacts prepared:
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules SixStarCounting SphericalSixStarSupply \
+    ReferenceSixStarSupply SixStarSupplyAudit
+```
+
+The wheel reconstruction remains Franklin's classical argument. The
+reference map, minimality and Euler mathematics reuse Gonthier/Werner and
+Chris Emery's pinned Lean port, together with the existing native
+rotation-system geometry.

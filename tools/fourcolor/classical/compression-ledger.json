@@ -11229,5 +11229,32 @@
     "new_bulk_colouring_tables": 0,
     "global_family_supply_proved": false,
     "kernel_seconds_saved_credited": 0
+  },
+  "six_star_geometric_supply": {
+    "status": "KERNEL_CHECKED_SUPPLY_AND_NATIVE_MINIMAL_COUNTEREXAMPLE_BOUND",
+    "receipt": "six-star-supply-measurements.json",
+    "general_counting_law": "FourColor.SixStarCounting.exists_of_budget_lt",
+    "spherical_supply": "FourColor.SphericalSixStarSupply.small_or_star",
+    "reference_consumer": "FourColor.ReferenceSixStarSupply.at_most_seventy_two",
+    "reference_arity_consumer": "FourColor.ReferenceSixStarSupply.at_most_seventy_two_of_arities",
+    "degree_domain": "All native dual vertex degrees 5 or 6.",
+    "degree_five_vertices_from_Euler": 12,
+    "dual_vertex_residual_bound": 72,
+    "counted_vertices": "Actual native quotient faces / dual vertices.",
+    "existing_wheel_law_consumed": "FourColor.ReferenceEvenWheelExclusion.exclude; degree6 and empty pair-start set.",
+    "same_complete_colouring_witness_retained": true,
+    "native_planar_smaller_map_and_strict_dart_descent_consumed": true,
+    "full_planar_minimality_used": true,
+    "subclass_closure_under_contraction_assumed": false,
+    "remaining_small_residual_classified_or_coloured": false,
+    "higher_degree_case_resolved": false,
+    "audit_roots": 18,
+    "audit_declarations": 31511,
+    "new_colouring_tables": 0,
+    "residual_maps_enumerated": 0,
+    "additional_original_certificates_removed": 0,
+    "coverage_configurations": 633,
+    "original_certificates_retained": 628,
+    "published_rules": 32
   }
 }
