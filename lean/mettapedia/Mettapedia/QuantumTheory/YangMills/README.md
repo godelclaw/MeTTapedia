@@ -2053,6 +2053,29 @@ energy requires `Z_tangent(V) <= Z_tangent(1)`; this sign and the matrix
 diagnostic dictionary are not supplied. No uniform convergence rate in
 volume or depth follows from the fixed-volume theorem.
 
+`SU2WilsonAveragedRootedHistory` extends the exact Haar coordinates through
+all finite histories. Every section is translated relative to its actual
+parent field. `chain_density_eq_noise` retains all coupled kernels and
+uses gauge invariance of the generated prior and Fubini. For positive alpha,
+its global noise-potential majorant has coefficient
+`(65536+32/alpha) (R_j(alpha)+1)` before volume and all fields; its depth
+dependence is explicit, including histories with zero path means.
+
+`SU2WilsonAveragedHaarHistory` identifies the actual coupled-history tangent
+as half the true joint Hessian. Its coercivity rate is
+`2/[pi^2 (65536+32/alpha) (R_j(alpha)+1)]` before volume and every flat
+holonomy, at each fixed depth. The tangent partition is finite and positive.
+`tendsto_relativeDensity_history_flat_scaled` gives the exact full-history
+Haar prefactor, and `tendsto_generatedFreeEnergy_history_flat` identifies
+its relative entropy with `-log(Z_tangent,J(V)/Z_tangent,J(1))`.
+All Schur factors and actual normalizers remain. The general tangent and
+partition specialize exactly to the original one-step construction.
+Eventual nonnegative actual free energy requires the corresponding
+partition inequality, which is not assumed. The matrix-diagnostic dictionary
+and volume-uniform finite-temperature errors remain open. The packets are
+`currentYangMillsAveragedHistoryTangent_packet` and
+`currentYangMillsAveragedHistoryHaar_packet`.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
@@ -2075,8 +2098,8 @@ comparison. These limits follow the fixed volume, depth and tangent data;
 they give no uniform finite-radius remainder or all-order cumulant bound.
 
 The critical reserve now closes the small-total-cost history iteration
-and the deep near-zero-center barrier. Extensive local-field coercivity
-and relative integrated Haar entropy remain open. The pointwise
+and the deep near-zero-center barrier. The extensive classical theorem
+discharges local-field coercivity; relative integrated Haar entropy remains open. The pointwise
 variational-limit packet is `currentYangMillsAveragedVariationalLimit_packet`.
 
 ### The Gaussian normalization diagnostic
