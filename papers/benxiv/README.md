@@ -737,6 +737,16 @@ independent of depth; the complete joint-coordinate bound retains depth
 dependence. These are quadratic estimates, with no determinant ordering or
 nonlinear relative-entropy conclusion.
 
+An actual finite-temperature bound now gives
+`G/beta >= kappa(alpha)*S_coarse - epsilon*card(Site)` at an explicit
+threshold chosen before volume and retained field. The reference action
+is bounded by `(512+9*alpha/2)` times independent Haar noise potential,
+uniformly in depth. Exact free-variable counts and the existing one-link
+thermal estimate give an algebraic threshold. Any fixed positive curvature density
+then gives the `kappa/2` lower rate; nonzero homogeneous examples are
+instantiated at every volume. The threshold retains depth and density
+dependence. Its error per site leaves flat fields and isolated defects open.
+
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the
