@@ -77641,3 +77641,216 @@ balance, full Fourier pressure, strict source signs, uniform diffusion
 bound and consumer constants have exact finite checks. Parabolic
 identification, short physical histories, the forced concatenation and
 the continuation implications remain analytic arguments.
+
+
+## Energy feedback pays growing carriers but not every critical renewal
+
+[`energy_feedback_pressure.py`](energy_feedback_pressure.py) extends the
+actual bounded-carrier pressure estimate to a causal cap that need not have
+a uniform future upper bound. It also settles a proposed completion of that
+estimate: energy feedback alone cannot cover every critical-scale history
+in the corresponding scalar relaxation. The pressure payment applies to
+actual smooth unforced flows with all interacting parents retained. The
+adversarial scale curve is not an NS solution. Neither statement proves or
+refutes the open signed-history bound.
+
+All PDE estimates, limit arguments and scalar optimality below are analytic,
+not new Lean certificates. The checker verifies algebra, full initial NS
+identities and the exact scaling test. No novelty priority is asserted.
+
+### One original bank for a growing physical carrier
+
+Use the actual full u,p on R3, or on the fixed normalized torus after
+removing its original conserved mean. Keep the domain, Sobolev and pressure
+hypotheses of the preceding pressure-bank theorem, with nu>0. Write
+
+```text
+E(t)=||u(t)||2^2, D(t)=||grad u(t)||2^2, Eprime=-2nu D.
+```
+
+First suppose a solenoidal carrier b has the measurable cap
+`||b(t)||infinity<=K(t)`. The SAME signed occupation-kernel estimate gives
+
+```text
+L_u Y_b=-b.grad p/(sqrt2 nu), Y_b(0)=0,
+integral_0^S ||Y_b(t)||infinity dt
+            <=(C_D/nu^2) integral_0^S K(t)D(t)dt.        (EF1)
+```
+
+The spatial estimate is applied at each source time before time integration.
+Its constant is independent of the drift, horizon, carrier derivatives and
+observation path. On the torus subtract the actual signed occupation mean.
+Norm duality uses signed smooth observations with spatial L1 norm at most
+one per time slice. Thus (EF1) pays the entire corrector norm; a bound for
+one terminal observation would not suffice.
+
+Let A>=M0=||u0||infinity be the existing original-data cap for b_lag.
+For E0>0 and 0<e<=E0 set
+
+```text
+z=log(E0/e),
+B(e)=A*(E0/e)*[2/(2+z)]^2,
+F(e)=4 A E0/(2+z), F(0)=0,
+Fprime=B, Bprime=-B*z/[e*(2+z)]<=0, F(E0)=2 A E0.      (EF2)
+```
+
+The bound `exp(z)>=(1+z+z^2/2)` shows B(e)>=A. In particular the
+feedback never lowers the old cap. Let M(t)=||u(t)||infinity, retain the
+previous nonincreasing C1 cutoff chi, and define on the SAME fluid
+
+```text
+beta(t)=chi(M(t)/B(E(t))),
+b=beta*u+(1-beta)*b_lag, c=u-b=(1-beta)*(u-b_lag).
+```
+
+The weight is spatially constant, so b remains solenoidal. Where beta>0,
+M<2B(E); where beta=0, the carrier is b_lag. Thus `||b||infinity<=2B(E)`.
+This is an observation policy, not an applied force or an assertion that
+b evolves autonomously. No derivative of beta is discarded from a claimed
+carrier equation: (EF1) uses its actual value, not such an equation.
+
+The nonnegative original-data bank and its exact physical loss are
+
+```text
+J(E)=C_D F(E)/nu^3,
+-Jprime(t)=2 C_D B(E(t)) D(t)/nu^2,
+integral_0^S ||Y_b||infinity <= J(E0)-J(E(S)),
+J(E0)=2 C_D A E0/nu^3.                                (EF3)
+```
+
+Compared with the cap2A bank, its initial allowance is doubled, while
+B(e) tends to infinity as e decreases to zero. No future lower bound on E,
+future speed bound or unknown lifespan defines this allowance.
+
+To justify the unbounded cap, first use `B_eps(e)=B(max(e,eps E0))`
+for 0<eps<1, with primitive `F_eps(e)=integral_0^e B_eps(v)dv`.
+The bounded-cap argument applies to its actual policy and corrector.
+Monotonicity gives F_eps<=F, and F_eps increases to F. Indeed the corner
+term `eps E0 B(eps E0)` tends to zero. On every available compact smooth
+prefix the policies and pressure sources converge to the displayed
+policy; the scalar Duhamel formula gives corrector convergence. Taking
+limits in their norm payments proves (EF3). Temporary smooth-prefix
+bounds justify convergence only; none enters J(E0). If E=0, the actual
+velocity and pressure source are zero and set b=0. The case E0=0 is the
+zero solution by uniqueness.
+
+At a seam retain Y_b, the original E0,A, the full actual recent state and
+cumulative expenditure. In particular
+`J(E0)-integral_0^t||Y_b||infinity>=J(E(t))>=0`.
+The continuation carries the homogeneous propagation of the old corrector;
+its source is not restarted. J(E(t)) alone is not asserted to price that
+inherited propagation after a fictitious reset.
+
+### The original full-cost geometric obligation is preserved
+
+Keep delta=H^-2, the same physical rho, full mu and initial density rho0 from
+the preceding reconstruction. Write z_phys=P_u(t,0)rho0 to distinguish it
+from the dimensionless logarithm in (EF2). Then
+
+```text
+L_u Xi_feedback=-c.grad p/(sqrt2 nu)-mu, Xi_feedback(0)=0,
+rho=z_phys+Y_b+Xi_feedback.                            (EF4)
+```
+
+Full pressure, phases, generated parents, viscous commutators and the
+recent nonlinear history remain. No initial allowance is issued when the
+threshold rises. If b_old is the previous fixed-cap policy, then
+
+```text
+d=b-b_old=(beta-beta_old)*(u-b_lag), ||d||infinity<=3B(E),
+Xi_old=Xi_feedback+Y_d,
+integral_0^S||Y_d||infinity<=3 C_D A E0/nu^3.           (EF5)
+```
+
+For the cap bound, B>=A implies beta>=beta_old; a nonzero difference
+requires M<2B. Linearity of the SAME scalar equation proves the identity.
+The positive-part norm is Lipschitz under addition of Y_d. Consequently
+the two positive-history prices differ by at most the allowance in (EF5).
+At the level of existence of a finite original-data bound, the feedback
+and fixed-policy targets are therefore equivalent. Changing the feedback
+does not itself pay the remaining cost or guarantee a smaller signed cost.
+An original-data bound on `integral||(Xi_feedback)_+||infinity` remains open.
+
+### The sharp energy-feedback limit at the NS time scale
+
+To pay the sufficient upper-envelope rate `2 C_D B(E)D/nu^2` for every
+D>=0 in the relaxation `Eprime=-2nu D`, a nonnegative local energy-only
+bank J must satisfy
+
+```text
+J_E(E)>=C_D B(E)/nu^3.
+```
+
+This follows by allowing every D at that state. Its smallest allowance is
+`(C_D/nu^3) integral_0^E0 B(e)de`, with zero terminal stock. The primitive
+bank attains it. In particular a cap `B(e)>=a/e` for every sufficiently
+small e has no finite allowance in this relaxation. A prescribed finite
+horizon does not cure this: the relaxed dissipation can spend the energy
+through those states within that horizon. This is not an impossibility
+theorem for general reserves or for actual NS histories.
+
+The specific critical curve makes the failed coverage explicit. For
+0<=t<T, set
+
+```text
+E(t)=E0*sqrt((T-t)/T),
+D(t)=E0/[4nu sqrt(T(T-t))],
+M(t)=A*sqrt(T/(T-t)).                                 (EF6)
+```
+
+It has Eprime=-2nu D, finite initial energy, finite elapsed time and
+`M E=A E0`. Its speed-square integral and absolute envelope
+`integral M D` diverge logarithmically. On the other hand
+
+```text
+M/B(E)=[2+log(E0/E)]^2/4 -> infinity.
+```
+
+At scales lambda_k=2^k, the energies are E0/lambda_k, speeds A lambda_k
+and successive durations proportional to lambda_k^-2. The remaining
+bank in (EF3) is
+
+```text
+J_k=4 C_D A E0/[nu^3*(2+k log2)].
+```
+
+Its positive shell losses telescope and are summable, while every
+speed-square shell cost is constant. By shell two the ratio M/B exceeds
+2, so this policy leaves the entire late critical tail in the complement.
+These are exact scaling and scalar-accounting statements. They neither
+construct an unforced cascade nor lower-bound its signed Xi cost.
+
+More generally, for any nonincreasing cap B integrable at zero,
+`e B(e)<=integral_0^e B(v)dv ->0`. No finite monotone energy feedback
+can uniformly cover speeds proportional to 1/e near zero energy.
+Allowing nonmonotone caps does not permit uniform coverage either:
+that coverage would still require B(e)>=a/e throughout a small interval.
+With persistent background energy E_star>0, a locally bounded feedback
+stays bounded instead, leaving fine-scale renewal unpaid there as well.
+
+The decision is to retain (EF3) as a useful actual-history partial payment,
+and reject energy-feedback tuning as a completion of the geometric
+argument. The next missing estimate must exploit actual signed unforced
+geometry beyond this scalar energy relaxation. The previously established
+weak-momentum speed limit and all full-cost reconstruction terms remain;
+no new NS realizability claim follows from (EF6). Optimality of the
+upper-envelope bank is not a lower bound on an actual pressure corrector.
+
+Under whole-space NS scaling, E and E0 scale by lambda^-1, A and B by
+lambda, and J is invariant. On the fixed torus the exact doubling
+`u(t,x)=2v(4t,2x)` still retains the entire uncontrolled NS evolution;
+this policy has not replaced it by an easier averaged subsystem. The
+partial pressure bank uses energy and canonical pressure only, so it gives
+no new exclusion of Tao-type averaged models. An altered nonlinearity
+retains its full curl/work reconstruction defect from the preceding
+full-dissipation calculation; (EF4) is asserted for actual unforced NS.
+
+The exact fixtures also retain both shared phases of the complete periodic
+datum U_+-1. At nu=1/7 they give E0=7/4,D0=2,Eprime=-4/7 and nonzero local
+pressure work with zero spatial mean. These check the full physical
+identities used in the bank, without projecting away nonlinear outputs.
+The truncation primitive, cap derivative, signed-policy reconstruction and
+critical shell costs are checked separately. The unbounded-cap PDE limit
+and every-prefix payment remain analytic, not Lean-certified.
+
+    python3 lean/navier-stokes/labs/energy_feedback_pressure.py

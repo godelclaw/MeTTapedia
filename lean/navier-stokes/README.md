@@ -142,6 +142,18 @@ with explicit constants for the existing continuation consumers. That
 price remains open. These identities and tests are analytic with exact
 algebra checks, not a new Lean-certified regularity result.
 
+The [energy-feedback pressure bank](labs/README.md#energy-feedback-pays-growing-carriers-but-not-every-critical-renewal)
+extends the paid channel to a causal speed cap that can grow without bound
+as the same fluid spends energy. A logarithmic cap needs only twice the
+constant-cap allowance. The complete scalar corrector and spent resources
+are retained. Its exact scale test also identifies the limit: a cap covering
+every critical inverse-energy growth would require an infinite bank.
+This optimality statement concerns the energy-control relaxation, not the
+realizability of a cascade by NS. The signed geometric-history price remains
+open; changing between the fixed and feedback policies preserves that
+obligation up to an explicitly paid original-data corrector. The extension
+and its limitation are analytic, with exact finite checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
