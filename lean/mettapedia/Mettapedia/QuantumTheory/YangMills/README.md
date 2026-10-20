@@ -2255,6 +2255,21 @@ existing nonzero homogeneous family of density at least `19/49152` at
 every volume. This additive error per site does not establish the
 curvature-relative entropy estimate for flat fields or isolated defects.
 
+[SU2WilsonAveragedCenter.lean](SU2WilsonAveragedCenter.lean) proves exact
+symmetry under flat center-valued coarse fields for the actual normalized
+kernel and every finite Haar chain. Ordered paths transform by the same
+coarse center factor, including the common-endpoint connectors. The
+field-dependent normalizer is preserved even at zero means. Compatible
+center backgrounds are constructed by the existing reference lift, and
+Haar translations preserve the full history measure. For every volume,
+depth and real `beta,alpha`, `G(V*B)=G(V)` and `G(B)=0`, also on gauge
+transforms of such `B`. The actual normalized generated probability law
+is invariant. A minus-identity field is flat and nontrivial on every
+torus; on the side-three torus its length-three winding Wilson path is
+closed and has nonidentity holonomy. This covers center-valued fields and
+their gauge orbits. It does not bound noncentral flat holonomies or imply
+an infinite-volume phase statement.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
