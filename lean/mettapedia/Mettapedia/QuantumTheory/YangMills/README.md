@@ -2031,6 +2031,20 @@ The global `rootedDistance_le_action` gives
 volume and pair of fields, including zero path means. The reference lift
 locates the fluctuations of the unchanged full-cell averaged law.
 
+`SU2WilsonAveragedRooted` removes precisely the redundant tree variables
+by exact Haar transport and keeps every auxiliary ordered product and
+co-tree link. Its translated coordinates satisfy
+`D_root = sum_i potential(u_i)`, and the actual one-step relative density
+is their exact normalized-kernel integral. For every positive alpha,
+before volume and every flat retained field, including nontrivial torus
+holonomies, `flat_classicalAction_comparison` gives
+`D_root/(65536+32/alpha) <= H_alpha <= (512+alpha/4) D_root`.
+The actual finite-parameter kernel has a global exponential majorant.
+`SU2HaarLaplace.tendsto_scaled_integral` gives the fixed finite-product
+Haar Laplace limit with its exact Jacobian, assuming the stated pointwise
+tangent limit. That analytic tangent limit and a relative entropy
+comparison are separate from the general integration theorem.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
