@@ -164,6 +164,18 @@ growing-vorticity claim or refutation of the original-data allowance.
 It does not assert activation for the earlier intrinsic-lag cap. The
 physical interval proof is analytic; its finite coefficients are exact.
 
+The [fixed critical quadratic-metric test](labs/README.md#fixed-critical-quadratic-metrics-are-not-universal-decreasing-reserves)
+rules out a simple replacement for that history estimate. Every coercive
+mixture of critical quadratic energy and signed helicity grows initially
+on one actual unforced, pressure-free mixing flow. A symbol classification
+and whole-space localization extend the obstruction to uniformly coercive,
+translation-invariant, degree-one Fourier metrics on R3 chosen once for all
+initial data. The same periodic example has a paid continuation history,
+so critical-norm growth alone is
+not a counterexample to regularity or to the signed-history target. The
+argument is analytic with exact checks; it does not exclude nonlinear,
+evolving or more general original-data reserves.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

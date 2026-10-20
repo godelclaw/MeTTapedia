@@ -78025,3 +78025,203 @@ complete original-data price for repeated returns, with changing geometry
 and all generated parents, not an assumption that this branch never occurs.
 
     python3 lean/navier-stokes/labs/feedback_activation.py
+
+
+## Fixed critical quadratic metrics are not universal decreasing reserves
+
+[`critical_quadratic_barrier.py`](critical_quadratic_barrier.py) tests whether
+a fixed positive quadratic metric can supply the critical reserve. It gives
+an actual positive-viscosity obstruction, including signed helicity, and
+classifies the Euclidean-covariant metric class. A rotational averaging
+argument extends the whole-space conclusion to fixed anisotropic metrics
+under the uniform bounds below. The result concerns monotonicity of these
+specific metrics. It does not exclude a nonlinear, evolving or more general
+original-data reserve, nor refute the signed-history estimate.
+
+The helical decomposition and signed balance are the classical ones already
+used above; see [Lei--Lin--Zhou](https://arxiv.org/abs/1505.00142).
+Their critical identity has conditional coercivity. No unrestricted
+regularity assertion is imported from their large-data construction.
+The symbol argument and explicit test below do not use a classification
+of invariants under arbitrary volume-preserving maps.
+
+The PDE, localization and operator arguments in this section are analytic,
+not Lean-certified. Exact checks retain the complete initial NS tangent,
+all nonlinear daughters, the symbol algebra and the positive constants.
+No novelty priority is asserted.
+
+### An actual viscous flow where every coercive helicity mixture grows
+
+On the normalized period2pi torus let
+
+```text
+u0=(0,a sin(3x),b cos(4y)+c cos(3x+4y)).               (CQ1)
+```
+
+The actual unforced solution has the triangular form
+
+```text
+u(t)=(0,a exp(-9nu t)sin(3x),Theta(t,x,y)), p=0,
+Theta_t+a exp(-9nu t)sin(3x)*Theta_y
+                         =nu(Theta_xx+Theta_yy).      (CQ2)
+```
+
+The shear is a physical part of the same velocity. The last equation is
+linear with a smooth bounded drift on every finite interval, so this is
+a globally smooth actual NS class at every finite a,b,c and nu>0.
+The scalar maximum principle gives `||Theta||infinity<=|b|+|c|`.
+The velocity gradient remains strictly lower triangular, so its full
+canonical pressure is zero. This is not a forced flow or a closed triad
+model; Theta generates further Fourier modes.
+
+Write Lambda=sqrt(-Delta), M=||Lambda^(1/2)u||2^2 and
+H=integral u.curl u. The exact COMPLETE initial balances are
+
+```text
+M(0)=(3a^2+4b^2+5c^2)/2,
+Mprime(0)=-2abc-nu(27a^2+64b^2+125c^2),
+H(0)=Hprime(0)=0.                                    (CQ3)
+```
+
+For example the initial nonlinear vertical source is
+
+```text
+2ab cos(3x-4y)-2ab cos(3x+4y)
+                  +2ac cos(4y)-2ac cos(6x+4y).
+```
+
+Its eight signed wave vectors and the ten outputs of the full viscous
+tangent are retained. Only the existing carrier modes contribute to the
+initial derivative of a quadratic observation; that orthogonality does
+not justify deleting the new modes from the evolving equation.
+The full helicity balance retains the nonlinear cancellation and the
+viscous term, both zero initially here.
+
+Set a=b=A,c=-A and A=216nu. Then
+
+```text
+Mprime(0)=216^3 nu^3>0,
+g(0)=integral omega.grad(u)omega=9A^3,
+Zprime(0)=18A^3-962nu A^2>0, Z=||omega||2^2.          (CQ4)
+```
+
+Local smoothness turns the strict derivative into a genuine interval of
+growth. For EVERY fixed mixture `Q=c0 M+d0 H` with c0>|d0|, its initial
+derivative is c0 Mprime>0. Thus no such positive coercive quadratic stock
+can be universally nonincreasing, even before requiring a strict
+viscous payment. A proposed estimate
+`Qprime+kappa nu||Lambda^(3/2)u||2^2<=0`,kappa>0,
+would in particular fail. Such an estimate would otherwise feed the
+critical-history continuation argument (494)--(495).
+
+The current physical history criterion behaves differently. With p=0,
+`L_u Xi_1=-mu<=0`,Xi_1(0)=0, so Xi_1<=0 along this entire actual flow.
+There is no unpaid positive remainder. With delta=H^-2, the density
+maximum principle gives the original-data continuation bound
+
+```text
+integral_0^H||omega||infinity
+ <=H[||omega0||infinity+||u0||infinity^2/(2sqrt2nu)]+1. (CQ5)
+```
+
+This applies to (CQ2), not to arbitrary data or the localized whole-space
+field below. It shows why growth of a critical stock is not itself a
+counterexample to the history payment or regularity.
+
+### Which whole-space quadratic metrics the test excludes
+
+Consider a fixed continuous Hermitian Fourier symbol T(k),k!=0,on R3.
+Only its restriction to k-perp matters for divergence-free fields. Require
+translation invariance, reality, SO3 covariance, degree-one scaling and
+uniform coercivity:
+
+```text
+Q_T(u)=integral uhat(k)*T(k)uhat(k)dk,
+T(Rk)=R T(k) R^T, T(lambda k)=lambda T(k),
+alpha |k||v|^2<=v*T(k)v<=beta |k||v|^2 for v perpendicular k,
+0<alpha<=beta<infinity.                              (CQ6)
+```
+
+Degree one is exactly invariance of Q under whole-space NS scaling
+`u_lambda(x)=lambda u(lambda x)`. At k=e3 a general transverse Hermitian
+matrix is `[[a,x+i y],[x-i y,b]]`. Commutation with the quarter-turn
+`[[0,-1],[1,0]]` forces a=b and x=0. These matrices commute with all
+axis rotations. Covariance and scaling therefore give
+
+```text
+T(k)=c0 |k|Pi_k+d0 i[k]_cross on k-perp,
+Q_T=c0 M+d0 H,
+eigenvalues=(c0+d0)|k|,(c0-d0)|k|, c0>|d0|.           (CQ7)
+```
+
+No assumption of reflection symmetry removes the helicity term here.
+This classification follows from the stated symbol symmetries, not an
+unsupported assertion that every Euler invariant is energy or helicity.
+
+To transfer the strict counterexample to actual finite-energy R3 data,
+choose a real Schwartz envelope chi whose Fourier transform is real,
+even, nonnegative, compactly supported and positive near zero. Then
+`Ij=integral chi^j` is positive for j=2,3; positivity for I3 follows from
+the convolution of the nonnegative Fourier envelopes. Define
+
+```text
+u_R=Pi_sol[chi(x/R)*U_A],
+U_A=(0,A sin(3x),A cos(4y)-A cos(3x+4y)).              (CQ8)
+```
+
+For large R the six input packets are disjoint and avoid zero. Leray
+projection and Lambda are smooth symbols near their centres. Taylor
+expansion of those symbols gives, for every fixed finite p>=1,
+`||u_R-chi(x/R)U_A||p=O(R^(3/p-1))`; the same estimate holds for the
+needed derivatives and for
+`Lambda u_R-chi(x/R)Lambda U_A`. The remainders are modulated functions
+of x/R with uniformly bounded Schwartz seminorms. These estimates justify
+expanding the complete quadratic and cubic integrals, with normalized
+errors O(1/R).
+
+In the Euler cubic derivative the actual Leray projection drops only
+from its pairing with the solenoidal Lambda u_R. Periodic averaging of
+the leading integrand gives
+
+```text
+R^-3 Mprime(u_R)|actual NS ->2A^3 I3-216nu A^2 I2.     (CQ9)
+```
+
+Choose A=216nu I2/I3. The right side is
+`216^3 nu^3 I2^3/I3^2>0`. All sufficiently large finite R therefore
+have a strictly growing critical stock along their ACTUAL local smooth
+unforced evolution at this same viscosity. No whole-space global
+regularity or pressure-free assertion is made for u_R.
+
+Each disjoint initial packet has a real polarization times one complex
+phase, even after the real Leray projection. Its spectral helicity is
+therefore exactly zero pointwise. The initial viscous helicity rate is
+zero as well; the full Euler helicity derivative cancels for the actual
+equation. Consequently Hprime(u_R)=0 exactly, so the same localized
+example defeats every coercive mixture in (CQ7).
+
+Finally drop rotation covariance of T but retain a FIXED symbol and the
+uniform critical bounds in (CQ6). The same symbol is chosen for all initial
+data in this universal assertion. A rule selecting a different anisotropic
+symbol from each datum is outside this averaging claim. If Q_T were
+nonincreasing along EVERY
+actual whole-space NS solution, average Q_T(Ru(t,R^-1x)) over SO3.
+The averaged symbol is
+`Tbar(k)=integral_SO3 R^T T(Rk)R dR`. It retains the uniform bounds,
+scaling and hypothetical monotonicity, and satisfies rotation covariance.
+It must have form (CQ7), contradicting (CQ9). Uniform form bounds justify
+averaging and differentiation on the smooth local prefix. Thus fixed
+anisotropic metrics in this class cannot repair the proposal either.
+This averaging argument is for R3; it does not apply arbitrary rotations
+to a fixed periodic lattice.
+
+The outcome is to reject a universally decreasing FIXED critical
+quadratic metric as the missing reserve. The existing signed-history
+criterion is not rejected: it already pays the periodic counterexample.
+A successful new reserve may retain nonlinear geometry, evolving
+operators, hidden parents or additional original-data allowances. Their
+evolution and coercivity would still need proof. No such arbitrary-data
+payment is supplied here, and this screen does not meet the complete
+history-payment gate.
+
+    python3 lean/navier-stokes/labs/critical_quadratic_barrier.py
