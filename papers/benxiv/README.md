@@ -746,6 +746,17 @@ compatible Cartan roots. This is an inverse-matrix bound for the exact
 Haar tangent; nonlinear conditional covariance and relative entropy remain
 separate.
 
+The actual charged matrix logarithm now has exponential entry decay too.
+The degree-N log polynomial has operator-norm error `q^(N+1)/(1-q)`;
+its diagonal entries depend only on actual rows within radius `4N`.
+Its trace difference approximates the complete Haar entropy coefficient
+to error `2*m_j*q^(N+1)/(1-q)` per coarse site. The polynomial length
+precedes volume and compatible Cartan roots. The Haar limit itself still
+fixes each finite volume first. Exact coordinate multiplicities also give
+volume-uniform weighted row sums for both the inverse and matrix logarithm,
+with depth dependence explicit and near/diagonal terms included. Neither
+flat-phase cancellation nor a determinant sign follows from these bounds.
+
 An actual finite-temperature bound now gives
 `G/beta >= kappa(alpha)*S_coarse - epsilon*card(Site)` at an explicit
 threshold chosen before volume and retained field. The reference action
