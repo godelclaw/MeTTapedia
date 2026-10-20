@@ -1769,6 +1769,36 @@ history or depth-uniform stability result. The packets are
 `currentYangMillsAveragedForce_packet` and
 `currentYangMillsAveragedQuarticCorrectionObstruction_packet`.
 
+[WilsonCovariantEnergy.lean](WilsonCovariantEnergy.lean) retains the actual
+covariant Hodge identity, all twelve signed transport commutators, and the
+ordered Bianchi defect. With Q=sum_p V_p^2, its squared Bianchi defect is at
+most 864Q and `-32Q <= Egradient+2Ecubic-Eforce <= 896Q`, for all fields.
+[WilsonLatticeSobolev.lean](WilsonLatticeSobolev.lean) proves the critical
+four-torus estimate `sqrt(sum f^4) <= 72*sum(Df)^2+2/L^2*sum f^2`.
+[WilsonCovariantSobolev.lean](WilsonCovariantSobolev.lean) applies discrete
+Kato, bounds every transported cubic contact and absorbs them at total
+`Sfine<=2^(-25)`, giving `Egradient<=4Dplane+72*Sfine*sqrt(Sfine)/Lfine^2`.
+The periodic mass term remains explicit.
+
+[SU2WilsonAveragedStability.lean](SU2WilsonAveragedStability.lean) proves,
+for the actual sixteen-path polar block,
+
+```
+S(polarBlock)-Ecoherent <= 2^17*sqrt(Sfine)*sqrt(Q)+2^32*Q
+Sfine <= 2^(-80) ->
+  S(polarBlock)+3/4*(Sfine-Ecoherent)
+    <= Sfine+2^20*Sfine*sqrt(Sfine)/Lfine^2
+```
+
+All constants precede volume and field. The all-field first bound includes
+zero means. The second uses small total action; it does not assume or
+establish the desired local coarse-plaquette hypothesis. The harmonic
+error is explicit, and the actual coarse-force reserve and arbitrary
+soft-history iteration remain open. No integrated free-energy conclusion
+is asserted. The packets are `currentYangMillsWilsonCovariantIdentity_packet`,
+`currentYangMillsWilsonCriticalGradient_packet` and
+`currentYangMillsAveragedSmallAction_packet`.
+
 [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean) gives an
 unconditional nonlinear all-history bound. With J=j+1 kernels, alpha>0,
 theta>0 and retained action at least theta,

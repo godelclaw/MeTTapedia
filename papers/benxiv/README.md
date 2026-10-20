@@ -632,8 +632,13 @@ one-step field estimates rather than a bound under the generated measure.
 The actual fine Wilson force is identified and paid by that same rectangle
 loss. An explicit periodic SU(2) family rules out a fixed quartic-only bound
 for the polar correction, even with arbitrarily small total action and
-regular path means. This does not construct a cheap history; the spatial
-and coupled field estimates needed for depth-uniform stability remain open.
+regular path means. A critical four-torus Sobolev estimate with its periodic
+mass term now controls every signed covariant curvature contact. At total
+fine action at most `2^(-80)`, the actual polar step obeys
+`S(block)+3/4*(Sfine-Ecoherent)<=Sfine+2^20*Sfine*sqrt(Sfine)/Lfine^2`,
+uniformly in volume. This retains a finite-size harmonic error; arbitrary
+soft histories, the local coarse-plaquette premise and relative integrated
+entropy remain open. No cheap nonlinear history has been constructed.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
