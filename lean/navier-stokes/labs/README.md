@@ -82352,3 +82352,264 @@ finite algebraic coefficients, not those functional or PDE arguments.
 There are no new Lean declarations, axioms or arbitrary-data regularity claims.
 
     python3 lean/navier-stokes/labs/caloric_tangent_projection.py
+
+## One energy bank pays the complete joint coarse history
+
+`joint_caloric_bank.py` checks a complete signed payment for the coarse
+projection in CAL1--CAL10. Unlike the separate parent-component estimate
+CAL9, it needs no variation bound on the maximizing lag or projection
+weight. The payment holds for arbitrary amplitudes and interacting parents
+on every actual smooth unforced prefix on R3 and T3. It pays a coarse
+observer's nonlinear work, not the full continuation criterion. The
+remaining fine-scale price is explicit below and remains open.
+
+### Joint heat loss retains a favorable square
+
+Keep the actual full u,a,N,DN, original k0>0, and all filtered fields of
+CAL1. Put L_tau=||Lambda^1.5v||2^2, D_tau=||Lambda^2v||2^2,
+Da_tau=||Lambda^.5b||2^2, C2_tau=<Lambda^2v,b>, and beta=Z_tau/M_tau.
+The positive spectral measure dmu(rho) of v satisfies
+
+```text
+D_tau M_tau-L_tau Z_tau
+ =1/2 integral integral rho sigma(rho+sigma)(rho-sigma)^2
+                         dmu(rho)dmu(sigma)>=0.
+```
+
+Consequently the viscosity ridge in CAL1 obeys
+
+```text
+partial_tau r_tau=-2nu^2 beta(2D_tau-beta L_tau)<=0.
+```
+
+The complete heat derivative has the exact square identity
+
+```text
+partial_tau Phi_tau+17L_tau
+ =16||Lambda^1.5v-gamma_tau Lambda^.5b||2^2
+   -8gamma_tau^2 partial_tau r_tau>=0.          (JCB1)
+```
+
+Thus -partial_tau Phi_tau<=17L_tau. The tangent's heat derivative and
+the ridge derivative are retained jointly; estimating their positive
+parts separately would lose this bound. No bound on DN(u)[a] is assumed.
+
+### A nonnegative bank for every compatible coarse history
+
+Fix delta>0 before the unknown future. Define
+
+```text
+c_delta=1/(2sqrt(e delta)), C_delta=17c_delta/2,
+A_delta(t)=sup_(tau>=delta) Phi_tau(u(t),a(t)),
+q_delta(t)=max_(tau in Active_delta) N_Phi_tau,
+N_Phi_tau=A P_tau+Bz S_tau+16gamma K_tau-8gamma^2T_tau,
+Bank_delta=C_delta E-A_delta, E=||u||2^2.        (JCB2)
+```
+
+Active_delta includes ALL maximizing coarse lags. P,S,K,T use the full
+H_tau P+N(u) and H_tau P+DN(u)[a], not the nonlinearity of a reduced
+fluid. They retain actual pressure, joint phases and generated parents.
+The elementary heat multiplier bound
+sup_(rho>=0) rho exp(-2delta rho^2)=c_delta gives
+
+```text
+M_tau<=c_delta E, L_tau<=c_delta Z_full  (tau>=delta),
+0<=A_delta<=C_delta E,
+0<=Bank_delta<=C_delta E<=C_delta E0.             (JCB3)
+```
+
+At a nonzero high state the coarse maximizers lie in the compact interval
+[delta,delta+log(17)/(2k0^2)]. The same bounded moment derivatives as
+CAL2 justify the value derivative along every smooth prefix:
+
+```text
+A_delta'=max_Active_delta(N_Phi_tau+nu partial_tau Phi_tau)
+         >=q_delta-17nu L_delta.                (JCB4)
+```
+
+The equality holds for the right derivative, and almost everywhere for
+integration. At a zero high state define the nonlinear-work term as zero;
+actual high creation and CAL3 give A_delta(t+h)=O(h^2), hence derivative
+zero there. No derivative of a selected optimizer appears. In particular
+arbitrarily changing or tied active branches do not require an AC or
+total-variation hypothesis.
+
+Set
+
+```text
+alpha_delta=A_delta'-q_delta+17nu L_delta>=0,
+beta_delta=c_delta Z_full-L_delta>=0.
+```
+
+Using the ACTUAL unforced kinetic balance E'=-2nu Z_full yields
+
+```text
+Bank_delta'+q_delta=-alpha_delta-17nu beta_delta<=0,
+integral_0^S q_delta
+ <=Bank_delta(0)-Bank_delta(S)<=Bank_delta(0),
+Bank_delta(0)<=C_delta E0.                      (JCB5)
+```
+
+These bounds hold at every time within every available smooth same-datum
+prefix, on both domains, with a finite allowance fixed before the future
+solution. They allow positive bursts and retain preceding negative credit.
+They do not bound integral(q_delta)_+ or arbitrary rectification of
+coarse-active episodes. The bank can be carried through joins of actual
+histories only with the same full u,a,delta,k0 and spent resource. An
+independent coarse subsystem or a reset at each pattern is not used.
+
+The SAME original energy discount also preserves this payment. With
+weight=exp(kappa0 E/(2nu)) and the original fixed kappa0>=0,
+
+```text
+(weight Bank_delta)'+weight q_delta
+ =-weight(alpha_delta+17nu beta_delta
+          +kappa0 Z_full Bank_delta)<=0.        (JCB6)
+```
+
+This supplies a complete joint coarse payment without the unpaid
+control-variation hypotheses of the separated CAL9 estimate.
+
+### The exact remaining fine-scale invoice
+
+Let V=sup_(tau>=0)Phi_tau, so V>=A_delta. Add the paid bank to CAL3:
+
+```text
+J_plus=J_total+Bank_delta
+      =M_hi/2+(V-A_delta)+(k0+C_delta)E,
+J_plus>=J_total>=M_full,
+J_plus(0)<=9M0+(k0+C_delta)E0.                   (JCB7)
+```
+
+For the same weighted reserve and the same critical viscous cost, its
+complete actual bill is
+
+```text
+D+(weight J_plus)+nu weight L_full=weight F_fine,
+F_fine=F_cal-q_delta-alpha_delta-17nu beta_delta
+       -kappa0 Z_full Bank_delta.              (JCB8)
+```
+
+All favorable bank dissipation is retained. The difference between this
+reserve and CAL7 is weight Bank_delta, lying between zero and the finite
+original bound W0 C_delta E0. Their exact integrated bills therefore
+differ by this bounded endpoint corrector. This is a paid decomposition,
+not a strict reduction of the NS problem. In particular the unfiltered
+P_hi/2 term in F_cal and unrestricted fine-scale work remain.
+
+One finite ORIGINAL-DATA allowance for integral weight F_fine over EVERY
+same-datum prefix on BOTH domains is still required. No such formula or
+finiteness proof is given. If proved, JCB7--JCB8 bound M+nu integral L
+and feed the same analytic (495) and certified H1 continuation consumers.
+Keeping the coarse baseline through fine episodes is essential; charging
+only selected coarse episodes or dropping the baseline's off-episode
+change would alter JCB8.
+
+### An actual positive coupled bill is paid
+
+Use the full three-dimensional CAL10 datum at nu=k0=1. Its pressure time
+jets have 0 and 16 nonzero modes. The existing exact certificate excludes
+x<=19/20 and x=1 from every global maximum of Phi, where x=exp(-2tau).
+An additional rational enclosure gives Phi<57/10 throughout
+999/1000<=x<=1, while Phi(99/100)>23/4. For this near interval, use the
+upper M(1),Z(1) and the lower zeta(999/1000); the relevant monotonicities
+were already checked in CAL10.
+
+Choose delta=log(1000/999)/2, from the original datum. Then EVERY global
+maximizer is a coarse interior maximizer. The exact full NS jets give
+q_delta>1/200 initially and on a short reached interval. At the initial
+state all active heat derivatives vanish, so
+
+```text
+Bank_delta'+q_delta=-2C_delta Z0<0,
+E0=3/2+1/8192, Z0=49/32.
+```
+
+This is a positive bill from actual pressure and coupled parents paid by
+JCB5. Its later geometry need not preserve the initial signs: the bank
+theorem applies to every available smooth prefix. It does not prove that
+this full fluid exists for all time, or pay its fine-scale continuation
+invoice. Rational active-set bounds and Fourier/pressure coefficients are
+checked exactly; local solution intervals are analytic arguments.
+
+### Fine-excess growth can be an observation effect
+
+For the actual pressure-free two-frequency shear from CAL4, N=DN[a]=0
+for the whole evolution. At nu=A=1 its heat profile is the rational function
+
+```text
+M=x/2+x^256/512, Z=x/2+x^256/32, L=x/2+x^256/2,
+Phi=M/2+8MZ^2/(M L+Z^2), x=exp(-2tau).
+```
+
+Exact bounds place every global maximum strictly in
+19/20<x<999/1000: outside it Phi<109/50, while Phi(49/50)>219/100.
+Let tau_star be the LARGEST maximizing lag. This is an original-data
+quantity, not an unknown fluid lifespan. Along the explicit unforced
+heat trajectory, V(t)=V(0) for 0<=t<=tau_star/nu. Initially A_delta=V;
+at t=tau_star/nu the coarse tail begins strictly after the last maximum,
+so A_delta<V. Thus V-A_delta grows from zero under pure viscosity,
+although q_delta=0 throughout.
+
+This refutes interpreting fine-excess growth alone as dangerous nonlinear
+renewal. The complete carried coarse baseline supplies its compensation.
+It is an actual whole-interval observation test, not a finite-dimensional
+fluid model or a global arbitrary-data payment.
+
+### The zero-scale limit still needs the full initial datum
+
+For k0=1 on the normalized torus take the actual shear
+u0=sqrt(2)sin(k y)e1, integer k>=1. It has E0=1, N=p=0 and exact unforced
+evolution exp(-nu k^2t)u0 for every nu>0. At every auxiliary lag
+Phi_tau=(9/2)k exp(-2tau k^2). Consequently, for delta_k=1/(4k^2),
+
+```text
+A_delta_k=9k/(2sqrt(e))=(9/17)C_delta_k E0.
+```
+
+Hence any coefficient making THIS bank C_delta E-A_delta nonnegative
+uniformly over these data must grow at least as delta^(-1/2). The order
+is sharp; optimality of the number 17 is not asserted. These shears have
+q_delta=0, so this is an INITIAL-STOCK obstruction, not a divergent
+nonlinear bill or a counterexample to a different payment theorem.
+
+There is also a whole-space initial-data test. Choose a nonzero real
+solenoidal Schwartz field with Fourier support 1<=|xi|<=2 and normalize
+its energy to one. The data u_lambda=lambda^(3/2)u(lambda x), lambda>=1,
+retain unit energy and, for fixed k0=1, have
+M_(delta/lambda^2)=lambda M_delta. Since A>=M_delta/2, the same unbounded
+initial-stock requirement follows. Each datum has an actual local unforced
+solution. This amplitude scaling is an initial-data construction, not the
+NS scaling of an entire solution. Full-datum derivative resources grow
+in these families, so their admissible original-data allowances are not
+refuted.
+
+The coarse proof also uses generic energy and heat properties compatible
+with some averaged models. It cannot by itself exclude their blowup.
+Fixed-period u=2v(2x,4t) retains full NS and DN as checked previously; no
+strict simplification is claimed. A surviving fine-scale payment must use
+additional physical geometry and the full original resources.
+
+Applied forcing is not suppressed by the bank construction. For actual
+force f, the four moment rates gain
+
+```text
+fP=2<Lambda v,H_tauP+f>, fS=2<Lambda^2v,H_tauP+f>,
+fK=<H_tauP+f,b>+<v,H_tauP+f_t>,
+fT=2<Lambda^-1b,H_tauP+f_t>.
+```
+
+The observer work gains A fP+Bz fS+16gamma fK-8gamma^2fT, and the kinetic
+equation gains 2<u,f>. Even f(t0)=0 leaves the potentially nonzero observer
+term 16gamma<v-gamma Lambda^-1b,H_tauP+f_t>. Direct kinetic work does not
+measure this term. JCB5 requires the actual unforced equations, including
+the absence of both the initial lift residual and subsequent applied forcing.
+No hypothesis of an imported forced result has been removed here.
+
+The new all-prefix bank, value derivatives, whole-space norm bounds and
+actual local/heat histories are analytic and self-reviewed. The checker
+verifies their finite scalar/spectral identities, inherited full NS jets,
+rational maxima enclosures and shear coefficients. No new Lean declarations
+or axioms are added. The arbitrary-data fine/critical payment remains OPEN.
+
+    python3 lean/navier-stokes/labs/joint_caloric_bank.py

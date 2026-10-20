@@ -343,11 +343,27 @@ An actual multiband three-dimensional datum produces positive nonlinear
 work at every maximizing heat scale, so a zero nonlinear allowance for
 the high-band observer fails. A separate signed parent component has an
 original-energy price over every prefix at a fixed coarse scale, at
-arbitrary amplitude. Adapting its scale or weight introduces additional
-history costs; their original-data payment and the remaining geometric
-terms are open. These analytic results have exact coefficient and
+arbitrary amplitude. Pricing that component separately introduces
+switching costs. The joint coarse-history payment below avoids those
+variation assumptions; unrestricted fine histories remain open.
+These analytic results have exact coefficient and
 active-scale certificates, without new Lean declarations. The previous
 energy-discounted tangent reserve remains a distinct, unpaid alternative.
+
+The [joint caloric bank](labs/README.md#one-energy-bank-pays-the-complete-joint-coarse-history)
+pays the complete signed nonlinear production of the coarse projection
+from one nonnegative bank, at arbitrary amplitude on every actual unforced
+prefix on both domains. It keeps pressure, shared covariance and generated
+parents together. The proof needs neither a small reference solution nor
+a bound on the variation of the maximizing scale or projection weight.
+An exact one-sided heat-loss estimate makes physical kinetic dissipation
+pay the full joint bill. Adding that bank to the candidate retains the
+same continuation consumer, with an explicit unpaid fine-scale remainder.
+The energy coefficient grows like the inverse square root of the prescribed
+heat lag. Actual viscous shears show that this order is necessary for this
+bank's nonnegative initial stock. This is not a refutation of other reserves
+or regularity. The new payment and PDE examples are analytic, with exact
+algebra and active-scale checks; no new Lean declarations are claimed.
 
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
