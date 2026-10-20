@@ -1,6 +1,7 @@
 import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Integral.Pi
+import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 import Mathlib.RingTheory.Complex
@@ -45,12 +46,17 @@ lemma real_det_complex (C : Matrix ι ι ℂ) :
   exact (LinearMap.det_toMatrix' (Matrix.toLin' C)).symm.trans (by rw [LinearMap.toMatrix'_toLin'])
 
 omit [DecidableEq ι] in
+lemma gram_quadratic {κ : Type*} [Fintype κ]
+    (C : Matrix κ ι ℂ) (z : ι → ℂ) :
+    star z ⬝ᵥ ((C.conjTranspose*C) *ᵥ z)=((∑i : κ,‖(C *ᵥ z) i‖^2 : ℝ):ℂ) := by
+  rw [←Matrix.mulVec_mulVec,Matrix.dotProduct_mulVec,Matrix.vecMul_conjTranspose,star_star]
+  simp only [dotProduct,Pi.star_apply,Complex.star_def,Complex.conj_mul',Complex.ofReal_sum,Complex.ofReal_pow]
+
+
+omit [DecidableEq ι] in
 lemma density_factor (C : Matrix ι ι ℂ) (z : ι → ℂ) :
     density (C.conjTranspose*C) z=standardDensity (C *ᵥ z) := by
-  have he : star z ⬝ᵥ ((C.conjTranspose*C) *ᵥ z)=((∑i,‖(C *ᵥ z) i‖^2 : ℝ):ℂ) := by
-    rw [←Matrix.mulVec_mulVec,Matrix.dotProduct_mulVec,Matrix.vecMul_conjTranspose,star_star]
-    simp only [dotProduct,Pi.star_apply,Complex.star_def,Complex.conj_mul',Complex.ofReal_sum,Complex.ofReal_pow]
-  rw [density,he,Complex.ofReal_re]
+  rw [density,gram_quadratic,Complex.ofReal_re]
   rfl
 
 lemma posDef_factor (M : Matrix ι ι ℂ) (hM : M.PosDef) :
@@ -113,6 +119,7 @@ lemma standardDensity_prod (z : ι → ℂ) :
   congr 1
   ring
 
+omit [DecidableEq ι] in
 lemma integrable_standardDensity : Integrable (standardDensity : (ι → ℂ) → ℝ) := by
   have hi:=Integrable.fintype_prod (fun _ : ι=>integrable_scalar_standard)
   exact hi.congr (Filter.Eventually.of_forall (fun z=>(standardDensity_prod z).symm))
@@ -139,5 +146,32 @@ lemma integrable_density (M : Matrix ι ι ℂ) (hM : M.PosDef) :
   have hp:=partition_pos M hM
   rw [partition,integral_undef hi] at hp
   exact lt_irrefl 0 hp
+
+/-- A common linear change of real Haar coordinates cancels from a ratio of integrals. -/
+lemma integral_ratio_linearEquiv {E F : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F]
+    [MeasurableSpace F] [BorelSpace F]
+    (e : E ≃ₗ[ℝ] F) (μ : Measure E) (ν : Measure F)
+    [Measure.IsAddHaarMeasure μ] [Measure.IsAddHaarMeasure ν]
+    (f g : F → ℝ) (hf : Measurable f) (hg : Measurable g) :
+    (∫x,f (e x) ∂μ)/(∫x,g (e x) ∂μ)=(∫y,f y ∂ν)/(∫y,g y ∂ν) := by
+  let c : NNReal:=Measure.addHaarScalarFactor (Measure.map e μ) ν
+  have hc : 0<c:=Measure.addHaarScalarFactor_pos_of_isAddHaarMeasure _ _
+  have hm : Measure.map e μ=c •ν:=Measure.isAddLeftInvariant_eq_smul _ _
+  have he : Measurable e:=e.continuous_of_finiteDimensional.measurable
+  rw [←integral_map_of_stronglyMeasurable he hf.stronglyMeasurable,
+    ←integral_map_of_stronglyMeasurable he hg.stronglyMeasurable,hm,
+    integral_smul_nnreal_measure,integral_smul_nnreal_measure]
+  simp only [NNReal.smul_def,smul_eq_mul]
+  exact mul_div_mul_left _ _ (show (c:ℝ)≠0 from (show (0:ℝ)<c from hc).ne')
+
+lemma partition_smul_ratio
+    (M N : Matrix ι ι ℂ) (hM : M.PosDef) (hN : N.PosDef) {r : ℝ} (hr : 0<r) :
+    partition (r • M)/partition (r • N)=N.det.re/M.det.re := by
+  rw [partition_ratio _ _ (hM.smul hr) (hN.smul hr)]
+  simp only [Matrix.det_smul_of_tower,Complex.smul_re,smul_eq_mul]
+  exact mul_div_mul_left _ _ (pow_ne_zero _ hr.ne')
 
 end Mettapedia.ProbabilityTheory.GaussianMatrixIntegral

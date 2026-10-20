@@ -755,6 +755,16 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedGaussian.frequently_negative_of_gramMatrix_det_lt
 #check currentYangMillsAveragedDeterminant_packet
 
+#check SU2WilsonAveragedFourier.freeCell_card
+#check SU2WilsonAveragedFourier.rootCellEquiv
+#check SU2WilsonAveragedFourier.fourierInverse_eq_sum_mode
+#check SU2WilsonAveragedFourier.chargedTangentAction_fourierInverse
+#check SU2WilsonAveragedFourier.cellGram_posDef
+#check SU2WilsonAveragedFourier.chargedPartition_ratio_cellDet
+#check SU2WilsonAveragedFourier.chargedPartition_ratio_momentumDet
+#check SU2WilsonAveragedFourier.tendsto_generatedFreeEnergy_cellDet
+#check currentYangMillsAveragedFourier_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

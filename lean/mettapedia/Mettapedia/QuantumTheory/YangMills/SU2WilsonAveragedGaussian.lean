@@ -286,9 +286,8 @@ theorem gramMatrix_det_pos {α : ℝ} (hα : 0<α) (n j : ℕ)
 
 lemma gramMatrix_quadratic (n j : ℕ) (α : ℝ) (u : ℕ → Fin 4 → ℂ) (a : NoiseIndex n j → ℂ) :
     star a ⬝ᵥ (gramMatrix n j α u *ᵥ a)=((∑r : RowIndex n j,‖rowL n j α u a r‖^2 : ℝ):ℂ) := by
-  unfold gramMatrix
-  rw [←Matrix.mulVec_mulVec,Matrix.dotProduct_mulVec,Matrix.vecMul_conjTranspose,star_star,rowMatrix_mulVec]
-  simp only [dotProduct,Pi.star_apply,Complex.star_def,Complex.conj_mul',Complex.ofReal_sum,Complex.ofReal_pow]
+  simpa only [gramMatrix,rowMatrix_mulVec] using
+    Mettapedia.ProbabilityTheory.GaussianMatrixIntegral.gram_quadratic (rowMatrix n j α u) a
 
 /-- The complete actual charged Hessian has this exact finite Gram matrix, with its Wilson normalization. -/
 theorem chargedTangentAction_eq_gram {α : ℝ} (hα : 0≤α) (n j : ℕ)

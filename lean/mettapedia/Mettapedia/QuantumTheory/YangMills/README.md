@@ -2154,6 +2154,19 @@ energies at arbitrarily large beta. Its comparison, the Fourier/Schur
 identification with the numerical diagnostic, and volume-uniform relative
 finite-temperature errors remain open.
 
+[SU2WilsonAveragedFourier.lean](SU2WilsonAveragedFourier.lean) proves the
+complete one-step finite momentum reduction. The parity-cell geometry,
+periodic seam phases and all sixteen paths are exact. The 49 free cell
+directions are identified with the actual rooted indices. The Fourier
+transform is invertible; its inverse and discrete Parseval retain the
+counting-measure factors. Every cell Gram matrix is positive definite at
+rate `2*fixedNoiseRate(alpha,0)/pi^2` before volume, momentum and compatible
+flat background. A common positive finite Haar scalar is proved to cancel,
+so the actual tangent ratio equals the full product of cell determinant
+ratios. `momentumEquiv` identifies all characters with the torus momenta.
+The nonlinear one-step free-energy limit has exactly this product. The
+multi-step Schur factors and the determinant comparison remain open.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
