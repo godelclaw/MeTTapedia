@@ -2255,9 +2255,35 @@ matrix-logarithm row sums at weight rate `eta/2` are therefore bounded by
 All near and diagonal terms are retained. Constants precede volume and
 compatible constant Cartan roots; their depth dependence remains explicit.
 The reusable probability module is `FiniteRangeLogDet.lean`. Its generic
-local diagonal-gauge trace lemma does not construct actual flat-phase
-cancellation. No determinant sign or nonlinear finite-temperature error
-follows from these Gaussian estimates.
+local diagonal-gauge trace lemma is instantiated for the actual flat-phase
+operators by the seam result below. No determinant sign or nonlinear
+finite-temperature error follows from these Gaussian estimates.
+
+[SU2WilsonAveragedSeams.lean](SU2WilsonAveragedSeams.lean) constructs explicit
+movable coordinate seams gauge equivalent to constant Cartan fields. The
+length-`L` winding Wilson paths retain exactly the original global
+holonomies. Compatible frames at every scale preserve the complete
+normalized history cost, and the corresponding actual Haar maps preserve
+measure. The generated free energy is unchanged by moving the cuts, for
+all finite volumes and depths and all real `beta,alpha`. If all global
+holonomies are central, the free energy is exactly zero, also on the gauge
+orbit; individual links need not be central. This does not classify all
+flat connections.
+
+[SU2WilsonAveragedSeamLocality.lean](SU2WilsonAveragedSeamLocality.lean)
+proves exact diagonal-unitary equivalence away from the cuts for every
+actual curl and intermediate mismatch row. Consequently the traces of
+`(I-M/A)^k` agree with the identity background for `k<=N` whenever
+`8*N+8<=L`. The cut is chosen separately for each closed-path base point;
+no winding holonomy or generated determinant is removed. For fixed
+`alpha>0` and depth `j`, the complete flat entropy coefficient satisfies
+`abs(D)<=C_j*L^4*exp(-eta_j*L)` for `L>=8`, with
+`eta_j=-log(q)/8` and `C_j=2*m_j/(q*(1-q))`, both positive before volume
+and compatible roots. Thus `D` tends to zero with volume, even for roots
+varying with volume. The exact Haar free-energy limit fixes each finite
+volume first. Depth dependence, the determinant sign and uniform
+nonlinear finite-beta errors remain separate. This is a magnitude bound;
+it does not permit exchanging the beta and volume limits.
 
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
