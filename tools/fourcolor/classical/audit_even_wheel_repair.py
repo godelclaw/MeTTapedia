@@ -159,7 +159,7 @@ def replay(configurations):
              'EulerFaithfulQuotient.lean','EvenWheelFaceRank.lean',
              'QuotientRegionCounts.lean','EvenWheelCarrierPlanar.lean',
              'QuotientDartColoring.lean','EvenWheelCarrierRepair.lean',
-             'EvenWheelCarrierConsumers.lean']},
+             'EvenWheelCarrierConsumers.lean','ReferenceEvenWheelExclusion.lean']},
         catalogue_sha256=sha256(data).hexdigest(),
         provenance='Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225–236, pp.231–232; Robertson–Sanders–Seymour–Thomas; Gonthier/Werner; Chris Emery.',
         primary_source='https://doi.org/10.2307/2370527',

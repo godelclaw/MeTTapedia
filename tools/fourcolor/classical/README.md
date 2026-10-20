@@ -6750,9 +6750,10 @@ surviving dart and agreement over the whole exterior.
 `smaller_admissible` proves that the smaller dual is planar, bridgeless,
 plain and precubic, with strictly fewer actual darts.
 `smaller_counterexample` carries non-colourability through reconstruction;
-`exclude_of_reference_minimal` therefore excludes the profile whenever the
-classical dart-minimal domain has been supplied. The degree-six one-pair
-and degree-eight all-hexagon consumers use the same reduction argument.
+`exclude_of_reference_minimal` provides the induction consumer on the
+exact native dart carrier. The reference-domain bridge is supplied below.
+The degree-six one-pair and degree-eight all-hexagon consumers use the same
+reduction argument.
 These are consumers of Franklin's reconstruction mechanism, with its
 geometric and representation obligations supplied explicitly.
 
@@ -6777,4 +6778,30 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules EvenWheelFaceRank QuotientRegionCounts EvenWheelCarrierPlanar \
     QuotientDartColoring EvenWheelCarrierRepair EvenWheelCarrierConsumers \
     EvenWheelReductionAudit
+```
+
+
+`ReferenceEvenWheelExclusion.exclude` now rules out the whole matched
+family in an actual reference minimal counterexample. The existing graph
+backing supplies native vertex minimality. Exact primal and facial-dual
+dart equivalences preserve the old dart count, so the reference's own
+smaller-map colouring principle consumes the new reduction directly.
+No additional minimality assumption on the native relabelling is needed.
+The two-root `ReferenceEvenWheelAudit` checks this induction bridge and
+its use of the same complete reconstruction, excluding every original
+configuration certificate and the complete theorem.
+
+The remaining R019 step is recognition: derive its displayed wheel
+profile from the pinned configuration quiz or kernel preembedding. R019
+has ordinal 19 and zero-based index 18; the original compiled dependency
+is `Bulk.Cfg018`. The existing `RedpartSound` and presentation interfaces
+can consume configuration exclusion at minimal maps, so integration need
+not assert the stronger arbitrary-map `CfReducible` contract. No new
+coverage or certificate-count improvement is claimed yet.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules ReferenceEvenWheelExclusion ReferenceEvenWheelAudit
 ```

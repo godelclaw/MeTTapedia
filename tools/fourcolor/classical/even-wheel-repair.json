@@ -183,7 +183,8 @@
     "EvenWheelCarrierPlanar.lean": "e60f6f125dd7f84cc43780a777075a0a29f9872137c071789efe1a4ca7172fa6",
     "QuotientDartColoring.lean": "ee63cd4240824083c17b33bd299b5d4d7c33f8fa4dde92b19794b956f43f0439",
     "EvenWheelCarrierRepair.lean": "dcfeb55335de16a28a795b56bb15aa244f94e588ad7f29af8bfb9a99e640eb4f",
-    "EvenWheelCarrierConsumers.lean": "cbcbfa5aa66b4dde0982e347a2daf8dd6cfcfe7120a6a039655ad3145cc943f4"
+    "EvenWheelCarrierConsumers.lean": "cbcbfa5aa66b4dde0982e347a2daf8dd6cfcfe7120a6a039655ad3145cc943f4",
+    "ReferenceEvenWheelExclusion.lean": "eded4a1ddd3f7cd5ef26797e19fa296977e706daa0e7756aeee592dea0f4daba"
   },
   "catalogue_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
   "provenance": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225\u2013236, pp.231\u2013232; Robertson\u2013Sanders\u2013Seymour\u2013Thomas; Gonthier/Werner; Chris Emery.",
