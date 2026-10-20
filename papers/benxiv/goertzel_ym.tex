@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -85,11 +85,13 @@ non-Abelian curvature and soft mismatches remain explicit; a quartic-only
 polar correction is false.
 
 The attained classical minimum and the absolute generated cost inherit
-the extensive comparison. This does not give the same statement for the
-identity-normalized free energy. Its proved eventual lower threshold still
-follows volume and depth. Volume-uniform relative Haar entropy remains
-open; a calibrated Gaussian flat-holonomy warning makes this distinction
-necessary.
+the extensive comparison. All-center normalizer thresholds can be chosen
+before volume at fixed depth. For one step and a flat retained field,
+the actual Haar tangent identifies the order-one free-energy limit with
+a ratio of genuine Hessian integrals; its quadratic bounds precede volume
+and flat holonomy. The identity-normalized comparison still needs
+volume-uniform relative entropy. A calibrated two-step Gaussian warning
+makes its sign and the remaining matrix dictionary substantive.
 Spatial estimates under the new conditional laws, weak-to-strong entrance,
 all-order closure and continuum construction are separate further steps.
 Earlier extraction audits and numerical diagnostics remain in appendices.
@@ -2198,7 +2200,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2208,12 +2210,14 @@ log-determinant difference
  D_{2,64/3}=-0.0430305579389\ldots .
 \]
 The result is reproduced at $192$ and $256$ bits. The neutral color cancels.
-If the separate nonlinear Haar Laplace prefactor is identified with this
-Gaussian coefficient, the density ratio tends to $e^{-D}>1$. Since
+If the separate two-step nonlinear Haar Laplace prefactor is identified
+with this Gaussian coefficient, the density ratio tends to $e^{-D}>1$. Since
 $S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
 at this calibration, despite the zero leading variational limit.
-Its analytic identification for this nonlinear history law and its formal
-proof remain separate obligations.
+The actual one-step Haar tangent is identified in
+Theorem~\ref{thm:averaged-flat-haar}. Its extension to this coupled
+two-step law and the identification with the displayed matrix coefficient
+remain separate analytic and formal obligations.
 
 The same certified example at $\alpha=4$ instead gives
 $2/25<D_{2,4}<9/100$. Thus this test does not reject the kernel family.
@@ -2900,6 +2904,97 @@ cost lower bound does not give a coupling threshold before volume for
 $G_{J,\beta}/\beta$. In particular, the desired normalized bound at a flat
 retained holonomy requires nonnegative relative free energy there.
 
+\subsection{Actual rooted Haar tangent and relative flat entropy}
+\label{sec:averaged-haar-tangent}
+
+\paragraph{All-center normalizers before volume.}
+The kernel correction can be paid even when a path mean vanishes.
+In \ymlean{SU2WilsonAveragedEntropy}, set
+\[
+ A(s)=1024\bigl(16+2\,\operatorname{kernelCorrection}(s)\bigr),\qquad
+ \mathcal R_1=1,\quad
+ \mathcal R_{J+1}=1+(1+\kappa_\alpha^{-1})\mathcal R_J.
+\]
+The actual history cost satisfies
+$0\leq\operatorname{Cost}-\beta H_\alpha
+ \leq A(\alpha\beta)\sum_iS(U_i)$, and the intermediate bare-action sum
+is at most $\mathcal R_JH_\alpha$.
+For each $\alpha,\varepsilon>0$ and fixed positive depth $J$, the explicit
+\texttt{normalizerThreshold} is chosen before volume, fields and histories.
+Above it,
+\[
+ \beta H_\alpha\leq\operatorname{Cost}
+       \leq\beta(1+\varepsilon)H_\alpha.
+\]
+The exact generated integral is consequently sandwiched between the two
+classical product-Haar history integrals at these inverse temperatures.
+The amplification $\mathcal R_J$ depends on depth. This sandwich retains
+all normalizers and leaves the relative identity-reference entropy unpaid.
+
+\paragraph{Flat retained fields.}
+Fix one elimination step. The exact rooted Haar reduction removes the
+redundant within-cell tree variables and keeps the auxiliary ordered
+products and every co-tree link. Let $\mathcal I_n$ index these independent
+group variables, $N=|\mathcal I_n|$, and write their translated values as
+$u_i$. The reference is the actual supplied coarse field $V$, and
+\[
+ D_V(U)=\sum_{i\in\mathcal I_n}(1-\operatorname{Re}u_i).
+\]
+For $\alpha>0$, before every volume and every flat retained field,
+\ymlean{SU2WilsonAveragedRooted} proves the global nonlinear comparison
+\begin{equation}\label{eq:averaged-flat-rooted-comparison}
+ \frac{D_V(U)}{65536+32/\alpha}\leq H_\alpha(V,U)
+       \leq(512+\alpha/4)D_V(U).
+\end{equation}
+Nontrivial flat torus holonomies are included. The implementing block is
+still the full-cell path average, with the same normalized stochastic kernel.
+
+Let $\mathcal H_V(A)$ be this actual classical action in its translated
+product exponential chart. Its value and first derivative at zero vanish.
+The genuine quadratic tangent is
+\[
+ Q_V(A)=\tfrac12D^2\mathcal H_V(0)[A,A],\qquad
+ M(A)=\sum_{i\in\mathcal I_n}\|A_i\|^2.
+\]
+It obeys, with both coefficients before volume and flat holonomy,
+\begin{equation}\label{eq:averaged-flat-tangent-bounds}
+ \frac{2M(A)}{\pi^2(65536+32/\alpha)}
+       \leq Q_V(A)\leq(256+\alpha/8)M(A).
+\end{equation}
+Thus $\mathcal Z_V=\int e^{-Q_V(A)}\,dA$ is finite and strictly positive.
+
+\begin{theorem}[Actual one-step flat Haar tangent; Lean]
+\label{thm:averaged-flat-haar}
+Fix $\alpha>0$, a finite volume and a flat retained field $V$.
+Let $\mathcal D_{\beta,\alpha}(V)$ denote the actual one-step generated
+density divided by
+$\rho_{\alpha\beta}(1,1)^{|\mathcal L_c|}$, its aligned-kernel factor.
+With $\beta=t^{-2}$,
+\begin{align*}
+ \lim_{t\downarrow0}t^{-3N}\mathcal D_{t^{-2},\alpha}(V)
+   &=(2\pi^2)^{-N}\mathcal Z_V,\\
+ \lim_{t\downarrow0}G_{1,t^{-2}}(V)
+   &=-\log\frac{\mathcal Z_V}{\mathcal Z_1}.
+\end{align*}
+Every ordered path and every actual normalizer is retained. No tangent-limit
+hypothesis is left in this application.
+\end{theorem}
+
+The proof uses the actual local chart regularity, the global chord
+majorant in \eqref{eq:averaged-flat-rooted-comparison}, and the exact
+logarithmic Haar Jacobian. Each radial correction tends to zero near its
+unit center. Dominated convergence then includes the entire integration
+domain, including distant zero-center configurations. The volume is fixed
+in this asymptotic, as in finite-dimensional Laplace methods
+\cite{kirwin-laplace}; no volume-uniform convergence rate is inferred.
+
+Eventual nonnegative $G_{1,\beta}(V)$ therefore requires
+$\mathcal Z_V\leq\mathcal Z_1$. A reversed inequality would give negative
+actual free energy at arbitrarily large coupling. This is a proved test,
+not a supplied sign. The extension through coupled generated histories,
+the dictionary identifying the diagnostic matrix with the actual Hessian
+integral, and volume-uniform relative finite-temperature errors remain open.
+
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
 
@@ -3078,11 +3173,13 @@ inherit the estimate.
 The outstanding step is relative integrated Haar entropy with $B_J$
 chosen before volume. It must transfer this classical comparison to the
 identity-normalized $G_{J,\beta}/\beta$ on the prescribed retained fields.
-The fixed-volume variational limit does not do so. Flat retained holonomies
-must be included; the Gaussian warning above is a diagnostic and has not
-been identified with the full nonlinear Haar prefactor. The soft Gaussian
-history estimate and homogeneous trial families supply no such uniform
-relative estimate. Reflection compatibility and spatial reference-interaction
+The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-flat-haar}
+identifies the actual one-step flat Haar tangent, with every normalizer
+retained and a genuine Hessian gap before volume. Its entropy sign still
+requires $\mathcal Z_V\leq\mathcal Z_1$. The extension through coupled
+histories, the dictionary for the two-step Gaussian warning and uniform
+relative finite-temperature errors remain open. The soft Gaussian history
+estimate and homogeneous trial families supply no such relative estimate. Reflection compatibility and spatial reference-interaction
 bounds also remain separate. The exact covariance tower supplies no
 analytic spatial bound by itself.
 
@@ -3227,7 +3324,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fd81faf6f}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/75401dac0dea7527510419089512e1396047b73f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{75401dac0}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3261,7 +3358,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3417,7 +3514,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3799,6 +3896,13 @@ T.~DeGrand, A.~Hasenfratz and D.~Zhu,
 W.~Dybalski, A.~Stottmeister and Y.~Tanimoto,
 \emph{The Balaban variational problem in the non-linear sigma model},
 \href{https://arxiv.org/abs/2403.09800}{arXiv:2403.09800} (2024).
+
+\bibitem{kirwin-laplace}
+W.~D.~Kirwin,
+\emph{Higher asymptotics of Laplace's approximation},
+Asymptotic Analysis \textbf{70} (2010), 231--248.
+\href{https://arxiv.org/abs/0810.1700}{arXiv:0810.1700v2};
+\href{https://doi.org/10.3233/ASY-2010-1016}{doi:10.3233/ASY-2010-1016}.
 
 \bibitem{moreau-proximity}
 J.-J. Moreau,
@@ -4911,7 +5015,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/75401dac0dea7527510419089512e1396047b73f/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

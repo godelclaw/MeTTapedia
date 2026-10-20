@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-19. Four Colour entry updated: 2026-10-20.
+Yang–Mills entry updated: 2026-10-20. Four Colour entry updated: 2026-10-20.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with supplied simultaneous
@@ -34,7 +34,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions; 633 coverage configurations, 628 original certificates and 32 rules remain. Shared laws replace five certificates and 619 discharging computations. Arbitrarily many separated matched even wheels now have one planar quotient, complete shared reconstruction, exact additive counts and strict actual dart descent. Euler and packing supply them under explicit short-cycle geometry, with two checked colourable multi-piece consumers. The at-most-72 residual, concentrated-curvature regions and universal coverage by few laws remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its all-depth variance budget is nonspatial, and uniform action comparison fails for anchored paths. Full-cell averaging retains Maxwell stiffness at every volume and depth; its actual normalized SU(2) kernel has exact measure, observable and finite-chain transport with an explicit reference interaction. The actual quadratic gap and full extensive classical history stability are proved uniformly in volume and depth. A monotone local variational action closes the actual soft comparison and history bootstrap; bounded physical masks give a uniform overlap estimate. No retained small-field premise or truncation is imposed on this classical lower bound. The attained minimum and absolute generated cost inherit it. A volume-independent identity-reference relative entropy threshold, nonlinear spatial estimates under the new laws, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its all-depth variance budget is nonspatial, and uniform action comparison fails for anchored paths. Full-cell averaging retains Maxwell stiffness at every volume and depth; its actual normalized SU(2) kernel has exact measure, observable and finite-chain transport with an explicit reference interaction. The actual quadratic gap and full extensive classical history stability are proved uniformly in volume and depth. A monotone local variational action closes the actual soft comparison and history bootstrap; bounded physical masks give a uniform overlap estimate. No retained small-field premise or truncation is imposed on this classical lower bound. The attained minimum and absolute generated cost inherit it. All-center normalizer thresholds precede volume at fixed depth. The actual one-step flat Haar tangent gives the exact order-one entropy as a ratio of genuine Hessian integrals, with quadratic bounds before volume and flat holonomy. A volume-independent identity-reference relative entropy threshold, nonlinear spatial estimates under the new laws, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -596,12 +596,12 @@ correction, bounded by eight times that variance. Away from zero path centers,
 the actual nonlinear normalizer correction is at most `16384*Sfine` in one
 step and `16384*sum(intermediate Wilson actions)` along a finite history.
 The center threshold is `1/2`, and `Sfine<=1/2048` guarantees it in one step.
-The sum remains an explicit budget, with no depth-uniform bound yet.
+The sum is paid by an explicit depth-dependent multiple of the actual history action; no depth-uniform bound is asserted for that multiple.
 Exact rooted Haar reduction removes only within-cell gauge redundancy;
 auxiliary ordered products and all generated interactions remain integrated.
-This does not extend the full normalized conditional gap or prove nonlinear
-history stability; non-flat backgrounds and reflection compatibility remain
-separate.
+The quadratic gap statement concerns the trivial background. The extensive
+classical history theorem below includes all fields; a conditional spectral gap
+about non-flat backgrounds and reflection compatibility remain separate.
 The old pivot chart's conditional estimates and strong-coupling constants
 do not transfer automatically.
 
@@ -611,7 +611,7 @@ to the attained nonlinear history minimum. Its thresholds remain dependent
 on those data. An actual ordered cube Bianchi identity gives the local
 quadratic compatibility bound and the volume-uniform squared error
 `1296*epsilon*S(U)` per ordered direction triple when all plaquette potentials
-are at most epsilon. Neither result proves depth-uniform nonlinear stability.
+are at most epsilon. The extensive classical closure below uses additional local estimates.
 
 The actual finite-field averaged block now satisfies
 `sqrt(Scoarse(V))<=(1+65536*sqrt(epsilon))*sqrt(Sfine(U))+8*sqrt(softPenalty(V,U))`
@@ -624,7 +624,8 @@ soft-history response and a nonzero fine pure-gradient quartic witness are
 also checked, with limits after fixing finite geometry and tangent data.
 The critical history theorem below supplies a summable global
 small-total-cost argument and controls deep near-zero centers. Extensive
-local-field coercivity and relative integrated Haar entropy remain open.
+local-field coercivity is supplied by the closure below; relative integrated
+Haar entropy remains open.
 
 Every actual nonlinear soft history now satisfies
 `H_alpha >= kappa(alpha)*min(Scoarse,2^(-80))`, with
@@ -655,8 +656,8 @@ uniformly in volume. The actual coarse force is now paid by the same
 reserve. The exact finite action comparison has chord-error coefficient
 12, and the actual soft step has mismatch coefficient `2^56+48`. Dyadic
 sides make the harmonic errors summable; amplification `2-4^(-J)<=2`
-closes the actual all-history barrier above. The local coarse-plaquette
-premise and volume-uniform relative integrated entropy remain open.
+closes the actual all-history barrier above. The local coarse-plaquette premise is discharged by the extensive closure
+below. Volume-uniform relative integrated entropy remains open.
 
 A uniformly local extension retains an actual `R^(-2)` spatial gain.
 Every translated radius-R tensor-tent support has explicit action in each
@@ -666,8 +667,28 @@ the all-field polar correction is bounded by
 `2^39*sum Vp^(3/2)+2^32*Q`. At `delta<=2^(-200)`, every coarse V obeys
 `S(V)+(3/4)*(Sfine-Ecoherent)<=Sfine+2^60*sqrt(delta)*Sfine/R^2+(2^56+48)*P`.
 Constants precede volume and fields. This supplies the actual extensive
-one-step payment. Its local fine-field premise still needs control through
-histories, and relative integrated entropy remains open.
+one-step payment. The monotone local variational envelope and history bootstrap discharge
+its local fine-field premise. Relative integrated entropy remains open.
+
+The resulting full extensive theorem is
+`H_alpha(V,h)>=kappa(alpha)*Scoarse(V)` for every alpha>0, with an explicit
+positive coefficient chosen before every volume, depth, field and actual
+history. It imposes no retained small-field premise and no truncation.
+The actual normalizer cost lies between `beta*H_alpha` and
+`beta*(1+epsilon)*H_alpha` above an explicit threshold depending on alpha,
+epsilon and depth, before volume and fields. This does not cancel the
+identity-reference entropy.
+
+For one step, every flat retained field has exact independent rooted Haar
+coordinates and a genuine quadratic tangent Q. Its bounds are
+`2*sum|A|^2/[pi^2*(65536+32/alpha)]<=Q(A)<=(256+alpha/8)*sum|A|^2`,
+with coefficients before volume and flat holonomy. The actual generated
+free energy converges, at fixed volume, to
+`-log(Ztan(V)/Ztan(1))`. The tangent integrals are finite and strictly
+positive. Eventual nonnegative free energy requires `Ztan(V)<=Ztan(1)`;
+that sign has not been supplied. Coupled-history Haar tangents, identification
+with diagnostic matrices, and volume-uniform finite-temperature errors
+remain separate obligations.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
