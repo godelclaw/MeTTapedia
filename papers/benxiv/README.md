@@ -756,6 +756,17 @@ then gives the `kappa/2` lower rate; nonzero homogeneous examples are
 instantiated at every volume. The threshold retains depth and density
 dependence. Its error per site leaves flat fields and isolated defects open.
 
+Exact finite-temperature center symmetry now also holds for the full
+normalized averaged chain. For every flat center-valued coarse field `B`,
+all volumes, finite depths and real `beta,alpha`, `G(V*B)=G(V)` and `G(B)=0`.
+The actual normalized generated probability law is invariant. Compatible
+center backgrounds and Haar measure preservation are proved with every
+kernel normalizer retained, including zero means. Gauge transforms of
+these fields have the same zero free energy. A minus-identity field on the
+side-three torus has a closed winding path with nonidentity holonomy.
+This does not control arbitrary noncentral flat holonomies or imply an
+infinite-volume phase statement.
+
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the

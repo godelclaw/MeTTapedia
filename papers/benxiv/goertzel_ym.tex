@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2240,13 +2240,40 @@ at density $19/49152$ on every volume. The error in
 \eqref{eq:averaged-pressure-lower} is per site rather than proportional
 to curvature, so this result does not settle flat fields or isolated defects.
 
+\paragraph{Exact center symmetry at finite temperature.}
+A flat center-valued coarse field $B$ acts on the complete normalized
+chain by multiplication. \ymlean{SU2WilsonAveragedCenter} proves, for
+every volume, finite depth $J\geq1$, real $\beta,\alpha$ and retained
+field $V$,
+\begin{equation}\label{eq:averaged-center-symmetry}
+ G_{J,\beta}(VB)=G_{J,\beta}(V),\qquad G_{J,\beta}(B)=0.
+\end{equation}
+Compatible center backgrounds at all finer levels are constructed using
+the reference lift. Flatness makes every ordered path, including its
+common-endpoint connectors, acquire the same coarse center factor.
+Haar translations preserve the full history measure. The proof retains
+the actual field-dependent kernel normalizer, including zero path means;
+the actual normalized generated probability law is invariant as well.
+Gauge invariance extends the zero-free-energy conclusion to gauge
+transforms of these center-valued fields.
+
+This sector is nontrivial: the field equal to minus the identity on every
+link is flat at every volume. On the side-three torus its length-three
+winding Wilson path is closed and has holonomy minus the identity,
+although its generated free energy is exactly zero at every finite depth.
+The center-valued restriction is essential to the proved statement:
+arbitrary noncentral flat holonomies are not covered. The finite-volume
+symmetry is consistent with the center one-form symmetry of pure gauge
+theory \cite{gaiotto-symmetries}; it does not establish its realization in
+an infinite-volume phase, confinement or a mass gap.
+
 \paragraph{A Gaussian warning about identity-reference entropy.}
 On the coarse torus of side three, set $V_0=e^{\mathbf i\pi/6}$ and
 $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3502,7 +3529,10 @@ inherit the estimate.
 The pressure estimate \eqref{eq:averaged-pressure-lower} now has an
 explicit threshold before volume and field, and gives coercivity at any
 fixed positive curvature density. Its additive error per site does not
-control flat fields or isolated defects. The outstanding step is relative integrated Haar entropy with $B_J$
+control general flat fields or isolated defects. Equation~\eqref{eq:averaged-center-symmetry}
+settles the flat center-valued sector and its gauge orbits exactly, at all
+finite temperatures. Noncentral flat holonomies remain outside that result.
+The outstanding step is relative integrated Haar entropy with $B_J$
 chosen before volume. It must transfer this classical comparison to the
 identity-normalized $G_{J,\beta}/\beta$ on the prescribed retained fields.
 The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-flat-haar}
@@ -3662,7 +3692,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4735077db}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5fd19471a}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3696,7 +3726,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3852,7 +3882,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3978,6 +4008,14 @@ an algebraic threshold.
 The rate is uniform in depth; the threshold depends on depth and the
 chosen error per site. The positive-density packet is instantiated by
 the existing nonzero homogeneous family, without changing the normalized law.
+\ymlean{SU2WilsonAveragedCenter} proves
+\path{path_central}, \path{density_central},
+\path{historyMul_preserving}, \path{relativeDensity_flatCenter},
+\path{generatedFreeEnergy_flatCenter_zero},
+\path{generatedFreeEnergy_flatCenter_gauge} and
+\path{map_chainLaw_flatCenter}. Its two packets retain the flat
+center-valued premise and exhibit a closed nonidentity winding path on
+the side-three torus, with zero actual generated free energy.
 \ymlean{SU2WilsonQuarticModes}
 proves \path{not_maxwell_upper_comparison}.
 \ymlean{SU2WilsonAveragedHomogeneous} proves \path{mean_constant},
@@ -4253,6 +4291,13 @@ gauge field theories. I. Generation of effective actions in a small field
 approximation and a coupling constant renormalization in four dimensions},
 Communications in Mathematical Physics \textbf{109} (1987), 249--301.
 \url{https://doi.org/10.1007/BF01215223}.
+\bibitem{gaiotto-symmetries} D.~Gaiotto, A.~Kapustin, N.~Seiberg and B.~Willett,
+\emph{Generalized Global Symmetries},
+Journal of High Energy Physics \textbf{2015}, 172 (2015), Section~4.2.
+For pure four-dimensional gauge theory with simply connected gauge group,
+flat center-valued connections act by the electric one-form symmetry.
+Center-charged matter restricts the symmetry; no quantitative RG estimate
+is imported here. \url{https://arxiv.org/abs/1412.5148v2}.
 \bibitem{benzi} M.~Benzi, P.~Boito and N.~Razouk,
 \emph{Decay Properties of Spectral Projectors with Applications to Electronic Structure},
 SIAM Review \textbf{55} (2013), 3--64.
@@ -5428,7 +5473,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/5fd19471aa6293abb556c05d013dfe30bfdfd4c0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
