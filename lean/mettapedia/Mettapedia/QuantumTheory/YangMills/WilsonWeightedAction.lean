@@ -17,6 +17,11 @@ the remaining chord cost is `(K/4+12)` times the literal touched-link
 energy. Squaring a cutoff retains every derivative contact and gives
 `E_(w^2) <= 2 cutoffForceEnergy(w) + 288 boundaryEnergy(w)`.
 
+The variational `localEnvelope` minimizes weighted action plus literal
+touched-link chord cost. It lies between `S_a/2` and `S_a` for `K >= 96`,
+and is monotone under enlargement of nonnegative weights. This permits
+spatial buffers to grow without a fixed action loss at every scale.
+
 These are pointwise comparison certificates. They change neither the
 actual Wilson density nor any integration kernel.
 -/
@@ -518,5 +523,77 @@ theorem squared_cutoff_weighted_force_le {n : ℕ} (U : Link 4 n → SU2) (w : S
     linarith only [hB,hforward]
   change cutoffForceEnergy U z c≤cutoffForceEnergy U w c at hF
   linarith only [hE,hF,hback]
+
+lemma weightedLinkSupport_mono {n : ℕ} {a b : Site 4 n → ℝ}
+    (ha : ∀x,0≤a x) (hab : ∀x,a x≤b x) : weightedLinkSupport a⊆weightedLinkSupport b := by
+  intro l hl
+  obtain ⟨_,p,hp,hlp⟩:=mem_filter.mp hl
+  have hpos : 0<a p.1:=lt_of_le_of_ne (ha p.1) (Ne.symm hp)
+  exact mem_filter.mpr ⟨mem_univ _,p,ne_of_gt (hpos.trans_le (hab p.1)),hlp⟩
+
+lemma weightedChordEnergy_mono {n : ℕ} {a b : Site 4 n → ℝ}
+    (ha : ∀x,0≤a x) (hab : ∀x,a x≤b x) (V W : Link 4 n → SU2) :
+    weightedChordEnergy a V W≤weightedChordEnergy b V W := by
+  apply sum_le_sum
+  intro l _
+  by_cases hl : l∈weightedLinkSupport a
+  · rw [ite_eq_left hl,ite_eq_left (weightedLinkSupport_mono ha hab hl)]
+  · rw [ite_eq_right hl]
+    split_ifs <;> positivity
+
+/-- The local variational comparison action; no density is modified. -/
+def localEnvelope {n : ℕ} (K : ℝ) (a : Site 4 n → ℝ) (V : Link 4 n → SU2) : ℝ :=
+  sInf (Set.range (fun W : Link 4 n → SU2=>
+    weightedWilsonAction W (fun p=>a p.1)+(K/4+12)*weightedChordEnergy a W V))
+
+lemma localEnvelope_bddBelow {n : ℕ} {K : ℝ} (hK : 0≤K) (a : Site 4 n → ℝ)
+    (ha : ∀x,0≤a x) (V : Link 4 n → SU2) :
+    BddBelow (Set.range (fun W : Link 4 n → SU2=>
+      weightedWilsonAction W (fun p=>a p.1)+(K/4+12)*weightedChordEnergy a W V)) := by
+  refine ⟨0,?_⟩
+  rintro _ ⟨W,rfl⟩
+  exact add_nonneg (sum_nonneg (fun p _=>mul_nonneg (ha p.1) (potential_bounds _).1))
+    (mul_nonneg (by linarith only [hK]) (sum_nonneg (fun _ _=>by split_ifs <;> positivity)))
+
+lemma localEnvelope_le_competitor {n : ℕ} {K : ℝ} (hK : 0≤K)
+    (a : Site 4 n → ℝ) (ha : ∀x,0≤a x) (V W : Link 4 n → SU2) :
+    localEnvelope K a V≤weightedWilsonAction W (fun p=>a p.1)+(K/4+12)*weightedChordEnergy a W V := by
+  exact csInf_le (localEnvelope_bddBelow hK a ha V) (Set.mem_range_self W)
+
+lemma forceCorrectedAction_le_localEnvelope {n : ℕ} {K : ℝ} (hK : 0<K)
+    (a : Site 4 n → ℝ) (ha0 : ∀x,0≤a x) (ha1 : ∀x,a x≤1) (V : Link 4 n → SU2) :
+    forceCorrectedAction V a (1/K)≤localEnvelope K a V := by
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨W,rfl⟩
+  exact forceCorrectedAction_comparison V W a ha0 ha1 hK
+
+lemma localEnvelope_le_action {n : ℕ} {K : ℝ} (hK : 0≤K)
+    (a : Site 4 n → ℝ) (ha : ∀x,0≤a x) (V : Link 4 n → SU2) :
+    localEnvelope K a V≤weightedWilsonAction V (fun p=>a p.1) := by
+  have h:=localEnvelope_le_competitor hK a ha V V
+  simpa only [weightedChordEnergy,sub_self,norm_zero,zero_pow (by decide : (2:ℕ)≠0),
+    ite_self,sum_const_zero,mul_zero,add_zero] using h
+
+theorem localEnvelope_bounds {n : ℕ} {K : ℝ} (hK : 96≤K)
+    (a : Site 4 n → ℝ) (ha0 : ∀x,0≤a x) (ha1 : ∀x,a x≤1) (V : Link 4 n → SU2) :
+    (1/2:ℝ)*weightedWilsonAction V (fun p=>a p.1)≤localEnvelope K a V ∧
+      localEnvelope K a V≤weightedWilsonAction V (fun p=>a p.1) := by
+  have hKpos : 0<K:=by linarith only [hK]
+  have hε : 1/K≤1/96 := (div_le_div_iff₀ hKpos (by norm_num : (0:ℝ)<96)).mpr (by linarith only [hK])
+  exact ⟨((forceCorrectedAction_bounds V a ha0 ha1 (by positivity) hε).1).trans
+    (forceCorrectedAction_le_localEnvelope hKpos a ha0 ha1 V),localEnvelope_le_action hKpos.le a ha0 V⟩
+
+/-- Enlarging the actual spatial weight can only increase the envelope. -/
+theorem localEnvelope_mono {n : ℕ} {K : ℝ} (hK : 0≤K) {a b : Site 4 n → ℝ}
+    (ha : ∀x,0≤a x) (hab : ∀x,a x≤b x) (V : Link 4 n → SU2) :
+    localEnvelope K a V≤localEnvelope K b V := by
+  apply le_csInf (Set.range_nonempty _)
+  rintro _ ⟨W,rfl⟩
+  have h1:=localEnvelope_le_competitor hK a ha V W
+  have h2 : weightedWilsonAction W (fun p=>a p.1)≤weightedWilsonAction W (fun p=>b p.1) :=
+    sum_le_sum (fun p _=>mul_le_mul_of_nonneg_right (hab p.1) (potential_bounds _).1)
+  have h3:=mul_le_mul_of_nonneg_left (weightedChordEnergy_mono ha hab W V)
+    (by linarith only [hK] : 0≤K/4+12)
+  exact h1.trans (add_le_add h2 h3)
 
 end Mettapedia.QuantumTheory.YangMills.WilsonWeightedAction

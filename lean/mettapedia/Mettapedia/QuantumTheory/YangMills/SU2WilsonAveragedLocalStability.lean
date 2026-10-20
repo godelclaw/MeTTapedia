@@ -1142,38 +1142,24 @@ theorem rescaled_plateau_full_force_le {n : ℕ} (U : Link 4 (doubleIndex n) →
   rw [he]
   nlinarith only [hE,hF,hB1,hny]
 
-/-- Actual local two-field comparison for a positive force-corrected action.
-The kernel is unchanged; the present error is the literal local chord energy. -/
-theorem local_forceCorrected_chord_comparison {K : ℝ} (hK : 24576≤K)
-    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+/-- The actual hard step pays the complete finer weighted-force correction. -/
+theorem plateau_hard_forceCorrected_descent {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
     {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
     {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
     (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
-    forceCorrectedAction V (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) (1/K)+
+    weightedWilsonAction (SU2WilsonAveragedJets.block U) (plateauPlaquetteWeight n P B c)+
         (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
       forceCorrectedAction U (rescaledPlateauWeight n P B c) (1/K)+
         (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
-          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
-        (K/4+12)*weightedChordEnergy (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
-          (SU2WilsonAveragedJets.block U) V := by
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64) := by
   let w:=plateauPlaquetteWeight n P B c
-  let a : Site 4 n → ℝ:=fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2
   let af:=rescaledPlateauWeight n P B c
   let A:=ballWilsonAction U (doubleSite c) (2*P+2*B+64)
   let D:=weightedCoherentReserve U w
   let y:=A/B^2
   let E:=weightedPlaquetteForceEnergy U af
-  let C:=weightedChordEnergy a (SU2WilsonAveragedJets.block U) V
   have hKpos : 0<K := by linarith only [hK]
-  have ha0 : ∀x,0≤a x := fun _=>sq_nonneg _
-  have ha1 : ∀x,a x≤1 := by
-    intro x
-    have hn:=WilsonLatticeWindows.plateauWindow_nonneg n P B (x-c)
-    have h1:=WilsonLatticeWindows.plateauWindow_le_one n P B (x-c)
-    change (WilsonLatticeWindows.plateauWindow n P B (x-c))^2≤1
-    nlinarith only [hn,h1]
-  have ht:=forceCorrectedAction_comparison V (SU2WilsonAveragedJets.block U) a ha0 ha1 hKpos
-  change forceCorrectedAction V a (1/K)≤weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(K/4+12)*C at ht
   have hh:=plateau_hard_descent U hP hB hBL c hδ hδsmall hlocal
   have hh' : weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(1/2:ℝ)*D≤
       weightedWilsonAction U (rectanglePull w)+(2:ℝ)^72*Real.sqrt δ*y := by
@@ -1198,10 +1184,37 @@ theorem local_forceCorrected_chord_comparison {K : ℝ} (hK : 24576≤K)
     ring
   have he : (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*A=
       ((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)*y := by dsimp only [y];ring
-  change forceCorrectedAction V a (1/K)+(1/4:ℝ)*D≤forceCorrectedAction U af (1/K)+
-    (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*A+(K/4+12)*C
+  change weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(1/4:ℝ)*D≤forceCorrectedAction U af (1/K)+
+    (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*A
   rw [he,hLf]
-  nlinarith only [ht,hh',hr,hfp]
+  nlinarith only [hh',hr,hfp]
+
+
+/-- Actual local two-field comparison for a positive force-corrected action.
+The kernel is unchanged; the present error is the literal local chord energy. -/
+theorem local_forceCorrected_chord_comparison {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    forceCorrectedAction V (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) (1/K)+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      forceCorrectedAction U (rescaledPlateauWeight n P B c) (1/K)+
+        (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
+        (K/4+12)*weightedChordEnergy (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+          (SU2WilsonAveragedJets.block U) V := by
+  have hKpos : 0<K:=by linarith only [hK]
+  have ht:=forceCorrectedAction_comparison V (SU2WilsonAveragedJets.block U)
+    (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+    (fun _=>sq_nonneg _) (fun x=>by
+      have hn:=WilsonLatticeWindows.plateauWindow_nonneg n P B (x-c)
+      have h1:=WilsonLatticeWindows.plateauWindow_le_one n P B (x-c)
+      nlinarith only [hn,h1]) hKpos
+  have hd:=plateau_hard_forceCorrected_descent hK U hP hB hBL c hδ hδsmall hlocal
+  change forceCorrectedAction V _ _≤weightedWilsonAction (SU2WilsonAveragedJets.block U)
+    (plateauPlaquetteWeight n P B c)+_ at ht
+  linarith only [ht,hd]
 
 open WilsonBlockGauge
 
@@ -1345,5 +1358,101 @@ theorem local_forceCorrected_soft_comparison {K : ℝ} (hK : 24576≤K)
   have he (r : ℝ) : (K/4+12)*(4*r)=(K+48)*r := by ring
   rw [he] at h3
   exact h1.trans (add_le_add le_rfl h3)
+
+
+theorem localEnvelope_chord_comparison {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    localEnvelope K (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) V+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      forceCorrectedAction U (rescaledPlateauWeight n P B c) (1/K)+
+        (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
+        (K/4+12)*weightedChordEnergy (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+          (SU2WilsonAveragedJets.block U) V := by
+  have hKpos : 0<K:=by linarith only [hK]
+  have ht:=localEnvelope_le_competitor hKpos.le
+    (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+    (fun _=>sq_nonneg _) V (SU2WilsonAveragedJets.block U)
+  have hd:=plateau_hard_forceCorrected_descent hK U hP hB hBL c hδ hδsmall hlocal
+  change localEnvelope K _ V≤weightedWilsonAction (SU2WilsonAveragedJets.block U)
+    (plateauPlaquetteWeight n P B c)+_ at ht
+  linarith only [ht,hd]
+
+/-- The monotone envelope pays the actual local stochastic mismatch. -/
+theorem localEnvelope_soft_comparison {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    localEnvelope K (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) V+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      localEnvelope K (rescaledPlateauWeight n P B c) U+
+        (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
+        (K+48)*localSoftPenalty (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) V U := by
+  have hKpos : 0<K:=by linarith only [hK]
+  have h1:=localEnvelope_chord_comparison hK U V hP hB hBL c hδ hδsmall hlocal
+  have h2:=weightedChordEnergy_le_softPenalty U V hP hB c hδsmall hlocal
+  have h3:=mul_le_mul_of_nonneg_left h2 (by linarith only [hK] : 0≤K/4+12)
+  have he (r : ℝ) : (K/4+12)*(4*r)=(K+48)*r := by ring
+  rw [he] at h3
+  have hf:=forceCorrectedAction_le_localEnvelope hKpos (rescaledPlateauWeight n P B c)
+    (fun _=>sq_nonneg _) (fun x=>by
+      have h0:=WilsonLatticeWindows.plateauWindow_nonneg (doubleIndex n) (2*P+B/2+8) ((3/2)*B) (x-doubleSite c)
+      have h1:=WilsonLatticeWindows.plateauWindow_le_one (doubleIndex n) (2*P+B/2+8) ((3/2)*B) (x-doubleSite c)
+      change (WilsonLatticeWindows.plateauWindow _ _ _ (x-doubleSite c))^2≤1
+      nlinarith only [h0,h1]) U
+  exact h1.trans (add_le_add (add_le_add hf le_rfl) h3)
+
+open WilsonLatticeWindows
+
+lemma ball_action_le_twice_envelope {K : ℝ} (hK : 96≤K) {n : ℕ}
+    (U : Link 4 n → SU2) {P B : ℝ} (hB : 0<B) (c : Site 4 n) :
+    ballWilsonAction U c P≤2*localEnvelope K (fun x=>(plateauWindow n P B (x-c))^2) U := by
+  have h1:=ball_action_le_plateau U (P:=P) hB c
+  have h2:=(localEnvelope_bounds hK (fun x=>(plateauWindow n P B (x-c))^2)
+    (fun _=>sq_nonneg _) (fun x=>by
+      have h0:=plateauWindow_nonneg n P B (x-c)
+      have h1:=plateauWindow_le_one n P B (x-c)
+      nlinarith only [h0,h1]) U).1
+  change (1/2:ℝ)*weightedWilsonAction U (plateauPlaquetteWeight n P B c)≤_ at h2
+  linarith only [h1,h2]
+
+lemma rescaled_plateau_le_control_plateau {n : ℕ} {P B : ℝ} (hB : 0<B) (c : Site 4 n)
+    (x : Site 4 (doubleIndex n)) :
+    rescaledPlateauWeight n P B c x≤
+      (plateauWindow (doubleIndex n) (2*P+2*B+64) ((3/2)*B) (x-doubleSite c))^2 := by
+  have h:=plateauWindow_mono_core (n:=doubleIndex n)
+    (by linarith only [hB] : 2*P+B/2+8≤2*P+2*B+64)
+    (mul_pos (by norm_num : (0:ℝ)<3/2) hB) (x-doubleSite c)
+  exact (sq_le_sq₀ (plateauWindow_nonneg _ _ _ _) (plateauWindow_nonneg _ _ _ _)).mpr h
+
+/-- A nested local step with no fixed loss in the leading action coefficient. -/
+theorem localEnvelope_nested_step {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : 2*localEnvelope K
+      (fun x=>(plateauWindow (doubleIndex n) (2*P+2*B+64) ((3/2)*B) (x-doubleSite c))^2) U≤δ) :
+    localEnvelope K (fun x=>(plateauWindow n P B (x-c))^2) V+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      (1+2*((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*localEnvelope K
+        (fun x=>(plateauWindow (doubleIndex n) (2*P+2*B+64) ((3/2)*B) (x-doubleSite c))^2) U+
+        (K+48)*localSoftPenalty (fun x=>(plateauWindow n P B (x-c))^2) V U := by
+  have hK0 : 0≤K:=by linarith only [hK]
+  have hK96 : 96≤K:=by linarith only [hK]
+  have hA:=ball_action_le_twice_envelope hK96 U (P:=2*P+2*B+64)
+    (mul_pos (by norm_num : (0:ℝ)<3/2) hB) (doubleSite c)
+  have hs:=localEnvelope_soft_comparison hK U V hP hB hBL c hδ hδsmall (hA.trans hlocal)
+  have hm:=localEnvelope_mono hK0 (fun _=>sq_nonneg _)
+    (rescaled_plateau_le_control_plateau (P:=P) hB c) U
+  have he0 : 0≤((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2:=by positivity
+  have he:=mul_le_mul_of_nonneg_left hA he0
+  have hbound:=add_le_add (add_le_add hm he) (le_refl ((K+48)*
+    localSoftPenalty (fun x=>(plateauWindow n P B (x-c))^2) V U))
+  exact (hs.trans hbound).trans_eq (by ring)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability

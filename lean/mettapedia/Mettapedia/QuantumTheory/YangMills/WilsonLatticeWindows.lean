@@ -766,4 +766,13 @@ lemma plateauWindow_scale_upper_centered {n : ℕ} {P B M : ℝ} (hB : 0<B) (hM 
   apply plateauWindow_scale_upper hB hM (x-doubleSite c) (y-c)
   rw [doubleSite_sub',site_dist_sub]
   exact hnear
+lemma plateauRamp_mono_core {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (r : ℝ) :
+    plateauRamp P B r≤plateauRamp Q B r := by
+  apply unitClamp_mono
+  exact div_le_div_of_nonneg_right (by linarith only [hPQ]) hB.le
+
+lemma plateauWindow_mono_core {n : ℕ} {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (x : Site 4 n) :
+    plateauWindow n P B x≤plateauWindow n Q B x := by
+  exact prod_le_prod (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_mono_core hPQ hB _)
+
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
