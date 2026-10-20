@@ -625,6 +625,19 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedStability.local_action_force_reserve
 #check SU2WilsonAveragedStability.local_action_soft_comparison
 
+#check WilsonCovariantEnergy.wilson_cutoff_caccioppoli
+#check WilsonCovariantEnergy.wilson_tent_caccioppoli
+#check WilsonCovariantEnergy.wilson_cutoff_moments
+#check WilsonCovariantEnergy.boundaryEnergy_tent_action_le
+#check SU2WilsonAveragedStability.rectanglePull_one
+#check SU2WilsonAveragedStability.weighted_coherent_reserve
+#check SU2WilsonAveragedStability.localizedHistoryAction_partition
+#check SU2WilsonAveragedStability.rooted_history_cost_partition
+#check SU2WilsonAveragedStability.iterated_root_support_physical_dist
+#check currentYangMillsWilsonCutoff_packet
+#check currentYangMillsAveragedSpatialCost_packet
+#check currentYangMillsAveragedSpatialSupport_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
