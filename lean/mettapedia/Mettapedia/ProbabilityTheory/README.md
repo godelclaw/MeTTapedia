@@ -54,6 +54,7 @@ being a slogan and becomes a checked theorem.
 | Gaussian elimination | `GaussianSchurComplement.lean` | positivity and exact product-Lebesgue factorization under Hermitian Schur elimination, including every conditional normalization |
 | Gaussian stationary lifts | `GaussianQuadraticElimination.lean` | exact stationary Schur costs, coercivity and inverse-form bounds; external gauge zero modes are retained |
 | Spatial inverse bounds | `FiniteRangeResolvent.lean` | finite propagation and geometric or exponential inverse decay from actual quadratic bounds, in the Euclidean operator norm; no volume factor |
+| Local Gaussian entropy | `FiniteRangeLogDet.lean` | explicit operator-norm logarithm remainders, finite propagation, log-determinant trace approximations and exponential matrix-logarithm decay; Euclidean operator norm |
 | Event conditioning | `ConditionalMoments.lean` | exact expectation and covariance decompositions, with original event probabilities and conditional-mean terms, including null events |
 | Distributions & structures | `Distributions/` (2), `Structures/` (1), `Common/` (6), `Foundations/` (1) | shared building blocks (e.g. valuations, common foundations) |
 | Bridges & unification | `MeasureBridge.lean`, `Unified.lean`, `UnifiedProbabilityBridge.lean`, `CommonFoundations.lean`, `AssociativityTheorem.lean`, `FiniteMeasureSupport.lean`, `Basic.lean` | ties the strands to Mathlib measure theory and to one another |

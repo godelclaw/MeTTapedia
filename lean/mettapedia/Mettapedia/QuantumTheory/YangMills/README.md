@@ -2236,6 +2236,29 @@ depth. It does not assert nonlinear conditional covariance decay,
 determinant ordering or curvature-relative finite-temperature entropy.
 The generic argument is `ProbabilityTheory/FiniteRangeResolvent.lean`.
 
+[SU2WilsonAveragedEntropyLocality.lean](SU2WilsonAveragedEntropyLocality.lean)
+proves locality of the actual complete charged Gaussian entropy. With the
+preceding `U=24+5*alpha/2`, lower rate `gamma`, factor `q` and spatial rate
+`eta`, the matrix logarithm has entry prefactor
+`L=q^(-1)*(abs(log(U+gamma))+(1-q)^(-1))` and decay `exp(-eta*distance)`.
+The degree-`N` log polynomial has operator-norm error
+`q^(N+1)/(1-q)` and depends on actual matrix rows only within radius `4N`.
+Its trace difference approximates the complete charged Haar entropy
+coefficient to error `2*m_j*q^(N+1)/(1-q)` per coarse site. The polynomial
+length precedes volume and compatible Cartan roots. The actual Haar limit
+still fixes each finite volume before sending beta to infinity.
+
+The exact spatial distribution of all independent coordinates has
+multiplicity `m_j=49*(16^(j+1)-1)/15` per coarse site. Weighted inverse and
+matrix-logarithm row sums at weight rate `eta/2` are therefore bounded by
+`m_j*C*exponentialVolumeBound(4,eta/2)`, with `C=(gamma*q)^(-1)` or `C=L`.
+All near and diagonal terms are retained. Constants precede volume and
+compatible constant Cartan roots; their depth dependence remains explicit.
+The reusable probability module is `FiniteRangeLogDet.lean`. Its generic
+local diagonal-gauge trace lemma does not construct actual flat-phase
+cancellation. No determinant sign or nonlinear finite-temperature error
+follows from these Gaussian estimates.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
