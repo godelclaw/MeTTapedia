@@ -25,6 +25,13 @@ the two displayed classical product-Haar history integrals. This controls
 the full kernel normalizers with a threshold before volume. It does not
 cancel the identity-reference vacuum entropy or prove a normalized
 free-energy lower bound. All generated measures remain the existing ones.
+
+At zero fine action the rooted fine field is the canonical reference lift
+of its actual ordered coarse product. A zero-cost soft step fixes that
+rooted field to the reference lift of the supplied retained field. For
+positive alpha and beta, the full finite-parameter history cost has exactly
+the classical zero locus. This gives zero-state geometry; no Haar Laplace
+prefactor or background-uniform entropy comparison is inferred.
 -/
 
 set_option autoImplicit false
@@ -34,8 +41,13 @@ noncomputable section
 open Finset Set Filter MeasureTheory
 open scoped Classical Quaternion Topology
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
-open SU2WilsonAveragedHessian SU2WilsonAveragedClassical SU2WilsonAveragedKernel SU2WilsonAveragedNormalizer
-open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonAveragedPaths SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAveragedHessian SU2WilsonAveragedClassical SU2WilsonAveragedKernel
+open SU2WilsonAveragedNormalizer SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedBlock
+open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge
+open SU2WilsonAveragedPaths SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open SU2WilsonAveragedCurvature
+
+/-! ## All-center kernel corrections -/
 
 lemma radialRemainder_le_kernelCorrection {s r : ℝ} (hs : 0≤s) (hr : 0≤r) :
     radialRemainder s r≤kernelCorrection s := by
@@ -110,11 +122,8 @@ theorem historyCost_error_global (n : ℕ) {β α : ℝ} (hs : 0≤α*β) :
     · dsimp only [historyCurvatureSum]
       simp only [scaleIndex] at ht hi ⊢
       nlinarith only [hi.2,ht.2]
-end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
 
-namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
-open SU2WilsonAveragedClassical SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedBlock SU2WilsonAveragedNormalizer
-open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
+/-! ## Curvature budgets through actual histories -/
 
 /-- An explicit depth-dependent budget, independent of volume and all fields. -/
 def curvatureAmplification (α : ℝ) : ℕ → ℝ
@@ -171,11 +180,7 @@ theorem historyCurvatureSum_le_historyAction {α : ℝ} (hα : 0<α) (n : ℕ) :
     rw [curvatureAmplification]
     nlinarith only [hcurv,hpaid,hS]
 
-end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
-
-namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
-open SU2WilsonAveragedClassical SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedBlock SU2WilsonAveragedNormalizer
-open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
+/-! ## A coupling threshold before volume -/
 
 def normalizerThreshold (α ε : ℝ) (j : ℕ) : ℝ:=
   max (32768*curvatureAmplification α j/ε)
@@ -246,4 +251,92 @@ theorem relativeDensity_classical_sandwich {α ε β : ℝ} (hα : 0<α) (hε : 
     intro h
     apply Real.exp_le_exp.mpr
     nlinarith only [(hcost h).1]
+
+/-! ## Exact zero-cost states -/
+
+lemma potential_zero_iff (q : SU2) : potential q=0 ↔ q=1 := by
+  constructor
+  · intro hq
+    have h:=norm_quaternion_sub_one_sq q
+    rw [hq,mul_zero] at h
+    have hn : quaternion q-1=0:=norm_eq_zero.mp (sq_eq_zero_iff.mp h)
+    apply quaternion_injective
+    simpa only [quaternion_one] using sub_eq_zero.mp hn
+  · rintro rfl
+    have h:=norm_quaternion_sub_one_sq (1:SU2)
+    simp only [quaternion_one,sub_self,norm_zero,zero_pow (by decide : (2:ℕ)≠0)] at h
+    linarith only [h]
+
+/-- Flat fine fields have one rooted representative for each actual coarse ordered product. -/
+theorem zero_action_gaugeFix {n : ℕ} (U : Field (doubleIndex n))
+    (hS : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U=0) :
+    gaugeFix U=referenceLift (blockField U) := by
+  have hp (p : Plaquette 4 (doubleIndex n)) : potential (holonomy (fun i=>U (linkAt p i)))≤0:=by
+    have h:=SU2WilsonAssembly.ScaleTwo.plaquette_potential_le_totalAction (doubleIndex n) U p
+    rwa [hS] at h
+  have hr:=relativeLink_le U (ε:=0) (by norm_num) hp
+  funext l
+  have he : potential (gaugeFix U l*(referenceLift (blockField U) l)⁻¹)=0:=
+    le_antisymm (by simpa only [mul_zero,relativeLink] using hr l) (potential_bounds _).1
+  exact mul_inv_eq_one.mp ((potential_zero_iff _).mp he)
+
+/-- Actual path averaging introduces no additional flat center modulus. -/
+theorem zero_action_mean {n : ℕ} (U : Field (doubleIndex n))
+    (hS : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U=0) (l : Link 4 n) :
+    mean U l=quaternion (blockField U l) := by
+  have hrow:=sum_meanDefect_le U
+  rw [hS,mul_zero] at hrow
+  have hsingle:=single_le_sum (s:=(univ : Finset (Link 4 n))) (f:=meanDefect U)
+    (a:=l) (fun k _=>meanDefect_nonneg U k) (mem_univ l)
+  have hd : meanDefect U l=0:=le_antisymm (hsingle.trans hrow) (meanDefect_nonneg U l)
+  have hpair : pairing (blockField U l) (mean U l)=1:=by unfold meanDefect at hd;linarith only [hd]
+  have hM : ‖mean U l‖^2≤1:=by nlinarith only [norm_mean_le U l,norm_nonneg (mean U l)]
+  have hchord : ‖mean U l-quaternion (blockField U l)‖^2≤0 := by
+    rw [norm_sub_sq_real,norm_quaternion,one_pow,real_inner_comm]
+    change ‖mean U l‖^2-2*pairing (blockField U l) (mean U l)+1≤0
+    rw [hpair]
+    linarith only [hM]
+  exact sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp (le_antisymm hchord (sq_nonneg _))))
+
+/-- A zero-cost actual soft step fixes the whole rooted fine field, not only its average. -/
+theorem classicalAction_zero_rigidity {α : ℝ} (hα : 0<α) {n : ℕ}
+    (V : Field n) (U : Field (doubleIndex n)) (hH : classicalAction α V U=0) :
+    gaugeFix U=referenceLift V ∧ ∀l : Link 4 n,mean U l=quaternion (V l) := by
+  have hS0:=SU2WilsonAssembly.ScaleTwo.totalAction_nonneg (doubleIndex n) U
+  have hP0:=softPenalty_nonneg V U
+  unfold classicalAction at hH
+  have hS : SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U=0:=by nlinarith only [hH,hS0,hP0,hα]
+  have hP : softPenalty V U=0:=by nlinarith only [hH,hS0,hP0,hα]
+  have hmean:=zero_action_mean U hS
+  have hb : blockField U=V := by
+    funext l
+    have hg:=single_le_sum (s:=(univ : Finset (Link 4 n))) (f:=softGap V U)
+      (a:=l) (fun k _=>softGap_nonneg V U k) (mem_univ l)
+    change softGap V U l≤softPenalty V U at hg
+    rw [hP] at hg
+    have he : softGap V U l=0:=le_antisymm hg (softGap_nonneg V U l)
+    unfold softGap at he
+    rw [hmean l,norm_quaternion,pairing_quaternion] at he
+    have hp : potential (blockField U l*(V l)⁻¹)=0:=by linarith only [he]
+    exact mul_inv_eq_one.mp ((potential_zero_iff _).mp hp)
+  exact ⟨by rw [←hb];exact zero_action_gaugeFix U hS,by simpa only [hb] using hmean⟩
+
+/-- Exact finite-parameter zero loci agree; kernel normalizers add no zero-cost states. -/
+theorem historyCost_zero_iff {α β : ℝ} (hα : 0<α) (hβ : 0<β)
+    (n j : ℕ) (p : Field n × History n j) :
+    historyCost n j β α p=0 ↔ historyAction n j α p=0 := by
+  have he:=historyCost_error_global n (mul_nonneg hα.le hβ.le) j p.1 p.2
+  have hcurv:=historyCurvatureSum_le_historyAction hα n j p
+  have hH:=historyAction_nonneg n j hα.le p
+  constructor
+  · intro hc
+    rw [hc] at he
+    nlinarith only [he.1,hH,hβ]
+  · intro hH0
+    rw [hH0,mul_zero] at he
+    rw [hH0,mul_zero] at hcurv
+    have hC0:=globalNormalizerCoefficient_nonneg (mul_nonneg hα.le hβ.le)
+    have hp:=mul_nonneg hC0 (neg_nonneg.mpr hcurv)
+    nlinarith only [he.1,he.2,hp]
+
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy

@@ -2022,6 +2022,10 @@ beta*H_alpha <= actualHistoryCost <= beta*(1+epsilon)*H_alpha
 the actual product Haar measure. The depth-dependent `R_j` is explicit;
 no bound independent of depth is claimed for it. These estimates retain
 all normalizers and do not cancel the identity-reference vacuum entropy.
+`classicalAction_zero_rigidity` fixes the whole rooted fine field at zero
+cost, and `historyCost_zero_iff` identifies the exact finite-parameter
+zero locus with the classical one when `alpha,beta>0`. A Haar Laplace
+prefactor and the relative entropy comparison are not inferred.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
