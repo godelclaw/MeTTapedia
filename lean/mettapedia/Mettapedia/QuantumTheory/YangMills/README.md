@@ -1921,6 +1921,25 @@ relative integrated Haar entropy remain open. The packets are
 `currentYangMillsAveragedSpatialCost_packet` and
 `currentYangMillsAveragedSpatialSupport_packet`.
 
+The actual weighted polar correction has a positive finite-curvature
+payment in `polarCubicPull`. For coarse weights `0<=w<=1`, it is at most
+`2^40` pointwise and is supported within six fine steps of an actual
+coarse support. `weighted_polar_error_cubic` retains the actual ordered
+path and connector data and introduces no factor from the region size.
+
+At per-plane fine action `0<=delta<=2^(-200)` on the nine tent supports,
+`0<R<=Lfine`, and scaled weighted coarse support within `R/2-6` of c,
+`weighted_polar_error_small_cutoff` gives
+
+```
+weightedPolarError <= 2^(-42)*FineForce_chi+2^(-25)*OuterAction/R^2
+```
+
+The fine-force energy must still be paid by a rescaled weighted coherent
+reserve. This theorem does not propagate its fine-field premise through
+histories or compare identity-reference Haar entropy. The exact packet is
+`currentYangMillsAveragedRegionalPolar_packet`.
+
 The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
 polynomial bound and its two packets remain checked. Their classical
 `c(alpha,theta)/J^3` lower bound is strengthened by the uniform barrier

@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -53,53 +53,50 @@ Formal Estimates and the Weak-Coupling Bridge}
 
 \begin{abstract}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
-renormalization, a stopping-scale polymer expansion, observable transport and
-Osterwalder--Schrader reconstruction. This report separates the mechanism,
-its formal estimates and the remaining analytic inputs. For an actual
-$\mathrm{SU}(2)$ ordered-product block, Lean verifies exact Haar integration,
-finite-depth observable transport and volume-uniform spatial contraction on
-an explicit strong-coupling interval. At large $\beta$, spatial covariance
-budgets are proved for the first two discarded plaquette contributions under
-the actual generated laws. The arbitrary-depth absolute covariance budget
-is nonspatial.
+renormalization, a stopping-scale polymer expansion, observable transport
+and Osterwalder--Schrader reconstruction. This report separates the
+mechanism, its formal estimates and the remaining analytic inputs. For an
+actual SU(2) ordered-product block, Lean verifies exact Haar integration,
+finite-depth observable transport and volume-uniform spatial contraction
+on an explicit strong-coupling interval. At large $\beta$, spatial
+covariance budgets are proved for the first two discarded plaquette
+contributions under the actual generated laws. The arbitrary-depth
+absolute covariance budget is nonspatial.
 
-The choice of block has a decisive quadratic test. Repeated anchored paths
-admit increasingly cheap lifts of a curved coarse field; an actual Wilson
-theorem excludes a depth-uniform generated-action comparison for that map.
-A proposed four-rest-path pivot repair also fails: Lean constructs exact
-Maxwell lifts with energy at most $256(2/3)^J$ times the coarse squared
-link norm. Complete four-dimensional cell averaging instead satisfies
-$E(B)\leq G_J(B)$, uniformly in volume and depth, where $G_J$ is the
-variational generated Maxwell energy modulo gauge. Common-endpoint
-connectors preserve the coefficient one and every coarse gauge-class fiber
-is nonempty. Independent Fourier diagnostics through depth six agree with
-this block decision.
+Block choice has a decisive quadratic test. Anchored paths and a proposed
+four-rest-path pivot repair admit geometrically cheap curved lifts.
+Complete four-dimensional cell averaging instead retains Maxwell
+stiffness with coefficient one, uniformly in volume and depth, including
+common-endpoint connectors and the coarse gauge-class fibers. Separate
+Fourier diagnostics through depth six agree with this block decision.
 
-Complete-cell SU(2) path averages define exact normalized stochastic
-transport with generated measures, finite histories and conditional-covariance
-towers. Lean verifies its quadratic gap and a nonlinear classical barrier
-uniform in volume and depth: $H_J(V,h)\geq\kappa_\alpha
-\min\{S(V),2^{-80}\}$, with explicit $\kappa_\alpha>0$. Histories entering
-the near-zero path-average region also have a uniform positive cost.
-The proof retains ordered non-Abelian curvature, the actual coarse Wilson
-force, all soft mismatches and a summable finite-size harmonic remainder.
-A quartic-only polar correction is false; critical covariant Sobolev control
-supplies the needed cubic information. Local estimates retain explicit
-cutoff flux. A positive spatial partition
-accounts for every classical soft mismatch and has finest-action support
-of uniformly bounded physical radius; local coercivity for suitably
-enlarged regions is still needed. No arbitrarily cheap classical
-history can retain fixed positive action, even with growing volume.
+The actual normalized SU(2) path-average kernel has exact generated
+measures, stochastic histories and covariance towers. Lean proves a
+nonlinear classical barrier uniform in volume and depth:
+$H_\alpha(V,h)\geq\kappa_\alpha\min\{S(V),2^{-80}\}$, with explicit
+$\kappa_\alpha>0$ for every $\alpha>0$. Histories entering the near-zero
+path-average region also have a uniform positive cost. The proof keeps
+the actual Wilson force, ordered non-Abelian curvature, all soft
+mismatches and the finite-size harmonic remainder. A quartic-only polar
+correction is false; critical covariant Sobolev control supplies the
+cubic information. Under explicit local fine-curvature hypotheses,
+a regional nonlinear estimate pays the actual polar correction with a
+small fine-force coefficient and a spatial boundary cost, independently
+of region size. An exact spatial partition accounts for every classical
+soft mismatch and gives the assigned finest action a uniformly bounded
+physical support radius.
 
-The actual generated free energy has an eventual lower bound with a
-uniform coefficient, but its proved coupling threshold still follows
-volume and depth. An extensive comparison under local coarse-plaquette
-smallness and the volume-uniform identity-reference Haar entropy remain
-open; a calibrated Gaussian flat-holonomy warning makes this distinction
-necessary. Spatial estimates under the new conditional laws, weak-to-strong
-entrance, all-order closure and continuum construction are separate further
-steps. Earlier extraction audits and numerical diagnostics remain in
-appendices. No continuum mass-gap theorem is claimed.
+The regional force still needs payment by a rescaled coherent reserve,
+and local control through arbitrary histories remains open. The actual
+normalized free energy has an eventual lower bound with a uniform
+coefficient, but its proved coupling threshold follows volume and depth.
+An extensive comparison under local coarse-plaquette smallness and the
+volume-uniform identity-reference Haar entropy are not yet proved; a
+calibrated Gaussian flat-holonomy warning makes that distinction necessary.
+Spatial estimates under the new conditional laws, weak-to-strong entrance,
+all-order closure and continuum construction are separate further steps.
+Earlier extraction audits and numerical diagnostics remain in appendices.
+No continuum mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -2202,7 +2199,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2718,11 +2715,51 @@ less than two in original lattice units. This support assertion concerns
 the assigned finest action. The normalized kernel interaction and
 identity-reference entropy have not been reassigned or discarded.
 
+\paragraph{Regional nonlinear payment.}
+The finite-stencil bound can be localized without multiplying by the
+number of coarse plaquettes. Let $0\leq w(p)\leq1$ and put
+\[
+ E_{{\rm pol},w}(U)=\sum_p w(p)
+ \left(V_p(\widehat BU)-\tfrac12\|c_p(U)\|^2\right),
+\]
+where $c_p$ is the actual coherent chord. Let $\mathsf L$ take the mean
+of six incident plaquette weights at a coarse link, $\mathsf P$ be the
+adjoint of the two translated direction-link slots in each path, and
+$\mathsf N$ the adjoint of the actual eight-face gauge-comparison
+neighborhood. Their counting bounds are
+$\mathsf L1=1$, $\mathsf P1=2$ and $\mathsf N1\leq512$.
+The explicit positive payment operator is
+\[
+ \mathcal C=2^{12}\mathcal R+9\,2^{26}\mathsf N\mathsf P\mathsf L.
+\]
+For every actual fine field, including zero path means,
+\ymlean{SU2WilsonAveragedLocalStability} proves
+\begin{equation}\label{eq:averaged-weighted-polar-cubic}
+ E_{{\rm pol},w}(U)\leq\sum_q(\mathcal Cw)(q)V_q(U)^{3/2},
+ \qquad 0\leq(\mathcal Cw)(q)\leq2^{40}.
+\end{equation}
+A positive payment at $q$ comes from a coarse plaquette with $w(p)>0$
+whose scaled base point is at distance at most six from $q$.
+All sixteen paths, connector frames and actual fine plaquettes are kept.
+
+Suppose the scaled bases with $w(p)>0$ lie within $R/2-6$ of $c$,
+$0<R\leq L_f$, and the fine per-plane action on the nine tent supports
+is bounded by $0\leq\delta\leq2^{-200}$. The normalized fine cutoff above
+then gives the checked regional bound
+\begin{equation}\label{eq:averaged-regional-polar-force}
+ E_{{\rm pol},w}(U)\leq
+       2^{-42}\mathcal F_\chi+\frac{2^{-25}}{R^2}\mathcal A_{R,c}.
+\end{equation}
+The constants precede volume, field, center, radius and region size.
+This is an actual nonlinear estimate. The fine-force term must still be
+paid by the weighted coherent reserve under a change of cutoff and
+lattice scale; its small coefficient alone does not make the estimate
+iterate.
+
 These statements supply local flux control and a literal cost partition.
 They do not prove a local lower bound for each retained plaquette.
-The rooted rectangle weights preserve a plaquette plane; controlling the
-actual polar correction also requires neighboring planes and spatial
-buffers. A lower bound using appropriate enlarged local costs, with
+The rooted rectangle weights preserve a plaquette plane; the proved
+polar estimate uses neighboring planes and spatial buffers. A lower bound using appropriate enlarged local costs, with
 uniform summation constants and local exit prices, remains to be proved.
 The relative integrated Haar-entropy estimate is separate.
 
@@ -2918,8 +2955,10 @@ through actual histories, or paying every exit locally, remains necessary
 for extensive history coercivity. The local cutoff estimate
 \eqref{eq:averaged-cutoff-caccioppoli} and exact cost partition
 \eqref{eq:averaged-rooted-history-budget} now identify the local flux and
-budgets explicitly; the missing inequality is local coercivity on enlarged
-regions, with uniform summation constants. Flat-holonomy entropy, including the calibrated
+budgets explicitly. The regional polar payment is
+\eqref{eq:averaged-regional-polar-force}; its force term still needs the
+rescaled weighted coherent reserve. Local coercivity on enlarged regions
+and uniform summation constants remain necessary. Flat-holonomy entropy, including the calibrated
 Gaussian warning above, must be controlled rather than absorbed into an
 unstated constant.
 
@@ -3064,7 +3103,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/33af7e908aaac63bcdab11d2be8946cbdc8549e3/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{33af7e908}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3e8602ae3}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3098,7 +3137,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3254,7 +3293,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3370,8 +3409,11 @@ window premise, the spatial radius and the explicit cubic budget.
 \ymlean{SU2WilsonAveragedSpatialWeights} proves
 \path{weighted_coherent_reserve}, \path{rooted_history_cost_partition}
 and \path{iterated_root_support_physical_dist}. Its packets retain exact
-classical cost accounting and the finest-action support radius; they do
-not assert the still-missing local coercivity or relative entropy bound.
+classical cost accounting and the finest-action support radius.
+\path{weighted_polar_error_cubic} and
+\path{weighted_polar_error_small_cutoff} retain the explicit weight buffer,
+fine-action premise and unpaid force term. The matching regional packet
+does not assert local coercivity through histories or relative entropy.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -3381,7 +3423,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest combined exhaustive audit inspected $2297$ originating
+pass. The latest combined exhaustive audit inspected $2384$ originating
 declarations in twenty-three affected modules: rooted Haar reduction ($9$),
 variational limit ($31$), Bianchi compatibility ($45$), leading response
 ($144$), finite-field curvature ($133$), nonlinear coercivity ($83$),
@@ -3389,9 +3431,9 @@ nonlinear dissipation ($181$), polar correction obstruction ($274$),
 covariant identities ($146$), scalar Sobolev ($44$), critical covariant
 control ($43$), actual polar stability ($15$), covariant transport ($83$),
 coarse force ($34$), finite action comparison ($36$), uniform history
-stability ($33$), finite windows ($64$), local critical control ($99$),
-local averaged stability ($16$), local cutoff flux ($89$), spatial history
-weights ($93$), proof state ($556$) and its regression
+stability ($33$), finite windows ($71$), local critical control ($100$),
+local averaged stability ($37$), local cutoff flux ($99$), spatial history
+weights ($140$), proof state ($557$) and its regression
 module ($46$). The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This is the stated snapshot scope, not a new audit of every historical
@@ -4726,7 +4768,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/33af7e908aaac63bcdab11d2be8946cbdc8549e3/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
