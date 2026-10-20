@@ -193,7 +193,6 @@ lemma sum_sourceBudget_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
   change (∑p : Plaquette 4 n,potentialCubic (sourceBudget U p))≤64*(4*cubicPotentialEnergy U) at h
   linarith only [h]
 
-
 lemma polar_error_pointwise_cubic {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
     potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-(1/2:ℝ)*‖coherentChord U p‖^2≤
       16*potentialCubic (sourceBudget U p)+16*potentialCubic (defectBudget U p)+8*defectBudget U p^2 := by
@@ -627,7 +626,6 @@ theorem weighted_polar_error_small_cutoff {n R : ℕ} (hR : R≤doubleIndex n+3)
     _=_ := by dsimp only [F,A,chi];ring
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
-
 
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
 open StrongCouplingCrossing WilsonDyadicGeometry WilsonLatticeWindows
@@ -1189,7 +1187,6 @@ theorem plateau_hard_forceCorrected_descent {K : ℝ} (hK : 24576≤K)
   rw [he,hLf]
   nlinarith only [hh',hr,hfp]
 
-
 /-- Actual local two-field comparison for a positive force-corrected action.
 The kernel is unchanged; the present error is the literal local chord energy. -/
 theorem local_forceCorrected_chord_comparison {K : ℝ} (hK : 24576≤K)
@@ -1358,7 +1355,6 @@ theorem local_forceCorrected_soft_comparison {K : ℝ} (hK : 24576≤K)
   have he (r : ℝ) : (K/4+12)*(4*r)=(K+48)*r := by ring
   rw [he] at h3
   exact h1.trans (add_le_add le_rfl h3)
-
 
 theorem localEnvelope_chord_comparison {K : ℝ} (hK : 24576≤K)
     {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)

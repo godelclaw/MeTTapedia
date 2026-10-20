@@ -172,7 +172,6 @@ lemma tentCorrelation_lower {n R : ℕ} (hR : R≤n+3) (hRtwo : 2≤R) :
   have he:=tentBoundary_eq n R
   nlinarith only [hb,hh,he]
 
-
 lemma sum_product (n : ℕ) (f : Fin 4 → ZMod (n+3) → ℝ) :
     (∑x : Site 4 n,∏μ : Fin 4,f μ (x μ))=∏μ : Fin 4,∑z : ZMod (n+3),f μ z := by
   simpa only [Fintype.piFinset_univ] using sum_prod_piFinset (univ : Finset (ZMod (n+3))) f
@@ -229,7 +228,6 @@ lemma window_pair_correlation_lower {n R : ℕ} (hR : R≤n+3) (hRtwo : 2≤R) (
   have hh:=mul_le_mul_of_nonneg_right h (sq_nonneg (tentMass n R))
   nlinarith only [hh]
 
-
 lemma tent_zero (n R : ℕ) : tent n R 0=(R : ℝ) := by
   unfold tent
   have hp (i : ℕ) (hi : i∈range R) : indicator n R (0+(i : ZMod (n+3)))=1 := by
@@ -249,7 +247,6 @@ lemma window_mass_pos {n R : ℕ} (hR : R≤n+3) (hRpos : 0<R) :
   exact pow_pos (by linarith only [hm,hp]) _
 
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
-
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
 open StrongCouplingCrossing
@@ -391,7 +388,6 @@ lemma normalizedWindow_interior_dist {n R : ℕ} (hR : 0<R) (l k : Link 4 n)
   exact h.trans hnear
 
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
-
 
 namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
 open StrongCouplingCrossing WilsonDyadicGeometry
@@ -774,5 +770,60 @@ lemma plateauRamp_mono_core {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (r : ℝ) :
 lemma plateauWindow_mono_core {n : ℕ} {P Q B : ℝ} (hPQ : P≤Q) (hB : 0<B) (x : Site 4 n) :
     plateauWindow n P B x≤plateauWindow n Q B x := by
   exact prod_le_prod (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_mono_core hPQ hB _)
+
+open StrongCouplingCrossing WilsonDyadicGeometry
+
+lemma sum_sites_exp_dist_le (n : ℕ) (c : Site 4 n) :
+    (∑x : Site 4 n,Real.exp (-dist ((c,0) : Link 4 n) (x,0)))≤exponentialVolumeBound 4 1 := by
+  have hp (x : Site 4 n) : Real.exp (-dist ((c,0) : Link 4 n) (x,0))≤
+      ∑μ : Fin 4,Real.exp (-dist ((c,0) : Link 4 n) (x,μ)) :=
+    single_le_sum (s:=(univ : Finset (Fin 4))) (f:=fun μ=>Real.exp (-dist ((c,0) : Link 4 n) (x,μ)))
+      (a:=0) (fun _ _=>(Real.exp_pos _).le) (mem_univ _)
+  have h:=sum_le_sum (fun x (_ : x∈(univ : Finset (Site 4 n)))=>hp x)
+  have he : (∑x : Site 4 n,∑μ : Fin 4,Real.exp (-dist ((c,0) : Link 4 n) (x,μ)))=
+      ∑l : Link 4 n,Real.exp (-dist ((c,0) : Link 4 n) l) :=
+    (Fintype.sum_prod_type (fun l : Link 4 n=>Real.exp (-dist ((c,0) : Link 4 n) l))).symm
+  rw [he] at h
+  have hb:=sum_exp_dist_le (n:=n) (by decide : 0<4) (a:=1) (by norm_num : (0:ℝ)<1) ((c,0) : Link 4 n)
+  simp only [neg_mul,one_mul] at hb
+  exact h.trans hb
+
+lemma exponentialVolumeBound_four_pos : 0<exponentialVolumeBound 4 1 := by
+  have he : Real.exp (-(1/4:ℝ))<1:=Real.exp_lt_one_iff.mpr (by norm_num)
+  have hd : 0<1-Real.exp (-(1/4:ℝ)):=sub_pos.mpr he
+  unfold exponentialVolumeBound
+  norm_num only [Nat.cast_ofNat]
+  positivity
+
+/-- A fixed physical stencil has a volume- and depth-independent original-root overlap. -/
+theorem scaled_local_weight_sum_le (n j : ℕ) (x : Link 4 (scaleIndex n j))
+    (f : Site 4 n → ℝ) (hf1 : ∀c,f c≤1) {R : ℝ}
+    (hsupport : ∀c,0<f c → dist x (scaleAnchor j (c,0))≤R*(2:ℝ)^j) :
+    (∑c : Site 4 n,f c)≤Real.exp (2*R)*exponentialVolumeBound 4 1 := by
+  by_cases hsome : ∃c : Site 4 n,0<f c
+  · obtain ⟨c0,hc0⟩:=hsome
+    have h0:=hsupport c0 hc0
+    have hp (c : Site 4 n) : f c≤Real.exp (2*R)*Real.exp (-dist ((c0,0) : Link 4 n) (c,0)) := by
+      by_cases hc : 0<f c
+      · have hs:=hsupport c hc
+        have hscaled : (2:ℝ)^j*dist ((c0,0) : Link 4 n) (c,0)≤(2:ℝ)^j*(2*R) := by
+          rw [←dist_scaleAnchor]
+          calc
+            _≤dist (scaleAnchor j ((c0,0) : Link 4 n)) x+dist x (scaleAnchor j ((c,0) : Link 4 n)):=dist_triangle _ _ _
+            _≤R*(2:ℝ)^j+R*(2:ℝ)^j:=add_le_add (by simpa only [dist_comm] using h0) hs
+            _=(2:ℝ)^j*(2*R):=by ring
+        have hnear : dist ((c0,0) : Link 4 n) (c,0)≤2*R:=
+          (mul_le_mul_iff_right₀ (pow_pos (by norm_num : (0:ℝ)<2) j)).mp hscaled
+        have he : 1≤Real.exp (2*R-dist ((c0,0) : Link 4 n) (c,0)):=
+          Real.one_le_exp_iff.mpr (sub_nonneg.mpr hnear)
+        rw [←Real.exp_add]
+        exact (hf1 c).trans (by simpa only [sub_eq_add_neg] using he)
+      · exact (le_of_not_gt hc).trans (by positivity)
+    calc
+      _≤∑c : Site 4 n,Real.exp (2*R)*Real.exp (-dist ((c0,0) : Link 4 n) (c,0)):=sum_le_sum (fun c _=>hp c)
+      _=Real.exp (2*R)*(∑c : Site 4 n,Real.exp (-dist ((c0,0) : Link 4 n) (c,0))):=by rw [mul_sum]
+      _≤_:=mul_le_mul_of_nonneg_left (sum_sites_exp_dist_le n c0) (Real.exp_pos _).le
+  · exact (sum_nonpos (fun c _=>le_of_not_gt (fun hc=>hsome ⟨c,hc⟩))).trans
+      (mul_nonneg (Real.exp_pos _).le exponentialVolumeBound_four_pos.le)
 
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
