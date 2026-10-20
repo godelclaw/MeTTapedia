@@ -219,6 +219,22 @@ evades this energy-only comparison, so it supplies neither a general
 renewal payment nor a singularity construction. The application is analytic,
 supported by exact covariance, norm and scaling checks.
 
+The [critical pair-control test](labs/README.md#critical-velocity-differences-and-the-cost-of-stochastic-coupling)
+uses actual velocity differences to remove uniform acceleration and the
+quadratic pressure pairing. The full nonlinear separation transport
+remains. Changing a spatially constant noise correlation moves terms
+between diffusion and the separation kernel without adding physical
+dissipation. An adaptive coupling can preserve both actual fluid marginals
+while changing their joint law; a regular unforced heat flow gives an
+exact, scale-dependent sampling failure. Retaining the joint density
+restores the observation, with a correction that loses uniform control
+in the tested stationary-law limit. Starting from product volume, a
+prescribed finite budget on the control's mixed second derivatives gives
+an exponential reconstruction bound on EVERY actual smooth periodic fluid prefix,
+independent of its strain or amplitude. Incompressibility removes the
+fluid's zeroth-order density compression. This pays one control-bridge
+obligation, while the actual nonlinear stretching-history price remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

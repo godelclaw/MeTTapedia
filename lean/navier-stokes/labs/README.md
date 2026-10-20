@@ -79001,3 +79001,279 @@ integration by parts, the family asymptotics and the physical conclusions
 are analytic arguments, not new Lean-certified theorems.
 
     python3 lean/navier-stokes/labs/gaussian_induction_energy.py
+
+## Critical velocity differences and the cost of stochastic coupling
+
+Velocity differences remove a common pressure acceleration, but their
+complete evolution still has to be paid. The structure-function approach
+is classical; see [Hill's exact second-order equations](https://arxiv.org/abs/physics/0209027).
+The fractional-seminorm viewpoint is also standard; see
+[Di Nezza--Palatucci--Valdinoci](https://arxiv.org/abs/1104.4345).
+The kernel constants and stochastic coupling examples below are derived
+explicitly. No novelty priority or arbitrary-data payment is asserted.
+
+### The actual critical pair balance
+
+On the period-2pi torus use normalized x,y volume and
+
+```text
+K_epsilon(z)=(2pi)^3 sum_(m in Z3) (|z+2pi m|^2+epsilon^2)^(-2),
+kappa_epsilon(k)=pi^2 exp(-epsilon|k|)/epsilon,
+w_epsilon(k)=pi^2[1-exp(-epsilon|k|)]/epsilon,
+delta_u=u(x)-u(y),
+F_epsilon=(1/2)integral K_epsilon(x-y)|delta_u|^2
+         =sum_k w_epsilon(k)|u_hat(k)|^2.
+```
+
+The multiplier follows by a Gaussian Laplace mixture of the kernel.
+For every actual smooth unforced NS prefix,
+
+```text
+F_epsilon_prime+nu D_sync=T_epsilon,
+D_sync=integral K_epsilon |grad u(x)-grad u(y)|^2 >=0,
+T_epsilon=(1/2)integral |delta_u|^2 delta_u.grad K_epsilon.
+```
+
+The complete pressure pairing vanishes by solenoidality and convolution;
+no assumption that the physical pressure is zero is made. Transport of
+the separation kernel is retained. Monotone multiplier convergence gives
+
+```text
+F_epsilon -> pi^2||Lambda^(1/2)u||_2^2,
+D_sync -> 2pi^2||Lambda^(3/2)u||_2^2.
+```
+
+Consequently this is the same critical observation whose growth was
+already tested on the actual pressure-free mixing family. It is not a
+new monotone stock. The complete source includes all interacting parents.
+
+### Changing noise correlation does not supply free dissipation
+
+Give two stochastic labels the actual drift u and diffusivity nu, with
+spatially constant cross-covariance C, `||C||op<=1`. The joint diffusion
+operator is
+
+```text
+nu[Delta_x+Delta_y+2 sum_ij C_ij partial_xi partial_yj].
+```
+
+Both marginals and product volume are preserved. Write
+`A_i=partial_i u(x)` and `B_j=partial_j u(y)`. The complete alternative
+description of the SAME viscous work uses
+
+```text
+D_C=integral K_epsilon[|A|^2+|B|^2-2 sum_ij C_ij A_i.B_j],
+H_C=integral |delta_u|^2 (I-sym C):Hess K_epsilon,
+D_C-H_C=D_sync.
+```
+
+Integration by parts gives the last identity component by component.
+It holds for every such C, including choices varying in time; no new
+physical evolution is obtained by selecting the correlation. Synchronous
+noise, C=I, makes H_C zero. For independent noise, C=0,
+
+```text
+D_ind=2pi^2||grad u||_2^2/epsilon,
+H_0=2 sum_k |k|^2 kappa_epsilon(k)|u_hat(k)|^2,
+D_ind-H_0=D_sync.
+```
+
+On every nonconstant smooth field the first two terms diverge with the
+SAME leading coefficient as epsilon tends to zero, although D_sync has
+a finite limit. Counting D_ind and discarding H_0 would manufacture an
+infinite dissipation even on a regular heat flow. Their difference must
+be taken before the limit.
+
+A six-dimensional Fourier fixture retains the full actual NS tangent of
+`u=(cos y+cos z,0,cos x-sin x cos y)` at `nu=2/3`. Its canonical pressure
+has twelve modes. With the positive kernel
+`5+cos z1+cos z2+cos z3+cos(z1+z2)`, direct integration gives
+
+```text
+T=-1/8, pressure work=0,
+D_ind=20, H_0=7/4, D_sync=73/4, F_prime=-295/24.
+```
+
+All nine cross-direction corrections and every generated tangent mode
+are retained. The pressure cancels from this observation, rather than
+being removed from the underlying fluid equation.
+
+### An adaptive coupling has correct marginals and a different joint law
+
+Consider the exact actual unforced, globally regular solution
+
+```text
+u(t,x)=exp(-nu t)(sin x3,cos x3,0), p=0, nu>0.
+```
+
+Correlate only the labels' third noises, with
+`theta(x,y)=sigma cos(x3-y3)`, `|sigma|<1`. Each one-particle generator
+is still `u.grad+nu Delta`; each uniform marginal is preserved. Product
+volume is generally not preserved: at joint density one its derivative
+is `2nu sigma cos(x3-y3)`. Starting from product volume, the sampled
+`|delta_u|^2/2` has initial derivative `-2nu-nu sigma`, whereas the actual
+product observation has derivative `-2nu`.
+
+There is also an exact all-time joint law. Set
+
+```text
+0<a<1, sigma=2a/(1+a^2), r=x3-y3,
+q_a(r)=(1-a^2)/(1-2a cos r+a^2).
+```
+
+This density has unit mass and uniform marginals. It is stationary for
+the coupled labels because `(1-sigma cos r)q_a` is constant and u3=0.
+Its initial joint law is q_a, not product volume; these two experiments
+must not be identified. Their physical fluid is exactly the same.
+
+The unweighted pair observation under q_a is only `1-a` times the product
+observation. For the actual regularized critical observer, let
+`b=exp(-epsilon)`. An exact product-of-Poisson-kernels calculation gives
+
+```text
+F_epsilon^(q_a)/F_epsilon=(1-a)/(1-a b).
+```
+
+For fixed a the ratio tends to one as epsilon tends to zero. If instead
+`a=1-(1-b)^2`, the ratio is
+`(1-b)/[1+(1-b)-(1-b)^2]`, tending to zero while the actual critical stock
+is positive. These limits do not commute. This is an actual regular-flow
+counterexample to forgetting the joint law when changing the sampling
+scale, not a fluid singularity or renewed physical dissipation.
+
+Exact reconstruction restores the original observation:
+
+```text
+integral_product observation=E_(q_a)[observation/q_a],
+sup 1/q_a=(1+a)/(1-a).
+```
+
+The required correction loses a uniform cap in the tested limit.
+A controller must prove joint-law preservation or retain the full law
+and its correction. Correct individual marginals do not supply that proof.
+This does not rule out a control estimate that actually pays its defects.
+
+### One original sampling budget pays joint reconstruction
+
+The joint-law defect has a positive arbitrary-fluid repair. Let u be ANY
+actual smooth solenoidal periodic fluid prefix, at any amplitude. Choose
+a smooth Markov cross-covariance `C(t,x,y)` with `||C||op<1`. Start the
+two labels from product volume, `q(0,x,y)=1`. Their actual joint density
+can be constructed using independent Brownian motions B and W:
+
+```text
+dX=u(t,X)dt+sqrt(2nu)dB,
+dY=u(t,Y)dt+sqrt(2nu)[C(t,X,Y)^T dB
+                    +(I-C(t,X,Y)^T C(t,X,Y))^(1/2)dW].
+```
+
+The second marginal's covariance is exactly I, and the cross-covariance
+is C. On each fixed smooth prefix compactness and strict admissibility
+give smooth elliptic coefficients and a classical joint density. It
+satisfies
+
+```text
+q_t+u(x).grad_x q+u(y).grad_y q
+ =nu(Delta_x+Delta_y)q
+  +2nu sum_ij partial_xi partial_yj(C_ij q).
+```
+
+The velocity remains the same physical unforced fluid; this is an
+auxiliary sampling equation. These couplings realize the actual
+one-particle laws. They are not identified with a common-noise material
+flow preserving volume path by path. A covector or deformation formula
+using that stronger structure would need its own identification theorem.
+The present consumer is the positive pair observation above.
+Expanding the right side retains first
+derivatives of C and the zeroth-order coefficient
+
+```text
+c_C=2nu sum_ij partial_xi partial_yj C_ij.
+```
+
+The fluid contributes NO zeroth-order compression: both actual drifts
+are solenoidal. Prescribe a nonnegative continuous control bound g before the unknown
+future solution, with `|c_C|<=g(t)` and `integral_0^H g<=B0<infinity`.
+This must follow from the chosen control design, rather than an assumption
+on unknown future derivatives of u. The compact parabolic comparison
+principle gives, on EVERY such prefix,
+
+```text
+G(t)=integral_0^t g,
+exp(-G(t))<=q(t,x,y)<=exp(G(t)),
+sup 1/q(t)<=exp(B0).
+```
+
+The diffusion matrix is positive semidefinite. At a density extremum its
+second-order term has the required sign, and all first-order terms vanish.
+The constant barriers `exp(-G)` and `exp(G)` are a subsolution and a
+supersolution because `-g<=c_C<=g`. The estimate is independent of the
+fluid's speed, strain, pressure and interacting-parent amplitudes.
+For each fixed smooth strictly admissible covariance the SDE and density
+are classical on the available prefix; these same bounds are uniform
+over a family approaching a degenerate covariance.
+
+Thus every positive pair observation O has the two-sided transfer
+
+```text
+exp(-B0) integral_product O <= E_q O <=exp(B0) integral_product O,
+integral_product O=E_q[O/q].
+```
+
+This also applies to the positive critical kernel and its viscous cost,
+uniformly in epsilon when B0 is uniform. At a joining time carry the
+actual q and spent G; the remaining budget `B0-G` is nonnegative and
+receives no fresh allocation. These bounds control observation
+reconstruction. They do not pay nonlinear fluid work. The same density
+estimate applies to forced incompressible drifts; the unforced-specific
+estimate must still enter through the actual fluid equation and flux.
+
+For the tested `theta=sigma cos r`, product initial volume gives the
+uniform bound `B0=2nu|sigma|H`, even as sigma approaches one. The stationary
+law q_a cannot be substituted as a free reached state: attaining its
+minimum requires `G>=log((1+a)/(1-a))`. This diverges as a tends to one.
+The small-observation construction changed its initial joint law; the
+positive comparison bound excludes that loss of a uniform reconstruction
+constant from the original product law within a fixed budget.
+
+Changing scales exposes the next obligation. A control
+`theta=sigma cos(Nr)` over duration `c/N^2` has reconstruction charge
+`2nu|sigma|c`, independent of N. An infinite sequence of comparable
+critical sampling episodes cannot simply be granted fresh budgets.
+No bound on the total charge needed to follow arbitrary dangerous fluid
+histories has been derived from the fluid's initial datum.
+
+### Continuation, forcing and the remaining obligation
+
+A uniform original-data price
+`integral T_epsilon<=B_*+eta nu integral D_sync`, with fixed `0<=eta<1`
+and `B_*=B_*(u0,nu,H)` finite independently of epsilon and of the unknown prefix,
+would pay the limiting critical viscous history. It feeds the existing
+critical-history gradient estimate described above, in the original
+mean-zero Galilean frame. This is a sufficient
+target; equivalence to the current signed pressure-history price is not
+asserted. The stochastic coupling identities do not establish B_*.
+
+For a force f the exact extra term is
+`2 sum_k w_epsilon(k) Re(u_hat(k)^* f_hat(k))`. Zero total kinetic force
+work does not remove it. On equal-energy carrier pairs of radii 3,4,5,
+`f=(Lambda-4)u` has zero kinetic work but strictly positive critical work
+`2pi^2 A^2`. This is a force diagnostic, not an unforced history.
+It makes the missing term explicit for energy-conserving modified models.
+
+For the actual NS dilation `u_N(t,x)=N v(N^2 t,Nx)`, with positive integer N
+on the fixed normalized
+torus, `F_epsilon(u_N)=N^3 F_(N epsilon)(v)`; the complete nonlinear source
+and viscous cost both scale by N^5. The scale-doubled subspace retains
+the full NS problem. Neither averaging nor a different noise correlation
+has produced a strict reduction.
+
+`critical_pair_coupling.py` checks the complete six-variable pair identity,
+all matrix correlations, the Gaussian-mixture multiplier, exact singular
+cancellation, actual heat solution, joint-density equations, stationary
+Poisson law, contour coefficients, noncommuting limits, reconstruction,
+force diagnostic, density barriers, carried control budget and dilation. Integration by parts, SDE construction,
+general Fourier/limit arguments and continuation remain analytic, not
+new Lean-certified theorems. The arbitrary-data R3/T3 price remains open.
+
+    python3 lean/navier-stokes/labs/critical_pair_coupling.py
