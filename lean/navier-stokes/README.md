@@ -130,6 +130,18 @@ permits summable costs; it does not exclude an arbitrary unforced cascade
 or pay the remaining continuation diagnostic. The estimate is analytic,
 with exact probe and full nonlinear tangent checks, not newly Lean-certified.
 
+The [full-dissipation reconstruction](labs/README.md#full-dissipation-gives-an-exact-physical-history-reconstruction)
+is now the working signed-history target. The previous sufficient observer
+used half the physical geometric dissipation. Using all of it gives an
+exact reconstruction of the actual density and a less demanding unpaid
+positive-history term. A local unforced example distinguishes the two
+diagnostics, while the strongest forced test remains an obstruction to
+energy-only payment at full dissipation. An original-data price for the
+new term would control both the vorticity integral and gradient energy,
+with explicit constants for the existing continuation consumers. That
+price remains open. These identities and tests are analytic with exact
+algebra checks, not a new Lean-certified regularity result.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

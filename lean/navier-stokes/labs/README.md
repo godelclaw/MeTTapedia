@@ -77402,3 +77402,242 @@ Run `python3 -O labs/unforced_parent_transition.py`. The Gaussian identities,
 full Fourier tangent, account slack and transition exponents are exact
 finite checks. The continuum pairing, history inequalities and endpoint
 application above remain analytic arguments.
+
+## Full dissipation gives an exact physical history reconstruction
+
+`full_dissipation_history.py` checks a refinement of the sufficient history
+target. The earlier observers used half of the actual geometric
+dissipation. The bounded-carrier pressure proof does not need the unused
+half, so the working target now uses the ENTIRE physical cost. This
+retains the same actual unforced flows and gives a less demanding signed
+history estimate with the same continuation conclusion. The estimate
+itself remains OPEN. All new PDE implications here are analytic, not
+newly Lean-certified.
+
+### Reconstruction from the original density
+
+Fix nu>0, a prescribed H>0 and delta=H^(-2). Keep the original Qian
+density rho, its nonnegative cost mu_delta and the exact bounded policy
+decomposition u=b+c from above. Let P_u(t,s) be the positive scalar
+propagator of the SAME actual fluid and viscosity. Define
+
+```text
+z(t)=P_u(t,0)rho0,                  L_u z=0,
+L_u Y_b=-b.grad p/(sqrt(2)nu),      Y_b(0)=0,
+L_u Xi_1=-c.grad p/(sqrt(2)nu)-mu_delta, Xi_1(0)=0.
+```
+
+The actual unforced balance `L_u rho=-u.grad p/(sqrt(2)nu)-mu_delta`
+now gives the EXACT reconstruction
+
+```text
+rho=z+Y_b+Xi_1.
+```
+
+The difference solves the homogeneous scalar equation with zero initial
+data. Classical uniqueness on each smooth prefix proves the equality;
+this is not a reconstruction of arbitrary auxiliary controls as a fluid.
+The full pressure, current geometry, shared phases and generated parents
+remain those of the original u. In particular c is not assumed to solve
+an independent unforced equation.
+
+For comparison define `L_u Z_mu=mu_delta`, Z_mu(0)=0. Positivity of the
+propagator gives Z_mu>=0. For the observer using a fraction theta of
+the cost,
+
+```text
+L_u Xi_theta=-c.grad p/(sqrt(2)nu)-theta mu_delta,
+Xi_theta=Xi_1+(1-theta)Z_mu,
+rho=z+Y_b+Xi_theta-(1-theta)Z_mu.
+```
+
+For 0<=theta<=1 the earlier maximum-principle inequality is valid. At
+theta=1 no nonnegative surplus is charged to the residual. The half-cost
+target therefore implies the full-cost target; the converse has not
+been established. No original-data bound for the positive potential
+Z_mu is proved here. Taking theta>1 would leave an additional positive
+term in the physical reconstruction, requiring another estimate.
+
+Changing the bounded carrier is a different operation. At the SAME cost
+fraction, the full-cost lag and policy fields still satisfy
+`Xi_lag,1=Xi_policy,1+Y_d`, with the same already paid d=beta c_lag.
+Thus their prices differ by the previous original-data allowance.
+This does not establish equivalence between different cost fractions.
+
+All fields are carried across seams. For example,
+
+```text
+Xi_1(t)=P_u(t,s)Xi_1(s)
+       +integral_s^t P_u(t,r)[-c.grad p/(sqrt(2)nu)-mu_delta](r)dr.
+```
+
+The inherited signed field, actual recent velocity history and cumulative
+paid Y_b cost remain. Delta and the original-data constants are fixed
+from the original H throughout; there is no fresh initial account on
+re-entry to a moderate-speed regime.
+
+### The sufficient constants match actual continuation quantities
+
+Let
+
+```text
+A0=||omega0||_infty+M0^2/(2sqrt(2)nu),
+J_b(0)=C_D B_* E0/(2nu^3), B_*=2A.
+```
+
+Positivity and the maximum principle give `0<=z<=A0`. Suppose the
+following ORIGINAL-DATA price is established uniformly on every actual
+same-datum smooth prefix S<=H:
+
+```text
+integral_0^S ||(Xi_1)_+(t)||_infty dt <=B_star(u0,nu,H).    [OPEN]
+```
+
+The current concrete candidate is B_star=C_phys,D Q0 with the previous
+original-data Q0, now for Xi_1 rather than the stronger half-cost
+observer. This is a proposed estimate, not the definition of B_star by
+an unknown future integral. Set
+
+```text
+K_rho=H A0+J_b(0)+B_star.
+```
+
+The exact reconstruction and the existing causal pressure bank imply
+
+```text
+integral_0^S ||rho(t)||_infty dt <=K_rho,
+integral_0^S ||omega(t)||_infty dt <=K_rho+1,
+integral_0^S ||u(t)||_infty^2 dt <=2sqrt(2)nu K_rho.
+```
+
+The fixed regularizer costs H sqrt(delta)=1, with no delta->0 limit.
+For E(t)=||u||_2^2 and D(t)=||grad u||_2^2 the full momentum equation,
+pressure cancellation and Young's inequality give
+
+```text
+D'+nu||Delta u||_2^2 <=||u||_infty^2 D/nu,
+D(t)<=D0 exp(2sqrt(2)K_rho).
+```
+
+On R3 the vorticity bound has the quantifiers of
+`WholeSpaceViscousFlow.hasNSEvolution_of_vorticityIntegral_bound` in
+`MettapediaNS.WholeSpaceNSBlowup`: one G for every same-datum prefix
+S<=H and every t in that prefix. Nonnegativity bounds its shorter time
+integrals by the full-prefix estimate. Its official-statement consumer
+is `WholeSpaceOfficial.wholeSpaceStatementA_of_vorticityIntegral_bound`.
+For nonpositive H the formal prefix condition is empty; the construction
+uses H>0. Only positive viscosity is claimed here.
+
+For the torus, fix the zero-mean Galilean frame from the ORIGINAL datum
+if needed. For normalized period-2pi physical variables set
+`U(t,x)=u(t,2pi x)/(2pi)` on the unit torus, with viscosity nu/(2pi)^2.
+The corresponding pressure is `p_new(t,x)=p(t,2pi x)/(2pi)^2`.
+Parseval and `(1+|k|)^2<=2(1+|k|^2)` give, for EVERY finite Fourier set F,
+
+```text
+velocityEnergy 1 F (U_hat(t))
+ <=2[E0+D0 exp(2sqrt(2)K_rho)]/(2pi)^2.
+```
+
+This is the order-one quantity required by
+`FourierTameContinuation.exists_tameSolutionOn_of_orderOne`. Its realness,
+solenoidality, mean-zero and finite initial higher-order energy hypotheses
+remain those of the existing consumer. These are analytic sufficient
+connections to certified endpoints, not new Lean proofs of the physical
+payment or its identifications.
+
+Xi_1 is still signed, not a nonnegative reserve. Its negative part is
+already controlled by `Xi_1>=-z-Y_b`; its positive history is the missing
+estimate. For the actual policy carriers, spatial integration also gives
+`integral Xi_1=R_delta(t)-R_delta(0)<=0`. Their L2 regularity justifies
+the whole-space flux cancellations at fixed delta. A nonpositive mean
+does not bound the positive peaks needed above.
+
+### The fraction changes a real local history measurement
+
+Use the COMPLETE periodic datum u0=12U_-1 at nu=1, H=10 and delta=1/100,
+and choose b=0 for this local comparison. At the earlier nonzero-vorticity
+receiver x=-pi/4,y=0,sin z=1/10,cos z>0, the full source calculation gives
+
+```text
+-u0.grad p0/sqrt(2)-mu_delta(u0)/2 >26,
+-u0.grad p0/sqrt(2)-mu_delta(u0)   <-64.
+```
+
+Rational enclosures of the square roots prove both strict signs.
+Classical local unforced NS existence and scalar differentiability from
+zero initial data give a genuine short interval on which Xi_half at this
+point is positive and Xi_1 at this point is negative, along the SAME
+actual unforced history. The entire physical diffusion cost is retained.
+This is a pointwise history comparison with b=0. It neither proves global
+negativity of Xi_1 nor asserts activation of the bounded policy below its
+speed threshold, and it does not refute a Q0 price.
+
+### Full dissipation does not make the energy-only relaxation valid
+
+The stronger forced test survives the full cost. At the same receiver
+for aU_-1 put `y=sqrt(1+100delta/a^2)>=1`. Its exact magnitude cost is
+
+```text
+A_delta=a(449y^2-299)/(10y^3)<=22a.
+```
+
+The uniform bound follows from the positive-square identity
+
+```text
+220y^3-449y^2+299
+ =220(y-449/330)^2(y+449/660)+7164451/326700 >0.
+```
+
+Together with the exact pressure lower bound and geometric cost this
+gives, at a=20 and nu=1, for EVERY delta>0,
+
+```text
+-u.grad p/sqrt(2)-mu_delta >382sqrt(2)-440>100.
+```
+
+The receiver vorticity is nonzero, so the denominators stay bounded away
+from zero nearby. The sources are uniformly continuous in those local
+fluid jets for delta>=0, including their limit at delta=infinity. One
+common neighborhood and short time interval retain a positive margin.
+
+Choose the localization radius and short actual unforced reference
+interval in the earlier zero-net-work construction to preserve this
+stronger margin. Its uniform L1 source and Gaussian argument, and all
+inherited-memory bounds, remain valid at full cost. The resulting smooth
+preterminal FORCED history can therefore have infinite positive Xi_1
+cost as well as the earlier half-cost divergence, while obeying the exact
+kinetic-energy law and finite absolute kinetic forcing work. No terminal
+force-hypothesis match to an imported theorem is asserted.
+
+For that forced fluid, the actual reconstruction has an EXTRA field:
+`rho=z+Y_b+Xi_1+Y_force`, where
+`L_u Y_force=omega.curl f/sqrt(|omega|^2+delta)+u.f/(sqrt(2)nu)`.
+Zero net kinetic work does not remove it. The rapid-reset obstruction
+for arbitrary hidden unforced parents still applies; the constructed
+forced history has not become an unforced one.
+
+The same defect accounting applies to a solenoidal modified nonlinearity
+N_tilde: write `R=N_tilde(u)-N(u)` in the full canonical momentum
+equation. Even if both nonlinearities conserve kinetic energy, so that
+`integral u.R=0`, the actual density balance still contains
+`omega.curl R/sqrt(|omega|^2+delta)+u.R/(sqrt(2)nu)`.
+This is the retained residual when testing an energy-preserving model
+such as [Tao's averaged equation](https://arxiv.org/abs/1402.0290).
+Energy cancellation alone does not justify deleting that residual from
+the physical reconstruction. For the actual unforced equation R=0,
+but the required signed-history price must still be proved.
+
+The full-cost target continues to retain the complete nonlinear recent
+source and its generated-parent renewal. Under whole-space NS doubling,
+rho,Y_b,Xi_1
+scale by four, time by one quarter and the prescribed delta by sixteen.
+The history cost stays critical. This refinement supplies no new
+arbitrary-data cancellation that defeats averaged blowup models; the
+unforced signed-history price remains the central missing estimate.
+
+Run `python3 -O labs/full_dissipation_history.py`. The actual local norm
+balance, full Fourier pressure, strict source signs, uniform diffusion
+bound and consumer constants have exact finite checks. Parabolic
+identification, short physical histories, the forced concatenation and
+the continuation implications remain analytic arguments.
