@@ -98,6 +98,14 @@ work there still needs an allowance when its complete history is retained.
 The original-data lag caps the leading activation in this short-time test;
 controlling the subsequent change of the nonlinear source remains open.
 
+The [causal pressure bank](labs/README.md#a-causal-pressure-bank-and-the-high-speed-renewal-problem)
+bounds the time-integrated absolute maximum of a bounded carrier's actual
+pressure corrector. One original-data bank pays all moderate-speed episodes
+and the heat propagation of past states, including repeated returns.
+The remaining recent-history diagnostic is active above a fixed
+original-data speed budget. It is equivalent to the previous unpaid
+diagnostic up to an explicitly paid corrector; its complete payment is open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

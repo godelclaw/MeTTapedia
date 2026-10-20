@@ -5,6 +5,7 @@ The diffusion, Lorentz, BMO and div--curl estimates are analytic in
 README.md and reuse classical results. Finite checks do not certify
 those functional estimates. Full NS pressure and generated modes are
 retained in the algebra; no truncated evolution is performed.
+Causal norm-duality and bounded-policy arguments are also analytic.
 """
 
 import json
@@ -52,6 +53,8 @@ def nash_and_occupation():
         'occupation_bound': '||W||_(3,infinity)<=C_R3/nu; ||W-(S-t)||_(3,infinity)<=C_T3/nu',
         'uniform_in': ['drift size', 'drift derivatives', 'horizon', 'observation path', 'mollifier'],
         'scope': 'constants and scalar algebra checked; PDE smoothing and function-space estimates analytic',
+        'signed_extension': 'the same bound holds for signed sources with L1 norm at most one on each time slice',
+        'signed_torus_mean': 'subtract mean W(s)=integral_s^S integral phi(t), which need not equal S-s',
     }
 
 
@@ -278,6 +281,56 @@ def generated_activation_constants():
     }
 
 
+def causal_policy_bank():
+    """Scalar checks for a causal payment using the SAME physical pressure."""
+    C, B, nu = s.symbols('C B nu', positive=True)
+    E0, E, spent, tail = s.symbols('E0 E spent tail', nonnegative=True)
+    J0 = C*B*E0/(2*nu**3)
+    J = C*B*E/(2*nu**3)
+    bank = J0-spent
+    zero(bank-J-(J0-J-spent),
+         'the signed-observer estimate makes the remaining causal bank nonnegative')
+    zero((bank-tail)-(J0-(spent+tail)),
+         'existing corrector and cumulative expenditure compose without reset')
+    chi, u, head = s.symbols('chi u head', real=True)
+    low = chi*u+(1-chi)*head
+    high = (1-chi)*(u-head)
+    transfer = chi*(u-head)
+    zero(low+high-u, 'bounded policy preserves the full physical velocity')
+    zero(low-head-transfer, 'policy differs from the lagged carrier by one bounded field')
+    zero((u-head)-high-transfer, 'old and new unpaid carriers have the same bounded difference')
+    x = s.symbols('x', real=True)
+    weight = 1-3*x*x+2*x**3
+    zero(weight-(1-x)**2*(1+2*x), 'nonnegative cutoff on its transition interval')
+    zero(1-weight-x*x*(3-2*x), 'nonnegative complementary cutoff')
+    for endpoint, expected in [(0, 1), (1, 0)]:
+        zero(weight.subs(x, endpoint)-expected, 'temporal cutoff endpoint')
+        zero(s.diff(weight, x).subs(x, endpoint), 'cutoff has no endpoint derivative jump')
+    pressure, cost = s.symbols('pressure cost', real=True)
+    root = s.symbols('root', positive=True)
+    old_source = -(u-head)*pressure/root-cost/2
+    new_source = -high*pressure/root-cost/2
+    transfer_source = -transfer*pressure/root
+    zero(old_source-new_source-transfer_source,
+         'old and policy diagnostics differ by exactly the paid causal corrector')
+    threshold, speed, D = s.symbols('threshold speed D', nonnegative=True)
+    zero(speed*D-threshold*D-(speed-threshold)*D,
+         'layer-cake decomposition on the high-speed time set')
+    return {
+        'causal_corrector': 'L_u Y_b=-b.grad p/(sqrt(2)nu), Y_b(0)=0',
+        'signed_duality_payment': 'integral_0^S ||Y_b(t)||_infty dt<=C_D*B*(E0-E(S))/(2nu^3)',
+        'remaining_bank': 'C_D*B*E0/(2nu^3)-integral_0^t ||Y_b||_infty >= C_D*B*E(t)/(2nu^3)>=0',
+        'cutoff': 'A=M_lag fixed from original data; chi(M/A)=1 for M<=A and 0 for M>=2A',
+        'bounded_carrier': 'b=chi*u+(1-chi)*b_lag, ||b||_infty<=2A',
+        'unpaid_carrier': 'c=(1-chi)*c_lag, retaining the full recent nonlinear source',
+        'diagnostic_equivalence': 'Xi_old=Xi_policy+Y_d, d=chi*c_lag, ||d||_infty<=3A',
+        'resource_bound': 'policy and old positive-peak prices differ by at most a fixed original-data multiple of Q0',
+        'memory': 'carry Y_b, Xi, actual recent state and cumulative spending; never reset at re-entry',
+        'unpaid': 'the signed high-speed recent history, over all compatible actual continuations',
+        'scope': 'scalar identities checked; signed-test norm duality, causal PDE and nonnegativity theorem analytic',
+    }
+
+
 def main():
     reserve_slack()
     print(json.dumps({
@@ -290,6 +343,7 @@ def main():
         'lagged_heat_carrier': aged_carrier(),
         'causal_recent_diagnostic': causal_recent_diagnostic(),
         'generated_activation': generated_activation_constants(),
+        'causal_policy_bank': causal_policy_bank(),
         'formal_status': 'analytic partial physical payment with exact fixtures; no new Lean theorem',
     }, indent=2))
 

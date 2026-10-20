@@ -76821,3 +76821,202 @@ Fourier outputs. No assumption that the recent window becomes dynamically
 empty, or that initial symmetry persists, is made.
 
     python3 lean/navier-stokes/labs/recent_peak_pressure.py
+
+## A causal pressure bank and the high-speed renewal problem
+
+The bounded-carrier estimate has a stronger causal consumer. It pays
+the time-integrated absolute spatial maximum of the resulting pressure
+corrector, not just its pairing with a single positive observation.
+This permits a policy that removes all moderate-speed episodes from the
+unpaid source, including arbitrarily many returns to that regime.
+The underlying fluid, pressure, phases and generated parents remain
+unchanged. The extension is analytic with exact scalar checks in
+`occupation_pressure_parent.py`, not newly Lean-certified.
+
+### Signed observations give an actual causal payment
+
+Let b(t,x) be any spatially solenoidal carrier along the actual smooth
+unforced fluid, with `||b(t)||_infty<=B_*`. Require B_* to be fixed from
+the original data and prescribed parameters. The carrier may be chosen
+causally from the current fluid and its actual past; it is not asserted
+to solve an independent NS equation. Define
+
+```text
+L_u=partial_t+u.grad-nu Delta,
+L_u Y_b=-b.grad p/(sqrt(2)nu), Y_b(0)=0,
+J_b(t)=C_D B_* E(t)/(2nu^3), E(t)=||u(t)||_2^2.
+```
+
+On every available smooth prefix S, the estimate is
+
+```text
+integral_0^S ||Y_b(t)||_infty dt <=J_b(0)-J_b(S).
+```
+
+To prove it, allow SIGNED smooth adjoint sources phi with
+`||phi(t)||_1<=1`. The preceding occupation proof still applies: its
+near-age L1 bound uses absolute values and the far-age smoothing bound
+uses only the source's L1 norm. On the normalized torus subtract
+`m(t)=integral phi(t)` inside the propagator. Then
+`||phi(t)-m(t)||_1<=2`, and the occupation mean is
+`integral_t^S m(s)ds`, rather than S-t. Solenoidality removes this mean
+from the pressure pairing exactly. The same weak-L3 constant therefore
+works for signed sources.
+
+Linear duality and the full signed pressure estimate give
+
+```text
+|integral_0^S integral phi Y_b|
+ =|1/(sqrt(2)nu) integral_0^S integral p b.grad W_phi|
+ <=C_D B_*/nu^2 integral_0^S ||grad u||_2^2
+ =J_b(0)-J_b(S).
+```
+
+On a smooth prefix, measurable near-maximizers of |Y_b| and their signs
+can be approximated by these tests while preserving the slice L1 bound.
+This identifies the norm `integral ||Y_b||_infty`, including motion of
+the observation. The supremum here evaluates a norm; it does not define
+the original-data allowance by an uncontrolled future supremum.
+
+In particular there is a genuinely nonnegative CAUSAL reserve
+
+```text
+R_b(t)=J_b(0)-integral_0^t ||Y_b(s)||_infty ds
+                 >=J_b(t)>=0.
+```
+
+Its initial value is finite from the original datum. Nonnegativity follows
+from the proved operator estimate and actual energy identity, rather than
+from declaring an expenditure ledger nonnegative. For every compatible
+continuation it pays the remaining corrector cost without another initial
+allocation. At a seam carry Y_b(s), the actual fluid history and the
+cumulative expenditure. In general the old Y_b field can persist after
+its source changes, so neither Y_b nor R_b is reset there.
+
+### A bounded policy pays every moderate-speed return
+
+Retain the original-data lag ell0 and old-state carrier b_ell0 above.
+Set `A=M_ell0>=M0=||u0||_infty`, using its fixed original-data formula,
+and `M(t)=||u(t)||_infty`. Prescribe a continuous cutoff chi(z) in [0,1],
+equal to one for z<=1 and zero for z>=2. For example, on 1<z<2 put s=z-1
+and `chi=1-3s^2+2s^3`. The zero datum is treated separately by uniqueness.
+Define the EXACT decomposition
+
+```text
+beta(t)=chi(M(t)/A),
+b_policy=beta u+(1-beta)b_ell0,
+c_policy=u-b_policy=(1-beta)c_ell0.
+```
+
+Beta is spatially constant, so both carriers remain solenoidal. When
+beta is nonzero, M(t)<=2A. Thus, for every actual history,
+
+```text
+||b_policy(t)||_infty<=B_*=2A.
+```
+
+B_* is chosen from the ORIGINAL data, without tuning A to observed future
+maxima. No assumption that the actual speed stays below 2A is made: at
+higher speeds the policy uses the bounded
+heat-propagated past state. The policy selects an auxiliary decomposition;
+it applies no force and does not modify the physical velocity. No time
+derivative of beta or independent evolution equation for either carrier
+is used in the estimate.
+
+One R_b account therefore pays the full causal pressure corrector of this
+policy, throughout every moderate-speed episode and every later return.
+There is no fresh energy allowance at each return. The residual observer is
+
+```text
+L_u Xi_policy=-c_policy.grad p/(sqrt(2)nu)-mu_delta/2,
+Xi_policy(0)=0, delta=H^(-2).
+```
+
+The same physical rho balance and maximum principle give the continuation
+contract
+
+```text
+integral_0^S ||omega(t)||_infty dt
+ <=H A0+1+J_b(0)+integral_0^S ||(Xi_policy)_+(t)||_infty dt.
+```
+
+The last original-data payment remains OPEN. Before the first time
+M(t)>A its source is just -mu/2, hence Xi_policy<=0. During any later
+moderate-speed interval its positive spatial maximum cannot increase.
+Existing positive memory can nevertheless persist and contribute to the
+time integral; it is carried through that interval, not erased on re-entry.
+In particular, a new initial-time pressure burst that never leaves this
+speed regime does not test the remaining source.
+
+### The original payment problem is preserved exactly
+
+This policy does not omit histories that were unpaid in the previous
+contract. Put
+
+```text
+d=beta c_ell0=b_policy-b_ell0,
+||d||_infty<=3A,
+L_u Y_d=-d.grad p/(sqrt(2)nu), Y_d(0)=0.
+```
+
+The same bounded-carrier theorem pays `integral ||Y_d||_infty`. Linearity
+on the SAME actual u gives the exact reconstruction
+
+```text
+Xi_ell0=Xi_policy+Y_d.
+```
+
+Consequently the two positive-peak costs differ by at most the paid
+`J_d(0)`. Since A=M_ell0, with the previous Q0,
+
+```text
+J_d(0)<= (3C_D/2)M_ell0 E0/nu^3 <=(3C_D/2)Q0.
+```
+
+A universal original-data Q0 price for either diagnostic therefore gives
+one for the other after changing a fixed domain constant. The candidate
+has not been weakened by dropping the difficult behavior. All signed
+corrector fields and the actual recent fluid history are retained; their
+norm bounds alone do not reconstruct a different fluid.
+
+The exact unpaid source now contains
+
+```text
+c_policy=(1-beta)[h N(u(t))-K_R(t)], h=min(t,ell0),
+K_R=integral_0^h(h-s)exp(nu s Delta)R_N(t-s)ds.
+```
+
+Thus the nonlinear return, signed viscous commutator and current pressure
+must be controlled on the high-speed histories. They have not been
+estimated independently or made source-free by changing the policy.
+
+### An absolute fallback exposes the critical tail
+
+Discarding the favorable signed correlations gives only the sufficient
+future quantity
+
+```text
+integral ||(Xi_policy)_+||_infty
+ <= C_D/nu^2 integral_(M>A) [M(t)+A] D(t)dt.
+```
+
+The A term is paid by the original energy law. For the fixed threshold
+m=A, define the actual dissipation tail of this SAME prefix by
+`T_S(a)=integral_{0<t<S,M(t)>a}D(t)dt`. Layer-cake integration gives
+
+```text
+integral_(M>m) M D =m T_S(m)+integral_m^infinity T_S(a)da.
+```
+
+Energy bounds the first term, but does not supply an integrable tail rate
+uniform over all same-datum prefixes. This weighted loss is the earlier
+critical-norm fallback, not a finite allowance obtained by renaming it.
+A signed pressure/geometric payment could still be better; failure of an
+absolute tail estimate would not refute that signed route.
+
+All changes use actual solenoidal carriers, full physical pressure and the
+same viscous diffusion. Modified or forced equations retain their extra
+curl/work defects and any change to the energy identity; this partial
+bank alone does not exclude those dynamics. No new Lean declarations,
+axioms, stochastic-control identification or general reduction framework
+is introduced.
