@@ -79277,3 +79277,433 @@ general Fourier/limit arguments and continuation remain analytic, not
 new Lean-certified theorems. The arbitrary-data R3/T3 price remains open.
 
     python3 lean/navier-stokes/labs/critical_pair_coupling.py
+
+## Joint entropy pays density gradients but not an unchecked pressure norm
+
+The joint-density bridge has a complete nonnegative entropy reserve.
+Its direct pressure estimate must still pass the singular-kernel test.
+The calculation below retains an actual global regular flow, its genuine
+joint law from product initial volume, and the complete pressure increment.
+It then selects a volume-preserving material-noise repair with an exact
+physical covector equation. No arbitrary-data regularity bound is asserted.
+
+### One original account pays the full density Fisher cost
+
+Keep the preceding smooth periodic actual fluid prefix and joint density
+q, with q0=1, normalized product volume and
+
+```text
+A=[[I,C],[C^T,I]],
+c_C=nu div div A=2nu sum_ij partial_xi partial_yj C_ij,
+|c_C|<=g(t), G(t)=integral_0^t g<=B0.
+```
+
+All these hypotheses have the same control-design meaning as before.
+The joint Fokker--Planck equation and actual incompressibility give
+
+```text
+Ent(q)=integral q log q >=0,
+Fisher_A(q)=integral (grad q)^T A(grad q)/q >=0,
+Ent(q)_prime+nu Fisher_A(q)=integral c_C q <=g(t).
+```
+
+Integration by parts retains the derivatives of A. Locally, with
+`d_i=sum_j partial_j A_ij`, the entropy diffusion flux is
+`nu[(1+log q)A grad q+q log(q)d]`; its remaining source is exactly
+`c_C q-nu (grad q)^T A(grad q)/q`. The fluid drift integrates to zero
+because it is solenoidal in both labels. Since q has mass one, convexity
+gives Ent>=0. Consequently
+
+```text
+R_q(t)=Ent(q(t))+B0-G(t)>=0,
+R_q(0)=B0,
+R_q_prime+nu Fisher_A(q)<=0,
+nu integral_0^S Fisher_A(q)<=B0.
+```
+
+This is a proved sampling-cost payment, with the SAME remaining account
+and density at each joining time. It is not a fluid-vorticity payment.
+It is independent of the unknown fluid's amplitude or strain and also
+holds for forced incompressible drifts.
+
+There is a useful direction-specific estimate. If C is symmetric and
+`0<=C<=I`, write `a=grad_x q`, `b=grad_y q`. The exact identity
+
+```text
+2(a,b)^T A(a,b)-|a+b|^2
+ =(a-b)^T(I-C)(a-b)+(a+b)^T C(a+b)>=0
+```
+
+pays `integral |(grad_x+grad_y)q|^2/q<=2B0/nu` over the whole history,
+without losing an inverse ellipticity gap as common noise is approached.
+This common-direction score is the one appearing in the pressure pairing.
+It must not be identified with the entire Fisher cost.
+
+### The actual pressure pairing and the failed squared coefficient
+
+For the complete actual pressure p and the preceding K_epsilon, set
+`delta_p=p(x)-p(y)`. The common derivative of K vanishes, while
+`div_(x+y)delta_u=0`. Thus the exact q-weighted pressure term is
+
+```text
+P_q=-integral K_epsilon q delta_u.delta_grad_p
+   = integral K_epsilon delta_p delta_u.(grad_x+grad_y)q.
+```
+
+Replacing its full directional score by the paid Fisher bound gives the
+sufficient finite-epsilon Cauchy--Schwarz estimate
+
+```text
+integral_0^S |P_q|
+ <=sqrt(2B0/nu) [integral_0^S N_epsilon(t)dt]^(1/2),
+N_epsilon=integral q K_epsilon^2 (delta_p)^2 |delta_u|^2.
+```
+
+A uniform bound on N_epsilon is FALSE even on an exact global unforced
+regular flow. For every nu>0 use
+
+```text
+u(t,x)=exp(-2nu t)(sin x1 cos x2,-cos x1 sin x2,0),
+p(t,x)=exp(-4nu t)(cos(2x1)+cos(2x2))/4.
+```
+
+The complete momentum and divergence equations hold exactly. Let
+`U=u(0)`, `p0=p(0)`, with the original normalized torus convention.
+All gradient entries contribute to
+
+```text
+mean[|grad p0|^2|grad U|^2+2|(grad U)grad p0|^2]=3/8.
+```
+
+The fourth spherical moment contracts to
+`(4pi/15)[|grad p0|^2|grad U|^2+2|(grad U)grad p0|^2]`, and
+
+```text
+integral_0^infty r^6/(r^2+epsilon^2)^4 dr=5pi/(32epsilon).
+```
+
+Taylor expansion at the diagonal, retaining the periodized kernel and
+both normalized volume factors, therefore gives
+
+```text
+epsilon N_epsilon(q=1) -> (pi^5/8)exp(-12nu t)>0.
+```
+
+The smooth periodized images and higher Taylor terms do not contribute
+to this leading limit. Every correctly initialized joint law has
+`q>=exp(-B0)`, so its N_epsilon has the corresponding positive lower
+divergence coefficient on any nontrivial time interval. The entropy
+payment is valid; the proposed uniform squared-coefficient bound fails.
+
+### An actual reached coupling has zero pressure cost
+
+The distinction can be exact along the SAME regular flow. Take
+
+```text
+C=(sigma/2)[1+cos(x3-y3)] e3 e3^T, 0<sigma<1,
+q0=1, g=nu sigma, B0=nu sigma H.
+```
+
+The actual velocity has no third component. The complete six-variable
+joint equation therefore reduces, with `r=x3-y3`, to
+
+```text
+q_t=2nu partial_rr{[1-(sigma/2)(1+cos r)]q}, q(0,r)=1.
+```
+
+Uniqueness identifies this genuine positive-time joint law; no different
+stationary initial law is substituted. Its common derivative vanishes
+exactly, so `P_q=0` at every time and every epsilon. Its total Fisher cost
+is nevertheless initially
+
+```text
+Fisher_A=(1-sigma/2)nu^2 sigma^2 t^2+O(t^3)>0.
+```
+
+The raw squared pressure coefficient still diverges. Using B0 instead of
+the actual matching score loses a true cancellation. The unsquared
+pressure pairing is locally integrable: `K delta_p delta_u` behaves like
+`r^(-2)`, rather than the square's `r^(-4)`, near the diagonal.
+No divergent physical pressure work or fluid singularity is constructed.
+This test rejects that absolute estimating step, not every entropy or
+signed-pressure method.
+
+### A material-noise repair preserves the actual covector equation
+
+The next physical control class uses the established stochastic
+representation of [Fang--Luo](https://arxiv.org/abs/1508.06387), with
+mean-transport and fluctuation bookkeeping as in
+[Drivas--Holm--Leahy's LA SALT framework](https://arxiv.org/abs/1908.11481).
+General Lie-transport noise need not give the ordinary NS Laplacian.
+Here the selected flat-torus operators are checked explicitly.
+
+For positive integer N, take six vector fields, cyclically in j:
+
+```text
+sigma_(j,c)=e_j cos(N x_(j+1)),
+sigma_(j,s)=e_j sin(N x_(j+1)).
+```
+
+Each is divergence-free, and `sum_l sigma_l tensor sigma_l=I`.
+For a covector m define
+`L_sigma m=(sigma.grad)m+(grad sigma)^T m`. The exact identity is
+
+```text
+sum_l L_sigma_l^2 m=Delta m.
+```
+
+To check one phase pair, put `sigma=a f(k.x)`, `D=a.grad` and `B=k a^T`.
+Then `L_sigma=fD+fprime B`, with `B^2=(a.k)B`. Squaring both phases
+retains all noise-gradient terms; they cancel to D^2. Summing the
+three selected directions gives the ordinary Laplacian. No high-frequency
+or small-amplitude approximation is used in this operator identity.
+
+On a given actual smooth unforced periodic prefix, the Stratonovich SDE
+
+```text
+dX=u(t,X)dt+sqrt(2nu)sum_l sigma_l(X) circ dW_l
+```
+
+generates a common volume-preserving material flow. Let `A_t=X_t^(-1)`
+and `m_t=(grad A_t)^T u0(A_t)`. Its mean satisfies the SAME covector
+equation used in `CovectorFluidBridge`:
+
+```text
+partial_t E m+L_u E m=nu Delta E m,
+P E m=u, curl E m=curl u.
+```
+
+For identification from an actual u, the existing gradient gauge
+`E m=u+grad phi` uses
+`(partial_t+u.grad-nu Delta)phi=p-|u|^2/2`, with phi0=0.
+Linear covector uniqueness on the supplied smooth prefix gives the
+stated mean. This is an analytic stochastic construction, not a new
+Lean-certified flow theorem or a proof of continuation.
+
+Both labels now belong to one common volume-preserving flow. Product
+volume is preserved path by path: q remains one. Directly, the mixed
+covariance production c_C is zero for this transverse family, even as N
+increases. The previous longitudinal sampling charge is not a universal
+cost for all controls. Matrix deformation and covariance work still have
+to be retained; zero density cost is not zero stretching cost.
+
+### Complete projected moment and the next unpaid estimate
+
+Let `v=P m`, `u=E v`, and `B_l v=P L_sigma_l v`. Exact forms remain exact
+under L_sigma, so the projection introduces no extra mean force. On the
+given smooth prefix the projected Itô equation is
+
+```text
+dv=(nu Delta v-P L_u v)dt-sqrt(2nu)sum_l B_l v dW_l.
+```
+
+Cartan's identity gives `B_l v=-P(sigma_l cross curl v)` and hence
+`sum_l||B_l v||_2^2<=2||curl v||_2^2`, without an N derivative loss.
+This L2 estimate cannot be substituted pointwise inside weighted L4 work.
+The COMPLETE fourth-moment evolution is
+
+```text
+d/dt E integral |v|^4
+ =-4 E integral |v|^2 v.P L_u v
+  -4nu E integral |v|^2|grad v|^2
+  -8nu E integral sum_j(v.partial_j v)^2
+  +4nu E integral sum_l |v|^2|B_l v|^2
+  +8nu E integral sum_l(v.B_l v)^2.
+```
+
+The physical mean strain, nonlocal pressure projection and full evolving
+joint covariance remain. The last two terms are noise variation, not
+freely available damping. An applied solenoidal force or an averaged-model
+residual survives in the mean equation and adds its full moment work.
+Choosing a noise representation does not remove that defect.
+
+Jensen gives `||u||_4^4<=E||v||_4^4`. One finite original-data bound on
+the latter across every actual prefix would therefore be a concrete
+continuation route. That physical bound and its formal continuation
+adapter remain required. At seams carry the full evolved covector law;
+resetting it to the current mean would discard fluctuations and shared
+choices. No closure from separate parent averages is asserted.
+
+The next estimate must pay the displayed drift and variation jointly,
+or identify a precise failure on actual nonperturbative histories. The
+old full-mu Xi_1 original-data price is unchanged. A paid sampling entropy,
+an exact representation and a correct moment identity are separate from
+the missing arbitrary-data fluid payment.
+
+For the SAME fixed deterministic noise frame, the generated fluctuation
+`z=v-u` has mean zero and starts at zero. Its complete equation is
+
+```text
+dz=(nu Delta z-P L_u z)dt
+   -sqrt(2nu)sum_l[B_l u+B_l z]dW_l.
+```
+
+The quadratic variance `V2=E||z||_2^2` therefore obeys
+
+```text
+V2prime=-2 E integral z^T(grad u)^T z
+        -2nu E||grad z||_2^2+2nu E sum_l||B_l z||_2^2
+        +2nu sum_l||B_l u||_2^2.
+```
+
+The source cross term vanishes because the operators are deterministic
+and linear and `E z=0`. Actual physical energy pays the last source over
+every smooth unforced prefix, at arbitrary amplitude:
+
+```text
+integral_0^S 2nu sum_l||B_l u||_2^2
+ <=4nu integral_0^S||curl u||_2^2 <=2||u0||_2^2.
+```
+
+This is a genuine original-data price for direct fluctuation injection.
+The nonnegative carried quantity `V2+2||u||_2^2` starts at that original
+bank, but its rate still contains the displayed signed strain/covariance
+and fluctuation-noise terms. It is not a proved decreasing reserve.
+The unweighted L2 price does not pay the weighted L4 source. The full
+covariance and its subsequent amplification remain essential; independent
+parent averages would lose them. This calculation does not cover arbitrary
+random feedback coefficients, for which the mean-zero cross-term argument
+would need a new justification.
+
+`joint_entropy_pressure.py` checks the complete local entropy flux, reserve
+and directional matrix identity, actual global Taylor--Green equations,
+all gradient coefficients and spherical contractions, singular radial
+constant, the reached coupling equation, phase-pair material operators,
+Cartan projection algebra, direct injection accounting and fourth-moment
+Itô coefficients. Entropy
+integration, kernel localization, stochastic construction and physical
+moment/continuation conclusions remain analytic, not new Lean-certified
+theorems. No global regularity or complete original-data fluid-renewal
+price is proved.
+
+    python3 lean/navier-stokes/labs/joint_entropy_pressure.py
+
+### Coherent and three-directional actual flows separate the control's effects
+
+The complete projected moment is tested at its actual deterministic initial
+state, with every noise-generated mode retained. Both physical means below
+are exact global unforced solutions for every amplitude a and nu>0.
+The numbers in the table are the coefficients of `nu a^4` in `M4prime(0)`;
+they concern the stochastic projected field, not the physical fluid alone.
+
+| Actual initial fluid | Transverse noise wave directions for e1,e2,e3 | N=1 | N=2 | N=5 |
+| --- | --- | --- | --- | --- |
+| `a sin(x2)e1` | `e2,e1,e1` | `-1/4` | `-6/5` | `-75/52` |
+| `a U`, with U below | `e2,e3,e1` | `27/2` | `324/25` | `6525/338` |
+
+At shear resonance N=1, `P L_(e1 cos x2)u0` contains the constant
+mode `-a e2/2`. Removing that generated mean gives the wrong rate.
+Additive constant noise has rate zero for both these initial states;
+structured noise can help coherent shear, but its sign is not universal.
+No repeated restarting or all-history payment follows from an initial rate.
+
+For the second row, with a!=0, use the classical Beltrami field
+
+```text
+U=(sin x3+cos x2, sin x1+cos x3, sin x2+cos x1),
+curl U=U, Delta U=-U,
+u=a exp(-nu t)U,
+p=-(a^2/2)exp(-2nu t)(|U|^2-3).
+```
+
+The complete momentum equation holds and the pressure is canonically
+mean zero. The physical fourth moment has initial rate `-48nu a^4`.
+The stochastic moment's positive rate therefore measures creation of
+auxiliary fluctuations in a regular decaying fluid, not energy supplied
+to that fluid and not a singularity mechanism.
+
+This failure persists across a whole control family. Take ANY finite
+constant frame with `k_l` nonzero integer vectors,
+`a_l.k_l=0` and `sum_l a_l tensor a_l=I`, and use the two noises
+`a_l cos(N k_l.x), a_l sin(N k_l.x)`. Every such frame preserves volume
+and has the same exact covector Laplacian. Write `n_l=k_l/|k_l|` and,
+when a_l is nonzero, `b_l=(a_l cross n_l)/|a_l|`.
+
+The exact full fourth tensor of U has entries `mean U_i^4=9/4`,
+`mean U_i^2 U_j^2=7/8` for i!=j, and zero for every other pattern.
+All 81 entries, and `mean[|U|^2 U tensor U]=4I`, are checked.
+In particular, for arbitrary real b,n,
+
+```text
+mean[(b.U)^2(n.U)^2]
+ = (11/16)|b|^2|n|^2 + (25/16)(b.n)^2
+   +(3/16)sum_(i<j)(b_i n_j+b_j n_i)^2.
+```
+
+Cartan's projection formula removes the apparent derivative of the noise.
+As N increases, the shifted Leray multipliers tend to P_(k_l), and
+`P_(k_l)(a_l cross U)=(a_l cross n_l)(U.n_l)`.
+After the two phases are summed, the limiting first noise term is `48nu a^4`;
+it cancels the viscous `-48nu a^4`. The remaining complete rate obeys
+
+```text
+lim_(N->infinity) M4prime(0)
+ =8nu a^4 sum_l |a_l|^2 mean[(b_l.U)^2(n_l.U)^2]
+ >=(33/2)nu a^4>0.
+```
+
+The bound is uniform over these finite frames. For |xi|=1 and N>1,
+`||P_(N k+xi)-P_k||<=4/(N-1)`. The Fourier l1 norm of U is
+`3sqrt(2)<5`, and `||U||_infinity<4`. Each projected phase therefore
+differs from its limiting expression by at most `delta_N|a_l|`, where
+`delta_N=20/(N-1)`. Applying the difference-of-squares identity to BOTH
+quartic noise terms bounds the full rate error by
+
+```text
+1152nu a^4(8delta_N+delta_N^2).
+```
+
+For every N>=32768 this is less than `(13/2)nu a^4`, so
+`M4prime(0)>10nu a^4` for every frame in the stated class. This deliberately
+rough threshold needs no unproved uniform limit or frame-size bound.
+The norm estimates and stochastic derivative conclusion are analytic;
+the tensor, finite Fourier rates and threshold arithmetic are exact checks.
+The conclusion excludes automatic high-frequency moment depletion in
+this class, not a corrected reserve with a finite allowance, other control
+classes, or Ben's broader stochastic-geometric mechanism.
+
+The still-required physical consumer is explicit. A finite original-data
+bound `M4(t)<=C4(u0,nu,H)` would imply
+`integral_0^S ||u||_4^8<=H C4^2` by Jensen. The classical enstrophy
+estimate then gives `Z(t)<=Z0 exp(C nu^(-7)H C4^2)` on the periodic
+domain. That is an analytic route to the established H1 continuation
+criterion; its precise formal adapter is still required. Simply taking
+M4's supremum over the unknown solution would be circular.
+
+The open task is to pay the full evolving drift and fluctuation production
+from the original datum, while keeping the complete covector law across
+segments. The exact mean reconstruction and the paid density entropy do
+not supply that bound.
+
+### An actual physical burst must also survive every exact representation
+
+There is a more general reason to allow positive bursts. Set
+
+```text
+f=sin(x1+x3), g=sin(x2-x3), h=sin(x1+x2),
+U=(-f-g+h/8,-g-h/8,f-g+sin x1), u0=a U.
+```
+
+This datum is smooth, mean zero and divergence-free. Its wavevectors
+span all three spatial directions. Canonical Poisson pressure and the
+complete NS tangent give the actual local solution's physical rate
+
+```text
+d/dt integral |u|^4 at t=0
+ = (3559/7680)a^5-(94563/1024)nu a^4.
+```
+
+At a=240nu it is `(19325/1024)nu a^4>0`. No force or closed Fourier
+evolution is substituted: the full pressure and all tangent modes are
+kept, and local existence identifies this tangent with the actual fluid.
+The local PDE realization is analytic, supported by exact coefficients;
+global regularity of this datum is not assumed or asserted here.
+
+For ANY exact stochastic representation with `E v=u` and deterministic
+`v0=u0`, Jensen gives `M4(t)>=integral|u(t)|^4` and equality initially.
+Consequently M4 cannot be nonincreasing on this actual history, regardless
+of the control's noise frame. A controller may prepay a positive allowance
+from the original datum; the example does not rule that out. It rules out
+universal monotonicity of this initially sharp convex observation. The
+required theorem must bound accumulated bursts, as the original-data
+history target explicitly allows.

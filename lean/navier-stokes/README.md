@@ -235,6 +235,23 @@ independent of its strain or amplitude. Incompressibility removes the
 fluid's zeroth-order density compression. This pays one control-bridge
 obligation, while the actual nonlinear stretching-history price remains open.
 
+The [joint entropy and material-noise test](labs/README.md#joint-entropy-pays-density-gradients-but-not-an-unchecked-pressure-norm)
+pays the sampling density's full Fisher cost from that same carried budget.
+Its direct squared pressure coefficient nevertheless diverges on a regular
+Taylor--Green flow, while the correctly matched pressure contribution is
+zero. A concrete repair reuses Fang--Luo's stochastic representation and
+the LA SALT mean-transport framework: selected divergence-free sine/cosine
+noise pairs preserve volume and have exactly the ordinary Laplacian on
+velocity covectors. Their averaged projected field is the actual unforced
+fluid on each given smooth prefix. The complete projected fourth-moment
+evolution retains mean strain, pressure and noise variation. Paying that
+evolution from the original fluid datum remains open. This control family
+permits initial depletion on coherent shear and growth on a decaying Beltrami
+flow; the latter increase persists across all sufficiently high-frequency
+transverse frames. Physical decay and growth of auxiliary fluctuations
+are distinct. These conclusions are analytic with exact checks, not new
+Lean proofs.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
