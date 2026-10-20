@@ -44,7 +44,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCurvature
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCoercivity
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedDissipation
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCoherence
-import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHistoryStability
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLocalStability
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonSmallFieldSpatial
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonLargeField
 import Mettapedia.QuantumTheory.YangMills.HypercubicDimension16FDIBPCochainJointBridge
@@ -1113,8 +1113,8 @@ def yangMillsAveragedClassicalCostNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-classical-cost-witnesses"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "The actual normalized full-cell kernel and every finite product-Haar history are retained by SU2WilsonAveragedLaplace, including every intermediate soft mismatch and kernel normalizer. For alpha,beta>=0 its relative joint cost is at least beta*H_alpha; the all-center upper excess uses the explicit kernel correction and link count. SU2WilsonAveragedNormalizer improves the excess to 16384 times the sum of intermediate bare actions when every actual center has norm at least one half. SU2WilsonAveragedLimit proves the identity-normalized free energy divided by beta tends to the attained actual history minimum at fixed finite volume, depth and retained field; no volume-uniform threshold follows from that limit. The one-step zero-center cost is at least 1/1024 in fine Wilson action. The actual curvature source retains all sixteen ordered common-endpoint paths and all signed covariance contacts. A quartic-only polar correction fails even at arbitrarily small total action with regular centers. WilsonCovariantEnergy and WilsonCovariantSobolev instead retain the twelve cubic contacts and periodic harmonic term. At total Sfine<=2^(-25), full covariant gradient energy is at most 4Dplane+72*Sfine*sqrt(Sfine)/Lfine^2. SU2WilsonAveragedForce proves the actual coarse force energy is at most 2^17 times that fine gradient plus 2^48 times the quartic budget for all fields and volumes, including zero means. WilsonActionTaylor proves the exact finite action comparison with the actual Wilson force and coefficient 12 for squared link chords. These give the actual soft-step bound at Sfine<=delta=2^(-80), with harmonic error 2^21*Sfine*sqrt(Sfine)/Lfine^2 and mismatch coefficient C=2^56+48. SU2WilsonAveragedHistoryStability sums those errors along actual dyadic sides with amplification at most 2-4^(-J). For every alpha>0, kappa=alpha/(2*(alpha+C)) is positive before every volume, positive depth, retained field and actual history, and kappa*min(Scoarse,delta)<=H_alpha. A history outside WellCentered also costs at least kappa*delta, covering near-zero means at any intermediate scale. The attained minimum and the actual absolute generated cost divided by any beta>0 inherit this uniform barrier. For the identity-normalized generated free energy, the coefficient kappa*min(theta,delta)/2 is uniform before volume and depth, but the proved coupling threshold follows volume and depth and precedes the retained field. The prior c/J^3 bound is therefore strengthened classically. The truncated action bound does not give an extensive proportional estimate under merely local coarse-plaquette smallness or a volume-independent finite-beta threshold."
-  nextObligation := "Prove an extensive classical lower comparison under the prescribed local coarse-plaquette condition and control the relative integrated Haar entropy with a coupling threshold before volume. The proved min(Scoarse,2^(-80)) barrier, uniform center exclusion and volume-dependent normalized threshold do not discharge these statements. Keep the actual generated priors and reference interaction explicit. Spatial estimates, weak-to-strong entrance, all-order closure and continuum construction remain separate."
+  evidence := "The actual normalized full-cell kernel and every finite product-Haar history are retained by SU2WilsonAveragedLaplace, including every intermediate soft mismatch and kernel normalizer. For alpha,beta>=0 its relative joint cost is at least beta*H_alpha; the all-center upper excess uses the explicit kernel correction and link count. SU2WilsonAveragedNormalizer improves the excess to 16384 times the sum of intermediate bare actions when every actual center has norm at least one half. SU2WilsonAveragedLimit proves the identity-normalized free energy divided by beta tends to the attained actual history minimum at fixed finite volume, depth and retained field; no volume-uniform threshold follows from that limit. The one-step zero-center cost is at least 1/1024 in fine Wilson action. The actual curvature source retains all sixteen ordered common-endpoint paths and all signed covariance contacts. A quartic-only polar correction fails even at arbitrarily small total action with regular centers. WilsonCovariantEnergy and WilsonCovariantSobolev instead retain the twelve cubic contacts and periodic harmonic term. At total Sfine<=2^(-25), full covariant gradient energy is at most 4Dplane+72*Sfine*sqrt(Sfine)/Lfine^2. SU2WilsonAveragedForce proves the actual coarse force energy is at most 2^17 times that fine gradient plus 2^48 times the quartic budget for all fields and volumes, including zero means. WilsonActionTaylor proves the exact finite action comparison with the actual Wilson force and coefficient 12 for squared link chords. These give the actual soft-step bound at Sfine<=delta=2^(-80), with harmonic error 2^21*Sfine*sqrt(Sfine)/Lfine^2 and mismatch coefficient C=2^56+48. SU2WilsonAveragedHistoryStability sums those errors along actual dyadic sides with amplification at most 2-4^(-J). For every alpha>0, kappa=alpha/(2*(alpha+C)) is positive before every volume, positive depth, retained field and actual history, and kappa*min(Scoarse,delta)<=H_alpha. A history outside WellCentered also costs at least kappa*delta, covering near-zero means at any intermediate scale. The attained minimum and the actual absolute generated cost divided by any beta>0 inherit this uniform barrier. For the identity-normalized generated free energy, the coefficient kappa*min(theta,delta)/2 is uniform before volume and depth, but the proved coupling threshold follows volume and depth and precedes the retained field. The prior c/J^3 bound is therefore strengthened classically. WilsonCovariantLocalization proves Gfull<=4Dplane+2^23*sqrt(delta)*M/R^2 when every translated radius-R tensor-tent support has Wilson action<=delta in each plane, 2<=R<=L and 0<=delta<=2^(-40). SU2WilsonAveragedLocalStability retains the actual cubic potential budget and proves an extensive soft step at delta<=2^(-200), with error 2^60*sqrt(delta)*Sfine/R^2, mismatch coefficient 2^56+48 and three quarters of the coherent loss reserved. Constants precede volume and fields. This uses local fine-field control, which is not yet proved through arbitrary histories. The truncated history bound and local one-step estimate do not give the requested extensive comparison under merely local coarse-plaquette smallness or a volume-independent finite-beta threshold."
+  nextObligation := "Propagate the proved local spatial payment through actual histories, with bounded-overlap prices for exits. Prove an extensive classical lower comparison under the prescribed local coarse-plaquette condition and control the relative integrated Haar entropy with a coupling threshold before volume. The proved min(Scoarse,2^(-80)) barrier, uniform center exclusion and volume-dependent normalized threshold do not discharge these statements. Keep the actual generated priors and reference interaction explicit. Spatial estimates, weak-to-strong entrance, all-order closure and continuum construction remain separate."
 
 /-- The concrete four-rest-path pivot candidate also loses generated stiffness. -/
 def yangMillsMaxwellPivotObstructionNode : YangMillsProofNode where
@@ -3024,6 +3024,39 @@ theorem currentYangMillsAveragedNormalizedBarrier_packet :
           min θ SU2WilsonAveragedStability.historyCriticalRadius)/2≤
             SU2WilsonAveragedLaplace.generatedFreeEnergy n j β α V/β :=
   fun _ _ hα hθ=>SU2WilsonAveragedStability.exists_threshold_generatedFreeEnergy_uniform_coefficient hα hθ
+
+/-- Uniformly local fine action gives an actual spatial critical estimate. -/
+theorem currentYangMillsWilsonLocalGradient_packet :
+    ∀ δ : ℝ, 0≤δ → δ≤1/(2:ℝ)^40 → ∀ n R : ℕ, R≤n+3 → 2≤R →
+      ∀ U : Field n,
+      (∀ c : StrongCouplingCrossing.Site 4 n,∀ μ ν : Fin 4,μ<ν →
+        WilsonCovariantEnergy.localPlaneAction U (WilsonLatticeWindows.window n R) c μ ν≤δ) →
+      WilsonCovariantEnergy.gradientEnergy U (WilsonCovariantEnergy.curvature U)≤
+        4*SU2WilsonAveragedDissipation.covariantCurvatureEnergy U+
+          8388608*Real.sqrt δ*WilsonBianchi.curvatureEnergy U/(R : ℝ)^2 := by
+  intro δ hδ hδsmall n R hR hRtwo U hlocal
+  exact WilsonCovariantEnergy.local_gradient_tent hR hRtwo U hδ hδsmall hlocal
+
+/-- The actual spatial soft step has a local fine-field premise, not a trajectory assumption. -/
+theorem currentYangMillsAveragedLocalSoftStep_packet :
+    ∀ δ : ℝ, 0≤δ → δ≤1/(2:ℝ)^200 → ∀ n R : ℕ, R≤WilsonDyadicGeometry.doubleIndex n+3 → 2≤R →
+      ∀ U : Field (WilsonDyadicGeometry.doubleIndex n),
+      (∀ c : StrongCouplingCrossing.Site 4 (WilsonDyadicGeometry.doubleIndex n),∀ μ ν : Fin 4,μ<ν →
+        WilsonCovariantEnergy.localPlaneAction U
+          (WilsonLatticeWindows.window (WilsonDyadicGeometry.doubleIndex n) R) c μ ν≤δ) →
+      ∀ V : Field n,
+      SU2WilsonAssembly.ScaleTwo.totalAction n V+
+        (3/4:ℝ)*(SU2WilsonAssembly.ScaleTwo.totalAction (WilsonDyadicGeometry.doubleIndex n) U-
+          SU2WilsonAveragedDissipation.coherentAction U)≤
+      SU2WilsonAssembly.ScaleTwo.totalAction (WilsonDyadicGeometry.doubleIndex n) U+
+        1152921504606846976*Real.sqrt δ*
+          SU2WilsonAssembly.ScaleTwo.totalAction (WilsonDyadicGeometry.doubleIndex n) U/(R : ℝ)^2+
+            72057594037927984*SU2WilsonAveragedClassical.softPenalty V U := by
+  intro δ hδ hδsmall n R hR hRtwo U hlocal V
+  exact SU2WilsonAveragedStability.local_action_soft_comparison hR hRtwo U hδ hδsmall hlocal V
+
+#print axioms currentYangMillsWilsonLocalGradient_packet
+#print axioms currentYangMillsAveragedLocalSoftStep_packet
 
 #print axioms currentYangMillsAveragedCoarseForce_packet
 #print axioms currentYangMillsAveragedUniformClassical_packet

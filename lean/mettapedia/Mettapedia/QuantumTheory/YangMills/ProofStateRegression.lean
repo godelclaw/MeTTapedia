@@ -615,6 +615,16 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedStability.no_cheap_classical_histories
 #check SU2WilsonAveragedStability.exists_threshold_generatedFreeEnergy_uniform_coefficient
 
+#check currentYangMillsWilsonLocalGradient_packet
+#check currentYangMillsAveragedLocalSoftStep_packet
+#check WilsonLatticeWindows.window_pair_correlation_lower
+#check WilsonCovariantEnergy.sum_cutoff_derivative_energy
+#check WilsonCovariantEnergy.local_gradient_tent
+#check WilsonCovariantEnergy.local_cubic_quartic_tent
+#check SU2WilsonAveragedStability.polar_error_local_cubic
+#check SU2WilsonAveragedStability.local_action_force_reserve
+#check SU2WilsonAveragedStability.local_action_soft_comparison
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
