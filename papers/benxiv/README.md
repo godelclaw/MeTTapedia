@@ -700,7 +700,13 @@ conjugations preserve the actual product Haar measure, the entire
 finite-parameter cost and all normalizers. Their adjoint rotations preserve
 the tangent Lebesgue product. The actual charged quadratic restriction is
 computed in real space, retaining all free amplitudes and earlier mismatches.
-Neutral cancellation and the Fourier/Schur dictionary remain open.
+The complete finite-parameter cost is exactly independent of compatible
+Cartan backgrounds on torus-valued fluctuations. Its genuine neutral tangent
+is background independent, and a global stabilizer symmetry eliminates
+neutral–charged quadratic cross terms. The true product Lebesgue measure
+splits with no extra factor. Positive integrable neutral and charged factors
+therefore give the exact actual Haar tangent ratio as the complete charged
+ratio. The Fourier/Schur determinant dictionary remains open.
 Eventual nonnegative free energy requires
 `Ztan,J(V)<=Ztan,J(1)`; that sign has not been supplied. Identification with
 diagnostic matrices and volume-uniform relative finite-temperature errors

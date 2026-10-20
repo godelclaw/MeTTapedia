@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2200,7 +2200,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2209,8 +2209,9 @@ log-determinant difference
  -\frac{11}{250}<D_{2,64/3}<-\frac1{25},\qquad
  D_{2,64/3}=-0.0430305579389\ldots .
 \]
-The result is reproduced at $192$ and $256$ bits. The neutral color cancels
-in this Gaussian model; that cancellation is not yet a full Haar-tangent theorem.
+The result is reproduced at $192$ and $256$ bits. The actual Haar tangent's
+neutral factor now cancels exactly, as proved below. Identification of the
+displayed Fourier/Schur coefficient is still required.
 If the separate two-step nonlinear Haar Laplace prefactor is identified
 with this Gaussian coefficient, the density ratio tends to $e^{-D}>1$. Since
 $S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
@@ -3059,9 +3060,33 @@ the complete charged restriction:
 \]
 Each $a_i$ is zero on its fixed tree links and retains every free amplitude;
 $Q_{u_i}$ is the derivative of the actual connector-anchored mean, not a
-fitted coupling. All earlier mismatch terms remain. Neutral cancellation,
-the Fourier/Schur determinant dictionary and its sign are still separate
-obligations before using the diagnostic coefficient.
+fitted coupling. All earlier mismatch terms remain.
+
+The neutral cancellation is now proved for the actual history. On
+torus-valued fluctuations, a compatible constant Cartan background cancels
+from the complete nonlinear history cost at every real finite coupling,
+including all kernel normalizers. The neutral quadratic coefficient is
+therefore independent of the flat holonomies. Conjugation by a constant
+Cartan half-turn fixes the neutral direction and reverses the charged pair.
+This exact stabilizer symmetry and the quadratic parallelogram identity
+force every neutral--charged cross term to vanish.
+
+The true Lebesgue product splits into one real neutral coordinate and one
+complex charged coordinate per free link, with no extra measure factor.
+Lean proves
+\[
+ \mathcal Z_{J,V}=\mathcal Z^{\mathrm{neu}}_J
+                   \mathcal Z^{\mathrm{ch}}_{J,V},\qquad
+ \frac{\mathcal Z_{J,V}}{\mathcal Z_{J,1}}
+   =\frac{\mathcal Z^{\mathrm{ch}}_{J,V}}{\mathcal Z^{\mathrm{ch}}_{J,1}}.
+\]
+Both factors are strictly positive and integrable for every $\alpha>0$.
+Thus the actual fixed-volume, fixed-depth free-energy limit is exactly
+$-\log(\mathcal Z^{\mathrm{ch}}_{J,V}/\mathcal Z^{\mathrm{ch}}_{J,1})$.
+This factorization concerns the genuine Gaussian tangent, not the full
+nonlinear cost on arbitrary mixed-color fields. The Fourier/Schur determinant
+dictionary, its sign and a uniform relative finite-temperature error remain
+separate obligations before using the diagnostic coefficient.
 
 The proof uses local chart regularity, the global chord majorant and the
 exact logarithmic Haar Jacobian. Near a flat reference history, the actual
@@ -3407,7 +3432,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/41cbae7074659e88e4c6db5f029eaccf506c8df1/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{41cbae707}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3640bcfe6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3441,7 +3466,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3597,7 +3622,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3661,6 +3686,12 @@ for independent-level coordinates, using two exact Haar limits.
 and \path{freeTangentPartition_eq} for the compatible background chart.
 \ymlean{SU2WilsonAveragedCartanJets} computes \path{freeTangentAction_charged},
 retaining the finest curvature and every earlier mismatch.
+Its \path{historyCost_neutral} is an exact finite-parameter identity on
+torus-valued fluctuations. \path{historyTangentPartition_color_factorization},
+\path{historyTangentPartition_ratio_charged} and
+\path{tendsto_generatedFreeEnergy_charged} identify the complete neutral
+cancellation in the actual Haar tangent ratio; both factors are positive
+and integrable.
 These limits fix finite volume and depth first; the matching history
 packets do not supply that sign or a uniform finite-temperature error.
 \ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
@@ -5114,7 +5145,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/41cbae7074659e88e4c6db5f029eaccf506c8df1/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
