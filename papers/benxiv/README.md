@@ -712,9 +712,12 @@ an explicit depth-dependent rate before volume and flat background.
 The exact complex Gaussian integral formula identifies the actual Haar
 free-energy limit with `log(det M_background.re)-log(det M_identity.re)`.
 A smaller background determinant would give actual negative free energies
-at arbitrarily large beta. Its sign, the Fourier/Schur identification with
-the diagnostic, and volume-uniform relative finite-temperature errors
-remain separate obligations.
+at arbitrarily large beta. The complete one-step Fourier reduction now
+identifies exactly 49 free directions per cell, every torus momentum and
+the full product of positive cell determinant ratios. Its common Fourier
+Haar factor is proved to cancel. The multi-step Schur identification with
+the diagnostic, the determinant sign and volume-uniform relative
+finite-temperature errors remain separate obligations.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
