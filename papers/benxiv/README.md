@@ -569,6 +569,12 @@ fixed depth and positive kernel precision, the actual flat Gaussian entropy
 has an exponential winding bound `abs(D)<=C*L^4*exp(-eta*L)`, with positive
 constants before volume and compatible Cartan roots. This magnitude bound
 leaves the sign and nonlinear finite-temperature relative error open.
+The exact diagonal propagator recursion also retains every gauge factor
+through arbitrary finite depth at nonzero coarse covariant modes. Its
+Gaussian Haar limit keeps the identity reference determinant explicit;
+the side-three calibration satisfies the nonzero-mode condition without
+numerical assumptions. The harmonic reference reduction and a uniform
+sign remain separate from nonlinear finite-temperature relative entropy.
 Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite
