@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2246,7 +2246,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3316,6 +3316,33 @@ The earlier bound on the complete joint-history coordinates still depends
 on depth. No determinant ordering, nonlinear relative entropy estimate or
 spatial covariance decay follows from \eqref{eq:averaged-generated-gap} alone.
 
+\paragraph{Spatial inverse decay for the complete joint tangent.}
+\ymlean{SU2WilsonAveragedResolvent} supplies a separate spatial estimate
+for the actual full charged precision $M_{J,V}$. Every mismatch remains
+in the form. A telescoping mass estimate gives the upper quadratic rate
+$U_\alpha=24+5\alpha/2$, independently of depth and volume. Put
+\[
+ \gamma_J=\frac{4\operatorname{fixedNoiseRate}(\alpha,J-1)}{\pi^2},\qquad
+ q_J=\frac{U_\alpha}{U_\alpha+\gamma_J},\qquad
+ \eta_J=-\tfrac14\log q_J>0.
+\]
+Each independent coordinate is placed in its ancestor cell on the original
+coarse torus, with the existing circle sup pseudometric. Every actual
+curl or mismatch row has support radius at most two, so $M_{J,V}$ has
+range four. The exact finite geometric identity, in the Euclidean
+operator norm, yields
+\begin{equation}\label{eq:averaged-joint-spatial-inverse}
+ |(M_{J,V}^{-1})_{ik}|
+    \leq\frac{\exp[-\eta_J d(o_i,o_k)]}{\gamma_J q_J}.
+\end{equation}
+For each $\alpha>0$ and positive finite depth $J$, these positive constants
+are chosen before volume and compatible constant Cartan roots. Nearby and
+coincident coordinates are included. The reusable argument is
+\ymprob{FiniteRangeResolvent}. The spatial rate here retains depth
+dependence, unlike the generated conditional gap above. This is an
+inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
+conditional covariance decay or a curvature-relative entropy estimate.
+
 That distinction is necessary even arbitrarily near the identity.
 Take spatially constant logarithms $A_0=t\mathbf i$, $A_1=t\mathbf j$,
 $A_2=A_3=0$. Every linear Maxwell curl vanishes, whereas an actual
@@ -3493,8 +3520,10 @@ bounds also remain separate. The exact covariance tower supplies no
 analytic spatial bound by itself.
 
 \item \textbf{Spatial weak-coupling fluctuation control.}
-The Gaussian spatial bounds, actual identity-fiber physical moments and
-nonlinear small-chart stiffness are proved. Theorem~\ref{thm:small-field-hessian}
+The earlier Gaussian spatial bounds, actual identity-fiber physical moments
+and nonlinear small-chart stiffness are proved.
+Equation~\eqref{eq:averaged-joint-spatial-inverse} additionally controls the
+complete averaged joint Gaussian inverse before volume at each fixed depth. Theorem~\ref{thm:small-field-hessian}
 controls the inverse Hessian; Theorem~\ref{thm:chart-fluctuations} controls
 actual scalar variances and frozen-link laws. Theorem~\ref{thm:chart-spatial}
 now proves \eqref{eq:small-field-covariance-target} on the conditioned
@@ -3633,7 +3662,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/7453010a60373aaf2159736c882a465adc6b42cd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7453010a6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/4735077db5e264a8fd7dc349676daf39bb23bfa0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{4735077db}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3667,7 +3696,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3823,7 +3852,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3931,6 +3960,15 @@ volume, finer elimination depth and compatible Cartan roots; its packet
 keeps the complete joint-coordinate and nonlinear entropy bounds separate.
 \ymprob{GaussianQuadraticElimination} proves the exact stationary
 Schur cost and inverse-form bound.
+\ymlean{SU2WilsonAveragedResolvent} proves
+\path{penalty_mass_upper}, \path{gram_upper}, \path{gram_lower},
+\path{rowMatrix_zero}, \path{gramMatrix_range},
+\path{gram_inverse_geometric} and \path{gram_inverse_exponential}.
+Its spatial packet places positive constants before volume and compatible
+Cartan roots, with depth dependence explicit. The geometry is the actual
+ancestor-cell projection on the coarse torus. The reusable
+\ymprob{FiniteRangeResolvent} proves finite propagation and the inverse
+bounds in the Euclidean operator norm, including coincident coordinates.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
 \path{reference_pressure_le}, \path{generatedFreeEnergy_lower_per_volume}
@@ -5390,7 +5428,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/7453010a60373aaf2159736c882a465adc6b42cd/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/4735077db5e264a8fd7dc349676daf39bb23bfa0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

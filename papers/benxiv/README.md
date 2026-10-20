@@ -737,6 +737,15 @@ independent of depth; the complete joint-coordinate bound retains depth
 dependence. These are quadratic estimates, with no determinant ordering or
 nonlinear relative-entropy conclusion.
 
+The complete charged joint tangent now also has spatial inverse decay at
+every fixed depth. Actual rows have radius two in the ancestor-cell coarse
+torus geometry, and the joint Gram matrix has range four. Its upper rate
+`24+5*alpha/2` is independent of depth; its explicit lower rate and spatial
+decay rate retain depth dependence. Positive constants precede volume and
+compatible Cartan roots. This is an inverse-matrix bound for the exact
+Haar tangent; nonlinear conditional covariance and relative entropy remain
+separate.
+
 An actual finite-temperature bound now gives
 `G/beta >= kappa(alpha)*S_coarse - epsilon*card(Site)` at an explicit
 threshold chosen before volume and retained field. The reference action
