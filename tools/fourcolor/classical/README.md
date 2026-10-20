@@ -18,6 +18,20 @@ a minimal counterexample in this subclass by 72 dual vertices. The
 branch from certificate compression; the complete ledger remains
 **633 / 628 / 32**.
 
+The [joint-wheel theorem](../../../lean/fourcolor-classical/MettapediaFourColor/JointWheelMilestone.lean)
+now contracts arbitrarily many separated recognized wheels in one planar
+smaller map. One complete colouring reconstructs the whole original,
+with exact additive dart counts and strict descent for every nonempty
+batch. A radius-five packing bound gives
+`N - 72 <= 16807 * selected.card` in the degree-five/six spherical class;
+explicit short-cycle geometry supplies the occurrence guards.
+Two actual colourable spheres use the general law, including matched
+pentagon pairs and degree-eight wheels. The
+[joint receipt](joint-wheel-supply-measurements.json) separates these
+constructive results from the final reference-minimality consumer.
+No further original certificate is removed; residual and high-curvature
+coverage remain open.
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
@@ -7051,3 +7065,127 @@ minimality from Gonthier/Werner and Emery's pinned Lean port, and the
 existing native rotation-system geometry. A further uniform reduction
 with proved occurrence supply is still required to handle the remaining
 high-curvature cases.
+
+
+### Supplied simultaneous matched-wheel reduction
+
+The [milestone entry point](../../../lean/fourcolor-classical/MettapediaFourColor/JointWheelMilestone.lean)
+gathers a constructive operation for **arbitrarily many** separated
+matched even wheels. Franklin's even-cycle list argument is reused once
+for the repair scheme. Batch size and even circumference are parameters;
+there is no colouring table indexed by them.
+
+A complete occurrence records the actual hub and ordered petals, their
+full stars, independent retained hats and actual free neighbours. The
+matched profile has nonconsecutive pair starts: petals in each marked
+adjacent pair have degree five, and all other petals have degree six.
+The two petals share their free neighbour. The operation contracts the
+hub, petals and retained hats of each occurrence into its own vertex.
+Disjoint complete supports protect the unchanged ports.
+
+There is **one joint smaller map**. Its vertex relation identifies exactly
+each connected cluster; outside vertices retain singleton fibres. Every
+original dart whose endpoint labels differ survives. Connected open
+boundaries and the absence of inter-cluster edges prove connectedness;
+exact vertex, edge and facial-rank counts prove planarity and faithful
+node labels. The argument uses neither noncolourability nor an existing
+single-wheel exclusion.
+
+Given any complete proper colouring `C` of this carrier, all wheels read
+colours from that same `C`. Each petal avoids its hub colour and its actual
+free-neighbour colour. The even-cycle law selects its two-element list
+colours. Recolour all petals at once, leaving every other vertex at `C`'s
+value. Complete adjacency proves every original edge proper. This is a
+shared complete witness, not a product of independently chosen marginal
+possibilities. The kernel roots are `JointWheelCarrierPlanar.planar_and_faithful`
+and `JointWheelCarrierRepair.reconstruct`.
+
+For clusters `K_i` and batch index set `I`, the actual counts are
+
+```text
+card quotient + sum_i card K_i = card V + card I
+card retained_darts + sum_i card (G.induce K_i).Dart = card G.Dart.
+```
+
+A nonempty batch removes an actual hub edge and strictly decreases the
+original dart count. Empty batches preserve the graph and all three dart
+permutations literally, under the proved equivalences.
+
+Quantitative supply has two distinct domains. Every finite simple
+spherical triangulation of degrees five or six has twelve degree-five
+vertices. At least `N-72` centres have complete all-six stars. A maximal
+packing at mutual distance at least six covers these candidates by
+radius-five balls. Maximum degree six gives the proved coarse bound
+`card ball_5 <= 7^5 = 16807`, hence
+
+```text
+N - 72 <= 16807 * selected.card.
+```
+
+For **valid recognized occurrences**, `WheelGeometricDomain.Data` also
+requires facial triangles, chorded four-cycles, a degree-five common
+neighbour of every induced five-cycle, cyclic triangular rotation and
+minimum degree five. `GeometricMatchedWheel.occurrence` derives every
+local field, and `GeometricWheelOpenBoundary.occurrence_boundary` supplies
+paths inside the actual open boundary. `JointWheelSupply.supplied`
+combines this recognition with the same packing and constant. Support
+vertices lie within radius two of their hubs, so distance six supplies
+both disjoint supports and no inter-cluster edges. None of these
+constructive suppliers takes a noncolourability field.
+
+Two positive spherical consumers use explicit complete quotient witnesses:
+
+| Consumer | Wheels | Original vertices | Quotient vertices | Original darts | Retained darts |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Matched pentagon pairs | Two degree-six wheels | 44 | 22 | 252 | 164 |
+| Larger circumference | Two degree-eight wheels | 66 | 34 | 384 | 256 |
+
+Their complete stars, cyclic rotations, triangular faces, connectedness,
+Euler counts, ordered rims, prescribed degrees, separation, open-boundary
+paths and whole quotient colourings are kernel checked. General
+reconstruction gives the final full colouring while retaining every
+unchanged port's value. The generator
+[`audit_joint_wheel_examples.py`](audit_joint_wheel_examples.py) is
+exploration and exact-source reproduction; Lean checks the resulting
+geometric and witness statements independently. These two small witnesses
+are not a census or a certificate for the general family.
+
+`FiniteWheelGeometry` proves the soundness of short-walk checks for all
+three global short-cycle fields. `JointWheelPositiveGeometry` checks them
+for both spheres. Thus even the full recognition domain has positive,
+colourable inhabitants, independently of reference minimality. Compact
+flat adjacency bytes agree with the original textual neighbours by a
+kernel-checked decoding equality; subsequent checks reuse the decoded
+rows. No claim rests on runtime Boolean evaluation alone.
+
+`ReferenceJointWheelExclusion.exclude` is the separate final consumer.
+Only there does full planar minimality colour the one joint smaller map.
+The same complete colouring reconstructs the original reference map,
+with strict descent measured on its actual original darts. No assumption
+that the quotient remains in the degree-five/six class is needed.
+`at_most_seventy_two` consumes the actual batch supplier and rederives the
+existing residual bound, without the earlier single-star exclusion.
+
+Four audits separate constructive geometry/reconstruction, recognition,
+positive consumers, and final reference minimality. All use only
+`propext`, `Classical.choice` and `Quot.sound`. Constructive roots exclude
+minimal-counterexample arguments; all new reduction roots exclude the
+original configuration certificates, completed Four Colour theorems and
+large repair tables. The [receipt](joint-wheel-supply-measurements.json)
+binds fresh leaf replays to source and artifact hashes, and records the
+separate complete-endpoint preservation check.
+
+With the existing native wheel dependencies prepared, the receipt lists
+the modules in replay order. The final entry point is
+`MettapediaFourColor.JointWheelMilestone`; the concrete reproduction is
+
+```sh
+python3 tools/fourcolor/classical/audit_joint_wheel_examples.py
+```
+
+The gain is constructive **supplied simultaneous composition**. No
+additional classical certificate or coverage entry is removed: the
+complete assembly remains **633 / 628 / 32**. The at-most-72 residual,
+concentrated-curvature regions and universal family supply remain open.
+No fixed interface-width, residual classification, executable scheduling
+cost or near-linear runtime bound follows from this milestone.

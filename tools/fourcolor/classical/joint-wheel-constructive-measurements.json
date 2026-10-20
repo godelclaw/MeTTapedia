@@ -120,7 +120,7 @@
     }
   ],
   "schema_version": 1,
-  "status": "constructive joint operation checked; native recognition and actual embedded consumers remain open",
+  "status": "Historical first constructive checkpoint; the supplied milestone is completed in joint-wheel-supply-measurements.json.",
   "audit": {
     "roots": 24,
     "declarations": 21626,
@@ -149,16 +149,17 @@
     "candidate_supply": "N-72 <= 16807*number_selected for degrees five or six",
     "separation": "distance at least six supplies disjoint radius-two supports and nonadjacent contracted clusters"
   },
-  "remaining": [
-    "supply occurrence and open-boundary guards from native geometric hypotheses",
-    "two actual embedded Lean multi-piece consumers with complete joint witnesses",
-    "final reference-minimality consumer and separate dependency audit"
-  ],
   "coverage_ledger": {
     "coverage_entries": 633,
     "original_certificates": 628,
     "discharging_rules": 32,
     "additional_certificate_removals": 0
   },
-  "attribution": "The cycle-list repair reuses the Franklin even-wheel argument and its existing formalization. Reference map foundations reuse Gonthier/Werner and Emery with the repository attribution."
+  "attribution": "The cycle-list repair reuses the Franklin even-wheel argument and its existing formalization. Reference map foundations reuse Gonthier/Werner and Emery with the repository attribution.",
+  "remaining_at_this_historical_checkpoint": [
+    "supply occurrence and open-boundary guards from native geometric hypotheses",
+    "two actual embedded Lean multi-piece consumers with complete joint witnesses",
+    "final reference-minimality consumer and separate dependency audit"
+  ],
+  "completed_followup_receipt": "joint-wheel-supply-measurements.json"
 }

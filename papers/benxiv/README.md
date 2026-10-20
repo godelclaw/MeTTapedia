@@ -1,19 +1,20 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-19. Four Colour entry updated: 2026-10-17.
+Yang–Mills entry updated: 2026-10-19. Four Colour entry updated: 2026-10-20.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
-The [Four Colour overview](goertzel_4cp.pdf) opens with the compositional
-mechanism, an unbounded capped-corridor induction with independently proved
-geometric guards, growing-cap reductions with independently derived source
-topology, the open universal coverage theorem and the latest
-distinction-interface results. A native marked two-pentagon subclass now
-has classwise repair for both closing colours, with arbitrary finite
-exterior size, actual component histories and literal larger-rim witnesses.
-Universal supply of that subclass remains open. Earlier derivations and
-dated route audits remain in appendices. The [source](goertzel_4cp.tex) and
-[proof-plan guide](fourcolor-compositional/README.md) link this account to
-the exact formal statements and compression ledger.
+The [Four Colour overview](goertzel_4cp.pdf) opens with supplied simultaneous
+wheel reduction: arbitrarily many separated pieces give one planar
+quotient, and one complete smaller colouring reconstructs the whole
+original graph with strict actual dart descent. Euler counting and
+bounded-degree packing supply valid occurrences under explicit short-cycle
+geometry. Two colourable spherical consumers are kernel checked.
+The complete fallback retains 633 coverage entries, 628 original
+certificates and 32 rules. The small residual and concentrated-curvature
+coverage remain open. Earlier corridor, cap, diamond and scoped exchange
+results are retained with the dated route audits. The [source](goertzel_4cp.tex)
+and [proof-plan guide](fourcolor-compositional/README.md) link this account
+to the exact formal statements and compression ledger.
 
 This is the living index for MeTTapedia's formal review of Ben Goertzel's proof
 attempts concerning the Four-Color Theorem, P versus NP, three-dimensional
@@ -30,7 +31,7 @@ structure fields or passed as named premises.
 
 | Route | Original proof idea | Current formal verdict | Companion |
 |---|---|---|---|
-| Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. An unbounded capped-corridor family has a native base, literal local shortening, independent facial recognition, universal compatible reconstruction and proved termination. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination for the full graph class remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
+| Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions; 633 coverage configurations, 628 original certificates and 32 rules remain. Shared laws replace five certificates and 619 discharging computations. Arbitrarily many separated matched even wheels now have one planar quotient, complete shared reconstruction, exact additive counts and strict actual dart descent. Euler and packing supply them under explicit short-cycle geometry, with two checked colourable multi-piece consumers. The at-most-72 residual, concentrated-curvature regions and universal coverage by few laws remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
 | Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its all-depth variance budget is nonspatial, and uniform action comparison fails for anchored paths. Full-cell averaging retains Maxwell stiffness at every volume and depth; its actual normalized SU(2) kernel has exact measure, observable and finite-chain transport with an explicit reference interaction. The actual quadratic gap and full extensive classical history stability are proved uniformly in volume and depth. A monotone local variational action closes the actual soft comparison and history bootstrap; bounded physical masks give a uniform overlap estimate. No retained small-field premise or truncation is imposed on this classical lower bound. The attained minimum and absolute generated cost inherit it. A volume-independent identity-reference relative entropy threshold, nonlinear spatial estimates under the new laws, weak-to-strong entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
@@ -43,6 +44,17 @@ classical coverage argument reuses Robertson–Sanders–Seymour–Thomas throug
 Gonthier–Werner and Emery. The complete theorem consumes actual colouring
 reconstruction and the shared discharging proofs; it does not prove the
 manuscript's distinct bounded-width or generating-base assertions.
+
+The [supplied joint-wheel theorem](../../tools/fourcolor/classical/joint-wheel-supply-measurements.json)
+is constructive before the final reference-minimality adapter. A degree-five/six
+sphere has at least `N-72` all-six centres, and the selected distance-six
+packing satisfies `N-72 <= 16807 * selected.card`. Additional explicit
+short-cycle conditions supply complete valid occurrences and connected
+open boundaries. All quotient labels, ports and reconstructed colours use
+one common complete witness. Two matched-pair six-wheels reduce 252 to 164
+darts, and two eight-wheels reduce 384 to 256. This extends supplied
+composition without claiming a further certificate removal or an executable
+near-linear schedule.
 
 The capped width-five corridor branch now has a complete native induction.
 Removing two original rings and advancing the right matching by one port

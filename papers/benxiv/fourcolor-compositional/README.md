@@ -1,6 +1,56 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 18 October 2026. Original complete assembly: `b99eaf006`.
+Updated 20 October 2026. Original complete assembly: `b99eaf006`.
+
+The current [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
+retains **633 coverage entries / 628 original certificates / 32 rules**.
+Franklin's matched even-wheel law replaces R019's repair certificate;
+the four existing diamond replacements remain. The
+[assembly receipt](../../../tools/fourcolor/classical/matched-wheel-assembly-measurements.json)
+records that unconditional saving with attribution to the reused mathematics.
+
+The new [joint-wheel milestone](../../../lean/fourcolor-classical/MettapediaFourColor/JointWheelMilestone.lean)
+proves one simultaneous operation for arbitrarily many separated wheels:
+
+```text
+actual spherical geometry
+  -> separated, fully recognized wheel patches
+  -> one planar quotient with faithful retained darts
+  -> one complete smaller colouring
+  -> one complete reconstructed colouring + strict dart descent
+```
+
+All surviving interfaces use the same colouring. The proof allows varying
+even circumferences and shared free neighbours within a matched pair;
+the different contracted clusters retain distinct labels. Empty batches
+are the identity. Removed vertices and darts have exact additive counts.
+
+For a sphere with degrees five or six, Euler and bounded-degree packing
+give `N - 72 <= 16807 * selected.card`, with centres at distance at least
+six. Turning those candidates into valid occurrences additionally uses
+explicit short-cycle geometry: facial triangles, chorded four-cycles and
+a degree-five filling of every induced five-cycle. The reference domain
+supplies these facts. The geometry and reconstruction theorems themselves
+use no noncolourability premise; minimality appears only in the final
+reference exclusion.
+
+Two colourable spheres consume the same general joint theorem. Two
+degree-six wheels with matched pentagon pairs reduce 44 to 22 vertices
+and 252 to 164 darts. Two degree-eight wheels reduce 66 to 34 vertices
+and 384 to 256 darts. Complete cyclic stars, sphere geometry, connected
+open boundaries and explicit whole quotient colourings are checked.
+The [joint receipt](../../../tools/fourcolor/classical/joint-wheel-supply-measurements.json)
+separates constructive audits, positive consumers and final minimality.
+
+This is supplied simultaneous composition. It adds no certificate
+removal to 633 / 628 / 32, leaves the at-most-72 residual and concentrated
+curvature cases open, and asserts no near-linear recognition or schedule.
+The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
+give the current mechanism before the retained technical history.
+
+The following records concern earlier scoped routes. P2 and the general
+L0 selector remain open and are not premises of the wheel result.
+
 The [conditional P2 theorem](../../../lean/fourcolor-classical/MettapediaFourColor/P2Replay62Complete.lean)
 now proves the real-plane Four Colour statement from the explicit,
 unproved adjacent-pentagon exclusion law using exactly 62 original repair
@@ -10,10 +60,10 @@ The checker uses 62 configuration-quiz inputs plus seven P2 inputs; the
 The [receipt](../../../tools/fourcolor/classical/p2-replay62-measurements.json)
 separates the logical dependencies, imported unused certificates and proof
 cost. This does not prove P2 or alter the unconditional assembly's 629
-original repair dependencies. The earlier structural 118-certificate
+original repair dependencies at that checkpoint. The earlier structural 118-certificate
 assembly remains checked and available separately.
 
-The stronger physical L0 law is being tested on the exteriors of internally
+The stronger physical L0 law was tested on the exteriors of internally
 six-connected triangulations, allowing larger faces in the cubic dual.
 The [bounded replay](../../../tools/fourcolor/classical/p2-internal6-stress-measurements.json)
 checks exact geometry and one complete 84,214-field exterior orbit in that
@@ -45,7 +95,7 @@ records the exact open statement, supplied geometry, scoped repairs and
 the limits of the saved counterexamples and literature results.
 The [living PDF](../goertzel_4cp.pdf) and [source](../goertzel_4cp.tex)
 now give the current overview before the retained technical appendices.
-The immediate unresolved target is the six-port L0 class-selection law:
+The unresolved six-port L0 class-selection law states that
 every actual exterior Kempe class admitting the smaller path must also
 admit the larger rim. The
 [three-port transport theorem](../../../tools/fourcolor/classical/three-port-kempe-class-transport-measurements.json)

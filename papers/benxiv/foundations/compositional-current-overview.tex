@@ -28,7 +28,9 @@ $G$ supplied with a noncrossing path drawing in the real plane,
 \]
 The theorem includes disconnected graphs, isolated vertices and the empty
 graph. Its declaration is
-\path{FourColor.CompositionalComplete.colorable_of_planeDrawing}.
+\path{FourColor.WheelComplete.colorable_of_planeDrawing}; the earlier
+\path{FourColor.CompositionalComplete.colorable_of_planeDrawing}
+remains available separately.
 The same assembly supplies compatible GSLT construction histories for
 every bridgeless spherical cubic source map, retaining its vertices,
 edges and cyclic order. Parallel source edges are not silently removed.
@@ -41,36 +43,130 @@ new. Ben's stronger explanatory target remains open: replace extensive
 independent obligations by a few uniform family laws, with proved geometric
 supply and termination.
 
-A shared classical charge law now covers the degree-seven spoke pattern
-$(5,5,5,\ge7,\ge7,6,6)$ with every intervening hat unrestricted in the
-classical discharging domain. A general part-refinement argument carries
-one checked fourth-spoke bound into the original region and eight leaves
-in two sibling branches. The three complete endpoints consume this law,
-removing eight more recursive charge-check dependencies. Nine part-inclusion
-checks and the ordinary arity and cover arithmetic remain. The current
-degree-seven saving is $113$; catalogue coverage is unchanged.
-This is measured sharing inside the classical proof, separate from the
-unresolved native successful-choice theorem.
+The current construction starts from a proved operation, then establishes
+its geometric supply. The following simultaneous wheel theorem is
+independent of the unresolved six-port $L_0$ selector and the unproved P2
+law. Their scoped results and failed mechanisms are retained below as
+background, not as premises of the wheel theorem.
 
-A broader reuse applies the reference's existing universal transfer cap:
-incoming charge is at most five, and outgoing charge is nonnegative.
-One semantic theorem therefore supplies every five-unit single-edge bound
-in the degree-eleven presentation, without further local inclusion checks.
-Its 54 hubcaps keep the same case splits and weighted covers; recursive
-member checks fall from $509$ to $234$. Together the classical shared laws
-now replace $619$ independent charge computations. All $633$ coverage
-configurations remain.
+\subsection{One planar quotient and one colouring for many wheels}
+\label{sec:current-joint-wheels}
+
+A matched wheel has an even number $k\geq6$ of cyclically ordered petals.
+Selected adjacent pairs of petals have degree five; all remaining petals
+have degree six. Pair starts are nonconsecutive. The hub, petals and
+retained outer hats form the connected cluster to be contracted. Each
+petal has one remaining free neighbour; two petals in a selected pair
+share that neighbour. Complete adjacency and independent hats are checked
+geometric obligations, not omitted edges in a drawing.
+
+Take any finite collection of these occurrences. Their radius-two
+supports are disjoint when the hubs are at distance at least six. This
+separation also excludes edges between different contracted clusters.
+Construct one equivalence relation: two vertices are equivalent when
+they are equal or lie in the same cluster. Different wheels have different
+quotient labels, and vertices outside the clusters retain singleton fibres.
+The actual smaller hypermap retains precisely the original darts whose
+endpoints have different labels. Its planar embedding and faithful node
+labels are proved from the original spherical rotation and connected open
+boundaries; no colourability premise is used.
+
+Let $C$ be \emph{any complete proper colouring of this one smaller map}.
+At wheel $i$, write $a_i$ for its contracted cluster's colour and $b_{ij}$
+for the colour of petal $j$'s actual free neighbour. The retained edge
+forces $a_i\ne b_{ij}$. Petal $j$ can use the two remaining colours.
+Franklin's even-cycle argument supplies a proper cyclic selection from
+these two-element lists. All wheels use observations of the \emph{same}
+$C$. Recolour every petal simultaneously; all other vertices retain $C$'s
+value. Disjoint supports protect the shared exterior, and complete local
+stars prove that every original edge is properly coloured. The theorem
+does not compose separately chosen marginal colourings.
+
+The reduction has exact additive counts. If $K_i$ denotes cluster $i$,
+$D$ the original dart set, $D'$ the retained dart set, and $V'$ the quotient,
+then
+\[
+ |V'|+\sum_i |K_i|=|V|+|I|,
+ \qquad
+ |D'|+\sum_i |D(G[K_i])|=|D|.
+\]
+Every nonempty batch deletes an actual hub edge and strictly reduces the
+original dart count. The empty batch retains every vertex, dart and
+rotation permutation. The proofs allow arbitrary finite batch size and
+varying even circumferences; these parameters are not finite tables.
+
+\subsection{Geometry supplies separated valid pieces}
+
+For any spherical triangulation with degrees five or six, Euler gives
+exactly twelve degree-five vertices. Their closed neighbourhoods contain
+at most $12\cdot6=72$ vertices. Thus at least $N-72$ vertices have degree
+six and six degree-six neighbours. A maximal packing at mutual distance
+at least six covers these candidate centres by radius-five balls. The
+proved maximum-degree-six bound is $|B_5(v)|\leq7^5=16807$, hence
+\[
+                         N-72\leq16807\,|S|.
+\]
+This intentionally coarse constant requires no unproved planar growth
+estimate. It is positive supply, not a claim that one witness occurs
+at every root.
+
+Recognition adds explicit short-cycle geometry: all triangles are facial,
+every four-cycle has a chord, and every induced five-cycle has a common
+degree-five neighbour. Together with the cyclic triangular rotation and
+minimum degree five, these conditions derive the complete incidence,
+independent hats and connected open boundary of each selected wheel.
+Candidate packing holds for every degree-five/six sphere; automatic valid
+occurrence supply is claimed only under these additional conditions.
+Reference minimal-counterexample geometry supplies them independently of
+the wheel exclusion. The constructive theorem itself has no
+noncolourability field.
+
+Two positive spherical consumers have explicit complete quotient
+colourings. Both perform two reductions in the same actual map:
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Consumer & $|V|$ & $|V'|$ & $|D|$ & $|D'|$ \\
+\midrule
+Two six-wheels, each with a degree-five pair & 44 & 22 & 252 & 164 \\
+Two eight-wheels with degree-six petals & 66 & 34 & 384 & 256 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Their rotations, sphere counts, original degrees, separation, open
+boundaries, complete smaller colourings and full reconstruction are
+kernel checked. Their global short-cycle conditions are also checked
+from the actual neighbour rows, using a proved interpretation of finite
+short-walk checks. They therefore inhabit the complete geometric
+recognition domain. The general argument does not use their colouring data.
+
+Only the final reference consumer invokes planar minimality: it colours
+the whole joint smaller map, and the same complete witness reconstructs
+the hypothetical counterexample. The quotient need not preserve the
+degree-five/six subclass. In that subclass this rederives the existing
+at-most-72 bound using the supplied \emph{joint} operation, without using
+the earlier single-star exclusion. The new gain is constructive supplied
+composition, not a smaller residual or a further certificate removal.
+
+The kernel declarations are \path{JointWheelSupply.supplied},
+\path{JointWheelCarrierPlanar.planar_and_faithful},
+\path{JointWheelCarrierRepair.reconstruct}, and
+\path{ReferenceJointWheelExclusion.at_most_seventy_two}, in the
+\path{FourColor} namespace. Separate audits distinguish constructive
+roots from the final minimality consumer. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/joint-wheel-supply-measurements.json}{replay receipt}
+records their exact sources and artifacts.
+
+The remaining global gap is occurrence supply for a sufficiently rich
+collection of operations: the small residual and concentrated-curvature
+regions can avoid this operation. No residual enumeration, closed
+fullerene induction, or near-linear recognition and scheduling theorem is
+claimed. The complete fallback retains 633 coverage entries, 628 original
+certificates and 32 discharging rules.
 
 \begin{samepage}
-The open six-port $L_0$ step is to find a successful colouring in the
-\emph{given} exterior Kempe class, retaining its actual witness.
-Section~\ref{sec:current-l0-class-selection} states the exact contract,
-transport results and failed selectors. Transport alone does not supply
-a successful choice.\par
-\end{samepage}
-
-\begin{samepage}
-\subsection{The adjacent-pentagon law has a verified conditional payoff}
+\subsection{The earlier adjacent-pentagon law has a conditional payoff}
 
 Write P2 for the claim that a minimal counterexample contains no adjacent
 pentagonal faces, equivalently no adjacent degree-five vertices in its
@@ -94,8 +190,9 @@ The new checker has 62 configuration-quiz inputs and seven arity-indexed
 P2 inputs. The 633-entry source catalogue and its finite decoding equality
 remain imported. Of 226 imported certificate bodies, 164 are logically
 unused by this endpoint. No package-size or checking-cost saving is
-claimed. The existing unconditional assembly still retains 629 original
-certificate dependencies and its separate 619 shared charge checks.
+claimed. At that checkpoint the unconditional assembly retained 629
+original certificate dependencies. The current wheel assembly retains
+628, with the same separate 619 shared charge checks.
 
 An earlier, independent structural theorem handles arbitrarily nested
 recognition questions. It excludes 515 of the reference's 633 quizzes
@@ -293,7 +390,7 @@ table is introduced.
 
 This is a complete family induction. It does not supply such a constructor
 in every planar map, nor a reducing alternative at an arbitrary pentagonal
-stop. Classical coverage retains all 633 configurations and 629 original
+stop. Classical coverage retains all 633 configurations and 628 original
 certificate dependencies.
 
 \subsection{Growing caps with independently supplied source geometry}
@@ -2315,7 +2412,7 @@ P2 endpoint is accounted for separately below.
 Quantity & Current checked account \\
 \midrule
 Coverage configurations retained & 633; none removed \\
-Original configuration certificate dependencies & 629 retained; four replaced \\
+Original configuration certificate dependencies & 628 retained; five replaced \\
 Published classical discharging-rule labels & 32 retained \\
 Independent discharging computations replaced & 619: 506 at arities 9--11,
 113 across a degree-seven region and siblings \\
@@ -2332,7 +2429,7 @@ three base forms and nine further inputs have shared repairs \\
 \end{center}
 
 The conditional P2 endpoint uses 62 original repairs. Relative to the
-unconditional assembly's 629 original roots, 61 are shared, 568 are absent
+earlier unconditional assembly's 629 original roots, 61 are shared, 568 are absent
 and one previously displaced root is reintroduced: the net count decrease
 is 567, conditional on P2. This is not an additional unconditional
 replacement. The eleven new modules contain $26\,209$ source bytes;
@@ -2342,6 +2439,27 @@ independent high-arity groups checked concurrently. These figures describe
 the cost of the changed presentation replay, not a whole-proof speedup.
 The exact source hashes and logical exclusions are in the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/p2-replay62-measurements.json}{conditional replay receipt}.
+
+A shared classical charge law now covers the degree-seven spoke pattern
+$(5,5,5,\ge7,\ge7,6,6)$ with every intervening hat unrestricted in the
+classical discharging domain. A general part-refinement argument carries
+one checked fourth-spoke bound into the original region and eight leaves
+in two sibling branches. The three complete endpoints consume this law,
+removing eight more recursive charge-check dependencies. Nine part-inclusion
+checks and the ordinary arity and cover arithmetic remain. The current
+degree-seven saving is $113$; catalogue coverage is unchanged.
+This is measured sharing inside the classical proof, separate from the
+unresolved native successful-choice theorem.
+
+A broader reuse applies the reference's existing universal transfer cap:
+incoming charge is at most five, and outgoing charge is nonnegative.
+One semantic theorem therefore supplies every five-unit single-edge bound
+in the degree-eleven presentation, without further local inclusion checks.
+Its 54 hubcaps keep the same case splits and weighted covers; recursive
+member checks fall from $509$ to $234$. Together the classical shared laws
+now replace $619$ independent charge computations. All $633$ coverage
+configurations remain.
+
 
 The shared run is declared by \path{FourColor.Sector7Run.fourth_spoke}.
 For the same nine actual charge conclusions, three paired compilation

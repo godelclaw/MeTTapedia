@@ -1,0 +1,606 @@
+{
+  "schema_version": 1,
+  "status": "KERNEL_CHECKED_SUPPLIED_SIMULTANEOUS_COMPOSITION",
+  "completed": true,
+  "measured_utc": "2026-10-20T10:20:55.713041+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "native_code_generation": false,
+  "general_operation": {
+    "entry_point": "MettapediaFourColor.JointWheelMilestone",
+    "batch_domain": "Arbitrary finite index type; even circumferences at least six for native recognition, nonconsecutive matched pentagon-pair starts, complete actual stars and boundary attachments.",
+    "abstract_occurrence_domain": "MatchedWheelOccurrence.Data; no colouring-success, noncolourability or minimal-counterexample field.",
+    "quotient": "One literal vertex quotient with separate connected cluster fibres and singleton outside fibres; original darts are retained exactly when their endpoint labels differ.",
+    "reconstruction": "Every complete proper colouring of the one joint carrier reconstructs one complete proper original colouring. All interfaces use that same witness.",
+    "planarity": "Spherical original rotation, disjoint supports, no inter-cluster edge and connected actual open boundaries imply planar joint carrier and faithful intended node labels.",
+    "strict_actual_dart_descent": "Every nonempty batch removes an actual original hub edge.",
+    "empty_batch_identity": "Graph isomorphism, actual dart equivalence, and all three permutation equalities proved.",
+    "exact_counts": [
+      "card quotient + sum card cluster = card V + card I",
+      "card retained_darts + sum card induced_cluster.Dart = card G.Dart"
+    ],
+    "constructive_minimality_used": false
+  },
+  "geometric_supply": {
+    "candidate_domain": "Every finite connected simple spherical triangulation with vertex degrees five or six.",
+    "Euler_degree_five_count": 12,
+    "candidate_lower_bound": "N-72",
+    "maximum_degree_ball_bound": "card B_r(v) <= 7^r",
+    "selected_centre_separation": 6,
+    "support_radius": 2,
+    "packing_constant": 16807,
+    "quantitative_statement": "N-72 <= 16807*selected.card",
+    "valid_occurrence_extra_geometry": [
+      "vertexwise cyclic triangular rotation",
+      "all triangles facial",
+      "all four-cycles chorded",
+      "every induced five-cycle has a common degree-five neighbour",
+      "minimum degree five"
+    ],
+    "extra_geometry_contains_no_colourability_field": true,
+    "positive_geometric_domain_inhabitants_kernel_checked": 2,
+    "native_reference_geometry_supplier": "FourColor.ReferenceJointWheelExclusion.geometry",
+    "constructive_valid_batch_supplier": "FourColor.JointWheelSupply.supplied",
+    "no_inter_cluster_edges_and_connected_open_boundaries_supplied": true
+  },
+  "native_consumer": {
+    "root": "FourColor.ReferenceJointWheelExclusion.exclude",
+    "size_root": "FourColor.ReferenceJointWheelExclusion.at_most_seventy_two",
+    "minimality_only_in_final_adapter": true,
+    "full_planar_minimality": true,
+    "degree_subclass_preservation_required": false,
+    "same_complete_joint_witness": true,
+    "earlier_single_wheel_exclusion_used": false,
+    "degree_five_six_residual_bound": 72
+  },
+  "audits": [
+    {
+      "module": "MettapediaFourColor.JointWheelConstructiveAudit",
+      "scope": "operation, geometry, shared reconstruction and candidate packing",
+      "roots": 24,
+      "declarations": 21626,
+      "minimal_counterexample_premise_allowed": false
+    },
+    {
+      "module": "MettapediaFourColor.JointWheelSupplyAudit",
+      "scope": "pure recognized supply and empty identity",
+      "roots": 15,
+      "declarations": 9408,
+      "minimal_counterexample_premise_allowed": false
+    },
+    {
+      "module": "MettapediaFourColor.JointWheelExamplesAudit",
+      "scope": "two positive spherical consumers and complete short-cycle domain",
+      "roots": 20,
+      "declarations": 22295,
+      "minimal_counterexample_premise_allowed": false
+    },
+    {
+      "module": "MettapediaFourColor.ReferenceJointWheelAudit",
+      "scope": "final reference-minimality consumer",
+      "roots": 4,
+      "declarations": 31787,
+      "minimal_counterexample_premise_allowed": true
+    }
+  ],
+  "audited_roots_total": 63,
+  "constructive_audited_roots": 59,
+  "final_reference_audited_roots": 4,
+  "audit_declaration_counts_are_not_additive": true,
+  "constructive_forbidden_dependencies": [
+    "completed Four Colour endpoints",
+    "original configuration certificates",
+    "native noncolourability or reference minimality",
+    "bulk wheel/exceptional colouring repair data"
+  ],
+  "positive_consumers": [
+    {
+      "module": "JointWheelPairedExample",
+      "vertices": 44,
+      "quotient_vertices": 22,
+      "wheels": 2,
+      "hub_degrees": [
+        6,
+        6
+      ],
+      "pentagon_pairs": [
+        0
+      ],
+      "hub_distance": 6,
+      "original_darts": 252,
+      "retained_darts": 164,
+      "degree_histogram": {
+        "6": 32,
+        "5": 12
+      },
+      "complete_joint_colouring_checked": true,
+      "whole_reconstruction_checked": true,
+      "open_boundaries_connected": true,
+      "bounded_discovery_nodes": 21,
+      "negative_controls": {
+        "duplicated_support_rejected": true,
+        "added_hat_edge": [
+          0,
+          2
+        ],
+        "hat_edge_would_break_reconstruction": true
+      }
+    },
+    {
+      "module": "JointWheelEightExample",
+      "vertices": 66,
+      "quotient_vertices": 34,
+      "wheels": 2,
+      "hub_degrees": [
+        8,
+        8
+      ],
+      "pentagon_pairs": [],
+      "hub_distance": 6,
+      "original_darts": 384,
+      "retained_darts": 256,
+      "degree_histogram": {
+        "8": 2,
+        "6": 48,
+        "5": 16
+      },
+      "complete_joint_colouring_checked": true,
+      "whole_reconstruction_checked": true,
+      "open_boundaries_connected": true,
+      "bounded_discovery_nodes": 33,
+      "negative_controls": {
+        "duplicated_support_rejected": true,
+        "added_hat_edge": [
+          0,
+          2
+        ],
+        "hat_edge_would_break_reconstruction": true
+      }
+    }
+  ],
+  "example_check_scope": "Kernel checks establish decoding, geometry, sphere structure, degrees, exact joint colourings, planarity, reconstruction, counts and complete short-cycle conditions. Python and NetworkX checks are independent exploration/source reproduction only.",
+  "family_proof_depends_on_example_data": false,
+  "public_generator": {
+    "source": "tools/fourcolor/classical/audit_joint_wheel_examples.py",
+    "sha256": "1d40cab7a09743b94c860f077fbad534bb937a7434f71c0ecc2f530e821b0c9d"
+  },
+  "replay": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.MatchedWheelOccurrence",
+        "source_sha256": "e9591b5cd0246cdb1a971f13608d2b02ffd57ba41042c9376360f053b42fd0d3",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.486,
+        "olean_bytes": 431264,
+        "olean_sha256": "e3172b2b3559a30d3a4c6e2a7c59b90fba5b111f42c440d637ebf4dc37e3835a",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/MatchedWheelOccurrence.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelQuotient",
+        "source_sha256": "e35da84b7fede2dba3535a871fac04aa3a019bb43da102afa711bb839e85a29d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.486,
+        "olean_bytes": 135056,
+        "olean_sha256": "fd2322aa6b5bbfc908beebb1c2985c039673e067e7c6bf6dc6f42339942bf160",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelQuotient.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelReconstruction",
+        "source_sha256": "e0925489d82f7df6ad7860642d691e4b5bf0cdf93b49d8ec4a0ddafe5657a7dc",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.373,
+        "olean_bytes": 137880,
+        "olean_sha256": "bf6a6ae016bb530d97d736f2ec9d4d50b2662987bd2f78b06ad140f523bae257",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelReconstruction.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelExterior",
+        "source_sha256": "8e3755990f1b2b31b076ebe34f90d849bd742a1d08f6618019664748678866a2",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.418,
+        "olean_bytes": 146696,
+        "olean_sha256": "4538f4d030b1400588a00911ca200c42bb4224471cb7fa113803df2d9bd633a6",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelExterior.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelCarrierConnected",
+        "source_sha256": "3125ad49c5c774444cb66eb5de4d0a94bb714bcf7b8143698beaef02eb0759ef",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.304,
+        "olean_bytes": 115880,
+        "olean_sha256": "2464a6528d6fc0efec95365250410dd8eb8ae51651548758757c544d28d4d653",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelCarrierConnected.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelRegionCounts",
+        "source_sha256": "871ae797298426ee5cd103a8865ce71dc921b843ca0d8ed59404674131abaec6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.473,
+        "olean_bytes": 316552,
+        "olean_sha256": "a3d35b4230f31811f12155aa6bd9d259f6e4e2331b638bcab738122feb4794d5",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelRegionCounts.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelFaceRank",
+        "source_sha256": "2e87848efb967a63710beef65f26f3cde10c5cbb30ab50f98dd50c2ea27fbc1b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.822,
+        "olean_bytes": 225312,
+        "olean_sha256": "d365fac91f1181bc66b2a535ddeb44fe1cf6251054152c8fe7cc40893ea340ba",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelFaceRank.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelCarrierPlanar",
+        "source_sha256": "abea9c6d119d62b8663cd5cfd76a158a3b09fd540a12161335b0ddf3a58ce1ad",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.76,
+        "olean_bytes": 232008,
+        "olean_sha256": "75abd1b0038578b820fa91c2815a024f8626cb329ceddacf3c77b3f7aaaef732",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelCarrierPlanar.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelCarrierRepair",
+        "source_sha256": "dcc4809ac4c3c6bef4f5d219f1f914c062be079a7f5d4b1be56e27ed434078b4",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.676,
+        "olean_bytes": 61000,
+        "olean_sha256": "8914d4359e6e0a667548f6a518cde5b508565ca34b36730b66ff50c68b53d2ea",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelCarrierRepair.lean"
+      },
+      {
+        "module": "MettapediaFourColor.SeparatedStarPacking",
+        "source_sha256": "51595edb72783f735b8f86e48b487d3790176927922f5cde6e983d65eb37940c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.593,
+        "olean_bytes": 434976,
+        "olean_sha256": "abbc8996cad59f346b229f5c0298605e78b7a343a6d4d085d2aaaea9b483ab79",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/SeparatedStarPacking.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelPacking",
+        "source_sha256": "980374fa87d8634aba8374170292a06a21a89d64b11f31c5327d4c752546d1db",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.259,
+        "olean_bytes": 59192,
+        "olean_sha256": "1d8f63a7e33e0b9658e85bf89f2853467d428e93f94d29f06b240c760776bc0b",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelPacking.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelConstructiveAudit",
+        "source_sha256": "384e2f470e16f8f62d79717a3331f9fe899874f08e0babd057dccbc9b87c755c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.904,
+        "olean_bytes": 3584,
+        "olean_sha256": "48de52d9f62ff141fb8aab50c09960057686e1cdc6d33ed888afb8304b2c5d0e",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelConstructiveAudit.lean"
+      },
+      {
+        "module": "MettapediaFourColor.WheelGeometricDomain",
+        "source_sha256": "35cc08004a19edef49bb92ed032199620fbbffb6a488651bf52a34bc41f350df",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.257,
+        "olean_bytes": 46368,
+        "olean_sha256": "b45b95788cd50dc39ea612bbc3e96bc3f2171f5ea78d543d1f28a30778719e60",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/WheelGeometricDomain.lean"
+      },
+      {
+        "module": "MettapediaFourColor.MatchedWheelTransport",
+        "source_sha256": "6cedf18f2b8c317475a55eeb357e46d69dee5120ca088ae99eb67dd1cadbf5d9",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.36,
+        "olean_bytes": 151576,
+        "olean_sha256": "da153efa24c20231dbbb3c7ed91e6925685c976f816e18e77c5f02bb89a6026d",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/MatchedWheelTransport.lean"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricWheelIndependentHats",
+        "source_sha256": "a85fb5e68f23df9b017cdb323f0b914633e684d98b607f785e4b185dbf33741f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 5.913,
+        "olean_bytes": 5195776,
+        "olean_sha256": "e5ca9a5535abaea0152711a7301cac5a8195ae6cc7907db0f79b66aec8083a53",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/GeometricWheelIndependentHats.lean"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricMatchedWheel",
+        "source_sha256": "de9676c7c38afdac93e1d02086815735122be14a24f09739ad13972898ebbda8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.622,
+        "olean_bytes": 200896,
+        "olean_sha256": "37119f3db0ce40cb9084e4763705aa896234eafce9683d1e8bb7d2eb63fd84ed",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/GeometricMatchedWheel.lean"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricWheelHatPaths",
+        "source_sha256": "5e8a5ec7b32a312fb0b404216a50dbb1e7c55b51f5ee85d6c4b7eac98a4d332d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.927,
+        "olean_bytes": 500816,
+        "olean_sha256": "62ac722adb63b8cdb66238b1147b2fd717c646c5ff9fe304a4948c8a99a00e1c",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/GeometricWheelHatPaths.lean"
+      },
+      {
+        "module": "MettapediaFourColor.GeometricWheelOpenBoundary",
+        "source_sha256": "b9849428d12cfddd5b59dc5f668fff36428442f7dc8bb975f8be81ed18f61463",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.774,
+        "olean_bytes": 385240,
+        "olean_sha256": "4b28edd7cc683cec323480dff2d046f60a44fda2acc1a507dd19654dcaaaffcb",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/GeometricWheelOpenBoundary.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelSupply",
+        "source_sha256": "fe4b1e24a57c7bf6ed95052c3e17691dab49ce1391b8a4740202a9b795e8c359",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.515,
+        "olean_bytes": 126480,
+        "olean_sha256": "6e4276f1990c525de14531e9a5a36b477bd5f2316e106d63a74d7734805912cc",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelSupply.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelIdentity",
+        "source_sha256": "330f453a91c9c16845d340e02b4598417c0aa307d7cafcfcbd6196e13c7bf831",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.293,
+        "olean_bytes": 58824,
+        "olean_sha256": "026e6811d882da9f3248ea83ad2a6b5d9f9fb2bd86e4425a4ef0db7b35523d25",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelIdentity.lean"
+      },
+      {
+        "module": "MettapediaFourColor.TriangularRotationSphere",
+        "source_sha256": "b5ec4909354cc16784baacfa00d6c1c4332019dbbaaae81fb47623569dc5478d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.61,
+        "olean_bytes": 271136,
+        "olean_sha256": "7e0871e7e6170c8c6ed8093f006f136dd3d3263d5ae94d04c8a1cd036b004303",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/TriangularRotationSphere.lean"
+      },
+      {
+        "module": "MettapediaFourColor.ReferenceJointWheelExclusion",
+        "source_sha256": "1e24ba75d9150cd05120f00e9a9445f3ca1dbbfa8e66c522470340910b4a4bd6",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.608,
+        "olean_bytes": 254480,
+        "olean_sha256": "a9f674143157e4ee16caa01f02ef58b489da569f560f43bfb40ad67bd6c5ad81",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/ReferenceJointWheelExclusion.lean"
+      },
+      {
+        "module": "MettapediaFourColor.FiniteStarRotation",
+        "source_sha256": "9044202e595db7b395517b526b2d5481438181127bf8725b413fd84d4db80534",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.43,
+        "olean_bytes": 251392,
+        "olean_sha256": "5f5168a5e407bb8aed1d862c67e5a4e99b997bf48d53ae0e1b2d73e6181cc4d1",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/FiniteStarRotation.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelLevelSeparation",
+        "source_sha256": "98d2be59f43a969f9e8890d1b7f52df7b2364eefda1035437ef0bcf7813c43fa",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.263,
+        "olean_bytes": 21704,
+        "olean_sha256": "e4db79adb6cf97dc899c36258aa170565d7677887e8b859071c6890f0110f27d",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelLevelSeparation.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelPairedExample",
+        "source_sha256": "d9bfb3319221483395b66a920bd209e8d0d88df97444a79b528410bcb6f3fb7b",
+        "exit_code": 0,
+        "frontend_wall_seconds": 17.343,
+        "olean_bytes": 2553192,
+        "olean_sha256": "3c603336881daa8d480732b2b735632ac7e49ba8595c02b039feef09aae43219",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelPairedExample.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelEightExample",
+        "source_sha256": "6a5e6ba8d988ab52e05b420f46105d3f30594e46fdbab5816aa8bd6dec78d233",
+        "exit_code": 0,
+        "frontend_wall_seconds": 34.251,
+        "olean_bytes": 3532776,
+        "olean_sha256": "55a48f647798a9f201e858fe6ee8a57dae8927f0220065b4317309d419502514",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelEightExample.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelSupplyAudit",
+        "source_sha256": "0677a3b9eb6b9541852092ca9947ac8693e52842bbc00ee98fdc2c6ed4330165",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.075,
+        "olean_bytes": 3560,
+        "olean_sha256": "82345bd0607fe049a3c6ca33ab29c3f1240310559ea3a490c5297f2d10f3f38f",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelSupplyAudit.lean"
+      },
+      {
+        "module": "MettapediaFourColor.ReferenceJointWheelAudit",
+        "source_sha256": "8d3c3f72f23a271c2f6366c3e47fc23f3ed4fdab300e4abee25c7bf4638f6375",
+        "exit_code": 0,
+        "frontend_wall_seconds": 14.289,
+        "olean_bytes": 3464,
+        "olean_sha256": "634e959d9c060c58ebca0ab29c9a535eb763f9b5bfaebff132a893434fc324b2",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/ReferenceJointWheelAudit.lean"
+      },
+      {
+        "module": "MettapediaFourColor.FiniteWheelGeometry",
+        "source_sha256": "b78e50f979e2076f22302e27854183f3885dcac0b27eecd9742e1c0da61c5e07",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.771,
+        "olean_bytes": 398224,
+        "olean_sha256": "920900d005ffc9467864930c25b3b9b4f6dae83032221680eb91f4bf9b41e66d",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/FiniteWheelGeometry.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelPositiveGeometry",
+        "source_sha256": "33b3f60602dfecfdfd2f7a50aeef87c2f0f26c755b23a40a84f4feee0e245274",
+        "exit_code": 0,
+        "frontend_wall_seconds": 52.195,
+        "olean_bytes": 5504280,
+        "olean_sha256": "de5a124f5326dc056524947d7e4941ded022b130fc747403e4f0fa1eac13b0de",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelPositiveGeometry.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelExamplesAudit",
+        "source_sha256": "32b333a2fa9c67f7015c02826a2b00c673b45449755fd61bf3862c31671ed287",
+        "exit_code": 0,
+        "frontend_wall_seconds": 7.859,
+        "olean_bytes": 3192,
+        "olean_sha256": "d2068e967b89387a5c46b0813aaced9343959373ac37e96f47e3fa5c7b54d3d8",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelExamplesAudit.lean"
+      },
+      {
+        "module": "MettapediaFourColor.JointWheelMilestone",
+        "source_sha256": "5ea0ebec301e281204faf82b1de48a60b02a6870c2b6035d8f706c8e0ca07b23",
+        "exit_code": 0,
+        "frontend_wall_seconds": 6.895,
+        "olean_bytes": 2896,
+        "olean_sha256": "c5c22291d4b78bdae650c5eb509983664d384601554278ae8f7ce835a8d961f4",
+        "source": "lean/fourcolor-classical/MettapediaFourColor/JointWheelMilestone.lean"
+      }
+    ]
+  },
+  "fresh_leaf_cost": {
+    "module_count": 32,
+    "frontend_seconds_sum": 239.804,
+    "source_bytes": 201144,
+    "olean_bytes": 21765672,
+    "prepared_upstream_artifacts_reused": true,
+    "whole_reference_replay_repeated": false,
+    "whole_proof_speedup_claimed": false
+  },
+  "complete_endpoint_preservation": {
+    "scope": "Fresh complete endpoint and logical dependency audit using prepared upstream artifacts; not a new full upstream replay.",
+    "baseline_source_hashes_unchanged": 8,
+    "replay": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.WheelComplete",
+          "source_sha256": "5fc23f6927882156bd26304bd3a54677ec9b7e3b5a19d8b2f20e86e16eb5117c",
+          "exit_code": 0,
+          "frontend_wall_seconds": 8.381,
+          "olean_bytes": 35384,
+          "olean_sha256": "fe09f786c12312058c0d67fedeac5eb87fa43e72d37120c40340f4a43d19a6ec",
+          "source": "lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean"
+        },
+        {
+          "module": "MettapediaFourColor.WheelCompleteAudit",
+          "source_sha256": "a04403b1750e5e4c5acf65fd9733082d49066f3ac3c12d0d0bd2cd2eca86dd7f",
+          "exit_code": 0,
+          "frontend_wall_seconds": 36.986,
+          "olean_bytes": 97152,
+          "olean_sha256": "d8f649772876d00abdf5912d3e6380e895523249ccbef6ae0dc93bfec1566a9e",
+          "source": "lean/fourcolor-classical/MettapediaFourColor/WheelCompleteAudit.lean"
+        }
+      ]
+    },
+    "coverage_entries": 633,
+    "original_certificates_retained": 628,
+    "published_rules": 32,
+    "additional_certificate_removals": 0
+  },
+  "remaining_open": [
+    "at-most-72 residual not classified or coloured",
+    "reduction supply for concentrated-curvature regions",
+    "universal coverage by a few uniform operations",
+    "recognition, scheduling and executable runtime bounds"
+  ],
+  "excluded_claims": [
+    "closed fullerene induction",
+    "bounded interface width or pumping",
+    "near-linear algorithm",
+    "additional catalogue or certificate removal"
+  ],
+  "attribution": {
+    "local_repair": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225–236, pp.231–232; existing EvenWheelListRepair formalization.",
+    "reference_maps": "Gonthier/Werner, Chris Emery; reference pin above.",
+    "new_formal_work": "Constructive simultaneous quotient, whole joint-witness reconstruction, actual batch geometry and counts, pure geometric recognition and packing, positive spherical consumers and separate reference adapter."
+  },
+  "reproduce": {
+    "environment": {
+      "LEAN_NUM_THREADS": "4"
+    },
+    "command": [
+      "python3",
+      "tools/fourcolor/classical/replay_family.py",
+      "--reference",
+      "lean/externals/fourcolor",
+      "--mettapedia",
+      "lean/mettapedia",
+      "--package",
+      "lean/fourcolor-classical",
+      "--reference-artifacts",
+      "REFERENCE_ARTIFACTS",
+      "--output",
+      "REPLAY_OUTPUT",
+      "--library-output",
+      "lean/fourcolor-classical/.lake/build/lib/lean",
+      "--modules",
+      "MatchedWheelOccurrence",
+      "JointWheelQuotient",
+      "JointWheelReconstruction",
+      "JointWheelExterior",
+      "JointWheelCarrierConnected",
+      "JointWheelRegionCounts",
+      "JointWheelFaceRank",
+      "JointWheelCarrierPlanar",
+      "JointWheelCarrierRepair",
+      "SeparatedStarPacking",
+      "JointWheelPacking",
+      "JointWheelConstructiveAudit",
+      "WheelGeometricDomain",
+      "MatchedWheelTransport",
+      "GeometricWheelIndependentHats",
+      "GeometricMatchedWheel",
+      "GeometricWheelHatPaths",
+      "GeometricWheelOpenBoundary",
+      "JointWheelSupply",
+      "JointWheelIdentity",
+      "TriangularRotationSphere",
+      "ReferenceJointWheelExclusion",
+      "FiniteStarRotation",
+      "JointWheelLevelSeparation",
+      "JointWheelPairedExample",
+      "JointWheelEightExample",
+      "JointWheelSupplyAudit",
+      "ReferenceJointWheelAudit",
+      "FiniteWheelGeometry",
+      "JointWheelPositiveGeometry",
+      "JointWheelExamplesAudit",
+      "JointWheelMilestone"
+    ],
+    "note": "REFERENCE_ARTIFACTS denotes the prepared pinned reference library."
+  },
+  "coverage_account": {
+    "classical_baseline": [
+      633,
+      628,
+      32
+    ],
+    "additional_original_certificates_removed": 0,
+    "additional_coverage_entries_removed": 0,
+    "native_size_bound_tightened": false,
+    "new_constructive_guarantee": "Quantitatively supplied separated batches admit one simultaneous planar operation and one shared whole reconstruction; the previously known <=72 single-star residual bound is recovered through this operation."
+  }
+}

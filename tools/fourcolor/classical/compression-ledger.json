@@ -11285,5 +11285,57 @@
     "high_curvature_reduction_supplied": false,
     "small_residual_classified_or_coloured": false,
     "full_compositional_coverage_proved": false
+  },
+  "supplied_joint_matched_wheel_reduction": {
+    "status": "KERNEL_CHECKED_SUPPLIED_SIMULTANEOUS_COMPOSITION",
+    "receipt": "joint-wheel-supply-measurements.json",
+    "entry_point": "MettapediaFourColor.JointWheelMilestone",
+    "arbitrary_finite_batch_and_varying_even_circumference": true,
+    "one_simultaneous_planar_quotient": true,
+    "one_complete_shared_colouring_reconstructs_whole_original": true,
+    "faithful_original_retained_darts": true,
+    "nonempty_strict_actual_dart_descent": true,
+    "exact_additive_vertex_and_dart_counts": true,
+    "empty_batch_identity": true,
+    "candidate_supply_domain": "Every finite connected simple spherical triangulation with vertex degrees five or six.",
+    "valid_occurrence_extra_geometry": [
+      "vertexwise cyclic triangular rotation",
+      "all triangles facial",
+      "all four-cycles chorded",
+      "every induced five-cycle has a common degree-five neighbour",
+      "minimum degree five"
+    ],
+    "quantitative_supply": "N-72 <= 16807*selected.card",
+    "centre_separation": 6,
+    "support_radius": 2,
+    "positive_colourable_spherical_consumers": 2,
+    "complete_geometric_domain_inhabitants": 2,
+    "actual_dart_counts": [
+      [
+        252,
+        164
+      ],
+      [
+        384,
+        256
+      ]
+    ],
+    "audited_roots": 63,
+    "constructive_audited_roots": 59,
+    "minimality_final_adapter_only": true,
+    "complete_endpoint_and_dependency_audit_replayed": true,
+    "additional_original_certificates_removed": 0,
+    "coverage_configurations": 633,
+    "original_certificates_retained": 628,
+    "published_rules": 32,
+    "new_colouring_tables": 0,
+    "residual_maps_enumerated": 0,
+    "small_residual_classified_or_coloured": false,
+    "full_compositional_coverage_proved": false,
+    "near_linear_runtime_claimed": false,
+    "remaining_gap": "Usable reductions in the at-most-72 residual and concentrated-curvature regions; full geometric coverage remains open.",
+    "constructive_geometry_independent_of_noncolourability": true,
+    "geometric_size_bound_tightened": false,
+    "new_coverage_gain": "Separated candidate packing now supplies a whole valid batch with compatible simultaneous reconstruction; the previous <=72 native exclusion bound is unchanged."
   }
 }
