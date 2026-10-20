@@ -1,7 +1,8 @@
 import Mettapedia.QuantumTheory.YangMills.WilsonLatticeSobolev
+import Mettapedia.QuantumTheory.YangMills.WilsonDyadicGeometry
 
 /-!
-# Finite tent windows on the four-dimensional torus
+# Finite tent and plateau windows on the four-dimensional torus
 
 One-dimensional windows are convolutions of cyclic interval indicators.
 For `0 < R <= L`, their squared mass is at least `R^3 / 2` and their
@@ -12,6 +13,11 @@ at least one quarter of the window mass when `R >= 2`.
 The support lies in the coordinatewise product of interval--negative-interval
 unions. No periodic boundary term is discarded; the construction allows `R = L`.
 These counting identities supply volume-independent cutoff geometry.
+
+Plateau windows have an exact inner region and slope at most `1/B`.
+Their rescaling keeps leading cutoff domination with coefficient one.
+Tapers grow by `3/2`, so their physical widths and squared slopes are
+summable; the corresponding control radii remain bounded in physical units.
 -/
 
 set_option autoImplicit false
@@ -384,4 +390,380 @@ lemma normalizedWindow_interior_dist {n R : ℕ} (hR : 0<R) (l k : Link 4 n)
   change _≤dist l k at h
   exact h.trans hnear
 
+end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+open StrongCouplingCrossing WilsonDyadicGeometry
+
+def unitClamp (r : ℝ) : ℝ := min 1 (max 0 r)
+
+lemma unitClamp_nonneg (r : ℝ) : 0≤unitClamp r := le_min (by norm_num) (le_max_left _ _)
+lemma unitClamp_le_one (r : ℝ) : unitClamp r≤1 := min_le_left _ _
+lemma unitClamp_mono {a b : ℝ} (hab : a≤b) : unitClamp a≤unitClamp b :=
+  min_le_min_left 1 (max_le_max_left 0 hab)
+
+lemma unitClamp_abs_le (a b : ℝ) : |unitClamp a-unitClamp b|≤|a-b| := by
+  have hL : LipschitzWith 1 unitClamp := by
+    exact ((LipschitzWith.id : LipschitzWith 1 (fun x : ℝ=>x)).const_max 0).const_min 1
+  have h:=hL.dist_le_mul a b
+  simpa only [Real.dist_eq,NNReal.coe_one,one_mul] using h
+
+lemma unitClamp_le_add {a b c : ℝ} (hc : 0≤c) (hab : a≤b+c) :
+    unitClamp a≤unitClamp b+c := by
+  rcases le_total a b with h|h
+  · have h1:=unitClamp_mono h
+    linarith only [h1,hc]
+  · have h1:=unitClamp_abs_le a b
+    rw [abs_of_nonneg (sub_nonneg.mpr h)] at h1
+    have h2:unitClamp a-unitClamp b≤|unitClamp a-unitClamp b| := le_abs_self _
+    linarith only [h1,h2,hab]
+
+def plateauRamp (P B r : ℝ) : ℝ := unitClamp ((P+B-r)/B)
+
+lemma plateauRamp_nonneg (P B r : ℝ) : 0≤plateauRamp P B r := unitClamp_nonneg _
+lemma plateauRamp_le_one (P B r : ℝ) : plateauRamp P B r≤1 := unitClamp_le_one _
+
+lemma plateauRamp_antitone {P B : ℝ} (hB : 0<B) {r s : ℝ} (hrs : r≤s) :
+    plateauRamp P B s≤plateauRamp P B r := by
+  apply unitClamp_mono
+  exact div_le_div_of_nonneg_right (by linarith only [hrs]) hB.le
+
+lemma plateauRamp_abs_le {P B : ℝ} (hB : 0<B) (r s : ℝ) :
+    |plateauRamp P B r-plateauRamp P B s|≤|r-s|/B := by
+  have h:=unitClamp_abs_le ((P+B-r)/B) ((P+B-s)/B)
+  have he : (P+B-r)/B-(P+B-s)/B=(s-r)/B := by ring
+  rw [he,abs_div,abs_of_pos hB,abs_sub_comm s r] at h
+  exact h
+
+lemma plateauRamp_eq_one {P B r : ℝ} (hB : 0<B) (hr : r≤P) : plateauRamp P B r=1 := by
+  have h : (1:ℝ)≤(P+B-r)/B := (le_div_iff₀ hB).mpr (by linarith only [hr])
+  unfold plateauRamp unitClamp
+  rw [max_eq_right (by linarith only [h]),min_eq_left h]
+
+lemma plateauRamp_support {P B r : ℝ} (hB : 0<B) (hpos : 0<plateauRamp P B r) : r<P+B := by
+  by_contra h
+  have hr : P+B-r≤0 := by linarith only [le_of_not_gt h]
+  have harg : (P+B-r)/B≤0 := div_nonpos_of_nonpos_of_nonneg hr hB.le
+  have hz : plateauRamp P B r=0 := by
+    unfold plateauRamp unitClamp
+    rw [max_eq_left harg,min_eq_right (by norm_num : (0:ℝ)≤1)]
+  rw [hz] at hpos
+  exact (lt_irrefl _ hpos).elim
+
+lemma plateauRamp_doubling_lower {P B M r s : ℝ} (hB : 0<B) (hs : s≤2*r+M) :
+    plateauRamp P B r≤plateauRamp (2*P+M) (2*B) s := by
+  apply unitClamp_mono
+  apply (div_le_div_iff₀ hB (mul_pos (by norm_num) hB)).mpr
+  have h:=mul_nonneg hB.le (sub_nonneg.mpr hs)
+  nlinarith only [h]
+
+lemma plateauRamp_doubling_upper {P B M r s : ℝ} (hB : 0<B) (hM : 0≤M) (hs : 2*r-M≤s) :
+    plateauRamp (2*P+M) (2*B) s≤plateauRamp P B r+M/B := by
+  apply unitClamp_le_add (div_nonneg hM hB.le)
+  rw [←add_div]
+  apply (div_le_div_iff₀ (mul_pos (by norm_num) hB) hB).mpr
+  have h:=mul_nonneg hB.le (sub_nonneg.mpr hs)
+  nlinarith only [h]
+
+end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+open StrongCouplingCrossing WilsonDyadicGeometry
+
+lemma prod_le_prod_add_card {ι : Type*} (s : Finset ι) (a b : ι → ℝ) {c : ℝ} (hc : 0≤c) :
+    (∀i∈s,0≤a i) → (∀i∈s,0≤b i) → (∀i∈s,a i≤1) → (∀i∈s,b i≤1) →
+    (∀i∈s,a i≤b i+c) → (∏i∈s,a i)≤(∏i∈s,b i)+(s.card : ℝ)*c := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => intro _ _ _ _ _;simp
+  | @insert i s hi ih =>
+    intro ha hb ha1 hb1 hab
+    have hai:=ha i (mem_insert_self _ _)
+    have hbi:=hb i (mem_insert_self _ _)
+    have hbi1:=hb1 i (mem_insert_self _ _)
+    have hrest:=ih (fun j hj=>ha j (mem_insert_of_mem hj)) (fun j hj=>hb j (mem_insert_of_mem hj))
+      (fun j hj=>ha1 j (mem_insert_of_mem hj)) (fun j hj=>hb1 j (mem_insert_of_mem hj))
+      (fun j hj=>hab j (mem_insert_of_mem hj))
+    have hnA : 0≤∏j∈s,a j := prod_nonneg (fun j hj=>ha j (mem_insert_of_mem hj))
+    have hA1 : (∏j∈s,a j)≤1 := prod_le_one (fun j hj=>ha j (mem_insert_of_mem hj))
+      (fun j hj=>ha1 j (mem_insert_of_mem hj))
+    have hmain:=mul_le_mul_of_nonneg_right (hab i (mem_insert_self _ _)) hnA
+    have hrestp:=mul_le_mul_of_nonneg_left hrest hbi
+    have hcA:=mul_le_mul_of_nonneg_left hA1 hc
+    have hbcount:=mul_le_mul_of_nonneg_right hbi1 (mul_nonneg (Nat.cast_nonneg s.card) hc)
+    rw [prod_insert hi,prod_insert hi,card_insert_of_notMem hi,Nat.cast_add,Nat.cast_one]
+    nlinarith only [hmain,hrestp,hcA,hbcount]
+
+def plateauWindow (n : ℕ) (P B : ℝ) (x : Site 4 n) : ℝ :=
+  ∏μ : Fin 4,plateauRamp P B ‖coordinateCircle n (x μ)‖
+
+lemma plateauWindow_nonneg (n : ℕ) (P B : ℝ) (x : Site 4 n) : 0≤plateauWindow n P B x :=
+  prod_nonneg (fun _ _=>plateauRamp_nonneg _ _ _)
+
+lemma plateauWindow_le_one (n : ℕ) (P B : ℝ) (x : Site 4 n) : plateauWindow n P B x≤1 :=
+  prod_le_one (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_le_one _ _ _)
+
+lemma norm_coordinate_double_error {n : ℕ} (x : Site 4 (doubleIndex n)) (y : Site 4 n) (μ : Fin 4) :
+    |‖coordinateCircle (doubleIndex n) (x μ)‖-2*‖coordinateCircle n (y μ)‖|≤
+      dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0) := by
+  have hd : ‖coordinateCircle (doubleIndex n) (doubleSite y μ)‖=2*‖coordinateCircle n (y μ)‖ :=
+    norm_doubleCoordinate (y μ)
+  rw [←hd]
+  have h1 : |‖coordinateCircle (doubleIndex n) (x μ)‖-‖coordinateCircle (doubleIndex n) (doubleSite y μ)‖|≤
+      dist (coordinateCircle (doubleIndex n) (x μ)) (coordinateCircle (doubleIndex n) (doubleSite y μ)) := by
+    simpa only [dist_eq_norm] using abs_norm_sub_norm_le (coordinateCircle (doubleIndex n) (x μ))
+      (coordinateCircle (doubleIndex n) (doubleSite y μ))
+  have h2:=dist_le_pi_dist (position ((x,0) : Link 4 (doubleIndex n))) (position ((doubleSite y,0) : Link 4 (doubleIndex n))) μ
+  exact h1.trans h2
+
+/-- A bounded padding preserves the cutoff through a genuine lattice doubling. -/
+lemma plateauWindow_doubling_lower {n : ℕ} {P B M : ℝ} (hB : 0<B)
+    (x : Site 4 (doubleIndex n)) (y : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow n P B y≤plateauWindow (doubleIndex n) (2*P+M) (2*B) x := by
+  apply prod_le_prod
+  · intro μ _;exact plateauRamp_nonneg _ _ _
+  · intro μ _
+    have h:=(norm_coordinate_double_error x y μ).trans hnear
+    have hab:=abs_le.mp h
+    apply plateauRamp_doubling_lower hB
+    linarith only [hab.2]
+
+lemma plateauWindow_doubling_upper {n : ℕ} {P B M : ℝ} (hB : 0<B) (hM : 0≤M)
+    (x : Site 4 (doubleIndex n)) (y : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow (doubleIndex n) (2*P+M) (2*B) x≤plateauWindow n P B y+4*M/B := by
+  have h:=prod_le_prod_add_card (univ : Finset (Fin 4))
+    (fun μ=>plateauRamp (2*P+M) (2*B) ‖coordinateCircle (doubleIndex n) (x μ)‖)
+    (fun μ=>plateauRamp P B ‖coordinateCircle n (y μ)‖) (div_nonneg hM hB.le)
+    (fun _ _=>plateauRamp_nonneg _ _ _) (fun _ _=>plateauRamp_nonneg _ _ _)
+    (fun _ _=>plateauRamp_le_one _ _ _) (fun _ _=>plateauRamp_le_one _ _ _)
+    (fun μ _=>by
+      have h:=(norm_coordinate_double_error x y μ).trans hnear
+      have hab:=abs_le.mp h
+      apply plateauRamp_doubling_upper hB hM
+      linarith only [hab.1])
+  simpa only [plateauWindow,card_univ,Fintype.card_fin,Nat.cast_ofNat,mul_div_assoc] using h
+
+lemma unitClamp_dilate {a x : ℝ} (ha : 1≤a) :
+    unitClamp x≤unitClamp (a*x) ∧ unitClamp (a*x)≤a*unitClamp x := by
+  by_cases hx : x≤0
+  · have hax : a*x≤0 := mul_nonpos_of_nonneg_of_nonpos (by linarith only [ha]) hx
+    simp only [unitClamp,max_eq_left hx,max_eq_left hax,min_eq_right (by norm_num : (0:ℝ)≤1),mul_zero,le_refl,and_self]
+  · have hx0 : 0≤x := (lt_of_not_ge hx).le
+    by_cases hx1 : 1≤x
+    · have hax : 1≤a*x := by nlinarith only [ha,hx1]
+      have hax0 : 0≤a*x := by positivity
+      simp only [unitClamp,max_eq_right hx0,max_eq_right hax0,min_eq_left hx1,min_eq_left hax,mul_one,le_refl,true_and]
+      exact ha
+    · have h1 : x≤1 := (lt_of_not_ge hx1).le
+      have hax0 : 0≤a*x := by positivity
+      have hxa : x≤a*x := by nlinarith only [ha,hx0]
+      simp only [unitClamp,max_eq_right hx0,max_eq_right hax0,min_eq_right h1]
+      exact ⟨le_min h1 hxa,min_le_right _ _⟩
+
+lemma plateauRamp_narrow {P B M r : ℝ} (hB : 0<B) :
+    plateauRamp (2*P+M) (2*B) r≤plateauRamp (2*P+B/2+M) ((3/2)*B) r ∧
+    plateauRamp (2*P+B/2+M) ((3/2)*B) r≤(4/3)*plateauRamp (2*P+M) (2*B) r := by
+  have he : (2*P+B/2+M+(3/2)*B-r)/((3/2)*B)=(4/3)*((2*P+M+2*B-r)/(2*B)) := by
+    field_simp; ring
+  unfold plateauRamp
+  rw [he]
+  exact unitClamp_dilate (by norm_num)
+
+lemma plateauWindow_narrow {n : ℕ} {P B M : ℝ} (hB : 0<B) (x : Site 4 (doubleIndex n)) :
+    plateauWindow (doubleIndex n) (2*P+M) (2*B) x≤
+      plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) x ∧
+    plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) x≤
+      (4/3:ℝ)^4*plateauWindow (doubleIndex n) (2*P+M) (2*B) x := by
+  constructor
+  · exact prod_le_prod (fun _ _=>plateauRamp_nonneg _ _ _) (fun μ _=>(plateauRamp_narrow hB (r:=‖coordinateCircle (doubleIndex n) (x μ)‖)).1)
+  · have h:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+      (f:=fun μ=>plateauRamp (2*P+B/2+M) ((3/2)*B) ‖coordinateCircle (doubleIndex n) (x μ)‖)
+      (g:=fun μ=>(4/3)*plateauRamp (2*P+M) (2*B) ‖coordinateCircle (doubleIndex n) (x μ)‖)
+      (fun _ _=>plateauRamp_nonneg _ _ _)
+      (fun μ _=>(plateauRamp_narrow hB (r:=‖coordinateCircle (doubleIndex n) (x μ)‖)).2)
+    simpa only [plateauWindow,prod_mul_distrib,prod_const,card_univ,Fintype.card_fin] using h
+
+lemma plateauWindow_scale_lower {n : ℕ} {P B M : ℝ} (hB : 0<B)
+    (x : Site 4 (doubleIndex n)) (y : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow n P B y≤plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) x :=
+  (plateauWindow_doubling_lower hB x y hnear).trans (plateauWindow_narrow hB x).1
+
+lemma plateauWindow_scale_upper {n : ℕ} {P B M : ℝ} (hB : 0<B) (hM : 0≤M)
+    (x : Site 4 (doubleIndex n)) (y : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) x≤
+      (4/3:ℝ)^4*(plateauWindow n P B y+4*M/B) :=
+  (plateauWindow_narrow hB x).2.trans
+    (mul_le_mul_of_nonneg_left (plateauWindow_doubling_upper hB hM x y hnear) (by positivity))
+
+def localTaperWidth (B : ℝ) (j : ℕ) : ℝ := (3/2:ℝ)^j*B
+
+def localControlRadius (P B M : ℝ) (j : ℕ) : ℝ :=
+  (2:ℝ)^j*(P+4*B+M)-4*localTaperWidth B j-M
+
+lemma localTaperWidth_zero (B : ℝ) : localTaperWidth B 0=B := by unfold localTaperWidth;ring
+lemma localControlRadius_zero (P B M : ℝ) : localControlRadius P B M 0=P := by
+  unfold localControlRadius localTaperWidth;ring
+
+lemma localTaperWidth_succ (B : ℝ) (j : ℕ) :
+    localTaperWidth B (j+1)=(3/2)*localTaperWidth B j := by
+  unfold localTaperWidth
+  rw [pow_succ]
+  ring
+
+lemma localControlRadius_succ (P B M : ℝ) (j : ℕ) :
+    localControlRadius P B M (j+1)=2*localControlRadius P B M j+2*localTaperWidth B j+M := by
+  unfold localControlRadius
+  rw [localTaperWidth_succ,pow_succ]
+  ring
+
+lemma localTaperWidth_pos {B : ℝ} (hB : 0<B) (j : ℕ) : 0<localTaperWidth B j := by
+  unfold localTaperWidth
+  positivity
+
+lemma localControlRadius_nonneg {P B M : ℝ} (hP : 0≤P) (hB : 0≤B) (hM : 0≤M) (j : ℕ) :
+    0≤localControlRadius P B M j := by
+  induction j with
+  | zero => simpa only [localControlRadius_zero] using hP
+  | succ j ih =>
+    rw [localControlRadius_succ]
+    have ht : 0≤localTaperWidth B j := mul_nonneg (pow_nonneg (by norm_num) _) hB
+    positivity
+
+lemma local_physical_radius_le {P B M : ℝ} (hB : 0≤B) (hM : 0≤M) (j : ℕ) :
+    localControlRadius P B M j/(2:ℝ)^j≤P+4*B+M := by
+  apply (div_le_iff₀ (pow_pos (by norm_num) j)).mpr
+  unfold localControlRadius localTaperWidth
+  have ht : 0≤(3/2:ℝ)^j*B := mul_nonneg (pow_nonneg (by norm_num) _) hB
+  nlinarith only [ht,hM]
+
+lemma local_physical_taper (B : ℝ) (j : ℕ) :
+    localTaperWidth B j/(2:ℝ)^j=(3/4:ℝ)^j*B := by
+  unfold localTaperWidth
+  rw [mul_div_right_comm,←div_pow]
+  norm_num
+
+lemma local_squared_slope (B : ℝ) (j : ℕ) :
+    (localTaperWidth B j)^(-2:ℤ)=(4/9:ℝ)^j/B^2 := by
+  unfold localTaperWidth
+  have hp : ((3/2:ℝ)^j)^2=(9/4:ℝ)^j := by rw [←pow_mul,pow_mul'];norm_num
+  rw [zpow_neg,zpow_ofNat,mul_pow,hp,mul_inv_rev]
+  have he : ((9/4:ℝ)^j)⁻¹=(4/9:ℝ)^j := by rw [←inv_pow];norm_num
+  rw [he]
+  simp only [div_eq_mul_inv]
+  ring
+
+lemma sum_physical_tapers_le {B : ℝ} (hB : 0≤B) (N : ℕ) :
+    (∑j∈range N,localTaperWidth B j/(2:ℝ)^j)≤4*B := by
+  simp_rw [local_physical_taper]
+  rw [←sum_mul]
+  have h:=geom_sum_mul (3/4:ℝ) N
+  have hp : 0≤(3/4:ℝ)^N := by positivity
+  have hs : (∑j∈range N,(3/4:ℝ)^j)≤4 := by linarith only [h,hp]
+  exact mul_le_mul_of_nonneg_right hs hB
+
+lemma sum_squared_slopes_le (B : ℝ) (N : ℕ) :
+    (∑j∈range N,(localTaperWidth B j)^(-2:ℤ))≤(9/5:ℝ)/B^2 := by
+  simp_rw [local_squared_slope]
+  rw [←sum_div]
+  apply div_le_div_of_nonneg_right _ (sq_nonneg B)
+  have h:=geom_sum_mul (4/9:ℝ) N
+  have hp : 0≤(4/9:ℝ)^N := by positivity
+  linarith only [h,hp]
+
+lemma plateauWindow_eq_one {n : ℕ} {P B : ℝ} (hB : 0<B) (x : Site 4 n)
+    (hx : ∀μ,‖coordinateCircle n (x μ)‖≤P) : plateauWindow n P B x=1 := by
+  unfold plateauWindow
+  simp only [plateauRamp_eq_one hB (hx _),prod_const_one]
+
+lemma plateauWindow_support {n : ℕ} {P B : ℝ} (hB : 0<B) (x : Site 4 n)
+    (hx : 0<plateauWindow n P B x) (μ : Fin 4) : ‖coordinateCircle n (x μ)‖<P+B := by
+  have hne : plateauRamp P B ‖coordinateCircle n (x μ)‖≠0 := by
+    intro he
+    have hz : plateauWindow n P B x=0 := by
+      exact prod_eq_zero (mem_univ μ) he
+    linarith only [hx,hz]
+  exact plateauRamp_support hB (lt_of_le_of_ne (plateauRamp_nonneg _ _ _) (Ne.symm hne))
+
+lemma norm_circle_step_difference (n : ℕ) (z : ZMod (n+3)) :
+    |‖coordinateCircle n (z+1)‖-‖coordinateCircle n z‖|≤1 := by
+  have h1:=abs_norm_sub_norm_le (coordinateCircle n (z+1)) (coordinateCircle n z)
+  have h2 : ‖coordinateCircle n (z+1)-coordinateCircle n z‖≤1 := by
+    rw [map_add,add_sub_cancel_left]
+    exact norm_coordinateCircle_one_le n
+  exact h1.trans h2
+
+lemma plateauWindow_step_abs {n : ℕ} {P B : ℝ} (hB : 0<B) (x : Site 4 n) (μ : Fin 4) :
+    |plateauWindow n P B (x+step (n:=n) μ)-plateauWindow n P B x|≤1/B := by
+  let a (ν : Fin 4):=plateauRamp P B ‖coordinateCircle n (x ν)‖
+  let E:=∏ν∈(univ : Finset (Fin 4)).erase μ,a ν
+  have hE : 0≤E := prod_nonneg (fun _ _=>plateauRamp_nonneg _ _ _)
+  have hE1 : E≤1 := prod_le_one (fun _ _=>plateauRamp_nonneg _ _ _)
+    (fun _ _=>plateauRamp_le_one _ _ _)
+  have hnew:=mul_prod_erase (univ : Finset (Fin 4))
+    (fun ν=>plateauRamp P B ‖coordinateCircle n ((x+step (n:=n) μ : Site 4 n) ν)‖) (mem_univ μ)
+  have hold:=mul_prod_erase (univ : Finset (Fin 4)) a (mem_univ μ)
+  have he : (∏ν∈(univ : Finset (Fin 4)).erase μ,
+      plateauRamp P B ‖coordinateCircle n ((x+step (n:=n) μ : Site 4 n) ν)‖)=E := by
+    apply prod_congr rfl
+    intro ν hν
+    have hne : ν≠μ := (mem_erase.mp hν).1
+    simp only [Pi.add_apply,step,hne,ite_false,add_zero,a]
+  unfold plateauWindow
+  change |(∏ν : Fin 4,plateauRamp P B ‖coordinateCircle n ((x+step (n:=n) μ : Site 4 n) ν)‖)-(∏ν : Fin 4,a ν)|≤_
+  rw [←hnew,←hold,he]
+  have hμ : (x+step (n:=n) μ : Site 4 n) μ=x μ+1 := by simp [step]
+  rw [hμ,←sub_mul,abs_mul,abs_of_nonneg hE]
+  have hab : |plateauRamp P B ‖coordinateCircle n (x μ+1)‖-a μ|≤1/B :=
+    (plateauRamp_abs_le hB _ _).trans (div_le_div_of_nonneg_right (norm_circle_step_difference n (x μ)) hB.le)
+  have h:=mul_le_mul hab hE1 hE (div_nonneg (by norm_num) hB.le)
+  simpa only [mul_one] using h
+
+lemma plateauWindow_support_dist {n : ℕ} {P B : ℝ} (hP : 0≤P) (hB : 0<B)
+    (x c : Site 4 n) (hx : 0<plateauWindow n P B (x-c)) :
+    dist ((x,0) : Link 4 n) (c,0)≤P+B := by
+  rw [dist_link_eq]
+  apply (dist_pi_le_iff (add_nonneg hP hB.le)).mpr
+  intro μ
+  change dist (coordinateCircle n (x μ)) (coordinateCircle n (c μ))≤P+B
+  rw [dist_eq_norm,←map_sub]
+  exact (plateauWindow_support hB (x-c) hx μ).le
+
+end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+open StrongCouplingCrossing WilsonDyadicGeometry
+lemma doubleSite_sub' {n : ℕ} (x c : Site 4 n) : doubleSite (x-c)=doubleSite x-doubleSite c := by
+  funext μ
+  exact map_sub (doubleCoordinate n) (x μ) (c μ)
+
+lemma site_dist_sub {n : ℕ} (x y c : Site 4 n) :
+    dist ((x-c,0) : Link 4 n) (y-c,0)=dist ((x,0) : Link 4 n) (y,0) := by
+  have he (a b : Site 4 n) : position ((a-b,0) : Link 4 n)=
+      position ((a,0) : Link 4 n)-position ((b,0) : Link 4 n) := by
+    funext μ
+    exact map_sub (coordinateCircle n) (a μ) (b μ)
+  rw [dist_link_eq,dist_link_eq,he,he,dist_sub_right]
+
+lemma plateauWindow_scale_lower_centered {n : ℕ} {P B M : ℝ} (hB : 0<B)
+    (x : Site 4 (doubleIndex n)) (y c : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow n P B (y-c)≤
+      plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) (x-doubleSite c) := by
+  apply plateauWindow_scale_lower hB (x-doubleSite c) (y-c)
+  rw [doubleSite_sub',site_dist_sub]
+  exact hnear
+
+lemma plateauWindow_scale_upper_centered {n : ℕ} {P B M : ℝ} (hB : 0<B) (hM : 0≤M)
+    (x : Site 4 (doubleIndex n)) (y c : Site 4 n)
+    (hnear : dist ((x,0) : Link 4 (doubleIndex n)) (doubleSite y,0)≤M) :
+    plateauWindow (doubleIndex n) (2*P+B/2+M) ((3/2)*B) (x-doubleSite c)≤
+      (4/3:ℝ)^4*(plateauWindow n P B (y-c)+4*M/B) := by
+  apply plateauWindow_scale_upper hB hM (x-doubleSite c) (y-c)
+  rw [doubleSite_sub',site_dist_sub]
+  exact hnear
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows

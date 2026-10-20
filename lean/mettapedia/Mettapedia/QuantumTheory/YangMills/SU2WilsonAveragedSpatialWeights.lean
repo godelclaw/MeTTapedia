@@ -25,6 +25,12 @@ The positive cubic-payment operator `polarCubicPull` has norm at most
 six fine steps of an actual coarse support. Paths, six-plaquette link
 shares and eight-face gauge-comparison neighborhoods remain explicit.
 The nonlinear weighted estimate is in `SU2WilsonAveragedLocalStability`.
+
+Both ordered rectangle orientations pay the full in-plane covariant
+curvature energy. Actual weighted Wilson force is controlled by this
+coherent reserve, retaining the exact shifted-weight excess. Its contacts
+are bounded by literal local two-endpoint Wilson action. No small-field
+premise or replacement of the stochastic law enters these reserve identities.
 -/
 
 set_option autoImplicit false
@@ -771,5 +777,486 @@ theorem polarCubicPull_locality {n : ℕ} {w : Plaquette 4 n → ℝ} (hw : ∀p
     have h:=dist_triangle (linkAt q 0) e ((doubleSite p.1,0) : Link 4 (doubleIndex n))
     rw [dist_comm (linkAt q 0) e] at h
     linarith only [h,h1,h2]
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+open StrongCouplingCrossing WilsonDyadicGeometry
+lemma ite_zero_add (P : Prop) [Decidable P] (a b : ℝ) :
+    (if P then a+b else 0)=(if P then a else 0)+(if P then b else 0) := by split_ifs <;> ring
+lemma ite_zero_smul (P : Prop) [Decidable P] (c a : ℝ) :
+    (if P then c*a else 0)=c*(if P then a else 0) := by split_ifs <;> ring
+
+lemma rectanglePull_smul {n : ℕ} (c : ℝ) (w : Plaquette 4 n → ℝ) :
+    rectanglePull (fun p=>c*w p)=fun q=>c*rectanglePull w q := by
+  funext q
+  simp only [rectanglePull,ite_zero_smul,←mul_sum]
+  ring
+
+lemma linkShare_add {n : ℕ} (w v : Plaquette 4 n → ℝ) :
+    linkShare (fun p=>w p+v p)=fun l=>linkShare w l+linkShare v l := by
+  funext l
+  simp only [linkShare,ite_zero_add,sum_add_distrib,mul_add]
+
+lemma linkShare_smul {n : ℕ} (c : ℝ) (w : Plaquette 4 n → ℝ) :
+    linkShare (fun p=>c*w p)=fun l=>c*linkShare w l := by
+  funext l
+  simp only [linkShare,ite_zero_smul,←mul_sum]
+  ring
+
+lemma pathLinkPull_add {n : ℕ} (a b : Link 4 n → ℝ) :
+    pathLinkPull (fun l=>a l+b l)=fun e=>pathLinkPull a e+pathLinkPull b e := by
+  funext e
+  simp only [pathLinkPull,ite_zero_add,sum_add_distrib]
+
+lemma pathLinkPull_smul {n : ℕ} (c : ℝ) (a : Link 4 n → ℝ) :
+    pathLinkPull (fun l=>c*a l)=fun e=>c*pathLinkPull a e := by
+  funext e
+  simp only [pathLinkPull,ite_zero_smul,←mul_sum]
+
+lemma neighborhoodPull_add {n : ℕ} (a b : Link 4 (doubleIndex n) → ℝ) :
+    neighborhoodPull (fun l=>a l+b l)=fun q=>neighborhoodPull a q+neighborhoodPull b q := by
+  funext q
+  simp only [neighborhoodPull,ite_zero_add,sum_add_distrib]
+
+lemma neighborhoodPull_smul {n : ℕ} (c : ℝ) (a : Link 4 (doubleIndex n) → ℝ) :
+    neighborhoodPull (fun l=>c*a l)=fun q=>c*neighborhoodPull a q := by
+  funext q
+  simp only [neighborhoodPull,ite_zero_smul,←mul_sum]
+
+lemma polarCubicPull_add {n : ℕ} (w v : Plaquette 4 n → ℝ) :
+    polarCubicPull (fun p=>w p+v p)=fun q=>polarCubicPull w q+polarCubicPull v q := by
+  funext q
+  simp only [polarCubicPull,rectanglePull_add,linkShare_add,pathLinkPull_add,neighborhoodPull_add]
+  ring
+
+lemma polarCubicPull_smul {n : ℕ} (c : ℝ) (w : Plaquette 4 n → ℝ) :
+    polarCubicPull (fun p=>c*w p)=fun q=>c*polarCubicPull w q := by
+  funext q
+  simp only [polarCubicPull,rectanglePull_smul,linkShare_smul,pathLinkPull_smul,neighborhoodPull_smul]
+  ring
+
+lemma polarCubicPull_mono {n : ℕ} {w v : Plaquette 4 n → ℝ} (h : ∀p,w p≤v p)
+    (q : Plaquette 4 (doubleIndex n)) : polarCubicPull w q≤polarCubicPull v q := by
+  have h1:=rectanglePull_mono h q
+  have h2:=neighborhoodPull_mono (pathLinkPull_mono (linkShare_mono h)) q
+  unfold polarCubicPull
+  linarith only [h1,h2]
+
+/-- Only input weights within the actual stencil need a pointwise bound. -/
+lemma polarCubicPull_local_bound {n : ℕ} {w : Plaquette 4 n → ℝ}
+    (q : Plaquette 4 (doubleIndex n)) {c : ℝ} (hc : 0≤c)
+    (hlocal : ∀p : Plaquette 4 n,
+      dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤6 → w p≤c) :
+    polarCubicPull w q≤1099511627776*c := by
+  let v : Plaquette 4 n → ℝ:=fun p=>max 0 (w p-c)
+  have hv : ∀p,0≤v p := fun _=>le_max_left _ _
+  have hz : polarCubicPull v q=0 := by
+    apply le_antisymm _ (polarCubicPull_nonneg hv q)
+    by_contra hn
+    have hp : 0<polarCubicPull v q := lt_of_not_ge hn
+    obtain ⟨p,hp,hd⟩:=polarCubicPull_locality hv q hp
+    have he : v p=0 := max_eq_left (sub_nonpos.mpr (hlocal p hd))
+    rw [he] at hp
+    exact (lt_irrefl _ hp).elim
+  have hm:=polarCubicPull_mono (w:=w) (v:=fun p=>c+v p)
+    (fun p=>by have h:=le_max_right (0:ℝ) (w p-c);change w p≤c+max 0 (w p-c);linarith only [h]) q
+  have he : (fun _ : Plaquette 4 n=>c)=(fun _ : Plaquette 4 n=>c*1) := by funext _;ring
+  simp only [polarCubicPull_add,hz,add_zero] at hm
+  rw [he,polarCubicPull_smul] at hm
+  have hb:=mul_le_mul_of_nonneg_left (polarCubicPull_le (w:=fun _=>(1:ℝ))
+    (fun _=>by norm_num) (fun _=>le_rfl) q) hc
+  nlinarith only [hm,hb]
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAveragedClassical SU2WilsonAveragedPaths SU2WilsonAveragedCurvature SU2WilsonAveragedDissipation
+open SU2WilsonBlockIntegration
+
+lemma sum_faceSitesAlong_swap {n : ℕ} (f : Site 4 n → ℝ) (x : Site 4 n) (μ ν : Fin 4) :
+    (∑i : Fin 4,f (faceSitesAlong x ν μ i))=∑i : Fin 4,f (faceSitesAlong x μ ν i) := by
+  simp only [Fin.sum_univ_four,faceSitesAlong,Matrix.cons_val_zero,Matrix.cons_val_one,
+    Matrix.cons_val_two,Matrix.cons_val_three,Matrix.cons_val_succ,Matrix.vecHead,Matrix.vecTail,
+    Function.comp_apply]
+  have he : x+step ν+step μ=x+step μ+step ν := by abel
+  rw [he]
+  ring
+
+lemma rectangle_tangent_both_weighted_point {n : ℕ} (U : Link 4 n → SU2)
+    (x : Site 4 n) (μ ν : Fin 4) :
+    potential (rectangleAlong U x μ ν)+
+      (∑i : Fin 4,potential (faceAlong U (faceSitesAlong x μ ν i) μ ν)^2)+
+      (1/2:ℝ)*(‖covariantCurvatureDifference U x μ ν μ‖^2+
+        ‖covariantCurvatureDifference U x μ ν ν‖^2)≤
+      4*∑i : Fin 4,potential (faceAlong U (faceSitesAlong x μ ν i) μ ν) := by
+  have hμ:=rectangle_tangent_along U x μ ν
+  have hν:=rectangle_tangent_along U x ν μ
+  have hf (y : Site 4 n) : potential (faceAlong U y ν μ)=potential (faceAlong U y μ ν) := by
+    rw [faceAlong_swap U y μ ν,WilsonBianchi.potential_inverse]
+  rw [rectangleAlong_swap,WilsonBianchi.potential_inverse] at hν
+  simp_rw [hf,covariantCurvatureDifference_swap_norm U _ μ ν ν,
+    sum_faceSitesAlong_swap (fun y=>potential (faceAlong U y μ ν)^2) x μ ν,
+    sum_faceSitesAlong_swap (fun y=>potential (faceAlong U y μ ν)) x μ ν] at hν
+  nlinarith only [hμ,hν,sq_nonneg ‖covariantCurvatureDifference U (x+step ν) μ ν μ‖,
+    sq_nonneg ‖covariantCurvatureDifference U (x+step μ) ν μ ν‖]
+
+/-- The actual covariant derivatives at the starting vertex of every translated rectangle. -/
+def cellCurvatureEnergy {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) : ℝ :=
+  ∑p : Plaquette 4 n,∑b : PathIndex,w p*
+    (‖covariantCurvatureDifference U (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2 p.2.1.1‖^2+
+      ‖covariantCurvatureDifference U (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2 p.2.1.2‖^2)
+
+lemma cellCurvatureEnergy_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) : 0≤cellCurvatureEnergy U w :=
+  sum_nonneg (fun p _=>sum_nonneg (fun _ _=>mul_nonneg (hw p) (by positivity)))
+
+lemma faceSitesAlong_eq_rectangleSource {n : ℕ} (x : Site 4 n) (a : Plane 4) (i : Fin 4) :
+    (faceSitesAlong x a.1.1 a.1.2 i,a)=rectangleSource x a i := by
+  fin_cases i <;> rfl
+
+lemma rectangle_weighted_both_reserve {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) :
+    weightedLoopAction U w+(1/4:ℝ)*
+      (∑q : Plaquette 4 (doubleIndex n),rectanglePull w q*potential (holonomy (fun i=>U (linkAt q i)))^2)+
+      (1/32:ℝ)*cellCurvatureEnergy U w≤
+      ∑q : Plaquette 4 (doubleIndex n),rectanglePull w q*potential (holonomy (fun i=>U (linkAt q i))) := by
+  have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n)))=>
+    sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex))=>
+      mul_le_mul_of_nonneg_left (rectangle_tangent_both_weighted_point U
+        (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2) (hw p)))
+  have hf (p : Plaquette 4 n) (b : PathIndex) (i : Fin 4) :
+      potential (faceAlong U (faceSitesAlong (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2 i) p.2.1.1 p.2.1.2)=
+      potential (holonomy (fun k=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) k))) := by
+    have he:=congrArg SU2WilsonBlockIntegration.potential
+      (faceAlong_eq_holonomy (n:=doubleIndex n) U
+        (faceSitesAlong (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2 i,p.2))
+    simpa only [faceSitesAlong_eq_rectangleSource] using he
+  have hr (p : Plaquette 4 n) (b : PathIndex) :
+      potential (rectangleAlong U (MaxwellAveragedBlock.cellPoint p.1 b) p.2.1.1 p.2.1.2)=potential (coherentLoop U p b) := by
+    rw [coherentLoop_eq_rectangle,WilsonBianchi.potential_conjugate]
+    rfl
+  simp_rw [hf,hr] at h
+  rw [rectanglePull_pairing,rectanglePull_pairing]
+  simp only [weightedLoopAction,cellCurvatureEnergy,mul_add,sum_add_distrib,←mul_sum] at h ⊢
+  have hfour (z v : ℝ) : z*(4*v)=4*(z*v) := by ring
+  have hhalf (z v : ℝ) : z*((1/2)*v)=(1/2)*(z*v) := by ring
+  simp_rw [hfour,hhalf,←mul_sum] at h
+  linarith only [h]
+
+lemma coherent_weighted_both_reserve {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) :
+    weightedCoherentAction U w+(1/4:ℝ)*
+      (∑q : Plaquette 4 (doubleIndex n),rectanglePull w q*potential (holonomy (fun i=>U (linkAt q i)))^2)+
+      (1/32:ℝ)*cellCurvatureEnergy U w≤
+      ∑q : Plaquette 4 (doubleIndex n),rectanglePull w q*potential (holonomy (fun i=>U (linkAt q i))) := by
+  have h1:=rectangle_weighted_both_reserve U hw
+  have h2:=weightedCoherentAction_le_loop U hw
+  linarith only [h1,h2]
+
+/-- The literal coarse-cell weight at a fine plaquette, without changing its plane. -/
+def cellLiftWeight {n : ℕ} (w : Plaquette 4 n → ℝ)
+    (p : Plaquette 4 (doubleIndex n)) : ℝ :=
+  w (((MaxwellAveragedBlock.cellEquiv 4 n).symm p.1).1,p.2)
+
+lemma cellLiftWeight_cellPoint {n : ℕ} (w : Plaquette 4 n → ℝ) (p : Plaquette 4 n) (b : PathIndex) :
+    cellLiftWeight w (MaxwellAveragedBlock.cellPoint p.1 b,p.2)=w p := by
+  change w (((MaxwellAveragedBlock.cellEquiv 4 n).symm
+    ((MaxwellAveragedBlock.cellEquiv 4 n) (p.1,b))).1,p.2)=w p
+  rw [Equiv.symm_apply_apply]
+
+lemma cellLiftWeight_nonneg {n : ℕ} {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    (p : Plaquette 4 (doubleIndex n)) : 0≤cellLiftWeight w p := hw _
+
+lemma cellLiftWeight_pairing {n : ℕ} (w : Plaquette 4 n → ℝ)
+    (f : Plaquette 4 (doubleIndex n) → ℝ) :
+    (∑p : Plaquette 4 (doubleIndex n),cellLiftWeight w p*f p)=
+      ∑p : Plaquette 4 n,∑b : PathIndex,w p*f (MaxwellAveragedBlock.cellPoint p.1 b,p.2) := by
+  rw [←sum_cells_plaquettes (fun p=>cellLiftWeight w p*f p)]
+  simp_rw [cellLiftWeight_cellPoint]
+
+lemma cellCurvatureEnergy_eq {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) : cellCurvatureEnergy U w=
+    ∑p : Plaquette 4 (doubleIndex n),cellLiftWeight w p*
+      (‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖^2+
+        ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖^2) := by
+  unfold cellCurvatureEnergy
+  rw [cellLiftWeight_pairing]
+
+/-- Fine action response under the explicit site weight. -/
+def weightedForceEnergy {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ) : ℝ :=
+  ∑l : Link 4 n,v l.1*‖wilsonForce U l‖^2
+
+/-- The two actual forward-curvature weights induced by the backward Wilson force. -/
+def shiftedCurvatureEnergy {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ) : ℝ :=
+  ∑p : Plaquette 4 n,
+    (v (p.1+step p.2.1.1)*‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖^2+
+      v (p.1+step p.2.1.2)*‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖^2)
+
+lemma weighted_backwardCurvatureDifference_eq {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ) :
+    (∑l : Link 4 n,v l.1*∑ν∈univ.erase l.2,‖backwardCurvatureDifference U l.1 l.2 ν ν‖^2)=
+      shiftedCurvatureEnergy U v := by
+  simp_rw [backwardCurvatureDifference_norm_sq]
+  rw [Fintype.sum_prod_type]
+  have h:=sum_ordered_plane (fun μ ν=>∑x : Site 4 n,
+    v x*‖covariantCurvatureDifference U (x-step ν) μ ν ν‖^2)
+  have ht (μ ν : Fin 4) :
+      (∑x : Site 4 n,v x*‖covariantCurvatureDifference U (x-step ν) μ ν ν‖^2)=
+      ∑x : Site 4 n,v (x+step ν)*‖covariantCurvatureDifference U x μ ν ν‖^2 := by
+    have he:=Equiv.sum_comp (Equiv.addRight (step (n:=n) ν))
+      (fun x : Site 4 n=>v x*‖covariantCurvatureDifference U (x-step ν) μ ν ν‖^2)
+    simpa only [Equiv.coe_addRight,add_sub_cancel_right] using he.symm
+  simp_rw [ht,covariantCurvatureDifference_swap_norm] at h
+  rw [sum_comm]
+  simp_rw [mul_sum,sum_comm (s:=univ) (t:=univ.erase _)]
+  simp_rw [ht]
+  rw [h]
+  unfold shiftedCurvatureEnergy
+  rw [Fintype.sum_prod_type,sum_comm]
+  simp only [sum_add_distrib]
+  ring
+
+lemma weightedForceEnergy_le_shiftedCurvature {n : ℕ} (U : Link 4 n → SU2)
+    {v : Site 4 n → ℝ} (hv : ∀x,0≤v x) :
+    weightedForceEnergy U v≤3*shiftedCurvatureEnergy U v := by
+  have h:=sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n)))=>
+    mul_le_mul_of_nonneg_left (wilsonForce_sq_le U l) (hv l.1))
+  have he (x a : ℝ) : x*(3*a)=3*(x*a) := by ring
+  simp_rw [he,←mul_sum] at h
+  rw [weighted_backwardCurvatureDifference_eq] at h
+  exact h
+
+/-- Exact excess of the shifted force weight over the retained cell weight. -/
+def forceWeightRemainder {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) (v : Site 4 (doubleIndex n) → ℝ) (C : ℝ) : ℝ :=
+  ∑p : Plaquette 4 (doubleIndex n),
+    (max 0 (v (p.1+step p.2.1.1)-C*cellLiftWeight w p)*
+        ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖^2+
+      max 0 (v (p.1+step p.2.1.2)-C*cellLiftWeight w p)*
+        ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖^2)
+
+lemma forceWeightRemainder_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) (v : Site 4 (doubleIndex n) → ℝ) (C : ℝ) :
+    0≤forceWeightRemainder U w v C :=
+  sum_nonneg (fun _ _=>add_nonneg (mul_nonneg (le_max_left _ _) (sq_nonneg _))
+    (mul_nonneg (le_max_left _ _) (sq_nonneg _)))
+
+lemma shiftedCurvatureEnergy_le_cell_remainder {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) (v : Site 4 (doubleIndex n) → ℝ) (C : ℝ) :
+    shiftedCurvatureEnergy U v≤C*cellCurvatureEnergy U w+forceWeightRemainder U w v C := by
+  have hweight (a b : ℝ) : a≤C*b+max 0 (a-C*b) := by
+    have h:=le_max_right (0:ℝ) (a-C*b)
+    linarith only [h]
+  have hp (p : Plaquette 4 (doubleIndex n)) :=
+    add_le_add
+      (mul_le_mul_of_nonneg_right (hweight (v (p.1+step p.2.1.1)) (cellLiftWeight w p))
+        (sq_nonneg ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.1‖))
+      (mul_le_mul_of_nonneg_right (hweight (v (p.1+step p.2.1.2)) (cellLiftWeight w p))
+        (sq_nonneg ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 p.2.1.2‖))
+  have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 (doubleIndex n))))=>hp p)
+  rw [cellCurvatureEnergy_eq]
+  unfold shiftedCurvatureEnergy forceWeightRemainder
+  rw [mul_sum,←sum_add_distrib]
+  refine h.trans_eq (sum_congr rfl (fun p _=>?_))
+  ring
+
+lemma weightedForceEnergy_le_cell_remainder {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) {v : Site 4 (doubleIndex n) → ℝ} (hv : ∀x,0≤v x) (C : ℝ) :
+    weightedForceEnergy U v≤3*C*cellCurvatureEnergy U w+3*forceWeightRemainder U w v C := by
+  have h1:=weightedForceEnergy_le_shiftedCurvature U hv
+  have h2:=mul_le_mul_of_nonneg_left (shiftedCurvatureEnergy_le_cell_remainder U w v C)
+    (by norm_num : (0:ℝ)≤3)
+  linarith only [h1,h2]
+
+/-- The actual rescaled force payment, with its full shifted cutoff excess retained. -/
+theorem weighted_force_le_coherent_reserve {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    {v : Site 4 (doubleIndex n) → ℝ} (hv : ∀x,0≤v x) {C : ℝ} (hC : 0≤C) :
+    weightedForceEnergy U v≤96*C*
+      ((∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*potential (holonomy (fun i=>U (linkAt p i))))-
+        weightedCoherentAction U w)+3*forceWeightRemainder U w v C := by
+  have h1:=coherent_weighted_both_reserve U hw
+  have hQ : 0≤∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*
+      potential (holonomy (fun i=>U (linkAt p i)))^2 :=
+    sum_nonneg (fun p _=>mul_nonneg (rectanglePull_nonneg hw p) (sq_nonneg _))
+  have h2 : cellCurvatureEnergy U w≤32*
+      ((∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*potential (holonomy (fun i=>U (linkAt p i))))-
+        weightedCoherentAction U w) := by linarith only [h1,hQ]
+  have h3:=mul_le_mul_of_nonneg_left h2 (mul_nonneg (by norm_num : (0:ℝ)≤3) hC)
+  have h4:=weightedForceEnergy_le_cell_remainder U w hv C
+  linarith only [h3,h4]
+
+lemma im_difference_sq_le_potential (A B : SU2) :
+    ‖(quaternion A).im-(quaternion B).im‖^2≤4*(potential A+potential B) := by
+  have h:=potential_mul_gap A B
+  have hp:=(potential_bounds (A*B)).1
+  nlinarith only [h,hp,sq_nonneg (potential A+potential B)]
+
+lemma curvatureDifference_sq_le_action {n : ℕ} (U : Link 4 n → SU2)
+    (x : Site 4 n) (μ ν δ : Fin 4) :
+    ‖covariantCurvatureDifference U x μ ν δ‖^2≤
+      4*(potential (faceAlong U x μ ν)+potential (faceAlong U (x+step δ) μ ν)) := by
+  have h:=im_difference_sq_le_potential
+    (U (x,δ)*faceAlong U (x+step δ) μ ν*(U (x,δ))⁻¹) (faceAlong U x μ ν)
+  rw [WilsonBianchi.potential_conjugate] at h
+  change ‖covariantCurvatureDifference U x μ ν δ‖^2≤_ at h
+  linarith only [h]
+
+/-- The literal two-endpoint action at fine curvature differences touched by the force cutoff. -/
+def forceBoundaryAction {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ) : ℝ :=
+  ∑p : Plaquette 4 n,
+    ((if 0<v (p.1+step p.2.1.1) then
+      potential (faceAlong U p.1 p.2.1.1 p.2.1.2)+
+        potential (faceAlong U (p.1+step p.2.1.1) p.2.1.1 p.2.1.2) else 0)+
+     (if 0<v (p.1+step p.2.1.2) then
+      potential (faceAlong U p.1 p.2.1.1 p.2.1.2)+
+        potential (faceAlong U (p.1+step p.2.1.2) p.2.1.1 p.2.1.2) else 0))
+
+lemma forceBoundaryAction_nonneg {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ) :
+    0≤forceBoundaryAction U v := by
+  apply sum_nonneg
+  intro p _
+  apply add_nonneg <;> split_ifs
+  · exact add_nonneg (potential_bounds _).1 (potential_bounds _).1
+  · exact le_rfl
+  · exact add_nonneg (potential_bounds _).1 (potential_bounds _).1
+  · exact le_rfl
+
+lemma forceWeightRemainder_le_boundary {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    {v : Site 4 (doubleIndex n) → ℝ} (hv : ∀x,0≤v x)
+    {C ε : ℝ} (hC : 0≤C) (hε : 0≤ε)
+    (hweight : ∀p : Plaquette 4 (doubleIndex n),∀δ : Fin 4,
+      v (p.1+step δ)≤C*cellLiftWeight w p+ε) :
+    forceWeightRemainder U w v C≤4*ε*forceBoundaryAction U v := by
+  have hp (p : Plaquette 4 (doubleIndex n)) (δ : Fin 4) :
+      max 0 (v (p.1+step δ)-C*cellLiftWeight w p)*
+        ‖covariantCurvatureDifference U p.1 p.2.1.1 p.2.1.2 δ‖^2≤4*ε*
+      (if 0<v (p.1+step δ) then
+        potential (faceAlong U p.1 p.2.1.1 p.2.1.2)+
+          potential (faceAlong U (p.1+step δ) p.2.1.1 p.2.1.2) else 0) := by
+    by_cases hpos : 0<v (p.1+step δ)
+    · rw [ite_eq_left hpos]
+      have hrem : max 0 (v (p.1+step δ)-C*cellLiftWeight w p)≤ε :=
+        max_le hε (by linarith only [hweight p δ])
+      have h:=mul_le_mul hrem (curvatureDifference_sq_le_action U p.1 p.2.1.1 p.2.1.2 δ)
+        (sq_nonneg _) hε
+      nlinarith only [h]
+    · have hz : v (p.1+step δ)=0 := le_antisymm (le_of_not_gt hpos) (hv _)
+      have hsub : v (p.1+step δ)-C*cellLiftWeight w p≤0 := by
+        rw [hz,zero_sub]
+        exact neg_nonpos.mpr (mul_nonneg hC (cellLiftWeight_nonneg hw p))
+      rw [ite_eq_right hpos,max_eq_left hsub,zero_mul,mul_zero]
+  have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 (doubleIndex n))))=>
+    add_le_add (hp p p.2.1.1) (hp p p.2.1.2))
+  simpa only [forceWeightRemainder,forceBoundaryAction,←mul_add,←mul_sum] using h
+
+/-- Actual local force control; all cutoff contacts are paid by explicit fine action. -/
+theorem weighted_force_le_reserve_boundary {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    {v : Site 4 (doubleIndex n) → ℝ} (hv : ∀x,0≤v x)
+    {C ε : ℝ} (hC : 0≤C) (hε : 0≤ε)
+    (hweight : ∀p : Plaquette 4 (doubleIndex n),∀δ : Fin 4,
+      v (p.1+step δ)≤C*cellLiftWeight w p+ε) :
+    weightedForceEnergy U v≤96*C*
+      ((∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*potential (holonomy (fun i=>U (linkAt p i))))-
+        weightedCoherentAction U w)+12*ε*forceBoundaryAction U v := by
+  have h1:=weighted_force_le_coherent_reserve U hw hv hC
+  have h2:=forceWeightRemainder_le_boundary U hw hv hC hε hweight
+  linarith only [h1,h2]
+
+/-- Actual Wilson action of one plaquette, retained only when its base lies in the given ball. -/
+def ballActionTerm {n : ℕ} (U : Link 4 n → SU2) (c : Site 4 n) (R : ℝ) (p : Plaquette 4 n) : ℝ :=
+  if dist ((p.1,0) : Link 4 n) (c,0)≤R then potential (holonomy (fun i=>U (linkAt p i))) else 0
+
+def ballWilsonAction {n : ℕ} (U : Link 4 n → SU2) (c : Site 4 n) (R : ℝ) : ℝ :=
+  ∑p : Plaquette 4 n,ballActionTerm U c R p
+
+lemma ballActionTerm_nonneg {n : ℕ} (U : Link 4 n → SU2) (c : Site 4 n) (R : ℝ) (p : Plaquette 4 n) :
+    0≤ballActionTerm U c R p := by
+  unfold ballActionTerm
+  split_ifs
+  · exact (potential_bounds _).1
+  · exact le_rfl
+
+lemma ballWilsonAction_nonneg {n : ℕ} (U : Link 4 n → SU2) (c : Site 4 n) (R : ℝ) :
+    0≤ballWilsonAction U c R := sum_nonneg (fun p _=>ballActionTerm_nonneg U c R p)
+
+lemma ballWilsonAction_mono {n : ℕ} (U : Link 4 n → SU2) (c : Site 4 n) {R S : ℝ} (hRS : R≤S) :
+    ballWilsonAction U c R≤ballWilsonAction U c S := by
+  apply sum_le_sum
+  intro p _
+  unfold ballActionTerm
+  split_ifs with hR hS
+  · rfl
+  · exact (hS (hR.trans hRS)).elim
+  · exact (potential_bounds _).1
+  · exact le_rfl
+
+lemma sum_plane_site_shift {n : ℕ} (f : Plaquette 4 n → ℝ) (δ : Plane 4 → Fin 4) :
+    (∑p : Plaquette 4 n,f (p.1+step (δ p.2),p.2))=∑p,f p := by
+  simp only [Fintype.sum_prod_type]
+  rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Plane 4)))]
+  apply sum_congr rfl
+  intro a _
+  exact Equiv.sum_comp (Equiv.addRight (step (n:=n) (δ a))) (fun x=>f (x,a))
+
+lemma forceBoundaryAction_le_ball {n : ℕ} (U : Link 4 n → SU2) (v : Site 4 n → ℝ)
+    (c : Site 4 n) (R : ℝ)
+    (hv : ∀x,0<v x → dist ((x,0) : Link 4 n) (c,0)≤R) :
+    forceBoundaryAction U v≤4*ballWilsonAction U c (R+1) := by
+  have hp (p : Plaquette 4 n) (δ : Fin 4) :
+      (if 0<v (p.1+step δ) then
+        potential (faceAlong U p.1 p.2.1.1 p.2.1.2)+
+          potential (faceAlong U (p.1+step δ) p.2.1.1 p.2.1.2) else 0)≤
+      ballActionTerm U c (R+1) p+ballActionTerm U c (R+1) (p.1+step δ,p.2) := by
+    by_cases hpos : 0<v (p.1+step δ)
+    · have hnext : dist ((p.1+step δ,0) : Link 4 n) (c,0)≤R+1 :=
+        (hv _ hpos).trans (by linarith)
+      have hbase : dist ((p.1,0) : Link 4 n) (c,0)≤R+1 := by
+        have he:=step_base_dist_le p.1 δ (0 : Fin 4) 0
+        rw [dist_comm] at he
+        exact (dist_triangle _ (p.1+step δ,0) _).trans (by linarith only [he,hv _ hpos])
+      simp only [ite_eq_left hpos,ballActionTerm,ite_eq_left hbase,ite_eq_left hnext]
+      rw [faceAlong_eq_holonomy U p,faceAlong_eq_holonomy U (p.1+step δ,p.2)]
+    · rw [ite_eq_right hpos]
+      exact add_nonneg (ballActionTerm_nonneg _ _ _ _) (ballActionTerm_nonneg _ _ _ _)
+  have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n)))=>
+    add_le_add (hp p p.2.1.1) (hp p p.2.1.2))
+  simp only [sum_add_distrib] at h
+  rw [sum_plane_site_shift (ballActionTerm U c (R+1)) (fun a=>a.1.1),
+    sum_plane_site_shift (ballActionTerm U c (R+1)) (fun a=>a.1.2)] at h
+  unfold forceBoundaryAction ballWilsonAction
+  simp only [sum_add_distrib]
+  linarith only [h]
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonBlockPilot SU2WilsonCoordinates
+open SU2WilsonAveragedDissipation SU2WilsonAveragedCurvature SU2WilsonBlockIntegration
+
+/-- The actual weighted fine-to-coherent action reserve. -/
+def weightedCoherentReserve {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (w : Plaquette 4 n → ℝ) : ℝ :=
+  (∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*potential (holonomy (fun i=>U (linkAt p i))))-
+    weightedCoherentAction U w
+
+lemma weightedCoherentReserve_nonneg {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) : 0≤weightedCoherentReserve U w := by
+  have h:=coherent_weighted_both_reserve U hw
+  have hQ : 0≤∑p : Plaquette 4 (doubleIndex n),rectanglePull w p*
+      potential (holonomy (fun i=>U (linkAt p i)))^2 :=
+    sum_nonneg (fun p _=>mul_nonneg (rectanglePull_nonneg hw p) (sq_nonneg _))
+  have hE:=cellCurvatureEnergy_nonneg U hw
+  unfold weightedCoherentReserve
+  linarith only [h,hQ,hE]
+
+def weightedWilsonAction {n : ℕ} (U : Link 4 n → SU2) (w : Plaquette 4 n → ℝ) : ℝ :=
+  ∑p : Plaquette 4 n,w p*potential (holonomy (fun i=>U (linkAt p i)))
+
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
