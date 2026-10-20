@@ -19,10 +19,12 @@ with the parent-relative tangent partition by uniqueness of the two proved
 limits of the same normalized Haar integral. No linear Jacobian is supplied
 as a hypothesis. The one-half Hessian normalization is retained.
 
-The canonical references need not be constant Cartan backgrounds. A constant
-frame, Fourier/matrix dictionary and determinant sign remain separate; this
-coordinate identity asserts neither their validity nor a uniform relative
-finite-temperature error.
+The independent tangent is computed from the actual finest plaquette jets
+and every parent-child mismatch, with one half multiplying the full sum.
+The canonical references need not be constant Cartan backgrounds. Their
+constant-frame identification is supplied separately by
+`SU2WilsonAveragedHaarFrames`; the Fourier/matrix dictionary, determinant
+sign and volume-uniform relative finite-temperature error remain separate.
 -/
 
 set_option autoImplicit false
@@ -458,5 +460,49 @@ theorem tendsto_generatedFreeEnergy_fixed_flat {α : ℝ} (hα : 0<α) (n j : �
   rw [fixedTangentPartition_eq hα n j V hV,
     fixedTangentPartition_eq hα n j (1:Field n) (SU2WilsonAveragedLimit.action_one n)]
   exact tendsto_generatedFreeEnergy_history_flat hα n j V hV
+
+def fixedRay (n j : ℕ) (V : Field n) (A : HistoryTangent n j) (t : ℝ) : History n j:=
+  fixedChart n j V (t • A)
+
+lemma contDiff_finest_fixedRay (n j : ℕ) (V : Field n) (A : HistoryTangent n j)
+    (e : Link 4 (scaleIndex n (j+1))) :
+    ContDiff ℝ 2 (fun t=>quaternion (finestField n j (fixedRay n j V A t) e)) := by
+  exact ((contDiff_finest_fixedChart n j V e).comp (show ContDiff ℝ ω (fun t : ℝ=>t • A) by fun_prop)).of_le (by simp)
+
+lemma aligned_fixedRay (n : ℕ) : ∀j (V : Field n) (A : HistoryTangent n j),
+    AlignedHistoryCurve n j (fun _=>V) (fixedRay n j V A) := by
+  intro j
+  induction j with
+  | zero=>
+    intro V A
+    refine ⟨contDiff_finest_fixedRay n 0 V A,?_⟩
+    intro l ε
+    change path (rootedChart n V ((0:ℝ) • A)) l ε=V l
+    rw [zero_smul,rootedChart_zero,path_referenceLift]
+  | succ j ih=>
+    intro V A
+    let Ao : HistoryTangent n j:=fun i=>A (.inl i)
+    refine ⟨contDiff_finest_fixedRay n (j+1) V A,?_,ih V Ao⟩
+    intro l ε
+    change path (finestField n (j+1) (fixedChart n (j+1) V ((0:ℝ) • A))) l ε=
+      finestField n j (fixedChart n j V ((0:ℝ) • Ao)) l
+    rw [zero_smul,zero_smul,fixedChart_zero,fixedChart_zero,
+      ←referenceFamily_eq_finest_one,←referenceFamily_eq_finest_one]
+    exact path_referenceLift (referenceFamily n V (j+1)) l ε
+
+/-- The independent-level tangent is computed from actual ordered-path jets, with the entire factor one half. -/
+theorem fixedTangentAction_eq_firstJets {n j : ℕ} (α : ℝ) (V : Field n)
+    (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) (A : HistoryTangent n j) :
+    fixedTangentAction n j α V A=(1/2:ℝ)*
+      (historyWilsonJet n j (fixedRay n j V A)+α*historyPenaltyJet n j (fun _=>V) (fixedRay n j V A)) := by
+  have hflat : SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1))
+      (finestField n j (fixedRay n j V A 0))=0:=by
+    simp only [fixedRay,zero_smul,fixedChart_zero,finest_action_one,hV,mul_zero]
+  have h:=historyAction_hessian_of_alignedCurve α (fun _=>V) (fixedRay n j V A)
+    (fun _=>contDiff_const) (aligned_fixedRay n j V A) hflat
+  unfold fixedTangentAction
+  change deriv (deriv (fun t=>historyAction n j α (V,fixedRay n j V A t))) 0/2=_
+  rw [h.deriv]
+  ring
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFixedRoot

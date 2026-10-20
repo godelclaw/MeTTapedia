@@ -2098,8 +2098,26 @@ kept explicit. `fixedTangentPartition_eq` proves that the genuine Hessian
 integral in these coordinates equals the parent-relative integral. Both
 are exact limits of the same normalized Haar density, so no Jacobian is
 left as a premise. The canonical references can be nonconstant parity
-fields. Identifying their constant Cartan frames, Fourier matrices and
-determinant signs remains separate from this proved coordinate identity.
+fields. The independent tangent also has its exact first-derivative formula,
+using the shared aligned-history curve calculus rather than a separate
+coordinate-specific derivative proof.
+
+`SU2WilsonAveragedHaarFrames` identifies those references with any compatible
+flat background family, including explicit constant Cartan square roots at
+every scale. Each free group variable changes by a fixed conjugation that
+preserves Haar measure. The full history cost, every finite-parameter kernel
+normalizer and every intermediate coupling are unchanged. The induced
+adjoint rotations preserve three-dimensional Lebesgue measure and then its
+actual product; `freeTangentPartition_eq` therefore identifies the raw
+background Gaussian partition without a supplied Jacobian.
+
+`SU2WilsonAveragedCartanJets.freeTangentAction_charged` computes the charged
+restriction of that actual joint tangent at all finite depths. It is one
+half of the finest phased Maxwell energy plus alpha times the sum of every
+parent-child mismatch. Tree amplitudes are zero, and every actual free
+link variable remains. These are exact real-space ordered-path identities;
+neutral cancellation, Fourier/Schur determinants and their signs remain
+separate obligations.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

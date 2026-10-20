@@ -233,6 +233,83 @@ def historyPenaltyJet (n : ℕ) : (j : ℕ) → (ℝ → Field n) → (ℝ → H
   | j+1,V,h=>softJetEnergy (fun t=>finestField n j (h t).2) (fun t=>(h t).1)+
       historyPenaltyJet n j V (fun t=>(h t).2)
 
+/-- Only the finest bare Wilson action is in the history cost. -/
+def historyWilsonJet (n j : ℕ) (h : ℝ → History n j) : ℝ:=
+  ∑p : Plaquette 4 (scaleIndex n (j+1)),
+    ‖deriv (fun t=>quaternion (holonomy (fun i=>finestField n j (h t) (linkAt p i)))) 0‖^2
+
+/-- Linkwise C² regularity and exact parent alignment at zero, at every actual level. -/
+def AlignedHistoryCurve (n : ℕ) : (j : ℕ) → (ℝ → Field n) → (ℝ → History n j) → Prop
+  | 0,V,h=>(∀e,ContDiff ℝ 2 (fun t=>quaternion (h t e))) ∧
+      ∀l ε,path (h 0) l ε=V 0 l
+  | j+1,V,h=>(∀e,ContDiff ℝ 2 (fun t=>quaternion ((h t).1 e))) ∧
+      (∀l ε,path (h 0).1 l ε=finestField n j (h 0).2 l) ∧
+      AlignedHistoryCurve n j V (fun t=>(h t).2)
+
+lemma AlignedHistoryCurve.finest {n j : ℕ} {V : ℝ → Field n} {h : ℝ → History n j}
+    (hh : AlignedHistoryCurve n j V h) (e : Link 4 (scaleIndex n (j+1))) :
+    ContDiff ℝ 2 (fun t=>quaternion (finestField n j (h t) e)) := by
+  cases j with
+  | zero=>exact hh.1 e
+  | succ j=>exact hh.1 e
+
+lemma contDiffAt_historyPenalty_of_alignedCurve (n : ℕ) : ∀j
+    (V : ℝ → Field n) (h : ℝ → History n j)
+    (hV : ∀l,ContDiff ℝ 2 (fun t=>quaternion (V t l))),AlignedHistoryCurve n j V h →
+    ContDiffAt ℝ 2 (fun t=>historyPenalty n j (V t,h t)) 0 := by
+  intro j
+  induction j with
+  | zero=>
+    intro V h hV hh
+    exact contDiffAt_softPenalty_of_aligned_curve V h hV hh.1 hh.2
+  | succ j ih=>
+    intro V h hV hh
+    have hnew:=contDiffAt_softPenalty_of_aligned_curve
+      (fun t=>finestField n j (h t).2) (fun t=>(h t).1) hh.2.2.finest hh.1 hh.2.1
+    have hprev:=ih V (fun t=>(h t).2) hV hh.2.2
+    exact hnew.add hprev
+
+lemma historyPenalty_hessian_of_alignedCurve (n : ℕ) : ∀j
+    (V : ℝ → Field n) (h : ℝ → History n j)
+    (hV : ∀l,ContDiff ℝ 2 (fun t=>quaternion (V t l))),AlignedHistoryCurve n j V h →
+    HasDerivAt (deriv (fun t=>historyPenalty n j (V t,h t))) (historyPenaltyJet n j V h) 0 := by
+  intro j
+  induction j with
+  | zero=>
+    intro V h hV hh
+    exact softPenalty_hessian_of_aligned_curve V h hV hh.1 hh.2
+  | succ j ih=>
+    intro V h hV hh
+    have hnew:=softPenalty_hessian_of_aligned_curve
+      (fun t=>finestField n j (h t).2) (fun t=>(h t).1) hh.2.2.finest hh.1 hh.2.1
+    have hprev:=ih V (fun t=>(h t).2) hV hh.2.2
+    have hcnew:=contDiffAt_softPenalty_of_aligned_curve
+      (fun t=>finestField n j (h t).2) (fun t=>(h t).1) hh.2.2.finest hh.1 hh.2.1
+    have hcprev:=contDiffAt_historyPenalty_of_alignedCurve n j V (fun t=>(h t).2) hV hh.2.2
+    exact hasDerivAt_deriv_add
+      ((hcnew.eventually (by simp)).mono (fun _ h=>h.differentiableAt (by norm_num)))
+      ((hcprev.eventually (by simp)).mono (fun _ h=>h.differentiableAt (by norm_num))) hnew hprev
+
+/-- A curve identity for the actual action, with the finest bare term and every soft term. -/
+theorem historyAction_hessian_of_alignedCurve {n j : ℕ} (α : ℝ)
+    (V : ℝ → Field n) (h : ℝ → History n j)
+    (hV : ∀l,ContDiff ℝ 2 (fun t=>quaternion (V t l))) (hh : AlignedHistoryCurve n j V h)
+    (hflat : SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (finestField n j (h 0))=0) :
+    HasDerivAt (deriv (fun t=>historyAction n j α (V t,h t)))
+      (historyWilsonJet n j h+α*historyPenaltyJet n j V h) 0 := by
+  have hs:=wilson_hessian_of_flat_curve (fun t=>finestField n j (h t)) hh.finest hflat
+  have hp:=historyPenalty_hessian_of_alignedCurve n j V h hV hh
+  have hpc : HasDerivAt (deriv (fun t=>α*historyPenalty n j (V t,h t))) (α*historyPenaltyJet n j V h) 0:=by
+    simpa only [deriv_const_mul_field'] using hp.const_mul α
+  have hS : ContDiff ℝ 2 (fun t=>SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (finestField n j (h t))):=by
+    simp only [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
+    exact ContDiff.sum (fun p _=>contDiff_potential _ (contDiff_holonomy_curve _ hh.finest p))
+  have hcP:=contDiffAt_historyPenalty_of_alignedCurve n j V h hV hh
+  exact hasDerivAt_deriv_add
+    (Filter.Eventually.of_forall (fun t=>(hS.differentiable (by norm_num)).differentiableAt))
+    ((hcP.eventually (by simp)).mono (fun _ h=>(h.differentiableAt (by norm_num)).const_mul α)) hs hpc
+
+
 def historyRay (n j : ℕ) (V : Field n) (A : HistoryTangent n j) (t : ℝ) : History n j:=
   historyChart n j V (t • A)
 
@@ -259,69 +336,42 @@ lemma finest_ray_flat {n j : ℕ} (V : Field n) (hV : SU2WilsonAssembly.ScaleTwo
     SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (finestField n j (historyRay n j V A 0))=0 := by
   simp only [historyRay,zero_smul,historyChart_zero,finest_action_one,hV,mul_zero]
 
-lemma historyPenalty_hessian_firstJet (n : ℕ) : ∀j (V : Field n) (A : HistoryTangent n j),
-    HasDerivAt (deriv (fun t=>historyPenalty n j (V,historyRay n j V A t)))
-      (historyPenaltyJet n j (fun _=>V) (historyRay n j V A)) 0 := by
+lemma aligned_historyRay (n : ℕ) : ∀j (V : Field n) (A : HistoryTangent n j),
+    AlignedHistoryCurve n j (fun _=>V) (historyRay n j V A) := by
   intro j
   induction j with
   | zero=>
     intro V A
-    have hU:=contDiff_finest_ray n 0 V A
-    apply softPenalty_hessian_of_aligned_curve (fun _=>V) (historyRay n 0 V A)
-      (fun _=>contDiff_const) hU
+    refine ⟨contDiff_finest_ray n 0 V A,?_⟩
     intro l ε
     change path (rootedChart n V ((0:ℝ) • A)) l ε=V l
     rw [zero_smul,rootedChart_zero,path_referenceLift]
   | succ j ih=>
     intro V A
     let Ao : HistoryTangent n j:=fun i=>A (.inl i)
-    let H : ℝ → History n j:=historyRay n j V Ao
-    let P : ℝ → Field (scaleIndex n (j+1)):=fun t=>finestField n j (H t)
-    let U : ℝ → Field (scaleIndex n (j+2)):=fun t=>finestField n (j+1) (historyRay n (j+1) V A t)
-    have hP:=contDiff_finest_ray n j V Ao
-    have hU:=contDiff_finest_ray n (j+1) V A
-    have h0 (l : Link 4 (scaleIndex n (j+1))) (ε : MaxwellAveragedBlock.Cell 4) : path (U 0) l ε=P 0 l:=by
-      change path (rootedSection (scaleIndex n (j+1)) (P 0) (fun i=>expChart ((0:ℝ) • A (.inr i)))) l ε=P 0 l
-      simp only [zero_smul,expChart_zero]
-      change path (rootedSection (scaleIndex n (j+1)) (P 0) 1) l ε=P 0 l
-      rw [rootedSection_one,path_referenceLift]
-    have hnew:=softPenalty_hessian_of_aligned_curve P U hP hU h0
-    have hprev:=ih V Ao
-    have hp : ∀ᶠt : ℝ in 𝓝 (0:ℝ),DifferentiableAt ℝ (fun t=>softPenalty (P t) (U t)) t:=
-      ((contDiffAt_softPenalty_of_aligned_curve P U hP hU h0).eventually (by simp)).mono
-        (fun _ h=>h.differentiableAt (by norm_num))
-    have hh : ∀ᶠt : ℝ in 𝓝 (0:ℝ),DifferentiableAt ℝ (fun t=>historyPenalty n j (V,H t)) t:=
-      ((contDiffAt_historyPenalty_ray n j V Ao).eventually (by simp)).mono
-        (fun _ h=>h.differentiableAt (by norm_num))
-    exact hasDerivAt_deriv_add hp hh hnew hprev
+    refine ⟨contDiff_finest_ray n (j+1) V A,?_,ih V Ao⟩
+    intro l ε
+    let P:=finestField n j (historyRay n j V Ao 0)
+    change path (SU2WilsonAveragedRooted.rootedSection (scaleIndex n (j+1)) P
+      (fun i=>SU2WilsonCoordinates.expChart ((0:ℝ) • A (.inr i)))) l ε=P l
+    simp only [zero_smul,expChart_zero]
+    change path (SU2WilsonAveragedRooted.rootedSection (scaleIndex n (j+1)) P 1) l ε=P l
+    rw [SU2WilsonAveragedRooted.rootedSection_one,path_referenceLift]
 
-/-- Only the finest bare Wilson action is in the history cost. -/
-def historyWilsonJet (n j : ℕ) (h : ℝ → History n j) : ℝ:=
-  ∑p : Plaquette 4 (scaleIndex n (j+1)),
-    ‖deriv (fun t=>quaternion (holonomy (fun i=>finestField n j (h t) (linkAt p i)))) 0‖^2
+lemma historyPenalty_hessian_firstJet (n : ℕ) : ∀j (V : Field n) (A : HistoryTangent n j),
+    HasDerivAt (deriv (fun t=>historyPenalty n j (V,historyRay n j V A t)))
+      (historyPenaltyJet n j (fun _=>V) (historyRay n j V A)) 0 := by
+  intro j V A
+  exact historyPenalty_hessian_of_alignedCurve n j (fun _=>V) (historyRay n j V A)
+    (fun _=>contDiff_const) (aligned_historyRay n j V A)
 
 /-- The exact history Hessian is the finest curvature form plus every parent-child mismatch. -/
 theorem historyAction_hessian_firstJet {n j : ℕ} (α : ℝ) (V : Field n)
     (hV : SU2WilsonAssembly.ScaleTwo.totalAction n V=0) (A : HistoryTangent n j) :
     HasDerivAt (deriv (fun t=>historyAction n j α (V,historyRay n j V A t)))
       (historyWilsonJet n j (historyRay n j V A)+α*historyPenaltyJet n j (fun _=>V) (historyRay n j V A)) 0 := by
-  have hs:=wilson_hessian_of_flat_curve (fun t=>finestField n j (historyRay n j V A t))
-    (contDiff_finest_ray n j V A) (finest_ray_flat V hV A)
-  have hp:=historyPenalty_hessian_firstJet n j V A
-  have hpc : HasDerivAt (deriv (fun t=>α*historyPenalty n j (V,historyRay n j V A t)))
-      (α*historyPenaltyJet n j (fun _=>V) (historyRay n j V A)) 0:=by
-    simpa only [deriv_const_mul_field'] using hp.const_mul α
-  have hS : ContDiff ℝ 2 (fun t=>SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1))
-      (finestField n j (historyRay n j V A t))) := by
-    simp only [SU2WilsonAssembly.ScaleTwo.totalAction_apply]
-    exact ContDiff.sum (fun p _=>contDiff_potential _
-      (contDiff_holonomy_curve _ (contDiff_finest_ray n j V A) p))
-  have hfp : ∀ᶠt : ℝ in 𝓝 (0:ℝ),DifferentiableAt ℝ (fun t=>historyPenalty n j (V,historyRay n j V A t)) t:=
-    ((contDiffAt_historyPenalty_ray n j V A).eventually (by simp)).mono
-      (fun _ h=>h.differentiableAt (by norm_num))
-  exact hasDerivAt_deriv_add
-    (Filter.Eventually.of_forall (fun t=>(hS.differentiable (by norm_num)).differentiableAt))
-    (hfp.mono (fun _ h=>h.const_mul α)) hs hpc
+  exact historyAction_hessian_of_alignedCurve α (fun _=>V) (historyRay n j V A)
+    (fun _=>contDiff_const) (aligned_historyRay n j V A) (finest_ray_flat V hV A)
 
 /-- The Wilson Taylor normalization is one half, with every coupled mismatch retained. -/
 theorem historyTangentAction_eq_firstJets {n j : ℕ} (α : ℝ) (V : Field n)
