@@ -6622,3 +6622,36 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules EvenWheelAttachmentReading EvenWheelAmbientModel \
     EvenWheelNativeRepair EvenWheelNativeConsumers EvenWheelNativeRepairAudit
 ```
+
+The smaller-map construction now has a uniform retained-dart operation in
+`TriangleFaceRestriction` and `QuotientDartGeometry`. A dart survives exactly
+when its quotient endpoint labels differ. Edge reversal is unchanged, and
+each original triangular facial cycle takes its first return to surviving
+darts. The resulting map is plain and loopless, its dual is precubic, and
+its darts represent exactly the edges of the literal simple-graph
+quotient. These statements permit parallel edges. `EvenWheelDartCarrier`
+supplies an actually identified hub edge, proving strict dart descent.
+
+`EulerFaithfulQuotient.planar_and_faithful` gives a shared way to finish
+the remaining geometry. In a connected plain map, labels are constant on
+node orbits. If every intended label occurs and
+
+```text
+number of labels + number of face cycles = number of edge cycles + 2,
+```
+
+the Euler inequality forces exactly one node orbit per label and proves
+planarity. The edge and face counts, label occurrence and connectedness
+are hypotheses to supply independently. They are not yet proved for the
+arbitrary native wheel carrier. The nineteen-root `EvenWheelDartAudit`
+checks this Euler argument and the retained-dart construction, excluding
+the complete theorem and original repair certificates. No additional
+catalogue dependency is removed.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules TriangleFaceRestriction QuotientDartGeometry \
+    EvenWheelDartCarrier EulerFaithfulQuotient EvenWheelDartAudit
+```
