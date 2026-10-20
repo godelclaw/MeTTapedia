@@ -82020,3 +82020,335 @@ verifies scalar identities and complete finite NS/pressure jets; no new
 Lean declarations, axioms or arbitrary-data payment theorem are added.
 
     python3 lean/navier-stokes/labs/translation_tangent_geometry.py
+
+## Caloric projection pays viscosity while retaining adaptive parent work
+
+`caloric_tangent_projection.py` tests a signed correction to the physical
+temporal action. Its heat envelope has a complete viscosity payment, and
+one signed coarse-parent component has an original-data history price.
+The complete nonlinear payment remains open. The envelope, PDE conclusions
+and kernel estimates below are analytic, not newly Lean-certified. The
+checker verifies scalar identities, exact full NS/pressure jets, kernel
+constants and rational bounds locating every maximizing heat scale.
+
+### Actual fields and a uniformly regular projection
+
+Work on R3 with Lebesgue measure, or the normalized 2pi-periodic torus in
+the original mean-zero Galilean frame. Let u be any actual smooth unforced
+prefix from the admitted data, with the Sobolev regularity used in the
+following pairings. Put
+
+```text
+Lambda=sqrt(-Delta), H_tau=exp(tau Delta),
+N(u)=-P div(u tensor u), a=u_t=nu Delta u+N(u),
+a_t=nu Delta a+DN(u)[a], nu>0.
+```
+
+Fix k0>0 before the unknown evolution; for example k0=(nu H)^(-1/2) for
+the prescribed horizon H>0. Let P+ select frequencies |xi|>=k0, P-=I-P+,
+and define, for each auxiliary heat lag tau>=0,
+
+```text
+v=H_tau P+u, b=H_tau P+a,
+n=H_tau P+N(u), ell=H_tau P+DN(u)[a],
+v_t=nu Delta v+n, b_t=nu Delta b+ell.
+```
+
+N and DN are formed from the FULL fluid before filtering. In particular
+n is not N(v), and ell is not DN(v)[b]. Pressure, shared phases and low
+parents generating high modes are retained. Define
+
+```text
+M_tau=||Lambda^.5 v||2^2, Z_tau=||Lambda v||2^2,
+zeta_tau=||Lambda^(-.5)b||2^2, C_tau=<v,b>,
+r_tau=nu^2 Z_tau^2/M_tau, d_tau=zeta_tau+r_tau,
+gamma_tau=C_tau/d_tau,
+B_tau=C_tau^2/d_tau=max_eta[2eta C_tau-eta^2 d_tau],
+Phi_tau=M_tau/2+8B_tau.                         (CAL1)
+```
+
+For M_tau>0 the viscosity ridge is positive even when b=0. The Gram
+inequality C_tau^2<=M_tau zeta_tau gives 0<=B_tau<=M_tau. Define B=Phi=0
+when v=0. This is the continuous extension on the physical moment cone.
+Writing beta=Z_tau/M_tau, the exact identity
+
+```text
+d_tau^2-4r_tau C_tau^2/M_tau
+ =(zeta_tau-r_tau)^2+4r_tau(zeta_tau-C_tau^2/M_tau)
+```
+
+implies nu^2 gamma_tau^2 beta^2<=1/4 and
+|gamma_tau|<=1/(2nu k0). No future norm or lower bound on the temporal
+action is used. The four derivatives of Phi with respect to M,Z,C,zeta are
+
+```text
+A=1/2+8nu^2 gamma^2 beta^2, Bz=-16nu^2 gamma^2 beta,
+Bc=16gamma, Ba=-8gamma^2,
+1/2<=A<=5/2, |Bz|<=4/k0,
+|Bc|<=8/(nu k0), |Ba|<=2/(nu^2 k0^2).           (CAL2)
+```
+
+Positive tangent work now has a negative coefficient. This does not make
+the complete nonlinear production negative.
+
+### A finite initial stock and strict viscosity payment
+
+With M_hi=M_tau0, E=||u||2^2, set
+
+```text
+J_hi=M_hi/2+sup_(tau>=0) Phi_tau,
+J_total=J_hi+k0 E,
+M_hi<=J_hi<=9M_hi,
+M_full<=J_total, J_total(0)<=9M_full(0)+k0 E0.   (CAL3)
+```
+
+The low-frequency estimate M_low<=k0 E proves coercivity on R3 as well
+as T3. The supremum uses only an explicit heat orbit of the current fields;
+it is not over unknown future fluid solutions. If M_hi>0, a maximizer
+exists and every maximizing lag satisfies
+
+```text
+0<=tau<=log(17)/(2k0^2).
+```
+
+Indeed Phi_tau<=17M_hi exp(-2k0^2tau)/2 while Phi_0>=M_hi/2.
+This bounds the lag's range, not its variation or distance from zero.
+
+Common auxiliary heat evolution has the exact payment
+
+```text
+J_hi(H_su,H_sa)+integral_0^s L_hi(H_r u)dr<=J_hi(u,a),
+L_hi=||Lambda^1.5 P+u||2^2.                    (CAL4)
+```
+
+To prove it, the first term is M_hi(s)/2+sup_(r>=s)Phi_r, while the
+integral is (M_hi(0)-M_hi(s))/2. The allowed heat orbit only shrinks.
+Thus viscosity prepays the raw projection's possible recharge, including
+the required critical dissipation. This is an auxiliary heat-semigroup
+construction; it does not identify a freely chosen control or a filtered
+field with a fluid solution. The stochastic identification of actual
+viscous flows is a separate obligation, as in
+[Constantin--Iyer](https://arxiv.org/abs/math/0511067).
+Heat-flow Bellman methods also have an established analytic literature;
+see Section 4 of
+[Carbonaro--Dragicevic](https://arxiv.org/html/1308.1338v2).
+Neither reference supplies the nonlinear price asserted as open here.
+
+### Complete physical defect and the unchanged continuation obligation
+
+At each lag retain the four actual nonlinear rates
+
+```text
+P_tau=2<Lambda v,n>, S_tau=2<Lambda^2v,n>,
+K_tau=<n,b>+<v,ell>, T_tau=2<Lambda^-1b,ell>,
+N_Phi=A P_tau+Bz S_tau+16gamma K_tau-8gamma^2 T_tau.
+```
+
+The partial heat derivative, holding the current physical fields fixed, is
+
+```text
+partial_tau Phi
+ =A(-2L_tau)+Bz(-2||Lambda^2v||2^2)
+   +16gamma(-2<Lambda^2v,b>)
+   -8gamma^2(-2||Lambda^.5b||2^2).             (CAL5)
+```
+
+Let Active be ALL maximizing lags, P_hi=P_tau0, and
+W_tau=P_hi/2+N_Phi+nu partial_tau Phi. The right value derivative gives
+
+```text
+D+ J_hi+nu L_hi=max_(tau in Active) W_tau,
+D+ J_total+nu L_full
+ =max_Active W_tau-nu(2k0 Z_full-L_low).         (CAL6)
+```
+
+Here L_low<=k0 Z_full, and the last term comes from the actual kinetic
+identity E'=-2nu Z_full. At an interior maximizing lag partial_tau Phi=0;
+at lag zero it is nonpositive and must be retained. Bounded derivatives
+in CAL2 and the uniform compact lag range justify the local value
+derivative along smooth prefixes. If M_hi=0, actual creation gives
+M_hi(t+h)=O(h^2), hence D+J_hi=0 by CAL3. The displayed active-branch
+formula is used at nonzero high states. No optimizer derivative or
+favorable choice among tied maximizers is silently inserted.
+At a zero high state set the active-work term in CAL6--CAL7 to zero,
+as supplied by that actual right derivative.
+
+Optionally use the same fixed original energy coefficient as the previous
+tangent candidate, kappa0=2^36 Z0/nu^3. With weight=exp(kappa0 E/(2nu)),
+R_cal=weight J_total satisfies
+
+```text
+D+R_cal+nu weight L_full=weight F_cal,
+F_cal=max_Active W_tau-nu(2k0 Z_full-L_low)
+      -kappa0 Z_full J_total.                  (CAL7)
+```
+
+The exact open theorem is a finite B0(u0,nu,H), chosen from original data,
+bounding integral_0^S weight F_cal for EVERY available same-datum prefix
+S<=H on BOTH domains. If proved, CAL3 and weight>=1 give
+M_full+nu integral L_full<=R_cal(0)+B0. The existing analytic
+critical-history argument (494)--(495) then supplies the order-one control
+accepted by the certified periodic and whole-space continuation consumers.
+Explicitly, if Rstar=R_cal(0)+B0, that argument gives
+Z<=Z0 exp(27 S_D^6 Rstar^2/(16nu^4)), where S_D is the same fixed
+domain Sobolev constant. This implication still depends on proving B0 finite.
+CAL7 is not itself a payment theorem. The previous Q/R candidate and its
+original parameters remain a distinct alternative; no equivalence of their
+unpaid prices is asserted. At joins carry the full current u,a, original
+parameters and accumulated signed expenditure. Reinitializing at a selected
+pattern would lose the history needed by either candidate.
+
+### One complete coarse-parent component has an original price
+
+For the same fixed projector define
+
+```text
+G_tau(u)=<H_tau P+u,H_tau P+N(u)>,
+K_tau=D G_tau(u)[a]=d_t G_tau(u(t)) at FIXED tau,
+G_tau=integral (u tensor u):grad(P+ H_(2tau)u).  (CAL8)
+```
+
+Solenoidality cancels pressure in this scalar pairing only. It is not an
+assumption that pressure or internally generated forcing vanishes.
+For delta>0 prescribed before the future, Cauchy--Schwarz and heat-kernel
+convolution give, at every tau>=delta and every smooth prefix,
+
+```text
+|G_tau|<=C1(delta) E0^(3/2),
+|partial_tau G_tau|<=C3(delta) E0^(3/2),
+|integral_0^S K_delta|<=2C1(delta) E0^(3/2).
+```
+
+On R3, with Fourier Plancherel factor (2pi)^(-3),
+
+```text
+C1=sqrt(6)/(32pi^(3/4)) delta^(-5/4),
+C3=sqrt(210)/(128pi^(3/4)) delta^(-9/4).
+```
+
+They are respectively ||grad heat_(2delta)||2 and
+2||grad Delta heat_(2delta)||2. The projected kernels have no larger L2
+norms. On normalized T3 their squared constants are the convergent sums
+sum_k |k|^2 exp(-4delta|k|^2) and 4sum_k |k|^6 exp(-4delta|k|^2).
+These constants retain arbitrary amplitudes and coupled parents.
+
+For absolutely continuous auxiliary controls gamma(t),tau(t)>=delta with
+prescribed bounds |gamma|<=Gamma, TV(gamma)<=Vg, TV(tau)<=Vt, integration
+by parts yields
+
+```text
+|integral gamma K_tau|
+ <=E0^(3/2)[C1(2Gamma+Vg)+C3 Gamma Vt],
+|integral weight gamma K_tau|
+ <=W0 E0^(3/2)[C1(3Gamma+Vg)+C3 Gamma Vt],
+W0=exp(kappa0 E0/(2nu)).                         (CAL9)
+```
+
+The second bound uses the SAME monotonically decreasing energy weight,
+whose total variation is at most W0-1. Multiply these prices by 16 for
+the parent term in CAL6. Its actual amplitude Gamma=1/(2nu k0) is already
+bounded by CAL2. However, the actual maximizing lags and weights are not
+proved absolutely continuous, bounded away from zero lag, or controlled in
+total variation by original data. Branch jumps and fine-scale refinement
+remain unpaid. CAL9 is a sufficient control lemma, not a restriction that
+all fluids have been shown to satisfy.
+
+Two endpoint refinements avoid overstating the coarse-scale obstruction.
+At zero lag, kinetic cancellation gives G_0,hi=-G_0,low. The low projector
+has an L2 gradient kernel, giving |G_0,hi|<=C_low E0^(3/2) and
+|integral K_0,hi|<=2C_low E0^(3/2), with
+C_low=k0^(5/2)/(sqrt(10)pi) on R3. Its periodic squared constant is the
+finite sum over |k|<k0 of |k|^2. Also, at EVERY fixed tau>=0,
+
+```text
+integral_0^S G_tau
+ =(E_tau(S)+2nu integral_0^S Z_tau-E_tau(0))/2,
+-E_tau(0)/2<=integral_0^S G_tau<=(E0-E_tau(0))/2.
+```
+
+Contraction and full unforced energy pay this signed primitive uniformly
+in tau. Neither statement bounds positive variation or arbitrary adaptive
+rectification. In particular CAL9 alone does not pay CAL7. The signed
+K/T terms, changes of observing scale and all remaining P/S work must be
+kept together before rejecting or accepting a more precise history price.
+
+### Exact actual-flow tests
+
+The unforced pressure-free shear
+u=(A exp(-nu t)sin y+(A/64)exp(-256nu t)sin(16y),0,0) has positive initial
+derivative of the bare stock M+8B: divided by nu A^2 it is
+3599984545/20633888. CAL4 prepays its ENTIRE heat history, not just this
+derivative. This known regular class calibrates the viscosity repair; it
+does not establish arbitrary nonlinear payment.
+
+For actual three-dimensional multiband parents take
+u0=(sin y+sin(16y)/64,sin z,sin x), nu=k0=1. The complete first two
+velocity time derivatives retain the canonical pressure; its time jets
+have 0 and 16 nonzero pressure modes. With x=exp(-2tau), the exact profiles
+include
+
+```text
+M=3x/2+x^256/512, Z=3x/2+x^256/32, C=-Z, P=S=0,
+zeta=3x/2+x^256/2+3sqrt(2)x^2/8+sqrt(257)x^257/16384,
+K=-12289x/16384+3x^2/4-x^256/64+257x^257/16384,
+T=12289x/8192-3sqrt(2)x^2/2+x^256/2
+  -257sqrt(257)x^257/8192.                      (CAL10)
+```
+
+All maximizing heat lags lie strictly inside 19/20<x<1. This is certified
+without a numerical argmax: rational root enclosures bound Phi from below
+by 23/4 at x=99/100, while Phi is below 57/10 at x=1 and throughout
+0<=x<=19/20. The latter uses x^255<1/100000 and monotonicity of
+MZ^2/(M zeta+Z^2). On the entire remaining interval K<0, gamma<0, T<0,
+and the exact rational bounds give
+
+```text
+16gamma K-8gamma^2 T>1/200.
+```
+
+Thus D+J_hi+nu L_hi>1/200 at the actual initial state and on a short
+reached interval. This refutes a zero NONLINEAR allowance for J_hi. It
+does not assert that J_hi itself increases, and does not refute the
+low-energy-augmented or discounted reserve, finite original-data
+allowances, or regularity. The parent contribution is strictly positive
+at EVERY active lag and cannot be dropped. Negative tangent production
+here regenerates the projection. In the earlier invariant odd growing-parent
+datum, positive tangent production instead receives strictly negative
+credit at lag zero. Both tests retain the full evolving equation; no
+numerical maximizer or complete history price is inferred for that datum.
+
+An empty high band tests internally generated forcing directly. For
+u0=A(sin y,sin z,sin x) and k0=6/5, P+u0=0 but P+N(u0)=N(u0) is nonzero.
+Its 12 modes lie on |k|=sqrt(2). Actual local existence gives
+
+```text
+P+u(t)=tN(u0)+O(t^2),
+J_hi(t)=27sqrt(2) A^4 t^2/4+O(t^3)
+```
+
+for every finite A and positive nu. The lag-zero branch and J_hi<=9M_hi
+give the matching leading coefficient. The original bank J_total(0)=k0E0
+retains the low fluid that supplies this motion. Substituting N(P+u0)=0
+would erase its actual source. There is no externally prescribed force,
+fresh high-band allowance or claim that later motion stays on one shell.
+
+### Scaling and scope
+
+On R3, physical concentration u_lambda=lambda u(lambda x,lambda^2t),
+k0_lambda=lambda k0 and tau_lambda=tau/lambda^2 leave J_total invariant
+and send gamma to gamma/lambda. The coarse prices scale consistently.
+On the fixed normalized torus, u=2v(2x,4t) retains the FULL NS nonlinearity
+and its tangent, as the exact coefficient checks confirm. J_total scales
+by eight there; no strict reduction or exclusion of the full periodic
+problem results. The heat payment and generic energy identities also
+do not exclude averaged-equation blowup. A surviving payment must use
+the full physical transport/deformation in N and DN.
+
+The arbitrary-data signed nonlinear price in CAL7 remains OPEN. No
+geometric alternative yet covers all other histories. The value derivative,
+actual local intervals, Fourier/kernel inequalities and continuation
+implications are analytic and self-reviewed. The checker certifies their
+finite algebraic coefficients, not those functional or PDE arguments.
+There are no new Lean declarations, axioms or arbitrary-data regularity claims.
+
+    python3 lean/navier-stokes/labs/caloric_tangent_projection.py

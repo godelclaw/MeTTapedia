@@ -334,6 +334,21 @@ positive and negative costs can create infinite far-field bills while
 the actual signed work is finite. The original-data reserve remains
 open. These are analytic arguments with exact coefficient checks.
 
+The [caloric-projection candidate](labs/README.md#caloric-projection-pays-viscosity-while-retaining-adaptive-parent-work)
+gives positive tangent work a favorable signed coefficient. Its auxiliary
+heat envelope pays the complete viscosity evolution and critical
+dissipation, with a finite initial stock and uniformly bounded derivative
+weights on both domains. The full physical nonlinear defect remains.
+An actual multiband three-dimensional datum produces positive nonlinear
+work at every maximizing heat scale, so a zero nonlinear allowance for
+the high-band observer fails. A separate signed parent component has an
+original-energy price over every prefix at a fixed coarse scale, at
+arbitrary amplitude. Adapting its scale or weight introduces additional
+history costs; their original-data payment and the remaining geometric
+terms are open. These analytic results have exact coefficient and
+active-scale certificates, without new Lean declarations. The previous
+energy-discounted tangent reserve remains a distinct, unpaid alternative.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
