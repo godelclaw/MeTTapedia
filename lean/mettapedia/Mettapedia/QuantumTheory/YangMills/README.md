@@ -2199,6 +2199,25 @@ beta; that numerical inequality is an explicit premise in
 `calibration_frequently_negative`. Interval computations and the Lean
 axiom audit remain distinct evidence.
 
+[MaxwellAveragedBackgroundSoft.lean](MaxwellAveragedBackgroundSoft.lean)
+extends the soft-history estimate to compatible unitary background phases.
+Squared link mass contracts by `1/4`, so the final curvature of the sum of
+propagated errors is at most `32` times the total mismatch squared mass. The coefficient
+`alpha/(alpha+32)` precedes volume, depth and flat holonomy.
+[SU2WilsonAveragedStiffness.lean](SU2WilsonAveragedStiffness.lean)
+constructs stationary histories in the actual free coordinates and applies
+that estimate to the exact generated Schur forms. The generated link form
+retains the same fraction of the coarse phased Maxwell energy. The next
+conditional precision has the explicit rate
+`gamma(alpha)=alpha/((alpha+32)*(65536+32/alpha)*pi^2)>0`, before every
+volume, number of finer eliminations and compatible Cartan root family.
+Its inverse quadratic is at most counting-sum squared mass divided by
+`gamma(alpha)`. The reusable algebra is in
+`ProbabilityTheory/GaussianQuadraticElimination.lean`. These matrix bounds
+do not choose a Gaussian color convention, order background determinants,
+or prove nonlinear spatial covariance decay. The complete joint-history
+coordinate bound retains its earlier explicit depth dependence.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do

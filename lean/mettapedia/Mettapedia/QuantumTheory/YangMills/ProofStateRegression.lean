@@ -790,6 +790,18 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedAlias.calibration_frequently_negative
 #check currentYangMillsAveragedAlias_packet
 
+#check MaxwellAveragedBackgroundSoft.mass_block_le
+#check MaxwellAveragedBackgroundSoft.uniform_history_coercivity
+#check Mettapedia.ProbabilityTheory.GaussianQuadraticElimination.minimizer_cost
+#check Mettapedia.ProbabilityTheory.GaussianQuadraticElimination.inverse_quadratic_le
+#check SU2WilsonAveragedStiffness.exists_stationary_history
+#check SU2WilsonAveragedStiffness.generatedPrecision_lower
+#check SU2WilsonAveragedStiffness.uniformConditionalRate_eq
+#check SU2WilsonAveragedStiffness.generated_conditional_lower
+#check SU2WilsonAveragedStiffness.generatedConditional_posDef
+#check SU2WilsonAveragedStiffness.generatedConditional_inverse_le
+#check currentYangMillsAveragedStiffness_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
