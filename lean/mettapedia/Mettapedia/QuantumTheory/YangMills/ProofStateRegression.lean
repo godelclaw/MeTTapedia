@@ -638,6 +638,14 @@ theorem small_field_node_checked_regression :
 #check currentYangMillsAveragedSpatialCost_packet
 #check currentYangMillsAveragedSpatialSupport_packet
 
+#check SU2WilsonAveragedStability.polarCubicPull_le
+#check SU2WilsonAveragedStability.polarCubicPull_locality
+#check SU2WilsonAveragedStability.weighted_polar_error_cubic
+#check SU2WilsonAveragedStability.weighted_polar_error_cutoff
+#check SU2WilsonAveragedStability.weighted_polar_error_force_cutoff
+#check SU2WilsonAveragedStability.weighted_polar_error_small_cutoff
+#check currentYangMillsAveragedRegionalPolar_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
