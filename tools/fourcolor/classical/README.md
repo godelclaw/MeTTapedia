@@ -6632,18 +6632,17 @@ its darts represent exactly the edges of the literal simple-graph
 quotient. These statements permit parallel edges. `EvenWheelDartCarrier`
 supplies an actually identified hub edge, proving strict dart descent.
 
-`EulerFaithfulQuotient.planar_and_faithful` gives a shared way to finish
+`EulerFaithfulQuotient.planar_and_faithful_of_lower` gives a shared way to finish
 the remaining geometry. In a connected plain map, labels are constant on
 node orbits. If every intended label occurs and
 
 ```text
-number of labels + number of face cycles = number of edge cycles + 2,
+number of edge cycles + 2 ≤ number of labels + number of face cycles,
 ```
 
-the Euler inequality forces exactly one node orbit per label and proves
-planarity. The edge and face counts, label occurrence and connectedness
-are hypotheses to supply independently. They are not yet proved for the
-arbitrary native wheel carrier. The nineteen-root `EvenWheelDartAudit`
+the Euler inequality forces equality, exactly one node orbit per label,
+and planarity. The count bound must be supplied independently. The original
+equality-input theorem remains a corollary. The nineteen-root `EvenWheelDartAudit`
 checks this Euler argument and the retained-dart construction, excluding
 the complete theorem and original repair certificates. No additional
 catalogue dependency is removed.
@@ -6673,8 +6672,8 @@ The exact conclusion is connectedness of the graph induced by vertices
 whose quotient label is not the contracted label. It holds for every
 matched degree-five/six profile, without an evenness restriction. The
 degree-six and degree-eight consumers both apply the same proof.
-Connectedness of the retained-dart carrier, its label occurrence and its
-edge/face count identity still need to be established before the Euler
+This exterior result is used below to establish carrier connectedness.
+The Euler count bound still needs to be established before the Euler
 theorem can be applied. No independent certificate is removed.
 
 The twenty-three-root `EvenWheelExteriorAudit` checks that both consumers
@@ -6688,4 +6687,38 @@ python3 tools/fourcolor/classical/replay_family.py \
   --package lean/fourcolor-classical --output REPLAY_OUTPUT \
   --modules RotationStarArc ConnectedRegionBoundary EvenWheelHatPaths \
     EvenWheelExteriorConnected EvenWheelExteriorConsumers EvenWheelExteriorAudit
+```
+
+`QuotientExteriorOrbits` lifts actual exterior walks into the retained-dart
+map. A quotient label outside the collapsed fibre denotes one actual
+vertex. Every outgoing dart at that vertex survives, and the new node
+rotation agrees with its complete old star. Each retained edge has at
+least one exterior endpoint. These facts and exterior connectedness
+connect the entire carrier; they do not presume that the collapsed label
+already has one node orbit.
+
+`EvenWheelCarrierConnected.connected` supplies this theorem from native
+geometry. `label_surjective` proves that every intended quotient vertex
+occurs on a surviving dart, using minimum degree and an actual petal/free
+edge. The degree-six and degree-eight consumers use both laws.
+
+`TriangleRestrictionFaceCount.permutation_eq_first_return` identifies the
+explicit triangular operation with the existing first-return permutation.
+The established orbit equivalence then gives an exact count law: surviving
+faces plus completely removed faces equal the original faces. The native
+carrier consumes this same law, with no face enumeration.
+
+The fourteen-root `EvenWheelCarrierAudit` checks the two native consumers,
+the first-return reuse and the one-sided Euler argument. The remaining
+topological obligation is the native Euler count bound. Induction colour
+supply and the classical R019 integration remain open, so the ledger stays
+**633 / 629 / 32**, with no new certificate dependency removed.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules QuotientExteriorOrbits TriangleRestrictionFaceCount \
+    EvenWheelCarrierConnected EvenWheelCarrierConsumers \
+    EulerFaithfulQuotient EvenWheelCarrierAudit
 ```

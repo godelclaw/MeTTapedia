@@ -5,8 +5,8 @@ import Mathlib.Data.Fintype.Card
 # Euler balance forces a faithful vertex quotient
 
 A connected plain map carries vertex labels constant on its node orbits.
-Assume every intended label occurs and the independently counted edge and
-face cycles satisfy the disk balance with that number of labels. The Euler
+Assume every intended label occurs and the intended labels plus the face
+cycles are at least the edge cycles plus two. The Euler
 inequality leaves no room for a label to split into multiple node orbits.
 The label interpretation is therefore faithful, and the map is planar.
 
@@ -34,11 +34,12 @@ theorem nodeLabel_surjective (onto : Function.Surjective label) :
   exact ⟨Quotient.mk _ d, hd⟩
 
 include constant in
-/-- Independent edge/face counts and actual connectedness close both
-planarity and the converse vertex-label interpretation in one argument. -/
-theorem planar_and_faithful [Finite D] [Finite W]
+/-- The geometric lower bound and actual connectedness close both
+planarity and the converse vertex-label interpretation. Equality of the
+edge/face count is a conclusion rather than a required input. -/
+theorem planar_and_faithful_of_lower [Finite D] [Finite W]
     (plain : H.Plain) (connected : H.Connected) (onto : Function.Surjective label)
-    (disk_balance : Nat.card W + cycleCount H.face = cycleCount H.edge + 2) :
+    (disk_balance : cycleCount H.edge + 2 ≤ Nat.card W + cycleCount H.face) :
     H.Planar ∧ ∀ x y : D, H.CNode x y ↔ label x = label y := by
   classical
   let : Fintype D := Fintype.ofFinite _
@@ -69,6 +70,14 @@ theorem planar_and_faithful [Finite D] [Finite W]
   apply Quotient.exact (s := SameCycle.setoid H.node)
   exact bijective.injective (show nodeLabel H label constant (Quotient.mk _ x) =
     nodeLabel H label constant (Quotient.mk _ y) from eq)
+
+include constant in
+/-- Exact disk balance is a sufficient special case of the one-sided law. -/
+theorem planar_and_faithful [Finite D] [Finite W]
+    (plain : H.Plain) (connected : H.Connected) (onto : Function.Surjective label)
+    (disk_balance : Nat.card W + cycleCount H.face = cycleCount H.edge + 2) :
+    H.Planar ∧ ∀ x y : D, H.CNode x y ↔ label x = label y :=
+  planar_and_faithful_of_lower H label constant plain connected onto disk_balance.symm.le
 
 end
 end FourColor.EulerFaithfulQuotient
