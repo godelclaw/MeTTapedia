@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -90,7 +90,9 @@ depth. The identity-normalized free energy also retains a fluctuation
 contribution. At compatible constant Cartan backgrounds, Lean identifies
 its actual Haar limit, at every fixed finite volume and depth, with the
 complete charged Fourier/Schur determinant product. All sixteen momentum
-aliases, their phases and every conditional determinant are retained.
+aliases, their phases and every conditional determinant are retained. The
+generated conditional quadratic forms have an explicit positive gap
+uniform in volume, depth and compatible constant Cartan background.
 Verified interval arithmetic gives a negative two-step correction at
 $\alpha=64/3$ and a positive one at $\alpha=4$ on a side-three flat toron.
 These numerical inequalities are outside Lean. The first gives a computed
@@ -2205,7 +2207,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3235,6 +3237,46 @@ Coarse connector terms remain explicit gradients and do not change curl.
 The counting bound $E(A)\leq24\|A\|_2^2$ completes the proof.
 This is a quadratic theorem; it does not bound nonlinear Wilson histories.
 
+\paragraph{Depth-uniform generated quadratic stiffness.}
+\ymlean{MaxwellAveragedBackgroundSoft} proves the same soft-history
+comparison for complex charged fields with compatible unitary phases
+$\zeta_i=\zeta_{i+1}^2$. The final propagated-error mass retains the
+geometric factor $4/3$, and its phased curvature costs at most $32$ times
+the total mismatch squared mass. The constants precede volume, depth and
+every compatible flat holonomy.
+
+\ymlean{SU2WilsonAveragedStiffness} applies this estimate to the exact
+Schur-generated link form $K_J$. It constructs stationary histories in
+the actual free coordinates, with only the finest bare Maxwell action,
+and proves
+\[
+ \frac{\alpha}{\alpha+32}E_{\zeta_0}(v)
+       \leq \operatorname{Re}(v^*K_Jv).
+\]
+After any positive number of finer eliminations, the next actual
+conditional precision $H_J=E^*K_JE+\alpha Q^*Q$ satisfies
+\begin{equation}\label{eq:averaged-generated-gap}
+ \begin{gathered}
+ \gamma(\alpha)\sum_i|a_i|^2
+       \leq\operatorname{Re}(a^*H_Ja),\qquad
+ \operatorname{Re}(a^*H_J^{-1}a)
+       \leq\frac{\sum_i|a_i|^2}{\gamma(\alpha)},\\
+ \gamma(\alpha)=
+ \frac{\alpha}{(\alpha+32)(65536+32/\alpha)\pi^2}>0.
+ \end{gathered}
+\end{equation}
+Here $E$ is extension of the actual free coordinates, and every soft
+mismatch is retained. For each $\alpha>0$, the rate is chosen before
+volume, number of finer eliminations and compatible constant Cartan
+root family. At $\alpha=4$, the retained Maxwell fraction is $1/9$ and
+$\gamma=1/(589896\pi^2)$. The reusable stationary-cost and inverse-form
+algebra is in \ymprob{GaussianQuadraticElimination}. These are counting
+quadratic forms: for a complex Gaussian with density
+$\exp(-z^*H_Jz/2)$, the complex covariance convention carries a factor two.
+The earlier bound on the complete joint-history coordinates still depends
+on depth. No determinant ordering, nonlinear relative entropy estimate or
+spatial covariance decay follows from \eqref{eq:averaged-generated-gap} alone.
+
 That distinction is necessary even arbitrarily near the identity.
 Take spatially constant logarithms $A_0=t\mathbf i$, $A_1=t\mathbf j$,
 $A_2=A_3=0$. Every linear Maxwell curl vanishes, whereas an actual
@@ -3545,7 +3587,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{00b086128}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/b6548f28319df691284bacaba7426e9b581cf9c4/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{b6548f283}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3579,7 +3621,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3735,7 +3777,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3832,7 +3874,18 @@ The limits fix finite volume and depth first. The numerical determinant
 inequalities are program checked, and the matching packets do not supply
 a sign uniform in volume and depth or a uniform finite-temperature error.
 \ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
-including all intermediate soft errors. \ymlean{SU2WilsonQuarticModes}
+including all intermediate soft errors.
+\ymlean{MaxwellAveragedBackgroundSoft} proves
+\path{uniform_history_coercivity} for compatible complex phases.
+\ymlean{SU2WilsonAveragedStiffness} proves
+\path{exists_stationary_history}, \path{generatedPrecision_lower},
+\path{uniformConditionalRate_eq}, \path{generated_conditional_lower}
+and \path{generatedConditional_inverse_le}. The conditional rate precedes
+volume, finer elimination depth and compatible Cartan roots; its packet
+keeps the complete joint-coordinate and nonlinear entropy bounds separate.
+\ymprob{GaussianQuadraticElimination} proves the exact stationary
+Schur cost and inverse-form bound.
+\ymlean{SU2WilsonQuarticModes}
 proves \path{not_maxwell_upper_comparison}.
 \ymlean{SU2WilsonAveragedHomogeneous} proves \path{mean_constant},
 \path{exists_uniform_aligned_history} and
@@ -5282,7 +5335,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/b6548f28319df691284bacaba7426e9b581cf9c4/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

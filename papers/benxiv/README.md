@@ -727,6 +727,16 @@ Cartan backgrounds, for each fixed finite volume and depth. A sign
 uniform over the required parameters and a relative finite-temperature
 error uniform in volume remain open.
 
+The phased soft-history estimate now also controls the actual Schur-generated
+coarse quadratic form with coefficient `alpha/(alpha+32)`. Its next conditional
+precision has the explicit rate
+`gamma(alpha)=alpha/((alpha+32)*(65536+32/alpha)*pi^2)>0`, before volume,
+number of finer eliminations and compatible constant Cartan roots. The
+inverse quadratic has the reciprocal bound. This conditional rate is
+independent of depth; the complete joint-coordinate bound retains depth
+dependence. These are quadratic estimates, with no determinant ordering or
+nonlinear relative-entropy conclusion.
+
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the
