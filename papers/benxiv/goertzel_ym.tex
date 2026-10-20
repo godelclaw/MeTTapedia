@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -71,29 +71,25 @@ common-endpoint connectors and the coarse gauge-class fibers. Separate
 Fourier diagnostics through depth six agree with this block decision.
 
 The actual normalized SU(2) path-average kernel has exact generated
-measures, stochastic histories and covariance towers. Lean proves a
-nonlinear classical barrier uniform in volume and depth:
-$H_\alpha(V,h)\geq\kappa_\alpha\min\{S(V),2^{-80}\}$, with explicit
-$\kappa_\alpha>0$ for every $\alpha>0$. Histories entering the near-zero
-path-average region also have a uniform positive cost. The proof keeps
-the actual Wilson force, ordered non-Abelian curvature, all soft
-mismatches and the finite-size harmonic remainder. A quartic-only polar
-correction is false; critical covariant Sobolev control supplies the
-cubic information. A rescaled cutoff pays actual fine force and every
-boundary contact with a coherent reserve and local action. Under an
-explicit local fine-action hypothesis, the actual hard block retains
-leading coefficient one and a positive reserve. Physical cutoff buffers and
-the per-level squared-slope budgets are summable. An exact spatial partition
-accounts for every classical soft mismatch and gives the assigned finest
-action a uniformly bounded physical support radius.
+measures, stochastic histories and covariance towers. Lean now proves an
+extensive nonlinear classical bound
+$H_\alpha(V,h)\geq\kappa_\alpha S(V)$, with explicit
+$\kappa_\alpha>0$ chosen before every volume, depth, retained field and
+history, for every $\alpha>0$. No retained small-field condition is
+imposed. A monotone local variational envelope retains the actual weighted
+Wilson derivative and its cutoff contacts. Nested plateau regions,
+summable per-level errors and a uniform physical overlap bound propagate
+local control through the actual stochastic histories. Near-zero path
+means retain their separate positive-cost exclusion. All ordered
+non-Abelian curvature and soft mismatches remain explicit; a quartic-only
+polar correction is false.
 
-The weighted soft comparison and control through arbitrary histories
-remain open. The actual
-normalized free energy has an eventual lower bound with a uniform
-coefficient, but its proved coupling threshold follows volume and depth.
-An extensive comparison under local coarse-plaquette smallness and the
-volume-uniform identity-reference Haar entropy are not yet proved; a
-calibrated Gaussian flat-holonomy warning makes that distinction necessary.
+The attained classical minimum and the absolute generated cost inherit
+the extensive comparison. This does not give the same statement for the
+identity-normalized free energy. Its proved eventual lower threshold still
+follows volume and depth. Volume-uniform relative Haar entropy remains
+open; a calibrated Gaussian flat-holonomy warning makes this distinction
+necessary.
 Spatial estimates under the new conditional laws, weak-to-strong entrance,
 all-order closure and continuum construction are separate further steps.
 Earlier extraction audits and numerical diagnostics remain in appendices.
@@ -141,8 +137,8 @@ The current dependency chain is
 \begin{gathered}
  \text{Wilson measure and an averaged block}\\
  \downarrow\\[-3pt]
- \text{quadratic stability; truncated classical barrier (proved)}\\
- \text{extensive stability and relative Haar entropy (open)}\\
+ \text{quadratic and extensive classical stability (proved)}\\
+ \text{volume-uniform relative Haar entropy (open)}\\
  \downarrow\\[-3pt]
  \text{weak-coupling entrance and spatial observable transport (open)}\\
  \downarrow\\[-3pt]
@@ -2058,8 +2054,9 @@ these backgrounds, nor a nonlinear neighborhood or integrated lower barrier.
 
 Theorem~\ref{thm:averaged-uniform-classical-barrier} below proves a
 truncated classical barrier and excludes deep near-zero centers at small
-cost. An extensive comparison under local coarse-plaquette smallness,
-volume-uniform relative Haar entropy and spatial estimates under the new
+cost. Theorem~\ref{thm:averaged-extensive-classical} strengthens this to a
+full extensive classical comparison along every actual history.
+Volume-uniform relative Haar entropy and spatial estimates under the new
 conditional laws remain open. General moment and cumulant towers carry
 over; the old conditional chart, tensorization constants and fixed two-step
 reconstruction do not carry over automatically. Weak-to-strong entrance
@@ -2176,8 +2173,9 @@ prove the trial-history estimate. This is an upper bound and a test for a
 supplied cheap-history family. It supplies neither such a family nor the
 positive coercive lower bound. In particular, its volume-dependent threshold
 cannot replace a threshold chosen before volume in a nonlinear stability
-theorem. Uniform control of minimizing histories and of the entropy relative
-to $W_J(1)$ remains necessary.
+theorem. The extensive classical comparison is
+Theorem~\ref{thm:averaged-extensive-classical}; entropy relative to $W_J(1)$
+remains a separate obligation.
 
 \paragraph{The exact pointwise variational limit.}
 Let $F_J(V)=\min_h H_J(V,h)$. Compactness gives an actual minimizing
@@ -2200,7 +2198,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2642,8 +2640,9 @@ At the fine radius $R_i=2^i$, $i\geq1$, the relative error coefficient in
 This gain is summable \emph{if the fine-window premise holds at each
 actual scale}. The theorem does not derive that premise from local small
 \emph{coarse} plaquettes. Propagating local control and paying exits on
-regions of bounded overlap remain necessary for a full extensive history
-comparison. The normalized kernel, generated prior and identity-reference
+regions of bounded overlap are needed for an extensive history
+comparison; Theorem~\ref{thm:averaged-extensive-classical} supplies them using
+the monotone local envelope. The normalized kernel, generated prior and identity-reference
 Haar entropy are unchanged; no integrated free-energy estimate is inferred
 from the one-step theorem alone.
 
@@ -2806,19 +2805,100 @@ $r_{j+1}=2r_j+2B_j+64$. Then
  \sum_{j<N}\frac1{B_j^2}\leq\frac9{5B_0^2}.
 \end{equation}
 For $r_0=2$ and $B_0=1$, the physical control radius is at most $70$.
-These geometric estimates make the displayed error budget summable.
-They do not prove that the local fine-action hypothesis propagates
-through actual stochastic histories. The next estimates must retain the
-weighted Wilson derivative, its cutoff contacts, the actual coarse force
-and every local soft mismatch. Relative integrated Haar entropy remains
-a further obligation.
+The following local comparison turns this geometry into an actual
+classical history estimate.
 
-These statements supply local flux control and a literal cost partition.
-They do not prove a local lower bound for each retained plaquette.
-The rooted rectangle weights preserve a plaquette plane; the proved
-polar estimate uses neighboring planes and spatial buffers. A lower bound using appropriate enlarged local costs, with
-uniform summation constants and local exit prices, remains to be proved.
-The relative integrated Haar-entropy estimate is separate.
+\paragraph{A monotone local variational action.}
+For a site weight $0\leq a\leq1$, put $S_a(U)=\sum_p a(p_1)V_p(U)$.
+Let $B_a(U)$ be its actual weighted Wilson derivative, including both
+scalar weights in each backward curvature contact, and put
+$E_a(U)=\sum_\ell\|B_a(U)(\ell)\|^2$. Lean proves
+\[
+ E_a(U)\leq48S_a(U).
+\]
+Write $\operatorname{supp}_{\rm link}a$ for the literal links touched by
+a plaquette with nonzero weight. Define the variational comparison
+\begin{equation}\label{eq:averaged-local-envelope}
+ \mathfrak M_a^K(V)=\inf_W\left\{S_a(W)+
+ \left(\frac K4+12\right)
+ \sum_{\ell\in\operatorname{supp}_{\rm link}a}\|W_\ell-V_\ell\|^2\right\}.
+\end{equation}
+Chord norms use the unit-quaternion representatives. For $K\geq96$,
+the ordered two-sided Wilson Taylor estimate gives
+\[
+ \tfrac12S_a(V)\leq S_a(V)-E_a(V)/K
+       \leq\mathfrak M_a^K(V)\leq S_a(V).
+\]
+The envelope is monotone under enlargement of nonnegative spatial weights.
+This elementary infimum argument needs no convexity of the Wilson action
+or uniqueness of a minimizer. It is analogous to infimal convolution
+\cite{moreau-proximity}, without importing a convex proximal theorem.
+Neither the density nor the normalized block kernel is changed.
+
+For $a=\phi_{P,B}(\cdot-c)^2$, enlarge the finer core to the full control
+radius: $a_+=\phi_{2P+2B+64,3B/2}(\cdot-2c)^2$.
+For $K\geq24576$, $P\geq0$, $0<B\leq L_f$ and
+$0\leq\delta\leq2^{-200}$, the actual local soft step obeys
+\begin{align}\label{eq:averaged-nested-local-soft}
+ \mathfrak M_a^K(V)+\tfrac14D_w
+ &\leq\left(1+\frac{2c_{\delta,K}}{B^2}\right)
+             \mathfrak M_{a_+}^K(U)+(K+48)\mathcal P_a(V,U),\\
+ c_{\delta,K}&=2^{72}\sqrt\delta+2^{22}/K,\qquad
+          2\mathfrak M_{a_+}^K(U)\leq\delta.\nonumber
+\end{align}
+Here $\mathcal P_a$ sums the actual $\operatorname{softGap}$ over
+$\operatorname{supp}_{\rm link}a$. The same local hypothesis forces all
+touched path means to have norm at least one half, so the exact soft-link
+identity pays every chord error. The leading action coefficient has no
+fixed loss per scale.
+
+\begin{theorem}[Extensive actual classical history stability; Lean]
+\label{thm:averaged-extensive-classical}
+Set
+\begin{equation}\label{eq:averaged-extensive-constants}
+ \delta_*=2^{-200},\quad K=2^{32},\quad C=K+48,\quad
+ N=e^{140}\,\mathsf V_4(1),\quad
+ \kappa_\alpha=\frac{\alpha\delta_*}{48N(\alpha+C)}>0,
+\end{equation}
+where $\mathsf V_4(1)=4\bigl(2/(1-e^{-1/4})\bigr)^4$.
+For every $\alpha>0$, these constants precede every torus volume,
+every finite positive depth $J$, every retained field $V$ and every actual
+history $h$. They satisfy
+\begin{equation}\label{eq:averaged-extensive-classical}
+ \kappa_\alpha S(V)\leq H_\alpha(V,h).
+\end{equation}
+There is no retained small-field premise or truncation of $S(V)$.
+The attained minimum $F_J(V)$ and the absolute generated cost divided by
+$\beta>0$ inherit this bound.
+\end{theorem}
+
+To prove it, take $P_j=r_j$ in
+\eqref{eq:averaged-plateau-geometry} with $r_0=2$, $B_0=1$ and centers
+$2^jc$. Then $2c_{\delta_*,K}/B_j^2\leq\tfrac14(4/9)^j$.
+A local history budget is the final envelope plus $C$ times every actual
+local soft mismatch along these nested regions. If that budget is at most
+$\delta_*/4$, backward induction in
+\eqref{eq:averaged-nested-local-soft} supplies all intermediate local
+hypotheses and bounds the original envelope by twice the budget.
+The amplification is at most $2-(4/9)^J\leq2$.
+If the budget is larger, $V_p\leq2$ pays a retained plaquette directly.
+In both cases $\delta_*V_p\leq8$ times the budget rooted at $p_1$.
+
+Every final action weight and every actual soft mask lies within physical
+radius seventy of its original root. Exact scaling of the circle metric
+and the uniform exponential-volume bound give overlap at most $N$.
+Summing the local payments over the six planes yields
+$\delta_*S(V)\leq48N H_C(V,h)$.
+Finally $\alpha H_C\leq(\alpha+C)H_\alpha$, proving
+\eqref{eq:averaged-extensive-classical}. No root cost is assumed to control
+one plaquette plane in isolation; all planes and every local contact are
+retained.
+
+This closes the classical extensive-history comparison. The relative
+identity-reference integrated Haar entropy remains separate: an absolute
+cost lower bound does not give a coupling threshold before volume for
+$G_{J,\beta}/\beta$. In particular, the desired normalized bound at a flat
+retained holonomy requires nonnegative relative free energy there.
 
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
@@ -2915,8 +2995,9 @@ not prescribe every small-plaquette terminal field or control arbitrary
 spatial histories. This homogeneous family has Haar measure zero.
 Its zero leading soft cost does not remove the finite-$\beta$ normalizer
 correction in \eqref{eq:averaged-history-sandwich}, and supplies no
-integrated free-energy lower bound. General minimizing-history regularity
-and relative entropy control remain the nonlinear stability problem.
+integrated free-energy lower bound. The general classical comparison is
+Theorem~\ref{thm:averaged-extensive-classical}; relative entropy control
+remains the normalized nonlinear stability problem.
 
 \section{The stopping scale in physical units}\label{sec:physical}
 
@@ -2985,41 +3066,25 @@ law.
 
 Five distinct obligations remain.
 \begin{enumerate}
-\item \textbf{Nonlinear averaged-block stability.}
-The normalized compact-group kernel, path gauge covariance, exact joint-law
-transport, finite chains and explicit reference interaction are proved.
-The actual three-color path derivative and the volume-uniform quadratic
-gap with its correct gauge kernel are proved in
-Theorem~\ref{thm:averaged-conditional-gap}. The complete normalized
-trivial-background Hessian and its volume-uniform correction are now
-\eqref{eq:averaged-full-hessian}. The uniform truncated classical barrier
-and the near-zero-center exclusion are now
-Theorem~\ref{thm:averaged-uniform-classical-barrier}. Establish an extensive
-classical comparison under local coarse-plaquette smallness and a relative
-integrated Haar-entropy bound with a coupling threshold before volume. The soft Gaussian history bound
-\eqref{eq:averaged-soft-history} and the constructed nonlinear homogeneous
-family of Theorem~\ref{thm:averaged-homogeneous} do not discharge that
-general spatial-history obligation. Reflection compatibility and
-spatial reference-interaction bounds remain separate. The exact covariance
-tower supplies no analytic spatial bound by itself.
-The pointwise limit \eqref{eq:averaged-variational-limit}, compatibility
-bound \eqref{eq:nonlinear-bianchi-budget} and finite-field comparison
-\eqref{eq:averaged-finite-curvature} do not supply these uniform estimates.
-The critical one-step reserve and dyadic amplification discharge a
-global small-total-cost summability problem. The local spatial step is now
-Theorem~\ref{thm:averaged-local-soft-step}; proving its fine-window premise
-through actual histories, or paying every exit locally, remains necessary
-for extensive history coercivity. The local cutoff estimate
-\eqref{eq:averaged-cutoff-caccioppoli} and exact cost partition
-\eqref{eq:averaged-rooted-history-budget} now identify the local flux and
-budgets explicitly. The regional polar payment is
-\eqref{eq:averaged-regional-polar-force}. The rescaled force reserve
-\eqref{eq:averaged-rescaled-force} and local hard descent
-\eqref{eq:averaged-local-hard-descent} are proved. The weighted local soft
-comparison, control on enlarged history regions and uniform summation
-constants remain necessary. Flat-holonomy entropy, including the calibrated
-Gaussian warning above, must be controlled rather than absorbed into an
-unstated constant.
+\item \textbf{Relative entropy for the actual averaged block.}
+Theorem~\ref{thm:averaged-extensive-classical} now proves a positive
+comparison for the full coarse action, uniformly in volume and depth,
+along every actual classical history. It derives the intermediate local
+hypotheses from small local budgets and prices large budgets, with
+uniform spatial overlap. The exact normalized kernel and every generated
+prior remain explicit. The attained minimum and absolute generated cost
+inherit the estimate.
+
+The outstanding step is relative integrated Haar entropy with $B_J$
+chosen before volume. It must transfer this classical comparison to the
+identity-normalized $G_{J,\beta}/\beta$ on the prescribed retained fields.
+The fixed-volume variational limit does not do so. Flat retained holonomies
+must be included; the Gaussian warning above is a diagnostic and has not
+been identified with the full nonlinear Haar prefactor. The soft Gaussian
+history estimate and homogeneous trial families supply no such uniform
+relative estimate. Reflection compatibility and spatial reference-interaction
+bounds also remain separate. The exact covariance tower supplies no
+analytic spatial bound by itself.
 
 \item \textbf{Spatial weak-coupling fluctuation control.}
 The Gaussian spatial bounds, actual identity-fiber physical moments and
@@ -3162,7 +3227,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{301bfcd17}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fd81faf6f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3196,7 +3261,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3352,7 +3417,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3476,10 +3541,21 @@ fine-action premise and the isolated force term. The stronger
 prove \eqref{eq:averaged-rescaled-force}--\eqref{eq:averaged-local-hard-descent}.
 The hard-descent packet retains $0<B\leq L_f$ and the fine-ball
 smallness premise; the force-reserve packet needs no small-field premise.
-Neither asserts the weighted soft comparison, history closure or relative
-entropy. \ymlean{WilsonLatticeWindows} also proves the exact
-rescaling and finite summability bounds in
-\eqref{eq:averaged-plateau-geometry}.
+The actual weighted derivative and both Taylor signs are in
+\ymlean{WilsonWeightedAction}, including
+\path{weightedPlaquetteForceEnergy_le_action},
+\path{localEnvelope_bounds} and \path{localEnvelope_mono}.
+\path{localEnvelope_nested_step} in
+\ymlean{SU2WilsonAveragedLocalStability} proves
+\eqref{eq:averaged-nested-local-soft} with its exact local premise.
+\ymlean{SU2WilsonAveragedLocalHistory} proves
+\path{local_history_bootstrap}, \path{historyAction_extensive_lower},
+\path{minimumAction_extensive_lower} and \path{absoluteCost_extensive_lower}.
+\path{currentYangMillsAveragedExtensiveHistory_packet} places the explicit
+positive coefficient before every volume, depth and history.
+\ymlean{WilsonLatticeWindows} also proves the exact rescaling,
+summability and scaled overlap bounds. None asserts a volume-independent
+identity-reference entropy threshold.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -3489,18 +3565,13 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest combined exhaustive audit inspected $2537$ originating
-declarations in twenty-three affected modules: rooted Haar reduction ($9$),
-variational limit ($31$), Bianchi compatibility ($45$), leading response
-($144$), finite-field curvature ($133$), nonlinear coercivity ($83$),
-nonlinear dissipation ($181$), polar correction obstruction ($274$),
-covariant identities ($146$), scalar Sobolev ($44$), critical covariant
-control ($43$), actual polar stability ($15$), covariant transport ($83$),
-coarse force ($34$), finite action comparison ($36$), uniform history
-stability ($33$), finite windows ($127$), local critical control ($100$),
-local averaged stability ($68$), local cutoff flux ($99$), spatial history
-weights ($204$), proof state ($559$) and its regression
-module ($46$). The recursive axiom union is exactly
+pass. The latest combined exhaustive audit inspected $2720$ originating
+declarations in twenty-five affected modules. These include the actual
+kernel/variational, curvature, coercivity, covariant energy and local-flux
+chains, the weighted Wilson comparison and extensive local-history leaves,
+\path{ProofState} and \path{ProofStateRegression}.
+The seven-module local leaf audit separately inspected $779$ declarations.
+The recursive axiom union in both is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This is the stated snapshot scope, not a new audit of every historical
 certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
@@ -3728,6 +3799,12 @@ T.~DeGrand, A.~Hasenfratz and D.~Zhu,
 W.~Dybalski, A.~Stottmeister and Y.~Tanimoto,
 \emph{The Balaban variational problem in the non-linear sigma model},
 \href{https://arxiv.org/abs/2403.09800}{arXiv:2403.09800} (2024).
+
+\bibitem{moreau-proximity}
+J.-J. Moreau,
+\emph{Proximit\'e et dualit\'e dans un espace hilbertien},
+Bull. Soc. Math. France \textbf{93} (1965), 273--299.
+\href{https://doi.org/10.24033/bsmf.1625}{doi:10.24033/bsmf.1625}.
 
 \bibitem{uhlenbeck-lp}
 K.~K.~Uhlenbeck, \emph{Connections with $L^p$ bounds on curvature},
@@ -4834,7 +4911,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/fd81faf6f2a2d9ed0c6b0eb87819e21adf17856d/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

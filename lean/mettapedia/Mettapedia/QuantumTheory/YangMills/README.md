@@ -1844,9 +1844,10 @@ threshold B(alpha,theta,n,j) follows volume and depth and precedes every
 retained field with action at least theta. Its lower coefficient
 `kappa(alpha)*min(theta,delta)/2` is uniform.
 
-The truncation does not give an extensive classical comparison under
-merely local coarse-plaquette smallness. A coupling threshold chosen before
-volume and the required relative Haar entropy remain open. The packets are
+The later [SU2WilsonAveragedLocalHistory.lean](SU2WilsonAveragedLocalHistory.lean)
+proves a full extensive classical comparison, stated below. A coupling
+threshold chosen before volume and the required relative Haar entropy
+remain open. The packets for the earlier truncated statement are
 `currentYangMillsAveragedCoarseForce_packet`,
 `currentYangMillsAveragedUniformClassical_packet` and
 `currentYangMillsAveragedNormalizedBarrier_packet`.
@@ -1937,8 +1938,9 @@ weightedPolarError <= 2^(-42)*FineForce_chi+2^(-25)*OuterAction/R^2
 
 The tent inequality alone does not give iteration. Its rescaled plateau
 counterpart below pays actual fine force with a coherent reserve and
-explicit local boundary action. Local propagation through stochastic
-histories and identity-reference Haar entropy remain separate. The exact packet is
+explicit local boundary action. The local-history theorem below closes
+classical propagation through the actual stochastic histories;
+identity-reference Haar entropy remains separate. The exact regional packet is
 `currentYangMillsAveragedRegionalPolar_packet`.
 
 The rescaled plateau construction keeps the leading action coefficient
@@ -1966,11 +1968,50 @@ CoarseBallAction(block U,P) + WeightedCoherentReserve/2
 Constants precede volume, field and center. `WilsonLatticeWindows`
 proves that tapers `(3/2)^j B0` have summable physical widths and squared
 slopes; radii `r_(j+1)=2r_j+2B_j+64` stay within physical radius
-`r0+4B0+64`. These are a local hard-block estimate and its geometry.
-The actual weighted soft Taylor comparison, weighted coarse-force bound,
-local history propagation and relative Haar entropy remain open.
-The exact packets are `currentYangMillsAveragedLocalReserve_packet` and
-`currentYangMillsAveragedLocalHard_packet`.
+`r0+4B0+64`. The hard-block
+estimate is complemented by the actual local soft comparison in
+`local_forceCorrected_soft_comparison` and `localEnvelope_nested_step`.
+The packets `currentYangMillsAveragedLocalReserve_packet`,
+`currentYangMillsAveragedLocalHard_packet` and
+`currentYangMillsAveragedLocalSoft_packet` retain the precise local premise.
+
+[WilsonWeightedAction.lean](WilsonWeightedAction.lean) defines the actual
+weighted Wilson force, including both scalar contacts. For `0<=a<=1`,
+its squared norm `E_a` is at most `48 S_a`. The local variational envelope
+minimizes `S_a(W)+(K/4+12)*ChordEnergy_a(W,V)` over actual SU(2) fields.
+For `K>=96` it lies between `S_a/2` and `S_a` and is monotone under
+enlargement of nonnegative weights. These are comparison certificates;
+they change no density or kernel.
+
+[SU2WilsonAveragedLocalHistory.lean](SU2WilsonAveragedLocalHistory.lean)
+proves full extensive classical stability. Define
+
+```
+delta = 2^(-200), C = 2^32+48
+N = exp(140)*StrongCouplingCrossing.exponentialVolumeBound 4 1
+kappa(alpha) = alpha*delta/(48*N*(alpha+C)) > 0
+```
+
+For every `alpha>0`, this coefficient is chosen before every volume,
+depth, retained field and actual stochastic history:
+
+```
+kappa(alpha)*Scoarse(V) <= H_alpha(V,h)
+```
+
+There is no retained small-field premise or truncation of `Scoarse`.
+Small local budgets bootstrap through all actual steps with amplification
+at most two; large budgets pay the bounded retained plaquette. Action and
+soft masks have original physical radius at most seventy and overlap at
+most `N`. The attained minimum and absolute generated cost divided by
+positive beta inherit the bound. The exact packet is
+`currentYangMillsAveragedExtensiveHistory_packet`.
+
+The identity-normalized generated free energy still needs a relative
+Haar-entropy estimate with a coupling threshold before volume. The
+classical theorem, absolute cost and fixed-volume variational limit do
+not supply that estimate. Nonlinear spatial covariance under the new
+conditional laws, entrance and continuum construction remain separate.
 
 The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
 polynomial bound and its two packets remain checked. Their classical
