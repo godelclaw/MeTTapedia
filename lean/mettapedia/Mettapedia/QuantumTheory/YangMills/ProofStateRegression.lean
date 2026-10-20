@@ -646,6 +646,16 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedStability.weighted_polar_error_small_cutoff
 #check currentYangMillsAveragedRegionalPolar_packet
 
+#check WilsonLatticeWindows.local_physical_radius_le
+#check WilsonLatticeWindows.sum_physical_tapers_le
+#check WilsonLatticeWindows.sum_squared_slopes_le
+#check SU2WilsonAveragedStability.coherent_weighted_both_reserve
+#check SU2WilsonAveragedStability.weighted_force_le_reserve_boundary
+#check SU2WilsonAveragedStability.plateau_force_le_local_reserve
+#check SU2WilsonAveragedStability.local_hard_descent
+#check currentYangMillsAveragedLocalReserve_packet
+#check currentYangMillsAveragedLocalHard_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
