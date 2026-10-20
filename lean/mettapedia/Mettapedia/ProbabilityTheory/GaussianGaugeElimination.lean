@@ -446,4 +446,28 @@ theorem quotient_precision (W : Matrix ι ι ℂ) (Q : Matrix κ ι ℂ) (R : Ma
   exact h
 
 
+/-- Positive diagonal weights give a strictly positive gauge Gram in every nonzero direction. -/
+lemma weightedGradient_pos {ι : Type*} [Fintype ι] (d w : ι → ℂ)
+    (hw : ∀i,0<w i) (hd : d≠0) : 0<∑i,star (d i)*w i*d i := by
+  obtain ⟨i,hi⟩ : ∃i,d i≠0 := by
+    by_contra hn
+    apply hd
+    funext i
+    have h : ∀i,d i=0:=by simpa only [not_exists,not_not] using hn
+    exact h i
+  apply sum_pos'
+  · intro j _
+    exact star_left_conjugate_nonneg (hw j).le _
+  · exact ⟨i,mem_univ _,star_left_conjugate_pos (hw i) (IsRegular.of_ne_zero hi)⟩
+
+
+lemma diagonal_gauge_correction_entry {ι κ : Type*} [Fintype ι] [Fintype κ]
+    [DecidableEq ι] [DecidableEq κ] (w : ι → ℂ) (G : Matrix ι κ ℂ) (r : κ → ℂ) (e f : ι) :
+    (Matrix.diagonal w*G*Matrix.diagonal r*G.conjTranspose*Matrix.diagonal w) e f=
+      ∑γ : κ,w e*G e γ*r γ*star (G f γ)*w f := by
+  rw [Matrix.mul_diagonal,Matrix.mul_apply]
+  simp_rw [Matrix.mul_diagonal,Matrix.diagonal_mul,Matrix.conjTranspose_apply]
+  rw [sum_mul]
+
+
 end Mettapedia.ProbabilityTheory.GaussianGaugeElimination

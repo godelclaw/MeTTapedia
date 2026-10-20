@@ -2317,9 +2317,29 @@ Starting from the actual Maxwell symbol gives the complete determinant
 The theorem assumes every coarse covariant mode is nonzero. A nontrivial
 global charged holonomy suffices and the existing side-three calibration
 satisfies it. The actual normalized Haar free energy has the corresponding
-Gaussian limit at fixed finite volume and depth. The identity reference
-determinant remains explicit; its zero mode is not inverted. No determinant
-sign, uniform nonlinear finite-beta error, or exchange of limits is asserted.
+Gaussian limit at fixed finite volume and depth.
+
+[SU2WilsonAveragedHarmonicReference.lean](SU2WilsonAveragedHarmonicReference.lean)
+settles the identity reference separately. The full raw average has amplitude
+`1/2` on four harmonic modes and vanishes on all other zero-coarse-momentum
+aliases. Packing the exact soft penalty as precision `alpha/4` on these four
+modes gives a positive complete matrix. The fifteen actual tree gauge
+directions have Fourier-minor Gram determinant `1/16`. The actual conditional
+factor satisfies `det(H)*product_nonzero_alias(Ffine)=alpha^4/16`, and its
+source covariance is `alpha^-1*I`; the generated harmonic precision is zero.
+The four physical harmonic directions remain present.
+
+The complete finite-depth reference is therefore
+`alpha^(4*N)*16^(-J)*product_finest_nonzero(lambda^2)*product_coarse_nonzero(Ffinal)`,
+where `J=j+1` is the actual number of integration steps. The reference physical
+symbol is zero at the trivial character. Its auxiliary positive diagonal
+value is unused in the physical precision and determinant factors; no zero
+Maxwell eigenvalue is inverted. The reference determinant is proved positive.
+Both sides of the actual fixed-volume Haar limit now have exact closed
+finite diagonal formulas. A strict reversed determinant ordering implies
+arbitrarily large beta with negative generated free energy, but the strict
+numerical inequality remains an explicit premise. No determinant sign,
+uniform nonlinear finite-beta error, or exchange of limits is asserted.
 The packet is `currentYangMillsAveragedNonzeroDiagonal_packet`.
 
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a

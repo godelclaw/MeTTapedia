@@ -1,4 +1,4 @@
-import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaugePropagator
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHarmonicReference
 /-!
 # Complete diagonal propagator recursion for the actual Wilson tangent
 
@@ -12,9 +12,11 @@ remain explicit.
 A nontrivial global charged holonomy ensures nonzero covariant modes at every
 finer scale. The side-three calibration satisfies this condition. The exact
 normalized Haar free energy has the resulting Gaussian limit at fixed finite
-volume and depth. The identity reference determinant remains explicit: its
-zero mode is not inverted or replaced by this formula. No sign, uniform
-nonlinear finite-beta error, or exchange of limits is asserted.
+volume and depth. A separate harmonic calculation gives the exact identity
+reference, including one factor of one sixteenth per integration step. The
+physical zero symbol is retained and its massless Maxwell mode is never
+inverted. No sign, uniform nonlinear finite-beta error, or exchange of limits
+is asserted.
 -/
 
 set_option autoImplicit false
@@ -27,7 +29,7 @@ open scoped Classical Matrix ComplexOrder Topology
 namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain
 open StrongCouplingCrossing WilsonDyadicGeometry WilsonMaxwellBlock
 open SU2WilsonAveragedFourier SU2WilsonAveragedAlias
-open SU2WilsonAveragedGaugeCoordinates SU2WilsonAveragedGaugePropagator
+open SU2WilsonAveragedGaugeCoordinates SU2WilsonAveragedGaugePropagator SU2WilsonAveragedHarmonicReference
 
 abbrev CharFiber (n : ℕ) (ψ : AddChar (Site 4 n) ℂ) :=
   {χ : AddChar (Site 4 (doubleIndex n)) ℂ // restrictChar χ=ψ}
@@ -462,5 +464,371 @@ theorem tendsto_generatedFreeEnergy_diagonal {α : ℝ} (hα : 0<α) (n j : ℕ)
   have h:=SU2WilsonAveragedSchur.tendsto_generatedFreeEnergy_schur hα n j b hb
   rw [chargedDeterminant_diagonalFlow hα n j b hb h0] at h
   exact h
+
+lemma momentumChar_zero_eq_one (n : ℕ) : momentumChar n 0=1 := by
+  apply DFunLike.ext
+  intro x
+  exact momentumChar_zero n x
+
+lemma aliasMomentum_zero (n : ℕ) : aliasMomentum n 0 0=0 := by
+  funext μ
+  simp only [aliasMomentum,Pi.zero_apply,ZMod.val_zero,Fin.val_zero,mul_zero,add_zero,
+    Nat.cast_zero]
+
+lemma aliasChar_zero_iff (n : ℕ) (ε : Corner) :
+    momentumChar (doubleIndex n) (aliasMomentum n 0 ε)=1 ↔ ε=0 := by
+  rw [←momentumChar_zero_eq_one (doubleIndex n)]
+  constructor
+  · intro h
+    apply aliasMomentum_injective n 0
+    have h':=momentumChar_injective (doubleIndex n) h
+    rw [aliasMomentum_zero]
+    exact h'
+  · intro h
+    subst ε
+    rw [aliasMomentum_zero]
+
+lemma modeGradient_one_nonzero {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (hψ : ψ≠1) :
+    modeGradient (fun _=>1) ψ≠0 := by
+  intro hz
+  apply hψ
+  apply char_ext_steps
+  intro μ
+  have h:=congrFun hz μ
+  change 1*ψ (step μ)-1=0 at h
+  change ψ (step μ)=1
+  simpa only [one_mul] using sub_eq_zero.mp h
+
+lemma restrictChar_one (n : ℕ) : restrictChar (1 : AddChar (Site 4 (doubleIndex n)) ℂ)=1 := by
+  apply DFunLike.ext
+  intro x
+  rfl
+
+lemma aliasChar_ne_one {n : ℕ} (p : Site 4 n) (hp : momentumChar n p≠1) (ε : Corner) :
+    momentumChar (doubleIndex n) (aliasMomentum n p ε)≠1 := by
+  intro h
+  have hr:=congrArg restrictChar h
+  rw [aliasMomentum_restrict,restrictChar_one] at hr
+  exact hp hr
+
+/-- The trivial physical symbol is zero. Its auxiliary positive diagonal
+value is never used as an inverse massless propagator. -/
+def referencePrecisionFamily {n : ℕ}
+    (D : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) (ψ : AddChar (Site 4 n) ℂ) :
+    Matrix (Fin 4) (Fin 4) ℂ:=if ψ=1 then 0 else precisionFamily (fun _=>1) D ψ
+
+def referenceFactor {n : ℕ} (D : AddChar (Site 4 n) ℂ → Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) : ℂ:=
+  if ψ=1 then 1 else modeDetFactor (modeGradient (fun _=>1) ψ) (D ψ)
+
+def referenceFactorProduct {n : ℕ} (D : AddChar (Site 4 n) ℂ → Fin 4 → ℂ) : ℂ:=
+  ∏ψ : AddChar (Site 4 n) ℂ,referenceFactor D ψ
+
+lemma referencePrecisionFamily_zero_alias (n : ℕ)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) (ε : Corner) :
+    referencePrecisionFamily D (momentumChar (doubleIndex n) (aliasMomentum n 0 ε))=
+      if ε=0 then 0 else modePrecision
+        (modeGradient (fun _=>1) (momentumChar (doubleIndex n) (aliasMomentum n 0 ε)))
+        (fun μ=>(D (momentumChar (doubleIndex n) (aliasMomentum n 0 ε)) μ)⁻¹) := by
+  simp only [referencePrecisionFamily,aliasChar_zero_iff,precisionFamily]
+
+lemma aliasMatrix_congr_alias (n : ℕ) (p : Site 4 n)
+    (K K' : AddChar (Site 4 (doubleIndex n)) ℂ → Matrix (Fin 4) (Fin 4) ℂ)
+    (hK : ∀ε : Corner,K (momentumChar (doubleIndex n) (aliasMomentum n p ε))=
+      K' (momentumChar (doubleIndex n) (aliasMomentum n p ε))) :
+    aliasMatrix (momentumChar n p) K=aliasMatrix (momentumChar n p) K' := by
+  ext e f
+  rw [aliasMatrix_momentum,aliasMatrix_momentum]
+  simp_rw [hK]
+
+lemma reference_cellConditional_eq {n : ℕ} (p : Site 4 n) (hp : momentumChar n p≠1)
+    (α : ℝ) (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) :
+    cellConditional (momentumChar n p) α (fun _=>1) (referencePrecisionFamily D)=
+      cellConditional (momentumChar n p) α (fun _=>1) (precisionFamily (fun _=>1) D) := by
+  unfold cellConditional
+  congr 1
+  apply aliasMatrix_congr_alias
+  intro ε
+  rw [referencePrecisionFamily,ite_eq_right (aliasChar_ne_one p hp ε)]
+
+lemma generated_referencePrecisionFamily {n : ℕ} {α : ℝ} (hα : 0<α)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) (hD : ∀χ μ,0<D χ μ) :
+    generatedSymbol α (fun _=>1) (referencePrecisionFamily D)=
+      referencePrecisionFamily (propagatorStep α (fun _=>1) D) := by
+  funext ψ
+  obtain ⟨p,hp⟩:=(momentumEquiv n).surjective ψ
+  change momentumChar n p=ψ at hp
+  subst ψ
+  by_cases hψ : momentumChar n p=1
+  · have hp0 : p=0:=momentumChar_injective n (hψ.trans (momentumChar_zero_eq_one n).symm)
+    subst p
+    rw [referencePrecisionFamily,ite_eq_left (momentumChar_zero_eq_one n)]
+    exact zero_generated_symbol n hα
+      (fun e=> (D (momentumChar (doubleIndex n) (aliasMomentum n 0 e.1)) e.2)⁻¹)
+      (fun e=>inv_pos.mpr (hD _ _)) _ (referencePrecisionFamily_zero_alias n D)
+  · rw [referencePrecisionFamily,ite_eq_right hψ]
+    have he : generatedSymbol α (fun _=>1) (referencePrecisionFamily D) (momentumChar n p)=
+        generatedSymbol α (fun _=>1) (precisionFamily (fun _=>1) D) (momentumChar n p) := by
+      unfold generatedSymbol
+      rw [reference_cellConditional_eq p hψ]
+    rw [he,generated_precisionFamily hα (fun _=>1) (fun _=>norm_one) D hD _]
+    · simp only [one_pow]
+    · simpa only [coarseGradient_eq_mode,one_pow] using modeGradient_one_nonzero _ hψ
+
+
+lemma prod_referenceFactor_zero_alias (n : ℕ)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) :
+    (∏ε : Corner,referenceFactor D (momentumChar (doubleIndex n) (aliasMomentum n 0 ε)))=
+      ∏ε : NonzeroCorner,modeDetFactor
+        (modeGradient (fun _=>1) (momentumChar (doubleIndex n) (aliasMomentum n 0 ε.val)))
+        (D (momentumChar (doubleIndex n) (aliasMomentum n 0 ε.val))) := by
+  rw [prod_corner_split]
+  simp only [referenceFactor,aliasChar_zero_iff,ite_true,one_mul]
+  apply prod_congr rfl
+  intro ε _
+  rw [ite_eq_right ε.property]
+
+def harmonicDivisor {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) : ℂ:=
+  if ψ=1 then 1/16 else 1
+
+lemma prod_harmonicDivisor (n : ℕ) :
+    (∏ψ : AddChar (Site 4 n) ℂ,harmonicDivisor ψ)=(1/16:ℂ) := by
+  rw [prod_eq_single (1 : AddChar (Site 4 n) ℂ)]
+  · simp only [harmonicDivisor,ite_true]
+  · intro ψ _ hψ
+    exact ite_eq_right hψ
+  · intro hn
+    exact False.elim (hn (mem_univ _))
+
+lemma reference_conditional_det_factor (n : ℕ) (p : Site 4 n) {α : ℝ} (hα : 0<α)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) (hD : ∀χ μ,0<D χ μ) :
+    (cellConditional (momentumChar n p) α (fun _=>1) (referencePrecisionFamily D)).det*
+      (∏ε : Corner,referenceFactor D (momentumChar (doubleIndex n) (aliasMomentum n p ε)))=
+      (α:ℂ)^4*harmonicDivisor (momentumChar n p)*
+        referenceFactor (propagatorStep α (fun _=>1) D) (momentumChar n p) := by
+  by_cases hψ : momentumChar n p=1
+  · have hp0 : p=0:=momentumChar_injective n (hψ.trans (momentumChar_zero_eq_one n).symm)
+    subst p
+    rw [prod_referenceFactor_zero_alias]
+    have h:=zero_conditional_det_factor n hα
+      (fun e=>D (momentumChar (doubleIndex n) (aliasMomentum n 0 e.1)) e.2)
+      (fun e=>hD _ _) (referencePrecisionFamily D) (referencePrecisionFamily_zero_alias n D)
+    simpa only [harmonicDivisor,referenceFactor,momentumChar_zero_eq_one,ite_true,mul_one,one_mul,
+      div_eq_mul_inv] using h
+  · rw [reference_cellConditional_eq p hψ]
+    have hf : (∏ε : Corner,referenceFactor D (momentumChar (doubleIndex n) (aliasMomentum n p ε)))=
+        ∏ε : Corner,modeDetFactor
+          (modeGradient (fun _=>1) (momentumChar (doubleIndex n) (aliasMomentum n p ε)))
+          (D (momentumChar (doubleIndex n) (aliasMomentum n p ε))) := by
+      apply prod_congr rfl
+      intro ε _
+      exact ite_eq_right (aliasChar_ne_one p hψ ε)
+    rw [hf]
+    have hd : coarseGradient (momentumChar n p) (fun _=>1)≠0 := by
+      simpa only [coarseGradient_eq_mode,one_pow] using modeGradient_one_nonzero _ hψ
+    have h:=conditional_det_factor n p hα (fun _=>1) (fun _=>norm_one) D hD hd
+    simpa only [harmonicDivisor,referenceFactor,hψ,ite_false,mul_one,one_pow] using h
+
+/-- Complete one-step identity reference factor. The unique zero coarse
+character contributes one sixteenth while every nonzero fiber telescopes. -/
+theorem reference_step_determinant_product {n : ℕ} {α : ℝ} (hα : 0<α)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ) (hD : ∀χ μ,0<D χ μ) :
+    (∏ψ : AddChar (Site 4 n) ℂ,
+      (cellConditional ψ α (fun _=>1) (referencePrecisionFamily D)).det)*
+        referenceFactorProduct D=
+      (α:ℂ)^(4*Fintype.card (AddChar (Site 4 n) ℂ))*(1/16:ℂ)*
+        referenceFactorProduct (propagatorStep α (fun _=>1) D) := by
+  have hcell (ψ : AddChar (Site 4 n) ℂ) :
+      (cellConditional ψ α (fun _=>1) (referencePrecisionFamily D)).det*
+        (∏χ : CharFiber n ψ,referenceFactor D χ.val)=
+      (α:ℂ)^4*harmonicDivisor ψ*referenceFactor (propagatorStep α (fun _=>1) D) ψ := by
+    obtain ⟨p,hp⟩:=(momentumEquiv n).surjective ψ
+    change momentumChar n p=ψ at hp
+    subst ψ
+    have he:=Equiv.prod_comp (aliasEquiv n p)
+      (fun χ : CharFiber n (momentumChar n p)=>referenceFactor D χ.val)
+    rw [←he]
+    exact reference_conditional_det_factor n p hα D hD
+  have hFine : (∏ψ : AddChar (Site 4 n) ℂ,∏χ : CharFiber n ψ,referenceFactor D χ.val)=
+      referenceFactorProduct D:=Fintype.prod_fiberwise restrictChar (referenceFactor D)
+  have h : (∏ψ : AddChar (Site 4 n) ℂ,
+      (cellConditional ψ α (fun _=>1) (referencePrecisionFamily D)).det*
+        (∏χ : CharFiber n ψ,referenceFactor D χ.val))=
+      ∏ψ : AddChar (Site 4 n) ℂ,
+        (α:ℂ)^4*harmonicDivisor ψ*referenceFactor (propagatorStep α (fun _=>1) D) ψ := by
+    apply prod_congr rfl
+    intro ψ _
+    exact hcell ψ
+  simp only [prod_mul_distrib,prod_const,card_univ,←pow_mul] at h
+  rw [hFine,prod_harmonicDivisor] at h
+  exact h
+
+
+/-- The reference telescope retains one harmonic factor for each actual
+elimination step, in addition to all four alpha powers per cell. -/
+theorem symbolProduct_referenceFlow (n : ℕ) {α : ℝ} (hα : 0<α) :
+    ∀j (D : AddChar (Site 4 (scaleIndex n (j+1))) ℂ → Fin 4 → ℂ), (∀χ μ,0<D χ μ) →
+      symbolProduct n α (fun _ _=>1) j (referencePrecisionFamily D)*referenceFactorProduct D=
+        (α:ℂ)^(4*historyCellCount n j)*(1/16:ℂ)^(j+1)*
+          referenceFactorProduct (diagonalFlow n α (fun _ _=>1) j D) := by
+  intro j
+  induction j with
+  | zero=>
+    intro D hD
+    have h:=reference_step_determinant_product (n:=n) hα D hD
+    simpa only [symbolProduct,one_pow,diagonalFlow,historyCellCount,Nat.zero_add,pow_one] using h
+  | succ j ih=>
+    intro D hD
+    let Dnext:=propagatorStep α (fun _=>1) D
+    have hDnext : ∀χ μ,0<Dnext χ μ:=propagatorStep_pos hα _ D hD
+    have hGen:=generated_referencePrecisionFamily hα D hD
+    let P:=∏ψ : AddChar (Site 4 (scaleIndex n (j+1))) ℂ,
+      (cellConditional ψ α (fun _=>1) (referencePrecisionFamily D)).det
+    have hstep : P*referenceFactorProduct D=
+        (α:ℂ)^(4*Fintype.card (AddChar (Site 4 (scaleIndex n (j+1))) ℂ))*(1/16:ℂ)*
+          referenceFactorProduct Dnext:=reference_step_determinant_product hα D hD
+    have ht:=ih Dnext hDnext
+    simp only [symbolProduct,diagonalFlow,one_pow]
+    rw [hGen]
+    change (P*symbolProduct n α (fun _ _=>1) j (referencePrecisionFamily Dnext))*
+        referenceFactorProduct D=
+      (α:ℂ)^(4*historyCellCount n (j+1))*(1/16:ℂ)^(j+1+1)*
+        referenceFactorProduct (diagonalFlow n α (fun _ _=>1) j Dnext)
+    calc
+      _=symbolProduct n α (fun _ _=>1) j (referencePrecisionFamily Dnext)*
+          (P*referenceFactorProduct D):=by ring
+      _=symbolProduct n α (fun _ _=>1) j (referencePrecisionFamily Dnext)*
+          ((α:ℂ)^(4*Fintype.card (AddChar (Site 4 (scaleIndex n (j+1))) ℂ))*(1/16:ℂ)*
+            referenceFactorProduct Dnext):=by rw [hstep]
+      _=((α:ℂ)^(4*Fintype.card (AddChar (Site 4 (scaleIndex n (j+1))) ℂ))*(1/16:ℂ))*
+          (symbolProduct n α (fun _ _=>1) j (referencePrecisionFamily Dnext)*
+            referenceFactorProduct Dnext):=by ring
+      _=((α:ℂ)^(4*Fintype.card (AddChar (Site 4 (scaleIndex n (j+1))) ℂ))*(1/16:ℂ))*
+          ((α:ℂ)^(4*historyCellCount n j)*(1/16:ℂ)^(j+1)*
+            referenceFactorProduct (diagonalFlow n α (fun _ _=>1) j Dnext)):=by rw [ht]
+      _=_:=by rw [historyCellCount,Nat.mul_add,pow_add,pow_succ];ring
+
+/-- The value one at the trivial character is an unused positive auxiliary
+coordinate. Nontrivial characters use the actual Maxwell inverse. -/
+def referenceBarePropagator {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (_ : Fin 4) : ℂ:=
+  if ψ=1 then 1 else (modeLaplacian (fun _=>1) ψ)⁻¹
+
+lemma referenceBarePropagator_pos {n : ℕ} (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    0<referenceBarePropagator ψ μ := by
+  unfold referenceBarePropagator
+  by_cases hψ : ψ=1
+  · rw [ite_eq_left hψ]
+    exact zero_lt_one
+  · rw [ite_eq_right hψ]
+    exact inv_pos.mpr (modeLaplacian_pos _ ψ (modeGradient_one_nonzero ψ hψ))
+
+lemma maxwellSymbol_one_zero (n : ℕ) : maxwellSymbol (fun _=>1) (1 : AddChar (Site 4 n) ℂ)=0 := by
+  rw [maxwellSymbol_hodge]
+  have hd : modeGradient (fun _=>1) (1 : AddChar (Site 4 n) ℂ)=0 := by
+    funext μ
+    simp [modeGradient]
+  ext μ ν
+  simp [modeLaplacian,hd,Matrix.vecMulVec,Matrix.of_apply]
+
+lemma referencePrecisionFamily_bare {n : ℕ} :
+    referencePrecisionFamily (referenceBarePropagator (n:=n))=maxwellSymbol (fun _=>1) := by
+  funext ψ
+  by_cases hψ : ψ=1
+  · subst ψ
+    rw [referencePrecisionFamily,ite_eq_left rfl,maxwellSymbol_one_zero]
+  · simp only [referencePrecisionFamily,referenceBarePropagator,precisionFamily,hψ,ite_false,inv_inv]
+    exact modePrecision_maxwell _ ψ (modeGradient_one_nonzero ψ hψ)
+
+def referenceLaplacianProduct (n : ℕ) : ℂ:=
+  ∏ψ : AddChar (Site 4 n) ℂ,if ψ=1 then 1 else (modeLaplacian (fun _=>1) ψ)^2
+
+lemma referenceFactorProduct_bare_cancel (n : ℕ) :
+    referenceFactorProduct (referenceBarePropagator (n:=n))*referenceLaplacianProduct n=1 := by
+  unfold referenceFactorProduct referenceLaplacianProduct
+  rw [←prod_mul_distrib]
+  apply prod_eq_one
+  intro ψ _
+  by_cases hψ : ψ=1
+  · simp only [referenceFactor,hψ,ite_true,mul_one]
+  · simp only [referenceFactor,hψ,ite_false]
+    have he : referenceBarePropagator ψ=fun _ : Fin 4=>(modeLaplacian (fun _=>1) ψ)⁻¹:=by
+      funext μ
+      exact ite_eq_right hψ
+    rw [he,modeDetFactor_bare _ ψ (modeGradient_one_nonzero ψ hψ)]
+    exact inv_mul_cancel₀ (pow_ne_zero _ (ne_of_gt
+      (modeLaplacian_pos _ ψ (modeGradient_one_nonzero ψ hψ))))
+
+def referenceDiagonalDeterminant (n : ℕ) (α : ℝ) (j : ℕ) : ℂ:=
+  (α:ℂ)^(4*historyCellCount n j)*(1/16:ℂ)^(j+1)*referenceLaplacianProduct (scaleIndex n (j+1))*
+    referenceFactorProduct (diagonalFlow n α (fun _ _=>1) j
+      (referenceBarePropagator (n:=scaleIndex n (j+1))))
+
+theorem symbolProduct_referenceBare (n : ℕ) {α : ℝ} (hα : 0<α) (j : ℕ) :
+    symbolProduct n α (fun _ _=>1) j (maxwellSymbol (fun _=>1))=
+      referenceDiagonalDeterminant n α j := by
+  have h:=symbolProduct_referenceFlow n hα j (referenceBarePropagator (n:=scaleIndex n (j+1)))
+    referenceBarePropagator_pos
+  have hc:=referenceFactorProduct_bare_cancel (scaleIndex n (j+1))
+  rw [referencePrecisionFamily_bare] at h
+  calc
+    _=symbolProduct n α (fun _ _=>1) j (maxwellSymbol (fun _=>1))*
+        (referenceFactorProduct (referenceBarePropagator (n:=scaleIndex n (j+1)))*
+          referenceLaplacianProduct (scaleIndex n (j+1))):=by rw [hc,mul_one]
+    _=(symbolProduct n α (fun _ _=>1) j (maxwellSymbol (fun _=>1))*
+        referenceFactorProduct (referenceBarePropagator (n:=scaleIndex n (j+1))))*
+          referenceLaplacianProduct (scaleIndex n (j+1)):=by ring
+    _=((α:ℂ)^(4*historyCellCount n j)*(1/16:ℂ)^(j+1)*
+        referenceFactorProduct (diagonalFlow n α (fun _ _=>1) j
+          (referenceBarePropagator (n:=scaleIndex n (j+1)))))*
+            referenceLaplacianProduct (scaleIndex n (j+1)):=by rw [h]
+    _=_:=by unfold referenceDiagonalDeterminant;ring
+
+/-- Actual complete identity reference determinant, with its harmonic factor
+and all finite-depth normalizations. -/
+theorem chargedDeterminant_referenceDiagonal {α : ℝ} (hα : 0<α) (n j : ℕ) :
+    SU2WilsonAveragedSchur.chargedDeterminant n j α (fun _ _=>1)=
+      referenceDiagonalDeterminant n α j := by
+  have h:=chargedDeterminant_eq_symbolProduct hα n j (fun _ _=>(1:Circle)) (by simp)
+  simp only [Circle.coe_one,one_pow] at h
+  rw [h]
+  exact symbolProduct_referenceBare n hα j
+
+/-- Fixed-volume Haar limit with both the nonzero charged background and the
+identity reference expressed by the complete finite diagonal recursions. -/
+theorem tendsto_generatedFreeEnergy_diagonal_reference {α : ℝ} (hα : 0<α) (n j : ℕ)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (h0 : ∀ψ : AddChar (Site 4 n) ℂ,modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0) :
+    Tendsto (fun t : ℝ=>SU2WilsonAveragedLaplace.generatedFreeEnergy n j ((t^2)⁻¹) α
+      (SU2WilsonAveragedCartanJets.circleFamily n b 0)) (𝓝[Ioi (0:ℝ)] 0)
+      (𝓝 (Real.log (diagonalDeterminant n α (fun k μ=>(b k μ:ℂ)) j).re-
+        Real.log (referenceDiagonalDeterminant n α j).re)) := by
+  have h:=tendsto_generatedFreeEnergy_diagonal hα n j b hb h0
+  rw [chargedDeterminant_referenceDiagonal hα n j] at h
+  exact h
+
+
+lemma referenceDiagonalDeterminant_pos {α : ℝ} (hα : 0<α) (n j : ℕ) :
+    0<referenceDiagonalDeterminant n α j := by
+  have he:=SU2WilsonAveragedSchur.det_gramMatrix hα n j
+    (fun _ _=>(1:Circle)) (by simp)
+  have hp:=SU2WilsonAveragedGaussian.gramMatrix_det_pos hα n j
+    (fun _ _=>(1:Circle)) (by simp)
+  simp only [Circle.coe_one] at he hp
+  rw [he,chargedDeterminant_referenceDiagonal hα n j] at hp
+  exact hp
+
+/-- A strict reversal in the complete closed finite determinants would
+refute eventual nonnegativity of the actual normalized Haar free energy.
+The numerical inequality remains an explicit premise. -/
+theorem frequently_negative_of_diagonal_lt {α : ℝ} (hα : 0<α) (n j : ℕ)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (h0 : ∀ψ : AddChar (Site 4 n) ℂ,modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0)
+    (hd : (diagonalDeterminant n α (fun k μ=>(b k μ:ℂ)) j).re<
+      (referenceDiagonalDeterminant n α j).re) :
+    ∃ᶠβ : ℝ in atTop,SU2WilsonAveragedLaplace.generatedFreeEnergy n j β α
+      (SU2WilsonAveragedCartanJets.circleFamily n b 0)<0 := by
+  apply SU2WilsonAveragedSchur.frequently_negative_of_chargedDeterminant_lt hα n j b hb
+  rw [chargedDeterminant_diagonalFlow hα n j b hb h0,chargedDeterminant_referenceDiagonal hα n j]
+  exact hd
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain

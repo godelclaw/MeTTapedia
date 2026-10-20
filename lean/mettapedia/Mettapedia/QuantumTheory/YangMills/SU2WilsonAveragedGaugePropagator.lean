@@ -635,18 +635,8 @@ lemma aliasGaugeWeight_pos (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
     (w : Corner × Fin 4 → ℂ) (hw : ∀e,0<w e)
     (hd : coarseGradient (momentumChar n p) ζ≠0) (ε : Corner) :
     0<aliasGaugeWeight n p ζ w ε := by
-  have hg:=fine_gradient_ne_zero _ _ (aliasMomentum_restrict n p ε) ζ hd
-  obtain ⟨μ,hμ⟩ : ∃μ,modeGradient ζ (momentumChar (doubleIndex n) (aliasMomentum n p ε)) μ≠0 := by
-    by_contra hn
-    apply hg
-    funext μ
-    have h : ∀μ,modeGradient ζ (momentumChar (doubleIndex n) (aliasMomentum n p ε)) μ=0 := by
-      simpa only [not_exists,not_not] using hn
-    exact h μ
-  apply sum_pos'
-  · intro ν _
-    exact star_left_conjugate_nonneg (hw (ε,ν)).le _
-  · exact ⟨μ,mem_univ _,star_left_conjugate_pos (hw (ε,μ)) (IsRegular.of_ne_zero hμ)⟩
+  exact weightedGradient_pos _ _ (fun μ=>hw (ε,μ))
+    (fine_gradient_ne_zero _ _ (aliasMomentum_restrict n p ε) ζ hd)
 
 lemma fullGaugeGram_posDef (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
     (w : Corner × Fin 4 → ℂ) (hw : ∀e,0<w e)
@@ -738,11 +728,18 @@ def aliasPhysicalMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
     (modeGradient ζ (momentumChar (doubleIndex n) (aliasMomentum n p e.1)))
     (fun μ=>w (e.1,μ)) e.2 f.2 else 0
 
-lemma alias_physicalMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
-    (w : Corner × Fin 4 → ℂ) (hℓ : ∀ε,aliasGaugeWeight n p ζ w ε≠0) :
-    gaugePrecision (Matrix.diagonal w) (aliasGradientMatrix n p ζ)=aliasPhysicalMatrix n p ζ w := by
-  unfold gaugePrecision
-  rw [aliasGradientMatrix_gram,diagonal_inverse _ hℓ]
+/-- Algebraic diagonal gauge correction. At a vanishing scalar weight this
+definition uses only the scalar inverse convention; it does not invert a
+singular full gauge matrix. -/
+def aliasProjectedMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
+    (w : Corner × Fin 4 → ℂ) : Matrix (Corner × Fin 4) (Corner × Fin 4) ℂ:=
+  Matrix.diagonal w-Matrix.diagonal w*aliasGradientMatrix n p ζ*
+    Matrix.diagonal (fun ε=>(aliasGaugeWeight n p ζ w ε)⁻¹)*
+      (aliasGradientMatrix n p ζ).conjTranspose*Matrix.diagonal w
+
+lemma aliasProjectedMatrix_eq (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
+    (w : Corner × Fin 4 → ℂ) : aliasProjectedMatrix n p ζ w=aliasPhysicalMatrix n p ζ w := by
+  unfold aliasProjectedMatrix
   ext e f
   rcases e with ⟨ε,μ⟩
   rcases f with ⟨δ,ν⟩
@@ -754,10 +751,18 @@ lemma alias_physicalMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
     simp only [aliasGradientMatrix,apply_ite star,star_zero,ite_mul,mul_ite,zero_mul,mul_zero,
       sum_ite_eq,mem_univ,ite_true,aliasPhysicalMatrix,modePrecision,Matrix.sub_apply]
     congr 1
-    · simp only [Matrix.diagonal,Matrix.of_apply,Prod.mk.injEq,true_and]
+    simp only [Matrix.diagonal,Matrix.of_apply,Prod.mk.injEq,true_and]
   · simp only [aliasGradientMatrix,apply_ite star,star_zero,ite_mul,mul_ite,zero_mul,mul_zero,
-      sum_ite_eq,mem_univ,ite_true,Ne.symm h,ite_false,aliasPhysicalMatrix,h,sub_zero]
+      sum_ite_eq,mem_univ,ite_true,ite_false,aliasPhysicalMatrix,h,sub_zero]
     exact Matrix.diagonal_apply_ne _ (by intro he;exact h (congrArg Prod.fst he))
+
+
+lemma alias_physicalMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
+    (w : Corner × Fin 4 → ℂ) (hℓ : ∀ε,aliasGaugeWeight n p ζ w ε≠0) :
+    gaugePrecision (Matrix.diagonal w) (aliasGradientMatrix n p ζ)=aliasPhysicalMatrix n p ζ w := by
+  unfold gaugePrecision
+  rw [aliasGradientMatrix_gram,diagonal_inverse _ hℓ]
+  exact aliasProjectedMatrix_eq n p ζ w
 
 lemma actual_root_physicalMatrix (n : ℕ) (p : Site 4 n) (ζ : Fin 4 → ℂ)
     (w : Corner × Fin 4 → ℂ) (hℓ : ∀ε,aliasGaugeWeight n p ζ w ε≠0) :
