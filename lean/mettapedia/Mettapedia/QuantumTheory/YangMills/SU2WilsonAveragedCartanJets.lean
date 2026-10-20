@@ -252,8 +252,6 @@ theorem freeTangentAction_charged (n j : ℕ) (α : ℝ) (u : ℕ → Fin 4 → 
   rw [freeTangentAction_eq_firstJets n j α _ (cartanFamily_flat n u hu)
     (cartanFamily_block n u hu hu2),wilsonJet_charged,penaltyJet_charged n u hu hu2]
 
-
-
 /-- The actual unit complex maximal torus in SU(2). -/
 def cartanHom : Circle →* SU2 where
   toFun z:=SU2WilsonAveragedFlat.cartan (z:ℂ) z.norm_coe
@@ -608,8 +606,6 @@ theorem freeTangentAction_neutral (n j : ℕ) (α : ℝ) (b : ℕ → Fin 4 → 
     exact historyAction_neutral n j b hb α (fun i=>Circle.exp (t*a i))
   rw [he]
 
-
-
 lemma rotateTangent_add (n j : ℕ) (G : ∀k,Site 4 (scaleIndex n k) → SU2)
     (A B : HistoryTangent n j) :
     rotateTangent n G j (A+B)=rotateTangent n G j A+rotateTangent n G j B := by
@@ -730,7 +726,6 @@ theorem freeTangentAction_flip (n j : ℕ) (α : ℝ) (u : ℕ → Fin 4 → ℂ
     (gauge_cartanFamily_flip n u hu) A
   simpa only [adjoint_flipElement] using he
 
-
 lemma flip_neutral_add_charged (r : ℝ) (z : ℂ) :
     flipVector (neutralVector r+chargedVector z)=neutralVector r-chargedVector z := by
   ext i
@@ -765,8 +760,6 @@ theorem freeTangentAction_color_decomposition (n j : ℕ) (α : ℝ) (b : ℕ �
     freeTangentAction_split n j α _ _ hscale,freeTangentAction_charged n j α _ _ hscale]
   change _+_=_+_
   erw [freeTangentAction_neutral n j α b hb]
-
-
 
 /-- One neutral real coordinate and the two charged real coordinates, with the actual axis order. -/
 def colorEquiv : Vector ≃ᵐ ℝ × ℂ:=
@@ -810,7 +803,6 @@ theorem integral_joinColor {ι : Type*} [Fintype ι] (F : (ι → Vector) → �
     funext i
     exact colorEquiv_symm (p.1 i,p.2 i)
   simpa only [he] using (hm.symm.integral_comp' F).symm
-
 
 lemma joinColor_eq (r : ℝ) (z : ℂ) : joinColor r z=neutralVector r+SU2WilsonAveragedFlat.chargedVector z := by
   ext i
@@ -914,5 +906,79 @@ lemma circleRoots_square (θ : Fin 4 → ℝ) (k : ℕ) (μ : Fin 4) :
     ring
   simp only [circleRoots,pow_two,←Circle.exp_add,he]
 
+lemma extendFree_tree {W : Type*} [Zero W] (n : ℕ) (a : RootIndex n → W)
+    (e : Link 4 (doubleIndex n)) (he : IsTree e) : extendFree n a e=0 := by
+  obtain ⟨s,rfl⟩:=(blockIndexEquiv 4 n).surjective e
+  rw [extendFree_index]
+  rcases s with (l|l)|i
+  · rfl
+  · exact False.elim (not_isTree_second l (by simpa only [blockIndexEquiv_second] using he))
+  · dsimp only
+    rw [dite_eq_left (by simpa only [blockIndexEquiv_unused] using he)]
+
+lemma connector_variation_of_tree_zero {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀μ,‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (hA : ∀e,IsTree e → A e=0)
+    (t : ℝ) (x : Site 4 n) (ε : MaxwellAveragedBlock.Cell 4) :
+    connector (SU2WilsonAveragedFlat.variation u hu A t) x ε=
+      connector (fun e=>SU2WilsonAveragedFlat.cartan (u e.2) (hu e.2)) x ε := by
+  rw [SU2WilsonAveragedLinearization.connector_eq_coordinateGauge,
+    SU2WilsonAveragedLinearization.connector_eq_coordinateGauge]
+  have he:=coordinateGauge_congr (SU2WilsonAveragedFlat.variation u hu A t)
+    (fun e=>SU2WilsonAveragedFlat.cartan (u e.2) (hu e.2)) (fun e he=>by
+      simp only [SU2WilsonAveragedFlat.variation,hA e he,chargedVector_zero,
+        smul_zero,expChart_zero,one_mul])
+  exact congrFun he _
+
+/-- On the actual rooted amplitudes, every connector derivative vanishes, rather than being dropped. -/
+lemma connectorSum_of_tree_zero {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀μ,‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (hA : ∀e,IsTree e → A e=0)
+    (x : Site 4 n) (ε : MaxwellAveragedBlock.Cell 4) :
+    SU2WilsonAveragedFlat.connectorSum u A x ε=0 := by
+  have hd:=SU2WilsonAveragedFlat.hasDerivAt_walk u hu (SU2WilsonAveragedFlat.variation u hu A) A
+    (SU2WilsonAveragedFlat.variation_zero u hu A) (SU2WilsonAveragedFlat.hasDerivAt_variation u hu A)
+    (doubleSite x) (directions ε)
+  have hc : (fun t : ℝ=>quaternion (walk (SU2WilsonAveragedFlat.variation u hu A t) (doubleSite x) (directions ε)))=
+      fun _ : ℝ=>quaternion (connector (fun e=>SU2WilsonAveragedFlat.cartan (u e.2) (hu e.2)) x ε) := by
+    funext t
+    exact congrArg quaternion (connector_variation_of_tree_zero u hu A hA t x ε)
+  have hz : SU2WilsonAveragedFlat.charged (SU2WilsonAveragedFlat.connectorSum u A x ε)*
+      (SU2WilsonAveragedFlat.walkBackground u (directions ε):ℍ)=0 := by
+    unfold SU2WilsonAveragedFlat.connectorSum
+    rw [←hd.deriv,hc]
+    simp only [deriv_const]
+  have hn:=congrArg norm hz
+  rw [norm_mul,SU2WilsonAveragedFlat.norm_charged,SU2WilsonAveragedFlat.norm_complex,
+    SU2WilsonAveragedFlat.norm_walkBackground u hu,mul_one,norm_zero] at hn
+  exact norm_eq_zero.mp hn
+
+/-- The actual anchored derivative equals the full translate average on these tree-fixed coordinates. -/
+theorem block_of_tree_zero {n : ℕ} (u : Fin 4 → ℂ) (hu : ∀μ,‖u μ‖=1)
+    (A : Link 4 (doubleIndex n) → ℂ) (hA : ∀e,IsTree e → A e=0) :
+    SU2WilsonAveragedFlat.block u A=MaxwellAveragedBackground.block (fun μ=>(u μ)^2) A := by
+  rw [SU2WilsonAveragedFlat.block_eq_sub_gradient]
+  have hc : SU2WilsonAveragedFlat.connectorMean u A=0 := by
+    funext x
+    simp only [SU2WilsonAveragedFlat.connectorMean,connectorSum_of_tree_zero u hu A hA,
+      sum_const_zero,mul_zero,Pi.zero_apply]
+  rw [hc]
+  funext l
+  simp only [Pi.sub_apply,MaxwellAveragedBackground.gradient,Pi.zero_apply,mul_zero,sub_zero]
+
+lemma finestAmplitude_tree {W : Type*} [Zero W] (n j : ℕ) (a : NoiseIndex n j → W)
+    (e : Link 4 (scaleIndex n (j+1))) (he : IsTree e) : finestAmplitude n j a e=0 := by
+  cases j with
+  | zero=>exact extendFree_tree n a e he
+  | succ j=>exact extendFree_tree (scaleIndex n (j+1)) (fun i=>a (.inr i)) e he
+
+/-- The complete charged mismatch in the actual chart is exactly the full translate average. -/
+theorem chargedMismatch_eq_unanchored (n j : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hu : ∀k μ,‖u k μ‖=1) (a : NoiseIndex n j → ℂ) :
+    chargedMismatch n j u a=
+      ∑l : Link 4 (scaleIndex n j),‖parentAmplitude n j a l-
+        MaxwellAveragedBackground.block (fun μ=>(u (j+1) μ)^2) (finestAmplitude n j a) l‖^2 := by
+  have he:=block_of_tree_zero (n:=scaleIndex n j) (u (j+1)) (hu (j+1)) (finestAmplitude n j a)
+    (finestAmplitude_tree n j a)
+  unfold chargedMismatch
+  rw [he]
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCartanJets

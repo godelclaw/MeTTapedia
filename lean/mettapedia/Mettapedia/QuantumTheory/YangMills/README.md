@@ -2132,8 +2132,27 @@ of the common neutral integral. Both Gaussian factors are positive and
 integrable for alpha>0. Thus `tendsto_generatedFreeEnergy_charged` identifies
 the actual flat free-energy limit with minus the log of the complete charged
 integral ratio, at each fixed finite volume and depth. Explicit compatible
-circle roots supply nonvacuous families. Fourier/Schur determinant formulas,
-their signs and volume-uniform finite-temperature errors remain open.
+circle roots supply nonvacuous families.
+
+[SU2WilsonAveragedGaussian.lean](SU2WilsonAveragedGaussian.lean) identifies
+the complete complex row operator and its Gram matrix. The rows retain the
+finest phased plaquette curl exactly once and every parent-child mismatch.
+The actual connector derivatives are proved zero on the free coordinates;
+the full translate average remains. The matrix is positive definite, with
+coordinate coercivity `2*fixedNoiseRate(alpha,j)/pi^2` before volume and
+compatible flat background. Its depth dependence is explicit.
+
+The reusable
+[GaussianMatrixIntegral.lean](../../ProbabilityTheory/GaussianMatrixIntegral.lean)
+proves the exact positive-Hermitian Gaussian ratio under the genuine product
+Lebesgue measure by real Haar transport. No extra Jacobian is assumed.
+`historyTangentPartition_ratio_det` identifies the complete actual ratio;
+`tendsto_generatedFreeEnergy_det` gives the limit
+`log(det M_background.re)-log(det M_identity.re)` at fixed volume and depth.
+A strictly smaller background determinant implies actual negative free
+energies at arbitrarily large beta. Its comparison, the Fourier/Schur
+identification with the numerical diagnostic, and volume-uniform relative
+finite-temperature errors remain open.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

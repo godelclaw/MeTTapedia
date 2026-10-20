@@ -744,6 +744,17 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedCartanJets.tendsto_generatedFreeEnergy_charged
 #check currentYangMillsAveragedChargedHaar_packet
 
+#check Mettapedia.ProbabilityTheory.GaussianMatrixIntegral.partition_ratio
+#check SU2WilsonAveragedCartanJets.block_of_tree_zero
+#check SU2WilsonAveragedGaussian.chargedTangentAction_lower
+#check SU2WilsonAveragedGaussian.chargedTangentAction_eq_rowNorm
+#check SU2WilsonAveragedGaussian.gramMatrix_posDef
+#check SU2WilsonAveragedGaussian.chargedPartition_ratio_det
+#check SU2WilsonAveragedGaussian.historyTangentPartition_ratio_det
+#check SU2WilsonAveragedGaussian.tendsto_generatedFreeEnergy_det
+#check SU2WilsonAveragedGaussian.frequently_negative_of_gramMatrix_det_lt
+#check currentYangMillsAveragedDeterminant_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
