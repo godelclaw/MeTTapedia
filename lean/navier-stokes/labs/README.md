@@ -81712,3 +81712,311 @@ still contains full NS. No new reduction or full-history bound for the
 remaining regime is claimed.
 
     python3 lean/navier-stokes/labs/tangent_payment_audit.py
+
+## Translation removal preserves the physical law but leaves deformation unpaid
+
+[`translation_tangent_geometry.py`](translation_tangent_geometry.py)
+tests a geometric correction of the actual tangent reserve. A regularized
+translation correction has a complete arbitrary-prefix identity, including
+the cost of its changing optimizer. The critical stretching difference is
+unchanged. An invariant three-dimensional sector retains simultaneous
+critical-norm, source and temporal-action growth while this correction
+is identically inactive. The signed original-data payment remains open.
+
+Removing translational drift from fluid trajectories is classical:
+[Kreilos--Zammert--Eckhardt, section 2](https://arxiv.org/abs/1309.4590)
+project the time tangent against translation directions.
+[Budanur--Cvitanovic--Davidchack--Siminos](https://arxiv.org/abs/1405.1096)
+reduce continuous symmetry with a Fourier-mode slice. The following
+adaptation uses the negative-half-order tangent metric and a fixed
+positive penalty. It asserts no novelty priority or regularity theorem.
+
+### One original penalty and an exact derived observation
+
+Use the same actual smooth unforced NS prefix, original mean-zero frame
+on T3, and a=u_t as CSR8. Write
+`<v,w>_-=<Lambda^(-1)v,w>` and fix epsilon=M0>0 at the ORIGINAL time.
+The zero datum is treated separately by uniqueness. On either domain set
+
+```text
+Gij=<partial_i u,partial_j u>_-, bi=<a,partial_i u>_-,
+c=-(G+epsilon I)^(-1)b, q=a+c.grad u,
+zeta_e=||q||_-^2+epsilon|c|^2.                           (TMO1)
+```
+
+G is positive semidefinite and trace G=M. The positive original epsilon
+makes the optimizer unique even for a translation-invariant flow.
+Completing the square for the shared three-vector c gives
+
+```text
+zeta_e=min_d [||a+d.grad u||_-^2+epsilon|d|^2]
+      =zeta-b^T(G+epsilon I)^(-1)b>=0,
+<q,partial_i u>_-=-epsilon c_i.                         (TMO2)
+```
+
+Every quantity is finite and differentiable on a supplied smooth prefix
+in the admitted Sobolev class; no spatial moment involving x is required
+on R3. Epsilon and the original frame are carried through joining times.
+G and b are not a closed description of the fluid: full u and its actual
+pressure-projected tangent remain in the reconstruction.
+
+Translation equivariance of the FULL N gives
+`DN(u)[partial_i u]=partial_i N(u)`. Direct differentiation yields
+
+```text
+q_t-nu Delta q=DN(u)[q]+cprime.grad u,
+zeta_e_prime+2nu Dq=Tq,
+Dq=||Lambda^(1/2)q||2^2,
+Tq=2<Lambda^(-1)q,DN(u)[q]>
+  =4 integral u^T symgrad(Lambda^(-1)q)q.                (TMO3)
+```
+
+The changing-speed term cancels against the derivative of epsilon|c|^2
+using TMO2. It has not been deleted from q's equation. If epsilon varies
+with time, the value balance has the EXTRA term epsilon_prime|c|^2.
+Replacing the original epsilon by current M without that term is invalid.
+
+The original fluid equation is unchanged. In particular q is a derived
+observation, not a newly constructed unforced velocity. For a coordinate
+path yprime=c, the same viscous particle process in coordinates X-y has
+drift `u(t,X)-c` and unchanged Brownian covariance. A moving-coordinate
+reconstruction must retain that drift and y. Declaring the translated
+velocity minus c to solve the original unforced equation would omit its
+inertial term -cprime. For a smooth applied force f, the derived tangent
+equation also retains P(f_t+c.grad f), with the full Leray projection;
+it cannot use the unforced law above without those terms. No
+force-derivative bound is inferred.
+
+### The same choices remove the same source action
+
+Viscosity is orthogonal to every translation direction:
+`<Delta u,partial_i u>_-=0`. The SAME c therefore minimizes the source
+observation as well. Defining
+
+```text
+Y_e=||Lambda^(-1/2)(N+c.grad u)||2^2+epsilon|c|^2
+```
+
+gives the exact cancellation
+
+```text
+Y-Y_e=zeta-zeta_e=b^T(G+epsilon I)^(-1)b,
+Y_e-zeta_e=Y-zeta=nu Pcrit-nu^2 L.                      (TMO4)
+```
+
+A smaller positive action has not reduced the critical stretching bill.
+There is still a concrete continuation consumer: use the bounded stock
+`Q_e=M+8M zeta_e/(zeta_e+alpha_e M)` with fixed original
+`alpha_e=3zeta_e(0)/M0+nu/H`. It satisfies M<=Q_e<=9M and
+Q_e(0)<=3M0. The original energy discount gives the complete defect
+
+```text
+R_eprime+nu weight(qM_e L+qa_e Dq)=weight F_e,
+F_e=qM_e(Y_e-zeta_e)/nu+qa_e Tq-nu qa_e Dq-kappa0 ZQ_e.  (TMO5)
+```
+
+A finite original-data upper bound on its complete signed integral would
+feed the same analytic critical-history and certified H1 consumers.
+That bound is OPEN. The previously selected unmodulated Q/R is retained;
+this is a tested alternative, not a paid replacement. If M reaches zero,
+the zero stock is continued with the zero fluid by uniqueness.
+
+### A reduced value need not have a reduced growth rate
+
+One complete three-dimensional fixture is the planar field generated by
+`psi=cos(3x)+cos(4y)+sin(3x+4y)`, with velocity
+`(partial_y psi,-partial_x psi,cos(3x+4y))`, plus `(cos z,sin z,0)`.
+At nu=1 and epsilon=M0=223/2, its full physical jets give
+
+```text
+zeta-zeta_e=5997888/220795>0,
+zeta_e_prime-zeta_prime=61581382090002/25350224653>0.     (TMO6)
+```
+
+The canonical pressure and its derivative have 16 and 62 modes. All are
+retained. Thus instantaneous value reduction does not order physical
+time derivatives; its changing geometry must remain in Tq. This fixture
+supplies an actual initial jet and local comparison, not a longer-horizon
+payment or an unforced singularity.
+
+### An invariant sector cannot be treated as mere translation
+
+For EVERY actual inversion-odd unforced history, physical vector
+reflection and uniqueness preserve u(t,-x)=-u(t,x). Then a is odd,
+partial_i u is even, and the fractional metric preserves parity. Hence
+
+```text
+b=c=0, zeta_e=zeta, Y_e=Y, q=a                          (TMO7)
+```
+
+at EVERY time of EVERY available smooth prefix, for any fixed positive
+penalty. This uses the physical vector transformation -u(-x), not an
+assumption that scalar coordinate inversion alone is an NS symmetry.
+Every fixed translation of such a history has the same zero b.
+
+This sector has genuinely growing coupled parents. For any nu>0 take
+
+```text
+u0=A(sin z,sin(3x)+sin z,sin(4y)-sin(3x+4y)), A=512nu.
+```
+
+At nu=1, A=512, exact full-pressure checks give
+
+```text
+E0=5A^2/2, M0=7A^2, Z0=26A^2, L0=109A^2,
+Mprime(0)=806A^2>0,
+Yprime(0)>2000A^4, zeta_prime(0)>2000A^4,
+g(0)=integral omega.grad(u)omega=9A^3>0.                 (TMO8)
+```
+
+Here transport already helps: for this same actual tangent,
+`-(2/3)A^5<Ttrans<-(3/5)A^5`, whereas
+`5A^5<Tdeform<6A^5`, with
+`Tdeform=-2<Lambda^(-1)a,(a.grad)u>`.
+The positive deformation exceeds the favorable transport. This is an
+initial-time and local-interval diagnostic; no later sign is assumed.
+
+The velocity has three independent frequency directions and all three
+components. Its pressure and pressure derivative have 8 and 40 modes.
+Time/amplitude rescaling transfers these strict signs to every nu>0;
+the full kinetic energy decreases. Local smoothness gives a common
+strict-growth interval for each fixed datum. No future mode restriction
+or global existence is assumed for this three-dimensional family.
+
+Therefore no fixed nonnegative c0 makes M+c0 zeta_e universally
+nonincreasing, including full-datum choices of c0 and any fixed positive
+penalty. More generally, TMO7 leaves the entire energy-discounted price
+unchanged on this sector: optimizing translation cannot supply its
+missing deformation estimate. The selected energy-discounted reserve
+still pays the ORIGINAL-TIME check of TMO8; neither that reserve, finite
+original-data allowances nor regularity is refuted.
+
+### Splitting a signed geometric kernel can create an infinite cost
+
+There is a separate obstacle to pricing deformation by positive pair
+contributions. On R3 put `K(z)=1/(2pi^2|z|^2)` and retain the actual
+a=u_t. The transport part of T_a is
+
+```text
+Ttrans=-2<Lambda^(-1)a,(u.grad)a>
+      =integral a(x).a(y) delta_u.grad K(x-y)
+      =-(1/2)lim_radial integral |delta_a|^2 delta_u.grad K
+      =(1/(2pi^2))lim_radial integral
+                         |delta_a|^2 delta_u.(x-y)/|x-y|^4. (TMO9)
+```
+
+Here delta denotes the difference at x,y, and the limit uses symmetric
+separation annuli. The inverse-Lambda constant follows directly from
+its heat-kernel mixture. Solenoidality removes the two self terms in
+`2a(x).a(y)=|a(x)|^2+|a(y)|^2-|delta_a|^2`: on each radial boundary K is
+constant and the velocity flux is zero. The pressure remains in a.
+The deformation term `-2<Lambda^(-1)a,(a.grad)u>` is also retained in T_a;
+it has not been priced or omitted by this formula.
+
+For the admitted smooth fields the cross-correlation integral is
+absolutely convergent. Near zero, delta_u cancels one singular power
+and the remaining truncated kernel is L1. Far away, `|z|^-3` is L2;
+Cauchy--Schwarz, a in L2 and u a in L1 control the cross integral.
+The difference expression, however, may exist only as the signed radial
+limit. Its positive and negative parts need not be integrable separately.
+
+An ACTUAL unforced whole-space datum proves this is a physical issue:
+
+```text
+u0(x,y,z)=exp(-(x^2+y^2+z^2))(-y,x,0), nu>0,
+E0=pi^(3/2)/(4sqrt(2)),
+u0_y(1,0,0)=1/e, a0_y(1,0,0)=-6nu/e.                 (TMO10)
+```
+
+The field is smooth, solenoidal and finite energy. Its canonical pressure
+is axisymmetric, so its azimuthal derivative is zero; the other pressure
+components are not discarded. Advection is meridional, and
+`Delta u0=(4|x|^2-10)u0`, giving the stated component of the FULL actual
+tangent. Sobolev regularity of that tangent implies a0 tends to zero
+at infinity, as does u0. This datum is inversion odd, so TMO7 also makes
+its translation correction inactive on every available smooth prefix.
+
+Fix x near (1,0,0). Both u0(x) and a0(x) are nonzero. At sufficiently
+large separation r=|x-y|, in the angular cone where
+`(x-y).u0(x)>=r|u0(x)|/2`, the positive integrand in TMO9 is bounded
+below by a positive constant times r^-3. The cone has fixed positive
+area. Its radial volume integral is `integral dr/r=infinity`.
+The opposite cone gives an infinite negative part. At x=(1,0,0) one
+lower coefficient for the positive inner radial integral is
+`9nu^2/(8pi e^3)` after increasing its finite starting radius.
+Continuity gives a positive-volume region of such x. Actual local
+smoothness preserves nonzero u,a there for a short interval, so this
+failure also concerns a reached positive-time history, not a single
+measure-zero endpoint.
+
+Thus taking the positive part of the difference kernel before integrating
+would assign an infinite bill to a regular short unforced history,
+although its ORIGINAL signed transport and full defect are finite.
+No finite original allowance can pay that artificial cost. Retain the
+full cross-correlation or justify a localization with every tail before
+using a positive-part price. This refutes that invoice, not the signed
+reserve, Ben's mechanism or regularity. The Gaussian checks establish
+the elementary coefficients; the convergence, pressure symmetry and
+actual-prefix conclusions are analytic.
+
+A smooth localization has an explicit constructive repair. For a symmetric
+pair mask m, with the boundary limits justified, let Tcross_m denote the
+cross-correlation expression in TMO9 multiplied by m. Integration by parts
+retains
+
+```text
+Tcross_m=-(1/2)integral m|delta_a|^2 delta_u.grad K
+         +integral |a(x)|^2 K delta_u.grad_y m.         (TMO11)
+```
+
+The second term is a signed observation flux. It vanishes for the whole
+radial integration but cannot be discarded after a geometric selection.
+For a finite partition of unity, with the same actual u,a and justified
+limits, these fluxes cancel in the sum. Each component must retain its
+flux and shared fields for reconstruction. The identity does not make
+the selected component an independent fluid or supply its history price.
+An evolving observer would additionally retain its time derivative and
+any change of sampling law; TMO11 is the spatial transport identity.
+
+An exact finite-kernel check makes the cancellation tangible. On the
+normalized torus use the actual cyclic datum `A(sin y,sin z,sin x)`,
+`K=5+cos(2(x2-y2))` and `m=(2+cos(2x2)+cos(2y2))/4`.
+K is positive and m lies between zero and one. For every finite A,nu>0,
+trigonometric orthogonality in the complete actual tangent gives
+
+```text
+Tcross_m=0,
+apparent difference cost=nu A^4/16,
+retained observation flux=-nu A^4/16.                  (TMO12)
+```
+
+The family calculation uses the full initial tangent
+`a=-nu A(sin y,sin z,sin x)-A^2(sin z cos y,sin x cos z,sin y cos x)`.
+In particular `integral |a|^2 sin z sin(2y)=nu A^3/4`; integrating K against
+the mask derivative gives the stated negative flux. The cross work is
+zero by trigonometric orthogonality. The checker verifies two
+positive-viscosity amplitudes, all six variables and the full canonical
+pressure jets. This finite K tests the general localization identity; it is
+not substituted for Lambda^(-1). It shows
+how a component can report a spurious positive cost when its signed
+interface flux is dropped. TMO11 restores exact composition; controlling
+the remaining physical deformation over arbitrary histories is still open.
+
+### Remaining physical estimate
+
+The translation cancellation is an exact observation law. Its symmetry
+argument also applies to other translation-equivariant dynamics and
+cannot, alone, distinguish NS from averaged models. The actual tensor
+in TMO3 retains the specific NS transport/deformation, all pressure and
+shared phases. Its complete signed payment, including the invariant
+odd histories, remains required. The fixed-periodic scale-doubled
+subspace still contains full NS; this observer is not a strict reduction.
+
+The next estimate must pay deformation within the pattern and its
+changing parents. A centre position, phase speed or a smaller optimized
+norm cannot replace that resource. TMO1--TMO12 and the actual-prefix and
+local-interval arguments are analytic and self-reviewed. The checker
+verifies scalar identities and complete finite NS/pressure jets; no new
+Lean declarations, axioms or arbitrary-data payment theorem are added.
+
+    python3 lean/navier-stokes/labs/translation_tangent_geometry.py

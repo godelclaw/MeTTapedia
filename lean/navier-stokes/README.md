@@ -321,6 +321,19 @@ discount does not fix that implication. The signed physical history price
 remains open. These new estimates and PDE consequences are analytic with
 exact finite checks, not new Lean proofs.
 
+The [translation-removal test](labs/README.md#translation-removal-preserves-the-physical-law-but-leaves-deformation-unpaid)
+now separates pattern motion from the unpaid deformation. A regularized
+translation observation has an exact full-history identity, but removes
+the same amount from both actions and leaves their critical difference
+unchanged. An invariant three-dimensional odd sector retains simultaneous
+critical-norm, source and temporal-action growth while this correction
+is zero throughout its smooth history. Translation removal supplies no
+new payment for that sector. A whole-space Gaussian NS datum also
+shows that splitting the signed acceleration-difference kernel into
+positive and negative costs can create infinite far-field bills while
+the actual signed work is finite. The original-data reserve remains
+open. These are analytic arguments with exact coefficient checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
