@@ -1851,6 +1851,47 @@ volume and the required relative Haar entropy remain open. The packets are
 `currentYangMillsAveragedUniformClassical_packet` and
 `currentYangMillsAveragedNormalizedBarrier_packet`.
 
+[WilsonLatticeWindows.lean](WilsonLatticeWindows.lean) constructs actual
+finite tensor-tent windows. Their gradient/mass ratio is at most `16/R^2`,
+and the two-axis correlation is at least one quarter of their mass for
+`2<=R<=L`. [WilsonCovariantLocalization.lean](WilsonCovariantLocalization.lean)
+uses exact translated-window IMS identities and all twelve Hodge contacts.
+If every translated support has actual fine Wilson action at most `delta`
+in each plane, `0<=delta<=2^(-40)`, it proves
+
+```
+Gfull <= 4*Dplane+2^23*sqrt(delta)*M/R^2
+```
+
+Here M is the full imaginary-curvature energy. The same local premise
+bounds the actual positive cubic and quartic moments, with constants
+`72,2048` and `144,4096`. It implies small individual fine plaquettes;
+it does not require small total action.
+
+[SU2WilsonAveragedLocalStability.lean](SU2WilsonAveragedLocalStability.lean)
+retains the actual cubic correction for every field, including zero means:
+
+```
+S(polarBlock)-Ecoherent <= 2^39*sum_p Vp^(3/2)+2^32*Q
+```
+
+At `delta<=2^(-200)`, the local premise gives, for every actual coarse V,
+
+```
+S(V)+(3/4)*(Sfine-Ecoherent)
+  <= Sfine+2^60*sqrt(delta)*Sfine/R^2+(2^56+48)*softPenalty(V,U)
+```
+
+The hard-step left side additionally retains the actual coarse force
+energy divided by `2^56`. Constants precede volume and fields. At
+`R_i=2^i`, the relative error is at most `2^(-40)*4^(-i)`. The fine-window
+premise must still be proved through actual histories or its exits paid
+on regions of bounded overlap. This is not yet the requested extensive
+history comparison from local coarse-plaquette smallness or a relative
+integrated Haar-entropy bound. The exact packets are
+`currentYangMillsWilsonLocalGradient_packet` and
+`currentYangMillsAveragedLocalSoftStep_packet`.
+
 The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
 polynomial bound and its two packets remain checked. Their classical
 `c(alpha,theta)/J^3` lower bound is strengthened by the uniform barrier
