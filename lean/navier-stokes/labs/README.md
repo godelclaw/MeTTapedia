@@ -78534,3 +78534,286 @@ inequalities and actual-history conclusions above are analytic arguments,
 not Lean-certified PDE theorems.
 
     python3 lean/navier-stokes/labs/evolving_critical_history.py
+
+## A constant core activates a bounded short-lag pressure history
+
+The preceding activation example used an original heat head over the
+whole short interval. The construction below also permits an intrinsic
+lag. It tests a fully specified bounded CLIPPED-head policy with threshold
+M0. It does not assert activation for the older unclipped lag policy with
+a larger original threshold A. Both policies have paid carrier banks,
+but the sign of their unpaid scalar need not agree.
+
+This is an actual unforced whole-space construction for EVERY fixed
+`nu>0`. Its initial core contains constant velocity and zero vorticity.
+Canonical pressure from the rest of the same fluid accelerates that
+core. The resulting positive pressure-history remainder is a finite
+kinetic redistribution cost. It is not evidence of dangerous vorticity
+stretching or a counterexample to a finite original-data allowance.
+
+### Smooth compact data and their exact global speed maximum
+
+Let `r=|x|`, `n=x/r`, `z=n3`. Choose a smooth nondecreasing function
+Theta on the real line, equal to zero on `s<=0` and pi/2 on `s>=L`,
+with `0<Theta<pi/2` in between and `0<=Theta_prime<=1/2`.
+Such a profile can be constructed by integrating half the convolution
+of the indicator of `[1/2,1/2+pi]` with a positive smooth unit-mass
+mollifier supported in `(-1/2,1/2)`; take `L=pi+1`.
+Define
+
+```text
+f(r)=cos[Theta(log r)], b(r)=-r fprime(r)/2,
+V(r)=sqrt(14/3)b(r), P2(z)=(3z^2-1)/2, eta=1/4,
+u_m=(f-b)e3+b z n,
+u_s=V sqrt[1+P2(z)+eta z] (e3 cross n), u0=u_m+u_s.
+```
+
+Extend the velocity as e3 at `r<=1` and zero at `r>=exp L`.
+The flat profile endpoints make these extensions smooth. The angular
+square-root factor is between 1/4 and 9/4, so it is smooth away from
+the origin, where its coefficient already vanishes on a neighborhood.
+The field is axisymmetric with swirl, has all finite Sobolev resources
+and is compactly supported. Its subsequent NS evolution is not assumed
+compactly supported or globally regular.
+
+The meridional spherical components are
+`u_r=f cos(theta)` and `u_theta=-(f+r fprime/2)sin(theta)`.
+Their divergence cancels exactly. The azimuthal component is independent
+of azimuth and has zero divergence. The meridional and azimuthal
+velocities are orthogonal. With `b>=0` and `0<=f<=1`,
+
+```text
+|u_m|^2=f^2 z^2+(f-b)^2(1-z^2)<=f^2+b^2,
+|u_s|^2<=(21/2)b^2,
+b^2<=sin^2[Theta(log r)]/16,
+|u0|^2<=f^2+(23/32)(1-f^2)<=1.
+```
+
+The last inequality is strict wherever f<1. The entire initial maximum
+set is therefore the closed unit ball, on which `u0=e3` and `M0=1`.
+
+### The pressure is computed from the complete physical source
+
+Use the canonical decaying pressure `p0=(-Delta)^(-1)q`,
+`q=tr[(grad u0)^2]`. In cylindrical orthonormal coordinates, the
+meridional gradient has its r-z block and theta diagonal, whereas the
+azimuthal gradient has only the complementary off-block entries.
+Their product has zero trace. Thus
+
+```text
+q=tr[(grad u_m)^2]+tr[(grad u_s)^2]
+```
+
+EXACTLY, including where the two velocities overlap. No mixed physical
+force, pressure term or velocity component is omitted.
+The meridional and swirl velocities still interact in the full momentum
+evolution; this identity separates their initial pressure sources.
+
+Two independent calculations reconstruct the pressure in `|x|<1`.
+First, differentiate the Newtonian stress kernel against the complete
+meridional and azimuthal stresses. Their axial Hessian contributions are
+
+```text
+H_m,33=(16/5) integral b(r)^2/r^3 dr,
+H_s,33=-(24/35) integral V(r)^2/r^3 dr.
+```
+
+They cancel when `V^2=14b^2/3`. The odd angular part gives
+`grad p0(0)=-(2eta/5)e3 integral V(r)^2/r^2 dr`.
+The minus sign comes from differentiating at observation minus source.
+
+Second, calculate q directly from its complete cylindrical velocity
+gradient. Let `q_l(r)` be its Legendre coefficients, and set
+`d_l(r)=q_l(r) r^(1-l)/(2l+1)`. These are precisely the radial
+coefficients of the interior Newtonian multipoles. The full source has
+angular degree four and gives
+
+```text
+d_0=-(142/45)[(b^2)prime+b^2/r],
+d_1=-(28eta/45)(b^2/r)prime-(28eta/15)b^2/r^2,
+d_2=(14/45)(b^2/r^2)prime,
+d_3=(4eta/15)(b^2/r^3)prime,
+d_4=(8/45)(b^2/r^4)prime.
+```
+
+All higher coefficients vanish. Compact endpoint flatness removes
+every displayed boundary derivative. Consequently the SAME physical
+pressure is exactly
+
+```text
+p0(x)=p_c-g x3,                  |x|<1,
+p_c=-(142/45) integral b(r)^2/r dr,
+g=(28eta/15) integral b(r)^2/r^2 dr
+ =(7/60) integral fprime(r)^2 dr >0      (eta=1/4).
+```
+
+This establishes an affine pressure on the entire initial core, not
+just a chosen pressure jet at one point. The full field determines p0;
+no external force or harmonic pressure supplied at infinity is used.
+
+### Actual local dynamics retain every sink and the outside history
+
+For any fixed positive viscosity, the smooth compact solenoidal datum
+has an actual local unforced NS solution. Inside the initial core,
+all initial velocity derivatives vanish. The full momentum equation gives
+
+```text
+u_t(0,x)=-grad p0(x)=g e3,
+grad u_t(0,x)=0,                 |x|<1.
+```
+
+Every initial maximizer has this same acceleration and zero initial
+Laplacian. The directional derivative of the global speed norm therefore
+gives `M(t)=1+g t+o(t)`. The initial velocity at infinity is zero, so no
+maximum is lost there in this calculation.
+
+On every strictly inner ball, `grad u=O(t^2)`. The actual vorticity
+equation is homogeneous in vorticity and its spatial derivatives.
+Since those initial jets vanish on a neighborhood, differentiating that
+equation shows that all finite time jets of omega and grad omega vanish
+there. For any fixed positive `delta=H^(-2)`, this implies
+
+```text
+J_delta=|grad u|^2/sqrt(2)-omega.S omega/sqrt(|omega|^2+delta)
+       =O(t^4),
+A_delta=O(t^N) for every fixed N,
+mu_delta=nu A_delta+J_delta=O(t^4)
+```
+
+locally, for the fixed viscosity and datum. These are short-time
+estimates, not a claim that positive-time vorticity stays zero. Its
+viscous leakage can be smaller than every finite time power.
+
+### A bounded intrinsic-lag policy with one original bank
+
+Use the same C1 cutoff as in the earlier activation test:
+
+```text
+chi(s)=1                                           (s<=1),
+chi(s)=1-3(s-1)^2+2(s-1)^3                         (1<s<2),
+chi(s)=0                                           (s>=2).
+```
+
+For any admitted datum with nonzero original speed maximum M0, set
+
+```text
+ell0=nu/M0^2,
+h(t)=heat(min(t,ell0))*u((t-ell0)_+),
+hclip=chi(||h(t)||_infinity/M0)h(t),
+beta=chi(M(t)/M0), b_policy=beta u+(1-beta)hclip,
+c=u-b_policy.
+```
+
+The zero datum is separate. All weights depend on time only, so the
+carrier is divergence-free. It is causal, retains the actual old state,
+and has `||b_policy||_infinity<=2M0` on EVERY available prefix:
+the u branch is active only while `M<2M0`, and the clipped head has the
+same bound. The existing occupation-pressure estimate therefore supplies
+the nonnegative carrier bank
+
+```text
+J_b(t)=C_D M0 ||u(t)||_2^2/nu^3,
+integral_0^S ||Y_b||_infinity<=J_b(0)-J_b(S).
+```
+
+This applies to the complete interacting fluid, not an independently
+decaying-parent model. It is an application of the already established
+bounded-carrier estimate. It does not pay Xi.
+
+For the constructed datum, take `0<t<ell0`. Then the head is just
+`heat(nu t)u0`, its clipping is inactive, and on strict inner balls
+`h=e3+O(t^N)` for every fixed N. Together with the actual speed onset,
+
+```text
+1-beta=3g^2 t^2+o(t^2),
+c(t,x)=3g^3 t^3 e3+o(t^3),
+-c.grad p/(sqrt(2)nu)=3g^4 t^3/(sqrt(2)nu)+o(t^3).
+```
+
+Let Xi be the FULL scalar history, with zero initial value on all R3,
+
+```text
+(partial_t+u.grad-nu Delta)Xi=-c.grad p/(sqrt(2)nu)-mu_delta.
+```
+
+The complete sink is of higher order on the inner ball. Transport and
+diffusion of the scalar source outside the initial core are retained.
+On this short smooth bounded-drift interval, a backward diffusion starting at the origin
+reaches the outside with probability at most
+`C exp[-c0/(nu t)]` for sufficiently small t. The global source is
+bounded on the fixed local prefix, so this exterior scalar contribution
+is smaller than every finite time power. Exterior pressure is already
+retained in the local coefficient g; its response is not discarded by
+this localization. Duhamel's formula thus gives
+
+```text
+Xi(t,0)=3g^4 t^4/(4sqrt(2)nu)+o(t^4)>0.
+```
+
+For any prescribed positive horizon and viscosity, the positive interval
+can be chosen below that horizon, ell0 and the actual local lifespan.
+There is no reset or discarded negative outside history. The construction
+does not need a viscosity tending to zero or a large-amplitude limit.
+
+### Identical unsigned resources do not determine the signed onset
+
+Choose `eta=-1/4` instead. If `R=diag(1,-1,-1)`, the initial fields obey
+`u_(-eta)(x)=-R u_eta(Rx)`. R is a proper rotation. They have the same
+initial speed, energy, unsigned Sobolev norms and integral of rho_delta
+for every delta. This initial-data relation is not a positive-viscosity
+time-reversal symmetry.
+
+The core pressure gradient and acceleration reverse. All initial
+maximizers now decelerate, so `M(t)=1-g t+o(t)<M0` initially.
+The policy then has `b_policy=u` everywhere, `c=0`, and the full scalar
+obeys `Xi<=0` by its actual maximum principle. Signed pressure and parent
+arrangement distinguish the two histories despite their matching
+unsigned original resources.
+
+This gives an exact boundary-information test. The two complete initial
+fluids agree on the entire core, including every local spatial jet, and
+have equal global energy and initial density mass. Their actual core
+accelerations are opposite. A summary of compatible NS histories using
+only that local velocity, vorticity, strain and unsigned global resources
+cannot reconstruct both evolutions. It must also retain the exterior's
+harmonic pressure response or information determining that response.
+The construction supplies this obligation without introducing a new
+abstract history formalism.
+
+At the same time, the pressure acceleration is curl-free. The actual
+homogeneous vorticity equation distinguishes it from externally supplied
+vorticity forcing. This initial pressure push does not establish that a
+forced singular pattern can be internally realized by unforced fluid.
+
+### Scope of the result and the unchanged global obligation
+
+This rules out universal inactivity of the specified bounded clipped
+short-lag history, even when the lag is the intrinsic `nu/M0^2`.
+It does not assert activation for an unclipped policy with a larger
+threshold A. If the old carrier is capped by 2A, their difference is
+capped by `2(A+M0)`. Its absolute pressure corrector is paid by
+`C_D(A+M0)E0/nu^3`, and the exact scalars differ by that carried corrector.
+Finiteness of their full history prices is therefore equivalent up to
+an original-data allowance; their signs need not be equivalent.
+
+The core's initial fourth-order activation concerns KINETIC
+redistribution. Its vorticity is flat to every finite time order, so this
+calculation must not be reported as renewed dangerous stretching.
+The source fluid supplies the pressure work and the unforced global
+kinetic-energy balance remains unchanged. No finite full-data payment,
+Q0 bound or global regularity theorem is refuted.
+
+The NS dilation rescales the prescribed horizon, lag and regularizer
+together. The scalar has weight two and its time-integrated positive
+maximum remains critical. This creates no infinite cascade or repeatable
+free reserve. The arbitrary-data signed geometric-history estimate on
+R3 and T3 remains open.
+
+`affine_core_pressure.py` checks divergence, the exact cross-source
+identity, the global speed inequality, Newtonian kernel derivatives,
+every Legendre source coefficient and boundary cancellation, the rotated
+initial-data relation, and the leading history algebra. Smooth profile
+construction, actual local NS evolution, norm differentiation, parabolic
+localization and the history conclusion are analytic, not Lean-certified.
+
+    python3 lean/navier-stokes/labs/affine_core_pressure.py

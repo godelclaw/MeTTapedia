@@ -190,6 +190,21 @@ production remains unpaid and contains the full NS problem on the
 scale-doubled subspace. These are analytic calculations with exact fixtures,
 not an arbitrary-data continuation bound or new Lean certification.
 
+The [affine-core pressure test](labs/README.md#a-constant-core-activates-a-bounded-short-lag-pressure-history)
+constructs smooth compactly supported whole-space initial data whose
+canonical pressure is affine throughout a constant-velocity core.
+For every fixed positive viscosity, the actual unforced flow initially
+accelerates there while its vorticity has zero initial time jets of every
+finite order. A bounded clipped lag carrier, with threshold equal to the
+original speed maximum, has a strictly positive fourth-order full-cost
+history even with the intrinsic lag. Reversing the signed arrangement preserves the
+original unsigned resources but makes that history nonpositive initially.
+This is a finite kinetic redistribution cost, not dangerous vorticity
+renewal. It does not assert activation for the older unclipped policy with
+a larger threshold. The clipped carrier has a paid original-data bank;
+the arbitrary-data remainder price is still open. The actual-history
+argument is analytic, with two independent exact pressure calculations.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
