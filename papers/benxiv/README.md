@@ -719,18 +719,26 @@ Haar factor is proved to cancel. Exact all-depth Schur elimination now
 retains every generated precision and conditional determinant at its
 changing volume, with inherited positivity. The actual Haar limit uses
 this full product; the genuine Gaussian integrals factor with their
-conditional normalizations. Recursive Fourier alias identification with
-the diagnostic, the determinant sign and volume-uniform relative
-finite-temperature errors remain separate obligations.
+conditional normalizations. The complete recursive Fourier dictionary is
+now proved: exactly sixteen aliases with their half-momentum phases,
+every conditional determinant and agreement with the initial cell Gram.
+The actual Haar limit uses that full product at compatible constant
+Cartan backgrounds, for each fixed finite volume and depth. A sign
+uniform over the required parameters and a relative finite-temperature
+error uniform in volume remain open.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference
 at side three, depth two and alpha=64/3 is in `(-11/250,-1/25)`, while the
-same alpha=4 case is in `(2/25,9/100)`. The hard Gaussian constraint retains
-its coarea Jacobian and has a negative correction as well. Identifying these
-coefficients with nonlinear Haar prefactors remains an analytic and formal
-obligation. These tests do not supply a nonlinear counterexample or a
-uniform positive theorem.
+same alpha=4 case is in `(2/25,9/100)`. The proved soft-kernel Haar/Fourier
+dictionary identifies both soft coefficients with actual Haar limits.
+The negative interval gives a computed obstruction to eventual
+identity-reference nonnegativity at alpha=64/3; the numerical inequality
+remains outside Lean and is an explicit premise in its formal consequence.
+This does not reject every positive alpha. The hard Gaussian constraint
+has a negative correction even with its linear coarea Jacobian; a nonlinear
+hard Haar coarea theorem remains separate. The positive alpha=4 value is
+not a uniform sign or finite-temperature theorem.
 
 The crux remains spatial control of discarded covariances and transported
 means under actual generated weak-coupling measures, followed by entrance at

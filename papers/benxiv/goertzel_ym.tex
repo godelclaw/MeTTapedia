@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -84,19 +84,22 @@ means retain their separate positive-cost exclusion. All ordered
 non-Abelian curvature and soft mismatches remain explicit; a quartic-only
 polar correction is false.
 
-The attained classical minimum and the absolute generated cost inherit
-the extensive comparison. All-center normalizer thresholds can be chosen
-before volume at fixed depth. At every fixed finite depth and flat retained field,
-the actual coupled Haar tangent identifies the order-one free-energy limit.
-On compatible constant Cartan backgrounds its neutral factor cancels, and
-Lean identifies the complete charged determinant ratio under the actual
-product Lebesgue measure. A positive depth-dependent Hessian bound precedes
-volume and flat holonomy. The identity-normalized comparison still needs
-volume-uniform relative entropy. A calibrated two-step Gaussian warning
-makes the determinant sign and its remaining multi-step Fourier identification substantive.
-Spatial estimates under the new conditional laws, weak-to-strong entrance,
-all-order closure and continuum construction are separate further steps.
-Earlier extraction audits and numerical diagnostics remain in appendices.
+The attained classical minimum and absolute generated cost inherit this
+comparison; all-center normalizer thresholds precede volume at fixed
+depth. The identity-normalized free energy also retains a fluctuation
+contribution. At compatible constant Cartan backgrounds, Lean identifies
+its actual Haar limit, at every fixed finite volume and depth, with the
+complete charged Fourier/Schur determinant product. All sixteen momentum
+aliases, their phases and every conditional determinant are retained.
+Verified interval arithmetic gives a negative two-step correction at
+$\alpha=64/3$ and a positive one at $\alpha=4$ on a side-three flat toron.
+These numerical inequalities are outside Lean. The first gives a computed
+obstruction to identity-reference nonnegativity at that calibration;
+it does not reject every positive $\alpha$. A volume-uniform relative
+finite-temperature estimate and a uniform sign for a viable calibration
+remain open. Spatial control under the new conditional laws,
+weak-to-strong entrance, all-order closure and continuum construction are
+separate further steps. Earlier audits and diagnostics remain in appendices.
 No continuum mass-gap theorem is claimed.
 \end{abstract}
 
@@ -2202,7 +2205,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2212,24 +2215,29 @@ log-determinant difference
  D_{2,64/3}=-0.0430305579389\ldots .
 \]
 The result is reproduced at $192$ and $256$ bits. The actual Haar tangent's
-neutral factor cancels exactly, and its complete real-space determinant
-ratio and all-depth Schur elimination are proved below. The displayed
-coefficient still needs its recursive Fourier alias identification. If this equality is proved, the
-actual density ratio tends to $e^{-D}>1$. Since
-$S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
-at this calibration, despite the zero leading variational limit.
-The actual finite-depth Haar tangent is identified in
-Theorem~\ref{thm:averaged-flat-haar}. Its identification with the
-displayed matrix coefficient remains a separate analytic and formal obligation.
+neutral factor cancels exactly. \ymlean{SU2WilsonAveragedAlias} now proves
+the complete finite Fourier/Schur dictionary, including the initial cell
+Gram, all sixteen aliases, their phases and every conditional determinant.
+Its \path{tendsto_calibrationCorrection} instantiates this actual side-three,
+two-step Haar limit without a numerical hypothesis. Therefore the certified
+interval gives a computed obstruction: the actual density ratio tends to
+$e^{-D}>1$, and the identity-normalized $G_{2,\beta}(V)$ is negative at
+arbitrarily large $\beta$. Since $S(V)=0$, this calibration cannot satisfy
+the proposed eventual nonnegative lower bound, despite its zero leading
+variational limit. The interval inequality itself remains program checked;
+\path{calibration_frequently_negative} keeps its negativity as an explicit
+premise in Lean. The actual finite-depth Haar limit is in
+Theorem~\ref{thm:averaged-flat-haar}.
 
 The same certified example at $\alpha=4$ instead gives
-$2/25<D_{2,4}<9/100$. Thus this test does not reject the kernel family.
-Taking the hard constraint at depth one, while retaining its linear coarea
-Jacobian, gives $-4/5<D_{1,\mathrm{hard}}<-3/5$ at $160$ and $224$ bits;
-that Jacobian does not remove this Gaussian correction. These are verified
-finite Gaussian calculations, not a nonlinear cheap-history family or a
-uniform nonlinear theorem. The source and adjacent result file give the
-complete calculation and its scope.
+$2/25<D_{2,4}<9/100$. Thus this test does not reject the kernel family,
+and that positive value is not a uniform sign theorem. Taking the hard
+constraint at depth one, while retaining its linear coarea Jacobian,
+gives $-4/5<D_{1,\mathrm{hard}}<-3/5$ at $160$ and $224$ bits.
+That separate Gaussian calculation does not yet identify a nonlinear hard
+Haar coarea limit. These computations supply neither a cheap curved
+classical history nor a uniform finite-temperature theorem. The source
+and adjacent result file give the complete calculation and its scope.
 
 \paragraph{Nonlinear curvature compatibility.}
 \ymlean{WilsonBianchi} uses the six actual cube plaquettes, parallel
@@ -3161,9 +3169,36 @@ fixed-volume Haar limit with the log ratio of these complete products.
 The reusable \ymprob{GaussianSchurComplement} also proves exact
 factorization of the genuine Gaussian integral into its conditional and
 Schur integrals, with their full normalizations.
-The numerical warning is a two-step calculation: its recursive Fourier
-alias identification, the determinant sign and uniform relative
-finite-temperature control remain open.
+
+\paragraph{The complete finite Fourier recursion.}
+\ymlean{SU2WilsonAveragedAlias} proves the missing identification for the
+actual compatible Cartan history. Let $K_\chi$ be its generated four-link
+Fourier symbol. For free cell edges $e=(\epsilon_e,\mu_e)$ and
+$f=(\epsilon_f,\mu_f)$, restriction to the actual free coordinates gives
+\[
+ \mathcal A_\psi(K)_{ef}
+  =\frac1{16}\sum_{\chi\circ 2=\psi}
+     \chi(\epsilon_e)\overline{\chi(\epsilon_f)}
+     (K_\chi)_{\mu_e\mu_f}.
+\]
+Here restriction of characters is along site doubling. Every coarse
+character has exactly sixteen fine extensions, explicitly enumerated by
+$p+L\epsilon$, with $\epsilon\in\{0,1\}^4$. Their half-momentum and
+corner phases are exact. With the full cell block $q_\psi$, the conditional
+and next generated symbols are
+\[
+ h_\psi=\mathcal A_\psi(K)+\alpha q_\psi^*q_\psi,\qquad
+ K'_\psi=\alpha I-\alpha^2q_\psi h_\psi^{-1}q_\psi^*.
+\]
+Along the actual Wilson family all conditional cell matrices are positive
+definite. The block, its adjoint and the conditional inverse transport each
+mode. Exact linear conjugacy gives $\det H=\prod_\psi\det h_\psi$;
+no momentum or normalization factor is discarded. The first conditional
+cell equals the existing one-step cell Gram. Iteration yields
+\path{chargedDeterminant_eq_symbolProduct} and the actual Haar limit
+\path{tendsto_generatedFreeEnergy_symbolProduct}, retaining every generated
+factor. The numerical determinant inequalities and a relative
+finite-temperature error uniform in volume remain separate.
 
 The proof uses local chart regularity, the global chord majorant and the
 exact logarithmic Haar Jacobian. Near a flat reference history, the actual
@@ -3176,9 +3211,10 @@ methods \cite{kirwin-laplace}; no volume-uniform convergence rate is inferred.
 Eventual nonnegative $G_{J,\beta}(V)$ therefore requires
 $\mathcal Z_{J,V}\leq\mathcal Z_{J,1}$. A reversed inequality gives negative
 actual free energy at arbitrarily large coupling. This is a proved test,
-not a supplied sign. The dictionary identifying the diagnostic matrix with
-the actual coupled Hessian integral, and volume-uniform relative
-finite-temperature errors, remain open.
+not a supplied sign. The finite Fourier dictionary is now proved.
+The side-three $\alpha=64/3$ interval calculation exhibits a computed
+violation at that calibration. A uniform sign for another positive
+$\alpha$ and volume-uniform relative finite-temperature errors remain open.
 
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
@@ -3509,7 +3545,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3b2eb0071}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/00b08612860e177c7c3959f4d95453f4e2c2c171/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{00b086128}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3543,7 +3579,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3699,7 +3735,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3783,9 +3819,18 @@ actual quadratic form. \ymlean{SU2WilsonAveragedSchur} proves
 retains every generated precision and conditional determinant. Its
 \path{historyPrecision_eliminated_posDef} proves inherited positivity.
 \ymprob{GaussianSchurComplement} proves \path{partition_fromBlocks}
-for the genuine complex Gaussian integral. These limits fix finite volume
-and depth first; the matching packets do not supply the recursive Fourier
-alias identification, determinant ordering or a uniform finite-temperature error.
+for the genuine complex Gaussian integral.
+\ymlean{SU2WilsonAveragedAlias} proves \path{aliasEquiv},
+\path{aliasMatrix_momentum}, \path{cellConditional_maxwell_eq_cellGram},
+\path{chargedDeterminant_eq_symbolProduct} and
+\path{tendsto_generatedFreeEnergy_symbolProduct}. These identify the exact
+all-depth finite Fourier product, with the explicit sixteen aliases and
+the correct initial cell Gram. \path{tendsto_calibrationCorrection}
+instantiates the side-three two-step toron; numerical negativity remains
+an explicit premise in \path{calibration_frequently_negative}.
+The limits fix finite volume and depth first. The numerical determinant
+inequalities are program checked, and the matching packets do not supply
+a sign uniform in volume and depth or a uniform finite-temperature error.
 \ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
 including all intermediate soft errors. \ymlean{SU2WilsonQuarticModes}
 proves \path{not_maxwell_upper_comparison}.
@@ -5237,7 +5282,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/00b08612860e177c7c3959f4d95453f4e2c2c171/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
