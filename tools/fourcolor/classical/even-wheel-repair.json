@@ -170,11 +170,24 @@
     "EvenWheelAttachmentReading.lean": "0b72ca80507dd2813a47498b3328b25538ad712f4eb6612d9f9dcd458b1a0919",
     "EvenWheelAmbientModel.lean": "6f4b6bbe34002e19abe301ea4af2adfdeed6bda89b202f93f5752e55a0e5139e",
     "EvenWheelNativeRepair.lean": "95bac945b5e2e83139429429a76b295c9ada67348fc5943862a5e56981f6b663",
-    "EvenWheelNativeConsumers.lean": "f3c263e38633c550fdc49f6926b7a6e6d77b14805eacc734a40769d6c30c890f"
+    "EvenWheelNativeConsumers.lean": "f3c263e38633c550fdc49f6926b7a6e6d77b14805eacc734a40769d6c30c890f",
+    "EvenWheelDartCarrier.lean": "675ac15eb663fcc95d512f0ab7a37a20fe911a3dc22f30d71a7509f43964e78a",
+    "EvenWheelHatPaths.lean": "307900301f1eb86838d0d5a23821347e68de39944fda7c5ec27eb91e912a98d5",
+    "EvenWheelExteriorConnected.lean": "1d9d22e44fd90c2c43acb49c9b72563941f4519c385fc1d3a3e61ba81b53fb3d",
+    "QuotientExteriorOrbits.lean": "d894816dd1b9b6b0ea1ed8b51c337456f00d47d848eddc4c3ed59dd3955164ef",
+    "TriangleRestrictionFaceCount.lean": "6fc82fe6b6b1bc29df0f5b76bc474bff3b638ee956ae4499d54bbb9318c2b851",
+    "EvenWheelCarrierConnected.lean": "b4edd8909416697ac18b8835166773908cb0bce964dbb3b45f7b369b10864de7",
+    "EulerFaithfulQuotient.lean": "a96a7be5abecd1ccf05dc9457cf9f6c61316be4d81635ee9aff128d95c15f2f5",
+    "EvenWheelFaceRank.lean": "0a1dc02969b015788ce6be64f0dae57e59416768a21f0fe65fa94069d2f08680",
+    "QuotientRegionCounts.lean": "d220084f86ec10850aed4aec739ca0a82eded2503665cc63aaa40395059fa1e2",
+    "EvenWheelCarrierPlanar.lean": "e60f6f125dd7f84cc43780a777075a0a29f9872137c071789efe1a4ca7172fa6",
+    "QuotientDartColoring.lean": "ee63cd4240824083c17b33bd299b5d4d7c33f8fa4dde92b19794b956f43f0439",
+    "EvenWheelCarrierRepair.lean": "dcfeb55335de16a28a795b56bb15aa244f94e588ad7f29af8bfb9a99e640eb4f",
+    "EvenWheelCarrierConsumers.lean": "cbcbfa5aa66b4dde0982e347a2daf8dd6cfcfe7120a6a039655ad3145cc943f4"
   },
   "catalogue_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
   "provenance": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225\u2013236, pp.231\u2013232; Robertson\u2013Sanders\u2013Seymour\u2013Thomas; Gonthier/Werner; Chris Emery.",
   "primary_source": "https://doi.org/10.2307/2370527",
-  "scope": "Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry now supplies all attachment and independent-hat guards for the explicit matched degree-five/six profile. Uniform admissible planar-quotient transport and classical integration remain open.",
+  "scope": "Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry supplies the matched profile guards, a faithful planar carrier, strict dart descent and complete joint colouring reconstruction. The source-level R019 bridge is program-checked; its classical exclusion integration remains open.",
   "independent_dependencies_removed": 0
 }

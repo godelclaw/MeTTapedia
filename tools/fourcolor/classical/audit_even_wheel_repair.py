@@ -152,11 +152,18 @@ def replay(configurations):
             ['EvenWheelListRepair.lean','EvenWheelJointRepair.lean','EvenWheelConsumers.lean',
              'InducedFiveCycleFilling.lean','EvenWheelIndependentHats.lean',
              'EvenWheelAttachmentReading.lean','EvenWheelAmbientModel.lean',
-             'EvenWheelNativeRepair.lean','EvenWheelNativeConsumers.lean']},
+             'EvenWheelNativeRepair.lean','EvenWheelNativeConsumers.lean',
+             'EvenWheelDartCarrier.lean','EvenWheelHatPaths.lean',
+             'EvenWheelExteriorConnected.lean','QuotientExteriorOrbits.lean',
+             'TriangleRestrictionFaceCount.lean','EvenWheelCarrierConnected.lean',
+             'EulerFaithfulQuotient.lean','EvenWheelFaceRank.lean',
+             'QuotientRegionCounts.lean','EvenWheelCarrierPlanar.lean',
+             'QuotientDartColoring.lean','EvenWheelCarrierRepair.lean',
+             'EvenWheelCarrierConsumers.lean']},
         catalogue_sha256=sha256(data).hexdigest(),
         provenance='Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225–236, pp.231–232; Robertson–Sanders–Seymour–Thomas; Gonthier/Werner; Chris Emery.',
         primary_source='https://doi.org/10.2307/2370527',
-        scope='Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry now supplies all attachment and independent-hat guards for the explicit matched degree-five/six profile. Uniform admissible planar-quotient transport and classical integration remain open.',
+        scope='Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry supplies the matched profile guards, a faithful planar carrier, strict dart descent and complete joint colouring reconstruction. The source-level R019 bridge is program-checked; its classical exclusion integration remains open.',
         independent_dependencies_removed=0)
 
 

@@ -1,4 +1,5 @@
 import MettapediaFourColor.EvenWheelCarrierConnected
+import MettapediaFourColor.EvenWheelCarrierRepair
 
 /-!
 # Two native consumers of connected retained-dart geometry
@@ -61,6 +62,35 @@ theorem eight (d : (graph original minimal).Dart)
       (Eight.profile original minimal d given) (by decide +kernel),
     EvenWheelCarrierConnected.label_surjective original minimal d degree Eight.pairs
       (Eight.profile original minimal d given)⟩
+
+theorem six_reduction (d : (graph original minimal).Dart)
+    (degree : (graph original minimal).degree d.fst = 6)
+    (given : ∀ i : EvenWheelBoundaryReading.Index 1,
+      (graph original minimal).degree (petal original minimal d i) =
+        if i.val < 2 then 5 else 6) :
+    Hypermap.PlanarBridgelessPlainPrecubic
+      (EvenWheelDartCarrier.carrier original minimal d degree Six.pairs
+        (Six.profile original minimal d given)).dual ∧
+    ¬ (EvenWheelDartCarrier.carrier original minimal d degree Six.pairs
+      (Six.profile original minimal d given)).dual.FourColorable ∧
+    Nat.card (EvenWheelCarrierConnected.Dart original minimal d degree Six.pairs
+      (Six.profile original minimal d given)) < Nat.card (graph original minimal).Dart :=
+  EvenWheelCarrierRepair.smaller_counterexample original minimal d degree Six.pairs
+    (Six.profile original minimal d given) (by decide +kernel) (by decide +kernel)
+
+theorem eight_reduction (d : (graph original minimal).Dart)
+    (degree : (graph original minimal).degree d.fst = 8)
+    (given : ∀ i : EvenWheelBoundaryReading.Index 3,
+      (graph original minimal).degree (petal original minimal d i) = 6) :
+    Hypermap.PlanarBridgelessPlainPrecubic
+      (EvenWheelDartCarrier.carrier original minimal d degree Eight.pairs
+        (Eight.profile original minimal d given)).dual ∧
+    ¬ (EvenWheelDartCarrier.carrier original minimal d degree Eight.pairs
+      (Eight.profile original minimal d given)).dual.FourColorable ∧
+    Nat.card (EvenWheelCarrierConnected.Dart original minimal d degree Eight.pairs
+      (Eight.profile original minimal d given)) < Nat.card (graph original minimal).Dart :=
+  EvenWheelCarrierRepair.smaller_counterexample original minimal d degree Eight.pairs
+    (Eight.profile original minimal d given) (by decide +kernel) (by decide +kernel)
 
 end
 end FourColor.EvenWheelCarrierConsumers

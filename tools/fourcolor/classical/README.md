@@ -6609,11 +6609,10 @@ is involved.
 The replay receipt also scans the 633 prescribed source cores for this
 exact matched degree profile, including occurrences inside larger cores.
 It finds **R019** alone. That is recognition data, and its complete disk
-bridge remains program-checked. The remaining induction obligation is to
-realize the quotient as a strictly smaller admissible planar map, retaining
-its actual dart incidences and handling internal loops correctly. Neither
-quotient colourability nor a classical certificate elimination is claimed.
-The ledger remains **633 / 629 / 32**.
+bridge remains program-checked. The native planar smaller-map construction
+and reconstruction are now proved below. The occurrence bridge to the
+classical R019 exclusion still needs integration; no classical certificate
+elimination is claimed. The ledger remains **633 / 629 / 32**.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6672,9 +6671,9 @@ The exact conclusion is connectedness of the graph induced by vertices
 whose quotient label is not the contracted label. It holds for every
 matched degree-five/six profile, without an evenness restriction. The
 degree-six and degree-eight consumers both apply the same proof.
-This exterior result is used below to establish carrier connectedness.
-The Euler count bound still needs to be established before the Euler
-theorem can be applied. No independent certificate is removed.
+This exterior result supplies carrier connectedness below. The Euler
+count bound is supplied by the connected-side face-rank argument. No
+independent certificate is removed by the exterior result alone.
 
 The twenty-three-root `EvenWheelExteriorAudit` checks that both consumers
 retain the actual hat paths, shared free vertices and ambient connectedness,
@@ -6709,10 +6708,10 @@ faces plus completely removed faces equal the original faces. The native
 carrier consumes this same law, with no face enumeration.
 
 The fourteen-root `EvenWheelCarrierAudit` checks the two native consumers,
-the first-return reuse and the one-sided Euler argument. The remaining
-topological obligation is the native Euler count bound. Induction colour
-supply and the classical R019 integration remain open, so the ledger stays
-**633 / 629 / 32**, with no new certificate dependency removed.
+the first-return reuse and the one-sided Euler argument. The native Euler
+count bound and witness reconstruction are supplied below. The classical
+R019 integration remains open, so the ledger stays **633 / 629 / 32**, with
+no new certificate dependency removed.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6721,4 +6720,61 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules QuotientExteriorOrbits TriangleRestrictionFaceCount \
     EvenWheelCarrierConnected EvenWheelCarrierConsumers \
     EulerFaithfulQuotient EvenWheelCarrierAudit
+```
+
+
+The native smaller-map geometry is now closed in
+`EvenWheelCarrierPlanar.planar_and_faithful`. The collapsed region `K` is
+connected. `EvenWheelFaceRank` identifies its internal faces with the
+completely removed facial orbits, and consumes the existing connected-side
+cycle-space theorem:
+
+```text
+internal faces of K + vertices of K ≤ internal edges of K + 1.
+```
+
+`QuotientRegionCounts` supplies the exact vertex and edge partitions.
+Together with the first-return face partition and the original sphere's
+Euler equation, this proves the required Euler lower bound. Carrier
+connectedness and label occurrence then imply planarity and exactly one
+node orbit per quotient label. Circumference, retained-hat degrees and
+exterior size are unrestricted within the stated profile.
+
+`QuotientDartColoring.coloring_dart` retains every supplied dart colour
+when descending to the literal quotient graph.
+`EvenWheelCarrierRepair.reconstruct` composes that transport with the
+uniform list repair. Its conclusion retains one complete quotient
+colouring, one complete reconstructed colouring, agreement at every
+surviving dart and agreement over the whole exterior.
+
+`smaller_admissible` proves that the smaller dual is planar, bridgeless,
+plain and precubic, with strictly fewer actual darts.
+`smaller_counterexample` carries non-colourability through reconstruction;
+`exclude_of_reference_minimal` therefore excludes the profile whenever the
+classical dart-minimal domain has been supplied. The degree-six one-pair
+and degree-eight all-hexagon consumers use the same reduction argument.
+These are consumers of Franklin's reconstruction mechanism, with its
+geometric and representation obligations supplied explicitly.
+
+The twenty-six-root `EvenWheelReductionAudit` checks that both reductions
+use the common list proof, actual exterior paths, faithful node labels,
+connected-side rank theorem, exact colouring transport and strict descent.
+It excludes the complete theorem, original configuration certificates and
+bulk repair data, and permits only the standard axioms.
+
+The family is supplied **when the native map has the displayed matched
+profile**. A theorem that every relevant map supplies such a profile is
+not claimed. The R019 source bridge remains program-checked; wiring its
+occurrence into the classical exclusion and auditing the removed
+certificate is the next integration obligation. The measured potential is
+one additional original certificate, and the number actually removed is
+still zero.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules EvenWheelFaceRank QuotientRegionCounts EvenWheelCarrierPlanar \
+    QuotientDartColoring EvenWheelCarrierRepair EvenWheelCarrierConsumers \
+    EvenWheelReductionAudit
 ```
