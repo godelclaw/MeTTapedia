@@ -2007,6 +2007,22 @@ most `N`. The attained minimum and absolute generated cost divided by
 positive beta inherit the bound. The exact packet is
 `currentYangMillsAveragedExtensiveHistory_packet`.
 
+[SU2WilsonAveragedEntropy.lean](SU2WilsonAveragedEntropy.lean) pays the
+actual kernel-normalizer correction by curvature for every path mean,
+including zero. Put `A(s)=1024*(16+2*kernelCorrection s)` and
+`R_0=1`, `R_(j+1)=1+(1+1/kappa(alpha))*R_j`. For `alpha>0`, `epsilon>0`
+and fixed depth, its explicit `normalizerThreshold alpha epsilon j`
+precedes every volume, retained field and actual history. Above it,
+
+```
+beta*H_alpha <= actualHistoryCost <= beta*(1+epsilon)*H_alpha
+```
+
+`relativeDensity_classical_sandwich` integrates this comparison against
+the actual product Haar measure. The depth-dependent `R_j` is explicit;
+no bound independent of depth is claimed for it. These estimates retain
+all normalizers and do not cancel the identity-reference vacuum entropy.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
