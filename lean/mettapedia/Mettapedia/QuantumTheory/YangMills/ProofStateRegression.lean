@@ -802,6 +802,19 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedStiffness.generatedConditional_inverse_le
 #check currentYangMillsAveragedStiffness_packet
 
+#check Mettapedia.ProbabilityTheory.FiniteRangeResolvent.inverse_entry_geometric
+#check Mettapedia.ProbabilityTheory.FiniteRangeResolvent.inverse_entry_exponential
+#check SU2WilsonAveragedResolvent.penalty_mass_upper
+#check SU2WilsonAveragedResolvent.gram_upper
+#check SU2WilsonAveragedResolvent.gram_lower
+#check SU2WilsonAveragedResolvent.rowMatrix_zero
+#check SU2WilsonAveragedResolvent.gramMatrix_range
+#check SU2WilsonAveragedResolvent.jointDecayFactor_bounds
+#check SU2WilsonAveragedResolvent.jointDecayRate_pos
+#check SU2WilsonAveragedResolvent.gram_inverse_geometric
+#check SU2WilsonAveragedResolvent.gram_inverse_exponential
+#check currentYangMillsAveragedSpatialInverse_packet
+
 #check SU2WilsonAveragedPressure.historyPenalty_noise_upper
 #check SU2WilsonAveragedPressure.historyAction_noise_upper
 #check SU2WilsonAveragedPressure.noiseMultiplicity_eq

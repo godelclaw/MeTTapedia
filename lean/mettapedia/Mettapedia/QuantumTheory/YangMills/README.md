@@ -2218,6 +2218,24 @@ do not choose a Gaussian color convention, order background determinants,
 or prove nonlinear spatial covariance decay. The complete joint-history
 coordinate bound retains its earlier explicit depth dependence.
 
+[SU2WilsonAveragedResolvent.lean](SU2WilsonAveragedResolvent.lean) proves
+spatial inverse decay for the full coupled charged tangent. The actual
+upper quadratic rate is `C(alpha)=24+5*alpha/2`, independent of volume,
+depth and compatible Cartan roots. Every mismatch is retained and paid by
+a telescoping mass bound. The lower rate is
+`gamma(alpha,j)=4*fixedNoiseRate(alpha,j)/pi^2`, with depth dependence.
+Independent coordinates are placed in their ancestor cells using the
+existing coarse torus circle sup pseudometric. Actual row supports have
+radius two, so the joint Gram matrix has range four. Put
+`q=C/(C+gamma)` and `eta=-log(q)/4`. Before every volume and compatible
+Cartan family, `gamma>0`, `0<q<1`, and
+`norm(M^-1[i,k]) <= exp(-eta*dist(origin(i),origin(k)))/(gamma*q)`.
+The bound includes coincident coordinates. It is an inverse-matrix
+estimate for the exact joint Haar tangent; its spatial rate depends on
+depth. It does not assert nonlinear conditional covariance decay,
+determinant ordering or curvature-relative finite-temperature entropy.
+The generic argument is `ProbabilityTheory/FiniteRangeResolvent.lean`.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
