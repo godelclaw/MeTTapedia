@@ -92,6 +92,12 @@ zero generated carrier does not give a zero-cost extension. This partial
 payment is analytic with exact fixtures, not a new Lean-certified regularity
 theorem.
 
+The [growing-peak test](labs/README.md#growing-vorticity-peaks-and-the-recent-history-cap)
+retains an actual increasing global vorticity maximum. Generated pressure
+work there still needs an allowance when its complete history is retained.
+The original-data lag caps the leading activation in this short-time test;
+controlling the subsequent change of the nonlinear source remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
