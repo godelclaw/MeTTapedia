@@ -19,6 +19,12 @@ Thus the support radius in original lattice units is less than two,
 independently of volume and depth. These exact geometric and cost
 identities do not supply the still-required local coercivity inequality
 or the identity-reference relative Haar entropy estimate.
+
+The positive cubic-payment operator `polarCubicPull` has norm at most
+`2^40` on weights between zero and one. Its fine curvature lies within
+six fine steps of an actual coarse support. Paths, six-plaquette link
+shares and eight-face gauge-comparison neighborhoods remain explicit.
+The nonlinear weighted estimate is in `SU2WilsonAveragedLocalStability`.
 -/
 
 set_option autoImplicit false
@@ -31,6 +37,18 @@ namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
 open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
 open SU2WilsonAveragedClassical SU2WilsonAveragedPaths SU2WilsonAveragedCurvature SU2WilsonAveragedDissipation
 open SU2WilsonBlockIntegration
+
+lemma sum_fiber_mul {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (f : ι → κ) (a : ι → ℝ) (v : κ → ℝ) :
+    (∑k : κ,(∑i : ι,if f i=k then a i else 0)*v k)=∑i : ι,a i*v (f i) := by
+  simp only [sum_mul,ite_mul,zero_mul]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro i _
+  have he (k : κ) : (if f i=k then a i*v k else 0)=(if k=f i then a i*v k else 0) := by
+    by_cases h:k=f i <;> simp [h,eq_comm]
+  simp_rw [he]
+  simp only [sum_ite_eq',mem_univ,ite_true]
 
 /-- Positive adjoint of the actual four-face rectangle stencil. -/
 def rectanglePull {n : ℕ} (w : Plaquette 4 n → ℝ) (q : Plaquette 4 (doubleIndex n)) : ℝ :=
@@ -450,5 +468,308 @@ theorem rooted_history_cost_partition (n j : ℕ) (α : ℝ)
     (∑p : Plaquette 4 n,localizedHistoryAction n j α (rootWeight p) V h)=
       SU2WilsonAveragedLaplace.historyAction n j α (V,h) :=
   localizedHistoryAction_partition n j α rootWeight rootWeight_partition V h
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAveragedClassical SU2WilsonAveragedPaths SU2WilsonAveragedCurvature SU2WilsonAveragedDissipation
+open SU2WilsonBlockIntegration WilsonBlockGauge
+
+def pathStraightLink {n : ℕ} (l : Link 4 n) (b : PathIndex) (i : Fin 2) : Link 4 (doubleIndex n) :=
+  if i=0 then (MaxwellAveragedBlock.cellPoint l.1 b,l.2)
+  else (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)
+
+def pathLinkPull {n : ℕ} (a : Link 4 n → ℝ) (e : Link 4 (doubleIndex n)) : ℝ :=
+  ∑l : Link 4 n,∑b : PathIndex,∑i : Fin 2,if pathStraightLink l b i=e then a l else 0
+
+lemma pathLinkPull_pairing {n : ℕ} (a : Link 4 n → ℝ) (v : Link 4 (doubleIndex n) → ℝ) :
+    (∑e,pathLinkPull a e*v e)=∑l : Link 4 n,∑b : PathIndex,
+      a l*(v (MaxwellAveragedBlock.cellPoint l.1 b,l.2)+v (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)) := by
+  have h:=sum_fiber_mul
+    (fun t : (Link 4 n×PathIndex)×Fin 2=>pathStraightLink t.1.1 t.1.2 t.2)
+    (fun t=>a t.1.1) v
+  simp only [Fintype.sum_prod_type,Fin.sum_univ_two,pathStraightLink,ite_true,
+    show (1 : Fin 2)≠0 from by decide,ite_false,←mul_add] at h
+  simpa only [pathLinkPull,Fintype.sum_prod_type,Fin.sum_univ_two,pathStraightLink,ite_true,
+    show (1 : Fin 2)≠0 from by decide,ite_false,←mul_add] using h
+
+lemma sum_pathStraight_links {n : ℕ} (v : Link 4 (doubleIndex n) → ℝ) :
+    (∑l : Link 4 n,∑b : PathIndex,
+      (v (MaxwellAveragedBlock.cellPoint l.1 b,l.2)+v (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)))=
+      2*∑e,v e := by
+  have hfirst : (∑l : Link 4 n,∑b : PathIndex,v (MaxwellAveragedBlock.cellPoint l.1 b,l.2))=∑e,v e := by
+    simp only [Fintype.sum_prod_type]
+    rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Fin 4)))]
+    apply sum_congr rfl
+    intro μ _
+    exact MaxwellAveragedBlock.sum_cells (fun z=>v (z,μ))
+  have hsecond : (∑l : Link 4 n,∑b : PathIndex,v (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))=∑e,v e := by
+    simp only [Fintype.sum_prod_type]
+    rw [sum_comm,sum_comm (s:=univ) (t:=(univ : Finset (Fin 4)))]
+    apply sum_congr rfl
+    intro μ _
+    exact MaxwellAveragedBlock.sum_cells_shift (fun z=>v (z,μ)) (step μ)
+  simp only [sum_add_distrib]
+  rw [hfirst,hsecond]
+  ring
+
+lemma pathLinkPull_one {n : ℕ} (e : Link 4 (doubleIndex n)) :
+    pathLinkPull (fun _ : Link 4 n=>(1:ℝ)) e=2 := by
+  have h:=sum_pathStraight_links (fun f : Link 4 (doubleIndex n)=>if f=e then (1:ℝ) else 0)
+  simp only [sum_ite_eq',mem_univ,ite_true] at h
+  unfold pathLinkPull
+  simp only [Fin.sum_univ_two,pathStraightLink,ite_true,show (1 : Fin 2)≠0 from by decide,ite_false]
+  simpa only [mul_one] using h
+
+lemma pathLinkPull_nonneg {n : ℕ} {a : Link 4 n → ℝ} (ha : ∀l,0≤a l)
+    (e : Link 4 (doubleIndex n)) : 0≤pathLinkPull a e :=
+  sum_nonneg (fun l _=>sum_nonneg (fun _ _=>sum_nonneg (fun _ _=>by split_ifs;exact ha l;exact le_rfl)))
+
+lemma pathLinkPull_mono {n : ℕ} {a b : Link 4 n → ℝ} (h : ∀l,a l≤b l)
+    (e : Link 4 (doubleIndex n)) : pathLinkPull a e≤pathLinkPull b e := by
+  apply sum_le_sum
+  intro l _
+  apply sum_le_sum
+  intro c _
+  apply sum_le_sum
+  intro i _
+  split_ifs
+  · exact h l
+  · rfl
+
+lemma pathLinkPull_const {n : ℕ} (c : ℝ) (e : Link 4 (doubleIndex n)) :
+    pathLinkPull (fun _ : Link 4 n=>c) e=2*c := by
+  have he (l : Link 4 n) (b : PathIndex) (i : Fin 2) :
+      (if pathStraightLink l b i=e then c else 0)=
+      c*(if pathStraightLink l b i=e then (1:ℝ) else 0) := by split_ifs <;> ring
+  unfold pathLinkPull
+  simp_rw [he,←mul_sum]
+  have h:=pathLinkPull_one e
+  unfold pathLinkPull at h
+  rw [h]
+  ring
+
+lemma pathLinkPull_le {n : ℕ} {a : Link 4 n → ℝ} {c : ℝ} (ha : ∀l,a l≤c)
+    (e : Link 4 (doubleIndex n)) : pathLinkPull a e≤2*c := by
+  simpa only [pathLinkPull_const] using pathLinkPull_mono ha e
+
+def neighborhoodPull {n : ℕ} (a : Link 4 (doubleIndex n) → ℝ)
+    (q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  ∑e : Link 4 (doubleIndex n),if q∈linkNeighborhood e then a e else 0
+
+lemma neighborhoodPull_pairing {n : ℕ} (a : Link 4 (doubleIndex n) → ℝ)
+    (v : Plaquette 4 (doubleIndex n) → ℝ) :
+    (∑q,neighborhoodPull a q*v q)=∑e : Link 4 (doubleIndex n),a e*∑q∈linkNeighborhood e,v q := by
+  simp only [neighborhoodPull,sum_mul,ite_mul,zero_mul]
+  rw [sum_comm]
+  apply sum_congr rfl
+  intro e _
+  rw [←sum_filter]
+  have he : (univ.filter (fun q : Plaquette 4 (doubleIndex n)=>q∈linkNeighborhood e))=linkNeighborhood e := by ext q;simp
+  rw [he,←mul_sum]
+
+lemma neighborhoodPull_nonneg {n : ℕ} {a : Link 4 (doubleIndex n) → ℝ} (ha : ∀e,0≤a e)
+    (q : Plaquette 4 (doubleIndex n)) : 0≤neighborhoodPull a q :=
+  sum_nonneg (fun e _=>by split_ifs;exact ha e;exact le_rfl)
+
+lemma neighborhoodPull_one_le {n : ℕ} (q : Plaquette 4 (doubleIndex n)) :
+    neighborhoodPull (fun _ : Link 4 (doubleIndex n)=>(1:ℝ)) q≤512 := by
+  have h:=sum_linkNeighborhood_le (fun p : Plaquette 4 (doubleIndex n)=>if p=q then (1:ℝ) else 0)
+    (fun _=>by split_ifs <;> norm_num)
+  simp only [sum_ite_eq',mem_univ,ite_true] at h
+  simpa only [neighborhoodPull,mul_one] using h
+
+lemma neighborhoodPull_mono {n : ℕ} {a b : Link 4 (doubleIndex n) → ℝ} (h : ∀e,a e≤b e)
+    (q : Plaquette 4 (doubleIndex n)) : neighborhoodPull a q≤neighborhoodPull b q := by
+  apply sum_le_sum
+  intro e _
+  split_ifs
+  · exact h e
+  · rfl
+
+lemma neighborhoodPull_const {n : ℕ} (c : ℝ) (q : Plaquette 4 (doubleIndex n)) :
+    neighborhoodPull (fun _ : Link 4 (doubleIndex n)=>c) q=
+      c*neighborhoodPull (fun _ : Link 4 (doubleIndex n)=>(1:ℝ)) q := by
+  unfold neighborhoodPull
+  rw [mul_sum]
+  apply sum_congr rfl
+  intro e _
+  split_ifs <;> ring
+
+lemma neighborhoodPull_le {n : ℕ} {a : Link 4 (doubleIndex n) → ℝ} {c : ℝ}
+    (hc : 0≤c) (ha : ∀e,a e≤c) (q : Plaquette 4 (doubleIndex n)) : neighborhoodPull a q≤512*c := by
+  have h:=neighborhoodPull_mono ha q
+  rw [neighborhoodPull_const] at h
+  have h1:=mul_le_mul_of_nonneg_left (neighborhoodPull_one_le q) hc
+  linarith only [h,h1]
+
+lemma linkShare_mono {n : ℕ} {a b : Plaquette 4 n → ℝ} (h : ∀p,a p≤b p)
+    (l : Link 4 n) : linkShare a l≤linkShare b l := by
+  apply mul_le_mul_of_nonneg_left _ (by norm_num)
+  apply sum_le_sum
+  intro p _
+  apply sum_le_sum
+  intro i _
+  split_ifs
+  · exact h p
+  · rfl
+
+lemma linkShare_le_one {n : ℕ} {a : Plaquette 4 n → ℝ} (h : ∀p,a p≤1)
+    (l : Link 4 n) : linkShare a l≤1 := by
+  simpa only [linkShare_one] using linkShare_mono h l
+
+def polarCubicPull {n : ℕ} (w : Plaquette 4 n → ℝ) (q : Plaquette 4 (doubleIndex n)) : ℝ :=
+  4096*rectanglePull w q+603979776*neighborhoodPull (pathLinkPull (linkShare w)) q
+
+lemma polarCubicPull_nonneg {n : ℕ} {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    (q : Plaquette 4 (doubleIndex n)) : 0≤polarCubicPull w q := by
+  exact add_nonneg (mul_nonneg (by norm_num) (rectanglePull_nonneg hw q))
+    (mul_nonneg (by norm_num) (neighborhoodPull_nonneg (pathLinkPull_nonneg (linkShare_nonneg hw)) q))
+
+lemma polarCubicPull_le {n : ℕ} {w : Plaquette 4 n → ℝ}
+    (hw0 : ∀p,0≤w p) (hw1 : ∀p,w p≤1) (q : Plaquette 4 (doubleIndex n)) :
+    polarCubicPull w q≤1099511627776 := by
+  have hr:=(rectanglePull_bounds hw0 hw1 q).2
+  have hpath (e : Link 4 (doubleIndex n)) : pathLinkPull (linkShare w) e≤2 := by
+    simpa only [mul_one] using pathLinkPull_le (linkShare_le_one hw1) e
+  have hp:=neighborhoodPull_le (by norm_num : (0:ℝ)≤2) hpath q
+  unfold polarCubicPull
+  linarith only [hr,hp]
+
+lemma linkShare_pairing {n : ℕ} (w : Plaquette 4 n → ℝ) (v : Link 4 n → ℝ) :
+    (∑l,linkShare w l*v l)=(1/6:ℝ)*∑p : Plaquette 4 n,w p*∑i : Fin 4,v (linkAt p i) := by
+  have h:=sum_fiber_mul (fun t : Plaquette 4 n×Fin 4=>linkAt t.1 t.2) (fun t=>w t.1) v
+  have h' : (∑l : Link 4 n,(∑p : Plaquette 4 n,∑i : Fin 4,if linkAt p i=l then w p else 0)*v l)=
+      ∑p : Plaquette 4 n,∑i : Fin 4,w p*v (linkAt p i) := by
+    simpa only [Fintype.sum_prod_type] using h
+  calc
+    _=(1/6:ℝ)*(∑l : Link 4 n,(∑p : Plaquette 4 n,∑i : Fin 4,if linkAt p i=l then w p else 0)*v l) := by
+      simp only [linkShare,mul_assoc,←mul_sum]
+    _=(1/6:ℝ)*(∑p : Plaquette 4 n,∑i : Fin 4,w p*v (linkAt p i)) := congrArg ((1/6:ℝ)*·) h'
+    _=_ := by simp only [←mul_sum]
+
+lemma weighted_sum_mul_bound {ι : Type*} [Fintype ι] (a f g : ι → ℝ) (c : ℝ)
+    (ha : ∀i,0≤a i) (h : ∀i,f i≤c*g i) :
+    (∑i,a i*f i)≤c*∑i,a i*g i := by
+  calc
+    _≤∑i,a i*(c*g i) := sum_le_sum (fun i _=>mul_le_mul_of_nonneg_left (h i) (ha i))
+    _=∑i,c*(a i*g i) := sum_congr rfl (fun _ _=>by ring)
+    _=_ := (mul_sum _ _ _).symm
+
+lemma step_base_dist_le {n : ℕ} (x : Site 4 n) (a μ ν : Fin 4) :
+    dist ((x+step a,μ) : Link 4 n) (x,ν)≤1 := by
+  rw [dist_link_eq]
+  apply (dist_pi_le_iff (by norm_num : (0:ℝ)≤1)).mpr
+  intro k
+  apply dist_coordinateCircle_le_one (x:=x k) _ (Or.inl rfl)
+  by_cases hk : k=a
+  · right;simp [step,hk]
+  · left;simp [step,hk]
+
+lemma plaquette_anchor_link_dist_le {n : ℕ} (p : Plaquette 4 n) (i : Fin 4) :
+    dist (blockEdge (linkAt p i) 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤2 := by
+  have h : dist (linkAt p i) (linkAt p 0)≤1 :=
+    (Mettapedia.Combinatorics.PolymerGas.dist_le_polymerDiam
+      (mem_image.mpr ⟨i,mem_univ _,rfl⟩) (mem_image.mpr ⟨0,mem_univ _,rfl⟩)).trans (diam_support_le p)
+  have hs:=mul_le_mul_of_nonneg_left h (by norm_num : (0:ℝ)≤2)
+  rw [←dist_blockEdge_zero] at hs
+  have hd : dist (blockEdge (linkAt p i) 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))=
+      dist (blockEdge (linkAt p i) 0) (blockEdge (linkAt p 0) 0) := by
+    simp only [blockEdge_zero]
+    rfl
+  rw [hd]
+  simpa only [mul_one] using hs
+
+lemma cell_path_link_dist_le {n : ℕ} (p : Plaquette 4 n) (i : Fin 4) (b : PathIndex) :
+    dist ((MaxwellAveragedBlock.cellPoint (linkAt p i).1 b,(linkAt p i).2) : Link 4 (doubleIndex n))
+      (doubleSite p.1,0)≤3 := by
+  have h1:=cellPoint_base_dist_le (linkAt p i).1 b (linkAt p i).2 (linkAt p i).2
+  have h2:=plaquette_anchor_link_dist_le p i
+  have h1' : dist ((MaxwellAveragedBlock.cellPoint (linkAt p i).1 b,(linkAt p i).2) : Link 4 (doubleIndex n))
+      (blockEdge (linkAt p i) 0)≤1 := by simpa only [blockEdge_zero] using h1
+  exact (dist_triangle _ (blockEdge (linkAt p i) 0) _).trans (by linarith only [h1',h2])
+
+lemma cell_next_path_link_dist_le {n : ℕ} (p : Plaquette 4 n) (i : Fin 4) (b : PathIndex) :
+    dist ((MaxwellAveragedBlock.cellPoint (linkAt p i).1 b+step (linkAt p i).2,(linkAt p i).2) : Link 4 (doubleIndex n))
+      (doubleSite p.1,0)≤4 := by
+  have h1:=step_base_dist_le (MaxwellAveragedBlock.cellPoint (linkAt p i).1 b)
+    (linkAt p i).2 (linkAt p i).2 (linkAt p i).2
+  have h2:=cell_path_link_dist_le p i b
+  exact (dist_triangle _ (MaxwellAveragedBlock.cellPoint (linkAt p i).1 b,(linkAt p i).2) _).trans
+    (by linarith only [h1,h2])
+
+lemma linkShare_pos_parent {n : ℕ} {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    (l : Link 4 n) (hl : 0<linkShare w l) : ∃p i,0<w p ∧ linkAt p i=l := by
+  have ht (p : Plaquette 4 n) (i : Fin 4) : 0≤(if linkAt p i=l then w p else 0) := by
+    split_ifs;exact hw p;exact le_rfl
+  have hs : 0<(∑p : Plaquette 4 n,∑i : Fin 4,if linkAt p i=l then w p else 0) := by
+    unfold linkShare at hl
+    linarith only [hl]
+  obtain ⟨p,_,hp⟩:=(sum_pos_iff_of_nonneg (fun p _=>sum_nonneg (fun i _=>ht p i))).mp hs
+  obtain ⟨i,_,hi⟩:=(sum_pos_iff_of_nonneg (fun i _=>ht p i)).mp hp
+  split_ifs at hi with he
+  · exact ⟨p,i,hi,he⟩
+  · exact (lt_irrefl _ hi).elim
+
+lemma pathLinkPull_pos_parent {n : ℕ} {a : Link 4 n → ℝ} (ha : ∀l,0≤a l)
+    (e : Link 4 (doubleIndex n)) (he : 0<pathLinkPull a e) :
+    ∃l b i,0<a l ∧ pathStraightLink l b i=e := by
+  have ht (l : Link 4 n) (b : PathIndex) (i : Fin 2) :
+      0≤(if pathStraightLink l b i=e then a l else 0) := by
+    split_ifs;exact ha l;exact le_rfl
+  obtain ⟨l,_,hl⟩:=(sum_pos_iff_of_nonneg (fun l _=>sum_nonneg (fun b _=>sum_nonneg (fun i _=>ht l b i)))).mp he
+  obtain ⟨b,_,hb⟩:=(sum_pos_iff_of_nonneg (fun b _=>sum_nonneg (fun i _=>ht l b i))).mp hl
+  obtain ⟨i,_,hi⟩:=(sum_pos_iff_of_nonneg (fun i _=>ht l b i)).mp hb
+  split_ifs at hi with hh
+  · exact ⟨l,b,i,hi,hh⟩
+  · exact (lt_irrefl _ hi).elim
+
+lemma neighborhoodPull_pos_parent {n : ℕ} {a : Link 4 (doubleIndex n) → ℝ} (ha : ∀e,0≤a e)
+    (q : Plaquette 4 (doubleIndex n)) (hq : 0<neighborhoodPull a q) :
+    ∃e,0<a e ∧ q∈linkNeighborhood e := by
+  obtain ⟨e,_,he⟩:=(sum_pos_iff_of_nonneg (fun e _=>by split_ifs;exact ha e;exact le_rfl)).mp hq
+  split_ifs at he with hh
+  · exact ⟨e,he,hh⟩
+  · exact (lt_irrefl _ he).elim
+
+lemma pathStraightLink_near_plaquette {n : ℕ} (p : Plaquette 4 n) (i : Fin 4)
+    (b : PathIndex) (j : Fin 2) :
+    dist (pathStraightLink (linkAt p i) b j) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤4 := by
+  fin_cases j
+  · exact (cell_path_link_dist_le p i b).trans (by norm_num)
+  · exact cell_next_path_link_dist_le p i b
+
+theorem polarCubicPull_locality {n : ℕ} {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p)
+    (q : Plaquette 4 (doubleIndex n)) (hq : 0<polarCubicPull w q) :
+    ∃p : Plaquette 4 n,0<w p ∧ dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤6 := by
+  by_cases hr : 0<rectanglePull w q
+  · obtain ⟨p,b,i,hp,he⟩:=rectanglePull_pos_parent hw q hr
+    refine ⟨p,hp,?_⟩
+    have hn:=rectangleSource_anchor_dist_le p b i
+    have hd : dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))=
+      dist (((rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i).1,p.2.1.1) : Link 4 (doubleIndex n))
+        (blockEdge (p.1,p.2.1.1) 0) := by
+      rw [←he]
+      simp only [blockEdge_zero]
+      rfl
+    rw [hd]
+    exact hn.trans (by norm_num)
+  · have hn : 0<neighborhoodPull (pathLinkPull (linkShare w)) q := by
+      unfold polarCubicPull at hq
+      have hr0 : rectanglePull w q≤0 := le_of_not_gt hr
+      by_contra h
+      have hh : neighborhoodPull (pathLinkPull (linkShare w)) q≤0 := le_of_not_gt h
+      linarith only [hq,hr0,hh]
+    obtain ⟨e,he,hqe⟩:=neighborhoodPull_pos_parent (pathLinkPull_nonneg (linkShare_nonneg hw)) q hn
+    obtain ⟨l,b,j,hl,hel⟩:=pathLinkPull_pos_parent (linkShare_nonneg hw) e he
+    obtain ⟨p,i,hp,hli⟩:=linkShare_pos_parent hw l hl
+    refine ⟨p,hp,?_⟩
+    have h1:=linkNeighborhood_radius e q hqe
+    have h2:=pathStraightLink_near_plaquette p i b j
+    rw [hli,hel] at h2
+    have h:=dist_triangle (linkAt q 0) e ((doubleSite p.1,0) : Link 4 (doubleIndex n))
+    rw [dist_comm (linkAt q 0) e] at h
+    linarith only [h,h1,h2]
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability

@@ -897,3 +897,121 @@ lemma boundaryEnergy_tent_action_le {n R : ℕ} (hR : 0<R) (U : Link 4 n → SU2
   exact h.trans (div_le_div_of_nonneg_right hb (sq_nonneg _))
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCovariantEnergy
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonCovariantEnergy
+open StrongCouplingCrossing SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAveragedDissipation SU2WilsonBlockIntegration
+
+lemma sum_planeAxes_value (f : Plane 4 → ℝ) :
+    (∑i : Fin 6,f ⟨planeAxes i,planeAxes_lt i⟩)=∑a : Plane 4,f a := by
+  rw [WilsonMaxwellBlock.PathBlock.sum_plane_four]
+  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero]
+  norm_num only [planeAxes,Matrix.cons_val_zero,Matrix.cons_val_succ,Fin.reduceFinMk]
+  ring
+
+lemma sum_weighted_plane_value {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) (v : SU2 → ℝ) :
+    (∑i : Fin 6,∑x : Site 4 n,(w (x-c))^2*v (faceAlong U x (planeAxes i).1 (planeAxes i).2))=
+      ∑p : Plaquette 4 n,(w (p.1-c))^2*v (holonomy (fun j=>U (linkAt p j))) := by
+  rw [sum_comm,Fintype.sum_prod_type]
+  apply sum_congr rfl
+  intro x _
+  calc
+    _=∑a : Plane 4,(w (x-c))^2*v (faceAlong U x a.1.1 a.1.2) :=
+      sum_planeAxes_value (fun a=>(w (x-c))^2*v (faceAlong U x a.1.1 a.1.2))
+    _=_ := by
+      apply sum_congr rfl
+      intro a _
+      rw [faceAlong_eq_holonomy U (x,a)]
+
+lemma cutoffCubic_eq_plaquettes {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) :
+    cutoffCubic U w c=∑p : Plaquette 4 n,(w (p.1-c))^2*
+      potentialCubic (potential (holonomy (fun j=>U (linkAt p j)))) :=
+  sum_weighted_plane_value U w c (fun q=>potentialCubic (potential q))
+
+lemma cutoffQuartic_eq_plaquettes {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) :
+    cutoffQuartic U w c=∑p : Plaquette 4 n,(w (p.1-c))^2*
+      potential (holonomy (fun j=>U (linkAt p j)))^2 :=
+  sum_weighted_plane_value U w c (fun q=>potential q^2)
+
+lemma weighted_plaquette_moment_interior_le {n R : ℕ} (hR : 0<R)
+    (v : Plaquette 4 n → ℝ) (hv : ∀p,0≤v p) (c : Site 4 n) (p : Plaquette 4 n)
+    (hnear : dist (linkAt p 0) ((c,0) : Link 4 n)≤(R : ℝ)/2) :
+    v p≤256*∑q : Plaquette 4 n,(WilsonLatticeWindows.normalizedWindow n R (q.1-c))^2*v q := by
+  let w:=WilsonLatticeWindows.normalizedWindow n R
+  have hw:=WilsonLatticeWindows.normalizedWindow_interior_dist hR (linkAt p 0) ((c,0) : Link 4 n) hnear
+  change (1/16:ℝ)≤w (p.1-c) at hw
+  have hw2 : (1/256:ℝ)≤(w (p.1-c))^2 := by nlinarith only [hw,sq_nonneg (w (p.1-c)-1/16)]
+  have hs:=single_le_sum (s:=univ) (f:=fun q : Plaquette 4 n=>(w (q.1-c))^2*v q)
+    (fun q _=>mul_nonneg (sq_nonneg _) (hv q)) (mem_univ p)
+  have h:=mul_le_mul_of_nonneg_right hw2 (hv p)
+  change _≤256*∑q : Plaquette 4 n,(w (q.1-c))^2*v q
+  nlinarith only [hs,h]
+
+lemma cubic_potential_near_le_cutoff {n R : ℕ} (hR : 0<R) (U : Link 4 n → SU2)
+    (c : Site 4 n) (p : Plaquette 4 n)
+    (hnear : dist (linkAt p 0) ((c,0) : Link 4 n)≤(R : ℝ)/2) :
+    potentialCubic (potential (holonomy (fun j=>U (linkAt p j))))≤
+      256*cutoffCubic U (WilsonLatticeWindows.normalizedWindow n R) c := by
+  rw [cutoffCubic_eq_plaquettes]
+  exact weighted_plaquette_moment_interior_le hR
+    (fun q=>potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))))
+    (fun _=>potentialCubic_nonneg (potential_bounds _).1) c p hnear
+
+lemma energy_cutoff_le_local_mass {n : ℕ} (w : Site 4 n → ℝ) (hw : ∀x,|w x|≤1)
+    (c : Site 4 n) (f : Field n) : energy (cutoff w c f)≤localFieldMass w c f := by
+  rw [energy_cutoff_eq]
+  unfold localFieldMass
+  apply sum_le_sum
+  intro x _
+  by_cases hx : w (x-c)=0
+  · simp [hx]
+  · rw [ite_eq_right hx]
+    have h:=(sq_le_sq₀ (abs_nonneg _) (by norm_num : (0:ℝ)≤1)).mpr (hw (x-c))
+    simp only [sq_abs,one_pow] at h
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right h (sq_nonneg ‖f x‖)
+
+lemma cutoff_form_mass_le_outer_action {n : ℕ} (U : Link 4 n → SU2)
+    (w : Site 4 n → ℝ) (hw : ∀x,|w x|≤1) (c : Site 4 n) :
+    formEnergy (cutoffForm w c (curvature U))≤2*cutoffOuterAction U w c := by
+  let A:=∑i : Fin 6,localPlaneAction U w c (planeAxes i).1 (planeAxes i).2
+  have hM : formEnergy (cutoffForm w c (curvature U))≤2*A := by
+    have h:=sum_le_sum (fun i (_ : i∈(univ : Finset (Fin 6)))=>
+      (energy_cutoff_le_local_mass w hw c (curvature U i)).trans (local_curvature_mass_le U w c i))
+    simpa only [formEnergy,cutoffForm,←mul_sum,A] using h
+  let B : Fin 4 → ℝ := fun μ=>∑i : Fin 6,
+    (2*localPlaneAction U w c (planeAxes i).1 (planeAxes i).2+
+      localPlaneAction U w (c-step μ) (planeAxes i).1 (planeAxes i).2+
+      localPlaneAction U w (c+step μ) (planeAxes i).1 (planeAxes i).2)
+  have hnB (μ : Fin 4) : 0≤B μ := sum_nonneg (fun i _=>
+    add_nonneg (add_nonneg (mul_nonneg (by norm_num) (localPlaneAction_nonneg U w c _ _))
+      (localPlaneAction_nonneg U w (c-step μ) _ _)) (localPlaneAction_nonneg U w (c+step μ) _ _))
+  have hB : B 0≤cutoffOuterAction U w c :=
+    single_le_sum (s:=univ) (f:=B) (fun μ _=>hnB μ) (mem_univ 0)
+  have hAB : A≤B 0 := by
+    apply sum_le_sum
+    intro i _
+    have h0:=localPlaneAction_nonneg U w c (planeAxes i).1 (planeAxes i).2
+    have hm:=localPlaneAction_nonneg U w (c-step (0 : Fin 4)) (planeAxes i).1 (planeAxes i).2
+    have hp:=localPlaneAction_nonneg U w (c+step (0 : Fin 4)) (planeAxes i).1 (planeAxes i).2
+    linarith only [h0,hm,hp]
+  linarith only [hM,hAB,hB]
+
+lemma tent_cutoff_mass_le_outer_action {n R : ℕ} (hR : 0<R) (U : Link 4 n → SU2)
+    (c : Site 4 n) :
+    formEnergy (cutoffForm (WilsonLatticeWindows.normalizedWindow n R) c (curvature U))≤
+      2*cutoffOuterAction U (WilsonLatticeWindows.window n R) c := by
+  have hw (x : Site 4 n) : |WilsonLatticeWindows.normalizedWindow n R x|≤1 := by
+    rw [abs_of_nonneg (WilsonLatticeWindows.normalizedWindow_nonneg n R x)]
+    exact WilsonLatticeWindows.normalizedWindow_le_one hR x
+  have h:=cutoff_form_mass_le_outer_action U _ hw c
+  have he : cutoffOuterAction U (WilsonLatticeWindows.normalizedWindow n R) c=
+      cutoffOuterAction U (WilsonLatticeWindows.window n R) c := by
+    unfold cutoffOuterAction
+    simp only [localPlaneAction_normalizedWindow hR]
+  rw [he] at h
+  exact h
+
+end Mettapedia.QuantumTheory.YangMills.WilsonCovariantEnergy

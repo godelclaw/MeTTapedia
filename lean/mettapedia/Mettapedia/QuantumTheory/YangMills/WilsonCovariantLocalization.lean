@@ -337,6 +337,10 @@ def localPlaneAction {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
     (c : Site 4 n) (μ ν : Fin 4) : ℝ :=
   ∑x : Site 4 n,if w (x-c)=0 then 0 else SU2WilsonBlockIntegration.potential (faceAlong U x μ ν)
 
+lemma localPlaneAction_nonneg {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) (μ ν : Fin 4) : 0≤localPlaneAction U w c μ ν :=
+  sum_nonneg (fun _ _=>by split_ifs;exact le_rfl;exact (potential_bounds _).1)
+
 lemma localChordEnergy_eq {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
     (c : Site 4 n) (μ ν : Fin 4) :
     localChordEnergy U w c μ ν=2*localPlaneAction U w (c-step ν) μ ν := by

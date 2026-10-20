@@ -319,3 +319,69 @@ lemma normalizedWindow_difference_abs {n R : ℕ} (hR : 0<R) (x : Site 4 n) (μ 
     _=_ := by field_simp
 
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+open StrongCouplingCrossing
+
+lemma tent_nat_shift_abs (n R : ℕ) (z : ZMod (n+3)) : ∀m : ℕ,
+    |tent n R (z+(m : ZMod (n+3)))-tent n R z|≤(m : ℝ) := by
+  intro m
+  induction m with
+  | zero => simp
+  | succ m ih =>
+    have he : z+((m+1 : ℕ) : ZMod (n+3))=(z+(m : ZMod (n+3)))+1 := by push_cast;abel
+    rw [he]
+    have h:=abs_sub_le (tent n R ((z+(m : ZMod (n+3)))+1)) (tent n R (z+(m : ZMod (n+3)))) (tent n R z)
+    have h1:=tent_difference_abs n R (z+(m : ZMod (n+3)))
+    push_cast
+    linarith only [h,h1,ih]
+
+lemma tent_int_abs (n R : ℕ) (z : ℤ) :
+    |tent n R (z : ZMod (n+3))-(R : ℝ)|≤(z.natAbs : ℝ) := by
+  cases z with
+  | ofNat m =>
+    have h:=tent_nat_shift_abs n R 0 m
+    simpa [tent_zero] using h
+  | negSucc m =>
+    have h:=tent_nat_shift_abs n R (-((m+1 : ℕ) : ZMod (n+3))) (m+1)
+    simp only [neg_add_cancel,tent_zero] at h
+    simpa only [Int.natAbs_negSucc,Int.cast_negSucc,abs_sub_comm] using h
+
+lemma tent_lower_circle (n R : ℕ) (z : ZMod (n+3)) :
+    (R : ℝ)-‖coordinateCircle n z‖≤tent n R z := by
+  have h:=tent_int_abs n R z.valMinAbs
+  rw [ZMod.coe_valMinAbs] at h
+  rw [norm_coordinateCircle_eq]
+  have hh:=abs_le.mp h
+  linarith only [hh.1]
+
+lemma normalizedWindow_interior {n R : ℕ} (hR : 0<R) (x : Site 4 n)
+    (hx : ∀μ : Fin 4,‖coordinateCircle n (x μ)‖≤(R : ℝ)/2) :
+    (1/16:ℝ)≤normalizedWindow n R x := by
+  have hr : (0:ℝ)<R := Nat.cast_pos.mpr hR
+  have ht (μ : Fin 4) : (R : ℝ)/2≤tent n R (x μ) := by
+    have h:=tent_lower_circle n R (x μ)
+    linarith only [h,hx μ]
+  have hprod:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+    (f:=fun _=>(R : ℝ)/2) (g:=fun μ=>tent n R (x μ))
+    (fun _ _=>by positivity) (fun μ _=>ht μ)
+  simp only [prod_const,card_univ,Fintype.card_fin] at hprod
+  apply (le_div_iff₀ (pow_pos hr 4)).mpr
+  change (1/16:ℝ)*(R : ℝ)^4≤window n R x
+  calc
+    _=((R : ℝ)/2)^4 := by ring
+    _≤_ := hprod
+
+lemma normalizedWindow_interior_dist {n R : ℕ} (hR : 0<R) (l k : Link 4 n)
+    (hnear : dist l k≤(R : ℝ)/2) :
+    (1/16:ℝ)≤normalizedWindow n R (l.1-k.1) := by
+  apply normalizedWindow_interior hR
+  intro μ
+  have h:=dist_le_pi_dist (position l) (position k) μ
+  have he : dist (position l μ) (position k μ)=‖coordinateCircle n ((l.1-k.1) μ)‖ := by
+    simp only [position,dist_eq_norm,←map_sub,Pi.sub_apply]
+  rw [he] at h
+  change _≤dist l k at h
+  exact h.trans hnear
+
+end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows

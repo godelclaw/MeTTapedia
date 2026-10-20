@@ -1,5 +1,6 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHistoryStability
-import Mettapedia.QuantumTheory.YangMills.WilsonCovariantLocalization
+import Mettapedia.QuantumTheory.YangMills.WilsonCovariantCutoff
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSpatialWeights
 
 /-!
 # Spatially local stability of the actual averaged Wilson step
@@ -18,7 +19,18 @@ same reserve. For every coarse SU(2) field V,
 The radius satisfies `2 <= R <= Lfine`. All constants precede volume,
 fields and window centers. No small-total-action premise is used. The
 kernel remains at its actual coupling; the comparison does not replace
-a generated density by a bare Wilson law. Local control through arbitrary
+a generated density by a bare Wilson law.
+
+The weighted polar correction has an explicit positive fine-curvature
+payment of norm at most `2^40`, with dependency radius six. Local cutoff
+control pays the correction over any weighted coarse region inside the
+stated buffer, independently of its size. At `delta <= 2^(-200)`, the
+coefficients are `2^(-42)` for actual fine force and `2^(-25)/R^2` for the
+explicit outer Wilson action. Neither coefficient is an iteration theorem:
+the weighted force must still be paid by the coherent reserve, and the
+local hypothesis must still be propagated or its exits priced.
+
+Local control through arbitrary
 histories and the identity-reference integrated entropy remain separate.
 -/
 
@@ -66,19 +78,25 @@ lemma sum_relativeLink_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
   change (∑l,∑p∈linkNeighborhood l,potentialCubic (potential (holonomy (fun i=>U (linkAt p i)))))≤512*cubicPotentialEnergy U at hc
   nlinarith only [h,hc]
 
+lemma path_potential_cubic_stencil_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 n) (b : PathIndex) :
+    potentialCubic (potential (path U l b*(blockField U l)⁻¹))≤
+      8*(potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2))+
+        potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))) := by
+  have ha:=relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)
+  have hb:=relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)
+  have h0:=potentialCubic_mono (potential_bounds _).1 (path_potential_le U l b)
+  have h1:=potentialCubic_two_le (add_nonneg ha hb)
+  have h2:=potentialCubic_add_le ha hb
+  nlinarith only [h0,h1,h2]
+
 lemma sum_paths_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
     (∑l : Link 4 n,∑b : PathIndex,potentialCubic (potential (path U l b*(blockField U l)⁻¹)))≤
       16*∑e,potentialCubic (relativeLink U e) := by
   have hp (l : Link 4 n) (b : PathIndex) :
       potentialCubic (potential (path U l b*(blockField U l)⁻¹))≤
         8*(potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2))+
-          potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))) := by
-    have ha:=relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)
-    have hb:=relativeLink_nonneg U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2)
-    have h0:=potentialCubic_mono (potential_bounds _).1 (path_potential_le U l b)
-    have h1:=potentialCubic_two_le (add_nonneg ha hb)
-    have h2:=potentialCubic_add_le ha hb
-    nlinarith only [h0,h1,h2]
+          potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b+step l.2,l.2))) := path_potential_cubic_stencil_le U l b
   have hfirst : (∑l : Link 4 n,∑b : PathIndex,
       potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint l.1 b,l.2)))=
         ∑e,potentialCubic (relativeLink U e) := by
@@ -101,48 +119,62 @@ lemma sum_paths_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
   rw [hfirst,hsecond] at h
   linarith only [h]
 
+lemma meanDefect_cubic_stencil_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 n) :
+    potentialCubic (meanDefect U l)≤16*∑b : PathIndex,
+      potentialCubic (potential (path U l b*(blockField U l)⁻¹)) := by
+  rw [meanDefect_eq]
+  have h:=potentialCubic_weighted_sum_le (univ : Finset PathIndex)
+    (fun b=>potential (path U l b*(blockField U l)⁻¹)) (fun _ _=>(potential_bounds _).1)
+    (by norm_num : (0:ℝ)≤1/16) (by norm_num : (1/16:ℝ)≤1)
+  norm_num only [card_univ,PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,
+    Nat.cast_ofNat,Nat.cast_pow] at h
+  exact h
+
 lemma sum_meanDefect_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
     (∑l : Link 4 n,potentialCubic (meanDefect U l))≤536870912*cubicPotentialEnergy U := by
   have hp (l : Link 4 n) : potentialCubic (meanDefect U l)≤
-      16*∑b : PathIndex,potentialCubic (potential (path U l b*(blockField U l)⁻¹)) := by
-    rw [meanDefect_eq]
-    have h:=potentialCubic_weighted_sum_le (univ : Finset PathIndex)
-      (fun b=>potential (path U l b*(blockField U l)⁻¹)) (fun _ _=>(potential_bounds _).1)
-      (by norm_num : (0:ℝ)≤1/16) (by norm_num : (1/16:ℝ)≤1)
-    norm_num only [card_univ,PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,
-      Nat.cast_ofNat,Nat.cast_pow] at h
-    exact h
+      16*∑b : PathIndex,potentialCubic (potential (path U l b*(blockField U l)⁻¹)) := meanDefect_cubic_stencil_le U l
   have h:=sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n)))=>hp l)
   rw [←mul_sum] at h
   have hP:=sum_paths_cubic_le U
   have hR:=sum_relativeLink_cubic_le U
   nlinarith only [h,hP,hR]
 
+lemma defectBudget_cubic_stencil_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 n) :
+    potentialCubic (defectBudget U p)≤4*∑i : Fin 4,potentialCubic (meanDefect U (linkAt p i)) := by
+  have h:=potentialCubic_sum_le (univ : Finset (Fin 4)) (fun i=>meanDefect U (linkAt p i))
+    (fun _ _=>meanDefect_nonneg U _)
+  norm_num only [card_univ,Fintype.card_fin,Nat.cast_ofNat] at h
+  exact h
+
 lemma sum_defectBudget_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
     (∑p : Plaquette 4 n,potentialCubic (defectBudget U p))≤17179869184*cubicPotentialEnergy U := by
   have hp (p : Plaquette 4 n) : potentialCubic (defectBudget U p)≤
-      4*∑i : Fin 4,potentialCubic (meanDefect U (linkAt p i)) := by
-    have h:=potentialCubic_sum_le (univ : Finset (Fin 4)) (fun i=>meanDefect U (linkAt p i))
-      (fun _ _=>meanDefect_nonneg U _)
-    norm_num only [card_univ,Fintype.card_fin,Nat.cast_ofNat] at h
-    exact h
+      4*∑i : Fin 4,potentialCubic (meanDefect U (linkAt p i)) := defectBudget_cubic_stencil_le U p
   have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n)))=>hp p)
   rw [←mul_sum,sum_linkAt_total (fun l : Link 4 n=>potentialCubic (meanDefect U l))] at h
   have hm:=sum_meanDefect_cubic_le U
   have hn:=cubicPotentialEnergy_nonneg U
   nlinarith only [h,hm,hn]
 
+lemma sourceBudget_cubic_stencil_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (p : Plaquette 4 n) :
+    potentialCubic (sourceBudget U p)≤64*∑b : PathIndex,∑i : Fin 4,
+      potentialCubic (potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j)))) := by
+  have h:=potentialCubic_weighted_sum_le (univ : Finset (PathIndex×Fin 4))
+    (fun bi=>potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 bi.1) p.2 bi.2) j))))
+    (fun _ _=>(potential_bounds _).1) (by norm_num : (0:ℝ)≤1/16) (by norm_num : (1/16:ℝ)≤1)
+  norm_num only [card_univ,Fintype.card_prod,PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,
+    Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat] at h
+  simpa only [sourceBudget,Fintype.sum_prod_type] using h
+
 lemma sum_sourceBudget_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) :
     (∑p : Plaquette 4 n,potentialCubic (sourceBudget U p))≤256*cubicPotentialEnergy U := by
   have hp (p : Plaquette 4 n) : potentialCubic (sourceBudget U p)≤
       64*∑b : PathIndex,∑i : Fin 4,
-        potentialCubic (potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j)))) := by
-    have h:=potentialCubic_weighted_sum_le (univ : Finset (PathIndex×Fin 4))
-      (fun bi=>potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 bi.1) p.2 bi.2) j))))
-      (fun _ _=>(potential_bounds _).1) (by norm_num : (0:ℝ)≤1/16) (by norm_num : (1/16:ℝ)≤1)
-    norm_num only [card_univ,Fintype.card_prod,Fintype.card_fun,Fintype.card_fin,PathIndex,
-      MaxwellAveragedBlock.Cell,Nat.cast_ofNat,Nat.cast_pow,Nat.cast_mul] at h
-    simpa only [sourceBudget,Fintype.sum_prod_type] using h
+        potentialCubic (potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j)))) := sourceBudget_cubic_stencil_le U p
   have h:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n)))=>hp p)
   rw [←mul_sum,sum_rectangleSources
     (fun p : Plaquette 4 (doubleIndex n)=>potentialCubic (potential (holonomy (fun j=>U (linkAt p j)))))] at h
@@ -334,5 +366,252 @@ theorem local_action_soft_comparison {n R : ℕ} (hR : R≤doubleIndex n+3) (hRt
   have hs:=mul_le_mul_of_nonneg_left hdist
     (by norm_num : (0:ℝ)≤72057594037927936/4+12)
   linarith only [h,hb,hs]
+
+end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+
+namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
+open StrongCouplingCrossing WilsonDyadicGeometry SU2WilsonCoordinates SU2WilsonBlockPilot
+open SU2WilsonAveragedClassical SU2WilsonAveragedPaths SU2WilsonAveragedCurvature SU2WilsonAveragedDissipation
+open SU2WilsonBlockIntegration WilsonBlockGauge
+open WilsonCovariantEnergy
+
+lemma weighted_relative_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {a : Link 4 (doubleIndex n) → ℝ} (ha : ∀e,0≤a e) :
+    (∑e,a e*potentialCubic (relativeLink U e))≤4096*∑q,neighborhoodPull a q*
+      potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))) := by
+  have h:=weighted_sum_mul_bound a (fun e=>potentialCubic (relativeLink U e))
+    (fun e=>∑q∈linkNeighborhood e,potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))))
+    4096 ha (relativeLink_cubic_local U)
+  rw [←neighborhoodPull_pairing] at h
+  exact h
+
+lemma weighted_paths_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {a : Link 4 n → ℝ} (ha : ∀l,0≤a l) :
+    (∑l : Link 4 n,∑b : PathIndex,a l*potentialCubic (potential (path U l b*(blockField U l)⁻¹)))≤
+      8*∑e,pathLinkPull a e*potentialCubic (relativeLink U e) := by
+  have h:=weighted_sum_mul_bound (fun t : Link 4 n×PathIndex=>a t.1)
+    (fun t=>potentialCubic (potential (path U t.1 t.2*(blockField U t.1)⁻¹)))
+    (fun t=>potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint t.1.1 t.2,t.1.2))+
+      potentialCubic (relativeLink U (MaxwellAveragedBlock.cellPoint t.1.1 t.2+step t.1.2,t.1.2)))
+    8 (fun t=>ha t.1) (fun t=>path_potential_cubic_stencil_le U t.1 t.2)
+  simp only [Fintype.sum_prod_type] at h
+  have hp:=pathLinkPull_pairing a (fun e=>potentialCubic (relativeLink U e))
+  simp only [Fintype.sum_prod_type] at hp
+  rw [←hp] at h
+  simpa only [Fintype.sum_prod_type] using h
+
+lemma weighted_meanDefect_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {a : Link 4 n → ℝ} (ha : ∀l,0≤a l) :
+    (∑l,a l*potentialCubic (meanDefect U l))≤524288*∑q,
+      neighborhoodPull (pathLinkPull a) q*potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))) := by
+  have hm:=weighted_sum_mul_bound a (fun l=>potentialCubic (meanDefect U l))
+    (fun l=>∑b : PathIndex,potentialCubic (potential (path U l b*(blockField U l)⁻¹)))
+    16 ha (meanDefect_cubic_stencil_le U)
+  have hp:=weighted_paths_cubic_le U ha
+  simp only [←mul_sum] at hp
+  have hr:=weighted_relative_cubic_le U (pathLinkPull_nonneg ha)
+  nlinarith only [hm,hp,hr]
+
+lemma weighted_defectBudget_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) :
+    (∑p,w p*potentialCubic (defectBudget U p))≤12582912*∑q,
+      neighborhoodPull (pathLinkPull (linkShare w)) q*
+        potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))) := by
+  have hd:=weighted_sum_mul_bound w (fun p=>potentialCubic (defectBudget U p))
+    (fun p=>∑i : Fin 4,potentialCubic (meanDefect U (linkAt p i))) 4 hw (defectBudget_cubic_stencil_le U)
+  have hp:=linkShare_pairing w (fun l=>potentialCubic (meanDefect U l))
+  have hm:=weighted_meanDefect_cubic_le U (linkShare_nonneg hw)
+  nlinarith only [hd,hp,hm]
+
+lemma weighted_sourceBudget_cubic_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) :
+    (∑p,w p*potentialCubic (sourceBudget U p))≤256*∑q,rectanglePull w q*
+      potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))) := by
+  have hs:=weighted_sum_mul_bound w (fun p=>potentialCubic (sourceBudget U p))
+    (fun p=>∑b : PathIndex,∑i : Fin 4,
+      potentialCubic (potential (holonomy (fun j=>U (linkAt (rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i) j)))))
+    64 hw (sourceBudget_cubic_stencil_le U)
+  have hp:=rectanglePull_pairing w (fun q=>potentialCubic (potential (holonomy (fun j=>U (linkAt q j)))))
+  simp only [←mul_sum] at hp
+  nlinarith only [hs,hp]
+
+lemma meanDefect_le_two {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (l : Link 4 n) :
+    meanDefect U l≤2 := by
+  rw [meanDefect_eq]
+  have h:=sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex))=>(potential_bounds (path U l b*(blockField U l)⁻¹)).2)
+  simp only [sum_const,card_univ,nsmul_eq_mul] at h
+  norm_num only [PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat] at h
+  linarith only [h]
+
+lemma defectBudget_le_eight {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (p : Plaquette 4 n) :
+    defectBudget U p≤8 := by
+  have h:=sum_le_sum (fun i (_ : i∈(univ : Finset (Fin 4)))=>meanDefect_le_two U (linkAt p i))
+  norm_num only [sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul,Nat.cast_ofNat] at h
+  exact h
+
+lemma square_le_four_cubic {v : ℝ} (hv : 0≤v) (h8 : v≤8) : v^2≤4*potentialCubic v := by
+  have hs : Real.sqrt v≤4 := (Real.sqrt_le_left (by norm_num)).mpr (h8.trans (by norm_num))
+  calc
+    _=v*(Real.sqrt v*Real.sqrt v) := by rw [Real.mul_self_sqrt hv,pow_two]
+    _≤v*(4*Real.sqrt v) := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_right hs (Real.sqrt_nonneg v)) hv
+    _=_ := by unfold potentialCubic;ring
+
+theorem weighted_polar_error_cubic {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw : ∀p,0≤w p) :
+    (∑p : Plaquette 4 n,w p*(potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-
+      (1/2:ℝ)*‖coherentChord U p‖^2))≤
+      ∑q : Plaquette 4 (doubleIndex n),polarCubicPull w q*
+        potentialCubic (potential (holonomy (fun i=>U (linkAt q i)))) := by
+  have hp (p : Plaquette 4 n) :
+      potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-(1/2:ℝ)*‖coherentChord U p‖^2≤
+        16*potentialCubic (sourceBudget U p)+48*potentialCubic (defectBudget U p) := by
+    have h:=polar_error_pointwise_cubic U p
+    have hd:=square_le_four_cubic (defectBudget_nonneg U p) (defectBudget_le_eight U p)
+    linarith only [h,hd]
+  have hs:=sum_le_sum (fun p (_ : p∈(univ : Finset (Plaquette 4 n)))=>mul_le_mul_of_nonneg_left (hp p) (hw p))
+  have he (p : Plaquette 4 n) : w p*(16*potentialCubic (sourceBudget U p)+48*potentialCubic (defectBudget U p))=
+      16*(w p*potentialCubic (sourceBudget U p))+48*(w p*potentialCubic (defectBudget U p)) := by ring
+  simp_rw [he,sum_add_distrib,←mul_sum] at hs
+  have hS:=weighted_sourceBudget_cubic_le U hw
+  have hD:=weighted_defectBudget_cubic_le U hw
+  simp only [polarCubicPull,add_mul,mul_assoc,sum_add_distrib,←mul_sum]
+  nlinarith only [hs,hS,hD]
+
+theorem weighted_polar_error_cutoff {n R : ℕ} (hR : 0<R) (U : Link 4 (doubleIndex n) → SU2)
+    {w : Plaquette 4 n → ℝ} (hw0 : ∀p,0≤w p) (hw1 : ∀p,w p≤1)
+    (c : Site 4 (doubleIndex n))
+    (hnear : ∀p : Plaquette 4 n,0<w p →
+      dist ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (c,0)≤(R : ℝ)/2-6) :
+    (∑p : Plaquette 4 n,w p*(potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-
+      (1/2:ℝ)*‖coherentChord U p‖^2))≤
+      281474976710656*cutoffCubic U (WilsonLatticeWindows.normalizedWindow (doubleIndex n) R) c := by
+  let chi:=WilsonLatticeWindows.normalizedWindow (doubleIndex n) R
+  let v : Plaquette 4 (doubleIndex n) → ℝ := fun q=>potentialCubic (potential (holonomy (fun j=>U (linkAt q j))))
+  have hv (q : Plaquette 4 (doubleIndex n)) : 0≤v q := potentialCubic_nonneg (potential_bounds _).1
+  have hp (q : Plaquette 4 (doubleIndex n)) :
+      polarCubicPull w q*v q≤281474976710656*((chi (q.1-c))^2*v q) := by
+    by_cases hq : 0<polarCubicPull w q
+    · obtain ⟨p,hp,hd⟩:=polarCubicPull_locality hw0 q hq
+      have hb:=hnear p hp
+      have hdist : dist (linkAt q 0) ((c,0) : Link 4 (doubleIndex n))≤(R : ℝ)/2 := by
+        have h:=dist_triangle (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (c,0)
+        linarith only [h,hd,hb]
+      have hc:=WilsonLatticeWindows.normalizedWindow_interior_dist hR (linkAt q 0) ((c,0) : Link 4 (doubleIndex n)) hdist
+      change (1/16:ℝ)≤chi (q.1-c) at hc
+      have hsq : (1/256:ℝ)≤(chi (q.1-c))^2 := by nlinarith only [hc,sq_nonneg (chi (q.1-c)-1/16)]
+      have hcoef : polarCubicPull w q≤281474976710656*(chi (q.1-c))^2 := by
+        have hr:=polarCubicPull_le hw0 hw1 q
+        nlinarith only [hsq,hr]
+      have h:=mul_le_mul_of_nonneg_right hcoef (hv q)
+      nlinarith only [h]
+    · have hz : polarCubicPull w q=0 := le_antisymm (le_of_not_gt hq) (polarCubicPull_nonneg hw0 q)
+      rw [hz,zero_mul]
+      exact mul_nonneg (by norm_num) (mul_nonneg (sq_nonneg _) (hv q))
+  have hs:=sum_le_sum (fun q (_ : q∈(univ : Finset (Plaquette 4 (doubleIndex n))))=>hp q)
+  rw [←mul_sum] at hs
+  have h:=weighted_polar_error_cubic U hw0
+  change _≤∑q : Plaquette 4 (doubleIndex n),polarCubicPull w q*v q at h
+  have hf:=h.trans hs
+  rw [cutoffCubic_eq_plaquettes]
+  exact hf
+
+theorem weighted_polar_error_force_cutoff {n R : ℕ} (hR : R≤doubleIndex n+3) (hRpos : 0<R)
+    (U : Link 4 (doubleIndex n) → SU2) {w : Plaquette 4 n → ℝ}
+    (hw0 : ∀p,0≤w p) (hw1 : ∀p,w p≤1) (c : Site 4 (doubleIndex n))
+    (hnear : ∀p : Plaquette 4 n,0<w p →
+      dist ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (c,0)≤(R : ℝ)/2-6)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^40)
+    (h0 : ∀μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) c μ ν≤δ)
+    (hp : ∀a μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) (c+step a) μ ν≤δ)
+    (hm : ∀a μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) (c-step a) μ ν≤δ) :
+    (∑p : Plaquette 4 n,w p*(potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-
+      (1/2:ℝ)*‖coherentChord U p‖^2))≤
+      (2:ℝ)^58*Real.sqrt δ*cutoffForceEnergy U (WilsonLatticeWindows.normalizedWindow (doubleIndex n) R) c+
+        (2:ℝ)^75*Real.sqrt δ*cutoffOuterAction U (WilsonLatticeWindows.window (doubleIndex n) R) c/(R : ℝ)^2 := by
+  let chi:=WilsonLatticeWindows.normalizedWindow (doubleIndex n) R
+  let A:=cutoffOuterAction U (WilsonLatticeWindows.window (doubleIndex n) R) c
+  let F:=cutoffForceEnergy U chi c
+  let B:=boundaryEnergy U chi c (curvature U)
+  let M:=formEnergy (cutoffForm chi c (curvature U))
+  let C:=cutoffCubic U chi c
+  let x:=Real.sqrt δ
+  let y:=A/(R : ℝ)^2
+  have hnx : 0≤x := Real.sqrt_nonneg _
+  have hnA : 0≤A := cutoffOuterAction_nonneg U _ _
+  have hny : 0≤y := div_nonneg hnA (sq_nonneg _)
+  have hxy : 0≤x*y := mul_nonneg hnx hny
+  have he (z : Site 4 (doubleIndex n)) (μ ν : Fin 4) : localPlaneAction U chi z μ ν=
+      localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) z μ ν :=
+    localPlaneAction_normalizedWindow hRpos U z μ ν
+  have hC0:=(wilson_cutoff_moments U chi c hδ hδsmall
+    (fun μ ν hlt=>by rw [he];exact h0 μ ν hlt)
+    (fun a μ ν hlt=>by rw [he];exact hp a μ ν hlt)
+    (fun a μ ν hlt=>by rw [he];exact hm a μ ν hlt)).1
+  have hC : C≤1024*x*F+8388608*x*B+33554432*x*(M/(doubleIndex n+3:ℝ)^2) := by
+    simpa only [C,x,F,B,M,mul_div_assoc] using hC0
+  have hB0:=boundaryEnergy_tent_action_le hRpos U c
+  have hB : B≤2*y := by simpa only [B,y,A,mul_div_assoc] using hB0
+  have hM0:=tent_cutoff_mass_le_outer_action hRpos U c
+  change M≤2*A at hM0
+  have hnM : 0≤M := sum_nonneg (fun _ _=>energy_nonneg _)
+  have hL : (R : ℝ)≤doubleIndex n+3 := by exact_mod_cast hR
+  have hMr : M/(doubleIndex n+3:ℝ)^2≤M/(R : ℝ)^2 := by
+    apply div_le_div_of_nonneg_left hnM (sq_pos_of_pos (Nat.cast_pos.mpr hRpos))
+    have hr0 : (0:ℝ)≤R := Nat.cast_nonneg R
+    have hL0 : (0:ℝ)≤doubleIndex n+3 := by positivity
+    nlinarith only [hL,hr0,hL0]
+  have hM : M/(doubleIndex n+3:ℝ)^2≤2*y := by
+    have h:=div_le_div_of_nonneg_right hM0 (sq_nonneg (R : ℝ))
+    have h' : M/(R : ℝ)^2≤2*y := by simpa only [y,mul_div_assoc] using h
+    exact hMr.trans h'
+  have hBp:=mul_le_mul_of_nonneg_left hB (by positivity : 0≤8388608*x)
+  have hMp:=mul_le_mul_of_nonneg_left hM (by positivity : 0≤33554432*x)
+  have hfinal : C≤1024*x*F+134217728*x*y := by
+    nlinarith only [hC,hBp,hMp,hxy]
+  have hpolar:=weighted_polar_error_cutoff hRpos U hw0 hw1 c hnear
+  have hpay:=mul_le_mul_of_nonneg_left hfinal (by norm_num : (0:ℝ)≤281474976710656)
+  calc
+    _≤281474976710656*C := hpolar
+    _≤281474976710656*(1024*x*F+134217728*x*y) := hpay
+    _=_ := by dsimp only [x,F,y,A,chi];ring
+
+theorem weighted_polar_error_small_cutoff {n R : ℕ} (hR : R≤doubleIndex n+3) (hRpos : 0<R)
+    (U : Link 4 (doubleIndex n) → SU2) {w : Plaquette 4 n → ℝ}
+    (hw0 : ∀p,0≤w p) (hw1 : ∀p,w p≤1) (c : Site 4 (doubleIndex n))
+    (hnear : ∀p : Plaquette 4 n,0<w p →
+      dist ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (c,0)≤(R : ℝ)/2-6)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (h0 : ∀μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) c μ ν≤δ)
+    (hp : ∀a μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) (c+step a) μ ν≤δ)
+    (hm : ∀a μ ν : Fin 4,μ<ν → localPlaneAction U (WilsonLatticeWindows.window (doubleIndex n) R) (c-step a) μ ν≤δ) :
+    (∑p : Plaquette 4 n,w p*(potential (holonomy (fun i=>SU2WilsonAveragedJets.block U (linkAt p i)))-
+      (1/2:ℝ)*‖coherentChord U p‖^2))≤
+      (1/(2:ℝ)^42)*cutoffForceEnergy U (WilsonLatticeWindows.normalizedWindow (doubleIndex n) R) c+
+        (1/(2:ℝ)^25)*cutoffOuterAction U (WilsonLatticeWindows.window (doubleIndex n) R) c/(R : ℝ)^2 := by
+  let chi:=WilsonLatticeWindows.normalizedWindow (doubleIndex n) R
+  let A:=cutoffOuterAction U (WilsonLatticeWindows.window (doubleIndex n) R) c
+  let F:=cutoffForceEnergy U chi c
+  have hx : Real.sqrt δ≤1/(2:ℝ)^100 := by
+    apply (Real.sqrt_le_left (by positivity : (0:ℝ)≤1/(2:ℝ)^100)).mpr
+    simpa only [div_pow,one_pow,←pow_mul,show (100:ℕ)*2=200 from by decide] using hδsmall
+  have hF : 0≤F := sum_nonneg (fun _ _=>sum_nonneg (fun _ _=>by positivity))
+  have hA : 0≤A := cutoffOuterAction_nonneg U _ _
+  have hAF : 0≤A/(R : ℝ)^2 := div_nonneg hA (sq_nonneg _)
+  have hcF : (2:ℝ)^58*Real.sqrt δ≤1/(2:ℝ)^42 := by
+    norm_num at hx ⊢
+    nlinarith only [hx]
+  have hcA : (2:ℝ)^75*Real.sqrt δ≤1/(2:ℝ)^25 := by
+    norm_num at hx ⊢
+    nlinarith only [hx]
+  have hFp:=mul_le_mul_of_nonneg_right hcF hF
+  have hAp:=mul_le_mul_of_nonneg_right hcA hAF
+  have h:=weighted_polar_error_force_cutoff hR hRpos U hw0 hw1 c hnear hδ
+    (hδsmall.trans (by norm_num)) h0 hp hm
+  calc
+    _≤((2:ℝ)^58*Real.sqrt δ)*F+((2:ℝ)^75*Real.sqrt δ)*(A/(R : ℝ)^2) := by
+      simpa only [F,A,chi,mul_div_assoc] using h
+    _≤(1/(2:ℝ)^42)*F+(1/(2:ℝ)^25)*(A/(R : ℝ)^2) := add_le_add hFp hAp
+    _=_ := by dsimp only [F,A,chi];ring
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
