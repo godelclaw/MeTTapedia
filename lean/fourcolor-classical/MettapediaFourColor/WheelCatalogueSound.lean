@@ -1,0 +1,53 @@
+import MettapediaFourColor.R019WheelRecognition
+import MettapediaFourColor.WheelCatalogueResidual
+import MettapediaFourColor.ClassicalAssembly
+
+/-!
+# The original occurrence checker consumes the uniform wheel law
+
+A fitted R019 quiz is excluded by the native matched-wheel reduction.
+Every other fitted entry uses the retained classical reconstruction.
+Thus the existing quiz tree and discharging presentations remain sound
+with one fewer original repair certificate.
+-/
+
+namespace FourColor.WheelCatalogueSound
+
+open Hypermap
+
+variable {D : Type} [Finite D] {G : Hypermap D}
+
+theorem no_fitted_configuration (minimal : G.MinimalCounterExample) (x : D) :
+    ¬ G.Fit x theQuizTree := by
+  intro fit
+  obtain ⟨cf, member, right, occurrence⟩ := fit_theQuizTree minimal.plain minimal.cubic x fit
+  obtain ⟨i, bound, rfl⟩ := List.getElem_of_mem member
+  by_cases wheel : i = 18
+  · subst i
+    rcases occurrence with ⟨y, hy⟩ | ⟨y, hy⟩
+    · exact R019WheelRecognition.not_fit G minimal y hy
+    · exact R019WheelRecognition.not_fit G.mirror minimal.mirror y hy
+  · obtain ⟨root, valid⟩ := valid_cfquiz right
+    have embedded := embeddable_cfquiz right
+    have plain : (cfmap (theConfigs[i]'bound)).map.Plain := embedded.base.base.base.base.plain
+    have quasicubic : (cfmap (theConfigs[i]'bound)).map.Quasicubic
+        (cfring (theConfigs[i]'bound)) := embedded.base.base.base.base.quasicubic
+    have reducible : CfReducible (theConfigs[i]'bound) := by
+      have hi : i < 633 := by simpa only [WheelCatalogueResidual.length] using bound
+      simpa only [List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem bound,
+        Option.getD_some] using WheelCatalogueResidual.reducible i hi wheel
+    rcases occurrence with ⟨y, hy⟩ | ⟨y, hy⟩
+    · exact ClassicalAssembly.no_embedded_reduction embedded minimal
+        (quiz_preembedding minimal.plain minimal.cubic plain quasicubic valid hy) reducible
+    · exact ClassicalAssembly.no_embedded_reduction embedded minimal.mirror
+        (quiz_preembedding ((plain_mirror G).mpr minimal.plain)
+          ((cubic_mirror G).mpr minimal.cubic) plain quasicubic valid hy) reducible
+
+/-- The existing part checker is sound with the wheel exclusion in the
+R019 slot. Its tests and all configuration-recognition data are unchanged. -/
+theorem redpart_sound : RedpartSound theRedpart := by
+  intro D _ G minimal y q hq
+  exact no_fit_redpart minimal.plainCubicPentagonal
+    (no_fitted_configuration minimal) hq y
+
+end FourColor.WheelCatalogueSound

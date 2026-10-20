@@ -184,11 +184,20 @@
     "QuotientDartColoring.lean": "ee63cd4240824083c17b33bd299b5d4d7c33f8fa4dde92b19794b956f43f0439",
     "EvenWheelCarrierRepair.lean": "dcfeb55335de16a28a795b56bb15aa244f94e588ad7f29af8bfb9a99e640eb4f",
     "EvenWheelCarrierConsumers.lean": "cbcbfa5aa66b4dde0982e347a2daf8dd6cfcfe7120a6a039655ad3145cc943f4",
-    "ReferenceEvenWheelExclusion.lean": "eded4a1ddd3f7cd5ef26797e19fa296977e706daa0e7756aeee592dea0f4daba"
+    "ReferenceEvenWheelExclusion.lean": "eded4a1ddd3f7cd5ef26797e19fa296977e706daa0e7756aeee592dea0f4daba",
+    "ReferenceWheelReading.lean": "1c226beaed393e6ea9188c1c5e321481012ee30f93506291226613f6d96181e0",
+    "R019WheelQuiz.lean": "ece1cc9177af75d2c3dfa5a9364151603a72662e937875f61ada02645f3c3a4c",
+    "R019WheelRecognition.lean": "fbf2058c5b435c9bdfa0f8629f8ca4f8316299e08c073ba349be47a47bd48782",
+    "R019WheelRecognitionAudit.lean": "aab7605745a75b74dd615f511d6c41c6babe04a884efb10540313a9d7dc37427",
+    "WheelCatalogueResidual.lean": "5d8af2d32ed3437d63e079c1b3a6331bfa186f025f5561cf1220aec4414fef24",
+    "WheelCatalogueSound.lean": "1ab2f8a4480d37f40b8e0f6ce2daf991dda1724b1a14949d4e47920c399a887e",
+    "WheelComplete.lean": "5fc23f6927882156bd26304bd3a54677ec9b7e3b5a19d8b2f20e86e16eb5117c",
+    "WheelCompleteAudit.lean": "a04403b1750e5e4c5acf65fd9733082d49066f3ac3c12d0d0bd2cd2eca86dd7f"
   },
   "catalogue_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
   "provenance": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225\u2013236, pp.231\u2013232; Robertson\u2013Sanders\u2013Seymour\u2013Thomas; Gonthier/Werner; Chris Emery.",
   "primary_source": "https://doi.org/10.2307/2370527",
-  "scope": "Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry supplies the matched profile guards, a faithful planar carrier, strict dart descent and complete joint colouring reconstruction. The source-level R019 bridge is program-checked; its classical exclusion integration remains open.",
+  "scope": "Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry supplies the matched profile guards, a faithful planar carrier, strict dart descent and complete joint colouring reconstruction. Kernel-checked quiz recognition and complete-assembly dependency removal are recorded separately; this program alone earns no removal credit.",
+  "lean_assembly_measurement": "matched-wheel-assembly-measurements.json",
   "independent_dependencies_removed": 0
 }

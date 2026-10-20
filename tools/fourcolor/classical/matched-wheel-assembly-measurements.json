@@ -1,0 +1,251 @@
+{
+  "completed": true,
+  "measured_utc": "2026-10-20T02:38:36.141586+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "provenance": {
+    "reconstruction": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225–236, pp.231–232.",
+    "primary_source": "https://doi.org/10.2307/2370527",
+    "classical_coverage_and_residual_reducibility": "Robertson–Sanders–Seymour–Thomas; Gonthier/Werner; Chris Emery.",
+    "new_formal_work": "Native geometric supply, planar quotient and strict descent, joint witness reconstruction, exact reference observations and quiz recognition, and complete-assembly dependency replacement."
+  },
+  "family": {
+    "law": "FourColor.EvenWheelListRepair.repair",
+    "native_reduction": "FourColor.EvenWheelCarrierRepair.smaller_counterexample",
+    "reference_induction": "FourColor.ReferenceEvenWheelExclusion.exclude",
+    "parameter_domain": "Any even hub degree k >= 6; pair-start set I in Fin k with no consecutive starts. A petal has degree 5 exactly when its index or predecessor belongs to I, and degree 6 otherwise.",
+    "supply_condition": "An actual native minimal-counterexample occurrence of that complete ordered degree profile; no universal supply theorem is claimed.",
+    "supplied_geometry": [
+      "independence of all retained hats",
+      "complete boundary and petal attachments",
+      "one actual free neighbour per petal, shared across marked pairs",
+      "connected collapsed region and exterior",
+      "connected retained-dart carrier and occurrence of every quotient label",
+      "planarity and faithful quotient node labels"
+    ],
+    "joint_witness": "Every complete smaller colouring reconstructs one complete original colouring; all surviving darts and the entire exterior agree with the same witness.",
+    "strict_descent": "Strict finite vertex and actual retained-dart decrease; reference dart-count minimality supplies the smaller colouring.",
+    "consumers": [
+      "FourColor.EvenWheelCarrierConsumers.six_reduction",
+      "FourColor.EvenWheelCarrierConsumers.eight_reduction"
+    ],
+    "consumer_profiles": [
+      "degree 6, one adjacent degree-5 pair and four degree-6 petals",
+      "degree 8, eight degree-6 petals"
+    ],
+    "new_bulk_colouring_tables": 0,
+    "uniform_repair_schemes": 1,
+    "finite_base": "Four-colour existence of a colour outside any three choices; constant forbidden colours alternate, otherwise rotate to a change and colour greedily.",
+    "executable_runtime_bound_established": false
+  },
+  "recognition": {
+    "theorem": "FourColor.R019WheelRecognition.not_fit",
+    "ordinal": 19,
+    "zero_based_index": 18,
+    "ordered_petal_degrees": [
+      6,
+      5,
+      5,
+      6,
+      6,
+      6
+    ],
+    "quiz_hub": "node of the fitted root dart",
+    "reference_observations": "FourColor.ReferenceWheelReading preserves edge reversal, facial traversal, all degrees and all rotation powers on the same dart equivalence.",
+    "retained_compiler_check": "FourColor.qchunk3; five existing configuration quiz equalities, entries 16 through 20.",
+    "literal_degree_observations": 7,
+    "cyclic_positions": 6,
+    "independent_audit_roots": 10,
+    "independent_audit_declarations": 32179,
+    "original_repair_certificates_used_by_recognition": 0,
+    "complete_theorem_used_by_recognition": false,
+    "recognition_tree_entries_retained": 633,
+    "arbitrary_map_CfReducible_for_R019_claimed": false
+  },
+  "complete_assembly": {
+    "consumers": {
+      "assembly": "FourColor.WheelComplete.fourColorTheorem",
+      "graph": "FourColor.WheelComplete.colorable_of_planeDrawing",
+      "source_construction": "FourColor.WheelComplete.supported_source_construction",
+      "source_sweep": "FourColor.WheelComplete.supported_source_sweep"
+    },
+    "preserved_fallback": "FourColor.CompositionalComplete.colorable_of_planeDrawing",
+    "original_repair_dependencies_before": 629,
+    "original_repair_dependencies_after": 628,
+    "additional_original_dependencies_removed": 1,
+    "exact_removed_roots": [
+      "FourColor.Bulk.Cfg018.reducible"
+    ],
+    "new_original_roots_added": [],
+    "existing_diamond_replacements_retained": 4,
+    "total_original_dependencies_replaced": 5,
+    "coverage_entries_before": 633,
+    "coverage_entries_after": 633,
+    "published_discharging_rules_before": 32,
+    "published_discharging_rules_after": 32,
+    "arity_presentations_retained": 7,
+    "imported_but_unused_reference_certificates_retained": true,
+    "audit_roots": 4,
+    "audit_declarations": {
+      "FourColor.WheelComplete.fourColorTheorem": 217501,
+      "FourColor.WheelComplete.colorable_of_planeDrawing": 220970,
+      "FourColor.WheelComplete.supported_source_construction": 214776,
+      "FourColor.WheelComplete.supported_source_sweep": 213940
+    },
+    "complete_reference_theorem_used": false,
+    "all_628_residual_roots_required_by_audit": true
+  },
+  "gates": {
+    "reference_reading": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.ReferenceWheelReading",
+          "source_sha256": "1c226beaed393e6ea9188c1c5e321481012ee30f93506291226613f6d96181e0",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.541,
+          "olean_bytes": 176688,
+          "olean_sha256": "ace168d286a6ab6a8e2a97f000c1a3a60ededacab27ad0279edb2d51f2fdf961"
+        }
+      ]
+    },
+    "quiz": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.R019WheelQuiz",
+          "source_sha256": "ece1cc9177af75d2c3dfa5a9364151603a72662e937875f61ada02645f3c3a4c",
+          "exit_code": 0,
+          "frontend_wall_seconds": 2.4,
+          "olean_bytes": 324240,
+          "olean_sha256": "0c0cff6b3504430efb29378bb2e4519dde9f871769dba076c7013b817a39e645"
+        }
+      ]
+    },
+    "recognition": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.R019WheelRecognition",
+          "source_sha256": "fbf2058c5b435c9bdfa0f8629f8ca4f8316299e08c073ba349be47a47bd48782",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.355,
+          "olean_bytes": 149232,
+          "olean_sha256": "31486ec1c130c39ac862eecb8b0a91e58d396468442f682cef456f73762e5543"
+        },
+        {
+          "module": "MettapediaFourColor.R019WheelRecognitionAudit",
+          "source_sha256": "aab7605745a75b74dd615f511d6c41c6babe04a884efb10540313a9d7dc37427",
+          "exit_code": 0,
+          "frontend_wall_seconds": 16.559,
+          "olean_bytes": 2600,
+          "olean_sha256": "824db39507de03fc213034e8699edf907a11b7a54db9a1de75004db7f2af123d"
+        }
+      ]
+    },
+    "assembly": {
+      "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+      "compiler_options": [
+        "-Dpp.unicode.fun=true",
+        "-DautoImplicit=false",
+        "-DrelaxedAutoImplicit=false",
+        "-Dweak.linter.mathlibStandardSet=true",
+        "-DmaxSynthPendingDepth=3"
+      ],
+      "native_code_generation": false,
+      "completed": true,
+      "modules": [
+        {
+          "module": "MettapediaFourColor.WheelCatalogueResidual",
+          "source_sha256": "5d8af2d32ed3437d63e079c1b3a6331bfa186f025f5561cf1220aec4414fef24",
+          "exit_code": 0,
+          "frontend_wall_seconds": 4.1,
+          "olean_bytes": 74488,
+          "olean_sha256": "8d8013fa1c8ccb67afb4ba91563668bcd46818914916bfa24e18dfe9ac8aa16b"
+        },
+        {
+          "module": "MettapediaFourColor.WheelCatalogueSound",
+          "source_sha256": "1ab2f8a4480d37f40b8e0f6ce2daf991dda1724b1a14949d4e47920c399a887e",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.767,
+          "olean_bytes": 50528,
+          "olean_sha256": "eb4dd9cdd439eb157cbfb76ba014cf1d294d09c71bd0875f98e8fbec929a4b56"
+        },
+        {
+          "module": "MettapediaFourColor.WheelComplete",
+          "source_sha256": "5fc23f6927882156bd26304bd3a54677ec9b7e3b5a19d8b2f20e86e16eb5117c",
+          "exit_code": 0,
+          "frontend_wall_seconds": 7.887,
+          "olean_bytes": 35384,
+          "olean_sha256": "fe09f786c12312058c0d67fedeac5eb87fa43e72d37120c40340f4a43d19a6ec"
+        },
+        {
+          "module": "MettapediaFourColor.WheelCompleteAudit",
+          "source_sha256": "a04403b1750e5e4c5acf65fd9733082d49066f3ac3c12d0d0bd2cd2eca86dd7f",
+          "exit_code": 0,
+          "frontend_wall_seconds": 38.022,
+          "olean_bytes": 97152,
+          "olean_sha256": "d8f649772876d00abdf5912d3e6380e895523249ccbef6ae0dc93bfec1566a9e"
+        }
+      ]
+    }
+  },
+  "prepared_reference": {
+    "measurement": "complete-assembly-measurements.json",
+    "measurement_sha256": "4e81ad4fdcef5b031ebb430346cf48d8f1dafffe203772f40c32f3fc29aeba41",
+    "source_and_artifact_hashes_rechecked": 818,
+    "hash_mismatches": 0,
+    "reused_original_kernel_artifacts": true,
+    "reference_certificates_recompiled_for_this_integration": false
+  },
+  "cost": {
+    "fresh_frontend_seconds": 91.631,
+    "includes_import_cost": true,
+    "original_certificate_discovery_repeated": false,
+    "original_certificate_verification_repeated": false,
+    "kernel_seconds_saved_credited": 0,
+    "certificate_bytes_saved_credited": 0,
+    "comparison_with_imports_only_baseline_performed": false
+  },
+  "scope": "One unbounded native family and two different consumers, with one additional original certificate removed from a complete unconditional proof. The class is supplied by its explicit matched degree profile. Coverage by a few such families, compact global classification and near-linear scheduling/runtime remain open."
+}

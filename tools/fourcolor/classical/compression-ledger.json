@@ -17,7 +17,7 @@
   },
   "credited_compression": {
     "catalogue_entries_removed": 0,
-    "configuration_checks_replaced_by_new_uniform_lemmas": 2,
+    "configuration_checks_replaced_by_new_uniform_lemmas": 3,
     "discharging_rules_removed": 0,
     "certificate_bytes_saved": 0,
     "kernel_seconds_saved": 0,
@@ -29,7 +29,7 @@
     "arity9_coverage_checker_obligations_replaced": 87,
     "configuration_certificate_dependencies_replaced_by_boundary_repair": 2,
     "configuration_certificate_dependencies_replaced_by_family_transfer": 2,
-    "configuration_certificate_dependencies_replaced_total": 4,
+    "configuration_certificate_dependencies_replaced_total": 5,
     "uniform_boundary_split_transfer_schemes": 1,
     "uniform_schemes_replacing_multiple_target_certificates": 1,
     "finite_joint_profile_certificate_schemes": 1,
@@ -63,7 +63,11 @@
     "arity11_shared_cap_new_inclusion_checks": 0,
     "arity11_remaining_reflection_identities": 31,
     "arity11_presentation_frontend_seconds_saved": 34.752,
-    "arity11_presentation_olean_bytes_saved": 266160
+    "arity11_presentation_olean_bytes_saved": 266160,
+    "configuration_certificate_dependencies_replaced_by_native_wheel_law": 1,
+    "uniform_native_matched_wheel_repair_schemes": 1,
+    "independent_original_configuration_certificates_retained": 628,
+    "assembly": "FourColor.WheelComplete"
   },
   "experiments": [
     {
@@ -6733,12 +6737,12 @@
   ],
   "complete_assembly": {
     "consumers": {
-      "assembly": "FourColor.CompositionalComplete.fourColorTheorem",
-      "graph": "FourColor.CompositionalComplete.colorable_of_planeDrawing",
-      "source_construction": "FourColor.CompositionalComplete.supported_source_construction",
-      "source_sweep": "FourColor.CompositionalComplete.supported_source_sweep"
+      "assembly": "FourColor.WheelComplete.fourColorTheorem",
+      "graph": "FourColor.WheelComplete.colorable_of_planeDrawing",
+      "source_construction": "FourColor.WheelComplete.supported_source_construction",
+      "source_sweep": "FourColor.WheelComplete.supported_source_sweep"
     },
-    "measurement": "complete-assembly-measurements.json",
+    "measurement": "matched-wheel-assembly-measurements.json",
     "configurations_consumed": 633,
     "arity_proofs_consumed": 7,
     "named_shared_hubcaps_consumed": 107,
@@ -6755,13 +6759,14 @@
       "Quot.sound"
     ],
     "joint_diamond_repair_measurement": "diamond-joint-repair-measurements.json",
-    "reference_configuration_certificate_dependencies": 629,
+    "reference_configuration_certificate_dependencies": 628,
     "configuration_boundary_repair_dependencies": 2,
     "superseded_configuration_certificate_dependencies_absent": [
       "FourColor.Bulk.Cfg000",
       "FourColor.Bulk.Cfg001",
       "FourColor.Bulk.Cfg002",
-      "FourColor.Bulk.Cfg003"
+      "FourColor.Bulk.Cfg003",
+      "FourColor.Bulk.Cfg018"
     ],
     "diamond_boundary_summary_measurement": "diamond-summary-measurements.json",
     "required_summary_dependencies": [
@@ -6805,7 +6810,18 @@
     "arity7_new_regional_member_dependencies": 7,
     "arity7_original_fits_removed": 16,
     "arity7_new_regional_fits": 1,
-    "transfer_cap_measurement": "charge-cap-measurements.json"
+    "transfer_cap_measurement": "charge-cap-measurements.json",
+    "classical_presentation_measurement": "complete-assembly-measurements.json",
+    "configuration_native_wheel_repair_dependencies": 1,
+    "required_native_wheel_dependencies": [
+      "FourColor.R019WheelRecognition.not_fit",
+      "FourColor.ReferenceWheelReading.map_eq",
+      "FourColor.ReferenceEvenWheelExclusion.exclude",
+      "FourColor.EvenWheelCarrierRepair.reconstruct",
+      "FourColor.EvenWheelListRepair.repair",
+      "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
+      "FourColor.EvenWheelDartCarrier.strict_darts"
+    ]
   },
   "near_linear_charge_pruning": {
     "status": "Complete source rules and actual charge semantics, with a uniform necessary condition for flat centres and exact pair balance.",
@@ -11137,5 +11153,81 @@
       "previous_exposed_shore_noncrossing_forbidden_in_reference_audit": true,
       "arbitrary_minimum_partial_occurrence_supply_proved": false
     }
+  },
+  "previous_unconditional_assembly": {
+    "consumers": {
+      "assembly": "FourColor.CompositionalComplete.fourColorTheorem",
+      "graph": "FourColor.CompositionalComplete.colorable_of_planeDrawing",
+      "source_construction": "FourColor.CompositionalComplete.supported_source_construction",
+      "source_sweep": "FourColor.CompositionalComplete.supported_source_sweep"
+    },
+    "measurement": "complete-assembly-measurements.json",
+    "reference_configuration_certificate_dependencies": 629,
+    "configurations_consumed": 633,
+    "source_unchanged": true
+  },
+  "native_matched_even_wheel": {
+    "status": "KERNEL_CHECKED_UNBOUNDED_REDUCTION_AND_COMPLETE_ASSEMBLY",
+    "receipt": "matched-wheel-assembly-measurements.json",
+    "family": {
+      "law": "FourColor.EvenWheelListRepair.repair",
+      "native_reduction": "FourColor.EvenWheelCarrierRepair.smaller_counterexample",
+      "reference_induction": "FourColor.ReferenceEvenWheelExclusion.exclude",
+      "parameter_domain": "Any even hub degree k >= 6; pair-start set I in Fin k with no consecutive starts. A petal has degree 5 exactly when its index or predecessor belongs to I, and degree 6 otherwise.",
+      "supply_condition": "An actual native minimal-counterexample occurrence of that complete ordered degree profile; no universal supply theorem is claimed.",
+      "supplied_geometry": [
+        "independence of all retained hats",
+        "complete boundary and petal attachments",
+        "one actual free neighbour per petal, shared across marked pairs",
+        "connected collapsed region and exterior",
+        "connected retained-dart carrier and occurrence of every quotient label",
+        "planarity and faithful quotient node labels"
+      ],
+      "joint_witness": "Every complete smaller colouring reconstructs one complete original colouring; all surviving darts and the entire exterior agree with the same witness.",
+      "strict_descent": "Strict finite vertex and actual retained-dart decrease; reference dart-count minimality supplies the smaller colouring.",
+      "consumers": [
+        "FourColor.EvenWheelCarrierConsumers.six_reduction",
+        "FourColor.EvenWheelCarrierConsumers.eight_reduction"
+      ],
+      "consumer_profiles": [
+        "degree 6, one adjacent degree-5 pair and four degree-6 petals",
+        "degree 8, eight degree-6 petals"
+      ],
+      "new_bulk_colouring_tables": 0,
+      "uniform_repair_schemes": 1,
+      "finite_base": "Four-colour existence of a colour outside any three choices; constant forbidden colours alternate, otherwise rotate to a change and colour greedily.",
+      "executable_runtime_bound_established": false
+    },
+    "recognition": {
+      "theorem": "FourColor.R019WheelRecognition.not_fit",
+      "ordinal": 19,
+      "zero_based_index": 18,
+      "ordered_petal_degrees": [
+        6,
+        5,
+        5,
+        6,
+        6,
+        6
+      ],
+      "quiz_hub": "node of the fitted root dart",
+      "reference_observations": "FourColor.ReferenceWheelReading preserves edge reversal, facial traversal, all degrees and all rotation powers on the same dart equivalence.",
+      "retained_compiler_check": "FourColor.qchunk3; five existing configuration quiz equalities, entries 16 through 20.",
+      "literal_degree_observations": 7,
+      "cyclic_positions": 6,
+      "independent_audit_roots": 10,
+      "independent_audit_declarations": 32179,
+      "original_repair_certificates_used_by_recognition": 0,
+      "complete_theorem_used_by_recognition": false,
+      "recognition_tree_entries_retained": 633,
+      "arbitrary_map_CfReducible_for_R019_claimed": false
+    },
+    "additional_independent_certificates_removed": 1,
+    "reference_configuration_certificate_dependencies": 628,
+    "coverage_configurations": 633,
+    "published_discharging_rules": 32,
+    "new_bulk_colouring_tables": 0,
+    "global_family_supply_proved": false,
+    "kernel_seconds_saved_credited": 0
   }
 }

@@ -1,5 +1,14 @@
 # Classical Four Colour sources and compression baseline
 
+The current [matched-wheel assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
+is unconditional and uses **628 original configuration certificates**.
+Franklin's uniform even-wheel reduction replaces R019's original repair;
+the existing four diamond replacements are retained. The
+[audit and measurements](matched-wheel-assembly-measurements.json) record
+the exact difference from the preserved 629-certificate fallback. Coverage
+remains 633 configurations and 32 rules. This is a shared reduction law
+with native geometric recognition, not universal coverage by such laws.
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
@@ -15,7 +24,7 @@ No unconditional saving or whole-proof speedup is credited.
 The earlier `P2ConditionalCatalogue.fourColorTheorem_of_P2` remains a
 separate result: one uniform recognition-question argument excludes 515
 quizzes, leaving 118 original repairs while retaining the full recognition
-tree. Both conditional results leave P2 unproved. The unconditional
+tree. Both conditional results leave P2 unproved. The earlier unconditional
 assembly retains 629 original repair roots and its 619 shared charge checks;
 the latter sharing is not included in the 62-certificate replay.
 
@@ -6498,11 +6507,12 @@ The [small replay receipt](even-wheel-repair.json) checks the complete
 adjacency, cyclic orders and ordered ring correspondence of the first disk
 with **R019**, and program-checks planarity of both sources and targets.
 
-The uniform Lean planar-quotient theorem and the replacement in the
-classical assembly remain open. The R019 representation bridge is program
-evidence. No additional original dependency has yet disappeared; the ledger
-remains **633 / 629 / 32**. This is a uniform reconstruction argument with
-geometric hypotheses, not a completed general coverage theorem.
+This standalone model has explicit geometric hypotheses. The native
+planar-quotient proof and the complete assembly below discharge them for
+actual matched-wheel occurrences and replace R019's original repair.
+The independent source-disk bridge remains program evidence; quiz
+recognition is a separate Lean theorem. General family coverage remains
+open.
 
 ```sh
 python3 tools/fourcolor/classical/audit_even_wheel_repair.py \
@@ -6608,11 +6618,10 @@ is involved.
 
 The replay receipt also scans the 633 prescribed source cores for this
 exact matched degree profile, including occurrences inside larger cores.
-It finds **R019** alone. That is recognition data, and its complete disk
-bridge remains program-checked. The native planar smaller-map construction
-and reconstruction are now proved below. The occurrence bridge to the
-classical R019 exclusion still needs integration; no classical certificate
-elimination is claimed. The ledger remains **633 / 629 / 32**.
+It finds **R019** alone. That scan is recognition data, and its complete
+disk bridge remains program-checked. The native planar construction,
+reconstruction, Lean quiz recognition and complete-assembly integration
+are supplied below; the scan itself earns no certificate-removal credit.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6709,9 +6718,9 @@ carrier consumes this same law, with no face enumeration.
 
 The fourteen-root `EvenWheelCarrierAudit` checks the two native consumers,
 the first-return reuse and the one-sided Euler argument. The native Euler
-count bound and witness reconstruction are supplied below. The classical
-R019 integration remains open, so the ledger stays **633 / 629 / 32**, with
-no new certificate dependency removed.
+count bound and witness reconstruction are supplied below. Carrier
+connectedness alone earns no certificate-removal credit; the later R019
+assembly supplies the complete dependency replacement.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6765,11 +6774,9 @@ bulk repair data, and permits only the standard axioms.
 
 The family is supplied **when the native map has the displayed matched
 profile**. A theorem that every relevant map supplies such a profile is
-not claimed. The R019 source bridge remains program-checked; wiring its
-occurrence into the classical exclusion and auditing the removed
-certificate is the next integration obligation. The measured potential is
-one additional original certificate, and the number actually removed is
-still zero.
+not claimed. The R019 source bridge is independently program-checked. The
+quiz recognition and complete-assembly integration below now replace one
+original certificate; this native reduction proof is their common input.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6791,13 +6798,11 @@ The two-root `ReferenceEvenWheelAudit` checks this induction bridge and
 its use of the same complete reconstruction, excluding every original
 configuration certificate and the complete theorem.
 
-The remaining R019 step is recognition: derive its displayed wheel
-profile from the pinned configuration quiz or kernel preembedding. R019
-has ordinal 19 and zero-based index 18; the original compiled dependency
-is `Bulk.Cfg018`. The existing `RedpartSound` and presentation interfaces
-can consume configuration exclusion at minimal maps, so integration need
-not assert the stronger arbitrary-map `CfReducible` contract. No new
-coverage or certificate-count improvement is claimed yet.
+R019 recognition and integration are now proved below. R019 has ordinal
+19 and zero-based index 18; the original compiled dependency is
+`Bulk.Cfg018`. The existing `RedpartSound` and presentation interfaces
+consume exclusion at minimal maps, so the integration does not assert
+the stronger arbitrary-map `CfReducible` contract.
 
 ```sh
 python3 tools/fourcolor/classical/replay_family.py \
@@ -6805,3 +6810,60 @@ python3 tools/fourcolor/classical/replay_family.py \
   --package lean/fourcolor-classical --output REPLAY_OUTPUT \
   --modules ReferenceEvenWheelExclusion ReferenceEvenWheelAudit
 ```
+
+### The matched-wheel law replaces R019 in a complete proof
+
+`R019WheelQuiz.quiz_eq` reuses the pinned quiz-compiler equality for five
+entries, with no reducibility computation. Seven literal degree tests
+give the actual hub and the ordered neighbour word
+`6,5,5,6,6,6`. `ReferenceWheelReading` preserves edge reversal, facial
+traversal, complete degrees and every rotation power on the same actual
+dart equivalence. `R019WheelRecognition.not_fit` therefore consumes the
+uniform native reduction directly. Its ten-root audit excludes all
+original configuration certificates and the complete theorem.
+
+`WheelCatalogueSound` uses that exclusion for R019 and the retained
+reconstruction for every other quiz, including mirrored occurrences.
+`WheelComplete` consumes the resulting `RedpartSound` in the existing
+seven arity presentations. The Four Colour, real-plane drawing and both
+source-construction endpoints are complete, unconditional Lean theorems.
+The earlier `CompositionalComplete` endpoint remains unchanged.
+
+`WheelCompleteAudit` compares the exact logical dependencies of both
+assemblies. Each new endpoint has **628** original repair roots. The
+only removed root relative to the 629-certificate fallback is
+`FourColor.Bulk.Cfg018.reducible`; all 628 residual roots and all four
+existing diamond repairs are required. The audit also requires the
+native geometric, list-reconstruction and strict-descent arguments, and
+allows only `propext`, `Classical.choice` and `Quot.sound`.
+
+The [receipt](matched-wheel-assembly-measurements.json) counts the
+remaining work separately: 633 recognition entries, the existing
+five-entry quiz-compiler equality, seven degree observations, six cyclic
+positions, the four-colour choice base and all 32 discharging rules.
+There is no new table of repaired colourings. Unused reference
+certificates remain imported at module granularity; no on-disk artifact
+or whole-proof checking-time saving is claimed. This one unbounded law
+serves the degree-six pentagon-pair and degree-eight all-hexagon
+consumers, but universal supply by a small collection of such laws is
+still open.
+
+With the native wheel and reference artifacts prepared, replay the new
+leaf modules in order:
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules ReferenceWheelReading R019WheelQuiz R019WheelRecognition \
+    R019WheelRecognitionAudit WheelCatalogueResidual WheelCatalogueSound \
+    WheelComplete WheelCompleteAudit
+```
+
+The reconstruction mechanism is Philip Franklin's 1922 even-wheel
+argument, pp. 231–232. The classical coverage and residual reducibility
+are due to Robertson–Sanders–Seymour–Thomas, Gonthier–Werner and Chris
+Emery's pinned Lean port. The new integration supplies the native
+geometry, exact witness transport, reference recognition and audited
+consumer; it does not claim a new classical wheel argument.

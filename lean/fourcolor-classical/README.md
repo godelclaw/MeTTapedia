@@ -1,5 +1,26 @@
 # Classical Four Colour and compositional reconstruction
 
+The [matched-wheel assembly](MettapediaFourColor/WheelComplete.lean) is an
+unconditional complete proof with **628 original repair certificates**,
+one fewer than the earlier 629-certificate assembly. It replaces R019's
+original repair with Franklin's uniform even-wheel argument. The
+[exact dependency audit](MettapediaFourColor/WheelCompleteAudit.lean)
+checks the Four Colour, plane-drawing, source-construction and source-sweep
+endpoints. All 633 coverage entries and 32 discharging rules remain.
+The earlier assembly is preserved as a fallback.
+
+The family has an even hub degree at least six. Its neighbours have
+degrees five in disjoint adjacent pairs and six elsewhere. Native
+minimal-counterexample geometry supplies its complete boundary, a planar
+smaller map and strict descent. One whole smaller colouring reconstructs
+the original graph, preserving the entire exterior. The same argument
+serves degree-six and degree-eight consumers; no circumference bound or
+new colouring table is used. A theorem supplying these families in every
+relevant map remains open. The
+[measurement](../../tools/fourcolor/classical/matched-wheel-assembly-measurements.json)
+separates this proved replacement from the retained recognition and base
+work; it claims no whole-proof speedup.
+
 The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2Replay62Complete.lean)
 proves `P2Law → FourColorTheorem`. Here `P2Law` is the explicit, unproved
 claim that a minimal counterexample has no adjacent pentagonal faces.
@@ -16,7 +37,7 @@ and 6,414.819 summed fresh frontend seconds. Prepared upstream artifacts
 are excluded from that timing, and independent groups ran concurrently.
 Of 226 imported individual certificate bodies, 164 are unused by this
 endpoint. No checking-cost or unconditional saving is claimed. The
-unconditional complete assembly remains separate, with 629 original
+earlier unconditional complete assembly remains separate, with 629 original
 certificate dependencies and 619 shared charge checks; those shared
 presentation improvements have not been transported into the 62-input
 endpoint. Run the ordered replay targets in the receipt before
