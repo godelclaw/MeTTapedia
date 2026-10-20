@@ -689,7 +689,12 @@ positive. The exact parent-relative Haar construction now extends this identity
 through every finite coupled history, with no fixed-parent substitutions.
 The full joint Hessian has rate
 `2/[pi^2*(65536+32/alpha)*(R_j(alpha)+1)]` before volume and flat holonomy,
-retaining its depth dependence. Eventual nonnegative free energy requires
+retaining its depth dependence. The actual quadratic form is computed as
+one half of the finest plaquette first-derivative form plus alpha times
+all parent-child mismatch forms, with one half applying to the full sum.
+Independent-level coordinates give exactly the same tangent partition by
+two proved limits of the unchanged normalized Haar density. Their canonical
+references need not be constant Cartan fields. Eventual nonnegative free energy requires
 `Ztan,J(V)<=Ztan,J(1)`; that sign has not been supplied. Identification with
 diagnostic matrices and volume-uniform relative finite-temperature errors
 remain separate obligations.
