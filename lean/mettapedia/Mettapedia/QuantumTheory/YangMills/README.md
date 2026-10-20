@@ -2042,8 +2042,16 @@ holonomies, `flat_classicalAction_comparison` gives
 The actual finite-parameter kernel has a global exponential majorant.
 `SU2HaarLaplace.tendsto_scaled_integral` gives the fixed finite-product
 Haar Laplace limit with its exact Jacobian, assuming the stated pointwise
-tangent limit. That analytic tangent limit and a relative entropy
-comparison are separate from the general integration theorem.
+tangent limit. `SU2WilsonAveragedRooted.tendsto_relativeDensity_flat_scaled`
+discharges that limit for the actual one-step Wilson law at every fixed
+volume and flat background, including every normalizer. Its tangent is
+half the true Hessian and obeys the volume-uniform bounds
+`2 mass/(pi^2 (65536+32/alpha)) <= Q <= (256+alpha/8) mass`.
+`tendsto_generatedFreeEnergy_flat` identifies the actual entropy limit
+with `-log(Z_tangent(V)/Z_tangent(1))`. Eventual nonnegative flat free
+energy requires `Z_tangent(V) <= Z_tangent(1)`; this sign and the matrix
+diagnostic dictionary are not supplied. No uniform convergence rate in
+volume or depth follows from the fixed-volume theorem.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

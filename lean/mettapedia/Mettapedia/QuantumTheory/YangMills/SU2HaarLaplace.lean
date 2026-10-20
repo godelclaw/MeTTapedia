@@ -23,7 +23,7 @@ set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 noncomputable section
 open Finset Set Filter MeasureTheory
-open scoped Classical Quaternion Topology
+open scoped Classical Quaternion Topology ContDiff
 namespace Mettapedia.QuantumTheory.YangMills.SU2HaarLaplace
 open SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration
 variable {ι : Type*} [Fintype ι]
@@ -75,8 +75,7 @@ lemma integrable_vector_gaussian {c : ℝ} (hc : 0<c) :
   have hi:=GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (b:=(c:ℂ)) (by simpa using hc) (0:ℂ) (0:Vector)
   convert hi.re using 1
   funext A
-  simp only [zero_mul,add_zero,←Complex.ofReal_pow,←Complex.ofReal_mul,←Complex.ofReal_neg,
-    ]
+  simp only [zero_mul,add_zero,←Complex.ofReal_pow,←Complex.ofReal_mul,←Complex.ofReal_neg]
   change Real.exp (-c*‖A‖^2)=(Complex.exp ((-c*‖A‖^2 : ℝ):ℂ)).re
   rw [Complex.exp_ofReal_re]
 
@@ -195,5 +194,60 @@ theorem tendsto_scaled_integral (F : ℝ → C(ι → SU2,ℝ)) {c : ℝ} (hc : 
     ht.mono (fun t ht=>integral_scaledIntegrand F ht)
   simp only [integral_const_mul] at h
   exact h.congr' he
+
+/-! ## The second-order tangent from actual local regularity -/
+
+lemma tendsto_div_sq_of_contDiffAt {f : ℝ → ℝ} (hf : ContDiffAt ℝ 2 f 0)
+    (hf0 : f 0=0) (hdf0 : deriv f 0=0) :
+    Tendsto (fun t : ℝ=>(t^2)⁻¹*f t) (𝓝[Set.Ioi (0:ℝ)] 0) (𝓝 (deriv (deriv f) 0/2)) := by
+  have hw : ContDiffWithinAt ℝ 2 f univ 0:=hf.contDiffWithinAt
+  obtain ⟨u,hu,hcu⟩:=(contDiffWithinAt_iff_contDiffOn_nhds (n:=2) (by simp)).mp hw
+  simp only [Set.insert_eq_of_mem (mem_univ (0:ℝ)),nhdsWithin_univ] at hu
+  obtain ⟨r,hr,hrs⟩:=Metric.mem_nhds_iff.mp hu
+  let s:=Metric.ball (0:ℝ) r
+  have hs : IsOpen s:=Metric.isOpen_ball
+  have h0 : (0:ℝ)∈s:=by simpa only [s,Metric.mem_ball,dist_self] using hr
+  have hc : ContDiffOn ℝ 2 f s:=hcu.mono hrs
+  have h1 : iteratedDerivWithin 1 f s 0=deriv f 0:=by
+    rw [iteratedDerivWithin_of_isOpen hs h0,iteratedDeriv_one]
+  have h2 : iteratedDerivWithin 2 f s 0=deriv (deriv f) 0:=by
+    rw [iteratedDerivWithin_of_isOpen hs h0,iteratedDeriv_succ,iteratedDeriv_succ,iteratedDeriv_zero]
+  have ht (t : ℝ) : taylorWithinEval f 2 s 0 t=(t^2/2)*deriv (deriv f) 0 := by
+    rw [taylorWithinEval_succ,taylorWithinEval_succ,taylor_within_zero_eval]
+    simp only [hf0,h1,h2,hdf0,sub_zero,zero_add,smul_eq_mul]
+    norm_num <;>ring_nf <;>simp
+  have hl:=taylor_tendsto (convex_ball (0:ℝ) r) h0 hc
+  have hsn : s∈𝓝 (0:ℝ):=Metric.ball_mem_nhds _ hr
+  rw [nhdsWithin_eq_nhds.mpr hsn] at hl
+  simp only [sub_zero,smul_eq_mul] at hl
+  change Tendsto (fun t : ℝ=>(t^2)⁻¹*(f t-taylorWithinEval f 2 s 0 t)) (𝓝 0) (𝓝 0) at hl
+  simp only [ht] at hl
+  have ha:=hl.add_const (deriv (deriv f) 0/2)
+  simp only [zero_add] at ha
+  have ha':=ha.mono_left (nhdsWithin_le_nhds (s:=Set.Ioi (0:ℝ)))
+  apply ha'.congr'
+  filter_upwards [self_mem_nhdsWithin] with t (ht0 : 0<t)
+  field_simp <;>ring
+
+lemma deriv2_ray_eq_hessian {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} (hf : ContDiffAt ℝ 2 f 0) (A : E) :
+    deriv (deriv (fun t : ℝ=>f (t • A))) 0=(iteratedFDeriv ℝ 2 f 0) (fun _ : Fin 2=>A) := by
+  have hw : ContDiffWithinAt ℝ 2 f univ 0:=hf.contDiffWithinAt
+  obtain ⟨u,hu,h0,hfu⟩:=hw.contDiffOn' (m:=2) le_rfl (by simp)
+  simp only [insert_eq_of_mem (mem_univ (0:E)),univ_inter] at hfu
+  let g : ℝ →L[ℝ] E:= (1 : ℝ →L[ℝ] ℝ).smulRight A
+  have hg0 : g 0=0:=by simp [g]
+  have hx : g 0∈u:=by rw [hg0];exact h0
+  have hup : IsOpen (g ⁻¹' u):=hu.preimage g.continuous
+  have hcomp:=g.iteratedFDerivWithin_comp_right hfu hu.uniqueDiffOn hup.uniqueDiffOn hx (i:=2) (by simp)
+  rw [iteratedFDerivWithin_of_isOpen 2 hup (show (0:ℝ)∈g ⁻¹' u from hx),
+    iteratedFDerivWithin_of_isOpen 2 hu hx,hg0] at hcomp
+  have he:=congrArg (fun h : (ℝ [×2]→L[ℝ] ℝ)=>h (fun _ : Fin 2=>(1:ℝ))) hcomp
+  simp only [ContinuousMultilinearMap.compContinuousLinearMap_apply] at he
+  rw [iteratedFDeriv_apply_eq_iteratedDeriv_mul_prod] at he
+  have hg : (f ∘ g)=(fun t : ℝ=>f (t • A)):=by funext t;rfl
+  rw [hg] at he
+  simpa only [g,Function.comp_apply,ContinuousLinearMap.smulRight_apply,
+    one_apply_eq_self,one_smul,Finset.prod_const_one,iteratedDeriv_succ,iteratedDeriv_zero] using he
 
 end Mettapedia.QuantumTheory.YangMills.SU2HaarLaplace
