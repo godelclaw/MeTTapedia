@@ -1935,10 +1935,42 @@ At per-plane fine action `0<=delta<=2^(-200)` on the nine tent supports,
 weightedPolarError <= 2^(-42)*FineForce_chi+2^(-25)*OuterAction/R^2
 ```
 
-The fine-force energy must still be paid by a rescaled weighted coherent
-reserve. This theorem does not propagate its fine-field premise through
-histories or compare identity-reference Haar entropy. The exact packet is
+The tent inequality alone does not give iteration. Its rescaled plateau
+counterpart below pays actual fine force with a coherent reserve and
+explicit local boundary action. Local propagation through stochastic
+histories and identity-reference Haar entropy remain separate. The exact packet is
 `currentYangMillsAveragedRegionalPolar_packet`.
+
+The rescaled plateau construction keeps the leading action coefficient
+one. For coarse core radius `P>=0`, taper `B>0`, and arbitrary actual fine
+field and center, `plateau_force_le_local_reserve` proves
+
+```
+FineForce_chi <= 3072*WeightedCoherentReserve
+                 +1572864*FineBallAction/B^2
+```
+
+The fine cutoff has core `2P+B/2+8`, taper `3B/2`, and doubled center;
+`FineBallAction` is literal Wilson action within radius `2P+2B+64`.
+Both ordered rectangle orientations and every shifted force contact are
+retained. No small-field premise is needed for this reserve estimate.
+
+For `B<=Lfine` and `FineBallAction<=delta<=2^(-200)`,
+`local_hard_descent` gives
+
+```
+CoarseBallAction(block U,P) + WeightedCoherentReserve/2
+  <= (1+2^72*sqrt(delta)/B^2)*FineBallAction
+```
+
+Constants precede volume, field and center. `WilsonLatticeWindows`
+proves that tapers `(3/2)^j B0` have summable physical widths and squared
+slopes; radii `r_(j+1)=2r_j+2B_j+64` stay within physical radius
+`r0+4B0+64`. These are a local hard-block estimate and its geometry.
+The actual weighted soft Taylor comparison, weighted coarse-force bound,
+local history propagation and relative Haar entropy remain open.
+The exact packets are `currentYangMillsAveragedLocalReserve_packet` and
+`currentYangMillsAveragedLocalHard_packet`.
 
 The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
 polynomial bound and its two packets remain checked. Their classical

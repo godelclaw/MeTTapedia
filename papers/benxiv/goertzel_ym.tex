@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -79,15 +79,16 @@ path-average region also have a uniform positive cost. The proof keeps
 the actual Wilson force, ordered non-Abelian curvature, all soft
 mismatches and the finite-size harmonic remainder. A quartic-only polar
 correction is false; critical covariant Sobolev control supplies the
-cubic information. Under explicit local fine-curvature hypotheses,
-a regional nonlinear estimate pays the actual polar correction with a
-small fine-force coefficient and a spatial boundary cost, independently
-of region size. An exact spatial partition accounts for every classical
-soft mismatch and gives the assigned finest action a uniformly bounded
-physical support radius.
+cubic information. A rescaled cutoff pays actual fine force and every
+boundary contact with a coherent reserve and local action. Under an
+explicit local fine-action hypothesis, the actual hard block retains
+leading coefficient one and a positive reserve. Physical cutoff buffers and
+the per-level squared-slope budgets are summable. An exact spatial partition
+accounts for every classical soft mismatch and gives the assigned finest
+action a uniformly bounded physical support radius.
 
-The regional force still needs payment by a rescaled coherent reserve,
-and local control through arbitrary histories remains open. The actual
+The weighted soft comparison and control through arbitrary histories
+remain open. The actual
 normalized free energy has an eventual lower bound with a uniform
 coefficient, but its proved coupling threshold follows volume and depth.
 An extensive comparison under local coarse-plaquette smallness and the
@@ -2199,7 +2200,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2751,10 +2752,66 @@ then gives the checked regional bound
        2^{-42}\mathcal F_\chi+\frac{2^{-25}}{R^2}\mathcal A_{R,c}.
 \end{equation}
 The constants precede volume, field, center, radius and region size.
-This is an actual nonlinear estimate. The fine-force term must still be
-paid by the weighted coherent reserve under a change of cutoff and
-lattice scale; its small coefficient alone does not make the estimate
-iterate.
+To pay the force while changing lattice scale, the following construction
+uses a rescaled plateau rather than assuming that an unchanged tent
+cutoff is preserved.
+
+\paragraph{Local hard-block descent.}
+For $P\geq0$ and $B>0$, define the four-dimensional plateau
+\[
+ \phi_{P,B}(x)=\prod_{\mu=0}^3
+ \min\!\left\{1,\max\!\left\{0,
+       \frac{P+B-\|x_\mu\|_{\mathbb R/L\mathbb Z}}{B}\right\}\right\}.
+\]
+It equals one on the radius-$P$ ball, takes values in $[0,1]$, and changes
+by at most $1/B$ along a link. At coarse center $c$, use plaquette weights
+$w(p)=\phi_{P,B}(p_1-c)^2$ and the fine cutoff
+\[
+ \chi(x)=\phi_{2P+B/2+8,\,3B/2}(x-2c).
+\]
+Let $A_f$ be the literal fine Wilson action on the ball of radius
+$2P+2B+64$ about $2c$, and let $A_c(P)$ denote coarse action on the
+radius-$P$ ball about $c$. Put
+\[
+ D_w=\sum_q(\mathcal Rw)(q)V_q(U)-E_{{\rm coh},w}(U)\geq0.
+\]
+Both ordered rectangle factorizations are retained. They pay in-plane
+covariant curvature in both directions, not just one pair of tangents.
+For every actual fine field, with no small-field premise, Lean proves
+\begin{equation}\label{eq:averaged-rescaled-force}
+ \mathcal F_\chi\leq3072D_w+\frac{1572864}{B^2}A_f.
+\end{equation}
+The boundary term counts the actual two endpoints of every force contact;
+it carries no lattice-volume or region-cardinality factor. The cubic
+payment obeys $\mathcal Cw\leq2^{40}\chi^2$. If $B\leq L_f$ and
+$A_f\leq\delta\leq2^{-40}$, the actual cutoff cubic moment is at most
+$2^{22}\sqrt\delta\,D_w+2^{32}\sqrt\delta\,A_f/B^2$.
+Consequently, for $0\leq\delta\leq2^{-200}$,
+\begin{equation}\label{eq:averaged-local-hard-descent}
+ A_c(P;\widehat BU)+\tfrac12D_w
+ \leq\left(1+\frac{2^{72}\sqrt\delta}{B^2}\right)A_f,
+ \qquad A_f\leq\delta,\quad0<B\leq L_f.
+\end{equation}
+The weighted version keeps $\sum_q(\mathcal Rw)(q)V_q(U)$ as its leading
+term. Its coefficient is one. The constants precede volume, center and
+field. The finite-size harmonic term has been paid using $B\leq L_f$,
+not discarded.
+
+The cutoff geometry also has exact bounds at arbitrary finite depth.
+Choose $B_0>0$, $r_0\geq0$, $B_j=(3/2)^jB_0$ and
+$r_{j+1}=2r_j+2B_j+64$. Then
+\begin{equation}\label{eq:averaged-plateau-geometry}
+ \frac{r_j}{2^j}\leq r_0+4B_0+64,\qquad
+ \sum_{j<N}\frac{B_j}{2^j}\leq4B_0,\qquad
+ \sum_{j<N}\frac1{B_j^2}\leq\frac9{5B_0^2}.
+\end{equation}
+For $r_0=2$ and $B_0=1$, the physical control radius is at most $70$.
+These geometric estimates make the displayed error budget summable.
+They do not prove that the local fine-action hypothesis propagates
+through actual stochastic histories. The next estimates must retain the
+weighted Wilson derivative, its cutoff contacts, the actual coarse force
+and every local soft mismatch. Relative integrated Haar entropy remains
+a further obligation.
 
 These statements supply local flux control and a literal cost partition.
 They do not prove a local lower bound for each retained plaquette.
@@ -2956,9 +3013,11 @@ for extensive history coercivity. The local cutoff estimate
 \eqref{eq:averaged-cutoff-caccioppoli} and exact cost partition
 \eqref{eq:averaged-rooted-history-budget} now identify the local flux and
 budgets explicitly. The regional polar payment is
-\eqref{eq:averaged-regional-polar-force}; its force term still needs the
-rescaled weighted coherent reserve. Local coercivity on enlarged regions
-and uniform summation constants remain necessary. Flat-holonomy entropy, including the calibrated
+\eqref{eq:averaged-regional-polar-force}. The rescaled force reserve
+\eqref{eq:averaged-rescaled-force} and local hard descent
+\eqref{eq:averaged-local-hard-descent} are proved. The weighted local soft
+comparison, control on enlarged history regions and uniform summation
+constants remain necessary. Flat-holonomy entropy, including the calibrated
 Gaussian warning above, must be controlled rather than absorbed into an
 unstated constant.
 
@@ -3103,7 +3162,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3e8602ae3ff9e7870a6208ac62822fa287310d5b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3e8602ae3}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/301bfcd17af367d6baf0662ec472a1b8fb906ba9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{301bfcd17}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3137,7 +3196,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3293,7 +3352,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3412,8 +3471,15 @@ and \path{iterated_root_support_physical_dist}. Its packets retain exact
 classical cost accounting and the finest-action support radius.
 \path{weighted_polar_error_cubic} and
 \path{weighted_polar_error_small_cutoff} retain the explicit weight buffer,
-fine-action premise and unpaid force term. The matching regional packet
-does not assert local coercivity through histories or relative entropy.
+fine-action premise and the isolated force term. The stronger
+\path{plateau_force_le_local_reserve} and \path{local_hard_descent}
+prove \eqref{eq:averaged-rescaled-force}--\eqref{eq:averaged-local-hard-descent}.
+The hard-descent packet retains $0<B\leq L_f$ and the fine-ball
+smallness premise; the force-reserve packet needs no small-field premise.
+Neither asserts the weighted soft comparison, history closure or relative
+entropy. \ymlean{WilsonLatticeWindows} also proves the exact
+rescaling and finite summability bounds in
+\eqref{eq:averaged-plateau-geometry}.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -3423,7 +3489,7 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest combined exhaustive audit inspected $2384$ originating
+pass. The latest combined exhaustive audit inspected $2537$ originating
 declarations in twenty-three affected modules: rooted Haar reduction ($9$),
 variational limit ($31$), Bianchi compatibility ($45$), leading response
 ($144$), finite-field curvature ($133$), nonlinear coercivity ($83$),
@@ -3431,9 +3497,9 @@ nonlinear dissipation ($181$), polar correction obstruction ($274$),
 covariant identities ($146$), scalar Sobolev ($44$), critical covariant
 control ($43$), actual polar stability ($15$), covariant transport ($83$),
 coarse force ($34$), finite action comparison ($36$), uniform history
-stability ($33$), finite windows ($71$), local critical control ($100$),
-local averaged stability ($37$), local cutoff flux ($99$), spatial history
-weights ($140$), proof state ($557$) and its regression
+stability ($33$), finite windows ($127$), local critical control ($100$),
+local averaged stability ($68$), local cutoff flux ($99$), spatial history
+weights ($204$), proof state ($559$) and its regression
 module ($46$). The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This is the stated snapshot scope, not a new audit of every historical
@@ -4768,7 +4834,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/3e8602ae3ff9e7870a6208ac62822fa287310d5b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/301bfcd17af367d6baf0662ec472a1b8fb906ba9/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
