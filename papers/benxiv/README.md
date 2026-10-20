@@ -805,6 +805,17 @@ has a negative correction even with its linear coarea Jacobian; a nonlinear
 hard Haar coarea theorem remains separate. The positive alpha=4 value is
 not a uniform sign or finite-temperature theorem.
 
+The actual accumulated Gaussian kernel noise is resolved exactly at every
+finite depth. Its diagonal-plus-two-neighbor spatial matrix has range one,
+profile between `1/alpha` and `4/(3*alpha)`, and weighted row sum at most
+`4*exp(eta)/(3*alpha)` before volume, depth and unit background phases.
+The transported fine propagator remains explicit. A separate Arb calculation
+finds three negative transfer-mode brackets at alpha=4 and depth three,
+retaining all spatial aliases. This rules out a simple positive-mode shortcut;
+it gives neither a negative complete determinant ratio nor a nonlinear
+kernel counterexample. Its continuation dictionary and interval signs
+remain outside Lean.
+
 The crux remains spatial control of discarded covariances and transported
 means under actual generated weak-coupling measures, followed by entrance at
 a controlled physical scale. The new Gaussian comparison removes a specific

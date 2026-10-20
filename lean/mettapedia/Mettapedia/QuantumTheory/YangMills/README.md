@@ -2441,3 +2441,12 @@ interval sign tests remain separate program-checked facts. Uniform nonlinear fin
 entropy and a nonlinear cheap-history family are not supplied. The negative
 calibration does not reject every alpha, and the positive alpha=4 example
 does not prove nonlinear stability.
+
+The [signed-mode interval program](../../../../../tools/yang-mills/averaged_gaussian_signed_modes.py)
+and [evidence](../../../../../tools/yang-mills/averaged_gaussian_signed_modes_results.json)
+retain all 512 spatial aliases at depth three and alpha=4. At exact rational
+transverse angles they verify three negative-cosine sign brackets at 128 and
+192 bits. The analytic time-alias continuation identity and the endpoint
+inequalities remain outside Lean; a unit-circle floating cross-check is
+reported separately. These brackets obstruct the simple all-positive-mode
+argument, not complete entropy ordering or nonlinear stability.
