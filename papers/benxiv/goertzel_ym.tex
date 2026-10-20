@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -96,6 +96,8 @@ complete charged Fourier/Schur determinant product. All sixteen momentum
 aliases, their phases and every conditional determinant are retained. The
 generated conditional quadratic forms have an explicit positive gap
 uniform in volume, depth and compatible constant Cartan background.
+Movable coordinate seams preserve global holonomies; the complete flat
+Gaussian entropy is exponentially small in torus side at fixed depth.
 Verified interval arithmetic gives a negative two-step correction at
 $\alpha=64/3$ and a positive one at $\alpha=4$ on a side-three flat toron.
 These numerical inequalities are outside Lean. The first gives a computed
@@ -2273,7 +2275,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3371,7 +3373,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3411,9 +3413,44 @@ background, with depth dependence explicit. The reusable
 \ymprob{FiniteRangeLogDet} proves the logarithm remainder, finite
 propagation and a local diagonal-gauge trace-power identity. It uses the
 polynomial-localization principle for sparse matrix functions
-\cite{benzi-razouk}, with an independent explicit Lean proof. Actual
-flat-phase cancellation, a determinant sign and a curvature-relative
-finite-temperature error are not consequences of these bounds.
+\cite{benzi-razouk}, with an independent explicit Lean proof.
+
+\paragraph{Exact seams and winding entropy.}
+\ymlean{SU2WilsonAveragedSeams} constructs the actual gauge transformation
+from a constant Cartan field with direction links $u_\mu$ to coordinate
+seams carrying $u_\mu^L$. Their length-$L$ winding Wilson paths preserve
+these global holonomies exactly. Moving the cuts leaves the generated
+free energy unchanged at every real $\beta,\alpha$, volume and finite
+depth. Compatible frames at all levels preserve the full normalized
+history cost and actual Haar measure. If every $u_\mu^L$ is central,
+$G_{J,\beta}=0$, also on the gauge orbit; the links themselves need not
+be central. No classification of all flat fields is used.
+
+\ymlean{SU2WilsonAveragedSeamLocality} additionally constructs unit charged
+site phases intertwining every actual curl and soft-mismatch row away
+from a cut. A cut placed opposite a given closed-path base point gives
+local diagonal-unitary conjugacy of the complete Gram matrices. Finite
+range then proves
+\[
+ \operatorname{tr}(I-M_{J,V}/A)^k
+ =\operatorname{tr}(I-M_{J,1}/A)^k
+ \quad(0\leq k\leq N,\quad 8N+8\leq L).
+\]
+The cut may depend on the base point; winding paths and their holonomies
+are retained. The logarithm-polynomial trace difference in
+\eqref{eq:averaged-local-entropy} is therefore exactly zero in this range.
+For $L\geq8$, choosing $N=\lfloor L/8\rfloor-1$ yields
+\begin{equation}\label{eq:averaged-winding-entropy}
+ |D_{J,V}|\leq C_J L^4e^{-\widehat\eta_J L},\qquad
+ C_J=\frac{2m_J}{q_J(1-q_J)},\quad
+ \widehat\eta_J=-\tfrac18\log q_J>0.
+\end{equation}
+Both positive constants precede volume and every compatible Cartan root
+family, with depth dependence explicit. In particular $D_{J,V_L}\to0$ as
+$L\to\infty$ at fixed depth, even when the compatible roots vary with
+volume. Its identification with the actual Haar limit first fixes each
+finite volume. This proves no exchange of limits, sign for winding
+contributions or uniform nonlinear finite-temperature relative error.
 
 That distinction is necessary even arbitrarily near the identity.
 Take spatially constant logarithms $A_0=t\mathbf i$, $A_1=t\mathbf j$,
@@ -3576,7 +3613,10 @@ explicit threshold before volume and field, and gives coercivity at any
 fixed positive curvature density. Its additive error per site does not
 control general flat fields or isolated defects. Equation~\eqref{eq:averaged-center-symmetry}
 settles the flat center-valued sector and its gauge orbits exactly, at all
-finite temperatures. Noncentral flat holonomies remain outside that result.
+finite temperatures. The movable-seam theorem includes constant Cartan
+representatives whose global holonomies are central, even with noncentral
+individual links. It gives no exact nonnegativity for noncentral global
+holonomies.
 The outstanding step is relative integrated Haar entropy with $B_J$
 chosen before volume. It must transfer this classical comparison to the
 identity-normalized $G_{J,\beta}/\beta$ on the prescribed retained fields.
@@ -3587,10 +3627,11 @@ the generated conditional gap \eqref{eq:averaged-generated-gap} does not.
 The entropy sign still requires $\mathcal Z_{J,V}\leq\mathcal Z_{J,1}$.
 The complete Fourier/Schur dictionary is proved, and the side-three
 $\alpha=64/3$ interval test gives a computed violation at that calibration.
-The positive $\alpha=4$ test is not a uniform sign theorem. Equation~\eqref{eq:averaged-local-entropy}
-localizes the Gaussian entropy to an error per site, but does not make
-that error proportional to curvature or determine the sign of winding
-contributions. Uniform relative finite-temperature errors remain open. The soft Gaussian history estimate
+The positive $\alpha=4$ test is not a uniform sign theorem.
+Equation~\eqref{eq:averaged-winding-entropy} now proves exact local
+cancellation and an exponentially small winding bound at fixed depth.
+It determines neither the finite-volume sign nor a curvature-relative
+nonlinear error. Uniform relative finite-temperature errors remain open. The soft Gaussian history estimate
 and homogeneous trial families supply no such relative estimate.
 Reflection compatibility and spatial reference-interaction
 bounds also remain separate. The exact covariance tower supplies no
@@ -3742,7 +3783,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a1ad8e90}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/e3c1128f06bf22b361d55f3f37ab6422a560b538/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5a1ad8e90}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3776,7 +3817,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3932,7 +3973,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4057,6 +4098,16 @@ bounds in the Euclidean operator norm, including coincident coordinates.
 order of the volume and Haar-limit quantifiers. The generic
 \ymprob{FiniteRangeLogDet} uses the actual continuous-functional-calculus
 logarithm, including its near and diagonal entries.
+\ymlean{SU2WilsonAveragedSeams} proves
+\path{generatedFreeEnergy_seam_movable}, \path{seamAtField_winding},
+\path{generatedFreeEnergy_centralHolonomy_gauge},
+\path{historyCost_seamsAt} and \path{historyGaugeAct_preserving}.
+\ymlean{SU2WilsonAveragedSeamLocality} proves
+\path{trace_step_pow_flat_eq}, \path{entropyTruncation_eq_zero},
+\path{flat_entropy_exponential}, \path{tendsto_haar_flatEntropy} and
+\path{tendsto_flatEntropy_volume}. The winding-entropy packet chooses
+positive constants before volume and compatible roots. Depth dependence
+and the fixed-volume order of the Haar limit are explicit.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
 \path{reference_pressure_le}, \path{generatedFreeEnergy_lower_per_volume}
@@ -5537,7 +5588,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/5a1ad8e90aa3a7189be3ae6c9cb0a301c4b7fd50/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/e3c1128f06bf22b361d55f3f37ab6422a560b538/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

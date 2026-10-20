@@ -563,7 +563,13 @@ are variational Maxwell statements. They do not identify a new nonlinear
 Wilson density with a Gaussian.
 
 The actual positive normalized SU(2) kernel built from full-cell path
-averages is now formalized. Lean proves positivity, continuity, product-Haar
+averages is now formalized. Exact movable coordinate seams retain global
+winding holonomies and the complete normalized history measure. At each
+fixed depth and positive kernel precision, the actual flat Gaussian entropy
+has an exponential winding bound `abs(D)<=C*L^4*exp(-eta*L)`, with positive
+constants before volume and compatible Cartan roots. This magnitude bound
+leaves the sign and nonlinear finite-temperature relative error open.
+Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite
 stochastic chain preserves partitions and transported marks and retains the
