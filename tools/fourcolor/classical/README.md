@@ -6498,9 +6498,9 @@ The [small replay receipt](even-wheel-repair.json) checks the complete
 adjacency, cyclic orders and ordered ring correspondence of the first disk
 with **R019**, and program-checks planarity of both sources and targets.
 
-The bridge from an arbitrary minimal-map occurrence to the independent-hat
-domain, the uniform Lean planar-quotient theorem and the replacement in the
-classical assembly remain open. The R019 representation bridge is program
+The exact attachment/free-port bridge, the uniform Lean planar-quotient
+theorem and the replacement in the classical assembly remain open. The
+R019 representation bridge is program
 evidence. No additional original dependency has yet disappeared; the ledger
 remains **633 / 629 / 32**. This is a uniform reconstruction argument with
 geometric hypotheses, not a completed general coverage theorem.
@@ -6534,9 +6534,8 @@ two consecutive degree-five neighbours and four degree-six neighbours has
 ten actual distinct boundary positions. A degree-eight hub with eight
 degree-six neighbours has sixteen. Both use the same general proof.
 These are native recognition results, separate from the closed example
-colourings above. Extra edges between contracted hats, planar quotient
-admissibility and classical replacement remain open; no additional
-independent certificate is removed.
+colourings above. Planar quotient admissibility and classical replacement
+remain open; no additional independent certificate is removed.
 
 The fifteen-root `EvenWheelBoundaryAudit` checks the common geometric
 dependencies and standard axioms, excluding the complete theorem, the
@@ -6547,4 +6546,37 @@ python3 tools/fourcolor/classical/replay_family.py \
   --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
   --package lean/fourcolor-classical --output REPLAY_OUTPUT \
   --modules EvenWheelBoundaryReading EvenWheelNativeBoundary EvenWheelBoundaryAudit
+```
+
+The native independent-hat guard is now proved in
+`EvenWheelIndependentHats`. Mark the starts of adjacent degree-five pairs;
+a petal has degree five precisely when a mark is there or immediately
+before it, and otherwise has degree six. Retain the hats at unmarked rim
+edges. The same proof excludes every edge between those actual retained
+hats, uniformly in the hub degree. This geometric result does not require
+evenness or disjoint marks; those are separate reconstruction conditions.
+
+The geometric reason is reusable. `InducedFiveCycleCrossings` proves that
+an induced dual five-cycle crosses a matching of primal edges.
+`InducedFiveCycleShore` uses the native Birkhoff five-cut theorem to obtain
+a five-vertex shore and connected-side Euler to supply a whole face there.
+`InducedFiveCycleFilling` proves that face is pentagonal and gives a common
+degree-five neighbour of the original dual cycle. An alleged edge between
+retained hats produces such a cycle through the hub. Its degree-five
+common neighbour would be a petal touching two retained hats, contrary to
+the marked degree profile.
+
+`EvenWheelHatConsumers` applies this argument at both the degree-six
+one-pair profile and the degree-eight all-hexagon profile. The eighteen-root
+`EvenWheelHatAudit` verifies shared geometric dependencies and standard
+axioms, excluding the complete theorem and original repair certificates.
+It supplies a missing geometric guard, not a new catalogue elimination.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules InducedFiveCycleCrossings InducedFiveCycleShore \
+    InducedFiveCycleFilling WheelHatReading EvenWheelIndependentHats \
+    EvenWheelHatConsumers EvenWheelHatAudit
 ```
