@@ -22,9 +22,10 @@ between backgrounds. The actual one-step Haar tangent ratio is therefore
 the complete finite product of cell determinant ratios. No extra Jacobian
 or missing-mode premise is supplied. Torus momenta enumerate all characters.
 
-The multi-step Schur recursion and its intermediate determinant factors,
-the determinant sign, and a volume-uniform relative finite-beta error are
-separate obligations. The free-energy limit here fixes volume first.
+The multi-step Schur recursion, explicit momentum aliases and all its
+conditional determinant factors are identified in `SU2WilsonAveragedAlias`.
+The determinant sign and a volume-uniform relative finite-beta error remain
+additional obligations. The free-energy limit here fixes volume first.
 -/
 
 set_option autoImplicit false

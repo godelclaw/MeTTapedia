@@ -2150,9 +2150,8 @@ Lebesgue measure by real Haar transport. No extra Jacobian is assumed.
 `tendsto_generatedFreeEnergy_det` gives the limit
 `log(det M_background.re)-log(det M_identity.re)` at fixed volume and depth.
 A strictly smaller background determinant implies actual negative free
-energies at arbitrarily large beta. Its comparison, the Fourier/Schur
-identification with the numerical diagnostic, and volume-uniform relative
-finite-temperature errors remain open.
+energies at arbitrarily large beta. The determinant comparison and
+volume-uniform relative finite-temperature errors remain open.
 
 [SU2WilsonAveragedFourier.lean](SU2WilsonAveragedFourier.lean) proves the
 complete one-step finite momentum reduction. The parity-cell geometry,
@@ -2164,8 +2163,9 @@ rate `2*fixedNoiseRate(alpha,0)/pi^2` before volume, momentum and compatible
 flat background. A common positive finite Haar scalar is proved to cancel,
 so the actual tangent ratio equals the full product of cell determinant
 ratios. `momentumEquiv` identifies all characters with the torus momenta.
-The nonlinear one-step free-energy limit has exactly this product. The
-Fourier alias identification of the multi-step recursion and the determinant comparison remain open.
+The nonlinear one-step free-energy limit has exactly this product.
+Multi-step identification is in `SU2WilsonAveragedAlias`; the determinant
+comparison remains open.
 
 [SU2WilsonAveragedSchur.lean](SU2WilsonAveragedSchur.lean) proves exact
 all-depth Schur elimination of the actual charged Wilson Gram matrix.
@@ -2177,8 +2177,27 @@ conditional determinants, at their changing volumes. The actual Haar
 free-energy limit uses this product at every fixed finite volume and
 depth. The reusable `GaussianSchurComplement.partition_fromBlocks`
 factors the genuine Gaussian integral, including its conditional
-normalization. No Fourier alias identification, determinant ordering or
-uniform finite-beta relative error is assumed or proved by this algebra.
+normalization. The exact Fourier identification is in `SU2WilsonAveragedAlias`;
+determinant ordering and uniform finite-beta relative errors remain additional
+obligations.
+
+[SU2WilsonAveragedAlias.lean](SU2WilsonAveragedAlias.lean) identifies the
+complete recursive Fourier product with the actual Wilson Haar tangent
+at compatible constant Cartan backgrounds. Every coarse character has
+exactly sixteen fine extensions; `aliasEquiv` enumerates them as `p+L*epsilon`, with the exact half-momentum and corner
+phases. Restriction to all 49 actual free directions gives the factor
+`1/16` and the full alias matrix. The physical block and its adjoint,
+conditional inverse and generated four-component symbol agree mode by
+mode. Conditional determinants factor over every momentum by linear
+conjugacy. The first conditional cell equals the existing one-step cell
+Gram. `chargedDeterminant_eq_symbolProduct` retains every generated Schur
+factor, and `tendsto_generatedFreeEnergy_symbolProduct` gives the actual
+fixed-volume, fixed-depth Haar limit. `tendsto_calibrationCorrection`
+instantiates the side-three two-step flat toron. A negative computed
+correction implies actual negative free energies at arbitrarily large
+beta; that numerical inequality is an explicit premise in
+`calibration_frequently_negative`. Interval computations and the Lean
+axiom audit remain distinct evidence.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

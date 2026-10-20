@@ -10,14 +10,19 @@ The retained torus has side three. Its direction-zero link is exp(i*pi/6),
 with the other three directions equal to one; all plaquettes are the identity.
 The neutral Lie color cancels between this background and the identity.
 For the two charged real colors, one complex determinant carries their full
-real Gaussian half-log-determinant. The coarse-density ratio would be exp(-D)
-if the separate finite-dimensional nonlinear Haar Laplace limit is proved.
+real Gaussian half-log-determinant. SU2WilsonAveragedAlias proves the actual
+soft-kernel Haar limit and the complete finite Fourier/Schur dictionary,
+including the explicit aliases, phases and all conditional factors. The
+soft coarse-density ratio tends to exp(-D) at fixed volume and depth.
+The interval inequalities here remain program checked, outside Lean.
 
 Fixing the fifteen coordinate-tree links removes within-cell gauge redundancy;
 all forty-nine free group directions per cell remain. No small physical
 eigenvalues are deleted. Every earlier determinant factor is retained in the
 recursive Schur complement. The hard-constraint mode takes the coefficient
 of alpha^4 in det(M+alpha Q*Q), retaining the linear coarea Jacobian.
+This hard Gaussian calculation is separate from the proved soft-kernel
+Haar limit; no nonlinear hard-constraint coarea theorem is asserted.
 
 Requires python-flint. Example:
   python3 averaged_gaussian_diagnostic.py --mode all --output averaged_gaussian_results.json

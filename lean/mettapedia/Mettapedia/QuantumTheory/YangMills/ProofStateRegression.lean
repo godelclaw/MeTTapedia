@@ -776,6 +776,20 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedSchur.frequently_negative_of_chargedDeterminant_lt
 #check currentYangMillsAveragedSchur_packet
 
+#check SU2WilsonAveragedAlias.aliasFiber_card
+#check SU2WilsonAveragedAlias.aliasEquiv
+#check SU2WilsonAveragedAlias.aliasMatrix_momentum
+#check SU2WilsonAveragedAlias.cellConditional_posDef
+#check SU2WilsonAveragedAlias.det_conditionalPrecision
+#check SU2WilsonAveragedAlias.eliminatedPrecision_eq_multiplier
+#check SU2WilsonAveragedAlias.maxwellPrecision_eq_multiplier
+#check SU2WilsonAveragedAlias.cellConditional_maxwell_eq_cellGram
+#check SU2WilsonAveragedAlias.chargedDeterminant_eq_symbolProduct
+#check SU2WilsonAveragedAlias.tendsto_generatedFreeEnergy_symbolProduct
+#check SU2WilsonAveragedAlias.tendsto_calibrationCorrection
+#check SU2WilsonAveragedAlias.calibration_frequently_negative
+#check currentYangMillsAveragedAlias_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

@@ -1,11 +1,11 @@
 {
-  "scope": "Verified Gaussian normalization diagnostic for the averaged SU(2) block.\n\nEvery phase is exp(i*pi*r) for an exact rational r. Determinants, Schur solves\nand logarithms use verified Arb/Acb enclosures. There are no sampled moments,\nrounded matrix inputs or discarded small entries. This certifies a Gaussian\ncoefficient, not a nonlinear Haar-integral asymptotic theorem.\n\nThe retained torus has side three. Its direction-zero link is exp(i*pi/6),\nwith the other three directions equal to one; all plaquettes are the identity.\nThe neutral Lie color cancels between this background and the identity.\nFor the two charged real colors, one complex determinant carries their full\nreal Gaussian half-log-determinant. The coarse-density ratio would be exp(-D)\nif the separate finite-dimensional nonlinear Haar Laplace limit is proved.\n\nFixing the fifteen coordinate-tree links removes within-cell gauge redundancy;\nall forty-nine free group directions per cell remain. No small physical\neigenvalues are deleted. Every earlier determinant factor is retained in the\nrecursive Schur complement. The hard-constraint mode takes the coefficient\nof alpha^4 in det(M+alpha Q*Q), retaining the linear coarea Jacobian.\n\nRequires python-flint. Example:\n  python3 averaged_gaussian_diagnostic.py --mode all --output averaged_gaussian_results.json\n\nThe output is a program-checked interval certificate, not a Lean theorem.\n\n",
+  "scope": "Verified Gaussian normalization diagnostic for the averaged SU(2) block.\n\nEvery phase is exp(i*pi*r) for an exact rational r. Determinants, Schur solves\nand logarithms use verified Arb/Acb enclosures. There are no sampled moments,\nrounded matrix inputs or discarded small entries. This certifies a Gaussian\ncoefficient, not a nonlinear Haar-integral asymptotic theorem.\n\nThe retained torus has side three. Its direction-zero link is exp(i*pi/6),\nwith the other three directions equal to one; all plaquettes are the identity.\nThe neutral Lie color cancels between this background and the identity.\nFor the two charged real colors, one complex determinant carries their full\nreal Gaussian half-log-determinant. SU2WilsonAveragedAlias proves the actual\nsoft-kernel Haar limit and the complete finite Fourier/Schur dictionary,\nincluding the explicit aliases, phases and all conditional factors. The\nsoft coarse-density ratio tends to exp(-D) at fixed volume and depth.\nThe interval inequalities here remain program checked, outside Lean.\n\nFixing the fifteen coordinate-tree links removes within-cell gauge redundancy;\nall forty-nine free group directions per cell remain. No small physical\neigenvalues are deleted. Every earlier determinant factor is retained in the\nrecursive Schur complement. The hard-constraint mode takes the coefficient\nof alpha^4 in det(M+alpha Q*Q), retaining the linear coarea Jacobian.\nThis hard Gaussian calculation is separate from the proved soft-kernel\nHaar limit; no nonlinear hard-constraint coarea theorem is asserted.\n\nRequires python-flint. Example:\n  python3 averaged_gaussian_diagnostic.py --mode all --output averaged_gaussian_results.json\n\nThe output is a program-checked interval certificate, not a Lean theorem.\n\n",
   "schema_version": 1,
   "versions": {
     "python": "3.10.12",
     "python_flint": "0.9.0"
   },
-  "source_sha256": "05e754607314ffc4ff33430e889cb22abf8fdac1a14ecd3ece3e47a1fd05148a",
+  "source_sha256": "f2317e3845876e45450a0c66abec3ef5d6df37fd77cf95df4567047109982609",
   "rows": [
     {
       "mode": "soft",
@@ -35,7 +35,7 @@
       "toron_diagnostics": {
         "conditional_matrices": 1377
       },
-      "elapsed_seconds": 138.52722084289417
+      "elapsed_seconds": 137.99845219915733
     },
     {
       "mode": "soft",
@@ -65,7 +65,7 @@
       "toron_diagnostics": {
         "conditional_matrices": 1377
       },
-      "elapsed_seconds": 152.45459962403402
+      "elapsed_seconds": 151.5353665370494
     },
     {
       "mode": "soft",
@@ -95,7 +95,7 @@
       "toron_diagnostics": {
         "conditional_matrices": 1377
       },
-      "elapsed_seconds": 137.89814535807818
+      "elapsed_seconds": 137.70802464103326
     },
     {
       "mode": "hard",
@@ -114,7 +114,7 @@
         "-4/5",
         "-3/5"
       ],
-      "elapsed_seconds": 16.250379604753107
+      "elapsed_seconds": 16.186013352591544
     },
     {
       "mode": "hard",
@@ -133,8 +133,8 @@
         "-4/5",
         "-3/5"
       ],
-      "elapsed_seconds": 17.686612989753485
+      "elapsed_seconds": 17.50589759880677
     }
   ],
-  "elapsed_seconds": 462.8216598969884
+  "elapsed_seconds": 460.9372400389984
 }
