@@ -205,6 +205,20 @@ a larger threshold. The clipped carrier has a paid original-data bank;
 the arbitrary-data remainder price is still open. The actual-history
 argument is analytic, with two independent exact pressure calculations.
 
+The [Gaussian induction test](labs/README.md#full-stochastic-covariance-and-the-kinetic-cost-of-a-complete-profile)
+separates a stochastic comparison from an actual fluid history. A smooth
+solenoidal induction field has a divergent time-integrated maximum even with
+the complete diffusion covariance retained. Its affine driver has infinite
+energy and a different physical curl. For a whole family of these Gaussian
+profiles, the relation between velocity and vorticity instead forces an
+unbounded kinetic-energy requirement. Every actual finite-energy unforced
+prefix must lose its signed overlap with that complete profile; rigid
+rotation does not remove the cost. The calculation retains the actual
+overlap evolution and its unpaid nonlinear terms. Critical concentration
+evades this energy-only comparison, so it supplies neither a general
+renewal payment nor a singularity construction. The application is analytic,
+supported by exact covariance, norm and scaling checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

@@ -78817,3 +78817,187 @@ construction, actual local NS evolution, norm differentiation, parabolic
 localization and the history conclusion are analytic, not Lean-certified.
 
     python3 lean/navier-stokes/labs/affine_core_pressure.py
+
+## Full stochastic covariance and the kinetic cost of a complete profile
+
+A stochastic comparison must retain the connection between its transported
+field and the actual fluid velocity. Full diffusion covariance alone does
+not supply that connection. The following Gaussian calculation tests this
+distinction, then gives an energy obstruction and a signed-overlap bound
+for actual whole-space NS prefixes. It does not construct an NS singularity
+or pay the arbitrary-data renewal history.
+
+### The complete induction comparison
+
+Set `s=1-t`, `tau=log(1/s)`, `nu>0` and `alpha>1`. Consider the linear
+induction equation, with the entire affine deformation and diffusion:
+
+```text
+A0=diag(alpha,-1/2,1/2-alpha),
+v(t,x)=A0 x/s,
+B_t+(v.grad)B=(B.grad)v+nu Delta B.
+
+J=diag(s^(-alpha),s^(1/2),s^(alpha-1/2)),       det J=1,
+C1=2nu[1-s^(2alpha+1)]/(2alpha+1),
+C2=2nu tau,
+C3=nu[s^(-2(alpha-1))-1]/(alpha-1).
+```
+
+These satisfy `Jprime=(A0/s)J` and `Cprime=2nu J^(-1)J^(-T)`.
+The covariance is not replaced by a scalar or orientation average.
+Choose the smooth solenoidal Schwartz initial velocity and field
+
+```text
+g(x)=exp(-|x|^2/2),
+a0=curl(0,x1 g,0)=(x1 x3,0,1-x1^2)g,
+B0=curl a0,
+||a0||_2^2=pi^(3/2).
+```
+
+Then `B(t,x)=J[Gaussian_C*B0](J^(-1)x)` solves the comparison equation
+exactly. Write `Sigma_i=1+C_i` and
+`S=1+2nu/(2alpha+1)`. At `x=(0,sqrt(s Sigma2),0)`,
+
+```text
+|B1|=exp(-1/2)s^(-alpha) Sigma1^(-3/2) Sigma2^(-1) Sigma3^(-1/2),
+s tau |B1| -> exp(-1/2)sqrt(alpha-1)/(2nu^(3/2)S^(3/2)) >0.
+```
+
+Thus the comparison's time integral of `||B||_infinity` diverges, despite
+finite complete initial covector norms and a fixed critical strain cap.
+This rejects a stand-alone comparison estimate on that enlarged class.
+
+The driver is **not admissible whole-space NS data**: its global kinetic
+energy is infinite. For fixed A0 it solves the unforced affine momentum
+equation with quadratic pressure
+`p=-x.(A0+A0^2)x/(2s^2)`, but `curl v=0`, whereas B is nonzero.
+Starting actual NS from a0 does not repair this identification: at
+`x=(0,1,0)`, the actual nonlinear initial vorticity tangent is zero,
+while the comparison tangent is `-alpha exp(-1/2)e1`. Both have the same
+viscous initial tangent. They are different evolutions from the outset.
+
+### The whole profile has an increasing kinetic cost
+
+Let `Z_B=||B||_2^2` and `D_B=||grad B||_2^2=||curl B||_2^2`.
+The checker integrates all three Gaussian field components and all nine
+derivative components. With `N=pi^(3/2)/sqrt(Sigma1 Sigma2 Sigma3)`,
+
+```text
+Z_B=N sum_i J_i^2 m_i,
+D_B=N sum_ij (J_i^2/J_j^2)d_ij,
+
+m1=3/(8Sigma1^2 Sigma2),
+m2=3(Sigma1^2+2Sigma1 Sigma3+5Sigma3^2)/(8Sigma1^3 Sigma3^2),
+m3=1/(8Sigma1 Sigma2 Sigma3).
+```
+
+Every derivative coefficient d_ij is also a positive polynomial in the
+inverse variances; their complete formulas are in the checker. The unique
+leading terms are `||B1||_2^2` and `||partial_x3 B1||_2^2`. For every
+fixed `alpha>1` and `nu>0`, exact coefficients and power comparison give
+
+```text
+C_Z=3pi^(3/2)sqrt(alpha-1)/(16sqrt(2)nu^2 S^(5/2)),
+Z_B ~ C_Z s^(-alpha-1) tau^(-3/2),
+D_B ~ [(alpha-1)/(2nu)] C_Z s^(-alpha-2) tau^(-3/2),
+
+Z_B^2/D_B ~ C_E s^(-alpha) tau^(-3/2) -> infinity,
+C_E=3pi^(3/2)/(8sqrt(2)nu sqrt(alpha-1)S^(5/2)).
+```
+
+This has a direct actual-fluid consumer. For ANY finite-energy velocity u
+and this solenoidal Schwartz test B, integration by parts and Cauchy--Schwarz
+give
+
+```text
+I_B=<curl u,B>=<u,curl B>,
+|I_B|^2 <= ||u||_2^2 D_B.
+```
+
+Every actual smooth unforced prefix has `||u(t)||_2^2<=E0`, with E0 fixed
+by its initial datum. The existing Lean theorem `NSEvolution.l2_norm_le`
+in `WholeSpaceNSBlowup.lean` certifies that energy implication. The new
+Gaussian application and integration-by-parts bridge here are analytic.
+In particular, actual total vorticity equal to B would require
+`E0>=Z_B^2/D_B`, which becomes impossible. More quantitatively, define the
+signed overlap `m_B=I_B/Z_B`. Every such actual prefix satisfies
+
+```text
+|m_B(t)| <= sqrt(E0 D_B)/Z_B
+          =O(s^(alpha/2) tau^(3/4)) -> 0.
+```
+
+There is an exact finite-time witness. For `nu=1`, `alpha=3/2`,
+`t=63/64`, and the original velocity a0, rational bounds on every norm
+coefficient give
+
+```text
+(Z_B^2/D_B)/E0
+ >3492024090139475454377196754305024/
+   1061023685236849888013127495251875 >3.
+```
+
+The bound uses `149/100<Sigma1<3/2`, `9<Sigma2<10`, `Sigma3=127`
+and `N>pi^(3/2)/44`; no floating-point quadrature enters. Consequently
+`|m_B|<14/25` on EVERY actual unforced prefix from a0 that reaches that
+time. No existence beyond an unknown lifespan is assumed.
+
+Arbitrary rigid time-dependent rotations of the complete profile preserve
+Z_B, D_B and this obstruction. For `B_R(t,x)=R(t)B(t,R(t)^T x)`, the
+comparison driver is `Rprime R^T+R(A0/s)R^T`. Its rotation term is retained,
+and the material covariance remains `J^(-1)J^(-T)`. This statement concerns
+rigid rotations; spatially varying folding or changing material geometry
+is not covered. The rotated driver is still an auxiliary comparison.
+
+### Actual moment evolution and the remaining history obligation
+
+The overlap bound is sharp as an **instantaneous** observation cost:
+the least energy realizing the single moment I_B is `I_B^2/D_B`, attained
+by the solenoidal velocity `(I_B/D_B)curl B`. This does not reconstruct
+the whole vorticity B. Nor can this cost be charged repeatedly as an
+expenditure from a reserve.
+
+For an actual unforced solution, put `psi=curl B`, `D=||psi||_2^2`,
+`I=<u,psi>`, `a=I/D` and `z=u-a psi`. Then `<z,psi>=0` and
+
+```text
+Iprime=integral (u tensor u):grad psi + <u,psi_t+nu Delta psi>,
+J=||z||_2^2=||u||_2^2-I^2/D >=0,
+
+Jprime=-2nu||grad z||_2^2
+       -2a integral (z tensor z):grad psi
+       -2a<z,psi_t-nu Delta psi+a(psi.grad)psi>.
+```
+
+These identities retain the actual full nonlinear fluid. Pressure cancels
+against the genuine solenoidal test; it is not replaced by a prescribed
+force. Orthogonality removes the amplitude derivative, not its physical
+history. The signed residual strain and complete template evolution defect
+are unpaid, and J by itself does not control a continuation criterion.
+
+The critical dilation exposes the limit of the energy obstruction. For
+the admissible initial template `B_lambda(x)=lambda^2 B0(lambda x)`,
+
+```text
+Z_lambda=lambda Z_0,       D_lambda=lambda^3 D_0,
+Z_0=(7/2)pi^(3/2),         D_0=(63/4)pi^(3/2),
+Z_lambda^2/D_lambda=7pi^(3/2)/(9lambda) -> 0.
+```
+
+This is a kinematic family, not a constructed NS cascade. It shows why the
+whole-profile exclusion cannot price arbitrary concentrating histories.
+Coherent cancellation by hidden parents also changes the total profile;
+one cannot apply the cost independently to labelled components. A forced
+flow with uniformly bounded kinetic energy obeys the same instantaneous
+obstruction, so it does not distinguish unforced dynamics from every
+forced mechanism. The arbitrary-data R3/T3 signed renewal price remains
+open.
+
+`gaussian_induction_energy.py` checks the complete covariance, Gaussian
+equations, exact physical tangent defect, every norm coefficient, all
+asymptotic monomial comparisons, rational witness, two-axis rotating
+fixture, full residual-energy algebra and critical scaling. Whole-space
+integration by parts, the family asymptotics and the physical conclusions
+are analytic arguments, not new Lean-certified theorems.
+
+    python3 lean/navier-stokes/labs/gaussian_induction_energy.py
