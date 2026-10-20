@@ -93,6 +93,38 @@ def consumer(n,pairs,source_record=None):
     return dict(hub_degree=n,pentagon_pairs=pairs,target_vertices=len(G),source_vertices=len(S),strict_decrease=len(G)-len(S),smaller_fields_up_to_palette=tested,branches=hist,ring=boundary,cluster=sorted(K),source_bridge=match)
 
 
+def catalogue_profiles(rs):
+    """Discovery only: prescribed interior stars matching the proved domain."""
+    def tile(remaining,n):
+        if not remaining:return []
+        i=min(remaining)
+        for start in (i,(i-1)%n):
+            block={start,(start+1)%n}
+            if block<=remaining:
+                tail=tile(remaining-block,n)
+                if tail is not None:return [start]+tail
+        return None
+    hits=[]
+    for ordinal,record in enumerate(rs,1):
+        adj={v:[] for v in range(1,record['vertices']+1)}
+        for v,w in record['darts']:adj[v].append(w)
+        core=set(adj)-set(range(1,record['ring']+1))
+        for hub in sorted(core):
+            petals=adj[hub];n=len(petals)
+            if n<6 or n%2 or not set(petals)<=core:continue
+            word=[len(adj[v]) for v in petals]
+            if any(k not in (5,6) for k in word):continue
+            marks=tile({i for i,k in enumerate(word) if k==5},n)
+            if marks is None:continue
+            assert all(petals[(i+1)%n] in adj[v] for i,v in enumerate(petals))
+            assert len({j for i in marks for j in (i,(i+1)%n)})==2*len(marks)
+            hits.append(dict(ordinal=ordinal,name=record['name'],hub=hub,
+                hub_degree=n,petal_degrees=word,pair_starts=marks,
+                whole_core=core=={hub,*petals}))
+    return dict(entries_scanned=len(rs),matches=hits,
+        scope='Prescribed-star recognition data only; neither catalogue elimination nor general coverage.')
+
+
 def replay(configurations):
     data=configurations.read_bytes()
     assert sha256(data).hexdigest()==EXPECTED_HASHES['configurations']
@@ -115,13 +147,16 @@ def replay(configurations):
         count=Counter()
         for b in product((1,2,3),repeat=n):count[cycle_lists(0,b)[1]]+=1
         controls.append(dict(length=n,branches=count))
-    return dict(consumers=reports,controls=controls,
+    return dict(consumers=reports,controls=controls,catalogue_profiles=catalogue_profiles(rs),
         lean_sources_sha256={name:sha256((LEAN/name).read_bytes()).hexdigest() for name in
-            ['EvenWheelListRepair.lean','EvenWheelJointRepair.lean','EvenWheelConsumers.lean']},
+            ['EvenWheelListRepair.lean','EvenWheelJointRepair.lean','EvenWheelConsumers.lean',
+             'InducedFiveCycleFilling.lean','EvenWheelIndependentHats.lean',
+             'EvenWheelAttachmentReading.lean','EvenWheelAmbientModel.lean',
+             'EvenWheelNativeRepair.lean','EvenWheelNativeConsumers.lean']},
         catalogue_sha256=sha256(data).hexdigest(),
         provenance='Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225–236, pp.231–232; Robertson–Sanders–Seymour–Thomas; Gonthier/Werner; Chris Emery.',
         primary_source='https://doi.org/10.2307/2370527',
-        scope='Program-checked reconstruction and exact R019 plane-map bridge. General law has the explicit geometric nonadjacency condition on retained contracted hats. Minimal-counterexample supply of that condition, uniform planar-minor transport and classical integration remain open.',
+        scope='Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry now supplies all attachment and independent-hat guards for the explicit matched degree-five/six profile. Uniform admissible planar-quotient transport and classical integration remain open.',
         independent_dependencies_removed=0)
 
 

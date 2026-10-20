@@ -6498,9 +6498,8 @@ The [small replay receipt](even-wheel-repair.json) checks the complete
 adjacency, cyclic orders and ordered ring correspondence of the first disk
 with **R019**, and program-checks planarity of both sources and targets.
 
-The exact attachment/free-port bridge, the uniform Lean planar-quotient
-theorem and the replacement in the classical assembly remain open. The
-R019 representation bridge is program
+The uniform Lean planar-quotient theorem and the replacement in the
+classical assembly remain open. The R019 representation bridge is program
 evidence. No additional original dependency has yet disappeared; the ledger
 remains **633 / 629 / 32**. This is a uniform reconstruction argument with
 geometric hypotheses, not a completed general coverage theorem.
@@ -6579,4 +6578,47 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules InducedFiveCycleCrossings InducedFiveCycleShore \
     InducedFiveCycleFilling WheelHatReading EvenWheelIndependentHats \
     EvenWheelHatConsumers EvenWheelHatAudit
+```
+
+The attachment bridge is now proved in `EvenWheelAttachmentReading`.
+Disjoint pair marks give one actual free neighbour at each petal; the two
+petals of a pentagon pair share exactly the same designated vertex.
+Complete cyclic stars prove that every exterior neighbour is either free
+or a retained hat. Star positions and the short-cycle geometry also prove
+that free neighbours stay outside the retained set.
+
+`EvenWheelAmbientModel.iso` identifies the entire actual graph with the
+joint wheel model, preserving all exterior vertices and edges.
+`EvenWheelNativeRepair.source_eq` identifies the smaller graph with the
+literal map of the actual graph by its quotient. Its `reconstruct` theorem
+then consumes the shared list proof: every quotient colouring lifts with
+the entire exterior colouring and hub colour unchanged. The same quotient
+is surjective, its collapsed fibre is connected, and its vertex count
+strictly decreases. The native parameter domain is an even hub degree at
+least six, disjoint adjacent pentagon pairs, and degree-six petals at all
+unpaired positions.
+
+`EvenWheelNativeConsumers` proves both actual degree-six and degree-eight
+applications. Its twenty-three-root audit checks both consumers use the
+common list repair, whole-graph isomorphism, complete attachment reading
+and native five-cycle argument. No complete theorem or original repair
+certificate is used. Fresh replay of these four proof modules and their
+audit takes about forty seconds; no colouring search or bulk certificate
+is involved.
+
+The replay receipt also scans the 633 prescribed source cores for this
+exact matched degree profile, including occurrences inside larger cores.
+It finds **R019** alone. That is recognition data, and its complete disk
+bridge remains program-checked. The remaining induction obligation is to
+realize the quotient as a strictly smaller admissible planar map, retaining
+its actual dart incidences and handling internal loops correctly. Neither
+quotient colourability nor a classical certificate elimination is claimed.
+The ledger remains **633 / 629 / 32**.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules EvenWheelAttachmentReading EvenWheelAmbientModel \
+    EvenWheelNativeRepair EvenWheelNativeConsumers EvenWheelNativeRepairAudit
 ```

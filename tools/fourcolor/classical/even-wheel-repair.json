@@ -137,14 +137,44 @@
       }
     }
   ],
+  "catalogue_profiles": {
+    "entries_scanned": 633,
+    "matches": [
+      {
+        "ordinal": 19,
+        "name": "2.79077962",
+        "hub": 11,
+        "hub_degree": 6,
+        "petal_degrees": [
+          5,
+          6,
+          6,
+          6,
+          6,
+          5
+        ],
+        "pair_starts": [
+          5
+        ],
+        "whole_core": true
+      }
+    ],
+    "scope": "Prescribed-star recognition data only; neither catalogue elimination nor general coverage."
+  },
   "lean_sources_sha256": {
     "EvenWheelListRepair.lean": "7e1a44df0494ff5113a134473d6b9c246a22593aa4e5011d2c15b75cf698ab6a",
     "EvenWheelJointRepair.lean": "7b13a944a0e0c41e478f4fdfd11ec542fc5058db64a70e7846d006bd56b67c34",
-    "EvenWheelConsumers.lean": "48680beaa31c57db4028158f5d53bf8aa8a91ca183588e630e350edcfaf64ed4"
+    "EvenWheelConsumers.lean": "48680beaa31c57db4028158f5d53bf8aa8a91ca183588e630e350edcfaf64ed4",
+    "InducedFiveCycleFilling.lean": "1e1d0a1884d066246224d51ef3560e82318c069003ecd90cb5940aa1a251837f",
+    "EvenWheelIndependentHats.lean": "7c702638366b789d4c634bd9f4525c80a51fb91770c595a05b69e5e50c8f1f28",
+    "EvenWheelAttachmentReading.lean": "0b72ca80507dd2813a47498b3328b25538ad712f4eb6612d9f9dcd458b1a0919",
+    "EvenWheelAmbientModel.lean": "6f4b6bbe34002e19abe301ea4af2adfdeed6bda89b202f93f5752e55a0e5139e",
+    "EvenWheelNativeRepair.lean": "95bac945b5e2e83139429429a76b295c9ada67348fc5943862a5e56981f6b663",
+    "EvenWheelNativeConsumers.lean": "f3c263e38633c550fdc49f6926b7a6e6d77b14805eacc734a40769d6c30c890f"
   },
   "catalogue_sha256": "1c92fc280a9b384f736b94077fc59aac75e3d830d441ffd2d18683ee4b524e84",
   "provenance": "Philip Franklin, The Four Color Problem, American Journal of Mathematics 44 (1922), 225\u2013236, pp.231\u2013232; Robertson\u2013Sanders\u2013Seymour\u2013Thomas; Gonthier/Werner; Chris Emery.",
   "primary_source": "https://doi.org/10.2307/2370527",
-  "scope": "Program-checked reconstruction and exact R019 plane-map bridge. General law has the explicit geometric nonadjacency condition on retained contracted hats. Minimal-counterexample supply of that condition, uniform planar-minor transport and classical integration remain open.",
+  "scope": "Program-checked example reconstruction and exact R019 plane-map bridge. Native Lean geometry now supplies all attachment and independent-hat guards for the explicit matched degree-five/six profile. Uniform admissible planar-quotient transport and classical integration remain open.",
   "independent_dependencies_removed": 0
 }
