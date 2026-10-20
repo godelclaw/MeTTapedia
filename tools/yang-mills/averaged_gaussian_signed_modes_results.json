@@ -1,0 +1,90 @@
+{
+  "scope": "Verified sign brackets for a continued averaged Gaussian gauge factor.\n\nThe exact finite-depth diagonal recursion is formalized in\nSU2WilsonAveragedPropagatorChain and SU2WilsonAveragedGaussianNoise. Here time\naliases are summed by the finite Chebyshev resolvent identity; every spatial\nalias is retained. Angles are exact rational radians. Arb verifies opposite\nsigns at rational negative cos(time) endpoints at two precisions.\n\nThe Chebyshev continuation dictionary is an analytic argument outside Lean.\nA separate floating calculation compares its unit-circle values with the\nfull four-dimensional alias sum. That numerical agreement is a diagnostic,\nnot an error certificate or a proof of the continuation identity.\n\nThe sign brackets establish zeros of the explicitly defined continued factor.\nUnder that dictionary they obstruct an all-positive-transfer-pole argument.\nThey do not establish negativity of the complete finite-torus determinant\nratio, a nonlinear counterexample, or rejection of the averaged kernel.\n\nRequires python-flint and numpy. Run with --output to save the evidence.\n",
+  "depth": 3,
+  "alpha": 4,
+  "transverse_angles_radians": [
+    "71/100",
+    "-42/100",
+    "119/100"
+  ],
+  "spatial_alias_count": 512,
+  "factor_definition": "sum_mu lambda_mu * product_(nu != mu) D_nu",
+  "direct_alias_comparison_scope": "floating diagnostic, not a certified error bound",
+  "direct_alias_comparison": [
+    {
+      "time_angle_radians": 0.179,
+      "maximum_absolute_bare_diagonal_difference": 1.0547118733938987e-15
+    },
+    {
+      "time_angle_radians": 1.234,
+      "maximum_absolute_bare_diagonal_difference": 4.718447854656915e-16
+    }
+  ],
+  "certified_endpoint_signs": [
+    {
+      "precision_bits": 128,
+      "cos_time_bracket": [
+        -7500,
+        -6500
+      ],
+      "factor_at_lower": "[-0.401145224588431513090226804328097 +/- 3.24e-34]",
+      "factor_at_upper": "[0.355233498863298849411203829737612 +/- 7.32e-34]",
+      "spatial_weight_sum": "[1.0000000000000000000000000000000000 +/- 5.04e-36]"
+    },
+    {
+      "precision_bits": 128,
+      "cos_time_bracket": [
+        -12000,
+        -10500
+      ],
+      "factor_at_lower": "[0.720598793215588717721812561974526 +/- 8.60e-34]",
+      "factor_at_upper": "[-0.582954534049568452468836555527906 +/- 6.89e-34]",
+      "spatial_weight_sum": "[1.0000000000000000000000000000000000 +/- 5.04e-36]"
+    },
+    {
+      "precision_bits": 128,
+      "cos_time_bracket": [
+        -80000,
+        -65000
+      ],
+      "factor_at_lower": "[-185.278994922638618947702527142541 +/- 2.26e-31]",
+      "factor_at_upper": "[96.2408229622055958856973511808293 +/- 9.45e-32]",
+      "spatial_weight_sum": "[1.0000000000000000000000000000000000 +/- 5.04e-36]"
+    },
+    {
+      "precision_bits": 192,
+      "cos_time_bracket": [
+        -7500,
+        -6500
+      ],
+      "factor_at_lower": "[-0.4011452245884315130902268043280970867705524691897213 +/- 1.87e-53]",
+      "factor_at_upper": "[0.3552334988632988494112038297376115057886333445875130 +/- 6.55e-53]",
+      "spatial_weight_sum": "[1.00000000000000000000000000000000000000000000000000000 +/- 3.47e-55]"
+    },
+    {
+      "precision_bits": 192,
+      "cos_time_bracket": [
+        -12000,
+        -10500
+      ],
+      "factor_at_lower": "[0.7205987932155887177218125619745264061157824849965788 +/- 5.46e-53]",
+      "factor_at_upper": "[-0.5829545340495684524688365555279056568345964863593990 +/- 3.36e-53]",
+      "spatial_weight_sum": "[1.00000000000000000000000000000000000000000000000000000 +/- 3.47e-55]"
+    },
+    {
+      "precision_bits": 192,
+      "cos_time_bracket": [
+        -80000,
+        -65000
+      ],
+      "factor_at_lower": "[-185.27899492263861894770252714254115529352531481537093 +/- 8.33e-51]",
+      "factor_at_upper": "[96.24082296220559588569735118082934445210859856389537 +/- 4.40e-51]",
+      "spatial_weight_sum": "[1.00000000000000000000000000000000000000000000000000000 +/- 3.47e-55]"
+    }
+  ],
+  "source_sha256": "e0019c24e36fbf941eb19651880d3568d6259b4f0313f60fcb7e9b70ed428a38",
+  "python": "3.10.12",
+  "python_flint": "0.9.0",
+  "numpy": "1.21.5",
+  "elapsed_seconds": 0.06779050407931209
+}

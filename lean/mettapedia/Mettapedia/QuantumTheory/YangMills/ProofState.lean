@@ -46,6 +46,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedResolvent
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSeamLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianNoise
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -3583,6 +3584,37 @@ theorem currentYangMillsAveragedNonzeroDiagonal_packet :
     SU2WilsonAveragedPropagatorChain.tendsto_generatedFreeEnergy_diagonal_reference hα n j b hb h0⟩
 
 #print axioms currentYangMillsAveragedNonzeroDiagonal_packet
+
+
+open scoped ComplexOrder in
+set_option synthInstance.maxSize 512 in
+/-- Actual finite-depth diagonal transport with its exact finite-range added
+noise, uniform profile bounds and spatial row bound. The transported fine
+propagator remains explicit; no complete covariance or entropy bound is asserted. -/
+theorem currentYangMillsAveragedGaussianNoise_packet :
+    ∀α : ℝ,0<α →∀η : ℝ,0≤η →∀(n j : ℕ) (u : ℕ → Fin 4 → ℂ),
+      (∀k μ,‖u k μ‖=1) →(∀k μ,(u (k+1) μ)^2=u k μ) →
+      ∀D : AddChar (StrongCouplingCrossing.Site 4 (WilsonDyadicGeometry.scaleIndex n (j+1))) ℂ → Fin 4 → ℂ,
+      SU2WilsonAveragedPropagatorChain.diagonalFlow n α u j D=
+        SU2WilsonAveragedGaussianNoise.noiseProfile α (j+1) (fun μ=>(u 0 μ)^2)+
+          SU2WilsonAveragedPropagatorChain.diagonalFlow n 0 u j D ∧
+      (∀(ψ : AddChar (StrongCouplingCrossing.Site 4 n) ℂ) (μ : Fin 4),
+        (α:ℂ)⁻¹≤SU2WilsonAveragedGaussianNoise.noiseProfile α (j+1) (fun ν=>(u 0 ν)^2) ψ μ ∧
+          SU2WilsonAveragedGaussianNoise.noiseProfile α (j+1) (fun ν=>(u 0 ν)^2) ψ μ≤(4/3/α:ℝ)) ∧
+      (∀l : StrongCouplingCrossing.Link 4 n,
+        (∑m : StrongCouplingCrossing.Link 4 n,Real.exp (η*dist l m)*
+          ‖SU2WilsonAveragedGaussianNoise.noiseKernel n α (j+1) (fun μ=>(u 0 μ)^2) l m‖)≤
+            (4/(3*α))*Real.exp η) ∧
+      (∀l m : StrongCouplingCrossing.Link 4 n,1<dist l m →
+        SU2WilsonAveragedGaussianNoise.noiseKernel n α (j+1) (fun μ=>(u 0 μ)^2) l m=0) := by
+  intro α hα η hη n j u hunit hu D
+  have hz (μ : Fin 4) : ‖(u 0 μ)^2‖=1:=by rw [norm_pow,hunit,one_pow]
+  exact ⟨SU2WilsonAveragedGaussianNoise.diagonalFlow_noise_decomposition n α u hunit hu j D,
+    fun ψ μ=>SU2WilsonAveragedGaussianNoise.noiseProfile_bounds hα (j+1) (by omega) _ hz ψ μ,
+    SU2WilsonAveragedGaussianNoise.noiseKernel_weighted_row_le hα hη n (j+1) _ hz,
+    SU2WilsonAveragedGaussianNoise.noiseKernel_eq_zero_of_dist_gt_one α (j+1) _⟩
+
+#print axioms currentYangMillsAveragedGaussianNoise_packet
 
 end AveragedClassicalCost
 

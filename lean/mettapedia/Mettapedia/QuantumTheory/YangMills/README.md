@@ -2342,6 +2342,25 @@ numerical inequality remains an explicit premise. No determinant sign,
 uniform nonlinear finite-beta error, or exchange of limits is asserted.
 The packet is `currentYangMillsAveragedNonzeroDiagonal_packet`.
 
+[SU2WilsonAveragedGaussianNoise.lean](SU2WilsonAveragedGaussianNoise.lean)
+resolves the added noise in this actual diagonal recursion. At `J` steps,
+`Dfinal=N_J+transported(Dfine)`, where
+`N_J(mu)=(A_J+B_J*cos(k_mu))/alpha`,
+`A_J=(8/9)*(1-4^(-J))+(16/45)*(1-16^(-J))` and
+`B_J=(4/9)*(1-4^(-J))-(16/45)*(1-16^(-J))`.
+The exact coefficient update is
+`(A,B) -> (1+3*A/16+B/8,A/16+B/8)`.
+For every `alpha>0`, before volume, positive depth and unit background phases,
+`1/alpha<=N_J<=4/(3*alpha)`. Its spatial matrix is exactly diagonal plus
+forward and backward translations along the link direction, with coefficients
+`A_J/alpha` and `B_J/(2*alpha)` carrying the unit background phases.
+It vanishes beyond distance one in the existing torus pseudometric.
+For every `eta>=0`, fixed before volume and depth, its weighted row sum is
+at most `4*exp(eta)/(3*alpha)`, including diagonal and neighbor terms.
+This controls the added propagator parameter; the transported fine term is
+explicit and no complete conditional-covariance or determinant-ordering
+bound follows. The packet is `currentYangMillsAveragedGaussianNoise_packet`.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
