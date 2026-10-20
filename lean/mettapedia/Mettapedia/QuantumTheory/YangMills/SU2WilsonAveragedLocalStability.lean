@@ -1,6 +1,7 @@
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHistoryStability
 import Mettapedia.QuantumTheory.YangMills.WilsonCovariantCutoff
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSpatialWeights
+import Mettapedia.QuantumTheory.YangMills.WilsonWeightedAction
 
 /-!
 # Spatially local stability of the actual averaged Wilson step
@@ -32,7 +33,16 @@ fine force by the weighted coherent reserve and local boundary action. For fine 
 leading coefficient one and half the reserve, with error
 `2^72 sqrt(delta)/B^2`. Constants precede volume, center and field.
 
-The actual weighted soft Taylor comparison, local control through
+The positive auxiliary action `L_a = S_a - E_a/K` retains the actual
+weighted Wilson force, including all scalar cutoff contacts. For every
+`K >= 24576`, the actual two-field local soft comparison keeps a quarter
+of the coherent reserve and has error
+`(2^72 sqrt(delta) + 2^22/K) A_f/B^2`, with soft coefficient `K+48`.
+Here `A_f` is the actual fine action on the explicit control ball and is
+at most `delta <= 2^(-200)`; `0 < B <= Lfine`. The soft penalty is summed
+over literal links touched by the coarse cutoff. Their path means have
+norm at least one half as a consequence of the same local hypothesis.
+The auxiliary action changes no density or kernel. Local control through
 histories and identity-reference integrated entropy remain separate.
 -/
 
@@ -46,7 +56,7 @@ namespace Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
 open StrongCouplingCrossing WilsonDyadicGeometry
 open SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonAveragedPaths
 open SU2WilsonAveragedClassical SU2WilsonAveragedCurvature SU2WilsonAveragedDissipation
-open SU2WilsonBlockIntegration WilsonBlockGauge WilsonCovariantEnergy WilsonActionTaylor
+open SU2WilsonBlockIntegration WilsonBlockGauge WilsonCovariantEnergy WilsonActionTaylor WilsonWeightedAction
 
 lemma relativeLink_cubic_local {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
     (l : Link 4 (doubleIndex n)) :
@@ -1037,5 +1047,303 @@ theorem local_hard_descent {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
   have h2:=plateau_hard_descent U hP hB hBL c hδ hδsmall hlocal
   have h3:=plateau_rectangle_action_le_ball U hP hB c
   nlinarith only [h1,h2,h3]
+
+open WilsonWeightedAction
+
+lemma rectanglePull_stencil_bound {n : ℕ} {w : Plaquette 4 n → ℝ}
+    (q : Plaquette 4 (doubleIndex n)) {c : ℝ}
+    (hlocal : ∀p : Plaquette 4 n,
+      dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤2 → w p≤c) :
+    rectanglePull w q≤c := by
+  let v : Plaquette 4 n → ℝ:=fun p=>max 0 (w p-c)
+  have hv : ∀p,0≤v p := fun _=>le_max_left _ _
+  have hz : rectanglePull v q=0 := by
+    apply le_antisymm _ (rectanglePull_nonneg hv q)
+    by_contra hn
+    obtain ⟨p,b,i,hp,he⟩:=rectanglePull_pos_parent hv q (lt_of_not_ge hn)
+    have hd : dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))≤2 := by
+      have h:=rectangleSource_anchor_dist_le p b i
+      have heq : dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n))=
+          dist (((rectangleSource (MaxwellAveragedBlock.cellPoint p.1 b) p.2 i).1,p.2.1.1) : Link 4 (doubleIndex n))
+            (blockEdge (p.1,p.2.1.1) 0) := by
+        rw [←he]
+        simp only [blockEdge_zero]
+        rfl
+      rw [heq]
+      exact h
+    have he : v p=0 := max_eq_left (sub_nonpos.mpr (hlocal p hd))
+    rw [he] at hp
+    exact (lt_irrefl _ hp).elim
+  have hm:=rectanglePull_mono (w:=w) (v:=fun p=>c+v p)
+    (fun p=>by have h:=le_max_right (0:ℝ) (w p-c);change w p≤c+max 0 (w p-c);linarith only [h]) q
+  simp only [rectanglePull_add,hz,add_zero] at hm
+  have he : (fun _ : Plaquette 4 n=>c)=(fun _ : Plaquette 4 n=>c*1) := by funext _;ring
+  rw [he,rectanglePull_smul] at hm
+  simpa only [rectanglePull_one,mul_one] using hm
+
+lemma rectanglePull_plateau_le {n : ℕ} {P B : ℝ} (hB : 0<B) (c : Site 4 n)
+    (q : Plaquette 4 (doubleIndex n)) :
+    rectanglePull (plateauPlaquetteWeight n P B c) q≤rescaledPlateauWeight n P B c q.1 := by
+  apply rectanglePull_stencil_bound q
+  intro p hp
+  have hn : dist ((q.1,0) : Link 4 (doubleIndex n)) (doubleSite p.1,0)≤8 := by
+    have he : dist ((q.1,0) : Link 4 (doubleIndex n)) (doubleSite p.1,0)=
+        dist (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n)) := rfl
+    rw [he]
+    exact hp.trans (by norm_num)
+  have h:=WilsonLatticeWindows.plateauWindow_scale_lower_centered (P:=P) (M:=8) hB q.1 p.1 c hn
+  exact (sq_le_sq₀ (WilsonLatticeWindows.plateauWindow_nonneg _ _ _ _)
+    (WilsonLatticeWindows.plateauWindow_nonneg _ _ _ _)).mpr h
+
+lemma rectangleAction_le_rescaled_plateau {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {P B : ℝ} (hB : 0<B) (c : Site 4 n) :
+    weightedWilsonAction U (rectanglePull (plateauPlaquetteWeight n P B c))≤
+      weightedWilsonAction U (fun p=>rescaledPlateauWeight n P B c p.1) := by
+  apply sum_le_sum
+  intro p _
+  exact mul_le_mul_of_nonneg_right (rectanglePull_plateau_le hB c p) (potential_bounds _).1
+
+/-- Full weighted derivative at the finer field, including every contact of the squared cutoff. -/
+theorem rescaled_plateau_full_force_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (c : Site 4 n) :
+    weightedPlaquetteForceEnergy U (rescaledPlateauWeight n P B c)≤
+      6144*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)+
+        ((2:ℝ)^22/B^2)*ballWilsonAction U (doubleSite c) (2*P+2*B+64) := by
+  let w:=WilsonLatticeWindows.plateauWindow (doubleIndex n) (2*P+B/2+8) ((3/2)*B)
+  let D:=weightedCoherentReserve U (plateauPlaquetteWeight n P B c)
+  let A:=ballWilsonAction U (doubleSite c) (2*P+2*B+64)
+  let y:=A/B^2
+  have hw : ∀x,|w x|≤1 := by
+    intro x
+    rw [abs_of_nonneg (WilsonLatticeWindows.plateauWindow_nonneg _ _ _ _)]
+    exact WilsonLatticeWindows.plateauWindow_le_one _ _ _ _
+  have hE : weightedPlaquetteForceEnergy U (rescaledPlateauWeight n P B c)≤
+      2*cutoffForceEnergy U w (doubleSite c)+288*boundaryEnergy U w (doubleSite c) (curvature U) :=
+    squared_cutoff_weighted_force_le U w hw (doubleSite c)
+  have hF : cutoffForceEnergy U w (doubleSite c)≤3072*D+1572864*y := by
+    rw [cutoffForceEnergy_eq_weighted]
+    change weightedForceEnergy U (rescaledPlateauWeight n P B c)≤_
+    have h:=plateau_force_le_local_reserve U hP hB c
+    convert h using 1 <;> dsimp only [D,A,y,weightedCoherentReserve] <;> ring
+  have hB0:=plateau_cutoffBoundary_le_ball U (by positivity : 0≤2*P+B/2+8)
+    (mul_pos (by norm_num : (0:ℝ)<3/2) hB) (doubleSite c)
+  have hBall:=ballWilsonAction_mono U (doubleSite c)
+    (by linarith : 2*P+B/2+8+(3/2)*B+1≤2*P+2*B+64)
+  have hfrac : (32:ℝ)/((3/2)*B)^2≤32/B^2 :=
+    div_le_div_of_nonneg_left (by norm_num) (sq_pos_of_pos hB) (by nlinarith only [sq_nonneg B])
+  have hBB:=mul_le_mul hfrac hBall (ballWilsonAction_nonneg U _ _)
+    (div_nonneg (by norm_num) (sq_nonneg B))
+  have hB1 : boundaryEnergy U w (doubleSite c) (curvature U)≤32*y := by
+    have h:=hB0.trans hBB
+    simpa only [w,y,A,mul_div_assoc,div_mul_eq_mul_div] using h
+  have hny : 0≤y := div_nonneg (ballWilsonAction_nonneg U _ _) (sq_nonneg B)
+  have he : ((2:ℝ)^22/B^2)*A=4194304*y := by dsimp only [y];ring
+  change weightedPlaquetteForceEnergy U (rescaledPlateauWeight n P B c)≤6144*D+((2:ℝ)^22/B^2)*A
+  rw [he]
+  nlinarith only [hE,hF,hB1,hny]
+
+/-- Actual local two-field comparison for a positive force-corrected action.
+The kernel is unchanged; the present error is the literal local chord energy. -/
+theorem local_forceCorrected_chord_comparison {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    forceCorrectedAction V (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) (1/K)+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      forceCorrectedAction U (rescaledPlateauWeight n P B c) (1/K)+
+        (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
+        (K/4+12)*weightedChordEnergy (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+          (SU2WilsonAveragedJets.block U) V := by
+  let w:=plateauPlaquetteWeight n P B c
+  let a : Site 4 n → ℝ:=fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2
+  let af:=rescaledPlateauWeight n P B c
+  let A:=ballWilsonAction U (doubleSite c) (2*P+2*B+64)
+  let D:=weightedCoherentReserve U w
+  let y:=A/B^2
+  let E:=weightedPlaquetteForceEnergy U af
+  let C:=weightedChordEnergy a (SU2WilsonAveragedJets.block U) V
+  have hKpos : 0<K := by linarith only [hK]
+  have ha0 : ∀x,0≤a x := fun _=>sq_nonneg _
+  have ha1 : ∀x,a x≤1 := by
+    intro x
+    have hn:=WilsonLatticeWindows.plateauWindow_nonneg n P B (x-c)
+    have h1:=WilsonLatticeWindows.plateauWindow_le_one n P B (x-c)
+    change (WilsonLatticeWindows.plateauWindow n P B (x-c))^2≤1
+    nlinarith only [hn,h1]
+  have ht:=forceCorrectedAction_comparison V (SU2WilsonAveragedJets.block U) a ha0 ha1 hKpos
+  change forceCorrectedAction V a (1/K)≤weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(K/4+12)*C at ht
+  have hh:=plateau_hard_descent U hP hB hBL c hδ hδsmall hlocal
+  have hh' : weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(1/2:ℝ)*D≤
+      weightedWilsonAction U (rectanglePull w)+(2:ℝ)^72*Real.sqrt δ*y := by
+    change weightedWilsonAction (SU2WilsonAveragedJets.block U) w+(1/2:ℝ)*D≤
+      weightedWilsonAction U (rectanglePull w)+((2:ℝ)^72*Real.sqrt δ/B^2)*A at hh
+    have he : ((2:ℝ)^72*Real.sqrt δ/B^2)*A=(2:ℝ)^72*Real.sqrt δ*y := by dsimp only [y];ring
+    rw [he] at hh
+    exact hh
+  have hr:=rectangleAction_le_rescaled_plateau U (P:=P) hB c
+  change weightedWilsonAction U (rectanglePull w)≤weightedWilsonAction U (fun p=>af p.1) at hr
+  have hf0:=rescaled_plateau_full_force_le U hP hB c
+  have hf1:=div_le_div_of_nonneg_right hf0 hKpos.le
+  have hf : E/K≤(6144/K)*D+((2:ℝ)^22/K)*y := by
+    exact hf1.trans_eq (by dsimp only [E,D,A,y,w,af];ring)
+  have hcoef : (6144:ℝ)/K≤1/4 := (div_le_iff₀ hKpos).mpr (by nlinarith only [hK])
+  have hnD : 0≤D := weightedCoherentReserve_nonneg U (fun _=>sq_nonneg _)
+  have hpaid:=mul_le_mul_of_nonneg_right hcoef hnD
+  have hfp : E/K≤(1/4:ℝ)*D+((2:ℝ)^22/K)*y := by nlinarith only [hf,hpaid]
+  have hLf : forceCorrectedAction U af (1/K)=weightedWilsonAction U (fun p=>af p.1)-E/K := by
+    unfold forceCorrectedAction
+    dsimp only [E]
+    ring
+  have he : (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*A=
+      ((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)*y := by dsimp only [y];ring
+  change forceCorrectedAction V a (1/K)+(1/4:ℝ)*D≤forceCorrectedAction U af (1/K)+
+    (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*A+(K/4+12)*C
+  rw [he,hLf]
+  nlinarith only [ht,hh',hr,hfp]
+
+open WilsonBlockGauge
+
+lemma relativeLink_neighborhood_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 (doubleIndex n)) :
+    relativeLink U l≤64*∑p∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt p i))) := by
+  have h:=gaugeFix_relative_local_le length length_conjugate U l
+  simp_rw [length_sq_potential] at h
+  rw [←mul_sum] at h
+  change 4*relativeLink U l≤_ at h
+  linarith only [h]
+
+lemma neighborhood_action_le_ball {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (l : Link 4 (doubleIndex n)) (c : Site 4 (doubleIndex n)) (R : ℝ)
+    (hlocal : ∀q∈linkNeighborhood l,dist ((q.1,0) : Link 4 (doubleIndex n)) (c,0)≤R) :
+    (∑q∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt q i))))≤ballWilsonAction U c R := by
+  have hs : (∑q∈linkNeighborhood l,potential (holonomy (fun i=>U (linkAt q i))))=
+      ∑q∈linkNeighborhood l,ballActionTerm U c R q := by
+    apply sum_congr rfl
+    intro q hq
+    unfold ballActionTerm
+    rw [ite_eq_left (hlocal q hq)]
+  rw [hs]
+  exact sum_le_sum_of_subset_of_nonneg (s:=linkNeighborhood l) (t:=univ) (subset_univ _)
+    (fun q _ _=>ballActionTerm_nonneg U c R q)
+
+lemma path_neighborhood_in_plateau_ball {n : ℕ} {P B : ℝ} (hP : 0≤P) (hB : 0<B)
+    (c : Site 4 n) (p : Plaquette 4 n)
+    (hp : 0<WilsonLatticeWindows.plateauWindow n P B (p.1-c))
+    (i : Fin 4) (b : PathIndex) (j : Fin 2) (q : Plaquette 4 (doubleIndex n))
+    (hq : q∈linkNeighborhood (pathStraightLink (linkAt p i) b j)) :
+    dist ((q.1,0) : Link 4 (doubleIndex n)) (doubleSite c,0)≤2*P+2*B+64 := by
+  have hpc:=WilsonLatticeWindows.plateauWindow_support_dist hP hB p.1 c hp
+  have hd:=dist_blockEdge_zero ((p.1,0) : Link 4 n) (c,0)
+  simp only [blockEdge_zero] at hd
+  have hscaled : dist ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (doubleSite c,0)≤2*(P+B) := by
+    rw [hd]
+    exact mul_le_mul_of_nonneg_left hpc (by norm_num)
+  have hn:=linkNeighborhood_radius (pathStraightLink (linkAt p i) b j) q hq
+  rw [dist_comm] at hn
+  have he:=pathStraightLink_near_plaquette p i b j
+  have ht1:=dist_triangle (linkAt q 0) (pathStraightLink (linkAt p i) b j)
+    ((doubleSite p.1,0) : Link 4 (doubleIndex n))
+  have ht2:=dist_triangle (linkAt q 0) ((doubleSite p.1,0) : Link 4 (doubleIndex n)) (doubleSite c,0)
+  have hq0 : dist ((q.1,0) : Link 4 (doubleIndex n)) (doubleSite c,0)=
+      dist (linkAt q 0) ((doubleSite c,0) : Link 4 (doubleIndex n)) := rfl
+  rw [hq0]
+  linarith only [hscaled,hn,he,ht1,ht2]
+
+lemma meanDefect_on_plateau_support_le {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (c : Site 4 n) (l : Link 4 n)
+    (hl : l∈weightedLinkSupport (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)) :
+    meanDefect U l≤256*ballWilsonAction U (doubleSite c) (2*P+2*B+64) := by
+  let A:=ballWilsonAction U (doubleSite c) (2*P+2*B+64)
+  obtain ⟨_,p,hp,hlp⟩:=mem_filter.mp hl
+  obtain ⟨i,_,hi⟩:=mem_image.mp hlp
+  have hphi : 0<WilsonLatticeWindows.plateauWindow n P B (p.1-c) := by
+    have hn:=WilsonLatticeWindows.plateauWindow_nonneg n P B (p.1-c)
+    have hp2 : 0<(WilsonLatticeWindows.plateauWindow n P B (p.1-c))^2 :=
+      lt_of_le_of_ne (sq_nonneg _) (Ne.symm hp)
+    nlinarith only [hn,hp2]
+  have hr (b : PathIndex) (j : Fin 2) : relativeLink U (pathStraightLink l b j)≤64*A := by
+    have h1:=relativeLink_neighborhood_le U (pathStraightLink l b j)
+    have h2:=neighborhood_action_le_ball U (pathStraightLink l b j) (doubleSite c) (2*P+2*B+64)
+      (fun q hq=>by
+        rw [←hi] at hq
+        exact path_neighborhood_in_plateau_ball hP hB c p hphi i b j q hq)
+    exact h1.trans (mul_le_mul_of_nonneg_left h2 (by norm_num))
+  have hpath (b : PathIndex) : potential (path U l b*(blockField U l)⁻¹)≤256*A := by
+    have h0:=hr b 0
+    have h1:=hr b 1
+    norm_num [pathStraightLink] at h0 h1
+    have h:=path_potential_le U l b
+    linarith only [h0,h1,h]
+  rw [meanDefect_eq]
+  have h:=mul_le_mul_of_nonneg_left (sum_le_sum (fun b (_ : b∈(univ : Finset PathIndex))=>hpath b))
+    (by norm_num : (0:ℝ)≤1/16)
+  norm_num only [sum_const,card_univ,PathIndex,MaxwellAveragedBlock.Cell,Fintype.card_fun,
+    Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat,nsmul_eq_mul] at h
+  change _≤256*A
+  nlinarith only [h]
+
+lemma mean_norm_on_plateau_support {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (c : Site 4 n) {δ : ℝ} (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ)
+    (l : Link 4 n)
+    (hl : l∈weightedLinkSupport (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)) :
+    (1/2:ℝ)≤‖mean U l‖ := by
+  have h1:=meanDefect_on_plateau_support_le U hP hB c l hl
+  have h2:=SU2WilsonAveragedNormalizer.norm_defect_le_meanDefect U l
+  have h3:=mul_le_mul_of_nonneg_left hlocal (by norm_num : (0:ℝ)≤256)
+  have h4 : (256:ℝ)*δ≤1/2 := by nlinarith only [hδsmall]
+  linarith only [h1,h2,h3,h4]
+
+/-- Literal actual kernel mismatch cost on the links touched by the cutoff. -/
+def localSoftPenalty {n : ℕ} (a : Site 4 n → ℝ) (V : Link 4 n → SU2)
+    (U : Link 4 (doubleIndex n) → SU2) : ℝ :=
+  ∑l : Link 4 n,if l∈weightedLinkSupport a then softGap V U l else 0
+
+lemma weightedChordEnergy_le_softPenalty {n : ℕ} (U : Link 4 (doubleIndex n) → SU2)
+    (V : Link 4 n → SU2) {P B : ℝ} (hP : 0≤P) (hB : 0<B) (c : Site 4 n)
+    {δ : ℝ} (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    weightedChordEnergy (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2)
+      (SU2WilsonAveragedJets.block U) V≤
+      4*localSoftPenalty (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) V U := by
+  let a : Site 4 n → ℝ:=fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2
+  unfold weightedChordEnergy localSoftPenalty
+  rw [mul_sum]
+  apply sum_le_sum
+  intro l _
+  by_cases hl : l∈weightedLinkSupport a
+  · rw [ite_eq_left hl,ite_eq_left hl]
+    rw [norm_sub_rev]
+    have hM:=mean_norm_on_plateau_support U hP hB c hδsmall hlocal l hl
+    have he:=SU2WilsonAveragedJets.soft_link_identity (V l) (mean U l)
+    change softGap V U l=(‖mean U l‖/2)*
+      ‖quaternion (V l)-quaternion (SU2WilsonAveragedJets.block U l)‖^2 at he
+    have hcoef : (1/4:ℝ)≤‖mean U l‖/2 := by linarith only [hM]
+    have hp:=mul_le_mul_of_nonneg_right hcoef
+      (sq_nonneg ‖quaternion (V l)-quaternion (SU2WilsonAveragedJets.block U l)‖)
+    nlinarith only [he,hp]
+  · rw [ite_eq_right hl,ite_eq_right hl,mul_zero]
+
+/-- A local comparison for the actual normalized-kernel route, with every soft mismatch retained. -/
+theorem local_forceCorrected_soft_comparison {K : ℝ} (hK : 24576≤K)
+    {n : ℕ} (U : Link 4 (doubleIndex n) → SU2) (V : Link 4 n → SU2)
+    {P B : ℝ} (hP : 0≤P) (hB : 0<B) (hBL : B≤(doubleIndex n+3:ℝ)) (c : Site 4 n)
+    {δ : ℝ} (hδ : 0≤δ) (hδsmall : δ≤1/(2:ℝ)^200)
+    (hlocal : ballWilsonAction U (doubleSite c) (2*P+2*B+64)≤δ) :
+    forceCorrectedAction V (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) (1/K)+
+        (1/4:ℝ)*weightedCoherentReserve U (plateauPlaquetteWeight n P B c)≤
+      forceCorrectedAction U (rescaledPlateauWeight n P B c) (1/K)+
+        (((2:ℝ)^72*Real.sqrt δ+(2:ℝ)^22/K)/B^2)*
+          ballWilsonAction U (doubleSite c) (2*P+2*B+64)+
+        (K+48)*localSoftPenalty (fun x=>(WilsonLatticeWindows.plateauWindow n P B (x-c))^2) V U := by
+  have h1:=local_forceCorrected_chord_comparison hK U V hP hB hBL c hδ hδsmall hlocal
+  have h2:=weightedChordEnergy_le_softPenalty U V hP hB c hδsmall hlocal
+  have hcoef : 0≤K/4+12 := by linarith only [hK]
+  have h3:=mul_le_mul_of_nonneg_left h2 hcoef
+  have he (r : ℝ) : (K/4+12)*(4*r)=(K+48)*r := by ring
+  rw [he] at h3
+  exact h1.trans (add_le_add le_rfl h3)
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStability
