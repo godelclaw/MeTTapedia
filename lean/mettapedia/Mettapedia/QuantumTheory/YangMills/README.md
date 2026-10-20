@@ -2026,6 +2026,10 @@ all normalizers and do not cancel the identity-reference vacuum entropy.
 cost, and `historyCost_zero_iff` identifies the exact finite-parameter
 zero locus with the classical one when `alpha,beta>0`. A Haar Laplace
 prefactor and the relative entropy comparison are not inferred.
+The global `rootedDistance_le_action` gives
+`D_root <= (65536+32/alpha) classicalAction` for every positive alpha,
+volume and pair of fields, including zero path means. The reference lift
+locates the fluctuations of the unchanged full-cell averaged law.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

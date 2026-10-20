@@ -32,6 +32,12 @@ rooted field to the reference lift of the supplied retained field. For
 positive alpha and beta, the full finite-parameter history cost has exactly
 the classical zero locus. This gives zero-state geometry; no Haar Laplace
 prefactor or background-uniform entropy comparison is inferred.
+
+The global rooted distance to the supplied coarse reference is at most
+`65536 S_fine + 32 softPenalty`. For positive alpha it is paid by
+`(65536+32/alpha) classicalAction`, before volume and both fields. This
+comparison includes zero and small path means and leaves the implementing
+full-cell average and its exact normalized kernel unchanged.
 -/
 
 set_option autoImplicit false
@@ -45,7 +51,7 @@ open SU2WilsonAveragedHessian SU2WilsonAveragedClassical SU2WilsonAveragedKernel
 open SU2WilsonAveragedNormalizer SU2WilsonAveragedStability SU2WilsonAveragedLaplace SU2WilsonAveragedBlock
 open StrongCouplingCrossing WilsonDyadicGeometry WilsonBlockGauge
 open SU2WilsonAveragedPaths SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration
-open SU2WilsonAveragedCurvature
+open SU2WilsonAveragedCurvature WilsonActionTaylor
 
 /-! ## All-center kernel corrections -/
 
@@ -338,5 +344,103 @@ theorem historyCost_zero_iff {α β : ℝ} (hα : 0<α) (hβ : 0<β)
     have hC0:=globalNormalizerCoefficient_nonneg (mul_nonneg hα.le hβ.le)
     have hp:=mul_nonneg hC0 (neg_nonneg.mpr hcurv)
     nlinarith only [he.1,he.2,hp]
+
+/-! ## Global rooted fluctuation distance -/
+
+lemma coarsePotential_le_defect_softGap {n : ℕ} (U : Field (doubleIndex n)) (V : Field n) (l : Link 4 n) :
+    potential (blockField U l*(V l)⁻¹)≤3*meanDefect U l+2*softGap V U l := by
+  let B:=quaternion (blockField U l)
+  let M:=mean U l
+  let v:=quaternion (V l)
+  have hM0 : 0≤‖M‖:=norm_nonneg _
+  have hM1 : ‖M‖≤1:=norm_mean_le U l
+  have hM2 : ‖M‖^2≤1:=by nlinarith only [hM0,hM1]
+  have hBM : ‖B-M‖^2≤2*meanDefect U l := by
+    rw [norm_sub_sq_real,norm_quaternion,one_pow]
+    change 1-2*pairing (blockField U l) M+‖M‖^2≤2*meanDefect U l
+    unfold meanDefect
+    dsimp only [M]
+    nlinarith only [hM2]
+  have hMV : ‖M-v‖^2≤meanDefect U l+2*softGap V U l := by
+    rw [norm_sub_sq_real,norm_quaternion,one_pow,real_inner_comm]
+    change ‖M‖^2-2*pairing (V l) M+1≤meanDefect U l+2*softGap V U l
+    have hn:=norm_defect_le_meanDefect U l
+    have hsq : (1-‖M‖)^2≤1-‖M‖:=by nlinarith only [hM0,hM1]
+    unfold softGap
+    dsimp only [M] at *
+    nlinarith only [hn,hsq]
+  have ht : ‖B-v‖≤‖B-M‖+‖M-v‖:=dist_triangle B M v |> (by simpa only [dist_eq_norm] using ·)
+  have hsq:= (sq_le_sq₀ (norm_nonneg _) (add_nonneg (norm_nonneg _) (norm_nonneg _))).mpr ht
+  have hc : ‖B-v‖^2≤2*‖B-M‖^2+2*‖M-v‖^2:=by
+    nlinarith only [hsq,sq_nonneg (‖B-M‖-‖M-v‖)]
+  have he:=norm_quaternion_sub_one_sq (blockField U l*(V l)⁻¹)
+  rw [norm_relative_chord] at he
+  change ‖B-v‖^2=2*potential (blockField U l*(V l)⁻¹) at he
+  nlinarith only [hBM,hMV,hc,he]
+
+lemma sum_coarsePotential_le {n : ℕ} (U : Field (doubleIndex n)) (V : Field n) :
+    (∑l : Link 4 n,potential (blockField U l*(V l)⁻¹))≤
+      3072*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+2*softPenalty V U := by
+  have h:=sum_le_sum (fun l (_ : l∈(univ : Finset (Link 4 n)))=>coarsePotential_le_defect_softGap U V l)
+  simp only [sum_add_distrib,←mul_sum] at h
+  have hm:=sum_meanDefect_le U
+  change _≤3072*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+2*(∑l : Link 4 n,softGap V U l)
+  nlinarith only [h,hm]
+
+/-- Rooted distance is a comparison quantity for the unchanged full-cell averaged kernel. -/
+def rootedDistance {n : ℕ} (V : Field n) (U : Field (doubleIndex n)) : ℝ:=
+  ∑e : Link 4 (doubleIndex n),potential (gaugeFix U e*(referenceLift V e)⁻¹)
+
+/-- A global nonlinear conditional distance estimate, including every path mean. -/
+theorem rootedDistance_le_classical {n : ℕ} (V : Field n) (U : Field (doubleIndex n)) :
+    rootedDistance V U≤65536*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+32*softPenalty V U := by
+  have hp (e : Link 4 (doubleIndex n)) :
+      potential (gaugeFix U e*(referenceLift V e)⁻¹)≤
+        2*(relativeLink U e+potential (referenceLift (blockField U) e*(referenceLift V e)⁻¹)) := by
+    have h:=seminorm_triangle length (gaugeFix U e) (referenceLift (blockField U) e) (referenceLift V e)
+    have hsq:=(sq_le_sq₀ (apply_nonneg length _) (add_nonneg (apply_nonneg length _) (apply_nonneg length _))).mpr h
+    have hcross:=sq_nonneg (length (gaugeFix U e*(referenceLift (blockField U) e)⁻¹)-
+      length (referenceLift (blockField U) e*(referenceLift V e)⁻¹))
+    simp only [length_sq_potential] at hsq hcross
+    change _≤2*(potential (gaugeFix U e*(referenceLift (blockField U) e)⁻¹)+_)
+    have hab:=length_sq_potential (gaugeFix U e*(referenceLift (blockField U) e)⁻¹)
+    have hbc:=length_sq_potential (referenceLift (blockField U) e*(referenceLift V e)⁻¹)
+    nlinarith only [hsq,hcross,hab,hbc]
+  have hs:=sum_le_sum (fun e (_ : e∈(univ : Finset (Link 4 (doubleIndex n))))=>hp e)
+  simp only [sum_add_distrib,←mul_sum] at hs
+  have hl : (∑e : Link 4 (doubleIndex n),potential (referenceLift (blockField U) e*(referenceLift V e)⁻¹))=
+      8*∑l : Link 4 n,potential (blockField U l*(V l)⁻¹) := by
+    have he : (fun e : Link 4 (doubleIndex n)=>referenceLift (blockField U) e*(referenceLift V e)⁻¹)=
+        referenceLift (blockField U*V⁻¹) := by
+      rw [referenceLift_mul,referenceLift_inv]
+      rfl
+    rw [show (fun e : Link 4 (doubleIndex n)=>potential (referenceLift (blockField U) e*(referenceLift V e)⁻¹))=
+        (fun e=>potential ((referenceLift (blockField U*V⁻¹)) e)) by rw [←he],sum_referenceLift]
+    · rfl
+    · exact (potential_zero_iff (1:SU2)).mpr rfl
+  rw [hl] at hs
+  have hr:=sum_relativeLink_le U
+  have hc:=sum_coarsePotential_le U V
+  have hS:=SU2WilsonAssembly.ScaleTwo.totalAction_nonneg (doubleIndex n) U
+  change rootedDistance V U≤_ at hs
+  nlinarith only [hs,hr,hc,hS]
+
+/-- The distance coefficient is chosen before volume, retained field and fine field. -/
+theorem rootedDistance_le_action {α : ℝ} (hα : 0<α) {n : ℕ}
+    (V : Field n) (U : Field (doubleIndex n)) :
+    rootedDistance V U≤(65536+32/α)*classicalAction α V U := by
+  have h:=rootedDistance_le_classical V U
+  have hS:=SU2WilsonAssembly.ScaleTwo.totalAction_nonneg (doubleIndex n) U
+  have hP:=softPenalty_nonneg V U
+  have h1:=mul_nonneg (div_nonneg (by norm_num : (0:ℝ)≤32) hα.le) hS
+  have h2:=mul_nonneg (mul_nonneg (by norm_num : (0:ℝ)≤65536) hα.le) hP
+  unfold classicalAction
+  have he : (65536+32/α)*(SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+α*softPenalty V U)=
+      65536*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+32*softPenalty V U+
+        (32/α)*SU2WilsonAssembly.ScaleTwo.totalAction (doubleIndex n) U+65536*α*softPenalty V U := by
+    field_simp
+    ring
+  rw [he]
+  linarith only [h,h1,h2]
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropy
