@@ -6655,3 +6655,37 @@ python3 tools/fourcolor/classical/replay_family.py \
   --modules TriangleFaceRestriction QuotientDartGeometry \
     EvenWheelDartCarrier EulerFaithfulQuotient EvenWheelDartAudit
 ```
+
+`EvenWheelHatPaths` now supplies actual exterior paths from complete hat
+stars. At each retained hat, its two petal neighbours are consecutive.
+The intervening star interval joins the two neighbouring free vertices;
+every position in that interval survives the contraction. This argument
+allows arbitrary hat degree and arbitrary exterior size.
+
+`EvenWheelExteriorConnected.connected` joins those paths around the wheel.
+A marked pentagon pair contributes the already proved equality of its
+actual free vertices. All other steps use the exposed hat paths. Every
+attachment of the collapsed fibre reaches the resulting component, and
+ambient connectedness connects the whole surviving exterior. These are
+uncoloured graph paths used for the topology of the contraction.
+
+The exact conclusion is connectedness of the graph induced by vertices
+whose quotient label is not the contracted label. It holds for every
+matched degree-five/six profile, without an evenness restriction. The
+degree-six and degree-eight consumers both apply the same proof.
+Connectedness of the retained-dart carrier, its label occurrence and its
+edge/face count identity still need to be established before the Euler
+theorem can be applied. No independent certificate is removed.
+
+The twenty-three-root `EvenWheelExteriorAudit` checks that both consumers
+retain the actual hat paths, shared free vertices and ambient connectedness,
+with standard axioms only and no complete theorem or original repair
+certificates.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules RotationStarArc ConnectedRegionBoundary EvenWheelHatPaths \
+    EvenWheelExteriorConnected EvenWheelExteriorConsumers EvenWheelExteriorAudit
+```
