@@ -76021,3 +76021,577 @@ space-time estimate with a finite original-data allowance. Any such estimate
 must retain the nonlocal tails and their correlations with the SAME physical
 pressure sources. Removing these correlations before estimating would discard
 precisely the remaining history question.
+
+## Original heat-parent pressure has one complete-history payment
+
+`occupation_pressure_parent.py` accompanies an analytic estimate for a
+concrete part of the preceding occupation identity. It applies to EVERY
+available smooth unforced NS prefix on R3 or a fixed flat torus, at arbitrary
+amplitude. The actual drift, full pressure and all generated parents remain.
+It pays the pressure contribution carried by the ORIGINAL heat-evolved datum;
+the generated carrier's signed contribution remains open.
+
+The functional estimates below are analytic applications of classical
+incompressible Nash smoothing, Calderon--Zygmund bounds and
+[Coifman--Lions--Meyer--Semmes, *Compensated compactness and Hardy spaces*,
+Theorem II.1(2), Remarks II.1--II.2](https://benahou.github.io/pdfs/CLMS_Compensated%20compactness%20and%20Hardy%20spaces.pdf).
+The same div--curl input already appears in the
+[joint covariance reserve](#pressure-as-a-compensated-stress).
+This is a use of that literature, not a new general div--curl theorem or
+an import of those estimates into Lean.
+
+### The pressure term and the partial reserve
+
+Write `E(t)=||u(t)||_2^2`, `D(t)=||grad u(t)||_2^2` and
+`M0=||u0||_infty`. The full fluid obeys `E'=-2nu D`. Set
+
+```text
+a(t)=exp(nu t Delta)u0,  r(t)=u(t)-a(t),
+Pi_a(t)=1/(sqrt(2)nu) integral p(t) a(t).grad W(t),
+Pi_r(t)=1/(sqrt(2)nu) integral p(t) r(t).grad W(t).
+```
+
+Here W is the SAME actual adjoint occupation as above, with any normalized
+nonnegative smooth moving observation. Both a and r are divergence-free,
+`||a(t)||_infty<=M0`, and the pressure work is exactly Pi_a+Pi_r. Neither p
+nor W is replaced by the pressure or diffusion of the heat reference.
+The reference a is an auxiliary field in this exact decomposition, rather
+than an independent NS component.
+
+There is a finite constant C_D, fixed by the dimension and domain BEFORE
+the datum, solution, viscosity, horizon, observation or Fourier resolution,
+such that
+
+```text
+|Pi_a(t)| <= C_D M0 D(t)/nu^2,
+J_a(t)=C_D M0 E(t)/(2nu^3) >=0,
+J_a'=-C_D M0 D/nu^2,
+integral_s^t |Pi_a(tau)| d tau <=J_a(s)-J_a(t).
+```
+
+Consequently the entire original-carrier pressure history is paid by the
+finite original-data allowance `J_a(0)`, uniformly in the available horizon.
+This holds with fully interacting generated parents in u and p; there is
+no small-remainder or proximity-to-a-known-solution hypothesis. The proof
+follows below.
+
+### Actual occupation kernels have an endpoint spatial bound
+
+Let P_(s,t) be the backward Markov operators of the actual u-driven
+viscous diffusion. They preserve constants and spatial integrals.
+For R3, classical incompressible Nash smoothing gives
+
+```text
+||P_(s,t)||_(L1 -> Linfinity) <= A_R3[nu(t-s)]^(-3/2).
+```
+
+The bound is independent of the drift's amplitude and derivatives. One
+explicit sufficient constant is `A_R3=sqrt(3)/pi^2`: with unitary Fourier
+transform, split the L2 integral at radius R. Its low-frequency contribution
+is at most `R^3||f||_1^2/(6pi^2)`. Taking
+`R^3=3pi^2||f||_2^2/||f||_1^2` gives the Nash inequality with
+`C_N=2/(3pi^2)^(2/3)`. Integrating
+`Y'=-2nu||grad f||_2^2` and using duality on two half-intervals gives the
+stated constant. These steps apply to reversed time-dependent solenoidal
+drifts as well. On each available smooth prefix the coefficients are
+bounded; extending them beyond that prefix introduces no constant in the
+bound. A sharper whole-space comparison is already cited in the
+[uncontrolled receiver estimate](#the-receiver-is-a-bounded-weight-times-a-killed-fluid-diffusion),
+using [Hess-Childs--Raquepas--Rowan, Theorem 1.7 and Corollary 1.10](https://arxiv.org/pdf/2503.16723v1).
+Its sharp torus analogue is false and is not used here.
+
+On the normalized torus of period 2pi, use the ZERO-MEAN Nash inequality
+instead. A sufficient constant is `C_N,T=2*54^(2/3)`. For
+`Y=||f||_2^2`, `M=||f||_1`, if Y<=54M^2, Poincare gives the inequality.
+Otherwise choose `R^3=Y/(54M^2)>1`; there are at most 27R^3 Fourier modes
+in the low ball, so the same splitting proof applies. Thus
+`Y^(5/3)<=C_N,T M^(4/3)||grad f||_2^2` in both cases. The L1 contraction,
+zero-mean preservation and energy identity give a zero-mean L1-to-L2 bound
+at every time separation. For the dual L2-to-Linfinity step, subtract the
+mean of an arbitrary L1 dual test; this costs at most a factor two.
+Applying the estimate to a normalized positive source minus 1 costs another
+factor two. In particular, for a fixed finite A_T,
+
+```text
+||P_(s,t)(phi(t)-1)||_infty <= A_T[nu(t-s)]^(-3/2).
+```
+
+A choice from this calculation is
+`A_T=4*(3*C_N,T/2)^(3/2)`. This estimate concerns zero-mean data; it does
+not assert a decaying L1-to-Linfinity bound for nonzero constant data.
+
+Define
+
+```text
+W_tilde=W                     on R3,
+W_tilde=W-(S-t)               on the normalized torus.
+```
+
+Split `W_tilde(s)=integral_s^S P_(s,t)phi(t)dt` at age b, subtracting 1
+inside the integrand in the torus case. The near-age part has L1 norm at
+most b on R3 and 2b on the torus. The far-age part has Linfinity norm at
+most `2 A_D nu^(-3/2)b^(-1/2)`. For level ell choose
+`b=[4 A_D/(nu^(3/2)ell)]^2`; the far part is at most ell/2. Chebyshev on
+the near part yields
+
+```text
+measure{|W_tilde(s)|>ell} <= C_D/(nu^3 ell^3),
+||W_tilde(s)||_(L^(3,infinity)) <= C_D/nu.
+```
+
+The same proof covers b larger than the remaining time, when the far part
+is absent. These constants are uniform in the horizon, observation path,
+mollifier, and actual drift. The torus mean was removed exactly, rather
+than estimated by a term growing with S.
+
+The weak endpoint is essential. For the actual zero fluid u=0 on R3, the
+point-observation kernel is
+
+```text
+W(0,x)=erfc(|x|/(2sqrt(nu S)))/(4pi nu |x|).
+```
+
+It behaves as `1/(4pi nu |x|)` near zero. Its L3 integral diverges
+logarithmically, while its weak L3 norm is finite. Approximating that point
+source by nonnegative normalized smooth mollifiers therefore cannot give
+a uniform strong L3 bound. This is a kernel endpoint phenomenon in a
+perfectly regular fluid, not a fluid singularity.
+
+### Div--curl cancellation controls the nonlocal pressure pairing
+
+Let `q=tr((grad u)^2)=-Delta p`. For each j, the vector `partial_j u`
+is divergence-free and `grad u_j` is curl-free. CLMS and Cauchy--Schwarz
+in j give
+
+```text
+q=sum_j (partial_j u).grad u_j,
+||q||_(real Hardy H1) <= C_D D(t).
+```
+
+On the fixed torus use the same localized div--curl argument as in the
+joint covariance reserve: small balls use the local maximal-function
+estimate; the large-scale part is bounded by the L1 product estimate.
+The mean of q is zero. Its Hardy--BMO pairing is therefore insensitive to
+constant pressure gauges and constant test potentials.
+
+For ANY smooth solenoidal carrier b, put
+
+```text
+Z_b=(-Delta)^(-1)div(b W)=(-Delta)^(-1)div(b W_tilde).
+```
+
+The second equality is exact on the torus because div b=0. The periodic
+inverse removes its zero mode; on R3 use the canonical Newtonian inverse.
+The gradient of Z_b is a matrix of Calderon--Zygmund operators on b W_tilde.
+Their Lorentz L^(3,infinity) bound, followed by Poincare on each ball, gives
+
+```text
+||grad Z_b||_(3,infinity) <= C_D ||b||_infty/nu,
+||Z_b||_BMO <= C_D ||b||_infty/nu.
+```
+
+For the second step, the average L1 norm of the gradient on a ball of
+radius R is at most `C_D R^(-1)||grad Z_b||_(3,infinity)`. This cancels
+the radius in the L1 Poincare inequality. No derivative of W or of the
+unknown drift has been bounded by an original-data constant.
+
+Use the full signed pairing before applying its norm estimate:
+
+```text
+integral p b.grad W = integral q Z_b,
+|integral q Z_b| <= C_D D(t)||b||_infty/nu.
+```
+
+For b=a, the heat maximum principle gives the claimed rate and energy
+reserve. A single C_D>=1 can be fixed to include the occupation constant,
+Lorentz singular-integral norm, Poincare constant, CLMS/duality constant
+and the factor 1/sqrt(2). Each is finite and independent of the fluid,
+time, source resolution and observation. No numerical sharp value is
+claimed for this combined constant.
+
+### Direct level-set proof of the same pressure bound
+
+The pressure estimate also has a direct proof using ordinary Sobolev
+inequalities and distribution functions. It does not require defining
+Hardy spaces or proving their duality with BMO.
+
+Write `K=||h||_(3,infinity)`. For any measurable set A of finite measure,
+layer-cake integration gives
+
+```text
+integral_A |h|^2 <=3 K^2 measure(A)^(1/3).
+```
+
+Apply the ordinary L6 Sobolev inequality to the dyadic truncations
+`min((v-2^(j-1))_+,2^(j-1))` of a nonnegative scalar v. Their gradients
+are supported in disjoint level bands. If C_S is the Sobolev constant,
+summing their squared estimates gives
+
+```text
+sum_j 2^(2j)measure{v>2^j}^(1/3)<=4 C_S^2||grad v||_2^2,
+integral |v|^2|h|^2<=48 C_S^2 K^2||grad v||_2^2.
+```
+
+The second estimate follows by splitting v into dyadic bands and using
+the preceding local L2 bound. On R3 use the homogeneous Sobolev inequality.
+On the torus choose a median for each scalar velocity component and apply
+the argument separately to its positive and negative parts. Each has
+support of measure at most one half. The ordinary compact-domain Sobolev
+and Poincare inequalities then give a uniform C_S for the truncations;
+their zero set has measure at least one half. No time derivative of a
+median is used.
+
+The required weak-L3 bound for `T=grad(-Delta)^(-1)div` also follows directly
+from its classical strong L2 and L4 bounds. If their operator norms are
+C2 and C4, split an input f at magnitude lambda. Its high part has squared
+L2 norm at most `3K^3/lambda`; its low part has fourth-power L4 norm at most
+`4K^3 lambda`. Chebyshev on the two outputs, with lambda equal to the output
+level, yields
+
+```text
+||T f||_(3,infinity) <= (12 C2^2+64 C4^4)^(1/3)||f||_(3,infinity).
+```
+
+Here C2 can be taken to be 1, and C4 is a fixed finite elliptic operator
+norm. This avoids an additional real-interpolation construction. The
+ordinary strong elliptic estimates remain classical analytic inputs.
+
+Finally, physical incompressibility gives the exact integration by parts
+
+```text
+integral q Z_b=-integral [((u-c).grad)u].grad Z_b
+```
+
+for any spatially constant vector c. Use c=0 on R3 and component medians
+on the torus. Cauchy--Schwarz and the level-set form inequality give
+
+```text
+|integral q Z_b| <=sqrt(48) C_S ||grad Z_b||_(3,infinity) D(t).
+```
+
+Thus one explicit sufficient choice for the pressure-rate constant is
+
+```text
+C_D=max(1,sqrt(24) C_S (12+64 C4^4)^(1/3) C_occ),
+```
+
+where `||W_tilde||_(3,infinity)<=C_occ/nu` was established above. All
+constants are fixed before the fluid and observation. This is the same
+partial physical payment, with a narrower list of analytic dependencies.
+The exact fixtures check the pressure integration by parts, arbitrary
+constant removal and the layer-cake constants. They do not replace the
+Sobolev, truncation or elliptic proofs.
+
+### Composition and the exact remaining history
+
+The original heat parent a(t) is never restarted at an intermediate state.
+For disjoint compatible segments, the payments telescope in the same J_a.
+The segment's observation can vary because the rate bound is uniform in
+all normalized tests; overlapping observations are not independent copies
+of the bank. Generated pressure, phases and hidden parents remain in the
+same u, p and actual diffusion throughout.
+
+The complete identity now reads
+
+```text
+integral phi rho+integral W mu = integral W(0)rho0+integral Pi_a+integral Pi_r.
+```
+
+A finite original-data B_r satisfying, at the chosen fixed delta,
+
+```text
+integral Pi_r <= (1/2)integral W mu+B_r(u0,nu,H,delta)
+```
+
+would give the actual continuation bound
+
+```text
+integral_0^S ||omega||_infty
+        <=H A0+H sqrt(delta)+J_a(0)+B_r(u0,nu,H,delta),
+A0=||omega0||_infty+M0^2/(2sqrt(2)nu).
+```
+
+**B_r remains unproved.** The generated carrier obeys the actual equation
+`r_t-nu Delta r=-P_sol((u.grad)u)`, with r(0)=0. Its source is not an
+independently prescribed force. The exact fixtures retain its first two
+full PDE derivatives, including all generated modes and pressure, and
+check nonzero signed pressure pairings and removal of the constant torus
+occupation mean. They do not certify the functional estimates above.
+
+Applying the same absolute bound to r gives the future quantity
+`integral ||r(t)||_infty D(t)dt`. This is not a constructed datum allowance.
+Indeed, bounding `integral ||u||_infty D` already bounds the full critical
+H^(1/2) energy and its H^(3/2) dissipation:
+
+```text
+M=||Lambda^(1/2)u||_2^2, L=||Lambda^(3/2)u||_2^2,
+M'+2nu L=2<Lambda u,-P_sol((u.grad)u)>
+                     <=2||u||_infty D.
+```
+
+Interpolation gives `D^2<=M L` for the mean-zero part, hence the usual
+L4_t L6_x continuation criterion. On the torus the conserved velocity mean
+is retained separately. Such an uncontrolled future norm cannot be credited
+as a resolution of the arbitrary-data crux. The needed improvement must
+retain signed correlations of the generated pressure work with the SAME
+actual weighted dissipation over the complete history.
+
+The component payment uses solenoidality and the full energy law. Those
+properties can also hold for energy-conserving modifications of the
+nonlinearity; this partial result alone cannot distinguish them from NS.
+For a changed equation the complete rho identity still carries its own
+curl/work defect, as checked above. The remaining generated-history theorem
+must be justified on actual physical histories; a full continuation argument
+must retain the exact equation or account for all changed-equation defects.
+The doubled-flow test likewise
+retains the full generated equation, rather than reducing its uncontrolled
+content by averaging.
+
+All these physical estimates are analytic with exact finite fixtures.
+No Lean declaration, upstream pin or permitted-axiom boundary is changed.
+
+    python3 lean/navier-stokes/labs/occupation_pressure_parent.py
+
+### A fixed lag pays the heat propagation of the full past state
+
+The bounded-carrier argument also handles past states containing arbitrarily
+many previously generated parents. Choose a fixed lag ell>0 from the datum,
+viscosity and horizon, before the future solution. The exact mild equation
+splits the velocity as
+
+```text
+b_ell(t)=exp(nu min(t,ell)Delta)u(max(0,t-ell)),
+c_ell(t)=integral_max(0,t-ell)^t exp(nu(t-s)Delta)N(u(s))ds,
+u(t)=b_ell(t)+c_ell(t).
+```
+
+Both carriers are solenoidal. The recent source contains the full N(u),
+including interactions involving old structures. Thus b_ell is the HEAT
+propagation of the old state, not its entire later nonlinear influence.
+Neither carrier is asserted to solve an independent NS equation.
+
+Let E0=||u0||_2^2. The heat-kernel L2-to-Linfinity estimate and the full
+energy law give a uniform original-data bound
+
+```text
+||b_ell(t)||_infty <= M_ell,
+M_ell=max(M0, sqrt(E0)/(8pi nu ell)^(3/4))             on R3,
+M_ell=max(M0, C_T sqrt(E0)[1+(nu ell)^(-3/4)])         on the fixed torus.
+```
+
+The torus constant depends only on the domain. Apply the same pressure
+pairing estimate with b=b_ell. One nonnegative reserve
+
+```text
+J_ell(t)=C_D M_ell E(t)/(2nu^3)
+```
+
+pays the complete pressure contribution of this lagged heat carrier.
+There is no new bank at each moving window: M_ell was fixed from original
+data and J_ell uses the same decreasing full energy throughout. The estimate
+does not differentiate b_ell in time; its possible time-derivative junction
+at t=ell is not silently treated as a separate fluid evolution.
+
+For M0>0, a concrete original-data lag is `ell0=nu/M0^2`. On R3, with
+`R0=M0 E0/nu^3`,
+
+```text
+M_ell0=M0 max(1,(8pi)^(-3/4)sqrt(R0)),
+J_ell0(0)<=C_D R0[1+(8pi)^(-3/4)sqrt(R0)]/2.
+```
+
+The zero datum is immediate from the energy law and requires no division
+by M0. On a fixed normalized torus the analogous bank is finite with its
+domain constant. These allowances have no small-R0 assumption.
+
+The remaining estimate is the signed pressure history carried by c_ell,
+relative to the same weighted dissipation. The exact prior state and the
+following trajectory are retained in the formula; this norm summary does
+not reconstruct a fluid or make different past states interchangeable.
+There is no uniform free limit as ell decreases to zero. Under the
+whole-space NS scaling, ell0 scales as time and the recent nonlinear
+equation retains the complete NS problem. A finite window alone cannot
+bound the number or critical price of renewals inside it.
+
+### A causal diagnostic for the remaining recent history
+
+The remaining signed bill can be observed without solving a new backward
+equation for every future test. Fix H>0 in advance and set delta=H^(-2).
+Along the SAME actual fluid, define the signed scalar Xi by
+
+```text
+Xi_t+u.grad Xi-nu Delta Xi
+            =-c_ell.grad p/(sqrt(2)nu)-(1/2)mu_delta,
+Xi(0)=0.
+```
+
+This is an auxiliary observation of the actual history, not an applied
+force or a freely chosen drift. Classical parabolic theory constructs it
+on every available smooth prefix. Duality with W gives exactly
+
+```text
+integral phi Xi = integral Pi_recent-(1/2)integral W mu_delta.
+```
+
+Combining it with the paid carrier and the physical rho balance gives
+
+```text
+integral phi rho+(1/2)integral W mu_delta
+                    <=H A0+J_ell(0)-J_ell(S)+integral phi Xi.
+```
+
+The inequality `|omega|<=rho+sqrt(delta)` holds without sending delta to
+zero. Thus a finite original-data bound
+
+```text
+integral_0^S ||Xi_+(t)||_infty dt <=B_recent(u0,nu,H)
+```
+
+would give the intended criterion with
+`K=H A0+1+J_ell(0)+B_recent`. The fixed smoothing threshold costs exactly
+`H sqrt(delta)=1`. Uniform control over all smoothing thresholds is not
+necessary for this version of the continuation implication.
+The estimate holds uniformly for smooth moving normalized tests. On each
+available smooth prefix these approximate measurable spatial near-maximizers,
+so the conclusion controls the time integral of the spatial supremum, rather
+than only the integral at each fixed observation point.
+
+The bound on Xi is OPEN. Xi can be negative, is not a nonnegative reserve,
+and is not bounded by original data merely because its initial value is
+zero. Defining B_recent by its unknown future integral would not prove a
+payment. Across a time subdivision, Xi's existing state must be propagated
+alongside the same fluid and recent history; it cannot be restarted at zero.
+This diagnostic supplies one concrete consumer for subsequent signed
+history estimates. It does not compress or reconstruct arbitrary fluids.
+
+At a fixed delta, the global geometric account is also finite for smooth
+L2 Sobolev data on R3, without an L1-vorticity assumption. Rationalization
+gives
+
+```text
+sqrt(|omega|^2+delta)-sqrt(delta)
+       =|omega|^2/[sqrt(|omega|^2+delta)+sqrt(delta)]
+       <=|omega|^2/(2sqrt(delta)).
+```
+
+Integrating the actual rho equation therefore gives the classical
+regularized account
+
+```text
+R_delta(t)=integral rho(t)>=0,
+R_delta(t)+integral_0^t integral mu_delta=R_delta(0),
+R_delta(0)<=||omega0||_2^2/(2sqrt(delta))+E0/(2sqrt(2)nu).
+```
+
+For R3, the smooth-prefix Sobolev bounds justify the flux integrations by
+spatial cutoffs; the resulting allowance contains only initial norms.
+The fixed-threshold integrability is important: an assertion after
+delta->0 would again need L1 vorticity. On the torus the same account
+uses normalized volume.
+
+Because c_ell is solenoidal, its pressure flux has zero global integral.
+Consequently the causal diagnostic has the exact spatial mean
+
+```text
+integral Xi(t)=-(1/2)integral_0^t integral mu_delta
+                         =[R_delta(t)-R_delta(0)]/2<=0.
+```
+
+This retains geometric expenditure already spent across time subdivisions.
+A nonpositive spatial mean does not bound Xi's positive peaks, which are
+the unpaid quantity in the continuation criterion. A finite global account
+cannot be exchanged for a critical concentration bound without an estimate.
+
+### Zero generated carrier does not give a zero-cost extension
+
+The stronger proposal `integral Pi_r<=(1/2)integral W mu`, with no allowance,
+also fails on actual smooth unforced histories. This is a test of that
+all-observation sufficient price, not of the existence of a full-datum bank.
+Use the coupled datum u0=a U_-1 at nu=1, regularization delta=a^2, and a
+normalized nonnegative smooth observation bump of radius 1/a centred at
+`x*=(-pi/4,0,0)`. The exact complete initial fields give
+
+```text
+grad U_-1(x*)=curl U_-1(x*)=0,
+A_1[U_-1](x*)=9/2,
+-N(U_-1)(x*).grad p_-1(x*)=1/18.
+```
+
+Fix kappa=256 and set `S_a=kappa/a^3`. There are actual smooth solutions on
+these prefixes for all sufficiently large a. Indeed
+`V_a(tau)=u_a(tau/a)/a` solves NS from the fixed smooth datum U_-1 with
+viscosity 1/a. The usual H^m local energy estimate, for a fixed sufficiently
+large m, gives a common short interval and uniform spatial/temporal bounds
+for 0<1/a<=1. Only this uniform local interval is used; no inviscid blowup
+or unknown future continuation is assumed. On the chosen shrinking prefix,
+`tau<=kappa/a^2`, Duhamel's formula for the full generated source gives
+
+```text
+r_a(t)/(a^2 t)=N(U_-1)+O(a t),
+grad p_a(t)/a^2=grad p_-1+O(a t).
+```
+
+The bounds hold in the required spatial norms, with constants independent
+of large a. The first formula at t=0 is its continuous limiting value.
+No output of the nonlinear source is discarded.
+
+The actual adjoint W_a has mass S_a-t. Its normalized spatial law is a
+mixture of diffusion laws starting in the observation bump and run backward
+with the reversed actual drift. On the available interval that drift has
+magnitude at most C a. The second spatial moment about x* is therefore at
+most a fixed constant times
+
+```text
+a^(-2)+a^2 S_a^2+S_a=O(a^(-2)).
+```
+
+This follows from the bounded drift and Brownian second moment; it neither
+uses a Gaussian bound centred at the observation point nor drops transport.
+On the torus lift the process periodically before taking the second-moment
+upper bound.
+
+The physical cost has the exact scaling
+`mu_a=a A_1[V_a]+a^2 J_1[V_a]`. Near x*, the initial strain and vorticity
+vanish, so uniform smoothness gives
+
+```text
+J_1[V_a(tau)](y) <= C[dist(y,x*)^2+tau^2].
+```
+
+The same bound can be enlarged to cover the compact torus. Its average
+under the normalized W_a law, multiplied by a, tends to zero.
+The average of A_1[V_a] tends to 9/2. These statements are uniform in
+0<=t<S_a. The signed generated pressure factor tends to 1/18 by the
+complete Duhamel and pressure estimates and the same concentration bound.
+Integration by parts uses div r_a=0, so
+`Pi_r=-(1/sqrt(2))integral W_a r_a.grad p_a`. Integrating the two time
+triangles gives
+
+```text
+a^5 integral_0^S_a Pi_r -> kappa^3/(108sqrt(2)),
+a^5 integral_0^S_a integral W_a mu_a ->9kappa^2/4.
+```
+
+Consequently
+
+```text
+a^5 [integral Pi_r-(1/2)integral W_a mu_a]
+ -> kappa^2[kappa/(108sqrt(2))-9/8]>0
+```
+
+for kappa=256. This is a reached actual-history obstruction to the
+zero-allowance assertion, rather than an arbitrary prescribed source or a
+formal jet substituted for a time interval. The uniform local estimates
+and adjoint concentration argument remain analytic; the checker verifies
+the exact source/pressure constant and the time-integration coefficients.
+For the intrinsic lag above, S_a<ell0 at sufficiently large a, so this same
+test applies to the recent carrier c_ell0.
+Choosing the prescribed horizon H=1/a also gives delta=H^(-2)=a^2, so the
+test is compatible with the fixed-threshold diagnostic above.
+
+The excess here is a finite burst and is tiny compared with the available
+original-data reserve. It does not refute a correctly proved joint
+allocation of that reserve, require an extra source of energy, establish
+indefinite renewal, or show singular vorticity growth at the chosen
+observation point. What fails is the claim that an initially absent
+generated carrier can be assigned no pressure-history allowance.

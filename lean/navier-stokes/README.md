@@ -79,6 +79,19 @@ short-time conclusions with exact Fourier checks, not new Lean theorems.
 The calculation rules out bare-potential monotonicity. Original-data payment
 for the complete flux and the moving observation remains open.
 
+The [original heat-parent pressure estimate](labs/README.md#original-heat-parent-pressure-has-one-complete-history-payment)
+pays one complete part of that history on every smooth unforced prefix,
+at arbitrary amplitude. A uniform weak-L3 occupation bound and div--curl
+cancellation give a nonnegative reserve proportional to
+`||u0||_infty ||u(t)||_2^2/nu^3`. The pressure and the diffusion kernel
+belong to the full interacting fluid. The same estimate pays the heat
+propagation of the full state from a prescribed lag, using one fixed
+original-data energy bank. Nonlinear interactions within the remaining
+window are open, including those involving old structures. An initially
+zero generated carrier does not give a zero-cost extension. This partial
+payment is analytic with exact fixtures, not a new Lean-certified regularity
+theorem.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
