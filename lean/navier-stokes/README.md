@@ -298,6 +298,18 @@ A seed-free stock also supplies an integrable initialization on R3.
 These new functional, stochastic and PDE results are analytic with exact
 coefficient checks, not new Lean proofs.
 
+The [current-spectrum test](labs/README.md#current-spectral-spread-source-renewal-and-a-bounded-physical-correction)
+retains the full pressure-projected nonlinear acceleration. A cyclic
+three-dimensional first return depletes its source, but another actual
+three-dimensional flow increases both current critical storage and source
+storage at positive viscosity. Actual time differentiation removes the
+source commutator and identifies a signed nonlinear-minus-temporal action
+bill. A bounded tangent correction stays within nine times the physical
+critical norm. Its full history price remains open; its original energy
+discount passes the simultaneous-growth initial check only. These are
+analytic identities and local PDE arguments with exact finite checks, not new Lean
+or arbitrary-data payment theorems.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

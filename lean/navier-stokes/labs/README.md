@@ -81119,3 +81119,356 @@ reconstruction remain analytic and self-reviewed, not independently
 reviewed or Lean-certified.
 
     python3 lean/navier-stokes/labs/generated_parent_fisher_price.py
+
+## Current spectral spread, source renewal and a bounded physical correction
+
+[`current_spectrum_renewal.py`](current_spectrum_renewal.py) replaces the
+frozen material labels in the last test by observations of the CURRENT
+physical fluid. A spectral cancellation survives, and a complete
+three-dimensional first return has favorable source depletion. Another
+actual three-dimensional datum increases both proposed stocks at positive
+viscosity. The candidate retains a bounded correction from the actual
+time tangent and an original energy account. Its arbitrary-history
+payment is open.
+
+The cyclic and triangular fields reuse the actual unforced constructions
+above. Helical critical balances and the distinction from decimated
+models remain those of (492)--(495) and
+[Lei--Lin--Zhou](https://arxiv.org/abs/1505.00142). No novelty priority is
+asserted. General identities, local PDE intervals and continuation in this
+section are analytic, not new Lean-certified estimates.
+
+### Center the actual critical flux without deleting any modes
+
+On R3 or the mean-zero normalized period2pi torus, write
+
+```text
+N(u)=-P((u.grad)u)=P(u cross curl u),
+B(a,b)=[N(a+b)-N(a)-N(b)]/2,
+DN(u)[v]=2B(u,v),
+E=||u||2^2, M=||Lambda^(1/2)u||2^2,
+Z=||Lambda u||2^2, L=||Lambda^(3/2)u||2^2,
+Pcrit=2<Lambda u,N(u)>=4J_H.
+```
+
+Here P in N is the FULL Leray projection, including canonical pressure;
+Pcrit is a scalar signed flux. The physical identities are
+`Eprime=-2nu Z` and `Mprime+2nu L=Pcrit`.
+For M>0 define
+
+```text
+beta=Z/M,
+W=L-Z^2/M=||Lambda^(1/2)(Lambda-beta)u||2^2>=0,
+Y=||Lambda^(-1/2)N(u)||2^2>=0.
+```
+
+Kinetic cancellation gives the exact centered pairing
+
+```text
+Pcrit=2<Lambda^(1/2)(Lambda-beta)u,Lambda^(-1/2)N(u)>,
+Pcrit^2<=4W Y.                                          (CSR1)
+```
+
+Thus the current critical flux is zero if all velocity modes occupy one
+Laplacian shell. This is not the assertion N=0 or that no new shell can
+be generated. Both helicities and all parents remain. The centering removes
+only the ZERO scalar pairing with physical kinetic work.
+
+Let `m_j=||Lambda^(j/2)u||2^2` and
+`S_j=2<Lambda^j u,N(u)>`. The complete moment balance is
+`m_j_prime=S_j-2nu m_(j+2)`. Differentiating W gives
+
+```text
+Wprime+2nu D_W=T_W,
+D_W=||Lambda^(3/2)(Lambda-beta)u||2^2,
+T_W=2<Lambda(Lambda-beta)^2u,N(u)>.                       (CSR2)
+```
+
+The derivative of beta cancels because beta minimizes the defining
+quadratic. No spectral center is held artificially fixed. T_W has no
+automatic sign; the actual equation can create spread from an initially
+single shell.
+
+### Retain the full evolution of the current nonlinear source
+
+The acceleration N is neither an independently forced field nor a passive
+heat solution. Commuting its actual evolution with the Laplacian gives
+
+```text
+N_t-nu Delta N=DN(u)[N]-2nu sum_j B(partial_j u,partial_j u),
+Yprime+2nu D_N=T+V,
+D_N=||Lambda^(1/2)N||2^2,
+T=2<Lambda^(-1)N,DN(u)[N]>,
+V=-4nu sum_j<Lambda^(-1)N,B(partial_j u,partial_j u)>.     (CSR3)
+```
+
+Both signed bills are retained. The second comes from the viscous product
+commutator. Omitting it would change the actual source equation, even
+though N itself is not a force applied to the fluid. Pressure, joint
+phases and newly generated parents are contained in the same N and DN.
+
+For the stated smooth Sobolev initial classes, Y0 is finite. On R3 the
+low-frequency divergence factor in `N=-P div(u tensor u)` and
+`u tensor u in L1` give `|Nhat(xi)|<=C|xi|E0`. This controls its
+H^(-1/2) integral near zero. Away from zero its L2 bound follows from
+the admitted smooth Sobolev regularity. Periodic N has zero mean, so the
+inverse fractional multiplier is well defined there too.
+
+### A full three-dimensional first return depletes its own source
+
+Reuse the cyclic field
+
+```text
+u0=A(sin y,sin z,sin x), A>0, nu>0.
+```
+
+Its entire initial spectrum lies on radius1, while its complete nonlinear
+source lies on radius sqrt2. Its source has twelve signed wave vectors;
+no restriction to those modes is imposed on later evolution.
+The full actual jets, including the first nonzero pressure derivative,
+yield for the unit-amplitude field
+
+```text
+a=3(sqrt2-1)/2>0,
+b=9sqrt2/4-3>0,
+d=-15sqrt2/16+3sqrt5/40+3/4<0,
+Pcrit(t)=a t+O(t^2), W(t)=b t^2+O(t^3).                  (CSR4)
+```
+
+Let `h(t)=A exp(-nu t)(sin y,sin z,sin x)` and evaluate N(h) from this
+original heat field. At arbitrary fixed finite A and nu,
+
+```text
+M(u)-M(h)=(a/2)A^4 t^2+O(t^3),
+Y(u)-Y(h)=(d/2)A^6 t^2+O(t^3).
+```
+
+For the positive original-amplitude correction
+`Qlin=M+(2/A^2)Y`, the complete nonlinear second derivative relative to
+that same heat forecast is
+
+```text
+A^4(a+2d)=A^4[-3sqrt2/8+3sqrt5/20]<0.                   (CSR5)
+```
+
+Actual local smoothness turns these strict coefficients into short-time
+comparisons. Existing parents return and pressure evolves; the fluid is
+genuinely three-coordinate and need not be a small perturbation of a
+reference. These are LOCAL comparisons, not a payment through every
+finite horizon. The changing geometry cannot be restarted at a single
+shell after this return.
+
+CSR4 also excludes a finite linear price of Pcrit by W near this original
+zero-spread state: Pcrit is order t and W is order t^2. It does NOT refute
+payment by the full viscous term, which is already nonzero at t=0.
+In particular, zero first-order activation is not an invariant constraint.
+
+### Both current stocks can increase on one actual unforced history
+
+At every prescribed nu>0 set A=512nu and take
+
+```text
+u0=A*(cos z,
+      sin(3x)+sin z,
+      cos(4y)-cos(3x+4y)).                               (CSR6)
+```
+
+The datum is real, exactly solenoidal and genuinely three-coordinate.
+Its canonical pressure has eight modes and its full nonlinear source
+twenty modes. All of them are retained. For its unit-amplitude shape,
+exact radical enclosures give
+
+```text
+Pcrit_shape=2, M_shape=7, Z_shape=26, L_shape=109, Y_shape>3/2,
+1<T<3/2,
+Yprime|viscous/nu>-200 and Yprime|viscous/nu<0.
+```
+
+Here T is the full quintic source-renewal coefficient in CSR3, and the
+viscous coefficient includes BOTH diffusion and V. Homogeneity therefore
+gives the strict actual rates
+
+```text
+Mprime(0)>805*512^2 nu^3>0,
+Yprime(0)>312*512^4 nu^5>0,
+g(0)=integral omega.grad(u)omega=9*(512nu)^3>0,
+Eprime(0)=-2nu Z0<0.                                   (CSR7)
+```
+
+The actual temporal action zeta defined below also has a strictly positive
+initial derivative on CSR6, as checked from its full second NS jet. There
+is one actual short interval on which M, Y and zeta all increase.
+Classical local existence and continuity of these smooth observations
+justify the interval; no global theorem for CSR6 is assumed. Removing
+the two z-dependent additions gives the previously constructed globally
+regular triangular class, with exact source coefficients
+
+```text
+T=4/sqrt13-4/5,
+Yprime|viscous/nu=-74-68/sqrt13.
+```
+
+CSR7 rules out universally nonincreasing `M+c0Y` and `M+c0zeta` for EVERY
+fixed c0>=0, including a coefficient selected from this full original datum. It is an
+increase of current physical norms, with genuine stretching, rather than
+only growth of an old auxiliary covariance. It does not refute an allowance
+for finite bursts, a reserve using physical energy or phase, or regularity.
+The favorable cyclic return CSR5 and this counterexample remain distinct.
+
+### Actual time differentiation removes the source commutator
+
+Let a be the actual Eulerian time derivative, not a freely selected
+control:
+
+```text
+a=u_t=nu Delta u+N(u),
+a_t-nu Delta a=DN(u)[a],
+zeta=||Lambda^(-1/2)a||2^2,
+zeta_prime+2nu D_a=T_a,
+D_a=||Lambda^(1/2)a||2^2,
+T_a=2<Lambda^(-1)a,DN(u)[a]>.                            (CSR8)
+```
+
+The linearized equation retains full transport, deformation and pressure:
+`DN(u)[a]=-P[(u.grad)a+(a.grad)u]`. It has no viscous product source V.
+The latter is absorbed by retaining the complete a, rather than only N.
+The initial tangent is determined by the original datum and viscosity.
+Its negative-order norm is finite from the same smooth Sobolev assumptions.
+
+Expanding this ACTUAL square gives
+
+```text
+zeta=Y+nu^2 L-nu Pcrit,
+Mprime+nu L=(Y-zeta)/nu,
+zeta M>=nu^2 Z^2.                                      (CSR9)
+```
+
+The last inequality follows from `<u,a>=-nu Z` and duality of the
+H^(1/2) and H^(-1/2) norms. The negative temporal action and its compulsory
+energy cost must not be discarded. CSR9 identifies a signed physical
+renewal bill; it does not bound its time integral.
+
+For any actual segment, Hilbert-space Cauchy--Schwarz gives
+`integral_s^t zeta>=||u(t)-u(s)||H^(-1/2)^2/(t-s)`.
+On R3 the DIFFERENCE belongs to this homogeneous space by integrating a;
+no extra negative-Sobolev hypothesis on u0 is imposed. Two excursion legs
+have additive action costs. If the intermediate velocity is distance d
+from the first and the last returns within epsilon<d, their total cost
+is at least `(2d-epsilon)^2/(total duration)`. No exact nontrivial periodic
+state is assumed. This prices an actual change of fluid configuration,
+not an arbitrary prescribed cycle. The bound is critical under NS scaling,
+but no theorem yet forces EVERY dangerous renewal to have that displacement
+or bounds its competing Y action. Neither gap is filled by this inequality.
+
+The lift also has an exact control/forcing diagnostic. For smooth
+solenoidal fields satisfying `u_t=a` and
+`a_t=nu Delta a+DN(u)[a]+g`, the projected fluid residual
+`r=a-nu Delta u-N(u)` satisfies `r_t=g`. Zero tangent control g alone
+leaves an arbitrary constant-in-time force r(0). Actual unforced histories
+require BOTH `r(0)=0` and `g=0`. A boundary summary or stochastic controller
+must retain this compatibility, not merely the tangent equation. This is
+an identification of actual dynamics, not an assertion that every
+auxiliary stochastic control is an admissible fluid history.
+
+### Saturate the correction and expose its exact unpaid physical bill
+
+Retain the actual temporal action in a bounded correction. For a nonzero
+original mean-zero datum and prescribed nu,H>0, choose ONCE
+
+```text
+alpha0=3zeta0/M0+nu/H>0,
+kappa0=2^36 Z0/nu^3,
+Q=M+8M zeta/(zeta+alpha0 M),
+R=exp[kappa0 E/(2nu)]Q.                                 (CSR10)
+```
+
+Original values here refer to the ACTUAL scaled datum, not its unit shape.
+The zero datum is separate. M=0 means the fixed-frame velocity is zero;
+continuity and forward uniqueness handle that case. At positive M,
+
+```text
+qM=1+8zeta^2/(zeta+alpha0 M)^2,
+qa=8alpha0 M^2/(zeta+alpha0 M)^2,
+M<=Q<=9M, Q0<=3M0,
+M qM+zeta qa=Q.                                        (CSR11)
+```
+
+Both weights are positive, `1<=qM<=9` and `qa<=8/alpha0`.
+The upper bound prevents a large source or time-action observation from
+holding unbounded stock after physical M has become small. It does not
+bound arbitrary M. The simultaneous-growth example also excludes
+automatic decrease of Q itself; the energy account remains essential.
+No fresh alpha or allowance is assigned at a joining time. The current
+u fixes N, a and their joint phases; original alpha0, kappa0, residual
+compatibility and expenditure carry through every continuation.
+
+CSR8--CSR9 and the original energy law give the COMPLETE rate
+
+```text
+Rprime+nu weight(qM L+qa D_a)=weight F,
+weight=exp[kappa0 E/(2nu)],
+F=qM(Y-zeta)/nu+qa T_a-nu qa D_a-kappa0 ZQ.              (CSR12)
+```
+
+The actual time action removes V from the price. The signed difference
+Y-zeta and the full tangent renewal T_a remain. Their signs are not
+replaced by separate positive norms.
+
+For CSR6 at its ORIGINAL TIME, exact coefficients give
+`zeta0>(3/2)A^4` and `T_a<2A^5`.
+Thus `qM(Y-zeta)/nu+qa T_a<50A^3`, whereas
+`kappa0 ZQ>2^36 A^6/nu^3`. At A=512nu the complete original-time F is
+strictly negative, for every prescribed H. No coefficient is fitted to a
+later trajectory. This is one ROOT TEST, not a later differential bound.
+
+The remaining every-prefix original-data claim is exactly
+
+```text
+integral_0^t weight F<=B0(u0,nu,H)<infinity.              (CSR13)
+```
+
+B0>=0 must be justified before the unknown future. It is OPEN. If proved,
+it would give on each available prefix
+
+```text
+M(t)+nu integral_0^t L
+ <=3M0 exp[kappa0 E0/(2nu)]+B0.
+```
+
+This feeds the existing analytic critical-history calculation (494)--(495)
+and then the unchanged formal physical H1 continuation consumers.
+R is positive, but positivity, CSR12 and a root sign do not prove CSR13.
+The next estimate must control the full signed action gap and tangent
+renewal through complete returns in the non-small physical regime,
+keeping prior negative expenditure.
+
+The kinetic centering, Gram inequality, autonomous tangent identity and
+square-action relation also apply to energy-conserving averaged viscous
+models. They FAIL the Tao-model filter as a regularity mechanism on their
+own. A successful price must use the actual pressure/curl geometry in
+DN(u), not only that structural algebra.
+
+On R3 with `u_lambda(t,x)=lambda u(lambda^2t,lambda x)` and horizon
+`H/lambda^2`, original `(E0,M0,Z0,Y0,zeta0)` scale as
+`(E0/lambda,M0,lambda Z0,lambda^2 Y0,lambda^2 zeta0)`.
+Thus alpha0 scales by lambda^2, kappa0 by lambda, and Q, R and the
+integrated CSR13 price are invariant. This checks critical scaling,
+not finiteness of the price. Under `u=2v(4t,2x)` the fixed periodic
+scaling still retains full NS; there is no averaging reduction.
+
+For a smooth forced comparison, a includes the projected force and its
+time derivative enters the tangent equation. The square uses N plus that
+projected force, and the physical energy law includes its work. Even a
+constant force can hide in r(0) while g=0. Zero kinetic force work does
+not remove the other terms. No external force or independent tangent is
+substituted for the actual compatible unforced fluid.
+
+The checker verifies three full physical-balance fixtures, complete
+viscous commutators and actual time tangents, three cyclic return jets
+through order3, the first-return correction and the three-dimensional
+simultaneous-growth example. It also checks action-cost, saturation,
+discount and controlled-residual algebra. General Fourier identities, functional limits,
+local PDE intervals and the continuation adapter remain analytic and
+self-reviewed. No new Lean declaration or axiom changes.
+
+    python3 lean/navier-stokes/labs/current_spectrum_renewal.py
