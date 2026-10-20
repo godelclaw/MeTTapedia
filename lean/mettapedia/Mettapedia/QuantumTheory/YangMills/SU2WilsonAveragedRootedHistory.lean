@@ -153,10 +153,11 @@ theorem noisePotential_le_historyAction {α : ℝ} (hα : 0<α) (n j : ℕ) (V :
   nlinarith only [hs,hm]
 
 
-lemma coarseDensity_eq_noise (n : ℕ) (s : ℝ) (W : C(Field (doubleIndex n),ℝ))
+/-- The rooting reference is arbitrary; it need not equal the actual retained field. -/
+lemma coarseDensity_eq_noise_reference (n : ℕ) (s : ℝ) (W : C(Field (doubleIndex n),ℝ))
     (hW : ∀ (g : Site 4 (doubleIndex n) → SU2) U,W (WilsonDyadicGeometry.gaugeAct g U)=W U)
-    (V : Field n) :
-    coarseDensity n s W V=∫u : RootConfig n,W (rootedSection n V u)*density n s (V,rootedSection n V u) := by
+    (V R : Field n) :
+    coarseDensity n s W V=∫u : RootConfig n,W (rootedSection n R u)*density n s (V,rootedSection n R u) := by
   let F : C(Field (doubleIndex n),ℝ):=⟨fun U=>W U*density n s (V,U),by fun_prop⟩
   have hF : ∀U,F (gaugeFix U)=F U := by
     intro U
@@ -164,7 +165,13 @@ lemma coarseDensity_eq_noise (n : ℕ) (s : ℝ) (W : C(Field (doubleIndex n),�
     rw [SU2WilsonAveragedGauge.density_gaugeFix]
     rw [show W (gaugeFix U)=W U from hW (coordinateGauge U) U]
     rfl
-  exact integral_rootedSection n V F hF
+  exact integral_rootedSection n R F hF
+
+lemma coarseDensity_eq_noise (n : ℕ) (s : ℝ) (W : C(Field (doubleIndex n),ℝ))
+    (hW : ∀ (g : Site 4 (doubleIndex n) → SU2) U,W (WilsonDyadicGeometry.gaugeAct g U)=W U)
+    (V : Field n) :
+    coarseDensity n s W V=∫u : RootConfig n,W (rootedSection n V u)*density n s (V,rootedSection n V u) := by
+  exact coarseDensity_eq_noise_reference n s W hW V V
 
 lemma integral_noise_succ (n j : ℕ) (F : C(NoiseConfig n j × RootConfig (scaleIndex n (j+1)),ℝ)) :
     (∫u : NoiseConfig n (j+1), F ((fun i=>u (.inl i)),(fun i=>u (.inr i))))=
@@ -172,6 +179,45 @@ lemma integral_noise_succ (n j : ℕ) (F : C(NoiseConfig n j × RootConfig (scal
   have h:=(volume_measurePreserving_sumPiEquivProdPi
     (fun _ : NoiseIndex n j ⊕ RootIndex (scaleIndex n (j+1))=>SU2)).integral_comp' F
   exact h.trans (integral_prod _ (CompactTransferGap.IntegralKernel.integrable_continuous_fun volume F.continuous))
+
+/-- A single shared Fubini step permits any continuous rooting reference, with its true parent retained. -/
+lemma integral_chain_rooted_step (n j : ℕ) (s : ℝ)
+    (W : C(Field (scaleIndex n (j+2)),ℝ))
+    (hW : ∀ (g : Site 4 (scaleIndex n (j+2)) → SU2) U,W (WilsonDyadicGeometry.gaugeAct g U)=W U)
+    (V : Field n) (H : C(NoiseConfig n j,History n j))
+    (R : C(NoiseConfig n j,Field (scaleIndex n (j+1)))) :
+    (∫u : NoiseConfig n j,coarseDensity (scaleIndex n (j+1)) s W (finestField n j (H u))*
+      historyKernel n s j (V,H u))=
+      ∫u : NoiseConfig n (j+1),
+        let h:=H (fun i=>u (.inl i))
+        let U:=rootedSection (scaleIndex n (j+1)) (R (fun i=>u (.inl i))) (fun i=>u (.inr i))
+        W U*(density (scaleIndex n (j+1)) s (finestField n j h,U)*historyKernel n s j (V,h)) := by
+  let P (u : NoiseConfig n j):=finestField n j (H u)
+  have hP : Continuous P:=(continuous_finestField n j).comp H.continuous
+  let U (p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))):=
+    rootedSection (scaleIndex n (j+1)) (R p.1) p.2
+  have hpair : Continuous (fun p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))=>(R p.1,p.2)):=
+    (R.continuous.comp continuous_fst).prodMk continuous_snd
+  have hU0:=(continuous_rootedSection_pair (scaleIndex n (j+1))).comp hpair
+  change Continuous (fun p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))=>
+    rootedSection (scaleIndex n (j+1)) (R p.1) p.2) at hU0
+  have hU : Continuous U:=hU0
+  let F : C(NoiseConfig n j × RootConfig (scaleIndex n (j+1)),ℝ):=
+    ⟨fun p=>W (U p)*(density (scaleIndex n (j+1)) s (P p.1,U p)*historyKernel n s j (V,H p.1)),
+      (W.continuous.comp hU).mul
+        (((density (scaleIndex n (j+1)) s).continuous.comp ((hP.comp continuous_fst).prodMk hU)).mul
+          ((historyKernel n s j).continuous.comp (continuous_const.prodMk (H.continuous.comp continuous_fst))))⟩
+  change (∫u : NoiseConfig n j,coarseDensity (scaleIndex n (j+1)) s W (P u)*historyKernel n s j (V,H u))=
+    ∫u : NoiseConfig n (j+1), F ((fun i=>u (.inl i)),(fun i=>u (.inr i)))
+  rw [integral_noise_succ]
+  apply integral_congr_ae
+  filter_upwards [] with u
+  rw [coarseDensity_eq_noise_reference _ _ W hW (P u) (R u),←integral_mul_const]
+  apply integral_congr_ae
+  filter_upwards [] with v
+  change (W (U (u,v))*density (scaleIndex n (j+1)) s (P u,U (u,v)))*historyKernel n s j (V,H u)=_
+  dsimp only [F,ContinuousMap.coe_mk]
+  ring
 
 /-- The full coupled chain, with every intermediate generated density integrated exactly. -/
 theorem chain_density_eq_noise (n : ℕ) (s : ℝ) : ∀j
@@ -188,39 +234,13 @@ theorem chain_density_eq_noise (n : ℕ) (s : ℝ) : ∀j
     exact coarseDensity_eq_noise n s W hW V
   | succ j ih=>
     intro W hW V
-    let Wc:=coarseDensity (scaleIndex n (j+1)) s W
-    let H (u : NoiseConfig n j):=historyRootMap n j V u
-    let P (u : NoiseConfig n j):=finestField n j (H u)
-    have hH : Continuous H:=(continuous_historyRootMap n j).comp (continuous_const.prodMk continuous_id)
-    have hP : Continuous P:=(continuous_finestField n j).comp hH
-    let U (p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))):=
-      rootedSection (scaleIndex n (j+1)) (P p.1) p.2
-    have hpair : Continuous (fun p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))=>(P p.1,p.2)):=
-      (hP.comp continuous_fst).prodMk continuous_snd
-    have hU0 := (continuous_rootedSection_pair (scaleIndex n (j+1))).comp hpair
-    change Continuous (fun p : NoiseConfig n j × RootConfig (scaleIndex n (j+1))=>
-      rootedSection (scaleIndex n (j+1)) (P p.1) p.2) at hU0
-    have hU : Continuous U := hU0
-    let F : C(NoiseConfig n j × RootConfig (scaleIndex n (j+1)),ℝ):=
-      ⟨fun p=>W (U p)*(density (scaleIndex n (j+1)) s (P p.1,U p)*historyKernel n s j (V,H p.1)),
-        (W.continuous.comp hU).mul
-          (((density (scaleIndex n (j+1)) s).continuous.comp ((hP.comp continuous_fst).prodMk hU)).mul
-            ((historyKernel n s j).continuous.comp (continuous_const.prodMk (hH.comp continuous_fst))))⟩
-    change SU2WilsonAveragedChain.density n s (j+1) Wc V=_
-    rw [ih Wc (SU2WilsonAveragedGauge.coarseDensity_gauge _ _ W hW)]
-    change (∫u : NoiseConfig n j,Wc (P u)*historyKernel n s j (V,H u))=
-      ∫u : NoiseConfig n (j+1), F ((fun i=>u (.inl i)),(fun i=>u (.inr i)))
-    rw [integral_noise_succ]
-    apply integral_congr_ae
-    filter_upwards [] with u
-    change coarseDensity (scaleIndex n (j+1)) s W (P u)*historyKernel n s j (V,H u)=_
-    rw [coarseDensity_eq_noise _ _ W hW (P u),←integral_mul_const]
-    apply integral_congr_ae
-    filter_upwards [] with v
-    change (W (U (u,v))*density (scaleIndex n (j+1)) s (P u,U (u,v)))*
-      historyKernel n s j (V,H u)=_
-    dsimp only [F,ContinuousMap.coe_mk]
-    ring
+    let H : C(NoiseConfig n j,History n j):=⟨historyRootMap n j V,
+      (continuous_historyRootMap n j).comp (continuous_const.prodMk continuous_id)⟩
+    let R : C(NoiseConfig n j,Field (scaleIndex n (j+1))):=
+      ⟨fun u=>finestField n j (H u),(continuous_finestField n j).comp H.continuous⟩
+    change SU2WilsonAveragedChain.density n s (j+1) (coarseDensity (scaleIndex n (j+1)) s W) V=_
+    rw [ih _ (SU2WilsonAveragedGauge.coarseDensity_gauge _ _ W hW)]
+    exact integral_chain_rooted_step n j s W hW V H R
 
 /-- Exact actual history cost in the independent parent-relative Haar variables. -/
 def rootedHistoryCost (n j : ℕ) (β α : ℝ) (V : Field n) : C(NoiseConfig n j,ℝ):=

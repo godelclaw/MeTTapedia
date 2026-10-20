@@ -2077,9 +2077,8 @@ and volume-uniform finite-temperature errors remain open. The packets are
 `currentYangMillsAveragedHistoryHaar_packet`.
 
 `SU2WilsonAveragedHaarQuadratic` computes that genuine coupled tangent:
-`historyTangentAction_eq_firstJets` is one half of the finest bare Wilson
-plaquette first-derivative form plus alpha times every actual parent-child
-mean-mismatch first-derivative form. The soft-gap acceleration terms cancel
+`historyTangentAction_eq_firstJets` is `1/2 * (finestWilsonJet + alpha *
+historyPenaltyJet)`, retaining every actual parent-child mean mismatch. The soft-gap acceleration terms cancel
 at an aligned unit background. The supporting identities allow arbitrary
 smooth field curves and flat retained holonomies. No intermediate bare
 action is silently added, and every actual ordered path remains in its
@@ -2087,6 +2086,20 @@ mean derivative. The finite-parameter kernel normalizer correction is paid
 in the preceding Haar limit rather than dropped from a finite-parameter
 Hessian. This first-derivative identity does not identify a supplied Fourier
 matrix or certify its determinant sign.
+
+`SU2WilsonAveragedFixedRoot` gives independent coordinates for the same
+actual coupled history. A shared `integral_chain_rooted_step` now handles
+any continuous rooting reference; both coordinate constructions reuse it.
+Each eliminated field is centered on its own fixed canonical reference.
+The full noise potential is paid by
+`2 (65536+32/alpha) 17^j (R_j(alpha)+1) H_alpha`, before volume and all
+fields. This is a fixed-depth domination estimate with its depth growth
+kept explicit. `fixedTangentPartition_eq` proves that the genuine Hessian
+integral in these coordinates equals the parent-relative integral. Both
+are exact limits of the same normalized Haar density, so no Jacobian is
+left as a premise. The canonical references can be nonconstant parity
+fields. Identifying their constant Cartan frames, Fourier matrices and
+determinant signs remains separate from this proved coordinate identity.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

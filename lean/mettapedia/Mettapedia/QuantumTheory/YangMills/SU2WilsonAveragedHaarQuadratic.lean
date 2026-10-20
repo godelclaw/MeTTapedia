@@ -11,8 +11,8 @@ Haar tangent theorem.
 
 For the actual parent-relative finite history chart at every flat retained
 field, `historyTangentAction_eq_firstJets` computes the genuine tangent as
-one half of the finest Wilson curvature form plus alpha times every
-parent-child mismatch form. Only the finest bare Wilson action is counted;
+one half of the sum of the finest Wilson curvature form and alpha times
+every parent-child mismatch form. Only the finest bare Wilson action is counted;
 all intermediate fields remain in their coupled soft terms. No special
 exponential fine-field curve or constant Cartan background is assumed by
 the supporting curve identities.
