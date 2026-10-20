@@ -2224,9 +2224,10 @@ energy. At the identity reference, the complete classical history costs at
 most `(512+9*alpha/2)` times the sum of independent Haar noise potentials,
 uniformly in volume and depth. Every mismatch is paid by a telescoping
 bound. There are `m_j=49*(16^(j+1)-1)/15` free group variables per coarse
-site. For any `epsilon>0`, a positive single-SU(2) sublevel Haar mass gives
-the explicit `vacuumThreshold(alpha,epsilon,j)` before volume and retained
-field. Above it,
+site. For any `epsilon>0`, the existing one-link thermal estimate gives
+`vacuumThreshold(alpha,epsilon,j)=max(normalizerThreshold(alpha,1,j),
+1,[m_j*(2+16*sqrt(2*(512+9*alpha/2)))/epsilon]^2)` before volume and retained
+field. `vacuumThreshold_eq` proves this formula. Above it,
 `G/beta >= kappa(alpha)*S_coarse - epsilon*card(Site)`.
 A fixed curvature density `theta>0` therefore yields
 `G/beta >= kappa(alpha)*S_coarse/2` at the threshold with

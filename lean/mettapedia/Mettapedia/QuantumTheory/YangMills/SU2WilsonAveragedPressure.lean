@@ -10,12 +10,11 @@ Above the existing normalizer threshold, this bounds the unchanged reference
 partition below by a power of a one-link Haar integral.
 
 There are m_j = 49 (16^(j+1)-1)/15 free group variables per coarse site.
-For epsilon > 0, put
+For epsilon > 0, the existing one-link thermal estimate gives the threshold
 
-c = Haar {u : SU2 | 2 (512+9 alpha/2) V(u) < epsilon/(2 m_j)}.
+B = max(normalizerThreshold(alpha,1,j),
+        1, [m_j (2+16 sqrt(2 (512+9 alpha/2))) / epsilon]^2).
 
-This positive one-link sublevel mass defines an explicit finite threshold
-B = max(normalizerThreshold(alpha,1,j), 1, 2 m_j |log c| / epsilon).
 It is chosen before spatial volume and the retained field. For beta >= B,
 the actual identity-normalized generated free energy satisfies
 
@@ -184,11 +183,10 @@ lemma card_noise (n : ℕ) : ∀j,Fintype.card (NoiseIndex n j)=
     rw [Fintype.card_sum,ih,card_root,card_sites_scale,noiseMultiplicity]
     ring
 
-def oneLinkPartition (t : ℝ) : ℝ:=∫u : SU2,Real.exp (-t*potential u)
+abbrev oneLinkPartition (t : ℝ) : ℝ:=Thermal.laplace t
 
 lemma oneLinkPartition_pos (t : ℝ) : 0<oneLinkPartition t :=
-  WilsonBlockElimination.partition_pos volume ⟨fun u : SU2=>Real.exp (-t*potential u),by fun_prop⟩
-    (fun _=>Real.exp_pos _)
+  Thermal.laplace_pos t
 
 lemma integral_noisePotential (n j : ℕ) (t : ℝ) :
     (∫u : NoiseConfig n j,Real.exp (-t*noisePotential n j u))=
@@ -197,7 +195,7 @@ lemma integral_noisePotential (n j : ℕ) (t : ℝ) :
       ∏i : NoiseIndex n j,Real.exp (-t*potential (u i)) := by
     rw [noisePotential,mul_sum,Real.exp_sum]
   simp_rw [he]
-  simpa only [oneLinkPartition,prod_const,card_univ] using
+  simpa only [oneLinkPartition,Thermal.laplace,prod_const,card_univ] using
     integral_fintype_prod_volume_eq_prod (fun _ : NoiseIndex n j=>fun u : SU2=>Real.exp (-t*potential u))
 
 /-- The reference partition retains the actual Haar coordinates and every
@@ -237,63 +235,33 @@ theorem relativeDensity_extensive_upper {α β : ℝ} (hα : 0<α) (hβ : 0≤β
       nlinarith only [hc,hh]
     _ = _ := by simp only [integral_const,probReal_univ,smul_eq_mul,one_mul]
 
-def scalarSublevel (α ε : ℝ) (j : ℕ) : Set SU2:=
-  {u | 2*vacuumCoefficient α*potential u<ε/(2*(noiseMultiplicity j:ℝ))}
-
-def scalarSublevelMass (α ε : ℝ) (j : ℕ) : ℝ:=(volume : Measure SU2).real (scalarSublevel α ε j)
-
-lemma scalarSublevelMass_pos {ε : ℝ} (hε : 0<ε) (α : ℝ) (j : ℕ) :
-    0<scalarSublevelMass α ε j := by
-  have hm : (0:ℝ)<noiseMultiplicity j:=by exact_mod_cast noiseMultiplicity_pos j
-  have ho : IsOpen (scalarSublevel α ε j):=isOpen_lt (by fun_prop) continuous_const
-  have h1 : (1 : SU2)∈scalarSublevel α ε j := by
-    change 2*vacuumCoefficient α*potential (1 : SU2)<_
-    rw [SU2WilsonAssembly.Periodic.potential_one,mul_zero]
-    exact div_pos hε (by positivity)
-  exact ENNReal.toReal_pos (ho.measure_pos volume ⟨1,h1⟩).ne' (measure_ne_top _ _)
-
 def vacuumThreshold (α ε : ℝ) (j : ℕ) : ℝ:=
   max (normalizerThreshold α 1 j)
-    (max 1 (2*(noiseMultiplicity j:ℝ)*|Real.log (scalarSublevelMass α ε j)|/ε))
+    (correctionThreshold (2*vacuumCoefficient α) (ε/(noiseMultiplicity j:ℝ)))
 
-/-- A single SU(2) sublevel mass fixes the threshold, before any lattice volume. -/
-theorem oneLink_pressure_le {α ε β : ℝ} (hε : 0<ε) (j : ℕ)
+theorem vacuumThreshold_eq (α ε : ℝ) (j : ℕ) :
+    vacuumThreshold α ε j=max (normalizerThreshold α 1 j)
+      (max 1 ((((noiseMultiplicity j:ℝ)*(2+16*Real.sqrt (2*vacuumCoefficient α)))/ε)^2)) := by
+  unfold vacuumThreshold correctionThreshold
+  congr 1
+  congr 1
+  rw [div_div_eq_mul_div]
+  ring
+
+/-- The existing thermal estimate fixes an algebraic threshold before volume. -/
+theorem oneLink_pressure_le {α ε β : ℝ} (hα : 0≤α) (hε : 0<ε) (j : ℕ)
     (hβ : vacuumThreshold α ε j≤β) :
     0<β ∧ -Real.log (oneLinkPartition (2*β*vacuumCoefficient α))≤
       β*ε/(noiseMultiplicity j:ℝ) := by
-  let m : ℝ:=noiseMultiplicity j
-  let δ:=ε/(2*m)
-  let c:=scalarSublevelMass α ε j
-  have hm : 0<m:=by dsimp only [m];exact_mod_cast noiseMultiplicity_pos j
-  have hδ : 0<δ:=div_pos hε (by positivity)
-  have hc : 0<c:=scalarSublevelMass_pos hε α j
-  have hb : 0<β:=(by norm_num : (0:ℝ)<1).trans_le
-    ((le_max_left _ _).trans ((le_max_right _ _).trans hβ))
-  have hbound : |Real.log c|≤β*δ := by
-    have ht:=(le_max_right 1 (2*m*|Real.log c|/ε)).trans ((le_max_right _ _).trans hβ)
-    have he : 2*m*|Real.log c|≤β*ε:=(div_le_iff₀ hε).mp ht
-    dsimp only [δ]
-    rw [←mul_div_assoc]
-    apply (le_div_iff₀ (by positivity : 0<2*m)).mpr
-    nlinarith only [he]
-  have hi : Integrable (fun u : SU2=>Real.exp (-(2*β*vacuumCoefficient α)*potential u)) :=
-    CompactTransferGap.IntegralKernel.integrable_continuous_fun volume (by fun_prop)
-  have ho : IsOpen (scalarSublevel α ε j):=isOpen_lt (by fun_prop) continuous_const
-  have hz : c*Real.exp (-β*δ)≤oneLinkPartition (2*β*vacuumCoefficient α) := by
-    have hx:=setIntegral_mono_on (integrable_const (Real.exp (-β*δ))).integrableOn hi.integrableOn
-      ho.measurableSet (fun u hu=>Real.exp_le_exp.mpr ?_)
-    · rw [setIntegral_const,smul_eq_mul] at hx
-      exact hx.trans (setIntegral_le_integral hi (ae_of_all _ (fun u=>(Real.exp_pos _).le)))
-    · have hu' : 2*vacuumCoefficient α*potential u≤δ:=le_of_lt hu
-      have hh:=mul_le_mul_of_nonpos_left hu' (neg_nonpos.mpr hb.le)
-      nlinarith only [hh]
-  have hl:=Real.log_le_log (mul_pos hc (Real.exp_pos _)) hz
-  rw [Real.log_mul hc.ne' (Real.exp_ne_zero _),Real.log_exp] at hl
-  have hn:=neg_le_abs (Real.log c)
-  refine ⟨hb,?_⟩
-  have he : 2*(β*δ)=β*ε/m := by dsimp only [δ];ring
-  change -Real.log (oneLinkPartition (2*β*vacuumCoefficient α))≤β*ε/m
-  linarith only [hl,hn,hbound,he]
+  have hc : 0≤2*vacuumCoefficient α:=by unfold vacuumCoefficient;positivity
+  have hm : (0:ℝ)<noiseMultiplicity j:=by exact_mod_cast noiseMultiplicity_pos j
+  have hδ : 0<ε/(noiseMultiplicity j:ℝ):=div_pos hε hm
+  have ht : correctionThreshold (2*vacuumCoefficient α) (ε/(noiseMultiplicity j:ℝ))≤β:=
+    (le_max_right _ _).trans hβ
+  obtain ⟨hb,h⟩:=kernelCorrection_le_of_threshold hc hδ ht
+  rw [kernelCorrection_eq_neg_log_laplace,
+    show 2*vacuumCoefficient α*β=2*β*vacuumCoefficient α by ring] at h
+  exact ⟨hb,by simpa only [oneLinkPartition,mul_div_assoc] using h⟩
 
 /-- The reference free-energy cost per coarse site is arbitrarily small
 above an explicit threshold chosen before every spatial volume. -/
@@ -305,7 +273,7 @@ theorem reference_pressure_le {α ε β : ℝ} (hα : 0<α) (hε : 0<ε) (j : �
   have hlog:=Real.log_le_log
     (pow_pos (oneLinkPartition_pos (2*β*vacuumCoefficient α)) _) hz
   rw [Real.log_pow] at hlog
-  have hs:=(oneLink_pressure_le hε j hβ).2
+  have hs:=(oneLink_pressure_le hα.le hε j hβ).2
   have hN : (0:ℝ)≤Fintype.card (NoiseIndex n j):=Nat.cast_nonneg _
   have hmul:=mul_le_mul_of_nonneg_left hs hN
   have hcard : (Fintype.card (NoiseIndex n j):ℝ)=
@@ -322,7 +290,7 @@ theorem generatedFreeEnergy_lower_per_volume {α ε β : ℝ} (hα : 0<α) (hε 
     (j : ℕ) (hβ : vacuumThreshold α ε j≤β) (n : ℕ) (V : Field n) :
     localHistoryCoercivity α*SU2WilsonAssembly.ScaleTwo.totalAction n V-
       ε*(Fintype.card (Site 4 n):ℝ)≤generatedFreeEnergy n j β α V/β := by
-  have hb:=(oneLink_pressure_le hε j hβ).1
+  have hb:=(oneLink_pressure_le hα.le hε j hβ).1
   have hn:=relativeDensity_extensive_upper hα hb.le n j V
   have hlog:=Real.log_le_log (relativeDensity_pos n j β α V) hn
   rw [Real.log_exp] at hlog

@@ -806,6 +806,7 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedPressure.historyAction_noise_upper
 #check SU2WilsonAveragedPressure.noiseMultiplicity_eq
 #check SU2WilsonAveragedPressure.relativeDensity_one_lower
+#check SU2WilsonAveragedPressure.vacuumThreshold_eq
 #check SU2WilsonAveragedPressure.oneLink_pressure_le
 #check SU2WilsonAveragedPressure.reference_pressure_le
 #check SU2WilsonAveragedPressure.generatedFreeEnergy_lower_per_volume
