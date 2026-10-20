@@ -77216,3 +77216,189 @@ whole fluid outside the small-data regime. The unpaid problem is to
 control their signed high-speed pressure history using the absence of
 forcing in the full momentum equation. No such original-data estimate
 is asserted here.
+
+## Unforced parents have a quantified transition speed limit
+
+`unforced_parent_transition.py` applies the classical solenoidal weak
+momentum identity to the rapid resets above. Unlike the small-data
+obstruction, this test allows arbitrary hidden parents, including ones
+that keep the complete fluid far outside a perturbative regime. The
+TOTAL original energy must be finite. The result rules out that specified
+sequence of rapid observations inside any such unforced fluid. It does
+not rule out slower renewal or give an arbitrary-data continuation bound.
+The PDE estimate and its application are analytic, not newly Lean-certified.
+
+### The entire fluid obeys the observation bound
+
+Let U be any actual smooth unforced solution on an available prefix of
+R3 or a fixed flat torus, nu>0. Use physical Lebesgue measure and write
+`E(t)=||U(t)||_2^2<=E0`, `D(t)=||grad U(t)||_2^2`, `E'=-2nu D`.
+Let phi be a fixed smooth solenoidal test, Schwartz or compactly supported
+on R3, and periodic on the torus. Set
+
+```text
+q(t)=integral U(t).phi,
+Cg=||grad phi||_2, Cd=||Delta phi||_2,
+Cs=||sym grad phi||_(op,infinity).
+
+q'=nu integral U.Delta phi+integral (U tensor U):grad phi.
+```
+
+Pressure cancels against div phi=0. All interactions, including hidden
+parents and their shared phases, remain in the SAME full tensor U tensor U.
+It is not replaced by a closed equation for an observed component or by
+independent parent averages. Consequently
+
+```text
+|q'|<=nu Cd sqrt(E0)+Cs E0,
+|q'|<=nu Cg sqrt(D(t))+Cs E(t).
+```
+
+This is an actual evolution constraint unavailable to an independently
+prescribed, zero-net-work steering force. A nonzero force contributes
+`integral f.phi` even when `integral U.f=0`.
+
+For a prescribed horizon H, fixed eta>0 and t<=H, the auxiliary account
+
+```text
+J_phi(t)=eta E(t)/2+[nu Cg^2/(4eta)+Cs E0](H-t)
+```
+
+is nonnegative and pays the entire variation of this FIXED observation:
+
+```text
+TV(q;[0,S])+J_phi(S)<=J_phi(0),  S<=H.
+```
+
+Indeed the difference between -J_phi' and the rate bound is at least
+`nu(sqrt(eta D)-Cg/(2sqrt(eta)))^2+Cs(E0-E)>=0`.
+Choosing eta=Cg sqrt(nu H/(2E0)) gives the original-data allowance
+`Cg sqrt(nu E0 H/2)+Cs E0 H`. Zero datum or constant tests are handled
+directly. Carry q, the complete fluid and cumulative variation at a seam;
+no fresh allowance is assigned after a return. This is an observation
+account, NOT a sufficient continuation reserve: its expenditure is not
+the BKM integral.
+
+For a changing test phi(t), the exact equation also has
+`integral U.partial_t phi`, costing at most
+`sqrt(E0) integral ||partial_t phi||_2`. Changing scales, axes or centers
+therefore cannot be treated as a free change of labels. The rapid-reset
+application below uses one fixed test during each tested interval.
+
+### Scaling gives a necessary energy for an internally driven reset
+
+On R3 take a unit-L2 solenoidal test chi and
+`chi_lambda(x)=lambda^(3/2)chi(lambda x)`. Then Cg,Cd,Cs scale by
+lambda, lambda^2 and lambda^(5/2), respectively. The same scaling applies
+on the torus to a compact test whose scaled support fits in one period
+cell. In the following formulas Cg,Cd,Cs denote the UNscaled constants.
+Suppose the full observed motion changes by at least m/sqrt(lambda)
+over an interval of length sigma. The full-fluid weak equation requires
+
+```text
+m/sqrt(lambda)
+ <=sigma[nu Cd sqrt(E0) lambda^2+Cs E0 lambda^(5/2)].
+```
+
+There is no bound on the hidden parents' gradients or forcing derivatives.
+In particular, at least one term on the right is half the left, and hence
+
+```text
+E0>=min(m^2/(4nu^2 Cd^2 sigma^2 lambda^5),
+        m/(2Cs sigma lambda^3)).
+```
+
+For sigma<=c lambda^-8, this is
+`E0>=min(C1 lambda^11,C2 lambda^5)>=C lambda^5` for lambda>=1,
+with positive constants fixed from m,c,nu,chi. No one finite-energy
+unforced fluid can reproduce all those transitions as lambda tends to
+infinity. This excludes realization even by additional energetic parents;
+it does not assume that the complete field ever becomes small.
+
+For the preceding forced construction choose chi proportional to its
+initial compact solenoidal reference datum. The reference time tau_a
+can be chosen so `b=<v(tau_a),chi> >0`. At the end of the scale-lambda
+transfer the observed coefficient is b/sqrt(lambda). At its beginning
+the energy is already O(lambda^-1), but it is still in the old-scale
+normalized shape. If L is the old scale, Holder's inequality bounds its
+unit-L2 overlap with the new test by `C(L/lambda)^(3/2)`: the old shape's L-infinity norm is
+at most C L^(3/2), and the new test's L1 norm is lambda^(-3/2)||chi||_1.
+The constant is uniform on the fixed compact reference-time interval.
+Thus the intended increment is at least b/(2sqrt(lambda)) on all
+sufficiently late transfers.
+
+On R3 this argument is uniform over arbitrary translations and proper
+rotations of the endpoint profiles. Fix the test in the NEW endpoint's
+pose throughout the interval. Its norms are unchanged, and the same
+Holder bound controls the old endpoint in any pose. There is no test
+motion during that interval and no assumed bound on frame speeds. This
+does not assert that arbitrary rotations preserve a fixed torus lattice.
+
+Permit a putative larger unforced fluid arbitrary hidden state and an
+observation error at most b/(8sqrt(lambda)) at EACH endpoint. Its actual
+increment is still at least b/(4sqrt(lambda)), so the energy lower bound
+applies with m=b/4. Hidden components may contribute to the observation;
+if their contributions change these endpoint values beyond that tolerance,
+the proposed observed reset has not been reproduced.
+
+### An explicit probe and full nonlinear identity
+
+For an independent whole-space fixture take
+`chi_raw=(-y,x,0)exp(-|x|^2)` and normalize its L2 norm. Direct calculation
+gives
+
+```text
+||chi_raw||_2^2=pi^(3/2)/(4sqrt(2)),
+Cg=sqrt(5), Cd=sqrt(35), Cs=1/[e ||chi_raw||_2],
+<chi_L,chi_lambda>=[2L lambda/(L^2+lambda^2)]^(5/2).
+```
+
+The symmetric gradient has eigenvalues zero and
+`+/-exp(-|x|^2)|x|sqrt(x^2+y^2)` before normalization. Thus the quoted
+operator bound is exact. At lambda=L^4 with L>=2 the overlap is below
+one half. These Gaussian endpoint pairs illustrate the observation
+separation; they are KINEMATIC fields, not asserted NS trajectories.
+
+A separate periodic fixture, using normalized period-2pi volume, uses
+the full earlier datum U_-1, nu=1/7 and the fixed probe phi=N(U_-1).
+Its true initial observation rate is 187/336, the complete nonlinear
+stress pairing is 25/48, and the pressure pairing is exactly zero. Adding
+the instantaneous solenoidal force phi has zero total kinetic work but adds 25/48 to that
+rate. The checker verifies the full pressure and viscous nonlinear
+tangent, not a truncated mode evolution.
+
+### The remaining critical-rate history is not excluded
+
+The same local identity gives a useful resource alternative. Let L be
+the kinetic energy lost and A=integral E(t)dt during a tested interval.
+For an increment at least m/sqrt(lambda),
+
+```text
+m/sqrt(lambda)<=Cg lambda sqrt(nu sigma L/2)+Cs lambda^(5/2) A.
+```
+
+Hence either `L>=m^2/(2nu Cg^2 sigma lambda^3)` or
+`A>=m/(2Cs lambda^3)`. On disjoint intervals the losses sum to at most
+E0 and the energy-time actions to at most H E0. These are actual
+original-resource charges, with no new bank at an entrance.
+
+At the NS time scale sigma=c lambda^-2, however, the necessary energy
+and possible loss are only of order lambda^-1; the action is of order
+lambda^-3. Both charges have finite sums along geometrically increasing
+scales. This is a limitation of the estimate, NOT an unforced cascade
+construction. A finite number of fixed-scale observations also cannot
+control all finer-scale vorticity. The original high-speed pressure
+payment remains open.
+
+The exact-nonlinearity filter remains essential. This weak-momentum
+estimate alone does not exclude critical-rate cascades in averaged
+models and is not presented as the missing feature that separates them
+from actual NS. Doubling the complete flow preserves the critical
+duration and increment scalings; the problem is not reduced to an
+easier projected model. Further progress requires an additional signed
+geometric cost for the slower interacting-parent history.
+
+Run `python3 -O labs/unforced_parent_transition.py`. The Gaussian identities,
+full Fourier tangent, account slack and transition exponents are exact
+finite checks. The continuum pairing, history inequalities and endpoint
+application above remain analytic arguments.

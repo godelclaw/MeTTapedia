@@ -118,6 +118,18 @@ This is a test of weaker energy-based hypotheses, not an unforced
 counterexample or a new Lean-certified theorem. Renewal with interacting
 parents outside that small-data regime remains open.
 
+The [unforced parent-transition bound](labs/README.md#unforced-parents-have-a-quantified-transition-speed-limit)
+excludes those rapid resets even when arbitrary hidden parents keep the
+whole fluid outside the small-data regime. The classical weak momentum
+equation prices the change of an actual solenoidal observation using the
+TOTAL original energy, with full cross interactions retained. Reproducing
+the tested scale-lambda transfer in time O(lambda^-8) would require original
+energy at least c lambda^5. A fixed finite-energy unforced fluid cannot
+realize the entire sequence. At the NS time scale O(lambda^-2), the bound
+permits summable costs; it does not exclude an arbitrary unforced cascade
+or pay the remaining continuation diagnostic. The estimate is analytic,
+with exact probe and full nonlinear tangent checks, not newly Lean-certified.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
