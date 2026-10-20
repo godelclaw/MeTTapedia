@@ -154,6 +154,16 @@ open; changing between the fixed and feedback policies preserves that
 obligation up to an explicitly paid original-data corrector. The extension
 and its limitation are analytic, with exact finite checks.
 
+An [actual activation test](labs/README.md#the-feedback-remainder-activates-on-an-actual-unforced-history)
+then rules out the shortcut that this remainder always stays inactive.
+For a smooth explicit three-dimensional datum, the global velocity maximum
+initially grows. A complete local viscous comparison gives a positive
+feedback history using the original heat carrier, with all physical
+dissipation retained. This is a finite burst, not an infinite cascade,
+growing-vorticity claim or refutation of the original-data allowance.
+It does not assert activation for the earlier intrinsic-lag cap. The
+physical interval proof is analytic; its finite coefficients are exact.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

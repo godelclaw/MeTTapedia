@@ -77854,3 +77854,174 @@ critical shell costs are checked separately. The unbounded-cap PDE limit
 and every-prefix payment remain analytic, not Lean-certified.
 
     python3 lean/navier-stokes/labs/energy_feedback_pressure.py
+
+
+## The feedback remainder activates on an actual unforced history
+
+[`feedback_activation.py`](feedback_activation.py) checks an actual-flow
+test of the feedback proposal. Its conclusion is a positive finite burst
+of the full-cost scalar remainder along actual smooth unforced NS.
+The complete PDE interval argument is analytic, not Lean-certified.
+This excludes the assertion that the remainder is always inactive for
+this policy. It does not refute a finite original-data allowance, produce
+an infinite cascade or assert increasing vorticity.
+
+Use the original heat carrier `h(t)=exp(nu t Delta)u0` on the prescribed
+horizon H, with A=M0. Equivalently choose the fixed lag at least H. This
+is a permitted instance of the preceding pressure bank. It is NOT a
+claim of activation for the earlier intrinsic-lag cap, which can be much
+larger. The threshold remains the energy feedback (EF2), and the scalar
+uses the complete physical mu, with fixed delta=H^-2.
+
+### A growing global velocity maximum, with the full pressure
+
+On the normalized period2pi torus reuse the complete smooth datum
+
+```text
+U=(cos y+cos z,0,cos x-sin x*cos y),
+P=(sin x+(2/3)cos x*cos y)sin z.                       (FA1)
+```
+
+It is divergence free, has mean zero and energy7/4. P is its canonical
+pressure. The full initial nonlinear tangent generates a nonzero second
+velocity component; no invariant two-component evolution is assumed.
+The global speed is sqrt6. To prove the maximum rather than sample it,
+put c=cos y and note
+
+```text
+1+c^2-(cos x-c sin x)^2=(sin x+c cos x)^2>=0,
+6-[(1+|c|)^2+1+c^2]=2(1-|c|)(|c|+2)>=0.
+```
+
+Equality holds precisely at four points: c=+-1, cos z=c,
+`cos x=sign/sqrt2`, `sin x=-sign*c/sqrt2`, sign=+-1.
+At ALL four maxima, the exact full equations give
+
+```text
+grad U=0, Hess(|U|^2/2)=diag(-2,-3,-2),
+-U.grad P=1/3, U.Delta U=-7, |grad curl U|^2=9/2.       (FA2)
+```
+
+For the actual normalized-viscosity-epsilon solution, the speed maximum
+therefore has right derivative
+
+```text
+M_epsilon(0)=sqrt6,
+M_epsilon'(0)=(1/3-7epsilon)/sqrt6.                   (FA3)
+```
+
+The maxima are isolated and nondegenerate, and all have the same rate.
+Smooth local perturbation of these maximum branches justifies the global
+maximum derivative. Thus this is a genuinely increasing GLOBAL speed
+when epsilon<1/21, including positive viscosity. The original pressure,
+transport and diffusion are retained.
+
+### Leading activation and an actual positive-viscosity interval
+
+First calculate on the smooth Euler reference V0 from U. It is a local
+reference, not the target viscous solution. Its energy is constant, so
+the feedback threshold is sqrt6. Equation (FA3) gives
+
+```text
+M0(tau)/sqrt6=1+tau/18+O(tau^2),
+1-beta0(tau)=tau^2/108+o(tau^2).                       (FA4)
+```
+
+The second line uses the SAME polynomial cutoff
+`1-chi(1+x)=3x^2-2x^3` for 0<x<1. Let N0 be the entire Euler tangent.
+At xstar=(-pi/4,0,0), (FA2) implies
+
+```text
+N0=-grad P, |grad P|^2=1/18,
+C0=(1-beta0)(V0-U)=tau^3*N0/108+o(tau^3),
+-C0.grad P(tau)/sqrt2=tau^3/(1944sqrt2)+o(tau^3).      (FA5)
+```
+
+Here the subscript0 denotes the reference Euler solution, not a newly
+prescribed control. The expansions hold locally uniformly near xstar.
+Solving the zero-initial scalar along the ACTUAL Euler characteristics
+retains the leading coefficient: those characteristics move O(tau), so
+spatial changes enter only the next order. Therefore
+
+```text
+(partial_tau+V0.grad)X0=-C0.grad P0/sqrt2, X0(0)=0,
+X0(tau,xstar)=tau^4/(7776sqrt2)+o(tau^4).              (FA6)
+```
+
+Choose a fixed sufficiently short normalized interval
+`0<tau1<tau2` on which X0 at xstar is bounded below by a positive
+constant. The interval is obtained from local smooth evolution and
+(FA6), not an extrapolation to arbitrary time.
+
+Now fix the PHYSICAL nu>0 and prescribed H>0. For each sufficiently large
+finite a use physical datum a U, and set
+
+```text
+u_a(t,x)=a V_epsilon(a t,x), p_a=a^2 P_epsilon(a t,x),
+epsilon=nu/a, eta=delta/a^2, delta=H^-2,
+X_epsilon(tau,x)=(nu/a^2)Xi_feedback(tau/a,x).
+```
+
+These are actual unforced solutions at the SAME prescribed viscosity.
+Uniform local Sobolev estimates supply a common normalized interval for
+0<=epsilon<=1: the viscous term is nonpositive in the differentiated
+energy inequality, and the initial trigonometric datum is fixed.
+Taking sufficiently many derivatives also gives uniform bounds on
+canonical pressure and vorticity gradients. The difference equation,
+with source epsilon Delta V0, and Gronwall imply V_epsilon->V0 in the
+needed spatial C2 norms on a shorter common interval. No future regularity
+or unknown lifespan is used in these constants.
+
+The original heat head tends to U, the full normalized kinetic energy
+tends to its constant Euler value, and the global speed converges uniformly.
+Consequently the actual feedback and C_epsilon tend to their Euler values.
+Rescaling the ENTIRE physical scalar equation gives
+
+```text
+L_(V_epsilon,epsilon)X_epsilon
+ =-C_epsilon.grad P_epsilon/sqrt2
+                   -epsilon J_eta-epsilon^2 A_eta.   (FA7)
+```
+
+Both sinks remain, including vorticity zeros. The uniform local smooth
+bounds give `0<=J_eta<=C` and `0<=A_eta<=C/sqrt(eta)`. Hence their combined
+uniform size is at most
+
+```text
+C nu/a+C nu^2/(a sqrt(delta)) ->0.                    (FA8)
+```
+
+This uses fixed physical delta throughout; silently holding eta fixed
+would change the observer. Apply the scalar maximum principle to
+X_epsilon-X0, retaining the drift difference and epsilon Delta X0.
+The right side tends uniformly to zero, so X_epsilon->X0. It follows
+that for every sufficiently large finite a the ACTUAL unforced
+Xi_feedback is positive on the physical subinterval
+`[tau1/a,tau2/a]`, which lies before H after increasing a if needed.
+In particular one fixed c>0, independent of a, gives
+
+```text
+integral_0^(tau2/a)||(Xi_feedback)_+||infinity dt
+                                      >=c a/nu>0.    (FA9)
+```
+
+At the SAME initial observation point, the actual normalized scalar
+starts with strictly negative derivative
+`partial_tau X_epsilon(0,xstar)=-9nu^2/(2a sqrt(delta))`.
+Thus it initially becomes negative before the positive return just proved.
+The past negative history is retained throughout; Xi is never restarted.
+Every complete scalar history and physical sink is retained. The bound
+is a genuine local viscous interval conclusion, not a scalar ledger,
+forced realization or Fourier-truncated simulation. Xi is a signed
+remainder, not the nonnegative pressure reserve J.
+
+The scale of the allowance also matters: the pressure bank (EF3) here
+is `7sqrt6 C_D a^3/(2nu^3)`. The positive price in (FA9) grows much more
+slowly. Thus (FA9) requires a nonzero allowance but does not refute the
+candidate Q0 or any finite full-data payment. At the initial maxima
+vorticity is zero; speed redistribution is not a claim of dangerous
+vorticity amplification. What survives as the next obligation is the
+complete original-data price for repeated returns, with changing geometry
+and all generated parents, not an assumption that this branch never occurs.
+
+    python3 lean/navier-stokes/labs/feedback_activation.py
