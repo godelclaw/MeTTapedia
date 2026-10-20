@@ -2115,9 +2115,25 @@ background Gaussian partition without a supplied Jacobian.
 restriction of that actual joint tangent at all finite depths. It is one
 half of the finest phased Maxwell energy plus alpha times the sum of every
 parent-child mismatch. Tree amplitudes are zero, and every actual free
-link variable remains. These are exact real-space ordered-path identities;
-neutral cancellation, Fourier/Schur determinants and their signs remain
-separate obligations.
+link variable remains. These are exact real-space ordered-path identities.
+
+The neutral sector is now identified as well. `historyCost_neutral` proves
+that compatible constant Cartan backgrounds cancel from the complete actual
+history cost on torus-valued fluctuations, at every real finite coupling.
+All normalizers remain. Its genuine neutral Taylor coefficient is therefore
+background independent. A global Cartan half-turn fixes the neutral color
+and reverses the charged pair; this exact stabilizer symmetry and the
+quadratic parallelogram identity force every mixed term to vanish.
+
+The true product Lebesgue measure splits into the two sectors, with no extra
+factor. `historyTangentPartition_color_factorization` and
+`historyTangentPartition_ratio_charged` prove factorization and cancellation
+of the common neutral integral. Both Gaussian factors are positive and
+integrable for alpha>0. Thus `tendsto_generatedFreeEnergy_charged` identifies
+the actual flat free-energy limit with minus the log of the complete charged
+integral ratio, at each fixed finite volume and depth. Explicit compatible
+circle roots supply nonvacuous families. Fourier/Schur determinant formulas,
+their signs and volume-uniform finite-temperature errors remain open.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
