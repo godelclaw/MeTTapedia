@@ -2076,6 +2076,18 @@ and volume-uniform finite-temperature errors remain open. The packets are
 `currentYangMillsAveragedHistoryTangent_packet` and
 `currentYangMillsAveragedHistoryHaar_packet`.
 
+`SU2WilsonAveragedHaarQuadratic` computes that genuine coupled tangent:
+`historyTangentAction_eq_firstJets` is one half of the finest bare Wilson
+plaquette first-derivative form plus alpha times every actual parent-child
+mean-mismatch first-derivative form. The soft-gap acceleration terms cancel
+at an aligned unit background. The supporting identities allow arbitrary
+smooth field curves and flat retained holonomies. No intermediate bare
+action is silently added, and every actual ordered path remains in its
+mean derivative. The finite-parameter kernel normalizer correction is paid
+in the preceding Haar limit rather than dropped from a finite-parameter
+Hessian. This first-derivative identity does not identify a supplied Fourier
+matrix or certify its determinant sign.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do
