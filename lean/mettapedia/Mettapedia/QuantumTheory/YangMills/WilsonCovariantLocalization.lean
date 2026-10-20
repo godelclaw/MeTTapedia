@@ -18,6 +18,10 @@ where `M` is the total imaginary-curvature energy. Constants and radius
 precede lattice volume and field. Every local action and boundary budget
 is explicit. No gauge fixing or continuum estimate is assumed.
 
+The potential moments also obey
+`sum Vp^(3/2) <= 72 sqrt(delta) G + 2048 sqrt(delta) M / R^2` and
+`Q <= 144 delta G + 4096 delta M / R^2` under the explicit local premise.
+
 This is an actual-field local estimate. Local control along all soft
 histories, extensive generated coercivity and relative Haar entropy are
 separate obligations.
@@ -31,6 +35,7 @@ open Finset
 open scoped Classical Quaternion InnerProductSpace
 namespace Mettapedia.QuantumTheory.YangMills.WilsonCovariantEnergy
 open StrongCouplingCrossing SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonAveragedDissipation
+open SU2WilsonBlockIntegration
 
 
 def windowMass {n : ℕ} (w : Site 4 n → ℝ) : ℝ := ∑x,(w x)^2
@@ -630,5 +635,237 @@ theorem local_gradient_tent {n R : ℕ} (hR : R≤n+3) (hRtwo : 2≤R)
       have hh:=mul_le_mul_of_nonneg_right (show (4456448:ℝ)≤8388608 from by norm_num) hn
       linarith only [hh]
     _=_ := by ring
+
+def potentialCubic (v : ℝ) : ℝ := v*Real.sqrt v
+
+lemma potentialCubic_nonneg {v : ℝ} (hv : 0≤v) : 0≤potentialCubic v :=
+  mul_nonneg hv (Real.sqrt_nonneg _)
+
+lemma potentialCubic_mono {a b : ℝ} (ha : 0≤a) (hab : a≤b) : potentialCubic a≤potentialCubic b :=
+  mul_le_mul hab (Real.sqrt_le_sqrt hab) (Real.sqrt_nonneg _) (ha.trans hab)
+
+lemma sqrt_young {a b : ℝ} (ha : 0≤a) (hb : 0≤b) :
+    3*a*Real.sqrt b≤2*potentialCubic a+potentialCubic b := by
+  let x:=Real.sqrt a
+  let y:=Real.sqrt b
+  have hx : x^2=a := Real.sq_sqrt ha
+  have hy : y^2=b := Real.sq_sqrt hb
+  have hn : 0≤(x-y)^2*(2*x+y) := mul_nonneg (sq_nonneg _) (by dsimp only [x,y];positivity)
+  have he : 2*potentialCubic a+potentialCubic b-3*a*Real.sqrt b=(x-y)^2*(2*x+y) := by
+    change 2*(a*x)+b*y-3*a*y=_
+    rw [←hx,←hy]
+    ring
+  linarith only [hn,he]
+
+lemma sqrt_cross_le {a b : ℝ} (ha : 0≤a) (hb : 0≤b) :
+    Real.sqrt a*b≤potentialCubic a+potentialCubic b := by
+  have h:=sqrt_young hb ha
+  have hna:=potentialCubic_nonneg ha
+  have hnb:=potentialCubic_nonneg hb
+  nlinarith only [h,hna,hnb]
+
+lemma sqrt_sum_le {ι : Type*} (s : Finset ι) (v : ι → ℝ) (hv : ∀i∈s,0≤v i) :
+    Real.sqrt (∑i∈s,v i)≤∑i∈s,Real.sqrt (v i) := by
+  apply (Real.sqrt_le_left (sum_nonneg (fun _ _=>Real.sqrt_nonneg _))).mpr
+  have h:=sum_sq_le_sq_sum_of_nonneg (s:=s) (f:=fun i=>Real.sqrt (v i)) (fun _ _=>Real.sqrt_nonneg _)
+  have he : (∑i∈s,Real.sqrt (v i)^2)=∑i∈s,v i :=
+    sum_congr rfl (fun i hi=>Real.sq_sqrt (hv i hi))
+  rwa [he] at h
+
+/-- A finite-stencil L^(3/2) estimate with an elementary cardinality constant. -/
+lemma potentialCubic_sum_le {ι : Type*} (s : Finset ι) (v : ι → ℝ) (hv : ∀i∈s,0≤v i) :
+    potentialCubic (∑i∈s,v i)≤(s.card : ℝ)*∑i∈s,potentialCubic (v i) := by
+  have hn:=sum_nonneg hv
+  have hroot:=mul_le_mul_of_nonneg_left (sqrt_sum_le s v hv) hn
+  have hs:=sum_le_sum (fun i hi=>sum_le_sum (fun j hj=>sqrt_young (hv i hi) (hv j hj)))
+  simp only [sum_add_distrib,sum_const,nsmul_eq_mul,←mul_sum,←sum_mul] at hs
+  change (∑i∈s,v i)*Real.sqrt (∑i∈s,v i)≤_
+  nlinarith only [hroot,hs]
+
+lemma potentialCubic_add_le {a b : ℝ} (ha : 0≤a) (hb : 0≤b) :
+    potentialCubic (a+b)≤2*(potentialCubic a+potentialCubic b) := by
+  have h:=potentialCubic_sum_le (univ : Finset (Fin 2)) ![a,b]
+    (by intro i _;fin_cases i;exact ha;exact hb)
+  simpa only [Fin.sum_univ_two,Matrix.cons_val_zero,Matrix.cons_val_one,card_univ,
+    Fintype.card_fin,Nat.cast_ofNat] using h
+
+lemma potentialCubic_two_le {a : ℝ} (ha : 0≤a) : potentialCubic (2*a)≤4*potentialCubic a := by
+  have hs : Real.sqrt 2≤2 := (Real.sqrt_le_left (by norm_num)).mpr (by norm_num)
+  unfold potentialCubic
+  rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤2)]
+  have h:=mul_le_mul_of_nonneg_right hs (mul_nonneg ha (Real.sqrt_nonneg a))
+  nlinarith only [h]
+
+lemma potentialCubic_sixtyFour {a : ℝ} (_ha : 0≤a) :
+    potentialCubic (64*a)=512*potentialCubic a := by
+  unfold potentialCubic
+  rw [Real.sqrt_mul (by norm_num : (0:ℝ)≤64)]
+  norm_num
+  ring
+
+lemma potentialCubic_weighted_sum_le {ι : Type*} (s : Finset ι) (v : ι → ℝ)
+    (hv : ∀i∈s,0≤v i) {q : ℝ} (hq : 0≤q) (hq1 : q≤1) :
+    potentialCubic (q*∑i∈s,v i)≤(s.card : ℝ)*∑i∈s,potentialCubic (v i) := by
+  have hn:=sum_nonneg hv
+  have hb : q*(∑i∈s,v i)≤∑i∈s,v i := by nlinarith only [mul_le_mul_of_nonneg_right hq1 hn]
+  exact (potentialCubic_mono (mul_nonneg hq hn) hb).trans (potentialCubic_sum_le s v hv)
+
+
+def cubicPotentialEnergy {n : ℕ} (U : Link 4 n → SU2) : ℝ :=
+  ∑p : Plaquette 4 n,potentialCubic (potential (holonomy (fun i=>U (linkAt p i))))
+
+lemma cubicPotentialEnergy_nonneg {n : ℕ} (U : Link 4 n → SU2) : 0≤cubicPotentialEnergy U :=
+  sum_nonneg (fun _ _=>potentialCubic_nonneg (potential_bounds _).1)
+
+
+open StrongCouplingCrossing SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration
+open SU2WilsonAveragedDissipation
+
+lemma weighted_plane_cubic_le {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) (i : Fin 6)
+    (hU : ∀p : Plaquette 4 n,potential (holonomy (fun j=>U (linkAt p j)))≤1) :
+    (∑x : Site 4 n,(w (x-c))^2*potentialCubic (potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)))≤
+      Real.sqrt (localPlaneAction U w c (planeAxes i).1 (planeAxes i).2)*
+        Real.sqrt (fourthEnergy (cutoff w c (curvature U i))) := by
+  let v : Site 4 n → ℝ := fun x=>potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)
+  let a : Site 4 n → ℝ := fun x=>if w (x-c)=0 then 0 else Real.sqrt (v x)
+  let b : Site 4 n → ℝ := fun x=>(w (x-c))^2*v x
+  have hv (x : Site 4 n) : 0≤v x := (potential_bounds _).1
+  have h1 : (∑x : Site 4 n,a x*b x)=(∑x : Site 4 n,(w (x-c))^2*potentialCubic (v x)) := by
+    apply sum_congr rfl
+    intro x _
+    dsimp only [a,b,potentialCubic]
+    split_ifs with hx
+    · simp [hx]
+    · ring
+  have ha : (∑x : Site 4 n,(a x)^2)=localPlaneAction U w c (planeAxes i).1 (planeAxes i).2 := by
+    apply sum_congr rfl
+    intro x _
+    dsimp only [a]
+    split_ifs <;> simp [Real.sq_sqrt (hv x),v]
+  have hb : (∑x : Site 4 n,(b x)^2)≤fourthEnergy (cutoff w c (curvature U i)) := by
+    apply sum_le_sum
+    intro x _
+    have hp : (v x)^2≤‖curvature U i x‖^4 := by
+      rw [curvature_eq]
+      apply potential_sq_le_norm_im_fourth
+      let p : Plaquette 4 n := (x,⟨planeAxes i,planeAxes_lt i⟩)
+      have h:=hU p
+      rw [←faceAlong_eq_holonomy] at h
+      exact h
+    have h:=mul_le_mul_of_nonneg_left hp (by positivity : 0≤(w (x-c))^4)
+    simpa only [b,cutoff,norm_smul,Real.norm_eq_abs,mul_pow,←pow_mul,show (2:ℕ)*2=4 from by decide,Even.pow_abs (by decide : Even 4)] using h
+  have hc:=Real.sum_mul_le_sqrt_mul_sqrt (univ : Finset (Site 4 n)) a b
+  rw [h1,ha] at hc
+  exact hc.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hb) (Real.sqrt_nonneg _))
+
+lemma cubicPotentialEnergy_le_window_roots {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    {δ : ℝ} (hlocal : ∀c : Site 4 n,∀μ ν : Fin 4,μ<ν → localPlaneAction U w c μ ν≤δ)
+    (hU : ∀p : Plaquette 4 n,potential (holonomy (fun j=>U (linkAt p j)))≤1) :
+    windowMass w*cubicPotentialEnergy U≤Real.sqrt δ*windowFourthRoots w (curvature U) := by
+  have hp (i : Fin 6) :
+      windowMass w*(∑x : Site 4 n,potentialCubic (potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)))≤
+        Real.sqrt δ*(∑c : Site 4 n,Real.sqrt (fourthEnergy (cutoff w c (curvature U i)))) := by
+    have hb (c : Site 4 n) := (weighted_plane_cubic_le U w c i hU).trans
+      (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (hlocal c _ _ (planeAxes_lt i))) (Real.sqrt_nonneg _))
+    have h:=sum_le_sum (fun c (_ : c∈(univ : Finset (Site 4 n)))=>hb c)
+    rw [sum_window_weighted] at h
+    simpa only [←mul_sum] using h
+  have h:=sum_le_sum (fun i (_ : i∈(univ : Finset (Fin 6)))=>hp i)
+  have he : (∑i : Fin 6,∑x : Site 4 n,potentialCubic (potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)))=
+      cubicPotentialEnergy U := by
+    unfold cubicPotentialEnergy
+    rw [Fintype.sum_prod_type,sum_comm]
+    apply sum_congr rfl
+    intro x _
+    rw [WilsonMaxwellBlock.PathBlock.sum_plane_four]
+    simp only [Fin.sum_univ_succ,Fin.sum_univ_zero,add_zero]
+    norm_num only [planeAxes,Matrix.cons_val_zero,Matrix.cons_val_succ,Fin.reduceFinMk]
+    rw [faceAlong_eq_holonomy U (x,⟨(0,1),by decide⟩),
+      faceAlong_eq_holonomy U (x,⟨(0,2),by decide⟩),
+      faceAlong_eq_holonomy U (x,⟨(0,3),by decide⟩),
+      faceAlong_eq_holonomy U (x,⟨(1,2),by decide⟩),
+      faceAlong_eq_holonomy U (x,⟨(1,3),by decide⟩),
+      faceAlong_eq_holonomy U (x,⟨(2,3),by decide⟩)]
+    ring
+  rw [←mul_sum,he] at h
+  rw [windowFourthRoots,sum_comm]
+  simpa only [←mul_sum] using h
+
+lemma potential_le_of_tent_local {n R : ℕ} (hRpos : 0<R) (U : Link 4 n → SU2) {δ : ℝ}
+    (hlocal : ∀c : Site 4 n,∀μ ν : Fin 4,μ<ν →
+      localPlaneAction U (WilsonLatticeWindows.window n R) c μ ν≤δ) :
+    ∀p : Plaquette 4 n,potential (holonomy (fun j=>U (linkAt p j)))≤δ := by
+  have hw : WilsonLatticeWindows.window n R 0≠0 := by
+    rw [WilsonLatticeWindows.window_zero]
+    exact pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.ne_zero_of_lt hRpos))
+  intro p
+  rcases p with ⟨x,⟨⟨μ,ν⟩,hlt⟩⟩
+  have h:=(potential_le_localPlaneAction U _ hw x μ ν).trans (hlocal x μ ν hlt)
+  rw [←faceAlong_eq_holonomy]
+  exact h
+
+lemma tent_window_roots_le {n R : ℕ} (hR : R≤n+3) (hRpos : 0<R) (U : Link 4 n → SU2) :
+    windowFourthRoots (WilsonLatticeWindows.window n R) (curvature U)≤
+      windowMass (WilsonLatticeWindows.window n R)*
+        (72*gradientEnergy U (curvature U)+2048*WilsonBianchi.curvatureEnergy U/(R : ℝ)^2) := by
+  let w:=WilsonLatticeWindows.window n R
+  let A:=windowMass w
+  let B:=windowGradient w
+  let M:=WilsonBianchi.curvatureEnergy U
+  let G:=gradientEnergy U (curvature U)
+  let r : ℝ := R
+  let L : ℝ := n+3
+  have hA : 0≤A := windowMass_nonneg w
+  have hM : 0≤M := WilsonBianchi.curvatureEnergy_nonneg U
+  have hr : 0<r := Nat.cast_pos.mpr hRpos
+  have hL : 0<L := by dsimp only [L];positivity
+  have h:=localized_sobolev U w (curvature U)
+  rw [curvature_formEnergy] at h
+  change windowFourthRoots w (curvature U)≤72*(A*G+B*M)+2*A*M/L^2 at h
+  have hb:=tent_window_gradient_rate hR hRpos
+  change B*r^2≤16*A at hb
+  have hBr : B≤16*A/r^2 := (le_div_iff₀ (sq_pos_of_pos hr)).mpr hb
+  have hrL : r≤L := by dsimp only [r,L];exact_mod_cast hR
+  have hscale : A/L^2≤A/r^2 := by
+    apply div_le_div_of_nonneg_left hA (sq_pos_of_pos hr)
+    nlinarith only [hrL,hr,hL]
+  have hBm:=mul_le_mul_of_nonneg_right hBr hM
+  have hAm:=mul_le_mul_of_nonneg_right hscale hM
+  have hn : 0≤A*M/r^2 := by positivity
+  calc
+    _≤72*(A*G+B*M)+2*A*M/L^2 := h
+    _≤A*(72*G+2048*M/r^2) := by
+      have he : 72*(A*G+B*M)+2*A*M/L^2=72*A*G+72*(B*M)+2*(A/L^2*M) := by ring
+      rw [he]
+      calc
+        _≤72*A*G+72*(16*A/r^2*M)+2*(A/r^2*M) := by linarith only [hBm,hAm]
+        _≤A*(72*G+2048*M/r^2) := by
+          have heq : A*(72*G+2048*M/r^2)-(72*A*G+72*(16*A/r^2*M)+2*(A/r^2*M))=894*(A*M/r^2) := by ring
+          linarith only [hn,heq]
+
+lemma local_cubic_quartic_tent {n R : ℕ} (hR : R≤n+3) (hRtwo : 2≤R)
+    (U : Link 4 n → SU2) {δ : ℝ} (hδ : 0≤δ) (hδone : δ≤1)
+    (hlocal : ∀c : Site 4 n,∀μ ν : Fin 4,μ<ν →
+      localPlaneAction U (WilsonLatticeWindows.window n R) c μ ν≤δ) :
+    cubicPotentialEnergy U≤72*Real.sqrt δ*gradientEnergy U (curvature U)+
+      2048*Real.sqrt δ*WilsonBianchi.curvatureEnergy U/(R : ℝ)^2 ∧
+    quarticEnergy U≤144*δ*gradientEnergy U (curvature U)+
+      4096*δ*WilsonBianchi.curvatureEnergy U/(R : ℝ)^2 := by
+  let w:=WilsonLatticeWindows.window n R
+  have hRpos : 0<R := by omega
+  have hA : 0<windowMass w := WilsonLatticeWindows.window_mass_pos hR hRpos
+  have hU (p : Plaquette 4 n) : potential (holonomy (fun j=>U (linkAt p j)))≤1 :=
+    (potential_le_of_tent_local hRpos U hlocal p).trans hδone
+  have hroots:=tent_window_roots_le hR hRpos U
+  have hc:=cubicPotentialEnergy_le_window_roots U w hlocal hU
+  have hq:=quarticEnergy_le_window_roots U w hlocal hU
+  have hc' := hc.trans (mul_le_mul_of_nonneg_left hroots (Real.sqrt_nonneg δ))
+  have hq' := hq.trans (mul_le_mul_of_nonneg_left hroots (mul_nonneg (by norm_num) hδ))
+  constructor
+  · apply le_of_mul_le_mul_left (a:=windowMass w) ?_ hA
+    convert hc' using 1 <;> ring
+  · apply le_of_mul_le_mul_left (a:=windowMass w) ?_ hA
+    convert hq' using 1 <;> ring
 
 end Mettapedia.QuantumTheory.YangMills.WilsonCovariantEnergy

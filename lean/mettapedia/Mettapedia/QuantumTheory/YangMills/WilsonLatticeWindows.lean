@@ -9,7 +9,8 @@ Dirichlet energy is at most `2 R`. Tensor products give actual finite
 four-dimensional windows. Two different axis shifts have correlation
 at least one quarter of the window mass when `R >= 2`.
 
-The support lies in the product of the interval and its negative. No
+The support lies in the coordinatewise product of interval--negative-interval
+unions. No
 periodic boundary term is discarded; the construction allows `R = L`.
 These counting identities supply volume-independent cutoff geometry.
 -/
