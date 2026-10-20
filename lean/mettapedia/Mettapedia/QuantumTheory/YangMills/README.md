@@ -24,8 +24,10 @@ Current status:
   covariance transport and every finite weighted-state chain. Its all-depth
   absolute covariance budget retains the original physical Wilson moment
   constant. Reverse Haar normalization remains an explicit reference
-  interaction, bounded by `2*s*card(links)` for `s>=0`. The conditional gap,
-  depth-uniform nonlinear stability and spatial estimates remain open.
+  interaction, bounded by `2*s*card(links)` for `s>=0`. The actual quadratic
+  gap and a truncated classical history barrier are uniform in volume and
+  depth. Extensive local-field coercivity, a volume-independent relative
+  free-energy threshold and the new spatial estimates remain open.
 - `MaxwellAveragedBlock.energy_le_generatedEnergy` proves a variational
   Maxwell comparison with coefficient one for complete four-dimensional cell
   averaging, before every volume, depth and coarse field. The fine fibers
@@ -1753,7 +1755,9 @@ forceEnergy +12*sum_p V_p^2 <= 48*(Sfine-Erectangle)
 ```
 
 Covariant translations preserve the Wilson action exactly before averaging.
-The coarse polar force and monotonicity of the averaged map remain unproved.
+The fine-force statement alone does not bound the coarse force. The actual
+coarse-force estimate is in the later force module below; exact action
+monotonicity of the averaged map is not asserted.
 
 [SU2WilsonAveragedCoherence.lean](SU2WilsonAveragedCoherence.lean) gives an
 explicit periodic SU(2) field with arbitrarily small total fine action and
@@ -1793,30 +1797,65 @@ Sfine <= 2^(-80) ->
 All constants precede volume and field. The all-field first bound includes
 zero means. The second uses small total action; it does not assume or
 establish the desired local coarse-plaquette hypothesis. The harmonic
-error is explicit, and the actual coarse-force reserve and arbitrary
-soft-history iteration remain open. No integrated free-energy conclusion
-is asserted. The packets are `currentYangMillsWilsonCovariantIdentity_packet`,
+error is explicit. The later coarse-force and actual soft-history estimates
+below compose this payment. The one-step theorem alone gives no integrated
+free-energy conclusion. The packets are `currentYangMillsWilsonCovariantIdentity_packet`,
 `currentYangMillsWilsonCriticalGradient_packet` and
 `currentYangMillsAveragedSmallAction_packet`.
 
-[SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean) gives an
-unconditional nonlinear all-history bound. With J=j+1 kernels, alpha>0,
-theta>0 and retained action at least theta,
+[WilsonCovariantTransport.lean](WilsonCovariantTransport.lean) controls
+ordered transport words, their plaquette commutators and full quaternion
+face chords. [SU2WilsonAveragedForce.lean](SU2WilsonAveragedForce.lean)
+identifies the existing source with words of length at most six and proves,
+for every actual field and volume, including zero means,
 
 ```
-c(alpha,theta) = alpha/(alpha+64)*min(theta/4,2^(-34)) > 0
-H_J >= c(alpha,theta)/J^3
+forceEnergy(polarBlock) <= 2^17*fullFineGradient+2^48*Q
+Sfine <= 2^(-80) ->
+  S(polarBlock)+forceEnergy(polarBlock)/2^56+(Sfine-Ecoherent)/2
+    <= Sfine+2^21*Sfine*sqrt(Sfine)/Lfine^2
 ```
 
-The coefficient precedes volume, depth, both fields and every actual soft
-history. Vanishing path means are included. The actual attained minimum
-has the same bound, and `not_exponentially_cheap` excludes R*q^j histories
-for 0<q<1 even when volume varies with depth. For the actual generated
-ratio there exists B(alpha,theta,n,j), before every retained field V, with
-`G_beta(V)/beta>=c/(2*J^3)` for beta>=B and S(V)>=theta. B still follows
-volume and depth. The cubic loss does not give depth-independent stability.
-The packets are `currentYangMillsAveragedCoercivity_packet` and
-`currentYangMillsAveragedPolynomialFreeEnergy_packet`.
+[WilsonActionTaylor.lean](WilsonActionTaylor.lean) retains all four ordered
+contacts in a finite Wilson action comparison. Its quadratic chord error
+has coefficient 12, without a chosen logarithm or small-field premise.
+The exact soft-link identity converts it to the actual kernel mismatch.
+
+[SU2WilsonAveragedHistoryStability.lean](SU2WilsonAveragedHistoryStability.lean)
+proves a classical barrier uniform in volume and every positive depth:
+
+```
+delta = 2^(-80)
+C = 2^56+48
+kappa(alpha) = alpha/(2*(alpha+C)) > 0 for alpha>0
+kappa(alpha)*min(Scoarse,delta) <= H_alpha
+not WellCentered(history) -> kappa(alpha)*delta <= H_alpha
+```
+
+Here H_alpha is the actual finest Wilson action plus alpha times every
+intermediate soft mismatch. `WellCentered` checks every actual mean at
+every intermediate scale. All constants precede volume, depth and fields.
+A comparison budget closes with amplification `2-4^(-J)<=2`; no generated
+prior or kernel is reset. `no_cheap_classical_histories` excludes costs
+tending to zero at fixed positive retained action, even when volume and
+depth both vary. The attained minimum and absolute generated cost inherit
+the barrier. For the identity-normalized generated free energy, the proved
+threshold B(alpha,theta,n,j) follows volume and depth and precedes every
+retained field with action at least theta. Its lower coefficient
+`kappa(alpha)*min(theta,delta)/2` is uniform.
+
+The truncation does not give an extensive classical comparison under
+merely local coarse-plaquette smallness. A coupling threshold chosen before
+volume and the required relative Haar entropy remain open. The packets are
+`currentYangMillsAveragedCoarseForce_packet`,
+`currentYangMillsAveragedUniformClassical_packet` and
+`currentYangMillsAveragedNormalizedBarrier_packet`.
+
+The earlier [SU2WilsonAveragedCoercivity.lean](SU2WilsonAveragedCoercivity.lean)
+polynomial bound and its two packets remain checked. Their classical
+`c(alpha,theta)/J^3` lower bound is strengthened by the uniform barrier
+above; both normalized free-energy statements retain volume-dependent
+thresholds.
 
 [SU2WilsonAveragedJets.lean](SU2WilsonAveragedJets.lean) identifies actual
 rescaled polar-path tangents and the leading classical cost of every fixed
@@ -1827,11 +1866,10 @@ witness. Every fixed finite polar iteration preserves the leading energy
 comparison. These limits follow the fixed volume, depth and tangent data;
 they give no uniform finite-radius remainder or all-order cumulant bound.
 
-Iteration of the finite-field estimate needs a summable sequence
-`sum_j sqrt(epsilon_j)`, or a proved cancellation paying that loss.
-Minimizing-history regularity, the deep zero-center barrier and relative
-integrated Haar entropy remain open. The pointwise variational-limit packet
-is `currentYangMillsAveragedVariationalLimit_packet`.
+The critical reserve now closes the small-total-cost history iteration
+and the deep near-zero-center barrier. Extensive local-field coercivity
+and relative integrated Haar entropy remain open. The pointwise
+variational-limit packet is `currentYangMillsAveragedVariationalLimit_packet`.
 
 ### The Gaussian normalization diagnostic
 

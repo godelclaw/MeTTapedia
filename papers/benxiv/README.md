@@ -33,7 +33,7 @@ structure fields or passed as named premises.
 | Four Colour, compositional programme | Open pieces, shared colouring witnesses, uniform reductions and geometric recognition | Complete classical reconstruction checked for finite noncrossing plane drawings and exact source GSLT constructions. Coverage retains 633 configurations and 629 original certificate dependencies; shared arguments replace four certificates and 336 discharging computations. An unbounded capped-corridor family has a native base, literal local shortening, independent facial recognition, universal compatible reconstruction and proved termination. Exact distinction transport supports two source repairs, while its measured information cost warns against assuming a compact interface. Universal family supply and termination for the full graph class remain open. | [current overview](goertzel_4cp.pdf), [source](goertzel_4cp.tex), [proof plan](fourcolor-compositional/README.md) |
 | P versus NP, v13 | An upper–lower clash in polytime-capped conditional description length on a gauge-buffered locked SAT ensemble; CD evidence normalization, an Atomic Evidence Budget, boundary mixing, and fixed-clock incompressibility oppose the self-reduction upper bound under `P = NP` | The adaptive gauge-product law and substantial mechanical scaffolding are checked. The exact faithful M4 target is nevertheless machine-checked uninhabited: D.8 message rigidity, D.31 public-syntax neutrality, D.48 opposite-phase coupling, Definition 7.4 support-wide pair neutrality, and full public observability are jointly inconsistent on a nonempty target. The route requires revision; no separation is proved. | [source](goertzel_pnp.tex), [PDF](goertzel_pnp.pdf) |
 | Navier–Stokes, SG–Cole–Hopf and stochastic-geometric repair | Stochastic viscosity, geometric depletion and one original reserve controlling complete actual histories | The original H1 adjoint bound fails in the audited shear model. Local actual evolution and conditional continuation are Lean-certified on both domains. Analytic original-resource prices retain parent, covariance, receiver and output histories. A causal component frame, finite heat-memory reserve and carried observation weight pay specified local returns while retaining their complete work. Finite spatial covariance now controls the full fourth moment and its diffusion uniformly; original resources pay all its transport on pressure-free histories at every finite amplitude. Equal entire heat-covariance observations can conceal opposite physical work, and a smaller-scale invariant sector retains the original pressure problem. Uniform-speed data show actual pressure renewal even after gradient minimization; an original planar-vorticity bound pays complete pressure histories in the invariant two-dimensional, three-component class. These physical payments and comparisons are analytic with exact checks. A fully three-dimensional symmetry class also permits positive local transfer with fixed triadic phases; internal stress raises the averaged planar vorticity maximum. A sum-free datum creates quartic pressure renewal before kinetic transfers appear; the fixed original cubic receiver has a complete finite payment. An application of Chemin–Gallagher pays the complete pressure history, including receiver renewal, for an oscillatory three-dimensional family with unbounded initial critical norm under an explicit nonlinear-defect smallness condition. The same family generates a circulating vertical mean at third order, with positive quartic return; its initial slow-source cancellation is not invariant. Existing mean enstrophy compensation retains that parent, leaving fluctuation self-stretching unpaid. Removing the small-defect condition, whole-family closure and arbitrary-data regularity remain open. | [current overview](goertzel_ns.pdf), [source](goertzel_ns.tex) |
-| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its arbitrary-depth variance budget is nonspatial and its uniform action comparison fails. A new Gaussian block decision is proved: the four-rest pivot has geometrically cheap lifts, while full-cell averaging retains Maxwell stiffness with coefficient one at every volume and depth, including common-endpoint connectors. The actual normalized SU(2) kernel now has exact measure and observable transport, every finite stochastic chain, and the all-depth nonspatial budget. Its reference interaction is explicit. The actual quadratic gap and an unconditional nonlinear history-cost barrier c/J^3 are proved. Exponential collapse is excluded; depth-independent nonlinear stability, spatial estimates, entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
+| Yang–Mills, Wilson/RG route | Exact integration; weak-to-strong entrance; spatial polymer clustering; observable transport and OS reconstruction | Exact SU(2) Haar blocking, strong-coupling spatial contraction and two discarded weak-coupling covariance steps are checked for the ordered-product map. Its arbitrary-depth variance budget is nonspatial and its uniform action comparison fails. A new Gaussian block decision is proved: the four-rest pivot has geometrically cheap lifts, while full-cell averaging retains Maxwell stiffness with coefficient one at every volume and depth, including common-endpoint connectors. The actual normalized SU(2) kernel now has exact measure and observable transport, every finite stochastic chain, and the all-depth nonspatial budget. Its reference interaction is explicit. The actual quadratic gap and a positive truncated classical history barrier are uniform in volume and depth, including the near-zero-center region. Arbitrarily cheap classical histories at fixed retained action are excluded. Extensive local-field coercivity, volume-uniform relative entropy, new spatial estimates, entrance and continuum construction remain open. | [current overview](goertzel_ym.pdf), [source](goertzel_ym.tex) |
 
 ## Four-Color route
 
@@ -610,17 +610,20 @@ joint normalizer by `16384*Sfine` without requiring small total action.
 The proof retains all ordered products and commutators. Exact leading
 soft-history response and a nonzero fine pure-gradient quartic witness are
 also checked, with limits after fixing finite geometry and tangent data.
-Depth-uniform stability still needs summable nonlinear errors, control of
-deep near-zero centers and a relative integrated Haar-entropy estimate.
+The critical history theorem below supplies a summable global
+small-total-cost argument and controls deep near-zero centers. Extensive
+local-field coercivity and relative integrated Haar entropy remain open.
 
-Every actual nonlinear soft history with retained action at least theta>0
-now has cost at least `c(alpha,theta)/J^3`, with the positive explicit
-coefficient chosen before volume and depth. This includes zero path means
-and excludes exponentially cheap histories even with growing volume.
-The actual normalized generated free energy has the corresponding eventual
-bound with half the coefficient, a threshold before the retained field,
-and explicit dependence on volume and depth. The polynomial loss and this
-volume dependence still fall short of depth-independent nonlinear stability.
+Every actual nonlinear soft history now satisfies
+`H_alpha >= kappa(alpha)*min(Scoarse,2^(-80))`, with
+`kappa(alpha)=alpha/(2*(alpha+2^56+48))>0` chosen before volume and depth.
+Histories with a mean norm below one half at any intermediate scale cost
+at least `kappa(alpha)*2^(-80)`, including zero means. This strengthens the
+earlier `c/J^3` bound and excludes every family of costs tending to zero
+at fixed positive retained action. The actual identity-normalized free
+energy has an eventual bound with half the uniform coefficient, but its
+threshold still follows volume and depth and precedes the retained field.
+That quantifier does not supply a volume-independent coupling threshold.
 
 An exact nonlinear dissipation theorem pays one quarter of squared fine
 plaquette potentials and one sixteenth of both covariant curvature differences
@@ -636,9 +639,12 @@ regular path means. A critical four-torus Sobolev estimate with its periodic
 mass term now controls every signed covariant curvature contact. At total
 fine action at most `2^(-80)`, the actual polar step obeys
 `S(block)+3/4*(Sfine-Ecoherent)<=Sfine+2^20*Sfine*sqrt(Sfine)/Lfine^2`,
-uniformly in volume. This retains a finite-size harmonic error; arbitrary
-soft histories, the local coarse-plaquette premise and relative integrated
-entropy remain open. No cheap nonlinear history has been constructed.
+uniformly in volume. The actual coarse force is now paid by the same
+reserve. The exact finite action comparison has chord-error coefficient
+12, and the actual soft step has mismatch coefficient `2^56+48`. Dyadic
+sides make the harmonic errors summable; amplification `2-4^(-J)<=2`
+closes the actual all-history barrier above. The local coarse-plaquette
+premise and volume-uniform relative integrated entropy remain open.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate
 normalization warning at a flat toron: the charged log-determinant difference

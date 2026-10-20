@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -75,27 +75,27 @@ connectors preserve the coefficient one and every coarse gauge-class fiber
 is nonempty. Independent Fourier diagnostics through depth six agree with
 this block decision.
 
-Complete-cell SU(2) path averages define an exact normalized stochastic
+Complete-cell SU(2) path averages define exact normalized stochastic
 transport with generated measures, finite histories and conditional-covariance
-towers. Lean verifies the actual quadratic gap and an unconditional nonlinear
-history-cost bound: at fixed positive retained action, every depth-$J$ history
-costs at least an explicit volume-independent constant divided by $J^3$.
-Thus the exponential collapse of the old block cannot recur in this form.
-The proof retains ordered non-Abelian curvature, all soft mismatches and zero
-path averages. Lean also identifies a signed spatial dissipation budget and
-the actual fine Wilson force. An explicit regular small-field family rules
-out controlling the polar correction by quartic curvature alone. A critical
-covariant Sobolev estimate instead bounds the actual polar correction at a
-volume-independent small-total-action radius, retaining an explicit
-finite-size harmonic remainder. Arbitrary soft histories and the depth loss
-are not yet controlled uniformly.
-At fixed volume and depth, the actual generated free energy converges to the
-classical history minimum. Its finite-temperature identity-reference entropy
-still needs volume-uniform control; a certified Gaussian flat-holonomy test
-makes that distinction necessary. Nonlinear spatial estimates under the new
-conditional laws remain open, followed by weak-to-strong entrance, all-order
-closure and continuum construction. Earlier extraction audits and numerical
-diagnostics remain in appendices. No continuum mass-gap theorem is claimed.
+towers. Lean verifies its quadratic gap and a nonlinear classical barrier
+uniform in volume and depth: $H_J(V,h)\geq\kappa_\alpha
+\min\{S(V),2^{-80}\}$, with explicit $\kappa_\alpha>0$. Histories entering
+the near-zero path-average region also have a uniform positive cost.
+The proof retains ordered non-Abelian curvature, the actual coarse Wilson
+force, all soft mismatches and a summable finite-size harmonic remainder.
+A quartic-only polar correction is false; critical covariant Sobolev control
+supplies the needed cubic information. No arbitrarily cheap classical
+history can retain fixed positive action, even with growing volume.
+
+The actual generated free energy has an eventual lower bound with a
+uniform coefficient, but its proved coupling threshold still follows
+volume and depth. An extensive comparison under local coarse-plaquette
+smallness and the volume-uniform identity-reference Haar entropy remain
+open; a calibrated Gaussian flat-holonomy warning makes this distinction
+necessary. Spatial estimates under the new conditional laws, weak-to-strong
+entrance, all-order closure and continuum construction are separate further
+steps. Earlier extraction audits and numerical diagnostics remain in
+appendices. No continuum mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -139,7 +139,8 @@ The current dependency chain is
 \begin{gathered}
  \text{Wilson measure and an averaged block}\\
  \downarrow\\[-3pt]
- \text{quadratic depth stability (proved); nonlinear control (open)}\\
+ \text{quadratic stability; truncated classical barrier (proved)}\\
+ \text{extensive stability and relative Haar entropy (open)}\\
  \downarrow\\[-3pt]
  \text{weak-coupling entrance and spatial observable transport (open)}\\
  \downarrow\\[-3pt]
@@ -2053,8 +2054,10 @@ the exact charged path variance are as above.
 This is not yet a summed variance bound or a soft quotient-gap theorem at
 these backgrounds, nor a nonlinear neighborhood or integrated lower barrier.
 
-Depth-uniform nonlinear small-field coercivity, a large-field barrier
-including the zero-center region, and spatial estimates under the new
+Theorem~\ref{thm:averaged-uniform-classical-barrier} below proves a
+truncated classical barrier and excludes deep near-zero centers at small
+cost. An extensive comparison under local coarse-plaquette smallness,
+volume-uniform relative Haar entropy and spatial estimates under the new
 conditional laws remain open. General moment and cumulant towers carry
 over; the old conditional chart, tensorization constants and fixed two-step
 reconstruction do not carry over automatically. Weak-to-strong entrance
@@ -2195,7 +2198,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2293,8 +2296,9 @@ The proof uses the actual group variables, including their commutator terms.
 This is a finite-field estimate. Iterating its aligned form multiplies
 factors $1+65536\sqrt{\varepsilon_i}$, so a depth-uniform consequence needs
 control of $\sum_i\sqrt{\varepsilon_i}$ or an additional cancellation.
-Neither minimizing-history regularity, a deep zero-center barrier nor a
-relative integrated Haar-entropy bound follows from the one-step theorem.
+The critical argument below supplies additional total-action control.
+Neither its iteration nor a relative integrated Haar-entropy bound follows
+from this one-step curvature theorem alone.
 
 
 \paragraph{Nonlinear spatial dissipation and the signed correction.}
@@ -2415,7 +2419,7 @@ $N=\#\operatorname{Site}(4,n)$, the verified punctured limits are
 \]
 The total fine action tends to zero and the centers stay regular. The
 result rejects the displayed quartic-only estimate; it constructs no
-cheap integration history and leaves depth-uniform stability open.
+cheap integration history and does not by itself decide history stability.
 
 \paragraph{Critical control of the actual polar correction.}
 The following estimate retains the cubic curvature information missing
@@ -2472,70 +2476,109 @@ The theorem in \ymlean{SU2WilsonAveragedStability} combines the critical
 estimate with the actual plane-derivative dissipation budget. It is a
 small-\emph{total}-action result; local small coarse plaquettes do not
 imply its premise. The factor $L_f^{-2}$ is summable along dyadic sides,
-but an iteration must still control its intermediate actions. The actual
-coarse-force reserve needed for arbitrary soft mismatches remains open.
-Neither this one-step theorem nor its coherent comparison quantity
-replaces the generated density or bounds the identity-normalized
-integrated free energy.
+and the force estimate below controls intermediate actions in actual soft
+histories. The one-step theorem alone does not replace the generated density
+or bound the identity-normalized integrated free energy.
 
 For comparison, the continuous-time Wilson gradient flow decreases the
 Wilson action by its defining Lie-group gradient equation
 \cite{luscher-flow}, Section~1. The averaged polar-link map is a different
 map; no flow monotonicity is assumed for it.
 
-\begin{theorem}[Polynomial nonlinear history barrier; Lean]
-\label{thm:averaged-polynomial-barrier}
-For $\alpha>0$ and $\theta>0$, set
-\begin{equation}\label{eq:averaged-polynomial-constant}
- c(\alpha,\theta)=\frac{\alpha}{\alpha+64}
-                   \min\{\theta/4,2^{-34}\}>0.
+\paragraph{Paying the actual coarse force and soft mismatch.}
+\ymlean{WilsonCovariantTransport} retains the ordered transport
+commutators and full quaternion face chords. In
+\ymlean{SU2WilsonAveragedForce}, the existing linear curvature source is
+exactly an average of sixty-four words of length at most six. It yields,
+for all fine fields and volumes, including zero path means,
+\[
+ E_{\rm force}(\widehat BU)\leq2^{17}E_\nabla(U)+2^{48}Q(U).
+\]
+At $S(U)\leq2^{-80}$ the actual coherent-loss reserve pays this force:
+\[
+ S(\widehat BU)+2^{-56}E_{\rm force}(\widehat BU)
+       +\tfrac12(S(U)-E_{\rm coh}(U))
+ \leq S(U)+\frac{2^{21}}{L_f^2}S(U)\sqrt{S(U)}.
+\]
+The anchored two-link field is only a comparison connection in this proof;
+the integration map remains the actual normalized sixteen-path kernel.
+
+For arbitrary actual SU(2) fields $V,W$, put
+$\xi_\ell=\operatorname{Im}(V_\ell W_\ell^{-1})$.
+\ymlean{WilsonActionTaylor} proves the exact finite estimate
+\[
+ S(V)\leq S(W)+\sum_\ell\langle\xi_\ell,\operatorname{force}(W)_\ell\rangle
+       +12\sum_\ell\|V_\ell-W_\ell\|^2.
+\]
+The norm is the quaternion norm. Every ordered plaquette contact is retained.
+Young's inequality bounds the last two terms by
+$E_{\rm force}(W)/K+(K/4+12)\sum_\ell\|V_\ell-W_\ell\|^2$ for every $K>0$.
+The exact soft-link identity controls the chord sum by
+$4\mathcal P(V,U)$ when all actual path means have norm at least one half,
+which the small total radius guarantees. Thus, with $C_*=2^{56}+48$,
+\begin{equation}\label{eq:averaged-soft-critical-step}
+ S(V)+\tfrac12(S(U)-E_{\rm coh}(U))
+ \leq S(U)+\frac{2^{21}}{L_f^2}S(U)\sqrt{S(U)}+C_*\mathcal P(V,U)
+ \quad\bigl(S(U)\leq2^{-80}\bigr).
 \end{equation}
-For every volume, $J\geq1$, coarse SU(2) field $V$ with $S(V)\geq\theta$
-and actual soft history $h$,
-\begin{equation}\label{eq:averaged-polynomial-barrier}
- H_J(V,h)\geq\frac{c(\alpha,\theta)}{J^3},\qquad
- F_J(V)\geq\frac{c(\alpha,\theta)}{J^3}.
+No chosen logarithm or assumed Taylor remainder is used.
+
+\begin{theorem}[Uniform classical history barrier; Lean]
+\label{thm:averaged-uniform-classical-barrier}
+Set
+\[
+ \delta_*=2^{-80},\qquad C_*=2^{56}+48,\qquad
+ \kappa_\alpha=\frac{\alpha}{2(\alpha+C_*)}>0\quad(\alpha>0).
+\]
+For every volume, positive depth $J$, retained SU(2) field $V$ and actual
+soft history $h$,
+\begin{equation}\label{eq:averaged-uniform-classical-barrier}
+ H_J(V,h)\geq\kappa_\alpha\min\{S(V),\delta_*\},\qquad
+ F_J(V)\geq\kappa_\alpha\min\{S(V),\delta_*\}.
 \end{equation}
-No local small-field or nonzero-center condition is imposed. Consequently
-there is no family, even with volume varying with depth, for which retained
-action stays at least $\theta$ and $H_J\leq Rq^{J-1}$ at all depths for
-fixed finite $R$ and $0<q<1$.
+If some actual path mean at any intermediate scale has norm below one
+half, then $H_J(V,h)\geq\kappa_\alpha\delta_*$. In particular this covers
+zero means. Constants precede volume, depth, fields and history. No local
+small-field or center-regularity premise is imposed.
 \end{theorem}
+The proof in \ymlean{SU2WilsonAveragedHistoryStability} retains the actual
+finest Wilson action and every intermediate soft mismatch. Let
+$\mathcal B=S(U_J)+C_*\sum_i\mathcal P(U_{i-1},U_i)$ be a comparison cost;
+it does not change the actual kernel at $s=\alpha\beta$. At sufficiently
+small total action, the fine side $L_i=2^i(n+3)$ converts the harmonic term
+in \eqref{eq:averaged-soft-critical-step} to a factor at most $1+4^{-i}$.
+Put $p_J=2-4^{-J}$. The scalar inequality
+$p_J(1+4^{-(J+1)})\leq p_{J+1}\leq2$ closes an induction on the actual
+history: $p_J\mathcal B\leq\delta_*$ implies
+$S(V)\leq p_J\mathcal B$ and every intermediate mean norm is at least one
+half. Consequently
+$\min\{S(V),\delta_*\}\leq2\mathcal B$ without a smallness premise.
+Finally $\alpha\mathcal B\leq(\alpha+C_*)H_J$ proves the theorem.
+No generated prior is replaced by a bare Wilson law.
 
-In \ymlean{SU2WilsonAveragedCoercivity}, put
-$u=\sqrt{S(U_J)}+8\sum_i\sqrt{\mathcal P(U_{i-1},U_i)}$ and
-$\Lambda_J=1+64J/\alpha$. Cauchy's inequality gives
-$u^2\leq\Lambda_JH_J$. Set $\varepsilon=S(U_i)$ in
-\eqref{eq:averaged-finite-curvature}, since each nonnegative plaquette term
-is bounded by total action. The increasing majorant
-$f(r)=r+65536r^2$ absorbs every soft source and gives
+The theorem excludes every family with $H_J\to0$ and retained action at
+least a fixed $\theta>0$, even when volume and depth both vary. It improves
+the earlier $c/J^3$ estimate retained in
+Appendix~\ref{sec:earlier-polynomial-history}.
+For every $\beta>0$, the actual aligned-baseline cost also obeys
 \[
- \sqrt{S(V)}\leq f^{\circ J}(u)
-       \leq\frac{u}{1-65536Ju}\quad(65536Ju<1).
+ -\frac{\log R_J(V)}\beta
+       \geq\kappa_\alpha\min\{S(V),\delta_*\}.
 \]
-Splitting at $H_J=(131072^2J^2\Lambda_J)^{-1}$ proves the sharper intermediate
-bound
-\[
- H_J\geq\min\left\{\frac{S(V)}{4\Lambda_J},
-                    \frac{1}{131072^2J^2\Lambda_J}\right\},
-\]
-which implies \eqref{eq:averaged-polynomial-barrier}.
-
-For every $\beta>0$, the aligned-baseline cost
-$-\log R_J(V)/\beta$ also dominates $c(\alpha,\theta)/J^3$.
-Subtracting the actual identity-field free energy gives the further theorem
-\begin{equation}\label{eq:averaged-polynomial-threshold}
+Subtracting the identity-field free energy yields the further theorem
+\begin{equation}\label{eq:averaged-uniform-coefficient-threshold}
  \forall n\ \forall J\geq1\ \exists B\ \forall\beta\geq B,\quad
- \beta>0\quad\text{and}\quad
+ \beta>0,\quad
  \forall V,\quad S(V)\geq\theta\ \Longrightarrow\
- \frac{G_{J,\beta}(V)}\beta\geq\frac{c(\alpha,\theta)}{2J^3}.
+ \frac{G_{J,\beta}(V)}\beta
+       \geq\tfrac12\kappa_\alpha\min\{\theta,\delta_*\}.
 \end{equation}
-Here $n$ indexes the coarse volume, and the threshold precedes the retained
-field but follows volume and depth. The exact identity-reference interaction
-is retained. The polynomial depth loss does not yield a positive
-depth-independent large-field barrier, and this threshold cannot replace one
-chosen before volume. Summable nonlinear errors and volume-uniform relative
-Haar entropy remain separate obligations.
+The coefficient is uniform; the proved threshold still follows volume
+and depth and precedes the retained field. A threshold chosen before
+volume is not established. The truncated classical bound also does not
+give an extensive comparison under local coarse-plaquette smallness alone.
+These are distinct remaining obligations, including the relative Haar
+entropy arbitrarily close to flat retained fields.
 
 \subsection{Soft Gaussian histories and a nonlinear benchmark}
 \label{sec:averaged-homogeneous}
@@ -2709,9 +2752,11 @@ The actual three-color path derivative and the volume-uniform quadratic
 gap with its correct gauge kernel are proved in
 Theorem~\ref{thm:averaged-conditional-gap}. The complete normalized
 trivial-background Hessian and its volume-uniform correction are now
-\eqref{eq:averaged-full-hessian}. Establish depth-uniform classical
-stability for small and large coarse fields, controlling the normalizer,
-backgrounds and the zero-average region. The soft Gaussian history bound
+\eqref{eq:averaged-full-hessian}. The uniform truncated classical barrier
+and the near-zero-center exclusion are now
+Theorem~\ref{thm:averaged-uniform-classical-barrier}. Establish an extensive
+classical comparison under local coarse-plaquette smallness and a relative
+integrated Haar-entropy bound with a coupling threshold before volume. The soft Gaussian history bound
 \eqref{eq:averaged-soft-history} and the constructed nonlinear homogeneous
 family of Theorem~\ref{thm:averaged-homogeneous} do not discharge that
 general spatial-history obligation. Reflection compatibility and
@@ -2720,8 +2765,9 @@ tower supplies no analytic spatial bound by itself.
 The pointwise limit \eqref{eq:averaged-variational-limit}, compatibility
 bound \eqref{eq:nonlinear-bianchi-budget} and finite-field comparison
 \eqref{eq:averaged-finite-curvature} do not supply these uniform estimates.
-The latter isolates a concrete summability obligation on local curvature
-along the actual minimizing histories. Flat-holonomy entropy, including the calibrated
+The critical one-step reserve and dyadic amplification discharge a
+global small-total-cost summability problem. Localizing this payment to
+obtain extensive coercivity remains a further analytic estimate. Flat-holonomy entropy, including the calibrated
 Gaussian warning above, must be controlled rather than absorbed into an
 unstated constant.
 
@@ -2866,7 +2912,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/6210aba67e1c501cae3b993b103efcbf9bf8b528/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{6210aba67}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/1b1916c66354455c199a40a61b97c4ece76192f9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1b1916c66}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -2900,7 +2946,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3056,7 +3102,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3148,9 +3194,19 @@ The critical extension is in \ymlean{WilsonCovariantEnergy},
 \ymlean{SU2WilsonAveragedStability}. Its principal statements are
 \path{wilson_weitzenbock_remainder}, \path{critical_sobolev},
 \path{small_action_gradient} and \path{small_action_hard_descent}.
-The three matching packets retain the signed contacts, total-action radii
-and harmonic remainder. These statements assert no depth-uniform or
-integrated-history bound.
+The matching packets retain the signed contacts, total-action radii and
+harmonic remainder. \ymlean{WilsonCovariantTransport} and
+\ymlean{SU2WilsonAveragedForce} prove \path{coarse_force_energy_le} and
+\path{small_action_force_reserve}. \ymlean{WilsonActionTaylor} proves
+\path{action_comparison_force}. The actual all-history theorem is in
+\ymlean{SU2WilsonAveragedHistoryStability}:
+\path{historyAction_uniform_lower},
+\path{historyAction_lower_of_not_wellCentered},
+\path{minimumAction_uniform_lower}, \path{absoluteCost_uniform_lower} and
+\path{no_cheap_classical_histories}.
+Its normalized free-energy coefficient is uniform, while the threshold
+follows volume and depth. The packets retain that distinction; they do not
+assert the requested volume-independent coupling threshold.
 
 \item[Extraction and endpoint scope.]
 \ymlean{RGBootstrap}, \ymlean{ExtendedExtractionTransfer},
@@ -3160,14 +3216,15 @@ trace-order and quotient certificates.
 \end{description}
 
 The targeted leaf, \path{ProofState} and \path{ProofStateRegression} builds
-pass. The latest combined exhaustive audit inspected $1742$ originating
-declarations in fourteen affected modules: rooted Haar reduction ($9$),
+pass. The latest combined exhaustive audit inspected $1931$ originating
+declarations in eighteen affected modules: rooted Haar reduction ($9$),
 variational limit ($31$), Bianchi compatibility ($45$), leading response
 ($144$), finite-field curvature ($133$), nonlinear coercivity ($83$),
 nonlinear dissipation ($181$), polar correction obstruction ($274$),
 covariant identities ($146$), scalar Sobolev ($44$), critical covariant
-control ($43$), actual polar stability ($15$), proof state ($548$)
-and its regression module ($46$). The recursive axiom union is exactly
+control ($43$), actual polar stability ($15$), covariant transport ($83$),
+coarse force ($34$), finite action comparison ($36$), uniform history
+stability ($33$), proof state ($551$) and its regression module ($46$). The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
 This is the stated snapshot scope, not a new audit of every historical
 certificate. The snapshot uses Lean~4.34.0-rc2 and Mathlib~\texttt{85e3a25}.
@@ -4501,7 +4558,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/6210aba67e1c501cae3b993b103efcbf9bf8b528/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/1b1916c66354455c199a40a61b97c4ece76192f9/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
@@ -5826,5 +5883,66 @@ correction annihilates.  This gate alone therefore cannot be appended with a
 nonzero target; any such topology extension needs a companion cancellation
 direction (\path{HypercubicDimension16WilsonTraceOrderFixedPointTopologyScreen}).
 
+
+\section{Earlier polynomial history estimate}\label{sec:earlier-polynomial-history}
+
+These verified bounds preceded the uniform classical barrier of
+Theorem~\ref{thm:averaged-uniform-classical-barrier}. Their derivation records
+the earlier finite-curvature majorant; its depth loss is no longer the
+strongest classical statement.
+
+\begin{theorem}[Polynomial nonlinear history barrier; Lean]
+\label{thm:averaged-polynomial-barrier}
+For $\alpha>0$ and $\theta>0$, set
+\begin{equation}\label{eq:averaged-polynomial-constant}
+ c(\alpha,\theta)=\frac{\alpha}{\alpha+64}
+                   \min\{\theta/4,2^{-34}\}>0.
+\end{equation}
+For every volume, $J\geq1$, coarse SU(2) field $V$ with $S(V)\geq\theta$
+and actual soft history $h$,
+\begin{equation}\label{eq:averaged-polynomial-barrier}
+ H_J(V,h)\geq\frac{c(\alpha,\theta)}{J^3},\qquad
+ F_J(V)\geq\frac{c(\alpha,\theta)}{J^3}.
+\end{equation}
+No local small-field or nonzero-center condition is imposed. Consequently
+there is no family, even with volume varying with depth, for which retained
+action stays at least $\theta$ and $H_J\leq Rq^{J-1}$ at all depths for
+fixed finite $R$ and $0<q<1$.
+\end{theorem}
+
+In \ymlean{SU2WilsonAveragedCoercivity}, put
+$u=\sqrt{S(U_J)}+8\sum_i\sqrt{\mathcal P(U_{i-1},U_i)}$ and
+$\Lambda_J=1+64J/\alpha$. Cauchy's inequality gives
+$u^2\leq\Lambda_JH_J$. Set $\varepsilon=S(U_i)$ in
+\eqref{eq:averaged-finite-curvature}, since each nonnegative plaquette term
+is bounded by total action. The increasing majorant
+$f(r)=r+65536r^2$ absorbs every soft source and gives
+\[
+ \sqrt{S(V)}\leq f^{\circ J}(u)
+       \leq\frac{u}{1-65536Ju}\quad(65536Ju<1).
+\]
+Splitting at $H_J=(131072^2J^2\Lambda_J)^{-1}$ proves the sharper intermediate
+bound
+\[
+ H_J\geq\min\left\{\frac{S(V)}{4\Lambda_J},
+                    \frac{1}{131072^2J^2\Lambda_J}\right\},
+\]
+which implies \eqref{eq:averaged-polynomial-barrier}.
+
+For every $\beta>0$, the aligned-baseline cost
+$-\log R_J(V)/\beta$ also dominates $c(\alpha,\theta)/J^3$.
+Subtracting the actual identity-field free energy gives the further theorem
+\begin{equation}\label{eq:averaged-polynomial-threshold}
+ \forall n\ \forall J\geq1\ \exists B\ \forall\beta\geq B,\quad
+ \beta>0\quad\text{and}\quad
+ \forall V,\quad S(V)\geq\theta\ \Longrightarrow\
+ \frac{G_{J,\beta}(V)}\beta\geq\frac{c(\alpha,\theta)}{2J^3}.
+\end{equation}
+Here $n$ indexes the coarse volume, and the threshold precedes the retained
+field but follows volume and depth. The exact identity-reference interaction
+is retained. The polynomial depth loss does not yield a positive
+depth-independent large-field barrier, and this threshold cannot replace one
+chosen before volume. Theorem~\ref{thm:averaged-uniform-classical-barrier} removes the classical
+depth loss. The volume-uniform relative Haar-entropy obligation remains.
 
 \end{document}
