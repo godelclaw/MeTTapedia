@@ -721,9 +721,9 @@ lemma cubicPotentialEnergy_nonneg {n : ℕ} (U : Link 4 n → SU2) : 0≤cubicPo
 open StrongCouplingCrossing SU2WilsonCoordinates SU2WilsonBlockPilot SU2WilsonBlockIntegration
 open SU2WilsonAveragedDissipation
 
-lemma weighted_plane_cubic_le {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+lemma weighted_plane_cubic_local_le {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
     (c : Site 4 n) (i : Fin 6)
-    (hU : ∀p : Plaquette 4 n,potential (holonomy (fun j=>U (linkAt p j)))≤1) :
+    (hU : ∀x : Site 4 n,w (x-c)≠0 → potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)≤1) :
     (∑x : Site 4 n,(w (x-c))^2*potentialCubic (potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)))≤
       Real.sqrt (localPlaneAction U w c (planeAxes i).1 (planeAxes i).2)*
         Real.sqrt (fourthEnergy (cutoff w c (curvature U i))) := by
@@ -746,18 +746,29 @@ lemma weighted_plane_cubic_le {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n →
   have hb : (∑x : Site 4 n,(b x)^2)≤fourthEnergy (cutoff w c (curvature U i)) := by
     apply sum_le_sum
     intro x _
+    by_cases hx : w (x-c)=0
+    · simp [b,cutoff,hx]
     have hp : (v x)^2≤‖curvature U i x‖^4 := by
       rw [curvature_eq]
-      apply potential_sq_le_norm_im_fourth
-      let p : Plaquette 4 n := (x,⟨planeAxes i,planeAxes_lt i⟩)
-      have h:=hU p
-      rw [←faceAlong_eq_holonomy] at h
-      exact h
+      exact potential_sq_le_norm_im_fourth _ (hU x hx)
     have h:=mul_le_mul_of_nonneg_left hp (by positivity : 0≤(w (x-c))^4)
     simpa only [b,cutoff,norm_smul,Real.norm_eq_abs,mul_pow,←pow_mul,show (2:ℕ)*2=4 from by decide,Even.pow_abs (by decide : Even 4)] using h
   have hc:=Real.sum_mul_le_sqrt_mul_sqrt (univ : Finset (Site 4 n)) a b
   rw [h1,ha] at hc
   exact hc.trans (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hb) (Real.sqrt_nonneg _))
+
+lemma weighted_plane_cubic_le {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
+    (c : Site 4 n) (i : Fin 6)
+    (hU : ∀p : Plaquette 4 n,potential (holonomy (fun j=>U (linkAt p j)))≤1) :
+    (∑x : Site 4 n,(w (x-c))^2*potentialCubic (potential (faceAlong U x (planeAxes i).1 (planeAxes i).2)))≤
+      Real.sqrt (localPlaneAction U w c (planeAxes i).1 (planeAxes i).2)*
+        Real.sqrt (fourthEnergy (cutoff w c (curvature U i))) := by
+  apply weighted_plane_cubic_local_le U w c i
+  intro x _
+  let p : Plaquette 4 n := (x,⟨planeAxes i,planeAxes_lt i⟩)
+  have h:=hU p
+  rw [←faceAlong_eq_holonomy] at h
+  exact h
 
 lemma cubicPotentialEnergy_le_window_roots {n : ℕ} (U : Link 4 n → SU2) (w : Site 4 n → ℝ)
     {δ : ℝ} (hlocal : ∀c : Site 4 n,∀μ ν : Fin 4,μ<ν → localPlaneAction U w c μ ν≤δ)

@@ -10,8 +10,7 @@ four-dimensional windows. Two different axis shifts have correlation
 at least one quarter of the window mass when `R >= 2`.
 
 The support lies in the coordinatewise product of interval--negative-interval
-unions. No
-periodic boundary term is discarded; the construction allows `R = L`.
+unions. No periodic boundary term is discarded; the construction allows `R = L`.
 These counting identities supply volume-independent cutoff geometry.
 -/
 
@@ -242,5 +241,81 @@ lemma window_mass_pos {n R : ℕ} (hR : R≤n+3) (hRpos : 0<R) :
   have hm:=tentMass_lower hR hRpos
   have hp : (0:ℝ)<(R : ℝ)^3 := by positivity
   exact pow_pos (by linarith only [hm,hp]) _
+
+end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+
+
+namespace Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
+open StrongCouplingCrossing
+
+lemma indicator_le_one (n R : ℕ) (z : ZMod (n+3)) : indicator n R z≤1 := by
+  unfold indicator
+  split_ifs <;> norm_num
+
+lemma tent_le_radius (n R : ℕ) (z : ZMod (n+3)) : tent n R z≤(R : ℝ) := by
+  have h:=sum_le_sum (fun i (_ : i∈range R)=>indicator_le_one n R (z+(i : ZMod (n+3))))
+  simpa only [tent,sum_const,card_range,nsmul_eq_mul,mul_one] using h
+
+lemma tent_difference_abs (n R : ℕ) (z : ZMod (n+3)) :
+    |tent n R (z+1)-tent n R z|≤1 := by
+  rw [tent_difference]
+  unfold indicator
+  split_ifs <;> norm_num
+
+lemma window_nonneg (n R : ℕ) (x : Site 4 n) : 0≤window n R x :=
+  prod_nonneg (fun _ _=>tent_nonneg _ _ _)
+
+lemma window_le_radius (n R : ℕ) (x : Site 4 n) : window n R x≤(R : ℝ)^4 := by
+  have h:=prod_le_prod (s:=(univ : Finset (Fin 4)))
+    (f:=fun μ=>tent n R (x μ)) (g:=fun _=>(R : ℝ))
+    (fun _ _=>tent_nonneg _ _ _) (fun _ _=>tent_le_radius _ _ _)
+  simpa only [window,prod_const,card_univ,Fintype.card_fin] using h
+
+lemma window_difference_abs (n R : ℕ) (x : Site 4 n) (μ : Fin 4) :
+    |window n R (x+step (n:=n) μ : Site 4 n)-window n R x|≤(R : ℝ)^3 := by
+  let P:=∏ν∈(univ : Finset (Fin 4)).erase μ,tent n R (x ν)
+  have hP : 0≤P := prod_nonneg (fun _ _=>tent_nonneg _ _ _)
+  have hPr : P≤(R : ℝ)^3 := by
+    have h:=prod_le_prod (s:=(univ : Finset (Fin 4)).erase μ)
+      (f:=fun ν=>tent n R (x ν)) (g:=fun _=>(R : ℝ))
+      (fun _ _=>tent_nonneg _ _ _) (fun _ _=>tent_le_radius _ _ _)
+    simpa only [P,prod_const,card_erase_of_mem (mem_univ μ),card_univ,Fintype.card_fin] using h
+  have hnew:=mul_prod_erase (univ : Finset (Fin 4)) (fun ν=>tent n R ((x+step (n:=n) μ : Site 4 n) ν)) (mem_univ μ)
+  have hold:=mul_prod_erase (univ : Finset (Fin 4)) (fun ν=>tent n R (x ν)) (mem_univ μ)
+  have he : (∏ν∈(univ : Finset (Fin 4)).erase μ,tent n R ((x+step (n:=n) μ : Site 4 n) ν))=P := by
+    apply prod_congr rfl
+    intro ν hν
+    have hne : ν≠μ := (mem_erase.mp hν).1
+    simp only [Pi.add_apply,step,hne,ite_false,add_zero]
+  unfold window
+  rw [←hnew,←hold,he]
+  have hμ : (x+step (n:=n) μ : Site 4 n) μ=x μ+1 := by simp [step]
+  rw [hμ,←sub_mul,abs_mul,abs_of_nonneg hP]
+  have h:=mul_le_mul (tent_difference_abs n R (x μ)) hPr hP (by norm_num : (0:ℝ)≤1)
+  simpa only [one_mul] using h
+
+def normalizedWindow (n R : ℕ) (x : Site 4 n) : ℝ := window n R x/(R : ℝ)^4
+
+lemma normalizedWindow_nonneg (n R : ℕ) (x : Site 4 n) : 0≤normalizedWindow n R x :=
+  div_nonneg (window_nonneg _ _ _) (pow_nonneg (Nat.cast_nonneg R) _)
+
+lemma normalizedWindow_le_one {n R : ℕ} (hR : 0<R) (x : Site 4 n) : normalizedWindow n R x≤1 := by
+  apply (div_le_one (pow_pos (Nat.cast_pos.mpr hR) _)).mpr
+  exact window_le_radius n R x
+
+lemma normalizedWindow_zero_iff {n R : ℕ} (hR : 0<R) (x : Site 4 n) :
+    normalizedWindow n R x=0 ↔ window n R x=0 := by
+  unfold normalizedWindow
+  have hd : (R : ℝ)^4≠0 := pow_ne_zero _ (Nat.cast_ne_zero.mpr (Nat.ne_zero_of_lt hR))
+  simp only [div_eq_zero_iff,hd,or_false]
+
+lemma normalizedWindow_difference_abs {n R : ℕ} (hR : 0<R) (x : Site 4 n) (μ : Fin 4) :
+    |normalizedWindow n R (x+step (n:=n) μ : Site 4 n)-normalizedWindow n R x|≤1/(R : ℝ) := by
+  have hr : (0:ℝ)<R := Nat.cast_pos.mpr hR
+  unfold normalizedWindow
+  rw [←sub_div,abs_div,abs_of_pos (pow_pos hr _)]
+  calc
+    _≤(R : ℝ)^3/(R : ℝ)^4 := div_le_div_of_nonneg_right (window_difference_abs n R x μ) (pow_nonneg hr.le _)
+    _=_ := by field_simp
 
 end Mettapedia.QuantumTheory.YangMills.WilsonLatticeWindows
