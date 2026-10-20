@@ -38,6 +38,25 @@ and vertices of degree seven or more remain outside this constant bound.
 The [receipt](../../tools/fourcolor/classical/six-star-supply-measurements.json)
 records the proof and dependency audit. The ledger stays **633 / 628 / 32**.
 
+The [curvature-sensitive extension](MettapediaFourColor/CurvatureSixStarSupply.lean)
+allows every degree at least five, with no maximum-degree bound. Let `h`
+count vertices of degree at least seven and let `Q` be their total
+`degree - 6`. Euler gives exactly `12 + Q` degree-five vertices. The same
+closed-neighbourhood budget is exactly `72 + 7*(Q+h)`, at most `72 + 14*Q`.
+Above either threshold there is an actual all-six star.
+
+The [native consumer](MettapediaFourColor/ReferenceCurvatureLocalization.lean)
+therefore proves that every reference minimal counterexample has
+`dual_vertex_count ≤ 72 + 7*(Q+h) ≤ 72 + 14*Q`. Minimum degree five is
+derived from native minimality. Zero negative curvature recovers 72;
+exactly one degree-seven vertex and otherwise degrees five or six give
+86. Both natural and signed versions of `dual_vertex_count - 72 ≤ 14*Q`
+are proved. This localizes the remaining size to negative curvature; it
+does not exclude the high-curvature cases or colour the small residual.
+No preservation of `Q` under contraction is assumed. The
+[receipt](../../tools/fourcolor/classical/curvature-localization-measurements.json)
+records the independent audit and unchanged **633 / 628 / 32** baseline.
+
 The [conditional adjacent-pentagon theorem](MettapediaFourColor/P2Replay62Complete.lean)
 proves `P2Law → FourColorTheorem`. Here `P2Law` is the explicit, unproved
 claim that a minimal counterexample has no adjacent pentagonal faces.

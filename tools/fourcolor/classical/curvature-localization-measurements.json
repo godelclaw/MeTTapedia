@@ -1,0 +1,181 @@
+{
+  "completed": true,
+  "measured_utc": "2026-10-20T08:10:30.874030+00:00",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "lean_toolchain": "leanprover/lean4:v4.34.0-rc2",
+  "compiler_options": [
+    "-Dpp.unicode.fun=true",
+    "-DautoImplicit=false",
+    "-DrelaxedAutoImplicit=false",
+    "-Dweak.linter.mathlibStandardSet=true",
+    "-DmaxSynthPendingDepth=3"
+  ],
+  "native_code_generation": false,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "domain": {
+    "general_supply": "Finite connected simple spherical triangulations of minimum degree five, represented on their actual graph darts, cyclic rotations and facial orbits.",
+    "maximum_degree_bound": null,
+    "H": "Vertices with degree at least seven.",
+    "h": "Cardinality of H.",
+    "Q": "Sum over H of (degree - 6), in natural numbers; each summand is at least one.",
+    "signed_curvature": "Sum over all vertices of (6 - degree) in integers, derived from actual Euler and dart counts."
+  },
+  "exact_identities": {
+    "signed_decomposition": "FourColor.CurvatureSixStarSupply.curvature_decomposition",
+    "degree_five_count": "12 + Q",
+    "degree_five_count_theorem": "FourColor.CurvatureSixStarSupply.fives_eq",
+    "defect_partition": "The non-six vertices are the disjoint union of the degree-five and high-degree vertices.",
+    "defect_budget": "72 + 7*(Q+h)",
+    "defect_budget_theorem": "FourColor.CurvatureSixStarSupply.budget_eq",
+    "h_le_Q": "FourColor.CurvatureSixStarSupply.highCount_le_negativeCurvature",
+    "coarse_budget": "72 + 14*Q",
+    "truncation_handling": "Signed curvature is proved before natural cardinal arithmetic. The natural Q sum is restricted to degree>=7."
+  },
+  "geometric_supply": {
+    "exact_threshold": "vertex_count > 72 + 7*(Q+h)",
+    "coarse_threshold": "vertex_count > 72 + 14*Q",
+    "exact_theorem": "FourColor.CurvatureSixStarSupply.supply",
+    "coarse_theorem": "FourColor.CurvatureSixStarSupply.coarse_supply",
+    "occurrence": "An actual degree-six vertex with all six neighbours of degree six.",
+    "counting_consumer": "FourColor.SixStarCounting.exists_of_budget_lt",
+    "Euler_balance_assumed_independently_of_sphere": false
+  },
+  "native_consumer": {
+    "minimum_degree": "FourColor.ReferenceCurvatureLocalization.minimum_degree",
+    "minimum_degree_supplied_from_actual_minimality": true,
+    "counted_vertices": "Actual native quotient faces / facial-dual vertices; not original cubic vertices or darts.",
+    "degree_transport": "FourColor.ReferenceSixStarSupply.degree_eq_face_darts",
+    "Euler_curvature": "FourColor.ReferenceSixStarSupply.curvature",
+    "wheel_exclusion": "FourColor.ReferenceEvenWheelExclusion.exclude",
+    "hub_degree": 6,
+    "pentagon_pair_starts": [],
+    "size_bound": "FourColor.ReferenceCurvatureLocalization.size_bound",
+    "chain_theorem": "FourColor.ReferenceCurvatureLocalization.size_bounds",
+    "chain": "dual_vertex_count <= 72 + 7*(Q+h) <= 72 + 14*Q",
+    "natural_necessary_curvature": "FourColor.ReferenceCurvatureLocalization.necessary_curvature",
+    "integer_necessary_curvature": "FourColor.ReferenceCurvatureLocalization.necessary_signed_curvature",
+    "necessary_inequality": "dual_vertex_count - 72 <= 14*Q",
+    "same_complete_colouring_witness_retained": true,
+    "planar_smaller_carrier_and_strict_actual_dart_descent": true,
+    "full_planar_minimality_used": true,
+    "subclass_minimum_degree_or_Q_preservation_assumed": false
+  },
+  "specializations": {
+    "zero_curvature": {
+      "hypothesis": "Q=0",
+      "dual_vertex_bound": 72,
+      "theorem": "FourColor.ReferenceCurvatureLocalization.at_most_seventy_two_of_zero"
+    },
+    "one_seven": {
+      "hypothesis": "Exactly one degree-seven native dual vertex, all others of degree five or six.",
+      "Q": 1,
+      "h": 1,
+      "dual_vertex_bound": 86,
+      "exact_parameters_theorem": "FourColor.ReferenceCurvatureLocalization.curvature_of_one_seven",
+      "bound_theorem": "FourColor.ReferenceCurvatureLocalization.at_most_eighty_six_of_one_seven",
+      "existence_or_classification_of_profile_claimed": false
+    }
+  },
+  "audit": {
+    "module": "MettapediaFourColor.CurvatureLocalizationAudit",
+    "roots": 25,
+    "declarations": 31542,
+    "completed_four_colour_theorems_absent": true,
+    "original_configuration_certificates_absent": true,
+    "P2_conditional_consumers_absent": true,
+    "bulk_colouring_tables_absent": true,
+    "required_general_dependencies": [
+      "FourColor.SphericalSixStarSupply.curvature",
+      "SimpleGraph.dart_card_eq_sum_degrees",
+      "RotationSystem.card_darts_eq_twice_card_edges",
+      "Mettapedia.GraphTheory.FourColor.GoertzelV24FaceOrbitIncidence.sum_card_orbitFaceDarts_eq_card_darts",
+      "FourColor.CurvatureSixStarSupply.curvature_decomposition",
+      "FourColor.CurvatureSixStarSupply.budget_eq_of_curvature",
+      "FourColor.SixStarCounting.cover"
+    ],
+    "required_native_dependencies": [
+      "FourColor.ReferenceCurvatureLocalization.minimum_degree",
+      "FourColor.EvenWheelHatPaths.minimum_degree",
+      "FourColor.ReferenceSixStarSupply.curvature",
+      "FourColor.ReferenceSixStarSupply.degree_eq_face_darts",
+      "FourColor.CurvatureSixStarSupply.supply_of_curvature",
+      "FourColor.ReferenceEvenWheelExclusion.exclude",
+      "FourColor.EvenWheelCarrierRepair.reconstruct",
+      "FourColor.EvenWheelListRepair.repair",
+      "FourColor.EvenWheelCarrierPlanar.planar_and_faithful",
+      "FourColor.EvenWheelDartCarrier.strict_darts"
+    ]
+  },
+  "gate": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.CurvatureSixStarSupply",
+        "source_sha256": "36f158a50a36750181d40b260d70e387392d51525358983687a762f03a8047e8",
+        "exit_code": 0,
+        "frontend_wall_seconds": 3.758,
+        "olean_bytes": 337440,
+        "olean_sha256": "8d49661c72f2123fc029d37b1cd8ed556e3fa68b24e1a7613ac2c77dabccf987"
+      },
+      {
+        "module": "MettapediaFourColor.ReferenceCurvatureLocalization",
+        "source_sha256": "e471ded14a92ec7476733c685c7e04b32764abb50ab9dae96e984d44a6e7331d",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.278,
+        "olean_bytes": 188776,
+        "olean_sha256": "daf770e932f56bf0e256876641bec5313d1f9e4929ee6bf12dbf4e695072fd4d"
+      },
+      {
+        "module": "MettapediaFourColor.CurvatureLocalizationAudit",
+        "source_sha256": "1957f4007bf1414726a5396f5c0101cfb4c1eb0f066636c2927a60a7c220ce66",
+        "exit_code": 0,
+        "frontend_wall_seconds": 28.133,
+        "olean_bytes": 3544,
+        "olean_sha256": "d5e2d0facc2e0fdb75516325e5a1f5bc08077ecf98cd09bffbb6d22c4d1fabb3"
+      }
+    ]
+  },
+  "baseline_preservation": {
+    "matched_wheel_measurement": "matched-wheel-assembly-measurements.json",
+    "matched_wheel_measurement_sha256": "5c583995827df6a85886b5945460a8df63a13e8fe77857922261ee9d810c730b",
+    "all_eight_recorded_integration_sources_unchanged": true,
+    "previous_supply_measurement": "six-star-supply-measurements.json",
+    "previous_supply_measurement_sha256": "1347ec887d35d08326d0c4966cad1b9e7df872857acc63d4baa1e918eb3dd605",
+    "all_four_previous_supply_sources_unchanged": true,
+    "coverage_entries": 633,
+    "original_certificates": 628,
+    "published_rules": 32,
+    "additional_certificate_removals_credited": 0,
+    "kernel_seconds_saved_credited": 0
+  },
+  "cost": {
+    "final_three_module_frontend_seconds": 40.169,
+    "includes_import_cost": true,
+    "prepared_dependency_checks_excluded": true,
+    "new_colouring_tables": 0,
+    "residual_maps_enumerated": 0,
+    "configuration_certificates_replayed": 0,
+    "whole_proof_speedup_or_new_algorithmic_runtime_claimed": false
+  },
+  "remaining": {
+    "high_curvature": "The necessary budget does not supply a reduction within dense high-curvature regions; another uniform law with geometric occurrence supply is needed.",
+    "small_residual": "The at-most-72 dual-vertex residual is neither classified nor coloured here.",
+    "full_compositional_coverage_proved": false,
+    "closed_fullerene_induction_proved": false,
+    "repeated_contraction_in_fixed_curvature_class_proved": false
+  },
+  "provenance": "Elementary Euler and closed-neighbourhood counting; existing Franklin even-wheel reconstruction; reference minimality and Euler mathematics from Gonthier/Werner and Chris Emery pinned Lean port; native rotation-system geometry."
+}

@@ -6955,3 +6955,99 @@ The wheel reconstruction remains Franklin's classical argument. The
 reference map, minimality and Euler mathematics reuse Gonthier/Werner and
 Chris Emery's pinned Lean port, together with the existing native
 rotation-system geometry.
+
+### Curvature-sensitive supply with unrestricted high degrees
+
+The [curvature supply module](../../../lean/fourcolor-classical/MettapediaFourColor/CurvatureSixStarSupply.lean)
+extends the same operation-led argument to all finite connected simple
+spherical triangulations of minimum degree five. There is no upper bound
+on vertex degree. Define
+
+```text
+H = {v : degree(v) ≥ 7},   h = |H|,
+Q = Σ(v ∈ H) (degree(v) - 6).
+```
+
+Each summand in `Q` is positive. The signed Euler identity is kept intact
+until the exact count is derived:
+
+```text
+Σ(v ∈ V) (6 - degree(v)) = (#degree-five vertices) - Q = 12,
+#degree-five vertices = 12 + Q.
+```
+
+The defect set is the disjoint union of the degree-five and high-degree
+vertices. Thus its actual closed-neighbourhood budget is
+
+```text
+Σ(v : degree(v) ≠ 6) (degree(v) + 1)
+  = 6*(12 + Q) + Σ(v ∈ H) ((degree(v) - 6) + 7)
+  = 72 + 7*(Q+h)
+  ≤ 72 + 14*Q.
+```
+
+The final inequality follows from `h ≤ Q`. A graph with more vertices
+than this exact budget must contain a degree-six vertex all of whose
+six neighbours have degree six. `supply` derives Euler curvature from
+the actual spherical graph-dart representation; it does not accept the
+signed balance as an unexplained geometric assumption.
+
+The [reference consumer](../../../lean/fourcolor-classical/MettapediaFourColor/ReferenceCurvatureLocalization.lean)
+defines `H`, `h` and `Q` on the actual native quotient faces, using exactly
+the degree-to-facial-dart correspondence from the previous supply theorem.
+Its `minimum_degree` is derived from native counterexample minimality.
+The supplied star consumes `ReferenceEvenWheelExclusion.exclude` with
+degree six and an empty pentagon-pair set. Full planar minimality, the
+same complete colouring witness, actual planar smaller carrier and strict
+retained-dart decrease are inherited from the existing uniform repair.
+
+The resulting `size_bounds` theorem has no degree restriction beyond
+what reference minimality already proves:
+
+```text
+dual_vertex_count ≤ 72 + 7*(Q+h) ≤ 72 + 14*Q.
+```
+
+Zero negative curvature gives at most 72 dual vertices. With exactly
+one degree-seven dual vertex and all others of degree five or six,
+`Q = h = 1`, so the bound is 86. No existence or classification of maps
+meeting that profile is asserted. `necessary_curvature` states
+`dual_vertex_count - 72 ≤ 14*Q` with natural subtraction, which is zero
+when the vertex count is below 72. `necessary_signed_curvature` proves
+the corresponding integer inequality separately.
+
+This is geometric coverage above a curvature-dependent size threshold.
+It does not bound the size independently of `Q`, eliminate high-curvature
+obstructions, or classify or colour the at-most-72 residual. No claim
+that the contracted graph preserves minimum degree five, the original
+degree profile or `Q` is needed. It supplies no closed fullerene induction
+or repeated contraction algorithm within a fixed curvature class.
+
+`CurvatureLocalizationAudit` checks the counting identities, spherical
+supply, native minimum degree, full bound and both specializations. It
+requires the actual Euler/dart lemmas in general supply and the joint
+repair, planar smaller map and strict dart descent in every native size
+consumer. Completed Four Colour theorems, original configuration
+certificates, P2 conditional assemblies and bulk colouring tables are
+excluded. The [receipt](curvature-localization-measurements.json) binds the
+final sources and artifacts to fresh leaf replays. No additional
+certificate removal or checking-time saving is credited; the ledger
+remains **633 coverage entries / 628 original certificates / 32 rules**.
+
+With the previous native wheel and six-star modules prepared:
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --library-output lean/fourcolor-classical/.lake/build/lib/lean \
+  --modules CurvatureSixStarSupply ReferenceCurvatureLocalization \
+    CurvatureLocalizationAudit
+```
+
+The count is elementary Euler and closed-neighbourhood arithmetic.
+Reconstruction reuses Franklin's even-wheel law, the exact reference
+minimality from Gonthier/Werner and Emery's pinned Lean port, and the
+existing native rotation-system geometry. A further uniform reduction
+with proved occurrence supply is still required to handle the remaining
+high-curvature cases.
