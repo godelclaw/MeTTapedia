@@ -78225,3 +78225,312 @@ payment is supplied here, and this screen does not meet the complete
 history-payment gate.
 
     python3 lean/navier-stokes/labs/critical_quadratic_barrier.py
+
+## Evolving critical reserves must prepay actual mixing
+
+A history-dependent correction can remove the complete nonlinear
+production while leaving a negative reserve. The missing condition is
+nonnegativity after paying for the fine structure actually created by
+the fluid. The following test uses a complete unforced NS history, rather
+than an arbitrary sequence of states or a truncated mode system.
+
+All spatial integrals in this section use normalized measure on the
+2*pi torus. Write `Lambda=(-Delta)^(1/2)` and
+
+```text
+M=||Lambda^(1/2)u||_2^2, L=||Lambda^(3/2)u||_2^2,
+P=Mprime+2nu L,
+R_kappa=M-integral_0^t P+2(1-kappa)nu integral_0^t L
+       =M(0)-2kappa nu integral_0^t L, kappa>0.
+```
+
+Here P is the COMPLETE signed production along the actual fluid. The
+identity `R_kappa_prime=-2kappa nu L` is exact. It does not prove
+`R_kappa>=0`. In fact, no fixed multiple of M(0) prepays this loss for
+every smooth datum, even in the globally regular family below.
+
+### A complete physical mixing interval
+
+Take `a,b>0` and the actual unforced solution
+
+```text
+u=(a exp(-nu t)sin y,0,b theta(t,x,y)), theta(0)=cos x,
+theta_t+a exp(-nu t)sin y theta_x=nu Delta theta, p=0.
+```
+
+This is a three-component velocity, independent of z. Its velocity
+gradient satisfies `tr[(grad u)^2]=0`, so its canonical periodic pressure is
+zero; the parent equation and the scalar equation solve the full NS
+system. The scalar equation is linear parabolic with a known smooth
+decaying parent and is globally regular for every finite amplitude.
+All generated scalar modes remain in the evolution.
+
+Set `tau=nu t`, `alpha=a/nu` and
+`theta=Re[exp(ix)q(tau,y)]`. Then
+
+```text
+q_tau=q_yy-q-i alpha exp(-tau)sin y q, q(0)=1,
+B(tau)=alpha(1-exp(-tau)), q_T=exp[-i B(tau)sin y].
+```
+
+The reference q_T is transported by the ACTUAL decaying parent.
+Subtracting its equation from the actual diffusive equation gives
+the complete difference equation, with source `(partial_yy-1)q_T`.
+The imaginary multiplication operator contributes no real L2 work.
+Contractivity and `B(s)<=alpha s` consequently give
+
+```text
+||q-q_T||_2 <= integral_0^tau (1+B(s)+B(s)^2) ds
+            <= tau+alpha tau^2/2+alpha^2 tau^3/3.
+```
+
+This source belongs to an auxiliary difference equation. No force is
+applied to the fluid. The estimate retains full viscosity and is uniform
+over the interval used below.
+
+The complete Fourier sequence of q_T has the exact moments
+
+```text
+sum_n |qT_n|^2=1,
+sum_n n^2|qT_n|^2=B^2/2,
+sum_n n^4|qT_n|^2=B^2/2+3B^4/8.
+```
+
+For `B>=2`, the last expression is at most `B^4/2`. The contribution
+of `|n|<B/2` to the second moment is at most `B^2/4`.
+Cauchy--Schwarz therefore gives at least 1/8 of the full L2 mass in
+`|n|>=B/2`. Let
+
+```text
+z=alpha^(1/3)>=64, tau0=1/(8z^2).
+```
+
+On the WHOLE interval `[tau0/2,tau0]`,
+
+```text
+B>=z/32>=2,
+||q-q_T||_2<=205/1536<1/(4sqrt(2)),
+sum_(|n|>=B/2)|q_n|^2>=1/32.
+```
+
+The last step uses the triangle inequality for the full Fourier tail.
+The real x mode contributes a factor 1/2. Thus the actual scalar obeys
+
+```text
+M_theta>=B/128, ||grad theta||_2^2>=B^2/256,
+L_theta>=B^3/512,
+2 integral_0^tau0 L_theta d tau>=z/2^27.
+```
+
+With `b=a`, the complete initial critical mass is `M(0)=a^2`. In
+physical time, including the parent, these estimates imply
+
+```text
+2nu integral_0^(tau0/nu) L dt >= 2^-27 alpha^(1/3) M(0),
+M(t)/M(0)>=2^-12 alpha^(1/3),
+||curl u(t)||_2^2/M(0)>=2^-18 alpha^(2/3)
+       on [tau0/(2nu),tau0/nu],
+integral_0^(tau0/nu) ||curl u||_infinity dt>=2^-13 alpha^(2/3).
+```
+
+The last bound follows from the same enstrophy lower bound and normalized
+volume, not from a forecast of a future maximum. At any fixed positive
+viscosity and prescribed horizon, sufficiently large finite alpha puts
+this interval inside the horizon and makes R_kappa negative for any
+fixed kappa. The cumulative critical cost cannot be bounded by a fixed
+multiple of M(0).
+
+This is a finite, globally regular mixing event. Its amplitudes vary
+with the datum; it does not refute an allowance depending on the full
+initial data. In particular, pressure zero makes the existing full-cost
+history Xi_1 nonpositive. The current signed pressure-history target
+already pays this example.
+
+### A positive original-data reserve in the same family
+
+For the complete scalar evolution with any smooth mean-zero initial
+profile independent of z, let M_theta and L_theta now include its
+physical amplitude. For a streamwise frequency m, neighboring transverse
+frequencies have weights `w_(m,n)=sqrt(m^2+n^2)` satisfying
+
+```text
+|w_(m,n+1)-w_(m,n)|<=1,
+|m|<=sqrt(w_(m,n)w_(m,n+1)).
+```
+
+Symmetrizing the full adjacent-mode transport form and applying
+Cauchy--Schwarz proves
+
+```text
+M_theta_prime+2nu L_theta<=|a|exp(-nu t)M_theta.
+```
+
+There is no truncation or unobserved transfer in this estimate. Hence
+
+```text
+g_tri(t)=exp[(|a|/nu)exp(-nu t)],
+R_tri=M_parent+g_tri M_theta>=M,
+R_tri_prime+2nu(L_parent+g_tri L_theta)<=0,
+R_tri(0)=a^2/2+exp(|a|/nu)M_theta(0)<infinity.
+```
+
+The original parent prepays the entire subsequent mixing. Composition
+retains the current reserve and elapsed decay; it does not restart an
+initial bank at every segment. This reuses the physical-metric mechanism
+in [Material coordinates, critical diffusion and a paid physical metric](#material-coordinates-critical-diffusion-and-a-paid-physical-metric).
+The lower cost grows at least like alpha^(1/3), whereas this conservative
+upper allowance is exponential. No optimality of the upper allowance is
+asserted.
+
+The relation between shear mixing, diffusion and augmented energies is
+classical; see [Bedrossian--Coti Zelati](https://arxiv.org/abs/1510.08098).
+[Coti Zelati--Drivas](https://arxiv.org/abs/1911.09995) give a stochastic
+approach to sharp enhanced-diffusion examples. The elementary interval
+comparison here uses a decaying parent belonging to the actual unforced
+fluid. It does not apply a stationary-shear theorem to that time-dependent
+parent or claim a new arbitrary-data regularity theorem.
+
+### The complete internally replenished parent
+
+For ANY actual smooth mean-zero periodic NS prefix, observe one fixed
+parent `phi=sin y e_x` and set
+
+```text
+a(t)=2 integral u_x sin y, v=a phi, w=u-v,
+F=2 integral u_x u_y cos y,
+a_prime=-nu a+F.
+```
+
+The equation follows by testing the FULL momentum equation with phi.
+Pressure cancels from this solenoidal observation; it remains in the
+full velocity equation. F is the actual quadratic feedback from the
+surrounding fluid, with all phases and generated components retained.
+
+Let `B(v,w)=-Pi_sol[(v.grad)w]`, and define the signed works
+
+```text
+T=2<Lambda w,B(v,w)>, S=2<Lambda w,B(w,v)>,
+P_self=2<Lambda w,B(w,w)>.
+```
+
+The full receiver equation is
+`w_t=nu Delta w+B(v,w)+B(w,v)+B(w,w)-F phi`.
+The last term drops from the critical pairing because `w` is orthogonal
+to phi and `Lambda phi=phi`; it is not dropped from the evolution.
+Consequently
+
+```text
+M_w_prime+2nu L_w=T+S+P_self.
+```
+
+The adjacent-mode argument gives `T<=|a|M_w`. For S, multiplication by
+cos y has norm at most sqrt(2) in homogeneous H^(1/2) on zero-mean
+inputs. Pairing its y component with the x component and using
+`2sqrt(M_x M_y)<=M_x+M_y` gives `|S|<=sqrt(2)|a|M_w`.
+Thus `T+S<=3|a|M_w`.
+
+The direct adaptive candidate `R=a^2/2+g M_w`, `g=exp(3|a|/nu)`,
+has, at `a>0`, the COMPLETE exact defect
+
+```text
+Rprime+2nu(L_parent+g L_w)
+ =F(a+3g M_w/nu)+g[P_self+T+S-3a M_w].
+```
+
+The work needed to replenish the parent is explicit. It cannot be
+discarded by identifying the current parent with a fresh decaying one.
+For either sign of a the resulting upper bound, valid almost everywhere
+through zero crossings, is
+
+```text
+Rprime+2nu(L_parent+g L_w)
+ <=g P_self+|F|(|a|+3g M_w/nu).
+```
+
+### Actual shared phases and an original-energy coarse payment
+
+At `nu=1/7`, consider the two genuine three-dimensional data
+
+```text
+u_sigma=(sin y-sigma sin(x+y)+cos z, sin x+sigma sin(x+y),0),
+sigma in {-1,+1}.
+```
+
+Both are divergence-free and admit actual local unforced smooth
+solutions. They have the same `a=1`, `E0=||u0||_2^2=5/2`,
+`M_w=1+sqrt(2)` and initial R. Their full pressure has 12 modes and
+their full initial velocity tangent has 20 output modes, all retained.
+The exact works and derivatives are
+
+```text
+F=-sigma/2, a_prime=-1/7-sigma/2,
+T=sigma(1-sqrt(2))/2, S=sigma sqrt(2)/2, P_self=0,
+Rprime=[5+(94+97sqrt(2))exp(21)]/14>0       (sigma=-1),
+Rprime=[-9-(186+197sqrt(2))exp(21)]/14<0   (sigma=+1).
+```
+
+These strict signs hold on actual initial intervals by smoothness.
+They refute universal monotonicity of the unmodified adaptive reserve.
+They do not refute a finite original-data allowance. In this fixture
+intrinsic production is initially zero: the test isolates the cost of
+parent replenishment, including the nonlinear weight's derivative.
+
+That coarse cost DOES have an original-data upper price for every
+smooth mean-zero periodic prefix. Kinetic energy gives
+
+```text
+|F|<=E0, |a|<=sqrt(2E0), g<=exp(3sqrt(2E0)/nu),
+gamma=3E0/nu, C0=sqrt(2)E0^(3/2),
+Rprime+2nu(L_parent+g L_w)<=g P_self+gamma R+C0.
+```
+
+For prescribed finite H and `E0>0`, the nonnegative horizon reserve
+
+```text
+R_hat(t)=exp(-gamma t)R(t)
+        +C0[exp(-gamma t)-exp(-gamma H)]/gamma, 0<=t<=H,
+R_hat_prime+2nu exp(-gamma t)(L_parent+g L_w)
+        <=exp(-gamma t)g P_self
+```
+
+pays all the displayed coarse feedback using the original data and H.
+It keeps the actual parent and spent reserve. The zero-energy flow is
+handled separately and is zero. No unknown future maximum appears in
+this allowance.
+
+The remaining obligation is a signed original-data price for
+`integral exp(-gamma t)g P_self`. If that were at most
+`B_self+theta*2nu integral exp(-gamma t)(L_parent+g L_w)`, with
+`theta<1` and finite original-data B_self, then both R(t) and the
+complete critical dissipation would have explicit prefix-uniform bounds.
+For example, setting
+`A0=R(0)+C0[1-exp(-gamma H)]/gamma+B_self` gives
+
+```text
+R(t)<=exp(gamma H)A0,
+2nu integral_0^S L dt<=exp(gamma H)A0/(1-theta), S<=H.
+```
+
+The classical enstrophy estimate
+`Zprime<=C L Z/nu`, with `Z=||grad u||_2^2`, would then supply
+the order-one control consumed by
+[`FourierTameContinuation`](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierTameContinuation.lean).
+This last physical-to-Fourier implication is analytic here; it is not
+a newly certified consumer.
+
+This is a PARTIAL coarse payment. On the invariant period-pi subspace,
+`u(t,x)=2v(4t,2x)` has `a=F=0`, `w=u` and `g=1`.
+Its intrinsic production is the entire uncontrolled NS production.
+The scale test therefore forbids presenting the remaining term as an
+easier arbitrary-data problem or iterating this coarse elimination as
+a complete proof. No original-data price for that term is proved.
+The existing signed pressure-history obligation remains open on both
+domains.
+
+`evolving_critical_history.py` checks the exact phase moments, interval
+constants, reserve algebra, full unforced feedback and pressure tangents,
+and the discounted allowance. The parabolic comparison, infinite-mode
+inequalities and actual-history conclusions above are analytic arguments,
+not Lean-certified PDE theorems.
+
+    python3 lean/navier-stokes/labs/evolving_critical_history.py

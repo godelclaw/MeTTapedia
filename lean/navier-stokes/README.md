@@ -176,6 +176,20 @@ not a counterexample to regularity or to the signed-history target. The
 argument is analytic with exact checks; it does not exclude nonlinear,
 evolving or more general original-data reserves.
 
+The [evolving critical-reserve test](labs/README.md#evolving-critical-reserves-must-prepay-actual-mixing)
+keeps the entire history. In an actual pressure-free unforced shear family,
+mixing makes the accumulated critical viscous cost exceed every fixed
+multiple of the initial critical mass. Subtracting the complete nonlinear
+production therefore gives a decreasing ledger that can become negative.
+An explicit nonnegative reserve repairs this within that family, at every
+finite amplitude, by prepaying the parent--receiver interaction from the
+joint initial data. For general mean-zero periodic flows, the complete
+parent equation yields an original-energy payment for one coarse parent's
+replenishment, including hidden phases. The receiver's intrinsic nonlinear
+production remains unpaid and contains the full NS problem on the
+scale-doubled subspace. These are analytic calculations with exact fixtures,
+not an arbitrary-data continuation bound or new Lean certification.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
