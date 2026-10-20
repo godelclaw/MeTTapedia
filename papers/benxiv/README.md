@@ -571,10 +571,12 @@ constants before volume and compatible Cartan roots. This magnitude bound
 leaves the sign and nonlinear finite-temperature relative error open.
 The exact diagonal propagator recursion also retains every gauge factor
 through arbitrary finite depth at nonzero coarse covariant modes. Its
-Gaussian Haar limit keeps the identity reference determinant explicit;
-the side-three calibration satisfies the nonzero-mode condition without
-numerical assumptions. The harmonic reference reduction and a uniform
-sign remain separate from nonlinear finite-temperature relative entropy.
+Gaussian Haar limit now has exact closed formulas for both the charged
+background and the harmonic identity reference. All four harmonic directions
+remain present, with exactly one factor `1/16` per integration step; no
+massless Maxwell mode is inverted. The side-three calibration satisfies the
+nonzero-mode condition without numerical assumptions. The determinant sign
+and nonlinear finite-temperature relative entropy remain open.
 Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite
