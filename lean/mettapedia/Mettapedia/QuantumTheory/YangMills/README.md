@@ -2218,6 +2218,24 @@ do not choose a Gaussian color convention, order background determinants,
 or prove nonlinear spatial covariance decay. The complete joint-history
 coordinate bound retains its earlier explicit depth dependence.
 
+[SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
+finite-temperature lower bound for the actual normalized generated free
+energy. At the identity reference, the complete classical history costs at
+most `(512+9*alpha/2)` times the sum of independent Haar noise potentials,
+uniformly in volume and depth. Every mismatch is paid by a telescoping
+bound. There are `m_j=49*(16^(j+1)-1)/15` free group variables per coarse
+site. For any `epsilon>0`, a positive single-SU(2) sublevel Haar mass gives
+the explicit `vacuumThreshold(alpha,epsilon,j)` before volume and retained
+field. Above it,
+`G/beta >= kappa(alpha)*S_coarse - epsilon*card(Site)`.
+A fixed curvature density `theta>0` therefore yields
+`G/beta >= kappa(alpha)*S_coarse/2` at the threshold with
+`epsilon=kappa(alpha)*theta/2`. The threshold depends on depth and density;
+the rate does not. The positive-density packet is instantiated with the
+existing nonzero homogeneous family of density at least `19/49152` at
+every volume. This additive error per site does not establish the
+curvature-relative entropy estimate for flat fields or isolated defects.
+
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The
 classical theorem, absolute cost and fixed-volume variational limit do

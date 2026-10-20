@@ -802,6 +802,17 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedStiffness.generatedConditional_inverse_le
 #check currentYangMillsAveragedStiffness_packet
 
+#check SU2WilsonAveragedPressure.historyPenalty_noise_upper
+#check SU2WilsonAveragedPressure.historyAction_noise_upper
+#check SU2WilsonAveragedPressure.noiseMultiplicity_eq
+#check SU2WilsonAveragedPressure.relativeDensity_one_lower
+#check SU2WilsonAveragedPressure.oneLink_pressure_le
+#check SU2WilsonAveragedPressure.reference_pressure_le
+#check SU2WilsonAveragedPressure.generatedFreeEnergy_lower_per_volume
+#check SU2WilsonAveragedPressure.generatedFreeEnergy_lower_of_density
+#check currentYangMillsAveragedPressure_packet
+#check currentYangMillsAveragedPositiveDensity_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
