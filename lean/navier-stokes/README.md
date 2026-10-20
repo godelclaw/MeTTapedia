@@ -281,6 +281,23 @@ An original-data payment for arbitrary mutually renewing parents remains
 open. The PDE family, uniform remainder and payment are analytic; the
 checker certifies their finite coefficients, with no new Lean declarations.
 
+The [generated circular-parent test](labs/README.md#generated-circular-parents-and-a-uniform-nash--fisher-price)
+now supplies a uniform Nash--Fisher spatial price, including a whole-space
+field version, and an identified first-return payment at every amplitude.
+An actual opposite-helicity superposition refutes its transfer to the
+merged covariance: the curvature cost cancels while generated pressure
+work adds. Two original helicity labels, transported under the same actual
+fluid with their cross-covariances retained, restore the first-return price
+for arbitrary finite shared-envelope carrier families. The labels are
+fixed at the original time; both channels and all physical interactions
+remain. A three-profile, one-sign counterexample then refutes the proposed
+universal pointwise extension even with initial spectral-spread payment.
+The remaining physical obligation is current helicity creation and its
+complete signed history, using the existing critical-sector consumer.
+A seed-free stock also supplies an integrable initialization on R3.
+These new functional, stochastic and PDE results are analytic with exact
+coefficient checks, not new Lean proofs.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
