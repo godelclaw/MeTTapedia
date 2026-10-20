@@ -6517,3 +6517,34 @@ python3 tools/fourcolor/classical/replay_family.py \
 
 The corresponding leaf gate is
 `lake build MettapediaFourColor.EvenWheelRepairAudit`.
+
+The geometric bridge now has an arbitrary-degree boundary theorem in
+`EvenWheelBoundaryReading`. The actual hub rotation constructs its petals.
+At each petal it reads the entire star, shares the final position with the
+next petal, and assigns every exterior neighbour to one joint interface.
+This completeness statement assumes every petal has degree at least five.
+Facial triangles and chorded four-cycles prove that the owned boundary
+positions are distinct, stay outside the core and are not adjacent to the
+hub. This generalizes the argument previously specialized to seven-wheel
+layouts; no injective port map is assumed.
+
+`EvenWheelNativeBoundary` supplies those short-cycle hypotheses from the
+native graph-backed minimal-counterexample theorems. A degree-six hub with
+two consecutive degree-five neighbours and four degree-six neighbours has
+ten actual distinct boundary positions. A degree-eight hub with eight
+degree-six neighbours has sixteen. Both use the same general proof.
+These are native recognition results, separate from the closed example
+colourings above. Extra edges between contracted hats, planar quotient
+admissibility and classical replacement remain open; no additional
+independent certificate is removed.
+
+The fifteen-root `EvenWheelBoundaryAudit` checks the common geometric
+dependencies and standard axioms, excluding the complete theorem, the
+retained P2 certificate set and original reducibility certificates.
+
+```sh
+python3 tools/fourcolor/classical/replay_family.py \
+  --reference lean/externals/fourcolor --mettapedia lean/mettapedia \
+  --package lean/fourcolor-classical --output REPLAY_OUTPUT \
+  --modules EvenWheelBoundaryReading EvenWheelNativeBoundary EvenWheelBoundaryAudit
+```
