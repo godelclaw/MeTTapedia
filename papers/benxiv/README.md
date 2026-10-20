@@ -706,10 +706,14 @@ is background independent, and a global stabilizer symmetry eliminates
 neutral–charged quadratic cross terms. The true product Lebesgue measure
 splits with no extra factor. Positive integrable neutral and charged factors
 therefore give the exact actual Haar tangent ratio as the complete charged
-ratio. The Fourier/Schur determinant dictionary remains open.
-Eventual nonnegative free energy requires
-`Ztan,J(V)<=Ztan,J(1)`; that sign has not been supplied. Identification with
-diagnostic matrices and volume-uniform relative finite-temperature errors
+ratio. The complete complex row matrix now retains the finest curl once
+and every intermediate mismatch. Its Gram matrix is positive definite with
+an explicit depth-dependent rate before volume and flat background.
+The exact complex Gaussian integral formula identifies the actual Haar
+free-energy limit with `log(det M_background.re)-log(det M_identity.re)`.
+A smaller background determinant would give actual negative free energies
+at arbitrarily large beta. Its sign, the Fourier/Schur identification with
+the diagnostic, and volume-uniform relative finite-temperature errors
 remain separate obligations.
 
 A reproducible Arb/Acb Gaussian calculation identifies a separate

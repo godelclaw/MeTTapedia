@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -87,11 +87,13 @@ polar correction is false.
 The attained classical minimum and the absolute generated cost inherit
 the extensive comparison. All-center normalizer thresholds can be chosen
 before volume at fixed depth. At every fixed finite depth and flat retained field,
-the actual coupled Haar tangent identifies the order-one free-energy limit with
-a ratio of genuine Hessian integrals; a positive depth-dependent Hessian
-bound precedes volume and flat holonomy. The identity-normalized comparison still needs
+the actual coupled Haar tangent identifies the order-one free-energy limit.
+On compatible constant Cartan backgrounds its neutral factor cancels, and
+Lean identifies the complete charged determinant ratio under the actual
+product Lebesgue measure. A positive depth-dependent Hessian bound precedes
+volume and flat holonomy. The identity-normalized comparison still needs
 volume-uniform relative entropy. A calibrated two-step Gaussian warning
-makes its sign and the remaining matrix dictionary substantive.
+makes the determinant sign and its remaining Fourier identification substantive.
 Spatial estimates under the new conditional laws, weak-to-strong entrance,
 all-order closure and continuum construction are separate further steps.
 Earlier extraction audits and numerical diagnostics remain in appendices.
@@ -2200,7 +2202,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2210,10 +2212,10 @@ log-determinant difference
  D_{2,64/3}=-0.0430305579389\ldots .
 \]
 The result is reproduced at $192$ and $256$ bits. The actual Haar tangent's
-neutral factor now cancels exactly, as proved below. Identification of the
-displayed Fourier/Schur coefficient is still required.
-If the separate two-step nonlinear Haar Laplace prefactor is identified
-with this Gaussian coefficient, the density ratio tends to $e^{-D}>1$. Since
+neutral factor cancels exactly, and its complete real-space determinant
+ratio is proved below. The displayed Fourier/Schur coefficient still needs
+to be identified with that determinant. If this equality is proved, the
+actual density ratio tends to $e^{-D}>1$. Since
 $S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
 at this calibration, despite the zero leading variational limit.
 The actual finite-depth Haar tangent is identified in
@@ -3058,9 +3060,10 @@ the complete charged restriction:
   E_{u_J^2}(a_J)+\alpha\sum_{i=1}^J
        \|a_{i-1}-Q_{u_i}a_i\|_2^2\right],\qquad a_0=0.
 \]
-Each $a_i$ is zero on its fixed tree links and retains every free amplitude;
-$Q_{u_i}$ is the derivative of the actual connector-anchored mean, not a
-fitted coupling. All earlier mismatch terms remain.
+Each $a_i$ is zero on its fixed tree links and retains every free amplitude.
+The actual connector derivative is proved zero on precisely these coordinates;
+$Q_{u_i}$ therefore equals the complete phased translate average here.
+All earlier mismatch terms remain.
 
 The neutral cancellation is now proved for the actual history. On
 torus-valued fluctuations, a compatible constant Cartan background cancels
@@ -3084,9 +3087,37 @@ Both factors are strictly positive and integrable for every $\alpha>0$.
 Thus the actual fixed-volume, fixed-depth free-energy limit is exactly
 $-\log(\mathcal Z^{\mathrm{ch}}_{J,V}/\mathcal Z^{\mathrm{ch}}_{J,1})$.
 This factorization concerns the genuine Gaussian tangent, not the full
-nonlinear cost on arbitrary mixed-color fields. The Fourier/Schur determinant
-dictionary, its sign and a uniform relative finite-temperature error remain
-separate obligations before using the diagnostic coefficient.
+nonlinear cost on arbitrary mixed-color fields.
+
+\paragraph{The complete actual determinant ratio.}
+\ymlean{SU2WilsonAveragedGaussian} constructs a complex row operator
+$R_{J,V}$ containing the finest phased plaquette curl exactly once and
+$\sqrt\alpha$ times every parent-child mismatch. With
+$M_{J,V}=R_{J,V}^*R_{J,V}$, Lean proves
+\[
+ Q^{\mathrm{ch}}_{J,V}(z)=\tfrac12\operatorname{Re}(z^*M_{J,V}z),
+ \qquad M_{J,V}>0.
+\]
+For $J=j+1$, its coordinate coercivity rate is
+$2\,\texttt{fixedNoiseRate}(\alpha,j)/\pi^2$, before volume and
+compatible flat background. This rate retains its dependence on depth;
+it is separate from the depth-uniform classical comparison.
+\ymprob{GaussianMatrixIntegral} proves the positive-Hermitian Gaussian
+ratio by transport of the actual real Haar measure under a complex linear
+map. The determinant after restriction to real scalars is
+$|\det_{\mathbb C}C|^2$; the common isotropic integral cancels.
+Consequently the actual full history satisfies
+\begin{equation}\label{eq:averaged-actual-determinant-ratio}
+ \frac{\mathcal Z_{J,V}}{\mathcal Z_{J,1}}
+   =\frac{\det M_{J,1}}{\det M_{J,V}},\qquad
+ \lim_{t\downarrow0}G_{J,t^{-2}}(V)
+   =\log\det M_{J,V}-\log\det M_{J,1}.
+\end{equation}
+Both determinants are positive real numbers. A strictly smaller background
+determinant would imply actual negative free energies at arbitrarily large
+$\beta$. The determinant ordering, the Fourier/Schur identification with
+the diagnostic, and a volume-uniform relative finite-temperature error
+remain separate obligations.
 
 The proof uses local chart regularity, the global chord majorant and the
 exact logarithmic Haar Jacobian. Near a flat reference history, the actual
@@ -3432,7 +3463,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3640bcfe6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/fe06420dd062979113566689ed7b0301a57615de/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{fe06420dd}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3466,7 +3497,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3622,7 +3653,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3691,9 +3722,14 @@ torus-valued fluctuations. \path{historyTangentPartition_color_factorization},
 \path{historyTangentPartition_ratio_charged} and
 \path{tendsto_generatedFreeEnergy_charged} identify the complete neutral
 cancellation in the actual Haar tangent ratio; both factors are positive
-and integrable.
+and integrable. \ymlean{SU2WilsonAveragedGaussian} constructs the full
+positive-definite Gram matrix and proves \path{historyTangentPartition_ratio_det},
+\path{tendsto_generatedFreeEnergy_det} and
+\path{frequently_negative_of_gramMatrix_det_lt}, using the exact Gaussian
+integral formula in \ymprob{GaussianMatrixIntegral}.
 These limits fix finite volume and depth first; the matching history
-packets do not supply that sign or a uniform finite-temperature error.
+packets do not supply the determinant ordering, its Fourier/Schur diagnostic
+identification, or a uniform finite-temperature error.
 \ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
 including all intermediate soft errors. \ymlean{SU2WilsonQuarticModes}
 proves \path{not_maxwell_upper_comparison}.
@@ -5145,7 +5181,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/3640bcfe618715a2ab5d2e447b140f3f7f6a839f/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/fe06420dd062979113566689ed7b0301a57615de/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
