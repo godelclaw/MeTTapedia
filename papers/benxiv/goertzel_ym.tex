@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{20 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2202,7 +2202,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2213,8 +2213,8 @@ log-determinant difference
 \]
 The result is reproduced at $192$ and $256$ bits. The actual Haar tangent's
 neutral factor cancels exactly, and its complete real-space determinant
-ratio is proved below. The displayed Fourier/Schur coefficient still needs
-to be identified with that determinant. If this equality is proved, the
+ratio and all-depth Schur elimination are proved below. The displayed
+coefficient still needs its recursive Fourier alias identification. If this equality is proved, the
 actual density ratio tends to $e^{-D}>1$. Since
 $S(V)=0$, that would obstruct an eventual nonnegative $G_{J,\beta}(V)$
 at this calibration, despite the zero leading variational limit.
@@ -3133,8 +3133,37 @@ Each cell matrix is positive definite at a rate preceding volume, momentum
 and compatible Cartan background. Haar uniqueness proves that the common
 positive finite Fourier measure factor cancels; it is not supplied as a
 Jacobian hypothesis. The normalized one-step free-energy limit contains
-exactly this determinant product. The numerical warning is a two-step
-calculation: its recursive Schur factors still require identification.
+exactly this determinant product.
+
+\paragraph{Exact all-depth Schur elimination.}
+\ymlean{SU2WilsonAveragedSchur} carries an arbitrary generated finest
+precision $A$ with all older mismatch penalties. Write $E$ for extension
+of the actual free coordinates and $Q$ for the ordered translate block
+restricted to them. The finest conditional precision and generated link
+action are
+\[
+ H=E^*AE+\alpha Q^*Q,\qquad
+ K=\alpha I-\alpha^2QH^{-1}Q^*.
+\]
+If $F$ extracts the older finest field and $P$ contains all older mismatch
+rows, exact elimination leaves $F^*KF+\alpha P^*P$. The full history
+precision factors as
+\[
+ \det M_{\mathrm{history}}
+   =\det H\,\det(F^*KF+\alpha P^*P).
+\]
+Both remaining and conditional precisions inherit positivity. Iterating
+this identity from the actual finest Maxwell action gives
+\path{chargedDeterminant}, retaining every conditional determinant at its
+changing volume. No bare Maxwell action is inserted at intermediate
+levels. \path{tendsto_generatedFreeEnergy_schur} identifies the actual
+fixed-volume Haar limit with the log ratio of these complete products.
+The reusable \ymprob{GaussianSchurComplement} also proves exact
+factorization of the genuine Gaussian integral into its conditional and
+Schur integrals, with their full normalizations.
+The numerical warning is a two-step calculation: its recursive Fourier
+alias identification, the determinant sign and uniform relative
+finite-temperature control remain open.
 
 The proof uses local chart regularity, the global chord majorant and the
 exact logarithmic Haar Jacobian. Near a flat reference history, the actual
@@ -3480,7 +3509,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/9e9112ce6259624cd1bf2d606e629133bb96a3d0/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{9e9112ce6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/3b2eb0071c444c985e21ede1fccfef0289af2850/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{3b2eb0071}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3514,7 +3543,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -3670,7 +3699,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -3748,9 +3777,15 @@ integral formula in \ymprob{GaussianMatrixIntegral}.
 product in \path{chargedPartition_ratio_cellDet} and
 \path{chargedPartition_ratio_momentumDet}; \path{momentumEquiv} enumerates
 every character. Its inverse transform and Parseval identify the complete
-actual quadratic form. These limits fix finite volume and depth first;
-the matching packets do not supply the multi-step Schur identification,
-the determinant ordering, or a uniform finite-temperature error.
+actual quadratic form. \ymlean{SU2WilsonAveragedSchur} proves
+\path{historyPrecision_succ_blocks}, \path{det_historyPrecision} and
+\path{tendsto_generatedFreeEnergy_schur}: exact all-depth elimination
+retains every generated precision and conditional determinant. Its
+\path{historyPrecision_eliminated_posDef} proves inherited positivity.
+\ymprob{GaussianSchurComplement} proves \path{partition_fromBlocks}
+for the genuine complex Gaussian integral. These limits fix finite volume
+and depth first; the matching packets do not supply the recursive Fourier
+alias identification, determinant ordering or a uniform finite-temperature error.
 \ymlean{MaxwellAveragedSoft} proves \path{actual_color_history_coercivity},
 including all intermediate soft errors. \ymlean{SU2WilsonQuarticModes}
 proves \path{not_maxwell_upper_comparison}.
@@ -5202,7 +5237,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/9e9112ce6259624cd1bf2d606e629133bb96a3d0/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/3b2eb0071c444c985e21ede1fccfef0289af2850/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

@@ -715,7 +715,11 @@ A smaller background determinant would give actual negative free energies
 at arbitrarily large beta. The complete one-step Fourier reduction now
 identifies exactly 49 free directions per cell, every torus momentum and
 the full product of positive cell determinant ratios. Its common Fourier
-Haar factor is proved to cancel. The multi-step Schur identification with
+Haar factor is proved to cancel. Exact all-depth Schur elimination now
+retains every generated precision and conditional determinant at its
+changing volume, with inherited positivity. The actual Haar limit uses
+this full product; the genuine Gaussian integrals factor with their
+conditional normalizations. Recursive Fourier alias identification with
 the diagnostic, the determinant sign and volume-uniform relative
 finite-temperature errors remain separate obligations.
 
