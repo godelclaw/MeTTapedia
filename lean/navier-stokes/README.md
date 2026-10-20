@@ -310,6 +310,17 @@ discount passes the simultaneous-growth initial check only. These are
 analytic identities and local PDE arguments with exact finite checks, not new Lean
 or arbitrary-data payment theorems.
 
+The [tangent-payment audit](labs/README.md#tangent-work-paid-regimes-and-the-remaining-concentration-cost)
+now bounds the full candidate work for arbitrary current fluid states,
+retaining the relation between its two derivative weights. It pays the
+small-critical-norm basin and a complete pressure-free calibration from
+original data. Positive cost requires a joint high-enstrophy/high-speed
+norm regime. The absolute Sobolev bootstrap cannot close for large initial
+critical norm at any proposed enstrophy threshold; increasing the energy
+discount does not fix that implication. The signed physical history price
+remains open. These new estimates and PDE consequences are analytic with
+exact finite checks, not new Lean proofs.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

@@ -81472,3 +81472,243 @@ local PDE intervals and the continuation adapter remain analytic and
 self-reviewed. No new Lean declaration or axiom changes.
 
     python3 lean/navier-stokes/labs/current_spectrum_renewal.py
+
+## Tangent work, paid regimes and the remaining concentration cost
+
+[`tangent_payment_audit.py`](tangent_payment_audit.py) audits whether the
+complete actual-tangent reserve CSR10--CSR13 can be paid by absolute norm
+estimates. It supplies uniform arbitrary-fluid work bounds, preserves
+the correlation between the two derivative weights, and pays a complete
+pressure-free calibration. Its end-to-end absolute-estimate bootstrap
+fails for large initial critical norm. The signed arbitrary-data price
+CSR13 remains open; the estimates below do not close the regularity proof.
+
+These are analytic adaptations of the usual Sobolev, interpolation,
+Young and energy estimates. Exact checks cover their scalar constants
+and three complete physical fields with actual pressure. They are not
+new Lean-certified functional inequalities or arbitrary-data payments.
+The existing formal continuation consumers remain unchanged.
+
+### The actual tangent has an explicit signed work tensor
+
+Keep `a=u_t`, `zeta=||Lambda^(-1/2)a||2^2`,
+`D_a=||Lambda^(1/2)a||2^2` and
+`T_a=2<Lambda^(-1)a,DN(u)[a]>` from CSR8. Let
+`v=Lambda^(-1)a`. Actual incompressibility and integration by parts give
+
+```text
+T_a=4 integral u^T symgrad(v) a.                         (CSR14)
+```
+
+Both transport and deformation contribute. The pressure derivative drops
+only from its pairing with the solenoidal v; no pressure is removed from
+the evolving fluid. On R3 the stated Sobolev products justify the boundary
+limit, or one may approximate by smooth solenoidal fields first.
+The complete signed tensor is still used in CSR12. The absolute estimates
+below are a baseline for testing whether the proposed payment closes.
+
+Fix a domain Sobolev constant S>=1, with
+`||f||6<=S||Lambda f||2`. On the torus f is mean zero.
+Interpolating `Lambda^(-z)` between the L2 and L6 bounds gives
+`||f||3<=sqrt(S)||Lambda^(1/2)f||2`.
+Since `||grad v||2=||a||2` and
+`||a||2<=zeta^(1/4)D_a^(1/4)`, CSR14 gives
+
+```text
+|T_a|<=4S^(3/2) Z^(1/2) zeta^(1/4) D_a^(3/4),
+T_a<=nu D_a+27S^6 Z^2 zeta/nu^3.                        (CSR15)
+```
+
+The exact Young constant follows from the nonnegative polynomial
+
+```text
+nu x^4-b x^3+27b^4/(256nu^3)
+ =(4nu x-3b)^2(16nu^2x^2+8nu b x+3b^2)/(256nu^3).
+```
+
+For `U=||u||infinity` the same tensor instead gives
+`|T_a|<=4U sqrt(zeta D_a)`, hence
+`T_a<=nu D_a+4U^2 zeta/nu`.
+These bounds retain arbitrary coupled parents; none assumes a reference
+flow, preserved symmetry, independent channels or small amplitude.
+
+### The two weights must remain coupled
+
+For the SAME Q and fixed alpha from CSR10--CSR11, direct differentiation
+retains the useful nonnegative remainder
+
+```text
+qM M+qa zeta=Q,
+qM M-qa zeta=M(alpha M-3zeta)^2/(zeta+alpha M)^2>=0.      (CSR16)
+```
+
+Thus `qa zeta<=Q/2`. Estimating each weight by its separate maximum loses
+this relation. The physical critical flux obeys
+`Pcrit<=2UZ` and `Z^2<=ML`; Young's inequality gives
+`Pcrit-nu L<=U^2 M/nu`. Combined with CSR15--CSR16, the FULL defect satisfies
+
+```text
+F<=[5U^2/(2nu)-kappa Z]Q.                               (CSR17)
+```
+
+Here kappa may be any fixed nonnegative original coefficient; the selected
+candidate uses `kappa=2^36 Z0/nu^3`. No future speed bound has been proved
+for general data. Integrating the unknown U would merely give another
+conditional continuation estimate.
+
+There is a complementary bound. Put `s=S^(3/2)sqrt(M)/nu`.
+If `s<=1/3`, the exact factorization
+
+```text
+27s^4+2s-1=(3s-1)(9s^3+3s^2+s+1)<=0
+```
+
+and CSR16 yield `F<=-kappa ZQ<=0`.
+For `s>=1/3`, use
+`Pcrit-nu L<=S^3Z^2/nu` in place of the amplitude bound. Then
+`nu^2/(S^3M)<=9` and
+`9qM M+27qa zeta<=18Q`. Consequently
+
+```text
+M<=nu^2/(9S^3)       ==> F<=-kappa ZQ<=0,
+M>=nu^2/(9S^3)       ==> F<=[18S^6Z^2/nu^3-kappa Z]Q.    (CSR18)
+```
+
+The small-M basin is invariant: its actual physical balance has
+`Mprime+2nu L=Pcrit<=2nu L/3` at that threshold. The corrected stock
+therefore stays paid after entry, including all tangent interactions.
+This is the known critical smallness branch, not a restriction placed
+on arbitrary initial data.
+
+Positive defect can occur only when ALL THREE necessary conditions hold:
+
+```text
+M>nu^2/(9S^3),
+Z>kappa nu^3/(18S^6),
+U^2>(2nu kappa/5)Z.                                    (CSR19)
+```
+
+These are necessary conditions for positive F, not sufficient conditions
+for singularity. The norms need not be concentrated at the same spatial
+point. Full u,a and their signed correlations remain necessary; this is
+not a closed scalar model. All earlier negative expenditure is retained
+in CSR13.
+
+### A complete original-data payment in the pressure-free calibration
+
+If the ACTUAL pressure gradient vanishes on an entire supplied prefix,
+then
+
+```text
+(partial_t+u.grad-nu Delta)|u|^2=-2nu|grad u|^2<=0,
+U(t)<=U0, gamma=5U0^2/(2nu).
+```
+
+The comparison principle applies on either domain in the stated smooth
+Sobolev class. The actual unforced energy discount and CSR17 give
+
+```text
+(exp(-gamma t)R)' +nu exp(-gamma t)weight(qM L+qa D_a)<=0,
+M(t)+nu integral_0^t L<=exp(gamma H)R0,
+integral_0^t weight F<=[exp(gamma H)-1]R0.               (CSR20)
+```
+
+The last allowance is finite from the ORIGINAL datum, nu and H. The
+stock and spent resources are carried through every joining time.
+This pays the complete tangent criterion at arbitrary finite amplitude
+in this class, including the accepted unforced triangular mixing flows.
+Their regularity was already known; this is a calibration, not new
+arbitrary-data coverage or completion of the history gate.
+
+The condition is `grad p=0` THROUGHOUT the history. The genuine cyclic
+fixture has p(0)=0 but immediately generates a nonzero pressure derivative
+with eight modes. It is not covered by declaring its initial pressure
+zero. Those generated pressure interactions remain in the main problem.
+
+### The absolute enstrophy bootstrap cannot close for large data
+
+To test whether increasing the energy discount repairs the remaining
+price, fix an enstrophy factor Gamma>=1 BEFORE the future and consider
+
+```text
+kappa_Gamma=32S^6 Gamma Z0/nu^3.                         (CSR21)
+```
+
+This is a comparison family for auditing that strategy; it does not
+replace the selected coefficient by a future enstrophy maximum.
+If `Z<=Gamma Z0` throughout a prefix, CSR18 pays F with strict margin.
+The small-M times need no cap. Thus the corresponding original stock
+satisfies `M(t)+nu integral L<=R0` on that prefix.
+
+The ALREADY established analytic consumer (495) then gives only
+
+```text
+Z(t)<=Z_est=Z0 exp[27S^6 R0^2/(16nu^4)],
+R0=Q0 exp[c E0Z0/(2nu^4)], c=kappa nu^3/Z0.              (CSR22)
+```
+
+Closing this bootstrap by the same estimates would require
+`log Gamma>27S^6(Q0/nu^2)^2 exp[c E0Z0/nu^4]/16`.
+For EVERY datum with `M0>=nu^2`, EVERY Gamma>=1 and EVERY
+`c>=18S^6 Gamma`, that condition is impossible. Indeed,
+`Q0>=M0`, `M0^2<=E0Z0` and S>=1 make its right side at least
+
+```text
+(27/16)exp(18Gamma)>(27/16)(1+18Gamma)>Gamma-1>=log Gamma.
+```
+
+This remains true using the EXACT initial Q0, without the upper estimate
+Q0<=3M0. Choosing a larger coefficient worsens the estimated ceiling.
+It is a failure of THIS PROOF IMPLICATION, not a lower bound on the actual
+Z or evidence of blowup. The signed candidate and regularity are not
+refuted. This absolute-estimate strategy does not close the large-data
+price, so its constants or conditional theorem are not the next
+formalization target.
+
+A universal fixed cap is also false on actual regular flows. Reuse the
+complete mixing estimate in
+[Evolving critical reserves must prepay actual mixing](#evolving-critical-reserves-must-prepay-actual-mixing)
+and `evolving_critical_history.py`. On the fixed torus, for b=a its
+initial resources satisfy `E0=M0=Z0=a^2`. For any prescribed finite
+Gamma>=1,nu,H>0 set
+
+```text
+z=2^10(Gamma+1)+1+1/(nu H), a=nu z^3,
+I=[1/(16nu z^2),1/(8nu z^2)] subset(0,H).
+```
+
+The accepted ACTUAL PDE comparison gives
+
+```text
+Z(t)/Z0>=z^2/2^18>Gamma throughout I.                    (CSR23)
+```
+
+There is no mode truncation, new forcing or assumed singularity here.
+These are globally regular pressure-free flows and CSR20 pays their
+complete history. High enstrophy amplification alone is therefore not
+the unpaid geometric mechanism. Crossing a cap ends that estimate;
+assigning a new cap and a fresh initial reserve would not prove the history
+payment. A data-dependent cap still needs an independent proof; taking a
+maximum from the unknown future is circular.
+
+### Remaining physical obligation
+
+CSR13 still needs one finite original-data payment. Outside CSR19 the
+candidate has no positive differential defect. Inside that necessary
+norm regime, separate absolute estimates retain Z^2 or the unknown U^2
+history. The kinetic law pays integral Z, not integral Z^2. Neither short
+duration nor increasing a constant supplies the missing signed estimate.
+The next attack must retain the action difference Y-zeta and the actual
+geometry of `T_a=4 integral u^T symgrad(Lambda^-1 a)a`, including internal
+pressure, joint spatial locations, phase and changing scales. Remote
+inactive fluid or a large global norm is not a demonstrated local renewal.
+
+The estimates use actual NS transport/deformation, but their norm versions
+have analogues in energy-conserving averaged models. They do not, by
+themselves, pass the Tao-model filter as a regularity mechanism.
+The controlled residual from CSR8--CSR9 and actual initial tangent
+compatibility remain mandatory. The fixed-periodic scale-doubled subspace
+still contains full NS. No new reduction or full-history bound for the
+remaining regime is claimed.
+
+    python3 lean/navier-stokes/labs/tangent_payment_audit.py
