@@ -365,6 +365,21 @@ bank's nonnegative initial stock. This is not a refutation of other reserves
 or regularity. The new payment and PDE examples are analytic, with exact
 algebra and active-scale checks; no new Lean declarations are claimed.
 
+The [annular reconstruction test](labs/README.md#annular-payments-do-not-give-a-uniform-instantaneous-critical-reconstruction)
+checks the next proposed extension: summing banks assigned to the actual
+energy at each scale. Their initial sum is finite, and their exact evolution
+retains physical energy influx from other scales. But that sum has no uniform
+comparison with the critical norm, even during actual critical-norm growth
+in genuinely three-dimensional unforced flows. A repair that keeps the sign
+of parent growth passes one example and fails another. Physical NS dilation
+also defeats a fixed energy correction to this instantaneous comparison.
+The examples retain canonical pressure and generated motion; total kinetic
+energy decreases. They refute the stated datum-independent reconstruction,
+not a full-datum history bound, the existing reserve with its explicit
+critical term, or regularity. A high-frequency packet also increases the
+critical norm through transfers inside one band while its net band-energy
+influx is zero. The complete signed fine-history price remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

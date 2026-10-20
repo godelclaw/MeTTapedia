@@ -82613,3 +82613,258 @@ rational maxima enclosures and shear coefficients. No new Lean declarations
 or axioms are added. The arbitrary-data fine/critical payment remains OPEN.
 
     python3 lean/navier-stokes/labs/joint_caloric_bank.py
+
+## Annular payments do not give a uniform instantaneous critical reconstruction
+
+`annular_bank_reconstruction.py` tests an extension of JCB1--JCB8 to
+arbitrarily fine resolutions. The initial sum of scale-local banks is
+finite, but a proposed uniform reconstruction of critical mass fails on
+actual three-dimensional unforced NS histories, even where that mass
+grows. A sign-sensitive repair preserves the coarse payment and fails
+the same reconstruction test. These are analytic counterexamples with
+exact Fourier, pressure and scalar checks, not new Lean certificates.
+
+Triadic transfer is classical; see
+[Waleffe's analysis](https://web.stanford.edu/group/ctr/ResBriefs/1991/05_WALEFFE.pdf).
+The fixtures here retain the full physical nonlinearity and generated
+pressure modes. No closed three-mode evolution or statistical transfer
+principle is substituted for the actual NS equation.
+
+### The proposed all-scale stock and its actual influx
+
+For original k0>0 let P_j select r_j<=|xi|<2r_j, r_j=2^j k0, j>=0.
+Use the same full u,a=u_t and N,DN as CAL1 and JCB2, before projection.
+Set
+
+```text
+delta_j=1/(4r_j^2), C_j=17r_j/(2sqrt(e)),
+E_j=||P_j u||2^2, Z_j=||Lambda P_j u||2^2,
+G_j=<P_j u,P_j N(u)>,
+A_j=sup_(tau>=delta_j) Phi_(tau,j),
+Bank_j=C_j E_j-A_j, S_bank=sum_j Bank_j.
+```
+
+Here Phi uses the actual P_j a, including sources created by other bands.
+The earlier spectral proof gives
+
+```text
+0<=Bank_j<=C_j E_j,
+0<=S_bank<=17/(2sqrt(e))*M_hi,
+E_j'=-2nu Z_j+2G_j,
+Bank_j'+q_j=2C_jG_j-D_j, D_j>=0.                (ABR1)
+```
+
+q_j is the maximum of the COMPLETE joint N_Phi over all active lags;
+D_j is the same nonnegative heat/branch margin as JCB5. Initial storage
+is finite from the original critical norm. The influx 2C_jG_j is essential:
+the band is part of the same fluid and is not independently unforced.
+
+The tested uniform reconstruction is a fixed c>0 with S_bank>=c M_hi
+uniformly in the admitted current data, possibly restricted to actual
+M'>0. A fixed low-energy correction is also tested below. These are
+instantaneous, datum-independent comparisons. A full-datum weight or a
+comparison proved uniformly along one datum's complete histories is a
+different, open possibility.
+
+### A small actual three-dimensional family
+
+Use the normalized 2pi-periodic torus, k0=1, any fixed nu>0 and dyadic
+m=2^n. Put epsilon=1/m, A=4nu m^3 and phase sigma in {-1,1}. Define
+
+```text
+u_sigma=A e2 sin x
+        +epsilon A e1 sin(3y)
+        +sigma epsilon A(3e1+e2)sin(x-3y)
+        +epsilon^2 A e1 sin(8z).                (ABR2)
+```
+
+These are real, smooth, mean-zero divergence-free data with frequency
+rank three. They start an actual local unforced NS solution. In the
+dominant band [1,2), the FULL projected nonlinearity and tangent are
+
+```text
+N_dom=-sigma epsilon^2 A^2 e2 sin x/2,
+a_dom=-nu(1+2sigma m)u_dom.                     (ABR3)
+```
+
+The checker verifies every pair of the four initial waves. Only the
+3y and x-3y pair contributes to this band. Its pressure projection is
+included; all other pair outputs are kept in the surrounding bands.
+For both phases, the full canonical pressure time jets have 12 and 50
+nonzero modes. The velocity and its first two actual time derivatives
+have 8, 22 and 60 modes. Although u3=a3=0 initially, the second time
+derivative has 20 nonzero vertical modes: the geometry is already
+changing. Future Fourier support is not assumed finite or unchanged.
+
+Let g=epsilon^2 A^3/4. Exact physical transfers satisfy
+
+```text
+G_0=-sigma g, G_1=sigma g, G_3=0,
+sum_j G_j=0,
+P_crit=2<Lambda u,N(u)>=2sigma g(26-8sqrt(10)),
+M'=P_crit-2nu L, E'=-2nu Z<0.                  (ABR4)
+```
+
+The initial spectral energies of u are identical in the two phases.
+For sigma=1 and m>=16, M'>0. For sigma=-1, M'<0. Reversing one shared
+phase changes the actual direction of critical transfer. This does not
+assert that pressure or temporal-action data are identical.
+
+### The unsigned banks miss critical mass during growth
+
+In the dominant band all current u and a have frequency one. Thus the
+entire auxiliary heat maximum is explicit. With M_dom=A^2/2,
+
+```text
+Bank_dom=8M_dom/sqrt(e) /[(1+2sigma m)^2+1].      (ABR5)
+```
+
+The other occupied band energies are E_1=11A^2/(2m^2) and
+E_3=A^2/(2m^4). Using Bank_j<=C_jE_j and M>=M_dom gives
+
+```text
+S_bank/M
+ <=[8/((1+2sigma m)^2+1)+187/m^2+68/m^4]/sqrt(e)
+ <=263/m^2.                                    (ABR6)
+```
+
+Consequently no fixed positive reconstruction constant survives as
+m increases, including on the growing sigma=1 branch. At m=256 the
+upper bound is 263/65536<1/200. Total kinetic energy decreases at the
+same time. Initially empty bands contribute zero initial bank by the
+continuous definition, but their nonzero NS sources are retained and
+start generating motion. They are not removed from the dynamics.
+
+The all-m statements follow from explicit formulas
+
+```text
+M=(A^2/2)[1+(3+10sqrt(10))/m^2+8/m^4],
+L=(A^2/2)[1+(27+100sqrt(10))/m^2+512/m^4]
+```
+
+and rational bounds on sqrt(10). The positive-growth lower polynomial,
+after m=n+16, has positive coefficients. This certifies an unbounded
+family rather than extrapolating from one numerical ratio.
+
+### Retaining the sign repairs one witness, not reconstruction
+
+The old projection squares its temporal correlation C. A natural repair
+keeps only its growing orientation:
+
+```text
+B_positive=(C_positive)^2/d
+ =max_(eta>=0)(2eta C-eta^2d),
+Phi_positive=M_tau/2+8B_positive.
+```
+
+Its first derivatives match at C=0, so there is no first-order corner
+cost. On both sign branches it obeys the same JCB1 heat bound and ABR1
+bank law, with the full actual influx. For the forward sigma=1 witness,
+C_dom<0 and this repaired dominant bank is exactly
+8M_dom/sqrt(e). It retains the resource in the rapidly decaying parent.
+
+To test the repair, use the inverse sigma=-1 base and add B F(mx),
+B=nu m^2, where the previously checked full three-dimensional field is
+
+```text
+F=(sin z, sin(3x)+sin z, sin(4y)-sin(3x+4y)).
+```
+
+All parents and cross interactions remain in N(u) and DN(u)[a]. The
+complete combined time jets have 16, 98 and 488 velocity modes, with
+32 and 308 pressure modes. The dominant-band identity ABR3 remains
+exact: no new source there has been discarded. Its C_dom>0, so the
+repaired stock there is identical to the old small stock.
+
+The packet adds M_packet=7nu^2m^5, L_packet=109nu^2m^7 and
+P_packet=2nu^3m^8. For m>=256 the full actual M'>0. Yet every other
+repaired bank is at most its own C_jE_j, yielding
+
+```text
+S_bank,positive/M<=263/m^2+119/(16m) ->0.         (ABR7)
+```
+
+At m=256 this bound is 2167/65536<1/20. Thus even the restriction to
+growing critical mass does not restore uniform reconstruction.
+
+There is a further observation failure. Within the packet, energy moves
+from |k|=4m to |k|=5m, inside ONE dyadic band. Its net kinetic influx
+in every band is zero, while P_packet>0. In the combined field,
+sum_j 2C_jG_j<0 although the true P_crit and M' are positive. Comparable
+positive quadratic measurements need not have comparable SIGNED nonlinear
+rates. The complete q_j retains spectral moments and joint correlations;
+replacing it by band energies and influxes would change the physical cost.
+
+### A fixed energy correction does not rescue the uniform comparison
+
+Use an actual fixed-period NS dilation
+u_lambda(x,t)=lambda u(lambda x,lambda^2t), lambda=2^r. It retains full
+physical N and DN. Bands shift by r, their heat lags scale by lambda^-2,
+and for either projection choice
+
+```text
+M_lambda=lambda^3 M, E_lambda=lambda^2 E,
+S_bank,lambda=lambda^3 S_bank,
+M_lambda'=lambda^5 M'.                          (ABR8)
+```
+
+These are the FIXED normalized torus scalings, not the whole-space norm
+scalings. Since E<=M at k0=1, adding E contributes at most 1/lambda to
+the reconstruction ratio. Take lambda=m^2. The two respective upper
+bounds become 264/m^2 and 264/m^2+119/(16m). At m=256 they are
+33/8192<1/200 and 271/8192<1/20. Any fixed finite multiple of E is
+handled by choosing a still larger dyadic dilation.
+
+The checker verifies the complete nonlinear, tangent and generated-parent
+equations under this operation, together with the norm and growth scalings.
+The operation still contains full periodic NS and is not a strict reduction.
+
+These counterexamples refute UNWEIGHTED datum-independent instantaneous
+reconstruction at the fixed cutoff. They do not refute a prefactor or
+cutoff chosen from the full original datum, a comparison proved through
+its complete actual history,
+or the existing energy-discounted J_plus with its explicit critical term.
+The initial resources grow with m. No singularity, indefinitely renewed
+cascade or failure of arbitrary-data regularity is constructed.
+
+### The justified consumer retains an explicit critical term
+
+For either bank choice a coercive repair is
+
+```text
+J_ann=M_hi/2+S_bank+k0E>=M_full/2,
+J_ann(0)<=[1/2+17/(2sqrt(e))]M0+k0E0.
+```
+
+It fixes the failed comparison. Its FULL physical bill, however, is
+
+```text
+D+(weight J_ann)+nu weight L_full=weight F_ann,
+F_ann=P_hi/2+2sum_j C_jG_j-sum_j q_j-sum_j D_j
+      -nu(2k0Z_full-L_low)-kappa0Z_full J_ann.    (ABR9)
+```
+
+Every band uses the same full u,a, original parameters and prior credit.
+The finite-band identities are exact. On each compact smooth prefix,
+the moment-derivative bounds and the available Sobolev regularity give
+absolute summability of these rates, justifying the infinite-band limit.
+Such local regularity justifies an identity; it is not used as an
+original-data bound on the unknown future.
+
+A finite original-data B_ann0 paying ABR9 uniformly on every available
+same-datum prefix in both domains would give
+M+nu integral L<=2(R_ann(0)+B_ann0) and reach the same analytic (495)
+and certified H1 consumers. That payment remains OPEN.
+Coercivity repair alone does not establish it. No equivalence to the
+unpaid JCB8 price is asserted, and J_plus/F_fine remains the existing
+global target. The surviving task is a joint history estimate retaining
+actual critical growth, inter-band influx and within-band deformation.
+
+All actual local intervals, functional upper bounds, band limits and
+reconstruction counterexamples here are analytic and self-reviewed.
+The checker certifies finite Fourier/pressure coefficients, scalar
+projection identities, norm scalings and rational inequalities. No new
+Lean declarations or axioms are added. The arbitrary-data global theorem
+on both domains remains open.
+
+    python3 lean/navier-stokes/labs/annular_bank_reconstruction.py
