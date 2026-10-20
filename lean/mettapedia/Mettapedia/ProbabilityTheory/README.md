@@ -51,6 +51,7 @@ being a slogan and becomes a checked theorem.
 | Optimal transport / Markov category | `OptimalTransport/` (1), `MarkovCategory/` (1) | transport and categorical views of probabilistic maps |
 | Log-concave fluctuations | `LogConcave.lean` | interval Brascamp–Lieb, exact Schur marginalization, finite-box induction, and dimension-independent variance bounds on products of Euclidean balls |
 | Complex Gaussian matrix integrals | `GaussianMatrixIntegral.lean` | exact positive-Hermitian Gaussian integral ratios on finite complex product Lebesgue space, proved by real Haar transport and restriction of scalars |
+| Gaussian elimination | `GaussianSchurComplement.lean` | positivity and exact product-Lebesgue factorization under Hermitian Schur elimination, including every conditional normalization |
 | Event conditioning | `ConditionalMoments.lean` | exact expectation and covariance decompositions, with original event probabilities and conditional-mean terms, including null events |
 | Distributions & structures | `Distributions/` (2), `Structures/` (1), `Common/` (6), `Foundations/` (1) | shared building blocks (e.g. valuations, common foundations) |
 | Bridges & unification | `MeasureBridge.lean`, `Unified.lean`, `UnifiedProbabilityBridge.lean`, `CommonFoundations.lean`, `AssociativityTheorem.lean`, `FiniteMeasureSupport.lean`, `Basic.lean` | ties the strands to Mathlib measure theory and to one another |

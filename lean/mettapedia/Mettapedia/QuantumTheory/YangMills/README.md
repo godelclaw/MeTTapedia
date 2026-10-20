@@ -2165,7 +2165,20 @@ flat background. A common positive finite Haar scalar is proved to cancel,
 so the actual tangent ratio equals the full product of cell determinant
 ratios. `momentumEquiv` identifies all characters with the torus momenta.
 The nonlinear one-step free-energy limit has exactly this product. The
-multi-step Schur factors and the determinant comparison remain open.
+Fourier alias identification of the multi-step recursion and the determinant comparison remain open.
+
+[SU2WilsonAveragedSchur.lean](SU2WilsonAveragedSchur.lean) proves exact
+all-depth Schur elimination of the actual charged Wilson Gram matrix.
+The finest action starts as Maxwell; subsequent eliminations carry the
+generated link precision `alpha I-alpha^2 Q H^{-1} Q*`, keeping all older
+mismatch penalties. Both conditional and remaining history precisions
+inherit positivity. The full determinant is the complete product of all
+conditional determinants, at their changing volumes. The actual Haar
+free-energy limit uses this product at every fixed finite volume and
+depth. The reusable `GaussianSchurComplement.partition_fromBlocks`
+factors the genuine Gaussian integral, including its conditional
+normalization. No Fourier alias identification, determinant ordering or
+uniform finite-beta relative error is assumed or proved by this algebra.
 
 The identity-normalized generated free energy still needs a relative
 Haar-entropy estimate with a coupling threshold before volume. The

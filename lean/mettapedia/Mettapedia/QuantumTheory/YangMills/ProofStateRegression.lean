@@ -765,6 +765,17 @@ theorem small_field_node_checked_regression :
 #check SU2WilsonAveragedFourier.tendsto_generatedFreeEnergy_cellDet
 #check currentYangMillsAveragedFourier_packet
 
+#check Mettapedia.ProbabilityTheory.GaussianSchurComplement.schur_posDef
+#check Mettapedia.ProbabilityTheory.GaussianSchurComplement.partition_fromBlocks
+#check SU2WilsonAveragedSchur.gramMatrix_eq_historyPrecision
+#check SU2WilsonAveragedSchur.historyPrecision_succ_blocks
+#check SU2WilsonAveragedSchur.historyPrecision_eliminated_posDef
+#check SU2WilsonAveragedSchur.det_historyPrecision
+#check SU2WilsonAveragedSchur.det_gramMatrix
+#check SU2WilsonAveragedSchur.tendsto_generatedFreeEnergy_schur
+#check SU2WilsonAveragedSchur.frequently_negative_of_chargedDeterminant_lt
+#check currentYangMillsAveragedSchur_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory
