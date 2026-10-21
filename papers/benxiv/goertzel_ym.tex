@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2389,6 +2389,59 @@ This is regional, conditioned control. It gives no bound on bad-region
 activities, their interfaces, full-law spatial decay or the signed
 identity-relative entropy. The global chart-mass obstruction still applies.
 
+\paragraph{Quiet-collar tails under the full regional Haar law.}
+The normalized history cost is exactly the sum of its finest Wilson
+plaquettes and all relative normalized-kernel factors. Their supports have
+size at most $33$; each free coordinate meets at most $67$ factors.
+Let $\Gamma(S)$ be $S$ together with every support touching $S$. Then
+$|\Gamma(S)|\leq2212|S|$, before volume and depth. Exterior fields agreeing
+on $\Gamma(S)\setminus S$ give exactly the same normalized conditional
+law on $S$. Outside-only costs cancel only after normalization.
+This also localizes Theorem~\ref{thm:averaged-smallfield-variance}: its frozen
+exterior smallness is needed only on that collar, with arbitrary remote
+fields, for an original plaquette whose support touches $S$.
+
+Write $v(u)=1-\operatorname{scal}(u)$ for the deviation of a rooted group
+coordinate, and $\nu_{S,\xi}$ for its actual conditional law with exterior
+$\xi$. Its selected coordinates now use full Haar measure.
+
+\begin{theorem}[Regional fluctuation tail with a quiet collar; Lean]
+\label{thm:averaged-regional-tail}
+Fix $\alpha>0$, $J=j+1$ and $\delta>0$. Before volume, retained background,
+region and exterior, define
+\begin{gather*}
+ c_J=\operatorname{fixedNoiseRate}(\alpha,j)>0,\qquad
+ C_\alpha=512+\tfrac92\alpha,\\
+ B_J^{\mathrm{reg}}=\max\left\{
+   \operatorname{normalizerThreshold}(\alpha,1,j),
+   \operatorname{correctionThreshold}(2C_\alpha,c_J\delta/4)\right\},\\
+ \varepsilon_J=\frac{c_J\delta}{17696C_\alpha}\in(0,\delta).
+\end{gather*}
+For $\beta\geq B_J^{\mathrm{reg}}$, every flat retained $V$ and every
+selected coordinate set $S$, if $v(\xi_i)\leq\varepsilon_J$ on
+$\Gamma(S)\setminus S$, then
+\[
+ \nu_{S,\xi}\left\{u:\sum_{i\in S}v(u_i)\geq\delta|S|\right\}
+   \leq \exp\left(-\tfrac12\beta c_J\delta|S|\right).
+\]
+The same bound applies when every selected $v(u_i)\geq\delta$.
+The rate $c_J$ and threshold retain depth dependence.
+\end{theorem}
+
+For every flat background the actual classical cost is at most
+$C_\alpha\sum_i v(u_i)$, with this upper coefficient independent of depth.
+The actual normalized cost lies between $\beta c_J\sum_i v(u_i)$ and
+$2\beta C_\alpha\sum_i v(u_i)$ above its displayed normalizer threshold.
+Exact collar locality permits comparison with identity coordinates only
+beyond the collar. A genuine one-link Haar partition pays the regional
+normalization and entropy; the exterior contribution is paid by
+$\varepsilon_J$. No kernel denominator or generated prior is discarded.
+The strict gap $\varepsilon_J<\delta$ matters: these estimates do not yet
+partition the full law into good and bad components at one threshold.
+Nonquiet collars, intermediary field regions and their interfaces still
+need control. These are fluctuations of rooted coordinates, not a proof
+of the retained-curvature free-energy barrier or its signed entropy term.
+
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
 $h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
@@ -2496,7 +2549,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3595,7 +3648,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3984,7 +4037,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4184,11 +4237,13 @@ classical comparison to the identity-normalized $G_{J,\beta}/\beta$ still
 requires integrated relative errors controlled across the remaining field
 regions, uniformly in volume. Theorem~\ref{thm:averaged-finite-energy-chart}
 rules out disposing of those regions by global small-chart concentration
-at fixed finite coupling; local bad-region control remains necessary.
+at fixed finite coupling; local estimates for nonquiet regions remain necessary.
 Theorem~\ref{thm:averaged-smallfield-variance} now supplies actual nonlinear
 variance within each selected chart region, including its frozen Haar
-kernel and original Wilson marks. Extending it across bad regions and
-their interfaces, and obtaining a signed relative comparison, remain open.
+kernel and original Wilson marks. Theorem~\ref{thm:averaged-regional-tail} adds a full-Haar conditional tail
+behind a strictly quieter collar, with arbitrary remote fields. Paying for
+nonquiet collars, the gap between the two thresholds and their interfaces,
+and obtaining a signed relative comparison, remain open.
 The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-flat-haar}
 identifies the actual coupled-history flat Haar tangent, with every
 normalizer retained. The complete joint-coordinate bound depends on depth;
@@ -4366,7 +4421,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{f8df7bb70}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0481ef268}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4400,7 +4455,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4556,7 +4611,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4820,6 +4875,16 @@ normalized history and its generated conditional measures remain explicit.
 chart conditioning, flat retained background, frozen exterior bound and
 explicit depth dependence. It gives the original plaquette variance
 coefficient $288/(\beta\gamma_J)$, before volume and the selected region.
+\ymlean{SU2WilsonAveragedRegional} proves
+\path{fixedCost_eq_sum_factorValue}, \path{card_collar_le},
+\path{weightedProject_eq_regionLaw}, \path{regionLaw_collar},
+\path{regional_finePlaquette_variance_le},
+\path{historyAction_flat_noise_upper}, \path{regional_noise_tail_le},
+\path{regional_all_bad_le} and \path{quietThreshold_lt}.
+\path{currentYangMillsAveragedRegional_packet} retains the full selected
+Haar law, flat retained background and strict quiet-collar threshold.
+Its constants precede volume and region; the lower rate retains depth
+dependence. No signed relative entropy conclusion follows.
 \ymlean{SU2WilsonAveragedLimit} proves \path{tendsto_generatedFreeEnergy_div},
 \path{minimumAction_one} and \path{minimumAction_gauge} for the attained
 classical minimum. \ymlean{WilsonBianchi} proves \path{product_orientedFaces},
@@ -6282,7 +6347,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/f8df7bb70c2d9b94be58b3f2a039eaeddf0c7ebd/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
