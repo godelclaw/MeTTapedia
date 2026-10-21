@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -85,10 +85,12 @@ telescopes every conditional and gauge factor at nonzero coarse covariant
 modes and the harmonic identity reference, without a massless inverse. Its
 added noise has a range-one spatial kernel with a uniform weighted row
 bound, while the transported Maxwell term retains the coarse massless
-bound. Exact cyclic alias sums and signed spectral pairing prove complete
-physical Gaussian determinant ordering for
-$0<\alpha\leq(104e^{32})^{-1}$, chosen before volume, depth and compatible
-constant Cartan background. The finite geometric filter and continuity of
+bound. Complete physical Gaussian determinant ordering holds for every
+$\alpha>0$ on even-sided tori, and for
+$0<\alpha\leq(104e^{32})^{-1}$ on all sides, with alpha chosen before
+volume, depth and compatible constant Cartan background. Exact cyclic
+alias sums, even-cycle comparison and signed spectral pairing supply the
+comparison. The finite geometric filter and continuity of
 the actual Gram matrix retain all holonomies and harmonic reference modes.
 The actual fixed-volume Haar limit is therefore nonnegative on these
 backgrounds. Movable seams preserve global holonomies, and the flat Gaussian
@@ -2549,7 +2551,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3648,7 +3650,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3966,14 +3968,25 @@ $\varepsilon$. Passing to zero in the physical determinant gives the
 one-coordinate comparison without genericity. Repeating in all four
 coordinates yields the following statement.
 
+On even-sided tori the small-alpha restriction is unnecessary.
+\ymprob{GaussianCyclicEven} compares each real spectral root outside
+$(-1,1)$ separately: if its radius is negative, its power at even extent
+is still nonnegative. \ymlean{SU2WilsonAveragedEvenEntropy} proves that
+the actual temporal continuation is positive on $[-1,1)$ for every
+$\alpha>0$. Its positive noise diagonal supplies strict positivity.
+Positive regularization then removes singular constant matrices, and the
+same physical alias dictionary and phase continuity give the comparison
+for the complete determinant.
+
 \begin{theorem}[Physical Gaussian ordering; Lean]
 \label{thm:averaged-gaussian-ordering}
-Fix
+Fix $\alpha>0$ before volume, positive finite depth $J$ and every
+compatible constant Cartan background $V$. Suppose either the coarse
+torus side is even or
 \[
- 0<\alpha\leq\alpha_0:=\frac1{104e^{32}}
+ \alpha\leq\alpha_0:=\frac1{104e^{32}}.
 \]
-before volume, positive finite depth $J$ and every compatible constant
-Cartan background $V$. Then
+Then
 \begin{equation}\label{eq:averaged-physical-gaussian-ordering}
  \det M_{J,1}\leq\det M_{J,V},\qquad
  D_{J,V}:=\log\det M_{J,V}-\log\det M_{J,1}\geq0.
@@ -3988,8 +4001,8 @@ at every fixed volume and depth.
 
 No generic-phase hypothesis remains in this theorem, and all physical
 harmonic reference directions are retained. The phase-continuity argument
-is performed at fixed volume and depth; its alpha threshold already precedes
-both. This does not assert uniform convergence in volume. Nonnegativity of
+is performed at fixed volume and depth; alpha is fixed before both.
+This does not assert uniform convergence in volume. Nonnegativity of
 the limit, which can vanish, also does not give an eventual finite-temperature
 sign. The volume-uniform curvature-relative nonlinear entropy estimate
 needed for the generated free-energy barrier remains open.
@@ -4037,7 +4050,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4248,11 +4261,12 @@ The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-fla
 identifies the actual coupled-history flat Haar tangent, with every
 normalizer retained. The complete joint-coordinate bound depends on depth;
 the generated conditional gap \eqref{eq:averaged-generated-gap} does not.
-The Gaussian entropy sign is now proved on
-$0<\alpha\leq(104e^{32})^{-1}$ by Theorem~\ref{thm:averaged-gaussian-ordering}.
+The Gaussian entropy sign is proved for every $\alpha>0$ on even-sided
+tori and on $0<\alpha\leq(104e^{32})^{-1}$ for all sides by
+Theorem~\ref{thm:averaged-gaussian-ordering}.
 The side-three $\alpha=64/3$ interval test gives a computed violation at a
-calibration outside this interval. The positive $\alpha=4$ test is not a
-uniform sign theorem at that larger calibration.
+calibration outside these hypotheses. The positive side-three
+$\alpha=4$ test is not a uniform odd-side sign theorem.
 Equation~\eqref{eq:averaged-diagonal-history-factor} resolves the
 nonzero-mode propagator and every gauge normalization factor.
 Equation~\eqref{eq:averaged-harmonic-history-factor} additionally resolves
@@ -4265,7 +4279,7 @@ The geometric-filter identification and continuity of the actual Gram
 matrix now extend \eqref{eq:averaged-signed-temporal-product} to the complete
 physical charged determinant, including degenerate phases and the harmonic
 reference. The resulting Haar limit is nonnegative on every compatible
-constant Cartan family at this small calibration.
+constant Cartan family under the stated parity or small-alpha hypothesis.
 Equation~\eqref{eq:averaged-winding-entropy} proves exact local
 cancellation and an exponentially small winding bound at fixed depth.
 It determines neither the finite-volume sign nor a curvature-relative
@@ -4421,7 +4435,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/0481ef268f5fd450afda314975cac1b1efda8b68/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0481ef268}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{0f601eca6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4455,7 +4469,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4611,7 +4625,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4808,6 +4822,18 @@ actual physical determinant and normalized Haar law. The same explicit
 alpha threshold precedes volume, depth and compatible constant Cartan
 background; the phase-continuity and Haar limits fix volume and depth.
 No genericity premise or massless harmonic inverse remains.
+\ymprob{GaussianCyclicEven} proves
+\path{cyclicRootProduct_even_mono} and
+\path{cyclicBlockProduct_even_norm_mono}.
+\ymlean{SU2WilsonAveragedEvenEntropy} proves
+\path{temporalContinuation_posDef_physical},
+\path{actual_cyclic_even_norm_mono},
+\path{chargedDeterminant_reference_le_even} and
+\path{flat_haar_nonnegative_limit_even}.
+Its \path{currentYangMillsAveragedEvenEntropy_packet} fixes every
+$\alpha>0$ before even side, finite depth and compatible constant Cartan
+family. The full determinant and exact Haar law are unchanged; the
+nonnegative limit still fixes finite geometry first.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
 \path{reference_pressure_le}, \path{generatedFreeEnergy_lower_per_volume}
@@ -6347,7 +6373,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/0481ef268f5fd450afda314975cac1b1efda8b68/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/0f601eca6b19b018b2b0d2accc7da2b9ade438fa/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

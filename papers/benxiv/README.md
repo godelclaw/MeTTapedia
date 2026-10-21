@@ -577,10 +577,12 @@ remain present, with exactly one factor `1/16` per integration step; no
 massless Maxwell mode is inverted. The side-three calibration satisfies the
 nonzero-mode condition without numerical assumptions. Exact temporal alias
 sums retain positive two-row massive residues and every fine Maxwell factor.
-Signed Hermitian spectral pairing and the actual geometric filter prove
-complete physical Gaussian determinant ordering for
-`0<alpha<=1/(104*exp(32))`, chosen before volume, depth and compatible
-constant Cartan background. Fine root choices preserve the complete character
+Complete physical Gaussian determinant ordering holds for every
+`alpha>0` on even-sided tori, and for `0<alpha<=1/(104*exp(32))` on all
+sides, with alpha chosen before volume, depth and compatible constant
+Cartan background. Even-cycle comparison, signed Hermitian spectral
+pairing and the actual geometric filter retain every factor.
+Fine root choices preserve the complete character
 product. Continuity of the actual finite Gram matrix includes all degenerate
 phases and harmonic reference directions. The normalized SU(2) Haar free
 energy has a nonnegative Gaussian limit at fixed volume and depth.
