@@ -572,6 +572,18 @@ self-depletion. No result yet makes every dangerous stretching renewal
 consume a resolved source change; persistent self-production remains open.
 These arguments are analytic with exact finite checks, not new Lean proofs.
 
+The [known-parent reduction](labs/README.md#known-parent-feedback-and-the-forced-critical-history-test)
+returns the primary attack to the first critical-energy equation. The
+actual source is a known linear feedback plus the original reference's
+residual; its deformation term has an explicit fractional-kernel bound.
+One original-data intrinsic critical-surplus estimate would therefore
+close continuation, without first paying a differentiated cubic receiver.
+A separate test on the exact imported forced candidate shows that finite
+critical force action and even finite vector variation do not imply such
+a surplus bound for arbitrary inputs. The unforced coupling must remain
+in the admissible histories. These new implications are analytic; the
+existing forced obstruction was checked by a targeted Lean audit.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

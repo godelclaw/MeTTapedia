@@ -85792,3 +85792,160 @@ pattern. The main critical-production payment remains open.
 No new simulation, Lean declaration or axiom is introduced.
 
     python3 lean/navier-stokes/labs/critical_source_variation.py
+
+
+## Known parent feedback and the forced critical-history test
+
+[`critical_force_admissibility.py`](critical_force_admissibility.py)
+separates the original parents from the still-unpaid generated dynamics.
+It also tests a proposed relaxation to arbitrary finite-budget inputs
+against the exact imported forced singularity. The new PDE implications
+are analytic, not new Lean theorems. Exact finite checks support the
+operator identities and constants.
+
+### The source receiver need not be a separate continuation obstacle
+
+Keep `B(a,b)=P[(a.grad)b]` and the SAME original heat `h`, reference `V`
+and actual `e=u-V`. Bilinearity gives
+
+```
+A_mem=B(e,V)+r_V, r_V=B(V-h,V),
+e_t-nu Delta e+B(V,e)+B(e,V)+B(e,e)=-r_V, e(0)=0.
+```
+
+The residual `r_V=V_t-nu Delta V+B(V,V)` is determined by the original
+datum and the known reference. It is not an independently prescribed
+force. In particular `<V,r_V>=0`; this does not imply `<e,r_V>=0`.
+Conversely, the displayed equation with those exact coupled constraints
+and `e(0)=0` reconstructs `u=e+V` solving unforced projected NS with the
+original datum. Canonical pressure recovers the physical equation. This
+is a prefix correspondence, not an identification of arbitrary controls
+with a fluid. The complete canonical pressure and relative equation agree
+in the exact probe; generic probes are not claimed reached joint histories.
+
+Let `M=||grad V||F,infty`, `M2=||grad^2 V||F,infty` and retain the same
+`X,Dcrit,Nc` as above. The fractional pair form gives
+
+```
+|<Lambda e,B(V,e)>|<=2 M X,
+|<Lambda e,B(e,V)>|<=2 M X+(2/pi)M2||e||2^2.
+```
+
+For the second bound, split
+`delta[(grad V)e]=(grad V)(x)delta e+delta(grad V)e(y)`.
+The matrix difference is at most `min(2M,M2|x-y|)`, and
+
+```
+int_R3 min(4M^2,M2^2|r|^2)/|r|^4 dr=16pi M M2.
+```
+
+Cauchy--Schwarz and the exact Young square give the displayed constant.
+Normalized period-2pi torus volume uses the full periodic image sum and
+gives the same bound. No pointwise pressure cancellation or L-infinity
+bound for Leray projection is assumed.
+
+### One intrinsic history price remains sufficient
+
+With `E0=||u0||2^2`, the original residual satisfies
+`||Lambda^(-1/2)r_V||2^2<=4E0 U_V M_V`, including R3 low frequencies.
+Suppose the following **open** estimate is proved, with a finite
+original-data allowance on every actual same-datum prefix in both domains:
+
+```
+int_0^S Nc(e)-(nu/4)int_0^S Dcrit<=B_c(u0,nu,H), S<=H.
+```
+
+Set `Cint=B_c+(nu/4)int Dcrit-int Nc` and carry
+`Y=X+nu int Dcrit+2Cint` from the original start. The first critical
+energy equation and Gronwall then give
+
+```
+X(S)+nu int_0^S Dcrit<=Kc,
+Kc=exp(8int_0^H M_V)
+   *[2B_c+(16/pi)E0int_0^H M2_V+(8E0/nu)int_0^H U_V M_V].
+```
+
+Interpolation controls `int||u||6^4`, then the actual enstrophy equation
+feeds the existing order-one continuation consumers. The periodic
+kinetic and period conversions remain explicit. A concrete conservative candidate is
+`B_c0=(4E0/nu)int_0^H U_V M_V`: its finiteness is known, while payment
+of the intrinsic surplus is **unproved**. It grants one original-horizon
+allowance; it must not be restarted at each segment. Fixed Rcrit would
+imply this price, and its converse is not claimed. The unknown `B_c` must
+be finite before the future solution; a supremum over uncontrolled future
+states does not prove this.
+
+This **conditional** consumer avoids `DNc(e)[-A_mem]` from the optional
+differentiated-cubic route. The known linear feedback has an original
+Gronwall coefficient; no independent bound on `X` or its total work is
+claimed without the intrinsic surplus estimate. Earlier source-variation
+payments remain valid. Fixed Rcrit is a separate stronger sufficient
+price; it is not refuted or declared equivalent to this allowance.
+
+### Smooth finite-history controls already include the forced obstruction
+
+The test uses the exact whole-space fields from the pinned
+[initial-rest theorem](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/NavierStokes/R3/Theorem.lean),
+with positive viscosity, zero initial velocity, rest through time 3/8,
+common compact spatial support for velocity and pressure, bounded kinetic
+energy and speed unbounded toward time 1. The
+[pinned specification](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/NavierStokes/R3/ProblemStatement.lean)
+requires a globally smooth force with compact spacetime support in
+strictly positive time. No solenoidal-force assumption is added.
+
+Consequently that force has finite critical action and even finite
+vector 1-variation in homogeneous H^(-1/2). In ordinary R3 volume,
+
+```
+||Lambda^-1/2 f||2^2<=||f||2^2+||f||1^2/(4pi^2),
+||Lambda^-1 f||2^2<=||f||2^2+||f||1^2/(2pi^2).
+```
+
+The same bounds apply to its time derivative. The projected force `Pf`
+contracts these norms. Thus these histories satisfy stronger variation
+regularity than the source-variation estimates alone demand.
+
+Yet for **this actual forced flow**, for every `theta<1`,
+
+```
+sup_(1/2<S<1) [int_(1/2)^S Nc(u)
+                 -theta nu int_(1/2)^S ||Lambda^(3/2)u||2^2]=+infinity.
+```
+
+If the surplus had a uniform finite bound, put `eps=(1-theta)nu>0`.
+The full forced critical equation, retaining its force work, would give
+
+```
+X_u(S)+eps int Dcrit(u)
+ <=X_u(1/2)+2B+eps^-1 int||Lambda^-1/2 Pf||2^2.
+```
+
+This bounds `int||u||6^4`. The **forced** enstrophy equation then gives
+a uniform gradient-energy bound, with the additional finite force term
+`nu^-1 int||f||2^2`. That contradicts the existing certified
+[`no_uniform_gradient_energy`](../MettapediaNS/ForcedSignedBudget.lean)
+for exactly these slabs and hypotheses. The fractional implication is
+analytic; a targeted Lean audit checked the existing endpoints and their
+permitted axioms. No new fractional theorem is claimed kernel-certified.
+
+Adding the fixed finite early history gives the same unbounded-surplus
+conclusion from original time zero. No history was restarted, no force
+was removed and no periodic substitute was used. The argument requires
+`theta<1`; no assertion at the full critical coefficient `theta=1` follows.
+
+This refutes an unrestricted critical-response bound based only on finite
+smooth-force action or variation. It does **not** refute unforced Rcrit,
+the intrinsic `B_c` target or the source-variation bank. Nor does it
+identify the external force with `A_mem`, or establish an internal
+realization in an unforced larger fluid. The particular coupled source,
+original datum and generated parents must remain in admissible histories.
+These are body-force norms; no identification with a stochastic drift
+or Schrödinger-bridge entropy cost is made.
+
+All original clocks in the conditional consumer retain NS scaling;
+integer doubling retains the complete uncontrolled dynamics. The main
+remaining estimate is the intrinsic signed surplus, allowing positive
+bursts and retaining the full original history. No new simulation,
+Lean declaration or axiom is introduced.
+
+    python3 lean/navier-stokes/labs/critical_force_admissibility.py
