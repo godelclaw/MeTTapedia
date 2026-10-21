@@ -2050,9 +2050,10 @@ half the true Hessian and obeys the volume-uniform bounds
 `2 mass/(pi^2 (65536+32/alpha)) <= Q <= (256+alpha/8) mass`.
 `tendsto_generatedFreeEnergy_flat` identifies the actual entropy limit
 with `-log(Z_tangent(V)/Z_tangent(1))`. Eventual nonnegative flat free
-energy requires `Z_tangent(V) <= Z_tangent(1)`; this sign and the matrix
-diagnostic dictionary are not supplied. No uniform convergence rate in
-volume or depth follows from the fixed-volume theorem.
+energy requires `Z_tangent(V) <= Z_tangent(1)`. The exact matrix dictionary
+and the small-alpha sign comparison are proved by the modules below. No
+uniform convergence rate in volume or depth follows from this fixed-volume
+theorem.
 
 `SU2WilsonAveragedRootedHistory` extends the exact Haar coordinates through
 all finite histories. Every section is translated relative to its actual
@@ -2179,8 +2180,9 @@ free-energy limit uses this product at every fixed finite volume and
 depth. The reusable `GaussianSchurComplement.partition_fromBlocks`
 factors the genuine Gaussian integral, including its conditional
 normalization. The exact Fourier identification is in `SU2WilsonAveragedAlias`;
-determinant ordering and uniform finite-beta relative errors remain additional
-obligations.
+the small-alpha physical determinant ordering is in
+`SU2WilsonAveragedGaussianOrdering` below. Uniform finite-beta relative errors
+remain an additional obligation.
 
 [SU2WilsonAveragedAlias.lean](SU2WilsonAveragedAlias.lean) identifies the
 complete recursive Fourier product with the actual Wilson Haar tangent
@@ -2282,9 +2284,10 @@ no winding holonomy or generated determinant is removed. For fixed
 `eta_j=-log(q)/8` and `C_j=2*m_j/(q*(1-q))`, both positive before volume
 and compatible roots. Thus `D` tends to zero with volume, even for roots
 varying with volume. The exact Haar free-energy limit fixes each finite
-volume first. Depth dependence, the determinant sign and uniform
-nonlinear finite-beta errors remain separate. This is a magnitude bound;
-it does not permit exchanging the beta and volume limits.
+volume first. The constants retain depth dependence. The comparison below
+adds a nonnegative sign on an explicit small-alpha interval. Uniform
+nonlinear finite-beta errors remain open, and the magnitude bound does not
+permit exchanging the beta and volume limits.
 
 [SU2WilsonAveragedGaugeCoordinates.lean](SU2WilsonAveragedGaugeCoordinates.lean)
 constructs the exact Gaussian cell gauge coordinates. All 49 free link
@@ -2408,9 +2411,22 @@ matrices are included. The generic determinant and signed-count proofs are in
 The actual Wilson noise coefficients discharge all coefficient conditions at
 every positive dyadic depth. The packet is
 `currentYangMillsAveragedTemporalSpectrum_packet`. Residue coordinates require
-nontrivial coarse phase components. Identification of the degenerate physical
-geometric-mean profile and full harmonic-corrected Wilson determinant,
-and nonlinear relative Haar entropy, remain open obligations.
+nontrivial coarse phase components.
+
+[SU2WilsonAveragedGaussianOrdering.lean](SU2WilsonAveragedGaussianOrdering.lean)
+extends the comparison to the complete physical charged Wilson determinant.
+The finite geometric mean identifies `diagonalFlow` at every temporal phase;
+fine root choices and coordinate permutations preserve the full character
+product. Compatible circle-root perturbations and continuity of the actual
+finite Gram matrix remove every genericity restriction. No harmonic Maxwell
+mode is inverted. For `0<alpha<=1/(104*exp(32))`, fixed before volume, depth
+and every compatible constant Cartan family, the identity determinant is at
+most the background determinant. The actual logarithmic Gaussian correction
+is nonnegative, and the exact normalized SU(2) Haar free energy has that
+nonnegative limit at fixed volume and depth. The packet is
+`currentYangMillsAveragedGaussianOrdering_packet`. A volume-uniform
+finite-temperature relative error and even an eventual finite-temperature
+sign when this limit vanishes remain separate obligations.
 
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
