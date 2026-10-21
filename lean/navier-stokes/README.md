@@ -561,6 +561,17 @@ constructed actual cyclic flows shows that viscosity alone can underpay
 the critical bill at large amplitude. Their correlated source must remain
 in the account. Neither calculation pays arbitrary later renewals.
 
+The [source-variation payment](labs/README.md#active-critical-self-return-and-paid-source-variation)
+now gives an original-data bank for the actual internal source's entire
+weak vector variation on arbitrary solution prefixes in both domains.
+Interpolation pays resolved critical changes, retaining phase information.
+The source-action derivative in the complete critical-production variation
+is therefore paid. The same calculation finds a positive self-return
+component on an actual local history, ruling out automatic algebraic
+self-depletion. No result yet makes every dangerous stretching renewal
+consume a resolved source change; persistent self-production remains open.
+These arguments are analytic with exact finite checks, not new Lean proofs.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

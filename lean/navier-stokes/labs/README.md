@@ -85636,3 +85636,159 @@ The arbitrary-data unforced theorem remains open. No new Lean declaration
 or axiom is introduced.
 
     python3 lean/navier-stokes/labs/critical_pair_flux.py
+
+
+## Active critical self-return and paid source variation
+
+[`critical_source_variation.py`](critical_source_variation.py) completes
+one necessary sign test for the critical observer above, then pays a
+separate part of its actual history. All finite identities are exact;
+the complete-history estimates below are analytic, not Lean-certified.
+Neither result proves Rcrit or arbitrary-data regularity.
+
+Write `B(a,b)=P[(a.grad)b]`, `N(a)=-B(a,a)` and retain the original
+`u,h,V,d=u-h,e=u-V,A_mem=B(d,V)`. The complete critical production obeys
+
+```
+Nc=-<Lambda e,B(e,e)>,
+DNc(e)[q]=-<Lambda q,B(e,e)>-<Lambda e,B(q,e)+B(e,q)>,
+e_t=nu Delta e+N(e)-B(V,e)-A_mem.
+```
+
+Its derivative retains self-return, transport, viscosity and the actual
+source. It is not determined by the self-return component alone.
+
+### A positive self-return on an actual reached geometry
+
+For the complete generated `W` in the preceding actual periodic cyclic
+comparison, set `Q4(W)=DNc(W)[N(W)]`. Exact cubic polarization and the
+full canonical pressure give
+
+```
+Q4(W)=-5053sqrt6/31933440+sqrt22/270336+sqrt5/61440
+      +11sqrt14/516096+5sqrt10/110592+101sqrt2/663552
+ >=26564773/255467520000>0.
+```
+
+The sign certificate uses rational square-root enclosures. All 28 modes
+per component of `W` and 132 of `N(W)` remain. Quartic continuity on H3
+and the previously established actual local comparison imply
+`Q4(e(t))=Aamp^4(Aamp*t)^12 Q4(W)+O(Aamp^4(Aamp*t)^13)>0`
+for an original sufficiently small positive interval.
+
+This refutes universal **algebraic self-depletion of critical production**.
+It is a positive component along an actual history; it is not the full
+production derivative, a failed Rcrit balance or an infinite cascade.
+No further local-burst calculation is needed for that sign decision.
+
+### The actual source has a finite variation bank
+
+Differentiating the actual source gives two equivalent full equations:
+
+```
+A_t=T_V[nu Delta d+N(u)]+T_(V_t)d, T_V z=P[(z.grad)V],
+A_t=nu Delta A+B(N(u),V)-B(d,B(h,V))
+                    -2nu sum_j B(partial_j d,partial_j V).
+```
+
+The checker verifies the product derivative, viscous commutator and
+complete second critical energy equation against independent canonical
+NS tangents. Source derivatives are derived, not assumed. General
+operator probes are kept distinct from reached solution states.
+
+The estimate uses classical energy and weak-momentum bounds; see
+[Ryzhik's notes, section 5.3](https://math.stanford.edu/~ryzhik/notes-256B-24.pdf).
+The following is their application to the particular internally generated
+source, without a novelty claim for the underlying methods.
+
+Fix `kappa>0` from the original data and horizon, and use
+`||z||Hminus^2=int |zhat|^2/(kappa^2+|xi|^2)`; on the torus use the
+Fourier sum. Set `rho=kappa^(3/2)`, `E0=||u0||2^2`, `Z0=||grad u0||2^2`.
+Original bounds for the known linear reference fix
+`Ubar,Mbar,M2bar,Mtbar` on `V,grad V,grad^2 V,grad V_t`, respectively.
+They follow from, for example,
+`||V||Hm<=||u0||Hm exp(Cm||u0||H(m+1)H)` and the reference equation.
+They involve no unknown future norm of the actual fluid.
+
+Let `mu=Mbar+M2bar/kappa`. Duality on H1 gives
+
+```
+||A_t||Hminus
+ <=mu[nu(sqrt(Z_u)+sqrt(Z0))+||u||4^2]+2sqrt(E0) Mtbar/kappa.
+```
+
+Here the full Leray projection is a contraction on the relevant Sobolev
+spaces. No L-infinity contraction or zero physical pressure is assumed.
+Use a fixed domain constant `CG` with
+`||u||4^2<=CG[chi_D E0+E0^(1/4)Z_u^(3/4)]`, where `chi_R3=0` and
+`chi_T3=1` retains a possible nonzero periodic mean. The exact Young
+certificates give the datum-fixed constant
+
+```
+b_A=nu mu sqrt(Z0)+nu mu^2/(2rho)
+    +27mu^4 CG^4 E0/(32rho^3 nu^3)
+    +mu CG chi_D E0+2sqrt(E0) Mtbar/kappa.
+```
+
+For **every actual smooth unforced prefix**, in both domains,
+
+```
+R_A(t)=rho||u(t)||2^2/2+(H-t)b_A>=0,
+R_A'(t)<=-||A_t||Hminus,
+R_A(0)=rho E0/2+H b_A<infinity.
+```
+
+This bank pays the entire vector-source variation at arbitrary amplitude.
+Its current energy and original clock are spent once; composition carries
+that remaining bank and the same `u,h,V` forward. An added forced term
+would contribute `T_V f` and require its own price, even when it does
+zero kinetic work. Nonzero kinetic forcing work also changes the bank
+derivative and must be retained.
+
+### Resolved critical phase changes are also paid
+
+Let `a=2sqrt(E0)Mbar`, `b=2sqrt(E0)Ubar`. The earlier source bounds give
+`||A||2<=a`, `||Lambda^-1 A||2<=b`. A low/high frequency split retains
+whole-space low frequencies and yields
+
+```
+||Lambda^-1/2(A(t2)-A(t1))||2^4
+ <=L4 ||A(t2)-A(t1)||Hminus,
+L4=16a^3/kappa+64a kappa b^2.
+```
+
+Thus for any finite ordered time partition in an actual prefix,
+
+```
+sum ||Lambda^-1/2 delta A||2^4<=L4 R_A(0)                 [R3],
+sum ||Lambda^-1/2 delta A||2^2
+ <=2a sqrt(1+kappa^2)R_A(0)                            [T3].
+```
+
+The torus expression uses period 2pi and normalized volume; formal
+unit-period norms retain their fixed conversion. These estimates price
+resolved changes of the **whole vector** source, including equal-norm
+changes of phase. Scalar source-action variation alone would miss them.
+The additive quantity carried through interfaces is the paid weak path
+variation; critical p-variation itself must not be treated as additive
+when partitions cross seams.
+
+In particular, with `Q=kappa Ubar+Mbar`, the source-action derivative
+in the complete critical-history equation has the original price
+
+```
+int |d/dt ||Lambda^-1/2 A||2^2|<=4sqrt(E0) Q R_A(0).
+```
+
+This pays a specific term in the differentiated candidate balance.
+It does **not** prove that every dangerous stretching renewal requires
+a resolved source change. Shrinking changes can have finite cost, and
+persistent generated motion still has its own nonlinear production.
+The separate directional term `DNc(e)[-A]` also needs its receiver
+estimate; source-action variation alone does not pay it.
+The weak-momentum estimate alone also supplies no exclusion of a
+Tao-type averaged mechanism or an arbitrary internally realized forced
+pattern. The main critical-production payment remains open.
+No new simulation, Lean declaration or axiom is introduced.
+
+    python3 lean/navier-stokes/labs/critical_source_variation.py
