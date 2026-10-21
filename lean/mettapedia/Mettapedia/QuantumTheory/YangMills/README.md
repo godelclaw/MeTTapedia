@@ -2630,6 +2630,34 @@ This extensive bound does not give joint activities for arbitrary selected
 bad sets, spatial covariance decay, a depth-independent estimate, or the
 signed curvature-relative free-energy comparison.
 
+[SU2WilsonAveragedMarginalCurvature.lean](SU2WilsonAveragedMarginalCurvature.lean)
+and [SU2WilsonAveragedRegionalResponse.lean](SU2WilsonAveragedRegionalResponse.lean)
+prove a signed estimate for an actual regional Haar integral. The retained
+Cartan profile changes the coarse link at the origin in direction zero;
+independent rooted variables outside the selected region are fixed at
+identity. All original Wilson weights, normalized kernels and generated
+priors remain. For `alpha>0`, put
+`kappa=localHistoryCoercivity(alpha)>0` before depth and volume.
+The explicit positive `regionalResponseRadius(alpha,j)` and
+`regionalResponseBeta(alpha,j)` precede volume and every nonempty region
+of at most 34 variables. Above that threshold, and within that retained
+interval, the actual logarithmic marginal has second derivative at least
+`beta*kappa/8`. Exact conjugation symmetry removes the linear response,
+so its identity-normalized free energy is at least `beta*kappa*t^2/16`
+and at least `beta*(kappa/192)` times the actual coarse Wilson action.
+
+The canonical `sourceRegion` contains every variable used by the changed
+link's path average and has at most 33 variables. A nonflat retained profile
+and strictly positive response exist before quantifying over volume.
+Removing the selected chart restriction pays the actual Haar bad-region
+probability, with response error `(4*s+24*s^2)*P(bad)`, `s=alpha*beta`.
+The packet is `currentYangMillsAveragedRegionalResponse_packet`.
+The exterior restriction is essential: averaging over its fluctuating
+generated law adds the covariance of conditional scores. The radius and
+threshold retain depth dependence. Arbitrary small-plaquette coarse
+backgrounds, full generated free-energy coercivity and spatial covariance
+decay remain open.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
