@@ -51,6 +51,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalBounds
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalSpectrum
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -1128,6 +1129,14 @@ def yangMillsAveragedGaussianGapNode : YangMillsProofNode where
   evidence := "MaxwellAveragedGap.uniform_conditional_gap proves gamma(alpha)*dist(A,G)^2<=E(A)+alpha*mass(Qa A), with gamma(alpha)=min(1,alpha)/40960 positive for every alpha>0, before volume and field. The rooted representative obeys mass(rooted A)<=40960*E(A)+32*mass(Qa A). SU2WilsonAveragedLinearization.hasDerivAt_mean_expChart computes the derivative of the actual ordered sixteen-path quaternion mean in all three SU(2) Lie algebra directions. uniform_color_gap retains the same coefficient for the three-color quadratic form. block_gradient and block_gradient_zero_iff identify G as gradients whose anchor restriction has zero coarse gradient. This is the correct gauge kernel for common-endpoint connectors; the connector-free average instead transports cell-averaged potentials. The coupling convention is s=alpha*beta. SU2WilsonAveragedHessian now identifies the full finite-s normalized joint-cost Hessian at the trivial background. Each actual path kernel contributes s*norm(b-Qa A)^2+s*(1-c_s)*pathVariance(A), with the radial Haar mean c_s explicit. The Ward estimate gives 0<=s*(1-c_s)<=8 for s>=0, and the total path variance is at most 1024 times the three-color Maxwell energy. Therefore the complete joint Hessian differs from beta times its classical tangent form by a nonnegative error at most 8192*E(A), uniformly in volume; its beta-normalized error tends to zero at rate 8192/beta in this curvature bound. actual_conditional_hessian_gap proves beta*gamma(alpha) times the squared quotient distance is bounded by the actual joint-cost second derivative with the coarse field fixed at identity. The Haar density is retained; no Lebesgue-chart Jacobian is silently included, and the full normalized conditional Hessian gap is a trivial-background theorem. SU2WilsonAveragedFlat separately computes the actual charged ordered-path derivative and Wilson action Hessian about every constant Cartan SU(2) background. The background phases are squared link holonomies; common-endpoint connectors contribute an explicit covariant gradient. The complete-cell Maxwell energy comparison has coefficient one uniformly over volume, every unit phase and every finite hard derivative history. The two charged Lie directions are certified. The full finite-s single-link kernel Hessian at each such flat background is also identified, with explicit radial path-variance correction between zero and 8*chargedPathVariance. This is not an all-background soft conditional gap or a nonlinear neighborhood theorem. SU2WilsonAveragedNormalizer pays the actual nonlinear normalizer correction by 16*(1-norm(mean)) when the center norm is at least one half, uniformly in every nonnegative s. Summing over the actual fine Wilson field gives the complete one-step cost error between zero and 16384*Sfine; Sfine<=1/2048 ensures the center-length condition. Finite histories have the same constant multiplying the explicit sum of all intermediate fine actions, rather than a count of links. Intermediate actions are an error budget, not extra terms in the classical history cost. Unit-center tangent limits have vanishing normalizer errors even for unbounded nonnegative s. These joint-cost estimates do not compare the Haar entropy at different terminal fields. MaxwellAveragedSoft controls every finite soft history of the actual anchored linear block: alpha/(alpha+32) times final Maxwell energy is bounded by finest energy plus alpha times the sum of all squared block mismatches. The rate is 2/5 at alpha=64/3 and precedes volume and depth; the same rate holds for all three colors. Every transported connector correction remains an explicit coarse gradient. This is a quadratic history estimate, not nonlinear Wilson coercivity. SU2WilsonAveragedRooted further proves, for every alpha>0 before volume and every flat retained field, that its actual classical tangent Q is half the genuine rooted Hessian and lies between 2*mass/(pi^2*(65536+32/alpha)) and (256+alpha/8)*mass. Nontrivial flat holonomies are included. This is a classical tangent bound; the full finite-s conditional Hessian is not identified at arbitrary backgrounds. The actual coupled-history Haar Laplace limit is proved at every fixed finite volume and depth by SU2WilsonAveragedHaarHistory. The full Hessian is coercive with explicit depth-dependent coefficient 2*noiseCoercivity(alpha,j)/pi^2 chosen before volume and flat holonomy. All coupled factors and normalizers remain. No convergence rate uniform in volume or depth or identification with the matrix diagnostic is inferred."
   nextObligation := "Identify any matrix diagnostic with the exact Hessian integral before using its sign. Establish the relative entropy comparison and volume-uniform nonlinear errors needed for normalized free energy. The classical extensive history theorem, flat quadratic gap and fixed-geometry coupled-history prefactor do not supply new-law spatial estimates or weak-to-strong entrance."
 
+/-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
+def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-small-field-hessian"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedSmallFieldHessian retains the actual normalized full-cell kernel, every generated prior, every ordered common-endpoint connector and the full logarithmic Haar Jacobian. The genuine ordinary-logarithmic classical Hessian varies by at most 2^24*(1+alpha)*r times independent coordinate counting mass, before volume and finite depth. Each intermediate field occurs only in its adjacent soft terms; the finest bare Wilson term occurs once. No commutation of coordinate base point and tangent is imposed. The normalized-kernel Hessian error is at most 2^22 times coordinate mass, and Haar volume contributes at most 64*exp(2) times that mass. For alpha>0 and j+1 eliminated levels, gamma_j=4*fixedNoiseRate(alpha,j)/pi^2, r_j=min(1/128,gamma_j/(4*2^24*(1+alpha))) and B_j=4*(2^22+64*exp(2))/gamma_j are positive before volume and every flat retained field. For beta>=B_j and every independent log coordinate of norm at most r_j, the actual logarithmic Hamiltonian Hessian is at least beta*gamma_j/2 times counting mass. The actual generated relative density is exactly its exponential integral on the original product Haar logarithmic domain. The gap, radius and threshold retain explicit depth dependence."
+  nextObligation := "Control the full conditional law beyond this local product chart, and establish the volume-uniform curvature-relative entropy estimate between actual retained fields. Local convexity and exact density identification alone do not imply a nonlinear spatial covariance bound or finite-temperature free-energy ordering. The weak-to-strong trajectory and continuum construction remain separate."
+
 /-- Actual averaged histories have uniform extensive classical stability;
 relative finite-beta Haar entropy remains a separate obligation. -/
 def yangMillsAveragedClassicalCostNode : YangMillsProofNode where
@@ -1269,6 +1278,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsMaxwellAveragedStabilityNode
   , yangMillsAveragedKernelTransportNode
   , yangMillsAveragedGaussianGapNode
+  , yangMillsAveragedSmallFieldHessianNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3716,6 +3726,26 @@ theorem currentYangMillsAveragedNormalizerHessian_packet :
     exact historyCost_second_error_small hε hα hβ n j V h hh hc
 
 #print axioms currentYangMillsAveragedNormalizerHessian_packet
+
+open SU2WilsonAveragedSmallFieldHessian in
+/-- Explicit local nonlinear constants precede volume and all flat retained
+backgrounds. The true logarithmic Haar Hamiltonian is retained. -/
+theorem currentYangMillsAveragedSmallFieldHessian_packet :
+    ∀α : ℝ,0<α →∀j : ℕ,
+      0<fixedSmallFieldRadius α j ∧ 0<fixedSmallFieldBeta α j ∧
+      ∀β : ℝ,fixedSmallFieldBeta α j≤β →∀(n : ℕ)
+        (V : SU2WilsonAveragedBlock.Field n),
+        SU2WilsonAssembly.ScaleTwo.totalAction n V=0 →
+        ∀X A : SU2WilsonAveragedHaarHistory.HistoryTangent n j,
+          (∀i,‖X i‖≤fixedSmallFieldRadius α j) →
+          (β*fixedClassicalHessianRate α j/2)*SU2HaarLaplace.coordinateMass A≤
+            deriv (deriv (fun t : ℝ=>fixedLogHamiltonian n j β α V (X+t • A))) 0 := by
+  intro α hα j
+  refine ⟨fixedSmallFieldRadius_pos hα j,fixedSmallFieldBeta_pos hα j,?_⟩
+  intro β hβ n V hV X A hX
+  exact fixedLogHamiltonian_hessian_gap hα j hβ n V hV X A hX
+
+#print axioms currentYangMillsAveragedSmallFieldHessian_packet
 
 end AveragedClassicalCost
 

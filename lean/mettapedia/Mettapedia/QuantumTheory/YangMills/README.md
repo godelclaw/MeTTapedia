@@ -1599,6 +1599,34 @@ a comparison with a depth-independent rescaled coordinate norm, integrated
 relative entropy or nonlinear conditional covariance decay. Generated
 measures and priors are unchanged.
 
+[SU2WilsonAveragedSmallFieldHessian.lean](SU2WilsonAveragedSmallFieldHessian.lean)
+proves local nonlinear stability for the actual averaged history in its
+independent rooted Haar coordinates. Ordered path jets, all contact terms
+and the ordinary noncommuting curves `exp(B+t*A)` give the classical
+Hessian variation constant `C(alpha)=2^24*(1+alpha)` times coordinate
+radius and counting mass, uniformly in volume and finite depth. Each
+intermediate field enters its two adjacent soft terms; only the finest
+Wilson action is bare. The normalized-kernel Hessian error is at most
+`2^22` times coordinate mass. The full logarithmic Haar Hamiltonian retains
+the Jacobian with additional error at most `64*exp(2)` times that mass.
+
+For `alpha>0` and `j+1` eliminated levels, set
+`gamma_j=4*fixedNoiseRate(alpha,j)/pi^2`,
+`r_j=min(1/128,gamma_j/(4*C(alpha)))`, and
+`B_j=4*(2^22+64*exp(2))/gamma_j`.
+These constants are positive before volume and every flat retained field,
+including noncentral flat holonomies. At `beta>=B_j`, throughout the
+coordinate product ball of radius `r_j`, the genuine logarithmic
+Hamiltonian Hessian is at least `beta*gamma_j/2` times counting mass.
+`relativeDensity_eq_logHamiltonian_integral` identifies its exponential
+integral on the original Haar chart with the unchanged generated relative
+density. The packet is `currentYangMillsAveragedSmallFieldHessian_packet`.
+
+The gap, radius and threshold retain depth dependence. This local theorem
+does not control the chart complement, the full conditional covariance or
+relative free energy between retained fields. In particular it does not
+establish a volume-uniform finite-beta curvature-relative entropy bound.
+
 [SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
 Haar integration for continuous root-gauge-invariant integrands of the actual
 averaged kernel. The auxiliary ordered products remain integrated alongside
