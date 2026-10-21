@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2304,6 +2304,47 @@ when the Hamiltonian modification is uniformly $O(\varepsilon)$ at
 temperature $\varepsilon$. Such a volume-uniform modification of the
 entire conditional law has not been proved here.
 
+\paragraph{Why one globally small chart is insufficient.}
+Let $u=(u_i)$ be the independent rooted group variables, $N$ their number,
+and $\mu^{\mathrm{root}}_{J,\beta,V}$ their actual normalized law with cost
+$C^{\mathrm{root}}_{J,V}(u)=C_J(V,\operatorname{fixedRootMap}(V,u))$.
+Every generated kernel factor remains in this cost. Write
+$\operatorname{scal}(u)=\tfrac12\operatorname{Re}\operatorname{tr}u$.
+
+\begin{theorem}[Finite energy and global chart mass; Lean]
+\label{thm:averaged-finite-energy-chart}
+For $\alpha,\beta\geq0$, set
+\[
+ D=(12+36\alpha)\beta,\qquad q=1-\tfrac12e^{-D}\in[0,1).
+\]
+These constants precede volume, finite depth and every retained field.
+Changing one free coordinate changes $C^{\mathrm{root}}_{J,V}$ by at most
+$D$. Each exact one-coordinate conditional density relative to Haar is
+at least $e^{-D}$. For every selected coordinate set $I$,
+\[
+ \mu^{\mathrm{root}}_{J,\beta,V}
+   \{u:\operatorname{scal}(u_i)\geq\tfrac12\ \forall i\in I\}
+   \leq q^{|I|}.
+\]
+At fixed finite $\beta$, the mass of the global product chart
+$\{u:u_i\in\exp B(0,r_n)\ \forall i\}$ tends to zero as volume grows
+for any $r_n\leq1$, even allowing arbitrary finite depth choices and
+retained backgrounds.
+\end{theorem}
+
+The ordered-path mean has total quaternion chord sensitivity at most
+$65/8$. Each intermediate field enters its two adjacent kernels; the
+resulting history-cost coefficient is $6\beta+18\alpha\beta$, independent
+of depth. The bound includes zero means. Haar symmetry under $u\mapsto-u$
+and exact weighted projection give the chart-mass estimate without
+assuming independent interacting coordinates. In particular the chart of
+Theorem~\ref{thm:averaged-smallfield-hessian} cannot exhaust the full law.
+This does not refute the kernel or give a useful upper bound on a local
+bad-region probability. Bad regions and their coupling to good regions
+need local estimates. Dimock~\cite{dimock-large-fields}, \S3.4--3.5,
+illustrates regional decompositions for three-dimensional scalar $\phi^4$;
+its hypotheses do not establish the corresponding compact SU(2) bounds.
+
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
 $h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
@@ -2411,7 +2452,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3510,7 +3551,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3899,7 +3940,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4097,7 +4138,9 @@ neighborhood, including the Haar Jacobian. Its constants precede volume
 and flat background but retain depth dependence. Transferring the
 classical comparison to the identity-normalized $G_{J,\beta}/\beta$ still
 requires integrated relative errors controlled across the remaining field
-regions, uniformly in volume.
+regions, uniformly in volume. Theorem~\ref{thm:averaged-finite-energy-chart}
+rules out disposing of those regions by global small-chart concentration
+at fixed finite coupling; local bad-region control remains necessary.
 The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-flat-haar}
 identifies the actual coupled-history flat Haar tangent, with every
 normalizer retained. The complete joint-coordinate bound depends on depth;
@@ -4275,7 +4318,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/bb16221aca368d5052d3e59a047b288c9c150418/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{bb16221ac}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/345601b1f2949b7ae020db01590b26878028d80c/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{345601b1f}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4309,7 +4352,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4465,7 +4508,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4708,6 +4751,15 @@ premise and keeps the physical derivative budget at every scale.
 local radius and temperature threshold before volume and every flat
 retained field; their depth dependence and the full Haar Jacobian remain
 explicit.
+\ymlean{SU2WilsonAveragedFiniteEnergy} proves
+\path{logZ_lipschitz}, \path{sum_mean_difference_le},
+\path{fixedCost_l1_bound}, \path{fixedCost_update_bound},
+\path{fixedWeight_conditional_density_lower},
+\path{fixedLaw_coordinateCap_le}, \path{tendsto_fixedLaw_global_chart}
+and \path{tendsto_fixedLaw_localHessian_chart}.
+\path{currentYangMillsAveragedFiniteEnergy_packet} fixes the explicit
+constants before volume, depth and all retained fields; the actual
+normalized history and its generated conditional measures remain explicit.
 \ymlean{SU2WilsonAveragedLimit} proves \path{tendsto_generatedFreeEnergy_div},
 \path{minimumAction_one} and \path{minimumAction_gauge} for the attained
 classical minimum. \ymlean{WilsonBianchi} proves \path{product_orientedFaces},
@@ -5004,6 +5056,10 @@ Probabilit\'es et Statistiques \textbf{49} (2013), 1--12, Appendix~A.
 the energy landscape}, Annals of Probability \textbf{42} (2014), 1809--1884,
 Theorem~3.2 and Lemma~3.4.
 \url{https://arxiv.org/abs/1202.1510v4}.
+\bibitem{dimock-large-fields} J.~Dimock,
+\emph{The Renormalization Group According to Balaban---II. Large fields},
+Theorem~3.1 and \S3.4--3.5.
+\url{https://arxiv.org/abs/1212.5562v2}.
 \bibitem{alz} F.~Ascolani, H.~Lavenant and G.~Zanella,
 \emph{Entropy contraction of the Gibbs sampler under log-concavity},
 Assumption~B and Corollary~3.7.
@@ -6166,7 +6222,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/bb16221aca368d5052d3e59a047b288c9c150418/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/345601b1f2949b7ae020db01590b26878028d80c/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
