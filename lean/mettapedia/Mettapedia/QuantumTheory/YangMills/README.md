@@ -2553,6 +2553,23 @@ nonnegative limit at fixed volume and depth. The packet is
 finite-temperature relative error and even an eventual finite-temperature
 sign when this limit vanishes remain separate obligations.
 
+[SU2WilsonAveragedEvenEntropy.lean](SU2WilsonAveragedEvenEntropy.lean)
+removes that small-alpha restriction on even-sided tori. For every
+`alpha>0`, before every even side `n+3`, finite depth and compatible
+constant Cartan family, the complete physical charged determinant is at
+least its identity value. The actual temporal continuation is positive on
+`[-1,1)`; even extent compares each real root outside this interval
+separately. The generic proof is
+[GaussianCyclicEven.lean](../../ProbabilityTheory/GaussianCyclicEven.lean).
+Positive regularization and compatible phase continuity retain singular
+constants, degenerate phases and harmonic reference modes. The exact
+normalized Haar free energy has a nonnegative Gaussian limit at fixed
+finite volume and depth. The packet is
+`currentYangMillsAveragedEvenEntropy_packet`. This gives no eventual
+finite-temperature sign, volume-uniform limit exchange or nonlinear
+curvature-relative entropy bound. Odd sides retain the preceding
+small-alpha result.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at

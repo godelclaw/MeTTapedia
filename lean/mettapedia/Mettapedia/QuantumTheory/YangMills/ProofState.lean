@@ -50,6 +50,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianNoise
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalBounds
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalSpectrum
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEvenEntropy
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
@@ -1156,6 +1157,14 @@ def yangMillsAveragedRegionalNode : YangMillsProofNode where
   evidence := "SU2WilsonAveragedRegional factors the actual cost into finest Wilson plaquettes and every relative normalized kernel. Factor supports have size at most33 and coordinate incidence at most67, giving collar size at most2212*card(S), before volume and depth. The regional law equals weightedProject with complementary coordinates held and retains full fixedWeight and its generated normalizer. Matching only the collar exterior preserves that conditional law exactly, with arbitrary remote fields. The nonlinear plaquette variance therefore needs small selected coordinates and collar exterior, without a globally small exterior. Every flat retained field also has classical history upper coefficient C=512+9*alpha/2 before volume and depth. For alpha>0,j+1 levels,delta>0, let c_j=fixedNoiseRate(alpha,j), B=max(normalizerThreshold(alpha,1,j),correctionThreshold(2*C,c_j*delta/4)) and epsilon=c_j*delta/(17696*C). At beta>=B, collar exterior potentials at most epsilon imply full selected-Haar probability of potential sum at least delta*card(S), or every coordinate potential at least delta, at most exp(-beta*c_j*delta*card(S)/2). Constants precede volume, every flat retained background, selected region and exterior. The lower rate and threshold retain depth dependence."
   nextObligation := "The proved epsilon is strictly less than delta. Pay for nonquiet collars and intermediary field regions; these estimates do not provide a single-threshold good/bad partition. Full-law spatial covariance and the signed finite-temperature identity-relative entropy comparison remain open. No C1/C2 completion, weak-to-strong entrance or continuum conclusion is inferred."
 
+/-- Even-sided physical determinant ordering for every positive kernel strength. -/
+def yangMillsAveragedEvenEntropyNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-even-gaussian-entropy"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "GaussianCyclicEven compares each real spectral root outside the physical interval at even cyclic extent, retaining the complete cleared determinant and every pole multiplicity. SU2WilsonAveragedEvenEntropy proves positivity of the actual temporal continuation on [-1,1) for every alpha>0; positive regularization removes singular constants. The existing geometric alias dictionary and compatible phase continuity give the full physical charged determinant ordering on even-sided tori, including degenerate phases and harmonic reference modes. Alpha is chosen before every even side n+3, finite depth and compatible constant Cartan family. The exact normalized Haar free energy has a nonnegative Gaussian limit at each fixed finite volume and depth. No small-alpha restriction is required on this even-sided subfamily."
+  nextObligation := "A nonnegative fixed-geometry Gaussian limit does not imply an eventual finite-beta sign when the limit vanishes, a volume-uniform nonlinear relative error, or the curvature-relative identity entropy needed for C1/C2. Odd-sided tori retain the earlier small-alpha theorem. Full-law nonlinear spatial covariance, weak-to-strong entrance and continuum construction remain separate."
+
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-small-field-hessian"
@@ -1309,6 +1318,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsAveragedFiniteEnergyNode
   , yangMillsAveragedSmallFieldVarianceNode
   , yangMillsAveragedRegionalNode
+  , yangMillsAveragedEvenEntropyNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3735,6 +3745,24 @@ theorem currentYangMillsAveragedGaussianOrdering_packet :
     flat_haar_nonnegative_limit hα hsmall n j b hb⟩
 
 #print axioms currentYangMillsAveragedGaussianOrdering_packet
+
+open scoped ComplexOrder Topology in
+open SU2WilsonAveragedEvenEntropy in
+/-- Even geometry removes the small-alpha condition from the physical
+determinant ordering. Each Haar limit fixes volume and depth first. -/
+theorem currentYangMillsAveragedEvenEntropy_packet :
+    ∀ α : ℝ, 0 < α → ∀ n j : ℕ, Even (n + 3) →
+      ∀ b : ℕ → Fin 4 → Circle, (∀ k μ, (b (k + 1) μ)^2 = b k μ) →
+      SU2WilsonAveragedSchur.chargedDeterminant n j α (fun _ _ => 1) ≤
+        SU2WilsonAveragedSchur.chargedDeterminant n j α (fun k μ => (b k μ : ℂ)) ∧
+      ∃ c : ℝ, 0 ≤ c ∧ Filter.Tendsto
+        (fun t : ℝ => SU2WilsonAveragedLaplace.generatedFreeEnergy n j ((t^2)⁻¹) α
+          (SU2WilsonAveragedCartanJets.circleFamily n b 0)) (𝓝[>] 0) (𝓝 c) := by
+  intro α hα n j hN b hb
+  exact ⟨chargedDeterminant_reference_le_even hα n j hN b hb,
+    flat_haar_nonnegative_limit_even hα n j hN b hb⟩
+
+#print axioms currentYangMillsAveragedEvenEntropy_packet
 
 open SU2WilsonAveragedNormalizerHessian in
 /-- Actual nonlinear normalized-kernel Hessian errors. The beta threshold
