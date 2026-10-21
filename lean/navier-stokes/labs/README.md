@@ -86106,3 +86106,175 @@ force; it cannot substitute for an unforced counterexample. No periodic
 replacement, new simulation, Lean declaration or axiom is introduced.
 
     python3 lean/navier-stokes/labs/energy_neutral_control.py
+
+
+## Actual unforced critical clusters and their original credit
+
+[`critical_cluster_composition.py`](critical_cluster_composition.py)
+tests the ordinary intrinsic critical functional on actual unforced
+whole-space histories. For fixed `nu,H>0`, there are real solenoidal
+Schwartz initial data with `||u0||2^2=1` and actual smooth prefixes
+`0<S_n<=H` such that, with their ORIGINAL heat and Oseen references,
+
+```
+int_0^S_n Nc(u_n-V_n)-(nu/4)int_0^S_n Dcrit(u_n-V_n)
+  >=n c_seed/2 ->infinity.
+```
+
+Here `c_seed>0` is fixed. No auxiliary cutoff varies. Every member has
+only finitely many spatially separated bursts and a different initial
+datum. This refutes an energy-only allowance for this intrinsic
+functional. It does not construct a single-datum infinite cascade.
+Parallel copies do not give an additive BKM lower bound.
+
+The registered full-datum allowance
+`B_c0=(4E0/nu)int_0^H U_VM_V` survives this test: one original allowance
+pays every constructed subprefix. Initial critical/Sobolev resources and
+the allowance grow with the number of bursts. Their arbitrary-history
+payment remains open. The PDE and separation arguments are analytic,
+not new Lean theorems; exact finite checks support the coefficients.
+
+### A positive generated coefficient with the complete source
+
+On the normalized period-2pi torus, use
+
+```
+a=(-sin z,-sin3x-sin z,-cos4y+cos(3x+4y)),
+W=B(B(a,a),a)/2,  B(a,b)=P[(a.grad)b].
+```
+
+The complete original NS/Oseen jets give `e(0)=e'(0)=0`, `e''(0)=2W`
+and `A_mem'(0)=-2W`, independently of viscosity. The exact critical
+coefficient obeys `Nc(W)>1/10`, certified by rational radical bounds.
+All Leray outputs are retained. These finite coefficient checks alone
+are not a reached whole-space history.
+
+Let `A=(-Delta)^(-1)curl a`, so `curl A=a`, and set
+
+```
+chi_R=exp(-|x|^2/R^2),
+a_R=curl(chi_R A),
+W_R=B(B(a_R,a_R),a_R)/2.
+```
+
+The datum `a_R` is genuinely solenoidal and Schwartz. Fourier packet
+estimates, including the zero-carrier output derivative in `B=P div`, give
+
+```
+R^-3 Nc(W_R)->[pi^(3/2)/27]Nc(W)>0.
+```
+
+Off zero, the projection multiplier is smooth; at zero its boundedness
+and the output derivative supply the error estimate. No derivative of
+Leray projection at zero or finite-range pressure propagation is assumed.
+Choose one sufficiently large **finite** `R` first. Standard local
+Sobolev estimates then give an actual NS/Oseen interval uniformly for
+rescaled viscosity `0<=mu<=1`, with
+
+```
+e_mu(tau)=tau^2 W_R+O_H3(tau^3),
+Nc(e_mu)>=c_R tau^6/2, Dcrit(e_mu)<=CD^2 tau^4,
+c_R=Nc(W_R)>0.
+```
+
+No uniform-in-volume PDE limit is needed. With physical datum `Aamp*a_R`,
+rescaled time `tau=Aamp*t` and `mu=nu/Aamp`, an original choice
+
+```
+Aamp/nu>=max(1,7CD^2/(5c_R delta^2))
+```
+
+gives, on `S=delta/Aamp`, the positive complete surplus
+`c_seed=c_R Aamp^2 delta^7/28` as a lower bound.
+The actual full source begins
+`A_mem=-2Aamp^2 tau W_R+O_H^(-1/2)(Aamp^2 tau^2)`.
+Whole-space low frequencies are retained by divergence-form H^-1 and
+L2 bounds before interpolation.
+
+Shrinking the original `delta` further gives throughout this seed
+interval
+
+```
+Nc(e)<=F_A^2/(2nu),
+B_seed=(4E_seed/nu)int_0^S U_VM_V>=2int_0^S Nc(e),
+sup_(s<=S)[int_0^s Nc(e)-(nu/4)int_0^s Dcrit]<=B_seed/2.
+```
+
+Thus the positive burst is paid by the original full source. Viscosity
+alone is insufficient here; no full-source counterexample is asserted.
+
+### Compose actual prefixes with every cross residual retained
+
+For each fixed finite `n`, translate entire seed triples `(u,h,V)` to
+centres separated by a large `L`. Their sums have the exact residuals
+
+```
+Ru=sum_(i!=j)B(u_i,u_j),
+Rv=sum_(i!=j)B(h_i,V_j).
+```
+
+The summed heat is exactly the heat of the summed original datum.
+Mixed products of separated Sobolev profiles tend to zero uniformly
+on the known compact time interval. The complete residuals therefore
+become small in the norms used by strong-solution stability. This uses
+the classical robustness method of
+[Chernyshenko--Constantin--Robinson--Titi](https://arxiv.org/abs/math/0607181),
+with the same method already used in the lane's relative-field estimates.
+
+The full nonlinear error obeys a comparison of the form
+
+```
+y'<=a(t)y+b y^2+epsilon, y(0)=0.
+4b S^2 epsilon exp(2int a)<1
+  => y<=2S epsilon exp(int a).
+```
+
+The known seed bounds fix the clock. Taking `L` sufficiently large
+closes this estimate, and continuation supplies the common endpoint.
+The separate linear reference comparison retains `Rv`. Consequently the
+actual joint state approaches the summed triples, with the same original
+initial datum and heat. Existence through the comparison interval is
+proved, rather than assumed.
+
+Fractional cross terms are not zero at finite separation. They tend to
+zero by translated L2 orthogonality; mixed cubic terms vanish by product
+decay or the same orthogonality, with the full Leray projection retained.
+Writing `C(s)=int_0^s Nc-(nu/4)int_0^s Dcrit`, this gives uniformly
+
+```
+C_total(s)->n C_seed(s),
+E_total(0)->n E_seed,
+(4E_total/nu)int_0^S U_Vtotal M_Vtotal->n B_seed.
+```
+
+For the last limit, the sup norms of finitely many widely separated
+identical profiles approach the single-profile sup norms. The factor-two
+seed margin preserves one original allowance for all constructed
+subprefixes. No bank or hidden parent is reset at a join.
+
+### Normalize the whole history once
+
+Apply the same whole-space NS scaling to the entire actual joint state,
+with `lambda_n=E_total(0)`. Then
+
+```
+||U_n(0)||2^2=1,
+S_n=S/lambda_n^2<=4S/(n^2 E_seed^2),
+C_n(S_n)=C_total(S)>=n c_seed/2.
+```
+
+Fixed viscosity is unchanged. Critical surplus and the original price
+are invariant under this scaling; kinetic energy has degree minus one.
+For large enough `n`, `S_n<=H`. The registered horizon price contains
+the matched constructed interval and pays every one of its subprefixes.
+Its finiteness does not make it uniform over these changing full data.
+
+The flows have total energy at most one and kinetic dissipation at most
+`1/(2nu)`. The growing critical invoice is compatible with both facts.
+This identifies the loss in an energy-only local repair and preserves
+an actual compositional test of the full original price. Later renewal
+by mutually evolving parents in one fixed history remains open. No
+periodic energy-normalization claim, unforced singularity, numerical
+PDE run, Lean declaration or new axiom is introduced.
+
+    python3 lean/navier-stokes/labs/critical_cluster_composition.py

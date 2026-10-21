@@ -595,6 +595,17 @@ Connected surrounding fluid with genuine boundary flux remains open.
 The construction is analytic; the new force has a Lipschitz time
 extension, with no globally smooth time extension asserted.
 
+The [unforced critical-cluster test](labs/README.md#actual-unforced-critical-clusters-and-their-original-credit)
+tests the intrinsic functional itself. On R3, finite collections of
+widely separated actual unforced bursts can have unit total initial
+energy and arbitrarily large critical surplus before a prescribed
+horizon. All pressure interactions and original references are retained
+through a stability comparison. The full original-data allowance still
+pays every constructed subprefix; its resources grow with the collection.
+This analytic result rejects an energy-only price for that functional,
+without constructing infinite renewal in one flow or proving global
+regularity. The finite Fourier and scalar checks are exact.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
