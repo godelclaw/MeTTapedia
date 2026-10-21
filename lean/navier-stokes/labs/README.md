@@ -84883,3 +84883,216 @@ arbitrary-data reserve or a reduction removing the nonlinear problem.
 No new Lean declarations or axioms are claimed.
 
     python3 lean/navier-stokes/labs/advected_pressure_reference.py
+
+## Complete parent-history packets and the remaining critical cost
+
+[`parent_history_packet.py`](parent_history_packet.py) follows the generated
+parents using full viscous time integrals. It reuses the existing exact
+exponential-polynomial and positive-convolution calculus. All finite
+Fourier outputs and constraint pressures are retained.
+
+Keep `h=H_(nu t)u0` and the original-data Oseen reference
+`V_t+P[(h.grad)V]=nuDelta V`, `V0=u0`. For an actual unforced NS prefix,
+write `d=u-h`, `e=u-V`, and define the parent-memory source
+
+```
+A_mem=P[(d.grad)V], Qref=P[(h.grad)V], N(u)=-P[(u.grad)u].
+```
+
+Its complete actual equation is
+
+```
+(partial_t-nuDelta)A_mem
+ =P[(N(u).grad)V-(d.grad)Qref
+                 -2nu sum_j((partial_j d).grad)partial_j V],
+e_t-nuDelta e+P[(u.grad)e]=-A_mem, e(0)=0.
+```
+
+The mixed diffusion term and the actual projected nonlinearity remain.
+The source is determined by the same fluid and original reference; it
+is not an independently prescribed force.
+
+### A complete payment for parent kinetic work
+
+Let `E0=||u0||2^2`, `Z0=||grad u0||2^2`. Actual, heat and reference
+energy laws give `||e||2,||d||2<=2sqrt(E0)` and
+`int||grad e||2^2,int||grad d||2^2<=2E0/nu`. The relative kinetic law
+therefore proves, on every actual prefix,
+
+```
+0<=int_0^S-<e,A_mem>
+   =||e(S)||2^2/2+nu int_0^S||grad e||2^2<=4E0.
+```
+
+Absolute work also has a finite original-data account. Put
+`M_V(t)=||grad V||F,infty`, bounded by the original linear reference
+estimates on the prescribed horizon. Then
+
+```
+|<e,A_mem>|<=4E0 M_V(t),
+B_A(t)=4E0 int_t^H M_V(s)ds>=0,
+B_A'(t)<=-|<e,A_mem>|.
+```
+
+A constant original upper bound for `M_V` gives the alternative
+`B_A(t)=4E0 Mbar(H-t)`. No parent or clock is reset. In addition,
+
+```
+int||A_mem||2^2<=4E0 int M_V^2,
+int||grad A_mem||2^2<=4E0 Mbar^2/nu+8E0 int||grad^2V||infty^2.
+```
+
+These are complete payments for the stated source norms and kinetic
+work, not for critical stretching or a different caloric functional.
+
+### The first complete packet depletes, the next is positive
+
+Use the ordered mild interaction
+
+```
+B(a,b)(t)=-int_0^t H_(nu(t-s))P[(a.grad)b](s)ds,
+U1=h, U_n=sum_(i+j=n)B(U_i,U_j),
+V1=h, V_n=B(h,V_(n-1)).
+```
+
+The first slot retains the advecting parent. For
+`u0=(a sin y,b sin z,c sin x)`, the first generated parent has one heat
+shell and `B(B(h,h),h)=0` for its **entire** time history. The source is
+the exact pressure gradient from the preceding section. Bilinearity
+also removes every finite ordered interaction tree containing this
+specific three-leaf subtree. Newly generated geometry is not presumed
+to satisfy the same condition.
+
+Thus `U2=V2`, `U3=V3`, and
+`E4=U4-V4=B(U2,U2)+B(U3,h)`. For the cubic stretching observation
+`g(u)=int curl(u).grad(u)curl(u)`, its complete sixth-degree contribution is
+
+```
+G6(t)=Dg[h(t)][E4(t)]
+ =-(3(abc)^2/8)e^(-4nu t)int_0^t r(t-r)e^(-2nu r)dr<=0,
+int_0^infty G6=-(abc)^2/(1536nu^4).
+```
+
+The Fourier calculation retains the intermediate shells one and five.
+The fifth-shell and balanced-return fields have zero leading observation;
+the fields themselves remain in the higher interactions. The formula
+extends the earlier local depletion to a complete time-dependent packet.
+
+The **next** complete coefficient is positive. Including every cubic
+partition of amplitude degree eight gives
+
+```
+G8(t)=(abc)^2(a^2+b^2+c^2)/(3nu^5)*gamma8(nu t),
+gamma8(t)>0 for every t>0,
+int_0^infty gamma8=39971/163840000.
+```
+
+A sixteen-stage decomposition into positive heat convolutions certifies
+this sign for the whole time interval. The source calculation retains
+156 Fourier modes at degree six. Sign changes of each initial parent,
+cyclic permutation, and exact reconstruction of the triangular two-parent
+flows determine the general amplitude factor. An independent full
+unequal-amplitude `(1,2,3)` calculation at the same unit frequencies
+checks that factor.
+
+The nonnegative tail account
+
+```
+B8(t)=(abc)^2(a^2+b^2+c^2)/(3nu^6)
+                                *int_(nu t)^infty gamma8(s)ds
+```
+
+satisfies `B8'=-G8` and has initial amount
+`39971(abc)^2(a^2+b^2+c^2)/(491520000nu^6)`. It pays this entire
+positive contribution on every interval without renewal of the bank.
+At common amplitude `A`, the first negative integral does not outweigh
+the next positive one whenever `(A/nu)^2>320000/119913`.
+This comparison concerns the two specified packets, not the sign of the
+complete finite-amplitude flow.
+
+### The actual remainder is retained
+
+Finite Duhamel identities require no infinite-series convergence. For
+`P4=U1+...+U4`, `R_u=u-P4`, and `S4=V1+...+V4`, `R_V=V-S4`,
+
+```
+R_u=B(u,R_u)+B(R_u,P4)
+                   +sum_(i,j<=4,i+j>=5)B(U_i,U_j),
+R_V=B(h,R_V)+B(h,V4).
+```
+
+The first equation still contains `B(R_u,R_u)` when `u=P4+R_u` is
+expanded. The same identity at order six retains the remainder beyond
+the displayed packet coefficients. An individual packet is a contribution
+to an actual evolution, rather than a solution on its own.
+
+This uses the classical mild-history viewpoint associated with
+[Le Jan--Sznitman, as developed by Dascaliuc--Pham--Thomann](https://arxiv.org/abs/1910.05500).
+That work keeps the projected vector geometry and explicit integrability
+conditions. The present finite calculation does not assume convergence
+of all histories, infer NS blowup from stochastic explosion, or combine
+the paper's symmetrized convention with ordered-parent cancellations
+without proving the required transport.
+
+### Changed scales reverse the actual local comparison
+
+For the admissible datum `u0=A(sin(2y),sin(3z),sin x)`, the first return
+is no longer purely a pressure gradient. The full actual NS and reference
+jets give
+
+```
+g_NS(t)-g_V(t)=(133A^6/48)t^3+o(t^3)>0,
+g_NS(t)=(49A^4/4)t+O(t^2)>0.
+```
+
+The second-order difference vanishes; every third-order cross term is
+retained. Four distinct exact positive viscosities certify the
+viscosity-polynomial identity, and amplitude homogeneity gives all finite
+nonzero amplitudes. Local smooth PDE existence and Taylor continuity
+give actual forward intervals. This defeats a scale-independent
+extension of the earlier depletion law, not that law's stated hypotheses
+or a finite full-data allowance. Positive bursts remain allowed.
+
+The corresponding memory work starts positive,
+`-<e,A_mem>=(181A^6/112)t^3+o(t^3)`. Its complete kinetic cost is
+accounted for by the preceding bank. The original fluid is unforced.
+
+### What must still be paid for continuation
+
+Let `Z_e=||grad e||2^2`, `D_e=||Delta e||2^2`. The exact relative
+enstrophy law retains
+
+```
+Z_e'/2+nu D_e=g(e)
+ -int partial_j e_i partial_j V_k partial_k e_i+<Delta e,A_mem>.
+```
+
+After half the curvature pays the known source, the cross terms have
+the original integrated price
+`C0=(2E0/nu)[Mbar+int_0^H M_V^2]`. A finite original bound
+
+```
+int_0^S g(e)<=theta*(nu/2)int_0^S D_e+Bself(u0,nu,H), theta<1,
+```
+
+on every same-datum actual prefix would yield
+`Z_u<=4(Bself+C0)+2[Z0+M E0/nu]`, where `M=||grad u0||infty`.
+This fits the existing whole-space
+`hasNSEvolution_of_orderOne_bound` and periodic
+`exists_tameSolutionOn_of_orderOne` consumers. That critical bound is
+**open**. Kinetic/source payments do not supply it. The pure generated
+observation `g(e)` also differs from the mixed packet correction
+`g(u)-g(V)`; their signs cannot be substituted for one another.
+
+The periodic formal energy also includes its kinetic term: on the unit
+torus, Parseval and `(1+|k|)^2<=2(1+|k|^2)` bound every finite order-one
+sum by `2E0+2Z_u/(2pi)^2`. Keep the fixed period conversion and the
+consumer's zero-mean and admissibility hypotheses. It is not an equality
+between the formal inhomogeneous energy and the gradient norm alone.
+
+All finite coefficients, time identities and positivity certificates are
+exact. The general actual-source payments, local PDE comparisons and
+continuation adapter are analytic, not newly Lean-certified. No arbitrary-
+data regularity result or infinite-history payment is claimed.
+
+    python3 lean/navier-stokes/labs/parent_history_packet.py

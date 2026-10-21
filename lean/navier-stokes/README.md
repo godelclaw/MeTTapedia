@@ -511,6 +511,24 @@ The first nonzero correction lowers actual cubic stretching by
 positive. The generated geometry changes, and no repeated or arbitrary-
 horizon depletion follows from this initial comparison.
 
+The [complete parent-history calculation](labs/README.md#complete-parent-history-packets-and-the-remaining-critical-cost)
+retains the full viscous time dependence of those interactions. Its
+sixth-degree contribution is depleting, but the next, eighth-degree
+contribution is positive at every positive time. That positive packet
+has an exact finite initial-data reserve. These finite contributions
+retain an explicit nonlinear remainder; their sum is not asserted to
+equal an arbitrary-amplitude solution.
+
+Changing the initial cyclic frequency scales also reverses the actual
+local stretching comparison. The entire parent-memory kinetic work still
+has an original-data payment on every unforced solution prefix. The
+remaining critical obligation is a signed bound for the generated
+motion's self-stretching, or for the exact full-history remainder.
+Such a bound would feed the existing whole-space and periodic order-one
+continuation theorems. Neither the kinetic bank nor the finite packet
+payments establish it. These new PDE arguments remain analytic, with
+exact finite Fourier and time-convolution checks and no new Lean claims.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
