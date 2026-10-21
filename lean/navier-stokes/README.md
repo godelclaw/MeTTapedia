@@ -413,6 +413,13 @@ at every amplitude and with all interacting parents retained. The remaining
 signed fine-scale history is open. Fine modes alone need not stretch:
 an exact unforced shear defeats charging every such mode by the heat rate.
 
+The [heat-age curl/strain test](labs/README.md#heat-ages-retain-a-signed-curl-strain-transfer)
+reuses the certified raw geometric cancellation. Smoothing just one factor
+does not preserve it: a signed joint heat flux is created on actual
+unforced histories. Its full evolution retains pressure and changing
+parents. This refutes that cancellation shortcut; the original-data
+payment remains open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

@@ -83535,3 +83535,164 @@ estimates and actual release convergence are analytic, not new Lean
 certification or independent review. The arbitrary-data bound stays open.
 
     python3 lean/navier-stokes/labs/critical_signed_scale.py
+
+## Heat ages retain a signed curl-strain transfer
+
+`heat_curl_transfer.py` tests a geometric cancellation before using it
+on the unpaid fine history. The raw identity
+
+```text
+integral omega.S(-Delta u)omega=0
+```
+
+is [Miller's Theorem 3.1](https://arxiv.org/html/2407.02691v2#S3), already
+certified for the actual periodic field by `WeightedCurlCancellation`
+and `LocalWeightedCurlCancellation`. No new import of that theorem is
+needed. The tested extension smooths only the strain leg. It is false
+even along actual unforced three-dimensional histories.
+
+### The joint heat flux that cannot be dropped
+
+Let H_s=exp(sDelta), omega=curl u and A=curl omega=-Delta u. Define
+
+```text
+I_s(u)=integral omega.S(H_s A)omega.
+```
+
+Integration by parts and the exact curl identity give
+
+```text
+I_s=integral H_s A.(omega cross A)
+   =(1/2)double_integral K_s(x-y)
+          [omega(x)-omega(y)].[A(x)cross A(y)].             (HC1)
+```
+
+K_s is the symmetric heat kernel. Its positivity gives no sign for
+the triple correlation. I_0(u)=0 and I_0(H_su)=0 remain valid; unequal
+heat ages leave the signed flux HC1. The formula applies on the torus
+and to the stated smooth decaying whole-space fields.
+
+For u=(0,a sin(kx),b cos(ly)+c cos(kx+ly)), direct calculation gives
+
+```text
+integral omega.S(m(-Delta)u)omega
+ =(lk²/4)abc[m(k²+l²)-m(k²)-m(l²)].                        (HC2)
+```
+
+Adding (cos z,sin z,0) creates third-coordinate dependence without an
+extra cubic resonant triad. Five exact fixtures check the uniform law.
+For a smooth real radial multiplier on R3 with polynomially growing symbol
+derivatives, preserving
+the null identity for EVERY solenoidal Schwartz field forces, by localized
+triads, m(r+t)=m(r)+m(t). Continuity gives m(r)=c0r; Miller gives sufficiency.
+This analytic classification concerns that whole-space radial class,
+not every discrete multiplier on a fixed torus.
+
+The heat choice m(r)=r exp(-s r) is strictly subadditive for s>0.
+Thus it cannot preserve the cancellation on one leg. Matching the
+complete coupled observation matters, even when all modal energies agree.
+
+### Actual signs, positive creation and full physical evolution
+
+On the normalized2pi torus use the full fields
+
+```text
+u_c=(cos z,sin3x+sin z,cos4y+c cos(3x+4y)), c=+-1,
+q=exp(-s),
+I_s(u_c)=9c[25q^25-16q^16-9q^9].                           (HC3)
+```
+
+The minus phase has
+81q^9(1-q^16)+144q^16(1-q^9)>0 at every positive age;
+the plus phase has the opposite sign. Every modal energy agrees.
+Their full pressure jets have [8,40] modes and velocity jets [8,24,60].
+For each fixed age, the signs persist on actual forward local NS histories.
+
+Along the complete unforced equation the EXACT age evolution is
+
+```text
+(partial_t-2nu partial_s)I_s=DI_s[N(u)]-2nu G_s,
+G_s=integral H_s(-Delta S):
+                 sum_j partial_jomega tensor partial_jomega. (HC4)
+```
+
+All three physical derivatives are retained. G_s is signed, and the
+quartic source contains the full Leray projection. An altered evolution
+with source tildeN adds DI_s[tildeN-N] to HC4. The kinematic raw identity
+alone therefore does not exclude Tao averaged dynamics.
+Equivalently, HC4 gives the exact causal history
+
+```text
+I_s(t)=I_(s+2nu t)(u0)
+      +integral_0^t [DI_a(u(r))[N(u(r))]-2nu G_a(u(r))]dr,
+                   a=s+2nu(t-r).
+```
+
+The source is the same actual fluid. Its complete signed history remains
+unpaid; the formula does not introduce an independently chosen control.
+
+For the actual cyclic datum u0=A(sin y,sin z,sin x), all initial I_s
+are zero, but
+
+```text
+d_t I_s(u(t))|t0=(3/2)A^4 exp(-s)[1-exp(-s)]>0             (HC5)
+```
+
+for every fixed s>0, A>0 and nu>0. The initial viscous contribution is
+zero, not omitted. Full pressure jets [0,8] and velocity jets [6,18,30]
+retain the later generated motion. At A=nu=1 and s=log2, the complete
+second derivative is -3. Thus an actual local history creates a positive
+unequal-age flux from zero; no uniform all-age time interval is asserted.
+This can occur inside the unpaid CS4 fine regime itself. The cyclic
+shape has Z0=3A²/2 and rho(0)=1. Choosing the ORIGINAL amplitude
+A²=Cscale nu²/(3*2^36) gives rho0=1/2. Continuity keeps the positive
+creation interval inside rho>rho0, with the unchanged original coefficient.
+This does not assert positivity of the complete HCR5 signed invoice.
+
+For the minus field at A=64nu and s=log2, the filtered flux and physical
+enstrophy both initially grow, while kinetic energy decreases. This uses
+the entire viscous derivative and evolving canonical pressure, rather
+than a frozen strain or a closed Fourier-mode model.
+
+The accepted solenoidal Leray-packet localization also gives actual
+Schwartz R3 initial data of either sign at each fixed age. For creation
+from zero, localize A[U+eN(U)] with the cyclic U. The normalized cubic
+flux converges in C1 in e; its nonzero derivative gives a root e_R->0.
+The full actual time derivative has a positive quartic packet limit.
+Fixing a finite packet first and using forward local existence gives
+the same zero-to-positive history. These localization and interval
+arguments are analytic, not finite or Lean certificates.
+These R3 packet claims concern the unequal-age transfer; no CS4
+fine-regime qualification is asserted for those whole-space packets.
+
+### Direct consumer and the remaining signed history
+
+The full signed age integral reconstructs actual vortex stretching:
+
+```text
+g(u)=integral omega.S(u)omega=integral_0^infinity I_s(u)ds.
+```
+
+At a fixed positive delta, its coarse tail is
+g_coarse=integral omega.S(H_delta u)omega. The finite heat-kernel constant
+C_D(delta)=||S H_delta||_(L2 to Linfinity) and actual kinetic dissipation give
+
+```text
+integral_0^S |g_coarse|dt<=C_D(delta)E0^(3/2)/(2nu).        (HC6)
+```
+
+An original-data bound on the remaining SIGNED fine-age history would
+control enstrophy and reach the existing H1 continuation consumers.
+That bound is open, and no equivalence to the HCR5 fine invoice is asserted.
+This decomposition is not a strict reduction: fixed-torus NS doubling
+gives I_s(2u(2x))=256I_(4s)(u), retaining the entire physical nonlinearity.
+The fine age range can still contain the complete uncontrolled dynamics.
+
+This test refutes the unequal-age cancellation shortcut, not Miller's
+theorem, OHP1, a finite original allowance or regularity. Full HCR5 and
+CS4 payments remain intact. Exact checks cover Fourier profiles, shared
+phases, pressure jets, the age commutator and physical doubling. General
+kernel estimates, multiplier classification and actual local PDE transfer
+remain analytic, not new Lean proofs or independent review.
+
+    python3 lean/navier-stokes/labs/heat_curl_transfer.py
