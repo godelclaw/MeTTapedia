@@ -83885,3 +83885,196 @@ are analytic, not new Lean proofs or independent review. RS remains open
 for general actual histories, as does arbitrary-data global regularity.
 
     python3 lean/navier-stokes/labs/logarithmic_renewal_price.py
+
+## Pressure turns aligned vorticity and retains a history cost
+
+`alignment_pressure_history.py` tests what can regenerate a direction
+that is initially aligned with a strain eigenvector. It reuses
+[Galanti--Gibbon--Heritage's alignment dynamics](https://arxiv.org/abs/chao-dyn/9709003),
+the existing [`LocalMaterialStretching`](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/LocalMaterialStretching.lean)
+identity and the sharp [`PressureBoundaryResponse`](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/PressureBoundaryResponse.lean)
+kernel estimate. These inputs are established work, not new identities
+or formalizations claimed by this test.
+
+The recent conditional papers on [logarithmic depletion](https://arxiv.org/abs/2607.08866v4)
+and [direction histories](https://arxiv.org/abs/2609.05720v3) motivate this
+observer. They retain critical-profile, inflow, hemisphere, core-history
+and alignment hypotheses. None is derived here for arbitrary data, and
+their complete analytic arguments have not been audited or imported into
+Lean by this test.
+
+### Stretching, turning and spatial coherence are different observations
+
+Where omega=curl u is nonzero, write
+
+```text
+D_t=partial_t+u.grad, xi=omega/|omega|, Pi=I-xi tensor xi,
+S=sym grad u, alpha=xi.Sxi, q=Pi Sxi,
+d=nu Pi[Delta xi+2(gradlog|omega|.grad)xi].
+```
+
+The exact direction equation is D_t xi=q+d. Alpha stretches the magnitude;
+q turns its direction; spatial derivatives of xi measure coherence.
+Small q can coexist with large positive alpha. It does not alone imply
+spatial coherence or a continuation bound.
+
+The material strain equation and the moving projector give
+
+```text
+Pi D_t q=-2alpha q-Pi Hess(p)xi
+          +nu Pi(Delta S)xi+Pi(S-alpha I)d.               (AP1)
+```
+
+Thus positive stretching supplies a damping term for q. The complete
+unprojected law also contains -xi[q.(q+d)], which preserves tangency.
+Pressure and viscous correlations are retained, rather than assumed to
+have a favorable sign. The isotropic pressure Hessian drops out of the
+tangential projection; its anisotropic part supplies the pressure turn.
+
+An equivalent polynomial observation avoids division at vorticity zeros:
+C=omega cross Somega. Its full physical evolution is
+
+```text
+(D_t-nu Delta)C=-omega cross Hess(p)omega
+ -2nu sum_j[(partial_jomega)cross((partial_jS)omega)
+            +(partial_jomega)cross(S partial_jomega)
+            +omega cross((partial_jS)partial_jomega)].    (AP2)
+```
+
+The commutators in AP2 are signed. They cannot all be classified as
+viscous damping. The checker verifies the full finite-field law without
+truncating the nonlinear outputs.
+
+### An actual family with the same visible data and opposite turns
+
+On the normalized2pi torus, take every integer m>=3 and finite
+A>0, epsilon>0, nu>0, with actual initial data
+
+```text
+U=(sin y,sin z,sin x), W_m=(0,sin^(2m+1)x,0),
+u0_plus/minus=A(U+-epsilon W_m).
+```
+
+The two signs have identical full modal energies. At the origin their
+velocity derivatives agree through order2m, since W_m vanishes to
+order2m+1. Nevertheless the actual canonical pressures have
+
+```text
+Hess(p)(0)=+-A^2 epsilon lambda_m diag(1,-1,0),
+lambda_0=1,
+lambda_m=[(2m+1)(2m)/((2m+1)^2+1)]lambda_(m-1)>0.          (AP3)
+```
+
+The initial direction is xi0=-(1,1,1)/sqrt3, with alpha0=A and q0=0.
+Every viscous term in AP1's initial tangential projection is zero, not
+omitted. The full NS time jets give
+
+```text
+xi_t(0,0)=0,
+q_t(0,0)=xi_tt(0,0)
+        =+-A^2 epsilon lambda_m(1,-1,0)/sqrt3.             (AP4)
+```
+
+For A>nu, the vorticity magnitude also initially increases, at rate
+sqrt3 A(A-nu); kinetic energy decreases. Local smooth existence and the
+strict coefficients give actual forward turns for each datum. There is
+no common interval asserted over all m,A,epsilon, and no closed Fourier
+ODE is substituted for NS.
+
+For m=3, lambda_m=126/325. The two canonical pressure jets have16/88
+modes and velocity jets12/36/120. Cases m=4 and5 retain all their
+additional outputs. The uniform coefficient follows from
+lambda_m=2 integral_0^infinity exp(-s)sin^(2m+1)s ds and integration by
+parts, not from extrapolating those fixtures. This family rules out
+inferring the sign of the next turn from modal energies and any fixed
+finite number of local velocity derivatives. It does not refute the
+logarithmic renewal price, an original-data allowance or regularity.
+The initial integrated vortex stretching is zero, so global enstrophy
+initially decreases. Direction renewal is not itself a positive global
+stretching bill.
+
+### Truly separated whole-space parents and the inherited price
+
+The earlier compact-swirl exterior formula also gives an exact R3
+example. Choose a compact solenoidal core equal to A0 x near zero,
+where A0 has strain diag(-a/2,-a/2,a), a>0, and solid rotation about e3.
+One construction is curl[-chi(x)(x cross A0 x)/3], with a radial cutoff
+chi equal to one near zero. Add a compact radial swirl
+
+```text
+W(y)=phi(|y|)(-y3,0,y1), support W contained in B1,
+M=integral phi^2 y1^2=E_parent/2>0,
+```
+
+translated to either (+3,0,4) or (-3,0,4). All supports are disjoint.
+The inherited exact exterior pressure is
+p_W=-M partial_22[1/(4pi|x|)]. At the core the parent's Hessian entry is
+
+```text
+(Hess p_parent)_13=+-9M/(15625pi).
+```
+
+The core's own axisymmetry gives no mixed13 entry. AP1 therefore gives
+opposite nonzero initial tangential-strain rates, with both viscous
+sources initially zero. The two full data coincide on a whole core
+neighborhood and have equal integer Sobolev quadratic energies. They
+generate actual unforced local histories; the exterior formula is exact,
+rather than a leading multipole approximation. Its identification and
+the positive-time argument remain analytic.
+
+For arbitrary actual unforced histories, reuse the established sharp
+source bound. Partition the genuine pressure stress using chi_t(y),
+independent of observation x, with 0<=chi_t<=1 and its source support
+at distance at least delta>0 from x. Then
+
+```text
+p_far=partial_ij G*(chi_t u_i u_j),
+||Hess(p_far)(t,x)||op<=6E0/(pi delta^5),
+integral_0^S |Pi Hess(p_far)xi|dt<=6E0H/(pi delta^5), S<=H. (AP5)
+```
+
+The finite original bank B_far(t)=6E0(H-t)/(pi delta^5) pays this entire
+input, without a bound on its time derivative. On the torus the finite
+off-diagonal norm of the fourth periodic Green derivative replaces the
+displayed kernel constant. This reuses the existing kernel certificate;
+the physical pressure identification and operator-norm passage remain
+analytic.
+
+For the response q_far use the SAME actual xi,alpha and its tangent
+connection in AP1. It obeys
+D_t^xi q_far+2alpha q_far=-Pi Hess(p_far)xi. On a history with
+alpha>=0, the bank pays the zero-initial response and its damping.
+Previously accumulated response must be carried at every join. For
+general histories negative alpha can amplify that response; this effect,
+the near-pressure torque and both viscous terms remain explicit. AP5
+is not a bound on the entire q history or a continuation theorem.
+
+### Actual scaling blocks an automatic logarithmic improvement
+
+Scale one fixed nonzero R3 pulse by
+
+```text
+u_(nu,ell)(t,x)=(nu/ell)u_ref(nu t/ell^2,x/ell).
+```
+
+Each member is an actual unforced local NS solution. The same nonzero
+angular turn occurs with energy nu^2 ell E_ref in time ell^2 h/nu.
+Initial enstrophy is nu^2 Z_ref/ell, so E0Z0/nu^4 is unchanged. These
+are different initial data; no infinite composed history is asserted.
+
+The separated parent's pressure Hessian scales as nu^2/ell^4. Its
+nonzero input persists on a fixed small reference interval by continuity.
+Consequently the ratio of its integrated input to E0H/delta^5 stays
+strictly positive under scaling delta=ell delta_ref. No universal
+additional factor |log delta|^(-gamma), gamma>0, can improve AP5 over
+all such data and prefixes. A price using other full initial resources,
+or a geometric hypothesis on one datum's complete history, is not refuted.
+
+This excludes a free logarithmic gain from the separated-pressure kernel
+alone. Repeatedly generated near parents, viscous direction correlations,
+contractions and the additional geometry needed for continuation remain
+open. Exact finite checks and analytic PDE statements are distinct;
+there are no new Lean declarations, numerical flow runs or novelty
+claims for the classical identities and inherited pressure estimates.
+
+    python3 lean/navier-stokes/labs/alignment_pressure_history.py

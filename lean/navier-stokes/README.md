@@ -433,6 +433,18 @@ question concerns repeated renewal, not monotone loss of efficiency.
 The new norm estimates, reserve implication and local PDE example are
 analytic, with exact checks; no new Lean declarations are asserted.
 
+The [alignment-pressure history test](labs/README.md#pressure-turns-aligned-vorticity-and-retains-a-history-cost)
+reuses classical material alignment dynamics and the existing certified
+separated-pressure estimate. Positive stretching damps the strain component
+that rotates vorticity, but actual internal pressure can regenerate it.
+An unbounded family has identical initial modal energies and arbitrarily
+many matching local velocity derivatives, yet opposite subsequent turns.
+The inherited pressure bank pays the input from sources at a fixed
+separation. Actual scaled pulses rule out adding an unconditional
+logarithmic gain to that energy-only kernel bound. The near-pressure and
+viscous histories remain open; the examples are finite actual bursts,
+not a composed infinite history or a counterexample to regularity.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
