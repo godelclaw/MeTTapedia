@@ -1184,13 +1184,13 @@ def yangMillsAveragedThermalHistoryNode : YangMillsProofNode where
   evidence := "SU2WilsonAveragedThermalHistory bounds the complete classical action under the actual rooted Haar posterior, using the existing exact one-link Ward partition-ratio estimate. For alpha>0 and depth j+1, the threshold normalizerThreshold(alpha,1,j) precedes volume and every flat retained field. Above it beta*E(H)<=16*N*log(4*C_alpha/c_j), C_alpha=512+9*alpha/2 and c_j=fixedNoiseRate(alpha,j). Gauge-invariant continuous finest-field marks transport exactly to the original physical-history Haar posterior. The original finest Wilson action therefore has the same thermal mean bound, a full-Haar extensive exponential tail, and an action-density constant at most affine in depth. No global chart, quiet exterior or truncated generated law is used; every kernel denominator and ordered connector remains."
   nextObligation := "The bound is extensive and its constant retains depth dependence. It supplies no joint activity estimate for arbitrary selected bad sets, no nonquiet-interface payment or spatial covariance decay, and no signed comparison between retained fields. In particular it does not prove the susceptibility lower bound or the curvature-relative finite-temperature free-energy barrier. Uniform nonlinear spatial estimates, weak-to-strong entrance and continuum construction remain separate."
 
-/-- Positive full selected-Haar response, with the exterior fixed at identity. -/
+/-- Positive full selected-Haar response, with identity collar and arbitrary remote fields. -/
 def yangMillsAveragedRegionalResponseNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-regional-response"
   status := .checked
   truthValue := ⟨100, 99⟩
-  evidence := "SU2WilsonAveragedMarginalCurvature treats the retained Cartan parameter and actual fine logarithmic coordinates jointly, with a rooting reference independent of that parameter. The normalizer and Haar correction acts only in fine directions. SU2WilsonAveragedRegionalResponse removes the selected chart restriction under full SU(2) Haar integration, retaining the actual finest action, all normalized kernels and generated priors. For alpha>0 put kappa=localHistoryCoercivity(alpha)>0 before depth and volume. Explicit positive r_j=regionalResponseRadius(alpha,j) and B_j=regionalResponseBeta(alpha,j) precede beta>=B_j, volume and every nonempty region of at most34 independent variables. With exterior root coordinates fixed at identity, the logarithmic marginal for the coarse link at origin in direction zero has second derivative at least beta*kappa/8 for abs(t)<=r_j. Exact conjugation symmetry removes the first derivative, giving regionalFreeEnergy>=beta*kappa*t^2/16>=beta*(kappa/192)*coarseAction(profileField(t)). The canonical sourceRegion has at most33 variables and contains every variable of that source. A nonflat profile and strictly positive response exist before volume. The chart-complement correction is at most (4s+24s^2)*P(bad), s=alpha*beta, and is paid by the actual regional Haar tail."
-  nextObligation := "The exterior is fixed at identity and the retained family changes one specified link. Control arbitrary coarse small-plaquette fields, nonquiet exterior regions and the additional covariance of transported conditional scores before averaging over the generated exterior law. Radius and threshold retain depth dependence. This does not prove the full generated curvature-relative free-energy barrier, a depth-independent small-field neighborhood, spatial covariance decay, weak-to-strong entrance or continuum construction."
+  evidence := "SU2WilsonAveragedMarginalCurvature treats the retained Cartan parameter and actual fine logarithmic coordinates jointly, with a rooting reference independent of that parameter. The normalizer and Haar correction acts only in fine directions. SU2WilsonAveragedRegionalResponse removes the selected chart restriction under full SU(2) Haar integration, retaining the actual finest action, all normalized kernels and generated priors. For alpha>0 put kappa=localHistoryCoercivity(alpha)>0 before depth and volume. Explicit positive r_j=regionalResponseRadius(alpha,j) and B_j=regionalResponseBeta(alpha,j) precede beta>=B_j, volume and every nonempty region of at most34 independent variables. With exterior root coordinates fixed at identity, the logarithmic marginal for the coarse link at origin in direction zero has second derivative at least beta*kappa/8 for abs(t)<=r_j. Exact conjugation symmetry removes the first derivative, giving regionalFreeEnergy>=beta*kappa*t^2/16>=beta*(kappa/192)*coarseAction(profileField(t)). The canonical sourceRegion has at most33 variables and contains every variable of that source. The full regional partition ratio agrees for exteriors matching on the interaction collar. Only the collar need be identity, with arbitrary remote fields and at most72996 canonical collar coordinates before depth and volume. A nonflat profile and strictly positive response exist before volume and admissible exteriors. The chart-complement correction is at most (4s+24s^2)*P(bad), s=alpha*beta, and is paid by the actual regional Haar tail."
+  nextObligation := "The interaction collar is fixed at identity and the retained family changes one specified link; remote fields are arbitrary. Control arbitrary coarse small-plaquette fields, fluctuating nonquiet collars and the additional covariance of transported conditional scores before averaging over the generated exterior law. Radius and threshold retain depth dependence. This does not prove the full generated curvature-relative free-energy barrier, a depth-independent small-field neighborhood, spatial covariance decay, weak-to-strong entrance or continuum construction."
 
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
@@ -3845,18 +3845,23 @@ theorem currentYangMillsAveragedThermalHistory_packet :
 open SU2WilsonAveragedRegionalResponse SU2WilsonAveragedMarginalCurvature in
 open SU2WilsonAveragedRelativeEntropy in
 /-- A positive rate is chosen before depth and volume. The actual regional
-Haar integral retains its identity exterior and complete generated density. -/
+Haar integral retains an identity collar, arbitrary remote fields and its complete generated density. -/
 theorem currentYangMillsAveragedRegionalResponse_packet :
     (∀α : ℝ,0<α→∃κ : ℝ,0<κ ∧ ∀j : ℕ,∃r : ℝ,0<r ∧ ∃B : ℝ,0<B ∧
-      ∀β : ℝ,B≤β→∀n : ℕ,∀t : ℝ,|t|≤r→
+      ∀β : ℝ,B≤β→∀n : ℕ,∀ξ : SU2WilsonAveragedRootedHistory.NoiseConfig n j,
+      (∀i∈SU2WilsonAveragedRegional.collar n j (sourceRegion n j),
+        i∉sourceRegion n j→ξ i=1)→∀t : ℝ,|t|≤r→
         β*κ*SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t)≤
-          regionalFreeEnergy n j β α (sourceRegion n j) t) ∧
+          frozenFreeEnergy n j β α (sourceRegion n j) ξ t) ∧
     (∀α : ℝ,0<α→∀j : ℕ,∃t : ℝ,0<t ∧ |t|≤regionalResponseRadius α j ∧
       ∀β : ℝ,regionalResponseBeta α j≤β→∀n : ℕ,
+      ∀ξ : SU2WilsonAveragedRootedHistory.NoiseConfig n j,
+        (∀i∈SU2WilsonAveragedRegional.collar n j (sourceRegion n j),
+          i∉sourceRegion n j→ξ i=1)→
         0<SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t) ∧
-          0<regionalFreeEnergy n j β α (sourceRegion n j) t) := by
-  exact ⟨fun α hα=>uniform_sourceRegion_stability hα,
-    fun α hα j=>exists_positive_sourceResponse hα j⟩
+          0<frozenFreeEnergy n j β α (sourceRegion n j) ξ t) := by
+  exact ⟨fun α hα=>uniform_sourceRegion_remote_stability hα,
+    fun α hα j=>exists_positive_sourceResponse_remote hα j⟩
 
 #print axioms currentYangMillsAveragedRegionalResponse_packet
 

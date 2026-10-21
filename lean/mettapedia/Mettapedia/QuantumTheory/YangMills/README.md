@@ -2652,9 +2652,16 @@ and strictly positive response exist before quantifying over volume.
 Removing the selected chart restriction pays the actual Haar bad-region
 probability, with response error `(4*s+24*s^2)*P(bad)`, `s=alpha*beta`.
 The packet is `currentYangMillsAveragedRegionalResponse_packet`.
-The exterior restriction is essential: averaging over its fluctuating
-generated law adds the covariance of conditional scores. The radius and
-threshold retain depth dependence. Arbitrary small-plaquette coarse
+The identity restriction can be localized to the interaction collar.
+`frozenFreeEnergy_collar` identifies the full relative partition ratios
+for two exteriors matching on that collar whenever the region contains
+all source variables. For the canonical region its collar has at most
+72,996 coordinates, before depth and volume. Remote exterior fields are
+arbitrary, including large fields. The packet uses this stronger version,
+with the same constants and nonvacuity statement.
+Averaging over the fluctuating collar still adds the covariance of
+conditional scores. The radius and threshold retain depth dependence.
+Arbitrary small-plaquette coarse
 backgrounds, full generated free-energy coercivity and spatial covariance
 decay remain open.
 

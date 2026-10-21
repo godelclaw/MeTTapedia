@@ -30,8 +30,13 @@ profile and strictly positive response exist before quantifying over volume.
 
 Chart removal pays the actual bad-region probability, with exact response
 error (4s+24s²)*P(bad), s=alpha*beta. It does not replace the regional law by
-a truncated density. The exterior remains fixed at identity. Averaging over
-its fluctuating generated law introduces another score covariance. No
+a truncated density. Exact collar locality then permits arbitrary remote exterior fields. For
+regions containing the sourceRegion, the full relative partition ratio
+agrees for every two exteriors matching on the interaction collar. In
+particular only that collar must be identity; its canonical size is at
+most72996, before depth and volume. No chart or remote-field condition is
+imposed there. Averaging over the fluctuating collar's generated law still
+introduces another score covariance. No
 full-volume curvature-relative free-energy barrier, depth-independent
 small-field neighborhood, spatial decay or weak-coupling entrance follows.
 The retained family changes only the specified link, rather than covering
@@ -1057,6 +1062,131 @@ theorem exists_positive_sourceResponse {α : ℝ} (hα : 0<α) (j : ℕ) :
   have hκ:=localHistoryCoercivity_pos hα
   exact (by positivity : (0:ℝ)<β*localHistoryCoercivity α/16*t^2).trans_le
     (sourceRegion_freeEnergy_lower hα j hβ n htR)
+
+
+/-- Full physical history with the independent exterior specified. -/
+def frozenHistory (n j : ℕ) (S : Finset (NoiseIndex n j)) (ξ : NoiseConfig n j) : C(S→SU2,History n j):=
+  ⟨fun u=>fixedRootMap n j 1 (Function.updateFinset ξ S u),
+    (continuous_fixedRootMap n 1 j).comp (continuous_updateFinset ξ S)⟩
+
+def frozenPhaseWeight (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (t : ℝ) : C(S→SU2,ℝ):=
+  (historyWeight n j β α (profileField n (probeProfile n) t)).comp (frozenHistory n j S ξ)
+
+def frozenSourceMark (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (t : ℝ) : C(S→SU2,ℝ):=
+  ⟨fun u=>Real.exp (phaseSource n j β α (probeProfile n) t (frozenHistory n j S ξ u)),by fun_prop⟩
+
+lemma frozenPhaseWeight_zero (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) : frozenPhaseWeight n j β α S ξ 0=regionWeight n j β α 1 S ξ := by
+  ext u
+  simp only [frozenPhaseWeight,ContinuousMap.comp_apply,profileField_zero]
+  rfl
+
+lemma frozenPhaseWeight_product (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (t : ℝ) : frozenPhaseWeight n j β α S ξ t=
+      regionWeight n j β α 1 S ξ*frozenSourceMark n j β α S ξ t := by
+  ext u
+  have h:=historyWeight_source n j β α (profileField n (probeProfile n) t) 1 (frozenHistory n j S ξ u)
+  rw [retainedSource_profile] at h
+  exact h
+
+def frozenFreeEnergy (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (t : ℝ) : ℝ:=
+  -Real.log ((∫u,frozenPhaseWeight n j β α S ξ t u)/(∫u,frozenPhaseWeight n j β α S ξ 0 u))
+
+lemma frozenFreeEnergy_eq_sourceMoment (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (ξ : NoiseConfig n j) (t : ℝ) : frozenFreeEnergy n j β α S ξ t=
+      -Real.log (∫u,frozenSourceMark n j β α S ξ t u ∂regionLaw n j β α volume 1 S ξ) := by
+  unfold frozenFreeEnergy
+  rw [frozenPhaseWeight_product,frozenPhaseWeight_zero,regionLaw,
+    integral_normalizedLaw _ _ (regionWeight_pos n j β α 1 S ξ)]
+  rfl
+
+lemma frozenSourceMark_independent_exterior (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (hS : sourceRegion n j⊆S) (ξ ζ : NoiseConfig n j) (t : ℝ) :
+    frozenSourceMark n j β α S ξ t=frozenSourceMark n j β α S ζ t := by
+  ext u
+  apply congrArg Real.exp
+  apply sourceRegion_depends n j β α t
+  intro i hi
+  have his:=hS hi
+  simp [Function.updateFinset,his]
+
+theorem frozenFreeEnergy_collar (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j))
+    (hS : sourceRegion n j⊆S) (ξ ζ : NoiseConfig n j)
+    (hξζ : ∀i∈collar n j S,i∉S→ξ i=ζ i) (t : ℝ) :
+    frozenFreeEnergy n j β α S ξ t=frozenFreeEnergy n j β α S ζ t := by
+  rw [frozenFreeEnergy_eq_sourceMoment,frozenFreeEnergy_eq_sourceMoment,
+    frozenSourceMark_independent_exterior n j β α S hS ξ ζ t,
+    regionLaw_collar n j β α volume 1 S ξ ζ hξζ]
+
+lemma frozenFreeEnergy_one (n j : ℕ) (β α : ℝ) (S : Finset (NoiseIndex n j)) (t : ℝ) :
+    frozenFreeEnergy n j β α S 1 t=regionalFreeEnergy n j β α S t := by
+  have he (x : ℝ) : frozenPhaseWeight n j β α S 1 x=regionPhaseWeight n j β α S x := by
+    ext u
+    exact (regionPhaseWeight_exp n j β α S x u).symm
+  unfold frozenFreeEnergy regionalFreeEnergy
+  rw [he,he]
+
+theorem frozenFreeEnergy_stability {α : ℝ} (hα : 0<α) (j : ℕ)
+    {β : ℝ} (hβ : regionalResponseBeta α j≤β) (n : ℕ)
+    (S : Finset (NoiseIndex n j)) (hsource : sourceRegion n j⊆S) (hScard : S.card≤34)
+    (ξ : NoiseConfig n j) (hξ : ∀i∈collar n j S,i∉S→ξ i=1)
+    {t : ℝ} (ht : |t|≤regionalResponseRadius α j) :
+    β*(SU2WilsonAveragedStability.localHistoryCoercivity α/192)*
+      SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t)≤
+        frozenFreeEnergy n j β α S ξ t := by
+  rw [frozenFreeEnergy_collar n j β α S hsource ξ 1 (by simpa only [Pi.one_apply] using hξ) t,
+    frozenFreeEnergy_one]
+  exact regionalFreeEnergy_coercive hα j hβ n S ((sourceRegion_nonempty n j).mono hsource) hScard ht
+
+
+/-- The canonical source needs an identity collar of uniformly bounded size. -/
+lemma card_sourceRegion_collar (n j : ℕ) : (collar n j (sourceRegion n j)).card≤72996 := by
+  have h:=card_collar_le n j (sourceRegion n j)
+  have hc:=card_sourceRegion_le n j
+  omega
+
+theorem sourceRegion_remote_stability {α : ℝ} (hα : 0<α) (j : ℕ)
+    {β : ℝ} (hβ : regionalResponseBeta α j≤β) (n : ℕ)
+    (ξ : NoiseConfig n j)
+    (hξ : ∀i∈collar n j (sourceRegion n j),i∉sourceRegion n j→ξ i=1)
+    {t : ℝ} (ht : |t|≤regionalResponseRadius α j) :
+    β*(SU2WilsonAveragedStability.localHistoryCoercivity α/192)*
+      SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t)≤
+        frozenFreeEnergy n j β α (sourceRegion n j) ξ t :=
+  frozenFreeEnergy_stability hα j hβ n _ (Finset.Subset.refl _)
+    ((card_sourceRegion_le n j).trans (by norm_num)) ξ hξ ht
+
+theorem uniform_sourceRegion_remote_stability {α : ℝ} (hα : 0<α) :
+    ∃κ : ℝ,0<κ ∧ ∀j : ℕ,∃r : ℝ,0<r ∧ ∃B : ℝ,0<B ∧
+      ∀β : ℝ,B≤β→∀n : ℕ,∀ξ : NoiseConfig n j,
+      (∀i∈collar n j (sourceRegion n j),i∉sourceRegion n j→ξ i=1)→
+      ∀t : ℝ,|t|≤r→
+        β*κ*SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t)≤
+          frozenFreeEnergy n j β α (sourceRegion n j) ξ t := by
+  refine ⟨SU2WilsonAveragedStability.localHistoryCoercivity α/192,
+    div_pos (SU2WilsonAveragedStability.localHistoryCoercivity_pos hα) (by norm_num),fun j=>?_⟩
+  refine ⟨regionalResponseRadius α j,regionalResponseRadius_pos hα j,
+    regionalResponseBeta α j,regionalResponseBeta_pos hα j,?_⟩
+  intro β hβ n ξ hξ t ht
+  exact sourceRegion_remote_stability hα j hβ n ξ hξ ht
+
+
+
+theorem exists_positive_sourceResponse_remote {α : ℝ} (hα : 0<α) (j : ℕ) :
+    ∃t : ℝ,0<t ∧ |t|≤regionalResponseRadius α j ∧
+      ∀β : ℝ,regionalResponseBeta α j≤β→∀n : ℕ,∀ξ : NoiseConfig n j,
+        (∀i∈collar n j (sourceRegion n j),i∉sourceRegion n j→ξ i=1)→
+        0<SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n (probeProfile n) t) ∧
+          0<frozenFreeEnergy n j β α (sourceRegion n j) ξ t := by
+  obtain ⟨t,ht,htR,hpos⟩:=exists_positive_sourceResponse hα j
+  refine ⟨t,ht,htR,fun β hβ n ξ hξ=>⟨(hpos β hβ n).1,?_⟩⟩
+  rw [frozenFreeEnergy_collar n j β α _ (Finset.Subset.refl _) ξ 1
+    (by simpa only [Pi.one_apply] using hξ) t,frozenFreeEnergy_one]
+  exact (hpos β hβ n).2
+
 
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegionalResponse
