@@ -586,6 +586,13 @@ phases and harmonic reference directions. The normalized SU(2) Haar free
 energy has a nonnegative Gaussian limit at fixed volume and depth.
 A volume-uniform nonlinear finite-temperature relative error remains open;
 a nonnegative limit alone does not give an eventual finite-temperature sign.
+The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
+`65536` times squared fine link amplitudes for one-step geodesics, and
+`131072` times the explicit physical speed/acceleration budget through every
+finite history. Mean norms must be at least `1/2` at the differentiation
+point. The corresponding beta thresholds precede volume and depth; no
+comparison with a depth-independent rescaled norm or integrated entropy is
+inferred.
 Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite

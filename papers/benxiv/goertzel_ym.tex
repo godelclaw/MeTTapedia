@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2160,6 +2160,78 @@ are not extra terms in $H_J$. Their sum has not been bounded independently
 of depth. Neither cost comparison controls the entropy between different
 terminal fields.
 
+\paragraph{Uniform nonlinear normalizer Hessian.}
+\ymlean{SU2WilsonAveragedNormalizerHessian} controls derivatives of this
+actual correction, without a Gaussian replacement. Under the normalized
+one-link Haar law
+\[
+ d\nu_s(U)=Z_s(1)^{-1}e^{s\operatorname{Re}U}\,dH(U),
+\]
+Lean proves
+\begin{equation}\label{eq:averaged-normalizer-variance}
+ s^2\operatorname{Var}_{\nu_s}(\operatorname{Re}U)\leq104
+ \quad(s\geq0),\qquad
+ 0\leq r_s''(r)\leq\frac{104}{r^2}\quad(r>0).
+\end{equation}
+Here $\operatorname{Re}U$ is the scalar quaternion coordinate, equal to
+one half of the real matrix trace. Differentiating the exact Haar Ward
+identity gives, with $x=\operatorname{Re}U$,
+\[
+ s\,\mathbb E_s[(1-x)^2(1+x)]
+   =\mathbb E_s[(1-x)(1+4x)].
+\]
+For $s>0$, the first defect moment is at most $8/s$. The elementary lower bound
+$Z_s(1)\geq s^2/16$ pays the remaining negative-hemisphere contribution.
+This yields the conservative constant 104 in
+\eqref{eq:averaged-normalizer-variance}. At a quaternion center curve with
+$|q(0)|\geq1/2$, the full chain rule retains the acceleration contact:
+\begin{equation}\label{eq:averaged-normalizer-center-hessian}
+ \left|\left.\frac{d^2}{dt^2}r_s(|q(t)|)\right|_{t=0}\right|
+ \leq416|\dot q(0)|^2+16|\ddot q(0)|.
+\end{equation}
+All constants are independent of $s$.
+
+\begin{theorem}[Nonlinear normalized-kernel Hessian; Lean]
+\label{thm:averaged-normalizer-hessian}
+Let $h(t)=(U_J(t),\ldots,U_1(t))$ be an actual finite history of linkwise
+$C^2$ curves. Suppose every intermediate path mean at $t=0$ has norm at
+least $1/2$. Define the physical derivative budget
+\[
+ \mathcal J_J(h)=\sum_{i=1}^J\sum_\ell
+   \bigl(|\dot q_{i,\ell}(0)|^2+|\ddot q_{i,\ell}(0)|\bigr),
+ \qquad q_{i,\ell}(t)=\operatorname{quat}(U_i(t)_\ell),
+\]
+where each link sum uses that level's actual lattice. For $\alpha\beta\geq0$
+and any terminal curve $V(t)$,
+\begin{equation}\label{eq:averaged-normalizer-history-hessian}
+ \left|\left.\frac{d^2}{dt^2}
+   [C_J(V(t),h(t))-\beta H_J(V(t),h(t))]\right|_{t=0}\right|
+ \leq131072\,\mathcal J_J(h).
+\end{equation}
+At one step, along the link geodesics $U_e(t)=e^{tA_e}U_e$, the sharper bound is
+\[
+ \left|\left.\frac{d^2}{dt^2}[C-\beta H]\right|_{t=0}\right|
+ \leq65536\sum_e|A_e|^2.
+\]
+\end{theorem}
+
+The proof counts both ordered connectors and all sixteen translated paths.
+Their squared path budgets sum to at most 2056 times fine counting mass.
+For $\alpha\geq0$ and $\varepsilon>0$, choosing
+$\beta\geq131072/\varepsilon$ before volume, finite depth and fields makes
+\eqref{eq:averaged-normalizer-history-hessian}, divided by $\beta$, at most
+$\varepsilon\mathcal J_J(h)$. The one-step geodesic threshold is
+$65536/\varepsilon$.
+
+The cost difference is exactly the sum of the original radial remainders;
+no generated prior or measure is altered. The coefficient precedes depth,
+but the explicit derivative budget includes every level and has not been
+bounded in a rescaled coordinate norm independently of depth. Zero path
+means are outside this Hessian statement. These derivatives are relative
+to Haar measure; a coordinate Jacobian is a separate contribution.
+Integrated relative entropy and nonlinear conditional covariance estimates
+are not consequences of this cost bound alone.
+
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
 $h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
@@ -2267,7 +2339,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3366,7 +3438,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3755,7 +3827,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -3945,8 +4017,11 @@ representatives whose global holonomies are central, even with noncentral
 individual links. It gives no exact nonnegativity for noncentral global
 holonomies.
 The outstanding step is relative integrated Haar entropy with $B_J$
-chosen before volume. It must transfer this classical comparison to the
-identity-normalized $G_{J,\beta}/\beta$ on the prescribed retained fields.
+chosen before volume. Theorem~\ref{thm:averaged-normalizer-hessian} pays the
+nonlinear normalizer Hessian on its center-length domain. Transferring the
+classical comparison to the identity-normalized $G_{J,\beta}/\beta$ still
+requires integrated relative errors controlled across the remaining field
+regions, uniformly in volume.
 The fixed-volume variational limit does not do so. Theorem~\ref{thm:averaged-flat-haar}
 identifies the actual coupled-history flat Haar tangent, with every
 normalizer retained. The complete joint-coordinate bound depends on depth;
@@ -4124,7 +4199,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{1fb47cd74}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a85da0e93840c47a662f394a474d462dd8cb2e03/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a85da0e93}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4158,7 +4233,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4314,7 +4389,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4539,6 +4614,14 @@ field.
 \path{jointCost_error}, \path{historyCost_error} and
 \path{tendsto_kernel_correction_zero}. The matching packets retain every
 intermediate curvature cost and the center-length hypothesis.
+\ymlean{SU2WilsonAveragedNormalizerHessian} proves
+\path{scaled_radialVariance_le}, \path{normalizer_curve_second_bound_half},
+\path{sum_pathBudget_sq_le}, \path{jointCost_second_error_geodesic},
+\path{historyCost_sub_classical_eq_remainder}, \path{historyCost_second_error}
+and \path{historyCost_second_error_small}. The packet
+\path{currentYangMillsAveragedNormalizerHessian_packet} fixes the beta
+threshold before volume and finite depth, retains the center-length
+premise and keeps the physical derivative budget at every scale.
 \ymlean{SU2WilsonAveragedLimit} proves \path{tendsto_generatedFreeEnergy_div},
 \path{minimumAction_one} and \path{minimumAction_gauge} for the attained
 classical minimum. \ymlean{WilsonBianchi} proves \path{product_orientedFaces},
@@ -4626,7 +4709,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $7079$ originating declarations in eighty-one modules,
+inspected $7201$ originating declarations in eighty-two modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5992,7 +6075,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/1fb47cd741adc0d3bc651c3fca6f7247f5ce8973/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/a85da0e93840c47a662f394a474d462dd8cb2e03/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
