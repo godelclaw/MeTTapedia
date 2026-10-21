@@ -539,6 +539,17 @@ pays the additional amount. Later renewals remain open. All mixed
 reference contributions also have a complete original-data price, which
 leaves precisely the generated self-stretching as the critical obligation.
 
+The [fast-parent transfer](labs/README.md#actual-fast-parent-transfer-and-critical-return-cost)
+constructs actual unforced periodic flows in which fast waves generate a
+strong slow parent that closes a three-dimensional interaction loop.
+The original heat and reference must cross the interface together: the
+visible difference can be small while its next internal source remains
+nonzero. The generator also builds a large original credit in the proposed
+history account. Separately, a critical source-action estimate pays the
+number of resolved small-to-large critical-norm returns on every actual
+prefix in both domains. Renewals within a persistent supercritical
+interval remain open; neither result establishes continuation.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
