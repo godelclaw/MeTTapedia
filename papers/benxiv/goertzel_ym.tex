@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -87,7 +87,8 @@ Hamiltonian has a local nonlinear Hessian gap about every flat retained
 field, with positive radius and coupling threshold before volume but
 depending on depth. Every normalizer and the Haar Jacobian remain.
 A full selected-Haar regional integral has positive relative response
-for a specified nonflat retained-link profile with identity exterior,
+for a specified nonflat retained-link profile with an identity interaction
+collar and arbitrary remote exterior fields,
 at a rate independent of depth and volume; its radius and coupling
 threshold depend on depth.
 
@@ -2506,6 +2507,16 @@ $t\leq r_J$, chosen before volume, for which both $S(V_t)$ and
 $G_\Omega(t)$ are strictly positive throughout the stated coupling range.
 \end{theorem}
 
+The identity restriction is local. If $\Omega$ contains the canonical
+source region, the complete relative partition ratio agrees for any two
+exteriors matching on $\Gamma(\Omega)\setminus\Omega$.
+Thus the same relative free-energy bound allows arbitrary remote fields,
+including large fields, with identity required only on that collar.
+For the canonical choice of $\Omega$, the bound
+$|\Gamma(\Omega)|\leq72996$ precedes depth and volume. This conclusion
+uses equality of the source moments and the actual normalized regional
+laws; equality of conditional laws alone would not identify partition ratios.
+
 \ymlean{SU2WilsonAveragedMarginalCurvature} varies the retained parameter
 jointly with the actual fine logarithmic coordinates, using a rooting
 reference independent of that parameter. The normalizer and Haar
@@ -2517,7 +2528,7 @@ the curvature loss is at most $(4s+24s^2)\Pr(\text{outside chart})$;
 the explicit \path{regionalResponseRadius} and
 \path{regionalResponseBeta} pay this loss by $\beta\kappa_\alpha/8$.
 Conjugation by a fixed SU(2) element sends $t$ to $-t$, removing the
-linear response exactly. The exterior remains fixed at identity.
+linear response exactly. The interaction collar remains fixed at identity.
 Averaging over its generated law introduces a further variance of
 conditional scores. The theorem therefore does not give the full
 $G_{J,\beta}$ barrier, arbitrary small-plaquette retained backgrounds,
@@ -2673,7 +2684,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2708,7 +2719,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2726,7 +2737,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3798,7 +3809,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4198,7 +4209,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4395,7 +4406,8 @@ condition, with exact gauge contact--covariance cancellation, but no
 positive full generated-measure susceptibility estimate.
 Theorem~\ref{thm:averaged-regional-response} proves a signed relative
 comparison for the full selected-Haar integral of a specified nonflat
-retained-link profile, with identity exterior. Its rate precedes depth
+retained-link profile, with identity collar and arbitrary remote fields.
+Its rate precedes depth
 and volume, but its radius and threshold depend on depth. Extending this
 to nonquiet exteriors and paying the additional conditional-score
 covariance under their generated law remain necessary.
@@ -4599,7 +4611,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7bef0b842}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/02112788325dc908fead590f9ab8324099ecc533/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{021127883}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4633,7 +4645,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4789,7 +4801,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5029,10 +5041,13 @@ relative free-energy estimate follows.
 \path{regional_haar_second_lower}, \path{regionLogMarginal_deriv_zero},
 \path{uniform_sourceRegion_stability} and
 \path{exists_positive_sourceResponse}.
+The exact \path{frozenFreeEnergy_collar} comparison and
+\path{uniform_sourceRegion_remote_stability} permit arbitrary remote
+exteriors, with identity needed only on the uniformly bounded collar.
 Its \path{currentYangMillsAveragedRegionalResponse_packet} chooses
 the positive rate before depth and volume; the radius and threshold
 precede volume but depend on depth. The actual regional Haar integral
-keeps identity exterior and a specified retained-link profile, with all
+keeps identity collar and a specified retained-link profile, with all
 source variables integrated. It does not replace the full generated law.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
@@ -6573,7 +6588,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/02112788325dc908fead590f9ab8324099ecc533/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
