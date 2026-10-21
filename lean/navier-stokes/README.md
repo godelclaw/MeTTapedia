@@ -390,6 +390,15 @@ These analytic results have exact pressure and Fourier checks. A complete
 original-data payment remains open; no arbitrary-data regularity or new Lean
 certificate is claimed.
 
+The [actual return-crossing test](labs/README.md#actual-unforced-histories-can-cross-from-return-depletion-to-regeneration)
+now connects those different signs along one actual forward NS history.
+The calculated return starts negative, becomes positive and accumulates
+positive work, although the same datum's entire heat forecast stays
+negative. Pressure and the changing generated parent are retained; kinetic
+energy decreases while critical mass grows. This analytic finite-episode
+construction rejects automatic preservation of depletion, while leaving
+the full original-data payment open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

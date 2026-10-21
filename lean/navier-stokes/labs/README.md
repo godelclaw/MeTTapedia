@@ -83095,3 +83095,144 @@ The arbitrary-data theorem on both domains remains open. No new Lean
 declarations, axioms or independent PDE review are claimed.
 
     python3 lean/navier-stokes/labs/critical_heat_resolvent.py
+
+## Actual unforced histories can cross from return depletion to regeneration
+
+`actual_return_crossing.py` tests a history assertion left open by HCR7:
+does an actual flow stay in Q5<=0 if it starts there? The answer is no.
+There are genuine three-dimensional periodic unforced histories with
+Q5(u0)<0, later Q5>0 and positive accumulated Q5, while their entire
+original heat forecast remains negative. Actual critical mass grows and
+kinetic energy decreases during the short transition. This is a finite
+regenerative episode, not an indefinitely renewed cascade or a singularity.
+
+### Differentiate the complete return, including its changing parent
+
+Keep the full C4 and Q5=DC4(u)[N(u)] from HCR1. Their actual nonlinear
+derivative is
+
+```text
+T6(u)=DQ5(u)[N(u)]
+     =D²C4(u)[N(u),N(u)]+DC4(u)[DN(u)N(u)].       (ARC1)
+```
+
+This is a derivative of the existing physical bill, not another heat
+correction. The second term is the changing generated source and includes
+the full pressure projection. Exact quartic polarization evaluates the
+first term independently of the earlier first-order dual calculation:
+
+```text
+D²C4(u)[h,h]=C4(u+h)+C4(u-h)-2C4(u)-2C4(h).
+```
+
+For U=(sin y,sin z,sin x), set W_e=U+eN(U). The HCR7 constants give
+Q5(W_e)=c1 e+c3 e³, c1<0<c3. Let e_star²=-c1/c3. Each term in ARC1
+is a degree-six functional, even in e by the same spatial translation
+symmetry as HCR7. Four exact values determine its cubic polynomial in
+e²; a separate half-value checks it. Rational interval evaluation at the
+algebraic root gives
+
+```text
+19/5<e_star²<4,
+4/5<D²C4(W_e_star)[N,N]<9/10,
+-1/2<DC4(W_e_star)[DN N]<-2/5,
+2/5<T6(W_e_star)<1/2.                            (ARC2)
+```
+
+The changing parent opposes regeneration substantially. Dropping it would
+give the wrong normal velocity. The complete sum still points outward.
+All N and DN are formed from the full W_e, not from separate original
+waves or a prescribed driver.
+
+### The full NS vector field points out despite inward viscosity
+
+The two original shells have squared lengths 1 and 2. Therefore
+
+```text
+DQ5(W_e)[Delta W_e]=-6c1 e-8c3 e³,
+DQ5(W_e_star)[Delta W_e_star]=2c1 e_star in(-1/2,0).
+```
+
+For the actual unforced equation from u_star=A W_e_star,
+
+```text
+d_tQ5|0=nu A^5(2c1 e_star)+A^6 T6(W_e_star).
+```
+
+At A=32nu, ARC2 gives
+
+```text
+d_tQ5|0/(nu A^5)>12,
+M'|0/(nu A²)>15, E'|0=-2nuZ<0.                  (ARC3)
+```
+
+For the second bound, the full identities are
+P(W_e)=4[3(sqrt(2)-1)/8]e and L(W_e)=3/2+(3sqrt(2)/2)e².
+This is the actual vector field with all transverse generated modes;
+no assumption that an NS trajectory remains on the W_e curve is used.
+
+An independent replay uses the canonical physical u_t and u_tt, including
+both pressure jets. It computes
+
+```text
+d_tQ5=D²C4(u)[u_t,u_t]+DC4(u)[u_tt]+nu DQ4(u)[u_t]
+```
+
+and matches ARC1 plus viscosity exactly at u0=32W_2, nu=1. The pressure
+counts are [32,106] and velocity time-jet counts [18,54,198]. This checks
+the full changing-parent derivative against a separately formed physical
+equation, not only against a phase-curve derivative.
+
+### A forward reached transition and positive cumulative work
+
+Use local high-Sobolev existence and continuous dependence, for example
+[Theorem 37 and Exercise 43 in these local NS notes](https://terrytao.wordpress.com/2018/09/16/254a-notes-1-local-well-posedness-of-the-navier-stokes-equations/).
+The finite Fourier data vary smoothly with e. For fixed nu and A=32nu,
+there is a common positive interval [0,T] for all e near e_star. On a
+smaller such interval, continuity of the full time derivative preserves
+d_tQ5>=d/2, where d=d_tQ5(u_star)|0>0, as well as M'>0 and E'<0.
+
+Choose original e<e_star close enough that -dT/8<Q5(AW_e)<0. Then the
+ACTUAL forward solution satisfies
+
+```text
+Q5(u(T))>3dT/8>0,
+integral_0^T Q5(u(t))dt>dT²/8>0.                (ARC4)
+```
+
+Initially Q5 and its initial cumulative integral are negative. Thus a
+sign crossing and a positive net episode occur on one actual history.
+No backward NS evolution is assumed. This argument supplies an open
+family of initial parameters sufficiently close below e_star; no numerical
+value of the uniform local interval or parameter tolerance is certified.
+
+For these SAME original data, the complete heat forecast instead obeys
+
+```text
+Q5(H_(nu t)AW_e)
+ =A^5 e exp(-6nu t)[c1+c3e²exp(-2nu t)]<0,
+every t>=0, 0<e<e_star.                         (ARC5)
+```
+
+Regeneration is therefore created internally by the nonlinear fluid. The
+heat forecast's favorable sign is not an invariant of actual dynamics.
+Physical dyadic NS dilation preserves the transition and places its smooth
+prefix in any prescribed positive horizon: Q5 scales by lambda^5, its
+time derivative by lambda^7 and the interval by lambda^-2. This remains
+full NS, not a strict reduction.
+
+ARC4 refutes automatic nonpositive cumulative Q5 based only on its initial
+depletion. It does not refute a finite allowance from the full original
+datum, the original energy-discounted reserves, or regularity. Nor does
+positive integral Q5 alone imply that C4 exceeds its original heat forecast:
+Q4 evolves too. The full continuation bill still includes the other terms
+in HCR5. The missing result is a bound paying these regenerative episodes
+over every compatible history, with prior expenditure retained.
+
+The coefficients, full pressure jets, polynomial identity, rational boundary
+enclosures and dilation check are exact. The forward-history construction
+uses the stated analytic PDE argument and is not newly Lean-certified or
+independently reviewed. No whole-space L2 realization, infinite renewal or
+embedding of the imported forced-collapse geometry is claimed.
+
+    python3 lean/navier-stokes/labs/actual_return_crossing.py
