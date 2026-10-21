@@ -47,6 +47,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEntropyLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSeamLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianNoise
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalBounds
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -3615,6 +3616,39 @@ theorem currentYangMillsAveragedGaussianNoise_packet :
     SU2WilsonAveragedGaussianNoise.noiseKernel_eq_zero_of_dist_gt_one α (j+1) _⟩
 
 #print axioms currentYangMillsAveragedGaussianNoise_packet
+
+
+open scoped ComplexOrder in
+open SU2WilsonAveragedTemporal SU2WilsonAveragedPropagatorChain
+  SU2WilsonAveragedGaugeCoordinates SU2WilsonAveragedGaugePropagator
+  SU2WilsonAveragedGaussianNoise in
+/-- Actual temporal gauge factor and uniform exclusion of conditional zeros
+in `[-R,1)` on generic compatible unit phases. Alpha precedes volume and depth.
+Negative zeros farther left and nonlinear relative Haar entropy remain open. -/
+theorem currentYangMillsAveragedTemporal_packet :
+    ∀R : ℝ,0<R →∀α : ℝ,0<α →α≤1/(104*R) →
+      ∀(n j : ℕ) (u : ℕ → Fin 4 → ℂ),
+      (∀k μ,‖u k μ‖=1) →(∀k μ,(u (k+1) μ)^2=u k μ) →
+      ∀ψ : AddChar (StrongCouplingCrossing.Site 4 n) ℂ,
+      (∀μ,1-(u 0 μ)^2*ψ (StrongCouplingCrossing.step μ)≠0) →
+      modeDetFactor (modeGradient (fun μ=>(u 0 μ)^2) ψ)
+        (diagonalFlow n α u j (barePropagator (fun ν=>(u (j+1) ν)^2)) ψ)=
+        Mettapedia.ProbabilityTheory.GaussianCyclicElimination.cycleSymbol
+          ((u 0 0)^2*ψ (StrongCouplingCrossing.step 0))*
+          (cyclicTemporalMatrix (2^(j+1)) α (noiseA (j+1)) (noiseB (j+1))
+            (baseFinePhase n (j+1) ψ u)).det ∧
+      (temporalContinuation (2^(j+1)) α (noiseA (j+1)) (noiseB (j+1))
+        (baseFinePhase n (j+1) ψ u) (-(R:ℂ))-
+        (1/(4*(α:ℂ))) • (1:Matrix (Fin 3) (Fin 3) ℂ)).PosSemidef ∧
+      ∀x : ℝ,-R≤x →x<1 →
+        (temporalContinuation (2^(j+1)) α (noiseA (j+1)) (noiseB (j+1))
+          (baseFinePhase n (j+1) ψ u) (x:ℂ)).PosDef := by
+  intro R hR α hα hsmall n j u hunit hu ψ hgeneric
+  exact ⟨actual_temporal_factor n j α u hu hunit ψ hgeneric,
+    actual_temporalContinuation_negative_lower R α hR hα hsmall n j u hu hunit ψ hgeneric,
+    fun x hx hx1=>actual_temporalContinuation_posDef_interval R α hR hα hsmall n j u hu hunit ψ hgeneric x hx hx1⟩
+
+#print axioms currentYangMillsAveragedTemporal_packet
 
 end AveragedClassicalCost
 

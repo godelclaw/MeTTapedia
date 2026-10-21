@@ -2373,6 +2373,28 @@ inverse or twisted-versus-reference product ordering is inferred. The
 long-range coarse Maxwell term stays explicit rather than being estimated
 by a volume-dependent supremum.
 
+The exact temporal alias formulas are in
+[SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).
+Every finest character occurs once among the `16^J` aliases. The cell and
+ordered-path averaging filters retain the exact normalization. The time sum
+includes both the ordinary and squared weights, with all contact terms.
+The complete temporal matrix is a constant plus a center pole and massive
+residues. Each massive residue has an explicit two-row Gram factor; its
+scale is positive. The determinant identity retains the existing complete
+four-component scalar gauge factor and the exact accumulated noise.
+
+[SU2WilsonAveragedTemporalBounds.lean](SU2WilsonAveragedTemporalBounds.lean)
+proves that the bare continuation satisfies `Mbare(-R) >= -26*R*I`.
+For every `R>0` and `0<alpha<=1/(104*R)`, chosen before volume, depth and
+compatible unit background phases, the complete actual continuation satisfies
+`Mtotal(-R) >= I/(4*alpha)` and is positive definite throughout `[-R,1)`.
+These statements require every coarse phase component to be nontrivial.
+The actual Wilson noise coefficients meet the required inequalities at every
+positive depth. The packet is `currentYangMillsAveragedTemporal_packet`.
+Negative conditional zeros farther left remain possible. Twisted determinant
+ordering, degenerate-phase limits and nonlinear relative Haar entropy are
+separate obligations.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
