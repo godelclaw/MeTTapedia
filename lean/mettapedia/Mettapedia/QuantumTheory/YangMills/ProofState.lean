@@ -51,6 +51,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalBounds
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalSpectrum
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEvenEntropy
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRelativeEntropy
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
@@ -1165,6 +1166,14 @@ def yangMillsAveragedEvenEntropyNode : YangMillsProofNode where
   evidence := "GaussianCyclicEven compares each real spectral root outside the physical interval at even cyclic extent, retaining the complete cleared determinant and every pole multiplicity. SU2WilsonAveragedEvenEntropy proves positivity of the actual temporal continuation on [-1,1) for every alpha>0; positive regularization removes singular constants. The existing geometric alias dictionary and compatible phase continuity give the full physical charged determinant ordering on even-sided tori, including degenerate phases and harmonic reference modes. Alpha is chosen before every even side n+3, finite depth and compatible constant Cartan family. The exact normalized Haar free energy has a nonnegative Gaussian limit at each fixed finite volume and depth. No small-alpha restriction is required on this even-sided subfamily."
   nextObligation := "A nonnegative fixed-geometry Gaussian limit does not imply an eventual finite-beta sign when the limit vanishes, a volume-uniform nonlinear relative error, or the curvature-relative identity entropy needed for C1/C2. Odd-sided tori retain the earlier small-alpha theorem. Full-law nonlinear spatial covariance, weak-to-strong entrance and continuum construction remain separate."
 
+/-- Exact finite-temperature source response and its necessary signed inequality. -/
+def yangMillsAveragedRelativeEntropyNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-relative-source-response"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedRelativeEntropy uses the unchanged full physical-history Haar posterior, including all normalized kernels and generated interactions. Its retained-source exponential moment equals the exact generated-density ratio; every free-energy lower bound is equivalent to the corresponding moment upper bound. For arbitrary real link profiles in a fixed Cartan axis, the genuine finite-temperature Hessian at identity is s*E(contact)-s^2*Cov(score,score), s=alpha*beta. All fine fields remain unrestricted SU(2). Pure gauge profiles have exact Ward cancellation, and adding a gradient preserves the susceptibility. Constant profiles remain flat; their winding holonomies are retained. The actual coarse Wilson action has second derivative sum(curl(a)^2), so any local bound G>=kappa*beta*S requires susceptibility>=kappa*beta*sum(curl(a)^2). Negative susceptibility would force negative actual free energies arbitrarily near identity; its negativity is an explicit hypothesis, not a proved example. The identities hold at every finite volume, depth and real beta and alpha."
+  nextObligation := "Prove the actual exponential-moment upper bound with constants and coupling thresholds before volume. The signed susceptibility inequality is necessary, not a sufficient nonlinear barrier or an established positive bound. Gauge cancellation alone does not control physical curvature or harmonic winding directions. Finite-volume Haar importance sampling retains the exact cost and Jacobian but supplies statistical evidence only; observed weight balance does not bound unsampled rare tails. Full-law nonlinear spatial covariance, weak-to-strong entrance and continuum construction remain separate."
+
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-small-field-hessian"
@@ -1319,6 +1328,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsAveragedSmallFieldVarianceNode
   , yangMillsAveragedRegionalNode
   , yangMillsAveragedEvenEntropyNode
+  , yangMillsAveragedRelativeEntropyNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3763,6 +3773,30 @@ theorem currentYangMillsAveragedEvenEntropy_packet :
     flat_haar_nonnegative_limit_even hα n j hN b hb⟩
 
 #print axioms currentYangMillsAveragedEvenEntropy_packet
+
+open scoped Topology in
+open SU2WilsonAveragedRelativeEntropy SU2WilsonAveragedLaplace in
+/-- Exact actual-law moment equivalence, gauge cancellation and the necessary
+curvature susceptibility condition. No positive lower estimate is assumed proved. -/
+theorem currentYangMillsAveragedRelativeEntropy_packet :
+    ∀ (α β : ℝ) (n j : ℕ),
+      (∀ (V : SU2WilsonAveragedBlock.Field n) (c : ℝ),
+        c ≤ generatedFreeEnergy n j β α V ↔
+          (∫ h, Real.exp (retainedSource n j β α V 1 h) ∂historyLaw n j β α 1) ≤ Real.exp (-c)) ∧
+      (∀ φ : StrongCouplingCrossing.Site 4 n → ℝ,
+        susceptibilityDifference n j β α (WilsonMaxwellBlock.gradient φ) = 0) ∧
+      ∀ (a : StrongCouplingCrossing.Link 4 n → ℝ) (κ : ℝ),
+        (∀ᶠ t : ℝ in 𝓝 0,
+          κ*β*SU2WilsonAssembly.ScaleTwo.totalAction n (profileField n a t) ≤
+            generatedFreeEnergy n j β α (profileField n a t)) →
+        κ*β*(∑ p : StrongCouplingCrossing.Plaquette 4 n, (WilsonMaxwellBlock.curl a p)^2) ≤
+          susceptibilityDifference n j β α a := by
+  intro α β n j
+  exact ⟨fun V c => freeEnergy_lower_iff_actual_moment n j β α c V,
+    fun φ => susceptibilityDifference_gauge n j β α φ,
+    fun a κ h => curvature_coercivity_requires_susceptibility n j β α κ a h⟩
+
+#print axioms currentYangMillsAveragedRelativeEntropy_packet
 
 open SU2WilsonAveragedNormalizerHessian in
 /-- Actual nonlinear normalized-kernel Hessian errors. The beta threshold

@@ -2570,6 +2570,40 @@ finite-temperature sign, volume-uniform limit exchange or nonlinear
 curvature-relative entropy bound. Odd sides retain the preceding
 small-alpha result.
 
+[SU2WilsonAveragedRelativeEntropy.lean](SU2WilsonAveragedRelativeEntropy.lean)
+isolates the signed finite-temperature comparison under the actual full
+history Haar posterior. Let `s=alpha*beta` and `M_l(h)` be the actual
+averaged path mean of the coarsest eliminated field. The source
+`X(V,W)=s*sum_l(pairing(V_l,M_l)-pairing(W_l,M_l))` has exponential
+moment exactly equal to the generated-density ratio. Thus
+`G(V)>=c` is equivalent to `E_1 exp(X(V,1))<=exp(-c)`.
+All normalizers and older generated interactions remain in the law.
+
+For retained Cartan profiles `V_t(l)=exp(i*t*a_l)`, the genuine
+finite-temperature Hessian at identity is
+`chi(a)=s*E(sum_l a_l^2*Re(M_l))-s^2*Cov(B_a,B_a)`, where
+`B_a=sum_l a_l*Im_i(M_l)` and the expectation uses that same posterior.
+Pure gauge profiles obey exact contact--covariance cancellation;
+`chi(a+gradient(phi))=chi(a)`. The Wilson action has second derivative
+`sum_p curl(a,p)^2`, so any local bound `G>=kappa*beta*S` requires
+`chi(a)>=kappa*beta*sum_p curl(a,p)^2`. Constant profiles remain flat,
+including winding sectors. A negative chi would give negative free
+energies arbitrarily near identity; no such sign is proved here.
+The packet is `currentYangMillsAveragedRelativeEntropy_packet`.
+These exact identities supply neither the required positive susceptibility
+bound nor a nonlinear barrier or a uniform coupling threshold.
+
+The numerical [Haar importance diagnostic](../../../../../tools/yang-mills/averaged_haar_importance.py)
+uses the complete coupled Gaussian proposal, the actual nonlinear ordered
+paths and all kernel normalizers, with the variable exponential-chart Haar
+Jacobian retained. It checks direct versus staged Gaussian energy,
+quadratic scaling, non-Abelian gauge covariance and the exact center
+sector. Its finite-volume estimates and standard errors remain statistical;
+observed effective sample sizes do not control unsampled rare tails.
+The [recorded runs](../../../../../tools/yang-mills/averaged_haar_importance_results.json)
+include two independent seeds per geometry, source hashes, residuals and
+raw paired log weights.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
