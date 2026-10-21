@@ -399,6 +399,14 @@ energy decreases while critical mass grows. This analytic finite-episode
 construction rejects automatic preservation of depletion, while leaving
 the full original-data payment open.
 
+The [original-heat price test](labs/README.md#original-heat-can-price-a-signed-bill-without-bounding-the-current-speed)
+states an explicit original-data rate whose complete signed comparison
+would give continuation. A stronger current-speed substitution fails on
+actual flows with slowly decaying generated parents, while their full
+signed bill remains favorable. The nonperturbative return crossing above
+also has a local payment from its one original reserve. Neither test pays
+arbitrary later renewals; that original-data comparison is still open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

@@ -83236,3 +83236,175 @@ independently reviewed. No whole-space L2 realization, infinite renewal or
 embedding of the imported forced-collapse geometry is claimed.
 
     python3 lean/navier-stokes/labs/actual_return_crossing.py
+
+## Original heat can price a signed bill without bounding the current speed
+
+`original_heat_proxy.py` checks two obligations for an original-data
+continuation price. The proposed complete signed estimate remains open.
+A stronger current-speed substitution fails on actual three-dimensional
+flows. Conversely, the earlier nonperturbative regenerative crossing has
+a local payment from the same original reserve, with no reset.
+
+### The proposed finite original rate and its exact consumer
+
+Keep HCR5, the original kappa0=2^36 Z0/nu^3 and
+weight=exp(kappa0E/(2nu)). For prescribed H>0 put
+
+```text
+h(t)=H_(nu t)u0, C_try=16(1+Dstar),
+Gamma0(t)=C_try[1/H+||h(t)||infinity²/nu
+                   +||grad h(t)||op,infinity].
+```
+
+All constants are chosen before the unknown future. The open physical
+inequality is
+
+```text
+F_NF(u(t))-kappa0 Z(t)J_NF(u(t))
+                  <=Gamma0(t)J_NF(u(t)).             (OHP1)
+```
+
+This is a proposed estimate, not a theorem or a new assumption in the
+global regularity statement. It retains the entire Q5+2DstarMP bill,
+viscosity and original energy credit. Heat contraction gives
+
+```text
+G0=integral_0^H Gamma0
+ <=C_try[1+H||u0||infinity²/nu+H||grad u0||op,infinity]<infinity.
+```
+
+The admitted whole-space field has every ordinary derivative in L2;
+Sobolev supplies these initial boundedness norms. Periodic smooth data
+also have them. If OHP1 is proved on every same-datum prefix, its
+integrating factor yields
+
+```text
+M(t)+nu integral_0^t L<=(4/3)exp(G0)R_NF0,
+B_NF0=[exp(G0)-1]R_NF0.                             (OHP2)
+```
+
+This reaches the existing analytic (495) and certified H1 consumers.
+No future norm or lifespan appears in G0. The missing theorem is OHP1,
+not finiteness of the proposed rate or this conditional implication.
+
+### A full three-dimensional flow creates slower parents
+
+On the normalized2pi torus take
+
+```text
+U=(e1-2e2)sin(2x+y)+e3sin(x+2y)+(e1/16)sin(2y+z),
+u0=delta U, nu>0, delta/nu sufficiently small.       (OHP3)
+```
+
+Every initial mode has squared length5. Their rank-three integer lattice
+has index3 and consists of coordinate sums divisible by3. Translation
+symmetry and actual NS uniqueness preserve that lattice and mean zero;
+unit modes are forbidden. This is not a finite-support closure.
+The complete pressure-projected source has10modes at squared radii
+2,6,14,18, with
+
+```text
+W=P2N(U)=(3/2)e3sin(x-y), ||W||2²=9/8,
+E(U)=1537/512, Z(U)=7685/512.                         (OHP4)
+```
+
+The full pressure jets have [8,16] modes and velocity time jets
+[6,16,40]. Outputs are filtered only after the full physical N and DN.
+
+Use the standard high-Sobolev small-data contraction; see, for example,
+[Theorems 37 and 45 in the local NS notes](https://terrytao.wordpress.com/2018/09/16/254a-notes-1-local-well-posedness-of-the-navier-stokes-equations/).
+In the symmetry-restricted space the first spectral value is2, and the
+Stokes bilinear kernel is bounded by
+C_s exp(-2nu t)[1+(nu t)^(-1/2)]. Contraction in
+sup_t exp(2nu t)||u(t)||H^s, s>=6, gives the actual full global solution
+and ||u-h||H^s<=C delta² exp(-2nu t)/nu. The constants precede the solution.
+Its genuine slow coefficient is
+
+```text
+exp(2nu t)u(t)->V_delta in H^s,
+V_delta=delta²W/(8nu)+O_H^s(delta³/nu²)!=0.           (OHP5)
+```
+
+Indeed the P2 Duhamel integral has leading source delta²exp(-10nu t)W.
+Its integral against exp(2nu t) gives1/(8nu). The full nonlinear remainder
+is O(delta³/nu²). The complementary spectrum begins at3 and decays faster.
+All generated motion and later pressure remain. The leading second
+Picard term is not substituted for the full trajectory.
+
+### A speed proxy fails, while the complete signed price is favorable
+
+For every fixed finite C>0, choose original delta small enough that
+C kappa0 nu<1/12, retaining the exact rule kappa0=2^36Z0/nu^3.
+OHP5 gives Z(t)/E(t)->2 and ||u(t)||infinity²>=E(t). Thus, at late times,
+C kappa0 Z(t)<||u(t)||infinity²/(4nu).
+The original heat-speed² and heat strain decay like exp(-10nu t) and
+exp(-5nu t), faster than the actual speed², exp(-4nu t).
+Choose a large finite original-data comparison time and then a sufficiently
+large prescribed finite H. On a nonempty actual interval,
+
+```text
+||u(t)||infinity²/nu
+ >C[kappa0Z(t)+1/H+||h(t)||infinity²/nu
+                     +||grad h(t)||infinity].        (OHP6)
+```
+
+The tail estimates supply an original-data positive lower speed bound
+for choosing H; no uncontrolled future maximum is used. This assertion
+allows suitable data and horizon for each C, not every independently
+prescribed horizon. No numerical tail time is certified.
+
+OHP6 is NOT a counterexample to OHP1. On this SAME late history, polynomial
+homogeneity gives P=O(exp(-6nu t)), Q5=O(exp(-10nu t)), MP=O(exp(-10nu t)),
+ML=O(exp(-8nu t)) and a nonzero exp(-4nu t) leading L. Therefore
+
+```text
+F_NF/(-nuL)->1,
+F_NF-kappa0ZJ_NF<0<=Gamma0J_NF.                      (OHP7)
+```
+
+The stronger speed substitution loses favorable physical viscosity.
+This regular small-data adversary rejects that proof route; it supplies
+no arbitrary-data payment and does not validate OHP1 outside its regime.
+
+### One original reserve pays the nonperturbative crossing locally
+
+At the ARC2 boundary use q=A/nu>=32 and the full normalized W_e_star
+moments m,z,l,p. There m>=5,z>=7,p<=2,C3>0 and C4>1/200.
+Write j4=q²[m+q C3+q²C4]>0. The complete weighted price divided by nu³ is
+
+```text
+2Dstar q^5mp-q²l-4Dstar q^4ml
+ -2^36 q^4z²[j4+Dstar q^4m²].                       (OHP8)
+```
+
+Its Dstar-independent part is strictly negative. Its Dstar coefficient is
+q^5m[2p-4l/q-2^36q³z²m]<0 for every q>=32. This uses the ORIGINAL
+coefficient from the same datum. The quartic boundary bound is checked
+with exact interpolation and rational enclosures, with an independent phase.
+Translation by (pi,pi,pi) sends W_e to -W_(-e). Translation invariance
+and quartic homogeneity make C4(W_e) an even quartic in e, so the three
+samples determine its quadratic polynomial in e².
+
+Continuity lets the actual ARC4 crossing interval be shortened so this
+FULL price stays negative, simultaneously with Q5 crossing and positive
+cumulative Q5. Consequently, for every finite A>=32nu and original e
+sufficiently close below e_star, that nonperturbative episode has payment
+
+```text
+R_NF(t)+nu integral_0^t weight L<=R_NF0.              (OHP9)
+```
+
+The same original stock, coefficient and expenditure carry through any
+partition of this interval. This does not permit restarting the payment
+after leaving the neighborhood or prove a common interval for all A.
+The arbitrary-history obligation remains: pay the full signed bill after
+the original and current states separate, including concentration and
+mutually renewed parents. J_plus/F_fine remains the leading candidate;
+J_NF is a distinct audited alternative.
+
+The finite source, pressure, scalar and boundary checks are exact. Global
+small-data asymptotics and local crossing payment are analytic/self-reviewed,
+not new Lean certificates. No whole-space counterexample, new arbitrary-data
+regularity theorem or independent PDE review is claimed.
+
+    python3 lean/navier-stokes/labs/original_heat_proxy.py
