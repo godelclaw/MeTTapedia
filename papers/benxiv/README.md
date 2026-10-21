@@ -1,6 +1,6 @@
 # Ben Goertzel proof-attempt formalization index
 
-Yang–Mills entry updated: 2026-10-20. Four Colour entry updated: 2026-10-20.
+Yang–Mills entry updated: 2026-10-21. Four Colour entry updated: 2026-10-20.
 Navier–Stokes entry updated: 2026-10-14. The P-versus-NP entry retains its earlier status.
 
 The [Four Colour overview](goertzel_4cp.pdf) opens with supplied simultaneous
@@ -809,7 +809,11 @@ The actual accumulated Gaussian kernel noise is resolved exactly at every
 finite depth. Its diagonal-plus-two-neighbor spatial matrix has range one,
 profile between `1/alpha` and `4/(3*alpha)`, and weighted row sum at most
 `4*exp(eta)/(3*alpha)` before volume, depth and unit background phases.
-The transported fine propagator remains explicit. A separate Arb calculation
+The transported fine Maxwell term is bounded by the coarse massless
+propagator, giving `1/alpha<=D_J<=4/(3*alpha)+1/lambda_coarse` and the
+corresponding cubic bounds on the complete coarse gauge factor. The
+physical harmonic reference remains separate. These are pointwise bounds,
+not an ordering of twisted and untwisted products. A separate Arb calculation
 finds three negative transfer-mode brackets at alpha=4 and depth three,
 retaining all spatial aliases. This rules out a simple positive-mode shortcut;
 it gives neither a negative complete determinant ratio nor a nonlinear
