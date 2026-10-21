@@ -998,6 +998,18 @@ theorem small_field_node_checked_regression :
 #check yangMillsAveragedSmallFieldVarianceNode
 #check currentYangMillsAveragedSmallFieldVariance_packet
 
+#check SU2WilsonAveragedRegional.fixedCost_eq_sum_factorValue
+#check SU2WilsonAveragedRegional.card_collar_le
+#check SU2WilsonAveragedRegional.weightedProject_eq_regionLaw
+#check SU2WilsonAveragedRegional.regionLaw_collar
+#check SU2WilsonAveragedRegional.regional_finePlaquette_variance_le
+#check SU2WilsonAveragedRegional.historyAction_flat_noise_upper
+#check SU2WilsonAveragedRegional.regional_noise_tail_le
+#check SU2WilsonAveragedRegional.regional_all_bad_le
+#check SU2WilsonAveragedRegional.quietThreshold_lt
+#check yangMillsAveragedRegionalNode
+#check currentYangMillsAveragedRegional_packet
+
 end ProofStateRegression
 end YangMills
 end QuantumTheory

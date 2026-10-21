@@ -1672,6 +1672,33 @@ coupling, so local bad-region and interface estimates remain necessary.
 Neither spatial distance decay nor finite-temperature relative free-energy
 ordering follows from the variance theorem.
 
+[SU2WilsonAveragedRegional.lean](SU2WilsonAveragedRegional.lean) proves
+finite-range conditional locality for every actual normalized history factor.
+Each factor has at most33 free coordinates, each coordinate meets at most67
+factors, and `card(collar S)<=2212*card(S)`, before volume and depth.
+The regional law retains full `fixedWeight` and its generated normalizer and
+is exactly the existing `weightedProject` kernel. Only the collar exterior
+matters; remote group fields may be arbitrary. Regional nonlinear plaquette
+variance thus requires smallness on the collar, rather than the full exterior.
+
+For `alpha>0`, finite depth `j+1` and `delta>0`, put
+`c_j=fixedNoiseRate(alpha,j)`, `C=512+9*alpha/2`,
+`B=max(normalizerThreshold(alpha,1,j),correctionThreshold(2*C,c_j*delta/4))`
+and `epsilon=c_j*delta/(17696*C)`. These constants precede volume, every
+flat retained field, region and exterior. At `beta>=B`, collar exterior
+potentials at most `epsilon` give full selected-Haar probability
+`Pr(sum potential >= delta*card(S)) <= exp(-beta*c_j*delta*card(S)/2)`.
+This also bounds the event that every selected coordinate has potential at
+least `delta`. No selected-coordinate chart restriction is imposed.
+The all-flat classical upper coefficient `C` is independent of depth;
+`c_j` and `B` retain depth dependence. The packet is
+`currentYangMillsAveragedRegional_packet`.
+
+The stronger threshold `epsilon<delta` is proved. Nonquiet collars,
+intermediary field regions and their interfaces still need payment.
+These conditional estimates do not give a single-threshold good/bad
+partition, full-law spatial covariance or signed relative free energy.
+
 [SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
 Haar integration for continuous root-gauge-invariant integrands of the actual
 averaged kernel. The auxiliary ordered products remain integrated alongside

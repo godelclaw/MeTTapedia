@@ -54,6 +54,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldVariance
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRegional
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -1147,6 +1148,14 @@ def yangMillsAveragedSmallFieldVarianceNode : YangMillsProofNode where
   evidence := "SU2WilsonAveragedSmallFieldVariance proves actual multivariate C2 regularity and identifies the full Frechet Hessian with the proved ordinary-logarithmic directional derivative. All normalized kernel factors and the Haar Jacobian remain. For alpha>0 and j+1 eliminated levels, gamma_j,r_j,B_j are the explicit constants of the local Hessian theorem. At beta>=B_j and 0<r<=r_j/4, the actual rooted Haar posterior conditioned on that chart obeys Var(F)<=2 E(gradient majorant)/(beta*gamma_j), before volume and every flat retained field. The original finest Wilson plaquette potential has gradient norm at most12, squared gradient majorant144 and variance at most288/(beta*gamma_j). Its physical beta times potential mark has variance at most288*beta/gamma_j. The same constants hold for every selected coordinate set with frozen exterior norms at most2r. Exponentiation maps the logarithmic full and frozen laws to their exact normalized Haar kernels. The frozen weight is fixedWeight with its exterior fixed; its generated normalizer remains, and its kernel agrees with the existing weightedProject. The outside Haar Jacobian is retained until normalized tilt cancels that explicit constant. Radius, rate and threshold retain depth dependence."
   nextObligation := "Control local bad-region activities and their boundary couplings under the unchanged law, then prove the volume-uniform finite-temperature curvature-relative Haar entropy estimate. The global small-field chart has vanishing mass at fixed coupling. These restricted conditional variance bounds do not decondition the law, supply spatial distance decay or establish the relative vacuum sign. Weak-to-strong entrance and continuum construction remain separate."
 
+/-- Actual finite-range Haar kernels, regional variance and a quiet-collar tail. -/
+def yangMillsAveragedRegionalNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-regional-haar"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedRegional factors the actual cost into finest Wilson plaquettes and every relative normalized kernel. Factor supports have size at most33 and coordinate incidence at most67, giving collar size at most2212*card(S), before volume and depth. The regional law equals weightedProject with complementary coordinates held and retains full fixedWeight and its generated normalizer. Matching only the collar exterior preserves that conditional law exactly, with arbitrary remote fields. The nonlinear plaquette variance therefore needs small selected coordinates and collar exterior, without a globally small exterior. Every flat retained field also has classical history upper coefficient C=512+9*alpha/2 before volume and depth. For alpha>0,j+1 levels,delta>0, let c_j=fixedNoiseRate(alpha,j), B=max(normalizerThreshold(alpha,1,j),correctionThreshold(2*C,c_j*delta/4)) and epsilon=c_j*delta/(17696*C). At beta>=B, collar exterior potentials at most epsilon imply full selected-Haar probability of potential sum at least delta*card(S), or every coordinate potential at least delta, at most exp(-beta*c_j*delta*card(S)/2). Constants precede volume, every flat retained background, selected region and exterior. The lower rate and threshold retain depth dependence."
+  nextObligation := "The proved epsilon is strictly less than delta. Pay for nonquiet collars and intermediary field regions; these estimates do not provide a single-threshold good/bad partition. Full-law spatial covariance and the signed finite-temperature identity-relative entropy comparison remain open. No C1/C2 completion, weak-to-strong entrance or continuum conclusion is inferred."
+
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-small-field-hessian"
@@ -1299,6 +1308,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsAveragedSmallFieldHessianNode
   , yangMillsAveragedFiniteEnergyNode
   , yangMillsAveragedSmallFieldVarianceNode
+  , yangMillsAveragedRegionalNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3813,6 +3823,32 @@ theorem currentYangMillsAveragedSmallFieldVariance_packet :
   exact frozenGroupSmallFieldLaw_finePlaquette_variance_le hα j hβ hr hrr n V hV s b hb p
 
 #print axioms currentYangMillsAveragedSmallFieldVariance_packet
+
+open SU2WilsonAveragedRegional in
+/-- The actual full-Haar conditional tail has constants before volume and
+exterior fields; the stronger quiet-collar condition remains explicit. -/
+theorem currentYangMillsAveragedRegional_packet :
+    ∀ α : ℝ, 0 < α → ∀ j : ℕ, ∀ δ : ℝ, 0 < δ →
+      0 < activityThreshold α j δ ∧ 0 < quietThreshold α j δ ∧ quietThreshold α j δ < δ ∧
+      ∀ β : ℝ, activityThreshold α j δ ≤ β →
+      ∀ (n : ℕ) (V : SU2WilsonAveragedBlock.Field n),
+        SU2WilsonAssembly.ScaleTwo.totalAction n V = 0 →
+      ∀ S : Finset (SU2WilsonAveragedRootedHistory.NoiseIndex n j),
+        (collar n j S).card ≤ 2212 * S.card ∧
+        ∀ ξ : SU2WilsonAveragedRootedHistory.NoiseConfig n j,
+          (∀ i ∈ collar n j S, i ∉ S →
+            SU2WilsonBlockIntegration.potential (ξ i) ≤ quietThreshold α j δ) →
+          (regionLaw n j β α MeasureTheory.volume V S ξ).real
+              {u | ∀ i : S, δ ≤ SU2WilsonBlockIntegration.potential (u i)} ≤
+            Real.exp (-β * SU2WilsonAveragedFixedRoot.fixedNoiseRate α j * δ * (S.card : ℝ) / 2) := by
+  intro α hα j δ hδ
+  refine ⟨activityThreshold_pos hα j δ, quietThreshold_pos hα j hδ, quietThreshold_lt hα j hδ, ?_⟩
+  intro β hβ n V hV S
+  refine ⟨card_collar_le n j S, ?_⟩
+  intro ξ hξ
+  exact regional_all_bad_le hα j hδ hβ n V hV S ξ hξ
+
+#print axioms currentYangMillsAveragedRegional_packet
 
 end AveragedClassicalCost
 
