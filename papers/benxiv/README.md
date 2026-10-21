@@ -567,8 +567,8 @@ averages is now formalized. Exact movable coordinate seams retain global
 winding holonomies and the complete normalized history measure. At each
 fixed depth and positive kernel precision, the actual flat Gaussian entropy
 has an exponential winding bound `abs(D)<=C*L^4*exp(-eta*L)`, with positive
-constants before volume and compatible Cartan roots. This magnitude bound
-leaves the sign and nonlinear finite-temperature relative error open.
+constants before volume and compatible Cartan roots. This magnitude bound alone
+determines neither the sign nor a nonlinear finite-temperature relative error.
 The exact diagonal propagator recursion also retains every gauge factor
 through arbitrary finite depth at nonzero coarse covariant modes. Its
 Gaussian Haar limit now has exact closed formulas for both the charged
@@ -577,12 +577,15 @@ remain present, with exactly one factor `1/16` per integration step; no
 massless Maxwell mode is inverted. The side-three calibration satisfies the
 nonzero-mode condition without numerical assumptions. Exact temporal alias
 sums retain positive two-row massive residues and every fine Maxwell factor.
-A signed Hermitian spectral comparison proves periodic-reference norm ordering
-of the complete temporal polynomial for `0<alpha<=1/(104*exp(32))`, uniformly
-in positive depth and temporal extent, with singular constants and repeated
-roots included. Physical degenerate-mode identification, the full harmonic-
-corrected determinant sign and nonlinear finite-temperature relative entropy
-remain open.
+Signed Hermitian spectral pairing and the actual geometric filter prove
+complete physical Gaussian determinant ordering for
+`0<alpha<=1/(104*exp(32))`, chosen before volume, depth and compatible
+constant Cartan background. Fine root choices preserve the complete character
+product. Continuity of the actual finite Gram matrix includes all degenerate
+phases and harmonic reference directions. The normalized SU(2) Haar free
+energy has a nonnegative Gaussian limit at fixed volume and depth.
+A volume-uniform nonlinear finite-temperature relative error remains open;
+a nonnegative limit alone does not give an eventual finite-temperature sign.
 Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite
