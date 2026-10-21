@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -84,10 +84,12 @@ Fourier/Schur determinant product. An exact diagonal propagator recursion
 telescopes every conditional and gauge factor at nonzero coarse covariant
 modes and the harmonic identity reference, without a massless inverse. Its
 added noise has a range-one spatial kernel with a uniform weighted row
-bound. The transported bare term is bounded by the coarse massless
-propagator; the generated conditional quadratic gap is uniform in volume,
-depth and these backgrounds. Movable seams preserve global holonomies, and the flat
-Gaussian entropy is exponentially small in torus side at fixed depth.
+bound, while the transported Maxwell term retains the coarse massless
+bound. Exact cyclic alias sums give positive rank-two residues and an
+explicit small-$\alpha$ exclusion interval for conditional zeros, uniform
+in volume and depth on generic unit phases. Movable seams preserve global
+holonomies, and the flat Gaussian entropy is exponentially small in torus
+side at fixed depth.
 Interval arithmetic, outside Lean, gives a negative two-step correction at
 $\alpha=64/3$ and a positive one at $\alpha=4$ on a side-three flat toron.
 The negative calibration does not reject every positive $\alpha$. A uniform
@@ -2262,7 +2264,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -3360,7 +3362,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -3558,6 +3560,57 @@ The physical harmonic reference retains the separate exact calculation
 below. These pointwise bounds do not order products over twisted and
 untwisted characters or replace the remaining relative entropy estimate.
 
+\paragraph{Exact temporal residues and uniform zero exclusion.}
+\ymprob{GaussianCyclicElimination} proves the finite cyclic resolvent and
+its massless first and second moments, including the squared averaging
+weight and its contact terms. \ymlean{SU2WilsonAveragedTemporal} identifies
+these sums with the actual repeated block: all $16^J$ finest characters
+occur once, with every cell-average and ordered-path factor retained.
+Write $b=2^J$, $h_\mu=z_\mu^b$, $\lambda(q)=2-q-q^{-1}$ and
+$X=(h_0+h_0^{-1})/2$. The quotient formulas assume unit $z_\mu$ and
+$h_\mu\ne1$ for all four components. For each spatial character alias $\sigma$, put $q_{\sigma,i}=z_i\sigma_i(1)$,
+$a_i=\lambda(q_{\sigma,i})$, $a=\sum_{i=1}^3a_i$,
+$c_i=\lambda(h_i)$, $w_i=c_i/(b^2a_i)$ and $w=\prod_iw_i$.
+All these masses and weights are positive. Define
+\[
+ r=\frac{a+2-\sqrt{a^2+4a}}2\in(0,1),\qquad
+ T_\sigma=\frac{r^b+r^{-b}}2>1,\qquad
+ U_\sigma=\frac{r^b-r^{-b}}{r-r^{-1}}>0.
+\]
+With $v_i=h_i-1$, the actual coarse gauge factor is
+$F(D,d)=2(1-X)\det M(X)$, where
+\begin{equation}\label{eq:averaged-temporal-residues}
+ \begin{split}
+ M(X)&=C+\frac{c_*}{1-X}vv^*
+       +\sum_\sigma\frac{\rho_\sigma}{T_\sigma-X}
+          \left[\operatorname{diag}\!\left(\frac{a c_i}{a_i}\right)-vv^*\right],\\
+ \rho_\sigma&=\frac{wU_\sigma(T_\sigma-1)}{a^2b^5}>0,\qquad
+ c_*=\frac{A_J+B_J}{2\alpha}+\sum_\sigma\frac{w}{2ab^2}>0.
+ \end{split}
+\end{equation}
+The constant matrix $C$ is explicit; its positivity is not assumed. Each massive
+matrix residue has a proved two-row Gram factor; the complex phases of $v$
+and all spatial aliases remain. The determinant equality is with the
+existing scalar gauge factor, whose other factors remain in
+\eqref{eq:averaged-diagonal-history-factor}.
+
+\ymlean{SU2WilsonAveragedTemporalBounds} proves
+$M_{\mathrm{bare}}(-R)\succeq-26RI$ for every $R\geq0$.
+Its three-point difference at $-R,0,1/2$ is positive semidefinite, and the
+actual physical matrix at $1/2$ is at most $13I$.
+The exact noise coefficients satisfy $A_J\geq14B_J\geq0$ and
+$A_J-B_J\geq1$. Consequently, for every $R>0$ and
+$0<\alpha\leq1/(104R)$, fixed before volume, positive depth and compatible
+generic unit backgrounds,
+\begin{equation}\label{eq:averaged-temporal-zero-exclusion}
+ M(-R)\succeq\frac1{4\alpha}I,\qquad
+ M(x)\succ0\quad(-R\leq x<1).
+\end{equation}
+The second assertion uses monotonicity of the proved positive residues.
+Negative conditional zeros farther left are retained. This excludes zeros
+in a specified interval; it does not order periodic determinant products,
+extend through degenerate phases or bound nonlinear relative Haar entropy.
+
 \paragraph{Exact harmonic reference.}
 \ymlean{SU2WilsonAveragedHarmonicReference} settles the identity reference
 without a massless inverse. At zero coarse momentum the raw average
@@ -3601,7 +3654,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -3615,7 +3668,9 @@ precision. The continued expression has no denominator pole on these
 negative intervals. These signs therefore give negative real transfer
 zeros of the conditional normalization, under the analytic continuation
 dictionary. They do not describe poles of the retained gluon covariance.
-The continuation dictionary and the interval inequalities are outside Lean. An independent floating
+Lean proves the finite cyclic alias and residue dictionary above. The
+Chebyshev/hyperbolic identification used by this separate script and its
+interval inequalities remain outside Lean. An independent floating
 comparison with the complete four-dimensional alias sum on the unit circle
 has maximum discrepancy $1.06\times10^{-15}$; it is a consistency test,
 not a certified continuation error bound. This defeats the simple claim
@@ -3806,8 +3861,11 @@ the identity reference, retaining all four harmonic directions and the
 exact $16^{-J}$ factor. Equation~\eqref{eq:averaged-added-noise-row}
 controls the accumulated noise uniformly in depth, with the transported
 fine propagator explicit. The signed-mode calculation excludes an
-all-positive-transfer-mode shortcut. The required complete determinant
-ordering remains open.
+all-positive-transfer-mode shortcut.
+Equation~\eqref{eq:averaged-temporal-zero-exclusion} now excludes zeros in an
+explicit uniform interval. Pairing the remaining signed contributions and
+extending through degenerate phases are still needed for complete determinant
+ordering.
 Equation~\eqref{eq:averaged-winding-entropy} proves exact local
 cancellation and an exponentially small winding bound at fixed depth.
 It determines neither the finite-volume sign nor a curvature-relative
@@ -3963,7 +4021,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/5079e0d9442d07d67a4b212778d66b0717236dfb/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5079e0d94}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/a9718e8e5616c9f9b8a7b318859d2c43645acfba/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{5079e0d94}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -3997,7 +4055,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4153,7 +4211,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4321,6 +4379,16 @@ phases. The same module proves \path{diagonalFlow_zero_le_bare},
 \path{diagonalFlow_bare_bounds} and \path{diagonalFlow_bare_factor_bounds}.
 The coarse massless contribution stays explicit, with the zero-mode
 convention distinguished from the physical harmonic reference.
+\ymprob{GaussianCyclicElimination} and
+\ymlean{SU2WilsonAveragedTemporal} prove the exact finite cyclic sums,
+\path{diagonalFlow_bare_cyclic}, \path{aliasScaledRows_gram} and
+\path{actual_temporal_factor}. Their generic coarse-phase premise is explicit.
+\ymlean{SU2WilsonAveragedTemporalBounds} proves
+\path{bareTemporalContinuation_negative_lower},
+\path{actual_temporalContinuation_negative_lower} and
+\path{actual_temporalContinuation_posDef_interval}.
+The packet \path{currentYangMillsAveragedTemporal_packet} places $R$ and
+$0<\alpha\leq1/(104R)$ before volume, depth and compatible backgrounds.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
 \path{reference_pressure_le}, \path{generatedFreeEnergy_lower_per_volume}
@@ -4436,10 +4504,11 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $6347$ originating declarations in seventy-five modules,
+inspected $6761$ originating declarations in seventy-eight modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
-finite-range added noise, Gaussian locality,
+finite-range added noise, exact cyclic temporal residues, uniform conditional
+zero exclusion, Gaussian locality,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -5801,7 +5870,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/5079e0d9442d07d67a4b212778d66b0717236dfb/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/a9718e8e5616c9f9b8a7b318859d2c43645acfba/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
