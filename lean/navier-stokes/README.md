@@ -550,6 +550,17 @@ number of resolved small-to-large critical-norm returns on every actual
 prefix in both domains. Renewals within a persistent supercritical
 interval remain open; neither result establishes continuation.
 
+The [fixed critical-history test](labs/README.md#critical-pair-production-and-carried-history-credit)
+calibrates a different observer: weighted pair compression of the generated
+velocity. Its proposed credit would control the existing continuation
+criterion, but nonnegativity along arbitrary histories remains open.
+A fixed coupled numerical history changes production sign; viscosity
+already pays its sampled positive production, so it does not test the
+hard renewal mechanism. An analytic calibration on the previously
+constructed actual cyclic flows shows that viscosity alone can underpay
+the critical bill at large amplitude. Their correlated source must remain
+in the account. Neither calculation pays arbitrary later renewals.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

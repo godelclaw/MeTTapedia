@@ -85486,3 +85486,153 @@ unconditional arbitrary-data theorem and full-history R2 estimate
 remain open. No new PDE simulation or Lean declaration is introduced.
 
     python3 lean/navier-stokes/labs/fast_parent_transfer.py
+
+
+## Critical pair production and carried history credit
+
+[`critical_pair_flux.py`](critical_pair_flux.py) checks the fractional
+observer for the same original `h,V,e=u-V,A_mem` used above. It applies
+the classical pair balance from the earlier [coupling test](#critical-velocity-differences-and-the-cost-of-stochastic-coupling)
+to the generated fluid. This is a calibration and bounded test, not a
+new identity or a regularity proof. Keep
+
+```
+X=||Lambda^(1/2)e||2^2, Dcrit=||Lambda^(3/2)e||2^2,
+F_A^2=||Lambda^(-1/2)A_mem||2^2,
+Nc=-<Lambda e,P[(e.grad)e]>, T_V=<Lambda e,P[(V.grad)e]>.
+X'/2+nu Dcrit=Nc-T_V-<Lambda e,A_mem>.
+```
+
+Here `Lambda=|D|` is the observer. Physical viscosity remains `nu Delta`.
+`Nc` is neither the enstrophy production `g(e)` nor `g(u)-g(V)`.
+The full projected equations retain pressure; only the global
+solenoidal receiver cancels its gradient.
+
+### Signed pair geometry and the missing price
+
+For ordinary R3 volume, write `r=x-y`, `delta e=e(x)-e(y)`. Then
+
+```
+X=(1/(2pi^2)) intint |delta e|^2/|r|^4,
+Nc=-(1/pi^2) intint |delta e|^2[delta e.r]/|r|^6.
+```
+
+Positive production is weighted pair compression. On the period-2pi
+torus with normalized double volume, replace `1/pi^2` by `8pi` and
+retain every periodic image `r+2pi*m`. Using only the shortest image
+changes the operator. The normalization agrees with the standard
+[fractional bilinear form](https://arxiv.org/abs/1104.4345), section 3.
+The complete transport satisfies `|T_V|<=CT M_V X`, with the previously
+fixed safe `CT=4`; the direct kernel bound gives 2.
+
+The **unproved** fixed candidate Rcrit is nonnegativity, on every
+original actual prefix and both domains, of
+
+```
+C(S)=(nu/4)int_0^S Dcrit+(1/nu)int_0^S F_A^2-int_0^S Nc.
+```
+
+The constants `1/4` and `1` were fixed before the test. This is separate
+from R2 and its enstrophy observation. Earlier results give the original
+source bound `F_A^2<=4E0 U_V M_V`; its proof retains whole-space low
+frequencies by negative-order interpolation.
+
+If Rcrit is proved, carry `Y=X+nu int Dcrit+2C`. Its exact evolution and
+Young's inequality give
+
+```
+Y'<=2CT M_V X+4F_A^2/nu,
+Y<=Xcap=(16E0/nu)exp(2CT int_0^H M_V)int_0^H U_V M_V,
+X<=Xcap, int_0^S Dcrit<=Xcap/nu.
+```
+
+Consequently `int||e||6^4<=CS^4 Xcap^2/nu`; adding the known reference
+and applying the actual enstrophy equation feeds the existing order-one
+continuation consumers. The periodic conversion retains the kinetic
+term and fixed period factors. **This chain is conditional on Rcrit.**
+The ledger does not prove `C>=0`. Composition retains the current credit,
+original parents and shared phases; an increment `C(b)-C(a)` need not
+be nonnegative on its own.
+
+### Exact observer checks and an actual viscosity-only obstruction
+
+The checker uses exact radical Fourier weights. Independent canonical
+pressure, complete NS/Oseen/source tangents and the critical identity
+agree. Two independent triad formulas agree with the full pair-increment
+symbol. A static nondegenerate probe has
+
+```
+Nc=(-33+sqrt5+4sqrt3+28sqrt2)/80000>0.
+```
+
+Its opposite phase preserves quadratic norms and reverses production.
+These static probes are not claimed reached states. No Fourier output
+is replaced by an individual interaction packet.
+
+For the previously justified **actual periodic cyclic birth** `e=A[(At)^3 W+
+O((At)^4)]`, the new observer gives
+
+```
+cN=Nc(W)=(sqrt6-sqrt2)/4608>0,
+Dcrit(W)=sqrt2/96+3sqrt6/64,
+||Lambda^(-1/2)W||2^2=sqrt6/768+sqrt2/384.
+```
+
+The earlier uniform local H3 comparison gives original `delta,CD>0`
+with `Nc(e)>=cN A^3(At)^9/2` and `Dcrit(e)<=CD^2 A^2(At)^6` up to
+`delta/A`, for `A>=nu`. These constants precede the solution: from the
+earlier remainder `Ce`, put `R=1+Ce`, `K=1+||W||H3+R`,
+`CD=||Lambda^(3/2)W||2+R` and choose
+`delta<=min(delta_old,1,cN/(6Cbeta R K^2))`, where `Cbeta` bounds the
+critical trilinear form on H3. The cubic difference is then at most
+half its positive leading term. Thus, if
+`A/nu>=10CD^2/(7cN delta^3)`,
+
+```
+int_0^(delta/A) Nc-(nu/4)int_0^(delta/A)Dcrit
+ >=cN A^2 delta^10/40>0.
+```
+
+This analytically refutes the stronger viscosity-only price on actual
+unforced flows. It does **not** refute Rcrit: the complete correlated
+source has a nonzero leading negative-order action and remains in that
+account. This calibrates the observer on an already established local
+history; it is not a new persistent-renewal payment or permission to
+restart that history. The physical interval proof is analytic.
+
+### One fixed diagnostic and its limitation
+
+One joint Galerkin/RK history used
+`u0=16[ey sin z+ez sin x-(ex-ey)sin(x+y)/4]`, `nu=1`, grid 32,
+step `1/1024`, horizon 1. Its original heat starts from the entire datum.
+The diagnostic retains the full projected velocity/reference equations
+and all padded source products. Before stepping, its fractional
+observers agreed with the independent exact finite probe.
+
+Across 17 reported samples the critical norm squared peaked at 30.1256;
+self-production changed from negative to positive. At the endpoint,
+`int Nc=-0.00836236`, while `int g(e)=+0.769063`. The same numerical
+history therefore distinguishes even the cumulative signs. The proposed
+credit was positive at every nonzero reporting time. However the largest
+sampled ratio `max(Nc,0)/[(nu/4)Dcrit]` was only 0.100921: viscosity alone
+already covered sampled production. The run does **not** test the hard
+source-credit mechanism. Its outcome is inconclusive for the arbitrary-
+history estimate.
+
+The largest reported high-band critical-dissipation fraction was
+`6.58466e-5`; the palinstrophy fraction reached `2.23698e-4`. Four
+independent ledger residuals remained below `4.885e-8`. These are
+Galerkin diagnostics, not bounds on omitted continuum modes or an
+all-time enclosure. The run stopped at the prescribed horizon; no
+parameter or resolution scan followed.
+
+The complete Rcrit price is critical under whole-space NS scaling;
+integer covering on the fixed torus multiplies every integrated term
+by the same cubic factor. Neither that test nor the pair identity
+eliminates the uncontrolled dynamics. The remaining obligation is an
+original-data payment for renewed positive production inside persistent
+large critical states, with the internally generated source retained.
+The arbitrary-data unforced theorem remains open. No new Lean declaration
+or axiom is introduced.
+
+    python3 lean/navier-stokes/labs/critical_pair_flux.py
