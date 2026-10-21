@@ -588,6 +588,15 @@ phases and harmonic reference directions. The normalized SU(2) Haar free
 energy has a nonnegative Gaussian limit at fixed volume and depth.
 A volume-uniform nonlinear finite-temperature relative error remains open;
 a nonnegative limit alone does not give an eventual finite-temperature sign.
+The exact source moment under the full physical-history Haar posterior now
+isolates that signed comparison: `G(V)>=c` is equivalent to
+`E_1 exp(X(V,1))<=exp(-c)`, with all normalizers retained. The genuine
+finite-temperature Hessian is the contact term minus the score covariance.
+Gauge profiles cancel exactly; any local curvature lower bound requires
+the resulting susceptibility to dominate the Maxwell form. This necessary
+inequality is not yet a proved positive estimate. Separate finite-volume
+Haar importance runs retain the actual nonlinear cost and variable Jacobian;
+their errors and weight diagnostics remain statistical.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
