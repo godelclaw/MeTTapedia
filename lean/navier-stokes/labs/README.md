@@ -85949,3 +85949,160 @@ bursts and retaining the full original history. No new simulation,
 Lean declaration or axiom is introduced.
 
     python3 lean/navier-stokes/labs/critical_force_admissibility.py
+
+
+## Zero total force work still allows critical amplification
+
+[`energy_neutral_control.py`](energy_neutral_control.py) tests a stronger
+control relaxation than finite source histories alone. It constructs an
+actual forced whole-space flow with the exact unforced **total** kinetic
+dissipation law, finite initial resources, finite critical force action
+and finite vector 1-variation. Its critical stretching surplus is still
+unbounded. The PDE construction is analytic, not a new Lean theorem.
+The finite momentum and scalar identities have exact checks.
+
+The earlier zero-net-work steering example had unbounded vorticity
+forcing; the previous exact forced-input test did not impose zero total
+force work. Here their relevant hypotheses hold together. This rejects
+the combined relaxation, while preserving the open constrained unforced
+intrinsic price and the existing source banks.
+
+### Bound the steering power without a future gradient
+
+Fix the exact whole-space building block from the pinned
+[initial-rest theorem](https://github.com/openai/NavierStokesAndEuler/blob/f9e8bc5b38b6e212696e8a30e3e91517af887bbd/NavierStokes/R3/Theorem.lean).
+Keep positive viscosity, zero initial velocity, compact spatial velocity
+and pressure support, and its globally smooth compact spacetime force.
+Its actual gradient energy has no uniform bound toward time 1.
+No solenoidal-force assumption is added.
+
+Let `P` be Leray, `q(t)=<u(t),f(t)>` and
+`M=int_0^1||f||2`. The actual energy equation gives `||u(t)||2<=M`.
+The full projected momentum equation gives
+
+```
+q'=nu<u,Delta Pf>+<u tensor u,grad Pf>+||Pf||2^2+<u,Pf_t>.
+```
+
+Moving the Laplacian to the known force avoids an unknown gradient of
+`u`. Known force norms therefore fix finite constants
+
+```
+Q0=M sup||f||2,
+Q1=nu M sup||Delta Pf||2+M^2 sup||grad Pf||F,infty
+   +sup||Pf||2^2+M sup||Pf_t||2,
+|q|<=Q0, |q'|<=Q1.
+```
+
+The gradient of `Pf` is bounded using spatial Sobolev norms of the known
+smooth force. No L-infinity boundedness of Leray projection is assumed.
+The exact probe includes a nonzero gradient part in the physical force.
+
+### A finite remote reservoir cancels total work
+
+Choose a smooth compact solenoidal `W`, with `||W||2=1`, supported away
+from the fixed velocity, pressure and force supports. A translated
+compact vector potential supplies such a field. Set `d=||grad W||2^2`,
+`c=2nu d`, `T=1`, and fix `Rstar>0`. One original choice is
+
+```
+R0=exp(cT)(Rstar+2T Q0),
+R(t)=exp(-ct)[R0-2int_0^t exp(cs)q(s)ds],
+R'+cR=-2q,  R(t)>=Rstar,  a(t)=sqrt(R(t)).
+```
+
+The bounds on `q,q'` give uniform bounds on `a,a',a''` through the
+prescribed horizon. No reserve is restarted. Define the complete fields
+
+```
+U=u+aW,  pressure=p,
+G=f+g,  g=a'W-nu aDeltaW+a^2(W.grad)W.
+```
+
+Disjoint physical supports remove the advection cross terms. These
+fields solve the actual forced NS equation and retain the original
+singular core. Compact support and incompressibility give
+
+```
+<U,G>=q+R'/2+nu dR=0,
+||U(t)||2^2+2nu int_0^t||grad U||2^2=R0,
+U(0)=sqrt(R0)W.
+```
+
+The initial datum is smooth, divergence-free and has finite energy.
+External steering extracts work in one region and supplies it in the
+other. This is not transfer through a connected unforced fluid.
+Disjoint-support nonlinear expansions are also used by
+[Cao--Chi--Nie](https://arxiv.org/html/2609.10262v4); their broader density
+theorem is not imported or needed here.
+
+### Finite force histories do not prevent the critical obstruction
+
+Since
+
+```
+g_t=a''W-nu a'DeltaW+2aa'(W.grad)W,
+```
+
+the combined force and its first time derivative have uniform L1 and
+L2 bounds, including every fixed spatial derivative. The whole-space
+low-frequency estimates from the previous section and Leray contraction
+therefore give
+
+```
+int_0^1||Lambda^(-1/2)PG||2^2<infinity,
+Var1_H^(-1/2)(PG)<infinity.
+```
+
+The force is smooth before time 1 and has a uniform Lipschitz time
+extension in every fixed spatial Sobolev norm. **No globally smooth time
+extension through 1 is asserted.** The new flow is not itself the pinned
+zero-initial `CandidateProperties` instance; that theorem supplies its
+retained core. This distinction does not weaken the rejected criterion,
+which asks only for the stated finite input-history budgets.
+
+The full gradient obeys `||grad U||2^2=||grad u||2^2+dR`, so it still
+has no uniform terminal bound. The full forced critical and enstrophy
+identities, with the force retained, imply for every `theta<1`
+
+```
+sup_(1/2<S<1) [int_(1/2)^S Nc(U)-theta nu int_(1/2)^S Dcrit(U)]
+  =+infinity.
+```
+
+Otherwise the finite surplus and force action would bound the critical
+energy, its dissipation, `int||U||6^4`, and then the gradient, contradicting
+the retained core. Adding the fixed finite early history gives the same
+conclusion from original time zero. No assertion at `theta=1` follows.
+Leray and fractional operators are nonlocal: no additivity of `Nc`,
+critical energy or critical dissipation across the supports is used.
+
+### Local energy distinguishes this steering from an internal realization
+
+For a smooth compact cutoff `chi`, the exact physical identity is
+
+```
+d/dt int chi|U|^2/2+nu int chi|grad U|^2
+ =int[(|U|^2/2+p)U.grad chi+(nu/2)|U|^2Delta chi+chi U.G].
+```
+
+Choose `chi=1` on the original core, zero on the reservoir, with its
+derivatives in the persistent vacuum annulus. All boundary terms vanish,
+but the core force work remains `q`. Its accumulated work is
+`||u(S)||2^2/2+nu int_0^S||grad u||2^2`, strictly positive for a nontrivial
+core. Global cancellation does not pay this local invoice through a
+physical boundary.
+
+An exact unforced copy of this zero-initial compact core separated by
+that persistent vacuum annulus must remain zero, by the same local energy
+identity. This excludes that disconnected realization. A connected
+surrounding fluid with genuine boundary flux, approximate copies and
+other singularity scenarios are not excluded. Compatible histories must
+retain their actual local momentum and signed energy flux.
+
+The intrinsic unforced allowance `B_c0`, fixed Rcrit and arbitrary-data
+regularity remain open. This counterconstruction still has an external
+force; it cannot substitute for an unforced counterexample. No periodic
+replacement, new simulation, Lean declaration or axiom is introduced.
+
+    python3 lean/navier-stokes/labs/energy_neutral_control.py

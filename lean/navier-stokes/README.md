@@ -584,6 +584,17 @@ a surplus bound for arbitrary inputs. The unforced coupling must remain
 in the admissible histories. These new implications are analytic; the
 existing forced obstruction was checked by a targeted Lean audit.
 
+The [energy-neutral control test](labs/README.md#zero-total-force-work-still-allows-critical-amplification)
+adds the exact unforced total kinetic-energy law to that adversarial
+test. A remote finite reservoir cancels the singular core's external
+force work, while the combined force retains finite critical action and
+vector variation. The constructed flow is still forced. Its local energy
+equation exposes the uncancelled core injection: an exact unforced copy
+separated by a persistent vacuum annulus cannot start from rest.
+Connected surrounding fluid with genuine boundary flux remains open.
+The construction is analytic; the new force has a Lipschitz time
+extension, with no globally smooth time extension asserted.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
