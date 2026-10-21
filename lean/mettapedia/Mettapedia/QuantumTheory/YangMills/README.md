@@ -2391,9 +2391,26 @@ compatible unit background phases, the complete actual continuation satisfies
 These statements require every coarse phase component to be nontrivial.
 The actual Wilson noise coefficients meet the required inequalities at every
 positive depth. The packet is `currentYangMillsAveragedTemporal_packet`.
-Negative conditional zeros farther left remain possible. Twisted determinant
-ordering, degenerate-phase limits and nonlinear relative Haar entropy are
-separate obligations.
+Negative conditional zeros farther left remain possible.
+
+[SU2WilsonAveragedTemporalSpectrum.lean](SU2WilsonAveragedTemporalSpectrum.lean)
+derives a finite Hermitian representation of the cleared temporal determinant
+polynomial at nonsingular constants, then removes that restriction from the
+cyclic comparison by continuity. It retains every fine Maxwell factor and
+the full coarse gauge factor. Four distinct actual spatial aliases supply nine pole
+coordinates below `exp(32)`; a rank-three dimension argument gives enough
+positive partners for every negative root. For
+`0<alpha<=1/(104*exp(32))`, chosen before cell size, phases, depth and temporal
+extent, the complete cyclic polynomial has norm at least its periodic
+reference norm. Repeated roots, zero reference products and singular constant
+matrices are included. The generic determinant and signed-count proofs are in
+[GaussianStieltjesDeterminant.lean](../../ProbabilityTheory/GaussianStieltjesDeterminant.lean).
+The actual Wilson noise coefficients discharge all coefficient conditions at
+every positive dyadic depth. The packet is
+`currentYangMillsAveragedTemporalSpectrum_packet`. Residue coordinates require
+nontrivial coarse phase components. Identification of the degenerate physical
+geometric-mean profile and full harmonic-corrected Wilson determinant,
+and nonlinear relative Haar entropy, remain open obligations.
 
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free

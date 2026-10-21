@@ -48,6 +48,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSeamLocality
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedPropagatorChain
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianNoise
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalBounds
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalSpectrum
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -3649,6 +3650,27 @@ theorem currentYangMillsAveragedTemporal_packet :
     fun x hx hx1=>actual_temporalContinuation_posDef_interval R α hR hα hsmall n j u hu hunit ψ hgeneric x hx hx1⟩
 
 #print axioms currentYangMillsAveragedTemporal_packet
+
+
+open Mettapedia.ProbabilityTheory.GaussianStieltjesDeterminant
+  SU2WilsonAveragedTemporal SU2WilsonAveragedTemporalSpectrum SU2WilsonAveragedGaussianNoise in
+/-- Exact temporal polynomial comparison at all positive depths. Alpha is
+fixed before depth, phases and temporal extent. Physical degenerate-mode
+identification and nonlinear relative Haar entropy remain separate. -/
+theorem currentYangMillsAveragedTemporalSpectrum_packet :
+    ∀α : ℝ,0<α →α≤1/(104*Real.exp 32) →
+      ∀(j : ℕ) (z : Fin 4 → ℂ),
+      (∀μ,‖z μ‖=1) →(∀μ,1-(z μ)^(2^(j+1))≠0) →
+      ∀(N : ℕ) [NeZero N] (w : ℂ),‖w‖=1 →
+      let L:=2^(j+1)
+      let C:=temporalStieltjesConstant L α (noiseA (j+1)) (noiseB (j+1)) z
+      let V:=actualRows L α (noiseA (j+1)) (noiseB (j+1)) z
+      let t:=actualPoles L z
+      ‖cyclicBlockProduct N C V t 1‖≤‖cyclicBlockProduct N C V t w‖ := by
+  intro α hα hsmall j z hz hgeneric N hN w hw
+  exact actual_dyadic_cyclic_norm_mono α hα hsmall j z hz hgeneric N w hw
+
+#print axioms currentYangMillsAveragedTemporalSpectrum_packet
 
 end AveragedClassicalCost
 
