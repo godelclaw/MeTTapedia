@@ -1574,6 +1574,31 @@ when s diverges. The packets are
 `currentYangMillsAveragedNormalizerCurvature_packet` and
 `currentYangMillsAveragedNormalizerHistory_packet`.
 
+[SU2WilsonAveragedNormalizerHessian.lean](SU2WilsonAveragedNormalizerHessian.lean)
+controls the actual nonlinear normalizer Hessian uniformly in its parameter.
+Differentiating the exact Haar Ward identity gives
+`s^2*Var_s(scalar)<=104` for every `s>=0`. For `r>0`, the second radial
+remainder derivative lies in `[0,104/r^2]`. A quaternion-center curve at
+`norm(q)>=1/2` retains the acceleration contact and has correction bounded
+by `416*norm(qprime)^2+16*norm(qsecond)`.
+
+Every common-endpoint connector and all sixteen paths are counted. The
+sum of squared path budgets is at most `2056` times fine counting mass.
+Along actual link geodesics through any fine field with mean norms at least
+`1/2`, the second derivative of `jointCost-beta*classicalAction` has absolute
+value at most `65536*sum(norm(A_e)^2)`. For general C2 curves through every
+finite actual history, the bound is `131072*historyJetMass`, with each
+level's physical squared speeds and acceleration norms retained. Thresholds
+`65536/epsilon` and `131072/epsilon` precede volume, backgrounds and finite
+depth for the corresponding beta-normalized errors. The packet is
+`currentYangMillsAveragedNormalizerHessian_packet`.
+
+The center-length premise is local to the differentiation point. The
+constants do not include a bound near zero centers, a Haar-chart Jacobian,
+a comparison with a depth-independent rescaled coordinate norm, integrated
+relative entropy or nonlinear conditional covariance decay. Generated
+measures and priors are unchanged.
+
 [SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
 Haar integration for continuous root-gauge-invariant integrands of the actual
 averaged kernel. The auxiliary ordered products remain integrated alongside
