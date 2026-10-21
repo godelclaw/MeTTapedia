@@ -575,8 +575,14 @@ Gaussian Haar limit now has exact closed formulas for both the charged
 background and the harmonic identity reference. All four harmonic directions
 remain present, with exactly one factor `1/16` per integration step; no
 massless Maxwell mode is inverted. The side-three calibration satisfies the
-nonzero-mode condition without numerical assumptions. The determinant sign
-and nonlinear finite-temperature relative entropy remain open.
+nonzero-mode condition without numerical assumptions. Exact temporal alias
+sums retain positive two-row massive residues and every fine Maxwell factor.
+A signed Hermitian spectral comparison proves periodic-reference norm ordering
+of the complete temporal polynomial for `0<alpha<=1/(104*exp(32))`, uniformly
+in positive depth and temporal extent, with singular constants and repeated
+roots included. Physical degenerate-mode identification, the full harmonic-
+corrected determinant sign and nonlinear finite-temperature relative entropy
+remain open.
 Lean proves positivity, continuity, product-Haar
 normalization, ordered-path gauge covariance, both joint-law marginals,
 conditional expectations and the full covariance tower. Every finite
