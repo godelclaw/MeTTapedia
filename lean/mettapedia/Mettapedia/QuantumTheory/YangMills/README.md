@@ -1627,6 +1627,26 @@ does not control the chart complement, the full conditional covariance or
 relative free energy between retained fields. In particular it does not
 establish a volume-uniform finite-beta curvature-relative entropy bound.
 
+[SU2WilsonAveragedFiniteEnergy.lean](SU2WilsonAveragedFiniteEnergy.lean)
+proves a volume- and depth-uniform local sensitivity bound for the actual
+normalized history, including zero path means and arbitrary retained
+backgrounds. For `alpha,beta>=0`, its independent rooted cost has L1
+coefficient `6*beta+18*alpha*beta`; changing one free coordinate costs at
+most `D=(12+36*alpha)*beta`. The exact conditional density relative to Haar
+is at least `exp(-D)`. Exact weighted projection bounds the event
+`scalar(u_i)>=1/2` at any N selected coordinates by `q^N`, where
+`q=1-exp(-D)/2<1` is chosen before
+volume and depth. The cap contains the exponential chart of radius one.
+
+At every fixed finite beta, the mass of the global product small-field
+chart tends to zero with volume, allowing arbitrary retained backgrounds
+and finite depth choices. In particular this covers the local Hessian
+chart above. Thus global chart concentration cannot transfer that local
+theorem to the full law. This does not refute the averaged kernel or give
+a useful upper bound on a local bad-region probability. Local bad-region control
+and signed curvature-relative entropy remain open. The packet is
+`currentYangMillsAveragedFiniteEnergy_packet`.
+
 [SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
 Haar integration for continuous root-gauge-invariant integrands of the actual
 averaged kernel. The auxiliary ordered products remain integrated alongside
