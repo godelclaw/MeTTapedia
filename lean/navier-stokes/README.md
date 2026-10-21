@@ -529,6 +529,16 @@ continuation theorems. Neither the kinetic bank nor the finite packet
 payments establish it. These new PDE arguments remain analytic, with
 exact finite Fourier and time-convolution checks and no new Lean claims.
 
+The [generated self-stretching test](labs/README.md#actual-generated-self-stretching-and-its-first-burst-payment)
+separates the two observations on the same actual cyclic history: its
+first mixed correction depletes, while the generated motion stretches
+itself. An original-data reserve pays the complete first burst on a
+uniform local interval, even at arbitrarily large finite amplitude.
+Viscosity alone can underpay this burst; the correlated parent source
+pays the additional amount. Later renewals remain open. All mixed
+reference contributions also have a complete original-data price, which
+leaves precisely the generated self-stretching as the critical obligation.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

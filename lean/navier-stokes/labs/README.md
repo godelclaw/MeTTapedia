@@ -85096,3 +85096,155 @@ continuation adapter are analytic, not newly Lean-certified. No arbitrary-
 data regularity result or infinite-history payment is claimed.
 
     python3 lean/navier-stokes/labs/parent_history_packet.py
+
+## Actual generated self-stretching and its first-burst payment
+
+[`generated_self_stretching.py`](generated_self_stretching.py) measures
+the pure self-stretching `g(e)` of `e=u-V`, using the same original heat
+and transported reference as the preceding section. It does not replace
+that observation by `g(u)-g(V)` or an individual interaction packet.
+The torus fixtures have period `2pi` and normalized volume.
+
+### Two different signs on the same actual history
+
+For `u0=A(sin y,sin z,sin x)`, the full actual velocity difference has
+
+```
+e(0)=e'(0)=e''(0)=0, e'''(0)=6A^4 W,
+||W||2^2=5/384, ||grad W||2^2=11/192, ||Delta W||2^2=29/96,
+g(W)=1/1152>0.
+```
+
+The exact calculation keeps all 28 modes in each component. Four
+distinct positive viscosities certify the polynomial identity; a
+zero-viscosity algebraic check is additional evidence, not a constructed
+Euler trajectory. The actual parent source satisfies
+`A_mem(0)=A_mem'(0)=0`, `A_mem''(0)=-6A^4 W`. Thus actual local NS gives
+
+```
+g(e(t))=A^12 t^9/1152+O(t^10)>0,
+||A_mem(t)||2^2=15A^8 t^4/128+O(t^5).
+```
+
+On the same history, the earlier comparison is
+`g(u)-g(V)=-A^6 t^3/16+o(t^3)<0`. A favorable mixed correction does
+not imply depletion of the generated fluid's own stretching.
+
+### A complete actual first interval, with an original reserve
+
+The remainder can be controlled uniformly before solving the unknown
+future. For `A>=nu>0`, put `tau=At`, `epsilon=nu/A<=1` and divide all
+velocities by `A`. Their datum is now the fixed unit cyclic field.
+Integer Sobolev energy estimates retain the favorable diffusion, so
+the actual, heat and reference fields have a common interval with a
+bound independent of `epsilon`. Differentiating the projected equations
+four times gives an original constant `C_e` such that
+
+```
+||e(tau)-tau^3 W||H3<=C_e tau^4.
+```
+
+Here the fields are dimensionless. For example, use `H18`, fix its
+Sobolev product and commutator constants, and first bound the three
+fields by `K=2(1+||u_unit||H18)`. On a sufficiently small interval
+depending only on these constants, time derivatives satisfy the finite
+recursion
+
+```
+R0=K,
+R_(j+1)=R_j+C sum_(r=0)^j binom(j,r) R_r R_(j-r), j=0,...,3.
+```
+
+Each `j`th derivative is bounded in `H^(18-2j)`. One can take
+`C_e=R4/12`. The actual source's third derivative has a bound from the
+same recursion. Cubic continuity on `H3` then gives a fixed
+`delta>0`, chosen from the original unit datum and these constants,
+such that every `0<tau<=delta` satisfies
+
+```
+tau^9/2304<=g(e(tau))<=tau^9/768,
+||A_mem(tau)||2^2>=15tau^4/512,
+g(u(tau))-g(V(tau))<=-tau^3/32.
+```
+
+Take `delta<=1`. The constants involve no unknown future norm or
+lifespan. Every nonlinear interaction and Fourier mode remains in the
+actual fields controlled by the remainder. This is an analytic local
+PDE argument, rather than evolution of a truncated Taylor polynomial.
+
+Restoring physical units gives one nonnegative original-data reserve
+on the complete interval `0<=t<=delta/A`:
+
+```
+B_birth(t)=A^2[delta^10-(At)^10]/7680,
+B_birth'(t)<=-g(e(t)).
+```
+
+It pays every subinterval with one original clock. Moreover,
+`g(e(t))<=||A_mem(t)||2^2/nu` throughout that interval: the fixed
+candidate price
+
+```
+R2: int g(e)<=nu/4 int D_e+1/nu int||A_mem||2^2+int M_V Z_e
+```
+
+therefore survives this complete first burst, at every finite `A>=nu`.
+This is a local interval fixed by the original data, not an arbitrary-
+horizon payment. Reinitializing the bank at a later generated parent
+would need a separate proof and an account of resources already spent.
+
+### Viscosity alone need not pay the generated burst
+
+The same remainder gives an original `C_D` with
+`D_e(tau)<=C_D^2 tau^6`. On the actual interval `S=delta/A`, if
+`A/nu>=23040 C_D^2/(7delta^3)`, then
+
+```
+int_0^S g(e)-(nu/2)int_0^S D_e
+                         >=A^2 delta^10/46080>0.
+```
+
+For a horizon prescribed first, also take `A>=delta/H`. This rules
+out the zero-allowance version of the generated self-stretching
+criterion. It does not refute R2: the correlated source pays this
+first episode. Positive self-stretching, a paid finite burst and
+decreasing total kinetic energy are mutually compatible.
+
+### Every mixed reference contribution has a full original price
+
+For a smooth solenoidal field, integration by parts writes `g` as the
+integral of a cubic in its velocity gradient. Expanding `u=e+V` and
+retaining all seven terms outside the pure `e` cubic gives
+
+```
+|g(u)-g(e)|<=9/2 M_V Z_e+5/2 M_V Z_V,
+int_0^S |g(u)-g(e)|<=41E0 Mbar/(4nu).
+```
+
+The second bound holds on every actual same-datum prefix on both
+domains, using the preceding actual/reference energy laws. The first
+statement bounds the integrated spatial observations; it is not a
+pointwise identity for arbitrary trace-free matrices. All mixed terms
+are thus paid from original data. The complete generated self-stretching
+still remains, with no arbitrary-history payment proved.
+
+All R2 integrated terms have the same NS scaling. On the whole space
+they scale by `lambda`; under an integer covering of the fixed torus
+they scale by `lambda^4`. Doubling retains the full uncontrolled
+nonlinearity. The first-burst payment does not remove that obligation.
+
+Two fixed `32^3` Galerkin diagnostics, with viscosity `0.1` and final
+time `4`, found no sampled violation of R2. The equal-frequency run's
+sampled viscous quarter already covered its pure self-stretching bill.
+The changed-scale run reached a high-band palinstrophy fraction of
+about `1.34%`, so its resolution is inconclusive. Energy identities and
+an independent exact-operator probe agree closely, but there is no
+continuum error enclosure. These diagnostics do not certify R2 or
+justify extending the first-burst theorem to later returns.
+
+The exact coefficient and scalar checks are reproducible below. The
+uniform actual-solution remainder, burst payment and mixed-observer
+estimate are analytic, not new Lean proofs. No arbitrary-data regularity
+or unlimited renewal exclusion is claimed.
+
+    python3 lean/navier-stokes/labs/generated_self_stretching.py
