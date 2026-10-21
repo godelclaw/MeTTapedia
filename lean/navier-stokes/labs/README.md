@@ -84466,3 +84466,117 @@ the costs; fixed-torus doubling retains the full NS problem. None of the
 component estimates or finite tests closes the remaining signed estimate.
 
     python3 lean/navier-stokes/labs/directional_pressure_clock.py
+
+## Relative pressure stock and cancellation of reference diffusion
+
+[`relative_pressure_renewal.py`](relative_pressure_renewal.py) decides the
+fixed pointwise price proposed for the preceding joint stock. The price
+is false on an actual planar unforced NS history. It retains every pressure
+and nonlinear output; no finite-mode evolution or independent pressure
+control is substituted for the fluid.
+
+On normalized `2pi T3`, take
+
+```
+psi=cos y+(1/256)cos x[sin y-(1/2)sin(3y)+(1/6)sin(5y)],
+u0=(partial_y psi,-partial_x psi,0).
+```
+
+Planar preservation gives `b=C=D=0` along the actual smooth interval, for
+every fixed `delta>0`. Thus the preceding stock becomes
+`F=T0^2||q||2^2/2`, where `q=tr(B^2)=-Delta p` and `B=grad u`.
+The full pressure-source equation is
+
+```
+(Dt-nuDelta)q=F_E+nu F_v,
+F_E=-2tr(B^3)-2S:Hessp,  F_v=-2 sum_j tr((partial_jB)^2).
+```
+
+The trace in `F_v` is signed. Exact Fourier integration gives
+
+```
+<q,F_E>=0,
+<q,F_v>-||grad q||2^2=240337/695784701952 >0,
+<q,F_v>-(3/8)||grad q||2^2=19397707/1855425871872 >0.
+```
+
+The first inequality makes `F'(0)>0` at every positive viscosity, even
+while kinetic energy and enstrophy decrease and vorticity stretching is
+identically zero. Ordinary diffusion can increase this measuring stock.
+The second refutes the specifically proposed price
+`R_actual<=Diss/2+Lambda0(F+Z)`. Use its original definitions
+`H=1`, `T0=(M+1)^(-1)`, `delta=(M+1)^2`,
+`Lambda0=Gamma0+T0^(-1)`, with `nu=2^27`.
+The full datum has `1<=M<=5/4`, `L<=2`, `E0,Z0,||q0||2^2<1`.
+The previously established heat clock has `Gamma0<80`, `Lambda0<83`.
+After dividing the price difference by `T0^2`, even the conservative
+upper bound leaves the strict gap `13015339/13824`.
+
+The exact check includes all `[28,30,0]` nonlinear velocity outputs and
+40 pressure modes. Local existence and continuity give actual positive
+forward intervals with these strict signs. This refutes only that fixed
+pointwise price. It does not refute a signed integrated estimate with a
+finite original-data debit, or imply infinite renewal or a singularity.
+
+### Relative fields keep the thermal cancellation
+
+Keep the same original reference `h(t)=H_(nu t)u0`. Define
+
+```
+Psi(B,w)=Bw/sqrt(|w|^2+delta), Phi(B,w)=Bw tensor w/(|w|^2+delta),
+s=b-b_h, r=q-q_h, D=T(C_u)-T(C_h), W=D-T0r,
+F_rel=(||s||2^2+||W||2^2)/2>=0, F_rel(0)=0.
+```
+
+The reference path has zero relative stock. Actual nonlinear generation
+remains: on the planar datum, `F_rel''(0)=T0^2||r'(0)||2^2>0`, with
+`r'(0)=2tr(B grad N(u0))`. Its exact value divided by `T0^2` is
+`115917663793093433/90204063421232326901760`, independent of viscosity.
+Zero initial stock does not pay for that generation.
+
+Let `DeltaPsi` denote the sum of actual-minus-heat **joint** second
+differentials of `Psi` in `(B,omega)` in every spatial derivative
+direction. Define `DeltaPhi` in the same way and
+`DeltaQ=sum_j[tr((partial_jB)^2)-tr((partial_jBh)^2)]`.
+These are signed differences, not nonnegative squares. The complete
+actual equations, with `a=n.Sn` and `Hp=Hessp`, are
+
+```
+(Dt-nuDelta)s=-Hp n-a b-nu DeltaPsi-u.grad b_h,
+(Dt-nuDelta)r=-2tr(B^3)-2S:Hp-2nu DeltaQ-u.grad q_h,
+(Dt-nuDelta)W=A_nq+R_W-u.grad[T(C_h)-T0q_h],
+R_W=[u.grad,T]C_u+T[b tensor b-2aC_u-nu DeltaPhi]
+                         +2T0tr(B^3)+2T0S:Hp+2nuT0 DeltaQ.
+```
+
+Keeping `W=D-T0q+T0q_h` together absorbs its shared pressure return and
+the direct pressure work while leaving the positive square
+`(T0/4)||Hp n||2^2`. The pressure term `2T0S:Hp` in `R_W` is still
+unpaid. The square does not pay it automatically.
+
+Original actual/heat energy laws and reference advection estimates give
+
+```
+F_rel'+D_rel <= R_rel + known lower-order/reference costs,
+D_rel=(3nu/4)(||grad s||2^2+||grad W||2^2)+(T0/4)||Hp n||2^2,
+R_rel=<s,-a b-nu DeltaPsi>+<W,R_W>,
+integrated known cost <= 9E0/(2nuT0)
+                   +E0H/nu*[M^2+(Gamma0+T0M^2)^2].
+```
+
+The remaining theorem is one finite original-data bound
+`int R_rel<=theta int D_rel+B_rel`, `theta<1`, on **every** actual
+same-datum prefix on both domains. It is **open**. If proved, it would
+control `int||grad s||2^2`. The heat contribution already satisfies
+`int||b_h||6^2<=C_D Z0/(2nu)` by Sobolev applied to the heat gradient.
+On the torus that gradient has zero mean; `b_h` need not. Together with
+the paid `int||s||2^2`, this gives the existing directional-strain
+continuation criterion. Composition retains the same original heat time,
+shared phases and signed covariance differences throughout.
+
+All finite differentials and Fourier coefficients are exact. The actual
+NS intervals, function-space identities, lower-order payments and
+continuation connection are analytic, not newly Lean-certified. No full
+arbitrary-data payment is claimed.
+
+    python3 lean/navier-stokes/labs/relative_pressure_renewal.py

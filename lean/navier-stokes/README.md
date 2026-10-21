@@ -472,6 +472,19 @@ maximum gradient alone. An exact Taylor--Green calculation retains a
 positive generated return after favorable transport is subtracted.
 These arguments are analytic, with exact finite checks, not new Lean proofs.
 
+The [relative pressure-stock test](labs/README.md#relative-pressure-stock-and-cancellation-of-reference-diffusion)
+refutes the proposed fixed pointwise price for that stock on an actual
+planar NS history. Kinetic energy and enstrophy decrease, stretching is
+zero, yet the stock initially grows because diffusion changes the pressure
+source. A relative stock subtracts the same original heat evolution from
+the directional strain and pressure source. Its complete evolution retains
+the signed differences of their viscous covariances. Original heat costs
+have finite payments, and a bound for the remaining relative source would
+control continuation. That nonlinear history bound remains open; the
+counterexample refutes neither an integrated original-data allowance nor
+regularity. These new field identities are analytic, with exact finite
+checks and no new Lean declarations.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
