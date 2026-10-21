@@ -641,6 +641,21 @@ transport retains the original physical-history posterior and every
 normalizer. Selected bad-set activities, spatial decay and the signed
 free-energy comparison remain open.
 
+For a specified Cartan perturbation of the coarse link at the origin in
+direction zero, a full selected-Haar regional integral now has positive
+relative response with its exterior fixed at identity. For `alpha>0`,
+`kappa=localHistoryCoercivity(alpha)>0` is chosen before depth and volume.
+At explicit depth-dependent positive radius and coupling threshold,
+the logarithmic marginal has second derivative at least `beta*kappa/8`,
+and exact conjugation symmetry gives relative free energy at least
+`beta*kappa*t^2/16`, hence `beta*(kappa/192)` times coarse Wilson action.
+The canonical region has at most 33 coordinates and integrates every
+source variable; nonzero coarse action and positive response are proved.
+Chart removal retains the full Haar law and every normalizer, paying
+`(4*s+24*s^2)*Pr(outside chart)`, with `s=alpha*beta`.
+Arbitrary retained backgrounds and averaging over nonquiet exteriors,
+including the additional covariance of conditional scores, remain open.
+
 The actual Haar posterior conditioned to the product chart now has
 nonlinear variance coefficient `2/(beta*gamma_j)` for
 `beta>=B_j` and `0<r<=r_j/4`, before volume and every flat retained field.

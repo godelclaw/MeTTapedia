@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{21 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -54,12 +54,13 @@ Formal Estimates and the Weak-Coupling Bridge}
 \begin{abstract}
 Ben Goertzel's Yang--Mills programme combines Wilson lattice gauge theory,
 renormalization, a stopping-scale polymer expansion, observable transport
-and Osterwalder--Schrader reconstruction. For an actual SU(2)
-ordered-product block, Lean verifies exact Haar integration, finite-depth
-observable transport and volume-uniform spatial contraction on an explicit
-strong-coupling interval. At large $\beta$, spatial covariance budgets are
-proved for the first two discarded plaquette contributions under the
-actual generated laws. The arbitrary-depth absolute budget is nonspatial.
+and Osterwalder--Schrader reconstruction. For the actual four-dimensional
+SU(2) Wilson law, Lean verifies exact ordered-product Haar blocking,
+finite-depth observable transport and volume-uniform spatial contraction
+on an explicit strong-coupling interval. At large $\beta$, spatial
+covariance budgets cover the first two discarded plaquette contributions
+under the actual generated laws. The arbitrary-depth absolute budget is
+nonspatial.
 
 Block choice has a decisive quadratic test. Anchored paths and a proposed
 four-rest-path pivot repair admit geometrically cheap curved lifts.
@@ -67,45 +68,34 @@ Complete four-dimensional cell averaging retains Maxwell stiffness with
 coefficient one before volume, depth and coarse field. Its actual positive
 normalized SU(2) kernel has exact generated measures, stochastic histories
 and covariance towers, with its reverse Haar-reference interaction explicit.
+For every $\alpha>0$, Lean proves
+$H_\alpha(V,h)\geq\kappa_\alpha S(V)$ with explicit
+$\kappa_\alpha>0$ before every volume, depth, retained field and history.
+No retained small-field premise is imposed, and near-zero path means
+retain a positive-cost exclusion. A finite-temperature lower bound has
+an arbitrarily small error per coarse site, at a threshold preceding
+volume and field.
 
-For this averaged kernel, Lean proves the extensive nonlinear classical
-bound $H_\alpha(V,h)\geq\kappa_\alpha S(V)$, with explicit
-$\kappa_\alpha>0$ chosen before every volume, depth, retained field and
-history, for every $\alpha>0$. No retained small-field condition is imposed;
-near-zero path means retain a positive-cost exclusion. A finite-temperature
-lower bound has an arbitrarily small error per coarse site at a threshold
-preceding volume and field. Ordered non-Abelian curvature and soft
-mismatches remain explicit; a quartic-only polar correction is false.
+The identity-normalized free energy also retains fluctuation entropy.
+At compatible constant Cartan backgrounds, Lean identifies its actual
+fixed-volume, fixed-depth Haar limit with the complete charged
+Fourier/Schur determinant product, including degenerate phases and harmonic
+reference directions. Physical Gaussian determinant ordering holds for
+every $\alpha>0$ on even-sided tori and for
+$0<\alpha\leq(104e^{32})^{-1}$ on all sides. The actual logarithmic Haar
+Hamiltonian has a local nonlinear Hessian gap about every flat retained
+field, with positive radius and coupling threshold before volume but
+depending on depth. Every normalizer and the Haar Jacobian remain.
+A full selected-Haar regional integral has positive relative response
+for a specified nonflat retained-link profile with identity exterior,
+at a rate independent of depth and volume; its radius and coupling
+threshold depend on depth.
 
-The identity-normalized free energy retains fluctuation entropy. At
-compatible constant Cartan backgrounds, Lean identifies its actual Haar
-limit at fixed finite volume and depth with the complete charged
-Fourier/Schur determinant product. An exact diagonal propagator recursion
-telescopes every conditional and gauge factor at nonzero coarse covariant
-modes and the harmonic identity reference, without a massless inverse. Its
-added noise has a range-one spatial kernel with a uniform weighted row
-bound, while the transported Maxwell term retains the coarse massless
-bound. Complete physical Gaussian determinant ordering holds for every
-$\alpha>0$ on even-sided tori, and for
-$0<\alpha\leq(104e^{32})^{-1}$ on all sides, with alpha chosen before
-volume, depth and compatible constant Cartan background. Exact cyclic
-alias sums, even-cycle comparison and signed spectral pairing supply the
-comparison. The finite geometric filter and continuity of
-the actual Gram matrix retain all holonomies and harmonic reference modes.
-The actual fixed-volume Haar limit is therefore nonnegative on these
-backgrounds. Movable seams preserve global holonomies, and the flat Gaussian
-entropy is exponentially small in torus side at fixed depth.
-Interval arithmetic, outside Lean, gives a negative two-step correction at
-$\alpha=64/3$ and a positive one at $\alpha=4$ on a side-three flat toron.
-The negative calibration lies outside the proved interval.
-At every positive $\alpha$ and fixed finite depth, the actual logarithmic
-Haar Hamiltonian also has a volume-uniform local nonlinear Hessian gap
-about every flat retained field, with explicit radius and temperature
-threshold. The Haar Jacobian and every kernel normalizer remain present.
-Volume-uniform relative finite-temperature control remains open.
-Spatial estimates under the new conditional laws, weak-to-strong entrance,
-all-order closure and continuum construction are separate further steps.
-No continuum mass-gap theorem is claimed.
+Full generated-measure relative finite-temperature control remains open,
+including the covariance of conditional scores when the exterior is
+integrated. Nonlinear spatial estimates under the new laws,
+weak-to-strong entrance, all-order closure and continuum construction
+are separate further steps. No continuum mass-gap theorem is claimed.
 \end{abstract}
 
 \clearpage
@@ -2484,6 +2474,55 @@ and flat. This extensive energy estimate supplies no joint activity bound
 for arbitrary selected bad sets, spatial decay or signed comparison
 between retained fields.
 
+\begin{theorem}[Positive regional Haar response with identity exterior; Lean]
+\label{thm:averaged-regional-response}
+Fix $\alpha>0$ and put
+$\kappa_\alpha=\operatorname{localHistoryCoercivity}(\alpha)>0$
+before depth and volume. For each $J=j+1$, there are explicit
+$r_J>0$ and $B_J>0$, chosen before volume, with the following property.
+Let $V_t$ change only the coarse link at the origin in direction zero
+from identity to the Cartan element $e^{it\sigma_3}$.
+For any nonempty set $\Omega$ of at most $34$ independent rooted
+coordinates, fix every exterior coordinate at identity and define
+\[
+ Z_\Omega(t)=\int_{\mathrm{SU}(2)^\Omega}
+   e^{-\operatorname{historyCost}(V_t,
+        \operatorname{fixedRootMap}_{1}(1_{\Omega^c},u))}\,dH(u),
+ \qquad G_\Omega(t)=-\log\frac{Z_\Omega(t)}{Z_\Omega(0)}.
+\]
+All finest Wilson terms, normalized ordered-path kernels and generated
+priors remain. For every $\beta\geq B_J$, every volume and $|t|\leq r_J$,
+\begin{equation}\label{eq:averaged-regional-response}
+ \begin{gathered}
+ (-\log Z_\Omega)''(t)\geq\frac{\beta\kappa_\alpha}{8},\qquad
+ (-\log Z_\Omega)'(0)=0,\\
+ G_\Omega(t)\geq\frac{\beta\kappa_\alpha}{16}t^2
+   \geq\frac{\beta\kappa_\alpha}{192}S(V_t).
+ \end{gathered}
+\end{equation}
+A canonical such region has at most $33$ coordinates and contains
+every variable used by the changed link's source. There is a positive
+$t\leq r_J$, chosen before volume, for which both $S(V_t)$ and
+$G_\Omega(t)$ are strictly positive throughout the stated coupling range.
+\end{theorem}
+
+\ymlean{SU2WilsonAveragedMarginalCurvature} varies the retained parameter
+jointly with the actual fine logarithmic coordinates, using a rooting
+reference independent of that parameter. The normalizer and Haar
+corrections act only in fine directions. Product-ball marginal convexity
+first gives curvature $\beta\kappa_\alpha/4$ on the original chart.
+\ymlean{SU2WilsonAveragedRegionalResponse} removes the selected chart
+restriction using its actual regional Haar tail. For $s=\alpha\beta$,
+the curvature loss is at most $(4s+24s^2)\Pr(\text{outside chart})$;
+the explicit \path{regionalResponseRadius} and
+\path{regionalResponseBeta} pay this loss by $\beta\kappa_\alpha/8$.
+Conjugation by a fixed SU(2) element sends $t$ to $-t$, removing the
+linear response exactly. The exterior remains fixed at identity.
+Averaging over its generated law introduces a further variance of
+conditional scores. The theorem therefore does not give the full
+$G_{J,\beta}$ barrier, arbitrary small-plaquette retained backgrounds,
+a depth-independent neighborhood or spatial covariance decay.
+
 \begin{theorem}[Classical trial histories for the actual generated law; Lean]
 Fix volume, positive depth, $\alpha\geq0$, terminal field $V$, trial history
 $h$ and $\varepsilon>0$. There exists $B$, possibly depending on all these
@@ -2634,7 +2673,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2669,7 +2708,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2687,7 +2726,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3759,7 +3798,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4159,7 +4198,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4353,7 +4392,13 @@ chosen before volume: the actual moment upper bound in
 \eqref{eq:averaged-source-moment}, with $c=\kappa\beta S(V)$.
 Equation~\eqref{eq:averaged-susceptibility} gives its necessary quadratic
 condition, with exact gauge contact--covariance cancellation, but no
-positive physical susceptibility estimate.
+positive full generated-measure susceptibility estimate.
+Theorem~\ref{thm:averaged-regional-response} proves a signed relative
+comparison for the full selected-Haar integral of a specified nonflat
+retained-link profile, with identity exterior. Its rate precedes depth
+and volume, but its radius and threshold depend on depth. Extending this
+to nonquiet exteriors and paying the additional conditional-score
+covariance under their generated law remain necessary.
 Theorem~\ref{thm:averaged-normalizer-hessian} pays the
 nonlinear normalizer Hessian on its center-length domain, and
 Theorem~\ref{thm:averaged-smallfield-hessian} extends the actual
@@ -4554,7 +4599,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/793daf6a611be535816c13cad4cc94790babefd6/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{793daf6a6}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/7bef0b8422c281ea31e4e852858985dca70ad9b2/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{7bef0b842}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4588,7 +4633,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4744,7 +4789,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -4975,6 +5020,20 @@ retained field. The original finest Wilson marks use the unchanged
 physical-history Haar law. The bound is extensive, with at most affine
 depth dependence; no selected-set activity, spatial decay or signed
 relative free-energy estimate follows.
+\ymlean{SU2WilsonAveragedMarginalCurvature} proves
+\path{relativeDensity_eq_referenceIntegral},
+\path{jointLogHamiltonian_hessian_gap} and
+\path{chartLogMarginal_second_lower}.
+\ymlean{SU2WilsonAveragedRegionalResponse} proves
+\path{regional_curvature_with_bad_mass},
+\path{regional_haar_second_lower}, \path{regionLogMarginal_deriv_zero},
+\path{uniform_sourceRegion_stability} and
+\path{exists_positive_sourceResponse}.
+Its \path{currentYangMillsAveragedRegionalResponse_packet} chooses
+the positive rate before depth and volume; the radius and threshold
+precede volume but depend on depth. The actual regional Haar integral
+keeps identity exterior and a specified retained-link profile, with all
+source variables integrated. It does not replace the full generated law.
 \ymlean{SU2WilsonAveragedPressure} proves
 \path{historyAction_noise_upper}, \path{relativeDensity_one_lower},
 \path{reference_pressure_le}, \path{generatedFreeEnergy_lower_per_volume}
@@ -6514,7 +6573,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/793daf6a611be535816c13cad4cc94790babefd6/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/7bef0b8422c281ea31e4e852858985dca70ad9b2/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.
