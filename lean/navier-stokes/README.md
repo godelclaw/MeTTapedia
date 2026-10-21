@@ -420,6 +420,19 @@ unforced histories. Its full evolution retains pressure and changing
 parents. This refutes that cancellation shortcut; the original-data
 payment remains open.
 
+The [logarithmic renewal-price candidate](labs/README.md#a-logarithmic-renewal-price-and-the-unpaid-amplification-regime)
+specifies a quantitative history restriction which would give an explicit
+original-data enstrophy bound. It pays the complete decaying-shear mixing
+class, including arbitrarily large amplification. It is unproved for
+general interacting three-dimensional flows. The usual cubic estimate
+already covers amplification factors up to 2048 for the proposed constants;
+the completed numerical archives do not test the additional claim.
+A full-pressure calculation also exhibits an actual unforced interval
+where enstrophy and stretching efficiency both increase. The remaining
+question concerns repeated renewal, not monotone loss of efficiency.
+The new norm estimates, reserve implication and local PDE example are
+analytic, with exact checks; no new Lean declarations are asserted.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

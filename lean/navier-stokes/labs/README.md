@@ -83696,3 +83696,192 @@ kernel estimates, multiplier classification and actual local PDE transfer
 remain analytic, not new Lean proofs or independent review.
 
     python3 lean/navier-stokes/labs/heat_curl_transfer.py
+
+## A logarithmic renewal price and the unpaid amplification regime
+
+`logarithmic_renewal_price.py` states an explicit candidate history
+restriction and tests it against complete mixing histories. It also checks
+the full physical production equation before imposing any geometric sign.
+The candidate is **unproved for arbitrary actual unforced NS histories**.
+It is distinct from the earlier critical heat reserve and its signed
+fine-scale invoice; no equivalence between the candidates is claimed.
+
+Use full squared norms
+
+```text
+E=||u||2^2, Z=||curl u||2^2=||grad u||2^2,
+D2=||Delta u||2^2, g=integral omega.S(u)omega,
+Eprime=-2nu Z, Zprime=2g-2nu D2.
+```
+
+These are identities of the actual unforced fluid. Let Z0>0 be its
+ORIGINAL enstrophy, and let S6_D>=1 be a fixed L6 Sobolev constant for
+the derivative fields on the domain. Choose C_R=64 S6_D^6 before the
+datum or its future. The proposed renewal price is
+
+```text
+g <= (nu/2)D2 + (C_R Z0/nu^3)Z^2[1+log(Z/Z0)]  if Z>=Z0.  (RS)
+```
+
+RS permits positive stretching and large amplification across data. It
+asks for a factor (1+log r)/r relative to the usual cubic estimate when
+r=Z/Z0 grows. That factor is the missing physical claim, not a consequence
+of writing a reserve. The earlier counterexample to a universal fixed
+enstrophy cap does not refute RS. Conversely, regularity alone would not
+automatically prove this particular pointwise price.
+
+### Conditional full-history payment and its exact defect
+
+Define the nonnegative observer
+
+```text
+Phi(r)=log[1+log(max(1,r))],
+J_RS=(C_R Z0/nu^4)E+Phi(Z/Z0)>=0.
+```
+
+For Z>Z0 its COMPLETE physical evolution is
+
+```text
+J_RSprime + nu D2/[Z(1+log(Z/Z0))]
+ = 2 defect_RS/[Z(1+log(Z/Z0))],
+defect_RS=g-(nu/2)D2-(C_R Z0/nu^3)Z^2[1+log(Z/Z0)].
+```
+
+For Z<Z0, J_RSprime=-2C_R Z0 Z/nu^3. The clipped function is locally
+Lipschitz; the absolutely continuous chain rule handles the level Z=Z0.
+The extra displayed dissipation is charged only on Z>Z0. Under RS, the
+SAME observer would therefore decrease through every return, giving
+
+```text
+J_RS(t)<=C_R E0 Z0/nu^4,
+Z(t)<=Z0 exp[exp(C_R E0 Z0/nu^4)-1]                        (RS1)
+```
+
+on every prefix. This finite original-data bound would feed the existing
+[whole-space H1 consumer](../MettapediaNS/WholeSpaceEnstrophyContinuation.lean)
+and [periodic order-one consumer](../../mettapedia/Mettapedia/FluidDynamics/NavierStokes/StochasticLagrangian/FourierTameContinuation.lean),
+after the physical norm identifications. No unknown future maximum occurs
+in RS1. For Z0=0, the whole-space L2 datum is zero and the periodic datum
+is a constant velocity; these stationary cases are separate.
+The PDE proof of RS and the new reserve adapter are not Lean-certified.
+
+The usual Sobolev and Young estimates already give
+
+```text
+|g|<=S6_D^(3/2) Z^(3/4)D2^(3/4)/sqrt(2),
+g<=(nu/2)D2+(27/128)S6_D^6 Z^3/nu^3.
+```
+
+For 1<=r<=2048, (27/128)r<=64(1+log r). Thus **RS is already paid by
+the standard estimate throughout that entire range**, without a new
+geometric mechanism. The exact checks include the Young factorization
+and the rational bound log2>=2/3. New progress requires pricing the
+remaining amplified regime along actual histories.
+
+### The full pressure and geometry can regenerate efficiency
+
+Let S=sym grad u and retain the actual canonical pressure p. Transport
+cancels only after integration, and the vorticity annihilates the
+antisymmetric part of grad u. The complete stretching evolution is
+
+```text
+gprime=Q-P-2nu R,
+Q=integral |S omega|^2,
+P=integral omega.Hess(p)omega,
+R=sum_j integral [(partial_jomega).S(partial_jomega)
+                  +2(partial_jomega).(partial_jS)omega].
+```
+
+The pressure and the diffusion cross term are signed. With
+T=||grad Delta u||2^2, B=<Delta u,Delta N(u)> and
+N=-Leray((u.grad)u), D2prime=-2nu T+2B. In particular,
+
+```text
+defect_RSprime=Q-P-2nu R+nu^2 T-nu B
+ -2C_R Z0 Z(3+2log(Z/Z0))(g-nu D2)/nu^3.                 (RS2)
+```
+
+No favorable sign for RS2 is assumed. Its pressure, derivative correlation
+and generated-parent terms remain the unpaid physical obligation.
+The previous heat-age identity g=integral_0^infinity I_s ds is consistent
+with this law; its unequal-age signed correlations cannot be dropped.
+
+On the normalized2pi torus set U=(sin y,sin z,sin x) and use the actual
+initial datum u0=64nu[U+N(U)/4]. This polynomial is DATA, not an asserted
+trajectory segment from U. All subsequent derivatives use its complete
+unforced equation. At nu=1 the exact values are
+
+```text
+Z=6528, D2=6912, g=49152,
+Zprime=84480, D2prime=279552, gprime=12222464.
+```
+
+For the normalized efficiency chi=g/(Z^(3/4)D2^(3/4)), the numerator of
+chiprime is 174325760/17>0, with positive denominator Z^(3/4)D2^(3/4).
+Local smooth existence and continuity give an actual short interval with
+Zprime>0 and chiprime>0. Kinetic energy decreases throughout. Both
+canonical pressure jets, with 32 and 106 modes, are retained.
+Thus automatic monotone efficiency depletion is false even when the
+enstrophy is already growing. This finite burst **does not refute RS**:
+it begins at r=1, inside the standard paid regime. Five complete exact
+fixtures check the pressure law; no closed Fourier evolution is substituted
+for NS.
+
+### Complete mixing calibration and the limits of archived evidence
+
+An entire actual periodic class does satisfy RS at every finite amplitude:
+
+```text
+u=(a exp(-nu t)sin y,0,w(t,x,y)),
+w_t+a exp(-nu t)sin y w_x=nu Delta w,
+```
+
+with arbitrary smooth periodic w0. Its pressure is constant and
+g=-integral v_y w_x w_y, so |g|<=|a|Z/2, D2>=Z and Z0>=a^2/2.
+If |a|<=nu, the first RS term pays everything. If |a|>=nu and Z>=Z0,
+the second term divided by Z is at least C_R a^4/(4nu^3)>=|a|/2.
+Thus the one original reserve pays the COMPLETE history, including the
+previous examples with unbounded amplification across data. This is an
+already regular triangular class with an autonomously decaying parent;
+it supplies no arbitrary-data payment for mutually amplifying parents.
+
+The optional archive reader checks sampled reserve expenditure without
+inventing instantaneous rates. The Kida--Pelz solver stores physical
+half-energies on the2pi cube: multiply them by 2/(2pi)^3 to obtain full
+normalized E,Z. The original values are E0=3/4 and Z0=33/4. For any
+two samples with increasing Phi, the necessary sampled coefficient is
+
+```text
+C_needed=nu^4[Phi(Zj/Z0)-Phi(Zi/Z0)]/[Z0(Ei-Ej)].
+```
+
+Every pair uses the SAME ORIGINAL Z0. Completed384/512 Galerkin records
+through t=1.5 have sampled amplification about4.20823. Their largest
+C_needed is about4.54113e-12, far below the fixed lower bound C_R>=64.
+This is a weak necessary check, **not evidence for the additional
+amplification claim**. These runs do not enclose actual PDE solutions;
+they store neither full instantaneous g nor D2. The reader does not
+reconstruct those rates from cumulative balances.
+
+The numerical [extreme-vortex study](https://arxiv.org/abs/1605.05742)
+finds large instantaneous production followed by depletion; the
+[maximum-amplification study](https://arxiv.org/abs/1909.00041)
+optimizes complete numerical histories and finds vortex reconnections.
+Neither supplies a proved arbitrary-data estimate of RS's kind. Their
+experiments motivate testing efficient repeated renewal, rather than
+counting another mild trajectory as confirmation.
+
+An external force adds both 2(C_R Z0/nu^4)<u,f> and
+2<omega,curl f>/[Z(1+log(Z/Z0))] to the active reserve law. Zero kinetic
+forcing work need not remove the vorticity bill. An altered averaged
+nonlinearity has the same residual with f=tildeN-N. The ordinary curl
+identity and energy conservation alone therefore do not exclude it.
+Whole-space NS dilation preserves RS's scale; fixed-torus doubling retains
+the full dynamics and loosens the norm price. Neither is a strict reduction.
+
+The scalar identities and finite pressure coefficients are checked
+exactly. Norm estimates, full-history calibration and local PDE intervals
+are analytic, not new Lean proofs or independent review. RS remains open
+for general actual histories, as does arbitrary-data global regularity.
+
+    python3 lean/navier-stokes/labs/logarithmic_renewal_price.py
