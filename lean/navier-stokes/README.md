@@ -407,6 +407,12 @@ signed bill remains favorable. The nonperturbative return crossing above
 also has a local payment from its one original reserve. Neither test pays
 arbitrary later renewals; that original-data comparison is still open.
 
+The [signed scale estimate](labs/README.md#a-full-signed-scale-payment-and-the-remaining-fine-history)
+pays complete episodes below an explicit original-data frequency threshold,
+at every amplitude and with all interacting parents retained. The remaining
+signed fine-scale history is open. Fine modes alone need not stretch:
+an exact unforced shear defeats charging every such mode by the heat rate.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

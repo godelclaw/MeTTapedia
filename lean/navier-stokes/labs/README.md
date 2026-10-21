@@ -83408,3 +83408,130 @@ not new Lean certificates. No whole-space counterexample, new arbitrary-data
 regularity theorem or independent PDE review is claimed.
 
     python3 lean/navier-stokes/labs/original_heat_proxy.py
+
+## A full signed scale payment and the remaining fine history
+
+`critical_signed_scale.py` checks constants for a partial payment of the
+complete HCR5 price. It applies at arbitrary amplitude to actual unforced
+histories, with all interacting parents retained. The remaining signed
+fine-scale history is open; this is not arbitrary-data regularity.
+
+### The complete joint production and a coercive bound
+
+Keep the full fields, fixed domain constants a,b,C_N and Dstar=a²+b from
+HCR5. Besides J_NF>=3M/4, the SAME reserve satisfies
+
+```text
+J_NF>=M[1-a sqrt(M)/nu+a²M/nu²]
+    >=M[1+a²M/nu²]/2>=a²M²/(2nu²).                 (CS1)
+```
+
+The difference in the second inequality is M[a sqrt(M)/nu-1]²/2.
+C4 is a real homogeneous quartic polynomial on the critical space.
+Its real four-linear polarization has norm at most 4^4 b/4!=32b/3,
+by |C4(u)|<=bM². Hence
+
+```text
+|DC4(u)[h]|<=(128b/3)M^(3/2)||Lambda^.5h||2,
+|P|<=2sqrt(M)||Lambda^.5N(u)||2,
+Q5+2DstarMP<=A C_N M^(3/2)sqrt(ZD2),
+A=128b/3+4Dstar, D2=||Lambda²u||2².                (CS2)
+```
+
+Here h=N(u) is the full Leray-projected physical source. Pressure,
+phases and generated parents are retained before this conservative bound.
+The fractional-product estimate is the previously used
+||Lambda^.5N||2<=C_N sqrt(ZD2). These analytic estimates apply on R3
+and the mean-zero torus. For a periodic mean m, the actual Galilean
+transformation u(t,x+mt)-m removes it. Constant transport has zero P,
+and translation invariance removes it from DC3 and DC4, so the scalar
+invoice is unchanged. No extra force is supplied.
+
+### An original-data threshold pays complete coarse episodes
+
+For L>0 put rho=D2/L. Complete the EXISTING -4DstarML/nu square in
+F_NF, keeping the other -nuL. CS1--CS2 give
+
+```text
+Cscale=A²C_N²/(8Dstar a²),
+F_NF-kappa0ZJ_NF+nuL
+    <=[Cscale rho/nu-kappa0]ZJ_NF,
+rho0=2^36Z0/(Cscale nu²), kappa0=2^36Z0/nu³.       (CS3)
+```
+
+Indeed alpha sqrt(L)-(4DstarM/nu)L is at most
+alpha²nu/(16DstarM), where
+alpha=A C_N M^(3/2)sqrt(Zrho)/nu². CS1 gives exactly Cscale.
+If M=0 all mean-zero objects vanish; set rho=0 there.
+Thus rho<=rho0 implies F_NF-kappa0ZJ_NF<=-nuL at EVERY amplitude.
+No finite Fourier support, perturbative reference or future bound is used.
+
+For the same original weight, let I_c={rho<=rho0}, I_f={rho>rho0}.
+Integrating the full physical identity on any smooth prefix gives
+
+```text
+R_NF(t)+nu integral_0^t weight L
+       +nu integral_(I_c intersect[0,t]) weight L
+ <=R_NF0+integral_(I_f intersect[0,t])
+                          weight(F_NF-kappa0ZJ_NF). (CS4)
+```
+
+No derivative of a scale selector is needed. Every partition carries
+the same original constants, full state and spent resources. The actual
+SIGNED integral on I_f remains unpaid. A finite original bound for it
+would feed the existing analytic (495) and certified H1 consumers.
+Generic product bounds alone do not distinguish Tao averaged models;
+the exact NS geometry must enter this remaining history.
+
+### A reached cold-parent test retains its original credit
+
+For the actual oscillatory-parent family above, its four-wave envelope
+has E(V)=73/2 and Z(V)=191. The complete original gradient is exactly
+
+```text
+u_N0=epsilon N cos(Nz)V,
+Z0=epsilon²[73N^4/4+191N²/2].                       (CS5)
+```
+
+Keep epsilon,nu,V fixed, with no small epsilon assumption. On a common
+compact positive postrelease interval, the established analytic release
+argument gives u_N(t_N+s)->v(s) in every required Sobolev norm, where v
+starts at epsilon²N(V)/(4nu)!=0. The full original heat cools away and
+Gamma0->C_try/H. Continuity of the COMPLETE invoice gives
+
+```text
+N^-4[F_NF-kappa0ZJ_NF-Gamma0J_NF]
+ ->-2^36*73epsilon² Z(v)J_NF(v)/(4nu³)<0.           (CS6)
+```
+
+Continuity keeps Z(v)J_NF(v) positive on a smaller interval. A prescribed
+H contains that interval for large N. This actual nonperturbative
+cold-parent test does not refute OHP1: dropping original Z0 would test a
+different claim. No payment of its entire history or later returns follows.
+
+### Fine structure is not by itself dangerous stretching
+
+The exact actual unforced flow u=(nu/n)exp(-nu n²t)e1sin(nz) has
+N=P=C3=C4=Q5=0, Z0=nu²/2 and rho=n. Its full signed price is
+-nuL-4DstarML/nu-kappa0ZJ_NF<0 for all time, even for arbitrarily large n.
+It can lie far above rho0=2^36/(2Cscale) while remaining fully paid.
+
+At t0 and H=1/nu, charging every fine mode by the sufficient envelope
+would require
+
+```text
+nu(Cscale n/2-2^36/4)
+ <=Gamma0=C_try nu(2+n^-2), for n>rho0.            (CS7)
+```
+
+This fails for large n. It is a failure of that STRONGER envelope, not
+of OHP1 or a signed history allowance. CS3 gives a necessary fine-scale
+locus for a positive bill; it does not say every fine mode creates one.
+The remaining task must retain signed joint work and evolving geometry.
+
+Polarization coefficients, complete scalar squares, original carrier
+gradients and the exact shear are checked algebraically. The function-space
+estimates and actual release convergence are analytic, not new Lean
+certification or independent review. The arbitrary-data bound stays open.
+
+    python3 lean/navier-stokes/labs/critical_signed_scale.py
