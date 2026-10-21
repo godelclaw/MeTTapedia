@@ -47,6 +47,9 @@ This does not give universal supply. A checked 72-vertex sphere obtained
 by two diagonal flips retains the degree-five/six/seven and short-cycle
 conditions but has neither recognition form. Increasing the number of
 wheel nodes in a connected overlap network cannot fix that absence.
+An additional program check finds standard diamond degree profiles in
+this saved obstruction; it does not refute coverage by a library that
+also includes diamond repairs and their geometric guards.
 A separate 38-vertex sphere defeats all nine declared ways of treating
 the endpoints of a cross-hat edge, each on an actual proper smaller
 colouring. These are scoped recognition and witness-transport obstructions;
@@ -55,6 +58,34 @@ other operations and compatible exterior choices remain open. The
 roots, the exact positive and negative domains, and the unchanged
 **633 / 628 / 32** baseline. The list argument follows
 [Erdős, Rubin and Taylor](https://users.renyi.hu/~p_erdos/1980-07.pdf).
+
+The [closed cap-and-annulus class](../../../lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandInduction.lean)
+now extends those consumers to every length. Its graph is specified by a
+sixteen-column triangular annulus and two independently prescribed end
+states: a coupled 5/7-wheel cap or its collapsed pole/free-port cap.
+Every full end supplies the actual theta occurrence. Its literal quotient
+is the next geometric state, whose spherical rotation and connected open
+boundary are proved again. The cap projections commute and give one exact
+joint simple quotient.
+
+One complete final band colouring reconstructs both caps and retains the
+entire annular field. Successive vertex counts are
+`72 + 16*n -> 53 + 16*n -> 34 + 16*n`; each normalized simple quotient
+removes exactly 114 actual simple darts. Strict descent for each actual
+retained-dart carrier is proved separately, without conflating its
+parallel edges with the normalized simple graph.
+This closes a constructive induction on an independently described
+unbounded class, with one analytic base argument for all lengths.
+The two-row, 88-vertex consumer also has checked absence of matched
+even-wheel and all three short-face diamond degree profiles. The earlier
+shortest consumers do contain diamond patterns elsewhere; no claim of
+previously uncovered graphs is based on those examples.
+The [receipt](theta-capped-band-measurements.json) records 24 independent
+geometry roots and 11 reconstruction roots. They use no complete theorem,
+reference noncolourability, original configuration certificates or example
+colouring tables. General geometric coverage remains open; the checked
+recognition obstruction above remains outside this class. No additional
+certificate or coverage entry is removed from **633 / 628 / 32**.
 
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the

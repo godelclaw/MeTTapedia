@@ -1,0 +1,384 @@
+{
+  "schema": "theta-capped-band-1",
+  "updated_utc": "2026-10-21T12:39:49.295565+00:00",
+  "status": "Lean-proved uniform native geometry, exact quotients and closed constructive induction on the stated unbounded class",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "mathematical_domain": {
+    "annular_columns": 16,
+    "annular_rows": "n + 1, for every natural n",
+    "end_states": [
+      "coupled 5/7-wheel cap",
+      "collapsed pole and eight independent free ports"
+    ],
+    "recognition": "Complete cap, row and attachment incidences; not a successful reduction history",
+    "cap_contraction": {
+      "cluster_vertices": 20,
+      "active_vertices": 10,
+      "unchanged_free_ports": 8
+    },
+    "full_source_vertices": "72 + 16*n",
+    "intermediate_vertices": "53 + 16*n",
+    "terminal_vertices": "34 + 16*n",
+    "full_source_simple_darts": "420 + 96*n",
+    "intermediate_simple_darts": "306 + 96*n",
+    "terminal_simple_darts": "192 + 96*n",
+    "simple_darts_removed_per_cap": 114,
+    "retained_carrier_descent": "Strict actual retained-dart descent is proved separately; carrier parallel edges are not conflated with normalized simple darts",
+    "shared_witness": "Every complete terminal colouring reconstructs the source; all annular row colours retain that same field",
+    "base": "One explicit alternating-bit colouring for every terminal band length",
+    "simultaneous_quotient": "The two cap projections commute; the joint projected edge relation is exactly the final geometric graph"
+  },
+  "principal_theorems": [
+    "FourColor.ThetaCappedBand.supplied",
+    "FourColor.ThetaCappedBand.leftQuotientIso",
+    "FourColor.ThetaCappedBand.rightQuotientIso",
+    "FourColor.ThetaCappedBand.sphere",
+    "FourColor.ThetaCappedBand.left_native_reconstruction",
+    "FourColor.ThetaCappedBand.right_native_reconstruction",
+    "FourColor.ThetaCappedBand.joint_map",
+    "FourColor.ThetaCappedBand.reconstruct_joint",
+    "FourColor.ThetaCappedBand.closed_induction",
+    "FourColor.ThetaCappedBand.supplied_constructive_chain"
+  ],
+  "audited": {
+    "geometry_roots": 24,
+    "reconstruction_roots": 11,
+    "reachable_declarations": 21728,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "colouring_excluded_from_geometry": true,
+    "complete_four_colour_theorem_used": false,
+    "reference_noncolourability_used": false,
+    "original_configuration_certificates_used": 0,
+    "example_colouring_tables_used": false
+  },
+  "earlier_consumers_and_obstructions": {
+    "receipt": "theta-wheel-measurements.json",
+    "audited_roots": 43,
+    "native_positive_vertices": [
+      72,
+      88
+    ],
+    "scope": "Uniform theta repair with actual 5/7 and 7/7 consumers; nine cross-hat endpoint treatments and the separate wheel-recognition obstruction"
+  },
+  "overlap_audit": {
+    "abstract_overlap": "The shortest theta lengths include the diamond graph; the list-colouring principle is classical, not a newly discovered reducibility criterion",
+    "shortest_examples": "The earlier 72-vertex 5/7 and 88-vertex 7/7 examples also have standard diamond degree profiles elsewhere; they are not credited as previously uncovered graphs",
+    "separate_two_row_consumer": {
+      "vertices": 88,
+      "hub_degrees": [
+        5,
+        7
+      ],
+      "checked": "Lean kernel",
+      "degree_domain": [
+        5,
+        6,
+        7
+      ],
+      "no_matched_even_wheel_profile": true,
+      "no_short_edge_with_two_degree_five_facial_flanks": true,
+      "declaration_prefix": "FourColor.ThetaCappedBandBoundaryConsumer"
+    },
+    "limit": "These are exact degree-profile exclusions, not absence of all previously known reductions",
+    "saved_wheel_recognition_obstruction": {
+      "status": "Additional program check of the already kernel-certified input",
+      "standard_diamond_directed_degree_profiles": 20,
+      "scope": "The wheel-grammar obstruction does not exclude diamond degree profiles and is not a no-move theorem for the combined repair library"
+    }
+  },
+  "proof_obligations": {
+    "new_uniform_repair_laws": 0,
+    "reused_uniform_repair": "FourColor.ThetaWheelListRepair.repair",
+    "uniform_terminal_colouring_arguments": 1,
+    "finite_cap_states": 2,
+    "cap_orientations": 2,
+    "per_length_colour_certificates": 0,
+    "interface": "Sixteen annular columns; eight free ports per full cap, all observed in the same complete witness"
+  },
+  "limits": [
+    "General supply of a cap-and-annulus decomposition is not proved for arbitrary triangulations",
+    "The prior 72-vertex recognition obstruction excludes only the declared matched-wheel/paired-rim recognition grammar",
+    "No impossibility claim for all compositional proofs, alternative decompositions or exterior recolouring",
+    "No closed induction on the entire fullerene or degree-five/six/seven class",
+    "No new catalogue or rule removal, optimized executable colourer or runtime bound"
+  ],
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 628,
+    "discharging_rules": 32,
+    "additional_certificates_removed": 0,
+    "additional_coverage_entries_removed": 0,
+    "additional_rules_removed": 0,
+    "endpoint_replay_completed": true,
+    "endpoint_audit_roots": 4,
+    "reference_artifacts": "Prepared pinned reference artifacts; the full external port was not rebuilt",
+    "replay": [
+      {
+        "module": "MettapediaFourColor.WheelComplete",
+        "source_sha256": "5fc23f6927882156bd26304bd3a54677ec9b7e3b5a19d8b2f20e86e16eb5117c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 8.884,
+        "olean_bytes": 35384,
+        "olean_sha256": "fe09f786c12312058c0d67fedeac5eb87fa43e72d37120c40340f4a43d19a6ec"
+      },
+      {
+        "module": "MettapediaFourColor.WheelCompleteAudit",
+        "source_sha256": "a04403b1750e5e4c5acf65fd9733082d49066f3ac3c12d0d0bd2cd2eca86dd7f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 38.208,
+        "olean_bytes": 97152,
+        "olean_sha256": "d8f649772876d00abdf5912d3e6380e895523249ccbef6ae0dc93bfec1566a9e"
+      }
+    ]
+  },
+  "attribution": {
+    "list_colouring": "Erdos, Rubin and Taylor, Choosability in Graphs, printed pages 140-142",
+    "primary_source": "https://users.renyi.hu/~p_erdos/1980-07.pdf",
+    "classical_fallback": "Robertson-Sanders-Seymour-Thomas, Gonthier-Werner, Chris Emery Lean port"
+  },
+  "verification": {
+    "native_code_generation": false,
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "successful_leaf_frontend_seconds_sum": 95.647,
+    "frontend_scope": "Fresh leaf frontends against prepared dependencies, excluding earlier failed proof iterations and full dependency rebuild",
+    "lean_source_bytes": 96312,
+    "total_olean_bytes": 6443424,
+    "sources_and_artifacts_hash_checked": true
+  },
+  "reproduce": {
+    "working_directory": "lean/fourcolor-classical",
+    "closed_class_command": [
+      "python3",
+      "../../tools/fourcolor/classical/replay_family.py",
+      "--reference",
+      "../externals/fourcolor",
+      "--mettapedia",
+      "../mettapedia",
+      "--package",
+      ".",
+      "--output",
+      "REPLAY_DIRECTORY",
+      "--library-output",
+      ".lake/build/lib/lean",
+      "--modules",
+      "ThetaWheelEmbedding",
+      "SingleClusterProjection",
+      "ListRotationTransport",
+      "ThetaCappedBand",
+      "ThetaCappedBandSupply",
+      "ThetaCappedBandQuotient",
+      "ThetaCappedBandBase",
+      "ThetaCappedBandRepair",
+      "ThetaCappedBandStars",
+      "ThetaCappedBandConnectivity",
+      "ThetaCappedBandExterior",
+      "ThetaCappedBandHalfFaces",
+      "ThetaCappedBandFaceTransport",
+      "ThetaCappedBandTriangulation",
+      "ThetaCappedBandInduction",
+      "ThetaCappedBandBoundaryConsumer",
+      "ThetaCappedBandAudit"
+    ],
+    "complete_endpoint_command": [
+      "python3",
+      "../../tools/fourcolor/classical/replay_family.py",
+      "--reference",
+      "../externals/fourcolor",
+      "--mettapedia",
+      "../mettapedia",
+      "--package",
+      ".",
+      "--output",
+      "REPLAY_DIRECTORY",
+      "--library-output",
+      ".lake/build/lib/lean",
+      "--reference-artifacts",
+      "REFERENCE_ARTIFACTS",
+      "--modules",
+      "WheelComplete",
+      "WheelCompleteAudit"
+    ]
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.ThetaWheelEmbedding",
+      "source_sha256": "da2eb6a3f8f6a9ebcc9309c3447fc9b9cc4600edd893f36089cd0e6c9820dc4d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.49,
+      "olean_bytes": 188768,
+      "olean_sha256": "7ce0535594c38f5a0b87eef62d286336da0f0643fd86161ecedde932aa40bb8a",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelEmbedding.lean",
+      "source_bytes": 3382
+    },
+    {
+      "module": "MettapediaFourColor.SingleClusterProjection",
+      "source_sha256": "85501aaf6a247f2a9fe784041005e1d9fe87717001363b84cab43d4cb8622c72",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.393,
+      "olean_bytes": 104416,
+      "olean_sha256": "6a216d31c246c284885fa0092471a42a2457298dc2e018da3a156ea8b97829ee",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/SingleClusterProjection.lean",
+      "source_bytes": 3279
+    },
+    {
+      "module": "MettapediaFourColor.ListRotationTransport",
+      "source_sha256": "1e2d642b2ceac6461ebc57ba060017144983da6570336a3e835806c815ffb89e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1.669,
+      "olean_bytes": 40744,
+      "olean_sha256": "8b202a890d85feb07171be42e6f7debf443945e71b05ae11ff7e6c2461f87e95",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ListRotationTransport.lean",
+      "source_bytes": 749
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBand",
+      "source_sha256": "d8a0cd452b7741d8967289ebf1dbf2f4b409810fadefb097aff38e8d1477ca55",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.948,
+      "olean_bytes": 649304,
+      "olean_sha256": "f911abbb3aecf9a2e1ce193efcc49a1f4969ed4324b659b5b6f41e2f11d814ae",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBand.lean",
+      "source_bytes": 5933
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandSupply",
+      "source_sha256": "278c3e9403e5265a2f8ccbfe14af437e8642e07a47f1a568cac0735699bebfdc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.315,
+      "olean_bytes": 310584,
+      "olean_sha256": "efcdd1cfba112cdcaa7a39e5255721681d060e9a4b4f2025bc2f7a6305f123ef",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandSupply.lean",
+      "source_bytes": 4772
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandQuotient",
+      "source_sha256": "f4ed423d3bd78483547ae62a5b0b6c707963d2597840772cee603964f5f2e915",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.464,
+      "olean_bytes": 775088,
+      "olean_sha256": "a9d289788c45bb111f7b9a4ee7a98cc6bcdfb33e09f47fdb5837a40da54bb0c6",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandQuotient.lean",
+      "source_bytes": 11662
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandBase",
+      "source_sha256": "35b05131c46c272430707108cbf849ce52ee1a76cf725977cca833165fe5cfac",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.01,
+      "olean_bytes": 899176,
+      "olean_sha256": "9ffc20c9540f72b1ed25668fc735e5d82c7248c283d3e4865224a40749aabcc1",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandBase.lean",
+      "source_bytes": 6139
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandRepair",
+      "source_sha256": "027c205494c37b293bd201005ced75be71f89815a3de12e0603107fef56f4ca5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.996,
+      "olean_bytes": 169784,
+      "olean_sha256": "fbfbd1155a35ba5df209cf8460dbca4296c367b17526b8de9502ef715cef36db",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandRepair.lean",
+      "source_bytes": 4648
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandStars",
+      "source_sha256": "82b6ba774e2f1c890ed0e073ced2b3cdff1830f5a316fa4060f489416131b0b6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.319,
+      "olean_bytes": 1163552,
+      "olean_sha256": "2874d710773b5a0e2d3618b3290167321b1c2ac35e2e69b4ac207897df1b987d",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandStars.lean",
+      "source_bytes": 10261
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandConnectivity",
+      "source_sha256": "cbac880a5c133eeecb549a3a37c495dcd4b1fbc4f98a5148b64d54b13a8e1ee7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.937,
+      "olean_bytes": 429720,
+      "olean_sha256": "2adfbe4af066d7ea42eb8de874932fe953f633e8796b921ca860d01642f4ce2e",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandConnectivity.lean",
+      "source_bytes": 4457
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandExterior",
+      "source_sha256": "c53a8a486106f734a45452af384f9cc83a239cc751e0181aee27e7bf724ace68",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.93,
+      "olean_bytes": 276968,
+      "olean_sha256": "7f58889e82400d244951862a519eda5aacf3b4e1a125b0699de57a38d011807f",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandExterior.lean",
+      "source_bytes": 5623
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandHalfFaces",
+      "source_sha256": "e046b9e8abc538a99cfde7a4047d2e718afbb9bb63c66ec005017680e060711f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 11.032,
+      "olean_bytes": 373592,
+      "olean_sha256": "502da4a71f93d11519521170d264535cab94d1dbc249cc6104108751088c3b00",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandHalfFaces.lean",
+      "source_bytes": 3748
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandFaceTransport",
+      "source_sha256": "b4bd46b9a70c87ab9bb42f56017c7fff4e75e5c06dadb2120660e3d83b10fa7f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.358,
+      "olean_bytes": 208096,
+      "olean_sha256": "e7ed7820d635692242d19fae5352f649d35cd5c1a0c78f9d110552f271e22e7a",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandFaceTransport.lean",
+      "source_bytes": 6172
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandTriangulation",
+      "source_sha256": "43ac321da705ff8baeffed7876dd7b8e2faae1108896fcec6933abb5cd0a4af6",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.571,
+      "olean_bytes": 464880,
+      "olean_sha256": "20b5042a37a06702785b14b8de11e59b2dfbba1cb3df297fec4f8b45444dd3b0",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandTriangulation.lean",
+      "source_bytes": 8118
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandInduction",
+      "source_sha256": "8644d01079a00d3a90a5ecb9c84eb324a8b780d8f6d530e8bbad7c22880e3134",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.111,
+      "olean_bytes": 321688,
+      "olean_sha256": "227bb7286c2f2306a3c233cb8f74d8221cac9edff139046b7ea4dc0f32319a43",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandInduction.lean",
+      "source_bytes": 9343
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandBoundaryConsumer",
+      "source_sha256": "abf7d243e24eb9e7fe8b2eb3e399be5c1f85b76bbe9ae303650964e9b08d93cf",
+      "exit_code": 0,
+      "frontend_wall_seconds": 10.803,
+      "olean_bytes": 63456,
+      "olean_sha256": "611b17dcdaa64a516894901c867af8cd1c317658edc5391278ebde51c847092a",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandBoundaryConsumer.lean",
+      "source_bytes": 2235
+    },
+    {
+      "module": "MettapediaFourColor.ThetaCappedBandAudit",
+      "source_sha256": "c77aa0340f1b2ef3756d620f63f1a07b91a024600c6e71dfbc2a83f50dceac92",
+      "exit_code": 0,
+      "frontend_wall_seconds": 14.301,
+      "olean_bytes": 3608,
+      "olean_sha256": "8c26a1abccca151c99e2c001413ef8aa6c02b66b5ec008bd6586bc2646e9fcfd",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaCappedBandAudit.lean",
+      "source_bytes": 5791
+    }
+  ]
+}

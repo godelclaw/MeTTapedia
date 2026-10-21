@@ -44,10 +44,10 @@ independent obligations by a few uniform family laws, with proved geometric
 supply and termination.
 
 The current construction starts from a proved operation, then establishes
-its geometric supply. The following simultaneous wheel theorem is
+its geometric supply. The following simultaneous and interacting wheel theorems are
 independent of the unresolved six-port $L_0$ selector and the unproved P2
 law. Their scoped results and failed mechanisms are retained below as
-background, not as premises of the wheel theorem.
+background, not as premises of these wheel theorems.
 
 \subsection{One planar quotient and one colouring for many wheels}
 \label{sec:current-joint-wheels}
@@ -164,6 +164,102 @@ regions can avoid this operation. No residual enumeration, closed
 fullerene induction, or near-linear recognition and scheduling theorem is
 claimed. The complete fallback retains 633 coverage entries, 628 original
 certificates and 32 discharging rules.
+
+\subsection{Touching rims and a closed constructive annular class}
+\label{sec:current-coupled-caps}
+
+Two odd-wheel rims can share their junction edge. Their active induced
+graph is a theta: one edge and two internally disjoint paths between
+the same junctions. Contract the connected cluster consisting of the
+active vertices and their independent rigid neighbours. Each remaining
+free neighbour is an actual vertex of the unchanged exterior.
+
+In one complete smaller colouring, let $a$ be the cluster's colour.
+Each junction has three available colours. Each internal path vertex
+avoids $a$ and the colour of its actual free neighbour, leaving at least
+two. One constructive list argument chooses both paths and their shared
+junctions together, uniformly in both path lengths. All other vertices
+retain the same complete witness. The argument specializes the
+degree-choosability mechanism of
+\href{https://users.renyi.hu/~p_erdos/1980-07.pdf}{Erd\H{o}s, Rubin and Taylor};
+its reconstruction is proved directly in Lean.
+
+Actual 72- and 88-vertex spherical examples contain coupled 5/7 and 7/7
+odd wheels respectively, with no standard matched even-wheel degree
+profile. The repair reconstructs each from every proper colouring of its
+actual planar smaller carrier. Two successive reductions are also proved
+on the 72-vertex example. Its intermediate graph has degree-three vertices:
+the degree-five/six/seven restriction is not preserved.
+The overlap check matters: both shortest examples also contain existing
+diamond patterns elsewhere. The next, two-row 88-vertex consumer has
+kernel-checked absence of both matched even-wheel profiles and all three
+short-face diamond degree profiles. This does not assert absence of every
+other previously known reduction.
+
+The repaired domain is geometric. Take a triangular annulus with sixteen
+cyclic columns and $n+1$ rows, $n\geq0$. At either end place either a fixed
+coupled 5/7-wheel cap or its collapsed cap: a pole and eight independent
+free ports, each meeting its two consecutive endpoint-row vertices.
+These four cap-state combinations are specified by complete incidences,
+independently of colouring or successful reduction histories.
+
+Every full cap supplies the theta occurrence. Its literal quotient is
+exactly the next cap state, with singleton fibres elsewhere and actual
+original lifts of every target edge. The cap projections commute, giving
+one exact joint simple quotient. Every cap cluster and its exterior are
+connected. Complete cyclic stars, triangular facial return, connectedness
+and Euler balance prove a spherical rotation for every length and state.
+The second operation therefore has its native guards re-established after
+the first. The successive counts are
+\[
+\begin{array}{c|ccc}
+ & \text{two full caps} & \text{one full cap} & \text{collapsed caps}\\
+\hline
+\text{vertices} & 72+16n & 53+16n & 34+16n\\
+\text{simple darts} & 420+96n & 306+96n & 192+96n .
+\end{array}
+\]
+Each normalized simple quotient removes exactly 114 actual simple darts.
+Strict descent for the actual retained-dart carrier is proved separately;
+its parallel edges are not counted as if they had already been removed.
+
+The terminal graphs form an unbounded family with one constructive base
+argument: one bit alternates around a row, another between rows, and the
+poles and free ports use the complementary pair. Every complete terminal
+colouring reconstructs both full caps. In particular, this analytic field
+supplies a full original colouring and retains the entire annular field
+pointwise. This closes a constructive induction on the independently
+described class, without per-length colour searches, original certificates,
+reference noncolourability or the complete Four Colour theorem.
+
+General coverage remains open. A checked 72-vertex spherical triangulation
+retains degrees five through seven and the short-cycle guards after two
+diagonal flips, but has neither the matched even-wheel recognition form
+nor two recognized odd-wheel rims sharing an edge. Every nontrivial
+connected overlap network made of those primitives contains such a pair,
+so increasing its size cannot repair that absence. A separate
+program check finds standard diamond degree profiles in this saved
+obstruction. It therefore does not refute coverage by a library that
+also includes diamond repairs with their actual geometric guards.
+Separately, an actual
+38-vertex sphere defeats all nine prescribed treatments of the endpoints
+of a cross-hat edge. For each treatment, some proper complete smaller
+colouring has no reconstruction preserving the prescribed exterior.
+These are scoped recognition and witness-transport obstructions, not
+noncolourability or impossibility of successful alternative choices.
+
+The declarations are \path{ThetaCappedBand.supplied_constructive_chain},
+\path{ThetaCappedBand.left_native_reconstruction},
+\path{ThetaCappedBand.right_native_reconstruction} and
+\path{ThetaCappedBand.closed_induction}, in the \path{FourColor} namespace.
+Separate audits cover 24 geometric roots and 11 reconstruction roots;
+the earlier coupled-rim consumers and scoped obstructions have 43 audited
+roots. The
+\href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/tools/fourcolor/classical/theta-capped-band-measurements.json}{closed-class receipt}
+records replay evidence. No further dependency removal is credited:
+the complete baseline remains 633 coverage configurations, 628 original
+certificates and 32 rules. No optimized executable colourer or runtime
+bound is asserted.
 
 \begin{samepage}
 \subsection{The earlier adjacent-pentagon law has a conditional payoff}
