@@ -629,6 +629,18 @@ The local Hessian theorem therefore needs regional bad-field estimates
 before transfer to the full law; this result does not refute the kernel
 or supply the signed relative entropy bound.
 
+The original finest Wilson action also has a full-Haar thermal estimate
+at every flat retained field. With `C_alpha=512+9*alpha/2`,
+`c_j=fixedNoiseRate(alpha,j)` and `N` eliminated group variables,
+`beta*E(S)<=16*N*log(4*C_alpha/c_j)` above
+`normalizerThreshold(alpha,1,j)`, with that threshold before volume and
+all flat backgrounds. There is an extensive exponential tail, with no
+fine-field chart or quiet-exterior restriction. The bound per finest site
+has a constant at most affine in depth. Exact gauge-invariant finest-mark
+transport retains the original physical-history posterior and every
+normalizer. Selected bad-set activities, spatial decay and the signed
+free-energy comparison remain open.
+
 The actual Haar posterior conditioned to the product chart now has
 nonlinear variance coefficient `2/(beta*gamma_j)` for
 `beta>=B_j` and `0<r<=r_j/4`, before volume and every flat retained field.
