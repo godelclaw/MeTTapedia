@@ -1,0 +1,347 @@
+{
+  "status": "Lean-proved local and repeated reductions; general supplied closed induction remains open",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 628,
+    "rules": 32,
+    "additional_dependencies_removed": 0
+  },
+  "local_law": {
+    "theorem": "FourColor.ThetaWheelListRepair.repair",
+    "domain": "Two internally disjoint paths and their shared junction edge, of arbitrary path lengths; a common excluded colour, one additional excluded colour at internal vertices, three available colours at each junction.",
+    "complete_witness": "Every proper colouring of the actual literal quotient supplies all lists, both paths and the entire unchanged exterior.",
+    "geometry": "Induced theta core, connected cluster, independent unrecoloured vertices, complete external stars, and actual free edges. Connected exterior supplies the native planar carrier.",
+    "native_consumers": [
+      {
+        "module": "ThetaWheelFiveSevenExample",
+        "vertices": 72,
+        "hub_degrees": [
+          5,
+          7
+        ]
+      },
+      {
+        "module": "ThetaWheelSevenSevenExample",
+        "vertices": 88,
+        "hub_degrees": [
+          7,
+          7
+        ]
+      }
+    ],
+    "strict_descent": "Actual retained dart count strictly decreases.",
+    "old_profile_absence": "Both positive examples have no standard matched even-wheel degree profile."
+  },
+  "successive_reduction": {
+    "module": "ThetaWheelSuccessiveExample",
+    "simple_graph_vertex_counts": [
+      72,
+      53,
+      34
+    ],
+    "first_two_simple_graph_dart_counts": [
+      420,
+      306
+    ],
+    "normalization": "An exact graph isomorphism identifies the simple first quotient, including suppression of parallel retained edges. The intermediate spherical rotation and second occurrence are checked independently.",
+    "changed_geometry": "The intermediate graph has degree-three vertices; degree-five/six/seven closure is not assumed.",
+    "witness_theorem": "FourColor.ThetaWheelSuccessiveExample.two_step_reconstruct"
+  },
+  "terminal_family": {
+    "module": "AlternatingAnnularBand",
+    "width": "2*(r+1)",
+    "cyclic_rows": "n+1",
+    "vertices": "2+(n+2)*2*(r+1)",
+    "witness": "One complete bit colouring for every width and length; adding two rows preserves all old vertex colours.",
+    "actual_consumer": "ThetaWheelBandBridge.original_coloured uses this uniform base through both actual quotient isomorphisms and both coupled repairs.",
+    "scope": "A uniform terminal family and its concrete native consumer; no general geometric recognition or native closed induction claimed."
+  },
+  "obstructions": {
+    "cross_hat": {
+      "module": "ThetaWheelChordObstruction",
+      "vertices": 38,
+      "degrees": [
+        5,
+        6,
+        7
+      ],
+      "geometry": "Connected spherical triangulation satisfying all explicit short-cycle guards.",
+      "choices": "Each chord endpoint is unchanged in the collapsed fibre, promoted to the active set, or retained outside it: all nine combinations.",
+      "quantifier": "For each declared choice there exists an actual proper complete quotient colouring having no reconstruction with the prescribed unchanged exterior.",
+      "native_scope": "Connected exterior and planar retained carrier are proved for modes with at least one retained-outside endpoint; no such guard is claimed for the other four modes.",
+      "not_claimed": "Failure of every colouring, colourability obstruction, or failure of all alternative decompositions."
+    },
+    "supply": {
+      "module": "ThetaWheelSupplyObstruction",
+      "vertices": 72,
+      "construction": "Two local diagonal flips of the positive 5/7 coupled-cap sphere.",
+      "degree_histogram": {
+        "5": 20,
+        "6": 44,
+        "7": 8
+      },
+      "geometry": "Spherical and all short-cycle guards remain valid.",
+      "absence": "No matched even hub and no shared rim edge between any two nonadjacent hubs having only degree-five/six neighbours with locally paired low neighbours. The latter necessary condition is weaker than a perfect pairing.",
+      "unbounded_network_consequence": "ThetaWheelCoverageObstruction.no_overlap_network excludes every nontrivial connected network of these wheel primitives, of unrestricted size and shape.",
+      "scope": "Refutes coverage by the declared degree-pattern recognition scheme. Does not refute the general joint-repair theorem, other graph operations, or coverage under additional minimal-counterexample exclusions."
+    }
+  },
+  "audit": {
+    "module": "ThetaWheelAudit",
+    "roots": 43,
+    "reachable_declarations": 23212,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "original_configuration_certificates": 0,
+    "complete_four_colour_theorem_used": false,
+    "reference_noncolourability_used": false
+  },
+  "cost": {
+    "fresh_current_leaf_modules": 16,
+    "source_bytes": 131000,
+    "olean_bytes": 28358632,
+    "sum_final_successful_leaf_frontend_seconds": 339.433,
+    "scope": "Final successful checks of these leaves against prepared dependencies, not an external-catalogue rebuild or whole-proof speedup."
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.ThetaWheelListRepair",
+      "source_sha256": "2833be34de057402bcd3b160b2769c26adf94a9a22ab42eb73a481db081b7cc5",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.67,
+      "olean_bytes": 425512,
+      "olean_sha256": "265571ebb37e8f0eb9f8c08393587b45af632f6818c5cf06235641809a8f4e54",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelListRepair.lean",
+      "source_bytes": 6838
+    },
+    {
+      "module": "MettapediaFourColor.SingleClusterQuotient",
+      "source_sha256": "e22ab13ba50ad4fdceea237c880875ff116df596d2e142b4fb8107e049faba70",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.594,
+      "olean_bytes": 88624,
+      "olean_sha256": "643de6726f8cbfa39d0e87ee0cee07c4f68ebb5534c8fd2d829fd400ac4febd2",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/SingleClusterQuotient.lean",
+      "source_bytes": 3536
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelOccurrence",
+      "source_sha256": "8eee77f84a0eb9a1e32e009a3dcc7352729bc6088b55e2b01370411ad14962cc",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.651,
+      "olean_bytes": 332240,
+      "olean_sha256": "7e382d0606ee8295394dfeb0f52428b41a79e4c160955747fd518469db9a57e8",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelOccurrence.lean",
+      "source_bytes": 3385
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelJointRepair",
+      "source_sha256": "fa9a813f00ff38a21ef94dc792dd9743014e90fd961e63a32f2f015bd22eb26f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.574,
+      "olean_bytes": 137264,
+      "olean_sha256": "8a07dcc4b6347e5acd2487556af1eacceabddf53032642ac7178145cd8eec29a",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelJointRepair.lean",
+      "source_bytes": 3888
+    },
+    {
+      "module": "MettapediaFourColor.SingleClusterCarrier",
+      "source_sha256": "b5f75b45d09eb2160784475761b1ea7de2a5f6cc77f7c0e1cacf5d7c7283e844",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.314,
+      "olean_bytes": 274184,
+      "olean_sha256": "db97d6994447ef351811231ac84f29c8df73cf67eb482de532531fe2da92ce5a",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/SingleClusterCarrier.lean",
+      "source_bytes": 7746
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelCarrierRepair",
+      "source_sha256": "d3d7c039927cca592b0660802e446ba7744be53b537bc6d82455a362f7404975",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.87,
+      "olean_bytes": 75640,
+      "olean_sha256": "d81f2e0126b0bead92981956ceebd4a4f358cf3163bbaa7534c2607d1ee97b66",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelCarrierRepair.lean",
+      "source_bytes": 3325
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelFiveSevenExample",
+      "source_sha256": "d3068d4b624f0af65e75179a16fd5f2b4495a626d1de91c5b463508344442b13",
+      "exit_code": 0,
+      "frontend_wall_seconds": 64.04,
+      "olean_bytes": 6053016,
+      "olean_sha256": "3a0f596cc2beb1a8e774e36fe8a88016c939d352f54491997be6451db9079d3e",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelFiveSevenExample.lean",
+      "source_bytes": 14504
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelSevenSevenExample",
+      "source_sha256": "f00d9bee0c4c5d9617324a07468464d23b20e1bbc0f915cbc702a39eed1a7c1d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 90.012,
+      "olean_bytes": 7320816,
+      "olean_sha256": "74b86224fd700685dbc0429e6db9957f35f5a3ea216f57d123e914b506cd4058",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelSevenSevenExample.lean",
+      "source_bytes": 15840
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelChordObstruction",
+      "source_sha256": "73ac101c3f6d36f2512ac6a424dcf9601c3877277861ae062d4267b77adaf60a",
+      "exit_code": 0,
+      "frontend_wall_seconds": 49.052,
+      "olean_bytes": 4571056,
+      "olean_sha256": "9ba0bbc76c9bb180dd2cf5581908f1ad34310fba2d1b66caba5699623c2ae017",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelChordObstruction.lean",
+      "source_bytes": 20266
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelSuccessiveExample",
+      "source_sha256": "674531e7ca022214ef4397f0228af4a3644d374eb1dce07f71a51a56b7ce4c24",
+      "exit_code": 0,
+      "frontend_wall_seconds": 23.49,
+      "olean_bytes": 2422888,
+      "olean_sha256": "bc4d30b909a62a8b5ef7b938519933c915961e0810a3382846c2ec3731d24c18",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelSuccessiveExample.lean",
+      "source_bytes": 16586
+    },
+    {
+      "module": "MettapediaFourColor.AlternatingAnnularBand",
+      "source_sha256": "27c7cfb7348bc21087a3bc2c0b8245c6289eec4cfdbf34deae0ca229bf7e5ae9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.511,
+      "olean_bytes": 528832,
+      "olean_sha256": "ad36895b8aa16d8d36fca096a50cb1214e4ed331ad816b64dc38be16515c0247",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AlternatingAnnularBand.lean",
+      "source_bytes": 6723
+    },
+    {
+      "module": "MettapediaFourColor.QuotientGraphTransport",
+      "source_sha256": "774467c157918bed8b8fdb92076fa26163449875c37d58e788868fc25e1bc229",
+      "exit_code": 0,
+      "frontend_wall_seconds": 1.688,
+      "olean_bytes": 53376,
+      "olean_sha256": "d8ce4d1c814a2d104b01601a3401bf49826e78a9802158c29dff92bade527550",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/QuotientGraphTransport.lean",
+      "source_bytes": 1614
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelBandBridge",
+      "source_sha256": "cea39d9b30a38e81917f28002e932b67cf59c6b060313537add7579965406a7b",
+      "exit_code": 0,
+      "frontend_wall_seconds": 6.437,
+      "olean_bytes": 513920,
+      "olean_sha256": "841fa255aea920b8bcf8dac001951dc14e81d01a363e78bf3555571e3e87ee0d",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelBandBridge.lean",
+      "source_bytes": 6070
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelSupplyObstruction",
+      "source_sha256": "39f6d8f8367d0a259e7f5770499ae75123d86146c5941ae6119392f91a01e9a7",
+      "exit_code": 0,
+      "frontend_wall_seconds": 60.208,
+      "olean_bytes": 5489224,
+      "olean_sha256": "2d08e8e9c35e78917be36aa76fb72a2ff825dab37f2c4499e348e2251398c0d6",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelSupplyObstruction.lean",
+      "source_bytes": 10760
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelCoverageObstruction",
+      "source_sha256": "8f4b889ca437e17bd198df2b8692eb1e042cb82254548314282055f7b9ef72e9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.746,
+      "olean_bytes": 67624,
+      "olean_sha256": "45cf23049885e15087b65ca4ffe6fbe8e721525cb07977c1f72c538b293cbd15",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelCoverageObstruction.lean",
+      "source_bytes": 2936
+    },
+    {
+      "module": "MettapediaFourColor.ThetaWheelAudit",
+      "source_sha256": "c0e57a38b1f2dfb9a8f4c5af623a70e6df222f542cd9bd51938c30da7f2f1193",
+      "exit_code": 0,
+      "frontend_wall_seconds": 14.576,
+      "olean_bytes": 4416,
+      "olean_sha256": "af61399677fe1481e2af5bd0e9eee8a65be03de1699d1c1707ea51cdd5705c05",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/ThetaWheelAudit.lean",
+      "source_bytes": 6983
+    }
+  ],
+  "baseline_preservation": {
+    "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "native_code_generation": false,
+    "completed": true,
+    "modules": [
+      {
+        "module": "MettapediaFourColor.WheelComplete",
+        "source_sha256": "5fc23f6927882156bd26304bd3a54677ec9b7e3b5a19d8b2f20e86e16eb5117c",
+        "exit_code": 0,
+        "frontend_wall_seconds": 9.495,
+        "olean_bytes": 35384,
+        "olean_sha256": "fe09f786c12312058c0d67fedeac5eb87fa43e72d37120c40340f4a43d19a6ec"
+      },
+      {
+        "module": "MettapediaFourColor.WheelCompleteAudit",
+        "source_sha256": "a04403b1750e5e4c5acf65fd9733082d49066f3ac3c12d0d0bd2cd2eca86dd7f",
+        "exit_code": 0,
+        "frontend_wall_seconds": 37.987,
+        "olean_bytes": 97152,
+        "olean_sha256": "d8f649772876d00abdf5912d3e6380e895523249ccbef6ae0dc93bfec1566a9e"
+      }
+    ]
+  },
+  "attribution": {
+    "list_argument": "Erdos, Rubin and Taylor, Choosability in Graphs, Congressus Numerantium XXVI (1980), 125-157, pp.140-142.",
+    "primary_source": "https://users.renyi.hu/~p_erdos/1980-07.pdf",
+    "earlier_wheel_law": "Philip Franklin (1922); existing matched-even-wheel development.",
+    "classical_reference": "Gonthier/Werner; Chris Emery; pinned reference above."
+  },
+  "remaining": "Independent supply beyond the refuted recognition scheme, and a native geometrically described unbounded class closed under the actual operations.",
+  "reproduce": {
+    "environment": {
+      "LEAN_NUM_THREADS": "4"
+    },
+    "command": [
+      "python3",
+      "tools/fourcolor/classical/replay_family.py",
+      "--reference",
+      "lean/externals/fourcolor",
+      "--mettapedia",
+      "lean/mettapedia",
+      "--package",
+      "lean/fourcolor-classical",
+      "--reference-artifacts",
+      "REFERENCE_ARTIFACTS",
+      "--output",
+      "REPLAY_OUTPUT",
+      "--library-output",
+      "lean/fourcolor-classical/.lake/build/lib/lean",
+      "--modules",
+      "ThetaWheelListRepair",
+      "SingleClusterQuotient",
+      "ThetaWheelOccurrence",
+      "ThetaWheelJointRepair",
+      "SingleClusterCarrier",
+      "ThetaWheelCarrierRepair",
+      "ThetaWheelFiveSevenExample",
+      "ThetaWheelSevenSevenExample",
+      "ThetaWheelChordObstruction",
+      "ThetaWheelSuccessiveExample",
+      "AlternatingAnnularBand",
+      "QuotientGraphTransport",
+      "ThetaWheelBandBridge",
+      "ThetaWheelSupplyObstruction",
+      "ThetaWheelCoverageObstruction",
+      "ThetaWheelAudit"
+    ]
+  }
+}

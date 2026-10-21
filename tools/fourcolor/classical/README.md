@@ -32,6 +32,30 @@ constructive results from the final reference-minimality consumer.
 No further original certificate is removed; residual and high-curvature
 coverage remain open.
 
+The [coupled-rim law](../../../lean/fourcolor-classical/MettapediaFourColor/ThetaWheelCarrierRepair.lean)
+also repairs touching odd wheels. Their two rims form a theta graph;
+one joint list argument works for arbitrary path lengths and reconstructs
+the complete colouring from the actual smaller planar carrier. Checked
+72- and 88-vertex spherical consumers have no standard matched even-wheel
+degree profile. A further consumer performs two actual reductions,
+`72 -> 53 -> 34` vertices, with an exact intermediate graph identification.
+Its intermediate degree-three vertices are handled explicitly. The final
+quotient uses one uniform annular-band colouring for arbitrary width and
+length, rather than a colouring table.
+
+This does not give universal supply. A checked 72-vertex sphere obtained
+by two diagonal flips retains the degree-five/six/seven and short-cycle
+conditions but has neither recognition form. Increasing the number of
+wheel nodes in a connected overlap network cannot fix that absence.
+A separate 38-vertex sphere defeats all nine declared ways of treating
+the endpoints of a cross-hat edge, each on an actual proper smaller
+colouring. These are scoped recognition and witness-transport obstructions;
+other operations and compatible exterior choices remain open. The
+[coupled-rim receipt](theta-wheel-measurements.json) records 43 audited
+roots, the exact positive and negative domains, and the unchanged
+**633 / 628 / 32** baseline. The list argument follows
+[Erdős, Rubin and Taylor](https://users.renyi.hu/~p_erdos/1980-07.pdf).
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
