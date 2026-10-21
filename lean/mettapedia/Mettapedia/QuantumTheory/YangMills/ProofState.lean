@@ -52,6 +52,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedTemporalSpectrum
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedEvenEntropy
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedRelativeEntropy
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedThermalHistory
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
@@ -1174,6 +1175,14 @@ def yangMillsAveragedRelativeEntropyNode : YangMillsProofNode where
   evidence := "SU2WilsonAveragedRelativeEntropy uses the unchanged full physical-history Haar posterior, including all normalized kernels and generated interactions. Its retained-source exponential moment equals the exact generated-density ratio; every free-energy lower bound is equivalent to the corresponding moment upper bound. For arbitrary real link profiles in a fixed Cartan axis, the genuine finite-temperature Hessian at identity is s*E(contact)-s^2*Cov(score,score), s=alpha*beta. All fine fields remain unrestricted SU(2). Pure gauge profiles have exact Ward cancellation, and adding a gradient preserves the susceptibility. Constant profiles remain flat; their winding holonomies are retained. The actual coarse Wilson action has second derivative sum(curl(a)^2), so any local bound G>=kappa*beta*S requires susceptibility>=kappa*beta*sum(curl(a)^2). Negative susceptibility would force negative actual free energies arbitrarily near identity; its negativity is an explicit hypothesis, not a proved example. The identities hold at every finite volume, depth and real beta and alpha."
   nextObligation := "Prove the actual exponential-moment upper bound with constants and coupling thresholds before volume. The signed susceptibility inequality is necessary, not a sufficient nonlinear barrier or an established positive bound. Gauge cancellation alone does not control physical curvature or harmonic winding directions. Finite-volume Haar importance sampling retains the exact cost and Jacobian but supplies statistical evidence only; observed weight balance does not bound unsampled rare tails. Full-law nonlinear spatial covariance, weak-to-strong entrance and continuum construction remain separate."
 
+/-- Unconditional thermal energy of the actual full-Haar averaged histories. -/
+def yangMillsAveragedThermalHistoryNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-full-haar-thermal-energy"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedThermalHistory bounds the complete classical action under the actual rooted Haar posterior, using the existing exact one-link Ward partition-ratio estimate. For alpha>0 and depth j+1, the threshold normalizerThreshold(alpha,1,j) precedes volume and every flat retained field. Above it beta*E(H)<=16*N*log(4*C_alpha/c_j), C_alpha=512+9*alpha/2 and c_j=fixedNoiseRate(alpha,j). Gauge-invariant continuous finest-field marks transport exactly to the original physical-history Haar posterior. The original finest Wilson action therefore has the same thermal mean bound, a full-Haar extensive exponential tail, and an action-density constant at most affine in depth. No global chart, quiet exterior or truncated generated law is used; every kernel denominator and ordered connector remains."
+  nextObligation := "The bound is extensive and its constant retains depth dependence. It supplies no joint activity estimate for arbitrary selected bad sets, no nonquiet-interface payment or spatial covariance decay, and no signed comparison between retained fields. In particular it does not prove the susceptibility lower bound or the curvature-relative finite-temperature free-energy barrier. Uniform nonlinear spatial estimates, weak-to-strong entrance and continuum construction remain separate."
+
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-small-field-hessian"
@@ -1329,6 +1338,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsAveragedRegionalNode
   , yangMillsAveragedEvenEntropyNode
   , yangMillsAveragedRelativeEntropyNode
+  , yangMillsAveragedThermalHistoryNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3797,6 +3807,30 @@ theorem currentYangMillsAveragedRelativeEntropy_packet :
     fun a κ h => curvature_coercivity_requires_susceptibility n j β α κ a h⟩
 
 #print axioms currentYangMillsAveragedRelativeEntropy_packet
+
+open WilsonDyadicGeometry StrongCouplingCrossing SU2WilsonAveragedLaplace in
+open SU2WilsonAveragedRootedHistory in
+open SU2WilsonAveragedFixedRoot SU2WilsonAveragedPressure SU2WilsonAveragedEntropy in
+open SU2WilsonAveragedRelativeEntropy SU2WilsonAveragedThermalHistory in
+/-- Actual physical-history Haar energy density and thermal tail. The
+constants precede volume and every flat retained field, but retain depth. -/
+theorem currentYangMillsAveragedThermalHistory_packet :
+    ∀ (α : ℝ), 0<α → ∀ (j : ℕ) (β : ℝ),
+      normalizerThreshold α 1 j≤β → ∀ (n : ℕ) (V : SU2WilsonAveragedBlock.Field n),
+      SU2WilsonAssembly.ScaleTwo.totalAction n V=0 →
+      (β*(∫h,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (finestField n j h)
+        ∂historyLaw n j β α V)≤
+        (784/15:ℝ)*Fintype.card (Site 4 (scaleIndex n (j+1)))*
+          (Real.log (16*vacuumCoefficient α*(65536+32/α))+
+            (j:ℝ)*Real.log (17*(2+1/SU2WilsonAveragedStability.localHistoryCoercivity α)))) ∧
+      ∀ r : ℝ, (historyLaw n j β α V).real {h |
+        16*(Fintype.card (NoiseIndex n j):ℝ)*Real.log (4*vacuumCoefficient α/fixedNoiseRate α j)+2*r≤
+          β*SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n (j+1)) (finestField n j h)}≤Real.exp (-r) := by
+  intro α hα j β hβ n V hV
+  exact ⟨finestAction_density_linear_depth hα j hβ n V hV,
+    fun r=>finestAction_thermal_tail hα j hβ n V hV r⟩
+
+#print axioms currentYangMillsAveragedThermalHistory_packet
 
 open SU2WilsonAveragedNormalizerHessian in
 /-- Actual nonlinear normalized-kernel Hessian errors. The beta threshold

@@ -2604,6 +2604,32 @@ The [recorded runs](../../../../../tools/yang-mills/averaged_haar_importance_res
 include two independent seeds per geometry, source hashes, residuals and
 raw paired log weights.
 
+[SU2WilsonAveragedThermalHistory.lean](SU2WilsonAveragedThermalHistory.lean)
+gives an unconditional thermal estimate for the same actual normalized
+Haar history. Choose `alpha>0` and finite depth `j+1` before volume and
+every flat retained field. Put `C_alpha=512+9*alpha/2`,
+`c_j=fixedNoiseRate(alpha,j)>0`, `N=card(NoiseIndex n j)` and
+`B_j=normalizerThreshold(alpha,1,j)`. At `beta>=B_j`, the rooted
+posterior satisfies `E exp(beta*H/2)<=(4*C_alpha/c_j)^(8*N)` and
+`beta*E(H)<=16*N*log(4*C_alpha/c_j)`.
+
+Every gauge-invariant continuous finest-field mark transports exactly
+to the original physical-history Haar posterior. Its finest Wilson action
+therefore has the same mean bound and the extensive tail
+`P(beta*S>=16*N*log(4*C_alpha/c_j)+2*r)<=exp(-r)`.
+Since `N<=(49/15)*card(finest sites)`, the action density satisfies
+`beta*E(S)<=card(finest sites)*(784/15)*log(4*C_alpha/c_j)`.
+The logarithm is at most
+`log(16*C_alpha*(65536+32/alpha))`
+`+j*log(17*(2+1/localHistoryCoercivity(alpha)))`.
+The constant is thus at most affine in depth and precedes volume and
+every flat retained background. All Haar variables, ordered paths and
+kernel denominators are retained. No chart or quiet exterior is required.
+The packet is `currentYangMillsAveragedThermalHistory_packet`.
+This extensive bound does not give joint activities for arbitrary selected
+bad sets, spatial covariance decay, a depth-independent estimate, or the
+signed curvature-relative free-energy comparison.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at
