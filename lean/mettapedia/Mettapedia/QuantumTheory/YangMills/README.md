@@ -1647,6 +1647,31 @@ a useful upper bound on a local bad-region probability. Local bad-region control
 and signed curvature-relative entropy remain open. The packet is
 `currentYangMillsAveragedFiniteEnergy_packet`.
 
+[SU2WilsonAveragedSmallFieldVariance.lean](SU2WilsonAveragedSmallFieldVariance.lean)
+proves dimension-independent nonlinear variance for the actual averaged-Haar
+posterior conditioned to its small product chart. Multivariate C2 regularity
+identifies the full Frechet Hessian, with every normalized-kernel factor and
+Haar Jacobian retained. For `alpha>0`, `j+1` eliminated levels,
+`beta>=B_j` and `0<r<=r_j/4`, the variance coefficient is
+`2/(beta*gamma_j)`, before volume and every flat retained field.
+The actual finest Wilson plaquette has gradient norm at most12 and
+variance at most `288/(beta*gamma_j)`. The physical `beta*phi_p` mark has
+variance at most `288*beta/gamma_j`.
+
+Every selected coordinate region retains the same coefficients when frozen
+exterior coordinate norms are at most `2*r`. Exact exponentiation identifies
+these logarithmic laws with their actual normalized Haar kernels. The full
+history weight, frozen exterior and generated normalizer remain explicit;
+the outside Haar Jacobian cancels only as a constant in normalized tilt.
+The frozen kernel equals the existing weighted integration map.
+The packet is `currentYangMillsAveragedSmallFieldVariance_packet`.
+
+The rate, radius and threshold retain depth dependence. These are restricted
+conditional estimates. The global chart has vanishing mass at fixed finite
+coupling, so local bad-region and interface estimates remain necessary.
+Neither spatial distance decay nor finite-temperature relative free-energy
+ordering follows from the variance theorem.
+
 [SU2WilsonAveragedGauge.lean](SU2WilsonAveragedGauge.lean) proves exact rooted
 Haar integration for continuous root-gauge-invariant integrands of the actual
 averaged kernel. The auxiliary ordered products remain integrated alongside

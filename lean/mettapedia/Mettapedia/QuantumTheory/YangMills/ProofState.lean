@@ -53,6 +53,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedNormalizerHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldHessian
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedFiniteEnergy
+import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedSmallFieldVariance
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedCenter
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHomogeneous
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedHessian
@@ -1138,6 +1139,14 @@ def yangMillsAveragedFiniteEnergyNode : YangMillsProofNode where
   evidence := "SU2WilsonAveragedFiniteEnergy retains the actual normalized kernels and all generated history factors, including zero path means. The independent rooted cost has L1 sensitivity 6*beta+18*alpha*beta and one-coordinate oscillation D=(12+36*alpha)*beta, for alpha,beta>=0, before every volume, finite depth, retained field and free configuration. The exact one-coordinate conditional density relative to Haar is at least exp(-D). Ordered endpoint connectors have total L1 path-mean sensitivity 65/8; adjacent history factors keep the final coefficient independent of depth. Exact weighted projection, with each generated measure explicit, bounds the mass of any N-coordinate scalar cap by q^N, q=1-exp(-D)/2 in [0,1). The cap contains the exponential chart of radius one. At fixed finite beta, every global product chart with coordinate radii at most one has mass tending to zero with volume, allowing arbitrary finite depth choices and retained backgrounds. This includes the chart of the local nonlinear Hessian theorem."
   nextObligation := "Treat bad regions locally rather than assuming global small-field concentration. The implementing kernel is not refuted. The finite-temperature curvature-relative Haar entropy estimate and full-law nonlinear spatial covariance remain open; the finite-energy comparison gives no useful upper bound on a local bad-region probability. Weak-to-strong entrance and continuum construction remain separate."
 
+/-- Nonlinear variance on the actual averaged-Haar small-field conditional kernels. -/
+def yangMillsAveragedSmallFieldVarianceNode : YangMillsProofNode where
+  id := "yang-mills.rg.averaged-small-field-variance"
+  status := .checked
+  truthValue := ⟨100, 99⟩
+  evidence := "SU2WilsonAveragedSmallFieldVariance proves actual multivariate C2 regularity and identifies the full Frechet Hessian with the proved ordinary-logarithmic directional derivative. All normalized kernel factors and the Haar Jacobian remain. For alpha>0 and j+1 eliminated levels, gamma_j,r_j,B_j are the explicit constants of the local Hessian theorem. At beta>=B_j and 0<r<=r_j/4, the actual rooted Haar posterior conditioned on that chart obeys Var(F)<=2 E(gradient majorant)/(beta*gamma_j), before volume and every flat retained field. The original finest Wilson plaquette potential has gradient norm at most12, squared gradient majorant144 and variance at most288/(beta*gamma_j). Its physical beta times potential mark has variance at most288*beta/gamma_j. The same constants hold for every selected coordinate set with frozen exterior norms at most2r. Exponentiation maps the logarithmic full and frozen laws to their exact normalized Haar kernels. The frozen weight is fixedWeight with its exterior fixed; its generated normalizer remains, and its kernel agrees with the existing weightedProject. The outside Haar Jacobian is retained until normalized tilt cancels that explicit constant. Radius, rate and threshold retain depth dependence."
+  nextObligation := "Control local bad-region activities and their boundary couplings under the unchanged law, then prove the volume-uniform finite-temperature curvature-relative Haar entropy estimate. The global small-field chart has vanishing mass at fixed coupling. These restricted conditional variance bounds do not decondition the law, supply spatial distance decay or establish the relative vacuum sign. Weak-to-strong entrance and continuum construction remain separate."
+
 /-- Local nonlinear Hessian stability of actual averaged Wilson histories. -/
 def yangMillsAveragedSmallFieldHessianNode : YangMillsProofNode where
   id := "yang-mills.rg.averaged-small-field-hessian"
@@ -1289,6 +1298,7 @@ def currentYangMillsProofNodes : List YangMillsProofNode :=
   , yangMillsAveragedGaussianGapNode
   , yangMillsAveragedSmallFieldHessianNode
   , yangMillsAveragedFiniteEnergyNode
+  , yangMillsAveragedSmallFieldVarianceNode
   , yangMillsAveragedClassicalCostNode
   , yangMillsMaxwellPivotObstructionNode
   , yangMillsStoppingScaleBridgeNode
@@ -3780,6 +3790,29 @@ theorem currentYangMillsAveragedFiniteEnergy_packet :
     exact tendsto_fixedLaw_global_chart hα hβ depth V r hr
 
 #print axioms currentYangMillsAveragedFiniteEnergy_packet
+
+open SU2WilsonAveragedSmallFieldVariance SU2WilsonAveragedSmallFieldHessian in
+/-- Actual region-conditioned Wilson plaquettes have explicit nonlinear
+variance bounds; the constants precede volume and frozen boundary data. -/
+theorem currentYangMillsAveragedSmallFieldVariance_packet :
+    ∀α : ℝ,0<α →∀j : ℕ,
+      0<localRadius α j ∧ 0<fixedSmallFieldBeta α j ∧ 0<fixedClassicalHessianRate α j ∧
+      ∀β : ℝ,fixedSmallFieldBeta α j≤β →∀(n : ℕ) (V : SU2WilsonAveragedBlock.Field n),
+        SU2WilsonAssembly.ScaleTwo.totalAction n V=0 → ∀ radius : ℝ,0 < radius → radius ≤ localRadius α j →
+        ∀(s : Finset (SU2WilsonAveragedRootedHistory.NoiseIndex n j))
+          (b : SU2WilsonAveragedHaarHistory.HistoryTangent n j),
+          (∀i∉s,‖b i‖≤2*radius) →
+          ∀p : StrongCouplingCrossing.Plaquette 4 (WilsonDyadicGeometry.scaleIndex n (j+1)),
+            _root_.ProbabilityTheory.variance
+              (fun u=>groupFinePlaquetteMark n j V p
+                (Function.updateFinset (fun i=>SU2WilsonCoordinates.expChart (b i)) s u))
+              (frozenGroupSmallFieldLaw n j β α radius V s b)≤288/(β*fixedClassicalHessianRate α j) := by
+  intro α hα j
+  refine ⟨localRadius_pos hα j,fixedSmallFieldBeta_pos hα j,fixedClassicalHessianRate_pos hα j,?_⟩
+  intro β hβ n V hV r hr hrr s b hb p
+  exact frozenGroupSmallFieldLaw_finePlaquette_variance_le hα j hβ hr hrr n V hV s b hb p
+
+#print axioms currentYangMillsAveragedSmallFieldVariance_packet
 
 end AveragedClassicalCost
 
