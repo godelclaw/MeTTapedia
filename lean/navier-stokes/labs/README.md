@@ -82868,3 +82868,230 @@ Lean declarations or axioms are added. The arbitrary-data global theorem
 on both domains remains open.
 
     python3 lean/navier-stokes/labs/annular_bank_reconstruction.py
+
+## Critical heat corrections expose the next physical return
+
+`critical_heat_resolvent.py` tests a correction to the unfiltered critical
+production left in JCB8. It retains full interactions rather than replacing
+them by band-energy labels. Two explicit heat corrections have finite
+critical bounds on both domains. A fixed completion gives a nonnegative
+reserve and an exact fifth-order physical bill. Its complete original-data
+history payment remains open. The analytic arguments below are supported
+by exact Fourier, pressure, heat-denominator and radical checks, not new Lean
+proofs.
+
+### Full physical correction and finite original resources
+
+Use the same actual smooth unforced prefixes on R3 or the normalized
+mean-zero torus, now without a frequency cutoff. Write
+
+```text
+N(u)=-P_sol div(u tensor u), u_t=nu Delta u+N(u),
+M=||Lambda^.5u||2^2, Z=||Lambda u||2^2,
+L=||Lambda^1.5u||2^2, D2=||Lambda^2u||2^2,
+P(u)=2<Lambda u,N(u)>, M'=P-2nuL,
+C3(u)=integral_0^infinity P(H_su)ds,
+Q4(u)=DC3(u)[N(u)],
+C4(u)=integral_0^infinity Q4(H_su)ds,
+Q5(u)=DC4(u)[N(u)].                             (HCR1)
+```
+
+These auxiliary heat orbits are explicit functions of the current full
+field. They are not unknown future fluid solutions. Every N and DN retains
+the actual Leray projection, pressure and generated parents. For example
+Q4 is the integral of
+
+```text
+2<Lambda H_sN(u),N(H_su)>
+ +2<Lambda H_su,DN(H_su)[H_sN(u)]>.
+```
+
+In C4(H_tu), the inner source is N(H_tu), not H_tN(u). The checker carries
+both original parent heat ages through each generated mode. Those two
+expressions differ in the nearly-parallel example below.
+
+Let S be a fixed domain Sobolev constant as in (495). The earlier product
+estimate gives |P|<=2S^(3/2)Z sqrt(L)<=2S^(3/2)sqrt(M)L. Along the auxiliary
+heat orbit M_s'=-2L_s. Hence
+
+```text
+integral |P(H_su)|ds<=a M^(3/2), a=2S^(3/2)/3,
+|DC3(u)[h]|<=9S^(3/2)M ||Lambda^.5h||2.          (HCR2)
+```
+
+The second bound follows by polarizing the bounded cubic: its symmetric
+trilinear form has norm at most 3S^(3/2). This also supplies the continuous
+cubic extension and its derivative. C3 is the unique heat-decaying correction
+with DC3(u)[Delta u]=-P(u): integrate that identity along the heat orbit.
+
+Fix a finite domain product constant C_N with
+||Lambda^.5N(u)||2<=C_N sqrt(Z D2). This follows from the fractional
+Leibniz rule with output exponent 2 and input pairs (6,3), Sobolev and
+L<=sqrt(Z D2). See [Grafakos--Oh](https://arxiv.org/abs/1303.5144) for R3 and
+[Benyi--Oh--Zhao, Proposition 1](https://arxiv.org/abs/2311.07998) for the
+homogeneous periodic rule. These constants are fixed before the fluid data.
+The two exact spectral heat integrals are
+
+```text
+integral s^(-1/2)Z_s ds=sqrt(pi/2)M,
+integral s^(1/2)D2_s ds=sqrt(pi)/(4sqrt(2))M.
+```
+
+Cauchy--Schwarz therefore gives a joint price, without a spectral-support
+restriction:
+
+```text
+integral sqrt(Z_s D2_s)ds<=sqrt(pi/8)M,
+integral |Q4(H_su)|ds<=b M^2,
+b=9S^(3/2)C_N sqrt(pi/8), |C4(u)|<=b M^2.       (HCR3)
+```
+
+Thus both corrections are finite from the original critical mass, including
+on R3. Smooth-prefix product bounds justify differentiation under these
+integrals; no bound on an unknown future norm is used to prove original
+finiteness. The heat-shift identity gives the exact physical equations
+
+```text
+C3'=-nu P+Q4, C4'=-nu Q4+Q5,
+(M+C3/nu+C4/nu^2)'+2nuL=Q5/nu^2.               (HCR4)
+```
+
+Heat normal-form methods are classical; see
+[Foias--Saut](https://www.numdam.org/item/AIHPC_1987__4_1_1_0/).
+No global large-data conclusion is imported from their asymptotic theory,
+and no novelty claim is made for the cancellation method.
+
+### A valid reserve retains its complete fifth-order bill
+
+The raw expression in HCR4 need not be positive. A fixed completion repairs
+that defect:
+
+```text
+Dstar=a^2+b,
+J_NF=M+C3/nu+C4/nu^2+Dstar M^2/nu^2>=3M/4,
+J_NF0<=M0+a M0^(3/2)/nu+(a^2+2b)M0^2/nu^2,
+J_NF'+nuL=F_NF,
+F_NF=(Q5+2Dstar MP)/nu^2-nuL-4Dstar ML/nu.      (HCR5)
+```
+
+Indeed the lower bound is
+M[3/4+(a sqrt(M)/nu-1/2)^2]. Both changing geometry and its newly
+generated pressure remain in Q5. Adding Dstar M^2 repairs coercivity;
+its derivative 2Dstar M(P-2nuL)/nu^2 is part of the bill, not free credit.
+
+A finite ORIGINAL B_NF0>=0 paying integral F_NF on every same-datum
+prefix would give M+nu integral L<=4(J_NF0+B_NF0)/3. With the existing
+original energy weight, the bill is weight(F_NF-kappa0 Z J_NF), and the
+initial stock is weighted as well. Either paid bound would reach the same
+analytic (495) and certified H1 consumers. At joins the full u, original
+parameters and expenditure remain; no correction is restarted for free.
+That complete payment is OPEN. J_plus/F_fine remains the leading target;
+no original-data-bounded equivalence of its price and HCR5 is asserted.
+
+### Null heat forecasts have both signs of actual regeneration
+
+On the torus, suppose all initial modes have the same length k. Kinetic
+cancellation gives P(H_su)=C3(u)=0, but it does not eliminate the next
+actual production. The full same-field formula is
+
+```text
+Q4(u)=2sum_q (|q|-k)/( |q|^2+2k^2 ) |N_q(u)|^2,
+C4(u)=Q4(u)/(4k^2).                             (HCR6)
+```
+
+Differentiate <u,N(u)>=0 in each generated frequency direction to obtain
+the negative k term; the positive |q| term comes from the newly generated
+velocity. Every pressure-projected mode is retained. The factor in C4 uses
+the FOUR original heat legs, not a substituted heat equation for N.
+
+For every real solenoidal field in the lowest torus band, N has only
+|q|=sqrt(2) outputs. All twelve real basis directions and all their pairs
+are checked. Consequently
+
+```text
+Q4=(sqrt(2)-1)||N(u)||2^2/2>=0,
+```
+
+strictly when N!=0. A null cubic heat forecast therefore reactivates at
+first order on actual unforced histories. For
+U=(sin y,sin z,sin x), Q4(U)=3(sqrt(2)-1)/8>0. This does not assert an
+arbitrary number of later reactivations.
+
+The opposite sign also occurs in genuine three-dimensional data. Define
+
+```text
+V=(e1-4e2)sin(4x+y)+e3 sin(4x-y)+(e1/16)sin(4y+z).
+```
+
+All six modes have |k|^2=17 and frequency rank three. The checker finds
+Q4(V)<-1/4 and M(V)<38. Since C3(V)=0 and C4(V)=Q4(V)/68, the raw stock
+in HCR4 is negative at u0=128nu V. Its complete pressure jets have 8 and
+16 modes. This refutes positivity of that raw truncation, not the completed
+J_NF or an original-data allowance.
+
+Even a positive cubic square completion must pay its return. The stock
+J_square=M+C3/nu+C3^2/(nu^2M)>=3M/4 satisfies, at C3=0,
+J_square'+nuL=Q4/nu-nuL. This is positive at u0=4nu U while actual kinetic
+energy decreases. Zero allowance fails; a full-datum allowance is permitted.
+
+### The first next return depletes, and stronger parents reverse it
+
+Retain the same full source N(U) and consider the initial data
+W_epsilon=U+epsilon N(U). This is a family of data, not an asserted NS
+orbit. Every member has its own actual local unforced evolution. For these
+fully coupled parents the complete quintic is
+
+```text
+Q5(W_epsilon)=c1 epsilon+c3 epsilon^3,
+c1=(166-177sqrt(2)+11sqrt(5))/512<-1/10,
+c3=(-1073-335sqrt(5)+400sqrt(6)+1008sqrt(2))/19200. (HCR7)
+```
+
+Homogeneity bounds the polynomial's degree by five; spatial translation
+by (pi,pi,pi) makes it odd. Three exact positive samples determine all
+three possible odd coefficients; positive and negative half-samples
+independently check the resulting identity, whose fifth coefficient is zero.
+Opposite half-phases have identical initial spectral energies, Q4 and C4,
+but opposite C3 and Q5. Matching energy or quartic labels loses shared phase.
+
+For the actual solution from u0=A U, viscosity and full nonlinearity give
+
+```text
+Q5(u(t))=A^6 c1 t+o(t),
+C4(u(t))-C4(H_(nu t)u0)=A^6 c1 t^2/2+o(t^2)<0. (HCR8)
+```
+
+This is an identified local depletion of the next return at every finite
+A,nu>0, with evolving geometry and pressure. It compares a functional of
+the actual fluid with its heat forecast; it is not a global payment.
+
+Q5(W_1/2)<0, but Q5(W_3)>0. At u0=32nu W_3 the actual M' and
+Q5/nu^2-nuL are both positive. Therefore the COMPLETE unweighted bill in
+HCR5 is positive for EVERY Dstar>=0, including the coercive completion.
+At 32nu W_1/2 critical mass also grows, with the opposite next-return sign.
+Both full pressure-jet counts are [32,106], and their velocity time jets
+have [18,54,198] modes. Strict comparisons persist on short actual intervals
+by local existence and continuity. No subsequent Fourier closure, straight
+epsilon orbit, indefinitely renewed cascade or singularity is asserted.
+
+The physical mechanism must therefore control the history that changes
+those parent relationships, rather than assume that the favorable initial
+sign repeats. The initial resources grow with amplitude. These examples
+do not refute an original-data payment or the energy-discounted candidate.
+
+### Scaling and limits of the reduction
+
+Full physical doubling u_lambda=lambda u(lambda x,lambda^2t) retains the
+nonlinearity and all correction derivatives. On the fixed normalized
+torus, M,C3,C4 scale by lambda^3, while L,Q4,Q5 scale by lambda^5.
+This still contains full NS. Moreover, heat cancellation identities of
+this type also apply to other regular quadratic energy-conserving
+nonlinearities. They alone do not exclude Tao averaged dynamics.
+
+The surviving obligation is a new signed, original-data price for the
+complete physical return, including the changing parents and all spent
+resources. Appending another cancellation identity is not such a price.
+The arbitrary-data theorem on both domains remains open. No new Lean
+declarations, axioms or independent PDE review are claimed.
+
+    python3 lean/navier-stokes/labs/critical_heat_resolvent.py

@@ -380,6 +380,16 @@ critical term, or regularity. A high-frequency packet also increases the
 critical norm through transfers inside one band while its net band-energy
 influx is zero. The complete signed fine-history price remains open.
 
+The [critical heat-return test](labs/README.md#critical-heat-corrections-expose-the-next-physical-return)
+now retains exact joint phases through two nonlinear generations. Its heat
+corrections have finite critical bounds on both domains and give a coercive
+reserve with an explicit fifth-order bill. Actual cyclic histories initially
+deplete that next return; other fully coupled parents reverse its sign during
+critical-mass growth. The raw polynomial truncation can also lose positivity.
+These analytic results have exact pressure and Fourier checks. A complete
+original-data payment remains open; no arbitrary-data regularity or new Lean
+certificate is claimed.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
