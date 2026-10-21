@@ -2361,6 +2361,18 @@ This controls the added propagator parameter; the transported fine term is
 explicit and no complete conditional-covariance or determinant-ordering
 bound follows. The packet is `currentYangMillsAveragedGaussianNoise_packet`.
 
+The same module bounds the transported actual Maxwell data by the coarse
+bare propagator. At nonzero coarse covariant modes, the complete actual
+parameter satisfies `1/alpha<=D_J<=4/(3*alpha)+1/lambda_coarse`, with alpha
+chosen before volume, depth and every compatible unit background.
+The complete per-mode scalar gauge factor obeys
+`lambda/alpha^3<=F(D_J,d)<=lambda*(4/(3*alpha)+1/lambda)^3`.
+The algebraic bare inverse is zero at a zero covariant mode; the physical
+harmonic reference retains its separate exact factor. No harmonic Gaussian
+inverse or twisted-versus-reference product ordering is inferred. The
+long-range coarse Maxwell term stays explicit rather than being estimated
+by a volume-dependent supremum.
+
 [SU2WilsonAveragedPressure.lean](SU2WilsonAveragedPressure.lean) proves a
 finite-temperature lower bound for the actual normalized generated free
 energy. At the identity reference, the complete classical history costs at

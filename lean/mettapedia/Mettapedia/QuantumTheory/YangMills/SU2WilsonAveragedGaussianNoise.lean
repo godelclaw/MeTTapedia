@@ -15,11 +15,18 @@ Its exact spatial kernel has range one in the existing torus pseudometric.
 For every nonnegative eta its exponentially weighted row norm is at most
 `4*exp(eta)/(3*alpha)`, with constants preceding volume and depth.
 
-These statements concern the added diagonal propagator parameter. The
-transported fine propagator remains explicit. They do not bound the full
-conditional covariance, order the complete determinants, or control the
-nonlinear finite-temperature relative Haar entropy. The complex Gaussian
-covariance convention remains the one in `SU2WilsonAveragedPropagatorChain`.
+The transported fine Maxwell data are bounded by the coarse massless
+propagator. At nonzero covariant modes, the complete actual parameter lies
+between `1/alpha` and `4/(3*alpha) + 1/lambda_coarse`, with no loss in depth.
+The complete coarse scalar gauge factor has the corresponding cubic bounds.
+Algebraic inverse zero is used only as a bare zero-mode convention; the
+physical harmonic reference remains the separate exact calculation.
+
+These are diagonal propagator and per-mode scalar factor bounds. They do
+not order products over twisted characters, bound the full conditional
+covariance, or control nonlinear finite-temperature relative Haar entropy.
+The complex Gaussian covariance convention remains the one in
+`SU2WilsonAveragedPropagatorChain`.
 -/
 
 set_option autoImplicit false
@@ -513,5 +520,261 @@ theorem noiseKernel_weighted_row_le {α : ℝ} (hα : 0<α) {η : ℝ} (hη : 0�
       calc
         _≤(4/3)/α:=div_le_div_of_nonneg_right (noiseA_add_noiseB_le J) hα.le
         _=_:=by ring
+
+lemma propagatorStep_fiber_mono {n : ℕ} (α : ℝ) (ζ : Fin 4 → ℂ)
+    (D E : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4)
+    (hDE : ∀χ : CharFiber n ψ,D χ.val μ≤E χ.val μ) :
+    propagatorStep α ζ D ψ μ≤propagatorStep α ζ E ψ μ := by
+  unfold propagatorStep
+  apply add_le_add le_rfl
+  apply mul_le_mul_of_nonneg_left _ (by norm_num [Complex.le_def,Complex.div_re,Complex.div_im,Complex.normSq] : (0:ℂ)≤1/16)
+  exact sum_le_sum (fun χ _=>star_right_conjugate_le_conjugate (hDE χ) _)
+
+lemma propagatorStep_zero_constant_le {n : ℕ} {M : ℝ} (hM : 0≤M)
+    (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    propagatorStep 0 ζ (fun _ _=>(M:ℂ)) ψ μ≤(M/4:ℝ) := by
+  have he : (fun (_ : AddChar (Site 4 (doubleIndex n)) ℂ) (_ : Fin 4)=>(M:ℂ))=
+      affineProfile (M:ℂ) 0 ζ := by
+    funext χ ν
+    simp only [affineProfile,zero_mul,add_zero]
+  rw [he,propagatorStep_affine 0 ζ hζ]
+  simp only [Complex.ofReal_zero,inv_zero,zero_add,zero_div,add_zero,
+    affineProfile,phaseCos_eq_re]
+  have hnorm : ‖(ζ μ)^2*ψ (step μ)‖=1:=by rw [norm_mul,norm_pow,hζ,AddChar.norm_apply,one_pow,one_mul]
+  have hcos : ((ζ μ)^2*ψ (step μ)).re≤1 := (Complex.re_le_norm _).trans (le_of_eq hnorm)
+  have hr : 3*M/16+(M/16)*((ζ μ)^2*ψ (step μ)).re≤M/4 := by
+    have hm:=mul_le_mul_of_nonneg_left hcos (show 0≤M/16 by positivity)
+    linarith
+  exact_mod_cast hr
+
+lemma coarse_modeGradient_norm_le {n : ℕ} (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1)
+    (χ : AddChar (Site 4 (doubleIndex n)) ℂ) (μ : Fin 4) :
+    ‖modeGradient (fun ν=>(ζ ν)^2) (restrictChar χ) μ‖≤2*‖modeGradient ζ χ μ‖ := by
+  change ‖coarseGradient (restrictChar χ) ζ μ‖≤_
+  rw [coarseGradient_alias χ (restrictChar χ) rfl]
+  have he : (modeGradient ζ χ μ+1)^2-1=
+      (ζ μ*χ (step μ)+1)*modeGradient ζ χ μ := by unfold modeGradient;ring
+  rw [he,norm_mul]
+  have hn : ‖ζ μ*χ (step μ)+1‖≤2 := by
+    calc
+      _≤‖ζ μ*χ (step μ)‖+‖(1:ℂ)‖:=norm_add_le _ _
+      _=2:=by rw [norm_mul,hζ,AddChar.norm_apply,norm_one];norm_num
+  exact mul_le_mul_of_nonneg_right hn (norm_nonneg _)
+
+lemma coarse_modeLaplacian_re_le {n : ℕ} (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1)
+    (χ : AddChar (Site 4 (doubleIndex n)) ℂ) :
+    (modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re≤4*(modeLaplacian ζ χ).re := by
+  simp only [modeLaplacian_eq_normSum,Complex.ofReal_re]
+  rw [mul_sum]
+  apply sum_le_sum
+  intro μ _
+  have hn:=coarse_modeGradient_norm_le ζ hζ χ μ
+  have hs:=pow_le_pow_left₀ (norm_nonneg _) hn 2
+  nlinarith
+
+lemma modeLaplacian_eq_ofReal_re {n : ℕ} (ζ : Fin 4 → ℂ) (χ : AddChar (Site 4 n) ℂ) :
+    modeLaplacian ζ χ=((modeLaplacian ζ χ).re:ℂ) := by
+  simp only [modeLaplacian_eq_normSum,Complex.ofReal_re]
+
+lemma fine_barePropagator_le_coarse {n : ℕ} (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1)
+    (χ : AddChar (Site 4 (doubleIndex n)) ℂ)
+    (hd : modeGradient (fun ν=>(ζ ν)^2) (restrictChar χ)≠0) :
+    (modeLaplacian ζ χ)⁻¹≤4*(modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ))⁻¹ := by
+  have hc : 0<(modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re:=
+    (modeLaplacian_pos _ _ hd).1
+  have hl : (modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re/4≤
+      (modeLaplacian ζ χ).re := by
+    have h:=coarse_modeLaplacian_re_le ζ hζ χ
+    linarith
+  have hi:=one_div_le_one_div_of_le (show 0<(modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re/4 by positivity) hl
+  rw [modeLaplacian_eq_ofReal_re ζ χ,modeLaplacian_eq_ofReal_re (fun ν=>(ζ ν)^2) (restrictChar χ)]
+  have hh : (modeLaplacian ζ χ).re⁻¹≤4*(modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re⁻¹ := by
+    calc
+      _≤((modeLaplacian (fun ν=>(ζ ν)^2) (restrictChar χ)).re/4)⁻¹:=by
+        simpa only [one_div] using hi
+      _=_:=by rw [inv_div,div_eq_mul_inv]
+  exact_mod_cast hh
+
+lemma propagatorStep_zero_le_bare_of_ne_zero {n : ℕ} (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ)
+    (hD : ∀χ μ,D χ μ≤barePropagator ζ χ μ) (ψ : AddChar (Site 4 n) ℂ)
+    (hd : modeGradient (fun ν=>(ζ ν)^2) ψ≠0) (μ : Fin 4) :
+    propagatorStep 0 ζ D ψ μ≤barePropagator (fun ν=>(ζ ν)^2) ψ μ := by
+  have hc : 0<(modeLaplacian (fun ν=>(ζ ν)^2) ψ).re:=(modeLaplacian_pos _ _ hd).1
+  let M : ℝ:=4*(modeLaplacian (fun ν=>(ζ ν)^2) ψ).re⁻¹
+  have hM : 0≤M:=by dsimp only [M];positivity
+  calc
+    _≤propagatorStep 0 ζ (fun _ _=>(M:ℂ)) ψ μ := by
+      apply propagatorStep_fiber_mono
+      intro χ
+      refine (hD χ.val μ).trans ?_
+      have hf:=fine_barePropagator_le_coarse ζ hζ χ.val (by rw [χ.property];exact hd)
+      rw [χ.property] at hf
+      change (modeLaplacian ζ χ.val)⁻¹≤_
+      refine hf.trans_eq ?_
+      rw [modeLaplacian_eq_ofReal_re (fun ν=>(ζ ν)^2) ψ]
+      simp only [M,Complex.ofReal_mul,Complex.ofReal_ofNat,Complex.ofReal_inv]
+    _≤(M/4:ℝ):=propagatorStep_zero_constant_le hM ζ hζ ψ μ
+    _=barePropagator (fun ν=>(ζ ν)^2) ψ μ:=by
+      rw [barePropagator,modeLaplacian_eq_ofReal_re (fun ν=>(ζ ν)^2) ψ]
+      dsimp only [M]
+      push_cast
+      ring
+
+lemma rawSymbol_zero_of_coarse_gradient_zero {n : ℕ}
+    (ζ : Fin 4 → ℂ) (χ : AddChar (Site 4 (doubleIndex n)) ℂ)
+    (hc : coarseGradient (restrictChar χ) ζ=0) (hf : modeGradient ζ χ≠0) (μ : Fin 4) :
+    rawSymbol ζ χ μ=0 := by
+  obtain ⟨ν,hν⟩ : ∃ν,modeGradient ζ χ ν≠0 := by
+    by_contra! h
+    exact hf (funext h)
+  have h:=congrFun hc ν
+  rw [coarseGradient_alias χ (restrictChar χ) rfl,Pi.zero_apply] at h
+  have hh : modeGradient ζ χ ν*(modeGradient ζ χ ν+2)=0 := by
+    linear_combination h
+  have ha : modeGradient ζ χ ν+2=0:=(mul_eq_zero.mp hh).resolve_left hν
+  have hfactor : 1+ζ ν*χ (step ν)=0 := by
+    unfold modeGradient at ha
+    linear_combination ha
+  have hp : (∏ν : Fin 4,(1+ζ ν*χ (step ν)))=0:=prod_eq_zero (mem_univ ν) hfactor
+  rw [rawSymbol_character_product,hp]
+  ring
+
+lemma propagatorStep_zero_bare_at_zero_gradient {n : ℕ} (ζ : Fin 4 → ℂ)
+    (ψ : AddChar (Site 4 n) ℂ) (hc : modeGradient (fun ν=>(ζ ν)^2) ψ=0) (μ : Fin 4) :
+    propagatorStep 0 ζ (barePropagator ζ) ψ μ=0 := by
+  simp only [propagatorStep,Complex.ofReal_zero,inv_zero,zero_add]
+  suffices he : (∑χ : CharFiber n ψ,rawSymbol ζ χ.val μ*barePropagator ζ χ.val μ*
+      star (rawSymbol ζ χ.val μ))=0 by rw [he,mul_zero]
+  apply sum_eq_zero
+  intro χ _
+  by_cases hf : modeGradient ζ χ.val=0
+  · have hl : modeLaplacian ζ χ.val=0 := by simp only [modeLaplacian,hf,Pi.zero_apply,star_zero,mul_zero,sum_const_zero]
+    simp only [barePropagator,hl,inv_zero,mul_zero,zero_mul]
+  · have hcz : coarseGradient (restrictChar χ.val) ζ=0:=by
+      rw [χ.property,coarseGradient_eq_mode]
+      exact hc
+    rw [rawSymbol_zero_of_coarse_gradient_zero ζ χ.val hcz hf μ]
+    ring
+
+lemma propagatorStep_zero_le_bare {n : ℕ} (ζ : Fin 4 → ℂ) (hζ : ∀μ,‖ζ μ‖=1)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ)
+    (hD : ∀χ μ,D χ μ≤barePropagator ζ χ μ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    propagatorStep 0 ζ D ψ μ≤barePropagator (fun ν=>(ζ ν)^2) ψ μ := by
+  by_cases hc : modeGradient (fun ν=>(ζ ν)^2) ψ=0
+  · have hb : barePropagator (fun ν=>(ζ ν)^2) ψ μ=0 := by
+      simp only [barePropagator,modeLaplacian,hc,Pi.zero_apply,star_zero,mul_zero,sum_const_zero,inv_zero]
+    rw [hb]
+    calc
+      _≤propagatorStep 0 ζ (barePropagator ζ) ψ μ:=
+        propagatorStep_fiber_mono 0 ζ D (barePropagator ζ) ψ μ (fun χ=>hD χ.val μ)
+      _=0:=propagatorStep_zero_bare_at_zero_gradient ζ ψ hc μ
+  · exact propagatorStep_zero_le_bare_of_ne_zero ζ hζ D hD ψ hc μ
+
+lemma propagatorStep_zero_nonneg {n : ℕ} (ζ : Fin 4 → ℂ)
+    (D : AddChar (Site 4 (doubleIndex n)) ℂ → Fin 4 → ℂ)
+    (hD : ∀χ μ,0≤D χ μ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    0≤propagatorStep 0 ζ D ψ μ := by
+  simp only [propagatorStep,Complex.ofReal_zero,inv_zero,zero_add]
+  apply mul_nonneg (by norm_num [Complex.le_def,Complex.div_re,Complex.div_im,Complex.normSq] : (0:ℂ)≤1/16)
+  exact sum_nonneg (fun χ _=>star_right_conjugate_nonneg (hD χ.val μ) _)
+
+lemma diagonalFlow_zero_nonneg (n : ℕ) (u : ℕ → Fin 4 → ℂ) :
+    ∀j (D : AddChar (Site 4 (scaleIndex n (j+1))) ℂ → Fin 4 → ℂ),
+      (∀χ μ,0≤D χ μ) →∀ψ μ,0≤diagonalFlow n 0 u j D ψ μ := by
+  intro j
+  induction j with
+  | zero=>intro D hD;exact propagatorStep_zero_nonneg _ D hD
+  | succ j ih=>intro D hD;exact ih _ (propagatorStep_zero_nonneg _ D hD)
+
+lemma diagonalFlow_zero_le_bare (n : ℕ) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ) :
+    ∀j (D : AddChar (Site 4 (scaleIndex n (j+1))) ℂ → Fin 4 → ℂ),
+      (∀χ μ,D χ μ≤barePropagator (fun ν=>(u (j+1) ν)^2) χ μ) →
+      ∀ψ μ,diagonalFlow n 0 u j D ψ μ≤barePropagator (fun ν=>(u 0 ν)^2) ψ μ := by
+  have hz (k : ℕ) (μ : Fin 4) : ‖(u k μ)^2‖=1:=by rw [norm_pow,hunit,one_pow]
+  intro j
+  induction j with
+  | zero=>
+    intro D hD ψ μ
+    have h:=propagatorStep_zero_le_bare (fun ν=>(u 1 ν)^2) (hz 1) D hD ψ μ
+    rw [chargedPhase_compat u hu 0] at h
+    exact h
+  | succ j ih=>
+    intro D hD
+    apply ih
+    intro χ μ
+    have h:=propagatorStep_zero_le_bare (fun ν=>(u (j+2) ν)^2) (hz (j+2)) D hD χ μ
+    rw [chargedPhase_compat u hu (j+1)] at h
+    exact h
+
+lemma barePropagator_nonneg {n : ℕ} (ζ : Fin 4 → ℂ) (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    0≤barePropagator ζ ψ μ := by
+  unfold barePropagator
+  apply inv_nonneg.mpr
+  rw [modeLaplacian_eq_normSum]
+  exact Complex.zero_le_real.mpr (sum_nonneg (fun ν _=>sq_nonneg _))
+
+/-- The actual diagonal propagator parameter is bounded by uniform local
+noise plus the coarse massless propagator. At a zero covariant mode the
+bare inverse is the algebraic value zero; it is not a Gaussian inverse on
+the physical harmonic subspace. -/
+theorem diagonalFlow_bare_bounds (n : ℕ) {α : ℝ} (hα : 0<α) (u : ℕ → Fin 4 → ℂ)
+    (hunit : ∀k μ,‖u k μ‖=1) (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (j : ℕ)
+    (ψ : AddChar (Site 4 n) ℂ) (μ : Fin 4) :
+    (α:ℂ)⁻¹≤diagonalFlow n α u j
+        (barePropagator (fun ν=>(u (j+1) ν)^2)) ψ μ ∧
+      diagonalFlow n α u j (barePropagator (fun ν=>(u (j+1) ν)^2)) ψ μ≤
+        (4/3/α:ℝ)+(modeLaplacian (fun ν=>(u 0 ν)^2) ψ)⁻¹ := by
+  have hz (ν : Fin 4) : ‖(u 0 ν)^2‖=1:=by rw [norm_pow,hunit,one_pow]
+  have hn:=noiseProfile_bounds hα (j+1) (by omega) _ hz ψ μ
+  have hlow:=diagonalFlow_zero_nonneg n u j (barePropagator (fun ν=>(u (j+1) ν)^2))
+    (barePropagator_nonneg _) ψ μ
+  have hhigh:=diagonalFlow_zero_le_bare n u hunit hu j
+    (barePropagator (fun ν=>(u (j+1) ν)^2)) (fun _ _=>le_rfl) ψ μ
+  rw [diagonalFlow_noise_decomposition n α u hunit hu j]
+  simp only [Pi.add_apply]
+  constructor
+  · exact hn.1.trans (le_add_of_nonneg_right hlow)
+  · exact add_le_add hn.2 hhigh
+
+lemma modeDetFactor_mono (d D E : Fin 4 → ℂ)
+    (hD : ∀μ,0≤D μ) (hDE : ∀μ,D μ≤E μ) :
+    modeDetFactor d D≤modeDetFactor d E := by
+  unfold modeDetFactor
+  apply sum_le_sum
+  intro μ _
+  apply mul_le_mul_of_nonneg_left _ (star_mul_self_nonneg _)
+  exact prod_le_prod (fun ν _=>hD ν) (fun ν _=>hDE ν)
+
+lemma modeDetFactor_constant (d : Fin 4 → ℂ) (c : ℂ) :
+    modeDetFactor d (fun _=>c)=c^3*(∑μ : Fin 4,star (d μ)*d μ) := by
+  simp only [modeDetFactor,prod_const,card_erase_of_mem (mem_univ _),card_univ,Fintype.card_fin]
+  norm_num only [Nat.reduceSub]
+  rw [←sum_mul]
+  ring
+
+/-- Pointwise bounds on the complete coarse scalar gauge factor. They do
+not compare twisted and untwisted products over characters. -/
+theorem diagonalFlow_bare_factor_bounds (n : ℕ) {α : ℝ} (hα : 0<α)
+    (u : ℕ → Fin 4 → ℂ) (hunit : ∀k μ,‖u k μ‖=1)
+    (hu : ∀k μ,(u (k+1) μ)^2=u k μ) (j : ℕ) (ψ : AddChar (Site 4 n) ℂ) :
+    (α:ℂ)⁻¹^3*modeLaplacian (fun ν=>(u 0 ν)^2) ψ≤
+        modeDetFactor (modeGradient (fun ν=>(u 0 ν)^2) ψ)
+          (diagonalFlow n α u j (barePropagator (fun ν=>(u (j+1) ν)^2)) ψ) ∧
+      modeDetFactor (modeGradient (fun ν=>(u 0 ν)^2) ψ)
+          (diagonalFlow n α u j (barePropagator (fun ν=>(u (j+1) ν)^2)) ψ)≤
+        ((4/3/α:ℝ)+(modeLaplacian (fun ν=>(u 0 ν)^2) ψ)⁻¹)^3*
+          modeLaplacian (fun ν=>(u 0 ν)^2) ψ := by
+  have hb:=diagonalFlow_bare_bounds n hα u hunit hu j ψ
+  have ha : (0:ℂ)≤(α:ℂ)⁻¹:=(inv_pos.mpr (Complex.zero_lt_real.mpr hα)).le
+  have hlo:=modeDetFactor_mono (modeGradient (fun ν=>(u 0 ν)^2) ψ)
+    (fun _=>(α:ℂ)⁻¹) _ (fun _=>ha) (fun μ=>(hb μ).1)
+  have hhi:=modeDetFactor_mono (modeGradient (fun ν=>(u 0 ν)^2) ψ)
+    _ (fun _=>(4/3/α:ℝ)+(modeLaplacian (fun ν=>(u 0 ν)^2) ψ)⁻¹)
+    (fun μ=>ha.trans (hb μ).1) (fun μ=>(hb μ).2)
+  rw [modeDetFactor_constant] at hlo hhi
+  exact ⟨hlo,hhi⟩
 
 end Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianNoise
