@@ -86278,3 +86278,209 @@ periodic energy-normalization claim, unforced singularity, numerical
 PDE run, Lean declaration or new axiom is introduced.
 
     python3 lean/navier-stokes/labs/critical_cluster_composition.py
+
+
+## Complete separated critical interactions and one original parent clock
+
+The earlier complete separated-triad estimate (281)--(282) concerns
+enstrophy. Its transfer to the present critical observation needs a
+different cancellation. The argument below supplies that transfer and
+an all-prefix partial payment at arbitrary amplitude. It does not pay
+the entire critical history or establish arbitrary-data regularity.
+
+Use normalized period-2pi T3 or R3 with the unitary Fourier transform.
+Write `B(a,b)=P[(a.grad)b]`, `N(a)=-B(a,a)`, and retain the ORIGINAL
+reference `h=heat_(nu t)u0`, `V_t-nu Delta V+B(h,V)=0`, `V0=u0`.
+On every actual smooth unforced prefix, `e=u-V` obeys the full equation
+
+```text
+e_t-nu Delta e+B(V,e)+B(e,V)+B(e,e)=-r_V,
+r_V=B(V-h,V), e0=0, A_mem=B(e,V)+r_V.
+X=||Lambda^(1/2)e||2^2, Dc=||Lambda^(3/2)e||2^2,
+Nc(e)=<Lambda e,N(e)>.
+X'/2+nu Dc=Nc-<Lambda e,B(V,e)>-<Lambda e,B(e,V)>
+                                      -<Lambda e,r_V>.       (CS1)
+```
+
+The actual and reference kinetic energy inequalities give
+`||e||2<=B0=2sqrt(E0)`, `E0=||u0||2^2`, throughout every prefix.
+This does not assume an unforced kinetic energy law for `e`. The
+case `E0=0` gives `u=V=e=0` separately. All known parent clocks and the
+existing continuation implication retain their hypotheses.
+
+### Keep the full transport exchange
+
+For a triad `k+p+q=0`, put `a_k=e_hat(k)`, with `p` transporting,
+`q` advected and `k` the negative output. Insert a fixed real mask
+`chi` invariant under every permutation and simultaneous negation into
+the complete Fourier formula for `N`, including Leray pressure. Its
+critical work is
+
+```text
+T_chi=-(i gamma/2) integral chi (|k|-|q|)(a_p.q)(a_q.a_k),
+gamma=1 on T3, gamma=(2pi)^(-3/2) on R3.                    (CS2)
+```
+
+This is an exact identity: exchange `k,q` in the unsymmetrized work
+and use `a_p.k=-a_p.q`. No absolute value is taken before exchanging
+the roles. Pressure disappears from this pairing by solenoidality;
+the selected source still includes its full Leray projection. A mask
+keeping only one receiving role does not license this cancellation.
+
+Let `L<=P<=Q` be the three magnitudes. Since `Q<=2P`,
+`||k|-|q||<=|p|` and `|a_p.q|<=min(|k|,|q|)|a_p|`, the magnitude
+of the integrand without `gamma` is at most
+`L sqrt(PQ)|a_k||a_p||a_q|`. This includes each possible low role.
+
+Fix `0<delta<1/4` before the solution and set
+
+```text
+cD=sqrt(27) on T3; cD=1/(sqrt(10) pi) on R3,
+eta=[delta nu/(3 cD B0)]^(2/5), m(P)=eta P^(4/5),
+S={complete triads: 0<L<=P/2 and L<=m(P)}.
+                         |T_S|<=delta nu Dc.               (CS3)
+```
+
+To prove the bound, partition the positive majorant by its unique
+smallest slot. Each of the three parts is equal after renaming. On
+the part where `k` is smallest, use
+`sqrt(|p||q|)f(p)f(q)<=(|p|f(p)^2+|q|f(q)^2)/2`, `f=|e_hat|`.
+The `p,q` symmetry makes these contributions equal. For fixed `p`,
+enlarge the low-frequency region to `0<|k|<=m(|p|)`. Then
+
+```text
+gamma integral_(0<|k|<=M)|k| f(k)<=cD B0 M^(5/2),
+|T_S|<=3 cD B0 integral |p| f(p)^2 m(|p|)^(5/2)
+     =delta nu integral |p|^3 f(p)^2.
+```
+
+The first inequality is Cauchy--Schwarz. The torus lattice count is
+`#B_M<=27M^3` for `M>=1`, with no nonzero frequency for `M<1`.
+On R3 the squared constant is fixed by
+`(2pi)^(-3) integral_(|k|<=M)|k|^2 dk=M^5/(10pi^2)`.
+This proves summability with no scale-count or logarithmic loss and
+without applying a sharp projection to L-infinity. Symmetric truncation
+and dominated convergence justify the full sum or integral. The mask is
+fixed in time, so no moving-selector derivative is generated.
+
+On T3 its test is entirely rational, with `B2=B0^2`:
+`0<L2`, `4L2<=P2`, `59049 B2^2 L2^5<=(delta nu)^4 P2^4`.
+The new estimate does not establish optimality of its exponent or constant.
+For fixed period `ell`, replace the torus constant by
+`sqrt(27)(ell/(2pi))^(3/2)` and use its actual frequency lattice.
+Zero-mode triads have zero total critical work: zero receivers have no
+Lambda weight, zero advected roles no derivative, and a constant
+transporting mean acts by skew-advection. The actual remainder also has
+zero periodic mean because `u,V` retain the same original mean.
+
+### All bounded parent frequencies have one original clock
+
+Choose any `L0>0` from the original data, viscosity and horizon, and put
+
+```text
+P0=max(2L0,(3 cD B0/(delta nu))^(1/2)L0^(5/4)), R=2P0,
+C={complete triads: 0<L, P<=P0}\S, A=S disjoint-union C,
+c0=sqrt(27) on T3; c0=1/(sqrt(6) pi) on R3,
+C0=c0 B0^3 R^(7/2).                                       (CS4)
+```
+
+Every triad with `0<L<=L0` and `P>P0` belongs to `S`; thus `A` includes
+every interaction with any such bounded parent, retaining all its
+receiving roles. The remaining coarse set `C` has all frequencies at
+most `R`. Its full unsymmetrized work has bound
+
+```text
+|T_C|<=gamma R^2 integral_(|p|<=R) f(p)
+                                integral f(k)f(-p-k) dk dp
+     <=C0.
+integral_0^S T_A<=delta nu integral_0^S Dc+H C0, S<=H.       (CS5)
+```
+
+The inner integral is at most `B0^2`; the outer Fourier L1 bound uses
+`(2pi)^(-3)Vol(B_R)=R^3/(6pi^2)` on R3 and the same lattice count
+on T3. The period-`ell` constant changes as above. `HC0` is finite
+from original data and prescribed parameters, without observing the
+future solution or choosing its cutoff afterward.
+
+There is an explicit nonnegative partial reserve:
+
+```text
+Csep(t)=integral_0^t(delta nu Dc-T_S)>=0,
+Ccoarse(t)=integral_0^t(C0-T_C)>=0,
+Rpart(t)=(H-t)C0+Csep(t)+Ccoarse(t)>=0,
+Rpart(0)=HC0, Rpart'=delta nu Dc-T_A.                       (CS6)
+```
+
+Its signs follow from the proved pointwise bounds. It pays this selected
+bill through every return, irrespective of amplitude, evolving phases
+or geometry. At a seam carry the same fluid, original cutoffs, absolute
+time and accumulated signed credits. No fresh `HC0` is granted. This is
+a partial payment; it does not control the full continuation norm.
+
+### The exact unpaid history remains visible
+
+Take `delta=1/8`. With only `S` removed, `Ncore=Nc-T_S` gives the exact
+registered surplus
+
+```text
+Ccrit(S)=integral_0^S Nc-(nu/4)integral_0^S Dc
+        =integral_0^S Ncore-(nu/8)integral_0^S Dc-Csep(S).
+```
+
+The main original price `B_c0=(4E0/nu)integral_0^H U_V M_V` is unchanged
+and its arbitrary-history payment remains open. Its remaining obligation
+is precisely this last expression bounded by `B_c0` on every actual
+prefix. Discarding `Csep>=0` yields a stronger sufficient test; retaining
+the signed credit may help and does not permit spending it twice.
+
+With optional `C` also removed, `Nfine=Nc-T_S-T_C` gives
+`Ccrit=integral Nfine-(nu/8)integral Dc-Csep+t C0-Ccoarse`.
+An original bound `Bfine` for the remaining expression without `t C0`
+would yield the finite allowance `Bfine+HC0` in the existing first-order
+continuation implication. This optional augmentation is not a proof of
+the stricter registered price. Every nonzero fine triad has `P>P0`,
+`L>L0`, and `L>m(P)`. Both comparable scales and increasingly disparate
+but insufficiently separated fine scales remain. Their sustained
+production by already generated parents is the unpaid term.
+
+The mask is covariant under whole-space fixed-viscosity NS concentration:
+`B0` has degree `-1/2`, `eta` degree `1/5`, and `L0,P0` degree one;
+both integrated critical terms and `HC0` are invariant. The fixed-torus
+doubling test changes its original energy envelope and still retains the
+uncontrolled fine interactions. No complete problem disappears in either
+test. The already analysed forced candidate, with its finite uniform
+energy envelope, also obeys this partial payment while its total critical
+surplus is unbounded above. Its unpaid fine surplus must also be
+unbounded above. The remaining unforced proof needs momentum/history beyond
+energy and separated-scale cancellation. No automatic transfer to Tao
+averaged equations is asserted.
+
+The preceding actual unforced unit-energy clusters give a second precise
+test. At fixed `nu,H,L0`, all new cutoffs and `HC0` are fixed across that
+family. Since its full critical surplus is unbounded above, so is
+`integral Nfine-(nu/8)integral Dc-Csep-Ccoarse` across those actual prefixes.
+Thus an energy-only price for the remaining fine bill also fails, even
+with its favorable credits retained. The full original data differ across
+the family and their resources grow; the registered full-datum price
+still pays each constructed interval. No one-datum infinite renewal or
+unforced singularity follows from this consequence.
+
+`critical_separated_payment.py` compares complete projected sources with
+the independently symmetrized work, retains all generated outputs,
+checks the disjoint coarse/core partition and tests shared phase flips
+and a nonzero mean. Its three carriers cross empty, one and two selected
+triad regimes. Discarding high receiving roles produces both nonzero
+kinetic work and a commutator defect. The exact radical enclosures,
+6,320 triangle fixtures and radial constants use no floating-point sign
+decisions. These are finite algebra checks; the all-frequency and actual
+prefix statements are analytic, not new Lean certificates.
+
+The proof reuses the earlier selected-triad summation, with classical
+[Kato--Ponce commutator](https://doi.org/10.1002/cpa.3160410704) and
+[Eyink--Aluie](https://arxiv.org/abs/0909.2386),
+[Aluie--Eyink](https://arxiv.org/abs/0909.2451) scale-locality background.
+Those locality results retain their inertial-range hypotheses; they are
+not imported as arbitrary-data regularity estimates. No novelty claim or
+new formal dependency is made.
+
+    python3 lean/navier-stokes/labs/critical_separated_payment.py

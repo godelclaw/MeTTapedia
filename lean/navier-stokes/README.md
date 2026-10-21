@@ -606,6 +606,18 @@ This analytic result rejects an energy-only price for that functional,
 without constructing infinite renewal in one flow or proving global
 regularity. The finite Fourier and scalar checks are exact.
 
+The [critical separated-triad payment](labs/README.md#complete-separated-critical-interactions-and-one-original-parent-clock)
+pays a nonperturbative part of that history on every actual unforced
+prefix, on both domains. A permutation-invariant selector retains every
+receiving role. The critical commutator cancellation lets viscosity pay
+the sufficiently separated interactions, with no scale-count loss.
+One finite original clock also pays the remaining interactions involving
+any prescribed bounded parent frequency. The explicit partial reserve
+carries its signed credits across returns. Insufficiently separated fine
+interactions still require the arbitrary-history estimate; the stricter
+registered full-datum price is unchanged and unproved. These all-frequency
+and PDE implications are analytic, supported by exact finite checks.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
