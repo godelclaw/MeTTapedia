@@ -84580,3 +84580,306 @@ continuation connection are analytic, not newly Lean-certified. No full
 arbitrary-data payment is claimed.
 
     python3 lean/navier-stokes/labs/relative_pressure_renewal.py
+
+## Internal transport and an original-data advected reference
+
+[`advected_pressure_reference.py`](advected_pressure_reference.py) checks
+the finite coefficients behind an analytic counterexample to the proposed
+relative price
+
+```
+R_rel<=D_rel/2+Lambda0(F_rel+Z),
+T0=(M+H^(-1))^(-1), delta=T0^(-2), Lambda0=Gamma0+T0^(-1).
+```
+
+Its state and complete sources are those of the preceding section.
+The constants are unchanged. The periodic admissibility class requires
+zero mean, so a uniform Galilean drift would not itself be a counterexample
+in that class. The local `FourierGalilean` theorem already supplies the
+change-of-frame identity; no additional formal port is needed.
+
+### A mean-zero family with actual feedback
+
+On normalized `2pi T3`, set `nu=H=1`, take a sufficiently large finite
+integer `N`, and use
+
+```
+v(X,Y)=(-cos(3X)sin Y,3sin(3X)cos Y,0),
+u0_N=N sin y e_x+v(Nx,Ny).
+```
+
+Every datum is smooth, divergence-free and mean-zero. The full original
+norms obey
+
+```
+E0=N^2/2+5/2, Z0=(51/2)N^2,
+9N<=M<=17N, L<=65N^2,
+Lambda0<=300N[1+log(32N)].
+```
+
+The gradient lower bound occurs at the origin; the upper bounds sum all
+Fourier entries, including the slow shear. The actual planar solution has
+`b=C=D=0` throughout its smooth interval, hence
+
+```
+r=q-q_h, F_rel=T0^2||r||2^2/2,
+R_rel=T0^2<r,F_E+F_v-F_vh>, D_rel=(3/4)T0^2||grad r||2^2,
+F_E=-2tr(B^3)-2S:Hessp, F_v=-2sum_j tr((partial_jB)^2).
+```
+
+Pressure and the signed viscous trace remain. The slow shear is not
+prescribed to follow heat forever. Its second actual time derivative
+already differs from its heat forecast in the `sin y` amplitude by
+
+```
+C_N=(9/4)N(10N^2-1)(6N^2+1)/(100N^4+16N^2+1)>0,
+C_N/N ->27/20.
+```
+
+Complete NS pressure jets check the parent Fourier coefficient `-i C_N/2`:
+it is `-195i/148` at `N=2` and `-26433i/13192` at `N=3`. These checks
+retain every generated velocity and pressure mode. The formula also
+follows directly from the full planar vorticity flux.
+
+### Why the short-time approximation describes actual NS
+
+Write `epsilon=1/N`, `s=N^2t`, and use two-scale coordinates `(X,Y,eta)`.
+They describe the same physical two-dimensional flow, not an additional
+physical direction. Put
+
+```
+D_epsilon=(partial_X,partial_Y+epsilon partial_eta),
+U_epsilon=e^(-epsilon^2s)sin eta.
+```
+
+The full remainder `a` solves
+
+```
+a_s+P_epsilon[U_epsilon partial_Xa+epsilon a2 U_epsilon' e_x
+                         +epsilon(a.D_epsilon)a]=D_epsilon^2a,
+D_epsilon.a=0, a(0)=v(X,Y).
+```
+
+The projector has multiplier `I-xi tensor xi/|xi|^2`, where
+`xi=(kX,kY+epsilon k_eta)`, and uses the identity at `xi=0`.
+It is a contraction on every ordinary Sobolev space, uniformly in
+`epsilon`, and commutes with derivatives. Evaluation at
+`(X,Y,eta)=(Nx,Ny,y)` sends the wavevector to `Nxi`, so it commutes
+exactly with derivatives, products and projection, including aliases and
+kernel modes. The reconstructed field
+
+```
+u_N(x,y,t)=N e^(-t)sin y e_x+a(N^2t,Nx,Ny,y)
+```
+
+therefore satisfies the full unforced NS equation. All nonlinear modes
+and feedback remain in the remainder equation. Its limiting diffusion
+acts in the fast variables only; it is not ordinary three-dimensional
+diffusion.
+
+For fixed `0<=s<=1/100`, the limiting profile is explicit:
+`a0=e^(-10s)v(X-s sin eta,Y)`. For `m>=8`, the full projected equation
+has the uniform energy inequality
+`Y'<=C_m Y+C_m epsilon Y^2`, `Y=||a||H^m`.
+The transport principal parts are skew by incompressibility; their
+Sobolev commutators have uniform constants. Diffusion has a nonnegative
+energy sign even though it is degenerate in the slow direction.
+This gives existence on the fixed interval for sufficiently small
+`epsilon`, using Galerkin compactness and the usual higher-order tame
+estimates. No uniform unknown lifespan is assumed.
+
+To check convergence, use `a_ref=P_epsilon a0`. The only fast `X`
+frequencies of `a0` are `+/-3`, so
+
+```
+||(P_epsilon-I)a0||H^(m+1)
+       <=(epsilon/3)||partial_eta a0_2||H^(m+1).
+```
+
+Its residual in the full equation is `O(epsilon)` in `H^m`: the diffusion
+differs by `2epsilon partial_Ypartial_eta+epsilon^2 partial_eta^2`, the
+slow heat factor differs by `O(epsilon^2)`, and the other sources carry
+`epsilon`. The full difference energy estimate gives
+`||a-a0||H^m<=C epsilon` uniformly on this interval. Constants depend on
+the displayed explicit profile and fixed Sobolev constants. Near-resonant
+and generated zero modes remain in the actual equation; their control
+uses the projection contraction. Sobolev embedding gives the normalized
+physical derivative errors required below. This is an analytic PDE
+argument, not a finite-mode numerical evolution.
+
+### The strict price failure retains the joint phase
+
+Let `rho=e^(-10s)`, `theta=s sin eta` and `c=cos eta`. The normalized
+source `r/N^2` tends to
+
+```
+r_cell=-9rho^2[cos(6(X-theta))-cos(6X)],
+r_cross=18c rho cos Y[cos(3(X-theta))-cos(3X)].
+```
+
+The normalized viscous-source difference tends to `16r_cell`. Exact
+fast Fourier averages give respectively the squared norms
+`81rho^4(1-cos6theta)` and `162c^2rho^2(1-cos3theta)`. Cross terms
+vanish by distinct fast frequencies. The shared slow phase and parent
+gradient are still averaged jointly. Consequently
+
+```
+(R_rel-D_rel/2)/(T0^2N^6)
+ ->(405/2)e^(-40s)[A6-3e^(20s)B3],
+A6=mean_eta[1-cos(6s sin eta)],
+B3=mean_eta cos^2 eta[1-cos(3s sin eta)].
+```
+
+The actual Euler pressure term is lower order: `||B||infty=O(N)`,
+`||q||2=O(N^2)`, and the exact pressure multiplier gives
+`||Hessp||2<=||q||2`, hence its normalized pairing is `O(1/N)`.
+Fast/slow spatial averaging and the actual-solution approximation also
+have `O(1/N)` errors. No pressure or force derivatives are assumed bounded
+without proof.
+
+At `s=1/100`, elementary cosine and exponential bounds give the strict
+rational lower bound `8369649/100000000>2/25` for that limit. Meanwhile,
+actual planar enstrophy decreases, and for sufficiently large `N`
+
+```
+Lambda0(F_rel+Z)/(T0^2N^6)
+       <=8000000[1+log(32N)]/N ->0.
+```
+
+Thus the fixed price fails at an actual time `t=1/(100N^2)` for
+sufficiently large finite `N`, and continuity gives a positive interval.
+All approximation constants are fixed from the known profile before
+choosing `N`; an optimized numerical threshold is not supplied. This is
+an analytic actual-history counter supported by exact finite coefficients,
+not a claim that the checker certifies the PDE approximation in Lean.
+It refutes only the fixed pointwise price, not a signed integrated
+original-data allowance, infinite renewal or regularity.
+
+The same actual-solution bound gives
+`int_0^(1/(100N^2))||grad u||infty dt<=1/(5N)`. The corresponding
+vorticity-supremum cost also tends to zero. The failed price therefore
+charges displacement of fine structure while accumulated physical
+deformation is small. It does not exhibit dangerous stretching.
+
+This is the classical distinction between Eulerian displacement and
+material history. [Kraichnan's 1964 analysis](https://doi.org/10.1063/1.2746572)
+explains why convection of small scales by large scales can distort
+Eulerian descriptions. The present calculation applies that distinction
+to this specific deterministic price; it does not establish a turbulence
+closure or claim a new physical sweeping mechanism.
+
+### A transported reference with a complete original payment
+
+The detected cost measures displacement relative to a stationary heat
+reference. An original-data comparison that retains transport is
+
+```
+h=H_(nu t)u0,
+V_t+P[(h.grad)V]=nuDelta V, V(0)=u0, div V=0.
+```
+
+This linear Oseen system includes its constraint pressure. Smooth
+reference norms on every prescribed horizon have bounds from the
+original datum by projected linear Sobolev estimates. Since `div h=0`,
+
+```
+E_V'=-2nu Z_V,
+Z_V'+2nu||grad^2V||2^2<=2M Z_V,
+int_0^H||grad^2V||2^2<=Z0/(2nu)+M E0/(2nu^2).
+```
+
+This is a complete original-data reference payment, with no unknown
+actual future norm. Sobolev applied to `grad V` then pays
+`int||b_V||6^2`. On the torus `grad V` has zero mean; `b_V` need not.
+On the adversarial family, `V` and actual `u` have the same leading
+advected cell. The preceding argument shows that the normalized false
+thermal invoice disappears with this comparison.
+
+The comparison/remainder strategy is classical; see
+[Chemin--Gallagher, large periodic data](https://arxiv.org/abs/math/0508374).
+That paper's special-data theorem is not used as a proof of this
+particular counterexample or an arbitrary-data payment.
+
+### A pressure-only first feedback and a depleting next return
+
+The same Oseen comparison has an exact positive local test on the genuinely
+three-dimensional family `u0=A(sin y,sin z,sin x)`, for every finite
+nonzero amplitude `A` and every positive viscosity. More generally, for
+`u0=(a sin y,b sin z,c sin x)`, the first generated parent obeys
+
+```
+N(u0)=-P[(u0.grad)u0],
+(N(u0).grad)u0=abc grad(cos x cos y cos z).
+```
+
+It is entirely a pressure gradient. Projection therefore removes the
+first omitted advecting-parent feedback. Actual `u` and reference `V`
+have identical first and second velocity time derivatives at zero,
+although their pressure derivatives differ. At common amplitude `A`,
+`p'(0)-pi'(0)=-A^3 cos x cos y cos z`.
+The metric's `q_V=tr((grad V)^2)` is an algebraic comparison source;
+the Oseen constraint pressure instead satisfies
+`-Delta pi=tr((grad h)(grad V))`. They must not be identified.
+
+The first nonzero velocity difference is its third derivative,
+
+```
+e3=P[(P[(u0.grad)N(u0)]).grad u0]-2P[(N(u0).grad)N(u0)].
+```
+
+Viscous contributions to this difference cancel by the displayed pure
+gradient identity. At unit amplitude it has 28 modes per velocity
+component and squared L2 norm `15/32`. Complete NS pressure jets and
+original-data reference jets check this at positive viscosities `1`
+and `3/2`; amplitude homogeneity and the same cancellation give the
+stated full family.
+
+For the cubic stretching observation `g(v)=int curl(v).grad(v)curl(v)`,
+the exact directional derivative at the unit cyclic datum satisfies
+`Dg[u0][e3]=-3/8`. Taylor expansion of the actual smooth PDE histories
+therefore gives
+
+```
+g_NS(t)=(3/4)A^4 t+O(t^2)>0,
+g_NS(t)-g_V(t)=-(A^6/16)t^3+o(t^3)<0
+```
+
+on a short positive interval. Thus there is actual stretching, while
+the first nonzero hidden-parent correction depletes its original-data
+forecast. This is a local analytic result supported by exact full
+coefficients. The generated modes change the cyclic geometry; restarting
+this initial argument would discard their history. No arbitrary-horizon
+payment or new Lean certification is inferred.
+
+The actual difference `e=u-V` obeys exactly
+
+```
+e_t-nuDelta e+P[(u.grad)e]=-P[((u-h).grad)V], e(0)=0.
+```
+
+It retains the full nonlinear interaction `P[(e.grad)e]` after expanding
+`u=V+e`. The right side is correlated with the same actual fluid and
+known reference, rather than an independent force applied to `u`.
+Replacing `h` by unknown actual `u` would erase the remainder while
+losing the original-data reference estimates; that circular step is
+rejected. Torus doubling also retains the full uncontrolled equation.
+
+For the joint geometric stock, replacing the heat reference by `V`
+adds its known differential sources `G_b`, `G_C`, `G_q`. They satisfy
+
+```
+G_b=DPsi_V[Bcal_V,Ocal_V], G_C=DPhi_V[Bcal_V,Ocal_V],
+G_q=2tr(B_V Bcal_V),
+Bcal_V=-grad[(h.grad)V]-Hess pi, Ocal_V=-curl[(h.grad)V].
+```
+
+The relative `s`, `r`, `W` equations retain respectively `-G_b`,
+`-G_q` and `-T(G_C)+T0G_q`, in addition to all the earlier actual
+pressure, transport and signed covariance differences. These known
+reference terms have finite original-data costs. The actual source
+pressure `2T0<W,S:Hessp>` and nonlinear renewal payment remain **open**.
+This is a comparison device with a paid reference, not a completed
+arbitrary-data reserve or a reduction removing the nonlinear problem.
+No new Lean declarations or axioms are claimed.
+
+    python3 lean/navier-stokes/labs/advected_pressure_reference.py

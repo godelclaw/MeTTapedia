@@ -485,6 +485,32 @@ counterexample refutes neither an integrated original-data allowance nor
 regularity. These new field identities are analytic, with exact finite
 checks and no new Lean declarations.
 
+The [internal transport test](labs/README.md#internal-transport-and-an-original-data-advected-reference)
+also refutes the fixed price for the relative stock, on mean-zero actual
+periodic NS histories. A slow shear carries fine cellular geometry through
+a stationary heat reference. Vorticity stretching is zero, while the full
+nonlinearity still feeds back into the parent shear. A uniform two-scale
+energy argument connects the exact positive limiting invoice to actual
+solution prefixes. This is a failure of that price, not a singularity or
+a refutation of a finite integrated allowance.
+
+A linear Oseen reference retains transport by the original datum's heat
+flow and removes this leading false cost. Its full integrated gradient
+cost is paid by original energy, enstrophy, viscosity and initial maximum
+gradient. The actual nonlinear remainder and coupled pressure history
+remain open. The construction is a comparison device; its remainder
+retains the full nonlinear NS interaction. The new PDE arguments are
+analytic with exact finite checks, rather than new Lean certification.
+
+On the fully three-dimensional cyclic family, the same comparison gives
+a positive local geometric law at every finite amplitude and positive
+viscosity. The first missing parent feedback is a pressure gradient, so
+actual and reference velocity agree through their second time derivative.
+The first nonzero correction lowers actual cubic stretching by
+`A^6 t^3/16+o(t^3)` relative to the reference. Actual stretching is still
+positive. The generated geometry changes, and no repeated or arbitrary-
+horizon depletion follows from this initial comparison.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
