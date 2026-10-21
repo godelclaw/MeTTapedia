@@ -445,6 +445,20 @@ logarithmic gain to that energy-only kernel bound. The near-pressure and
 viscous histories remain open; the examples are finite actual bursts,
 not a composed infinite history or a counterexample to regularity.
 
+The [coupled directional-strain test](labs/README.md#directional-strain-pressure-cancellation-and-a-paid-lower-term)
+keeps the longitudinal and perpendicular components together. Its signed
+pressure work loses one derivative after integration by parts, while
+retaining changes in direction, normalization and boundary flux. The
+ordinary kinetic-energy law already pays its lower-order time integral
+on every actual unforced prefix. An exact three-dimensional example
+nevertheless makes this strain energy grow; a second example also has
+increasing enstrophy while kinetic energy decreases. Thus pressure cannot
+be absorbed by positive stretching damping and viscosity alone uniformly
+in amplitude. A finite original-data allowance remains possible. The
+full signed pressure-history estimate would control an explicit enstrophy
+continuation criterion, but that estimate is open. The PDE arguments are
+analytic, supported by rational Fourier enclosures, with no new Lean claims.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

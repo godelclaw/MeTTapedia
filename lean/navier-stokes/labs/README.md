@@ -84078,3 +84078,155 @@ there are no new Lean declarations, numerical flow runs or novelty
 claims for the classical identities and inherited pressure estimates.
 
     python3 lean/navier-stokes/labs/alignment_pressure_history.py
+
+## Directional strain: pressure cancellation and a paid lower term
+
+[`directional_parent_energy.py`](directional_parent_energy.py) tests the
+complete directional strain along actual unforced NS solutions. It keeps
+the two strain components in the preceding alignment calculation together.
+The material cancellation is classical; see
+[Galanti--Gibbon--Heritage](https://arxiv.org/abs/chao-dyn/9709003) and the
+existing `LocalMaterialStretching` formal identity. The regularized
+evolution, integrated estimates and local PDE intervals below are analytic.
+The checker certifies finite tensor/Fourier identities and rational sign
+enclosures. It supplies no new Lean theorem or arbitrary-data payment.
+
+Use an actual smooth divergence-free solution on R3 or a periodic torus,
+with its full pressure and viscosity `nu>0`. Fix `delta>0` from the original
+datum. Set
+
+```
+B=grad u, S=sym B, omega=curl u, H=Hess p, D_t=partial_t+u.grad,
+m=sqrt(|omega|^2+delta), n=omega/m, b=Bn=Sn, a=n.Sn,
+K=sum_j[|partial_jomega|^2/m^2-(omega.partial_jomega)^2/m^4]
+ =|grad n|^2+delta|grad m|^2/m^4>=0.
+```
+
+The physical spin annihilates its own curl. All expressions are regular
+at vorticity zeros. The quotient and full NS gradient equations give
+
+```
+(D_t-nu Delta)b=-a b-Hn+nu K b
+  +2nu B[(gradlog m.grad)n]-2nu sum_j(partial_jB)(partial_jn).
+```
+
+For `J=int|b|^2` and `G=int|grad b|^2`, retain the entire signed identity
+
+```
+(1/2)J'+nu G=R,
+R=P+nu int K|b|^2+2nu int b.B[(gradlog m.grad)n]
+     -2nu sum_j int b.(partial_jB)(partial_jn)-int a|b|^2,
+P=-int b.Hn=int[(div b)n+(b.grad)n].grad p,
+div b=sum_ij(partial_i n_j)(partial_j u_i).
+```
+
+The pressure cancellation removes one derivative in its integrated work.
+The remaining term has a sign. Constant regularized `n` cancels that
+work on the whole domain; constant **unit** direction alone does not make
+`n` constant. A local weight `eta` retains the additional pressure term
+`int(b.grad eta)(n.grad p)` and the energy flux
+`(1/2)int(partial_t eta+u.grad eta+nu Delta eta)|b|^2`. On R3, expanding
+cutoffs justify the whole-domain formula for the admitted smooth Sobolev
+prefixes. No local boundary contribution is discarded.
+
+There is an already paid part for arbitrary amplitudes and histories.
+Write `E=||u||_2^2` and `Z=||omega||_2^2=||grad u||_2^2`. Since `|n|<=1`,
+
+```
+J<=Z,  -d[E/(2nu)]/dt=Z>=J,  int_0^S J<=E0/(2nu).
+```
+
+This is the standard kinetic-energy bank, carried forward on every actual
+prefix. It pays a lower-order integral, not the full production `R`.
+Also `J(0)<=Z0`. Neither fact proves that `J` is monotone.
+
+An exact adversary on the normalized period-2pi torus uses
+
+```
+U=(cos z,sin z,0),
+V=(cos x sin z,0,cos x-sin x cos z), W=(sin y,0,0),
+u0=A[U+epsilon V+epsilon^2 W], delta=kappa A^2.
+```
+
+Every seed is divergence free, and at `(pi/2,0,0)` the full gradient
+determinant is `-A^3 epsilon^3`. The canonical pressure first variation is
+`sin x sin z+(1/5)cos x sin(2z)`. Keeping the full NS time derivative gives
+
+```
+(1/2)J'(0)=A^2 epsilon^2[
+  3A/(40(1+kappa))-nu(3+5kappa)/(4(1+kappa)^2)]+O(epsilon^3).
+```
+
+At `kappa=1`, the viscous coefficients are `-5/8` from the gradient,
+`+1/8` from `K`, and zero from the other two terms: total `-1/2`.
+For the explicit datum `A=16,nu=1,epsilon=10^-6,delta=256`, a rational
+enclosure gives
+
+```
+1/20 < [(1/2)J'(0)]/(A^2 epsilon^2) < 3/20.
+```
+
+This first calibration has zero initial global stretching and decreasing
+enstrophy. Growth of the auxiliary stock alone is not a positive physical
+stretching bill. A second variant replaces `V_y` by `-cos x cos z`.
+Its pressure coefficient is `11/80`, its stretching coefficient is `1/4`,
+and the full rate at `delta=A^2` is
+
+```
+(1/2)J'=A^3 epsilon^2(11/160)-nu A^2 epsilon^2(27/64)
+                                 +O(A^3epsilon^3+nu A^2epsilon^3).
+```
+
+For `epsilon=10^-6,nu=1,A=16/epsilon^2,delta=A^2`, exact enclosures give
+`J'(0)>0` and the actual `g=int omega.Somega>nu||Delta u||_2^2`, hence
+`Z'(0)>0`. In both examples `E'(0)=-2nu Z0<0`. Local smooth existence and
+continuity give actual forward intervals with these strict signs. Their
+lengths are not claimed uniform over amplitudes. These are finite bursts,
+not an infinite renewal construction or a singularity.
+
+Both initial velocities retain ten modes and their full NS tangents 34.
+The first pressure has 16 modes and the second 24. The energy derivative
+uses complete rational numerators with 265/831 and 375/981 modes respectively.
+Uniform reciprocal bounds and rational Fourier coefficient sums enclose
+their integrals; there is no grid-based sign decision or closed-mode ODE.
+For each fixed shape, pressure minus `int a_+|b|^2` is strictly positive
+and cubic in `A`. A universal quadratic viscosity price without an
+original-data remainder cannot absorb it. An allowance depending on the
+full initial datum or a signed later repayment is not refuted.
+
+The stock has a concrete analytic continuation consumer. A high/low
+vorticity split and `||S||_2^2=Z/2` give
+
+```
+g<=sqrt(2)||b||_6 ||omega||_(12/5)^2+sqrt(delta/2)Z,
+Z'+nu D2<=[2 S_D^(2/3)nu^(-1/3)||b||_6^(4/3)+sqrt(2delta)]Z,
+D2=||Delta u||_2^2.
+```
+
+Here `S_D` is the homogeneous R3 or mean-zero periodic **curl** Sobolev
+constant. A finite original bound `L_b` on `int_0^S||b||_6^2`, for every
+same-datum prefix `S<=H`, would yield
+
+```
+Z<=Z0 exp[sqrt(2delta)H+2 S_D^(2/3)nu^(-1/3)H^(1/3)L_b^(2/3)].
+```
+
+This fits the existing whole-space and periodic order-one continuation
+consumers. The new adapter is analytic, not newly Lean-certified.
+The specific unpaid history estimate is
+
+```
+int_0^S R<=theta nu int_0^S G+B0+C0 int_0^S J, 0<=theta<1,
+```
+
+with **one** finite original-data allowance `B0,C0` for the entire horizon.
+It would give `J(S)+2(1-theta)nu int G<=J0+2B0+C0E0/nu` and pay `L_b`.
+The periodic Sobolev conversion for `b` additionally retains its already
+paid `int J` term; `b` is not assumed to have zero mean. Constants defined
+by an uncontrolled future supremum, or reset at each burst, do not suffice.
+This signed estimate remains open. The finite-burst counterexamples
+refute free damping and bare-stock monotonicity, not full-datum payment
+or regularity. Altered nonlinearities retain their explicit force/curl
+residual; fixed-torus doubling retains the full NS problem.
+
+    python3 lean/navier-stokes/labs/directional_parent_energy.py
