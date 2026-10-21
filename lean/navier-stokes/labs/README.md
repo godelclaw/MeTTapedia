@@ -84230,3 +84230,239 @@ or regularity. Altered nonlinearities retain their explicit force/curl
 residual; fixed-torus doubling retains the full NS problem.
 
     python3 lean/navier-stokes/labs/directional_parent_energy.py
+
+## Joint pressure response and a reserve for original geometry
+
+[`directional_pressure_clock.py`](directional_pressure_clock.py) retains
+the pressure source and the directional response from the preceding
+calculation in one actual NS history. It supplies exact finite tensor,
+Fourier and Gaussian checks. The operator estimates, compact construction,
+physical payments and continuation adapter below are analytic arguments.
+No new Lean declaration or arbitrary-data regularity theorem is asserted.
+
+Use an actual smooth unforced solenoidal prefix, viscosity `nu>0`, on R3
+or normalized period-2pi T3. Fix `delta>0` from the original datum. Put
+
+```
+B=grad u, Hp=Hess p, omega=curl u, n=omega/sqrt(|omega|^2+delta),
+b=Bn=Sn, a=n.Sn, C=b tensor n, q=tr(B^2)=-Delta p,
+T(C)=-sum_ij partial_i partial_j(-Delta)^(-1)C_ij.
+```
+
+The periodic inverse removes its zero mode. Pressure duality gives
+`P=-int b.Hp n=int q T(C)`. Constant directional tensors cancel through
+`div u=0`; spatial changes remain. The regularized `n tensor n` is not
+generally idempotent. It suffices for this pressure observation, while
+the full signed fluid remains necessary for evolution.
+
+Let `h(t)=H_(nu t)u0`, with the original heat clock, and set
+`D=T(C[u])-T(C[h])`. The heated gradient and curl are evaluated jointly
+inside the nonlinear tensor. The second differential below is that of
+`Phi(B,omega)=Bomega tensor omega/(|omega|^2+delta)`.
+The material chain rule retains every mixed diffusion term:
+
+```
+(D_t-nu Delta)C=b tensor b-2aC-(Hp n)tensor n
+              -nu sum_j D2C[(partial_jB,partial_jomega)]^2.
+```
+
+The pressure return has a useful exact factorization. For the current
+directional field, define `Kp=Hess(-Delta)^(-1)` and
+
+```
+A_n q=-T[(Kp q n)tensor n]=Kp^*[(Kp q)(n tensor n)],
+int q A_n q=int |Hp n|^2,        0<=A_n<=I on scalar L2.
+```
+
+The nonzero-mode Hessian multiplier has Frobenius norm one. Thus `Kp`
+is an L2 isometry, and multiplication by `n tensor n` is a positive
+contraction. This bounds the gain for the **current** pressure source;
+it does not bound that source from initial data. The source itself obeys
+
+```
+(D_t-nu Delta)q=F_q,
+F_q=-2tr(B^3)-2 S:Hp-2nu sum_j tr((partial_jB)^2).
+```
+
+The final trace is signed, not a Frobenius square. Writing
+`(D_t-nu Delta)D=A_n q+F_D_rest`, the complete remainder is
+
+```
+F_D_rest=[u.grad,T]C-u.grad T(C[h])
+       +T[b tensor b-2aC-nu sum_j D2C_u+nu sum_j D2C_h].
+```
+
+The operator does not commute with material transport. Each Hessian uses
+its matching field and spatial derivatives. Pressure, shared phases and
+the heat normalization defect are retained.
+
+### A nonnegative joint candidate with a precise unpaid term
+
+For prescribed `H>0`, let `M=||grad u0||_F,infty` and fix
+
+```
+T0=(M+1/H)^(-1), W=D-T0 q,
+F=J/2+||W||_2^2/2, J=int|b|^2, G=int|grad b|^2.
+```
+
+Since `D(0)=0`, `||q0||_2^2<=M^2 Z0` and `J0<=Z0`, one has
+`0<=F(0)<=Z0` and `F>=J/2`. The L2 contraction of `T` also gives a
+complete lower-order payment on every actual prefix:
+
+```
+||T(C[u])||_2^2<=Z,  int_0^S ||D||_2^2<=2E0/nu,
+E0=||u0||_2^2, Z0=||curl u0||_2^2.
+```
+
+This uses the actual and original heat energy laws. It does not pay the
+critical pressure-source correlation. Keeping that correlation gives
+
+```
+F'+nu(G+||grad W||_2^2)+(T0/2)||Hp n||_2^2
+ <=V+<W,F_D_rest-T0 F_q>+(J+||D||_2^2)/T0.
+```
+
+Here `V` is the complete viscous/stretching production in the preceding
+directional-strain identity. The two pressure estimates are
+`-<b,Hp n><=(T0/4)||Hp n||^2+J/T0` and
+`<D,A_nq><=(T0/4)||Hp n||^2+||D||^2/T0`.
+They leave half the favorable pressure square. Their lower-order
+integrated price is at most `5E0/(2nu T0)`.
+
+The reference terms also have original-data bounds. Put
+
+```
+L=||grad^2u0||_F,infty, ell=(sqrt(Z0)/M)^(2/3),
+c_delta=1+2sqrt(2)M/sqrt(delta), L_t=min(L,M/sqrt(nu t)),
+Gamma(t)=16M[1+log_+(ell c_delta L_t/M)],
+c2=4sqrt(2)/sqrt(delta)+16M/delta.
+```
+
+At zero time use `L_t=L`; a zero-gradient datum has zero reference
+response separately. The heat estimate `||T(C[h(t)])||_infty<=Gamma(t)`
+has a finite nonincreasing original clock. Integration by parts pays
+`-<W,u.grad T(C[h])>` by `nu||grad W||^2/4` plus
+`Gamma(0)^2 E0H/nu`. The heat covariance costs `F/H` plus
+`nu H c2^2 L^2 Z0/4`. The latter follows from
+`int||nu T sum D2C_h||_2^2<=nu c2^2 L^2 Z0/2`.
+
+Thus the actual unpaid correlation is exactly
+
+```
+R_actual=V+<W,[u.grad,T]C+T[b tensor b-2aC-nu sum D2C_u]-T0 F_q>.
+```
+
+With `Diss=nuG+(3nu/4)||grad W||^2+(T0/2)||Hp n||^2`, the remaining
+target is one finite original-data `B_actual` and `theta<1` such that
+
+```
+int_0^S exp(-t/H)R_actual
+ <=theta int_0^S exp(-t/H)Diss+B_actual
+```
+
+for **every** actual same-datum prefix `S<=H`. This estimate is open.
+In particular the pressure term inside `F_q`, the transport commutator
+and the diffusion correlations have not been paid. The known account is
+bounded entirely by
+
+```
+Z0+5E0/(2nu T0)+Gamma(0)^2 E0H/nu+nu H c2^2 L^2 Z0/4.
+```
+
+A payment of the remaining signed term would bound `int G` and hence
+the preceding L6 directional-strain criterion and existing whole-space
+and periodic continuation consumers. Initial finiteness and a correct
+joint identity do not establish that payment.
+
+### Why the original heat clock is valid and needs more than a gradient cap
+
+The logarithmic estimate is a heat-kernel singular-integral bound. For
+`C[h]`, the sup norm is at most `M`, the L2 norm at most `sqrt(Z0)`,
+and its gradient at most `c_delta L_t`. Splitting
+`T=-int_0^infty Hess H_s ds` at `a<=b` gives respectively
+
+```
+4 c_delta L_t sqrt(a),   3M log(b/a),
+(32/3)sqrt(Z0)b^(-3/4).
+```
+
+The near and middle estimates periodize without increasing their L1
+kernel constants. The Hessian L2 kernel is bounded by `8s^(-7/4)` on
+both domains, including the normalized periodic convention. Choosing
+`b=ell^2`, `a=min(b,(M/(c_delta L_t))^2)` proves the stated safe constant 16.
+
+A uniform cap `||T(C[u])||_infty<=C(||grad u0||_op,infty+1/H)` does not
+hold. The exact periodic seed `U+V/2+W/4` from the preceding example,
+with `V_y=-cos x cos z`, has cubic mean
+`mean[(Bomega)tensor omega]=diag(0,0,1/16)`. Multiplying its periodic vector
+potential by a smooth cutoff and taking curl preserves a nonzero
+anisotropic moment on a sufficiently large cube.
+Choose next a large finite `delta`, then a far observation. The Newton
+quadrupole gives a compact translated seed with response `gamma_*>0` at zero.
+All these choices precede the number of scales.
+
+The disjoint data `sum_(j<N)rho^j V(x/rho^j)`, `rho=1/4`, have the same
+maximum initial gradient and uniformly bounded energy and enstrophy,
+while their response at zero is `N gamma_*`. A smaller affine solenoidal core
+can make the observation point have `q(0)>0` as well. An order-zero
+response adds exactly across these disjoint supports. Curvature grows
+geometrically, matching the logarithm in the original clock. Each finite
+datum gives an actual local unforced NS prefix; no common interval or
+infinite smooth datum is asserted. These are data scalings, not critical
+scalings of an entire NS solution with unchanged viscosity. This refutes
+the pointwise cap, **not** the integrated original-clock payment or a
+full-datum allowance.
+
+### Complete component payments and actual positive renewal
+
+The existing regularized
+[Qian account](https://www.numdam.org/item/10.1016/j.crma.2008.11.007.pdf)
+and pressure-source coercivity provide supporting complete payments:
+
+```
+R_Q=int(sqrt(|omega|^2+delta)-sqrt(delta))+E/(2sqrt(2)nu),
+R_Q'=-int mu,  |q|<=sqrt(6)J_Q<=sqrt(6)mu.
+```
+
+The finite-delta whole-space account uses `Z0/(2sqrt(delta))`, without
+an L1-vorticity assumption. The original pressure component
+`int q_actual T(C[h])` is paid on every prefix by the nonnegative
+`sqrt(6)Gamma(t)R_Q(t)`. The full interacting source remains present.
+
+The nonlinear `b tensor b` source has space-time L1 mass
+`int J<=E0/(2nu)`. With a fixed original delay `tau>0`, its old Duhamel
+response has sup norm at most `C_tau=K_D(nu tau)E0/(2nu)`, where
+`K_R3(s)=(4pi s)^(-3/2)` and `K_T3(s)=(1+sqrt(pi/s))^3`.
+Its pressure work and the original heat contribution are together paid
+by `sqrt(6)[Gamma(t)+C_tau]R_Q(t)`, with both coefficient weights allocated
+initially. The recent source and remaining coupled history are still open.
+The moving delay boundary retains
+`H_(nu tau)T[b(t-tau)tensor b(t-tau)]`; neither the history nor its account
+is restarted. Sending the delay to zero does not give a finite bound.
+
+Generated work can be positive immediately. For Taylor--Green data
+`u0=(sin x cos y cos z,-cos x sin y cos z,0)`, any `nu>0` and fixed
+`delta=2^20`, one has `D(0)=0` but
+
+```
+1/32 < delta*d[int q_actual D]/dt at t=0 < 1/16.
+```
+
+The exact large-delta coefficient is
+`25/512=33/512-1/64`: pressure-orientation return is positive and
+transport is favorable; the new `b tensor b` term contributes zero at
+this leading order. Complete rational Fourier numerator bounds certify
+the finite-delta sign. The full pressure has 12 modes and the two
+numerators 259/297; the third velocity component is generated by the full
+nonlinearity. Local existence and continuity give actual forward NS
+intervals with positive generated work. This is finite activation, not
+unbounded renewal or a singularity.
+
+All force terms remain outside the unforced payments: an added force
+contributes `DC[grad f,curl f]` and the Qian kinetic/curl work. If it is
+not solenoidal, the pressure source is also `q-div f`. Energy cancellation
+alone cannot remove these defects. Whole-space critical scaling preserves
+the costs; fixed-torus doubling retains the full NS problem. None of the
+component estimates or finite tests closes the remaining signed estimate.
+
+    python3 lean/navier-stokes/labs/directional_pressure_clock.py

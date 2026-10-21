@@ -459,6 +459,19 @@ full signed pressure-history estimate would control an explicit enstrophy
 continuation criterion, but that estimate is open. The PDE arguments are
 analytic, supported by rational Fourier enclosures, with no new Lean claims.
 
+The [joint pressure-response calculation](labs/README.md#joint-pressure-response-and-a-reserve-for-original-geometry)
+retains the evolving pressure source alongside the directional response.
+Their shared pressure term is a positive contraction, and a nonnegative
+joint stock absorbs the direct pressure work and its return together.
+The remaining debit is an explicit signed correlation of the actual
+pressure-source, transport and diffusion equations. Its arbitrary-data
+payment is open. Supporting estimates pay the original heat geometry
+and one delayed nonlinear source using finite original-data accounts.
+A compact family rules out a uniform response cap from the initial
+maximum gradient alone. An exact Taylor--Green calculation retains a
+positive generated return after favorable transport is subtracted.
+These arguments are analytic, with exact finite checks, not new Lean proofs.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
