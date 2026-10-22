@@ -630,6 +630,16 @@ but prescribes the unknown future velocity. The result is analytic;
 other stochastic lifts and Bellman supersolutions for actual compatible
 histories remain possible. The intrinsic fine-history price stays open.
 
+The [actual path-action test](labs/README.md#ordinary-tracer-path-action-is-not-coercive-for-the-fine-critical-cost)
+also rules out an energy/ordinary-action-only payment on actual unforced
+R3 histories. In the accepted unit-energy family, both relative path
+entropies against the original Oseen reference tend to zero while the
+remaining fine critical cost diverges, with prior credits retained.
+Thus bounded tracer-history observations do not supply the missing
+scale-sensitive estimate. Full-datum resources, deformation-sensitive
+stochastic representations and the registered critical price remain
+outside this exclusion. This corollary is analytic, not newly Lean-certified.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its

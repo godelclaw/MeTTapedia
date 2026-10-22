@@ -86675,3 +86675,137 @@ parabolic comparisons and strict path-entropy conclusions are analytic,
 not newly Lean-certified. No new axiom or formal dependency is introduced.
 
     python3 lean/navier-stokes/labs/current_bridge_obstruction.py
+
+
+## Ordinary tracer path action is not coercive for the fine critical cost
+
+The previous test concerned auxiliary entropy optimizers. The following
+corollary keeps actual unforced NS momentum throughout: ordinary tracer
+path entropy relative to the ORIGINAL Oseen reference still does not
+uniformly control the unpaid fine-scale cost. It reuses the
+[accepted actual whole-space family](#actual-unforced-critical-clusters-and-their-original-credit)
+and its proved prefix durations; no new PDE construction is needed.
+The corollary and its probabilistic implications are analytic, not new
+Lean-certified estimates or a new numerical experiment.
+
+### Both entropy directions are bounded by energy times elapsed time
+
+Fix `nu,H>0` and one smooth compactly supported initial label probability
+`m0` on R3, with `M0=||m0||_infty`. For an available smooth unforced
+prefix `u` on `[0,S]`, use its original heat field and reference
+`V_t-nu Delta V+B(h,V)=0`, `V(0)=u0`. Write `e=u-V` and
+`E0=||u0||2^2`. Let `P_u,P_V` be tracer path laws with these two drifts,
+the SAME initial probability `m0`, and diffusivity `sqrt(2nu)`.
+
+Each drift is bounded and Lipschitz on this available smooth prefix.
+Girsanov's entropy equality, with no initial-law term, gives
+
+```text
+D(P_u||P_V)=(1/(4nu)) integral m_u(t,x)|e(t,x)|^2 dx dt,
+D(P_V||P_u)=(1/(4nu)) integral m_V(t,x)|e(t,x)|^2 dx dt.   (PA1)
+```
+
+Here `m_u,m_V` are their separate actual sampler densities. The standard
+identity under uniqueness is recorded in
+[Leonard, Theorem 2.3](https://arxiv.org/abs/1101.3958).
+Both drifts are solenoidal, so each density maximum principle gives
+`m_u,m_V<=M0`. The TWO kinetic energy laws give `||e||2^2<=4E0`;
+there is no autonomous energy law asserted for `e`. Thus exactly
+
+```text
+max(D(P_u||P_V),D(P_V||P_u)) <= M0 E0 S/nu.              (PA2)
+```
+
+These are complete path-law entropies, not only endpoint discrepancies.
+There is no uniform probability on infinite-volume R3. Drift bounds
+need only hold for each actual smooth prefix; no bound on an unknown
+future lifespan is used.
+
+### The actual unpaid fine bill diverges while both actions vanish
+
+At fixed `nu,H`, the previously constructed actual unforced family has
+unit initial energy and fixed positive constants `c_seed,D_seed` with
+
+```text
+E0_n=1, 0<S_n<=D_seed/n^2<=H,
+Ccrit_n(S_n)>=n c_seed/2,
+D_seed=4 S_seed/E_seed^2.                              (PA3)
+```
+
+Every member retains its own exact ORIGINAL `h_n,V_n`. This is the
+accepted finite-composition and whole-space energy-normalization result,
+including full pressure and finite-separation cross terms. It is not
+another family, an abstract energy ledger or a one-datum infinite cycle.
+
+Fix `L0>0` and the complete separated/coarse selector with `delta=1/8`.
+Its constants are uniform across these data because `E0=1`. Keep BOTH
+nonnegative accumulated credits `Csep,Ccoarse`. The exact remaining
+fine expression from the earlier partial payment is
+
+```text
+Ffine_n(S)=integral Nfine-(nu/8)integral Dc-Csep-Ccoarse
+          =Ccrit_n(S)-S C0.
+Ffine_n(S_n)>=n c_seed/2-C0 D_seed/n^2 -> infinity.       (PA4)
+```
+
+The viscous shares are not spent twice, and no favorable credit has
+been dropped. Meanwhile (PA2) gives
+
+```text
+max(D(P_u_n||P_V_n),D(P_V_n||P_u_n))
+                  <=K_seed/n^2 ->0, K_seed=M0 D_seed/nu. (PA5)
+```
+
+Consequently no uniform fine-cost bound using only these fixed energy,
+viscosity, horizon, cutoff and sampler constants and the two ordinary
+actions can be locally bounded at the zero action pair. In particular,
+a finite energy-only allowance plus fixed multiples of those actions
+fails on actual unforced histories. A price using the full original
+datum is outside this exclusion: the registered `B_c0` grows with this
+family and pays all its constructed subprefixes. Neither that price nor
+global regularity is refuted.
+
+### Complete bounded history observations do not repair coercivity
+
+With `TV(P,Q)=sup_A|P(A)-Q(A)|`, Pinsker gives `2TV^2<=D`. Hence
+
+```text
+TV(P_u_n,P_V_n)<=sqrt(K_seed/2)/n,
+|E_(P_u_n) A-E_(P_V_n) A|<=sqrt(2K_seed)/n for |A|<=1.    (PA6)
+```
+
+These include all bounded measurable observers of the full available
+path. The reference law changes with the full original datum; there is
+no claimed convergence to one common fixed reference. Variable prefixes
+can be placed in `C([0,H],R3)` by holding paths constant after `S_n`.
+The stopping injection and restriction are measurable inverses on the
+image, so this embedding preserves relative entropy. The constant tails
+do not assert actual fluid continuation past `S_n`.
+
+Any fixed finite number `q` of independently driven tracers has exactly
+`q` times the entropy; the TV upper bound becomes `sqrt(q K_seed/2)/n`.
+Any SAME measurable summary or Markov kernel applied to a pair contracts
+entropy and TV. The standard product, contraction and Pinsker results
+are in [van Erven--Harremoes, Theorems 9, 28, 31](https://arxiv.org/abs/1206.2459),
+with their doubled total-variation convention converted above.
+
+The entropy bound is uniform over samplers with the same density upper
+bound `M0`, including translations or a datum-dependent choice for each
+pair of laws. Moving a bounded-width sampler toward the event therefore
+does not remove this obstruction. A concentrating sampler with growing
+`M0` retains an additional original-data resource.
+
+This does not control common-noise stochastic maps, deformation
+Jacobians, unbounded derivative observations, concentrating label
+samplers or a growing number of tracers. It rules out ordinary averaged
+path action as the missing coercive resource, even after the histories
+are physically identified. Stronger scale-sensitive reconstruction and
+an original-data payment still require proof. An exact boundary summary
+may retain that information; ordinary entropy nearness alone cannot
+supply its quantitative stretching bound.
+
+The result is confined to R3; it makes no unit-energy fixed-torus claim,
+no BKM additivity claim and no unforced singularity construction. All
+full data differ with `n`. Existing formal continuation consumers and
+conditional robust-CIV results are unchanged. No new axiom, formal
+dependency, public checker or solver is introduced.
