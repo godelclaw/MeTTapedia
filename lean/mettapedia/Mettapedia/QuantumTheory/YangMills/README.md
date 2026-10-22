@@ -2652,6 +2652,15 @@ and strictly positive response exist before quantifying over volume.
 Removing the selected chart restriction pays the actual Haar bad-region
 probability, with response error `(4*s+24*s^2)*P(bad)`, `s=alpha*beta`.
 The packet is `currentYangMillsAveragedRegionalResponse_packet`.
+
+The explicit joint-chart threshold is at least `17^j`.
+`depth_le_log_of_regionalResponseBeta_le` consequently bounds every
+regionally certified depth by `log(beta)/log(17)`. For any `c>0`,
+`not_regionalResponseBeta_le_of_linear_depth` rules out satisfying this
+threshold at `j>=c*beta` once `beta>1/c^2`. This limits the existing
+whole-history chart certificate; it does not prove an instability of the
+averaged kernel or of its depth-uniform generated conditional Gaussian gap.
+
 The identity restriction can be localized to the interaction collar.
 `frozenFreeEnergy_collar` identifies the full relative partition ratios
 for two exteriors matching on that collar whenever the region contains

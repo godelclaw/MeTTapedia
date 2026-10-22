@@ -712,6 +712,18 @@ def regionalResponseBeta (α : ℝ) (j : ℕ) : ℝ:=max (jointBeta α j)
   (max (regionalBadThreshold α j)
     (max 1 (8*(8*α+48*α^2)/((regionalBadRate α j/2)^2*localHistoryCoercivity α))))
 
+/-- The regional Haar-response threshold inherits the logarithmic depth range. -/
+theorem depth_le_log_of_regionalResponseBeta_le {α β : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : regionalResponseBeta α j≤β) : (j:ℝ)≤Real.log β/Real.log 17 :=
+  depth_le_log_of_jointBeta_le hα j ((le_max_left _ _).trans hβ)
+
+/-- No positive linear-in-beta depth range satisfies this regional threshold. -/
+theorem not_regionalResponseBeta_le_of_linear_depth {α c β : ℝ}
+    (hα : 0<α) (hc : 0<c) (j : ℕ) (hβ : 1/c^2<β) (hj : c*β≤(j:ℝ)) :
+    ¬regionalResponseBeta α j≤β := by
+  intro h
+  exact not_jointBeta_le_of_linear_depth hα hc j hβ hj ((le_max_left _ _).trans h)
+
 theorem regional_bad_tail {α : ℝ} (hα : 0<α) (j : ℕ)
     {β : ℝ} (hβ : regionalResponseBeta α j≤β) (n : ℕ)
     (S : Finset (NoiseIndex n j)) (hS : S.Nonempty) (hScard : S.card≤34)

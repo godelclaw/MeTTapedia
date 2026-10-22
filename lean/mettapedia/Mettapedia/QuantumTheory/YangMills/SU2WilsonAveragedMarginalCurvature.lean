@@ -30,6 +30,10 @@ before depth. The chart normalizer and every generated interaction remain.
 This module does not remove the chart restriction. Full regional Haar
 integration, with its specified exterior, is treated in
 `SU2WilsonAveragedRegionalResponse`.
+
+The explicit chart threshold is at least 17^j. Its admissible depth is
+therefore at most log(beta)/log(17); a positive linear-in-beta horizon
+requires an estimate beyond this whole-history chart certificate.
 -/
 
 set_option autoImplicit false
@@ -602,6 +606,81 @@ lemma jointBeta_pos {α : ℝ} (hα : 0<α) (j : ℕ) : 0<jointBeta α j := by
   have hδ:=jointInnerRate_pos hα j
   unfold jointBeta
   positivity
+
+lemma jointInnerRate_le_fixedNoiseRate {α : ℝ} (hα : 0<α) (j : ℕ) :
+    jointInnerRate α j≤fixedNoiseRate α j := by
+  have hκ:=localHistoryCoercivity_pos hα
+  have hc:=fixedNoiseRate_pos hα j
+  have hγ:=fixedClassicalHessianRate_pos hα j
+  have hπ : (4:ℝ)≤Real.pi^2:=by nlinarith [Real.two_le_pi]
+  have hγc : fixedClassicalHessianRate α j≤fixedNoiseRate α j := by
+    unfold fixedClassicalHessianRate
+    apply (div_le_iff₀ (sq_pos_of_pos Real.pi_pos)).mpr
+    nlinarith only [hπ,hc]
+  have hδγ : jointInnerRate α j≤fixedClassicalHessianRate α j := by
+    unfold jointInnerRate
+    apply (div_le_iff₀ (by positivity : (0:ℝ)<4*(α+localHistoryCoercivity α))).mpr
+    have hκle : localHistoryCoercivity α≤4*(α+localHistoryCoercivity α):=by linarith
+    nlinarith only [mul_le_mul_of_nonneg_right hκle hγ.le]
+  exact hδγ.trans hγc
+
+/-- The present joint logarithmic-chart threshold grows at least geometrically. -/
+lemma pow_le_jointBeta {α : ℝ} (hα : 0<α) (j : ℕ) :
+    (17:ℝ)^j≤jointBeta α j := by
+  let P:=fixedNoiseFactor α j*(SU2WilsonAveragedEntropy.curvatureAmplification α j+1)
+  have hF:=fixedNoiseFactor_pos hα j
+  have hA:=SU2WilsonAveragedEntropy.curvatureAmplification_pos hα j
+  have hP : 0<P:=by dsimp only [P];positivity
+  have hpow : (17:ℝ)^j≤fixedNoiseFactor α j := by
+    unfold fixedNoiseFactor
+    have hq : 0≤32/α:=by positivity
+    have hc : (1:ℝ)≤2*(65536+32/α):=by linarith only [hq]
+    simpa only [one_mul] using mul_le_mul_of_nonneg_right hc (by positivity : (0:ℝ)≤17^j)
+  have hFP : fixedNoiseFactor α j≤P := by
+    dsimp only [P]
+    nlinarith only [mul_nonneg hF.le hA.le]
+  have hδ:=jointInnerRate_pos hα j
+  have hδP : jointInnerRate α j*P≤1 := by
+    have hh:=mul_le_mul_of_nonneg_right (jointInnerRate_le_fixedNoiseRate hα j) hP.le
+    have he : fixedNoiseRate α j*P=1 := by
+      change P⁻¹*P=1
+      exact inv_mul_cancel₀ hP.ne'
+    rwa [he] at hh
+  have hPB : P≤jointBeta α j := by
+    unfold jointBeta
+    apply (le_div_iff₀ hδ).mpr
+    have he:=Real.exp_pos (2:ℝ)
+    nlinarith only [hδP,he]
+  exact hpow.trans (hFP.trans hPB)
+
+/-- A depth certified by this threshold is at most logarithmic in beta. -/
+theorem depth_le_log_of_jointBeta_le {α β : ℝ} (hα : 0<α) (j : ℕ)
+    (hβ : jointBeta α j≤β) : (j:ℝ)≤Real.log β/Real.log 17 := by
+  have hp : 0<(17:ℝ)^j:=by positivity
+  have hl:=Real.log_le_log hp ((pow_le_jointBeta hα j).trans hβ)
+  rw [Real.log_pow] at hl
+  exact (le_div_iff₀ (Real.log_pos (by norm_num : (1:ℝ)<17))).mpr hl
+
+private lemma succ_sq_le_seventeen_pow (j : ℕ) : ((j:ℝ)+1)^2≤(17:ℝ)^j := by
+  induction j with
+  | zero=>norm_num
+  | succ j ih=>
+    rw [Nat.cast_add,Nat.cast_one,pow_succ (17:ℝ) j]
+    nlinarith only [ih,(Nat.cast_nonneg j : (0:ℝ)≤(j:ℝ))]
+
+/-- This threshold cannot certify a positive linear-in-beta depth horizon.
+This is a restriction of the certificate, not a bound on the actual kernel. -/
+theorem not_jointBeta_le_of_linear_depth {α c β : ℝ} (hα : 0<α) (hc : 0<c)
+    (j : ℕ) (hβ : 1/c^2<β) (hj : c*β≤(j:ℝ)) : ¬jointBeta α j≤β := by
+  intro hcert
+  have hβpos : 0<β:=(jointBeta_pos hα j).trans_le hcert
+  have hsq : (j:ℝ)^2≤β := by
+    have hh:=(succ_sq_le_seventeen_pow j).trans ((pow_le_jointBeta hα j).trans hcert)
+    nlinarith only [hh,(Nat.cast_nonneg j : (0:ℝ)≤(j:ℝ))]
+  have hmul:=mul_le_mul hj hj (mul_nonneg hc.le hβpos.le) (Nat.cast_nonneg j : (0:ℝ)≤(j:ℝ))
+  have hbig : (1:ℝ)<β*c^2:=(div_lt_iff₀ (sq_pos_of_pos hc)).mp hβ
+  have hstrict:=mul_lt_mul_of_pos_right hbig hβpos
+  nlinarith only [hsq,hmul,hstrict]
 
 theorem jointLogHamiltonian_hessian_gap {α : ℝ} (hα : 0<α) (j : ℕ)
     {β : ℝ} (hβ : jointBeta α j≤β)
