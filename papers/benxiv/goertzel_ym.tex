@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{22 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2721,13 +2721,91 @@ requires the genuine Gaussian precision relation between $L$ and $b$,
 spatial bounds on the influence directions, and local nonlinear residual
 and bad-region estimates. No such estimate follows from integration by parts alone.
 
+\paragraph{Actual marginals before score comparison.}
+The Gaussian reference uses independent background-link coordinates, whereas
+\eqref{eq:averaged-full-haar-ibp} uses a parent-relative history chart.
+\ymlean{SU2WilsonAveragedRelativeEntropy} supplies the independent chart
+at every actual retained field $V$, with a fixed compatible flat reference
+family $B$. Split any finite set of its coordinates into selected $a$ and
+complementary $b$, and write $H_V^B(a,b)$ for the actual history cost.
+Let $\nu_0$ be the full complementary product Haar law in logarithmic
+coordinates. The exact selected density and action are
+\[
+ F_S(a)=\int e^{-H_V^B(a,b)}\,d\nu_0(b),\qquad
+ U_S=-\log F_S,\qquad W_S=F_S J_S,
+\]
+where $J_S$ is the selected Haar Jacobian. All complementary fields are
+integrated without a small-exterior premise, and
+$\int_{\mathcal D_S}W_S=\mathrm{relativeDensity}(V)$, with the original
+generated partition unchanged. The marginal factor $F_S$ is positive and $C^2$.
+The actual conditional law is
+$d\nu_a=F_S(a)^{-1}e^{-H_V^B(a,b)}d\nu_0(b)$. For all selected directions
+$u,v$, the checked mixed Hessian is
+\begin{equation}\label{eq:averaged-current-marginal-hessian}
+ D^2U_S(a)[u,v]
+ =\mathbb E_{\nu_a}D^2H_V^B[(u,0),(v,0)]
+  -\operatorname{Cov}_{\nu_a}
+       (D_{(u,0)}H_V^B,D_{(v,0)}H_V^B).
+\end{equation}
+The Jacobian stays in $W_S$, separately from this action.
+
+Let $\mu$ be the actual normalized selected law, $L,M$ real affine
+sources, and $b$ a constant selected direction. Define
+\[
+ e_{b,L}(g)=Z^{-1}\int_{\mathcal D_S}
+        g(-D_bW_S-LW_S),\qquad Z=\int_{\mathcal D_S}W_S.
+\]
+The weighted residual has the exact decomposition
+$-D_bW_S-LW_S=W_S(D_bU_S-L)-F_SD_bJ_S$; it needs no division by a
+vanishing Haar Jacobian. First-order integration by parts gives
+$\mathbb E_\mu[Lg]=\mathbb E_\mu[D_bg]-e_{b,L}(g)$.
+Put $t=D_bM$, the linear part of the affine source evaluated at $b$,
+and abbreviate $e=e_{b,L}$. The checked fourth-moment identity implies
+\begin{equation}\label{eq:averaged-current-square-covariance}
+ \operatorname{Cov}_\mu(L^2,M^2)
+ =2t^2+\mathbb E_\mu[M^2]e(L)-2t e(M)-e(LM^2).
+\end{equation}
+An additional retained shift $c$ contributes exactly
+\[
+ \operatorname{Cov}_\mu((L+c)^2,M^2)-\operatorname{Cov}_\mu(L^2,M^2)
+ =2c\{2t\mathbb E_\mu M-e(M^2)+\mathbb E_\mu[M^2]e(1)\}.
+\]
+No actual mean is set to zero. If, for positive $\beta$,
+\[
+ \mathbb E_\mu M^2\leq M_2/\beta,\quad |t|\leq K/\beta,\quad
+ |e(L)|\leq E_{2,L}/\beta^2,\quad |e(M)|\leq E_{2,M}/\beta^2,\quad
+ |e(LM^2)|\leq E_4/\beta^3,
+\]
+then the formal comparison gives
+\begin{equation}\label{eq:averaged-current-scaled-error}
+ \frac{\beta^2}{4}
+ \left|\operatorname{Cov}_\mu(L^2,M^2)-2t^2\right|
+ \leq\frac{M_2E_{2,L}+2KE_{2,M}+E_4}{4\beta}.
+\end{equation}
+These residual bounds are hypotheses of the reduction, not new nonlinear
+estimates. Their spatial versions, the correctly matched running reference
+coupling and holonomy interaction, and the nonlinear remainder relating
+affine coordinates to the original Wilson marks remain required.
+
+Complementary integration must precede absolute residual bounds. An exact
+two-coordinate calibration illustrates this: for precision
+$\left(\begin{smallmatrix}2&1\\1&2\end{smallmatrix}\right)$ at inverse
+coupling $\beta$, source $L=x$ and direction $(2/(3\beta),0)$, the joint
+score residual divided by density is $r=(x+2y)/3$. The Schur marginal has
+precision $3/2$ and zero residual, since $\mathbb E[y\mid x]=-x/2$.
+Nevertheless $\mathbb E|xr|=4\sqrt3/(9\pi\beta)>0$.
+This closed-form Gaussian calibration was independently checked by exact
+symbolic integration; it is not a nonlinear Yang--Mills estimate. It rules
+out charging the absolute joint residual as though it were the marginal
+comparison error, even at the exact Gaussian reference.
+
 \paragraph{A Gaussian warning about identity-reference entropy.}
 On the coarse torus of side three, set $V_0=e^{\mathbf i\pi/6}$ and
 $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2762,7 +2840,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2780,7 +2858,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3852,7 +3930,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4548,7 +4626,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4950,7 +5028,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/50e8acaf1c763c0334860d74d12794b5243e17a5/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{50e8acaf1}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/60133343ce45a1e6e87cf9f2592142d731ad8a0b/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{60133343c}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4984,7 +5062,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -5140,7 +5218,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5430,6 +5508,16 @@ actual full-Haar law, every kernel denominator and the direct action
 contact term, for every real coupling at each finite geometry. It supplies
 an exact moment criterion and a necessary quadratic inequality, not a
 positive susceptibility estimate or a finite-temperature barrier.
+Its independent-reference extension proves
+\path{relativeDensity_eq_freeReferenceIntegral},
+\path{integral_freeMarginalWeight}, \path{freeMarginalCost_hessian},
+\path{freeMarginalSteinResidual_eq},
+\path{freeMarginalStein_shift_square_covariance} and
+\path{freeMarginalStein_square_error_scaled}.
+These integrate the full complementary Haar law before score comparison,
+retain the selected Jacobian and actual means, and give the conditional
+error reduction in \eqref{eq:averaged-current-scaled-error}. The nonlinear
+residual scales and original physical-mark identification remain unpaid.
 \ymlean{SU2WilsonAveragedThermalHistory} proves
 \path{energy_exponential_moment_le}, \path{integral_finest_mark},
 \path{finestAction_mean_bound}, \path{finestAction_thermal_tail} and
@@ -5624,7 +5712,7 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10542$ originating declarations in one hundred and nine modules,
+inspected $10645$ originating declarations in one hundred and nine modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
@@ -5636,7 +5724,8 @@ precision row bounds, their extension through every compatible Cartan
 resonance, depth-uniform conditional inverse/source estimates,
 normalized real and complex Gaussian moments, exact Schur-law transport
 and current neutral-plus-charged curvature energy marks,
-full-Haar integration by parts,
+full-Haar integration by parts, actual selected Haar marginals and their
+signed Hessian, affine-source fourth moments and explicit residual comparison,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -7015,7 +7104,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/50e8acaf1c763c0334860d74d12794b5243e17a5/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/60133343ce45a1e6e87cf9f2592142d731ad8a0b/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

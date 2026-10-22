@@ -640,6 +640,17 @@ law; the actual charged history marginal retains every generated interaction
 and partition. The marks here are current next-finer curls. These reference
 identities do not identify original finest marks at arbitrary depth or the
 full nonlinear Wilson covariance.
+Actual selected-coordinate marginals now integrate every complementary
+field under full Haar measure before score comparison, keeping the original
+partition. Their Hessian is the expected direct contact minus the conditional
+score covariance. First-order integration by parts gives affine-source
+fourth moments and shifted-square covariance, including actual means and
+the selected Haar Jacobian contact. Explicit residual scales imply an
+inverse-beta error after energy normalization; those scales remain
+hypotheses. A correctly matched running coupling, holonomy interaction,
+local bad-region payment and original physical-mark identification remain
+necessary. The independent background chart is distinguished from the
+parent-relative history chart.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
