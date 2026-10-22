@@ -3,6 +3,9 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedLimit
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedStein
 import Mettapedia.QuantumTheory.YangMills.WilsonBoundaryResponse
 import Mathlib.Analysis.Calculus.DerivativeTest
+import Mettapedia.ProbabilityTheory.LogConcave
+import Mathlib.Analysis.Calculus.FDeriv.Affine
+import Mathlib.Analysis.Calculus.AddTorsor.AffineMap
 /-!
 # Relative source moments and susceptibility of averaged Wilson histories
 
@@ -20,6 +23,19 @@ The complete finite-temperature second derivative is the direct contact
 minus the score covariance. Pure gauge profiles have exact Ward
 cancellation. Adding a gradient preserves the complete response, so the
 susceptibility descends to the gauge quotient.
+
+Independent compatible flat-reference coordinates are also available at
+every actual retained field. Arbitrary finite selected-coordinate marginals
+integrate every complementary field with full Haar measure, keep the
+original partition, and satisfy the exact expected-contact minus
+score-covariance Hessian identity. First-order integration by parts gives
+affine-source moment comparisons through fourth order, retaining actual
+means, retained shifts and the Haar Jacobian contact. Their residuals are
+formed after complementary integration. Explicit residual scales imply a
+normalized inverse-coupling error; those nonlinear scales remain hypotheses.
+The independent chart differs from the parent-relative history chart, and
+raw affine coordinate marks are not identified with original physical
+observables here.
 
 The Wilson action along this curve has second derivative sum(curl(a)^2),
 with the usual one-half coefficient in its quadratic Taylor term. Any
@@ -571,6 +587,942 @@ lemma curvature_coercivity_requires_susceptibility (n j : ℕ) (β α κ : ℝ) 
     simpa only [Pi.sub_apply,phaseWeight_zero,zero_mul,Real.cos_zero,mul_one,susceptibilityDifference] using hs.deriv
   rw [hv] at hnonneg
   exact sub_nonneg.mp hnonneg
+
+
+/-! ## Actual marginals in independent reference coordinates -/
+
+section IndependentReference
+set_option synthInstance.maxSize 512
+set_option backward.isDefEq.respectTransparency.types false
+open Set Filter
+open scoped ContDiff InnerProductSpace
+open SU2WilsonAveragedRooted SU2WilsonAveragedFixedRoot SU2WilsonAveragedHaarFrames
+
+/-- Independent reference coordinates do not force the retained field to equal the reference. -/
+theorem chain_density_eq_fixedReference (n : ℕ) (s : ℝ) : ∀j
+    (W : C(Field (scaleIndex n (j+1)),ℝ))
+    (_hW : ∀ (g : Site 4 (scaleIndex n (j+1)) → SU2) U,W (gaugeAct g U)=W U)
+    (V R : Field n),
+    SU2WilsonAveragedChain.density n s (j+1) W V=
+      ∫u : NoiseConfig n j,W (finestField n j (fixedRootMap n j R u))*
+        historyKernel n s j (V,fixedRootMap n j R u) := by
+  intro j
+  induction j with
+  | zero=>
+    intro W hW V R
+    exact coarseDensity_eq_noise_reference n s W hW V R
+  | succ j ih=>
+    intro W hW V R
+    let H : C(NoiseConfig n j,History n j):=⟨fixedRootMap n j R,continuous_fixedRootMap n R j⟩
+    let P : C(NoiseConfig n j,Field (scaleIndex n (j+1))):=
+      ContinuousMap.const _ (referenceFamily n R (j+1))
+    change SU2WilsonAveragedChain.density n s (j+1) (coarseDensity (scaleIndex n (j+1)) s W) V=_
+    rw [ih _ (SU2WilsonAveragedGauge.coarseDensity_gauge _ _ W hW) V R]
+    exact integral_chain_rooted_step n j s W hW V H P
+
+lemma relativeDensity_eq_fixedReferenceIntegral (n j : ℕ) (β α : ℝ) (V R : Field n) :
+    relativeDensity n j β α V=
+      ∫u : NoiseConfig n j,Real.exp (-historyCost n j β α (V,fixedRootMap n j R u)) := by
+  unfold relativeDensity
+  simp only [ContinuousMap.coe_mk]
+  rw [chain_density_eq_fixedReference n (α*β) j (wilsonDensity (scaleIndex n j) β)
+    (fun g U=>SU2WilsonAssembly.ScaleTwo.fineDensity_gauge _ _ g U) V R]
+  rw [←integral_div]
+  apply integral_congr_ae
+  filter_upwards [] with u
+  exact (exp_neg_historyCost n j β α V (fixedRootMap n j R u)).symm
+
+/-- The coarse frame is the identity, so the actual retained field remains arbitrary. -/
+lemma freeCost_eq_fixedReferenceCost (n j : ℕ) (B : ∀k,Field (scaleIndex n k))
+    (G : ∀k,Site 4 (scaleIndex n k) → SU2)
+    (hG : ∀k x,G (k+1) (doubleSite x)=G k x) (hG0 : G 0=1)
+    (hframe : ∀k,gaugeAct (G k) (referenceFamily n (B 0) k)=B k)
+    (β α : ℝ) (V : Field n) (u : NoiseConfig n j) :
+    historyCost n j β α (V,freeHistory n B j u)=
+      historyCost n j β α (V,fixedRootMap n j (B 0) (conjugateNoises n G j u)) := by
+  have hc:=SU2WilsonAveragedHaarFrames.historyCost_gauge n j G hG β α V
+    (fixedRootMap n j (B 0) (conjugateNoises n G j u))
+  rw [gauge_fixedRootMap_conjugate n B G hframe,hG0,gaugeAct_one] at hc
+  exact hc
+
+/-- The exact implementing density in a fixed compatible flat chart, at every retained field. -/
+theorem relativeDensity_eq_freeReferenceIntegral (n j : ℕ) (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (β α : ℝ) (V : Field n) :
+    relativeDensity n j β α V=
+      ∫u : NoiseConfig n j,Real.exp (-historyCost n j β α (V,freeHistory n B j u)) := by
+  rw [relativeDensity_eq_fixedReferenceIntegral n j β α V (B 0)]
+  have hc (u : NoiseConfig n j):=freeCost_eq_fixedReferenceCost n j B (matchingFrames n B)
+    (matchingFrames_double n B) rfl (matchingFrames_reference n B hflat hblock) β α V u
+  simp_rw [hc]
+  exact (integral_conjugatePi (noiseFrames n (matchingFrames n B) j)
+    (fun u=>Real.exp (-historyCost n j β α (V,fixedRootMap n j (B 0) u)))).symm
+
+section SmoothReference
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+lemma contDiff_jointCost_reference {n : ℕ} (β α : ℝ)
+    (V R : X → Field n) (u : X → RootConfig n)
+    (hV : ∀e,ContDiff ℝ ω (fun t=>quaternion (V t e)))
+    (hR : ∀e,ContDiff ℝ ω (fun t=>quaternion (R t e)))
+    (hu : ∀i,ContDiff ℝ ω (fun t=>quaternion (u t i))) :
+    ContDiff ℝ 2 (fun t=>jointCost β α (V t) (rootedSection n (R t) (u t))) := by
+  apply ContDiff.add
+  · exact contDiff_const.mul ((contDiff_action_components _ (contDiff_quaternion_section R u hR hu)).of_le (by simp))
+  · apply ContDiff.sum
+    intro l _
+    exact contDiff_relativeKernelCost (α*β) _ _
+      ((contDiff_mean_section R u hR hu l).of_le (by simp)) ((hV l).of_le (by simp))
+
+lemma contDiff_finest_fixedReference (n : ℕ) (R : Field n) : ∀j (u : X → NoiseConfig n j)
+    (_hu : ∀i,ContDiff ℝ ω (fun t=>quaternion (u t i))) (e : Link 4 (scaleIndex n (j+1))),
+    ContDiff ℝ ω (fun t=>quaternion (finestField n j (fixedRootMap n j R (u t)) e)) := by
+  intro j
+  cases j with
+  | zero=>intro u hu e;exact contDiff_quaternion_section (fun _ : X=>R) u (fun _=>contDiff_const) hu e
+  | succ j=>
+    intro u hu e
+    exact contDiff_quaternion_section (fun _ : X=>referenceFamily n R (j+1))
+      (fun t i=>u t (.inr i)) (fun _=>contDiff_const) (fun i=>hu (.inr i)) e
+
+lemma contDiff_fixedReferenceCost (n : ℕ) (β α : ℝ) (R : Field n) : ∀j
+    (V : X → Field n) (u : X → NoiseConfig n j)
+    (_hV : ∀e,ContDiff ℝ ω (fun t=>quaternion (V t e)))
+    (_hu : ∀i,ContDiff ℝ ω (fun t=>quaternion (u t i))),
+    ContDiff ℝ 2 (fun t=>historyCost n j β α (V t,fixedRootMap n j R (u t))) := by
+  intro j
+  induction j with
+  | zero=>
+    intro V u hV hu
+    simpa only [historyCost_zero,fixedRootMap] using
+      contDiff_jointCost_reference β α V (fun _=>R) u hV (fun _=>contDiff_const) hu
+  | succ j ih=>
+    intro V u hV hu
+    let P (t : X):=finestField n j (fixedRootMap n j R (fun i=>u t (.inl i)))
+    let w (t : X) (i : RootIndex (scaleIndex n (j+1))):=u t (.inr i)
+    have hP : ∀e,ContDiff ℝ ω (fun t=>quaternion (P t e)):=
+      contDiff_finest_fixedReference n R j (fun t i=>u t (.inl i)) (fun i=>hu (.inl i))
+    have hp:=ih V (fun t i=>u t (.inl i)) hV (fun i=>hu (.inl i))
+    have hj:=contDiff_jointCost_reference β α P (fun _=>referenceFamily n R (j+1)) w hP
+      (fun _=>contDiff_const) (fun i=>hu (.inr i))
+    have hbare : ContDiff ℝ 2 (fun t=>β*SU2WilsonAssembly.ScaleTwo.totalAction _ (P t)):=
+      contDiff_const.mul ((contDiff_action_components P hP).of_le (by simp))
+    convert! (hj.add hp).sub hbare using 1
+    funext t
+    exact historyCost_succ n j β α (V t) _
+end SmoothReference
+
+def freeCoordinateCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (A : HistoryTangent n j) : ℝ:=
+  historyCost n j β α (V,freeHistory n B j (fun i=>expChart (A i)))
+
+/-- The smooth factor of the actual density in independent background coordinates. -/
+def freeCoordinateFactor (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (A : HistoryTangent n j) : ℝ:=
+  Real.exp (-historyCost n j β α (V,freeHistory n B j (fun i=>expChart (A i))))
+
+def freeCoordinateWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (A : HistoryTangent n j) : ℝ:=
+  freeCoordinateFactor n j β α V B A*productJacobian A
+
+lemma contDiff_freeCoordinateCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) :
+    ContDiff ℝ 2 (freeCoordinateCost n j β α V B) := by
+  have he (A : HistoryTangent n j):=freeCost_eq_fixedReferenceCost n j B (matchingFrames n B)
+    (matchingFrames_double n B) rfl (matchingFrames_reference n B hflat hblock) β α V
+      (fun i=>expChart (A i))
+  have hrot (A : HistoryTangent n j) :
+      conjugateNoises n (matchingFrames n B) j (fun i=>expChart (A i))=
+        fun i=>expChart (rotateTangent n (matchingFrames n B) j A i) :=by
+    simpa only [one_smul] using conjugateNoises_exp n (matchingFrames n B) j A 1
+  simp_rw [hrot] at he
+  unfold freeCoordinateCost
+  simp_rw [he]
+  apply contDiff_fixedReferenceCost n β α (B 0) j (fun _=>V) _ (fun _=>contDiff_const)
+  intro i
+  have hr : ContDiff ℝ ω (fun A : HistoryTangent n j=>rotateTangent n (matchingFrames n B) j A i):=
+    ((adjointEquiv ((noiseFrames n (matchingFrames n B) j i)⁻¹)).toContinuousLinearEquiv.contDiff).comp
+      (contDiff_apply ℝ Vector i)
+  simpa only [quaternion_expChart,Function.comp_def,imaginaryL_apply] using (contDiff_quaternion_exp.comp imaginaryL.contDiff).comp hr
+
+
+lemma contDiff_freeCoordinateFactor (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) :
+    ContDiff ℝ 2 (freeCoordinateFactor n j β α V B) :=
+  Real.contDiff_exp.comp (contDiff_freeCoordinateCost n j β α V B hflat hblock).neg
+
+
+lemma continuous_extendNoise (n : ℕ) : Continuous (extendNoise n) := by
+  apply continuous_pi
+  intro e
+  obtain ⟨s,rfl⟩:=(blockIndexEquiv 4 n).surjective e
+  rcases s with (l|l)|k
+  · simp only [extendNoise_index];exact continuous_const
+  · simp only [extendNoise_index];exact continuous_apply _
+  · simp only [extendNoise_index]
+    split_ifs <;> fun_prop
+
+lemma continuous_freeHistory (n : ℕ) (B : ∀k,Field (scaleIndex n k)) : ∀j,Continuous (freeHistory n B j) := by
+  intro j
+  induction j with
+  | zero=>exact (continuous_extendNoise n).mul continuous_const
+  | succ j ih=>
+    have ho : Continuous (fun u : NoiseConfig n (j+1)=>fun i : NoiseIndex n j=>u (.inl i)):=by fun_prop
+    have hn : Continuous (fun u : NoiseConfig n (j+1)=>fun i : RootIndex (scaleIndex n (j+1))=>u (.inr i)):=by fun_prop
+    exact (((continuous_extendNoise (scaleIndex n (j+1))).comp hn).mul continuous_const).prodMk (ih.comp ho)
+
+theorem integral_freeCoordinateWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) :
+    (∫A in logDomain (NoiseIndex n j),freeCoordinateWeight n j β α V B A)=relativeDensity n j β α V := by
+  have hF : Continuous (fun u : NoiseConfig n j=>Real.exp (-historyCost n j β α (V,freeHistory n B j u))):=by
+    exact Real.continuous_exp.comp (((historyCost n j β α).continuous.comp
+      (continuous_const.prodMk (continuous_freeHistory n B j))).neg)
+  rw [relativeDensity_eq_freeReferenceIntegral n j B hflat hblock β α V,
+    SU2HaarLaplace.integral_chart _ hF.aestronglyMeasurable]
+  apply integral_congr_ae
+  filter_upwards [] with A
+  exact mul_comm _ _
+
+
+lemma contDiff_productJacobian {ι : Type*} [Fintype ι] :
+    ContDiff ℝ ω (productJacobian (ι:=ι)) := by
+  apply contDiff_prod
+  intro i _
+  exact ((contDiff_sinc_norm.pow 2).div_const _).comp (contDiff_apply ℝ Vector i)
+
+lemma contDiff_freeCoordinateWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) :
+    ContDiff ℝ 2 (freeCoordinateWeight n j β α V B) := by
+  apply (contDiff_freeCoordinateFactor n j β α V B hflat hblock).mul
+  exact contDiff_productJacobian.of_le (by simp : (2:ℕ∞ω)≤ω)
+
+/-- Full-Haar Stein identity in the same independent background coordinates as the actual Gram reference. -/
+theorem free_coordinate_ibp (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k)
+    (g : HistoryTangent n j → ℝ) (hg : ContDiff ℝ 1 g) (b : HistoryTangent n j) :
+    (∫A in logDomain (NoiseIndex n j),freeCoordinateWeight n j β α V B A*fderiv ℝ g A b)=
+      -(∫A in logDomain (NoiseIndex n j),fderiv ℝ (freeCoordinateWeight n j β α V B) A b*g A) :=
+  productHaar_ibp (freeCoordinateFactor n j β α V B) g
+    ((contDiff_freeCoordinateFactor n j β α V B hflat hblock).of_le (by norm_num)) hg b
+
+
+section SplitCoordinates
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
+/-- The existing selected/complementary coordinate equivalence as a continuous linear map. -/
+def joinSelectedLinear (S : Finset ι) :
+    ((S → Vector) × ({i // i∉S} → Vector)) →L[ℝ] (ι → Vector) where
+  toFun:=(MeasurableEquiv.piEquivPiSubtypeProd (fun _ : ι=>Vector) (fun i=>i∈S)).symm
+  map_add':=by
+    intro p q
+    funext i
+    change (if h : i∈S then (p.1+q.1) ⟨i,h⟩ else (p.2+q.2) ⟨i,h⟩)=_
+    by_cases h : i∈S <;> simp [h,MeasurableEquiv.piEquivPiSubtypeProd,Equiv.piEquivPiSubtypeProd_symm_apply]
+  map_smul':=by
+    intro r p
+    funext i
+    change (if h : i∈S then (r • p.1) ⟨i,h⟩ else (r • p.2) ⟨i,h⟩)=_
+    by_cases h : i∈S <;> simp [h,MeasurableEquiv.piEquivPiSubtypeProd,Equiv.piEquivPiSubtypeProd_symm_apply]
+  cont:=(Homeomorph.piEquivPiSubtypeProd (fun i=>i∈S) (fun _ : ι=>Vector)).symm.continuous
+
+omit [DecidableEq ι] in
+lemma productJacobian_eq_zero_of_norm_eq_pi (A : ι → Vector) (hA : ‖A‖=Real.pi) :
+    productJacobian A=0 := by
+  have hex : ∃i,‖A i‖=Real.pi :=by
+    by_contra! hi
+    have ht : ‖A‖<Real.pi:=(pi_norm_lt_iff Real.pi_pos).mpr (fun i=>by
+      have hl : ‖A i‖≤Real.pi:=(norm_le_pi_norm A i).trans_eq hA
+      rcases lt_or_eq_of_le hl with h|h
+      · exact h
+      · exact False.elim (hi i h))
+    linarith only [hA,ht]
+  simpa only [one_mul] using (productHaar_boundary (fun _ : ι → Vector=>(1:ℝ)) contDiff_const A hex).1
+
+omit [DecidableEq ι] in
+/-- The vanishing Haar Jacobian makes the open and closed full-chart integrals equal. -/
+lemma integral_closedBall_mul_productJacobian (F : (ι → Vector) → ℝ) :
+    (∫A in Metric.closedBall (0 : ι → Vector) Real.pi,F A*productJacobian A)=
+      ∫A in logDomain ι,F A*productJacobian A := by
+  rw [←integral_indicator measurableSet_closedBall,←integral_indicator (show MeasurableSet (logDomain ι) by rw [logDomain_eq_ball];exact measurableSet_ball)]
+  apply integral_congr_ae
+  filter_upwards [] with A
+  by_cases ho : A∈logDomain ι
+  · have hc : A∈Metric.closedBall (0 : ι → Vector) Real.pi:=Metric.ball_subset_closedBall (by simpa only [logDomain_eq_ball] using ho)
+    simp only [indicator_of_mem ho,indicator_of_mem hc]
+  · by_cases hc : A∈Metric.closedBall (0 : ι → Vector) Real.pi
+    · have hn : ‖A‖=Real.pi:=by
+        have hl : ‖A‖≤Real.pi:=by simpa only [Metric.mem_closedBall,dist_zero_right] using hc
+        have hu : ¬‖A‖<Real.pi:=by simpa only [logDomain_eq_ball,Metric.mem_ball,dist_zero_right] using ho
+        exact le_antisymm hl (le_of_not_gt hu)
+      simp [ho,hc,productJacobian_eq_zero_of_norm_eq_pi A hn]
+    · simp [ho,hc]
+end SplitCoordinates
+
+/-- Actual full-history weight after splitting selected and complementary group variables. -/
+def freeSplitGroupWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) :
+    C((S → SU2) × ({i // i∉S} → SU2),ℝ):=
+  ⟨fun p=>Real.exp (-historyCost n j β α
+    (V,freeHistory n B j ((MeasurableEquiv.piEquivPiSubtypeProd
+      (fun _ : NoiseIndex n j=>SU2) (fun i=>i∈S)).symm p))),by
+    exact Real.continuous_exp.comp (((historyCost n j β α).continuous.comp
+      (continuous_const.prodMk ((continuous_freeHistory n B j).comp
+        (Homeomorph.piEquivPiSubtypeProd (fun i=>i∈S) (fun _ : NoiseIndex n j=>SU2)).symm.continuous))).neg)⟩
+
+def freeMarginalGroupWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) : C(S → SU2,ℝ):=
+  WilsonBlockElimination.marginal volume (freeSplitGroupWeight n j β α V B S)
+
+lemma freeMarginalGroupWeight_pos (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (u : S → SU2) :
+    0<freeMarginalGroupWeight n j β α V B S u:=
+  WilsonBlockElimination.marginal_pos volume _ (fun _=>Real.exp_pos _) u
+
+/-- Every complementary coordinate is integrated with full Haar measure. -/
+def freeMarginalFactor (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) : ℝ:=
+  ∫b in Metric.closedBall (0 : {i // i∉S} → Vector) Real.pi,
+    freeCoordinateFactor n j β α V B (joinSelectedLinear S (a,b))*productJacobian b
+
+lemma freeMarginalFactor_eq_group (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    freeMarginalFactor n j β α V B S a=freeMarginalGroupWeight n j β α V B S (fun i=>expChart (a i)) := by
+  unfold freeMarginalFactor
+  rw [integral_closedBall_mul_productJacobian]
+  change _=∫u : {i // i∉S} → SU2,freeSplitGroupWeight n j β α V B S ((fun i=>expChart (a i)),u)
+  have hc:=SU2HaarLaplace.integral_chart _
+    ((freeSplitGroupWeight n j β α V B S).curry (fun i=>expChart (a i))).continuous.aestronglyMeasurable
+  change (∫u : {i // i∉S} → SU2,freeSplitGroupWeight n j β α V B S ((fun i=>expChart (a i)),u))=_ at hc
+  rw [hc]
+  apply integral_congr_ae
+  filter_upwards [] with b
+  rw [mul_comm]
+  congr 1
+  unfold freeCoordinateFactor freeSplitGroupWeight
+  congr 3
+  apply congrArg (fun u=> (V,freeHistory n B j u))
+  funext i
+  change expChart (if h : i∈S then a ⟨i,h⟩ else b ⟨i,h⟩)=
+    (if h : i∈S then expChart (a ⟨i,h⟩) else expChart (b ⟨i,h⟩))
+  split_ifs <;> rfl
+
+lemma freeMarginalFactor_pos (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    0<freeMarginalFactor n j β α V B S a := by
+  rw [freeMarginalFactor_eq_group]
+  exact freeMarginalGroupWeight_pos _ _ _ _ _ _ _ _
+
+lemma contDiff_freeMarginalFactor (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    ContDiff ℝ 2 (freeMarginalFactor n j β α V B S) := by
+  have hJ : ContDiff ℝ 2 (productJacobian (ι:={i : NoiseIndex n j // i∉S})):=
+    contDiff_productJacobian.of_le (by simp : (2:ℕ∞ω)≤ω)
+  have hf : ContDiff ℝ 2 (fun p : (S → Vector) × ({i // i∉S} → Vector)=>
+      freeCoordinateFactor n j β α V B (joinSelectedLinear S p)*productJacobian p.2) :=
+    ((contDiff_freeCoordinateFactor n j β α V B hflat hblock).comp (joinSelectedLinear S).contDiff).mul
+      (hJ.comp contDiff_snd)
+  exact Mettapedia.ProbabilityTheory.LogConcave.contDiff_two_integral_compact
+    (E:=S → Vector) (T:={i : NoiseIndex n j // i∉S} → Vector)
+    (fun p=>freeCoordinateFactor n j β α V B (joinSelectedLinear S p)*productJacobian p.2)
+    hf (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi)
+
+
+/-- The selected marginal keeps the exact original generated partition. -/
+theorem integral_freeMarginalGroupWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    (∫u : S → SU2,freeMarginalGroupWeight n j β α V B S u)=relativeDensity n j β α V := by
+  unfold freeMarginalGroupWeight
+  rw [WilsonBlockElimination.integral_marginal]
+  have hm : MeasurePreserving
+      (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : NoiseIndex n j=>SU2) (fun i=>i∈S)).symm
+      ((volume : Measure (S → SU2)).prod (volume : Measure ({i : NoiseIndex n j // i∉S} → SU2)))
+      (volume : Measure (NoiseConfig n j)) :=by
+    have hh:=(volume_preserving_piEquivPiSubtypeProd (fun _ : NoiseIndex n j=>SU2) (fun i=>i∈S)).symm
+    rw [Measure.volume_eq_prod] at hh
+    convert! hh using 1
+    congr!
+  have hi:=hm.integral_comp' (fun u : NoiseConfig n j=>Real.exp (-historyCost n j β α (V,freeHistory n B j u)))
+  exact hi.trans (relativeDensity_eq_freeReferenceIntegral n j B hflat hblock β α V).symm
+
+/-- Actual selected log-coordinate density after all complementary fields are integrated. -/
+def freeMarginalWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) : ℝ:=
+  freeMarginalFactor n j β α V B S a*productJacobian a
+
+theorem integral_freeMarginalWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    (∫a in logDomain S,freeMarginalWeight n j β α V B S a)=relativeDensity n j β α V := by
+  have hc:=SU2HaarLaplace.integral_chart _ (freeMarginalGroupWeight n j β α V B S).continuous.aestronglyMeasurable
+  rw [integral_freeMarginalGroupWeight n j β α V B hflat hblock S] at hc
+  rw [hc]
+  unfold freeMarginalWeight
+  simp_rw [freeMarginalFactor_eq_group]
+  apply integral_congr_ae
+  filter_upwards [] with a
+  exact mul_comm _ _
+
+/-- All discarded coordinates have already been integrated in this Stein identity. -/
+theorem free_marginal_ibp (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j))
+    (g : (S → Vector) → ℝ) (hg : ContDiff ℝ 1 g) (b : S → Vector) :
+    (∫a in logDomain S,freeMarginalWeight n j β α V B S a*fderiv ℝ g a b)=
+      -(∫a in logDomain S,fderiv ℝ (freeMarginalWeight n j β α V B S) a b*g a) :=
+  productHaar_ibp (freeMarginalFactor n j β α V B S) g
+    ((contDiff_freeMarginalFactor n j β α V B hflat hblock S).of_le (by norm_num)) hg b
+
+/-- The current generated action keeps the complementary Haar integral explicitly. -/
+def freeMarginalCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) : ℝ:=
+  -Real.log (freeMarginalFactor n j β α V B S a)
+
+lemma contDiff_freeMarginalCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    ContDiff ℝ 2 (freeMarginalCost n j β α V B S) :=
+  ((contDiff_freeMarginalFactor n j β α V B hflat hblock S).log
+    (fun a=>(freeMarginalFactor_pos n j β α V B S a).ne')).neg
+
+
+lemma continuous_freeMarginalWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) :
+    Continuous (freeMarginalWeight n j β α V B S) := by
+  unfold freeMarginalWeight
+  simp_rw [freeMarginalFactor_eq_group]
+  exact ((freeMarginalGroupWeight n j β α V B S).continuous.comp
+    (continuous_pi (fun i=>continuous_expChart.comp (continuous_apply i)))).mul (by unfold productJacobian;fun_prop)
+
+lemma freeMarginalWeight_nonneg (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    0≤freeMarginalWeight n j β α V B S a :=
+  mul_nonneg (freeMarginalFactor_pos n j β α V B S a).le (prod_nonneg (fun _ _=>haarJacobian_nonneg _))
+
+/-- The actual normalized current coordinate law, with its generated partition unchanged. -/
+def freeMarginalCoordinateLaw (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) : Measure (S → Vector):=
+  (volume.restrict (logDomain S)).withDensity
+    (fun a=>ENNReal.ofReal (freeMarginalWeight n j β α V B S a/relativeDensity n j β α V))
+
+lemma freeMarginalCoordinate_probability (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    IsProbabilityMeasure (freeMarginalCoordinateLaw n j β α V B S) := by
+  constructor
+  rw [freeMarginalCoordinateLaw,withDensity_apply _ MeasurableSet.univ,Measure.restrict_univ,
+    ←ofReal_integral_eq_lintegral_ofReal
+      ((integrableOn_logDomain_of_continuous _ (continuous_freeMarginalWeight n j β α V B S)).div_const _)
+      (Eventually.of_forall (fun a=>div_nonneg (freeMarginalWeight_nonneg n j β α V B S a)
+        (relativeDensity_pos n j β α V).le)),
+    integral_div,integral_freeMarginalWeight n j β α V B hflat hblock S,
+    div_self (relativeDensity_pos n j β α V).ne',ENNReal.ofReal_one]
+
+lemma integral_freeMarginalCoordinateLaw (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (F : (S → Vector) → ℝ) :
+    (∫a,F a ∂freeMarginalCoordinateLaw n j β α V B S)=
+      (∫a in logDomain S,freeMarginalWeight n j β α V B S a*F a)/relativeDensity n j β α V := by
+  rw [freeMarginalCoordinateLaw,integral_withDensity_eq_integral_toReal_smul
+    ((continuous_freeMarginalWeight n j β α V B S).measurable.div_const _).ennreal_ofReal
+    (Eventually.of_forall (fun _=>ENNReal.ofReal_lt_top))]
+  simp only [ENNReal.toReal_ofReal (div_nonneg (freeMarginalWeight_nonneg n j β α V B S _)
+    (relativeDensity_pos n j β α V).le),smul_eq_mul]
+  simp_rw [div_mul_eq_mul_div]
+  exact integral_div _ _
+
+lemma freeMarginalCoordinate_memLp (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j))
+    (F : (S → Vector) → ℝ) (hF : Continuous F) :
+    MemLp F 2 (freeMarginalCoordinateLaw n j β α V B S) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  obtain ⟨C,hC⟩:=(isCompact_closedBall (0 : S → Vector) Real.pi).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  have hac : freeMarginalCoordinateLaw n j β α V B S≪volume.restrict (logDomain S) :=by
+    unfold freeMarginalCoordinateLaw
+    exact withDensity_absolutelyContinuous _ _
+  have hdom : ∀ᵐa ∂freeMarginalCoordinateLaw n j β α V B S,a∈logDomain S :=
+    hac.ae_le (ae_restrict_mem (by rw [logDomain_eq_ball];exact measurableSet_ball))
+  filter_upwards [hdom] with a ha
+  exact hC a (Metric.ball_subset_closedBall (by simpa only [logDomain_eq_ball] using ha))
+
+
+lemma contDiff_freeMarginalWeight (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    ContDiff ℝ 2 (freeMarginalWeight n j β α V B S) := by
+  apply (contDiff_freeMarginalFactor n j β α V B hflat hblock S).mul
+  exact contDiff_productJacobian.of_le (by simp : (2:ℕ∞ω)≤ω)
+
+
+section LogHaarIntegration
+variable {ι : Type*} [Fintype ι]
+lemma integral_pi_logHaar (F : (ι → Vector) → ℝ) :
+    (∫a,F a ∂Measure.pi (fun _ : ι=>logHaar))=
+      ∫a in logDomain ι,productJacobian a*F a := by
+  rw [pi_logHaar_eq,integral_withDensity_eq_integral_toReal_smul
+    (by unfold productJacobian;fun_prop) (Eventually.of_forall (fun _=>ENNReal.ofReal_lt_top))]
+  apply integral_congr_ae
+  filter_upwards [] with a
+  rw [ENNReal.toReal_ofReal (show 0≤productJacobian a from prod_nonneg (fun _ _=>haarJacobian_nonneg _)),smul_eq_mul]
+
+lemma pi_logHaar_ae_closedBall : ∀ᵐa ∂Measure.pi (fun _ : ι=>logHaar),
+    a∈Metric.closedBall (0 : ι → Vector) Real.pi := by
+  have hac : Measure.pi (fun _ : ι=>logHaar)≪volume.restrict (logDomain ι) :=by
+    rw [pi_logHaar_eq]
+    exact withDensity_absolutelyContinuous _ _
+  have h:=hac.ae_le (ae_restrict_mem (SU2HaarLaplace.measurableSet_logDomain (ι:=ι)))
+  filter_upwards [h] with a ha
+  exact Metric.ball_subset_closedBall (by simpa only [logDomain_eq_ball] using ha)
+end LogHaarIntegration
+
+lemma freeMarginalFactor_eq_logHaar (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    freeMarginalFactor n j β α V B S a=
+      ∫b,Real.exp (-freeCoordinateCost n j β α V B (joinSelectedLinear S (a,b)))
+        ∂Measure.pi (fun _ : {i : NoiseIndex n j // i∉S}=>logHaar) := by
+  rw [freeMarginalFactor,integral_closedBall_mul_productJacobian,integral_pi_logHaar]
+  apply integral_congr_ae
+  filter_upwards [] with b
+  exact mul_comm _ _
+
+
+/-- Full complementary action in the independent reference coordinates. -/
+def freeMarginalFiberCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j))
+    (p : (S → Vector) × ({i : NoiseIndex n j // i∉S} → Vector)) : ℝ:=
+  freeCoordinateCost n j β α V B (joinSelectedLinear S p)
+
+lemma contDiff_freeMarginalFiberCost (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) :
+    ContDiff ℝ 2 (freeMarginalFiberCost n j β α V B S) :=
+  (contDiff_freeCoordinateCost n j β α V B hflat hblock).comp (joinSelectedLinear S).contDiff
+
+/-- Conditional complementary law. Every complementary field has its full Haar law. -/
+def freeMarginalFiberLaw (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    Measure ({i : NoiseIndex n j // i∉S} → Vector):=
+  (Measure.pi (fun _ : {i : NoiseIndex n j // i∉S}=>logHaar)).tilted
+    (fun b=>-freeMarginalFiberCost n j β α V B S (a,b))
+
+lemma freeMarginalFiber_probability (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) (a : S → Vector) :
+    IsProbabilityMeasure (freeMarginalFiberLaw n j β α V B S a) := by
+  apply isProbabilityMeasure_tilted
+  have hc := (contDiff_freeMarginalFiberCost n j β α V B hflat hblock S).continuous
+  have hs := Measure.restrict_eq_self_of_ae_mem
+    (pi_logHaar_ae_closedBall (ι:={i : NoiseIndex n j // i∉S}))
+  rw [←hs]
+  exact ((Real.continuous_exp.comp ((hc.comp (continuous_const.prodMk continuous_id)).neg)).continuousOn.integrableOn_compact
+    (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi))
+
+lemma integral_freeMarginalFiberLaw (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k)) (S : Finset (NoiseIndex n j)) (a : S → Vector)
+    (F : ({i : NoiseIndex n j // i∉S} → Vector) → ℝ) :
+    (∫b,F b ∂freeMarginalFiberLaw n j β α V B S a)=
+      (∫b,Real.exp (-freeMarginalFiberCost n j β α V B S (a,b))*F b
+        ∂Measure.pi (fun _ : {i : NoiseIndex n j // i∉S}=>logHaar))/
+          freeMarginalFactor n j β α V B S a := by
+  rw [freeMarginalFiberLaw,integral_tilted,freeMarginalFactor_eq_logHaar]
+  simp only [smul_eq_mul,div_mul_eq_mul_div]
+  exact integral_div _ _
+
+lemma freeMarginalFiber_memLp (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) (a : S → Vector)
+    (F : ({i : NoiseIndex n j // i∉S} → Vector) → ℝ) (hF : Continuous F) :
+    MemLp F 2 (freeMarginalFiberLaw n j β α V B S a) := by
+  let :=freeMarginalFiber_probability n j β α V B hflat hblock S a
+  obtain ⟨C,hC⟩ := (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi).exists_bound_of_continuousOn hF.continuousOn
+  apply MemLp.of_bound hF.aestronglyMeasurable C
+  have hac:=tilted_absolutelyContinuous
+    (Measure.pi (fun _ : {i : NoiseIndex n j // i∉S}=>logHaar))
+    (fun b=>-freeMarginalFiberCost n j β α V B S (a,b))
+  have hs:=hac.ae_le (pi_logHaar_ae_closedBall (ι:={i : NoiseIndex n j // i∉S}))
+  filter_upwards [hs] with b hb
+  exact hC b hb
+
+/-- Exact Hessian of the generated current action. Complementary fields are
+integrated before its signed covariance is formed. The selected Haar Jacobian
+stays in `freeMarginalWeight`, separately from this action. -/
+theorem freeMarginalCost_hessian (n j : ℕ) (β α : ℝ) (V : Field n)
+    (B : ∀k,Field (scaleIndex n k))
+    (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k) (S : Finset (NoiseIndex n j)) (a u v : S → Vector) :
+    fderiv ℝ (fderiv ℝ (freeMarginalCost n j β α V B S)) a u v=
+      (∫b,fderiv ℝ (fderiv ℝ (freeMarginalFiberCost n j β α V B S)) (a,b) (u,0) (v,0)
+        ∂freeMarginalFiberLaw n j β α V B S a)-
+      _root_.ProbabilityTheory.covariance
+        (fun b=>fderiv ℝ (freeMarginalFiberCost n j β α V B S) (a,b) (u,0))
+        (fun b=>fderiv ℝ (freeMarginalFiberCost n j β α V B S) (a,b) (v,0))
+        (freeMarginalFiberLaw n j β α V B S a) := by
+  let H:=freeMarginalFiberCost n j β α V B S
+  let ν0:=Measure.pi (fun _ : {i : NoiseIndex n j // i∉S}=>logHaar)
+  let μ:=freeMarginalFiberLaw n j β α V B S a
+  have hH : ContDiff ℝ 2 H:=contDiff_freeMarginalFiberCost n j β α V B hflat hblock S
+  have hc1 : Continuous (fun b=>fderiv ℝ H (a,b) (u,0)):=
+    ((hH.continuous_fderiv (by norm_num)).comp (continuous_const.prodMk continuous_id)).clm_apply continuous_const
+  have hc2 : Continuous (fun b=>fderiv ℝ H (a,b) (v,0)):=
+    ((hH.continuous_fderiv (by norm_num)).comp (continuous_const.prodMk continuous_id)).clm_apply continuous_const
+  have hHD : ContDiff ℝ 1 (fderiv ℝ H):=hH.fderiv_right (by norm_num)
+  have hc3 : Continuous (fun b=>fderiv ℝ (fderiv ℝ H) (a,b) (u,0) (v,0)):=
+    (((hHD.continuous_fderiv (by norm_num)).comp
+      (continuous_const.prodMk continuous_id)).clm_apply continuous_const).clm_apply continuous_const
+  have hp:=freeMarginalFiber_probability n j β α V B hflat hblock S a
+  let : IsProbabilityMeasure μ:=hp
+  have hre : ν0.restrict (Metric.closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi)=ν0 :=
+    Measure.restrict_eq_self_of_ae_mem pi_logHaar_ae_closedBall
+  have hratio (x : S → Vector) : freeMarginalFactor n j β α V B S x=
+      ∫b,Real.exp (-H (x,b)) ∂ν0:=freeMarginalFactor_eq_logHaar n j β α V B S x
+  have hh : fderiv ℝ (fderiv ℝ (freeMarginalCost n j β α V B S)) a u v=
+      (∫b,fderiv ℝ H (a,b) (u,0)*Real.exp (-H (a,b)) ∂ν0)*
+      (∫b,fderiv ℝ H (a,b) (v,0)*Real.exp (-H (a,b)) ∂ν0)/
+        (freeMarginalFactor n j β α V B S a)^2-
+      (∫b,(fderiv ℝ H (a,b) (u,0)*fderiv ℝ H (a,b) (v,0)-
+        fderiv ℝ (fderiv ℝ H) (a,b) (u,0) (v,0))*Real.exp (-H (a,b)) ∂ν0)/
+        freeMarginalFactor n j β α V B S a :=by
+    let : MeasureSpace ({i : NoiseIndex n j // i∉S} → Vector):=
+      {toMeasurableSpace:=inferInstance,volume:=ν0}
+    let : IsFiniteMeasure (volume : Measure ({i : NoiseIndex n j // i∉S} → Vector)):=by
+      change IsFiniteMeasure ν0
+      infer_instance
+    have he : freeMarginalCost n j β α V B S=
+        fun x=>-Real.log (∫b in Metric.closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi,
+          Real.exp (-H (x,b))) :=by
+      funext x
+      change -Real.log (freeMarginalFactor n j β α V B S x)=_
+      change _=-Real.log (∫b,Real.exp (-H (x,b)) ∂ν0.restrict _)
+      rw [hre,←hratio]
+    rw [he]
+    have hpos (x : S → Vector) :
+        0<∫b in Metric.closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi,Real.exp (-H (x,b)) :=by
+      change 0<∫b,Real.exp (-H (x,b)) ∂ν0.restrict _
+      rw [hre,←hratio]
+      exact freeMarginalFactor_pos n j β α V B S x
+    have ht:=Mettapedia.ProbabilityTheory.LogConcave.hessian_log_integral_compact H hH
+      (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi) hpos a u v
+    change _=(_*_)/_ - _/_ at ht
+    simp only [show (volume : Measure ({i : NoiseIndex n j // i∉S} → Vector))=ν0 from rfl,hre,←hratio] at ht ⊢
+    exact ht
+  rw [hh,_root_.ProbabilityTheory.covariance_eq_sub
+    (freeMarginalFiber_memLp n j β α V B hflat hblock S a _ hc1)
+    (freeMarginalFiber_memLp n j β α V B hflat hblock S a _ hc2)]
+  simp only [Pi.mul_apply,integral_freeMarginalFiberLaw]
+  have he (F : ({i : NoiseIndex n j // i∉S} → Vector) → ℝ) :
+      (∫b,Real.exp (-H (a,b))*F b ∂ν0)=(∫b,F b*Real.exp (-H (a,b)) ∂ν0):=by
+    apply integral_congr_ae
+    filter_upwards [] with b
+    exact mul_comm _ _
+  have hi1 : Integrable (fun b=>(fderiv ℝ H (a,b) (u,0)*fderiv ℝ H (a,b) (v,0))*Real.exp (-H (a,b))) ν0:=by
+    rw [←hre]
+    exact (((hc1.mul hc2).mul ((hH.continuous.comp (continuous_const.prodMk continuous_id)).neg.rexp)).continuousOn.integrableOn_compact
+      (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi))
+  have hi2 : Integrable (fun b=>fderiv ℝ (fderiv ℝ H) (a,b) (u,0) (v,0)*Real.exp (-H (a,b))) ν0:=by
+    rw [←hre]
+    exact ((hc3.mul ((hH.continuous.comp (continuous_const.prodMk continuous_id)).neg.rexp)).continuousOn.integrableOn_compact
+      (isCompact_closedBall (0 : {i : NoiseIndex n j // i∉S} → Vector) Real.pi))
+  change _= (_-(_-_*_))
+  dsimp only [H,ν0] at he
+  simp_rw [he]
+  simp_rw [sub_mul]
+  rw [integral_sub hi1 hi2]
+  ring
+
+
+section MarginalSteinMoments
+open _root_.ProbabilityTheory
+variable (n j : ℕ) (β α : ℝ) (V : Field n) (B : ∀k,Field (scaleIndex n k))
+    (S : Finset (NoiseIndex n j))
+local notation "μ"=>freeMarginalCoordinateLaw n j β α V B S
+local notation "W"=>freeMarginalWeight n j β α V B S
+local notation "Z"=>relativeDensity n j β α V
+
+/-- Weighted score residual of the actual marginal, after the complementary fields are integrated. -/
+def freeMarginalSteinResidual (L : (S → Vector) →ᴬ[ℝ] ℝ) (b a : S → Vector) : ℝ:=
+  -(fderiv ℝ W a b)-L a*W a
+
+/-- A residual moment in the unchanged actual normalization. The weighted
+form avoids dividing the Haar Jacobian near the chart boundary. -/
+def freeMarginalResidualMoment (L : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector)
+    (g : (S → Vector) → ℝ) : ℝ:=
+  (∫a in logDomain S,g a*freeMarginalSteinResidual n j β α V B S L b a)/Z
+
+variable (hflat : ∀k,SU2WilsonAssembly.ScaleTwo.totalAction (scaleIndex n k) (B k)=0)
+    (hblock : ∀k,blockField (B (k+1))=B k)
+include hflat hblock
+
+
+/-- The score error keeps the actual generated action and Haar contact
+separate, including at points where the Jacobian vanishes. -/
+theorem freeMarginalSteinResidual_eq (L : (S → Vector) →ᴬ[ℝ] ℝ) (b a : S → Vector) :
+    freeMarginalSteinResidual n j β α V B S L b a=
+      W a*(fderiv ℝ (freeMarginalCost n j β α V B S) a b-L a)-
+        freeMarginalFactor n j β α V B S a*fderiv ℝ (productJacobian (ι:=S)) a b := by
+  have hC:=contDiff_freeMarginalCost n j β α V B hflat hblock S
+  have hF:=contDiff_freeMarginalFactor n j β α V B hflat hblock S
+  have he : freeMarginalFactor n j β α V B S=
+      fun a=>Real.exp (-freeMarginalCost n j β α V B S a) :=by
+    funext a
+    simp only [freeMarginalCost,neg_neg,Real.exp_log (freeMarginalFactor_pos n j β α V B S a)]
+  have hd : fderiv ℝ (freeMarginalFactor n j β α V B S) a b=
+      -(freeMarginalFactor n j β α V B S a*fderiv ℝ (freeMarginalCost n j β α V B S) a b) :=by
+    rw [he]
+    have hh:=congrArg (fun T : (S → Vector) →L[ℝ] ℝ=>T b)
+      (((hC.differentiable (by norm_num) a).hasFDerivAt.neg.exp).fderiv)
+    simpa only [Pi.neg_apply,smul_apply,neg_apply,smul_eq_mul,mul_neg] using hh
+  unfold freeMarginalSteinResidual freeMarginalWeight
+  rw [fderiv_fun_mul (hF.differentiable (by norm_num) a)
+    (contDiff_productJacobian.differentiable (by simp) a)]
+  simp only [add_apply,smul_apply,smul_eq_mul]
+  rw [hd]
+  ring
+
+
+/-- Exact current-law comparison identity; no Gaussian replacement is made. -/
+theorem freeMarginalStein_identity (L : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector)
+    (g : (S → Vector) → ℝ) (hg : ContDiff ℝ 1 g) :
+    (∫a,L a*g a ∂μ)=(∫a,fderiv ℝ g a b ∂μ)-freeMarginalResidualMoment n j β α V B S L b g := by
+  have hW:=contDiff_freeMarginalWeight n j β α V B hflat hblock S
+  have hD : Continuous (fun a=>fderiv ℝ W a b):=
+    (hW.continuous_fderiv (by norm_num)).clm_apply continuous_const
+  have hI : IntegrableOn (fun a=>-(fderiv ℝ W a b)*g a) (logDomain S):=
+    integrableOn_logDomain_of_continuous _ (hD.neg.mul hg.continuous)
+  have hJ : IntegrableOn (fun a=>W a*(L a*g a)) (logDomain S):=
+    integrableOn_logDomain_of_continuous _ (hW.continuous.mul (L.continuous.mul hg.continuous))
+  have he : (∫a in logDomain S,g a*freeMarginalSteinResidual n j β α V B S L b a)=
+      (∫a in logDomain S,W a*fderiv ℝ g a b)-(∫a in logDomain S,W a*(L a*g a)) :=by
+    have hf : (fun a=>g a*freeMarginalSteinResidual n j β α V B S L b a)=
+        (fun a=>-(fderiv ℝ W a b)*g a)-(fun a=>W a*(L a*g a)) :=by
+      funext a
+      unfold freeMarginalSteinResidual
+      simp only [Pi.sub_apply]
+      ring
+    rw [hf]
+    simp only [Pi.sub_def]
+    rw [integral_sub hI hJ]
+    congr 1
+    simpa only [neg_mul,integral_neg] using (free_marginal_ibp n j β α V B hflat hblock S g hg b).symm
+  rw [integral_freeMarginalCoordinateLaw,integral_freeMarginalCoordinateLaw,freeMarginalResidualMoment,he]
+  ring
+
+/-- The actual second moment equals the chosen reference pairing minus its actual weighted residual. -/
+theorem freeMarginalStein_second (L M : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    (∫a,L a*M a ∂μ)=M.contLinear b-freeMarginalResidualMoment n j β α V B S L b M := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have h:=freeMarginalStein_identity n j β α V B S hflat hblock L b M M.contDiff
+  have hd (a : S → Vector) : fderiv ℝ (fun a=>M a) a b=M.contLinear b :=by rw [M.hasFDerivAt.fderiv]
+  simp_rw [hd] at h
+  simpa only [integral_const,probReal_univ,smul_eq_mul,one_mul] using h
+
+/-- A cubic test retains all three derivative contacts in the fourth moment. -/
+theorem freeMarginalStein_fourth (L M N P : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    (∫a,L a*(M a*N a*P a) ∂μ)=
+      M.contLinear b*(∫a,N a*P a ∂μ)+N.contLinear b*(∫a,M a*P a ∂μ)+P.contLinear b*(∫a,M a*N a ∂μ)-
+        freeMarginalResidualMoment n j β α V B S L b (fun a=>M a*N a*P a) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have h:=freeMarginalStein_identity n j β α V B S hflat hblock L b
+    (fun a=>M a*N a*P a) ((M.contDiff.mul N.contDiff).mul P.contDiff)
+  have hd (a : S → Vector) : fderiv ℝ (fun a=>M a*N a*P a) a b=
+      M.contLinear b*(N a*P a)+N.contLinear b*(M a*P a)+P.contLinear b*(M a*N a) :=by
+    rw [fderiv_fun_mul (c:=fun x=>M x*N x) (d:=fun x=>P x)
+        ((M.differentiableAt).mul N.differentiableAt) P.differentiableAt,
+      fderiv_fun_mul (c:=fun x=>M x) (d:=fun x=>N x) M.differentiableAt N.differentiableAt,
+      M.hasFDerivAt.fderiv,N.hasFDerivAt.fderiv,P.hasFDerivAt.fderiv]
+    simp only [add_apply,smul_apply,smul_eq_mul]
+    ring
+  simp_rw [hd] at h
+  have hI (F : (S → Vector) → ℝ) (hF : Continuous F) : Integrable F μ:=
+    (freeMarginalCoordinate_memLp n j β α V B hflat hblock S F hF).integrable (by norm_num)
+  rw [integral_add (hI _ (by fun_prop)) (hI _ (by fun_prop)),
+    integral_add (hI _ (by fun_prop)) (hI _ (by fun_prop)),
+    integral_const_mul,integral_const_mul,integral_const_mul] at h
+  exact h
+
+/-- The actual mean is retained; its vanishing is not assumed. -/
+theorem freeMarginalStein_mean (L : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    (∫a,L a ∂μ)=-freeMarginalResidualMoment n j β α V B S L b (fun _=>1) := by
+  have h:=freeMarginalStein_identity n j β α V B S hflat hblock L b (fun _=>1) contDiff_const
+  simpa only [mul_one,fderiv_const_apply,zero_apply,integral_zero,zero_sub] using h
+
+/-- Odd moments contain the actual lower moments and the weighted residual. -/
+theorem freeMarginalStein_third (L M N : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    (∫a,L a*(M a*N a) ∂μ)=M.contLinear b*(∫a,N a ∂μ)+N.contLinear b*(∫a,M a ∂μ)-
+      freeMarginalResidualMoment n j β α V B S L b (fun a=>M a*N a) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have h:=freeMarginalStein_identity n j β α V B S hflat hblock L b
+    (fun a=>M a*N a) (M.contDiff.mul N.contDiff)
+  have hd (a : S → Vector) : fderiv ℝ (fun a=>M a*N a) a b=M.contLinear b*N a+N.contLinear b*M a :=by
+    rw [fderiv_fun_mul (c:=fun x=>M x) (d:=fun x=>N x) M.differentiableAt N.differentiableAt,M.hasFDerivAt.fderiv,N.hasFDerivAt.fderiv]
+    simp only [add_apply,smul_apply,smul_eq_mul]
+    ring
+  simp_rw [hd] at h
+  have hM:=freeMarginalCoordinate_memLp n j β α V B hflat hblock S M M.continuous
+  have hN:=freeMarginalCoordinate_memLp n j β α V B hflat hblock S N N.continuous
+  rw [integral_add ((hN.integrable (by norm_num)).const_mul _) ((hM.integrable (by norm_num)).const_mul _),
+    integral_const_mul,integral_const_mul] at h
+  exact h
+
+/-- Exact covariance of current squared sources, with every non-Gaussian correction explicit. -/
+theorem freeMarginalStein_square_covariance (L M : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    _root_.ProbabilityTheory.covariance (fun a=>(L a)^2) (fun a=>(M a)^2) μ=
+      2*(M.contLinear b)^2+(∫a,(M a)^2 ∂μ)*freeMarginalResidualMoment n j β α V B S L b L-
+        2*(M.contLinear b)*freeMarginalResidualMoment n j β α V B S L b M-
+        freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have hLL:=freeMarginalStein_second n j β α V B S hflat hblock L L b
+  have hLM:=freeMarginalStein_second n j β α V B S hflat hblock L M b
+  have h4:=freeMarginalStein_fourth n j β α V B S hflat hblock L L M M b
+  have hg : (fun a=>L a*M a*M a)=(fun a=>L a*(M a)^2):=by funext a;ring
+  rw [hg] at h4
+  have h4' : (∫a,(L a)^2*(M a)^2 ∂μ)=
+      L.contLinear b*(∫a,(M a)^2 ∂μ)+2*(M.contLinear b)*(∫a,L a*M a ∂μ)-
+        freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2) :=by
+    have he : (∫a,L a*(L a*M a*M a) ∂μ)=(∫a,(L a)^2*(M a)^2 ∂μ) :=by
+      apply integral_congr_ae
+      filter_upwards [] with a
+      ring
+    simp only [←pow_two] at h4
+    rw [he] at h4
+    nlinarith only [h4]
+  simp only [←pow_two] at hLL
+  rw [_root_.ProbabilityTheory.covariance_eq_sub
+    (freeMarginalCoordinate_memLp n j β α V B hflat hblock S (fun a=>(L a)^2) (L.continuous.pow 2))
+    (freeMarginalCoordinate_memLp n j β α V B hflat hblock S (fun a=>(M a)^2) (M.continuous.pow 2))]
+  simp only [Pi.mul_apply]
+  rw [h4',hLL,hLM]
+  ring
+
+/-- A quantitative comparison with a supplied reference pairing. The residual
+is formed only after complementary Haar integration, with all generated interactions retained. -/
+theorem freeMarginalStein_square_error (L M : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    |_root_.ProbabilityTheory.covariance (fun a=>(L a)^2) (fun a=>(M a)^2) μ-2*(M.contLinear b)^2|≤
+      (∫a,(M a)^2 ∂μ)* |freeMarginalResidualMoment n j β α V B S L b L| +
+      2* |M.contLinear b| * |freeMarginalResidualMoment n j β α V B S L b M| +
+      |freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2)| := by
+  rw [freeMarginalStein_square_covariance n j β α V B S hflat hblock L M b]
+  have he : 2*(M.contLinear b)^2+(∫a,(M a)^2 ∂μ)*freeMarginalResidualMoment n j β α V B S L b L-
+      2*(M.contLinear b)*freeMarginalResidualMoment n j β α V B S L b M-
+      freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2)-2*(M.contLinear b)^2=
+      (∫a,(M a)^2 ∂μ)*freeMarginalResidualMoment n j β α V B S L b L-
+      2*(M.contLinear b)*freeMarginalResidualMoment n j β α V B S L b M-
+      freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2) :=by ring
+  rw [he]
+  have htri (x y z : ℝ) : |x-y-z|≤|x|+|y|+|z| :=by
+    calc
+      _≤|x-y|+|z| :=by simpa only [Real.norm_eq_abs] using (norm_sub_le (x-y) z)
+      _≤|x|+|y|+|z| :=by
+        have ht : |x-y|≤|x|+|y| :=by simpa only [Real.norm_eq_abs] using (norm_sub_le x y)
+        linarith
+  have hh:=htri ((∫a,(M a)^2 ∂μ)*freeMarginalResidualMoment n j β α V B S L b L)
+    (2*(M.contLinear b)*freeMarginalResidualMoment n j β α V B S L b M)
+    (freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2))
+  have hm : 0≤∫a,(M a)^2 ∂μ :=integral_nonneg (fun a=>sq_nonneg (M a))
+  simpa [abs_mul,abs_of_nonneg hm] using hh
+
+
+
+/-- The explicit residual scales sufficient for a normalized inverse-coupling
+error. The inequalities below are hypotheses on the actual generated law;
+this reduction does not assert that those estimates have been paid. -/
+theorem freeMarginalStein_square_error_scaled (L M : (S → Vector) →ᴬ[ℝ] ℝ)
+    (b : S → Vector) (hβ : 0<β) (M₂ K E₂L E₂M E₄ : ℝ)
+    (hM₂ : (∫a,(M a)^2 ∂μ)≤M₂/β)
+    (hK : |M.contLinear b|≤K/β)
+    (hL : |freeMarginalResidualMoment n j β α V B S L b L|≤E₂L/β^2)
+    (hM : |freeMarginalResidualMoment n j β α V B S L b M|≤E₂M/β^2)
+    (h₄ : |freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2)|≤E₄/β^3) :
+    β^2/4* |_root_.ProbabilityTheory.covariance (fun a=>(L a)^2) (fun a=>(M a)^2) μ-2*(M.contLinear b)^2|≤
+      (M₂*E₂L+2*K*E₂M+E₄)/(4*β) := by
+  have hm0 : 0≤∫a,(M a)^2 ∂μ :=integral_nonneg (fun a=>sq_nonneg (M a))
+  have hprod1:=mul_le_mul hM₂ hL (abs_nonneg _) (le_trans hm0 hM₂)
+  have hprod2:=mul_le_mul hK hM (abs_nonneg _) (le_trans (abs_nonneg _) hK)
+  have he:=freeMarginalStein_square_error n j β α V B S hflat hblock L M b
+  calc
+    _≤β^2/4*((∫a,(M a)^2 ∂μ)* |freeMarginalResidualMoment n j β α V B S L b L|+
+        2* |M.contLinear b| * |freeMarginalResidualMoment n j β α V B S L b M|+
+        |freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2)|) :=
+      mul_le_mul_of_nonneg_left he (by positivity)
+    _≤β^2/4*((M₂/β)*(E₂L/β^2)+2*(K/β)*(E₂M/β^2)+E₄/β^3) :=by
+      apply mul_le_mul_of_nonneg_left _ (by positivity)
+      nlinarith only [hprod1,hprod2,h₄]
+    _=(M₂*E₂L+2*K*E₂M+E₄)/(4*β) :=by
+      field_simp [hβ.ne']
+
+
+
+/-- The linear-square covariance retains the actual mean and both residual contacts. -/
+theorem freeMarginalStein_linear_square_covariance (L M : (S → Vector) →ᴬ[ℝ] ℝ) (b : S → Vector) :
+    _root_.ProbabilityTheory.covariance L (fun a=>(M a)^2) μ=
+      2*(M.contLinear b)*(∫a,M a ∂μ)-freeMarginalResidualMoment n j β α V B S L b (fun a=>(M a)^2)+
+        (∫a,(M a)^2 ∂μ)*freeMarginalResidualMoment n j β α V B S L b (fun _=>1) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have h3:=freeMarginalStein_third n j β α V B S hflat hblock L M M b
+  have h1:=freeMarginalStein_mean n j β α V B S hflat hblock L b
+  simp only [←pow_two] at h3
+  rw [_root_.ProbabilityTheory.covariance_eq_sub
+    (freeMarginalCoordinate_memLp n j β α V B hflat hblock S L L.continuous)
+    (freeMarginalCoordinate_memLp n j β α V B hflat hblock S (fun a=>(M a)^2) (M.continuous.pow 2))]
+  simp only [Pi.mul_apply]
+  rw [h1,h3]
+  ring
+
+/-- A retained shift contributes its genuine mean term. No mean is set to zero. -/
+theorem freeMarginalStein_shift_square_covariance (L M : (S → Vector) →ᴬ[ℝ] ℝ)
+    (b : S → Vector) (c : ℝ) :
+    _root_.ProbabilityTheory.covariance (fun a=>(L a+c)^2) (fun a=>(M a)^2) μ=
+      2*(M.contLinear b)^2+4*c*(M.contLinear b)*(∫a,M a ∂μ)+
+        (∫a,(M a)^2 ∂μ)*(freeMarginalResidualMoment n j β α V B S L b L+
+          2*c*freeMarginalResidualMoment n j β α V B S L b (fun _=>1))-
+        2*(M.contLinear b)*freeMarginalResidualMoment n j β α V B S L b M-
+        freeMarginalResidualMoment n j β α V B S L b (fun a=>L a*(M a)^2)-
+        2*c*freeMarginalResidualMoment n j β α V B S L b (fun a=>(M a)^2) := by
+  let :=freeMarginalCoordinate_probability n j β α V B hflat hblock S
+  have hL:=freeMarginalCoordinate_memLp n j β α V B hflat hblock S L L.continuous
+  have hL2:=freeMarginalCoordinate_memLp n j β α V B hflat hblock S (fun a=>(L a)^2) (L.continuous.pow 2)
+  have hM2:=freeMarginalCoordinate_memLp n j β α V B hflat hblock S (fun a=>(M a)^2) (M.continuous.pow 2)
+  have he : (fun a=>(L a+c)^2)=(fun a=>(L a)^2+(2*c)*L a+c^2):=by funext a;ring
+  rw [he,_root_.ProbabilityTheory.covariance_add_const_left
+    (X:=fun a=>(L a)^2+(2*c)*L a) ((hL2.add (hL.const_mul (2*c))).integrable (by norm_num))]
+  change _root_.ProbabilityTheory.covariance ((fun a=>(L a)^2)+(fun a=>(2*c)*L a)) (fun a=>(M a)^2) μ=_
+  rw [_root_.ProbabilityTheory.covariance_add_left hL2 (hL.const_mul (2*c)) hM2,
+    _root_.ProbabilityTheory.covariance_const_mul_left,
+    freeMarginalStein_square_covariance n j β α V B S hflat hblock L M b,
+    freeMarginalStein_linear_square_covariance n j β α V B S hflat hblock L M b]
+  ring
+
+end MarginalSteinMoments
+
+
+end IndependentReference
+
+#print axioms relativeDensity_eq_freeReferenceIntegral
+#print axioms integral_freeMarginalWeight
+#print axioms freeMarginalCost_hessian
+#print axioms freeMarginalSteinResidual_eq
+#print axioms freeMarginalStein_shift_square_covariance
+#print axioms freeMarginalStein_square_error_scaled
 
 #print axioms freeEnergy_lower_iff_coordinate
 #print axioms freeEnergy_lower_iff_source

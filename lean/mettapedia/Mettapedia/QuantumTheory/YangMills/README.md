@@ -2767,6 +2767,27 @@ The packet is `currentYangMillsAveragedRelativeEntropy_packet`.
 These exact identities supply neither the required positive susceptibility
 bound nor a nonlinear barrier or a uniform coupling threshold.
 
+The same relative-response module now supplies independent compatible
+flat-reference coordinates at arbitrary actual retained fields.
+`relativeDensity_eq_freeReferenceIntegral` and
+`integral_freeMarginalWeight` keep the original partition after every
+complementary field is integrated with full Haar measure.
+`freeMarginalCost_hessian` gives the expected contact minus score
+covariance under that exact complementary conditional law. The current
+selected Haar Jacobian remains separate from the logarithmic action.
+
+`freeMarginalSteinResidual_eq` retains that Jacobian contact without
+dividing by a vanishing density. `freeMarginalStein_fourth` and
+`freeMarginalStein_shift_square_covariance` keep actual means, affine
+shifts and every lower-moment correction. The square-covariance error is
+bounded by three explicit actual residual moments. Their specified
+inverse-coupling scales imply an inverse-coupling normalized error in
+`freeMarginalStein_square_error_scaled`; the required residual estimates
+are hypotheses, not proved bounds. A running reference coupling and
+holonomy interaction must still be retained. These coordinates differ
+from the parent-relative history chart, and identifying the original
+physical marks requires further transport and nonlinear remainder bounds.
+
 [SU2WilsonAveragedStein.lean](SU2WilsonAveragedStein.lean) proves smoothness
 of the actual Haar normalizer in all quaternion coordinates and global C²
 regularity of the complete history coordinate weight, including vanishing
