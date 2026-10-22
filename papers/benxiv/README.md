@@ -616,8 +616,11 @@ elimination depth its exact Fourier multiplier has entry bound
 `2*10^10*exp(-eta*dist)`, with fixed `eta=rho/(2*pi)>0`, and a uniform
 half-rate weighted row bound. Actual repeated Schur operators are identified
 at nonresonant charged backgrounds and at the identity including harmonic
-zeros. Other resonant operator identifications, spatial conditional
-inverse/source estimates and nonlinear reserve remain open.
+zeros. The actual next Gaussian conditional inverse and separated linear
+sources now have explicit positive spatial rates uniform in volume and
+depth, under the same nonresonant premise and separately at the identity.
+Other resonant operator identifications and nonlinear Haar reserve remain
+open; inverse forms do not fix a Gaussian covariance normalization.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
