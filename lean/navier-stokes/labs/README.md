@@ -86809,3 +86809,143 @@ no BKM additivity claim and no unforced singularity construction. All
 full data differ with `n`. Existing formal continuation consumers and
 conditional robust-CIV results are unchanged. No new axiom, formal
 dependency, public checker or solver is introduced.
+
+
+## Critical-cost growth can coexist with small actual deformation
+
+A sufficient regularity quantity need not have a uniform quantitative
+price in terms of another sufficient quantity across different initial
+data. This calibrates the preceding critical-cost counterexamples.
+The accepted whole-space seed already permits actual unit-energy
+unforced flows whose intrinsic critical surplus grows without bound,
+while both BKM and full common-noise deformation are small on their
+entire constructed intervals. No new seed, phase, cluster or numerical
+PDE solution is used. The PDE and stochastic arguments are analytic,
+not newly Lean-certified.
+
+### Keep the actual uniform local solution before scaling
+
+Use the fixed solenoidal Schwartz datum `a=a_R` and constants from
+[the accepted actual seed](#actual-unforced-critical-clusters-and-their-original-credit).
+Write `E=||a||2^2>0`, `W=B(B(a,a),a)/2` and `c=Nc(W)>0`.
+The actual normalized solutions `u_mu`, `0<=mu<=1`, have a common
+original-data local interval. Their full `H16` energy estimate gives
+`||u_mu||H16<=2M`, `M=||a||H16`, on a sufficiently short original
+interval independent of `mu`. Viscosity dissipates in this estimate.
+
+Fix `delta0` inside that interval and every accepted Taylor/source-margin
+restriction. With the same ORIGINAL heat and Oseen fields, the existing
+actual remainder bounds give
+
+```text
+Nc(e_mu(tau))>=c tau^6/2, Dc(e_mu(tau))<=D^2 tau^4,
+||grad u_mu(tau)||F,infinity<=G=2 Cg M, 0<=tau<=delta0.
+```
+
+Here `Cg` is the fixed `H16` gradient embedding constant. No future
+solution supremum defines any constant. The source-margin argument
+continues to pay the constructed intervals from the registered full
+original allowance; no previous result is withdrawn.
+
+### A predetermined specialization separates the two costs
+
+For prescribed physical `nu>0`, choose original `A0` with
+`A0>=nu` and `A0/nu>=7D^2/(5c delta0^2)`. For integer `n>=1` set
+
+```text
+A_n=A0 n^4, mu_n=nu/A_n, delta_n=delta0/n,
+lambda_n=A_n^2 E,
+U_n(t,x)=lambda_n A_n u_mu_n(A_n lambda_n^2 t,lambda_n x),
+T_n=delta0/(A0^5 E^2) n^(-21).
+```
+
+The first amplitude/time change produces viscosity `nu`. The second
+operation is one genuine whole-space NS dilation at that same viscosity.
+It applies to the entire actual fluid, pressure and original references.
+Thus `U_n` is an actual smooth unforced prefix through `T_n`, and
+`||U_n(0)||2^2=1` exactly. Every prescribed `H>0` contains these
+prefixes once `n` is large enough; existence through `H` is not assumed.
+
+The accepted lower bound and its explicit threshold give
+
+```text
+Ccrit_n(T_n)>=c A_n^2 delta_n^7/14-nu A_n D^2 delta_n^5/20
+            >=c A0^2 delta0^7 n/28 ->infinity.             (DC1)
+```
+
+In contrast, the full gradient clock is exactly invariant under the
+amplitude/time and space/time changes:
+
+```text
+L_n(s)=integral_0^s||grad U_n||F,infinity
+      =integral_0^(A_n lambda_n^2 s)||grad u_mu_n||F,infinity
+      <=G delta0/n=K/n,                         s<=T_n.
+integral_0^s||curl U_n||infinity<=sqrt(2)K/n ->0.          (DC2)
+```
+
+A genuine nonnegative reserve on this constructed prefix is
+`R_n(s)=K/n-L_n(s)`. Its nonnegativity follows from the original local
+solution bound, and `R_n'=-||grad U_n||F,infinity`; hence `sqrt(2)R_n`
+pays the BKM rate. Compatible segments carry the remaining value and
+original constants. They do not receive a new allowance at a seam.
+Strong uniqueness gives the same bound for any same-datum smooth prefix
+ending before `T_n`. This remains a short-prefix family payment.
+
+### The actual common-noise Jacobian is also controlled
+
+For `dX=U_n(t,X)dt+sqrt(2nu)dW` with ONE Brownian motion common to
+all labels, its Jacobian obeys `Jprime=(grad U_n)(X)J`, `J(0)=I`.
+The additive noise has no spatial derivative. Its inverse obeys
+`inverseprime=-inverse (grad U_n)(X)`, and `det J=1`. Gronwall gives,
+pathwise and uniformly over labels on the entire prefix,
+
+```text
+||J-I||op, ||J^(-1)-I||op <= exp(K/n)-1 ->0.              (DC3)
+```
+
+The same bound holds at random inverse labels; no expectation is
+factored into separate parents. Thus this calibration controls the
+common-noise deformation map excluded from the ordinary tracer-law
+comparison, not just individual position probabilities.
+
+The full initial norms distinguish the data:
+`||curl U_n(0)||infinity=A0^5 E^2 n^20||curl a||infinity`,
+and the initial critical norm squared grows like `n^8`. The very short
+time balances that initial concentration in BKM. For the fixed
+separated/coarse selector, the exact remaining fine bill is still
+`Ffine_n=Ccrit_n(T_n)-T_n C0`, with both previous credits retained.
+It diverges despite (DC2)--(DC3). The earlier entropy-to-critical-cost
+exclusion therefore remains valid; it does not establish failure of a
+BKM-level or correctly weighted deformation payment.
+
+### The required stochastic observation retains the original vorticity
+
+For actual unforced flows,
+[Constantin--Iyer, Proposition 2.7](https://www.math.cmu.edu/~gautam/research/papers/200511-detsns.pdf)
+identifies
+`omega(t,x)=E[J_t(A_t(x))omega0(A_t(x))]`. All factors use the SAME
+Brownian realization. A finite original-data bound on
+
+```text
+integral_0^S sup_x E|J_t(A_t(x))omega0(A_t(x))| dt,
+```
+
+for EVERY same-datum prefix `S<=H` would suffice for BKM. It is not
+supplied by (DC3) beyond the constructed `T_n`. A future supremum cannot
+be used to declare its original finiteness, and a first moment at a fixed
+initial label cannot silently replace evaluation at the random inverse
+label. The forced formula has an additional pulled-back curl-force term.
+
+The existing full-datum critical-price target and the direct BKM target
+both remain open for arbitrary histories on R3 and T3. No infinite renewal
+within one datum, singularity, fixed-torus unit-energy family or full
+arbitrary-horizon payment is asserted here. The calibration requires the
+next test to address a full original price or actual continuation, rather
+than treating another large auxiliary bill as evidence of blowup danger.
+
+`continuation_calibration.py` checks the complete scaling, positive
+threshold witness, embedding and curl constants, noncommuting inverse
+matrix order, determinant and signed-credit identities. These finite
+checks do not certify the PDE or stochastic argument in Lean.
+
+    python3 lean/navier-stokes/labs/continuation_calibration.py

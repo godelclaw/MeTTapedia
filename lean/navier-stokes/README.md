@@ -640,6 +640,16 @@ scale-sensitive estimate. Full-datum resources, deformation-sensitive
 stochastic representations and the registered critical price remain
 outside this exclusion. This corollary is analytic, not newly Lean-certified.
 
+The [continuation calibration](labs/README.md#critical-cost-growth-can-coexist-with-small-actual-deformation)
+limits how those counterexamples inform the full goal. A specialization
+of the accepted actual R3 seed has unbounded intrinsic critical surplus,
+but vanishing BKM integral and uniformly small common-noise Jacobian
+distortion on its entire constructed short interval. Its initial higher
+norms grow. Thus the earlier critical-cost exclusion does not establish
+failure of a continuation-level stochastic payment. An original-data
+price for either the full critical bill or the correctly weighted joint
+vorticity reconstruction remains open. This calibration is analytic.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
