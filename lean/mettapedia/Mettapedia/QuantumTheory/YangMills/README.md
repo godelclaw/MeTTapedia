@@ -2501,6 +2501,23 @@ inverse or twisted-versus-reference product ordering is inferred. The
 long-range coarse Maxwell term stays explicit rather than being estimated
 by a volume-dependent supremum.
 
+[SU2WilsonAveragedGaussianRemainder.lean](SU2WilsonAveragedGaussianRemainder.lean)
+isolates the actual principal alias at every step. All other aliases have
+Maxwell symbol at least two. The complete bare contribution is the one
+retained branch plus a nonnegative remainder at most `(1-4^(-J))/6`,
+hence `1/6`. Including the exact noise gives a remainder between
+`1/alpha` and `4/(3*alpha)+1/6`; for `alpha=4` this is `[1/4,1/2]`.
+A separate comparison proves
+`0<=1/lambda_coarse-Dfine_J<=1/2`, uniformly in positive finite depth,
+volume and compatible unit Cartan roots. Thus at `alpha=4`,
+`norm(D_J-1/lambda_coarse)<=1/3` and, at every nonzero covariant mode,
+`norm(lambda_coarse*D_J-1)<=lambda_coarse/3`.
+The constants precede volume and depth; module index `j` counts `J=j+1`
+steps. Zero-mode inverse values remain algebraic conventions, with the
+physical harmonic reference separate. The chosen branch can change at
+phase boundaries. These pointwise bounds do not establish analyticity,
+spatial decay of the conditional inverse, or nonlinear Haar estimates.
+
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).
 Every finest character occurs once among the `16^J` aliases. The cell and
