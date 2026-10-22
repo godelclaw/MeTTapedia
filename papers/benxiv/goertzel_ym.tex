@@ -44,8 +44,8 @@ Formal Estimates and the Weak-Coupling Bridge}
 \author{The MeTTapedia formalization effort}
 \date{22 October 2026}
 
-\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
-\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
+\newcommand{\ymlean}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/#1.lean}{\path{#1}}}
+\newcommand{\ymprob}[1]{\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/lean/mettapedia/Mettapedia/ProbabilityTheory/#1.lean}{\path{#1}}}
 
 \begin{document}
 \maketitle
@@ -2727,7 +2727,7 @@ $V_1=V_2=V_3=1$. All coarse plaquettes are the identity. At depth two,
 the constant direction-zero links $e^{\mathbf i\pi/12}$ and
 $e^{\mathbf i\pi/24}$, with all other directions equal to one, give an
 aligned flat history of zero classical cost. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/averaged_gaussian_diagnostic.py}{interval diagnostic}
 retains all generated Schur complements and all $49$ free group directions
 per cell after rooted gauge reduction. Arb/Acb arithmetic, with exact
 rational multiples of $\pi$ as inputs, certifies the charged Gaussian
@@ -2762,7 +2762,7 @@ classical history nor a uniform finite-temperature theorem. The source
 and adjacent result file give the complete calculation and its scope.
 
 The separate
-\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/averaged_haar_importance.py}{Haar importance diagnostic}
 uses the complete coupled Gaussian proposal and evaluates the actual
 nonlinear history cost, all normalizers and the variable exponential-chart
 Haar Jacobian. Two independent seeds give the following fixed-volume
@@ -2780,7 +2780,7 @@ Side & Depth & $\alpha$ & Gaussian $D$ & Estimated $G$ & Pairs \\
 Errors are one paired delta-method standard error, with antithetic pairs
 as the independent samples. Gaussian energy and nonlinear gauge/center
 controls have residuals below $3\times10^{-11}$ in these runs. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
+\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/averaged_haar_importance_results.json}{recorded data}
 retain source hashes, raw paired log weights and the lower-coupling checks.
 Observed effective sample sizes exceed $99.9\%$ at this coupling, but
 neither they nor these standard errors bound unsampled rare tails or
@@ -3852,7 +3852,7 @@ inverse-matrix estimate for the exact Haar tangent, rather than nonlinear
 conditional covariance decay or a curvature-relative entropy estimate.
 
 \paragraph{Local Gaussian entropy and summed spatial bounds.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/SU2WilsonAveragedEntropyLocality.lean}{formal entropy estimates}
 also control the matrix logarithm of the complete charged tangent. Write $A_J=U_\alpha+\gamma_J$ and
 \[
  \mathcal L_N(M)=\log(A_J)I-
@@ -4169,10 +4169,39 @@ transported diagonal family at every purely imaginary perturbation.
 For $\operatorname{Re}z=0$, $|z|\leq\rho$ and nonzero perturbed coarse
 covariant gradient, the continued matrix agrees with that family's
 actual pointwise physical precision. Thus the dictionary holds at nearby
-unit phases, not only at the real base point. Periodic character transport,
-the remaining resonant operator identifications, spatial conditional
-inverse decay and nonlinear Haar response bounds remain separate
-obligations. No globally continuous principal branch is assumed.
+unit phases, not only at the real base point.
+
+The complete diagonal flow and cleared matrix depend only on coarse
+covariant phases, across root choices and torus sizes. Consequently there
+is a global $2\pi$-periodic real momentum matrix $\mathcal K_j(p)$.
+Its coordinate derivatives at every real momentum have the same bounds
+$k!10^{10}/(\rho/2)^k$. A finite-grid argument converts these bounds to
+spatial localization: an order-$k$ difference multiplies a Fourier
+coefficient by the character increment; the derivative estimate bounds
+that difference. Summing the resulting factorial inequalities gives the
+exponential estimate without an infinite-grid limit.
+
+Let $K_j^{(n)}$ denote the exact Fourier multiplier of the cleared matrix,
+with normalized counting factor $(n+3)^{-4}$, and put
+\begin{equation}\label{eq:averaged-spatial-precision}
+ \begin{split}
+ \eta&=\frac{\rho}{2\pi}>0,\qquad C=2\cdot10^{10},\\
+ |K_j^{(n)}(e,f)|&\leq C e^{-\eta d(e,f)},\\
+ \sum_f e^{(\eta/2)d(e,f)}|K_j^{(n)}(e,f)|
+   &\leq C\mathcal V_4(\eta/2),\qquad
+ \mathcal V_4(a)=4\left(\frac2{1-e^{-a/4}}\right)^4.
+ \end{split}
+\end{equation}
+The rate and constants precede every volume, positive finite elimination
+depth $J=j+1$, compatible unit Cartan root family and row $e$. Near and diagonal
+entries are included. The exact multiplier agrees with the actual
+repeated Schur operator at nonresonant charged backgrounds and, separately,
+at the identity background including its physical harmonic zero symbol.
+Other resonant operator identifications remain open. These are Gaussian
+precision bounds. Spatial conditional inverse/source estimates and the
+nonlinear Haar reserve remain separate obligations; the full massless
+covariance is not asserted to decay exponentially. No globally continuous
+principal branch is assumed.
 
 \paragraph{Exact temporal residues and uniform zero exclusion.}
 \ymprob{GaussianCyclicElimination} proves the finite cyclic resolvent and
@@ -4376,7 +4405,7 @@ theorem, not a supplied numerical certificate. Neither a uniform sign nor
 nonlinear finite-temperature relative errors follow from these identities.
 
 \paragraph{A positive-mode shortcut fails.}
-A separate \href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
+A separate \href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/averaged_gaussian_signed_modes.py}{signed-mode calculation}
 continues the finite diagonal factor $F$ in $X=\cos k_0$, summing the time
 aliases with the finite Chebyshev resolvent and retaining every spatial
 alias. At $\alpha=4$, $J=3$ and exact rational transverse angles
@@ -4778,7 +4807,7 @@ steps of the route rather than deciding the continuum question.
 \section{Formal sources and evidence}\label{sec:sources}
 
 The formal results below refer to the Lean source snapshot
-\href{https://github.com/godelclaw/MeTTapedia/tree/a5fcafff0717cd479474828efec64ff036e059c9/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{a5fcafff0}}
+\href{https://github.com/godelclaw/MeTTapedia/tree/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/lean/mettapedia/Mettapedia/QuantumTheory/YangMills}{\texttt{13713bfb6}}
 and its dependencies. The full semantic index is the
 \href{https://github.com/godelclaw/MeTTapedia/blob/goertzel/proofs/lean/mettapedia/Mettapedia/QuantumTheory/YangMills/README.md}{Yang--Mills module README}.
 The following short map identifies the principal current claims.
@@ -4812,7 +4841,7 @@ the row bound, background correction and local cubic remainder.
 remainder; \ymlean{SU2WilsonAssemblyLocality} connects its covariance to
 the ledger. Gaussian moment identities are in
 \path{ProbabilityTheory/Moments/Gaussian.lean}. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/maxwell_block_gap_diagnostic.py}{Fourier diagnostic}
 is separate from the proofs.
 
 \item[Nonlinear Wilson fibers.]
@@ -4968,7 +4997,7 @@ keep the positive nonspatial budget separate from the negative action comparison
 \path{energy_iterateLift_le} and \path{not_uniform_oddProfile_coercivity},
 proves the concrete four-rest obstruction. The generated energies in these
 modules are explicit variational infima. The
-\href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
+\href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/block_stability_diagnostic.py}{generated-form diagnostic}
 and its adjacent \path{block_stability_results.json} record separate
 numerical evidence.
 
@@ -5155,7 +5184,18 @@ constants in \eqref{eq:averaged-analytic-regular}. The same module proves
 \eqref{eq:averaged-precision-radius}.
 \path{continuedParameter_actual} and \path{continuedPrecision_actual}
 retain the actual nearby unit-phase dictionary and the latter's nonzero
-covariant-mode premise.
+covariant-mode premise. Its \path{clearedPrecision_eq_of_phase},
+\path{momentumPrecision_periodic} and
+\path{real_momentumPrecision_iteratedDeriv_bound} supply the global real
+symbol. \path{multiplier_cleared_eq_multiCoefficient},
+\path{multiplier_cleared_entry_exp_decay} and
+\path{multiplier_cleared_weighted_row_le} prove
+\eqref{eq:averaged-spatial-precision}.
+\path{generatedPrecision_weighted_row_le} retains the nonresonant premise;
+\path{generatedPrecision_identity_weighted_row_le} covers the physical
+identity reference including zero modes. The generic finite-grid argument
+is in \path{Analysis/FiniteDifferenceBounds.lean} and
+\path{Analysis/FiniteFourierLocalization.lean}.
 \ymprob{GaussianCyclicElimination} and
 \ymlean{SU2WilsonAveragedTemporal} prove the exact finite cyclic sums,
 \path{diagonalFlow_bare_cyclic}, \path{aliasScaledRows_gram} and
@@ -5403,14 +5443,15 @@ trace-order and quotient certificates.
 
 The targeted leaves, Yang--Mills aggregate and
 \path{ProofStateRegression} build successfully. The exhaustive audit
-inspected $10105$ originating declarations in one hundred and three modules,
+inspected $10217$ originating declarations in one hundred and five modules,
 including the actual normalized kernel and histories, classical costs,
 Fourier/Schur and diagonal propagator recursions, the harmonic reference,
 finite-range added noise, exact cyclic temporal residues, uniform conditional
 zero exclusion, signed cyclic polynomial comparison, Gaussian locality,
 the uniform massless remainder, pole-cleared physical precision,
 local analytic regular-part and complete-precision bounds, their actual
-unit-phase dictionary and Cauchy responses, full-Haar integration by parts,
+unit-phase dictionary, finite-grid localization and uniform spatial
+precision row bounds, full-Haar integration by parts,
 movable seams, \path{ProofState} and \path{ProofStateRegression}.
 The recursive axiom union is exactly
 \path{propext}, \path{Classical.choice} and \path{Quot.sound}.
@@ -6781,7 +6822,7 @@ Section~\ref{sec:averaged-decision} establish the deciding inequalities
 without using these floating-point values.
 
 \paragraph{Nonlinear soft-kernel searches.}
-The \href{https://github.com/godelclaw/MeTTapedia/blob/a5fcafff0717cd479474828efec64ff036e059c9/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
+The \href{https://github.com/godelclaw/MeTTapedia/blob/13713bfb617720b0ecfb34d45cb8ec82ff29bc84/tools/yang-mills/averaged_nonlinear_diagnostic.py}{nonlinear diagnostic}
 searches the exact leading classical functional $H_J$ of
 Section~\ref{sec:averaged-classical-cost}, with $\alpha=64/3$.
 It does not integrate the finite-$\beta$ generated density.

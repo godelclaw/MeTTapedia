@@ -610,9 +610,14 @@ now has an explicit positive coordinate-disc radius chosen before volume,
 depth and compatible unit Cartan roots: its diagonal and gauge denominators
 have norm at least `1/2048` and `1/264`, and its entries have norm at most
 `10^10`. Agreement with the actual transported diagonal family holds at
-nearby unit phases with nonzero covariant gradient. Periodic character
-transport, the remaining resonant operator identifications, spatial
-conditional covariance decay and nonlinear reserve remain open.
+nearby unit phases with nonzero covariant gradient. The complete real
+matrix now has a global periodic momentum representative. At every finite
+elimination depth its exact Fourier multiplier has entry bound
+`2*10^10*exp(-eta*dist)`, with fixed `eta=rho/(2*pi)>0`, and a uniform
+half-rate weighted row bound. Actual repeated Schur operators are identified
+at nonresonant charged backgrounds and at the identity including harmonic
+zeros. Other resonant operator identifications, spatial conditional
+inverse/source estimates and nonlinear reserve remain open.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
