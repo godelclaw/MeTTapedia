@@ -621,8 +621,17 @@ sources now have explicit positive spatial rates uniform in volume and
 depth, for every compatible Cartan background including resonance.
 Continuity of the actual finite Schur recursion removes the earlier
 nonresonance premise without weakening the constants. Other resonant
-closed-form operator identifications and nonlinear Haar reserve remain open;
-inverse forms do not fix a Gaussian covariance normalization.
+closed-form operator identifications and nonlinear Haar reserve remain open.
+The actual product-complex-Lebesgue Gaussian is now normalized explicitly:
+real source covariance is the inverse form divided by beta; complex
+conjugated covariance has a factor two. Actual ordered curvature rows have
+coefficient sum at most four and radius two. Their real covariance is
+bounded by `(32/(beta*gamma))*exp(-lambda*(d-4))`; the centered beta-normalized
+charged quadratic energy covariance is bounded by
+`((32/gamma)*exp(-lambda*(d-4)))^2`, before beta, volume, depth and compatible
+Cartan background, including contacts. Retained means remain explicit in
+shifted-square covariances. These Gaussian reference identities do not
+identify the full nonlinear neutral-plus-charged Wilson covariance.
 The actual nonlinear normalizer Hessian now has a parameter-uniform bound:
 `65536` times squared fine link amplitudes for one-step geodesics, and
 `131072` times the explicit physical speed/acceleration budget through every
