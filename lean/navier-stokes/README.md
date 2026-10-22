@@ -618,6 +618,18 @@ interactions still require the arbitrary-history estimate; the stricter
 registered full-datum price is unchanged and unproved. These all-frequency
 and PDE implications are analytic, supported by exact finite checks.
 
+The [bridge-current test](labs/README.md#actual-fluid-diffusions-and-incompressible-bridge-minimizers)
+rules out one proposed optimizer identification. An actual mean-zero
+unforced viscous shear has a strictly cheaper Brownian path-law
+competitor preserving every joint law `(X0,Xt)`, with divergence-free
+label-conditioned drifts. Those density histories do not determine the
+Eulerian current. The same failure occurs relative to the original Oseen
+reference on an actual reached nonlinear history. Fixing the full current
+restores a minimization identity
+but prescribes the unknown future velocity. The result is analytic;
+other stochastic lifts and Bellman supersolutions for actual compatible
+histories remain possible. The intrinsic fine-history price stays open.
+
 `CIVAnalyticSymmetry` certifies propagation of an analytic
 vector field's exact core symmetry and equality with the existing angular
 mean. `CIVSwirlSource` certifies the logarithmic radial integral and its
