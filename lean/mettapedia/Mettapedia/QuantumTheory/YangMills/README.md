@@ -2586,11 +2586,17 @@ Let `eta=rho/(2*pi)>0`. The exact finite-torus multiplier satisfies
 `exp((eta/2)*dist)` is at most
 `2*10^10*exponentialVolumeBound 4 (eta/2)`. These constants precede volume,
 all positive finite elimination depths and compatible unit Cartan roots.
-Near and diagonal entries are included. `generatedPrecision_weighted_row_le`
-identifies this bound with the actual repeated Schur operator under its
-nonresonant charged-background premise;
-`generatedPrecision_identity_weighted_row_le` covers the actual identity
-background including harmonic zero modes.
+Near and diagonal entries are included. `generatedPrecision_entry_exp_decay`
+and `generatedPrecision_weighted_row_le` prove these inequalities for the
+actual repeated Schur operator at every compatible Cartan background,
+including resonance. `continuous_generatedPrecision_tilt` proves continuity
+of the actual finite changing-volume Schur recursion. `bound_of_nonresonant`
+extends scalar inequalities along compatible unit-circle phase tilts, with
+unchanged constants. This uses no global principal branch or inverse of a
+physical harmonic covariance. The closed-form Fourier operator dictionary
+at other resonant backgrounds remains separate from these inequalities.
+`generatedPrecision_identity_weighted_row_le` is also available for the
+physical identity reference including harmonic zeros.
 
 The reusable finite-grid proof is in
 [FiniteDifferenceBounds.lean](../../Analysis/FiniteDifferenceBounds.lean) and
@@ -2616,9 +2622,10 @@ volume and elimination depth. Actual inverse entries are bounded by
 are their actual ancestor cells on the current coarse circle torus.
 Coincident and nearby coordinates are included. Arbitrary separated linear
 sources obey the corresponding inverse-form bound with their counting-sum
-norms. These spatial theorems retain the nonresonant charged-background
-premise; the separate identity-background theorems cover harmonic zeros.
-Other resonant operator identifications remain open. No nonlinear Haar
+norms. These spatial theorems now cover every compatible Cartan background,
+including resonance, with the same constants. Identity-background corollaries
+cover the physical harmonic zero of the generated finer precision.
+Other resonant closed-form operator identifications remain open. No nonlinear Haar
 covariance estimate or Gaussian covariance normalization is inferred from
 these inverse forms.
 

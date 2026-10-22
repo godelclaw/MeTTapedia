@@ -3,6 +3,7 @@ import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianPrecision
 import Mettapedia.Analysis.HolomorphicDiskBounds
 import Mettapedia.Analysis.FiniteFourierLocalization
 import Mettapedia.QuantumTheory.YangMills.SU2WilsonAveragedGaussianOrdering
+import Mathlib.Topology.Instances.Matrix
 
 /-!
 # Uniform analytic bounds for the actual averaged Gaussian precision
@@ -56,10 +57,14 @@ compatible unit Cartan roots. Near and diagonal terms are included.
 
 The actual repeated Schur operator satisfies these bounds for nonresonant
 charged backgrounds and, separately, for the identity background including
-its physical harmonic zero symbol. Other resonant operator identifications,
-spatial conditional inverse/source estimates and nonlinear Haar response
-bounds remain separate obligations. No global continuity of the selected
-principal branch or inversion of a physical harmonic covariance is assumed.
+its physical harmonic zero symbol. Continuity of the actual finite Schur
+recursion extends the spatial precision inequalities to every compatible
+Cartan background, including resonance, with unchanged constants. The proof
+uses compatible unit-circle phase tilts and never selects a global principal
+branch. Other resonant closed-form operator identifications remain separate
+from these inequalities. Conditional inverse/source consequences are in
+`SU2WilsonAveragedConditionalLocality`; nonlinear Haar response bounds and
+inversion of a physical harmonic covariance are not asserted.
 -/
 
 set_option autoImplicit false
@@ -2107,7 +2112,7 @@ theorem multiplier_cleared_weighted_row_le (n j : ℕ) (u : ℕ → Fin 4 → �
     _≤2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2):=
       mul_le_mul_of_nonneg_left (sum_exp_dist_le (by decide) (by have h:=precisionDecayRate_pos;linarith) e) (by norm_num)
 
-theorem generatedPrecision_entry_exp_decay (n : ℕ) (b : ℕ → Fin 4 → Circle)
+theorem generatedPrecision_entry_exp_decay_of_nonresonant (n : ℕ) (b : ℕ → Fin 4 → Circle)
     (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
     (h0 : ∀ψ : AddChar (Site 4 n) ℂ,SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0)
     (j : ℕ) (e f : Link 4 n) :
@@ -2118,7 +2123,7 @@ theorem generatedPrecision_entry_exp_decay (n : ℕ) (b : ℕ → Fin 4 → Circ
   exact multiplier_cleared_entry_exp_decay n j _ (fun k μ=>(b k μ).norm_coe)
     (fun k μ=>by exact_mod_cast hb k μ) e f
 
-theorem generatedPrecision_weighted_row_le (n : ℕ) (b : ℕ → Fin 4 → Circle)
+theorem generatedPrecision_weighted_row_le_of_nonresonant (n : ℕ) (b : ℕ → Fin 4 → Circle)
     (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
     (h0 : ∀ψ : AddChar (Site 4 n) ℂ,SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 0 μ:ℂ)^2) ψ≠0)
     (j : ℕ) (e : Link 4 n) :
@@ -2138,6 +2143,222 @@ theorem generatedPrecision_identity_weighted_row_le (n j : ℕ) (e : Link 4 n) :
   rw [generatedPrecision_identity_eq_cleared]
   exact multiplier_cleared_weighted_row_le n j _ (by intros;norm_num) (by intros;norm_num) e
 
+section BackgroundContinuity
+open Filter Matrix
+open scoped Topology
+open SU2WilsonAveragedRooted SU2WilsonAveragedRootedHistory SU2WilsonAveragedGaussian
+open SU2WilsonAveragedSchur SU2WilsonAveragedStiffness SU2WilsonAveragedGaussianOrdering
+set_option synthInstance.maxSize 512
+
+/-- Continuity uses only the positive conditional matrix. An external
+precision may retain gauge or harmonic zero modes. -/
+lemma continuousAt_eliminatedPrecision {X : Type*} [TopologicalSpace X] {x : X}
+    (n : ℕ) (α : ℝ) (ζ : X → Fin 4 → ℂ)
+    (A : X → Matrix (Link 4 (doubleIndex n)) (Link 4 (doubleIndex n)) ℂ)
+    (hζ : ContinuousAt ζ x) (hA : ContinuousAt A x)
+    (hH : (conditionalPrecision n α (ζ x) (A x)).PosDef) :
+    ContinuousAt (fun t=>eliminatedPrecision n α (ζ t) (A t)) x := by
+  have hQ : ContinuousAt (fun t=>rootBlockMatrix n (ζ t)) x :=
+    (continuous_rootBlockMatrix n).continuousAt.comp hζ
+  have hCond : Continuous (fun p : (Fin 4 → ℂ) ×
+      Matrix (Link 4 (doubleIndex n)) (Link 4 (doubleIndex n)) ℂ=>
+      conditionalPrecision n α p.1 p.2) := by
+    have hq : Continuous (fun p : (Fin 4 → ℂ) ×
+        Matrix (Link 4 (doubleIndex n)) (Link 4 (doubleIndex n)) ℂ=>rootBlockMatrix n p.1) :=
+      (continuous_rootBlockMatrix n).comp continuous_fst
+    exact ((continuous_const.matrix_mul continuous_snd).matrix_mul continuous_const).add
+      ((hq.matrix_conjTranspose.matrix_mul hq).const_smul (α:ℂ))
+  have hpair : ContinuousAt (fun t=>(ζ t,A t)) x:=hζ.prodMk hA
+  have hHp : ContinuousAt (fun t=>conditionalPrecision n α (ζ t) (A t)) x := by
+    exact (hCond.continuousAt (x:=(ζ x,A x))).comp (f:=fun t=>(ζ t,A t)) (x:=x) hpair
+  have hd : (conditionalPrecision n α (ζ x) (A x)).det≠0 :=
+    ((Matrix.isUnit_iff_isUnit_det _).mp hH.isUnit).ne_zero
+  have hi : ContinuousAt (fun t=>(conditionalPrecision n α (ζ t) (A t))⁻¹) x :=
+    (continuousAt_matrix_inv _ (by simpa only [Ring.inverse_eq_inv'] using continuousAt_inv₀ hd)).comp (f:=fun t=>conditionalPrecision n α (ζ t) (A t)) (x:=x) hHp
+  have hPoly : Continuous (fun p : Matrix (Link 4 n) (RootIndex n) ℂ ×
+      Matrix (RootIndex n) (RootIndex n) ℂ=>
+      (α:ℂ) • (1 : Matrix (Link 4 n) (Link 4 n) ℂ)-(α:ℂ)^2 • (p.1*p.2*p.1.conjTranspose)) := by
+    exact continuous_const.sub
+      (((continuous_fst.matrix_mul continuous_snd).matrix_mul continuous_fst.matrix_conjTranspose).const_smul ((α:ℂ)^2))
+  have hpair' : ContinuousAt (fun t=>(rootBlockMatrix n (ζ t),
+      (conditionalPrecision n α (ζ t) (A t))⁻¹)) x:=hQ.prodMk hi
+  exact (hPoly.continuousAt (x:=(rootBlockMatrix n (ζ x),
+    (conditionalPrecision n α (ζ x) (A x))⁻¹))).comp
+      (f:=fun t=>(rootBlockMatrix n (ζ t),(conditionalPrecision n α (ζ t) (A t))⁻¹)) (x:=x) hpair'
+
+lemma continuousAt_generatedPrecision {X : Type*} [TopologicalSpace X] {x : X}
+    (n : ℕ) (α : ℝ) (u : X → ℕ → Fin 4 → ℂ) (hu : ContinuousAt u x) :
+    ∀j (A : X → Matrix (Link 4 (scaleIndex n (j+1))) (Link 4 (scaleIndex n (j+1))) ℂ),
+      ContinuousAt A x → (historyPrecision n j α (u x) (A x)).PosDef →
+      ContinuousAt (fun t=>generatedPrecision n α (u t) j (A t)) x := by
+  intro j
+  induction j with
+  | zero=>
+    intro A hA hH
+    exact continuousAt_eliminatedPrecision n α _ A
+      ((continuous_phaseSquare 1).continuousAt.comp hu) hA (by simpa only [historyPrecision_zero] using hH)
+  | succ j ih=>
+    intro A hA hH
+    let K := fun t=>eliminatedPrecision (scaleIndex n (j+1)) α (fun μ=>(u t (j+2) μ)^2) (A t)
+    have hK : ContinuousAt K x := continuousAt_eliminatedPrecision _ α _ A
+      ((continuous_phaseSquare (j+2)).continuousAt.comp hu) hA
+      (conditionalPrecision_posDef n j α (u x) (A x) hH)
+    change ContinuousAt (fun t=>generatedPrecision n α (u t) j (K t)) x
+    exact ih K hK (historyPrecision_eliminated_posDef n j α (u x) (A x) hH)
+
+def phaseTilt (b : ℕ → Fin 4 → Circle) (t : ℝ) (k : ℕ) (μ : Fin 4) : Circle:=
+  b k μ*Circle.exp (if μ=0 then t/(2:ℝ)^k else 0)
+
+lemma phaseTilt_zero (b : ℕ → Fin 4 → Circle) : phaseTilt b 0=b := by
+  funext k μ
+  simp only [phaseTilt,zero_div,ite_self,Circle.exp_zero,mul_one]
+
+lemma phaseTilt_compatible (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (t : ℝ) :
+    ∀k μ,(phaseTilt b t (k+1) μ)^2=phaseTilt b t k μ := by
+  intro k μ
+  rw [phaseTilt,mul_pow,hb]
+  change b k μ*(Circle.exp (if μ=0 then t/(2:ℝ)^(k+1) else 0))^2=
+    b k μ*Circle.exp (if μ=0 then t/(2:ℝ)^k else 0)
+  congr 1
+  rw [←Circle.exp_natCast_mul]
+  congr 1
+  split_ifs
+  · rw [pow_succ]
+    field_simp
+    ring
+  · simp
+
+lemma continuous_phaseTilt (b : ℕ → Fin 4 → Circle) : Continuous (phaseTilt b) := by
+  apply continuous_pi
+  intro k
+  apply continuous_pi
+  intro μ
+  unfold phaseTilt
+  apply continuous_const.mul
+  apply Circle.exp.continuous.comp
+  by_cases h : μ=0 <;> simp only [h,ite_true,ite_false] <;> fun_prop
+
+lemma continuous_phaseTilt_complex (b : ℕ → Fin 4 → Circle) :
+    Continuous (fun t=>fun k μ=>(phaseTilt b t k μ:ℂ)) := by
+  apply continuous_pi
+  intro k
+  apply continuous_pi
+  intro μ
+  simp only [phaseTilt,Circle.coe_mul,Circle.coe_exp]
+  by_cases h : μ=0 <;> simp only [h,ite_true,ite_false] <;> fun_prop
+
+lemma continuous_generatedPrecision_tilt {α : ℝ} (hα : 0<α) (n j : ℕ)
+    (b : ℕ → Fin 4 → Circle) (hb : ∀k μ,(b (k+1) μ)^2=b k μ) :
+    Continuous (fun t=>generatedPrecision n α (fun k μ=>(phaseTilt b t k μ:ℂ)) j
+      (maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(phaseTilt b t (j+1) μ:ℂ)^2))) := by
+  apply continuous_iff_continuousAt.mpr
+  intro t
+  apply continuousAt_generatedPrecision n α _ (continuous_phaseTilt_complex b).continuousAt j
+  · have hc : Continuous (fun t=>curlMatrix (scaleIndex n (j+1)) (fun μ=>(phaseTilt b t (j+1) μ:ℂ)^2)) :=
+      (continuous_curlMatrix _).comp ((continuous_phaseSquare (j+1)).comp (continuous_phaseTilt_complex b))
+    exact (hc.matrix_conjTranspose.matrix_mul hc).continuousAt
+  · have hh:=gramMatrix_posDef hα n j (phaseTilt b t) (phaseTilt_compatible b hb t)
+    rw [gramMatrix_eq_historyPrecision hα.le] at hh
+    exact hh
+
+
+lemma phaseTilt_holonomy (n : ℕ) (b : ℕ → Fin 4 → Circle) (t : ℝ) :
+    ((phaseTilt b t 0 0)^2)^(n+3)=((b 0 0)^2)^(n+3)*Circle.exp (2*(n+3:ℝ)*t) := by
+  have he : ((Circle.exp t)^2)^(n+3)=Circle.exp (2*(n+3:ℝ)*t) := by
+    rw [←pow_mul,←Circle.exp_natCast_mul]
+    congr 1
+    push_cast
+    ring
+  simp only [phaseTilt,ite_true,pow_zero,div_one,mul_pow]
+  rw [he]
+
+lemma phaseTilt_nonresonant (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hwind : ((b 0 0)^2)^(n+3)=1) {t : ℝ} (ht : 0<t) (hsmall : t<Real.pi/(2*(n+3)))
+    (ψ : AddChar (Site 4 n) ℂ) :
+    modeGradient (fun μ=>(phaseTilt b t 0 μ:ℂ)^2) ψ≠0 := by
+  apply nonzero_modes_of_holonomy (ψ:=ψ)
+  refine ⟨0,?_⟩
+  have hr : 0<2*(n+3:ℝ)*t:=by positivity
+  have hrpi : 2*(n+3:ℝ)*t<Real.pi := by
+    have h:=(lt_div_iff₀ (by positivity : (0:ℝ)<2*(n+3))).mp hsmall
+    nlinarith
+  have hne : Circle.exp (2*(n+3:ℝ)*t)≠1 := by
+    intro he
+    have ha:=congrArg (fun z : Circle=>Complex.arg (z:ℂ)) he
+    rw [Circle.arg_exp (by linarith [Real.pi_pos]) hrpi.le] at ha
+    simp only [Circle.coe_one,Complex.arg_one] at ha
+    linarith
+  intro he
+  have hcircle : ((phaseTilt b t 0 0)^2)^(n+3)=1 := by
+    apply Subtype.ext
+    simpa only [Circle.coe_pow,Circle.coe_one] using he
+  rw [phaseTilt_holonomy,hwind,one_mul] at hcircle
+  exact hne hcircle
+
+/-- A continuous scalar inequality on compatible nonresonant phase tilts
+extends to every Cartan background. The approach interval may depend on
+volume; the inequality constant is unchanged. -/
+lemma bound_of_nonresonant (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
+    (f : (ℕ → Fin 4 → Circle) → ℝ) (B : ℝ)
+    (hf : ContinuousAt (fun t=>f (phaseTilt b t)) 0)
+    (hbound : ∀c : ℕ → Fin 4 → Circle,
+      (∀k μ,(c (k+1) μ)^2=c k μ) →
+      (∀ψ : AddChar (Site 4 n) ℂ,modeGradient (fun μ=>(c 0 μ:ℂ)^2) ψ≠0) → f c≤B) :
+    f b≤B := by
+  by_cases hw : ((b 0 0)^2)^(n+3)=1
+  · have hR : 0<Real.pi/(2*(n+3:ℝ)):=by positivity
+    have hsmall : ∀ᶠt in 𝓝[>] (0:ℝ), 0<t ∧ t<Real.pi/(2*(n+3)) := by
+      have hlt : ∀ᶠt in 𝓝 (0:ℝ), t<Real.pi/(2*(n+3)):=Iio_mem_nhds hR
+      have hlt' : ∀ᶠt in 𝓝[>] (0:ℝ), t<Real.pi/(2*(n+3)):=Filter.Eventually.filter_mono nhdsWithin_le_nhds hlt
+      filter_upwards [self_mem_nhdsWithin,hlt'] with t ht0 htR
+      exact ⟨ht0,htR⟩
+    have hlim : Tendsto (fun t=>f (phaseTilt b t)) (𝓝[>] (0:ℝ)) (𝓝 (f (phaseTilt b 0))) :=hf.mono_left nhdsWithin_le_nhds
+    have hh:=le_of_tendsto hlim (hsmall.mono (fun t ht=>
+      hbound (phaseTilt b t) (phaseTilt_compatible b hb t) (phaseTilt_nonresonant n b hw ht.1 ht.2)))
+    simpa only [phaseTilt_zero] using hh
+  · apply hbound b hb
+    intro ψ
+    apply nonzero_modes_of_holonomy (ψ:=ψ)
+    refine ⟨0,?_⟩
+    intro he
+    apply hw
+    apply Subtype.ext
+    simpa only [Circle.coe_pow,Circle.coe_one] using he
+
+
+theorem generatedPrecision_entry_exp_decay (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (j : ℕ) (e f : Link 4 n) :
+    ‖generatedPrecision n 4 (fun k μ=>(b k μ:ℂ)) j
+      (maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(b (j+1) μ:ℂ)^2)) e f‖≤
+      2*10^10*Real.exp (-precisionDecayRate*dist e f) := by
+  apply bound_of_nonresonant n b hb
+    (fun c=>‖generatedPrecision n 4 (fun k μ=>(c k μ:ℂ)) j
+      (maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(c (j+1) μ:ℂ)^2)) e f‖) _
+  · exact ((continuous_generatedPrecision_tilt (by norm_num) n j b hb).matrix_elem e f).norm.continuousAt
+  · intro c hc h0
+    exact generatedPrecision_entry_exp_decay_of_nonresonant n c hc h0 j e f
+
+theorem generatedPrecision_weighted_row_le (n : ℕ) (b : ℕ → Fin 4 → Circle)
+    (hb : ∀k μ,(b (k+1) μ)^2=b k μ) (j : ℕ) (e : Link 4 n) :
+    (∑f : Link 4 n,Real.exp ((precisionDecayRate/2)*dist e f)*
+      ‖generatedPrecision n 4 (fun k μ=>(b k μ:ℂ)) j
+        (maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(b (j+1) μ:ℂ)^2)) e f‖)≤
+      2*10^10*exponentialVolumeBound 4 (precisionDecayRate/2) := by
+  apply bound_of_nonresonant n b hb
+    (fun c=>∑f : Link 4 n,Real.exp ((precisionDecayRate/2)*dist e f)*
+      ‖generatedPrecision n 4 (fun k μ=>(c k μ:ℂ)) j
+        (maxwellPrecision (scaleIndex n (j+1)) (fun μ=>(c (j+1) μ:ℂ)^2)) e f‖) _
+  · exact (continuous_finsetSum _ (fun f _=>continuous_const.mul
+      (((continuous_generatedPrecision_tilt (by norm_num) n j b hb).matrix_elem e f).norm))).continuousAt
+  · intro c hc h0
+    exact generatedPrecision_weighted_row_le_of_nonresonant n c hc h0 j e
+end BackgroundContinuity
+
+#print axioms continuous_generatedPrecision_tilt
+#print axioms bound_of_nonresonant
+#print axioms generatedPrecision_entry_exp_decay
 #print axioms perturbed_longPolarized_uniform
 #print axioms complex_nonprincipal_scaled_gap
 #print axioms continuedRegularPart_zero

@@ -27,9 +27,11 @@ half-rate weighted row bound is
 `(98/gamma)*exponentialVolumeBound(4,lambda/2)`. Arbitrary separated
 linear sources obey the corresponding bound with their counting-sum norms.
 
-The actual operator dictionary retains the nonresonant charged-background
-premise. A separate exact identity-background theorem includes the physical
-harmonic zero. Other resonant backgrounds remain a dictionary obligation.
+The spatial inequalities hold at every compatible Cartan background,
+including resonance, by continuity of the actual finite Schur recursion.
+Closed-form operator identifications at other resonant backgrounds remain
+a separate dictionary obligation. Identity-background corollaries include
+the physical harmonic zero of the generated finer precision.
 These are inverse-form and source estimates for the actual Haar tangent,
 before choosing a real or complex Gaussian covariance normalization. They
 do not assert decay of the full massless covariance, nor a nonlinear Haar
@@ -281,22 +283,18 @@ lemma generatedConditional_inverse_of_rows (n j : ℕ) (b : ℕ → Fin 4 → Ci
 
 theorem generatedConditional_inverse_exp_decay (n j : ℕ) (b : ℕ → Fin 4 → Circle)
     (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
-    (h0 : ∀ψ : AddChar (Site 4 (doubleIndex n)) ℂ,
-      SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 1 μ:ℂ)^2) ψ≠0)
     (i k : RootIndex n) :
     ‖(generatedConditional n j 4 b)⁻¹ i k‖≤
       (2/uniformConditionalRate 4)*Real.exp (-conditionalInverseRate*dist (rootOrigin n i) (rootOrigin n k)) := by
   apply generatedConditional_inverse_of_rows n j b hb _ i k
   intro e
   exact generatedPrecision_weighted_row_le (doubleIndex n) (fun k μ=>b (k+1) μ)
-    (fun k μ=>hb (k+1) μ) h0 j e
+    (fun k μ=>hb (k+1) μ) j e
 
 theorem generatedConditional_identity_inverse_exp_decay (n j : ℕ) (i k : RootIndex n) :
     ‖(generatedConditional n j 4 (fun _ _=>1))⁻¹ i k‖≤
       (2/uniformConditionalRate 4)*Real.exp (-conditionalInverseRate*dist (rootOrigin n i) (rootOrigin n k)) := by
-  apply generatedConditional_inverse_of_rows n j (fun _ _=>1) (by intros;simp) _ i k
-  intro e
-  simpa only [Circle.coe_one,one_pow,precisionRowRate,precisionRowConstant] using generatedPrecision_identity_weighted_row_le (doubleIndex n) j e
+  exact generatedConditional_inverse_exp_decay n j (fun _ _=>1) (by intros;simp) i k
 
 lemma root_exp_count {a : ℝ} (ha : 0<a) (n : ℕ) (l : Link 4 n) :
     (∑k : RootIndex n,Real.exp (-a*dist l (rootOrigin n k)))≤49*exponentialVolumeBound 4 a := by
@@ -326,12 +324,11 @@ lemma inverse_weighted_row_of_entries (n : ℕ) (A : Matrix (RootIndex n) (RootI
 
 theorem generatedConditional_inverse_weighted_row (n j : ℕ) (b : ℕ → Fin 4 → Circle)
     (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
-    (h0 : ∀ψ : AddChar (Site 4 (doubleIndex n)) ℂ,
-      SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 1 μ:ℂ)^2) ψ≠0) (i : RootIndex n) :
+    (i : RootIndex n) :
     (∑k,Real.exp ((conditionalInverseRate/2)*dist (rootOrigin n i) (rootOrigin n k))*
       ‖(generatedConditional n j 4 b)⁻¹ i k‖)≤
       (98/uniformConditionalRate 4)*exponentialVolumeBound 4 (conditionalInverseRate/2) :=
-  inverse_weighted_row_of_entries n _ (generatedConditional_inverse_exp_decay n j b hb h0) i
+  inverse_weighted_row_of_entries n _ (generatedConditional_inverse_exp_decay n j b hb) i
 
 theorem generatedConditional_identity_inverse_weighted_row (n j : ℕ) (i : RootIndex n) :
     (∑k,Real.exp ((conditionalInverseRate/2)*dist (rootOrigin n i) (rootOrigin n k))*
@@ -343,8 +340,6 @@ theorem generatedConditional_identity_inverse_weighted_row (n j : ℕ) (i : Root
 Gaussian covariance convention. No nonlinear Haar covariance is inferred. -/
 theorem generatedConditional_source_decay (n j : ℕ) (b : ℕ → Fin 4 → Circle)
     (hb : ∀k μ,(b (k+1) μ)^2=b k μ)
-    (h0 : ∀ψ : AddChar (Site 4 (doubleIndex n)) ℂ,
-      SU2WilsonAveragedGaugeCoordinates.modeGradient (fun μ=>(b 1 μ:ℂ)^2) ψ≠0)
     (v w : RootIndex n → ℂ) (D : ℝ)
     (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
     ‖star v ⬝ᵥ ((generatedConditional n j 4 b)⁻¹ *ᵥ w)‖≤
@@ -353,7 +348,7 @@ theorem generatedConditional_source_decay (n j : ℕ) (b : ℕ → Fin 4 → Cir
   let : PseudoMetricSpace (RootIndex n):=PseudoMetricSpace.induced (rootOrigin n) inferInstance
   exact bilinear_bound_of_entries _
     (div_nonneg (by norm_num) (uniformConditionalRate_pos (by norm_num)).le)
-    conditionalInverseRate_pos.le (generatedConditional_inverse_exp_decay n j b hb h0) v w hsep
+    conditionalInverseRate_pos.le (generatedConditional_inverse_exp_decay n j b hb) v w hsep
 
 theorem generatedConditional_identity_source_decay (n j : ℕ) (v w : RootIndex n → ℂ) (D : ℝ)
     (hsep : ∀i k,v i≠0 → w k≠0 → D≤dist (rootOrigin n i) (rootOrigin n k)) :
