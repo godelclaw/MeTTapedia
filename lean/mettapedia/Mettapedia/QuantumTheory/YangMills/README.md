@@ -2518,6 +2518,27 @@ physical harmonic reference separate. The chosen branch can change at
 phase boundaries. These pointwise bounds do not establish analyticity,
 spatial decay of the conditional inverse, or nonlinear Haar estimates.
 
+[SU2WilsonAveragedGaussianPrecision.lean](SU2WilsonAveragedGaussianPrecision.lean)
+retains the actual principal-root path filter `f`, with
+`1/4<=norm(f)^2<=1` and exact gradient identity
+`d_coarse=f*(2^J*d_fine)`. Put `r=sum(norm(2^J*d_fine)^2)`,
+`c=product(norm(f)^2)` and let `B` be the complete regular part at `alpha=4`.
+The actual parameter is `D_mu=c*norm(f_mu)^2/r+B_mu`.
+Its physical precision has the exact form
+`K=diagonal(r/h)-(d/h)*a^-1*(star(d)/h)`, where
+`h_mu=c*norm(f_mu)^2+r*B_mu` and
+`a=(1-sum(norm(e_mu)^2*B_mu/h_mu))/c`.
+The bounds `1/1024<=h_mu<=33` and `1/132<=a<=256` precede volume,
+finite depth and compatible unit Cartan roots. No inverse of `r` occurs
+in this precision formula. The full repeated Schur matrix is identified
+with its Fourier multiplier at nonresonant charged backgrounds and at the
+identity background, including the physical harmonic zero symbol.
+Other resonant backgrounds retain a separate operator-identification
+obligation. The reusable root-chain estimate is in
+[DyadicRootAveraging.lean](../../Analysis/DyadicRootAveraging.lean).
+These real-momentum identities do not establish a complex strip, spatial
+conditional covariance decay or nonlinear Haar reserve.
+
 The exact temporal alias formulas are in
 [SU2WilsonAveragedTemporal.lean](SU2WilsonAveragedTemporal.lean).
 Every finest character occurs once among the `16^J` aliases. The cell and
