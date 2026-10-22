@@ -1,6 +1,6 @@
 # Compositional Four Colour: proof plan and current results
 
-Updated 20 October 2026. Original complete assembly: `b99eaf006`.
+Updated 22 October 2026. Original complete assembly: `b99eaf006`.
 
 The current [complete assembly](../../../lean/fourcolor-classical/MettapediaFourColor/WheelComplete.lean)
 retains **633 coverage entries / 628 original certificates / 32 rules**.
@@ -8,6 +8,42 @@ Franklin's matched even-wheel law replaces R019's repair certificate;
 the four existing diamond replacements remain. The
 [assembly receipt](../../../tools/fourcolor/classical/matched-wheel-assembly-measurements.json)
 records that unconditional saving with attribution to the reused mathematics.
+
+The [mixed cap class](../../../lean/fourcolor-classical/MettapediaFourColor/MixedCapInduction.lean)
+allows four independent end choices on a sixteen-column triangular annulus
+of arbitrary length. Uniform wheel, theta and chorded-theta arguments
+reconstruct both ends from one complete terminal colouring. Complete
+incidences and spherical rotations define the class independently of
+successful colourings. Native planar carriers and strict actual dart
+descent are proved at every reduction.
+
+The [joint boundary history](../../../lean/fourcolor-classical/MettapediaFourColor/TwoChordJointMilestone.lean)
+then crosses an actual failure of the every-colouring contract. A further
+diagonal exchange produces a cap that cannot extend one proper smaller
+colouring, even with all cap colours free to change. Two such caps still
+compose through a constructed palindromic eight-port signal, obtained
+from a greedy three-colouring of a seven-vertex core quotient. Their
+shared choices survive arbitrarily many supplied two-row collar reductions.
+
+```text
+two boundary-locked caps + an arbitrary-length triangular annulus
+  -> construct one joint core and boundary field
+  -> two actual planar cap quotients, keeping the same outside values
+  -> repeated supplied two-row collar quotients
+  -> one binary construction for both short parity bases
+```
+
+Actual histories have `104 -> 85 -> 66 -> 34` and
+`120 -> 101 -> 82 -> 50` vertices. No per-length colouring table or assumed
+successful boundary choice is used. The
+[joint receipt](../../../tools/fourcolor/classical/joint-boundary-measurements.json)
+records independent geometry, constructive and obstruction audits;
+the [mixed receipt](../../../tools/fourcolor/classical/mixed-cap-measurements.json)
+records the preceding interchangeable constructors and unchanged complete
+endpoint. This establishes closed constructive families, with fixed
+circumference sixteen. Supplying such decompositions in arbitrary
+triangulations remains open, and no additional classical certificate
+or coverage entry is removed.
 
 The new [joint-wheel milestone](../../../lean/fourcolor-classical/MettapediaFourColor/JointWheelMilestone.lean)
 proves one simultaneous operation for arbitrarily many separated wheels:

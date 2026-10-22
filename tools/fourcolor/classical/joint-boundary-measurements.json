@@ -1,0 +1,359 @@
+{
+  "schema": "joint-boundary-1",
+  "updated_utc": "2026-10-22T16:58:13.024540+00:00",
+  "status": "Lean-proved successful joint choices and continued native reductions across a prescribed-witness obstruction",
+  "reference_revision": "3db71e0a786a1f19be04c5266fe3d06fed216885",
+  "preceding_constructor_receipt": "mixed-cap-measurements.json",
+  "domain": {
+    "columns": 16,
+    "rows": "n+1 for every natural n",
+    "ends": "Two prescribed 28-vertex coupled caps, each with the two specified diagonal exchanges",
+    "definition": "Complete incidences, cyclic stars and connected cap geometry; no colouring or successful reduction in the class definition",
+    "degrees": [
+      5,
+      6,
+      7
+    ],
+    "source_vertices": "72+16*n",
+    "after_first_cap": "53+16*n",
+    "after_both_caps": "34+16*n",
+    "shared_observations": "Eight correlated binary free-port values, invariant under reversal",
+    "not_claimed": "Arbitrary binary port words or arbitrary exterior colourings are not asserted admissible"
+  },
+  "obstruction": {
+    "statement": "A proper complete colouring of the actual smaller graph prescribes a first row which no colouring of the larger graph can retain",
+    "scope": "All 28 vertices of a cap may be recoloured; the prescribed first row is fixed",
+    "mechanism": "Two colours on the adjacent row force an internal triangle to use at most two colours",
+    "not_noncolourability": true,
+    "theorem": "FourColor.TwoChordJointFamily.wrong_terminal_witness",
+    "physical_geometry": "The 88-vertex member is a checked sphere in the degree-five/six/seven short-cycle domain"
+  },
+  "constructive_joint_law": {
+    "core_vertices": 10,
+    "folded_core_vertices": 7,
+    "colouring_argument": "Uniform greedy three-colouring from at most two earlier neighbours, one rigid colour and coordinated free-port choices",
+    "free_ports": 8,
+    "mirror_compatibility": "Proved equality at common core anchors, not independent marginal choices",
+    "annular_field": "Constant and binary columns, complemented on each successive row; the right cap uses one parity-dependent colour translation",
+    "successful_choice_assumed": false,
+    "per_length_colour_tables": 0,
+    "all_retained_values_preserved": true,
+    "two_cap_joint_simple_quotient": true,
+    "native_cap_carriers": "Two actual planar faithful retained-dart carriers, each strictly smaller",
+    "simultaneous_two_cap_retained_dart_carrier_claimed": false
+  },
+  "continued_reduction": {
+    "collar": "One even-wheel repair and eight degree-three insertions",
+    "rows_removed_each_step": 2,
+    "vertices_removed_each_step": 32,
+    "normalized_simple_darts_removed_each_step": 192,
+    "actual_retained_dart_descent": true,
+    "every_smaller_colouring_repairs_collar": true,
+    "selected_binary_field_commutes_with_each_collar": true,
+    "geometric_identification": "Exact graph identification preserves all complete cyclic neighbour lists, vertex rotation, dart reversal and outer dart",
+    "rotation_isomorphism_separately_proved": true,
+    "terminal_vertices": "34+16*(n%2)",
+    "terminal_argument": "One binary field formula, uniform in length; two parity cases, no separate colouring tables",
+    "normalized_simple_dart_balance": "source_darts = terminal_darts + 228 + 192*(n/2)",
+    "original_long_annulus_carrier": "Constructed directly from the original long annulus rotation and its own retained darts; planar faithful labels and strict descent proved",
+    "every_native_carrier_colouring_reconstructs_original_annulus": true
+  },
+  "actual_consumers": [
+    [
+      104,
+      85,
+      66,
+      34
+    ],
+    [
+      120,
+      101,
+      82,
+      50
+    ]
+  ],
+  "second_constructive_family": "One twice-exchanged cap and one universally repaired exchanged cap, with the same uniform collar induction",
+  "principal_theorems": [
+    "FourColor.TwoChordCap.capField",
+    "FourColor.TwoChordCap.free_palindrome",
+    "FourColor.TwoChordJointFamily.colouring",
+    "FourColor.TwoChordJointFamily.joint_reconstructs",
+    "FourColor.TwoChordJointFamily.every_length_supplied",
+    "FourColor.TwoChordJointFamily.compatible_native_caps",
+    "FourColor.TwoChordJointFamily.compatible_native_collars",
+    "FourColor.TwoChordJointFamily.wrong_terminal_witness",
+    "FourColor.AnnularCollar.step",
+    "FourColor.AnnularCollar.iterate",
+    "FourColor.BinaryCollarHistory.commutes",
+    "FourColor.TwoChordConstructiveFamily.closed_induction",
+    "FourColor.TwoChordJointFamily.Locked88.geometric_domain",
+    "FourColor.AnnularCollar.dart_rotation",
+    "FourColor.AnnularCollar.long_native_reconstruction",
+    "FourColor.TwoChordJointFamily.collar_rotation"
+  ],
+  "audited": {
+    "geometry_roots": 30,
+    "constructive_roots": 26,
+    "obstruction_roots": 4,
+    "reachable_declarations": 23360,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "colouring_excluded_from_geometry": true,
+    "successful_field_excluded_from_negative_roots": true,
+    "complete_four_colour_theorem_used": false,
+    "reference_minimality_used": false,
+    "original_configuration_certificates_used": 0,
+    "example_colouring_tables_used": false
+  },
+  "verification": {
+    "native_code_generation": false,
+    "compiler_options": [
+      "-Dpp.unicode.fun=true",
+      "-DautoImplicit=false",
+      "-DrelaxedAutoImplicit=false",
+      "-Dweak.linter.mathlibStandardSet=true",
+      "-DmaxSynthPendingDepth=3"
+    ],
+    "fresh_leaf_frontend_seconds_sum": 245.13,
+    "lean_source_bytes": 116387,
+    "total_olean_bytes": 11731768,
+    "source_and_artifact_hashes_checked": true,
+    "scope": "Twenty-one fresh leaf frontends against prepared dependencies; excludes proof iterations and full external rebuild"
+  },
+  "baseline": {
+    "coverage_entries": 633,
+    "original_certificates": 628,
+    "discharging_rules": 32,
+    "additional_certificates_removed": 0,
+    "additional_coverage_entries_removed": 0,
+    "additional_rules_removed": 0,
+    "complete_endpoint_preserved": "Fresh endpoint replay recorded in mixed-cap-measurements.json; no assembly source changed subsequently"
+  },
+  "limits": [
+    "Fixed circumference sixteen and arbitrary length; no universal decomposition supplier",
+    "The joint constructive contract does not restore every-colouring cap reconstruction",
+    "The literal two-cap simple quotient and the sequential native retained-dart carriers are separate proved objects",
+    "No new classical coverage entry or independent certificate replacement",
+    "No optimized executable recolouring or near-linear runtime bound"
+  ],
+  "attribution": {
+    "classical_assembly": "Robertson-Sanders-Seymour-Thomas; Gonthier-Werner; Chris Emery Lean port",
+    "even_wheel": "Philip Franklin (1922)",
+    "theta_list_principle": "Erdos-Rubin-Taylor, Choosability in Graphs"
+  },
+  "modules": [
+    {
+      "module": "MettapediaFourColor.AnnularCollar",
+      "source_sha256": "33a27a6a5a16af50c74f7e0dfd4de776cacef4ef0d1541fa4a26f1fc42c031fa",
+      "exit_code": 0,
+      "frontend_wall_seconds": 27.63,
+      "olean_bytes": 731544,
+      "olean_sha256": "46489702122d70709c6f1e6082261fd8c6c455d737d75a129ce11d9c450041a2",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollar.lean",
+      "source_bytes": 7140
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarRepair",
+      "source_sha256": "63415e3b0bb03d63c2acc3469d284e02611bb955e82a88234334d12626cabd81",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.134,
+      "olean_bytes": 405232,
+      "olean_sha256": "1c27b20471b40777b8f44961709828b8cf80043d287b7457593792ea70145bb5",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarRepair.lean",
+      "source_bytes": 5039
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarNative",
+      "source_sha256": "933974b935710d5d9fe46ddfa91090b7e251735ce4ba34ba01811c699c73dbfd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.103,
+      "olean_bytes": 174088,
+      "olean_sha256": "ae6423e2bf0ca1202c982638b5aebd8f5142163dcf2990c606217b7004f9db17",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarNative.lean",
+      "source_bytes": 4330
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarReassociation",
+      "source_sha256": "f0442f99d140cd1d524875d6456c99c7cfcd24a5f5e2db66baaf3278ab1c14b3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.845,
+      "olean_bytes": 802264,
+      "olean_sha256": "32f7b6ae031a124486fbd7063d4220fa2c02784092ba345572ebe1ec1592ec51",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarReassociation.lean",
+      "source_bytes": 6894
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarInduction",
+      "source_sha256": "6001a1a7b19bb3b762265032e51ce0b2a53721dfafa8518f1a8a3a6ccf20cfcd",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.093,
+      "olean_bytes": 296728,
+      "olean_sha256": "d1ebdfa1b777bde500723af973e8f87a33dde88601bebf0a8a8e19a3c7877ea4",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarInduction.lean",
+      "source_bytes": 4709
+    },
+    {
+      "module": "MettapediaFourColor.OrderedGreedyColouring",
+      "source_sha256": "468216fec597ab06eb59220c402ea64cd93ebb16bb40dad8bb57bfe715bcf757",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.581,
+      "olean_bytes": 118912,
+      "olean_sha256": "8e33c28094ab884bd3f0c1e8fca4950210d9200f48c4c828a0fe052c7060bba3",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/OrderedGreedyColouring.lean",
+      "source_bytes": 2383
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordCap",
+      "source_sha256": "02755130c1eec5851625452c277c8a654f1f5c7c4c57470ccf5caffad86c8fe1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 14.695,
+      "olean_bytes": 177256,
+      "olean_sha256": "05c064465e238137e9b69d68c20d2792d56a8dbdb4f0817f7643c8dc330ea8d0",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordCap.lean",
+      "source_bytes": 3153
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordBoundaryLock",
+      "source_sha256": "14464f31f60d2b76e435637f899f1be8aeb2234cfc6f33c2d4ecedc36e37e091",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.056,
+      "olean_bytes": 133408,
+      "olean_sha256": "60edefdb8fdb536578cd8e1fa11ef422453600fb0068b229b02d0b3e0772ea54",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordBoundaryLock.lean",
+      "source_bytes": 5457
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordCapProjection",
+      "source_sha256": "1d295c9f84a4d15201f024cc2bc33d076ccd82d06f38db7cf15f7685d1c5001f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 8.957,
+      "olean_bytes": 79424,
+      "olean_sha256": "4919524136dd69a1b50280f87cf94249a752806d420abc95691d18a9545f4657",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordCapProjection.lean",
+      "source_bytes": 3721
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordCapField",
+      "source_sha256": "f581f8df0f0a2c26cf5521deea416ffa851a6507d7730d323af157a01c9b7eee",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.869,
+      "olean_bytes": 596736,
+      "olean_sha256": "1a0a0db305c98d01e5ad3bffc600e291a891f6378c2e2b57116ceaa4b7d6feb3",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordCapField.lean",
+      "source_bytes": 7507
+    },
+    {
+      "module": "MettapediaFourColor.BinaryBoundaryAnnulus",
+      "source_sha256": "a7f4d0fbd96bac75cbe1ecf16ee25d4e9e0118986097abd4d03700f6bfebdbca",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.429,
+      "olean_bytes": 410576,
+      "olean_sha256": "0885d02912265643bf30f1c30eda78a2f712ed7fead0e44b340d1d3d371a308b",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/BinaryBoundaryAnnulus.lean",
+      "source_bytes": 11787
+    },
+    {
+      "module": "MettapediaFourColor.QuotientDartFieldLift",
+      "source_sha256": "e784b59568bc46081a901d0e9341e181efef66e70810b96771e97e38bd1747f3",
+      "exit_code": 0,
+      "frontend_wall_seconds": 3.41,
+      "olean_bytes": 47744,
+      "olean_sha256": "ecc1d3bb4054d239c56976dae5cac67ffc838165e66d5812443105fe8f477e15",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/QuotientDartFieldLift.lean",
+      "source_bytes": 1358
+    },
+    {
+      "module": "MettapediaFourColor.BinaryCollarHistory",
+      "source_sha256": "fc93c2ef61e1edeaa927d62f0060733e19ac62432127e0a6ba17cdd36050c93f",
+      "exit_code": 0,
+      "frontend_wall_seconds": 5.739,
+      "olean_bytes": 498280,
+      "olean_sha256": "02ff8c84c4aa595c7a185b5024ec0767d44dad2a907d45343dfabef276e7fd36",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/BinaryCollarHistory.lean",
+      "source_bytes": 4508
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordConstructiveFamily",
+      "source_sha256": "fa1dc7625063669c4b608fb5ec7f7bdb167b642fac1a7d4154cbe4322511e27e",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.108,
+      "olean_bytes": 214616,
+      "olean_sha256": "1993c48453a6ecb4c42cdd2cc44290b09acae0b6ac5fe38bcd328688e4b40b36",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordConstructiveFamily.lean",
+      "source_bytes": 6384
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordJointFamily",
+      "source_sha256": "f4c43dfe37e9ba620d1938d5e48c06c78615a08586a2d9a72f6d6314fbf896ca",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.317,
+      "olean_bytes": 148168,
+      "olean_sha256": "f841f732d6ea5cfdf878479d7d57e85add24ca353c3b6722147c7a2bfcb9f235",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordJointFamily.lean",
+      "source_bytes": 5704
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordJointHistory",
+      "source_sha256": "9c3a9885b75ad1815a9109cf9a47b75d4536b219d985f131361598cb29a32c64",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.096,
+      "olean_bytes": 252912,
+      "olean_sha256": "adf373adea1782b2baeef74ec62f64ad4a106b4df4918da852f3c382de0a8475",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordJointHistory.lean",
+      "source_bytes": 7530
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordJointMilestone",
+      "source_sha256": "b43c527dc8dd2b297566b199b35e87207e915287a0801bb44bc0a61b13f86ebb",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.116,
+      "olean_bytes": 165600,
+      "olean_sha256": "f3c3058cc4a43da488aa3c138b01de089e4ebbeceade34eff8c78c9deb205ff2",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordJointMilestone.lean",
+      "source_bytes": 5164
+    },
+    {
+      "module": "MettapediaFourColor.TwoChordFamilyGeometry",
+      "source_sha256": "236c11dc21cc81011652ff6f09db678a666bcc989280d053f42797e22e189e6d",
+      "exit_code": 0,
+      "frontend_wall_seconds": 90.635,
+      "olean_bytes": 4167056,
+      "olean_sha256": "728a1dfd181f22c31fc8f862cfe1f93568329303f8cfa53cb72e645f20282021",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/TwoChordFamilyGeometry.lean",
+      "source_bytes": 2198
+    },
+    {
+      "module": "MettapediaFourColor.JointBoundaryAudit",
+      "source_sha256": "3171ef345154ac488f60e448e2b8cbd7c0a68423e90a2d05830da58708aecfd1",
+      "exit_code": 0,
+      "frontend_wall_seconds": 22.623,
+      "olean_bytes": 3616,
+      "olean_sha256": "d33a4ba7e0eba4527cefc020d76a219b2dc1d2f4915bd12d08e3d3e8788a00d6",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/JointBoundaryAudit.lean",
+      "source_bytes": 8714
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarLongNative",
+      "source_sha256": "544f7e08251735b8eb1a17df335a3530df2ab4af2bd2d6a00f29d2f35281c960",
+      "exit_code": 0,
+      "frontend_wall_seconds": 4.142,
+      "olean_bytes": 186472,
+      "olean_sha256": "c7a2606fe6e57fa00c88d288ec8737d1baab7f6702a08a5b4415ad04d45d93b8",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarLongNative.lean",
+      "source_bytes": 8796
+    },
+    {
+      "module": "MettapediaFourColor.AnnularCollarRotation",
+      "source_sha256": "bcbecce63745dccfe3f5f293effab19cc654249152729ef6420fe15982efcad9",
+      "exit_code": 0,
+      "frontend_wall_seconds": 15.552,
+      "olean_bytes": 2121136,
+      "olean_sha256": "82fda51e1a8969f33614786283e804ca6893eb0525ab9c579350cc4e2eb8033d",
+      "source": "lean/fourcolor-classical/MettapediaFourColor/AnnularCollarRotation.lean",
+      "source_bytes": 3911
+    }
+  ]
+}

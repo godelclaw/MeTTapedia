@@ -11433,5 +11433,53 @@
       "discharging_rules": 32
     },
     "open": "General geometric supply and continued reduction beyond the stated mixed annular class."
+  },
+  "joint_boundary_constructive_history": {
+    "status": "Lean-proved successful joint choices and continued native reductions across a prescribed-witness obstruction",
+    "receipt": "joint-boundary-measurements.json",
+    "independent_geometric_class": "Sixteen-column annuli with two twice-exchanged coupled caps, all lengths",
+    "joint_port_observations": 8,
+    "greedy_core_vertices": 7,
+    "prescribed_witness_obstruction_proved": true,
+    "successful_joint_choice_constructed": true,
+    "native_carriers_planar_and_strict": true,
+    "collar_rows_removed": 2,
+    "collar_vertices_removed": 32,
+    "selected_field_preserved_through_all_steps": true,
+    "terminal_vertices": [
+      34,
+      50
+    ],
+    "per_length_colour_tables": 0,
+    "actual_consumers": [
+      [
+        104,
+        85,
+        66,
+        34
+      ],
+      [
+        120,
+        101,
+        82,
+        50
+      ]
+    ],
+    "geometry_audit_roots": 30,
+    "constructive_audit_roots": 26,
+    "obstruction_audit_roots": 4,
+    "original_certificates_used_by_new_roots": 0,
+    "complete_theorem_used_by_new_roots": false,
+    "additional_original_certificates_removed": 0,
+    "additional_coverage_entries_removed": 0,
+    "discharging_rules_removed": 0,
+    "baseline": {
+      "coverage_entries": 633,
+      "original_certificates": 628,
+      "discharging_rules": 32
+    },
+    "open": "General geometric supply beyond these independently specified fixed-circumference classes.",
+    "original_rotation_preserved": true,
+    "original_long_annulus_carrier_and_reconstruction_proved": true
   }
 }

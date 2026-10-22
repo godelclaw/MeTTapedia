@@ -106,6 +106,32 @@ assembly. The closed class has fixed circumference sixteen and arbitrary
 length; general supply and continued reduction outside this class remain
 open. The baseline stays **633 / 628 / 32**.
 
+The [joint boundary history](../../../lean/fourcolor-classical/MettapediaFourColor/TwoChordJointMilestone.lean)
+continues beyond a proved failure of universal cap repair. After a second
+diagonal exchange, a proper complete smaller colouring can prescribe a
+two-colour first row that no recolouring of the whole cap can extend.
+This is a witness-transport obstruction, not noncolourability.
+
+Nevertheless, two such caps compose for every annular length. A general
+greedy three-colouring of a seven-vertex core quotient supplies eight
+correlated binary free-port observations, proved invariant under reversal.
+One actual complete annular field uses those observations at both ends.
+Its cap projections retain all nonactive values. A supplied two-row collar
+then contracts 32 vertices at a time; the same field commutes with every
+collar projection. The two short parity bases have one binary construction,
+without a table or a favourable-choice input.
+
+Actual chains have `104 -> 85 -> 66 -> 34` and
+`120 -> 101 -> 82 -> 50` vertices. Each native cap and collar carrier is
+planar with strict retained-dart descent. The collar identification
+preserves every complete cyclic neighbour list, dart reversal and outer
+dart. Its native carrier is formed directly from the original annular
+rotation. An 88-vertex two-cap member satisfies the short-cycle
+geometric guards. The [receipt](joint-boundary-measurements.json) separates
+geometry, constructive and obstruction audits. Circumference remains
+sixteen and general geometric supply is open. The baseline stays
+**633 / 628 / 32**.
+
 The conditional P2 development separates a checked payoff from the open
 repair law. `P2Replay62.fourColorTheorem_of_P2` proves the
 reference's real-plane Four Colour statement under the explicit hypothesis
